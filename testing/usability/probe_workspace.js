@@ -17,6 +17,10 @@ const ROOT = path.join(__dirname, '..', '..');
 const PAGE = process.argv[2] || path.join(ROOT, 'semantic-layer', 'ux', 'studio.html');
 // PROBE_QUERY=?adapt=focus measures the same page in another workspace (adapt/): the floor holds in every one
 const QUERY = process.env.PROBE_QUERY || '';
+// PROBE_ONLY=id1,id2 runs a targeted subset (used by verify_floor_faults.js to falsify individual probes quickly)
+const ONLY = process.env.PROBE_ONLY ? new Set(process.env.PROBE_ONLY.split(',').map(s => s.trim()).filter(Boolean)) : null;
+const want = id => !ONLY || ONLY.has(id);
+const SIZE_PROBES = ['P1-canvas-at-rest','P2-dropzones-above-canvas','P3-field-pane-height','P4-field-pane-collapses','P5a-context-menu-field','P5b-context-menu-shelf-piece','P5c-context-menu-mark','P6-drag-and-see-round-trip','P7-realistic-scale','P8-field-search','P65-zero-horizontal-overflow'];
 const OUT = process.argv[3] || path.join(__dirname, 'results', 'probe.json');
 const SIZES = [[1280, 800], [1440, 900], [1920, 1080]];
 // The floor's thresholds. Each is the competitor's resting layout, rounded in their favour. See README.md.
@@ -40,7 +44,7 @@ function verdict(id, pass, detail) {
 
 (async () => {
   const b = await chromium.launch();
-  for (const [w, h] of SIZES) {
+  if (!ONLY || SIZE_PROBES.some(id => ONLY.has(id))) for (const [w, h] of SIZES) {
     const p = await b.newPage({viewport: {width: w, height: h}});
     await p.goto('file://' + path.resolve(PAGE) + QUERY + '#build');
     await p.waitForTimeout(2000);
@@ -187,6 +191,9 @@ function verdict(id, pass, detail) {
       return {found: true, query: word, rows_before: n0, rows_after: n1};
     });
     verdict('P8-field-search', search.found && search.rows_after > 0 && search.rows_after < search.rows_before, {size, ...search});
+    // P65: zero horizontal document overflow at realistic scale (300+ fields, shelves populated) across every desktop size.
+    const ov = await p.evaluate(() => ({scroll_width: document.documentElement.scrollWidth, inner_width: window.innerWidth, overflow_px: document.documentElement.scrollWidth - window.innerWidth}));
+    verdict('P65-zero-horizontal-overflow', ov.overflow_px <= 1, {size, ...ov});
     await p.close();
   }
 
@@ -217,6 +224,7 @@ function verdict(id, pass, detail) {
     return {target: true, item: label};
   };
   const task = async (id, depth, fn) => {
+    if (!want(id)) return;
     const p = await fresh(); let out;
     try { out = await fn(p); } catch (e) { out = {pass: false, error: String(e).split('\n')[0]}; }
     verdict(id, out.pass, {size: '1440x900', actions: depth, ...out}); await p.close();
@@ -490,6 +498,150 @@ function verdict(id, pass, detail) {
     const ok = await clickSel(p, '#dbar [data-dcalc]'); await p.waitForTimeout(500);
     const r = await p.evaluate(() => { const e = document.getElementById('expr'); return {editor: !!e && e.getClientRects().length > 0}; });
     return {pass: ok && r.editor, control: ok, ...r};
+  });
+  // ---- P52 on (C22): 13 additional task probes (+ P65 above = 14 new Tableau/Power BI floor checks).
+  await task('P52-remove-piece-keyboard', 1, async p => {
+    await menuCmd(p, '#vizbox svg rect, #vizbox svg path', /keep only/);
+    const vf0 = await p.evaluate(() => document.querySelectorAll('#sh-filters .chip.dvf').length);
+    if (vf0 > 0){ await p.focus('#sh-filters .chip.dvf'); await p.keyboard.press('Delete'); await p.waitForTimeout(250); }
+    const vf1 = await p.evaluate(() => document.querySelectorAll('#sh-filters .chip.dvf').length);
+    const r0 = await p.evaluate(() => document.querySelectorAll('#sh-rows .chip[data-id]').length);
+    if (r0 > 0){ await p.focus('#sh-rows .chip[data-id]'); await p.keyboard.press('Delete'); await p.waitForTimeout(250); }
+    const r1 = await p.evaluate(() => document.querySelectorAll('#sh-rows .chip[data-id]').length);
+    return {pass: vf0 > 0 && vf1 === vf0 - 1 && r0 > 0 && r1 === r0 - 1, vf0, vf1, r0, r1};
+  });
+  await task('P53-redo-keyboard', 1, async p => {
+    const s0 = await sh(p);
+    const d1 = await dblAdd(p); const s1 = await sh(p);
+    const d2 = await dblAdd(p);
+    await p.keyboard.press('Control+z'); await p.waitForTimeout(250); const u1 = await sh(p);
+    await p.keyboard.press('Control+z'); await p.waitForTimeout(250); const u2 = await sh(p);
+    await p.keyboard.press('Control+y'); await p.waitForTimeout(250); const r1 = await sh(p);
+    return {pass: !!d1.field && !!d2.field && u1 === s1 && u2 === s0 && r1 === s1, d1: d1.field, d2: d2.field, u1_ok: u1 === s1, u2_ok: u2 === s0, r1_ok: r1 === s1};
+  });
+  await task('P54-clear-sheet', 1, async p => {
+    if (!(await p.$('#clear'))) return {pass: false, control: false};
+    await menuCmd(p, '#sh-vals .chip', /average/);
+    await menuCmd(p, '#sh-rows .chip', /filter control/);
+    const before = await sh(p);
+    await p.click('#clear'); await p.waitForTimeout(300);
+    const st = await p.evaluate(() => ({
+      chips: document.querySelectorAll('#sh-vals .chip, #sh-rows .chip, #sh-filters .chip').length,
+      slicers: (state.vslicers || []).length,
+      aggs: Object.keys(state.agg || {}).length,
+      keyset: (state.keyset || []).length,
+    }));
+    await p.keyboard.press('Control+z'); await p.waitForTimeout(300);
+    const restored = (await sh(p)) === before;
+    return {pass: st.chips === 0 && st.slicers === 0 && st.aggs === 0 && st.keyset === 0 && restored, ...st, restored};
+  });
+  await task('P55-resize-field-pane', 1, async p => {
+    if (!(await p.$('.dgrip')) || !(await p.$('.pane.left'))) return {pass: false, control: false};
+    const w0 = await p.evaluate(() => document.querySelector('.pane.left').getBoundingClientRect().width);
+    await p.focus('.dgrip'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(250);
+    const w1 = await p.evaluate(() => document.querySelector('.pane.left').getBoundingClientRect().width);
+    await p.reload(); await p.waitForTimeout(1600);
+    const w2 = await p.evaluate(() => document.querySelector('.pane.left').getBoundingClientRect().width);
+    return {pass: w1 >= w0 + 40 && Math.abs(w2 - w1) <= 2, w0: Math.round(w0), w1: Math.round(w1), w2: Math.round(w2)};
+  });
+  await task('P56-fold-all-folders', 1, async p => {
+    if (!(await p.$('#dbar [data-dfold="0"]'))) return {pass: false, control: false};
+    const visN = () => p.evaluate(() => [...document.querySelectorAll('#tree .obj')].filter(e => e.getClientRects().length).length);
+    const n0 = await visN();
+    await p.click('#dbar [data-dfold="0"]'); await p.waitForTimeout(250); const n1 = await visN();
+    await p.click('#dbar [data-dfold="1"]'); await p.waitForTimeout(250); const n2 = await visN();
+    return {pass: n0 >= 300 && n1 === 0 && n2 === n0, n0, n1, n2};
+  });
+  await task('P57-clear-search', 1, async p => {
+    if (!(await p.$('#q'))) return {pass: false, control: false};
+    const visN = () => p.evaluate(() => [...document.querySelectorAll('#tree .obj')].filter(e => e.getClientRects().length).length);
+    const n0 = await visN(), s0 = await sh(p);
+    await p.fill('#q', 'Gap closure rate'); await p.waitForTimeout(250); const n1 = await visN();
+    await p.focus('#q'); await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+    const n2 = await visN(), qv = await p.evaluate(() => ({val: document.getElementById('q').value, sq: state.q})), s1 = await sh(p);
+    return {pass: n1 > 0 && n1 < n0 && n2 === n0 && qv.val === '' && qv.sq === '' && s1 === s0, n0, n1, n2, ...qv};
+  });
+  await task('P58-keyboard-field-add', 1, async p => {
+    if (!(await p.$('#q')) || !(await p.$('#tree .obj[data-id]'))) return {pass: false, control: false};
+    const s0 = await sh(p);
+    await p.focus('#q'); await p.keyboard.press('ArrowDown'); await p.waitForTimeout(150);
+    const f1 = await p.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-id'));
+    await p.keyboard.press('ArrowDown'); await p.waitForTimeout(150);
+    const f2 = await p.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-id'));
+    let added = false, tried = 0;
+    for (let k = 0; k < 8; k++){
+      const info = await p.evaluate(() => { const a = document.activeElement; if (!a || !a.matches('#tree .obj[data-id]')) return null; const id = a.getAttribute('data-id');
+        const on = [...document.querySelectorAll('#sh-vals .chip, #sh-rows .chip, #sh-filters .chip')].some(c => c.getAttribute('data-id') === id); return {id, on, locked: /🔒/.test(a.textContent)}; });
+      if (info && !info.on && !info.locked){ await p.keyboard.press('Enter'); await p.waitForTimeout(350); tried++; if ((await sh(p)) !== s0){ added = true; break; } }
+      await p.keyboard.press('ArrowDown'); await p.waitForTimeout(100);
+    }
+    return {pass: !!f1 && !!f2 && f1 !== f2 && added, f1, f2, added, tried};
+  });
+  await task('P59-context-menu-keyboard', 2, async p => {
+    const fbox = await p.evaluate(() => { const o = document.querySelector('#tree .obj[data-id]'); if (!o) return null; o.focus(); const r = o.getBoundingClientRect(); return {x: r.left, y: r.bottom}; });
+    if (!fbox) return {pass: false, field: false};
+    await p.keyboard.press('Shift+F10'); await p.waitForTimeout(250);
+    const m = await p.evaluate(() => { const e = document.getElementById('ctxmenu'); if (!e || e.hidden) return {open: false}; const r = e.getBoundingClientRect(); return {open: true, x: Math.round(r.left), y: Math.round(r.top), items: e.querySelectorAll('[role^=menuitem]').length}; });
+    let closed = false;
+    if (m.open){ await p.keyboard.press('Enter'); await p.waitForTimeout(250); closed = await p.evaluate(() => document.getElementById('ctxmenu').hidden); }
+    return {pass: m.open && m.items >= 3 && Math.abs(m.y - fbox.y) < 120 && closed, ...m, closed};
+  });
+  await task('P60-exclude-mark', 2, async p => {
+    const m0 = await p.evaluate(() => document.querySelectorAll('#vizbox svg [data-dv]').length);
+    if (!m0) return {pass: false, marks: 0};
+    const m = await menuCmd(p, '#vizbox svg [data-dv]', /^exclude\b/i);
+    const m1 = await p.evaluate(() => document.querySelectorAll('#vizbox svg [data-dv]').length);
+    const pill = await p.evaluate(() => { const c = document.querySelector('#sh-filters .chip.dvf'); return c ? c.textContent.trim() : null; });
+    return {pass: !!m.item && m1 < m0 && !!pill && pill.includes('⊘'), ...m, m0, m1, pill};
+  });
+  await task('P61-top-n-filter', 2, async p => {
+    const hasState = await p.evaluate(() => typeof state !== 'undefined' && typeof renderAll === 'function');
+    if (!hasState) return {pass: false, studio: false};
+    await p.evaluate(() => { state.rows = ['specialty']; state.vals = ['paid']; state.viz = 'bars'; state.vz.topN = 0; renderAll(); }); await p.waitForTimeout(400);
+    const m0 = await p.evaluate(() => document.querySelectorAll('#vizbox svg [data-dv]').length);
+    const picked = await p.evaluate(() => { const s = document.querySelector('#vizbox select[data-vz="topN"]'); if (!s) return null; s.value = '5'; s.dispatchEvent(new Event('change', {bubbles: true})); return s.value; });
+    await p.waitForTimeout(400);
+    const m1 = await p.evaluate(() => document.querySelectorAll('#vizbox svg [data-dv]').length);
+    const note = await p.evaluate(() => !!(window.__lastViz && window.__lastViz.topNote) || document.querySelector('#vizbox').textContent.includes('Other'));
+    return {pass: m0 > 6 && picked === '5' && m1 > 0 && m1 <= 6 && m1 < m0 && note, m0, picked, m1, note};
+  });
+  await task('P62-filter-value-search', 2, async p => {
+    const m = await menuCmd(p, '#sh-rows .chip', /filter: choose values/i);
+    const before = await p.evaluate(() => ({box: !!document.querySelector('#ctxmenu input[data-dvsearch]'), opts: document.querySelectorAll('#ctxmenu [role=menuitemcheckbox]').length, first: (document.querySelector('#ctxmenu [role=menuitemcheckbox]') || {}).textContent || ''}));
+    if (!before.box || before.opts < 2) return {pass: false, ...m, ...before};
+    const q = before.first.trim().slice(0, 4);
+    await p.fill('#ctxmenu input[data-dvsearch]', q); await p.waitForTimeout(250);
+    const after = await p.evaluate(() => document.querySelectorAll('#ctxmenu [role=menuitemcheckbox]').length);
+    await p.click('#ctxmenu [role=menuitemcheckbox]'); await p.waitForTimeout(150);
+    await p.evaluate(() => { const b = [...document.querySelectorAll('#ctxmenu [role=menuitem]')].find(x => /keep only the ticked/i.test(x.textContent)); if (b) b.click(); });
+    await p.waitForTimeout(250);
+    const pills = await p.evaluate(() => document.querySelectorAll('#sh-filters .chip.dvf').length);
+    return {pass: !!m.item && before.box && after > 0 && after < before.opts && pills > 0, ...m, opts_before: before.opts, opts_after: after, query: q, pills};
+  });
+  await task('P63-rename-and-delete-sheet', 2, async p => {
+    if (!(await p.$('#dsheets [data-dnewsheet]'))) return {pass: false, control: false};
+    await p.click('#dsheets [data-dnewsheet]'); await p.waitForTimeout(250);
+    const n1 = await p.evaluate(() => document.querySelectorAll('#dsheets [role=tab]').length);
+    const m1 = await menuCmd(p, '#dsheets [role=tab][aria-selected="true"]', /rename/i);
+    const inp = await p.$('#ctxmenu .dmin');
+    if (inp){ await inp.fill('Exec Summary'); await p.keyboard.press('Enter'); await p.waitForTimeout(250); }
+    const renamed = await p.evaluate(() => [...document.querySelectorAll('#dsheets [role=tab]')].some(t => t.textContent.trim() === 'Exec Summary'));
+    const m2 = await menuCmd(p, '#dsheets [role=tab][aria-selected="true"]', /delete the sheet/i);
+    const n2 = await p.evaluate(() => document.querySelectorAll('#dsheets [role=tab]').length);
+    return {pass: !!m1.item && renamed && !!m2.item && n2 === n1 - 1, n1, renamed, n2};
+  });
+  await task('P64-clear-cross-filter', 1, async p => {
+    await toDash(p);
+    const mark = await p.$('#tiles .tile [data-dv]'); if (!mark) return {pass: false, mark: false};
+    await mark.click({force: true}); await p.waitForTimeout(250);
+    const f1 = await p.evaluate(() => !!state.dashFocus);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+    const escCleared = await p.evaluate(() => !state.dashFocus);
+    if (escCleared){ await (await p.$('#tiles .tile [data-dv]')).click({force: true}); await p.waitForTimeout(250); }
+    const btn = await p.$('#dashfocus [data-cfclear]');
+    if (btn){ await btn.click(); await p.waitForTimeout(250); }
+    const btnCleared = await p.evaluate(() => !state.dashFocus);
+    return {pass: f1 && escCleared && !!btn && btnCleared, f1, esc_cleared: escCleared, btn_cleared: btnCleared};
   });
   await b.close();
   fs.mkdirSync(path.dirname(OUT), {recursive: true});

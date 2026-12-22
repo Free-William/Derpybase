@@ -36,11 +36,16 @@ Probe results are bound to the page they measured by its SHA-256. A missing or s
 `results/master-fc609d43.json`.
 
 ```
-python testing/usability/check_floor.py --self-test   # the classifier rejects its known-bad rows
+python testing/usability/check_floor.py --self-test   # the classifier rejects its known-bad rows (and validates row tables)
 node   testing/usability/probe_workspace.js            # measures Build at 1280x800, 1440x900 and 1920x1080
 python testing/usability/check_floor.py                # report, plus the ratchet against baseline.json
 python testing/usability/check_floor.py --gate         # the hard gate: every row MEETS
+node   testing/usability/verify_floor_faults.js        # proves every row in floor_faults.csv flips its probe PASS -> FAIL
 ```
+
+`floor_principles.csv` maps new floor rows to P51 usability principles (`follows|bends`, why, and how Studio goes above the
+competitor floor), and `floor_faults.csv` pairs each new probe (`P52`–`P65`) with a single-anchor fault that
+`verify_floor_faults.js` injects via `PROBE_ONLY=<id>` to prove no check is vacuous.
 
 - **The ratchet** runs in CI (`.github/workflows/usability-floor.yml`) on every PR that touches Studio. It compares
   against master's `baseline.json`, so a PR can't add its own regression to the list. Known gaps don't block. A new

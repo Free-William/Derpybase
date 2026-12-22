@@ -118,6 +118,26 @@ def self_test():
     expect({**base, "studio_depth": "2", "powerbi_depth": "2", "tableau_depth": "2", "_mapped": ["Q", "R"], "feature": "the shallowest passing path counts"}, {"Q": {"pass": True, "detail": [{"actions": 2}]}, "R": {"pass": True, "detail": [{"actions": 1}]}}, "MEETS")
     expect({**base, "powerbi_depth": "0", "studio_depth": "1", "feature": "known-bad: floor is the SHALLOWEST tool"}, {}, "DEEPER")
     expect({**base, "tableau_depth": "-", "powerbi_depth": "-", "studio_depth": "missing", "feature": "nobody has it: no floor"}, {}, "MEETS")
+    # Row-table integrity for P51 principles and self-falsifying fault definitions (C22)
+    pf_rows = list(csv.DictReader(open(os.path.join(HERE, "parity_floor.csv"), newline="", encoding="utf-8")))
+    pf_ids = {r["id"] for r in pf_rows}
+    known_probes = {r["probe"].strip() for r in pf_rows if r.get("probe", "").strip()}
+    pm_path = os.path.join(HERE, "probe_map.csv")
+    if os.path.exists(pm_path):
+        for m in csv.DictReader(open(pm_path, newline="", encoding="utf-8")):
+            known_probes.add(m["probe"].strip())
+    pr_path = os.path.join(HERE, "floor_principles.csv")
+    if os.path.exists(pr_path):
+        pr_rows = list(csv.DictReader(open(pr_path, newline="", encoding="utf-8")))
+        pr_bad = [r.get("row", "") for r in pr_rows if r.get("row") not in pf_ids or r.get("probe") not in known_probes or r.get("stance") not in ("follows", "bends") or not r.get("why", "").strip() or not r.get("above_floor_how", "").strip()]
+        print(("ok  " if not pr_bad and pr_rows else "BAD ") + f"floor_principles.csv ({len(pr_rows)} rows, {len(pr_bad)} bad)")
+        ok &= (not pr_bad and bool(pr_rows))
+    fl_path = os.path.join(HERE, "floor_faults.csv")
+    if os.path.exists(fl_path):
+        fl_rows = list(csv.DictReader(open(fl_path, newline="", encoding="utf-8")))
+        fl_bad = [r.get("probe", "") for r in fl_rows if r.get("row") not in pf_ids or r.get("probe") not in known_probes or not r.get("find", "").strip() or r.get("find") == r.get("replace")]
+        print(("ok  " if not fl_bad and fl_rows else "BAD ") + f"floor_faults.csv ({len(fl_rows)} rows, {len(fl_bad)} bad)")
+        ok &= (not fl_bad and bool(fl_rows))
     print("self-test", "passed" if ok else "FAILED")
     return 0 if ok else 1
 

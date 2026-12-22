@@ -23,16 +23,24 @@ business/food pantry/food safety,food-safety,1,business/food pantry/food safety,
 business/reporting,bi,3,business/reporting,area
 business/ticketing,ticketing,1,business/ticketing,area
 calculated field,bi,3,business/reporting,term
+calendar/booking,booking,1,calendar/booking,area
 came back,population-health,1,healthcare/population health,term
 came back within 30 days,population-health,1,healthcare/population health,verb
 came through field,population-health,1,healthcare/population health,setting
 came through the er,population-health,1,healthcare/population health,verb
 challenge dice,ironsworn,1,games/ironsworn,term
+check box,food-safety,1,business/food pantry/food safety,verb
+checked high risk members,population-health,1,healthcare/population health,verb
+checked hospital stays,healthcare,1,healthcare/gearwell/stays,verb
+checked keep only,studio-suite,1,studio/suite/answers,verb
+checked leave out,studio-suite,1,studio/suite/answers,verb
 checked rate order,bi,3,business/reporting,verb
+checked score order,bi,3,business/reporting,verb
 claim,tabletop,1,games/tabletop/in character,term
 clerk,tabletop,1,games/tabletop/in character,term
 cold,food-safety,1,business/food pantry/food safety,term
 cold enough,food-safety,1,business/food pantry/food safety,verb
+common free slot,booking,1,calendar/booking,verb
 companion,ironsworn,1,games/ironsworn,term
 companion can help,ironsworn,1,games/ironsworn,verb
 could have been prevented,population-health,1,healthcare/population health,verb
@@ -56,6 +64,7 @@ face danger,ironsworn,1,games/ironsworn,verb
 filter,bi,3,business/reporting,term
 first day,healthcare,1,healthcare/gearwell/member months,setting
 first day field,population-health,1,healthcare/population health,setting
+first step,electronic-music,1,music/electronic,setting
 floor,electronic-music,1,music/electronic,term
 four on the floor,electronic-music,1,music/electronic,verb
 frail bands,population-health,1,healthcare/population health,setting
@@ -97,31 +106,42 @@ hits,electronic-music,1,music/electronic,term
 hospital kind,healthcare,1,healthcare/gearwell/stays,setting
 hospital stays,healthcare,1,healthcare/gearwell/stays,verb
 how many are like it,studio-suite,1,studio/suite/answers,verb
+in bar,electronic-music,1,music/electronic,verb
+interval,booking,1,calendar/booking,term
 is a fair roll,ironsworn,1,games/ironsworn/workshop,verb
 is a hospital stay,healthcare,1,healthcare/gearwell/stays,verb
 is a match,ironsworn,1,games/ironsworn,verb
 is a nursing home stay,healthcare,1,healthcare/gearwell/stays,verb
 is a six,tabletop,1,games/tabletop/rules,verb
+is a valid die,tabletop,1,games/tabletop/rules,verb
+is a valid pool,tabletop,1,games/tabletop/rules,verb
 is ended,healthcare,1,healthcare/gearwell/roster,verb
 is frail,population-health,1,healthcare/population health,verb
 is high risk,population-health,1,healthcare/population health,verb
 is middling,tabletop,1,games/tabletop/rules,verb
 is not the picked one,studio-suite,1,studio/suite,verb
 is risky,willows,1,games/river bank,verb
+is safe,willows,1,games/river bank,verb
 is scored,tabletop,1,games/tabletop/in character,verb
 is the picked one,studio-suite,1,studio/suite,verb
+is unclassified year,population-health,1,healthcare/population health,verb
 keep only,studio-suite,1,studio/suite/answers,verb
 kick,electronic-music,1,music/electronic,term
 kind field,healthcare,1,healthcare/gearwell/stays,setting
 last covered day,healthcare,1,healthcare/gearwell/roster,verb
+last step,electronic-music,1,music/electronic,setting
 leave out,studio-suite,1,studio/suite/answers,verb
 level,studio-suite,1,studio/suite,term
 look one level down,studio-suite,1,studio/suite/answers,verb
+lowest face,tabletop,1,games/tabletop/rules,setting
 match,ironsworn,1,games/ironsworn,term
 measure,bi,3,business/reporting,term
 member month,healthcare,1,healthcare/gearwell/member months,term
 middling faces,tabletop,1,games/tabletop/rules,setting
 miss,ironsworn,1,games/ironsworn,term
+missing picked field,studio-suite,1,studio/suite,verb
+missing score field,bi,3,business/reporting,verb
+missing stay kind,healthcare,1,healthcare/gearwell/stays,verb
 momentum,ironsworn,1,games/ironsworn,term
 month field,healthcare,1,healthcare/gearwell/member months,setting
 moved mark,healthcare,1,healthcare/gearwell/stays,setting
@@ -135,11 +155,17 @@ nursing home marks,healthcare,1,healthcare/gearwell/stays,setting
 offer seats,ticketing,1,business/ticketing,verb
 on the beat,electronic-music,1,music/electronic,verb
 open ends,healthcare,1,healthcare/gearwell/roster,setting
+overlap slot,booking,1,calendar/booking,verb
+overlap window,booking,1,calendar/booking,verb
 pair,population-health,1,healthcare/population health,term
+pair fits,booking,1,calendar/booking,verb
+pair slot,booking,1,calendar/booking,verb
+pair start,booking,1,calendar/booking,verb
 picked,studio-suite,1,studio/suite,term
 picked field,studio-suite,1,studio/suite,setting
 picked value,studio-suite,1,studio/suite,setting
 place,willows,1,games/river bank,term
+place status,willows,1,games/river bank,verb
 plan,tabletop,1,games/tabletop/in character,term
 pmpm,healthcare,1,healthcare/gearwell/member months,term
 points key,bi,3,business/reporting,verb
@@ -151,6 +177,7 @@ range start,bi,3,business/reporting,setting
 range start,healthcare,1,healthcare/gearwell/member months,setting
 rate at least as high,bi,3,business/reporting,verb
 rate check,bi,3,business/reporting,verb
+rejected stay,healthcare,1,healthcare/gearwell/stays,verb
 risky places,willows,1,games/river bank,setting
 robot,healthcare,1,healthcare/gearwell,term
 roll,tabletop,1,games/tabletop/rules,term
@@ -164,6 +191,8 @@ second day field,population-health,1,healthcare/population health,setting
 sixes for critical,tabletop,1,games/tabletop/rules,setting
 slice field,bi,3,business/reporting,setting
 slice field,healthcare,1,healthcare/gearwell/member months,setting
+slot,booking,1,calendar/booking,term
+slot unit,booking,1,calendar/booking,setting
 start field,healthcare,1,healthcare/gearwell/roster,setting
 status field,healthcare,1,healthcare/gearwell/roster,setting
 stay,healthcare,1,healthcare/gearwell,term
@@ -182,6 +211,7 @@ the table,ironsworn,1,games/ironsworn/hearth,term
 tier,population-health,1,healthcare/population health,term
 tier field,population-health,1,healthcare/population health,setting
 to field,healthcare,1,healthcare/gearwell/stays,setting
+valid bar hits,electronic-music,1,music/electronic,verb
 vow,ironsworn,1,games/ironsworn,term
 waiting line,ticketing,1,business/ticketing,verb
 waiting rank,ticketing,1,business/ticketing,verb

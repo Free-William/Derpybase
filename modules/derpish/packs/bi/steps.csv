@@ -35,3 +35,12 @@ checked rate order,business/reporting,1,good,rate check,line
 checked rate order,business/reporting,2,bad,not,good
 checked rate order,business/reporting,3,order,rate at least as high,line
 checked rate order,business/reporting,4,answer,held when,"bad|order|""bad count or total"""
+missing score field,business/reporting,1,fields,keys of,line
+missing score field,business/reporting,2,has wins,is one of,"""wins""|fields"
+missing score field,business/reporting,3,has points,is one of,"""points""|fields"
+missing score field,business/reporting,4,has both,both,has wins|has points
+missing score field,business/reporting,5,answer,not,has both
+checked score order,business/reporting,1,split,set aside,rows|missing score field
+checked score order,business/reporting,2,absent,field,"split|""set aside"""
+checked score order,business/reporting,3,ready,field,"split|""rest"""
+checked score order,business/reporting,4,ordered,score order,ready

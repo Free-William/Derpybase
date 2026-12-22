@@ -10,3 +10,13 @@ is high risk,healthcare/population health,2,answer,is one of,tier|@high tiers
 is frail,healthcare/population health,1,band,field,year|@frailty field
 is frail,healthcare/population health,2,answer,is one of,band|@frail bands
 high risk members,healthcare/population health,1,kept,keep,years|is high risk
+is unclassified year,healthcare/population health,1,fields,keys of,year
+is unclassified year,healthcare/population health,2,has tier,is one of,@tier field|fields
+is unclassified year,healthcare/population health,3,no tier,not,has tier
+is unclassified year,healthcare/population health,4,tier,field,year|@tier field
+is unclassified year,healthcare/population health,5,empty tier,is empty,tier
+is unclassified year,healthcare/population health,6,answer,either,no tier|no tier|empty tier
+checked high risk members,healthcare/population health,1,split,set aside,years|is unclassified year
+checked high risk members,healthcare/population health,2,unclassified,field,"split|""set aside"""
+checked high risk members,healthcare/population health,3,classified,field,"split|""rest"""
+checked high risk members,healthcare/population health,4,high risk,high risk members,classified

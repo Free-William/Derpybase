@@ -46,7 +46,7 @@ SEM_TERMS = {
     "group_of": ("for a transform=parent field: the field whose dimension values name this field's value in their parent_value"
                  " row (code -> subgroup -> group chains one group_of per level)", "name", None),
     "parent_value": ("on a dimval: row, the parent field's value this code rolls up to (one parent per code)", "text", None),
-    "aggregation": ("how a measure aggregates source_attr; ratio stitches two measures on their shared dimensions", "code", "sum|count_distinct|ratio"),
+    "aggregation": ("how a measure aggregates source_attr; ratio stitches two measures on their shared dimensions", "code", "sum|count_distinct|ratio|min|max|avg"),
     "ratio_of": ("for a ratio measure: numerator field|denominator field, each answered on its own surface, then stitched", "text", None),
     "series_on": ("on a kind: row, the attribute whose validity span makes an entity count in a calendar month", "name", None),
     "series_window": ("on a kind: row, the calendar window of its time series, YYYY-MM|YYYY-MM", "name", None),
@@ -456,10 +456,15 @@ def _assumption_broken(conn, assumes):
     return None
 
 
+FACT_STATS = ("min", "max", "avg")
+
+
 def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
     """Why a surface can or can't answer this request, from its coverage contract alone (computed, never declared)."""
     if req.get("_typed_filters") and s["entity"] != "surface:tall":
         return "answer filters require a matching S0 witness"
+    if req.get("_stats") and s["entity"] != "surface:tall":
+        return "M4 needs individual facts until this surface has a statistic witness"
     if s["approval"] != "approved":
         return "contract not approved"
     if s["form"] in AUX_FORMS:
@@ -759,6 +764,17 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         req["_typed_filters"] = True
         step("Q2 answer filters", "pass", ", ".join(n + " " + pred[0] for n, pred in
              zip(req["filters"], req["_predicates"])), "filters", "typed operands")
+    stats = [fields[m] for m in req["measures"] if fields[m]["aggregation"] in FACT_STATS]
+    for stat in stats:
+        source = k._term(conn, stat["source_attr"])
+        if (not source or source["approval"] != "approved" or source["type"] not in ("decimal", "integer")
+                or stat["datatype"] not in ("decimal", "integer") or stat["additivity"] != "non_additive"
+                or any(fields[m]["entity_kind"] != stat["entity_kind"] or fields[m]["source_attr"].startswith("@")
+                       for m in req["measures"])):
+            step("Q2 M4", "refused", "needs non-additive numeric statistics at one fact grain")
+            return stop("refused: invalid fact statistic")
+        step("Q2 M4", "pass", "%s of recorded %s at %s" % (stat["aggregation"], stat["source_attr"], stat["grain"]))
+    req["_stats"] = bool(stats)
     m0 = fields[req["measures"][0]]
     for n, f in fields.items():
         if (f["source_attr"] or "").startswith("@") and not ((m0["source_attr"] or "").startswith("@") and f["entity_kind"] == m0["entity_kind"]):
@@ -830,7 +846,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     if req.get("keyset"):
         ks = keyset(conn, req["keyset"]["expr"], req["keyset"]["kind"], known_at=known_at, audience=req["audience"],
                     valid_on=req["keyset"].get("valid_on"),
-                    _use="tall" if req.get("_typed_filters") or req.get("force_surface") == "surface:tall" else None)   # S0 is the reference all the way down
+                    _use="tall" if req.get("_typed_filters") or stats or req.get("force_surface") == "surface:tall" else None)   # S0 is the reference all the way down
         if ks["status"] != "ok":
             step("Q5b key set", "refused", ks["status"], "store", "Boolean key filter")
             return stop("refused: key set (%s)" % ks["status"])
@@ -1217,6 +1233,10 @@ def _compile(conn, s, req, fields, joins, known_at):
     outer = ['"%s"' % d for d in dims]
     for m in meas:
         agg = fields[m]["aggregation"]
+        if agg in FACT_STATS:
+            # SQLite AVG divides the total by the number of non-NULL inputs.
+            outer.append('%s(CAST("_m_%s" AS NUMERIC)) AS "%s"' % (agg.upper(), m, m))
+            continue
         outer.append('SUM(CAST(ROUND(CAST("_m_%s" AS REAL) * 100) AS INTEGER)) AS "%s"' % (m, m) if agg == "sum"
                      else 'COUNT(DISTINCT "_m_%s") AS "%s"' % (m, m))
     where = [_predicate('"_f%d"' % i, i, pred, args) for i, pred in enumerate(req["_predicates"])]
@@ -2258,7 +2278,7 @@ def export_model(conn, known_at, sample_requests=()):
         "hold_counts": hold_counts(conn, known_at),
         "profile": profile(conn, "internal"),
         "model_graph": model_graph(conn),
-        "operators": {"aggregations": ["sum", "count_distinct"], "combinators": ["ratio"], "refused": ["avg", "mean"],
+        "operators": {"aggregations": ["sum", "count_distinct", *FACT_STATS], "combinators": ["ratio"], "refused": ["mean"],
                       "transforms": sorted(TRANSFORMS) + ["parent"], "filters": ["equals", "=", "<", "<=", ">", ">=", "between", "in"]},
         "sample_plans": [plan(conn, r, record=False) for r in sample_requests],
         "keyset_grammar": "has(a) lacks(a) held(a) a=v a!=v a<v a<=v a>v a>=v a in (x|y) origin(a)=o approval(a)=p anyattr(key=value); and, or, not, ( )",

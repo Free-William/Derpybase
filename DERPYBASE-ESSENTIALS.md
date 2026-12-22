@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-22T22:01Z from commit `29e0e5b` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-22T23:32Z from commit `9e8aebd` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 ddf2aef285cd661d68d3e16d0b9949bdad572deac47ffa3fa168a59212be5001  AGENTS.md
-c032d6bf3a2324f5f337a2c64b7f7c8408ba56726bbad6510b93b57f12f74dce  README.md
+c39ccb2f203aebb962aae30c75f0da78ceb8ae0a80108b7bf18e3e2d23d8af96  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
 5cf1bfc57fc6c989b8c615f4ce0c2cd1c7e5d55eb9868bf0109b2b6ea10d94c3  STATUS.md
@@ -189,7 +189,7 @@ That one rule, applied to facts *and* to what they mean, is enough to build a lo
 | Part | What it is | Where it stands |
 |---|---|---|
 | **[Core](pages/core.md)** | The spec, the gate and store, curation, the semantic layer engine and the viz kit: data and meaning in at the top, every view out at the bottom. | The kernel runs here with nothing to install, and its tests are re-runnable; the semantic layer runs on invented data; the spec is a 0.1 draft. |
-| **[Brain Carnival](pages/mind-palace.md)** | *(Like a Mind Palace, but for Us)* The same discipline pointed at AI work: process, memory and teamwork for one AI or many, and the portable kit that takes it anywhere. | In daily use building this repository; the portable workflow works in any chat. |
+| **[Brain Carnival](pages/mind-palace.md)** | *(together, we are a whole smart person)* The same discipline pointed at AI work: process, memory and teamwork for one AI or many, and the portable kit that takes it anywhere. | In daily use building this repository; the portable workflow works in any chat. |
 | **[Derpish](pages/derpish.md)** | Code that reads as plain English and runs exactly: the language small and big agents use to talk to each other, with two tiers and Dialect packs for each field, and the bridge from a person's ask to rows. | An experiment with its own checks; writes out as Python and SQL, and in draft forks down to C, Rust, WebAssembly and Snapdragon. |
 | **[Studio](pages/studio.md)** | Where people build: an adaptive Tableau- and Power BI-shaped workbench, every chart, and showcases that carry the core far past a dashboard. | A working prototype in the browser, on invented data. |
 | **[Enterprise](pages/enterprise.md)** *(But still free!)* | Core, Brain Carnival and Studio inside the tools a business already runs: Tableau and Power BI models, security, dbt, and intake for the documents a team already has. | Exports open in Power BI Desktop and Tableau Desktop, on invented data; the healthcare comparison hasn't run. |

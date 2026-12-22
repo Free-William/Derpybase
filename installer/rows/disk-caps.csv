@@ -1,7 +1,7 @@
 profile,item,cap,unit,rule,reason
 everyday-pc,models_total,150,GB,"refuse a pull that would take the models folder past the cap; name the biggest unused model instead","BEAST is the regular-person box: 1 TB disk, 8 GB card. On 2026-12-21 models were 352 GB"
 everyday-pc,model_each,20,GB,"no single model over the cap (no 70b+, no 120b); anything bigger runs on the unified-memory profile","An 8 GB card runs a 20 GB model mostly on the processor; bigger ones are too slow to use"
-everyday-pc,model_copies,1,copies,"one tag per set of weights: no second name (such as llamacpp:<id>) for weights already pulled","Two copies of gpt-oss:20b and qwen2.5vl:3b held 17 GB on 2026-12-21"
+everyday-pc,model_copies,1,copies,"one tag per model: a second build of the same model (such as a llamacpp:<id> re-pack beside the Ollama original) needs a row saying why","On 2026-12-21 llamacpp builds of gpt-oss:20b and qwen2.5vl:3b sat beside the originals (17 GB, different weight files)"
 everyday-pc,model_unused_days,30,days,"list models no row names and nobody has run for the cap as candidates to remove; a person decides","Rows name what each box runs (roster.csv, voices.csv, local-models.csv)"
 everyday-pc,repos_total,100,GB,"refuse a new clone that would take sandbox/repos past the cap; prune first","374 clones held 361 GB on 2026-12-21"
 everyday-pc,clone_each,0.5,GB,"clone from the mirror shallow (--depth 1) or share its objects; a full private copy of the history is the exception","Clones made in containers on a Windows folder can't hard-link, so each copied 1.7 GB of history"

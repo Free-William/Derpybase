@@ -245,10 +245,20 @@ class Layer:
         self.derived_counts = {}
         for d in self.derived:
             t0 = time.time()
-            out = [(e, d["attr"], str(v)) for e, v in self.conn.execute(d["sql"]).fetchall() if v is not None and e]
-            if out:
-                sl.admit_rows(self.conn, "derive-" + d["attr"], out, self.S["derived_at"], origin="inferred",
-                              source="derive: %s (derived.csv)" % d["attr"], policy=policy)
+            # A rule can return a third column with a reason to hold the derived value.
+            batch = "derive-" + d["attr"]
+            source = "derive: %s (derived.csv)" % d["attr"]
+            out, holds = [], []
+            for e, v, *reason in self.conn.execute(d["sql"]):
+                if e and reason and reason[0]:
+                    holds.append(dict(source_row=batch + "-" + e, entity=e, attr=d["attr"], value=v,
+                                      code="HOLD-DERIVED", reason=reason[0], source=source, origin="inferred"))
+                elif e and v is not None:
+                    out.append((e, d["attr"], str(v)))
+            if out or holds:
+                k.stage(self.conn, batch, [dict(source_row="%s-%d" % (batch, i), entity=e, attr=a, value=v,
+                                                 source=source, origin="inferred") for i, (e, a, v) in enumerate(out)])
+                k.admit(self.conn, batch, self.S["derived_at"], policy=policy, engine_holds=holds)
             self.derived_counts[d["attr"]] = len(out)
             self.wide(d["kind"])
             self.tick("derive %s (%d)" % (d["attr"], len(out)), t0)

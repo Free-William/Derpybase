@@ -61,6 +61,56 @@ def t_rows():
     check("known-bad: a field reading an attribute nobody defines is caught", "no_such_attr" not in names)
 
 
+def t_bmi_ties():
+    """Replay all four loader pairs with and without the covering index."""
+    for reverse in (False, True):
+        for swap in (False, True):
+            for index in (False, True):
+                bmi_trial(reverse, swap, index)
+    bmi_trial(False, False, True, earlier=True)
+    bmi_trial(True, True, False, earlier=True)
+    bmi_trial(False, False, True, same=True)
+
+
+def bmi_trial(reverse, swap, index, earlier=False, same=False):
+    layer = load.Layer(quiet=True)
+    layer.dictionary()
+    original = layer.table
+    pair = list(original("fact_biomarker"))[:2]
+    year = next(original("fact_member_year"))
+    for i, row in enumerate(pair):
+        row.update(taken_on=year["year"] + ("-04-01" if earlier and i == 0 else "-04-02"),
+                   value=["29.9", "29.8" if same else "30.0"][i ^ swap])
+    fixtures = {"fact_biomarker": pair[::-1] if reverse else pair, "fact_member_year": [year]}
+    layer.table = lambda name: iter(fixtures[name]) if name in fixtures else original(name)
+    kinds = layer.kinds
+    layer.kinds = {k: kinds[k] for k in ("reading", "my")}
+    layer.load()
+    layer.kinds = kinds
+    layer.model()
+    layer.kinds = {k: kinds[k] for k in ("reading", "my")}
+    layer.derived = [d for d in layer.derived if d["attr"] == "bmi_class"]
+    db = layer.conn
+    if index:
+        wide = layer.wide
+
+        def indexed(kind):
+            wide(kind)
+            if kind == "reading":
+                db.execute("CREATE INDEX tie ON w_reading(member_key,taken_on DESC,entity DESC,bmi)")
+        layer.wide = indexed
+    layer.derive()
+    band, = db.execute("SELECT (SELECT value FROM current WHERE attr='bmi_class') FROM w_my").fetchone()
+    reasons = db.execute("SELECT reason FROM holds WHERE attr='bmi_class'").fetchall()
+    expected = ("over" if swap else "obese") if earlier else ("over" if same else None)
+    load.sl.build_surfaces(db, "my", ["reading"], ("by_band", "year_months", ["bmi_class"]), layer.S["surfaces_at"])
+    result = load.sl.plan(db, dict(measures=["member_years"], dimensions=["bmi_class"]), record=False)
+    check("annual BMI reverse=%s swap=%s index=%s earlier=%s same=%s" % (reverse, swap, index, earlier, same),
+          band == expected and [r[0] for r in reasons] == ([] if expected else ["conflicting readings on the latest day"])
+          and result.get("rows") == [{"bmi_class": expected or "(held)", "member_years": 1}])
+    db.close()
+
+
 def t_layout_compatible():
     """The attribute rows are a columns file for modules/layout (PR 410) as they stand: same column names."""
     need = {"attr", "type", "code_set", "transform", "key_of", "approval", "about"}
@@ -173,6 +223,7 @@ def t_layer(full):
 
 if __name__ == "__main__":
     t_rows()
+    t_bmi_ties()
     t_layout_compatible()
     if "--rows" not in sys.argv:
         tmp = tempfile.mkdtemp(prefix="cv-layer-")

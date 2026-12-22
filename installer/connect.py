@@ -31,6 +31,7 @@ import signal
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -2873,7 +2874,8 @@ def make_publish(clone, work, agent, name, title="", base="master", body=""):
         # a clone made inside a sandbox has another owner, and git refuses it ("dubious ownership"): trust it for
         # this one command only (run from any folder of the clone), never as a global setting
         return subprocess.run(["git", "-c", "safe.directory=*", "-C", str(clone)] + list(a),
-                              capture_output=True, creationflags=NO_WINDOW, text=True)
+                              capture_output=True, creationflags=NO_WINDOW,
+                              encoding=None if a[0] == "format-patch" else "utf-8")
     m = mirror_path(work)
     if m.is_dir():
         try:
@@ -2892,7 +2894,10 @@ def make_publish(clone, work, agent, name, title="", base="master", body=""):
         shutil.rmtree(tmp, ignore_errors=True)
         raise RuntimeError("nothing to publish (no commits on top of %s?): %s" % (base, r.stderr.strip()))
     patch = g("format-patch", "-q", "--stdout", *(["--root", "HEAD"] if rng == "HEAD" else [rng]))
-    (tmp / "changes.patch").write_text(patch.stdout, "utf-8")
+    if patch.returncode or not patch.stdout.strip():
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise RuntimeError("format-patch failed or produced no patch: " + patch.stderr.decode("utf-8", "replace").strip())
+    (tmp / "changes.patch").write_bytes(patch.stdout)
     (tmp / "body.md").write_text(body or g("log", "--format=- %s", rng).stdout, "utf-8")
     with open(tmp / "request.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh, lineterminator="\n")
@@ -2954,6 +2959,34 @@ def _open_pr(repo, branch, base, title, body):
     return None, (r.stdout + r.stderr).strip()[:300]
 
 
+def _handoff_pair(request, hand, stem, note):
+    """Stage both files outside team-out. Only announce a complete, byte-checked pair."""
+    patch = (request / "changes.patch").read_bytes()
+    if not patch.strip():
+        raise OSError("empty changes.patch")
+    hand.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=request) as tmp:
+        files = [(Path(tmp) / "changes.patch", hand / (stem + ".patch"), patch),
+                 (Path(tmp) / "note.md", hand / (stem + ".md"), note.encode("utf-8"))]
+        for staged, dest, data in files:
+            staged.write_bytes(data)
+            if staged.read_bytes() != data:
+                raise OSError("incomplete " + staged.name)
+            if dest.exists():
+                raise FileExistsError(str(dest))
+        moved = []
+        try:
+            for staged, dest, data in files:
+                staged.rename(dest)
+                moved.append(dest)
+                if dest.read_bytes() != data:
+                    raise OSError("incomplete " + dest.name)
+        except OSError:
+            for dest in reversed(moved):
+                dest.unlink(missing_ok=True)
+            raise
+
+
 def publish_queue(cfg, derpy_home, work, now=None, open_pr=None, url_for=None):
     """The check's side, on the host, outside any sandbox: each request in WORK/publish-outbox is fetched from
     its bundle into derpy's own cache repository (no hooks; nothing of the agent's clone runs here), pushed to
@@ -2970,7 +3003,7 @@ def publish_queue(cfg, derpy_home, work, now=None, open_pr=None, url_for=None):
     for d in sorted(p for p in out.iterdir() if p.is_dir() and not p.name.startswith(".")):
         try:
             with open(d / "request.csv", newline="", encoding="utf-8") as fh:
-                req = {r["key"]: r["value"] for r in csv.DictReader(fh)}
+                req = {r["key"]: r["value"] or "" for r in csv.DictReader(fh)}
         except (OSError, KeyError):
             continue
         agent, name, base, sha = (req.get(k, "") for k in ("agent", "name", "base", "sha"))
@@ -2979,6 +3012,9 @@ def publish_queue(cfg, derpy_home, work, now=None, open_pr=None, url_for=None):
         rule = push_rule(cfg, agent)
         bad = not (NAME_OK.fullmatch(agent) and NAME_OK.fullmatch(name) and name == d.name
                    and re.fullmatch(r"[0-9a-f]{40}", sha) and re.fullmatch(r"[A-Za-z0-9._/-]+", base or "x"))
+        if bad:
+            done.append((d.name, "queued: malformed request"))
+            continue
         branch = (rule["branch_prefix"] + name) if rule else ""
         rec = dict(at=stamp, box=cfg.get("link_name", ""), agent=agent, name=name, sha=sha, branch=branch)
         if branch and any(r["sha"] == sha and r["branch"] == branch and r["result"] == "published"
@@ -2986,8 +3022,8 @@ def publish_queue(cfg, derpy_home, work, now=None, open_pr=None, url_for=None):
             shutil.rmtree(d, ignore_errors=True)               # already done: a retry never pushes twice
             done.append((name, "already published"))
             continue
-        why = "the request is malformed" if bad else ("" if rule else "no push rule for %s on %s (push-rules.csv)"
-                                                      % (agent, cfg.get("link_name", "") or "this computer"))
+        why = "" if rule else "no push rule for %s on %s (push-rules.csv)" % (
+            agent, cfg.get("link_name", "") or "this computer")
         if not why:
             repo = rule.get("repo") or "Free-William/Derpybase"
             url = (url_for or (lambda r: "https://github.com/%s.git" % r))(repo)
@@ -3014,7 +3050,6 @@ def publish_queue(cfg, derpy_home, work, now=None, open_pr=None, url_for=None):
                 done.append((name, "published"))
         if why:
             hand = Path(work) / "team-out" / "Process" / "handoffs"
-            hand.mkdir(parents=True, exist_ok=True)
             stem = "%s-%s-to-anyone-%s" % (stamp[:10], agent or "agent", name or d.name)
             # Team sync numbers collisions without rewriting git am instructions.
             # Give each revision its own name before writing either file or the bus message.
@@ -3023,12 +3058,15 @@ def publish_queue(cfg, derpy_home, work, now=None, open_pr=None, url_for=None):
             # The same tip can yield different patches as the base advances.
             # Keep each attempt paired, including retries with revised notes.
             stem += "-" + os.urandom(6).hex()
-            if (d / "changes.patch").exists():
-                shutil.copyfile(d / "changes.patch", hand / (stem + ".patch"))
-            (hand / (stem + ".md")).write_text(
+            note = (
                 "# Needs a pusher: %s\n\nFrom %s on %s. Base %s, commit %s.\nWhy it wasn't pushed: %s\n\n"
                 "Apply with `git am %s.patch` on %s, push, and open a pull request.\n\n%s\n"
-                % (title, agent, cfg.get("link_name", ""), base, sha, why, stem, base, body), "utf-8")
+                % (title, agent, cfg.get("link_name", ""), base, sha, why, stem, base, body))
+            try:
+                _handoff_pair(d, hand, stem, note)
+            except OSError as exc:
+                done.append((name, "queued: handoff failed: %s" % exc))
+                continue
             say(cfg, derpy_home, "needs a pusher: %s from %s (%s). Patch: Process/handoffs/%s.patch"
                 % (name, agent, why, stem), sender=agent, work=work)
             _receipt(derpy_home, dict(rec, result="handed off: " + why))

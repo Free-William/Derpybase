@@ -1851,6 +1851,83 @@ class Link(unittest.TestCase):
                                               open_pr=lambda *x: self.fail("opened twice")),
                          [("add-b", "already published")])
 
+    @unittest.skipUnless(shutil.which("git"), "no git")
+    def test_failed_or_empty_format_patch_preserves_previous_request(self):
+        from unittest import mock
+        work = self.d / "wa"
+        clone, _ = self._clone_with_work(self.d / "origin.git")
+        req = self.c.make_publish(clone, work, "antigravity", "alpha")
+        original = (req / "changes.patch").read_bytes()
+        run = subprocess.run
+
+        def git(cmd, **kw):
+            if "format-patch" in cmd:
+                return subprocess.CompletedProcess(cmd, rc, output, b"")
+            return run(cmd, **kw)
+
+        for rc, output in [(1, b"partial"), (0, b"")]:
+            with mock.patch.object(subprocess, "run", git), self.assertRaisesRegex(RuntimeError, "format-patch"):
+                self.c.make_publish(clone, work, "antigravity", "alpha")
+            self.assertEqual((req / "changes.patch").read_bytes(), original)
+
+    def test_failed_second_move_rolls_back_only_our_patch(self):
+        from unittest import mock
+        hand = self.d / "handoffs"
+        hand.mkdir()
+        old = hand / "old.patch"
+        old.write_bytes(b"old")
+        (self.d / "changes.patch").write_bytes(b"new")
+        rename = Path.rename
+
+        def interrupt(path, dest):
+            if dest.suffix == ".md":
+                raise OSError("interrupted")
+            return rename(path, dest)
+
+        with mock.patch.object(Path, "rename", interrupt), self.assertRaisesRegex(OSError, "interrupted"):
+            self.c._handoff_pair(self.d, hand, "new", "complete note")
+        self.assertEqual(list(hand.iterdir()), [old])
+        self.assertEqual(old.read_bytes(), b"old")
+
+    @unittest.skipUnless(shutil.which("git"), "no git")
+    def test_incomplete_handoffs_keep_the_bundle_and_retry_cleanly(self):
+        from unittest import mock
+        cfg = self.join("a", "beast")
+        home, work = self.d / "a", self.d / "wa"
+        clone, _ = self._clone_with_work(self.d / "origin.git")
+        hand = work / "team-out" / "Process" / "handoffs"
+        requests = [self.c.make_publish(clone, work, "antigravity", name, body="complete body")
+                    for name in ("absent", "empty", "short", "valid")]
+        patch = (requests[0] / "changes.patch").read_bytes()
+        (requests[0] / "changes.patch").unlink()
+        (requests[1] / "changes.patch").write_bytes(b"")
+        write = Path.write_bytes
+        failed = []
+
+        def short(path, data):
+            if path.suffix == ".md" and not failed:
+                failed.append(path)
+                return write(path, data[:8])
+            return write(path, data)
+
+        with mock.patch.object(Path, "write_bytes", short), mock.patch.object(self.c, "say") as say:
+            result = self.c.publish_queue(cfg, home, work)
+            self.assertEqual(say.call_count, 1)
+        self.assertEqual(len(self.c._receipts(home)), 1)
+        self.assertEqual(result[-1], ("valid", "handed off"))
+        self.assertEqual(len(list(hand.iterdir())), 2)
+        for req, (name, status) in zip(requests[:3], result):
+            self.assertEqual(req.name, name)
+            self.assertIn("queued", status)
+            self.assertTrue((req / "changes.bundle").stat().st_size)
+            (req / "changes.patch").write_bytes(patch)
+        self.assertEqual(len(self.c.publish_queue(cfg, home, work)), 3)
+        self.assertEqual(len(list(hand.iterdir())), 8)
+        for note in hand.glob("*.md"):
+            self.assertIn("complete body", note.read_text("utf-8"))
+            self.assertIn(note.stem + ".patch", note.read_text("utf-8"))
+            self.assertEqual(note.with_suffix(".patch").read_bytes(), patch)
+
     def test_an_agent_with_no_push_rule_hands_its_patch_over(self):
         if not shutil.which("git"):
             self.skipTest("no git")

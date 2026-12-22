@@ -39,7 +39,7 @@ It goes through `DV.render`, so it gets the same rules as a code mark. Unknown v
 
 ## Tests
 
-`node test_geometry.js` runs 114 checks. They cover all 9 zero-code row marks, curves (including sigmoid `k=0` and bezier `x` domain refusals), ramps (wired live into `viz.js` and verified byte-identical to the fallback code ramps), 10 formula escape attempts, duplicate ID and orphan layer refusals, malformed `vars` refusals, every state cue, refusals from needs rows through the engine, 276 parity checks across all 12 ported code-mark `check()`s in `checks.csv`, drag data, exact square-root and annular area math, Studio loading wiring, and the bundle being in step with the rows. `node mutations.js` breaks 23 rules in the code and 6 rows; all 29 are caught. `viz.js`'s own 233 checks and 99 mutations still pass.
+`node test_geometry.js` runs 118 checks. They cover all 9 zero-code row marks, curves (including sigmoid `k=0` and bezier `x` domain refusals), ramps (wired live into `viz.js` and verified byte-identical to the fallback code ramps), 10 formula escape attempts, duplicate ID and orphan layer refusals, malformed `vars` refusals, every state cue, refusals from needs rows through the engine, 276 parity checks across all 12 ported code-mark `check()`s in `checks.csv`, drag data, exact square-root and annular area math, high-density polar wedge orientation (no reversal or collapse across 1–300 categories for `rose` and `radial_bar`, including the baseline ring), Studio loading wiring, and the bundle being in step with the rows. `node mutations.js` breaks 24 rules in the code and 9 rows; all 33 are caught. `viz.js`'s own 233 checks and 99 mutations still pass.
 
 ## Decision forks
 

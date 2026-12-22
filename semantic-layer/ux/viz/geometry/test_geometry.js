@@ -218,6 +218,35 @@ check('rose keeps zero inner radius and matches 25%, 50% and 100% labelled rings
     near(grids[0], byV(5).vars.r, 0.15) && near(grids[1], byV(10).vars.r, 0.15) && near(grids[2], byV(20).vars.r, 0.15);
 })());
 
+// ---------------------------------------------------------------- high-density polar wedge orientation (no reversal/collapse)
+const densePolarFrame = count => DV.frame({
+  fields: {cat: {name: 'Cat', kind: 'dim'}, v: {name: 'V', kind: 'measure', additive: true}},
+  dims: ['cat'], meas: ['v'],
+  cells: Array.from({length: count}, (_, i) => ({k: 'c' + i, kv: {cat: 'c' + i}, v: {v: 1}, rowCount: 1})),
+});
+const countBadArcs = (paths, cx, cy) => paths.filter(p => {
+  const m = p.match(/d="M([\d.-]+),([\d.-]+)A[^ ]+ 0 ([01]) 1 ([\d.-]+),([\d.-]+)/);
+  if (!m) return true;
+  const [, x, y, big, X, Y] = m.map(Number);
+  return big === 0 ? (x - cx) * (Y - cy) - (y - cy) * (X - cx) <= 0 : (x === X && y === Y);
+}).length;
+['radial_bar', 'rose'].forEach(mark => {
+  const counts = [1, 12, 89, 90, 261, 262, 300];
+  check(`${mark} keeps strictly forward non-collapsed wedges across 1..300 categories`, counts.every(cnt => {
+    const res = DV.render(densePolarFrame(cnt), {mark, y: ['v']}, {width: 800, height: 640});
+    if (res.refused) return false;
+    const {cx, cy} = res.rowItems[0].vars;
+    const allPaths = res.html.match(/<path [^>]+>/g) || [];
+    const marks = allPaths.filter(p => p.includes(`class="dv-rm dv-rm-${mark}"`));
+    if (marks.length !== cnt || countBadArcs(marks, cx, cy) !== 0) return false;
+    if (mark === 'radial_bar') {
+      const base = allPaths.filter(p => p.includes('data-rm-layer="1"'));
+      if (base.length !== cnt || countBadArcs(base, cx, cy) !== 0) return false;
+    }
+    return true;
+  }));
+});
+
 // ---------------------------------------------------------------- the bundle is in step with the rows
 const bundle = fs.readFileSync(path.join(__dirname, 'rows.bundle.js'), 'utf8');
 check('rows.bundle.js matches rows/*.csv (run `node rowmarks.js --bundle`)', bundle.includes(JSON.stringify(ROWS, null, 1)));

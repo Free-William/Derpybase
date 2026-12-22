@@ -61,6 +61,26 @@ def t_rows():
     check("known-bad: a field reading an attribute nobody defines is caught", "no_such_attr" not in names)
 
 
+def t_measured():
+    db = load.sqlite3.connect(":memory:")
+    db.executescript("""
+        CREATE TABLE w_my(entity, member_key, year);
+        CREATE TABLE w_reading(entity, member_key, taken_on, biomarker);
+        CREATE TABLE t_dim_biomarker(biomarker, attr);
+        CREATE TABLE cur(entity, attr, value);
+        INSERT INTO w_my VALUES ('y', 'm', '2025');
+        INSERT INTO t_dim_biomarker VALUES ('bmi','bmi_value'), ('brca','brca_result'), ('hba1c','hba1c_pct');
+        INSERT INTO w_reading VALUES ('a','m','2025-01-01','bmi'), ('b','m','2025-01-02','bmi'),
+          ('c','m','2025-02-01','brca'), ('d','m','2025-03-01','hba1c'), ('e','m','2026-01-01','hba1c');
+        INSERT INTO cur VALUES ('a','bmi_value','0'), ('b','bmi_value','0'), ('c','brca_result','negative'),
+          ('d','hba1c_pct','  '), ('d','bmi_value','7'), ('e','hba1c_pct','6');
+    """)
+    sql = next(d["sql"] for d in rows("derived.csv") if d["attr"] == "biomarkers_measured")
+    check("zero and categorical values count once, whitespace and other years do not",
+          db.execute(sql).fetchall() == [("y", 2)])
+    db.close()
+
+
 def t_layout_compatible():
     """The attribute rows are a columns file for modules/layout (PR 410) as they stand: same column names."""
     need = {"attr", "type", "code_set", "transform", "key_of", "approval", "about"}
@@ -161,6 +181,14 @@ def t_layer(full):
     check("a1c_control is on diabetic member-years only, every one of them", dmy == dm_years and dmy > 0)
     held = sl.keyset(c, "held(hba1c_pct)", "reading")
     check("the unit mix-up is a hold the key set grammar can find", held.get("status") == "ok" and held["count"] > 0)
+    expected = {}
+    for row in rows("fact_biomarker.csv", full):
+        if row["value"].strip():
+            key = ("member:" + row["member_id"], row["taken_on"][:4])
+            expected.setdefault(key, set()).add(row["biomarker"])
+    actual = c.execute("SELECT member_key, year, biomarkers_measured FROM w_my").fetchall()
+    check("only distinct biomarkers with results count in each member-year, including categorical readings",
+          actual and all(int(n) == len(expected.get((member, year), ())) for member, year, n in actual))
     pmpm = sl.plan(c, {"measures": ["pmpm"], "dimensions": ["month", "product"]}, record=False)
     check("PMPM stitches dollars on the star with member-months from the segments", pmpm["status"] == "answered"
           and pmpm["served_by"]["form"] == "stitch" and pmpm["served_by"]["parts"]["allowed_amount"] == "surface:star")
@@ -173,6 +201,7 @@ def t_layer(full):
 
 if __name__ == "__main__":
     t_rows()
+    t_measured()
     t_layout_compatible()
     if "--rows" not in sys.argv:
         tmp = tempfile.mkdtemp(prefix="cv-layer-")

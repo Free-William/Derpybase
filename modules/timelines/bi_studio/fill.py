@@ -87,7 +87,8 @@ def main():
                         'yes' if ok else 'no', sum(v or 0 for v in p['tables'].values()) if p.get('tables') else '',
                         f"{ds} source=Power BI Desktop 2.160 local engine, TMSL full refresh over XMLA, reps={len(runs)} "
                         f"Power Query Parquet.Document import, county by DAX calculated column"
-                        + (f" failed: {p['error']}" if p['error'] else '') + ' agree=imported row counts match the Parquet inputs'])
+                        + (f" failed: {p['error']}" if p['error'] else '') + ' agree=imported row counts match the Parquet inputs'
+                        + (f" {p['note']}" if p.get('note') else '')])
             replaced.add((scale, 'refresh', 'pbi-import-engine'))
     if a.ladder:
         sys.path.insert(0, str(HERE.parent))

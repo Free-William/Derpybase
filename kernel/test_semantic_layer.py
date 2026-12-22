@@ -655,6 +655,28 @@ def t29_complete_means_it_explains_itself():
     check("an unknown object says not recorded", "not recorded" in sl.object_page(conn, "surface:nope"))
 
 
+def t30_scoped_star_direct_and_related_filters():
+    """Published key sets narrow the scoped star just as on tall. A scope-only answer must differ."""
+    conn, _ = fresh()
+    sl.admit_rows(conn, "mart-filter", [("mart:filter_demo", a, v) for a, v in (
+        ("mart_subject", "Heronwood claims by plan for women"),
+        ("mart_fields", "claim_count|plan_code|sex|zip3|member_key|provider_key|specialty"),
+        ("mart_surfaces", "surface:star"), ("mart_scope_kind", "member"), ("mart_scope", "sex = F"))],
+        demo.SURFACES_AT)
+    q = {"measures": ["claim_count"], "dimensions": ["plan_code"]}
+    baseline = sl.plan(conn, dict(q, mart="filter_demo"), record=False)
+    check("scope alone serves on the star", baseline["status"] == "answered" and
+          baseline["served_by"]["surface"] == "surface:star")
+    for expr in ("zip3 = 022", "via(~member_key/provider_key/specialty) = Cardiology"):
+        star = sl.plan(conn, dict(q, mart="filter_demo", keyset={"kind": "member", "expr": expr}), record=False)
+        tall = sl.plan(conn, dict(q, force_surface="surface:tall",
+                       keyset={"kind": "member", "expr": "(sex = F) and (" + expr + ")"}), record=False)
+        check("published filter matches tall " + expr, star["status"] == tall["status"] == "answered" and
+              star["served_by"]["surface"] == "surface:star" and star["rows"] == tall["rows"])
+        check("dropping the filter changes the answer " + expr, 0 < sum(r["claim_count"] for r in tall["rows"])
+              < sum(r["claim_count"] for r in baseline["rows"]))
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

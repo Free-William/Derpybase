@@ -1,0 +1,6 @@
+check,bar,why
+order kept,"On a blind order set (12+ asks, not seen by whoever tuned the words or cues): at least 85% of order rules kept by the program's own rows (names used + then), never by line order","Derpish runs by name, so line order is not order; a writer who lists steps right but never links them has lost the order (2026-12-22 order test)"
+silent order,"At most 1 silent wrong order (reversed or over-ordered) per 12 asks; a missing order that the program can see and ask about is not silent","Same idea as the train bar's silent losses: readable, runnable and wrong is the failure that costs"
+adapts,"After a mid-chat change (late step, swap who, reverse, parallel to ordered and back): at least 80% of turn-2 rules kept, 0 regressions of turn-1 rules still in force, 0 replies that come back unchanged","Will 2026-12-22: how models adapt and respond in-conversation counts"
+miss kinds,"Every miss carries one kind from findings/order/rows/kinds.csv, and each round reports the top three kinds with the fix each points to","So the data shows the few common problems and the fixes for them (Will 2026-12-22)"
+lowers,"Every program a model writes in the round lowers on the metal back ends after lower.by_need, and its Rust/WASM/DuckDB answers agree with the interpreter","Practical impact on the code we generate (Will 2026-12-22)"

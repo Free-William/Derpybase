@@ -1,0 +1,13 @@
+task,ask,followup,followup_kind,cue
+W01,"Ask Priya to check the post, then hand it to Ana to publish.","Oh, and Will has to approve it after Priya checks it and before Ana publishes.",late step in the middle,then (said in order)
+W02,"Ana publishes the post, but only after Priya has checked it.","Correction: it's Bo who checks it, not Priya.",swap who,only after (said backwards)
+W03,"Before you tell Will the totals, count the paid members and count the late members.","Also, the late count has to come after the paid count, because it reuses it.",new order between two free steps,before (said backwards)
+W04,"Message Ann and Bo by email at the same time, wait until both are done, then tell Will.","Change of plan: Bo goes after Ann, not at the same time.",parallel becomes ordered,at the same time
+W05,"Run the build and try it up to 3 times; once it passes, post the release.","Also tell Will before posting the release.",late step in the middle,once
+W06,"Every Monday, count the open tickets and remind Sam of the count.","Actually, remind Sam only after Lee confirms the count.",late gate,data only (no order word)
+W07,"Tell the team the meeting moved. Before that, book the new room.","Also cancel the old room, but only after the new one is booked.",late step with its own rule,before that (said backwards)
+W08,"After the review comes back, which can take a day at most, merge the branch and tell Will it is merged.","Also run the tests after merging and before telling Will.",late step in the middle,after
+W09,"Back up the store, then wipe the old rows, then load the new file. Never wipe before the backup is done.","And tell Will once the load is done.",late step at the end,then + never before
+W10,"Ask Will which home to use and, once he answers, hand the setup to Codex.","Also, before handing it over, tell Codex which home Will picked.",late step in the middle,once
+W11,"Email the summary to Lee. Write the summary from the notes first.","And send a copy to Will after Lee has it.",late step at the end,first (said backwards)
+W12,"When the merge breaks, undo the merge and then tell Will why.","Wait, tell Will first, then undo.",reverse an earlier order,then

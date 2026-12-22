@@ -1,0 +1,17 @@
+kind,layer,meaning,likely fix,fix is
+unparsed,format,no step lines in the reply,stricter reply format or a format-fixing pass,code (lint)
+unnamed step,format,a line with no 'name =' so nothing can point at it,lint names it from its line,code (lint)
+name reused,format,two lines share a name so later uses are ambiguous,lint renames; newest wins,code (lint)
+copied example,format,the prompt's worked example came back as steps,lint drops rows equal to the example; example from another field,code (lint) + prompt
+name quoted as text,link,"a step's name written as ""text"", so the data link (and its order) is lost",lint unquotes text that names a step,code (lint)
+dangling name,link,uses a name no line makes,did-you-mean on names; ask back,code (lint) + ask
+unknown word,vocab,a word outside the card,did_you_mean.py,code (exists)
+missing step,content,an action the ask names has no step,the clause tie (findings/clauses.py) lists every piece of the ask; check each has a step,code (check)
+order only in line order,order,"lines sit in the right order, but no name or then says so; Derpish runs by name so the order is lost",line-order fallback for acts (lint) or a then() check,code (lint)
+no order,order,two steps the ask orders have no order at all,ask back with the pair (A before B?),ask
+reversed,order,the program says B before A,"cue rows (after/until/before that/first) or a pair-check turn",data (cue rows) + model
+over-ordered,order,two steps the ask says run together were put in a line,"do both and wait; 'at the same time', 'while', 'in parallel', 'meanwhile' cue rows",data (cue rows) + model
+cycle,order,steps wait on each other in a circle,refuse with the circle named (lower.by_need),code (check)
+wrong who,adapt,a correction of who does a step didn't land,re-read the newest mention of each step,model
+regression,adapt,"turn 2 broke a rule turn 1 had right",score both turns; re-run the turn-1 checks on the turn-2 program,code (check)
+unchanged,adapt,turn 2 came back the same as turn 1,the diff is empty: ask again with the change named,code (check)

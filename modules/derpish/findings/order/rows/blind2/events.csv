@@ -1,0 +1,47 @@
+task,event,pattern
+B01,signoff,sign(s|ed)?\b
+B01,send,go(es)? home|sent out
+B01,tally,tally
+B01,allergy,allergy
+B02,email,thank[- ]you|emailing
+B02,reconcile,reconcil
+B02,venue,venue
+B03,review,review
+B03,call,call
+B03,chart,chart
+B03,survey,survey
+B04,window,window
+B04,sign,sale sign
+B04,count,count
+B05,homework,homework
+B05,dog,dog
+B05,screen,screen
+B06,notes,release notes
+B06,merge,merge
+B06,migration,migration
+B07,moveout,moved out
+B07,dry,\bdry
+B07,return,(come|are) back|desks are back
+B07,posters,posters
+B07,boards,bulletin boards
+B08,checks,background check
+B08,schedule,schedule
+B08,badges,badges
+B09,intake,intake
+B09,verify,verification
+B09,confirm,confirm
+B09,parking,parking
+B10,frost,frost the|frosting\b
+B10,bake,\bbake
+B10,cool,\bcool\b
+B10,balloons,balloons
+B10,box,boxed
+B11,prod,production|prod push
+B11,qa,\bQA\b
+B11,staging,staging
+B11,backup,backup
+B12,proofread,proofread
+B12,print,print
+B12,pickup,pickup
+B12,dropoff,drop-off
+B12,meeting,meeting

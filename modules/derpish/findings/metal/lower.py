@@ -78,6 +78,24 @@ def parse(formula):
     return _Fold().visit(ast.parse(formula.replace(";", ","), mode="eval").body) if formula else None
 
 
+def by_need(steps):
+    """Steps in an order where each comes after the steps it names (Derpish runs by name, so the step column is
+    only how a writer listed them; thread "Test how models order steps in Derpish", 2026-12-22: scrambled step
+    rows lowered 0 wrong answers but were refused 68% of the time before this). Stable: a list already in a
+    working order comes back unchanged, so every existing program lowers to the same code."""
+    names = {s["name"] for s in steps}
+    need = {s["name"]: {a for a in (s["args"].split("|") if s["args"] else []) if a in names and a != s["name"]}
+            for s in steps}
+    out, done = [], set()
+    while len(out) < len(steps):
+        nxt = next((s for s in steps if s["name"] not in done and need[s["name"]] <= done), None)
+        if nxt is None:
+            raise ValueError("steps name each other in a circle: %s" % sorted(names - done))
+        out.append(nxt)
+        done.add(nxt["name"])
+    return out
+
+
 class Program:
     """One program, lowered: .steps is a list of dicts with name, word, kind ('bits' or 'col') and leaves, and
     .inputs lists the columns read. Leaves: ('const', n), ('list', [n...]), ('input', col), ('lane', step),
@@ -96,7 +114,7 @@ class Program:
         self.checks = []
         self.units, self.gives, self.field_col = {}, {}, {}
         self.step_args = {}   # each step's own arguments, so 'either' can say what its two branches hold   # unit of each input column (from the data) and each step's 'gives' row
-        for st in T.steps[key]:
+        for st in by_need(T.steps[key]):
             row = low.get(st["word"])
             if row is None:
                 raise NotImplementedError("no lowering row for %r yet" % st["word"])

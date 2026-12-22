@@ -1,0 +1,16 @@
+word,takes,says
+ask,text|thing,{2} asked of {1}
+tell,text|thing,{1} told {2}
+hand to,text|thing,{2} given to {1} to do
+do,thing,"{1} done (move, measure, play, check, publish, post...) by whoever runs this"
+message,text|thing|text,{2} sent to {1} by way of {3}
+wait for,thing|number,"{1} waited for, for {2} days at most, held if it does not come"
+then,thing|thing,"{1}, and after it, {2}, which waits for it"
+do both and wait,thing|thing,"{1} and {2} started at the same time, then a wait until both are done"
+up to n tries,program|thing|number,"{1} tried on {2} again and again, at most {3} times, until it is not held"
+every,text|text,{2} run every {1}
+when,text|text,{2} run when {1} happens
+undo,thing,"a new act that takes back {1}, kept beside it; nothing is deleted"
+remind,text|thing|day,{1} reminded of {2} on {3}
+because,thing|text,"{1}, done because {2}"
+by,thing|day,{1} done by {2} at the latest

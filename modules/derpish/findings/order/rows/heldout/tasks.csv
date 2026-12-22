@@ -1,0 +1,13 @@
+task,ask,followup,followup_kind,cue
+H01,"Draft the vendor email, then send it to the supplier.","Also have Omar check the draft before you send it.",add_middle,"natural 'then' order"
+H02,"Summarize chapter 4 for Priya, but only after she has read it.","Then email the summary to her teacher, Mr. Lee.",add_end,"'Y, but only after X' backwards"
+H03,"Once Ben has written the expense report, it can be submitted for approval.","Scratch that: Ben submits the numbers first, and only then writes the report.",reverse,"implied by meaning ('once written, can be submitted')"
+H04,"Ask the volunteers to sign in and, at the same time, print the name badges.","Print the badges only after the sign-in sheet is done.",order_parallel,"explicit 'at the same time'"
+H05,"Charge Sam's card, then, if it fails, wait an hour and try again.","Then email Sam the receipt after the try succeeds.",add_end,"retry with wait; conditional 'if it fails'"
+H06,"Don't run the dishwasher until Lee has emptied the washer.","Actually Maya should do the emptying instead of Lee.",swap_who,"negation: 'don't X until Y'"
+H07,"Don't ship the release until the tests pass.","Also get a code review done after the tests pass, before we ship.",add_middle,"negation: 'don't ship until tests pass'"
+H08,"Update the docs and tag the release at the same time.","Tag the release only after the docs are merged.",order_parallel,"explicit 'at the same time' turned into 'only after'"
+H09,"You can't file the invoice until the receipt is scanned.","Then notify accounting once it's filed.",add_end,"implied by meaning, negated 'can't ... until'"
+H10,"Pack the order after the payment clears.","Actually, pack first, and only then check that the payment clears.",reverse,"'X after Y' phrasing"
+H11,"Before we mail the appeal letters, have Tina proofread them.","Then log each mailing in the donor spreadsheet.",add_end,"'before Y, X' backwards phrasing"
+H12,"Mop the kitchen floor after you vacuum it.","Actually, Jo can mop while you vacuum, so do those two at the same time.",parallelize,"'after you X' ordered pair"

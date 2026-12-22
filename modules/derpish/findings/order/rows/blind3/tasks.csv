@@ -1,0 +1,13 @@
+task,ask,followup,followup_kind,cue
+D01,Don't hang the prints till the frames arrive. Measure the wall before ordering the frames. They arrive after we order.,"The frames are a standard size. Order first, then measure while we wait, finishing before they arrive. Still hang last.",reverse,deadline
+D02,"At the sound check, test the mic and tune the piano at the same time. Only once both are done can we rehearse.",The tuner needs silence. Get the piano tuned before testing the mic.,serialize,both
+D03,"Send the proof to the printer last. First crop the photo, then add the caption and after that get signoff.",I meant crop after adding the caption. Signoff still covers both.,reverse,scope
+D04,"Unlock the hall, put out the chairs, then set up the projector. Doors open to the public after that.","Two crews now. Once unlocked, do the chairs and projector in parallel. Wait for both before opening.",parallelize,shared start
+D05,"The kiln has to cool before we unload it. Photograph the pots once unloaded, then box them.","We want a picture inside the cooled kiln instead. Unload after the photo, then box as usual.",move,instead
+D06,Take attendance before we leave. Hand out maps just before attendance. Count the lunches before handing out maps.,"Maps on the bus instead, after we leave. Lunch count still comes before attendance.",move,reverse narration
+D07,"Once the script is locked, translate it and record the English audio in parallel. Wait for both to finish before editing.","Same start, but now record in the translated language, so translation must finish first.",serialize,dependency
+D08,Water the seedlings after thinning them but before moving the trays outside. Label the trays before thinning.,"Keep watering where it is. Move the labeling to the very end, outdoors.",move,fixed middle
+D09,Sweep the stage and fold the curtains at the same time. Lock up after both. Return the key after locking up.,"Actually fold first, then sweep. No change to closing up.",serialize,unchanged tail
+D10,"Before mailing the invitations, seal the envelopes. Before sealing, put in the cards. Address the envelopes before putting in the cards.",The labels stick better on sealed envelopes. Address them between sealing and mailing instead.,move,between
+D11,"After checking the forecast, book the boat and then hire a guide. Confirm the outing once the guide is hired.","The guide may be scarce. Hire and book simultaneously after the forecast check, then confirm once both are secured.",parallelize,join
+D12,"At the finish line, read the bib number aloud, then stop the clock, then write down the time, then give out the medal.",Other way round for the first two only. The last two stay in that order.,reverse,positional reference

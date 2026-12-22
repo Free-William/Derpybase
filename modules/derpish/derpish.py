@@ -88,6 +88,7 @@ class Language:
         # Most Derpish (Will, 2026-12-22): a cosmetic register over the little or the butler voice. Its swaps may use
         # any word (charm over core words), but every line must still read back as exactly the same step rows.
         self.most = load("most.csv")
+        self.overreg = load("overreg.csv")
 
     # ---- lookup from a scope upward
     def chain(self, scope):
@@ -1676,11 +1677,28 @@ def skin(T, name, lines):
             if r["from"].startswith("^"):          # only at the start of a line, such as a step number
                 if line.startswith(r["from"][1:]):
                     line = r["to"] + line[len(r["from"]) - 1:]
+            elif r["from"] == "@overreg":
+                line = _overreg(T, r["to"].split("|"), line)
             elif r["from"] != "@end":
                 line = _swap_outside(line, r["from"], r["to"])
         end = [r["to"] for r in rows if r["from"] == "@end"]
         out.append(line + (" " + end[-1] if end else ""))
     return out
+
+
+def _overreg(T, kinds, line, back=False):
+    """Overregularizing, from rows/overreg.csv (Will, 2026-12-22): the regular rule on an irregular word, the way a
+    child says bringed for brought. Whole words only, outside names and quoted text; a capital stays a capital."""
+    rows = [r for r in T.overreg if r["kind"] in kinds]
+    pairs = [(r["kid"], r["word"]) for r in rows] if back else [(r["word"], r["kid"]) for r in rows]
+    table = {a.lower(): b for a, b in pairs}
+    pat = re.compile(r"\b(%s)\b" % "|".join(re.escape(a) for a, _ in pairs), re.I) if pairs else None
+
+    def swap(m):
+        w, b = m.group(0), table[m.group(0).lower()]
+        return b[0].upper() + b[1:] if w[0].isupper() else b
+    parts = _PROTECT.split(line)
+    return "".join(p if i % 2 or pat is None else pat.sub(swap, p) for i, p in enumerate(parts))
 
 
 def skin_rows(T, name):
@@ -1726,6 +1744,8 @@ def unskin(T, name, lines):
             if r["from"].startswith("^"):
                 if line.startswith(r["to"]):
                     line = r["from"][1:] + line[len(r["to"]):]
+            elif r["from"] == "@overreg":
+                line = _overreg(T, r["to"].split("|"), line, back=True)
             elif r["from"] != "@end":
                 line = _swap_outside(line, r["to"], r["from"])
         out.append(line)

@@ -38,3 +38,6 @@ The bars are in `score.csv`: lossless, reach, charm, kind, still clear, short an
 
 ## Will's pick
 Will (2026-12-22 21:32Z): "Branch one over High Derpish seem to be consistent winners from my perspective." So `most-kid-high` is the default, and the home word lists grow on it first (`most-kid-high-<home>`; Hearth and Lantern so far). The other variants stay saved as rows and fork options. The blind box entries can still beat it within this combination. Recorded on fork `tongue-most-derpish` as option kid-over-high.
+
+## Bringed, goed, peoples
+Will (2026-12-22 22:06Z): the "bringed instead of brought" kind of word, which linguists call overregularization. It's a rule, not a hand list. `rows/overreg.csv` holds irregular words with a kid form and a kind (past, plural, more), and a skin row `@overreg` with kinds such as `past|plural|more` applies them to whole words outside names and quoted text, keeping capitals. Branch 1 (most-kid and most-kid-high) has it on. Each kid form is unique, so it reads back to one word. High Derpish lines hold few irregular words (mostly "taken away from", which becomes "taked away from"), so it shows most in the little ones' questions and in what people bring to it.

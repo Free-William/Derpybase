@@ -2496,6 +2496,12 @@ def t63_most_derpish():
     home = lang.skin(T, "most-kid-high-fun-hearth", lang.render_steps(T, "families served", "business/food pantry", "butler"))
     ok(home[0].startswith("Okay okay, go go! First,") and "scribbled for" in home[0],
        "a home's skin stacks on its branch, which stacks on the base: %s" % home[0])
+    kid = [r["kid"] for r in T.overreg]
+    ok(len(kid) == len(set(kid)), "every overregularized word is its own, so it reads back to one word")
+    said = ['Step 2, *x*: the "brought" box brought by *helper*, and People went home.']
+    grown = lang.skin(T, "most-kid-high", said)
+    ok("bringed by" in grown[0] and "Peoples goed" in grown[0] and '"brought"' in grown[0] and lang.unskin(T, "most-kid-high", grown) == said,
+       "the regular rule on irregular words, quoted text untouched, and back exactly: %s" % grown[0])
     miss = lang.most_misses(T, "most-kid-high-fun", 'First, *boxes*: the "boxes" scribbled for *state*, unless it\'s raining.')
     ok(miss == ["raining"] and lang.most_misses(T, "most-kid-high-fun", home[0].replace("Okay okay, go go! ", "")) == [],
        "a word no row maps is named, so it can be logged in rows/most-misses.csv: %s" % miss)

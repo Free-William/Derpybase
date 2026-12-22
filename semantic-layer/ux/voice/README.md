@@ -21,7 +21,9 @@ Nothing listens unless a talk control is held or tapped on. [engines.csv](rows/e
 3. **Your browser's speech service**: the default recognizer, which in Chrome and Edge sends audio to the browser maker. Used only after the person ticks "Yes, send my voice there".
 4. **Typing**: always there.
 
-Replies are spoken only with voices marked `localService` unless the person ticks *Online voices*. Captions can't be turned off while speech is on, and *Captions only* turns sound off entirely.
+Replies are spoken only with voices marked `localService` unless the person ticks *Online voices*. When no allowed voice exists, the reply is captions only: the kit never falls back to the browser's default voice, which may be an online one. Captions can't be turned off while speech is on, and *Captions only* turns sound off entirely.
+
+Every yes can be taken back, and taking it back works at once: the yes boxes stay in the panel while ticked, unticking the cloud recognizer stops a sentence it is hearing and clears it as the preferred engine, and unticking online voices stops one that is talking. The kit also refuses the on-computer recognizer when the browser doesn't keep `processLocally` on, closes the mic on every kind of let-go (Alt let go first, the window losing focus, a hidden tab, a cancelled touch, a mic granted after you already let go), and finishes each sentence on the engine it began on. Whisper is not fetched while an earlier engine is ready; the panel offers *Load* instead. A recorder that fails to start closes its mic, a quick let-go and re-press never starts a second recognizer, a voice cast is keyed by where it runs (so an online voice can't outlive the no under a local voice's name), and an unplugged controller drops what LB held. These came from challenge C47 by Antigravity (12-21) and Codex's review of PR 844, and each has a check in `test_voice.js` and a deliberate break in `mutants.csv`.
 
 ## Made of rows
 

@@ -96,6 +96,11 @@ E.detect().ready.then(() => {
   /* rows */
   const R = E.rows; ok(R.engines.every(e => !e.needs || e.needs.split('|').every(c => R.caps.some(x => x.id === c))), 'every need names a capability');
 
+  /* Springs are cut into 4 ms pieces, so a slow 20 fps frame lands where many fast ones would (PR 709). Found
+     untested by the story-so-far mutation re-run of 22 December: one big step overshoots and the kick vanishes. */
+  const spring = (dt, steps) => { const o = { x: 1.3, v: 0 }; for (let i = 0; i < steps; i++) E.springStep(o, 'x', 'v', 1, 340, 17, dt, -5, 5); return o; };
+  const slow = spring(0.05, 4), fine = spring(0.001, 200);
+  ok(Math.abs(slow.x - fine.x) < 0.01 && Math.abs(slow.v - fine.v) < 0.1, `a stiff spring on four 50 ms frames lands where 200 1 ms steps do (${slow.x.toFixed(4)} vs ${fine.x.toFixed(4)})`);
   const bi = process.argv.indexOf('--bench');
   if (bi > 0) {
     const N = +process.argv[bi + 1] || 1000000, big = make(N), out = { n: N };

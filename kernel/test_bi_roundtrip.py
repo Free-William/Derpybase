@@ -228,6 +228,60 @@ class RoundTrips(unittest.TestCase):
                 self.assertEqual(b.column(b.table(again, "Repair cost"), "work_date")["datatype"], expected)
                 self.assertFalse(any("date hint" in u["why"] for u in again["inventory"]["unresolved"]))
 
+    def test_tableau_column_type_fallback_and_disagreement(self):
+        for local, declared, expected, conflict in (
+                (None, "integer", "int64", False), ("unknown", "real", "double", False),
+                ("", "boolean", "boolean", False), ("integer", "real", "double", True),
+                ("integer", "unknown", "int64", False), ("integer", None, "int64", False),
+                (None, None, "string", False)):
+            with self.subTest(local=local, declared=declared):
+                ds = ET.fromstring(b.to_tds(self.ir))
+                rec = ds.find(".//metadata-record[remote-name='cost_cents']")
+                col = ds.find("./column[@name='[cost_cents]']")
+                if local is None:
+                    rec.remove(rec.find("local-type"))
+                else:
+                    rec.find("local-type").text = local
+                if declared is None:
+                    del col.attrib["datatype"]
+                else:
+                    col.set("datatype", declared)
+                ir = b.import_tableau(ET.tostring(ds, encoding="unicode"))
+                field = b.column(b.table(ir, "Repair cost"), "cost_cents")
+                self.assertEqual(field["datatype"], expected)
+                issues = [u for u in ir["inventory"]["unresolved"] if "column datatype" in u["why"]]
+                self.assertEqual(len(issues), int(conflict))
+                if conflict:
+                    self.assertEqual(issues[0]["item"], "column Repair cost.cost_cents")
+                    self.assertIn("integer", issues[0]["why"])
+                    self.assertIn("real", issues[0]["why"])
+                    self.assertIn("kept column datatype", issues[0]["why"])
+
+    def test_tableau_column_only_edit_survives_stale_metadata_and_date_hint(self):
+        for declared, expected in (("datetime", "datetime"), ("integer", "int64"), ("string", "string")):
+            with self.subTest(declared=declared):
+                ds = ET.fromstring(b.to_tds(self.ir))
+                ds.find("./column[@name='[work_date]']").set("datatype", declared)
+                ir = b.import_tableau(ET.tostring(ds, encoding="unicode"))
+                for count in (1, 0):
+                    self.assertEqual(b.column(b.table(ir, "Repair cost"), "work_date")["datatype"], expected)
+                    reasons = [u["why"] for u in ir["inventory"]["unresolved"]
+                               if u["item"] == "column Repair cost.work_date"]
+                    for issue in ("column datatype", "date hint"):
+                        self.assertEqual(sum(issue in why for why in reasons), count)
+                    ir = b.import_tableau(b.to_tds(ir))
+
+    def test_tableau_declared_type_beats_stale_date_when_local_missing(self):
+        ds = ET.fromstring(b.to_tds(self.ir))
+        rec = ds.find(".//metadata-record[remote-name='work_date']")
+        rec.remove(rec.find("local-type"))
+        ds.find("./column[@name='[work_date]']").set("datatype", "datetime")
+        ir = b.import_tableau(ET.tostring(ds, encoding="unicode"))
+        for conflicts in (1, 0):
+            self.assertEqual(b.column(b.table(ir, "Repair cost"), "work_date")["datatype"], "datetime")
+            self.assertEqual(sum("date hint" in u["why"] for u in ir["inventory"]["unresolved"]), conflicts)
+            ir = b.import_tableau(b.to_tds(ir))
+
     def test_second_trip_and_cross_tool(self):
         via_tds = b.import_tableau(b.to_tds(self.ir))
         via_both = b.import_bim(b.to_bim(via_tds))
@@ -243,6 +297,23 @@ class RoundTrips(unittest.TestCase):
     def test_measure_ids_survive(self):
         ir2 = b.import_bim(b.to_bim(self.ir))
         b.tmdl_files(ir2)   # formulas still resolve after the trip (measure ids travel in the DERPY annotation)
+
+    def test_tableau_format_edits(self):
+        b.column(self.ir["tables"][1], "cost_cents")["format"] = "decimal:1"
+        original = b.to_tds(self.ir)
+        old = ' default-format="n#,##0.0;-#,##0.0"'
+        self.assertEqual(original.count(old), 2)
+        for native, expected in ((None, None), ("p0.00%", "percent:2"),
+                                 ("n#,##0.0;(#,##0.0)", {"tableau": "n#,##0.0;(#,##0.0)"}),
+                                 ('c"$"#,##0.0;("$"#,##0.0)', {"tableau": 'c"$"#,##0.0;("$"#,##0.0)'})):
+            with self.subTest(native=native):
+                attr = ' default-format="%s"' % native.replace('"', '&quot;') if native else ""
+                back = b.import_tableau(original.replace(old, attr))
+                for trip in (back, b.import_tableau(b.to_tds(back))):
+                    for group, name in (("columns", "cost_cents"), ("measures", "avg_cost")):
+                        field = next(f for t in trip["tables"] for f in t[group] if f["name"] == name)
+                        self.assertEqual(field.get("format"), expected)
+                self.assertEqual(sum("default-format" in r["why"] for r in back["inventory"]["unresolved"]), 2)
 
 
 class Imports(unittest.TestCase):

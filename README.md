@@ -20,6 +20,11 @@ Most tools find out later, if at all. **DERPYBase finds out at the door.** Every
 
 That one rule, applied to facts *and* to what they mean, is enough to build a lot on: semantic layers for Tableau and Power BI, briefs for AI assistants, a BI studio, whole apps. They're all drawn from the same record, so they stop drifting apart.
 
+<!-- footprint:start -->
+<!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
+**More than a tall table.** DERPYBase is a Universal Data Curation System. A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL in both directions, the store at its waist, the semantic layers built over it, its outputs and drafts, and the trail that ties them together, each recorded in rows. [Every part, how far each is built, and what it stands on](spec/footprint/README.md).
+<!-- footprint:end -->
+
 **Five parts, one record.**
 
 | Part | What it is | Where it stands |

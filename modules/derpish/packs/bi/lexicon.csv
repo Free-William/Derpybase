@@ -17,3 +17,11 @@ input,bi pack
 compare,bi pack
 positive,bi pack
 checked,bi pack
+absent,bi pack
+lacks,bi pack
+nulls,bi pack
+ordered,bi pack
+present,bi pack
+ready,bi pack
+sorting,bi pack
+split,bi pack

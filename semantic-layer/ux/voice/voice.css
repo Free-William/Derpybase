@@ -24,6 +24,7 @@
 .vx-wedge.vx-aim text{fill:var(--vx-c-ink,#fff)}
 .vx-hub{font-size:13px;font-weight:800;text-anchor:middle;fill:var(--vx-wedge-ink)}
 .vx-panel{position:absolute;width:330px;max-height:70vh;overflow:auto;padding:12px 14px;border-radius:14px}
+.vx-x{float:right;width:28px;height:28px;margin:-4px -6px 0 0;border:0;border-radius:50%;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer;opacity:.75}.vx-x:hover,.vx-x:focus-visible{opacity:1;background:rgba(127,127,127,.2)}
 .vx-panel h3{margin:0 0 8px;font-size:15px}.vx-panel h4{margin:12px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.75}
 .vx-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
 .vx-seg{display:flex;border-radius:8px;overflow:hidden;border:1px solid var(--vx-line)}

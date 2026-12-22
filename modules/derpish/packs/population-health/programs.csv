@@ -5,3 +5,5 @@ came through the er,healthcare/population health,stay,answer,whether {1} came th
 is high risk,healthcare/population health,year,answer,whether {1} is high risk,Yes when the member's year sits in one of the top two tiers.,score.py risk_tier
 is frail,healthcare/population health,year,answer,whether {1} is frail,Yes when the member's frailty band is high.,HFRS band
 high risk members,healthcare/population health,years,kept,the high risk members of {1},Keep only the member years in the top two tiers.,score.py risk_tier
+is unclassified year,healthcare/population health,year,answer,whether {1} has no risk tier,Yes when a year row lacks the risk tier field.,B35 pack gaps
+checked high risk members,healthcare/population health,years,high risk|unclassified,the checked high risk members of {1},Separate years without a risk tier from classified lower risk years before filtering.,B35 pack gaps

@@ -200,6 +200,10 @@ def render(root=ROOT):
 def main(argv):
     pages, things, members = load()
     bad = problems(pages, things, members) + diagrams.render(ROOT)[1]
+    if bad:
+        for b in bad:
+            print('ROW:', b)
+        return 1
     files = render()
     stale = []
     for path, text in files.items():
@@ -211,8 +215,6 @@ def main(argv):
                 os.makedirs(os.path.dirname(full), exist_ok=True)
                 with open(full, 'w', encoding='utf-8', newline='\n') as f:
                     f.write(text)
-    for b in bad:
-        print('ROW:', b)
     if '--check' in argv:
         for s in stale:
             print('STALE:', s, '(run python pages/build.py)')

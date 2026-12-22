@@ -674,9 +674,11 @@ at,kind,ref,title
 2026-12-20T09:28:00Z,fork,fork:b29-revival-matcher,How should dormant decision forks be matched to changed assumptions for revival triage?
 2026-12-20T18:13:11Z,fork,fork:tongue-f7-exceptions,"Close the strict-judge f6 losses (exceptions and keeping, before/after, thresholds) before the word freeze: new words, or writer habits alone?"
 2026-12-20T21:52:13Z,fork,fork:walk-to-rows,"How much of our code can be rows, a Mad Libs card, or must stay host code, measured from the kernel up?"
+2026-12-21,rule,process:55 P62,"New rule: when a capability lands, name the operation that just got cheaper and who outside our field would push it differently; predict first, then try the sma"
 2026-12-21T00:25:00Z,fork,fork:workouts-beast,Which view should open first across W05–08?
 2026-12-21T01:22:47Z,fork,fork:mistakes-home,Where does the catalogue of mistake kinds live?
 2026-12-21T01:22:48Z,fork,fork:mistakes-unfiled,What happens to a source row nobody has filed under a kind?
 2026-12-21T01:47:06Z,fork,fork:english-rules-beast,How far can train-only English phrase rows go on BEAST?
 2026-12-21T03:27:08Z,fork,fork:mistakes-merges,Which kinds does the blind round merge?
 2026-12-21T06:28:59Z,fork,fork:part-name-ai-work,What do we call the part that points the discipline at AI work?
+2026-12-21T20:23:06Z,fork,fork:timelines-engine,"Which road (or roads) should DERPYBase's own query engine take, rebuilt from scratch?"

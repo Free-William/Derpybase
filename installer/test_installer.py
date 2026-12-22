@@ -59,8 +59,15 @@ class ShellReinstall(unittest.TestCase):
                 config.write_text(raw, encoding="utf-8")
             env = dict(PATH=os.environ["PATH"], DHOME=home, YES="1", PY=sys.executable, R="", X="", D="",
                        REF="master", COMMIT="test", EXTRAS_JSON="[]", WORK=home, **answers)
-            subprocess.run(["sh", "-eu"], input=script, text=True, check=True, env=env,
-                           capture_output=True)
+            try:
+                subprocess.run(["sh", "-eu"], input=script, text=True, check=True, env=env,
+                               capture_output=True)
+            except subprocess.CalledProcessError:
+                if raw is None:
+                    self.assertFalse(config.exists())
+                else:
+                    self.assertEqual(config.read_bytes(), raw.encode("utf-8"))
+                raise
             saved = json.loads(config.read_text(encoding="utf-8"))
             return saved["auto_update"], saved["wake_by_timer"]
 
@@ -132,7 +139,8 @@ if (-not $caught) { throw "malformed input was not rejected" }
             path.write_text(script, encoding="utf-8-sig")
             env = dict(os.environ, DERPY_AUTO_UPDATE="", DERPY_WAKE="")
             subprocess.run([shutil.which("pwsh") or shutil.which("powershell"), "-NoProfile",
-                            "-NonInteractive", "-File", str(path)], env=env, check=True)
+                            "-NonInteractive", *(["-ExecutionPolicy", "Bypass"] if os.name == "nt" else []),
+                            "-File", str(path)], env=env, check=True)
             for name, (raw, expected) in cases.items():
                 with self.subTest(name=name):
                     data = (root / name / "config.json").read_text(encoding="utf-8-sig")

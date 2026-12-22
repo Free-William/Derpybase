@@ -599,7 +599,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         out["status"] = "refused: previews use synthetic_preview()"
         return _finish(conn, out, record)
     hits = _resolve(conn, req["measures"][0]) if req.get("measures") else []
-    if len(hits) == 1 and (field(conn, hits[0]) or {}).get("aggregation") == "ratio":   # a ratio across kinds: stitch its parts
+    if "offset" not in req and len(hits) == 1 and (field(conn, hits[0]) or {}).get("aggregation") == "ratio":   # a ratio across kinds: stitch its parts
         if _gate_only or _allow_proposed or _witness:
             out = {"request": dict(req), "steps": [{"joint": "Q2 admit", "result": "refused", "read": "", "check": "stitched ratios",
                                                     "detail": "a stitched ratio is answered live only, never previewed or witnessed"}]}
@@ -717,6 +717,54 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
                     return stop("refused: levels don't nest")
     step("Q2 admit", "pass" if not _allow_proposed else "preview", "definitions complete and %s" %
          ("approved" if not _allow_proposed else "possibly proposed (synthetic preview only)"), "sem_fields, dictionary", "C3, spec 4.3")
+    if "offset" in req:
+        offset = req["offset"]
+        cal = offset.get("field") if isinstance(offset, dict) else None
+        lag = offset.get("lag_months") if isinstance(offset, dict) else None
+        month = req["filters"].get(cal) if isinstance(cal, str) else None
+        if (not isinstance(month, str) or not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", month)
+                or set(offset) != {"field", "lag_months"} or type(lag) is not int or lag < 1
+                or fields[cal]["role"] != "dimension" or fields[cal]["transform"] != "month"
+                or fields[cal]["source_attr"] != m0["period_anchor"] or cal in req["dimensions"]
+                or len(req["measures"]) != 1 or m0["aggregation"] not in ("sum", "count_distinct")
+                or shape != "table" or "prior" in req["dimensions"] + req["measures"]
+                or _gate_only or _witness or _allow_proposed or req.get("explore")):
+            step("Q2 M7", "refused", "use one month filter on the anchor, a positive month lag and one live measure")
+            return stop("refused: invalid period offset")
+        year, zero_month = divmod(int(month[:4]) * 12 + int(month[5:]) - 1 - lag, 12)
+        if year < 1:
+            step("Q2 M7", "refused", "offset precedes the calendar")
+            return stop("refused: invalid period offset")
+        prior = "%04d-%02d" % (year, zero_month + 1)
+        if req.get("force_surface") not in (None, "surface:tall"):
+            step("Q7 M7", "refused", "no offset witness for this surface")
+            return stop("refused: no eligible surface")
+        # Restart before mart expansion so each child applies the original scope exactly once.
+        child = dict(out["request"], measures=req["measures"], dimensions=req["dimensions"] + [cal], force_surface="surface:tall")
+        del child["offset"]
+        parts = []
+        for period in (month, prior):
+            part = plan(conn, dict(child, filters={**req["filters"], cal: period}), record=record)
+            step("M7 period", "pass" if part["status"] == "answered" else "refused",
+                 "%s via %s: %s" % (period, part["receipt"], part["status"]))
+            if part["status"] != "answered":
+                return stop(part["status"])
+            parts.append(part)
+        dims, measure = req["dimensions"], m0["field"]
+        now, before = [{tuple(row[d] for d in dims): row[measure] for row in part["rows"]} for part in parts]
+        # A grouped empty month has no keys. Preserve the union, including prior-only groups.
+        keys = sorted(set(now) | set(before), key=str) if dims else [()]
+        rows = [{**dict(zip(dims, key)), measure: now.get(key), "prior": before.get(key)} for key in keys]
+        # Definitions are current even for old cutoffs. Conservatively flag revisions since the earlier month.
+        subjects = {"field:" + n for n in fields} | {"term:" + n for n in fields}
+        subjects.update("term:" + f["source_attr"] for f in fields.values() if f["source_attr"])
+        changed = any(conn.execute("SELECT 1 FROM store WHERE entity=? AND superseded_at >= ? LIMIT 1",
+                                   (subject, prior + "-01")).fetchone() for subject in subjects)
+        out.update(rows=rows, parts=parts, prior_period=prior, definition_changed=changed,
+                   served_by=parts[0]["served_by"])
+        step("M7 stitch", "warning" if changed else "pass",
+             "current definitions revised since " + prior if changed else "aligned by dimension values, missing periods blank")
+        return stop("answered")
     # Q3 bind time
     rev_k, rev_now = data_revision(conn, known_at), data_revision(conn)
     step("Q3 bind time", "pass", "known at %s = data revision %d (now %d)" % (known_at, rev_k, rev_now), "store", "two clocks")

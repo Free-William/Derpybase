@@ -655,6 +655,34 @@ def t29_complete_means_it_explains_itself():
     check("an unknown object says not recorded", "not recorded" in sl.object_page(conn, "surface:nope"))
 
 
+def t34_period_offset():
+    """Calendar offsets compare independently gated months, including missing and revised periods."""
+    conn, _ = fresh()
+    q = {"measures": ["paid_amount"], "dimensions": ["claim_form"],
+         "filters": {"service_month": "2024-03"}, "offset": {"field": "service_month", "lag_months": 12}}
+    r = sl.plan(conn, q)
+    check("calendar year and missing prior", r.get("prior_period") == "2023-03" and r.get("rows")
+          and all(x.get("prior", 0) is None for x in r["rows"]))
+    count = sl.plan(conn, dict(q, measures=["claim_count"], dimensions=[]))
+    check("missing ungrouped count stays blank", count["rows"][0].get("prior", 0) is None)
+    check("two tall plans", len(r.get("parts", [])) == 2 and all(
+        x["served_by"]["surface"] == "surface:tall" for x in r["parts"]))
+    check("comparison receipt", any("M7" in s[1] for s in k.receipts(conn, r["receipt"])))
+    check("no unwitnessed rollup", sl.plan(conn, dict(q, force_surface="surface:paid_by_service_month_form"))
+          ["status"].startswith("refused"))
+    check("audience", sl.plan(conn, dict(q, dimensions=["birth_year"]))["status"] == "refused: audience")
+    check("bad lag", sl.plan(conn, dict(q, offset={"field": "service_month", "lag_months": True}))
+          ["status"].startswith("refused"))
+    prior = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"],
+                          "filters": {"service_month": "2024-01"}, "force_surface": "surface:tall"})
+    expected = {x["claim_form"]: x["paid_amount"] for x in prior["rows"]}
+    r = sl.plan(conn, dict(q, offset={"field": "service_month", "lag_months": 2}))
+    check("prior agrees with January", expected and {x["claim_form"]: x.get("prior") for x in r["rows"]
+                                                   if x.get("prior") is not None} == expected)
+    sl.admit_rows(conn, "redefinition", [("field:paid_amount", "label", "Revised paid definition")], demo.LATER_AT)
+    check("revision warning", sl.plan(conn, q).get("definition_changed"))
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

@@ -99,7 +99,7 @@ pair-judging step plus a sort (`by_need`), not to whoever writes the rows.
 
 Cue rows, never tuned on it: 35/39 order rules on turn 1 (6/12 tasks fully right), 28/39 after the follow-up
 (0/12): its follow-ups reverse and serialize steps in ways the cue rows read as circles (`cycle` 7) or keep the
-old order (`regression` 4). Cues only: 28/39 (6/12) | 25/39 (0/12), with silent wrong orders down from 13 to 5.
+old order (`regression` 4). Cues only: 28/39 (6/12) | 25/39 (0/12), with silent wrong orders (reversed or over-ordered) down from 14 to 7.
 No model has run blind3 yet (the sandbox Space stopped answering mid-run).
 
 ## 3. Miss kinds and what fixes them

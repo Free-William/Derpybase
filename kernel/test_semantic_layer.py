@@ -762,6 +762,18 @@ def t33_m5_percentiles():
           not sl.compile_formula(conn, "percentile(paid_delta, 100)")["ok"])
     check("field_page shows percentile_of", "percentile of | 90" in sl.field_page(conn, "p90_paid"))
     check("export_model lists percentile", "percentile" in sl.export_model(conn, at)["operators"]["aggregations"])
+    # Regression (PR 961 review): decimal measure revised to read text/code source_attr must refuse at Q2, never crash Decimal
+    conn_m, _ = fresh()
+    sl.admit_rows(conn_m, "pct-mismatch", [
+        ("field:paid_amount", "source_attr", "claim_form"),
+        ("field:paid_amount", "additivity", "non_additive"),
+        ("field:paid_amount", "aggregation", "percentile"),
+        ("field:paid_amount", "percentile_of", "50"),
+    ], "2099-02-01T00:00:00Z")
+    r_mis = sl.plan(conn_m, {"measures": ["paid_amount"], "dimensions": []}, record=False)
+    check("decimal percentile reading text source_attr refused at Q2 (no InvalidOperation)",
+          r_mis["status"] == "refused: percentile needs numeric type" and
+          any(s["joint"] == "Q2 percentile" and s["result"] == "refused" and "claim_form" in s["detail"] for s in r_mis["steps"]))
 
 
 if __name__ == "__main__":

@@ -587,6 +587,12 @@ def _resolve(conn, name):
     return hits
 
 
+def _source_type(conn, attr):
+    """Approved dictionary datatype of a field's source_attr (or None if missing/unapproved)."""
+    r = _rows(conn, "SELECT type, approval FROM dictionary WHERE attr = ?", (attr,))
+    return r[0]["type"] if r and r[0]["approval"] == "approved" else None
+
+
 def _percentile_val(values, pct):
     """Continuous linear-interpolated percentile (R-7 / PERCENTILE_CONT) in exact Decimal arithmetic."""
     from decimal import Decimal
@@ -753,13 +759,23 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             if f["additivity"] != "non_additive":
                 step("Q2 percentile", "refused", "%s must be non_additive, not %s" % (n, f["additivity"]), "sem_fields", "non-additive")
                 return stop("refused: percentile must be non-additive")
-            if f["datatype"] not in ("decimal", "integer"):
-                step("Q2 percentile", "refused", "%s is %s; percentile needs a numeric type" % (n, f["datatype"]), "dictionary", "numeric type")
+            src_type = _source_type(conn, f["source_attr"])
+            if f["datatype"] not in ("decimal", "integer") or src_type not in ("decimal", "integer"):
+                step("Q2 percentile", "refused", "%s (%s) reading %s (%s): percentile needs a numeric type" % (
+                     n, f["datatype"], f["source_attr"], src_type), "dictionary", "numeric type")
                 return stop("refused: percentile needs numeric type")
             if not (p_val == p_val and 0.0 < p_val < 100.0):
                 step("Q2 percentile", "refused", "%s needs percentile_of strictly between 0 and 100 (got %r)" % (n, p_raw),
                      "sem_fields", "percentile_of")
                 return stop("refused: invalid percentile_of")
+        for n in req["measures"]:
+            if fields[n]["aggregation"] == "sum":
+                f = fields[n]
+                src_type = _source_type(conn, f["source_attr"])
+                if f["datatype"] not in ("decimal", "integer") or src_type not in ("decimal", "integer"):
+                    step("Q2 percentile", "refused", "%s (%s) reading %s (%s): sum needs a numeric type" % (
+                         n, f["datatype"], f["source_attr"], src_type), "dictionary", "numeric type")
+                    return stop("refused: percentile needs numeric type")
         step("Q2 percentile", "pass", ", ".join("%s (p%s)" % (n, fields[n]["percentile_of"]) for n in pct_measures),
              "sem_fields", "non-additive fact-grain percentile")
     shape = req.get("shape", "table")
@@ -881,7 +897,12 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     names_out = [d[0] for d in cur.description]
     raw_rows = [dict(zip(names_out, r)) for r in cur.fetchall()]
     if pct_measures:
-        rows = _compute_percentiles(raw_rows, req["dimensions"], req["measures"], fields)
+        from decimal import InvalidOperation
+        try:
+            rows = _compute_percentiles(raw_rows, req["dimensions"], req["measures"], fields)
+        except (ValueError, InvalidOperation) as exc:
+            step("Q8 percentile", "refused", "non-numeric source value in percentile: %s" % exc, s["sql_object"], "numeric values")
+            return stop("refused: non-numeric value")
         step("Q8 percentile", "pass", "continuous percentile (R-7) over %d fact rows (%s)" % (
              len(raw_rows), ", ".join("%s=p%s" % (m, fields[m]["percentile_of"]) for m in pct_measures)),
              s["sql_object"], "non-additive percentile at fact grain")

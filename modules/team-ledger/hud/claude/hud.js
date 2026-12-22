@@ -370,18 +370,11 @@
   };
 
   // ---------------------------------------------------------------- sound: tasteful, off until switched on
-  var audio = null, soundOn = false;
+  // one engine and one remembered switch for every page: feel.js (FEEL.play), never a second AudioContext
+  var CUE = {ping: 'snap', chime: 'done', tick: 'tick', click: 'tap'};
+  function soundIsOn() { return !!(window.FEEL && window.FEEL.sound); }
   K.cue = function (kind) {
-    if (!soundOn) return;
-    try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
-      var f = {ping: [880, 1320], chime: [660, 990], tick: [1200, 1200], click: [300, 180]}[kind] || [600, 600];
-      o.type = kind === 'click' ? 'square' : 'sine';
-      o.frequency.setValueAtTime(f[0], t); o.frequency.exponentialRampToValueAtTime(f[1], t + 0.12);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.2);
-    } catch (e) { /* sound is optional */ }
+    if (soundIsOn()) window.FEEL.play(CUE[kind] || 'tick', {force: true});
   };
 
   // ---------------------------------------------------------------- applying a look to the whole page
@@ -430,8 +423,8 @@
       btn.addEventListener('click', function () { apply(x.look); });
       b.appendChild(btn);
     });
-    var snd = h('button', {type: 'button', 'aria-pressed': String(soundOn), title: 'sound (off until you turn it on)', text: soundOn ? 'Sound on' : 'Sound off'});
-    snd.addEventListener('click', function () { soundOn = !soundOn; bar(); K.cue('tick'); });
+    var snd = h('button', {type: 'button', 'aria-pressed': String(soundIsOn()), title: 'sound (off until you turn it on; shared with every DERPYBase page)', text: soundIsOn() ? 'Sound on' : 'Sound off'});
+    snd.addEventListener('click', function () { if (window.FEEL) window.FEEL.setSound(!soundIsOn()); bar(); });
     b.appendChild(snd);
   }
   window.HUDKIT = K;

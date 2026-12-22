@@ -11,30 +11,21 @@ window.LedgerHUD = (() => {
   }
   let mode=new URLSearchParams(location.search).get('look')
   if(!Object.hasOwn(looks,mode)) mode='track'
-  let repaint, selected, audio, audible=false
-  try { audible=localStorage.getItem('ledger-sound')==='on' } catch {}
+  let repaint, selected
+  const audibleNow=()=>!!(window.FEEL&&window.FEEL.sound)  // feel.js keeps the one remembered sound switch
   const sound=$('#sound')
   function labelSound(){
-    sound.textContent=audible?'Sound on':'Sound off'
-    sound.setAttribute('aria-pressed',String(audible))
+    sound.textContent=audibleNow()?'Sound on':'Sound off'
+    sound.setAttribute('aria-pressed',String(audibleNow()))
   }
   labelSound()
   sound.onclick=()=>{
-    audible=!audible
+    if(window.FEEL) window.FEEL.setSound(!audibleNow())
     labelSound()
-    try { localStorage.setItem('ledger-sound',audible?'on':'off') } catch {}
   }
   document.addEventListener('click',event=>{
-    if(!audible || !event.target.closest('button') || !window.AudioContext) return
-    audio ||= new AudioContext()
-    const note=audio.createOscillator(), gain=audio.createGain(), t=audio.currentTime
-    note.frequency.value=event.target.closest('.task')?440:660
-    gain.gain.setValueAtTime(0,t)
-    gain.gain.linearRampToValueAtTime(.04,t+.005)
-    gain.gain.exponentialRampToValueAtTime(.0001,t+.07)
-    note.connect(gain).connect(audio.destination)
-    note.start(t)
-    note.stop(t+.08)
+    if(!audibleNow() || !event.target.closest('button')) return
+    window.FEEL.play(event.target.closest('.task')?'tap':'tick',{force:true})
   })
   const fold = hidden=>{
     $('#side').hidden=hidden

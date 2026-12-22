@@ -322,7 +322,9 @@ class Render:
                 self.put(dm, "CCLF7", dict(base, cur_clm_uniq_id=cid3, clm_adjsmt_type_cd="0",
                                            clm_line_rx_srvc_rfrnc_num="%012d" % (n + 9000000),
                                            clm_efctv_dt=iso(when), clm_idr_ld_dt=iso(when)))
-                self.plant("B44", "CCLF7", dm, cid, "reversed then refilled the same day")
+                # All three rows share a delivery month. Keep draws and IDs stable past runout.
+                if dm <= self.last_dm:
+                    self.plant("B44", "CCLF7", dm, cid, "reversed then refilled the same day")
         # fills after a death the pharmacy did not know about, reversed once the death is reported (B12)
         for m in self.w.members:
             if not self.kept(m["mid"]) or not m["death"] or m["death_reported"] == sim.ym_of(m["death"]):
@@ -393,7 +395,7 @@ class Render:
                    "dx2": x["dx"][1].replace(".", "") if len(x["dx"]) > 1 else "",
                    "received_date": iso(received), "paid_date": iso(paid_day),
                    "check_number": "EFT%07d" % (sh((x.get("fac"), sim.ym_str(dm))) % 10000000)}
-            if cat == "CROSSOVER":
+            if cat == "CROSSOVER" and dm <= self.last_dm:
                 self.plant("B10", "MCD_CLAIMS", dm, row["claim_id"], "pays %s on Medicare claim %s" % (
                     x["why"], row["crossover_medicare_claim_id"]))
             retro = m.get("retro_add")
@@ -407,7 +409,10 @@ class Render:
                 self.put(rdm, "MCD_CLAIMS", dict(row, claim_id="MC%09d" % n, original_claim_id=row["claim_id"],
                                                  adjustment_type="2", paid_date=iso(sim.month_start(rdm) +
                                                                                     dt.timedelta(days=9))))
-                self.plant("B13", "MCD_CLAIMS", dm, row["claim_id"], "denied, then repaid in %s" % sim.ym_str(rdm))
+                if dm <= self.last_dm:
+                    detail = ("denied, then repaid in " + sim.ym_str(rdm) if rdm <= self.last_dm else
+                              "denied, repayment outside archive in " + sim.ym_str(rdm))
+                    self.plant("B13", "MCD_CLAIMS", dm, row["claim_id"], detail)
                 continue
             if dm == cents_dm:
                 for k in ("billed_amount", "allowed_amount", "paid_amount"):
@@ -452,8 +457,10 @@ class Render:
                         row, claim_id="MC%09d" % n, original_claim_id=row["claim_id"], adjustment_type="1",
                         claim_status="A", paid_amount=money(-amt), denial_reason="RECOUPMENT: NOT ELIGIBLE",
                         paid_date=iso(sim.month_start(rdm) + dt.timedelta(days=20))))
-                    self.plant(bid, "MCD_CLAIMS", pdm, row["claim_id"], "paid for %s, recouped %s" % (
-                        sim.ym_str(ym), sim.ym_str(rdm)))
+                    if pdm <= self.last_dm:
+                        action = "recouped " if rdm <= self.last_dm else "recoupment outside archive in "
+                        self.plant(bid, "MCD_CLAIMS", pdm, row["claim_id"],
+                                   "paid for %s, %s%s" % (sim.ym_str(ym), action, sim.ym_str(rdm)))
                     ym = sim.add_months(ym, 1)
 
     # ------------------------------------------------------------ eligibility, demographics, capitation, risk
@@ -542,7 +549,7 @@ class Render:
                        "dual_code": w.dual_at(m, ym), "waiver_flag": "Y" if seg == "AGED_HCBS" else "N",
                        "ltc_flag": "Y" if seg == "LTC_NF" else "N",
                        "nursing_facility_npi": m["nf"]["npi"] if (m["nf"] and seg == "LTC_NF") else "",
-                       "pcp_npi": self.clin_npi(m["pcp"]), "death_date": iso(m["death"]) if ended and ended[1] ==
+                       "pcp_npi": self.clin_npi(w.pcp_at(m, ym)), "death_date": iso(m["death"]) if ended and ended[1] ==
                        "DEATH" else "", "file_date": iso(sim.month_start(dm) + dt.timedelta(days=2))}
                 self.put(dm, "MCD_ROSTER", row)
                 if m.get("sex_mismatch") and dm == self.dms[0]:
@@ -909,10 +916,11 @@ class Render:
                                              "end_date": iso(sim.month_end(c["end"])) if c["end"] else ""})
             for m in w.members:
                 if self.kept(m["mid"]) and w.active(m, ym) and dm <= w.last:
+                    doc = w.pcp_at(m, ym)
                     self.put(dm, "ATTRIB", {"month": sim.ym_str(dm), "medicaid_id": m["medicaid_id"],
                                             "mbi": self.mbi_on(m, sim.month_start(ym)),
-                                            "pcp_npi": self.clin_npi(m["pcp"]), "pcp_group_facility_id":
-                                            m["pcp"]["group"], "method": "plurality of visits" if r.random() < 0.8
+                                            "pcp_npi": self.clin_npi(doc), "pcp_group_facility_id":
+                                            doc["group"], "method": "plurality of visits" if r.random() < 0.8
                                             else "member choice"})
         for c in w.clinicians:
             if c.get("npi_bad"):
@@ -979,7 +987,7 @@ class Render:
 
     def payments(self):
         w = self.w
-        by = collections.defaultdict(lambda: [0.0, 0])
+        by = collections.defaultdict(lambda: [0.0, 0, ""])
         for (dm, feed), rows in self.files.items():
             if feed != "MCD_CLAIMS":
                 continue
@@ -990,16 +998,19 @@ class Render:
                     continue
                 if dm == (2024, 10):
                     amt /= 100
-                by[(dm, row["billing_npi"])][0] += amt
-                by[(dm, row["billing_npi"])][1] += 1
+                batch = by[(dm, row["billing_npi"])]
+                batch[0] += amt
+                batch[1] += 1
+                batch[2] = max(batch[2], row["received_date"])
         names = {f["npi"]: f for f in w.facilities}
         names.update({c["npi"]: c for c in w.clinicians})
         n = 0
-        for (dm, npi), (amt, k) in sorted(by.items()):
+        for (dm, npi), (amt, k, latest_receipt) in sorted(by.items()):
             n += 1
             f = names.get(npi, {})
-            self.put(dm, "PAYMENTS", {"payment_id": "P%08d" % n, "payment_date": iso(sim.month_start(dm) +
-                                                                                     dt.timedelta(days=24)),
+            # ISO dates sort chronologically. Settle on the 25th or the first day all claims are in.
+            settlement = max(iso(D(*dm, 25)), latest_receipt)
+            self.put(dm, "PAYMENTS", {"payment_id": "P%08d" % n, "payment_date": settlement,
                                       "payee_npi": npi, "payee_tin": f.get("tin", ""),
                                       "payee_name": f.get("name") or ("%s %s" % (f.get("first", ""), f.get("last", ""))).strip(),
                                       "payment_type": "CLAIMS", "period": sim.ym_str(dm), "amount": money(amt),

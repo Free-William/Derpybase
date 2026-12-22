@@ -246,6 +246,8 @@ class World:
 
     def active_clins(self, role, ym):
         out = [c for c in self.clin_by_role.get(role, []) if c["start"] <= ym and (c["end"] is None or ym <= c["end"])]
+        if role == "pcp" and not out:
+            raise ValueError("No active PCP for %s" % ym_str(ym))
         return out or self.clin_by_role.get(role, [])
 
     # ------------------------------------------------------------ members
@@ -298,6 +300,7 @@ class World:
              D(rng.randint(2006, start.year), rng.randint(1, 12), 1), "new_member": not initial}
         if m["medicare_start"] > start:
             m["medicare_start"] = D(start.year, start.month, 1)
+        m["pcp_changes"] = []
         m["mrn"] = {}
         self.members.append(m)
         return m
@@ -747,6 +750,10 @@ class World:
         sg = self.segments[m["seg"]]
         if m["death"]:
             return
+        # A10: end months are inclusive. Renew even without a visit or after a gap.
+        if m["pcp"]["end"] and m["pcp"]["end"] < ym:
+            m["pcp_changes"].append((ym, m["pcp"]))
+            m["pcp"] = rng.choice(self.active_clins("pcp", ym))
         # exits: death, disenrollment
         p_death = float(sg["death_month"]) * self.rr(m, "death_rr")
         dies = rng.random() < p_death
@@ -833,8 +840,6 @@ class World:
             svc = "NFVISIT" if seg == "LTC_NF" else ("HOMEV" if seg == "AGED_HCBS" and rng.random() < 0.4 else
                                                       ("TELE" if rng.random() < 0.12 else "OFFICE"))
             pcp = m["pcp"] if rng.random() < 0.8 else rng.choice(self.active_clins("pcp", ym))
-            if pcp["end"] and pcp["end"] < ym:
-                m["pcp"] = pcp = rng.choice(self.active_clins("pcp", ym))
             self.prof(m, pcp, svc, day, self.dx_for_date(self.chronic_dx(m, 4), day))
         for c in list(m["conds"]):
             spec = {"CHF": "06", "AFIB": "06", "CKD": "39", "ESRD": "39", "COPD": "29", "SMI": "26", "MDD": "26",
@@ -957,6 +962,14 @@ class World:
                            "reason": "hospice", "via_ed": False, "pqi": ""})
 
     # ------------------------------------------------------------ member state by month (shared with score/render)
+    def pcp_at(self, m, ym):
+        doc = m["pcp"]
+        for when, previous in reversed(m.get("pcp_changes", ())):
+            if when <= ym:
+                break
+            doc = previous
+        return doc
+
     def seg_at(self, m, ym):
         seg = m["seg"]
         for (when, old, new) in reversed(m["status_changes"]):

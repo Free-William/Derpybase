@@ -1,0 +1,4 @@
+key,value
+suite,sh -c 'python test_build.py && python build.py --check && node test_hud.js'
+timeout,500
+needs,Playwright with Chromium (npm install playwright; npx playwright install chromium)

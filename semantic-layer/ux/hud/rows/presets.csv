@@ -1,0 +1,18 @@
+id,name,take,base,color,shape,viz,frame,type,hover,motion,sound,density,genre,line
+desk,Desk,base,desk,look,look,look,look,look,look,look,look,look,,"The suite as it ships: calm and light, square, a list menu."
+arcade,Arcade,base,arcade,look,look,look,look,look,look,look,look,look,,"The suite's night look: glass, neon, a ring menu."
+bridge,Bridge,claude,arcade,sonar,bracket,glow,brackets,tactical,reticle,snappy,relay,compact,starship tactical station,"Sonar blues, bracketed panels, glowing marks, a lock-on reticle."
+party,Party,claude,arcade,tavern,ornate,soft,vignette,ink,glow,calm,wood,regular,fantasy party frames,"Oak and gold, framed panels, soft round marks, candlelit corners."
+pitlane,Pit lane,claude,desk,carbon,slant,segment,telemetry,racing,lift,snappy,clicks,compact,racing telemetry,"Carbon and race red, leaning chips, bars as gauge cells, ruler ticks."
+command,Command,claude,arcade,nightwatch,chamfer,flat,telemetry,tactical,reticle,snappy,clicks,compact,real-time strategy,"Cut-corner plates, flat clean marks, instrument ticks, everything compact."
+slipstream,Slipstream,chatgpt,desk,daylight,slant,segment,telemetry,racing,lift,snappy,clicks,regular,racing (ChatGPT's HUD look),"Light and fast: slanted chips, segmented bars."
+highlandp,Highland,chatgpt,desk,highland,ornate,ink,parchment,ink,underline,calm,wood,regular,overworld map (ChatGPT's HUD look),"Light parchment greens, inked marks, a ruled map border."
+bitpartyp,Bit Party,chatgpt,desk,bitparty,pixel,pixel,none,friendly,invert,springy,chips,roomy,level select (ChatGPT's HUD look),"Cream and candy colours, pixel corners, blocky marks, big targets."
+nightwatchp,Night Watch,chatgpt,arcade,nightwatch,soft,glow,vignette,plain,glow,drift,low,regular,lookout (ChatGPT's HUD look),"Navy night, soft moonlit glow, slow drifting moves."
+tactical,Tactical Vector,gemini,arcade,tactical,chamfer,wire,brackets,tactical,reticle,snappy,relay,compact,tactical shooter (Gemini's HUD look),"Amber on olive, chamfered plates, wireframe marks."
+cartographer,Cartographer's Astrolabe,gemini,desk,parchment,ornate,ink,parchment,ink,underline,calm,pencil,regular,explorer's map (Gemini's HUD look),"Parchment, brass-brown ink, a framed atlas page."
+holodeck,Orbital Holodeck,gemini,arcade,holodeck,hex,glow,glass,friendly,glow,drift,chips,regular,space sim (Gemini's HUD look),"Violet glass, hex chips, glowing marks floating slowly."
+prism,Kinetic Prism,gemini,arcade,prism,pill,segment,scanlines,racing,invert,springy,chips,regular,rhythm game (Gemini's HUD look),"Black stage, magenta and cyan, equaliser-cell bars."
+terminal,Terminal,claude,desk,phosphor,square,pixel,scanlines,terminal,invert,still,clicks,compact,hacker console,"Green phosphor, square blocks, scanlines, nothing moves."
+clearsight,Clear sight,claude,desk,clear,square,wire,none,plain,underline,still,silent,roomy,accessibility mode,"Highest contrast, outlined marks, no motion, big targets."
+colorsafe,Colour-safe,claude,desk,okabe,soft,flat,none,plain,lift,calm,look,regular,colour-blind mode,White page with Okabe-Ito colours most people can tell apart.

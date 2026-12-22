@@ -1,0 +1,31 @@
+name: hud (theme layers as rows, the loadout bench)
+on:
+  pull_request:
+    paths: ["semantic-layer/ux/hud/**", "semantic-layer/ux/suite/app.js", "semantic-layer/ux/suite/suite.html", "semantic-layer/ux/feel/sound_packs.csv", ".github/workflows/hud.yml"]
+  push:
+    branches: [master]
+    paths: ["semantic-layer/ux/hud/**", ".github/workflows/hud.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Playwright
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: One known-bad row per check
+        run: python semantic-layer/ux/hud/test_build.py
+      - name: Rows pass every check, hud_rows.js is current
+        run: |
+          python semantic-layer/ux/hud/build.py
+          git diff --exit-code semantic-layer/ux/hud/hud_rows.js
+      - name: In the suite, every loadout, both directions of a suggestion, reduced motion, Reset
+        run: node semantic-layer/ux/hud/test_hud.js
+      - name: Deliberate breaks (tools/mutate)
+        run: python tools/mutate/run.py semantic-layer/ux/hud

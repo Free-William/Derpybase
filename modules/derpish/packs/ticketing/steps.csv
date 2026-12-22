@@ -15,12 +15,14 @@ offer seats,business/ticketing,2,people,field,"it|""size"""
 offer seats,business/ticketing,3,free whole,is whole number,free
 offer seats,business/ticketing,4,people whole,is whole number,people
 offer seats,business/ticketing,5,whole counts,both,free whole|people whole
-offer seats,business/ticketing,6,low check,at least,free|0
-offer seats,business/ticketing,7,group check,at least,people|1
-offer seats,business/ticketing,8,ranges,both,low check|group check
-offer seats,business/ticketing,9,good,both,whole counts|ranges
-offer seats,business/ticketing,10,bad,not,good
-offer seats,business/ticketing,11,enough,at least,free|people
-offer seats,business/ticketing,12,fits,held when,"bad|enough|""bad seat or group size"""
-offer seats,business/ticketing,13,taken,either,fits|people|0
-offer seats,business/ticketing,14,left,minus,free|taken
+offer seats,business/ticketing,6,ready free,either,free whole|free|0
+offer seats,business/ticketing,7,ready people,either,people whole|people|1
+offer seats,business/ticketing,8,low check,at least,ready free|0
+offer seats,business/ticketing,9,group check,at least,ready people|1
+offer seats,business/ticketing,10,ranges,both,low check|group check
+offer seats,business/ticketing,11,good,both,whole counts|ranges
+offer seats,business/ticketing,12,bad,not,good
+offer seats,business/ticketing,13,enough,at least,ready free|ready people
+offer seats,business/ticketing,14,fits,held when,"bad|enough|""bad seat or group size"""
+offer seats,business/ticketing,15,taken,either,fits|ready people|0
+offer seats,business/ticketing,16,left,minus,ready free|taken

@@ -3127,8 +3127,12 @@ def t_b35_pack_gaps():
     L = lang.Language(packs=["electronic-music"])
     ok(both(L, "valid bar hits", "music/electronic", {"hits": [0, 4, 8, 12]}) is True
        and both(L, "valid bar hits", "music/electronic", {"hits": [0, 4, 8, 12, 16]}) is False
-       and both(L, "four on the floor", "music/electronic", {"hits": [0, 4, 8, 12, 16]}) is False,
-       "electronic-music rejects out-of-range bar hits (step 16)")
+       and both(L, "valid bar hits", "music/electronic", {"hits": [0, "4"]}) is False
+       and both(L, "four on the floor", "music/electronic", {"hits": [0, 4, 8, 12, 16]}) is False
+       and both(L, "four on the floor", "music/electronic", {"hits": [0, 4, 8, 12, "4"]}) is False
+       and both(L, "four on the floor", "music/electronic", {"hits": [0, 4, 8, 12, None]}) is False
+       and both(L, "four on the floor", "music/electronic", {"hits": [0, 4, 8, 12, True]}) is False,
+       "electronic-music rejects out-of-range, text, null and boolean bar hits without crashing")
 
     L = lang.Language(packs=["food-safety"])
     fs = "business/food pantry/food safety"
@@ -3138,18 +3142,23 @@ def t_b35_pack_gaps():
 
     L = lang.Language(packs=["healthcare"])
     r = both(L, "checked hospital stays", "healthcare/gearwell/stays", {"stays": [
-        {"id": 1, "clm_type_cd": "60"}, {"id": 2}, {"id": 3, "clm_type_cd": "60"}, {"id": 4, "clm_type_cd": "20"},
+        {"id": 1, "clm_type_cd": "60"}, {"id": 2}, {"id": 3, "clm_type_cd": "60"},
+        {"id": 4, "clm_type_cd": "20"}, {"id": 5, "clm_type_cd": None}, {"id": 6, "clm_type_cd": ""},
     ]})
     ok(r == {"kept": [{"id": 1, "clm_type_cd": "60"}, {"id": 3, "clm_type_cd": "60"}],
-             "rejected": [{"stay": {"id": 2}, "reason": "missing clm_type_cd"}]},
-       "healthcare separates incomplete claims without clm_type_cd from valid hospital stays")
+             "rejected": [{"stay": {"id": 2}, "reason": "missing clm_type_cd"},
+                          {"stay": {"id": 5, "clm_type_cd": None}, "reason": "missing clm_type_cd"},
+                          {"stay": {"id": 6, "clm_type_cd": ""}, "reason": "missing clm_type_cd"}]},
+       "healthcare separates absent, null and blank clm_type_cd claims from valid hospital stays")
 
     L = lang.Language(packs=["population-health"])
     r = both(L, "checked high risk members", "healthcare/population health", {"years": [
-        {"id": 1, "risk_tier": "4 top 5%"}, {"id": 2, "risk_tier": "1 low"}, {"id": 3},
+        {"id": 1, "risk_tier": "4 top 5%"}, {"id": 2, "risk_tier": "1 low"},
+        {"id": 3}, {"id": 4, "risk_tier": None}, {"id": 5, "risk_tier": ""},
     ]})
-    ok(r == {"high risk": [{"id": 1, "risk_tier": "4 top 5%"}], "unclassified": [{"id": 3}]},
-       "population-health separates unclassified years from classified lower-risk years")
+    ok(r == {"high risk": [{"id": 1, "risk_tier": "4 top 5%"}],
+             "unclassified": [{"id": 3}, {"id": 4, "risk_tier": None}, {"id": 5, "risk_tier": ""}]},
+       "population-health separates absent, null and blank risk_tier years from classified lower-risk years")
 
     L = lang.Language(packs=["studio-suite"])
     L.context["studio/suite", "picked field"]["value"] = "town"
@@ -3161,13 +3170,15 @@ def t_b35_pack_gaps():
 
     L = lang.Language(packs=["tabletop"])
     ok(all(isinstance(both(L, "action roll", "games/tabletop/rules", {"dice": bad}), lang.Held)
-           for bad in ([], [7], [0], [1.5], [True])),
-       "tabletop rejects empty, out-of-range, fractional and boolean dice pools")
+           for bad in ([], [7], [0], [1.5], [True], [1, "6"], ["6", "6"], [None])),
+       "tabletop rejects empty, out-of-range, fractional, boolean, text and null dice pools")
 
     L = lang.Language(packs=["ticketing"])
-    offer = both(L, "offer seats", "business/ticketing", {"free": 2, "it": {"rank": 1, "size": 1.5}})
-    ok(isinstance(offer["fits"], lang.Held) and isinstance(offer["left"], lang.Held),
-       "ticketing offer seats holds fractional group sizes")
+    ok(all(isinstance(o["fits"], lang.Held) and isinstance(o["left"], lang.Held)
+           for o in (both(L, "offer seats", "business/ticketing", {"free": 2, "it": {"rank": 1, "size": 1.5}}),
+                     both(L, "offer seats", "business/ticketing", {"free": 2, "it": {"rank": 1, "size": "2"}}),
+                     both(L, "offer seats", "business/ticketing", {"free": "2", "it": {"rank": 1, "size": 2}}))),
+       "ticketing offer seats holds fractional and text-valued seat or group counts")
 
     L = lang.Language(packs=["willows"])
     rb = "games/river bank"
@@ -3178,13 +3189,19 @@ def t_b35_pack_gaps():
     L = lang.Language(packs=["booking"])
     bk = "calendar/booking"
     ok(isinstance(both(L, "overlap slot", bk, {"first": {"start": 540, "end": 600}, "second": {"start": 600, "end": 660}, "duration": 30}), lang.Held)
+       and isinstance(both(L, "overlap slot", bk, {"first": {"start": 0, "end": 30}, "second": {"start": 1, "end": 31}, "duration": "5"}), lang.Held)
+       and isinstance(both(L, "overlap slot", bk, {"first": {"start": "0", "end": 30}, "second": {"start": 1, "end": 31}, "duration": 5}), lang.Held)
+       and isinstance(both(L, "overlap slot", bk, {"first": {"start": 0, "end": 30}, "second": {"start": None, "end": 31}, "duration": 5}), lang.Held)
+       and isinstance(both(L, "common free slot", bk, {"pairs": [
+           {"first start": 0, "first end": 30, "second start": 1, "second end": 31, "duration": "5"},
+       ]}), lang.Held)
        and both(L, "overlap slot", bk, {"first": {"start": 540, "end": 600}, "second": {"start": 570, "end": 630}, "duration": 30}) == {"start": 570, "end": 600}
        and both(L, "common free slot", bk, {"pairs": [
            {"first start": 540, "first end": 600, "second start": 600, "second end": 660, "duration": 30},
            {"first start": 720, "first end": 800, "second start": 750, "second end": 840, "duration": 30},
            {"first start": 600, "first end": 660, "second start": 615, "second end": 645, "duration": 30},
        ]}) == {"start": 615, "end": 645},
-       "booking intersects free intervals in common minute units, rejects touching spans and picks earliest exact slot")
+       "booking intersects free intervals in common minute units, holds text/null/touching spans and picks earliest exact slot")
 
 
 if __name__ == "__main__":

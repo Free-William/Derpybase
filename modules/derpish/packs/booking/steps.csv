@@ -1,40 +1,53 @@
 program,scope,step,name,word,args
-overlap window,calendar/booking,1,first start,field,"pair|""first start"""
-overlap window,calendar/booking,2,first end,field,"pair|""first end"""
-overlap window,calendar/booking,3,second start,field,"pair|""second start"""
-overlap window,calendar/booking,4,second end,field,"pair|""second end"""
+overlap window,calendar/booking,1,first start,whole number field,"pair|""first start"""
+overlap window,calendar/booking,2,first end,whole number field,"pair|""first end"""
+overlap window,calendar/booking,3,second start,whole number field,"pair|""second start"""
+overlap window,calendar/booking,4,second end,whole number field,"pair|""second end"""
 overlap window,calendar/booking,5,start,larger of,first start|second start
 overlap window,calendar/booking,6,end,smaller of,first end|second end
 overlap window,calendar/booking,7,raw,minus,end|start
 overlap window,calendar/booking,8,open,at least,raw|0
 overlap window,calendar/booking,9,length,either,open|raw|0
-pair start,calendar/booking,1,first start,field,"pair|""first start"""
-pair start,calendar/booking,2,second start,field,"pair|""second start"""
+pair start,calendar/booking,1,first start,whole number field,"pair|""first start"""
+pair start,calendar/booking,2,second start,whole number field,"pair|""second start"""
 pair start,calendar/booking,3,answer,larger of,first start|second start
 pair fits,calendar/booking,1,first start,field,"pair|""first start"""
 pair fits,calendar/booking,2,first end,field,"pair|""first end"""
 pair fits,calendar/booking,3,second start,field,"pair|""second start"""
 pair fits,calendar/booking,4,second end,field,"pair|""second end"""
 pair fits,calendar/booking,5,duration,field,"pair|""duration"""
-pair fits,calendar/booking,6,first ok,at least,first end|first start
-pair fits,calendar/booking,7,second ok,at least,second end|second start
-pair fits,calendar/booking,8,ends ok,both,first ok|second ok
-pair fits,calendar/booking,9,dur whole,is whole number,duration
-pair fits,calendar/booking,10,dur positive,at least,duration|1
-pair fits,calendar/booking,11,dur ok,both,dur whole|dur positive
-pair fits,calendar/booking,12,valid,both,ends ok|dur ok
-pair fits,calendar/booking,13,window,overlap window,pair
-pair fits,calendar/booking,14,length,field,"window|""length"""
-pair fits,calendar/booking,15,long enough,at least,length|duration
-pair fits,calendar/booking,16,answer,both,valid|long enough
-pair slot,calendar/booking,1,window,overlap window,pair
-pair slot,calendar/booking,2,start,field,"window|""start"""
-pair slot,calendar/booking,3,duration,field,"pair|""duration"""
-pair slot,calendar/booking,4,slot end,plus,start|duration
-pair slot,calendar/booking,5,slot a,new row,"""start""|start"
-pair slot,calendar/booking,6,slot,with,"slot a|""end""|slot end"
-pair slot,calendar/booking,7,ok,pair fits,pair
-pair slot,calendar/booking,8,bad,not,ok
+pair fits,calendar/booking,6,first start whole,is whole number,first start
+pair fits,calendar/booking,7,first end whole,is whole number,first end
+pair fits,calendar/booking,8,second start whole,is whole number,second start
+pair fits,calendar/booking,9,second end whole,is whole number,second end
+pair fits,calendar/booking,10,dur whole,is whole number,duration
+pair fits,calendar/booking,11,first whole,both,first start whole|first end whole
+pair fits,calendar/booking,12,second whole,both,second start whole|second end whole
+pair fits,calendar/booking,13,ends whole,both,first whole|second whole
+pair fits,calendar/booking,14,all whole,both,ends whole|dur whole
+pair fits,calendar/booking,15,ready first start,either,first start whole|first start|0
+pair fits,calendar/booking,16,ready first end,either,first end whole|first end|0
+pair fits,calendar/booking,17,ready second start,either,second start whole|second start|0
+pair fits,calendar/booking,18,ready second end,either,second end whole|second end|0
+pair fits,calendar/booking,19,ready duration,either,dur whole|duration|1
+pair fits,calendar/booking,20,first ok,at least,ready first end|ready first start
+pair fits,calendar/booking,21,second ok,at least,ready second end|ready second start
+pair fits,calendar/booking,22,ends ok,both,first ok|second ok
+pair fits,calendar/booking,23,dur positive,at least,ready duration|1
+pair fits,calendar/booking,24,range ok,both,ends ok|dur positive
+pair fits,calendar/booking,25,valid,both,all whole|range ok
+pair fits,calendar/booking,26,window,overlap window,pair
+pair fits,calendar/booking,27,length,field,"window|""length"""
+pair fits,calendar/booking,28,long enough,at least,length|ready duration
+pair fits,calendar/booking,29,answer,either,valid|long enough|valid
+pair slot,calendar/booking,1,ok,pair fits,pair
+pair slot,calendar/booking,2,bad,not,ok
+pair slot,calendar/booking,3,window,overlap window,pair
+pair slot,calendar/booking,4,start,field,"window|""start"""
+pair slot,calendar/booking,5,duration,field,"pair|""duration"""
+pair slot,calendar/booking,6,slot end,plus,start|duration
+pair slot,calendar/booking,7,slot a,new row,"""start""|start"
+pair slot,calendar/booking,8,slot,with,"slot a|""end""|slot end"
 pair slot,calendar/booking,9,answer,held when,"bad|slot|""no shared slot long enough"""
 overlap slot,calendar/booking,1,first start,field,"first|""start"""
 overlap slot,calendar/booking,2,first end,field,"first|""end"""

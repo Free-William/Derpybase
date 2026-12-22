@@ -25,6 +25,13 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   await p.evaluate(() => { const w = document.getElementById('welcome'); w && w.remove(); });
   const setB = o => p.evaluate(o => { PULL.clearPull(); Object.assign(state, {rows: [], vals: [], filters: [], viz: 'table', links: [], keyset: [], dash: []}, o); renderAll(); PULL.clearPull(); }, o);
 
+  // Move Member before opening the drawer, so no earlier drawer action can restore focus for us.
+  await setB({rows: ['age_band', 'member_key'], vals: ['mm_any']});
+  await p.focus('#sh-rows .chip[data-id="member_key"]');
+  await p.keyboard.press('Alt+ArrowLeft');
+  check('moving Member with the drawer folded keeps focus on the wrapped chip', await p.evaluate(() =>
+    state.rows.join() === 'member_key,age_band' && document.activeElement.matches('#sh-rows .snaptallwrap .chip[data-id="member_key"]')));
+
   // 1. sources
   await setB({});
   const src = await p.evaluate(() => {

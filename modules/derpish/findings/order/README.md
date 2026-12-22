@@ -56,15 +56,15 @@ Results on **blind2** (order rules kept, turn 1 | turn 2 after the follow-up; ta
 | Cue rows, guessing text order where no cue | 16/27 (5/12) | 25/33 (4/12) | 19 |
 | Cue rows only, no guessing (misses become questions) | 12/27 (2/12) | 20/33 (2/12) | 6 |
 | Qwen3 1.7B writes the Derpish rows | 1/27 (0/12) | 0/33 (0/12) | most misses are form slips |
-| Qwen3 1.7B only says "A before B" / "A with B" | 15/27 (3/12) | 21/33 (3/12) | 5 |
+| Qwen3 1.7B only says "A before B" / "A with B" | 13/27 (3/12) | 17/33 (3/12) | 5 (plus 6 rules lost in loud circles) |
 | **Hybrid: cue rows only, Qwen pairs fill the gaps** | 16/27 (6/12) | 24/33 (4/12) | 9 |
 
 *reversed or over-ordered: readable, runnable, wrong. "No order" misses are visible gaps the program can ask about.
 
 Heldout (Haiku): cue rows v1 (before seeing it) 8/12 then 5/12 tasks fully right; v2 12/12 (tuned on it).
-Qwen pairs-only on heldout: 11/12 | 14/20 rules (it never sees the cue rows, so this is blind for Qwen).
+Qwen pairs-only on heldout: 11/12 | 13/20 rules (it never sees the cue rows, so this is blind for Qwen).
 Tuned set: cue rows 12/12; Qwen writing 3/17 rules as written, 13/17 after the lint pass; Qwen pairs-only
-10/17 | 11/24.
+10/17 | 9/24.
 
 **Adapting mid-chat:** the tiny model's main turn-2 failure is `unchanged`: in pairs mode its turn-2 order
 pairs were the same as turn 1 in 21 of 36 follow-ups (all sets), often after a reply that said it had
@@ -97,10 +97,51 @@ pair-judging step plus a sort (`by_need`), not to whoever writes the rows.
 
 ### Blind set 3 (written by Codex on DERPY, sealed before it saw cues.csv)
 
-Cue rows, never tuned on it: 35/39 order rules on turn 1 (6/12 tasks fully right), 28/39 after the follow-up
-(0/12): its follow-ups reverse and serialize steps in ways the cue rows read as circles (`cycle` 7) or keep the
-old order (`regression` 4). Cues only: 28/39 (6/12) | 25/39 (0/12), with silent wrong orders (reversed or over-ordered) down from 14 to 7.
-No model has run blind3 yet (the sandbox Space stopped answering mid-run).
+Cue rows, never tuned on it: 26/39 order rules on turn 1 (6/12 tasks fully right), 21/39 after the follow-up
+(0/12): its asks and follow-ups reverse and serialize steps in ways the cue rows read as circles (7 programs, 16
+rules lost inside them) or keep the old order (`regression` 4). Cues only: 28/39 (6/12) | 21/39 (0/12), with
+silent wrong orders (reversed or over-ordered) down from 14 to 7. On this set, not guessing from text order wins
+outright. (First published as 35/39 | 28/39 and 28/39 | 25/39: see "Scorer fix" below.)
+Model runs on blind3 are in round 2 below.
+
+
+### Round 2: small models with pairs prompt v2, Codex on blind set 3 (BEAST, packet 8b323db)
+
+Pairs prompt v2 adds one worked example from another field. Order rules kept, turn 1 | turn 2 (tasks fully right).
+
+| Writer | tuned | heldout | blind2 | blind3 |
+|---|---|---|---|---|
+| Gemma3 4B, pairs v2 | 15/17 \| 11/24 | 9/12 \| 13/20 | 14/27 (5) \| 18/33 (3) | 32/39 (7) \| 19/39 (1) |
+| Qwen3.5 0.8B, pairs v2 | 5/17 \| 4/24 | 5/12 \| 1/20 | 9/27 (2) \| 5/33 (0) | 10/39 (1) \| 7/39 (0) |
+| Codex, writes rows | | | | 37/39 (10) \| 34/39 (8) |
+| Codex, pairs | | | | **38/39 (11) \| 39/39 (12)** |
+
+v2 fixed the placeholder echo: Gemma3 4B went from 1-2 rules kept to 14/27 on blind2.
+
+**Who should win when the model and the cue rows disagree?** Two hybrids, both on sets the cue rows never saw:
+
+| Pairs from | blind2: cues win | blind2: model wins, cues fill gaps | blind3: cues win | blind3: model wins |
+|---|---|---|---|---|
+| Codex | | 27/27 \| 33/33, silent 0, loud 0 | 38/39 \| 29/39, silent 7, loud 4 | **39/39 \| 37/39, silent 2, loud 0** |
+| Gemma3 4B | 17/27 \| 25/33, silent 10, loud 0 | 19/27 \| 24/33, silent 5, loud 5 | 33/39 \| 26/39, silent 8, loud 4 | 34/39 \| 23/39, silent 6, loud 8 |
+| Qwen3 1.7B | 16/27 \| 24/33, silent 9, loud 0 | 14/27 \| 22/33, silent 9, loud 6 | | |
+| Qwen3.5 0.8B | 15/27 \| 20/33, silent 9, loud 0 | 17/27 \| 19/33, silent 6, loud 3 | 27/39 \| 21/39, silent 9, loud 4 | 27/39 \| 20/39, silent 10, loud 0 |
+
+"Loud" = rules lost because the order pairs form a circle: `by_need` refuses and names the circle, so the
+person gets asked. "Silent" = reversed or over-ordered: runs, reads fine, wrong.
+
+So **a strong model judges and the cue rows only fill pairs it leaves open**: Codex model-first is best on every
+count, and cue rows cost it rules. For small models the picture is a trade, not a win: letting the model lead
+roughly halves silent wrong orders (Gemma blind2 10 to 5) but its pairs often contradict each other after a
+follow-up, so more rules end in a loud circle and fewer are kept on turn 2. Cues first keeps more rules; model
+first is safer. Either way a circle must become a question, never a guess. The 0.8B model is too weak to lead.
+
+**Scorer fix (Antigravity, DERPY, Morning Terrain 12-22).** The first version of this table scored a `before`
+rule as kept whenever the closure had b after a, and inside a circle every step is after every other, so rules
+there passed for free (16 on blind3 cue rows alone). [order.py](order.py) now counts a rule only when the order
+is strict, and marks the rest `cycle`. Every run was rescored; Codex pairs and writing, and all heldout/tuned cue
+numbers, did not move. The same review found `rules_route.py` walked a Python set (hash-seed order); it now walks
+in first-seen order. Re-running every cue route under two hash seeds changed no output.
 
 ## 3. Miss kinds and what fixes them
 
@@ -120,7 +161,8 @@ broken by the change). The cue route handles corrections by letting the later se
     python order.py import replies.jsonl NAME                    # box/cloud replies, see packet/README.md
     python order.py score runs/NAME.jsonl out.csv                # as written + after lint
     python rules_route.py                        # cue rows (CUES_ONLY=1: no text-order guessing)
-    python hybrid.py runs/rules-strict-SET.jsonl runs/MODEL-pairs-SET.jsonl runs/hybrid-SET.jsonl
+    python hybrid.py runs/rules-strict-SET.jsonl runs/MODEL-pairs-SET.jsonl runs/hybrid-SET.jsonl   # cues win
+    python hybrid.py runs/MODEL-pairs-SET.jsonl runs/rules-strict-SET.jsonl runs/modelfirst-SET.jsonl   # model wins
     python scramble_steps.py SEED shuffle|reverse rows/steps.csv packs   # in a copy of modules/derpish
     python scramble_impact.py ../metal out.csv
 

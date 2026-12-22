@@ -1,0 +1,5 @@
+id,label,order,room,layer,x,family,target,hover,press
+door-a,A,1,lounge,far,0.08,chatgpt-family,modules/personal-derpy/chatgpt-derpy/,"Derpy Home, take A","Opens take A full screen; a paper tab at the top right comes back to the house"
+door-b,B,2,lounge,far,0.16,gemini,challenge/personal-derpy/gemini/,"Derpy Home, take B","Opens take B (screenshots until the branch is pushed)"
+door-c,C,3,study,far,0.90,claude,modules/home-window/,"Derpy Home, take C","Opens take C"
+door-d,D,4,kitchen,far,0.10,codex,modules/personal-derpy/codex/,"Derpy Home, take D","Opens take D"

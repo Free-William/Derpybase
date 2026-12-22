@@ -18,6 +18,12 @@ Every object is a small Studio element wearing a papercraft costume (`rows/objec
 
 Feeds are rows too (`rows/feeds.csv`): real project state where it exists (history, process log, forks, mistakes, tasks, PRs and CI from GitHub), synthetic where it doesn't yet (threads snapshot, budget), with algorithm busters (`rows/busters.csv`) and a "synthetic" tag linking [docs/33](../../docs/33-how-we-make-synthetic-data.md).
 
+## Doors to the four Derpy Home views (our human, 2026-12-22)
+
+> On the presonal derpy redsign, I want the front page to be that screen saver like intro and to be able to choose between all four of the views from there.
+
+`rows/doors.csv`: four little paper doors in the house, labelled A to D (neutral, same order as the side-by-side viewer: A ChatGPT family, B Gemini, C Claude, D Codex). Hover names the take; press opens it full screen, with a paper tab to come back to the house. Derpy sometimes walks through a door and comes back out (an activity, never a forced redirect). Doors are reachable by keyboard in order A-D and listed in the right-hand panel too, so nobody has to hunt for them.
+
 ## Two looks (U4 / UX rule: every demo twice, heavily different)
 
 `rows/looks.csv`: **Paper diorama** (warm day shoebox, side-scroll drift, list drawer, paper sounds) and **Lantern shadow-box** (night silhouette theatre lit from behind, mouse tilt 3-D, radial menu, springy pops, lantern sounds). Both come from the same rows.
@@ -33,4 +39,5 @@ Idle 60 s: chrome fades, the camera follows Derpy room to room. Any input wakes 
 - No external CDN, under 1 MB before data, 60 fps on an iGPU.
 - A scripted test that covers `checks.csv` C01-C13 and every buster.
 - Deliver a 20-30 s clip per look (`shots/<family>-<look>.mp4|gif`) and a Discussions post `2026-12-21-den-<family>.md` naming the games checked against.
+- Read `rows/doors.csv` and draw one door per row; the house is the intro to the four Derpy Home views.
 - Extend rows rather than code: if the page needs a new behaviour, add a column or row and say so in the post.

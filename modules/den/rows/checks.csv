@@ -12,3 +12,4 @@ C10,screensaver,"Idle 60s -> screensaver mode (UI chrome fades, Derpy roams); an
 C11,keyboard,"Tab reaches every object in room order; Enter = press; Esc closes panel."
 C12,perf,"60 fps on a laptop iGPU at 1080p; under 1 MB total without data; no external CDN."
 C13,busters,"All busters.csv scenarios pass in a scripted test."
+C14,doors,"Every row in doors.csv is a visible, keyboard-reachable door that opens its target; labels stay neutral A-D."

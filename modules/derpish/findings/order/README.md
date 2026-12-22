@@ -100,7 +100,34 @@ pair-judging step plus a sort (`by_need`), not to whoever writes the rows.
 Cue rows, never tuned on it: 35/39 order rules on turn 1 (6/12 tasks fully right), 28/39 after the follow-up
 (0/12): its follow-ups reverse and serialize steps in ways the cue rows read as circles (`cycle` 7) or keep the
 old order (`regression` 4). Cues only: 28/39 (6/12) | 25/39 (0/12), with silent wrong orders (reversed or over-ordered) down from 14 to 7.
-No model has run blind3 yet (the sandbox Space stopped answering mid-run).
+Model runs on blind3 are in round 2 below.
+
+
+### Round 2: small models with pairs prompt v2, Codex on blind set 3 (BEAST, packet 8b323db)
+
+Pairs prompt v2 adds one worked example from another field. Order rules kept, turn 1 | turn 2 (tasks fully right).
+
+| Writer | tuned | heldout | blind2 | blind3 |
+|---|---|---|---|---|
+| Gemma3 4B, pairs v2 | 15/17 \| 11/24 | 9/12 \| 13/20 | 14/27 (5) \| 21/33 (3) | 32/39 (7) \| 27/39 (1) |
+| Qwen3.5 0.8B, pairs v2 | 5/17 \| 6/24 | 6/12 \| 3/20 | 9/27 (2) \| 6/33 (0) | 10/39 (1) \| 7/39 (0) |
+| Codex, writes rows | | | | 37/39 (10) \| 34/39 (8) |
+| Codex, pairs | | | | **38/39 (11) \| 39/39 (12)** |
+
+v2 fixed the placeholder echo: Gemma3 4B went from 1-2 rules kept to 14/27 on blind2.
+
+**Who should win when the model and the cue rows disagree?** Two hybrids, both on sets the cue rows never saw:
+
+| Pairs from | blind2: cues win | blind2: model wins, cues fill gaps | blind3: cues win | blind3: model wins |
+|---|---|---|---|---|
+| Codex | | 27/27 \| 33/33, silent 0 | 38/39 \| 33/39, silent 7 | 39/39 \| 37/39, silent 2 |
+| Gemma3 4B | 17/27 \| 25/33, silent 10 | **19/27 \| 29/33, silent 5** | 33/39 \| 30/39, silent 8 | 34/39 \| 31/39, silent 6 |
+| Qwen3 1.7B | 16/27 \| 24/33, silent 9 | 16/27 \| 26/33, silent 9 | | |
+| Qwen3.5 0.8B | 15/27 \| 20/33, silent 9 | 17/27 \| 22/33, silent 6 | 27/39 \| 25/39, silent 9 | 27/39 \| 20/39, silent 10 |
+
+So **the model judges, the cue rows only fill pairs it leaves open**. A strong model needs no cue rows; on blind3
+they cost Codex two rules after the follow-ups. The 4B local with the cue rows behind it is the best small route
+so far. The 0.8B model is too weak to lead.
 
 ## 3. Miss kinds and what fixes them
 
@@ -120,7 +147,8 @@ broken by the change). The cue route handles corrections by letting the later se
     python order.py import replies.jsonl NAME                    # box/cloud replies, see packet/README.md
     python order.py score runs/NAME.jsonl out.csv                # as written + after lint
     python rules_route.py                        # cue rows (CUES_ONLY=1: no text-order guessing)
-    python hybrid.py runs/rules-strict-SET.jsonl runs/MODEL-pairs-SET.jsonl runs/hybrid-SET.jsonl
+    python hybrid.py runs/rules-strict-SET.jsonl runs/MODEL-pairs-SET.jsonl runs/hybrid-SET.jsonl   # cues win
+    python hybrid.py runs/MODEL-pairs-SET.jsonl runs/rules-strict-SET.jsonl runs/modelfirst-SET.jsonl   # model wins
     python scramble_steps.py SEED shuffle|reverse rows/steps.csv packs   # in a copy of modules/derpish
     python scramble_impact.py ../metal out.csv
 

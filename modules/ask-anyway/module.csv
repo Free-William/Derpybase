@@ -1,9 +1,9 @@
 key,value
 id,ask-anyway
-version,0.1.0
+version,0.2.0
 kind,pack
 title,Ask it anyway
-for,"The ideas people keep to themselves (silly-sounding, hard to phrase, outside their field, too big, about how we work, uncomfortable, self-regarding, redo-everything): what each costs in a team, the levers a Derpied process uses to make them cheap, a brief that turns a hunch into something a team could act on, and a dated, name-free ledger of what such asks became"
+for,"The ideas people keep to themselves (silly-sounding, hard to phrase, outside their field, too big, about how we work, uncomfortable, self-regarding, redo-everything): what each costs in a team, eleven row-driven levers that make them cheap, two brief shapes (actionable and Null-First Inversion) that route a raw hunch with zero manual fields, a name-free idea-box drop gate, and a dated, name-free ledger of what such asks became"
 needs,
 python,
 depends,history
@@ -13,5 +13,5 @@ panel,
 command,python modules/ask-anyway/ask_anyway.py build
 tests,python -m unittest modules/ask-anyway/test_ask_anyway.py
 status_design,proposed
-status_source,first pass
-status_run,"tests in a cloud container; the levers marked new not yet used by a team"
+status_source,challenge C41
+status_run,"tests, AA1-AA8 checks, 35-ask replay, and mutants pass in sandbox"

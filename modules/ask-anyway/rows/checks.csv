@@ -1,7 +1,9 @@
 id,check,why
 AA1,"Every id is unique in its file, and every file has the columns the builder reads.",A duplicate id would let two rows claim the same name.
-AA2,"Every kind's levers, and every ask's kinds and outcome, name rows that exist.",A dangling reference shows as a blank in the ledger and hides the gap.
-AA3,"Every ask's date is a real day, and refs are blank or 'PR n' items.","The ledger is a timeline, and refs are how a reader checks it."
-AA4,"An ask marked kept has at least one ref.",A kept outcome with nothing to point at is a claim without a receipt.
-AA5,"No public row names who raised an idea, and none trips the history module's public-safety screen.","The idea, not the person (L3): a long shot that missed must cost its asker nothing."
+AA2,"Every kind's levers, every ask's and eval ask's kinds and outcome, and every signal and probe kind name rows that exist.",A dangling reference shows as a blank in the ledger or breaks routing silently.
+AA3,"Every ask's and eval ask's date is a real day, and refs are blank or 'PR n' items.","The ledger and hold-out set are timelines, and refs are how a reader checks them."
+AA4,"An ask or eval ask marked kept has at least one ref.",A kept outcome with nothing to point at is a claim without a receipt.
+AA5,"No public row in any table names who raised an idea, none trips the history module's public-safety screen, and drop/brief screen incoming words.","The idea, not the person (L3): a long shot that missed must cost its asker nothing."
 AA6,"ASK-ANYWAY.md and README.md match what the builder draws from the rows.","Change the rows, not the views."
+AA7,"Every signal pattern compiles with positive integer weight, and every kind has a probe scaffold and at least one routing signal.",A broken regex or missing probe row would silently drop a kind during routing.
+AA8,"Replay gate: Fork A (actionable) and Fork B (invert) both beat the blank incumbent on all 35 real asks and reach >=80% held-out kind-routing hit rate.",Prevents silent regressions in brief actionability or held-out routing accuracy.

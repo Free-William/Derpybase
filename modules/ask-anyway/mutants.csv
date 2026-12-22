@@ -1,0 +1,15 @@
+file,old,new,why
+ask_anyway.py,"PUBLIC = list(COLUMNS.keys())","PUBLIC = [""page"", ""kinds"", ""levers"", ""asks"", ""brief""]",stops screening outcomes/probes/signals/eval_asks/forks under AA5
+ask_anyway.py,"if not table_rows:","if False:",accepts empty CSV tables with only headers under AA1
+ask_anyway.py,"if r[""outcome""] != ""kept"" or not r[""refs""] or r[""id""] == exclude_id:","if r[""outcome""] != ""kept"" or not r[""refs""]:",allows replay precedent search to self-match the ask under test
+ask_anyway.py,"matched_kinds = [""K2""]","matched_kinds = [""K1""]",wrong fallback kind when no routing signal matches
+ask_anyway.py,"if info[""safety_hits""]:","if False:",allows name-leaking hunches past the AA5 drop gate
+ask_anyway.py,"and not (ln.strip().startswith(""_"") and ln.strip().endswith(""_""))","and True",gives blank placeholder template credit in score_brief
+ask_anyway.py,"if int(r[""weight""]) <= 0:","if int(r[""weight""]) < 0:",accepts zero-weight routing signals under AA7
+ask_anyway.py,"for k in sorted(kinds - probe_kinds):","for k in []:",ignores kinds missing a probe scaffold under AA7
+ask_anyway.py,"for k in sorted(kinds - sig_kinds):","for k in []:",ignores kinds missing a routing signal under AA7
+ask_anyway.py,"if ho[""top2_rate""] < 0.80:","if ho[""top2_rate""] < 0.0:",disables held-out routing accuracy gate in AA8
+ask_anyway.py,"if lg[""drop_refused""] < lg[""n""] or lg[""brief_flagged""] < lg[""n""]:","if False:",disables adversarial AA5 leak-guard check in AA8
+ask_anyway.py,"if mode != ""actionable"":","if False:",silently accepts unknown brief modes instead of raising ValueError
+ask_anyway.py,"if r[""outcome""] == ""kept"" and not refs:","if False:",accepts kept asks without PR receipts under AA4
+ask_anyway.py,"_check_asks_table(""eval_ask"", d[""eval_asks""], kinds, outcomes, bad)","pass",skips AA2/AA3/AA4 validation on held-out eval_asks table

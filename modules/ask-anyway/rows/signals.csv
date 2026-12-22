@@ -1,0 +1,16 @@
+id,kind,weight,pattern,cue
+S01,K1,3,"\b(silly|bonkers|wild|toy|hum|humming|music|beat|rainbow|spaghetti|meat|carnival|ride|die|game|games|playful|satire|joke|fun|absurd|goofy|daft|mister rogers)\b",playful or absurd surface framing
+S02,K1,2,"\b(what if .* could|sounds? (silly|weird|ridiculous|crazy))\b",low-stakes playful what-if phrasing
+S03,K2,3,"\b(something about|hard to phrase|fuzzy|dim(s|ming)?|same shape|unfold|look a few|human-like|discarded|like a|feels? like|in focus|shape of)\b",hard-to-phrase or metaphorical framing
+S04,K2,2,"\b(is there a|might be|not sure how to say|vague|rough hunch|rename|redraw)\b",tentative phrasing seeking a shape
+S05,K3,3,"\b(folk|paintings?|tabletop|role-playing|outside (my|our) field|another field|craft|tactile|physical|hardware|art|music studio|cross-field|borrow(ed|ing)?|aviation|hospital|browser tab)\b",borrowing from an outside craft or discipline
+S06,K3,2,"\b(after .* (art|paintings|style)|from another|hands know|push back|bits?|binary|planes?)\b",cross-domain craft or low-level transfer phrasing
+S07,K4,3,"\b(whole apps?|made (almost )?entirely of data|plain-english.*language|language for programs|all the way down|million|from scratch|entire|every store|across .* eras)\b",ambitious system-wide scope
+S08,K4,2,"\b(could whole|lower .* to|one object concept|down to|run live in one)\b",large architectural leap
+S09,K5,3,"\b(how we work|process|rule(s|book)?|semantic layer for|record the options|didn't pick|per session|log every|ledger|workflow|in a meeting|design for them|two heavily varied|consult)\b",changing team habits or process rules
+S10,K5,2,"\b(whenever a new capability|what just got cheaper|fork(s)?|every store that keeps|comparable rows)\b",recurring operational habit
+S11,K6,3,"\b(why did .* miss|at least three bugs|find them|challenge it|less say|on a roll|bias|harm|punch-up|uncomfortable|refusal|defensive|blind spot|near-miss|quietly wrong|mistakes?)\b",challenging consensus or surfacing discomfort
+S12,K6,2,"\b(what if our own|never down|cross-family|second .* reproduces?|without blame|hunt our own)\b",anti-defensive accountability phrasing
+S13,K7,3,"\b(cost to build|estimated blind|blind .* estimate|what .* worth|how much .* cost|vendor estimate|self-assessment|rate ourselves)\b",asking how good or valuable the work is
+S14,K8,3,"\b(redo|rebuild|re-record|throw out|overcomplicated|move .* from code into data|start over|replace every|from scratch)\b",asking to throw out or redo finished work
+S15,K8,2,"\b(every clip|all clips|old version|assume outside .* flawed|instead of)\b",revisiting sunk work

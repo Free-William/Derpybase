@@ -18,4 +18,4 @@ A16,2026-12-12,K2,"Write human-like scripts, and look a few asks ahead.","A tree
 A17,2026-12-13,K4,"A plain-English, metadata-driven language for programs.","Programs as rows that read as plain English and run exactly, with meaning from higher-up scopes.",PR 298,kept
 A18,2026-12-13,K8,Move the building blocks from code into data.,"Building blocks moved into typed rows, one type crosswalk, and SQL by dialect files; chart marks and curves as rows.","PR 300, PR 297",kept
 A19,2026-12-14,K2 K5,Is there a semantic layer for how we work?,"Every way of working as a card, dealt per situation with a joker, with trials as facts; held unmerged so other families can play it first.",PR 310,open
-A20,2026-12-14,K5,"The ideas you'd feel silly asking in a meeting are the point: design for them.","This module: why ideas go unasked, the levers that make them cheap, a brief that translates a hunch for a team, and this ledger.",,open
+A20,2026-12-14,K5,"The ideas you'd feel silly asking in a meeting are the point: design for them.","This module: why ideas go unasked, the levers that make them cheap, a brief that translates a hunch for a team, and this ledger.",PR 318,kept

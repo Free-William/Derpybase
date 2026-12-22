@@ -320,6 +320,11 @@ class RowMergeUnitTests(unittest.TestCase):
         self.assertEqual(res_quoted["holds"][0]["column"], "width:3!=header:2")
         self.assertEqual(res_quoted["holds"][0]["ours_value"], '3,"a,b",extra')
 
+        for newline in ("\n", "\r", "\r\n"):
+            record = '3,"a' + newline + 'b",extra'
+            result = rowmerge.merge_tables(base, 'id,x\n' + record + '\n', base, key="id")
+            self.assertEqual(result["holds"][0]["ours_value"], record)
+
     def test_strict_git_driver_failure_on_overflow_leaves_ours_intact(self):
         with tempfile.TemporaryDirectory() as td:
             pb = os.path.join(td, "base.csv")

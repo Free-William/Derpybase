@@ -176,8 +176,8 @@ def _pick_key(base_c, base_r, ours_c, ours_r, theirs_c, theirs_r, asked):
 def _format_csv_record(cells):
     """Serialize one parsed CSV record with standard quoting so embedded commas/quotes/newlines stay faithful."""
     buf = io.StringIO()
-    csv.writer(buf, lineterminator="").writerow(cells)
-    return buf.getvalue()
+    csv.writer(buf, lineterminator="\r\n").writerow(cells)
+    return buf.getvalue()[:-2]  # Strip only the writer's terminator after it has quoted CR and LF.
 
 
 def _index_rows(rows, key_cols):

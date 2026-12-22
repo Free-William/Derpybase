@@ -1,4 +1,4 @@
 id,pattern,note
 N1,"\b(Will|Will's|Holz|owner's|the owner|our human|human-led)\b",the person who started the project
 N2,"\b(ChatGPT|GPT-?\d+|OpenAI|Codex|Claude|Anthropic|Gemini|Antigravity|Astra|Neon|Argon|Carbon|Opus|Sonnet|Haiku|Fable|qwen|granite|phi4|llama)\b",model families and the team's model names
-N3,"\b(Ember|Skye|Wick|Bramble|Rivet|Chorus|Patch|Mend|Lantern|Hearth|Majordomo)\b(?! (home|homes|community|communities))","characters credited as contributors (the homes themselves may be named)"
+N3,"(?-i:\b(Ember|Skye|Wick|Bramble|Rivet|Chorus|Patch|Mend|Lantern|Hearth|Majordomo)\b)(?! (home|homes|community|communities))","characters credited as contributors (the homes themselves may be named)"

@@ -32,3 +32,17 @@ jobs:
         run: |
           python modules/derpish/derpish.py build
           git diff --exit-code modules/derpish/views
+
+  windows-zones:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      DERPISH_REQUIRE_TZDATA: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install tzdata
+      - run: python modules/derpish/test_derpish.py

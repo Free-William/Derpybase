@@ -1,0 +1,2 @@
+tool,version,where,source_url,sha256,date,box,profile,why
+syncthing,v2.2.0,docker container derpy-syncthing (no host install),https://hub.docker.com/r/syncthing/syncthing,sha256:49a99e4b6c1304ecd7b726a0fc04c6481a51aa47b5b1cecfb7b595f2ef4f9078,2026-12-22,beast,everyday-pc,"account-free file sharing between boxes: device IDs swapped over the bus, relays for the connection, admin page on 127.0.0.1 only, usage reporting off"

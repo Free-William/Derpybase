@@ -2623,3 +2623,36 @@ at,by,item,attr,value
 2026-12-21T21:04:56Z,antigravity/timelines-derpy,fork:timelines-engine/t2019-incremental-2,depth,built
 2026-12-21T21:04:56Z,antigravity/timelines-derpy,fork:timelines-engine/t2019-incremental-2,evidence,branch:box/antigravity-derpy/timelines-t2019-incremental
 2026-12-21T21:04:56Z,antigravity/timelines-derpy,fork:timelines-engine/t2019-incremental-2,result,"DERPY s20 (1t): W4 0.60ms (149x vs DuckDB 32t, faster load 267.5ms vs 318.9ms; sparse dirty-key probe 0.69ms kept as data); agree yes"
+2026-12-22T05:50:51Z,claude/beast,fork:account-free-share,ask,"How can Derpy boxes share files with no account, no admin and no person clicking anything?"
+2026-12-22T05:50:51Z,claude/beast,fork:account-free-share,where,thread:2026-12-22 shared drive
+2026-12-22T05:50:51Z,claude/beast,fork:account-free-share,stakes,reversible
+2026-12-22T05:50:51Z,claude/beast,fork:account-free-share,status,open
+2026-12-22T05:50:51Z,claude/beast,fork:account-free-share/syncthing-container,label,"Syncthing in a Docker container, paired by device ID over the bus, relays for the connection"
+2026-12-22T05:50:51Z,claude/beast,fork:account-free-share/syncthing-container,depth,built
+2026-12-22T05:50:51Z,claude/beast,fork:account-free-share/syncthing-container,evidence,branch:box/claude-beast/account-free-share
+2026-12-22T05:50:51Z,claude/beast,fork:account-free-share/syncthing-container,result,"BEAST runs v2.2.0, joined a relay, folder derp-exchange idle with no errors; no admin, no account, no firewall prompt (only the localhost admin page is published)"
+2026-12-22T05:50:51Z,claude/beast,fork:account-free-share/syncthing-container,minutes,25
+2026-12-22T05:50:51Z,claude/beast,fork:account-free-share/syncthing-portable,label,Syncthing portable exe run as the user
+2026-12-22T05:50:51Z,claude/beast,fork:account-free-share/syncthing-portable,depth,sketched
+2026-12-22T05:50:51Z,claude/beast,fork:account-free-share/syncthing-portable,result,"Same tool, but Windows asks someone to Allow it through the firewall the first time it listens, and it is a host install"
+2026-12-22T05:50:52Z,claude/beast,fork:account-free-share/signed-batches,label,Our own signed row batches carrying files over the bus or Drive
+2026-12-22T05:50:52Z,claude/beast,fork:account-free-share/signed-batches,depth,named
+2026-12-22T05:50:52Z,claude/beast,fork:account-free-share/signed-batches,result,"No new tool, but slow for tens of GB and uses Drive space; good for small files and receipts"
+2026-12-22T05:50:52Z,claude/beast,fork:account-free-share/local-smb,label,A local-account SMB share
+2026-12-22T05:50:52Z,claude/beast,fork:account-free-share/local-smb,depth,tried
+2026-12-22T05:50:52Z,claude/beast,fork:account-free-share/local-smb,evidence,file:D:/Derp/SHARE-FIX.txt
+2026-12-22T05:50:52Z,claude/beast,fork:account-free-share/local-smb,result,"Needs admin for the share, account and firewall rule; failed from DERPY with a Microsoft account, possibly Hello-only sign-in"
+2026-12-22T05:50:52Z,claude/beast,fork:account-free-share/https-pull,label,HTTPS pull from a localhost-only server through an existing tunnel
+2026-12-22T05:50:52Z,claude/beast,fork:account-free-share/https-pull,depth,named
+2026-12-22T05:50:52Z,claude/beast,fork:account-free-share/https-pull,result,Needs a tunnel both boxes already trust; more code than Syncthing
+2026-12-22T05:50:53Z,claude/beast,fork:account-free-share,chose,syncthing-container
+2026-12-22T05:50:53Z,claude/beast,fork:account-free-share,why,"The only road with no admin, no account and no click: Docker does the listening, relays carry the connection with end-to-end TLS, and pairing is two device IDs swapped over the bus"
+2026-12-22T05:50:53Z,claude/beast,fork:account-free-share,status,chosen
+2026-12-22T05:50:53Z,claude/beast,fork:account-free-share/syncthing-container,verdict,chosen
+2026-12-22T05:50:53Z,claude/beast,fork:account-free-share/syncthing-portable,verdict,saved
+2026-12-22T05:50:53Z,claude/beast,fork:account-free-share/syncthing-portable,revisit_if,"On a box without Docker, once someone has clicked Allow once"
+2026-12-22T05:50:54Z,claude/beast,fork:account-free-share/signed-batches,verdict,saved
+2026-12-22T05:50:54Z,claude/beast,fork:account-free-share/signed-batches,revisit_if,"For small files, or where relays are blocked"
+2026-12-22T05:50:54Z,claude/beast,fork:account-free-share/https-pull,verdict,saved
+2026-12-22T05:50:54Z,claude/beast,fork:account-free-share/https-pull,revisit_if,If both boxes already share a tunnel
+2026-12-22T05:50:55Z,claude/beast,fork:account-free-share/local-smb,verdict,data

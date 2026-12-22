@@ -153,6 +153,660 @@ at,machine,scale,workload,engine,threads,load_ms,best_ms,median_ms,agree,answer_
 2026-12-21T21:01Z,DERPY-container,2000000,S3,duckdb,1,23.54,9.98,10.41,yes,248,nyc-311 observed=2026-12-21 peak_bytes=73216000 reps=3 sha256=2c8877c4ccedd47da53b6ce4cbf587fd6cea3a206b2e2d03cdf2725fbce51284
 2026-12-21T21:01Z,DERPY-container,2000000,S3,sqlite,1,5.05,5737.79,6037.79,yes,248,nyc-311 observed=2026-12-21 peak_bytes=55214080 reps=3 sha256=2c8877c4ccedd47da53b6ce4cbf587fd6cea3a206b2e2d03cdf2725fbce51284
 2026-12-21T21:01Z,DERPY-container,2000000,S3,t1962-array,1,74.96,4.72,6.57,yes,248,nyc-311 observed=2026-12-21 peak_bytes=81596416 reps=3 sha256=2c8877c4ccedd47da53b6ce4cbf587fd6cea3a206b2e2d03cdf2725fbce51284
+2026-12-21T21:38Z,DERPY-container,46168414,S1,duckdb,1,205.94,3979.72,3979.72,yes,154975,nyc-311 observed=2026-12-21 peak_bytes=302125056 reps=1 sha256=8f594218c182c435793e53c0dc5eff614223dae6c4089f064db6820c72eb4778
+2026-12-21T21:38Z,DERPY-container,46168414,S1,t1962-array,1,3147.24,860.15,860.15,yes,154975,nyc-311 observed=2026-12-21 peak_bytes=1298345984 reps=1 sha256=8f594218c182c435793e53c0dc5eff614223dae6c4089f064db6820c72eb4778
+2026-12-21T21:38Z,DERPY-container,46168414,S2,duckdb,1,17.67,22555.05,22555.05,yes,44483580,nyc-311 observed=2026-12-21 peak_bytes=1545875456 reps=1 sha256=37934e5c3e93638093f301c92dac1616d79f004b07c82ec9463ca1f54c26e59c
+2026-12-21T21:38Z,DERPY-container,46168414,S2,t1962-array,1,2993.33,2527.61,2527.61,yes,44483580,nyc-311 observed=2026-12-21 peak_bytes=943206400 reps=1 sha256=37934e5c3e93638093f301c92dac1616d79f004b07c82ec9463ca1f54c26e59c
+2026-12-21T21:38Z,DERPY-container,46168414,S3,duckdb,1,16.99,750.11,750.11,yes,364,nyc-311 observed=2026-12-21 peak_bytes=167149568 reps=1 sha256=67f5963840028f55f3b78312eb6e2768304b6535db542b14146d046ab5d6a1ba
+2026-12-21T21:38Z,DERPY-container,46168414,S3,t1962-array,1,1094.02,907.41,907.41,yes,364,nyc-311 observed=2026-12-21 peak_bytes=762261504 reps=1 sha256=67f5963840028f55f3b78312eb6e2768304b6535db542b14146d046ab5d6a1ba
+2026-12-21T21:47Z,DERPY-container,46168414,S1,sqlite,1,5.56,563753.71,563753.71,yes,154975,nyc-311 observed=2026-12-21 peak_bytes=79388672 reps=1 sha256=8f594218c182c435793e53c0dc5eff614223dae6c4089f064db6820c72eb4778
+2026-12-21T21:51Z,DERPY-container,46168414,S2,sqlite,1,3.99,235111.59,235111.59,yes,44483580,nyc-311 observed=2026-12-21 peak_bytes=73424896 reps=1 sha256=37934e5c3e93638093f301c92dac1616d79f004b07c82ec9463ca1f54c26e59c
+2026-12-21T21:54Z,DERPY-container,46168414,S3,sqlite,1,3.89,153265.2,153265.2,yes,364,nyc-311 observed=2026-12-21 peak_bytes=56573952 reps=1 sha256=67f5963840028f55f3b78312eb6e2768304b6535db542b14146d046ab5d6a1ba
+2026-12-21T22:08Z,DERPY,,E1,k-original,,,,,gap,,gearwell-bonkers virtual profile=enthusiast-unified | requires monthly MANIFEST.csv and feed layouts
+2026-12-21T22:08Z,DERPY,,E1,b-lace-c,,,,,gap,,gearwell-bonkers virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E1,k-original,,,,,gap,,gearwell-bonkers complete profile=enthusiast-unified | requires monthly MANIFEST.csv and feed layouts
+2026-12-21T22:08Z,DERPY,,E1,b-lace-c,,,,,gap,,gearwell-bonkers complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E1,k-original,,,,,gap,,gearwell-bonkers selective profile=enthusiast-unified | requires monthly MANIFEST.csv and feed layouts
+2026-12-21T22:08Z,DERPY,,E1,b-lace-c,,,,,gap,,gearwell-bonkers selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E2,k-original,,,,,gap,,"gearwell-bonkers virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E2,b-lace-c,,,,,gap,,gearwell-bonkers virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E2,k-original,,,,,gap,,"gearwell-bonkers complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E2,b-lace-c,,,,,gap,,gearwell-bonkers complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E2,k-original,,,,,gap,,"gearwell-bonkers selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E2,b-lace-c,,,,,gap,,gearwell-bonkers selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E3,k-original,,,,,gap,,"gearwell-bonkers virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E3,b-lace-c,,,,,gap,,gearwell-bonkers virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E3,k-original,,,,,gap,,"gearwell-bonkers complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E3,b-lace-c,,,,,gap,,gearwell-bonkers complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E3,k-original,,,,,gap,,"gearwell-bonkers selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E3,b-lace-c,,,,,gap,,gearwell-bonkers selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E4,k-original,,,,,gap,,"gearwell-bonkers virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E4,b-lace-c,,,,,gap,,gearwell-bonkers virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E4,k-original,,,,,gap,,"gearwell-bonkers complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E4,b-lace-c,,,,,gap,,gearwell-bonkers complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E4,k-original,,,,,gap,,"gearwell-bonkers selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E4,b-lace-c,,,,,gap,,gearwell-bonkers selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E5,k-original,,,,,gap,,"gearwell-bonkers virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E5,b-lace-c,,,,,gap,,gearwell-bonkers virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E5,k-original,,,,,gap,,"gearwell-bonkers complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E5,b-lace-c,,,,,gap,,gearwell-bonkers complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E5,k-original,,,,,gap,,"gearwell-bonkers selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E5,b-lace-c,,,,,gap,,gearwell-bonkers selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E6,k-original,,,,,gap,,"gearwell-bonkers complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E6,b-lace-c,,,,,gap,,gearwell-bonkers complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E6,k-original,,,,,gap,,"gearwell-bonkers selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E6,b-lace-c,,,,,gap,,gearwell-bonkers selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E7,k-original,,,,,gap,,"gearwell-bonkers selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E7,b-lace-c,,,,,gap,,gearwell-bonkers selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E8,k-original,,,,,gap,,"gearwell-bonkers virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E8,b-lace-c,,,,,gap,,gearwell-bonkers virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E8,k-original,,,,,gap,,"gearwell-bonkers complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E8,b-lace-c,,,,,gap,,gearwell-bonkers complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E8,k-original,,,,,gap,,"gearwell-bonkers selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E8,b-lace-c,,,,,gap,,gearwell-bonkers selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E9,k-original,,,,,gap,,"gearwell-bonkers virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E9,b-lace-c,,,,,gap,,gearwell-bonkers virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E9,k-original,,,,,gap,,"gearwell-bonkers complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E9,b-lace-c,,,,,gap,,gearwell-bonkers complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E9,k-original,,,,,gap,,"gearwell-bonkers selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E9,b-lace-c,,,,,gap,,gearwell-bonkers selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E10,k-original,,,,,gap,,"gearwell-bonkers complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E10,b-lace-c,,,,,gap,,gearwell-bonkers complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E10,k-original,,,,,gap,,"gearwell-bonkers selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E10,b-lace-c,,,,,gap,,gearwell-bonkers selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E11,k-original,,,,,gap,,"gearwell-bonkers virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E11,b-lace-c,,,,,gap,,gearwell-bonkers virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E11,k-original,,,,,gap,,"gearwell-bonkers complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E11,b-lace-c,,,,,gap,,gearwell-bonkers complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E11,k-original,,,,,gap,,"gearwell-bonkers selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E11,b-lace-c,,,,,gap,,gearwell-bonkers selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E12,k-original,,,,,gap,,"gearwell-bonkers complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E12,b-lace-c,,,,,gap,,gearwell-bonkers complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E12,k-original,,,,,gap,,"gearwell-bonkers selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E12,b-lace-c,,,,,gap,,gearwell-bonkers selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E14,k-original,,,,,gap,,"gearwell-bonkers virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E14,b-lace-c,,,,,gap,,gearwell-bonkers virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E14,k-original,,,,,gap,,"gearwell-bonkers complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E14,b-lace-c,,,,,gap,,gearwell-bonkers complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E14,k-original,,,,,gap,,"gearwell-bonkers selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E14,b-lace-c,,,,,gap,,gearwell-bonkers selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E1,k-original,,,,,gap,,nyc-311 virtual profile=enthusiast-unified | requires monthly MANIFEST.csv and feed layouts
+2026-12-21T22:08Z,DERPY,,E1,b-lace-c,,,,,gap,,nyc-311 virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E1,k-original,,,,,gap,,nyc-311 complete profile=enthusiast-unified | requires monthly MANIFEST.csv and feed layouts
+2026-12-21T22:08Z,DERPY,,E1,b-lace-c,,,,,gap,,nyc-311 complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E1,k-original,,,,,gap,,nyc-311 selective profile=enthusiast-unified | requires monthly MANIFEST.csv and feed layouts
+2026-12-21T22:08Z,DERPY,,E1,b-lace-c,,,,,gap,,nyc-311 selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E2,k-original,,,,,gap,,"nyc-311 virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E2,b-lace-c,,,,,gap,,nyc-311 virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E2,k-original,,,,,gap,,"nyc-311 complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E2,b-lace-c,,,,,gap,,nyc-311 complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E2,k-original,,,,,gap,,"nyc-311 selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E2,b-lace-c,,,,,gap,,nyc-311 selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E3,k-original,,,,,gap,,"nyc-311 virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E3,b-lace-c,,,,,gap,,nyc-311 virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E3,k-original,,,,,gap,,"nyc-311 complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E3,b-lace-c,,,,,gap,,nyc-311 complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E3,k-original,,,,,gap,,"nyc-311 selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E3,b-lace-c,,,,,gap,,nyc-311 selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E4,k-original,,,,,gap,,"nyc-311 virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E4,b-lace-c,,,,,gap,,nyc-311 virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E4,k-original,,,,,gap,,"nyc-311 complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E4,b-lace-c,,,,,gap,,nyc-311 complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E4,k-original,,,,,gap,,"nyc-311 selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E4,b-lace-c,,,,,gap,,nyc-311 selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E5,k-original,,,,,gap,,"nyc-311 virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E5,b-lace-c,,,,,gap,,nyc-311 virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E5,k-original,,,,,gap,,"nyc-311 complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E5,b-lace-c,,,,,gap,,nyc-311 complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E5,k-original,,,,,gap,,"nyc-311 selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E5,b-lace-c,,,,,gap,,nyc-311 selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E6,k-original,,,,,gap,,"nyc-311 complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E6,b-lace-c,,,,,gap,,nyc-311 complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E6,k-original,,,,,gap,,"nyc-311 selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E6,b-lace-c,,,,,gap,,nyc-311 selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E8,k-original,,,,,gap,,"nyc-311 virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E8,b-lace-c,,,,,gap,,nyc-311 virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E8,k-original,,,,,gap,,"nyc-311 complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E8,b-lace-c,,,,,gap,,nyc-311 complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E8,k-original,,,,,gap,,"nyc-311 selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E8,b-lace-c,,,,,gap,,nyc-311 selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E9,k-original,,,,,gap,,"nyc-311 virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E9,b-lace-c,,,,,gap,,nyc-311 virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E9,k-original,,,,,gap,,"nyc-311 complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E9,b-lace-c,,,,,gap,,nyc-311 complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E9,k-original,,,,,gap,,"nyc-311 selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E9,b-lace-c,,,,,gap,,nyc-311 selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E11,k-original,,,,,gap,,"nyc-311 virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E11,b-lace-c,,,,,gap,,nyc-311 virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E11,k-original,,,,,gap,,"nyc-311 complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E11,b-lace-c,,,,,gap,,nyc-311 complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E11,k-original,,,,,gap,,"nyc-311 selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E11,b-lace-c,,,,,gap,,nyc-311 selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E14,k-original,,,,,gap,,"nyc-311 virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E14,b-lace-c,,,,,gap,,nyc-311 virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E14,k-original,,,,,gap,,"nyc-311 complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E14,b-lace-c,,,,,gap,,nyc-311 complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E14,k-original,,,,,gap,,"nyc-311 selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E14,b-lace-c,,,,,gap,,nyc-311 selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E1,k-original,,,,,gap,,nyc-taxi virtual profile=enthusiast-unified | requires monthly MANIFEST.csv and feed layouts
+2026-12-21T22:08Z,DERPY,,E1,b-lace-c,,,,,gap,,nyc-taxi virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E1,k-original,,,,,gap,,nyc-taxi complete profile=enthusiast-unified | requires monthly MANIFEST.csv and feed layouts
+2026-12-21T22:08Z,DERPY,,E1,b-lace-c,,,,,gap,,nyc-taxi complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E1,k-original,,,,,gap,,nyc-taxi selective profile=enthusiast-unified | requires monthly MANIFEST.csv and feed layouts
+2026-12-21T22:08Z,DERPY,,E1,b-lace-c,,,,,gap,,nyc-taxi selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E2,k-original,,,,,gap,,"nyc-taxi virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E2,b-lace-c,,,,,gap,,nyc-taxi virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E2,k-original,,,,,gap,,"nyc-taxi complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E2,b-lace-c,,,,,gap,,nyc-taxi complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E2,k-original,,,,,gap,,"nyc-taxi selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E2,b-lace-c,,,,,gap,,nyc-taxi selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E3,k-original,,,,,gap,,"nyc-taxi virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E3,b-lace-c,,,,,gap,,nyc-taxi virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E3,k-original,,,,,gap,,"nyc-taxi complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E3,b-lace-c,,,,,gap,,nyc-taxi complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E3,k-original,,,,,gap,,"nyc-taxi selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E3,b-lace-c,,,,,gap,,nyc-taxi selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E4,k-original,,,,,gap,,"nyc-taxi virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E4,b-lace-c,,,,,gap,,nyc-taxi virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E4,k-original,,,,,gap,,"nyc-taxi complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E4,b-lace-c,,,,,gap,,nyc-taxi complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E4,k-original,,,,,gap,,"nyc-taxi selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E4,b-lace-c,,,,,gap,,nyc-taxi selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E5,k-original,,,,,gap,,"nyc-taxi virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E5,b-lace-c,,,,,gap,,nyc-taxi virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E5,k-original,,,,,gap,,"nyc-taxi complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E5,b-lace-c,,,,,gap,,nyc-taxi complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E5,k-original,,,,,gap,,"nyc-taxi selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E5,b-lace-c,,,,,gap,,nyc-taxi selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E7,k-original,,,,,gap,,"nyc-taxi selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E7,b-lace-c,,,,,gap,,nyc-taxi selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E8,k-original,,,,,gap,,"nyc-taxi virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E8,b-lace-c,,,,,gap,,nyc-taxi virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E8,k-original,,,,,gap,,"nyc-taxi complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E8,b-lace-c,,,,,gap,,nyc-taxi complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E8,k-original,,,,,gap,,"nyc-taxi selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E8,b-lace-c,,,,,gap,,nyc-taxi selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E9,k-original,,,,,gap,,"nyc-taxi virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E9,b-lace-c,,,,,gap,,nyc-taxi virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E9,k-original,,,,,gap,,"nyc-taxi complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E9,b-lace-c,,,,,gap,,nyc-taxi complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E9,k-original,,,,,gap,,"nyc-taxi selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E9,b-lace-c,,,,,gap,,nyc-taxi selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E11,k-original,,,,,gap,,"nyc-taxi virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E11,b-lace-c,,,,,gap,,nyc-taxi virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E11,k-original,,,,,gap,,"nyc-taxi complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E11,b-lace-c,,,,,gap,,nyc-taxi complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E11,k-original,,,,,gap,,"nyc-taxi selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E11,b-lace-c,,,,,gap,,nyc-taxi selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E12,k-original,,,,,gap,,"nyc-taxi complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E12,b-lace-c,,,,,gap,,nyc-taxi complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E12,k-original,,,,,gap,,"nyc-taxi selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E12,b-lace-c,,,,,gap,,nyc-taxi selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E14,k-original,,,,,gap,,"nyc-taxi virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E14,b-lace-c,,,,,gap,,nyc-taxi virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E14,k-original,,,,,gap,,"nyc-taxi complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E14,b-lace-c,,,,,gap,,nyc-taxi complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E14,k-original,,,,,gap,,"nyc-taxi selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E14,b-lace-c,,,,,gap,,nyc-taxi selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E1,k-original,,,,,gap,,medicaid-chaos virtual profile=enthusiast-unified | requires monthly MANIFEST.csv and feed layouts
+2026-12-21T22:08Z,DERPY,,E1,b-lace-c,,,,,gap,,medicaid-chaos virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E1,k-original,,,,,gap,,medicaid-chaos complete profile=enthusiast-unified | requires monthly MANIFEST.csv and feed layouts
+2026-12-21T22:08Z,DERPY,,E1,b-lace-c,,,,,gap,,medicaid-chaos complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E1,k-original,,,,,gap,,medicaid-chaos selective profile=enthusiast-unified | requires monthly MANIFEST.csv and feed layouts
+2026-12-21T22:08Z,DERPY,,E1,b-lace-c,,,,,gap,,medicaid-chaos selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E2,k-original,,,,,gap,,"medicaid-chaos virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E2,b-lace-c,,,,,gap,,medicaid-chaos virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E2,k-original,,,,,gap,,"medicaid-chaos complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E2,b-lace-c,,,,,gap,,medicaid-chaos complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E2,k-original,,,,,gap,,"medicaid-chaos selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E2,b-lace-c,,,,,gap,,medicaid-chaos selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E3,k-original,,,,,gap,,"medicaid-chaos virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E3,b-lace-c,,,,,gap,,medicaid-chaos virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E3,k-original,,,,,gap,,"medicaid-chaos complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E3,b-lace-c,,,,,gap,,medicaid-chaos complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E3,k-original,,,,,gap,,"medicaid-chaos selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E3,b-lace-c,,,,,gap,,medicaid-chaos selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E4,k-original,,,,,gap,,"medicaid-chaos virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E4,b-lace-c,,,,,gap,,medicaid-chaos virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E4,k-original,,,,,gap,,"medicaid-chaos complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E4,b-lace-c,,,,,gap,,medicaid-chaos complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E4,k-original,,,,,gap,,"medicaid-chaos selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E4,b-lace-c,,,,,gap,,medicaid-chaos selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E5,k-original,,,,,gap,,"medicaid-chaos virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E5,b-lace-c,,,,,gap,,medicaid-chaos virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E5,k-original,,,,,gap,,"medicaid-chaos complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E5,b-lace-c,,,,,gap,,medicaid-chaos complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E5,k-original,,,,,gap,,"medicaid-chaos selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E5,b-lace-c,,,,,gap,,medicaid-chaos selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E6,k-original,,,,,gap,,"medicaid-chaos complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E6,b-lace-c,,,,,gap,,medicaid-chaos complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E6,k-original,,,,,gap,,"medicaid-chaos selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E6,b-lace-c,,,,,gap,,medicaid-chaos selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E7,k-original,,,,,gap,,"medicaid-chaos selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E7,b-lace-c,,,,,gap,,medicaid-chaos selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E8,k-original,,,,,gap,,"medicaid-chaos virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E8,b-lace-c,,,,,gap,,medicaid-chaos virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E8,k-original,,,,,gap,,"medicaid-chaos complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E8,b-lace-c,,,,,gap,,medicaid-chaos complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E8,k-original,,,,,gap,,"medicaid-chaos selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E8,b-lace-c,,,,,gap,,medicaid-chaos selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E9,k-original,,,,,gap,,"medicaid-chaos virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E9,b-lace-c,,,,,gap,,medicaid-chaos virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E9,k-original,,,,,gap,,"medicaid-chaos complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E9,b-lace-c,,,,,gap,,medicaid-chaos complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E9,k-original,,,,,gap,,"medicaid-chaos selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E9,b-lace-c,,,,,gap,,medicaid-chaos selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E10,k-original,,,,,gap,,"medicaid-chaos complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E10,b-lace-c,,,,,gap,,medicaid-chaos complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E10,k-original,,,,,gap,,"medicaid-chaos selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E10,b-lace-c,,,,,gap,,medicaid-chaos selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E11,k-original,,,,,gap,,"medicaid-chaos virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E11,b-lace-c,,,,,gap,,medicaid-chaos virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E11,k-original,,,,,gap,,"medicaid-chaos complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E11,b-lace-c,,,,,gap,,medicaid-chaos complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E11,k-original,,,,,gap,,"medicaid-chaos selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E11,b-lace-c,,,,,gap,,medicaid-chaos selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E12,k-original,,,,,gap,,"medicaid-chaos complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E12,b-lace-c,,,,,gap,,medicaid-chaos complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E12,k-original,,,,,gap,,"medicaid-chaos selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E12,b-lace-c,,,,,gap,,medicaid-chaos selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E14,k-original,,,,,gap,,"medicaid-chaos virtual profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E14,b-lace-c,,,,,gap,,medicaid-chaos virtual profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E14,k-original,,,,,gap,,"medicaid-chaos complete profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E14,b-lace-c,,,,,gap,,medicaid-chaos complete profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:08Z,DERPY,,E14,k-original,,,,,gap,,"medicaid-chaos selective profile=enthusiast-unified | blocked at E1, no compatible deliveries"
+2026-12-21T22:08Z,DERPY,,E14,b-lace-c,,,,,gap,,medicaid-chaos selective profile=enthusiast-unified | no native workload program or stage runner
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,W1,duckdb,32,0.0,70.92,72.09,yes,5340,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell | mem=64GB | db_mb=33.8 | build_ms=930.0 | rss_mb=160.9 | spill_mb=0.0 | hash=ae73b513e3d1f681
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,W2,duckdb,32,0.0,14.51,14.9,yes,171,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell | mem=64GB | db_mb=33.8 | build_ms=930.0 | rss_mb=86.2 | spill_mb=0.0 | hash=f0623317f960b787
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,W3,duckdb,32,0.0,5.6,6.85,yes,20,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell | mem=64GB | db_mb=33.8 | build_ms=930.0 | rss_mb=85.5 | spill_mb=0.0 | hash=680a115a165d372a
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,W4,duckdb,32,0.0,71.71,72.13,yes,5340,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell | mem=64GB | db_mb=33.8 | build_ms=930.0 | rss_mb=161.4 | spill_mb=0.0 | hash=0ec14c8d701cc9a0
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,W1,duckdb,32,0.0,326.62,373.5,yes,5340,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mem=64GB | db_mb=312.8 | build_ms=9290.0 | rss_mb=558.6 | spill_mb=0.0 | hash=539975e1ceb09b2e
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,W2,duckdb,32,0.0,53.44,56.07,yes,176,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mem=64GB | db_mb=312.8 | build_ms=9290.0 | rss_mb=147.8 | spill_mb=0.0 | hash=5ff99c2f8df7b4ff
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,W3,duckdb,32,0.0,37.37,40.52,yes,20,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mem=64GB | db_mb=312.8 | build_ms=9290.0 | rss_mb=262.3 | spill_mb=0.0 | hash=39a7d0af6d2d9e6c
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,W4,duckdb,32,0.0,336.86,392.29,yes,5340,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mem=64GB | db_mb=312.8 | build_ms=9290.0 | rss_mb=566.2 | spill_mb=0.0 | hash=18c17f9f26967717
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,W1,duckdb,32,0.0,939.47,1195.58,yes,5340,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mem=64GB | db_mb=1558.0 | build_ms=160980.0 | rss_mb=2254.8 | spill_mb=0.0 | hash=80203fa2ea8f0241
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,W2,duckdb,32,0.0,175.1,177.65,yes,176,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mem=64GB | db_mb=1558.0 | build_ms=160980.0 | rss_mb=252.0 | spill_mb=0.0 | hash=db33096c469c724e
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,W3,duckdb,32,0.0,171.92,189.38,yes,20,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mem=64GB | db_mb=1558.0 | build_ms=160980.0 | rss_mb=1050.7 | spill_mb=0.0 | hash=eb8dc16ad2228537
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,W4,duckdb,32,0.0,1361.84,1395.58,yes,5340,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mem=64GB | db_mb=1558.0 | build_ms=160980.0 | rss_mb=2291.7 | spill_mb=0.0 | hash=b2d2574584be96ab
+2026-12-21T22:38Z,DERPY-enthusiast-unified,2000,W1,duckdb,32,0.0,2790.04,2889.76,yes,5340,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mem=64GB | db_mb=4731.5 | build_ms=47520.0 | rss_mb=5232.9 | spill_mb=0.0 | hash=cfedb73a74534840
+2026-12-21T22:38Z,DERPY-enthusiast-unified,2000,W2,duckdb,32,0.0,432.01,561.38,yes,176,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mem=64GB | db_mb=4731.5 | build_ms=47520.0 | rss_mb=386.8 | spill_mb=0.0 | hash=a2614d62af427688
+2026-12-21T22:38Z,DERPY-enthusiast-unified,2000,W3,duckdb,32,0.0,296.73,399.56,yes,20,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mem=64GB | db_mb=4731.5 | build_ms=47520.0 | rss_mb=1236.1 | spill_mb=0.0 | hash=550c994769b9779f
+2026-12-21T22:38Z,DERPY-enthusiast-unified,2000,W4,duckdb,32,0.0,2940.13,3086.53,yes,5340,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mem=64GB | db_mb=4731.5 | build_ms=47520.0 | rss_mb=5300.8 | spill_mb=0.0 | hash=a77dc72ab84b3f55
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5000,W1,duckdb,32,0.0,6168.6,8892.17,yes,5340,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mem=64GB | db_mb=11800.8 | build_ms=286650.0 | rss_mb=12767.6 | spill_mb=0.0 | hash=d8460c3574884e2b
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5000,W2,duckdb,32,0.0,710.66,807.27,yes,176,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mem=64GB | db_mb=11800.8 | build_ms=286650.0 | rss_mb=757.3 | spill_mb=0.0 | hash=610a15d2319799f1
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5000,W3,duckdb,32,0.0,575.31,942.46,yes,20,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mem=64GB | db_mb=11800.8 | build_ms=286650.0 | rss_mb=2940.4 | spill_mb=0.0 | hash=9f924affa7d35c98
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5000,W4,duckdb,32,0.0,8050.35,8171.36,yes,5340,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mem=64GB | db_mb=11800.8 | build_ms=286650.0 | rss_mb=12929.3 | spill_mb=0.0 | hash=e847c582d10e4e1e
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,W1,duckdb,32,0.0,1521.01,1599.88,yes,5340,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | spill-probe mem=2GB | rss_mb=1948.9 | spill_mb=0.0 | hash=dc35c3427646fe3b
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,W1,duckdb,32,0.0,4362.71,5201.6,yes,5340,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | spill-probe mem=1GB | rss_mb=1045.5 | spill_mb=608.5 | hash=dc35c3427646fe3b
+2026-12-21T22:38Z,DERPY-enthusiast-unified,10000,W1,duckdb,32,0.0,,,no,0,"duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | stop=time/generator_cte_spill (>840s build, 33GB temp spill on 3-way CTE materialization for 1.86B claims)"
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000000,M1,duckdb,32,0.0,79.03,79.98,yes,26294,duckdb-ceiling | profile=enthusiast-unified | dataset=medicaid-chaos | mode=stored | mem=64GB | db_mb=18.3 | build_ms=810.0 | rss_mb=122.1 | spill_mb=0.0 | hash=bf993cc5b323f55e
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000000,M2,duckdb,32,0.0,42.88,43.42,yes,70,duckdb-ceiling | profile=enthusiast-unified | dataset=medicaid-chaos | mode=stored | mem=64GB | db_mb=18.3 | build_ms=810.0 | rss_mb=119.8 | spill_mb=0.0 | hash=437d7bf522dc8fd6
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000000,M3,duckdb,32,0.0,90.96,93.66,yes,26294,duckdb-ceiling | profile=enthusiast-unified | dataset=medicaid-chaos | mode=stored | mem=64GB | db_mb=18.3 | build_ms=810.0 | rss_mb=123.8 | spill_mb=0.0 | hash=4600058c33580f86
+2026-12-21T22:38Z,DERPY-enthusiast-unified,10000000,M1,duckdb,32,0.0,419.65,438.88,yes,26760,duckdb-ceiling | profile=enthusiast-unified | dataset=medicaid-chaos | mode=stored | mem=64GB | db_mb=174.5 | build_ms=7490.0 | rss_mb=466.7 | spill_mb=0.0 | hash=20c6171b2262459e
+2026-12-21T22:38Z,DERPY-enthusiast-unified,10000000,M2,duckdb,32,0.0,138.6,142.17,yes,80,duckdb-ceiling | profile=enthusiast-unified | dataset=medicaid-chaos | mode=stored | mem=64GB | db_mb=174.5 | build_ms=7490.0 | rss_mb=638.6 | spill_mb=0.0 | hash=ac9509b614767d02
+2026-12-21T22:38Z,DERPY-enthusiast-unified,10000000,M3,duckdb,32,0.0,378.63,379.56,yes,26760,duckdb-ceiling | profile=enthusiast-unified | dataset=medicaid-chaos | mode=stored | mem=64GB | db_mb=174.5 | build_ms=7490.0 | rss_mb=470.0 | spill_mb=0.0 | hash=277586af9d44b193
+2026-12-21T22:38Z,DERPY-enthusiast-unified,100000000,M1,duckdb,32,0.0,2417.43,2521.27,yes,26760,duckdb-ceiling | profile=enthusiast-unified | dataset=medicaid-chaos | mode=stored | mem=64GB | db_mb=1781.3 | build_ms=75570.0 | rss_mb=2088.7 | spill_mb=0.0 | hash=1c719c44879b9b42
+2026-12-21T22:38Z,DERPY-enthusiast-unified,100000000,M2,duckdb,32,0.0,1407.96,1509.21,yes,80,duckdb-ceiling | profile=enthusiast-unified | dataset=medicaid-chaos | mode=stored | mem=64GB | db_mb=1781.3 | build_ms=75570.0 | rss_mb=4963.9 | spill_mb=0.0 | hash=bc80edb053aab645
+2026-12-21T22:38Z,DERPY-enthusiast-unified,100000000,M3,duckdb,32,0.0,2432.99,2468.43,yes,26760,duckdb-ceiling | profile=enthusiast-unified | dataset=medicaid-chaos | mode=stored | mem=64GB | db_mb=1781.3 | build_ms=75570.0 | rss_mb=2188.6 | spill_mb=0.0 | hash=a6ebd4ae5a286893
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000000000,M1,duckdb,32,0.0,40261.74,40261.74,yes,26760,duckdb-ceiling | profile=enthusiast-unified | dataset=medicaid-chaos | mode=stored | mem=64GB | db_mb=18897.8 | build_ms=1055810.0 | rss_mb=17334.9 | spill_mb=0.0 | hash=6afb223427153fa6
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000000000,M2,duckdb,32,0.0,78179.73,78179.73,yes,80,duckdb-ceiling | profile=enthusiast-unified | dataset=medicaid-chaos | mode=stored | mem=64GB | db_mb=18897.8 | build_ms=1055810.0 | rss_mb=44247.8 | spill_mb=0.0 | hash=d2d4c9cf14128821
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000000000,M3,duckdb,32,0.0,47546.61,47546.61,yes,26760,duckdb-ceiling | profile=enthusiast-unified | dataset=medicaid-chaos | mode=stored | mem=64GB | db_mb=18897.8 | build_ms=1055810.0 | rss_mb=17683.4 | spill_mb=0.0 | hash=3d7d5c3296552de2
+2026-12-21T22:38Z,DERPY-enthusiast-unified,10000000000,M4,duckdb,32,0.0,,,no,0,duckdb-ceiling | profile=enthusiast-unified | dataset=medicaid-chaos | mode=stored | stop=disk+spill+time (est 189GB DB + ~378GB M2 hash spill > 363GB free disk; ~2.9hr monolithic build); max_stored=1e9
+2026-12-21T22:38Z,DERPY-enthusiast-unified,100000000000,M2,duckdb,32,0.0,46496.0,99660.0,yes,80,duckdb-ceiling | profile=enthusiast-unified | dataset=medicaid-chaos | mode=out-of-core | chunk=50M | rss_mb=4060.6 | hash=bc80edb053aab645 | rows_reached=100000000 | rps=1003379 | proj_full_hr=27.68 | stop=time
+2026-12-21T22:38Z,DERPY-enthusiast-unified,100000000000,M1,duckdb,32,0.0,75235.0,102210.0,yes,26760,duckdb-ceiling | profile=enthusiast-unified | dataset=medicaid-chaos | mode=out-of-core | chunk=50M | rss_mb=11894.1 | hash=b3d835dc5ad7e256 | rows_reached=50000000 | n_members=10M | rps=664582 | proj_full_hr=41.80 | stop=time
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000000000000,M2,duckdb,32,0.0,37996.0,78380.0,yes,80,duckdb-ceiling | profile=enthusiast-unified | dataset=medicaid-chaos | mode=on-the-fly | chunk=50M | rss_mb=3958.1 | hash=bc80edb053aab645 | rows_reached=100000000 | rps=1275875 | proj_full_hr=217.72 | stop=time
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000000000000,M1,duckdb,32,0.0,54207.0,160750.0,yes,26760,duckdb-ceiling | profile=enthusiast-unified | dataset=medicaid-chaos | mode=on-the-fly | chunk=50M | rss_mb=12562.6 | hash=9625a7962940e60b | rows_reached=100000000 | n_members=10M | rps=714568 | proj_full_hr=388.74 | stop=time
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1,I1,studio-duckdb-live,32,0,33.7,38.8,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=20.86 | budget_ms=1000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1,I2,studio-duckdb-live,32,0,15.7,16.1,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=4.88 | budget_ms=300 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1,I3,studio-duckdb-live,32,0,15.5,16,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=5 | budget_ms=150 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1,I4,studio-duckdb-live,32,0,15.6,15.7,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=2.78 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1,I5,studio-duckdb-live,32,0,31.7,33.3,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=18.16 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1,I6,studio-duckdb-live,32,0,15.1,15.8,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=4.53 | budget_ms=100 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1,I7,studio-duckdb-live,32,0,16,19,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=6.15 | budget_ms=50 | snappy=yes | fps=52.6
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1,I8,studio-duckdb-live,32,0,26.9,31.8,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=20.35 | budget_ms=2000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1,I1,studio-duckdb-rolled,32,21.27,32.8,46.9,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=7.94 | budget_ms=1000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1,I2,studio-duckdb-rolled,32,21.27,15.1,16.1,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=1.4 | budget_ms=300 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1,I3,studio-duckdb-rolled,32,21.27,16,16.1,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=2.1 | budget_ms=150 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1,I4,studio-duckdb-rolled,32,21.27,15.4,16.5,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=2.25 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1,I5,studio-duckdb-rolled,32,21.27,15.9,15.9,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=6.57 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1,I6,studio-duckdb-rolled,32,21.27,15.7,16.4,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=1.88 | budget_ms=100 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1,I7,studio-duckdb-rolled,32,21.27,12.1,16.05,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=5.62 | budget_ms=50 | snappy=yes | fps=62.3
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1,I8,studio-duckdb-rolled,32,21.27,28.1,33.5,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=21.62 | budget_ms=2000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5,I1,studio-duckdb-live,32,0,67.9,68.5,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=35.04 | budget_ms=1000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5,I2,studio-duckdb-live,32,0,15.5,16,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=6.48 | budget_ms=300 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5,I3,studio-duckdb-live,32,0,11.6,16.6,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=6.4 | budget_ms=150 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5,I4,studio-duckdb-live,32,0,16,16.6,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=2.41 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5,I5,studio-duckdb-live,32,0,35.3,36.4,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=31.67 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5,I6,studio-duckdb-live,32,0,9.5,15,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=4.63 | budget_ms=100 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5,I7,studio-duckdb-live,32,0,16,16.25,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=9.59 | budget_ms=50 | snappy=yes | fps=61.5
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5,I8,studio-duckdb-live,32,0,47.1,49.25,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=36.7 | budget_ms=2000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5,I1,studio-duckdb-rolled,32,46.02,32.1,33.1,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=9.53 | budget_ms=1000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5,I2,studio-duckdb-rolled,32,46.02,15.4,15.6,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=1.5 | budget_ms=300 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5,I3,studio-duckdb-rolled,32,46.02,16,16.5,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=2.31 | budget_ms=150 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5,I4,studio-duckdb-rolled,32,46.02,16,16.1,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=3.07 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5,I5,studio-duckdb-rolled,32,46.02,15.6,15.9,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=8.07 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5,I6,studio-duckdb-rolled,32,46.02,14.8,16.5,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=2.56 | budget_ms=100 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5,I7,studio-duckdb-rolled,32,46.02,16,16.45,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=10.64 | budget_ms=50 | snappy=yes | fps=60.8
+2026-12-21T22:38Z,DERPY-enthusiast-unified,5,I8,studio-duckdb-rolled,32,46.02,48.9,50.25,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=42.87 | budget_ms=2000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,I1,studio-duckdb-live,32,0,105.9,109.4,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=87.17 | budget_ms=1000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,I2,studio-duckdb-live,32,0,16,16.5,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=11.27 | budget_ms=300 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,I3,studio-duckdb-live,32,0,14.6,16,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=10.84 | budget_ms=150 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,I4,studio-duckdb-live,32,0,15.8,16.2,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=4.06 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,I5,studio-duckdb-live,32,0,82.7,88.4,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=84.18 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,I6,studio-duckdb-live,32,0,14.3,15.2,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=7.78 | budget_ms=100 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,I7,studio-duckdb-live,32,0,15.8,16.75,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=9.45 | budget_ms=50 | snappy=yes | fps=59.7
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,I8,studio-duckdb-live,32,0,82.3,84.1,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=77.89 | budget_ms=2000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,I1,studio-duckdb-rolled,32,100.81,32.5,40.8,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=7.64 | budget_ms=1000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,I2,studio-duckdb-rolled,32,100.81,15.6,15.9,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=1.42 | budget_ms=300 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,I3,studio-duckdb-rolled,32,100.81,15.9,16,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=2.38 | budget_ms=150 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,I4,studio-duckdb-rolled,32,100.81,15.4,15.5,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=5.01 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,I5,studio-duckdb-rolled,32,100.81,15.3,15.4,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=7.54 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,I6,studio-duckdb-rolled,32,100.81,14.7,16,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=2.12 | budget_ms=100 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,I7,studio-duckdb-rolled,32,100.81,16,32.8,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=13.27 | budget_ms=50 | snappy=yes | fps=30.5
+2026-12-21T22:38Z,DERPY-enthusiast-unified,20,I8,studio-duckdb-rolled,32,100.81,104.7,110.4,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=102.08 | budget_ms=2000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,50,I1,studio-duckdb-live,32,0,182.1,184.2,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=161.65 | budget_ms=1000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,50,I2,studio-duckdb-live,32,0,32.7,33.1,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=16.02 | budget_ms=300 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,50,I3,studio-duckdb-live,32,0,21,23.3,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=16.75 | budget_ms=150 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,50,I4,studio-duckdb-live,32,0,15.5,15.7,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=6.16 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,50,I5,studio-duckdb-live,32,0,146.2,151.4,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=146.55 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,50,I6,studio-duckdb-live,32,0,15.5,15.8,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=11.62 | budget_ms=100 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,50,I7,studio-duckdb-live,32,0,15.9,26.7,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=11.68 | budget_ms=50 | snappy=yes | fps=37.5
+2026-12-21T22:38Z,DERPY-enthusiast-unified,50,I8,studio-duckdb-live,32,0,133.5,146.95,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=140.4 | budget_ms=2000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,50,I1,studio-duckdb-rolled,32,166.67,32.5,36.8,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=7.81 | budget_ms=1000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,50,I2,studio-duckdb-rolled,32,166.67,16,16.1,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=1.38 | budget_ms=300 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,50,I3,studio-duckdb-rolled,32,166.67,15,15.4,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=2.84 | budget_ms=150 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,50,I4,studio-duckdb-rolled,32,166.67,16.2,16.2,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=8.07 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,50,I5,studio-duckdb-rolled,32,166.67,15.7,15.9,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=7.86 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,50,I6,studio-duckdb-rolled,32,166.67,15,16,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=2.39 | budget_ms=100 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,50,I7,studio-duckdb-rolled,32,166.67,32.8,33.9,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=20.16 | budget_ms=50 | snappy=yes | fps=29.5
+2026-12-21T22:38Z,DERPY-enthusiast-unified,50,I8,studio-duckdb-rolled,32,166.67,156.1,163.25,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=155.59 | budget_ms=2000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,I1,studio-duckdb-live,32,0,372.3,380.5,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=357.62 | budget_ms=1000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,I2,studio-duckdb-live,32,0,48.3,53,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=47.86 | budget_ms=300 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,I3,studio-duckdb-live,32,0,50.5,51.9,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=45.03 | budget_ms=150 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,I4,studio-duckdb-live,32,0,21.1,21.2,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=16.86 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,I5,studio-duckdb-live,32,0,376.5,383.8,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=377.29 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,I6,studio-duckdb-live,32,0,43,50.9,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=33.49 | budget_ms=100 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,I7,studio-duckdb-live,32,0,32.3,33.65,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=28.51 | budget_ms=50 | snappy=yes | fps=29.7
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,I8,studio-duckdb-live,32,0,397.4,411.55,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=401.35 | budget_ms=2000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,I1,studio-duckdb-rolled,32,392.3,33.2,45.5,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=7.54 | budget_ms=1000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,I2,studio-duckdb-rolled,32,392.3,16.1,16.7,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=1.58 | budget_ms=300 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,I3,studio-duckdb-rolled,32,392.3,15.6,15.8,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=2.22 | budget_ms=150 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,I4,studio-duckdb-rolled,32,392.3,19.5,19.9,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=16.07 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,I5,studio-duckdb-rolled,32,392.3,15.6,16.3,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=7.18 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,I6,studio-duckdb-rolled,32,392.3,14.4,15.9,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=2.16 | budget_ms=100 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,I7,studio-duckdb-rolled,32,392.3,25.7,39.5,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=35.74 | budget_ms=50 | snappy=yes | fps=25.3
+2026-12-21T22:38Z,DERPY-enthusiast-unified,200,I8,studio-duckdb-rolled,32,392.3,349.4,356.35,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=349.37 | budget_ms=2000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,500,I1,studio-duckdb-live,32,0,955.3,1077.3,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=1050.59 | budget_ms=1000 | snappy=OVER
+2026-12-21T22:38Z,DERPY-enthusiast-unified,500,I2,studio-duckdb-live,32,0,153,157.95,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=152.99 | budget_ms=300 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,500,I3,studio-duckdb-live,32,0,133.6,141.95,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=137.56 | budget_ms=150 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,500,I4,studio-duckdb-live,32,0,44,45.75,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=41.34 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,500,I5,studio-duckdb-live,32,0,840.6,881.15,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=876.63 | budget_ms=500 | snappy=OVER
+2026-12-21T22:38Z,DERPY-enthusiast-unified,500,I6,studio-duckdb-live,32,0,60.5,62.5,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=58.11 | budget_ms=100 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,500,I7,studio-duckdb-live,32,0,50.6,72.7,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=68.47 | budget_ms=50 | snappy=OVER | fps=13.8
+2026-12-21T22:38Z,DERPY-enthusiast-unified,500,I8,studio-duckdb-live,32,0,803.6,916.85,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=908.37 | budget_ms=2000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,500,I1,studio-duckdb-rolled,32,1096.02,36.1,42.45,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=12.73 | budget_ms=1000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,500,I2,studio-duckdb-rolled,32,1096.02,15.1,15.4,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=2.05 | budget_ms=300 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,500,I3,studio-duckdb-rolled,32,1096.02,15.3,15.7,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=2.92 | budget_ms=150 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,500,I4,studio-duckdb-rolled,32,1096.02,44.2,47.6,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=39.99 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,500,I5,studio-duckdb-rolled,32,1096.02,15.6,24.05,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=15.29 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,500,I6,studio-duckdb-rolled,32,1096.02,13.3,14.65,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=4.26 | budget_ms=100 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,500,I7,studio-duckdb-rolled,32,1096.02,87.7,114.25,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=109.62 | budget_ms=50 | snappy=OVER | fps=8.8
+2026-12-21T22:38Z,DERPY-enthusiast-unified,500,I8,studio-duckdb-rolled,32,1096.02,1139.8,1150.25,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=1140.43 | budget_ms=2000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,I1,studio-duckdb-live,32,0,1582,1692.2,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=1666.6 | budget_ms=1000 | snappy=OVER
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,I2,studio-duckdb-live,32,0,217.4,226.65,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=222.17 | budget_ms=300 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,I3,studio-duckdb-live,32,0,156.7,166.6,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=162 | budget_ms=150 | snappy=OVER
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,I4,studio-duckdb-live,32,0,52.3,52.75,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=45.66 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,I5,studio-duckdb-live,32,0,1619.3,1629.7,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=1624.05 | budget_ms=500 | snappy=OVER
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,I6,studio-duckdb-live,32,0,155.5,155.55,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=150.47 | budget_ms=100 | snappy=OVER
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,I7,studio-duckdb-live,32,0,114.2,127.1,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=123.22 | budget_ms=50 | snappy=OVER | fps=7.9
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,I8,studio-duckdb-live,32,0,1933,1979.4,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=live | db_med_ms=1971.68 | budget_ms=2000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,I1,studio-duckdb-rolled,32,3923.51,37.7,126.4,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=8.45 | budget_ms=1000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,I2,studio-duckdb-rolled,32,3923.51,15.8,15.95,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=1.57 | budget_ms=300 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,I3,studio-duckdb-rolled,32,3923.51,15.8,15.8,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=4.69 | budget_ms=150 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,I4,studio-duckdb-rolled,32,3923.51,78.1,82.2,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=77.38 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,I5,studio-duckdb-rolled,32,3923.51,16.1,16.1,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=9.7 | budget_ms=500 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,I6,studio-duckdb-rolled,32,3923.51,15.5,16.05,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=2.16 | budget_ms=100 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,I7,studio-duckdb-rolled,32,3923.51,100.6,158.85,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=154.84 | budget_ms=50 | snappy=OVER | fps=6.3
+2026-12-21T22:38Z,DERPY-enthusiast-unified,1000,I8,studio-duckdb-rolled,32,3923.51,1749.5,1878.7,yes,0,duckdb-ceiling | profile=enthusiast-unified | dataset=gearwell-bonkers | mode=rolled | db_med_ms=1871.11 | budget_ms=2000 | snappy=yes
+2026-12-21T22:38Z,DERPY-enthusiast-unified,0,T1,duckdb,32,0.0,,,no,0,duckdb-ceiling | profile=enthusiast-unified | dataset=nyc-taxi | stop=blocked_sandbox_no_net (official ~150GB TLC Parquet download requires external network outside headless sandbox)
+2026-12-21T23:33Z,DERPY,20-u10000,R1,duckdb,32,188.91,9.79,32.33,yes,73,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=10000 mode=live_recursive
+2026-12-21T23:33Z,DERPY,20-u10000,R1,duckdb-flat,32,235.46,1.53,24.29,yes,73,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=10000 mode=pre_flattened
+2026-12-21T23:33Z,DERPY,20-u10000,R1,rights-bitmap,32,248.44,0.17,20.86,yes,73,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=10000 mode=bitmap_filter
+2026-12-21T23:33Z,DERPY,20-u10000,R2,duckdb,32,188.91,28.08,28.47,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=10000 mode=live_recursive move=county+role
+2026-12-21T23:33Z,DERPY,20-u10000,R2,duckdb-flat,32,235.46,28.23,28.92,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=10000 mode=incremental_user_refresh move=county+role
+2026-12-21T23:33Z,DERPY,20-u10000,R2,rights-bitmap,32,248.44,17.38,19.63,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=10000 mode=o1_bitflip_refresh move=county+role
+2026-12-21T23:33Z,DERPY,20-u10000,R3,duckdb,32,188.91,14.87,17.71,yes,276,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=10000 mode=live_recursive sensitive=9
+2026-12-21T23:33Z,DERPY,20-u10000,R3,duckdb-flat,32,235.46,4.33,4.46,yes,276,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=10000 mode=pre_flattened sensitive=9
+2026-12-21T23:33Z,DERPY,20-u10000,R3,rights-bitmap,1,248.44,0.02,0.17,yes,276,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=10000 mode=bitset_audit mask_ms=0.022 sensitive=9
+2026-12-21T23:33Z,DERPY,20-u10000,R4,duckdb-flat,32,235.46,1827.17,1827.17,yes,1100,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=10000 wrong=0 oracle=modules/rights
+2026-12-21T23:33Z,DERPY,20-u10000,R4,rights-bitmap,1,248.44,2.77,2.77,yes,1100,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=10000 wrong=0 oracle=modules/rights
+2026-12-21T23:33Z,DERPY,20-u100000,R1,duckdb,32,308.99,12.08,29.26,yes,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=100000 mode=live_recursive
+2026-12-21T23:33Z,DERPY,20-u100000,R1,duckdb-flat,32,414.6,1.92,20.55,yes,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=100000 mode=pre_flattened
+2026-12-21T23:33Z,DERPY,20-u100000,R1,rights-bitmap,32,559.61,0.63,19.1,yes,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=100000 mode=bitmap_filter
+2026-12-21T23:33Z,DERPY,20-u100000,R2,duckdb,32,308.99,28.76,34.36,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=100000 mode=live_recursive move=county+role
+2026-12-21T23:33Z,DERPY,20-u100000,R2,duckdb-flat,32,414.6,30.43,32.51,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=100000 mode=incremental_user_refresh move=county+role
+2026-12-21T23:33Z,DERPY,20-u100000,R2,rights-bitmap,32,559.61,16.98,19.69,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=100000 mode=o1_bitflip_refresh move=county+role
+2026-12-21T23:33Z,DERPY,20-u100000,R3,duckdb,32,308.99,36.16,37.91,yes,2944,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=100000 mode=live_recursive sensitive=89
+2026-12-21T23:33Z,DERPY,20-u100000,R3,duckdb-flat,32,414.6,7.39,8.77,yes,2944,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=100000 mode=pre_flattened sensitive=89
+2026-12-21T23:33Z,DERPY,20-u100000,R3,rights-bitmap,1,559.61,0.47,10.78,yes,2944,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=100000 mode=bitset_audit mask_ms=0.034 sensitive=89
+2026-12-21T23:33Z,DERPY,20-u100000,R4,duckdb-flat,32,414.6,2031.25,2031.25,yes,1100,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=100000 wrong=0 oracle=modules/rights
+2026-12-21T23:33Z,DERPY,20-u100000,R4,rights-bitmap,1,559.61,9.38,9.38,yes,1100,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=100000 wrong=0 oracle=modules/rights
+2026-12-21T23:33Z,DERPY,20-u1000000,R1,duckdb,32,693.81,13.68,37.95,yes,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=1000000 mode=live_recursive
+2026-12-21T23:33Z,DERPY,20-u1000000,R1,duckdb-flat,32,1072.67,2.1,26.52,yes,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=1000000 mode=pre_flattened
+2026-12-21T23:33Z,DERPY,20-u1000000,R1,rights-bitmap,32,2542.61,5.99,30.45,yes,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=1000000 mode=bitmap_filter
+2026-12-21T23:33Z,DERPY,20-u1000000,R2,duckdb,32,693.81,41.37,42.12,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=1000000 mode=live_recursive move=county+role
+2026-12-21T23:33Z,DERPY,20-u1000000,R2,duckdb-flat,32,1072.67,41.22,41.67,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=1000000 mode=incremental_user_refresh move=county+role
+2026-12-21T23:33Z,DERPY,20-u1000000,R2,rights-bitmap,32,2542.61,25.99,30.84,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=1000000 mode=o1_bitflip_refresh move=county+role
+2026-12-21T23:33Z,DERPY,20-u1000000,R3,duckdb,32,693.81,76.99,78.77,yes,29380,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=1000000 mode=live_recursive sensitive=844
+2026-12-21T23:33Z,DERPY,20-u1000000,R3,duckdb-flat,32,1072.67,18.54,21.49,yes,29380,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=1000000 mode=pre_flattened sensitive=844
+2026-12-21T23:33Z,DERPY,20-u1000000,R3,rights-bitmap,1,2542.61,46.95,1573.7,yes,29380,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=1000000 mode=bitset_audit mask_ms=0.274 sensitive=844
+2026-12-21T23:33Z,DERPY,20-u1000000,R4,duckdb-flat,32,1072.67,2180.09,2180.09,yes,1100,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=1000000 wrong=0 oracle=modules/rights
+2026-12-21T23:33Z,DERPY,20-u1000000,R4,rights-bitmap,1,2542.61,79.16,79.16,yes,1100,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=20 users=1000000 wrong=0 oracle=modules/rights
+2026-12-21T23:34Z,DERPY,200-u10000,R1,duckdb,32,311.89,18.28,119.88,yes,73,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=10000 mode=live_recursive
+2026-12-21T23:34Z,DERPY,200-u10000,R1,duckdb-flat,32,421.41,2.39,103.1,yes,73,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=10000 mode=pre_flattened
+2026-12-21T23:34Z,DERPY,200-u10000,R1,rights-bitmap,32,439.04,0.18,98.79,yes,73,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=10000 mode=bitmap_filter
+2026-12-21T23:34Z,DERPY,200-u10000,R2,duckdb,32,311.89,136.93,147.01,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=10000 mode=live_recursive move=county+role
+2026-12-21T23:34Z,DERPY,200-u10000,R2,duckdb-flat,32,421.41,131.87,138.26,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=10000 mode=incremental_user_refresh move=county+role
+2026-12-21T23:34Z,DERPY,200-u10000,R2,rights-bitmap,32,439.04,107.83,121.54,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=10000 mode=o1_bitflip_refresh move=county+role
+2026-12-21T23:34Z,DERPY,200-u10000,R3,duckdb,32,311.89,48.34,48.67,yes,276,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=10000 mode=live_recursive sensitive=9
+2026-12-21T23:34Z,DERPY,200-u10000,R3,duckdb-flat,32,421.41,6.21,6.35,yes,276,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=10000 mode=pre_flattened sensitive=9
+2026-12-21T23:34Z,DERPY,200-u10000,R3,rights-bitmap,1,439.04,0.01,0.16,yes,276,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=10000 mode=bitset_audit mask_ms=0.018 sensitive=9
+2026-12-21T23:34Z,DERPY,200-u10000,R4,duckdb-flat,32,421.41,1955.78,1955.78,yes,1100,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=10000 wrong=0 oracle=modules/rights
+2026-12-21T23:34Z,DERPY,200-u10000,R4,rights-bitmap,1,439.04,1.97,1.97,yes,1100,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=10000 wrong=0 oracle=modules/rights
+2026-12-21T23:34Z,DERPY,200-u100000,R1,duckdb,32,322.04,16.49,128.57,yes,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=100000 mode=live_recursive
+2026-12-21T23:34Z,DERPY,200-u100000,R1,duckdb-flat,32,517.01,2.22,112.4,yes,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=100000 mode=pre_flattened
+2026-12-21T23:34Z,DERPY,200-u100000,R1,rights-bitmap,32,662.62,0.67,108.19,yes,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=100000 mode=bitmap_filter
+2026-12-21T23:34Z,DERPY,200-u100000,R2,duckdb,32,322.04,130.08,134.76,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=100000 mode=live_recursive move=county+role
+2026-12-21T23:34Z,DERPY,200-u100000,R2,duckdb-flat,32,517.01,130.79,136.17,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=100000 mode=incremental_user_refresh move=county+role
+2026-12-21T23:34Z,DERPY,200-u100000,R2,rights-bitmap,32,662.62,113.62,119.72,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=100000 mode=o1_bitflip_refresh move=county+role
+2026-12-21T23:34Z,DERPY,200-u100000,R3,duckdb,32,322.04,75.41,78.52,yes,2944,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=100000 mode=live_recursive sensitive=89
+2026-12-21T23:34Z,DERPY,200-u100000,R3,duckdb-flat,32,517.01,9.74,10.3,yes,2944,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=100000 mode=pre_flattened sensitive=89
+2026-12-21T23:34Z,DERPY,200-u100000,R3,rights-bitmap,1,662.62,0.35,10.0,yes,2944,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=100000 mode=bitset_audit mask_ms=0.037 sensitive=89
+2026-12-21T23:34Z,DERPY,200-u100000,R4,duckdb-flat,32,517.01,2091.84,2091.84,yes,1100,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=100000 wrong=0 oracle=modules/rights
+2026-12-21T23:34Z,DERPY,200-u100000,R4,rights-bitmap,1,662.62,8.76,8.76,yes,1100,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=100000 wrong=0 oracle=modules/rights
+2026-12-21T23:34Z,DERPY,200-u1000000,R1,duckdb,32,725.62,25.19,135.7,yes,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=1000000 mode=live_recursive
+2026-12-21T23:34Z,DERPY,200-u1000000,R1,duckdb-flat,32,1578.73,2.22,118.31,yes,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=1000000 mode=pre_flattened
+2026-12-21T23:34Z,DERPY,200-u1000000,R1,rights-bitmap,32,3104.88,5.06,122.28,yes,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=1000000 mode=bitmap_filter
+2026-12-21T23:34Z,DERPY,200-u1000000,R2,duckdb,32,725.62,132.1,144.93,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=1000000 mode=live_recursive move=county+role
+2026-12-21T23:34Z,DERPY,200-u1000000,R2,duckdb-flat,32,1578.73,141.92,144.41,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=1000000 mode=incremental_user_refresh move=county+role
+2026-12-21T23:34Z,DERPY,200-u1000000,R2,rights-bitmap,32,3104.88,115.77,122.46,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=1000000 mode=o1_bitflip_refresh move=county+role
+2026-12-21T23:34Z,DERPY,200-u1000000,R3,duckdb,32,725.62,89.78,94.7,yes,29380,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=1000000 mode=live_recursive sensitive=844
+2026-12-21T23:34Z,DERPY,200-u1000000,R3,duckdb-flat,32,1578.73,25.65,31.12,yes,29380,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=1000000 mode=pre_flattened sensitive=844
+2026-12-21T23:34Z,DERPY,200-u1000000,R3,rights-bitmap,1,3104.88,56.03,2081.57,yes,29380,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=1000000 mode=bitset_audit mask_ms=0.3 sensitive=844
+2026-12-21T23:34Z,DERPY,200-u1000000,R4,duckdb-flat,32,1578.73,2346.8,2346.8,yes,1100,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=1000000 wrong=0 oracle=modules/rights
+2026-12-21T23:34Z,DERPY,200-u1000000,R4,rights-bitmap,1,3104.88,100.18,100.18,yes,1100,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=200 users=1000000 wrong=0 oracle=modules/rights
+2026-12-21T23:38Z,DERPY,1000-u10000,R1,duckdb,32,418.76,36.72,608.98,yes,73,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=10000 mode=live_recursive
+2026-12-21T23:38Z,DERPY,1000-u10000,R1,duckdb-flat,32,727.37,2.76,757.75,yes,73,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=10000 mode=pre_flattened
+2026-12-21T23:38Z,DERPY,1000-u10000,R1,rights-bitmap,32,742.17,0.15,723.03,yes,73,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=10000 mode=bitmap_filter
+2026-12-21T23:38Z,DERPY,1000-u10000,R2,duckdb,32,418.76,580.44,608.08,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=10000 mode=live_recursive move=county+role
+2026-12-21T23:38Z,DERPY,1000-u10000,R2,duckdb-flat,32,727.37,563.57,608.93,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=10000 mode=incremental_user_refresh move=county+role
+2026-12-21T23:38Z,DERPY,1000-u10000,R2,rights-bitmap,32,742.17,522.08,545.13,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=10000 mode=o1_bitflip_refresh move=county+role
+2026-12-21T23:38Z,DERPY,1000-u10000,R3,duckdb,32,418.76,148.9,154.21,yes,276,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=10000 mode=live_recursive sensitive=9
+2026-12-21T23:38Z,DERPY,1000-u10000,R3,duckdb-flat,32,727.37,12.36,15.43,yes,276,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=10000 mode=pre_flattened sensitive=9
+2026-12-21T23:38Z,DERPY,1000-u10000,R3,rights-bitmap,1,742.17,0.02,0.16,yes,276,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=10000 mode=bitset_audit mask_ms=0.026 sensitive=9
+2026-12-21T23:38Z,DERPY,1000-u10000,R4,duckdb-flat,32,727.37,2314.38,2314.38,yes,1100,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=10000 wrong=0 oracle=modules/rights
+2026-12-21T23:38Z,DERPY,1000-u10000,R4,rights-bitmap,1,742.17,2.12,2.12,yes,1100,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=10000 wrong=0 oracle=modules/rights
+2026-12-21T23:38Z,DERPY,1000-u100000,R1,duckdb,32,449.49,33.59,868.5,yes,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=100000 mode=live_recursive
+2026-12-21T23:38Z,DERPY,1000-u100000,R1,duckdb-flat,32,1039.03,3.57,718.32,yes,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=100000 mode=pre_flattened
+2026-12-21T23:38Z,DERPY,1000-u100000,R1,rights-bitmap,32,1259.17,0.6,831.13,yes,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=100000 mode=bitmap_filter
+2026-12-21T23:38Z,DERPY,1000-u100000,R2,duckdb,32,449.49,617.55,645.09,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=100000 mode=live_recursive move=county+role
+2026-12-21T23:38Z,DERPY,1000-u100000,R2,duckdb-flat,32,1039.03,605.05,605.36,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=100000 mode=incremental_user_refresh move=county+role
+2026-12-21T23:38Z,DERPY,1000-u100000,R2,rights-bitmap,32,1259.17,486.8,598.42,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=100000 mode=o1_bitflip_refresh move=county+role
+2026-12-21T23:38Z,DERPY,1000-u100000,R3,duckdb,32,449.49,258.54,262.66,yes,2944,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=100000 mode=live_recursive sensitive=89
+2026-12-21T23:38Z,DERPY,1000-u100000,R3,duckdb-flat,32,1039.03,26.96,27.16,yes,2944,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=100000 mode=pre_flattened sensitive=89
+2026-12-21T23:38Z,DERPY,1000-u100000,R3,rights-bitmap,1,1259.17,0.46,10.16,yes,2944,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=100000 mode=bitset_audit mask_ms=0.038 sensitive=89
+2026-12-21T23:38Z,DERPY,1000-u100000,R4,duckdb-flat,32,1039.03,2559.9,2559.9,yes,1100,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=100000 wrong=0 oracle=modules/rights
+2026-12-21T23:38Z,DERPY,1000-u100000,R4,rights-bitmap,1,1259.17,7.8,7.8,yes,1100,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=100000 wrong=0 oracle=modules/rights
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,duckdb,32,882.49,49.48,658.3,yes,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=1000000 mode=live_recursive
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,duckdb-flat,32,3296.01,2.69,593.71,yes,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=1000000 mode=pre_flattened
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,rights-bitmap,32,4880.32,5.06,503.19,yes,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=1000000 mode=bitmap_filter
+2026-12-21T23:38Z,DERPY,1000-u1000000,R2,duckdb,32,882.49,599.87,605.05,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=1000000 mode=live_recursive move=county+role
+2026-12-21T23:38Z,DERPY,1000-u1000000,R2,duckdb-flat,32,3296.01,597.9,607.51,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=1000000 mode=incremental_user_refresh move=county+role
+2026-12-21T23:38Z,DERPY,1000-u1000000,R2,rights-bitmap,32,4880.32,550.88,577.94,yes,4,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=1000000 mode=o1_bitflip_refresh move=county+role
+2026-12-21T23:38Z,DERPY,1000-u1000000,R3,duckdb,32,882.49,206.43,326.11,yes,29380,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=1000000 mode=live_recursive sensitive=844
+2026-12-21T23:38Z,DERPY,1000-u1000000,R3,duckdb-flat,32,3296.01,75.81,80.33,yes,29380,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=1000000 mode=pre_flattened sensitive=844
+2026-12-21T23:38Z,DERPY,1000-u1000000,R3,rights-bitmap,1,4880.32,153.11,5334.91,yes,29380,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=1000000 mode=bitset_audit mask_ms=0.72 sensitive=844
+2026-12-21T23:38Z,DERPY,1000-u1000000,R4,duckdb-flat,32,3296.01,2643.37,2643.37,yes,1100,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=1000000 wrong=0 oracle=modules/rights
+2026-12-21T23:38Z,DERPY,1000-u1000000,R4,rights-bitmap,1,4880.32,166.93,166.93,yes,1100,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers scale=1000 users=1000000 wrong=0 oracle=modules/rights
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t1951-tape,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t1951-tape-2,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t1956-address,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t1956-address-2,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t1962-array,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t1962-array-2,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t1966-hierarchy,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t1966-hierarchy-2,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t1972-bitmaps,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t1972-bitmaps-2,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t1974-relational,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t1978-dataflow,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t1985-columns,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t1999-vectors,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t1999-vectors-2,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t2011-compiled,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t2011-compiled-2,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t2016-gpu,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t2019-incremental,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:38Z,DERPY,1000-u1000000,R1,t2019-incremental-2,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=gearwell-bonkers gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:42Z,DERPY,1e6-u10000,R1,duckdb,32,176.09,10.24,19.45,yes,73,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=10000 mode=live_recursive
+2026-12-21T23:42Z,DERPY,1e6-u10000,R1,duckdb-flat,32,214.65,1.38,10.22,yes,73,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=10000 mode=pre_flattened
+2026-12-21T23:42Z,DERPY,1e6-u10000,R1,rights-bitmap,32,227.4,0.14,9.26,yes,73,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=10000 mode=bitmap_filter
+2026-12-21T23:42Z,DERPY,1e6-u10000,R2,duckdb,32,176.09,19.71,20.11,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=10000 mode=live_recursive move=county+role
+2026-12-21T23:42Z,DERPY,1e6-u10000,R2,duckdb-flat,32,214.65,18.81,21.7,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=10000 mode=incremental_user_refresh move=county+role
+2026-12-21T23:42Z,DERPY,1e6-u10000,R2,rights-bitmap,32,227.4,7.92,9.82,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=10000 mode=o1_bitflip_refresh move=county+role
+2026-12-21T23:42Z,DERPY,1e6-u10000,R3,duckdb,32,176.09,13.49,18.92,yes,246,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=10000 mode=live_recursive sensitive=11
+2026-12-21T23:42Z,DERPY,1e6-u10000,R3,duckdb-flat,32,214.65,4.23,4.53,yes,246,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=10000 mode=pre_flattened sensitive=11
+2026-12-21T23:42Z,DERPY,1e6-u10000,R3,rights-bitmap,1,227.4,0.03,0.06,yes,246,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=10000 mode=bitset_audit mask_ms=0.021 sensitive=11
+2026-12-21T23:42Z,DERPY,1e6-u10000,R4,duckdb-flat,32,214.65,1589.2,1589.2,yes,1100,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=10000 wrong=0 oracle=modules/rights
+2026-12-21T23:42Z,DERPY,1e6-u10000,R4,rights-bitmap,1,227.4,2.65,2.65,yes,1100,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=10000 wrong=0 oracle=modules/rights
+2026-12-21T23:42Z,DERPY,1e6-u100000,R1,duckdb,32,265.9,10.13,18.84,yes,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=100000 mode=live_recursive
+2026-12-21T23:42Z,DERPY,1e6-u100000,R1,duckdb-flat,32,354.72,1.99,11.58,yes,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=100000 mode=pre_flattened
+2026-12-21T23:42Z,DERPY,1e6-u100000,R1,rights-bitmap,32,493.15,0.58,10.45,yes,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=100000 mode=bitmap_filter
+2026-12-21T23:42Z,DERPY,1e6-u100000,R2,duckdb,32,265.9,19.28,19.95,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=100000 mode=live_recursive move=county+role
+2026-12-21T23:42Z,DERPY,1e6-u100000,R2,duckdb-flat,32,354.72,20.8,21.98,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=100000 mode=incremental_user_refresh move=county+role
+2026-12-21T23:42Z,DERPY,1e6-u100000,R2,rights-bitmap,32,493.15,9.1,9.72,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=100000 mode=o1_bitflip_refresh move=county+role
+2026-12-21T23:42Z,DERPY,1e6-u100000,R3,duckdb,32,265.9,32.65,34.94,yes,2559,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=100000 mode=live_recursive sensitive=84
+2026-12-21T23:42Z,DERPY,1e6-u100000,R3,duckdb-flat,32,354.72,7.28,7.43,yes,2559,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=100000 mode=pre_flattened sensitive=84
+2026-12-21T23:42Z,DERPY,1e6-u100000,R3,rights-bitmap,1,493.15,0.14,0.34,yes,2559,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=100000 mode=bitset_audit mask_ms=0.035 sensitive=84
+2026-12-21T23:42Z,DERPY,1e6-u100000,R4,duckdb-flat,32,354.72,1933.02,1933.02,yes,1100,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=100000 wrong=0 oracle=modules/rights
+2026-12-21T23:42Z,DERPY,1e6-u100000,R4,rights-bitmap,1,493.15,5.52,5.52,yes,1100,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=100000 wrong=0 oracle=modules/rights
+2026-12-21T23:42Z,DERPY,1e6-u1000000,R1,duckdb,32,614.15,10.06,20.78,yes,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=1000000 mode=live_recursive
+2026-12-21T23:42Z,DERPY,1e6-u1000000,R1,duckdb-flat,32,903.27,2.35,11.06,yes,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=1000000 mode=pre_flattened
+2026-12-21T23:42Z,DERPY,1e6-u1000000,R1,rights-bitmap,32,2154.34,5.91,14.86,yes,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=1000000 mode=bitmap_filter
+2026-12-21T23:42Z,DERPY,1e6-u1000000,R2,duckdb,32,614.15,21.04,21.74,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=1000000 mode=live_recursive move=county+role
+2026-12-21T23:42Z,DERPY,1e6-u1000000,R2,duckdb-flat,32,903.27,22.53,22.78,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=1000000 mode=incremental_user_refresh move=county+role
+2026-12-21T23:42Z,DERPY,1e6-u1000000,R2,rights-bitmap,32,2154.34,16.29,18.5,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=1000000 mode=o1_bitflip_refresh move=county+role
+2026-12-21T23:42Z,DERPY,1e6-u1000000,R3,duckdb,32,614.15,57.02,65.31,yes,25851,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=1000000 mode=live_recursive sensitive=744
+2026-12-21T23:42Z,DERPY,1e6-u1000000,R3,duckdb-flat,32,903.27,15.12,19.51,yes,25851,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=1000000 mode=pre_flattened sensitive=744
+2026-12-21T23:42Z,DERPY,1e6-u1000000,R3,rights-bitmap,1,2154.34,0.71,3.12,yes,25851,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=1000000 mode=bitset_audit mask_ms=0.213 sensitive=744
+2026-12-21T23:42Z,DERPY,1e6-u1000000,R4,duckdb-flat,32,903.27,1772.83,1772.83,yes,1100,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=1000000 wrong=0 oracle=modules/rights
+2026-12-21T23:42Z,DERPY,1e6-u1000000,R4,rights-bitmap,1,2154.34,45.6,45.6,yes,1100,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e6 users=1000000 wrong=0 oracle=modules/rights
+2026-12-21T23:43Z,DERPY,1e7-u10000,R1,duckdb,32,180.02,10.24,41.86,yes,73,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=10000 mode=live_recursive
+2026-12-21T23:43Z,DERPY,1e7-u10000,R1,duckdb-flat,32,214.63,1.64,32.16,yes,73,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=10000 mode=pre_flattened
+2026-12-21T23:43Z,DERPY,1e7-u10000,R1,rights-bitmap,32,226.55,0.15,30.74,yes,73,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=10000 mode=bitmap_filter
+2026-12-21T23:43Z,DERPY,1e7-u10000,R2,duckdb,32,180.02,46.4,47.76,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=10000 mode=live_recursive move=county+role
+2026-12-21T23:43Z,DERPY,1e7-u10000,R2,duckdb-flat,32,214.63,46.65,53.53,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=10000 mode=incremental_user_refresh move=county+role
+2026-12-21T23:43Z,DERPY,1e7-u10000,R2,rights-bitmap,32,226.55,36.37,39.93,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=10000 mode=o1_bitflip_refresh move=county+role
+2026-12-21T23:43Z,DERPY,1e7-u10000,R3,duckdb,32,180.02,13.56,14.31,yes,246,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=10000 mode=live_recursive sensitive=11
+2026-12-21T23:43Z,DERPY,1e7-u10000,R3,duckdb-flat,32,214.63,4.1,4.99,yes,246,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=10000 mode=pre_flattened sensitive=11
+2026-12-21T23:43Z,DERPY,1e7-u10000,R3,rights-bitmap,1,226.55,0.03,0.05,yes,246,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=10000 mode=bitset_audit mask_ms=0.019 sensitive=11
+2026-12-21T23:43Z,DERPY,1e7-u10000,R4,duckdb-flat,32,214.63,1628.4,1628.4,yes,1100,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=10000 wrong=0 oracle=modules/rights
+2026-12-21T23:43Z,DERPY,1e7-u10000,R4,rights-bitmap,1,226.55,1.74,1.74,yes,1100,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=10000 wrong=0 oracle=modules/rights
+2026-12-21T23:43Z,DERPY,1e7-u100000,R1,duckdb,32,281.79,13.18,43.25,yes,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=100000 mode=live_recursive
+2026-12-21T23:43Z,DERPY,1e7-u100000,R1,duckdb-flat,32,378.91,2.35,33.36,yes,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=100000 mode=pre_flattened
+2026-12-21T23:43Z,DERPY,1e7-u100000,R1,rights-bitmap,32,537.92,0.58,33.4,yes,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=100000 mode=bitmap_filter
+2026-12-21T23:43Z,DERPY,1e7-u100000,R2,duckdb,32,281.79,48.58,50.47,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=100000 mode=live_recursive move=county+role
+2026-12-21T23:43Z,DERPY,1e7-u100000,R2,duckdb-flat,32,378.91,53.94,54.23,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=100000 mode=incremental_user_refresh move=county+role
+2026-12-21T23:43Z,DERPY,1e7-u100000,R2,rights-bitmap,32,537.92,39.88,40.25,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=100000 mode=o1_bitflip_refresh move=county+role
+2026-12-21T23:43Z,DERPY,1e7-u100000,R3,duckdb,32,281.79,28.54,32.99,yes,2559,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=100000 mode=live_recursive sensitive=84
+2026-12-21T23:43Z,DERPY,1e7-u100000,R3,duckdb-flat,32,378.91,8.09,8.56,yes,2559,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=100000 mode=pre_flattened sensitive=84
+2026-12-21T23:43Z,DERPY,1e7-u100000,R3,rights-bitmap,1,537.92,0.09,0.37,yes,2559,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=100000 mode=bitset_audit mask_ms=0.038 sensitive=84
+2026-12-21T23:43Z,DERPY,1e7-u100000,R4,duckdb-flat,32,378.91,1922.24,1922.24,yes,1100,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=100000 wrong=0 oracle=modules/rights
+2026-12-21T23:43Z,DERPY,1e7-u100000,R4,rights-bitmap,1,537.92,5.9,5.9,yes,1100,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=100000 wrong=0 oracle=modules/rights
+2026-12-21T23:43Z,DERPY,1e7-u1000000,R1,duckdb,32,721.96,10.73,45.98,yes,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=1000000 mode=live_recursive
+2026-12-21T23:43Z,DERPY,1e7-u1000000,R1,duckdb-flat,32,1085.76,1.77,34.95,yes,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=1000000 mode=pre_flattened
+2026-12-21T23:43Z,DERPY,1e7-u1000000,R1,rights-bitmap,32,2463.86,5.67,38.38,yes,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=1000000 mode=bitmap_filter
+2026-12-21T23:43Z,DERPY,1e7-u1000000,R2,duckdb,32,721.96,47.76,55.04,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=1000000 mode=live_recursive move=county+role
+2026-12-21T23:43Z,DERPY,1e7-u1000000,R2,duckdb-flat,32,1085.76,52.23,58.03,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=1000000 mode=incremental_user_refresh move=county+role
+2026-12-21T23:43Z,DERPY,1e7-u1000000,R2,rights-bitmap,32,2463.86,45.75,47.86,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=1000000 mode=o1_bitflip_refresh move=county+role
+2026-12-21T23:43Z,DERPY,1e7-u1000000,R3,duckdb,32,721.96,68.02,71.84,yes,25851,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=1000000 mode=live_recursive sensitive=744
+2026-12-21T23:43Z,DERPY,1e7-u1000000,R3,duckdb-flat,32,1085.76,19.54,20.98,yes,25851,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=1000000 mode=pre_flattened sensitive=744
+2026-12-21T23:43Z,DERPY,1e7-u1000000,R3,rights-bitmap,1,2463.86,1.52,3.17,yes,25851,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=1000000 mode=bitset_audit mask_ms=0.184 sensitive=744
+2026-12-21T23:43Z,DERPY,1e7-u1000000,R4,duckdb-flat,32,1085.76,2057.01,2057.01,yes,1100,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=1000000 wrong=0 oracle=modules/rights
+2026-12-21T23:43Z,DERPY,1e7-u1000000,R4,rights-bitmap,1,2463.86,52.21,52.21,yes,1100,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e7 users=1000000 wrong=0 oracle=modules/rights
+2026-12-21T23:44Z,DERPY,1e8-u10000,R1,duckdb,32,326.49,15.82,263.15,yes,73,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=10000 mode=live_recursive
+2026-12-21T23:44Z,DERPY,1e8-u10000,R1,duckdb-flat,32,428.65,2.22,234.95,yes,73,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=10000 mode=pre_flattened
+2026-12-21T23:44Z,DERPY,1e8-u10000,R1,rights-bitmap,32,446.96,0.22,229.34,yes,73,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=10000 mode=bitmap_filter
+2026-12-21T23:44Z,DERPY,1e8-u10000,R2,duckdb,32,326.49,331.3,367.54,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=10000 mode=live_recursive move=county+role
+2026-12-21T23:44Z,DERPY,1e8-u10000,R2,duckdb-flat,32,428.65,327.36,335.15,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=10000 mode=incremental_user_refresh move=county+role
+2026-12-21T23:44Z,DERPY,1e8-u10000,R2,rights-bitmap,32,446.96,287.22,297.92,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=10000 mode=o1_bitflip_refresh move=county+role
+2026-12-21T23:44Z,DERPY,1e8-u10000,R3,duckdb,32,326.49,51.27,55.11,yes,246,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=10000 mode=live_recursive sensitive=11
+2026-12-21T23:44Z,DERPY,1e8-u10000,R3,duckdb-flat,32,428.65,5.94,6.24,yes,246,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=10000 mode=pre_flattened sensitive=11
+2026-12-21T23:44Z,DERPY,1e8-u10000,R3,rights-bitmap,1,446.96,0.04,0.05,yes,246,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=10000 mode=bitset_audit mask_ms=0.023 sensitive=11
+2026-12-21T23:44Z,DERPY,1e8-u10000,R4,duckdb-flat,32,428.65,2138.75,2138.75,yes,1100,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=10000 wrong=0 oracle=modules/rights
+2026-12-21T23:44Z,DERPY,1e8-u10000,R4,rights-bitmap,1,446.96,2.43,2.43,yes,1100,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=10000 wrong=0 oracle=modules/rights
+2026-12-21T23:44Z,DERPY,1e8-u100000,R1,duckdb,32,325.95,14.02,309.02,yes,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=100000 mode=live_recursive
+2026-12-21T23:44Z,DERPY,1e8-u100000,R1,duckdb-flat,32,489.09,2.42,270.05,yes,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=100000 mode=pre_flattened
+2026-12-21T23:44Z,DERPY,1e8-u100000,R1,rights-bitmap,32,632.91,0.68,299.71,yes,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=100000 mode=bitmap_filter
+2026-12-21T23:44Z,DERPY,1e8-u100000,R2,duckdb,32,325.95,209.11,314.32,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=100000 mode=live_recursive move=county+role
+2026-12-21T23:44Z,DERPY,1e8-u100000,R2,duckdb-flat,32,489.09,201.35,278.68,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=100000 mode=incremental_user_refresh move=county+role
+2026-12-21T23:44Z,DERPY,1e8-u100000,R2,rights-bitmap,32,632.91,235.59,239.88,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=100000 mode=o1_bitflip_refresh move=county+role
+2026-12-21T23:44Z,DERPY,1e8-u100000,R3,duckdb,32,325.95,55.08,56.98,yes,2559,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=100000 mode=live_recursive sensitive=84
+2026-12-21T23:44Z,DERPY,1e8-u100000,R3,duckdb-flat,32,489.09,10.63,10.89,yes,2559,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=100000 mode=pre_flattened sensitive=84
+2026-12-21T23:44Z,DERPY,1e8-u100000,R3,rights-bitmap,1,632.91,0.1,0.4,yes,2559,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=100000 mode=bitset_audit mask_ms=0.039 sensitive=84
+2026-12-21T23:44Z,DERPY,1e8-u100000,R4,duckdb-flat,32,489.09,2239.48,2239.48,yes,1100,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=100000 wrong=0 oracle=modules/rights
+2026-12-21T23:44Z,DERPY,1e8-u100000,R4,rights-bitmap,1,632.91,6.54,6.54,yes,1100,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=100000 wrong=0 oracle=modules/rights
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,duckdb,32,745.59,20.12,232.59,yes,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=1000000 mode=live_recursive
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,duckdb-flat,32,1235.78,2.46,211.09,yes,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=1000000 mode=pre_flattened
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,rights-bitmap,32,2695.79,6.03,242.92,yes,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=1000000 mode=bitmap_filter
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R2,duckdb,32,745.59,317.94,320.11,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=1000000 mode=live_recursive move=county+role
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R2,duckdb-flat,32,1235.78,257.55,265.32,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=1000000 mode=incremental_user_refresh move=county+role
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R2,rights-bitmap,32,2695.79,275.05,302.43,yes,4,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=1000000 mode=o1_bitflip_refresh move=county+role
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R3,duckdb,32,745.59,100.8,108.17,yes,25851,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=1000000 mode=live_recursive sensitive=744
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R3,duckdb-flat,32,1235.78,23.62,26.1,yes,25851,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=1000000 mode=pre_flattened sensitive=744
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R3,rights-bitmap,1,2695.79,1.16,3.78,yes,25851,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=1000000 mode=bitset_audit mask_ms=0.243 sensitive=744
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R4,duckdb-flat,32,1235.78,2289.23,2289.23,yes,1100,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=1000000 wrong=0 oracle=modules/rights
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R4,rights-bitmap,1,2695.79,53.72,53.72,yes,1100,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos scale=1e8 users=1000000 wrong=0 oracle=modules/rights
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t1951-tape,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t1951-tape-2,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t1956-address,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t1956-address-2,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t1962-array,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t1962-array-2,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t1966-hierarchy,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t1966-hierarchy-2,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t1972-bitmaps,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t1972-bitmaps-2,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t1974-relational,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t1978-dataflow,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t1985-columns,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t1999-vectors,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t1999-vectors-2,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t2011-compiled,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t2011-compiled-2,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t2016-gpu,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t2019-incremental,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
+2026-12-21T23:44Z,DERPY,1e8-u1000000,R1,t2019-incremental-2,1,0.0,0.0,0.0,gap,0,timelines-rights profile=enthusiast-unified dataset=medicaid-chaos gap: try lacks row-filter / modules/rights RLS+OLS predicate push-down
 2026-12-21T21:33Z,BEAST-regular-pc-container,20,W1,duckdb,1,0.0,176.53,176.82,yes,5340,"gearwell duckdb-ceiling reps=5 raw in memory, SQLite omitted"
 2026-12-21T21:33Z,BEAST-regular-pc-container,20,W1,duckdb,32,0.0,144.53,198.98,yes,5340,"gearwell duckdb-ceiling reps=5 raw in memory, SQLite omitted"
 2026-12-21T21:33Z,BEAST-regular-pc-container,20,W1,t1951-tape,1,675.5,43.55,45.01,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"

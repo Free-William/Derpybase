@@ -635,6 +635,26 @@ def t28_the_middle_is_explorable():
           "explore": True}, record=False)["status"] == "refused: audience")
 
 
+def t29_complete_means_it_explains_itself():
+    """A layer that can't explain what's going on inside it isn't complete (Will, 2026-12-22). One call walks a value
+    back to its delivery row and receipt; every non-field object (a surface, a mart) has a generated page with its
+    rows, origins and links. Known-bad: an unrecorded value says so instead of inventing a trail."""
+    conn, _ = fresh()
+    t = sl.trace(conn, "member:P008", "plan_code")
+    v = t["versions"][0] if t["versions"] else {}
+    check("trace finds the value, its origin and its batch", t["found"] and v.get("origin") == "observed" and v.get("admitted_in"))
+    check("and the delivery row it arrived on", v.get("delivery") and v["delivery"][0]["source"] == v["source"])
+    check("and the receipt of the run that admitted it", len(v.get("receipt", [])) > 0)
+    check("an unrecorded value says not found, never a made-up trail", not sl.trace(conn, "member:NOPE", "plan_code")["found"])
+    sl.admit_rows(conn, "mart-page", [("mart:hw_claims", a, v2) for a, v2 in (
+        ("mart_subject", "Heronwood claims"), ("mart_fields", "claim_count|plan_code"), ("mart_surfaces", "surface:star"))], demo.SURFACES_AT)
+    page = sl.object_page(conn, "mart:hw_claims")
+    check("a mart has a page with its rows and their origin", "mart_fields" in page and "supplied" in page)
+    spage = sl.object_page(conn, "surface:star")
+    check("a surface page shows its witness and the marts that answer from it", "witness" in spage and "mart:hw_claims" in spage)
+    check("an unknown object says not recorded", "not recorded" in sl.object_page(conn, "surface:nope"))
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

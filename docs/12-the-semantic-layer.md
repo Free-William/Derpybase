@@ -444,7 +444,7 @@ served by surface:star (S3, star) when this section was written; since section 2
 
 ### Complete, not incomplete (2026-12-22)
 
-Our human named the architecture: a **complete semantic layer** holds a star, a data mart and key-set filters together; anything that can't is an **incomplete semantic layer**. Marts are rows (spec 19.5), fan and chasm traps are answered rather than refused (key sets are semi-joins; measures stay at their own grain), and the middle is explorable because the audit trail is the middle. The bar and every architecture's status, gaps included, are rows: [spec/complete-layer](../spec/complete-layer/README.md).
+Our human named the architecture: a **complete semantic layer** holds a star, a data mart and key-set filters together; anything that can't, or can't explain what's going on inside it, is an **incomplete semantic layer**. Marts are rows (spec 19.5), fan and chasm traps are answered rather than refused (key sets are semi-joins; measures stay at their own grain), and the middle is explorable because the audit trail is the middle. The bar and every architecture's status, gaps included, are rows: [spec/complete-layer](../spec/complete-layer/README.md).
 
 ## 19. What the team said, and what changed (round one)
 

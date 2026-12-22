@@ -2199,3 +2199,45 @@ def export_model(conn, known_at, sample_requests=()):
 
 def to_json(obj):
     return json.dumps(obj, indent=1, default=str)
+
+
+def trace(conn, entity, attr, known_at=None):
+    """One call that walks a value back to where it came from: every stored version (value, valid span, origin,
+    approval, who approved it, when it was learned and superseded), the batch that admitted it, the delivery row it
+    arrived on in intake, the admission run's receipt, any open holds, and the links into and out of the entity."""
+    known_at = known_at or "9999-12-31T23:59:59Z"
+    versions = [dict(r) for r in _rows(conn, "SELECT stmt_id, value, valid_from, valid_to, source, origin, approval, approved_by, learned_at,"
+                                             " superseded_at, came_from, admitted_in FROM store WHERE entity = ? AND attr = ? AND learned_at <= ?"
+                                             " ORDER BY stmt_id", (entity, attr, known_at))]
+    for v in versions:
+        v["delivery"] = [dict(r) for r in _rows(conn, "SELECT batch_id, source_row, source, value FROM intake WHERE batch_id = ? AND"
+                                                      " entity = ? AND attr = ?", (v["admitted_in"], entity, attr))]
+        run = conn.execute("SELECT run_id FROM admitted_batches WHERE batch_id = ?", (v["admitted_in"],)).fetchone()
+        v["run"] = run[0] if run else None
+        v["receipt"] = [dict(zip(("step", "name", "check", "result", "detail"), r)) for r in k.receipts(conn, run[0])] if run else []
+    holds = [dict(r) for r in _rows(conn, "SELECT * FROM holds WHERE entity = ? AND attr = ?", (entity, attr))]
+    links = [dict(zip(("edge", "from", "kind", "to", "rule", "approval", "origin"), r)) for r in k.why(conn, entity)]
+    return {"entity": entity, "attr": attr, "versions": versions, "holds": holds, "links": links,
+            "found": bool(versions or holds)}
+
+
+def object_page(conn, entity):
+    """A generated page for any object that isn't a field (a surface, a mart, a note, a folder): every row it carries
+    with its origin and approval, the links into and out of it, and, for a surface, the witness verdict and the marts
+    that answer from it. Fields have their richer field_page()."""
+    if entity.startswith("field:"):
+        return field_page(conn, entity[6:])
+    rows = _rows(conn, "SELECT attr, value, origin, approval, approved_by, learned_at FROM current WHERE entity = ? ORDER BY attr", (entity,))
+    if not rows:
+        return "# %s\n\n_not recorded_\n" % entity
+    lines = ["# %s" % entity, "", "| Row | Value | Origin | Approval |", "|---|---|---|---|"]
+    lines += ["| %s | %s | %s | %s%s |" % (r["attr"].replace(P, ""), r["value"], r["origin"], r["approval"],
+                                           " by " + r["approved_by"] if r["approved_by"] else "") for r in rows]
+    links = k.why(conn, entity)
+    if links:
+        lines += ["", "## Links", ""] + ["- %s %s %s (%s, %s)" % (r[1], r[2], r[3], r[4] or "no rule", r[5]) for r in links]
+    if entity.startswith("surface:"):
+        marts = [m for m, v in conn.execute("SELECT entity, value FROM current WHERE attr = ? AND approval = 'approved'", (P + "mart_surfaces",))
+                 if entity in (v or "").split("|")]
+        lines += ["", "**Marts that answer from it:** " + (", ".join(marts) or "none")]
+    return "\n".join(lines) + "\n"

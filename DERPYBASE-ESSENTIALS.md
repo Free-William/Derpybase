@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-22T18:37Z from commit `d0efa80` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-22T18:49Z from commit `0787d47` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 ddf2aef285cd661d68d3e16d0b9949bdad572deac47ffa3fa168a59212be5001  AGENTS.md
-83722f2ac3a0f3c180276056e6e3c1a6108754ce9eaabd3ceecc6e0c5a6299cd  README.md
+c032d6bf3a2324f5f337a2c64b7f7c8408ba56726bbad6510b93b57f12f74dce  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
 5cf1bfc57fc6c989b8c615f4ce0c2cd1c7e5d55eb9868bf0109b2b6ea10d94c3  STATUS.md
@@ -57,7 +57,7 @@ a8ce0b967199e540388cd3e8106042aad05e8ee9200e3d81d2bf7fd9ea430e51  starters/blind
 addb9cfdcdeaaa5da450ba3d3ff40eb52387379a0793d7566cfc87c7281b8984  starters/report-workshop.md
 1231ff3e52e072db6cbed9293bf591c06c84ea70dfec1422677be576e6f8bca7  starters/invent-your-own.md
 ce6f88d6968f8d0cd1b0085ddcdd035b290b29bc5d4efee799587ad15f244b4c  starters/healthcare-flagship.md
-32d731051bcba009b56d36e5d50c7be70579886a20533ebcc3397e654a26dcb7  docs/05-glossary.md
+26884be8537225bf8cc3694b946ca1b25fe5def3584eb1a2713ab65107c9054a  docs/05-glossary.md
 155c0be8c5250aaad846f20a1815ae97fd85311d7c49bc7e1ad92cf7cbbddbb0  LICENSE.md
 ```
 
@@ -272,7 +272,7 @@ A check that can't fail is decoration, so the kernel's suite is run against 66 d
 The README can only describe. The parts most worth checking are in the code, and they're built to be argued with:
 
 - **Every generated table has to prove itself before it may answer.** The semantic layer turns the tall rows into stars, a snowflake, one big table, rollups, a member-month time series, a graph and documents. Each one is run against the tall table on the same questions (its witness) and may serve only once its answers match. The planner then picks the cheapest one still eligible and says why it passed over each of the others: built before the cutoff you asked about, missing the rows you need, or the wrong shape. `cd kernel && python3 semantic_demo.py` prints those receipts. Force any surface with `force_surface` and compare it with the tall table yourself.
-- **It's a complete semantic layer.** A star, a data mart and a key-set filter work on the same question at once, and the answer matches the tall table. Any layer that can't do all three is an incomplete one. Key sets are semi-joins and each measure is answered at its own grain, so fan traps and chasm traps don't inflate anything: in the tests the usual joins give 301 member months where the answer is 35, and $6.0 million of claims where the answer is $305,740.87. The audit trail is everything in the middle, so the layer can be explored all the way down. [The bar, the architectures and the gaps](spec/complete-layer/README.md) are rows with a test each.
+- **It's a complete semantic layer.** A star, a data mart and a key-set filter work on the same question at once, the answer matches the tall table, and the layer can explain everything inside it, down to the delivery row behind any value. Any layer that can't do all three, or can't explain itself, is an incomplete one. Key sets are semi-joins and each measure is answered at its own grain, so fan traps and chasm traps don't inflate anything: in the tests the usual joins give 301 member months where the answer is 35, and $6.0 million of claims where the answer is $305,740.87. The audit trail is everything in the middle, so the layer can be explored all the way down. [The bar, the architectures and the gaps](spec/complete-layer/README.md) are rows with a test each.
 - **Meaning is held to the same gate as data.** "Month" matching three date fields is held as ambiguous rather than guessed, and a pairing that would double-count is refused with the reason. The same demo shows both.
 - **Wide sources don't have to come in whole.** Many sources arrive with far more columns than anyone wants or understands. Each column has a level, and the levels are rows: every column of a delivery is at least readable as a view over it, approved columns are loaded through the gate, and a field row puts one in the semantic layer. Which fields go on to the next step is a setting in the metadata. That gives more ways to handle a big feed, not fewer: take only what a step needs, take everything, or anything between, and the usual tools still work on what comes out. When someone says "I need that", one `promote` call approves the column, admits it from the delivery already recorded with no reload, and can add its field row. [modules/data-io](modules/data-io/README.md#keep-the-columns-you-need-promote-the-rest-later) shows how.
 - **The kernel's known limits are written down before you find them.** [kernel/README.md](kernel/README.md) lists what the gate doesn't cover yet. Today a definition's stated meaning can't be rewritten in place, but its other settings (such as which date it counts from) can still change under the same name. That's next.
@@ -3538,9 +3538,9 @@ More prompts are in [the NotebookLM guide](../docs/notebooklm/prompts.md). They 
 
 <!-- complete-layer:terms:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
-**Complete semantic layer.** A semantic layer that can hold a star, a data mart and key-set filters together over the same facts, answer a fan-trap or chasm-trap question correctly instead of inflating it or refusing it, and let anyone explore the middle: every answer has a receipt, every object has a wiki page and metadata, and any value walks back to the delivery row it came from. DERPYBase's semantic layer is meant to be one; [what it can and can't do today](../spec/complete-layer/README.md) is tracked as rows.
+**Complete semantic layer.** A semantic layer that can hold a star, a data mart and key-set filters together over the same facts, and can explain everything inside it: every answer has a receipt, every object has a page with its metadata, and any value walks back to the delivery row it came from. So it answers fan-trap and chasm-trap questions correctly instead of inflating them or refusing, and anyone can explore the middle. DERPYBase's semantic layer is meant to be one; [what it can and can't do today](../spec/complete-layer/README.md) is tracked as rows.
 
-**Incomplete semantic layer.** Any semantic layer that can't hold a star, a data mart and a key-set filter at the same time. Typical signs: a fan trap or chasm trap that inflates totals or forces a refusal, and a middle you can't explore without a separate load.
+**Incomplete semantic layer.** Any semantic layer that can't hold a star, a data mart and a key-set filter at the same time, or can't explain what is going on inside it. Typical signs: a fan trap or chasm trap that inflates totals or forces a refusal, a number nobody can trace back to its source, and a middle you can't explore without a separate load.
 
 **Key set.** A Boolean filter over the tall side: has, lacks, held, comparisons, in, origin, approval, anyattr and via, combined with and, or and not, evaluated at a knowledge cutoff and semi-joined onto the key of whichever surface answers (spec 19). It decides which rows count without changing how the surface answers, so it never multiplies a measure. Will's description: a robust asynchronous attribute filter.
 

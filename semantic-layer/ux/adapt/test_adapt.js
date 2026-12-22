@@ -160,7 +160,10 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   r = await G({changes: [{op: 'remove', tool: 'compare'}], reason: 'tidy', signals: ['always']});
   check('yours: nobody else takes a copy you keep', !r.ok && r.gate === 'yours', r);
   await think(p); strip = await p.evaluate(() => ADAPT.onStrip());
-  check('a category with no date brings Top N', strip.includes('topn'), strip);
+  check('a small category (<=5 values) with no date does not clutter the strip with Top N', !strip.includes('topn'), strip);
+  await p.evaluate(() => { state.rows = ['plan']; renderBuild(); }); await p.waitForTimeout(80);
+  await think(p); strip = await p.evaluate(() => ADAPT.onStrip());
+  check('a long category (6+ values) with no date brings Top N', strip.includes('topn'), strip);
   r = await G({changes: [{op: 'add', tool: 'replay'}, {op: 'add', tool: 'synth'}, {op: 'add', tool: 'legend'}], reason: 'more', signals: ['always']});
   check('room: the strip holds five', !r.ok && r.gate === 'room', [r, strip]);
 
@@ -311,10 +314,79 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('and the kit\'s copies do not follow you there', !(await vis(p, '#adstrip')) || !(await p.evaluate(() => !!document.querySelector('#adstrip [data-adcopy="d_loop"]'))));
   await ctx.close();
 
-  // ---- 10. a small window, and no page errors
+  // ---- 10. a small window
   ({ctx, p} = await fresh('?adapt=focus', {ctxOpts: {viewport: {width: 1280, height: 800}}}));
   await think(p); await think(p);
   check('1280x800: the strip stays inside the view bar and on screen', await p.evaluate(() => { const s = document.getElementById('adstrip').getBoundingClientRect(), v = document.querySelector('#vizbox').getBoundingClientRect(); return s.left >= v.left && s.right <= v.right + 1 && s.right <= innerWidth; }));
+  await ctx.close();
+
+  // ---- 11. C21 fast task adaptation, fewer wrong panels/tools (intent rows, task epochs, panel retraction, chaining, headroom)
+  ({ctx, p} = await fresh('?adapt=focus'));
+  // analytical "Show ..." ask must NOT fire ask_share; audience-facing "show the team" MUST
+  await p.evaluate(() => { state.rows = ['plan']; state.vals = ['mm_any']; state.filters = ['f_mature']; state.viz = 'bars'; renderBuild(); ADAPT.seed({asks: ['Show member months by plan']}); });
+  await think(p); await think(p);
+  check('intents.csv: analytical "Show ..." ask does not bring replay', !(await p.evaluate(() => ADAPT.onStrip())).includes('replay') && await p.evaluate(() => ADAPT.signals().ask_share === 0 && ADAPT.signals().cat_values === 12), await p.evaluate(() => [ADAPT.onStrip(), ADAPT.signals().ask_share, ADAPT.signals().cat_values]));
+  await p.evaluate(() => { ADAPT.seed({asks: ['show the team this chart']}); });
+  await think(p);
+  check('intents.csv: audience-facing "show the team" brings replay', (await p.evaluate(() => ADAPT.onStrip())).includes('replay') && await p.evaluate(() => ADAPT.signals().ask_share === 1));
+  // task-epoch reset on Clear retires prior-task R-USED and R-ASK-SHARE while keeping pinned copies
+  await p.evaluate(() => { ADAPT.seed({uses: {synth: {bar: 2}}}); });
+  await think(p);
+  await p.evaluate(() => ADAPT.propose({changes: [{op: 'pin', tool: 'wiring'}]}, 'you'));
+  check('before Clear: synth (R-USED), replay (R-ASK-SHARE), and pinned wiring are on the strip', await p.evaluate(() => ['synth', 'replay', 'wiring'].every(t => ADAPT.onStrip().includes(t))), await p.evaluate(() => ADAPT.onStrip()));
+  await p.click('#clear'); await p.waitForTimeout(40);
+  await p.evaluate(() => { state.rows = ['sex']; state.vals = ['mm_any']; state.filters = ['f_mature']; state.viz = 'bars'; renderBuild(); });
+  await think(p); await think(p); await think(p);
+  check('after Clear: prior-task synth, replay, and topn leave; pinned wiring stays', await p.evaluate(() => { const s = ADAPT.onStrip(); return !s.includes('synth') && !s.includes('replay') && !s.includes('topn') && s.includes('wiring'); }), await p.evaluate(() => ADAPT.onStrip()));
+  // dead copy retraction when home control disappears (table view has no Top N)
+  await p.evaluate(() => { state.rows = ['plan']; state.vals = ['mm_any']; state.viz = 'bars'; renderBuild(); });
+  await think(p);
+  const hadTopn = await p.evaluate(() => ADAPT.onStrip().includes('topn'));
+  await p.evaluate(() => { state.viz = 'table'; renderBuild(); });
+  await think(p);
+  check('a strip copy whose home control disappears leaves cleanly', hadTopn && !(await p.evaluate(() => ADAPT.onStrip())).includes('topn'), [hadTopn, await p.evaluate(() => ADAPT.onStrip())]);
+  await ctx.close();
+
+  // weight-based headroom eviction when strip is full (never touches pinned)
+  ({ctx, p} = await fresh('?adapt=focus'));
+  await p.evaluate(() => {
+    state.rows = ['payer', 'month']; state.vals = ['paid', 'pmpm']; state.viz = 'bars'; renderBuild();
+    ADAPT.propose({changes: [{op: 'pin', tool: 'legend'}, {op: 'pin', tool: 'listsort'}]}, 'you');
+    ADAPT.propose({rule: 'R-HELD', reason: 'Held', signals: ['held'], changes: [{op: 'add', tool: 'sources', rule: 'R-HELD'}]}, 'rule');
+    ADAPT.propose({rule: 'R-RATIO', reason: 'Ratio', signals: ['ratio'], changes: [{op: 'add', tool: 'wiring', rule: 'R-RATIO'}]}, 'rule');
+    ADAPT.propose({rule: 'R-ASK-SHARE', reason: 'Share', signals: ['ask_share'], changes: [{op: 'add', tool: 'replay', rule: 'R-ASK-SHARE'}]}, 'rule');
+    ADAPT.seed({asks: ['get this ready for my slide deck']});
+  });
+  await think(p); await think(p);
+  check('headroom: higher-weight R-TIME evicts lowest-weight proposed sources, keeps pinned tools, and adds calc', await p.evaluate(() => { const s = ADAPT.onStrip(); return s.length === 5 && s.includes('legend') && s.includes('listsort') && !s.includes('sources') && (s.includes('calc') || s.includes('compare')); }), await p.evaluate(() => ADAPT.onStrip()));
+  await ctx.close();
+
+  // post-gone fast follow-up chain + kit stale panel retraction (op: hide) in 1 realistic user rest
+  ({ctx, p} = await fresh('?adapt=focus&adaptrest=80'));
+  await p.evaluate(() => { ADAPT.resting.wait = 80; ADAPT.resting.soon(); });
+  await p.waitForTimeout(260);
+  await p.evaluate(() => { state.rows = ['sex']; state.vals = ['pmpm']; state.filters = ['f_mature']; state.viz = 'bars'; renderBuild(); });
+  await p.waitForTimeout(320);
+  check('1-rest follow-up: removing stale time tools chains into adding ratio+held without stalling', await p.evaluate(() => { const s = ADAPT.onStrip(); return !s.includes('calc') && !s.includes('compare') && !s.includes('topn') && s.includes('wiring') && s.includes('sources'); }), await p.evaluate(() => ADAPT.onStrip()));
+  await p.evaluate(() => {
+    window.CK = {a: 1, b: 0};
+    ADAPT.kit({
+      kit: 'c21kit',
+      workspaces: [{workspace: 'c21k', title: 'C21 Kit', about: 'Panel retraction check', main: 'mainp', tuck: 1}],
+      panels: [{panel: 'mainp', title: 'Main', area: 'main', order: 1, shown: 1}, {panel: 'ap', title: 'Audit', area: 'dock', order: 1}, {panel: 'bp', title: 'Summary', area: 'dock', order: 2}],
+      tools: [{tool: 'k_a', title: 'KA', kind: 'action', about: 'A'}],
+      rules: [
+        {rule: 'CK-A', when: 'a>=1', op: 'show', tools: 'ap', place: 'surface', reason: 'Audit active', weight: 3},
+        {rule: 'CK-B', when: 'b>=1', op: 'show', tools: 'bp', place: 'surface', reason: 'Summary active', weight: 3}
+      ]
+    }, {mount: (el, pn) => { el.textContent = pn.title; }, signals: () => ({a: CK.a, b: CK.b})});
+    ADAPT.workspace('c21k');
+  });
+  await p.waitForTimeout(260);
+  const openedA = await p.evaluate(() => ADAPT.shown('ap') && !ADAPT.shown('bp'));
+  await p.evaluate(() => { CK.a = 0; CK.b = 1; ADAPT.rest(); });
+  await p.waitForTimeout(320);
+  check('kit panel retraction: stale proposed panel closes (op: hide) and new task panel opens in 1 rest', openedA && await p.evaluate(() => ADAPT.shown('mainp') && !ADAPT.shown('ap') && ADAPT.shown('bp')), [openedA, await p.evaluate(() => [ADAPT.shown('mainp'), ADAPT.shown('ap'), ADAPT.shown('bp')])]);
   await ctx.close();
   check('no page errors', errs.length === 0, errs.slice(0, 5));
 

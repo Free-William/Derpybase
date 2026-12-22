@@ -242,15 +242,25 @@ function think(){
     if (res.ok){ resting.follow(); return res; }
   }
   // 2. copies the task calls for: only tools whose home is not showing, that exist for this chart, that you have not sent away
+  const blocked = (t, pl) => { const r = at(t, pl, L); return !!r && (r.op === 'put' || r.origin === 'you'); };
   const want = [];
   ROWS.rules.filter(r => r.op === 'add' && ((inTab(r) && (state.tab !== 'build' || inKit(r))) || r.tools === '@used') && holds(r.when, V)).forEach(r => {
     const tools = r.tools === '@used' ? Object.entries(tu).filter(([, u]) => (u.bar || 0) >= 2).map(([t]) => t) : r.tools.split('|');
-    tools.forEach(t => { if (TOOLS[t] && TOOLS[t].kind !== 'panel' && inTab(TOOLS[t]) && (folded(t, L) || far(t)) && home(t) && !at(t, STRIP.place, L) && !want.some(w => w.tool === t)) want.push({tool: t, rule: r, op: 'add'}); });
+    tools.forEach(t => { if (TOOLS[t] && TOOLS[t].kind !== 'panel' && inTab(TOOLS[t]) && (folded(t, L) || far(t)) && home(t) && !blocked(t, STRIP.place) && !want.some(w => w.tool === t)) want.push({tool: t, rule: r, op: 'add'}); });
   });
   // a kit's rule may also bring one of its panels to the surface
-  ROWS.rules.filter(r => r.op === 'show' && inTab(r) && inKit(r) && holds(r.when, V)).forEach(r => r.tools.split('|').forEach(t => { const id = 'panel:' + t; if (TOOLS[id] && !at(id, SURF, L) && !want.some(w => w.tool === id)) want.push({tool: id, rule: r, op: 'show'}); }));
+  ROWS.rules.filter(r => r.op === 'show' && inTab(r) && inKit(r) && holds(r.when, V)).forEach(r => r.tools.split('|').forEach(t => { const id = 'panel:' + t; if (TOOLS[id] && !blocked(id, SURF) && !want.some(w => w.tool === id)) want.push({tool: id, rule: r, op: 'show'}); }));
   want.sort((a, b) => (+b.rule.weight || 0) - (+a.rule.weight || 0));
   let room = CAP - strip.length; const take = want.filter(w => w.op === 'show' || room-- > 0).slice(0, STEADY);
+  if (!take.length && room <= 0 && S.level === 'suggest'){
+    const topAdd = want.find(w => w.op === 'add');
+    const prop = strip.filter(r => r.origin === 'proposed').map(r => ({r, w: r.rule && byRule[r.rule] ? (+byRule[r.rule].weight || 0) : 0})).sort((a, b) => a.w - b.w);
+    if (topAdd && prop.length && (+topAdd.rule.weight || 0) > prop[0].w){
+      const rule = ROWS.rules.find(r => r.op === 'remove');
+      const res = propose({rule: rule.rule, reason: `Making room for ${TOOLS[topAdd.tool].title} (${topAdd.rule.reason})`, signals: cites(topAdd.rule.when), changes: [{op: 'remove', tool: prop[0].r.tool}]}, 'rule');
+      if (res.ok){ resting.follow(); return res; }
+    }
+  }
   if (take.length){
     // one proposal per rule keeps each reason true to its copies
     const rule = take[0].rule, mine = take.filter(w => w.rule === rule);

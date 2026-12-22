@@ -34,6 +34,12 @@ const M = [
   ['a kit panel is drawn again each time the surface changes', "let s = K.els[pn.panel]; if (!s){", "let s = null; if (!s){"],
   ['a kit\'s copies follow you to other workspaces', "&& (state.tab !== 'build' || (TOOLS[r.tool].kit || '') === (WS[S.ws].kit || '')));", ");"],
   ['a panel you closed is opened again', "|| (c.op === 'show' && dismissed(c.tool, L, SURF)); });", "; });"],
+  ['a stale kit panel stays open when its signal drops', "const rr = byRule[r.rule]; return !!rr && (!holds(rr.when, V) || !inTab(rr) || !inKit(rr)); });", "const rr = byRule[r.rule]; return false; });"],
+  ['post-gone adaptation stalls without chaining', "changes: goneAll.slice(0, STEADY).map(g => ({op: g.op, tool: g.tool}))}, 'rule');\n    if (res.ok){ resting.follow(); return res; }", "changes: goneAll.slice(0, STEADY).map(g => ({op: g.op, tool: g.tool}))}, 'rule');\n    if (res.ok){ return res; }"],
+  ['Clear does not reset task-epoch uses and asks', "function resetTask(){ S.taskUses = {}; S.taskAsks = []; S.epoch++; }", "function resetTask(){ S.epoch++; }"],
+  ['a strip copy stays when its home control disappears', "(!home(r.tool) || (r.rule && byRule[r.rule] && byRule[r.rule].tools === '@used' && ((tu[r.tool] || {}).bar || 0) < 2))", "((r.rule && byRule[r.rule] && byRule[r.rule].tools === '@used' && ((tu[r.tool] || {}).bar || 0) < 2))"],
+  ['higher-weight rule cannot evict lower-weight proposed copy when strip is full', "if (topAdd && prop.length && (+topAdd.rule.weight || 0) > prop[0].w){", "if (false && topAdd && prop.length && (+topAdd.rule.weight || 0) > prop[0].w){"],
+  ['a proposed copy retired by R-GONE can never return on A-B-A task switch', "const blocked = (t, pl) => { const r = at(t, pl, L); return !!r && (r.op === 'put' || r.origin === 'you'); };", "const blocked = (t, pl) => !!at(t, pl, L);"],
 ];
 const {why, tally} = require('../mut_verdict.js');
 const T = tally(), broken = [];

@@ -129,8 +129,8 @@ def pack_sheet(packs):
     return "\n".join(out)
 
 
-def task_packs():
-    return sorted({p for t in TASKS for p in t["packs"].split(";") if p})
+def task_packs(tasks=None):
+    return sorted({p for t in (tasks or TASKS) for p in t["packs"].split(";") if p})
 
 
 # ---------- packets ----------
@@ -184,9 +184,9 @@ def packet(cid, tasks=None, small=False):
     if c["derpish"] in ("high", "pip"):
         parts += [high_sheet(), ""]
     if c["packs"] == "on":
-        parts += [pack_sheet(task_packs()), ""]
+        parts += [pack_sheet(task_packs(tasks)), ""]
     if c["derpish"] == "pip":
-        parts += [PIP % (" --packs " + ",".join(task_packs()) if c["packs"] == "on" else ""), ""]
+        parts += [PIP % (" --packs " + ",".join(task_packs(tasks)) if c["packs"] == "on" else ""), ""]
     reply = REPLY % (" When a task's reply shape is a JSON object, `answer` is that object." if SUITE else "")
     if SUITE:
         reply = reply.replace('"T01"', '"%s"' % tasks[0]["task"]).replace(

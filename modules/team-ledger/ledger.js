@@ -52,7 +52,8 @@
     if (qs.get('size') in SIZE) state.size = qs.get('size');
     var f = qs.get('focus');
     if (f && tree().byId[f]) state.focus = f;
-    usage(); legend(); icicle(); grid(); tab('members');
+    if (!window.LedgerHUD) { usage(); legend(); }  // ChatGPT's looks draw their own usage band and legend
+    icicle(); grid(); tab('members');
     if (f && L.byTask[f]) pick('task', f);
     var rz;
     window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(icicle, 150); });
@@ -306,6 +307,7 @@
     var g = document.getElementById('grid');
     g.textContent = '';
     var cs = cols(), rows = visibleRows();
+    if (window.LedgerHUD) return window.LedgerHUD.render(L, cs, rows.map(function (r) { return r.t; }), ROLE_COLOR, pick, fmt);
     var cw = 46, rh = 26, lw = 300, top = 96, sw = 150;
     var data = rows.map(function (r) {
       return cs.map(function (m) { return cellFor(r.t.task, m.member, r.parts && !r.open); });
@@ -453,7 +455,7 @@
     if (name === 'about') return aboutPane(p);
     return detailPane(p);
   }
-  function pick(kind, id) { state.pick = {kind: kind, id: id}; tab('detail'); }
+  function pick(kind, id) { if (window.LedgerHUD) window.LedgerHUD.picked(kind, id); state.pick = {kind: kind, id: id}; tab('detail'); }
 
   function membersPane(p) {
     KIND_ORDER.forEach(function (k) {

@@ -314,11 +314,15 @@ def _count(n, word):
 
 
 def numbered_from(xs, n):
+    if isinstance(xs, Held):
+        return xs
     n = _count(n, "numbered from")
     return n if isinstance(n, Held) else [{"n": n + i, "item": x} for i, x in enumerate(xs)]
 
 
 def from_place(xs, n):
+    if isinstance(xs, Held):
+        return xs
     place = _count(n, "from place")
     if isinstance(place, Held):
         return place
@@ -444,7 +448,11 @@ def multiple(x, n, way):
         if any(isinstance(v, (float, decimal.Decimal)) and not decimal.Decimal(str(v)).is_finite()
                for v in (x, n)):
             return Held("rounding needs a finite value and step", "cannot judge")
-        if n <= 0:
+        try:
+            nonpositive = n <= 0
+        except TypeError:
+            return Held("rounding needs a numeric step", "cannot judge")
+        if nonpositive:
             return Held("no step of %s to round to" % n, "cannot judge")
         k = fractions.Fraction(str(x)) / fractions.Fraction(str(n))
         if way == "nearest":  # R32: nearest five minutes, nearest quarter; a half goes away from zero, as people round by hand

@@ -996,6 +996,21 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             step("Q1c mart", "refused", "%s publishes %s; not %s" % (req["mart"], ", ".join(mart_rows["fields"]), ", ".join(outside)),
                  "mart rows", "a mart answers inside its subject")
             return stop("refused: outside the mart")
+        if mart_rows["scope"] and req.get("keyset") and req["keyset"]["kind"] != mart_rows["scope_kind"]:
+            step("Q1c mart", "refused", "the mart is scoped on %s keys; this key set is on %s" % (mart_rows["scope_kind"],
+                 req["keyset"]["kind"]), "mart rows", "one key kind per question")
+            return stop("refused: key set and mart scope on different kinds")
+        if req.get("keyset") and req["keyset"].get("expr"):
+            # Round A (Antigravity): the caller's key set reads attributes too (direct, via() and anyattr()); each one
+            # must be a published field's source or a relationship key
+            mine_ks = keyset(conn, req["keyset"]["expr"], req["keyset"]["kind"], audience=req["audience"])
+            if mine_ks["status"] == "ok":
+                allowed = _mart_attrs(conn, mart_rows, req["audience"])
+                unpublished = sorted(set(mine_ks["attrs"]) - allowed)
+                if unpublished:
+                    step("Q1c mart", "refused", "the key set reads %s, which %s doesn't publish" % (", ".join(unpublished), req["mart"]),
+                         "mart rows", "a mart's key sets stay inside its subject")
+                    return stop("refused: outside the mart")
         if mart_rows["scope"]:
             if req.get("keyset") and req["keyset"]["kind"] != mart_rows["scope_kind"]:
                 step("Q1c mart", "refused", "the mart is scoped on %s keys; this key set is on %s" % (mart_rows["scope_kind"],
@@ -1248,6 +1263,14 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
                                    (subject, prior + "-01")).fetchone() for subject in subjects)
         out.update(rows=rows, parts=parts, prior_period=prior, definition_changed=changed,
                    served_by=parts[0]["served_by"])
+        for key in ("holds", "caveats"):   # reviewer note: a part's holds and caveats belong to the whole answer
+            lifted = []
+            for part in parts:
+                for item in part.get(key) or []:
+                    if item not in lifted:
+                        lifted.append(item)
+            if lifted:
+                out[key] = lifted
         step("M7 stitch", "warning" if changed else "pass",
              "current definitions revised since " + prior if changed else "aligned by dimension values, missing periods blank")
         return stop("answered")
@@ -1576,7 +1599,10 @@ def _compile(conn, s, req, fields, joins, known_at):
     special = {}   # '@' sources: the calendar month and the entity-month key of a time-series fact
     if s["form"] in ("tall", "tall_partitioned", "intake"):
         if s["form"] == "intake":
-            base = "(SELECT entity, attr, value, valid_from, valid_to FROM intake)"
+            # Round A (Antigravity): exploring the raw middle keeps the knowledge clock. Intake rows carry no time of
+            # their own, so a past cutoff sees only rows whose batch was admitted by then; still-staged rows are "now"
+            base = ("(SELECT entity, attr, value, valid_from, valid_to FROM intake WHERE :k >= '9999-12-31' OR batch_id IN"
+                    " (SELECT batch_id FROM admitted_batches WHERE learned_at <= :k))")
             fbase = mbase = base
         else:
             asof = "learned_at <= :k AND (superseded_at IS NULL OR superseded_at > :k) AND approval = 'approved'"
@@ -2560,6 +2586,14 @@ def witness_aux(conn, surface, cases, learned_at, audience="restricted"):
     return bad
 
 
+def _mart_attrs(conn, mart_rows, audience):
+    """Attributes a caller's key set may read inside a mart: published fields' sources and relationship keys."""
+    allowed = {(field(conn, f) or {}).get("source_attr") for f in mart_rows["fields"]}
+    allowed |= {r["join_from"] for r in _rows(conn, "SELECT DISTINCT join_from FROM sem_edges WHERE kind = ? AND approval = 'approved'",
+                                              (P + "joins",))}
+    return {a for a in allowed if a}
+
+
 def stitch(conn, req, record=True):
     """A ratio of two measures that live on different kinds (PMPM: paid amount over member months). Each part is
     answered by the planner on its own cheapest surface; the parts are joined on conformed dimensions. A requested
@@ -2597,6 +2631,19 @@ def stitch(conn, req, record=True):
         step("Q2 admit", "refused", "%s has no numerator|denominator (ratio_of)" % ratio["field"], "sem_fields", "spec 5")
         return stop("refused: incomplete measure")
     step("Q1 resolve", "pass", "%s = %s / %s" % (ratio["field"], of[0], of[1]), "sem_fields", "one name, one field (C8)")
+    if req.get("mart"):   # Round A (Antigravity): a ratio asked in a mart obeys the mart, and so does each of its parts
+        mart_rows = mart(conn, req["mart"])
+        if not mart_rows:
+            step("Q1c mart", "refused", "no approved mart named %s" % req["mart"], "mart rows", "a mart is approved rows")
+            return stop("refused: unknown mart")
+        outside = sorted({ratio["field"], *of, *req["dimensions"], *req["filters"]} - set(mart_rows["fields"]))
+        if outside:
+            step("Q1c mart", "refused", "%s publishes %s; not %s" % (req["mart"], ", ".join(mart_rows["fields"]), ", ".join(outside)),
+                 "mart rows", "a mart answers inside its subject")
+            return stop("refused: outside the mart")
+        out["mart"] = {"mart": mart_rows["entity"], "subject": mart_rows["subject"], "scope": mart_rows["scope"]}
+        step("Q1c mart", "pass", "%s: each part is asked in the mart, under its scope and surfaces" % mart_rows["entity"],
+             "mart rows", "a mart answers inside its subject")
     parts = {}
     for p in of:
         pf = field(conn, p)
@@ -2633,6 +2680,8 @@ def stitch(conn, req, record=True):
                "filters": {mp[f]: v for f, v in req["filters"].items()}, "known_at": req.get("known_at"), "audience": req["audience"]}
         if req.get("force_surface"):
             sub["force_surface"] = req["force_surface"]
+        if req.get("mart"):
+            sub["mart"] = req["mart"]
         if req.get("keyset"):   # the same key set narrows each part, through that part's own single path to its kind
             kk, pk = req["keyset"]["kind"], field(conn, p)["entity_kind"]
             if kk != pk and len(join_paths(conn, pk, kk)) != 1:
@@ -2871,9 +2920,12 @@ def accept_proposal(conn, pid, decided_by, at):
 
 # ---------------------------------------------------------------- pages and export
 
-def field_page(conn, name):
-    """A generated wiki page for one field: meaning, use, pairings, caveats, where it's served, history counts."""
+def field_page(conn, name, audience="internal"):
+    """A generated wiki page for one field: meaning, use, pairings, caveats, where it's served, history counts.
+    A field the audience can't read gets a page that says so and nothing more (Round A, Antigravity)."""
     f = field(conn, name)
+    if not _readable_field(conn, name, audience):
+        return "# %s\n\n_not readable by '%s'_\n" % (name, audience)
     badge = "" if f["approval"] == "approved" else " **[%s]**" % f["approval"]
     lines = ["# %s%s" % (f["label"] or name, badge), "", f["meaning"] or "_no meaning recorded_", "",
              "| Property | Value |", "|---|---|"]
@@ -2928,11 +2980,25 @@ def to_json(obj):
     return json.dumps(obj, indent=1, default=str)
 
 
-def trace(conn, entity, attr, known_at=None):
+def _attr_readable(conn, entity, attr, audience):
+    """Self-explanation passes the same gate as an answer (Round A, Antigravity): a data attribute of a declared kind
+    shows only when every field reading it is readable by the audience (deny by default). Model rows (surfaces, marts,
+    notes, terms) carry no data value and stay readable."""
+    kind = entity.split(":", 1)[0]
+    if kind not in _kinds_declared(conn):
+        return True
+    sens = [r[0] for r in conn.execute("SELECT sensitivity FROM sem_fields WHERE source_attr = ? AND entity_kind = ?", (attr, kind))]
+    return bool(sens) and None not in sens and max(AUDIENCE[x] for x in sens) <= AUDIENCE[audience]
+
+
+def trace(conn, entity, attr, known_at=None, audience="internal"):
     """One call that walks a value back to where it came from: every stored version (value, valid span, origin,
     approval, who approved it, when it was learned and superseded), the batch that admitted it, the delivery row it
     arrived on in intake, the admission run's receipt, any open holds, and the links into and out of the entity."""
     known_at = known_at or "9999-12-31T23:59:59Z"
+    if not _attr_readable(conn, entity, attr, audience):
+        return {"entity": entity, "attr": attr, "status": "refused: audience", "audience": audience,
+                "versions": [], "holds": [], "links": [], "found": False}
     versions = [dict(r) for r in _rows(conn, "SELECT stmt_id, value, valid_from, valid_to, source, origin, approval, approved_by, learned_at,"
                                              " superseded_at, came_from, admitted_in FROM store WHERE entity = ? AND attr = ? AND learned_at <= ?"
                                              " ORDER BY stmt_id", (entity, attr, known_at))]
@@ -2942,24 +3008,28 @@ def trace(conn, entity, attr, known_at=None):
         run = conn.execute("SELECT run_id FROM admitted_batches WHERE batch_id = ?", (v["admitted_in"],)).fetchone()
         v["run"] = run[0] if run else None
         v["receipt"] = [dict(zip(("step", "name", "check", "result", "detail"), r)) for r in k.receipts(conn, run[0])] if run else []
-    holds = [dict(r) for r in _rows(conn, "SELECT * FROM holds WHERE entity = ? AND attr = ?", (entity, attr))]
+    holds = [dict(r) for r in _rows(conn, "SELECT * FROM holds WHERE entity = ? AND attr = ? AND held_at <= ?", (entity, attr, known_at))]
     links = [dict(zip(("edge", "from", "kind", "to", "rule", "approval", "origin"), r)) for r in k.why(conn, entity)]
-    return {"entity": entity, "attr": attr, "versions": versions, "holds": holds, "links": links,
+    return {"entity": entity, "attr": attr, "status": "ok", "audience": audience, "versions": versions, "holds": holds, "links": links,
             "found": bool(versions or holds)}
 
 
-def object_page(conn, entity):
+def object_page(conn, entity, audience="internal"):
     """A generated page for any object that isn't a field (a surface, a mart, a note, a folder): every row it carries
     with its origin and approval, the links into and out of it, and, for a surface, the witness verdict and the marts
     that answer from it. Fields have their richer field_page()."""
     if entity.startswith("field:"):
-        return field_page(conn, entity[6:])
+        return field_page(conn, entity[6:], audience)
     rows = _rows(conn, "SELECT attr, value, origin, approval, approved_by, learned_at FROM current WHERE entity = ? ORDER BY attr", (entity,))
     if not rows:
         return "# %s\n\n_not recorded_\n" % entity
+    hidden = [r for r in rows if not _attr_readable(conn, entity, r["attr"], audience)]
+    rows = [r for r in rows if r not in hidden]
     lines = ["# %s" % entity, "", "| Row | Value | Origin | Approval |", "|---|---|---|---|"]
     lines += ["| %s | %s | %s | %s%s |" % (r["attr"].replace(P, ""), r["value"], r["origin"], r["approval"],
                                            " by " + r["approved_by"] if r["approved_by"] else "") for r in rows]
+    if hidden:
+        lines += ["", "_%d row%s not readable by '%s'_" % (len(hidden), "" if len(hidden) == 1 else "s", audience)]
     links = k.why(conn, entity)
     if links:
         lines += ["", "## Links", ""] + ["- %s %s %s (%s, %s)" % (r[1], r[2], r[3], r[4] or "no rule", r[5]) for r in links]

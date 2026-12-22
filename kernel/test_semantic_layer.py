@@ -1221,6 +1221,138 @@ def t29_type3_dimension():
     check("stale comparison refused", refused("restricted"))
 
 
+def t30_blind_round_a_mart_stitch_trace_breaks():
+    """Round A blind attack (antigravity-derpy, pre-seal sha256:acdd6a75e0b51abef6a1619546736899f2064ad1845f3561e72d24bb82b6baa4).
+    Failed on claude/complete-semantic-layer @ d7922d45 on 4 confirmed breaks (CL16-CL19); all fixed in the synthesis:
+      1. CL16 (Attack 1): Q1c mart field check misses caller keyset via() and anyattr(), reading unpublished attrs.
+      2. CL17 (Attack 3): plan() dispatches stitched ratios (pmpm) before Q1c and stitch() drops req['mart']
+         (answering unpublished pmpm, unknown marts, unscoped all-member totals and non-mart surfaces).
+      3. CL18 (Attack 5): trace(), object_page() and field_page() accept no audience parameter and leak restricted
+         birth_date/birth_year values; trace(known_at=...) leaks holds admitted after known_at.
+      4. CL19 (Attack 4b): explore=True ignores known_at and leaks newly staged intake rows into historical cutoffs.
+    Also records held attacks as passing evidence: unpublished mart filter refused, stale mart surface does not fall
+    back to surface:tall, explore audience check + receipt, via() restricted-leaf refusal, via() cutoff parity,
+    not via() universe complement, and star + Type-2 keyset parity with S0."""
+    import inspect
+
+    # --- Attack 1 (CL16) + Attack 2 (held) ---
+    conn, _ = fresh()
+    sl.admit_rows(conn, "mart-hw-a", [("mart:hw_claims", a, v) for a, v in (
+        ("mart_subject", "Heronwood claims by member plan, women only"),
+        ("mart_fields", "claim_count|paid_amount|plan_code|claim_form|zip3"),
+        ("mart_surfaces", "surface:star"), ("mart_scope_kind", "member"), ("mart_scope", "sex = F"))], demo.SURFACES_AT)
+    q = {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "hw_claims"}
+    r_via = sl.plan(conn, dict(q, keyset={"kind": "member", "expr": "via(~member_key/provider_key/specialty) = Cardiology"}), record=False)
+    check("CL16: mart keyset via() reading unpublished specialty is refused outside the mart",
+          r_via["status"] == "refused: outside the mart")
+    r_any = sl.plan(conn, dict(q, keyset={"kind": "member", "expr": "anyattr(type=code)"}), record=False)
+    check("CL16: mart keyset anyattr() reading unpublished sex is refused outside the mart",
+          r_any["status"] == "refused: outside the mart")
+    check("held A1d: mart filter on unpublished service_month is refused outside the mart",
+          sl.plan(conn, dict(q, filters={"service_month": "2025-01"}), record=False)["status"] == "refused: outside the mart")
+    sl.admit_rows(conn, "stale-bump-a", [("hwclm:C_STALE", "claim_form", "professional"),
+                                         ("hwclm:C_STALE", "paid_delta", "100"),
+                                         ("hwclm:C_STALE", "member_key", "member:P008"),
+                                         ("hwclm:C_STALE", "service_from", "2025-02-01")], "2026-01-01T00:00:00Z", origin="observed")
+    r_stale = sl.plan(conn, q, record=False)
+    check("held A2: stale mart surface refuses instead of falling back to surface:tall",
+          r_stale["status"] == "refused: no eligible surface" and r_stale.get("served_by") is None)
+
+    # --- Attack 3 (CL17): stitched ratio (chasm trap) vs data marts ---
+    conn, _ = fresh()
+    sl.admit_rows(conn, "mart-hw-b", [("mart:hw_claims", a, v) for a, v in (
+        ("mart_subject", "Heronwood claims by member plan, women only"),
+        ("mart_fields", "claim_count|paid_amount|plan_code|claim_form|zip3"),
+        ("mart_surfaces", "surface:star"), ("mart_scope_kind", "member"), ("mart_scope", "sex = F"))], demo.SURFACES_AT)
+    check("CL17: stitched ratio outside mart_fields is refused outside the mart",
+          sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["plan_code"], "mart": "hw_claims"}, record=False)["status"]
+          == "refused: outside the mart")
+    check("CL17: stitched ratio in unknown mart is refused",
+          sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["plan_code"], "mart": "no_such_mart"}, record=False)["status"]
+          == "refused: unknown mart")
+    sl.admit_rows(conn, "mart-pmpm-w", [("mart:pmpm_women", a, v) for a, v in (
+        ("mart_subject", "PMPM women only"),
+        ("mart_fields", "pmpm|paid_amount|member_months|plan_code"),
+        ("mart_surfaces", "surface:star"), ("mart_scope_kind", "member"), ("mart_scope", "sex = F"))], demo.SURFACES_AT)
+    r_mart = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["plan_code"], "mart": "pmpm_women"}, record=False)
+    r_women = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["plan_code"],
+                             "keyset": {"kind": "member", "expr": "sex = F"}}, record=False)
+    sl.admit_rows(conn, "mart-pmpm-w2", [("mart:pmpm_women_any", a, v) for a, v in (
+        ("mart_subject", "PMPM women only, any witnessed surface"),
+        ("mart_fields", "pmpm|paid_amount|member_months|plan_code"),
+        ("mart_surfaces", "surface:star|surface:obt|surface:timeseries_member|surface:tall"),
+        ("mart_scope_kind", "member"), ("mart_scope", "sex = F"))], demo.SURFACES_AT)
+    r_mart_any = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["plan_code"], "mart": "pmpm_women_any"}, record=False)
+    r_all = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["plan_code"]}, record=False)
+    check("CL17: stitched ratio in scoped mart applies mart_scope (matches women-only, not all members)",
+          r_mart_any["status"] == "answered" and r_mart_any["rows"] == r_women["rows"] and r_mart_any["rows"] != r_all["rows"])
+    check("CL17: a star-only mart refuses the part the star can't answer, naming it",
+          r_mart["status"] == "refused: part member_months (refused: no eligible surface)")
+    part_surfaces = {p["served_by"]["surface"] for p in (r_mart.get("parts") or {}).values() if p.get("served_by")}
+    check("CL17: stitched ratio in mart honors mart_surfaces (never serves outside surface:star)",
+          r_mart["status"] != "answered" or part_surfaces <= {"surface:star"})
+
+    # --- Attack 4 (CL19 + held A4a/A4c): explorable middle ---
+    conn, _ = fresh()
+    check("held A4a: explore=True refuses restricted birth_year for internal audience",
+          sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["birth_year"], "explore": True, "audience": "internal"},
+                  record=False)["status"] == "refused: audience")
+    k.stage(conn, "late-explore-a", [
+        {"source_row": "lea-1", "entity": "hwclm:C_LATE_EXP", "attr": "claim_form", "value": "dental", "source": "late.csv", "origin": "observed"},
+        {"source_row": "lea-2", "entity": "hwclm:C_LATE_EXP", "attr": "paid_delta", "value": "99900", "source": "late.csv", "origin": "observed"},
+    ])
+    r_exp_past = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"], "explore": True,
+                                "known_at": "2024-01-01T00:00:00Z"}, record=False)
+    check("CL19: explore=True respects known_at and does not leak later staged intake rows",
+          not any(x.get("claim_form") == "dental" for x in (r_exp_past.get("rows") or [])))
+    r_exp_rec = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"], "explore": True}, record=True)
+    check("held A4c: explore=True writes a query receipt", bool(r_exp_rec.get("receipt")))
+
+    # --- Attack 5 (CL18): self-explanation audience & known_at ---
+    conn, _ = fresh()
+    check("CL18: trace() refuses restricted birth_date for internal and shows nothing",
+          sl.trace(conn, "member:P008", "birth_date")["status"] == "refused: audience"
+          and not sl.trace(conn, "member:P008", "birth_date")["versions"])
+    check("CL18: trace() shows birth_date to restricted",
+          sl.trace(conn, "member:P008", "birth_date", audience="restricted")["found"])
+    page_int = sl.object_page(conn, "member:P008")
+    page_res = sl.object_page(conn, "member:P008", audience="restricted")
+    check("CL18: object_page() omits restricted birth_date for internal and says rows are hidden",
+          "| birth_date |" not in page_int and "not readable by 'internal'" in page_int and "| birth_date |" in page_res)
+    check("CL18: field_page() gates restricted birth_year for internal",
+          "not readable by 'internal'" in sl.field_page(conn, "birth_year")
+          and "not readable" not in sl.field_page(conn, "birth_year", audience="restricted"))
+    check("CL18: trace() keeps audience defaults in its signature",
+          inspect.signature(sl.trace).parameters["audience"].default == "internal")
+    k.stage(conn, "late-hold-a", [])
+    k.admit(conn, "late-hold-a", "2026-06-01T00:00:00Z", engine_holds=[
+        {"source_row": "lha-1", "entity": "member:P008", "attr": "plan_code", "value": "BAD",
+         "code": "HOLD-TEST", "reason": "future hold", "source": "late.csv", "origin": "observed"}
+    ])
+    t_past = sl.trace(conn, "member:P008", "plan_code", known_at="2024-01-01T00:00:00Z")
+    check("CL18: trace(known_at=...) excludes holds admitted after known_at",
+          len(t_past["holds"]) == 0)
+
+    # --- Attack 6 (held evidence): fan-trap via(), universe complement, star + Type-2 keyset ---
+    conn, _ = fresh()
+    check("held A6a: via() to restricted birth_date is refused for internal audience",
+          sl.keyset(conn, "via(member_key/birth_date) = 1959-08-19", "hwclm", audience="internal")["status"] != "ok")
+    ks_auto = sl.keyset(conn, "via(~member_key/provider_key/specialty) = Cardiology", "member", known_at=demo.T0)
+    ks_tall = sl.keyset(conn, "via(~member_key/provider_key/specialty) = Cardiology", "member", known_at=demo.T0, _use="tall")
+    check("held A6b: via() at earlier known_at steps aside from graph and matches S0",
+          ks_auto.get("count") == ks_tall.get("count") and ks_auto.get("sample") == ks_tall.get("sample"))
+    ks_pos = sl.keyset(conn, "via(~member_key/provider_key/specialty) = Cardiology", "member")
+    ks_neg = sl.keyset(conn, "not via(~member_key/provider_key/specialty) = Cardiology", "member")
+    check("held A6c: not via() is exact complement in declared member universe",
+          ks_pos["count"] + ks_neg["count"] == ks_pos["of"])
+    r_star = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["plan_code"], "force_surface": "surface:star",
+                            "keyset": {"kind": "member", "expr": "plan_code = HMO-ADV"}}, record=False)
+    r_tall = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["plan_code"], "force_surface": "surface:tall",
+                            "keyset": {"kind": "member", "expr": "plan_code = HMO-ADV"}}, record=False)
+    check("held A6d: star + Type-2 keyset on plan_code matches S0 (non-empty)",
+          r_star["status"] == "answered" and len(r_star["rows"]) > 0 and r_star["rows"] == r_tall["rows"])
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

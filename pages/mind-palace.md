@@ -6,7 +6,7 @@
 
 # DERPYBase Brain Carnival
 
-*(Like a Mind Palace, but for Us)*
+*(together, we are a whole smart person)*
 
 ## The AI you were promised
 

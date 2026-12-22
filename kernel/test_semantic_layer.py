@@ -717,6 +717,125 @@ def t33_fact_statistics():
           ["rows"] == [{"paid_amount": None}])
     sl.admit_rows(conn, "bad-stat", [("field:paid_amount", "source_attr", "claim_form")], "2099-02-01T00:00:00Z")
     check("text refused", sl.plan(conn, Q)["status"] == "refused: invalid fact statistic")
+def t33_m5_percentiles():
+    """Round D M5: median and percentiles as rows (aggregation=percentile, percentile_of in (0, 100), non-additive).
+    Known-bad: a rollup or a star of pre-summed rows steps aside and says why; additive or out-of-range definitions
+    refuse at Q2."""
+    from decimal import Decimal
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    def add_pct(name, pct, attr="paid_delta", typ="decimal", add="non_additive", batch=None):
+        rows = [
+            ("term:" + name, "meaning", "p%s of %s" % (pct, attr)), ("term:" + name, "type", typ),
+            ("term:" + name, "unit", "USD"), ("term:" + name, "grain", "claim version"),
+            ("term:" + name, "period_anchor", "service_from"), ("term:" + name, "owner", "test"),
+            ("field:" + name, "label", "P%s paid" % pct), ("field:" + name, "role", "measure"),
+            ("field:" + name, "entity_kind", "hwclm"), ("field:" + name, "source_attr", attr),
+            ("field:" + name, "transform", "none"), ("field:" + name, "aggregation", "percentile"),
+            ("field:" + name, "additivity", add), ("field:" + name, "sensitivity", "internal"),
+        ]
+        if pct is not None:
+            rows.append(("field:" + name, "percentile_of", str(pct)))
+        sl.admit_rows(conn, batch or ("pct-" + name), rows, at)
+
+    add_pct("p50_paid", 50)
+    add_pct("p90_paid", 90)
+    r = sl.plan(conn, {"measures": ["p50_paid", "p90_paid"], "dimensions": ["claim_form"]})
+    check("percentiles answered on S0", r["status"] == "answered" and r["served_by"]["surface"] == "surface:tall")
+    check("receipt names Q2 and Q8 percentile steps",
+          any(s["joint"] == "Q2 percentile" and s["result"] == "pass" for s in r["steps"]) and
+          any(s["joint"] == "Q8 percentile" and s["result"] == "pass" for s in r["steps"]))
+    # Independent R-7 reference directly from store
+    by_form = {}
+    for form, amt in conn.execute("""
+        SELECT COALESCE(cf.value, '(not recorded)'), pd.value
+        FROM (SELECT DISTINCT entity FROM current WHERE entity LIKE 'hwclm:%' AND approval='approved') e
+        LEFT JOIN current cf ON cf.entity = e.entity AND cf.attr = 'claim_form' AND cf.approval = 'approved'
+        LEFT JOIN current pd ON pd.entity = e.entity AND pd.attr = 'paid_delta' AND pd.approval = 'approved'
+    """):
+        if amt is not None:
+            by_form.setdefault(form, []).append(Decimal(amt))
+
+    def ref_pct(vals, p):
+        s = sorted(vals)
+        pos = Decimal(p) / Decimal(100) * Decimal(len(s) - 1)
+        lo, hi = int(pos), min(int(pos) + 1, len(s) - 1)
+        return round(float(s[lo] + (pos - lo) * (s[hi] - s[lo])), 4)
+
+    expected = [{"claim_form": fm, "p50_paid": ref_pct(vs, 50), "p90_paid": ref_pct(vs, 90)}
+                for fm, vs in sorted(by_form.items())]
+    check("p50 and p90 by claim_form match independent S0 R-7 calculation", r["rows"] == expected)
+    # Grand total (no dimensions) + mixed with additive sum
+    gt = sl.plan(conn, {"measures": ["paid_amount", "p90_paid"], "dimensions": []}, record=False)
+    all_vals = [v for vs in by_form.values() for v in vs]
+    check("grand total p90 and co-requested sum agree with S0",
+          gt["rows"] == [{"paid_amount": round(float(sum(all_vals)), 2), "p90_paid": ref_pct(all_vals, 90)}])
+    # Known-bad 1: rollup steps aside and says why; forcing it is refused
+    roll = [a for a in r["alternatives"] if a["form"] == "rollup"][0]
+    check("rollup steps aside with pre-summed/percentile reason",
+          not roll["eligible"] and "pre-summed" in roll["reason"] and "percentile" in roll["reason"])
+    check("forcing rollup is refused", sl.plan(conn, {"measures": ["p90_paid"], "dimensions": ["service_month", "claim_form"],
+          "force_surface": "surface:paid_by_service_month_form"}, record=False)["status"].startswith("refused"))
+    # Known-bad 2: a star of pre-summed rows steps aside and says why (even under witness or force)
+    sl.admit_rows(conn, "pre-summed-star", [("surface:star_presummed", k2, v2) for k2, v2 in (
+        ("tier", "S3"), ("form", "star"), ("sql_object", "star_fact_hwclm|star_dim_member"),
+        ("covers", "*"), ("covers_kinds", "hwclm|member"), ("built_at", str(sl.data_revision(conn))),
+        ("clocks", "current"), ("approval_filter", "approved"), ("keeps_holds", "yes"), ("audience", "internal"),
+        ("assumes", "hwclm.*|pre_summed"), ("star_anchor", "service_from"), ("witness", "passed"),
+        ("witness_of", "%s|2" % sl.data_revision(conn)))], at, origin="observed", source="test")
+    r_star = sl.plan(conn, {"measures": ["p90_paid"], "dimensions": ["plan_code"]}, record=False)
+    pstar = [a for a in r_star["alternatives"] if a["surface"] == "surface:star_presummed"][0]
+    check("pre-summed star steps aside and says why", not pstar["eligible"] and "pre-summed" in pstar["reason"])
+    check("forcing pre-summed star is refused", sl.plan(conn, {"measures": ["p90_paid"], "dimensions": ["plan_code"],
+          "force_surface": "surface:star_presummed"}, record=False)["status"].startswith("refused"))
+    # Known-bad 3: bad definitions refused at Q2 (additive, out-of-range rank, missing rank, text type)
+    add_pct("p90_bad_add", 90, add="additive")
+    add_pct("p100_bad", 100)
+    add_pct("p0_bad", 0)
+    add_pct("p_none_bad", None)
+    add_pct("p50_text_bad", 50, attr="claim_form", typ="code")
+    for bad_m in ("p90_bad_add", "p100_bad", "p0_bad", "p_none_bad", "p50_text_bad"):
+        check("bad percentile definition %s refused at Q2" % bad_m,
+              sl.plan(conn, {"measures": [bad_m], "dimensions": ["claim_form"]}, record=False)["status"].startswith("refused"))
+    # Known-bad 4: flow/tree refused because non-additive
+    check("flow refuses percentile", sl.plan(conn, {"measures": ["p90_paid"], "dimensions": ["claim_form", "bill_kind"],
+          "shape": "flow"}, record=False)["status"].startswith("refused"))
+    # Keyset + negative/missing paid_delta check (missing excluded, not zeroed)
+    sl.admit_rows(conn, "PCT-SYN", [
+        ("hwclm:PCT1#1", "hw_claim_id", "PCT1"), ("hwclm:PCT1#1", "claim_form", "PROF"),
+        ("hwclm:PCT1#1", "service_from", "2042-01-01"), ("hwclm:PCT1#1", "paid_delta", "-10"),
+        ("hwclm:PCT2#1", "hw_claim_id", "PCT2"), ("hwclm:PCT2#1", "claim_form", "PROF"),
+        ("hwclm:PCT2#1", "service_from", "2042-01-02"), ("hwclm:PCT2#1", "paid_delta", "30"),
+        ("hwclm:PCT3#1", "hw_claim_id", "PCT3"), ("hwclm:PCT3#1", "claim_form", "PROF"),
+        ("hwclm:PCT3#1", "service_from", "2042-01-03"),  # missing paid_delta must not become 0
+    ], "2099-02-01T00:00:00Z", origin="observed")
+    r_syn = sl.plan(conn, {"measures": ["p50_paid"], "dimensions": ["claim_form"], "filters": {"service_year": "2042"}}, record=False)
+    check("missing paid_delta excluded (median of -10 and 30 is 10, not 0)", r_syn["rows"] == [{"claim_form": "PROF", "p50_paid": 10.0}])
+    r_ks = sl.plan(conn, {"measures": ["p50_paid"], "dimensions": ["claim_form"],
+                          "keyset": {"kind": "member", "expr": "sex = F"}}, record=False)
+    check("keyset combined with percentile runs on S0", r_ks["status"] == "answered" and r_ks["served_by"]["surface"] == "surface:tall" and bool(r_ks["rows"]))
+    check("empty group set returns no rows", sl.plan(conn, {"measures": ["p50_paid"], "dimensions": ["claim_form"],
+          "filters": {"service_year": "2099"}}, record=False)["rows"] == [])
+    # Formula compiler + field page + export
+    cf_ok = sl.compile_formula(conn, "percentile(paid_delta, 90)")
+    check("compile_formula accepts percentile as non-additive", cf_ok["ok"] and cf_ok["additivity"] == "non_additive")
+    check("compile_formula refuses text or out-of-range percentile",
+          not sl.compile_formula(conn, "percentile(bill_kind, 90)")["ok"] and
+          not sl.compile_formula(conn, "percentile(paid_delta, 100)")["ok"])
+    check("field_page shows percentile_of", "percentile of | 90" in sl.field_page(conn, "p90_paid"))
+    check("export_model lists percentile", "percentile" in sl.export_model(conn, at)["operators"]["aggregations"])
+    # Regression (PR 961 review): decimal measure revised to read text/code source_attr must refuse at Q2, never crash Decimal
+    conn_m, _ = fresh()
+    sl.admit_rows(conn_m, "pct-mismatch", [
+        ("field:paid_amount", "source_attr", "claim_form"),
+        ("field:paid_amount", "additivity", "non_additive"),
+        ("field:paid_amount", "aggregation", "percentile"),
+        ("field:paid_amount", "percentile_of", "50"),
+    ], "2099-02-01T00:00:00Z")
+    r_mis = sl.plan(conn_m, {"measures": ["paid_amount"], "dimensions": []}, record=False)
+    check("decimal percentile reading text source_attr refused at Q2 (no InvalidOperation)",
+          r_mis["status"] == "refused: percentile needs numeric type" and
+          any(s["joint"] == "Q2 percentile" and s["result"] == "refused" and "claim_form" in s["detail"] for s in r_mis["steps"]))
 
 
 if __name__ == "__main__":

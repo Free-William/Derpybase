@@ -46,7 +46,10 @@ SEM_TERMS = {
     "group_of": ("for a transform=parent field: the field whose dimension values name this field's value in their parent_value"
                  " row (code -> subgroup -> group chains one group_of per level)", "name", None),
     "parent_value": ("on a dimval: row, the parent field's value this code rolls up to (one parent per code)", "text", None),
-    "aggregation": ("how a measure aggregates source_attr; ratio stitches two measures on their shared dimensions", "code", "sum|count_distinct|ratio|min|max|avg"),
+    "aggregation": ("how a measure aggregates source_attr; ratio stitches two measures on their shared dimensions; min, max and avg"
+                    " run over recorded facts at fact grain; percentile computes a continuous rank at fact grain", "code",
+                    "sum|count_distinct|ratio|min|max|avg|percentile"),
+    "percentile_of": ("for a percentile measure: rank strictly between 0 and 100 (e.g. 50 for median, 90 for p90)", "decimal", None),
     "ratio_of": ("for a ratio measure: numerator field|denominator field, each answered on its own surface, then stitched", "text", None),
     "series_on": ("on a kind: row, the attribute whose validity span makes an entity count in a calendar month", "name", None),
     "series_window": ("on a kind: row, the calendar window of its time series, YYYY-MM|YYYY-MM", "name", None),
@@ -170,7 +173,7 @@ CREATE VIEW sem_edges AS
   FROM relationships r LEFT JOIN current c ON c.entity = r.edge GROUP BY r.edge;
 CREATE VIEW sem_fields AS
   SELECT substr(f.entity, 7) AS field, f.entity AS field_entity, f.label, f.role, f.entity_kind, f.source_attr, f.transform, f.aggregation,
-    f.additivity, f.role_play, f.sensitivity, f.source_family, f.hierarchy_parent,
+    f.percentile_of, f.additivity, f.role_play, f.sensitivity, f.source_family, f.hierarchy_parent,
     f.group_of,
     CASE WHEN f.hierarchy_parent IS NOT NULL OR EXISTS (SELECT 1 FROM current c WHERE c.entity GLOB 'field:*'
       AND c.attr = '%shierarchy_parent' AND instr('|' || c.value || '|', '|' || substr(f.entity, 7) || '|') > 0)
@@ -200,7 +203,7 @@ CREATE VIEW sem_relationships AS
   SELECT 'roleplay:' || field, entity_kind, 'calendar.' || role_play, source_attr, transform, 'many_to_one',
     field, entity_kind, 'role-playing dimension: ' || field || ' plays ' || role_play, approval
   FROM sem_fields WHERE role_play IS NOT NULL;
-""" % (_pivot("field:", ("label", "role", "entity_kind", "source_attr", "transform", "aggregation", "additivity",
+""" % (_pivot("field:", ("label", "role", "entity_kind", "source_attr", "transform", "aggregation", "percentile_of", "additivity",
                          "role_play", "sensitivity", "source_family", "hierarchy_parent", "group_of")),
        _pivot("note:", ("subject", "note_kind", "note_text", "note_link")),
        _pivot("dimval:", ("dim_field", "dim_value", "label", "value_meaning", "parent_value")),
@@ -465,6 +468,11 @@ def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
         return "answer filters require a matching S0 witness"
     if req.get("_stats") and s["entity"] != "surface:tall":
         return "M4 needs individual facts until this surface has a statistic witness"
+    if any(fields[m]["aggregation"] == "percentile" for m in req["measures"]):
+        if s["form"] == "rollup" or "pre_summed" in (s.get("assumes") or "").split("|"):
+            return "pre-summed surface cannot compute non-additive percentiles; fact-grain rows required"
+        if s["entity"] != "surface:tall":
+            return "non-additive percentiles require fact-grain rows on S0 (or a matching percentile witness)"
     if s["approval"] != "approved":
         return "contract not approved"
     if s["form"] in AUX_FORMS:
@@ -644,6 +652,49 @@ def _predicate(column, i, spec, args):
         column = "CASE WHEN %s NOT LIKE '(%%' THEN %s END" % (column, operand)
     rhs = ("(" + ", ".join(params) + ")" if op == "in" else " AND ".join(params))
     return "%s %s %s" % (column, op, rhs)
+def _source_type(conn, attr):
+    """Approved dictionary datatype of a field's source_attr (or None if missing/unapproved)."""
+    r = _rows(conn, "SELECT type, approval FROM dictionary WHERE attr = ?", (attr,))
+    return r[0]["type"] if r and r[0]["approval"] == "approved" else None
+
+
+def _percentile_val(values, pct):
+    """Continuous linear-interpolated percentile (R-7 / PERCENTILE_CONT) in exact Decimal arithmetic."""
+    from decimal import Decimal
+    nums = sorted(Decimal(str(v)) for v in values if v is not None)
+    if not nums:
+        return None
+    if len(nums) == 1:
+        return round(float(nums[0]), 4)
+    pos = (Decimal(str(pct)) / Decimal(100)) * Decimal(len(nums) - 1)
+    lo = int(pos)
+    hi = min(lo + 1, len(nums) - 1)
+    frac = pos - lo
+    return round(float(nums[lo] + frac * (nums[hi] - nums[lo])), 4)
+
+
+def _compute_percentiles(raw_rows, dims, meas, fields):
+    """Aggregate fact-grain S0 rows when any measure is a percentile (non-additive)."""
+    groups = {}
+    for row in raw_rows:
+        key = tuple(row[d] for d in dims)
+        groups.setdefault(key, []).append(row)
+    if not dims and not groups:
+        groups[()] = []
+    out = []
+    for key, grp in groups.items():
+        row = dict(zip(dims, key))
+        for m in meas:
+            agg = fields[m]["aggregation"]
+            vals = [r[m] for r in grp if r[m] is not None]
+            if agg == "percentile":
+                row[m] = _percentile_val(vals, fields[m]["percentile_of"])
+            elif agg == "sum":
+                row[m] = round(sum(int(round(float(v) * 100)) for v in vals) / 100.0, 2) if vals else None
+            else:
+                row[m] = len(set(vals))
+        out.append(row)
+    return out
 
 
 def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_proposed=False):
@@ -781,6 +832,37 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             step("Q2 admit", "refused", "%s is a calendar key of the %s time series; %s isn't a time-series measure of that kind"
                  % (n, f["entity_kind"], m0["field"]), "sem_fields", "series keys need a series measure")
             return stop("refused: series key without a series measure")
+    pct_measures = [n for n in req["measures"] if fields[n]["aggregation"] == "percentile"]
+    if pct_measures:
+        for n in pct_measures:
+            f = fields[n]
+            p_raw = f.get("percentile_of")
+            try:
+                p_val = float(p_raw) if p_raw is not None else float("nan")
+            except ValueError:
+                p_val = float("nan")
+            if f["additivity"] != "non_additive":
+                step("Q2 percentile", "refused", "%s must be non_additive, not %s" % (n, f["additivity"]), "sem_fields", "non-additive")
+                return stop("refused: percentile must be non-additive")
+            src_type = _source_type(conn, f["source_attr"])
+            if f["datatype"] not in ("decimal", "integer") or src_type not in ("decimal", "integer"):
+                step("Q2 percentile", "refused", "%s (%s) reading %s (%s): percentile needs a numeric type" % (
+                     n, f["datatype"], f["source_attr"], src_type), "dictionary", "numeric type")
+                return stop("refused: percentile needs numeric type")
+            if not (p_val == p_val and 0.0 < p_val < 100.0):
+                step("Q2 percentile", "refused", "%s needs percentile_of strictly between 0 and 100 (got %r)" % (n, p_raw),
+                     "sem_fields", "percentile_of")
+                return stop("refused: invalid percentile_of")
+        for n in req["measures"]:
+            if fields[n]["aggregation"] == "sum":
+                f = fields[n]
+                src_type = _source_type(conn, f["source_attr"])
+                if f["datatype"] not in ("decimal", "integer") or src_type not in ("decimal", "integer"):
+                    step("Q2 percentile", "refused", "%s (%s) reading %s (%s): sum needs a numeric type" % (
+                         n, f["datatype"], f["source_attr"], src_type), "dictionary", "numeric type")
+                    return stop("refused: percentile needs numeric type")
+        step("Q2 percentile", "pass", ", ".join("%s (p%s)" % (n, fields[n]["percentile_of"]) for n in pct_measures),
+             "sem_fields", "non-additive fact-grain percentile")
     shape = req.get("shape", "table")
     if shape in ("tree", "flow"):
         m = fields[req["measures"][0]]
@@ -846,7 +928,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     if req.get("keyset"):
         ks = keyset(conn, req["keyset"]["expr"], req["keyset"]["kind"], known_at=known_at, audience=req["audience"],
                     valid_on=req["keyset"].get("valid_on"),
-                    _use="tall" if req.get("_typed_filters") or stats or req.get("force_surface") == "surface:tall" else None)   # S0 is the reference all the way down
+                    _use="tall" if req.get("_typed_filters") or stats or pct_measures or req.get("force_surface") == "surface:tall" else None)   # S0 is the reference all the way down
         if ks["status"] != "ok":
             step("Q5b key set", "refused", ks["status"], "store", "Boolean key filter")
             return stop("refused: key set (%s)" % ks["status"])
@@ -898,13 +980,24 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     sql, args = _compile(conn, s, req, fields, joins, known_at)
     cur = conn.execute(sql, args)
     names_out = [d[0] for d in cur.description]
-    rows = []
-    for r in cur.fetchall():
-        d = dict(zip(names_out, r))
-        for m in req["measures"]:
-            if fields[m]["aggregation"] == "sum" and d[m] is not None:
-                d[m] = round(d[m] / 100.0, 2)
-        rows.append(d)
+    raw_rows = [dict(zip(names_out, r)) for r in cur.fetchall()]
+    if pct_measures:
+        from decimal import InvalidOperation
+        try:
+            rows = _compute_percentiles(raw_rows, req["dimensions"], req["measures"], fields)
+        except (ValueError, InvalidOperation) as exc:
+            step("Q8 percentile", "refused", "non-numeric source value in percentile: %s" % exc, s["sql_object"], "numeric values")
+            return stop("refused: non-numeric value")
+        step("Q8 percentile", "pass", "continuous percentile (R-7) over %d fact rows (%s)" % (
+             len(raw_rows), ", ".join("%s=p%s" % (m, fields[m]["percentile_of"]) for m in pct_measures)),
+             s["sql_object"], "non-additive percentile at fact grain")
+    else:
+        rows = []
+        for d in raw_rows:
+            for m in req["measures"]:
+                if fields[m]["aggregation"] == "sum" and d[m] is not None:
+                    d[m] = round(d[m] / 100.0, 2)
+            rows.append(d)
     out["rows"], out["sql"] = rows, sql
     if shape in ("tree", "flow"):
         out["graph"] = _graph(rows, req["dimensions"], req["measures"][0], shape)
@@ -1244,6 +1337,12 @@ def _compile(conn, s, req, fields, joins, known_at):
         kk = req["_keyset"]
         inner.append('%s AS "_key"' % (ent_f if kk["kind"] == fact else key_expr(kk["kind"])[0]))
         where.append('"_key" IN (SELECT entity FROM %s)' % kk["table"])
+    if any(fields[m]["aggregation"] == "percentile" for m in meas):
+        fact_outer = ['"%s"' % d for d in dims] + ['"_m_%s" AS "%s"' % (m, m) for m in meas]
+        sql = "SELECT %s FROM (SELECT %s FROM %s) q%s ORDER BY %s" % (
+            ", ".join(fact_outer), ", ".join(inner), frm, " WHERE " + " AND ".join(where) if where else "",
+            ", ".join('"%s"' % d for d in dims) or "1")
+        return sql, args
     sql = "SELECT %s FROM (SELECT %s FROM %s) q%s%s ORDER BY %s" % (
         ", ".join(outer), ", ".join(inner), frm, " WHERE " + " AND ".join(where) if where else "",
         " GROUP BY " + ", ".join('"%s"' % d for d in dims) if dims else "", ", ".join('"%s"' % d for d in dims) or "1")
@@ -2155,7 +2254,7 @@ def synthetic_preview(conn, req, effort=1, prof=None, seed=7):
 
 # ---------------------------------------------------------------- formulas (typed operators)
 
-_AGG = re.compile(r"^\s*(sum|count_distinct|avg|mean|ratio)\s*\((.*)\)\s*$", re.S)
+_AGG = re.compile(r"^\s*(sum|count_distinct|avg|mean|ratio|percentile)\s*\((.*)\)\s*$", re.S)
 
 
 def _split_args(s):
@@ -2195,6 +2294,26 @@ def compile_formula(conn, expr):
                 "entity_kind": a["entity_kind"], "grain_check": "same entity kind" if same else
                 "top and bottom are on different kinds (%s, %s): both are aggregated first, then divided" % (a["entity_kind"], b["entity_kind"]),
                 "checks": a["checks"] + b["checks"] + ["ratio of sums, never an average of ratios"]}
+    if op == "percentile":
+        parts = _split_args(inner)
+        if len(parts) != 2:
+            return {"ok": False, "expr": expr, "reason": "percentile takes two arguments: percentile(attr, p)"}
+        attr, p_raw = parts[0].strip(), parts[1].strip()
+        t = k._term(conn, attr)
+        if not t or t["approval"] != "approved":
+            return {"ok": False, "expr": expr, "reason": "'%s' has no approved dictionary entry" % attr}
+        if t["type"] not in ("decimal", "integer"):
+            return {"ok": False, "expr": expr, "reason": "'%s' is %s; percentile needs a number" % (attr, t["type"])}
+        try:
+            p_val = float(p_raw)
+        except ValueError:
+            p_val = float("nan")
+        if not (p_val == p_val and 0.0 < p_val < 100.0):
+            return {"ok": False, "expr": expr, "reason": "percentile rank %r must be strictly between 0 and 100" % p_raw}
+        kinds = [r[0] for r in conn.execute("SELECT DISTINCT substr(entity, 1, instr(entity, ':') - 1) FROM current WHERE attr = ?", (attr,))]
+        return {"ok": True, "expr": expr, "additivity": "non_additive", "unit": t["unit"],
+                "entity_kind": kinds[0] if kinds else None,
+                "checks": ["%s is %s; p%s is non-additive at fact grain" % (attr, t["type"], p_raw)]}
     attr = inner.strip()
     t = k._term(conn, attr)
     if not t or t["approval"] != "approved":
@@ -2238,7 +2357,7 @@ def field_page(conn, name):
     badge = "" if f["approval"] == "approved" else " **[%s]**" % f["approval"]
     lines = ["# %s%s" % (f["label"] or name, badge), "", f["meaning"] or "_no meaning recorded_", "",
              "| Property | Value |", "|---|---|"]
-    for key in ("role", "datatype", "unit", "grain", "period_anchor", "aggregation", "additivity", "role_play", "sensitivity",
+    for key in ("role", "datatype", "unit", "grain", "period_anchor", "aggregation", "percentile_of", "additivity", "role_play", "sensitivity",
                 "source_family", "owner", "origin", "usage_count", "hold_count"):
         if f.get(key) not in (None, ""):
             lines.append("| %s | %s |" % (key.replace("_", " "), f[key]))
@@ -2278,7 +2397,7 @@ def export_model(conn, known_at, sample_requests=()):
         "hold_counts": hold_counts(conn, known_at),
         "profile": profile(conn, "internal"),
         "model_graph": model_graph(conn),
-        "operators": {"aggregations": ["sum", "count_distinct", *FACT_STATS], "combinators": ["ratio"], "refused": ["mean"],
+        "operators": {"aggregations": ["sum", "count_distinct", *FACT_STATS, "percentile"], "combinators": ["ratio"], "refused": ["mean"],
                       "transforms": sorted(TRANSFORMS) + ["parent"], "filters": ["equals", "=", "<", "<=", ">", ">=", "between", "in"]},
         "sample_plans": [plan(conn, r, record=False) for r in sample_requests],
         "keyset_grammar": "has(a) lacks(a) held(a) a=v a!=v a<v a<=v a>v a>=v a in (x|y) origin(a)=o approval(a)=p anyattr(key=value); and, or, not, ( )",

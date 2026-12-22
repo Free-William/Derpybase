@@ -63,7 +63,7 @@ Each one is generated from the tall table and witnessed against it, so adding on
 
 <!-- complete-layer:architectures:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
-27 architectures: 19 built, 1 partly built, 7 gaps.
+28 architectures: 19 built, 1 partly built, 8 gaps.
 
 | Architecture | How it fits | Status | Key sets work with it | Shown by | Still missing |
 |---|---|---|---|---|---|
@@ -94,6 +94,7 @@ Each one is generated from the tall table and witnessed against it, so adding on
 | Aggregate locality | a locality row on the measure names the kind whose distinct rows it aggregates over across joins | built | yes | [`t35_m10_locality`](../../kernel/test_semantic_layer.py) |  |
 | Named path contexts |  | gap | yes |  | Two routes between the same kinds are refused; a named context row (BusinessObjects-style) would let a question pick one, such as billing vs rendering provider |
 | Nested answers |  | gap | yes |  | A sub-table per row (each plan with its top providers), as Malloy nests; today documents serve drill-down only |
+| Factless coverage and event facts | Generate distinct eligible entity-day keys and matching activity keys from S0 under the same audience and attribute filter. Anti-join for eligible days without activity (Codex BEAST). | gap | yes |  | No coverage-minus-activity generator or witness that catches duplicate events and excludes ineligible days |
 <!-- complete-layer:architectures:end -->
 
 ## Who else comes close

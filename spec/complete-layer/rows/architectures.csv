@@ -26,3 +26,4 @@ Vector or embedding surface,,gap,,na,"No embedding surface; would serve similari
 Aggregate locality,a locality row on the measure names the kind whose distinct rows it aggregates over across joins,built,kernel/test_semantic_layer.py::t35_m10_locality,yes,
 Named path contexts,,gap,,yes,"Two routes between the same kinds are refused; a named context row (BusinessObjects-style) would let a question pick one, such as billing vs rendering provider"
 Nested answers,,gap,,yes,"A sub-table per row (each plan with its top providers), as Malloy nests; today documents serve drill-down only"
+Factless coverage and event facts,Generate distinct eligible entity-day keys and matching activity keys from S0 under the same audience and attribute filter. Anti-join for eligible days without activity (Codex BEAST).,gap,,yes,No coverage-minus-activity generator or witness that catches duplicate events and excludes ineligible days

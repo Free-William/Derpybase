@@ -15,6 +15,7 @@ The layout is rows. The page only reads them.
 | `workspaces.csv` | a named set of placements: **Everything out** (as Studio ships) and **Focus** |
 | `presentations.csv` | one way to show a family of similar elements |
 | `rules.csv` | when these signals hold, propose this change, for this reason |
+| `intents.csv` | ask-phrase patterns (e.g. `ask_share`) so intent signals are rows, not hardcoded regexes |
 
 Three more tables live in the session and are shown in the Tools bar under **The rows behind this**: `signals` (what
 the task looks like), `proposals` (every change asked for, with the gate that passed or refused it) and the placement
@@ -212,3 +213,28 @@ one-cell change. With Focus as the default:
 Kept on the main line: the row-driven default, set to Everything out. Focus arrives by a choice, which is either
 the card that offers it after six uses or starting from a source. Changing the default is one cell and a
 decision about that promise, so it is not made here.
+
+## Challenge C21: faster task adaptation, fewer wrong panels (`antigravity-derpy`)
+
+On five blind held-out tasks (`node adapt/bench_c21.js`), the original rule engine showed 4 wrong tools/panels and
+missed 6 needed ones after one user rest (7 wrong even after settling):
+
+- **Stale kit panels (`op: show`):** proposed kit panels on `surface` now retract (`op: hide`) when their rule stops
+  holding, leaving default and user-opened panels untouched.
+- **Post-`gone` stall and multi-rule lag:** after removing stale copies/panels (or applying one of several ready rules),
+  `resting.follow()` chains the next pass in 45 ms (still respecting `resting.busy()` and manual test waits) so task
+  switches converge in a single user rest.
+- **A→B→A re-entry:** proposed removals (`origin: 'proposed'`) no longer permanently block a tool or panel from coming
+  back if a later task calls for it again; only user dismissals (`origin: 'you'`) keep it away.
+- **Cardinality-gated `R-RANK`:** `cat_values` reads distinct plotted category values from `window.__lastQ` and
+  `rules.csv` gates `topn` on `cat_values>=6` (Studio's smallest Top N cutoff is Top 5), eliminating false-positive Top N
+  clutter on 3-bar charts.
+- **Intent rows and task epochs:** `intents.csv` defines `ask_share` patterns without misfiring on analytical `"Show …"`
+  queries; `#clear`, empty-shelf resets, and `adapt:source` reset `taskUses`/`taskAsks` while preserving session `uses`
+  for `R-FOCUS`.
+- **Monotone strip headroom:** when the strip is full (5 copies) and a higher-weight rule applies, the lowest-weight
+  proposed copy (never a user pin) yields cleanly with zero oscillation.
+
+Measured on `adapt/bench_c21.js`: 1-rest errors `10 → 0` (wrong `4 → 0`, missing `6 → 0`); settled errors `7 → 0`
+(wrong `7 → 0`). Kept as data: Fork A (compat-safe without the `cat_values>=6` gate: `2` errors, `126/126` original
+checks untouched).

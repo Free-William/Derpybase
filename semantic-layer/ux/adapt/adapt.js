@@ -43,8 +43,9 @@ const S = {
   pres: Object.assign(Object.fromEntries(ROWS.presentations.filter(p => p.default).map(p => [p.family, p.presentation])), saved.pres || {}),
   dock: !!saved.dock, open: false,
   log: [], seq: 0,          // placement rows: {id, op: put|take|reset, ws, tool, place, origin: default|you|proposed, supersedes, by}
-  ledger: [], proposals: [], signals: [], uses: {}, tried: saved.tried || {}, asks: [], revealed: {}, cardOff: {}, pending: null, from: null, fresh: {}
+  ledger: [], proposals: [], signals: [], uses: {}, taskUses: {}, tried: saved.tried || {}, asks: [], taskAsks: [], epoch: 0, hadView: false, revealed: {}, cardOff: {}, pending: null, from: null, fresh: {}
 };
+function resetTask(){ S.taskUses = {}; S.taskAsks = []; S.epoch++; }
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ws: S.ws, level: S.level, pres: S.pres, dock: S.dock, tried: S.tried, you: S.log.filter(r => r.origin === 'you')})); } catch (e) {} };
 const row = r => { r.id = r.id || 'P' + (++S.seq); S.log.push(r); return r; };
 ROWS.placements.forEach((p, i) => S.log.push({id: 'D' + (i + 1), op: 'put', ws: p.workspace, tool: p.tool, place: p.place, order: +p.order || 0, origin: 'default'}));
@@ -147,7 +148,7 @@ function undo(id){
   return true;
 }
 function reset(){
-  row({op: 'reset', origin: 'you'}); S.ws = 'classic'; S.revealed = {}; S.cardOff = {}; S.pending = null;
+  row({op: 'reset', origin: 'you'}); S.ws = 'classic'; S.revealed = {}; S.cardOff = {}; S.pending = null; resetTask();
   S.ledger.push({id: 'R' + S.ledger.length, who: 'you', reason: 'Reset to how Studio ships', changes: [], inverse: [], status: 'reset'});
   tuckFor(); persist(); foldSheet(); paint(); redraw(); changed(); live$('The workspace is back to how Studio ships'); play('clear');
 }
@@ -177,23 +178,31 @@ function tuckFor(){ try { const want = !!+(WS[S.ws].tuck || 0); if (!window.DOCK
 function changed(){ try { document.dispatchEvent(new CustomEvent('adapt:change', {detail: {workspace: S.ws, tab: S.kdock || null, strip: onStrip().map(r => r.tool), panels: live().filter(r => r.place === SURF && r.op === 'put').map(r => r.tool.slice(6))}})); } catch (e) {} }
 
 // ------------------------------------------------------------------ signals: what the task looks like, from the page
+const INTENTS = (ROWS.intents || [{intent: 'ask_share', pattern: '\\b(share|present|presentation|send|email|slide|slides|deck|meeting|demo|briefing|handout)\\b'}]).map(r => { try { return {intent: r.intent, re: new RegExp(r.pattern, 'i')}; } catch (e) { return null; } }).filter(Boolean);
+const taskUses = () => { const out = {}; Object.entries(S.taskUses).forEach(([t, u]) => { const su = S.uses[t]; if (su && su.bar) out[t] = Object.assign({}, u, {bar: Math.min(u.bar || 0, su.bar)}); }); return out; };
 function signals(){
   const TD = typeof TIME_DIMS !== 'undefined' ? TIME_DIMS : ['year', 'month', 'paid_month'], F = typeof FB !== 'undefined' ? FB : {};
   const nm = id => (F[id] && (F[id].caption || F[id].name)) || id;
   const time = state.rows.filter(d => TD.includes(d)), cat = state.rows.filter(d => !TD.includes(d)), ratio = state.vals.filter(v => F[v] && F[v].datatype === 'ratio');
+  const Q = window.__lastQ;
+  const catVals = (cat.length && Q && Array.isArray(Q.rows) && Array.isArray(Q.dims))
+    ? Math.max(0, ...cat.map(d => { const i = Q.dims.indexOf(d); return i < 0 ? 0 : new Set(Q.rows.map(r => r.kv && r.kv[i]).filter(v => v != null)).size; }))
+    : 0;
   const foot = $('#foot'), held = foot && /Held chains at/.test(foot.textContent) ? 1 : 0;
-  const used = Object.entries(S.uses), n = k => used.reduce((a, [, u]) => a + (u[k] || 0), 0);
+  const used = Object.entries(S.uses), tUsed = Object.entries(taskUses()), n = k => used.reduce((a, [, u]) => a + (u[k] || 0), 0);
   const foldable = ROWS.placements.filter(p => p.workspace === 'focus').map(p => p.tool);
-  const share = S.asks.filter(a => /\b(share|present|show|send|email|slide|deck|meeting|demo)\b/i.test(a));
+  const shareRes = INTENTS.filter(x => x.intent === 'ask_share').map(x => x.re);
+  const share = S.taskAsks.filter(a => shareRes.some(re => re.test(a)));
   const rows = [
     {signal: 'time', value: time.length, from: time.length ? 'on by: ' + time.map(nm).join(', ') : 'no date on by'},
     {signal: 'category', value: cat.length, from: cat.length ? 'on by: ' + cat.map(nm).join(', ') : 'no category on by'},
+    {signal: 'cat_values', value: catVals, from: catVals ? catVals + ' distinct values on ' + cat.map(nm).join(', ') : 'no plotted category values'},
     {signal: 'measures', value: state.vals.length, from: 'on Show: ' + (state.vals.map(nm).join(', ') || 'nothing')},
     {signal: 'ratio', value: ratio.length, from: ratio.length ? 'on Show: ' + ratio.map(nm).join(', ') : 'no ratio on Show'},
     {signal: 'held', value: held, from: held ? 'the receipt under the view lists held chains' : 'no held chains listed'},
     {signal: 'viz', value: state.viz, from: 'the chart type'},
     {signal: 'uses', value: n('home') + n('strip') + n('bar'), from: 'tools you have run in this session'},
-    {signal: 'used_from_bar', value: Math.max(0, ...used.map(([, u]) => u.bar || 0)), from: used.filter(([, u]) => (u.bar || 0) >= 2).map(([t]) => TOOLS[t].title).join(', ') || 'nothing run twice from the Tools bar'},
+    {signal: 'used_from_bar', value: Math.max(0, ...tUsed.map(([, u]) => u.bar || 0)), from: tUsed.filter(([, u]) => (u.bar || 0) >= 2).map(([t]) => TOOLS[t].title).join(', ') || 'nothing run twice from the Tools bar in this task'},
     {signal: 'untouched', value: foldable.filter(t => !S.uses[t]).length, from: 'tools the Focus workspace folds that you have not run'},
     {signal: 'ask_share', value: share.length, from: share.length ? 'you asked: “' + share[share.length - 1] + '”' : 'no ask about sharing'},
     {signal: 'workspace', value: S.ws, from: 'the workspace you are in'},
@@ -219,28 +228,46 @@ const names = ch => ch.map(c => TOOLS[c.tool] ? TOOLS[c.tool].title : c.tool).jo
 // ------------------------------------------------------------------ the rule engine: rows in, one proposal out
 function think(){
   if (S.level === 'off' || !covered() || resting.busy()) return null;
-  const V = signals(), L = live(), strip = onStrip(L);
+  const V = signals(), L = live(), strip = onStrip(L), tu = taskUses();
   const byRule = {}; ROWS.rules.forEach(r => byRule[r.rule] = r);
-  // 1. copies whose reason is gone leave (never yours)
+  // 1. copies and proposed kit panels whose reason is gone leave (never yours)
   const gone = strip.filter(r => r.origin === 'proposed' && r.rule && byRule[r.rule] && byRule[r.rule].tools !== '@used' && (!inTab(byRule[r.rule]) || !inKit(byRule[r.rule]) || !holds(byRule[r.rule].when, V)));
-  if (gone.length){ const rule = ROWS.rules.find(r => r.op === 'remove'); const res = propose({rule: rule.rule, reason: rule.reason, signals: [...new Set(gone.flatMap(g => cites(byRule[g.rule].when)))], changes: gone.slice(0, STEADY).map(g => ({op: 'remove', tool: g.tool}))}, 'rule'); if (res.ok) return res; }
+  const deadStrip = strip.filter(r => r.origin === 'proposed' && !gone.includes(r) && (!home(r.tool) || (r.rule && byRule[r.rule] && byRule[r.rule].tools === '@used' && ((tu[r.tool] || {}).bar || 0) < 2)));
+  const gonePanels = L.filter(r => { if (r.place !== SURF || r.op !== 'put' || r.origin !== 'proposed' || !r.rule) return false; const rr = byRule[r.rule]; return !!rr && (!holds(rr.when, V) || !inTab(rr) || !inKit(rr)); });
+  const goneAll = gone.concat(deadStrip).map(g => ({op: 'remove', tool: g.tool, rule: g.rule})).concat(gonePanels.map(g => ({op: 'hide', tool: g.tool, rule: g.rule})));
+  if (goneAll.length){
+    const rule = ROWS.rules.find(r => r.op === 'remove');
+    const sigs = [...new Set(goneAll.flatMap(g => g.rule && byRule[g.rule] ? cites(byRule[g.rule].when) : ['always']))];
+    const res = propose({rule: rule.rule, reason: rule.reason, signals: sigs.length ? sigs : ['always'], changes: goneAll.slice(0, STEADY).map(g => ({op: g.op, tool: g.tool}))}, 'rule');
+    if (res.ok){ resting.follow(); return res; }
+  }
   // 2. copies the task calls for: only tools whose home is not showing, that exist for this chart, that you have not sent away
+  const blocked = (t, pl) => { const r = at(t, pl, L); return !!r && (r.op === 'put' || r.origin === 'you'); };
   const want = [];
   ROWS.rules.filter(r => r.op === 'add' && ((inTab(r) && (state.tab !== 'build' || inKit(r))) || r.tools === '@used') && holds(r.when, V)).forEach(r => {
-    const tools = r.tools === '@used' ? Object.entries(S.uses).filter(([, u]) => (u.bar || 0) >= 2).map(([t]) => t) : r.tools.split('|');
-    tools.forEach(t => { if (TOOLS[t] && TOOLS[t].kind !== 'panel' && inTab(TOOLS[t]) && (folded(t, L) || far(t)) && home(t) && !at(t, STRIP.place, L) && !want.some(w => w.tool === t)) want.push({tool: t, rule: r, op: 'add'}); });
+    const tools = r.tools === '@used' ? Object.entries(tu).filter(([, u]) => (u.bar || 0) >= 2).map(([t]) => t) : r.tools.split('|');
+    tools.forEach(t => { if (TOOLS[t] && TOOLS[t].kind !== 'panel' && inTab(TOOLS[t]) && (folded(t, L) || far(t)) && home(t) && !blocked(t, STRIP.place) && !want.some(w => w.tool === t)) want.push({tool: t, rule: r, op: 'add'}); });
   });
   // a kit's rule may also bring one of its panels to the surface
-  ROWS.rules.filter(r => r.op === 'show' && inTab(r) && inKit(r) && holds(r.when, V)).forEach(r => r.tools.split('|').forEach(t => { const id = 'panel:' + t; if (TOOLS[id] && !at(id, SURF, L) && !want.some(w => w.tool === id)) want.push({tool: id, rule: r, op: 'show'}); }));
+  ROWS.rules.filter(r => r.op === 'show' && inTab(r) && inKit(r) && holds(r.when, V)).forEach(r => r.tools.split('|').forEach(t => { const id = 'panel:' + t; if (TOOLS[id] && !blocked(id, SURF) && !want.some(w => w.tool === id)) want.push({tool: id, rule: r, op: 'show'}); }));
   want.sort((a, b) => (+b.rule.weight || 0) - (+a.rule.weight || 0));
   let room = CAP - strip.length; const take = want.filter(w => w.op === 'show' || room-- > 0).slice(0, STEADY);
+  if (!take.length && room <= 0 && S.level === 'suggest'){
+    const topAdd = want.find(w => w.op === 'add');
+    const prop = strip.filter(r => r.origin === 'proposed').map(r => ({r, w: r.rule && byRule[r.rule] ? (+byRule[r.rule].weight || 0) : 0})).sort((a, b) => a.w - b.w);
+    if (topAdd && prop.length && (+topAdd.rule.weight || 0) > prop[0].w){
+      const rule = ROWS.rules.find(r => r.op === 'remove');
+      const res = propose({rule: rule.rule, reason: `Making room for ${TOOLS[topAdd.tool].title} (${topAdd.rule.reason})`, signals: cites(topAdd.rule.when), changes: [{op: 'remove', tool: prop[0].r.tool}]}, 'rule');
+      if (res.ok){ resting.follow(); return res; }
+    }
+  }
   if (take.length){
     // one proposal per rule keeps each reason true to its copies
     const rule = take[0].rule, mine = take.filter(w => w.rule === rule);
     const p = {rule: rule.rule, reason: rule.reason, signals: cites(rule.when), changes: mine.map(w => ({op: w.op, tool: w.tool, rule: rule.rule}))};
     if (S.level === 'ask'){ if (!S.pending && !S.cardOff[rule.rule]) card(p, 'rule'); return null; }
     const res = propose(p, 'rule');
-    if (take.length > mine.length) resting.soon();
+    if (take.length > mine.length || want.length > mine.length) resting.follow();
     return res;
   }
   // 3. a change to homes is only ever offered on a card
@@ -250,17 +277,18 @@ function think(){
 }
 // rest points: nothing is proposed under a moving hand, an open menu, typing, or the AI's own build
 const resting = {
-  h: 0, down: false, wait: +q.get('adaptrest') || 900,   // ?adaptrest=ms: how long a rest is (recorders and checks set it)
+  h: 0, down: false, wait: +q.get('adaptrest') || 900, chain: 45,   // ?adaptrest=ms: how long a rest is (recorders and checks set it)
   busy: () => resting.down || (typeof AG !== 'undefined' && AG.running) || !!document.querySelector('#ctxmenu:not([hidden]), #cmdk.on, .dragging') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') && document.activeElement.type !== 'checkbox' && document.activeElement.id !== 'adq',
-  soon: () => { clearTimeout(resting.h); resting.h = setTimeout(() => { if (resting.busy()) resting.soon(); else { const r = think(); if (!r && covered() && state.tab !== 'build') paintStrip(); } }, resting.wait); }
+  soon: () => { clearTimeout(resting.h); resting.h = setTimeout(() => { if (resting.busy()) resting.soon(); else { const r = think(); if (!r && covered() && state.tab !== 'build') paintStrip(); } }, resting.wait); },
+  follow: () => { if (resting.wait >= 1e5) return; clearTimeout(resting.h); resting.h = setTimeout(() => { if (resting.busy()) resting.soon(); else { const r = think(); if (!r && covered() && state.tab !== 'build') paintStrip(); } }, Math.min(resting.wait, resting.chain)); }
 };
 document.addEventListener('pointerdown', () => { resting.down = true; }, true);
 document.addEventListener('pointerup', () => { resting.down = false; resting.soon(); }, true);
 document.addEventListener('keyup', () => resting.soon(), true);
 
 // ------------------------------------------------------------------ uses: which tools you run, and from where
-function used(tool, from){ const u = S.uses[tool] = S.uses[tool] || {}; u[from] = (u[from] || 0) + 1; S.tried[tool] = 1; persist(); }
-const hit = e => { if (S.from) return; if (!e.isTrusted) return; const t = ROWS.tools.find(t => { try { return !t.kit && e.target.closest && e.target.closest(t.selector); } catch (x) { return false; } }); if (t && (e.type === 'change') === (t.kind === 'select')) used(t.tool, 'home'); };
+function used(tool, from){ const u = S.uses[tool] = S.uses[tool] || {}; u[from] = (u[from] || 0) + 1; const tu = S.taskUses[tool] = S.taskUses[tool] || {}; tu[from] = (tu[from] || 0) + 1; S.tried[tool] = 1; persist(); }
+const hit = e => { if (e.type === 'click' && e.target.closest && e.target.closest('#clear')) resetTask(); if (S.from) return; if (!e.isTrusted) return; const t = ROWS.tools.find(t => { try { return !t.kit && e.target.closest && e.target.closest(t.selector); } catch (x) { return false; } }); if (t && (e.type === 'change') === (t.kind === 'select')) used(t.tool, 'home'); };
 document.addEventListener('click', hit, true); document.addEventListener('change', hit, true);
 function run(tool, from, value){
   const t = TOOLS[tool], h = home(tool); if (!h){ say(`${t.title} is not offered for this view`); play('refuse'); return false; }
@@ -325,7 +353,7 @@ const liveEl = document.createElement('div'); liveEl.id = 'adlive'; liveEl.setAt
 const cardEl = document.createElement('div'); cardEl.id = 'adcard'; cardEl.hidden = true; cardEl.setAttribute('role', 'group'); cardEl.setAttribute('aria-label', 'A suggested change to the workspace');
 body.append(tab, bar, cardEl, liveEl);
 function live$(t){ liveEl.textContent = ''; setTimeout(() => { liveEl.textContent = t; }, 30); S.said = t; }
-function announce(rec){ const adds = rec.changes.filter(c => c.op === 'add'), rem = rec.changes.filter(c => c.op === 'remove'), sh = rec.changes.filter(c => c.op === 'show'); if (rec.who === 'you') return; const t = (sh.length ? `Opened ${names(sh)}. ` : '') + (adds.length ? `${STRIP.title}: added ${names(adds)}. ` : '') + (rem.length ? `Took ${names(rem)} off the strip. ` : '') + rec.reason + '.'; live$(t); if (adds.length || sh.length) play('snap', strip); else play('unsnap', strip); }
+function announce(rec){ const adds = rec.changes.filter(c => c.op === 'add'), rem = rec.changes.filter(c => c.op === 'remove'), sh = rec.changes.filter(c => c.op === 'show'), hd = rec.changes.filter(c => c.op === 'hide'); if (rec.who === 'you') return; const t = (sh.length ? `Opened ${names(sh)}. ` : '') + (hd.length ? `Closed ${names(hd)}. ` : '') + (adds.length ? `${STRIP.title}: added ${names(adds)}. ` : '') + (rem.length ? `Took ${names(rem)} off the strip. ` : '') + rec.reason + '.'; live$(t); if (adds.length || sh.length) play('snap', strip); else play('unsnap', strip); }
 // canvas.js draws on top of the strip and the bar each time they are painted
 const AFTER = []; function after(what){ AFTER.forEach(f => { try { f(what); } catch (e) {} }); }
 function tablet(rows, cols){ return rows.length ? `<table><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${rows.map(r => `<tr>${cols.map(c => `<td>${esc(typeof r[c] === 'object' && r[c] ? JSON.stringify(r[c]) : r[c] == null ? '' : r[c])}</td>`).join('')}</tr>`).join('')}</table>` : '<p class="adabout">No rows yet.</p>'; }
@@ -477,14 +505,15 @@ document.addEventListener('keydown', e => {
 });
 
 // ------------------------------------------------------------------ hooks into the page
-const baseBuild = renderBuild; renderBuild = function(){ const r = baseBuild.apply(this, arguments); try { paint(); resting.soon(); } catch (e) {} return r; };
+document.addEventListener('adapt:source', () => { resetTask(); resting.soon(); });
+const baseBuild = renderBuild; renderBuild = function(){ const r = baseBuild.apply(this, arguments); try { const empty = !state.rows.length && !state.vals.length; if (empty && S.hadView) resetTask(); if (!empty) S.hadView = true; paint(); resting.soon(); } catch (e) {} return r; };
 const baseAll = renderAll; renderAll = function(){ const r = baseAll.apply(this, arguments); try { body.classList.toggle('on-build', state.tab === 'build'); body.classList.toggle('on-adapt', covered()); if (state.tab !== 'build'){ cardEl.hidden = true; if (covered()){ paint(); resting.soon(); } } else if (S.pending) cardEl.hidden = false; } catch (e) {} return r; };
-if (typeof runAgent === 'function'){ const baseAgent = runAgent; runAgent = function(ask, replay){ if (ask && !replay){ S.asks.push(String(ask)); resting.soon(); } return baseAgent.apply(this, arguments); }; }
+if (typeof runAgent === 'function'){ const baseAgent = runAgent; runAgent = function(ask, replay){ if (ask && !replay){ S.asks.push(String(ask)); S.taskAsks.push(String(ask)); resting.soon(); } return baseAgent.apply(this, arguments); }; }
 
 // for recorders and checks: put asks and uses in as if they had happened, so a take is the same every time
-function seed(o){ (o && o.asks || []).forEach(a => S.asks.push(String(a))); Object.entries(o && o.uses || {}).forEach(([t, u]) => { if (TOOLS[t]){ S.uses[t] = Object.assign(S.uses[t] || {}, u); S.tried[t] = 1; } }); resting.soon(); return signals(); }
+function seed(o){ (o && o.asks || []).forEach(a => { S.asks.push(String(a)); S.taskAsks.push(String(a)); }); Object.entries(o && o.uses || {}).forEach(([t, u]) => { if (TOOLS[t]){ S.uses[t] = Object.assign(S.uses[t] || {}, u); S.taskUses[t] = Object.assign(S.taskUses[t] || {}, u); S.tried[t] = 1; } }); resting.soon(); return signals(); }
 function setPres(fam, v){ const r = ROWS.presentations.find(p => p.family === fam && p.presentation === v); if (!r) return false; S.pres[fam] = v; persist(); paint(); live$(`${fam === 'toolsbar' ? 'Tools bar' : 'Tool buttons'}: ${r.title}`); return true; }
-window.ADAPT = {TABS, listed, far, after: f => { AFTER.push(f); }, pres: setPres, at, home, copy, names, say: live$, paint, kit, place, shown, seed, workspace: ws => ws ? setWorkspace(ws) : S.ws, rest: () => resting.soon(), S, ROWS, TOOLS, live, depth, floorOf, folded, check, propose, undo, reset, think, signals, setWorkspace, open, run, addPanel, showPanel, resting,
+window.ADAPT = {TABS, listed, far, after: f => { AFTER.push(f); }, pres: setPres, at, home, copy, names, say: live$, paint, kit, place, shown, seed, resetTask, workspace: ws => ws ? setWorkspace(ws) : S.ws, rest: () => resting.soon(), S, ROWS, TOOLS, live, depth, floorOf, folded, check, propose, undo, reset, think, signals, setWorkspace, open, run, addPanel, showPanel, resting,
   onStrip: () => onStrip().map(r => r.tool), sig: () => sig(live()), level: v => { if (v){ S.level = v; persist(); } return S.level; }};
 foldSheet(); body.classList.toggle('addock', S.dock); if (S.dock) S.open = true;
 try { paint(); if (S.ws !== 'classic') redraw(); resting.soon(); } catch (e) {}

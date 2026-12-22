@@ -1,6 +1,6 @@
 rule,when,op,tools,place,reason,weight,tab
 R-TIME,time>=1,add,calc|compare,strip,"A date is on by, so change over time and the same question at another cutoff apply",3,
-R-RANK,category>=1 & time=0,add,topn,strip,"A category is on by with no date, so Top N keeps a long list readable",3,
+R-RANK,category>=1 & time=0 & cat_values>=6,add,topn,strip,"A long category (6+ values) is on by with no date, so Top N keeps it readable",3,
 R-RATIO,ratio>=1,add,wiring,strip,"A ratio is on Show, and the wiring lines show which tables serve its numerator and its denominator",2,
 R-HELD,held>=1 & measures>=1,add,sources,strip,"Held chains touch this number, and sources in wiring shows which payer they come from",1,
 R-ASK-SHARE,ask_share>=1,add,replay,strip,"You asked to present or share, and the replay draws the chart in front of people",2,

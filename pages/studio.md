@@ -59,6 +59,7 @@
 | [DERPYBase Studio](../docs/24-studio-in-depth.md) | Fields, Build, dashboards, the pipeline and the architecture over one semantic layer |  |
 | [The viz kit](../semantic-layer/ux/viz/) | The default viewer's charts: every semantic-layer element is itself a viz, and Studio, Selves and team views draw with it | [Core](core.md) |
 | [Semantic layer engine](../docs/12-the-semantic-layer.md) | Planner, relationships, transposing and result states: every architecture joined by keys, no cubes | [Core](core.md), [Enterprise](enterprise.md) |
+| [The definition asks](../modules/definition-asks/README.md) | When two rules give the same count but name different people, compare the disputed cases and save which rule fits |  |
 | [Adaptive UX](../semantic-layer/ux/adapt/README.md) | A good default workspace that reshapes itself to the task, as rows |  |
 | [The Flows tab](../semantic-layer/ux/flow/README.md) | Map, bubbles, Sankey, alluvial, moving dots and networks from one set of rows |  |
 | [Patient journeys](../docs/27-patient-journeys.md) | The dot-flow viz type: journeys on an abstract care map | [Enterprise](enterprise.md) |

@@ -1,0 +1,9 @@
+id,interaction,what_the_person_does,measured_as,datasets,tools,snappy_ms
+I1,open,Open a four-tile dashboard (map or bar by county/zone/agency, trend by month, top-N table, KPI tiles),first tile drawn and all tiles drawn,gearwell-bonkers|nyc-taxi|nyc-311|medicaid-chaos,studio|duckdb|tableau,1000
+I2,filter,"Pick one value in a filter card (a county, borough or program)",click to every tile redrawn,gearwell-bonkers|nyc-taxi|nyc-311|medicaid-chaos,studio|duckdb|tableau,300
+I3,cross-highlight,Click a mark in one tile and the others highlight its share,click to highlight shown,gearwell-bonkers|nyc-taxi|nyc-311|medicaid-chaos,studio|duckdb|tableau,150
+I4,drill,Drill month into day (or county into member/zone/request) and back,click to drilled tile drawn,gearwell-bonkers|nyc-taxi|nyc-311|medicaid-chaos,studio|duckdb|tableau,500
+I5,swap measure,"Swap the measure (paid to PMPM, fare to trips, count to days open)",swap to every tile redrawn,gearwell-bonkers|nyc-taxi|nyc-311|medicaid-chaos,studio|duckdb|tableau,500
+I6,tooltip,Hover a mark for a tooltip with a small chart inside,hover to tooltip drawn,gearwell-bonkers|nyc-taxi|nyc-311|medicaid-chaos,studio|duckdb|tableau,100
+I7,as-of slider,"Drag an as-of date slider (the authoritative value on that day, held rows shown)",drag frame to redraw (frames per second),gearwell-bonkers|nyc-311|medicaid-chaos,studio|duckdb,50
+I8,refresh,A late file lands; the open dashboard catches up,file landed to every tile current,gearwell-bonkers|medicaid-chaos,studio|duckdb|tableau,2000

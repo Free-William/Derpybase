@@ -509,10 +509,16 @@ class World:
         if c.get("via_ed"):
             lines.append(("0450", c["from"], 1, round(c["allowed"] * 0.06, 2)))
         icu = min(days, rng.randint(1, 3)) if c.get("icu") else 0
+        room_amount = round(c["allowed"] * 0.35, 2)
         if icu:
-            lines.append(("0200", c["from"], icu, round(c["allowed"] * 0.25, 2)))
-        lines.append(("0120" if c.get("reason") != "PSYCH" else "0114", c["from"], max(1, days - icu),
-                      round(c["allowed"] * 0.35, 2)))
+            amount = round(c["allowed"] * 0.25, 2)
+            if icu == days:
+                # Keep both rounded payment shares on the only bed line.
+                amount = round(amount + room_amount, 2)
+            lines.append(("0200", c["from"], icu, amount))
+        if days > icu:
+            room = "0114" if c.get("reason") == "PSYCH" else "0120"
+            lines.append((room, c["from"], days - icu, room_amount))
         lines.append(("0250", c["from"], 1, round(c["allowed"] * 0.12, 2)))
         lines.append(("0300", c["from"], 1, round(c["allowed"] * 0.08, 2)))
         if rng.random() < 0.5:
@@ -706,7 +712,7 @@ class World:
         base = {"mid": m["mid"], "fac": snf["fac_id"]}
         adl = min(28, max(0, int(rng.gauss(17 + 3 * (m["frail"] > 0), 5))))
         bims = min(15, max(0, int(rng.gauss(6 if "DEM" in m["conds"] else 12, 3))))
-        self.mds.append(dict(base, a0310a="99", a0310b="01", a0310f="99", target=a + dt.timedelta(days=4),
+        self.mds.append(dict(base, a0310a="99", a0310b="01", a0310f="99", target=min(b, a + dt.timedelta(days=4)),
                              adl=adl, bims=bims, phq=rng.randint(0, 18), falls=int(rng.random() < 0.2),
                              ulcer_stage=rng.choice([0, 0, 0, 0, 2, 3, 4]) if "ULCER" in m["conds"] else 0,
                              wt_loss=int("MALN" in m["conds"] and rng.random() < 0.6)))

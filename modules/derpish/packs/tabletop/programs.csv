@@ -3,3 +3,5 @@ is a six,games/tabletop/rules,die,answer,whether {1} is a six,One die shows the 
 is middling,games/tabletop/rules,die,answer,whether {1} is middling,"One die shows a 4 or a 5: it works, but with a cost.",Blades in the Dark SRD action roll
 action roll,games/tabletop/rules,dice,answer,how {1} turns out,"Read a roll by its best dice: two sixes are a critical, one six a full success, a 4 or 5 a partial success, and anything else a bad outcome.",Blades in the Dark SRD action roll
 is scored,games/tabletop/in character,plan,answer,whether {1} is scored,"A plan sent in character is scored; a journal is kept but never scored, and a pass costs nothing.",modules/tabletop ruling R2 and check C9
+is a valid die,games/tabletop/rules,die,answer,whether {1} is a valid die,One die shows a whole face from 1 to 6.,B35 pack gaps
+is a valid pool,games/tabletop/rules,dice,answer,whether {1} is a valid pool,A dice pool has at least one die and every die is a whole face from 1 to 6.,B35 pack gaps

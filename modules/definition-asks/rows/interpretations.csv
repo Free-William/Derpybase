@@ -1,0 +1,9 @@
+ask_id,rule_id,label,grain,comparison,threshold,consecutive_only,layer_filter,exclude_weekends,arrived_rev,origin,plain_english
+came-twice-may,exact_visits,Exactly two visits,visits,exactly,2,0,register,0,1,EX-132,"Count distinct visits in May 2026; include guests with exactly 2."
+came-twice-may,at_least_visits,At least two visits,visits,at_least,2,0,register,0,1,EX-132,"Count distinct visits in May 2026; include guests with 2 or more."
+came-twice-may,exact_days,Exactly two distinct days,days,exactly,2,0,register,0,1,EX-132,"Count distinct calendar days in May 2026; include guests with exactly 2."
+came-twice-may,at_least_days,At least two distinct days,days,at_least,2,0,register,0,1,EX-132,"Count distinct calendar days in May 2026; include guests with 2 or more."
+came-twice-may,exact_consecutive_days,Exactly two consecutive days,days,exactly,2,1,register,0,2,Who counts row 12,"Count distinct calendar days in May 2026; include guests with exactly 2 back-to-back days."
+plan-gold-renewals,published_layer,Published cohort,visits,at_least,1,0,published,0,1,EX-133,"Include policies marked renewing in the Published layer."
+plan-gold-renewals,revised_layer,Revised cohort,visits,at_least,1,0,revised,0,1,EX-133,"Include policies marked renewing in the Revised layer."
+plan-gold-renewals,revised_with_grace,Revised + Grace cohort,visits,at_least,1,0,grace,0,2,EX-133 rerun,"Include policies marked renewing in Revised plus the late-May Grace window."

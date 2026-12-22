@@ -10,6 +10,7 @@ import order as O
 CUES = O.load("cues.csv")
 CUE_RE = re.compile(r"\b(%s)\b|,|;" % "|".join(sorted((re.escape(c["cue"]) for c in CUES), key=len, reverse=True)), re.I)
 KIND = {c["cue"]: c["kind"] for c in CUES}
+STRICT = os.environ.get("CUES_ONLY") == "1"   # only pairs a cue word gives; no text-order guesses (so a miss asks)
 
 
 def pairs_for(text, events):
@@ -48,15 +49,15 @@ def pairs_for(text, events):
         base = si * 10
         for es in ev:   # inside one piece, events keep the order they are said in
             for a, b in itertools.combinations(es, 2):
-                if a not in order_seen and b not in order_seen:
+                if a not in order_seen and b not in order_seen and not STRICT:
                     put(a, b, base)
         # default: pieces follow text order within a sentence, and sentences follow each other (lowest priority)
-        for i, j in itertools.combinations(range(len(segs)), 2):
+        for i, j in (itertools.combinations(range(len(segs)), 2) if not STRICT else []):
             for a in ev[i]:
                 for b in ev[j]:
                     if a not in ev[j] and b not in ev[i]:
                         put(a, b, base)
-        for a in prev_events:
+        for a in (prev_events if not STRICT else []):
             for b in allev:
                 if b not in prev_events:
                     put(a, b, base - 5)
@@ -109,7 +110,7 @@ def pairs_for(text, events):
         if any(k == "together" for k in kinds):
             pass
         prev_events = allev or prev_events
-        order_seen += [e for e in allev if e not in order_seen]
+        order_seen += [e for e in dict.fromkeys(allev) if e not in order_seen]
     for a, b in parallel:
         pairs.pop((a, b), None)
     return [e for e in order_seen], pairs, set(parallel), said
@@ -132,9 +133,9 @@ if __name__ == "__main__":
     out = []
     for tid, t in T.items():
         r1 = as_rows(*pairs_for(t["ask"], E[tid]))
-        r2 = as_rows(*pairs_for(t["ask"] + " " + t["followup"], E[tid]))
+        r2 = as_rows(*pairs_for(t["ask"].rstrip(" .") + ". " + t["followup"], E[tid]))
         out.append({"task": tid, "model": "rules (cues.csv)", "reply1": r1, "reply2": r2})
     os.makedirs("runs", exist_ok=True)
-    with open("runs/rules%s.jsonl" % ("-" + O.SET if O.SET else ""), "w") as f:
+    with open("runs/rules%s%s.jsonl" % ("-strict" if STRICT else "", "-" + O.SET if O.SET else ""), "w") as f:
         for o in out:
             f.write(json.dumps(o) + "\n")

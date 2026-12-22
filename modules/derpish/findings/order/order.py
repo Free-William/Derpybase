@@ -290,9 +290,14 @@ def task_rows():
 # ---------- pairs mode: the model only says which comes first; rows and order are built by code ----------
 def pairs_prompt(task, events, text):
     names = ", ".join(e["event"] for e in events)
-    return ("Steps: %s.\nRequest: %s\n\nFor every two steps whose order the request decides, write one line "
-            "\"A before B\". For two steps the request says happen at the same time, write \"A with B\". "
-            "Use only the step names above. Lines only." % (names, text))
+    if os.environ.get("PAIRS_PROMPT", "v2") == "v1":   # v1: Qwen 1.7B echoed "A before B" back literally
+        return ("Steps: %s.\nRequest: %s\n\nFor every two steps whose order the request decides, write one line "
+                "\"A before B\". For two steps the request says happen at the same time, write \"A with B\". "
+                "Use only the step names above. Lines only." % (names, text))
+    return ("Example. Steps: ship, pack, label. Request: Ship it once it is packed, and label it while you pack.\n"
+            "Lines:\npack before ship\nlabel with pack\n\n"
+            "Now yours. Steps: %s.\nRequest: %s\nLines (one per pair the request orders; use only these step names):"
+            % (names, text))
 
 
 def pairs_to_rows(reply, events):
@@ -387,13 +392,18 @@ def score_run(path, repair=False):
 def summary(rows):
     by = collections.defaultdict(lambda: [0, 0])
     tasks = collections.defaultdict(lambda: True)
+    form = collections.Counter()
     for r in rows:
-        by[r["turn"]][0] += r["ok"] == "yes"; by[r["turn"]][1] += 1
+        if re.search(r" (before|apart|who) ", r["rule"]):
+            by[r["turn"]][0] += r["ok"] == "yes"; by[r["turn"]][1] += 1
+        elif r["ok"] == "no":
+            form[r["turn"]] += 1
         tasks[(r["task"], r["turn"])] &= r["ok"] == "yes"
     s = {}
     for turn in ("1", "2"):
         ok, n = by[turn]
-        s["turn %s rules" % turn] = "%d/%d" % (ok, n)
+        s["turn %s order rules kept" % turn] = "%d/%d" % (ok, n)
+        s["turn %s form slips" % turn] = form[turn]
         tt = [v for (t, tu), v in tasks.items() if tu == turn]
         s["turn %s tasks fully right" % turn] = "%d/%d" % (sum(tt), len(tt))
     s["kinds"] = dict(collections.Counter(r["kind"] for r in rows if r["ok"] == "no").most_common())

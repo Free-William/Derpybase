@@ -226,7 +226,10 @@ class World:
                                                          rng.randint(0, self.n_months - 6)],
                      "end": None}
                 if rng.random() < 0.12:
-                    c["end"] = self.months[rng.randint(12, self.n_months - 1)]
+                    # Keep the seeded draw and valid spans stable. An early exit
+                    # becomes a one-month contract, inclusive of the start month.
+                    end = self.months[rng.randint(12, self.n_months - 1)]
+                    c["end"] = max(c["start"], end)
                 self.clinicians.append(c)
         clinics = self.fac_by_kind["CLINIC"]
         for c in self.clinicians:

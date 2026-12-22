@@ -21,3 +21,5 @@ ATTRIB,Gearwell,GWIC_ATTRIBUTION_{ym}.csv,monthly,Member to primary care attribu
 FIN,Facilities via Gearwell finance,GWIC_FAC_FINANCIALS_{ym}.csv,quarterly,Facility operating and financial report for the prior quarter (restatements come later)
 PAYMENTS,Gearwell finance,GWIC_PROVIDER_PAYMENTS_{ym}.csv,monthly,Payments Gearwell made to providers (claims; quality incentives; care coordination fees)
 CARE_MGMT,Gearwell care management,GWIC_CARE_MGMT_{ym}.csv,monthly,Care management contacts and the plan's own risk tier
+IMMUNIZ,County immunization registries via the state,GWIC_IMMUNIZ_{ym}.csv,quarterly,Immunizations reported to public health registries for plan members (flu only here); vaccine codes are real CDC CVX codes
+CHART_REVIEW,Gearwell quality team,GWIC_CHART_REVIEW_{ym}.csv,annual-05,"Each May: results of reviewing medical records for a random sample of members, for last year's screening measure"

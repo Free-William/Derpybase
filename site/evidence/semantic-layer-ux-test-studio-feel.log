@@ -1,239 +1,221 @@
-$ (cd semantic-layer/ux && /usr/local/bin/python3 -m unittest test_pipeline_bridge test_architecture_bridge test_tall_table_bridge test_studio_feel)
+$ (cd semantic-layer/ux && /usr/bin/python3 -m unittest test_pipeline_bridge test_architecture_bridge test_tall_table_bridge test_studio_feel)
 # exit 0
 
-/home/user/derpybase/semantic-layer/ux/../../kernel/derpybase_mini.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fbdedd4ca90>
-  body = [list(r[1:]) for r in rows] + [policy["name"], sorted(policy["auto_approve"])]
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/../../kernel/derpybase_mini.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fbdedd4cd60>
-  body = [list(r[1:]) for r in rows] + [policy["name"], sorted(policy["auto_approve"])]
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/../../kernel/derpybase_mini.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fbdedd4d6c0>
-  body = [list(r[1:]) for r in rows] + [policy["name"], sorted(policy["auto_approve"])]
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/../../kernel/derpybase_mini.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fbdedd4d030>
-  body = [list(r[1:]) for r in rows] + [policy["name"], sorted(policy["auto_approve"])]
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q1.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q2.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q3.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q4.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q4.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q1.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q2.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q3.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q1.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q2.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q3.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q4.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q4.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q1.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q2.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q3.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/bb_eligibility.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/bb_eligibility.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/codes_charge.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/codes_charge.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/codes_dx.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/codes_dx.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/codes_procedure.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/codes_procedure.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q1.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q2.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q3.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q4.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q4.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q1.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q2.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q3.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q1.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q2.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q3.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q4.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q4.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q1.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q2.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q3.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/ec_eligibility.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/ec_eligibility.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q1.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q2.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q3.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q4.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q4.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q1.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q2.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q3.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q1.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q2.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q3.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q4.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q4.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q1.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q2.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q3.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/hw_eligibility.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/hw_eligibility.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/load_manifest.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/load_manifest.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/member_crosswalk.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/member_crosswalk.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/payer_precedence.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/payer_precedence.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/providers.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/providers.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/report_cutoffs.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/report_cutoffs.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/rules.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/rules.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/status_domains.csv'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/work/.sandbox/repos/wake0037/semantic-layer/ux/../../data/stage-a/inputs/status_domains.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-..../home/user/derpybase/semantic-layer/ux/test_pipeline_bridge.py:78: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py' mode='r' encoding='UTF-8'>
+..../work/.sandbox/repos/wake0037/semantic-layer/ux/test_pipeline_bridge.py:78: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_bridge.py' mode='r' encoding='UTF-8'>
   src = open(os.path.join(HERE, "pipeline_bridge.py")).read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-./home/user/derpybase/semantic-layer/ux/../../kernel/derpybase_mini.py:444: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fbdedd4df30>
-  by_key.setdefault((r[2], r[3], r[7]), set()).add((r[4], r[8]))
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/../../kernel/derpybase_mini.py:444: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fbdedd4e110>
-  by_key.setdefault((r[2], r[3], r[7]), set()).add((r[4], r[8]))
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/test_pipeline_bridge.py:121: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/semantic-layer/ux/pipeline_app.html' mode='r' encoding='UTF-8'>
+./work/.sandbox/repos/wake0037/semantic-layer/ux/test_pipeline_bridge.py:121: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_app.html' mode='r' encoding='UTF-8'>
   page = open(os.path.join(HERE, "pipeline_app.html")).read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/test_pipeline_bridge.py:125: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp0i2q11s0/d.json' mode='w' encoding='UTF-8'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/test_pipeline_bridge.py:125: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/site-deps/tmp/tmpjodovhcs/d.json' mode='w' encoding='UTF-8'>
   open(os.path.join(tmp, "d.json"), "w").write(json.dumps(d))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/test_pipeline_bridge.py:126: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp0i2q11s0/gate.js' mode='w' encoding='UTF-8'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/test_pipeline_bridge.py:126: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/site-deps/tmp/tmpjodovhcs/gate.js' mode='w' encoding='UTF-8'>
   open(os.path.join(tmp, "gate.js"), "w").write(gate)
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-./home/user/derpybase/semantic-layer/ux/test_pipeline_bridge.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/semantic-layer/ux/pipeline_app.html' mode='r' encoding='UTF-8'>
+./work/.sandbox/repos/wake0037/semantic-layer/ux/test_pipeline_bridge.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/wake0037/semantic-layer/ux/pipeline_app.html' mode='r' encoding='UTF-8'>
   page = open(os.path.join(HERE, "pipeline_app.html")).read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/test_pipeline_bridge.py:86: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/semantic-layer/ux/app.html' mode='r' encoding='UTF-8'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/test_pipeline_bridge.py:86: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/wake0037/semantic-layer/ux/app.html' mode='r' encoding='UTF-8'>
   app = open(os.path.join(HERE, "app.html")).read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-...................../home/user/derpybase/semantic-layer/ux/test_studio_feel.py:145: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/semantic-layer/ux/app.html' mode='r' encoding='utf-8'>
+...................../work/.sandbox/repos/wake0037/semantic-layer/ux/test_studio_feel.py:145: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/wake0037/semantic-layer/ux/app.html' mode='r' encoding='utf-8'>
   app = open(os.path.join(HERE, "app.html"), encoding="utf-8").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/test_studio_feel.py:148: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/semantic-layer/ux/studio.html' mode='r' encoding='utf-8'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/test_studio_feel.py:148: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/wake0037/semantic-layer/ux/studio.html' mode='r' encoding='utf-8'>
   page = open(self.page, encoding="utf-8").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/test_studio_feel.py:149: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/semantic-layer/ux/feel/feel.js' mode='r' encoding='utf-8'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/test_studio_feel.py:149: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/wake0037/semantic-layer/ux/feel/feel.js' mode='r' encoding='utf-8'>
   self.assertIn(open(os.path.join(FEEL, "feel.js"), encoding="utf-8").read().replace("</script", "<\\/script"), page, "studio.html is stale: run embed.py")
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/test_studio_feel.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/semantic-layer/ux/feel/looks.css' mode='r' encoding='utf-8'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/test_studio_feel.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/wake0037/semantic-layer/ux/feel/looks.css' mode='r' encoding='utf-8'>
   self.assertIn(open(os.path.join(FEEL, "looks.css"), encoding="utf-8").read(), page, "studio.html is stale: run embed.py")
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/test_studio_feel.py:152: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/semantic-layer/ux/feel/toy.js' mode='r' encoding='utf-8'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/test_studio_feel.py:152: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/wake0037/semantic-layer/ux/feel/toy.js' mode='r' encoding='utf-8'>
   self.assertIn(open(os.path.join(FEEL, name), encoding="utf-8").read().replace("</script", "<\\/script"), page, "studio.html is stale: run embed.py")
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/test_studio_feel.py:152: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/semantic-layer/ux/feel/toy.css' mode='r' encoding='utf-8'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/test_studio_feel.py:152: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/wake0037/semantic-layer/ux/feel/toy.css' mode='r' encoding='utf-8'>
   self.assertIn(open(os.path.join(FEEL, name), encoding="utf-8").read().replace("</script", "<\\/script"), page, "studio.html is stale: run embed.py")
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/test_studio_feel.py:154: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/semantic-layer/ux/dash/dash.css' mode='r' encoding='utf-8'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/test_studio_feel.py:154: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/wake0037/semantic-layer/ux/dash/dash.css' mode='r' encoding='utf-8'>
   self.assertIn(open(os.path.join(HERE, *other), encoding="utf-8").read(), page, "%s is not in the page byte for byte" % other[1])
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/test_studio_feel.py:154: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/semantic-layer/ux/flow/flow.css' mode='r' encoding='utf-8'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/test_studio_feel.py:154: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/wake0037/semantic-layer/ux/flow/flow.css' mode='r' encoding='utf-8'>
   self.assertIn(open(os.path.join(HERE, *other), encoding="utf-8").read(), page, "%s is not in the page byte for byte" % other[1])
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/test_studio_feel.py:154: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/semantic-layer/ux/snap/snap.css' mode='r' encoding='utf-8'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/test_studio_feel.py:154: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/wake0037/semantic-layer/ux/snap/snap.css' mode='r' encoding='utf-8'>
   self.assertIn(open(os.path.join(HERE, *other), encoding="utf-8").read(), page, "%s is not in the page byte for byte" % other[1])
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/test_studio_feel.py:154: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/semantic-layer/ux/viz/viz.css' mode='r' encoding='utf-8'>
+/work/.sandbox/repos/wake0037/semantic-layer/ux/test_studio_feel.py:154: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/wake0037/semantic-layer/ux/viz/viz.css' mode='r' encoding='utf-8'>
   self.assertIn(open(os.path.join(HERE, *other), encoding="utf-8").read(), page, "%s is not in the page byte for byte" % other[1])
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 .............
 ----------------------------------------------------------------------
-Ran 40 tests in 1117.586s
+Ran 40 tests in 1389.350s
 
 OK

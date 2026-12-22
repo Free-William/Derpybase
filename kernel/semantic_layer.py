@@ -597,6 +597,9 @@ def _answer_filter(f, row):
     values = value if op in ("between", "in") else [value]
     if not isinstance(values, list) or not values or (op == "between" and len(values) != 2):
         raise ValueError
+    level = f["transform"]
+    if level == "none" and f["source_attr"] == "@month":
+        level = "month"
     numeric = f["datatype"] in ("decimal", "integer")
     for v in values:
         if numeric:
@@ -606,13 +609,17 @@ def _answer_filter(f, row):
                 raise ValueError
         elif not isinstance(v, str):
             raise ValueError
-        elif f["transform"] == "month":
+        elif level in ("year", "quarter"):
+            pattern = r"[0-9]{4}-Q[1-4]" if level == "quarter" else r"[0-9]{4}"
+            if not re.fullmatch(pattern, v) or v.startswith("0000"):
+                raise ValueError
+        elif level == "month":
             if date.fromisoformat(v + "-01").isoformat()[:7] != v:
                 raise ValueError
-        elif f["datatype"] == "date" or f["transform"] == "day":
+        elif level in ("day", "week") or f["datatype"] == "date":
             if date.fromisoformat(v).isoformat() != v:
                 raise ValueError
-        elif op not in ("=", "in") and f["transform"] not in ("year", "quarter", "week"):
+        elif op not in ("=", "in"):
             raise ValueError
     if op == "between" and values[0] > values[1]:
         raise ValueError
@@ -626,9 +633,10 @@ def _predicate(column, i, spec, args):
         key = "f%d_%d" % (i, j)
         args[key] = value
         params.append(":" + key)
-    if numeric:
-        # Missing/held labels must never cast to zero.
-        column = """CASE WHEN %s NOT LIKE '(%%' THEN CAST(%s AS NUMERIC) END""" % (column, column)
+    if numeric or op not in ("=", "in"):
+        # Display labels have no calendar position and must never cast to zero.
+        operand = "CAST(%s AS NUMERIC)" % column if numeric else column
+        column = "CASE WHEN %s NOT LIKE '(%%' THEN %s END" % (column, operand)
     rhs = ("(" + ", ".join(params) + ")" if op == "in" else " AND ".join(params))
     return "%s %s %s" % (column, op, rhs)
 

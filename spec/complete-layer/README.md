@@ -34,7 +34,7 @@ Each one is generated from the tall table and witnessed against it, so adding on
 
 <!-- complete-layer:architectures:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
-24 architectures: 17 built, 1 partly built, 6 gaps.
+25 architectures: 17 built, 1 partly built, 7 gaps.
 
 | Architecture | How it fits | Status | Key sets work with it | Shown by | Still missing |
 |---|---|---|---|---|---|
@@ -62,6 +62,7 @@ Each one is generated from the tall table and witnessed against it, so adding on
 | Data vault (hubs, links, satellites) |  | gap | yes |  | The tall store is close to satellites with relationship rows as links; no generator emits hub, link and satellite tables |
 | External surface (S5) |  | gap | yes |  | lives_in is read in the model but no surface answers from an outside engine |
 | Vector or embedding surface |  | gap | na |  | No embedding surface; would serve similarity atoms in key sets, never an aggregate |
+| Factless coverage and event facts | Generate distinct eligible entity-day keys and matching activity keys from S0 under the same audience and attribute filter. Anti-join for eligible days without activity (Codex BEAST). | gap | yes |  | No coverage-minus-activity generator or witness that catches duplicate events and excludes ineligible days |
 <!-- complete-layer:architectures:end -->
 
 ## Change it

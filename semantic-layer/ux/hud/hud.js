@@ -49,6 +49,7 @@
   }
   function sound() { var v = VARS['sound/' + st.pick.sound] || {}; if (window.FEEL && FEEL.setPack) FEEL.setPack(v.pack || ''); }
   function changed(what, quiet) {
+    keep = true;   /* a ?hud= link alone is never saved; the first change you make there is */
     st.preset = matching(); save(); reapply();
     if (what.base) { var p = PRE[st.preset]; if (p && host.base) host.base(p.base); }
     if (what.sound) sound();

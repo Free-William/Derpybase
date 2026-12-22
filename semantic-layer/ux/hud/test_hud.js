@@ -73,6 +73,8 @@ const ok = (c, what) => { n++; if (c) console.log('ok   ' + what); else { fails+
   ok(await p.evaluate(() => HUD.state().preset === 'party'), 'the chosen loadout survives a reload');
   await go('?ds=world&viz=bar&hud=terminal');
   ok(await p.evaluate(() => HUD.state().preset === 'terminal' && JSON.parse(localStorage.getItem('derpy-hud')).preset === 'party'), '?hud=terminal opens in Terminal without overwriting what you saved');
+  await p.evaluate(() => HUD.choose('density', 'roomy')); await go();
+  ok(await p.evaluate(() => HUD.state().pick.color === 'phosphor' && HUD.state().pick.density === 'roomy'), 'a change made while on a ?hud= link is kept: Terminal plus Roomy comes back on reload');
 
   // 11 every loadout: no errors, title text keeps 4.5:1 against the page
   const ids = await p.evaluate(() => HUD.rows.presets.map(x => x.id));

@@ -13,3 +13,6 @@ typecheck.py,"                    if composed is not None and direct is not None
 typecheck.py,"                        out.append((""disagree"", a + ""+"" + b, c, k, composed, direct))","                        out.append((""disagree"", a + ""+"" + b, c, k, composed, ""type date""))","a known disagreement checks the direct output too"
 typecheck.py,"                    composed = M[b].get(v, B[""fallback""] or None)","                    composed = M[b].get(v)","composed disagreements use the second map fallback"
 typecheck.py,"                    direct = M[c].get(k, C[""fallback""] or None)","                    direct = M[c].get(k)","direct disagreements use the direct map fallback"
+typecheck.py,for k in M[a] | M[c]:,for k in M[a]:,direct-only keys exercise the first fallback
+typecheck.py,"v = M[a].get(k, A[""fallback""] or None)",v = M[a].get(k),the first map uses its declared fallback
+typecheck.py,if v is None:,if False:,a missing first result stops composition

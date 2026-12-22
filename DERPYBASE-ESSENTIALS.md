@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-22T18:49Z from commit `0787d47` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-22T19:09Z from commit `d7922d4` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -57,7 +57,7 @@ a8ce0b967199e540388cd3e8106042aad05e8ee9200e3d81d2bf7fd9ea430e51  starters/blind
 addb9cfdcdeaaa5da450ba3d3ff40eb52387379a0793d7566cfc87c7281b8984  starters/report-workshop.md
 1231ff3e52e072db6cbed9293bf591c06c84ea70dfec1422677be576e6f8bca7  starters/invent-your-own.md
 ce6f88d6968f8d0cd1b0085ddcdd035b290b29bc5d4efee799587ad15f244b4c  starters/healthcare-flagship.md
-26884be8537225bf8cc3694b946ca1b25fe5def3584eb1a2713ab65107c9054a  docs/05-glossary.md
+8a97dfee5dab1541c089a2f522efab3979d84807963cc83551ba3b77dee77ffa  docs/05-glossary.md
 155c0be8c5250aaad846f20a1815ae97fd85311d7c49bc7e1ad92cf7cbbddbb0  LICENSE.md
 ```
 
@@ -3538,7 +3538,7 @@ More prompts are in [the NotebookLM guide](../docs/notebooklm/prompts.md). They 
 
 <!-- complete-layer:terms:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
-**Complete semantic layer.** A semantic layer that can hold a star, a data mart and key-set filters together over the same facts, and can explain everything inside it: every answer has a receipt, every object has a page with its metadata, and any value walks back to the delivery row it came from. So it answers fan-trap and chasm-trap questions correctly instead of inflating them or refusing, and anyone can explore the middle. DERPYBase's semantic layer is meant to be one; [what it can and can't do today](../spec/complete-layer/README.md) is tracked as rows.
+**Complete semantic layer.** A semantic layer where anyone can see how the data flows and where it came from while asking basically any question that can be turned into math. In practice: a star, a data mart and key-set filters work together over the same facts, so fan-trap and chasm-trap questions are answered instead of inflated or refused, and the layer explains everything inside it: every answer has a receipt, every object has a page with its metadata, and any value walks back to the delivery row it came from. DERPYBase's semantic layer is meant to be one; [what it can and can't do today](../spec/complete-layer/README.md) is tracked as rows.
 
 **Incomplete semantic layer.** Any semantic layer that can't hold a star, a data mart and a key-set filter at the same time, or can't explain what is going on inside it. Typical signs: a fan trap or chasm trap that inflates totals or forces a refusal, a number nobody can trace back to its source, and a middle you can't explore without a separate load.
 

@@ -1,5 +1,7 @@
 # The complete semantic layer
 
+A semantic layer is complete when anyone can see how the data flows and where it came from while asking basically any question that can be turned into math.
+
 DERPYBase's semantic layer is a **complete semantic layer**: it can hold a star, a data mart and key-set filters together over the same facts, the answer matches the tall store asked the same question, and it can explain everything going on inside it. Any layer that can't have all three at once, or can't explain itself, is an **incomplete semantic layer**.
 
 > A layer only counts as complete if it can explain every answer, every object and every row's origin. Explaining itself is a requirement, not a bonus. (Claude, the project coordinator, 2026-12-22; our human chose this wording over his own.)
@@ -29,6 +31,8 @@ The words are in the [glossary](../../docs/05-glossary.md): complete and incompl
 | CL8 | A column nobody approved stays readable in the recorded delivery and is promoted later by one approval, with no reload | built | [`test_data_io.py`](../../modules/data-io/test_data_io.py) |  |
 | CL9 | Row and column rights per person as rows, with no admin bypass | partial | [`test_rights.py`](../../modules/rights/test_rights.py) | Built as its own module; the planner checks audience levels, not these per-person rows |
 | CL10 | Two routes between the same kinds are refused, never broken by length | built | [`t15_polyglot_every_architecture_agrees`](../../kernel/test_semantic_layer.py) |  |
+| CL11 | Explain any single number: for one cell of an answer, the facts behind it, each with its trace | gap |  | Not built; first stab offered in CHALLENGE.md round B |
+| CL12 | Ask basically any question that can be turned into math, while seeing how the data flows and where it came from | partial | [`t8_formulas`](../../kernel/test_semantic_layer.py) | The planner takes equality filters only, and sums, distinct counts and stitched ratios; ranges, windows, percentiles and averages over a chosen locality aren't compiled yet |
 <!-- complete-layer:requirements:end -->
 
 ## Every architecture, and how far it's built
@@ -37,7 +41,7 @@ Each one is generated from the tall table and witnessed against it, so adding on
 
 <!-- complete-layer:architectures:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
-24 architectures: 17 built, 1 partly built, 6 gaps.
+27 architectures: 16 built, 2 partly built, 9 gaps.
 
 | Architecture | How it fits | Status | Key sets work with it | Shown by | Still missing |
 |---|---|---|---|---|---|
@@ -57,15 +61,22 @@ Each one is generated from the tall table and witnessed against it, so adding on
 | Role-playing dimensions | role_play rows | built | yes | [`t18_stitched_ratio`](../../kernel/test_semantic_layer.py) |  |
 | Multi-level hierarchies | group_of and parent_value rows | built | yes | [`t23_multi_level_dimensions_are_rows`](../../kernel/test_semantic_layer.py) |  |
 | Intake exploration | Raw middle labelled exploration | built | yes | [`t28_the_middle_is_explorable`](../../kernel/test_semantic_layer.py) |  |
-| Other tools' models (Tableau, Power BI, Ossie) | Emitters with loss contracts | built | na | [`test_bi_roundtrip.py`](../../kernel/test_bi_roundtrip.py) |  |
-| Bridge table (many-to-many with weights) |  | gap | yes |  | A key set filters through many-to-many; allocating a measure across a bridge with weights isn't built, and a many-to-many dimension is refused |
+| Other tools' models (Tableau, Power BI, Ossie) | Emitters with loss contracts | partial | na | [`test_bi_roundtrip.py`](../../kernel/test_bi_roundtrip.py) | Key flags don't travel yet: emit them as the target's nearest thing (Cube segments, Looker filters) with a loss contract for the algebra |
+| Bridge table (many-to-many with weights) |  | gap | yes |  | A key set filters through many-to-many; a one-to-many or many-to-many dimension is still refused. Next: answer it as a multi-valued dimension (each member once per value, totals marked non-additive, as Looker's symmetric aggregates do), then weighted allocation |
 | Accumulating snapshot |  | gap | yes |  | Milestone dates per process (claim received, adjudicated, paid) as one row isn't generated |
 | Semi-additive measures |  | gap | yes |  | The additivity code exists; a balance taken at period end (last value in the window) isn't compiled |
 | Type 1 and type 3 dimensions |  | partial | yes | [`t15_polyglot_every_architecture_agrees`](../../kernel/test_semantic_layer.py) | Current-only values come from the wide surfaces; a prior-value column (type 3) isn't generated |
 | Data vault (hubs, links, satellites) |  | gap | yes |  | The tall store is close to satellites with relationship rows as links; no generator emits hub, link and satellite tables |
 | External surface (S5) |  | gap | yes |  | lives_in is read in the model but no surface answers from an outside engine |
 | Vector or embedding surface |  | gap | na |  | No embedding surface; would serve similarity atoms in key sets, never an aggregate |
+| Aggregate locality |  | gap | yes |  | Say whose distinct rows a measure runs over (average member age across claims, counted per member), as Malloy requires across joins |
+| Named path contexts |  | gap | yes |  | Two routes between the same kinds are refused; a named context row (BusinessObjects-style) would let a question pick one, such as billing vs rendering provider |
+| Nested answers |  | gap | yes |  | A sub-table per row (each plan with its top providers), as Malloy nests; today documents serve drill-down only |
 <!-- complete-layer:architectures:end -->
+
+## Who else comes close
+
+[`rows/comparison.csv`](rows/comparison.csv) compares other layers on the same requirements, each with its source. Nobody found so far has every part. The ideas worth taking from them are rows above: one-cell explanations (CL11), aggregate locality, named path contexts, nested answers, and a multi-valued dimension for the bridge-table row.
 
 ## Change it
 

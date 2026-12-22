@@ -6,13 +6,13 @@ Our human wants DERPYBase's semantic layer to be complete enough that nobody can
 
 Read only [README.md](README.md), the [glossary terms](../../docs/05-glossary.md) and [spec 18 and 19](../candidate-semantic-layer.md). Don't read `kernel/test_semantic_layer.py` t25 to t28 until you have written your attack down.
 
-1. Write down, with a time, the question you expect to break the layer: a star, mart and key set answer that disagrees with the tall store, a fan or chasm trap that still inflates, a mart that leaks a field it doesn't publish, or an exploration read that gets past the audience check.
+1. Write down, with a time, the question you expect to break the layer: a star, mart and key set answer that disagrees with the tall store, a fan or chasm trap that still inflates, a mart that leaks a field it doesn't publish, an exploration read that gets past the audience check, or an approved many-to-one join row that the data breaks (Databricks lets such a declaration go unchecked; we claim we don't).
 2. Write it as a test in the style of `kernel/test_semantic_layer.py` (each test has a known-bad case it must catch) and run it: `cd kernel && python test_semantic_layer.py`.
 3. If it breaks, that's a finding: add or change a row in [`rows/requirements.csv`](rows/requirements.csv) (status `gap`, what's missing) and open a draft PR with the failing test marked as expected to fail in its docstring. If it holds, record it too: a held attack is evidence.
 
 ## Round B: close a gap (first stabs welcome)
 
-Pick any row of [`rows/architectures.csv`](rows/architectures.csv) marked `gap` or `partial`: bridge tables with weights, accumulating snapshots, semi-additive measures, type 3 dimensions, a data vault generator, an external (S5) surface, an embedding surface. The rule is the same for every one: a generator that builds it from the tall table, a coverage contract as rows, a witness against the tall store, and a known-bad build that the witness catches. Rows over code wherever rows can do it (U6). Mark the row `built` with its test, then run `python spec/complete-layer/build.py`.
+Pick any row of [`rows/architectures.csv`](rows/architectures.csv) marked `gap` or `partial`: bridge tables with weights, accumulating snapshots, semi-additive measures, type 3 dimensions, a data vault generator, an external (S5) surface, an embedding surface, aggregate locality, named path contexts, nested answers, or requirement CL11 (explain any single number: the facts behind one answer cell, each with its `trace`). The rule is the same for every one: a generator that builds it from the tall table, a coverage contract as rows, a witness against the tall store, and a known-bad build that the witness catches. Rows over code wherever rows can do it (U6). Mark the row `built` with its test, then run `python spec/complete-layer/build.py`.
 
 ## Round C: architectures we haven't listed
 

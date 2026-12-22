@@ -9,7 +9,7 @@
 
 <!-- complete-layer:terms:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
-**Complete semantic layer.** A semantic layer that can hold a star, a data mart and key-set filters together over the same facts, and can explain everything inside it: every answer has a receipt, every object has a page with its metadata, and any value walks back to the delivery row it came from. So it answers fan-trap and chasm-trap questions correctly instead of inflating them or refusing, and anyone can explore the middle. DERPYBase's semantic layer is meant to be one; [what it can and can't do today](../spec/complete-layer/README.md) is tracked as rows.
+**Complete semantic layer.** A semantic layer where anyone can see how the data flows and where it came from while asking basically any question that can be turned into math. In practice: a star, a data mart and key-set filters work together over the same facts, so fan-trap and chasm-trap questions are answered instead of inflated or refused, and the layer explains everything inside it: every answer has a receipt, every object has a page with its metadata, and any value walks back to the delivery row it came from. DERPYBase's semantic layer is meant to be one; [what it can and can't do today](../spec/complete-layer/README.md) is tracked as rows.
 
 **Incomplete semantic layer.** Any semantic layer that can't hold a star, a data mart and a key-set filter at the same time, or can't explain what is going on inside it. Typical signs: a fan trap or chasm trap that inflates totals or forces a refusal, a number nobody can trace back to its source, and a middle you can't explore without a separate load.
 

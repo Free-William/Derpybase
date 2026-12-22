@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-22T18:49Z from commit `0787d47` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-22T19:09Z from commit `d7922d4` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -73,7 +73,7 @@ ba86f7a7db2d5115852ed60895e05a829b46cabb347000ec641c014ffd1a6bb4  docs/04-readin
 fae46741f75b0fc059c6d40b8e7f9f9cc917f34eb4ed425ff2e31fd42e7b3114  cast/README.md
 e706a9c0a7a02eb085b8840ee266126d38f616e54f46b0f0c4953ec571b43655  scenario/freeze-decisions-stage-a.md
 68e014755c67422361fc6c295d9c82b8a20a10027c08d6a00803411659e2127d  decision-trail/README.md
-26884be8537225bf8cc3694b946ca1b25fe5def3584eb1a2713ab65107c9054a  docs/05-glossary.md
+8a97dfee5dab1541c089a2f522efab3979d84807963cc83551ba3b77dee77ffa  docs/05-glossary.md
 155c0be8c5250aaad846f20a1815ae97fd85311d7c49bc7e1ad92cf7cbbddbb0  LICENSE.md
 ceb92e2e2be27f962af8dd9b448e1e18c3f22d6fab84ae1d141d76cf485789bc  docs/notebooklm/README.md
 863a51d9a98836b4333ca792be72137cf6fbbcfd845ddf0a282ddfc5432f44ed  docs/notebooklm/prompts.md
@@ -5260,7 +5260,7 @@ These are the team's actual messages about the flagship test, in order. They sho
 
 <!-- complete-layer:terms:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
-**Complete semantic layer.** A semantic layer that can hold a star, a data mart and key-set filters together over the same facts, and can explain everything inside it: every answer has a receipt, every object has a page with its metadata, and any value walks back to the delivery row it came from. So it answers fan-trap and chasm-trap questions correctly instead of inflating them or refusing, and anyone can explore the middle. DERPYBase's semantic layer is meant to be one; [what it can and can't do today](../spec/complete-layer/README.md) is tracked as rows.
+**Complete semantic layer.** A semantic layer where anyone can see how the data flows and where it came from while asking basically any question that can be turned into math. In practice: a star, a data mart and key-set filters work together over the same facts, so fan-trap and chasm-trap questions are answered instead of inflated or refused, and the layer explains everything inside it: every answer has a receipt, every object has a page with its metadata, and any value walks back to the delivery row it came from. DERPYBase's semantic layer is meant to be one; [what it can and can't do today](../spec/complete-layer/README.md) is tracked as rows.
 
 **Incomplete semantic layer.** Any semantic layer that can't hold a star, a data mart and a key-set filter at the same time, or can't explain what is going on inside it. Typical signs: a fan trap or chasm trap that inflates totals or forces a refusal, a number nobody can trace back to its source, and a middle you can't explore without a separate load.
 

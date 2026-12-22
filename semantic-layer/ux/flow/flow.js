@@ -516,7 +516,6 @@ function pairControls(nodes){
 // A selection made here highlights this flow but filters the linked charts.
 // Count the shared filter before each chart applies its own slicers.
 function linkedMembers(focus){
-  if (!focus) return new Set(factRows('claim_event').filter(r => r.status !== 'void' && r.member_key).map(r => r.member_key));
   const keys = new Set();
   for (const value of focus.values || [focus.value])
     atomSet({attr: focus.attr, value}).forEach(k => keys.add(k));
@@ -540,10 +539,12 @@ function mergeImpact(ctx, from, into){
     else if (focus?.attr?.startsWith('care_') && (removed || count !== before.length || focus.values?.length !== state.dashFocus.values?.length))
       parts.push('The flow filter or its results change.');
     if (ctx.movers && removed) parts.push('Only members who moved stays on.');
-    if (linked){
+    if (linked && !state.dashFocus)
+      parts.push('Linked charts use all rows allowed by their own slicers.');
+    else if (linked){
       const next = linkedMembers(state.dashFocus);
       const left = [...linked].filter(k => !next.has(k)).length;
-      if (left || linked.size !== next.size || !state.dashFocus)
+      if (left || linked.size !== next.size)
         parts.push(`Linked chart filter before slicers: ${linked.size} → ${next.size} members (${left} leave, ${next.size - linked.size + left} join).`);
     }
     if ((!linked && parts.length) || removed || count !== before.length)

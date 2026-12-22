@@ -102,7 +102,33 @@ const check = (name, cond, extra) => { n++; if (!cond){ failed.push(name); conso
   await p.selectOption('[data-flfrom]', 'ed');
   await p.selectOption('[data-flinto]', 'obs');
   await p.click('[data-flpair]');
-  check('linked source clears', /clears the flow filter.*26 → 152 members/s.test(await impact()) && !(await impact()).includes('152 → 152'), await impact());
+  check('clear forecasts no universal chart count', /clears the flow filter.*own slicers/s.test(await impact()) && !(await impact()).includes('→ 152 members'), await impact());
+  // The cost chart includes coverage even for members with no non-void claim.
+  const coverage = selected => p.evaluate(selected => {
+    const ed = new Set(factRows('claim_event').filter(r => r.status !== 'void' &&
+      ['ED', 'ED-PROF'].includes(r.bill_kind)).map(r => r.member_key));
+    const expected = new Map();
+    for (const r of factRows('member_month')) {
+      if (selected && !ed.has(r.member_key)) continue;
+      expected.set(r.age_band, (expected.get(r.age_band) || 0) + r.mm_any);
+    }
+    DASH.lastQ = null;
+    tileBody(Object.assign(specOf(), {id: 'flk-age', rows: ['age_band'], vals: ['pmpm'], filters: [], keyset: [], viz: 'bars'}));
+    const q = DASH.lastQ;
+    let total = 0;
+    for (const r of q.rows) {
+      const months = ratioAB(q, 'pmpm', r.k)[1] || 0;
+      if (months !== (expected.get(r.kv[0]) || 0)) return -1;
+      expected.delete(r.kv[0]);
+      total += months;
+    }
+    return expected.size ? -1 : total;
+  }, selected);
+  check('preview preserves Emergency coverage by age', await coverage(true) === 432);
+  await p.click('[data-flmerge]');
+  check('clear restores all coverage by age', await coverage(false) === 2646 && await p.evaluate(() => !state.dashFocus));
+  await p.click('.fl-legend [data-flundo]');
+  check('Undo restores Emergency coverage by age', await coverage(true) === 432 && await linkedCount() === 26);
   await p.evaluate(() => FLOWS.clear());
   await p.fill('li[data-row="outpt"] .fl-name', 'Office');
   await p.press('li[data-row="outpt"] .fl-name', 'Enter');

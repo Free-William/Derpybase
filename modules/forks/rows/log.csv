@@ -2623,3 +2623,20 @@ at,by,item,attr,value
 2026-12-21T21:04:56Z,antigravity/timelines-derpy,fork:timelines-engine/t2019-incremental-2,depth,built
 2026-12-21T21:04:56Z,antigravity/timelines-derpy,fork:timelines-engine/t2019-incremental-2,evidence,branch:box/antigravity-derpy/timelines-t2019-incremental
 2026-12-21T21:04:56Z,antigravity/timelines-derpy,fork:timelines-engine/t2019-incremental-2,result,"DERPY s20 (1t): W4 0.60ms (149x vs DuckDB 32t, faster load 267.5ms vs 318.9ms; sparse dirty-key probe 0.69ms kept as data); agree yes"
+2026-12-22T19:49:10Z,claude/most-derpish,fork:tongue-most-derpish,ask,Will 2026-12-22: a cosmetic tiny-kaiju register (Most Derpish) that maps losslessly onto Derpish or High Derpish: which base gives the best results?
+2026-12-22T19:49:10Z,claude/most-derpish,fork:tongue-most-derpish,where,branch:claude/most-derpish
+2026-12-22T19:49:10Z,claude/most-derpish,fork:tongue-most-derpish,area,derpish
+2026-12-22T19:49:10Z,claude/most-derpish,fork:tongue-most-derpish,stakes,reversible
+2026-12-22T19:49:10Z,claude/most-derpish,fork:tongue-most-derpish,origin,live
+2026-12-22T19:49:10Z,claude/most-derpish,fork:tongue-most-derpish,status,open
+2026-12-22T19:49:10Z,claude/most-derpish,fork:tongue-most-derpish/over-derpish,label,Most Derpish as swaps over the little voice (core Derpish)
+2026-12-22T19:49:10Z,claude/most-derpish,fork:tongue-most-derpish/over-derpish,depth,sketched
+2026-12-22T19:49:10Z,claude/most-derpish,fork:tongue-most-derpish/over-derpish,evidence,modules/derpish/rows/most.csv
+2026-12-22T19:49:11Z,claude/most-derpish,fork:tongue-most-derpish/over-high,label,Most Derpish as swaps over the butler voice (High Derpish)
+2026-12-22T19:49:11Z,claude/most-derpish,fork:tongue-most-derpish/over-high,depth,sketched
+2026-12-22T19:49:11Z,claude/most-derpish,fork:tongue-most-derpish/over-high,evidence,modules/derpish/rows/most.csv
+2026-12-22T19:49:11Z,claude/most-derpish,fork:tongue-most-derpish/over-high-homes,label,"Over High Derpish plus one flavour per home (seven skins), each still lossless"
+2026-12-22T19:49:11Z,claude/most-derpish,fork:tongue-most-derpish/over-high-homes,depth,sketched
+2026-12-22T19:49:11Z,claude/most-derpish,fork:tongue-most-derpish/over-high-homes,evidence,modules/derpish/rows/most.csv
+2026-12-22T19:49:11Z,claude/most-derpish,fork:tongue-most-derpish/model-reads-most,label,"Models read Most Derpish directly (not only people), so it must stay inside what a small model parses"
+2026-12-22T19:49:11Z,claude/most-derpish,fork:tongue-most-derpish/model-reads-most,depth,named

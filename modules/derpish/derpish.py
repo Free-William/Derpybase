@@ -85,6 +85,9 @@ class Language:
         self.checks = _csv("checks.csv", rows)
         self.voices = {(r["voice"], r["word"]): r for r in load("voices.csv")}
         self.skins = load("skins.csv")
+        # Most Derpish (Will, 2026-12-22): a cosmetic register over the little or the butler voice. Its swaps may use
+        # any word (charm over core words), but every line must still read back as exactly the same step rows.
+        self.most = load("most.csv")
 
     # ---- lookup from a scope upward
     def chain(self, scope):
@@ -1666,7 +1669,7 @@ def _swap_outside(line, a, b):
 def skin(T, name, lines):
     """A skin is a thin flavour over a voice: whole-phrase swaps and a line ending, from rows/skins.csv.
     It never touches names or quoted text, and never changes the rows; the voices check reads skinned lines back."""
-    rows = [r for r in T.skins if r["skin"] == name]
+    rows = [r for r in T.skins + T.most if r["skin"] == name]
     out = []
     for line in lines:
         for r in rows:
@@ -1678,7 +1681,7 @@ def skin(T, name, lines):
 
 
 def unskin(T, name, lines):
-    rows = [r for r in T.skins if r["skin"] == name]
+    rows = [r for r in T.skins + T.most if r["skin"] == name]
     out = []
     for line in lines:
         end = [r["to"] for r in rows if r["from"] == "@end"]
@@ -2035,7 +2038,7 @@ def check(T):
                         pats[key] = w
                 if missing:
                     continue
-                skins = [None] + sorted({r["skin"] for r in T.skins if r["voice"] == v})
+                skins = [None] + sorted({r["skin"] for r in T.skins + T.most if r["voice"] == v})
                 for (n, s) in T.programs:
                     for scope in [s] + [x for x in T.scopes if x.startswith(s + "/") or (s == "" and x)]:
                         if T.program(n, scope) is not T.programs[(n, s)]:

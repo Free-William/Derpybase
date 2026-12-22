@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team ledger: every HUD look</title>
+<style>
+:root{--bg:#141418;--panel:#1d1d23;--ink:#ececf1;--muted:#a5a5b2;--line:#33333d}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:13px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+.bar b{font-size:13px}.muted{color:var(--muted)}
+.bar button{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:6px;padding:3px 10px;cursor:pointer}
+.bar button:hover,.bar button:focus-visible{border-color:var(--ink);outline:none}
+.cur{display:inline-flex;align-items:center;gap:6px}.sw{width:10px;height:10px;border-radius:3px;background:var(--c,#888)}
+.grow{flex:1}
+.stage{position:relative;flex:1}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+#drawer{position:absolute;top:0;right:0;bottom:0;width:320px;background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:10px 12px;
+  transform:translateX(100%);transition:transform .2s ease;box-shadow:-8px 0 24px rgba(0,0,0,.35)}
+#drawer.open{transform:none}
+#drawer h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin:12px 0 4px;display:flex;align-items:center;gap:6px;color:var(--c)}
+#drawer p.src{margin:0 0 4px;font-size:11.5px;color:var(--muted)}
+.look{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-left:3px solid transparent;padding:5px 8px;border-radius:0 6px 6px 0;cursor:pointer}
+.look:hover,.look:focus-visible{background:rgba(255,255,255,.06);outline:none}
+.look[aria-current=true]{border-left-color:var(--c);background:rgba(255,255,255,.09)}
+.look small{display:block;color:var(--muted)}.tag{font-size:10.5px;border:1px solid var(--line);border-radius:8px;padding:0 5px;margin-left:4px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){#drawer{transition:none}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Team ledger</b>
+  <button type="button" id="prev" aria-label="Previous look" title="Previous look ([)">‹</button>
+  <span class="cur" id="cur" aria-live="polite"></span>
+  <button type="button" id="next" aria-label="Next look" title="Next look (])">›</button>
+  <span class="grow"></span>
+  <button type="button" id="open" aria-expanded="false" aria-controls="drawer" title="All looks (L)">All 13 looks</button>
+</div>
+<div class="stage">
+  <iframe id="view" title="Team ledger in the chosen look"></iframe>
+  <nav id="drawer" aria-label="Every HUD look, by the take that made it"></nav>
+</div>
+<script src="picker_data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var D = window.HUD_PICKER, looks = D.looks, takes = {}, i = 0;
+  D.takes.forEach(function (t) { takes[t.take] = t; });
+  var qs = new URLSearchParams(location.search), want = qs.get('look') || localStorage.getItem('ledger.hud') || 'plain';
+  looks.forEach(function (l, k) { if (l.look === want) i = k; });
+  var frame = document.getElementById('view'), drawer = document.getElementById('drawer'), openB = document.getElementById('open');
+  function el(t, a, kids) {
+    var n = document.createElement(t);
+    Object.keys(a || {}).forEach(function (k) { if (k === 'text') n.textContent = a[k]; else n.setAttribute(k, a[k]); });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function color(l) { return l.take ? takes[l.take].color : '#888'; }
+  function go(k, keep) {
+    i = (k + looks.length) % looks.length;
+    var l = looks[i];
+    frame.src = l.page;
+    try { localStorage.setItem('ledger.hud', l.look); } catch (e) {}
+    if (!keep) history.replaceState(null, '', '?look=' + encodeURIComponent(l.look));
+    var cur = document.getElementById('cur');
+    cur.textContent = '';
+    cur.appendChild(el('span', {'class': 'sw', style: '--c:' + color(l)}));
+    cur.appendChild(el('span', {text: l.name}));
+    cur.appendChild(el('span', {'class': 'muted', text: l.take ? 'by ' + takes[l.take].name : ''}));
+    Array.prototype.forEach.call(drawer.querySelectorAll('.look'), function (b) {
+      b.setAttribute('aria-current', String(b.getAttribute('data-look') === l.look));
+    });
+  }
+  var groups = [{take: '', name: 'No HUD'}].concat(D.takes);
+  groups.forEach(function (g) {
+    var c = g.take ? g.color : '#888';
+    drawer.appendChild(el('h2', {style: '--c:' + c}, [el('span', {'class': 'sw', style: '--c:' + c}), g.name]));
+    if (g.source) drawer.appendChild(el('p', {'class': 'src', text: g.source}));
+    looks.forEach(function (l, k) {
+      if (l.take !== g.take) return;
+      var b = el('button', {type: 'button', 'class': 'look', 'data-look': l.look, style: '--c:' + c},
+        [l.name, el('span', {'class': 'tag', text: l.renderer}), l.no_gpu !== 'yes' ? el('span', {'class': 'tag', text: l.no_gpu}) : null,
+         el('small', {text: l.line})]);
+      b.addEventListener('click', function () { go(k); toggle(false); });
+      drawer.appendChild(b);
+    });
+  });
+  function toggle(on) {
+    on = on === undefined ? !drawer.classList.contains('open') : on;
+    drawer.classList.toggle('open', on);
+    openB.setAttribute('aria-expanded', String(on));
+    if (on) { var c = drawer.querySelector('[aria-current=true]'); if (c) c.focus(); }
+  }
+  openB.addEventListener('click', function () { toggle(); });
+  document.getElementById('prev').addEventListener('click', function () { go(i - 1); });
+  document.getElementById('next').addEventListener('click', function () { go(i + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === '[') go(i - 1);
+    if (e.key === ']') go(i + 1);
+    if (e.key === 'l' || e.key === 'L') toggle();
+    if (e.key === 'Escape') toggle(false);
+  });
+  go(i, true);
+})();
+</script>
+</body>
+</html>

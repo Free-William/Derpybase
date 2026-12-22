@@ -1,0 +1,4 @@
+take,name,family,color,source
+chatgpt,ChatGPT,chatgpt,#047857,"blind take, Codex on DERPY (PR 884)"
+gemini,Gemini,gemini,#1d4ed8,"blind take, Antigravity on DERPY (PR 886)"
+claude,Claude,claude,#c2410c,"blind take, cloud thread (branch claude/hud-blind)"

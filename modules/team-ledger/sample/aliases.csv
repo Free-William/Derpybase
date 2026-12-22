@@ -65,9 +65,14 @@ antigravity-beast,gemini,beast,Antigravity
 antigravity-derpy,gemini,derpy,Antigravity
 argon,gemini,,Gemini chat
 gemini,gemini,,Gemini chat
+gemini-app,gemini,,Gemini chat
 gemini-beast,gemini,beast,Antigravity
+gemini-chat,gemini,,Gemini chat
 gemini-derpy,gemini,derpy,Antigravity
+gemini-mobile,gemini,,Gemini chat
+gemini-web,gemini,,Gemini chat
 neon,gemini,,Gemini chat
+web-gemini,gemini,,Gemini chat
 github,github,,
 gizmo,gizmo,,
 qwen2-5-coder-3b,gizmo,,

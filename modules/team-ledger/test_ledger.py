@@ -40,7 +40,7 @@ class Ledger(unittest.TestCase):
         self.assertIn("team-sync", kinds["code"])
         members, aliases = ledger.roster()
         for al, member in (("codex-beast", "chatgpt"), ("codex-derpy", "chatgpt"), ("antigravity-derpy", "gemini"),
-                           ("claude-beast", "claude"), ("argon", "gemini"), ("web-chatgpt", "chatgpt"), ("fable", "claude"),
+                           ("claude-beast", "claude"), ("argon", "gemini"), ("gemini-web", "gemini"), ("gemini-app", "gemini"), ("web-chatgpt", "chatgpt"), ("fable", "claude"),
                            ("lantern", "wick")):
             self.assertEqual(aliases[al]["member"], member, al)
 

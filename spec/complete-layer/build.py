@@ -6,6 +6,7 @@ us on it. The bar, the architectures and the words are rows in spec/complete-lay
 
 - terms.csv: the words, written once and drawn into the glossary;
 - requirements.csv: what "complete" asks for, each with the test that shows it and the gap it still has;
+- math.csv: the kinds of question that can be turned into math, each built or a gap, with how it would be rows and its known-bad case;
 - architectures.csv: every data architecture we know of, how it fits, how far it is built, and whether a key set
   works with it.
 
@@ -70,8 +71,13 @@ def blocks():
            "| Architecture | How it fits | Status | Key sets work with it | Shown by | Still missing |", "|---|---|---|---|---|---|"]
     arc += ["| %s | %s | %s | %s | %s | %s |" % (a["architecture"], a["how it fits"], a["status"], a["key_set"], link(a["evidence"], "../../"),
                                                a["gap"]) for a in archs]
+    math = read("math.csv")
+    mt = ["%d kinds of question: %d built, %d gaps." % (len(math), count(math, "built"), count(math, "gap")), "",
+          "| | Question kind | Example | Status | How as rows | Known-bad case | Shown by |", "|---|---|---|---|---|---|---|"]
+    mt += ["| %s | %s | %s | %s | %s | %s | %s |" % (m["id"], m["question kind"], m["example"], m["status"], m["how as rows"],
+                                                 m["known-bad case"], link(m["evidence"], "../../")) for m in math]
     gl = ["**%s.** %s" % (t["term"], t["definition"]) for t in terms]
-    return {("README.md", "requirements"): "\n".join(req), ("README.md", "architectures"): "\n".join(arc),
+    return {("README.md", "requirements"): "\n".join(req), ("README.md", "architectures"): "\n".join(arc), ("README.md", "math"): "\n".join(mt),
             ("docs/05-glossary.md", "terms"): "\n\n".join(gl)}
 
 
@@ -84,7 +90,8 @@ def render(text, name, body):
 
 def main(argv):
     check = "--check" in argv
-    bad = problems(read("requirements.csv"), read("architectures.csv"))
+    math = [dict(m, gap=m["how as rows"]) for m in read("math.csv")]
+    bad = problems(read("requirements.csv"), read("architectures.csv") + [dict(m, architecture=m["id"]) for m in math])
     files = {}
     for (rel, name), body in blocks().items():
         path = os.path.join(HERE, rel) if rel == "README.md" else os.path.join(ROOT, rel)

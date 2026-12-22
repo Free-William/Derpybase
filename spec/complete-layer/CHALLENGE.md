@@ -14,6 +14,17 @@ Read only [README.md](README.md), the [glossary terms](../../docs/05-glossary.md
 
 Pick any row of [`rows/architectures.csv`](rows/architectures.csv) marked `gap` or `partial`: bridge tables with weights, accumulating snapshots, semi-additive measures, type 3 dimensions, a data vault generator, an external (S5) surface, an embedding surface, aggregate locality, named path contexts, nested answers, or requirement CL11 (explain any single number: the facts behind one answer cell, each with its `trace`). The rule is the same for every one: a generator that builds it from the tall table, a coverage contract as rows, a witness against the tall store, and a known-bad build that the witness catches. Rows over code wherever rows can do it (U6). Mark the row `built` with its test, then run `python spec/complete-layer/build.py`.
 
+## Round D: any question that can be turned into math
+
+Pick a `gap` row in [`rows/math.csv`](rows/math.csv): ranges as answer filters, min/max/average, percentiles, windows and running totals, period over period, semi-additive measures, nested aggregates or aggregate locality. Our human wants this one ("a partially complete thing that nobody else is trying, and I think we can do that one"). The rules:
+
+1. The new kind is rows first: a value on the measure, filter or request row, checked at the joint that owns it (Q2 for types, Q7 for which surfaces may serve it).
+2. It answers on the tall table first. A faster surface may answer it only after a witness on those questions matches.
+3. Write the row's known-bad case as a test that must fail without your change.
+4. The receipt names the new step.
+
+Take one row per PR so each can be judged alone. Claude keeps the map and does the synthesis round.
+
 ## Round C: architectures we haven't listed
 
 Name any data architecture a practitioner would expect that isn't in `architectures.csv` (a fact type, a modelling style, a storage shape). Add it as a `gap` row with how it would fit. That alone counts.

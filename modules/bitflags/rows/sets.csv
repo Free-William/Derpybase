@@ -1,3 +1,3 @@
-set,entity,attr_prefix,about,lane_bits,targets,version,source
-chronic,member,chronic:,"Chronic conditions a member has, one bit per condition in flags.csv. The tall rows (member, chronic:<flag>) stay the truth; the packed planes are a view the gate rebuilds and checks.",30,sql|duckdb|powerbi|tableau,2,data/examples/gearwell/spec/conditions.csv
-profile,member,profile:,"A member's small coded facts (segment, county, sex, entitlement reason, dual status) and one flag, packed together because reports read them together. Coded fields hold an index into values.csv.",30,sql|duckdb|powerbi|tableau,1,data/examples/gearwell/spec/segments.csv + counties.csv
+set,entity,attr_prefix,about,lane_bits,word_bits,targets,version,source
+chronic,member,chronic:,"Chronic conditions a member has, one bit per condition in flags.csv. The tall rows (member, chronic:<flag>) stay the truth; the packed planes are a view the gate rebuilds and checks.",30,,sql|duckdb|powerbi|tableau,2,data/examples/gearwell/spec/conditions.csv
+profile,member,profile:,"A member's small coded facts (segment, county, sex, entitlement reason, dual status) and one flag, packed together because reports read them together. Coded fields hold an index into values.csv.",30,,sql|duckdb|powerbi|tableau,1,data/examples/gearwell/spec/segments.csv + counties.csv

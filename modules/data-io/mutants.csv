@@ -76,3 +76,7 @@ bring_in.py,"    opened = [_open_recorded(d) for d in ds]          # every deliv
 bring_in.py,"        record_delivery(mapping_path, source, s, rec, learned_at)
 ",,virtual staging: a load records no delivery
 bring_in.py,"                lvl = ""field"" if r[""attr""] in fields else ""loaded""","                lvl = ""loaded""",levels: a column with a field row is reported as only loaded
+send_out.py,"a[""row_digest""] == b.get(""row_digest"") and",,"B35 readback: dropping whole-row multiset digest lets cross-row swaps pass"
+io_core.py,"        if isinstance(v, bool):\n            return v, ""boolean is not a whole number""","        if False:\n            return v, ""boolean is not a whole number""","B35 typed reader: bool must never pass as int64"
+io_core.py,"        if isinstance(v, float):\n            return v, ""float is not allowed for exact int64""","        if isinstance(v, float):\n            return int(v), None","B35 typed reader: float must never coerce to int64"
+io_core.py,"            if k.INT_RE.fullmatch(v):","            if _INT.fullmatch(v):","B35 typed reader: int64 must enforce ASCII digits not Unicode digits"

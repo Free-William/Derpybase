@@ -26,7 +26,7 @@ import sys
 import urllib.parse
 
 import io_core as ioc  # noqa: E402
-from io_core import IORefused, Stream, json_schema_type, typed_columns, kernel_value  # noqa: F401
+from io_core import IORefused, Stream, json_schema_type, typed_columns, kernel_value, typed_value  # noqa: F401
 
 FILE_KINDS = {".csv": "csv", ".tsv": "csv", ".jsonl": "jsonl", ".ndjson": "jsonl", ".parquet": "arrow",
               ".arrow": "arrow", ".feather": "arrow", ".ipc": "arrow", ".xlsx": "xlsx"}
@@ -77,6 +77,54 @@ def open_source(spec):
     if kind == "xlsx":
         return ["xlsx-openpyxl"], read_xlsx(spec)
     return read_arrow(spec)
+
+
+def typed_rows(stream, types=None):
+    """Convert a Stream (or row dicts with a column->type map) from kernel text to exact Python values.
+
+    Returns (rows, holds). Invalid cells keep their raw value in `rows` and record a hold dict
+    {"row", "column", "type", "value", "reason"} (plus "stream" when given a Stream) instead of
+    guessing or converting through floats.
+    """
+    if isinstance(stream, Stream):
+        col_types = {c["name"]: c["type"] for c in stream.columns}
+        if types:
+            col_types.update(types)
+        src_rows, stream_name = stream.rows, stream.name
+    else:
+        col_types, src_rows, stream_name = dict(types or {}), stream, None
+    out, holds = [], []
+    for idx, r in enumerate(src_rows):
+        rec = {}
+        for col, raw in r.items():
+            it = col_types.get(col, "string")
+            val, reason = typed_value(raw, it)
+            rec[col] = val
+            if reason is not None:
+                h = {"row": idx, "column": col, "type": it, "value": raw, "reason": reason}
+                if stream_name is not None:
+                    h["stream"] = stream_name
+                holds.append(h)
+        out.append(rec)
+    return out, holds
+
+
+def typed_stream(stream, types=None):
+    """Convert a Stream's rows to exact Python values; returns (Stream, holds)."""
+    rows, holds = typed_rows(stream, types=types)
+    cols = [dict(c, type=(types or {}).get(c["name"], c["type"])) for c in stream.columns]
+    return Stream(stream.name, cols, rows, key=stream.key, source=stream.source, comment=stream.comment), holds
+
+
+def open_typed(spec, types=None):
+    """open_source(spec) with exact typed values per stream; returns (connector ids, [Stream], holds)."""
+    used, streams = open_source(spec)
+    out, holds = [], []
+    for s in streams:
+        ts, hs = typed_stream(s, types=types)
+        out.append(ts)
+        holds.extend(hs)
+    return used, out, holds
 
 
 # ------------------------------------------------------------------------------------------------ files

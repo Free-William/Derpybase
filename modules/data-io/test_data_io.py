@@ -659,6 +659,115 @@ class Exactness(Base):
         swapped = [{"id": "a", "amt": "15"}, {"id": "b", "amt": "15"}]
         self.assertFalse(send_out.same(send_out.checks(t), send_out.checks_from_rows(t, swapped)))
         self.assertTrue(send_out.same(send_out.checks(t), send_out.checks_from_rows(t, [{"id": "a", "amt": 10.0}, {"id": "b", "amt": "20.000"}])))
+        # Per-column digest mismatch must also fail same() even if row_digest matches
+        base = send_out.checks(t)
+        self.assertFalse(send_out.same(base, dict(base, digest=dict(base["digest"], amt="0" * 16))))
+
+    def test_cross_row_swap_fails_read_back_while_reordering_passes(self):
+        """B35 file-replay bug: swapping units across revisions preserves per-column sums & digests
+        but alters the invoice total; whole-row multiset hashing must catch every swap while allowing
+        row reordering and preserving duplicate counts."""
+        P, M = 2**53, 2**63 - 1
+        cols = [("order", "int64"), ("receipt", "int64"), ("revision", "int64"), ("units", "int64")]
+        rows = [
+            {"order": 1, "receipt": 1, "revision": P, "units": 3},
+            {"order": 1, "receipt": 1, "revision": P + 1, "units": 8},
+        ]
+        t = send_out.Table("events", cols, rows)
+        expected = send_out.checks(t)
+        for fmt, writer in (("csv", send_out.write_csv), ("jsonl", send_out.write_jsonl)):
+            folder = os.path.join(self.tmp, "swap_" + fmt)
+            path = writer([t], folder)[0]
+            _u, streams = readers.open_source(path)
+            raw = streams[0].rows
+            self.assertTrue(send_out.same(expected, send_out.checks_from_rows(t, raw)), fmt)
+            self.assertTrue(send_out.same(expected, send_out.checks_from_rows(t, list(reversed(raw)))), fmt)
+            # Swap units between the two revisions: per-column digests and sums match, whole-row digest catches it
+            swapped = [dict(r, units=s["units"]) for r, s in zip(raw, reversed(raw))]
+            got_swapped = send_out.checks_from_rows(t, swapped)
+            self.assertEqual(expected["digest"], got_swapped["digest"], fmt)
+            self.assertEqual(expected["sums"], got_swapped["sums"], fmt)
+            self.assertFalse(send_out.same(expected, got_swapped), fmt)
+        # Duplicate row multiplicities are preserved (2x A + 1x B != 1x A + 2x B)
+        dup_a = send_out.Table("dups", cols, [rows[0], rows[0], rows[1]])
+        dup_b = send_out.Table("dups", cols, [rows[0], rows[1], rows[1]])
+        self.assertFalse(send_out.same(send_out.checks(dup_a), send_out.checks(dup_b)))
+        self.assertTrue(send_out.same(send_out.checks(dup_a), send_out.checks_from_rows(dup_a, [rows[1], rows[0], rows[0]])))
+        # Text cells containing newlines cannot collide across columns
+        nl_a = send_out.Table("nl", [("a", "string"), ("b", "string")], [{"a": "x\ny", "b": "z"}])
+        nl_b = send_out.Table("nl", [("a", "string"), ("b", "string")], [{"a": "x", "b": "y\nz"}])
+        self.assertFalse(send_out.same(send_out.checks(nl_a), send_out.checks(nl_b)))
+        # Bounded-batch verification matches whole-table checks regardless of batch split or order
+        offset_rows = [
+            {"order": 1, "receipt": 1, "revision": 1, "units": M},
+            {"order": 1, "receipt": 2, "revision": 1, "units": -M},
+            {"order": 1, "receipt": P, "revision": 1, "units": 4},
+            {"order": 1, "receipt": P + 1, "revision": 1, "units": 7},
+        ]
+        t_off = send_out.Table("off", cols, offset_rows)
+        batched = send_out.checks_batches(cols, [offset_rows[2:], [offset_rows[1]], [offset_rows[0]]])
+        self.assertTrue(send_out.same(send_out.checks(t_off), batched))
+        self.assertEqual(batched["sums"]["units"], "11")
+
+    def test_public_typed_reader_adapter_exactness_and_holds(self):
+        """Public typed reader adapter converts declared/inferred types without float intermediates
+        and retains invalid values with structured hold reasons."""
+        P, M = 2**53, 2**63 - 1
+        cols = [("order", "int64"), ("receipt", "int64"), ("revision", "int64"), ("units", "int64")]
+        data = [
+            {"order": 1, "receipt": P, "revision": P, "units": M},
+            {"order": 1, "receipt": P + 1, "revision": P + 1, "units": -M},
+        ]
+        t = send_out.Table("events", cols, data)
+        for fmt, writer in (("csv", send_out.write_csv), ("jsonl", send_out.write_jsonl)):
+            folder = os.path.join(self.tmp, "typed_" + fmt)
+            path = writer([t], folder)[0]
+            _u, streams, holds = readers.open_typed(path)
+            self.assertEqual(holds, [], fmt)
+            got = streams[0].rows
+            self.assertEqual(got, data, fmt)
+            self.assertTrue(all(type(r[c]) is int for r in got for c, _ in cols), fmt)
+            # Distinct adjacent int64 values past 2**53 must never collapse through float
+            self.assertNotEqual(got[0]["receipt"], got[1]["receipt"], fmt)
+        # Invalid values are held with reasons and retained verbatim (no silent coercion or float fallback)
+        bad_rows = [
+            {"n": "1.0", "amt": "12.50", "when": "2024-02-30", "ts": "2024-02-30T12:00:00Z", "ok": "true", "note": "ok"},
+            {"n": "1e3", "amt": "NaN", "when": "2024-01-01T00:00:00", "ts": "2024-01-01T09:30:00Z", "ok": "yes", "note": ""},
+            {"n": "١٢٣", "amt": 1.5, "when": dt.datetime(2024, 1, 1), "ts": None, "ok": "false", "note": None},
+            {"n": True, "amt": True, "when": "2024-02-29", "ts": "2024-02-29T00:00:00+00:00", "ok": True, "note": "leap"},
+            {"n": 1.0, "amt": "1_000", "when": "2024-03-01", "ts": "bad-ts", "ok": 1, "note": "x"},
+        ]
+        types = {"n": "int64", "amt": "decimal", "when": "date", "ts": "datetime", "ok": "boolean", "note": "string"}
+        out, holds = readers.typed_rows(bad_rows, types=types)
+        # Valid conversions succeeded with exact types
+        self.assertEqual(out[0]["amt"], decimal.Decimal("12.50"))
+        self.assertIs(out[0]["ok"], True)
+        self.assertEqual(out[1]["ts"], dt.datetime(2024, 1, 1, 9, 30, tzinfo=dt.timezone.utc))
+        self.assertIsNone(out[1]["note"])
+        self.assertIs(out[2]["ok"], False)
+        self.assertEqual(out[3]["when"], dt.date(2024, 2, 29))
+        self.assertIs(out[3]["ok"], True)
+        self.assertEqual(out[4]["when"], dt.date(2024, 3, 1))
+        # Every invalid cell was retained verbatim and reported with a non-empty reason
+        by_cell = {(h["row"], h["column"]): h for h in holds}
+        expected_bad = {
+            (0, "n"): "1.0", (0, "when"): "2024-02-30", (0, "ts"): "2024-02-30T12:00:00Z",
+            (1, "n"): "1e3", (1, "amt"): "NaN", (1, "when"): "2024-01-01T00:00:00", (1, "ok"): "yes",
+            (2, "n"): "١٢٣", (2, "amt"): 1.5, (2, "when"): dt.datetime(2024, 1, 1),
+            (3, "n"): True, (3, "amt"): True,
+            (4, "n"): 1.0, (4, "amt"): "1_000", (4, "ts"): "bad-ts", (4, "ok"): 1,
+        }
+        self.assertEqual(set(by_cell), set(expected_bad))
+        for (row_i, col), raw in expected_bad.items():
+            self.assertEqual(out[row_i][col], raw)
+            self.assertEqual(by_cell[(row_i, col)]["value"], raw)
+            self.assertTrue(by_cell[(row_i, col)]["reason"])
+        self.assertIn("float", by_cell[(4, "n")]["reason"])
+        self.assertIn("float", by_cell[(2, "amt")]["reason"])
+        # Unknown interchange type is held rather than silently passed through
+        val, reason = readers.typed_value("42", "made_up_type")
+        self.assertEqual(val, "42")
+        self.assertIn("unknown", reason)
 
     def test_table_names_must_be_unique_and_plain(self):
         self.bring(self.csv_source())

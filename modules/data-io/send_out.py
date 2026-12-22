@@ -47,7 +47,7 @@ import shutil
 import subprocess
 import sys
 import urllib.parse
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -99,15 +99,10 @@ def _open_holds(conn, as_of):
 
 
 def _typed(v, itype):
-    if v is None or v == "":
-        return None
-    if itype == "int64":
-        return int(v)
-    if itype == "decimal":
-        return decimal.Decimal(v)
-    if itype == "date":
-        return dt.date.fromisoformat(v)
-    return v
+    val, reason = ioc.typed_value(v, itype)
+    if reason is not None:
+        raise ValueError("%s (%r for %s)" % (reason, v, itype))
+    return val
 
 
 HASH_ID = re.compile(r"^h[0-9a-f]{12}$")
@@ -283,26 +278,73 @@ def canon(v, it):
     return str(v)
 
 
-def checks(t):
-    """Row count, non-blank count per column, the sum of every numeric column, and a digest of every column's values
-    (sorted, canonical): what the target must show. The digest catches what sums can't, such as two roundings that
-    cancel out, or a value replaced by another of the same total."""
-    c = {"rows": len(t.rows), "non_blank": {}, "sums": {}, "digest": {}}
-    for name, it in t.columns:
-        vals = [r.get(name) for r in t.rows]
-        c["non_blank"][name] = sum(1 for v in vals if v not in (None, ""))
-        if it in ("int64", "decimal"):
-            total = decimal.Decimal(0)
-            for v in vals:
+def _row_hash(row, columns):
+    rec = json.dumps([canon(row.get(name), it) for name, it in columns], separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(rec.encode("utf-8")).hexdigest()
+
+
+def row_counts(columns, rows):
+    """Canonical whole-row digest counts for one batch: preserves duplicate counts and ignores row order."""
+    return Counter(_row_hash(r, columns) for r in rows)
+
+
+def row_digest(counts):
+    """Order-independent SHA-256 of merged canonical whole-row counts."""
+    h = hashlib.sha256()
+    for dig, cnt in sorted(counts.items()):
+        if cnt:
+            h.update(("%s:%d\n" % (dig, cnt)).encode("ascii"))
+    return h.hexdigest()
+
+
+def checks_batches(columns, batches):
+    """Compute check numbers across bounded row batches (same result as checks(), without holding every batch at once)."""
+    cols = list(columns)
+    total_rows = 0
+    non_blank = {name: 0 for name, _it in cols}
+    sums = {name: decimal.Decimal(0) for name, it in cols if it in ("int64", "decimal")}
+    col_counts = {name: Counter() for name, _it in cols}
+    rows_seen = Counter()
+    for batch in batches:
+        b_rows = list(batch)
+        total_rows += len(b_rows)
+        rows_seen.update(row_counts(cols, b_rows))
+        for r in b_rows:
+            for name, it in cols:
+                v = r.get(name)
+                cv = canon(v, it)
+                col_counts[name][cv] += 1
                 if v not in (None, ""):
-                    total = EXACT.add(total, decimal.Decimal(canon(v, it)))
-            c["sums"][name] = canon(total, it)
-        c["digest"][name] = hashlib.sha256("\n".join(sorted(canon(v, it) for v in vals)).encode()).hexdigest()[:16]
+                    non_blank[name] += 1
+                    if it in ("int64", "decimal"):
+                        sums[name] = EXACT.add(sums[name], decimal.Decimal(cv))
+    c = {"rows": total_rows, "non_blank": non_blank,
+         "sums": {name: canon(sums[name], it) for name, it in cols if it in ("int64", "decimal")},
+         "digest": {}, "row_digest": row_digest(rows_seen)}
+    for name, _it in cols:
+        h = hashlib.sha256()
+        first = True
+        for cv, cnt in sorted(col_counts[name].items()):
+            chunk = cv.encode("utf-8")
+            for _ in range(cnt):
+                if not first:
+                    h.update(b"\n")
+                first = False
+                h.update(chunk)
+        c["digest"][name] = h.hexdigest()[:16]
     return c
+
+
+def checks(t):
+    """Row count, non-blank count per column, the sum of every numeric column, per-column canonical digests,
+    and an order-independent whole-row multiset digest: what the target must show. The whole-row digest catches
+    cross-row value swaps and duplicate-count shifts that column-wise digests and sums cannot."""
+    return checks_batches(t.columns, (t.rows,))
 
 
 def same(a, b):
     return a["rows"] == b["rows"] and a["non_blank"] == b["non_blank"] and a["digest"] == b.get("digest") and \
+        a["row_digest"] == b.get("row_digest") and \
         all(decimal.Decimal(a["sums"][kk]) == decimal.Decimal(b["sums"].get(kk, "NaN")) for kk in a["sums"])
 
 

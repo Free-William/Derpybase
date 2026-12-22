@@ -160,6 +160,84 @@ _INT = re.compile(r"-?\d+$")
 _DEC = re.compile(r"-?\d+\.\d+$")
 _DATE = re.compile(r"\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
 _TS = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$")
+_ASCII_TS = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?(Z|[+-][0-9]{2}:?[0-9]{2})?$", re.ASCII)
+_FRAC_OR_EXP = re.compile(r"-?[0-9]+(?:\.[0-9]+(?:[eE][+-]?[0-9]+)?|[eE][+-]?[0-9]+)$", re.ASCII)
+
+
+def typed_value(v, itype):
+    """Convert one cell from kernel text to an exact Python value without float intermediates.
+
+    Returns (value, reason). When valid, reason is None. When invalid, returns the original raw value
+    unchanged together with a plain reason string so callers can retain and report it instead of guessing.
+    """
+    if v is None or v == "":
+        return None, None
+    if itype == "int64":
+        if isinstance(v, bool):
+            return v, "boolean is not a whole number"
+        if isinstance(v, int):
+            return v, None
+        if isinstance(v, float):
+            return v, "float is not allowed for exact int64"
+        if isinstance(v, decimal.Decimal):
+            if v.is_finite() and v.as_tuple().exponent >= 0 and k.INT_RE.fullmatch(format(v, "f")):
+                return int(v), None
+            return v, "expected whole number without fractional part"
+        if isinstance(v, str):
+            if k.INT_RE.fullmatch(v):
+                return int(v), None
+            if _FRAC_OR_EXP.fullmatch(v):
+                return v, "expected whole number without decimal point or exponent"
+            return v, "not a whole number"
+        return v, "not a whole number"
+    if itype in ("decimal", "double"):
+        if isinstance(v, bool):
+            return v, "boolean is not a decimal"
+        if isinstance(v, float):
+            return v, "float is not allowed for exact decimal"
+        if isinstance(v, int):
+            return decimal.Decimal(v), None
+        if isinstance(v, decimal.Decimal):
+            return (v, None) if v.is_finite() else (v, "non-finite decimal")
+        if isinstance(v, str):
+            if k.DEC_RE.fullmatch(v):
+                d = decimal.Decimal(v)
+                if d.is_finite():
+                    return d, None
+            return v, "not a plain decimal"
+        return v, "not a plain decimal"
+    if itype == "date":
+        if isinstance(v, dt.datetime):
+            return v, "datetime is not a plain date"
+        if isinstance(v, dt.date):
+            return v, None
+        if isinstance(v, str) and k.DATE_RE.fullmatch(v):
+            try:
+                return dt.date.fromisoformat(v), None
+            except ValueError:
+                return v, "impossible calendar date"
+        return v, "expected YYYY-MM-DD date"
+    if itype == "datetime":
+        if isinstance(v, dt.datetime):
+            return v, None
+        if isinstance(v, str) and _ASCII_TS.fullmatch(v):
+            try:
+                return dt.datetime.fromisoformat(v[:-1] + "+00:00" if v.endswith("Z") else v), None
+            except ValueError:
+                return v, "impossible date-time"
+        return v, "expected ISO-8601 date-time"
+    if itype == "boolean":
+        if isinstance(v, bool):
+            return v, None
+        if isinstance(v, str):
+            if v == "true":
+                return True, None
+            if v == "false":
+                return False, None
+        return v, "expected true or false"
+    if itype in ("string", "text", None, ""):
+        return (v if isinstance(v, str) else str(v)), None
+    return v, "unknown interchange type %r" % (itype,)
 
 
 def infer_type(values):

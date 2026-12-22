@@ -41,7 +41,7 @@ The capability test asks for basically any question that can be turned into math
 
 <!-- complete-layer:math:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
-10 kinds of question: 2 built, 8 gaps.
+10 kinds of question: 3 built, 7 gaps.
 
 | | Question kind | Example | Status | How as rows | Known-bad case | Shown by |
 |---|---|---|---|---|---|---|
@@ -52,7 +52,7 @@ The capability test asks for basically any question that can be turned into math
 | M5 | Median and percentiles | 90th percentile of paid per claim | gap | aggregation percentile with a percentile_of row; non-additive, so only surfaces holding fact rows may serve it | a rollup or a star of pre-summed rows steps aside and says why |  |
 | M6 | Running totals and moving windows | running paid by service month | gap | window rows on a request: order field, frame (running, last N periods), partition; computed after the governed rows are fixed | a window over a dimension with gaps fills missing periods as blank, not zero |  |
 | M7 | Period over period | paid this month vs the same month last year | gap | an offset row on a calendar field (lag 1 year); both sides pass the gate separately and are stitched like a ratio | a missing prior period is blank, never zero; a change in definition between periods is flagged |  |
-| M8 | Semi-additive measures | members on the last day of each month | gap | additivity semi_additive with a period_rule row (last, first, average over the period); sums across other dimensions, picks within time | summing a balance across months is refused |  |
+| M8 | Semi-additive measures | members on the last day of each month | built | additivity semi_additive with a period_rule row (last, first, average over the period); sums across other dimensions, picks within time | summing a balance across months is refused | [`t34_m8_semi_additive`](../../kernel/test_semantic_layer.py) |
 | M9 | Nested aggregates (level of detail) | average of each member's total paid, by plan | gap | an inner grain row (fixed on member) answered as its own governed result, then aggregated again; the inner result carries its own receipt | an inner grain finer than the surface holds steps the surface aside |  |
 | M10 | Aggregate locality | average member age across claims counted per member | gap | a locality row naming the kind whose distinct rows a measure runs over (as Malloy requires across joins) | a measure crossing a one-to-many path without a locality row is refused |  |
 <!-- complete-layer:math:end -->
@@ -63,7 +63,7 @@ Each one is generated from the tall table and witnessed against it, so adding on
 
 <!-- complete-layer:architectures:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
-27 architectures: 16 built, 2 partly built, 9 gaps.
+27 architectures: 17 built, 2 partly built, 8 gaps.
 
 | Architecture | How it fits | Status | Key sets work with it | Shown by | Still missing |
 |---|---|---|---|---|---|
@@ -86,7 +86,7 @@ Each one is generated from the tall table and witnessed against it, so adding on
 | Other tools' models (Tableau, Power BI, Ossie) | Emitters with loss contracts | partial | na | [`test_bi_roundtrip.py`](../../kernel/test_bi_roundtrip.py) | Key flags don't travel yet: emit them as the target's nearest thing (Cube segments, Looker filters) with a loss contract for the algebra |
 | Bridge table (many-to-many with weights) |  | gap | yes |  | A key set filters through many-to-many; a one-to-many or many-to-many dimension is still refused. Next: answer it as a multi-valued dimension (each member once per value, totals marked non-additive, as Looker's symmetric aggregates do), then weighted allocation |
 | Accumulating snapshot |  | gap | yes |  | Milestone dates per process (claim received, adjudicated, paid) as one row isn't generated |
-| Semi-additive measures |  | gap | yes |  | The additivity code exists; a balance taken at period end (last value in the window) isn't compiled |
+| Semi-additive measures | additivity semi_additive with a period_rule row (last, first, avg); sums across other dimensions, picks within time | built | yes | [`t34_m8_semi_additive`](../../kernel/test_semantic_layer.py) |  |
 | Type 1 and type 3 dimensions |  | partial | yes | [`t15_polyglot_every_architecture_agrees`](../../kernel/test_semantic_layer.py) | Current-only values come from the wide surfaces; a prior-value column (type 3) isn't generated |
 | Data vault (hubs, links, satellites) |  | gap | yes |  | The tall store is close to satellites with relationship rows as links; no generator emits hub, link and satellite tables |
 | External surface (S5) |  | gap | yes |  | lives_in is read in the model but no surface answers from an outside engine |

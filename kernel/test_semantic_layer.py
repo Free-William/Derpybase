@@ -655,6 +655,113 @@ def t29_complete_means_it_explains_itself():
     check("an unknown object says not recorded", "not recorded" in sl.object_page(conn, "surface:nope"))
 
 
+def t34_m8_semi_additive():
+    """Round D M8 (and Round B semi-additive): additivity=semi_additive with period_rule (last, first, avg) sums across
+    non-time dimensions and picks/averages across time. Known-bad: summing a balance across months (semi_additive without
+    period_rule, or via a rollup/tree/flow) is refused."""
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    # Admit daily enrollment/balance snapshots across two months and two plans
+    sl.admit_rows(conn, "semi-dict", [
+        ("term:snap_date", "meaning", "snapshot calendar day"), ("term:snap_date", "type", "date"), ("term:snap_date", "owner", "test"),
+        ("term:snap_plan", "meaning", "plan on snapshot"), ("term:snap_plan", "type", "text"), ("term:snap_plan", "owner", "test"),
+        ("term:snap_balance", "meaning", "account balance on snapshot day"), ("term:snap_balance", "type", "decimal"),
+        ("term:snap_balance", "unit", "USD"), ("term:snap_balance", "owner", "test"),
+        ("term:snap_member", "meaning", "enrolled member key on snapshot day"), ("term:snap_member", "type", "text"), ("term:snap_member", "owner", "test"),
+        ("term:snap_month", "meaning", "snapshot calendar month"), ("term:snap_month", "type", "text"), ("term:snap_month", "owner", "test"),
+        ("term:bal_last", "meaning", "ending balance (last day of period)"), ("term:bal_last", "type", "decimal"),
+        ("term:bal_last", "unit", "USD"), ("term:bal_last", "grain", "plan-day"), ("term:bal_last", "period_anchor", "snap_date"), ("term:bal_last", "owner", "test"),
+        ("term:bal_first", "meaning", "opening balance (first day of period)"), ("term:bal_first", "type", "decimal"),
+        ("term:bal_first", "unit", "USD"), ("term:bal_first", "grain", "plan-day"), ("term:bal_first", "period_anchor", "snap_date"), ("term:bal_first", "owner", "test"),
+        ("term:bal_avg", "meaning", "average daily balance"), ("term:bal_avg", "type", "decimal"),
+        ("term:bal_avg", "unit", "USD"), ("term:bal_avg", "grain", "plan-day"), ("term:bal_avg", "period_anchor", "snap_date"), ("term:bal_avg", "owner", "test"),
+        ("term:bal_unruled", "meaning", "semi-additive balance missing period_rule"), ("term:bal_unruled", "type", "decimal"),
+        ("term:bal_unruled", "unit", "USD"), ("term:bal_unruled", "grain", "plan-day"), ("term:bal_unruled", "period_anchor", "snap_date"), ("term:bal_unruled", "owner", "test"),
+        ("term:members_eom", "meaning", "members on the last day of each month"), ("term:members_eom", "type", "integer"),
+        ("term:members_eom", "unit", "members"), ("term:members_eom", "grain", "member-day"), ("term:members_eom", "period_anchor", "snap_date"), ("term:members_eom", "owner", "test"),
+    ], at)
+    sl.admit_rows(conn, "semi-fields", [
+        ("field:snap_month", "label", "Snapshot month"), ("field:snap_month", "role", "dimension"), ("field:snap_month", "entity_kind", "bal"),
+        ("field:snap_month", "source_attr", "snap_date"), ("field:snap_month", "transform", "month"), ("field:snap_month", "sensitivity", "internal"),
+        ("field:snap_plan", "label", "Snapshot plan"), ("field:snap_plan", "role", "dimension"), ("field:snap_plan", "entity_kind", "bal"),
+        ("field:snap_plan", "source_attr", "snap_plan"), ("field:snap_plan", "transform", "none"), ("field:snap_plan", "sensitivity", "internal"),
+        # last, first, avg, unruled (known-bad), and count_distinct members on last day
+        ("field:bal_last", "label", "Ending balance"), ("field:bal_last", "role", "measure"), ("field:bal_last", "entity_kind", "bal"),
+        ("field:bal_last", "source_attr", "snap_balance"), ("field:bal_last", "transform", "none"), ("field:bal_last", "aggregation", "sum"),
+        ("field:bal_last", "additivity", "semi_additive"), ("field:bal_last", "period_rule", "last"), ("field:bal_last", "sensitivity", "internal"),
+        ("field:bal_first", "label", "Opening balance"), ("field:bal_first", "role", "measure"), ("field:bal_first", "entity_kind", "bal"),
+        ("field:bal_first", "source_attr", "snap_balance"), ("field:bal_first", "transform", "none"), ("field:bal_first", "aggregation", "sum"),
+        ("field:bal_first", "additivity", "semi_additive"), ("field:bal_first", "period_rule", "first"), ("field:bal_first", "sensitivity", "internal"),
+        ("field:bal_avg", "label", "Average balance"), ("field:bal_avg", "role", "measure"), ("field:bal_avg", "entity_kind", "bal"),
+        ("field:bal_avg", "source_attr", "snap_balance"), ("field:bal_avg", "transform", "none"), ("field:bal_avg", "aggregation", "sum"),
+        ("field:bal_avg", "additivity", "semi_additive"), ("field:bal_avg", "period_rule", "avg"), ("field:bal_avg", "sensitivity", "internal"),
+        ("field:bal_unruled", "label", "Unruled balance"), ("field:bal_unruled", "role", "measure"), ("field:bal_unruled", "entity_kind", "bal"),
+        ("field:bal_unruled", "source_attr", "snap_balance"), ("field:bal_unruled", "transform", "none"), ("field:bal_unruled", "aggregation", "sum"),
+        ("field:bal_unruled", "additivity", "semi_additive"), ("field:bal_unruled", "sensitivity", "internal"),
+        ("field:members_eom", "label", "Members on last day"), ("field:members_eom", "role", "measure"), ("field:members_eom", "entity_kind", "bal"),
+        ("field:members_eom", "source_attr", "snap_member"), ("field:members_eom", "transform", "none"), ("field:members_eom", "aggregation", "count_distinct"),
+        ("field:members_eom", "additivity", "semi_additive"), ("field:members_eom", "period_rule", "last"), ("field:members_eom", "sensitivity", "internal"),
+    ], at)
+    # Snapshots: Jan 15 (A: 80 M1, B: 40 M2), Jan 31 (A: 100 M1, A: 25 M3, B: 50 M2), Feb 29 (A: 120 M1, B: 60 M2)
+    snaps = [
+        ("bal:1", "2024-01-15", "A", "80.00", "M1"),
+        ("bal:2", "2024-01-15", "B", "40.00", "M2"),
+        ("bal:3", "2024-01-31", "A", "100.00", "M1"),
+        ("bal:4", "2024-01-31", "A", "25.00", "M3"),
+        ("bal:5", "2024-01-31", "B", "50.00", "M2"),
+        ("bal:6", "2024-02-29", "A", "120.00", "M1"),
+        ("bal:7", "2024-02-29", "B", "60.00", "M2"),
+    ]
+    rows = []
+    for e, d, p, b, mem in snaps:
+        rows += [(e, "snap_date", d), (e, "snap_plan", p), (e, "snap_balance", b), (e, "snap_member", mem)]
+    sl.admit_rows(conn, "semi-data", rows, "2099-01-02T00:00:00Z", origin="observed")
+
+    # 1. last: sums across plans (100+25+50=175 in Jan, 120+60=180 in Feb), never sums Jan 15 + Jan 31
+    r_mo = sl.plan(conn, {"measures": ["bal_last"], "dimensions": ["snap_month"]})
+    check("last sums across plans on last day of each month",
+          r_mo["status"] == "answered" and r_mo["served_by"]["surface"] == "surface:tall" and
+          r_mo["rows"] == [{"snap_month": "2024-01", "bal_last": 175.0}, {"snap_month": "2024-02", "bal_last": 180.0}])
+    check("receipt names Q2 and Q8 semi-additive steps",
+          any(s["joint"] == "Q2 semi-additive" and s["result"] == "pass" for s in r_mo["steps"]) and
+          any(s["joint"] == "Q8 semi-additive" and s["result"] == "pass" for s in r_mo["steps"]))
+    # Across plans without month: picks latest day (2024-02-29 -> 120 + 60 = 180), NEVER sums Jan + Feb (355)!
+    r_gt = sl.plan(conn, {"measures": ["bal_last"], "dimensions": []}, record=False)
+    check("grand total picks last snapshot (180), never sums months (355)", r_gt["rows"] == [{"bal_last": 180.0}])
+    r_pl = sl.plan(conn, {"measures": ["bal_last"], "dimensions": ["snap_plan"]}, record=False)
+    check("by plan across months picks each plan's last day", r_pl["rows"] == [
+        {"snap_plan": "A", "bal_last": 120.0}, {"snap_plan": "B", "bal_last": 60.0}])
+    # 2. first: Jan 15 -> 80+40=120, Feb 29 -> 120+60=180
+    r_first = sl.plan(conn, {"measures": ["bal_first"], "dimensions": ["snap_month"]}, record=False)
+    check("first picks opening day of each month", r_first["rows"] == [
+        {"snap_month": "2024-01", "bal_first": 120.0}, {"snap_month": "2024-02", "bal_first": 180.0}])
+    # 3. avg: Jan avg of daily totals (120 on Jan 15, 175 on Jan 31) = 147.5; Feb = 180.0
+    r_avg = sl.plan(conn, {"measures": ["bal_avg"], "dimensions": ["snap_month"]}, record=False)
+    check("avg averages daily totals within each month", r_avg["rows"] == [
+        {"snap_month": "2024-01", "bal_avg": 147.5}, {"snap_month": "2024-02", "bal_avg": 180.0}])
+    # 4. members on the last day of each month (count_distinct): Jan 31 has M1,M2,M3 (3); Feb 29 has M1,M2 (2)
+    r_mem = sl.plan(conn, {"measures": ["members_eom"], "dimensions": ["snap_month"]}, record=False)
+    check("members on last day of each month (count_distinct)", r_mem["rows"] == [
+        {"snap_month": "2024-01", "members_eom": 3}, {"snap_month": "2024-02", "members_eom": 2}])
+    # 5. Known-bad: summing a semi-additive balance without period_rule is refused at Q2!
+    r_bad = sl.plan(conn, {"measures": ["bal_unruled"], "dimensions": ["snap_month"]}, record=False)
+    check("semi-additive measure without period_rule refused at Q2",
+          r_bad["status"] == "refused: semi-additive measure needs period_rule")
+    # 6. Known-bad: rollup steps aside and says why; tree/flow refused
+    roll = [a for a in r_mo["alternatives"] if a["form"] == "rollup"][0]
+    check("rollup steps aside for semi-additive balance", not roll["eligible"] and "semi-additive" in roll["reason"])
+    check("flow refuses semi-additive measure", sl.plan(conn, {"measures": ["bal_last"], "dimensions": ["snap_month", "snap_plan"],
+          "shape": "flow"}, record=False)["status"].startswith("refused"))
+    # 7. Known-bad: missing period_anchor date on a fact row is refused at Q8, never silently dropped
+    sl.admit_rows(conn, "semi-nodate", [("bal:99", "snap_plan", "A"), ("bal:99", "snap_balance", "999.00")],
+                  "2099-01-03T00:00:00Z", origin="observed")
+    check("missing period_anchor date refused at Q8",
+          sl.plan(conn, {"measures": ["bal_last"], "dimensions": ["snap_plan"]}, record=False)["status"] == "refused: invalid period_anchor date")
+    # 8. Field page and export_model reflect period_rule
+    check("field_page shows period_rule", "period rule | last" in sl.field_page(conn, "bal_last"))
+    check("export_model lists semi_additive_rules", sl.export_model(conn, at)["operators"]["semi_additive_rules"] == ["last", "first", "avg"])
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

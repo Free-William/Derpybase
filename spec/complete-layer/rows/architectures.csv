@@ -18,7 +18,7 @@ Intake exploration,Raw middle labelled exploration,built,kernel/test_semantic_la
 "Other tools' models (Tableau, Power BI, Ossie)",Emitters with loss contracts,partial,kernel/test_bi_roundtrip.py,na,"Key flags don't travel yet: emit them as the target's nearest thing (Cube segments, Looker filters) with a loss contract for the algebra"
 Bridge table (many-to-many with weights),,gap,,yes,"A key set filters through many-to-many; a one-to-many or many-to-many dimension is still refused. Next: answer it as a multi-valued dimension (each member once per value, totals marked non-additive, as Looker's symmetric aggregates do), then weighted allocation"
 Accumulating snapshot,,gap,,yes,"Milestone dates per process (claim received, adjudicated, paid) as one row isn't generated"
-Semi-additive measures,,gap,,yes,The additivity code exists; a balance taken at period end (last value in the window) isn't compiled
+Semi-additive measures,"additivity semi_additive with a period_rule row (last, first, avg); sums across other dimensions, picks within time",built,kernel/test_semantic_layer.py::t34_m8_semi_additive,yes,
 Type 1 and type 3 dimensions,,partial,kernel/test_semantic_layer.py::t15_polyglot_every_architecture_agrees,yes,Current-only values come from the wide surfaces; a prior-value column (type 3) isn't generated
 "Data vault (hubs, links, satellites)",,gap,,yes,"The tall store is close to satellites with relationship rows as links; no generator emits hub, link and satellite tables"
 External surface (S5),,gap,,yes,lives_in is read in the model but no surface answers from an outside engine

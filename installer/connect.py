@@ -3020,6 +3020,9 @@ def publish_queue(cfg, derpy_home, work, now=None, open_pr=None, url_for=None):
             # Give each revision its own name before writing either file or the bus message.
             if re.fullmatch(r"[0-9a-f]{40}", sha):
                 stem += "-" + sha[:12]
+            # The same tip can yield different patches as the base advances.
+            # Keep each attempt paired, including retries with revised notes.
+            stem += "-" + os.urandom(6).hex()
             if (d / "changes.patch").exists():
                 shutil.copyfile(d / "changes.patch", hand / (stem + ".patch"))
             (hand / (stem + ".md")).write_text(

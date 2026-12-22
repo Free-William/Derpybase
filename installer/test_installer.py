@@ -1885,6 +1885,21 @@ class Link(unittest.TestCase):
             self.assertIn("git am " + patch.name, note)
             self.assertTrue(any("Process/handoffs/" + patch.name in m[2] for m in self.c.inbox(a)))
 
+        # Same tip, different base. Only the second commit belongs on staging.
+        g("branch", "staging", "HEAD~1", cwd=clone)
+        g("fetch", "-q", str(clone), "refs/heads/staging:refs/heads/staging", cwd=origin)
+        self.c.make_publish(clone, work, "antigravity", "add-b", base="staging")
+        self.assertEqual(self.c.publish_queue(a, self.d / "a", work, url_for=lambda repo: str(origin)),
+                         [("add-b", "handed off")])
+        all_patches = list(hand[0].parent.glob("*.patch"))
+        self.assertEqual(len(all_patches), 3)
+        for patch in all_patches:
+            note = patch.with_suffix(".md").read_text("utf-8")
+            self.assertIn("git am " + patch.name, note)
+            self.assertTrue(any("Process/handoffs/" + patch.name in m[2] for m in self.c.inbox(a)))
+            self.assertEqual("codex: add b" in patch.read_text("utf-8"), "Base master," in note)
+            self.assertEqual("Base staging," in note, patch not in patches)
+
     def test_only_rows_say_who_may_push_and_never_to_master(self):
         with open(HERE / "push-rules.csv", newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))

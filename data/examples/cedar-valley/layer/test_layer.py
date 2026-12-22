@@ -11,6 +11,7 @@ from collections import defaultdict
 from decimal import Decimal
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -89,6 +90,26 @@ def t_rows():
     check("the layer carries the rarely used fields, not just the everyday ones", rare_n >= 40)
     check("known-bad: a field reading an attribute nobody defines is caught", "no_such_attr" not in names)
 
+
+def t_result_presence():
+    """A held-only biomarker has no value column in the wide table."""
+    sql = next(d["sql"] for d in rows("derived.csv") if d["attr"] == "has_result")
+    c = sqlite3.connect(":memory:")
+    try:
+        c.executescript("""
+            CREATE TABLE w_reading(entity, biomarker);
+            CREATE TABLE t_dim_biomarker(biomarker, attr);
+            CREATE TABLE cur(entity, attr, value);
+            INSERT INTO t_dim_biomarker VALUES ('f8', 'factor8_activity_pct'), ('crp', 'crp_mg_l');
+            INSERT INTO w_reading VALUES ('held', 'f8'), ('zero', 'crp'), ('blank', 'crp'), ('wrong', 'crp');
+            INSERT INTO cur SELECT entity, 'biomarker', biomarker FROM w_reading;
+            INSERT INTO cur VALUES ('zero', 'crp_mg_l', '0'), ('blank', 'crp_mg_l', char(32,9,10,13)),
+                                   ('wrong', 'hba1c_pct', '6');
+        """)
+        check("result presence follows the catalogue even for held-only and new biomarkers",
+              sorted(c.execute(sql)) == [("blank", "no"), ("held", "no"), ("wrong", "no"), ("zero", "yes")])
+    finally:
+        c.close()
 
 def t_measured():
     db = load.sqlite3.connect(":memory:")
@@ -221,6 +242,25 @@ def t_layer(full):
     some = keys("via(~cond_member/condition) = DM and via(~reading_member/hba1c_pct) >= 0")
     check("'not' is exact: never measured plus measured is every diabetic", never | some == dm and not never & some and never)
     q = {"measures": ["paid_amount"], "dimensions": ["product"], "keyset": {"kind": "member", "expr": f["complex_eligibility"]}}
+    q13 = L.request(next(q for q in rows("questions.csv") if q["id"] == "q13"))
+    results = sl.plan(c, q13, record=False)
+    counts = {r["biomarker"]: r["readings"] for r in results.get("rows", [])}
+    check("Q13 excludes three held HbA1c readings and keeps categorical BRCA results",
+          counts.get("hba1c") == 381 and counts.get("brca") == 9)
+    annual = sl.plan(c, dict(q13, dimensions=["reading_year", "biomarker"]), record=False)
+    check("a valid 2025 result cannot qualify a member for 2024",
+          any(str(r["reading_year"]) == "2024" and r["biomarker"] == "hba1c" and r["members_tested"] == 94
+              for r in annual.get("rows", [])))
+    yearly = sl.plan(c, dict(q13, dimensions=["reading_year"]), record=False)
+    check("annual reach counts distinct members across all approved biomarkers",
+          any(str(r["reading_year"]) == "2024" and r["members_tested"] == 556 for r in yearly.get("rows", [])))
+    missing = dict(q13, filters={"has_result": "no"})
+    check("restricted reviewers can find the three readings without approved results",
+          [(r["biomarker"], r["readings"]) for r in sl.plan(c, missing, record=False).get("rows", [])] == [("hba1c", 3)])
+    check("internal users cannot filter for missing results",
+          sl.plan(c, dict(missing, audience="internal"), record=False)["status"] == "refused: audience")
+    check("internal users cannot filter on restricted result presence",
+          sl.plan(c, dict(q13, audience="internal"), record=False)["status"] == "refused: audience")
     hy = sl.plan(c, q, record=False)
     s0 = sl.plan(c, dict(q, force_surface="surface:tall"), record=False)
     check("the hybrid: a tall-side key flag semi-joined into the star", hy["served_by"]["surface"] == "surface:star" and hy["rows"] == s0["rows"])
@@ -260,6 +300,7 @@ def t_layer(full):
 if __name__ == "__main__":
     t_return_month()
     t_rows()
+    t_result_presence()
     t_measured()
     t_layout_compatible()
     if "--rows" not in sys.argv:

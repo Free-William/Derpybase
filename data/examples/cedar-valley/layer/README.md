@@ -73,6 +73,9 @@ Marked `use=rare` in `attrs.csv` and `derived.csv`, and filed twice: in their ho
 ## Derived fields
 
 On claim lines: `lag_days`, `avoidable_ed`, `readmit_30d`, `in_retro_period`, `reprocessed_denial`, `out_of_county`.
+
+Q13 uses the restricted `has_result=yes` filter for both counts. Without it, reading IDs and members include recorded events with held values. Group by `reading_year` for annual reach. Restricted reviewers can filter on `has_result=no` to find recorded readings without approved values. A biomarker with no readings has no such row.
+
 On biomarker results: `result_flag` (low, in range, high, watch). On conditions and fills: the tier as a row, so a
 flag can ask for "any rare condition" in one atom. On member-years: `total_cost`, `cost_band` (top 1%, 5%, 20%),
 `high_cost_year`, `rising_cost`, `frequent_ed`, `rx_classes`, `polypharmacy`, `specialty_rx_allowed`, `rare_conditions`,

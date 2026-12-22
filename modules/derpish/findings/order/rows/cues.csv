@@ -1,0 +1,15 @@
+cue,kind,note
+then,seq,"A, then B"
+and then,seq,"A and then B"
+after,after,"after A, B / B after A"
+only after,after,"B, but only after A"
+once,after,"once A, B"
+when,after,"when A, B"
+before,before,"before B, A / A before B / before that"
+never,never,"'never wipe before the backup' leaves the before cue to do the work"
+first,first,"A first"
+at the same time,together,both at once
+not at the same time,not together,a correction that takes back at the same time
+until,until,"don't A until B / can't A until B: B before A"
+while,while,"A while B: at the same time"
+only then,seq,"A first, and only then B"

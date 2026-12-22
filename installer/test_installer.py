@@ -40,6 +40,117 @@ import derpy  # noqa: E402
 import extras  # noqa: E402
 
 
+@unittest.skipUnless(shutil.which("sh") and os.name == "posix", "POSIX shell needed")
+class ShellReinstall(unittest.TestCase):
+    def reinstall(self, raw, **answers):
+        # Exercise the real prompts and config writer without downloads or setup.
+        src = (HERE / "install.sh").read_text(encoding="utf-8")
+
+        def section(start, end):
+            pos = src.index(start)
+            return src[pos:src.index(end, pos)]
+
+        choices = section("# Nothing runs on its own", "\n\n")
+        script = (section("die() ", "fetch() {") + choices + "\n" +
+                  section('DERPY_HOME="$DHOME" "$PY" - "$REF"', "\nEOF\n") + "\nEOF\n")
+        with tempfile.TemporaryDirectory() as home:
+            config = Path(home) / "config.json"
+            if raw is not None:
+                config.write_text(raw, encoding="utf-8")
+            env = dict(PATH=os.environ["PATH"], DHOME=home, YES="1", PY=sys.executable, R="", X="", D="",
+                       REF="master", COMMIT="test", EXTRAS_JSON="[]", WORK=home, **answers)
+            try:
+                subprocess.run(["sh", "-eu"], input=script, text=True, check=True, env=env,
+                               capture_output=True)
+            except subprocess.CalledProcessError:
+                if raw is None:
+                    self.assertFalse(config.exists())
+                else:
+                    self.assertEqual(config.read_bytes(), raw.encode("utf-8"))
+                raise
+            saved = json.loads(config.read_text(encoding="utf-8"))
+            return saved["auto_update"], saved["wake_by_timer"]
+
+    def test_json_layouts(self):
+        for sep in (": ", ":", ":\n", "\n: "):
+            for update in (False, True):
+                for wake in (False, True):
+                    with self.subTest(separator=sep, update=update, wake=wake):
+                        raw = json.dumps(dict(auto_update=update, wake_by_timer=wake),
+                                         separators=(",", sep))
+                        self.assertEqual(self.reinstall(raw), (update, wake))
+
+    def test_defaults_and_explicit_answers(self):
+        self.assertEqual(self.reinstall(None), (False, False))
+        self.assertEqual(self.reinstall('{}'), (True, True))
+        self.assertEqual(self.reinstall('\ufeff{"auto_update":false}'), (False, True))
+        self.assertEqual(self.reinstall('{"wake_by_timer":false}', DERPY_WAKE="yes",
+                                        DERPY_AUTO_UPDATE="0"), (False, True))
+        self.assertEqual(self.reinstall('{"auto_update":true,"other":{"auto_update": false}}'),
+                         (True, True))
+        with self.assertRaises(subprocess.CalledProcessError) as error:
+            self.reinstall('{')
+        self.assertEqual(error.exception.returncode, 1)
+        self.assertIn("cannot read the existing choices in config.json", error.exception.stderr)
+
+
+class WindowsReinstall(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("pwsh") or shutil.which("powershell"), "PowerShell needed")
+    def test_unattended_choices(self):
+        src = (HERE / "install.ps1").read_text(encoding="utf-8")
+        # Run the real choices and writer for every input in one offline PowerShell session.
+        helpers = src[src.index("function Die("):src.index('\nWrite-Host ""', src.index("function Ask("))]
+        choices = src[src.index("# Nothing runs on its own"):src.index("\nNew-Item", src.index("$Wake = Pick"))]
+        writer = src[src.index('$cfgPath = '):src.index('$env:DERPY_HOME = $DHome')]
+        script = """$ErrorActionPreference = "Stop"
+$Yes = $true
+$Extras = @()
+$Ref = $Commit = $Work = "test"
+""" + helpers + """
+$caught = $false
+foreach ($case in (Get-ChildItem -LiteralPath $PSScriptRoot -Directory)) {
+  $DHome = $case.FullName
+  try {
+""" + choices + "\n" + writer + """
+  } catch {
+    if ($case.Name -ne 'broken' -or $_.Exception.Message -notlike '*config.json*') { throw }
+    $caught = $true
+  }
+}
+if (-not $caught) { throw "malformed input was not rejected" }
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            cases = {}
+            for i, sep in enumerate((": ", ":", ":\n", "\n: ")):
+                for u in (False, True):
+                    for w in (False, True):
+                        raw = json.dumps(dict(auto_update=u, wake_by_timer=w), separators=(",", sep))
+                        cases[f"case[{i}]-{u}-{w}"] = (raw, (u, w))
+            cases.update(fresh=(None, (False, False)), legacy=("{}", (True, True)),
+                         nested=('{"other":{"auto_update": false},"wake_by_timer":false}', (True, False)),
+                         nonbool=('{"auto_update":"false","wake_by_timer":null}', (False, False)),
+                         broken=("{", None))
+            for name, (raw, _) in cases.items():
+                (root / name).mkdir()
+                if raw is not None:
+                    (root / name / "config.json").write_text(raw, encoding="utf-8")
+            path = root / "test.ps1"
+            path.write_text(script, encoding="utf-8-sig")
+            env = dict(os.environ, DERPY_AUTO_UPDATE="", DERPY_WAKE="")
+            subprocess.run([shutil.which("pwsh") or shutil.which("powershell"), "-NoProfile",
+                            "-NonInteractive", *(["-ExecutionPolicy", "Bypass"] if os.name == "nt" else []),
+                            "-File", str(path)], env=env, check=True)
+            for name, (raw, expected) in cases.items():
+                with self.subTest(name=name):
+                    data = (root / name / "config.json").read_text(encoding="utf-8-sig")
+                    if expected is None:
+                        self.assertEqual(data, raw)
+                    else:
+                        saved = json.loads(data)
+                        self.assertEqual((saved["auto_update"], saved["wake_by_timer"]), expected)
+
+
 class Licences(unittest.TestCase):
     def test_every_package_is_cleared(self):
         self.assertEqual(extras.check(), [])

@@ -312,6 +312,14 @@ class RowMergeUnitTests(unittest.TestCase):
         self.assertEqual(res_short["holds"][0]["kind"], "row-width-mismatch")
         self.assertEqual(res_short["holds"][0]["row_key"], "theirs:record#1")
 
+        # Quoted cell with embedded comma stays quoted in hold report (3 cells, not 4)
+        res_quoted = rowmerge.merge_tables(base, 'id,x\n1,"line1\nline2"\n3,"a,b",extra\n', base, key="id")
+        self.assertFalse(res_quoted["ok"])
+        self.assertEqual(len(res_quoted["holds"]), 1)
+        self.assertEqual(res_quoted["holds"][0]["row_key"], "ours:record#2")
+        self.assertEqual(res_quoted["holds"][0]["column"], "width:3!=header:2")
+        self.assertEqual(res_quoted["holds"][0]["ours_value"], '3,"a,b",extra')
+
     def test_strict_git_driver_failure_on_overflow_leaves_ours_intact(self):
         with tempfile.TemporaryDirectory() as td:
             pb = os.path.join(td, "base.csv")

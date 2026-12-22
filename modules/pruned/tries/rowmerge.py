@@ -173,6 +173,13 @@ def _pick_key(base_c, base_r, ours_c, ours_r, theirs_c, theirs_r, asked):
     return [cand], None
 
 
+def _format_csv_record(cells):
+    """Serialize one parsed CSV record with standard quoting so embedded commas/quotes/newlines stay faithful."""
+    buf = io.StringIO()
+    csv.writer(buf, lineterminator="").writerow(cells)
+    return buf.getvalue()
+
+
 def _index_rows(rows, key_cols):
     idx = {}
     dups = []
@@ -215,7 +222,7 @@ def merge_tables(base_text, ours_text, theirs_text, key=None, rules=None):
 
     for side, widths in (("base", base_widths), ("ours", ours_widths), ("theirs", theirs_widths)):
         for rec_num, actual, expected, raw in widths:
-            raw_repr = ",".join(raw)
+            raw_repr = _format_csv_record(raw)
             add_hold("row-width-mismatch", f"{side}:record#{rec_num}", f"width:{actual}!=header:{expected}",
                      raw_repr if side == "base" else "",
                      raw_repr if side == "ours" else "",

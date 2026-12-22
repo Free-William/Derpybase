@@ -1,0 +1,17 @@
+trial_id,ask_id,revision,scenario,answers_json,static_panel_status,static_remaining,adaptive_status,adaptive_remaining,adaptive_pivot_case,resolved_by_pivot
+F01,came-twice-may,1,"rev1: Bo=unsure, Cy=include","{""Bo"":""unsure"",""Cy"":""include""}",open,2,open,2,,0
+F02,came-twice-may,1,"rev1: Bo=unsure, Cy=exclude","{""Bo"":""unsure"",""Cy"":""exclude""}",open,2,settled,1,Dee,1
+F03,came-twice-may,1,"rev1: Cy=unsure, Bo=include","{""Bo"":""include"",""Cy"":""unsure""}",open,2,settled,1,Dee,1
+F04,came-twice-may,1,"rev1: Cy=unsure, Bo=exclude","{""Bo"":""exclude"",""Cy"":""unsure""}",open,2,open,2,,0
+F05,came-twice-may,2,"rev2: Bo=unsure, Cy=include, Fay=include","{""Bo"":""unsure"",""Cy"":""include"",""Fay"":""include""}",open,2,open,2,,0
+F06,came-twice-may,2,"rev2: Bo=unsure, Cy=include, Fay=exclude","{""Bo"":""unsure"",""Cy"":""include"",""Fay"":""exclude""}",none_fit,0,none_fit,0,,0
+F07,came-twice-may,2,"rev2: Bo=unsure, Cy=exclude, Fay=include","{""Bo"":""unsure"",""Cy"":""exclude"",""Fay"":""include""}",open,2,settled,1,Dee,1
+F08,came-twice-may,2,"rev2: Bo=unsure, Cy=exclude, Fay=exclude","{""Bo"":""unsure"",""Cy"":""exclude"",""Fay"":""exclude""}",settled,1,settled,1,,0
+F09,came-twice-may,2,"rev2: Cy=unsure, Bo=include, Fay=include","{""Bo"":""include"",""Cy"":""unsure"",""Fay"":""include""}",open,2,settled,1,Dee,1
+F10,came-twice-may,2,"rev2: Cy=unsure, Bo=include, Fay=exclude","{""Bo"":""include"",""Cy"":""unsure"",""Fay"":""exclude""}",none_fit,0,none_fit,0,,0
+F11,came-twice-may,2,"rev2: Cy=unsure, Bo=exclude, Fay=include","{""Bo"":""exclude"",""Cy"":""unsure"",""Fay"":""include""}",open,2,open,2,,0
+F12,came-twice-may,2,"rev2: Cy=unsure, Bo=exclude, Fay=exclude","{""Bo"":""exclude"",""Cy"":""unsure"",""Fay"":""exclude""}",settled,1,settled,1,,0
+F13,came-twice-may,2,"rev2: Fay=unsure, Bo=include, Cy=include","{""Bo"":""include"",""Cy"":""include"",""Fay"":""unsure""}",settled,1,settled,1,,0
+F14,came-twice-may,2,"rev2: Fay=unsure, Bo=include, Cy=exclude","{""Bo"":""include"",""Cy"":""exclude"",""Fay"":""unsure""}",settled,1,settled,1,,0
+F15,came-twice-may,2,"rev2: Fay=unsure, Bo=exclude, Cy=include","{""Bo"":""exclude"",""Cy"":""include"",""Fay"":""unsure""}",settled,1,settled,1,,0
+F16,came-twice-may,2,"rev2: Fay=unsure, Bo=exclude, Cy=exclude","{""Bo"":""exclude"",""Cy"":""exclude"",""Fay"":""unsure""}",open,2,open,2,,0

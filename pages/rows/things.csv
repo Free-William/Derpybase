@@ -6,6 +6,7 @@ viz-kit,The viz kit,semantic-layer/ux/viz/,"The default viewer's charts: every s
 io-basics,"CSV, JSON lines and SQLite loaders",modules/data-io/io_core.py,"The standard-library loaders the core needs and nothing more"
 rowapp-engine,Row-app engine,apps/rowapp/README.md,"One shared engine that turns a folder of CSV into a working app"
 studio,DERPYBase Studio,docs/24-studio-in-depth.md,"Fields, Build, dashboards, the pipeline and the architecture over one semantic layer"
+definition-asks,The definition asks,modules/definition-asks/README.md,"When two rules give the same count but name different people, compare the disputed cases and save which rule fits"
 adaptive,Adaptive UX,semantic-layer/ux/adapt/README.md,"A good default workspace that reshapes itself to the task, as rows"
 flows,The Flows tab,semantic-layer/ux/flow/README.md,"Map, bubbles, Sankey, alluvial, moving dots and networks from one set of rows"
 journeys,Patient journeys,docs/27-patient-journeys.md,"The dot-flow viz type: journeys on an abstract care map"

@@ -1,0 +1,13 @@
+ask_id,entity_id,label,summary,arrived_rev,role_note
+came-twice-may,Ada,Ada,"Visited May 1, May 2, and June 1 (June 1 falls outside May).",1,Always included across listed readings
+came-twice-may,Bo,Bo,"Visited twice on May 1, both times on the same day.",1,Splits visit-count readings from distinct-day readings
+came-twice-may,Cy,Cy,"Visited on May 1, May 2, and May 31 (three separate days).",1,Splits exact-count readings from at-least readings
+came-twice-may,Dee,Dee,"Visited three times across two days: twice on May 1, once on May 2.",1,Hold-out check case and adaptive fallback when Bo or Cy is Unsure
+came-twice-may,Eli,Eli,"No visits recorded in May.",1,Never included across listed readings
+came-twice-may,Fay,Fay,"Visited on May 1 and May 3 (two distinct days with a gap on May 2).",2,Separates distinct days from consecutive days when Rev 2 arrives
+plan-gold-renewals,p03,Policy p03,"Marked renewing in both Published and Revised layers.",1,Always included across layers
+plan-gold-renewals,p10,Policy p10,"Marked renewing in both Published and Revised layers.",1,Always included across layers
+plan-gold-renewals,p18,Policy p18,"Marked renewing in Published only (dropped in Revised).",1,Separates Published vs Revised despite equal count of 3
+plan-gold-renewals,p40,Policy p40,"Marked renewing in Revised only (added after revision).",1,Separates Published vs Revised despite equal count of 3
+plan-gold-renewals,p55,Policy p55,"Not renewing in either Published or Revised.",1,Never included across layers
+plan-gold-renewals,p62,Policy p62,"Marked renewing in the late-May Grace layer only.",2,Separates Revised from Revised + Grace when Rev 2 arrives

@@ -1,0 +1,7 @@
+hold_id,ask_id,kind,expected_code,description,payload_json
+H1,came-twice-may,bad_date,bad_date,"Non-ISO or missing calendar date must hold rather than guess.","{""entity_id"":""Ada"",""event_id"":""bad1"",""event_date"":""2026-05-99"",""layer"":""register""}"
+H2,came-twice-may,duplicate_key,duplicate_event_key,"Duplicate (entity_id, event_id) pair must hold to stop double counting.","{""entity_id"":""Ada"",""event_id"":""0"",""event_date"":""2026-05-01"",""layer"":""register""}"
+H3,came-twice-may,unknown_coverage,coverage_unknown,"Incomplete or unverified register coverage must hold.","{""complete_register"":0}"
+H4,came-twice-may,unknown_entity,unknown_entity,"Event referencing an unlisted guest must hold.","{""entity_id"":""Zoe"",""event_id"":""0"",""event_date"":""2026-05-05"",""layer"":""register""}"
+H5,came-twice-may,changed_spec,spec_hash_mismatch,"Tampered specification content under a pinned SHA-256 key must hold.","{""pinned_sha256"":""0000000000000000000000000000000000000000000000000000000000000000""}"
+H6,plan-gold-renewals,aggregate_only,aggregate_only_cannot_prove_membership,"Summary-only payload {gold: 3} hides membership swaps and must hold.","{""summary"":{""gold"":3}}"

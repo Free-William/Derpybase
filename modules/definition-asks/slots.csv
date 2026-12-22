@@ -1,0 +1,3 @@
+marker,kind,sources,join,why
+/*FEEL_JS*/,script,../../semantic-layer/ux/feel/feel.js,,Shared game-feel audio engine and remembered mute/motion controls (zero duplicate AudioContext)
+/*DATA*/,fn,embed_data,,Embedded neutral analysis, decision rows, reruns, hold controls, and fork trials built from rows/*.csv

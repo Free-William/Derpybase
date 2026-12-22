@@ -1760,6 +1760,28 @@ def t_import_names():
                "%s with %s as program and %s as input" % (word, name, arg))
 
 
+def t_text_holds():
+    """C55: missing text is distinct from the four characters 'None'."""
+    import compile as cp
+    t = lang.Language()
+    key = ("text probe", "tables")
+    t.programs[key] = dict(program=key[0], scope=key[1], takes="text", gives="result",
+                           says="inspect {1}", about="text probe", source="C55")
+    for word, note in (("length of", "no text to measure"), ("lines of", "no text to split")):
+        t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="result", word=word, args="text")]
+        ns = {}
+        exec(cp.to_python(t, *key), ns)
+        for mode, fn, held in (("loaded", cp.load_python(t, *key), lang.Held),
+                               ("standalone", ns["answer"], ns["Held"])):
+            missing = lang.run(t, *key, {"text": None})
+            ok(missing == lang.Held(note, "missing") and fn(None) == held(note, "missing"),
+               "%s %s keeps the missing text reason" % (mode, word))
+            prior = held("earlier problem", "cannot judge")
+            ok(fn(prior) is prior and all(fn(x) == lang.run(t, *key, {"text": x})
+                                         for x in ("", "None", "a\r\nb\n", 0, False)),
+               "%s %s passes holds through and converts present values" % (mode, word))
+
+
 def t_binary_holds():
     """C55: preserve the first missing or held side, including its reason."""
     import compile as cp
@@ -3229,7 +3251,7 @@ if __name__ == "__main__":
               t53_compiled_lookup, t_b35_held_groups,
               t21_sql_nul_text, t21_sql_affinity, t21_sql_missing_equality, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t_month_boundaries, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t_python_docstrings, t48_input_globals, t_import_names, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t57_two_registers, t40_derpish_as_bits, t62_f7_round_words, t60_sql_grows_with_the_program, t61_whole_number_inputs, t_b35_date_parts, t_b34_sql_held_predicates, t_b35_pack_gaps):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t_month_boundaries, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t_python_docstrings, t48_input_globals, t_import_names, t_text_holds, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t57_two_registers, t40_derpish_as_bits, t62_f7_round_words, t60_sql_grows_with_the_program, t61_whole_number_inputs, t_b35_date_parts, t_b34_sql_held_predicates, t_b35_pack_gaps):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

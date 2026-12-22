@@ -976,7 +976,7 @@ class Render:
 
     def payments(self):
         w = self.w
-        by = collections.defaultdict(lambda: [0.0, 0])
+        by = collections.defaultdict(lambda: [0.0, 0, ""])
         for (dm, feed), rows in self.files.items():
             if feed != "MCD_CLAIMS":
                 continue
@@ -987,16 +987,19 @@ class Render:
                     continue
                 if dm == (2024, 10):
                     amt /= 100
-                by[(dm, row["billing_npi"])][0] += amt
-                by[(dm, row["billing_npi"])][1] += 1
+                batch = by[(dm, row["billing_npi"])]
+                batch[0] += amt
+                batch[1] += 1
+                batch[2] = max(batch[2], row["received_date"])
         names = {f["npi"]: f for f in w.facilities}
         names.update({c["npi"]: c for c in w.clinicians})
         n = 0
-        for (dm, npi), (amt, k) in sorted(by.items()):
+        for (dm, npi), (amt, k, latest_receipt) in sorted(by.items()):
             n += 1
             f = names.get(npi, {})
-            self.put(dm, "PAYMENTS", {"payment_id": "P%08d" % n, "payment_date": iso(sim.month_start(dm) +
-                                                                                     dt.timedelta(days=24)),
+            # ISO dates sort chronologically. Settle on the 25th or the first day all claims are in.
+            settlement = max(iso(D(*dm, 25)), latest_receipt)
+            self.put(dm, "PAYMENTS", {"payment_id": "P%08d" % n, "payment_date": settlement,
                                       "payee_npi": npi, "payee_tin": f.get("tin", ""),
                                       "payee_name": f.get("name") or ("%s %s" % (f.get("first", ""), f.get("last", ""))).strip(),
                                       "payment_type": "CLAIMS", "period": sim.ym_str(dm), "amount": money(amt),

@@ -1,0 +1,37 @@
+task,event,pattern
+W01,check,check|review
+W01,publish,publish
+W01,approve,approv
+W02,check,check|review
+W02,publish,publish
+W03,paid,paid
+W03,late,late
+W03,tell,tell
+W04,ann,ann
+W04,bo,\bbo\b
+W04,tell,tell
+W05,build,build
+W05,release,release|post
+W05,tellwill,tell
+W06,count,count|ticket
+W06,remind,remind
+W06,confirm,confirm
+W07,book,book
+W07,tell,tell|team
+W07,cancel,cancel
+W08,review,review
+W08,merge,\bmerge
+W08,tell,tell
+W08,tests,test
+W09,backup,back ?up
+W09,wipe,wipe
+W09,load,load
+W09,tell,tell
+W10,ask,which home|\bask\b
+W10,hand,hand to|setup
+W10,tellcodex,tell
+W11,write,write|summar
+W11,email,lee
+W11,copy,copy|\bcc\b|will
+W12,undo,undo
+W12,tell,tell

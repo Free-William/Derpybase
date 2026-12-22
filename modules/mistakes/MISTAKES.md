@@ -196,6 +196,13 @@ Source rows nobody has filed yet (check MK3). Tag each in rows/tags.csv or set i
 - blind A09
 - blind A10
 - blind A11
+- blind D23
+- blind D24
+- blind D25
+- blind D26
+- blind D27
+- blind D28
+- blind D29
 - forks b21-kick/dropout
 - forks walk-to-rows/function-level
 - forks walk-to-rows/sampled-conversion

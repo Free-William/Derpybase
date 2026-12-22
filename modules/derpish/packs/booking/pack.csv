@@ -1,0 +1,6 @@
+key,value
+name,booking
+version,1
+scope,calendar/booking
+needs,calendar|tables
+says,Find a shared appointment slot from free intervals in common minute units.

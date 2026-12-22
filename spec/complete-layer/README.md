@@ -41,16 +41,27 @@ The capability test asks for basically any question that can be turned into math
 
 <!-- complete-layer:math:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
+<<<<<<< HEAD
 10 kinds of question: 5 built, 5 gaps.
+=======
+10 kinds of question: 3 built, 7 gaps.
+>>>>>>> origin/box/codex-beast/complete-layer-M6
 
 | | Question kind | Example | Status | How as rows | Known-bad case | Shown by |
 |---|---|---|---|---|---|---|
 | M1 | Set math on key sets | members with a cardiology claim and not a 2024 admission | built | and, or, not compile to INTERSECT, UNION, EXCEPT; lacks is exact where absence is a missing row | not and lacks must agree on the same universe | [`t12_boolean_key_sets`](../../kernel/test_semantic_layer.py) |
 | M2 | Ranges and inequalities in key sets | paid_delta < 0 | built | comparison atoms typed by the dictionary, numbers compared as numbers | a number compared as text gives a different count | [`t12_boolean_key_sets`](../../kernel/test_semantic_layer.py) |
+<<<<<<< HEAD
 | M3 | Ranges and inequalities as answer filters | paid amount where service month is 2024-01 to 2024-03 | built | filter rows carry an operator (=, <, <=, >, >=, between, in) checked against the field's type at Q2; compiled per surface | a text field given a numeric range is refused; between on months must include both ends | [`t30_m3_filters`](../../kernel/test_semantic_layer.py) |
 | M4 | Min, max and average | average paid delta per claim version by plan | built | Non-additive min, max and avg over numeric facts on S0. Count only recorded values at the declared fact grain. | a rollup asked for an average of its sums is refused | [`t33_fact_statistics`](../../kernel/test_semantic_layer.py) |
 | M5 | Median and percentiles | 90th percentile of paid per claim | built | aggregation percentile with a percentile_of row; non-additive, so only surfaces holding fact rows may serve it | a rollup or a star of pre-summed rows steps aside and says why | [`t33_m5_percentiles`](../../kernel/test_semantic_layer.py) |
 | M6 | Running totals and moving windows | running paid by service month | gap | window rows on a request: order field, frame (running, last N periods), partition; computed after the governed rows are fixed | a window over a dimension with gaps fills missing periods as blank, not zero |  |
+=======
+| M3 | Ranges and inequalities as answer filters | paid amount where service month is 2024-01 to 2024-03 | gap | filter rows carry an operator (=, <, <=, >, >=, between, in) checked against the field's type at Q2; compiled per surface | a text field given a numeric range is refused; between on months must include both ends |  |
+| M4 | Min, max and average | average paid per claim by plan | gap | aggregation values min, max, avg on the measure row; avg compiles as sum over count at the measure's grain, never an average of averages | a rollup asked for an average of its sums is refused |  |
+| M5 | Median and percentiles | 90th percentile of paid per claim | gap | aggregation percentile with a percentile_of row; non-additive, so only surfaces holding fact rows may serve it | a rollup or a star of pre-summed rows steps aside and says why |  |
+| M6 | Running totals and moving windows | running paid by service month | built | window rows on a request: order field, frame (running, last N periods), partition; computed after the governed rows are fixed | a window over a dimension with gaps fills missing periods as blank, not zero | [`t31_m6_windows`](../../kernel/test_semantic_layer.py) |
+>>>>>>> origin/box/codex-beast/complete-layer-M6
 | M7 | Period over period | paid this month vs the same month last year | gap | an offset row on a calendar field (lag 1 year); both sides pass the gate separately and are stitched like a ratio | a missing prior period is blank, never zero; a change in definition between periods is flagged |  |
 | M8 | Semi-additive measures | members on the last day of each month | gap | additivity semi_additive with a period_rule row (last, first, average over the period); sums across other dimensions, picks within time | summing a balance across months is refused |  |
 | M9 | Nested aggregates (level of detail) | average of each member's total paid, by plan | gap | an inner grain row (fixed on member) answered as its own governed result, then aggregated again; the inner result carries its own receipt | an inner grain finer than the surface holds steps the surface aside |  |

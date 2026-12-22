@@ -473,6 +473,8 @@ def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
             return "pre-summed surface cannot compute non-additive percentiles; fact-grain rows required"
         if s["entity"] != "surface:tall":
             return "non-additive percentiles require fact-grain rows on S0 (or a matching percentile witness)"
+    if "window" in req and s["entity"] != "surface:tall":
+        return "monthly windows require a matching S0 witness"
     if s["approval"] != "approved":
         return "contract not approved"
     if s["form"] in AUX_FORMS:
@@ -652,6 +654,8 @@ def _predicate(column, i, spec, args):
         column = "CASE WHEN %s NOT LIKE '(%%' THEN %s END" % (column, operand)
     rhs = ("(" + ", ".join(params) + ")" if op == "in" else " AND ".join(params))
     return "%s %s %s" % (column, op, rhs)
+
+
 def _source_type(conn, attr):
     """Approved dictionary datatype of a field's source_attr (or None if missing/unapproved)."""
     r = _rows(conn, "SELECT type, approval FROM dictionary WHERE attr = ?", (attr,))
@@ -697,6 +701,57 @@ def _compute_percentiles(raw_rows, dims, meas, fields):
     return out
 
 
+def _window_ok(req, fields):
+    win = req["window"]
+    if not isinstance(win, dict) or req.get("shape", "table") != "table":
+        return False
+    order, parts = win.get("order"), win.get("partition", [])
+    if not isinstance(order, str) or not isinstance(parts, list) or not all(isinstance(d, str) for d in parts):
+        return False
+    dims = req["dimensions"]
+    if sorted(dims) != sorted(parts + [order]) or len(set(dims)) != len(dims):
+        return False
+    if fields[order]["transform"] != "month" or any(fields[d]["role"] != "dimension" for d in dims):
+        return False
+    if any(fields[m]["aggregation"] != "sum" or fields[m]["additivity"] != "additive" for m in req["measures"]):
+        return False
+    if set(win) - {"order", "partition", "frame", "periods"}:
+        return False
+    return ((win.get("frame") == "running" and "periods" not in win) or
+            (win.get("frame") == "last" and type(win.get("periods")) == int and win["periods"] > 0))
+
+
+def _monthly_window(rows, win, measures):
+    """Densify within each partition's observed bounds. Keep integer cents through the frame."""
+    from collections import deque
+    from datetime import date
+    groups = {}
+    order, parts = win["order"], win.get("partition", [])
+    for row in rows:
+        month = row[order]
+        if not isinstance(month, str) or date.fromisoformat(month + "-01").isoformat()[:7] != month:
+            raise ValueError("window needs recorded months")
+        groups.setdefault(tuple(row[d] for d in parts), {})[month] = row
+    result = []
+    for key, observed in groups.items():
+        history = deque()
+        totals = dict.fromkeys(measures, 0)
+        for month in _months(min(observed), max(observed)):
+            row = dict(zip(parts, key))
+            row[order] = month
+            values = observed.get(month, {})
+            expired = {}
+            if win["frame"] == "last":
+                history.append(values)
+                if len(history) > win["periods"]:
+                    expired = history.popleft()
+            for m in measures:
+                totals[m] += (values.get(m) or 0) - (expired.get(m) or 0)
+                row[m] = totals[m] if values.get(m) is not None else None
+            result.append(row)
+    return result
+
+
 def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_proposed=False):
     """The output gate. req: measures, dimensions, filters {field: value}, known_at, audience, and optionally preview,
     explore, force_surface. Returns a JSON-ready dict with steps, served_by, alternatives, rows, holds and receipt."""
@@ -716,7 +771,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         return _finish(conn, out, record)
     hits = _resolve(conn, req["measures"][0]) if req.get("measures") else []
     if len(hits) == 1 and (field(conn, hits[0]) or {}).get("aggregation") == "ratio":   # a ratio across kinds: stitch its parts
-        if _gate_only or _allow_proposed or _witness:
+        if _gate_only or _allow_proposed or _witness or "window" in req:
             out = {"request": dict(req), "steps": [{"joint": "Q2 admit", "result": "refused", "read": "", "check": "stitched ratios",
                                                     "detail": "a stitched ratio is answered live only, never previewed or witnessed"}]}
             out["status"] = "refused: stitched ratios are answered live only"
@@ -863,6 +918,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
                     return stop("refused: percentile needs numeric type")
         step("Q2 percentile", "pass", ", ".join("%s (p%s)" % (n, fields[n]["percentile_of"]) for n in pct_measures),
              "sem_fields", "non-additive fact-grain percentile")
+    if "window" in req and not _window_ok(req, fields):
+        step("Q2 window", "refused", "need monthly order, exact partitions and additive sums", "window", "frame")
+        return stop("refused: invalid window")
     shape = req.get("shape", "table")
     if shape in ("tree", "flow"):
         m = fields[req["measures"][0]]
@@ -928,7 +986,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     if req.get("keyset"):
         ks = keyset(conn, req["keyset"]["expr"], req["keyset"]["kind"], known_at=known_at, audience=req["audience"],
                     valid_on=req["keyset"].get("valid_on"),
-                    _use="tall" if req.get("_typed_filters") or stats or pct_measures or req.get("force_surface") == "surface:tall" else None)   # S0 is the reference all the way down
+                    _use="tall" if req.get("_typed_filters") or stats or pct_measures or "window" in req or req.get("force_surface") == "surface:tall" else None)   # S0 is the reference all the way down
         if ks["status"] != "ok":
             step("Q5b key set", "refused", ks["status"], "store", "Boolean key filter")
             return stop("refused: key set (%s)" % ks["status"])
@@ -992,12 +1050,18 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
              len(raw_rows), ", ".join("%s=p%s" % (m, fields[m]["percentile_of"]) for m in pct_measures)),
              s["sql_object"], "non-additive percentile at fact grain")
     else:
-        rows = []
-        for d in raw_rows:
-            for m in req["measures"]:
-                if fields[m]["aggregation"] == "sum" and d[m] is not None:
-                    d[m] = round(d[m] / 100.0, 2)
-            rows.append(d)
+        rows = raw_rows   # sums are still in cents here; a window runs on cents, then they become money below
+    if "window" in req:
+        try:
+            rows = _monthly_window(rows, req["window"], req["measures"])
+        except ValueError:
+            step("Q8 window", "refused", "missing or invalid calendar month", "S0", "monthly order")
+            return stop("refused: unordered period")
+        step("Q8 window", "pass", json.dumps(req["window"], sort_keys=True), "S0", "blank gaps occupy periods")
+    for d in ([] if pct_measures else rows):   # the percentile path already returns money
+        for m in req["measures"]:
+            if fields[m]["aggregation"] == "sum" and d[m] is not None:
+                d[m] = round(d[m] / 100.0, 2)
     out["rows"], out["sql"] = rows, sql
     if shape in ("tree", "flow"):
         out["graph"] = _graph(rows, req["dimensions"], req["measures"][0], shape)

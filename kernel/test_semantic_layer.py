@@ -836,6 +836,30 @@ def t33_m5_percentiles():
     check("decimal percentile reading text source_attr refused at Q2 (no InvalidOperation)",
           r_mis["status"] == "refused: percentile needs numeric type" and
           any(s["joint"] == "Q2 percentile" and s["result"] == "refused" and "claim_form" in s["detail"] for s in r_mis["steps"]))
+def t31_m6_windows():
+    conn, _ = fresh()
+    facts = []
+    for i, (month, amount) in enumerate([("01", "10"), ("03", "5"), ("04", "-2")]):
+        e = "hwclm:WINDOW%d#1" % i
+        facts.extend([(e, "service_from", "2040-" + month + "-01"), (e, "paid_delta", amount),
+                      (e, "hw_claim_id", "WINDOW%d" % i), (e, "claim_form", "PROF")])
+    sl.admit_rows(conn, "WINDOW", facts, "2099-02-01T00:00:00Z", origin="observed")
+    win = {"order": "service_month", "partition": ["claim_form"], "frame": "running"}
+    q = dict(Q, window=win, filters={"service_year": "2040"})
+    r = sl.plan(conn, q)
+    check("blank month keeps running balance", [x["paid_amount"] for x in r["rows"]] == [10, None, 15, 13])
+    check("calendar spine", [x["service_month"] for x in r["rows"]] == ["2040-0%d" % i for i in range(1, 5)])
+    check("window receipt", any(x["joint"] == "Q8 window" for x in r["steps"]))
+    moving = sl.plan(conn, dict(q, window=dict(win, frame="last", periods=2)))
+    check("blank consumes one period", [x["paid_amount"] for x in moving["rows"]] == [10, None, 5, 3])
+    split = sl.plan(conn, dict(Q, window=win, filters={"service_year": "2024"}))
+    for form in {row["claim_form"] for row in split["rows"]}:
+        one = sl.plan(conn, dict(Q, window=win, filters={"service_year": "2024", "claim_form": form}))
+        check("independent partition", one["rows"] == [row for row in split["rows"] if row["claim_form"] == form])
+    check("zero periods refused", sl.plan(conn, dict(q, window=dict(win, frame="last", periods=0)))["status"].startswith("refused"))
+    check("distinct counts cannot be summed", sl.plan(conn, dict(q, measures=["claim_count"]))["status"].startswith("refused"))
+    check("ordinary witness insufficient", sl.plan(conn, dict(Q, window=win,
+          force_surface="surface:paid_by_service_month_form"))["status"].startswith("refused"))
 
 
 if __name__ == "__main__":

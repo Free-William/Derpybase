@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "pagekit"))
 import pagekit  # noqa: E402
 
 ACTIONS = {"talk", "wheel", "cancel", "aim", "repeat", "hush", "rate", "target"}
-STATES = {"idle", "listening", "heard", "thinking", "speaking", "missed", "dropped", "blocked"}
+STATES = {"idle", "idle-tap", "listening", "heard", "thinking", "speaking", "missed", "dropped", "blocked"}
 SETTINGS = {"mode", "lang", "speak_replies", "captions", "max_listen_s", "min_chars", "rumble", "wheel_deadzone",
             "stand_in_ms", "default_to", "fold_ms"}
 

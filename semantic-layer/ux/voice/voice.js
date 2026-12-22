@@ -62,8 +62,10 @@ function webSpeech(id, local){
     install(lang){ return SR && SR.install ? SR.install({langs: [lang], processLocally: true}) : Promise.resolve(false); },
     start(lang, onWords, onErr){
       fin = ''; all = ''; err = '';
+      if (!local && !S.yes.cloud) return Promise.reject(new Error(why('service-not-allowed')));   // never without the yes, even if picked earlier
+      if (rec) { try { rec.abort(); } catch (e) { /* gone */ } }   // one recognizer at a time, ever
       rec = new SR(); rec.lang = lang; rec.interimResults = true; rec.continuous = true;
-      if (local) rec.processLocally = true;
+      if (local) { rec.processLocally = true; if (rec.processLocally !== true) { rec = null; return Promise.reject(new Error(why('service-not-allowed'))); } }   // the browser must keep it on the computer
       rec.onresult = e => { let f = '', m = ''; for (const r of e.results) { if (r.isFinal) f += r[0].transcript; else m += r[0].transcript; } fin = f; all = (f + ' ' + m).trim(); onWords(all); };
       rec.onerror = e => { err = e.error || 'error'; if (err !== 'no-speech' && err !== 'aborted' && onErr) onErr(why(err)); };
       done = new Promise(res => { rec.onend = () => res(); });
@@ -75,34 +77,41 @@ function webSpeech(id, local){
   };
 }
 function whisper(row){
-  let asr = null, loading = null, mr = null, chunks = [], stream = null;
+  let asr = null, loading = null, mr = null, chunks = [], stream = null, gen = 0;
+  const drop = () => { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
   return {
     id: row.id,
-    async ready(){
+    async ready(lang, earlier, pref){
       if (!navigator.mediaDevices || !window.MediaRecorder) return {ok: false, why: 'No microphone access in this browser'};
       if (asr) return {ok: true};
+      if (store.get('have-' + row.id) === 'yes' && earlier && pref !== row.id) return {ok: false, why: 'Whisper is downloaded but not loaded (an earlier engine is ready)', offer: 'install', load: true};   // no fetch while it isn't needed
       if (store.get('have-' + row.id) === 'yes') { this.install().then(() => pickEngine(), () => store.set('have-' + row.id, 'no')); return {ok: false, why: 'Loading Whisper from this browser…'}; }
       return {ok: false, why: 'Whisper needs a one-time download (' + (row.size || 'size not measured yet') + ')', offer: 'install'};
     },
     install(){
-      if (!loading) loading = import(row.lib).then(m => m.pipeline('automatic-speech-recognition', row.model, {device: navigator.gpu ? 'webgpu' : 'wasm'})).then(p => { asr = p; store.set('have-' + row.id, 'yes'); return true; });
+      if (!loading) loading = import(row.lib).then(m => m.pipeline('automatic-speech-recognition', row.model, {device: navigator.gpu ? 'webgpu' : 'wasm'})).then(p => { asr = p; store.set('have-' + row.id, 'yes'); return true; }, e => { loading = null; throw e; });   // a failed load can be tried again
       return loading;
     },
     async start(lang, onWords){
-      try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
+      const my = ++gen; let st;
+      try { st = await navigator.mediaDevices.getUserMedia({audio: true}); }
       catch (e) { throw new Error(why(e && e.name === 'NotFoundError' ? 'no-mic' : e && e.name === 'NotReadableError' ? 'audio-capture' : 'not-allowed')); }
-      chunks = []; mr = new MediaRecorder(stream); mr.ondataavailable = e => chunks.push(e.data); mr.start(250);
+      if (my !== gen) { st.getTracks().forEach(t => t.stop()); return; }   // let go before the mic said yes: close it at once
+      stream = st; chunks = [];
+      try { mr = new MediaRecorder(stream); mr.ondataavailable = e => chunks.push(e.data); mr.start(250); }
+      catch (e) { mr = null; drop(); throw new Error(why('audio-capture')); }   // the recorder failed: the mic must not stay open behind "blocked"
       onWords('');
     },
     async stop(){
-      if (!mr) return '';
-      const ended = new Promise(r => { mr.onstop = r; }); mr.stop(); await ended; stream.getTracks().forEach(t => t.stop()); mr = null;
+      gen++;
+      if (!mr) { drop(); return ''; }
+      const ended = new Promise(r => { mr.onstop = r; }); mr.stop(); await ended; drop(); mr = null;
       const buf = await new Blob(chunks).arrayBuffer();
       const audio = await new OfflineAudioContext(1, 16000, 16000).decodeAudioData(buf);   // decoding only, resampled to 16 kHz
       const out = await asr(audio.getChannelData(0));
       return ((out && out.text) || '').trim();
     },
-    abort(){ if (mr) { try { mr.stop(); } catch (e) { /* gone */ } stream.getTracks().forEach(t => t.stop()); mr = null; } },
+    abort(){ gen++; if (mr) { try { mr.stop(); } catch (e) { /* gone */ } mr = null; } drop(); },
   };
 }
 const ENGINES = {};
@@ -114,14 +123,15 @@ for (const e of ENG) {
 }
 async function pickEngine(){
   if (window.VOICE_TEST_ENGINE) { S.engine = window.VOICE_TEST_ENGINE; return S.engine; }
-  S.engine = null;
   const pref = store.get('in', '');
+  let chosen = null;   // decided first, then set once: a session already talking keeps the engine it started on (S.active)
   for (const row of ENG) {
     if (row.dir !== 'in' || !ENGINES[row.id]) continue;
-    const st = await ENGINES[row.id].ready(S.lang);
+    const st = await ENGINES[row.id].ready(S.lang, !!chosen, pref);
     S.status[row.id] = st;
-    if (st.ok && (!S.engine || row.id === pref)) S.engine = ENGINES[row.id];
+    if (st.ok && (!chosen || row.id === pref)) chosen = ENGINES[row.id];
   }
+  S.engine = chosen;
   paintPanel();
   return S.engine;
 }
@@ -130,7 +140,7 @@ async function pickEngine(){
 function fill(t, o){ return String(t || '').replace(/\{(\w+)\}/g, (m, k) => o && o[k] != null ? o[k] : m); }
 function set(state, o){
   S.state = state;
-  const row = STATE[state] || {};
+  const row = STATE[state === 'idle' && S.mode === 'toggle' && STATE['idle-tap'] ? 'idle-tap' : state] || {};
   const who = WHO[(o && o.from) || S.to];
   ui.root.dataset.state = state;
   clearTimeout(S.fold);
@@ -197,21 +207,23 @@ async function talkDown(src){
   if (S.talking) return;
   hush();
   S.talking = true; S.src = src; S.downAt = performance.now(); S.interim = '';
+  const my = S.press = (S.press || 0) + 1, live = () => S.talking && S.press === my;   // let go and pressed again while this one waited: this one is over
   ui.root.classList.add('vx-hot'); ui.mic.setAttribute('aria-pressed', 'true');
   clearTimeout(S.fold);
   if (!ui.root.classList.contains('vx-open')) { S.popped = true; openDrawer(true); }   // pops out while in use
   const e = S.engine || await pickEngine();
-  if (!S.talking) return;
+  if (!live()) return;
   if (!e) { S.talking = false; ui.root.classList.remove('vx-hot'); ui.mic.setAttribute('aria-pressed', 'false'); set('blocked', {why: blockedWhy()}); openPanel(true); return; }
-  if (e.id !== 'practice' && !window.VOICE_TEST_ENGINE && !(await hasMic())) { S.talking = false; ui.root.classList.remove('vx-hot'); ui.mic.setAttribute('aria-pressed', 'false'); set('blocked', {why: why('no-mic')}); return; }
-  if (!S.talking) return;
+  if (e.id !== 'practice' && !window.VOICE_TEST_ENGINE && !(await hasMic())) { if (!live()) return; S.talking = false; ui.root.classList.remove('vx-hot'); ui.mic.setAttribute('aria-pressed', 'false'); set('blocked', {why: why('no-mic')}); return; }
+  if (!live()) return;
   rumble(false);
   set('listening');
   clearTimeout(S.timer); S.timer = setTimeout(() => talkUp('timeout'), (+SET.max_listen_s || 45) * 1000);
   S.capWords = 0; caption('you', '', true); kick(.5);
-  const failed = msg => { if (!S.talking) return; S.talking = false; S.latched = false; clearTimeout(S.timer); ui.root.classList.remove('vx-hot'); ui.mic.setAttribute('aria-pressed', 'false'); e.abort(); caption('you', ''); set('blocked', {why: msg}); };
-  try { await e.start(S.lang, words => { const grew = words.length > S.interim.length; S.interim = words; caption('you', words, true); if (grew) { kick(1); breathe(); } }, failed); }
-  catch (err) { S.talking = false; ui.root.classList.remove('vx-hot'); set('blocked', {why: err.message || 'The microphone was refused'}); }
+  S.active = e;
+  const failed = msg => { if (!live()) return; S.talking = false; S.latched = false; clearTimeout(S.timer); ui.root.classList.remove('vx-hot'); ui.mic.setAttribute('aria-pressed', 'false'); e.abort(); S.active = null; caption('you', ''); set('blocked', {why: msg}); };
+  try { await e.start(S.lang, words => { if (!live()) return; const grew = words.length > S.interim.length; S.interim = words; caption('you', words, true); if (grew) { kick(1); breathe(); } }, failed); }
+  catch (err) { if (!live()) return; S.talking = false; S.latched = false; clearTimeout(S.timer); S.active = null; ui.root.classList.remove('vx-hot'); ui.mic.setAttribute('aria-pressed', 'false'); caption('you', ''); set('blocked', {why: err.message || 'The microphone was refused'}); }
 }
 async function hasMic(){   // labels need permission, but the kinds are listed without it
   try { const d = await navigator.mediaDevices.enumerateDevices(); return d.some(x => x.kind === 'audioinput'); } catch (e) { return true; }
@@ -226,11 +238,13 @@ async function talkUp(){
   ui.root.classList.remove('vx-hot'); ui.mic.setAttribute('aria-pressed', 'false');
   rumble(true);
   let t = '';
-  try { t = await S.engine.stop(); } catch (err) { set('blocked', {why: err.message}); return; }
+  const e = S.active; S.active = null;
+  if (!e) return;
+  try { t = await e.stop(); } catch (err) { set('blocked', {why: err.message}); return; }
   heard(t || S.interim);
 }
 function cancel(){
-  if (S.talking) { S.talking = false; S.latched = false; clearTimeout(S.timer); ui.root.classList.remove('vx-hot'); ui.mic.setAttribute('aria-pressed', 'false'); if (S.engine) S.engine.abort(); caption('you', ''); set('dropped'); return true; }
+  if (S.talking) { S.talking = false; S.latched = false; clearTimeout(S.timer); ui.root.classList.remove('vx-hot'); ui.mic.setAttribute('aria-pressed', 'false'); if (S.active) S.active.abort(); S.active = null; caption('you', ''); set('dropped'); return true; }
   if (S.state === 'speaking') { hush(); return true; }
   return false;
 }
@@ -247,6 +261,7 @@ function parse(text){
     const m = rx.exec(t);
     if (!m) continue;
     const rest = t.slice(m[0].length).trim();
+    if (row.action === 'target' && row.arg !== '{home}' && rest && !/\s/.test(m[0].trim())) continue;   // "everyone knows..." is a message, not a switch
     if (row.action === 'target') return {action: 'target', arg: row.arg === '{home}' ? NAMES[m[1].toLowerCase()] : row.arg, rest};
     if (!rest) return {action: row.action, arg: row.arg, rest: ''};
   }
@@ -284,10 +299,10 @@ let voices = [];
 function loadVoices(){ voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
 if (window.speechSynthesis) { loadVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', loadVoices); }
 function voiceFor(who){   // each home gets its hinted voice if free, else the next unused one; only when voices run out do homes share
-  const ok = voices.filter(v => (v.localService || S.yes['cloud-voices']) && v.lang && v.lang.slice(0, 2) === S.lang.slice(0, 2));
+  const ok = voices.filter(v => (v.localService || S.yes['cloud-voices']) && v.lang && v.lang.slice(0, 2).toLowerCase() === S.lang.slice(0, 2).toLowerCase());
   if (!ok.length) return null;
-  const key = ok.map(v => v.name).join('|');
-  if (S.castKey !== key) {
+  const key = ok.map(v => v.name + '/' + v.lang + '/' + (v.localService ? 'local' : 'online')).join('|');
+  if (S.castKey !== key || !ok.includes(S.cast[who.id])) {   // a cast voice must still be one of the allowed objects
     S.castKey = key; S.cast = {};
     const used = new Set();
     for (const id of RING) {
@@ -316,13 +331,14 @@ function answer(text, from, again){
       clearInterval(S.karaoke);
       S.karaoke = setInterval(() => { const c = (performance.now() - t0) / per; mark(c); if (c % 40 < 2) kick(.5); if (c > text.length + 30) end(); }, 80);
     };
-    if (!S.speak || !window.speechSynthesis || !window.SpeechSynthesisUtterance) { read(); return; }
+    const v = S.speak && window.speechSynthesis && window.SpeechSynthesisUtterance ? voiceFor(who) : null;
+    if (!v) { read(); return; }   // no voice you allowed: captions only, never the browser's default (it may be an online one)
     const u = new SpeechSynthesisUtterance(text);
-    const v = voiceFor(who); if (v) u.voice = v;
+    u.voice = v;
     u.lang = S.lang; u.pitch = who.pitch; u.rate = Math.max(.5, Math.min(2, who.rate * (1 + S.rate)));
     u.onboundary = e => { mark(e.charIndex); kick(.8); };
     u.onend = end; u.onerror = end;
-    setTimeout(() => { if (S.state === 'speaking' && !speechSynthesis.speaking && !over) read(); }, 1500);   // no voice at all: captions carry it
+    setTimeout(() => { if (S.state === 'speaking' && !speechSynthesis.speaking && !over) read(); }, 1500);   // the voice never started: captions carry it
     speechSynthesis.speak(u);
   });
 }
@@ -406,10 +422,16 @@ function press(name, down){
 }
 function padStick(x, y){ if (S.wheel) aimAt(x, y); S.stick = [x, y]; paintPad(); }
 function readPad(){ const l = navigator.getGamepads ? navigator.getGamepads() : []; for (const p of l || []) if (p && p.connected) return p; return null; }
+function padGone(){   // unplugged or out of battery: nothing will ever let go of LB, so drop what it held
+  S.padOn = false; ui.root.classList.remove('vx-pad');
+  S.prev.LB = false; S.prev.LT = false; S.ltCancel = false;
+  if (S.talking && S.src === 'pad') cancel();
+  if (S.wheel) openWheel(false);
+}
 function tick(){
   S.raf = 0;
   const p = readPad();
-  if (!p) { S.padOn = false; ui.root.classList.remove('vx-pad'); return; }
+  if (!p) { if (S.padOn) padGone(); return; }
   if (!S.padOn) { S.padOn = true; ui.root.classList.add('vx-pad'); paintHints(); }
   if (!S.hosted) {
     const lb = p.buttons[+PAD.LB.index], lt = p.buttons[+PAD.LT.index];
@@ -422,14 +444,14 @@ function tick(){
 }
 function poll(){ if (!S.raf) S.raf = requestAnimationFrame(tick); }
 addEventListener('gamepadconnected', poll);
-addEventListener('gamepaddisconnected', () => { if (!readPad()) { S.padOn = false; ui.root.classList.remove('vx-pad'); paintHints(); } });
+addEventListener('gamepaddisconnected', () => { if (!readPad()) { padGone(); paintHints(); } });
 
 const KEYS = {}; for (const b of R.bindings) if (b.source === 'key') KEYS[b.index] = b;
 addEventListener('keydown', e => {
   const b = KEYS[e.code];
   if (!b) return;
   if (b.control.indexOf('Alt+') === 0 && !e.altKey) return;
-  if (b.action === 'cancel') { if (S.wheel) { S.aim = RING.indexOf(S.to); openWheel(false); e.preventDefault(); } else if (cancel()) e.preventDefault(); return; }
+  if (b.action === 'cancel') { if (ui.panel && !ui.panel.hidden && !S.talking && !S.wheel) { openPanel(false); ui.gear.focus(); e.preventDefault(); return; } if (S.wheel) { S.aim = RING.indexOf(S.to); openWheel(false); e.preventDefault(); } else if (cancel()) e.preventDefault(); return; }
   e.preventDefault();
   if (e.repeat) return;
   if (b.action === 'talk') talkDown('key');
@@ -437,10 +459,12 @@ addEventListener('keydown', e => {
 }, true);
 addEventListener('keyup', e => {
   const b = KEYS[e.code];
-  if (b && b.action === 'talk') talkUp();
+  if (b && b.action === 'talk' && S.src === 'key' && !S.latched) talkUp();
   if (b && b.action === 'wheel') openWheel(false);
-  if (e.key === 'Alt' && S.wheel) openWheel(false);
+  if (e.key === 'Alt') { if (S.wheel) openWheel(false); if (S.talking && S.src === 'key' && !S.latched) talkUp(); }   // Alt up first: V's keyup may never come
 }, true);
+addEventListener('blur', () => { if (S.talking) cancel(); });   // focus gone, key and button releases go elsewhere: stop listening
+document.addEventListener('visibilitychange', () => { if (document.hidden && S.talking) cancel(); });
 addEventListener('keydown', e => {
   if (!S.wheel) return;
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { stepAim(1); e.preventDefault(); }
@@ -491,12 +515,15 @@ function build(){
 
   let quick = false;
   ui.mic.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;   // right or middle click: not a press of the mic
     e.preventDefault(); ui.mic.setPointerCapture && ui.mic.setPointerCapture(e.pointerId);
     if (S.talking && (S.latched || S.mode === 'toggle')) { talkUp(); quick = true; return; }
     quick = false; talkDown('pointer');
   });
-  ui.mic.addEventListener('pointerup', () => {
-    if (quick) return;
+  ui.mic.addEventListener('pointercancel', () => { if (S.talking && S.src === 'pointer' && !S.latched) cancel(); });
+  ui.mic.addEventListener('pointerup', e => {
+    if (e.button !== 0) return;
+    if (quick || !S.talking || S.src !== 'pointer') return;
     if (S.mode === 'toggle' || performance.now() - S.downAt < 250) { S.latched = true; return; }   // a tap: keep listening until the next tap
     talkUp();
   });
@@ -549,8 +576,10 @@ function choice(options, cur, onPick){
 function paintPanel(){
   const P = ui.panel; if (!P || P.hidden) return;
   P.textContent = '';
-  const h = el('h3'); h.textContent = 'Voice'; P.append(h);
-  P.append(row('Talk button', choice([['hold', 'Hold to talk'], ['toggle', 'Tap on, tap off']], S.mode, v => { S.mode = v; store.set('mode', v); })));
+  const h = el('h3'); h.textContent = 'Voice';
+  const x = el('button', 'vx-x', {type: 'button', 'aria-label': 'Close voice settings'}); x.textContent = '×'; x.addEventListener('click', () => { openPanel(false); ui.gear.focus(); });
+  P.append(x, h);
+  P.append(row('Talk button', choice([['hold', 'Hold to talk'], ['toggle', 'Tap on, tap off']], S.mode, setMode)));
   P.append(row('Look', choice(R.looks.map(l => [l.look, l.name]), S.look, setLook)));
   P.append(row('Read replies aloud', choice([['on', 'On'], ['off', 'Captions only']], S.speak ? 'on' : 'off', v => { S.speak = v === 'on'; store.set('speak', v); if (!S.speak) hush(); })));
   P.append(row('Voice speed', choice([[-.15, 'Slower'], [0, 'Normal'], [.15, 'Faster']], S.rate, setRate)));
@@ -566,15 +595,25 @@ function paintPanel(){
     li.title = e.about;
     li.append(b, w, why);
     if (st.ok && !using && ENGINES[e.id]) { const u = el('button', '', {type: 'button'}); u.textContent = 'Use this'; u.addEventListener('click', () => { store.set('in', e.id); pickEngine(); cue('snap'); }); li.append(u); }
-    if (st.offer === 'yes') { const c = el('input', '', {type: 'checkbox', 'aria-label': 'Let ' + e.name + ' hear me'}); c.checked = !!S.yes[e.id]; c.addEventListener('change', () => { S.yes[e.id] = c.checked; store.set('yes-' + e.id, c.checked ? 'yes' : 'no'); pickEngine(); }); const l = el('label', 'vx-yes'); l.append(c, document.createTextNode(' Yes, send my voice there')); li.append(l); }
-    if (st.offer === 'install') { const d = el('button', '', {type: 'button'}); d.textContent = 'Download'; d.addEventListener('click', async () => { d.disabled = true; d.textContent = 'Downloading…'; try { await ENGINES[e.id].install(S.lang); } catch (err) { d.textContent = 'Failed: ' + err.message; return; } pickEngine(); }); li.append(d); }
+    if (e.opt_in === 'yes') { const c = el('input', '', {type: 'checkbox', 'aria-label': 'Let ' + e.name + ' hear me'}); c.checked = !!S.yes[e.id]; c.addEventListener('change', () => consent(e.id, c.checked)); const l = el('label', 'vx-yes'); l.append(c, document.createTextNode(' Yes, send my voice there')); li.append(l); }   // shown while ticked too, so the yes can be taken back
+    if (st.offer === 'install') { const d = el('button', '', {type: 'button'}); d.textContent = st.load ? 'Load' : 'Download'; d.addEventListener('click', async () => { d.disabled = true; d.textContent = st.load ? 'Loading…' : 'Downloading…'; try { await ENGINES[e.id].install(S.lang); } catch (err) { d.textContent = 'Failed: ' + err.message; return; } pickEngine(); }); li.append(d); }
     ins.append(li);
   }
   const hi = el('h4'); hi.textContent = 'Hearing you (tried in this order)'; P.append(hi, ins);
   const outs = R.engines.filter(x => x.dir === 'out' && x.opt_in === 'yes');
-  for (const o of outs) { const c = el('input', '', {type: 'checkbox'}); c.checked = !!S.yes[o.id]; c.addEventListener('change', () => { S.yes[o.id] = c.checked; store.set('yes-' + o.id, c.checked ? 'yes' : 'no'); }); const l = el('label', 'vx-yes'); l.title = o.about; l.append(c, document.createTextNode(' ' + o.name + ' (leave this computer)')); P.append(l); }
+  for (const o of outs) { const c = el('input', '', {type: 'checkbox', 'aria-label': 'Use ' + o.name}); c.checked = !!S.yes[o.id]; c.addEventListener('change', () => consent(o.id, c.checked)); const l = el('label', 'vx-yes'); l.title = o.about; l.append(c, document.createTextNode(' ' + o.name + ' (leave this computer)')); P.append(l); }
   const keys = el('p', 'vx-keys'); keys.textContent = R.bindings.filter(b => b.source !== 'pointer').map(b => b.control + ': ' + b.hint).join(' · ');
   P.append(keys);
+}
+function setMode(m){ S.mode = m === 'toggle' ? 'toggle' : 'hold'; store.set('mode', S.mode); if (S.state === 'idle') set('idle'); }
+function consent(id, on){   // a yes from rows/engines.csv opt_in=yes; taking it back stops that engine now, not next time
+  S.yes[id] = !!on; store.set('yes-' + id, on ? 'yes' : 'no');
+  if (!on) {
+    if (store.get('in', '') === id) store.set('in', '');
+    if (S.talking && S.active && S.active.id === id) cancel();
+    if (S.state === 'speaking' && id !== 'cloud') hush();
+  }
+  pickEngine(); cue(on ? 'snap' : 'unsnap');
 }
 function setLook(id){
   if (!LOOK[id]) return false;
@@ -590,7 +629,7 @@ window.VOICE = {
   rows: R, who: WHO, ring: RING, log: S.log, parse,
   state: () => S.state, to: () => S.to, look: () => S.look, engine: () => S.engine && S.engine.id, status: () => S.status,
   hold: () => talkDown('api'), release: talkUp, cancel, target, wheel: openWheel, aim: aimAt, padButton, padStick,
-  answer, say: t => heard(t, true), hush, setLook, setMode: m => { S.mode = m === 'toggle' ? 'toggle' : 'hold'; store.set('mode', S.mode); },
+  answer, say: t => heard(t, true), hush, setLook, setMode,
   setLang: l => { S.lang = l; S.engine = null; }, pickEngine, openPanel, openDrawer,
 };
 if (document.body) build(); else addEventListener('DOMContentLoaded', build);

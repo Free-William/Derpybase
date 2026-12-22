@@ -1,50 +1,83 @@
-$ (cd kernel && /usr/local/bin/python3 -m unittest test_derpybase_mini test_semantic_layer test_bi_roundtrip test_bi_flex)
+$ (cd kernel && /usr/bin/python3 -m unittest test_derpybase_mini test_semantic_layer test_bi_roundtrip test_bi_flex)
 # exit 0
 
-.ssss./home/user/derpybase/kernel/test_bi_roundtrip.py:37: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/kernel/../semantic-layer/ux/studio.html' mode='r' encoding='utf-8'>
+.ssss./work/.sandbox/repos/beast-jobs/kernel/test_bi_roundtrip.py:37: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/beast-jobs/kernel/../semantic-layer/ux/studio.html' mode='r' encoding='utf-8'>
   h = open(STUDIO, encoding="utf-8").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/kernel/test_bi_roundtrip.py:1026: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpi4clctbd/derpy_gather.sql' mode='r' encoding='UTF-8'>
+/work/.sandbox/repos/beast-jobs/kernel/test_bi_roundtrip.py:1201: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmpmcxskq78/derpy_gather.sql' mode='r' encoding='UTF-8'>
   for stmt in open(os.path.join(tmp, "derpy_gather.sql")).read().split(";\n"):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-../home/user/derpybase/kernel/bi_roundtrip.py:2507: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/kernel/fixtures/bi/foreign_orchard.tds' mode='r' encoding='utf-8'>
+../work/.sandbox/repos/beast-jobs/kernel/bi_roundtrip.py:2546: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/beast-jobs/kernel/fixtures/bi/foreign_orchard.tds' mode='r' encoding='utf-8'>
   text = open(path, encoding="utf-8").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-./home/user/derpybase/kernel/test_bi_roundtrip.py:151: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/kernel/fixtures/bi/foreign_orchard.bim' mode='r' encoding='UTF-8'>
+./work/.sandbox/repos/beast-jobs/kernel/test_bi_roundtrip.py:321: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/beast-jobs/kernel/fixtures/bi/foreign_orchard.bim' mode='r' encoding='UTF-8'>
   ir = b.import_bim(open(os.path.join(FIX, "foreign_orchard.bim")).read(), "foreign_orchard.bim")
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-.............../usr/local/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f62328286d0>
-  obj, end = self.scan_once(s, idx)
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-.........../home/user/derpybase/kernel/test_bi_roundtrip.py:346: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/kernel/fixtures/bi/foreign_orchard.bim' mode='r' encoding='UTF-8'>
+........................../work/.sandbox/repos/beast-jobs/kernel/test_bi_roundtrip.py:521: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/beast-jobs/kernel/fixtures/bi/foreign_orchard.bim' mode='r' encoding='UTF-8'>
   for ir in (self.fx, self.ir, b.import_bim(open(os.path.join(FIX, "foreign_orchard.bim")).read())):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-........./home/user/derpybase/kernel/bi_roundtrip.py:2324: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp0g_now9n/def/database.tmdl' mode='r' encoding='utf-8-sig'>
+......../work/.sandbox/repos/beast-jobs/kernel/bi_roundtrip.py:2347: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmps6wn2200/database.tmdl' mode='r' encoding='utf-8-sig'>
   texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/kernel/bi_roundtrip.py:2324: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp0g_now9n/def/model.tmdl' mode='r' encoding='utf-8-sig'>
+/work/.sandbox/repos/beast-jobs/kernel/bi_roundtrip.py:2347: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmps6wn2200/model.tmdl' mode='r' encoding='utf-8-sig'>
   texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/kernel/bi_roundtrip.py:2324: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp0g_now9n/def/relationships.tmdl' mode='r' encoding='utf-8-sig'>
+/work/.sandbox/repos/beast-jobs/kernel/bi_roundtrip.py:2347: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmps6wn2200/relationships.tmdl' mode='r' encoding='utf-8-sig'>
   texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/kernel/bi_roundtrip.py:2324: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp0g_now9n/def/tables/DERPY Holds.tmdl' mode='r' encoding='utf-8-sig'>
+/work/.sandbox/repos/beast-jobs/kernel/bi_roundtrip.py:2347: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmps6wn2200/tables/DERPY Holds.tmdl' mode='r' encoding='utf-8-sig'>
   texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/kernel/bi_roundtrip.py:2324: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp0g_now9n/def/tables/Region.tmdl' mode='r' encoding='utf-8-sig'>
+/work/.sandbox/repos/beast-jobs/kernel/bi_roundtrip.py:2347: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmps6wn2200/tables/Region.tmdl' mode='r' encoding='utf-8-sig'>
   texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/kernel/bi_roundtrip.py:2324: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp0g_now9n/def/tables/Repair cost.tmdl' mode='r' encoding='utf-8-sig'>
+/work/.sandbox/repos/beast-jobs/kernel/bi_roundtrip.py:2347: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmps6wn2200/tables/Repair cost.tmdl' mode='r' encoding='utf-8-sig'>
   texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-../home/user/derpybase/kernel/test_bi_roundtrip.py:248: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp8sunrrat/pbi2/DERPYBase Studio (CUT-FINAL).SemanticModel/definition/expressions.tmdl' mode='r' encoding='UTF-8'>
+./work/.sandbox/repos/beast-jobs/kernel/bi_roundtrip.py:2347: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmpvnm07s7y/date-model/database.tmdl' mode='r' encoding='utf-8-sig'>
+  texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/work/.sandbox/repos/beast-jobs/kernel/bi_roundtrip.py:2347: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmpvnm07s7y/date-model/model.tmdl' mode='r' encoding='utf-8-sig'>
+  texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/work/.sandbox/repos/beast-jobs/kernel/bi_roundtrip.py:2347: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmpvnm07s7y/date-model/relationships.tmdl' mode='r' encoding='utf-8-sig'>
+  texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/work/.sandbox/repos/beast-jobs/kernel/bi_roundtrip.py:2347: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmpvnm07s7y/date-model/tables/DERPY Holds.tmdl' mode='r' encoding='utf-8-sig'>
+  texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/work/.sandbox/repos/beast-jobs/kernel/bi_roundtrip.py:2347: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmpvnm07s7y/date-model/tables/Region.tmdl' mode='r' encoding='utf-8-sig'>
+  texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/work/.sandbox/repos/beast-jobs/kernel/bi_roundtrip.py:2347: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmpvnm07s7y/date-model/tables/Repair cost.tmdl' mode='r' encoding='utf-8-sig'>
+  texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........./work/.sandbox/repos/beast-jobs/kernel/bi_roundtrip.py:2347: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmp9li5hps_/def/database.tmdl' mode='r' encoding='utf-8-sig'>
+  texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/work/.sandbox/repos/beast-jobs/kernel/bi_roundtrip.py:2347: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmp9li5hps_/def/model.tmdl' mode='r' encoding='utf-8-sig'>
+  texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/work/.sandbox/repos/beast-jobs/kernel/bi_roundtrip.py:2347: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmp9li5hps_/def/relationships.tmdl' mode='r' encoding='utf-8-sig'>
+  texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/work/.sandbox/repos/beast-jobs/kernel/bi_roundtrip.py:2347: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmp9li5hps_/def/tables/DERPY Holds.tmdl' mode='r' encoding='utf-8-sig'>
+  texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/work/.sandbox/repos/beast-jobs/kernel/bi_roundtrip.py:2347: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmp9li5hps_/def/tables/Region.tmdl' mode='r' encoding='utf-8-sig'>
+  texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/work/.sandbox/repos/beast-jobs/kernel/bi_roundtrip.py:2347: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmp9li5hps_/def/tables/Repair cost.tmdl' mode='r' encoding='utf-8-sig'>
+  texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../work/.sandbox/repos/beast-jobs/kernel/test_bi_roundtrip.py:423: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/evtemp89-inter/tmp2no5r2ss/pbi2/DERPYBase Studio (CUT-FINAL).SemanticModel/definition/expressions.tmdl' mode='r' encoding='UTF-8'>
   expr = open(os.path.join(folder["semantic_model"], "definition", "expressions.tmdl")).read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-......./home/user/derpybase/kernel/bi_demo.py:52: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/kernel/../semantic-layer/ux/studio.html' mode='r' encoding='utf-8'>
+......./work/.sandbox/repos/beast-jobs/kernel/bi_demo.py:52: ResourceWarning: unclosed file <_io.TextIOWrapper name='/work/.sandbox/repos/beast-jobs/kernel/../semantic-layer/ux/studio.html' mode='r' encoding='utf-8'>
   text = open(path, encoding="utf-8").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ........
 ----------------------------------------------------------------------
-Ran 61 tests in 15.867s
+Ran 70 tests in 15.496s
 
 OK (skipped=4)

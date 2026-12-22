@@ -97,20 +97,103 @@ query execution and rendered interactions are separate measurements.
 
 ### Desktop results on BEAST, December 22
 
-Median milliseconds over five repetitions per interaction. The final column counts medians within the interaction budgets.
+Median milliseconds over five repetitions per interaction; every run's answer matched the
+DuckDB reference. Studio rows include drawing (input to the second animation frame after the
+draw, so about 33 ms is the floor at 60 Hz). The `-engine` rows are **engine time without
+render**: Tableau's Hyper engine and Power BI Desktop's own engine, driven without clicks because
+the desktop clicks need screen control on BEAST (P55). Bold marks an unusable median (over 10x
+the budget, over 30 s, or a wrong answer); `—` is a move that never ran because the import failed.
 
-| Scale | Mode | Open | Filter | Highlight | Drill | Swap | Tooltip | Slider | Refresh | In budget |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Gearwell 20 | live | 538.8 | 147.0 | 196.8 | 46.5 | 363.8 | 164.1 | 33.3 | 364.5 | 6 |
-| Gearwell 20 | rolled | 188.9 | 30.3 | 30.4 | 46.5 | 29.4 | 30.5 | 33.4 | 96.7 | 8 |
-| Gearwell 100 | live | 1909.9 | 529.1 | 1130.3 | 112.0 | 2180.9 | 764.2 | 66.6 | 1919.1 | 2 |
-| Gearwell 100 | rolled | 267.6 | 28.2 | 29.0 | 127.4 | 28.8 | 29.1 | 66.7 | 297.3 | 7 |
-| Gearwell 200 | live | 4719.2 | 1379.6 | 2180.7 | 194.5 | 4299.7 | 1430.2 | 83.3 | 4350.7 | 1 |
-| Gearwell 200 | rolled | 207.9 | 30.0 | 30.3 | 195.2 | 29.3 | 29.2 | 83.3 | 514.7 | 7 |
-| NYC 311 | live | 430.7 | 128.5 | 145.2 | 78.3 | 179.2 | 129.5 | 33.3 | 166.1 | 7 |
-| NYC 311 | rolled | 205.4 | 29.9 | 29.3 | 77.5 | 28.5 | 29.2 | 33.4 | 37.0 | 8 |
+The first BEAST Studio set overlapped Hyper container builds and ran 40–80% slow; it was
+replaced by a quiet-machine rerun with the same harness (contended captures kept as
+`captures-contended/`). BEAST's first Hyper extract-build timing wrote the extract into a Windows
+folder mounted in the container and so timed Docker's file sharing; `hyper_build.py` now writes
+it on the container's own disk.
 
-All 320 observed answers matched. Rolled mode met 30 of 32 budgets and live
-mode met 16. The two rolled misses were the date slider at Gearwell 100
-and 200, where both modes need detail. A budget miss alone does not establish
-unusability. Other workloads and larger rungs remain unmeasured here.
+| Scale | Engine | Open | Filter | Highlight | Drill | Swap | Tooltip | Slider | Refresh | In budget | Unusable |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Gearwell 20 | studio-live | 512.2 | 147.2 | 180.8 | 46.7 | 347.4 | 148.2 | 33.3 | 356.4 | 6 | 0 |
+| Gearwell 20 | studio-rolled | 189.4 | 30.2 | 30.5 | 46.5 | 30.4 | 30.4 | 33.3 | 81.2 | 8 | 0 |
+| Gearwell 20 | tableau-hyper-engine | 104.8 | 107.8 | 110.8 | 1.4 | 109.1 | 110.3 | 4.9 | 116.9 | 7 | 0 |
+| Gearwell 20 | tableau-hyper-agg-engine | 3.0 | 3.0 | 2.8 | 1.2 | 3.0 | 2.7 | 4.3 | 19.3 | 8 | 0 |
+| Gearwell 20 | pbi-import-engine | 41.8 | 27.7 | 25.3 | 6.3 | 46.2 | 27.8 | 114.3 | 7648.9 | 6 | 0 |
+| Gearwell 100 | studio-live | 1523.4 | 463.8 | 747.6 | 96.2 | 1464.6 | 463.9 | 49.9 | 1448.4 | 3 | 0 |
+| Gearwell 100 | studio-rolled | 195.1 | 29.9 | 30.2 | 95.9 | 30.0 | 30.5 | 49.9 | 181.5 | 8 | 0 |
+| Gearwell 100 | tableau-hyper-engine | 404.6 | 431.8 | 445.5 | 2.0 | 439.1 | 404.1 | 8.7 | 445.2 | 5 | 0 |
+| Gearwell 100 | tableau-hyper-agg-engine | 2.9 | 2.8 | 2.8 | 1.8 | 3.1 | 2.8 | 7.9 | 23.2 | 8 | 0 |
+| Gearwell 100 | pbi-import-engine | — | — | — | — | — | — | — | — | 0 | 8 |
+| Gearwell 200 | studio-live | 2661.3 | 830.1 | 1247.5 | 130.2 | 2482.2 | 814.6 | 50.0 | 2485.9 | 2 | 0 |
+| Gearwell 200 | studio-rolled | 189.3 | 30.3 | 30.2 | 130.1 | 30.6 | 30.4 | 50.0 | 284.1 | 8 | 0 |
+| Gearwell 200 | tableau-hyper-engine | 888.7 | 887.2 | 819.7 | 2.6 | 825.0 | 811.3 | 12.1 | 841.8 | 4 | 0 |
+| Gearwell 200 | tableau-hyper-agg-engine | 2.9 | 2.7 | 2.7 | 2.6 | 3.3 | 2.8 | 11.8 | 28.4 | 8 | 0 |
+| Gearwell 200 | pbi-import-engine | — | — | — | — | — | — | — | — | 0 | 8 |
+| NYC 311 | studio-live | 271.3 | 80.0 | 80.4 | 63.0 | 113.8 | 80.7 | 33.3 | 98.3 | 8 | 0 |
+| NYC 311 | studio-rolled | 190.1 | 30.3 | 30.3 | 63.2 | 30.3 | 30.9 | 33.3 | 31.8 | 8 | 0 |
+| NYC 311 | tableau-hyper-engine | 14.2 | 8.4 | 8.5 | 1.6 | 14.2 | 8.0 | 1.2 | 16.6 | 8 | 0 |
+| NYC 311 | tableau-hyper-agg-engine | 2.8 | 2.7 | 2.7 | 1.8 | 3.0 | 2.6 | 1.1 | 14.1 | 8 | 0 |
+| NYC 311 | pbi-import-engine | 35.4 | 18.5 | 17.1 | 6.7 | 46.5 | 17.6 | 4.0 | 290.6 | 8 | 0 |
+
+Build and refresh times:
+
+- Gearwell 20 tableau-hyper extract-build: median 462 ms, best 436 ms
+- Gearwell 100 tableau-hyper extract-build: median 1234 ms, best 1219 ms
+- Gearwell 200 tableau-hyper extract-build: median 2110 ms, best 2051 ms
+- NYC 311 tableau-hyper extract-build: median 218 ms, best 214 ms
+- Gearwell 500 tableau-hyper extract-build: median 4956 ms, best 4956 ms
+- Gearwell 500 tableau-hyper-agg-engine extract-build: median 5978 ms, best 5978 ms
+- Gearwell 1000 tableau-hyper extract-build: median 8794 ms, best 8794 ms
+- Gearwell 1000 tableau-hyper-agg-engine extract-build: median 10505 ms, best 10505 ms
+- Gearwell 2000 tableau-hyper-agg-engine extract-build: median 22358 ms, best 22358 ms
+- Gearwell 20 pbi-import-engine refresh: median 43798 ms, best 38199 ms
+- Gearwell 100 pbi-import-engine refresh: failed (out of memory on BEAST: the memory watchdog stopped Power BI Desktop at 1.4 GB free RAM about 3 min into the first import (BEAST also serves a local m)
+- Gearwell 200 pbi-import-engine refresh: failed (out of memory on BEAST: the memory watchdog stopped Power BI Desktop at 1.5 GB free RAM about 4 min into the first import (BEAST also serves a local m)
+- NYC 311 pbi-import-engine refresh: median 13043 ms, best 12290 ms
+
+Engine ids: `tableau-hyper-engine` recomputes the month-by-area roll from a row-grain extract on
+every move; `tableau-hyper-agg-engine` stores the roll in the extract (an aggregated extract), so
+it is the like-for-like competitor of `studio-rolled`; `pbi-import-engine` is Power BI Desktop
+opened by file, refreshed as TMSL and queried as DAX over its local XMLA port.
+
+### Ladder past 200 on BEAST
+
+`bi_studio/ladder.py` generates each rung on the bench drive, runs every tool still standing,
+judges the rung, deletes it and writes a P63 receipt. A tool leaves after two unusable rungs in
+a row. Ladder rows say `ladder rung`: their agreement was checked on the rung against
+`bi_reference.py`'s output before the rung was deleted, and each row carries the agreed answer's
+digest for other boxes to compare.
+
+| Scale | Engine | Open | Filter | Highlight | Drill | Swap | Tooltip | Slider | Refresh | In budget | Unusable |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Gearwell 500 | studio-live | 7414.5 | 2649.7 | **4517.8** | 264.2 | **7103.7** | **2649.8** | 100.0 | 6954.4 | 1 | 3 |
+| Gearwell 500 | studio-rolled | 187.9 | 31.0 | 31.0 | 264.0 | 30.6 | 31.1 | 83.5 | 750.8 | 7 | 0 |
+| Gearwell 500 | tableau-hyper-engine | 2038.3 | 2019.0 | **2027.6** | 3.9 | 2080.4 | **2153.0** | 21.5 | 2276.4 | 2 | 2 |
+| Gearwell 500 | tableau-hyper-agg-engine | 3.1 | 3.2 | 3.0 | 3.9 | 3.4 | 3.0 | 21.7 | 48.2 | 8 | 0 |
+| Gearwell 1000 | studio-live | **14368.9** | **5235.3** | **9771.6** | 530.3 | **14426.2** | **5302.3** | 149.9 | 14243.6 | 0 | 5 |
+| Gearwell 1000 | studio-rolled | 199.5 | 30.2 | 30.4 | 529.7 | 30.5 | 30.9 | 150.0 | 1599.6 | 6 | 0 |
+| Gearwell 1000 | tableau-hyper-engine | 4785.4 | **4725.6** | **4722.3** | 6.5 | 4775.4 | **4694.1** | 33.5 | 4996.9 | 2 | 3 |
+| Gearwell 1000 | tableau-hyper-agg-engine | 3.1 | 3.1 | 3.0 | 7.3 | 5.2 | 4.1 | 35.8 | 79.4 | 8 | 0 |
+| Gearwell 2000 | studio-rolled | 178.3 | 30.9 | 30.9 | 948.0 | 31.1 | 31.4 | 233.5 | 2952.7 | 5 | 0 |
+| Gearwell 2000 | tableau-hyper-agg-engine | 2.8 | 2.8 | 2.8 | 9.9 | 3.3 | 2.9 | 54.4 | 177.2 | 7 | 0 |
+
+### Dashboard load on BEAST
+
+`bi_studio/load.html` with `load_drive.py`: 4, 8 and 16 linked sheets in one WebGL2 canvas (each
+sheet computes its own tiles, the way each sheet in a BI tool runs its own query) and a million
+or more claim marks drawn as GPU points (filter, highlight and swap are shader uniforms, hover is
+a grid lookup, nothing is sampled). Answers are checked against DuckDB computed by the driver.
+
+| Load | Engine | Open | Filter | Highlight | Swap | Hover | Lit pixels |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 200-sheets4 | studio-live | 7147.6 | 2366.4 | 1382.1 | **7353.3** | — |  |
+| 200-sheets4 | studio-rolled | 65.8 | 29.3 | 30.5 | 29.7 | — |  |
+| 200-sheets8 | studio-live | **13037.3** | **4267.9** | **2515.7** | **12958.7** | — |  |
+| 200-sheets8 | studio-rolled | 58.8 | 30.8 | 30.4 | 30.9 | — |  |
+| 200-sheets16 | studio-live | **26845.3** | **9272.1** | **4884.7** | **25685.6** | — |  |
+| 200-sheets16 | studio-rolled | 60.0 | 30.8 | 31.1 | 31.1 | — |  |
+| 200-sheets4-shared | studio-live | 4501.0 | 1414.6 | 1415.2 | 4400.9 | — |  |
+| 200-sheets8-shared | studio-live | 4183.2 | 1332.2 | 1349.0 | 4168.0 | — |  |
+| 200-sheets16-shared | studio-live | 4165.8 | 1431.9 | 1432.1 | 4201.3 | — |  |
+| marks-1000000 | studio-rolled | 1342.4 | 31.6 | 31.6 | 31.6 | 31.3 | 148124 |
+| marks-2000000 | studio-rolled | 1459.2 | 31.5 | 31.4 | 31.4 | 31.2 | 170611 |
+| marks-5000000 | studio-rolled | 1751.7 | 31.6 | 31.6 | 31.1 | 31.1 | 207288 |
+| marks-10000000 | studio-rolled | 2246.2 | 31.5 | 31.6 | 30.9 | 31.4 | 232785 |

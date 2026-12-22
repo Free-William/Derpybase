@@ -45,7 +45,7 @@ class Ledger(unittest.TestCase):
             self.assertEqual(aliases[al]["member"], member, al)
 
     def test_x1_whole_team_task(self):
-        self.assertTrue({"claude", "chatgpt", "gemini", "ci"} <= set(self.t["B90"]["with_parts"].split("|")), self.t["B90"])
+        self.assertTrue({"claude", "chatgpt", "gemini", "github"} <= set(self.t["B90"]["with_parts"].split("|")), self.t["B90"])
         self.assertEqual(self.t["PR 990"]["part_of"], "B90")
 
     def test_x2_one_member_two_boxes(self):
@@ -62,7 +62,9 @@ class Ledger(unittest.TestCase):
         self.assertFalse([c for c in self.c if c["at"].startswith("2026-12-07")])
 
     def test_x5_plain_code_only_task(self):
-        self.assertEqual(self.t["cloud/9001"]["members"], "team-sync")
+        self.assertEqual(self.t["cloud/9001"]["members"], "derpy")  # the machine did it, by plain code
+        self.assertEqual({c["via"] for c in self.c if c["task"] == "cloud/9001"}, {"team-sync"})
+        self.assertEqual(self.m["team-sync"]["tasks"], "1")
 
     def test_x6_patch_file_is_not_mends_patch(self):
         self.assertEqual(self.m["patch"]["tasks"], "0")
@@ -98,7 +100,15 @@ class Ledger(unittest.TestCase):
 
     def test_usage_only_for_cloud_ais_and_status_notes_credit_communities(self):
         self.assertEqual({u["member"] for u in self.u}, {"claude", "chatgpt", "gemini"})
-        self.assertIn("wick", self.t["B61"]["members"].split("|"))
+        wick = [c for c in self.c if c["via"] == "wick"]
+        self.assertTrue(wick and all(c["member"] == "unplaced" for c in wick), wick)  # X10: no machine named, none guessed
+        self.assertEqual(self.m["wick"]["tasks"], "1")
+
+    def test_off_the_cloud_the_machine_is_the_member(self):
+        kinds = {m["member"]: m["kind"] for m in self.m.values()}
+        self.assertEqual({kinds[c["member"]] for c in self.c} - {"human", "cloud-ai"}, {"machine"})
+        self.assertTrue(all(c["member"] == "github" for c in self.c if c["via"] == "ci"))
+        self.assertEqual(sorted(m for m, k in kinds.items() if k == "machine"), ["beast", "derpy", "github", "unplaced"])
 
     def test_sample_says_it_is_synthetic(self):
         with open(os.path.join(self.out, "ledger_data.js"), encoding="utf-8") as f:
@@ -134,6 +144,7 @@ class Ledger(unittest.TestCase):
         mutate("members.csv", lambda r: [dict(x, tasks="999") if x["member"] == "gemini" else x for x in r], "L8")
         mutate("contributions.csv", lambda r: [dict(r[0], role="")] + r[1:], "L9")
         mutate("spend.csv", lambda r: [dict(x, tokens=str(int(x["tokens"]) * 2)) for x in r], "L10")
+        mutate("contributions.csv", lambda r: [dict(x, member="wick") if x["via"] == "wick" else x for x in r], "L12")
         mutate("tasks.csv", lambda r: [dict(x, part_of="PR 991") if x["task"] == "PR 993" else x for x in r], "L11")
 
 

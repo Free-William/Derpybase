@@ -6,9 +6,11 @@ Three questions, one page:
    prints them (Codex), time worked where it doesn't (Antigravity, Claude Code on the boxes), and bytes written to the
    team folder as bandwidth. Project threads in the cloud don't reach the team folder, so Claude's card says so
    instead of guessing.
-2. **What did each member work on?** Every member, grouped by kind: our human, the cloud AIs, the communities, local
-   models, tools and plain code. Plain code is on the roster on purpose: once a task is automated well it often needs
-   no AI and no human, and that should show.
+2. **What did each member work on?** The grid credits our human, the three cloud AIs and the machines (DERPY, BEAST,
+   the GitHub runners). Off the cloud the machine is the unit of work, so a community voice, local model, tool or
+   script counts toward the machine it ran on and is named beside it (`via`); each still lists its own tasks in the
+   side panel. Plain code stays on the roster on purpose: once a task is automated well it often needs no AI and no
+   human, and that should show. Work whose source names no machine goes to "Machine not recorded", never a guess.
 3. **For each task, who was involved and who did what?** Each task lists every contribution in time order: who, the
    role (built, reviewed, judged, tested, handed off, received...), where it happened and the source it came from.
    A bounty or challenge rolls up its pull requests, reviews and reruns.
@@ -23,9 +25,10 @@ Three questions, one page:
 zoom in, a crumb to zoom out. In the grid a big task opens in place (click its caret, or the arrow keys); while it is
 closed its cells show its parts' work faded, so nothing hides. Links can carry `?focus=C55&open=C55&size=tokens`.
 
-**A box is where, not who.** Codex on BEAST, Codex on DERPY and the web chat are all ChatGPT. Antigravity is Gemini.
-Claude Code on either box, the project threads and Fable are Claude. The old views split each agent by box; this one
-keeps one member per AI and shows the box beside each thing it did. TEAM-TALK's status section groups the same way
+**For a cloud AI, a box is where, not who.** Codex on BEAST, Codex on DERPY and the web chat are all ChatGPT.
+Antigravity is Gemini. Claude Code on either box, the project threads and Fable are Claude. The old views split each
+agent by box; this one keeps one member per AI and shows the box beside each thing it did. Everything else that runs
+on a box is that box's work. TEAM-TALK's status section groups the same way
 (`installer/connect.py`, `status_by_member`).
 
 ## Rows
@@ -38,6 +41,8 @@ keeps one member per AI and shows the box beside each thing it did. TEAM-TALK's 
 | `families.csv` | how a cloud persona's model note maps to one of the three cloud AIs, and what each one's meter can and can't see |
 | `task_ids.csv` | what counts as a task id: PRs, challenges (C), bounties (B), bus jobs (cloud/N), process rules, work days |
 | `roles.csv` | what a contribution did, first match wins |
+| `machines.csv` | a machine that does the non-cloud work, and the box names that mean it |
+| `runs_on.csv` | a member that always runs on one machine whatever the source says (CI on the GitHub runners) |
 | `meters.csv` | which wake-log column is whose usage |
 | `spend.csv` | the time window around a run whose posts count toward it |
 | `nesting.csv` | which kind of task holds which (a challenge holds pull requests); the first row wins between kinds |
@@ -58,10 +63,10 @@ Open `index.html?data=PATH/ledger_data.js` to see them. With no `data`, the page
 
 ## Checks
 
-`ledger.py check DIR` runs L1-L11 on built views: exactly three cloud AIs (L1), every member has a known kind (L2), no
+`ledger.py check DIR` runs L1-L12 on built views: exactly three cloud AIs (L1), every member has a known kind (L2), no
 alias points at two members (L3), no member is a box (L4), contributions without a known member stay rare (L5), usage
 only for the cloud AIs (L6), task and member roll-ups match the contributions (L7, L8), every contribution has a role
-(L9), spend by task adds back up to usage (L10), a task only sits under a kind `nesting.csv` allows (L11). `test_ledger.py` checks every buster and breaks each promise once to see its check fail.
+(L9), spend by task adds back up to usage (L10), a task only sits under a kind `nesting.csv` allows (L11), off the cloud only machines are credited (L12). `test_ledger.py` checks every buster and breaks each promise once to see its check fail.
 
 ## Not yet
 

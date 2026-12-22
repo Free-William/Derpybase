@@ -41,7 +41,7 @@ The capability test asks for basically any question that can be turned into math
 
 <!-- complete-layer:math:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
-10 kinds of question: 2 built, 8 gaps.
+10 kinds of question: 3 built, 7 gaps.
 
 | | Question kind | Example | Status | How as rows | Known-bad case | Shown by |
 |---|---|---|---|---|---|---|
@@ -49,7 +49,7 @@ The capability test asks for basically any question that can be turned into math
 | M2 | Ranges and inequalities in key sets | paid_delta < 0 | built | comparison atoms typed by the dictionary, numbers compared as numbers | a number compared as text gives a different count | [`t12_boolean_key_sets`](../../kernel/test_semantic_layer.py) |
 | M3 | Ranges and inequalities as answer filters | paid amount where service month is 2024-01 to 2024-03 | gap | filter rows carry an operator (=, <, <=, >, >=, between, in) checked against the field's type at Q2; compiled per surface | a text field given a numeric range is refused; between on months must include both ends |  |
 | M4 | Min, max and average | average paid per claim by plan | gap | aggregation values min, max, avg on the measure row; avg compiles as sum over count at the measure's grain, never an average of averages | a rollup asked for an average of its sums is refused |  |
-| M5 | Median and percentiles | 90th percentile of paid per claim | gap | aggregation percentile with a percentile_of row; non-additive, so only surfaces holding fact rows may serve it | a rollup or a star of pre-summed rows steps aside and says why |  |
+| M5 | Median and percentiles | 90th percentile of paid per claim | built | aggregation percentile with a percentile_of row; non-additive, so only surfaces holding fact rows may serve it | a rollup or a star of pre-summed rows steps aside and says why | [`t33_m5_percentiles`](../../kernel/test_semantic_layer.py) |
 | M6 | Running totals and moving windows | running paid by service month | gap | window rows on a request: order field, frame (running, last N periods), partition; computed after the governed rows are fixed | a window over a dimension with gaps fills missing periods as blank, not zero |  |
 | M7 | Period over period | paid this month vs the same month last year | gap | an offset row on a calendar field (lag 1 year); both sides pass the gate separately and are stitched like a ratio | a missing prior period is blank, never zero; a change in definition between periods is flagged |  |
 | M8 | Semi-additive measures | members on the last day of each month | gap | additivity semi_additive with a period_rule row (last, first, average over the period); sums across other dimensions, picks within time | summing a balance across months is refused |  |

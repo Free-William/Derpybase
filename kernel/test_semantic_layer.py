@@ -655,6 +655,51 @@ def t29_complete_means_it_explains_itself():
     check("an unknown object says not recorded", "not recorded" in sl.object_page(conn, "surface:nope"))
 
 
+def t30_m3_filters():
+    conn, _ = fresh()
+    def ask(name, op, value, **opts):
+        return sl.plan(conn, dict(Q, filters={name: {"op": op, "value": value}}, **opts))
+    months = ["2024-01", "2024-03"]
+    r = ask("service_month", "between", months)
+    ref = sl.plan(conn, dict(Q, force_surface="surface:tall"))["rows"]
+    check("closed month interval", r["rows"] == [x for x in ref if months[0] <= x["service_month"] <= months[1]]
+          and set(months) <= {x["service_month"] for x in r["rows"]})
+    check("typed filter receipt", any(x["joint"] == "Q2 answer filters" for x in r["steps"]))
+    check("membership", ask("service_month", "in", months)["rows"] == [x for x in ref if x["service_month"] in months])
+    for name, op, value in [("claim_form", "between", [1, 9]), ("service_month", "<", "2024-13"),
+                            ("service_month", "in", []), ("claim_form", "LIKE", "%")]:
+        check("bad filter refused", ask(name, op, value)["status"].startswith("refused"))
+    negative = ask("paid_amount", "<", 0)["rows"]
+    check("negative facts", bool(negative) and all(x["paid_amount"] < 0 for x in negative))
+    check("ordinary witness insufficient", ask("service_month", ">=", months[0],
+          force_surface="surface:paid_by_service_month_form")["status"].startswith("refused"))
+    for field, bad, good in [("service_year", "abc", "2024"), ("service_quarter", "2024-Q5", "2024-Q1"),
+                             ("service_week", "2024-02-30", "2024-01-01")]:
+        check(field + " invalid bound", ask(field, ">=", bad)["status"].startswith("refused"))
+        check(field + " valid bound", bool(ask(field, ">=", good)["rows"]))
+    ratio = {"measures": ["pmpm"], "dimensions": ["month"]}
+    expected = [x for x in sl.plan(conn, ratio)["rows"] if months[0] <= x["month"] <= months[1]]
+    check("both ratio parts filter by month", expected and ask("month", "between", months, **ratio).get("rows") == expected)
+
+    before = ask("service_month", "<=", months[1], dimensions=[])["rows"]
+    sl.admit_rows(conn, "MISSING-DATE", [
+        ("hwclm:MISS1#1", "hw_claim_id", "MISS1"),
+        ("hwclm:MISS1#1", "claim_form", "PROF"),
+        ("hwclm:MISS1#1", "paid_delta", "777.00"),
+    ], "2099-02-01T00:00:00Z", origin="observed")
+    check("missing date remains selectable", sl.plan(conn, dict(Q, filters={"service_month": "(not recorded)"},
+          force_surface="surface:tall"))["rows"] == [{"service_month": "(not recorded)", "claim_form": "PROF", "paid_amount": 777.0}])
+    check("missing date excluded from groups", ask("service_month", "<", months[1])["rows"] ==
+          [x for x in ref if x["service_month"] < months[1]])
+    check("missing date excluded from total", ask("service_month", "<=", months[1], dimensions=[])["rows"] == before)
+    k.admit(conn, "HELD-DATE", "2099-02-02T00:00:00Z", engine_holds=[{
+        "source_row": "held-1", "entity": "hwclm:MISS1#1", "attr": "service_from",
+        "code": "HOLD-DATE", "reason": "uncertain date", "source": "demo", "origin": "observed"}])
+    check("held date visible", sl.plan(conn, dict(Q, filters={"service_month": "(held)"},
+          force_surface="surface:tall"))["rows"] == [{"service_month": "(held)", "claim_form": "PROF", "paid_amount": 777.0}])
+    check("held date excluded from total", ask("service_month", "<=", months[1], dimensions=[])["rows"] == before)
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

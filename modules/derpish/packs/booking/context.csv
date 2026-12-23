@@ -1,2 +1,3 @@
 scope,key,kind,value,source
 calendar/booking,slot unit,text,minutes,B35 pack gaps: common minute units
+calendar/booking,tests,list,visitor|clinician|venue,B35 booking

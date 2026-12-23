@@ -31,3 +31,52 @@ unit,booking pack
 units,booking pack
 valid,booking pack
 whose,booking pack
+available,one diary at a time in merge free intervals
+begin,one diary at a time in merge free intervals
+begins,one diary at a time in merge free intervals
+boundary,one diary at a time in merge free intervals
+bounds,one diary at a time in merge free intervals
+diary,one diary at a time in merge free intervals
+endpoint,one diary at a time in merge free intervals
+extend,one diary at a time in merge free intervals
+extends,one diary at a time in merge free intervals
+finishes,one diary at a time in merge free intervals
+gap,one diary at a time in merge free intervals
+increasing,one diary at a time in merge free intervals
+invalid,one diary at a time in merge free intervals
+maximal,one diary at a time in merge free intervals
+merge,one diary at a time in merge free intervals
+merged,one diary at a time in merge free intervals
+overlapping,one diary at a time in merge free intervals
+past,one diary at a time in merge free intervals
+point,one diary at a time in merge free intervals
+separately,one diary at a time in merge free intervals
+strictly,one diary at a time in merge free intervals
+surviving,one diary at a time in merge free intervals
+timeline,one diary at a time in merge free intervals
+touches,one diary at a time in merge free intervals
+touching,one diary at a time in merge free intervals
+union,one diary at a time in merge free intervals
+unique,one diary at a time in merge free intervals
+accept,booking a room for a full visit
+best,booking a room for a full visit
+break,booking a room for a full visit
+explicit,booking a room for a full visit
+label,booking a room for a full visit
+offers,booking a room for a full visit
+outcome,booking a room for a full visit
+passed,booking a room for a full visit
+passes,booking a room for a full visit
+possible,booking a room for a full visit
+result,booking a room for a full visit
+results,booking a room for a full visit
+safe,booking a room for a full visit
+searching,booking a room for a full visit
+ties,booking a room for a full visit
+trial,booking a room for a full visit
+try,booking a room for a full visit
+visit,booking a room for a full visit
+clinician,one full visit in a single room
+venue,one full visit in a single room
+verify,one full visit in a single room
+visitor,one full visit in a single room

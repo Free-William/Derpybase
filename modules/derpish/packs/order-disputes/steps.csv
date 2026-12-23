@@ -1,0 +1,45 @@
+program,scope,step,name,word,args
+read order,business/order disputes,1,answer,whole number field,"rows|""order"""
+read receipt,business/order disputes,1,answer,whole number field,"rows|""receipt"""
+read revision,business/order disputes,1,answer,whole number field,"rows|""revision"""
+read units,business/order disputes,1,answer,whole number field,"rows|""units"""
+latest row,business/order disputes,1,revision,read revision,rows
+latest row,business/order disputes,2,answer,is,revision|newest
+agreed units,business/order disputes,1,versions,each,rows|read revision
+agreed units,business/order disputes,2,newest,largest of,versions
+agreed units,business/order disputes,3,winners,keep,rows|latest row
+agreed units,business/order disputes,4,amounts,each,winners|read units
+agreed units,business/order disputes,5,number,count different,amounts
+agreed units,business/order disputes,6,agree,is,number|1
+agreed units,business/order disputes,7,amount,first of,amounts
+agreed units,business/order disputes,8,issue,unsure as,"""disagree""|""receipt quantities differ"""
+agreed units,business/order disputes,9,value,either,agree|amount|issue
+agreed units,business/order disputes,10,amount high,largest of,amounts
+agreed units,business/order disputes,11,amount valid,is,amount high|amount high
+agreed units,business/order disputes,12,checked,either,amount valid|value|amount high
+agreed units,business/order disputes,13,revision known,is,newest|newest
+agreed units,business/order disputes,14,answer,either,revision known|checked|newest
+known units,business/order disputes,1,answer,is,rows|rows
+one invoice,business/order disputes,1,groups,group,rows|read receipt
+one invoice,business/order disputes,2,detail,each pile,groups|agreed units
+one invoice,business/order disputes,3,amounts,values of,detail
+one invoice,business/order disputes,4,known,keep,amounts|known units
+one invoice,business/order disputes,5,subtotal,add up,known
+one invoice,business/order disputes,6,high,largest of,amounts
+one invoice,business/order disputes,7,valid,is,high|high
+one invoice,business/order disputes,8,total,either,valid|subtotal|high
+one invoice,business/order disputes,9,base,new row,"""receipts""|detail"
+one invoice,business/order disputes,10,value,with,"base|""total""|total"
+one invoice,business/order disputes,11,keys,each,rows|read receipt
+one invoice,business/order disputes,12,key high,largest of,keys
+one invoice,business/order disputes,13,keys valid,is,key high|key high
+one invoice,business/order disputes,14,answer,either,keys valid|value|key high
+invoice batch,business/order disputes,1,orders,group,rows|read order
+invoice batch,business/order disputes,2,value,each pile,orders|one invoice
+invoice batch,business/order disputes,3,keys,each,rows|read order
+invoice batch,business/order disputes,4,key high,largest of,keys
+invoice batch,business/order disputes,5,keys valid,is,key high|key high
+invoice batch,business/order disputes,6,checked,either,keys valid|value|key high
+invoice batch,business/order disputes,7,size,count,rows
+invoice batch,business/order disputes,8,empty,is,size|0
+invoice batch,business/order disputes,9,answer,either,empty|value|checked

@@ -1,0 +1,8 @@
+home,role,takes,source
+hearth,Explain the whole batch,read order|read receipt|read revision|read units|latest row|agreed units|known units|one invoice|invoice batch,B35
+mend,Identify receipts,read receipt,B35
+workshop,Read amounts,read units,B35
+orchard,Compare revisions,read revision,B35
+kite,Show one order,one invoice,B35
+lantern,Check the latest row,latest row,B35
+green,Group the orders,invoice batch,B35

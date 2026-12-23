@@ -883,8 +883,10 @@ def _daily_period(req, fields, m):
     return bounds
 
 
-def _compute_semi_additive(raw_rows, dims, meas, fields, periods, details):
+def _compute_semi_additive(raw_rows, dims, meas, fields, periods=None, details=None):
     """Aggregates within each day, applies period_rule (last, first, avg) across period_anchor dates within each group."""
+    if details is None:
+        details = []
     from datetime import date
     from decimal import Decimal
     groups = {}
@@ -916,7 +918,9 @@ def _compute_semi_additive(raw_rows, dims, meas, fields, periods, details):
             for r in grp:
                 day = str(r["_anchor_" + m])[:10]
                 by_day.setdefault(day, []).append(r[m])
-            if m in periods:
+            if agg == "count_distinct" and f["period_rule"] == "avg":
+                if not periods or m not in periods:
+                    raise _PeriodBounds("%s needs calendar period bounds" % m)
                 start, end = periods[m](row)
                 if any(not start.isoformat() <= d <= end.isoformat() for d in by_day):
                     raise _PeriodBounds("%s has dates outside period bounds" % m)

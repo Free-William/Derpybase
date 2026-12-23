@@ -117,12 +117,30 @@ class Postbox(unittest.TestCase):
         self.env = json.dumps(P.seal(P.Keys(b"\x01" * 32), "p2b", {"x": 1})).encode()
 
     def tearDown(self):
+        self.box.close()
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def test_refuses_what_isnt_an_envelope(self):
         self.assertRaises(ValueError, self.box.put, "nothex" * 6, self.env)
         self.assertRaises(ValueError, self.box.put, "a" * 32, b'{"file": "secret.csv"}')
+        self.assertRaises(ValueError, self.box.put, "a" * 32, b'["v","n","c","t"]')
+        self.assertRaises(ValueError, self.box.put, "a" * 32, b'{"v":2,"n":"AA","c":"AA","t":"AA"}')
+        self.assertRaises(ValueError, self.box.put, "a" * 32, b'{"v":1,"n":"bad!","c":"AA","t":"AA"}')
         self.assertRaises(OverflowError, self.box.put, "a" * 32, b" " * (P.L["envelope_bytes"] + 1))
+        nan_err = []
+        t = threading.Thread(target=lambda: self._capture_err(nan_err, self.box.get, ["a" * 32], 0, float("nan")), daemon=True)
+        t.start()
+        t.join(1.0)
+        self.assertFalse(t.is_alive(), "wait=nan hung Postbox.get")
+        self.assertTrue(nan_err and isinstance(nan_err[0], ValueError), nan_err)
+        self.assertRaises(ValueError, self.box.seen, ["%032x" % i for i in range(P.L["max_mailboxes"] + 1)])
+
+    @staticmethod
+    def _capture_err(bucket, fn, *a):
+        try:
+            fn(*a)
+        except Exception as e:
+            bucket.append(e)
 
     def test_keeps_forgets_and_caps(self):
         mb = "a" * 32
@@ -146,13 +164,75 @@ class Postbox(unittest.TestCase):
         self.assertLess(self.box.seen([mb])[mb], 5)
 
     def test_http_postbox(self):
-        srv = P.relay_server(self.box, "127.0.0.1", 0)
+        import socket
+        srv = P.relay_server(self.box, "127.0.0.1", 0, per_minute=5)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
-        c = P.Courier("http://127.0.0.1:%d" % srv.server_address[1])
-        c.opener = __import__("urllib.request").request.build_opener(__import__("urllib.request").request.ProxyHandler({}))
-        i = c.put("c" * 32, json.loads(self.env))
-        self.assertEqual(c.get(["c" * 32])[0]["id"], i)
-        srv.shutdown()
+        try:
+            port = srv.server_address[1]
+            c = P.Courier("http://127.0.0.1:%d" % port)
+            c.opener = __import__("urllib.request").request.build_opener(
+                __import__("urllib.request").request.ProxyHandler({}), P._NoRedirect())
+            i = c.put("c" * 32, json.loads(self.env))
+            self.assertEqual(c.get(["c" * 32])[0]["id"], i)
+            # bad / negative Content-Length returns 400 cleanly instead of crashing or unbounded read
+            for hdr in (b"abc", b"-1"):
+                with socket.create_connection(("127.0.0.1", port), timeout=5) as s:
+                    s.sendall(b"POST /m/" + b"c" * 32 + b" HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: " + hdr + b"\r\n\r\n")
+                    self.assertIn(b"400 Bad Request", s.recv(1024))
+            # wait=nan returns 400 immediately instead of hanging a worker thread
+            with socket.create_connection(("127.0.0.1", port), timeout=5) as s:
+                s.sendall(b"GET /m/" + b"c" * 32 + b"?wait=nan HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
+                self.assertIn(b"400 Bad Request", s.recv(1024))
+            # 6th request in the same minute hits the per-minute brake (429)
+            with socket.create_connection(("127.0.0.1", port), timeout=5) as s:
+                s.sendall(b"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
+                self.assertIn(b"429", s.recv(1024))
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+    def test_courier_refuses_redirects_bad_schemes_and_huge_replies(self):
+        import http.server
+        import urllib.error
+        self.assertRaises(ValueError, P.Courier, "file:///etc/passwd")
+        self.assertRaises(ValueError, P.Courier, "ftp://example.com")
+        hit = []
+
+        class Hostile(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_GET(self):
+                if self.path.startswith("/m/"):
+                    self.send_response(302)
+                    self.send_header("Location", "http://127.0.0.1:%d/internal" % self.server.server_address[1])
+                    self.end_headers()
+                elif self.path.startswith("/seen/"):
+                    blob = b'{"seen":"' + b"x" * (P.L["relay_response_bytes"] + 64) + b'"}'
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(blob)))
+                    self.end_headers()
+                    self.wfile.write(blob)
+                else:
+                    hit.append(self.path)
+                    self.send_response(200)
+                    self.end_headers()
+
+        srv = http.server.HTTPServer(("127.0.0.1", 0), Hostile)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            c = P.Courier("http://127.0.0.1:%d" % srv.server_address[1])
+            self.assertTrue(any(isinstance(h, P._NoRedirect) for h in c.opener.handlers))
+            c.opener = __import__("urllib.request").request.build_opener(
+                __import__("urllib.request").request.ProxyHandler({}),
+                *[h for h in c.opener.handlers if isinstance(h, P._NoRedirect)])
+            self.assertRaises(urllib.error.HTTPError, c.get, ["a" * 32])
+            self.assertEqual(hit, [])
+            self.assertRaises(ValueError, c._req, "GET", "/seen/" + "a" * 32)
+        finally:
+            srv.shutdown()
+            srv.server_close()
 
 
     @unittest.skipUnless(PHP_SQLITE, "no php with SQLite here (the Windows runner's php has pdo_sqlite off)")
@@ -203,6 +283,7 @@ class Bridge(unittest.TestCase):
         self.r = Rig(self.tmp)
 
     def tearDown(self):
+        self.r.box.close()
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def test_glance_sends_only_the_picked_fields(self):
@@ -267,15 +348,47 @@ class Bridge(unittest.TestCase):
         self.assertEqual(rep["data"]["lines"], ["derpy agents --wake off codex"])
         self.assertIn("agent app", self.r.send("wake", {"app": "codex; rm -rf ~", "on": "on"}, pin="2468")["error"])
         rep = self.r.send("say", {"text": "hello $(whoami) & bye"})
-        self.assertEqual(rep["data"]["lines"], ["derpy say hello $(whoami) & bye --from pocket"])
+        self.assertEqual(rep["data"]["lines"], ["derpy say --from pocket -- hello $(whoami) & bye"])
+        # Flag injection attempts stay after "--" so "--from pocket" can never be stripped or spoofed.
+        rep = self.r.send("say", {"text": "--", "to": "box-beast"})
+        self.assertEqual(rep["data"]["lines"], ["derpy say --from pocket --to box-beast -- --"])
+        rep = self.r.send("say", {"text": "--file"})
+        self.assertEqual(rep["data"]["lines"], ["derpy say --from pocket -- --file"])
+        self.assertIn("recipient", self.r.send("say", {"text": "hi", "to": "--file /etc/passwd"})["error"])
 
     def test_note_and_file(self):
         rep = self.r.send("note", {"text": "water plot B"})
         self.assertTrue((self.r.work / rep["data"]["saved"]).read_text().endswith("water plot B\n"))
         big = P.b64u(b"x" * (P.L["file_bytes"] + 1))
         self.assertIn("KB", self.r.send("send-file", {"name": "a.csv", "data": big})["error"])
-        self.assertTrue(self.r.send("send-file", {"name": "a b.csv", "data": P.b64u(b"a,b\n1,2\n")})["ok"])
+        self.assertIn("corrupted", self.r.send("send-file", {"name": "a.csv", "data": "not!b64!"})["error"])
+        self.assertTrue(self.r.send("send-file", {"name": "../../a b.csv", "data": P.b64u(b"a,b\n1,2\n")})["ok"])
         self.assertEqual(self.r.home.calls[-1][3]["X-Filename"], "a%20b.csv")
+        self.assertIn("bad plan", self.r.send("plan", {"name": ".."})["error"])
+        self.assertIn("bad job", self.r.send("job", {"id": "../x", "since": 0})["error"])
+        self.assertIn("bad job", self.r.send("job", {"id": "j1", "since": "abc"})["error"])
+
+    def test_poison_pill_and_nan_clock_bypass_refused(self):
+        # Non-standard JSON NaN/Infinity is refused directly by open_seal (strict JSON) and handle.
+        self.assertRaises(ValueError, P.open_seal, self.r.k, "p2b", P.seal(self.r.k, "p2b", {"seq": 1, "at": float("nan"), "verb": "glance"}))
+        for payload in (
+            [1, 2, 3],
+            {"seq": 1001, "at": float("nan"), "verb": "glance"},
+            {"seq": 1002, "at": float("inf"), "verb": "glance"},
+            {"seq": "bad", "at": time.time() * 1000, "verb": "glance"},
+            {"seq": 1003, "at": "bad", "verb": "glance"},
+            {"seq": 1004, "at": time.time() * 1000, "verb": "note", "args": ["text"]},
+        ):
+            env = P.seal(self.r.k, "p2b", payload)
+            rep = self.r.send("x", env=env)
+            self.assertTrue(rep is None or not rep["ok"], (payload, rep))
+        # Malleated base64url tag is refused by both Postbox and open_seal/handle (even from a hostile relay).
+        good = P.seal(self.r.k, "p2b", {"seq": 1005, "at": time.time() * 1000, "verb": "glance"})
+        bad_env = dict(good, t=good["t"] + "!!!")
+        self.assertRaises(ValueError, P.open_seal, self.r.k, "p2b", bad_env)
+        self.assertIsNone(self.r.bridge.handle(self.r.state.load(), "ph-1", bad_env))
+        # Bridge is still alive and serves the next valid request cleanly.
+        self.assertTrue(self.r.send("glance", seq=2000)["ok"])
 
     def test_revoked_phone_is_not_heard(self):
         data = self.r.state.load()
@@ -293,7 +406,14 @@ class Bridge(unittest.TestCase):
 
     def test_replies_fit_one_envelope(self):
         big = {"lines": ["x" * 300] * 1000, "text": "y" * 200000}
-        self.assertLessEqual(len(json.dumps(P.trim(big, P.L["reply_bytes"]))), P.L["reply_bytes"])
+        trimmed_big = P.trim(big, P.L["reply_bytes"])
+        self.assertLessEqual(len(json.dumps(trimmed_big, ensure_ascii=False).encode()), P.L["reply_bytes"])
+        self.assertIn("text", trimmed_big)
+        self.assertTrue(trimmed_big["text"].endswith("…"))
+        wide = {"re": 1, "verb": "glance", "ok": True, "data": {f"k{i}": "x" * 20 for i in range(3000)}}
+        trimmed = P.trim(wide, P.L["reply_bytes"])
+        self.assertLessEqual(len(json.dumps(trimmed, ensure_ascii=False).encode()), P.L["reply_bytes"])
+        self.assertEqual(trimmed["re"], 1)
 
 
 class Pairing(unittest.TestCase):
@@ -317,10 +437,63 @@ class Pairing(unittest.TestCase):
                 self.assertIn(asked[0][:3] + " " + asked[0][3:], asked[1])       # the PC shows the phone's code
                 if want:
                     self.assertTrue(dev.startswith(want))
-                    self.assertEqual(st.load()["devices"][dev]["name"], "Pixel")
+                    saved = st.load()
+                    self.assertEqual(saved["devices"][dev]["name"], "Pixel")
+                    self.assertEqual(saved["relay"], "http://pb")
+                    self.assertEqual(saved["app"], "https://app")
                 else:
                     self.assertIsNone(dev)
                     self.assertEqual(st.load()["devices"], {})
+                box.close()
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_pair_cleans_up_page_on_interrupt_and_bad_pinkey(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            box = P.Postbox(Path(tmp) / "pb.sqlite")
+            st = P.State(Path(tmp) / "st")
+            c = Local(box)
+
+            def out_bad(s):
+                if s.startswith("PAIR-LINK"):
+                    info = json.loads(P.unb64u(s.split("#pair=")[1]))
+                    k = P.Keys(P.unb64u(info["s"]))
+                    hello = P.seal(k, "p2b", {"seq": 1, "at": time.time() * 1000, "verb": "hello", "args": {"name": "Phone", "pin_key": "!!!"}})
+                    c.put(k.to_box, hello)
+
+            def abort(_q):
+                raise RuntimeError("cancelled")
+
+            self.assertRaises(RuntimeError, P.pair, st, c, "http://pb", "https://app", "PC", confirm=abort, wait_s=2, out=out_bad, page=True)
+            self.assertFalse((st.d / "pair.html").exists(), "pair.html must be deleted even if pairing aborts")
+            dev = P.pair(st, c, "http://pb", "https://app", "PC", confirm=lambda q: "y", wait_s=2, out=out_bad, page=True)
+            self.assertTrue(dev and st.load()["devices"][dev]["pin_key"] == "")
+            self.assertFalse((st.d / "pair.html").exists())
+            box.close()
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_cli_remembers_saved_relay(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            box = P.Postbox(Path(tmp) / "pb.sqlite")
+            srv = P.relay_server(box, "127.0.0.1", 0)
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            try:
+                relay = "http://127.0.0.1:%d" % srv.server_address[1]
+                st = P.State(Path(tmp) / "st")
+                data = st.load()
+                data["relay"] = relay
+                data["app"] = "https://app"
+                st.save(data)
+                # No --relay needed once saved in state.
+                rc = P.main(["run", "--state", str(st.d), "--home", "http://127.0.0.1:9", "--token", "t", "--once"])
+                self.assertEqual(rc, 0)
+            finally:
+                srv.shutdown()
+                srv.server_close()
+                box.close()
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
@@ -342,6 +515,19 @@ class Rows(unittest.TestCase):
         got = (HERE / "app" / "rows.js").read_text("utf-8")
         want = "window.POCKET_ROWS = %s;\n" % json.dumps(P.baked(), indent=1, ensure_ascii=False)
         self.assertTrue(got.endswith(want), "app/rows.js is stale: run python pocket.py bake")
+
+    def test_client_and_php_hardening_guards(self):
+        app_js = (HERE / "app" / "app.js").read_text("utf-8")
+        self.assertNotIn("el.innerHTML", app_js)
+        self.assertIn("delete self.pending[seq];", app_js)
+        self.assertIn("function okRelay(", app_js)
+        self.assertIn("function parsePairText(", app_js)
+        sw_js = (HERE / "app" / "sw.js").read_text("utf-8")
+        self.assertIn("if (r.ok)", sw_js)
+        php = (HERE / "relay" / "relay.php").read_text("utf-8")
+        self.assertIn("is_finite($wait)", php)
+        self.assertIn("delete from seen where at < ?", php)
+        self.assertGreaterEqual(php.count("$st->closeCursor();"), 2)
 
 
 def mutants():

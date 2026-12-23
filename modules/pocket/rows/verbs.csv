@@ -5,7 +5,7 @@ job,look,home,GET /api/jobs/{id}?since={since},"id,since",,Watch a job,needs,"Th
 door,look,home,POST /api/door,,"installed,offer[profile|enabled|stopped|targets|live_passes]",Door status,door,"Whether the little door is installed, switched on, stopped, and its live passes."
 inbox,look,derpy,inbox,,,Team talk,talk,The newest messages on the link between your computers and agents.
 devices,look,pocket,devices,,,Paired phones,me,"Which phones are paired with this PC, when each was last seen, and which is locked."
-say,do,derpy,say {text} --from pocket,"text,to",,Say,talk,"Post a message to the team on the link, signed as this PC with 'pocket' as the sender."
+say,do,derpy,say --from pocket -- {text},"text,to",,Say,talk,"Post a message to the team on the link, signed as this PC with 'pocket' as the sender."
 note,do,pocket,note,text,,Leave a note,drop,Drop a short note into the workspace's pocket-inbox folder for you or your agents to pick up. Never runs anything.
 send-file,do,home,POST /api/upload,"name,data",,Send a small file,drop,Send a small file (up to 32 KB through the postbox) to drop-files-here. Derpy only plans it: nothing loads until a column is approved.
 studio,do,home,POST /api/studio,,,Rebuild Studio,home,Rebuild the Studio page on the PC from what's approved right now.

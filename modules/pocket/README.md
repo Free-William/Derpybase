@@ -69,12 +69,13 @@ Whatever you type survives the redraws that answers from the PC cause. The end-t
 # on a server (or your PC, for a test): the postbox
 python modules/pocket/pocket.py relay --port 8790            # or upload relay/relay.php + relay/.htaccess
 # on your PC, with Derpy Home running (derpy start):
-python modules/pocket/pocket.py pair --relay https://POSTBOX --app https://APP-PAGE/
-python modules/pocket/pocket.py run  --relay https://POSTBOX
+python modules/pocket/pocket.py pair --relay https://POSTBOX --app https://APP-PAGE/ --run
+# later runs remember the postbox URL:
+python modules/pocket/pocket.py run
 python modules/pocket/pocket.py devices | revoke DEVICE
 ```
 
-The app is the static folder [`app/`](app/). Serve it over HTTPS (or `localhost`) and add it to your phone's Home Screen. It's an installable web app, so there's no app store. A store app could wrap the same folder later, through the Tauri shell that [Derpy Desktop](../desktop/README.md) already uses.
+The app is the static folder [`app/`](app/). Serve it over HTTPS (or `localhost`) and add it to your phone's Home Screen. If you already added it to your Home Screen (where a phone's camera opens Safari/Chrome instead of the installed app), copy the link from `pair.html` and paste it into the app's **Pair a PC (paste link)** button. It's an installable web app, so there's no app store. A store app could wrap the same folder later, through the Tauri shell that [Derpy Desktop](../desktop/README.md) already uses.
 
 ## Checks
 

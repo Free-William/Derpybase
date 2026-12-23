@@ -8,6 +8,6 @@ self.addEventListener('activate', function (e) {
 });
 self.addEventListener('fetch', function (e) {
   if (new URL(e.request.url).origin !== location.origin || e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).then(function (r) { var c = r.clone(); caches.open(SHELL).then(function (s) { s.put(e.request, c); }); return r; })
+  e.respondWith(fetch(e.request).then(function (r) { if (r.ok) { var c = r.clone(); caches.open(SHELL).then(function (s) { s.put(e.request, c); }); } return r; })
     .catch(function () { return caches.match(e.request); }));
 });

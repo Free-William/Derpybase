@@ -6,7 +6,14 @@ import path from 'node:path';
 const here = path.dirname(fileURLToPath(import.meta.url));
 (0, eval)(readFileSync(path.join(here, 'app/seal.js'), 'utf8'));
 const S = globalThis.PocketSeal;
-const V = JSON.parse(execFileSync(process.env.PYTHON || 'python3', [path.join(here, 'pocket.py'), 'vectors']));
+const PY = (() => {
+  if (process.env.PYTHON) return process.env.PYTHON;
+  for (const cand of process.platform === 'win32' ? ['python', 'python3'] : ['python3', 'python']) {
+    try { execFileSync(cand, ['--version'], { stdio: 'ignore' }); return cand; } catch {}
+  }
+  return 'python3';
+})();
+const V = JSON.parse(execFileSync(PY, [path.join(here, 'pocket.py'), 'vectors']));
 let fails = 0;
 function check(name, ok) { console.log((ok ? '✓ ' : '✗ ') + name); if (!ok) fails++; }
 const k = await S.keysFrom(S.unb64u(V.secret));

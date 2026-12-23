@@ -47,7 +47,9 @@ if ($n > PER_MINUTE) out(429, ['error' => 'slow down']);
 
 $path = $_SERVER['PATH_INFO'] ?? ($_GET['p'] ?? parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 $parts = array_values(array_filter(explode('/', $path), 'strlen'));
-if ($parts && substr($parts[0], -4) === '.php') array_shift($parts);
+foreach ($parts as $idx => $seg) {
+  if (substr($seg, -4) === '.php') { $parts = array_slice($parts, $idx + 1); break; }
+}
 $now = microtime(true);
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -64,15 +66,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
       out(200, ['seen' => $res]);
     }
     $after = (int)($_GET['after'] ?? 0);
-    $end = $now + min(max((float)($_GET['wait'] ?? 0), 0), MAX_WAIT);
+    $wait = (float)($_GET['wait'] ?? 0);
+    if (!is_finite($wait)) out(400, ['error' => 'bad wait']);
+    $end = $now + min(max($wait, 0), MAX_WAIT);
     while (true) {
       $t = microtime(true);
       $up = $db->prepare('insert into seen(mb, at) values(?, ?) on conflict(mb) do update set at = excluded.at');
       foreach ($mbs as $m) $up->execute([$m, $t]);
       $st = $db->prepare("select id, mb, e from env where id > ? and at >= ? and mb in ($in) order by id");
       $st->execute(array_merge([$after, $t - TTL], $mbs));
+      $rows = $st->fetchAll(PDO::FETCH_NUM);
+      $st->closeCursor();
       $items = [];
-      foreach ($st->fetchAll(PDO::FETCH_NUM) as [$id, $m, $e]) $items[] = ['id' => (int)$id, 'mb' => $m, 'e' => json_decode($e)];
+      foreach ($rows as [$id, $m, $e]) $items[] = ['id' => (int)$id, 'mb' => $m, 'e' => json_decode($e)];
       if ($items || $t >= $end) out(200, ['items' => $items]);
       usleep(500000);
     }
@@ -89,9 +95,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && count($parts) === 2) {
   if (!ok_mb($mb)) out(400, ['error' => 'bad mailbox']);
   $j = json_decode($body, true);
   if ($parts[0] === 'm') {
-    if (!is_array($j) || count($j) !== 4 || array_diff(['v', 'n', 'c', 't'], array_keys($j)))
+    if (!is_array($j) || count($j) !== 4 || array_diff(['v', 'n', 'c', 't'], array_keys($j))
+        || $j['v'] !== 1 || !is_string($j['n']) || !is_string($j['c']) || !is_string($j['t']))
       out(400, ['error' => 'not an envelope']);
     $db->prepare('delete from env where at < ?')->execute([$now - TTL]);
+    $db->prepare('delete from seen where at < ?')->execute([$now - TTL]);
     $db->prepare('insert into env(mb, at, e) values(?, ?, ?)')->execute([$mb, $now, json_encode($j)]);
     $id = (int)$db->lastInsertId();
     $db->prepare('delete from env where mb = ? and id not in (select id from env where mb = ? order by id desc limit ' . MAILBOX_ITEMS . ')')->execute([$mb, $mb]);

@@ -1017,6 +1017,29 @@ def _compute_locality(raw_rows, dims, meas, fields):
 def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_proposed=False, _inner=False, _unrounded=False):
     """The output gate. req: measures, dimensions, filters {field: value}, known_at, audience, and optionally preview,
     explore, force_surface. Returns a JSON-ready dict with steps, served_by, alternatives, rows, holds and receipt."""
+    # Keep Q1 through Q9 on one SQLite snapshot. Reserve the receipt write
+    # up front so a competing WAL commit cannot strand a read-to-write upgrade.
+    # Recursive plans and caller transactions own their outer boundary.
+    nested = conn.in_transaction
+    if nested:
+        conn.execute("SAVEPOINT semantic_plan")
+    else:
+        conn.execute("BEGIN IMMEDIATE" if record else "BEGIN")
+    try:
+        result = _plan(conn, req, record, _witness, _gate_only, _allow_proposed, _inner, _unrounded)
+        conn.execute("RELEASE semantic_plan" if nested else "COMMIT")
+        return result
+    except BaseException:
+        if conn.in_transaction:
+            if nested:
+                conn.execute("ROLLBACK TO semantic_plan")
+                conn.execute("RELEASE semantic_plan")
+            else:
+                conn.execute("ROLLBACK")
+        raise
+
+
+def _plan(conn, req, record, _witness, _gate_only, _allow_proposed, _inner, _unrounded):
     req = dict(req)
     req.setdefault("measures", [])
     req.setdefault("dimensions", [])

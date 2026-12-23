@@ -42,3 +42,23 @@ px,0UT9,uterus,needs,hysterectomy,
 dx,Z90710,uterus,removes,"status: cervix and uterus absent",ICD-10-CM Z90.710
 px,0VT0,prostate,removes,prostate removal,ICD-10-PCS 0VT0 (resection of prostate)
 px,0VT0,prostate,needs,prostate removal,
+dx,S92912,l_foot,needs,fracture of left toe,ICD-10-CM S92.912
+dx,S92911,r_foot,needs,fracture of right toe,ICD-10-CM S92.911
+dx,S92002,l_foot,needs,fracture of left calcaneus,ICD-10-CM S92.002
+dx,S92001,r_foot,needs,fracture of right calcaneus,ICD-10-CM S92.001
+dx,L9752,l_foot,needs,chronic ulcer of left foot,ICD-10-CM L97.52
+dx,L9751,r_foot,needs,chronic ulcer of right foot,ICD-10-CM L97.51
+dx,L9742,l_foot,needs,chronic ulcer of left heel and midfoot,ICD-10-CM L97.42
+dx,L9741,r_foot,needs,chronic ulcer of right heel and midfoot,ICD-10-CM L97.41
+px,08T0,r_eye,removes,removal of right eye,ICD-10-PCS 08T0 (resection of right eye)
+px,08T0,r_eye,needs,removal of right eye,an eye can only be removed once
+px,08T1,l_eye,removes,removal of left eye,ICD-10-PCS 08T1 (resection of left eye)
+px,08T1,l_eye,needs,removal of left eye,an eye can only be removed once
+px,08RJ,r_eye,needs,replacement of right lens,ICD-10-PCS 08RJ (replacement of right lens)
+px,08RK,l_eye,needs,replacement of left lens,ICD-10-PCS 08RK (replacement of left lens)
+dx,H2511,r_eye,needs,right age-related nuclear cataract,ICD-10-CM H25.11
+dx,H2512,l_eye,needs,left age-related nuclear cataract,ICD-10-CM H25.12
+dx,H2513,r_eye,needs,bilateral age-related nuclear cataract,ICD-10-CM H25.13
+dx,H2513,l_eye,needs,bilateral age-related nuclear cataract,ICD-10-CM H25.13
+dx,H40113,r_eye,needs,bilateral primary open-angle glaucoma,ICD-10-CM H40.113
+dx,H40113,l_eye,needs,bilateral primary open-angle glaucoma,ICD-10-CM H40.113

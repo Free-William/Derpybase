@@ -24,6 +24,7 @@ sys.path.insert(0, HERE)
 import render  # noqa: E402
 import score  # noqa: E402
 import reality_plant  # noqa: E402
+import reality_blind_antigravity  # noqa: E402
 import sim  # noqa: E402
 
 
@@ -45,6 +46,7 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     ap.add_argument("--full", action="store_true", help="keep every member, not the sample")
     ap.add_argument("--active", type=int, help="members enrolled per month (default: settings active_target)")
+    ap.add_argument("--blind-ag", action="store_true", help="also plant Antigravity blind reality cases (default off)")
     a = ap.parse_args(argv)
     t0 = time.time()
     s = sim.settings()
@@ -58,6 +60,9 @@ def main(argv=None):
     # reality busters B50-B54: planted on sample robots (so both builds carry the same cases), kept out of w.claims
     cases = reality_plant.plant(w, sample)
     print("planted %d reality cases (%d claims)" % (len(cases), len(w.reality)))
+    if a.blind_ag:
+        blind_cases = reality_blind_antigravity.plant(w, sample)
+        print("planted %d blind reality cases (%d claims)" % (len(blind_cases), len(w.reality_blind)))
     print("scoring (analytic and risk tables)")
     hcc = score.HCC(score.Meta(a.meta))
     an = score.build(w, a.meta)
@@ -126,6 +131,18 @@ def main(argv=None):
         for x in w.stays + w.reality_stays if keep is None or x["mid"] in keep])
     write_gz(os.path.join(ak, "reality_planted.csv.gz"), w.reality_cases,
              ["scenario", "buster", "member_id", "claims", "first_day", "last_day", "label"])
+    if getattr(w, "reality_blind_cases", None):
+        cid_map = {c["cid"]: c.get("_first_cntl", "") for c in getattr(w, "reality_blind", [])}
+        blind_rows = []
+        for row in w.reality_blind_cases:
+            cids = row["internal_claim_ids"].split("|")
+            blind_rows.append(dict(row, cclf_claim_ids="|".join(cid_map.get(x, "") for x in cids)))
+        cols = ["scenario", "title", "member_id", "robot_name", "mbi", "dob", "sex", "death_date",
+                "internal_claim_ids", "cclf_claim_ids", "first_day", "last_day", "codes", "what_should_be_flagged"]
+        with open(os.path.join(ak, "reality_blind_antigravity.csv"), "w", newline="", encoding="utf-8") as f:
+            wr = csv.DictWriter(f, cols)
+            wr.writeheader()
+            wr.writerows(blind_rows)
     for k, rows in an_key.items():
         write_gz(os.path.join(ak, k + ".csv.gz"), rows)
     write_gz(os.path.join(ak, "score_notes.csv.gz"), [{"topic": t, "note": n} for t, n in score.NOTES])

@@ -75,9 +75,10 @@ def install(db):
     db.execute("DROP TABLE IF EXISTS r_desc")
     db.execute("CREATE TABLE r_desc (anc, des)")
     db.executemany("INSERT INTO r_desc VALUES (?,?)", descendants(parts))
-    for t in ("raw_CCLF3", "raw_CCLF5", "raw_MCD_CLAIMS"):
+    for t in ("raw_CCLF2", "raw_CCLF3", "raw_CCLF5", "raw_MCD_CLAIMS"):
         if not db.execute("SELECT 1 FROM sqlite_master WHERE name = ?", (t,)).fetchone():
-            cols = {"raw_CCLF3": "cur_clm_uniq_id, clm_val_sqnc_num, clm_prcdr_cd, clm_prcdr_prfrm_dt",
+            cols = {"raw_CCLF2": "cur_clm_uniq_id, clm_line_prod_rev_ctr_cd",
+                    "raw_CCLF3": "cur_clm_uniq_id, clm_val_sqnc_num, clm_prcdr_cd, clm_prcdr_prfrm_dt",
                     "raw_CCLF5": "cur_clm_uniq_id, clm_pos_cd, clm_line_hcpcs_cd",
                     "raw_MCD_CLAIMS": "claim_id"}[t]
             db.execute("CREATE TABLE %s (%s, _drop, _file, _line INTEGER, _held)" % (t, cols))

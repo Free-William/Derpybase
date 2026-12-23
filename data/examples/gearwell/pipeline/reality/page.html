@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gearwell reality checks: flagged, traced, never deleted</title>
+<meta name="claude:search" content="A viewer for data-quality flags on an invented robot health plan: records that each pass every load check but contradict each other, such as surgery on a hand after the arm was amputated. Pick a flag to walk it back step by step from the source file line to the flag, with a body diagram, a timeline and what each possible fix would change. Like a lineage explorer or audit trail dashboard, with a light ledger look and a dark night-shift look.">
 <style>
 :root{
   --bg:#f6f3ec;--panel:#fffdf8;--ink:#1d1b16;--soft:#5d574b;--line:#d8d0bf;--accent:#1f5f8b;--bad:#b3261e;--ask:#8a5a00;
@@ -340,7 +341,11 @@ function pick(i) {
 
 // ---------- downloads (in the browser, nothing leaves the page)
 function csv(cols, rows) { const q = v => { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v }; return [cols.map(q).join(',')].concat(rows.map(r => r.map(q).join(','))).join('\n') + '\n' }
-function save(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000) }
+let host = null; try { window.claude?.use?.('downloads').then(d => { host = d }, () => {}) } catch (e) {}   // inside a hosted viewer, saves go through its downloads capability
+function save(name, text, type) {
+  if (host) { host.save({filename: name, data: text}).catch(() => {}); return }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+}
 $('dl').onclick = () => {
   sfx.pick();
   if (cur) { const t = D.traces[cur]; save(cur + '-trace.json', JSON.stringify(t, null, 1), 'application/json');

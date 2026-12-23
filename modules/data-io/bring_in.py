@@ -557,6 +557,12 @@ def load_stream(conn, stream, mapping, connector, learned_at=ioc.NOW):
     return _commit_stream(conn, _prepare_stream(conn, stream, mapping, connector), learned_at)
 
 
+def _raise_with_summary(exc, summary):
+    if isinstance(exc, k.Refusal):
+        raise k.Refusal(list(exc.reasons) + [summary]) from exc
+    raise ioc.IORefused("%s (%s)" % (exc, summary)) from exc
+
+
 def load(source, mapping_path, store_path, learned_at=ioc.NOW, out_dir=None):
     used, streams = readers.open_source(source)
     mapping = ioc.read_mapping(mapping_path)
@@ -571,20 +577,25 @@ def load(source, mapping_path, store_path, learned_at=ioc.NOW, out_dir=None):
     for idx, (s, prep) in enumerate(prepared):
         try:
             rec = _commit_stream(conn, prep, learned_at)
+            out.append(rec)
+            step = "recording delivery"
+            try:
+                record_delivery(mapping_path, source, s, rec, learned_at)
+                if out_dir:
+                    step = "writing receipt"
+                    ioc.write_json(os.path.join(out_dir, "receipt-%s.json" % s.name), rec)
+            except (OSError, csv.Error, UnicodeError, ioc.IORefused) as exc:
+                raise ioc.IORefused("error %s for stream %r: %s" % (step, s.name, exc)) from exc
         except (ioc.IORefused, k.Refusal) as exc:
             committed = [r for r in out if r.get("batch")]
             if committed:
                 done = ", ".join("%s (batch %s)" % (r["stream"], r["batch"]) for r in committed)
                 remaining = ", ".join(st.name for st, _ in prepared[idx + 1:]) or "none"
                 summary = "partial load: stream %r failed; already committed: %s; not started: %s" % (s.name, done, remaining)
-                if isinstance(exc, k.Refusal):
-                    raise k.Refusal(list(exc.reasons) + [summary]) from exc
-                raise ioc.IORefused("%s (%s)" % (exc, summary)) from exc
+                if len(out) > idx:
+                    summary = "already committed: %s; not started: %s" % (done, remaining)
+                _raise_with_summary(exc, summary)
             raise
-        record_delivery(mapping_path, source, s, rec, learned_at)
-        out.append(rec)
-        if out_dir:
-            ioc.write_json(os.path.join(out_dir, "receipt-%s.json" % s.name), rec)
     return out
 
 
@@ -622,7 +633,7 @@ def record_delivery(mapping_path, source, stream, rec, learned_at):
     have = read_deliveries(mapping_path)
     if any((d["stream"], d["source"], d["digest"]) == (row["stream"], row["source"], row["digest"]) and d["digest"] for d in have):
         return
-    new = not os.path.exists(path)
+    new = not os.path.exists(path) or os.path.getsize(path) == 0
     with open(path, "a", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=DELIVERY_FIELDS, lineterminator="\n")
         if new:
@@ -635,7 +646,10 @@ def read_deliveries(mapping_path):
     if not os.path.exists(path):
         return []
     with open(path, newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+        rd = csv.DictReader(f)
+        if rd.fieldnames is not None and not set(DELIVERY_FIELDS).issubset(rd.fieldnames):
+            raise ioc.IORefused("%s has invalid header %s" % (path, rd.fieldnames))
+        return list(rd)
 
 
 def _open_recorded(d):
@@ -699,12 +713,28 @@ def promote(mapping_path, target, store_path, by="a person", learned_at=ioc.NOW,
         only[key] = r
     conn = ioc.open_store(store_path)
     out = []
-    for (used, s), d in zip(opened, ds):
-        rec = load_stream(conn, s, only, used[0] if len(used) == 1 else _connector_for(s, used), learned_at)
+    for idx, ((used, s), d) in enumerate(zip(opened, ds)):
+        try:
+            rec = load_stream(conn, s, only, used[0] if len(used) == 1 else _connector_for(s, used), learned_at)
+        except (ioc.IORefused, k.Refusal) as exc:
+            committed = [r for r in out if r.get("batch")]
+            if committed:
+                done = ", ".join("%s from %s (batch %s)" % (r["stream"], r["from_delivery"], r["batch"]) for r in committed)
+                remaining = ", ".join(dd["learned_at"] for dd in ds[idx + 1:]) or "none"
+                _raise_with_summary(exc, "partial promote: delivery %s failed; already committed: %s; not started: %s"
+                                    % (d["learned_at"], done, remaining))
+            raise
         rec["promoted"], rec["from_delivery"] = column, d["learned_at"]
         out.append(rec)
     if field:
-        out.append(_field_row(conn, out[0]["kind"], mine, field, aggregation, learned_at, by))
+        try:
+            out.append(_field_row(conn, out[0]["kind"], mine, field, aggregation, learned_at, by))
+        except (ioc.IORefused, k.Refusal) as exc:
+            done = ", ".join("%s from %s (batch %s)" % (r["stream"], r["from_delivery"], r["batch"])
+                             for r in out if r.get("batch"))
+            if done:
+                _raise_with_summary(exc, "partial promote: field row failed; already committed: %s" % done)
+            raise
     return out
 
 

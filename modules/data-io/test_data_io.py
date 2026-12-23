@@ -9,6 +9,7 @@ installed, and say so when they skip.
 """
 import ast
 import builtins
+import contextlib
 import csv
 import datetime as dt
 import decimal
@@ -1592,6 +1593,117 @@ class BringIn(Base):
         self.assertTrue(os.path.exists(os.path.join(out_part, "receipt-aaa.json")))
         self.assertFalse(os.path.exists(os.path.join(out_part, "receipt-bbb.json")))
         self.assertFalse(os.path.exists(os.path.join(out_part, "receipt-ccc.json")))
+
+        # 3. Post-commit delivery or receipt filesystem failures translate to IORefused (CLI exit 2)
+        #    and report every committed batch ID, the failed step, and all unstarted streams.
+        props = {"id": {"type": "string"}, "amt": {"type": "number", "description": "Amount"}}
+        src = make_singer("evidence", [(name, props, ["id"], [{"id": "1", "amt": 10}])
+                                       for name in ("aaa", "bbb", "ccc")])
+        for blocked, step, count, exp_deliveries, exp_receipts, remaining in [
+                (None, None, 3, 3, 3, None),
+                ("deliveries.csv", "recording delivery", 1, 0, 0, "bbb, ccc"),
+                ("receipt-aaa.json", "writing receipt", 1, 1, 0, "bbb, ccc"),
+                ("receipt-bbb.json", "writing receipt", 2, 2, 1, "ccc"),
+                ("receipt-ccc.json", "writing receipt", 3, 3, 2, "none")]:
+            with self.subTest(blocked=blocked or "none"):
+                folder = os.path.join(self.tmp, "blocked-" + (blocked or "none"))
+                os.makedirs(folder)
+                if blocked:
+                    os.makedirs(os.path.join(folder, blocked))
+                mapping = os.path.join(folder, "mapping.csv")
+                store = os.path.join(folder, "store.db")
+                ioc.append_mapping(mapping, bring_in.plan(readers.open_source(src)[1]))
+                out_buf, err_buf = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
+                    rc = bring_in.main(["load", src, mapping, store])
+                conn = ioc.open_store(store)
+                try:
+                    batches = [r[0] for r in conn.execute("SELECT batch_id FROM admitted_batches ORDER BY batch_id")]
+                finally:
+                    conn.close()
+                self.assertEqual(len(batches), count)
+                deliveries = [] if blocked == "deliveries.csv" else bring_in.read_deliveries(mapping)
+                self.assertEqual(len(deliveries), exp_deliveries)
+                receipts = [p for p in glob.glob(os.path.join(folder, "receipt-*.json")) if os.path.isfile(p)]
+                self.assertEqual(len(receipts), exp_receipts)
+                if blocked is None:
+                    self.assertEqual(rc, 0)
+                    self.assertNotIn("refused:", err_buf.getvalue())
+                    self.assertNotIn("Traceback", err_buf.getvalue())
+                else:
+                    self.assertEqual(rc, 2)
+                    err = err_buf.getvalue()
+                    self.assertIn("refused: error " + step, err)
+                    self.assertNotIn("partial load:", err)
+                    for batch in batches:
+                        self.assertIn(batch, err)
+                    self.assertIn("not started: " + remaining, err)
+                    # Removing the blocker and replaying recovers missing evidence without duplicating current rows.
+                    os.rmdir(os.path.join(folder, blocked))
+                    out2, err2 = io.StringIO(), io.StringIO()
+                    with contextlib.redirect_stdout(out2), contextlib.redirect_stderr(err2):
+                        rc2 = bring_in.main(["load", src, mapping, store])
+                    self.assertEqual(rc2, 0)
+                    self.assertNotIn("refused:", err2.getvalue())
+                    self.assertNotIn("Traceback", err2.getvalue())
+                    conn2 = ioc.open_store(store)
+                    try:
+                        cur = sorted(conn2.execute(
+                            "SELECT entity, attr, value FROM current WHERE entity NOT LIKE 'term:%'").fetchall())
+                    finally:
+                        conn2.close()
+                    self.assertEqual(cur, [("aaa:1", "amt", "10"), ("bbb:1", "amt", "10"), ("ccc:1", "amt", "10")])
+                    self.assertEqual(len([p for p in glob.glob(os.path.join(folder, "receipt-*.json")) if os.path.isfile(p)]), 3)
+
+        # 4. Corrupt deliveries.csv (bad header or invalid UTF-8) refuses cleanly with committed batch IDs;
+        #    an empty 0-byte deliveries.csv gets its header row written.
+        for kind_bad, payload in [("bad-header", b"foo,bar\n1,2\n"), ("bad-utf8", b"\xff\xfe\x00\n")]:
+            with self.subTest(deliveries=kind_bad):
+                folder = os.path.join(self.tmp, "deliveries-" + kind_bad)
+                os.makedirs(folder)
+                with open(os.path.join(folder, "deliveries.csv"), "wb") as f:
+                    f.write(payload)
+                mapping = os.path.join(folder, "mapping.csv")
+                store = os.path.join(folder, "store.db")
+                ioc.append_mapping(mapping, bring_in.plan(readers.open_source(src)[1]))
+                with self.assertRaisesRegex(ioc.IORefused, "error recording delivery") as error:
+                    bring_in.load(src, mapping, store, out_dir=folder)
+                conn = ioc.open_store(store)
+                try:
+                    batches = [r[0] for r in conn.execute("SELECT batch_id FROM admitted_batches")]
+                finally:
+                    conn.close()
+                self.assertEqual(len(batches), 1)
+                self.assertIn(batches[0], str(error.exception))
+                self.assertIn("not started: bbb, ccc", str(error.exception))
+
+        empty_dir = os.path.join(self.tmp, "deliveries-empty")
+        os.makedirs(empty_dir)
+        open(os.path.join(empty_dir, "deliveries.csv"), "wb").close()
+        empty_mp = os.path.join(empty_dir, "mapping.csv")
+        empty_sp = os.path.join(empty_dir, "store.db")
+        ioc.append_mapping(empty_mp, bring_in.plan(readers.open_source(src)[1]))
+        bring_in.load(src, empty_mp, empty_sp, out_dir=empty_dir)
+        self.assertEqual([d["stream"] for d in bring_in.read_deliveries(empty_mp)], ["aaa", "bbb", "ccc"])
+
+        # 5. Multi-delivery promote() partial commit failure reports already-committed delivery batches.
+        prom_dir = os.path.join(self.tmp, "promote-partial")
+        f1 = write(os.path.join(prom_dir, "r1", "fills.csv"), "id,amt,extra\n1,10,100\n")
+        f2 = write(os.path.join(prom_dir, "r2", "fills.csv"), "id,amt,extra\n2,20,bad_int\n")
+        fmap = os.path.join(prom_dir, "fills_map.csv")
+        fstore = os.path.join(prom_dir, "fills_store.db")
+        ioc.append_mapping(fmap, bring_in.plan(readers.open_source(f1)[1]))
+        bring_in.approve(fmap, "fills.id", role="key")
+        bring_in.approve(fmap, "fills.amt", type="decimal", meaning="Amount")
+        bring_in.load(f1, fmap, fstore, learned_at="2026-12-01T00:00:00Z")
+        bring_in.load(f2, fmap, fstore, learned_at="2026-12-02T00:00:00Z")
+        with self.assertRaises(k.Refusal) as pctx:
+            bring_in.promote(fmap, "fills.extra", fstore, type="integer", meaning="Extra count",
+                             learned_at="2026-12-03T00:00:00Z")
+        pmsg = str(pctx.exception)
+        self.assertIn("partial promote: delivery 2026-12-02T00:00:00Z failed", pmsg)
+        self.assertIn("already committed: fills from 2026-12-01T00:00:00Z (batch in:fills:", pmsg)
+        self.assertIn("not started: none", pmsg)
 
 
 # ------------------------------------------------------------------------------------------------ send out

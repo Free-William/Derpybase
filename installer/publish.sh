@@ -37,6 +37,24 @@ else
   git fetch -q origin "$base" 2>/dev/null || true
 fi
 if git rev-parse -q --verify "origin/$base" >/dev/null; then range="origin/$base..HEAD"; else range="HEAD"; fi
+# A shallow clone (mirror.py clone --depth 1, disk-caps.csv clone_each) has a cut-off root: until the branch and the
+# base share history, the patch would add every file of that root again and `git am` on the base fails (PR 997
+# review). Deepen from the mirror (or origin) until they meet; if they never do, keep the work here and say so.
+if [ "$range" != "HEAD" ] && [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "true" ]; then
+  if [ -d "$mirror" ]; then src="$mirror"; else src="origin"; fi
+  n=0
+  while ! git merge-base "origin/$base" HEAD >/dev/null 2>&1; do
+    n=$((n + 1))
+    if [ "$n" -le 6 ]; then git fetch -q --no-tags --deepen=64 "$src" "+refs/heads/$base:refs/remotes/origin/$base" 2>/dev/null || n=7
+    elif [ "$n" -eq 7 ] || [ "$n" -eq 8 ]; then git fetch -q --no-tags --unshallow "$src" "+refs/heads/$base:refs/remotes/origin/$base" 2>/dev/null || true; n=8
+    else
+      rm -rf "$tmp"
+      echo "not queued: this shallow clone shares no history with $base, so its patch would re-add the base's files." >&2
+      echo "Your commits are safe here. Run: git fetch --unshallow (from the mirror) and publish again." >&2
+      exit 3
+    fi
+  done
+fi
 git bundle create -q "$tmp/changes.bundle" "$range" HEAD 2>/dev/null || git bundle create "$tmp/changes.bundle" "$range"
 if [ "$range" = "HEAD" ]; then git format-patch -q --stdout --root HEAD > "$tmp/changes.patch"
 else git format-patch -q --stdout "$range" > "$tmp/changes.patch"; fi

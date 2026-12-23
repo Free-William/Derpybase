@@ -2763,31 +2763,104 @@ class CloneRules(unittest.TestCase):
         self.assertTrue({"clone-reuse", "clone-shallow", "clone-bench-drive", "clone-delete"} <= ids, ids)
         for r in rows:
             self.assertIn(r["applies"], ("any", "sandbox", "host"), r)
-            self.assertTrue(r["when"] == "always" or re.fullmatch(r"free_under:\d+(\.\d+)?", r["when"]), r)
+            self.assertTrue(r["when"] == "always" or r["when"].startswith("below:"), r)
+            if r["when"].startswith("below:"):                  # every profile has the disk-caps row it names
+                for p in {x["profile"] for x in self.c._rows("rows/box-disk-profiles.csv")}:
+                    self.assertTrue(self.c.disk_cap(p, r["when"][6:]), (p, r["when"]))
             self.assertTrue(r["line"].strip() and r["why"].strip(), r)
 
     def test_every_woken_agent_is_told_the_clone_rule(self):
         cfg = {"link_name": "beast"}
         new = [("t", "m", "hi")]
-        boxed = self.c.wake_note("codex", cfg, self.d, new, REPO, {"launch": "sandbox:--net"}, free_gb=500)
-        host = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, free_gb=500)
+        boxed = self.c.wake_note("codex", cfg, self.d, new, REPO, {"launch": "sandbox:--net"}, disk=(500, 1000))
+        host = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(500, 1000))
         for note in (boxed, host):
             self.assertIn("## Clones and disk", note)
             self.assertIn("One working clone per task", note)
             self.assertIn("cleanup-receipts.csv", note)
         self.assertIn("mirror.py clone --depth 1 /work/.sandbox/repos/codex-<task>", boxed)
-        self.assertNotIn("under 120 GB", boxed + host)       # plenty of disk: no low-disk line
+        self.assertNotIn("under this box's line", boxed + host)   # plenty of disk: no low-disk line
 
-    def test_low_disk_sends_host_clones_to_the_bench_drive_and_boxed_agents_to_reuse(self):
+    def test_low_disk_on_beast_uses_its_gb_line_and_bench_drive(self):
         cfg = {"link_name": "beast"}
         new = [("t", "m", "hi")]
-        host = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, free_gb=80.4)
-        boxed = self.c.wake_note("codex", cfg, self.d, new, REPO, {"launch": "sandbox:--net"}, free_gb=80.4)
-        self.assertIn("80 GB free, under 120 GB", host)
-        self.assertIn("bench drive", host)
+        host = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(80.4, 1000))
+        boxed = self.c.wake_note("codex", cfg, self.d, new, REPO, {"launch": "sandbox:--net"}, disk=(80.4, 1000))
+        self.assertIn("80 GB free (8% of it), under this box's line of 120 GB", host)
+        self.assertIn("profile everyday-pc", host)
+        self.assertIn("D:\\Derp", host)
         self.assertIn("reuse it", boxed)
         self.assertNotIn("D:\\Derp", boxed)                   # a container can't reach it
+        ok = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(130, 1000))
+        self.assertNotIn("under this box's line", ok)        # 130 GB is over BEAST's 120 GB line
 
+    def test_low_disk_on_derpy_uses_its_percent_line_not_beasts_gb(self):
+        cfg = {"link_name": "derpy"}
+        new = [("t", "m", "hi")]
+        big = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(180, 2000))
+        self.assertIn("180 GB free (9% of it), under this box's line of 15% of the disk", big)
+        self.assertIn("profile unified-enthusiast", big)
+        self.assertIn("the box's shared drive", big)
+        self.assertNotIn("D:\\Derp", big)                     # BEAST's drive is never named on DERPY
+        on_1tb = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(130, 1000))
+        self.assertIn("under this box's line of 15% of the disk", on_1tb)          # 13% < 15%, though over 120 GB
+        roomy = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(80, 500))
+        self.assertNotIn("under this box's line", roomy)     # 16% free: no warning, though under 120 GB
+        boxed = self.c.wake_note("codex", cfg, self.d, new, REPO, {"launch": "sandbox:--net"}, disk=(180, 2000))
+        self.assertIn("under this box's line of 15% of the disk", boxed)
+        self.assertIn("reuse it", boxed)
+
+    def test_a_box_without_a_row_gets_the_stricter_profile(self):
+        p = self.c.disk_profile({"link_name": "newpc"})
+        self.assertEqual(p["profile"], "everyday-pc")
+        self.assertEqual(self.c.disk_profile({"link_name": "newpc", "disk_profile": "unified-enthusiast"})["profile"],
+                         "unified-enthusiast")
+
+    def test_publish_from_a_shallow_clone_of_an_existing_branch_applies_on_the_base(self):
+        """PR 997 review (codex on beast): a --depth 1 clone of a feature branch made a patch that re-added the
+        base's files, and git am failed on clean master. publish.sh now deepens until the two share history."""
+        sh = shutil.which("sh") or next((str(p) for p in (Path(os.environ.get("ProgramFiles", "C:/Program Files"))
+                                         / "Git" / "bin" / "sh.exe",) if p.is_file()), None)
+        if not shutil.which("git") or not sh:
+            self.skipTest("no git or sh")
+        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
+                   GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
+
+        def g(*a, cwd):
+            return subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull] + list(a), cwd=cwd, env=env,
+                                  check=True, capture_output=True, text=True).stdout.strip()
+
+        seed, work = self.d / "seed", self.d / "work"
+        dot = work / ".derpy"
+        dot.mkdir(parents=True)
+        shutil.copy(HERE / "publish.sh", dot / "publish.sh")
+        g("init", "-q", "-b", "master", str(seed), cwd=self.d)
+        for name in ("old", "base"):
+            (seed / name).write_text(name + "\n", encoding="utf-8")
+            g("add", ".", cwd=seed)
+            g("commit", "-qm", name, cwd=seed)
+        g("checkout", "-qb", "feature", cwd=seed)
+        (seed / "feat").write_text("feat\n", encoding="utf-8")
+        g("add", ".", cwd=seed)
+        g("commit", "-qm", "feat", cwd=seed)
+        g("clone", "-q", "--bare", str(seed), str(dot / "repo-mirror.git"), cwd=self.d)
+        import mirror as mirror_mod
+        clone = work / ".sandbox" / "repos" / "codex-task"
+        mirror_mod.clone_repo(dot / "repo-mirror.git", clone, branch="feature", depth=1)
+        self.assertEqual(g("rev-parse", "--is-shallow-repository", cwd=clone), "true")
+        (clone / "new").write_text("new\n", encoding="utf-8")
+        g("add", ".", cwd=clone)
+        g("commit", "-qm", "new", cwd=clone)
+        want = g("rev-parse", "HEAD^{tree}", cwd=clone)
+        r = subprocess.run([sh, str(dot / "publish.sh"), "--from", "codex", "task"], cwd=str(clone), env=env,
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        patch = work / "publish-outbox" / "task" / "changes.patch"
+        clean = self.d / "clean"
+        g("clone", "-q", "--branch", "master", str(dot / "repo-mirror.git"), str(clean), cwd=self.d)
+        g("am", "-q", str(patch), cwd=clean)                  # failed with "base: already exists in index" before
+        self.assertEqual(g("rev-parse", "HEAD^{tree}", cwd=clean), want)
+        self.assertEqual(g("rev-list", "--count", "origin/master..HEAD", cwd=clean), "2")   # feat and new, nothing more
     def test_mirror_clone_depth_makes_a_shallow_clone(self):
         if not shutil.which("git"):
             self.skipTest("no git")

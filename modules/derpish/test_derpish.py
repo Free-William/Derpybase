@@ -2652,6 +2652,8 @@ def t_b34_sql_held_predicates():
             for sc in [""] + sorted(L.scopes):
                 if L.program(prog_name, sc) is None:
                     continue
+                if cp.sql_kind(L, prog_name, sc) != "row":
+                    continue
                 try:
                     sql = cp.to_sql(L, prog_name, sc, "rows")
                 except cp.NoSQL:
@@ -2689,6 +2691,8 @@ def t_b34_sql_held_predicates():
                 vals = ["the Wild Wood", "the River Bank", None, ""]
             elif takes == "step":
                 vals = [0, 4, 8, 12, 2, None]
+            elif takes == "value":
+                vals = [0, 1, 2, 4, None]
             elif takes == "it":
                 vals = [1, 0, None, "x"]
             else:

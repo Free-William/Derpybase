@@ -766,6 +766,230 @@ def test_bi_checked_retention():
     print(f"ok  bi checked retention passed {len(hold_cases)} hold probes, 19 sparse probes, {checked_cases} matrix cases (11,664 SQLite checks), and 6 SQLite row helpers")
 
 
+def test_groovy_peak_voices():
+    """B35 Groovy peak polyphony (b35-voices-codex-derpy): direct recipe (`most live`), half-open [start, stop)
+    release-before-start rule, silence=0, 1,961 synthetic cases across all 4 engines (interpreter, loaded Python,
+    standalone emitted Python, and generated SQLite), plus alternative `most left` fork and edge cases."""
+    lang = d.Language()
+    scope = "music/groovy"
+    groovy_progs = ("note time", "voice on", "voice off", "voice sounding", "live count", "voice number", "most live")
+    for name in groovy_progs:
+        assert not d.round_trip(lang, name, scope), (name, d.round_trip(lang, name, scope))
+
+    # T1-T10 checks on core language with the new music/groovy programs
+    bad = [(cid, msgs) for cid, ok, msgs in d.check(lang) if not ok]
+    assert not bad, bad
+
+    # Confirm sql_kind and SQL generation for most live
+    assert cp.sql_kind(lang, "most live", scope) == "table"
+    sql = cp.to_sql(lang, "most live", scope, "lines")
+    fns = engines(lang, "most live", scope, "notes")
+
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE lines (start, stop)")
+
+    def check_case(notes, want, label=""):
+        con.execute("DELETE FROM lines")
+        con.executemany("INSERT INTO lines VALUES (?, ?)", [(r["start"], r["stop"]) for r in notes])
+        srows = con.execute(sql).fetchall()
+        assert len(srows) == 1, (label, srows)
+        sa = srows[0][0]
+        sr = srows[0][1] if len(srows[0]) > 1 else None
+        ri, rl, re_ = [fn(notes) for fn in fns]
+        assert ri == rl == want and norm(re_) == norm(want), (label, notes, ri, rl, re_, want)
+        assert sa == want and sr is None, (label, notes, sa, sr, want)
+
+    # Silence, adjacent release-before-start, duplicate identical notes, fractional ticks, zero-length/backwards, null stop
+    check_case([], 0, "silence")
+    check_case([{"start": 0, "stop": 1}, {"start": 1, "stop": 2}], 1, "adjacent_release_before_start")
+    check_case([{"start": 0, "stop": 1}, {"start": 0, "stop": 1}], 2, "duplicate_notes")
+    check_case([{"start": 0.0, "stop": 0.5}, {"start": 0.5, "stop": 1.0}], 1, "fractional_adjacent")
+    check_case([{"start": 0.0, "stop": 0.6}, {"start": 0.5, "stop": 1.0}], 2, "fractional_overlap")
+    check_case([{"start": 2, "stop": 2}], 0, "zero_length")
+    check_case([{"start": 3, "stop": 1}], 0, "backwards_interval")
+    check_case([{"start": 0, "stop": None}], 0, "null_stop")
+
+    # Full 1,961 synthetic cases (all multisets of 0..4 positive-length notes with endpoints 0..4 + distinct reversals)
+    total = inflated = false_over_two = 0
+    for n in range(5):
+        for spans in itertools.combinations_with_replacement(list(itertools.combinations(range(5), 2)), n):
+            expected = max(sum(t in range(a, b) for a, b in spans) for t in range(5))
+            closed = max(sum(a <= t <= b for a, b in spans) for t in range(5))
+            for order in dict.fromkeys([spans, spans[::-1]]):
+                notes = [{"start": a, "stop": b} for a, b in order]
+                con.execute("DELETE FROM lines")
+                con.executemany("INSERT INTO lines VALUES (?, ?)", order)
+                srow = con.execute(sql).fetchone()
+                assert srow[0] == expected and (len(srow) == 1 or srow[1] is None), (order, expected, srow)
+                # Verify loaded Python + interpreter on every case, and standalone emitted on every 7th + silence
+                assert fns[1](notes) == expected, (order, expected)
+                assert fns[0](notes) == expected, (order, expected)
+                if total % 7 == 0:
+                    assert fns[2](notes) == expected, (order, expected)
+                total += 1
+                inflated += int(closed != expected)
+                false_over_two += int(closed > 2 >= expected)
+    assert total == 1961 and inflated == 812 and false_over_two == 336, (total, inflated, false_over_two)
+
+    # Alternative fork `most left` (starts minus releases) loaded in memory also compiles and agrees in SQLite
+    fork_lang = d.Language()
+    fork_lang.programs[("left count", scope)] = dict(
+        program="left count", scope=scope, takes="time", gives="answer",
+        says="left count for {1}", about="starts minus releases", source="B35 fork",
+    )
+    fork_lang.steps[("left count", scope)] = [
+        dict(program="left count", scope=scope, step="1", name="a", word="count where", args="notes|voice on"),
+        dict(program="left count", scope=scope, step="2", name="off now", word="count where", args="notes|voice off"),
+        dict(program="left count", scope=scope, step="3", name="answer", word="minus", args="a|off now"),
+    ]
+    fork_lang.programs[("most left", scope)] = dict(
+        program="most left", scope=scope, takes="notes", gives="answer",
+        says="most left for {1}", about="most left", source="B35 fork",
+    )
+    fork_lang.steps[("most left", scope)] = [
+        dict(program="most left", scope=scope, step="1", name="all times", word="each", args="notes|note time"),
+        dict(program="most left", scope=scope, step="2", name="times", word="without repeats", args="all times"),
+        dict(program="most left", scope=scope, step="3", name="loads", word="each", args="times|left count"),
+        dict(program="most left", scope=scope, step="4", name="ordered", word="in order of", args="loads|voice number"),
+        dict(program="most left", scope=scope, step="5", name="top", word="last of", args="ordered"),
+        dict(program="most left", scope=scope, step="6", name="size", word="count", args="notes"),
+        dict(program="most left", scope=scope, step="7", name="has notes", word="at least", args="size|1"),
+        dict(program="most left", scope=scope, step="8", name="answer", word="either", args="has notes|top|0"),
+    ]
+    left_sql = cp.to_sql(fork_lang, "most left", scope, "lines")
+    left_py = cp.load_python(fork_lang, "most left", scope)
+    for sample in ([], [(0, 1), (1, 2)], [(0, 1), (0, 1)], [(0, 4), (1, 3), (2, 4), (3, 4)], [(0, 2), (2, 4), (1, 3)]):
+        notes = [{"start": a, "stop": b} for a, b in sample]
+        con.execute("DELETE FROM lines")
+        con.executemany("INSERT INTO lines VALUES (?, ?)", sample)
+        want = left_py(notes)
+        sr = con.execute(left_sql).fetchone()
+        assert sr[0] == want and (len(sr) == 1 or sr[1] is None), (sample, want, sr)
+    con.close()
+    print(f"ok  groovy peak voices (most live + most left fork) passed silence=0, 8 edge probes, and all {total} cases in 4 engines (inflated={inflated}, false>2={false_over_two})")
+
+
+def test_table_sql_compilation():
+    """Verify table-level SQL compilation across packs/bi checked retention, healthcare/returns, and outer-scalar capture."""
+    # 1. packs/bi checked retention: 4-way SQLite parity on silence, sparse probes, hold probes, and sampled matrix
+    bi = d.Language(packs=["bi"])
+    sc = "business/reporting"
+    progs = ("checked people in both", "checked people only before", "checked people only now", "checked retention by subtraction")
+    for p in progs:
+        assert cp.sql_kind(bi, p, sc) == "table", p
+    sqls = {p: cp.to_sql(bi, p, sc, "visits") for p in progs}
+    py_fns = {p: cp.load_python(bi, p, sc) for p in progs}
+
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE visits (person, period)")
+
+    def verify_bi_rows(rows):
+        con.execute("DELETE FROM visits")
+        con.executemany("INSERT INTO visits VALUES (?, ?)", [(r["person"], r["period"]) for r in rows])
+        for p in progs:
+            py = py_fns[p](rows)
+            sr = con.execute(sqls[p]).fetchone()
+            if isinstance(py, d.Held):
+                assert sr[0] is None and sr[1] == py.note, (p, rows, py, sr)
+            else:
+                assert sr[0] == py and sr[1] is None, (p, rows, py, sr)
+
+    base = [{"person": "A", "period": "before"}, {"person": "A", "period": "now"}]
+    probe_sets = [
+        [],
+        base,
+        base + [{"person": None, "period": "now"}],
+        base + [{"person": "", "period": "now"}],
+        base + [{"person": " ", "period": "now"}],
+        base + [{"person": "\t", "period": "now"}],
+        base + [{"person": "\u00a0", "period": "now"}],
+        base + [{"person": " A ", "period": "now"}],
+        base + [{"person": "a", "period": "now"}],
+        base + [{"person": "01", "period": "now"}],
+        base + [{"person": "1", "period": "now"}],
+        [{"person": "0", "period": "before"}, {"person": "0", "period": "now"}],
+        base + [{"person": "B", "period": None}],
+        base + [{"person": "B", "period": "older"}],
+        base + [{"person": 0, "period": "now"}],
+        base + [{"person": 1, "period": "now"}],
+        base + [{"person": 1.5, "period": "now"}],
+        base + [{"person": "B", "period": 0}],
+        base + [{"person": "B", "period": 1}],
+    ]
+    for rows in probe_sets:
+        verify_bi_rows(rows)
+
+    # Sampled retention matrix (every 9th of 2,916 = 324 cases x 4 recipes = 1,296 SQLite checks)
+    noise = [
+        {"person": None, "period": "before"},
+        {"person": "", "period": "now"},
+        {"person": " ", "period": "before"},
+        {"person": "\t", "period": "now"},
+        {"person": "\u00a0", "period": "before"},
+        {"person": "x", "period": "now"},
+        {"person": "A", "period": "older"},
+    ]
+    bi_matrix_checked = 0
+    for idx, mults in enumerate(itertools.product(range(3), repeat=6)):
+        if idx % 9 != 0:
+            continue
+        core = []
+        for pidx, pid in enumerate(("01", "1", "X")):
+            core.extend([{"person": pid, "period": "before"}] * mults[2 * pidx])
+            core.extend([{"person": pid, "period": "now"}] * mults[2 * pidx + 1])
+        for add_noise in (False, True):
+            raw = core + (noise if add_noise else [])
+            for rev in (False, True):
+                verify_bi_rows(list(reversed(raw)) if rev else raw)
+                bi_matrix_checked += 1
+
+    # 2. Core healthcare/returns: back after ambulance (intake & any leg) on real returns.csv + empty table
+    import csv
+    core_lang = d.Language()
+    with open(os.path.join(HERE, "rows", "returns.csv"), newline="", encoding="utf-8") as fh:
+        rets = list(csv.DictReader(fh))
+    cols = list(rets[0])
+    q = '"'
+    con.execute("CREATE TABLE rets (%s)" % ", ".join(q + c + q for c in cols))
+    for rsc, want in (("healthcare/returns/intake", 14), ("healthcare/returns/any leg", 19)):
+        assert cp.sql_kind(core_lang, "back after ambulance", rsc) == "table"
+        rsql = cp.to_sql(core_lang, "back after ambulance", rsc, "rets")
+        con.execute("DELETE FROM rets")
+        assert con.execute(rsql).fetchone()[0] == 0 == d.run(core_lang, "back after ambulance", rsc, {"visits": []})
+        con.executemany("INSERT INTO rets VALUES (%s)" % ", ".join("?" for _ in cols), [[r[k] for k in cols] for r in rets])
+        assert con.execute(rsql).fetchone()[0] == want == d.run(core_lang, "back after ambulance", rsc, {"visits": rets})
+
+    # 3. Outer-scalar capture inside keep / count where (verifying CROSS JOIN s visibility)
+    syn = d.Language()
+    syn.programs[("at least n", "tables")] = dict(
+        program="at least n", scope="tables", takes="row", gives="answer",
+        says="at least n {1}", about="outer scalar test", source="B35",
+    )
+    syn.steps[("at least n", "tables")] = [
+        dict(program="at least n", scope="tables", step="1", name="v", word="field", args='row|"v"'),
+        dict(program="at least n", scope="tables", step="2", name="answer", word="at least", args="v|n"),
+    ]
+    syn.programs[("count ge size", "tables")] = dict(
+        program="count ge size", scope="tables", takes="rows", gives="answer",
+        says="count ge size {1}", about="outer scalar test", source="B35",
+    )
+    syn.steps[("count ge size", "tables")] = [
+        dict(program="count ge size", scope="tables", step="1", name="n", word="count", args="rows"),
+        dict(program="count ge size", scope="tables", step="2", name="big", word="keep", args="rows|at least n"),
+        dict(program="count ge size", scope="tables", step="3", name="answer", word="count", args="big"),
+    ]
+    csql = cp.to_sql(syn, "count ge size", "tables", "nums")
+    cpy = cp.load_python(syn, "count ge size", "tables")
+    con.execute("CREATE TABLE nums (v)")
+    for vals in ([], [1], [1, 2, 3], [5, 5, 5], [1, 1, 2]):
+        rows = [{"v": v} for v in vals]
+        con.execute("DELETE FROM nums")
+        con.executemany("INSERT INTO nums VALUES (?)", [(v,) for v in vals])
+        assert con.execute(csql).fetchone()[0] == cpy(rows) == d.run(syn, "count ge size", "tables", {"rows": rows})
+    con.close()
+    print(f"ok  table-level SQL compilation passed {len(probe_sets)} BI probes, {bi_matrix_checked}x4 BI matrix checks, returns.csv (14/19/0), and outer-scalar capture")
+
+
 if __name__ == "__main__":
     test_pack_checks()
     test_line_up_core()
@@ -776,4 +1000,6 @@ if __name__ == "__main__":
     test_total_carry_and_batches()
     test_bi_pooled_mean()
     test_bi_checked_retention()
+    test_groovy_peak_voices()
+    test_table_sql_compilation()
     print("ALL B35 DERPISH ASKS TESTS PASSED")

@@ -148,6 +148,25 @@ drums as one thing,music/groovy,1,main routes,each,channels|main route
 drums as one thing,music/groovy,2,ringing,keep,channels|sent to room
 drums as one thing,music/groovy,3,to the room,each,ringing|room send
 drums as one thing,music/groovy,4,answer,plus,main routes|to the room
+note time,music/groovy,1,answer,field,"line|""start"""
+voice on,music/groovy,1,start,field,"line|""start"""
+voice on,music/groovy,2,answer,at least,time|start
+voice off,music/groovy,1,stop,field,"line|""stop"""
+voice off,music/groovy,2,answer,at least,time|stop
+voice sounding,music/groovy,1,on now,voice on,line
+voice sounding,music/groovy,2,ended,voice off,line
+voice sounding,music/groovy,3,live,not,ended
+voice sounding,music/groovy,4,answer,both,on now|live
+live count,music/groovy,1,answer,count where,notes|voice sounding
+voice number,music/groovy,1,answer,plus,value|0
+most live,music/groovy,1,all times,each,notes|note time
+most live,music/groovy,2,times,without repeats,all times
+most live,music/groovy,3,loads,each,times|live count
+most live,music/groovy,4,ordered,in order of,loads|voice number
+most live,music/groovy,5,top,last of,ordered
+most live,music/groovy,6,size,count,notes
+most live,music/groovy,7,has notes,at least,size|1
+most live,music/groovy,8,answer,either,has notes|top|0
 folder for,door,1,end,ending of,file
 folder for,door,2,photo,is one of,end|@photo endings
 folder for,door,3,paper,is one of,end|@paper endings

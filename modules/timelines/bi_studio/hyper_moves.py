@@ -21,6 +21,7 @@ from pathlib import Path
 from tableauhyperapi import HyperProcess, Connection, Telemetry, CreateMode, __version__ as HV
 
 TIMEOUT_S = 30 * 60
+GEARWELL_ASOF_DAYS = (19403, 19431, 19462, 19492, 19523)
 
 
 def num(v):
@@ -86,7 +87,7 @@ class Moves:
         if self.nyc:
             d = self.q('SELECT opened FROM requests GROUP BY opened ORDER BY count(*) DESC,opened LIMIT 1')[0][0]
             return list(range(d - 4, d + 1))
-        return list(range(19523 - 4 * 14, 19524, 14))
+        return list(GEARWELL_ASOF_DAYS)
 
     def asof(self, d):
         if self.nyc:

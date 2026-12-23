@@ -29,7 +29,7 @@ DS2 = 'federated.0b1a00000000000000000000000d'
 HC = 'hyper.0b1a0000000000000000000000c1'
 HC2 = 'hyper.0b1a0000000000000000000000d1'
 OFF = set(os.environ.get('TWB_OFF', '').split(','))   # bisection aid: parts to leave out
-DAYS = list(range(19523 - 4 * 14, 19524, 14))
+DAYS = [19403, 19431, 19462, 19492, 19523]
 SHEETS = ('KPI', 'Area', 'Trend', 'Top', 'Days', 'AsOf', 'Held')
 
 
@@ -118,7 +118,7 @@ def twb(hyper: Path, spans: Path = None) -> str:
     f, g = f'[{DS}]', f'[{DS2}]'
     top_filter = (f"<filter class='categorical' column='{f}.[none:area:ok]'>"
                   "<groupfilter count='10' end='top' function='end' units='records' user:ui-marker='end' user:ui-top-by-field='true'>"
-                  f"<groupfilter direction='DESC' expression='{escape(VALUE)}' function='order' user:ui-marker='order'>"
+                  f"<groupfilter direction='DESC' expression={a(VALUE)} function='order' user:ui-marker='order'>"
                   "<groupfilter function='level-members' level='[none:area:ok]' user:ui-enumeration='all' user:ui-marker='enumerate' />"
                   "</groupfilter></groupfilter></filter>")
     chosen_filter = (f"<filter class='quantitative' column='{g}.[sum:chosen:qk]' included-values='in-range'>"
@@ -136,8 +136,8 @@ def twb(hyper: Path, spans: Path = None) -> str:
         sheet('KPI', DS, 'Text', deps=['value'], text='[usr:value:qk]'),
         sheet('Area', DS, 'Bar', rows=f'{f}.[none:area:ok]', cols=f'{f}.[usr:value:qk]', deps=['area', 'value'], tooltip=tip),
         sheet('Trend', DS, 'Line', rows=f'{f}.[usr:value:qk]', cols=f'{f}.[none:month:ok]', deps=['month', 'value']),
-        # every area, as bars to click (Tableau refused a generated Top-N filter, so the list is not cut to 10)
-        sheet('Top', DS, 'Bar', rows=f'{f}.[none:area:ok]', cols=f'{f}.[usr:value:qk]', deps=['area', 'value']),
+        sheet('Top', DS, 'Bar', rows=f'{f}.[none:area:ok]', cols=f'{f}.[usr:value:qk]', deps=['area', 'value'],
+              extra_filters=top_filter),
         sheet('Days', DS, 'Bar', rows=f'{f}.[usr:value:qk]', cols=f'{f}.[none:service_day:ok]', deps=['day', 'value']),
         sheet('AsOf', DS2, 'Text', rows=f'({g}.[none:county:ok] / {g}.[none:approved:ok])', deps=['county', 'approved', 'chosen'],
               text='[sum:chosen:qk]', extra_filters=chosen_filter, slices=f'<column>{g}.[sum:chosen:qk]</column>'),

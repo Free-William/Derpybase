@@ -215,6 +215,13 @@ $MEAS_NEXT = @(1285, 143); $MEAS_PREV = @(1267, 143); $DAY_PREV = @(1628, 143); 
 $total = Read-Number @KPI
 
 function Invoke-Move($action, [int]$limit = 600000) { $n0 = Get-LogCount; $t0 = Get-Date; & $action; Wait-Quiet $n0 $t0 1500 $limit }
+function Get-Median($vals) {
+  $s = @($vals | Sort-Object)
+  if ($s.Count -eq 0) { return $null }
+  $mid = [int][Math]::Floor($s.Count / 2)
+  if ($s.Count % 2 -eq 1) { return [double]$s[$mid] }
+  return [Math]::Round(([double]$s[$mid - 1] + [double]$s[$mid]) / 2.0, 2)
+}
 function Get-MarkText {
   @($main.FindAll($TS::Descendants, (New-Cond $A::ControlTypeProperty ([System.Windows.Automation.ControlType]::Text))) | ForEach-Object { $_.Current.Name })
 }
@@ -226,19 +233,20 @@ foreach ($m in $Moves.Split(',')) {
     switch ($m) {
       'I2' { $w = Invoke-Move { Send-Mouse $top.x $top.ys[$ix] }; Start-Sleep 1; $v = Read-Number @KPI
              $c = Invoke-Move { Send-Mouse $top.x $top.ys[$ix] }; Start-Sleep 1
-             $runs += [ordered]@{ ms = $w.ms; kpi = $v; agree = ($v -eq $want); clear_ms = $c.ms; back = (Read-Number @KPI) } }
+             $runs += [ordered]@{ ms = $w.ms; kpi = $v; agree = ($w.ms -ne $null -and $v -eq $want); clear_ms = $c.ms; back = (Read-Number @KPI) } }
       'I3' { $w = Invoke-Move { Send-Mouse $area.x $area.ys[$ix] }; Start-Sleep 1; $t = Get-MarkText; $v = Read-Number @KPI
              $c = Invoke-Move { Send-Mouse $area.x $area.ys[$ix] }; Start-Sleep 1
-             $runs += [ordered]@{ ms = $w.ms; mark_shows = ($t -contains ('{0:N0}' -f $want)); kpi_total_kept = ($v -eq $total)
-                                  kpi_read = $v; agree = ($t -contains ('{0:N0}' -f $want)); clear_ms = $c.ms } }
+             $kpiKept = ($v -eq $total)
+             $runs += [ordered]@{ ms = $w.ms; mark_shows = ($t -contains ('{0:N0}' -f $want)); kpi_total_kept = $kpiKept
+                                  kpi_read = $v; agree = ($w.ms -ne $null -and $t -contains ('{0:N0}' -f $want) -and $kpiKept); clear_ms = $c.ms } }
       'I4' { $w = Invoke-Move { Send-Mouse $mx $my }; Start-Sleep 1
-             $c = Invoke-Move { Send-Mouse $mx $my }; Start-Sleep 1
+             $c = Invoke-Move { Send-Mouse $mx $my }; Start-Sleep 1; $backKpi = Read-Number @KPI
              # the member-month rows have no service day, so Days also draws one empty-day bucket: n + 1 rows
-             $runs += [ordered]@{ ms = $w.ms; sizes = ($w.sizes -join '|'); agree = ($w.sizes -contains $i4.days.Count -or $w.sizes -contains ($i4.days.Count + 1)); clear_ms = $c.ms } }
+             $runs += [ordered]@{ ms = $w.ms; sizes = ($w.sizes -join '|'); agree = ($w.ms -ne $null -and $c.ms -ne $null -and $backKpi -eq $total -and ($w.sizes -contains $i4.days.Count -or $w.sizes -contains ($i4.days.Count + 1))); back_ms = $c.ms; clear_ms = $c.ms } }
       'I5' { $w = Invoke-Move { Send-Mouse @MEAS_NEXT }; Start-Sleep 1; $v = Read-Number @KPI
              $c = Invoke-Move { Send-Mouse @MEAS_PREV }; Start-Sleep 1
              $k = [double](Get-Answer 'I5').kpi[0]
-             $runs += [ordered]@{ ms = $w.ms; kpi = $v; agree = ($v -ne $null -and [Math]::Abs($v - $k) -lt 0.5); clear_ms = $c.ms } }
+             $runs += [ordered]@{ ms = $w.ms; kpi = $v; agree = ($w.ms -ne $null -and $v -ne $null -and [Math]::Abs($v - $k) -le 1e-6); clear_ms = $c.ms } }
       'I6' { # a posted hover does not raise Tableau's tooltip (it checks the real cursor), so the mark is
              # clicked, which shows the same tooltip with the Trend sheet inside it for that area
              $w = Invoke-Move { Send-Mouse $area.x $area.ys[$ix] }; Start-Sleep 1
@@ -246,16 +254,22 @@ foreach ($m in $Moves.Split(',')) {
                      $_.FindAll($TS::Descendants, [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name } })
              [void](Invoke-Move { Send-Mouse $area.x $area.ys[$ix] }); Start-Sleep 1
              $runs += [ordered]@{ ms = $w.ms; sizes = ($w.sizes -join '|'); tooltip_value = ($tips -match ('{0:N0}' -f $want)).Count -gt 0
-                                  how = 'click'; agree = (($tips -match ('{0:N0}' -f $want)).Count -gt 0) } }   # the trend inside the tooltip is drawn as a picture; its query can come from Tableau's cache
+                                  how = 'click'; agree = ($w.ms -ne $null -and ($tips -match ('{0:N0}' -f $want)).Count -gt 0) } }   # the trend inside the tooltip is drawn as a picture; its query can come from Tableau's cache
       'I7' { $frames = (Get-Answer 'I7'); $steps = @(); $ok = $true
-             # the slider opens on the last day; step back through the others, then forward again (untimed)
+             # the slider opens on the last day; step back through indices 3..0 (timed), advance untimed to 3,
+             # then time stepping forward onto the last day ($frames.Count - 1) so all 5 days are measured.
              for ($d = $frames.Count - 2; $d -ge 0; $d--) {
                $w = Invoke-Move { Send-Mouse @DAY_PREV }; Start-Sleep 1; $h = Read-Number @HELD
                $steps += [ordered]@{ day = $frames[$d].day; ms = $w.ms; held = $h; sizes = ($w.sizes -join '|') }
-               if ($h -ne $frames[$d].held -or $w.sizes -notcontains $frames[$d].counts.Count) { $ok = $false } }
-             for ($d = 1; $d -lt $frames.Count; $d++) { [void](Invoke-Move { Send-Mouse @DAY_NEXT }) }
-             $ms = @($steps | ForEach-Object { $_.ms } | Sort-Object)
-             $runs += [ordered]@{ ms = $ms[[int][Math]::Floor($ms.Count / 2)]; steps = $steps; agree = $ok } }
+               if ($w.ms -eq $null -or $h -ne $frames[$d].held -or $w.sizes -notcontains $frames[$d].counts.Count) { $ok = $false } }
+             for ($d = 1; $d -lt ($frames.Count - 1); $d++) { [void](Invoke-Move { Send-Mouse @DAY_NEXT }) }
+             $lastIdx = $frames.Count - 1
+             $wLast = Invoke-Move { Send-Mouse @DAY_NEXT }; Start-Sleep 1; $hLast = Read-Number @HELD
+             $steps += [ordered]@{ day = $frames[$lastIdx].day; ms = $wLast.ms; held = $hLast; sizes = ($wLast.sizes -join '|') }
+             if ($wLast.ms -eq $null -or $hLast -ne $frames[$lastIdx].held -or $wLast.sizes -notcontains $frames[$lastIdx].counts.Count) { $ok = $false }
+             $allTimed = (@($steps | Where-Object { $_.ms -eq $null }).Count -eq 0)
+             $ms = @($steps | ForEach-Object { $_.ms })
+             $runs += [ordered]@{ ms = $(if ($allTimed) { Get-Median $ms } else { $null }); steps = $steps; agree = ($ok -and $allTimed) } }
       'I8' { $a8 = Get-Answer 'I8'
              # each run starts from the same state: Tableau closed, its fresh extract and the source put
              # back, the workbook reopened (all untimed); then the late file lands on the source and
@@ -273,13 +287,14 @@ foreach ($m in $Moves.Split(',')) {
              [void][TabUi]::ScreenToClient($dh, [ref]$pt); $lp = [IntPtr](($pt.Y -shl 16) -bor ($pt.X -band 0xffff))
              $w = Invoke-Move { [void][TabUi]::PostMessage($dh, 0x0200, [IntPtr]0, $lp); [void][TabUi]::PostMessage($dh, 0x0201, [IntPtr]1, $lp); [void][TabUi]::PostMessage($dh, 0x0202, [IntPtr]0, $lp) } 7200000
              Start-Sleep 1; $v = Read-Number @KPI
-             $runs += [ordered]@{ ms = $w.ms; kpi = $v; agree = ($v -eq [int64]$a8.tiles.kpi[0]); timed_out = $w.timed_out } }
+             $runs += [ordered]@{ ms = $w.ms; kpi = $v; agree = ($w.ms -ne $null -and $v -eq [int64]$a8.tiles.kpi[0]); timed_out = $w.timed_out } }
     }
     Write-Host "$m run $r $($runs[-1] | ConvertTo-Json -Compress -Depth 4)"
   }
   $ok = @($runs | Where-Object { $_.ms -ne $null } | ForEach-Object { $_.ms } | Sort-Object)
-  $results[$m] = [ordered]@{ median_ms = $(if ($ok.Count) { $ok[[int][Math]::Floor($ok.Count / 2)] }); best_ms = $(if ($ok.Count) { $ok[0] })
-                             agree = (@($runs | Where-Object { -not $_.agree }).Count -eq 0); runs = $runs }
+  $allComplete = ($runs.Count -eq $Reps -and $ok.Count -eq $Reps)
+  $results[$m] = [ordered]@{ median_ms = $(if ($allComplete) { Get-Median $ok }); best_ms = $(if ($allComplete) { $ok[0] })
+                             agree = ($allComplete -and @($runs | Where-Object { -not $_.agree }).Count -eq 0); runs = $runs }
 }
 $doc = [ordered]@{ pid = $tpid; open_s = $openS; extract_ms = $extractMs; source_free_after_extract = $free; total = $total
                    layout = [ordered]@{ area_x = $area.x; top_x = $top.x; trend_first = $tx[0]; trend_last = $tx[-1]; i4_point = @($mx, $my) }

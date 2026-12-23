@@ -78,7 +78,7 @@ class Moves:
         if self.nyc:
             d = self.e.dax('EVALUATE TOPN(1, SUMMARIZECOLUMNS(requests[opened], "n", COUNTROWS(requests)), [n], DESC, requests[opened], ASC)')[0][0]
             return list(range(d - 4, d + 1))
-        return list(range(19523 - 4 * 14, 19524, 14))
+        return list(pbi_model.DAYS)
 
     def drill(self, p):
         if self.nyc:
@@ -91,11 +91,11 @@ class Moves:
                 f'EVALUATE SUMMARIZECOLUMNS(requests[agency_id], FILTER(ALL(requests[opened]), requests[opened] <= {d}), '
                 f'FILTER(ALL(requests[closed]), requests[closed] > {d}), "n", COUNTROWS(requests)) ORDER BY requests[agency_id]'))
         counts = sorted(self.e.dax(f'''EVALUATE
-VAR t = FILTER(tall, tall[attr] = 0 && tall[held] = 0 && tall[valid_from] <= {d} && {d} < tall[valid_to])
-VAR g = GROUPBY(t, tall[robot], "mk", MAXX(CURRENTGROUP(), tall[approved] * 1000000000000000 + tall[valid_from] * 100000000 + tall[rowno]))
-VAR x = ADDCOLUMNS(g, "county", LOOKUPVALUE(tall[county], tall[rowno], MOD([mk], 100000000)), "approved", INT([mk] / 1000000000000000))
-RETURN GROUPBY(x, [county], [approved], "n", SUMX(CURRENTGROUP(), 1))'''))
-        held = self.e.dax(f'EVALUATE ROW("h", COUNTROWS(FILTER(tall, tall[attr] = 0 && tall[held] = 1 && tall[valid_from] <= {d} && tall[valid_to] > {d})))')[0][0]
+VAR t = FILTER(spans, spans[held] = 0 && spans[valid_from] <= {d} && {d} < spans[valid_to])
+VAR best = SELECTCOLUMNS(GROUPBY(t, spans[robot], "b", MAXX(CURRENTGROUP(), spans[sortkey])), "r", spans[robot], "s", [b])
+VAR winners = FILTER(t, CONTAINS(best, [r], spans[robot], [s], spans[sortkey]))
+RETURN GROUPBY(winners, spans[county], spans[approved], "n", SUMX(CURRENTGROUP(), 1))'''))
+        held = self.e.dax(f'EVALUATE ROW("h", COUNTROWS(FILTER(spans, spans[held] = 1 && spans[valid_from] <= {d} && spans[valid_to] > {d})))')[0][0]
         return dict(day=d, counts=counts, held=held)
 
     def run(self, move, opened, land):
@@ -188,7 +188,7 @@ def main():
                 err = 'refresh over 2 h'
                 break
         rows = {} if err else {t: e.dax(f'EVALUATE ROW("n", COUNTROWS({t}))')[0][0]
-                               for t in (('requests', 'late') if nyc else ('claims', 'mm', 'tall', 'k', 'late'))}
+                               for t in (('requests', 'late') if nyc else ('claims', 'mm', 'spans', 'k', 'late'))}
         log.write(json.dumps(dict(dataset=name, kind='refresh', runs_ms=refreshes, error=err, tables=rows)) + '\n')
         log.flush()
         if err:

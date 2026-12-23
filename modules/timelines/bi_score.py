@@ -28,6 +28,23 @@ def median_times(runs, key):
     return min(times), statistics.median(times)
 
 
+def strict_equal(a, b):
+    """Deep JSON equality that rejects bool/int collisions (True == 1, False == 0) and NaN."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return type(a) is type(b) and a == b
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(strict_equal(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(strict_equal(x, y) for x, y in zip(a, b))
+    if isinstance(a, float) and math.isnan(a):
+        return False
+    if isinstance(b, float) and math.isnan(b):
+        return False
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return a == b
+    return type(a) is type(b) and a == b
+
+
 def score(capture, expected):
     move = capture['move']
     budget = int(read('interactions.csv')[move]['snappy_ms'])
@@ -37,7 +54,7 @@ def score(capture, expected):
         raise ValueError('unknown engine or missing timing source')
     if not capture['machine'].strip():
         raise ValueError('missing machine')
-    wrong = [i for i, run in enumerate(runs, 1) if run['answer'] != expected]
+    wrong = [i for i, run in enumerate(runs, 1) if not strict_equal(run['answer'], expected)]
     note = [capture['dataset'], 'source=' + capture['source'], 'reps=5',
             f'budget_ms={budget}', f'within_budget={median <= budget}']
     if move == 'I1':

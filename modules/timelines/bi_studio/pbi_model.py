@@ -48,7 +48,7 @@ in
 
 
 COUNTY = ("VAR r = {t}[robot] VAR d = {t}[{day}] "
-          "VAR c = CALCULATE(MAX(k[county]), k[robot] = r, k[valid_from] <= d, k[valid_to] > d) "
+          "VAR c = MAXX(TOPN(1, FILTER(k, k[robot] = r && k[valid_from] <= d && k[valid_to] > d), k[valid_from], DESC, k[rowno], DESC), k[county]) "
           "RETURN IF(ISBLANK(c), -1, c)")
 
 
@@ -64,35 +64,9 @@ def gearwell(folder, late):
         if t == 'claims':
             body += MEASURES_G
         tables[t] = body + '\n' + part(t, parquet(src, cols, cols))
-    kcols = ['robot', 'county', 'valid_from', 'valid_to']
-    tables['k'] = ("table k\n\tisHidden\n\n" + ''.join(col(c, source=c) for c in kcols) + '\n' + part('k', f'''let
-    Source = Parquet.Document(File.Contents("{m_path(bi / 'tall.parquet')}")),
-    Kept = Table.SelectRows(Source, each [attr] = 0 and [approved] = 1 and [held] = 0 and [county] >= 0),
-    Picked = Table.SelectColumns(Kept, {{"robot", "county", "valid_from", "valid_to"}}),
-    Typed = Table.TransformColumnTypes(Picked, {{{{"robot", Int64.Type}}, {{"county", Int64.Type}}, {{"valid_from", Int64.Type}}, {{"valid_to", Int64.Type}}}})
-in
-    Typed'''))
     tcols = ['rowno', 'robot', 'attr', 'county', 'valid_from', 'valid_to', 'approved', 'held']
-    tables['tall'] = "table tall\n\n" + ''.join(col(c, source=c) for c in tcols) + '\n' + part('tall', parquet(bi / 'tall.parquet', tcols, tcols))
     tall = m_path(bi / 'tall.parquet')
-    tables['area'] = "table area\n\n" + col('area', source='area') + '\n' + part('area', f'''let
-    Source = Parquet.Document(File.Contents("{tall}")),
-    Counties = List.Distinct(Table.SelectRows(Source, each [attr] = 0 and [county] >= 0)[county]),
-    All = List.Distinct(List.Combine({{Counties, {{-1}}}})),
-    T = Table.TransformColumnTypes(Table.FromList(All, Splitter.SplitByNothing(), {{"area"}}), {{{{"area", Int64.Type}}}})
-in
-    T''')
-    mm = m_path(bi / 'mm.parquet')
-    cl = m_path(bi / 'claims.parquet')
-    tables['period'] = "table period\n\n" + col('period', source='period') + '\n' + part('period', f'''let
-    A = Table.SelectColumns(Parquet.Document(File.Contents("{mm}")), {{"month"}}),
-    B = Table.SelectColumns(Parquet.Document(File.Contents("{cl}")), {{"month"}}),
-    All = List.Distinct(List.Combine({{A[month], B[month]}})),
-    T = Table.TransformColumnTypes(Table.FromList(All, Splitter.SplitByNothing(), {{"period"}}), {{{{"period", Int64.Type}}}})
-in
-    T''')
-    # the as-of tile (I7): every attribute-0 span with an order key (approved first, then latest start,
-    # then last row), and two pick lists with no relationships: the as-of day and the measure (I5)
+    # Read tall.parquet ONCE (attr=0 spans); k and area reference spans in Power Query without re-reading disk.
     tables['spans'] = ("table spans\n\n" + ''.join(col(c, source=c) for c in tcols[:2] + tcols[3:] + ['sortkey'])
                        + MEASURES_S + '\n' + part('spans', f'''let
     Source = Parquet.Document(File.Contents("{tall}")),
@@ -102,6 +76,29 @@ in
     Keyed = Table.AddColumn(Typed, "sortkey", each [approved] * 100000000000000000 + [valid_from] * 1000000000000 + [rowno], Int64.Type)
 in
     Keyed'''))
+    kcols = ['rowno', 'robot', 'county', 'valid_from', 'valid_to']
+    tables['k'] = ("table k\n\tisHidden\n\n" + ''.join(col(c, source=c) for c in kcols) + '\n' + part('k', '''let
+    Kept = Table.SelectRows(spans, each [approved] = 1 and [held] = 0 and [county] >= 0),
+    Picked = Table.SelectColumns(Kept, {"rowno", "robot", "county", "valid_from", "valid_to"})
+in
+    Picked'''))
+    tables['area'] = "table area\n\n" + col('area', source='area') + '\n' + part('area', '''let
+    Counties = List.Distinct(Table.SelectRows(spans, each [county] >= 0)[county]),
+    All = List.Distinct(List.Combine({Counties, {-1}})),
+    T = Table.TransformColumnTypes(Table.FromList(All, Splitter.SplitByNothing(), {"area"}), {{"area", Int64.Type}})
+in
+    T''')
+    mm = m_path(bi / 'mm.parquet')
+    cl = m_path(bi / 'claims.parquet')
+    lt = m_path(late)
+    tables['period'] = "table period\n\n" + col('period', source='period') + '\n' + part('period', f'''let
+    A = Table.SelectColumns(Parquet.Document(File.Contents("{mm}")), {{"month"}}),
+    B = Table.SelectColumns(Parquet.Document(File.Contents("{cl}")), {{"month"}}),
+    C = Table.SelectColumns(Parquet.Document(File.Contents("{lt}")), {{"month"}}),
+    All = List.Distinct(List.Combine({{A[month], B[month], C[month]}})),
+    T = Table.TransformColumnTypes(Table.FromList(All, Splitter.SplitByNothing(), {{"period"}}), {{{{"period", Int64.Type}}}})
+in
+    T''')
     tables['asof'] = "table asof\n\n" + col('day', source='day') + '\n' + part('asof', f'''let
     T = Table.TransformColumnTypes(Table.FromList({{{', '.join(map(str, DAYS))}}}, Splitter.SplitByNothing(), {{"day"}}), {{{{"day", Int64.Type}}}})
 in
@@ -124,7 +121,7 @@ MEASURES_G = '''
 	measure top = [value]
 '''
 
-DAYS = list(range(19523 - 4 * 14, 19524, 14))   # the as-of days, as in tableau_ui.py
+DAYS = [19403, 19431, 19462, 19492, 19523]   # five distinct calendar months ending on 19523
 # held: held spans covering the day. chosen: per robot, the unheld span covering the day with the
 # highest key (approved first, then latest start, then last row), counted where it sits.
 MEASURES_S = '''
@@ -161,14 +158,14 @@ in
     lt = m_path(late)
     tables['area'] = "table area\n\n" + col('area', source='area') + '\n' + part('area', f'''let
     A = Table.SelectColumns(Parquet.Document(File.Contents("{req}")), {{"agency_id"}}),
-    B = Table.SelectColumns(Parquet.Document(File.Contents("{bi / 'late.parquet'}")), {{"agency_id"}}),
+    B = Table.SelectColumns(Parquet.Document(File.Contents("{lt}")), {{"agency_id"}}),
     All = List.Distinct(List.Combine({{A[agency_id], B[agency_id]}})),
     T = Table.TransformColumnTypes(Table.FromList(All, Splitter.SplitByNothing(), {{"area"}}), {{{{"area", Int64.Type}}}})
 in
     T''')
     tables['period'] = "table period\n\n" + col('period', source='period') + '\n' + part('period', f'''let
     A = Table.SelectColumns(Parquet.Document(File.Contents("{req}")), {{"opened"}}),
-    B = Table.SelectColumns(Parquet.Document(File.Contents("{bi / 'late.parquet'}")), {{"opened"}}),
+    B = Table.SelectColumns(Parquet.Document(File.Contents("{lt}")), {{"opened"}}),
     Days = List.Distinct(List.Combine({{A[opened], B[opened]}})),
     Periods = List.Distinct(List.Transform(Days, each let d = Date.AddDays(#date(1970, 1, 1), _) in Date.Year(d) * 100 + Date.Month(d))),
     T = Table.TransformColumnTypes(Table.FromList(Periods, Splitter.SplitByNothing(), {{"period"}}), {{{{"period", Int64.Type}}}})
@@ -196,33 +193,59 @@ VISUALS = [  # name, visual type, (role, field, queryRef), (x, y, z, width, heig
 ]
 
 
-# cards show whole numbers in full, so the value can be checked against DuckDB
+# KPI card shows 6 decimal places so I5 swap (PMPM) can be verified to 1e-6; Held card stays integer.
+_KPI_FULL = {"labels": [{"properties": {"labelDisplayUnits": {"expr": {"Literal": {"Value": "1D"}}},
+                                        "labelPrecision": {"expr": {"Literal": {"Value": "6L"}}}}}]}
 _FULL = {"labels": [{"properties": {"labelDisplayUnits": {"expr": {"Literal": {"Value": "1D"}}},
                                      "labelPrecision": {"expr": {"Literal": {"Value": "0L"}}}}}]}
 _ONE = {"selection": [{"properties": {"singleSelect": {"expr": {"Literal": {"Value": "true"}}}}}]}
+_AREA_TIP = {"tooltip": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}},
+                                         "type": {"expr": {"Literal": {"Value": "'ReportPage'"}}},
+                                         "section": {"expr": {"Literal": {"Value": "'p_tip'"}}}}}]}
+_TOP10_FILTER = {
+    "filters": [{
+        "name": "top10_area",
+        "field": _column('area', 'area'),
+        "type": "TopN",
+        "filter": {
+            "Version": 2,
+            "From": [{"Name": "a", "Entity": "area", "Type": 0}, {"Name": "c", "Entity": "claims", "Type": 0}],
+            "Where": [{"Condition": {"Subquery": {
+                "Query": {
+                    "Version": 2,
+                    "From": [{"Name": "a", "Entity": "area", "Type": 0}, {"Name": "c", "Entity": "claims", "Type": 0}],
+                    "Select": [{"Column": {"Expression": {"SourceRef": {"Source": "a"}}, "Property": "area"}}],
+                    "OrderBy": [{"Direction": 2, "Expression": {"Measure": {"Expression": {"SourceRef": {"Source": "c"}}, "Property": "top"}}}],
+                    "Top": 10,
+                }}}}],
+        },
+    }]
+}
 # the full move set (I1-I8), the same tiles as tableau_ui.py's dashboard, at 1280 x 720:
-#   I2 a Top bar (areas largest first) filters every tile; I3 an Area bar highlights; I4 a Trend point filters Days to
-#   that month's days; I5 the measure slicer switches every tile; I6 Area's tooltip (Power BI's own: the area
-#   and its value); I7 the as-of day slicer recounts AsOf and Held; I8 Home > Refresh after the late file.
+#   I2 a Top bar (top 10 areas largest first) filters every tile; I3 an Area bar highlights while KPI keeps total;
+#   I4 a Trend point filters Days (bound to [paid] so non-month days stay BLANK) to that month's days;
+#   I5 the measure slicer switches every tile; I6 Area's report-page tooltip (p_tip) shows the Trend sparkline;
+#   I7 the as-of day slicer recounts AsOf and Held; I8 Home > Refresh after the late file.
 UI_VISUALS = [  # name, visual type, roles, position, objects
-    ('kpi', 'card', [('Values', _measure('value'), 'claims.value')], (0, 0, 0, 560, 100), _FULL),
+    ('kpi', 'card', [('Values', _measure('value'), 'claims.value')], (0, 0, 0, 560, 100), _KPI_FULL),
     ('measure', 'slicer', [('Values', _column('metric', 'metric'), 'metric.metric')], (560, 0, 100, 240, 100), _ONE),
     ('day', 'slicer', [('Values', _column('asof', 'day'), 'asof.day')], (800, 0, 200, 300, 100), _ONE),
     ('held', 'card', [('Values', _measure('held_n', 'spans'), 'spans.held_n')], (1100, 0, 300, 180, 100), _FULL),
     ('area', 'clusteredBarChart', [('Category', _column('area', 'area'), 'area.area'),
-                                   ('Y', _measure('value'), 'claims.value')], (0, 100, 1000, 427, 320), None),
+                                   ('Y', _measure('value'), 'claims.value')], (0, 100, 1000, 427, 320), _AREA_TIP),
     ('trend', 'lineChart', [('Category', _column('period', 'period'), 'period.period'),
                             ('Y', _measure('value'), 'claims.value')], (427, 100, 2000, 427, 320), None),
     ('top', 'clusteredBarChart', [('Category', _column('area', 'area'), 'area.area'),
-                                  ('Y', _measure('top'), 'claims.top')], (854, 100, 3000, 426, 320), 'desc'),
+                                  ('Y', _measure('top'), 'claims.top')], (854, 100, 3000, 426, 320), 'desc_top10'),
     ('days', 'clusteredColumnChart', [('Category', _column('claims', 'service_day'), 'claims.service_day'),
-                                      ('Y', _measure('value'), 'claims.value')], (0, 420, 4000, 640, 300), None),
+                                      ('Y', _measure('paid'), 'claims.paid')], (0, 420, 4000, 640, 300), None),
     ('asof', 'tableEx', [('Values', _column('spans', 'county'), 'spans.county'),
                          ('Values', _column('spans', 'approved'), 'spans.approved'),
                          ('Values', _measure('chosen_n', 'spans'), 'spans.chosen_n')], (640, 420, 5000, 640, 300), None),
 ]
-INTERACTIONS = [{"source": "trend", "target": "days", "type": "DataFilter"}] + [
-    {"source": "top", "target": t, "type": "DataFilter"} for t in ('kpi', 'area', 'trend', 'days')]
+INTERACTIONS = ([{"source": "trend", "target": "days", "type": "DataFilter"},
+                 {"source": "area", "target": "kpi", "type": "NoFilter"}]
+                + [{"source": "top", "target": t, "type": "DataFilter"} for t in ('kpi', 'area', 'trend', 'days')])
 
 
 def _visual(folder, name, kind, roles, pos, extra):
@@ -233,13 +256,17 @@ def _visual(folder, name, kind, roles, pos, extra):
         state.setdefault(role, {"projections": []})["projections"].append(
             {"field": field, "queryRef": ref, "nativeQueryRef": ref.split('.')[1]})
     visual = {"visualType": kind, "query": {"queryState": state}}
+    container = {
+        "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+        "name": name, "position": dict(zip(('x', 'y', 'z', 'width', 'height'), pos)), "visual": visual,
+    }
     if isinstance(extra, dict):
         visual["objects"] = extra
-    elif extra == 'desc':      # largest first
+    elif extra in ('desc', 'desc_top10'):      # largest first (and Top-10 when requested)
         visual["query"]["sortDefinition"] = {"sort": [{"field": roles[-1][1], "direction": "Descending"}]}
-    (v / 'visual.json').write_text(json.dumps({
-        "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
-        "name": name, "position": dict(zip(('x', 'y', 'z', 'width', 'height'), pos)), "visual": visual}, indent=2), encoding='utf8')
+        if extra == 'desc_top10':
+            container["filterConfig"] = _TOP10_FILTER
+    (v / 'visual.json').write_text(json.dumps(container, indent=2), encoding='utf8')
 
 
 def write(folder, out, visuals=False):
@@ -260,7 +287,7 @@ def write(folder, out, visuals=False):
                                                      "themeCollection": {}, "settings": {"useStylableVisualContainerHeader": True}}, indent=2))
     w(rp / 'definition' / 'version.json', json.dumps({"$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/versionMetadata/1.0.0/schema.json", "version": "2.0.0"}, indent=2))
     ui = visuals == 'ui' and not is_nyc
-    pages = ["p1"]
+    pages = ["p1", "p_tip"] if ui else ["p1"]
     w(rp / 'definition' / 'pages' / 'pages.json', json.dumps({"$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
                                                               "pageOrder": pages, "activePageName": "p1"}, indent=2))
     page = {"$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
@@ -271,6 +298,18 @@ def write(folder, out, visuals=False):
     if ui:
         for v in UI_VISUALS:
             _visual(rp / 'definition' / 'pages' / 'p1', *v)
+        # Report-page tooltip (I6) carrying the area's total KPI and monthly Trend sparkline.
+        ptip = rp / 'definition' / 'pages' / 'p_tip'
+        ptip.mkdir(parents=True, exist_ok=True)
+        w(ptip / 'page.json', json.dumps({
+            "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+            "name": "p_tip", "displayName": "Area sparkline", "displayOption": "ActualSize",
+            "height": 240, "width": 320, "type": "Tooltip", "visibility": "HiddenInViewMode",
+            "pageBinding": {"name": "tip_bind", "type": "Tooltip", "parameters": []},
+        }, indent=2))
+        _visual(ptip, 'tip_kpi', 'card', [('Values', _measure('value'), 'claims.value')], (0, 0, 0, 320, 60), _KPI_FULL)
+        _visual(ptip, 'tip_spark', 'lineChart', [('Category', _column('period', 'period'), 'period.period'),
+                                                 ('Y', _measure('value'), 'claims.value')], (0, 60, 1000, 320, 180), None)
     elif visuals and not is_nyc:      # the I1 dashboard, for draw timing (pbi-desktop-trace)
         for name, kind, roles, pos in VISUALS:
             v = rp / 'definition' / 'pages' / 'p1' / 'visuals' / name

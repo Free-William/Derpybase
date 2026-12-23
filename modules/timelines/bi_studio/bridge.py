@@ -13,6 +13,8 @@ import argparse
 import csv
 import json
 import os
+import shutil
+import sys
 import threading
 import time
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -23,6 +25,8 @@ import duckdb
 
 HERE = Path(__file__).resolve().parent
 ROWS = HERE.parent / 'rows'
+sys.path.insert(0, str(HERE.parent))
+from bi_reference import GEARWELL_ASOF_DAYS
 
 
 def workload(wid):
@@ -42,15 +46,19 @@ class Data:
             self.db.execute(f"SET temp_directory='{os.environ['DERPY_BI_TEMP']}'")
         self.lock = threading.Lock()
         self.landed = False
+        self.land_perf = 0.0
         self.listeners = []
         self.nyc = (bi / 'requests.parquet').exists()
+        self.late_src = bi / 'late.parquet' if self.nyc else self.folder / 'late.parquet'
+        self.late_landed = bi / 'late_landed.parquet'
+        if self.late_landed.exists():
+            self.late_landed.unlink()
         q = lambda p: str(p).replace("'", "''")
         if self.nyc:
             meta = json.loads((self.folder / 'manifest.json').read_text())
             self.held_total = sum(meta['held'].values())
             for name in ('requests', 'snapshot', 'dict_agency'):
                 self.db.execute(f"CREATE VIEW {name} AS FROM '{q(bi / (name + '.parquet'))}'")
-            self.db.execute(f"CREATE VIEW late AS FROM '{q(bi / 'late.parquet')}'")
             self.base = """SELECT agency_id AS area, year(dt)*100+month(dt) AS period,
                              count(*) AS amount, sum(least(closed,observed)-opened) AS extra
                            FROM (SELECT *, DATE '1970-01-01'+opened::INT dt FROM {facts}) r
@@ -60,11 +68,27 @@ class Data:
         else:
             for name in ('claims', 'mm', 'tall'):
                 self.db.execute(f"CREATE VIEW {name} AS FROM '{q(bi / (name + '.parquet'))}'")
-            self.db.execute(f"CREATE VIEW late AS FROM '{q(self.folder / 'late.parquet')}'")
             w1 = workload('W1').replace('FROM claims cl', 'FROM {facts} cl')
             self.base = f"SELECT * FROM ({w1}) t(period, area, amount, extra)"
             self.facts, self.facts_after = 'claims', '(FROM claims UNION ALL FROM late)'
             self.swap = 'round(sum(amount)/nullif(sum(extra),0),6)'
+
+    def land_file(self):
+        """Land late.parquet on disk and bind the late view to the landed copy."""
+        q = lambda p: str(p).replace("'", "''")
+        with self.lock:
+            shutil.copyfile(self.late_src, self.late_landed)
+            self.db.execute(f"CREATE OR REPLACE VIEW late AS FROM '{q(self.late_landed)}'")
+            self.landed = True
+            self.land_perf = time.perf_counter()
+
+    def restore_file(self):
+        with self.lock:
+            self.landed = False
+            self.land_perf = 0.0
+            self.db.execute("DROP VIEW IF EXISTS late")
+            if self.late_landed.exists():
+                self.late_landed.unlink()
 
     def roll(self):
         return self.base.replace('{facts}', self.facts_after if self.landed else self.facts)
@@ -87,23 +111,24 @@ class Data:
         import numpy as np
         t = self.db.execute(f"""SELECT service_day, paid_cents, category FROM '{self.folder / 'bi' / 'claims.parquet'}'
                                ORDER BY robot, service_day, paid_cents, category LIMIT {int(n)}""").fetchnumpy()
-        return (t['service_day'].astype(np.float32), t['paid_cents'].astype(np.float32), t['category'].astype(np.uint8))
+        return (t['service_day'].astype(np.float32), t['paid_cents'].astype(np.float64), t['category'].astype(np.uint8))
 
     def rolled(self):
         r = self.rows(f"SELECT period, area, amount, extra FROM '{self.folder / 'bi' / 'rolled.parquet'}' ORDER BY period, area")
         return r
 
     def drill(self, period):
+        src = self.facts_after if self.landed else self.facts
         if self.nyc:
-            return self.rows("""SELECT opened,count(*) FROM requests
+            return self.rows(f"""SELECT opened,count(*) FROM {src}
                                 WHERE strftime(DATE '1970-01-01'+opened::INT,'%Y%m')::INT=? GROUP BY 1 ORDER BY 1""", [int(period)])
-        return self.rows('SELECT service_day,sum(paid_cents) FROM claims WHERE month=? GROUP BY 1 ORDER BY 1', [int(period)])
+        return self.rows(f'SELECT service_day,sum(paid_cents) FROM {src} WHERE month=? GROUP BY 1 ORDER BY 1', [int(period)])
 
     def asof_days(self):
         if self.nyc:
             day = self.rows('SELECT opened FROM requests GROUP BY opened ORDER BY count(*) DESC,opened LIMIT 1')[0][0]
             return list(range(day - 4, day + 1))
-        return list(range(19523 - 4 * 14, 19524, 14))
+        return list(GEARWELL_ASOF_DAYS)
 
     def asof(self, d):
         d = int(d)
@@ -121,9 +146,14 @@ class Data:
         if self.nyc:
             sql = self.base.replace('{facts}', 'late')
         else:
-            w1 = workload('W1').replace('FROM claims cl', 'FROM late cl')
-            # only the paid side changes when claims arrive; member months stay as they were
-            sql = f"SELECT period, area, amount, 0 AS extra FROM ({w1}) t(period, area, amount, extra) WHERE amount<>0"
+            # Query only late LEFT JOIN k (never re-scan mm) and keep net-zero new (period, area) keys.
+            sql = """SELECT cl.month AS period, coalesce(k.county, -1) AS area,
+                            sum(cl.paid_cents) AS amount, 0 AS extra
+                     FROM late cl
+                     LEFT JOIN (SELECT robot, county, valid_from, valid_to FROM tall
+                                WHERE attr = 0 AND approved = 1 AND held = 0 AND county >= 0) k
+                       ON k.robot = cl.robot AND cl.service_day >= k.valid_from AND cl.service_day < k.valid_to
+                     GROUP BY 1, 2"""
         cols = 'period, area, amount, extra'
         return self.rows(f'SELECT {cols} FROM ({sql}) ORDER BY 1,2'), self.rows('SELECT count(*) FROM late')[0][0]
 
@@ -174,21 +204,21 @@ def serve(folder, port):
                     ev = threading.Event()
                     data.listeners.append(ev)
                     ev.wait(60)
-                    return self.send(dict(landed=data.landed, at=getattr(data, 'land_at', 0)))
+                    elapsed_ms = (time.perf_counter() - data.land_perf) * 1000 if data.landed else 0.0
+                    return self.send(dict(landed=data.landed, elapsed_ms=elapsed_ms))
                 if p == '/delta':
                     rows, n = data.late_delta()
                     return self.send(dict(rows=rows, late_rows=n))
                 if p == '/late-count':
                     return self.send(dict(late_rows=data.rows('SELECT count(*) FROM late')[0][0]))
                 if p == '/land':
-                    data.landed = True
-                    data.land_at = time.time() * 1000
+                    data.land_file()
                     for ev in data.listeners:
                         ev.set()
                     data.listeners.clear()
-                    return self.send(dict(at=data.land_at))
+                    return self.send(dict(ok=True))
                 if p == '/restore':
-                    data.landed = False
+                    data.restore_file()
                     return self.send(dict(ok=True))
                 self.send_error(404)
             except Exception as e:  # the page shows it; a refused move is a result too

@@ -11,10 +11,13 @@ import argparse
 import csv
 import datetime
 import json
+import math
+import statistics
 import sys
 from pathlib import Path
 
 ROWS = Path(__file__).resolve().parent.parent / 'rows'
+REPS = 5
 ENGINE = {'tableau': 'tableau-desktop-log', 'pbi': 'pbi-desktop-trace'}
 HOW = {
     'tableau': {
@@ -52,25 +55,41 @@ def rows(tool, scale, doc, at, load_ms=None, extra=''):
     b = budgets()
     out = []
     for m, r in doc['moves'].items():
-        med, best, agree = r.get('median_ms'), r.get('best_ms'), r.get('agree')
+        runs = r.get('runs', [])
+        valid_ms = [x['ms'] for x in runs
+                    if isinstance(x.get('ms'), (int, float)) and not isinstance(x.get('ms'), bool)
+                    and math.isfinite(x['ms']) and x['ms'] > 0]
+        if len(valid_ms) == len(runs) and runs:
+            best = min(valid_ms)
+            med = statistics.median(valid_ms)
+        elif not runs:
+            best, med = None, None
+        else:
+            best = min(valid_ms) if valid_ms else None
+            med = statistics.median(valid_ms) if valid_ms else None
+        n_ok = sum(1 for x in runs if x.get('agree'))
+        agree = (len(runs) == REPS and len(valid_ms) == REPS
+                 and n_ok == REPS and bool(r.get('agree', True)))
         why = []
+        if len(runs) != REPS:
+            why.append(f'incomplete reps ({len(runs)}/{REPS})')
         if med is None:
             why.append('no run showed the answer in time')
         else:
+            if len(valid_ms) < len(runs):
+                why.append(f'timed out on {len(runs) - len(valid_ms)}/{len(runs)} runs')
             if med > 10 * b[m]:
                 why.append(f'median over 10x the {b[m]} ms budget')
             if med > 30000:
                 why.append('median over 30 s')
-        if not agree:
+        if not agree and (n_ok < len(runs) or not r.get('agree', True)):
             why.append('an answer disagreed with DuckDB')
-        runs = r.get('runs', [])
-        n_ok = sum(1 for x in runs if x.get('agree'))
         note = (f'gearwell-bonkers source=ui posted window messages, no cursor movement; {HOW[tool][m]}; '
                 f'{n_ok}/{len(runs)} runs agree with DuckDB; '
                 + ('UNUSABLE: ' + ', '.join(why) if why else 'usable') + (f'; {extra}' if extra else ''))
         if m == 'I7':
             steps = [s for x in runs for s in x.get('steps', [])]
-            note += '; per-day step ms ' + ' '.join(f"{s['day']}:{s['ms']}" for s in steps[:8])
+            note += '; per-day step ms ' + ' '.join(f"{s['day']}:{s['ms']}" for s in steps[:10])
         out.append([at, 'beast', scale, m, ENGINE[tool], '', load_ms if load_ms is not None else '',
                     '' if best is None else round(best, 1), '' if med is None else round(med, 1),
                     'yes' if agree else 'no', '', note])

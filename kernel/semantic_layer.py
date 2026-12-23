@@ -2992,21 +2992,29 @@ def _attr_readable(conn, entity, attr, audience):
 
 
 def _links_as_of(conn, entity, known_at):
-    """Links into or out of `entity` as known at `known_at` (same shape as k.why(), respecting the knowledge clock)."""
+    """Links into or out of `entity` as known at `known_at` (same authoritative selection and shape as k.why())."""
     return conn.execute(
-        "SELECT edge, from_entity, kind, to_entity, rule, approval, origin FROM ("
-        " SELECT entity AS edge,"
-        "  MAX(CASE WHEN attr='from' THEN value END) AS from_entity,"
-        "  MAX(CASE WHEN attr='kind' THEN value END) AS kind,"
-        "  MAX(CASE WHEN attr='to' THEN value END) AS to_entity,"
-        "  MAX(CASE WHEN attr='rule' THEN value END) AS rule,"
-        "  CASE WHEN SUM(approval <> 'approved') = 0 THEN 'approved'"
-        "       WHEN SUM(approval = 'rejected') > 0 THEN 'rejected' ELSE 'proposed' END AS approval,"
-        "  MAX(origin) AS origin"
-        " FROM store WHERE entity GLOB 'edge:*' AND learned_at <= ? AND (superseded_at IS NULL OR superseded_at > ?)"
-        " AND approval <> 'rejected' GROUP BY entity"
-        ") WHERE from_entity = ? OR to_entity = ? ORDER BY edge",
-        (known_at, known_at, entity, entity)).fetchall()
+        "WITH cur AS ("
+        " SELECT * FROM store WHERE entity GLOB 'edge:*' AND learned_at <= :k"
+        " AND (superseded_at IS NULL OR superseded_at > :k)"
+        "), auth AS ("
+        " SELECT * FROM cur c WHERE NOT EXISTS (SELECT 1 FROM cur o WHERE o.entity = c.entity AND o.attr = c.attr"
+        "  AND o.stmt_id <> c.stmt_id AND ((o.approval = 'approved') > (c.approval = 'approved')"
+        "   OR ((o.approval = 'approved') = (c.approval = 'approved') AND (IFNULL(o.valid_from, '') > IFNULL(c.valid_from, '')"
+        "    OR (IFNULL(o.valid_from, '') = IFNULL(c.valid_from, '') AND o.stmt_id > c.stmt_id)))))"
+        ")"
+        " SELECT edge, from_entity, kind, to_entity, rule, approval, origin FROM ("
+        "  SELECT entity AS edge,"
+        "   MAX(CASE WHEN attr='from' THEN value END) AS from_entity,"
+        "   MAX(CASE WHEN attr='kind' THEN value END) AS kind,"
+        "   MAX(CASE WHEN attr='to' THEN value END) AS to_entity,"
+        "   MAX(CASE WHEN attr='rule' THEN value END) AS rule,"
+        "   CASE WHEN SUM(approval <> 'approved') = 0 THEN 'approved'"
+        "        WHEN SUM(approval = 'rejected') > 0 THEN 'rejected' ELSE 'proposed' END AS approval,"
+        "   MAX(origin) AS origin"
+        "  FROM auth GROUP BY entity"
+        " ) WHERE from_entity = :e OR to_entity = :e ORDER BY edge",
+        {"k": known_at, "e": entity}).fetchall()
 
 
 def _entity_readable(conn, entity, rows, audience):

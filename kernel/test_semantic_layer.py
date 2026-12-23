@@ -1411,6 +1411,24 @@ def t36_c78_f6_explanation_audience_time():
           and any(h["released_by"] == "FUTURE_STEWARD" for h in tr_now["holds"])
           and any(l["rule"] == "FUTURE_LINK_2099" for l in tr_now["links"]))
 
+    # F6c: _links_as_of applies authoritative selection (approval, valid_from, stmt_id) before pivoting, matching k.why()
+    sl.admit_rows(conn, "f6-auth-link", [
+        ("edge:datecheck", "from", "member:P008"), ("edge:datecheck", "kind", "local.sem.related"),
+        ("edge:datecheck", "to", "member:P009"),
+        ("edge:datecheck", "rule", "Z-old", "2020-01-01", "2020-12-31"),
+        ("edge:datecheck", "rule", "A-new", "2021-01-01", "2021-12-31"),
+    ], "2099-08-01T00:00:00Z")
+    why_links = [dict(zip(("edge", "from", "kind", "to", "rule", "approval", "origin"), r))
+                 for r in k.why(conn, "member:P008")]
+    tr_latest = sl.trace(conn, "member:P008", "plan_code")
+    tr_before = sl.trace(conn, "member:P008", "plan_code", known_at="2099-07-15T00:00:00Z")
+    dc_why = [l for l in why_links if l["edge"] == "edge:datecheck"]
+    dc_tr = [l for l in tr_latest["links"] if l["edge"] == "edge:datecheck"]
+    check("C78 F6c: trace() latest links match k.why() authoritative selection (A-new over Z-old)",
+          tr_latest["links"] == why_links and len(dc_why) == 1 and dc_tr[0]["rule"] == "A-new")
+    check("C78 F6c control: earlier cutoff still excludes post-cutoff edge:datecheck",
+          not any(l["edge"] == "edge:datecheck" for l in tr_before["links"]))
+
 
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]

@@ -108,7 +108,7 @@ def literal(row, key="", scope=""):
 
 # ---------------------------------------------------------------------------------------------------- Python
 HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
-           dl._both, dl._any_of, dl._held2, dl.whole_field, dl.is_empty, dl.add_up, dl.same_value, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
+           dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.whole_field, dl.is_empty, dl.add_up, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
 
 
 def _groups_by(xs, key):
@@ -363,6 +363,19 @@ def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=No
             if _uses_list_word(T, program, scope):
                 raise tbl_err
             raise row_err
+
+
+def load_sql(conn, T, program, scope, table):
+    """Bind a row recipe to declared names and order the scan by its primary key."""
+    columns = conn.execute("PRAGMA table_xinfo(%s)" % _q(table)).fetchall()
+    keys = [r[1] for r in sorted(columns, key=lambda r: r[5]) if r[5]]
+    sql, fields = _compile_row_sql(T, program, scope, table, keys=keys)
+    names = [r[1] for r in columns]
+    for name in fields:
+        mismatch = dl.field_spelling(names, name)
+        if mismatch is not None:
+            return mismatch
+    return sql
 
 
 def to_sql(T, program, scope, table, *, order_col=None, schema=None):
@@ -724,7 +737,7 @@ def _to_row_sql(T, program, scope, table, order_col=None, schema=None):
     return _compile_row_sql(T, program, scope, table, order_col=order_col, schema=schema)[0]
 
 
-def _compile_row_sql(T, program, scope, table, order_col=None, schema=None):
+def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, keys=None):
     """One SELECT that works out `program` for every row of `table`, plus exact source field names, or NoSQL."""
     p = T.program(program, scope)
     takes = p["takes"].split("|")
@@ -747,7 +760,7 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None):
         check = ", ".join("NULL AS " + name for name in aliases)
         source += " WHERE NOT EXISTS (SELECT 1 FROM %s JOIN (SELECT %s) USING (%s) WHERE 0)" % (
             tref, check, ", ".join(aliases))
-    if not layers and layers.inputs:
+    if not layers and layers.inputs and keys is None:
         # A direct field read has no intermediate SELECT to bind an input alias.
         expr, _held, reason, _eager = _sql_value(T, tpl, reasons, program, scope, p["gives"], takes[0])
     # A consumer such as NOT can turn a rejected date into a real answer.
@@ -759,14 +772,16 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None):
     # Each worked-out step is a column of its own layer, read by name from the layers above it, so a template that
     # repeats its inputs (the overflow guards) repeats a column name, not the whole expression under it. Inlining
     # grew the SQL about 6x per doubling of a program (B35 BP1: 871 bytes to 2.5 MB at k=16).
-    if not layers:
+    if not layers and keys is None:
         order_by = (" ORDER BY src.%s" % _q(order_col)) if order_col is not None else ""
         return "SELECT %s FROM %s%s" % (columns, source, order_by), fields
     # MATERIALIZED keeps SQLite from folding the layers back into one expression, which would work each step out
     # again wherever it is read (the same exponential cost, moved from the text to the run).
     # SQLite silently renames duplicate output columns. Project only the inputs we read,
     # under private aliases, so even a source field called "derpish v0" cannot shadow a step.
-    ord_expr = ("src.%s" % _q(order_col)) if order_col is not None else "src.rowid"
+    # A scan ordinal is local to this query, even on a view or WITHOUT ROWID table.
+    order = "ORDER BY " + ", ".join("src." + _q(k) for k in keys) if keys else ""
+    ord_expr = ("src.%s" % _q(order_col)) if order_col is not None else "ROW_NUMBER() OVER (%s)" % order
     inputs = ["%s AS rowid" % ord_expr] + [
         "src.%s AS %s" % (_q(name), _q(alias)) for name, alias in layers.inputs.items()]
     prefix = "derpish l" if not table.lower().startswith("derpish l") else "_derpish l"
@@ -784,7 +799,7 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None):
             extra += ", %s AS %s" % (eager, _q(_STEP % ("e", i)))
         ctes.append('%s AS MATERIALIZED (SELECT src.*, %s AS %s%s FROM %s AS src)'
                     % (layer(i + 1), value, _q(_STEP % ("v", i)), extra, layer(i)))
-    order_by = " ORDER BY src.rowid" if order_col is not None else ""
+    order_by = " ORDER BY src.rowid" if order_col is not None or keys is not None else ""
     return 'WITH %s SELECT %s FROM %s AS src%s' % (", ".join(ctes), columns, layer(len(layers)), order_by), fields
 
 
@@ -1057,7 +1072,9 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers):
         # The last slot is the computed value. Reuse its calendar check.
         r_expr = fill(reasons[word], parts + [val])
         causes_r.append(r_expr)
-        if word == "read date":
+        if word in ("read date", "ending of"):
+            if word == "ending of":
+                val = "(CASE WHEN %s IS NULL THEN %s END)" % (r_expr, val)
             causes_e.append(r_expr)
     r_col = _sql_coalesce(causes_r)
     e_col = _sql_coalesce(causes_e)

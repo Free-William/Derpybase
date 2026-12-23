@@ -1,0 +1,13 @@
+field,role,source,attr,folder
+claimants,key,claim,claim_member,Claims
+service_month,time,claim,from_date,Calendar
+paid_amount,measure,claim,paid,Dollars
+allowed_amount,measure,claim,allowed,Dollars
+stay_days,measure,claim,los_days,Utilization
+service,dim,claim,service,Service
+claim_type,dim,claim,claim_type,Service
+product,dim,member,product,Coverage
+sex,dim,member,sex,Coverage
+county_key,geo,member,county_key,Geography
+service_year,level,claim,from_date,Calendar
+birth_year,dim,member,birth_year,Coverage

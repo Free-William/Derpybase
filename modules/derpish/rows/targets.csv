@@ -18,9 +18,9 @@ count,python,len({1}),,
 group,python,"groups_by({1}, {2})",,
 count each,python,"{k: len(v) for k, v in {1}.items()}",,
 keys of,python,held_last({1}),,
-is one of,python,"(lambda x, xs: x if isinstance(x, Held) else xs if isinstance(xs, Held) else x in xs)({1}, {2})",,Python: preserve a held value or list after evaluating both inputs (C53)
+is one of,python,"one_of_values({1}, {2})",,Python: preserve holds and flag boolean/integer identity collisions (B35)
 is empty,python,is_empty({1}),,"Python: None and whitespace-only text are empty, Held travels (matching rows/lowering.csv C53), and non-text holds consistently (B35 sparse retention)"
-is,python,"(lambda a, b: a if isinstance(a, Held) else b if isinstance(b, Held) else a == b)({1}, {2})",,"Python: both sides are worked out first, as the interpreter does, so a bad input still raises; a held side travels; plain missing is a value (C55 eager is, Codex on BEAST)"
+is,python,"same_value({1}, {2})",,Python: preserve holds and flag boolean/integer identity collisions (B35)
 not,python,"(({1}) if isinstance(({1}), Held) else (not ({1})))",,Python: a held answer travels on as the interpreter does
 either,python,"(({1}) if isinstance(({1}), Held) else ({2}) if ({1}) else ({3}))",,Python: a held test travels on as the interpreter does
 share out,python,"share_out({1}, {2})",,

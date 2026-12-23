@@ -375,6 +375,30 @@ def _entity(stream, keys, rec, kind, seen=None, entity_id_mode=False):
     return "%s:h%s" % (kind, hashlib.sha256(blob.encode()).hexdigest()[:12])
 
 
+def _batch_id(stream_name, rows):
+    digest = hashlib.sha256(json.dumps([sorted(x.items()) for x in rows], default=str).encode()).hexdigest()[:12]
+    return "in:%s:%s" % (stream_name, digest)
+
+
+def _legacy_terms_match(conn, mapped_terms, legacy_rowid, legacy_learned_at):
+    """True when every mapped term attribute was already authoritative in the store before `legacy` ran."""
+    for term in mapped_terms:
+        row = conn.execute(
+            "SELECT a.value, a.learned_at, b.rowid "
+            "FROM authoritative a LEFT JOIN admitted_batches b ON b.batch_id = a.admitted_in "
+            "WHERE a.entity = ? AND a.attr = ?",
+            (term["entity"], term["attr"]),
+        ).fetchone()
+        if not row or row[0] != term["value"]:
+            return False
+        t_at, t_rowid = row[1], row[2]
+        if t_at > legacy_learned_at:
+            return False
+        if t_at == legacy_learned_at and (t_rowid is None or t_rowid >= legacy_rowid):
+            return False
+    return True
+
+
 def _prepare_stream(conn, stream, mapping, connector, pending_terms=None):
     """Validate one stream and build its staged rows without writing to the store.
     Returns either ("receipt", receipt_dict) for a no-op/skipped stream or ("stage", plan_dict) for admission."""
@@ -487,6 +511,7 @@ def _prepare_stream(conn, stream, mapping, connector, pending_terms=None):
     # so a re-import doesn't re-supersede its own terms
     known = ioc.dictionary(conn)
     term_updates = {}
+    mapped_terms = []
     for c, r in values.items():
         have = dict(known.get(r["attr"]) or {})
         if pending_terms and r["attr"] in pending_terms:
@@ -500,15 +525,19 @@ def _prepare_stream(conn, stream, mapping, connector, pending_terms=None):
                                 % (stream.name, c, r["attr"], ", ".join(sorted(old_dom - new_dom))))
         for attr in ("meaning", "type", "allowed", "blank_meaning"):
             v = r[attr]
-            if v and (have.get(attr) or "") != v:
-                staged.append({"source_row": "term:%s" % r["attr"], "entity": "term:%s" % r["attr"], "attr": attr,
-                               "value": v, "source": "mapping.csv %s.%s" % (stream.name, c), "origin": "supplied"})
+            if v:
+                term = {"source_row": "term:%s" % r["attr"], "entity": "term:%s" % r["attr"], "attr": attr,
+                        "value": v, "source": "mapping.csv %s.%s" % (stream.name, c), "origin": "supplied"}
+                mapped_terms.append(term)
+                if (have.get(attr) or "") != v:
+                    staged.append(term)
         if pending_terms is not None:
             merged = dict(have)
             for attr in ("meaning", "type", "allowed", "blank_meaning"):
                 if r[attr]:
                     merged[attr] = r[attr]
             term_updates[r["attr"]] = merged
+    term_count = len(staged)
     blank_keys, seen = [], {}
     for i, rec in enumerate(stream.rows):
         ent = _entity(stream, keys, rec, kind, seen, entity_id_mode=entity_id_mode)
@@ -526,8 +555,18 @@ def _prepare_stream(conn, stream, mapping, connector, pending_terms=None):
                             % (stream.name, len(blank_keys), ", ".join(map(str, blank_keys[:8]))))
     if pending_terms is not None:
         pending_terms.update(term_updates)
-    digest = hashlib.sha256(json.dumps([sorted(x.items()) for x in staged], default=str).encode()).hexdigest()[:12]
-    batch = "in:%s:%s" % (stream.name, digest)
+    # Identify the approved input independently of which terms this store already has.
+    # Stage only the delta, so unchanged definitions are never superseded on a new delivery.
+    batch = _batch_id(stream.name, mapped_terms + staged[term_count:])
+    if mapped_terms and not term_count:
+        # Earlier versions hashed facts alone when the dictionary was already populated.
+        # Prefer the full identity if both exist, and reuse the legacy ID only when every
+        # mapped term definition was already authoritative before that legacy batch ran.
+        legacy = _batch_id(stream.name, staged)
+        prior = conn.execute("SELECT rowid, learned_at FROM admitted_batches WHERE batch_id = ?", (legacy,)).fetchone()
+        if prior and not conn.execute("SELECT 1 FROM admitted_batches WHERE batch_id = ?", (batch,)).fetchone():
+            if _legacy_terms_match(conn, mapped_terms, prior[0], prior[1]):
+                batch = legacy
     return ("stage", {"stream": stream, "kind": kind, "batch": batch, "connector": connector,
                       "keys": keys, "staged": staged, "left_out": left_out})
 

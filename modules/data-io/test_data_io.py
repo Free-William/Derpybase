@@ -843,6 +843,186 @@ class BringIn(Base):
         again = bring_in.load(src, mpath, self.store_path, "2026-12-02T00:00:00Z")
         self.assertGreater(first[0]["admitted"], 0)
         self.assertEqual(again[0]["admitted"], 0)
+        self.assertEqual(first[0]["batch"], again[0]["batch"])
+        conn = ioc.open_store(self.store_path)
+        try:
+            self.assertEqual(conn.execute("SELECT count(*) FROM admitted_batches").fetchone()[0], 1)
+        finally:
+            conn.close()
+
+    def test_retry_keeps_one_hold_does_not_reverse_correction_and_repairs_logs(self):
+        src = self.csv_source("id,amt,category\n1,10,X\n")
+        mp = os.path.join(self.tmp, "mapping.csv")
+        ioc.append_mapping(mp, bring_in.plan(readers.open_source(src)[1]))
+        bring_in.approve(mp, "fills.id", role="key")
+        bring_in.approve(mp, "fills.amt", type="decimal", meaning="Amount")
+        bring_in.approve(mp, "fills.category", type="code", meaning="Category", allowed="A|B")
+        first = bring_in.load(src, mp, self.store_path, "2026-12-01T00:00:00Z")[0]
+        retry = bring_in.load(src, mp, self.store_path, "2026-12-02T00:00:00Z")[0]
+        self.assertEqual(retry["batch"], first["batch"])
+        self.assertEqual((first["held"], retry["held"]), (1, 0))
+        self.csv_source("id,amt,category\n1,20,A\n")
+        changed = bring_in.load(src, mp, self.store_path, "2026-12-03T00:00:00Z")[0]
+        self.assertNotEqual(changed["batch"], first["batch"])
+        self.csv_source("id,amt,category\n1,10,X\n")
+        replay = bring_in.load(src, mp, self.store_path, "2026-12-04T00:00:00Z")[0]
+        self.assertEqual(replay["batch"], first["batch"])
+        conn = ioc.open_store(self.store_path)
+        try:
+            self.assertEqual(conn.execute("SELECT count(*) FROM admitted_batches").fetchone()[0], 2)
+            self.assertEqual(conn.execute("SELECT count(*) FROM holds").fetchone()[0], 1)
+            self.assertEqual(conn.execute("SELECT value FROM current WHERE attr='amt'").fetchall(), [("20",)])
+            self.assertEqual(conn.execute("SELECT value FROM current WHERE attr='category'").fetchall(), [("A",)])
+        finally:
+            conn.close()
+
+        # Post-commit delivery log or receipt write failure followed by repair and retry preserves original batch ID
+        for block_name in ("deliveries.csv", "receipt-fills.json"):
+            with self.subTest(block=block_name):
+                sub = os.path.join(self.tmp, "repair_" + block_name.replace(".", "_"))
+                os.makedirs(sub)
+                s_src = write(os.path.join(sub, "fills.csv"), "id,amt\n1,10\n")
+                s_mp = os.path.join(sub, "mapping.csv")
+                s_db = os.path.join(sub, "store.db")
+                ioc.append_mapping(s_mp, bring_in.plan(readers.open_source(s_src)[1]))
+                bring_in.approve(s_mp, "fills.id", role="key")
+                bring_in.approve(s_mp, "fills.amt", type="decimal", meaning="Amount")
+                blocker = os.path.join(sub, block_name)
+                os.mkdir(blocker)
+                with self.assertRaisesRegex(ioc.IORefused, "already committed: fills"):
+                    bring_in.load(s_src, s_mp, s_db, "2026-12-01T00:00:00Z", out_dir=sub)
+                os.rmdir(blocker)
+                repaired = bring_in.load(s_src, s_mp, s_db, "2026-12-02T00:00:00Z", out_dir=sub)[0]
+                conn = ioc.open_store(s_db)
+                try:
+                    ids = [r[0] for r in conn.execute("SELECT batch_id FROM admitted_batches")]
+                finally:
+                    conn.close()
+                self.assertEqual(ids, [repaired["batch"]])
+                deliveries = bring_in.read_deliveries(s_mp)
+                self.assertEqual([d["batch"] for d in deliveries], [repaired["batch"]])
+                with open(os.path.join(sub, "receipt-fills.json"), encoding="utf-8") as f:
+                    self.assertEqual(json.load(f)["batch"], repaired["batch"])
+
+    def test_retry_legacy_facts_only_recognition_and_term_change_guards(self):
+        # 1. Valid legacy facts-only batch (same timestamp and later timestamp) is recognized; full ID wins if both exist
+        for same_ts in (False, True):
+            with self.subTest(case="valid_legacy", same_ts=same_ts):
+                sub = os.path.join(self.tmp, "leg_ok_%s" % same_ts)
+                os.makedirs(sub)
+                src = write(os.path.join(sub, "fills.csv"), "id,amt\n0,5\n")
+                mp = os.path.join(sub, "mapping.csv")
+                db = os.path.join(sub, "store.db")
+                ioc.append_mapping(mp, bring_in.plan(readers.open_source(src)[1]))
+                bring_in.approve(mp, "fills.id", role="key")
+                bring_in.approve(mp, "fills.amt", type="decimal", meaning="Amount")
+                t0 = "2026-12-01T00:00:00Z"
+                t1 = t0 if same_ts else "2026-12-02T00:00:00Z"
+                bring_in.load(src, mp, db, t0)
+                write(src, "id,amt\n1,10\n")
+                used, streams = readers.open_source(src)
+                conn = ioc.open_store(db)
+                try:
+                    _, plan = bring_in._prepare_stream(conn, streams[0], ioc.read_mapping(mp), used[0])
+                    rows = plan["staged"]
+                    self.assertFalse(any(r["entity"].startswith("term:") for r in rows))
+                    legacy = bring_in._batch_id("fills", rows)
+                    full = plan["batch"]
+                    self.assertNotEqual(legacy, full)
+                    k.stage(conn, legacy, rows)
+                    k.admit(conn, legacy, t1)
+                finally:
+                    conn.close()
+                retry = bring_in.load(src, mp, db, "2026-12-03T00:00:00Z")[0]
+                self.assertEqual((retry["batch"], retry["admitted"]), (legacy, 0))
+                # If both full and legacy exist in admitted_batches, prefer the full batch ID
+                conn = ioc.open_store(db)
+                try:
+                    k.stage(conn, full, rows)
+                    k.admit(conn, full, "2026-12-04T00:00:00Z")
+                finally:
+                    conn.close()
+                retry2 = bring_in.load(src, mp, db, "2026-12-05T00:00:00Z")[0]
+                self.assertEqual((retry2["batch"], retry2["admitted"]), (full, 0))
+
+        # 2. Term widened AFTER a legacy facts-only batch (later or same timestamp) must NOT alias to legacy
+        for same_ts in (False, True):
+            with self.subTest(case="term_widened_after_legacy", same_ts=same_ts):
+                sub = os.path.join(self.tmp, "leg_widen_%s" % same_ts)
+                os.makedirs(sub)
+                src = write(os.path.join(sub, "fills.csv"), "id,cat\n0,A\n")
+                mp = os.path.join(sub, "mapping.csv")
+                db = os.path.join(sub, "store.db")
+                ioc.append_mapping(mp, bring_in.plan(readers.open_source(src)[1]))
+                bring_in.approve(mp, "fills.id", role="key")
+                bring_in.approve(mp, "fills.cat", type="code", meaning="Category", allowed="A|B")
+                t0 = "2026-12-01T00:00:00Z"
+                t_leg = t0 if same_ts else "2026-12-02T00:00:00Z"
+                t_widen = t0 if same_ts else "2026-12-03T00:00:00Z"
+                bring_in.load(src, mp, db, t0)
+                write(src, "id,cat\n1,X\n")
+                used, streams = readers.open_source(src)
+                conn = ioc.open_store(db)
+                try:
+                    _, plan = bring_in._prepare_stream(conn, streams[0], ioc.read_mapping(mp), used[0])
+                    rows = plan["staged"]
+                    legacy = bring_in._batch_id("fills", rows)
+                    k.stage(conn, legacy, rows)
+                    res = k.admit(conn, legacy, t_leg)
+                    self.assertEqual((res["admitted"], res["held"]), (0, 1))
+                finally:
+                    conn.close()
+                # Widen domain via another delivery, then retry 1,X with the widened mapping
+                bring_in.approve(mp, "fills.cat", allowed="A|B|X")
+                write(src, "id,cat\n2,X\n")
+                bring_in.load(src, mp, db, t_widen)
+                write(src, "id,cat\n1,X\n")
+                reloaded = bring_in.load(src, mp, db, "2026-12-04T00:00:00Z")[0]
+                self.assertNotEqual(reloaded["batch"], legacy)
+                self.assertEqual((reloaded["admitted"], reloaded["held"]), (1, 0))
+                conn = ioc.open_store(db)
+                try:
+                    self.assertEqual(conn.execute("SELECT value FROM current WHERE entity='fills:1' AND attr='cat'").fetchall(), [("X",)])
+                finally:
+                    conn.close()
+
+        # 3. Multi-stream pending_terms widening in stream 1 must NOT let stream 2 alias to its legacy held batch
+        sub = os.path.join(self.tmp, "leg_multistream")
+        folder = os.path.join(sub, "in")
+        os.makedirs(folder)
+        fa = write(os.path.join(folder, "a.csv"), "id,cat\n0,A\n")
+        fb = write(os.path.join(folder, "b.csv"), "id,cat\n0,A\n")
+        mp = os.path.join(sub, "mapping.csv")
+        db = os.path.join(sub, "store.db")
+        ioc.append_mapping(mp, bring_in.plan(readers.open_source(folder)[1]))
+        bring_in.approve(mp, "a.id", role="key")
+        bring_in.approve(mp, "a.cat", attr="cat", type="code", meaning="Category", allowed="A|B")
+        bring_in.approve(mp, "b.id", role="key")
+        bring_in.approve(mp, "b.cat", attr="cat", type="code", meaning="Category", allowed="A|B")
+        bring_in.load(fa, mp, db, "2026-12-01T00:00:00Z")
+        write(fb, "id,cat\n1,X\n")
+        used_b, streams_b = readers.open_source(fb)
+        conn = ioc.open_store(db)
+        try:
+            _, plan_b = bring_in._prepare_stream(conn, streams_b[0], ioc.read_mapping(mp), used_b[0])
+            rows_b = plan_b["staged"]
+            legacy_b = bring_in._batch_id("b", rows_b)
+            k.stage(conn, legacy_b, rows_b)
+            res_b = k.admit(conn, legacy_b, "2026-12-02T00:00:00Z")
+            self.assertEqual((res_b["admitted"], res_b["held"]), (0, 1))
+        finally:
+            conn.close()
+        bring_in.approve(mp, "a.cat", allowed="A|B|X")
+        bring_in.approve(mp, "b.cat", allowed="A|B|X")
+        write(fa, "id,cat\n2,X\n")
+        recs = {r["stream"]: r for r in bring_in.load(folder, mp, db, "2026-12-03T00:00:00Z")}
+        self.assertNotEqual(recs["b"]["batch"], legacy_b)
+        self.assertEqual((recs["b"]["admitted"], recs["b"]["held"]), (1, 0))
+        conn = ioc.open_store(db)
+        try:
+            self.assertEqual(conn.execute("SELECT value FROM current WHERE entity='b:1' AND attr='cat'").fetchall(), [("X",)])
+        finally:
+            conn.close()
 
     def test_new_code_and_blank_are_held_not_dropped(self):
         src = self.csv_source()

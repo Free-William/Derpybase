@@ -19,7 +19,7 @@ bring_in.py,    if blank_keys:,    if False:,"plan, approve, load: if blank_keys
 bring_in.py,"                elif term and term[""type""] == ktype:\n                    # same name",                elif False:\n                    # same name,"plan, approve, load: elif term and term[""type""] == ktype: # same name"
 bring_in.py,"            if old and old[""status""] in (""approved"", ""rejected"")","            if False and old and old[""status""] in (""approved"", ""rejected"")","plan, approve, load: if old and old[""status""] in (""approved"", ""rejected"")"
 bring_in.py,            if best != kind and hit and hit * 2 >= len(ids):,            if False:,"plan, approve, load: if best != kind and hit and hit * 2 >= len(ids):"
-bring_in.py,"            if v and (have.get(attr) or """") != v:",            if v:,"plan, approve, load: if v and (have.get(attr) or """") != v:"
+bring_in.py,"                if (have.get(attr) or """") != v:",                if True:,"plan, approve, load: if (have.get(attr) or """") != v:"
 send_out.py,                if f not in flags:\n                    flags.append(f),                pass,send out: if f not in flags: flags.append(f)
 send_out.py,    if approved_only:,    if False:,send out: if approved_only:
 send_out.py,        ok = ok and match is not False,        ok = True,send out: ok = ok and match is not False
@@ -179,3 +179,10 @@ bring_in.py,"    rd = csv.DictReader(f, strict=True)","    rd = csv.DictReader(f
 bring_in.py,"    if len(set(fields)) != len(fields):","    if False:","B35 delivery log: duplicate column headings in deliveries.csv must be refused"
 bring_in.py,"        if None in row or None in row.values():","        if False:","B35 delivery log: short or surplus-field rows in deliveries.csv must be refused"
 io_core.py,"        if needs_separator:\n            f.write(""\\n"")","        if False:\n            f.write(""\\n"")","B35 delivery log: append_mapping must insert missing line boundary before appending"
+bring_in.py,"    batch = _batch_id(stream.name, mapped_terms + staged[term_count:])","    batch = _batch_id(stream.name, staged)","B35 retry identity: batch digest must hash complete mapped terms plus facts rather than only staged delta"
+bring_in.py,"    if mapped_terms and not term_count:","    if False:","B35 retry identity: valid legacy facts-only batches must be recognized on retry"
+bring_in.py,"        if prior and not conn.execute(""SELECT 1 FROM admitted_batches WHERE batch_id = ?"", (batch,)).fetchone():","        if prior:","B35 retry identity: full batch ID must win over legacy facts-only ID when both exist"
+bring_in.py,"            if _legacy_terms_match(conn, mapped_terms, prior[0], prior[1]):\n                batch = legacy","            batch = legacy","B35 retry identity: legacy facts-only fallback must verify mapped terms matched store before legacy ran"
+bring_in.py,"        if not row or row[0] != term[""value""]:\n            return False","        if False:\n            return False","B35 retry identity: legacy fallback must reject pending multi-stream term values absent from store"
+bring_in.py,"        if t_at > legacy_learned_at:\n            return False","        if False:\n            return False","B35 retry identity: legacy fallback must reject terms updated at a later timestamp than legacy"
+bring_in.py,"        if t_at == legacy_learned_at and (t_rowid is None or t_rowid >= legacy_rowid):\n            return False","        if False:\n            return False","B35 retry identity: legacy fallback must reject terms updated after legacy within the same timestamp"

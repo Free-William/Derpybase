@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Verification suite for the four B35 Derpish asks (2026-12-22):
+"""Verification suite for the B35 Derpish asks (2026-12-22 / 2026-12-23):
   1. line up: ordered concatenation for lists of rows (b35-batches)
   2. day field: non-raising date field reader with 4-way Python/SQL parity (b35-circulation)
-  3. packs/library-circulation: per-loan date isolation + chronology across 150 permutations
+  3. packs/library-circulation: per-loan date isolation, due-before-checkout guard, and chronology across 300 permutations + SQLite scan-due probes
   4. packs/service-hours: newest of + group/look up/count different across 259 histories + invalid probes
   5. packs/total-carry: final-sum whole-number carry-forward check + paged receipt batches
+  6. packs/bi: exact checked-fraction pooled mean (site pooled means) with whole-number input guards
 """
 import datetime as dt
 import itertools
@@ -192,6 +193,11 @@ def test_day_field_4way():
 def test_library_circulation():
     lang = d.Language(packs=["library-circulation"])
     scope = "business/library circulation"
+    for name in (
+        "scan loan", "scan kind", "scan is out", "scan is back", "scan day",
+        "scan due", "scan visible", "loan status", "circulation report",
+    ):
+        assert not d.round_trip(lang, name, scope), (name, d.round_trip(lang, name, scope))
     fns = engines(lang, "circulation report", scope, "rows")
 
     def ev(loan, kind, day, due=""):
@@ -229,7 +235,33 @@ def test_library_circulation():
             total += 1
     assert total == 150, total
 
-    # Additional adversarial edge cases beyond Codex's 9 fixtures
+    # Due-before-checkout matrix (b35-due-order): 5 due variants x (outstanding [6] + returned [24]) = 150 orders
+    due_matrix = [
+        ("2024-02-28", d.Held("due before checkout", "cannot judge"), d.Held("due before checkout", "cannot judge")),
+        ("2024-02-29", "late", "closed"),
+        ("2024-03-01", "open", "closed"),
+        ("2024-02-30", d.Held("due '2024-02-30' is not a day written iso", "cannot judge"),
+         d.Held("due '2024-02-30' is not a day written iso", "cannot judge")),
+        ("", d.Held("due is blank", "missing"), d.Held("due is blank", "missing")),
+    ]
+    due_orders = 0
+    for due_val, want_out, want_ret in due_matrix:
+        for returned, want_b in ((False, want_out), (True, want_ret)):
+            events = [a, b, dict(x, due=due_val)] + ([y] if returned else [])
+            want = {"A": "closed", "B": want_b}
+            for perm in itertools.permutations(events):
+                rows = list(perm)
+                for i, fn in enumerate(fns):
+                    got = fn(rows)
+                    if i < 2:
+                        assert got == want, (due_val, returned, i, rows, got, want)
+                    else:
+                        assert norm(got) == norm(want), (due_val, returned, i, rows, got, want)
+                due_orders += 1
+    assert due_orders == 150, due_orders
+
+    # Additional adversarial edge cases beyond the 300 permutation orders
+    due_early_hold = d.Held("due before checkout", "cannot judge")
     extra = [
         ("empty", [], {}),
         ("bad_due_isolated", [a, b, dict(x, due="2024-02-30")],
@@ -240,12 +272,49 @@ def test_library_circulation():
          {"A": "closed", "B": d.Held("conflicting checkout dates", "disagree")}),
         ("future_only_loan", [a, b, ev("C", "out", "03-02", "03-05")],
          {"A": "closed", "C": "future"}),
+        ("due_early_retry", [a, b, dict(x, due="2024-02-28"), dict(x, due="2024-02-28")],
+         {"A": "closed", "B": due_early_hold}),
+        ("due_early_future_return", [a, b, dict(x, due="2024-02-28"), z],
+         {"A": "closed", "B": due_early_hold}),
+        ("due_early_and_early_back", [a, b, dict(x, due="2024-02-28"), dict(y, day="2024-02-27")],
+         {"A": "closed", "B": due_early_hold}),
+        ("due_early_conflicting_issue_outer_wins",
+         [a, b, dict(x, due="2024-02-28"), dict(x, day="2024-02-28", due="2024-02-28")],
+         {"A": "closed", "B": d.Held("conflicting checkout dates", "disagree")}),
+        ("due_early_conflicting_due_outer_wins",
+         [a, b, dict(x, due="2024-02-28"), dict(x, due="2024-03-01")],
+         {"A": "closed", "B": d.Held("conflicting due dates", "disagree")}),
+        ("due_early_future_only_loan_outer_wins", [a, b, ev("C", "out", "03-02", "03-01")],
+         {"A": "closed", "C": "future"}),
     ]
     for name, rows, want in extra:
         for i, fn in enumerate(fns):
             got = fn(rows)
             assert norm(got) == norm(want), (name, i, got, want)
-    print(f"ok  library-circulation passed all {total} permutations + {len(extra)} adversarial edge cases in 3 engines")
+
+    # Scalar scan due 4-way Python vs SQLite parity including NBSP and tab/newline whitespace
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE scans (due)")
+    due_fns = engines(lang, "scan due", scope, "row")
+    due_sql = cp.to_sql(lang, "scan due", scope, "scans")
+    due_probes = [
+        "2024-02-28", "2024-02-29", "2024-03-01", "2024-02-30", "",
+        "\u00a02024-02-29\u00a0", "\t2024-02-29\n",
+    ]
+    for v in due_probes:
+        con.execute("DELETE FROM scans")
+        con.execute("INSERT INTO scans VALUES (?)", (v,))
+        sa, sr = con.execute(due_sql).fetchone()
+        vals = [norm(fn({"due": v})) for fn in due_fns]
+        assert vals[0] == vals[1] == vals[2], (v, vals)
+        if vals[0][0] == "date":
+            assert sa == vals[0][1] and sr is None, (v, vals[0], sa, sr)
+        else:
+            assert sa is None and sr == vals[0][2], (v, vals[0], sa, sr)
+    print(
+        f"ok  library-circulation passed {total}+{due_orders} permutations, "
+        f"{len(extra)} adversarial cases, and {len(due_probes)} SQLite scan due probes in 3/4 engines"
+    )
 
 
 def test_service_hours():

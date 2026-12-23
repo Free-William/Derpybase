@@ -40,14 +40,17 @@ loan status,business/library circulation,27,issued,first of,out days
 loan status,business/library circulation,28,early,is before,earliest|issued
 loan status,business/library circulation,29,early hold,unsure as,"""cannot judge""|""return before checkout"""
 loan status,business/library circulation,30,order state,either,early|early hold|base state
-loan status,business/library circulation,31,issue hold,unsure as,"""disagree""|""conflicting checkout dates"""
-loan status,business/library circulation,32,checked out,either,one issue|order state|issue hold
-loan status,business/library circulation,33,due hold,unsure as,"""disagree""|""conflicting due dates"""
-loan status,business/library circulation,34,checked due,either,one due|checked out|due hold
-loan status,business/library circulation,35,valid due,either,due ok|checked due|due check
-loan status,business/library circulation,36,orphan hold,unsure as,"""missing""|""return without checkout"""
-loan status,business/library circulation,37,with out,either,no out|orphan hold|valid due
-loan status,business/library circulation,38,after cut,either,"no seen|""future""|with out"
-loan status,business/library circulation,39,answer,either,days ok|after cut|day check
+loan status,business/library circulation,31,due early,is before,due|issued
+loan status,business/library circulation,32,due early hold,unsure as,"""cannot judge""|""due before checkout"""
+loan status,business/library circulation,33,due state,either,due early|due early hold|order state
+loan status,business/library circulation,34,issue hold,unsure as,"""disagree""|""conflicting checkout dates"""
+loan status,business/library circulation,35,checked out,either,one issue|due state|issue hold
+loan status,business/library circulation,36,due hold,unsure as,"""disagree""|""conflicting due dates"""
+loan status,business/library circulation,37,checked due,either,one due|checked out|due hold
+loan status,business/library circulation,38,valid due,either,due ok|checked due|due check
+loan status,business/library circulation,39,orphan hold,unsure as,"""missing""|""return without checkout"""
+loan status,business/library circulation,40,with out,either,no out|orphan hold|valid due
+loan status,business/library circulation,41,after cut,either,"no seen|""future""|with out"
+loan status,business/library circulation,42,answer,either,days ok|after cut|day check
 circulation report,business/library circulation,1,groups,group,rows|scan loan
 circulation report,business/library circulation,2,answer,each pile,groups|loan status

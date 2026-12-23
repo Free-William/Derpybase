@@ -2892,6 +2892,15 @@ def stitch(conn, req, record=True):
                                                                  " and ".join(fits), p), "sem_fields, sem_edges", "conformed dimensions")
                 return stop("refused: dimension doesn't conform")
             mapping[d] = fits[0]
+        # Check each part before building a subrequest. Two names can conform to one field.
+        filter_names = {}
+        for name in req["filters"]:
+            target = mapping[name]
+            if target in filter_names:
+                step("S1 conform", "held", "'%s' and '%s' filter the same field for %s. Use one filter per field." %
+                     (*sorted((filter_names[target], name)), p), "sem_fields", "one filter per field")
+                return stop("held: duplicate filter")
+            filter_names[target] = name
         parts[p] = mapping
     for p, mapping in parts.items():
         dup = _duplicate_alias(req["dimensions"], mapping)

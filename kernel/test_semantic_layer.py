@@ -359,6 +359,31 @@ def t17_polyglot_contracts_and_staleness():
           d["withheld"] > 0 and all("birth_date" not in v["related"]["member"]["attrs"] for v in d["doc"]["versions"]))
 
 
+def t18_stitched_filter_aliases():
+    conn, _ = fresh()
+
+    def ask(pairs):
+        return sl.plan(conn, dict(measures=["pmpm"], dimensions=["month"], filters=dict(pairs)), record=False)
+
+    for key, alias, value, other in [
+            ("month", "Month", "2024-01", "2025-01"),
+            ("month", "Month", "2025-01", "2025-01"),
+            ("month", "Month", {"op": "bad", "value": "2024-01"}, "2025-01"),
+            ("plan_code", sl.field(conn, "plan_code")["label"], "A", "B")]:
+        pair = [(key, value), (alias, other)]
+        answers = [ask(pair), ask(pair[::-1])]
+        check("stitched aliases held in either order %r" % pair,
+              all(r["status"] == "held: duplicate filter" and "rows" not in r
+                  and r["steps"][1]["joint"] == "S1 conform" for r in answers))
+        detail = answers[0]["steps"][1]["detail"]
+        check("same explanation names both filters %r" % pair,
+              detail == answers[1]["steps"][1]["detail"] and key in detail and alias in detail)
+    single = ask([("month", "2025-01")])
+    check("single month still groups and filters both parts",
+          single["rows"] == ask([("Month", "2025-01")])["rows"]
+          and len(single["rows"]) == 1 and single["rows"][0]["pmpm"] == 790.9)
+
+
 def t18_stitched_ratio():
     conn, _ = fresh()
     r = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month", "plan_code"]})

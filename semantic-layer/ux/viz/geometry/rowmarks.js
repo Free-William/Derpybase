@@ -6,6 +6,7 @@
 //   marks.csv        the mark: label, layout, the semantic needs it checks, its score, interactions, native support
 //   layers.csv       what it draws: a primitive per cell, per series or per neighbouring pair, channels as formulas
 //   needs.csv        each need's test and the refusal it says, in words
+//   checks.csv       code marks' semantic checks expressed as the same needs rows
 //   curves.csv       parametric curves (sigmoid, bezier, power, step... or any formula in t)
 //   ramps.csv        colour ramps: two stops and a curve
 //   primitives.csv   shape primitives: rect, circle, line, text, ribbon, arc
@@ -99,8 +100,8 @@
     linear: {params: 0, make: () => t => t},
     step: {params: 1, make: ([a]) => t => t < a ? 0 : 1},
     smoothstep: {params: 0, make: () => t => t * t * (3 - 2 * t)},
-    sigmoid: {params: 1, make: ([k]) => { const s = x => 1 / (1 + Math.exp(-k * (x - .5))), a = s(0), b = s(1); return t => (s(t) - a) / (b - a); }},
-    bezier: {params: 4, make: ([a, b, c, d]) => bezier(a, b, c, d)},
+    sigmoid: {params: 1, make: ([k]) => { if (!k) throw new Error('sigmoid steepness must be non-zero'); const s = x => 1 / (1 + Math.exp(-k * (x - .5))), a = s(0), b = s(1); return t => (s(t) - a) / (b - a); }},
+    bezier: {params: 4, make: ([a, b, c, d]) => { if (a < 0 || a > 1 || c < 0 || c > 1) throw new Error('bezier x1 and x2 must lie in 0..1'); return bezier(a, b, c, d); }},
     power: {params: 1, make: ([p]) => t => Math.pow(Math.max(0, t), p)},
     expr: {params: 'formula', make: ([f]) => { const c = G.compile(f, ['t']); return t => c({t}); }},
   };
@@ -112,12 +113,18 @@
     measures_min: (F, R, n) => R.y.length >= +n ? null : {},
     dims_eq: (F, R, n) => F.dims.length === +n ? null : {},
     dims_between: (F, R, n) => { const [a, b] = String(n).split('-').map(Number); return F.dims.length >= a && F.dims.length <= b ? null : {}; },
+    x_single: (F, R) => R.x && !Array.isArray(R.x) ? null : {},
+    x_any: (F, R) => R.x && (!Array.isArray(R.x) || R.x.length) ? null : {},
+    no_extra: (F, R) => !R.extra.length ? null : {d: R.extra.map(d => H().nameOf(F, d)).join(', '), dRaw: true},
+    no_split: (F, R) => !(R.color || R.extra.length || R.facet) ? null : {d: R.color || R.extra[0] || R.facet, x: R.x && !Array.isArray(R.x) ? R.x : null},
     x_ordered: (F, R) => R.x && !Array.isArray(R.x) && (H().isTime(F, R.x) || H().fld(F, R.x).order) ? null : {d: R.x && !Array.isArray(R.x) ? R.x : null},
     x_time: (F, R) => R.x && !Array.isArray(R.x) && H().isTime(F, R.x) ? null : {d: Array.isArray(R.x) ? R.x[0] : R.x},
     additive: (F, R) => { const m = R.y.find(m => !H().additive(F, m)); return m ? {m} : null; },
     not_cumulative: (F, R) => { const m = R.y.find(m => H().fld(F, m).cumulative); return m ? {m} : null; },
     no_negative: (F, R) => H().negIn(F, R.y) ? {} : null,
     no_multivalued: (F, R) => { const d = F.dims.find(d => H().fld(F, d).multivalued); return d ? {d} : null; },
+    no_multivalued_axis: (F, R) => { const d = H().multiIn(F, R); return d ? {d} : null; },
+    dims_none_or_time: F => F.dims.length === 0 || (F.dims.length === 1 && H().isTime(F, F.dims[0])) ? null : {},
     series_min: (F, R, n) => R.color && valuesOf(F, R.color).length >= +n ? null : {},
     row_level: F => F.rowsOf ? null : {},
     not_ratio: (F, R) => { const m = R.y.find(m => H().fld(F, m).ratio); return m ? {m} : null; },
@@ -125,12 +132,12 @@
 
   // ------------------------------------------------------------------ layouts: the names each layer may use
   const NAMES = {
-    common: ['v', 'i', 'n', 'label', 'series', 'color', 'xcolor', 'state', 'W', 'H', 'X0', 'X1', 'Y0', 'Y1'],
+    common: ['v', 'i', 'j', 'n', 'label', 'series', 'color', 'xcolor', 'state', 'W', 'H', 'X0', 'X1', 'Y0', 'Y1'],
     cart: ['x', 'y', 'y0', 'bw', 'step', 'rank', 'nseries'],
     polar: ['cx', 'cy', 'r', 'rmax', 'a0', 'a1', 'am'],
     pair: ['xa', 'ya', 'xb', 'yb', 'va', 'vb', 'ranka', 'rankb'],
   };
-  const namesFor = (layout, each, markVars) => [...NAMES.common, ...(layout.polar ? NAMES.polar : NAMES.cart), ...(each === 'pair' ? NAMES.pair : []), ...markVars];
+  const namesFor = (layout, each, markVars) => [...NAMES.common, ...(layout.polar ? NAMES.polar : NAMES.cart), ...(each === 'pair' && !layout.polar ? NAMES.pair : []), ...markVars];
 
   // ------------------------------------------------------------------ primitives: channels in, SVG out
   const r1 = x => Math.round(x * 10) / 10;
@@ -156,11 +163,16 @@
   const ATTACH = ['wire', 'css', 'rowdrag'];
 
   // ------------------------------------------------------------------ load: rows -> compiled marks (or a list of refusals)
+  const BAD_VARS = new Set(['__proto__', 'constructor', 'prototype']);
   G.load = function (src) {
     const T = {}; Object.keys(src).forEach(k => { T[k] = typeof src[k] === 'string' ? G.csv(src[k]) : src[k]; });
     const errs = [], need = (cond, msg) => { if (!cond) errs.push(msg); return cond; };
+    const uniq = (rows, key, file) => { const seen = new Set(); (rows || []).forEach(r => { const k = r[key]; if (!need(k && !seen.has(k), `${file}: duplicate or empty ${key} "${k}"`)) return; seen.add(k); }); };
     const by = (rows, key) => Object.fromEntries((rows || []).map(r => [r[key], r]));
-    const C = {curves: {}, ramps: {}, needs: by(T.needs, 'need'), layouts: {}, states: by(T.states, 'state'), prims: by(T.primitives, 'primitive'), inter: by(T.interactions, 'interaction'), marks: {}};
+    uniq(T.curves, 'curve', 'curves.csv'); uniq(T.ramps, 'ramp', 'ramps.csv'); uniq(T.needs, 'need', 'needs.csv');
+    uniq(T.states, 'state', 'states.csv'); uniq(T.primitives, 'primitive', 'primitives.csv'); uniq(T.interactions, 'interaction', 'interactions.csv');
+    uniq(T.layouts, 'layout', 'layouts.csv'); uniq(T.marks, 'mark', 'marks.csv'); uniq(T.checks, 'mark', 'checks.csv');
+    const C = {curves: {}, ramps: {}, needs: by(T.needs, 'need'), layouts: {}, states: by(T.states, 'state'), prims: by(T.primitives, 'primitive'), inter: by(T.interactions, 'interaction'), marks: {}, checks: {}};
     (T.curves || []).forEach(r => { const fam = G.FAMILIES[r.family]; if (!need(fam, `curves.csv ${r.curve}: unknown family "${r.family}" (${Object.keys(G.FAMILIES).join(', ')})`)) return;
       const ps = [r.p1, r.p2, r.p3, r.p4];
       if (fam.params !== 'formula' && !need(ps.slice(0, fam.params).every(x => x !== '' && isFinite(+x)), `curves.csv ${r.curve}: ${r.family} needs ${fam.params} number(s)`)) return;
@@ -176,6 +188,8 @@
     (T.interactions || []).forEach(r => need(ATTACH.includes(r.attaches), `interactions.csv ${r.interaction}: unknown attachment "${r.attaches}"`));
     (T.layouts || []).forEach(r => { if (need(['band', 'point'].includes(r.x) && ['linear', 'rank', 'sqrt'].includes(r.y), `layouts.csv ${r.layout}: x must be band|point and y linear|rank|sqrt`))
       C.layouts[r.layout] = {id: r.layout, x: r.x, y: r.y, polar: r.polar === '1', zero: r.zero === '1', height: +r.height || 0}; });
+    const markIds = new Set((T.marks || []).map(r => r.mark));
+    (T.layers || []).forEach(l => need(markIds.has(l.mark), `layers.csv ${l.mark} #${l.n}: unknown mark "${l.mark}"`));
     (T.marks || []).forEach(r => {
       const id = r.mark, L = C.layouts[r.layout];
       if (!need(/^[a-z][a-z0-9_]*$/.test(id), `marks.csv "${id}": ids are lower_snake`)) return;
@@ -184,7 +198,7 @@
       const needs = String(r.needs || '').split(/\s+/).filter(Boolean).map(s => { const [n, arg] = s.split(':'); need(C.needs[n], `marks.csv ${id}: unknown need "${n}"`); return {n, arg}; });
       const inter = String(r.interactions || '').split(/\s+/).filter(Boolean); inter.forEach(x => need(C.inter[x], `marks.csv ${id}: unknown interaction "${x}"`));
       const mvNames = [];
-      let vars = {}; try { const base = namesFor(L, 'cell', []); String(r.vars || '').split(';').map(x => x.trim()).filter(Boolean).forEach(kv => { const i = kv.indexOf('='); const k = kv.slice(0, i).trim(); vars[k] = G.compile(kv.slice(i + 1), base.concat(mvNames)); mvNames.push(k); }); } catch (e) { errs.push(`marks.csv ${id} vars: ${e.message}`); }
+      let vars = {}; try { const base = namesFor(L, 'cell', []); String(r.vars || '').split(';').map(x => x.trim()).filter(Boolean).forEach(kv => { const i = kv.indexOf('='); if (i < 1) throw new Error(`"${kv}" is not name=formula`); const k = kv.slice(0, i).trim(); if (!/^[A-Za-z_]\w*$/.test(k) || BAD_VARS.has(k)) throw new Error(`"${k}" is not a valid var name`); if (mvNames.includes(k)) throw new Error(`duplicate var "${k}"`); vars[k] = G.compile(kv.slice(i + 1), base.concat(mvNames)); mvNames.push(k); }); } catch (e) { errs.push(`marks.csv ${id} vars: ${e.message}`); }
       const layers = (T.layers || []).filter(l => l.mark === id).sort((a, b) => +a.n - +b.n).map(l => {
         const where = `layers.csv ${id} #${l.n}`;
         need(C.prims[l.primitive] && G.PRIM[l.primitive], `${where}: unknown primitive "${l.primitive}"`);
@@ -195,11 +209,18 @@
         let b = {}, s = {}; try { b = binds(l.bind, names, where); s = binds(l.style, names, where); } catch (e) { errs.push(`${where}: ${e.message}`); }
         const want = (C.prims[l.primitive] ? C.prims[l.primitive].channels : '').split(/\s+/).filter(Boolean);
         Object.keys(b).forEach(k => need(want.includes(k), `${where}: ${l.primitive} has no channel "${k}" (${want.join(', ')})`));
-        return {n: +l.n, prim: l.primitive, each: l.each, role: l.role, curveId: l.curve || 'linear', bind: b, style: s};
+        return {n: +l.n, prim: l.primitive, each: l.each, role: l.role, curveId: l.curve || 'linear', bind: b, style: s, bindEntries: Object.entries(b), styleEntries: Object.entries(s)};
       });
       need(layers.length, `marks.csv ${id}: no layers in layers.csv`);
       need(layers.filter(l => l.role === 'mark').length === 1 && layers.find(l => l.role === 'mark').each === 'cell', `marks.csv ${id}: exactly one layer must be the mark (role mark, each cell): it carries the tooltip, focus and state cues`);
       C.marks[id] = {row: r, layout: L, needs, interactions: inter, vars, varNames: mvNames, layers, score: +r.score || 0};
+    });
+    (T.checks || []).forEach(r => {
+      const id = r.mark;
+      if (!need(DV.MARKS[id] && !DV.MARKS[id].rows, `checks.csv ${id}: unknown or non-code mark "${id}"`)) return;
+      const needs = String(r.needs || '').split(/\s+/).filter(Boolean).map(s => { const [n, arg] = s.split(':'); need(C.needs[n], `checks.csv ${id}: unknown need "${n}"`); return {n, arg}; });
+      need(needs.length, `checks.csv ${id}: needs list is empty`);
+      C.checks[id] = {mark: id, needs, why: r.why || ''};
     });
     if (errs.length) return {ok: false, errors: errs};
     return {ok: true, compiled: C};
@@ -210,29 +231,46 @@
     const res = G.load(src); if (!res.ok) return res;
     const C = res.compiled; G.C = C;
     G.curve = id => C.curves[id]; G.ramp = id => C.ramps[id];
+    DV._ramps = C.ramps;
+    if (C.ramps.seq_violet) DV.seq = C.ramps.seq_violet;
+    Object.values(C.checks).forEach(def => {
+      const m = DV.MARKS[def.mark];
+      if (!m._codeCheck) m._codeCheck = m.check;
+      m.checkFromRows = true;
+      m.checkNeeds = def.needs;
+      m.check = function (F, R) { for (const nd of def.needs) { const t = C.needs[nd.n], f = G.TESTS[t.test](F, R, nd.arg); if (f) return fill(t.says, F, f, nd.arg); } return null; };
+    });
     Object.values(C.marks).forEach(def => {
       const r = def.row;
       DV.MARKS[r.mark] = {id: r.mark, label: r.label, group: r.group, rows: Object.assign(def, {height: def.layout.height}),
         check(F, R) { for (const nd of def.needs) { const t = C.needs[nd.n], f = G.TESTS[t.test](F, R, nd.arg); if (f) return fill(t.says, F, f, nd.arg); } return null; },
         score() { return def.score; }};
-      DV.NATIVE.view[r.mark] = {tableau: r.tableau || 'drawn', powerbi: r.powerbi || 'drawn', needs: ['rows'], note: {tableau: r.note_tableau || '', powerbi: r.note_powerbi || ''}};
+      DV.NATIVE.view[r.mark] = {tableau: r.tableau || 'drawn', powerbi: r.powerbi || 'drawn', needs: ['rows'], label: r.label, note: {tableau: r.note_tableau || '', powerbi: r.note_powerbi || ''}};
+      if (DV.NATIVE_LABELS) DV.NATIVE_LABELS[r.mark] = r.label;
     });
-    return {ok: true, marks: Object.keys(C.marks)};
+    return {ok: true, marks: Object.keys(C.marks), checks: Object.keys(C.checks)};
   };
-  const fill = (says, F, f, n) => says.replace(/\{s\}/g, +n === 1 ? '' : 's').replace(/\{n\}/g, n ?? '').replace(/\{m\}/g, f.m ? H().nameOf(F, f.m) : 'This measure').replace(/\{d\}/g, f.d ? H().nameOf(F, f.d) : 'This dimension');
+  const fill = (says, F, f, n) => says.replace(/\{s\}/g, +n === 1 ? '' : 's').replace(/\{n\}/g, n ?? '').replace(/\{m\}/g, f.m ? H().nameOf(F, f.m) : 'This measure').replace(/\{d\}/g, f.d ? (f.dRaw ? f.d : H().nameOf(F, f.d)) : 'This dimension').replace(/\{x\}/g, f.x ? H().nameOf(F, f.x).toLowerCase() : 'step');
 
   // ------------------------------------------------------------------ draw a rows mark (called by DV.render)
   DV.rowPanel = function (F, R, box, ctx, mark) {
     const h = H(), def = mark.rows, L = def.layout, C = G.C, mini = ctx.mini;
     const m = R.y[0], xd = Array.isArray(R.x) ? R.x[R.x.length - 1] : R.x, colorD = R.color && R.color !== xd ? R.color : null;
     const xs = xd ? DV.valuesOf(F, xd) : [null], series = colorD ? DV.valuesOf(F, colorD) : [null];
-    const cellAt = (xv, s) => F.cells.find(c => (xd == null || c.kv[xd] === xv) && (s == null || c.kv[colorD] === s));
+    const cellMap = new Map();
+    for (let ci = 0; ci < F.cells.length; ci++) {
+      const c = F.cells[ci], xk = xd == null ? null : c.kv[xd], sk = colorD == null ? null : c.kv[colorD];
+      let sub = cellMap.get(xk); if (!sub) { sub = new Map(); cellMap.set(xk, sub); }
+      if (!sub.has(sk)) sub.set(sk, c);
+    }
+    const cellAt = (xv, s) => { const sub = cellMap.get(xd == null ? null : xv); return sub ? sub.get(s == null ? null : s) : undefined; };
     const stOf = c => { const s = c.st[m]; return (s === 'ok' || s === 'zero') && xd && !h.mature(F, xd, c.kv[xd]) ? 'immature' : s; };
     const treat = s => (C.states[s] || {treatment: 'draw'}).treatment;
     const col = (s, j) => s == null ? ctx.color(null, m, 0) : ctx.color(colorD, s, j);
     let g = '', note = '', over = '';
     const env = {W: box.w, H: box.h, n: xs.length, nseries: series.length};
     const items = [];  // one per cell: its vars
+    const rankCount = new Array(xs.length).fill(0);
     if (!L.polar) {
       const Lm = mini ? 2 : (L.y === 'rank' ? 40 : 62), Rm = mini ? 2 : (L.y === 'rank' && colorD ? 160 : 14), Tp = mini ? 4 : 16, Bm = mini ? 4 : 38;
       const X0 = box.x + Lm, X1 = box.x + box.w - Rm, Y0 = box.y + Tp, Y1 = box.y + box.h - Bm, bw = (X1 - X0) / Math.max(1, xs.length);
@@ -240,8 +278,9 @@
       const xc = i => X0 + bw * (i + .5);
       let y, y0 = Y1, ticks = [];
       if (L.y === 'linear') {
-        const vals = F.cells.filter(c => DV.hasVal(c.st[m])).map(c => c.v[m]);
-        let lo = Math.min(L.zero ? 0 : Infinity, ...vals), hi = Math.max(L.zero ? 0 : -Infinity, ...vals, lo === 0 ? 1e-9 : -Infinity);
+        let lo = L.zero ? 0 : Infinity, hi = L.zero ? 0 : -Infinity, anyVal = false;
+        for (let ci = 0; ci < F.cells.length; ci++) { const c = F.cells[ci]; if (DV.hasVal(c.st[m])) { const v = c.v[m]; if (v < lo) lo = v; if (v > hi) hi = v; anyVal = true; } }
+        if (!anyVal) { lo = 0; hi = 1; } else if (lo === hi) { const pad = Math.abs(lo) * 0.1 || 1; lo = L.zero ? Math.min(0, lo) : lo - pad; hi = hi + pad; }
         if (R.domain && R.domain.y) { [lo, hi] = R.domain.y; ticks = h.niceTicks(lo, hi, mini ? 2 : 5).filter(t => t >= lo && t <= hi); }
         else { ticks = h.niceTicks(lo, hi, mini ? 2 : 5); lo = ticks[0]; hi = ticks[ticks.length - 1]; }
         y = h.lin(lo, hi, Y1, Y0); y0 = y(Math.max(lo, Math.min(hi, 0))); env.scale = {lo, hi, p0: Y1, p1: Y0};
@@ -249,14 +288,14 @@
       }
       // ranks within each x: largest first; cells with no value get no rank
       const rankOf = new Map();
-      xs.forEach(xv => { const here = series.map(s => cellAt(xv, s)).filter(c => c && DV.hasVal(c.st[m])).sort((a, b) => b.v[m] - a.v[m]); here.forEach((c, k) => rankOf.set(c, k + 1)); });
+      xs.forEach((xv, i) => { const here = series.map(s => cellAt(xv, s)).filter(c => c && DV.hasVal(c.st[m])).sort((a, b) => b.v[m] - a.v[m]); rankCount[i] = here.length; here.forEach((c, k) => rankOf.set(c, k + 1)); });
       if (L.y === 'rank') { const nr = Math.max(1, series.length); y = r => nr === 1 ? (Y0 + Y1) / 2 : Y0 + (Y1 - Y0) * (r - 1) / (nr - 1);
         if (!mini) for (let r = 1; r <= nr; r++) g += h.T(X0 - 14, y(r) + 3.5, '#' + r, {a: 'end', c: 'dv-t dv-ax'}); }
       if (!mini) xs.forEach((xv, i) => { g += h.T(xc(i), Y1 + 24, h.clip(ctx.lab(xd, xv), Math.max(4, Math.floor(bw / 6.2))), {a: 'middle', c: 'dv-t dv-ax'});
         if (!h.mature(F, xd, xv)) g += `<rect x="${r1(X0 + bw * i)}" y="${Y0 - 8}" width="${r1(bw)}" height="${r1(Y1 - Y0 + 16)}" fill="url(#h${ctx.uid})" opacity=".4" class="dv-inc"/>`; });
       xs.forEach((xv, i) => series.forEach((s, j) => { const c = cellAt(xv, s); if (!c) return;
         const has = DV.hasVal(c.st[m]), rank = rankOf.get(c);
-        items.push({c, s, j, i, xv, has, vars: Object.assign({}, env, {x: xc(i), y: !has ? null : L.y === 'rank' ? y(rank) : y(c.v[m]), y0, v: has ? c.v[m] : null, i, rank: rank || '', label: ctx.lab(xd, xv), series: s == null ? '' : ctx.lab(colorD, s), color: col(s, j), xcolor: ctx.color(xd, xv, i), state: stOf(c)}),
+        items.push({c, s, j, i, xv, has, vars: Object.assign({}, env, {x: xc(i), y: !has ? null : L.y === 'rank' ? y(rank) : y(c.v[m]), y0, v: has ? c.v[m] : null, i, j, rank: rank || '', label: ctx.lab(xd, xv), series: s == null ? '' : ctx.lab(colorD, s), color: col(s, j), xcolor: ctx.color(xd, xv, i), state: stOf(c)}),
           yOf: v => L.y === 'rank' ? null : y(v)}); }));
       env.strip = Y1 + (mini ? 0 : 7);
       // end labels for ranked series
@@ -265,32 +304,51 @@
         ends.forEach(e => { g += h.T(X1 + 18, e.y + 3.5, h.clip(ctx.lab(colorD, e.s), 16) + (e.early ? ' (no result yet)' : ''), {c: 'dv-t dv-end', fill: col(e.s, e.j)}); }); }
     } else {
       const cx = box.x + box.w / 2, cy = box.y + box.h / 2, rmax = Math.max(10, Math.min(box.w, box.h) / 2 - (mini ? 4 : 34));
-      const vals = F.cells.filter(c => DV.hasVal(c.st[m])).map(c => c.v[m]), vmax = Math.max(1e-9, ...vals);
+      let vmax = 1e-9;
+      for (let ci = 0; ci < F.cells.length; ci++) { const c = F.cells[ci]; if (DV.hasVal(c.st[m]) && c.v[m] > vmax) vmax = c.v[m]; }
       const n = Math.max(1, xs.length), da = 2 * Math.PI / n;
       Object.assign(env, {cx, cy, rmax, X0: box.x, X1: box.x + box.w, Y0: box.y, Y1: box.y + box.h});
-      if (!mini) [.25, .5, 1].forEach(q => { g += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(rmax * Math.sqrt(q))}" class="dv-grid" fill="none"/>`; over += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(rmax * Math.sqrt(q))}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-dasharray="2 3" pointer-events="none"/>` + h.T(cx + 3, cy - rmax * Math.sqrt(q) - 3, h.axOf(F, m, vmax * q), {c: 'dv-t dv-ax dv-halo'}); });
-      note = mini ? '' : 'Radius on a square-root scale: a wedge\'s area, not its length, carries its value.';
+      const rFor = val => {
+        const base = rmax * Math.sqrt(Math.max(0, val) / vmax);
+        if (!def.vars.r1) return base;
+        const sv = Object.assign({}, env, {v: val, r: base});
+        for (let k = 0; k < def.varNames.length; k++) { const vn = def.varNames[k]; sv[vn] = def.vars[vn](sv); }
+        return sv.r1;
+      };
+      if (!mini) [.25, .5, 1].forEach(q => {
+        const rq = rFor(vmax * q);
+        g += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(rq)}" class="dv-grid" fill="none"/>`;
+        over += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(rq)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-dasharray="2 3" pointer-events="none"/>` + h.T(cx + 3, cy - rq - 3, h.axOf(F, m, vmax * q), {c: 'dv-t dv-ax dv-halo'});
+      });
+      note = mini ? '' : (def.vars.r0 ? 'Annular area scale: a bar\'s ring area, not its length, carries its value.' : 'Radius on a square-root scale: a wedge\'s area, not its length, carries its value.');
       xs.forEach((xv, i) => series.forEach((s, j) => { const c = cellAt(xv, s); if (!c) return; const has = DV.hasVal(c.st[m]);
-        items.push({c, s, j, i, xv, has, vars: Object.assign({}, env, {v: has ? c.v[m] : null, i, r: has ? rmax * Math.sqrt(Math.max(0, c.v[m]) / vmax) : 0, a0: i * da, a1: (i + 1) * da, am: (i + .5) * da, label: ctx.lab(xd, xv), series: s == null ? '' : ctx.lab(colorD, s), color: col(s, j), xcolor: ctx.color(xd, xv, i), state: stOf(c)}),
-          rOf: v => rmax * Math.sqrt(Math.max(0, v) / vmax)}); }));
+        items.push({c, s, j, i, xv, has, vars: Object.assign({}, env, {v: has ? c.v[m] : null, i, j, r: has ? rmax * Math.sqrt(Math.max(0, c.v[m]) / vmax) : 0, a0: i * da, a1: (i + 1) * da, am: (i + .5) * da, label: ctx.lab(xd, xv), series: s == null ? '' : ctx.lab(colorD, s), color: col(s, j), xcolor: ctx.color(xd, xv, i), state: stOf(c)}),
+          rOf: rFor}); }));
       env.strip = null;
     }
-    items.forEach(it => Object.keys(def.vars).forEach(k => { it.vars[k] = def.vars[k](it.vars); }));
+    const varNames = def.varNames;
+    if (varNames.length) items.forEach(it => { for (let k = 0; k < varNames.length; k++) { const vn = varNames[k]; it.vars[vn] = def.vars[vn](it.vars); } });
     const label = it => [xd ? ctx.lab(xd, it.xv) : null, it.s != null ? ctx.lab(colorD, it.s) : null].filter(Boolean).join(' · ') || h.nameOf(F, m);
     const partials = [];
     const editable = def.interactions.includes('drag_value') && L.y === 'linear' && !h.fld(F, m).derived && !h.fld(F, m).rank;
+    let bySeries = null;
     def.layers.forEach(ly => {
       const curve = C.curves[ly.curveId] || (t => t);
       if (ly.each === 'pair') {
-        series.forEach((s, j) => { const its = items.filter(it => it.s === s && it.has).sort((a, b) => a.i - b.i);
+        if (!bySeries) {
+          bySeries = new Map();
+          items.forEach(it => { if (!it.has) return; let a = bySeries.get(it.s); if (!a) { a = []; bySeries.set(it.s, a); } a.push(it); });
+          bySeries.forEach(a => a.sort((x, y) => x.i - y.i));
+        }
+        series.forEach((s, j) => { const its = bySeries.get(s) || [];
           for (let k = 1; k < its.length; k++) { const a = its[k - 1], b = its[k], soft = [a, b].some(x => ['badge', 'hatch'].includes(treat(x.vars.state)));
             const v = Object.assign({}, a.vars, {xa: a.vars.x, ya: a.vars.y, xb: b.vars.x, yb: b.vars.y, va: a.vars.v, vb: b.vars.v, ranka: a.vars.rank, rankb: b.vars.rank});
-            def.varNames.forEach(n => { v[n] = a.vars[n]; });
-            const ch = ev(ly.bind, v), st = ev(ly.style, v); if (soft) st.opacity = 0.38;
+            for (let vi = 0; vi < varNames.length; vi++) { const n = varNames[vi]; v[n] = a.vars[n]; }
+            const ch = ev(ly.bindEntries, v), st = ev(ly.styleEntries, v); if (soft) st.opacity = 0.38;
             g += G.PRIM[ly.prim](ch, st, ` data-series="${DV.esc(s ?? '')}" class="dv-rm-${ly.prim}${ctx.anim ? ' dv-in' : ''}"${ctx.anim ? ` style="--d:${Math.round(b.i * ctx.stagger + j * 40)}ms"` : ''} pointer-events="none"`, curve); } });
         return;
       }
-      items.forEach(it => {
+      items.forEach((it, idx) => {
         if (mini && ly.prim === 'text') return;
         const tr = treat(it.vars.state);
         if (tr === 'skip') return;
@@ -300,24 +358,24 @@
           g += `<circle cx="${r1(rx)}" cy="${r1(ry)}" r="3.4" class="dv-none" stroke="${it.vars.color}"${h.markAttrs(ctx, Object.assign(tip(it), {cls: 'dv-none-m', delay: it.i * ctx.stagger}))}/>`;
           return;
         }
-        const ch = ev(ly.bind, it.vars), st = ev(ly.style, it.vars);
+        const ch = ev(ly.bindEntries, it.vars), st = ev(ly.styleEntries, it.vars);
         if (tr === 'hatch' && ly.role === 'mark') st.opacity = 0.5;
         if (ly.role === 'mark') {
-          const tp = Object.assign(tip(it), {cls: 'dv-rm dv-rm-' + mark.id, delay: it.i * ctx.stagger + it.j * 30, rowEdit: editable ? {cell: it.c, m, scale: env.scale, idx: items.indexOf(it)} : null});
+          const tp = Object.assign(tip(it), {cls: 'dv-rm dv-rm-' + mark.id, delay: it.i * ctx.stagger + it.j * 30, rowEdit: editable ? {cell: it.c, m, scale: env.scale, idx} : null});
           g += G.PRIM[ly.prim](ch, st, h.markAttrs(ctx, tp) + ` data-series="${DV.esc(it.s ?? '')}" data-band="${it.i}"`, curve);
           if (tr === 'hatch') g += G.PRIM[ly.prim](ch, {fill: `url(#d${ctx.uid})`}, ' pointer-events="none"', curve);
           if (tr === 'badge' && !mini) partials.push(ANCHOR[ly.prim](ch));
-        } else g += G.PRIM[ly.prim](ch, st, ` pointer-events="none" data-rm-cell="${items.indexOf(it)}" data-rm-layer="${ly.n}"${ctx.anim ? ` class="dv-in" style="--d:${Math.round(it.i * ctx.stagger + it.j * 30)}ms"` : ''}`, curve);
+        } else g += G.PRIM[ly.prim](ch, st, ` pointer-events="none" data-rm-cell="${idx}" data-rm-layer="${ly.n}"${ctx.anim ? ` class="dv-in" style="--d:${Math.round(it.i * ctx.stagger + it.j * 30)}ms"` : ''}`, curve);
       });
     });
     g += over; partials.forEach(([x, y]) => { g += h.badge(x, y); });
     if (def.interactions.includes('lift') && !mini) g = `<g class="dv-rm-lift">${g}</g>`;
     return {svg: g, series, colorD, note, items, env};
 
-    function ev(bs, vars) { const o = {}; Object.keys(bs).forEach(k => { o[k] = bs[k](vars); }); return o; }
+    function ev(entries, vars) { const o = {}; for (let k = 0; k < entries.length; k++) { const pair = entries[k]; o[pair[0]] = pair[1](vars); } return o; }
     function tip(it) {
       const has = it.has, st = it.c.st[m];
-      return {lines: [label(it), `${h.nameOf(F, m)}: ${has ? h.fmtOf(F, m, it.c.v[m]) : DV.STATES[st]}`, L.y === 'rank' && has ? `rank #${it.vars.rank} of ${items.filter(x => x.i === it.i && x.has).length} at ${ctx.lab(xd, it.xv)}` : '', ...h.stateLine(F, m, it.c), it.vars.state === 'immature' && st !== 'immature' ? 'still filling at this cutoff (R-LAG-90)' : ''].filter(Boolean),
+      return {lines: [label(it), `${h.nameOf(F, m)}: ${has ? h.fmtOf(F, m, it.c.v[m]) : DV.STATES[st]}`, L.y === 'rank' && has ? `rank #${it.vars.rank} of ${rankCount[it.i]} at ${ctx.lab(xd, it.xv)}` : '', ...h.stateLine(F, m, it.c), it.vars.state === 'immature' && st !== 'immature' ? 'still filling at this cutoff (R-LAG-90)' : ''].filter(Boolean),
         k: it.c.k, m, cf: ctx.cf(it.c, colorD || xd), series: it.s, band: it.i};
     }
   };
@@ -359,8 +417,8 @@
     return {redraw};
   };
   // ------------------------------------------------------------------ the default rows
-  G.FILES = ['curves', 'ramps', 'primitives', 'states', 'needs', 'layouts', 'interactions', 'marks', 'layers'];
-  G.readDir = function (dir) { const fs = require('fs'), path = require('path'); const o = {}; G.FILES.forEach(f => { o[f] = fs.readFileSync(path.join(dir, f + '.csv'), 'utf8'); }); return o; };
+  G.FILES = ['curves', 'ramps', 'primitives', 'states', 'needs', 'checks', 'layouts', 'interactions', 'marks', 'layers'];
+  G.readDir = function (dir) { const fs = require('fs'), path = require('path'); const o = {}; G.FILES.forEach(f => { const p = path.join(dir, f + '.csv'); if (fs.existsSync(p)) o[f] = fs.readFileSync(p, 'utf8'); }); return o; };
   DV.rowmarks = G;
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = G;

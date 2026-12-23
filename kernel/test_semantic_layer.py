@@ -1432,6 +1432,26 @@ def t30_blind_round_a_mart_stitch_trace_breaks():
           r_star["status"] == "answered" and len(r_star["rows"]) > 0 and r_star["rows"] == r_tall["rows"])
 
 
+def t36_c78_f3_timeseries_inclusive_end():
+    """C78 F3: build_timeseries uses inclusive valid_to >= month_start matching covers_month()."""
+    conn, _ = fresh()
+    sl.admit_rows(conn, "f3-day1", [
+        ("member:DAY1", "plan_code", "HMO-ADV", "2024-01-01", "2024-03-01"),
+    ], "2099-01-02T00:00:00Z", origin="observed")
+    sl.build_timeseries(conn, "member", "2099-01-03T00:00:00Z")
+    q_ts = {"measures": ["member_months"], "dimensions": ["coverage_month"], "filters": {"coverage_month": "2024-03"}}
+    r_s0 = sl.plan(conn, dict(q_ts, force_surface="surface:tall"), record=False)
+    r_ts = sl.plan(conn, dict(q_ts, force_surface="surface:timeseries_member"), record=False, _witness=True)
+    check("C78 F3: 1st-of-month valid_to counted identically on S0 and timeseries_member",
+          r_s0["status"] == "answered" and r_ts["status"] == "answered" and r_s0["rows"] == r_ts["rows"])
+    # Control: 2024-04 must NOT count a member ending 2024-03-01 on either surface.
+    q_apr = {"measures": ["member_months"], "dimensions": ["coverage_month"], "filters": {"coverage_month": "2024-04"}}
+    r_s0_apr = sl.plan(conn, dict(q_apr, force_surface="surface:tall"), record=False)
+    r_ts_apr = sl.plan(conn, dict(q_apr, force_surface="surface:timeseries_member"), record=False, _witness=True)
+    check("C78 F3 control: following month matches S0 and excludes ended span",
+          r_s0_apr["rows"] == r_ts_apr["rows"])
+
+
 def t36_c78_f1_cross_kind_measures():
     """C78 F1: measures in one plan() call must share one entity_kind; cross-kind measures refuse at Q2."""
     conn, _ = fresh()

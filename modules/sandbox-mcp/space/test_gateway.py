@@ -6,6 +6,7 @@
 """
 import json
 import os
+import socket
 import sys
 import threading
 import time
@@ -18,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gateway  # noqa: E402
 
 SEEN = []
+SEEN_PATHS = []
 
 
 class FakeModel(BaseHTTPRequestHandler):
@@ -33,13 +35,27 @@ class FakeModel(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        SEEN_PATHS.append(self.path)
         self.reply({"data": [{"id": "qwen3-1.7b"}]})
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         SEEN.append(body)
-        if body["messages"][-1]["content"] == "slow":
+        if body.get("messages") and body["messages"][-1].get("content") == "slow":
             time.sleep(1.5)
+        if body.get("messages") and body["messages"][-1].get("content") == "bad_json":
+            data = b"<<<NOT JSON>>>"
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        if body.get("messages") and body["messages"][-1].get("content") == "redirect":
+            self.send_response(302)
+            self.send_header("Location", "http://127.0.0.1:9/ssrf")
+            self.end_headers()
+            return
         self.reply({"choices": [{"message": {"role": "assistant", "content": "{\"ok\": true}"}}]})
 
 
@@ -131,6 +147,124 @@ class Gateway(unittest.TestCase):
         self.assertEqual(st, 503)
         self.assertIn("fall", body)
 
+    def test_v1_sanitizes_knobs_rejects_bad_tokens_and_nan(self):
+        SEEN.clear()
+        # Negative, zero, bool, non-int max_tokens/max_completion_tokens refused
+        for bad in ({"messages": [], "max_tokens": -1}, {"messages": [], "max_tokens": 0},
+                    {"messages": [], "max_tokens": True}, {"messages": [], "max_tokens": "10"},
+                    {"messages": [], "max_tokens": 10, "max_completion_tokens": -1},
+                    {"messages": [], "temperature": 9.0}, {"messages": [], "top_p": 0},
+                    {"messages": [], "response_format": {"type": "json_schema", "json_schema": {}}},
+                    {"messages": ["not-a-dict"]}):
+            st, _, _ = self.req("/v1/chat/completions", bad, headers={"X-Forwarded-For": "198.51.100.81"})
+            self.assertEqual(st, 400, bad)
+        # llama-server internals stripped; max_tokens/n_predict/n/stream/cache_prompt forced
+        st, body, _ = self.req("/v1/chat/completions", {
+            "messages": [{"role": "user", "content": "hi"}],
+            "max_completion_tokens": 5000, "n_predict": -1, "n": 50,
+            "cache_prompt": True, "slot_id": 0, "grammar": "root ::= 'a'*",
+            "response_format": {"type": "json_object"},
+        }, headers={"X-Forwarded-For": "198.51.100.82"})
+        self.assertEqual(st, 200, body)
+        fwd = SEEN[-1]
+        self.assertEqual(fwd["max_tokens"], int(gateway.S["max_tokens"]))
+        self.assertEqual(fwd["n_predict"], int(gateway.S["max_tokens"]))
+        self.assertEqual(fwd["n"], 1)
+        self.assertFalse(fwd["stream"])
+        self.assertFalse(fwd["cache_prompt"])
+        for stripped in ("slot_id", "grammar", "max_completion_tokens"):
+            self.assertNotIn(stripped, fwd)
+        # NaN JSON rejected
+        req = urllib.request.Request(self.url + "/v1/chat/completions",
+                                     data=b'{"messages":[],"temperature":NaN}',
+                                     headers={"Content-Type": "application/json", "X-Forwarded-For": "198.51.100.83"},
+                                     method="POST")
+        with self.assertRaises(urllib.error.HTTPError) as e:
+            urllib.request.urlopen(req, timeout=5)
+        self.assertEqual(e.exception.code, 400)
+
+    def test_v1_origin_xff_spoofing_and_limiter_bounds(self):
+        # Cross-origin and null/empty Origin refused on /v1/chat/completions
+        for bad_origin in ("https://evil.example", "null", "", "http://127.0.0.1:%d/path" % self.gw.server_port):
+            st, _, _ = self.req("/v1/chat/completions", {"messages": []},
+                                headers={"Origin": bad_origin, "X-Forwarded-For": "198.51.100.84"})
+            self.assertEqual(st, 403, bad_origin)
+        # Same-origin Host matches
+        st, _, h = self.req("/v1/chat/completions", {"messages": []},
+                            headers={"Origin": "http://127.0.0.1:%d" % self.gw.server_port,
+                                     "X-Forwarded-For": "198.51.100.85"})
+        self.assertEqual(st, 200)
+        self.assertEqual(h["X-Content-Type-Options"], "nosniff")
+        # Spoofing leftmost X-Forwarded-For does NOT bypass asks_per_minute
+        codes = [self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}]},
+                          headers={"X-Forwarded-For": "10.0.0.%d, 198.51.100.86" % i})[0] for i in range(4)]
+        self.assertEqual(codes, [200, 200, 200, 429])
+        # Limiter bounds key growth
+        lim = gateway.Limiter(3, max_keys=20)
+        for i in range(60):
+            lim.ok("10.0.0.%d" % i)
+        self.assertLessEqual(len(lim.seen), 20)
+
+    def test_upstream_hardening_proxy_redirect_bad_json_and_headers(self):
+        # Upstream invalid JSON and 302 redirect return clean 502 (never crash or follow redirect)
+        st, _, _ = self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "bad_json"}]},
+                            headers={"X-Forwarded-For": "198.51.100.87"})
+        self.assertEqual(st, 502)
+        st, _, _ = self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "redirect"}]},
+                            headers={"X-Forwarded-For": "198.51.100.88"})
+        self.assertEqual(st, 502)
+        # Ambient HTTP_PROXY must not hijack gateway's own loopback forward(); query strings stripped
+        SEEN_PATHS.clear()
+        old_p, old_np = os.environ.get("HTTP_PROXY"), os.environ.get("NO_PROXY")
+        os.environ["HTTP_PROXY"] = "http://127.0.0.1:9"
+        os.environ.pop("NO_PROXY", None)
+        try:
+            with socket.create_connection(("127.0.0.1", self.gw.server_port), timeout=5) as s:
+                s.sendall(b"GET /v1/models?ignore=1 HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
+                resp = s.recv(4096).decode("latin1", "replace")
+            self.assertIn("200 OK", resp.splitlines()[0], resp[:120])
+            self.assertIn("X-Content-Type-Options: nosniff", resp)
+            self.assertEqual(SEEN_PATHS[-1], "/v1/models")
+        finally:
+            if old_p is None:
+                os.environ.pop("HTTP_PROXY", None)
+            else:
+                os.environ["HTTP_PROXY"] = old_p
+            if old_np is not None:
+                os.environ["NO_PROXY"] = old_np
+        # Concurrency cap (max_inflight) sheds excess slow /v1 requests with 503
+        old_inf = gateway.S.get("max_inflight")
+        gateway.S["max_inflight"] = "1"
+        try:
+            capped_gw = serve(gateway.make_handler(gateway.serve.Sandboxes(), gateway.Limiter(10), "<html></html>",
+                                                   "http://127.0.0.1:%d" % self.model.server_port))
+            base = "http://127.0.0.1:%d" % capped_gw.server_port
+            t = threading.Thread(target=self.req, args=("/v1/chat/completions", {"messages": [{"role": "user", "content": "slow"}]}),
+                                 kwargs={"base": base, "headers": {"X-Forwarded-For": "198.51.100.90"}})
+            t.start()
+            time.sleep(0.2)
+            st_busy, bd_busy, _ = self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}]},
+                                           base=base, headers={"X-Forwarded-For": "198.51.100.91"})
+            self.assertEqual(st_busy, 503, bd_busy)
+            self.assertIn("busy", bd_busy)
+            t.join()
+            capped_gw.shutdown()
+        finally:
+            if old_inf is None:
+                gateway.S.pop("max_inflight", None)
+            else:
+                gateway.S["max_inflight"] = old_inf
+        # HTML responses carry nosniff; non-exact page paths rejected
+        st, _, h = self.req("/")
+        self.assertEqual(st, 200)
+        self.assertEqual(h["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(self.req("/./pipeline.html")[0], 404)
+        # Content-Length: -1 on /v1/chat/completions rejected with 400
+        with socket.create_connection(("127.0.0.1", self.gw.server_port), timeout=5) as s:
+            s.sendall(b"POST /v1/chat/completions HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: -1\r\nConnection: close\r\n\r\n{}")
+            resp = s.recv(4096).decode("latin1", "replace")
+        self.assertIn("400", resp.splitlines()[0])
+
 
 class AppFolders(unittest.TestCase):
     """The folder apps from site/apps.csv: served by name inside their folder, never a test or anything outside it."""
@@ -139,7 +273,9 @@ class AppFolders(unittest.TestCase):
         self.assertTrue(gateway.app_file("/suite/suite.html"))
         self.assertTrue(gateway.app_file("/voice/demo.html"))
         for bad in ("/suite/test_suite.js", "/suite/../../../kernel/derpybase_mini.py", "/suite/make_data.py",
-                    "/nowhere/x.html", "/suite/", "/suite"):
+                    "/nowhere/x.html", "/suite/", "/suite", "/suite/.env", "/suite/a\x00.html",
+                    "/suite/proposals/b1/README.md", "/engines/mutants.csv", "/engines/runs/chrome-1m.json",
+                    "//suite/suite.html", "/suite\\suite.html"):
             self.assertIsNone(gateway.app_file(bad), bad)
 
     def test_apps_page_lists_every_titled_row_and_studio_links_it(self):

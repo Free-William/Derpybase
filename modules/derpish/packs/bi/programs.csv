@@ -7,3 +7,28 @@ rate check,business/reporting,line,answer,the rate check of {1},Check that each 
 checked rate order,business/reporting,line,answer,the checked rate order of {1},Compare the first rate with the next or hold a bad count or total.,B35 rate order
 missing score field,business/reporting,line,answer,whether {1} lacks a score field,Check whether wins or points is absent before sorting.,B35 pack gaps
 checked score order,business/reporting,rows,ordered|absent,the checked score order of {1},Report rows missing a score key and keep present nulls last.,B35 pack gaps
+site name,business/reporting,row,answer,the site name of {1},Read the site of one sample row.,B35 pooled mean
+sample size,business/reporting,row,answer,the sample size of {1},Read the sample count of one sample row.,B35 pooled mean
+sample total,business/reporting,row,answer,the sample total of {1},Find a sample row total by count times mean.,B35 pooled mean
+pooled mean,business/reporting,pile,answer,the pooled mean of {1},Find an exact fraction pooled mean and hold negative sample counts.,B35 pooled mean
+site pooled means,business/reporting,rows,answer,the site pooled means of {1},Exact pooled mean per site as a fraction so rounding cannot move over a cutoff.,B35 pooled mean
+site approximate means,business/reporting,rows,answer,the site approximate means of {1},Approximate grouped mean by divide each; use site pooled means for exact cutoff checks.,B35 pooled mean
+has period,business/reporting,line,answer,whether {1} has a period field,Check whether a visit row has a period key.,B35 sparse retention
+missing period,business/reporting,line,answer,whether {1} lacks a period field,Check whether a visit row lacks the period key.,B35 sparse retention
+raw period,business/reporting,line,answer,the raw period of {1},Read the period of one visit row.,B35 sparse retention
+tagged period,business/reporting,line,answer,the tagged period of {1},Turn a blank or null period into empty text while keeping a hold.,B35 sparse retention
+has person,business/reporting,line,answer,whether {1} has a person field,Check whether a visit row has a person key.,B35 sparse retention
+missing person,business/reporting,line,answer,whether {1} lacks a person field,Check whether a visit row lacks the person key.,B35 sparse retention
+raw person,business/reporting,line,answer,the raw person of {1},Read the person of one visit row.,B35 sparse retention
+tagged person,business/reporting,line,answer,the tagged person of {1},Turn a blank or null person into empty text while keeping exact text and holds.,B35 sparse retention
+has key,business/reporting,key,answer,whether {1} has a text key,Keep only nonblank text keys.,B35 sparse retention
+before line,business/reporting,line,answer,whether {1} is a before line,Check whether a visit line is in the before period.,B35 sparse retention
+now line,business/reporting,line,answer,whether {1} is a now line,Check whether a visit line is in the now period.,B35 sparse retention
+checked periods ready,business/reporting,lines,answer,whether every period in {1} is valid text,Hold when any visit line has an absent or nontext period.,B35 sparse retention
+checked people,business/reporting,found,answer,the checked people in {1},Distinct nonblank person keys from selected visit lines; hold absent or nontext ids.,B35 sparse retention
+checked before people,business/reporting,lines,answer,the checked before people of {1},Distinct nonblank person keys in the before period; hold absent or nontext fields.,B35 sparse retention
+checked now people,business/reporting,lines,answer,the checked now people of {1},Distinct nonblank person keys in the now period; hold absent or nontext fields.,B35 sparse retention
+checked people in both,business/reporting,lines,answer,the checked people in both periods of {1},Count distinct valid people in both before and now; hold absent or nontext fields.,B35 sparse retention
+checked people only before,business/reporting,lines,answer,the checked people only before in {1},Count distinct valid people only in before; hold absent or nontext fields.,B35 sparse retention
+checked people only now,business/reporting,lines,answer,the checked people only now in {1},Count distinct valid people only in now; hold absent or nontext fields.,B35 sparse retention
+checked retention by subtraction,business/reporting,lines,answer,the checked retention by subtraction of {1},Count returning people as before less lost; hold absent or nontext fields.,B35 sparse retention

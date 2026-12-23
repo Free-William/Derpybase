@@ -1,0 +1,94 @@
+program,scope,step,name,word,args
+scan loan,business/library circulation,1,answer,field,"row|""loan"""
+scan kind,business/library circulation,1,answer,field,"row|""kind"""
+scan is out,business/library circulation,1,kind,scan kind,row
+scan is out,business/library circulation,2,answer,is,"kind|""out"""
+scan is back,business/library circulation,1,kind,scan kind,row
+scan is back,business/library circulation,2,answer,is,"kind|""back"""
+has day field,business/library circulation,1,fields,keys of,row
+has day field,business/library circulation,2,answer,is one of,"""day""|fields"
+missing day field,business/library circulation,1,present,has day field,row
+missing day field,business/library circulation,2,answer,not,present
+day is blank,business/library circulation,1,raw,field,"row|""day"""
+day is blank,business/library circulation,2,answer,is empty,raw
+day ready,business/library circulation,1,blank,day is blank,row
+day ready,business/library circulation,2,answer,not,blank
+scan day,business/library circulation,1,raw,field,"row|""day"""
+scan day,business/library circulation,2,answer,read date,"raw|""iso"""
+has due field,business/library circulation,1,fields,keys of,row
+has due field,business/library circulation,2,answer,is one of,"""due""|fields"
+missing due field,business/library circulation,1,present,has due field,row
+missing due field,business/library circulation,2,answer,not,present
+due is blank,business/library circulation,1,raw,field,"row|""due"""
+due is blank,business/library circulation,2,answer,is empty,raw
+due ready,business/library circulation,1,blank,due is blank,row
+due ready,business/library circulation,2,answer,not,blank
+scan due,business/library circulation,1,raw,field,"row|""due"""
+scan due,business/library circulation,2,answer,read date,"raw|""iso"""
+scan visible,business/library circulation,1,day,scan day,row
+scan visible,business/library circulation,2,future,is before,@cutoff|day
+scan visible,business/library circulation,3,answer,not,future
+loan status,business/library circulation,1,total,count,rows
+loan status,business/library circulation,2,no rows,is,total|0
+loan status,business/library circulation,3,miss day count,count where,rows|missing day field
+loan status,business/library circulation,4,miss day,more than,miss day count|0
+loan status,business/library circulation,5,with day,keep,rows|has day field
+loan status,business/library circulation,6,day blanks,each,with day|day is blank
+loan status,business/library circulation,7,day blank hi,largest of,day blanks
+loan status,business/library circulation,8,day type ok,is,day blank hi|day blank hi
+loan status,business/library circulation,9,blank day,any where,with day|day is blank
+loan status,business/library circulation,10,day hold,unsure as,"""missing""|""day is blank"""
+loan status,business/library circulation,11,ready rows,keep,with day|day ready
+loan status,business/library circulation,12,visible,keep,ready rows|scan visible
+loan status,business/library circulation,13,seen,count,visible
+loan status,business/library circulation,14,no seen,is,seen|0
+loan status,business/library circulation,15,outs,keep,visible|scan is out
+loan status,business/library circulation,16,backs,keep,visible|scan is back
+loan status,business/library circulation,17,out count,count,outs
+loan status,business/library circulation,18,no out,is,out count|0
+loan status,business/library circulation,19,miss due count,count where,outs|missing due field
+loan status,business/library circulation,20,miss due,more than,miss due count|0
+loan status,business/library circulation,21,outs with due,keep,outs|has due field
+loan status,business/library circulation,22,due blanks,each,outs with due|due is blank
+loan status,business/library circulation,23,due blank hi,largest of,due blanks
+loan status,business/library circulation,24,due type ok,is,due blank hi|due blank hi
+loan status,business/library circulation,25,blank due,any where,outs with due|due is blank
+loan status,business/library circulation,26,due hold,unsure as,"""missing""|""due is blank"""
+loan status,business/library circulation,27,ready outs,keep,outs with due|due ready
+loan status,business/library circulation,28,dues,each,ready outs|scan due
+loan status,business/library circulation,29,due count,count different,dues
+loan status,business/library circulation,30,one due,is,due count|1
+loan status,business/library circulation,31,due,first of,dues
+loan status,business/library circulation,32,late,is before,due|@cutoff
+loan status,business/library circulation,33,open state,either,"late|""late""|""open"""
+loan status,business/library circulation,34,back count,count,backs
+loan status,business/library circulation,35,no back,is,back count|0
+loan status,business/library circulation,36,base state,either,"no back|open state|""closed"""
+loan status,business/library circulation,37,seen days,each,visible|scan day
+loan status,business/library circulation,38,earliest,smallest of,seen days
+loan status,business/library circulation,39,out days,each,outs|scan day
+loan status,business/library circulation,40,issue count,count different,out days
+loan status,business/library circulation,41,one issue,is,issue count|1
+loan status,business/library circulation,42,issued,first of,out days
+loan status,business/library circulation,43,early,is before,earliest|issued
+loan status,business/library circulation,44,early hold,unsure as,"""cannot judge""|""return before checkout"""
+loan status,business/library circulation,45,order state,either,early|early hold|base state
+loan status,business/library circulation,46,due early,is before,due|issued
+loan status,business/library circulation,47,due early hold,unsure as,"""cannot judge""|""due before checkout"""
+loan status,business/library circulation,48,due state,either,due early|due early hold|order state
+loan status,business/library circulation,49,issue hold,unsure as,"""disagree""|""conflicting checkout dates"""
+loan status,business/library circulation,50,checked out,either,one issue|due state|issue hold
+loan status,business/library circulation,51,due conflict,unsure as,"""disagree""|""conflicting due dates"""
+loan status,business/library circulation,52,checked due,either,one due|checked out|due conflict
+loan status,business/library circulation,53,nonblank due,either,blank due|due hold|checked due
+loan status,business/library circulation,54,typed due,either,due type ok|nonblank due|due blank hi
+loan status,business/library circulation,55,present due,either,miss due|due hold|typed due
+loan status,business/library circulation,56,orphan hold,unsure as,"""missing""|""return without checkout"""
+loan status,business/library circulation,57,with out,either,no out|orphan hold|present due
+loan status,business/library circulation,58,after cut,either,"no seen|""future""|with out"
+loan status,business/library circulation,59,nonblank day,either,blank day|day hold|after cut
+loan status,business/library circulation,60,typed day,either,day type ok|nonblank day|day blank hi
+loan status,business/library circulation,61,present day,either,miss day|day hold|typed day
+loan status,business/library circulation,62,answer,either,"no rows|""future""|present day"
+circulation report,business/library circulation,1,groups,group,rows|scan loan
+circulation report,business/library circulation,2,answer,each pile,groups|loan status

@@ -2,6 +2,7 @@
 
   python pages/test_build.py
 """
+import csv
 import os
 import shutil
 import sys
@@ -79,6 +80,34 @@ class KnownBad(unittest.TestCase):
         self.append('things.csv', 'orphan,Orphan,kernel/README.md,placed nowhere')
         self.assertTrue(any('orphan sits on no page' in p for p in self.problems()))
 
+    def test_part_needs_a_path_before_any_fragment(self):
+        pages, things, members = build.load(self.tmp)
+        apps = next(t for t in things if t['id'] == 'rowapp-packs')
+        for path in ('', '   ', '#apps'):
+            with self.subTest(path=path):
+                apps['path'] = path
+                self.assertIn('rowapp-packs: empty path', build.problems(pages, things, members, self.tmp))
+
+    def test_apps_tile_and_svg_follow_the_same_destination(self):
+        shutil.copytree(os.path.join(build.ROOT, 'pages', 'diagrams', 'rows'),
+                        os.path.join(self.tmp, 'pages', 'diagrams', 'rows'))
+        things = build.read('things.csv', self.tmp)
+        apps = next(t for t in things if t['id'] == 'rowapp-packs')
+        for path, route in [('apps/rowapp/packs', 'tree'), ('apps/rowapp/packs/#apps', 'tree'),
+                            ('kernel/README.md#start', 'blob')]:
+            with self.subTest(path=path):
+                apps['path'] = path
+                with open(os.path.join(self.tmp, 'pages', 'rows', 'things.csv'), 'w',
+                          newline='', encoding='utf-8') as f:
+                    writer = csv.DictWriter(f, fieldnames=list(apps))
+                    writer.writeheader()
+                    writer.writerows(things)
+                self.assertEqual(self.problems(), [])
+                files, bad = build.diagrams.render(self.tmp)
+                self.assertEqual(bad, [])
+                self.assertIn(f'href="{build.diagrams.REPO}{route}/master/{path}"', files['pages/diagrams/map.svg'])
+                self.assertIn(f'href="{path}"><img src="pages/diagrams/tiles/map-apps.svg"', build.diagrams.tiles(self.tmp)[1])
+
     def test_missing_path(self):
         self.append('things.csv', 'ghost,Ghost,nowhere/README.md,gone')
         self.append('members.csv', 'core,ghost')
@@ -119,8 +148,9 @@ class Diagrams(unittest.TestCase):
         nodes = build.diagrams.load(build.ROOT)['nodes']
         expected = [paths[n['link']] for n in nodes if n['diagram'] == 'map' and n.get('link')]
         self.assertCountEqual([h.split('"')[0] for h in hrefs], expected)
-        for h in hrefs:
-            self.assertTrue(os.path.exists(os.path.join(build.ROOT, h.split('"')[0])), h.split('"')[0])
+        for href in hrefs:
+            path = href.split('"')[0].partition('#')[0]
+            self.assertTrue(path.strip() and os.path.exists(os.path.join(build.ROOT, path)), href)
 
     def test_tile_placements(self):
         rows = build.diagrams.load(build.ROOT)

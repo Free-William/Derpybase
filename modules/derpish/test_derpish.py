@@ -2412,6 +2412,68 @@ def t58_b35_holds():
     ok(lang.OPS["field"](None, h, "price") is h, "field passes a held row through with its own reason (B35 parcel)")
 
 
+def t_receipt_ids():
+    """B35. A yes/no flag cannot establish an integer identity, even in a row."""
+    import compile as gen
+    t = lang.Language()
+    for word in ("is", "is one of"):
+        name, scope = key = "compare ids", "tables"
+        t.programs[key] = dict(program=name, scope=scope, takes="left|right", gives="answer",
+                               says="compare {1} and {2}", about="test", source="B35")
+        t.steps[key] = [dict(program=name, scope=scope, step="1", name="answer", word=word, args="left|right")]
+        ns = {}
+        exec(gen.to_python(t, *key), ns)
+        for mode, fn, held in (("interpreted", lambda a, b: lang.run(t, *key, dict(left=a, right=b)), lang.Held),
+                               ("loaded", gen.load_python(t, *key), lang.Held),
+                               ("emitted", ns["answer"], ns["Held"])):
+            def compare(a, b):
+                return fn(a, [b] if word == "is one of" else b)
+
+            for field in ("order", "receipt"):
+                for flag in (False, True):
+                    row = dict(order=1, receipt=1, revision=1, units=3)
+                    a, b = dict(row, **{field: flag}), dict(row, **{field: int(flag)})
+                    for x, y in ((a, b), (b, a)):
+                        result = compare(x, y)
+                        ok(isinstance(result, held) and result.kind == "cannot judge" and field in result.note,
+                           "%s %s holds %s flag %s against its integer" % (mode, word, field, flag))
+            ok(compare(True, True) is True and compare(0, 1) is False and compare(None, None) is True
+               and compare(1, 1.0) is True and isinstance(compare(False, 0), held)
+               and isinstance(compare({False: 3}, {0: 3}), held)
+               and isinstance(compare([{"id": 1}], [{"id": True}]), held),
+               "%s %s checks nested values and preserves ordinary equality" % (mode, word))
+            if word == "is one of":
+                ok(fn(True, [1, True]) is True and fn(True, [True, 1]) is True and fn(True, []) is False,
+                   "%s an exact match wins in either order" % mode)
+
+    # A held comparison is falsey. Negating it inside keep would lose the row.
+    # Set aside confirmed matches and retain the rest, in their original order.
+    import json
+    for name, takes, steps in [
+        ("accepted event", "event", [("answer", "is one of", "event|accepted")]),
+        ("review events", "events|accepted", [("parts", "set aside", "events|accepted event"),
+                                               ("answer", "field", 'parts|"rest"')]),
+    ]:
+        key = name, "tables"
+        t.programs[key] = dict(program=name, scope="tables", takes=takes, gives="answer",
+                               says=name, about="test", source="B35")
+        t.steps[key] = [dict(program=name, scope="tables", step=str(i), name=n, word=w, args=args)
+                        for i, (n, w, args) in enumerate(steps, 1)]
+    ns = {}
+    exec(gen.to_python(t, *key), ns)
+    with open(os.path.join(HERE, "findings", "receipt-ids", "recovery.csv"), newline="") as f:
+        cases = list(csv.DictReader(f))
+    for mode, fn in (("interpreted", lambda a, b: lang.run(t, *key, dict(events=a, accepted=b))),
+                     ("loaded", gen.load_python(t, *key)), ("emitted", ns["answer"])):
+        failures = []
+        for case in cases:
+            events = json.loads(case["events"])
+            accepted = [e for e in events if all(type(e.get(k)) is int for k in ("order", "receipt"))]
+            if json.dumps(fn(events, accepted), sort_keys=True, separators=(",", ":")) != case["review"]:
+                failures.append(case["case"])
+        ok(len(cases) == 42 and not failures, "%s B35 review rows, failures %s" % (mode, failures))
+
+
 def t_b35_membership():
     """C53 distinguishes a held place from a blank place in the Willows pack."""
     import compile as gen
@@ -3275,7 +3337,7 @@ if __name__ == "__main__":
               t53_compiled_lookup, t_b35_held_groups,
               t21_sql_nul_text, t21_sql_affinity, t21_sql_missing_equality, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t_month_boundaries, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t_python_docstrings, t48_input_globals, t_import_names, t_text_holds, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t57_two_registers, t40_derpish_as_bits, t62_f7_round_words, t60_sql_grows_with_the_program, t61_whole_number_inputs, t_b35_date_parts, t_b34_sql_held_predicates, t_b35_pack_gaps):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t_month_boundaries, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t_python_docstrings, t48_input_globals, t_import_names, t_text_holds, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_receipt_ids, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t57_two_registers, t40_derpish_as_bits, t62_f7_round_words, t60_sql_grows_with_the_program, t61_whole_number_inputs, t_b35_date_parts, t_b34_sql_held_predicates, t_b35_pack_gaps):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

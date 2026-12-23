@@ -4,14 +4,17 @@
 // browser profile + picks from embedded rows/signals.csv & rows/pick_rules.csv, constant-field refusal,
 // small-number stop (<11 keys), Take A (loot drop right rail) & Take B (mission brief top drawer + flow lines),
 // live take switching, reduced motion, FEEL-only sound (off by default), and "Your layer" kept/dropped + Studio scoping.
-const { chromium } = require('playwright');
 const path = require('path');
-const BASE = 'file://' + path.resolve(__dirname);
+let chromium;
+try { chromium = require('playwright').chromium; }
+catch (e) { chromium = require('playwright-core').chromium; }
+const CHROME = process.env.CHROME_PATH || (process.platform === 'win32' ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' : undefined);
+const BASE = 'file://' + path.resolve(__dirname).replace(/\\/g, '/');
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 
 async function run() {
-  const b = await chromium.launch();
+  const b = await chromium.launch(CHROME && require('fs').existsSync(CHROME) ? { executablePath: CHROME } : {});
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage();
   const errs = [];
@@ -212,7 +215,156 @@ async function run() {
   ok(ouRes.smallStop && ouRes.smallSignals.length === 1 && ouRes.smallSignals[0] === 'size' && ouRes.smallPickRule === 'P0' && ouRes.smallPickViz === 'table',
     'small-number stop (<11 keys) emits only size -> P0 table with zero lifts');
 
-  // 5. Reduced motion check (both Take A and Take B disable animations)
+  // 5. Ghost / lift comparison minis in Take A and Take B (narrow-next-ghost)
+  await p.goto(BASE + '/suite.html?ds=gb-students&viz=bar&enc=x=short_name;y=rows&look=desk&take=A');
+  await p.waitForSelector('#view .mk');
+  await p.waitForTimeout(150);
+  const ghostCheck = await p.evaluate(() => {
+    const mks = Array.from(document.querySelectorAll('#view .mk'));
+    const gbhs = mks.find(n => n.__info && n.__info.filt && n.__info.filt[1] === 'GBHS');
+    SUITE_NARROW.saveFromMark(gbhs.__info, 'GBHS ghost check');
+    const takeACards = Array.from(document.querySelectorAll('#narrow-rail .nn-card')).map(c => {
+      const sv = c.querySelector('svg.nn-mini');
+      return {
+        rule: c.dataset.rule,
+        compare: sv && sv.getAttribute('data-compare'),
+        ghosts: sv ? sv.querySelectorAll('.nn-ghost, .nn-ghost-line, .nn-ghost-share').length : 0,
+        sets: sv ? sv.querySelectorAll('.nn-set, .nn-set-line, .nn-zero-dot').length : 0,
+        refs: sv ? sv.querySelectorAll('.nn-ref').length : 0,
+        texts: sv ? Array.from(sv.querySelectorAll('text')).map(t => t.textContent) : []
+      };
+    });
+    // Switch to Take B -> Next quests and verify identical ghost/lift mini comparisons
+    SUITE_NARROW.setTake('B', true);
+    const qTab = document.querySelector('#narrow-brief button[data-btab="quests"]');
+    if (qTab) qTab.click();
+    const takeBCards = Array.from(document.querySelectorAll('#narrow-brief .nn-quests .nn-card')).map(c => {
+      const sv = c.querySelector('svg.nn-mini');
+      return {
+        rule: c.dataset.rule,
+        compare: sv && sv.getAttribute('data-compare'),
+        ghosts: sv ? sv.querySelectorAll('.nn-ghost, .nn-ghost-line, .nn-ghost-share').length : 0,
+        sets: sv ? sv.querySelectorAll('.nn-set, .nn-set-line, .nn-zero-dot').length : 0
+      };
+    });
+    // Also select GBES + GBMS where P9 (gone_value) fires directly as a Take A card
+    SUITE_NARROW.setTake('A', true);
+    const gbes = mks.find(n => n.__info && n.__info.filt && n.__info.filt[1] === 'GBES');
+    const gbms = mks.find(n => n.__info && n.__info.filt && n.__info.filt[1] === 'GBMS');
+    SUITE_SELECT.setMarks([gbes.__info, gbms.__info], false);
+    SUITE_NARROW.saveFromSelection('GBES + GBMS ghost check');
+    const goneCards = Array.from(document.querySelectorAll('#narrow-rail .nn-card')).map(c => {
+      const sv = c.querySelector('svg.nn-mini');
+      return {
+        rule: c.dataset.rule,
+        compare: sv && sv.getAttribute('data-compare'),
+        ghosts: sv ? sv.querySelectorAll('.nn-ghost, .nn-gone-ghost').length : 0,
+        sets: sv ? sv.querySelectorAll('.nn-zero-dot').length : 0
+      };
+    });
+    const p0Mode = SUITE_NARROW.compareModeFor({ rule: 'P0', signal: 'size', slots: 'rows of the set' });
+    const allModes = ['time_span', 'time_shift', 'over_value', 'measure_shift', 'rare_field', 'geo_spread', 'pairs', 'hierarchy', 'gone_value', 'size']
+      .map(sig => [sig, SUITE_NARROW.compareModeFor({ signal: sig, slots: '' })]);
+    return { takeACards, takeBCards, goneCards, p0Mode, allModes };
+  });
+  const p3Card = ghostCheck.takeACards.find(c => c.rule === 'P3');
+  const p7Card = ghostCheck.takeACards.find(c => c.rule === 'P7');
+  const p9Card = ghostCheck.goneCards.find(c => c.rule === 'P9');
+  ok(p3Card && p3Card.compare === 'lift-bar' && p3Card.ghosts >= 2 && p3Card.sets >= 2 && p3Card.refs >= 1 && p3Card.texts.some(t => /×/.test(t)),
+    'Take A P3 (over_value) renders lift-bar against everyone ghost + 1x reference line (' + JSON.stringify(p3Card && p3Card.texts.slice(0, 6)) + ')');
+  ok(p7Card && p7Card.compare === 'lift-heat' && p7Card.ghosts >= 1 && p7Card.sets >= 1,
+    'Take A P7 (pairs) renders lift-heat against everyone baseline');
+  ok(p9Card && p9Card.compare === 'gone-bar' && p9Card.ghosts >= 1 && p9Card.sets >= 1,
+    'Take A P9 (gone_value) renders missing values as everyone ghost bars with 0% set markers');
+  ok(ghostCheck.takeACards.every(c => c.rule === 'P0' || (c.ghosts > 0 && c.sets > 0)),
+    'every non-P0 loot-drop card draws both set and everyone ghost/comparison marks');
+  ok(ghostCheck.takeBCards.length === ghostCheck.takeACards.length && ghostCheck.takeBCards.every(c => c.rule === 'P0' || (c.ghosts > 0 && c.sets > 0)),
+    'Take B Next-quests cards render the same set-vs-everyone ghost/lift minis');
+  ok(ghostCheck.p0Mode === 'set-table' && ghostCheck.allModes.filter(([s, m]) => s !== 'size' && m === 'set-table').length === 0,
+    'all 9 comparison signals map to dedicated ghost/lift modes while P0 stays set-table');
+
+  // 6. PR 994 reopen-membership regression (codex-beast): filtered mark stays exact after clearing source filter (Take A & Take B)
+  await p.goto(BASE + '/suite.html?ds=gb-students&viz=bar&enc=x=short_name;y=rows&look=desk&take=A');
+  await p.waitForSelector('#view .mk');
+  await p.waitForTimeout(150);
+  const reopenCheck = await p.evaluate(() => {
+    const A = SUITE_APP, N = SUITE_NARROW, ds = A.st.ds, all = SUITE.D[ds];
+    const count = rs => rs.reduce((s, r) => s + Number(r.rows || 1), 0);
+    const grade11 = all.find(r => r.short_name === 'GBHS').grade_level;
+    A.st.filters = [['grade_level', grade11]];
+    A.paint();
+    const mark = Array.from(document.querySelectorAll('#view .mk')).find(m => m.__info && m.__info.filt && m.__info.filt[1] === 'GBHS');
+    const rec = N.saveFromMark(mark.__info, 'one grade');
+    const visible = count(A.last().rows.filter(r => r.short_name === 'GBHS'));
+    // Clear filters, reopen in Take A, open top pick
+    N.close();
+    A.st.filters = [];
+    A.paint();
+    N.reopen(rec.flag.flag);
+    N.openPick(N.state().picks[0], 0);
+    const pickOpened = count(A.last().rows);
+    const pickGrades = [...new Set(A.last().rows.map(r => r.grade_level))];
+    // Clear filters again, reopen in Take B, then pause for flow lines
+    N.close();
+    A.st.filters = [];
+    A.st.viz = 'bar';
+    A.st.enc = { x: 'short_name', y: 'rows' };
+    A.paint();
+    N.setTake('B', true);
+    N.reopen(rec.flag.flag);
+    return {
+      flag: rec.flag, visible, saved: rec.flag.key_count, profile: rec.profile.set_keys,
+      pickOpened, pickGrades, grade11
+    };
+  });
+  await p.waitForTimeout(120);
+  const reopenPart2 = await p.evaluate(({ flag, grade11 }) => {
+    const A = SUITE_APP, N = SUITE_NARROW, ds = A.st.ds;
+    const count = rs => rs.reduce((s, r) => s + Number(r.rows || 1), 0);
+    const flowCountB = document.querySelectorAll('#narrow-pins path.nn-flow').length;
+    N.openLayer();
+    const layerOpened = count(A.last().rows);
+    const layerGrades = [...new Set(A.last().rows.map(r => r.grade_level))];
+    const filterKind = A.st.filters[0] && A.st.filters[0][0];
+    // Legacy mismatched flag (predicate wider than saved keys) must also bind to rid
+    const legacy = Object.assign({}, flag, { filter: ['short_name', 'GBHS'] });
+    const legacyFlt = N.membershipFilter(ds, legacy);
+    // Combine rid + eq filter and check filters.js rowsLeft count badge matches rendered rows
+    A.st.filters = [flag.filter, ['grade_level', grade11]];
+    A.paint();
+    const comboRows = A.last().rows.length;
+    const badgeTxt = (document.querySelector('#filters .fcount') || {}).textContent || '';
+    return {
+      layerOpened, layerGrades, filterKind, flowCountB,
+      legacyKind: legacyFlt && legacyFlt[0],
+      comboRows, badgeMatches: badgeTxt.indexOf(comboRows.toLocaleString() + ' of ') === 0
+    };
+  }, { flag: reopenCheck.flag, grade11: reopenCheck.grade11 });
+  ok(reopenCheck.visible === reopenCheck.saved && reopenCheck.saved === reopenCheck.profile && reopenCheck.pickOpened === reopenCheck.visible && reopenPart2.layerOpened === reopenCheck.visible,
+    'filtered mark reopen keeps exact membership (' + reopenCheck.visible + ' students across mark, flag, profile, Take A openPick=' + reopenCheck.pickOpened + ', Take B openLayer=' + reopenPart2.layerOpened + ')');
+  ok(reopenCheck.pickGrades.length === 1 && reopenPart2.layerGrades.length === 1 && reopenPart2.filterKind === 'rid' && reopenPart2.legacyKind === 'rid',
+    'reopened layer stays on single saved grade (' + reopenPart2.layerGrades.join(',') + ') using exact rid snapshot (incl. legacy flag upgrade)');
+  ok(reopenPart2.badgeMatches,
+    'filters.js rowsLeft badge matches combined rid + eq filter (' + reopenPart2.comboRows + ' rows)');
+
+  // 6b. Take B flow lines on a rid snapshot flag with signals (ou-students 2014 AAA + GGG)
+  await p.goto(BASE + '/suite.html?ds=ou-students&viz=bar&enc=x=module;y=rows;color=-&look=desk&take=B');
+  await p.waitForSelector('#view .mk');
+  await p.waitForTimeout(150);
+  const ridFlowSetup = await p.evaluate(() => {
+    const mks = Array.from(document.querySelectorAll('#view .mk'));
+    const aaa = mks.find(n => n.__info && n.__info.filt && n.__info.filt[1] === 'AAA');
+    const ggg = mks.find(n => n.__info && n.__info.filt && n.__info.filt[1] === 'GGG');
+    SUITE_SELECT.setMarks([aaa.__info, ggg.__info], false);
+    const out = SUITE_NARROW.saveFromSelection('Modules AAA + GGG Take B');
+    return { filterKind: out.flag.filter[0], sigs: out.profile.signals.length };
+  });
+  await p.waitForTimeout(120);
+  const ridFlowCount = await p.evaluate(() => document.querySelectorAll('#narrow-pins path.nn-flow').length);
+  ok(ridFlowSetup.filterKind === 'rid' && ridFlowSetup.sigs >= 2 && ridFlowCount >= 1,
+    'Take B flow lines still pin to marks for rid snapshot flags (' + ridFlowCount + ' flow lines on ' + ridFlowSetup.sigs + ' objectives)');
+
+  // 7. Reduced motion check (both Take A and Take B disable animations)
   const ctxCalm = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const pCalm = await ctxCalm.newPage();
   await pCalm.goto(BASE + '/suite.html?ds=gb-students&viz=bar&enc=x=short_name;y=rows&look=desk&take=A');

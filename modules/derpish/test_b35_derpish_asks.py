@@ -1909,49 +1909,136 @@ def test_rain_tank_exact_zero_units():
 
 
 def test_rain_tank_decimal_carry():
-    """B35 Rainwater storage exact-decimal text conversion & two-day carry regression (b35-tank-carry-codex-beast):
-    1. Verify rain-tank README documents parsing three-decimal-place litre text via exact Decimal scaling by 1,000,
-       checking integrality before converting to int, holding finer readings, carrying integer closing balance
-       unchanged, and the 1.001 L / 12-of-1,001 float-truncation example.
-    2. Verify exact-decimal parser holds finer readings (e.g. '1.0005' L at millilitre scale) and non-finite inputs.
-    3. Replay all 1,001 two-day histories (1.000..2.000 L in 1 mL steps) across all 3 conversion paths
-       (decimal, fixed-width digits, float truncation) and all 4 engines (3,003 two-day histories = 6,006 calls/engine):
-       exact decimal and fixed-width digits produce 0/1,001 false day-2 shortages per engine, while float truncation
-       reproduces exactly 12/1,001 false shortages per engine (incl. 1.001 L -> 1000 mL -> 1 mL false shortage).
+    """B35 Rainwater storage exact-decimal text conversion, precision-independence & two-day carry regression
+    (b35-tank-carry-codex-beast + b35-tank-precision-codex-derpy):
+    1. Verify rain-tank README documents exact-ratio conversion (`as_integer_ratio()` + `divmod`), holding finer
+       readings and extreme exponents, context-precision independence (28-digit long-tail & 6-digit 1000.001 L
+       hazards), carrying integer closing balance unchanged, and the 1.001 L / 12-of-1,001 float-truncation example
+       (and no longer recommends rounded `to_integral_value` scaling).
+    2. Verify exact-ratio converter (`parse_exact_units`) holds finer readings, non-string/float/bool/None/blank/
+       non-finite inputs, non-power-of-10 scale remainders, extreme positive/negative exponents, and out-of-range
+       whole units (> 2^63-1) without allocating huge integers or depending on caller Decimal context.
+    3. Replay the full 800-case context-precision matrix (prec=28 and prec=6 x 100 readings 1000.000..1000.099 L x
+       4 suffixes) plus 4-engine shortage checks (200 matching controls + 100 forecasts/context) and prec=1 strict-
+       trap probes: confirm rounded Decimal scaling reproduces [0 wrong, 100 false accepts, 0 false shortages] at
+       prec=28 and [180 wrong, 200 false accepts, 45 false shortages] at prec=6, while exact-ratio conversion passes
+       all 800/800 with 0 wrong, 0 false accepts, and 0 false shortages across all 4 engines.
+    4. Replay all 1,001 two-day histories (1.000..2.000 L in 1 mL steps) across all 3 conversion paths
+       (exact-ratio decimal, fixed-width digits, float truncation) and all 4 engines (3,003 two-day histories):
+       exact-ratio decimal and fixed-width digits produce 0/1,001 false day-2 shortages per engine, while float
+       truncation reproduces exactly 12/1,001 false shortages per engine (incl. 1.001 L -> 1000 mL -> 1 mL short).
     """
-    from decimal import Decimal, InvalidOperation
+    import ast
+    import decimal
+    from decimal import Decimal, InvalidOperation, localcontext
 
     lang = d.Language(packs=["rain-tank"])
     sc = "business/rain tank"
     names = ["water over full", "water still short", "water left after use"]
 
-    # 1. Documentation coverage
+    # 1. Documentation coverage (exact-ratio guidance, precision hazards, no rounded to_integral_value advice)
     readme_path = os.path.join(HERE, "packs", "rain-tank", "README.md")
     with open(readme_path, encoding="utf-8") as fh:
         readme_text = fh.read().lower()
-    for needle in ("three decimal places", "decimal(text)", "1,000", "integral", "hold finer readings", "1.001", "unchanged", "12 false"):
+    for needle in (
+        "three decimal places", "decimal(text)", "as_integer_ratio()", "divmod", "remainder",
+        "context precision", "1000.00000000000000000000000000001", "1000.001", "45 false",
+        "hold finer readings", "1.001", "unchanged", "12 false",
+    ):
         assert needle in readme_text, (needle, readme_path)
+    assert "to_integral_value" not in readme_text, readme_path
 
-    # 2. Reference exact-decimal converter holding finer/invalid readings
-    def parse_exact_units(text, scale=1000):
+    # 2. Reference exact-ratio converter (precision/rounding/trap-independent, bounded before ratio allocation)
+    def parse_exact_units(text, scale=1000, max_units=2 ** 63 - 1):
+        if not isinstance(text, str):
+            return d.Held(f"invalid decimal reading: {text!r}", "cannot judge")
+        if isinstance(scale, bool) or not isinstance(scale, int) or scale <= 0:
+            return d.Held(f"invalid unit scale: {scale!r}", "cannot judge")
+        if max_units is not None and (isinstance(max_units, bool) or not isinstance(max_units, int) or max_units < 0):
+            return d.Held(f"invalid whole unit limit: {max_units!r}", "cannot judge")
         try:
-            dec = Decimal(str(text).strip())
+            dec = Decimal(text.strip())
         except InvalidOperation:
             return d.Held(f"invalid decimal reading: {text!r}", "cannot judge")
         if not dec.is_finite():
             return d.Held(f"non-finite reading: {text!r}", "cannot judge")
+        if dec.is_zero():
+            return 0
+        _sign, digits, exp = dec.as_tuple()
+        trailing = 0
+        for dgt in reversed(digits):
+            if dgt != 0:
+                break
+            trailing += 1
+        eff_exp = exp + trailing
+        s2, v2 = scale, 0
+        while s2 % 2 == 0:
+            s2 //= 2
+            v2 += 1
+        s5, v5 = scale, 0
+        while s5 % 5 == 0:
+            s5 //= 5
+            v5 += 1
+        if eff_exp < -max(v2, v5):
+            return d.Held(f"reading finer than 1/{scale}: {text!r}", "cannot judge")
+        if max_units is not None and dec.adjusted() + len(str(scale)) - 1 >= len(str(max_units)):
+            return d.Held(f"reading outside whole unit range: {text!r}", "cannot judge")
+        numerator, denominator = dec.as_integer_ratio()
+        units, remainder = divmod(numerator * scale, denominator)
+        if remainder:
+            return d.Held(f"reading finer than 1/{scale}: {text!r}", "cannot judge")
+        if max_units is not None and abs(units) > max_units:
+            return d.Held(f"reading outside whole unit range: {text!r}", "cannot judge")
+        return units
+
+    assert parse_exact_units("1.001", 1000) == 1001
+    assert parse_exact_units("  2.000 \n", 1000) == 2000
+    assert parse_exact_units("-0.000", 1000) == 0
+    assert parse_exact_units("0e-1000000000", 1000) == 0
+    assert parse_exact_units("0e+1000000000", 1000) == 0
+    assert parse_exact_units("1e-2", 1000) == 10
+    assert parse_exact_units("0.25", 12) == 3
+    assert parse_exact_units("9223372036854775.807", 1000) == 2 ** 63 - 1
+    assert parse_exact_units("-9223372036854775.807", 1000) == -(2 ** 63 - 1)
+    for bad_in, scale_arg, needle in (
+        ("1.0005", 1000, "reading finer than 1/1000"),
+        ("1000.000" + "0" * 25 + "1", 1000, "reading finer than 1/1000"),
+        ("1e-1000000000", 1000, "reading finer than 1/1000"),
+        ("0.04", 12, "reading finer than 1/12"),
+        ("9223372036854775.808", 1000, "outside whole unit range"),
+        ("-9223372036854775.808", 1000, "outside whole unit range"),
+        ("1e1000000000", 1000, "outside whole unit range"),
+        ("NaN", 1000, "non-finite"),
+        ("sNaN", 1000, "non-finite"),
+        ("Infinity", 1000, "non-finite"),
+        ("-Infinity", 1000, "non-finite"),
+        ("", 1000, "invalid decimal"),
+        (1.001, 1000, "invalid decimal"),
+        (None, 1000, "invalid decimal"),
+        (True, 1000, "invalid decimal"),
+        ("1.000", 0, "invalid unit scale"),
+        ("1.000", True, "invalid unit scale"),
+    ):
+        res = parse_exact_units(bad_in, scale_arg)
+        assert isinstance(res, d.Held) and needle in res.note, (bad_in, scale_arg, res)
+
+    # Confirm AST-extracted parse_exact_units is self-contained (matches replay harness contract)
+    with open(__file__, encoding="utf-8") as fh:
+        tree = ast.parse(fh.read())
+    fn_node = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "parse_exact_units")
+    isolated_ns = {"Decimal": Decimal, "InvalidOperation": InvalidOperation, "d": d}
+    exec(compile(ast.Module(body=[fn_node], type_ignores=[]), __file__, "exec"), isolated_ns)
+    assert isolated_ns["parse_exact_units"]("1000.001") == 1000001
+    assert isinstance(isolated_ns["parse_exact_units"]("1000.000" + "0" * 25 + "1"), d.Held)
+
+    # 3. Context-precision regression (b35-tank-precision-codex-derpy): 800 cases across prec=28 & prec=6 + 4 engines
+    def parse_rounded_decimal(text, scale=1000):
+        dec = Decimal(str(text).strip())
         scaled = dec * scale
         if scaled != scaled.to_integral_value():
             return d.Held(f"reading finer than 1/{scale}: {text!r}", "cannot judge")
         return int(scaled)
 
-    assert parse_exact_units("1.001", 1000) == 1001
-    assert parse_exact_units("2.000", 1000) == 2000
-    assert isinstance(parse_exact_units("1.0005", 1000), d.Held)
-    assert isinstance(parse_exact_units("NaN", 1000), d.Held)
-    assert isinstance(parse_exact_units("Infinity", 1000), d.Held)
-
-    # 3. Full 1,001-history sweep x 3 conversion paths x 4 engines
     engs = [engines(lang, n, sc, "line") for n in names]
     sqls = [cp.to_sql(lang, n, sc, "tanks") for n in names]
     con = sqlite3.connect(":memory:")
@@ -1959,6 +2046,64 @@ def test_rain_tank_decimal_carry():
     for n in names:
         cp.check_sql_table(con, "tanks", lang, n, sc)
 
+    short_engs = engs[1]
+    short_sql = sqls[1]
+
+    def check_shortage_all4(rain_ml, demand_ml):
+        row = {"capacity": 2000000, "opening": 0, "rain": rain_ml, "demand": demand_ml}
+        con.execute("DELETE FROM tanks")
+        con.execute("INSERT INTO tanks VALUES (?, ?, ?, ?)", (2000000, 0, rain_ml, demand_ml))
+        answers = [fn(row) for fn in short_engs] + [con.execute(short_sql).fetchone()[0]]
+        want_s = max(0, demand_ml - rain_ml)
+        assert answers == [want_s] * 4, (rain_ml, demand_ml, answers, want_s)
+        return answers[0]
+
+    old_summary = {}
+    precision_cases = 0
+    for prec in (28, 6):
+        old_wrong = old_false_accept = old_false_short = 0
+        with localcontext() as ctx:
+            ctx.prec = prec
+            for ml in range(1000000, 1000100):
+                base = f"{ml // 1000}.{ml % 1000:03d}"
+                for tail in ("", "5", "0" * 25 + "1", "0" * 26):
+                    s = base + tail
+                    is_finer = bool(tail.strip("0"))
+                    got_new = parse_exact_units(s, 1000)
+                    got_old = parse_rounded_decimal(s, 1000)
+                    if is_finer:
+                        assert isinstance(got_new, d.Held) and "reading finer than 1/1000" in got_new.note, (prec, s, got_new)
+                        if not isinstance(got_old, d.Held):
+                            old_false_accept += 1
+                    else:
+                        assert got_new == ml, (prec, s, got_new, ml)
+                        if got_old != ml:
+                            old_wrong += 1
+                    if not tail:
+                        assert check_shortage_all4(got_new, ml) == 0
+                        assert check_shortage_all4(ml, ml) == 0
+                        if not isinstance(got_old, d.Held):
+                            old_false_short += int(check_shortage_all4(got_old, ml) > 0)
+                    precision_cases += 1
+        old_summary[prec] = (old_wrong, old_false_accept, old_false_short)
+
+    assert precision_cases == 800, precision_cases
+    assert old_summary == {28: (0, 100, 0), 6: (180, 200, 45)}, old_summary
+
+    # Extreme strict-context probe: prec=1 with Inexact/Rounded/Overflow/Underflow traps enabled
+    with localcontext() as ctx:
+        ctx.prec = 1
+        for sig in (decimal.Inexact, decimal.Rounded, decimal.Overflow, decimal.Underflow):
+            ctx.traps[sig] = True
+        assert parse_exact_units("1000.001", 1000) == 1000001
+        assert parse_exact_units("1000.000" + "0" * 26, 1000) == 1000000
+        assert parse_exact_units("9223372036854775.807", 1000) == 2 ** 63 - 1
+        assert isinstance(parse_exact_units("1000.000" + "0" * 25 + "1", 1000), d.Held)
+        assert isinstance(parse_exact_units("1e-1000000000", 1000), d.Held)
+        assert isinstance(parse_exact_units("1e1000000000", 1000), d.Held)
+
+    # 4. Full 1,001-history sweep x 3 conversion paths x 4 engines
+    con.execute("DELETE FROM tanks")
     histories = []
     for v in range(1000, 2001):
         s = f"{v // 1000}.{v % 1000:03d}"
@@ -2006,7 +2151,12 @@ def test_rain_tank_decimal_carry():
     assert len(histories) == 3003
     assert false_shortages == {"decimal": 0, "digits": 0, "truncate_float": 12}, false_shortages
     con.close()
-    print("ok  rain-tank exact-decimal carry regression passed 3,003 two-day histories x 4 engines (decimal=0/1,001, digits=0/1,001, float_trunc=12/1,001 false shortages; finer readings held)")
+    print(
+        "ok  rain-tank exact-ratio decimal & carry regression passed "
+        "800/800 precision-28/6 cases + prec=1 traps (0 wrong, 0 false accepts, 0 false shortages/4 engines; "
+        "rounded Decimal reproduced 28:0/100/0 & 6:180/200/45) + 3,003 two-day histories x 4 engines "
+        "(decimal=0/1,001, digits=0/1,001, float_trunc=12/1,001)"
+    )
 
 
 def test_rain_tank_three_day_carry():

@@ -157,6 +157,41 @@ class Licences(unittest.TestCase):
 # ------------------------------------------------------------------------------------------------ readers
 
 class Readers(Base):
+    def test_unicode_digit_codes(self):
+        cases = [
+            ("-００１", "-１"),
+            ("٠٠١", "١"),
+            ("1.２", "1.2"),
+            ("２０２６-01-15", "2026-01-16"),
+            ("２０２６-01-15T12:00:00Z", "2026-01-16T12:00:00Z"),
+        ]
+        for pair in cases:
+            with self.subTest(pair=pair):
+                path = os.path.join(self.tmp, "digit_codes.csv")
+                with open(path, "w", encoding="utf-8", newline="") as f:
+                    csv.writer(f).writerows([("code",), (pair[0],), (pair[1],)])
+                _, (stream,), holds = readers.open_typed(path)
+                self.assertEqual(holds, [])
+                self.assertEqual(stream.columns[0]["type"], "string")
+                self.assertEqual([r["code"] for r in stream.rows], list(pair))
+                # Round-trip through write_csv (with CSVW sidecar and plain CSV)
+                out_dir = os.path.join(self.tmp, "rt")
+                os.makedirs(out_dir, exist_ok=True)
+                table = send_out.Table("out", [("code", "string")], [{"code": v} for v in pair])
+                out_csv, meta = send_out.write_csv([table], out_dir)
+                _, (s_meta,), h_meta = readers.open_typed(out_csv)
+                self.assertEqual(h_meta, [])
+                self.assertEqual(s_meta.columns[0]["type"], "string")
+                self.assertEqual([r["code"] for r in s_meta.rows], list(pair))
+                os.remove(meta)
+                _, (s_plain,), h_plain = readers.open_typed(out_csv)
+                self.assertEqual(h_plain, [])
+                self.assertEqual(s_plain.columns[0]["type"], "string")
+                self.assertEqual([r["code"] for r in s_plain.rows], list(pair))
+        # Explicit typed columns still keep non-ASCII digits intact (no silent normalization)
+        self.assertEqual(ioc.kernel_value("１e2", "decimal"), "１e2")
+        self.assertEqual(ioc.kernel_value("２０２６-01-15T12:00:00Z", "date"), "２０２６-01-15T12:00:00Z")
+
     def test_signed_padded_codes(self):
         for left, right in [("-001", "-1"), ("-00.50", "-0.50"), ("001", "1")]:
             self.assertEqual(ioc.infer_type([left, right]), "string")

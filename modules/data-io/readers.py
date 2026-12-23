@@ -320,6 +320,12 @@ def _csv_delimiter(f, path, dialect_delim=None, csvw_cols=()):
     return ","
 
 
+def _check_csvw_key(path, key, names):
+    missing = [k for k in key if k not in names]
+    if missing:
+        raise IORefused("%s-metadata.json primaryKey names columns absent from the source: %s" % (path, missing))
+
+
 def read_csv(path):
     types, notes, key, dialect_delim, csvw_cols, entity_id = _csvw_meta(path)
     with open(path, newline="", encoding="utf-8-sig") as f:
@@ -342,6 +348,7 @@ def read_csv(path):
         # DictReader pads short records with None. Explicit empty cells are strings.
         if None in r.values():
             raise IORefused("%s row %d has fewer cells than the header" % (path, i + 2))
+    _check_csvw_key(path, key, names)
     cols = typed_columns(names, rows, types)
     for c in cols:
         c["comment"] = notes.get(c["name"])
@@ -381,13 +388,14 @@ def read_jsonl(path):
     declared.update(side_types)
     if not rows:
         names = list(side_types)  # Empty exports carry their column order only in CSVW.
-    if entity_id and names and entity_id not in names:
+    if entity_id and entity_id not in names:
         raise IORefused("%s derpybase:entityId %r is not in columns %s" % (path, entity_id, names))
     rows = [{n: (None if r.get(n) is None else
                  r[n].raw if isinstance(r[n], _JsonNum) else
                  r[n] if isinstance(r[n], str) else
                  kernel_value(r[n], declared.get(n, "string")))
              for n in names} for r in rows]
+    _check_csvw_key(path, key, names)
     cols = typed_columns(names, rows, declared)
     for c in cols:
         c["comment"] = notes.get(c["name"])
@@ -428,8 +436,19 @@ def read_arrow(path):
         fm = {kk.decode(): v.decode() for kk, v in (f.metadata or {}).items()}
         cols.append({"name": f.name, "type": _arrow_type(f.type), "comment": fm.get("derpybase.meaning") or fm.get("description")})
     entity_id = info.get("entity_id")
-    key = info.get("key") or []
+    raw_key = info.get("key")
+    if raw_key is None:
+        key = []
+    elif isinstance(raw_key, list) and all(isinstance(k, str) and k for k in raw_key):
+        key = list(raw_key)
+    else:
+        raise IORefused("%s has invalid derpybase key %r" % (path, raw_key))
+    if len(set(key)) != len(key):
+        raise IORefused("%s repeats a column in derpybase key: %s" % (path, key))
     col_names = [c["name"] for c in cols]
+    missing_keys = [k for k in key if k not in col_names]
+    if missing_keys:
+        raise IORefused("%s derpybase key names columns absent from the table: %s" % (path, missing_keys))
     if entity_id is not None:
         if not isinstance(entity_id, str) or entity_id not in col_names:
             raise IORefused("%s has invalid derpybase entity_id %r" % (path, entity_id))
@@ -635,7 +654,15 @@ def read_singer(path):
             if len(entity_ids) > 1:
                 raise IORefused("%s marks multiple properties as x-derpybase-entity-id: %s" % (where, entity_ids))
             entity_id = entity_ids[0] if entity_ids else None
-            key_props = m.get("key_properties") or []
+            raw_kp = m.get("key_properties")
+            if raw_kp is None:
+                key_props = []
+            elif isinstance(raw_kp, list) and all(isinstance(k, str) and k for k in raw_kp):
+                key_props = list(raw_kp)
+            else:
+                raise IORefused("%s has invalid key_properties: %r" % (where, raw_kp))
+            if len(set(key_props)) != len(key_props):
+                raise IORefused("%s repeats a column in key_properties: %s" % (where, key_props))
             if entity_id and key_props and list(key_props) != [entity_id]:
                 raise IORefused("%s x-derpybase-entity-id %r disagrees with key_properties %s" % (where, entity_id, key_props))
             fields = {n: (json_schema_type(p), p.get("description"), bool(p.get("x-derpybase-entity-id"))) for n, p in props.items()}
@@ -665,6 +692,11 @@ def read_singer(path):
         cols = [{"name": n, "type": typ, "comment": note} for n, (typ, note, _eid) in fields.items()]
         entity_id = next((n for n, (_typ, _note, eid) in fields.items() if eid), None)
         cols = _with_extras(cols, rows.get(s, []))
+        col_names = {c["name"] for c in cols}
+        missing_keys = [k for k in key if k not in col_names]
+        if missing_keys:
+            raise IORefused("%s stream %r key_properties names columns absent from schema/records: %s"
+                            % (path or "stdin", s, missing_keys))
         data = [{c["name"]: _proto_cell(r.get(c["name"]), c["type"]) for c in cols} for r in rows.get(s, [])]
         out.append(Stream(s, cols, data, key=key or ([entity_id] if entity_id else []),
                           source="singer:%s" % (os.path.basename(path) or "stdin"), entity_id=entity_id))

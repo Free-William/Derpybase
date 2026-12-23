@@ -264,6 +264,71 @@ class Readers(Base):
                                 with self.assertRaises(ioc.IORefused):
                                     read(path)
 
+    def test_csvw_key_matches_source(self):
+        # 1. CSV and JSONL: every declared CSVW primaryKey column must exist in the resolved source columns.
+        for fmt, data in (("csv", "id,qty\n001,7\n"), ("csv", "id,qty\n"),
+                          ("jsonl", '{"id":"001","qty":7}\n'), ("jsonl", "")):
+            path = os.path.join(self.tmp, "orders." + fmt)
+            write(path, data)
+            for key in (["tenant"], ["id", "tenant"]):
+                for declared in (False, True):
+                    with self.subTest(fmt=fmt, data=data, key=key, declared=declared):
+                        schema = {"primaryKey": key}
+                        if declared:
+                            schema["columns"] = [{"name": n} for n in ("id", "qty", "tenant")]
+                        write(path + "-metadata.json", json.dumps({"tableSchema": schema}))
+                        if not data and declared:  # Empty JSONL takes all columns from CSVW.
+                            self.assertEqual(readers.open_source(path)[1][0].key, key)
+                        else:
+                            with self.assertRaisesRegex(ioc.IORefused, "metadata.json.*absent.*tenant"):
+                                readers.open_source(path)
+        # Controls: reversed composite key order is retained on both CSV and JSONL.
+        for fmt, data in (("csv", "id,qty,tenant\n001,7,X\n"), ("jsonl", '{"id":"001","qty":7,"tenant":"X"}\n')):
+            path = os.path.join(self.tmp, "orders_rev." + fmt)
+            write(path, data)
+            write(path + "-metadata.json", json.dumps({"tableSchema": {
+                "columns": [{"name": n} for n in ("id", "qty", "tenant")],
+                "primaryKey": ["tenant", "id"],
+            }}))
+            s = readers.open_typed(path)[1][0]
+            self.assertEqual(s.key, ["tenant", "id"])
+            plan = bring_in.plan([s])
+            keys = [r["column"] for r in sorted(plan, key=lambda r: int(r["key_order"] or 0)) if r["role"] == "key"]
+            self.assertEqual(keys, ["tenant", "id"])
+        # Empty-object JSONL row ({}) must not bypass derpybase:entityId column presence check.
+        ej = write(os.path.join(self.tmp, "empty_obj.jsonl"), "{}\n")
+        write(ej + "-metadata.json", json.dumps({"tableSchema": {
+            "columns": [{"name": "id", "datatype": "string", "derpybase:entityId": True}],
+            "primaryKey": "id",
+        }}))
+        with self.assertRaisesRegex(ioc.IORefused, "derpybase:entityId 'id' is not in columns"):
+            readers.open_source(ej)
+
+        # 2. Singer: invalid, duplicate, or absent key_properties columns must be refused, not silently shortened.
+        sg_cases = (
+            ("missing", ["id", "tenant"], "key_properties names columns absent"),
+            ("duplicate", ["id", "id"], "repeats a column in key_properties"),
+            ("invalid_str", "id", "invalid key_properties"),
+            ("invalid_empty", [""], "invalid key_properties"),
+        )
+        for label, kp, pat in sg_cases:
+            with self.subTest(singer_key=label):
+                sp = write(os.path.join(self.tmp, "sg_%s.jsonl" % label), "\n".join([
+                    json.dumps({"type": "SCHEMA", "stream": "orders",
+                                "schema": {"type": "object", "properties": {"id": {"type": "string"}, "qty": {"type": "integer"}}},
+                                "key_properties": kp}),
+                    json.dumps({"type": "RECORD", "stream": "orders", "record": {"id": "001", "qty": 7}}),
+                ]) + "\n")
+                with self.assertRaisesRegex(ioc.IORefused, pat):
+                    readers.open_source("singer:" + sp)
+
+        # 3. Defense in depth: bring_in.plan() itself refuses a Stream with absent or duplicate declared keys.
+        cols = [{"name": "id", "type": "string", "comment": None}, {"name": "qty", "type": "int64", "comment": None}]
+        with self.assertRaisesRegex(ioc.IORefused, "declared key names columns absent"):
+            bring_in.plan([ioc.Stream("orders", cols, [{"id": "001", "qty": "7"}], key=["id", "tenant"])])
+        with self.assertRaisesRegex(ioc.IORefused, "declared key repeats a column"):
+            bring_in.plan([ioc.Stream("orders", cols, [{"id": "001", "qty": "7"}], key=["id", "id"])])
+
     def test_csvw_ambiguous_schema(self):
         for fmt in ("csv", "jsonl"):
             for rows in ([], [{"id": "001", "qty": None}]):
@@ -1314,6 +1379,101 @@ class BringIn(Base):
         with self.assertRaisesRegex(ioc.IORefused, "marks multiple properties as x-derpybase-entity-id"):
             readers.open_source("singer:" + bad_sg)
 
+    def test_multistream_load_prevalidates_and_reports_partial_commit(self):
+        # 1. Pre-flight refusal on a later stream (reserved kind, blank key, or cross-stream term type conflict)
+        #    commits nothing from earlier streams, records no deliveries, and writes no receipts.
+        def make_singer(name, streams_spec):
+            msgs = []
+            for sname, props, kp, recs in streams_spec:
+                msgs.append({"type": "SCHEMA", "stream": sname,
+                             "schema": {"type": "object", "properties": props}, "key_properties": kp})
+                for r in recs:
+                    msgs.append({"type": "RECORD", "stream": sname, "record": r})
+            return "singer:" + write(os.path.join(self.tmp, name + ".singer.jsonl"),
+                                     "".join(json.dumps(m) + "\n" for m in msgs))
+
+        # (a) Later stream has a reserved kind (derpy_custom)
+        s_res = make_singer("multi_reserved", [
+            ("aaa", {"id": {"type": "string"}, "amt": {"type": "number", "description": "Amount"}}, ["id"],
+             [{"id": "1", "amt": 10}]),
+            ("derpy_custom", {"id": {"type": "string"}, "amt": {"type": "number", "description": "Amount"}}, ["id"],
+             [{"id": "2", "amt": 20}]),
+        ])
+        out_res = os.path.join(self.tmp, "out_res")
+        os.makedirs(out_res)
+        mp_res = os.path.join(out_res, "mapping.csv")
+        ioc.append_mapping(mp_res, bring_in.plan(readers.open_source(s_res)[1]))
+        sp_res = os.path.join(out_res, "store.db")
+        with self.assertRaisesRegex(ioc.IORefused, "reserved"):
+            bring_in.load(s_res, mp_res, sp_res, out_dir=out_res)
+        self.assertEqual(bring_in._store_kinds(ioc.open_store(sp_res)), {})
+        self.assertEqual(bring_in.read_deliveries(mp_res), [])
+        self.assertFalse(os.path.exists(os.path.join(out_res, "receipt-aaa.json")))
+
+        # (b) Later stream has a blank key
+        s_blank = make_singer("multi_blank", [
+            ("aaa", {"id": {"type": "string"}, "amt": {"type": "number", "description": "Amount"}}, ["id"],
+             [{"id": "1", "amt": 10}]),
+            ("bbb", {"id": {"type": "string"}, "amt": {"type": "number", "description": "Amount"}}, ["id"],
+             [{"id": "", "amt": 20}]),
+        ])
+        out_blank = os.path.join(self.tmp, "out_blank")
+        os.makedirs(out_blank)
+        mp_blank = os.path.join(out_blank, "mapping.csv")
+        ioc.append_mapping(mp_blank, bring_in.plan(readers.open_source(s_blank)[1]))
+        sp_blank = os.path.join(out_blank, "store.db")
+        with self.assertRaisesRegex(ioc.IORefused, "blank key"):
+            bring_in.load(s_blank, mp_blank, sp_blank, out_dir=out_blank)
+        self.assertEqual(bring_in._store_kinds(ioc.open_store(sp_blank)), {})
+        self.assertEqual(bring_in.read_deliveries(mp_blank), [])
+
+        # (c) Cross-stream term type conflict (aaa maps shared_amt as decimal, bbb maps shared_amt as int)
+        s_type = make_singer("multi_type", [
+            ("aaa", {"id": {"type": "string"}, "v": {"type": "number", "description": "Shared"}}, ["id"],
+             [{"id": "1", "v": 10.5}]),
+            ("bbb", {"id": {"type": "string"}, "v": {"type": "integer", "description": "Shared"}}, ["id"],
+             [{"id": "2", "v": 20}]),
+        ])
+        out_type = os.path.join(self.tmp, "out_type")
+        os.makedirs(out_type)
+        mp_type = os.path.join(out_type, "mapping.csv")
+        ioc.append_mapping(mp_type, bring_in.plan(readers.open_source(s_type)[1]))
+        bring_in.approve(mp_type, "aaa.v", attr="shared_amt", type="decimal", meaning="Shared amount")
+        bring_in.approve(mp_type, "bbb.v", attr="shared_amt", type="integer", meaning="Shared amount")
+        sp_type = os.path.join(out_type, "store.db")
+        with self.assertRaisesRegex(ioc.IORefused, "doesn't change a term's type"):
+            bring_in.load(s_type, mp_type, sp_type, out_dir=out_type)
+        self.assertEqual(bring_in._store_kinds(ioc.open_store(sp_type)), {})
+        self.assertEqual(bring_in.read_deliveries(mp_type), [])
+
+        # 2. When a later stream fails inside the kernel gate (k.Refusal on bad cell value) after stream 1 committed,
+        #    k.Refusal is preserved and reports the committed stream + batch and the not-started stream.
+        s_part = make_singer("multi_partial", [
+            ("aaa", {"id": {"type": "string"}, "amt": {"type": "number", "description": "Amount"}}, ["id"],
+             [{"id": "1", "amt": 10}]),
+            ("bbb", {"id": {"type": "string"}, "amt": {"type": "number", "description": "Amount"}}, ["id"],
+             [{"id": "2", "amt": "not_a_number"}]),
+            ("ccc", {"id": {"type": "string"}, "amt": {"type": "number", "description": "Amount"}}, ["id"],
+             [{"id": "3", "amt": 30}]),
+        ])
+        out_part = os.path.join(self.tmp, "out_part")
+        os.makedirs(out_part)
+        mp_part = os.path.join(out_part, "mapping.csv")
+        ioc.append_mapping(mp_part, bring_in.plan(readers.open_source(s_part)[1]))
+        sp_part = os.path.join(out_part, "store.db")
+        with self.assertRaises(k.Refusal) as ctx:
+            bring_in.load(s_part, mp_part, sp_part, out_dir=out_part)
+        msg = str(ctx.exception)
+        self.assertIn("not a valid decimal", msg)
+        self.assertIn("partial load: stream 'bbb' failed", msg)
+        self.assertIn("already committed: aaa (batch in:aaa:", msg)
+        self.assertIn("not started: ccc", msg)
+        self.assertEqual(sorted(bring_in._store_kinds(ioc.open_store(sp_part))), ["aaa"])
+        self.assertEqual([d["stream"] for d in bring_in.read_deliveries(mp_part)], ["aaa"])
+        self.assertTrue(os.path.exists(os.path.join(out_part, "receipt-aaa.json")))
+        self.assertFalse(os.path.exists(os.path.join(out_part, "receipt-bbb.json")))
+        self.assertFalse(os.path.exists(os.path.join(out_part, "receipt-ccc.json")))
+
 
 # ------------------------------------------------------------------------------------------------ send out
 
@@ -1343,6 +1503,60 @@ class SendOut(Base):
 
     def test_jsonl(self):
         self.roundtrip("jsonl:" + os.path.join(self.tmp, "jl"))
+
+    def test_whole_export_skips_store_metadata(self):
+        # All 12 combinations (sqlite, singer x wide, both, tall x aaa, fills) complete cleanly,
+        # skip derpy_dictionary and derpy_tall without staging/admitting, and load only business kinds.
+        for fmt in ("sqlite", "singer"):
+            for shape in ("wide", "both", "tall"):
+                for table in ("aaa", "fills"):
+                    with self.subTest(fmt=fmt, shape=shape, table=table):
+                        sub = os.path.join(self.tmp, "meta_%s_%s_%s" % (fmt, shape, table))
+                        os.makedirs(sub)
+                        self.store_path = os.path.join(sub, "src.db")
+                        src_csv = self.csv_source(name=table + ".csv")
+                        self.bring(src_csv, approvals=[(table, {})], out=os.path.join(sub, "seed"))
+                        target = ("sqlite:///" + os.path.join(sub, "out.db") if fmt == "sqlite"
+                                  else "singer:" + os.path.join(sub, "out.singer.jsonl"))
+                        rep = send_out.send(self.store_path, target, shape=shape, out=os.path.join(sub, "sent"))
+                        self.assertEqual(rep["result"], "pass")
+                        self.store_path = os.path.join(sub, "fresh.db")
+                        names = [s.name for s in readers.open_source(target)[1]]
+                        path, receipts = self.bring(target, approvals=[(table, {})] if table in names else [],
+                                                    out=os.path.join(sub, "fresh"))
+                        by_name = {r["stream"]: r for r in receipts}
+                        if shape == "tall":
+                            self.assertEqual(bring_in._store_kinds(ioc.open_store(self.store_path)), {})
+                        else:
+                            self.assertGreater(by_name[table]["admitted"], 0)
+                            self.assertEqual(sorted(bring_in._store_kinds(ioc.open_store(self.store_path))), [table])
+                        for own in bring_in.OWN_TABLES:
+                            if own in by_name:
+                                rec = by_name[own]
+                                self.assertEqual((rec["batch"], rec["tall_rows_staged"], rec["admitted"], rec["held"]),
+                                                 (None, 0, 0, 0))
+                                self.assertTrue(rec["left_out"])
+                        # Tampering a skipped metadata column into a value column still refuses on reserved kind,
+                        # and whole-source load leaves zero business rows behind even when 'aaa' precedes metadata.
+                        if fmt == "sqlite" and shape == "both" and table == "aaa":
+                            mapping = ioc.read_mapping(path)
+                            for s in readers.open_source(target)[1]:
+                                if s.name in bring_in.OWN_TABLES:
+                                    row = mapping[(s.name, s.columns[0]["name"])]
+                                    row.update(role="value", attr="amount", type="text")
+                                    with self.assertRaisesRegex(ioc.IORefused, "reserved"):
+                                        bring_in.load_stream(ioc.open_store(self.store_path), s, mapping, "sqlite")
+                            tampered_mp = os.path.join(sub, "tampered.csv")
+                            ioc.append_mapping(tampered_mp, list(mapping.values()))
+                            clean_sp = os.path.join(sub, "clean.db")
+                            with self.assertRaisesRegex(ioc.IORefused, "reserved"):
+                                bring_in.load(target, tampered_mp, clean_sp)
+                            self.assertEqual(bring_in._store_kinds(ioc.open_store(clean_sp)), {})
+                            self.assertEqual(bring_in.read_deliveries(tampered_mp), [])
+                            # Empty-column metadata stream must also refuse (never silently skip empty schema).
+                            with self.assertRaisesRegex(ioc.IORefused, "reserved"):
+                                bring_in.load_stream(ioc.open_store(clean_sp),
+                                                     ioc.Stream("derpy_dictionary", [], []), {}, "sqlite")
 
     def test_sqlite_meanings_come_back_through_t1(self):
         db = os.path.join(self.tmp, "out.db")

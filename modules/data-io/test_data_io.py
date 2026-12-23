@@ -1076,7 +1076,7 @@ class BringIn(Base):
 
         # 6. Legacy 12-column mapping.csv (no key_order column): single key stays compatible,
         #    composite key refuses instead of guessing file order, and explicit key_order migrates cleanly.
-        legacy_fields = list(ioc.MAPPING_FIELDS[:-1])
+        legacy_fields = list(ioc.MAPPING_FIELDS[:12])
         leg_single = os.path.join(self.tmp, "legacy_single.csv")
         with open(leg_single, "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=legacy_fields, lineterminator="\n")
@@ -1174,6 +1174,125 @@ class BringIn(Base):
         ioc.append_mapping(mp, list(replanned.values()))
         with self.assertRaisesRegex(ioc.IORefused, "isn't approved yet"):
             bring_in.load_stream(None, s_decl, ioc.read_mapping(mp), "singer")
+
+    def test_approval_preserves_entity_id_provenance_and_legacy_history(self):
+        cols = [{"name": "id", "type": "string", "comment": None},
+                {"name": "amount", "type": "decimal", "comment": "Order amount"}]
+        rows_data = [{"id": "A|B", "amount": "10"}]
+        marked = ioc.Stream("orders", cols, rows_data, key=["id"], entity_id="id")
+        raw = ioc.Stream("orders", cols, rows_data, key=["id"])
+        legacy_13 = [f for f in ioc.MAPPING_FIELDS if f != "requires_entity_id"]
+
+        # 1. Fresh approval via all three targets preserves requires_entity_id and refuses unmarked feeds
+        #    both directly and after replanning, while marked feeds still admit orders:A|B cleanly.
+        for target in (None, "declared", "orders", "orders.id"):
+            with self.subTest(target=target):
+                path = os.path.join(self.tmp, "fresh_%s.csv" % (target or "none"))
+                planned = bring_in.plan([marked])
+                ioc.append_mapping(path, planned)
+                # Idempotent replanning: plan() initializes requires_entity_id on every column.
+                self.assertEqual([r for r in bring_in.plan([marked]) if ioc.read_mapping(path).get((r["stream"], r["column"])) != r], [])
+                if target:
+                    bring_in.approve(path, target)
+                mapping = ioc.read_mapping(path)
+                self.assertEqual(mapping[("orders", "id")]["requires_entity_id"], "yes")
+                conn = ioc.open_store(":memory:")
+                rec = bring_in.load_stream(conn, marked, mapping, "csv")
+                self.assertEqual(rec["admitted"], 3)  # 2 term rows (meaning, type) + 1 value row
+                self.assertEqual(bring_in._store_kinds(conn), {"orders": {"A|B"}})
+                with self.assertRaisesRegex(ioc.IORefused, "source has no entity_id provenance"):
+                    bring_in.load_stream(conn, raw, mapping, "csv")
+                replanned = {(r["stream"], r["column"]): r for r in bring_in.plan([raw], previous=mapping)}
+                self.assertEqual(replanned[("orders", "id")]["requires_entity_id"], "yes")
+                with self.assertRaisesRegex(ioc.IORefused, "source has no entity_id provenance"):
+                    bring_in.load_stream(conn, raw, replanned, "csv")
+
+        # 2. Legacy 13-column histories (declared, declared+person, repeat approval, inferred+proposed,
+        #    and upgrading the file by approving an unrelated column) recover requires_entity_id='yes',
+        #    while explicit unmarked --role entity_id still loads unmarked feeds cleanly.
+        for case in ("legacy_declared", "legacy_approved", "legacy_repeat", "legacy_other_col",
+                     "legacy_inferred", "explicit_unmarked"):
+            with self.subTest(case=case):
+                path = os.path.join(self.tmp, case + ".csv")
+                base = bring_in.plan([raw if case == "explicit_unmarked" else marked])
+                if case.startswith("legacy"):
+                    if case == "legacy_inferred":
+                        base[0].update(origin="inferred", status="proposed")
+                    if case in ("legacy_approved", "legacy_repeat", "legacy_other_col"):
+                        base.append(dict(base[0], origin="person", note="approved by a person"))
+                    with open(path, "w", newline="", encoding="utf-8") as f:
+                        w = csv.DictWriter(f, fieldnames=legacy_13, extrasaction="ignore", lineterminator="\n")
+                        w.writeheader()
+                        w.writerows(base)
+                else:
+                    ioc.append_mapping(path, base)
+                if case == "explicit_unmarked":
+                    bring_in.approve(path, "orders.id", role="entity_id")
+                elif case == "legacy_other_col":
+                    bring_in.approve(path, "orders.amount", meaning="Updated order amount")
+                elif case != "legacy_approved":
+                    bring_in.approve(path, "orders.id")
+                mapping = ioc.read_mapping(path)
+                conn = ioc.open_store(":memory:")
+                bring_in.load_stream(conn, marked, mapping, "csv")
+                replanned = {(r["stream"], r["column"]): r for r in bring_in.plan([raw], previous=mapping)}
+                if case == "explicit_unmarked":
+                    self.assertEqual(mapping[("orders", "id")]["requires_entity_id"], "")
+                    self.assertEqual(bring_in.load_stream(ioc.open_store(":memory:"), raw, mapping, "csv")["admitted"], 3)
+                    self.assertEqual(bring_in.load_stream(ioc.open_store(":memory:"), raw, replanned, "csv")["admitted"], 3)
+                else:
+                    self.assertEqual(mapping[("orders", "id")]["requires_entity_id"], "yes")
+                    with self.assertRaisesRegex(ioc.IORefused, "source has no entity_id provenance"):
+                        bring_in.load_stream(conn, raw, mapping, "csv")
+                    with self.assertRaisesRegex(ioc.IORefused, "source has no entity_id provenance"):
+                        bring_in.load_stream(conn, raw, replanned, "csv")
+
+        # 3. Reject -> re-approve preserves requires_entity_id; switching role away from entity_id clears it;
+        #    explicit role switch entity_id -> key -> entity_id intentionally opts into unmarked entity_id.
+        sw_path = os.path.join(self.tmp, "role_switch.csv")
+        ioc.append_mapping(sw_path, bring_in.plan([marked]))
+        bring_in.approve(sw_path, "orders.id", status="rejected")
+        bring_in.approve(sw_path, "orders.id", status="approved")
+        self.assertEqual(ioc.read_mapping(sw_path)[("orders", "id")]["requires_entity_id"], "yes")
+        with self.assertRaisesRegex(ioc.IORefused, "source has no entity_id provenance"):
+            bring_in.load_stream(None, raw, ioc.read_mapping(sw_path), "csv")
+        bring_in.approve(sw_path, "orders.id", role="key")
+        switched = ioc.read_mapping(sw_path)
+        self.assertEqual((switched[("orders", "id")]["role"], switched[("orders", "id")]["requires_entity_id"]), ("key", ""))
+        sw_conn = ioc.open_store(":memory:")
+        self.assertEqual(bring_in.load_stream(sw_conn, raw, switched, "csv")["keyed_by"], ["id"])
+        self.assertEqual(bring_in._store_kinds(sw_conn), {"orders": {r"A\|B"}})
+        bring_in.approve(sw_path, "orders.id", role="entity_id")
+        re_eid = ioc.read_mapping(sw_path)
+        self.assertEqual((re_eid[("orders", "id")]["role"], re_eid[("orders", "id")]["requires_entity_id"]), ("entity_id", ""))
+        re_conn = ioc.open_store(":memory:")
+        self.assertEqual(bring_in.load_stream(re_conn, raw, re_eid, "csv")["keyed_by"], ["id"])
+        self.assertEqual(bring_in._store_kinds(re_conn), {"orders": {"A|B"}})
+
+        # 4. Invalid requires_entity_id values and stray flags on role='key' are refused fail-closed,
+        #    and read_mapping never silently overwrites an invalid non-blank flag.
+        bad_path = os.path.join(self.tmp, "bad_req_eid.csv")
+        ioc.append_mapping(bad_path, bring_in.plan([marked]))
+        with self.assertRaisesRegex(ioc.IORefused, "requires_entity_id 'no' must be 'yes' or blank"):
+            bring_in.approve(bad_path, "orders.id", requires_entity_id="no")
+        with self.assertRaisesRegex(ioc.IORefused, "requires_entity_id is only allowed when role is 'entity_id'"):
+            bring_in.approve(bad_path, "orders.id", role="key", requires_entity_id="yes")
+        ioc.append_mapping(bad_path, [dict(ioc.read_mapping(bad_path)[("orders", "id")],
+                                           origin="person", requires_entity_id="no")])
+        bad_map = ioc.read_mapping(bad_path)
+        self.assertEqual(bad_map[("orders", "id")]["requires_entity_id"], "no")
+        with self.assertRaisesRegex(ioc.IORefused, "invalid requires_entity_id 'no'"):
+            bring_in.load_stream(ioc.open_store(":memory:"), raw, bad_map, "csv")
+        bad_key_map = dict(switched)
+        bad_key_map[("orders", "id")] = dict(switched[("orders", "id")], requires_entity_id="yes")
+        with self.assertRaisesRegex(ioc.IORefused, "requires_entity_id is only allowed on entity_id column"):
+            bring_in.load_stream(ioc.open_store(":memory:"), raw, bad_key_map, "csv")
+
+        # 5. OWN_TABLES plan rows include requires_entity_id='' for idempotent replanning.
+        own = ioc.Stream("derpy_dictionary", [{"name": "attr", "type": "string", "comment": None}], [{"attr": "x"}])
+        own_mp = os.path.join(self.tmp, "own_plan.csv")
+        ioc.append_mapping(own_mp, bring_in.plan([own]))
+        self.assertEqual([r for r in bring_in.plan([own]) if ioc.read_mapping(own_mp).get((r["stream"], r["column"])) != r], [])
 
     def test_wide_export_reimport_preserves_entity_ids_and_raw_escaping(self):
         def seed_singer(store_path, folder, records, keys, out_name="seed", approve_raw=False):
@@ -1337,7 +1456,7 @@ class BringIn(Base):
         prov_s = readers.open_source(csv_orders)[1][0]
         # Mapping uses role='key', source declares entity_id -> refused
         key_map = dict(ioc.read_mapping(os.path.join(both_dir, "csv", "m.csv")))
-        key_map[("orders", "id")] = dict(key_map[("orders", "id")], role="key", key_order="1")
+        key_map[("orders", "id")] = dict(key_map[("orders", "id")], role="key", key_order="1", requires_entity_id="")
         with self.assertRaisesRegex(ioc.IORefused, "as an exported entity_id, but mapping uses role 'key'"):
             bring_in.load_stream(None, prov_s, key_map, "csv")
         # Mapping uses declared entity_id, source drops provenance -> refused

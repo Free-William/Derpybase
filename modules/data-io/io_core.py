@@ -35,7 +35,7 @@ sys.path.append(os.path.join(ROOT, "modules", "bi-blend"))   # after this folder
 import derpybase_mini as k  # noqa: E402
 
 MAPPING_FIELDS = ("stream", "column", "attr", "type", "role", "meaning", "allowed", "blank_meaning", "status", "origin",
-                  "note", "learned_at", "key_order")
+                  "note", "learned_at", "key_order", "requires_entity_id")
 ROLES = ("key", "entity_id", "value", "valid_from", "valid_to", "skip")
 STATUSES = ("proposed", "approved", "rejected")
 ENTITY_ID_MARK = "[derpybase entity_id]"
@@ -362,7 +362,18 @@ def read_mapping(path):
     if os.path.exists(path):
         with open(path, newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
-                latest[(r["stream"], r["column"])] = {k2: r.get(k2, "") or "" for k2 in MAPPING_FIELDS}
+                key = (r["stream"], r["column"])
+                row = {k2: r.get(k2, "") or "" for k2 in MAPPING_FIELDS}
+                # Legacy planners emitted entity_id only for marked exports. Carry that
+                # evidence across consecutive approvals, never a role switch or invalid flag.
+                if not row["requires_entity_id"].strip() and row["role"] == "entity_id" and (
+                    row["origin"] == "declared" or
+                    (row["origin"] == "inferred" and row["status"] == "proposed") or
+                    (row["origin"] == "person" and latest.get(key, {}).get("role") == "entity_id"
+                     and latest[key].get("requires_entity_id") == "yes")
+                ):
+                    row["requires_entity_id"] = "yes"
+                latest[key] = row
     return latest
 
 
@@ -404,6 +415,12 @@ def check_mapping_row(r):
             bad.append("key_order is only allowed when role is 'key'")
         elif parse_key_order(ord_raw) is None:
             bad.append("key_order %r must be a positive integer" % ord_raw)
+    req_eid = ("" if r.get("requires_entity_id") is None else str(r.get("requires_entity_id"))).strip()
+    if req_eid:
+        if r["role"] != "entity_id":
+            bad.append("requires_entity_id is only allowed when role is 'entity_id'")
+        elif req_eid != "yes":
+            bad.append("requires_entity_id %r must be 'yes' or blank" % req_eid)
     if r["role"] == "value":
         if r["type"] not in k.TYPES:
             bad.append("type %r is not a kernel type %s" % (r["type"], k.TYPES))

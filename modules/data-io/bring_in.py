@@ -161,6 +161,7 @@ def plan(streams, store=None, learned_at=ioc.NOW, previous=None):
             # DERPYBase's own dictionary and tall export describe a store; restoring one isn't a plain import
             rows += [{"stream": s.name, "column": c["name"], "attr": "", "type": "", "role": "skip", "meaning": "", "allowed": "",
                       "blank_meaning": "", "status": "approved", "origin": "declared", "learned_at": learned_at, "key_order": "",
+                      "requires_entity_id": "",
                       "note": "send_out's %s table: the store it came from already holds this, so it isn't data" % s.name}
                      for c in s.columns]
             continue
@@ -174,8 +175,9 @@ def plan(streams, store=None, learned_at=ioc.NOW, previous=None):
                                  "kept from the earlier mapping (%s %s)" % (old["status"], old["learned_at"]), learned_at=old["learned_at"]))
                 continue
             r = {"stream": s.name, "column": c["name"], "learned_at": learned_at, "allowed": "", "blank_meaning": "",
-                 "meaning": "", "attr": "", "type": "", "key_order": ""}
+                 "meaning": "", "attr": "", "type": "", "key_order": "", "requires_entity_id": ""}
             if declared_eid and c["name"] == declared_eid:
+                r["requires_entity_id"] = "yes"
                 if not kind_note and not prev_decided:
                     r.update(role="entity_id", attr=kind, key_order="", status="approved", origin="declared",
                              note="exported entity id declared by the source; " + DECLARED)
@@ -299,9 +301,11 @@ def approve(path, target, by="a person", status="approved", learned_at=ioc.NOW, 
         n = dict(r)
         for kk, v in changes.items():
             if v is not None:
-                n[kk] = str(v).strip() if kk == "key_order" else v
+                n[kk] = str(v).strip() if kk in ("key_order", "requires_entity_id") else v
         if n["role"] != "key" and changes.get("key_order") is None:
             n["key_order"] = ""
+        if n["role"] != "entity_id" and changes.get("requires_entity_id") is None:
+            n["requires_entity_id"] = ""
         if n["role"] == "entity_id":
             if r["role"] not in ("key", "entity_id") and changes.get("attr") is None:
                 n["attr"] = key_attr.get(n["stream"], ioc.snake(n["stream"]))
@@ -404,11 +408,16 @@ def _prepare_stream(conn, stream, mapping, connector, pending_terms=None):
             c, r = approved[0]
             if (r.get("key_order") or "").strip():
                 raise ioc.IORefused("%s: key_order is not allowed on entity_id column %s" % (stream.name, c))
+            req_eid = (r.get("requires_entity_id") or "").strip()
+            if req_eid not in ("", "yes"):
+                raise ioc.IORefused("%s: invalid requires_entity_id %r on entity_id column %s" % (stream.name, req_eid, c))
             keys = [c]
         else:
             keys = []
     elif len(approved) == 1:
         c, r = approved[0]
+        if (r.get("requires_entity_id") or "").strip():
+            raise ioc.IORefused("%s: requires_entity_id is only allowed on entity_id column, not key column %s" % (stream.name, c))
         raw_ord = (r.get("key_order") or "").strip()
         if raw_ord and ioc.parse_key_order(raw_ord) != 1:
             raise ioc.IORefused("%s: invalid key_order %r on key column %s" % (stream.name, raw_ord, c))
@@ -416,6 +425,8 @@ def _prepare_stream(conn, stream, mapping, connector, pending_terms=None):
     elif len(approved) > 1:
         parsed, unnumbered = [], []
         for c, r in approved:
+            if (r.get("requires_entity_id") or "").strip():
+                raise ioc.IORefused("%s: requires_entity_id is only allowed on entity_id column, not key column %s" % (stream.name, c))
             raw_ord = (r.get("key_order") or "").strip()
             if not raw_ord:
                 unnumbered.append(c)
@@ -446,7 +457,9 @@ def _prepare_stream(conn, stream, mapping, connector, pending_terms=None):
     if keys and declared_eid and not entity_id_mode:
         raise ioc.IORefused("%s: source declares %r as an exported entity_id, but mapping uses role 'key'; review identity before loading"
                             % (stream.name, declared_eid))
-    if keys and entity_id_mode and not declared_eid and mine[keys[0]].get("origin") == "declared":
+    if keys and entity_id_mode and not declared_eid and (
+            (mine[keys[0]].get("requires_entity_id") or "").strip() == "yes"
+            or mine[keys[0]].get("origin") == "declared"):
         raise ioc.IORefused("%s: mapping expects exported entity_id %r, but source has no entity_id provenance; review identity before loading"
                             % (stream.name, keys[0]))
     pending_key = [c for c in mapped if mine[c]["status"] != "approved"]

@@ -364,15 +364,19 @@ def read_mapping(path):
             for r in csv.DictReader(f):
                 key = (r["stream"], r["column"])
                 row = {k2: r.get(k2, "") or "" for k2 in MAPPING_FIELDS}
+                req_eid = row["requires_entity_id"].strip()
                 # Legacy planners emitted entity_id only for marked exports. Carry that
                 # evidence across consecutive approvals, never a role switch or invalid flag.
-                if not row["requires_entity_id"].strip() and row["role"] == "entity_id" and (
-                    row["origin"] == "declared" or
-                    (row["origin"] == "inferred" and row["status"] == "proposed") or
-                    (row["origin"] == "person" and latest.get(key, {}).get("role") == "entity_id"
-                     and latest[key].get("requires_entity_id") == "yes")
-                ):
-                    row["requires_entity_id"] = "yes"
+                if row["role"] == "entity_id":
+                    if req_eid == "yes" or (not req_eid and (
+                        row["origin"] == "declared" or
+                        (row["origin"] == "inferred" and row["status"] == "proposed") or
+                        (row["origin"] == "person" and latest.get(key, {}).get("role") == "entity_id"
+                         and latest[key].get("requires_entity_id") == "yes")
+                    )):
+                        row["requires_entity_id"] = "yes"
+                    elif not req_eid:
+                        row["requires_entity_id"] = ""
                 latest[key] = row
     return latest
 

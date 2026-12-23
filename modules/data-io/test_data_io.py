@@ -1289,7 +1289,55 @@ class BringIn(Base):
         with self.assertRaisesRegex(ioc.IORefused, "requires_entity_id is only allowed on entity_id column"):
             bring_in.load_stream(ioc.open_store(":memory:"), raw, bad_key_map, "csv")
 
-        # 5. OWN_TABLES plan rows include requires_entity_id='' for idempotent replanning.
+        # 5. Repeated approval with blank/whitespace requires_entity_id on a continuing entity_id
+        #    preserves 'yes' in both returned and saved rows; padded ' yes ' in hand-edited history
+        #    normalizes to 'yes' and carries across blank/whitespace follow-up approvals, while
+        #    padded invalid flags or stray padded flags on role='key' remain refused fail-closed.
+        pad_only = os.path.join(self.tmp, "padded_only.csv")
+        planned_marked = bring_in.plan([marked])
+        ioc.append_mapping(pad_only, [dict(planned_marked[0], requires_entity_id=" yes "), planned_marked[1]])
+        self.assertEqual(ioc.read_mapping(pad_only)[("orders", "id")]["requires_entity_id"], "yes")
+        routine_pad = bring_in.approve(pad_only, "orders.id")[0]
+        self.assertEqual(routine_pad["requires_entity_id"], "yes")
+        self.assertEqual(routine_pad, ioc.read_mapping(pad_only)[("orders", "id")])
+
+        history = os.path.join(self.tmp, "padded_history.csv")
+        ioc.append_mapping(history, [dict(planned_marked[0], requires_entity_id=" yes "),
+                                     planned_marked[1],
+                                     dict(planned_marked[0], origin="person", requires_entity_id="")])
+        self.assertEqual(ioc.read_mapping(history)[("orders", "id")]["requires_entity_id"], "yes")
+        for blank in ("", "  "):
+            returned = bring_in.approve(history, "orders.id", role="entity_id", requires_entity_id=blank)[0]
+            self.assertEqual(returned["requires_entity_id"], "yes")
+            self.assertEqual(returned, ioc.read_mapping(history)[("orders", "id")])
+            with self.assertRaisesRegex(ioc.IORefused, "source has no entity_id provenance"):
+                bring_in.load_stream(None, raw, {("orders", "id"): returned,
+                                                 ("orders", "amount"): planned_marked[1]}, "csv")
+        # Rejecting with blank requires_entity_id also preserves 'yes' across re-approval.
+        rej_blank = bring_in.approve(history, "orders.id", status="rejected", requires_entity_id="  ")[0]
+        self.assertEqual(rej_blank["requires_entity_id"], "yes")
+        re_app = bring_in.approve(history, "orders.id", status="approved")[0]
+        self.assertEqual(re_app["requires_entity_id"], "yes")
+        # Role switch with blank requires_entity_id clears the marker; explicit unmarked entity_id
+        # with spaces stays unmarked and loads raw feeds.
+        key_blank = bring_in.approve(history, "orders.id", role="key", requires_entity_id="  ")[0]
+        self.assertEqual((key_blank["role"], key_blank["requires_entity_id"]), ("key", ""))
+        unmarked_sp = bring_in.approve(history, "orders.id", role="entity_id", requires_entity_id="  ")[0]
+        self.assertEqual((unmarked_sp["role"], unmarked_sp["requires_entity_id"]), ("entity_id", ""))
+        self.assertEqual(unmarked_sp, ioc.read_mapping(history)[("orders", "id")])
+        self.assertEqual(bring_in.load_stream(ioc.open_store(":memory:"), raw, ioc.read_mapping(history), "csv")["admitted"], 3)
+        # Padded invalid flag on entity_id and padded ' yes ' on role='key' remain refused fail-closed.
+        pad_bad = os.path.join(self.tmp, "padded_bad.csv")
+        ioc.append_mapping(pad_bad, [dict(planned_marked[0], origin="person", requires_entity_id=" no "), planned_marked[1]])
+        self.assertEqual(ioc.read_mapping(pad_bad)[("orders", "id")]["requires_entity_id"], " no ")
+        with self.assertRaisesRegex(ioc.IORefused, "invalid requires_entity_id 'no'"):
+            bring_in.load_stream(ioc.open_store(":memory:"), raw, ioc.read_mapping(pad_bad), "csv")
+        pad_key = os.path.join(self.tmp, "padded_key.csv")
+        ioc.append_mapping(pad_key, [dict(planned_marked[0], role="key", key_order="1", requires_entity_id=" yes "), planned_marked[1]])
+        with self.assertRaisesRegex(ioc.IORefused, "requires_entity_id is only allowed on entity_id column"):
+            bring_in.load_stream(ioc.open_store(":memory:"), raw, ioc.read_mapping(pad_key), "csv")
+
+        # 6. OWN_TABLES plan rows include requires_entity_id='' for idempotent replanning.
         own = ioc.Stream("derpy_dictionary", [{"name": "attr", "type": "string", "comment": None}], [{"attr": "x"}])
         own_mp = os.path.join(self.tmp, "own_plan.csv")
         ioc.append_mapping(own_mp, bring_in.plan([own]))

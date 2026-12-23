@@ -302,6 +302,10 @@ def approve(path, target, by="a person", status="approved", learned_at=ioc.NOW, 
         for kk, v in changes.items():
             if v is not None:
                 n[kk] = str(v).strip() if kk in ("key_order", "requires_entity_id") else v
+        # A blank on a continuing entity_id inherits the marker, just as read_mapping does.
+        if (n["role"] == r["role"] == "entity_id" and not n["requires_entity_id"].strip()
+                and r["requires_entity_id"].strip() == "yes"):
+            n["requires_entity_id"] = "yes"
         if n["role"] != "key" and changes.get("key_order") is None:
             n["key_order"] = ""
         if n["role"] != "entity_id" and changes.get("requires_entity_id") is None:

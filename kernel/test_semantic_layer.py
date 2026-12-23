@@ -1047,6 +1047,17 @@ def t34_m8_semi_additive():
     check("export_model lists semi_additive_rules", sl.export_model(conn, at)["operators"]["semi_additive_rules"] == ["last", "first", "avg"])
 
 
+def t78_nested_offset():
+    conn, _ = fresh()
+    q = dict(Q, filters={"service_month": "2024-03"},
+             nested={"grain": ["bill_kind"], "aggregation": "avg"},
+             offset={"field": "service_month", "lag_months": 1})
+    r = sl.plan(conn, q)
+    check("nested period comparison is never silently dropped",
+          r["status"].startswith("refused: nested with period offset")
+          and r["steps"][0]["joint"] == "Q2 admit" and "rows" not in r)
+
+
 def t78_rollup_states():
     conn, _ = fresh()
     facts = []

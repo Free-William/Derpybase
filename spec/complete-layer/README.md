@@ -49,7 +49,7 @@ The capability test asks for basically any question that can be turned into math
 
 <!-- complete-layer:math:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
-19 kinds of question: 10 built, 9 gaps.
+20 kinds of question: 10 built, 10 gaps.
 
 | | Question kind | Example | Status | How as rows | Known-bad case | Shown by |
 |---|---|---|---|---|---|---|
@@ -72,6 +72,7 @@ The capability test asks for basically any question that can be turned into math
 | M17 | Exact money totals | 100 payments of $0.125 | gap | Sum decimal observations through the final grain and round once to cents using ties to even. | A median alongside the total must leave $12.50 unchanged. | [`t33_m5_percentiles`](../../kernel/test_semantic_layer.py) |
 | M18 | Empty distinct counts | Recorded members with no keys | gap | Count the distinct recorded values even when there are none. Keep sums blank when no amount was observed. | A companion snapshot must not turn zero recorded IDs into NULL. | [`t36_empty_distinct`](../../kernel/test_semantic_layer.py) |
 | C78-4 | Recorded text matching missing labels | group and reselect plan codes | gap | Separate states from recorded values through grouping and filtering. | Literal (held) is data even with zero holds. | [`t78_dimension_states`](../../kernel/test_semantic_layer.py) |
+| C78-1 | Nested averages with a period offset | monthly mean of form totals | gap | Refuse by name until both periods are independently grouped and joined. | February 50 must never silently omit January 20. | [`t78_nested_offset`](../../kernel/test_semantic_layer.py) |
 <!-- complete-layer:math:end -->
 
 ## Every architecture, and how far it's built

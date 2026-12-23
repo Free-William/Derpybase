@@ -281,6 +281,13 @@ def main():
     sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'feel'))
     import feel_rows   # the shared sound cues, so the suite plays feel.js's sounds under its one remembered switch
     plain['derpish'] = derpish(R, data)
+    nn_dir = os.path.join(HERE, '..', '..', '..', 'modules', 'narrow-next', 'rows')
+    if os.path.isdir(nn_dir):
+        plain['narrow_next'] = {
+            name: table(os.path.join(nn_dir, name + '.csv'))
+            for name in ('signals', 'pick_rules', 'mart_rules', 'takes', 'steps', 'limits')
+            if os.path.exists(os.path.join(nn_dir, name + '.csv'))
+        }
     enc = []
     for r in back:
         c = ENC.get((r[3], r[4]), '%s%s' % (r[3][:2], r[4][:1]))

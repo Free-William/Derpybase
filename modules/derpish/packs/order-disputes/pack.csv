@@ -1,0 +1,6 @@
+key,value
+name,order-disputes
+version,1
+scope,business/order disputes
+needs,business
+says,Hold the total if the newest units disagree. Use whole number keys and amounts.

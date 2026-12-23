@@ -10,6 +10,7 @@ action die,ironsworn,1,games/ironsworn,term
 action roll,ironsworn,1,games/ironsworn,verb
 action roll,tabletop,1,games/tabletop/rules,verb
 adds,ironsworn,1,games/ironsworn,term
+agreed units,order-disputes,1,business/order disputes,verb
 amount field,bi,3,business/reporting,setting
 amount field,healthcare,1,healthcare/gearwell/member months,setting
 amount field,healthcare,1,healthcare/gearwell/stays,setting
@@ -20,6 +21,8 @@ beats in a bar,electronic-music,1,music/electronic,setting
 best face,tabletop,1,games/tabletop/rules,setting
 box,food-safety,1,business/food pantry/food safety,term
 business/food pantry/food safety,food-safety,1,business/food pantry/food safety,area
+business/order disputes,order-disputes,1,business/order disputes,area
+business/receipt scope,receipt-scope,1,business/receipt scope,area
 business/reporting,bi,3,business/reporting,area
 business/ticketing,ticketing,1,business/ticketing,area
 calculated field,bi,3,business/reporting,term
@@ -94,6 +97,7 @@ games/tabletop/in character,tabletop,1,games/tabletop/in character,area
 games/tabletop/rules,tabletop,1,games/tabletop/rules,area
 goes past the cap,ironsworn,1,games/ironsworn/lantern,verb
 going out field,healthcare,1,healthcare/gearwell/stays,setting
+group receipts,receipt-scope,1,business/receipt scope,verb
 healthcare/gearwell,healthcare,1,healthcare/gearwell,area
 healthcare/gearwell/member months,healthcare,1,healthcare/gearwell/member months,area
 healthcare/gearwell/roster,healthcare,1,healthcare/gearwell/roster,area
@@ -108,6 +112,7 @@ hospital stays,healthcare,1,healthcare/gearwell/stays,verb
 how many are like it,studio-suite,1,studio/suite/answers,verb
 in bar,electronic-music,1,music/electronic,verb
 interval,booking,1,calendar/booking,term
+invoice batch,order-disputes,1,business/order disputes,verb
 is a fair roll,ironsworn,1,games/ironsworn/workshop,verb
 is a hospital stay,healthcare,1,healthcare/gearwell/stays,verb
 is a match,ironsworn,1,games/ironsworn,verb
@@ -128,8 +133,12 @@ is unclassified year,population-health,1,healthcare/population health,verb
 keep only,studio-suite,1,studio/suite/answers,verb
 kick,electronic-music,1,music/electronic,term
 kind field,healthcare,1,healthcare/gearwell/stays,setting
+known units,order-disputes,1,business/order disputes,verb
 last covered day,healthcare,1,healthcare/gearwell/roster,verb
 last step,electronic-music,1,music/electronic,setting
+latest row,order-disputes,1,business/order disputes,verb
+latest row,receipt-scope,1,business/receipt scope,verb
+latest units,receipt-scope,1,business/receipt scope,verb
 leave out,studio-suite,1,studio/suite/answers,verb
 level,studio-suite,1,studio/suite,term
 look one level down,studio-suite,1,studio/suite/answers,verb
@@ -154,6 +163,8 @@ nursing home kinds,healthcare,1,healthcare/gearwell/stays,setting
 nursing home marks,healthcare,1,healthcare/gearwell/stays,setting
 offer seats,ticketing,1,business/ticketing,verb
 on the beat,electronic-music,1,music/electronic,verb
+one invoice,order-disputes,1,business/order disputes,verb
+one order,receipt-scope,1,business/receipt scope,verb
 open ends,healthcare,1,healthcare/gearwell/roster,setting
 overlap slot,booking,1,calendar/booking,verb
 overlap window,booking,1,calendar/booking,verb
@@ -177,6 +188,14 @@ range start,bi,3,business/reporting,setting
 range start,healthcare,1,healthcare/gearwell/member months,setting
 rate at least as high,bi,3,business/reporting,verb
 rate check,bi,3,business/reporting,verb
+read order,order-disputes,1,business/order disputes,verb
+read order,receipt-scope,1,business/receipt scope,verb
+read receipt,order-disputes,1,business/order disputes,verb
+read receipt,receipt-scope,1,business/receipt scope,verb
+read revision,order-disputes,1,business/order disputes,verb
+read revision,receipt-scope,1,business/receipt scope,verb
+read units,order-disputes,1,business/order disputes,verb
+read units,receipt-scope,1,business/receipt scope,verb
 rejected stay,healthcare,1,healthcare/gearwell/stays,verb
 risky places,willows,1,games/river bank,setting
 robot,healthcare,1,healthcare/gearwell,term

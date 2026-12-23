@@ -42,6 +42,7 @@ def main():
 TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Refine a loose idea into Derpish: the climb</title>
+<meta name="claude:search" content="Shows how a loose code idea climbs, one recorded move at a time, from plain words to compiled Python or SQL. Pick a run and switch between a staircase view of the stages and a timeline strip; hover any move to see what it saw and made, which forms were built and which decision rows were written. Like a build log or a git history drawn as a ladder.">
 <style>
 :root{--bg:#f7f4ee;--ink:#1d1b18;--soft:#5b564d;--rule:#2f6f5e;--person:#a3471b;--model:#4b4fa8;--hold:#8a1c3a;--card:#fff;--line:#d9d2c4}
 @media (prefers-color-scheme:dark){:root{--bg:#16181a;--ink:#ecebe7;--soft:#a9a59c;--rule:#6cc3a8;--person:#f0965f;--model:#9fa3f5;--hold:#f2809d;--card:#202326;--line:#343a3e}}

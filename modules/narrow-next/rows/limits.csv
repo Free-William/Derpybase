@@ -1,0 +1,15 @@
+name,value
+min_keys,11
+span,3
+shift_high,1.5
+shift_low,0.67
+lift,2
+gone,0.05
+iqr,0.5
+common,0.5
+sparse,0.2
+spread,0.3
+hhi,0.25
+levels,2
+measure,0.5
+empty,0.05

@@ -1,4 +1,11 @@
 // Record the same human-paced script twice, once per look (Desk, Arcade): node record_pair.js OUTDIR
+// With --narrow: record the same narrowing in both narrow-next hand-off takes (Take A Loot drop, Take B Mission brief):
+//   node record_pair.js --narrow OUTDIR
+if (process.argv.includes('--narrow')) {
+  process.argv = process.argv.filter(a => a !== '--narrow');
+  require('./record_narrow_pair.js');
+  return;
+}
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
 const BASE = 'file://' + path.resolve(__dirname);

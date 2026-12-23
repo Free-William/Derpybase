@@ -1,0 +1,11 @@
+signal,applies_to_kind,how,threshold,about
+time_span,time,"max minus min of the time field inside the set, in the field's grain",>= 3 periods,The set lives over time: a trend is worth showing
+time_shift,time,"share of the set's rows in the last third of the span vs everyone's share",lift >= 1.5 or <= 0.67,The set arrived or left recently compared with everyone
+over_value,dim,"for each value: share in set / share in everyone, values with >= min_keys keys in the set",lift >= 2,One value is much more common in the set than overall
+gone_value,dim,"a value with >= 5% of everyone and none in the set",any,Something everyone has that the set lacks
+measure_shift,measure,"set median vs everyone median, in everyone's IQR units",>= 0.5 IQR,The set sits high or low on a measure
+rare_field,any,"field filled for >= 50% of the set but <= 20% of everyone (sparse, tall-only fields)",both,The set is defined by a field most people don't even have
+geo_spread,geo,"distinct places in set / distinct places overall",<= 0.3 or concentration HHI >= 0.25,The set clusters in a few places
+pairs,dim,"two dims whose joint top cell has lift >= 2 in the set",lift >= 2,Two things go together in this set
+hierarchy,level,a level field present with >= 2 levels in the set,>= 2 levels,The set has a parent/child shape
+size,any,keys in the set,< min_keys (default 11),Too few to profile: show the rows and stop (small-number rule)

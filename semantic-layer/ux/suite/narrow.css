@@ -1,0 +1,115 @@
+/* Narrow, then order up (Lane S): Take A (loot drop right rail) and Take B (mission brief top drawer).
+   Respects --ms and body[data-calm="1"] / prefers-reduced-motion. Sound runs through FEEL only. */
+
+/* ---- shared header, badges, take switch, layer bar ---- */
+.nn-take-sw { display: inline-flex; gap: 2px; background: rgba(0,0,0,.08); padding: 2px; border-radius: 999px; flex-shrink: 0; }
+.nn-take-sw button { border: 0; background: transparent; color: inherit; font: 600 11px/1.2 var(--font, system-ui); padding: 4px 9px; border-radius: 999px; cursor: pointer; opacity: .78; white-space: nowrap; }
+.nn-take-sw button[aria-pressed="true"] { background: var(--acc, #2a5bd7); color: #fff; opacity: 1; }
+.nn-badge { display: inline-block; font: 700 10px/1.2 var(--mono, ui-monospace, monospace); padding: 2px 6px; border-radius: 5px; background: rgba(42,91,215,.13); color: var(--acc, #2a5bd7); letter-spacing: .02em; }
+.nn-badge.drop { background: rgba(180,83,9,.12); color: #9a3412; }
+.nn-badge.keep { background: rgba(21,128,61,.13); color: #166534; }
+.nn-badge.prop { background: rgba(107,114,128,.14); color: var(--sub, #5b6474); }
+.nn-rid { font: 500 10px/1 var(--mono, ui-monospace, monospace); opacity: .65; margin-left: 4px; }
+.nn-btn { border: 1px solid var(--line, #d9dbe1); background: var(--card, #fff); color: var(--ink, #1d2330); font: 600 12px/1.2 var(--font, system-ui); padding: 6px 11px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.nn-btn:hover { border-color: var(--acc, #2a5bd7); }
+.nn-btn.pri { background: var(--acc, #2a5bd7); color: #fff; border-color: var(--acc, #2a5bd7); }
+.nn-btn.pri:hover { filter: brightness(1.06); }
+.nn-x { border: 0; background: transparent; color: inherit; font: 600 15px/1 system-ui; cursor: pointer; padding: 4px 7px; border-radius: 6px; opacity: .7; }
+.nn-x:hover { opacity: 1; background: rgba(0,0,0,.07); }
+
+/* ---- Take A: Loot drop right rail (cards in a fanned hand, folds to a thin tab) ---- */
+#narrow-rail { position: fixed; top: 44px; right: 12px; bottom: 14px; width: 372px; max-width: calc(100vw - 24px); z-index: 950;
+  background: var(--card, #ffffff); color: var(--ink, #1d2330); border: 1px solid var(--line, #d9dbe1);
+  border-radius: 14px; box-shadow: 0 18px 44px rgba(15,23,42,.24); display: flex; flex-direction: column; overflow: hidden;
+  transition: transform var(--ms, 220ms) var(--ease, cubic-bezier(.2,.8,.2,1)), opacity var(--ms, 220ms); }
+#narrow-rail[hidden] { display: none; }
+#narrow-rail.folded { width: auto; bottom: auto; padding: 0; border-radius: 12px 0 0 12px; right: 0; }
+#narrow-rail.folded .nn-rail-body, #narrow-rail.folded .nn-rail-foot, #narrow-rail.folded .nn-rail-meta { display: none; }
+.nn-rail-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 10px 12px;
+  border-bottom: 1px solid var(--line, #d9dbe1); background: var(--bg, #f6f5f1); flex-wrap: wrap; }
+.nn-rail-head h2 { margin: 0; font: 700 13px/1.2 var(--font, system-ui); white-space: nowrap; }
+.nn-rail-meta { padding: 8px 12px; font-size: 12px; border-bottom: 1px solid var(--line, #d9dbe1); background: var(--card, #fff); }
+.nn-rail-meta .nn-expr { font: 500 11px/1.35 var(--mono, ui-monospace, monospace); color: var(--sub, #5b6474); margin-top: 3px; word-break: break-word; }
+.nn-rail-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.nn-loot-hand { display: flex; flex-direction: column; gap: 10px; padding: 4px 2px 6px; }
+.nn-card { position: relative; border: 1px solid var(--line, #d1d5db); border-radius: 12px; background: var(--card, #fff);
+  padding: 9px 10px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 6px;
+  box-shadow: 0 4px 12px rgba(15,23,42,.08); transform-origin: right center;
+  transform: rotate(var(--fan, 0deg)); transition: transform var(--ms, 200ms) var(--ease, ease), box-shadow var(--ms, 200ms), border-color var(--ms, 160ms);
+  animation: nnDeal var(--ms, 240ms) var(--ease, cubic-bezier(.2,.8,.2,1)) both; animation-delay: var(--delay, 0ms); }
+.nn-card:hover, .nn-card:focus-visible { transform: translateX(-4px) rotate(0deg) scale(1.01); border-color: var(--accent, #2563eb); box-shadow: 0 10px 24px rgba(37,99,235,.18); z-index: 2; outline: none; }
+.nn-card.picked { border-color: var(--accent, #2563eb); box-shadow: 0 0 0 2px rgba(37,99,235,.22); }
+.nn-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; }
+.nn-card-top b { font-weight: 700; }
+.nn-card svg.nn-mini { width: 100%; height: 92px; border-radius: 8px; background: var(--bg, #f8fafc); border: 1px solid rgba(0,0,0,.06); display: block; }
+.nn-card .nn-why { font-size: 12px; line-height: 1.35; color: var(--ink, #1f2937); margin: 0; }
+.nn-rail-foot { padding: 10px 12px; border-top: 1px solid var(--line, #e5e7eb); background: rgba(0,0,0,.025); display: flex; flex-direction: column; gap: 8px; }
+.nn-layer-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+.nn-layer-list { max-height: 140px; overflow-y: auto; font-size: 11px; display: flex; flex-direction: column; gap: 4px; padding: 6px 0 2px; border-top: 1px dashed var(--line, #d1d5db); }
+.nn-layer-row { display: flex; align-items: baseline; gap: 6px; line-height: 1.3; }
+.nn-layer-row .nn-fname { font-weight: 600; white-space: nowrap; }
+.nn-layer-row .nn-fwhy { color: var(--muted, #4b5563); }
+
+@keyframes nnDeal {
+  from { opacity: 0; transform: translateX(28px) rotate(calc(var(--fan, 0deg) + 3deg)); }
+  to { opacity: 1; transform: translateX(0) rotate(var(--fan, 0deg)); }
+}
+
+/* ---- Take B: Mission brief top drawer (half height, view stays visible below, flow lines to marks) ---- */
+#narrow-brief { position: fixed; top: 38px; left: 16px; right: 16px; max-height: 44vh; z-index: 950;
+  background: var(--card, #ffffff); color: var(--ink, #1d2330); border: 1px solid var(--line, #d9dbe1);
+  border-radius: 0 0 14px 14px; box-shadow: 0 18px 44px rgba(15,23,42,.24); display: flex; flex-direction: column; overflow: hidden;
+  animation: nnSlideDown var(--ms, 220ms) var(--ease, cubic-bezier(.2,.8,.2,1)) both; }
+#narrow-brief[hidden] { display: none; }
+.nn-brief-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 9px 14px;
+  border-bottom: 1px solid var(--line, #d9dbe1); background: var(--bg, #f6f5f1); }
+.nn-brief-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nn-brief-title h2 { margin: 0; font: 700 14px/1.2 var(--font, system-ui); }
+.nn-brief-tabs { display: inline-flex; gap: 4px; }
+.nn-brief-tabs button { border: 1px solid transparent; background: transparent; color: inherit; font: 600 12px/1.2 var(--font, system-ui); padding: 5px 10px; border-radius: 8px; cursor: pointer; }
+.nn-brief-tabs button[aria-selected="true"] { background: var(--card, #fff); border-color: var(--line, #d1d5db); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.nn-brief-body { flex: 1; overflow-y: auto; padding: 10px 14px 12px; }
+.nn-obj-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.nn-obj { border: 1px solid var(--line, #d1d5db); border-radius: 10px; padding: 8px 10px; background: var(--card, #fff); font-size: 12px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
+.nn-obj:hover, .nn-obj.lit { border-color: var(--accent, #2563eb); background: rgba(37,99,235,.04); }
+.nn-obj-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.nn-quests { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.nn-quests .nn-card { transform: none; animation: none; }
+.nn-layer-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.nn-layer-col { border: 1px solid var(--line, #e5e7eb); border-radius: 10px; padding: 8px 10px; background: var(--card, #fff); }
+.nn-layer-col h3 { margin: 0 0 6px; font: 700 12px/1.2 var(--font, system-ui); display: flex; align-items: center; justify-content: space-between; }
+.nn-layer-actions { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+@keyframes nnSlideDown {
+  from { opacity: 0; transform: translateY(-16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Take B flow-line pin overlay ---- */
+#narrow-pins { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 940; }
+#narrow-pins[hidden] { display: none; }
+#narrow-pins path.nn-flow { fill: none; stroke: var(--acc, #2a5bd7); stroke-width: 1.75; stroke-opacity: .68; stroke-dasharray: 5 4; animation: nnFlow 1.4s linear infinite; }
+#narrow-pins circle.nn-pin { fill: var(--acc, #2a5bd7); stroke: #fff; stroke-width: 1.5; }
+@keyframes nnFlow { to { stroke-dashoffset: -18; } }
+
+/* ---- Active layer banner inside Fields pane ---- */
+.nn-mart-bar { margin: 6px 0 8px; padding: 8px 9px; border-radius: 10px; border: 1px solid rgba(37,99,235,.32);
+  background: rgba(37,99,235,.07); font-size: 12px; display: flex; flex-direction: column; gap: 5px; }
+.nn-mart-bar .nn-mart-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.nn-mart-bar b { font-size: 12px; }
+.nn-mart-bar .nn-mart-meta { font-size: 11px; color: var(--muted, #4b5563); }
+.nn-mart-bar .nn-mart-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ---- Reduced motion: zero animation, no flow-line crawl, cards just appear ---- */
+body[data-calm="1"] #narrow-rail,
+body[data-calm="1"] #narrow-brief,
+body[data-calm="1"] .nn-card,
+body[data-calm="1"] #narrow-pins path.nn-flow {
+  animation: none !important;
+  transition: none !important;
+}
+body[data-calm="1"] .nn-card { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #narrow-rail, #narrow-brief, .nn-card, #narrow-pins path.nn-flow { animation: none !important; transition: none !important; }
+  .nn-card { transform: none !important; }
+}

@@ -216,6 +216,7 @@
       chip.addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('field', { field: f.field }, e.clientX, e.clientY); });
     }
     var gs = SUITE_FIELDS.groups(S.fieldsOf(st.ds), st.mode === 'edit'), onView = {}; Object.keys(st.enc).forEach(function (k) { String(st.enc[k]).split(',').forEach(function (x) { onView[x] = 1; }); });
+    if (window.SUITE_NARROW && SUITE_NARROW.filterGroups) gs = SUITE_NARROW.filterGroups(fl, gs);
     SUITE_FPANE.list(fl, gs, addChip, st.ds, onView);   /* fieldspane.js: folders with counts, closed when there are hundreds, paged */
     var vw = $('#pane-views'); vw.innerHTML = '';
     h('p', 'hint', 'Every view this dataset can make. Drag one onto the canvas or press it.', vw);
@@ -452,6 +453,7 @@
     if (window.SUITE_VIEWS) SUITE_VIEWS.afterPaint();
     if (window.SUITE_BOARD) SUITE_BOARD.afterPaint();   /* diagram.js: the board */
     if (window.SUITE_QUICK) SUITE_QUICK.afterPaint();   /* quick.js: the chart-type strip, one-press buttons, sheet tabs */
+    if (window.SUITE_NARROW) SUITE_NARROW.afterPaint();   /* narrow.js: saved key flag hand-off & layer banner */
     var u = new URLSearchParams({ ds: st.ds, viz: st.viz, look: st.look, enc: Object.keys(st.enc).map(function (k) { return k + '=' + st.enc[k]; }).join(';') }); if (window.SUITE_VIEWS) SUITE_VIEWS.url(u); else if (qs.get('s')) u.set('s', qs.get('s'));   /* filters, sort, year and the OS/VW state ride in ?s= */
     history.replaceState(null, '', '?' + u.toString());
     if (msg) toast(msg);

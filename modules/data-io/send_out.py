@@ -47,7 +47,7 @@ import shutil
 import subprocess
 import sys
 import urllib.parse
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -67,13 +67,18 @@ SAFE_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,62}$")
 
 
 class Table:
-    def __init__(self, name, columns, rows, key=(), meanings=None, comment=""):
+    def __init__(self, name, columns, rows, key=(), meanings=None, comment="", entity_id=None):
         self.name, self.columns, self.rows, self.key = name, list(columns), rows, list(key)
-        self.meanings, self.comment = meanings or {}, comment
+        self.meanings, self.comment, self.entity_id = meanings or {}, comment, entity_id
 
     @property
     def names(self):
         return [c for c, _t in self.columns]
+
+
+def _col_comment(t, c):
+    m = t.meanings.get(c) or ""
+    return (m + " " + ioc.ENTITY_ID_MARK).strip() if t.entity_id == c else m
 
 
 # ------------------------------------------------------------------------------------------------ tables from the store
@@ -99,15 +104,10 @@ def _open_holds(conn, as_of):
 
 
 def _typed(v, itype):
-    if v is None or v == "":
-        return None
-    if itype == "int64":
-        return int(v)
-    if itype == "decimal":
-        return decimal.Decimal(v)
-    if itype == "date":
-        return dt.date.fromisoformat(v)
-    return v
+    val, reason = ioc.typed_value(v, itype)
+    if reason is not None:
+        raise ValueError("%s (%r for %s)" % (reason, v, itype))
+    return val
 
 
 HASH_ID = re.compile(r"^h[0-9a-f]{12}$")
@@ -195,7 +195,8 @@ def wide_tables(conn, as_of=None, kinds=None):
                          "(entity %s:<id>)" % (kind, kind)) if keyless else \
             "the %s's key, as its source declared it (entity %s:<id>)" % (kind, kind)
         meanings["derpy_status"] = "cells in this row that are proposed or held, with the hold code; blank means every value is approved"
-        out.append(Table(kind, cols, tab, key=[idc], meanings=meanings, comment="%s, from a DERPYBase store" % kind))
+        out.append(Table(kind, cols, tab, key=[idc], meanings=meanings, comment="%s, from a DERPYBase store" % kind,
+                         entity_id=idc))
     return out
 
 
@@ -270,10 +271,12 @@ def _num(v):
     return decimal.Decimal(str(v)) if v not in (None, "") else None
 
 
-def canon(v, it):
+def canon(v, it, keep_empty_text=False):
     """One spelling per value, whatever the target hands back: decimals normalized, dates as YYYY-MM-DD."""
-    if v is None or v == "":
-        return ""
+    if v is None:
+        return None if keep_empty_text else ""
+    if v == "":
+        return "" if (keep_empty_text and it in ("string", "text", None, "")) else (None if keep_empty_text else "")
     if it in ("int64", "decimal"):
         d = decimal.Decimal(repr(v)) if isinstance(v, float) else decimal.Decimal(str(v))
         d = EXACT.normalize(d)
@@ -283,31 +286,80 @@ def canon(v, it):
     return str(v)
 
 
-def checks(t):
-    """Row count, non-blank count per column, the sum of every numeric column, and a digest of every column's values
-    (sorted, canonical): what the target must show. The digest catches what sums can't, such as two roundings that
-    cancel out, or a value replaced by another of the same total."""
-    c = {"rows": len(t.rows), "non_blank": {}, "sums": {}, "digest": {}}
-    for name, it in t.columns:
-        vals = [r.get(name) for r in t.rows]
-        c["non_blank"][name] = sum(1 for v in vals if v not in (None, ""))
-        if it in ("int64", "decimal"):
-            total = decimal.Decimal(0)
-            for v in vals:
-                if v not in (None, ""):
-                    total = EXACT.add(total, decimal.Decimal(canon(v, it)))
-            c["sums"][name] = canon(total, it)
-        c["digest"][name] = hashlib.sha256("\n".join(sorted(canon(v, it) for v in vals)).encode()).hexdigest()[:16]
+def _row_hash(row, columns, keep_empty_text=False):
+    rec = json.dumps([canon(row.get(name), it, keep_empty_text=keep_empty_text) for name, it in columns],
+                     separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(rec.encode("utf-8")).hexdigest()
+
+
+def row_counts(columns, rows, keep_empty_text=False):
+    """Canonical whole-row digest counts for one batch: preserves duplicate counts and ignores row order."""
+    return Counter(_row_hash(r, columns, keep_empty_text=keep_empty_text) for r in rows)
+
+
+def row_digest(counts):
+    """Order-independent SHA-256 of merged canonical whole-row counts."""
+    h = hashlib.sha256()
+    for dig, cnt in sorted(counts.items()):
+        if cnt:
+            h.update(("%s:%d\n" % (dig, cnt)).encode("ascii"))
+    return h.hexdigest()
+
+
+def checks_batches(columns, batches, keep_empty_text=False):
+    """Compute check numbers across bounded row batches (same result as checks(), without holding every batch at once)."""
+    cols = list(columns)
+    total_rows = 0
+    non_blank = {name: 0 for name, _it in cols}
+    sums = {name: decimal.Decimal(0) for name, it in cols if it in ("int64", "decimal")}
+    col_counts = {name: Counter() for name, _it in cols}
+    rows_seen = Counter()
+    for batch in batches:
+        b_rows = list(batch)
+        total_rows += len(b_rows)
+        rows_seen.update(row_counts(cols, b_rows, keep_empty_text=keep_empty_text))
+        for r in b_rows:
+            for name, it in cols:
+                v = r.get(name)
+                cv = canon(v, it, keep_empty_text=keep_empty_text)
+                col_counts[name]["" if cv is None else ("\x01" + cv if keep_empty_text else cv)] += 1
+                is_present = (v is not None and (v != "" or (keep_empty_text and it in ("string", "text", None, ""))))
+                if is_present:
+                    non_blank[name] += 1
+                    if it in ("int64", "decimal"):
+                        sums[name] = EXACT.add(sums[name], decimal.Decimal(cv))
+    c = {"rows": total_rows, "non_blank": non_blank,
+         "sums": {name: canon(sums[name], it) for name, it in cols if it in ("int64", "decimal")},
+         "digest": {}, "row_digest": row_digest(rows_seen)}
+    for name, _it in cols:
+        h = hashlib.sha256()
+        first = True
+        for cv, cnt in sorted(col_counts[name].items()):
+            chunk = cv.encode("utf-8")
+            for _ in range(cnt):
+                if not first:
+                    h.update(b"\n")
+                first = False
+                h.update(chunk)
+        c["digest"][name] = h.hexdigest()[:16]
     return c
+
+
+def checks(t, keep_empty_text=False):
+    """Row count, non-blank count per column, the sum of every numeric column, per-column canonical digests,
+    and an order-independent whole-row multiset digest: what the target must show. The whole-row digest catches
+    cross-row value swaps and duplicate-count shifts that column-wise digests and sums cannot."""
+    return checks_batches(t.columns, (t.rows,), keep_empty_text=keep_empty_text)
 
 
 def same(a, b):
     return a["rows"] == b["rows"] and a["non_blank"] == b["non_blank"] and a["digest"] == b.get("digest") and \
+        a["row_digest"] == b.get("row_digest") and \
         all(decimal.Decimal(a["sums"][kk]) == decimal.Decimal(b["sums"].get(kk, "NaN")) for kk in a["sums"])
 
 
-def checks_from_rows(t, rows):
-    return checks(Table(t.name, t.columns, rows))
+def checks_from_rows(t, rows, keep_empty_text=False):
+    return checks(Table(t.name, t.columns, rows), keep_empty_text=keep_empty_text)
 
 
 # ------------------------------------------------------------------------------------------------ writers
@@ -323,27 +375,58 @@ def _text(v):
 CSVW_TYPE = ioc.type_map("interchange.to.csvw")
 
 
+def _csv_cell(s):
+    """RFC-4180 cell quoting covering both LF and lone CR (stdlib csv.writer with lineterminator='\\n' leaves lone CR unquoted)."""
+    if any(ch in s for ch in (",", '"', "\n", "\r")):
+        return '"' + s.replace('"', '""') + '"'
+    return s
+
+
+def _write_csv_row(f, cells, null_marker=None):
+    if len(cells) == 1 and str(cells[0]) == "":
+        # csv.DictReader skips blank lines, so quote a sole empty field to keep the record.
+        f.write('""\n')
+        return
+
+    def encode(c):
+        if null_marker is not None:
+            if c is None:
+                return null_marker
+            if str(c) == null_marker:
+                return '"' + null_marker.replace('"', '""') + '"'
+        return _csv_cell(str(c))
+
+    f.write(",".join(encode(c) for c in cells) + "\n")
+
+
 def _csvw_sidecar(t, p):
-    """A W3C CSVW metadata file beside p: types, meanings, key (readers._csvw reads it back)."""
+    """A W3C CSVW metadata file beside p: types, meanings, key, and CSV dialect (readers._csvw_meta reads it back)."""
     meta = {"@context": "http://www.w3.org/ns/csvw", "url": os.path.basename(p), "dc:title": t.name,
             "dc:description": t.comment, "dc:source": "DERPYBase send_out",
+            **({"dialect": {"delimiter": ",", "quoteChar": '"', "lineTerminators": ["\n"]}} if p.lower().endswith(".csv") else {}),
             "tableSchema": {"columns": [{"name": c, "titles": c, "datatype": CSVW_TYPE[it],
-                                         **({"dc:description": t.meanings[c]} if t.meanings.get(c) else {})}
+                                         **({"dc:description": t.meanings[c]} if t.meanings.get(c) else {}),
+                                         **({"derpybase:entityId": True} if t.entity_id == c else {})}
                                         for c, it in t.columns],
                             **({"primaryKey": t.key[0] if len(t.key) == 1 else t.key} if t.key else {})}}
     ioc.write_json(p + "-metadata.json", meta)
 
 
-def write_csv(tables, out):
+def write_csv(tables, out, keep_empty_text=False):
     os.makedirs(out, exist_ok=True)
     files = []
     for t in tables:
+        if keep_empty_text:
+            for c, it in t.columns:
+                if it in ("string", "text") and any(r.get(c) == "" for r in t.rows):
+                    raise ioc.IORefused(
+                        "%s.%s contains empty text ''; plain CSV cannot distinguish '' from missing/null "
+                        "(use jsonl:, parquet:, or sqlite:/// when empty text must stay distinct from missing)" % (t.name, c))
         p = os.path.join(out, t.name + ".csv")
         with open(p, "w", newline="", encoding="utf-8") as f:
-            w = csv.writer(f, lineterminator="\n")
-            w.writerow(t.names)
+            _write_csv_row(f, t.names)
             for r in t.rows:
-                w.writerow([_text(r.get(c)) for c in t.names])
+                _write_csv_row(f, [_text(r.get(c)) for c in t.names])
         _csvw_sidecar(t, p)
         files += [p, p + "-metadata.json"]
     return files
@@ -385,7 +468,8 @@ def _arrow_schema(t):
             return pa.decimal128(*decimal_shape([r.get(c) for r in t.rows]))
         return {"int64": pa.int64(), "date": pa.date32(), "string": pa.string()}[it]
     fields = [pa.field(c, typ(c, it), metadata={"derpybase.meaning": t.meanings.get(c) or ""}) for c, it in t.columns]
-    return pa.schema(fields, metadata={"derpybase": json.dumps({"table": t.name, "key": t.key, "comment": t.comment})})
+    return pa.schema(fields, metadata={"derpybase": json.dumps({"table": t.name, "key": t.key, "comment": t.comment,
+                                                                **({"entity_id": t.entity_id} if t.entity_id else {})})})
 
 
 def write_arrow(tables, out, fmt="parquet"):
@@ -439,8 +523,9 @@ def write_xlsx(tables, path):
         for i, c in enumerate(t.names):
             cell = ws.cell(row=1, column=i + 1)
             cell.font = Font(bold=True)
-            if t.meanings.get(c):
-                cell.comment = Comment(t.meanings[c], "DERPYBase")
+            m = _col_comment(t, c)
+            if m:
+                cell.comment = Comment(m, "DERPYBase")
         for r in t.rows:
             ws.append([_xl(v) for v in (r.get(c) for c in t.names)])
         ws.freeze_panes = "A2"
@@ -477,7 +562,8 @@ def write_sqlite(tables, path):
         for t in tables:
             con.execute("DELETE FROM _derpy_comments WHERE tbl = ?", (t.name,))
             con.executemany("INSERT INTO _derpy_comments VALUES (?,?,?)",
-                            [(t.name, None, t.comment)] + [(t.name, c, m) for c, m in t.meanings.items() if m])
+                            [(t.name, None, t.comment)] +
+                            [(t.name, c, _col_comment(t, c)) for c, _it in t.columns if _col_comment(t, c)])
     con.close()
     return [path]
 
@@ -546,13 +632,13 @@ END $derpy_guard$;""" % {"s": _lit(schema), "m": _lit(MARKER), "names": names, "
         sql.append("DROP TABLE IF EXISTS %s;" % rel)
         sql.append("CREATE TABLE %s (%s%s);" % (rel, ", ".join("%s %s" % (_qi(c), SQL_TYPE[it]) for c, it in t.columns), pk))
         sql.append("COMMENT ON TABLE %s IS %s;" % (rel, _lit((t.comment or t.name) + TABLE_MARK)))
-        for c, m in t.meanings.items():
+        for c, _it in t.columns:
+            m = _col_comment(t, c)
             if m:
                 sql.append("COMMENT ON COLUMN %s.%s IS %s;" % (rel, _qi(c), _lit(m)))
         buf = io.StringIO()
-        w = csv.writer(buf, lineterminator="\n")
         for r in t.rows:
-            w.writerow(["\\N" if r.get(c) is None else _text(r.get(c)) for c in t.names])
+            _write_csv_row(buf, [None if r.get(c) is None else _text(r.get(c)) for c in t.names], null_marker=r"\N")
         sql.append("COPY %s FROM STDIN WITH (FORMAT csv, NULL '\\N');" % rel)
         sql.append(buf.getvalue() + "\\.")
     # one transaction, all tables or none; the script (which holds the data) goes over stdin and never touches disk
@@ -566,7 +652,8 @@ def write_singer(tables, path):
           "date": {"type": ["string", "null"], "format": "date"}, "string": {"type": ["string", "null"]}}
     try:
         for t in tables:
-            props = {c: dict(jt[it], **({"description": t.meanings[c]} if t.meanings.get(c) else {})) for c, it in t.columns}
+            props = {c: dict(jt[it], **({"description": t.meanings[c]} if t.meanings.get(c) else {}),
+                             **({"x-derpybase-entity-id": True} if t.entity_id == c else {})) for c, it in t.columns}
             f.write(json.dumps({"type": "SCHEMA", "stream": t.name, "schema": {"type": "object", "properties": props},
                                 "key_properties": t.key}) + "\n")
             for r in t.rows:

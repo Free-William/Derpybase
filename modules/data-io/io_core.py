@@ -36,8 +36,9 @@ import derpybase_mini as k  # noqa: E402
 
 MAPPING_FIELDS = ("stream", "column", "attr", "type", "role", "meaning", "allowed", "blank_meaning", "status", "origin",
                   "note", "learned_at", "key_order")
-ROLES = ("key", "value", "valid_from", "valid_to", "skip")
+ROLES = ("key", "entity_id", "value", "valid_from", "valid_to", "skip")
 STATUSES = ("proposed", "approved", "rejected")
+ENTITY_ID_MARK = "[derpybase entity_id]"
 _KEY_ORDER = re.compile(r"[1-9][0-9]*$", re.ASCII)
 # interchange types (the same names bi_roundtrip and dbconnect use) -> kernel types
 KERNEL_TYPE = type_map("interchange.to.kernel")
@@ -327,8 +328,9 @@ def json_schema_type(prop):
 class Stream:
     """One table's worth of a source: name, [{"name", "type", "comment"}], key columns, rows (a list of dicts)."""
 
-    def __init__(self, name, columns, rows, key=(), source="", comment=None):
+    def __init__(self, name, columns, rows, key=(), source="", comment=None, entity_id=None):
         self.name, self.columns, self.rows, self.key, self.source, self.comment = name, columns, rows, list(key), source, comment
+        self.entity_id = entity_id
 
     def col(self, name):
         for c in self.columns:

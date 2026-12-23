@@ -886,6 +886,22 @@ class BringIn(Base):
                             with self.assertRaisesRegex(ioc.IORefused, "disagrees with declared key"):
                                 bring_in.load_stream(None, s, m, proto)
 
+        # 1b. A new declaration switching between two existing single-column keys must refuse for review.
+        for proto in ("singer", "airbyte"):
+            for old, new in (pair, pair[::-1]):
+                with self.subTest(proto=proto, old=old, new=new):
+                    folder = os.path.join(self.tmp, "single_%s_%s" % (proto, old))
+                    os.makedirs(folder)
+                    first = make_stream(folder, proto, pair, [old])
+                    mp = os.path.join(folder, "mapping.csv")
+                    ioc.append_mapping(mp, bring_in.plan([first]))
+                    saved = ioc.read_mapping(mp)
+                    same = make_stream(folder, proto, pair[::-1], [old])
+                    self.assertEqual(bring_in.load_stream(None, same, saved, proto)["keyed_by"], [old])
+                    changed = make_stream(folder, proto, pair, [new])
+                    with self.assertRaisesRegex(ioc.IORefused, "disagrees with declared key"):
+                        bring_in.load_stream(None, changed, saved, proto)
+
         # 2. Fresh stream whose physical column order differs from declared key loads cleanly,
         #    displays keys in key_order in review.md, survives mapping row rewrite, and keeps store IDs stable.
         for proto in ("singer", "airbyte"):
@@ -1039,6 +1055,264 @@ class BringIn(Base):
         bring_in.approve(leg_comp, "orders.buyer", key_order="2")
         self.assertEqual(bring_in.load_stream(None, s_two, ioc.read_mapping(leg_comp), "singer")["keyed_by"],
                          ["tenant", "buyer"])
+
+    def test_keyless_mapping_refuses_newly_declared_key(self):
+        def delivery(proto, folder, keys):
+            row = {"tenant": "A", "buyer": "B", "amount": "10"}
+            schema = {"type": "object", "properties": {c: {"type": "string"} for c in row}}
+            if proto == "singer":
+                msgs = [{"type": "SCHEMA", "stream": "orders", "schema": schema, "key_properties": keys},
+                        {"type": "RECORD", "stream": "orders", "record": row}]
+            else:
+                st = {"name": "orders", "json_schema": schema,
+                      "source_defined_primary_key": [[k] for k in keys]}
+                msgs = [{"type": "CATALOG", "catalog": {"streams": [st]}},
+                        {"type": "RECORD", "record": {"stream": "orders", "data": row}}]
+            p = os.path.join(folder, "in.jsonl")
+            write(p, "".join(json.dumps(m) + "\n" for m in msgs))
+            _u, (s,), holds = readers.open_typed(proto + ":" + p)
+            self.assertEqual(holds, [])
+            return s
+
+        # 1. Previously keyless mapping with skipped key columns: keyless stays content hash,
+        #    while single or composite newly declared keys refuse for review.
+        for proto in ("singer", "airbyte"):
+            for keys in ([], ["tenant"], ["tenant", "buyer"]):
+                with self.subTest(proto=proto, keys=keys):
+                    folder = os.path.join(self.tmp, "keyless_%s_%s" % (proto, "_".join(keys) or "none"))
+                    os.makedirs(folder)
+                    mp = os.path.join(folder, "mapping.csv")
+                    ioc.append_mapping(mp, bring_in.plan([delivery(proto, folder, [])]))
+                    for col in ("tenant", "buyer"):
+                        bring_in.approve(mp, "orders." + col, role="skip")
+                    s = delivery(proto, folder, keys)
+                    ioc.append_mapping(mp, bring_in.plan([s], previous=ioc.read_mapping(mp)))
+                    mapping = ioc.read_mapping(mp)
+                    self.assertEqual(mapping[("orders", "amount")]["status"], "proposed")
+                    if keys:
+                        with self.assertRaisesRegex(ioc.IORefused, "disagrees with declared key"):
+                            bring_in.load_stream(None, s, mapping, proto)
+                    else:
+                        self.assertEqual(bring_in.load_stream(None, s, mapping, proto)["keyed_by"], "content hash")
+
+        # 2. Previously keyless mapping with approved value and still-proposed tenant:
+        #    replanning with declared key=['tenant'] keeps tenant proposed (not auto-approved)
+        #    and load_stream preserves the pending-key diagnostic.
+        folder = os.path.join(self.tmp, "keyless_pending")
+        os.makedirs(folder)
+        mp = os.path.join(folder, "mapping.csv")
+        ioc.append_mapping(mp, bring_in.plan([delivery("singer", folder, [])]))
+        bring_in.approve(mp, "orders.amount", meaning="Order total")
+        s_decl = delivery("singer", folder, ["tenant"])
+        replanned = {r["column"]: r for r in bring_in.plan([s_decl], previous=ioc.read_mapping(mp))}
+        self.assertEqual((replanned["tenant"]["role"], replanned["tenant"]["status"]), ("key", "proposed"))
+        ioc.append_mapping(mp, list(replanned.values()))
+        with self.assertRaisesRegex(ioc.IORefused, "isn't approved yet"):
+            bring_in.load_stream(None, s_decl, ioc.read_mapping(mp), "singer")
+
+    def test_wide_export_reimport_preserves_entity_ids_and_raw_escaping(self):
+        def seed_singer(store_path, folder, records, keys, out_name="seed", approve_raw=False):
+            cols = list(keys) + ["amount"]
+            props = {c: {"type": "string", **({"description": "Order amount"} if c == "amount" else {})} for c in cols}
+            schema = {"type": "object", "properties": props}
+            msgs = [{"type": "SCHEMA", "stream": "orders", "schema": schema, "key_properties": keys}]
+            msgs += [{"type": "RECORD", "stream": "orders", "record": r} for r in records]
+            src = write(os.path.join(folder, out_name + ".jsonl"), "".join(json.dumps(m) + "\n" for m in msgs))
+            _u, streams = readers.open_source("singer:" + src)
+            conn = ioc.open_store(store_path)
+            mp = os.path.join(folder, out_name + "_map.csv")
+            ioc.append_mapping(mp, bring_in.plan(streams, conn))
+            if approve_raw:
+                for col in keys:
+                    bring_in.approve(mp, "orders." + col, role="key")
+            for s in streams:
+                bring_in.load_stream(conn, s, ioc.read_mapping(mp), "singer-protocol")
+
+        # 1. Full 24-case matrix (csv, jsonl, sqlite, singer x plain, pipe, slash, pair, left, right),
+        #    plus whole-source load (including SQLite with skipped derpy_dictionary).
+        cases = [("plain", ["A"]), ("pipe", ["A|B"]), ("slash", [r"A\B"]),
+                 ("pair", ["A", "B"]), ("left", ["A|B", "C"]), ("right", ["A", "B|C"])]
+        for fmt in ("csv", "jsonl", "sqlite", "singer"):
+            for case, parts in cases:
+                with self.subTest(fmt=fmt, case=case):
+                    folder = os.path.join(self.tmp, "re_%s_%s" % (fmt, case))
+                    os.makedirs(folder)
+                    sp = os.path.join(folder, "store.db")
+                    keys = ["tenant", "buyer"][:len(parts)]
+                    seed_singer(sp, folder, [dict(zip(keys, parts), amount="10")], keys)
+                    before = sorted(bring_in._store_kinds(ioc.open_store(sp))["orders"])
+                    base = os.path.join(folder, "wide")
+                    target = {"sqlite": "sqlite:///" + base + ".db",
+                              "singer": "singer:" + base + ".singer.jsonl"}.get(fmt, fmt + ":" + base)
+                    sent = send_out.send(sp, target, out=os.path.join(folder, "receipt"))
+                    self.assertEqual(sent["result"], "pass")
+                    src = base if fmt in ("csv", "jsonl") else target
+                    _u, streams = readers.open_source(src)
+                    orders_s = next(s for s in streams if s.name == "orders")
+                    self.assertEqual(orders_s.entity_id, "id")
+                    mp = os.path.join(folder, "fresh.csv")
+                    conn = ioc.open_store(sp)
+                    planned = bring_in.plan(streams, conn)
+                    self.assertEqual(next(r for r in planned if r["stream"] == "orders" and r["column"] == "id")["role"],
+                                     "entity_id")
+                    ioc.append_mapping(mp, planned)
+                    recs = bring_in.load(src, mp, sp)
+                    ord_rec = next(r for r in recs if r["stream"] == "orders")
+                    self.assertEqual(ord_rec["held"], 0)
+                    self.assertEqual(sorted(bring_in._store_kinds(ioc.open_store(sp))["orders"]), before)
+                    self.assertEqual(dict(ioc.open_store(sp).execute(
+                        "SELECT entity, value FROM current WHERE attr = 'amount'").fetchall()),
+                        {"orders:" + before[0]: "10"})
+
+        # 2. One store containing BOTH orders:A|B (composite) and orders:A\|B (literal pipe) and orders:A\\B:
+        #    reimport preserves the exact entity set and updates the exact intended entities without duplicates.
+        both_dir = os.path.join(self.tmp, "both_ids")
+        os.makedirs(both_dir)
+        both_sp = os.path.join(both_dir, "store.db")
+        seed_singer(both_sp, both_dir, [{"tenant": "A", "buyer": "B", "amount": "10"}], ["tenant", "buyer"], "seed_comp")
+        seed_singer(both_sp, both_dir, [{"tenant": "A|B", "amount": "20"}, {"tenant": r"A\B", "amount": "30"}],
+                    ["tenant"], "seed_raw", approve_raw=True)
+
+        def current_amounts(sp):
+            return dict(ioc.open_store(sp).execute("SELECT entity, value FROM current WHERE attr = 'amount'").fetchall())
+
+        want_initial = {"orders:A|B": "10", r"orders:A\|B": "20", r"orders:A\\B": "30"}
+        self.assertEqual(current_amounts(both_sp), want_initial)
+
+        for fmt in ("csv", "jsonl", "sqlite", "singer"):
+            with self.subTest(both_fmt=fmt):
+                sub = os.path.join(both_dir, fmt)
+                os.makedirs(sub)
+                base = os.path.join(sub, "wide")
+                target = {"sqlite": "sqlite:///" + base + ".db",
+                          "singer": "singer:" + base + ".singer.jsonl"}.get(fmt, fmt + ":" + base)
+                self.assertEqual(send_out.send(both_sp, target, out=os.path.join(sub, "r"))["result"], "pass")
+                src = os.path.join(base, "orders." + fmt) if fmt in ("csv", "jsonl") else target
+                _u, streams = readers.open_source(src)
+                mp = os.path.join(sub, "m.csv")
+                ioc.append_mapping(mp, bring_in.plan(streams, ioc.open_store(both_sp)))
+                bring_in.load(src, mp, both_sp, learned_at="2026-12-04T00:00:00Z")
+                self.assertEqual(current_amounts(both_sp), want_initial)
+
+        # Edit exported CSV values for A|B and A\|B and reimport: exact 3 entities, updated values, 0 duplicates
+        csv_orders = os.path.join(both_dir, "csv", "wide", "orders.csv")
+        rows = list(csv.DictReader(open(csv_orders, newline="", encoding="utf-8")))
+        for r in rows:
+            if r["id"] == "A|B":
+                r["amount"] = "11"
+            elif r["id"] == r"A\|B":
+                r["amount"] = "22"
+        with open(csv_orders, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0].keys()), lineterminator="\n")
+            w.writeheader()
+            w.writerows(rows)
+        bring_in.load(csv_orders, os.path.join(both_dir, "csv", "m.csv"), both_sp, learned_at="2026-12-05T00:00:00Z")
+        self.assertEqual(current_amounts(both_sp), {"orders:A|B": "11", r"orders:A\|B": "22", r"orders:A\\B": "30"})
+
+        # 3. Ambiguous un-provenanced input against a store holding both identities must stay proposed;
+        #    explicit --role key preserves raw escaping (updates A\|B) while --role entity_id updates A|B.
+        amb_p = write(os.path.join(both_dir, "amb.jsonl"), "\n".join([
+            json.dumps({"type": "SCHEMA", "stream": "orders",
+                        "schema": {"type": "object", "properties": {
+                            "id": {"type": "string"},
+                            "amount": {"type": "string", "description": "Order amount"},
+                        }}, "key_properties": ["id"]}),
+            json.dumps({"type": "RECORD", "stream": "orders", "record": {"id": "A|B", "amount": "99"}}),
+        ]) + "\n")
+        _u, amb_streams = readers.open_source("singer:" + amb_p)
+        self.assertIsNone(amb_streams[0].entity_id)
+        amb_rows = bring_in.plan(amb_streams, ioc.open_store(both_sp))
+        id_row = next(r for r in amb_rows if r["column"] == "id")
+        self.assertEqual((id_row["role"], id_row["status"]), ("key", "proposed"))
+        self.assertIn("without entity_id provenance", id_row["note"])
+        # Raw key approval keeps raw single-key escaping (lands on orders:A\|B, leaving orders:A|B at 11)
+        mp_raw = os.path.join(both_dir, "amb_raw.csv")
+        ioc.append_mapping(mp_raw, amb_rows)
+        bring_in.approve(mp_raw, "orders.id", role="key")
+        bring_in.load("singer:" + amb_p, mp_raw, both_sp, learned_at="2026-12-06T00:00:00Z")
+        self.assertEqual(current_amounts(both_sp), {"orders:A|B": "11", r"orders:A\|B": "99", r"orders:A\\B": "30"})
+        # Explicit entity_id approval lands on orders:A|B, leaving orders:A\|B at 99
+        mp_eid = os.path.join(both_dir, "amb_eid.csv")
+        ioc.append_mapping(mp_eid, amb_rows)
+        bring_in.approve(mp_eid, "orders.id", role="entity_id")
+        bring_in.load("singer:" + amb_p, mp_eid, both_sp, learned_at="2026-12-07T00:00:00Z")
+        self.assertEqual(current_amounts(both_sp), {"orders:A|B": "99", r"orders:A\|B": "99", r"orders:A\\B": "30"})
+
+        # 4. A column named 'id' with '|' in an empty store without provenance stays raw role='key' (never guessed as entity_id).
+        raw_dir = os.path.join(self.tmp, "raw_id_col")
+        os.makedirs(raw_dir)
+        raw_sp = os.path.join(raw_dir, "store.db")
+        raw_p = write(os.path.join(raw_dir, "raw.jsonl"), "\n".join([
+            json.dumps({"type": "SCHEMA", "stream": "orders",
+                        "schema": {"type": "object", "properties": {
+                            "id": {"type": "string"},
+                            "amount": {"type": "string", "description": "Order amount"},
+                        }}, "key_properties": ["id"]}),
+            json.dumps({"type": "RECORD", "stream": "orders", "record": {"id": "X|Y", "amount": "5"}}),
+        ]) + "\n")
+        _u, raw_streams = readers.open_source("singer:" + raw_p)
+        raw_mp = os.path.join(raw_dir, "m.csv")
+        ioc.append_mapping(raw_mp, bring_in.plan(raw_streams, ioc.open_store(raw_sp)))
+        self.assertEqual(ioc.read_mapping(raw_mp)[("orders", "id")]["role"], "key")
+        bring_in.load("singer:" + raw_p, raw_mp, raw_sp)
+        self.assertEqual(current_amounts(raw_sp), {r"orders:X\|Y": "5"})
+
+        # 5. Renamed provenanced export matches existing store entities using unescaped IDs (matching == loading)
+        #    and stays proposed for kind-join confirmation.
+        copy_csv = os.path.join(both_dir, "orders_copy.csv")
+        shutil.copyfile(csv_orders, copy_csv)
+        shutil.copyfile(csv_orders + "-metadata.json", copy_csv + "-metadata.json")
+        _u, copy_streams = readers.open_source(copy_csv)
+        copy_plan = {r["column"]: r for r in bring_in.plan(copy_streams, ioc.open_store(both_sp))}
+        self.assertEqual((copy_plan["id"]["role"], copy_plan["id"]["attr"], copy_plan["id"]["status"]),
+                         ("entity_id", "orders", "proposed"))
+        self.assertIn("3 of 3 ids are already orders entities", copy_plan["id"]["note"])
+
+        # 6. Provenance-mode mismatch and structural guards at load_stream / approve
+        prov_s = readers.open_source(csv_orders)[1][0]
+        # Mapping uses role='key', source declares entity_id -> refused
+        key_map = dict(ioc.read_mapping(os.path.join(both_dir, "csv", "m.csv")))
+        key_map[("orders", "id")] = dict(key_map[("orders", "id")], role="key", key_order="1")
+        with self.assertRaisesRegex(ioc.IORefused, "as an exported entity_id, but mapping uses role 'key'"):
+            bring_in.load_stream(None, prov_s, key_map, "csv")
+        # Mapping uses declared entity_id, source drops provenance -> refused
+        no_prov_s = ioc.Stream("orders", prov_s.columns, prov_s.rows, key=["id"], entity_id=None)
+        decl_eid_map = ioc.read_mapping(os.path.join(both_dir, "csv", "m.csv"))
+        with self.assertRaisesRegex(ioc.IORefused, "source has no entity_id provenance"):
+            bring_in.load_stream(None, no_prov_s, decl_eid_map, "csv")
+        # Mixing role='key' and role='entity_id' -> refused
+        mixed = dict(decl_eid_map)
+        mixed[("orders", "amount")] = dict(mixed[("orders", "amount")], role="key", key_order="1")
+        with self.assertRaisesRegex(ioc.IORefused, "cannot mix role 'key' and role 'entity_id'"):
+            bring_in.load_stream(None, prov_s, mixed, "csv")
+        # key_order is not allowed on role='entity_id'
+        with self.assertRaisesRegex(ioc.IORefused, "key_order is only allowed when role is 'key'"):
+            bring_in.approve(mp_eid, "orders.id", role="entity_id", key_order="1")
+
+        # 7. Contradictory provenance metadata in CSVW and Singer is refused; unmarked XLSX is not guessed as entity_id
+        bad_csv = write(os.path.join(both_dir, "bad.csv"), "id,other,amount\nA|B,X,10\n")
+        write(bad_csv + "-metadata.json", json.dumps({
+            "@context": "http://www.w3.org/ns/csvw",
+            "tableSchema": {
+                "columns": [
+                    {"name": "id", "datatype": "string", "derpybase:entityId": True},
+                    {"name": "other", "datatype": "string"},
+                    {"name": "amount", "datatype": "string"},
+                ],
+                "primaryKey": "other",
+            },
+        }))
+        with self.assertRaisesRegex(ioc.IORefused, "derpybase:entityId 'id' disagrees with primaryKey"):
+            readers.open_source(bad_csv)
+        bad_sg = write(os.path.join(both_dir, "bad_sg.jsonl"), json.dumps({
+            "type": "SCHEMA", "stream": "orders",
+            "schema": {"type": "object", "properties": {
+                "id": {"type": "string", "x-derpybase-entity-id": True},
+                "other": {"type": "string", "x-derpybase-entity-id": True},
+            }}, "key_properties": ["id"],
+        }) + "\n")
+        with self.assertRaisesRegex(ioc.IORefused, "marks multiple properties as x-derpybase-entity-id"):
+            readers.open_source("singer:" + bad_sg)
 
 
 # ------------------------------------------------------------------------------------------------ send out

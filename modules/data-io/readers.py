@@ -114,7 +114,8 @@ def typed_stream(stream, types=None, keep_empty_text=False):
     """Convert a Stream's rows to exact Python values; returns (Stream, holds)."""
     rows, holds = typed_rows(stream, types=types, keep_empty_text=keep_empty_text)
     cols = [dict(c, type=(types or {}).get(c["name"], c["type"])) for c in stream.columns]
-    return Stream(stream.name, cols, rows, key=stream.key, source=stream.source, comment=stream.comment), holds
+    return Stream(stream.name, cols, rows, key=stream.key, source=stream.source, comment=stream.comment,
+                  entity_id=stream.entity_id), holds
 
 
 def open_typed(spec, types=None, keep_empty_text=False):
@@ -171,11 +172,30 @@ def _json_loads(line, where):
                       object_pairs_hook=_no_dup_pairs(where))
 
 
+def _extract_entity_id_mark(cols, key, where):
+    """Find an explicit [derpybase entity_id] column marker (written by send_out for SQLite/Postgres/Excel)."""
+    marked = []
+    for c in cols:
+        comment = (c.get("comment") or "").rstrip()
+        if comment.endswith(ioc.ENTITY_ID_MARK):
+            marked.append(c["name"])
+            cleaned = comment[: -len(ioc.ENTITY_ID_MARK)].strip()
+            c["comment"] = cleaned or None
+    if len(marked) > 1:
+        raise IORefused("%s marks multiple columns as entity_id: %s" % (where, marked))
+    if not marked:
+        return None
+    eid = marked[0]
+    if key and list(key) != [eid]:
+        raise IORefused("%s entity_id %r disagrees with primary key %s" % (where, eid, list(key)))
+    return eid
+
+
 def _csvw_meta(path):
-    """A W3C CSVW sidecar (path + '-metadata.json'): declared types, meanings, key, dialect delimiter, column order."""
+    """A W3C CSVW sidecar (path + '-metadata.json'): declared types, meanings, key, dialect delimiter, column order, entity_id."""
     side = path + "-metadata.json"
     if not os.path.exists(side):
-        return {}, {}, [], None, []
+        return {}, {}, [], None, [], None
     with open(side, encoding="utf-8") as f:
         try:
             meta = json.load(f, object_pairs_hook=_no_dup_pairs(side))
@@ -202,11 +222,20 @@ def _csvw_meta(path):
     if len(set(col_order)) != len(col_order):
         raise IORefused("%s repeats a column name in tableSchema: %s" % (side, col_order))
     types = {}
+    entity_ids = []
     for c in cols_meta:
         dt = c.get("datatype", "string")
         if dt is not None and not isinstance(dt, str):
             raise IORefused("%s has an unsupported datatype for %r: %r" % (side, c["name"], dt))
         types[c["name"]] = back.get(dt or "string", "string")
+        eid = c.get("derpybase:entityId")
+        if eid is not None and not isinstance(eid, bool):
+            raise IORefused("%s has an invalid derpybase:entityId for %r: %r" % (side, c["name"], eid))
+        if eid:
+            entity_ids.append(c["name"])
+    if len(entity_ids) > 1:
+        raise IORefused("%s marks multiple columns as derpybase:entityId: %s" % (side, entity_ids))
+    entity_id = entity_ids[0] if entity_ids else None
     notes = {c["name"]: c.get("dc:description") for c in cols_meta if c.get("dc:description")}
     raw_key = schema.get("primaryKey")
     if raw_key is None:
@@ -221,16 +250,18 @@ def _csvw_meta(path):
         raise IORefused("%s repeats a column name in primaryKey: %s" % (side, key))
     if col_order and any(k not in types for k in key):
         raise IORefused("%s primaryKey %s names a column not in tableSchema.columns" % (side, key))
+    if entity_id and key and key != [entity_id]:
+        raise IORefused("%s derpybase:entityId %r disagrees with primaryKey %s" % (side, entity_id, key))
     dialect = meta.get("dialect")
     if dialect is not None and not isinstance(dialect, dict):
         raise IORefused("%s dialect isn't a JSON object" % side)
     dialect_delim = (dialect or {}).get("delimiter")
-    return types, notes, key, dialect_delim, col_order
+    return types, notes, key, dialect_delim, col_order, entity_id
 
 
 def _csvw(path):
     """A W3C CSVW sidecar (path + '-metadata.json'), as send_out writes it: declared types, meanings, key."""
-    types, notes, key, _delim, _cols = _csvw_meta(path)
+    types, notes, key, _delim, _cols, _eid = _csvw_meta(path)
     return types, notes, key
 
 
@@ -290,7 +321,7 @@ def _csv_delimiter(f, path, dialect_delim=None, csvw_cols=()):
 
 
 def read_csv(path):
-    types, notes, key, dialect_delim, csvw_cols = _csvw_meta(path)
+    types, notes, key, dialect_delim, csvw_cols, entity_id = _csvw_meta(path)
     with open(path, newline="", encoding="utf-8-sig") as f:
         delim = _csv_delimiter(f, path, dialect_delim=dialect_delim, csvw_cols=csvw_cols)
         rd = csv.DictReader(f, delimiter=delim, strict=True)
@@ -303,6 +334,8 @@ def read_csv(path):
         raise IORefused("%s has no header row" % path)
     if len(set(names)) != len(names):
         raise IORefused("%s repeats a column name in its header: %s" % (path, names))
+    if entity_id and entity_id not in names:
+        raise IORefused("%s derpybase:entityId %r is not in header %s" % (path, entity_id, names))
     for i, r in enumerate(rows):
         if None in r:
             raise IORefused("%s row %d has more cells than the header" % (path, i + 2))
@@ -312,7 +345,8 @@ def read_csv(path):
     cols = typed_columns(names, rows, types)
     for c in cols:
         c["comment"] = notes.get(c["name"])
-    return Stream(stem(path), cols, rows, key=key, source=os.path.basename(path))
+    return Stream(stem(path), cols, rows, key=key or ([entity_id] if entity_id else []),
+                  source=os.path.basename(path), entity_id=entity_id)
 
 
 def read_jsonl(path):
@@ -343,10 +377,12 @@ def read_jsonl(path):
             declared[n] = "int64"
         elif vals and all(((isinstance(v, (int, float)) and not isinstance(v, bool)) or isinstance(v, _JsonNum)) for v in vals):
             declared[n] = "decimal"
-    side_types, notes, key = _csvw(path)       # send_out writes the same CSVW sidecar beside JSON lines
+    side_types, notes, key, _delim, _cols, entity_id = _csvw_meta(path)       # send_out writes the same CSVW sidecar beside JSON lines
     declared.update(side_types)
     if not rows:
         names = list(side_types)  # Empty exports carry their column order only in CSVW.
+    if entity_id and names and entity_id not in names:
+        raise IORefused("%s derpybase:entityId %r is not in columns %s" % (path, entity_id, names))
     rows = [{n: (None if r.get(n) is None else
                  r[n].raw if isinstance(r[n], _JsonNum) else
                  r[n] if isinstance(r[n], str) else
@@ -355,7 +391,8 @@ def read_jsonl(path):
     cols = typed_columns(names, rows, declared)
     for c in cols:
         c["comment"] = notes.get(c["name"])
-    return Stream(stem(path), cols, rows, key=key, source=os.path.basename(path))
+    return Stream(stem(path), cols, rows, key=key or ([entity_id] if entity_id else []),
+                  source=os.path.basename(path), entity_id=entity_id)
 
 
 def _arrow_type(t):
@@ -390,11 +427,20 @@ def read_arrow(path):
     for f in table.schema:
         fm = {kk.decode(): v.decode() for kk, v in (f.metadata or {}).items()}
         cols.append({"name": f.name, "type": _arrow_type(f.type), "comment": fm.get("derpybase.meaning") or fm.get("description")})
+    entity_id = info.get("entity_id")
+    key = info.get("key") or []
+    col_names = [c["name"] for c in cols]
+    if entity_id is not None:
+        if not isinstance(entity_id, str) or entity_id not in col_names:
+            raise IORefused("%s has invalid derpybase entity_id %r" % (path, entity_id))
+        if key and list(key) != [entity_id]:
+            raise IORefused("%s derpybase entity_id %r disagrees with key %s" % (path, entity_id, key))
     rows = []
     for r in table.to_pylist():
         rows.append({c["name"]: kernel_value(r[c["name"]], c["type"]) for c in cols})
-    return ["arrow-pyarrow"], [Stream(info.get("table") or stem(path), cols, rows, key=info.get("key") or [],
-                                      source=os.path.basename(path), comment=info.get("comment"))]
+    return ["arrow-pyarrow"], [Stream(info.get("table") or stem(path), cols, rows,
+                                      key=key or ([entity_id] if entity_id else []),
+                                      source=os.path.basename(path), comment=info.get("comment"), entity_id=entity_id)]
 
 
 def read_with_duckdb(path):
@@ -451,9 +497,10 @@ def read_xlsx(path):
         cols = typed_columns(names, rows, declared)
         for c in cols:
             c["comment"] = notes.get(c["name"])
-        key = ([names[0]] if names[0] == "id" else ["derpy_record_id"] if "derpy_record_id" in names else []) \
-            if names and "derpy_status" in names else []                                    # send_out's wide sheets
-        out.append(Stream(ws.title, cols, rows, key=key, source="%s!%s" % (os.path.basename(path), ws.title)))
+        entity_id = _extract_entity_id_mark(cols, [], "%s!%s" % (path, ws.title))
+        key = [entity_id] if entity_id else []
+        out.append(Stream(ws.title, cols, rows, key=key, source="%s!%s" % (os.path.basename(path), ws.title),
+                          entity_id=entity_id))
     if not out:
         raise IORefused("%s has no sheet with a header row" % path)
     return out
@@ -471,10 +518,11 @@ def read_database(url):
         # send_out stores SQLite decimals as DECIMAL_TEXT (text affinity, so SQLite never rounds them to doubles)
         cols = [{"name": c["name"], "type": "decimal" if (c.get("native") or "").upper() == "DECIMAL_TEXT" else c["datatype"],
                  "comment": c["comment"]} for c in t["columns"]]
+        entity_id = _extract_entity_id_mark(cols, t["primary_key"], "%s %s" % (dbc.safe_url(url), t["name"]))
         rows = db.query("SELECT %s FROM %s" % (", ".join(dbc.qi(c["name"]) for c in cols), db.rel(t["name"])))
         rows = [{c["name"]: kernel_value(_pg_value(r.get(c["name"])), c["type"]) for c in cols} for r in rows]
-        out.append(Stream(t["name"], cols, rows, key=t["primary_key"], source="%s %s" % (dbc.safe_url(url), t["name"]),
-                          comment=t["comment"]))
+        out.append(Stream(t["name"], cols, rows, key=t["primary_key"] or ([entity_id] if entity_id else []),
+                          source="%s %s" % (dbc.safe_url(url), t["name"]), comment=t["comment"], entity_id=entity_id))
     return used, out
 
 
@@ -577,8 +625,21 @@ def read_singer(path):
             props = _flat_props(m["schema"].get("properties", {}), where=where,
                                 _seen=paths.setdefault(s, {}))
             # A Stream has one column set and key. Never reinterpret prior rows.
-            fields = {n: (json_schema_type(p), p.get("description")) for n, p in props.items()}
-            declaration = fields, m.get("key_properties") or []
+            entity_ids = []
+            for n, p in props.items():
+                eid = p.get("x-derpybase-entity-id")
+                if eid is not None and not isinstance(eid, bool):
+                    raise IORefused("%s has invalid x-derpybase-entity-id for %r: %r" % (where, n, eid))
+                if eid:
+                    entity_ids.append(n)
+            if len(entity_ids) > 1:
+                raise IORefused("%s marks multiple properties as x-derpybase-entity-id: %s" % (where, entity_ids))
+            entity_id = entity_ids[0] if entity_ids else None
+            key_props = m.get("key_properties") or []
+            if entity_id and key_props and list(key_props) != [entity_id]:
+                raise IORefused("%s x-derpybase-entity-id %r disagrees with key_properties %s" % (where, entity_id, key_props))
+            fields = {n: (json_schema_type(p), p.get("description"), bool(p.get("x-derpybase-entity-id"))) for n, p in props.items()}
+            declaration = fields, key_props
             if s in schemas and schemas[s] != declaration:
                 raise IORefused("%s changes SCHEMA within a stream (first declared at line %d); split the input by schema"
                                 % (where, schema_lines[s]))
@@ -601,10 +662,12 @@ def read_singer(path):
     out = []
     for s in order:
         fields, key = schemas[s]
-        cols = [{"name": n, "type": typ, "comment": note} for n, (typ, note) in fields.items()]
+        cols = [{"name": n, "type": typ, "comment": note} for n, (typ, note, _eid) in fields.items()]
+        entity_id = next((n for n, (_typ, _note, eid) in fields.items() if eid), None)
         cols = _with_extras(cols, rows.get(s, []))
         data = [{c["name"]: _proto_cell(r.get(c["name"]), c["type"]) for c in cols} for r in rows.get(s, [])]
-        out.append(Stream(s, cols, data, key=key, source="singer:%s" % (os.path.basename(path) or "stdin")))
+        out.append(Stream(s, cols, data, key=key or ([entity_id] if entity_id else []),
+                          source="singer:%s" % (os.path.basename(path) or "stdin"), entity_id=entity_id))
     if not out:
         raise IORefused("%s has no SCHEMA message" % (path or "stdin"))
     return out
@@ -635,7 +698,16 @@ def read_airbyte(spec):
         # One Stream has one key and one interpretation for every row, including earlier rows.
         origins = {}
         props = _flat_props((stream.get("json_schema") or {}).get("properties") or {}, where=where, _seen=origins)
-        fields = {n: (origins[n], json_schema_type(p), p.get("description")) for n, p in props.items()}
+        entity_ids = []
+        for n, p in props.items():
+            eid = p.get("x-derpybase-entity-id")
+            if eid is not None and not isinstance(eid, bool):
+                raise IORefused("%s has invalid x-derpybase-entity-id for %r: %r" % (where, n, eid))
+            if eid:
+                entity_ids.append(n)
+        if len(entity_ids) > 1:
+            raise IORefused("%s marks multiple properties as x-derpybase-entity-id: %s" % (where, entity_ids))
+        fields = {n: (origins[n], json_schema_type(p), p.get("description"), bool(p.get("x-derpybase-entity-id"))) for n, p in props.items()}
         pk = stream.get("source_defined_primary_key")
         signature = (fields, [] if pk is None else pk)
         previous, location = declarations.setdefault(name, (signature, where))
@@ -677,6 +749,7 @@ def read_airbyte(spec):
                                 where="%s stream %r" % (catalog_path or path or "stdin", name),
                                 _seen=paths.get(name))
             cols = [{"name": n, "type": json_schema_type(p), "comment": p.get("description")} for n, p in props.items()]
+            entity_id = next((n for n, p in props.items() if p.get("x-derpybase-entity-id")), None)
             pk = s.get("source_defined_primary_key")
             pk = [] if pk is None else pk
             if not isinstance(pk, list):
@@ -692,15 +765,18 @@ def read_airbyte(spec):
                 if field in key:
                     raise IORefused("%s: Airbyte primary key path %r is repeated" % (name, part))
                 key.append(field)
+            if entity_id and key and key != [entity_id]:
+                raise IORefused("%s: x-derpybase-entity-id %r disagrees with Airbyte primary key %s" % (name, entity_id, key))
             cols = _with_extras(cols, data)
         else:
             names = []
             for r in data:
                 names += [kk for kk in r if kk not in names]
             cols = typed_columns(names, [{kk: (None if v is None else str(v)) for kk, v in r.items()} for r in data])
-            key = []
+            key, entity_id = [], None
         data = [{c["name"]: _proto_cell(r.get(c["name"]), c["type"]) for c in cols} for r in data]
-        out.append(Stream(name, cols, data, key=key, source="airbyte:%s" % os.path.basename(path)))
+        out.append(Stream(name, cols, data, key=key or ([entity_id] if entity_id else []),
+                          source="airbyte:%s" % os.path.basename(path), entity_id=entity_id))
     if not out:
         raise IORefused("%s has no RECORD message" % path)
     return out

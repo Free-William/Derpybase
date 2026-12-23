@@ -67,13 +67,18 @@ SAFE_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,62}$")
 
 
 class Table:
-    def __init__(self, name, columns, rows, key=(), meanings=None, comment=""):
+    def __init__(self, name, columns, rows, key=(), meanings=None, comment="", entity_id=None):
         self.name, self.columns, self.rows, self.key = name, list(columns), rows, list(key)
-        self.meanings, self.comment = meanings or {}, comment
+        self.meanings, self.comment, self.entity_id = meanings or {}, comment, entity_id
 
     @property
     def names(self):
         return [c for c, _t in self.columns]
+
+
+def _col_comment(t, c):
+    m = t.meanings.get(c) or ""
+    return (m + " " + ioc.ENTITY_ID_MARK).strip() if t.entity_id == c else m
 
 
 # ------------------------------------------------------------------------------------------------ tables from the store
@@ -190,7 +195,8 @@ def wide_tables(conn, as_of=None, kinds=None):
                          "(entity %s:<id>)" % (kind, kind)) if keyless else \
             "the %s's key, as its source declared it (entity %s:<id>)" % (kind, kind)
         meanings["derpy_status"] = "cells in this row that are proposed or held, with the hold code; blank means every value is approved"
-        out.append(Table(kind, cols, tab, key=[idc], meanings=meanings, comment="%s, from a DERPYBase store" % kind))
+        out.append(Table(kind, cols, tab, key=[idc], meanings=meanings, comment="%s, from a DERPYBase store" % kind,
+                         entity_id=idc))
     return out
 
 
@@ -399,7 +405,8 @@ def _csvw_sidecar(t, p):
             "dc:description": t.comment, "dc:source": "DERPYBase send_out",
             **({"dialect": {"delimiter": ",", "quoteChar": '"', "lineTerminators": ["\n"]}} if p.lower().endswith(".csv") else {}),
             "tableSchema": {"columns": [{"name": c, "titles": c, "datatype": CSVW_TYPE[it],
-                                         **({"dc:description": t.meanings[c]} if t.meanings.get(c) else {})}
+                                         **({"dc:description": t.meanings[c]} if t.meanings.get(c) else {}),
+                                         **({"derpybase:entityId": True} if t.entity_id == c else {})}
                                         for c, it in t.columns],
                             **({"primaryKey": t.key[0] if len(t.key) == 1 else t.key} if t.key else {})}}
     ioc.write_json(p + "-metadata.json", meta)
@@ -461,7 +468,8 @@ def _arrow_schema(t):
             return pa.decimal128(*decimal_shape([r.get(c) for r in t.rows]))
         return {"int64": pa.int64(), "date": pa.date32(), "string": pa.string()}[it]
     fields = [pa.field(c, typ(c, it), metadata={"derpybase.meaning": t.meanings.get(c) or ""}) for c, it in t.columns]
-    return pa.schema(fields, metadata={"derpybase": json.dumps({"table": t.name, "key": t.key, "comment": t.comment})})
+    return pa.schema(fields, metadata={"derpybase": json.dumps({"table": t.name, "key": t.key, "comment": t.comment,
+                                                                **({"entity_id": t.entity_id} if t.entity_id else {})})})
 
 
 def write_arrow(tables, out, fmt="parquet"):
@@ -515,8 +523,9 @@ def write_xlsx(tables, path):
         for i, c in enumerate(t.names):
             cell = ws.cell(row=1, column=i + 1)
             cell.font = Font(bold=True)
-            if t.meanings.get(c):
-                cell.comment = Comment(t.meanings[c], "DERPYBase")
+            m = _col_comment(t, c)
+            if m:
+                cell.comment = Comment(m, "DERPYBase")
         for r in t.rows:
             ws.append([_xl(v) for v in (r.get(c) for c in t.names)])
         ws.freeze_panes = "A2"
@@ -553,7 +562,8 @@ def write_sqlite(tables, path):
         for t in tables:
             con.execute("DELETE FROM _derpy_comments WHERE tbl = ?", (t.name,))
             con.executemany("INSERT INTO _derpy_comments VALUES (?,?,?)",
-                            [(t.name, None, t.comment)] + [(t.name, c, m) for c, m in t.meanings.items() if m])
+                            [(t.name, None, t.comment)] +
+                            [(t.name, c, _col_comment(t, c)) for c, _it in t.columns if _col_comment(t, c)])
     con.close()
     return [path]
 
@@ -622,7 +632,8 @@ END $derpy_guard$;""" % {"s": _lit(schema), "m": _lit(MARKER), "names": names, "
         sql.append("DROP TABLE IF EXISTS %s;" % rel)
         sql.append("CREATE TABLE %s (%s%s);" % (rel, ", ".join("%s %s" % (_qi(c), SQL_TYPE[it]) for c, it in t.columns), pk))
         sql.append("COMMENT ON TABLE %s IS %s;" % (rel, _lit((t.comment or t.name) + TABLE_MARK)))
-        for c, m in t.meanings.items():
+        for c, _it in t.columns:
+            m = _col_comment(t, c)
             if m:
                 sql.append("COMMENT ON COLUMN %s.%s IS %s;" % (rel, _qi(c), _lit(m)))
         buf = io.StringIO()
@@ -641,7 +652,8 @@ def write_singer(tables, path):
           "date": {"type": ["string", "null"], "format": "date"}, "string": {"type": ["string", "null"]}}
     try:
         for t in tables:
-            props = {c: dict(jt[it], **({"description": t.meanings[c]} if t.meanings.get(c) else {})) for c, it in t.columns}
+            props = {c: dict(jt[it], **({"description": t.meanings[c]} if t.meanings.get(c) else {}),
+                             **({"x-derpybase-entity-id": True} if t.entity_id == c else {})) for c, it in t.columns}
             f.write(json.dumps({"type": "SCHEMA", "stream": t.name, "schema": {"type": "object", "properties": props},
                                 "key_properties": t.key}) + "\n")
             for r in t.rows:

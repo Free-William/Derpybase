@@ -15,6 +15,7 @@ amount field,bi,3,business/reporting,setting
 amount field,healthcare,1,healthcare/gearwell/member months,setting
 amount field,healthcare,1,healthcare/gearwell/stays,setting
 another way,ironsworn,1,games/ironsworn/orchard,term
+at newest,receipt-replay,1,tables/replay,verb
 beat,electronic-music,1,music/electronic,term
 beat steps,electronic-music,1,music/electronic,setting
 beats in a bar,electronic-music,1,music/electronic,setting
@@ -196,7 +197,12 @@ read revision,order-disputes,1,business/order disputes,verb
 read revision,receipt-scope,1,business/receipt scope,verb
 read units,order-disputes,1,business/order disputes,verb
 read units,receipt-scope,1,business/receipt scope,verb
+receipt key,receipt-replay,1,tables/replay,verb
+receipt report,receipt-replay,1,tables/replay,verb
+receipt rev,receipt-replay,1,tables/replay,verb
+receipt units,receipt-replay,1,tables/replay,verb
 rejected stay,healthcare,1,healthcare/gearwell/stays,verb
+resolve receipt,receipt-replay,1,tables/replay,verb
 risky places,willows,1,games/river bank,setting
 robot,healthcare,1,healthcare/gearwell,term
 roll,tabletop,1,games/tabletop/rules,term
@@ -219,6 +225,7 @@ strong,ironsworn,1,games/ironsworn,setting
 strong hit,ironsworn,1,games/ironsworn,term
 studio/suite,studio-suite,1,studio/suite,area
 studio/suite/answers,studio-suite,1,studio/suite/answers,area
+tables/replay,receipt-replay,1,tables/replay,area
 the River,willows,1,games/river bank,term
 the River Bank,willows,1,games/river bank,term
 the Wide World,willows,1,games/river bank,term

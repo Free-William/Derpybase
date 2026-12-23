@@ -1432,6 +1432,83 @@ def t30_blind_round_a_mart_stitch_trace_breaks():
           r_star["status"] == "answered" and len(r_star["rows"]) > 0 and r_star["rows"] == r_tall["rows"])
 
 
+def t36_c78_f6_explanation_audience_time():
+    """C78 F6: object_page gates note:/dimval:/proposal:/mart: by audience; trace(known_at) masks future supersession, releases and links."""
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    # F6a: object_page audience gating on note:, dimval:, proposal:, mart:
+    sl.admit_rows(conn, "f6-meta", [
+        ("note:sec_note", "subject", "field:birth_year"), ("note:sec_note", "note_kind", "caveat"),
+        ("note:sec_note", "note_text", "SECRET_RESTRICTED_CAVEAT"),
+        ("dimval:sec_dv", "dim_field", "birth_year"), ("dimval:sec_dv", "dim_value", "1959"),
+        ("dimval:sec_dv", "value_meaning", "SECRET_YEAR_MEANING"),
+        ("mart:sec_mart", "mart_subject", "Secret"), ("mart:sec_mart", "mart_fields", "claim_count|birth_year"),
+        ("mart:sec_mart", "mart_surfaces", "surface:tall"), ("mart:sec_mart", "mart_scope_kind", "member"),
+        ("mart:sec_mart", "mart_scope", "birth_date = 1959-08-19"),
+        ("mart:sec_scope_only", "mart_subject", "ScopedSecret"), ("mart:sec_scope_only", "mart_fields", "claim_count"),
+        ("mart:sec_scope_only", "mart_surfaces", "surface:tall"), ("mart:sec_scope_only", "mart_scope_kind", "member"),
+        ("mart:sec_scope_only", "mart_scope", "birth_date = 1959-08-19"),
+    ], at)
+    pid = sl.propose(conn, "field:birth_year", "label", "SECRET_PROPOSED_LABEL", "alice", "2099-01-02T00:00:00Z")
+    check("C78 F6a: public object_page hides restricted note:, dimval:, proposal:, mart:",
+          "SECRET_RESTRICTED_CAVEAT" not in sl.object_page(conn, "note:sec_note", audience="public")
+          and "SECRET_YEAR_MEANING" not in sl.object_page(conn, "dimval:sec_dv", audience="public")
+          and "SECRET_PROPOSED_LABEL" not in sl.object_page(conn, pid, audience="public")
+          and "1959-08-19" not in sl.object_page(conn, "mart:sec_mart", audience="public")
+          and "1959-08-19" not in sl.object_page(conn, "mart:sec_scope_only", audience="public"))
+    check("C78 F6a control: restricted audience can still read all 4 object pages",
+          "SECRET_RESTRICTED_CAVEAT" in sl.object_page(conn, "note:sec_note", audience="restricted")
+          and "SECRET_YEAR_MEANING" in sl.object_page(conn, "dimval:sec_dv", audience="restricted")
+          and "SECRET_PROPOSED_LABEL" in sl.object_page(conn, pid, audience="restricted")
+          and "1959-08-19" in sl.object_page(conn, "mart:sec_mart", audience="restricted"))
+
+    # F6b: trace(known_at=...) masks future superseded_at, released_at/released_by, and post-cutoff links
+    cur_row = conn.execute("SELECT value, valid_from, valid_to FROM current WHERE entity='member:P008' AND attr='plan_code' LIMIT 1").fetchone()
+    k.stage(conn, "f6-hold", [])
+    k.admit(conn, "f6-hold", "2099-02-01T00:00:00Z", engine_holds=[
+        {"source_row": "h1", "entity": "member:P008", "attr": "plan_code", "value": "BAD",
+         "code": "H1", "reason": "bad", "source": "x", "origin": "observed"}
+    ])
+    hid = conn.execute("SELECT hold_id FROM holds WHERE entity='member:P008' AND code='H1'").fetchone()[0]
+    sl.admit_rows(conn, "f6-sup", [("member:P008", "plan_code", "SUPERSEDED-PLAN", cur_row[1], cur_row[2])],
+                  "2099-05-01T00:00:00Z", origin="observed")
+    conn.execute("UPDATE holds SET released_at='2099-06-01T00:00:00Z', released_by='FUTURE_STEWARD' WHERE hold_id=?", (hid,))
+    sl.admit_rows(conn, "f6-link", [
+        ("edge:future-p008", "from", "member:P008"), ("edge:future-p008", "kind", "local.sem.related"),
+        ("edge:future-p008", "to", "member:P009"), ("edge:future-p008", "rule", "FUTURE_LINK_2099"),
+    ], "2099-07-01T00:00:00Z")
+    cutoff = "2099-03-01T00:00:00Z"
+    tr_past = sl.trace(conn, "member:P008", "plan_code", known_at=cutoff)
+    tr_now = sl.trace(conn, "member:P008", "plan_code")
+    check("C78 F6b: trace(known_at) masks future superseded_at, released_at/by, and post-cutoff links",
+          not any(v["superseded_at"] and v["superseded_at"] > cutoff for v in tr_past["versions"])
+          and not any(h["released_at"] and h["released_at"] > cutoff for h in tr_past["holds"])
+          and not any(h["released_by"] == "FUTURE_STEWARD" for h in tr_past["holds"])
+          and not any(l["rule"] == "FUTURE_LINK_2099" for l in tr_past["links"]))
+    check("C78 F6b control: trace() at latest cutoff still sees supersession, release and link",
+          any(v["superseded_at"] == "2099-05-01T00:00:00Z" for v in tr_now["versions"])
+          and any(h["released_by"] == "FUTURE_STEWARD" for h in tr_now["holds"])
+          and any(l["rule"] == "FUTURE_LINK_2099" for l in tr_now["links"]))
+
+    # F6c: _links_as_of applies authoritative selection (approval, valid_from, stmt_id) before pivoting, matching k.why()
+    sl.admit_rows(conn, "f6-auth-link", [
+        ("edge:datecheck", "from", "member:P008"), ("edge:datecheck", "kind", "local.sem.related"),
+        ("edge:datecheck", "to", "member:P009"),
+        ("edge:datecheck", "rule", "Z-old", "2020-01-01", "2020-12-31"),
+        ("edge:datecheck", "rule", "A-new", "2021-01-01", "2021-12-31"),
+    ], "2099-08-01T00:00:00Z")
+    why_links = [dict(zip(("edge", "from", "kind", "to", "rule", "approval", "origin"), r))
+                 for r in k.why(conn, "member:P008")]
+    tr_latest = sl.trace(conn, "member:P008", "plan_code")
+    tr_before = sl.trace(conn, "member:P008", "plan_code", known_at="2099-07-15T00:00:00Z")
+    dc_why = [l for l in why_links if l["edge"] == "edge:datecheck"]
+    dc_tr = [l for l in tr_latest["links"] if l["edge"] == "edge:datecheck"]
+    check("C78 F6c: trace() latest links match k.why() authoritative selection (A-new over Z-old)",
+          tr_latest["links"] == why_links and len(dc_why) == 1 and dc_tr[0]["rule"] == "A-new")
+    check("C78 F6c control: earlier cutoff still excludes post-cutoff edge:datecheck",
+          not any(l["edge"] == "edge:datecheck" for l in tr_before["links"]))
+
+
 def t36_c78_f5_locality_dated_dim():
     """C78 F5: M10 locality anchors downstream Type-2 dated dimensions to the joined intermediate kind's date."""
     conn, _ = fresh()

@@ -160,17 +160,29 @@ body {
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  --stage-right-inset: 436px;
+  --stage-bottom-inset: 54px;
   background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 32px 32px;
 }
+.hud-stage.drawer-collapsed {
+  --stage-right-inset: 76px;
+}
+body[data-look="atelier-ledger"] .hud-stage {
+  --stage-right-inset: 370px;
+}
+body[data-look="atelier-ledger"] .hud-stage.drawer-collapsed {
+  --stage-right-inset: 0px;
+}
 
 #flow-svg {
-  width: 100%;
-  height: 100%;
+  width: calc(100% - var(--stage-right-inset));
+  height: calc(100% - var(--stage-bottom-inset));
   display: block;
   user-select: none;
+  transition: width 200ms cubic-bezier(.2,.8,.2,1);
 }
 
 /* Animated SVG flow conduits */
@@ -244,7 +256,7 @@ body {
 .hud-bottom {
   position: absolute;
   left: 14px;
-  right: 76px;
+  right: var(--stage-right-inset);
   bottom: 10px;
   height: 38px;
   display: flex;
@@ -259,6 +271,7 @@ body {
   font-size: 11px;
   z-index: 15;
   overflow: hidden;
+  transition: right 200ms cubic-bezier(.2,.8,.2,1);
 }
 body[data-look="atelier-ledger"] .hud-bottom { right: 14px; }
 .ticker-label { color: var(--ink-muted); text-transform: uppercase; font-size: 10px; letter-spacing: 0.08em; flex-shrink: 0; }
@@ -558,7 +571,7 @@ kbd {
   <div class="toast" id="hud-toast" role="status" aria-live="polite"></div>
   <div class="sr-only" id="sr-announce" aria-live="polite"></div>
 
-  <svg id="flow-svg" viewBox="0 0 1120 660" role="img" aria-label="Accounts, Groups, Capabilities and What-If Authority Flow Graph"></svg>
+  <svg id="flow-svg" viewBox="0 0 980 610" role="img" aria-label="Accounts, Groups, Capabilities and What-If Authority Flow Graph"></svg>
 
   <div class="hover-card" id="hover-card" aria-hidden="true">
     <div class="hover-title" id="hover-title"></div>
@@ -780,6 +793,11 @@ kbd {
   }
 
   // ---------------- SVG Authority & Access Flow Visualization (ALWAYS in view) ----------------
+  function spreadX(count, index, left, right) {
+    if (count <= 1) return (left + right) / 2;
+    return left + index * ((right - left) / (count - 1));
+  }
+
   function computePositions() {
     const pos = {};
     const P = DATA.principals;
@@ -788,22 +806,64 @@ kbd {
 
     if (state.look === "atelier-ledger") {
       // Look B: Stepped Blueprint Constellation (distinct spatial geometry from Look A!)
-      const pStep = 940 / Math.max(1, P.length);
-      P.forEach((p, i) => { pos[p.id] = { x: 95 + i * pStep, y: 112 }; });
-      const gStep = 900 / Math.max(1, G.length);
-      G.forEach((g, i) => { pos[g.id] = { x: 115 + i * gStep, y: 318 + (i % 2 === 0 ? -24 : 24) }; });
-      const cStep = 940 / Math.max(1, C.length);
-      C.forEach((c, i) => { pos["cap:" + c] = { x: 95 + i * cStep, y: 525 }; });
+      P.forEach((p, i) => { pos[p.id] = { x: spreadX(P.length, i, 56, 924), y: 114 }; });
+      G.forEach((g, i) => { pos[g.id] = { x: spreadX(G.length, i, 58, 922), y: 304 + (i % 2 === 0 ? -26 : 26) }; });
+      C.forEach((c, i) => { pos["cap:" + c] = { x: spreadX(C.length, i, 54, 926), y: 532 }; });
     } else {
       // Look A: Tactical Left-to-Right Power-Conduit Columns
-      const py = 540 / Math.max(1, P.length);
-      P.forEach((p, i) => { pos[p.id] = { x: 155, y: 76 + i * py }; });
-      const gy = 540 / Math.max(1, G.length);
-      G.forEach((g, i) => { pos[g.id] = { x: 505, y: 76 + i * gy }; });
-      const cy = 540 / Math.max(1, C.length);
-      C.forEach((c, i) => { pos["cap:" + c] = { x: 855, y: 80 + i * cy }; });
+      const py = 520 / Math.max(1, P.length);
+      P.forEach((p, i) => { pos[p.id] = { x: 126, y: 66 + i * py }; });
+      const gy = 520 / Math.max(1, G.length);
+      G.forEach((g, i) => { pos[g.id] = { x: 482, y: 66 + i * gy }; });
+      const cy = 520 / Math.max(1, C.length);
+      C.forEach((c, i) => { pos["cap:" + c] = { x: 846, y: 68 + i * cy }; });
     }
     return { pos, capsShown: C };
+  }
+
+  function syncStageLayout() {
+    const stage = document.querySelector && document.querySelector(".hud-stage");
+    if (!stage) return;
+    if (stage.classList) stage.classList.toggle("drawer-collapsed", Boolean(state.collapsed));
+    if (!stage.style || typeof stage.style.setProperty !== "function") return;
+    if (typeof stage.getBoundingClientRect !== "function" || typeof window.getComputedStyle !== "function") return;
+    const stageRect = stage.getBoundingClientRect();
+    if (!stageRect || !stageRect.width || !stageRect.height) return;
+
+    const rail = document.querySelector(".tool-rail");
+    const strip = document.querySelector(".rail-strip");
+    const drawer = document.getElementById("drawer-panel");
+    const bottom = document.querySelector(".hud-bottom");
+    const gutter = 12;
+
+    let rightInset = 0;
+    if (rail) {
+      const railStyle = window.getComputedStyle(rail);
+      const railRight = parseFloat(railStyle.right) || 12;
+      const railGap = parseFloat(railStyle.gap) || 8;
+      const stripW = strip ? strip.offsetWidth : 0;
+      const drawerW = (!state.collapsed && drawer) ? drawer.offsetWidth : 0;
+      if (state.look === "atelier-ledger") {
+        if (!state.collapsed) {
+          const panelW = Math.max(drawerW, stripW);
+          if (panelW > 0) rightInset = Math.ceil(railRight + panelW + gutter);
+        }
+      } else {
+        const occupied = stripW + (drawerW > 0 ? (railGap + drawerW) : 0);
+        if (occupied > 0) rightInset = Math.ceil(railRight + occupied + gutter);
+      }
+    }
+    rightInset = Math.max(0, Math.min(rightInset, Math.floor(stageRect.width * 0.6)));
+    stage.style.setProperty("--stage-right-inset", rightInset + "px");
+
+    if (bottom) {
+      const bottomStyle = window.getComputedStyle(bottom);
+      const bottomOffset = parseFloat(bottomStyle.bottom) || 10;
+      const bottomH = bottom.offsetHeight || 0;
+      if (bottomH > 0) {
+        stage.style.setProperty("--stage-bottom-inset", Math.ceil(bottomH + bottomOffset + 6) + "px");
+      }
+    }
   }
 
   function curvePath(a, b) {
@@ -990,13 +1050,13 @@ kbd {
 
     // Column / Tier Headers
     if (state.look === "atelier-ledger") {
-      svg.appendChild(svgEl("text", { x: 28, y: 52, class: "col-header" }, "TIER 1 · PRINCIPALS (USERS & AGENTS)"));
-      svg.appendChild(svgEl("text", { x: 28, y: 266, class: "col-header" }, "TIER 2 · ROLE GROUPS (FOUR-EYES EDGES)"));
-      svg.appendChild(svgEl("text", { x: 28, y: 472, class: "col-header" }, "TIER 3 · CAPABILITIES & DATA REACH"));
+      svg.appendChild(svgEl("text", { x: 24, y: 46, class: "col-header" }, "TIER 1 · PRINCIPALS (USERS & AGENTS)"));
+      svg.appendChild(svgEl("text", { x: 24, y: 242, class: "col-header" }, "TIER 2 · ROLE GROUPS (FOUR-EYES EDGES)"));
+      svg.appendChild(svgEl("text", { x: 24, y: 480, class: "col-header" }, "TIER 3 · CAPABILITIES & DATA REACH"));
     } else {
-      svg.appendChild(svgEl("text", { x: 75, y: 34, class: "col-header" }, "PRINCIPALS"));
-      svg.appendChild(svgEl("text", { x: 438, y: 34, class: "col-header" }, "ROLE GROUPS"));
-      svg.appendChild(svgEl("text", { x: 775, y: 34, class: "col-header" }, "CAPABILITIES"));
+      svg.appendChild(svgEl("text", { x: 26, y: 32, class: "col-header" }, "PRINCIPALS"));
+      svg.appendChild(svgEl("text", { x: 400, y: 32, class: "col-header" }, "ROLE GROUPS"));
+      svg.appendChild(svgEl("text", { x: 750, y: 32, class: "col-header" }, "CAPABILITIES"));
     }
 
     const edgeLayer = svgEl("g", { id: "edges" });
@@ -1269,6 +1329,7 @@ kbd {
     const panel = document.getElementById("drawer-panel");
     panel.classList.toggle("collapsed", state.collapsed);
     document.getElementById("collapse-icon").textContent = state.collapsed ? "«" : "»";
+    syncStageLayout();
 
     document.querySelectorAll(".rail-tab[data-mode]").forEach(btn => {
       btn.classList.toggle("active", btn.getAttribute("data-mode") === state.mode && !state.collapsed);
@@ -1568,7 +1629,16 @@ kbd {
     }
   });
 
+  window.addEventListener("resize", syncStageLayout);
+  const drawerEl = document.getElementById("drawer-panel");
+  if (drawerEl && typeof drawerEl.addEventListener === "function") {
+    drawerEl.addEventListener("transitionend", syncStageLayout);
+  }
+
   renderAll();
+  if (typeof window.requestAnimationFrame === "function") {
+    window.requestAnimationFrame(syncStageLayout);
+  }
 })();
 </script>
 </body>

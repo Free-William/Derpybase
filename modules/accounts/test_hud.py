@@ -417,11 +417,11 @@ function verifyLook(html, lookId) {
   const patStart = pathStart(byGrant["grant:pat-rights"]);
   const samStart = pathStart(byGrant["grant:sam-rights"]);
   if (lookId === "tactical-command") {
-    assert.strictEqual(patStart[0], 155, "Tactical Pat direct grant must start at principal column x=155, not group x=505");
-    assert.strictEqual(samStart[0], 155, "Tactical Sam direct grant must start at principal column x=155, not group x=505");
+    assert.strictEqual(patStart[0], 126, "Tactical Pat direct grant must start at principal column x=126, not group x=482");
+    assert.strictEqual(samStart[0], 126, "Tactical Sam direct grant must start at principal column x=126, not group x=482");
   } else {
-    assert.strictEqual(patStart[1], 112, "Atelier Pat direct grant must start at principal tier y=112, not group tier");
-    assert.strictEqual(samStart[1], 112, "Atelier Sam direct grant must start at principal tier y=112, not group tier");
+    assert.strictEqual(patStart[1], 114, "Atelier Pat direct grant must start at principal tier y=114, not group tier");
+    assert.strictEqual(samStart[1], 114, "Atelier Sam direct grant must start at principal tier y=114, not group tier");
   }
 
   // Group grant: select "audit_rights on rights" (Dana via grp:auditors, Sam direct)
@@ -509,10 +509,10 @@ function verifyUnknownSource(html) {
   assert(unk && ev, "unknown/everyone conduits missing");
   assert.strictEqual(unk.getAttribute("data-source"), "user:alice");
   assert.strictEqual(unk.getAttribute("data-grant-kind"), "unknown");
-  assert.strictEqual(pathStart(unk)[0], 155, "unknown source must draw from principal, not a group");
+  assert.strictEqual(pathStart(unk)[0], 126, "unknown source must draw from principal, not a group");
   assert.strictEqual(ev.getAttribute("data-source"), "user:alice");
   assert.strictEqual(ev.getAttribute("data-grant-kind"), "everyone");
-  assert.strictEqual(pathStart(ev)[0], 155, "everyone (*) source must draw from principal, not a group");
+  assert.strictEqual(pathStart(ev)[0], 126, "everyone (*) source must draw from principal, not a group");
 
   // Selecting grp:all-staff must NOT highlight Alice's unknown or everyone grants
   const allStaff = doc.querySelectorAll('g[role="button"]').find(g => g.getAttribute("data-node-id") === "grp:all-staff");
@@ -540,6 +540,219 @@ console.log("HUD_DOM_CHECKS_OK");
             r = subprocess.run(["node", p_js, p_tac, p_ate, p_unk], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, "HUD DOM checks failed:\nSTDOUT:\n%s\nSTDERR:\n%s" % (r.stdout, r.stderr))
             self.assertIn("HUD_DOM_CHECKS_OK", r.stdout)
+
+    def _find_chromium(self):
+        candidates = [
+            os.environ.get("CHROME_BIN"),
+            os.environ.get("CHROMIUM_BIN"),
+            shutil.which("chromium"),
+            shutil.which("chromium-browser"),
+            shutil.which("google-chrome"),
+            shutil.which("chrome"),
+            shutil.which("msedge"),
+            r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+            r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        ]
+        for c in candidates:
+            if c and os.path.isfile(c):
+                return c
+        return None
+
+    def test_browser_layout_reachability_and_audit_click(self):
+        chrome = self._find_chromium()
+        if not chrome or not shutil.which("node"):
+            self.skipTest("headless Chromium/Chrome and node are required for real-browser layout checks")
+        ws_check = subprocess.run(["node", "-e", "process.exit(typeof WebSocket === 'function' ? 0 : 1)"])
+        if ws_check.returncode != 0:
+            self.skipTest("node with built-in WebSocket is required for CDP browser checks")
+
+        cdp_probe = r"""
+const { spawn } = require("child_process");
+const path = require("path");
+const assert = require("assert");
+
+const [chromeBin, tacPath, atePath, profBase] = process.argv.slice(2);
+const fileUrl = p => "file:///" + path.resolve(p).replace(/\\/g, "/");
+
+async function withPage(url, width, height, profDir, fn) {
+  const proc = spawn(chromeBin, [
+    "--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run",
+    "--allow-file-access-from-files", "--disable-background-timer-throttling",
+    `--window-size=${width},${height}`, "--remote-debugging-port=0",
+    `--user-data-dir=${profDir}`, "about:blank",
+  ], { stdio: ["ignore", "pipe", "pipe"] });
+  let buf = "";
+  const wsUrl = await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Chrome launch timeout: " + buf)), 15000);
+    proc.stderr.on("data", d => {
+      buf += d.toString();
+      const m = buf.match(/DevTools listening on (ws:\/\/[^\s]+)/);
+      if (m) { clearTimeout(timer); resolve(m[1]); }
+    });
+    proc.on("exit", code => reject(new Error("Chrome exited early: " + code + " " + buf)));
+  });
+  const baseHttp = wsUrl.replace(/^ws:\/\//, "http://").replace(/\/devtools\/browser\/.*$/, "");
+  const targets = await (await fetch(baseHttp + "/json/list")).json();
+  const pageTarget = targets.find(t => t.type === "page");
+  const ws = new WebSocket(pageTarget.webSocketDebuggerUrl);
+  await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+  let nextId = 1;
+  const pending = new Map(), listeners = new Map(), exceptions = [];
+  ws.onmessage = ev => {
+    const msg = JSON.parse(ev.data);
+    if (msg.id && pending.has(msg.id)) {
+      const { resolve, reject } = pending.get(msg.id);
+      pending.delete(msg.id);
+      if (msg.error) reject(new Error(msg.error.message)); else resolve(msg.result);
+    } else if (msg.method) {
+      if (msg.method === "Runtime.exceptionThrown") exceptions.push(msg.params.exceptionDetails.text || "exception");
+      (listeners.get(msg.method) || []).forEach(cb => cb(msg.params));
+    }
+  };
+  const send = (method, params = {}) => new Promise((resolve, reject) => {
+    const id = nextId++;
+    pending.set(id, { resolve, reject });
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+  const on = (m, cb) => { (listeners.get(m) || listeners.set(m, []).get(m)).push(cb); };
+  const evaluate = async expr => {
+    const res = await send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true });
+    if (res.exceptionDetails) throw new Error(res.exceptionDetails.exception?.description || res.exceptionDetails.text);
+    return res.result ? res.result.value : undefined;
+  };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  try {
+    await send("Page.enable");
+    await send("Runtime.enable");
+    await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+    const loaded = new Promise(res => on("Page.loadEventFired", res));
+    await send("Page.navigate", { url });
+    await loaded;
+    await wait(240);
+    return await fn({ send, evaluate, wait, exceptions });
+  } finally {
+    try { ws.close(); } catch (_e) {}
+    try { proc.kill(); } catch (_e) {}
+  }
+}
+
+async function realClick(send, x, y) {
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y, button: "left", clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
+}
+
+(async () => {
+  const looks = [
+    ["tactical-command", tacPath],
+    ["atelier-ledger", atePath],
+  ];
+  const viewports = [[1366, 768], [1440, 900], [1920, 1080]];
+  let idx = 0;
+  for (const [look, htmlPath] of looks) {
+    for (const [w, h] of viewports) {
+      await withPage(fileUrl(htmlPath), w, h, path.join(profBase, "p" + (++idx)), async ({ send, evaluate, wait, exceptions }) => {
+        const tag = `${look} ${w}x${h}`;
+        const openCheck = await evaluate(`(() => {
+          const drawer = document.getElementById("drawer-panel");
+          const rail = document.querySelector(".rail-strip");
+          const bottom = document.querySelector(".hud-bottom");
+          const dr = drawer.getBoundingClientRect();
+          const rr = rail.getBoundingClientRect();
+          const br = bottom.getBoundingClientRect();
+          const hitTest = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+          const nodes = [...document.querySelectorAll("#flow-svg .node-g")];
+          const misses = [];
+          const textBoxes = [];
+          const badLabels = [];
+          for (const g of nodes) {
+            const id = g.getAttribute("data-node-id");
+            const r = g.querySelector(".node-shape").getBoundingClientRect();
+            const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            if (!el || !g.contains(el)) misses.push(id);
+            for (const t of g.querySelectorAll("text")) {
+              const tb = t.getBoundingClientRect();
+              textBoxes.push({ id, tb });
+              if (tb.left < 0 || tb.right > window.innerWidth || tb.top < 0 || tb.bottom > window.innerHeight
+                  || hitTest(tb, dr) || hitTest(tb, rr) || hitTest(tb, br)) {
+                badLabels.push(id + ":" + t.textContent);
+              }
+            }
+          }
+          let overlaps = 0;
+          for (let i = 0; i < textBoxes.length; i++) {
+            for (let j = i + 1; j < textBoxes.length; j++) {
+              if (textBoxes[i].id !== textBoxes[j].id && hitTest(textBoxes[i].tb, textBoxes[j].tb)) overlaps++;
+            }
+          }
+          return { count: nodes.length, misses, badLabels, overlaps };
+        })()`);
+        assert.strictEqual(openCheck.count, 30, tag + ": expected 30 graph nodes");
+        assert.deepStrictEqual(openCheck.misses, [], tag + ": drawer/rail intercepted nodes");
+        assert.deepStrictEqual(openCheck.badLabels, [], tag + ": labels clipped or covered");
+        assert.strictEqual(openCheck.overlaps, 0, tag + ": overlapping labels");
+
+        // Switch to Audit mode (keep drawer open), scrub to entry 1, real-click capability while audit readout stays visible
+        await evaluate(`document.querySelector('.rail-tab[data-mode="audit"]').click()`);
+        await wait(240);
+        await evaluate(`(() => { const r = document.getElementById("audit-range"); r.value = "0"; r.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+        await wait(120);
+        const capPt = await evaluate(`(() => {
+          const r = document.querySelector('#flow-svg .node-g[data-node-id="cap:set_rights on rights"] .node-shape').getBoundingClientRect();
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        })()`);
+        await realClick(send, capPt.x, capPt.y);
+        await wait(120);
+        const auditState = await evaluate(`(() => {
+          const cap = document.querySelector('#flow-svg .node-g[data-node-id="cap:set_rights on rights"]');
+          const drawer = document.getElementById("drawer-panel");
+          const dr = drawer.getBoundingClientRect();
+          return {
+            selected: cap.classList.contains("selected") && cap.getAttribute("aria-pressed") === "true",
+            drawerVisible: !drawer.classList.contains("collapsed") && dr.width > 200 && dr.height > 200,
+            badge: document.getElementById("drawer-badge").textContent,
+            meta: document.getElementById("audit-active-meta").textContent,
+          };
+        })()`);
+        assert.strictEqual(auditState.selected, true, tag + ": real click failed to select capability while audit open");
+        assert.strictEqual(auditState.drawerVisible, true, tag + ": audit drawer should remain visible");
+        assert.strictEqual(auditState.badge, "1 / 630", tag + ": audit badge should stay at 1 / 630");
+        assert(auditState.meta.includes("grant:sam-rights"), tag + ": audit meta should stay on grant:sam-rights");
+
+        // Also real-click user:sam while audit drawer remains open
+        const samPt = await evaluate(`(() => {
+          const r = document.querySelector('#flow-svg .node-g[data-node-id="user:sam"] .node-shape').getBoundingClientRect();
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        })()`);
+        await realClick(send, samPt.x, samPt.y);
+        await wait(120);
+        const samSel = await evaluate(`document.querySelector('#flow-svg .node-g[data-node-id="user:sam"]').classList.contains("selected")`);
+        assert.strictEqual(samSel, true, tag + ": real click failed to select Sam while audit drawer open");
+        assert.deepStrictEqual(exceptions, [], tag + ": runtime exceptions in browser");
+      });
+    }
+  }
+  console.log("HUD_BROWSER_CHECKS_OK");
+})().catch(e => { console.error(e); process.exit(1); });
+"""
+        with tempfile.TemporaryDirectory() as td:
+            rc = hud.main(["--both", "--out-dir", td])
+            self.assertEqual(rc, 0)
+            p_tac = os.path.join(td, "accounts-hud-tactical-command.html")
+            p_ate = os.path.join(td, "accounts-hud-atelier-ledger.html")
+            p_js = os.path.join(td, "browser_probe.js")
+            prof = os.path.join(td, "profiles")
+            os.makedirs(prof, exist_ok=True)
+            with open(p_js, "w", encoding="utf-8", newline="\n") as f:
+                f.write(cdp_probe)
+            r = subprocess.run(
+                ["node", p_js, chrome, p_tac, p_ate, prof],
+                capture_output=True, text=True, timeout=90,
+            )
+            self.assertEqual(r.returncode, 0, "HUD browser checks failed:\nSTDOUT:\n%s\nSTDERR:\n%s" % (r.stdout, r.stderr))
+            self.assertIn("HUD_BROWSER_CHECKS_OK", r.stdout)
 
 
 if __name__ == "__main__":

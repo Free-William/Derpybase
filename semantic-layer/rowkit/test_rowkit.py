@@ -127,6 +127,25 @@ class Folders(unittest.TestCase):
 
 
 class TypeMaps(unittest.TestCase):
+    def test_failed_load_never_serves_partial_maps(self):
+        from unittest.mock import patch
+
+        first = "demo,int,integer\n"
+        last = "demo,date,day\n"
+        header = "map,from_type,to_type\n"
+        d = folder({"typemap_index.csv": "map,fallback\ndemo,text\n",
+                    "typemaps.csv": header + first + "unknown,x,y\n" + last})
+        self.addCleanup(shutil.rmtree, d)
+        with patch.object(rowkit, "HERE", d), patch.object(rowkit, "_MAPS", None):
+            for attempt in range(2):
+                with self.subTest(attempt=attempt), self.assertRaisesRegex(ValueError, "unknown"):
+                    rowkit.type_map("demo")
+            with open(os.path.join(d, "typemaps.csv"), "w", encoding="utf-8") as f:
+                f.write(header + first + last)
+            recovered = rowkit.type_map("demo")
+            self.assertEqual(recovered, {"int": "integer", "date": "day"})
+            self.assertEqual(recovered.fallback, "text")
+
     def test_yourlayer_covers_every_readable_tmdl_type(self):
         embedded = rowkit.type_map("tmdl.to.powerquery.yourlayer")
         direct = rowkit.type_map("interchange.to.powerquery")

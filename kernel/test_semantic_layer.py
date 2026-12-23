@@ -1389,10 +1389,29 @@ def t36_c78_f1_cross_kind_measures():
                             "filters": {"plan_code": "C78PLAN"}}, record=False)
     check("C78 F1 control: two hwclm measures answer together",
           r_same["status"] == "answered" and r_same["rows"] == [{"plan_code": "C78PLAN", "paid_amount": 100.0, "claim_count": 4}])
-    r_cross = sl.plan(conn, {"measures": ["paid_amount", "sum_member_age"], "dimensions": ["plan_code"],
-                             "filters": {"plan_code": "C78PLAN"}}, record=False)
-    check("C78 F1: cross-kind measures refused at Q2 instead of 4x fan-out",
-          r_cross["status"] == "refused: measures span multiple entity kinds")
+    for order in (["paid_amount", "sum_member_age"], ["sum_member_age", "paid_amount"]):
+        r_cross = sl.plan(conn, {"measures": order, "dimensions": ["plan_code"],
+                                 "filters": {"plan_code": "C78PLAN"}}, record=False)
+        q2_detail = " ".join(s.get("detail", "") for s in r_cross["steps"] if s.get("joint") == "Q2 admit")
+        check("C78 F1: cross-kind measures %s refused at Q2 instead of 4x fan-out" % (order,),
+              r_cross["status"] == "refused: measures span multiple entity kinds"
+              and "ask separately for each kind, or use stitch() for a ratio" in q2_detail)
+    # Missing entity_kind on a measure must refuse cleanly as incomplete measure (no TypeError in sort), both orders.
+    sl.admit_rows(conn, "f1-no-kind", [
+        ("term:sum_member_age_nokind", "meaning", "sum of member ages without entity_kind"),
+        ("term:sum_member_age_nokind", "type", "integer"), ("term:sum_member_age_nokind", "unit", "years"),
+        ("term:sum_member_age_nokind", "grain", "member"), ("term:sum_member_age_nokind", "period_anchor", "member_age"),
+        ("term:sum_member_age_nokind", "owner", "c78"),
+        ("field:sum_member_age_nokind", "label", "Sum member age no kind"),
+        ("field:sum_member_age_nokind", "role", "measure"), ("field:sum_member_age_nokind", "source_attr", "member_age"),
+        ("field:sum_member_age_nokind", "transform", "none"), ("field:sum_member_age_nokind", "aggregation", "sum"),
+        ("field:sum_member_age_nokind", "additivity", "additive"), ("field:sum_member_age_nokind", "sensitivity", "internal"),
+    ], "2099-01-03T00:00:00Z")
+    for order in (["paid_amount", "sum_member_age_nokind"], ["sum_member_age_nokind", "paid_amount"]):
+        r_nk = sl.plan(conn, {"measures": order}, record=False)
+        q2_nk = " ".join(s.get("detail", "") for s in r_nk["steps"] if s.get("joint") == "Q2 admit")
+        check("C78 F1: missing entity_kind %s refuses cleanly at Q2 as incomplete measure" % (order,),
+              r_nk["status"] == "refused: incomplete measure" and "entity kind" in q2_nk)
 
 
 if __name__ == "__main__":

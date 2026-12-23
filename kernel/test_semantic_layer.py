@@ -1353,6 +1353,48 @@ def t30_blind_round_a_mart_stitch_trace_breaks():
           r_star["status"] == "answered" and len(r_star["rows"]) > 0 and r_star["rows"] == r_tall["rows"])
 
 
+def t36_c78_f1_cross_kind_measures():
+    """C78 F1: measures in one plan() call must share one entity_kind; cross-kind measures refuse at Q2."""
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    sl.admit_rows(conn, "f1-dict", [
+        ("term:member_age", "meaning", "member age"), ("term:member_age", "type", "integer"),
+        ("term:member_age", "unit", "years"), ("term:member_age", "owner", "c78"),
+        ("term:sum_member_age", "meaning", "sum of member ages"), ("term:sum_member_age", "type", "integer"),
+        ("term:sum_member_age", "unit", "years"), ("term:sum_member_age", "grain", "member"),
+        ("term:sum_member_age", "period_anchor", "member_age"), ("term:sum_member_age", "owner", "c78"),
+    ], at)
+    sl.admit_rows(conn, "f1-field", [
+        ("field:sum_member_age", "label", "Sum member age"), ("field:sum_member_age", "role", "measure"),
+        ("field:sum_member_age", "entity_kind", "member"), ("field:sum_member_age", "source_attr", "member_age"),
+        ("field:sum_member_age", "transform", "none"), ("field:sum_member_age", "aggregation", "sum"),
+        ("field:sum_member_age", "additivity", "additive"), ("field:sum_member_age", "sensitivity", "internal"),
+    ], at)
+    sl.admit_rows(conn, "f1-data", [
+        ("member:C78M1", "member_age", "50"), ("member:C78M1", "plan_code", "C78PLAN"),
+        ("hwclm:C78C1#1", "hw_claim_id", "C78C1"), ("hwclm:C78C1#1", "member_key", "member:C78M1"),
+        ("hwclm:C78C1#1", "paid_delta", "10"), ("hwclm:C78C1#1", "service_from", "2048-01-01"), ("hwclm:C78C1#1", "claim_form", "PROF"),
+        ("hwclm:C78C2#1", "hw_claim_id", "C78C2"), ("hwclm:C78C2#1", "member_key", "member:C78M1"),
+        ("hwclm:C78C2#1", "paid_delta", "20"), ("hwclm:C78C2#1", "service_from", "2048-01-02"), ("hwclm:C78C2#1", "claim_form", "PROF"),
+        ("hwclm:C78C3#1", "hw_claim_id", "C78C3"), ("hwclm:C78C3#1", "member_key", "member:C78M1"),
+        ("hwclm:C78C3#1", "paid_delta", "30"), ("hwclm:C78C3#1", "service_from", "2048-01-03"), ("hwclm:C78C3#1", "claim_form", "PROF"),
+        ("hwclm:C78C4#1", "hw_claim_id", "C78C4"), ("hwclm:C78C4#1", "member_key", "member:C78M1"),
+        ("hwclm:C78C4#1", "paid_delta", "40"), ("hwclm:C78C4#1", "service_from", "2048-01-04"), ("hwclm:C78C4#1", "claim_form", "PROF"),
+    ], "2099-01-02T00:00:00Z", origin="observed")
+    r_alone = sl.plan(conn, {"measures": ["sum_member_age"], "dimensions": ["plan_code"],
+                             "filters": {"plan_code": "C78PLAN"}}, record=False)
+    check("C78 F1 control: single-kind sum_member_age answers 50.0",
+          r_alone["status"] == "answered" and r_alone["rows"] == [{"plan_code": "C78PLAN", "sum_member_age": 50.0}])
+    r_same = sl.plan(conn, {"measures": ["paid_amount", "claim_count"], "dimensions": ["plan_code"],
+                            "filters": {"plan_code": "C78PLAN"}}, record=False)
+    check("C78 F1 control: two hwclm measures answer together",
+          r_same["status"] == "answered" and r_same["rows"] == [{"plan_code": "C78PLAN", "paid_amount": 100.0, "claim_count": 4}])
+    r_cross = sl.plan(conn, {"measures": ["paid_amount", "sum_member_age"], "dimensions": ["plan_code"],
+                             "filters": {"plan_code": "C78PLAN"}}, record=False)
+    check("C78 F1: cross-kind measures refused at Q2 instead of 4x fan-out",
+          r_cross["status"] == "refused: measures span multiple entity kinds")
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

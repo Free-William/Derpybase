@@ -19,9 +19,17 @@ row) using words with SQL templates; anything else says why it has no SQL yet.
 SQLite parity boundary (B35):
   - Exact field names: SQLite binds declared columns case-insensitively (`Person` matches `person`), so check exact
     source headers / `PRAGMA table_xinfo` via `sql_fields()` / `check_sql_table()` before running generated SQL.
-  - Raw staging: stage unvalidated inputs in untyped columns (`CREATE TABLE t(col, ...)`) or `STRICT ANY`
+  - Raw staging & copies: stage unvalidated inputs in untyped columns (`CREATE TABLE t(col, ...)`) or `STRICT ANY`
     (`CREATE TABLE t(col ANY, ...) STRICT`). Typed columns (`TEXT`, `NUMERIC`, `INTEGER`, or non-`STRICT` `ANY`)
-    coerce values on insert (`0 -> "0"`, `"01" -> 1`) before Derpish runs.
+    coerce values on insert (`0 -> "0"`, `"01" -> 1`) before Derpish runs. When rebuilding or copying a `STRICT ANY`
+    table, preserve `STRICT` (`PRAGMA table_list.strict`) and compare `typeof(col)` and exact `COLLATE BINARY` values
+    against the source before counting; casting coerced values back to `TEXT` cannot recover them.
+  - Source order contract: table-level operations that depend on input order (`in order of` ties, `first of`,
+    `last of`, `without repeats`, first-hold selection) and layered row queries use `src.rowid` by default. That
+    matches input order only on plain rowid tables loaded sequentially without explicit `rowid` overrides. An unread
+    column named `rowid` (any case, e.g. `RoWiD`) shadows SQLite's implicit `rowid`, views and `WITHOUT ROWID` tables
+    have no implicit `rowid`, and an `INTEGER PRIMARY KEY` aliases `rowid` to arbitrary key values. Pass a verified
+    monotonic integer `order_col=...` to `to_sql()` / `check_sql_table()`, or let preflight reject ambiguous staging.
   - Per-row missing keys: sources where key absence differs from explicit `NULL` must check key presence before
     projecting into a fixed nullable SQL column.
   - Comparisons and set ops pin `COLLATE BINARY` on both sides so `NOCASE`/`RTRIM` columns never merge distinct text.
@@ -29,7 +37,7 @@ SQLite parity boundary (B35):
     since SQLite `quote()` formats blobs (`X'41'`) and floats (`1.0e+20`) differently from Python `repr()`.
 
   python compile.py python PROGRAM --scope S          the program as a Python module
-  python compile.py sql PROGRAM --scope S --table T   the program as one SELECT over a table
+  python compile.py sql PROGRAM --scope S --table T [--order-col COL]   one SELECT over a table
 """
 
 import argparse
@@ -326,13 +334,13 @@ def _sql_any_pred(ps):
     return ps[0] if len(ps) == 1 else "(%s)" % " OR ".join(ps)
 
 
-def _compile_sql_with_fields(T, program, scope, table):
+def _compile_sql_with_fields(T, program, scope, table, order_col=None):
     try:
-        sql, fields = _compile_row_sql(T, program, scope, table)
+        sql, fields = _compile_row_sql(T, program, scope, table, order_col=order_col)
         return sql, fields, "row"
     except NoSQL as row_err:
         try:
-            sql, fields = _TableSQL(T, scope, table).compile_with_fields(program)
+            sql, fields = _TableSQL(T, scope, table, order_col=order_col).compile_with_fields(program)
             return sql, fields, "table"
         except NoSQL as tbl_err:
             if _uses_list_word(T, program, scope):
@@ -340,10 +348,13 @@ def _compile_sql_with_fields(T, program, scope, table):
             raise row_err
 
 
-def to_sql(T, program, scope, table):
+def to_sql(T, program, scope, table, *, order_col=None):
     """One SELECT that works out `program` for `table` (one row per input row for row-level programs, or one summary
-    row for table-level list programs), or NoSQL saying why not."""
-    return _compile_sql_with_fields(T, program, scope, table)[0]
+    row for table-level list programs), or NoSQL saying why not.
+
+    Pass `order_col` to use an explicit verified source-order column (`src."<order_col>"`) instead of `src.rowid`.
+    """
+    return _compile_sql_with_fields(T, program, scope, table, order_col=order_col)[0]
 
 
 def sql_kind(T, program, scope):
@@ -360,7 +371,41 @@ def sql_fields(T, program, scope):
     return _compile_sql_with_fields(T, program, scope, "rows")[1]
 
 
-def sql_table_problems(con, table, T, program, scope, *, require_raw=True):
+def _sql_table_meta(con, table):
+    """Return (obj_type, is_without_rowid, is_strict, create_sql) for `table` on SQLite connection `con`."""
+    obj_type, is_without_rowid, is_strict = None, False, False
+    ddl = ""
+    row = con.execute(
+        "SELECT type, sql FROM sqlite_master WHERE lower(name) = lower(?) LIMIT 1",
+        (table,),
+    ).fetchone()
+    if row:
+        obj_type, ddl = row[0], row[1] or ""
+    try:
+        for _schema, name, kind, _ncol, wr, strict in con.execute("PRAGMA table_list"):
+            if name.lower() == table.lower():
+                obj_type, is_without_rowid, is_strict = kind, bool(wr), bool(strict)
+                break
+    except Exception:  # noqa: BLE001 (SQLite < 3.37 fallback)
+        if ddl:
+            is_without_rowid = bool(re.search(r"\bWITHOUT\s+ROWID\b", ddl, re.I))
+            is_strict = bool(re.search(r"\bSTRICT\b\s*$", ddl, re.I))
+    return obj_type, is_without_rowid, is_strict, ddl
+
+
+def _is_rowid_alias_pk(obj_type, is_without_rowid, pk_cols, ddl):
+    """True when the table has a single-column `INTEGER PRIMARY KEY` (not `DESC`) that aliases SQLite's rowid."""
+    if obj_type != "table" or is_without_rowid or len(pk_cols) != 1:
+        return False
+    ctype = (pk_cols[0][2] or "").strip().upper()
+    if ctype != "INTEGER":
+        return False
+    if ddl and re.search(r"\bPRIMARY\s+KEY\s+DESC\b", ddl, re.I):
+        return False
+    return True
+
+
+def sql_table_problems(con, table, T, program, scope, *, require_raw=True, order_col=None, verify_order=True):
     """Check `table` on SQLite connection `con` against the Derpish SQL parity boundary for `(program, scope)`.
 
     Verifies:
@@ -370,12 +415,20 @@ def sql_table_problems(con, table, T, program, scope, *, require_raw=True):
       3. When `require_raw=True` and `table` is a real table (not a view), every referenced column uses raw staging:
          either an untyped column (`""`) on a non-STRICT table or `ANY` on a `STRICT` table (catching `TEXT`,
          `NUMERIC`, `INTEGER`, `REAL`, and non-STRICT `ANY` which has `NUMERIC` affinity).
+      4. Source-order contract across the ENTIRE declared schema (including columns the recipe never reads):
+         - When `order_col` is None: rejects any declared column named `rowid` (case-insensitively), `WITHOUT ROWID`
+           tables, views (no implicit rowid), and single-column `INTEGER PRIMARY KEY` tables that alias `rowid` to
+           caller-supplied key values (pass `order_col="<col>"` to confirm a verified source ordinal).
+         - When `order_col` is given: requires an exact case-sensitive declared column whose type does not coerce
+           integers (`TEXT`/`BLOB`/`REAL`) and, when `verify_order=True`, verifies all stored values are unique
+           non-NULL integers (O(1) for a single-column `INTEGER PRIMARY KEY` on a rowid table).
     """
-    fields = sql_fields(T, program, scope)
+    _sql, fields, _kind = _compile_sql_with_fields(T, program, scope, table, order_col=order_col)
     xinfo = con.execute("PRAGMA table_xinfo(%s)" % _q(table)).fetchall()
     if not xinfo:
         return ["table or view %r not found" % table]
     declared = {row[1]: (row[2] or "").strip() for row in xinfo}
+    pk_cols = [row for row in xinfo if row[5]]
     lower_map = {}
     for col_name in declared:
         lower_map.setdefault(col_name.lower(), []).append(col_name)
@@ -392,53 +445,103 @@ def sql_table_problems(con, table, T, program, scope, *, require_raw=True):
             else:
                 problems.append("column %r missing from %s" % (col, table))
 
-    if require_raw:
-        obj_type, is_strict = None, False
-        try:
-            for _schema, name, kind, _ncol, _wr, strict in con.execute("PRAGMA table_list"):
-                if name.lower() == table.lower():
-                    obj_type, is_strict = kind, bool(strict)
-                    break
-        except Exception:  # noqa: BLE001 (SQLite < 3.37 fallback)
-            row = con.execute(
-                "SELECT type, sql FROM sqlite_master WHERE lower(name) = lower(?) LIMIT 1",
-                (table,),
-            ).fetchone()
-            if row:
-                obj_type = row[0]
-                is_strict = bool(row[1] and re.search(r"\bSTRICT\b\s*$", row[1], re.I))
-        if obj_type == "table":
-            for col in fields:
-                if col not in declared:
-                    continue
-                ctype = declared[col]
-                if is_strict:
-                    if ctype.upper() != "ANY":
-                        problems.append(
-                            "column %r on STRICT table %s has type %r (use ANY for raw staging before Derpish)"
-                            % (col, table, ctype)
-                        )
-                elif ctype:
+    obj_type, is_without_rowid, is_strict, ddl = _sql_table_meta(con, table)
+    rowid_alias_pk = _is_rowid_alias_pk(obj_type, is_without_rowid, pk_cols, ddl)
+
+    if require_raw and obj_type == "table":
+        for col in fields:
+            if col not in declared:
+                continue
+            ctype = declared[col]
+            if is_strict:
+                if ctype.upper() != "ANY":
                     problems.append(
-                        "column %r on table %s has declared type %r (stage raw values in an untyped column or STRICT ANY table)"
+                        "column %r on STRICT table %s has type %r (use ANY for raw staging before Derpish)"
                         % (col, table, ctype)
+                    )
+            elif ctype:
+                problems.append(
+                    "column %r on table %s has declared type %r (stage raw values in an untyped column or STRICT ANY table)"
+                    % (col, table, ctype)
+                )
+
+    if order_col is None:
+        rowid_cols = lower_map.get("rowid", [])
+        if rowid_cols:
+            problems.append(
+                "%s declares column %r which shadows SQLite's implicit rowid (pass a verified order_col=... or remove/rename it)"
+                % (table, rowid_cols[0])
+            )
+        if is_without_rowid:
+            problems.append(
+                "WITHOUT ROWID table %s has no implicit rowid (pass a verified order_col=...)" % table
+            )
+        elif obj_type == "view":
+            problems.append(
+                "view %s has no implicit rowid (expose a verified ordinal column and pass order_col=...)" % table
+            )
+        elif rowid_alias_pk and pk_cols[0][1].lower() != "rowid":
+            pk_name = pk_cols[0][1]
+            problems.append(
+                "column %r on %s is an INTEGER PRIMARY KEY aliasing SQLite's rowid (pass order_col=%r if it is a verified source ordinal, or stage without an aliased primary key)"
+                % (pk_name, table, pk_name)
+            )
+    else:
+        if not isinstance(order_col, str) or not order_col:
+            problems.append("order_col must be a non-empty column name")
+        elif order_col not in declared:
+            matches = lower_map.get(order_col.lower(), [])
+            if matches:
+                problems.append(
+                    "order_col %r missing from %s (declared as %r; SQLite binds names case-insensitively)"
+                    % (order_col, table, matches[0])
+                )
+            else:
+                problems.append("order_col %r missing from %s" % (order_col, table))
+        else:
+            otype = declared[order_col].upper()
+            if obj_type == "table" and otype in ("TEXT", "BLOB", "REAL"):
+                problems.append(
+                    "order_col %r on %s has declared type %r (use an integer ordinal column)"
+                    % (order_col, table, declared[order_col])
+                )
+            elif verify_order and not (rowid_alias_pk and pk_cols[0][1] == order_col):
+                q_tbl, q_ord = _q(table), _q(order_col)
+                bad_val = con.execute(
+                    "SELECT 1 FROM %s WHERE %s IS NULL OR typeof(%s) <> 'integer' LIMIT 1"
+                    % (q_tbl, q_ord, q_ord)
+                ).fetchone()
+                if bad_val is not None:
+                    problems.append(
+                        "order_col %r on %s contains NULL or non-integer values" % (order_col, table)
+                    )
+                dup_val = con.execute(
+                    "SELECT 1 FROM %s GROUP BY %s HAVING COUNT(*) > 1 LIMIT 1"
+                    % (q_tbl, q_ord)
+                ).fetchone()
+                if dup_val is not None:
+                    problems.append(
+                        "order_col %r on %s contains duplicate ordinal values" % (order_col, table)
                     )
     return problems
 
 
-def check_sql_table(con, table, T, program, scope, *, require_raw=True):
+def check_sql_table(con, table, T, program, scope, *, require_raw=True, order_col=None, verify_order=True):
     """Validate `table` via `sql_table_problems`, raising `SQLTableError` if any boundary check fails."""
-    problems = sql_table_problems(con, table, T, program, scope, require_raw=require_raw)
+    problems = sql_table_problems(
+        con, table, T, program, scope,
+        require_raw=require_raw, order_col=order_col, verify_order=verify_order,
+    )
     if problems:
         raise SQLTableError("; ".join(problems))
     return sql_fields(T, program, scope)
 
 
-def _to_row_sql(T, program, scope, table):
-    return _compile_row_sql(T, program, scope, table)[0]
+def _to_row_sql(T, program, scope, table, order_col=None):
+    return _compile_row_sql(T, program, scope, table, order_col=order_col)[0]
 
 
-def _compile_row_sql(T, program, scope, table):
+def _compile_row_sql(T, program, scope, table, order_col=None):
     """One SELECT that works out `program` for every row of `table`, plus exact source field names, or NoSQL."""
     p = T.program(program, scope)
     takes = p["takes"].split("|")
@@ -452,7 +555,10 @@ def _compile_row_sql(T, program, scope, table):
     source = _q(table) + " AS src"
     # USING requires declared columns, unlike src.oid and its synonyms. Keep the
     # check in an empty subquery so ORDER BY rowid sees only the source table.
-    aliases = sorted({name.lower() for name in layers.inputs} & {"oid", "rowid", "_rowid_"})
+    alias_names = {name.lower() for name in layers.inputs}
+    if order_col is not None:
+        alias_names.add(order_col.lower())
+    aliases = sorted(alias_names & {"oid", "rowid", "_rowid_"})
     if aliases:
         check = ", ".join("NULL AS " + name for name in aliases)
         source += " WHERE NOT EXISTS (SELECT 1 FROM %s JOIN (SELECT %s) USING (%s) WHERE 0)" % (
@@ -475,7 +581,8 @@ def _compile_row_sql(T, program, scope, table):
     # again wherever it is read (the same exponential cost, moved from the text to the run).
     # SQLite silently renames duplicate output columns. Project only the inputs we read,
     # under private aliases, so even a source field called "derpish v0" cannot shadow a step.
-    inputs = ["src.rowid AS rowid"] + [
+    ord_expr = ("src.%s" % _q(order_col)) if order_col is not None else "src.rowid"
+    inputs = ["%s AS rowid" % ord_expr] + [
         "src.%s AS %s" % (_q(name), _q(alias)) for name, alias in layers.inputs.items()]
     prefix = "derpish l" if not table.lower().startswith("derpish l") else "_derpish l"
     def layer(i):
@@ -860,10 +967,11 @@ class _TRowRef:
 class _TableSQL:
     """Compile a table-level (list-taking, scalar-returning) Derpish program into one SQLite SELECT."""
 
-    def __init__(self, T, scope, table):
+    def __init__(self, T, scope, table, order_col=None):
         self.T = T
         self.scope = scope
         self.table = table
+        self.order_col = order_col
         self.tpl = templates(T, "sql")
         self.reasons = templates(T, "sql reason")
         self.prefix = "derpish t" if not table.lower().startswith("derpish t") else "_derpish t"
@@ -1470,12 +1578,16 @@ class _TableSQL:
         if not isinstance(res, _TScalar):
             raise NoSQL("%s returns a list/table rather than a single value; SQL here returns one value" % program)
         source = _q(self.table) + " AS src"
-        aliases = sorted({name.lower() for name in self.inputs} & {"oid", "rowid", "_rowid_"})
+        alias_names = {name.lower() for name in self.inputs}
+        if self.order_col is not None:
+            alias_names.add(self.order_col.lower())
+        aliases = sorted(alias_names & {"oid", "rowid", "_rowid_"})
         if aliases:
             check = ", ".join("NULL AS " + name for name in aliases)
             source += " WHERE NOT EXISTS (SELECT 1 FROM %s JOIN (SELECT %s) USING (%s) WHERE 0)" % (
                 _q(self.table), check, ", ".join(aliases))
-        cols = ['src.rowid AS "derpish ord"'] + [
+        ord_expr = ("src.%s" % _q(self.order_col)) if self.order_col is not None else "src.rowid"
+        cols = ['%s AS "derpish ord"' % ord_expr] + [
             "src.%s AS %s" % (_q(name), _q(alias)) for name, alias in self.inputs.items()]
         all_ctes = ['%s AS MATERIALIZED (SELECT %s FROM %s)' % (_q(self.base_cte), ", ".join(cols), source)]
         for name, body in self.ctes:
@@ -1489,8 +1601,8 @@ class _TableSQL:
         return "WITH %s SELECT %s%s" % (", ".join(all_ctes), columns, from_s)
 
 
-def _to_table_sql(T, program, scope, table):
-    return _TableSQL(T, scope, table).compile(program)
+def _to_table_sql(T, program, scope, table, order_col=None):
+    return _TableSQL(T, scope, table, order_col=order_col).compile(program)
 
 
 def coverage(T):
@@ -1527,13 +1639,14 @@ def main(argv=None):
     ap.add_argument("program", nargs="?")
     ap.add_argument("--scope", default="")
     ap.add_argument("--table", default="rows")
+    ap.add_argument("--order-col", default=None)
     a = ap.parse_args(argv)
     T = dl.Language()
     if a.lang == "python":
         print(to_python(T, a.program, a.scope))
     elif a.lang == "sql":
         try:
-            print(to_sql(T, a.program, a.scope, a.table))
+            print(to_sql(T, a.program, a.scope, a.table, order_col=a.order_col))
         except NoSQL as e:
             print("no SQL yet: %s" % e)
             return 1

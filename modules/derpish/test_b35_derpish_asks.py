@@ -943,6 +943,25 @@ def test_table_sql_compilation():
                 verify_bi_rows(list(reversed(raw)) if rev else raw)
                 bi_matrix_checked += 1
 
+    # 1b. Mixed-schema regression (b35-table-collation-codex-beast):
+    # person NOCASE + period RTRIM with A before, a now, and third ID in "now " -> exact sets give [0, 1, 1, 0]
+    con.execute("CREATE TABLE visits_mixed (person TEXT COLLATE NOCASE, period TEXT COLLATE RTRIM)")
+    mixed_rows = [("A", "before"), ("a", "now"), ("C", "now ")]
+    con.executemany("INSERT INTO visits_mixed VALUES (?, ?)", mixed_rows)
+    b_exact = {p for p, per in mixed_rows if per == "before"}
+    n_exact = {p for p, per in mixed_rows if per == "now"}
+    want_mixed = [len(b_exact & n_exact), len(b_exact - n_exact), len(n_exact - b_exact), len(b_exact) - len(b_exact - n_exact)]
+    assert want_mixed == [0, 1, 1, 0]
+    got_mixed = [con.execute(cp.to_sql(bi, p, sc, "visits_mixed")).fetchall() for p in progs]
+    assert got_mixed == [[(v, None)] for v in want_mixed], got_mixed
+    plain_b = "SELECT person FROM visits_mixed WHERE period='before'"
+    plain_n = "SELECT person FROM visits_mixed WHERE period='now'"
+    plain_mixed = [
+        con.execute(f"SELECT COUNT(*) FROM ({q})").fetchone()[0]
+        for q in (plain_b + " INTERSECT " + plain_n, plain_b + " EXCEPT " + plain_n, plain_n + " EXCEPT " + plain_b)
+    ]
+    assert plain_mixed != want_mixed[:3], plain_mixed  # plain SQL control is wrong ([1, 0, 1])
+
     # 2. Core healthcare/returns: back after ambulance (intake & any leg) on real returns.csv + empty table
     import csv
     core_lang = d.Language()
@@ -1025,10 +1044,12 @@ def test_sql_collation_parity():
         grid_cases.append((rows, expected))
     assert len(grid_cases) == 98
 
-    native_wrong = compiled_wrong = 0
-    for c_person, c_period in itertools.product(["BINARY", "NOCASE", "RTRIM"], repeat=2):
+    native_wrong = allsame_native_wrong = compiled_wrong = total_sql_runs = 0
+    for c_person, c_period in itertools.product(["BINARY", "NOCASE", "RTRIM", "ALLSAME"], repeat=2):
         con = sqlite3.connect(":memory:")
+        con.create_collation("ALLSAME", lambda x, y: 0)
         con.execute(f"CREATE TABLE visits (person TEXT COLLATE {c_person}, period TEXT COLLATE {c_period})")
+        is_allsame = (c_person == "ALLSAME" or c_period == "ALLSAME")
         for rows, expected in grid_cases:
             con.execute("DELETE FROM visits")
             con.executemany("INSERT INTO visits VALUES (?, ?)", rows)
@@ -1038,14 +1059,20 @@ def test_sql_collation_parity():
                 con.execute(f"SELECT COUNT(*) FROM ({q})").fetchone()[0]
                 for q in (u + " INTERSECT " + v, u + " EXCEPT " + v, v + " EXCEPT " + u)
             ]
-            native_wrong += int(native != expected[:3])
+            if is_allsame:
+                allsame_native_wrong += int(native != expected[:3])
+            else:
+                native_wrong += int(native != expected[:3])
             got = [con.execute(q).fetchone() for q in sqls]
+            total_sql_runs += len(sqls)
             vals = [g[0] for g in got]
             reasons = [g[1] for g in got]
             if vals != expected or any(r is not None for r in reasons):
                 compiled_wrong += 1
         con.close()
-    assert native_wrong == 318 and compiled_wrong == 0, (native_wrong, compiled_wrong)
+    assert native_wrong == 318 and allsame_native_wrong == 637 and compiled_wrong == 0 and total_sql_runs == 6272, (
+        native_wrong, allsame_native_wrong, compiled_wrong, total_sql_runs,
+    )
 
     # 2. 3-collation x 100-pair = 300-case exact ID-set grid
     ids10 = ["A", "a", "A ", "A  ", "A\0x", "A\0y", "01", "1", "é", "e\u0301"]
@@ -1121,7 +1148,7 @@ def test_sql_collation_parity():
     tsq = cp.to_sql(syn, "count truthy y", "probe/col", "t")
     assert con.execute(tsq).fetchone()[0] == 4 == d.run(syn, "count truthy y", "probe/col", {"rows": probe_rows})
     con.close()
-    print(f"ok  SQLite collation parity passed 882/882 mixed-collation BI cases (native_wrong={native_wrong}), 300/300 id-set cases, and 10 operator/truthiness regressions")
+    print(f"ok  SQLite collation parity passed 6,272/6,272 BI table-SQL runs across 16 schemas (native_wrong={native_wrong}, allsame_native_wrong={allsame_native_wrong}), 300/300 id-set cases, and 10 operator/truthiness regressions")
 
 
 def test_sql_binding_preflight():
@@ -1211,12 +1238,257 @@ def test_sql_binding_preflight():
     assert cp.sql_fields(bi, "checked people in both", sc) == ["period", "person"]
     assert cp.check_sql_table(con, "good_strict", bi, "checked people in both", sc) == ["period", "person"]
     con.execute("CREATE VIEW v_good AS SELECT person, period FROM good_strict")
-    assert cp.check_sql_table(con, "v_good", bi, "checked people in both", sc) == ["period", "person"]
-    con.execute("CREATE VIEW v_case AS SELECT person AS Person, period FROM good_strict")
-    assert any("case-insensitively" in p for p in cp.sql_table_problems(con, "v_case", bi, "checked people in both", sc))
+    assert any("no implicit rowid" in p for p in cp.sql_table_problems(con, "v_good", bi, "checked people in both", sc))
+    con.execute("CREATE VIEW v_good_ord AS SELECT rowid AS seq, person, period FROM good_strict")
+    assert cp.check_sql_table(con, "v_good_ord", bi, "checked people in both", sc, order_col="seq") == ["period", "person"]
+    con.executemany("INSERT INTO good_strict VALUES (?, ?)", [("A", "before"), ("A", "now")])
+    assert con.execute(cp.to_sql(bi, "checked people in both", sc, "v_good_ord", order_col="seq")).fetchone() == (1, None)
+    con.execute("CREATE VIEW v_case AS SELECT rowid AS seq, person AS Person, period FROM good_strict")
+    assert any("case-insensitively" in p for p in cp.sql_table_problems(con, "v_case", bi, "checked people in both", sc, order_col="seq"))
     assert any("not found" in p for p in cp.sql_table_problems(con, "no_such_table", bi, "checked people in both", sc))
     con.close()
     print(f"ok  SQLite binding & raw-staging preflight verified ({comparisons}/850 decisions, storage_drift={storage_drift}, binding_drift={binding_drift}, non-STRICT ANY & views checked)")
+
+
+def test_sql_ticket_order_and_rowid_preflight():
+    """B35 shadowed rowid & source-order contract (b35-ticket-order-codex-beast):
+    1. Reproduce all 384 first/last ticket cases across external/oid/_rowid_/RoWiD x reverse_unordered_selects:
+       - All 3 Python engines pass 384/384.
+       - Default SQL (order_col=None) fails 36/48 RoWiD cases (24 first, 24 last) and passes 144/144 for other columns.
+       - Explicit order_col='seq' passes 384/384 SQLite checks.
+    2. Verify full-schema preflight in sql_table_problems()/check_sql_table():
+       - Rejects unread RoWiD/rowid/ROWID columns, WITHOUT ROWID tables, views, and unverified INTEGER PRIMARY KEY
+         aliases when order_col is omitted.
+       - Accepts verified order_col across shadowed-RoWiD tables, WITHOUT ROWID tables, and views (both table-level
+         and layered row-level SQL), and rejects missing/case-mismatched/typed/NULL/non-integer/duplicate order_col.
+    """
+    lang = d.Language()
+    sc = "tables"
+
+    def add(name, arg, steps):
+        lang.programs[(name, sc)] = dict(
+            program=name, scope=sc, takes=arg, gives="answer",
+            says=name + " {1}", about="B35 ticket order", source="B35",
+        )
+        lang.steps[(name, sc)] = [
+            dict(program=name, scope=sc, step=str(i), name=n, word=w, args=a)
+            for i, (n, w, a) in enumerate(steps, 1)
+        ]
+
+    for field in ("stamp", "ticket"):
+        add("read " + field, "row", [("answer", "field", 'row|"' + field + '"')])
+    tests = []
+    for end in ("first", "last"):
+        name = end + " ticket"
+        add(name, "rows", [
+            ("ordered", "in order of", "rows|read stamp"),
+            ("tickets", "each", "ordered|read ticket"),
+            ("answer", end + " of", "tickets"),
+        ])
+        tests.append((
+            name,
+            engines(lang, name, sc, "rows"),
+            cp.to_sql(lang, name, sc, "events"),
+            cp.to_sql(lang, name, sc, "events", order_col="seq"),
+        ))
+
+    total_checks = rowid_wrong_first = rowid_wrong_last = rowid_wrong_either = other_wrong = 0
+    for col, reverse in itertools.product(["external", "oid", "_rowid_", "RoWiD"], [0, 1]):
+        con = sqlite3.connect(":memory:")
+        con.execute(f"CREATE TABLE events (seq INTEGER PRIMARY KEY, stamp, ticket, {col})")
+        con.execute(f"PRAGMA reverse_unordered_selects = {reverse}")
+        # Preflight without order_col rejects RoWiD (shadowed rowid) AND unverified INTEGER PRIMARY KEY alias
+        probs_none = cp.sql_table_problems(con, "events", lang, "first ticket", sc)
+        if col.lower() == "rowid":
+            assert any("shadows SQLite's implicit rowid" in p for p in probs_none), probs_none
+        else:
+            assert any("INTEGER PRIMARY KEY aliasing SQLite's rowid" in p for p in probs_none), probs_none
+        # Preflight WITH verified order_col='seq' passes cleanly even when RoWiD is declared!
+        assert cp.check_sql_table(con, "events", lang, "first ticket", sc, order_col="seq") == ["stamp", "ticket"]
+
+        for stamps in [(1, 1, 1), (1, 1, 2), (1, 2, 2), (1, 2, 3)]:
+            for perm in itertools.permutations(zip(stamps, "ABC")):
+                con.execute("DELETE FROM events")
+                con.executemany(
+                    "INSERT INTO events VALUES (?, ?, ?, ?)",
+                    [(i, t, k, 4 - i) for i, (t, k) in enumerate(perm, 1)],
+                )
+                data = [{"stamp": t, "ticket": k} for t, k in perm]
+                ordered = sorted(perm, key=lambda p: p[0])
+                want = ordered[0][1] + ordered[-1][1]
+                actual = explicit = ""
+                for (_name, runners, q_default, q_ord), expected_ch in zip(tests, want):
+                    assert all(fn(data) == expected_ch for fn in runners)
+                    [(v_def, r_def)] = con.execute(q_default).fetchall()
+                    [(v_ord, r_ord)] = con.execute(q_ord).fetchall()
+                    assert r_def is None and r_ord is None
+                    actual += v_def
+                    explicit += v_ord
+                    total_checks += 1
+                assert explicit == want, (col, reverse, perm, want, explicit)
+                if col == "RoWiD":
+                    rowid_wrong_first += int(actual[0] != want[0])
+                    rowid_wrong_last += int(actual[1] != want[1])
+                    rowid_wrong_either += int(actual != want)
+                else:
+                    other_wrong += int(actual != want)
+        con.close()
+
+    assert total_checks == 384 and other_wrong == 0, (total_checks, other_wrong)
+    assert (rowid_wrong_first, rowid_wrong_last, rowid_wrong_either) == (24, 24, 36), (
+        rowid_wrong_first, rowid_wrong_last, rowid_wrong_either,
+    )
+
+    # Full-schema preflight coverage: plain staging tables, shadowed rowid (unread!), WITHOUT ROWID, views, bad order_col
+    con = sqlite3.connect(":memory:")
+    # Plain staging tables with unread external / oid / _rowid_ pass without order_col; unread rowid/RoWiD/ROWID fail
+    for extra_col in ("external", "oid", "_rowid_"):
+        tname = "plain_" + extra_col
+        con.execute(f"CREATE TABLE {tname} (stamp, ticket, {extra_col})")
+        assert cp.check_sql_table(con, tname, lang, "first ticket", sc) == ["stamp", "ticket"]
+    for idx, bad_col in enumerate(("rowid", "RoWiD", "ROWID")):
+        tname = f"shadow_{idx}"
+        con.execute(f"CREATE TABLE {tname} (stamp, ticket, {bad_col})")
+        probs = cp.sql_table_problems(con, tname, lang, "first ticket", sc)
+        assert any("shadows SQLite's implicit rowid" in p for p in probs), (bad_col, probs)
+        # Same check fires for row-level SQL too
+        probs_row = cp.sql_table_problems(con, tname, lang, "read stamp", sc)
+        assert any("shadows SQLite's implicit rowid" in p for p in probs_row), (bad_col, probs_row)
+
+    # Explicit `rowid INTEGER PRIMARY KEY`: rejected without order_col, accepted when opted in with order_col='rowid'
+    con.execute("CREATE TABLE explicit_rowid_pk (rowid INTEGER PRIMARY KEY, stamp, ticket)")
+    con.executemany("INSERT INTO explicit_rowid_pk VALUES (?, ?, ?)", [(1, 1, "A"), (2, 1, "B"), (3, 1, "C")])
+    assert any("shadows SQLite's implicit rowid" in p for p in cp.sql_table_problems(con, "explicit_rowid_pk", lang, "first ticket", sc))
+    assert cp.check_sql_table(con, "explicit_rowid_pk", lang, "first ticket", sc, order_col="rowid") == ["stamp", "ticket"]
+    assert con.execute(cp.to_sql(lang, "first ticket", sc, "explicit_rowid_pk", order_col="rowid")).fetchone() == ("A", None)
+
+    # WITHOUT ROWID table: rejected without order_col, works end-to-end with order_col='seq'
+    con.execute("CREATE TABLE wr_events (seq INTEGER PRIMARY KEY, stamp, ticket, RoWiD) WITHOUT ROWID")
+    con.executemany("INSERT INTO wr_events VALUES (?, ?, ?, ?)", [(1, 1, "A", 3), (2, 1, "B", 2), (3, 1, "C", 1)])
+    probs_wr = cp.sql_table_problems(con, "wr_events", lang, "first ticket", sc)
+    assert any("WITHOUT ROWID" in p for p in probs_wr) and any("shadows SQLite's implicit rowid" in p for p in probs_wr), probs_wr
+    assert cp.check_sql_table(con, "wr_events", lang, "first ticket", sc, order_col="seq") == ["stamp", "ticket"]
+    assert con.execute(cp.to_sql(lang, "first ticket", sc, "wr_events", order_col="seq")).fetchone() == ("A", None)
+    assert con.execute(cp.to_sql(lang, "last ticket", sc, "wr_events", order_col="seq")).fetchone() == ("C", None)
+
+    # View: rejected without order_col, works end-to-end with order_col='seq'
+    con.execute("CREATE VIEW v_events AS SELECT seq, stamp, ticket FROM wr_events")
+    assert any("no implicit rowid" in p for p in cp.sql_table_problems(con, "v_events", lang, "first ticket", sc))
+    assert cp.check_sql_table(con, "v_events", lang, "first ticket", sc, order_col="seq") == ["stamp", "ticket"]
+    assert con.execute(cp.to_sql(lang, "first ticket", sc, "v_events", order_col="seq")).fetchone() == ("A", None)
+    assert con.execute(cp.to_sql(lang, "last ticket", sc, "v_events", order_col="seq")).fetchone() == ("C", None)
+
+    # Layered row-level SQL with order_col='seq' on WITHOUT ROWID + shadowed RoWiD table preserves verified seq order
+    add("stamp plus one", "row", [("s", "field", 'row|"stamp"'), ("answer", "plus", "s|1")])
+    con.execute("CREATE TABLE wr_nums (seq INTEGER PRIMARY KEY, stamp, RoWiD) WITHOUT ROWID")
+    con.executemany("INSERT INTO wr_nums VALUES (?, ?, ?)", [(1, 10, 30), (2, 20, 20), (3, 30, 10)])
+    assert cp.check_sql_table(con, "wr_nums", lang, "stamp plus one", sc, order_col="seq") == ["stamp"]
+    row_sql = cp.to_sql(lang, "stamp plus one", sc, "wr_nums", order_col="seq") + " ORDER BY rowid"
+    assert [r[0] for r in con.execute(row_sql).fetchall()] == [11, 21, 31]
+
+    # Bad order_col validation: missing, case mismatch, TEXT type, NULL/non-integer, duplicate ordinal
+    assert any("missing" in p for p in cp.sql_table_problems(con, "wr_events", lang, "first ticket", sc, order_col="no_col"))
+    assert any("case-insensitively" in p for p in cp.sql_table_problems(con, "wr_events", lang, "first ticket", sc, order_col="SEQ"))
+    con.execute("CREATE TABLE bad_ord_type (seq TEXT, stamp, ticket)")
+    assert any("declared type 'TEXT'" in p for p in cp.sql_table_problems(con, "bad_ord_type", lang, "first ticket", sc, order_col="seq"))
+    con.execute("CREATE TABLE bad_ord_null (seq, stamp, ticket)")
+    con.executemany("INSERT INTO bad_ord_null VALUES (?, ?, ?)", [(1, 1, "A"), (None, 1, "B")])
+    assert any("NULL or non-integer" in p for p in cp.sql_table_problems(con, "bad_ord_null", lang, "first ticket", sc, order_col="seq"))
+    con.execute("CREATE TABLE bad_ord_str (seq, stamp, ticket)")
+    con.executemany("INSERT INTO bad_ord_str VALUES (?, ?, ?)", [(1, 1, "A"), ("2", 1, "B")])
+    assert any("NULL or non-integer" in p for p in cp.sql_table_problems(con, "bad_ord_str", lang, "first ticket", sc, order_col="seq"))
+    con.execute("CREATE TABLE bad_ord_dup (seq, stamp, ticket)")
+    con.executemany("INSERT INTO bad_ord_dup VALUES (?, ?, ?)", [(1, 1, "A"), (1, 1, "B")])
+    assert any("duplicate ordinal" in p for p in cp.sql_table_problems(con, "bad_ord_dup", lang, "first ticket", sc, order_col="seq"))
+    con.close()
+    print(f"ok  ticket order & full-schema rowid preflight verified ({total_checks}/384 explicit order_col SQL checks; 36/48 RoWiD shadow defect reproduced and caught across table/WITHOUT ROWID/view)")
+
+
+def test_sql_any_copy_regression():
+    """B35 STRICT ANY table-copy preservation (b35-any-copy-codex-derpy):
+    Copying STRICT ANY rows into ordinary SQLite ANY (NUMERIC affinity) silently converts 60/64 ordered pairs
+    (12 from '01'/'1'/'1e0'/'1.0' -> 1, 2 from 2^63 / 2^63+1 -> same REAL). Verify:
+      1. sql_table_problems() checks PRAGMA table_list.strict and rejects ordinary ANY destinations.
+      2. typeof(person) + exact COLLATE BINARY comparison against source catches all 60/64 coerced pairs.
+      3. All 4 compiled BI table-level SQL queries (and tagged person) hold all 60/64 coerced pairs and match
+         exact sets on all 64/64 pairs for STRICT ANY, untyped, and CREATE TABLE ... AS SELECT ... WHERE 0.
+      4. Handwritten BINARY SQL gives 14/64 false returns, and CAST(person AS TEXT) leaves all 14/64 wrong.
+    """
+    bi = d.Language(packs=["bi"])
+    sc = "business/reporting"
+    progs = (
+        "checked people in both",
+        "checked people only before",
+        "checked people only now",
+        "checked retention by subtraction",
+    )
+    sqls = [cp.to_sql(bi, p, sc, "visits") for p in progs]
+    engs = [engines(bi, p, sc, "lines") for p in progs]
+    ids = ["01", "1", "1e0", "1.0", "A", "a", "9223372036854775808", "9223372036854775809"]
+    copies = {
+        "strict": "CREATE TABLE visits(person ANY, period ANY) STRICT",
+        "ordinary": "CREATE TABLE visits(person ANY, period ANY)",
+        "untyped": "CREATE TABLE visits(person, period)",
+        "as_select": "CREATE TABLE visits AS SELECT * FROM source WHERE 0",
+    }
+
+    def handwritten_counts(db, expr):
+        first, second = [
+            f"SELECT {expr} COLLATE BINARY FROM visits WHERE period COLLATE BINARY = '{p}'"
+            for p in ("before", "now")
+        ]
+        return [
+            db.execute(f"SELECT COUNT(*) FROM ({q})").fetchone()[0]
+            for q in (first + " INTERSECT " + second, first + " EXCEPT " + second, second + " EXCEPT " + first)
+        ]
+
+    summary = {}
+    for mode, ddl in copies.items():
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE source(person ANY, period ANY) STRICT")
+        con.execute(ddl)
+        probs = cp.sql_table_problems(con, "visits", bi, progs[0], sc)
+        if mode == "ordinary":
+            assert any("declared type 'ANY'" in p for p in probs), (mode, probs)
+        else:
+            assert probs == [], (mode, probs)
+
+        changed_pairs = held_pairs = binary_wrong = cast_wrong = 0
+        for x, y in itertools.product(ids, repeat=2):
+            rows = [(x, "before"), (y, "now"), (x, "before")]
+            want = [int(x == y), int(x != y), int(x != y), int(x == y)]
+            lines = [{"person": p, "period": per} for p, per in rows]
+            if mode == "strict":
+                for j in range(3):
+                    assert [e[j](lines) for e in engs] == want
+            con.execute("DELETE FROM source")
+            con.execute("DELETE FROM visits")
+            con.executemany("INSERT INTO source VALUES (?, ?)", rows)
+            con.execute("INSERT INTO visits SELECT * FROM source ORDER BY rowid")
+            # Compare typeof(person) and exact COLLATE BINARY value against source before counting
+            diff = con.execute(
+                "SELECT COUNT(*) FROM source s JOIN visits v ON s.rowid = v.rowid "
+                "WHERE typeof(s.person) <> typeof(v.person) "
+                "OR (+s.person) COLLATE BINARY IS NOT (+v.person) COLLATE BINARY"
+            ).fetchone()[0]
+            changed = diff > 0
+            changed_pairs += int(changed)
+            got = [con.execute(q).fetchone() for q in sqls]
+            if changed:
+                assert all(val is None and reason is not None for val, reason in got), (mode, x, y, got)
+                held_pairs += 1
+            else:
+                assert [val for val, _ in got] == want and all(reason is None for _, reason in got), (mode, x, y, want, got)
+            binary_wrong += int(handwritten_counts(con, "person") != want[:3])
+            cast_wrong += int(handwritten_counts(con, "CAST(person AS TEXT)") != want[:3])
+        summary[mode] = (changed_pairs, held_pairs, binary_wrong, cast_wrong)
+        con.close()
+
+    assert summary["strict"] == (0, 0, 0, 0), summary
+    assert summary["untyped"] == (0, 0, 0, 0), summary
+    assert summary["as_select"] == (0, 0, 0, 0), summary
+    assert summary["ordinary"] == (60, 60, 14, 14), summary
+    print("ok  STRICT ANY table-copy regression verified (ordinary ANY: 60/64 type/value diffs all caught & held by table SQL, 14/64 binary/cast false returns; strict/untyped/as_select: 0/64)")
 
 
 def test_rain_tank():
@@ -1329,5 +1601,7 @@ if __name__ == "__main__":
     test_table_sql_compilation()
     test_sql_collation_parity()
     test_sql_binding_preflight()
+    test_sql_ticket_order_and_rowid_preflight()
+    test_sql_any_copy_regression()
     test_rain_tank()
     print("ALL B35 DERPISH ASKS TESTS PASSED")

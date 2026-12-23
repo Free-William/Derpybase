@@ -42,3 +42,5 @@ px,0UT9,uterus,needs,hysterectomy,
 dx,Z90710,uterus,removes,"status: cervix and uterus absent",ICD-10-CM Z90.710
 px,0VT0,prostate,removes,prostate removal,ICD-10-PCS 0VT0 (resection of prostate)
 px,0VT0,prostate,needs,prostate removal,
+dx,S82002A,l_leg,needs,initial treatment for fracture of the left patella,ICD-10-CM S82.002A
+dx,S92002A,l_foot,needs,initial treatment for fracture of the left heel,ICD-10-CM S92.002A

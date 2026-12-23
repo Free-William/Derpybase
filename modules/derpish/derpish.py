@@ -759,6 +759,35 @@ def whole_field(x, name):
     return v
 
 
+def is_empty(t):
+    """Whether text is blank or missing: None and whitespace-only text are empty, a Held value travels
+    (matching rows/lowering.csv C53), and non-text inputs (0, 1, yes/no, ...) hold consistently with their value
+    instead of silently dropping 0 while raising AttributeError on 1 (B35 sparse retention)."""
+    if isinstance(t, Held):
+        return t
+    if t is None:
+        return True
+    if not isinstance(t, str):
+        return Held("%r is not text" % (t,), "cannot judge")
+    return not t.strip()
+
+
+def add_up(xs):
+    """Sum a list of numbers, propagating the first Held or missing item cleanly."""
+    if isinstance(xs, Held):
+        return xs
+    if xs is None:
+        return Held("nothing to add up", "missing")
+    total = 0
+    for x in xs:
+        if isinstance(x, Held):
+            return x
+        if x is None:
+            return Held("a missing value in add up", "missing")
+        total = total + x
+    return total
+
+
 def _groups(xs, key):
     out = {}
     for x in xs:
@@ -813,7 +842,7 @@ OPS = {
     # core building blocks (Will, 2026-12-17: core is feature complete; High only makes it shorter)
     "each_pile": lambda r, g, p: {k: r.one(p, v) for k, v in g.items()},
     "values_of": lambda r, g: [g[k] for k in held_last(g)],
-    "add_up": lambda r, xs: sum(xs),
+    "add_up": lambda r, xs: add_up(xs),
     "in_order_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x)),
     "first_of": lambda r, xs: xs[0] if xs else Held("nothing to take the first of"),
     "last_of": lambda r, xs: xs[-1] if xs else Held("nothing to take the last of"),
@@ -898,7 +927,7 @@ OPS = {
     "unsure_as": lambda r, kind, note: unsure_as(kind, note),
     "your_way": lambda r, intent, x: your_way(intent, x),
     "is_one_of": lambda r, x, xs: x if isinstance(x, Held) else xs if isinstance(xs, Held) else x in xs,
-    "is_empty": lambda r, t: not (t or "").strip(),
+    "is_empty": lambda r, t: is_empty(t),
     "is_same": lambda r, a, b: a if isinstance(a, Held) else b if isinstance(b, Held) else a == b,   # a hold travels; plain missing is a value (missing is missing)
     "not_": lambda r, a: a if isinstance(a, Held) else not a,   # a held answer travels; plain missing still counts as no
     "always": lambda r, x: True,

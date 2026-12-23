@@ -36,9 +36,9 @@ Checked against four best-of game interfaces:
 - ***Citizen Sleeper*** — atmospheric readability, crisp translucent right-hand cards, interactive **Rights Audit** time-travel timeline scrubber (`Space` to play/pause) highlighting affected entities on the canvas, and a live bottom **Sign-In Gate** receipt ticker.
 
 ### Discoverability & Accessibility
-- Keyboard shortcuts: `1` (Role Admin), `2` (What-If Lab), `3` (Rights Audit), `L` (switch P44 look), `M` (toggle sound/mute), `Space` (play/pause Audit timeline), `Esc` (reset), `?` (shortcut modal).
-- Semantic provenance hover card (`entity`, `account_status`, `visible_count`, column treatments, `proposed_by`, `decided_by`).
-- `aria-live="polite"` status announcer, `aria-pressed` mute toggle, `focus-visible` rings, zero `innerHTML` with dynamic data.
+- Keyboard shortcuts: `1` (Role Admin), `2` (What-If Lab), `3` (Rights Audit), `Enter`/`Space` (activate focused SVG graph node with focus restored across redraws), `L` (switch P44 look), `M` (toggle sound/mute), `Space` (play/pause Audit timeline when focus is not on a button), `Esc` (reset), `?` (shortcut modal).
+- Semantic provenance hover & focus card (`entity`, `account_status`, `visible_count`, column treatments, `proposed_by`, `decided_by`, and exact deciding grant IDs/principals on every capability).
+- `aria-live="polite"` status announcer, `aria-pressed` state on toggle & graph buttons, `focus-visible` rings, zero `innerHTML` with dynamic data.
 
 ## Honest limits / open
 - **Read-only static bundle for proposals:** Clicking a What-If move previews exact `accounts.what_if()` outputs (`written: false`), and Role Admin displays every pending `add_member`/`end_member` edge; live write-back (submitting a new four-eyes proposal from the browser) requires hosting inside Derpy Home / Studio's authenticated backend.

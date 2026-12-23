@@ -92,7 +92,43 @@ def collect_hud_data(conn, asker, at, on, kind="claim", rows_dir=None):
             attrs = sorted({a for row in snap.data.get(kind, {}).values() for a in row if not a.startswith("_")})
             cols = {a: snap.column(e, kind, a)["treatment"] for a in attrs}
             pairs = sorted({(g.get("capability"), g.get("object")) for _, g in snap._grant_items})
-            caps = sorted("%s on %s" % cp for cp in pairs if snap.can(e, cp[0], cp[1])["allowed"])
+            caps = []
+            cap_grants = {}
+            for cap_name, obj_name in pairs:
+                res = snap.can(e, cap_name, obj_name)
+                if not res["allowed"]:
+                    continue
+                cap_key = "%s on %s" % (cap_name, obj_name)
+                caps.append(cap_key)
+                grant_entries = []
+                for gid in res["by"]:
+                    g_row = None
+                    for item_id, item_d in snap._grant_items:
+                        if (item_id == gid and item_d.get("effect") == "allow"
+                                and item_d.get("capability") == cap_name
+                                and item_d.get("object") == res["level"]
+                                and snap._counts(item_d, "allow")):
+                            g_row = item_d
+                            break
+                    if g_row is None:
+                        g_row = snap.grants.get(gid) or {}
+                    gp = g_row.get("principal")
+                    if gp == e:
+                        skind = "direct"
+                    elif gp and snap.kind(gp) == "group":
+                        skind = "group"
+                    elif gp == "*":
+                        skind = "everyone"
+                    else:
+                        skind = "unknown"
+                    grant_entries.append({
+                        "grant": gid,
+                        "principal": gp,
+                        "source_kind": skind,
+                        "level": res["level"],
+                    })
+                cap_grants[cap_key] = grant_entries
+            caps.sort()
             ai = acct_by_principal.get(e) or {}
             principals.append({
                 "id": e,
@@ -106,6 +142,7 @@ def collect_hud_data(conn, asker, at, on, kind="claim", rows_dir=None):
                 "visible_ids": vis_rows,
                 "columns": cols,
                 "capabilities": caps,
+                "capability_grants": cap_grants,
                 "provenance": prov.get(ai.get("account") or e) or {},
             })
         elif knd == "group":
@@ -142,6 +179,66 @@ def collect_hud_data(conn, asker, at, on, kind="claim", rows_dir=None):
     all_caps = sorted({c for p in principals for c in p["capabilities"]})
     total_data_rows = len(snap.data.get(kind, {}))
 
+    # Map every audited entity (edge:*, grant:*, acct:*, signin:*, link:*, rule:*, col:*, ent:*) to graph node IDs
+    hist_attrs = {}
+    for ch in audit["changes"]:
+        ent = ch["entity"]
+        attr = ch["attr"]
+        key = attr[7:] if attr.startswith("rights.") else attr
+        hist_attrs.setdefault(ent, {})[key] = ch["value"]
+    for ent, d in snap.ents.items():
+        if ent in hist_attrs or ent.startswith(ac.AUDIT_PREFIXES):
+            merged = dict(hist_attrs.get(ent, {}))
+            for k_, v_ in d.items():
+                if not k_.startswith("_"):
+                    merged[k_] = v_
+            hist_attrs[ent] = merged
+
+    acct_principal_map = {
+        aid: ad.get("acct.principal")
+        for aid, ad in accts.accounts().items()
+        if ad.get("acct.principal")
+    }
+    for ent, attrs in hist_attrs.items():
+        if ent.startswith("acct:") and attrs.get("acct.principal") and ent not in acct_principal_map:
+            acct_principal_map[ent] = attrs["acct.principal"]
+
+    node_ids = {p["id"] for p in principals} | {g["id"] for g in groups} | {"cap:" + c for c in all_caps}
+    audit_targets = {}
+    for ent in sorted({ch["entity"] for ch in audit["changes"]}):
+        attrs = hist_attrs.get(ent, {})
+        hits = []
+        if ent in node_ids:
+            hits.append(ent)
+        if ent.startswith("edge:"):
+            for end in (attrs.get("from"), attrs.get("to")):
+                if end in node_ids:
+                    hits.append(end)
+        elif ent.startswith("grant:"):
+            gp = attrs.get("principal")
+            if gp in node_ids:
+                hits.append(gp)
+            if attrs.get("capability") and attrs.get("object"):
+                cid = "cap:%s on %s" % (attrs["capability"], attrs["object"])
+                if cid in node_ids:
+                    hits.append(cid)
+        elif ent.startswith("acct:"):
+            ap = attrs.get("acct.principal")
+            if ap in node_ids:
+                hits.append(ap)
+        elif ent.startswith(("signin:", "link:")):
+            ap = acct_principal_map.get(attrs.get("acct.account"))
+            if ap in node_ids:
+                hits.append(ap)
+        elif ent.startswith(("rule:", "col:", "ent:")):
+            for fld in ("principal", "unless"):
+                v = attrs.get(fld)
+                if v in node_ids:
+                    hits.append(v)
+        dedup = list(dict.fromkeys(hits))
+        if dedup:
+            audit_targets[ent] = dedup
+
     return {
         "meta": {
             "asker": asker,
@@ -158,6 +255,7 @@ def collect_hud_data(conn, asker, at, on, kind="claim", rows_dir=None):
         "capabilities": all_caps,
         "what_if": what_if_matrix,
         "rights_audit": audit,
+        "audit_targets": audit_targets,
     }
 
 

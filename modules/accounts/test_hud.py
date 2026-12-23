@@ -125,6 +125,422 @@ class TestAccountsHud(unittest.TestCase):
                 self.assertIn('"default_look":"tactical-command"', f1.read())
                 self.assertIn('"default_look":"atelier-ledger"', f2.read())
 
+    def test_capability_grants_and_audit_targets_data_model(self):
+        data = hud.collect_hud_data(self.conn, self.asker, self.at, self.on)
+        by_id = {p["id"]: p for p in data["principals"]}
+
+        # Pat and Sam hold set_rights on rights via direct grants, never via grp:all-staff or grp:admins
+        self.assertEqual(
+            by_id["user:pat"]["capability_grants"]["set_rights on rights"],
+            [{"grant": "grant:pat-rights", "principal": "user:pat", "source_kind": "direct", "level": "rights"}],
+        )
+        self.assertEqual(
+            by_id["user:sam"]["capability_grants"]["set_rights on rights"],
+            [{"grant": "grant:sam-rights", "principal": "user:sam", "source_kind": "direct", "level": "rights"}],
+        )
+
+        # Dana holds audit_rights on rights via grp:auditors (not grp:all-staff)
+        self.assertEqual(
+            by_id["user:dana"]["capability_grants"]["audit_rights on rights"],
+            [{"grant": "grant:auditors-audit", "principal": "grp:auditors", "source_kind": "group", "level": "rights"}],
+        )
+
+        # First and last audit entries map to real graph nodes
+        changes = data["rights_audit"]["changes"]
+        self.assertEqual(changes[0]["entity"], "grant:sam-rights")
+        self.assertEqual(changes[-1]["entity"], "edge:member-erin-care-managers")
+        self.assertEqual(
+            set(data["audit_targets"]["grant:sam-rights"]),
+            {"user:sam", "cap:set_rights on rights"},
+        )
+        self.assertEqual(
+            set(data["audit_targets"]["edge:member-erin-care-managers"]),
+            {"user:erin", "grp:care-managers"},
+        )
+
+    def test_interactive_dom_both_looks_grants_audit_and_keyboard(self):
+        if not shutil.which("node"):
+            self.skipTest("node is required to execute HUD inline script checks")
+
+        data = hud.collect_hud_data(self.conn, self.asker, self.at, self.on)
+        html_tactical = hud.build_hud_html(data, default_look="tactical-command")
+        html_atelier = hud.build_hud_html(data, default_look="atelier-ledger")
+
+        # Build a third payload with unknown and everyone (*) grant sources to verify no group is ever implied
+        unknown_data = json.loads(json.dumps(data))
+        alice = next(p for p in unknown_data["principals"] if p["id"] == "user:alice")
+        alice["capabilities"] = sorted(set(alice["capabilities"]) | {"set_rights on rights", "audit_rights on rights"})
+        alice["capability_grants"]["set_rights on rights"] = [
+            {"grant": "grant:unknown-src", "principal": None, "source_kind": "unknown", "level": "rights"}
+        ]
+        alice["capability_grants"]["audit_rights on rights"] = [
+            {"grant": "grant:everyone-audit", "principal": "*", "source_kind": "everyone", "level": "rights"}
+        ]
+        html_unknown = hud.build_hud_html(unknown_data, default_look="tactical-command")
+
+        node_harness = r"""
+const fs = require("fs");
+const vm = require("vm");
+const assert = require("assert");
+
+function extractHtml(html) {
+  const dataM = html.match(/<script id="hud-data" type="application\/json">([\s\S]*?)<\/script>/);
+  const scriptM = html.match(/<script>([\s\S]*?)<\/script>/);
+  assert(dataM && scriptM, "failed to extract scripts");
+  return { jsonText: dataM[1], scriptText: scriptM[1] };
+}
+
+class FakeNode {
+  constructor(tag, doc) {
+    this.tagName = String(tag || "").toUpperCase();
+    this.doc = doc;
+    this.attrs = {};
+    this.children = [];
+    this.parentNode = null;
+    this.listeners = {};
+    this._text = "";
+    this.value = "";
+    this.selected = false;
+    this.classList = {
+      add: (...cs) => {
+        const set = new Set((this.attrs.class || "").split(/\s+/).filter(Boolean));
+        cs.forEach(c => set.add(c));
+        this.attrs.class = Array.from(set).join(" ");
+      },
+      remove: (...cs) => {
+        const set = new Set((this.attrs.class || "").split(/\s+/).filter(Boolean));
+        cs.forEach(c => set.delete(c));
+        this.attrs.class = Array.from(set).join(" ");
+      },
+      toggle: (c, force) => {
+        const has = this.classList.contains(c);
+        const want = force === undefined ? !has : Boolean(force);
+        if (want) this.classList.add(c); else this.classList.remove(c);
+        return want;
+      },
+      contains: (c) => (this.attrs.class || "").split(/\s+/).filter(Boolean).includes(c),
+    };
+  }
+  get id() { return this.attrs.id || ""; }
+  set id(v) { this.attrs.id = String(v); }
+  get textContent() {
+    if (this.children.length) return this.children.map(c => c.textContent).join("");
+    return this._text;
+  }
+  set textContent(v) {
+    this.children.forEach(c => { c.parentNode = null; });
+    this.children = [];
+    this._text = String(v);
+  }
+  setAttribute(k, v) {
+    this.attrs[k] = String(v);
+    if (k === "value") this.value = String(v);
+  }
+  getAttribute(k) {
+    return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null;
+  }
+  appendChild(child) {
+    child.parentNode = this;
+    this.children.push(child);
+    return child;
+  }
+  contains(other) {
+    let cur = other;
+    while (cur) {
+      if (cur === this) return true;
+      cur = cur.parentNode;
+    }
+    return false;
+  }
+  closest(sel) {
+    let cur = this;
+    while (cur) {
+      if (sel.includes('role="button"') && cur.getAttribute && cur.getAttribute("role") === "button") return cur;
+      if (sel.includes("button") && cur.tagName === "BUTTON") return cur;
+      cur = cur.parentNode;
+    }
+    return null;
+  }
+  addEventListener(ev, fn) {
+    (this.listeners[ev] = this.listeners[ev] || []).push(fn);
+  }
+  dispatchEvent(ev) {
+    ev.target = ev.target || this;
+    ev.defaultPrevented = false;
+    ev._stopped = false;
+    ev.preventDefault = () => { ev.defaultPrevented = true; };
+    ev.stopPropagation = () => { ev._stopped = true; };
+    let cur = this;
+    while (cur && !ev._stopped) {
+      (cur.listeners[ev.type] || []).forEach(fn => fn(ev));
+      cur = cur.parentNode;
+    }
+    if (!ev._stopped) {
+      (this.doc._winListeners[ev.type] || []).forEach(fn => fn(ev));
+    }
+    return !ev.defaultPrevented;
+  }
+  click() {
+    this.dispatchEvent({ type: "click" });
+  }
+  focus() {
+    this.doc.activeElement = this;
+    this.dispatchEvent({ type: "focus" });
+  }
+  blur() {
+    if (this.doc.activeElement === this) this.doc.activeElement = this.doc.body;
+    this.dispatchEvent({ type: "blur" });
+  }
+  walk(fn) {
+    fn(this);
+    this.children.forEach(c => c.walk(fn));
+  }
+}
+
+function mountHud(html) {
+  const { jsonText, scriptText } = extractHtml(html);
+  const winListeners = {};
+  const doc = {
+    _winListeners: winListeners,
+    activeElement: null,
+    createElement(tag) { return new FakeNode(tag, doc); },
+    createElementNS(_ns, tag) { return new FakeNode(tag, doc); },
+    createTextNode(t) { const n = new FakeNode("#text", doc); n._text = String(t); return n; },
+  };
+  const body = new FakeNode("body", doc);
+  doc.body = body;
+  doc.activeElement = body;
+
+  const ids = [
+    "hud-data", "look-name", "hud-meta-line", "btn-mute", "btn-look", "btn-reset",
+    "btn-help", "btn-close-help", "btn-collapse", "collapse-icon", "hud-kpis",
+    "signin-ticker", "hover-title", "hover-kv", "hover-card", "hud-toast",
+    "sr-announce", "flow-svg", "drawer-panel", "drawer-title", "drawer-badge",
+    "drawer-body", "kbd-modal",
+  ];
+  const byId = {};
+  ids.forEach(id => {
+    const tag = id === "flow-svg" ? "svg" : (id.startsWith("btn-") ? "button" : "div");
+    const n = new FakeNode(tag, doc);
+    n.id = id;
+    if (id === "hud-data") n.textContent = jsonText;
+    body.appendChild(n);
+    byId[id] = n;
+  });
+  const railTabs = ["roles", "whatif", "audit"].map(m => {
+    const b = new FakeNode("button", doc);
+    b.classList.add("rail-tab");
+    b.setAttribute("data-mode", m);
+    body.appendChild(b);
+    return b;
+  });
+
+  doc.getElementById = (id) => {
+    if (byId[id]) return byId[id];
+    let found = null;
+    body.walk(n => { if (!found && n.id === id) found = n; });
+    return found;
+  };
+  doc.querySelectorAll = (sel) => {
+    if (sel === ".rail-tab[data-mode]") return railTabs;
+    const out = [];
+    body.walk(n => {
+      if (sel === ".node-g" && n.classList.contains("node-g")) out.push(n);
+      else if (sel === ".node-g.selected" && n.classList.contains("node-g") && n.classList.contains("selected")) out.push(n);
+      else if (sel === ".node-g.audit-hit" && n.classList.contains("node-g") && n.classList.contains("audit-hit")) out.push(n);
+      else if (sel === 'g[role="button"]' && n.tagName === "G" && n.getAttribute("role") === "button") out.push(n);
+      else if (sel === "path.conduit" && n.tagName === "PATH" && n.classList.contains("conduit")) out.push(n);
+    });
+    return out;
+  };
+
+  let intervals = 0;
+  const store = {};
+  const win = {
+    document: doc,
+    localStorage: {
+      getItem: (k) => (k in store ? store[k] : null),
+      setItem: (k, v) => { store[k] = String(v); },
+    },
+    addEventListener: (ev, fn) => { (winListeners[ev] = winListeners[ev] || []).push(fn); },
+    dispatchEvent: (ev) => {
+      ev.preventDefault = () => { ev.defaultPrevented = true; };
+      ev.stopPropagation = () => { ev._stopped = true; };
+      (winListeners[ev.type] || []).forEach(fn => fn(ev));
+    },
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+    setInterval: () => { intervals++; return intervals; },
+    clearInterval: () => {},
+  };
+  const ctx = vm.createContext({
+    window: win,
+    document: doc,
+    setTimeout: win.setTimeout,
+    clearTimeout: win.clearTimeout,
+    setInterval: win.setInterval,
+    clearInterval: win.clearInterval,
+    console,
+  });
+  vm.runInContext(scriptText, ctx);
+  return { doc, win, getIntervalCount: () => intervals };
+}
+
+function pathStart(pathEl) {
+  const m = (pathEl.getAttribute("d") || "").match(/^M\s+([0-9.-]+)\s+([0-9.-]+)/);
+  assert(m, "bad path d: " + pathEl.getAttribute("d"));
+  return [Number(m[1]), Number(m[2])];
+}
+
+function verifyLook(html, lookId) {
+  const { doc, win, getIntervalCount } = mountHud(html);
+  assert.strictEqual(doc.body.getAttribute("data-look"), lookId);
+
+  // 1. Direct grants: select "set_rights on rights"
+  const capSetRights = doc.querySelectorAll('g[role="button"]').find(g => g.getAttribute("data-node-id") === "cap:set_rights on rights");
+  assert(capSetRights, lookId + ": cap:set_rights on rights missing");
+  capSetRights.click();
+
+  const allPaths = doc.querySelectorAll("path.conduit");
+  const hotCapPaths = allPaths.filter(p => p.getAttribute("data-grant-kind") && p.classList.contains("conduit-hot"));
+  const hotRolePaths = allPaths.filter(p => p.getAttribute("data-edge-id") && p.classList.contains("conduit-hot"));
+  assert.strictEqual(hotRolePaths.length, 0, lookId + ": direct-only set_rights must highlight 0 group membership edges");
+  assert.strictEqual(hotCapPaths.length, 2, lookId + ": expected 2 direct set_rights conduits");
+
+  const byGrant = Object.fromEntries(hotCapPaths.map(p => [p.getAttribute("data-grant"), p]));
+  assert(byGrant["grant:pat-rights"] && byGrant["grant:sam-rights"], lookId + ": missing pat/sam direct grants");
+  assert.strictEqual(byGrant["grant:pat-rights"].getAttribute("data-source"), "user:pat");
+  assert.strictEqual(byGrant["grant:pat-rights"].getAttribute("data-grant-kind"), "direct");
+  assert.strictEqual(byGrant["grant:sam-rights"].getAttribute("data-source"), "user:sam");
+  assert.strictEqual(byGrant["grant:sam-rights"].getAttribute("data-grant-kind"), "direct");
+
+  const patStart = pathStart(byGrant["grant:pat-rights"]);
+  const samStart = pathStart(byGrant["grant:sam-rights"]);
+  if (lookId === "tactical-command") {
+    assert.strictEqual(patStart[0], 155, "Tactical Pat direct grant must start at principal column x=155, not group x=505");
+    assert.strictEqual(samStart[0], 155, "Tactical Sam direct grant must start at principal column x=155, not group x=505");
+  } else {
+    assert.strictEqual(patStart[1], 112, "Atelier Pat direct grant must start at principal tier y=112, not group tier");
+    assert.strictEqual(samStart[1], 112, "Atelier Sam direct grant must start at principal tier y=112, not group tier");
+  }
+
+  // Group grant: select "audit_rights on rights" (Dana via grp:auditors, Sam direct)
+  const capAudit = doc.querySelectorAll('g[role="button"]').find(g => g.getAttribute("data-node-id") === "cap:audit_rights on rights");
+  assert(capAudit, lookId + ": cap:audit_rights on rights missing");
+  capAudit.click();
+
+  const auditCapPaths = doc.querySelectorAll("path.conduit").filter(p => p.getAttribute("data-grant-kind") && p.classList.contains("conduit-hot"));
+  const auditByGrant = Object.fromEntries(auditCapPaths.map(p => [p.getAttribute("data-grant"), p]));
+  assert(auditByGrant["grant:auditors-audit"], lookId + ": Dana audit_rights grant missing");
+  assert.strictEqual(auditByGrant["grant:auditors-audit"].getAttribute("data-source"), "grp:auditors");
+  assert.strictEqual(auditByGrant["grant:auditors-audit"].getAttribute("data-grant-kind"), "group");
+  assert(auditByGrant["grant:sam-audit"], lookId + ": Sam direct audit_rights grant missing");
+  assert.strictEqual(auditByGrant["grant:sam-audit"].getAttribute("data-source"), "user:sam");
+  assert.strictEqual(auditByGrant["grant:sam-audit"].getAttribute("data-grant-kind"), "direct");
+
+  const auditHotRoleEdges = doc.querySelectorAll("path.conduit").filter(p => p.getAttribute("data-edge-id") && p.classList.contains("conduit-hot"));
+  assert.deepStrictEqual(
+    auditHotRoleEdges.map(p => p.getAttribute("data-source") + "->" + p.getAttribute("data-target")),
+    ["user:dana->grp:auditors"],
+    lookId + ": only user:dana->grp:auditors should highlight for audit_rights"
+  );
+
+  // Reset selection before Audit & Keyboard checks
+  doc.getElementById("btn-reset").click();
+
+  // 2. Audit scrubber: press 3 -> check last entry (630/630) then scrub to first entry (1/630)
+  win.dispatchEvent({ type: "keydown", key: "3", target: doc.body });
+  assert.strictEqual(doc.getElementById("drawer-badge").textContent, "630 / 630", lookId + ": initial audit badge");
+  const lastHits = doc.querySelectorAll(".node-g.audit-hit").map(n => n.getAttribute("data-node-id")).sort();
+  assert.deepStrictEqual(lastHits, ["grp:care-managers", "user:erin"], lookId + ": last audit entry must highlight edge endpoints");
+  const lastAuditConduit = doc.querySelectorAll("path.conduit").filter(p => p.classList.contains("conduit-audit-hit"));
+  assert.strictEqual(lastAuditConduit.length, 1, lookId + ": last audit edge conduit should highlight");
+  assert.strictEqual(lastAuditConduit[0].getAttribute("data-edge-id"), "edge:member-erin-care-managers");
+
+  const range = doc.getElementById("audit-range");
+  assert(range, lookId + ": audit range slider missing");
+  range.focus();
+  range.value = "0";
+  range.dispatchEvent({ type: "input" });
+  assert.strictEqual(doc.getElementById("drawer-badge").textContent, "1 / 630", lookId + ": badge must update in place on scrub");
+  assert.strictEqual(doc.activeElement, range, lookId + ": slider must keep focus while scrubbing");
+  assert(doc.getElementById("audit-list").textContent.includes("grant:sam-rights"), lookId + ": first entry must show grant:sam-rights");
+  const firstHits = doc.querySelectorAll(".node-g.audit-hit").map(n => n.getAttribute("data-node-id")).sort();
+  assert.deepStrictEqual(firstHits, ["cap:set_rights on rights", "user:sam"], lookId + ": first audit entry must highlight Sam + set_rights");
+
+  // 3. Keyboard activation on SVG g[role=button]: Enter + Space + focus restore + Space does NOT start audit playback
+  const firstBtn = doc.querySelectorAll('g[role="button"]')[0];
+  const firstId = firstBtn.getAttribute("data-node-id");
+  firstBtn.focus();
+  firstBtn.dispatchEvent({ type: "keydown", key: "Enter" });
+  let selected = doc.querySelectorAll(".node-g.selected");
+  assert.strictEqual(selected.length, 1, lookId + ": Enter must select focused graph button");
+  assert.strictEqual(selected[0].getAttribute("data-node-id"), firstId);
+  assert.strictEqual(selected[0].getAttribute("aria-pressed"), "true");
+  assert.strictEqual(doc.activeElement.getAttribute("data-node-id"), firstId, lookId + ": focus must restore after SVG redraw on Enter");
+
+  // Press Space on focused graph node while in Audit mode: must toggle selection, restore focus, and NOT start audit playback
+  const intervalsBefore = getIntervalCount();
+  doc.activeElement.dispatchEvent({ type: "keydown", key: " " });
+  assert.strictEqual(doc.querySelectorAll(".node-g.selected").length, 0, lookId + ": Space must deselect active graph node");
+  assert.strictEqual(doc.activeElement.getAttribute("data-node-id"), firstId, lookId + ": focus must restore after SVG redraw on Space");
+  assert.strictEqual(getIntervalCount(), intervalsBefore, lookId + ": Space on graph button must not trigger audit playback");
+  assert.strictEqual(doc.getElementById("audit-play-btn").textContent, "Play", lookId + ": audit play button must stay Play");
+
+  // Also test Space selecting a group node and a capability node
+  for (const targetId of ["grp:auditors", "cap:set_rights on rights"]) {
+    const node = doc.querySelectorAll('g[role="button"]').find(g => g.getAttribute("data-node-id") === targetId);
+    assert(node, lookId + ": missing node " + targetId);
+    node.focus();
+    node.dispatchEvent({ type: "keydown", key: " " });
+    const sel = doc.querySelectorAll(".node-g.selected");
+    assert.strictEqual(sel.length, 1, lookId + ": Space must select " + targetId);
+    assert.strictEqual(sel[0].getAttribute("data-node-id"), targetId);
+    assert.strictEqual(doc.activeElement.getAttribute("data-node-id"), targetId, lookId + ": focus restored on " + targetId);
+    assert.strictEqual(getIntervalCount(), intervalsBefore, lookId + ": Space on " + targetId + " must not start playback");
+  }
+}
+
+function verifyUnknownSource(html) {
+  const { doc } = mountHud(html);
+  const paths = doc.querySelectorAll("path.conduit");
+  const unk = paths.find(p => p.getAttribute("data-grant") === "grant:unknown-src");
+  const ev = paths.find(p => p.getAttribute("data-grant") === "grant:everyone-audit");
+  assert(unk && ev, "unknown/everyone conduits missing");
+  assert.strictEqual(unk.getAttribute("data-source"), "user:alice");
+  assert.strictEqual(unk.getAttribute("data-grant-kind"), "unknown");
+  assert.strictEqual(pathStart(unk)[0], 155, "unknown source must draw from principal, not a group");
+  assert.strictEqual(ev.getAttribute("data-source"), "user:alice");
+  assert.strictEqual(ev.getAttribute("data-grant-kind"), "everyone");
+  assert.strictEqual(pathStart(ev)[0], 155, "everyone (*) source must draw from principal, not a group");
+
+  // Selecting grp:all-staff must NOT highlight Alice's unknown or everyone grants
+  const allStaff = doc.querySelectorAll('g[role="button"]').find(g => g.getAttribute("data-node-id") === "grp:all-staff");
+  allStaff.click();
+  const afterPaths = doc.querySelectorAll("path.conduit");
+  const unkAfter = afterPaths.find(p => p.getAttribute("data-grant") === "grant:unknown-src");
+  const evAfter = afterPaths.find(p => p.getAttribute("data-grant") === "grant:everyone-audit");
+  assert(unkAfter.classList.contains("conduit-dim"), "grp:all-staff must not claim unknown grant");
+  assert(evAfter.classList.contains("conduit-dim"), "grp:all-staff must not claim everyone grant");
+}
+
+verifyLook(fs.readFileSync(process.argv[2], "utf8"), "tactical-command");
+verifyLook(fs.readFileSync(process.argv[3], "utf8"), "atelier-ledger");
+verifyUnknownSource(fs.readFileSync(process.argv[4], "utf8"));
+console.log("HUD_DOM_CHECKS_OK");
+"""
+        with tempfile.TemporaryDirectory() as td:
+            p_tac = os.path.join(td, "tac.html")
+            p_ate = os.path.join(td, "ate.html")
+            p_unk = os.path.join(td, "unk.html")
+            p_js = os.path.join(td, "check.js")
+            for p, txt in ((p_tac, html_tactical), (p_ate, html_atelier), (p_unk, html_unknown), (p_js, node_harness)):
+                with open(p, "w", encoding="utf-8", newline="\n") as f:
+                    f.write(txt)
+            r = subprocess.run(["node", p_js, p_tac, p_ate, p_unk], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, "HUD DOM checks failed:\nSTDOUT:\n%s\nSTDERR:\n%s" % (r.stdout, r.stderr))
+            self.assertIn("HUD_DOM_CHECKS_OK", r.stdout)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

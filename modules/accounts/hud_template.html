@@ -183,8 +183,11 @@ body {
 .conduit-add { stroke: var(--accent-warn); stroke-width: 2.3; stroke-dasharray: 6 5; opacity: 0.9; animation: flowDash 1.4s linear infinite; }
 .conduit-end { stroke: var(--accent-danger); stroke-width: 2.3; stroke-dasharray: 3 5; opacity: 0.9; animation: flowDashRev 1.6s linear infinite; }
 .conduit-cap { stroke: var(--ink-muted); stroke-width: 1.4; opacity: 0.34; }
+.conduit-cap-direct { stroke: var(--accent-sim); stroke-width: 1.6; stroke-dasharray: 7 4; opacity: 0.44; }
+.conduit-cap-effective { stroke: var(--ink-muted); stroke-width: 1.4; stroke-dasharray: 2 5; opacity: 0.38; }
 .conduit-sim-gain { stroke: var(--accent-sim); stroke-width: 3.4; stroke-dasharray: 9 5; opacity: 1; animation: flowDash 0.9s linear infinite; }
 .conduit-sim-loss { stroke: var(--accent-danger); stroke-width: 3.4; stroke-dasharray: 4 6; opacity: 1; animation: flowDashRev 1.0s linear infinite; }
+.conduit-audit-hit { stroke: var(--accent-warn) !important; stroke-width: 3.3 !important; opacity: 1 !important; }
 .conduit-dim { opacity: 0.11 !important; }
 .conduit-hot { opacity: 1 !important; stroke-width: 3.1; }
 
@@ -204,7 +207,7 @@ body {
   stroke-width: 1.8;
   transition: stroke 160ms ease, stroke-width 160ms ease, filter 160ms ease;
 }
-.node-g:hover .node-shape, .node-g.selected .node-shape {
+.node-g:hover .node-shape, .node-g.selected .node-shape, .node-g:focus-visible .node-shape {
   stroke: var(--accent-sim);
   stroke-width: 2.8;
 }
@@ -599,9 +602,10 @@ kbd {
     <div style="font-weight:700;margin-bottom:8px">HUD Keyboard Shortcuts</div>
     <div style="line-height:1.8">
       <div><kbd>1</kbd> Role Admin &nbsp; <kbd>2</kbd> What-If Lab &nbsp; <kbd>3</kbd> Rights Audit</div>
+      <div><kbd>Enter</kbd> / <kbd>Space</kbd> Activate focused graph node</div>
       <div><kbd>L</kbd> Switch P44 Look (Tactical ↔ Cartographer)</div>
       <div><kbd>M</kbd> Toggle Web Audio SFX (remembered mute)</div>
-      <div><kbd>Space</kbd> Play/Pause Audit Timeline</div>
+      <div><kbd>Space</kbd> Play/Pause Audit Timeline (when not on a button)</div>
       <div><kbd>Esc</kbd> Reset selection / close modal</div>
     </div>
     <div style="margin-top:12px;text-align:right">
@@ -816,13 +820,173 @@ kbd {
     return (DATA.what_if[state.simPrincipal] || {})[state.simActionKey] || null;
   }
 
+  function auditTargetsFor(auditEntry) {
+    const hits = new Set();
+    if (!auditEntry) return hits;
+    const ent = auditEntry.entity;
+    hits.add(ent);
+    const mapped = (DATA.audit_targets && DATA.audit_targets[ent]) || [];
+    mapped.forEach(id => hits.add(id));
+    if (ent.startsWith("edge:")) {
+      Object.keys(DATA.role_admin || {}).forEach(gid => {
+        (DATA.role_admin[gid] || []).forEach(m => {
+          if (m.edge === ent) {
+            hits.add(m.member);
+            hits.add(gid);
+          }
+        });
+      });
+    } else if (ent.startsWith("grant:")) {
+      (DATA.principals || []).forEach(p => {
+        const cg = p.capability_grants || {};
+        Object.keys(cg).forEach(cap => {
+          (cg[cap] || []).forEach(gr => {
+            if (gr.grant === ent) {
+              hits.add(gr.principal || p.id);
+              hits.add("cap:" + cap);
+            }
+          });
+        });
+      });
+    }
+    return hits;
+  }
+
+  function wireNodeActivation(g, onActivate) {
+    g.addEventListener("click", () => {
+      onActivate();
+    });
+    g.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") {
+        ev.preventDefault();
+        ev.stopPropagation();
+        onActivate();
+      }
+    });
+  }
+
+  function buildCapabilityConduits(pos) {
+    const conduits = [];
+    const groupMap = new Map();
+    const directMap = new Map();
+
+    (DATA.principals || []).forEach(p => {
+      const pPos = pos[p.id];
+      if (!pPos) return;
+      const cg = p.capability_grants || {};
+      (p.capabilities || []).forEach(c => {
+        const cPos = pos["cap:" + c];
+        if (!cPos) return;
+        const grants = Array.isArray(cg[c]) && cg[c].length ? cg[c] : [{ grant: "", principal: null, source_kind: "unknown" }];
+        grants.forEach(gr => {
+          const gp = gr && gr.principal;
+          const skind = (gr && gr.source_kind) || (gp === p.id ? "direct" : (gp === "*" ? "everyone" : "unknown"));
+          if (skind === "group" && gp && pos[gp]) {
+            const key = gp + "||" + c;
+            let entry = groupMap.get(key);
+            if (!entry) {
+              entry = {
+                kind: "group",
+                source: gp,
+                target: "cap:" + c,
+                cap: c,
+                fromPos: pos[gp],
+                toPos: cPos,
+                grants: new Set(),
+                holders: new Set(),
+                rawPrincipal: gp,
+              };
+              groupMap.set(key, entry);
+              conduits.push(entry);
+            }
+            if (gr.grant) entry.grants.add(gr.grant);
+            entry.holders.add(p.id);
+          } else {
+            const resolvedKind = (skind === "direct" || gp === p.id)
+              ? "direct"
+              : (skind === "everyone" || gp === "*" ? "everyone" : "unknown");
+            const key = resolvedKind + "||" + p.id + "||" + c;
+            let entry = directMap.get(key);
+            if (!entry) {
+              entry = {
+                kind: resolvedKind,
+                source: p.id,
+                target: "cap:" + c,
+                cap: c,
+                fromPos: pPos,
+                toPos: cPos,
+                grants: new Set(),
+                holders: new Set([p.id]),
+                rawPrincipal: gp || "",
+              };
+              directMap.set(key, entry);
+              conduits.push(entry);
+            }
+            if (gr && gr.grant) entry.grants.add(gr.grant);
+          }
+        });
+      });
+    });
+    return conduits;
+  }
+
+  function approvedGrantChainNodes(capConduits, focusedCap) {
+    const groupConduits = capConduits.filter(cc => cc.kind === "group" && cc.target === focusedCap);
+    if (!groupConduits.length) return new Set();
+    const grantingGroups = new Set(groupConduits.map(cc => cc.source));
+    const holders = new Set();
+    groupConduits.forEach(cc => cc.holders.forEach(h => holders.add(h)));
+
+    const fwd = new Map();
+    const rev = new Map();
+    Object.keys(DATA.role_admin || {}).forEach(gid => {
+      (DATA.role_admin[gid] || []).forEach(m => {
+        if (m.state === "waiting to be added") return;
+        if (!fwd.has(m.member)) fwd.set(m.member, []);
+        fwd.get(m.member).push(gid);
+        if (!rev.has(gid)) rev.set(gid, []);
+        rev.get(gid).push(m.member);
+      });
+    });
+
+    const fromHolders = new Set(holders);
+    const q1 = Array.from(holders);
+    while (q1.length) {
+      const x = q1.pop();
+      (fwd.get(x) || []).forEach(nxt => {
+        if (!fromHolders.has(nxt)) { fromHolders.add(nxt); q1.push(nxt); }
+      });
+    }
+
+    const toGranting = new Set(grantingGroups);
+    const q2 = Array.from(grantingGroups);
+    while (q2.length) {
+      const x = q2.pop();
+      (rev.get(x) || []).forEach(prev => {
+        if (!toGranting.has(prev)) { toGranting.add(prev); q2.push(prev); }
+      });
+    }
+
+    const chain = new Set();
+    fromHolders.forEach(id => { if (toGranting.has(id)) chain.add(id); });
+    return chain;
+  }
+
   function renderGraph() {
     const svg = document.getElementById("flow-svg");
+    const activeEl = document.activeElement;
+    const restoreFocusId = (activeEl && svg.contains(activeEl) && activeEl.getAttribute)
+      ? activeEl.getAttribute("data-node-id")
+      : null;
+
     svg.textContent = "";
     const { pos, capsShown } = computePositions();
     const sim = currentSim();
     const auditEntry = state.mode === "audit" ? (DATA.rights_audit.changes || [])[state.auditIndex] : null;
+    const auditHits = auditTargetsFor(auditEntry);
     const focus = state.selected || (sim ? sim.who : null);
+    const capConduits = buildCapabilityConduits(pos);
+    const capChainNodes = (focus && focus.startsWith("cap:")) ? approvedGrantChainNodes(capConduits, focus) : new Set();
 
     // Column / Tier Headers
     if (state.look === "atelier-ledger") {
@@ -851,28 +1015,61 @@ kbd {
         if (m.state === "waiting to be added") cls += "conduit-add";
         else if (m.state === "waiting to end") cls += "conduit-end";
         else cls += "conduit-approved";
-        if (focus && focus !== m.member && focus !== gid) cls += " conduit-dim";
-        else if (focus) cls += " conduit-hot";
-        const path = svgEl("path", { d: curvePath(mPos, gPos), class: cls });
+        const isAuditEdge = Boolean(auditEntry && auditEntry.entity === m.edge);
+        if (isAuditEdge) {
+          cls += " conduit-audit-hit";
+        } else if (focus) {
+          const onCapChain = focus.startsWith("cap:") && m.state !== "waiting to be added"
+            && capChainNodes.has(m.member) && capChainNodes.has(gid);
+          if (focus === m.member || focus === gid || onCapChain) cls += " conduit-hot";
+          else cls += " conduit-dim";
+        }
+        const path = svgEl("path", {
+          d: curvePath(mPos, gPos),
+          class: cls,
+          "data-edge-id": m.edge,
+          "data-source": m.member,
+          "data-target": gid,
+        });
         path.appendChild(svgEl("title", null, m.member + " -> " + gid + " (" + m.state + ", " + m.edge + ")"));
         edgeLayer.appendChild(path);
       });
     });
 
-    // 2. Principal -> Capability flow lines (subtle unless focused)
-    DATA.principals.forEach(p => {
-      const pPos = pos[p.id];
-      p.capabilities.forEach(c => {
-        const cPos = pos["cap:" + c];
-        if (!cPos) return;
-        // Route through first group if present, else direct
-        const via = p.groups.find(g => pos[g]);
-        const fromPos = via ? pos[via] : pPos;
-        let cls = "conduit conduit-cap";
-        if (focus && focus !== p.id && focus !== via && focus !== ("cap:" + c)) cls += " conduit-dim";
-        else if (focus) cls += " conduit-hot";
-        edgeLayer.appendChild(svgEl("path", { d: curvePath(fromPos, cPos), class: cls }));
+    // 2. Capability Grant Conduits (drawn from the actual deciding principal or granting group)
+    capConduits.forEach(cc => {
+      let cls = "conduit ";
+      if (cc.kind === "direct") cls += "conduit-cap-direct";
+      else if (cc.kind === "group") cls += "conduit-cap";
+      else cls += "conduit-cap-effective";
+
+      const isAuditGrant = Boolean(auditEntry && cc.grants.has(auditEntry.entity));
+      if (isAuditGrant) {
+        cls += " conduit-audit-hit";
+      } else if (focus) {
+        const hot = (focus === cc.target)
+          || (focus === cc.source)
+          || (cc.kind === "group" && cc.holders.has(focus));
+        cls += hot ? " conduit-hot" : " conduit-dim";
+      }
+      const grantList = Array.from(cc.grants).sort().join(",");
+      const holderList = Array.from(cc.holders).sort().join(",");
+      const path = svgEl("path", {
+        d: curvePath(cc.fromPos, cc.toPos),
+        class: cls,
+        "data-grant-kind": cc.kind,
+        "data-source": cc.source,
+        "data-target": cc.target,
+        "data-grant": grantList,
+        "data-holders": holderList,
       });
+      const sourceDesc = cc.kind === "direct"
+        ? "direct grant " + (grantList || "(unspecified)")
+        : cc.kind === "group"
+          ? "group grant via " + cc.source + " (" + (grantList || "group") + "; holders: " + holderList + ")"
+          : "effective access (source " + (cc.rawPrincipal || "unknown") + "; no granting group implied)";
+      path.appendChild(svgEl("title", null, cc.source + " -> " + cc.cap + " · " + sourceDesc));
+      edgeLayer.appendChild(path);
     });
 
     // 3. What-If Ghost Conduits (Into the Breach consequence preview!)
@@ -907,11 +1104,16 @@ kbd {
     // 4. Draw Principal Nodes (distinct shapes: circle=user, diamond=agent)
     DATA.principals.forEach(p => {
       const pt = pos[p.id];
+      const isSelected = state.selected === p.id;
+      const isAuditHit = auditHits.has(p.id) || (p.account && auditHits.has(p.account));
       const g = svgEl("g", {
-        class: "node-g" + (state.selected === p.id ? " selected" : "") +
+        class: "node-g" + (isSelected ? " selected" : "") +
                (p.account_status === "suspended" ? " suspended" : "") +
-               (auditEntry && (auditEntry.entity === p.id || auditEntry.entity === p.account) ? " audit-hit" : ""),
-        tabindex: "0", role: "button", "aria-label": p.label + " (" + p.visible_count + " visible rows)",
+               (isAuditHit ? " audit-hit" : ""),
+        "data-node-id": p.id,
+        tabindex: "0", role: "button",
+        "aria-pressed": isSelected ? "true" : "false",
+        "aria-label": p.label + " (" + p.visible_count + " visible rows)",
       });
       if (state.look === "atelier-ledger") {
         if (p.kind === "agent") {
@@ -931,7 +1133,7 @@ kbd {
         g.appendChild(svgEl("text", { x: pt.x - 90, y: pt.y + 11, class: "node-sub" },
           p.visible_count + " rows · " + p.capabilities.length + " caps · " + p.account_status));
       }
-      g.addEventListener("mouseenter", () => {
+      const showPrincipalHover = () => {
         const cols = Object.entries(p.columns).map(([k, v]) => k.replace(/^claim\./, "") + "=" + v).join(", ");
         showHover(p.label + " (" + p.id + ")", [
           "Account: " + (p.account || "none") + " [" + p.account_status + "]",
@@ -940,9 +1142,12 @@ kbd {
           "Groups: " + (p.groups.join(", ") || "none"),
           p.provenance.proposed_by ? ("Provenance: proposed=" + p.provenance.proposed_by + " decided=" + (p.provenance.decided_by || "pending")) : "Source: approved rights rows",
         ]);
-      });
+      };
+      g.addEventListener("mouseenter", showPrincipalHover);
+      g.addEventListener("focus", showPrincipalHover);
       g.addEventListener("mouseleave", hideHover);
-      g.addEventListener("click", () => {
+      g.addEventListener("blur", hideHover);
+      wireNodeActivation(g, () => {
         state.selected = state.selected === p.id ? null : p.id;
         state.simPrincipal = p.id;
         state.simActionKey = defaultActionFor(p.id);
@@ -958,9 +1163,13 @@ kbd {
       const pt = pos[gr.id];
       const members = DATA.role_admin[gr.id] || [];
       const pending = members.filter(m => m.state !== "approved").length;
+      const isSelected = state.selected === gr.id;
       const g = svgEl("g", {
-        class: "node-g" + (state.selected === gr.id ? " selected" : "") + (auditEntry && auditEntry.entity === gr.id ? " audit-hit" : ""),
-        tabindex: "0", role: "button", "aria-label": gr.label + " (" + members.length + " memberships)",
+        class: "node-g" + (isSelected ? " selected" : "") + (auditHits.has(gr.id) ? " audit-hit" : ""),
+        "data-node-id": gr.id,
+        tabindex: "0", role: "button",
+        "aria-pressed": isSelected ? "true" : "false",
+        "aria-label": gr.label + " (" + members.length + " memberships)",
       });
       if (state.look === "atelier-ledger") {
         const r = 24;
@@ -978,15 +1187,18 @@ kbd {
         g.appendChild(svgEl("text", { x: pt.x - 74, y: pt.y + 11, class: "node-sub" },
           members.length + " edges" + (pending ? " · " + pending + " pending" : " · all approved")));
       }
-      g.addEventListener("mouseenter", () => {
+      const showGroupHover = () => {
         showHover(gr.label + " (" + gr.id + ")", [
           "Memberships: " + members.length + " (" + pending + " pending)",
           "Members: " + (members.map(m => m.member.split(":")[1] + " [" + m.state + "]").join(", ") || "none"),
           "Governance: edge:* requires four-eyes set_rights",
         ]);
-      });
+      };
+      g.addEventListener("mouseenter", showGroupHover);
+      g.addEventListener("focus", showGroupHover);
       g.addEventListener("mouseleave", hideHover);
-      g.addEventListener("click", () => {
+      g.addEventListener("blur", hideHover);
+      wireNodeActivation(g, () => {
         state.selected = state.selected === gr.id ? null : gr.id;
         playSfx("click");
         toast("Focused group " + gr.label);
@@ -997,10 +1209,15 @@ kbd {
 
     // 6. Draw Capability Nodes (shield / badge)
     capsShown.forEach(cap => {
-      const pt = pos["cap:" + cap];
+      const capId = "cap:" + cap;
+      const pt = pos[capId];
+      const isSelected = state.selected === capId;
       const g = svgEl("g", {
-        class: "node-g" + (state.selected === "cap:" + cap ? " selected" : ""),
-        tabindex: "0", role: "button", "aria-label": cap,
+        class: "node-g" + (isSelected ? " selected" : "") + (auditHits.has(capId) ? " audit-hit" : ""),
+        "data-node-id": capId,
+        tabindex: "0", role: "button",
+        "aria-pressed": isSelected ? "true" : "false",
+        "aria-label": cap,
       });
       if (state.look === "atelier-ledger") {
         g.appendChild(svgEl("rect", { x: pt.x - 42, y: pt.y - 14, width: 84, height: 28, rx: 14, class: "node-shape" }));
@@ -1009,18 +1226,42 @@ kbd {
         g.appendChild(svgEl("rect", { x: pt.x - 98, y: pt.y - 14, width: 196, height: 28, rx: 14, class: "node-shape" }));
         g.appendChild(svgEl("text", { x: pt.x - 86, y: pt.y + 4, class: "node-sub" }, "⛨ " + cap.slice(0, 26)));
       }
-      g.addEventListener("mouseenter", () => {
-        const holders = DATA.principals.filter(p => p.capabilities.includes(cap)).map(p => p.id.split(":")[1]);
-        showHover("Capability: " + cap, ["Held by: " + (holders.join(", ") || "none")]);
-      });
+      const showCapHover = () => {
+        const lines = [];
+        DATA.principals.filter(p => p.capabilities.includes(cap)).forEach(p => {
+          const gs = (p.capability_grants && p.capability_grants[cap]) || [];
+          const who = p.id.split(":")[1];
+          if (!gs.length) {
+            lines.push(who + " (effective access; source unknown)");
+          } else {
+            const desc = gs.map(x => x.source_kind === "direct"
+              ? ("direct: " + x.grant)
+              : (x.source_kind === "group" ? ("via " + x.principal + ": " + x.grant) : ("source " + (x.principal || "unknown") + ": " + x.grant))
+            ).join(", ");
+            lines.push(who + " (" + desc + ")");
+          }
+        });
+        showHover("Capability: " + cap, lines.length ? lines : ["Held by: none"]);
+      };
+      g.addEventListener("mouseenter", showCapHover);
+      g.addEventListener("focus", showCapHover);
       g.addEventListener("mouseleave", hideHover);
-      g.addEventListener("click", () => {
-        state.selected = state.selected === "cap:" + cap ? null : "cap:" + cap;
+      g.addEventListener("blur", hideHover);
+      wireNodeActivation(g, () => {
+        state.selected = state.selected === capId ? null : capId;
         playSfx("click");
+        toast("Focused capability " + cap);
         renderAll();
       });
       nodeLayer.appendChild(g);
     });
+
+    if (restoreFocusId) {
+      const target = Array.from(nodeLayer.children).find(n => n.getAttribute && n.getAttribute("data-node-id") === restoreFocusId);
+      if (target && typeof target.focus === "function") {
+        try { target.focus({ preventScroll: true }); } catch (_e) { target.focus(); }
+      }
+    }
   }
 
   // ---------------- Right Drawer Views (Role Admin, What-If Lab, Rights Audit) ----------------
@@ -1134,28 +1375,61 @@ kbd {
     } else if (state.mode === "audit") {
       const changes = DATA.rights_audit.changes || [];
       title.textContent = "Rights Audit";
-      badge.textContent = (state.auditIndex + 1) + " / " + changes.length;
 
       const scrub = el("div", { class: "card" });
       const head = el("div", { class: "card-head" });
       head.appendChild(el("span", null, "Time-Travel Scrubber"));
-      const playBtn = el("button", { class: "hud-btn", type: "button" }, state.auditPlaying ? "Pause" : "Play");
+      const playBtn = el("button", { class: "hud-btn", id: "audit-play-btn", type: "button" }, state.auditPlaying ? "Pause" : "Play");
       playBtn.addEventListener("click", toggleAuditPlay);
       head.appendChild(playBtn);
       scrub.appendChild(head);
 
-      const range = el("input", { type: "range", min: "0", max: String(Math.max(0, changes.length - 1)), value: String(state.auditIndex) });
+      const range = el("input", {
+        id: "audit-range",
+        type: "range",
+        min: "0",
+        max: String(Math.max(0, changes.length - 1)),
+        value: String(state.auditIndex),
+        "aria-label": "Audit timeline position",
+      });
       range.addEventListener("input", () => {
         state.auditIndex = Number(range.value);
+        updateAuditReadout(changes);
         renderGraph();
         renderAuditSlice(changes);
       });
       scrub.appendChild(range);
+      scrub.appendChild(el("div", { id: "audit-active-meta", class: "hover-kv", style: "margin-top:6px" }));
       body.appendChild(scrub);
 
       const listWrap = el("div", { id: "audit-list", style: "display:flex;flex-direction:column;gap:6px" });
       body.appendChild(listWrap);
+      updateAuditReadout(changes);
       renderAuditSlice(changes);
+    }
+  }
+
+  function updateAuditReadout(changes) {
+    const badge = document.getElementById("drawer-badge");
+    if (badge && state.mode === "audit") {
+      badge.textContent = changes.length ? ((state.auditIndex + 1) + " / " + changes.length) : "0 / 0";
+    }
+    const ch = changes[state.auditIndex];
+    const range = document.getElementById("audit-range");
+    if (range) {
+      if (range.value !== String(state.auditIndex)) range.value = String(state.auditIndex);
+      range.setAttribute("aria-valuetext", ch
+        ? ((state.auditIndex + 1) + " of " + changes.length + ": " + ch.entity + " " + ch.attr)
+        : "0 of 0");
+    }
+    const meta = document.getElementById("audit-active-meta");
+    if (meta) {
+      if (!ch) {
+        meta.textContent = "No audit entries";
+      } else {
+        const targets = (DATA.audit_targets && DATA.audit_targets[ch.entity]) || [];
+        meta.textContent = ch.when + " · " + ch.entity + (targets.length ? (" -> " + targets.join(", ")) : " (policy setting)");
+      }
     }
   }
 
@@ -1173,31 +1447,43 @@ kbd {
       row.appendChild(el("div", { style: "color:var(--ink-muted)" }, "proposed=" + ch.proposed_by + " · decided=" + (ch.decided_by || "pending")));
       row.addEventListener("click", () => {
         state.auditIndex = realIdx;
-        state.selected = ch.entity;
+        state.selected = null;
         playSfx("click");
-        renderAll();
+        updateAuditReadout(changes);
+        renderGraph();
+        renderAuditSlice(changes);
       });
       wrap.appendChild(row);
     });
   }
 
   function toggleAuditPlay() {
+    const changes = DATA.rights_audit.changes || [];
     state.auditPlaying = !state.auditPlaying;
     clearInterval(state.auditTimer);
     if (state.auditPlaying) {
-      if (state.auditIndex >= (DATA.rights_audit.changes || []).length - 1) state.auditIndex = 0;
+      if (state.auditIndex >= changes.length - 1) state.auditIndex = 0;
       state.auditTimer = setInterval(() => {
-        if (state.auditIndex < (DATA.rights_audit.changes || []).length - 1) {
+        if (state.auditIndex < changes.length - 1) {
           state.auditIndex++;
-          renderAll();
+          if (state.mode === "audit" && document.getElementById("audit-range")) {
+            updateAuditReadout(changes);
+            renderGraph();
+            renderAuditSlice(changes);
+          } else {
+            renderAll();
+          }
         } else {
           state.auditPlaying = false;
           clearInterval(state.auditTimer);
-          renderDrawer();
+          const btn = document.getElementById("audit-play-btn");
+          if (btn) btn.textContent = "Play";
         }
       }, 450);
     }
-    renderDrawer();
+    const btn = document.getElementById("audit-play-btn");
+    if (btn && state.mode === "audit") btn.textContent = state.auditPlaying ? "Pause" : "Play";
+    else renderDrawer();
   }
 
   function renderAll() {
@@ -1259,7 +1545,8 @@ kbd {
   });
 
   window.addEventListener("keydown", (ev) => {
-    if (ev.target && (ev.target.tagName === "SELECT" || ev.target.tagName === "INPUT")) return;
+    const tgt = ev.target;
+    if (tgt && (tgt.tagName === "SELECT" || tgt.tagName === "INPUT")) return;
     if (ev.key === "1") { state.mode = "roles"; state.collapsed = false; playSfx("switch"); renderAll(); }
     else if (ev.key === "2") { state.mode = "whatif"; state.collapsed = false; playSfx("switch"); renderAll(); }
     else if (ev.key === "3") { state.mode = "audit"; state.collapsed = false; playSfx("switch"); renderAll(); }
@@ -1267,7 +1554,18 @@ kbd {
     else if (ev.key === "m" || ev.key === "M") { document.getElementById("btn-mute").click(); }
     else if (ev.key === "?") { kbdModal.classList.toggle("open"); }
     else if (ev.key === "Escape") { kbdModal.classList.remove("open"); document.getElementById("btn-reset").click(); }
-    else if (ev.key === " " && state.mode === "audit") { ev.preventDefault(); toggleAuditPlay(); }
+    else if ((ev.key === " " || ev.key === "Spacebar") && state.mode === "audit") {
+      const isInteractiveBtn = Boolean(
+        tgt && (
+          tgt.tagName === "BUTTON"
+          || (tgt.getAttribute && tgt.getAttribute("role") === "button")
+          || (tgt.closest && tgt.closest('button,[role="button"]'))
+        )
+      );
+      if (isInteractiveBtn) return;
+      ev.preventDefault();
+      toggleAuditPlay();
+    }
   });
 
   renderAll();

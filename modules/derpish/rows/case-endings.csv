@@ -1,0 +1,6 @@
+file,ending,hold
+a.É,é,needs Unicode case folding
+b.İ,i̇,needs Unicode case folding
+c.Σ,σ,needs Unicode case folding
+résumé.PDF,pdf,
+README,,

@@ -28,6 +28,7 @@ Limits (stated, not hidden): one fact kind per aggregate (ratios stitch two); jo
 chains, and a second route is refused; operator filters on S0; generated tables are rebuilt whole, for one audience;
 no small-count suppression; integrity level 'exact' only; SQLite only.
 """
+from copy import deepcopy
 import json
 import re
 
@@ -1688,6 +1689,8 @@ def definition_revision(conn):
 
 
 def _finish(conn, out, record):
+    # Callers reuse query builders. Keep the original operands with this answer, out of shared logs.
+    out["request"] = deepcopy(out["request"])
     j = Joints(conn, "query", record)
     j.steps = out["steps"]
     j.finish(out, out["status"], _versions(conn, out["request"].get("known_at"), out["request"].get("audience", "internal")))

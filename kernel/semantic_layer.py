@@ -401,7 +401,7 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
     conn.execute("DROP TABLE IF EXISTS sr_" + name)
     conn.execute("CREATE TABLE sr_%s (%s, m_decimal TEXT)" % (name, ", ".join('"%s"' % d for d in dims)))
     conn.executemany("INSERT INTO sr_%s VALUES (%s)" % (name, ",".join("?" * (len(dims) + 1))),
-                     [tuple(r[d] for d in dims) + (str(r[measure]) if r[measure] is not None else None,) for r in res["rows"]])
+                     [tuple(_dimension_key(r[d]) for d in dims) + (str(r[measure]) if r[measure] is not None else None,) for r in res["rows"]])
     return rev
 
 
@@ -661,17 +661,43 @@ def _answer_filter(f, row):
     return op, values, numeric
 
 
+# Status keys are SQLite blobs. Recorded values stay text, even if spelled like
+# a status. Escape reserved labels and leading backslashes only at the API edge.
+_DIM_STATES = ("(held)", "(not recorded)", "(none on anchor date)")
+
+
+def _dimension_label(value):
+    if isinstance(value, bytes):
+        return _DIM_STATES[value[0] - 1]
+    if isinstance(value, str) and (value in _DIM_STATES or value.startswith("\\")):
+        return "\\" + value
+    return value
+
+
+def _dimension_key(label):
+    """Restore the SQLite grouping key from a public label, including for materialized rollups."""
+    if label in _DIM_STATES:
+        return bytes([_DIM_STATES.index(label) + 1])
+    if isinstance(label, str) and label.startswith("\\") and (label[1:] in _DIM_STATES or label[1:].startswith("\\")):
+        return label[1:]
+    return label
+
+
 def _predicate(column, i, spec, args):
     op, values, numeric = spec
     params = []
     for j, value in enumerate(values):
         key = "f%d_%d" % (i, j)
-        args[key] = value
-        params.append(":" + key)
+        value = _dimension_key(value)
+        if isinstance(value, bytes):
+            params.append("X'%s'" % value.hex())
+        else:
+            args[key] = value
+            params.append(":" + key)
     if numeric or op not in ("=", "in"):
         # Display labels have no calendar position and must never cast to zero.
         operand = "CAST(%s AS NUMERIC)" % column if numeric else column
-        column = "CASE WHEN %s NOT LIKE '(%%' THEN %s END" % (column, operand)
+        column = "CASE WHEN typeof(%s) <> 'blob' AND %s NOT LIKE '(%%' THEN %s END" % (column, column, operand)
     rhs = ("(" + ", ".join(params) + ")" if op == "in" else " AND ".join(params))
     return "%s %s %s" % (column, op, rhs)
 
@@ -1421,6 +1447,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     cur = conn.execute(sql, args)
     names_out = [d[0] for d in cur.description]
     raw_rows = [dict(zip(names_out, r)) for r in cur.fetchall()]
+    for row in raw_rows:
+        for dim in req["dimensions"]:
+            row[dim] = _dimension_label(row[dim])
     if pct_measures:
         from decimal import InvalidOperation
         try:
@@ -1630,9 +1659,9 @@ def _dim_expr(f, raw, entity_expr, elsewhere=None):
     e = transform_sql(f, raw)
     if raw.startswith("(CASE WHEN"):
         e = raw if t == "none" else e
-    other = " WHEN EXISTS (%s) THEN '(none on anchor date)'" % elsewhere if elsewhere else ""
+    other = " WHEN EXISTS (%s) THEN X'03'" % elsewhere if elsewhere else ""
     return ("COALESCE(%s, CASE WHEN EXISTS (SELECT 1 FROM holds h WHERE h.entity = %s AND h.attr = '%s' AND h.held_at <= :k"
-            " AND (h.released_at IS NULL OR h.released_at > :k)) THEN '(held)'%s ELSE '(not recorded)' END)" % (e, entity_expr, f["source_attr"], other))
+            " AND (h.released_at IS NULL OR h.released_at > :k)) THEN X'01'%s ELSE X'02' END)" % (e, entity_expr, f["source_attr"], other))
 
 
 def _compile(conn, s, req, fields, joins, known_at):
@@ -1641,8 +1670,8 @@ def _compile(conn, s, req, fields, joins, known_at):
     dims, meas = req["dimensions"], req["measures"]
     if s["form"] == "rollup":
         sel = ['"%s" AS "%s"' % (d, d) for d in dims] + ['decimal_sum(m_decimal) AS "%s"' % meas[0]]
-        where = ['"%s" = :f%d' % (f, i) for i, f in enumerate(req["filters"])]
-        args.update({"f%d" % i: v for i, v in enumerate(req["filters"].values())})
+        where = [_predicate('"%s"' % f, i, req["_predicates"][i], args)
+                 for i, f in enumerate(req["filters"])]
         sql = "SELECT %s FROM %s%s%s ORDER BY %s" % (", ".join(sel), s["sql_object"], " WHERE " + " AND ".join(where) if where else "",
                                                     " GROUP BY " + ", ".join('"%s"' % d for d in dims) if dims else "",
                                                     ", ".join('"%s"' % d for d in dims) or "1")

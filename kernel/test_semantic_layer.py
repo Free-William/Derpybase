@@ -689,6 +689,8 @@ def t30_m3_filters():
     ], "2099-02-01T00:00:00Z", origin="observed")
     check("missing date remains selectable", sl.plan(conn, dict(Q, filters={"service_month": "(not recorded)"},
           force_surface="surface:tall"))["rows"] == [{"service_month": "(not recorded)", "claim_form": "PROF", "paid_amount": 777.0}])
+    check("missing date has no position above a month", ask("service_month", ">", months[1])["rows"] ==
+          [x for x in ref if x["service_month"] > months[1]])
     check("missing date excluded from groups", ask("service_month", "<", months[1])["rows"] ==
           [x for x in ref if x["service_month"] < months[1]])
     check("missing date excluded from total", ask("service_month", "<=", months[1], dimensions=[])["rows"] == before)
@@ -1043,6 +1045,49 @@ def t34_m8_semi_additive():
     # 8. Field page and export_model reflect period_rule
     check("field_page shows period_rule", "period rule | last" in sl.field_page(conn, "bal_last"))
     check("export_model lists semi_additive_rules", sl.export_model(conn, at)["operators"]["semi_additive_rules"] == ["last", "first", "avg"])
+
+
+def t78_rollup_states():
+    conn, _ = fresh()
+    facts = []
+    for i, form in enumerate([None, "INVALID", "PROF"]):
+        attrs = dict(hw_claim_id="STATE%d" % i, service_from="2040-02-01", paid_delta=str(10 * (i + 1)))
+        if form is not None:
+            attrs["claim_form"] = form
+        facts.extend(("hwclm:STATE%d#1" % i, k, v) for k, v in attrs.items())
+    sl.admit_rows(conn, "states", facts, "2099-01-01T00:00:00Z", origin="observed")
+    sl.build_surfaces(conn, "hwclm", ["member", "provider", "practice"],
+                      ("by_state", "paid_amount", Q["dimensions"]), "2099-01-02T00:00:00Z")
+    q = dict(Q, filters={"service_month": "2040-02"})
+    cases = [q] + [dict(q, filters=dict(q["filters"], claim_form=v)) for v in ("(held)", "(not recorded)")]
+    check("rollup preserves dimension states and order", not sl.witness(
+        conn, "surface:by_state", cases, "2099-01-03T00:00:00Z"))
+    for case, amount in zip(cases[1:], [20, 10]):
+        result = sl.plan(conn, dict(case, force_surface="surface:by_state"))
+        check("rollup selects " + case["filters"]["claim_form"],
+              [r["paid_amount"] for r in result.get("rows", [])] == [amount])
+
+
+def t78_dimension_states():
+    conn, _ = fresh()
+    facts = []
+    for i, plan in enumerate([None, "(not recorded)", "(held)", r"\(held)", "BLUE"]):
+        member = "member:LABEL%d" % i
+        facts.append((member, "sex", "F"))
+        if plan is not None:
+            facts.append((member, "plan_code", plan))
+        attrs = dict(member_key=member, hw_claim_id="LABEL%d" % i, service_from="2040-02-01",
+                     paid_delta=str(10 * (i + 1)), claim_form="PROF")
+        facts.extend(("hwclm:LABEL%d#1" % i, k, v) for k, v in attrs.items())
+    sl.admit_rows(conn, "labels", facts, "2099-01-01T00:00:00Z", origin="observed")
+    q = dict(measures=["paid_amount"], dimensions=["plan_code"], force_surface="surface:tall",
+             filters={"service_year": "2040"})
+    expected = {"(not recorded)": 10, r"\(not recorded)": 20, r"\(held)": 30, r"\\(held)": 40, "BLUE": 50}
+    rows = sl.plan(conn, q)["rows"]
+    check("state and recorded labels group separately", {r["plan_code"]: r["paid_amount"] for r in rows} == expected)
+    for label, amount in list(expected.items()) + [("(held)", None)]:
+        got = sl.plan(conn, dict(q, filters=dict(q["filters"], plan_code=label)))["rows"]
+        check("select back " + label, got == ([] if amount is None else [{"plan_code": label, "paid_amount": amount}]))
 
 
 def t32_m9_nested():

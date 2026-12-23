@@ -657,13 +657,29 @@ def _answer_filter(f, row):
     return op, values, numeric
 
 
+# Status keys are SQLite blobs. Recorded values stay text, even if spelled like
+# a status. Escape reserved labels and leading backslashes only at the API edge.
+_DIM_STATES = ("(held)", "(not recorded)", "(none on anchor date)")
+
+
+def _dimension_label(value):
+    if isinstance(value, bytes):
+        return value.decode("ascii")
+    if isinstance(value, str) and (value in _DIM_STATES or value.startswith("\\")):
+        return "\\" + value
+    return value
+
+
 def _predicate(column, i, spec, args):
     op, values, numeric = spec
     params = []
     for j, value in enumerate(values):
         key = "f%d_%d" % (i, j)
+        state = value in _DIM_STATES
+        if isinstance(value, str) and value.startswith("\\") and (value[1:] in _DIM_STATES or value[1:].startswith("\\")):
+            value = value[1:]
         args[key] = value
-        params.append(":" + key)
+        params.append("CAST(:" + key + " AS BLOB)" if state else ":" + key)
     if numeric or op not in ("=", "in"):
         # Display labels have no calendar position and must never cast to zero.
         operand = "CAST(%s AS NUMERIC)" % column if numeric else column
@@ -1374,6 +1390,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     cur = conn.execute(sql, args)
     names_out = [d[0] for d in cur.description]
     raw_rows = [dict(zip(names_out, r)) for r in cur.fetchall()]
+    for row in raw_rows:
+        for dim in req["dimensions"]:
+            row[dim] = _dimension_label(row[dim])
     if pct_measures:
         from decimal import InvalidOperation
         try:
@@ -1576,8 +1595,8 @@ def _dim_expr(f, raw, entity_expr, elsewhere=None):
     if raw.startswith("(CASE WHEN"):
         e = raw if t == "none" else e
     other = " WHEN EXISTS (%s) THEN '(none on anchor date)'" % elsewhere if elsewhere else ""
-    return ("COALESCE(%s, CASE WHEN EXISTS (SELECT 1 FROM holds h WHERE h.entity = %s AND h.attr = '%s' AND h.held_at <= :k"
-            " AND (h.released_at IS NULL OR h.released_at > :k)) THEN '(held)'%s ELSE '(not recorded)' END)" % (e, entity_expr, f["source_attr"], other))
+    return ("COALESCE(%s, CAST(CASE WHEN EXISTS (SELECT 1 FROM holds h WHERE h.entity = %s AND h.attr = '%s' AND h.held_at <= :k"
+            " AND (h.released_at IS NULL OR h.released_at > :k)) THEN '(held)'%s ELSE '(not recorded)' END AS BLOB))" % (e, entity_expr, f["source_attr"], other))
 
 
 def _compile(conn, s, req, fields, joins, known_at):

@@ -1022,6 +1022,28 @@ def t34_m8_semi_additive():
     check("export_model lists semi_additive_rules", sl.export_model(conn, at)["operators"]["semi_additive_rules"] == ["last", "first", "avg"])
 
 
+def t78_dimension_states():
+    conn, _ = fresh()
+    facts = []
+    for i, plan in enumerate([None, "(not recorded)", "(held)", r"\(held)", "BLUE"]):
+        member = "member:LABEL%d" % i
+        facts.append((member, "sex", "F"))
+        if plan is not None:
+            facts.append((member, "plan_code", plan))
+        attrs = dict(member_key=member, hw_claim_id="LABEL%d" % i, service_from="2040-02-01",
+                     paid_delta=str(10 * (i + 1)), claim_form="PROF")
+        facts.extend(("hwclm:LABEL%d#1" % i, k, v) for k, v in attrs.items())
+    sl.admit_rows(conn, "labels", facts, "2099-01-01T00:00:00Z", origin="observed")
+    q = dict(measures=["paid_amount"], dimensions=["plan_code"], force_surface="surface:tall",
+             filters={"service_year": "2040"})
+    expected = {"(not recorded)": 10, r"\(not recorded)": 20, r"\(held)": 30, r"\\(held)": 40, "BLUE": 50}
+    rows = sl.plan(conn, q)["rows"]
+    check("state and recorded labels group separately", {r["plan_code"]: r["paid_amount"] for r in rows} == expected)
+    for label, amount in list(expected.items()) + [("(held)", None)]:
+        got = sl.plan(conn, dict(q, filters=dict(q["filters"], plan_code=label)))["rows"]
+        check("select back " + label, got == ([] if amount is None else [{"plan_code": label, "paid_amount": amount}]))
+
+
 def t32_m9_nested():
     conn, _ = fresh()
     q = dict(Q, nested={"grain": ["bill_kind"], "aggregation": "avg"})

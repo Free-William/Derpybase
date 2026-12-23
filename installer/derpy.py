@@ -962,10 +962,32 @@ class Home(http.server.BaseHTTPRequestHandler):
         return host in ("127.0.0.1:%d" % self.port, "localhost:%d" % self.port)
 
     def _authed(self, q):
+        if not self.token:
+            return False
         cookie = self.headers.get("Cookie") or ""
         m = re.search(r"(?:^|;\s*)derpy_t=([A-Za-z0-9_-]+)", cookie)
-        given = (m.group(1) if m else "") or self.headers.get("X-Derpy-Token", "") or q.get("t", [""])[0]
-        return secrets.compare_digest(given, self.token)
+        candidates = (self.headers.get("X-Derpy-Token", ""), q.get("t", [""])[0], m.group(1) if m else "")
+        return any(c and secrets.compare_digest(c, self.token) for c in candidates)
+
+    def _post_authed(self):
+        return bool(self.token) and secrets.compare_digest(self.headers.get("X-Derpy-Token", ""), self.token)
+
+    def _content_length(self):
+        raw = self.headers.get("Content-Length")
+        if raw is None or raw == "":
+            return 0
+        s = raw.strip()
+        if not re.fullmatch(r"[0-9]+", s):
+            return None
+        return int(s)
+
+    def _drain_body(self, limit=64 * 1024):
+        n = self._content_length()
+        if n and 0 < n <= limit:
+            try:
+                self.rfile.read(n)
+            except OSError:
+                pass
 
     def _send(self, code, body, ctype="application/json", extra=None):
         if isinstance(body, (dict, list)):
@@ -977,6 +999,7 @@ class Home(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
         for k, v in (extra or {}).items():
             self.send_header(k, v)
         self.end_headers()
@@ -999,13 +1022,14 @@ class Home(http.server.BaseHTTPRequestHandler):
                  ".twb": "application/xml", ".xlsx": "application/octet-stream"}.get(p.suffix.lower(),
                                                                                   "application/octet-stream")
         extra = {}
+        fname = re.sub(r'["\\\r\n]', "_", p.name)
         if root == WORK and p.suffix.lower() in (".html", ".htm", ".svg", ".xml", ".js", ".xhtml"):
             # Files in the workspace may have come from anywhere: never run them on Home's origin.
             ctype = "text/plain; charset=utf-8"
             extra["Content-Security-Policy"] = "sandbox"
-            extra["Content-Disposition"] = 'attachment; filename="%s"' % p.name
+            extra["Content-Disposition"] = 'attachment; filename="%s"' % fname
         elif ctype == "application/octet-stream" or p.suffix.lower() in (".twb", ".csv", ".db"):
-            extra["Content-Disposition"] = 'attachment; filename="%s"' % p.name
+            extra["Content-Disposition"] = 'attachment; filename="%s"' % fname
         return self._send(200, p.read_bytes(), ctype, extra)
 
     def do_HEAD(self):
@@ -1048,12 +1072,18 @@ class Home(http.server.BaseHTTPRequestHandler):
         if u.path.startswith("/work/"):
             return self._file(WORK, u.path[len("/work/"):])
         if u.path == "/api/status":
-            return self._send(200, status())
+            return self._send(200, status(lan_view=getattr(self, "lan_view", False)))
         if u.path.startswith("/api/jobs/"):
             job = Job.jobs.get(u.path.rsplit("/", 1)[-1])
             if not job:
                 return self._send(404, {"error": "no such job"})
-            return self._send(200, job.view(int(q.get("since", ["0"])[0])))
+            try:
+                since = int(q.get("since", ["0"])[0])
+            except ValueError:
+                return self._send(400, {"error": "bad since"})
+            if since < 0:
+                return self._send(400, {"error": "bad since"})
+            return self._send(200, job.view(since))
         if u.path.startswith("/api/plan/"):
             try:
                 return self._send(200, read_plan(urllib.parse.unquote(u.path[len("/api/plan/"):])))
@@ -1063,11 +1093,14 @@ class Home(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         if not self._host_ok():
+            self._drain_body()
             return self._send(421, {"error": "wrong host"})
         u = urllib.parse.urlsplit(self.path)
+        n = self._content_length()
+        if n is None:
+            return self._send(400, {"error": "bad Content-Length"})
         # POSTs need the header too: a cookie alone could ride along on a cross-site form.
-        n = int(self.headers.get("Content-Length") or 0)
-        if not secrets.compare_digest(self.headers.get("X-Derpy-Token", ""), self.token):
+        if not self._post_authed():
             # Read a small refused body before answering: on Windows, closing a socket with unread bytes sends a
             # reset, and the caller sees ConnectionAbortedError instead of the 401 (seen in CI on 2026-12-16).
             if 0 < n <= 64 * 1024:
@@ -1082,7 +1115,7 @@ class Home(http.server.BaseHTTPRequestHandler):
             return self._send(400, {"error": str(e)})
 
 
-def status():
+def status(lan_view=False):
     cfg = load_config()
     plans = []
     for d in sorted((WORK / "intake").glob("*/mapping.csv"), key=lambda p: p.stat().st_mtime, reverse=True):
@@ -1112,7 +1145,8 @@ def status():
             "formats": {k: {"label": v[0], "ready": not v[2] or has_module(v[2])} for k, v in FORMATS.items()},
             "first_run": not cfg.get("home_seen"), "samples": samples(), "badges": sorted(cfg.get("badges") or []),
             "studio": {"available": STUDIO_GEN.exists(), "built": STUDIO_OUT.exists()},
-            "agents": home_agents(cfg)}
+            "lan_view": bool(lan_view),
+            "agents": [] if lan_view else home_agents(cfg)}
 
 
 def home_agents(cfg):
@@ -1131,8 +1165,12 @@ def samples():
 
 
 def post(path, raw, headers):
-    body = json.loads(raw.decode("utf-8") or "{}") if headers.get("Content-Type", "").startswith(
-        "application/json") else {}
+    if headers.get("Content-Type", "").startswith("application/json"):
+        body = json.loads(raw.decode("utf-8") or "{}")
+        if not isinstance(body, dict):
+            raise ValueError("expected a JSON object")
+    else:
+        body = {}
     if path == "/api/seen":
         cfg = load_config()
         cfg["home_seen"] = True
@@ -1162,7 +1200,9 @@ def post(path, raw, headers):
             raise ValueError("no file %r in drop-files-here" % name)
         return start_plan(src)
     if path == "/api/approve":
-        name = body["name"]
+        name = body.get("name")
+        if not isinstance(name, str) or not name:
+            raise ValueError("missing plan name")
         steps = approve_steps(name, body.get("approvals") or []) + (load_steps(name) if body.get("load") else [])
         if not steps:
             raise ValueError("pick at least one column")
@@ -1275,16 +1315,91 @@ class ShareHome(Home):
     PC's address only, and never the paths share-rows.csv denies. Everything else is Home, unchanged."""
     allowed = ""
     bind = ""
+    lan_view = True
+    _fails = {}
+    _lock = threading.Lock()
+
+    def _client_ip(self):
+        return share_mod().canonical_ip(self.client_address[0])
 
     def _host_ok(self):
-        return (self.headers.get("Host") or "").lower() == "%s:%d" % (self.bind, self.port)
+        try:
+            want = share_mod().host_header(self.bind, self.port).lower()
+        except ValueError:
+            return False
+        return (self.headers.get("Host") or "").lower() == want
+
+    def _retry_after(self, ip):
+        now = time.monotonic()
+        with ShareHome._lock:
+            rec = ShareHome._fails.get(ip)
+            if not rec:
+                return 0
+            count, until = rec
+            if until > now:
+                return max(1, int(until - now) + 1)
+            if until:
+                ShareHome._fails.pop(ip, None)
+            return 0
+
+    def _record_fail(self):
+        ip = self._client_ip()
+        if not ip:
+            return
+        sh = share_mod()
+        limit = int(sh.setting("max_bad_tokens"))
+        lockout = int(sh.setting("lockout_seconds"))
+        now = time.monotonic()
+        with ShareHome._lock:
+            if len(ShareHome._fails) > 256:
+                ShareHome._fails = {k: v for k, v in ShareHome._fails.items() if v[1] > now}
+            count, until = ShareHome._fails.get(ip, (0, 0.0))
+            if until and until <= now:
+                count, until = 0, 0.0
+            count += 1
+            if count >= limit:
+                until = now + lockout
+            ShareHome._fails[ip] = (count, until)
+
+    def _clear_fail(self):
+        ip = self._client_ip()
+        if ip:
+            with ShareHome._lock:
+                ShareHome._fails.pop(ip, None)
+
+    def _authed(self, q):
+        ok_ = Home._authed(self, q)
+        if ok_:
+            self._clear_fail()
+        else:
+            self._record_fail()
+        return ok_
+
+    def _post_authed(self):
+        ok_ = Home._post_authed(self)
+        if ok_:
+            self._clear_fail()
+        else:
+            self._record_fail()
+        return ok_
 
     def _gate(self):
-        if self.client_address[0] != self.allowed:
+        sh = share_mod()
+        client_ip = self._client_ip()
+        allowed_ip = sh.canonical_ip(self.allowed)
+        if not client_ip or not allowed_ip or client_ip != allowed_ip:
+            self._drain_body()
             self._send(403, {"error": "this computer's LAN view is only for one other computer"})
             return False
-        if share_mod().is_denied(urllib.parse.urlsplit(self.path).path):
+        if sh.is_denied(urllib.parse.urlsplit(self.path).path):
+            self._drain_body()
             self._send(403, {"error": "that is only for the person at this computer"})
+            return False
+        retry = self._retry_after(client_ip)
+        if retry:
+            self._drain_body()
+            self._send(429, {"error": "too many wrong pairing codes; wait a minute"},
+                       extra={"Retry-After": str(retry)})
             return False
         return True
 
@@ -1297,19 +1412,35 @@ class ShareHome(Home):
             Home.do_POST(self)
 
 
-def start_share(cfg, server_cls):
+def start_share(cfg, server_cls, allow_loopback=False):
     """Start the LAN view beside Home when `derpy share on` switched it on; returns its address or ''."""
-    sh = cfg.get("share")
-    if not sh:
+    raw = cfg.get("share")
+    if not raw:
+        return ""
+    sh_mod = share_mod()
+    try:
+        sh = sh_mod.validate_share(raw, home_token=cfg.get("home_token") or "", allow_loopback=allow_loopback)
+    except ValueError as e:
+        ShareHome.token = ShareHome.bind = ShareHome.allowed = ""
+        ShareHome.port = 0
+        note("the LAN view stayed off because its saved settings aren't safe (%s)" % e)
         return ""
     ShareHome.token, ShareHome.port, ShareHome.bind, ShareHome.allowed = sh["token"], sh["port"], sh["bind"], sh["for"]
+    with ShareHome._lock:
+        ShareHome._fails.clear()
+    cls = server_cls
+    if ":" in sh["bind"] and getattr(server_cls, "address_family", socket.AF_INET) != socket.AF_INET6:
+        class _V6Server(server_cls):
+            address_family = socket.AF_INET6
+        cls = _V6Server
     try:
-        lan = server_cls((sh["bind"], sh["port"]), ShareHome)
+        lan = cls((sh["bind"], sh["port"]), ShareHome)
     except OSError as e:
-        note("the LAN view couldn't start on %s:%d (%s): Home still runs here" % (sh["bind"], sh["port"], e))
+        note("the LAN view couldn't start on %s (%s): Home still runs here" % (
+            sh_mod.host_header(sh["bind"], sh["port"]), e))
         return ""
     threading.Thread(target=lan.serve_forever, daemon=True).start()
-    return "%s:%d for %s" % (sh["bind"], sh["port"], sh["for"])
+    return "%s for %s" % (sh_mod.host_header(sh["bind"], sh["port"]), sh["for"])
 
 
 def restart_home_if_running():
@@ -2092,17 +2223,40 @@ def share_cli(cfg, link, argv):
     sh = share_mod()
     what = argv[0] if argv else "status"
     if what == "on":
-        target = argv[argv.index("--for") + 1] if "--for" in argv and argv.index("--for") + 1 < len(argv) else ""
+        if under_an_agent():
+            raise SystemExit("opening the LAN view is a person's yes: run derpy share on in your own terminal")
+        target = ""
+        if "--for" in argv:
+            i = argv.index("--for")
+            if i + 1 >= len(argv) or argv[i + 1].startswith("-"):
+                raise SystemExit("derpy share on --for BOX|ADDRESS   (the front PC: its box name on the link, or its address)")
+            target = argv[i + 1]
+        if not target and cfg.get("link_path"):
+            fronts = link.front_boxes(cfg)
+            if len(fronts) == 1:
+                target = fronts[0]
+                note("using the one front PC on the link: box:%s" % target)
+            elif len(fronts) > 1:
+                raise SystemExit("derpy share on --for BOX   (more than one front PC is linked: %s)" % ", ".join(fronts))
         if not target:
             raise SystemExit("derpy share on --for BOX|ADDRESS   (the front PC: its box name on the link, or its address)")
-        addr = target if sh.home_net(target) else link.box_address(cfg, link.slug(target.replace("box:", "")))
-        if not addr:
-            raise SystemExit("box:%s hasn't told the link its address yet: run derpy front on it (or give its "
-                             "address: ipconfig there shows the IPv4 Address)" % target)
+        if sh.is_ip(target):
+            addr = target
+        else:
+            if not cfg.get("link_path"):
+                raise SystemExit("This computer isn't linked yet: give the front PC's home-network address "
+                                 "(derpy share on --for 192.168.x.x) or run derpy connect first.")
+            bname = link.slug(target.replace("box:", ""))
+            if bname == cfg.get("link_name"):
+                raise SystemExit("box:%s is this computer: Derpy Home is already on 127.0.0.1 here" % bname)
+            addr = link.box_address(cfg, bname)
+            if not addr:
+                raise SystemExit("box:%s hasn't told the link its address yet: run derpy front on it (or give its "
+                                 "address: ipconfig there shows the IPv4 Address)" % target)
         share = sh.plan(addr)
-        old = cfg.get("share")
-        if old:
-            sh.apply_firewall(old, on=False)
+        home_tok = cfg.get("home_token") or ""
+        while home_tok and secrets.compare_digest(share["token"], home_tok):
+            share["token"] = secrets.token_urlsafe(24)
         cfg["share"] = share
         save_config(cfg)
         say("{b}The LAN view: what this opens{x}")
@@ -2116,14 +2270,14 @@ def share_cli(cfg, link, argv):
             note("Until then Windows keeps the front PC out (nothing else changes). derpy share off undoes it all.")
         elif cmds:
             ok("firewall rule %r: TCP %d from %s only, Private networks only" % (sh.setting("firewall_rule"),
-                                                                                  share["port"], addr))
+                                                                                  share["port"], share["for"]))
         if cfg.get("link_path"):
             link.share_announce(cfg, HOME, sh.offer_body(share, cfg["link_name"]))
             ok("told the link, so the front PC can open it with: derpy view %s" % cfg["link_name"])
         else:
             note("on the front PC, open %s" % sh.url(share))
         if restart_home_if_running():
-            ok("Derpy Home restarted with the LAN view on %s:%d" % (share["bind"], share["port"]))
+            ok("Derpy Home restarted with the LAN view on %s" % sh.host_header(share["bind"], share["port"]))
         else:
             note("start Derpy Home (derpy start) and the LAN view comes up with it")
         return 0
@@ -2142,9 +2296,9 @@ def share_cli(cfg, link, argv):
         return 0
     cur = cfg.get("share")
     if not cur:
-        say("  The LAN view is off: Derpy Home listens on 127.0.0.1 only. derpy share on --for BOX switches it on.")
+        say("  The LAN view is off: Derpy Home listens on 127.0.0.1 only. derpy share on [--for BOX|ADDRESS] switches it on.")
         return 0
-    say("  The LAN view is on: %s:%d, for %s only." % (cur["bind"], cur["port"], cur["for"]))
+    say("  The LAN view is on: %s, for %s only." % (sh.host_header(cur["bind"], cur["port"]), cur["for"]))
     for line in sh.opens():
         say("  - " + line)
     return 0
@@ -2223,6 +2377,8 @@ def link_cli(cmd, argv):
             log.write_text("\n".join(old + ["%s %s" % (time.strftime("%Y-%m-%dT%H:%M:%S"), out)]) + "\n", "utf-8")
         print(out)
         return 0
+    if cmd == "share":
+        return share_cli(cfg, link, argv)
     if not cfg.get("link_path"):
         raise SystemExit("This computer isn't linked yet: derpy connect")
     if cmd == "connected":
@@ -2266,17 +2422,28 @@ def link_cli(cmd, argv):
             raise SystemExit("box:%s is this computer: ask it here, or name another one" % box)
         return link_cli("say", argv + ["--to", "box-" + box] if "--" not in argv else
                         argv[:argv.index("--")] + ["--to", "box-" + box] + argv[argv.index("--"):])
-    if cmd == "share":
-        return share_cli(cfg, link, argv)
     if cmd == "view":
+        sh = share_mod()
         if not argv:
-            raise SystemExit("derpy view BOX   (the computer that ran derpy share on for this one)")
-        box = link.slug(argv[0].replace("box:", ""))
+            active = link.active_share_boxes(cfg)
+            if len(active) == 1:
+                box = active[0]
+            elif len(active) > 1:
+                raise SystemExit("derpy view BOX   (LAN views open now: %s)" % ", ".join(active))
+            else:
+                raise SystemExit("derpy view BOX   (no computer has its LAN view on yet; on it: derpy share on)")
+        else:
+            box = link.slug(argv[0].replace("box:", ""))
         offer = link.share_offer(cfg, box)
         if not offer:
-            raise SystemExit("box:%s hasn't switched its LAN view on. On it: derpy share on --for %s"
+            raise SystemExit("box:%s hasn't switched its LAN view on (or its offer wasn't valid). On it: derpy share on --for %s"
                              % (box, cfg.get("link_name", "this-pc")))
-        mine = share_mod().lan_address(offer["url"].split("//")[1].split(":")[0])
+        try:
+            offer = sh.validate_offer(offer, expected_box=box)
+        except ValueError as e:
+            raise SystemExit("box:%s's LAN view offer was refused (%s)" % (box, e))
+        host = urllib.parse.urlsplit(offer["url"]).hostname or ""
+        mine = sh.lan_address(host)
         if mine and mine != offer.get("for"):
             note("box:%s opened its view for %s, but this computer is %s now (its address changed?). On %s: "
                  "derpy share on --for %s" % (box, offer.get("for"), mine, box, cfg.get("link_name", "this-pc")))

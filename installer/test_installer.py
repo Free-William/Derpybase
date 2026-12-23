@@ -356,8 +356,13 @@ class Link(unittest.TestCase):
                            schedule_it=False, say=lambda m: None, role="front")
         self.c.address_announce(f, self.d / "b", "192.168.1.9")
         self.assertEqual(self.c.box_address(a, "yngvie"), "192.168.1.9")
-        self.c.share_announce(a, self.d / "a", "url=http://192.168.1.2:8775/?t=x for=192.168.1.9 box=beast")
+        self.c.share_announce(a, self.d / "a", "url=http://192.168.1.2:8775/?t=pair-code-456 for=192.168.1.9 box=beast")
         self.assertEqual(self.c.share_offer(f, "beast")["for"], "192.168.1.9")
+        # Reject short/malicious offers and non-home-network addresses
+        self.c.share_announce(a, self.d / "a", "url=http://192.168.1.2:8775/?t=x for=192.168.1.9 box=beast")
+        self.assertIsNone(self.c.share_offer(f, "beast"))
+        with self.assertRaises(ValueError):
+            self.c.address_announce(f, self.d / "b", "8.8.8.8")
         self.c.share_announce(a, self.d / "a", "off")
         self.assertIsNone(self.c.share_offer(f, "beast"))
         st = self.c.status(a)
@@ -2034,15 +2039,24 @@ class LanView(unittest.TestCase):
         class S(derpy.socketserver.ThreadingMixIn, derpy.http.server.HTTPServer):
             daemon_threads = True
         cfg = {"share": {"bind": "127.0.0.1", "port": cls.port, "for": "127.0.0.1", "token": "pair-code-456"}}
-        cls.addr = derpy.start_share(cfg, S)
+        cls.addr = derpy.start_share(cfg, S, allow_loopback=True)
 
-    def req(self, method, path, allowed="127.0.0.1", token="pair-code-456", host=None, body=None):
+    def setUp(self):
+        derpy.ShareHome.allowed = "127.0.0.1"
+        with derpy.ShareHome._lock:
+            derpy.ShareHome._fails.clear()
+
+    def req(self, method, path, allowed="127.0.0.1", token="pair-code-456", host=None, body=None, headers=None):
         derpy.ShareHome.allowed = allowed
+        with derpy.ShareHome._lock:
+            derpy.ShareHome._fails.clear()
         c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
         h = {"Host": host or "127.0.0.1:%d" % self.port, "X-Derpy-Token": token, "Cookie": "derpy_t=" + token}
+        h.update(headers or {})
         c.request(method, path, body=json.dumps(body or {}) if method == "POST" else None, headers=h)
         r = c.getresponse()
         r.read()
+        c.close()
         return r.status
 
     def test_it_starts_only_when_switched_on(self):
@@ -2078,7 +2092,11 @@ class LanView(unittest.TestCase):
 
     def test_firewall_rule_names_one_address_private_only_and_off_removes_it(self):
         p = self.sh.plan("192.168.1.9", bind="192.168.1.2")
-        on = self.sh.firewall_commands(p)[0]
+        cmds = self.sh.firewall_commands(p)
+        self.assertEqual(len(cmds), 2)
+        self.assertEqual(cmds[0][:5], ["netsh", "advfirewall", "firewall", "delete", "rule"])
+        self.assertIn("name=" + self.sh.setting("firewall_rule"), cmds[0])
+        on = cmds[1]
         for part in ("remoteip=192.168.1.9", "localip=192.168.1.2", "profile=private", "dir=in",
                      "localport=%d" % p["port"], "name=" + self.sh.setting("firewall_rule")):
             self.assertIn(part, on)
@@ -2088,10 +2106,182 @@ class LanView(unittest.TestCase):
 
     def test_the_offer_round_trips_and_off_retires_it(self):
         p = self.sh.plan("192.168.1.9", bind="192.168.1.2")
-        o = self.sh.parse_offer(self.sh.offer_body(p, "beast"))
+        o = self.sh.parse_offer(self.sh.offer_body(p, "beast"), expected_box="beast")
         self.assertEqual((o["for"], o["box"]), ("192.168.1.9", "beast"))
         self.assertTrue(o["url"].startswith("http://192.168.1.2:"))
         self.assertIsNone(self.sh.parse_offer("off"))
+        for bad in (
+            "url=file:///C:/Windows/System32/calc.exe for=192.168.1.9 box=beast",
+            "url=https://evil.example:443/?t=abcdefghijkl for=192.168.1.9 box=beast",
+            "url=http://127.0.0.1:8765/?t=abcdefghijkl for=192.168.1.9 box=beast",
+            "url=http://192.168.1.2:8775/?t=abcdefghijkl for=192.168.1.9 box=other",
+            "url=http://user@192.168.1.2:8775/?t=abcdefghijkl for=192.168.1.9 box=beast",
+            "url=http://192.168.1.2:8775/evil?t=abcdefghijkl for=192.168.1.9 box=beast",
+            "url=http://192.168.1.2:8775/?t=short for=192.168.1.9 box=beast",
+            "for=192.168.1.9 box=beast",
+        ):
+            self.assertIsNone(self.sh.parse_offer(bad, expected_box="beast"), bad)
+
+    def test_deny_list_catches_normalized_and_encoded_paths(self):
+        for pth in ("/api/x/../door", "/%64oor", "/%2564oor", "//door", "/\\door", "/DOOR", "/api/%64oor/stop"):
+            self.assertTrue(self.sh.is_denied(pth), pth)
+            self.assertEqual(self.req("GET", pth), 403, pth)
+        self.assertEqual(self.req("POST", "/api/door", body={"k": "v"}), 403)
+
+    def test_ipv6_ula_brackets_mixed_family_and_ports(self):
+        p6 = self.sh.plan("fd12:0000::1", bind="fd12:0000::2")
+        self.assertEqual((p6["for"], p6["bind"]), ("fd12::1", "fd12::2"))
+        self.assertTrue(self.sh.url(p6).startswith("http://[fd12::2]:"))
+        o6 = self.sh.parse_offer(self.sh.offer_body(p6, "beast"), expected_box="beast")
+        self.assertEqual((o6["bind"], o6["for"]), ("fd12::2", "fd12::1"))
+        with self.assertRaises(SystemExit):
+            self.sh.plan("fd12::1", bind="192.168.1.2")
+        for bad_port in (0, -5, 70000, True, "abc"):
+            with self.assertRaises(SystemExit):
+                self.sh.plan("192.168.1.9", bind="192.168.1.2", port=bad_port)
+
+    def test_start_share_refuses_unsafe_config_and_shared_home_token(self):
+        saved = (derpy.ShareHome.token, derpy.ShareHome.port, derpy.ShareHome.bind, derpy.ShareHome.allowed)
+        try:
+            for bad in (
+                {"bind": "0.0.0.0", "port": 19875, "for": "8.8.8.8", "token": "pair-code-456"},
+                {"bind": "192.168.1.2", "port": 19875, "for": "192.168.1.9", "token": ""},
+                {"bind": "192.168.1.2", "port": 19875, "for": "192.168.1.9", "token": "same-as-home-tok"},
+                {"bind": "127.0.0.1", "port": 19875, "for": "127.0.0.1", "token": "pair-code-456"},
+            ):
+                self.assertEqual(derpy.start_share({"share": bad, "home_token": "same-as-home-tok"}, None), "")
+        finally:
+            derpy.ShareHome.token, derpy.ShareHome.port, derpy.ShareHome.bind, derpy.ShareHome.allowed = saved
+
+    def test_stale_cookie_still_accepts_fresh_pairing_url_and_sets_referrer_policy(self):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        c.request("GET", "/?t=pair-code-456", headers={
+            "Host": "127.0.0.1:%d" % self.port,
+            "Cookie": "derpy_t=old-stale-token-000",
+        })
+        r = c.getresponse()
+        body = r.read().decode("utf-8")
+        self.assertEqual(r.status, 200)
+        self.assertEqual((r.getheader("Referrer-Policy") or "").lower(), "no-referrer")
+        self.assertIn("replaceState", body)
+        c.close()
+
+    def test_lan_view_status_marks_lan_view_and_hides_local_agents(self):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        c.request("GET", "/api/status", headers={
+            "Host": "127.0.0.1:%d" % self.port,
+            "X-Derpy-Token": "pair-code-456",
+        })
+        r = c.getresponse()
+        st = json.loads(r.read())
+        self.assertEqual(r.status, 200)
+        self.assertTrue(st.get("lan_view"))
+        self.assertEqual(st.get("agents"), [])
+        c.close()
+
+    def test_bad_tokens_trigger_row_driven_rate_limit(self):
+        derpy.ShareHome.allowed = "127.0.0.1"
+        with derpy.ShareHome._lock:
+            derpy.ShareHome._fails.clear()
+        limit = int(self.sh.setting("max_bad_tokens"))
+        for _ in range(limit):
+            c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+            c.request("GET", "/api/status", headers={"Host": "127.0.0.1:%d" % self.port, "X-Derpy-Token": "wrong-token-123"})
+            r = c.getresponse(); r.read(); c.close()
+            self.assertEqual(r.status, 401)
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        c.request("GET", "/api/status", headers={"Host": "127.0.0.1:%d" % self.port, "X-Derpy-Token": "pair-code-456"})
+        r = c.getresponse(); r.read(); c.close()
+        self.assertEqual(r.status, 429)
+        self.assertTrue(r.getheader("Retry-After"))
+        with derpy.ShareHome._lock:
+            derpy.ShareHome._fails.clear()
+
+    def test_share_cli_refuses_agents_non_home_ips_and_allows_unlinked_off(self):
+        import connect as link
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            old_h, old_w, old_c = derpy.HOME, derpy.WORK, derpy.CONFIG
+            old_env = {k: os.environ.pop(k, None) for k in derpy.AGENT_ENV}
+            orig_apply = self.sh.apply_firewall
+            orig_restart = derpy.restart_home_if_running
+            derpy.HOME, derpy.WORK = td / "home", td / "work"
+            derpy.CONFIG = derpy.HOME / "config.json"
+            derpy.HOME.mkdir(); derpy.WORK.mkdir()
+            self.sh.apply_firewall = lambda sh, on=True, run=None: (True, [])
+            derpy.restart_home_if_running = lambda: False
+            try:
+                os.environ["ANTIGRAVITY_AGENT"] = "1"
+                with self.assertRaises(SystemExit) as e:
+                    derpy.share_cli({}, link, ["on", "--for", "192.168.1.9"])
+                self.assertIn("person", str(e.exception).lower())
+                os.environ.pop("ANTIGRAVITY_AGENT", None)
+                with self.assertRaises(SystemExit) as e:
+                    derpy.share_cli({"link_name": "beast"}, link, ["on", "--for", "8.8.8.8"])
+                self.assertIn("home network", str(e.exception).lower())
+                # Unlinked derpy share off works even after disconnect
+                derpy.save_config({"share": {"bind": "192.168.1.2", "port": 8775, "for": "192.168.1.9", "token": "pair-code-456"}})
+                derpy.link_cli("share", ["off"])
+                self.assertNotIn("share", derpy.load_config())
+            finally:
+                self.sh.apply_firewall = orig_apply
+                derpy.restart_home_if_running = orig_restart
+                derpy.HOME, derpy.WORK, derpy.CONFIG = old_h, old_w, old_c
+                for k, v in old_env.items():
+                    if v is not None:
+                        os.environ[k] = v
+
+    def test_front_door_bat_guards_ref_and_cmd_injection(self):
+        text = (HERE / "launchers" / "Make this PC a front door.bat").read_text("ascii")
+        self.assertIn("setlocal", text.lower())
+        self.assertIn("if not defined DERPY_REF", text)
+        self.assertNotIn('if "%DERPY_REF%"==""', text)
+        self.assertIn("ErrorActionPreference='Stop'", text)
+        self.assertIn("Contains('..')", text)
+
+    def test_bad_content_length_json_list_and_bad_since_return_400(self):
+        import socket as _sock
+        s = _sock.create_connection(("127.0.0.1", self.port), timeout=5)
+        s.sendall(("POST /api/seen HTTP/1.1\r\nHost: 127.0.0.1:%d\r\nX-Derpy-Token: pair-code-456\r\n"
+                   "Content-Length: -1\r\nConnection: close\r\n\r\n" % self.port).encode())
+        s.shutdown(_sock.SHUT_WR)
+        resp = s.recv(4096).decode("latin1", "replace")
+        s.close()
+        self.assertIn(" 400 ", resp.splitlines()[0])
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        c.request("POST", "/api/badge", body="[]", headers={
+            "Host": "127.0.0.1:%d" % self.port, "X-Derpy-Token": "pair-code-456", "Content-Type": "application/json",
+        })
+        r = c.getresponse(); r.read(); c.close()
+        self.assertEqual(r.status, 400)
+        j = derpy.Job("probe", [])
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        c.request("GET", "/api/jobs/%s?since=abc" % j.id, headers={
+            "Host": "127.0.0.1:%d" % self.port, "X-Derpy-Token": "pair-code-456",
+        })
+        r = c.getresponse(); r.read(); c.close()
+        self.assertEqual(r.status, 400)
+
+    def test_front_boxes_active_share_boxes_and_tick_dhcp_refresh(self):
+        import connect as link
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            drive = td / "drive"; drive.mkdir()
+            a = link.connect({}, td / "a", name="beast", folder=str(drive), wait=0, schedule_it=False, say=lambda m: None)
+            f = link.connect({}, td / "b", name="smallpc", folder=str(drive), join=True, wait=0, schedule_it=False,
+                             say=lambda m: None, role="front")
+            link.address_announce(f, td / "b", "192.168.1.9")
+            self.assertEqual(link.front_boxes(a), ["smallpc"])
+            p = self.sh.plan("192.168.1.9", bind="192.168.1.2")
+            link.share_announce(a, td / "a", self.sh.offer_body(p, "beast"))
+            self.assertEqual(link.active_share_boxes(f), ["beast"])
+            orig_lan = self.sh.lan_address
+            self.sh.lan_address = lambda toward="192.168.0.1": "192.168.1.42"
+            try:
+                link.tick(f, td / "b")
+                self.assertEqual(link.box_address(a, "smallpc"), "192.168.1.42")
+            finally:
+                self.sh.lan_address = orig_lan
 
     def test_what_it_opens_is_rows_in_plain_words(self):
         lines = self.sh.opens()

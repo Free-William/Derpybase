@@ -104,14 +104,17 @@ in Drive, you can watch for the answer there too.
 The settings are rows in [`profiles.csv`](profiles.csv). Nothing above listens on the network: it all goes through the
 shared folder.
 
-**Seeing a bigger computer's Home live (the LAN view).** Off by default. On the bigger computer, the person (or an
-agent there, with the person's yes) runs `derpy share on --for smallpc`. It prints, in plain words, what it opens:
+**Seeing a bigger computer's Home live (the LAN view).** Off by default. On the bigger computer, the person runs
+`derpy share on` in their own terminal (refused under an agent, like `derpy update --auto on`; add `--for smallpc`
+when more than one front PC is linked, or `--for IP` without a link). It prints, in plain words, what it opens:
 one port on that computer's home-network address, for the front PC's address only, with its own pairing code, and a
 Windows Firewall rule for that one address on Private networks only. Adding the firewall rule needs an
-administrator: if the shell isn't one, `derpy share on` prints the one `netsh` line to run in an admin PowerShell.
-Then, on the front PC: `derpy view beast` opens it in the browser. `derpy share off` on the bigger computer closes the
-port, removes the rule and retires the pairing code. What it may and may not reach is rows in
-[`share-rows.csv`](share-rows.csv): never the little door, installs or helper sign-ins.
+administrator: if the shell isn't one, `derpy share on` prints the `netsh` delete-and-add lines to run in an admin
+PowerShell so previous front PCs are never left allowed. Then, on the front PC: `derpy view` (or `derpy view beast`
+when more than one computer is sharing) opens it in the browser. `derpy share off` on the bigger computer closes the
+port, removes the rule and retires the pairing code (even if the computer has since disconnected from the link). What
+it may and may not reach is rows in [`share-rows.csv`](share-rows.csv): never the little door, installs or helper
+sign-ins.
 
 ## 3. Which app, which folder, which mode
 

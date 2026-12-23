@@ -214,6 +214,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
   <div class="brand"><svg class="mini" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="26" fill="#f28c28"/><path d="M14 22l-4-12 12 6M50 22l4-12-12 6" fill="#f28c28"/><path d="M26 12q6 6 0 12M38 12q-6 6 0 12" stroke="#2a2230" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="23" cy="32" r="7" fill="#fff"/><circle cx="42" cy="31" r="9" fill="#fff"/><circle cx="25" cy="34" r="3" fill="#1c1c21"/><circle cx="40" cy="29" r="4" fill="#1c1c21"/><path d="M27 45q5 4 10 0" stroke="#2a2230" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
     <div>Derpy Home <small>DERPYBase on your computer</small></div></div>
   <div class="pills">
+    <span class="pill" id="lanPill" hidden><span class="dot on"></span><span>LAN view</span></span>
     <span class="pill" id="pgPill"><span class="dot"></span><span>Postgres</span></span>
     <span class="pill" id="verPill">…</span>
     <button class="iconbtn" id="theme" title="Light or dark" aria-label="Switch light or dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
@@ -288,7 +289,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
         <div class="label">Planned before</div>
         <div class="chips" id="plans"></div>
         <div class="label">Workspace</div>
-        <div style="font-size:12.5px;color:var(--muted);word-break:break-all"><span id="workPath"></span> · <a href="#" id="reveal">open folder</a></div>
+        <div style="font-size:12.5px;color:var(--muted);word-break:break-all"><span id="workPath"></span><span id="revealWrap"> · <a href="#" id="reveal">open folder</a></span></div>
       </div>
       <div class="card" id="planCard">
         <div class="empty"><div class="big">🗂️</div>Pick a file on the left. Derpy reads it, drafts a meaning for every column and marks each one <span class="tag proposed">proposed</span>. You decide what's <span class="tag approved">approved</span>.</div>
@@ -339,6 +340,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
 
 <script>
 const TOKEN = document.querySelector('meta[name=derpy-token]').content;
+try { const u = new URL(location.href); if (u.searchParams.has('t')) { u.searchParams.delete('t'); history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + u.hash); } } catch (_) {}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S = null, PLAN = null; const HAVE = new Set();
@@ -445,12 +447,19 @@ async function refresh() {
   $('#verPill').textContent = S.ref ? `version: ${S.ref}${S.commit ? ' · ' + S.commit.slice(0,7) : ''}` : 'version: local copy';
   $('#foot').textContent = `derpy ${S.version}`;
   $('#workPath').textContent = S.work;
+  const lan = !!S.lan_view;
+  $('#lanPill').hidden = !lan;
+  $('#revealWrap').hidden = lan;
   const pg = S.postgres; $('#pgPill .dot').classList.toggle('on', pg.running || pg.external);
   $('#pgPill span:last-child').textContent = pg.external ? 'Postgres (yours)' : pg.running ? `Postgres :${pg.port}` : pg.installed ? 'Postgres off' : 'No Postgres';
   $('#pgStart').disabled = !pg.installed || pg.running; $('#pgStop').disabled = !pg.running;
   if (!pg.installed && !pg.external) {
-    $('#pgText').innerHTML = 'Not added yet. One click adds a private PostgreSQL only this computer can reach (about 60 MB, no admin rights). Already run one? Set <code>DERPY_PG_URL</code> instead.';
-    $('#pgStart').textContent = 'Add Postgres'; $('#pgStart').disabled = false; $('#pgStart').dataset.add = 'postgres';
+    $('#pgText').innerHTML = lan
+      ? 'Not added yet on the main computer. Adding packages happens on that computer itself.'
+      : 'Not added yet. One click adds a private PostgreSQL only this computer can reach (about 60 MB, no admin rights). Already run one? Set <code>DERPY_PG_URL</code> instead.';
+    $('#pgStart').textContent = lan ? 'Add on main PC' : 'Add Postgres';
+    $('#pgStart').disabled = lan;
+    if (lan) { delete $('#pgStart').dataset.add; } else { $('#pgStart').dataset.add = 'postgres'; }
   } else { $('#pgStart').textContent = 'Start'; delete $('#pgStart').dataset.add; }
   document.querySelectorAll('[data-demo=blend]').forEach(b => { b.disabled = !(pg.running || pg.external); b.title = b.disabled ? 'Start your private Postgres first' : ''; });
   document.querySelectorAll('[data-demo=io]').forEach(b => { const m = S.demo_missing.io; b.disabled = m.length > 0;
@@ -603,7 +612,7 @@ function showReceipt(r) {
   if (!r || !r.tables) return;
   const allMatch = r.tables.every(t => t.read_back_matches !== false);
   $('#receipts').insertAdjacentHTML('afterbegin', `<div class="receipt"><div class="rh"><b>${allMatch ? '✓ Read back: same totals' : '✗ Read-back mismatch'}</b><span class="sp"></span>
-    ${r.rel ? `<a href="#" data-rev="${esc(r.rel)}">open folder</a>` : ''}</div>
+    ${r.rel && !(S && S.lan_view) ? `<a href="#" data-rev="${esc(r.rel)}">open folder</a>` : ''}</div>
     <div style="padding:10px 12px;font-size:13px;border-top:1px solid var(--line2)">Saved on your computer in <code>${esc(r.folder)}</code>${r.latest ? `<div class="note">The newest copy is always at <code>${esc(r.latest)}</code>, so a file you reopen keeps the same place.</div>` : ''}
       <div class="outs" style="margin-top:8px">${(r.files || []).map(f => `<a class="btn" href="/work/${esc(r.rel)}/${encodeURIComponent(f)}" download>⬇ ${esc(f)}</a>`).join('')}</div></div><table>
     ${r.tables.map(t => `<tr><td><code>${esc(t.table)}</code></td><td>${t.rows} rows</td><td>${t.flagged_rows ? `<span class="tag held" title="Rows with a cell set aside; derpy_status says which">${t.flagged_rows} with a set-aside cell</span>` : ''}</td>

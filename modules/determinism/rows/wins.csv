@@ -1,0 +1,15 @@
+id,win,tasks,gaps,saves,effort,confidence,who,first_step
+W01,Bus router and job renderer from owner rows,T06|T07,G13,5,2,4,"box-jobs lane (map), Codex first stab",routes.csv (job/branch/PR -> thread) + digest command
+W02,Run-scored judging for Derpish meaning,T04,G01|G04,5,3,4,Derpish thread + Codex,"write a reference program per sealed ask in the run-checkable categories (runcheck.csv: 197/416 fresh1 points yes, 64 partly) and score candidates by running both on fixture rows"
+W03,Merge-seam command,T09|T33,,4,2,5,Codex first stab,script the fork-log/seal/bundle recipe with a refusal outside known seams
+W04,Review pre-pass,T13,G09|G10,4,2,4,Antigravity first stab,one command runs every deterministic check and prints a review header
+W05,Phrase-first translation with a miss log,T01|T16,G04,4,3,3,Derpish thread,route asks through did_you_mean before any model; log misses as phrasing rows
+W06,SQL for 'with' and the group words,T02|T35,G02,3,3,5,Derpish thread (already Will's next pick),'with' is the first blocker for 13 of the 35 programs without SQL
+W07,State table instead of prose counters,T30|T33,,4,2,3,coordinator,"move seq, Drive ids, owners, merge list into rows the notes point to"
+W08,Contrast and guard checks as tests,T20|T21,G12,3,1,4,engines thread,ratio check over theme rows; drop model guard audits
+W09,Template explain as the default,T17,,2,1,5,savant owner,serve the template; keep a model rewrite only if faithful.check passes
+W10,Challenge refresh as a script,T08,,2,1,5,Codex,date math + merged-PR rule; AI writes the Monday note only
+W11,History gather as rows,T11,,2,2,4,history thread,history.py gather; three sentences on top
+W12,Doc counts from CI rows,T12,,2,2,4,Codex,counts.csv written by CI; docs read it
+W13,Route model work by task kind,T01|T29,G04|G05,3,3,3,helper-models thread,rows mapping task kind -> best model + dependency gate
+W14,Credit lines from the read log,T26,,1,1,3,handover thread,compute Consulted: from files read

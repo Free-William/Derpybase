@@ -1,0 +1,4 @@
+kind,meaning
+observed,"Checked in the repository in this run (a file, a command, a count)."
+memory,From the team's working notes; not re-checked in this run.
+inferred,Reasoned from the work; nobody has measured it yet.

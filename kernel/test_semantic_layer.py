@@ -1593,7 +1593,13 @@ def t78_filter_binding_receipts():
     def runs():
         return conn.execute("SELECT COUNT(DISTINCT run_id) FROM receipts").fetchone()[0]
 
-    for value in (conn, ("2024",), 2**63, -2**63 - 1, float("nan"), float("inf"), "\ud800",
+    class Text(str):
+        pass
+
+    subclasses = [type("Derived", (base,), {})(value) for base, value in
+                  ((int, 2024), (float, 2024), (bytes, b"2024"), (bytearray, b"2024"))]
+    for value in (*subclasses, Text("2024"), {"op": "=", "value": Text("2024")},
+                  {"op": "in", "value": ["2023", Text("2024")]}, conn, ("2024",), 2**63, -2**63 - 1, float("nan"), float("inf"), "\ud800",
                   memoryview(b"abcd")[::2]):
         before = runs()
         r = ask(value)
@@ -1604,7 +1610,8 @@ def t78_filter_binding_receipts():
     before = runs()
     check("internal refusal stays unrecorded", ask(conn, False)["status"] == "refused: invalid answer filter"
           and runs() == before)
-    for value in ("2024", None, True, 1.5, -2**63, 2**63 - 1, b"2024"):
+    for value in ("2024", None, True, 1.5, -2**63, 2**63 - 1, b"2024", bytearray(b"2024"), memoryview(b"2024"),
+                  {"op": "in", "value": ["2024"]}):
         check("legacy scalar still answers", ask(value)["status"] == "answered")
 
 

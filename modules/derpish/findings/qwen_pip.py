@@ -218,12 +218,18 @@ def run(endpoint, model, replies=None, prompt="v2", split=False):
             c["picked_right"] = c["qwen_program"] == prog
             if prompt == "v3":
                 c["qwen_input"] = {a["pip asks"]: a["answer"] for a in c["pip_asks_for"]}
-            take = T.program(prog, run_scope)["takes"]
-            c["input_right"] = isinstance(c["qwen_input"], dict) and take in c["qwen_input"] and (
-                not isinstance(want_in[take], dict) or all(str(c["qwen_input"][take].get(k)) == str(v)
-                                                           for k, v in want_in[take].items() if k in ("warmth", "days left", "kind", "visit")) if isinstance(c["qwen_input"].get(take), dict) else c["qwen_input"].get(take) == want_in[take])
-        if live and prompt == "v3":
-            c["input_right"] = all(a["right"] for a in c["pip_asks_for"])
+                c["input_right"] = all(a["right"] for a in c["pip_asks_for"])
+            else:
+                take = T.program(prog, run_scope)["takes"]
+                supplied = c["qwen_input"]
+                value = supplied.get(take) if isinstance(supplied, dict) else None
+                expected = want_in[take]
+                if isinstance(expected, dict):
+                    fields = {"channel": ("channel", "kind"), "box": ("warmth", "days left"), "visit": ("visit",)}
+                    c["input_right"] = isinstance(value, dict) and all(
+                        str(value.get(k)) == str(expected[k]) for k in fields[take])
+                else:
+                    c["input_right"] = value == expected
         steps = dl.skin(T, "pip", dl.render_steps(T, prog, run_scope, "little"))
         c["pip_thinks"] = steps
         if prog == "came by ambulance":

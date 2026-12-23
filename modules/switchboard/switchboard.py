@@ -40,6 +40,7 @@ import os
 import re
 import sqlite3
 import sys
+import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -158,15 +159,31 @@ class FolderBus:
 
     def write(self, name, data):
         final = os.path.join(self.path, name)
-        if os.path.exists(final):
-            raise FileExistsError(final)   # never overwrite
-        tmp = os.path.join(self.path, ".tmp-%d-%s" % (os.getpid(), name))
-        with open(tmp, "wb") as f:
-            f.write(data)
-        t = self.clock()
-        os.utime(tmp, (t, t))
-        os.replace(tmp, final)
-        return name
+        # A sync client can lock a staging file or leave it empty. Retry the
+        # same batch under a fresh name without touching another writer's temp.
+        for attempt in range(3):
+            if os.path.exists(final):
+                raise FileExistsError(final)
+            tmp = None
+            try:
+                with tempfile.NamedTemporaryFile(dir=self.path, prefix=".tmp-", delete=False) as f:
+                    tmp = f.name
+                    f.write(data)
+                t = self.clock()
+                os.utime(tmp, (t, t))
+                if os.path.getsize(tmp) != len(data):
+                    raise OSError("incomplete staged batch: " + name)
+                os.replace(tmp, final)
+                return name
+            except OSError:
+                if tmp is not None:
+                    try:
+                        os.unlink(tmp)
+                    except OSError:
+                        pass  # a locked remnant stays hidden from readers
+                if attempt == 2:
+                    raise
+                time.sleep(0.1 * (attempt + 1))
 
     def _read(self, p, name):
         """A file's bytes: from memory or the local cache when they still match the hash in the name, else from

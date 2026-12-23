@@ -1587,6 +1587,84 @@ def test_rain_tank():
     print(f"ok  rain-tank passed {len(cases)}/1,344 integer cases (draw_first_diffs={draw_first_diffs}) + {len(edge_rows)} fractional/null probes across all 4 engines")
 
 
+def test_rain_tank_exact_zero_units():
+    """B35 Rainwater storage exact-zero units regression (b35-tank-units-codex-derpy):
+    1. Verify rain-tank README and program metadata document whole measurement units (whole decilitres for tenths
+       of a litre, display-only conversion, preserving source precision, avoiding a global cutoff).
+    2. Reproduce the concrete exact-zero boundary examples across all 4 engines (0.4/0.1/0.2/0.3 L remaining
+       residue and 0.3/0.1/0.2/0.3 L overflow residue vs exact 0 in whole decilitres) plus genuine small-volume
+       preservation.
+    3. Verify all 715 boundary cases (2,145 checks/engine across all 4 engines): whole decilitres match exact
+       expected amounts with 0 false > 0 alerts, while decimal litres agree across all 4 engines within 1e-14 L
+       and trigger exactly [4, 14, 22] (40 total) false > 0 alerts per engine.
+    """
+    lang = d.Language(packs=["rain-tank"])
+    sc = "business/rain tank"
+    names = ["water over full", "water still short", "water left after use"]
+
+    # 1. Documentation coverage in pack README & programs.csv
+    readme_path = os.path.join(HERE, "packs", "rain-tank", "README.md")
+    with open(readme_path, encoding="utf-8") as fh:
+        readme_text = fh.read().lower()
+    for needle in ("whole measurement units", "decilitres", "only for display", "source precision", "cutoff", "0.4 l"):
+        assert needle in readme_text, (needle, readme_path)
+    for name in names:
+        about = lang.program(name, sc)["about"].lower()
+        assert "whole units" in about and "decilitres" in about and "exact zero" in about and "display" in about, (name, about)
+
+    engs = [engines(lang, n, sc, "line") for n in names]
+    sqls = [cp.to_sql(lang, n, sc, "tanks") for n in names]
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE tanks (capacity, opening, rain, demand)")
+    for n in names:
+        cp.check_sql_table(con, "tanks", lang, n, sc)
+
+    def run_all4(args):
+        line = dict(zip(["capacity", "opening", "rain", "demand"], args))
+        con.execute("DELETE FROM tanks")
+        con.execute("INSERT INTO tanks VALUES (?, ?, ?, ?)", args)
+        got_sql = [con.execute(q).fetchone()[0] for q in sqls]
+        for j in range(3):
+            assert [e[j](line) for e in engs] == got_sql, (args, j, got_sql)
+        return got_sql
+
+    # 2. Concrete exact-zero boundary probes + genuine small-volume preservation (no global cutoff)
+    rem_l = run_all4([0.4, 0.1, 0.2, 0.3])
+    assert rem_l[0] == 0.0 and rem_l[1] == 0.0 and 0.0 < rem_l[2] < 1e-15, rem_l
+    assert run_all4([4, 1, 2, 3]) == [0, 0, 0]
+
+    ovf_l = run_all4([0.3, 0.1, 0.2, 0.3])
+    assert 0.0 < ovf_l[0] < 1e-15 and ovf_l[1] == 0.0 and ovf_l[2] == 0.0, ovf_l
+    assert run_all4([3, 1, 2, 3]) == [0, 0, 0]
+
+    # Real small volumes must stay positive (no epsilon cutoff discards them)
+    assert run_all4([1000000, 1, 0, 0]) == [0, 0, 1]
+    assert run_all4([1.0, 1e-12, 0.0, 0.0]) == [0.0, 0.0, 1e-12]
+
+    # 3. Full 715 boundary cases (2,145 exact-zero checks per engine x 4 engines)
+    cases_checked = 0
+    bad_flags = [0, 0, 0]
+    for cap in range(1, 11):
+        for opening, rain in itertools.product(range(cap + 1), range(11)):
+            demand = min(cap, opening + rain)
+            ticks = [cap, opening, rain, demand]
+            want = [max(0, opening + rain - cap), 0, 0]
+
+            got_dl = run_all4(ticks)
+            assert got_dl == want, (ticks, got_dl, want)
+            assert [(x > 0) for x in got_dl] == [(y > 0) for y in want], (ticks, got_dl, want)
+
+            got_l = run_all4([x / 10 for x in ticks])
+            for i, (x, y) in enumerate(zip(got_l, want)):
+                assert abs(x - y / 10) < 1e-14, (ticks, i, x, y)
+                bad_flags[i] += int((x > 0) != (y > 0))
+            cases_checked += 1
+
+    assert cases_checked == 715 and bad_flags == [4, 14, 22], (cases_checked, bad_flags)
+    con.close()
+    print(f"ok  rain-tank exact-zero units regression passed {cases_checked}x3=2,145 whole-decilitre checks/engine (0 false >0 flags; decimal litres reproduced {bad_flags}=40 false alerts/engine)")
+
+
 if __name__ == "__main__":
     test_pack_checks()
     test_line_up_core()
@@ -1604,4 +1682,5 @@ if __name__ == "__main__":
     test_sql_ticket_order_and_rowid_preflight()
     test_sql_any_copy_regression()
     test_rain_tank()
+    test_rain_tank_exact_zero_units()
     print("ALL B35 DERPISH ASKS TESTS PASSED")

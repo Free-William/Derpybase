@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Score BEAST desktop captures against the pinned answers. Emit only observed attempts."""
+"""Score desktop Studio captures against the pinned answers. Emit only observed attempts."""
 import argparse
 import csv
 import datetime
@@ -13,7 +13,7 @@ import sys
 from bi_score import ROWS, score
 
 
-def observed(path, references):
+def observed(path, references, renderer=None):
     raw = path.read_bytes()
     c = json.loads(raw)
     datetime.datetime.fromisoformat(c['at'].replace('Z', '+00:00'))
@@ -23,9 +23,12 @@ def observed(path, references):
     if hashlib.sha256(answer.encode()).hexdigest() != ref['sha256']:
         raise ValueError(f'{path}: reference digest mismatch')
     adapter = c['adapter']
-    if (c['engine'] not in ('studio-live', 'studio-rolled') or not adapter['webgl2']
-            or adapter['software'] or 'RTX 5060' not in adapter['renderer']):
-        raise ValueError(f'{path}: expected BEAST hardware WebGL2')
+    adapter_name = str(adapter.get('renderer') or '').strip()
+    if (c['engine'] not in ('studio-live', 'studio-rolled') or not adapter.get('webgl2')
+            or adapter.get('software') or not adapter_name):
+        raise ValueError(f'{path}: expected hardware WebGL2')
+    if renderer and renderer not in adapter_name:
+        raise ValueError(f'{path}: expected hardware WebGL2 renderer matching {renderer!r}, got {adapter_name!r}')
     evidence = f' evidence=captures/{path.name} sha256={hashlib.sha256(raw).hexdigest()}'
     if c.get('errors'):
         return [c['at'], c['machine'], c['scale'], c['move'], c['engine'], *[''] * 6,
@@ -46,10 +49,12 @@ def observed(path, references):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('captures', type=Path)
+    parser.add_argument('--renderer', default=None,
+                        help='optional substring required in adapter.renderer (e.g. "RTX 5060")')
     args = parser.parse_args()
     with (ROWS / 'bi_reference.csv').open(newline='', encoding='utf8') as f:
         refs = {(r['dataset'], r['scale'], r['move']): r for r in csv.DictReader(f)}
-    rows = [observed(path, refs) for path in sorted(args.captures.glob('*-studio-*.json'))]
+    rows = [observed(path, refs, renderer=args.renderer) for path in sorted(args.captures.glob('*-studio-*.json'))]
     if not rows or len({(r[-1].split()[0], r[1], str(r[2]), r[3], r[4]) for r in rows}) != len(rows):
         parser.error('empty or duplicate capture set')
     csv.writer(sys.stdout, lineterminator='\n').writerows(rows)

@@ -68,7 +68,7 @@ def run_move(page, port, engine, move):
         page.mouse.click(*page.evaluate("H.center('back')"))
         page.wait_for_function("H.log.filter(x=>x.move==='I4')[0].answer.back !== null", timeout=TIMEOUT_S * 1000)
         r = page.evaluate("H.log.filter(x=>x.move==='I4')[0]")
-        return dict(ms=r['ms'], answer=r['answer'])
+        return dict(ms=r['ms'], back_ms=page.evaluate('H.back_ms'), answer=r['answer'])
     elif move == 'I5':
         page.mouse.click(*page.evaluate("H.center('swap')"))
     elif move == 'I6':

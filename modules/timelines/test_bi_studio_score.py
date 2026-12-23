@@ -50,10 +50,14 @@ class UiRows(unittest.TestCase):
         import sys
         sys.path.insert(0, str(Path(__file__).resolve().parent / 'bi_studio'))
         import ui_rows
-        doc = {'moves': {'I2': {'median_ms': 400, 'best_ms': 300, 'agree': True, 'runs': [{'agree': True}]},
-                         'I7': {'median_ms': 600, 'best_ms': 500, 'agree': True, 'runs': [{'agree': True, 'steps': []}]},
-                         'I8': {'median_ms': 49000, 'best_ms': 48000, 'agree': True, 'runs': [{'agree': True}]},
-                         'I6': {'median_ms': None, 'best_ms': None, 'agree': False, 'runs': [{'agree': False}]}}}
+        doc = {'moves': {'I2': {'median_ms': 400, 'best_ms': 300, 'agree': True,
+                                'runs': [{'ms': t, 'agree': True} for t in (300, 350, 400, 450, 500)]},
+                         'I7': {'median_ms': 600, 'best_ms': 500, 'agree': True,
+                                'runs': [{'ms': t, 'agree': True, 'steps': []} for t in (500, 550, 600, 650, 700)]},
+                         'I8': {'median_ms': 49000, 'best_ms': 48000, 'agree': True,
+                                'runs': [{'ms': t, 'agree': True} for t in (48000, 48500, 49000, 49500, 50000)]},
+                         'I6': {'median_ms': None, 'best_ms': None, 'agree': False,
+                                'runs': [{'ms': None, 'agree': False}] * 5}}}
         got = {r[3]: r for r in ui_rows.rows('pbi', 20, doc, 'now')}
         self.assertIn('usable', got['I2'][11])
         self.assertNotIn('UNUSABLE', got['I2'][11])
@@ -61,3 +65,9 @@ class UiRows(unittest.TestCase):
         self.assertIn('over 30 s', got['I8'][11])
         self.assertEqual(got['I6'][9], 'no')
         self.assertIn('no run showed the answer', got['I6'][11])
+        # Incomplete (<5) runs must be rejected as agree=no and UNUSABLE.
+        short = {'moves': {'I2': {'median_ms': 100, 'best_ms': 100, 'agree': True,
+                                  'runs': [{'ms': 100, 'agree': True}]}}}
+        short_row = ui_rows.rows('pbi', 20, short, 'now')[0]
+        self.assertEqual(short_row[9], 'no')
+        self.assertIn('incomplete reps (1/5)', short_row[11])

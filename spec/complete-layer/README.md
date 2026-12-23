@@ -48,7 +48,7 @@ The capability test asks for basically any question that can be turned into math
 
 <!-- complete-layer:math:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
-16 kinds of question: 10 built, 6 gaps.
+17 kinds of question: 10 built, 7 gaps.
 
 | | Question kind | Example | Status | How as rows | Known-bad case | Shown by |
 |---|---|---|---|---|---|---|
@@ -68,6 +68,7 @@ The capability test asks for basically any question that can be turned into math
 | M14 | Table-based metric transformations | compare promotions with hand-picked trading days | gap | Map each promotion to a set of comparison dates in versioned rows. Use distinct pairs to select governed tall facts per promotion and retain the mapping in the receipt. [MicroStrategy](https://www2.strategy.com/producthelp/Current/ProjectDesignGuide/WebHelp/Lang_1033/Content/Expression_based_versus_table_based_transformation.htm) | If A maps to days 1 and 3 and B to day 3, sales of 10, 20, 30 give A 40 and B 30. A duplicate A to 3 link must leave A at 40. | [`hunt-cases.md`](../../spec/complete-layer/hunt-cases.md) |
 | M15 | Remove an outer grouping inside a nested calculation | city share of product sales across regions | gap | Keep a stack of grouping field IDs. Recompute a governed tall denominator dropping only the named outer level, retaining filters. [Malloy ungrouped aggregates](https://docs.malloydata.dev/documentation/language/ungrouped-aggregates) Label the answer visible-only when rights hide part of the denominator, and full only when the reader can see every row of it (as M13 asks). | With outer region and inner product and city, keep product only. Sales of 10 and 30 across regions give the first city 25%. Another product worth 60 must not dilute it to 10%. |  |
 | M16 | Grouped variance | dispersion of claim amounts by plan | gap | Declare the population or sample convention on a numeric measure. Witness each group against tall observations before serving merged moments. [ThoughtSpot grouped functions](https://docs.thoughtspot.com/cloud/26.11.0.cl/formula-reference) Accumulate with Decimal and Welford's update, never a raw sum of squares. | Values 2 and 4 give population variance 1 and sample variance 2. One value gives population variance 0 and blank sample variance. |  |
+| M-C78-F4 | Composing M9 nested aggregates with M6 running or moving windows | running total of average per-form paid by month | gap | Refuse nested + window at Q8 nested until outer post-nesting windowing is built, never forward window into the inner grain | Forwarding window into inner plan() averages per-form running totals and drops gap-month forms from the denominator ([20, 70, 75] instead of refusing or outer [20, 60, 95]) | [`t36_c78_f4_nested_window`](../../kernel/test_semantic_layer.py) |
 <!-- complete-layer:math:end -->
 
 ## Every architecture, and how far it's built

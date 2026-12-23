@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -52,6 +53,106 @@ def ledger(f, name):
 
 
 class Files(unittest.TestCase):
+    def test_empty_stage_and_busy_rename_get_fresh_names(self):
+        with tempfile.TemporaryDirectory() as folder:
+            bus = sb.FolderBus(folder, clock=Clock())
+            staged = []
+            touch, rename = os.utime, os.replace
+
+            def sync(path, times):
+                staged.append(path)
+                if len(staged) == 1:
+                    with open(path, "wb"):
+                        pass  # the sync client left an empty file
+                touch(path, times)
+
+            def commit(path, final):
+                self.assertEqual(os.path.getsize(path), 5)
+                if len(staged) == 2:
+                    raise PermissionError("sync client busy")
+                rename(path, final)
+
+            with mock.patch.object(os, "utime", sync), mock.patch.object(os, "replace", commit):
+                self.assertEqual(bus.write("batch", b"whole"), "batch")
+            self.assertEqual(len(set(staged)), 3)
+            self.assertEqual(os.listdir(folder), ["batch"])
+            final = os.path.join(folder, "batch")
+            self.assertEqual(os.path.getmtime(final), T0)
+            with self.assertRaises(FileExistsError):
+                bus.write("batch", b"other")
+            with open(final, "rb") as f:
+                self.assertEqual(f.read(), b"whole")
+
+    def test_stalled_upload_stops_and_cleans_up(self):
+        with tempfile.TemporaryDirectory() as folder:
+            bus = sb.FolderBus(folder)
+            with mock.patch.object(os, "replace", side_effect=PermissionError("busy")) as rename:
+                with self.assertRaisesRegex(PermissionError, "busy"):
+                    bus.write("batch", b"whole")
+            self.assertEqual(rename.call_count, 3)
+            self.assertEqual(os.listdir(folder), [])
+
+    def test_wrong_nonzero_lengths_never_reach_rename(self):
+        with tempfile.TemporaryDirectory() as folder:
+            bus = sb.FolderBus(folder)
+            touch = os.utime
+            sizes = iter((2, 6, 5))
+
+            def resize(path, times):
+                os.truncate(path, next(sizes))
+                touch(path, times)
+
+            with mock.patch.object(os, "utime", resize), mock.patch.object(sb.time, "sleep") as pause:
+                bus.write("batch", b"whole")
+            self.assertEqual(pause.call_args_list, [mock.call(0.1), mock.call(0.2)])
+            self.assertEqual(os.listdir(folder), ["batch"])
+            with open(os.path.join(folder, "batch"), "rb") as f:
+                self.assertEqual(f.read(), b"whole")
+
+    def test_locked_remnant_invisible_to_both_readers(self):
+        with tempfile.TemporaryDirectory() as folder:
+            bus = sb.FolderBus(folder)
+            name, data = sb.encode("codex", 1, "genesis", sb.utc(T0), [("msg:codex/1", "body", "hi", "supplied")])
+            rename = os.replace
+            attempts = []
+
+            def busy(path, final):
+                attempts.append(path)
+                if len(attempts) == 1:
+                    raise PermissionError("locked")
+                rename(path, final)
+
+            with mock.patch.object(os, "replace", busy), mock.patch.object(os, "unlink", side_effect=PermissionError("locked")):
+                try:
+                    bus.write(name, data)
+                except PermissionError as exc:
+                    self.fail("locked cleanup prevented retry: %s" % exc)
+            self.assertEqual(len(set(attempts)), 2)
+            self.assertCountEqual(os.listdir(folder), [name, os.path.basename(attempts[0])])
+            listing = os.path.join(folder, ".listing.json")
+            items = [dict(name=n, id=n, createdTime=sb.utc(T0)) for n in os.listdir(folder)]
+            with open(listing, "w", encoding="utf-8") as f:
+                json.dump(items, f)
+            for reader in (bus, sb.ListingBus(listing, folder)):
+                self.assertEqual([(e["name"], e["data"]) for e in reader.entries()], [(name, data)])
+
+    def test_final_arriving_during_backoff_survives(self):
+        with tempfile.TemporaryDirectory() as folder:
+            bus = sb.FolderBus(folder)
+            final = os.path.join(folder, "batch")
+
+            def arrive(delay):
+                with open(final, "xb") as f:
+                    f.write(b"earlier")
+
+            with mock.patch.object(os, "replace", side_effect=PermissionError("busy")) as rename, \
+                    mock.patch.object(sb.time, "sleep", arrive):
+                with self.assertRaises(FileExistsError):
+                    bus.write("batch", b"later")
+            self.assertEqual(rename.call_count, 1)
+            with open(final, "rb") as f:
+                self.assertEqual(f.read(), b"earlier")
+
     def test_round_trip(self):
         name, data = sb.encode("codex", 3, "genesis", "2026-12-04T03:00:00Z", [("msg:codex/3", "body", "hi, \"you\"", "supplied")])
         meta, rows = sb.decode(name, data)

@@ -6,6 +6,7 @@ The input is the invented robot plan from [Gearwell](../../data/examples/gearwel
 
 ```sh
 python3 modules/enterprise/test_close.py
+python3 modules/enterprise/check_sample.py GW
 python3 modules/enterprise/close.py GW 2024-06 user:relay OUT
 ```
 

@@ -200,7 +200,7 @@ def project(tickets, principal, snap):
     return result
 
 
-def tracker(tickets, principal, out, dashboard=None):
+def tracker(tickets, principal, out, dashboard=None, holds=()):
     visible = project(tickets, principal, policy())
     with TemporaryDirectory() as tmp:
         with (Path(tmp) / "rows.csv").open("w", encoding="utf-8", newline="") as f:
@@ -219,8 +219,10 @@ def tracker(tickets, principal, out, dashboard=None):
             if dashboard:
                 value = dashboard["pmpm"]
                 label = "no matches" if value is None else "${:,.2f}".format(value)
-                w.writerow(["subtitle", "{} · Matched capitation PMPM {} · {} member months · {} visible tickets".format(
-                    dashboard["month"], label, int(dashboard["months"]), len(visible))])
+                w.writerow(["subtitle", ("{} · Matched capitation PMPM {} · {} member months · "
+                                         "{} visible ticket{} · {} close holds (separate from tracker intake)").format(
+                    dashboard["month"], label, int(dashboard["months"]), len(visible),
+                    "" if len(visible) == 1 else "s", len(holds))])
                 w.writerow(["today", AT[:10]])
         _, data = rowapp.build(str(PACK), tmp)
     if data["holds"] or {x["entity"] for x in data["store"] if x["attr"] == "title"} != set(visible):
@@ -276,7 +278,7 @@ if __name__ == "__main__":
     state = run(args.root, args.month, {"sign": args.sign, "refresh": args.refresh})
     if "dashboard" in state:
         dest = args.output / args.month / args.principal.replace(":", "-")
-        print(tracker(state["tickets"], args.principal, dest, state["dashboard"]))
+        print(tracker(state["tickets"], args.principal, dest, state["dashboard"], state["holds"]))
         (dest / "close.json").write_text(json.dumps({
             "dashboard": state["dashboard"], "waiting": state.get("waiting"), "signed": state.get("signed"),
             "holds_by_reason": dict(Counter(h[2] for h in state["holds"]))}, indent=2), encoding="utf-8")

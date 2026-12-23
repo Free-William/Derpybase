@@ -40,6 +40,7 @@ if git rev-parse -q --verify "origin/$base" >/dev/null; then range="origin/$base
 git bundle create -q "$tmp/changes.bundle" "$range" HEAD 2>/dev/null || git bundle create "$tmp/changes.bundle" "$range"
 if [ "$range" = "HEAD" ]; then git format-patch -q --stdout --root HEAD > "$tmp/changes.patch"
 else git format-patch -q --stdout "$range" > "$tmp/changes.patch"; fi
+[ -s "$tmp/changes.patch" ] || { echo "format-patch produced no patch" >&2; exit 1; }
 if [ -n "$bodyf" ]; then cp "$bodyf" "$tmp/body.md"; else git log --format='- %s' "$range" > "$tmp/body.md"; fi
 q() { printf '"%s"' "$(printf '%s' "$1" | sed 's/"/""/g')"; }
 {

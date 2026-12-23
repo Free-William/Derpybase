@@ -30,27 +30,40 @@ def findings():
             if A["from_system"] == B["to_system"]:
                 for k, v in M[a].items():
                     if v in M[b] and M[b][v] != k:
-                        out.append(("round_trip", a, b, k, M[b][v]))
+                        out.append(("round_trip", a, b, k, M[b][v], ""))
             for c in M:
                 C = idx[c]
                 if c in (a, b) or C["from_system"] != A["from_system"] or C["to_system"] != B["to_system"]:
                     continue
-                for k, v in M[a].items():
-                    if v in M[b] and k in M[c] and M[b][v] != M[c][k]:
-                        out.append(("disagree", a + "+" + b, c, k, M[b][v]))
+                for k in M[a] | M[c]:
+                    v = M[a].get(k, A["fallback"] or None)
+                    if v is None:
+                        continue
+                    composed = M[b].get(v, B["fallback"] or None)
+                    direct = M[c].get(k, C["fallback"] or None)
+                    if composed is not None and direct is not None and composed != direct:
+                        out.append(("disagree", a + "+" + b, c, k, composed, direct))
     return out
 
 
+def _format(f):
+    kind, first, second, typ, becomes, direct = f
+    if kind == "disagree":
+        return "%s %s vs %s: %s -> %s (direct %s)" % (kind, first, second, typ, becomes, direct)
+    return "%s %s then %s: %s -> %s" % (kind, first, second, typ, becomes)
+
+
 def main(argv):
-    known = {(r["kind"], r["first"], r["second"], r["type"], r["becomes"]): r for r in read("typemap_losses.csv")}
+    known = {(r["kind"], r["first"], r["second"], r["type"], r["becomes"], r["direct"]): r
+             for r in read("typemap_losses.csv")}
     new = 0
     for f in findings():
         r = known.get(f)
         if r is None:
             new += 1
-            print("NEW  %s %s then %s: %s -> %s" % f)
+            print("NEW  %s" % _format(f))
         elif "--all" in argv:
-            print("%-9s%s %s then %s: %s -> %s (%s)" % ((r["status"],) + f + (r["why"],)))
+            print("%-9s%s (%s)" % (r["status"], _format(f), r["why"]))
     return 1 if new else 0
 
 

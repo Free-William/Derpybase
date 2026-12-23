@@ -2,6 +2,7 @@
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Witness checks for semantic_layer v0.1 (draft), on the stage-A Heronwood demo store. Each test has a known-bad case
 it must catch (the pilot rule). Run: python test_semantic_layer.py   (exits non-zero on any failure or if none ran)."""
+import json
 import sys
 
 import derpybase_mini as k
@@ -1351,6 +1352,232 @@ def t30_blind_round_a_mart_stitch_trace_breaks():
                             "keyset": {"kind": "member", "expr": "plan_code = HMO-ADV"}}, record=False)
     check("held A6d: star + Type-2 keyset on plan_code matches S0 (non-empty)",
           r_star["status"] == "answered" and len(r_star["rows"]) > 0 and r_star["rows"] == r_tall["rows"])
+
+
+def t36_governed_key_list_flags():
+    """narrow-next-keylist: governed key-list flags as DERPYBase rows on flag:<id> so marks-only marts run through
+    Q1c + Q5b on witnessed surfaces, failing closed on unapproved, restricted, unknown-key, mixed-kind, unpublished-
+    field, or stale-revision flags, while respecting two clocks (known_at/valid_on) and audience-gated trace/object_page."""
+    conn, _ = fresh()
+    # Ground-truth women in Heronwood (as a marks-only key list, no expression on the flag)
+    ks_women = sl.keyset(conn, "sex = F", "member")
+    women = [r[0] for r in conn.execute("SELECT entity FROM %s ORDER BY entity" % ks_women["table"])]
+    check("setup: Heronwood has women members", len(women) >= 2)
+    rev0 = sl.data_revision(conn)
+
+    # 1. Unapproved marks-only mart fails closed BEFORE flag admission and while flag is proposed only
+    sl.admit_rows(conn, "mart-marks-women", [("mart:marks_women", a, v) for a, v in (
+        ("mart_subject", "Heronwood claims for selected marks"),
+        ("mart_fields", "claim_count|paid_amount|plan_code|claim_form|zip3"),
+        ("mart_surfaces", "surface:star"),
+        ("mart_scope_kind", "member"),
+        ("mart_scope", "flag:marks_women"))], "2026-01-01T00:00:00Z")
+    q_m = {"measures": ["claim_count", "paid_amount"], "dimensions": ["plan_code"], "mart": "marks_women"}
+    r_missing = sl.plan(conn, q_m, record=False)
+    check("unresolved marks-only flag fails closed at Q5b",
+          r_missing["status"] == "refused: key set (no approved key flag named 'flag:marks_women')")
+
+    flag_def = [
+        ("flag:marks_women", "flag_label", "Selected Heronwood women"),
+        ("flag:marks_women", "flag_kind", "member"),
+        ("flag:marks_women", "flag_sensitivity", "internal"),
+        ("flag:marks_women", "flag_keys", "|".join(women)),
+        ("flag:marks_women", "flag_revision", str(rev0)),
+        ("flag:marks_women", "flag_from_view", "Heronwood marks"),
+        ("flag:marks_women", "flag_made_by", "test-steward"),
+    ]
+    sl.admit_rows(conn, "flag-marks-prop", flag_def, "2026-01-02T00:00:00Z", origin="inferred")
+    check("proposed-only key flag is invisible to key_flag()", sl.key_flag(conn, "flag:marks_women") is None)
+    r_prop = sl.plan(conn, q_m, record=False)
+    check("proposed-only key flag fails closed in Q1c/Q5b",
+          r_prop["status"] == "refused: key set (no approved key flag named 'flag:marks_women')")
+    check("proposed-only key flag is hidden on object_page()",
+          "not readable by 'internal'" in sl.object_page(conn, "flag:marks_women")
+          and women[0] not in sl.object_page(conn, "flag:marks_women"))
+    check("proposed-only key flag is refused by trace()",
+          sl.trace(conn, "flag:marks_women", "local.sem.flag_keys")["status"] == "refused: audience")
+
+    # 2. Approve via recorded decision: data_revision stays unchanged (NON_DATA), so surface:star stays fresh!
+    k.approve(conn, "flag:marks_women", "steward", "dec-marks-women", "2026-01-03T00:00:00Z")
+    check("approving a flag: entity does not move data_revision (star stays witnessed)",
+          sl.data_revision(conn) == rev0)
+    kf = sl.key_flag(conn, "marks_women")
+    check("key_flag() reads approved marks flag metadata and keys",
+          kf is not None and kf["entity"] == "flag:marks_women" and kf["keys"] == women and kf["revision"] == rev0)
+
+    # 3. Marks-only mart runs through Q1c + Q5b on surface:star and matches S0 & expression baseline
+    r_star = sl.plan(conn, q_m, record=False)
+    r_expr = sl.plan(conn, {"measures": ["claim_count", "paid_amount"], "dimensions": ["plan_code"],
+                            "keyset": {"kind": "member", "expr": "sex = F"}}, record=False)
+    r_tall = sl.plan(conn, {"measures": ["claim_count", "paid_amount"], "dimensions": ["plan_code"],
+                            "force_surface": "surface:tall",
+                            "keyset": {"kind": "member", "expr": "flag(marks_women)"}}, record=False)
+    check("approved marks-only mart answers on surface:star",
+          r_star["status"] == "answered" and r_star["served_by"]["surface"] == "surface:star"
+          and r_star["keyset"]["flags"] == ["flag:marks_women"])
+    check("marks-only mart matches expression baseline and S0 flag() exact rows",
+          bool(r_star["rows"]) and r_star["rows"] == r_expr["rows"] == r_tall["rows"])
+
+    # 4. Caller keyset combined with marks-only mart_scope, boolean ops, key_filter(), and stitch()
+    r_comb = sl.plan(conn, dict(q_m, keyset={"kind": "member", "expr": "zip3 = 022"}), record=False)
+    r_comb_ref = sl.plan(conn, {"measures": ["claim_count", "paid_amount"], "dimensions": ["plan_code"],
+                                "force_surface": "surface:tall",
+                                "keyset": {"kind": "member", "expr": "(sex = F) and (zip3 = 022)"}}, record=False)
+    check("marks-only mart combines with caller keyset on surface:star and matches S0",
+          r_comb["status"] == "answered" and r_comb["served_by"]["surface"] == "surface:star"
+          and r_comb["rows"] == r_comb_ref["rows"])
+    ks_pos = sl.keyset(conn, "flag(marks_women)", "member")
+    ks_neg = sl.keyset(conn, "not flag:marks_women", "member")
+    check("not flag: is exact complement in approved member universe",
+          ks_pos["status"] == "ok" and ks_neg["status"] == "ok" and ks_pos["count"] + ks_neg["count"] == ks_pos["of"])
+    kf_res = sl.key_filter(conn, "member", [{"op": "AND", "flag": "marks_women"}, {"op": "AND", "attribute": "zip3", "value": "022"}],
+                           record=True)
+    check("key_filter() supports flag steps with receipt and flags metadata",
+          kf_res["status"] == "ok" and kf_res["flags"] == ["flag:marks_women"] and bool(kf_res["receipt"]))
+
+    # Stitched ratio (PMPM) in a marks-only mart
+    sl.admit_rows(conn, "mart-pmpm-marks", [("mart:pmpm_marks", a, v) for a, v in (
+        ("mart_subject", "PMPM for marks-only cohort"),
+        ("mart_fields", "pmpm|paid_amount|member_months|plan_code"),
+        ("mart_surfaces", "surface:star|surface:obt|surface:timeseries_member|surface:tall"),
+        ("mart_scope_kind", "member"), ("mart_scope", "flag:marks_women"))], "2026-01-03T00:01:00Z")
+    r_pmpm_m = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["plan_code"], "mart": "pmpm_marks"}, record=False)
+    r_pmpm_e = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["plan_code"],
+                              "keyset": {"kind": "member", "expr": "sex = F"}}, record=False)
+    check("stitched ratio in marks-only mart matches expression baseline",
+          r_pmpm_m["status"] == "answered" and r_pmpm_m["rows"] == r_pmpm_e["rows"])
+
+    # 5. Mart boundaries: unpublished field, missing scope_kind, cube-only mart, caller flag_fields leak
+    check("unpublished dimension in marks-only mart still refused",
+          sl.plan(conn, dict(q_m, dimensions=["service_month"]), record=False)["status"] == "refused: outside the mart")
+    sl.admit_rows(conn, "mart-no-kind", [("mart:no_kind", a, v) for a, v in (
+        ("mart_subject", "Broken mart without scope_kind"),
+        ("mart_fields", "claim_count|plan_code"),
+        ("mart_surfaces", "surface:star"),
+        ("mart_scope", "flag:marks_women"))], "2026-01-03T00:02:00Z")
+    check("mart_scope without mart_scope_kind refused at Q1c",
+          sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "no_kind"}, record=False)["status"]
+          == "refused: mart scope missing kind")
+    rollups = [s for s, in conn.execute("SELECT entity FROM sem_surfaces WHERE form = 'rollup'")]
+    sl.admit_rows(conn, "mart-marks-cube", [("mart:marks_cube", a, v) for a, v in (
+        ("mart_subject", "Cube mart with marks flag"), ("mart_fields", "paid_amount|claim_form"),
+        ("mart_surfaces", "|".join(rollups)), ("mart_scope_kind", "member"),
+        ("mart_scope", "flag:marks_women"))], "2026-01-03T00:03:00Z")
+    r_cube = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"], "mart": "marks_cube"}, record=False)
+    check("rollup-only mart scoped to marks flag refuses (no keys)",
+          r_cube["status"] == "refused: no eligible surface")
+    sl.admit_rows(conn, "flag-unpub-field", [
+        ("flag:cardio_marks", "flag_label", "Cardio narrowed marks"),
+        ("flag:cardio_marks", "flag_kind", "member"),
+        ("flag:cardio_marks", "flag_sensitivity", "internal"),
+        ("flag:cardio_marks", "flag_keys", "|".join(women[:1])),
+        ("flag:cardio_marks", "flag_fields", "specialty"),
+    ], "2026-01-03T00:04:00Z")
+    check("caller keyset flag with unpublished flag_fields is refused at Q1c",
+          sl.plan(conn, dict(q_m, keyset={"kind": "member", "expr": "flag:cardio_marks"}), record=False)["status"]
+          == "refused: outside the mart")
+    check("flag on wrong entity kind refused",
+          "on member keys, not hwclm" in sl.keyset(conn, "flag:marks_women", "hwclm")["status"])
+    check("flag with operator or empty name refused",
+          sl.keyset(conn, "flag:marks_women = yes", "member")["status"].startswith("can't read")
+          and sl.keyset(conn, "flag()", "member")["status"].startswith("can't read"))
+
+    # 6. Audience, sensitivity, laundering, JSON encoding, malformed/mixed keys, zero existence oracle
+    sl.admit_rows(conn, "flag-nosens", [
+        ("flag:no_sens", "flag_kind", "member"),
+        ("flag:no_sens", "flag_keys", women[0]),
+    ], "2026-01-03T00:05:00Z")
+    check("flag without flag_sensitivity denied by default",
+          "deny by default" in sl.keyset(conn, "flag:no_sens", "member")["status"])
+    sl.admit_rows(conn, "flag-restricted", [
+        ("flag:secret_marks", "flag_label", "Restricted cohort"),
+        ("flag:secret_marks", "flag_kind", "member"),
+        ("flag:secret_marks", "flag_sensitivity", "restricted"),
+        ("flag:secret_marks", "flag_keys", json.dumps(women)),
+    ], "2026-01-03T00:06:00Z")
+    check("restricted flag refused for internal, allowed for restricted (JSON array keys)",
+          "is restricted; audience is internal" in sl.keyset(conn, "flag:secret_marks", "member", audience="internal")["status"]
+          and sl.keyset(conn, "flag:secret_marks", "member", audience="restricted")["count"] == len(women))
+    check("object_page and trace gate restricted flag by audience",
+          "not readable by 'internal'" in sl.object_page(conn, "flag:secret_marks", audience="internal")
+          and "Restricted cohort" in sl.object_page(conn, "flag:secret_marks", audience="restricted")
+          and sl.trace(conn, "flag:secret_marks", "local.sem.flag_keys", audience="internal")["status"] == "refused: audience"
+          and sl.trace(conn, "flag:secret_marks", "local.sem.flag_keys", audience="restricted")["found"])
+    sl.admit_rows(conn, "flag-launder", [
+        ("flag:launder", "flag_kind", "member"),
+        ("flag:launder", "flag_sensitivity", "internal"),
+        ("flag:launder", "flag_keys", women[0]),
+        ("flag:launder", "flag_fields", "birth_year"),
+    ], "2026-01-03T00:07:00Z")
+    check("internal flag naming restricted flag_fields cannot launder restricted access",
+          "is restricted; audience is internal" in sl.keyset(conn, "flag:launder", "member", audience="internal")["status"]
+          and "not readable by 'internal'" in sl.object_page(conn, "flag:launder", audience="internal"))
+    sl.admit_rows(conn, "flag-mixed", [
+        ("flag:mixed_kind", "flag_kind", "member"),
+        ("flag:mixed_kind", "flag_sensitivity", "internal"),
+        ("flag:mixed_kind", "flag_keys", women[0] + "|hwclm:C001"),
+    ], "2026-01-03T00:08:00Z")
+    check("mixed-kind flag_keys fails closed",
+          "invalid or mixed key list" in sl.keyset(conn, "flag:mixed_kind", "member")["status"])
+    # Existence oracle check: ghost key vs restricted-only member produce identical refusal message
+    sl.admit_rows(conn, "member-secret-only", [("member:P_SECRET", "birth_date", "1970-01-01")],
+                  "2026-01-03T00:09:00Z", origin="observed")
+    sl.admit_rows(conn, "flag-oracle-pair", [
+        ("flag:has_ghost", "flag_kind", "member"), ("flag:has_ghost", "flag_sensitivity", "internal"),
+        ("flag:has_ghost", "flag_keys", women[0] + "|member:P_DOES_NOT_EXIST"),
+        ("flag:has_secret_only", "flag_kind", "member"), ("flag:has_secret_only", "flag_sensitivity", "internal"),
+        ("flag:has_secret_only", "flag_keys", women[0] + "|member:P_SECRET"),
+    ], "2026-01-03T00:10:00Z")
+    st_ghost = sl.keyset(conn, "flag:has_ghost", "member", audience="internal")["status"].replace("flag:has_ghost", "F")
+    st_sec = sl.keyset(conn, "flag:has_secret_only", "member", audience="internal")["status"].replace("flag:has_secret_only", "F")
+    check("unknown key and restricted-only key yield identical refusal (no existence oracle)",
+          "unknown or unreadable by 'internal'" in st_ghost and st_ghost == st_sec)
+    check("restricted-only key IS visible to restricted audience",
+          sl.keyset(conn, "flag:has_secret_only", "member", audience="restricted")["count"] == 2)
+    # Public audience has no readable member attributes -> even a public-tagged flag cannot expose internal-only members
+    sl.admit_rows(conn, "flag-pub-esc", [
+        ("flag:pub_esc", "flag_kind", "member"), ("flag:pub_esc", "flag_sensitivity", "public"),
+        ("flag:pub_esc", "flag_keys", women[0]),
+    ], "2026-01-03T00:10:30Z")
+    check("public-tagged flag cannot expose members when public has no readable member attributes",
+          "unknown or unreadable by 'public'" in sl.keyset(conn, "flag:pub_esc", "member", audience="public")["status"])
+
+    # 7. Two clocks (known_at, valid_on), supersession, proposed edit isolation, revision staleness, object_page
+    # Note: member-secret-only bumped data_revision above rev0, so flag:marks_women (bound at rev0) is now stale!
+    r_stale = sl.plan(conn, q_m, record=False)
+    check("changed data_revision invalidates bound flag_revision at current time",
+          r_stale["status"].startswith("refused: key set") and "refresh the flag" in r_stale["status"])
+    r_hist = sl.plan(conn, {"measures": ["claim_count", "paid_amount"], "dimensions": ["plan_code"],
+                            "force_surface": "surface:tall", "known_at": "2026-01-03T00:05:00Z",
+                            "keyset": {"kind": "member", "expr": "flag:marks_women"}}, record=False)
+    check("historical known_at at bound revision stays reproducible",
+          r_hist["status"] == "answered" and r_hist["rows"] == r_tall["rows"])
+    r_pre = sl.keyset(conn, "flag:marks_women", "member", known_at="2026-01-02T12:00:00Z")
+    check("historical known_at before flag approval fails closed",
+          "no approved key flag" in r_pre["status"])
+    # Supersede flag_keys at T2, then stage a proposed edit at T3 (proposed must not override approved)
+    sl.admit_rows(conn, "flag-v1", [
+        ("flag:ver_marks", "flag_label", "Versioned marks"), ("flag:ver_marks", "flag_kind", "member"),
+        ("flag:ver_marks", "flag_sensitivity", "internal"), ("flag:ver_marks", "flag_keys", women[0]),
+    ], "2026-01-04T00:00:00Z")
+    sl.admit_rows(conn, "flag-v2", [("flag:ver_marks", "flag_keys", "|".join(women[:2]))], "2026-01-05T00:00:00Z")
+    sl.admit_rows(conn, "flag-v3-prop", [("flag:ver_marks", "flag_keys", women[0])], "2026-01-06T00:00:00Z", origin="inferred")
+    check("two-clock flag supersession returns T1 keys at T1 and T2 keys at T2/now, ignoring proposed T3 edit",
+          sl.keyset(conn, "flag:ver_marks", "member", known_at="2026-01-04T12:00:00Z")["count"] == 1
+          and sl.keyset(conn, "flag:ver_marks", "member", known_at="2026-01-05T12:00:00Z")["count"] == 2
+          and sl.keyset(conn, "flag:ver_marks", "member")["count"] == 2)
+    # valid_on narrows flag keys to entities valid on that calendar day and preserves complement
+    ks_vo = sl.keyset(conn, "flag:ver_marks", "member", valid_on="2024-06-15")
+    ks_vo_not = sl.keyset(conn, "not flag:ver_marks", "member", valid_on="2024-06-15")
+    check("valid_on narrows governed key flag and preserves universe complement",
+          ks_vo["status"] == "ok" and ks_vo["count"] + ks_vo_not["count"] == ks_vo["of"])
+    # object_page() and export_model()
+    page_ok = sl.object_page(conn, "flag:marks_women", audience="internal")
+    check("object_page() renders approved flag with scoped marts and decision provenance",
+          "Selected Heronwood women" in page_ok and "mart:marks_women" in page_ok
+          and "Marts scoped by it:" in page_ok and "approved by dec-marks-women" in page_ok)
+    check("export_model() documents flag(name) in keyset_grammar",
+          "flag(name)" in sl.export_model(conn, "2026-01-06T00:00:00Z")["keyset_grammar"])
 
 
 if __name__ == "__main__":

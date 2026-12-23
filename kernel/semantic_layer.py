@@ -2631,12 +2631,14 @@ def stitch(conn, req, record=True):
         step("Q2 admit", "refused", "%s has no numerator|denominator (ratio_of)" % ratio["field"], "sem_fields", "spec 5")
         return stop("refused: incomplete measure")
     step("Q1 resolve", "pass", "%s = %s / %s" % (ratio["field"], of[0], of[1]), "sem_fields", "one name, one field (C8)")
+    mart_rows = None
     if req.get("mart"):   # Round A (Antigravity): a ratio asked in a mart obeys the mart, and so does each of its parts
         mart_rows = mart(conn, req["mart"])
         if not mart_rows:
             step("Q1c mart", "refused", "no approved mart named %s" % req["mart"], "mart rows", "a mart is approved rows")
             return stop("refused: unknown mart")
-        outside = sorted({ratio["field"], *of, *req["dimensions"], *req["filters"]} - set(mart_rows["fields"]))
+        direct_dims = {d for d in (*req["dimensions"], *req["filters"]) if field(conn, d)}
+        outside = sorted(({ratio["field"], *of} | direct_dims) - set(mart_rows["fields"]))
         if outside:
             step("Q1c mart", "refused", "%s publishes %s; not %s" % (req["mart"], ", ".join(mart_rows["fields"]), ", ".join(outside)),
                  "mart rows", "a mart answers inside its subject")
@@ -2674,6 +2676,12 @@ def stitch(conn, req, record=True):
         parts[p] = mapping
     step("S1 conform", "pass", "; ".join("%s by %s" % (p, ", ".join("%s as %s" % (m, d) for d, m in mp.items()) or "nothing")
                                          for p, mp in parts.items()), "sem_fields, sem_edges", "conformed dimensions")
+    if mart_rows:
+        conformed_outside = sorted({h for mp in parts.values() for h in mp.values()} - set(mart_rows["fields"]))
+        if conformed_outside:
+            step("Q1c mart", "refused", "%s publishes %s; not %s" % (req["mart"], ", ".join(mart_rows["fields"]),
+                 ", ".join(conformed_outside)), "mart rows", "a mart answers inside its subject")
+            return stop("refused: outside the mart")
     answers = {}
     for p, mp in parts.items():
         sub = {"measures": [p], "dimensions": [mp[d] for d in req["dimensions"]],
@@ -2719,8 +2727,13 @@ def stitch(conn, req, record=True):
     step("S3 stitch", "pass", "%d rows; the ratio is blank, not zero, in %d with no %s rows as of the cutoff (they may not have arrived)"
          " and %d with no %s" % (len(rows), zeroed, num, unmatched - zeroed, den),
          "", "join on conformed dimension values")
+    ratio_caveats = _rows(conn, "SELECT subject, kind, text FROM sem_context WHERE approval='approved'"
+                                " AND kind IN ('caveat','breaks') AND subject = ?", ("field:" + ratio["field"],))
+    all_caveats = sorted({json.dumps(c, sort_keys=True) for c in ratio_caveats + [
+        c for r in answers.values() for c in r.get("caveats", [])]})
     out.update(rows=rows, fields=sorted({ratio["field"]} | set(of)),
                holds=sorted({json.dumps(h, sort_keys=True) for r in answers.values() for h in r["holds"]}),
+               caveats=[json.loads(c) for c in all_caveats],
                alternatives=[], served_by={"surface": "stitched", "form": "stitch", "tier": "+".join(r["served_by"]["tier"] for r in answers.values()),
                           "built_at": "+".join(r["served_by"]["built_at"] for r in answers.values()), "keyset": None, "parts": {p: r["served_by"]["surface"] for p, r in answers.items()},
                           "why": "a ratio across kinds: each part on its own cheapest eligible surface", "label": "governed"})

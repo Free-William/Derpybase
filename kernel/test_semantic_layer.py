@@ -1353,6 +1353,38 @@ def t30_blind_round_a_mart_stitch_trace_breaks():
           r_star["status"] == "answered" and len(r_star["rows"]) > 0 and r_star["rows"] == r_tall["rows"])
 
 
+def t36_c78_f8_stitch_caveats_roleplay():
+    """C78 F8: stitch() collects ratio & part caveats and resolves role-playing dimensions before checking mart_fields."""
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    sl.admit_rows(conn, "f8-cav", [
+        ("note:pmpm_cav", "subject", "field:pmpm"), ("note:pmpm_cav", "note_kind", "caveat"),
+        ("note:pmpm_cav", "note_text", "PMPM_CAVEAT_MUST_SHOW"),
+        ("mart:pmpm_mo", "mart_subject", "PMPM monthly"),
+        ("mart:pmpm_mo", "mart_fields", "pmpm|paid_amount|member_months|service_month|coverage_month|plan_code"),
+        ("mart:pmpm_mo", "mart_surfaces", "surface:tall|surface:star|surface:timeseries_member"),
+        ("mart:pmpm_partial", "mart_subject", "PMPM missing coverage_month"),
+        ("mart:pmpm_partial", "mart_fields", "pmpm|paid_amount|member_months|service_month|plan_code"),
+        ("mart:pmpm_partial", "mart_surfaces", "surface:tall|surface:star|surface:timeseries_member"),
+    ], at)
+    # F8a: stitched answer carries field:pmpm caveats and part caveats
+    r_cav = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["plan_code"]}, record=False)
+    cav_texts = [c["text"] for c in r_cav.get("caveats", [])]
+    check("C78 F8a: stitch() populates out['caveats'] with ratio and part caveats",
+          r_cav["status"] == "answered" and "PMPM_CAVEAT_MUST_SHOW" in cav_texts)
+
+    # F8b: stitched ratio in mart with role-playing 'month' conforms to service_month & coverage_month and answers
+    r_mo = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month"], "mart": "pmpm_mo"}, record=False)
+    r_mo_all = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month"]}, record=False)
+    check("C78 F8b: stitch() in mart conforms role-playing 'month' before checking mart_fields",
+          r_mo["status"] == "answered" and r_mo["rows"] == r_mo_all["rows"])
+
+    # Control: if a mart omits one of the conformed target fields (coverage_month), 'month' is still refused outside the mart
+    r_bad_mart = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month"], "mart": "pmpm_partial"}, record=False)
+    check("C78 F8b control: mart missing one conformed month target still refuses outside the mart",
+          r_bad_mart["status"] == "refused: outside the mart")
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

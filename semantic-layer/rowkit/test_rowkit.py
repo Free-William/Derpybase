@@ -227,6 +227,8 @@ class TypeMaps(unittest.TestCase):
             idx_rows = rowkit._read("typemap_index.csv")
             map_rows = rowkit._read("typemaps.csv")
             cases = [
+                ("first", "interchange.to.tmdl", "int64", "string", "int64 -> type text (direct Int64.Type)"),
+                ("undefined", "interchange.to.tmdl", "int64", "", None),
                 ("direct", "interchange.to.powerquery", "date", "type text", "(direct type text)"),
                 ("composed", "tmdl.to.powerquery.yourlayer", "int64", "type text", "int64 -> type text (direct Int64.Type)"),
             ]
@@ -239,6 +241,8 @@ class TypeMaps(unittest.TestCase):
                             row = dict(r)
                             if row["map"] == target_map:
                                 row["fallback"] = fallback
+                            if label == "undefined" and row["map"] == "tmdl.to.powerquery.yourlayer":
+                                row["fallback"] = "type text"
                             w.writerow(row)
                     with open(os.path.join(tmp, "typemaps.csv"), "w", encoding="utf-8", newline="") as f:
                         w = csv.DictWriter(f, fieldnames=list(map_rows[0]))
@@ -246,6 +250,9 @@ class TypeMaps(unittest.TestCase):
                         w.writerows(r for r in map_rows if not (r["map"] == target_map and r["from_type"] == drop_key))
                     p = subprocess.run([sys.executable, "typecheck.py", "--all"], cwd=tmp,
                                        capture_output=True, text=True)
+                    if expected is None:
+                        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+                        continue
                     self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
                     self.assertIn("NEW  disagree", p.stdout)
                     self.assertIn(expected, p.stdout)

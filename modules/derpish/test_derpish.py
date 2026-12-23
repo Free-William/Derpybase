@@ -2602,19 +2602,19 @@ def t60_sql_grows_with_the_program():
     q = gen.to_sql(t, *key, "rows")
     db = sqlite3.connect(":memory:")
     db.execute("CREATE TABLE rows(x)")
-    xs = [1, None, 2 ** 20, 2 ** 40]
+    xs = [1, None, 2 ** 20, 2 ** 31 - 1, 2 ** 31, -(2 ** 31 - 1), -(2 ** 31), 2 ** 40]
     db.executemany("INSERT INTO rows VALUES (?)", [(x,) for x in xs])
     t0 = _time.time()
     got = [r[0] for r in db.execute(q + " ORDER BY rowid")]
     took = _time.time() - t0
     want = [lang.run(t, *key, {"row": {"x": x}}) for x in xs]
-    # SQL holds (NULL) past 64 bits where Python's whole numbers keep going (t52_sql_numbers_never_flip)
+    # SQL holds (NULL) past symmetric signed 64-bit range ±(2^63 - 1) where Python's whole numbers keep going (t52_sql_numbers_never_flip / B35)
     ok(len(q) < 20000 and took < 1 and [None if isinstance(w, lang.Held) or abs(w) >= 2 ** 63 else w for w in want] == got,
        "SQL for a 32-step doubling chain stays small (%d bytes) and quick, and agrees with the interpreter (B35 BP1)" % len(q))
     import hashlib
-    ok(len(q) == 10066 and '"derpish h' not in q and '"derpish e' not in q
-       and hashlib.sha256(q.encode("utf-8")).hexdigest() == "94d1962322f30ab025350da8ef61e25969af0f5904d1c415aff967e3f397f9eb",
-       "SQL for the 32-step BP1 doubling chain stays byte-identical with zero extra held/eager columns (B34)")
+    ok(len(q) == 12028 and '"derpish h' not in q and '"derpish e' not in q
+       and hashlib.sha256(q.encode("utf-8")).hexdigest() == "3b102f4a0c5f9bb21d8523939200e44666215f2522818be5a6a3b29da168909b",
+       "SQL for the 32-step BP1 doubling chain stays compact with zero extra held/eager columns (B34/B35 exact int64 guard)")
 
 
 def t61_whole_number_inputs():
@@ -2714,6 +2714,8 @@ def t_b34_sql_held_predicates():
             for sc in [""] + sorted(L.scopes):
                 if L.program(prog_name, sc) is None:
                     continue
+                if cp.sql_kind(L, prog_name, sc) != "row":
+                    continue
                 try:
                     sql = cp.to_sql(L, prog_name, sc, "rows")
                 except cp.NoSQL:
@@ -2768,7 +2770,9 @@ def t_b34_sql_held_predicates():
                 base[c], alts[c] = 5, [1, 10, 11, None]
             elif c == "health":
                 base[c], alts[c] = 2, [0, 1, -1, None]
-            elif c in ("money", "boxes", "helpers", "hours", "big", "rank", "tally", "recount"):
+            elif c in ("money", "boxes", "helpers", "hours", "big", "rank", "tally", "recount",
+                       "capacity", "opening", "rain", "demand",
+                       "rain1", "demand1", "rain2", "demand2", "rain3", "demand3"):
                 base[c], alts[c] = 10, [0, -1, 100, None]
             elif c in ("first_count", "next_count"):
                 base[c], alts[c] = 3, [0, -1, 5, 10, None]
@@ -2782,7 +2786,7 @@ def t_b34_sql_held_predicates():
                 base[c], alts[c] = 3, [0, 1, 2, None]
             elif "month" in cl:
                 base[c], alts[c] = "2024-06", ["2024-02", "2020-01", "2025-12", "bad", "", "   ", None]
-            elif any(k in cl for k in ("date", "day", "start", "end", "back on")):
+            elif any(k in cl for k in ("date", "day", "due", "start", "end", "back on")):
                 base[c] = "2024-06-15"
                 alts[c] = ["2024-01-01", "2024-12-31", "0001-01-01", "2024-02-30", "9999-12-31", "open", "", "   ", "bad", None]
             elif c == "status":

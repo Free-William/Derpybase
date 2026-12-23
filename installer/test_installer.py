@@ -2740,6 +2740,80 @@ class RepoMirror(unittest.TestCase):
         self.assertEqual(fetched["via"], "bundle-bridge")
         self.assertEqual(fetched["sha"], shas["claude/adaptive-all-the-way"])
 
+class CloneRules(unittest.TestCase):
+    """One working clone per task (disk-caps.csv clone rows), told to every woken agent through wake-note-lines.csv:
+    36 one-round clones filled BEAST's C: during one review loop on 2026-12-23."""
+
+    def setUp(self):
+        import connect
+        self.c = connect
+        self.d = Path(tempfile.mkdtemp(dir=TMP))
+
+    def test_disk_caps_has_the_clone_rows_for_every_profile(self):
+        with open(HERE / "rows" / "disk-caps.csv", newline="", encoding="utf-8") as fh:
+            rows = list(csv.DictReader(fh))
+        for profile in sorted({r["profile"] for r in rows}):
+            items = {r["item"] for r in rows if r["profile"] == profile}
+            for item in ("clone_per_task", "clone_bench_drive_under", "clone_delete_when"):
+                self.assertIn(item, items, (profile, item))
+
+    def test_wake_note_lines_rows_are_well_formed(self):
+        rows = self.c._rows("wake-note-lines.csv")
+        ids = {r["id"] for r in rows}
+        self.assertTrue({"clone-reuse", "clone-shallow", "clone-bench-drive", "clone-delete"} <= ids, ids)
+        for r in rows:
+            self.assertIn(r["applies"], ("any", "sandbox", "host"), r)
+            self.assertTrue(r["when"] == "always" or re.fullmatch(r"free_under:\d+(\.\d+)?", r["when"]), r)
+            self.assertTrue(r["line"].strip() and r["why"].strip(), r)
+
+    def test_every_woken_agent_is_told_the_clone_rule(self):
+        cfg = {"link_name": "beast"}
+        new = [("t", "m", "hi")]
+        boxed = self.c.wake_note("codex", cfg, self.d, new, REPO, {"launch": "sandbox:--net"}, free_gb=500)
+        host = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, free_gb=500)
+        for note in (boxed, host):
+            self.assertIn("## Clones and disk", note)
+            self.assertIn("One working clone per task", note)
+            self.assertIn("cleanup-receipts.csv", note)
+        self.assertIn("mirror.py clone --depth 1 /work/.sandbox/repos/codex-<task>", boxed)
+        self.assertNotIn("under 120 GB", boxed + host)       # plenty of disk: no low-disk line
+
+    def test_low_disk_sends_host_clones_to_the_bench_drive_and_boxed_agents_to_reuse(self):
+        cfg = {"link_name": "beast"}
+        new = [("t", "m", "hi")]
+        host = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, free_gb=80.4)
+        boxed = self.c.wake_note("codex", cfg, self.d, new, REPO, {"launch": "sandbox:--net"}, free_gb=80.4)
+        self.assertIn("80 GB free, under 120 GB", host)
+        self.assertIn("bench drive", host)
+        self.assertIn("reuse it", boxed)
+        self.assertNotIn("D:\\Derp", boxed)                   # a container can't reach it
+
+    def test_mirror_clone_depth_makes_a_shallow_clone(self):
+        if not shutil.which("git"):
+            self.skipTest("no git")
+        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
+                   GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
+
+        def g(*a, cwd):
+            return subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull] + list(a), cwd=cwd, env=env,
+                                  check=True, capture_output=True, text=True).stdout.strip()
+
+        seed, bare = self.d / "seed", self.d / "mirror.git"
+        g("init", "-q", "-b", "master", str(seed), cwd=self.d)
+        for i in range(3):
+            (seed / "f.txt").write_text("v%d\n" % i, encoding="utf-8")
+            g("add", ".", cwd=seed)
+            g("commit", "-qm", "c%d" % i, cwd=seed)
+        g("clone", "-q", "--bare", str(seed), str(bare), cwd=self.d)
+        import mirror as mirror_mod
+        res = mirror_mod.clone_repo(bare, self.d / "work-task", depth=1)
+        self.assertEqual(res["via"], "direct")
+        self.assertEqual(g("rev-parse", "--is-shallow-repository", cwd=self.d / "work-task"), "true")
+        self.assertEqual(g("rev-list", "--count", "HEAD", cwd=self.d / "work-task"), "1")
+        full = mirror_mod.clone_repo(bare, self.d / "work-full")
+        self.assertEqual(g("rev-list", "--count", "HEAD", cwd=self.d / "work-full"), "3")
+
+
 class QuietChildren(unittest.TestCase):
     """The five-minute check runs under pythonw. A child whose output is captured must not open a console window:
     on BEAST one check opened 12, over the person at the PC (2026-12-18)."""

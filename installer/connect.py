@@ -2480,7 +2480,31 @@ def _alive(pid):
         return False
 
 
-def wake_note(app, cfg, work, new, repo, row=None):
+def clone_lines(app, cfg, sandboxed, free_gb):
+    """The wake note's clone and disk lines, from rows (wake-note-lines.csv): each row applies to agents in a
+    container (sandbox), on the host (host) or both (any), always or only while the disk is low (free_under:GB)."""
+    out = []
+    for r in _rows("wake-note-lines.csv"):
+        if r["applies"] not in ("any", "sandbox" if sandboxed else "host"):
+            continue
+        when = r["when"].strip()
+        if when.startswith("free_under:") and (free_gb is None or free_gb >= float(when.split(":", 1)[1])):
+            continue
+        text = r["line"].replace("{app}", app).replace("{box}", cfg.get("link_name", ""))
+        out.append("- " + text.replace("{free_gb}", "%.0f" % free_gb if free_gb is not None else "?"))
+    return ["## Clones and disk", ""] + out + [""] if out else []
+
+
+def disk_free_gb(path):
+    """Free space on the disk that holds path, in GB, or None if it can't be read."""
+    try:
+        return shutil.disk_usage(str(path)).free / 1e9
+    except OSError:
+        return None
+
+
+def wake_note(app, cfg, work, new, repo, row=None, free_gb=None):
+    free_gb = disk_free_gb(work) if free_gb is None else free_gb
     lines = ["# You were woken by this computer's DERPYBase", "",
              "Nobody typed to you: the link's five-minute check started you because there are new messages. "
              "Read AGENTS.md in this folder first if you haven't this session.", "",
@@ -2528,7 +2552,7 @@ def wake_note(app, cfg, work, new, repo, row=None):
                   "6. Messages signed '<name> for Ember/Skye/Wick/Bramble/Rivet' are the communities' voices: weigh "
                   "what they say. To ask one, start your final message with 'To Rivet:' (or the community you mean).",
                   ""]
-        return "\n".join(lines)
+        return "\n".join(lines + clone_lines(app, cfg, True, free_gb))
     lines += ["", "## What to do", "",
               "1. Act on what's addressed to you (%s, %s on %s, or box:%s) or open for anyone, including an `idle:` line "
               "that hands you the open pool. Ignore the rest."
@@ -2554,7 +2578,7 @@ def wake_note(app, cfg, work, new, repo, row=None):
               "signed with your name: make it exactly what you'd say there, or the single word NOTHING. If you "
               "already posted with derpy say, end with NOTHING.",
               ""]
-    return "\n".join(lines)
+    return "\n".join(lines + clone_lines(app, cfg, False, free_gb))
 
 
 def post_replies(cfg, derpy_home, work, alive=None):

@@ -836,6 +836,26 @@ def t33_m5_percentiles():
     check("decimal percentile reading text source_attr refused at Q2 (no InvalidOperation)",
           r_mis["status"] == "refused: percentile needs numeric type" and
           any(s["joint"] == "Q2 percentile" and s["result"] == "refused" and "claim_form" in s["detail"] for s in r_mis["steps"]))
+    facts = [("hwclm:F%d#1" % i, attr, value) for i in range(100)
+             for attr, value in [("hw_claim_id", "F%d" % i), ("service_from", "2044-01-01"),
+                                 ("claim_form", "PROF"), ("paid_delta", "0.125")]]
+    sl.admit_rows(conn, "fractional", facts, "2099-03-02T00:00:00Z", origin="observed")
+    for extra in ([], ["p50_paid"]):
+        q = {"measures": ["paid_amount"] + extra, "dimensions": [], "filters": {"service_year": "2044"}}
+        check("sum before rounding with %s" % extra, sl.plan(conn, q, record=False)["rows"][0]["paid_amount"] == 12.50)
+
+
+def t37_exact_frames():
+    from decimal import Decimal, localcontext
+    with localcontext() as ctx:
+        ctx.prec = 5
+        check("exact cancellation", sl._decimal_sum(["1000000000000000000000.125", "-1000000000000000000000", "0.125"]) == Decimal("0.25"))
+    check("ties to even after summing", sl._money(sl._decimal_sum(["-0.125", "-0.130"])) == -0.26)
+    rows = [{"month": "2044-0%d" % n, "paid": Decimal("0.125")} for n in range(1, 4)]
+    frame = sl._monthly_window(rows, {"order": "month", "partition": [], "frame": "last", "periods": 2}, ["paid"])
+    check("window keeps fractions until the last step", [sl._money(r["paid"]) for r in frame] == [0.12, 0.25, 0.25])
+
+
 def t31_m6_windows():
     conn, _ = fresh()
     facts = []
@@ -1364,6 +1384,272 @@ def t36_empty_distinct():
             for order in (["ids", "amount"], ["amount", "ids"]):
                 check("no observations %s %s" % (compute.__name__, order),
                       compute(items, [], order, fields) == [{"ids": 0, "amount": None}])
+def t36_c08_mart_audience_boundary_hardening():
+    """C08 / PR 950 second-round boundary hardening (antigravity-derpy):
+      1A. Kind-scoped _mart_attrs: publishing hwclm.status_flag must not allow filtering unpublished member.status_flag.
+      1B. Unpublished join_from isolation: a mart publishing only claim_count|plan_code refuses direct provider_key
+          and via(~member_key/provider_key), while still allowing legitimate via() traversals between published kinds.
+      2.  Historical anyattr(): resolves attributes as of known_at/valid_on using approved terms only, closing audience
+          and mart bypasses on superseded/retracted restricted attributes.
+      3A. Proposed-field gate: an unapproved proposed field must never grant keyset, trace, object_page or document
+          read access to raw store values; approving the field unlocks it cleanly.
+      3B. Mixed sensitivity (public/internal + None): keyset() and _readable() enforce None-is-deny-by-default just
+          like _attr_readable().
+      4.  stitch() in a mart with role-playing dimensions: 'month' answers when service_month and coverage_month are
+          both published, and refuses outside the mart when either is omitted."""
+    # --- 1A: cross-kind attribute-name collision ---
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    sl.admit_rows(conn, "c08-1a-dict", [
+        ("term:status_flag", "meaning", "shared status attr across kinds"),
+        ("term:status_flag", "type", "text"), ("term:status_flag", "owner", "test"),
+        ("term:claim_status", "meaning", "claim status"), ("term:claim_status", "type", "text"), ("term:claim_status", "owner", "test"),
+        ("term:member_status", "meaning", "member status"), ("term:member_status", "type", "text"), ("term:member_status", "owner", "test"),
+    ], at)
+    sl.admit_rows(conn, "c08-1a-fields", [
+        ("field:claim_status", "label", "Claim status"), ("field:claim_status", "role", "dimension"),
+        ("field:claim_status", "entity_kind", "hwclm"), ("field:claim_status", "source_attr", "status_flag"),
+        ("field:claim_status", "transform", "none"), ("field:claim_status", "sensitivity", "internal"),
+        ("field:member_status", "label", "Member status"), ("field:member_status", "role", "dimension"),
+        ("field:member_status", "entity_kind", "member"), ("field:member_status", "source_attr", "status_flag"),
+        ("field:member_status", "transform", "none"), ("field:member_status", "sensitivity", "internal"),
+    ], at)
+    sl.admit_rows(conn, "c08-1a-data", [
+        ("member:P008", "status_flag", "VIP"),
+        ("hwclm:HW-0502323#1", "status_flag", "OPEN"),
+    ], "2099-01-02T00:00:00Z", origin="observed")
+    sl.admit_rows(conn, "c08-1a-mart", [("mart:m_claim_status", a, v) for a, v in (
+        ("mart_subject", "claims with claim_status only, not member_status"),
+        ("mart_fields", "claim_count|claim_status|plan_code"),
+        ("mart_surfaces", "surface:tall"),
+    )], "2099-01-02T00:00:00Z")
+    r_1a_bad = sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "m_claim_status",
+                              "keyset": {"kind": "member", "expr": "status_flag = VIP"}}, record=False)
+    check("1A: unpublished member.status_flag refused even when hwclm.status_flag is published",
+          r_1a_bad["status"] == "refused: outside the mart")
+    r_1a_ok = sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "m_claim_status",
+                             "keyset": {"kind": "member", "expr": "via(~member_key/status_flag) = OPEN"}}, record=False)
+    check("1A positive: via(~member_key/status_flag) reading published hwclm.status_flag is allowed",
+          r_1a_ok["status"] == "answered" and bool(r_1a_ok["rows"]))
+
+    # --- 1B: unpublished join_from isolation ---
+    conn, _ = fresh()
+    sl.admit_rows(conn, "c08-1b-mart", [("mart:m_claims_plans", a, v) for a, v in (
+        ("mart_subject", "claims and member plans only; no provider or practice fields"),
+        ("mart_fields", "claim_count|plan_code|claim_form"),
+        ("mart_surfaces", "surface:tall"),
+    )], demo.SURFACES_AT)
+    r_1b_direct = sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "m_claims_plans",
+                                 "keyset": {"kind": "hwclm", "expr": "provider_key = provider:9000104037"}}, record=False)
+    check("1B: direct unpublished join_from (provider_key) refused outside the mart",
+          r_1b_direct["status"] == "refused: outside the mart")
+    r_1b_via = sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "m_claims_plans",
+                              "keyset": {"kind": "member", "expr": "via(~member_key/provider_key)"}}, record=False)
+    check("1B: leaf-less via() crossing to unpublished provider kind refused outside the mart",
+          r_1b_via["status"] == "refused: outside the mart")
+    r_1b_ok_leaf = sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "m_claims_plans",
+                                  "keyset": {"kind": "member", "expr": "via(~member_key/claim_form) = PROF"}}, record=False)
+    check("1B positive: via(~member_key/claim_form) across published kinds is allowed",
+          r_1b_ok_leaf["status"] == "answered" and bool(r_1b_ok_leaf["rows"]))
+    r_1b_ok_bare = sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "m_claims_plans",
+                                  "keyset": {"kind": "member", "expr": "via(~member_key)"}}, record=False)
+    check("1B positive: leaf-less via(~member_key) ending at published kind hwclm is allowed",
+          r_1b_ok_bare["status"] == "answered" and bool(r_1b_ok_bare["rows"]))
+
+    # --- 2: historical/superseded anyattr() audience & mart gate ---
+    conn, _ = fresh()
+    sl.admit_rows(conn, "c08-2-dict", [
+        ("term:secret_dt", "meaning", "restricted secret date"), ("term:secret_dt", "type", "text"),
+        ("term:secret_dt", "unit", "SECRET_TAG"), ("term:secret_dt", "owner", "test"),
+        ("term:secret_field", "meaning", "restricted secret field"), ("term:secret_field", "type", "text"), ("term:secret_field", "owner", "test"),
+    ], "2099-01-01T00:00:00Z")
+    sl.admit_rows(conn, "c08-2-field", [
+        ("field:secret_field", "label", "Secret"), ("field:secret_field", "role", "dimension"),
+        ("field:secret_field", "entity_kind", "member"), ("field:secret_field", "source_attr", "secret_dt"),
+        ("field:secret_field", "transform", "none"), ("field:secret_field", "sensitivity", "restricted"),
+    ], "2099-01-01T00:00:00Z")
+    sl.admit_rows(conn, "c08-2-data", [("member:P008", "secret_dt", "2024-01-01")], "2099-02-01T00:00:00Z", origin="observed")
+    # Retract/supersede secret_dt at 2099-03-01 so it disappears from current while remaining in store at 2099-02-15
+    conn.execute("UPDATE store SET superseded_at = '2099-03-01T00:00:00Z' WHERE entity = 'member:P008' AND attr = 'secret_dt'")
+    sl.admit_rows(conn, "c08-2-marts", [
+        ("mart:m_hist_unpub", "mart_subject", "no secret field"),
+        ("mart:m_hist_unpub", "mart_fields", "claim_count|plan_code|sex"),
+        ("mart:m_hist_unpub", "mart_surfaces", "surface:tall"),
+        ("mart:m_hist_unpub", "mart_scope_kind", "member"), ("mart:m_hist_unpub", "mart_scope", "sex = M"),
+        ("mart:m_hist_pub", "mart_subject", "publishes secret_field"),
+        ("mart:m_hist_pub", "mart_fields", "claim_count|plan_code|sex|secret_field"),
+        ("mart:m_hist_pub", "mart_surfaces", "surface:tall"),
+        ("mart:m_hist_pub", "mart_scope_kind", "member"), ("mart:m_hist_pub", "mart_scope", "sex = M"),
+    ], "2099-03-02T00:00:00Z")
+    ks_hist_int = sl.keyset(conn, "sex = M and anyattr(unit=SECRET_TAG)", "member",
+                            known_at="2099-02-15T00:00:00Z", audience="internal")
+    check("2: historical anyattr() refuses retracted restricted attr for internal audience",
+          ks_hist_int["status"] != "ok" and "restricted" in ks_hist_int["status"])
+    r_2_int = sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "m_hist_unpub",
+                             "known_at": "2099-02-15T00:00:00Z", "audience": "internal",
+                             "keyset": {"kind": "member", "expr": "anyattr(unit=SECRET_TAG)"}}, record=False)
+    check("2: mart Q1c fails closed on historical restricted anyattr() for internal audience",
+          r_2_int["status"].startswith("refused: key set") and "restricted" in r_2_int["status"])
+    r_2_res_unpub = sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "m_hist_unpub",
+                                   "known_at": "2099-02-15T00:00:00Z", "audience": "restricted",
+                                   "keyset": {"kind": "member", "expr": "anyattr(unit=SECRET_TAG)"}}, record=False)
+    check("2: mart Q1c refuses historical unpublished anyattr() even for restricted audience",
+          r_2_res_unpub["status"] == "refused: outside the mart")
+    r_2_res_pub = sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "m_hist_pub",
+                                 "known_at": "2099-02-15T00:00:00Z", "audience": "restricted",
+                                 "keyset": {"kind": "member", "expr": "anyattr(unit=SECRET_TAG)"}}, record=False)
+    check("2 positive: restricted audience in mart publishing secret_field answers historical anyattr()",
+          r_2_res_pub["status"] == "answered" and bool(r_2_res_pub["rows"]))
+
+    # --- 2B: historical anyattr() with later dictionary edits (fact constant, term edited or proposed) ---
+    conn, _ = fresh()
+    def _unit_counts(known_at=None, valid_on=None, units=("OLD", "NEW")):
+        return tuple(sl.keyset(conn, "has(sex) and anyattr(unit=%s)" % u, "member",
+                               known_at=known_at, valid_on=valid_on, audience="restricted")["count"] for u in units)
+    sl.admit_rows(conn, "c08-2b-unit-1", [("term:sex", "unit", "OLD")], "2099-01-01T00:00:00Z")
+    check("2B: February and current anyattr() both see (51, 0) before March dictionary edit",
+          _unit_counts("2099-02-01T00:00:00Z") == (51, 0) and _unit_counts(None) == (51, 0))
+    sl.admit_rows(conn, "c08-2b-unit-2", [("term:sex", "unit", "NEW")], "2099-03-01T00:00:00Z")
+    check("2B: March dictionary edit leaves February anyattr() unchanged at (51, 0) while current becomes (0, 51)",
+          _unit_counts("2099-02-01T00:00:00Z") == (51, 0) and _unit_counts(None) == (0, 51))
+    n_vo = sl.keyset(conn, "has(sex)", "member", valid_on="2024-03-15", audience="restricted")["count"]
+    check("2B: valid_on + historical known_at keeps February at (%d, 0) and current at (0, %d)" % (n_vo, n_vo),
+          n_vo > 0 and _unit_counts("2099-02-01T00:00:00Z", valid_on="2024-03-15") == (n_vo, 0)
+          and _unit_counts(None, valid_on="2024-03-15") == (0, n_vo))
+    # Proposed dictionary edit waiting beside approved term row must stay invisible until approved
+    sl.admit_rows(conn, "c08-2b-unit-prop", [("term:sex", "unit", "PROP")], "2099-03-15T00:00:00Z",
+                  origin="inferred", policy={"name": "prop-only", "auto_approve": ()})
+    check("2B: proposed dictionary edit does not match anyattr() before approval",
+          _unit_counts(None, units=("OLD", "NEW", "PROP")) == (0, 51, 0)
+          and _unit_counts("2099-02-01T00:00:00Z", units=("OLD", "NEW", "PROP")) == (51, 0, 0))
+    k.approve(conn, "term:sex", "steward", "dec-2b-unit-prop", "2099-04-01T00:00:00Z", attr="unit")
+    check("2B: approving proposed edit updates current to (0, 0, 51) while keeping Feb and Mar snapshots intact",
+          _unit_counts("2099-02-01T00:00:00Z", units=("OLD", "NEW", "PROP")) == (51, 0, 0)
+          and _unit_counts("2099-03-20T00:00:00Z", units=("OLD", "NEW", "PROP")) == (0, 51, 0)
+          and _unit_counts(None, units=("OLD", "NEW", "PROP")) == (0, 0, 51))
+
+    # --- 2C: dictionary edit on a restricted attribute (fact constant) enforces audience & mart at known_at ---
+    conn, _ = fresh()
+    sl.admit_rows(conn, "c08-2c-dict", [
+        ("term:secret_dt", "meaning", "restricted secret date"), ("term:secret_dt", "type", "text"),
+        ("term:secret_dt", "unit", "HIST_TAG"), ("term:secret_dt", "owner", "test"),
+        ("term:secret_field", "meaning", "restricted secret field"), ("term:secret_field", "type", "text"), ("term:secret_field", "owner", "test"),
+    ], "2099-01-01T00:00:00Z")
+    sl.admit_rows(conn, "c08-2c-field", [
+        ("field:secret_field", "label", "Secret"), ("field:secret_field", "role", "dimension"),
+        ("field:secret_field", "entity_kind", "member"), ("field:secret_field", "source_attr", "secret_dt"),
+        ("field:secret_field", "transform", "none"), ("field:secret_field", "sensitivity", "restricted"),
+    ], "2099-01-01T00:00:00Z")
+    sl.admit_rows(conn, "c08-2c-data", [("member:P008", "secret_dt", "2024-01-01")], "2099-02-01T00:00:00Z", origin="observed")
+    sl.admit_rows(conn, "c08-2c-edit", [("term:secret_dt", "unit", "CUR_TAG")], "2099-03-01T00:00:00Z")
+    sl.admit_rows(conn, "c08-2c-marts", [
+        ("mart:m_2c_unpub", "mart_subject", "no secret field"),
+        ("mart:m_2c_unpub", "mart_fields", "claim_count|plan_code|sex"),
+        ("mart:m_2c_unpub", "mart_surfaces", "surface:tall"),
+        ("mart:m_2c_unpub", "mart_scope_kind", "member"), ("mart:m_2c_unpub", "mart_scope", "sex = M"),
+        ("mart:m_2c_pub", "mart_subject", "publishes secret_field"),
+        ("mart:m_2c_pub", "mart_fields", "claim_count|plan_code|sex|secret_field"),
+        ("mart:m_2c_pub", "mart_surfaces", "surface:tall"),
+        ("mart:m_2c_pub", "mart_scope_kind", "member"), ("mart:m_2c_pub", "mart_scope", "sex = M"),
+    ], "2099-03-02T00:00:00Z")
+    ks_2c_feb_old = sl.keyset(conn, "sex = M and anyattr(unit=HIST_TAG)", "member",
+                              known_at="2099-02-15T00:00:00Z", audience="internal")
+    check("2C: historical anyattr(HIST_TAG) refuses restricted attr for internal even after March edit to CUR_TAG",
+          ks_2c_feb_old["status"] != "ok" and "restricted" in ks_2c_feb_old["status"])
+    ks_2c_feb_new = sl.keyset(conn, "sex = M and anyattr(unit=CUR_TAG)", "member",
+                              known_at="2099-02-15T00:00:00Z", audience="internal")
+    check("2C: historical anyattr(CUR_TAG) does not see March edit in February (0 matches, not restricted)",
+          ks_2c_feb_new["status"] == "ok" and ks_2c_feb_new["count"] == 0)
+    r_2c_unpub = sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "m_2c_unpub",
+                                "known_at": "2099-02-15T00:00:00Z", "audience": "restricted",
+                                "keyset": {"kind": "member", "expr": "anyattr(unit=HIST_TAG)"}}, record=False)
+    check("2C: historical mart Q1c refuses unpublished attr matched by superseded HIST_TAG",
+          r_2c_unpub["status"] == "refused: outside the mart")
+    r_2c_pub = sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "m_2c_pub",
+                              "known_at": "2099-02-15T00:00:00Z", "audience": "restricted",
+                              "keyset": {"kind": "member", "expr": "anyattr(unit=HIST_TAG)"}}, record=False)
+    check("2C positive: historical mart publishing secret_field answers anyattr(HIST_TAG) for restricted audience",
+          r_2c_pub["status"] == "answered" and bool(r_2c_pub["rows"]))
+    ks_2c_cur_new = sl.keyset(conn, "sex = M and anyattr(unit=CUR_TAG)", "member", audience="internal")
+    ks_2c_cur_old = sl.keyset(conn, "sex = M and anyattr(unit=HIST_TAG)", "member", audience="internal")
+    check("2C: current anyattr(CUR_TAG) refuses restricted attr while current anyattr(HIST_TAG) matches 0",
+          ks_2c_cur_new["status"] != "ok" and "restricted" in ks_2c_cur_new["status"]
+          and ks_2c_cur_old["status"] == "ok" and ks_2c_cur_old["count"] == 0)
+
+    # --- 3A: unapproved proposed field never unlocks raw data values ---
+    conn, _ = fresh()
+    sl.admit_rows(conn, "c08-3a-dict", [
+        ("term:raw_ssn", "meaning", "raw ssn"), ("term:raw_ssn", "type", "text"), ("term:raw_ssn", "owner", "test"),
+    ], "2099-01-01T00:00:00Z")
+    sl.admit_rows(conn, "c08-3a-data", [("member:P008", "raw_ssn", "123-45-6789")], "2099-01-01T00:00:00Z", origin="observed")
+    sl.admit_rows(conn, "c08-3a-prop", [
+        ("term:pub_ssn", "meaning", "proposed public ssn"), ("term:pub_ssn", "type", "text"), ("term:pub_ssn", "owner", "ai"),
+        ("field:pub_ssn", "label", "SSN"), ("field:pub_ssn", "role", "dimension"),
+        ("field:pub_ssn", "entity_kind", "member"), ("field:pub_ssn", "source_attr", "raw_ssn"),
+        ("field:pub_ssn", "transform", "none"), ("field:pub_ssn", "sensitivity", "public"),
+    ], "2099-01-02T00:00:00Z", origin="inferred", policy={"name": "prop-only", "auto_approve": ()})
+    check("3A: proposed public field does not unlock keyset()",
+          "deny by default" in sl.keyset(conn, "raw_ssn = 123-45-6789", "member", audience="public")["status"])
+    check("3A: proposed public field does not unlock trace()",
+          sl.trace(conn, "member:P008", "raw_ssn", audience="public")["status"] == "refused: audience")
+    check("3A: proposed public field does not leak value in object_page()",
+          "123-45-6789" not in sl.object_page(conn, "member:P008", audience="public"))
+    check("3A: proposed public field does not unlock _readable() / document()",
+          not sl._readable(conn, "raw_ssn", "member", "public"))
+    k.approve(conn, "term:pub_ssn", "steward", "dec-3a-t", "2099-01-03T00:00:00Z")
+    k.approve(conn, "field:pub_ssn", "steward", "dec-3a-f", "2099-01-03T00:00:00Z")
+    check("3A positive: approving the field unlocks keyset, trace and object_page",
+          sl.keyset(conn, "raw_ssn = 123-45-6789", "member", audience="public")["count"] == 1
+          and sl.trace(conn, "member:P008", "raw_ssn", audience="public")["found"]
+          and "123-45-6789" in sl.object_page(conn, "member:P008", audience="public"))
+
+    # --- 3B: mixed sensitivity (internal + None) denies by default consistently ---
+    conn, _ = fresh()
+    sl.admit_rows(conn, "c08-3b-nosens", [
+        ("term:zip3_nosens", "meaning", "zip3 unclassified"), ("term:zip3_nosens", "type", "text"), ("term:zip3_nosens", "owner", "test"),
+        ("field:zip3_nosens", "label", "Zip3 Unclassified"), ("field:zip3_nosens", "role", "dimension"),
+        ("field:zip3_nosens", "entity_kind", "member"), ("field:zip3_nosens", "source_attr", "zip3"),
+        ("field:zip3_nosens", "transform", "none"),
+    ], "2099-01-01T00:00:00Z")
+    check("3B: None sensitivity on a second approved field denies keyset() by default",
+          "deny by default" in sl.keyset(conn, "zip3 = 022", "member", audience="internal")["status"])
+    check("3B: None sensitivity denies _readable() and trace() consistently",
+          not sl._readable(conn, "zip3", "member", "internal")
+          and sl.trace(conn, "member:P008", "zip3", audience="internal")["status"] == "refused: audience")
+
+    # --- 4: stitch() in a mart with role-playing dimension 'month' ---
+    conn, _ = fresh()
+    sl.admit_rows(conn, "c08-4-marts", [
+        ("mart:pmpm_mo", "mart_subject", "PMPM by month, women only"),
+        ("mart:pmpm_mo", "mart_fields", "pmpm|paid_amount|member_months|service_month|coverage_month|plan_code"),
+        ("mart:pmpm_mo", "mart_surfaces", "surface:star|surface:obt|surface:timeseries_member|surface:tall"),
+        ("mart:pmpm_mo", "mart_scope_kind", "member"), ("mart:pmpm_mo", "mart_scope", "sex = F"),
+        ("mart:pmpm_nomo", "mart_subject", "PMPM without month fields"),
+        ("mart:pmpm_nomo", "mart_fields", "pmpm|paid_amount|member_months|plan_code"),
+        ("mart:pmpm_nomo", "mart_surfaces", "surface:star|surface:obt|surface:timeseries_member|surface:tall"),
+        ("mart:pmpm_nomo", "mart_scope_kind", "member"), ("mart:pmpm_nomo", "mart_scope", "sex = F"),
+    ], demo.SURFACES_AT)
+    r_4_ok = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month", "plan_code"], "mart": "pmpm_mo"}, record=False)
+    r_4_ref = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month", "plan_code"],
+                             "keyset": {"kind": "member", "expr": "sex = F"}}, record=False)
+    check("4: stitch() in a mart resolves role-playing 'month' when both parts' month fields are published",
+          r_4_ok["status"] == "answered" and bool(r_4_ok["rows"]) and r_4_ok["rows"] == r_4_ref["rows"])
+    r_4_flt = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["plan_code"],
+                             "filters": {"month": "2024-03"}, "mart": "pmpm_mo"}, record=False)
+    r_4_flt_ref = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["plan_code"],
+                                 "filters": {"month": "2024-03"},
+                                 "keyset": {"kind": "member", "expr": "sex = F"}}, record=False)
+    check("4: stitch() in a mart resolves role-playing 'month' in filters too",
+          r_4_flt["status"] == "answered" and r_4_flt["rows"] == r_4_flt_ref["rows"])
+    r_4_bad = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month", "plan_code"], "mart": "pmpm_nomo"}, record=False)
+    check("4: stitch() in a mart refuses role-playing 'month' when month fields are not published",
+          r_4_bad["status"] == "refused: outside the mart")
+    r_4_unreadable = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["birth_year"], "mart": "pmpm_mo",
+                                    "audience": "internal"}, record=False)
+    r_4_unknown = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["no_such_dim"], "mart": "pmpm_mo",
+                                 "audience": "internal"}, record=False)
+    check("4: stitch() in a mart does not leak restricted field existence vs unknown name",
+          r_4_unreadable["status"] == r_4_unknown["status"] and r_4_unreadable["status"].startswith("refused"))
 
 
 if __name__ == "__main__":

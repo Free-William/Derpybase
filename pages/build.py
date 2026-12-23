@@ -160,7 +160,10 @@ def problems(pages, things, members, root=ROOT):
             out.append(f'members.csv names an unknown part: {m["thing"]}')
     placed = {m['thing'] for m in members if m['page'] in {p['id'] for p in pages if p['kind'] in MAP_COLUMNS}}
     for t in things:
-        if not os.path.exists(os.path.join(root, t['path'].split('#')[0])):
+        path = t['path'].partition('#')[0]
+        if not path.strip():
+            out.append(f'{t["id"]}: empty path')
+        elif not os.path.exists(os.path.join(root, path)):
             out.append(f'{t["id"]}: path not found: {t["path"]}')
         if t['id'] not in placed and t['id'] not in {m['thing'] for m in members}:
             out.append(f'{t["id"]} sits on no page')

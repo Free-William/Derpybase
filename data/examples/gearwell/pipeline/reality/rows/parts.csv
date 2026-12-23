@@ -16,3 +16,5 @@ appendix,body,appendix,,
 gallbladder,body,gallbladder,,
 uterus,body,uterus,2,"usually present when recorded sex is female (2); a question, never a verdict"
 prostate,body,prostate,1,"usually present when recorded sex is male (1); a question, never a verdict"
+r_eye,body,right eye,,
+l_eye,body,left eye,,

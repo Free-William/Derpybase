@@ -2722,7 +2722,7 @@ def test_running_total_core():
             else:
                 assert ans is None and rsn == "running total outside 64-bit integer range", (amounts, idx, got)
 
-    # Mixed ints + floats and float overflow/non-finite handling
+    # Mixed ints + floats: preserve exact integer subtotal up to first finite real item (b35-ledger-prefix-codex-beast)
     float_rows = [{"seq": 1, "amount": 1}, {"seq": 2, "amount": 0.5}, {"seq": 3, "amount": -2}]
     for fn in eng:
         assert fn(float_rows) == [1, 1.5, -0.5]
@@ -2730,6 +2730,71 @@ def test_running_total_core():
     con.executemany("INSERT INTO journal VALUES (:seq, :amount)", float_rows)
     assert cp.run_sql_table(con, "journal", lang, "raw running", sc, order_col="seq") == [
         (1, None), (1.5, None), (-0.5, None),
+    ]
+
+    # All 20 mixed-sign prefix-cancellation regressions across powers 2^53..2^62 (both signs):
+    # [s*(2^k + 1), -s*(2^k), -s*0.5] must return [s*(2^k + 1), s, s*0.5], never flipping sign to -s*0.5!
+    mixed_prefix_checks = 0
+    for k, s in itertools.product(range(53, 63), (-1, 1)):
+        n = 2 ** k + 1
+        seq_vals = [s * n, -s * (n - 1), -s * 0.5]
+        want = [s * n, s, s * 0.5]
+        rows = [{"seq": M - i, "amount": v} for i, v in enumerate(reversed(seq_vals))][::-1]
+        for fn in eng:
+            got_py = fn(rows)
+            assert got_py == want and type(got_py[0]) is int and type(got_py[1]) is int and type(got_py[2]) is float, (
+                k, s, got_py, want
+            )
+        con.execute("DELETE FROM journal")
+        con.executemany("INSERT INTO journal VALUES (:seq, :amount)", rows)
+        for rev in (0, 1):
+            con.execute(f"PRAGMA reverse_unordered_selects = {rev}")
+            got_sql = con.execute(sql).fetchall()
+            assert got_sql == [(v, None) for v in want], (k, s, rev, got_sql, want)
+            assert type(got_sql[0][0]) is int and type(got_sql[1][0]) is int and type(got_sql[2][0]) is float
+        # Collapsed-prefix control [s, -s*0.5]
+        con.execute("DELETE FROM journal")
+        con.executemany("INSERT INTO journal VALUES (?, ?)", [(1, s), (2, -s * 0.5)])
+        assert con.execute(sql).fetchall() == [(s, None), (s * 0.5, None)]
+        mixed_prefix_checks += 1
+    con.execute("PRAGMA reverse_unordered_selects = 0")
+    assert mixed_prefix_checks == 20, mixed_prefix_checks
+
+    # Independent transition probes (real-zero trigger, int after real, INT64_MAX/MIN cancel & direct transition,
+    # first-item real, and integer overflow / missing value BEFORE first real item)
+    for seq_vals, want in [
+        ([2 ** 53 + 1, -(2 ** 53), 0.0, -0.5], [2 ** 53 + 1, 1, 1.0, 0.5]),
+        ([2 ** 53 + 1, -(2 ** 53), -0.5, 2], [2 ** 53 + 1, 1, 0.5, 2.5]),
+        ([M, -M + 1, -0.5], [M, 1, 0.5]),
+        ([-M - 1, M, 0.5], [-M - 1, -1, -0.5]),
+        ([M, 0.5], [M, float(M) + 0.5]),
+        ([-M - 1, 0.5], [-M - 1, float(-M - 1) + 0.5]),
+        ([0.5, 1, -2], [0.5, 1.5, -0.5]),
+    ]:
+        rows = [{"seq": i, "amount": v} for i, v in enumerate(seq_vals, 1)]
+        for fn in eng:
+            assert fn(rows) == want, (seq_vals, fn(rows), want)
+        con.execute("DELETE FROM journal")
+        con.executemany("INSERT INTO journal VALUES (:seq, :amount)", rows)
+        assert cp.run_sql_table(con, "journal", lang, "raw running", sc, order_col="seq") == [
+            (v, None) for v in want
+        ], (seq_vals, want)
+
+    for ovf_seq, first_bad_idx in [([M, 1, -M, 0.5], 1), ([M, 1, 0.5], 1), ([-M - 1, -1, 0.5], 1)]:
+        rows = [{"seq": i, "amount": v} for i, v in enumerate(ovf_seq, 1)]
+        con.execute("DELETE FROM journal")
+        con.executemany("INSERT INTO journal VALUES (:seq, :amount)", rows)
+        got = cp.run_sql_table(con, "journal", lang, "raw running", sc, order_col="seq")
+        assert got[0] == (ovf_seq[0], None)
+        for ans, rsn in got[first_bad_idx:]:
+            assert ans is None and rsn == "running total outside 64-bit integer range", (ovf_seq, got)
+
+    con.execute("DELETE FROM journal")
+    con.executemany("INSERT INTO journal VALUES (?, ?)", [(1, M), (2, -M), (3, None), (4, 0.5)])
+    assert cp.run_sql_table(con, "journal", lang, "raw running", sc, order_col="seq") == [
+        (M, None), (0, None),
+        (None, "a missing value in running total"),
+        (None, "a missing value in running total"),
     ]
 
     for bad_seq_amounts, expect_prefix, expect_substr in [
@@ -2954,7 +3019,8 @@ def test_ledger_running_balances_and_overdraft():
             got_sc = con.execute(q).fetchall()
             assert len(got_sc) == 1 and got_sc[0][0] is None and expect_substr in got_sc[0][1], (rows, got_sc)
 
-    # 6. SQLite 64-bit intermediate overflow in ledger pack holds cleanly (no OperationalError)
+    # 6. SQLite 64-bit intermediate overflow in ledger pack holds cleanly (no OperationalError),
+    # plus full 343-history boundary grid & first-overflow-before-missing checks (b35-ledger-prefix-codex-beast)
     con.execute("DELETE FROM ledger")
     con.executemany("INSERT INTO ledger VALUES (?, ?)", [(1, M), (2, 1), (3, -1)])
     assert con.execute(sql_rb).fetchall() == [
@@ -2964,6 +3030,36 @@ def test_ledger_running_balances_and_overdraft():
     ]
     assert con.execute(sql_eo).fetchall() == [(None, "running total outside 64-bit integer range")]
     assert con.execute(sql_cb).fetchall() == [(None, "running total outside 64-bit integer range")]
+
+    ovf_hold = (None, "running total outside 64-bit integer range")
+    bound_counts = [0, 0, 0]
+    for amounts in itertools.product((-M, -(10 ** 9), -1, 0, 1, 10 ** 9, M), repeat=3):
+        balances = list(itertools.accumulate(amounts))
+        rows = [{"seq": M - i, "amount": v} for i, v in enumerate(reversed(amounts))]
+        con.execute("DELETE FROM ledger")
+        con.executemany("INSERT INTO ledger VALUES (:seq, :amount)", rows)
+        bad = next((i for i, x in enumerate(balances) if not (-M - 1 <= x <= M)), 3)
+        bound_counts[0 if bad == 3 else 1 if (-M - 1 <= balances[-1] <= M) else 2] += 1
+        for idx, (eng_set, q, want) in enumerate((
+            (rb_eng, sql_rb, balances),
+            (eo_eng, sql_eo, min(balances) < 0),
+            (cb_eng, sql_cb, balances[-1]),
+        )):
+            assert all(fn(rows) == want for fn in eng_set), (amounts, idx)
+            if idx == 0:
+                want_sql = [(x, None) for x in balances[:bad]] + [ovf_hold] * (3 - bad)
+            else:
+                want_sql = [ovf_hold] if bad < 3 else [(int(want) if idx == 1 else want, None)]
+            assert con.execute(q).fetchall() == want_sql, (amounts, idx, want_sql)
+    assert bound_counts == [241, 16, 86], bound_counts
+
+    for amounts in ([M, 1, None, -1], [-M, -2, None, 2]):
+        rows = [{"seq": M - i, "amount": v} for i, v in enumerate(reversed(amounts))]
+        con.execute("DELETE FROM ledger")
+        con.executemany("INSERT INTO ledger VALUES (:seq, :amount)", rows)
+        assert con.execute(sql_rb).fetchall() == [(amounts[0], None), ovf_hold, ovf_hold, ovf_hold]
+        assert con.execute(sql_eo).fetchall() == [ovf_hold]
+        assert con.execute(sql_cb).fetchall() == [ovf_hold]
 
     # 7. Staging boundary checks: STRICT ANY passes require_raw=True; typed INTEGER UNIQUE NOT NULL flagged unless require_raw=False
     con.execute("CREATE TABLE ledger_strict(seq ANY, amount ANY) STRICT")
@@ -3031,6 +3127,7 @@ def test_rain_tank_sql_int64_boundaries():
     for needle in (
         "conversion limit", "arithmetic guard", "typeof(", "free-space-first",
         "9,199,999,999,999,998,721", "three-day cumulative", "hold the entire interval",
+        "do not drop a usable closing stock", "7,532 representable",
         "unavailable", "where answer > 0",
     ):
         assert needle in readme_text, (needle, readme_path)
@@ -3267,16 +3364,84 @@ def test_rain_tank_sql_int64_boundaries():
                     assert type(got_py[k]).__name__ == "Held", (vals, j, k, got_py[k])
                 else:
                     assert got_py[k] == want_py[k] and type(got_py[k]) is int, (vals, j, k, want_py[k], got_py[k])
-        # Whole-interval hold contract: if any required output is NULL, hold the whole forecast (never carry or alert)
-        interval_held = any(x is None for x in got_sql)
-        assert interval_held == any(x is None for x in want_sql)
+        # Independent closing stock contract (b35-tank-limit-codex-beast):
+        # if closing stock itself is NULL, whole forecast holds; if cumulative overflow/shortage holds
+        # while closing stock is valid (e.g. 3M spill on full tank), preserve valid closing stock independently.
+        if got_sql[2] is None:
+            assert all(x is None for x in got_sql)
+        else:
+            assert type(got_sql[2]) is int and got_sql[2] == want_py[2]
+
+    # 7. Full 8,748-answer three-day limit grid & 128 scalar probes (b35-tank-limit-codex-beast)
+    # capacity in {1, M}, opening in {0, capacity}, each of 6 rain/demand in {0, 1, M} -> 2,916 rows x 3 = 8,748 answers
+    limit_rows = []
+    limit_want = []
+    for cap in (1, M):
+        for opening in (0, cap):
+            for weather in itertools.product((0, 1, M), repeat=6):
+                limit_rows.append((cap, opening, *weather))
+                left = opening
+                spill = short = 0
+                for r_day, d_day in zip(weather[::2], weather[1::2]):
+                    spill += max(0, left + r_day - cap)
+                    stock = min(cap, left + r_day)
+                    short += max(0, d_day - stock)
+                    left = max(0, stock - d_day)
+                limit_want.append((spill, short, left))
+    assert len(limit_rows) == 2916
+    con.execute("DELETE FROM forecast3")
+    con.executemany("INSERT INTO forecast3 VALUES (?, ?, ?, ?, ?, ?, ?, ?)", limit_rows)
+    limit_sql_cols = [[r[0] for r in con.execute(q + " ORDER BY rowid")] for q in sqls3]
+    repr_count = 0
+    oversized_counts = [0, 0, 0]
+    for idx, (row_vals, want_triple) in enumerate(zip(limit_rows, limit_want)):
+        for j in range(3):
+            got = limit_sql_cols[j][idx]
+            y = want_triple[j]
+            if y <= M:
+                assert type(got) is int and got == y, (row_vals, j, y, got)
+                repr_count += 1
+            else:
+                assert got is None, (row_vals, j, y, got)
+                oversized_counts[j] += 1
+        # Verify interpreter & both Python exports return exact arbitrary-precision integers on all 8,748 answers
+        row_dict = dict(zip(fields3, row_vals))
+        for j in range(3):
+            y = want_triple[j]
+            for fn in engs3[j]:
+                got_py = fn(row_dict)
+                assert type(got_py) is int and got_py == y, (row_vals, j, y, got_py)
+    assert repr_count == 7532 and oversized_counts == [669, 547, 0], (repr_count, oversized_counts)
+    # Explicit full 1-unit tank with M rain every day: SQLite holds 3M spill (NULL), preserves shortage=0 and closing=1
+    one_idx = limit_rows.index((1, 1, M, 0, M, 0, M, 0))
+    assert (limit_sql_cols[0][one_idx], limit_sql_cols[1][one_idx], limit_sql_cols[2][one_idx]) == (None, 0, 1)
+    assert limit_want[one_idx] == (3 * M, 0, 1)
+
+    # 128 scalar SQLite plus/minus probes across int, NULL, REAL, numeric text
+    tpl_sql = cp.templates(core, "sql")
+    scalar_probes = 0
+    for word, op_fn, sql_op in (("plus", int.__add__, "+"), ("minus", int.__sub__, "-")):
+        q_new = "SELECT " + tpl_sql[word].format("", "?1", "?2")
+        for a, b in itertools.product((-M, -1, 0, 1, M, None, 0.5, "2"), repeat=2):
+            got = con.execute(q_new, (a, b)).fetchone()[0]
+            if type(a) is int and type(b) is int:
+                ref = op_fn(a, b)
+                if abs(ref) > M:
+                    assert got is None, (word, a, b, got)
+                else:
+                    assert type(got) is int and got == ref, (word, a, b, ref, got)
+            else:
+                ref = con.execute(f"SELECT (?1 {sql_op} ?2)", (a, b)).fetchone()[0]
+                assert got == ref and type(got) is type(ref), (word, a, b, ref, got)
+            scalar_probes += 1
+    assert scalar_probes == 128, scalar_probes
 
     con.close()
     print(
         "ok  SQLite exact int64 guards & rain-tank boundary regressions passed "
-        "(shared plus/minus/times + bi/ledger, 2,352 Fraction converter checks, "
+        "(shared plus/minus/times + 128 scalar probes + bi/ledger, 2,352 Fraction converter checks, "
         "450/450 tank-room x 4 engines, 3,264/3,264 tank64 x 4 engines, "
-        "10,240/10,240 tank-split + T-1279 neighbors, and 3-day M-boundary / cumulative-hold checks)"
+        "10,240/10,240 tank-split + T-1279 neighbors, and 8,748-answer 3-day tank limit grid)"
     )
 
 

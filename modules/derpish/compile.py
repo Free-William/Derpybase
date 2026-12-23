@@ -1760,21 +1760,21 @@ class _TableSQL:
                    is_bad, is_bad, bad_reason, alias, from_sql)
             )
             win_cte = self._add_cte(
-                "SELECT ord, rn, is_bad, bad_r, e, "
+                "SELECT ord, rn, rv, is_bad, bad_r, e, "
                 "SUM(hi) OVER (ORDER BY rn ASC ROWS UNBOUNDED PRECEDING) AS s_hi, "
                 "SUM(lo) OVER (ORDER BY rn ASC ROWS UNBOUNDED PRECEDING) AS s_lo, "
                 "MAX(is_real) OVER (ORDER BY rn ASC ROWS UNBOUNDED PRECEDING) AS has_real, "
-                "SUM(rv) OVER (ORDER BY rn ASC ROWS UNBOUNDED PRECEDING) AS r_sum "
+                "MIN(CASE WHEN is_real = 1 THEN rn END) OVER () AS first_real_rn "
                 "FROM %s" % _q(raw_cte)
             )
             norm_cte = self._add_cte(
-                "SELECT ord, rn, is_bad, bad_r, e, has_real, r_sum, "
+                "SELECT ord, rn, rv, is_bad, bad_r, e, has_real, first_real_rn, "
                 "(s_hi + (s_lo / 1000000000)) AS q0, "
                 "(s_lo - (s_lo / 1000000000) * 1000000000) AS r0 "
                 "FROM %s" % _q(win_cte)
             )
             adj_cte = self._add_cte(
-                "SELECT ord, rn, is_bad, bad_r, e, has_real, r_sum, "
+                "SELECT ord, rn, rv, is_bad, bad_r, e, has_real, first_real_rn, "
                 "(CASE WHEN q0 > 0 AND r0 < 0 THEN q0 - 1 WHEN q0 < 0 AND r0 > 0 THEN q0 + 1 ELSE q0 END) AS q, "
                 "(CASE WHEN q0 > 0 AND r0 < 0 THEN r0 + 1000000000 WHEN q0 < 0 AND r0 > 0 THEN r0 - 1000000000 ELSE r0 END) AS r "
                 "FROM %s" % _q(norm_cte)
@@ -1783,6 +1783,17 @@ class _TableSQL:
                 "((q > -9223372036 AND q < 9223372036) "
                 "OR (q = 9223372036 AND r <= 854775807) "
                 "OR (q = -9223372036 AND r >= -854775808))"
+            )
+            # Preserve the exact integer subtotal up to the row before the first finite real item
+            # so large canceling integers (e.g. [2^53 + 1, -2^53, -0.5]) never lose low bits before mixed sum.
+            rsum_cte = self._add_cte(
+                "SELECT ord, rn, is_bad, bad_r, e, has_real, q, r, "
+                "SUM(CASE "
+                "WHEN first_real_rn IS NULL THEN 0.0 "
+                "WHEN rn = first_real_rn - 1 AND %s THEN CAST(q * 1000000000 + r AS REAL) "
+                "WHEN rn >= first_real_rn THEN rv "
+                "ELSE 0.0 END) OVER (ORDER BY rn ASC ROWS UNBOUNDED PRECEDING) AS r_sum "
+                "FROM %s" % (fits_i64, _q(adj_cte))
             )
             fits_real = "(r_sum > -9e999 AND r_sum < 9e999)"
             step_bad = "(is_bad = 1 OR (has_real = 0 AND NOT %s) OR (has_real = 1 AND NOT %s))" % (fits_i64, fits_real)
@@ -1806,7 +1817,7 @@ class _TableSQL:
                 "OVER (ORDER BY rn ASC ROWS UNBOUNDED PRECEDING) AS first_bad, "
                 "MIN(CASE WHEN e IS NOT NULL THEN printf('%%020d', rn) || ':' || e END) "
                 "OVER (ORDER BY rn ASC ROWS UNBOUNDED PRECEDING) AS first_e "
-                "FROM %s" % (step_val, step_bad, step_reason, step_reason, _q(adj_cte))
+                "FROM %s" % (step_val, step_bad, step_reason, step_reason, _q(rsum_cte))
             )
             out_cte = self._add_cte(
                 "SELECT ord, "

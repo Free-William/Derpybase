@@ -31,6 +31,8 @@ no small-count suppression; integrity level 'exact' only; SQLite only.
 import json
 import re
 
+from decimal import Decimal, ROUND_HALF_EVEN, localcontext
+
 import derpybase_mini as k
 
 P = "local.sem."
@@ -393,13 +395,13 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
     admit_rows(conn, _next("surfaces"), rows, learned_at, origin="observed", source="surface-generator")
     # The rollup is built through the planner on S0, so it inherits the same meaning, holds and labels.
     res = plan(conn, {"measures": [measure], "dimensions": dims, "known_at": learned_at, "audience": "restricted",
-                      "force_surface": "surface:tall"}, record=False)
+                      "force_surface": "surface:tall"}, record=False, _unrounded=True)
     if res["status"] != "answered":
         raise k.Refusal(["rollup %s could not be built: %s" % (name, res["status"])])
     conn.execute("DROP TABLE IF EXISTS sr_" + name)
-    conn.execute("CREATE TABLE sr_%s (%s, m_cents INTEGER)" % (name, ", ".join('"%s"' % d for d in dims)))
+    conn.execute("CREATE TABLE sr_%s (%s, m_decimal TEXT)" % (name, ", ".join('"%s"' % d for d in dims)))
     conn.executemany("INSERT INTO sr_%s VALUES (%s)" % (name, ",".join("?" * (len(dims) + 1))),
-                     [tuple(r[d] for d in dims) + (int(round(r[measure] * 100)),) for r in res["rows"]])
+                     [tuple(r[d] for d in dims) + (str(r[measure]) if r[measure] is not None else None,) for r in res["rows"]])
     return rev
 
 
@@ -547,6 +549,8 @@ def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
             return "a rollup can only re-aggregate one additive measure"
         if not need <= covers:
             return "doesn't cover %s" % ", ".join(sorted(need - covers))
+        if not conn.execute("SELECT 1 FROM pragma_table_info(?) WHERE name='m_decimal'", (s["sql_object"],)).fetchone():
+            return "rebuild this legacy cents rollup from exact observations"
         return None
     if s["covers"] != "*":
         need = set(need_attrs)
@@ -678,6 +682,43 @@ def _source_type(conn, attr):
     return r[0]["type"] if r and r[0]["approval"] == "approved" else None
 
 
+def _decimal_add(a, b):
+    # Allow every significant place plus a carry even under a small caller context.
+    a, b = Decimal(str(a)), Decimal(str(b))
+    with localcontext() as ctx:
+        ctx.prec = max(a.adjusted(), b.adjusted()) - min(a.as_tuple().exponent, b.as_tuple().exponent) + 2
+        return a + b
+
+
+class _DecimalSum:
+    """SQLite aggregates can return text losslessly. NULL means no observations."""
+    def __init__(self):
+        self.total = None
+
+    def step(self, value):
+        if value is not None:
+            self.total = _decimal_add(self.total or 0, value)
+
+    def finalize(self):
+        return str(self.total) if self.total is not None else None
+
+
+def _decimal_sum(values):
+    acc = _DecimalSum()
+    for value in values:
+        acc.step(value)
+    return acc.total
+
+
+def _money(value):
+    # Convert only the finished answer to the existing numeric wire format.
+    with localcontext() as ctx:
+        ctx.prec = max(28, value.adjusted() + 4)
+        rounded = value.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
+    number = float(rounded)
+    return number if Decimal(str(number)) == rounded else rounded
+
+
 def _percentile_val(values, pct):
     """Continuous linear-interpolated percentile (R-7 / PERCENTILE_CONT) in exact Decimal arithmetic."""
     from decimal import Decimal
@@ -685,12 +726,12 @@ def _percentile_val(values, pct):
     if not nums:
         return None
     if len(nums) == 1:
-        return round(float(nums[0]), 4)
+        return float(round(nums[0], 4))
     pos = (Decimal(str(pct)) / Decimal(100)) * Decimal(len(nums) - 1)
     lo = int(pos)
     hi = min(lo + 1, len(nums) - 1)
     frac = pos - lo
-    return round(float(nums[lo] + frac * (nums[hi] - nums[lo])), 4)
+    return float(round(nums[lo] + frac * (nums[hi] - nums[lo]), 4))
 
 
 def _compute_percentiles(raw_rows, dims, meas, fields):
@@ -710,7 +751,7 @@ def _compute_percentiles(raw_rows, dims, meas, fields):
             if agg == "percentile":
                 row[m] = _percentile_val(vals, fields[m]["percentile_of"])
             elif agg == "sum":
-                row[m] = round(sum(int(round(float(v) * 100)) for v in vals) / 100.0, 2) if vals else None
+                row[m] = _decimal_sum(vals) if vals else None
             else:
                 row[m] = len(set(vals))
         out.append(row)
@@ -738,7 +779,7 @@ def _window_ok(req, fields):
 
 
 def _monthly_window(rows, win, measures):
-    """Densify within each partition's observed bounds. Keep integer cents through the frame."""
+    """Densify within each partition's observed bounds. Keep exact amounts through the frame."""
     from collections import deque
     from datetime import date
     groups = {}
@@ -762,7 +803,8 @@ def _monthly_window(rows, win, measures):
                 if len(history) > win["periods"]:
                     expired = history.popleft()
             for m in measures:
-                totals[m] += (values.get(m) or 0) - (expired.get(m) or 0)
+                totals[m] = _decimal_add(_decimal_add(totals[m], values.get(m) or 0),
+                                         Decimal(expired.get(m) or 0).copy_negate())
                 row[m] = totals[m] if values.get(m) is not None else None
             result.append(row)
     return result
@@ -799,7 +841,7 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
             agg = f["aggregation"]
             if f["additivity"] != "semi_additive":
                 vals = [r[m] for r in grp if r[m] is not None]
-                row[m] = (round(sum(int(round(float(v) * 100)) for v in vals) / 100.0, 2) if vals else None) if agg == "sum" else (len(set(vals)) if vals else None)
+                row[m] = (_decimal_sum(vals) if vals else None) if agg == "sum" else (len(set(vals)) if vals else None)
                 continue
             by_day = {}
             for r in grp:
@@ -814,21 +856,21 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
                 if not nn:
                     return None
                 if agg == "sum":
-                    return sum(int(round(float(v) * 100)) for v in nn)
+                    return _decimal_sum(nn)
                 return len(set(nn))
 
             rule = f["period_rule"]
             if rule in ("last", "first"):
                 picked = max(by_day) if rule == "last" else min(by_day)
                 dv = day_val(by_day[picked])
-                row[m] = round(dv / 100.0, 2) if (agg == "sum" and dv is not None) else dv
+                row[m] = dv
             else:
                 daily = [day_val(vs) for _, vs in sorted(by_day.items())]
                 daily = [x for x in daily if x is not None]
                 if not daily:
                     row[m] = None
                 elif agg == "sum":
-                    row[m] = round(float(sum(Decimal(x) for x in daily) / Decimal(len(daily)) / Decimal(100)), 4)
+                    row[m] = _decimal_sum(daily) / len(daily)
                 else:
                     row[m] = round(float(sum(Decimal(x) for x in daily) / Decimal(len(daily))), 4)
         out.append(row)
@@ -874,7 +916,7 @@ def _nested(conn, req, record):
     out["rows"] = []
     for key, values in groups.items():
         row = dict(zip(dims, key))
-        row[measure] = float(sum(values) / len(values)) if values else None
+        row[measure] = float(_decimal_sum(values) / len(values)) if values else None
         out["rows"].append(row)
     return finish("answered", detail)
 
@@ -906,16 +948,16 @@ def _compute_locality(raw_rows, dims, meas, fields):
             if not vals:
                 row[m] = None
             elif agg == "avg":
-                row[m] = round(float(sum(Decimal(str(v)) for v in vals) / Decimal(len(vals))), 4)
+                row[m] = float(round(_decimal_sum(vals) / len(vals), 4))
             elif agg == "sum":
-                row[m] = round(sum(int(round(float(v) * 100)) for v in vals) / 100.0, 2)
+                row[m] = _decimal_sum(vals)
             else:
                 row[m] = len(set(vals))
         out.append(row)
     return out
 
 
-def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_proposed=False, _inner=False):
+def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_proposed=False, _inner=False, _unrounded=False):
     """The output gate. req: measures, dimensions, filters {field: value}, known_at, audience, and optionally preview,
     explore, force_surface. Returns a JSON-ready dict with steps, served_by, alternatives, rows, holds and receipt."""
     req = dict(req)
@@ -1371,6 +1413,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             repr(x) for x in unsafe[:3]), "sem_fields, sem_surfaces", "names are identifiers, never code")
         return stop("refused: unsafe name in the semantic rows")
     sql, args = _compile(conn, s, req, fields, joins, known_at)
+    conn.create_aggregate("decimal_sum", 1, _DecimalSum)
     cur = conn.execute(sql, args)
     names_out = [d[0] for d in cur.description]
     raw_rows = [dict(zip(names_out, r)) for r in cur.fetchall()]
@@ -1390,7 +1433,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         except _BadAnchorDate as exc:
             step("Q8 semi-additive", "refused", str(exc), s["sql_object"], "recorded period_anchor dates")
             return stop("refused: invalid period_anchor date")
-        except ValueError as exc:
+        except (ValueError, ArithmeticError) as exc:
             step("Q8 semi-additive", "refused", "non-numeric source value in semi-additive sum: %s" % exc, s["sql_object"], "numeric values")
             return stop("refused: non-numeric value")
         step("Q8 semi-additive", "pass", ", ".join("%s (%s on %s)" % (m, fields[m]["period_rule"], fields[m]["period_anchor"]) for m in semi_measures),
@@ -1408,7 +1451,11 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         step("Q8 locality", "pass", "distinct %s (%s)" % (fact, ", ".join("%s=%s" % (m, fields[m]["aggregation"]) for m in loc_measures)),
              s["sql_object"], "aggregate locality")
     else:
-        rows = raw_rows   # sums are still in cents here; a window runs on cents, then they become money below
+        rows = raw_rows
+        for row in rows:
+            for m in req["measures"]:
+                if fields[m]["aggregation"] == "sum" and row[m] is not None:
+                    row[m] = Decimal(row[m])
     if "window" in req:
         try:
             rows = _monthly_window(rows, req["window"], req["measures"])
@@ -1416,16 +1463,17 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             step("Q8 window", "refused", "missing or invalid calendar month", "S0", "monthly order")
             return stop("refused: unordered period")
         step("Q8 window", "pass", json.dumps(req["window"], sort_keys=True), "S0", "blank gaps occupy periods")
-    for d in ([] if (pct_measures or semi_measures or loc_measures) else rows):   # these paths already return money
-        for m in req["measures"]:
-            if fields[m]["aggregation"] == "sum" and d[m] is not None:
-                d[m] = round(d[m] / 100.0, 2)
     out["rows"], out["sql"] = rows, sql
     if shape in ("tree", "flow"):
         out["graph"] = _graph(rows, req["dimensions"], req["measures"][0], shape)
         if out["graph"].get("conflicts"):
             step("Q8 compile and run", "held", "tree conflicts: %s" % out["graph"]["conflicts"][:3], "", "each child has one parent")
             return stop("held: hierarchy conflict")
+    if not (_inner or _unrounded):
+        for row in rows:
+            for m in req["measures"]:
+                if fields[m]["aggregation"] == "sum" and row[m] is not None:
+                    row[m] = _money(row[m])
     step("Q8 compile and run", "pass", "%d rows from %s" % (len(rows), s["sql_object"]), s["sql_object"], "typed operators only")
     hc = [h for h in hold_counts(conn, known_at, kinds=kinds) if h["attr"] in {f["source_attr"] for f in fields.values()}]
     out["holds"] = hc
@@ -1451,11 +1499,14 @@ def _graph(rows, dims, measure, shape):
         for i, d in enumerate(dims):
             nid = "%s=%s" % (d, r[d])
             n = nodes.setdefault(nid, {"id": nid, "field": d, "value": r[d], "level": i, "weight": 0})
-            n["weight"] = round(n["weight"] + w, 2)
+            n["weight"] = _decimal_add(n["weight"], w)
             if i:
                 pid = "%s=%s" % (dims[i - 1], r[dims[i - 1]])
                 e = edges.setdefault((pid, nid), {"source": pid, "target": nid, "weight": 0})
-                e["weight"] = round(e["weight"] + w, 2)
+                e["weight"] = _decimal_add(e["weight"], w)
+    for collection in (nodes, edges):
+        for item in collection.values():
+            item["weight"] = _money(item["weight"])
     out = {"shape": shape, "nodes": list(nodes.values()), "edges": list(edges.values()), "no_eligible_result": no_result}
     if shape == "tree":
         out["conflicts"] = sorted("%s has parents %s" % (n, sorted(p)) for n, p in parents.items() if len(p) > 1)
@@ -1585,7 +1636,7 @@ def _compile(conn, s, req, fields, joins, known_at):
     args = {"k": known_at}
     dims, meas = req["dimensions"], req["measures"]
     if s["form"] == "rollup":
-        sel = ['"%s" AS "%s"' % (d, d) for d in dims] + ['SUM(m_cents) AS "%s"' % meas[0]]
+        sel = ['"%s" AS "%s"' % (d, d) for d in dims] + ['decimal_sum(m_decimal) AS "%s"' % meas[0]]
         where = ['"%s" = :f%d' % (f, i) for i, f in enumerate(req["filters"])]
         args.update({"f%d" % i: v for i, v in enumerate(req["filters"].values())})
         sql = "SELECT %s FROM %s%s%s ORDER BY %s" % (", ".join(sel), s["sql_object"], " WHERE " + " AND ".join(where) if where else "",
@@ -1784,7 +1835,7 @@ def _compile(conn, s, req, fields, joins, known_at):
             # SQLite AVG divides the total by the number of non-NULL inputs.
             outer.append('%s(CAST("_m_%s" AS NUMERIC)) AS "%s"' % (agg.upper(), m, m))
             continue
-        outer.append('SUM(CAST(ROUND(CAST("_m_%s" AS REAL) * 100) AS INTEGER)) AS "%s"' % (m, m) if agg == "sum"
+        outer.append('decimal_sum("_m_%s") AS "%s"' % (m, m) if agg == "sum"
                      else 'COUNT(DISTINCT "_m_%s") AS "%s"' % (m, m))
     where = [_predicate('"_f%d"' % i, i, pred, args) for i, pred in enumerate(req["_predicates"])]
     if req.get("_keyset"):
@@ -2689,7 +2740,7 @@ def stitch(conn, req, record=True):
                      "a key set narrows every part or the ratio isn't asked")
                 return stop("refused: key set doesn't reach every part")
             sub["keyset"] = req["keyset"]
-        r = plan(conn, sub, record=False)
+        r = plan(conn, sub, record=False, _unrounded=True)
         if r["status"] != "answered":
             step("S2 parts", "refused", "%s: %s" % (p, r["status"]), "planner", "each part through the output gate")
             out["parts"] = {p: {"status": r["status"]}}   # the part's own steps stay inside: they may describe other fields
@@ -2714,7 +2765,9 @@ def stitch(conn, req, record=True):
         if n_ is None or not d_:
             unmatched += 1
         row = dict(zip(req["dimensions"], key))
-        row.update({num: n_, den: d_, ratio["field"]: round(n_ / d_, 2) if n_ is not None and d_ else None})
+        row[num] = _money(n_) if isinstance(n_, Decimal) else n_
+        row[den] = _money(d_) if isinstance(d_, Decimal) else d_
+        row[ratio["field"]] = _money(Decimal(str(n_)) / Decimal(str(d_))) if n_ is not None and d_ else None
         rows.append(row)
     step("S3 stitch", "pass", "%d rows; the ratio is blank, not zero, in %d with no %s rows as of the cutoff (they may not have arrived)"
          " and %d with no %s" % (len(rows), zeroed, num, unmatched - zeroed, den),

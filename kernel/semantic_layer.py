@@ -547,6 +547,8 @@ def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
         need = set(req["measures"]) | set(req.get("dimensions", [])) | set(req.get("filters", {}))
         if m is None or m["additivity"] != "additive":
             return "a rollup can only re-aggregate one additive measure"
+        if any(fields[f]["role"] == "measure" for f in req.get("filters", {})):
+            return "a rollup holds pre-summed rows and cannot filter individual fact values"
         if not need <= covers:
             return "doesn't cover %s" % ", ".join(sorted(need - covers))
         if not conn.execute("SELECT 1 FROM pragma_table_info(?) WHERE name='m_decimal'", (s["sql_object"],)).fetchone():
@@ -1129,6 +1131,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         if f["role"] != "measure" and n in req["measures"]:
             step("Q2 admit", "refused", "%s is a %s, not a measure" % (n, f["role"]), "sem_fields", "role")
             return stop("refused: not a measure")
+        if f["role"] == "measure" and n in req["dimensions"]:
+            step("Q2 admit", "refused", "%s is a measure, not a dimension" % n, "sem_fields", "role")
+            return stop("refused: measure cannot be a dimension")
     measure_kinds = sorted({fields[m]["entity_kind"] for m in req["measures"]})
     if len(measure_kinds) > 1:
         step("Q2 admit", "refused", "measures span multiple entity kinds (%s); ask separately for each kind, or use stitch() for a ratio"

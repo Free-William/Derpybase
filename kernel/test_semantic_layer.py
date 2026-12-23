@@ -1432,6 +1432,36 @@ def t30_blind_round_a_mart_stitch_trace_breaks():
           r_star["status"] == "answered" and len(r_star["rows"]) > 0 and r_star["rows"] == r_tall["rows"])
 
 
+def t36_c78_f7_measure_role_gate():
+    """C78 F7: Q2 refuses role=measure in dimensions; rollups step aside when a measure appears in filters (never crashing SQLite)."""
+    conn, _ = fresh()
+    # F7a: measure in filters must never crash SQLite on a rollup; rollup steps aside and answer matches S0
+    r_s0 = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"],
+                          "filters": {"paid_amount": "100"}, "force_surface": "surface:tall"}, record=False)
+    try:
+        r_mf = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"],
+                              "filters": {"paid_amount": "100"}}, record=False)
+        rollup_alt = [a for a in r_mf.get("alternatives", []) if a["form"] == "rollup"]
+        ok_mf = (r_mf["status"] == "answered"
+                 and r_mf["served_by"]["form"] != "rollup"
+                 and r_mf["rows"] == r_s0["rows"]
+                 and bool(rollup_alt) and all(not a["eligible"] for a in rollup_alt))
+    except Exception:
+        ok_mf = False
+    check("C78 F7a: measure in filters steps rollups aside and matches S0 (never crashes SQLite)", ok_mf)
+
+    # F7b: measure in dimensions must refuse at Q2 instead of diverging rollup (2 rows) vs S0 (42 rows)
+    r_dm = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form", "paid_amount"]}, record=False)
+    check("C78 F7b: measure in dimensions refused at Q2 (never diverges rollup vs S0)",
+          r_dm["status"] == "refused: measure cannot be a dimension")
+
+    # Control: typed fact-row measure filter (M3 negative facts) and ordinary dimension filter still answer
+    r_neg = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"],
+                           "filters": {"paid_amount": {"op": "<", "value": 0}}}, record=False)
+    check("C78 F7 control: M3 typed measure filter on S0 still answers",
+          r_neg["status"] == "answered" and len(r_neg["rows"]) > 0)
+
+
 def t36_c78_f6_explanation_audience_time():
     """C78 F6: object_page gates note:/dimval:/proposal:/mart: by audience; trace(known_at) masks future supersession, releases and links."""
     conn, _ = fresh()

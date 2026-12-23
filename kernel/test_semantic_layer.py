@@ -907,6 +907,62 @@ def t31_m6_windows():
     check("distinct counts cannot be summed", sl.plan(conn, dict(q, measures=["claim_count"]))["status"].startswith("refused"))
     check("ordinary witness insufficient", sl.plan(conn, dict(Q, window=win,
           force_surface="surface:paid_by_service_month_form"))["status"].startswith("refused"))
+def t37_receipt_year():
+    conn, _ = fresh()
+    for route in ({}, {"force_surface": "surface:tall"}):
+        ids = []
+        for year in ("2024", "2025", "2024", "2030"):
+            r = sl.plan(conn, dict(route, measures=["paid_amount"], filters={"service_year": year}))
+            check("year answered", r["status"] == "answered")
+            ids.append(r["receipt"])
+        check("four independent runs", len(set(ids)) == 4)
+        check("recover service years by run alone including empty aggregate",
+              [sl.receipt_years(conn, i, "internal") for i in ids] ==
+              [{"service_year": y} for y in ("2024", "2025", "2024", "2030")])
+        check("no public year disclosure", not sl.receipt_years(conn, ids[0], "public"))
+    sl._seq["n"] = int(ids[-1].split("-")[-1]) - 1  # simulate a restarted sequence
+    typed = sl.plan(conn, dict(measures=["paid_amount"], filters={"service_year": {"op": "=", "value": "2026"}}))
+    check("typed equality survives restart without overwriting earlier scope",
+          typed["receipt"] not in ids and sl.receipt_years(conn, typed["receipt"], "internal") == {"service_year": "2026"})
+    conn.execute("DELETE FROM receipts WHERE run_id=?", (typed["receipt"],))
+    check("scope expires with receipt", not sl.receipt_years(conn, typed["receipt"], "internal"))
+    for value in ("private-text", "2024 ", {"op": "between", "value": ["2024", "2025"]}):
+        r = sl.plan(conn, dict(measures=["paid_amount"], filters={"service_year": value}))
+        check("no arbitrary literals or ranges", not sl.receipt_years(conn, r["receipt"], "internal"))
+    sl.plan(conn, dict(measures=["paid_amount"], filters={"service_year": "2026"}), record=False)
+    check("no unrecorded writes", conn.execute("SELECT COUNT(*) FROM sem_receipt_years").fetchone()[0] == 8)
+
+
+def t37_legacy_and_composite_receipts():
+    conn, _ = fresh()
+    conn.execute("DROP TRIGGER sem_forget_years")
+    conn.execute("DROP TABLE sem_receipt_years")
+    plain = sl.plan(conn, {"measures": ["paid_amount"]})
+    check("legacy store answers without year metadata", plain["status"] == "answered"
+          and not sl.receipt_years(conn, plain["receipt"], "internal"))
+    check("plain plans and lookups leave legacy schema alone", not conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE name='sem_receipt_years'").fetchone())
+    for year in ("2024", "2025", "2030"):
+        r = sl.plan(conn, dict(measures=["paid_amount"], filters={"Service year": year},
+                               nested=dict(grain=["service_month"], aggregation="avg")))
+        check("nested receipts retain resolved year", r["status"] == "answered" and all(
+            sl.receipt_years(conn, r[key], "internal") == {"service_year": year}
+            for key in ("receipt", "inner_receipt")))
+        conn.execute("DELETE FROM receipts WHERE run_id=?", (r["inner_receipt"],))
+        check("lazy cleanup preserves independent outer scope",
+              not sl.receipt_years(conn, r["inner_receipt"], "internal")
+              and sl.receipt_years(conn, r["receipt"], "internal") == {"service_year": year})
+    # Exercise a conformed calendar role on both fact kinds in this disposable fixture.
+    conn.execute("UPDATE store SET value='year' WHERE attr='local.sem.transform' "
+                 "AND entity IN ('field:service_month','field:coverage_month')")
+    before = conn.execute("SELECT count(DISTINCT run_id) FROM receipts").fetchone()[0]
+    r = sl.plan(conn, dict(measures=["pmpm"], filters={"month": "2024"}, force_surface="surface:tall"))
+    check("stitched year records both resolved fields on one receipt", r["status"] == "answered"
+          and conn.execute("SELECT count(DISTINCT run_id) FROM receipts").fetchone()[0] == before + 1
+          and sl.receipt_years(conn, r["receipt"], "internal") == {"service_month": "2024", "coverage_month": "2024"}
+          and not sl.receipt_years(conn, r["receipt"], "public"))
+
+
 def t34_period_offset():
     """Calendar offsets compare independently gated months, including missing and revised periods."""
     conn, _ = fresh()
@@ -2206,32 +2262,6 @@ def t36_c08_mart_audience_boundary_hardening():
                                  "audience": "internal"}, record=False)
     check("4: stitch() in a mart does not leak restricted field existence vs unknown name",
           r_4_unreadable["status"] == r_4_unknown["status"] and r_4_unreadable["status"].startswith("refused"))
-
-
-def t37_receipt_year():
-    conn, _ = fresh()
-    for route in ({}, {"force_surface": "surface:tall"}):
-        ids = []
-        for year in ("2024", "2025", "2024", "2030"):
-            r = sl.plan(conn, dict(route, measures=["paid_amount"], filters={"service_year": year}))
-            check("year answered", r["status"] == "answered")
-            ids.append(r["receipt"])
-        check("four independent runs", len(set(ids)) == 4)
-        check("recover service years by run alone including empty aggregate",
-              [sl.receipt_years(conn, i, "internal") for i in ids] ==
-              [{"service_year": y} for y in ("2024", "2025", "2024", "2030")])
-        check("no public year disclosure", not sl.receipt_years(conn, ids[0], "public"))
-    sl._seq["n"] = int(ids[-1].split("-")[-1]) - 1  # simulate a restarted sequence
-    typed = sl.plan(conn, dict(measures=["paid_amount"], filters={"service_year": {"op": "=", "value": "2026"}}))
-    check("typed equality survives restart without overwriting earlier scope",
-          typed["receipt"] not in ids and sl.receipt_years(conn, typed["receipt"], "internal") == {"service_year": "2026"})
-    conn.execute("DELETE FROM receipts WHERE run_id=?", (typed["receipt"],))
-    check("scope expires with receipt", not sl.receipt_years(conn, typed["receipt"], "internal"))
-    for value in ("private-text", "2024 ", {"op": "between", "value": ["2024", "2025"]}):
-        r = sl.plan(conn, dict(measures=["paid_amount"], filters={"service_year": value}))
-        check("no arbitrary literals or ranges", not sl.receipt_years(conn, r["receipt"], "internal"))
-    sl.plan(conn, dict(measures=["paid_amount"], filters={"service_year": "2026"}), record=False)
-    check("no unrecorded writes", conn.execute("SELECT COUNT(*) FROM sem_receipt_years").fetchone()[0] == 8)
 
 
 if __name__ == "__main__":

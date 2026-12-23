@@ -2359,7 +2359,7 @@ def build_timeseries(conn, kind, learned_at, audience="internal"):
         end = "%04d-%02d-01" % ((y + 1, 1) if mo == 12 else (y, mo + 1))
 
         def over(spans):
-            return [v for v, vf, vt in spans if (vf is None or vf < end) and (vt is None or vt > start)]
+            return [v for v, vf, vt in spans if (vf is None or vf < end) and (vt is None or vt >= start)]
         for e, by in sorted(rows.items()):
             if not over(by.get(ser["on"], [])):
                 continue

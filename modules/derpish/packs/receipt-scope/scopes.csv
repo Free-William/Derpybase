@@ -1,0 +1,2 @@
+scope,uses,says,source
+business/receipt scope,,Hold an order with a missing receipt and hold all orders for a missing order. Use one newest row per receipt.,B35

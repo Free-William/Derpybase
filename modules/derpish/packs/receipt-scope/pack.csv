@@ -1,0 +1,6 @@
+key,value
+name,receipt-scope
+version,1
+scope,business/receipt scope
+needs,business
+says,Hold an order with a missing receipt and hold all orders for a missing order. Use one newest row per receipt.

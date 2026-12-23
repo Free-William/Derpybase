@@ -1434,7 +1434,68 @@ def t36_c78_f2_nonadditive_co_measures():
     check("C78 F2c: M10 locality + M4 min/max returns exact values",
           r_m10["status"] == "answered" and len(r_m10["rows"]) == 1
           and abs(r_m10["rows"][0]["avg_age_loc"] - 43.3333) < 1e-4
-          and r_m10["rows"][0]["min_age"] == 30.0 and r_m10["rows"][0]["max_age"] == 70.0)
+          and r_m10["rows"][0]["min_age"] == 30 and r_m10["rows"][0]["max_age"] == 70)
+
+    # F2d: sum parity with standalone SQL on sub-cent values + ties-to-even + exact integer extrema > 2^53
+    check("C78 F2d: _agg_co_measure sum 2.675 rounds to 2.68",
+          sl._agg_co_measure("sum", ["2.675"]) == 2.68)
+    for label, vals in (("subcent-with-100", ("0.004", "0.004", "100")),
+                        ("subcent-all", ("0.004", "0.004", "0.004"))):
+        conn, _ = fresh()
+        sl.admit_rows(conn, "f2d-defs", [
+            ("term:p50_paid", "meaning", "median paid"), ("term:p50_paid", "type", "decimal"), ("term:p50_paid", "unit", "USD"),
+            ("term:p50_paid", "grain", "claim version"), ("term:p50_paid", "period_anchor", "service_from"), ("term:p50_paid", "owner", "c78"),
+            ("field:p50_paid", "label", "Median paid"), ("field:p50_paid", "role", "measure"), ("field:p50_paid", "entity_kind", "hwclm"),
+            ("field:p50_paid", "source_attr", "paid_delta"), ("field:p50_paid", "transform", "none"), ("field:p50_paid", "aggregation", "percentile"),
+            ("field:p50_paid", "percentile_of", "50"), ("field:p50_paid", "additivity", "non_additive"), ("field:p50_paid", "sensitivity", "internal"),
+        ], at)
+        sl.admit_rows(conn, "f2d-data", [
+            ("hwclm:S1#1", "hw_claim_id", "S1"), ("hwclm:S1#1", "claim_form", "PROF"), ("hwclm:S1#1", "service_from", "2046-01-01"), ("hwclm:S1#1", "paid_delta", vals[0]),
+            ("hwclm:S2#1", "hw_claim_id", "S2"), ("hwclm:S2#1", "claim_form", "PROF"), ("hwclm:S2#1", "service_from", "2046-01-02"), ("hwclm:S2#1", "paid_delta", vals[1]),
+            ("hwclm:S3#1", "hw_claim_id", "S3"), ("hwclm:S3#1", "claim_form", "PROF"), ("hwclm:S3#1", "service_from", "2046-01-03"), ("hwclm:S3#1", "paid_delta", vals[2]),
+        ], "2099-01-02T00:00:00Z", origin="observed")
+        r_solo = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"],
+                                "filters": {"service_year": "2046"}, "force_surface": "surface:tall"}, record=False)
+        for order in (["paid_amount", "p50_paid"], ["p50_paid", "paid_amount"]):
+            r_pair = sl.plan(conn, {"measures": order, "dimensions": ["claim_form"],
+                                    "filters": {"service_year": "2046"}, "force_surface": "surface:tall"}, record=False)
+            check("C78 F2d (%s): %s paid_amount matches standalone" % (label, order),
+                  r_solo["status"] == "answered" and r_pair["status"] == "answered"
+                  and r_pair["rows"][0]["paid_amount"] == r_solo["rows"][0]["paid_amount"])
+
+    # F2e: exact integer extrema > 2^53 (9007199254740993) match standalone SQLite without float precision loss
+    big = "9007199254740993"
+    conn, _ = fresh()
+    sl.admit_rows(conn, "f2e-defs", [
+        ("term:p50_paid", "meaning", "median paid"), ("term:p50_paid", "type", "decimal"), ("term:p50_paid", "unit", "USD"),
+        ("term:p50_paid", "grain", "claim version"), ("term:p50_paid", "period_anchor", "service_from"), ("term:p50_paid", "owner", "c78"),
+        ("field:p50_paid", "label", "Median paid"), ("field:p50_paid", "role", "measure"), ("field:p50_paid", "entity_kind", "hwclm"),
+        ("field:p50_paid", "source_attr", "paid_delta"), ("field:p50_paid", "transform", "none"), ("field:p50_paid", "aggregation", "percentile"),
+        ("field:p50_paid", "percentile_of", "50"), ("field:p50_paid", "additivity", "non_additive"), ("field:p50_paid", "sensitivity", "internal"),
+        ("term:max_paid", "meaning", "max paid"), ("term:max_paid", "type", "decimal"), ("term:max_paid", "unit", "USD"),
+        ("term:max_paid", "grain", "claim version"), ("term:max_paid", "period_anchor", "service_from"), ("term:max_paid", "owner", "c78"),
+        ("field:max_paid", "label", "Max paid"), ("field:max_paid", "role", "measure"), ("field:max_paid", "entity_kind", "hwclm"),
+        ("field:max_paid", "source_attr", "paid_delta"), ("field:max_paid", "transform", "none"), ("field:max_paid", "aggregation", "max"),
+        ("field:max_paid", "additivity", "non_additive"), ("field:max_paid", "sensitivity", "internal"),
+        ("term:min_paid", "meaning", "min paid"), ("term:min_paid", "type", "decimal"), ("term:min_paid", "unit", "USD"),
+        ("term:min_paid", "grain", "claim version"), ("term:min_paid", "period_anchor", "service_from"), ("term:min_paid", "owner", "c78"),
+        ("field:min_paid", "label", "Min paid"), ("field:min_paid", "role", "measure"), ("field:min_paid", "entity_kind", "hwclm"),
+        ("field:min_paid", "source_attr", "paid_delta"), ("field:min_paid", "transform", "none"), ("field:min_paid", "aggregation", "min"),
+        ("field:min_paid", "additivity", "non_additive"), ("field:min_paid", "sensitivity", "internal"),
+    ], at)
+    sl.admit_rows(conn, "f2e-data", [
+        ("hwclm:B1#1", "hw_claim_id", "B1"), ("hwclm:B1#1", "claim_form", "PROF"), ("hwclm:B1#1", "service_from", "2046-01-01"), ("hwclm:B1#1", "paid_delta", "10"),
+        ("hwclm:B2#1", "hw_claim_id", "B2"), ("hwclm:B2#1", "claim_form", "PROF"), ("hwclm:B2#1", "service_from", "2046-01-02"), ("hwclm:B2#1", "paid_delta", "10"),
+        ("hwclm:B3#1", "hw_claim_id", "B3"), ("hwclm:B3#1", "claim_form", "PROF"), ("hwclm:B3#1", "service_from", "2046-01-03"), ("hwclm:B3#1", "paid_delta", big),
+    ], "2099-01-02T00:00:00Z", origin="observed")
+    r_max_solo = sl.plan(conn, {"measures": ["max_paid"], "dimensions": [], "filters": {"service_year": "2046"}}, record=False)
+    for order in (["max_paid", "p50_paid"], ["p50_paid", "max_paid"]):
+        r_max_pair = sl.plan(conn, {"measures": order, "dimensions": [], "filters": {"service_year": "2046"}}, record=False)
+        got = r_max_pair["rows"][0]["max_paid"]
+        check("C78 F2e: %s preserves exact integer max 9007199254740993" % (order,),
+              r_max_solo["status"] == "answered" and r_max_pair["status"] == "answered"
+              and got == 9007199254740993 and isinstance(got, int)
+              and got == r_max_solo["rows"][0]["max_paid"])
 
 
 if __name__ == "__main__":

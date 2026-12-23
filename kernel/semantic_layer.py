@@ -693,6 +693,15 @@ def _percentile_val(values, pct):
     return round(float(nums[lo] + frac * (nums[hi] - nums[lo])), 4)
 
 
+def _exact_number(val):
+    """Preserve exact integers (matching SQLite NUMERIC) and avoid float precision loss on large integers."""
+    from decimal import Decimal
+    if val == val.to_integral_value():
+        return int(val)
+    num = float(val)
+    return num if Decimal(str(num)) == val else val
+
+
 def _agg_co_measure(agg, vals, empty_distinct=0):
     """Explicit aggregation dispatch for non-primary co-measures (never fall through to count_distinct)."""
     from decimal import Decimal
@@ -701,13 +710,14 @@ def _agg_co_measure(agg, vals, empty_distinct=0):
     if not vals:
         return None
     if agg == "sum":
-        return round(float(sum(Decimal(str(v)) for v in vals)), 2)
+        return round(sum(int(round(float(v) * 100)) for v in vals) / 100.0, 2)
+    nums = [Decimal(str(v)) for v in vals]
     if agg == "min":
-        return float(min(Decimal(str(v)) for v in vals))
+        return _exact_number(min(nums))
     if agg == "max":
-        return float(max(Decimal(str(v)) for v in vals))
+        return _exact_number(max(nums))
     if agg == "avg":
-        return round(float(sum(Decimal(str(v)) for v in vals) / Decimal(len(vals))), 4)
+        return float(round(sum(nums) / Decimal(len(nums)), 4))
     raise ValueError("unsupported co-measure aggregation %r" % (agg,))
 
 

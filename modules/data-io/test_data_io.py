@@ -23,6 +23,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -1078,6 +1079,109 @@ class Exactness(Base):
         send_out._write_csv_row(buf, ["a\rb"])
         send_out._write_csv_row(buf, ["", ""])
         self.assertEqual(buf.getvalue(), '""\n\\N\n"a\rb"\n,\n')
+
+    def test_csv_strict_reader_refuses_malformed_quotes_with_file_and_line(self):
+        """Strict CSV parsing retains valid quoted edge cases across LF/CR/CRLF and refuses unclosed
+        quotes or trailing characters after a closing quote as IORefused naming file and physical line."""
+        valid_body = ["A", '""', '"a\rb"', '"c\nd"', '"e\r\nf"', '"g""h"', '"x,y"', "B"]
+        valid_expected = ["A", "", "a\rb", "c\nd", "e\r\nf", 'g"h', "x,y", "B"]
+        for label, ending in (("LF", "\n"), ("CR", "\r"), ("CRLF", "\r\n")):
+            for meta in (True, False):
+                for case, body, expected, want_line in (
+                    ("valid", valid_body, valid_expected, None),
+                    ("unclosed", ["A", '"broken', "B"], None, 4),
+                    ("after_quote", ["A", '"broken"x', "B"], None, 3),
+                ):
+                    folder = os.path.join(self.tmp, "strict_%s_%s_%s" % (case, label, meta))
+                    p = send_out.write_csv([send_out.Table("tickets", [("note", "string")], [])], folder)[0]
+                    if not meta:
+                        os.remove(p + "-metadata.json")
+                    with open(p, "wb") as f:
+                        f.write((ending.join(["note"] + body) + ending).encode("utf-8"))
+                    if expected is not None:
+                        self.assertEqual([r["note"] for r in readers.read_csv(p).rows], expected, (case, label, meta))
+                        _u, streams, holds = readers.open_typed(p)
+                        self.assertEqual(holds, [], (case, label, meta))
+                        self.assertEqual([r["note"] for r in streams[0].rows], [v or None for v in expected], (case, label, meta))
+                    else:
+                        for fn in (readers.read_csv, readers.open_typed):
+                            with self.assertRaises(ioc.IORefused) as ctx:
+                                fn(p)
+                            msg = str(ctx.exception)
+                            self.assertIn(p, msg, (case, label, meta))
+                            self.assertIn("line %d:" % want_line, msg, (case, label, meta))
+        # Malformed header-only CSV (0 data rows) is also refused at line 1
+        bad_hdr = os.path.join(self.tmp, "bad_hdr.csv")
+        write(bad_hdr, '"bad"x\n')
+        with self.assertRaises(ioc.IORefused) as ctx:
+            readers.read_csv(bad_hdr)
+        self.assertIn("line 1:", str(ctx.exception))
+
+    def test_csv_delimiter_probe_isolates_wrong_delimiter_errors_on_wide_rows(self):
+        """Valid wide rows near csv.field_size_limit() succeed regardless of row position (1, 24, 25)
+        for comma CSV and tab-in-.csv, while oversized single/pair/ambiguous inputs consistently refuse."""
+        limit = csv.field_size_limit()
+        for sep, name in ((",", "csv"), ("\t", "tab")):
+            for n in (limit // 2 - 1, limit // 2):
+                for pos in (1, 24, 25):
+                    rows = [{"a": "x", "b": "y"}] * (pos - 1) + [{"a": "x" * n, "b": "y" * n}]
+                    for side in ((False, True) if sep == "," else (False,)):
+                        folder = os.path.join(self.tmp, "wide_%s_%d_%d_%s" % (name, n, pos, side))
+                        t = send_out.Table("sample", [("a", "string"), ("b", "string")], rows)
+                        p = send_out.write_csv([t], folder)[0]
+                        if not side:
+                            os.remove(p + "-metadata.json")
+                        if sep == "\t":
+                            with open(p, "w", newline="", encoding="utf-8") as f:
+                                w = csv.DictWriter(f, ["a", "b"], delimiter=sep)
+                                w.writeheader()
+                                w.writerows(rows)
+                        self.assertEqual(readers.read_csv(p).rows, rows, (name, n, pos, side))
+        # Oversized single-column, two-column, ambiguous-header (row 2), and late-row (row 30) all raise IORefused
+        oversize_cases = [
+            ("solo", "v", ["x" * (limit + 1)], 2),
+            ("pair", "a,b", ["x" * (limit + 1) + ",z"], 2),
+            ("ambiguous", "a,b\tc", ["x" * (limit // 2) + "\t" + "y" * (limit // 2) + ",z"], 2),
+            ("late_row", "v", ["ok"] * 28 + ["x" * (limit + 1)], 30),
+        ]
+        for label, header, body, want_line in oversize_cases:
+            p = write(os.path.join(self.tmp, "oversize_%s.csv" % label), header + "\n" + "\n".join(body) + "\n")
+            with self.assertRaises(ioc.IORefused) as ctx:
+                readers.read_csv(p)
+            self.assertIn("line %d:" % want_line, str(ctx.exception), label)
+            self.assertIsInstance(ctx.exception.__cause__, csv.Error, label)
+
+    def test_postgres_copy_distinguishes_null_empty_and_literal_backslash_n(self):
+        """PostgreSQL COPY keeps SQL NULL unquoted as \\N, quotes literal '\\N' as \"\\N\", and
+        preserves empty text and lone CR at both single-column and multi-column widths."""
+        values = [None, "", r"\N", "a\rb", "normal"]
+        for width in (1, 2):
+            cols = [("v", "string")] + ([("id", "string")] if width == 2 else [])
+            rows = [dict(v=v, **({"id": str(i)} if width == 2 else {})) for i, v in enumerate(values)]
+            t = send_out.Table("sample", cols, rows)
+            folder = os.path.join(self.tmp, "pg_copy_w%d" % width)
+            # CSV and JSONL controls preserve literal \N and lone CR
+            p_csv = send_out.write_csv([t], folder + "_csv")[0]
+            self.assertEqual([r["v"] for r in readers.read_csv(p_csv).rows], ["", *values[1:]])
+            p_jl = send_out.write_jsonl([t], folder + "_jl")[0]
+            self.assertEqual([r["v"] for r in readers.read_jsonl(p_jl).rows], values)
+            # Mocked psql captures exact COPY FROM STDIN payload
+            with mock.patch.object(send_out.shutil, "which", return_value="psql"), \
+                    mock.patch.object(send_out.subprocess, "run") as run:
+                run.return_value.returncode = 0
+                send_out.write_postgres([t], "postgresql://localhost/test?schema=sample", folder)
+                script = run.call_args.kwargs["input"]
+            payload = script.split("FROM STDIN WITH", 1)[1].split("\n", 1)[1].rsplit("\\.\n", 1)[0]
+            want = [r"\N", '""' if width == 1 else "", r'"\N"', '"a\rb"', "normal"]
+            expected = "".join(v + ("," + str(i) if width == 2 else "") + "\n" for i, v in enumerate(want))
+            self.assertEqual(payload, expected, width)
+        # Direct _write_csv_row check with null_marker=r"\N"
+        buf = io.StringIO()
+        send_out._write_csv_row(buf, [None], null_marker=r"\N")
+        send_out._write_csv_row(buf, [r"\N"], null_marker=r"\N")
+        send_out._write_csv_row(buf, [""], null_marker=r"\N")
+        send_out._write_csv_row(buf, [None, r"\N", ""], null_marker=r"\N")
+        self.assertEqual(buf.getvalue(), '\\N\n"\\N"\n""\n\\N,"\\N",\n')
 
     def test_table_names_must_be_unique_and_plain(self):
         self.bring(self.csv_source())

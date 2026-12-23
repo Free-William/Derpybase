@@ -202,12 +202,17 @@ def _csv_delimiter(f, path, dialect_delim=None, csvw_cols=()):
     if path.lower().endswith(".tsv"):
         return "\t"
     stats = {}
+    failures = {}
     for d in (",", "\t"):
         f.seek(0)
         rd = csv.reader(f, delimiter=d)
         sample = []
         for _ in range(25):
-            row = next(rd, None)
+            try:
+                row = next(rd, None)
+            except csv.Error as exc:
+                failures[d] = (rd.line_num, exc)
+                break
             if row is None:
                 break
             sample.append(row)
@@ -220,6 +225,16 @@ def _csv_delimiter(f, path, dialect_delim=None, csvw_cols=()):
             "consistent": width >= 2 and all(len(r) == width for r in data),
         }
     f.seek(0)
+    if failures:
+        # A wrong delimiter can combine several legal fields into one oversized field.
+        # Never reinterpret a failed multi-column header or a declared schema.
+        for d, other in stats.items():
+            if (d not in failures and other["consistent"] and
+                    (not csvw_cols or other["csvw"]) and
+                    all(not stats[k]["splits"] for k in failures)):
+                return d
+        line_num, exc = next(iter(failures.values()))
+        raise IORefused("%s line %d: %s" % (path, line_num, exc)) from exc
     if csvw_cols:
         csvw_hits = [d for d in (",", "\t") if stats[d]["csvw"]]
         if len(csvw_hits) == 1:
@@ -239,9 +254,12 @@ def read_csv(path):
     types, notes, key, dialect_delim, csvw_cols = _csvw_meta(path)
     with open(path, newline="", encoding="utf-8-sig") as f:
         delim = _csv_delimiter(f, path, dialect_delim=dialect_delim, csvw_cols=csvw_cols)
-        rd = csv.DictReader(f, delimiter=delim)
-        rows = [dict(r) for r in rd]
-        names = rd.fieldnames or []
+        rd = csv.DictReader(f, delimiter=delim, strict=True)
+        try:
+            rows = [dict(r) for r in rd]
+            names = rd.fieldnames or []
+        except csv.Error as exc:
+            raise IORefused("%s line %d: %s" % (path, rd.reader.line_num, exc)) from exc
     if not names:
         raise IORefused("%s has no header row" % path)
     if len(set(names)) != len(names):

@@ -376,12 +376,21 @@ def _csv_cell(s):
     return s
 
 
-def _write_csv_row(f, cells):
+def _write_csv_row(f, cells, null_marker=None):
     if len(cells) == 1 and str(cells[0]) == "":
         # csv.DictReader skips blank lines, so quote a sole empty field to keep the record.
         f.write('""\n')
         return
-    f.write(",".join(_csv_cell(str(c)) for c in cells) + "\n")
+
+    def encode(c):
+        if null_marker is not None:
+            if c is None:
+                return null_marker
+            if str(c) == null_marker:
+                return '"' + null_marker.replace('"', '""') + '"'
+        return _csv_cell(str(c))
+
+    f.write(",".join(encode(c) for c in cells) + "\n")
 
 
 def _csvw_sidecar(t, p):
@@ -618,7 +627,7 @@ END $derpy_guard$;""" % {"s": _lit(schema), "m": _lit(MARKER), "names": names, "
                 sql.append("COMMENT ON COLUMN %s.%s IS %s;" % (rel, _qi(c), _lit(m)))
         buf = io.StringIO()
         for r in t.rows:
-            _write_csv_row(buf, ["\\N" if r.get(c) is None else _text(r.get(c)) for c in t.names])
+            _write_csv_row(buf, [None if r.get(c) is None else _text(r.get(c)) for c in t.names], null_marker=r"\N")
         sql.append("COPY %s FROM STDIN WITH (FORMAT csv, NULL '\\N');" % rel)
         sql.append(buf.getvalue() + "\\.")
     # one transaction, all tables or none; the script (which holds the data) goes over stdin and never touches disk

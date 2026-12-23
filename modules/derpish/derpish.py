@@ -737,10 +737,21 @@ def your_way(intent, x):
     return Held("your way: %s" % intent, "cannot judge")
 
 
+def field_spelling(names, name):
+    if name not in names and isinstance(name, str):
+        for actual in names:
+            if isinstance(actual, str) and actual.casefold() == name.casefold():
+                return Held("field %r is spelled %r in the source" % (name, actual), "cannot judge")
+    return None
+
+
 def _field(x, name):
     if isinstance(x, Held):  # B35 parcel: a held row passes through with its own reason and kind, as other words do
         return x
     if name not in x:
+        mismatch = field_spelling(x, name)
+        if mismatch is not None:
+            return mismatch
         raise KeyError("no %r in this row" % name)
     return x[name]
 
@@ -812,6 +823,10 @@ def whole_field(x, name):
     before any sum can quietly use it."""
     if isinstance(x, Held):
         return x
+    if isinstance(x, dict) and name not in x:
+        mismatch = field_spelling(x, name)
+        if mismatch is not None:
+            return mismatch
     if not isinstance(x, dict) or name not in x or x[name] is None:
         return Held("%s is blank" % name, "missing")
     v = x[name]

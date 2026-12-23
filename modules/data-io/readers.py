@@ -267,6 +267,9 @@ def read_csv(path):
     for i, r in enumerate(rows):
         if None in r:
             raise IORefused("%s row %d has more cells than the header" % (path, i + 2))
+        # DictReader pads short records with None. Explicit empty cells are strings.
+        if None in r.values():
+            raise IORefused("%s row %d has fewer cells than the header" % (path, i + 2))
     cols = typed_columns(names, rows, types)
     for c in cols:
         c["comment"] = notes.get(c["name"])
@@ -303,6 +306,8 @@ def read_jsonl(path):
             declared[n] = "decimal"
     side_types, notes, key = _csvw(path)       # send_out writes the same CSVW sidecar beside JSON lines
     declared.update(side_types)
+    if not rows:
+        names = list(side_types)  # Empty exports carry their column order only in CSVW.
     rows = [{n: (None if r.get(n) is None else
                  r[n].raw if isinstance(r[n], _JsonNum) else
                  r[n] if isinstance(r[n], str) else
@@ -619,7 +624,19 @@ def read_airbyte(spec):
                                 _seen=paths.get(name))
             cols = [{"name": n, "type": json_schema_type(p), "comment": p.get("description")} for n, p in props.items()]
             pk = s.get("source_defined_primary_key") or []
-            key = [p[0] if isinstance(p, list) else p for p in pk]
+            if not isinstance(pk, list):
+                raise IORefused("%s: invalid Airbyte primary key %r" % (name, pk))
+            key = []
+            for part in pk:
+                src = tuple(part) if isinstance(part, list) else (part,)
+                if not src or not all(isinstance(field, str) for field in src):
+                    raise IORefused("%s: invalid Airbyte primary key path %r" % (name, part))
+                field = "__".join(src)
+                if paths[name].get(field) != src:
+                    raise IORefused("%s: Airbyte primary key path %r does not match a column" % (name, part))
+                if field in key:
+                    raise IORefused("%s: Airbyte primary key path %r is repeated" % (name, part))
+                key.append(field)
             cols = _with_extras(cols, data)
         else:
             names = []

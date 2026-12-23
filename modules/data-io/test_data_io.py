@@ -164,6 +164,49 @@ class Readers(Base):
         p = self.csv_source("n\n1\n2\nthree\n", "mixed.csv")
         self.assertEqual(readers.read_csv(p).columns[0]["type"], "string")
 
+    def test_csv_record_width(self):
+        for ext, sep in (("csv", ","), ("tsv", "\t")):
+            for prefix in ("", ("ok" + sep + "1\n") * 26):
+                for tail, valid in (("x", False), ("x" + sep + "1" + sep, False),
+                                    ("x" + sep, True), ("x" + sep + '""', True),
+                                    ('"x\ny"' + sep + "1", True)):
+                    path = self.csv_source("id" + sep + "qty\n" + prefix + tail + "\n", "width." + ext)
+                    for read in (readers.read_csv, readers.open_typed):
+                        with self.subTest(ext=ext, prior=prefix.count("\n"), tail=tail, read=read.__name__):
+                            if valid:
+                                result = read(path)
+                                stream = result if read is readers.read_csv else result[1][0]
+                                self.assertEqual(len(stream.rows), prefix.count("\n") + 1)
+                            else:
+                                with self.assertRaises(ioc.IORefused):
+                                    read(path)
+
+    def test_empty_jsonl_keeps_csvw_schema(self):
+        for fmt in ("csv", "jsonl", "singer"):
+            for rows in ([], [{"id": "001", "qty": 3}]):
+                with self.subTest(fmt=fmt, rows=len(rows)):
+                    table = send_out.Table("orders", [("id", "string"), ("qty", "int64")], rows,
+                                           key=["id"], meanings={"id": "Order number"})
+                    sub = os.path.join(self.tmp, "empty_schema_%s_%d" % (fmt, len(rows)))
+                    dest = sub + ".singer" if fmt == "singer" else sub
+                    path = getattr(send_out, "write_" + fmt)([table], dest)[0]
+                    stream = readers.read_singer(path)[0] if fmt == "singer" else readers.open_source(path)[1][0]
+                    self.assertEqual([(c["name"], c["type"]) for c in stream.columns], table.columns)
+                    self.assertEqual(stream.key, table.key)
+                    self.assertEqual(stream.col("id")["comment"], "Order number")
+                    typed, holds = readers.typed_rows(stream)
+                    self.assertEqual(typed, rows)
+                    self.assertEqual(holds, [])
+                    self.assertTrue(send_out.same(send_out.checks(table), send_out.readback([table], dest, fmt)[table.name]))
+        empty_dir = os.path.join(self.tmp, "empty_jsonl_unschematized")
+        table = send_out.Table("orders", [("id", "string"), ("qty", "int64")], [], key=["id"],
+                               meanings={"id": "Order number"})
+        path = send_out.write_jsonl([table], empty_dir)[0]
+        os.remove(path + "-metadata.json")
+        unschematized = readers.read_jsonl(path)
+        self.assertEqual(unschematized.columns, [])
+        self.assertEqual(unschematized.key, [])
+
     def test_xlsx_effective_header_names(self):
         path = os.path.join(self.tmp, "audit.xlsx")
         open(path, "wb").close()
@@ -394,6 +437,71 @@ class Readers(Base):
               + json.dumps({"type": "RECORD", "record": obj("")}) + "\n")
         stream, = readers.read_airbyte(path)
         self.assertEqual(len(stream.rows), 2)
+
+    def test_airbyte_nested_and_composite_primary_keys(self):
+        path = os.path.join(self.tmp, "ab_keys.jsonl")
+        cat_path = os.path.join(self.tmp, "ab_keys.json")
+        schema = {"tenant": {"type": "string"},
+                  "buyer": {"type": "object", "properties": {"id": {"type": "integer"}}}}
+        for mode in ("inline", "late", "configured"):
+            for pk in ([["tenant"]], [["buyer", "id"]], [["tenant"], ["buyer", "id"]], [["buyer", "id"], ["tenant"]]):
+                with self.subTest(mode=mode, pk=pk):
+                    stream_def = {"name": "orders", "namespace": "east",
+                                  "json_schema": {"properties": schema},
+                                  "source_defined_primary_key": pk}
+                    recs = [{"type": "RECORD", "record": {
+                        "stream": "orders", "namespace": "east",
+                        "data": {"tenant": "A" if len(pk) > 1 else str(i), "buyer": {"id": i}},
+                    }} for i in (7, 8)]
+                    spec = "airbyte:" + path
+                    if mode == "configured":
+                        write(cat_path, json.dumps({"streams": [{"stream": stream_def}]}))
+                        spec += "?catalog=" + cat_path
+                    else:
+                        recs.insert(0 if mode == "inline" else 2,
+                                    {"type": "CATALOG", "catalog": {"streams": [stream_def]}})
+                    write(path, "".join(json.dumps(r) + "\n" for r in recs))
+                    _u, streams, holds = readers.open_typed(spec)
+                    self.assertEqual(holds, [])
+                    s, = streams
+                    expected = ["__".join(p) for p in pk]
+                    self.assertEqual(s.key, expected)
+                    self.assertEqual([str(r["buyer__id"]) for r in s.rows], ["7", "8"])
+                    approved_keys = [r["column"] for r in bring_in.plan(streams)
+                                     if r["role"] == "key" and r["status"] == "approved"]
+                    self.assertEqual(set(approved_keys), set(expected))
+
+        # Literal double-underscore field matches declared literal key, never a nested path
+        lit_rec = {"type": "RECORD", "record": {"stream": "orders", "data": {"buyer__id": 7}}}
+        lit_ok = {"type": "CATALOG", "catalog": {"streams": [{
+            "name": "orders",
+            "json_schema": {"properties": {"buyer__id": {"type": "integer"}}},
+            "source_defined_primary_key": [["buyer__id"]],
+        }]}}
+        write(path, json.dumps(lit_ok) + "\n" + json.dumps(lit_rec) + "\n")
+        self.assertEqual(readers.read_airbyte(path)[0].key, ["buyer__id"])
+
+        # Mismatched literal vs nested, absent field, object container, empty/non-string/duplicate/non-list keys are refused
+        bad_cases = (
+            ("literal_masquerade", {"buyer__id": {"type": "integer"}}, [["buyer", "id"]], {"buyer__id": 7}, "does not match a column"),
+            ("absent_field", schema, [["missing"]], {"tenant": "A", "buyer": {"id": 7}}, "does not match a column"),
+            ("object_container", schema, [["buyer"]], {"tenant": "A", "buyer": {"id": 7}}, "does not match a column"),
+            ("empty_path", schema, [[]], {"tenant": "A", "buyer": {"id": 7}}, "invalid Airbyte primary key path"),
+            ("non_string_segment", schema, [[1]], {"tenant": "A", "buyer": {"id": 7}}, "invalid Airbyte primary key path"),
+            ("duplicate_key", schema, [["tenant"], ["tenant"]], {"tenant": "A", "buyer": {"id": 7}}, "is repeated"),
+            ("non_list_pk", schema, "tenant", {"tenant": "A", "buyer": {"id": 7}}, "invalid Airbyte primary key"),
+        )
+        for label, props, pk, rec_data, pattern in bad_cases:
+            with self.subTest(bad=label):
+                cat = {"type": "CATALOG", "catalog": {"streams": [{
+                    "name": "orders",
+                    "json_schema": {"properties": props},
+                    "source_defined_primary_key": pk,
+                }]}}
+                rec = {"type": "RECORD", "record": {"stream": "orders", "data": rec_data}}
+                write(path, json.dumps(cat) + "\n" + json.dumps(rec) + "\n")
+                with self.assertRaisesRegex(ioc.IORefused, pattern):
+                    readers.read_airbyte(path)
 
     def test_database_read_leaves_the_file_unchanged(self):
         db = os.path.join(self.tmp, "w.db")

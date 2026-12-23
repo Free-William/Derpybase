@@ -689,6 +689,8 @@ def t30_m3_filters():
     ], "2099-02-01T00:00:00Z", origin="observed")
     check("missing date remains selectable", sl.plan(conn, dict(Q, filters={"service_month": "(not recorded)"},
           force_surface="surface:tall"))["rows"] == [{"service_month": "(not recorded)", "claim_form": "PROF", "paid_amount": 777.0}])
+    check("missing date has no position above a month", ask("service_month", ">", months[1])["rows"] ==
+          [x for x in ref if x["service_month"] > months[1]])
     check("missing date excluded from groups", ask("service_month", "<", months[1])["rows"] ==
           [x for x in ref if x["service_month"] < months[1]])
     check("missing date excluded from total", ask("service_month", "<=", months[1], dimensions=[])["rows"] == before)

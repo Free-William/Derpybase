@@ -664,7 +664,7 @@ _DIM_STATES = ("(held)", "(not recorded)", "(none on anchor date)")
 
 def _dimension_label(value):
     if isinstance(value, bytes):
-        return value.decode("ascii")
+        return _DIM_STATES[value[0] - 1]
     if isinstance(value, str) and (value in _DIM_STATES or value.startswith("\\")):
         return "\\" + value
     return value
@@ -679,11 +679,11 @@ def _predicate(column, i, spec, args):
         if isinstance(value, str) and value.startswith("\\") and (value[1:] in _DIM_STATES or value[1:].startswith("\\")):
             value = value[1:]
         args[key] = value
-        params.append("CAST(:" + key + " AS BLOB)" if state else ":" + key)
+        params.append("X'%02x'" % (_DIM_STATES.index(value) + 1) if state else ":" + key)
     if numeric or op not in ("=", "in"):
         # Display labels have no calendar position and must never cast to zero.
         operand = "CAST(%s AS NUMERIC)" % column if numeric else column
-        column = "CASE WHEN %s NOT LIKE '(%%' THEN %s END" % (column, operand)
+        column = "CASE WHEN typeof(%s) <> 'blob' AND %s NOT LIKE '(%%' THEN %s END" % (column, column, operand)
     rhs = ("(" + ", ".join(params) + ")" if op == "in" else " AND ".join(params))
     return "%s %s %s" % (column, op, rhs)
 
@@ -1594,9 +1594,9 @@ def _dim_expr(f, raw, entity_expr, elsewhere=None):
     e = transform_sql(f, raw)
     if raw.startswith("(CASE WHEN"):
         e = raw if t == "none" else e
-    other = " WHEN EXISTS (%s) THEN '(none on anchor date)'" % elsewhere if elsewhere else ""
-    return ("COALESCE(%s, CAST(CASE WHEN EXISTS (SELECT 1 FROM holds h WHERE h.entity = %s AND h.attr = '%s' AND h.held_at <= :k"
-            " AND (h.released_at IS NULL OR h.released_at > :k)) THEN '(held)'%s ELSE '(not recorded)' END AS BLOB))" % (e, entity_expr, f["source_attr"], other))
+    other = " WHEN EXISTS (%s) THEN X'03'" % elsewhere if elsewhere else ""
+    return ("COALESCE(%s, CASE WHEN EXISTS (SELECT 1 FROM holds h WHERE h.entity = %s AND h.attr = '%s' AND h.held_at <= :k"
+            " AND (h.released_at IS NULL OR h.released_at > :k)) THEN X'01'%s ELSE X'02' END)" % (e, entity_expr, f["source_attr"], other))
 
 
 def _compile(conn, s, req, fields, joins, known_at):

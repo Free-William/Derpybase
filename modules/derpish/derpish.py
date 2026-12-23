@@ -778,6 +778,14 @@ def same_value(a, b):
     return True if problem is None else problem
 
 
+def ending_of(t):
+    if isinstance(t, Held):
+        return t
+    if any(ord(c) < 32 or ord(c) == 127 for c in t):
+        return Held("control character in file name")
+    return t.rsplit(".", 1)[1].lower() if "." in t else ""
+
+
 def one_of_values(value, choices):
     """An exact match settles membership. Otherwise retain an ambiguous match."""
     if isinstance(value, Held):
@@ -972,7 +980,7 @@ OPS = {
     "add_up_each": lambda r, g, p: {k: sum(r.one(p, x) for x in v) for k, v in g.items()},
     "divide_each": lambda r, a, b: {k: divided_by(v, b[k]) if k in b else Held("no %s to divide by" % k)
                                     for k, v in a.items()},
-    "ending_of": lambda r, t: t.rsplit(".", 1)[1].lower() if "." in t else "",
+    "ending_of": lambda r, t: ending_of(t),
     "rows_of_file": lambda r, d, n: list(csv.DictReader(open(os.path.join(d, n), newline="", encoding="utf-8"))),
     "is_before": _held2(lambda a, b: a < b, "is before"),
     "share_out": lambda r, a, g: share_out(a, g),

@@ -2861,6 +2861,51 @@ class CloneRules(unittest.TestCase):
         g("am", "-q", str(patch), cwd=clean)                  # failed with "base: already exists in index" before
         self.assertEqual(g("rev-parse", "HEAD^{tree}", cwd=clean), want)
         self.assertEqual(g("rev-list", "--count", "origin/master..HEAD", cwd=clean), "2")   # feat and new, nothing more
+    def test_shallow_publish_with_no_reachable_base_queues_nothing(self):
+        """PR 997 review (codex on derpy): a depth-1 clone whose base can't be fetched fell back to a root patch that
+        re-added the base's files. Now publish.sh queues nothing, keeps the commits and says how to recover."""
+        sh = shutil.which("sh") or next((str(p) for p in (Path(os.environ.get("ProgramFiles", "C:/Program Files"))
+                                         / "Git" / "bin" / "sh.exe",) if p.is_file()), None)
+        if not shutil.which("git") or not sh:
+            self.skipTest("no git or sh")
+        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
+                   GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
+
+        def g(*a, cwd):
+            return subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull] + list(a), cwd=cwd, env=env,
+                                  check=True, capture_output=True, text=True).stdout.strip()
+
+        seed, work = self.d / "seed", self.d / "work"
+        dot = work / ".derpy"
+        dot.mkdir(parents=True)
+        shutil.copy(HERE / "publish.sh", dot / "publish.sh")
+        g("init", "-q", "-b", "master", str(seed), cwd=self.d)
+        (seed / "base").write_text("base\n", encoding="utf-8")
+        g("add", ".", cwd=seed)
+        g("commit", "-qm", "base", cwd=seed)
+        g("checkout", "-qb", "topic", cwd=seed)
+        (seed / "topic").write_text("topic\n", encoding="utf-8")
+        g("add", ".", cwd=seed)
+        g("commit", "-qm", "topic", cwd=seed)
+        g("clone", "-q", "--bare", str(seed), str(dot / "repo-mirror.git"), cwd=self.d)
+        import mirror as mirror_mod
+        clone = work / ".sandbox" / "repos" / "codex-topic"
+        mirror_mod.clone_repo(dot / "repo-mirror.git", clone, branch="topic", depth=1)
+        for p in (dot / "repo-mirror.git").rglob("*"):         # git makes its objects read-only on Windows
+            os.chmod(p, 0o700)
+        shutil.rmtree(dot / "repo-mirror.git")                   # the mirror is gone and origin can't supply master
+        (clone / "mine").write_text("mine\n", encoding="utf-8")
+        g("add", ".", cwd=clone)
+        g("commit", "-qm", "mine", cwd=clone)
+        head = g("rev-parse", "HEAD", cwd=clone)
+        self.assertEqual(g("rev-parse", "--is-shallow-repository", cwd=clone), "true")
+        r = subprocess.run([sh, str(dot / "publish.sh"), "--from", "codex", "topic"], cwd=str(clone), env=env,
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+        self.assertIn("not queued", r.stderr)
+        self.assertFalse((work / "publish-outbox" / "topic").exists())          # no root patch, no request
+        self.assertFalse((work / "publish-outbox" / ".topic.tmp").exists())
+        self.assertEqual(g("rev-parse", "HEAD", cwd=clone), head)              # the commits are kept
     def test_mirror_clone_depth_makes_a_shallow_clone(self):
         if not shutil.which("git"):
             self.skipTest("no git")

@@ -36,11 +36,21 @@ if [ -d "$mirror" ]; then
 else
   git fetch -q origin "$base" 2>/dev/null || true
 fi
+shallow="$(git rev-parse --is-shallow-repository 2>/dev/null || echo false)"
+# A shallow clone with no base at all (the mirror and origin couldn't supply it) would otherwise fall back to a root
+# patch of its cut-off tip, which re-adds every file the base already has (PR 997 review, codex on derpy): queue
+# nothing, keep the commits, and say how to recover.
+if [ "$shallow" = "true" ] && ! git rev-parse -q --verify "origin/$base" >/dev/null; then
+  rm -rf "$tmp"
+  echo "not queued: this is a shallow clone and $base couldn't be fetched, so its patch would re-add the base's files." >&2
+  echo "Your commits are safe here. Run: python3 $here/mirror.py fetch $base --remote origin, then git fetch --unshallow, and publish again." >&2
+  exit 3
+fi
 if git rev-parse -q --verify "origin/$base" >/dev/null; then range="origin/$base..HEAD"; else range="HEAD"; fi
 # A shallow clone (mirror.py clone --depth 1, disk-caps.csv clone_each) has a cut-off root: until the branch and the
 # base share history, the patch would add every file of that root again and `git am` on the base fails (PR 997
 # review). Deepen from the mirror (or origin) until they meet; if they never do, keep the work here and say so.
-if [ "$range" != "HEAD" ] && [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "true" ]; then
+if [ "$range" != "HEAD" ] && [ "$shallow" = "true" ]; then
   if [ -d "$mirror" ]; then src="$mirror"; else src="origin"; fi
   n=0
   while ! git merge-base "origin/$base" HEAD >/dev/null 2>&1; do

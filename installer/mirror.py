@@ -150,9 +150,11 @@ def _default_branch(mirror):
     raise RuntimeError("mirror at %s has no branches yet" % mirror)
 
 
-def clone_repo(mirror, dst, branch=None, remote="origin"):
+def clone_repo(mirror, dst, branch=None, remote="origin", depth=None):
     """Clone one branch from mirror into a fresh directory dst.
-    Tries direct git clone first; on local-transport failure (e.g. Windows AppContainer), uses the bundle bridge."""
+    Tries direct git clone first; on local-transport failure (e.g. Windows AppContainer), uses the bundle bridge.
+    depth: a shallow clone of that many commits (disk-caps.csv clone_each). A local path ignores --depth, so the
+    direct clone goes through a file:// URL then; the bundle bridge always brings the whole branch."""
     validate_remote(remote)
     mirror = Path(mirror).resolve()
     dst = Path(dst).resolve()
@@ -169,8 +171,10 @@ def clone_repo(mirror, dst, branch=None, remote="origin"):
 
     existed = dst.exists()
     dst.parent.mkdir(parents=True, exist_ok=True)
-    rc_c, _out_c, _err_c = git_safe("clone", "-q", "--no-tags", "--origin", remote, "--branch", branch,
-                                    str(mirror), str(dst))
+    shallow = ["--depth", str(int(depth))] if depth else []
+    src = mirror.as_uri() if depth else str(mirror)
+    rc_c, _out_c, _err_c = git_safe("clone", "-q", "--no-tags", *shallow, "--origin", remote, "--branch", branch,
+                                    src, str(dst))
     if rc_c == 0:
         return {"dst": str(dst), "branch": branch, "sha": target_sha, "remote": remote, "via": "direct"}
 
@@ -200,6 +204,8 @@ def main(argv=None):
     p_clone.add_argument("dest", help="destination directory for the fresh clone")
     p_clone.add_argument("--branch", default=None, help="branch to check out (default: mirror HEAD / master)")
     p_clone.add_argument("--remote", default="origin", help="remote name (default: origin)")
+    p_clone.add_argument("--depth", type=int, default=None,
+                         help="shallow clone of this many commits (one working clone per task: disk-caps.csv)")
 
     p_fetch = sub.add_parser("fetch", help="fetch a branch from repo-mirror.git into an existing clone")
     p_fetch.add_argument("ref", help="branch name in repo-mirror.git")
@@ -219,7 +225,7 @@ def main(argv=None):
                 print("%-44s %s" % (b, sha[:10]))
             return 0
         if cmd == "clone":
-            res = clone_repo(mirror, a.dest, branch=a.branch, remote=a.remote)
+            res = clone_repo(mirror, a.dest, branch=a.branch, remote=a.remote, depth=a.depth)
             print("cloned %s (%s) into %s via %s" % (res["branch"], res["sha"][:10], res["dst"], res["via"]))
             return 0
         if cmd == "fetch":

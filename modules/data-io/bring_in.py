@@ -634,26 +634,48 @@ def record_delivery(mapping_path, source, stream, rec, learned_at):
     digest = source_digest(source)
     row = {"stream": stream.name, "source": src, "digest": digest, "replay": "file" if digest else "unavailable",
            "columns": "|".join(c["name"] for c in stream.columns), "batch": rec.get("batch") or "", "learned_at": learned_at}
-    have = read_deliveries(mapping_path)
+    fields, have = _delivery_table(mapping_path)
     if any((d["stream"], d["source"], d["digest"]) == (row["stream"], row["source"], row["digest"]) and d["digest"] for d in have):
         return
     new = not os.path.exists(path) or os.path.getsize(path) == 0
+    needs_separator = not new and ioc.needs_newline(path)
     with open(path, "a", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=DELIVERY_FIELDS, lineterminator="\n")
+        if needs_separator:
+            f.write("\n")
+        w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
         if new:
             w.writeheader()
         w.writerow(row)
 
 
 def read_deliveries(mapping_path):
+    return _delivery_table(mapping_path)[1]
+
+
+def _delivery_table(mapping_path):
     path = deliveries_path(mapping_path)
     if not os.path.exists(path):
-        return []
-    with open(path, newline="", encoding="utf-8") as f:
-        rd = csv.DictReader(f)
-        if rd.fieldnames is not None and not set(DELIVERY_FIELDS).issubset(rd.fieldnames):
-            raise ioc.IORefused("%s has invalid header %s" % (path, rd.fieldnames))
-        return list(rd)
+        return DELIVERY_FIELDS, []
+    try:
+        with open(path, newline="", encoding="utf-8") as f:
+            return _delivery_rows(path, f)
+    except (csv.Error, UnicodeError) as exc:
+        raise ioc.IORefused("%s has invalid delivery CSV: %s" % (path, exc)) from exc
+
+
+def _delivery_rows(path, f):
+    rd = csv.DictReader(f, strict=True)
+    if rd.fieldnames is not None and not set(DELIVERY_FIELDS).issubset(rd.fieldnames):
+        raise ioc.IORefused("%s has invalid header %s" % (path, rd.fieldnames))
+    fields = rd.fieldnames or DELIVERY_FIELDS
+    if len(set(fields)) != len(fields):
+        raise ioc.IORefused("%s has duplicate delivery columns" % path)
+    rows = []
+    for row in rd:
+        if None in row or None in row.values():
+            raise ioc.IORefused("%s has a malformed delivery at line %d" % (path, rd.line_num))
+        rows.append(row)
+    return fields, rows
 
 
 def _open_recorded(d):

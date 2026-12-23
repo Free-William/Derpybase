@@ -381,6 +381,15 @@ def read_mapping(path):
     return latest
 
 
+def needs_newline(path):
+    """True when an existing non-empty file doesn't end with a line boundary."""
+    if not os.path.exists(path) or os.path.getsize(path) == 0:
+        return False
+    with open(path, "rb") as f:
+        f.seek(-1, os.SEEK_END)
+        return f.read(1) not in (b"\n", b"\r")
+
+
 def append_mapping(path, rows):
     if not rows and os.path.exists(path):
         return
@@ -398,7 +407,10 @@ def append_mapping(path, rows):
                 w.writerow({k2: r.get(k2, "") for k2 in MAPPING_FIELDS})
         return
     new = not os.path.exists(path) or os.path.getsize(path) == 0
+    needs_separator = not new and needs_newline(path)
     with open(path, "a", newline="", encoding="utf-8") as f:
+        if needs_separator:
+            f.write("\n")
         w = csv.DictWriter(f, fieldnames=MAPPING_FIELDS, lineterminator="\n")
         if new:
             w.writeheader()

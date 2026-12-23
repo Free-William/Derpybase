@@ -1547,6 +1547,92 @@ class BringIn(Base):
         with self.assertRaisesRegex(ioc.IORefused, "marks multiple properties as x-derpybase-entity-id"):
             readers.open_source("singer:" + bad_sg)
 
+    def test_delivery_append_respects_existing_heading_and_row_boundaries(self):
+        src = write(os.path.join(self.tmp, "fills.csv"), "id,amt\n1,10\n")
+        stream = readers.open_source(src)[1][0]
+        mp = os.path.join(self.tmp, "mapping.csv")
+        path = bring_in.deliveries_path(mp)
+        header = ",".join(bring_in.DELIVERY_FIELDS)
+
+        def append():
+            bring_in.record_delivery(mp, src, stream, {"batch": "b1"}, ioc.NOW)
+
+        for label, text, expected_rows in [
+                ("header_no_eol", header, 1),
+                ("reordered_and_extra", "note," + header.replace("stream,source", "source,stream") + "\n", 1),
+                ("crlf_header", header + "\r\n", 1),
+                ("cr_only_header", header + "\r", 1),
+                ("row_no_eol", header + "\nold,file,d,file,id,b0,then", 2),
+                ("utf8_row_no_eol", header + "\nold,file,d,file,id,b0,caf\u00e9", 2)]:
+            with self.subTest(valid=label):
+                with open(path, "wb") as f:
+                    f.write(text.encode("utf-8"))
+                append()
+                append()
+                rows = bring_in.read_deliveries(mp)
+                self.assertEqual(len(rows), expected_rows)
+                self.assertEqual((rows[-1]["stream"], rows[-1]["source"], rows[-1]["digest"], rows[-1]["batch"]),
+                                 ("fills", os.path.abspath(src), bring_in.source_digest(src), "b1"))
+
+        for label, raw in [
+                ("duplicate_column", (header + ",stream\n").encode("utf-8")),
+                ("short_row", (header + "\nfills,x").encode("utf-8")),
+                ("open_quote", (header + '\n"fills,x\n').encode("utf-8")),
+                ("open_quote_full_width", (header + '\nfills,s,d,file,id,b0,"open\n').encode("utf-8")),
+                ("bad_mid_quote", (header + '\nfills,"bad"quote,d,file,id,b0,now\n').encode("utf-8")),
+                ("open_quote_header", ('"' + header + "\n").encode("utf-8")),
+                ("surplus_field", (header + "\na,b,c,d,e,f,g,h").encode("utf-8")),
+                ("only_newline", b"\n"),
+                ("invalid_utf8", b"\xff\xfe\n")]:
+            with self.subTest(malformed=label):
+                with open(path, "wb") as f:
+                    f.write(raw)
+                with self.assertRaises(ioc.IORefused):
+                    bring_in.read_deliveries(mp)
+                with self.assertRaises(ioc.IORefused):
+                    append()
+                with open(path, "rb") as f:
+                    self.assertEqual(f.read(), raw)
+
+        # Full load() against malformed delivery history reports the committed batch on every attempt
+        # and leaves deliveries.csv byte-identical.
+        for label, raw in [
+                ("duplicate", (header + ",stream\n").encode("utf-8")),
+                ("short", (header + "\nfills,x").encode("utf-8")),
+                ("open_quote", (header + '\n"fills,x\n').encode("utf-8"))]:
+            with self.subTest(load_malformed=label):
+                d = os.path.join(self.tmp, "malformed-" + label)
+                os.makedirs(d)
+                d_mp = os.path.join(d, "mapping.csv")
+                d_sp = os.path.join(d, "store.db")
+                d_log = bring_in.deliveries_path(d_mp)
+                ioc.append_mapping(d_mp, bring_in.plan(readers.open_source(src)[1]))
+                bring_in.approve(d_mp, "fills.id", role="key")
+                bring_in.approve(d_mp, "fills.amt", type="decimal", meaning="Amount")
+                with open(d_log, "wb") as f:
+                    f.write(raw)
+                for _ in range(2):
+                    with self.assertRaisesRegex(ioc.IORefused, "already committed: fills \\(batch in:fills:"):
+                        bring_in.load(src, d_mp, d_sp, out_dir=d)
+                with open(d_log, "rb") as f:
+                    self.assertEqual(f.read(), raw)
+
+        # append_mapping also inserts a missing line boundary on standard mapping.csv files without trailing EOL.
+        mhdr = ",".join(ioc.MAPPING_FIELDS)
+        mp_noeol = os.path.join(self.tmp, "mapping_noeol.csv")
+        with open(mp_noeol, "wb") as f:
+            f.write(mhdr.encode("utf-8"))
+        ioc.append_mapping(mp_noeol, bring_in.plan(readers.open_source(src)[1]))
+        self.assertEqual(sorted(ioc.read_mapping(mp_noeol)), [("fills", "amt"), ("fills", "id")])
+        with open(mp_noeol, "rb") as f:
+            trimmed = f.read().rstrip(b"\r\n")
+        with open(mp_noeol, "wb") as f:
+            f.write(trimmed)
+        bring_in.approve(mp_noeol, "fills.id", role="key")
+        got = ioc.read_mapping(mp_noeol)
+        self.assertEqual(got[("fills", "id")]["status"], "approved")
+        self.assertEqual(got[("fills", "amt")]["requires_entity_id"], "")
+
     def test_multistream_load_prevalidates_and_reports_partial_commit(self):
         # 1. Pre-flight refusal on a later stream (reserved kind, blank key, or cross-stream term type conflict)
         #    commits nothing from earlier streams, records no deliveries, and writes no receipts.

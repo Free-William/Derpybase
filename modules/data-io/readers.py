@@ -559,22 +559,35 @@ def read_airbyte(spec):
     catalog_path = (urllib.parse.parse_qs(u.query).get("catalog") or [None])[0]
     streams = {}
     paths = {}
+    namespaces = {}
+
+    def check_namespace(name, obj, where):
+        # Stream and downstream mapping keys carry only a name. Never combine two source identities.
+        ns = obj.get("namespace")
+        prior = namespaces.setdefault(name, ns)
+        if prior != ns:
+            raise IORefused("%s: Airbyte stream %r has conflicting namespaces %r and %r; import separately"
+                            % (where, name, prior, ns))
+
     if catalog_path:
         with open(catalog_path, encoding="utf-8") as f:
             cat = json.load(f, object_pairs_hook=_no_dup_pairs(catalog_path))
         cat = cat.get("catalog", cat)
         for s in cat.get("streams", []):
             s = s.get("stream", s)          # configured catalogs wrap each stream
+            check_namespace(s["name"], s, catalog_path)
             streams[s["name"]] = s
     rows, order = {}, []
     for line, m in _messages(path):
         t = m.get("type")
         if t == "CATALOG":
             for s in m["catalog"]["streams"]:
+                check_namespace(s["name"], s, "%s line %d" % (path or "stdin", line))
                 streams[s["name"]] = s
         elif t == "RECORD":
             rec = m["record"]
             name = rec["stream"]
+            check_namespace(name, rec, "%s line %d" % (path or "stdin", line))
             if name not in order:
                 order.append(name)
             rows.setdefault(name, []).append(_flat(rec["data"], "%s line %d" % (path or "stdin", line), _seen=paths.setdefault(name, {})))

@@ -212,6 +212,85 @@ class Readers(Base):
         with self.assertRaises(ioc.IORefused):
             readers.read_airbyte(bad)
 
+    def test_airbyte_namespace_is_part_of_stream_identity(self):
+        def obj(ns, name="orders", schema=False):
+            if schema:
+                x = {"name": name, "source_defined_primary_key": [["id"]],
+                     "json_schema": {"properties": {"id": {"type": "integer"}}}}
+            else:
+                x = {"stream": name, "data": {"id": 7}}
+            if ns != "-":
+                x["namespace"] = ns
+            return x
+
+        path = os.path.join(self.tmp, "orders.jsonl")
+        side = os.path.join(self.tmp, "catalog.json")
+        # Full 35-case matrix across records, inline, sidecar, configured, and late catalogs
+        for mode in ("records", "inline", "sidecar", "configured", "late"):
+            for a, b, name in (
+                ("east", "west", "orders"),
+                ("west", "east", "orders"),
+                ("east", "-", "orders"),
+                ("-", "west", "orders"),
+                ("east", "east", "orders"),
+                ("-", None, "orders"),
+                ("east", "west", "sales"),
+            ):
+                recs = [{"type": "RECORD", "record": obj(a)}]
+                if mode == "records":
+                    recs.append({"type": "RECORD", "record": obj(b, name)})
+                else:
+                    cat = {"streams": [obj(b, name, schema=True)]}
+                    msg = {"type": "CATALOG", "catalog": cat}
+                    if mode == "inline":
+                        recs.insert(0, msg)
+                    elif mode == "late":
+                        recs.append(msg)
+                    else:
+                        if mode == "configured":
+                            cat = {"streams": [{"stream": cat["streams"][0]}]}
+                        write(side, json.dumps(cat))
+                write(path, "".join(json.dumps(r) + "\n" for r in recs))
+                spec = "airbyte:" + path + ("?catalog=" + side if mode in ("configured", "sidecar") else "")
+                should_refuse = name == "orders" and a != b and (a, b) != ("-", None)
+                if should_refuse:
+                    with self.assertRaisesRegex(ioc.IORefused, "conflicting namespaces", msg=(mode, a, b, name)):
+                        readers.open_typed(spec)
+                else:
+                    _u, streams, holds = readers.open_typed(spec)
+                    self.assertEqual(holds, [], (mode, a, b, name))
+                    if mode == "records" and name == "orders":
+                        self.assertEqual([(s.name, s.key, s.rows) for s in streams],
+                                         [("orders", [], [{"id": 7}, {"id": 7}])], (mode, a, b, name))
+                    elif mode == "records":
+                        self.assertEqual([(s.name, s.key, s.rows) for s in streams],
+                                         [("orders", [], [{"id": 7}]), (name, [], [{"id": 7}])], (mode, a, b, name))
+                    else:
+                        want_key = ["id"] if name == "orders" else []
+                        self.assertEqual([(s.name, s.key, s.rows) for s in streams],
+                                         [("orders", want_key, [{"id": 7}])], (mode, a, b, name))
+
+        # Conflicting duplicate stream names inside a single external or inline catalog are also refused
+        dup_cat = {"streams": [obj("east", "orders", schema=True), obj("west", "orders", schema=True)]}
+        write(side, json.dumps(dup_cat))
+        write(path, json.dumps({"type": "RECORD", "record": obj("east")}) + "\n")
+        with self.assertRaisesRegex(ioc.IORefused, "conflicting namespaces"):
+            readers.read_airbyte(path + "?catalog=" + side)
+        write(path, json.dumps({"type": "CATALOG", "catalog": dup_cat}) + "\n"
+              + json.dumps({"type": "RECORD", "record": obj("east")}) + "\n")
+        with self.assertRaisesRegex(ioc.IORefused, "conflicting namespaces"):
+            readers.read_airbyte(path)
+
+        # Empty-string namespace conflicts with omitted/null, but agrees with itself
+        write(path, json.dumps({"type": "RECORD", "record": obj("")}) + "\n"
+              + json.dumps({"type": "RECORD", "record": obj("-")}) + "\n")
+        with self.assertRaisesRegex(ioc.IORefused, "conflicting namespaces"):
+            readers.read_airbyte(path)
+        write(path, json.dumps({"type": "RECORD", "record": obj("")}) + "\n"
+              + json.dumps({"type": "RECORD", "record": obj("")}) + "\n")
+        stream, = readers.read_airbyte(path)
+        self.assertEqual(len(stream.rows), 2)
+
     def test_database_read_leaves_the_file_unchanged(self):
         db = os.path.join(self.tmp, "w.db")
         con = sqlite3.connect(db)

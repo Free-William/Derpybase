@@ -23,6 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import render  # noqa: E402
 import score  # noqa: E402
+import reality_plant  # noqa: E402
 import sim  # noqa: E402
 
 
@@ -50,16 +51,26 @@ def main(argv=None):
     w = sim.World(active_target=a.active)
     print("simulating %d active members a month, %s to %s" % (w.active_target, s["first_month"], s["last_month"]))
     w.simulate()
-    keep = None
-    if not a.full:
-        rng = random.Random(int(s["seed"]) + 3)
-        ids = [m["mid"] for m in w.members]
-        keep = set(rng.sample(ids, min(len(ids), int(s["sample_members"]))))
+    rng = random.Random(int(s["seed"]) + 3)
+    ids = [m["mid"] for m in w.members]
+    sample = set(rng.sample(ids, min(len(ids), int(s["sample_members"]))))
+    keep = None if a.full else sample
+    # reality busters B50-B54: planted on sample robots (so both builds carry the same cases), kept out of w.claims
+    cases = reality_plant.plant(w, sample)
+    print("planted %d reality cases (%d claims)" % (len(cases), len(w.reality)))
     print("scoring (analytic and risk tables)")
     hcc = score.HCC(score.Meta(a.meta))
     an = score.build(w, a.meta)
+    # the answer key's truth includes the planted claims: score again with them (the renderer keeps the first scoring,
+    # so feeds built from it, such as care management, don't move)
+    base_claims, base_stays = w.claims, w.stays
+    w.claims = sorted(base_claims + w.reality, key=lambda c: (c["from"], c["cid"]))
+    w.stays = base_stays + w.reality_stays
+    an_key = score.build(w, a.meta)
+    w.claims, w.stays = base_claims, base_stays
     if keep is not None:
         an = {k: [r for r in v if r.get("member_id") in keep] for k, v in an.items()}
+        an_key = {k: [r for r in v if r.get("member_id") in keep] for k, v in an_key.items()}
     print("rendering staging files")
     rd = render.Render(w, an, hcc, a.out, keep=keep)
     manifest = rd.run()
@@ -99,7 +110,7 @@ def main(argv=None):
         {"clinician_id": c["clin_id"], "true_npi": c["npi"], "npi_as_sent": rd.clin_npi(c), "first_name": c["first"],
          "last_name": c["last"], "credential": c["cred"], "specialty_code": c["spec_code"], "role": c["role"],
          "group_facility_id": c["group"]} for c in w.clinicians])
-    cl = [c for c in w.claims if keep is None or c["mid"] in keep]
+    cl = [c for c in w.claims + w.reality if keep is None or c["mid"] in keep]
     write_gz(os.path.join(ak, "claims.csv.gz"), [
         {"claim_id": c["cid"], "member_id": c["mid"], "type": c["type"], "facility_id": c["fac"] or c.get("fac_ref") or "",
          "clinician_id": c.get("clin") or "", "from": iso(c["from"]), "thru": iso(c["thru"]),
@@ -112,8 +123,10 @@ def main(argv=None):
         {"stay_id": x["stay_id"], "member_id": x["mid"], "kind": x["kind"], "facility_id": x["fac"],
          "from": iso(x["from"]), "thru": iso(x["thru"]), "end_status": x["status"], "part": x["part"],
          "parts": x["parts"], "claim_id": x["cid"], "reason": x["reason"]}
-        for x in w.stays if keep is None or x["mid"] in keep])
-    for k, rows in an.items():
+        for x in w.stays + w.reality_stays if keep is None or x["mid"] in keep])
+    write_gz(os.path.join(ak, "reality_planted.csv.gz"), w.reality_cases,
+             ["scenario", "buster", "member_id", "claims", "first_day", "last_day", "label"])
+    for k, rows in an_key.items():
         write_gz(os.path.join(ak, k + ".csv.gz"), rows)
     write_gz(os.path.join(ak, "score_notes.csv.gz"), [{"topic": t, "note": n} for t, n in score.NOTES])
     write_gz(os.path.join(ak, "busters_planted.csv.gz"), rd.ledger)

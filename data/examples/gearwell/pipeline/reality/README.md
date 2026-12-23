@@ -1,0 +1,112 @@
+# Reality checks: contradictions the load can't see
+
+Some records are each fine on their own and impossible together. A robot's left arm is taken off in January, and in
+February a hospital bills surgery on the left hand. Each claim passes every gate: valid codes, valid dates, a real
+member. The contradiction only shows when the two are read side by side, months and files apart, with some
+knowledge of what a hand is part of. That is analytic context, so it runs after the load, as its own stage.
+
+**Nothing is deleted or changed.** A check writes a flag beside the data. Each flag can be walked back step by step
+to the file and line each piece of evidence came from, and each possible fix says what else it would move.
+
+## What runs
+
+The `reality` stage (order 9 in [../stages.csv](../stages.csv)) runs after the last drop and on `run.py --finish`.
+Everything it does is rows in [rows/](rows/):
+
+| Rows | What they say |
+|---|---|
+| [rules.csv](rows/rules.csv) | the seven checks, R01-R07: label, impossible or a question, what each reads, **why the load can't catch it**, plain words and the SQL |
+| [parts.csv](rows/parts.csv) | 17 body parts and what each is part of (hand is part of forearm is part of arm), and the sex a part is usually found in |
+| [bodymap.csv](rows/bodymap.csv) | which ICD-10-CM / ICD-10-PCS code prefixes take a part away (amputation, acquired absence, removal) or need it (surgery on it) |
+| [ages.csv](rows/ages.csv) | codes that belong in an age band (Z38 liveborn is impossible on an adult; P perinatal codes are a question) |
+| [prep.csv](rows/prep.csv) | the working tables the checks read: current claims with their member, body-part evidence, age-band evidence |
+| [frames.csv](rows/frames.csv) | the 13 steps of a trace, from the raw file line to the flag and the numbers around it |
+| [fixes.csv](rows/fixes.csv) | for each check, the fixes an analyst might try, and a query for what each would change (this flag, or every flag like it) |
+| [export.csv](rows/export.csv), [suite_datasets.csv](rows/suite_datasets.csv), [suite.csv](rows/suite.csv) | the export's tables and its semantic datasets with labels, units and sources |
+
+| Check | Kind | Example |
+|---|---|---|
+| R01 a part used after it was taken away | impossible | surgery on the left hand a month after the left arm was amputated |
+| R02 a part the recorded sex doesn't usually have | question | a hysterectomy on a robot every roster file records as male: a person decides, never a verdict |
+| R03 care after death | impossible | a doctor's claim running past the earliest death date anyone sent |
+| R04 discharged as expired, then seen again | impossible | a hospital claim with discharge status 20 and later care |
+| R05 in the office while in a hospital bed | impossible | an in-person office visit (place of service 11) inside a merged inpatient stay |
+| R06 a code outside its age band | impossible / question | a newborn code on a 60-year-old |
+| R07 the plan paid while the robot wasn't enrolled | question | a Medicaid payment in a month the newest roster gives no coverage |
+
+**Flags.** `r_flag` holds one row per flag. Its id is the rule plus the first 10 hex digits of
+sha256(rule, robot, first claim, second claim), so it is the same on every run. Status is `open`, `evidence changed`
+(a claim was cancelled or a death date corrected; the flag stays) or `answered`. `r_flag_log` records every change.
+
+## Planted cases
+
+Gearwell plants contradictions on purpose (busters B50-B54 in [../../spec/busters.csv](../../spec/busters.csv),
+scenarios in [reality_scenarios.csv](../../spec/reality_scenarios.csv) and their claims in
+[reality_events.csv](../../spec/reality_events.csv)): two lost arms and one lost leg followed by surgery below them,
+two appendixes and one gallbladder removed twice, two office visits inside long stays, two newborn codes on adults,
+and two sex-specific procedures framed as questions. They use their own random stream and are written after every
+other claim, so every other row of every file stays byte-identical. Where each went is in
+`answer_key/reality_planted.csv.gz`. On a 400-robot sample all 12 cases are caught (13 flags).
+
+The checks also find what nobody planted: about 90 office visits inside hospital stays come from the generator
+itself. They stay as findings.
+
+## Run it
+
+```bash
+python reality.py check [--meta META]            # rows refer to each other; with META every code prefix is real ICD-10
+python reality.py run --work WORK                # rerun the checks on a saved load (run.py does this for you)
+python reality.py trace --work WORK --answer ANSWER_KEY --per-rule 10   # reality.json: every flag, traces for 10 per check + every planted one
+python build_page.py                             # reality.html, the viewer
+python export.py write --work WORK --answer ANSWER_KEY --out OUT [--formats csv,sqlite,jsonl,xlsx,parquet]
+python export.py open OUT/gearwell-reality.dsx   # check every part against its checksum
+python test_reality.py                           # a hand-made load: each check fires, ids hold, evidence changes, the extract round-trips
+```
+
+Standard library only, except xlsx and parquet (openpyxl and pyarrow, skipped with a note when missing).
+
+## The viewer
+
+[reality.html](reality.html) (committed from a 400-robot sample). The overview shows every flag on a timeline, planted
+ones starred, with the list and search on the right. Pick a flag and the trace opens:
+
+- the robot's body, the taken-away part dashed and the needed part pulsing;
+- 90 days either side on a timeline;
+- two lanes, one per piece of evidence, flowing from file and line through the gate, conform and the member
+  lookup to the flag; click a step for its rows and its SQL;
+- on the right, why the load can't catch it, the check in plain words and SQL, and the fix cards: what each fix
+  would change for this flag, and for every flag like it.
+
+Two looks (Ledger and Night shift, `L`), sound off by default (`S`, remembered), reduced motion respected, `Esc` and the
+arrow keys move between flags, `\` folds the panel. Download gives the flags as CSV, or one trace as JSON and CSV.
+
+## Export
+
+`export.py write` sends out 17 tables (members, member months, claims, every claim version, lineage to file and
+line, diagnoses, procedures, stays, cost, risk, holds, flags, the flag log, and the knowledge rows) through
+`modules/data-io`'s writers, each read back and compared: CSV, SQLite, JSON lines, Excel and Parquet. It also writes
+the semantic layer's datasets (`gw-reality-flags`, `gw-claims-flagged`) with every field's label, unit, meaning and
+source column, and packs all of it into one Studio extract.
+
+## The Studio extract (.dsx)
+
+A `.dsx` file is a zip whose entries are **stored, not compressed**, with fixed timestamps (2026-01-01), so the same
+data always gives the same bytes and a browser can read it without a zip library. Studio opens it with
+**File > Open your own data…** (Ctrl+O), or drop it anywhere on the page; any zip reader opens it too.
+
+| Entry | What it holds |
+|---|---|
+| `extract.json` | first entry. `format` "derpybase-studio-extract", `version` "1", `title`, `synthetic`, `about`, `licence`, `datasets`, and `parts`: every other entry with its `bytes`, `sha256` and, for CSV, `rows` |
+| `semantic/rows/datasets.csv` | the dataset rows Studio's suite reads: id, title, blurb, grain, licence, credit, source_url, best_for, file, kind, holds |
+| `semantic/rows/fields.csv` | one row per field: dataset, field, kind (time, dimension, label, measure), label, unit, about, source_field, synthetic, agg |
+| `semantic/data/*.csv` | each dataset's rows |
+| `tables/*.csv` (+ `.csv-metadata.json`) | the plain tables, with CSVW column types |
+| `lineage/reality.json` | every flag and the step-by-step traces |
+| `rows/*.csv` | the rules, body parts and fixes the flags came from |
+
+A reader must refuse the file if any entry is missing, extra, the wrong size or fails its checksum. Studio checks every
+part with the browser's SHA-256 before it shows anything, then uses the extract's own kinds, labels, units and sources
+instead of guessing them.
+
+Everything in Gearwell is invented; its members are robots. [How we make synthetic data to stress our
+process](../../../../../docs/33-how-we-make-synthetic-data.md).

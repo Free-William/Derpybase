@@ -1,0 +1,44 @@
+system,prefix,part,effect,label,source
+px,0X6F0Z,l_forearm,removes,amputation of the left arm below the elbow,ICD-10-PCS 0X6F (detachment at left lower arm)
+px,0X6F0Z,l_forearm,needs,amputation of the left arm below the elbow,a part has to be there to be removed
+px,0X6D0Z,r_forearm,removes,amputation of the right arm below the elbow,ICD-10-PCS 0X6D
+px,0X6D0Z,r_forearm,needs,amputation of the right arm below the elbow,
+px,0X690Z,l_arm,removes,amputation of the left upper arm,ICD-10-PCS 0X69
+px,0X680Z,r_arm,removes,amputation of the right upper arm,ICD-10-PCS 0X68
+px,0X6K0Z0,l_hand,removes,complete amputation of the left hand,ICD-10-PCS 0X6K
+px,0X6J0Z0,r_hand,removes,complete amputation of the right hand,ICD-10-PCS 0X6J
+px,0Y6J0Z,l_lowerleg,removes,amputation of the left leg below the knee,ICD-10-PCS 0Y6J (detachment at left lower leg)
+px,0Y6J0Z,l_lowerleg,needs,amputation of the left leg below the knee,
+px,0Y6H0Z,r_lowerleg,removes,amputation of the right leg below the knee,ICD-10-PCS 0Y6H
+px,0Y6H0Z,r_lowerleg,needs,amputation of the right leg below the knee,
+px,0Y6D0Z,l_leg,removes,amputation of the left upper leg,ICD-10-PCS 0Y6D
+px,0Y6C0Z,r_leg,removes,amputation of the right upper leg,ICD-10-PCS 0Y6C
+dx,S58112,l_forearm,removes,traumatic amputation of the left arm between elbow and wrist,ICD-10-CM S58.112
+dx,S58111,r_forearm,removes,traumatic amputation of the right arm between elbow and wrist,ICD-10-CM S58.111
+dx,Z89212,l_forearm,removes,"status: left arm absent below the elbow",ICD-10-CM Z89.212 (acquired absence)
+dx,Z89211,r_forearm,removes,"status: right arm absent below the elbow",ICD-10-CM Z89.211
+dx,Z89222,l_arm,removes,"status: left arm absent above the elbow",ICD-10-CM Z89.222
+dx,Z89221,r_arm,removes,"status: right arm absent above the elbow",ICD-10-CM Z89.221
+dx,Z89512,l_lowerleg,removes,"status: left leg absent below the knee",ICD-10-CM Z89.512
+dx,Z89511,r_lowerleg,removes,"status: right leg absent below the knee",ICD-10-CM Z89.511
+dx,Z89612,l_leg,removes,"status: left leg absent above the knee",ICD-10-CM Z89.612
+dx,Z89611,r_leg,removes,"status: right leg absent above the knee",ICD-10-CM Z89.611
+dx,S6292,l_hand,needs,fracture of the left hand,ICD-10-CM S62.92
+dx,S6291,r_hand,needs,fracture of the right hand,ICD-10-CM S62.91
+dx,S92902,l_foot,needs,fracture of the left foot,ICD-10-CM S92.902
+dx,S92901,r_foot,needs,fracture of the right foot,ICD-10-CM S92.901
+px,0PSN,l_hand,needs,repair of a left wrist bone,ICD-10-PCS 0PSN (reposition left carpal)
+px,0PSQ,l_hand,needs,repair of a left hand bone,ICD-10-PCS 0PSQ (reposition left metacarpal)
+px,0PSM,r_hand,needs,repair of a right wrist bone,ICD-10-PCS 0PSM (reposition right carpal)
+px,0PSP,r_hand,needs,repair of a right hand bone,ICD-10-PCS 0PSP (reposition right metacarpal)
+px,0QSP,l_foot,needs,repair of a left foot bone,ICD-10-PCS 0QSP (reposition left metatarsal)
+px,0QSN,r_foot,needs,repair of a right foot bone,ICD-10-PCS 0QSN (reposition right metatarsal)
+px,0DTJ,appendix,removes,appendectomy,ICD-10-PCS 0DTJ (resection of appendix)
+px,0DTJ,appendix,needs,appendectomy,an organ can only come out once
+px,0FT4,gallbladder,removes,gallbladder removal,ICD-10-PCS 0FT4 (resection of gallbladder)
+px,0FT4,gallbladder,needs,gallbladder removal,
+px,0UT9,uterus,removes,hysterectomy,ICD-10-PCS 0UT9 (resection of uterus)
+px,0UT9,uterus,needs,hysterectomy,
+dx,Z90710,uterus,removes,"status: cervix and uterus absent",ICD-10-CM Z90.710
+px,0VT0,prostate,removes,prostate removal,ICD-10-PCS 0VT0 (resection of prostate)
+px,0VT0,prostate,needs,prostate removal,

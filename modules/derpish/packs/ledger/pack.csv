@@ -1,0 +1,6 @@
+key,value
+name,ledger
+version,1
+scope,business/ledger
+needs,business|tables
+says,Order signed postings by unique whole-number sequence, compute running balances in one call, detect recovered overdrafts, and check closing balances.

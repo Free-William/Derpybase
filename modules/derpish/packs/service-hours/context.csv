@@ -1,0 +1,3 @@
+scope,key,kind,value,source
+business/service hours,current hour,number,200,B35 equipment maintenance
+business/service hours,service span,number,50,B35 equipment maintenance

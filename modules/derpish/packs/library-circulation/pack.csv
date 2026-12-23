@@ -1,0 +1,6 @@
+key,value
+name,library-circulation
+version,1
+scope,business/library circulation
+needs,business|tables
+says,Check each loan's scan dates before cutoff so one bad date holds only that loan.

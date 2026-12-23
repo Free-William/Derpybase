@@ -1,0 +1,16 @@
+# Ledger running balances and overdraft checks
+
+Load the `ledger` pack in the `business/ledger` scope.
+
+* **Core-word freeze note:** Built strictly with frozen core words (`whole number field`, `in order of`, `each`, `numbered from`, `first n of`, `add up`, `count`, `count different`, `smallest of`, `largest of`, `less than`, `held when`, `either`, `is`, `not`). Single-pass SQL window compilation for `running balances` and `ever overdrawn` awaits the post-freeze `running total` word (recorded on PR 993); **ordered total** and **closing balance** compile directly to SQLite using overflow-safe, order-preserving `add up`.
+* **Input fields (`posting sequence`, `posting amount`):** Each posting row supplies an exact whole-number `seq` and signed whole-number `amount` (`whole number field`, symmetric signed 64-bit range `-(2^63 - 1)` to `+(2^63 - 1)`). Blank, missing, non-integer, boolean, or floating-point values are held with the field name and value rather than coerced.
+* **Ordered total (`ordered total`) and closing balance (`closing balance`):** Both compile to interpreter, loaded Python, standalone Python, and SQLite (`sql_kind == "table"`). **closing balance** returns `0` on empty input, holds blank/bad/duplicate `seq` (`"duplicate sequence number"`) and unknown amounts, and uses exact base-10^9 limbs in SQLite `add up` so large canceling integer postings never trigger `OperationalError` while genuine 64-bit integer overflow holds cleanly (`add up outside 64-bit integer range`).
+* **Ordered running balances (`running balances`):** Orders postings by unique `seq` and computes every cumulative balance from zero via `numbered from` + `first n of` + `add up` across the interpreter, loaded Python, and standalone generated Python:
+  * Empty input returns `[]`.
+  * Valid shuffled postings (e.g. `seq = -4, 2, 11, 19` with `amount = 30, -20, 30, -50` in any of the 24 insertion orders) return `[30, 10, 40, -10]`.
+  * Blank, non-whole, or duplicate sequences are held (`"duplicate sequence number"`), never silently collapsed.
+  * Unknown/non-whole `amount` holds from that posting onward with the exact field hold reason (preserving earlier known balances before the first bad posting).
+* **Variable-length overdraft detection (`ever overdrawn`):** Starts from zero, checks every ordered running balance via `running balances` + `smallest of` + `less than 0`, treats zero as safe (`0` is not overdrawn), returns `False` on empty input, and holds unknown amounts or ambiguous/duplicate sequences. Catches recovered overdrafts that disappear from the closing balance (e.g. `+1, -2, +1` and four-posting histories such as `+1, -2, +1, 0` and `+1, 0, -2, +1`).
+* **SQLite staging boundary:** Stage raw unvalidated postings in untyped columns (`CREATE TABLE ledger(seq, amount)`) or `STRICT ANY` (`CREATE TABLE ledger(seq ANY, amount ANY) STRICT`) so SQLite does not coerce values on insert before Derpish runs.
+
+Run the replay with `python3 modules/derpish/test_b35_derpish_packs_sql.py` from the repository root.

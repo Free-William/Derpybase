@@ -1,0 +1,4 @@
+program,scope,takes,gives,says,about,source
+meter hour,business/service hours,row,answer,meter hour of {1},Read the meter hour as a whole number from 0 up or hold it.,B35 equipment maintenance
+service verdict,business/service hours,row,answer,service verdict of {1},Read the verdict as 0 or 1 or hold it.,B35 equipment maintenance
+service status,business/service hours,rows,answer,service status for {1},Use newest of for the latest meter hour and require unanimous verdicts at that hour.,B35 equipment maintenance

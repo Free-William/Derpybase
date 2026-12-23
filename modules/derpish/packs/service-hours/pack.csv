@@ -1,0 +1,6 @@
+key,value
+name,service-hours
+version,1
+scope,business/service hours
+needs,business|tables
+says,Find the latest meter reading with newest of and require unanimous verdicts at that hour.

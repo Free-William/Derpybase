@@ -3,7 +3,7 @@
   1. line up: ordered concatenation for lists of rows (b35-batches)
   2. day field: non-raising date field reader with 4-way Python/SQL parity (b35-circulation)
   3. packs/library-circulation: per-loan date isolation, due-before-checkout guard, and chronology across 300 permutations + SQLite scan-due probes
-  4. packs/service-hours: newest of + group/look up/count different across 259 histories + invalid probes
+  4. packs/service-hours: newest of + non-negative meter hour guard + group/look up/count different across 2,955 histories + scalar/adversarial probes
   5. packs/total-carry: final-sum whole-number carry-forward check + paged receipt batches
   6. packs/bi: exact checked-fraction pooled mean (site pooled means) with whole-number input guards
 """
@@ -320,22 +320,56 @@ def test_library_circulation():
 def test_service_hours():
     lang = d.Language(packs=["service-hours"])
     scope = "business/service hours"
+    for name in ("meter hour", "service verdict", "service status"):
+        assert not d.round_trip(lang, name, scope), (name, d.round_trip(lang, name, scope))
+
+    # Scalar meter hour checks across all 3 engines (non-negative whole numbers 0..2^63-1; no signed offsets)
+    meter_fns = engines(lang, "meter hour", scope, "row")
+    max63 = 2 ** 63 - 1
+    neg_hold = d.Held("negative meter hour", "cannot judge")
+    meter_probes = [
+        ({"hour": 0}, 0),
+        ({"hour": 1}, 1),
+        ({"hour": max63}, max63),
+        ({"hour": -1}, neg_hold),
+        ({"hour": -max63}, neg_hold),
+        ({"hour": -max63 - 1}, d.Held(f"hour {-max63 - 1} is not a whole number", "cannot judge")),
+        ({"hour": max63 + 1}, d.Held(f"hour {max63 + 1} is not a whole number", "cannot judge")),
+        ({"hour": None}, d.Held("hour is blank", "missing")),
+        ({}, d.Held("hour is blank", "missing")),
+        ({"hour": "151"}, d.Held("hour '151' is not a whole number", "cannot judge")),
+        ({"hour": "-1"}, d.Held("hour '-1' is not a whole number", "cannot judge")),
+        ({"hour": True}, d.Held("hour True is not a whole number", "cannot judge")),
+        ({"hour": 1.5}, d.Held("hour 1.5 is not a whole number", "cannot judge")),
+        (d.Held("row missing", "missing"), d.Held("row missing", "missing")),
+    ]
+    for row, want in meter_probes:
+        for i, fn in enumerate(meter_fns):
+            got = fn(row)
+            assert norm(got) == norm(want), (row, i, got, want)
+
+    # Exhaustive 2,955-history grid (b35-meter): lengths 0..3 over {-1, 0, 149, 150, 151, 200, 201} x {0, 1}
     fns = engines(lang, "service status", scope, "rows")
 
     def oracle(history):
+        if any(h < 0 for h, _ in history):
+            return neg_hold
         if not history:
             return d.Held("no inspection history", "missing")
         hour = max(h for h, _ in history)
         votes = {v for h, v in history if h == hour}
         if len(votes) > 1:
             return d.Held("conflicting verdicts at latest meter hour", "disagree")
+        if hour > 200:
+            return d.Held("inspection hour exceeds current meter", "cannot judge")
         if votes == {0}:
             return "failed"
         return "overdue" if hour < 150 else "due" if hour == 150 else "current"
 
-    count = 0
+    pool = list(itertools.product([-1, 0, 149, 150, 151, 200, 201], [0, 1]))
+    count = neg_count = nonneg_count = 0
     for length in range(4):
-        for hist in itertools.product(list(itertools.product([149, 150, 151], [0, 1])), repeat=length):
+        for hist in itertools.product(pool, repeat=length):
             rows = [{"hour": h, "pass": v} for h, v in hist]
             want = oracle(hist)
             for i, fn in enumerate(fns):
@@ -345,14 +379,29 @@ def test_service_hours():
                 else:
                     assert norm(got) == norm(want), (hist, i, got, want)
             count += 1
-    assert count == 259, count
+            if any(h < 0 for h, _ in hist):
+                neg_count += 1
+            else:
+                nonneg_count += 1
+    assert count == 2955 and neg_count == 1070 and nonneg_count == 1885, (count, neg_count, nonneg_count)
 
-    # Additional probes: future reading, bad/blank hour, bad/blank latest verdict, obsolete bad verdict ignored
+    # Additional adversarial probes: future reading, conflict over future, negative outer guard, bad/blank hour/verdict
     extra = [
         ("future_reading_pass", [{"hour": 205, "pass": 1}],
          d.Held("inspection hour exceeds current meter", "cannot judge")),
         ("future_reading_fail", [{"hour": 205, "pass": 0}],
          d.Held("inspection hour exceeds current meter", "cannot judge")),
+        ("future_conflict_precedence", [{"hour": 205, "pass": 0}, {"hour": 205, "pass": 1}],
+         d.Held("conflicting verdicts at latest meter hour", "disagree")),
+        ("negative_beside_current_both_orders_1", [{"hour": -1, "pass": 1}, {"hour": 151, "pass": 1}],
+         neg_hold),
+        ("negative_beside_current_both_orders_2", [{"hour": 151, "pass": 1}, {"hour": -1, "pass": 1}],
+         neg_hold),
+        ("negative_outer_over_future_and_conflict",
+         [{"hour": 201, "pass": 0}, {"hour": 201, "pass": 1}, {"hour": -1, "pass": 1}],
+         neg_hold),
+        ("negative_outer_over_bad_verdict", [{"hour": 151, "pass": 9}, {"hour": -1, "pass": 1}],
+         neg_hold),
         ("blank_hour", [{"hour": None, "pass": 1}, {"hour": 151, "pass": 1}],
          d.Held("hour is blank", "missing")),
         ("text_hour", [{"hour": "151", "pass": 1}],
@@ -363,12 +412,17 @@ def test_service_hours():
          d.Held("verdict must be 0 or 1", "cannot judge")),
         ("obsolete_bad_verdict_superseded", [{"hour": 149, "pass": 9}, {"hour": 151, "pass": 1}],
          "current"),
+        ("zero_hour_obsolete_bad_verdict", [{"hour": 0, "pass": 9}, {"hour": 151, "pass": 1}],
+         "current"),
     ]
     for name, rows, want in extra:
         for i, fn in enumerate(fns):
             got = fn(rows)
             assert norm(got) == norm(want), (name, i, got, want)
-    print(f"ok  service-hours passed all {count} histories + {len(extra)} invalid/future probes in 3 engines")
+    print(
+        f"ok  service-hours passed {len(meter_probes)} scalar probes, all {count} histories "
+        f"({neg_count} negative + {nonneg_count} nonnegative), and {len(extra)} adversarial probes in 3 engines"
+    )
 
 
 def test_total_carry_and_batches():

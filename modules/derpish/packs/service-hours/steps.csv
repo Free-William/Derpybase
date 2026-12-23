@@ -1,5 +1,10 @@
 program,scope,step,name,word,args
-meter hour,business/service hours,1,answer,whole number field,"row|""hour"""
+meter hour,business/service hours,1,raw,whole number field,"row|""hour"""
+meter hour,business/service hours,2,known,is,raw|raw
+meter hour,business/service hours,3,negative,less than,raw|0
+meter hour,business/service hours,4,bad,unsure as,"""cannot judge""|""negative meter hour"""
+meter hour,business/service hours,5,checked,either,negative|bad|raw
+meter hour,business/service hours,6,answer,either,known|checked|raw
 service verdict,business/service hours,1,raw,whole number field,"row|""pass"""
 service verdict,business/service hours,2,known,is,raw|raw
 service verdict,business/service hours,3,valid,is between,raw|0|1

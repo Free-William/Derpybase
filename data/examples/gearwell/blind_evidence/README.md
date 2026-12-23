@@ -13,4 +13,4 @@ cp blind_evidence/rules.csv "$D/"
 (cd "$D" && python3 "$OLDPWD/blind_evidence/audit.py" && python3 "$OLDPWD/blind_evidence/compare.py")
 ```
 
-The ledger lists six review targets and one negative control. The trace reader only maps claim IDs beginning with R. Use claim_versions to link the D IDs to current chains before counting hits. CD01 is an intentionally narrow proof of coverage for five diagnosis pairs. CD02 compares fully specified blood groups on different claims for one member and day. Neither rule adjudicates claims.
+The ledger lists six review targets and one negative control. The trace reader only maps claim IDs beginning with R. Use claim_versions to link the D IDs to current chains before counting hits. CD01 is an intentionally narrow proof of coverage for five diagnosis pairs. CD02 compares fully specified blood groups on separate unadjusted originals for one member and day, including originals grouped into one chain. Neither rule adjudicates claims.

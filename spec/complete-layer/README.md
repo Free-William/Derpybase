@@ -50,7 +50,7 @@ The capability test asks for basically any question that can be turned into math
 
 <!-- complete-layer:math:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
-20 kinds of question: 10 built, 10 gaps.
+21 kinds of question: 10 built, 11 gaps.
 
 | | Question kind | Example | Status | How as rows | Known-bad case | Shown by |
 |---|---|---|---|---|---|---|
@@ -74,6 +74,7 @@ The capability test asks for basically any question that can be turned into math
 | M18 | Empty distinct counts | Recorded members with no keys | gap | Count the distinct recorded values even when there are none. Keep sums blank when no amount was observed. | A companion snapshot must not turn zero recorded IDs into NULL. | [`t36_empty_distinct`](../../kernel/test_semantic_layer.py) |
 | C78-4 | Recorded text matching missing labels | group and reselect plan codes | gap | Separate states from recorded values through grouping and filtering. | Literal (held) is data even with zero holds. | [`t78_dimension_states`](../../kernel/test_semantic_layer.py) |
 | C78-1 | Nested averages with a period offset | monthly mean of form totals | gap | Refuse by name until both periods are independently grouped and joined. | February 50 must never silently omit January 20. | [`t78_nested_offset`](../../kernel/test_semantic_layer.py) |
+| M-C78-F4 | Composing M9 nested aggregates with M6 running or moving windows | running total of average per-form paid by month | gap | Refuse nested + window at Q8 nested until outer post-nesting windowing is built, never forward window into the inner grain | Forwarding window into inner plan() averages per-form running totals and drops gap-month forms from the denominator ([20, 70, 75] instead of refusing or outer [20, 60, 95]) | [`t36_c78_f4_nested_window`](../../kernel/test_semantic_layer.py) |
 <!-- complete-layer:math:end -->
 
 ## Every architecture, and how far it's built

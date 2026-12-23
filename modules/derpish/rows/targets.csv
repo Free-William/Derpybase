@@ -1,5 +1,5 @@
 word,lang,template,shape,note
-field,python,"({1} if isinstance({1}, Held) else {1}[{2}])",,Python: a held row passes through as the interpreter does (B35)
+field,python,"_field({1}, {2})",,Python: a held row passes through as the interpreter does (B35)
 read date,python,"read_date({1}, {2})",,
 day before,python,day_before({1}),,Python: a missing day or the first day holds
 later of,python,"___held2(max, 'later of')(None, {1}, {2})",,Python: preserve the first missing or held side
@@ -56,6 +56,7 @@ minus,sql,(CASE WHEN typeof({1}) = 'integer' AND typeof({2}) = 'integer' AND abs
 times,sql,(CASE WHEN typeof({1}) = 'integer' AND typeof({2}) = 'integer' AND abs(CAST({1} AS REAL) * {2}) >= 9.2e18 THEN NULL ELSE ({1} * {2}) END),,"SQL: NULL (held) when whole numbers would pass 64 bits, where SQLite turns them into inexact decimals (C55 numbers, codex/beast)"
 smaller of,sql,"MIN({1}, {2})",,
 at least,sql,({1} >= {2}),,
+ending of,sql reason,"(CASE WHEN {2} GLOB ('*[^' || char(1) || '-' || char(127) || ']*') THEN 'needs Unicode case folding' END)",,SQLite lower only handles ASCII. Check the ending alone.
 ending of,sql,"(CASE WHEN INSTR({1}, '.') = 0 THEN '' ELSE LOWER(REPLACE({1}, RTRIM({1}, REPLACE({1}, '.', '')), '')) END)",,
 month of,sql,"SUBSTR({1}, 1, 7)",,
 year of,sql,"SUBSTR({1}, 1, 4)",,

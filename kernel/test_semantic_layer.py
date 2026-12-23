@@ -701,6 +701,27 @@ def t30_request_snapshot():
     result["request"]["measures"].clear()
     check("editing the answer leaves the next query intact", req["measures"] == ["paid_amount"])
 
+    def runs():
+        return conn.execute("SELECT COUNT(DISTINCT run_id) FROM receipts").fetchone()[0]
+
+    before = runs()
+    years = (str(y) for y in (2024, 2025))
+    refused = sl.plan(conn, {"measures": ["paid_amount"],
+                             "filters": {"service_year": {"op": "in", "value": years}}})
+    check("a generator operand still gets a refusal and receipt",
+          refused["status"] == "refused: invalid answer filter" and runs() == before + 1)
+    req = {"measures": ["paid_amount"], "filters": {"service_year": "2024"},
+           "caller_ctx": {"connection": conn, "tags": ["original"]}}
+    before = runs()
+    answer = sl.plan(conn, req)
+    req["filters"]["service_year"] = "2030"
+    req["caller_ctx"]["tags"].clear()
+    check("an opaque handle preserves the answer and receipt",
+          answer["status"] == "answered" and runs() == before + 1)
+    check("mutable siblings of an opaque handle still detach",
+          answer["request"]["filters"]["service_year"] == "2024"
+          and answer["request"]["caller_ctx"]["tags"] == ["original"])
+
 
 def t30_m3_filters():
     conn, _ = fresh()

@@ -1,0 +1,17 @@
+key,value
+id,enterprise
+version,0.1.0
+kind,pack
+title,Gearwell monthly close: row-driven pipeline, exception tracker, rights, and PMPM view
+for,"End-to-end monthly close for Gearwell Integrated Care (invented robot health plan) built from rows: manifest verification, 834 roster load, 820 capitation reconciliation, zero-vanish exception tickets in apps/rowapp, modules/rights row+column enforcement, and a semantic-layer PMPM dashboard."
+needs,
+python,
+depends,rights
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,python modules/enterprise/enterprise.py --demo
+tests,python -m unittest modules/enterprise/test_enterprise.py
+status_design,proposed
+status_source,first pass
+status_run,Verified against built-in test fixtures and Gearwell 400-member build

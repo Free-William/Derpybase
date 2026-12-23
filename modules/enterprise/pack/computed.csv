@@ -1,0 +1,6 @@
+kind,name,label,expr
+ticket,target,SLA target (h),"num(get(concat('sla:', priority), 'target_hours'))"
+ticket,open,Open,"iff(status != 'Resolved' and status != 'Closed', 'open', '')"
+ticket,abs_delta,Impact ($),"abs(num(amount_delta))"
+agent,open_tickets,Open tickets,"count_in('assigned_to', 'status', 'New') + count_in('assigned_to', 'status', 'Assigned') + count_in('assigned_to', 'status', 'Held') + count_in('assigned_to', 'status', 'In progress')"
+close_run,ticket_count,Total tickets,"incoming('in_close')"

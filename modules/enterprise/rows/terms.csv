@@ -1,0 +1,18 @@
+attr,meaning,type,allowed,blank_meaning
+ticket.close_month,Gearwell close month YYYY-MM,text,,
+ticket.issue_kind,Category of reconciliation mismatch or feed buster,code,orphan_820|missing_820|rate_cell_mismatch|negative_recoupment|retro_adjustment|bad_amount|late_death_b12|bad_date_b31|bad_id_b42|duplicate_834|missing_rate_cell,
+ticket.member,Robot member display label (masked for contractors),text,,unknown member
+ticket.medicaid_id,Member Medicaid identifier (masked for contractors),text,,missing
+ticket.care_manager,Assigned care manager principal id (e.g. user:cm01),text,,unassigned
+ticket.rate_cell,Rate cell reported on the record,text,,none
+ticket.amount_delta,Capitation dollar impact of the mismatch,decimal,,none
+ticket.status,Workflow state of the exception ticket,code,New|Assigned|In progress|Held|Resolved|Closed,
+ticket.priority,Operational urgency of the exception ticket,code,P1|P2|P3|P4,
+ticket.reason,Plain-language reason the mismatch was held or ticketed,text,,
+ticket.anomaly_id,Unique reconciliation anomaly identifier for zero-vanish accounting,text,,
+close_step.task_kind,Process task kind from rows/steps.csv,text,,
+close_step.step,Step identifier from rows/steps.csv,text,,
+close_step.status,Execution state of the step row,code,waiting|done|failed,
+close_step.done_by,Actor kind executing or owning the step,code,person|tool|agent,
+close_step.detail,Receipt summary or waiting instructions,text,,
+close_step.decided_by,Person who completed a waiting person step,text,,pending

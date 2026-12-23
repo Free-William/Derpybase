@@ -1,0 +1,9 @@
+attr,from,to,requires,message
+status,New,Assigned,assignee != '',assign a care manager or ops owner first
+status,New,Held,reason != '',record the hold reason
+status,Assigned,In progress,,
+status,Held,In progress,assignee != '',assign an owner before resuming a held mismatch
+status,In progress,Resolved,resolution != '' and resolved_at != '',record what fixed the mismatch and when
+status,Resolved,Closed,,
+status,Resolved,In progress,,
+status,Waiting Signoff,Signed Off,resolution != '',record close lead sign-off note

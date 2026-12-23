@@ -1,0 +1,8 @@
+doc,label,subject_kind,id,under,block,kind,filter,rank,limit,text
+close_brief,Gearwell Monthly Close Brief,close_run,,,h1,,,,,{title}
+close_brief,Gearwell Monthly Close Brief,close_run,,,small,,,,,Close month {close_month} · Status: {status} · Semantic receipt: {receipt}
+close_brief,Gearwell Monthly Close Brief,close_run,,,p,,,,,{summary}
+close_brief,Gearwell Monthly Close Brief,close_run,,,h2,,,,,Semantic-layer PMPM by rate cell
+close_brief,Gearwell Monthly Close Brief,close_run,,,li,rate_cell_summary,,num(capitation_paid),,"{name}: {member_months} member-months, ${capitation_paid} capitation, ${pmpm} PMPM (receipt {receipt})"
+close_brief,Gearwell Monthly Close Brief,close_run,,,h2,,,,,Top reconciliation exceptions (zero-vanish ledger)
+close_brief,Gearwell Monthly Close Brief,close_run,,,li,ticket,,abs(num(amount_delta)),15,"[{priority} · {issue_kind}] {anomaly_id} ({care_manager}, {rate_cell}): {reason}"

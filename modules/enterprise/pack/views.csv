@@ -1,0 +1,8 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+queue,Exception queue,board,ticket,status,title|priority|issue_kind|care_manager|rate_cell|amount_delta,status != 'Closed',,wip=In progress:8
+tickets,All exceptions,table,ticket,,anomaly_id|priority|status|issue_kind|member|care_manager|rate_cell|amount_delta|reason,,-abs_delta,
+by_kind,Mismatches by kind,bars,ticket,issue_kind,,,,
+by_cm,Tickets by care manager,bars,ticket,care_manager,,open != '',,
+pmpm,PMPM by rate cell,table,rate_cell_summary,,name|member_months|capitation_paid|pmpm|receipt,,-capitation_paid,
+brief,Monthly close brief,doc,close_run,,,,,doc=close_brief
+sla,Close SLA policy,table,sla,,name|target_hours,,name,

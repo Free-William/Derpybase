@@ -1,0 +1,26 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of entity this is,code,,ticket|close_run|rate_cell_summary|sla|agent,,close lead
+title,Short summary of a ticket or close run,text,,,,reconciliation
+name,Display name of an agent or SLA or rate cell,text,,,,close lead
+status,Workflow state of a ticket or close run,code,,New|Assigned|In progress|Held|Resolved|Closed|Waiting Signoff|Signed Off,,close lead
+priority,Business impact class,code,,P1|P2|P3|P4,,close lead
+issue_kind,Reconciliation mismatch or feed buster class,code,,orphan_820|missing_820|rate_cell_mismatch|negative_recoupment|retro_adjustment|bad_amount|late_death_b12|bad_date_b31|bad_id_b42|duplicate_834|missing_rate_cell,not classified,reconciliation
+member,Robot member label,text,,,unknown member,reconciliation
+medicaid_id,Member Medicaid identifier,text,,,missing,reconciliation
+care_manager,Assigned care manager id,text,,,unassigned,care management
+rate_cell,Rate cell reported on the record,text,,,none,reconciliation
+amount_delta,Capitation dollar impact,decimal,USD,,0,reconciliation
+reason,Plain-language explanation of the mismatch or hold,text,,,,reconciliation
+anomaly_id,Unique anomaly ledger identifier,text,,,,reconciliation
+assignee,Agent or care manager working the ticket,text,,,unassigned,close lead
+opened,When the ticket was opened (ISO timestamp),text,,,,reconciliation
+resolved_at,When the ticket was resolved (ISO timestamp),text,,,not resolved,assignee
+resolution,What fixed the mismatch,text,,,no resolution yet,assignee
+target_hours,Hours allowed under the close SLA,integer,hours,,,close lead
+team,Operational team owning the agent,text,,,,close lead
+close_month,Gearwell close month YYYY-MM,text,,,,close lead
+member_months,Active reconciled member months,integer,member-months,,,semantic layer
+capitation_paid,Total reconciled capitation paid,decimal,USD,,,semantic layer
+pmpm,Semantic-layer stitched PMPM,decimal,USD/MM,,,semantic layer
+receipt,Kernel semantic-layer query receipt id,text,,,,semantic layer
+summary,Executive close narrative line,text,,,,close lead

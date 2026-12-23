@@ -400,7 +400,7 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
     conn.execute("DROP TABLE IF EXISTS sr_" + name)
     conn.execute("CREATE TABLE sr_%s (%s, m_cents INTEGER)" % (name, ", ".join('"%s"' % d for d in dims)))
     conn.executemany("INSERT INTO sr_%s VALUES (%s)" % (name, ",".join("?" * (len(dims) + 1))),
-                     [tuple(r[d] for d in dims) + (int(round(r[measure] * 100)),) for r in res["rows"]])
+                     [tuple(r[d] for d in dims) + (_to_cents(r[measure]) if r[measure] is not None else None,) for r in res["rows"]])
     return rev
 
 
@@ -683,19 +683,32 @@ class _NumericRangeError(ValueError):
     """Raised when a valid numeric aggregate result cannot be represented as a finite float."""
 
 
+def _decimal_ctx(prec=28, max_exp=999999):
+    """Fixed local Decimal context (explicit precision, ROUND_HALF_EVEN, standard traps), immune to caller context."""
+    from decimal import Context, DivisionByZero, InvalidOperation, MAX_EMAX, MIN_EMIN, Overflow, ROUND_HALF_EVEN, localcontext
+    emax = min(MAX_EMAX, max(999999, int(max_exp)))
+    emin = max(MIN_EMIN, -emax)
+    return localcontext(Context(prec=max(28, int(prec)), rounding=ROUND_HALF_EVEN, Emax=emax, Emin=emin,
+                                clamp=0, traps=[InvalidOperation, DivisionByZero, Overflow]))
+
+
 def _percentile_val(values, pct):
     """Continuous linear-interpolated percentile (R-7 / PERCENTILE_CONT) in exact Decimal arithmetic."""
-    from decimal import Decimal, localcontext
+    from decimal import Decimal
     nums = sorted(_parse_decimal(v) for v in values if v is not None)
     if not nums:
         return None
     if len(nums) == 1:
         val = nums[0]
     else:
-        with localcontext() as ctx:
-            ctx.prec = max(28, max(len(x.as_tuple().digits) for x in nums) + 10,
-                           max(abs(x.adjusted()) for x in nums) + 10)
-            pos = (Decimal(str(pct)) / Decimal(100)) * Decimal(len(nums) - 1)
+        p_dec = _parse_decimal(pct)
+        max_adj = max(max(x.adjusted() for x in nums), p_dec.adjusted())
+        min_exp = min(min(x.as_tuple().exponent for x in nums), p_dec.as_tuple().exponent)
+        max_digits = max(max(len(x.as_tuple().digits) for x in nums), len(p_dec.as_tuple().digits))
+        prec = max(40, max_digits + 16, max_adj - min_exp + 16, len(str(len(nums))) + 16)
+        max_exp = max(abs(max_adj), abs(min_exp)) + 20
+        with _decimal_ctx(prec=prec, max_exp=max_exp):
+            pos = (p_dec / Decimal(100)) * Decimal(len(nums) - 1)
             lo = int(pos)
             hi = min(lo + 1, len(nums) - 1)
             frac = pos - lo
@@ -719,18 +732,25 @@ def _parse_decimal(val):
 
 
 def _decimal_add(a, b):
-    """Exact Decimal addition, immune to ambient caller Decimal precision."""
-    from decimal import localcontext
+    """Exact Decimal addition, immune to ambient caller Decimal context."""
     a, b = _parse_decimal(a), _parse_decimal(b)
-    with localcontext() as ctx:
-        ctx.prec = max(a.adjusted(), b.adjusted()) - min(a.as_tuple().exponent, b.as_tuple().exponent) + 2
+    max_adj = max(a.adjusted(), b.adjusted())
+    min_exp = min(a.as_tuple().exponent, b.as_tuple().exponent)
+    with _decimal_ctx(prec=max(28, max_adj - min_exp + 4),
+                      max_exp=max(abs(a.adjusted()), abs(b.adjusted()), abs(min_exp)) + 10):
         return a + b
 
 
 def _exact_number(val):
     """Convert a finite Decimal to one JSON-ready numeric type: exact int for integral values (including > 2^53), float otherwise."""
+    from decimal import ROUND_HALF_EVEN
     d = _parse_decimal(val)
-    if d == d.to_integral_value():
+    if d.as_tuple().exponent >= 0:
+        return int(d)
+    with _decimal_ctx(prec=max(28, len(d.as_tuple().digits) + 4, abs(d.adjusted()) + 4),
+                      max_exp=max(abs(d.adjusted()), abs(d.as_tuple().exponent)) + 10):
+        is_int = (d == d.to_integral_value(rounding=ROUND_HALF_EVEN))
+    if is_int:
         return int(d)
     try:
         num = float(d)
@@ -743,7 +763,7 @@ def _exact_number(val):
 
 def _exact_avg_from_total(total, count):
     """Convert an exact Decimal sum and positive count to a JSON-ready float with no intermediate rounding or float drift."""
-    from decimal import Decimal, localcontext
+    from decimal import Decimal
     from fractions import Fraction
     if not count:
         return None
@@ -754,8 +774,8 @@ def _exact_avg_from_total(total, count):
         if abs(total.adjusted()) <= 400 and abs(exp) <= 400:
             num = float(Fraction(total) / count)
         else:
-            with localcontext() as ctx:
-                ctx.prec = max(60, len(total.as_tuple().digits) + 20)
+            with _decimal_ctx(prec=max(60, len(total.as_tuple().digits) + 20),
+                              max_exp=max(abs(total.adjusted()), abs(exp)) + 20):
                 num = float(total / Decimal(count))
     except OverflowError as exc:
         raise _NumericRangeError("avg result out of float range (%r / %d)" % (total, count)) from exc
@@ -765,11 +785,11 @@ def _exact_avg_from_total(total, count):
 
 
 def _to_cents(val):
-    """Round one numeric observation to integer cents (half away from zero), immune to ambient Decimal precision."""
-    from decimal import Decimal, ROUND_HALF_UP, localcontext
+    """Round one numeric observation to integer cents (half away from zero), immune to ambient Decimal context."""
+    from decimal import Decimal, ROUND_HALF_UP
     d = _parse_decimal(val)
-    with localcontext() as ctx:
-        ctx.prec = max(28, len(d.as_tuple().digits) + 4, d.adjusted() + 6)
+    with _decimal_ctx(prec=max(28, len(d.as_tuple().digits) + 4, d.adjusted() + 6),
+                      max_exp=abs(d.adjusted()) + 10):
         return int((d * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
 
@@ -779,13 +799,31 @@ def _sum_cents(vals):
 
 
 def _cents_to_money(cents):
-    """Convert summed integer cents to numeric money output without float precision loss."""
-    from decimal import Decimal, localcontext
-    with localcontext() as ctx:
-        ctx.prec = max(28, len(str(abs(cents))) + 4)
-        exact = Decimal(cents) / Decimal(100)
-    num = float(exact)
-    return num if abs(cents) <= (1 << 53) and Decimal(str(num)) == exact else exact
+    """Convert summed integer cents to numeric money output via one fixed-context division and final quantize to cents."""
+    from decimal import Decimal, ROUND_HALF_EVEN
+    digits = len(str(abs(cents)))
+    with _decimal_ctx(prec=max(28, digits + 4), max_exp=digits + 10):
+        exact = (Decimal(cents) / Decimal(100)).quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
+        if abs(cents) <= (1 << 53):
+            num = float(exact)
+            if Decimal(str(num)) == exact:
+                return num
+    return exact
+
+
+def _ratio_to_cents(num_val, den_val):
+    """Divide two numeric values inside a fixed local Decimal context (ROUND_HALF_EVEN) with one final quantize to cents."""
+    from decimal import Decimal, ROUND_HALF_EVEN
+    n_dec, d_dec = _parse_decimal(num_val), _parse_decimal(den_val)
+    max_digits = max(len(n_dec.as_tuple().digits), len(d_dec.as_tuple().digits))
+    diff_adj = abs(n_dec.adjusted() - d_dec.adjusted())
+    max_exp = max(abs(n_dec.adjusted()), abs(d_dec.adjusted()),
+                  abs(n_dec.as_tuple().exponent), abs(d_dec.as_tuple().exponent), diff_adj) + 20
+    prec = max(40, max_digits + 20, diff_adj + 20)
+    with _decimal_ctx(prec=prec, max_exp=max_exp):
+        q = (n_dec / d_dec).quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
+        cents = int((q * Decimal(100)).to_integral_exact())
+    return _cents_to_money(cents)
 
 
 class _CentsSum:
@@ -1000,13 +1038,15 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
                 daily = [x for x in daily if x is not None]
                 if not daily:
                     row[m] = None
-                elif agg == "sum":
-                    num = float(sum(Decimal(x) for x in daily) / Decimal(len(daily)) / Decimal(100))
-                    if not math.isfinite(num):
-                        raise _NumericRangeError("semi-additive avg result out of float range")
-                    row[m] = round(num, 4)
                 else:
-                    num = float(sum(Decimal(x) for x in daily) / Decimal(len(daily)))
+                    total_int = sum(daily)
+                    denom = len(daily) * 100 if agg == "sum" else len(daily)
+                    digits = len(str(abs(total_int)))
+                    try:
+                        with _decimal_ctx(prec=max(40, digits + 20), max_exp=digits + 20):
+                            num = float(Decimal(total_int) / Decimal(denom))
+                    except OverflowError as exc:
+                        raise _NumericRangeError("semi-additive avg result out of float range") from exc
                     if not math.isfinite(num):
                         raise _NumericRangeError("semi-additive avg result out of float range")
                     row[m] = round(num, 4)
@@ -1016,7 +1056,6 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
 
 def _nested(conn, req, record):
     """Average governed sums at extra grain keys within each outer group."""
-    from decimal import Decimal
     spec = req["nested"]
     grain = spec.get("grain") if isinstance(spec, dict) else None
     out = {"request": req, "steps": []}
@@ -1047,20 +1086,28 @@ def _nested(conn, req, record):
     for row in inner["rows"]:
         values = groups.setdefault(tuple(row[d] for d in dims), [])
         if row[measure] is not None:
-            values.append(Decimal(str(row[measure])))
+            values.append(_parse_decimal(row[measure]))
     if not dims:
         groups.setdefault((), [])
     out["rows"] = []
-    for key, values in groups.items():
-        row = dict(zip(dims, key))
-        row[measure] = float(sum(values) / len(values)) if values else None
-        out["rows"].append(row)
+    try:
+        for key, values in groups.items():
+            row = dict(zip(dims, key))
+            if values:
+                total = values[0]
+                for d in values[1:]:
+                    total = _decimal_add(total, d)
+                row[measure] = _exact_avg_from_total(total, len(values))
+            else:
+                row[measure] = None
+            out["rows"].append(row)
+    except _NumericRangeError as exc:
+        return finish("refused: numeric result out of range", "numeric result out of float range: %s" % exc)
     return finish("answered", detail)
 
 
 def _compute_locality(raw_rows, dims, meas, fields):
     """Aggregate measures over distinct locality entities per output group, preventing fan-out across one-to-many joins."""
-    from decimal import Decimal
     groups = {}
     for row in raw_rows:
         groups.setdefault(tuple(row[d] for d in dims), []).append(row)
@@ -2925,7 +2972,7 @@ def stitch(conn, req, record=True):
         if n_ is None or not d_:
             unmatched += 1
         row = dict(zip(req["dimensions"], key))
-        row.update({num: n_, den: d_, ratio["field"]: round(n_ / d_, 2) if n_ is not None and d_ else None})
+        row.update({num: n_, den: d_, ratio["field"]: _ratio_to_cents(n_, d_) if n_ is not None and d_ else None})
         rows.append(row)
     step("S3 stitch", "pass", "%d rows; the ratio is blank, not zero, in %d with no %s rows as of the cutoff (they may not have arrived)"
          " and %d with no %s" % (len(rows), zeroed, num, unmatched - zeroed, den),

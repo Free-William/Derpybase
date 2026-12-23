@@ -1664,6 +1664,117 @@ def t36_c78_f2_nonadditive_co_measures():
     g_nonmoney = sl._graph([{"a": "x", "b": "p", "m": 1.005}, {"a": "x", "b": "q", "m": 0.0}], ["a", "b"], "m", "flow", money=False)
     check("C78 F2g: non-money _graph retains float rounding semantics",
           next(n for n in g_nonmoney["nodes"] if n["id"] == "a=x")["weight"] == 1.0)
+    # All-float cancellation planner regression: (8e13, 0.01, -8e13) across all 6 orders in tree and flow
+    from itertools import permutations
+    cancel_orders = list(permutations(("80000000000000", "0.01", "-80000000000000")))
+    cancel_rows = []
+    for idx, vals in enumerate(cancel_orders):
+        yr = str(2048 + idx)
+        for j, v in enumerate(vals):
+            cid = "CANC_%s_%d" % (yr, j)
+            ent = "hwclm:%s#1" % cid
+            cancel_rows.extend([
+                (ent, "hw_claim_id", cid), (ent, "claim_form", "PROF"),
+                (ent, "service_from", "%s-01-0%d" % (yr, j + 1)), (ent, "paid_delta", v),
+            ])
+    sl.admit_rows(conn, "f2g-cancel", cancel_rows, "2099-01-03T00:00:00Z", origin="observed")
+    for idx in range(len(cancel_orders)):
+        yr = str(2048 + idx)
+        for shape in ("tree", "flow"):
+            r_c = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_quarter", "service_month", "service_day"],
+                                 "filters": {"service_year": yr}, "force_surface": "surface:tall", "shape": shape}, record=False)
+            n_q = next(n for n in r_c["graph"]["nodes"] if n["id"] == "service_quarter=%s-Q1" % yr)
+            n_m = next(n for n in r_c["graph"]["nodes"] if n["id"] == "service_month=%s-01" % yr)
+            e_qm = next(e for e in r_c["graph"]["edges"]
+                        if e["source"] == "service_quarter=%s-Q1" % yr and e["target"] == "service_month=%s-01" % yr)
+            check("C78 F2g (cancel order %d, %s): all-float money graph keeps exact 0.01 on nodes and edge" % (idx, shape),
+                  r_c["status"] == "answered" and n_q["weight"] == 0.01 and n_m["weight"] == 0.01 and e_qm["weight"] == 0.01)
+
+    # F2h: caller Decimal context isolation across every Decimal division / quantize path
+    import decimal
+    hostile_contexts = [
+        ("hostile-prec2-down-traps", decimal.Context(
+            prec=2, rounding=decimal.ROUND_DOWN, Emax=4, Emin=-4, clamp=1,
+            traps=[decimal.InvalidOperation, decimal.DivisionByZero, decimal.Overflow,
+                   decimal.Inexact, decimal.Rounded, decimal.Subnormal, decimal.Underflow, decimal.Clamped])),
+        ("prec6-ceiling", decimal.Context(prec=6, rounding=decimal.ROUND_CEILING)),
+        ("prec6-floor", decimal.Context(prec=6, rounding=decimal.ROUND_FLOOR)),
+    ]
+    # Direct _cents_to_money and _ratio_to_cents checks
+    base_big_money = sl._cents_to_money(10000000000000000)
+    check("C78 F2h: _cents_to_money quantizes large exact sums to 2 decimal places (no scientific notation)",
+          base_big_money == Decimal("100000000000000.00") and str(base_big_money) == "100000000000000.00")
+    check("C78 F2h: _ratio_to_cents handles large Decimal numerator and ROUND_HALF_EVEN half-cent ties",
+          sl._ratio_to_cents(Decimal("90071992547412.93"), 3) == 30023997515804.31
+          and sl._ratio_to_cents(Decimal("90071992547412.93"), 1) == Decimal("90071992547412.93")
+          and sl._ratio_to_cents(1, 200) == 0.0 and sl._ratio_to_cents(3, 200) == 0.02 and sl._ratio_to_cents(5, 200) == 0.02)
+    # Build fixtures for semi-additive avg, nested, stitched ratio, and paired percentile+avg/sum/max under hostile contexts
+    conn_h, _ = fresh()
+    sl.admit_rows(conn_h, "f2h-defs", [
+        ("term:p50_paid", "meaning", "median paid"), ("term:p50_paid", "type", "decimal"), ("term:p50_paid", "unit", "USD"),
+        ("term:p50_paid", "grain", "claim version"), ("term:p50_paid", "period_anchor", "service_from"), ("term:p50_paid", "owner", "c78"),
+        ("field:p50_paid", "label", "Median paid"), ("field:p50_paid", "role", "measure"), ("field:p50_paid", "entity_kind", "hwclm"),
+        ("field:p50_paid", "source_attr", "paid_delta"), ("field:p50_paid", "transform", "none"), ("field:p50_paid", "aggregation", "percentile"),
+        ("field:p50_paid", "percentile_of", "50"), ("field:p50_paid", "additivity", "non_additive"), ("field:p50_paid", "sensitivity", "internal"),
+        ("term:avg_paid", "meaning", "avg paid"), ("term:avg_paid", "type", "decimal"), ("term:avg_paid", "unit", "USD"),
+        ("term:avg_paid", "grain", "claim version"), ("term:avg_paid", "period_anchor", "service_from"), ("term:avg_paid", "owner", "c78"),
+        ("field:avg_paid", "label", "Avg paid"), ("field:avg_paid", "role", "measure"), ("field:avg_paid", "entity_kind", "hwclm"),
+        ("field:avg_paid", "source_attr", "paid_delta"), ("field:avg_paid", "transform", "none"), ("field:avg_paid", "aggregation", "avg"),
+        ("field:avg_paid", "additivity", "non_additive"), ("field:avg_paid", "sensitivity", "internal"),
+        ("term:max_paid", "meaning", "max paid"), ("term:max_paid", "type", "decimal"), ("term:max_paid", "unit", "USD"),
+        ("term:max_paid", "grain", "claim version"), ("term:max_paid", "period_anchor", "service_from"), ("term:max_paid", "owner", "c78"),
+        ("field:max_paid", "label", "Max paid"), ("field:max_paid", "role", "measure"), ("field:max_paid", "entity_kind", "hwclm"),
+        ("field:max_paid", "source_attr", "paid_delta"), ("field:max_paid", "transform", "none"), ("field:max_paid", "aggregation", "max"),
+        ("field:max_paid", "additivity", "non_additive"), ("field:max_paid", "sensitivity", "internal"),
+        ("term:snap_date", "meaning", "day"), ("term:snap_date", "type", "date"), ("term:snap_date", "owner", "c78"),
+        ("term:snap_balance", "meaning", "bal"), ("term:snap_balance", "type", "decimal"), ("term:snap_balance", "unit", "USD"), ("term:snap_balance", "owner", "c78"),
+        ("term:snap_month", "meaning", "mo"), ("term:snap_month", "type", "text"), ("term:snap_month", "owner", "c78"),
+        ("term:bal_avg", "meaning", "avg bal"), ("term:bal_avg", "type", "decimal"), ("term:bal_avg", "unit", "USD"),
+        ("term:bal_avg", "grain", "plan-day"), ("term:bal_avg", "period_anchor", "snap_date"), ("term:bal_avg", "owner", "c78"),
+        ("field:snap_month", "label", "SM"), ("field:snap_month", "role", "dimension"), ("field:snap_month", "entity_kind", "bal"),
+        ("field:snap_month", "source_attr", "snap_date"), ("field:snap_month", "transform", "month"), ("field:snap_month", "sensitivity", "internal"),
+        ("field:bal_avg", "label", "BA"), ("field:bal_avg", "role", "measure"), ("field:bal_avg", "entity_kind", "bal"),
+        ("field:bal_avg", "source_attr", "snap_balance"), ("field:bal_avg", "transform", "none"), ("field:bal_avg", "aggregation", "sum"),
+        ("field:bal_avg", "additivity", "semi_additive"), ("field:bal_avg", "period_rule", "avg"), ("field:bal_avg", "sensitivity", "internal"),
+    ], at)
+    sl.admit_rows(conn_h, "f2h-data", [
+        ("hwclm:H1#1", "hw_claim_id", "H1"), ("hwclm:H1#1", "claim_form", "PROF"), ("hwclm:H1#1", "service_from", "2070-01-01"), ("hwclm:H1#1", "paid_delta", "10"),
+        ("hwclm:H2#1", "hw_claim_id", "H2"), ("hwclm:H2#1", "claim_form", "PROF"), ("hwclm:H2#1", "service_from", "2070-01-02"), ("hwclm:H2#1", "paid_delta", "10"),
+        ("hwclm:H3#1", "hw_claim_id", "H3"), ("hwclm:H3#1", "claim_form", "PROF"), ("hwclm:H3#1", "service_from", "2070-01-03"), ("hwclm:H3#1", "paid_delta", "100.01"),
+        ("bal:H1", "snap_date", "2070-01-01"), ("bal:H1", "snap_balance", "10"),
+        ("bal:H2", "snap_date", "2070-01-02"), ("bal:H2", "snap_balance", "10"),
+        ("bal:H3", "snap_date", "2070-01-03"), ("bal:H3", "snap_balance", "100.01"),
+    ], "2099-01-02T00:00:00Z", origin="observed")
+    h_queries = [
+        ("paired-m5-m4", {"measures": ["p50_paid", "paid_amount", "avg_paid", "max_paid"], "dimensions": ["claim_form"],
+                          "filters": {"service_year": "2070"}, "force_surface": "surface:tall"}),
+        ("standalone-avg", {"measures": ["avg_paid"], "dimensions": ["claim_form"],
+                            "filters": {"service_year": "2070"}, "force_surface": "surface:tall"}),
+        ("semi-avg", {"measures": ["bal_avg"], "dimensions": ["snap_month"]}),
+        ("nested-avg", {"measures": ["paid_amount"], "dimensions": ["claim_form"], "filters": {"service_year": "2024"},
+                        "nested": {"grain": ["bill_kind"], "aggregation": "avg"}}),
+        ("stitched-pmpm", {"measures": ["pmpm"], "dimensions": ["month", "plan_code"]}),
+        ("tree-money", {"measures": ["paid_amount"], "dimensions": ["service_quarter", "service_month", "service_day"],
+                        "filters": {"service_year": "2070"}, "force_surface": "surface:tall", "shape": "tree"}),
+    ]
+    baseline_h = {name: sl.plan(conn_h, q, record=False) for name, q in h_queries}
+    for ctx_name, hctx in hostile_contexts:
+        with localcontext(hctx) as active:
+            orig_prec, orig_round, orig_emax = active.prec, active.rounding, active.Emax
+            check("C78 F2h (%s): _cents_to_money and _ratio_to_cents ignore caller context" % ctx_name,
+                  sl._cents_to_money(10000000000000000) == base_big_money
+                  and sl._ratio_to_cents(Decimal("90071992547412.93"), 3) == 30023997515804.31
+                  and sl._ratio_to_cents(1, 200) == 0.0 and sl._ratio_to_cents(3, 200) == 0.02)
+            for q_name, q in h_queries:
+                got = sl.plan(conn_h, q, record=False)
+                ref = baseline_h[q_name]
+                check("C78 F2h (%s, %s): matches default Decimal context exactly" % (ctx_name, q_name),
+                      got["status"] == ref["status"] == "answered"
+                      and got["rows"] == ref["rows"]
+                      and got.get("graph") == ref.get("graph"))
+            cur_ctx = decimal.getcontext()
+            check("C78 F2h (%s): caller Decimal context restored unchanged" % ctx_name,
+                  cur_ctx.prec == orig_prec and cur_ctx.rounding == orig_round and cur_ctx.Emax == orig_emax)
 
 
 if __name__ == "__main__":

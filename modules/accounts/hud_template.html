@@ -1,0 +1,1277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DERPYBase · Accounts &amp; Rights Game-HUD</title>
+<style>
+:root {
+  --bg-canvas: #0b1120;
+  --bg-surface: #111c33;
+  --bg-elevated: rgba(17, 28, 51, 0.90);
+  --border-subtle: rgba(148, 163, 184, 0.22);
+  --ink-primary: #e2e8f0;
+  --ink-muted: #94a3b8;
+  --accent-ok: #10b981;
+  --accent-warn: #f59e0b;
+  --accent-danger: #f43f5e;
+  --accent-sim: #38bdf8;
+  --font-display: system-ui, -apple-system, Segoe UI, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --grid-line: rgba(56, 189, 248, 0.06);
+  --shadow-hud: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --radius: 10px;
+}
+
+body[data-look="atelier-ledger"] {
+  --bg-canvas: #f6f1e7;
+  --bg-surface: #fffdf8;
+  --bg-elevated: rgba(255, 253, 248, 0.92);
+  --border-subtle: rgba(31, 41, 55, 0.18);
+  --ink-primary: #1f2937;
+  --ink-muted: #64748b;
+  --accent-ok: #0f766e;
+  --accent-warn: #b45309;
+  --accent-danger: #be123c;
+  --accent-sim: #0369a1;
+  --font-display: Georgia, Cambria, "Times New Roman", serif;
+  --grid-line: rgba(31, 41, 55, 0.06);
+  --shadow-hud: 0 10px 26px rgba(31, 41, 55, 0.14);
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body {
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  display: flex;
+  flex-direction: column;
+  transition: background 220ms ease, color 220ms ease;
+}
+
+/* Focus visibility & accessibility */
+:focus-visible {
+  outline: 2px solid var(--accent-sim);
+  outline-offset: 2px;
+}
+
+/* Top HUD Telemetry Strip (compact, state at a glance) */
+.hud-top {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(10px);
+  z-index: 30;
+  gap: 12px;
+}
+.hud-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.brand-badge {
+  width: 26px; height: 26px;
+  border-radius: 7px;
+  display: grid; place-items: center;
+  background: var(--accent-sim);
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.brand-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.brand-sub {
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-kpis {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+.kpi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  white-space: nowrap;
+}
+.kpi-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.dot-ok { background: var(--accent-ok); }
+.dot-warn { background: var(--accent-warn); }
+.dot-danger { background: var(--accent-danger); }
+.dot-sim { background: var(--accent-sim); }
+
+.hud-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.hud-btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+.hud-btn:hover { border-color: var(--accent-sim); transform: translateY(-1px); }
+.hud-btn:active { transform: scale(0.97); }
+.hud-btn[aria-pressed="true"] {
+  border-color: var(--accent-sim);
+  box-shadow: inset 0 0 0 1px var(--accent-sim);
+}
+
+/* Main Stage: Visualization ALWAYS in view */
+.hud-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+#flow-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+}
+
+/* Animated SVG flow conduits */
+.conduit {
+  fill: none;
+  stroke-linecap: round;
+  transition: opacity 180ms ease, stroke-width 180ms ease;
+}
+.conduit-approved { stroke: var(--accent-ok); stroke-width: 2; opacity: 0.62; }
+.conduit-add { stroke: var(--accent-warn); stroke-width: 2.3; stroke-dasharray: 6 5; opacity: 0.9; animation: flowDash 1.4s linear infinite; }
+.conduit-end { stroke: var(--accent-danger); stroke-width: 2.3; stroke-dasharray: 3 5; opacity: 0.9; animation: flowDashRev 1.6s linear infinite; }
+.conduit-cap { stroke: var(--ink-muted); stroke-width: 1.4; opacity: 0.34; }
+.conduit-sim-gain { stroke: var(--accent-sim); stroke-width: 3.4; stroke-dasharray: 9 5; opacity: 1; animation: flowDash 0.9s linear infinite; }
+.conduit-sim-loss { stroke: var(--accent-danger); stroke-width: 3.4; stroke-dasharray: 4 6; opacity: 1; animation: flowDashRev 1.0s linear infinite; }
+.conduit-dim { opacity: 0.11 !important; }
+.conduit-hot { opacity: 1 !important; stroke-width: 3.1; }
+
+@keyframes flowDash { to { stroke-dashoffset: -22; } }
+@keyframes flowDashRev { to { stroke-dashoffset: 22; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .conduit-add, .conduit-end, .conduit-sim-gain, .conduit-sim-loss { animation: none !important; }
+  * { transition-duration: 0.01ms !important; }
+}
+
+.node-g { cursor: pointer; transition: transform 160ms ease, opacity 180ms ease; }
+.node-g.dim { opacity: 0.25; }
+.node-shape {
+  fill: var(--bg-surface);
+  stroke: var(--border-subtle);
+  stroke-width: 1.8;
+  transition: stroke 160ms ease, stroke-width 160ms ease, filter 160ms ease;
+}
+.node-g:hover .node-shape, .node-g.selected .node-shape {
+  stroke: var(--accent-sim);
+  stroke-width: 2.8;
+}
+.node-g.suspended .node-shape { stroke: var(--accent-danger); stroke-dasharray: 4 3; }
+.node-g.audit-hit .node-shape { stroke: var(--accent-warn); stroke-width: 3.2; }
+.node-label { font-size: 12px; font-weight: 600; fill: var(--ink-primary); pointer-events: none; }
+.node-sub { font-size: 10px; font-family: var(--font-mono); fill: var(--ink-muted); pointer-events: none; }
+.col-header { font-size: 11px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; fill: var(--ink-muted); }
+
+/* Hover Semantic Provenance Card (bottom-left, never obscures graph center) */
+.hover-card {
+  position: absolute;
+  left: 14px;
+  bottom: 58px;
+  width: 310px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  box-shadow: var(--shadow-hud);
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 150ms ease, transform 150ms ease;
+  z-index: 20;
+  font-size: 12px;
+}
+.hover-card.visible { opacity: 1; transform: translateY(0); }
+.hover-title { font-weight: 700; margin-bottom: 4px; }
+.hover-kv { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); line-height: 1.5; }
+
+/* Bottom Sign-In & Audit Ticker */
+.hud-bottom {
+  position: absolute;
+  left: 14px;
+  right: 76px;
+  bottom: 10px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  backdrop-filter: blur(10px);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  z-index: 15;
+  overflow: hidden;
+}
+body[data-look="atelier-ledger"] .hud-bottom { right: 14px; }
+.ticker-label { color: var(--ink-muted); text-transform: uppercase; font-size: 10px; letter-spacing: 0.08em; flex-shrink: 0; }
+.ticker-items { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.ticker-badge {
+  padding: 2px 7px; border-radius: 5px; white-space: nowrap;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+.ticker-pass { border-color: var(--accent-ok); color: var(--accent-ok); }
+.ticker-refused { border-color: var(--accent-danger); color: var(--accent-danger); }
+
+/* ================================================================
+   LOOK A: Tactical Overwatch -> Right Rail (52px idle) + Slide-Over Drawers
+   ================================================================ */
+.tool-rail {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: stretch;
+  gap: 8px;
+  z-index: 25;
+  pointer-events: none;
+}
+.rail-strip {
+  pointer-events: auto;
+  width: 52px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-shadow: var(--shadow-hud);
+  backdrop-filter: blur(12px);
+}
+.rail-tab {
+  width: 38px; height: 42px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.rail-tab:hover { background: var(--bg-surface); color: var(--ink-primary); }
+.rail-tab.active {
+  background: var(--bg-surface);
+  color: var(--accent-sim);
+  border-color: var(--accent-sim);
+}
+.rail-icon { font-size: 15px; line-height: 1; }
+
+.drawer-panel {
+  pointer-events: auto;
+  width: 356px;
+  max-width: calc(100vw - 92px);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-hud);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateX(0);
+  opacity: 1;
+  transition: transform 200ms cubic-bezier(.2,.8,.2,1), opacity 180ms ease;
+}
+.drawer-panel.collapsed {
+  transform: translateX(24px);
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  border: 0;
+}
+
+/* ================================================================
+   LOOK B: Cartographer's Ledger -> Floating Right Inline Chips + Accordions
+   ================================================================ */
+body[data-look="atelier-ledger"] .tool-rail {
+  top: 12px;
+  right: 14px;
+  bottom: 58px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+body[data-look="atelier-ledger"] .rail-strip {
+  width: auto;
+  flex-direction: row;
+  padding: 5px 8px;
+  border-radius: 999px;
+  gap: 6px;
+}
+body[data-look="atelier-ledger"] .rail-tab {
+  width: auto;
+  height: 28px;
+  flex-direction: row;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  gap: 5px;
+}
+body[data-look="atelier-ledger"] .drawer-panel {
+  width: 344px;
+  flex: 1;
+  min-height: 0;
+  border-radius: 16px;
+}
+body[data-look="atelier-ledger"] .drawer-panel.collapsed {
+  flex: 0;
+  height: 0;
+  width: 344px;
+  transform: translateY(-10px);
+}
+
+.drawer-head {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.drawer-title { font-size: 14px; font-weight: 700; }
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-size: 12px;
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.state-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border-subtle);
+}
+.st-ok { color: var(--accent-ok); border-color: var(--accent-ok); }
+.st-add { color: var(--accent-warn); border-color: var(--accent-warn); }
+.st-end { color: var(--accent-danger); border-color: var(--accent-danger); }
+
+.member-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 11.5px;
+  gap: 6px;
+}
+.member-row:hover { background: rgba(56, 189, 248, 0.10); }
+
+.field-label { font-size: 10.5px; font-family: var(--font-mono); color: var(--ink-muted); margin-bottom: 3px; display: block; }
+select, input[type="range"] {
+  width: 100%;
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.delta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.delta-box {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  padding: 8px;
+  font-family: var(--font-mono);
+}
+.delta-num { font-size: 18px; font-weight: 800; }
+.delta-gain { color: var(--accent-ok); }
+.delta-loss { color: var(--accent-danger); }
+
+.audit-row {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.audit-row.active { border-color: var(--accent-warn); box-shadow: inset 0 0 0 1px var(--accent-warn); }
+
+/* Toast & Keyboard Legend */
+.toast {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--accent-sim);
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  box-shadow: var(--shadow-hud);
+  z-index: 40;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 150ms ease, transform 150ms ease;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+.kbd-modal {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.52);
+  display: none;
+  place-items: center;
+  z-index: 60;
+}
+.kbd-modal.open { display: grid; }
+.kbd-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 16px 20px;
+  width: 340px;
+  box-shadow: var(--shadow-hud);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  font-size: 11px;
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0,0,0,0); white-space: nowrap;
+}
+</style>
+</head>
+<body data-look="tactical-command">
+<header class="hud-top">
+  <div class="hud-brand">
+    <div class="brand-badge" aria-hidden="true">D</div>
+    <div>
+      <div class="brand-title">Accounts &amp; Rights · Game-HUD</div>
+      <div class="brand-sub" id="hud-meta-line"></div>
+    </div>
+  </div>
+  <div class="hud-kpis" id="hud-kpis"></div>
+  <div class="hud-controls">
+    <button class="hud-btn" id="btn-look" type="button" title="Switch P44 look (L)">Look: <span id="look-name"></span></button>
+    <button class="hud-btn" id="btn-mute" type="button" aria-pressed="false" title="Toggle HUD sound (M)">Sound</button>
+    <button class="hud-btn" id="btn-reset" type="button" title="Reset selection &amp; What-If (Esc)">Reset</button>
+    <button class="hud-btn" id="btn-help" type="button" title="Keyboard shortcuts (?)">?</button>
+  </div>
+</header>
+
+<main class="hud-stage">
+  <div class="toast" id="hud-toast" role="status" aria-live="polite"></div>
+  <div class="sr-only" id="sr-announce" aria-live="polite"></div>
+
+  <svg id="flow-svg" viewBox="0 0 1120 660" role="img" aria-label="Accounts, Groups, Capabilities and What-If Authority Flow Graph"></svg>
+
+  <div class="hover-card" id="hover-card" aria-hidden="true">
+    <div class="hover-title" id="hover-title"></div>
+    <div class="hover-kv" id="hover-kv"></div>
+  </div>
+
+  <!-- Right-hand tools: Look A = Slim Right Rail + Slide-Over Drawers; Look B = Floating Inline Chips + Accordion Dock -->
+  <aside class="tool-rail" aria-label="Accounts HUD Tools">
+    <nav class="rail-strip" aria-label="Tool modes">
+      <button class="rail-tab active" data-mode="roles" type="button" title="Role Admin (1)">
+        <span class="rail-icon" aria-hidden="true">&#9670;</span><span>Roles</span>
+      </button>
+      <button class="rail-tab" data-mode="whatif" type="button" title="What-If Lab (2)">
+        <span class="rail-icon" aria-hidden="true">&#9889;</span><span>What-If</span>
+      </button>
+      <button class="rail-tab" data-mode="audit" type="button" title="Rights Audit (3)">
+        <span class="rail-icon" aria-hidden="true">&#9719;</span><span>Audit</span>
+      </button>
+      <button class="rail-tab" id="btn-collapse" type="button" title="Collapse or expand right tool panel">
+        <span class="rail-icon" id="collapse-icon" aria-hidden="true">&#187;</span><span>Hide</span>
+      </button>
+    </nav>
+
+    <section class="drawer-panel" id="drawer-panel" aria-live="polite">
+      <div class="drawer-head">
+        <div class="drawer-title" id="drawer-title">Role Admin</div>
+        <span class="state-tag" id="drawer-badge"></span>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </section>
+  </aside>
+
+  <footer class="hud-bottom" aria-label="Sign-in gate receipts">
+    <span class="ticker-label">Sign-In Gate</span>
+    <div class="ticker-items" id="signin-ticker"></div>
+  </footer>
+</main>
+
+<div class="kbd-modal" id="kbd-modal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+  <div class="kbd-box">
+    <div style="font-weight:700;margin-bottom:8px">HUD Keyboard Shortcuts</div>
+    <div style="line-height:1.8">
+      <div><kbd>1</kbd> Role Admin &nbsp; <kbd>2</kbd> What-If Lab &nbsp; <kbd>3</kbd> Rights Audit</div>
+      <div><kbd>L</kbd> Switch P44 Look (Tactical ↔ Cartographer)</div>
+      <div><kbd>M</kbd> Toggle Web Audio SFX (remembered mute)</div>
+      <div><kbd>Space</kbd> Play/Pause Audit Timeline</div>
+      <div><kbd>Esc</kbd> Reset selection / close modal</div>
+    </div>
+    <div style="margin-top:12px;text-align:right">
+      <button class="hud-btn" id="btn-close-help" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<script id="hud-data" type="application/json">/*HUD_DATA*/null</script>
+<script>
+(function () {
+  "use strict";
+  const DATA = JSON.parse(document.getElementById("hud-data").textContent || "null");
+  if (!DATA) return;
+
+  const MUTE_KEY = "derpy_accounts_hud_muted";
+  const LOOK_KEY = "derpy_accounts_hud_look";
+
+  const state = {
+    look: DATA.default_look || (DATA.looks[0] && DATA.looks[0].look_id) || "tactical-command",
+    mode: "roles",
+    collapsed: false,
+    selected: null,
+    simPrincipal: (DATA.principals[1] && DATA.principals[1].id) || (DATA.principals[0] && DATA.principals[0].id) || "",
+    simActionKey: "",
+    auditIndex: Math.max(0, (DATA.rights_audit.changes || []).length - 1),
+    auditPlaying: false,
+    auditTimer: null,
+    muted: false,
+  };
+
+  try {
+    const savedMute = window.localStorage.getItem(MUTE_KEY);
+    if (savedMute !== null) state.muted = savedMute === "1";
+  } catch (_e) {}
+
+  // Pick a compelling initial What-If action (e.g., Bob joining East analysts)
+  function defaultActionFor(pid) {
+    const m = DATA.what_if[pid] || {};
+    const keys = Object.keys(m);
+    const preferred = keys.find(k => (m[k].rows_gained || []).length > 0 || (m[k].capabilities_gained || []).length > 0);
+    return preferred || keys[0] || "";
+  }
+  state.simActionKey = defaultActionFor(state.simPrincipal);
+
+  // ---------------- Web Audio micro-SFX (optional, remembered mute) ----------------
+  let audioCtx = null;
+  function playSfx(kind) {
+    if (state.muted) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      if (kind === "gain") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(780, now + 0.11);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.start(now); osc.stop(now + 0.14);
+      } else if (kind === "loss") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.12);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.start(now); osc.stop(now + 0.14);
+      } else if (kind === "switch") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(480, now + 0.07);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now); osc.stop(now + 0.08);
+      } else {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(620, now);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.start(now); osc.stop(now + 0.05);
+      }
+    } catch (_e) {}
+  }
+
+  // ---------------- DOM helpers (safe createElement/textContent only) ----------------
+  function el(tag, attrs, text) {
+    const n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(k => n.setAttribute(k, attrs[k]));
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+  function svgEl(tag, attrs, text) {
+    const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    if (attrs) Object.keys(attrs).forEach(k => n.setAttribute(k, String(attrs[k])));
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const t = document.getElementById("hud-toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    document.getElementById("sr-announce").textContent = msg;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  // ---------------- Top KPI Strip & Sign-In Ticker ----------------
+  function renderChrome() {
+    const lookObj = DATA.looks.find(l => l.look_id === state.look) || DATA.looks[0];
+    document.body.setAttribute("data-look", state.look);
+    document.getElementById("look-name").textContent = lookObj ? lookObj.label : state.look;
+    document.getElementById("hud-meta-line").textContent =
+      "asker=" + DATA.meta.asker + " · at=" + DATA.meta.at + " · on=" + DATA.meta.on + " · " + DATA.meta.total_data_rows + " " + DATA.meta.kind + " rows";
+
+    const muteBtn = document.getElementById("btn-mute");
+    muteBtn.setAttribute("aria-pressed", state.muted ? "true" : "false");
+    muteBtn.textContent = state.muted ? "Muted" : "Sound On";
+
+    // KPI counts from real role_admin + rights_audit rows
+    let approved = 0, waitAdd = 0, waitEnd = 0;
+    Object.values(DATA.role_admin).forEach(list => {
+      list.forEach(m => {
+        if (m.state === "approved") approved++;
+        else if (m.state === "waiting to be added") waitAdd++;
+        else if (m.state === "waiting to end") waitEnd++;
+      });
+    });
+    const refusedSignins = (DATA.rights_audit.sign_ins || []).filter(s => s.result === "refused").length;
+    const kpis = document.getElementById("hud-kpis");
+    kpis.textContent = "";
+    [
+      ["dot-ok", approved + " approved edges"],
+      ["dot-warn", waitAdd + " waiting add"],
+      ["dot-danger", waitEnd + " waiting end"],
+      ["dot-danger", refusedSignins + " sign-in refused"],
+      ["dot-sim", "What-If: 0 written"],
+    ].forEach(([cls, txt]) => {
+      const p = el("span", { class: "kpi-pill" });
+      p.appendChild(el("span", { class: "kpi-dot " + cls }));
+      p.appendChild(document.createTextNode(txt));
+      kpis.appendChild(p);
+    });
+
+    const ticker = document.getElementById("signin-ticker");
+    ticker.textContent = "";
+    (DATA.rights_audit.sign_ins || []).forEach(s => {
+      const cls = s.result === "pass" ? "ticker-pass" : "ticker-refused";
+      const b = el("span", { class: "ticker-badge " + cls, title: s.run },
+        (s.result === "pass" ? "PASS " : "DENY ") + s.detail);
+      ticker.appendChild(b);
+    });
+  }
+
+  // ---------------- Hover Provenance Card ----------------
+  function showHover(title, lines) {
+    document.getElementById("hover-title").textContent = title;
+    const kv = document.getElementById("hover-kv");
+    kv.textContent = "";
+    lines.forEach(l => kv.appendChild(el("div", null, l)));
+    document.getElementById("hover-card").classList.add("visible");
+  }
+  function hideHover() {
+    document.getElementById("hover-card").classList.remove("visible");
+  }
+
+  // ---------------- SVG Authority & Access Flow Visualization (ALWAYS in view) ----------------
+  function computePositions() {
+    const pos = {};
+    const P = DATA.principals;
+    const G = DATA.groups;
+    const C = DATA.capabilities.slice(0, 10);
+
+    if (state.look === "atelier-ledger") {
+      // Look B: Stepped Blueprint Constellation (distinct spatial geometry from Look A!)
+      const pStep = 940 / Math.max(1, P.length);
+      P.forEach((p, i) => { pos[p.id] = { x: 95 + i * pStep, y: 112 }; });
+      const gStep = 900 / Math.max(1, G.length);
+      G.forEach((g, i) => { pos[g.id] = { x: 115 + i * gStep, y: 318 + (i % 2 === 0 ? -24 : 24) }; });
+      const cStep = 940 / Math.max(1, C.length);
+      C.forEach((c, i) => { pos["cap:" + c] = { x: 95 + i * cStep, y: 525 }; });
+    } else {
+      // Look A: Tactical Left-to-Right Power-Conduit Columns
+      const py = 540 / Math.max(1, P.length);
+      P.forEach((p, i) => { pos[p.id] = { x: 155, y: 76 + i * py }; });
+      const gy = 540 / Math.max(1, G.length);
+      G.forEach((g, i) => { pos[g.id] = { x: 505, y: 76 + i * gy }; });
+      const cy = 540 / Math.max(1, C.length);
+      C.forEach((c, i) => { pos["cap:" + c] = { x: 855, y: 80 + i * cy }; });
+    }
+    return { pos, capsShown: C };
+  }
+
+  function curvePath(a, b) {
+    if (state.look === "atelier-ledger") {
+      const my = (a.y + b.y) / 2;
+      return "M " + a.x + " " + a.y + " C " + a.x + " " + my + ", " + b.x + " " + my + ", " + b.x + " " + b.y;
+    }
+    const mx = (a.x + b.x) / 2;
+    return "M " + a.x + " " + a.y + " C " + mx + " " + a.y + ", " + mx + " " + b.y + ", " + b.x + " " + b.y;
+  }
+
+  function currentSim() {
+    if (state.mode !== "whatif") return null;
+    return (DATA.what_if[state.simPrincipal] || {})[state.simActionKey] || null;
+  }
+
+  function renderGraph() {
+    const svg = document.getElementById("flow-svg");
+    svg.textContent = "";
+    const { pos, capsShown } = computePositions();
+    const sim = currentSim();
+    const auditEntry = state.mode === "audit" ? (DATA.rights_audit.changes || [])[state.auditIndex] : null;
+    const focus = state.selected || (sim ? sim.who : null);
+
+    // Column / Tier Headers
+    if (state.look === "atelier-ledger") {
+      svg.appendChild(svgEl("text", { x: 28, y: 52, class: "col-header" }, "TIER 1 · PRINCIPALS (USERS & AGENTS)"));
+      svg.appendChild(svgEl("text", { x: 28, y: 266, class: "col-header" }, "TIER 2 · ROLE GROUPS (FOUR-EYES EDGES)"));
+      svg.appendChild(svgEl("text", { x: 28, y: 472, class: "col-header" }, "TIER 3 · CAPABILITIES & DATA REACH"));
+    } else {
+      svg.appendChild(svgEl("text", { x: 75, y: 34, class: "col-header" }, "PRINCIPALS"));
+      svg.appendChild(svgEl("text", { x: 438, y: 34, class: "col-header" }, "ROLE GROUPS"));
+      svg.appendChild(svgEl("text", { x: 775, y: 34, class: "col-header" }, "CAPABILITIES"));
+    }
+
+    const edgeLayer = svgEl("g", { id: "edges" });
+    const nodeLayer = svgEl("g", { id: "nodes" });
+    svg.appendChild(edgeLayer);
+    svg.appendChild(nodeLayer);
+
+    // 1. Role Admin Edges (Principals/Groups -> Groups)
+    Object.keys(DATA.role_admin).forEach(gid => {
+      const gPos = pos[gid];
+      if (!gPos) return;
+      DATA.role_admin[gid].forEach(m => {
+        const mPos = pos[m.member];
+        if (!mPos) return;
+        let cls = "conduit ";
+        if (m.state === "waiting to be added") cls += "conduit-add";
+        else if (m.state === "waiting to end") cls += "conduit-end";
+        else cls += "conduit-approved";
+        if (focus && focus !== m.member && focus !== gid) cls += " conduit-dim";
+        else if (focus) cls += " conduit-hot";
+        const path = svgEl("path", { d: curvePath(mPos, gPos), class: cls });
+        path.appendChild(svgEl("title", null, m.member + " -> " + gid + " (" + m.state + ", " + m.edge + ")"));
+        edgeLayer.appendChild(path);
+      });
+    });
+
+    // 2. Principal -> Capability flow lines (subtle unless focused)
+    DATA.principals.forEach(p => {
+      const pPos = pos[p.id];
+      p.capabilities.forEach(c => {
+        const cPos = pos["cap:" + c];
+        if (!cPos) return;
+        // Route through first group if present, else direct
+        const via = p.groups.find(g => pos[g]);
+        const fromPos = via ? pos[via] : pPos;
+        let cls = "conduit conduit-cap";
+        if (focus && focus !== p.id && focus !== via && focus !== ("cap:" + c)) cls += " conduit-dim";
+        else if (focus) cls += " conduit-hot";
+        edgeLayer.appendChild(svgEl("path", { d: curvePath(fromPos, cPos), class: cls }));
+      });
+    });
+
+    // 3. What-If Ghost Conduits (Into the Breach consequence preview!)
+    if (sim) {
+      const pPos = pos[sim.who];
+      (sim.join || []).forEach(gid => {
+        if (pPos && pos[gid]) {
+          const gPath = svgEl("path", { d: curvePath(pPos, pos[gid]), class: "conduit conduit-sim-gain" });
+          gPath.appendChild(svgEl("title", null, "WHAT-IF JOIN: " + sim.who + " -> " + gid + " (+" + sim.rows_gained.length + " rows)"));
+          edgeLayer.appendChild(gPath);
+        }
+      });
+      (sim.leave || []).forEach(gid => {
+        if (pPos && pos[gid]) {
+          const lPath = svgEl("path", { d: curvePath(pPos, pos[gid]), class: "conduit conduit-sim-loss" });
+          lPath.appendChild(svgEl("title", null, "WHAT-IF LEAVE: " + sim.who + " -/-> " + gid + " (-" + sim.rows_lost.length + " rows)"));
+          edgeLayer.appendChild(lPath);
+        }
+      });
+      (sim.capabilities_gained || []).forEach(c => {
+        if (pPos && pos["cap:" + c]) {
+          edgeLayer.appendChild(svgEl("path", { d: curvePath(pPos, pos["cap:" + c]), class: "conduit conduit-sim-gain" }));
+        }
+      });
+      (sim.capabilities_lost || []).forEach(c => {
+        if (pPos && pos["cap:" + c]) {
+          edgeLayer.appendChild(svgEl("path", { d: curvePath(pPos, pos["cap:" + c]), class: "conduit conduit-sim-loss" }));
+        }
+      });
+    }
+
+    // 4. Draw Principal Nodes (distinct shapes: circle=user, diamond=agent)
+    DATA.principals.forEach(p => {
+      const pt = pos[p.id];
+      const g = svgEl("g", {
+        class: "node-g" + (state.selected === p.id ? " selected" : "") +
+               (p.account_status === "suspended" ? " suspended" : "") +
+               (auditEntry && (auditEntry.entity === p.id || auditEntry.entity === p.account) ? " audit-hit" : ""),
+        tabindex: "0", role: "button", "aria-label": p.label + " (" + p.visible_count + " visible rows)",
+      });
+      if (state.look === "atelier-ledger") {
+        if (p.kind === "agent") {
+          g.appendChild(svgEl("polygon", {
+            points: pt.x + "," + (pt.y - 20) + " " + (pt.x + 22) + "," + pt.y + " " + pt.x + "," + (pt.y + 20) + " " + (pt.x - 22) + "," + pt.y,
+            class: "node-shape",
+          }));
+        } else {
+          g.appendChild(svgEl("circle", { cx: pt.x, cy: pt.y, r: 19, class: "node-shape" }));
+        }
+        g.appendChild(svgEl("text", { x: pt.x, y: pt.y + 4, "text-anchor": "middle", class: "node-sub" }, p.visible_count + "r"));
+        g.appendChild(svgEl("text", { x: pt.x, y: pt.y + 34, "text-anchor": "middle", class: "node-label" }, p.id.split(":")[1]));
+        g.appendChild(svgEl("text", { x: pt.x, y: pt.y + 46, "text-anchor": "middle", class: "node-sub" }, p.account_status));
+      } else {
+        g.appendChild(svgEl("rect", { x: pt.x - 102, y: pt.y - 18, width: 204, height: 36, rx: p.kind === "agent" ? 3 : 10, class: "node-shape" }));
+        g.appendChild(svgEl("text", { x: pt.x - 90, y: pt.y - 2, class: "node-label" }, (p.kind === "agent" ? "◆ " : "● ") + p.label.slice(0, 22)));
+        g.appendChild(svgEl("text", { x: pt.x - 90, y: pt.y + 11, class: "node-sub" },
+          p.visible_count + " rows · " + p.capabilities.length + " caps · " + p.account_status));
+      }
+      g.addEventListener("mouseenter", () => {
+        const cols = Object.entries(p.columns).map(([k, v]) => k.replace(/^claim\./, "") + "=" + v).join(", ");
+        showHover(p.label + " (" + p.id + ")", [
+          "Account: " + (p.account || "none") + " [" + p.account_status + "]",
+          "Visible " + DATA.meta.kind + " rows: " + p.visible_count + " / " + DATA.meta.total_data_rows,
+          "Columns: " + (cols || "none"),
+          "Groups: " + (p.groups.join(", ") || "none"),
+          p.provenance.proposed_by ? ("Provenance: proposed=" + p.provenance.proposed_by + " decided=" + (p.provenance.decided_by || "pending")) : "Source: approved rights rows",
+        ]);
+      });
+      g.addEventListener("mouseleave", hideHover);
+      g.addEventListener("click", () => {
+        state.selected = state.selected === p.id ? null : p.id;
+        state.simPrincipal = p.id;
+        state.simActionKey = defaultActionFor(p.id);
+        playSfx("click");
+        toast("Focused " + p.label + " (" + p.visible_count + " visible rows)");
+        renderAll();
+      });
+      nodeLayer.appendChild(g);
+    });
+
+    // 5. Draw Group Nodes (hexagon in Look B, chamfered plate in Look A)
+    DATA.groups.forEach(gr => {
+      const pt = pos[gr.id];
+      const members = DATA.role_admin[gr.id] || [];
+      const pending = members.filter(m => m.state !== "approved").length;
+      const g = svgEl("g", {
+        class: "node-g" + (state.selected === gr.id ? " selected" : "") + (auditEntry && auditEntry.entity === gr.id ? " audit-hit" : ""),
+        tabindex: "0", role: "button", "aria-label": gr.label + " (" + members.length + " memberships)",
+      });
+      if (state.look === "atelier-ledger") {
+        const r = 24;
+        const pts = [];
+        for (let k = 0; k < 6; k++) {
+          const ang = (Math.PI / 3) * k - Math.PI / 6;
+          pts.push((pt.x + r * Math.cos(ang)).toFixed(1) + "," + (pt.y + r * Math.sin(ang)).toFixed(1));
+        }
+        g.appendChild(svgEl("polygon", { points: pts.join(" "), class: "node-shape" }));
+        g.appendChild(svgEl("text", { x: pt.x, y: pt.y + 4, "text-anchor": "middle", class: "node-sub" }, members.length + "m"));
+        g.appendChild(svgEl("text", { x: pt.x, y: pt.y + 38, "text-anchor": "middle", class: "node-label" }, gr.id.replace("grp:", "")));
+      } else {
+        g.appendChild(svgEl("rect", { x: pt.x - 86, y: pt.y - 17, width: 172, height: 34, rx: 6, class: "node-shape" }));
+        g.appendChild(svgEl("text", { x: pt.x - 74, y: pt.y - 1, class: "node-label" }, "⬡ " + gr.label.slice(0, 19)));
+        g.appendChild(svgEl("text", { x: pt.x - 74, y: pt.y + 11, class: "node-sub" },
+          members.length + " edges" + (pending ? " · " + pending + " pending" : " · all approved")));
+      }
+      g.addEventListener("mouseenter", () => {
+        showHover(gr.label + " (" + gr.id + ")", [
+          "Memberships: " + members.length + " (" + pending + " pending)",
+          "Members: " + (members.map(m => m.member.split(":")[1] + " [" + m.state + "]").join(", ") || "none"),
+          "Governance: edge:* requires four-eyes set_rights",
+        ]);
+      });
+      g.addEventListener("mouseleave", hideHover);
+      g.addEventListener("click", () => {
+        state.selected = state.selected === gr.id ? null : gr.id;
+        playSfx("click");
+        toast("Focused group " + gr.label);
+        renderAll();
+      });
+      nodeLayer.appendChild(g);
+    });
+
+    // 6. Draw Capability Nodes (shield / badge)
+    capsShown.forEach(cap => {
+      const pt = pos["cap:" + cap];
+      const g = svgEl("g", {
+        class: "node-g" + (state.selected === "cap:" + cap ? " selected" : ""),
+        tabindex: "0", role: "button", "aria-label": cap,
+      });
+      if (state.look === "atelier-ledger") {
+        g.appendChild(svgEl("rect", { x: pt.x - 42, y: pt.y - 14, width: 84, height: 28, rx: 14, class: "node-shape" }));
+        g.appendChild(svgEl("text", { x: pt.x, y: pt.y + 4, "text-anchor": "middle", class: "node-sub" }, cap.split(" on ")[0].slice(0, 11)));
+      } else {
+        g.appendChild(svgEl("rect", { x: pt.x - 98, y: pt.y - 14, width: 196, height: 28, rx: 14, class: "node-shape" }));
+        g.appendChild(svgEl("text", { x: pt.x - 86, y: pt.y + 4, class: "node-sub" }, "⛨ " + cap.slice(0, 26)));
+      }
+      g.addEventListener("mouseenter", () => {
+        const holders = DATA.principals.filter(p => p.capabilities.includes(cap)).map(p => p.id.split(":")[1]);
+        showHover("Capability: " + cap, ["Held by: " + (holders.join(", ") || "none")]);
+      });
+      g.addEventListener("mouseleave", hideHover);
+      g.addEventListener("click", () => {
+        state.selected = state.selected === "cap:" + cap ? null : "cap:" + cap;
+        playSfx("click");
+        renderAll();
+      });
+      nodeLayer.appendChild(g);
+    });
+  }
+
+  // ---------------- Right Drawer Views (Role Admin, What-If Lab, Rights Audit) ----------------
+  function renderDrawer() {
+    const panel = document.getElementById("drawer-panel");
+    panel.classList.toggle("collapsed", state.collapsed);
+    document.getElementById("collapse-icon").textContent = state.collapsed ? "«" : "»";
+
+    document.querySelectorAll(".rail-tab[data-mode]").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-mode") === state.mode && !state.collapsed);
+    });
+
+    const title = document.getElementById("drawer-title");
+    const badge = document.getElementById("drawer-badge");
+    const body = document.getElementById("drawer-body");
+    body.textContent = "";
+
+    if (state.mode === "roles") {
+      title.textContent = "Role Admin";
+      badge.textContent = Object.keys(DATA.role_admin).length + " groups";
+      Object.keys(DATA.role_admin).forEach(gid => {
+        const gr = DATA.groups.find(x => x.id === gid);
+        const card = el("div", { class: "card" });
+        const head = el("div", { class: "card-head" });
+        head.appendChild(el("span", null, (gr ? gr.label : gid)));
+        head.appendChild(el("span", { class: "state-tag" }, DATA.role_admin[gid].length + " edges"));
+        card.appendChild(head);
+        DATA.role_admin[gid].forEach(m => {
+          const r = el("div", { class: "member-row" });
+          r.appendChild(el("span", null, m.member + " (" + m.edge + ")"));
+          const stCls = m.state === "approved" ? "st-ok" : (m.state === "waiting to be added" ? "st-add" : "st-end");
+          r.appendChild(el("span", { class: "state-tag " + stCls }, m.state));
+          r.addEventListener("click", () => {
+            state.selected = m.member;
+            playSfx("click");
+            toast(m.member + " in " + gid + ": " + m.state);
+            renderGraph();
+          });
+          card.appendChild(r);
+        });
+        body.appendChild(card);
+      });
+    } else if (state.mode === "whatif") {
+      title.textContent = "What-If Lab";
+      badge.textContent = "written: false";
+
+      const ctrl = el("div", { class: "card" });
+      ctrl.appendChild(el("label", { class: "field-label", for: "sim-p" }, "Principal"));
+      const selP = el("select", { id: "sim-p" });
+      DATA.principals.forEach(p => {
+        const o = el("option", { value: p.id }, p.label + " (" + p.id + ")");
+        if (p.id === state.simPrincipal) o.selected = true;
+        selP.appendChild(o);
+      });
+      selP.addEventListener("change", () => {
+        state.simPrincipal = selP.value;
+        state.simActionKey = defaultActionFor(selP.value);
+        state.selected = selP.value;
+        playSfx("switch");
+        renderAll();
+      });
+      ctrl.appendChild(selP);
+
+      ctrl.appendChild(el("label", { class: "field-label", for: "sim-a", style: "margin-top:8px" }, "Hypothetical group move"));
+      const selA = el("select", { id: "sim-a" });
+      const opts = DATA.what_if[state.simPrincipal] || {};
+      Object.keys(opts).forEach(k => {
+        const w = opts[k];
+        const verb = k.startsWith("join:") ? "JOIN " : "LEAVE ";
+        const g = k.split(":").slice(1).join(":");
+        const o = el("option", { value: k }, verb + g + " (+" + w.rows_gained.length + "/-" + w.rows_lost.length + " rows)");
+        if (k === state.simActionKey) o.selected = true;
+        selA.appendChild(o);
+      });
+      selA.addEventListener("change", () => {
+        state.simActionKey = selA.value;
+        const w = opts[selA.value];
+        playSfx(w && w.rows_lost.length > w.rows_gained.length ? "loss" : "gain");
+        toast("What-If preview: +" + w.rows_gained.length + " / -" + w.rows_lost.length + " rows (nothing written)");
+        renderAll();
+      });
+      ctrl.appendChild(selA);
+      body.appendChild(ctrl);
+
+      const sim = currentSim();
+      if (sim) {
+        const dg = el("div", { class: "delta-grid" });
+        const gBox = el("div", { class: "delta-box" });
+        gBox.appendChild(el("div", { class: "field-label" }, "ROWS GAINED"));
+        gBox.appendChild(el("div", { class: "delta-num delta-gain" }, "+" + sim.rows_gained.length));
+        gBox.appendChild(el("div", { class: "hover-kv" }, sim.rows_gained.slice(0, 5).join(", ") || "none"));
+        dg.appendChild(gBox);
+
+        const lBox = el("div", { class: "delta-box" });
+        lBox.appendChild(el("div", { class: "field-label" }, "ROWS LOST"));
+        lBox.appendChild(el("div", { class: "delta-num delta-loss" }, "-" + sim.rows_lost.length));
+        lBox.appendChild(el("div", { class: "hover-kv" }, sim.rows_lost.slice(0, 5).join(", ") || "none"));
+        dg.appendChild(lBox);
+        body.appendChild(dg);
+
+        const det = el("div", { class: "card" });
+        det.appendChild(el("div", { class: "card-head" }, "Columns & Capabilities (0 values shown)"));
+        const colChanges = Object.entries(sim.columns_changed || {});
+        det.appendChild(el("div", { class: "hover-kv" }, "Column shifts: " + (colChanges.length
+          ? colChanges.map(([a, pair]) => a + ": " + pair[0] + " -> " + pair[1]).join("; ") : "none")));
+        det.appendChild(el("div", { class: "hover-kv", style: "margin-top:4px" }, "Capabilities gained: " + ((sim.capabilities_gained || []).join(", ") || "none")));
+        det.appendChild(el("div", { class: "hover-kv", style: "margin-top:4px" }, "Capabilities lost: " + ((sim.capabilities_lost || []).join(", ") || "none")));
+        det.appendChild(el("div", { class: "hover-kv", style: "margin-top:6px" }, "Receipt: " + sim.receipt + " · written=" + String(sim.written)));
+        body.appendChild(det);
+      }
+    } else if (state.mode === "audit") {
+      const changes = DATA.rights_audit.changes || [];
+      title.textContent = "Rights Audit";
+      badge.textContent = (state.auditIndex + 1) + " / " + changes.length;
+
+      const scrub = el("div", { class: "card" });
+      const head = el("div", { class: "card-head" });
+      head.appendChild(el("span", null, "Time-Travel Scrubber"));
+      const playBtn = el("button", { class: "hud-btn", type: "button" }, state.auditPlaying ? "Pause" : "Play");
+      playBtn.addEventListener("click", toggleAuditPlay);
+      head.appendChild(playBtn);
+      scrub.appendChild(head);
+
+      const range = el("input", { type: "range", min: "0", max: String(Math.max(0, changes.length - 1)), value: String(state.auditIndex) });
+      range.addEventListener("input", () => {
+        state.auditIndex = Number(range.value);
+        renderGraph();
+        renderAuditSlice(changes);
+      });
+      scrub.appendChild(range);
+      body.appendChild(scrub);
+
+      const listWrap = el("div", { id: "audit-list", style: "display:flex;flex-direction:column;gap:6px" });
+      body.appendChild(listWrap);
+      renderAuditSlice(changes);
+    }
+  }
+
+  function renderAuditSlice(changes) {
+    const wrap = document.getElementById("audit-list");
+    if (!wrap) return;
+    wrap.textContent = "";
+    const start = Math.max(0, state.auditIndex - 12);
+    const slice = changes.slice(start, state.auditIndex + 1).reverse();
+    slice.forEach((ch, idx) => {
+      const realIdx = state.auditIndex - idx;
+      const row = el("div", { class: "audit-row" + (realIdx === state.auditIndex ? " active" : "") });
+      row.appendChild(el("div", { style: "font-weight:700" }, ch.when + " · " + ch.entity + " · " + ch.attr));
+      row.appendChild(el("div", null, (ch.was ? ch.was + " -> " : "") + ch.value + " [" + ch.state + "]" + (ch.valid_to ? " until " + ch.valid_to : "")));
+      row.appendChild(el("div", { style: "color:var(--ink-muted)" }, "proposed=" + ch.proposed_by + " · decided=" + (ch.decided_by || "pending")));
+      row.addEventListener("click", () => {
+        state.auditIndex = realIdx;
+        state.selected = ch.entity;
+        playSfx("click");
+        renderAll();
+      });
+      wrap.appendChild(row);
+    });
+  }
+
+  function toggleAuditPlay() {
+    state.auditPlaying = !state.auditPlaying;
+    clearInterval(state.auditTimer);
+    if (state.auditPlaying) {
+      if (state.auditIndex >= (DATA.rights_audit.changes || []).length - 1) state.auditIndex = 0;
+      state.auditTimer = setInterval(() => {
+        if (state.auditIndex < (DATA.rights_audit.changes || []).length - 1) {
+          state.auditIndex++;
+          renderAll();
+        } else {
+          state.auditPlaying = false;
+          clearInterval(state.auditTimer);
+          renderDrawer();
+        }
+      }, 450);
+    }
+    renderDrawer();
+  }
+
+  function renderAll() {
+    renderChrome();
+    renderGraph();
+    renderDrawer();
+  }
+
+  // ---------------- Wire Controls & Keyboard Shortcuts ----------------
+  document.getElementById("btn-look").addEventListener("click", () => {
+    const idx = DATA.looks.findIndex(l => l.look_id === state.look);
+    const nxt = DATA.looks[(idx + 1) % DATA.looks.length];
+    state.look = nxt.look_id;
+    try { window.localStorage.setItem(LOOK_KEY, state.look); } catch (_e) {}
+    playSfx("switch");
+    toast("P44 Look: " + nxt.label + " (" + nxt.tool_chrome + ")");
+    renderAll();
+  });
+
+  document.getElementById("btn-mute").addEventListener("click", () => {
+    state.muted = !state.muted;
+    try { window.localStorage.setItem(MUTE_KEY, state.muted ? "1" : "0"); } catch (_e) {}
+    if (!state.muted) playSfx("click");
+    toast(state.muted ? "HUD sound muted (remembered)" : "HUD sound enabled (remembered)");
+    renderChrome();
+  });
+
+  document.getElementById("btn-reset").addEventListener("click", () => {
+    state.selected = null;
+    state.auditPlaying = false;
+    clearInterval(state.auditTimer);
+    playSfx("click");
+    toast("Selection reset");
+    renderAll();
+  });
+
+  const kbdModal = document.getElementById("kbd-modal");
+  document.getElementById("btn-help").addEventListener("click", () => kbdModal.classList.add("open"));
+  document.getElementById("btn-close-help").addEventListener("click", () => kbdModal.classList.remove("open"));
+
+  document.querySelectorAll(".rail-tab[data-mode]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const m = btn.getAttribute("data-mode");
+      if (state.mode === m && !state.collapsed) {
+        state.collapsed = true;
+      } else {
+        state.mode = m;
+        state.collapsed = false;
+      }
+      playSfx("switch");
+      renderAll();
+    });
+  });
+
+  document.getElementById("btn-collapse").addEventListener("click", () => {
+    state.collapsed = !state.collapsed;
+    playSfx("switch");
+    renderDrawer();
+  });
+
+  window.addEventListener("keydown", (ev) => {
+    if (ev.target && (ev.target.tagName === "SELECT" || ev.target.tagName === "INPUT")) return;
+    if (ev.key === "1") { state.mode = "roles"; state.collapsed = false; playSfx("switch"); renderAll(); }
+    else if (ev.key === "2") { state.mode = "whatif"; state.collapsed = false; playSfx("switch"); renderAll(); }
+    else if (ev.key === "3") { state.mode = "audit"; state.collapsed = false; playSfx("switch"); renderAll(); }
+    else if (ev.key === "l" || ev.key === "L") { document.getElementById("btn-look").click(); }
+    else if (ev.key === "m" || ev.key === "M") { document.getElementById("btn-mute").click(); }
+    else if (ev.key === "?") { kbdModal.classList.toggle("open"); }
+    else if (ev.key === "Escape") { kbdModal.classList.remove("open"); document.getElementById("btn-reset").click(); }
+    else if (ev.key === " " && state.mode === "audit") { ev.preventDefault(); toggleAuditPlay(); }
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

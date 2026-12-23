@@ -772,6 +772,10 @@ class _BadAnchorDate(ValueError):
     """Raised when a semi-additive fact row has a missing or invalid period_anchor date."""
 
 
+class _AmbiguousAnchor(ValueError):
+    """Raised when an intermediate kind under locality has multiple declared date period_anchors."""
+
+
 def _compute_semi_additive(raw_rows, dims, meas, fields):
     """Sums across non-time dimensions, applies period_rule (last, first, avg) across period_anchor dates within each group."""
     from datetime import date
@@ -1370,7 +1374,11 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         step("Q8 compile and run", "refused", "not a plain identifier, so it can't be spliced into SQL: %s" % ", ".join(
             repr(x) for x in unsafe[:3]), "sem_fields, sem_surfaces", "names are identifiers, never code")
         return stop("refused: unsafe name in the semantic rows")
-    sql, args = _compile(conn, s, req, fields, joins, known_at)
+    try:
+        sql, args = _compile(conn, s, req, fields, joins, known_at)
+    except _AmbiguousAnchor as exc:
+        step("Q8 compile and run", "refused", str(exc), "sem_fields", "unambiguous intermediate date anchor")
+        return stop("refused: ambiguous date anchor")
     cur = conn.execute(sql, args)
     names_out = [d[0] for d in cur.description]
     raw_rows = [dict(zip(names_out, r)) for r in cur.fetchall()]
@@ -1648,16 +1656,18 @@ def _compile(conn, s, req, fields, joins, known_at):
                 return "(SELECT value %s)" % cond
 
         def _kind_date_anchor(base_kind):
-            req_anchors = sorted({f["source_attr"] for f in fields.values()
-                                  if f["entity_kind"] == base_kind and f.get("source_attr")
-                                  and (f.get("transform") in ("month", "year")
-                                       or _source_type(conn, f["source_attr"]) == "date")})
-            if len(req_anchors) == 1:
-                return req_anchors[0]
             mod_anchors = sorted({r[0] for r in conn.execute(
                 "SELECT DISTINCT period_anchor FROM sem_fields WHERE entity_kind = ? AND approval = 'approved'"
                 " AND period_anchor IS NOT NULL", (base_kind,)) if r[0] and _source_type(conn, r[0]) == "date"})
-            return mod_anchors[0] if len(mod_anchors) == 1 else None
+            if len(mod_anchors) == 1:
+                return mod_anchors[0]
+            if len(mod_anchors) > 1:
+                chosen = req.get("anchor")
+                if chosen in mod_anchors:
+                    return chosen
+                raise _AmbiguousAnchor("ambiguous date anchor on %s (%s); specify anchor"
+                                       % (base_kind, ", ".join(mod_anchors)))
+            return None
 
         has_loc = any(fields[m].get("locality") for m in meas)
         fact_date_anchor = anchor_attr if (anchor_attr and not series and (not has_loc or _source_type(conn, anchor_attr) == "date")) else None
@@ -1684,6 +1694,8 @@ def _compile(conn, s, req, fields, joins, known_at):
                 if has_loc:
                     inter_anchor = _kind_date_anchor(base_kind)
                     if inter_anchor:
+                        if not k.NAME_RE.fullmatch(str(inter_anchor)):
+                            raise ValueError("unsafe anchor %r" % (inter_anchor,))
                         at_expr = "(SELECT value FROM %s x WHERE x.entity = %s.entity AND x.attr = '%s')" % (
                             mbase, base_al, inter_anchor)
                 key, conflicts = "(SELECT value FROM %s y WHERE y.entity = %s.entity AND y.attr = '%s')" % (

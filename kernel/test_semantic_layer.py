@@ -1371,6 +1371,11 @@ def t36_c78_f5_locality_dated_dim():
         ("field:avg_age_loc", "transform", "none"), ("field:avg_age_loc", "aggregation", "avg"),
         ("field:avg_age_loc", "locality", "member"), ("field:avg_age_loc", "additivity", "non_additive"),
         ("field:avg_age_loc", "sensitivity", "internal"),
+        ("term:posted_on", "meaning", "posting date"), ("term:posted_on", "type", "date"), ("term:posted_on", "owner", "c78"),
+        ("term:posting_year", "meaning", "posting year"), ("term:posting_year", "type", "text"), ("term:posting_year", "owner", "c78"),
+        ("field:posting_year", "label", "Posting year"), ("field:posting_year", "role", "dimension"),
+        ("field:posting_year", "entity_kind", "hwclm"), ("field:posting_year", "source_attr", "posted_on"),
+        ("field:posting_year", "transform", "year"), ("field:posting_year", "sensitivity", "internal"),
     ], at)
     sl.admit_rows(conn, "f5-data", [
         ("member:L4A", "member_age", "70"),
@@ -1378,21 +1383,52 @@ def t36_c78_f5_locality_dated_dim():
         ("provider:PR_DATED", "specialty", "Surgery", "2045-07-01", "2045-12-31"),
         ("hwclm:L4C1#1", "hw_claim_id", "L4C1"), ("hwclm:L4C1#1", "member_key", "member:L4A"),
         ("hwclm:L4C1#1", "provider_key", "provider:PR_DATED"), ("hwclm:L4C1#1", "service_from", "2045-02-01"),
+        ("hwclm:L4C1#1", "paid_date", "2045-08-10"), ("hwclm:L4C1#1", "posted_on", "2045-10-01"),
         ("hwclm:L4C1#1", "claim_form", "PROF"),
         ("hwclm:L4C2#1", "hw_claim_id", "L4C2"), ("hwclm:L4C2#1", "member_key", "member:L4A"),
         ("hwclm:L4C2#1", "provider_key", "provider:PR_DATED"), ("hwclm:L4C2#1", "service_from", "2045-08-01"),
+        ("hwclm:L4C2#1", "paid_date", "2045-09-01"), ("hwclm:L4C2#1", "posted_on", "2045-10-01"),
         ("hwclm:L4C2#1", "claim_form", "PROF"),
     ], "2099-01-02T00:00:00Z", origin="observed")
-    r_feb = sl.plan(conn, {"measures": ["avg_age_loc"], "dimensions": ["specialty"],
-                           "filters": {"service_month": "2045-02"}}, record=False)
-    check("C78 F5: locality + dated provider.specialty resolves Cardiology on 2045-02 claim (not conflict)",
-          r_feb["status"] == "answered" and r_feb["rows"] == [{"specialty": "Cardiology", "avg_age_loc": 70.0}])
-    r_both = sl.plan(conn, {"measures": ["avg_age_loc"], "dimensions": ["specialty"],
-                            "filters": {"service_year": "2045"}}, record=False)
-    check("C78 F5: locality + dated provider.specialty splits 2045 into Cardiology and Surgery",
-          r_both["status"] == "answered"
-          and r_both["rows"] == [{"specialty": "Cardiology", "avg_age_loc": 70.0},
-                                 {"specialty": "Surgery", "avg_age_loc": 70.0}])
+    # Equivalent filters selecting L4C1 must all keep Cardiology (never shift to Surgery via paid_month)
+    for flt in ({"service_month": "2045-02"}, {"paid_month": "2045-08"},
+                {"service_month": "2045-02", "paid_month": "2045-08"}):
+        r_one = sl.plan(conn, {"measures": ["avg_age_loc"], "dimensions": ["specialty"], "filters": flt}, record=False)
+        check("C78 F5: filter %s resolves L4C1 specialty as Cardiology" % (flt,),
+              r_one["status"] == "answered" and r_one["rows"] == [{"specialty": "Cardiology", "avg_age_loc": 70.0}])
+    # Equivalent filters selecting both 2045 claims must all split Cardiology and Surgery (never collapse via posting_year)
+    expected_both = [{"specialty": "Cardiology", "avg_age_loc": 70.0}, {"specialty": "Surgery", "avg_age_loc": 70.0}]
+    for flt in ({"service_year": "2045"}, {"posting_year": "2045"},
+                {"service_year": "2045", "posting_year": "2045"}):
+        r_both = sl.plan(conn, {"measures": ["avg_age_loc"], "dimensions": ["specialty"], "filters": flt}, record=False)
+        check("C78 F5: filter %s splits 2045 into Cardiology and Surgery" % (flt,),
+              r_both["status"] == "answered" and r_both["rows"] == expected_both)
+    # Ambiguous model anchors on the intermediate kind must refuse unless an explicit anchor is chosen
+    sl.admit_rows(conn, "f5-ambig-anchor", [
+        ("term:paid_by_paydate", "meaning", "paid by payment date"), ("term:paid_by_paydate", "type", "decimal"),
+        ("term:paid_by_paydate", "unit", "USD"), ("term:paid_by_paydate", "grain", "claim version"),
+        ("term:paid_by_paydate", "period_anchor", "paid_date"), ("term:paid_by_paydate", "owner", "c78"),
+        ("field:paid_by_paydate", "label", "Paid by pay date"), ("field:paid_by_paydate", "role", "measure"),
+        ("field:paid_by_paydate", "entity_kind", "hwclm"), ("field:paid_by_paydate", "source_attr", "paid_delta"),
+        ("field:paid_by_paydate", "transform", "none"), ("field:paid_by_paydate", "aggregation", "sum"),
+        ("field:paid_by_paydate", "additivity", "additive"), ("field:paid_by_paydate", "sensitivity", "internal"),
+    ], "2099-01-03T00:00:00Z")
+    r_ambig = sl.plan(conn, {"measures": ["avg_age_loc"], "dimensions": ["specialty"],
+                             "filters": {"service_month": "2045-02"}}, record=False)
+    check("C78 F5: multiple model date anchors on intermediate kind refuse without explicit anchor",
+          r_ambig["status"] == "refused: ambiguous date anchor")
+    r_exp_svc = sl.plan(conn, {"measures": ["avg_age_loc"], "dimensions": ["specialty"],
+                               "filters": {"service_month": "2045-02"}, "anchor": "service_from"}, record=False)
+    check("C78 F5: explicit anchor=service_from resolves Cardiology",
+          r_exp_svc["status"] == "answered" and r_exp_svc["rows"] == [{"specialty": "Cardiology", "avg_age_loc": 70.0}])
+    r_exp_paid = sl.plan(conn, {"measures": ["avg_age_loc"], "dimensions": ["specialty"],
+                                "filters": {"service_month": "2045-02"}, "anchor": "paid_date"}, record=False)
+    check("C78 F5: explicit anchor=paid_date resolves Surgery",
+          r_exp_paid["status"] == "answered" and r_exp_paid["rows"] == [{"specialty": "Surgery", "avg_age_loc": 70.0}])
+    r_no_hop = sl.plan(conn, {"measures": ["avg_age_loc"], "dimensions": ["claim_form"],
+                              "filters": {"service_month": "2045-02"}}, record=False)
+    check("C78 F5: no downstream hop past intermediate kind still answers without anchor",
+          r_no_hop["status"] == "answered" and r_no_hop["rows"] == [{"claim_form": "PROF", "avg_age_loc": 70.0}])
 
 
 if __name__ == "__main__":

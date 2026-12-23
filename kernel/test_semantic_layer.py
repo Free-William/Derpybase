@@ -2208,6 +2208,26 @@ def t36_c08_mart_audience_boundary_hardening():
           r_4_unreadable["status"] == r_4_unknown["status"] and r_4_unreadable["status"].startswith("refused"))
 
 
+def t37_receipt_year():
+    conn, _ = fresh()
+    for route in ({}, {"force_surface": "surface:tall"}):
+        ids = []
+        for year in ("2024", "2025", "2024", "2030"):
+            r = sl.plan(conn, dict(route, measures=["paid_amount"], filters={"service_year": year}))
+            check("year answered", r["status"] == "answered")
+            ids.append(r["receipt"])
+        check("four independent runs", len(set(ids)) == 4)
+        check("recover service years by run alone including empty aggregate",
+              [sl.receipt_years(conn, i, "internal") for i in ids] ==
+              [{"service_year": y} for y in ("2024", "2025", "2024", "2030")])
+        check("no public year disclosure", not sl.receipt_years(conn, ids[0], "public"))
+    for value in ("private-text", "2024 ", {"op": "between", "value": ["2024", "2025"]}):
+        r = sl.plan(conn, dict(measures=["paid_amount"], filters={"service_year": value}))
+        check("no arbitrary literals or ranges", not sl.receipt_years(conn, r["receipt"], "internal"))
+    sl.plan(conn, dict(measures=["paid_amount"], filters={"service_year": "2026"}), record=False)
+    check("no unrecorded writes", conn.execute("SELECT COUNT(*) FROM sem_receipt_years").fetchone()[0] == 8)
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

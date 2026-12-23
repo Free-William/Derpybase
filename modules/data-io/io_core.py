@@ -441,24 +441,21 @@ def sha256_file(path):
 
 def dumps_exact(obj):
     """json.dumps that writes a Decimal as a JSON number with every digit (Singer readers parse it back exactly)."""
-    marks = {}
-
-    def walk(o):
+    # Emit decimals at their own position. A placeholder can also be a real key or value.
+    def emit(o):
         if isinstance(o, decimal.Decimal):
-            tok = "__derpy_decimal_%d__" % len(marks)
-            marks[tok] = format(o, "f")
-            return tok
+            if not o.is_finite():
+                raise ValueError("non-finite decimal cannot be a JSON number")
+            return format(o, "f")
         if isinstance(o, dict):
-            return {kk: walk(v) for kk, v in o.items()}
-        if isinstance(o, list):
-            return [walk(v) for v in o]
-        if hasattr(o, "isoformat"):
-            return o.isoformat()
-        return o
-    s = json.dumps(walk(obj))
-    for tok, num in marks.items():
-        s = s.replace('"%s"' % tok, num)
-    return s
+            if any(not isinstance(k, str) for k in o):
+                raise TypeError("Singer object keys must be strings")
+            return "{" + ", ".join(json.dumps(k) + ": " + emit(v) for k, v in o.items()) + "}"
+        if isinstance(o, (list, tuple)):
+            return "[" + ", ".join(emit(v) for v in o) + "]"
+        return json.dumps(o.isoformat() if hasattr(o, "isoformat") else o, allow_nan=False)
+
+    return emit(obj)
 
 
 def write_json(path, obj):

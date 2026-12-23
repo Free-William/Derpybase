@@ -274,6 +274,7 @@ def read_csv(path):
 
 
 def read_jsonl(path):
+    paths = {}
     rows, names = [], []
     with open(path, encoding="utf-8") as f:
         for i, line in enumerate(f):
@@ -286,7 +287,7 @@ def read_jsonl(path):
                 raise IORefused("%s isn't JSON: %s" % (where, e))
             if not isinstance(obj, dict):
                 raise IORefused("%s isn't an object" % where)
-            obj = _flat(obj, where)
+            obj = _flat(obj, where, _seen=paths)
             for kk in obj:
                 if kk not in names:
                     names.append(kk)
@@ -474,7 +475,7 @@ def _flat(record, path, prefix="", _src=(), _out=None, _seen=None):
         elif isinstance(v, list):
             raise IORefused("%s: %r is a list; land it through dlt (child tables) or flatten it in the source first" % (path or "stdin", name))
         else:
-            if name in seen:
+            if name in seen and seen[name] != src:
                 raise IORefused("%s: flattened column %r collides between %s and %s"
                                 % (path or "stdin", name, _fmt_path(seen[name]), _fmt_path(src)))
             seen[name] = src
@@ -491,7 +492,7 @@ def _flat_props(props, prefix="", where="", _src=(), _out=None, _seen=None):
         if isinstance(p, dict) and "properties" in p and "object" in (p.get("type") if isinstance(p.get("type"), list) else [p.get("type")]):
             _flat_props(p["properties"], name + "__", where, src, out, seen)
         else:
-            if name in seen:
+            if name in seen and seen[name] != src:
                 raise IORefused("%s: flattened schema column %r collides between %s and %s"
                                 % (where or "schema", name, _fmt_path(seen[name]), _fmt_path(src)))
             seen[name] = src
@@ -521,6 +522,7 @@ def _with_extras(cols, data):
 def read_singer(path):
     """The Singer spec (github.com/singer-io/getting-started): SCHEMA before RECORDs, key_properties for keys."""
     schemas, rows, order = {}, {}, []
+    paths = {}
     for line, m in _messages(path):
         t = m.get("type")
         if t == "SCHEMA":
@@ -531,7 +533,7 @@ def read_singer(path):
             s = m.get("stream")
             if s not in schemas:
                 raise IORefused("%s line %d: RECORD for %r before its SCHEMA (the Singer spec requires one)" % (path or "stdin", line, s))
-            rows.setdefault(s, []).append(_flat(m["record"], "%s line %d" % (path or "stdin", line)))
+            rows.setdefault(s, []).append(_flat(m["record"], "%s line %d" % (path or "stdin", line), _seen=paths.setdefault(s, {})))
         elif t in ("STATE", "ACTIVATE_VERSION", "BATCH"):
             continue
         else:
@@ -539,7 +541,8 @@ def read_singer(path):
     out = []
     for s in order:
         sch = schemas[s]
-        props = _flat_props(sch["schema"].get("properties", {}), where="%s stream %r" % (path or "stdin", s))
+        props = _flat_props(sch["schema"].get("properties", {}), where="%s stream %r" % (path or "stdin", s),
+                            _seen=paths.get(s))
         cols = [{"name": n, "type": json_schema_type(p), "comment": p.get("description")} for n, p in props.items()]
         cols = _with_extras(cols, rows.get(s, []))
         data = [{c["name"]: _proto_cell(r.get(c["name"]), c["type"]) for c in cols} for r in rows.get(s, [])]
@@ -555,6 +558,7 @@ def read_airbyte(spec):
     path = u.path
     catalog_path = (urllib.parse.parse_qs(u.query).get("catalog") or [None])[0]
     streams = {}
+    paths = {}
     if catalog_path:
         with open(catalog_path, encoding="utf-8") as f:
             cat = json.load(f, object_pairs_hook=_no_dup_pairs(catalog_path))
@@ -573,7 +577,7 @@ def read_airbyte(spec):
             name = rec["stream"]
             if name not in order:
                 order.append(name)
-            rows.setdefault(name, []).append(_flat(rec["data"], "%s line %d" % (path or "stdin", line)))
+            rows.setdefault(name, []).append(_flat(rec["data"], "%s line %d" % (path or "stdin", line), _seen=paths.setdefault(name, {})))
         elif t in ("STATE", "LOG", "TRACE", "CONTROL", "SPEC", "CONNECTION_STATUS"):
             continue
         else:
@@ -584,7 +588,8 @@ def read_airbyte(spec):
         data = rows[name]
         if s:
             props = _flat_props(s.get("json_schema", {}).get("properties", {}),
-                                where="%s stream %r" % (catalog_path or path or "stdin", name))
+                                where="%s stream %r" % (catalog_path or path or "stdin", name),
+                                _seen=paths.get(name))
             cols = [{"name": n, "type": json_schema_type(p), "comment": p.get("description")} for n, p in props.items()]
             pk = s.get("source_defined_primary_key") or []
             key = [p[0] if isinstance(p, list) else p for p in pk]

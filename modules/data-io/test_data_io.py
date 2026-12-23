@@ -1183,6 +1183,167 @@ class Exactness(Base):
         send_out._write_csv_row(buf, [None, r"\N", ""], null_marker=r"\N")
         self.assertEqual(buf.getvalue(), '\\N\n"\\N"\n""\n\\N,"\\N",\n')
 
+    def test_cross_record_and_schema_path_collisions_are_refused_per_stream(self):
+        """Distinct source paths flattening to one column name are refused across separate records and
+        between records and schemas within each stream, while separate streams stay isolated."""
+        a = {"site__id": "A"}
+        b = {"site": {"id": "B"}}
+        base_cases = [
+            ("repeat", [b, b], [["site__id"], ["B"], ["B"]]),
+            ("late", [b, {"extra": "C"}], [["site__id", "extra"], ["B", ""], ["", "C"]]),
+            ("same", [{**a, **b}], None),
+            ("forward", [a, b], None),
+            ("reverse", [b, a], None),
+            ("gap", [a, {"extra": "C"}, b], None),
+            ("deep", [{"a__b": {"c": "A"}}, {"a": {"b__c": "B"}}], None),
+        ]
+        proto_extra = [
+            ("isolated", [a, b], [["site__id"], ["A"], ["site__id"], ["B"]]),
+            ("schema_lit_rec_nested", [b], None),
+            ("schema_nested_rec_lit", [a], None),
+        ]
+        for kind in ("jsonl", "singer", "airbyte"):
+            cases = base_cases + ([] if kind == "jsonl" else proto_extra)
+            for task, records, expected in cases:
+                p = os.path.join(self.tmp, "xpath_%s_%s.jsonl" % (kind, task))
+                msgs = []
+                stream_names = ["x", "y"] if task == "isolated" else ["x"]
+                for sname in stream_names:
+                    if task == "schema_lit_rec_nested":
+                        props = {"site__id": {"type": "string"}}
+                    elif task == "schema_nested_rec_lit":
+                        props = {"site": {"type": "object", "properties": {"id": {"type": "string"}}}}
+                    else:
+                        props = {}
+                    schema = {"type": "object", "properties": props}
+                    if kind == "singer":
+                        msgs.append({"type": "SCHEMA", "stream": sname, "schema": schema})
+                    elif kind == "airbyte":
+                        msgs.append({"type": "CATALOG", "catalog": {"streams": [{"name": sname, "json_schema": schema}]}})
+                for idx, obj in enumerate(records):
+                    sname = "y" if task == "isolated" and idx else "x"
+                    if kind == "jsonl":
+                        msgs.append(obj)
+                    elif kind == "singer":
+                        msgs.append({"type": "RECORD", "stream": sname, "record": obj})
+                    else:
+                        msgs.append({"type": "RECORD", "record": {"stream": sname, "data": obj}})
+                write(p, "".join(json.dumps(m) + "\n" for m in msgs))
+                if expected is not None:
+                    streams = [readers.read_jsonl(p)] if kind == "jsonl" else getattr(readers, "read_" + kind)(p)
+                    got = []
+                    for s in streams:
+                        out_dir = os.path.join(self.tmp, "xpath_out_%s_%s_%s" % (kind, task, s.name))
+                        csv_p = send_out.write_csv(
+                            [send_out.Table(s.name, [(c["name"], c["type"]) for c in s.columns], s.rows)], out_dir
+                        )[0]
+                        with open(csv_p, newline="", encoding="utf-8") as f:
+                            got.extend(csv.reader(f))
+                    self.assertEqual(got, expected, (kind, task))
+                else:
+                    with self.assertRaises(ioc.IORefused) as ctx:
+                        if kind == "jsonl":
+                            readers.read_jsonl(p)
+                        else:
+                            getattr(readers, "read_" + kind)(p)
+                    self.assertIn("collides", str(ctx.exception), (kind, task))
+        # External Airbyte ?catalog= file also catches record-vs-catalog path collisions
+        ext_cat = write(os.path.join(self.tmp, "xpath_ext_cat.json"),
+                        json.dumps({"streams": [{"name": "x", "json_schema": {"properties": {"site__id": {"type": "string"}}}}]}))
+        ext_rec = write(os.path.join(self.tmp, "xpath_ext_rec.jsonl"),
+                        json.dumps({"type": "RECORD", "record": {"stream": "x", "data": b}}) + "\n")
+        with self.assertRaises(ioc.IORefused) as ctx:
+            readers.read_airbyte("%s?catalog=%s" % (ext_rec, ext_cat))
+        self.assertIn("collides", str(ctx.exception))
+
+    def test_singer_dumps_exact_preserves_literal_decimal_markers_and_rejects_invalid_json(self):
+        """dumps_exact serializes Decimals in place so literal placeholder strings survive as IDs,
+        column names, and stream names across Singer/JSONL/dlt_bridge, while rejecting non-finite
+        numbers and non-string object keys."""
+        m0, m1 = "__derpy_decimal_0__", "__derpy_decimal_1__"
+        amt = decimal.Decimal("123456789012345678.0123")
+        tax = decimal.Decimal("-0.07")
+        cases = [
+            ("ordinary", "sales", "id", "AB", 1),
+            ("no_decimal", "sales", "id", m0, 0),
+            ("literal_id", "sales", "id", m0, 1),
+            ("second_marker", "sales", "id", m1, 2),
+            ("unused_marker", "sales", "id", m1, 1),
+            ("embedded", "sales", "id", "x" + m0, 1),
+            ("column_name", "sales", m0, "AB", 1),
+            ("stream_name", m0, "id", "AB", 1),
+        ]
+        for task, stream, key, text, count in cases:
+            dec_fields = [("amount", amt), ("tax", tax)][:count]
+            row = {key: text, **dict(dec_fields)}
+            cols = [(key, "string")] + [(k, "decimal") for k, _ in dec_fields]
+            t = send_out.Table(stream, cols, [row])
+            expected_rows = [{k: str(v) for k, v in row.items()}]
+            # Singer round-trip + exact raw RECORD JSON check
+            sg_p = os.path.join(self.tmp, "sg_mark_%s.singer.jsonl" % task)
+            send_out.write_singer([t], sg_p)
+            with open(sg_p, encoding="utf-8") as f:
+                rec_msg = json.loads(f.read().splitlines()[1], parse_float=decimal.Decimal)
+            self.assertEqual(rec_msg["stream"], stream, task)
+            self.assertEqual(rec_msg["record"], row, task)
+            (s_sg,) = readers.read_singer(sg_p)
+            self.assertEqual(s_sg.rows, expected_rows, ("singer", task))
+            # JSONL control
+            jl_p = send_out.write_jsonl([t], os.path.join(self.tmp, "jl_mark_%s" % task))[0]
+            self.assertEqual(readers.read_jsonl(jl_p).rows, expected_rows, ("jsonl", task))
+        # Nested structures, tuples, dates, and escaped strings
+        nested = {
+            "marker": m0,
+            "nums": [amt, (tax, decimal.Decimal("0.00"))],
+            "escaped": 'a"b\\c\nd\u00e9',
+            "day": dt.date(2026, 12, 23),
+            "ts": dt.datetime(2026, 12, 23, 1, 2, 3),
+            "flag": True,
+            "empty": None,
+        }
+        parsed = json.loads(ioc.dumps_exact(nested), parse_float=decimal.Decimal)
+        self.assertEqual(parsed["marker"], m0)
+        self.assertEqual(parsed["nums"], [amt, [tax, decimal.Decimal("0.00")]])
+        self.assertEqual(parsed["escaped"], 'a"b\\c\nd\u00e9')
+        self.assertEqual(parsed["day"], "2026-12-23")
+        self.assertEqual(parsed["ts"], "2026-12-23T01:02:03")
+        self.assertIs(parsed["flag"], True)
+        self.assertIsNone(parsed["empty"])
+        # Non-finite Decimals and floats are rejected as invalid JSON numbers
+        for bad_num in (
+            decimal.Decimal("NaN"), decimal.Decimal("sNaN"),
+            decimal.Decimal("Infinity"), decimal.Decimal("-Infinity"),
+            float("nan"), float("inf"), float("-inf"),
+        ):
+            with self.assertRaises(ValueError, msg=repr(bad_num)):
+                ioc.dumps_exact({"amount": bad_num})
+        # Non-string object keys are rejected (top-level and nested)
+        for bad_obj in ({1: "a"}, {"nested": {1: "a"}}):
+            with self.assertRaises(TypeError, msg=repr(bad_obj)):
+                ioc.dumps_exact(bad_obj)
+        # dlt_bridge.landing shares dumps_exact: verify via mock dlt destination wrapper
+        import dlt_bridge
+        fake_dlt = type("FakeDlt", (), {"destination": staticmethod(lambda fn, **kw: (lambda: fn))})()
+        land_dir = os.path.join(self.tmp, "dlt_land_exact")
+        with mock.patch.dict(sys.modules, {"dlt": fake_dlt}):
+            sink = dlt_bridge.landing(land_dir)
+        tbl = {
+            "name": "invoices",
+            "columns": {
+                "id": {"data_type": "text", "primary_key": True},
+                "amount": {"data_type": "decimal"},
+                "issued": {"data_type": "date"},
+                "_dlt_load_id": {"data_type": "text"},
+            },
+        }
+        sink([{"id": m0, "amount": amt, "issued": dt.date(2026, 12, 23), "_dlt_load_id": "x"}], tbl)
+        (s_dlt,) = readers.read_singer(os.path.join(land_dir, "invoices.singer.jsonl"))
+        self.assertEqual(s_dlt.rows, [{"id": m0, "amount": str(amt), "issued": "2026-12-23"}])
+        with self.assertRaises(ValueError):
+            sink([{"id": "bad", "amount": decimal.Decimal("NaN"), "issued": dt.date(2026, 12, 23)}], tbl)
+        with self.assertRaises(TypeError):
+            sink([{"id": "bad", "amount": {1: "x"}}], tbl)
+
     def test_table_names_must_be_unique_and_plain(self):
         self.bring(self.csv_source())
         real = send_out.wide_tables

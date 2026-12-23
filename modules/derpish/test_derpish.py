@@ -2540,19 +2540,19 @@ def t60_sql_grows_with_the_program():
     q = gen.to_sql(t, *key, "rows")
     db = sqlite3.connect(":memory:")
     db.execute("CREATE TABLE rows(x)")
-    xs = [1, None, 2 ** 20, 2 ** 40]
+    xs = [1, None, 2 ** 20, 2 ** 31 - 1, 2 ** 31, -(2 ** 31 - 1), -(2 ** 31), 2 ** 40]
     db.executemany("INSERT INTO rows VALUES (?)", [(x,) for x in xs])
     t0 = _time.time()
     got = [r[0] for r in db.execute(q + " ORDER BY rowid")]
     took = _time.time() - t0
     want = [lang.run(t, *key, {"row": {"x": x}}) for x in xs]
-    # SQL holds (NULL) past 64 bits where Python's whole numbers keep going (t52_sql_numbers_never_flip)
+    # SQL holds (NULL) past symmetric signed 64-bit range ±(2^63 - 1) where Python's whole numbers keep going (t52_sql_numbers_never_flip / B35)
     ok(len(q) < 20000 and took < 1 and [None if isinstance(w, lang.Held) or abs(w) >= 2 ** 63 else w for w in want] == got,
        "SQL for a 32-step doubling chain stays small (%d bytes) and quick, and agrees with the interpreter (B35 BP1)" % len(q))
     import hashlib
-    ok(len(q) == 10055 and '"derpish h' not in q and '"derpish e' not in q
-       and hashlib.sha256(q.encode("utf-8")).hexdigest() == "73948b86ae81a4c689014c8dd8faf3c20999b8c4b312207172c1ba023e0959e2",
-       "SQL for the 32-step BP1 doubling chain stays byte-identical with zero extra held/eager columns (B34)")
+    ok(len(q) == 12017 and '"derpish h' not in q and '"derpish e' not in q
+       and hashlib.sha256(q.encode("utf-8")).hexdigest() == "d72e711e5ae0bba594d17a02b635f9664ea818b9e2a6de6ca3ea964c03d0cf18",
+       "SQL for the 32-step BP1 doubling chain stays compact with zero extra held/eager columns (B34/B35 exact int64 guard)")
 
 
 def t61_whole_number_inputs():

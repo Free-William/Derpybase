@@ -1839,7 +1839,7 @@ def test_rain_tank_exact_zero_units():
        preservation.
     3. Verify all 715 boundary cases (2,145 checks/engine across all 4 engines): whole decilitres match exact
        expected amounts with 0 false > 0 alerts, while decimal litres agree across all 4 engines within 1e-14 L
-       and trigger exactly [4, 14, 22] (40 total) false > 0 alerts per engine.
+       and trigger exactly [14, 17, 26] (57 total) false > 0 alerts per engine under free-space-first capture.
     """
     lang = d.Language(packs=["rain-tank"])
     sc = "business/rain tank"
@@ -1903,9 +1903,9 @@ def test_rain_tank_exact_zero_units():
                 bad_flags[i] += int((x > 0) != (y > 0))
             cases_checked += 1
 
-    assert cases_checked == 715 and bad_flags == [4, 14, 22], (cases_checked, bad_flags)
+    assert cases_checked == 715 and bad_flags == [14, 17, 26], (cases_checked, bad_flags)
     con.close()
-    print(f"ok  rain-tank exact-zero units regression passed {cases_checked}x3=2,145 whole-decilitre checks/engine (0 false >0 flags; decimal litres reproduced {bad_flags}=40 false alerts/engine)")
+    print(f"ok  rain-tank exact-zero units regression passed {cases_checked}x3=2,145 whole-decilitre checks/engine (0 false >0 flags; decimal litres reproduced {bad_flags}=57 false alerts/engine)")
 
 
 def test_rain_tank_decimal_carry():
@@ -2987,6 +2987,299 @@ def test_ledger_running_balances_and_overdraft():
     )
 
 
+def test_rain_tank_sql_int64_boundaries():
+    """B35 SQLite exact symmetric signed-64-bit arithmetic guards & free-space-first rain-tank regressions
+    (b35-tank64-codex-beast + b35-tank-room-codex-derpy + b35-tank-split-codex-derpy):
+    1. Verify rain-tank README distinguishes the conversion limit from the exact SQLite arithmetic guard,
+       documents free-space-first capture, three-day cumulative sum limits, and holding the entire interval/forecast
+       whenever any required SQL output is NULL before evaluating alerts or carrying balances.
+    2. Shared SQLite `plus`/`minus`/`times` targets (`rows/targets.csv`): verify exact symmetric signed-64-bit
+       boundaries `±(2^63 - 1)` (including values above `9.2e18` such as `9,199,999,999,999,999,999 + 0`,
+       `M + 0`, `M - 0`, `M * 1`, `-M * 1`, `3037000499^2`), genuine overflow and `-2^63` holds (`M + 1`, `-M - 1`,
+       `-2^63 + 0`, `0 - (-2^63)`, `-2^63 * -1`, `3037000500^2`, `2^32 * -2^31`), mixed integer/real and real/real
+       parity, NULL/held propagation through `whole number field`, `either`, `not`, `both`, `any of`, `is`, and
+       `held when`, plus `total-carry` pack boundary parity.
+    3. Replay `b35-tank-room-codex-derpy` converter check: 2,352 signed decimal cases across scales `[1,2,5,8,10,25,1000]`
+       and precisions `[1,6,28]` with all Decimal traps enabled matched against `fractions.Fraction` (780 exact ints,
+       1,572 holds), plus all 450 boundary forecasts across all 4 engines (450/450 exact triples, including
+       `(9199999999999999488, 9199999999999999488, 0, 9199999999999999488) -> (0, 0, 0)`,
+       `(M, M, 1, M) -> (1, 0, 0)`, `(M, M, M, M) -> (M, 0, 0)`, and `(M, 0, 1, 1) -> (0, 0, 0)`).
+    4. Replay `b35-tank64-codex-beast` full 3,264-case guard-boundary grid (`9.2e18 - i`, `i in (1,511,512,513,514,520,528,1024)`
+       x gap 0..7 x rain 0..16 x drawgap 0..2) across all 4 engines: 0/3,264 NULLs per recipe (all 9,792 answers exact,
+       including all 65 genuine shortages and `(9199999999999999999, 9199999999999999999, 0, 9199999999999999999) -> (0,0,0)`).
+    5. Replay `b35-tank-split-codex-derpy` neighboring split pair at `T - 1,279 = 9,199,999,999,999,998,721`
+       (`(4611686018427389440, 4588313981572609281)` and `(4611686018427389441, 4588313981572609280)`) with `demand=0`
+       and `demand=capacity`, plus the full 10,240-case split grid (`delta in (1280,1279,1278,1024,513)` x 2,048 splits):
+       0/10,240 NULLs across all 3 recipes and all 4 engines.
+    6. Three-day boundary & cumulative-overflow + hold-whole-interval check: `water left after three days` exact at `M`,
+       `three day overflow` / `water short over three days` exact up to `M` and cleanly held (`NULL`) in SQLite iff
+       cumulative 3-day total genuinely exceeds `M`, and holding the whole interval/forecast when any output is `NULL`.
+    """
+    import ast
+    import decimal
+    from decimal import Decimal, InvalidOperation
+    from fractions import Fraction
+
+    M = 2 ** 63 - 1
+    N = -(2 ** 63)
+    T = 9200000000000000000
+
+    # 1. Documentation checks
+    readme_path = os.path.join(HERE, "packs", "rain-tank", "README.md")
+    with open(readme_path, encoding="utf-8") as fh:
+        readme_text = fh.read().lower()
+    for needle in (
+        "conversion limit", "arithmetic guard", "typeof(", "free-space-first",
+        "9,199,999,999,999,998,721", "three-day cumulative", "hold the entire interval",
+        "unavailable", "where answer > 0",
+    ):
+        assert needle in readme_text, (needle, readme_path)
+
+    # 2. Shared SQLite plus/minus/times guard across exact int64 boundaries, mixed types, holds & total-carry pack
+    core = d.Language(packs=["total-carry"])
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE ops(a, b)")
+    for word, fn_op in (("plus", lambda x, y: x + y), ("minus", lambda x, y: x - y), ("times", lambda x, y: x * y)):
+        pname = f"b35 guard {word}"
+        core.programs[(pname, "tables")] = dict(
+            program=pname, scope="tables", takes="row", gives="answer",
+            says=f"{pname} {{1}}", about="B35 exact int64 guard", source="B35",
+        )
+        core.steps[(pname, "tables")] = [
+            dict(program=pname, scope="tables", step="1", name="a", word="field", args='row|"a"'),
+            dict(program=pname, scope="tables", step="2", name="b", word="field", args='row|"b"'),
+            dict(program=pname, scope="tables", step="3", name="answer", word=word, args="a|b"),
+        ]
+        eng_py = engines(core, pname, "tables", "row")
+        sql_q = cp.to_sql(core, pname, "tables", "ops")
+        cp.check_sql_table(con, "ops", core, pname, "tables")
+        probes = [
+            (0, 0), (M, 0), (0, M), (-M, 0), (0, -M), (M, -1), (-M, 1), (M, 1), (-M, -1),
+            (M, -M), (-M, M), (M, M), (-M, -M), (N, 0), (N, 1), (N, -1), (0, N), (N, -1),
+            (T - 1, 0), (T - 512, 0), (4611686018427389440, 4588313981572609281),
+            (3037000499, 3037000499), (3037000500, 3037000500), (2 ** 32, -(2 ** 31)),
+            (2 ** 32, -(2 ** 31) + 1), (M, 1), (M, -1), (M, 2), (-M, -1),
+            (1.5, 2), (2, 1.5), (1.5, 2.5), (M, 0.0), (0.0, M), (None, 5), (5, None), (None, None),
+        ]
+        con.execute("DELETE FROM ops")
+        con.executemany("INSERT INTO ops VALUES (?, ?)", probes)
+        sql_vals = [r[0] for r in con.execute(sql_q + " ORDER BY rowid")]
+        for (a, b), got_sql in zip(probes, sql_vals):
+            row = {"a": a, "b": b}
+            py_vals = [fn(row) for fn in eng_py]
+            assert norm(py_vals[0]) == norm(py_vals[1]) == norm(py_vals[2]), (word, a, b, py_vals)
+            if a is None or b is None:
+                assert isinstance(py_vals[0], d.Held) and got_sql is None, (word, a, b, py_vals[0], got_sql)
+            elif type(a) is int and type(b) is int:
+                exact = fn_op(a, b)
+                assert py_vals[0] == exact and type(py_vals[0]) is int
+                if -M <= exact <= M:
+                    assert type(got_sql) is int and got_sql == exact, (word, a, b, exact, got_sql)
+                else:
+                    assert got_sql is None, (word, a, b, exact, got_sql)
+            else:
+                exact = fn_op(a, b)
+                assert py_vals[0] == exact and got_sql == exact, (word, a, b, exact, py_vals[0], got_sql)
+
+    # Held propagation from exact integer overflow through downstream SQL consumers (`whole number field`, `either`, `not`, `both`, `any of`, `is`, `held when`)
+    core.programs[("b35 ovf consumer", "tables")] = dict(
+        program="b35 ovf consumer", scope="tables", takes="row", gives="answer",
+        says="b35 ovf consumer {1}", about="B35 overflow hold consumer", source="B35",
+    )
+    core.steps[("b35 ovf consumer", "tables")] = [
+        dict(program="b35 ovf consumer", scope="tables", step="1", name="a", word="whole number field", args='row|"a"'),
+        dict(program="b35 ovf consumer", scope="tables", step="2", name="b", word="whole number field", args='row|"b"'),
+        dict(program="b35 ovf consumer", scope="tables", step="3", name="s", word="plus", args="a|b"),
+        dict(program="b35 ovf consumer", scope="tables", step="4", name="ok", word="at least", args="s|0"),
+        dict(program="b35 ovf consumer", scope="tables", step="5", name="answer", word="either", args='ok|"pos"|"neg"'),
+    ]
+    q_cons = cp.to_sql(core, "b35 ovf consumer", "tables", "ops")
+    con.execute("DELETE FROM ops")
+    con.executemany("INSERT INTO ops VALUES (?, ?)", [(M, 0), (M, 1), (-M, 0), (-M, -1), ("bad", 1), (None, 1)])
+    assert con.execute(q_cons + " ORDER BY rowid").fetchall() == [
+        ("pos", None),
+        (None, None),
+        ("neg", None),
+        (None, None),
+        (None, "a 'bad' is not a whole number"),
+        (None, "a is blank"),
+    ]
+
+    # Exercise other shipped packs using SQLite arithmetic: `bi` (`rate at least as high` uses `minus`/`times`) & `ledger`
+    bi_lang = d.Language(packs=["bi"])
+    con.execute("CREATE TABLE bi_rates(first_count, first_total, next_count, next_total)")
+    # 3037000499 * 3037000499 = 9,223,372,030,926,249,001 (> 9.2e18, <= M) now exact in SQLite; 3037000500^2 (> M) holds as NULL
+    bi_rows = [
+        (0, 3037000499, 1, 3037000499),  # first rate 0/3037000499 < 1/3037000499 -> False (0)
+        (1, 3037000499, 0, 3037000499),  # first rate 1/3037000499 >= 0/3037000499 -> True (1)
+        (0, 3037000500, 1, 3037000500),  # 3037000500^2 > M -> SQLite holds (NULL)
+    ]
+    con.executemany("INSERT INTO bi_rates VALUES (?, ?, ?, ?)", bi_rows)
+    bi_sql = cp.checked_sql(con, "bi_rates", bi_lang, "rate at least as high", "business/reporting")
+    assert [r[0] for r in con.execute(bi_sql + " ORDER BY rowid")] == [0, 1, None]
+
+    led_lang = d.Language(packs=["ledger"])
+    con.execute("CREATE TABLE tc(seq, amount)")
+    con.executemany("INSERT INTO tc VALUES (?, ?)", [(1, M - 10), (2, 10)])
+    assert cp.run_sql_table(con, "tc", led_lang, "closing balance", "business/ledger", order_col="seq") == [(M, None)]
+    con.execute("INSERT INTO tc VALUES (?, ?)", (3, 1))
+    assert cp.run_sql_table(con, "tc", led_lang, "closing balance", "business/ledger", order_col="seq") == [(None, "running total outside 64-bit integer range")]
+
+    # 3. `b35-tank-room-codex-derpy` converter check (2,352 Fraction-verified cases)
+    with open(__file__, encoding="utf-8") as fh:
+        tree = ast.parse(fh.read())
+    fn_node = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "parse_exact_units")
+    conv_ns = {"Decimal": Decimal, "InvalidOperation": InvalidOperation, "d": d}
+    exec(compile(ast.Module(body=[fn_node], type_ignores=[]), __file__, "exec"), conv_ns)
+    parse_exact_units = conv_ns["parse_exact_units"]
+    conv_count = conv_held = 0
+    with decimal.localcontext() as ctx:
+        for sig in ctx.traps:
+            ctx.traps[sig] = True
+        for ctx.prec, scale, x, e in itertools.product(
+            [1, 6, 28], [1, 2, 5, 8, 10, 25, 1000], [0, 1, 5, 125, 1001, M - 1, M, M + 1], [-30, -4, -3, -1, 0, 1, 20]
+        ):
+            for sign in (-1, 1):
+                text = f"{x * sign}e{e}"
+                exact = Fraction(text) * scale
+                got = parse_exact_units(text, scale)
+                if exact.denominator != 1 or abs(exact) > M:
+                    assert isinstance(got, d.Held), (text, scale, got)
+                    conv_held += 1
+                else:
+                    assert type(got) is int and got == exact, (text, scale, got, exact)
+                conv_count += 1
+    assert conv_count == 2352 and conv_held == 1572, (conv_count, conv_held)
+
+    # Rain-tank setup
+    lang = d.Language(packs=["rain-tank"])
+    sc = "business/rain tank"
+    names = ["water over full", "water still short", "water left after use"]
+    engs = [engines(lang, n, sc, "line") for n in names]
+    sqls = [cp.to_sql(lang, n, sc, "tanks") for n in names]
+    con.execute("CREATE TABLE tanks(capacity, opening, rain, demand)")
+    for n in names:
+        cp.check_sql_table(con, "tanks", lang, n, sc)
+
+    def check_tanks_bulk(rows):
+        con.execute("DELETE FROM tanks")
+        con.executemany("INSERT INTO tanks VALUES (?, ?, ?, ?)", rows)
+        sql_cols = [[r[0] for r in con.execute(q + " ORDER BY rowid")] for q in sqls]
+        for idx, (cap, opening, rain, demand) in enumerate(rows):
+            wet = opening + rain
+            avail = min(cap, wet)
+            want = (wet - avail, max(0, demand - avail), max(0, avail - demand))
+            got_sql = tuple(sql_cols[j][idx] for j in range(3))
+            assert got_sql == want and all(type(v) is int for v in got_sql), ((cap, opening, rain, demand), want, got_sql)
+            line = dict(capacity=cap, opening=opening, rain=rain, demand=demand)
+            for j in range(3):
+                got_py = tuple(e[j](line) for e in engs)
+                assert got_py == want and all(type(v) is int for v in got_py), ((cap, opening, rain, demand), j, want, got_py)
+
+    # 3b. `b35-tank-room-codex-derpy` 450-case grid + specific examples
+    room_rows = []
+    for cap in [0, 1, 2, 2 ** 53 + 1, M - 2, M - 1, M]:
+        for opening, rain, demand in itertools.product(sorted({0, cap // 2, cap}), [0, 1, 2, M - 1, M], [0, 1, 2, M - 1, M]):
+            room_rows.append((cap, opening, rain, demand))
+    assert len(room_rows) == 450
+    check_tanks_bulk(room_rows)
+    check_tanks_bulk([
+        (9199999999999999488, 9199999999999999488, 0, 9199999999999999488),
+        (9199999999999999487, 9199999999999999487, 0, 9199999999999999487),
+        (9199999999999999999, 9199999999999999999, 0, 9199999999999999999),
+        (M, M, 1, M),
+        (M, M, M, M),
+        (M, 0, 1, 1),
+    ])
+
+    # 4. `b35-tank64-codex-beast` full 3,264-case guard-boundary grid
+    tank64_rows = [
+        (cap, cap - gap, rain, cap - drawgap)
+        for cap, gap, rain, drawgap in itertools.product(
+            [T - i for i in (1, 511, 512, 513, 514, 520, 528, 1024)],
+            range(8), range(17), range(3),
+        )
+    ]
+    assert len(tank64_rows) == 3264
+    check_tanks_bulk(tank64_rows)
+
+    # 5. `b35-tank-split-codex-derpy` neighboring splits at T - 1279 + full 10,240-case split grid
+    split_a = 2 ** 62 + 1536  # 4611686018427389440
+    split_b = T - 1279 - split_a  # 4588313981572609281
+    assert (split_a, split_b, split_a + split_b) == (4611686018427389440, 4588313981572609281, 9199999999999998721)
+    check_tanks_bulk([
+        (split_a + split_b, split_a, split_b, 0),
+        (split_a + split_b, split_a + 1, split_b - 1, 0),
+        (split_a + split_b, split_a, split_b, split_a + split_b),
+        (split_a + split_b, split_a + 1, split_b - 1, split_a + split_b),
+    ])
+    split_rows = [
+        (T - delta, o, (T - delta) - o, 0)
+        for delta in (1280, 1279, 1278, 1024, 513)
+        for o in range(2 ** 62 + 1024, 2 ** 62 + 3072)
+    ]
+    assert len(split_rows) == 10240
+    # Bulk SQLite check on all 10,240 splits + 4-engine Python check on sampled boundaries & every delta endpoint
+    con.execute("DELETE FROM tanks")
+    con.executemany("INSERT INTO tanks VALUES (?, ?, ?, ?)", split_rows)
+    split_sql_cols = [[r[0] for r in con.execute(q + " ORDER BY rowid")] for q in sqls]
+    for idx, (cap, opening, rain, demand) in enumerate(split_rows):
+        got = (split_sql_cols[0][idx], split_sql_cols[1][idx], split_sql_cols[2][idx])
+        assert got == (0, 0, cap) and all(type(v) is int for v in got), ((cap, opening, rain, demand), got)
+    for idx in (0, 512, 1024, 2047, 2048, 2560, 4095, 4096, 6144, 8192, 10239):
+        cap, opening, rain, demand = split_rows[idx]
+        line = dict(capacity=cap, opening=opening, rain=rain, demand=demand)
+        for j in range(3):
+            assert tuple(e[j](line) for e in engs) == (0, 0, cap)
+
+    # 6. Fixed three-day boundaries, cumulative overflow holds, and hold-whole-interval check
+    names3 = ["three day overflow", "water short over three days", "water left after three days"]
+    fields3 = ["capacity", "opening", "rain1", "demand1", "rain2", "demand2", "rain3", "demand3"]
+    engs3 = [engines(lang, n, sc, "line") for n in names3]
+    sqls3 = [cp.to_sql(lang, n, sc, "forecast3") for n in names3]
+    con.execute("CREATE TABLE forecast3 (" + ", ".join(fields3) + ")")
+    for n in names3:
+        cp.check_sql_table(con, "forecast3", lang, n, sc)
+
+    cases3 = [
+        # All three exact at M boundary (no false intermediate overflow)
+        ((M, M, 1, 0, 1, 0, 1, M), (3, 0, 0), (3, 0, 0)),
+        ((M, M, 1, M, 1, M, 1, M), (1, 2 * M - 2, 0), (1, None, 0)),  # day 2+3 shortages sum to 2M-2 > M -> SQLite holds shortage while overflow=1 and left=0 stay exact
+        ((M, M, M, M, 0, 0, 0, 0), (M, 0, 0), (M, 0, 0)),
+        ((M, 0, M, 0, M, 0, M, 0), (2 * M, 0, M), (None, 0, M)),  # cumulative 3-day overflow > M holds in SQLite; water left stays exact M
+        ((M, 0, 0, M, 0, M, 0, 0), (0, 2 * M, 0), (0, None, 0)),  # cumulative 3-day shortage > M holds in SQLite
+        ((M, M, M, M, M, M, M, M), (M, 0, 0), (M, 0, 0)),  # day 1 drains to 0, so day 2 & 3 refill without overflow -> exact (M, 0, 0)
+        ((M, M, M, 0, M, 0, M, 0), (3 * M, 0, M), (None, 0, M)),  # cumulative 3-day overflow 3M > M holds in SQLite; water left stays exact M
+        ((T - 1279, split_a, split_b, 0, 0, 0, 0, 0), (0, 0, T - 1279), (0, 0, T - 1279)),
+        ((M, 0, 1, 1, 0, 0, 0, 0), (0, 0, 0), (0, 0, 0)),
+        ((M, M, 0, None, 0, 0, 0, 0), (None, None, None), (None, None, None)),  # missing demand1 holds whole forecast
+    ]
+    con.executemany("INSERT INTO forecast3 VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [v for v, _, _ in cases3])
+    cols3 = [[r[0] for r in con.execute(q + " ORDER BY rowid")] for q in sqls3]
+    for idx, (vals, want_py, want_sql) in enumerate(cases3):
+        got_sql = tuple(cols3[j][idx] for j in range(3))
+        assert got_sql == want_sql, (vals, want_sql, got_sql)
+        row = dict(zip(fields3, vals))
+        for j in range(3):
+            got_py = tuple(e[j](row) for e in engs3)
+            for k in range(3):
+                if want_py[k] is None:
+                    assert type(got_py[k]).__name__ == "Held", (vals, j, k, got_py[k])
+                else:
+                    assert got_py[k] == want_py[k] and type(got_py[k]) is int, (vals, j, k, want_py[k], got_py[k])
+        # Whole-interval hold contract: if any required output is NULL, hold the whole forecast (never carry or alert)
+        interval_held = any(x is None for x in got_sql)
+        assert interval_held == any(x is None for x in want_sql)
+
+    con.close()
+    print(
+        "ok  SQLite exact int64 guards & rain-tank boundary regressions passed "
+        "(shared plus/minus/times + bi/ledger, 2,352 Fraction converter checks, "
+        "450/450 tank-room x 4 engines, 3,264/3,264 tank64 x 4 engines, "
+        "10,240/10,240 tank-split + T-1279 neighbors, and 3-day M-boundary / cumulative-hold checks)"
+    )
+
+
 if __name__ == "__main__":
     test_pack_checks()
     test_line_up_core()
@@ -3012,4 +3305,5 @@ if __name__ == "__main__":
     test_sql_add_up_order_boundary_regression()
     test_running_total_core()
     test_ledger_running_balances_and_overdraft()
+    test_rain_tank_sql_int64_boundaries()
     print("ALL B35 DERPISH ASKS TESTS PASSED")

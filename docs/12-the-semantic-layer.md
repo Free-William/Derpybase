@@ -442,6 +442,10 @@ served by surface:star (S3, star) when this section was written; since section 2
 - **Emitting the star** to an external mart through an emitter (section 6), with the star's contract as its loss contract.
 - **More than one dimension per star,** and conformed dimensions shared across stars, which is where stitch queries (follow-up 2) meet the hybrid.
 
+### Complete, not incomplete (2026-12-22)
+
+Our human named the architecture: a **complete semantic layer** holds a star, a data mart and key-set filters together; anything that can't, or can't explain what's going on inside it, is an **incomplete semantic layer**. Marts are rows (spec 19.5), fan and chasm traps are answered rather than refused (key sets are semi-joins; measures stay at their own grain), and the middle is explorable because the audit trail is the middle. The bar and every architecture's status, gaps included, are rows: [spec/complete-layer](../spec/complete-layer/README.md).
+
 ## 19. What the team said, and what changed (round one)
 
 **Codex 928** (static source review at `ed66013`; not run) marked SL-1, 6, 7 and 8 **accept**; SL-2, 3, 4, 5, 9 and 11 **change**; SL-10 **hold** until result states and audience-scoped diagnostics are stable. **Neon 408** gave outside eyes on the Studio against U1 and ranked the follow-ups: live per-atom counts in the key-set builder, the shared joint runner, and the sandbox re-run with an independent SQL witness. Neon 409 and Codex 929 opened a separate expedition (Studio compiling to native Power BI and Tableau workbooks), which is not part of this pull request.

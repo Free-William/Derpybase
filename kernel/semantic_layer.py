@@ -157,6 +157,11 @@ def install(conn, learned_at):
     conn.execute("CREATE INDEX IF NOT EXISTS sem_store_ea ON store (entity, attr)")
     conn.execute("CREATE INDEX IF NOT EXISTS sem_store_ae ON store (attr, entity)")
     conn.execute("CREATE INDEX IF NOT EXISTS sem_intake_ea ON intake (entity, attr)")
+    conn.execute("""CREATE TABLE IF NOT EXISTS sem_receipt_years (
+        run_id TEXT NOT NULL, field TEXT NOT NULL, year TEXT NOT NULL,
+        audience TEXT NOT NULL, PRIMARY KEY(run_id, field))""")
+    conn.execute("""CREATE TRIGGER IF NOT EXISTS sem_forget_years AFTER DELETE ON receipts
+        BEGIN DELETE FROM sem_receipt_years WHERE run_id = OLD.run_id; END""")
     conn.execute("CREATE TABLE IF NOT EXISTS sem_usage (run_id TEXT NOT NULL, field TEXT NOT NULL)")
 
 
@@ -1014,6 +1019,14 @@ def _compute_locality(raw_rows, dims, meas, fields):
     return out
 
 
+def receipt_years(conn, run_id, audience):
+    """Recorded calendar equalities only. Require the original audience and current field access."""
+    return {name: year for name, year, original in conn.execute(
+        "SELECT field, year, audience FROM sem_receipt_years WHERE run_id=?", (run_id,))
+        if audience in AUDIENCE and original in AUDIENCE and AUDIENCE[audience] >= AUDIENCE[original]
+        and _readable_field(conn, name, audience)}
+
+
 def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_proposed=False, _inner=False, _unrounded=False):
     """The output gate. req: measures, dimensions, filters {field: value}, known_at, audience, and optionally preview,
     explore, force_surface. Returns a JSON-ready dict with steps, served_by, alternatives, rows, holds and receipt."""
@@ -1062,7 +1075,19 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
 
     def stop(status):
         out["status"] = status
-        return _finish(conn, out, record)
+        _finish(conn, out, record)
+        if record and status == "answered":
+            # Use resolved fields, never caller-supplied metadata or arbitrary operands.
+            years = {}
+            for name, value in req["filters"].items():
+                if isinstance(value, dict) and value.get("op") == "=":
+                    value = value["value"]
+                if (fields[name]["transform"] == "year" and isinstance(value, str)
+                        and re.fullmatch(r"[0-9]{4}", value)):
+                    years[name] = value
+            conn.executemany("INSERT INTO sem_receipt_years VALUES (?,?,?,?)",
+                             [(out["receipt"], n, y, req["audience"]) for n, y in years.items()])
+        return out
 
     # Q1 resolve
     resolved, notes = {}, []
@@ -1665,6 +1690,9 @@ class Joints:
 
     def finish(self, out, status, versions):
         run_id = _next(self.prefix)
+        # A reopened store can outlive the process-local sequence.
+        while self.record and self.conn.execute("SELECT 1 FROM receipts WHERE run_id=? LIMIT 1", (run_id,)).fetchone():
+            run_id = _next(self.prefix)
         out.update(status=status, receipt=run_id, versions=versions, steps=self.steps)
         if self.record:
             k._receipts(self.conn, run_id, [(st["joint"], st["read"], "", st["check"], st["result"], st["detail"]) for st in self.steps] +

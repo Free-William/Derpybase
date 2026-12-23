@@ -2221,6 +2221,12 @@ def t37_receipt_year():
               [sl.receipt_years(conn, i, "internal") for i in ids] ==
               [{"service_year": y} for y in ("2024", "2025", "2024", "2030")])
         check("no public year disclosure", not sl.receipt_years(conn, ids[0], "public"))
+    sl._seq["n"] = int(ids[-1].split("-")[-1]) - 1  # simulate a restarted sequence
+    typed = sl.plan(conn, dict(measures=["paid_amount"], filters={"service_year": {"op": "=", "value": "2026"}}))
+    check("typed equality survives restart without overwriting earlier scope",
+          typed["receipt"] not in ids and sl.receipt_years(conn, typed["receipt"], "internal") == {"service_year": "2026"})
+    conn.execute("DELETE FROM receipts WHERE run_id=?", (typed["receipt"],))
+    check("scope expires with receipt", not sl.receipt_years(conn, typed["receipt"], "internal"))
     for value in ("private-text", "2024 ", {"op": "between", "value": ["2024", "2025"]}):
         r = sl.plan(conn, dict(measures=["paid_amount"], filters={"service_year": value}))
         check("no arbitrary literals or ranges", not sl.receipt_years(conn, r["receipt"], "internal"))

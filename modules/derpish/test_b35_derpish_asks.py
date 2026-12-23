@@ -54,12 +54,12 @@ def norm(v):
 
 
 def test_pack_checks():
-    for pack in ("bi", "library-circulation", "service-hours", "total-carry"):
+    for pack in ("bi", "library-circulation", "service-hours", "total-carry", "rain-tank"):
         lang = d.Language(packs=[pack])
         res = d.check(lang)
         bad = [(cid, msgs) for cid, ok, msgs in res if not ok]
         assert not bad, (pack, bad)
-    print("ok  T1-T10 pack checks pass for bi, library-circulation, service-hours, total-carry")
+    print("ok  T1-T10 pack checks pass for bi, library-circulation, service-hours, total-carry, rain-tank")
 
 
 def test_line_up_core():
@@ -990,6 +990,331 @@ def test_table_sql_compilation():
     print(f"ok  table-level SQL compilation passed {len(probe_sets)} BI probes, {bi_matrix_checked}x4 BI matrix checks, returns.csv (14/19/0), and outer-scalar capture")
 
 
+def test_sql_collation_parity():
+    """B35 SQLite collation hardening (b35-retention-collation-codex-beast & b35-idsets-codex-derpy):
+    1. All 9 (person x period) BINARY/NOCASE/RTRIM schema combinations x 98 BI retention cases = 882 cases:
+       compiled table SQL gets 0/882 wrong (reproducing 318/882 wrong on unpinned native SQLite).
+    2. All 3 collations x 100 exact-ID pairs = 300 cases: compiled table SQL gets 0/300 wrong.
+    3. Row-level & table-level comparison/truthiness collation regressions (`is`, `is one of`, `is before`,
+       `more than`, `less than`, `at least`, `smaller of`, `larger of`, `earlier of`, `later of`, `_truthy`).
+    """
+    bi = d.Language(packs=["bi"])
+    sc = "business/reporting"
+    progs = [
+        "checked people in both",
+        "checked people only before",
+        "checked people only now",
+        "checked retention by subtraction",
+    ]
+    sqls = [cp.to_sql(bi, p, sc, "visits") for p in progs]
+    engs = [engines(bi, p, sc, "lines") for p in progs]
+
+    # 1. 9-schema x 98-case = 882-case mixed-collation grid
+    ids_grid = ["A", "a", "A ", "A\0x", "A\0y", "01", "1"]
+    grid_cases = []
+    for x, y, noise in itertools.product(ids_grid, ids_grid, [False, True]):
+        rows = [(x, "before"), (y, "now"), (x, "before")]
+        if noise:
+            rows += [("Z", "BEFORE"), ("Y", "now "), ("Z", "now")]
+        bset = {i for i, p in rows if p == "before"}
+        nset = {i for i, p in rows if p == "now"}
+        expected = [len(bset & nset), len(bset - nset), len(nset - bset), len(bset) - len(bset - nset)]
+        lines = [{"person": i, "period": p} for i, p in rows]
+        for j in range(3):
+            assert [e[j](lines) for e in engs] == expected, (rows, j)
+        grid_cases.append((rows, expected))
+    assert len(grid_cases) == 98
+
+    native_wrong = compiled_wrong = 0
+    for c_person, c_period in itertools.product(["BINARY", "NOCASE", "RTRIM"], repeat=2):
+        con = sqlite3.connect(":memory:")
+        con.execute(f"CREATE TABLE visits (person TEXT COLLATE {c_person}, period TEXT COLLATE {c_period})")
+        for rows, expected in grid_cases:
+            con.execute("DELETE FROM visits")
+            con.executemany("INSERT INTO visits VALUES (?, ?)", rows)
+            u = "SELECT DISTINCT person FROM visits WHERE period='before'"
+            v = "SELECT DISTINCT person FROM visits WHERE period='now'"
+            native = [
+                con.execute(f"SELECT COUNT(*) FROM ({q})").fetchone()[0]
+                for q in (u + " INTERSECT " + v, u + " EXCEPT " + v, v + " EXCEPT " + u)
+            ]
+            native_wrong += int(native != expected[:3])
+            got = [con.execute(q).fetchone() for q in sqls]
+            vals = [g[0] for g in got]
+            reasons = [g[1] for g in got]
+            if vals != expected or any(r is not None for r in reasons):
+                compiled_wrong += 1
+        con.close()
+    assert native_wrong == 318 and compiled_wrong == 0, (native_wrong, compiled_wrong)
+
+    # 2. 3-collation x 100-pair = 300-case exact ID-set grid
+    ids10 = ["A", "a", "A ", "A  ", "A\0x", "A\0y", "01", "1", "é", "e\u0301"]
+    idset_sqls = sqls[:3]
+    idset_checked = 0
+    for col in ("BINARY", "NOCASE", "RTRIM"):
+        con = sqlite3.connect(":memory:")
+        con.execute(f"CREATE TABLE visits (person COLLATE {col}, period COLLATE {col})")
+        for a, b in itertools.product(ids10, repeat=2):
+            expected = (1, 0, 0) if a == b else (0, 1, 1)
+            con.execute("DELETE FROM visits")
+            con.executemany("INSERT INTO visits VALUES (?, ?)", [(a, "before"), (a, "before"), (b, "now")])
+            got = [con.execute(q).fetchone() for q in idset_sqls]
+            assert tuple(g[0] for g in got) == expected and all(g[1] is None for g in got), (col, a, b, expected, got)
+            idset_checked += 1
+        con.close()
+    assert idset_checked == 300
+
+    # 3. Row-level comparison operators & table-level _truthy under NOCASE and RTRIM
+    syn = d.Language()
+    syn.scopes["probe/col"] = {"scope": "probe/col", "uses": "", "says": "collation probe"}
+    for pname, word, args in [
+        ("c_lt", "less than", 'x|"B"'),
+        ("c_gt", "more than", 'x|"B"'),
+        ("c_ge", "at least", 'x|"B"'),
+        ("c_before", "is before", 'x|"B"'),
+        ("c_min", "smaller of", 'x|"B"'),
+        ("c_max", "larger of", 'x|"B"'),
+        ("c_early", "earlier of", 'x|"B"'),
+        ("c_late", "later of", 'x|"B"'),
+        ("c_is_r", "is", '"A"|y'),
+    ]:
+        syn.programs[(pname, "probe/col")] = dict(
+            program=pname, scope="probe/col", takes="row", gives="answer",
+            says=pname + " {1}", about="collation test", source="B35",
+        )
+        syn.steps[(pname, "probe/col")] = [
+            dict(program=pname, scope="probe/col", step="1", name="x", word="field", args='row|"x"'),
+            dict(program=pname, scope="probe/col", step="2", name="y", word="field", args='row|"y"'),
+            dict(program=pname, scope="probe/col", step="3", name="answer", word=word, args=args),
+        ]
+    syn.programs[("raw y", "probe/col")] = dict(
+        program="raw y", scope="probe/col", takes="row", gives="answer",
+        says="raw y {1}", about="raw field", source="B35",
+    )
+    syn.steps[("raw y", "probe/col")] = [
+        dict(program="raw y", scope="probe/col", step="1", name="answer", word="field", args='row|"y"'),
+    ]
+    syn.programs[("count truthy y", "probe/col")] = dict(
+        program="count truthy y", scope="probe/col", takes="rows", gives="answer",
+        says="count truthy y {1}", about="truthy count", source="B35",
+    )
+    syn.steps[("count truthy y", "probe/col")] = [
+        dict(program="count truthy y", scope="probe/col", step="1", name="answer", word="count where", args="rows|raw y"),
+    ]
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE t (x TEXT COLLATE NOCASE, y TEXT COLLATE RTRIM)")
+    probe_rows = [
+        {"x": "a", "y": "A "},
+        {"x": "B", "y": "A"},
+        {"x": "A\0x", "y": "   "},
+        {"x": "A\0y", "y": "\0"},
+        {"x": "   ", "y": ""},
+    ]
+    con.executemany("INSERT INTO t VALUES (?, ?)", [(r["x"], r["y"]) for r in probe_rows])
+    for pname in ("c_lt", "c_gt", "c_ge", "c_before", "c_min", "c_max", "c_early", "c_late", "c_is_r"):
+        sq = cp.to_sql(syn, pname, "probe/col", "t") + " ORDER BY rowid"
+        got = [r[0] for r in con.execute(sq).fetchall()]
+        want = [d.run(syn, pname, "probe/col", {"row": r}) for r in probe_rows]
+        want_sql = [int(w) if isinstance(w, bool) else w for w in want]
+        assert got == want_sql, (pname, got, want_sql)
+    # Table-level _truthy: 'A ', 'A', '   ', '\0' are all truthy (4), '' is falsy
+    tsq = cp.to_sql(syn, "count truthy y", "probe/col", "t")
+    assert con.execute(tsq).fetchone()[0] == 4 == d.run(syn, "count truthy y", "probe/col", {"rows": probe_rows})
+    con.close()
+    print(f"ok  SQLite collation parity passed 882/882 mixed-collation BI cases (native_wrong={native_wrong}), 300/300 id-set cases, and 10 operator/truthiness regressions")
+
+
+def test_sql_binding_preflight():
+    """B35 SQLite parity boundary & preflight validation (b35-binding-codex-beast):
+    1. Reproduce all 850/850 BI helper decisions across 5 schemas (raw, text, numeric, case, strict).
+    2. Verify sql_fields(), sql_table_problems(), and check_sql_table() enforce exact case-sensitive names and
+       raw staging (untyped or STRICT ANY), catching capitalized columns, typed columns, and non-STRICT ANY.
+    """
+    bi = d.Language(packs=["bi"])
+    sc = "business/reporting"
+    values = [
+        None, "", " ", "\t", "\u2003", "\x00", " \x00 ", "0", "01", "1", "1.0",
+        "a", "A", " A ", "é", "e\u0301", "before", "BEFORE", "now", "now ",
+        0, 1, 1.5, b"A", 1e20,
+    ]
+    helper_names = [
+        "checked person", "tagged person", "has key",
+        "checked period", "tagged period", "before line", "now line",
+    ]
+    comparisons = storage_drift = binding_drift = binding_hold_drift = 0
+    for name in helper_names:
+        scalar = name == "has key"
+        col = "key" if scalar else "person" if "person" in name else "period"
+        assert cp.sql_fields(bi, name, sc) == [col]
+        fs = engines(bi, name, sc, "key" if scalar else "line")
+        sql = cp.to_sql(bi, name, sc, "visits")
+        for mode, field, decl in [
+            ("raw", col, ""),
+            ("text", col, "TEXT COLLATE NOCASE"),
+            ("numeric", col, "NUMERIC"),
+            ("case", col.title(), ""),
+            ("strict", col, "ANY"),
+        ]:
+            if scalar and mode == "case":
+                continue
+            con = sqlite3.connect(":memory:")
+            con.execute(f'CREATE TABLE visits("{field}" {decl})' + (" STRICT" if mode == "strict" else ""))
+            probs = cp.sql_table_problems(con, "visits", bi, name, sc)
+            if mode in ("raw", "strict"):
+                assert probs == [], (mode, name, probs)
+                assert cp.check_sql_table(con, "visits", bi, name, sc) == [col]
+            elif mode == "case":
+                assert any("case-insensitively" in p for p in probs), (mode, name, probs)
+                assert cp.sql_table_problems(con, "visits", bi, name, sc, require_raw=False) != []
+                try:
+                    cp.check_sql_table(con, "visits", bi, name, sc)
+                    raise AssertionError("expected SQLTableError")
+                except cp.SQLTableError:
+                    pass
+            else:
+                assert any("declared type" in p for p in probs), (mode, name, probs)
+                assert cp.sql_table_problems(con, "visits", bi, name, sc, require_raw=False) == []
+            con.executemany("INSERT INTO visits VALUES (?)", [(v,) for v in values])
+            stored = con.execute("SELECT * FROM visits ORDER BY rowid").fetchall()
+            rows = con.execute(sql + " ORDER BY rowid").fetchall()
+            assert len(rows) == len(values)
+            for v, (s,), r in zip(values, stored, rows):
+                def expected(x, k):
+                    a, b, c = [norm(f(x if scalar else {k: x})) for f in fs]
+                    assert a == b == c
+                    return (None, a[2]) if isinstance(a, tuple) else (a, None)
+                def verdict(pair):
+                    return ("hold",) if pair[1] is not None else ("answer", pair[0])
+                e_raw = expected(v, field)
+                e_stored = expected(s, col)
+                assert verdict(e_stored) == verdict(r), (name, mode, v, s, r)
+                comparisons += 1
+                if field != col:
+                    if verdict(e_raw) != verdict(r):
+                        binding_drift += 1
+                    else:
+                        binding_hold_drift += 1
+                elif verdict(e_raw) != verdict(r):
+                    storage_drift += 1
+            con.close()
+    assert comparisons == 850 and storage_drift == 56 and binding_drift == 120 and binding_hold_drift == 30, (
+        comparisons, storage_drift, binding_drift, binding_hold_drift,
+    )
+
+    # Extra boundary cases: non-STRICT ANY (NUMERIC affinity!), table-level SQL fields, views, missing table/col
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE nonstrict_any (person ANY, period ANY)")
+    assert any("declared type 'ANY'" in p for p in cp.sql_table_problems(con, "nonstrict_any", bi, "checked people in both", sc))
+    con.execute("CREATE TABLE strict_text (person TEXT, period ANY) STRICT")
+    assert any("STRICT table" in p for p in cp.sql_table_problems(con, "strict_text", bi, "checked people in both", sc))
+    con.execute("CREATE TABLE good_strict (person ANY, period ANY) STRICT")
+    assert cp.sql_fields(bi, "checked people in both", sc) == ["period", "person"]
+    assert cp.check_sql_table(con, "good_strict", bi, "checked people in both", sc) == ["period", "person"]
+    con.execute("CREATE VIEW v_good AS SELECT person, period FROM good_strict")
+    assert cp.check_sql_table(con, "v_good", bi, "checked people in both", sc) == ["period", "person"]
+    con.execute("CREATE VIEW v_case AS SELECT person AS Person, period FROM good_strict")
+    assert any("case-insensitively" in p for p in cp.sql_table_problems(con, "v_case", bi, "checked people in both", sc))
+    assert any("not found" in p for p in cp.sql_table_problems(con, "no_such_table", bi, "checked people in both", sc))
+    con.close()
+    print(f"ok  SQLite binding & raw-staging preflight verified ({comparisons}/850 decisions, storage_drift={storage_drift}, binding_drift={binding_drift}, non-STRICT ANY & views checked)")
+
+
+def test_rain_tank():
+    """B35 Rainwater storage (b35-rain-tank-codex-derpy):
+    3 recipes (rain before use) across all 1,344 integer grid cases in all 4 engines + 945 draw-first diffs + fractional/null parity.
+    """
+    lang = d.Language(packs=["rain-tank"])
+    sc = "business/rain tank"
+    names = ["water over full", "water still short", "water left after use"]
+    want_fields = {
+        "water over full": {"capacity", "opening", "rain"},
+        "water still short": {"capacity", "opening", "rain", "demand"},
+        "water left after use": {"capacity", "opening", "rain", "demand"},
+    }
+    for name in names:
+        assert not d.round_trip(lang, name, sc), (name, d.round_trip(lang, name, sc))
+        about = lang.program(name, sc)["about"].lower()
+        assert "rain before use" in about and "capacity 5" in about, (name, about)
+        assert cp.sql_kind(lang, name, sc) == "row"
+        assert set(cp.sql_fields(lang, name, sc)) == want_fields[name], (name, cp.sql_fields(lang, name, sc))
+
+    engs = [engines(lang, n, sc, "line") for n in names]
+    sqls = [cp.to_sql(lang, n, sc, "tanks") for n in names]
+
+    def simulate(cap, opening, rain, demand, order):
+        level = opening
+        spill = short = 0
+        for ev in order:
+            if ev == "R":
+                if level == cap:
+                    spill += 1
+                else:
+                    level += 1
+            else:
+                if level == 0:
+                    short += 1
+                else:
+                    level -= 1
+        return [spill, short, level]
+
+    # Worked example: full 5 L tank + 3 L rain, 4 L demand -> [3, 0, 1] vs draw-first [0, 0, 4]
+    ex = {"capacity": 5, "opening": 5, "rain": 3, "demand": 4}
+    assert [e[0](ex) for e in engs] == [3, 0, 1]
+    assert simulate(5, 5, 3, 4, "D" * 4 + "R" * 3) == [0, 0, 4]
+
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE tanks (capacity, opening, rain, demand)")
+    assert set(cp.check_sql_table(con, "tanks", lang, names[0], sc)) == {"capacity", "opening", "rain"}
+    assert set(cp.check_sql_table(con, "tanks", lang, names[1], sc)) == {"capacity", "opening", "rain", "demand"}
+
+    cases = []
+    draw_first_diffs = 0
+    for cap in range(6):
+        for opening, rain, demand in itertools.product(range(cap + 1), range(8), range(8)):
+            line = {"capacity": cap, "opening": opening, "rain": rain, "demand": demand}
+            want = simulate(cap, opening, rain, demand, "R" * rain + "D" * demand)
+            rev = simulate(cap, opening, rain, demand, "D" * demand + "R" * rain)
+            draw_first_diffs += int(want != rev)
+            for j in range(3):
+                got = [e[j](line) for e in engs]
+                assert got == want, (line, j, got, want)
+            cases.append((line, want))
+    assert len(cases) == 1344 and draw_first_diffs == 945, (len(cases), draw_first_diffs)
+
+    con.executemany(
+        "INSERT INTO tanks VALUES (?, ?, ?, ?)",
+        [(r["capacity"], r["opening"], r["rain"], r["demand"]) for r, _ in cases],
+    )
+    sql_cols = [[row[0] for row in con.execute(q + " ORDER BY rowid")] for q in sqls]
+    for (line, want), got in zip(cases, zip(*sql_cols)):
+        assert list(got) == want, (line, want, got)
+
+    # Fractional litres and missing-input holds across all 4 engines
+    edge_rows = [
+        {"capacity": 5.0, "opening": 4.5, "rain": 2.0, "demand": 3.25},
+        {"capacity": 5, "opening": None, "rain": 3, "demand": 4},
+        {"capacity": 5, "opening": 5, "rain": None, "demand": 4},
+        {"capacity": 5, "opening": 5, "rain": 3, "demand": None},
+        {"capacity": None, "opening": 5, "rain": 3, "demand": 4},
+    ]
+    con.execute("DELETE FROM tanks")
+    con.executemany(
+        "INSERT INTO tanks VALUES (?, ?, ?, ?)",
+        [(r["capacity"], r["opening"], r["rain"], r["demand"]) for r in edge_rows],
+    )
+    edge_sql = [[row[0] for row in con.execute(q + " ORDER BY rowid")] for q in sqls]
+    for idx, line in enumerate(edge_rows):
+        py_vals = [[e[j](line) for j in range(3)] for e in engs]
+        for k in range(3):
+            assert norm(py_vals[k][0]) == norm(py_vals[k][1]) == norm(py_vals[k][2])
+            if isinstance(py_vals[k][0], d.Held):
+                assert edge_sql[k][idx] is None, (line, k, edge_sql[k][idx])
+            else:
+                assert edge_sql[k][idx] == py_vals[k][0], (line, k, py_vals[k][0], edge_sql[k][idx])
+    con.close()
+    print(f"ok  rain-tank passed {len(cases)}/1,344 integer cases (draw_first_diffs={draw_first_diffs}) + {len(edge_rows)} fractional/null probes across all 4 engines")
+
+
 if __name__ == "__main__":
     test_pack_checks()
     test_line_up_core()
@@ -1002,4 +1327,7 @@ if __name__ == "__main__":
     test_bi_checked_retention()
     test_groovy_peak_voices()
     test_table_sql_compilation()
+    test_sql_collation_parity()
+    test_sql_binding_preflight()
+    test_rain_tank()
     print("ALL B35 DERPISH ASKS TESTS PASSED")

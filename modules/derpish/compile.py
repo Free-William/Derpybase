@@ -13,8 +13,20 @@ Python keeps Derpish's meaning exactly: every step becomes a small function work
 needed (so an 'either' works out only the branch it takes), a program handed to another is written inside it (so
 it sees its caller's names, as in Derpish), and each step carries its Derpish sentence as a comment.
 
-SQL covers programs that read one row and give one value from it, using only words that have an SQL template;
-anything else says why it has no SQL yet.
+SQL covers row-level programs (one answer per input row) and single-table scalar-returning list programs (one summary
+row) using words with SQL templates; anything else says why it has no SQL yet.
+
+SQLite parity boundary (B35):
+  - Exact field names: SQLite binds declared columns case-insensitively (`Person` matches `person`), so check exact
+    source headers / `PRAGMA table_xinfo` via `sql_fields()` / `check_sql_table()` before running generated SQL.
+  - Raw staging: stage unvalidated inputs in untyped columns (`CREATE TABLE t(col, ...)`) or `STRICT ANY`
+    (`CREATE TABLE t(col ANY, ...) STRICT`). Typed columns (`TEXT`, `NUMERIC`, `INTEGER`, or non-`STRICT` `ANY`)
+    coerce values on insert (`0 -> "0"`, `"01" -> 1`) before Derpish runs.
+  - Per-row missing keys: sources where key absence differs from explicit `NULL` must check key presence before
+    projecting into a fixed nullable SQL column.
+  - Comparisons and set ops pin `COLLATE BINARY` on both sides so `NOCASE`/`RTRIM` columns never merge distinct text.
+  - Compare hold status (`answer IS NULL` / `hold_reason IS NOT NULL`) separately from diagnostic text formatting,
+    since SQLite `quote()` formats blobs (`X'41'`) and floats (`1.0e+20`) differently from Python `repr()`.
 
   python compile.py python PROGRAM --scope S          the program as a Python module
   python compile.py sql PROGRAM --scope S --table T   the program as one SELECT over a table
@@ -38,6 +50,10 @@ import derpish as dl  # noqa: E402
 
 class NoSQL(Exception):
     """Why a program has no SQL yet."""
+
+
+class SQLTableError(ValueError):
+    """A SQLite table or view violates the Derpish SQL parity boundary."""
 
 
 def templates(T, lang):
@@ -310,37 +326,120 @@ def _sql_any_pred(ps):
     return ps[0] if len(ps) == 1 else "(%s)" % " OR ".join(ps)
 
 
-def to_sql(T, program, scope, table):
-    """One SELECT that works out `program` for `table` (one row per input row for row-level programs, or one summary
-    row for table-level list programs), or NoSQL saying why not."""
+def _compile_sql_with_fields(T, program, scope, table):
     try:
-        return _to_row_sql(T, program, scope, table)
+        sql, fields = _compile_row_sql(T, program, scope, table)
+        return sql, fields, "row"
     except NoSQL as row_err:
         try:
-            return _to_table_sql(T, program, scope, table)
+            sql, fields = _TableSQL(T, scope, table).compile_with_fields(program)
+            return sql, fields, "table"
         except NoSQL as tbl_err:
             if _uses_list_word(T, program, scope):
                 raise tbl_err
             raise row_err
 
 
+def to_sql(T, program, scope, table):
+    """One SELECT that works out `program` for `table` (one row per input row for row-level programs, or one summary
+    row for table-level list programs), or NoSQL saying why not."""
+    return _compile_sql_with_fields(T, program, scope, table)[0]
+
+
 def sql_kind(T, program, scope):
     """Return 'row' if `to_sql` produces one output row per input row, 'table' if it aggregates the whole table into
     one scalar answer row, or None if `to_sql` does not support the program yet."""
     try:
-        _to_row_sql(T, program, scope, "rows")
-        return "row"
-    except NoSQL:
-        pass
-    try:
-        _to_table_sql(T, program, scope, "rows")
-        return "table"
+        return _compile_sql_with_fields(T, program, scope, "rows")[2]
     except NoSQL:
         return None
 
 
+def sql_fields(T, program, scope):
+    """Return the exact ordered source column names read by `to_sql(T, program, scope, ...)`, or raise NoSQL."""
+    return _compile_sql_with_fields(T, program, scope, "rows")[1]
+
+
+def sql_table_problems(con, table, T, program, scope, *, require_raw=True):
+    """Check `table` on SQLite connection `con` against the Derpish SQL parity boundary for `(program, scope)`.
+
+    Verifies:
+      1. `table` exists as a table or view.
+      2. Every column in `sql_fields(T, program, scope)` is declared with an exact case-sensitive name (catching
+         SQLite's case-insensitive binding, e.g. `Person` silently binding `person`).
+      3. When `require_raw=True` and `table` is a real table (not a view), every referenced column uses raw staging:
+         either an untyped column (`""`) on a non-STRICT table or `ANY` on a `STRICT` table (catching `TEXT`,
+         `NUMERIC`, `INTEGER`, `REAL`, and non-STRICT `ANY` which has `NUMERIC` affinity).
+    """
+    fields = sql_fields(T, program, scope)
+    xinfo = con.execute("PRAGMA table_xinfo(%s)" % _q(table)).fetchall()
+    if not xinfo:
+        return ["table or view %r not found" % table]
+    declared = {row[1]: (row[2] or "").strip() for row in xinfo}
+    lower_map = {}
+    for col_name in declared:
+        lower_map.setdefault(col_name.lower(), []).append(col_name)
+
+    problems = []
+    for col in fields:
+        if col not in declared:
+            matches = lower_map.get(col.lower(), [])
+            if matches:
+                problems.append(
+                    "column %r missing from %s (declared as %r; SQLite binds names case-insensitively)"
+                    % (col, table, matches[0])
+                )
+            else:
+                problems.append("column %r missing from %s" % (col, table))
+
+    if require_raw:
+        obj_type, is_strict = None, False
+        try:
+            for _schema, name, kind, _ncol, _wr, strict in con.execute("PRAGMA table_list"):
+                if name.lower() == table.lower():
+                    obj_type, is_strict = kind, bool(strict)
+                    break
+        except Exception:  # noqa: BLE001 (SQLite < 3.37 fallback)
+            row = con.execute(
+                "SELECT type, sql FROM sqlite_master WHERE lower(name) = lower(?) LIMIT 1",
+                (table,),
+            ).fetchone()
+            if row:
+                obj_type = row[0]
+                is_strict = bool(row[1] and re.search(r"\bSTRICT\b\s*$", row[1], re.I))
+        if obj_type == "table":
+            for col in fields:
+                if col not in declared:
+                    continue
+                ctype = declared[col]
+                if is_strict:
+                    if ctype.upper() != "ANY":
+                        problems.append(
+                            "column %r on STRICT table %s has type %r (use ANY for raw staging before Derpish)"
+                            % (col, table, ctype)
+                        )
+                elif ctype:
+                    problems.append(
+                        "column %r on table %s has declared type %r (stage raw values in an untyped column or STRICT ANY table)"
+                        % (col, table, ctype)
+                    )
+    return problems
+
+
+def check_sql_table(con, table, T, program, scope, *, require_raw=True):
+    """Validate `table` via `sql_table_problems`, raising `SQLTableError` if any boundary check fails."""
+    problems = sql_table_problems(con, table, T, program, scope, require_raw=require_raw)
+    if problems:
+        raise SQLTableError("; ".join(problems))
+    return sql_fields(T, program, scope)
+
+
 def _to_row_sql(T, program, scope, table):
-    """One SELECT that works out `program` for every row of `table`, or NoSQL saying why not."""
+    return _compile_row_sql(T, program, scope, table)[0]
+
+
+def _compile_row_sql(T, program, scope, table):
+    """One SELECT that works out `program` for every row of `table`, plus exact source field names, or NoSQL."""
     p = T.program(program, scope)
     takes = p["takes"].split("|")
     if len(takes) != 1 or "|" in p["gives"]:
@@ -349,6 +448,7 @@ def _to_row_sql(T, program, scope, table):
     reasons = templates(T, "sql reason")
     layers = _Layers()
     expr, _held, reason, _eager = _sql_value(T, tpl, reasons, program, scope, p["gives"], takes[0], layers)
+    fields = list(layers.inputs.keys())
     source = _q(table) + " AS src"
     # USING requires declared columns, unlike src.oid and its synonyms. Keep the
     # check in an empty subquery so ORDER BY rowid sees only the source table.
@@ -370,7 +470,7 @@ def _to_row_sql(T, program, scope, table):
     # repeats its inputs (the overflow guards) repeats a column name, not the whole expression under it. Inlining
     # grew the SQL about 6x per doubling of a program (B35 BP1: 871 bytes to 2.5 MB at k=16).
     if not layers:
-        return "SELECT %s FROM %s" % (columns, source)
+        return "SELECT %s FROM %s" % (columns, source), fields
     # MATERIALIZED keeps SQLite from folding the layers back into one expression, which would work each step out
     # again wherever it is read (the same exponential cost, moved from the text to the run).
     # SQLite silently renames duplicate output columns. Project only the inputs we read,
@@ -392,7 +492,7 @@ def _to_row_sql(T, program, scope, table):
             extra += ", %s AS %s" % (eager, _q(_STEP % ("e", i)))
         ctes.append('%s AS MATERIALIZED (SELECT src.*, %s AS %s%s FROM %s AS src)'
                     % (layer(i + 1), value, _q(_STEP % ("v", i)), extra, layer(i)))
-    return 'WITH %s SELECT %s FROM %s AS src' % (", ".join(ctes), columns, layer(len(layers)))
+    return 'WITH %s SELECT %s FROM %s AS src' % (", ".join(ctes), columns, layer(len(layers))), fields
 
 
 _STEP = "derpish %s%d"
@@ -793,7 +893,8 @@ class _TableSQL:
         return "%s.%s" % (row_ref.alias, _q(alias))
 
     def _truthy(self, sc):
-        t = "((CASE WHEN typeof(%s) = 'text' THEN (%s <> '') WHEN %s THEN 1 ELSE 0 END) = 1)" % (
+        # Pin COLLATE BINARY so whitespace text under RTRIM and NUL text match Python bool(s).
+        t = "((CASE WHEN typeof(%s) = 'text' THEN ((+%s) COLLATE BINARY <> '') WHEN %s THEN 1 ELSE 0 END) = 1)" % (
             sc.val, sc.val, sc.val)
         return ("(NOT %s AND %s)" % (sc.held, t)) if sc.held else t
 
@@ -1210,8 +1311,9 @@ class _TableSQL:
             aa, ba = a_rel.alias or self.next_alias(), b_rel.alias or self.next_alias()
             anti = (
                 "NOT EXISTS (SELECT 1 FROM %s WHERE "
-                "(%s.h IS NOT NULL AND %s.h IS NOT NULL AND %s.r IS %s.r) OR "
-                "(%s.h IS NULL AND %s.h IS NULL AND typeof(%s.v) = typeof(%s.v) AND (+%s.v) COLLATE BINARY IS (+%s.v)))"
+                "(%s.h IS NOT NULL AND %s.h IS NOT NULL AND (+%s.r) COLLATE BINARY IS (+%s.r) COLLATE BINARY) OR "
+                "(%s.h IS NULL AND %s.h IS NULL AND typeof(%s.v) = typeof(%s.v) "
+                "AND (+%s.v) COLLATE BINARY IS (+%s.v) COLLATE BINARY))"
                 % (self._from_rel(b_rel, ba), aa, ba, aa, ba, aa, ba, aa, ba, aa, ba)
             )
             cond = ("(%s) AND %s" % (a_rel.where, anti)) if a_rel.where else anti
@@ -1352,6 +1454,10 @@ class _TableSQL:
         eagers = [x.eager for x in evaled]
         val, h_col, r_col, e_col, nmh = _sql_apply_scalar(word, self.tpl, self.reasons, parts, hpreds, notes, eagers)
         return self._bind_scalar(val, h_col, r_col, e_col, nmh)
+
+    def compile_with_fields(self, program):
+        sql = self.compile(program)
+        return sql, list(self.inputs.keys())
 
     def compile(self, program):
         p = self.T.program(program, self.scope)

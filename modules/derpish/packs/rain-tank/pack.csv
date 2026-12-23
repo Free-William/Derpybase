@@ -1,0 +1,6 @@
+key,value
+name,rain-tank
+version,1
+scope,business/rain tank
+needs,business|tables
+says,One-interval rainwater storage with rain before use (overflow, unmet demand, and water left after use).

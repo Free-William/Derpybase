@@ -2711,7 +2711,7 @@ def t_b34_sql_held_predicates():
                 base[c], alts[c] = 5, [1, 10, 11, None]
             elif c == "health":
                 base[c], alts[c] = 2, [0, 1, -1, None]
-            elif c in ("money", "boxes", "helpers", "hours", "big", "rank", "tally", "recount"):
+            elif c in ("money", "boxes", "helpers", "hours", "big", "rank", "tally", "recount", "capacity", "opening", "rain", "demand"):
                 base[c], alts[c] = 10, [0, -1, 100, None]
             elif c in ("first_count", "next_count"):
                 base[c], alts[c] = 3, [0, -1, 5, 10, None]

@@ -1,0 +1,25 @@
+program,scope,step,name,word,args
+water over full,business/rain tank,1,room,field,"line|""capacity"""
+water over full,business/rain tank,2,opening,field,"line|""opening"""
+water over full,business/rain tank,3,new water,field,"line|""rain"""
+water over full,business/rain tank,4,demand,field,"line|""demand"""
+water over full,business/rain tank,5,wet,plus,opening|new water
+water over full,business/rain tank,6,left,smaller of,wet|room
+water over full,business/rain tank,7,used,smaller of,left|demand
+water over full,business/rain tank,8,answer,minus,wet|left
+water still short,business/rain tank,1,room,field,"line|""capacity"""
+water still short,business/rain tank,2,opening,field,"line|""opening"""
+water still short,business/rain tank,3,new water,field,"line|""rain"""
+water still short,business/rain tank,4,demand,field,"line|""demand"""
+water still short,business/rain tank,5,wet,plus,opening|new water
+water still short,business/rain tank,6,left,smaller of,wet|room
+water still short,business/rain tank,7,used,smaller of,left|demand
+water still short,business/rain tank,8,answer,minus,demand|used
+water left after use,business/rain tank,1,room,field,"line|""capacity"""
+water left after use,business/rain tank,2,opening,field,"line|""opening"""
+water left after use,business/rain tank,3,new water,field,"line|""rain"""
+water left after use,business/rain tank,4,demand,field,"line|""demand"""
+water left after use,business/rain tank,5,wet,plus,opening|new water
+water left after use,business/rain tank,6,left,smaller of,wet|room
+water left after use,business/rain tank,7,used,smaller of,left|demand
+water left after use,business/rain tank,8,answer,minus,left|used

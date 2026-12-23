@@ -545,6 +545,8 @@ def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
         need = set(req["measures"]) | set(req.get("dimensions", [])) | set(req.get("filters", {}))
         if m is None or m["additivity"] != "additive":
             return "a rollup can only re-aggregate one additive measure"
+        if any(fields[f]["role"] == "measure" for f in req.get("filters", {})):
+            return "a rollup holds pre-summed rows and cannot filter individual fact values"
         if not need <= covers:
             return "doesn't cover %s" % ", ".join(sorted(need - covers))
         return None
@@ -1045,6 +1047,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         if f["role"] != "measure" and n in req["measures"]:
             step("Q2 admit", "refused", "%s is a %s, not a measure" % (n, f["role"]), "sem_fields", "role")
             return stop("refused: not a measure")
+        if f["role"] == "measure" and n in req["dimensions"]:
+            step("Q2 admit", "refused", "%s is a measure, not a dimension" % n, "sem_fields", "role")
+            return stop("refused: measure cannot be a dimension")
     try:
         req["_predicates"] = [_answer_filter(fields[n], v) for n, v in req["filters"].items()]
     except (ValueError, OverflowError):

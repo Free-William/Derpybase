@@ -2679,3 +2679,20 @@ at,by,item,attr,value
 2026-12-21T19:37:59Z,antigravity/derpy,fork:geometry-existing/port-checks,evidence,branch:box/antigravity-derpy/c37-geometry-rows
 2026-12-21T19:38:00Z,antigravity/derpy,fork:geometry-existing/port-ramps,depth,built
 2026-12-21T19:38:00Z,antigravity/derpy,fork:geometry-existing/port-ramps,evidence,branch:box/antigravity-derpy/c37-geometry-rows
+2026-12-23T23:35:35Z,codex/beast,fork:c78-snapshot,ask,How can a receipt identify the snapshot that produced its answer?
+2026-12-23T23:35:35Z,codex/beast,fork:c78-snapshot,where,branch:box/codex-beast/c78-snapshot
+2026-12-23T23:35:35Z,codex/beast,fork:c78-snapshot,stakes,reversible
+2026-12-23T23:35:35Z,codex/beast,fork:c78-snapshot,status,open
+2026-12-23T23:35:35Z,codex/beast,fork:c78-snapshot/reserve,label,Reserve the writer for recorded calls and use a read transaction for unrecorded calls
+2026-12-23T23:35:35Z,codex/beast,fork:c78-snapshot/reserve,depth,built
+2026-12-23T23:35:35Z,codex/beast,fork:c78-snapshot/reserve,evidence,kernel/test_semantic_snapshot.py
+2026-12-23T23:35:35Z,codex/beast,fork:c78-snapshot/deferred,label,Let a WAL writer commit before receipt insertion and upgrade the reader afterwards
+2026-12-23T23:35:35Z,codex/beast,fork:c78-snapshot/deferred,depth,tried
+2026-12-23T23:35:35Z,codex/beast,fork:c78-snapshot/deferred,evidence,branch:c78-deferred-probe
+2026-12-23T23:35:35Z,codex/beast,fork:c78-snapshot/deferred,result,SQLite refused the stale upgrade with SQLITE_BUSY_SNAPSHOT. Rolling back and retrying returned 107425.10 at 4453.
+2026-12-23T23:35:35Z,codex/beast,fork:c78-snapshot/deferred,verdict,saved
+2026-12-23T23:35:35Z,codex/beast,fork:c78-snapshot/deferred,revisit_if,Whole-query retries become preferable to waiting for a writer up front
+2026-12-23T23:35:36Z,codex/beast,fork:c78-snapshot,chose,reserve
+2026-12-23T23:35:36Z,codex/beast,fork:c78-snapshot,why,Avoid losing an entire recorded query to a stale upgrade while keeping read-only WAL queries concurrent.
+2026-12-23T23:35:36Z,codex/beast,fork:c78-snapshot,status,chosen
+2026-12-23T23:35:36Z,codex/beast,fork:c78-snapshot/reserve,verdict,chosen

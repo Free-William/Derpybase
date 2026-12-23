@@ -2278,14 +2278,25 @@ class HomeServer(unittest.TestCase):
     def test_the_little_door_page_and_stop(self):
         import shutil
         shutil.rmtree(derpy.DOOR_STATE, ignore_errors=True)
-        s, d = self.req("GET", "/door/?t=" + derpy.Home.token, token=False)
-        self.assertEqual(s, 200)
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        c.request("GET", "/door/?t=" + derpy.Home.token, headers={"Host": "127.0.0.1:%d" % self.port})
+        r = c.getresponse()
+        d = r.read()
+        self.assertEqual(r.status, 200)
+        csp = r.getheader("Content-Security-Policy") or ""
+        self.assertIn("default-src 'none'", csp)
+        self.assertIn("frame-ancestors 'none'", csp)
+        self.assertEqual(r.getheader("X-Content-Type-Options"), "nosniff")
         self.assertNotIn(b"__DERPY_TOKEN__", d)
         self.assertIn(b'"live": true', d)
         st = json.loads(self.req("POST", "/api/door", {})[1])
-        self.assertFalse(st["installed"])                                  # a client install: no door at all
+        self.assertFalse(st["installed"])                                  # not set up yet: no door
         self.assertEqual(self.req("POST", "/api/door/stop", {"on": True})[0], 400)
         door = derpy.door_mod().Door(derpy.DOOR_STATE)
+        door.install("client")                                             # C43-09: client install creates install.csv with door_installed,no
+        st_client = json.loads(self.req("POST", "/api/door", {})[1])
+        self.assertFalse(st_client["installed"])
+        self.assertEqual(self.req("POST", "/api/door/stop", {"on": True})[0], 400)
         door.install("personal")
         st = json.loads(self.req("POST", "/api/door/stop", {"on": True})[1])
         self.assertTrue(st["offer"]["stopped"])

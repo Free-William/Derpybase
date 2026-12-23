@@ -614,6 +614,28 @@ def _resolve(conn, name):
     return hits
 
 
+def _duplicate_alias(names, mapping):
+    """First target (in sorted target order) named more than once -> sorted input names, else None."""
+    by_target = {}
+    for name in names:
+        by_target.setdefault(mapping[name], []).append(name)
+    for target in sorted(by_target):
+        if len(by_target[target]) > 1:
+            return sorted(by_target[target])
+    return None
+
+
+def _dup_detail(names, kind, extra=""):
+    uniq = sorted(set(names))
+    if len(uniq) == 1:
+        lead = "'%s' is listed more than once as a %s" % (uniq[0], kind)
+    elif len(uniq) == 2:
+        lead = "'%s' and '%s' name the same %s" % (uniq[0], uniq[1], kind)
+    else:
+        lead = "%s and '%s' name the same %s" % (", ".join("'%s'" % n for n in uniq[:-1]), uniq[-1], kind)
+    return "%s%s. Ask for each %s once." % (lead, extra, kind)
+
+
 def _answer_filter(f, row):
     """Validate one operator row before compiling any SQL. Scalars keep legacy equality."""
     import math
@@ -919,6 +941,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     """The output gate. req: measures, dimensions, filters {field: value}, known_at, audience, and optionally preview,
     explore, force_surface. Returns a JSON-ready dict with steps, served_by, alternatives, rows, holds and receipt."""
     req = dict(req)
+    req.setdefault("measures", [])
     req.setdefault("dimensions", [])
     req.setdefault("filters", {})
     req.setdefault("audience", "internal")
@@ -977,6 +1000,17 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             out["choices"] = hits
             return stop("held: ambiguous name" if hits else "refused: unknown name")
         resolved[name] = hits[0]
+    # Duplicate resolved measures otherwise re-run cents->money scaling per entry (100x under-reporting);
+    # duplicate resolved dimensions bypass multi-dimension shape checks and emit duplicate SQL aliases.
+    dup = _duplicate_alias(req["measures"], resolved)
+    if dup:
+        step("Q1 resolve", "held", _dup_detail(dup, "measure"), "sem_fields", "one measure per field")
+        return stop("held: duplicate measure")
+    if not _inner:
+        dup = _duplicate_alias(req["dimensions"], resolved)
+        if dup:
+            step("Q1 resolve", "held", _dup_detail(dup, "dimension"), "sem_fields", "one dimension per field")
+            return stop("held: duplicate dimension")
     req["measures"] = [resolved[m] for m in req["measures"]]
     req["dimensions"] = [resolved[d] for d in req["dimensions"]]
     req["filters"] = {resolved[f]: v for f, v in req["filters"].items()}
@@ -1029,6 +1063,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             return stop("refused: unresolved sensitivity")
     step("Q1b audience", "pass", "every field readable by '%s'" % req["audience"], "sem_fields", "audience before diagnostics")
     # Q2 admit
+    if not req["measures"]:
+        step("Q2 admit", "refused", "a question needs at least one measure", "sem_fields", "measure required")
+        return stop("refused: no measure")
     for n, f in fields.items():
         if f["approval"] != "approved" and not _allow_proposed:
             step("Q2 admit", "refused", "%s is %s; only a labelled synthetic preview may use it" % (n, f["approval"]), "sem_fields", "approved meaning")
@@ -2600,6 +2637,7 @@ def stitch(conn, req, record=True):
     dimension conforms to a part when it reads that part's kind (or a kind it reaches by one path), or when a field of
     the same role-playing group does (month: service month for claims, coverage month for members)."""
     req = dict(req)
+    req.setdefault("measures", [])
     req.setdefault("dimensions", [])
     req.setdefault("filters", {})
     req.setdefault("audience", "internal")
@@ -2611,7 +2649,6 @@ def stitch(conn, req, record=True):
     def stop(status):
         out["status"] = status
         return _finish(conn, out, record)
-    ratio = field(conn, req["measures"][0])
     for unsupported in ("shape", "explore"):
         if req.get(unsupported):
             step("Q2 admit", "refused", "a stitched ratio has no %s" % unsupported, "", "stitched ratios")
@@ -2619,6 +2656,10 @@ def stitch(conn, req, record=True):
     if len(req["measures"]) != 1:
         step("Q1 resolve", "refused", "a ratio is asked on its own", "sem_fields", "one stitched measure")
         return stop("refused: a ratio is asked on its own")
+    ratio = field(conn, req["measures"][0])
+    if not ratio:
+        step("Q1 resolve", "refused", "'%s' matches no field" % req["measures"][0], "sem_fields", "one name, one field (C8)")
+        return stop("refused: unknown name")
     if ratio["sensitivity"] is None or AUDIENCE[ratio["sensitivity"]] > AUDIENCE[req["audience"]]:
         step("Q1b audience", "refused", "%s is not readable by '%s'" % (ratio["field"], req["audience"]), "sem_fields", "deny by default")
         return stop("refused: audience")
@@ -2672,6 +2713,11 @@ def stitch(conn, req, record=True):
                 return stop("refused: dimension doesn't conform")
             mapping[d] = fits[0]
         parts[p] = mapping
+    for p, mapping in parts.items():
+        dup = _duplicate_alias(req["dimensions"], mapping)
+        if dup:
+            step("S1 conform", "held", _dup_detail(dup, "dimension", " for %s" % p), "sem_fields", "one dimension per field")
+            return stop("held: duplicate dimension")
     step("S1 conform", "pass", "; ".join("%s by %s" % (p, ", ".join("%s as %s" % (m, d) for d, m in mp.items()) or "nothing")
                                          for p, mp in parts.items()), "sem_fields, sem_edges", "conformed dimensions")
     answers = {}

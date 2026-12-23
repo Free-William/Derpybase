@@ -1167,6 +1167,133 @@ def t35_m10_locality():
           any(s["joint"] == "Q2 locality" and s["result"] == "refused" and "claim_form" in s["detail"] for s in r_mis["steps"]))
 
 
+def t36_duplicate_measure_and_dimension_aliases():
+    """C78: duplicate resolved measure/dimension aliases must be held at Q1/S1 (never double-divide sums or emit
+    duplicate columns), while preserving audience/ambiguity precedence and empty-measure refusal."""
+    conn, _ = fresh()
+    paid_lbl = sl.field(conn, "paid_amount")["label"]
+    cnt_lbl = sl.field(conn, "claim_count")["label"]
+    yr_lbl = sl.field(conn, "service_year")["label"]
+    plan_lbl = sl.field(conn, "plan_code")["label"]
+
+    # 1. Duplicate measures in plan(): key+label, reverse, exact repeat, 3-way permutations, window, rollup grain
+    base_yr = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_year"]}, record=False)
+    for pair in (["paid_amount", paid_lbl], [paid_lbl, "paid_amount"], ["paid_amount", "paid_amount"],
+                 ["paid_amount", paid_lbl, paid_lbl.upper()], [paid_lbl.upper(), "paid_amount", paid_lbl],
+                 ["claim_count", cnt_lbl], [cnt_lbl, "claim_count"]):
+        r = sl.plan(conn, {"measures": pair, "dimensions": ["service_year"]}, record=False)
+        check("duplicate measure held %r" % (pair,),
+              r["status"] == "held: duplicate measure" and "rows" not in r and r["steps"][0]["joint"] == "Q1 resolve")
+    r_a = sl.plan(conn, {"measures": ["paid_amount", paid_lbl], "dimensions": ["service_year"]}, record=False)
+    r_b = sl.plan(conn, {"measures": [paid_lbl, "paid_amount"], "dimensions": ["service_year"]}, record=False)
+    check("duplicate measure detail is order-independent and names both aliases",
+          r_a["steps"][0]["detail"] == r_b["steps"][0]["detail"]
+          and "paid_amount" in r_a["steps"][0]["detail"] and paid_lbl in r_a["steps"][0]["detail"])
+    r_3a = sl.plan(conn, {"measures": ["paid_amount", paid_lbl, paid_lbl.upper()], "dimensions": ["service_year"]}, record=False)
+    r_3b = sl.plan(conn, {"measures": [paid_lbl.upper(), "paid_amount", paid_lbl], "dimensions": ["service_year"]}, record=False)
+    check("3-alias duplicate measure detail is permutation-independent",
+          r_3a["steps"][0]["detail"] == r_3b["steps"][0]["detail"] and paid_lbl.upper() in r_3a["steps"][0]["detail"])
+    r_win = sl.plan(conn, {"measures": ["paid_amount", paid_lbl], "dimensions": ["service_month"],
+                           "window": {"order": "service_month", "frame": "running"}}, record=False)
+    check("duplicate measure held in window", r_win["status"] == "held: duplicate measure" and "rows" not in r_win)
+    r_roll = sl.plan(conn, {"measures": ["paid_amount", paid_lbl], "dimensions": ["service_month", "claim_form"],
+                            "force_surface": "surface:paid_by_service_month_form"}, record=False)
+    check("duplicate measure held even with force_surface", r_roll["status"] == "held: duplicate measure")
+    check("single measure by label matches canonical key",
+          sl.plan(conn, {"measures": [paid_lbl], "dimensions": ["service_year"]}, record=False)["rows"] == base_yr["rows"])
+    check("two distinct measures by label match canonical keys",
+          sl.plan(conn, {"measures": [paid_lbl, cnt_lbl], "dimensions": ["service_year"]}, record=False)["rows"]
+          == sl.plan(conn, {"measures": ["paid_amount", "claim_count"], "dimensions": ["service_year"]}, record=False)["rows"])
+
+    # 2. Duplicate dimensions in plan(): key+label, reverse, exact repeat, flow self-loop, offset, nested alias overlap
+    for pair in (["service_year", yr_lbl], [yr_lbl, "service_year"], ["service_year", "service_year"],
+                 ["service_year", yr_lbl, yr_lbl.upper()]):
+        r = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": pair}, record=False)
+        check("duplicate dimension held %r" % (pair,),
+              r["status"] == "held: duplicate dimension" and "rows" not in r and r["steps"][0]["joint"] == "Q1 resolve")
+    d_a = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_year", yr_lbl]}, record=False)
+    d_b = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": [yr_lbl, "service_year"]}, record=False)
+    check("duplicate dimension detail is order-independent and names both aliases",
+          d_a["steps"][0]["detail"] == d_b["steps"][0]["detail"]
+          and "service_year" in d_a["steps"][0]["detail"] and yr_lbl in d_a["steps"][0]["detail"])
+    check("duplicate dimension held in flow (blocks self-loop)",
+          sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["plan_code", plan_lbl], "shape": "flow"},
+                  record=False)["status"] == "held: duplicate dimension")
+    check("duplicate dimension held in offset",
+          sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form", sl.field(conn, "claim_form")["label"]],
+                         "filters": {"service_month": "2024-03"}, "offset": {"field": "service_month", "lag_months": 1}},
+                  record=False)["status"] == "held: duplicate dimension")
+    check("single dimension by label matches canonical key",
+          sl.plan(conn, {"measures": ["paid_amount"], "dimensions": [yr_lbl]}, record=False)["rows"] == base_yr["rows"])
+    check("grouping and filtering on the same field via alias still works",
+          sl.plan(conn, {"measures": ["paid_amount"], "dimensions": [yr_lbl], "filters": {"service_year": "2024"}},
+                  record=False)["rows"] == [{"service_year": "2024", "paid_amount": 198415.77}])
+    check("nested alias overlap still refused as invalid inner grain",
+          sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"],
+                         "nested": {"grain": [sl.field(conn, "claim_form")["label"]], "aggregation": "avg"}},
+                  record=False)["status"] == "refused: invalid inner grain")
+
+    # 3. Precedence (audience & ambiguity before duplicate holds), receipt recording, immutability, synthetic_preview
+    for dims in (["service_year", yr_lbl, "birth_year"], ["birth_year", "service_year", yr_lbl]):
+        check("audience refusal precedes duplicate dimension hold %r" % (dims,),
+              sl.plan(conn, {"measures": ["paid_amount"], "dimensions": dims, "audience": "internal"},
+                      record=False)["status"] == "refused: audience")
+    check("audience refusal precedes duplicate measure hold",
+          sl.plan(conn, {"measures": ["paid_amount", paid_lbl], "dimensions": ["birth_year"], "audience": "internal"},
+                  record=False)["status"] == "refused: audience")
+    check("ambiguous role-play precedes duplicate measure hold",
+          sl.plan(conn, {"measures": ["paid_amount", paid_lbl], "dimensions": ["month"]},
+                  record=False)["status"] == "held: ambiguous name")
+    caller_req = {"measures": ["paid_amount", paid_lbl], "dimensions": ["service_year"]}
+    rec = sl.plan(conn, caller_req, record=True)
+    check("duplicate measure hold writes receipt and keeps caller request unchanged",
+          rec["status"] == "held: duplicate measure" and bool(k.receipts(conn, rec["receipt"]))
+          and caller_req == {"measures": ["paid_amount", paid_lbl], "dimensions": ["service_year"]})
+    sp_m = sl.synthetic_preview(conn, {"measures": ["paid_amount", paid_lbl], "dimensions": ["service_year"]})
+    sp_d = sl.synthetic_preview(conn, {"measures": ["paid_amount"], "dimensions": ["service_year", yr_lbl]})
+    check("synthetic_preview rejects duplicate measure and dimension aliases",
+          sp_m["status"].startswith("synthetic preview refused:") and sp_m["rows"] == []
+          and sp_d["status"].startswith("synthetic preview refused:") and sp_d["rows"] == [])
+
+    # 4. Duplicate dimensions in stitch(): role-play, key+label, exact repeat, part-2-only collision, audience precedence
+    for pair in (["month", "Month"], ["Month", "month"], ["month", "month"],
+                 ["plan_code", plan_lbl], [plan_lbl, "plan_code"],
+                 ["coverage_month", "month"], ["month", "coverage_month"]):
+        r = sl.plan(conn, {"measures": ["pmpm"], "dimensions": pair}, record=False)
+        check("stitched duplicate dimension held %r" % (pair,),
+              r["status"] == "held: duplicate dimension" and "rows" not in r and r["steps"][1]["joint"] == "S1 conform")
+    s_a = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month", "Month"]}, record=False)
+    s_b = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["Month", "month"]}, record=False)
+    check("stitched duplicate dimension detail is order-independent",
+          s_a["steps"][1]["detail"] == s_b["steps"][1]["detail"]
+          and "month" in s_a["steps"][1]["detail"] and "Month" in s_a["steps"][1]["detail"])
+    s_p2a = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["coverage_month", "month"]}, record=False)
+    s_p2b = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month", "coverage_month"]}, record=False)
+    check("stitched part-2-only collision cites member_months identically in either order",
+          s_p2a["steps"][1]["detail"] == s_p2b["steps"][1]["detail"]
+          and "member_months" in s_p2a["steps"][1]["detail"])
+    for dims in (["month", "Month", "birth_year"], ["birth_year", "month", "Month"]):
+        check("stitched restricted dimension refused before duplicate hold %r" % (dims,),
+              sl.plan(conn, {"measures": ["pmpm"], "dimensions": dims, "audience": "internal"},
+                      record=False)["status"] == "refused: dimension doesn't conform")
+    st_single = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month"], "filters": {"Month": "2025-01"}}, record=False)
+    check("stitched single dimension + alias filter on same role still works",
+          st_single["status"] == "answered" and len(st_single["rows"]) == 1 and st_single["rows"][0]["pmpm"] == 790.9)
+
+    # 5. Empty or missing measures cleanly refused instead of raising IndexError/KeyError
+    check("empty measures refused cleanly",
+          sl.plan(conn, {"measures": [], "dimensions": ["service_year"]}, record=False)["status"] == "refused: no measure")
+    check("missing measures key refused cleanly",
+          sl.plan(conn, {}, record=False)["status"] == "refused: no measure")
+    check("empty measures still enforces audience first",
+          sl.plan(conn, {"measures": [], "dimensions": ["birth_year"], "audience": "internal"},
+                  record=False)["status"] == "refused: audience")
+    check("direct stitch with empty measures refused cleanly",
+          sl.stitch(conn, {"measures": []}, record=False)["status"] == "refused: a ratio is asked on its own")
+    check("direct stitch with unknown ratio refused cleanly",
+          sl.stitch(conn, {"measures": ["no_such_ratio"]}, record=False)["status"] == "refused: unknown name")
+
+
 def t29_type3_dimension():
     conn, _ = fresh()
     at = "2099-02-01T00:00:00Z"

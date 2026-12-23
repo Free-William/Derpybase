@@ -25,6 +25,7 @@ import re
 import sqlite3
 import sys
 import time
+import unicodedata
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -63,6 +64,12 @@ def measures(db, answer):
             name = col.strip('"')
             if name not in have:
                 db.execute('ALTER TABLE raw_%s ADD COLUMN "%s"' % (feed, name))
+    db.execute("DROP TABLE IF EXISTS temp.measure_years")
+    db.execute("CREATE TEMP TABLE measure_years (measure, year, PRIMARY KEY(measure, year))")
+    for rule in rows("measures.csv"):
+        lo, hi = map(int, rule["years"].split("-"))
+        db.executemany("INSERT OR IGNORE INTO measure_years VALUES (?, ?)",
+                       [(rule["measure"], str(y)) for y in range(lo, hi + 1)])
     sides = ["pipeline"] + (["answer"] if answer else [])
     for v in rows("measure_views.csv"):
         if v["side"] in sides:
@@ -142,7 +149,7 @@ def nx(x):
 
 
 def ulower(x):
-    return (x or "").strip().casefold()
+    return unicodedata.normalize("NFC", (x or "").strip().casefold())
 
 
 def num(x):
@@ -535,11 +542,12 @@ class Run:
         stays, eds = [], []
         for mem, cl in claims.items():
             inst = [c for c in cl if c[1] in ("60", "20", "50") and c[2] and c[3]]
-            cur = None
+            active = {}
             for c in inst:
                 kind = {"20": "SNF", "50": "HOSPICE"}.get(c[1]) or {"IRF": "IRF", "LTCH": "LTCH"}.get(self.fac_kind.get(c[4]), "IP")
                 d0, d1 = dt.date.fromisoformat(c[2]), dt.date.fromisoformat(c[3])
-                if cur and cur["kind"] == kind and d0 <= cur["d1"] + dt.timedelta(days=1) and (
+                cur = active.get(kind)
+                if cur and d0 <= cur["d1"] + dt.timedelta(days=1) and (
                         c[4] == cur["fac"][-1] or (kind == "IP" and cur["status"] == "02")):
                     if c[4] != cur["fac"][-1]:
                         cur["fac"].append(c[4])
@@ -547,7 +555,8 @@ class Run:
                     cur["d1"] = max(cur["d1"], d1)
                     cur["claims"] += 1
                     cur["paid"] += c[6] or 0
-                    cur["status"] = c[5]
+                    if d1 == cur["d1"]:
+                        cur["status"] = c[5]
                     if c[7] and kind == "IP":
                         cur["via_ed"] = 1
                     continue
@@ -555,8 +564,8 @@ class Run:
                     stays.append(cur)
                 cur = {"member": mem, "kind": kind, "d0": d0, "d1": d1, "fac": [c[4]], "claims": 1, "transfers": 0,
                        "status": c[5], "paid": c[6] or 0, "via_ed": int(bool(c[7]) and kind == "IP")}  # ED revenue on the IP claim (B06)
-            if cur:
-                stays.append(cur)
+                active[kind] = cur
+            stays.extend(active.values())
             # an ED visit became this admission when it is on the admit day or the day before, at the first hospital or
             # sent from another hospital (status 02). Link only one-to-one: a visit that could belong to two admissions,
             # or an admission with two possible visits, stays standalone rather than guessing (B35)

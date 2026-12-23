@@ -1470,6 +1470,81 @@ def t36_c08_mart_audience_boundary_hardening():
     check("2 positive: restricted audience in mart publishing secret_field answers historical anyattr()",
           r_2_res_pub["status"] == "answered" and bool(r_2_res_pub["rows"]))
 
+    # --- 2B: historical anyattr() with later dictionary edits (fact constant, term edited or proposed) ---
+    conn, _ = fresh()
+    def _unit_counts(known_at=None, valid_on=None, units=("OLD", "NEW")):
+        return tuple(sl.keyset(conn, "has(sex) and anyattr(unit=%s)" % u, "member",
+                               known_at=known_at, valid_on=valid_on, audience="restricted")["count"] for u in units)
+    sl.admit_rows(conn, "c08-2b-unit-1", [("term:sex", "unit", "OLD")], "2099-01-01T00:00:00Z")
+    check("2B: February and current anyattr() both see (51, 0) before March dictionary edit",
+          _unit_counts("2099-02-01T00:00:00Z") == (51, 0) and _unit_counts(None) == (51, 0))
+    sl.admit_rows(conn, "c08-2b-unit-2", [("term:sex", "unit", "NEW")], "2099-03-01T00:00:00Z")
+    check("2B: March dictionary edit leaves February anyattr() unchanged at (51, 0) while current becomes (0, 51)",
+          _unit_counts("2099-02-01T00:00:00Z") == (51, 0) and _unit_counts(None) == (0, 51))
+    n_vo = sl.keyset(conn, "has(sex)", "member", valid_on="2024-03-15", audience="restricted")["count"]
+    check("2B: valid_on + historical known_at keeps February at (%d, 0) and current at (0, %d)" % (n_vo, n_vo),
+          n_vo > 0 and _unit_counts("2099-02-01T00:00:00Z", valid_on="2024-03-15") == (n_vo, 0)
+          and _unit_counts(None, valid_on="2024-03-15") == (0, n_vo))
+    # Proposed dictionary edit waiting beside approved term row must stay invisible until approved
+    sl.admit_rows(conn, "c08-2b-unit-prop", [("term:sex", "unit", "PROP")], "2099-03-15T00:00:00Z",
+                  origin="inferred", policy={"name": "prop-only", "auto_approve": ()})
+    check("2B: proposed dictionary edit does not match anyattr() before approval",
+          _unit_counts(None, units=("OLD", "NEW", "PROP")) == (0, 51, 0)
+          and _unit_counts("2099-02-01T00:00:00Z", units=("OLD", "NEW", "PROP")) == (51, 0, 0))
+    k.approve(conn, "term:sex", "steward", "dec-2b-unit-prop", "2099-04-01T00:00:00Z", attr="unit")
+    check("2B: approving proposed edit updates current to (0, 0, 51) while keeping Feb and Mar snapshots intact",
+          _unit_counts("2099-02-01T00:00:00Z", units=("OLD", "NEW", "PROP")) == (51, 0, 0)
+          and _unit_counts("2099-03-20T00:00:00Z", units=("OLD", "NEW", "PROP")) == (0, 51, 0)
+          and _unit_counts(None, units=("OLD", "NEW", "PROP")) == (0, 0, 51))
+
+    # --- 2C: dictionary edit on a restricted attribute (fact constant) enforces audience & mart at known_at ---
+    conn, _ = fresh()
+    sl.admit_rows(conn, "c08-2c-dict", [
+        ("term:secret_dt", "meaning", "restricted secret date"), ("term:secret_dt", "type", "text"),
+        ("term:secret_dt", "unit", "HIST_TAG"), ("term:secret_dt", "owner", "test"),
+        ("term:secret_field", "meaning", "restricted secret field"), ("term:secret_field", "type", "text"), ("term:secret_field", "owner", "test"),
+    ], "2099-01-01T00:00:00Z")
+    sl.admit_rows(conn, "c08-2c-field", [
+        ("field:secret_field", "label", "Secret"), ("field:secret_field", "role", "dimension"),
+        ("field:secret_field", "entity_kind", "member"), ("field:secret_field", "source_attr", "secret_dt"),
+        ("field:secret_field", "transform", "none"), ("field:secret_field", "sensitivity", "restricted"),
+    ], "2099-01-01T00:00:00Z")
+    sl.admit_rows(conn, "c08-2c-data", [("member:P008", "secret_dt", "2024-01-01")], "2099-02-01T00:00:00Z", origin="observed")
+    sl.admit_rows(conn, "c08-2c-edit", [("term:secret_dt", "unit", "CUR_TAG")], "2099-03-01T00:00:00Z")
+    sl.admit_rows(conn, "c08-2c-marts", [
+        ("mart:m_2c_unpub", "mart_subject", "no secret field"),
+        ("mart:m_2c_unpub", "mart_fields", "claim_count|plan_code|sex"),
+        ("mart:m_2c_unpub", "mart_surfaces", "surface:tall"),
+        ("mart:m_2c_unpub", "mart_scope_kind", "member"), ("mart:m_2c_unpub", "mart_scope", "sex = M"),
+        ("mart:m_2c_pub", "mart_subject", "publishes secret_field"),
+        ("mart:m_2c_pub", "mart_fields", "claim_count|plan_code|sex|secret_field"),
+        ("mart:m_2c_pub", "mart_surfaces", "surface:tall"),
+        ("mart:m_2c_pub", "mart_scope_kind", "member"), ("mart:m_2c_pub", "mart_scope", "sex = M"),
+    ], "2099-03-02T00:00:00Z")
+    ks_2c_feb_old = sl.keyset(conn, "sex = M and anyattr(unit=HIST_TAG)", "member",
+                              known_at="2099-02-15T00:00:00Z", audience="internal")
+    check("2C: historical anyattr(HIST_TAG) refuses restricted attr for internal even after March edit to CUR_TAG",
+          ks_2c_feb_old["status"] != "ok" and "restricted" in ks_2c_feb_old["status"])
+    ks_2c_feb_new = sl.keyset(conn, "sex = M and anyattr(unit=CUR_TAG)", "member",
+                              known_at="2099-02-15T00:00:00Z", audience="internal")
+    check("2C: historical anyattr(CUR_TAG) does not see March edit in February (0 matches, not restricted)",
+          ks_2c_feb_new["status"] == "ok" and ks_2c_feb_new["count"] == 0)
+    r_2c_unpub = sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "m_2c_unpub",
+                                "known_at": "2099-02-15T00:00:00Z", "audience": "restricted",
+                                "keyset": {"kind": "member", "expr": "anyattr(unit=HIST_TAG)"}}, record=False)
+    check("2C: historical mart Q1c refuses unpublished attr matched by superseded HIST_TAG",
+          r_2c_unpub["status"] == "refused: outside the mart")
+    r_2c_pub = sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "m_2c_pub",
+                              "known_at": "2099-02-15T00:00:00Z", "audience": "restricted",
+                              "keyset": {"kind": "member", "expr": "anyattr(unit=HIST_TAG)"}}, record=False)
+    check("2C positive: historical mart publishing secret_field answers anyattr(HIST_TAG) for restricted audience",
+          r_2c_pub["status"] == "answered" and bool(r_2c_pub["rows"]))
+    ks_2c_cur_new = sl.keyset(conn, "sex = M and anyattr(unit=CUR_TAG)", "member", audience="internal")
+    ks_2c_cur_old = sl.keyset(conn, "sex = M and anyattr(unit=HIST_TAG)", "member", audience="internal")
+    check("2C: current anyattr(CUR_TAG) refuses restricted attr while current anyattr(HIST_TAG) matches 0",
+          ks_2c_cur_new["status"] != "ok" and "restricted" in ks_2c_cur_new["status"]
+          and ks_2c_cur_old["status"] == "ok" and ks_2c_cur_old["count"] == 0)
+
     # --- 3A: unapproved proposed field never unlocks raw data values ---
     conn, _ = fresh()
     sl.admit_rows(conn, "c08-3a-dict", [

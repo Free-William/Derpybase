@@ -1866,6 +1866,7 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         asof += " AND " + covers_day("", ":v")
     base = "(SELECT * FROM store WHERE %s AND approval = 'approved' AND entity LIKE '%s:%%')" % (asof, kind)
     any_base = "(SELECT * FROM store WHERE %s AND entity LIKE '%s:%%')" % (asof, kind)
+    term_base = "(SELECT * FROM store WHERE %s AND approval = 'approved' AND entity GLOB 'term:*')" % asof
     every = "SELECT DISTINCT entity FROM %s" % base
     args = {"k": known_at, "v": valid_on}
     attrs, atoms, flags, path_attrs, hop_attrs, leaf_attrs, via_targets, served = set(), [], {}, [], [], [], set(), {"tall"}
@@ -1904,16 +1905,15 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
                 return via(tok, arg)
             if fn == "anyattr":
                 key, val = [x.strip() for x in arg.split("=", 1)]
-                # Codex 928 + C08: resolve which attributes the metadata selects as of known_at/valid_on using approved
-                # term rows only, so audience and mart gates cover historical/superseded attributes too
+                # Codex 928 + C08: resolve and match approved dictionary terms as of known_at/valid_on, so historical
+                # anyattr() answers stay invariant to later dictionary edits and gates cover historical attributes too
                 attrs.update(r[0][5:] for r in conn.execute(
-                    "SELECT DISTINCT t.entity FROM current t WHERE t.entity LIKE 'term:%%' AND t.approval = 'approved'"
-                    " AND t.attr = :ak AND t.value = :av"
-                    " AND EXISTS (SELECT 1 FROM %s b WHERE b.attr = substr(t.entity, 6))" % base,
+                    "SELECT DISTINCT t.entity FROM %s t WHERE t.attr = :ak AND t.value = :av"
+                    " AND EXISTS (SELECT 1 FROM %s b WHERE b.attr = substr(t.entity, 6))" % (term_base, base),
                     {"ak": key, "av": val, "k": known_at, "v": valid_on}))
-                sql = ("SELECT DISTINCT b.entity FROM %s b JOIN current t ON t.entity = 'term:' || b.attr"
-                       " AND t.approval = 'approved' AND t.attr = %s AND t.value = %s"
-                       % (base, param(key), param(val)))
+                sql = ("SELECT DISTINCT b.entity FROM %s b JOIN %s t ON t.entity = 'term:' || b.attr"
+                       " AND t.attr = %s AND t.value = %s"
+                       % (base, term_base, param(key), param(val)))
                 atoms.append((tok, sql))
                 return sql
             attrs.add(arg)

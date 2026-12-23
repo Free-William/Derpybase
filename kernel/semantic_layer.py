@@ -30,6 +30,7 @@ no small-count suppression; integrity level 'exact' only; SQLite only.
 """
 import json
 import re
+import uuid
 
 from decimal import Decimal, ROUND_HALF_EVEN, localcontext
 
@@ -1697,10 +1698,11 @@ class Joints:
         return result not in ("refused", "held")
 
     def finish(self, out, status, versions):
-        run_id = _next(self.prefix)
-        # A reopened store can outlive the process-local sequence.
-        while self.record and self.conn.execute("SELECT 1 FROM receipts WHERE run_id=? LIMIT 1", (run_id,)).fetchone():
-            run_id = _next(self.prefix)
+        # Deleted receipts leave no high-water mark in legacy stores. Keep their
+        # numeric IDs reserved and give internal calls a disjoint namespace.
+        run_id = "%s-%s" % (self.prefix, uuid.uuid4().hex)
+        if not self.record:
+            run_id = "unrecorded-" + run_id
         out.update(status=status, receipt=run_id, versions=versions, steps=self.steps)
         if self.record:
             k._receipts(self.conn, run_id, [(st["joint"], st["read"], "", st["check"], st["result"], st["detail"]) for st in self.steps] +

@@ -920,9 +920,8 @@ def t37_receipt_year():
               [sl.receipt_years(conn, i, "internal") for i in ids] ==
               [{"service_year": y} for y in ("2024", "2025", "2024", "2030")])
         check("no public year disclosure", not sl.receipt_years(conn, ids[0], "public"))
-    sl._seq["n"] = int(ids[-1].split("-")[-1]) - 1  # simulate a restarted sequence
     typed = sl.plan(conn, dict(measures=["paid_amount"], filters={"service_year": {"op": "=", "value": "2026"}}))
-    check("typed equality survives restart without overwriting earlier scope",
+    check("typed equality has independent scope",
           typed["receipt"] not in ids and sl.receipt_years(conn, typed["receipt"], "internal") == {"service_year": "2026"})
     conn.execute("DELETE FROM receipts WHERE run_id=?", (typed["receipt"],))
     check("scope expires with receipt", not sl.receipt_years(conn, typed["receipt"], "internal"))
@@ -931,6 +930,32 @@ def t37_receipt_year():
         check("no arbitrary literals or ranges", not sl.receipt_years(conn, r["receipt"], "internal"))
     sl.plan(conn, dict(measures=["paid_amount"], filters={"service_year": "2026"}), record=False)
     check("no unrecorded writes", conn.execute("SELECT COUNT(*) FROM sem_receipt_years").fetchone()[0] == 8)
+
+
+def t37_receipt_identity_after_restart():
+    conn, _ = fresh()
+    def ask(year, record=True):
+        # Simulate a fresh interpreter without disturbing other tests' batch IDs.
+        previous = sl._seq["n"]
+        try:
+            sl._seq["n"] = 0
+            return sl.plan(conn, dict(measures=["paid_amount"], filters={"service_year": year}), record=record)["receipt"]
+        finally:
+            sl._seq["n"] = previous
+
+    old = ask("2024")
+    skipped = ask("2025", record=False)
+    check("internal run cannot recall a saved year",
+          skipped.startswith("unrecorded-") and not sl.receipt_years(conn, skipped, "internal"))
+    intact = ask("2025")
+    check("restart preserves both live answers",
+          sl.receipt_years(conn, old, "internal") == {"service_year": "2024"}
+          and sl.receipt_years(conn, intact, "internal") == {"service_year": "2025"})
+    conn.execute("DELETE FROM receipts WHERE run_id=?", (old,))
+    fresh_id = ask("2026")
+    check("deleted ID stays empty after restart",
+          fresh_id != old and not sl.receipt_years(conn, old, "internal")
+          and sl.receipt_years(conn, fresh_id, "internal") == {"service_year": "2026"})
 
 
 def t37_legacy_and_composite_receipts():

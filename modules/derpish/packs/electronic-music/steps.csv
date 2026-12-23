@@ -1,6 +1,16 @@
 program,scope,step,name,word,args
 on the beat,music/electronic,1,answer,is one of,step|@beat steps
-four on the floor,music/electronic,1,on beats,keep,hits|on the beat
-four on the floor,music/electronic,2,different beats,without repeats,on beats
-four on the floor,music/electronic,3,beat count,count,different beats
-four on the floor,music/electronic,4,answer,at least,beat count|@beats in a bar
+four on the floor,music/electronic,1,bar ok,valid bar hits,hits
+four on the floor,music/electronic,2,on beats,keep,hits|on the beat
+four on the floor,music/electronic,3,different beats,without repeats,on beats
+four on the floor,music/electronic,4,beat count,count,different beats
+four on the floor,music/electronic,5,has beats,at least,beat count|@beats in a bar
+four on the floor,music/electronic,6,answer,either,bar ok|has beats|bar ok
+in bar,music/electronic,1,whole,is whole number,step
+in bar,music/electronic,2,ready step,either,whole|step|@first step
+in bar,music/electronic,3,in range,is between,ready step|@first step|@last step
+in bar,music/electronic,4,answer,both,whole|in range
+valid bar hits,music/electronic,1,valid hits,keep,hits|in bar
+valid bar hits,music/electronic,2,valid count,count,valid hits
+valid bar hits,music/electronic,3,hit count,count,hits
+valid bar hits,music/electronic,4,answer,is,valid count|hit count

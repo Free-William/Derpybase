@@ -12,3 +12,8 @@ sample_members,400,the committed sample keeps only this many members (build.py -
 medicare_ip_base_rate,6850,dollars per MS-DRG weight point (invented round number near the FY2024 national standardized amount)
 snf_per_diem,640,Medicare Part A SNF per diem (invented; PDPM pays by case mix in real life)
 nf_medicaid_per_diem,245,Medicaid custodial nursing facility per diem
+tele_new_code_from,2024-07-01,"telehealth visits change from the office code to their own local code on this date (mid-year code change, buster B46)"
+flu_clinic_share,0.16,"share of members with no billed October or November flu shot who get one at a county clinic or pharmacy that never bills the plan (seen only in the immunization registry, B47)"
+flu_registry_copy,0.55,"share of billed flu shots that the registry also reports (duplicates of claims, B47)"
+depscr_chart_only,0.5,"share of unbilled depression screenings at a wellness visit that are still written in the chart (found only by chart review, B48)"
+chart_sample,411,"members sampled per measure-year for chart review, plus a 5 percent oversample for replacements (B49)"

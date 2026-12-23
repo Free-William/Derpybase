@@ -322,7 +322,9 @@ class Render:
                 self.put(dm, "CCLF7", dict(base, cur_clm_uniq_id=cid3, clm_adjsmt_type_cd="0",
                                            clm_line_rx_srvc_rfrnc_num="%012d" % (n + 9000000),
                                            clm_efctv_dt=iso(when), clm_idr_ld_dt=iso(when)))
-                self.plant("B44", "CCLF7", dm, cid, "reversed then refilled the same day")
+                # All three rows share a delivery month. Keep draws and IDs stable past runout.
+                if dm <= self.last_dm:
+                    self.plant("B44", "CCLF7", dm, cid, "reversed then refilled the same day")
         # fills after a death the pharmacy did not know about, reversed once the death is reported (B12)
         for m in self.w.members:
             if not self.kept(m["mid"]) or not m["death"] or m["death_reported"] == sim.ym_of(m["death"]):
@@ -350,8 +352,11 @@ class Render:
                         self.put(rdm, "CCLF7", dict(row, cur_clm_uniq_id=self.control(), clm_adjsmt_type_cd="1",
                                                     clm_efctv_dt=iso(sim.month_start(rdm)),
                                                     clm_idr_ld_dt=iso(sim.month_start(rdm))))
-                    self.plant("B12", "CCLF7", ym, m["mid"], "fill after death on %s, reversed %s" % (
-                        iso(m["death"]), sim.ym_str(rdm)))
+                        note = "reversed " + sim.ym_str(rdm)
+                    else:
+                        note = "reversal %s outside the archive" % sim.ym_str(rdm)
+                    self.plant("B12", "CCLF7", ym, m["mid"], "fill after death on %s, %s" % (
+                        iso(m["death"]), note))
                 ym = sim.add_months(ym, 1)
 
     # ------------------------------------------------------------ Medicaid claims
@@ -390,7 +395,7 @@ class Render:
                    "dx2": x["dx"][1].replace(".", "") if len(x["dx"]) > 1 else "",
                    "received_date": iso(received), "paid_date": iso(paid_day),
                    "check_number": "EFT%07d" % (sh((x.get("fac"), sim.ym_str(dm))) % 10000000)}
-            if cat == "CROSSOVER":
+            if cat == "CROSSOVER" and dm <= self.last_dm:
                 self.plant("B10", "MCD_CLAIMS", dm, row["claim_id"], "pays %s on Medicare claim %s" % (
                     x["why"], row["crossover_medicare_claim_id"]))
             retro = m.get("retro_add")
@@ -404,7 +409,10 @@ class Render:
                 self.put(rdm, "MCD_CLAIMS", dict(row, claim_id="MC%09d" % n, original_claim_id=row["claim_id"],
                                                  adjustment_type="2", paid_date=iso(sim.month_start(rdm) +
                                                                                     dt.timedelta(days=9))))
-                self.plant("B13", "MCD_CLAIMS", dm, row["claim_id"], "denied, then repaid in %s" % sim.ym_str(rdm))
+                if dm <= self.last_dm:
+                    detail = ("denied, then repaid in " + sim.ym_str(rdm) if rdm <= self.last_dm else
+                              "denied, repayment outside archive in " + sim.ym_str(rdm))
+                    self.plant("B13", "MCD_CLAIMS", dm, row["claim_id"], detail)
                 continue
             if dm == cents_dm:
                 for k in ("billed_amount", "allowed_amount", "paid_amount"):
@@ -449,8 +457,10 @@ class Render:
                         row, claim_id="MC%09d" % n, original_claim_id=row["claim_id"], adjustment_type="1",
                         claim_status="A", paid_amount=money(-amt), denial_reason="RECOUPMENT: NOT ELIGIBLE",
                         paid_date=iso(sim.month_start(rdm) + dt.timedelta(days=20))))
-                    self.plant(bid, "MCD_CLAIMS", pdm, row["claim_id"], "paid for %s, recouped %s" % (
-                        sim.ym_str(ym), sim.ym_str(rdm)))
+                    if pdm <= self.last_dm:
+                        action = "recouped " if rdm <= self.last_dm else "recoupment outside archive in "
+                        self.plant(bid, "MCD_CLAIMS", pdm, row["claim_id"],
+                                   "paid for %s, %s%s" % (sim.ym_str(ym), action, sim.ym_str(rdm)))
                     ym = sim.add_months(ym, 1)
 
     # ------------------------------------------------------------ eligibility, demographics, capitation, risk
@@ -539,7 +549,7 @@ class Render:
                        "dual_code": w.dual_at(m, ym), "waiver_flag": "Y" if seg == "AGED_HCBS" else "N",
                        "ltc_flag": "Y" if seg == "LTC_NF" else "N",
                        "nursing_facility_npi": m["nf"]["npi"] if (m["nf"] and seg == "LTC_NF") else "",
-                       "pcp_npi": self.clin_npi(m["pcp"]), "death_date": iso(m["death"]) if ended and ended[1] ==
+                       "pcp_npi": self.clin_npi(w.pcp_at(m, ym)), "death_date": iso(m["death"]) if ended and ended[1] ==
                        "DEATH" else "", "file_date": iso(sim.month_start(dm) + dt.timedelta(days=2))}
                 self.put(dm, "MCD_ROSTER", row)
                 if m.get("sex_mismatch") and dm == self.dms[0]:
@@ -906,10 +916,11 @@ class Render:
                                              "end_date": iso(sim.month_end(c["end"])) if c["end"] else ""})
             for m in w.members:
                 if self.kept(m["mid"]) and w.active(m, ym) and dm <= w.last:
+                    doc = w.pcp_at(m, ym)
                     self.put(dm, "ATTRIB", {"month": sim.ym_str(dm), "medicaid_id": m["medicaid_id"],
                                             "mbi": self.mbi_on(m, sim.month_start(ym)),
-                                            "pcp_npi": self.clin_npi(m["pcp"]), "pcp_group_facility_id":
-                                            m["pcp"]["group"], "method": "plurality of visits" if r.random() < 0.8
+                                            "pcp_npi": self.clin_npi(doc), "pcp_group_facility_id":
+                                            doc["group"], "method": "plurality of visits" if r.random() < 0.8
                                             else "member choice"})
         for c in w.clinicians:
             if c.get("npi_bad"):
@@ -976,7 +987,7 @@ class Render:
 
     def payments(self):
         w = self.w
-        by = collections.defaultdict(lambda: [0.0, 0])
+        by = collections.defaultdict(lambda: [0.0, 0, ""])
         for (dm, feed), rows in self.files.items():
             if feed != "MCD_CLAIMS":
                 continue
@@ -987,16 +998,19 @@ class Render:
                     continue
                 if dm == (2024, 10):
                     amt /= 100
-                by[(dm, row["billing_npi"])][0] += amt
-                by[(dm, row["billing_npi"])][1] += 1
+                batch = by[(dm, row["billing_npi"])]
+                batch[0] += amt
+                batch[1] += 1
+                batch[2] = max(batch[2], row["received_date"])
         names = {f["npi"]: f for f in w.facilities}
         names.update({c["npi"]: c for c in w.clinicians})
         n = 0
-        for (dm, npi), (amt, k) in sorted(by.items()):
+        for (dm, npi), (amt, k, latest_receipt) in sorted(by.items()):
             n += 1
             f = names.get(npi, {})
-            self.put(dm, "PAYMENTS", {"payment_id": "P%08d" % n, "payment_date": iso(sim.month_start(dm) +
-                                                                                     dt.timedelta(days=24)),
+            # ISO dates sort chronologically. Settle on the 25th or the first day all claims are in.
+            settlement = max(iso(D(*dm, 25)), latest_receipt)
+            self.put(dm, "PAYMENTS", {"payment_id": "P%08d" % n, "payment_date": settlement,
                                       "payee_npi": npi, "payee_tin": f.get("tin", ""),
                                       "payee_name": f.get("name") or ("%s %s" % (f.get("first", ""), f.get("last", ""))).strip(),
                                       "payment_type": "CLAIMS", "period": sim.ym_str(dm), "amount": money(amt),
@@ -1065,6 +1079,100 @@ class Render:
                         "hra_completed": "Y" if r.random() < 0.15 else "", "care_plan_status":
                         r.choice(["active", "active", "draft", "overdue"]), "plan_risk_tier": tier,
                         "care_manager_id": "CM%02d" % (sh(m["mid"]) % 12)})
+
+    # ------------------------------------------------------------ supplemental data for quality measures
+    def immuniz(self):
+        """IMMUNIZ: the county registry reports flu shots a quarter after the quarter they were given (some much later),
+        repeats about half the billed shots, sends a few twice, and often knows a member only by name and birth date
+        (B47). The answer key gets every shot that never reached a claim (measure_events)."""
+        r = random.Random(int(self.w.s["seed"]) * 7 + 3)
+        self.measure_events = []
+        tele2 = sum(1 for c in self.w.claims if c.get("svc") == "TELE2" and self.kept(c["mid"]))
+        self.plant("B46", "CCLF5", None, "*", "%d telehealth visits carry the new code %s from %s" % (
+            tele2, self.w.services["TELE2"]["code"], self.w.s["tele_new_code_from"]))
+        shots = [(x["mid"], x["day"], x["site"], "registry only") for x in self.w.imm]
+        copy = float(self.w.s["flu_registry_copy"])
+        for c in self.w.claims:
+            if c.get("svc") == "FLU" and r.random() < copy:
+                shots.append((c["mid"], c["from"], "doctor office", "also billed"))
+        shots.sort(key=lambda x: (x[1], x[0]))
+        late = n = 0
+        for mid, day, site, how in shots:
+            if how == "registry only" and self.kept(mid):
+                self.measure_events.append({"member_id": mid, "event": "FLU", "day": iso(day), "channel": "registry",
+                                            "site": site})
+            if not self.kept(mid):
+                continue
+            m = self.mem[mid]
+            q_end = sim.add_months((day.year, day.month), 2 - (day.month - 1) % 3)
+            dm = sim.add_months(q_end, 1)
+            if r.random() < 0.08:
+                dm = sim.add_months(dm, 3 * r.randint(1, 2))
+                late += 1
+            ids = r.random()
+            row = {"registry_record_id": "IR%08d" % (abs(sh((mid, iso(day)))) % 10 ** 8),
+                   "member_medicaid_id": m["medicaid_id"] if ids < 0.62 or site == "doctor office" else "",
+                   "mbi": self.mbi_on(m, day) if site == "doctor office" or ids > 0.85 else "",
+                   "last_name": m["last"].upper() if r.random() < 0.5 else m["last"], "first_name": m["first"],
+                   "birth_date": iso(m["dob"]), "cvx_code": "150" if day.year < 2024 else "171",
+                   "vaccine": "influenza, injectable, quadrivalent" if day.year < 2024 else "influenza, injectable, trivalent",
+                   "admin_date": iso(day), "site_type": site, "reported_date": iso(sim.month_start(dm))}
+            if self.put(dm, "IMMUNIZ", row):
+                n += 1
+                if r.random() < 0.02:
+                    self.put(dm, "IMMUNIZ", dict(row, registry_record_id=row["registry_record_id"][:-1] + "X"))
+        self.plant("B47", "IMMUNIZ", None, "*", "%d registry records, %d of them a quarter or more later than usual; "
+                   "registry-only shots are in answer_key/measure_events.csv" % (n, late))
+        for x in self.w.chart:
+            if not self.kept(x["mid"]):
+                continue
+            self.measure_events.append({"member_id": x["mid"], "event": x["what"], "day": iso(x["day"]),
+                                        "channel": "chart", "site": "doctor office"})
+        self.plant("B48", "CHART_REVIEW", None, "*", "%d depression screenings written in the chart but never billed" % len(self.w.chart))
+
+    def chart_review(self):
+        """CHART_REVIEW: each May the quality team reviews charts for a random sample of last year's screening
+        denominator. They draw the sample from an early member list (10+ months, before the year closed), so some
+        sampled members later fail the 11-month rule (B49); the 5 percent oversample replaces them in order."""
+        r = random.Random(int(self.w.s["seed"]) * 7 + 5)
+        n = int(self.w.s["chart_sample"])
+        over = n + (n * 5 + 99) // 100
+        billed = collections.defaultdict(list)
+        for c in self.w.claims:
+            if c.get("svc") == "DEPSCR":
+                billed[(c["mid"], c["from"].year)].append(c["from"])
+        charted = collections.defaultdict(list)
+        for x in self.w.chart:
+            charted[(x["mid"], x["day"].year)].append(x["day"])
+        self.chart_sample = []
+        for year in range(self.w.first[0], self.w.last[0]):
+            dm = (year + 1, 5)
+            if dm > self.last_dm:
+                continue
+            pool = []
+            for m in self.w.members:
+                if not self.kept(m["mid"]):
+                    continue
+                k = sum(1 for mo in range(1, 13) if self.w.active(m, (year, mo)))
+                if k >= 10 and not (m["death"] and m["death"].year <= year):
+                    pool.append((m, k))
+            pool.sort(key=lambda x: x[0]["mid"])
+            picks = r.sample(pool, min(over, len(pool)))
+            for seq, (m, k) in enumerate(picks, 1):
+                b, ch = billed.get((m["mid"], year)), charted.get((m["mid"], year))
+                lost = r.random() < 0.02
+                finding = "chart not received" if lost else ("screening found" if (b or ch) else "no screening found")
+                ev = "" if lost else (iso(min(b)) if b else (iso(min(ch)) if ch else ""))
+                self.put(dm, "CHART_REVIEW", {
+                    "measure": "GW-DEP", "measure_year": str(year), "sample_seq": str(seq),
+                    "member_medicaid_id": m["medicaid_id"], "chart_finding": finding, "evidence_date": ev,
+                    "evidence_source": "" if not ev else ("claim" if b else "progress note"),
+                    "reviewer_id": "QR%02d" % (sh((m["mid"], year)) % 7)})
+                self.chart_sample.append({"measure": "GW-DEP", "year": year, "seq": seq, "member_id": m["mid"],
+                                          "months_enrolled": k, "finding": finding})
+        short = sum(1 for x in self.chart_sample if x["months_enrolled"] < 11)
+        self.plant("B49", "CHART_REVIEW", None, "*", "%d sampled members have only 10 months of enrollment and "
+                   "fail the 11-month rule; answer_key/chart_sample.csv" % short)
 
     # ------------------------------------------------------------ truth-side ledger for stays
     def stay_ledger(self):
@@ -1135,6 +1243,9 @@ class Render:
         self.financials()
         self.payments()
         self.care_mgmt()
+        self.log("  rendering immunization registry and chart review")
+        self.immuniz()
+        self.chart_review()
         self.stay_ledger()
         return self.write()
 
@@ -1156,6 +1267,8 @@ class Render:
                 if (dm, feed) in getattr(self, "missing", set()):
                     continue
                 if self.feeds[feed]["cadence"] == "quarterly" and dm[1] not in (1, 4, 7, 10):
+                    continue
+                if self.feeds[feed]["cadence"].startswith("annual-") and dm[1] != int(self.feeds[feed]["cadence"][7:]):
                     continue
                 rows = self.files.get((dm, feed), [])
                 if feed == "CCLF0":

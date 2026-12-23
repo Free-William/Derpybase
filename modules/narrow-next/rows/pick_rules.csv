@@ -1,0 +1,11 @@
+rule,when_signal,family,viz,slots,rank_base,why_template
+P1,time_span,change-over-time,line,"x=time field; y=first measure; color=in set vs everyone (ghost)",80,"The set spans {span} {grain}s, so here is it over time against everyone"
+P2,time_shift,change-over-time,area,"x=time field; y=keys; color=in set vs everyone",70,"{share_set} of the set is in the last third of the span vs {share_all} of everyone"
+P3,over_value,deviation,bar,"x=lift; y=values of the field; ghost=everyone's share",90,"{value} is {lift}x as common in the set as overall"
+P4,measure_shift,distribution,strip,"x=measure; color=in set vs everyone",75,"The set's median {measure} is {set_med} vs {all_med} for everyone"
+P5,rare_field,ranking,bar,"x=keys; y=values of the rare field",85,"{field} is filled for {cov_set} of the set but only {cov_all} of everyone"
+P6,geo_spread,spatial,dotmap,"geo=field; size=keys in set; ghost=everyone",65,"The set sits in {n_places} places that hold {share} of it"
+P7,pairs,correlation,heat,"x=dim A; y=dim B; color=lift",60,"{a} with {b} is {lift}x as common in the set"
+P8,hierarchy,hierarchy,sunburst,"levels=level fields; size=keys",55,"The set spreads over {n} levels"
+P9,gone_value,deviation,bar,"x=share; y=values missing from the set; ghost=everyone",50,"{value} holds {share_all} of everyone and none of the set"
+P0,size,ranking,table,rows of the set,100,"Only {n} keys: here are their rows; too few for patterns"

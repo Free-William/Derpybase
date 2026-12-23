@@ -1,0 +1,6 @@
+key,value
+name,rain-tank
+version,1
+scope,business/rain tank
+needs,business|tables
+says,Rainwater storage with rain before use: one-interval and fixed three-day carry (use whole units with exact decimal scaling for exact zero tests).

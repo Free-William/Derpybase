@@ -1630,6 +1630,14 @@ def t45_nested_program_names():
                             for i, (n, w, a) in enumerate(steps, 1)]
         return key
 
+    # A comprehension must not rebind the exclusion list inside its own test.
+    for arg in ("excluded", "x"):
+        key = add("omit matches", "items|" + arg, [("result", "not in", "items|" + arg)])
+        fn = cp.load_python(table, *key)
+        for items, excluded, want in [(["a", "b", "b"], ["a"], ["b", "b"]), ([1, 2], [2], [1])]:
+            ref = lang.run(table, *key, {"items": items, arg: excluded})
+            ok(fn(items, excluded) == ref == want, "not in keeps the list named %s for %r" % (arg, items))
+
     add("increment", "amount", [("result", "plus", "amount|1")])
     for arg in ("expected", "increment"):
         key = add("check increment", arg, [("actual", "increment", "2"), ("result", "is", arg + "|actual")])
@@ -1758,6 +1766,28 @@ def t_import_names():
                 type(got) is type(want) and got == want for got in
                 (ns["answer"](**inputs), cp.load_python(t, *key)(**inputs))),
                "%s with %s as program and %s as input" % (word, name, arg))
+
+
+def t_text_holds():
+    """C55: missing text is distinct from the four characters 'None'."""
+    import compile as cp
+    t = lang.Language()
+    key = ("text probe", "tables")
+    t.programs[key] = dict(program=key[0], scope=key[1], takes="text", gives="result",
+                           says="inspect {1}", about="text probe", source="C55")
+    for word, note in (("length of", "no text to measure"), ("lines of", "no text to split")):
+        t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="result", word=word, args="text")]
+        ns = {}
+        exec(cp.to_python(t, *key), ns)
+        for mode, fn, held in (("loaded", cp.load_python(t, *key), lang.Held),
+                               ("standalone", ns["answer"], ns["Held"])):
+            missing = lang.run(t, *key, {"text": None})
+            ok(missing == lang.Held(note, "missing") and fn(None) == held(note, "missing"),
+               "%s %s keeps the missing text reason" % (mode, word))
+            prior = held("earlier problem", "cannot judge")
+            ok(fn(prior) is prior and all(fn(x) == lang.run(t, *key, {"text": x})
+                                         for x in ("", "None", "a\r\nb\n", 0, False)),
+               "%s %s passes holds through and converts present values" % (mode, word))
 
 
 def t_binary_holds():
@@ -1974,6 +2004,19 @@ def t52_high_faces_people():
     ok(lang.meet(T, "tell me a story about apples") == [], "a sentence no phrasing fits is not forced into one")
 
 
+def have_zones(check, *zones):
+    try:
+        import zoneinfo
+        for zone in zones:
+            zoneinfo.ZoneInfo(zone)
+    except (ImportError, KeyError) as exc:
+        if os.environ.get("DERPISH_REQUIRE_TZDATA") == "1":
+            raise
+        print("%s skipped: no tzdata (%s)" % (check, exc))
+        return False
+    return True
+
+
 def t54_gap_speedrun_words():
     """Gap speedrun (PR 613, 2026-12-19): strict compares, days between/after, smallest/largest of, first/last n of,
     rounded to. Interpreter and compiled Python agree, edges included, and holds travel instead of raising."""
@@ -2014,6 +2057,8 @@ def t54_gap_speedrun_words():
             *((word, (1.25, 1), pos) for suffix in ("places", "nearest")
               for word in ("rounded to " + suffix, "rounded down to " + suffix, "rounded up to " + suffix)
               for pos in (range(2) if suffix == "nearest" else [0]))]:
+        if word == "local time" and not have_zones("local time offset checks", "UTC"):
+            continue
         key = ("try " + word, "tables")
         names = "abcd"[:len(args)]
         takes = "|".join(names)
@@ -2156,17 +2201,18 @@ def t56_acts_open_into_plain():
        and O["rounded_to_multiple"](None, 2.675, 0.01) == 2.68 and isinstance(O["rounded_to_multiple"](None, 3, 0), H),
        "rounding to the nearest step: nearest five minutes, nearest quarter (held-out f3 R32)")
     D, utc = dt.date, dt.timezone.utc
-    ny = "America/New_York"
-    ok(O["local_time"](None, D(2024, 11, 3), "01:30", ny, -240) == dt.datetime(2024, 11, 3, 5, 30, tzinfo=utc)
-       and O["local_time"](None, D(2024, 11, 3), "01:30", ny, -300) == dt.datetime(2024, 11, 3, 6, 30, tzinfo=utc)
-       and O["local_time"](None, D(2024, 11, 3), "01:30", ny, None).kind == "readings"
-       and O["local_time"](None, D(2024, 3, 10), "02:30", ny, None).kind == "missing"
-       and O["local_time"](None, D(2024, 11, 3), "01:30", ny, -60).kind == "disagree",
-       "local time: a doubled 1:30 asks which, a skipped 2:30 holds, a wrong offset disagrees (B35 fold)")
-    lh = O["every_day_at"](None, D(2024, 4, 6), 2, "09:00", "Australia/Lord_Howe")
-    ok((lh[1] - lh[0]) == dt.timedelta(minutes=1470) and all(isinstance(x, H) is False for x in lh)
-       and O["every_day_at"](None, D(2011, 12, 29), 3, "09:00", "Pacific/Apia")[1].kind == "missing",
-       "every day at moves the date, not 24 hours; a skipped day holds (B35 recur: Lord Howe, Apia)")
+    if have_zones("B35 fold and recurrence", "America/New_York", "Australia/Lord_Howe", "Pacific/Apia"):
+        ny = "America/New_York"
+        ok(O["local_time"](None, D(2024, 11, 3), "01:30", ny, -240) == dt.datetime(2024, 11, 3, 5, 30, tzinfo=utc)
+           and O["local_time"](None, D(2024, 11, 3), "01:30", ny, -300) == dt.datetime(2024, 11, 3, 6, 30, tzinfo=utc)
+           and O["local_time"](None, D(2024, 11, 3), "01:30", ny, None).kind == "readings"
+           and O["local_time"](None, D(2024, 3, 10), "02:30", ny, None).kind == "missing"
+           and O["local_time"](None, D(2024, 11, 3), "01:30", ny, -60).kind == "disagree",
+           "local time: a doubled 1:30 asks which, a skipped 2:30 holds, a wrong offset disagrees (B35 fold)")
+        lh = O["every_day_at"](None, D(2024, 4, 6), 2, "09:00", "Australia/Lord_Howe")
+        ok((lh[1] - lh[0]) == dt.timedelta(minutes=1470) and all(isinstance(x, H) is False for x in lh)
+           and O["every_day_at"](None, D(2011, 12, 29), 3, "09:00", "Pacific/Apia")[1].kind == "missing",
+           "every day at moves the date, not 24 hours; a skipped day holds (B35 recur: Lord Howe, Apia)")
     ok(O["day_each_month"](None, 31, D(2024, 1, 1), D(2024, 4, 30)) == [D(2024, 1, 31), D(2024, 2, 29), D(2024, 3, 31), D(2024, 4, 30)]
        and O["day_each_month"](None, 31, D(2024, 2, 29), D(2024, 2, 29)) == [D(2024, 2, 29)]
        and O["day_each_month"](None, 31, D(2024, 2, 15), D(2024, 3, 15)) == [D(2024, 2, 29)],
@@ -2366,6 +2412,68 @@ def t58_b35_holds():
     ok(lang.OPS["field"](None, h, "price") is h, "field passes a held row through with its own reason (B35 parcel)")
 
 
+def t_receipt_ids():
+    """B35. A yes/no flag cannot establish an integer identity, even in a row."""
+    import compile as gen
+    t = lang.Language()
+    for word in ("is", "is one of"):
+        name, scope = key = "compare ids", "tables"
+        t.programs[key] = dict(program=name, scope=scope, takes="left|right", gives="answer",
+                               says="compare {1} and {2}", about="test", source="B35")
+        t.steps[key] = [dict(program=name, scope=scope, step="1", name="answer", word=word, args="left|right")]
+        ns = {}
+        exec(gen.to_python(t, *key), ns)
+        for mode, fn, held in (("interpreted", lambda a, b: lang.run(t, *key, dict(left=a, right=b)), lang.Held),
+                               ("loaded", gen.load_python(t, *key), lang.Held),
+                               ("emitted", ns["answer"], ns["Held"])):
+            def compare(a, b):
+                return fn(a, [b] if word == "is one of" else b)
+
+            for field in ("order", "receipt"):
+                for flag in (False, True):
+                    row = dict(order=1, receipt=1, revision=1, units=3)
+                    a, b = dict(row, **{field: flag}), dict(row, **{field: int(flag)})
+                    for x, y in ((a, b), (b, a)):
+                        result = compare(x, y)
+                        ok(isinstance(result, held) and result.kind == "cannot judge" and field in result.note,
+                           "%s %s holds %s flag %s against its integer" % (mode, word, field, flag))
+            ok(compare(True, True) is True and compare(0, 1) is False and compare(None, None) is True
+               and compare(1, 1.0) is True and isinstance(compare(False, 0), held)
+               and isinstance(compare({False: 3}, {0: 3}), held)
+               and isinstance(compare([{"id": 1}], [{"id": True}]), held),
+               "%s %s checks nested values and preserves ordinary equality" % (mode, word))
+            if word == "is one of":
+                ok(fn(True, [1, True]) is True and fn(True, [True, 1]) is True and fn(True, []) is False,
+                   "%s an exact match wins in either order" % mode)
+
+    # A held comparison is falsey. Negating it inside keep would lose the row.
+    # Set aside confirmed matches and retain the rest, in their original order.
+    import json
+    for name, takes, steps in [
+        ("accepted event", "event", [("answer", "is one of", "event|accepted")]),
+        ("review events", "events|accepted", [("parts", "set aside", "events|accepted event"),
+                                               ("answer", "field", 'parts|"rest"')]),
+    ]:
+        key = name, "tables"
+        t.programs[key] = dict(program=name, scope="tables", takes=takes, gives="answer",
+                               says=name, about="test", source="B35")
+        t.steps[key] = [dict(program=name, scope="tables", step=str(i), name=n, word=w, args=args)
+                        for i, (n, w, args) in enumerate(steps, 1)]
+    ns = {}
+    exec(gen.to_python(t, *key), ns)
+    with open(os.path.join(HERE, "findings", "receipt-ids", "recovery.csv"), newline="") as f:
+        cases = list(csv.DictReader(f))
+    for mode, fn in (("interpreted", lambda a, b: lang.run(t, *key, dict(events=a, accepted=b))),
+                     ("loaded", gen.load_python(t, *key)), ("emitted", ns["answer"])):
+        failures = []
+        for case in cases:
+            events = json.loads(case["events"])
+            accepted = [e for e in events if all(type(e.get(k)) is int for k in ("order", "receipt"))]
+            if json.dumps(fn(events, accepted), sort_keys=True, separators=(",", ":")) != case["review"]:
+                failures.append(case["case"])
+        ok(len(cases) == 42 and not failures, "%s B35 review rows, failures %s" % (mode, failures))
+
+
 def t_b35_membership():
     """C53 distinguishes a held place from a blank place in the Willows pack."""
     import compile as gen
@@ -2494,19 +2602,19 @@ def t60_sql_grows_with_the_program():
     q = gen.to_sql(t, *key, "rows")
     db = sqlite3.connect(":memory:")
     db.execute("CREATE TABLE rows(x)")
-    xs = [1, None, 2 ** 20, 2 ** 40]
+    xs = [1, None, 2 ** 20, 2 ** 31 - 1, 2 ** 31, -(2 ** 31 - 1), -(2 ** 31), 2 ** 40]
     db.executemany("INSERT INTO rows VALUES (?)", [(x,) for x in xs])
     t0 = _time.time()
     got = [r[0] for r in db.execute(q + " ORDER BY rowid")]
     took = _time.time() - t0
     want = [lang.run(t, *key, {"row": {"x": x}}) for x in xs]
-    # SQL holds (NULL) past 64 bits where Python's whole numbers keep going (t52_sql_numbers_never_flip)
+    # SQL holds (NULL) past symmetric signed 64-bit range ±(2^63 - 1) where Python's whole numbers keep going (t52_sql_numbers_never_flip / B35)
     ok(len(q) < 20000 and took < 1 and [None if isinstance(w, lang.Held) or abs(w) >= 2 ** 63 else w for w in want] == got,
        "SQL for a 32-step doubling chain stays small (%d bytes) and quick, and agrees with the interpreter (B35 BP1)" % len(q))
     import hashlib
-    ok(len(q) == 10055 and '"derpish h' not in q and '"derpish e' not in q
-       and hashlib.sha256(q.encode("utf-8")).hexdigest() == "73948b86ae81a4c689014c8dd8faf3c20999b8c4b312207172c1ba023e0959e2",
-       "SQL for the 32-step BP1 doubling chain stays byte-identical with zero extra held/eager columns (B34)")
+    ok(len(q) == 12017 and '"derpish h' not in q and '"derpish e' not in q
+       and hashlib.sha256(q.encode("utf-8")).hexdigest() == "d72e711e5ae0bba594d17a02b635f9664ea818b9e2a6de6ca3ea964c03d0cf18",
+       "SQL for the 32-step BP1 doubling chain stays compact with zero extra held/eager columns (B34/B35 exact int64 guard)")
 
 
 def t61_whole_number_inputs():
@@ -2606,6 +2714,8 @@ def t_b34_sql_held_predicates():
             for sc in [""] + sorted(L.scopes):
                 if L.program(prog_name, sc) is None:
                     continue
+                if cp.sql_kind(L, prog_name, sc) != "row":
+                    continue
                 try:
                     sql = cp.to_sql(L, prog_name, sc, "rows")
                 except cp.NoSQL:
@@ -2660,7 +2770,9 @@ def t_b34_sql_held_predicates():
                 base[c], alts[c] = 5, [1, 10, 11, None]
             elif c == "health":
                 base[c], alts[c] = 2, [0, 1, -1, None]
-            elif c in ("money", "boxes", "helpers", "hours", "big", "rank", "tally", "recount"):
+            elif c in ("money", "boxes", "helpers", "hours", "big", "rank", "tally", "recount",
+                       "capacity", "opening", "rain", "demand",
+                       "rain1", "demand1", "rain2", "demand2", "rain3", "demand3"):
                 base[c], alts[c] = 10, [0, -1, 100, None]
             elif c in ("first_count", "next_count"):
                 base[c], alts[c] = 3, [0, -1, 5, 10, None]
@@ -2674,7 +2786,7 @@ def t_b34_sql_held_predicates():
                 base[c], alts[c] = 3, [0, 1, 2, None]
             elif "month" in cl:
                 base[c], alts[c] = "2024-06", ["2024-02", "2020-01", "2025-12", "bad", "", "   ", None]
-            elif any(k in cl for k in ("date", "day", "start", "end", "back on")):
+            elif any(k in cl for k in ("date", "day", "due", "start", "end", "back on")):
                 base[c] = "2024-06-15"
                 alts[c] = ["2024-01-01", "2024-12-31", "0001-01-01", "2024-02-30", "9999-12-31", "open", "", "   ", "bad", None]
             elif c == "status":
@@ -3123,6 +3235,104 @@ def t_b34_sql_held_predicates():
        % (div_dom_total - len(div_dom_fails), div_dom_total, div_dom_fails[:2]))
 
 
+def t_b35_pack_gaps():
+    """B35 pack-boundary gaps (cloud/321): 10 pack rows only, zero core words, zero lowering."""
+    import compile as cp
+
+    def both(L, prog, scope, inputs):
+        want = lang.run(L, prog, scope, inputs)
+        fields = L.program(prog, scope)["takes"].split("|")
+        got = cp.load_python(L, prog, scope)(*(inputs[f] for f in fields))
+        ok(want == got, "b35-pack %s agrees compiled vs interpreted" % prog)
+        return want
+
+    L = lang.Language(packs=["bi"])
+    r = both(L, "checked score order", "business/reporting", {"rows": [
+        {"wins": 2, "points": 1}, {"wins": 3, "points": 0}, {"wins": 4, "points": None}, {"wins": 5},
+    ]})
+    ok(r == {"ordered": [{"wins": 3, "points": 0}, {"wins": 2, "points": 1}, {"wins": 4, "points": None}],
+             "absent": [{"wins": 5}]}, "bi checked score order reports absent keys and keeps present nulls last")
+
+    L = lang.Language(packs=["electronic-music"])
+    ok(both(L, "valid bar hits", "music/electronic", {"hits": [0, 4, 8, 12]}) is True
+       and both(L, "valid bar hits", "music/electronic", {"hits": [0, 4, 8, 12, 16]}) is False
+       and both(L, "valid bar hits", "music/electronic", {"hits": [0, "4"]}) is False
+       and both(L, "four on the floor", "music/electronic", {"hits": [0, 4, 8, 12, 16]}) is False
+       and both(L, "four on the floor", "music/electronic", {"hits": [0, 4, 8, 12, "4"]}) is False
+       and both(L, "four on the floor", "music/electronic", {"hits": [0, 4, 8, 12, None]}) is False
+       and both(L, "four on the floor", "music/electronic", {"hits": [0, 4, 8, 12, True]}) is False,
+       "electronic-music rejects out-of-range, text, null and boolean bar hits without crashing")
+
+    L = lang.Language(packs=["food-safety"])
+    fs = "business/food pantry/food safety"
+    ok(both(L, "check box", fs, {"box": {"warmth": 4, "days left": 3}}) is True
+       and both(L, "check box", fs, {"box": {"days left": 3}}) == {"box": {"days left": 3}, "missing field": "warmth", "status": "review"},
+       "food-safety flags incomplete boxes with missing field for review")
+
+    L = lang.Language(packs=["healthcare"])
+    r = both(L, "checked hospital stays", "healthcare/gearwell/stays", {"stays": [
+        {"id": 1, "clm_type_cd": "60"}, {"id": 2}, {"id": 3, "clm_type_cd": "60"},
+        {"id": 4, "clm_type_cd": "20"}, {"id": 5, "clm_type_cd": None}, {"id": 6, "clm_type_cd": ""},
+    ]})
+    ok(r == {"kept": [{"id": 1, "clm_type_cd": "60"}, {"id": 3, "clm_type_cd": "60"}],
+             "rejected": [{"stay": {"id": 2}, "reason": "missing clm_type_cd"},
+                          {"stay": {"id": 5, "clm_type_cd": None}, "reason": "missing clm_type_cd"},
+                          {"stay": {"id": 6, "clm_type_cd": ""}, "reason": "missing clm_type_cd"}]},
+       "healthcare separates absent, null and blank clm_type_cd claims from valid hospital stays")
+
+    L = lang.Language(packs=["population-health"])
+    r = both(L, "checked high risk members", "healthcare/population health", {"years": [
+        {"id": 1, "risk_tier": "4 top 5%"}, {"id": 2, "risk_tier": "1 low"},
+        {"id": 3}, {"id": 4, "risk_tier": None}, {"id": 5, "risk_tier": ""},
+    ]})
+    ok(r == {"high risk": [{"id": 1, "risk_tier": "4 top 5%"}],
+             "unclassified": [{"id": 3}, {"id": 4, "risk_tier": None}, {"id": 5, "risk_tier": ""}]},
+       "population-health separates absent, null and blank risk_tier years from classified lower-risk years")
+
+    L = lang.Language(packs=["studio-suite"])
+    L.context["studio/suite", "picked field"]["value"] = "town"
+    L.context["studio/suite", "picked value"]["value"] = "A"
+    rows = [{"town": "A"}, {"town": "B"}, {"id": 3}]
+    ok(both(L, "checked keep only", "studio/suite/answers", {"rows": rows}) == {"kept": [{"town": "A"}], "unresolved": [{"id": 3}]}
+       and both(L, "checked leave out", "studio/suite/answers", {"rows": rows}) == {"kept": [{"town": "B"}], "unresolved": [{"id": 3}]},
+       "studio-suite returns marks missing the picked field as unresolved")
+
+    L = lang.Language(packs=["tabletop"])
+    ok(all(isinstance(both(L, "action roll", "games/tabletop/rules", {"dice": bad}), lang.Held)
+           for bad in ([], [7], [0], [1.5], [True], [1, "6"], ["6", "6"], [None])),
+       "tabletop rejects empty, out-of-range, fractional, boolean, text and null dice pools")
+
+    L = lang.Language(packs=["ticketing"])
+    ok(all(isinstance(o["fits"], lang.Held) and isinstance(o["left"], lang.Held)
+           for o in (both(L, "offer seats", "business/ticketing", {"free": 2, "it": {"rank": 1, "size": 1.5}}),
+                     both(L, "offer seats", "business/ticketing", {"free": 2, "it": {"rank": 1, "size": "2"}}),
+                     both(L, "offer seats", "business/ticketing", {"free": "2", "it": {"rank": 1, "size": 2}}))),
+       "ticketing offer seats holds fractional and text-valued seat or group counts")
+
+    L = lang.Language(packs=["willows"])
+    rb = "games/river bank"
+    ok([both(L, "place status", rb, {"place": p}) for p in ("the Wild Wood", "Toad Hall", "unmapped")]
+       == ["risky", "safe", "unknown"],
+       "willows distinguishes risky, safe and unfamiliar places")
+
+    L = lang.Language(packs=["booking"])
+    bk = "calendar/booking"
+    ok(isinstance(both(L, "overlap slot", bk, {"first": {"start": 540, "end": 600}, "second": {"start": 600, "end": 660}, "duration": 30}), lang.Held)
+       and isinstance(both(L, "overlap slot", bk, {"first": {"start": 0, "end": 30}, "second": {"start": 1, "end": 31}, "duration": "5"}), lang.Held)
+       and isinstance(both(L, "overlap slot", bk, {"first": {"start": "0", "end": 30}, "second": {"start": 1, "end": 31}, "duration": 5}), lang.Held)
+       and isinstance(both(L, "overlap slot", bk, {"first": {"start": 0, "end": 30}, "second": {"start": None, "end": 31}, "duration": 5}), lang.Held)
+       and isinstance(both(L, "common free slot", bk, {"pairs": [
+           {"first start": 0, "first end": 30, "second start": 1, "second end": 31, "duration": "5"},
+       ]}), lang.Held)
+       and both(L, "overlap slot", bk, {"first": {"start": 540, "end": 600}, "second": {"start": 570, "end": 630}, "duration": 30}) == {"start": 570, "end": 600}
+       and both(L, "common free slot", bk, {"pairs": [
+           {"first start": 540, "first end": 600, "second start": 600, "second end": 660, "duration": 30},
+           {"first start": 720, "first end": 800, "second start": 750, "second end": 840, "duration": 30},
+           {"first start": 600, "first end": 660, "second start": 615, "second end": 645, "duration": 30},
+       ]}) == {"start": 615, "end": 645},
+       "booking intersects free intervals in common minute units, holds text/null/touching spans and picks earliest exact slot")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -3131,7 +3341,7 @@ if __name__ == "__main__":
               t53_compiled_lookup, t_b35_held_groups,
               t21_sql_nul_text, t21_sql_affinity, t21_sql_missing_equality, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t_month_boundaries, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t_python_docstrings, t48_input_globals, t_import_names, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t57_two_registers, t40_derpish_as_bits, t62_f7_round_words, t60_sql_grows_with_the_program, t61_whole_number_inputs, t_b35_date_parts, t_b34_sql_held_predicates):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t_month_boundaries, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t_python_docstrings, t48_input_globals, t_import_names, t_text_holds, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_receipt_ids, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t57_two_registers, t40_derpish_as_bits, t62_f7_round_words, t60_sql_grows_with_the_program, t61_whole_number_inputs, t_b35_date_parts, t_b34_sql_held_predicates, t_b35_pack_gaps):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

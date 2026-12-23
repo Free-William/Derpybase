@@ -160,6 +160,12 @@ class World:
         self.mds = []
         self.stays = []         # true episodes (the answer key for stitching)
         self.events = []        # notable truth events (deaths, id changes, status changes)
+        # measure care that never reaches a claim (B47 registry-only flu shots, B48 chart-only screenings). It draws
+        # from its own random stream so adding it leaves every other value as it was.
+        self.mrng = random.Random(int(seed if seed is not None else s["seed"]) * 7 + 2)
+        self.imm = []           # flu shots outside claims: {"mid", "day", "site"}
+        self.chart = []         # screenings written in the chart but not billed: {"mid", "day", "what"}
+        self.tele_new = D.fromisoformat(s["tele_new_code_from"])
         self.seq = 0
 
     def next_id(self, prefix):
@@ -226,7 +232,10 @@ class World:
                                                          rng.randint(0, self.n_months - 6)],
                      "end": None}
                 if rng.random() < 0.12:
-                    c["end"] = self.months[rng.randint(12, self.n_months - 1)]
+                    # Keep the seeded draw and valid spans stable. An early exit
+                    # becomes a one-month contract, inclusive of the start month.
+                    end = self.months[rng.randint(12, self.n_months - 1)]
+                    c["end"] = max(c["start"], end)
                 self.clinicians.append(c)
         clinics = self.fac_by_kind["CLINIC"]
         for c in self.clinicians:
@@ -246,6 +255,8 @@ class World:
 
     def active_clins(self, role, ym):
         out = [c for c in self.clin_by_role.get(role, []) if c["start"] <= ym and (c["end"] is None or ym <= c["end"])]
+        if role == "pcp" and not out:
+            raise ValueError("No active PCP for %s" % ym_str(ym))
         return out or self.clin_by_role.get(role, [])
 
     # ------------------------------------------------------------ members
@@ -298,6 +309,7 @@ class World:
              D(rng.randint(2006, start.year), rng.randint(1, 12), 1), "new_member": not initial}
         if m["medicare_start"] > start:
             m["medicare_start"] = D(start.year, start.month, 1)
+        m["pcp_changes"] = []
         m["mrn"] = {}
         self.members.append(m)
         return m
@@ -336,6 +348,8 @@ class World:
         return c
 
     def prof(self, m, clin, svc, day, dx, units=1, fac=None, ra=True, place=None):
+        if svc == "TELE" and day >= self.tele_new:
+            svc = "TELE2"       # B46: telehealth gets its own code mid-year
         s = self.services[svc]
         amt = round(float(s["allowed"]) * units * self.rng.uniform(0.92, 1.08), 2)
         if fac is None and svc.startswith("AMB"):
@@ -747,6 +761,10 @@ class World:
         sg = self.segments[m["seg"]]
         if m["death"]:
             return
+        # A10: end months are inclusive. Renew even without a visit or after a gap.
+        if m["pcp"]["end"] and m["pcp"]["end"] < ym:
+            m["pcp_changes"].append((ym, m["pcp"]))
+            m["pcp"] = rng.choice(self.active_clins("pcp", ym))
         # exits: death, disenrollment
         p_death = float(sg["death_month"]) * self.rr(m, "death_rr")
         dies = rng.random() < p_death
@@ -833,8 +851,6 @@ class World:
             svc = "NFVISIT" if seg == "LTC_NF" else ("HOMEV" if seg == "AGED_HCBS" and rng.random() < 0.4 else
                                                       ("TELE" if rng.random() < 0.12 else "OFFICE"))
             pcp = m["pcp"] if rng.random() < 0.8 else rng.choice(self.active_clins("pcp", ym))
-            if pcp["end"] and pcp["end"] < ym:
-                m["pcp"] = pcp = rng.choice(self.active_clins("pcp", ym))
             self.prof(m, pcp, svc, day, self.dx_for_date(self.chronic_dx(m, 4), day))
         for c in list(m["conds"]):
             spec = {"CHF": "06", "AFIB": "06", "CKD": "39", "ESRD": "39", "COPD": "29", "SMI": "26", "MDD": "26",
@@ -850,8 +866,15 @@ class World:
             self.prof(m, m["pcp"], "AWV", ms + dt.timedelta(days=rng.randint(0, 27)), dx[:3])
             if rng.random() < 0.7:
                 self.prof(m, m["pcp"], "DEPSCR", ms + dt.timedelta(days=rng.randint(0, 27)), ["Z1331"])
+            elif self.mrng.random() < float(self.s["depscr_chart_only"]):
+                self.chart.append({"mid": m["mid"], "what": "DEPSCR",
+                                   "day": ms + dt.timedelta(days=self.mrng.randint(0, max(0, min(27, (end - ms).days))))})
         if ym[1] in (10, 11) and rng.random() < 0.35:
             self.prof(m, m["pcp"], "FLU", ms + dt.timedelta(days=rng.randint(0, 27)), ["Z23"], ra=False)
+            m["flu_billed"] = ym
+        elif ym[1] == 11 and m.get("flu_billed") != (ym[0], 10) and self.mrng.random() < float(self.s["flu_clinic_share"]):
+            self.imm.append({"mid": m["mid"], "site": self.mrng.choice(["county clinic", "county clinic", "pharmacy"]),
+                             "day": ms + dt.timedelta(days=self.mrng.randint(0, max(0, (end - ms).days)))})
         if seg != "LTC_NF" and rng.random() < 0.06:
             self.prof(m, rng.choice(self.clin_by_role["therapy"]), "PT", ms + dt.timedelta(days=rng.randint(0, 27)),
                       dx[:2], ra=False, place="11")
@@ -957,6 +980,14 @@ class World:
                            "reason": "hospice", "via_ed": False, "pqi": ""})
 
     # ------------------------------------------------------------ member state by month (shared with score/render)
+    def pcp_at(self, m, ym):
+        doc = m["pcp"]
+        for when, previous in reversed(m.get("pcp_changes", ())):
+            if when <= ym:
+                break
+            doc = previous
+        return doc
+
     def seg_at(self, m, ym):
         seg = m["seg"]
         for (when, old, new) in reversed(m["status_changes"]):
@@ -1003,4 +1034,6 @@ class World:
         self.mds = [e for e in self.mds if not (dead.get(e["mid"]) and e["target"] > dead[e["mid"]])]
         self.rx = [r for r in self.rx if not (dead.get(r["mid"]) and r["day"] > dead[r["mid"]])]
         self.mcd = [r for r in self.mcd if not (dead.get(r["mid"]) and r["from"] > dead[r["mid"]])]
+        self.imm = [r for r in self.imm if not (dead.get(r["mid"]) and r["day"] > dead[r["mid"]])]
+        self.chart = [r for r in self.chart if not (dead.get(r["mid"]) and r["day"] > dead[r["mid"]])]
         self.claims.sort(key=lambda c: (c["from"], c["cid"]))

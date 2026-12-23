@@ -25,3 +25,4 @@ ATTEND,Attendant care (15 minutes),S5125,HCPCS,12,5.40,unit,Medicaid waiver
 ADULTDAY,Adult day health (half day),S5101,HCPCS,99,38,unit,Medicaid waiver
 MEALS,Home-delivered meal,S5170,HCPCS,12,9.50,unit,Medicaid waiver
 NEMT,Non-emergency wheelchair van,A0130,HCPCS,99,42,trip,Medicaid transport
+TELE2,Telehealth visit (new code),GWEM214,local stand-in,10,88,visit,replaces TELE's code from tele_new_code_from (settings.csv); a measure code set that misses it loses telehealth follow-up visits

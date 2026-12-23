@@ -11,7 +11,7 @@ rare_condition,Has a rare condition,member,via(~cond_member/condition_tier_code)
 less_common_condition,Has a less common condition,member,via(~cond_member/condition_tier_code) = less_common,clinical,rare,
 rare_and_complex,Rare condition and complex eligibility,member,via(~cond_member/condition_tier_code) = rare and complex_eligibility = yes,clinical,rare,"Two hard things at once: the members a care manager should know by name"
 poor_a1c,HbA1c over 9 at least once,member,via(~reading_member/hba1c_pct) > 9,clinical,rare,"Reads the result itself, a value gathered only for some members"
-diabetes_never_measured,Diabetes with no HbA1c result,member,via(~cond_member/condition) = DM and not via(~reading_member/hba1c_pct) >= 0,clinical,rare,"'not' is exact on the tall side: members with diabetes and no result row at all (>= 0 reads 'any result')"
+diabetes_never_measured,Diabetes with no HbA1c result,member,(via(~cond_member/condition) = DM or via(~cond_member/condition) = T1D) and not via(~reading_member/hba1c_pct) >= 0,clinical,rare,"'not' is exact on the tall side: members with diabetes and no result row at all (>= 0 reads 'any result')"
 kidney_failure_range,eGFR under 15 at least once,member,via(~reading_member/egfr) < 15,clinical,rare,
 pregnant,Pregnancy on file,member,via(~situation_member/situation) = PREG,clinical,rare,
 social_need,Social need coded,member,via(~situation_member/situation_kind) = sdoh,social,rare,"Coded rarely: absence is not evidence of no need"
@@ -19,5 +19,5 @@ high_cost,Top 5% cost in a year,member,via(~year_member/cost_band) = top_1 or vi
 frequent_ed,Four or more ED visits in a year,member,via(~year_member/frequent_ed) = yes,utilization,everyday,
 rising_cost,Cost rising fast,member,via(~year_member/rising_cost) = yes,utilization,rare,
 specialty_medicine,Fills a specialty medicine,member,via(~fill_member/drug_class_tier) = specialty,utilization,rare,
-churned_and_back,Left and came back,member,via(~year_member/gap_months) > 0,eligibility,rare,
+churned_and_back,Left and came back,member,via(~year_member/returned_after_gap) = yes,eligibility,rare,
 brca_pathogenic,Pathogenic BRCA variant,member,"via(~reading_member/brca_result) = ""pathogenic variant""",clinical,rare,"Restricted: the internal audience is refused before anything runs"

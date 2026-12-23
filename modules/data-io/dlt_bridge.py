@@ -138,9 +138,13 @@ def send(tables, where, pipelines_dir=None):
                             % (dataset, ", ".join(sorted(have)[:5])))
     resources = []
     for t in tables:
+        def _desc(col):
+            m = t.meanings.get(col) or ""
+            return (m + " " + ioc.ENTITY_ID_MARK).strip() if getattr(t, "entity_id", None) == col else m
+
         hints = {c: {"data_type": ITYPE_TO_DLT[it], "nullable": c not in t.key,
                      **(dict(zip(("precision", "scale"), _shape([r.get(c) for r in t.rows]))) if it == "decimal" else {}),
-                     **({"description": t.meanings[c]} if t.meanings.get(c) else {}),
+                     **({"description": _desc(c)} if _desc(c) else {}),
                      **({"primary_key": True} if c in t.key else {})} for c, it in t.columns}
         rows = [{c: r.get(c) for c in t.names} for r in t.rows]
         resources.append(dlt.resource(rows, name=t.name, write_disposition="replace", columns=hints,
@@ -152,7 +156,8 @@ def send(tables, where, pipelines_dir=None):
             # dlt keeps descriptions in its own schema only; write them where the database (and T1) can read them
             for t in tables:
                 rel = client.make_qualified_table_name(t.name)
-                for c, m in t.meanings.items():
+                for c, _it in t.columns:
+                    m = ((t.meanings.get(c) or "") + (" " + ioc.ENTITY_ID_MARK if getattr(t, "entity_id", None) == c else "")).strip()
                     if m:
                         client.execute_sql("COMMENT ON COLUMN %s.%s IS '%s'" % (rel, client.escape_column_name(c), m.replace("'", "''")))
         for t in tables:

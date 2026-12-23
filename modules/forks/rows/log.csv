@@ -2679,3 +2679,45 @@ at,by,item,attr,value
 2026-12-21T19:37:59Z,antigravity/derpy,fork:geometry-existing/port-checks,evidence,branch:box/antigravity-derpy/c37-geometry-rows
 2026-12-21T19:38:00Z,antigravity/derpy,fork:geometry-existing/port-ramps,depth,built
 2026-12-21T19:38:00Z,antigravity/derpy,fork:geometry-existing/port-ramps,evidence,branch:box/antigravity-derpy/c37-geometry-rows
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine,ask,"How does a loose, not-overly-precise code idea become compiled Derpish, with every step recorded?"
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine,where,branch:claude/derpish-refine
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine,area,tongue
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine,stakes,reversible
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine,status,open
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine/sketch-climb,label,"Sketch rows climbed stage by stage by move rows (stages/moves/loops/forms/choose.csv); rules first, a person or model only when the rules run out, every move a trail row"
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine/sketch-climb,depth,built
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine/sketch-climb,evidence,branch:claude/derpish-refine
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine/sketch-climb,result,"4 sketches, 8 runs; 32 checks; same rows give the same trail digest; Python+SQL agree with the interpreter where built"
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine/one-shot,label,"A model writes the whole program from the loose idea in one go, checked after"
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine/one-shot,depth,named
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine/one-shot,result,"What we do today; ~91% meaning kept at the freeze, nothing recorded between idea and rows"
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine/one-shot,verdict,saved
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine/bind-before-open,label,Bind names on High steps before opening them
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine/bind-before-open,depth,sketched
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine/bind-before-open,result,"Slot kinds come from core words, so binding after opening is simpler; stages.csv order swapped to plain then bound"
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine/bind-before-open,verdict,saved
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine,chose,sketch-climb
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine,why,Keeps the rough idea as rows and records each tightening; deterministic wherever rows decide
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine,status,chosen
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-refine/sketch-climb,verdict,chosen
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways,ask,"When the person doesn't care how something is done, how is the way picked and kept revisitable?"
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways,where,branch:claude/derpish-refine
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways,area,tongue
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways,stakes,reversible
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways,status,open
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways/try-all-then-pick,label,"Every way is refined and built on the same samples; agreeing ways picked by rule (fewest steps), disagreeing ways ask; the pick is a fork row the built code points to; repick rebuilds"
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways/try-all-then-pick,depth,built
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways/try-all-then-pick,evidence,branch:claude/derpish-refine
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways/try-all-then-pick,result,"late-by-store picked by rule; slow-shipping stops in round 1, picked round 2, repicked round 3 with answers 2 then 3"
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways/first-listed,label,Take the first way listed and move on
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways/first-listed,depth,named
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways/first-listed,result,Cheap but hides a meaning change when the ways disagree
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways/first-listed,verdict,saved
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways/model-picks,label,A model picks the way with a confirm-back
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways/model-picks,depth,named
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways/model-picks,verdict,saved
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways/model-picks,revisit_if,a model joins the pick step (by=model rows already allowed)
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways,chose,try-all-then-pick
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways,why,Coordinator's suggestion plus Will's 'come back and change or review that decision later'; trying every way is what tells a how-choice from a meaning-choice
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways,status,chosen
+2026-12-23T19:10:00Z,claude/derpish-refine,fork:tongue-open-ways/try-all-then-pick,verdict,chosen

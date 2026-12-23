@@ -1,0 +1,5 @@
+mark,kind,why
+". ",stop,A sentence is a step.
+"; ",stop,A semicolon is a step.
+", then ",chain,"'X, then Y' is two steps in order (phrasings: then)."
+" and then ",chain,The same.

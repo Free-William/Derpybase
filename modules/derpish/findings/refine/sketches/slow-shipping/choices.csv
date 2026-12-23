@@ -1,0 +1,3 @@
+choice,option,steps,note
+late,more than 3 days,"takes order; wait = field: order | ""days to ship""; answer = more than: wait | 3",One line for every order.
+late,past its promise,"takes order; promised = field: order | ""days promised""; wait = field: order | ""days to ship""; answer = more than: wait | promised",Each order's own promise.

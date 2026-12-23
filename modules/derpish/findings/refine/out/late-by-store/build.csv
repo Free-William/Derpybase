@@ -1,0 +1,4 @@
+form,built,agrees,runs,reason
+interpret,yes,yes,,
+python,yes,yes,yes,
+sql,no,,,no SQL template yet: the word 'each pile' has no SQL yet (step 'answer' of late orders by store)

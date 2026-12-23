@@ -1,0 +1,3 @@
+case,input
+two stores,"{""orders"": [{""id"": 1, ""store"": ""north"", ""days to ship"": 2}, {""id"": 2, ""store"": ""south"", ""days to ship"": 5}, {""id"": 3, ""store"": ""north"", ""days to ship"": 4}, {""id"": 4, ""store"": ""north"", ""days to ship"": 9}]}"
+none,"{""orders"": []}"

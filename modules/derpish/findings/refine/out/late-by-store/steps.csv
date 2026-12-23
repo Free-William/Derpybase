@@ -1,0 +1,8 @@
+program,scope,step,name,word,args
+late,business/shop,1,wait,field,"order|""days to ship"""
+late,business/shop,2,answer,more than,wait|3
+how many of the orders are late,business/shop,1,answer ~1,keep,orders|late
+how many of the orders are late,business/shop,2,answer,count,answer ~1
+store of one,business/shop,1,answer,field,"one|""store"""
+late orders by store,business/shop,1,answer: piles,group,orders|store of one
+late orders by store,business/shop,2,answer,each pile,answer: piles|how many of the orders are late

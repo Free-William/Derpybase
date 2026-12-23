@@ -1,0 +1,4 @@
+case,input
+three,"{""orders"": [{""id"": 1, ""days to ship"": 2}, {""id"": 2, ""days to ship"": 5}, {""id"": 3, ""days to ship"": 4}]}"
+none,"{""orders"": []}"
+edge,"{""orders"": [{""id"": 1, ""days to ship"": 3}]}"

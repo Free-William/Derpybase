@@ -1,0 +1,3 @@
+program,scope,takes,gives,says,about,source
+late,business/shop,order,answer,late of {1},Refined from sketch late-orders,refine late-orders
+late orders,business/shop,orders,answer,late orders of {1},Refined from sketch late-orders,refine late-orders

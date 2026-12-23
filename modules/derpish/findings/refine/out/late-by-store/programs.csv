@@ -1,0 +1,5 @@
+program,scope,takes,gives,says,about,source
+late,business/shop,order,answer,late of {1},Refined from sketch late-by-store,refine late-by-store
+how many of the orders are late,business/shop,orders,answer,how many of the orders are late of {1},Refined from sketch late-by-store,refine late-by-store
+store of one,business/shop,one,answer,store of one of {1},Refined from sketch late-by-store,refine late-by-store
+late orders by store,business/shop,orders,answer,late orders by store of {1},Refined from sketch late-by-store,refine late-by-store

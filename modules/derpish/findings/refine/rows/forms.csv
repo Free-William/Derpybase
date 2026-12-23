@@ -1,0 +1,4 @@
+form,builds_with,runs_here,why
+interpret,derpish.run,yes,"The spec: no build, always right by definition."
+python,compile.to_python,yes,One Python module per program from rows/targets.csv templates; agrees with the interpreter or is barred.
+sql,compile.to_sql,sqlite,One SQL statement over a table of the program's input rows; many list words have no SQL template yet and are refused with the word.

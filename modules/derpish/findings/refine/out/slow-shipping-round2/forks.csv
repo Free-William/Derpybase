@@ -1,0 +1,13 @@
+at,by,item,attr,value
+2026-12-23,refine.py,fork:refine-slow-shipping-late,ask,Which way to do 'late' in sketch slow-shipping?
+2026-12-23,refine.py,fork:refine-slow-shipping-late,stakes,reversible
+2026-12-23,refine.py,fork:refine-slow-shipping-late/more-than-3-days,label,more than 3 days
+2026-12-23,refine.py,fork:refine-slow-shipping-late/more-than-3-days,depth,built
+2026-12-23,refine.py,fork:refine-slow-shipping-late/more-than-3-days,result,"2 steps, answers 3 / 0"
+2026-12-23,refine.py,fork:refine-slow-shipping-late/past-its-promise,label,past its promise
+2026-12-23,refine.py,fork:refine-slow-shipping-late/past-its-promise,depth,built
+2026-12-23,refine.py,fork:refine-slow-shipping-late/past-its-promise,result,"3 steps, answers 2 / 0"
+2026-12-23,refine.py,fork:refine-slow-shipping-late,chose,past-its-promise
+2026-12-23,refine.py,fork:refine-slow-shipping-late,why,Customers judge us by what we told them.
+2026-12-23,refine.py,fork:refine-slow-shipping-late,picked_by,person
+2026-12-23,refine.py,fork:refine-slow-shipping-late,status,chosen

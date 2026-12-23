@@ -836,6 +836,26 @@ def t33_m5_percentiles():
     check("decimal percentile reading text source_attr refused at Q2 (no InvalidOperation)",
           r_mis["status"] == "refused: percentile needs numeric type" and
           any(s["joint"] == "Q2 percentile" and s["result"] == "refused" and "claim_form" in s["detail"] for s in r_mis["steps"]))
+    facts = [("hwclm:F%d#1" % i, attr, value) for i in range(100)
+             for attr, value in [("hw_claim_id", "F%d" % i), ("service_from", "2044-01-01"),
+                                 ("claim_form", "PROF"), ("paid_delta", "0.125")]]
+    sl.admit_rows(conn, "fractional", facts, "2099-03-02T00:00:00Z", origin="observed")
+    for extra in ([], ["p50_paid"]):
+        q = {"measures": ["paid_amount"] + extra, "dimensions": [], "filters": {"service_year": "2044"}}
+        check("sum before rounding with %s" % extra, sl.plan(conn, q, record=False)["rows"][0]["paid_amount"] == 12.50)
+
+
+def t37_exact_frames():
+    from decimal import Decimal, localcontext
+    with localcontext() as ctx:
+        ctx.prec = 5
+        check("exact cancellation", sl._decimal_sum(["1000000000000000000000.125", "-1000000000000000000000", "0.125"]) == Decimal("0.25"))
+    check("ties to even after summing", sl._money(sl._decimal_sum(["-0.125", "-0.130"])) == -0.26)
+    rows = [{"month": "2044-0%d" % n, "paid": Decimal("0.125")} for n in range(1, 4)]
+    frame = sl._monthly_window(rows, {"order": "month", "partition": [], "frame": "last", "periods": 2}, ["paid"])
+    check("window keeps fractions until the last step", [sl._money(r["paid"]) for r in frame] == [0.12, 0.25, 0.25])
+
+
 def t31_m6_windows():
     conn, _ = fresh()
     facts = []

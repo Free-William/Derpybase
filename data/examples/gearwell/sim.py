@@ -1011,8 +1011,41 @@ class World:
     def age_on(self, m, day):
         return day.year - m["dob"].year - ((day.month, day.day) < (m["dob"].month, m["dob"].day))
 
+    def inpatient_spans(self):
+        """Each member's inpatient, rehab and long-term acute stays, with transfers and overlaps merged."""
+        by = {}
+        for x in sorted(self.stays, key=lambda x: (x["mid"], x["from"])):
+            if x["kind"] not in ("IP", "IRF", "LTCH"):
+                continue
+            spans = by.setdefault(x["mid"], [])
+            if spans and x["from"] <= spans[-1][1]:
+                spans[-1][1] = max(spans[-1][1], x["thru"])
+            else:
+                spans.append([x["from"], x["thru"]])
+        return by
+
+    def outside_visits_in_stays(self):
+        """Claims and records for care given outside the hospital that fall strictly inside a stay: impossible, so
+        finish() drops them. Done after the simulation so no random draw moves."""
+        outside = set(self.s["visits_not_during_stays"].split())
+        spans = self.inpatient_spans()
+
+        def inside(mid, day):
+            return any(a < day < b for a, b in spans.get(mid, ()))
+        claims = {c["cid"] for c in self.claims if c.get("svc") in outside and inside(c["mid"], c["from"])}
+        imm = [i for i, r in enumerate(self.imm) if inside(r["mid"], r["day"])]
+        chart = [i for i, r in enumerate(self.chart) if inside(r["mid"], r["day"])]
+        return claims, imm, chart
+
     def finish(self):
-        """Drop anything after a death; NF bed-hold handled at render; sort."""
+        """Drop anything after a death and any outside visit inside a hospital stay; NF bed-hold handled at render;
+        sort."""
+        claims, imm, chart = self.outside_visits_in_stays()
+        self.dropped_in_stays = {"claims": len(claims), "registry": len(imm), "chart": len(chart)}
+        self.claims = [c for c in self.claims if c["cid"] not in claims]
+        imm, chart = set(imm), set(chart)
+        self.imm = [r for i, r in enumerate(self.imm) if i not in imm]
+        self.chart = [r for i, r in enumerate(self.chart) if i not in chart]
         dead = {m["mid"]: m["death"] for m in self.members if m["death"]}
         keep = []
         for c in self.claims:

@@ -1,0 +1,6 @@
+key,value
+name,total-carry
+version,1
+scope,business/total carry
+needs,business|tables
+says,Line up paged receipt batches, keep exact totals and breakdowns, and check final totals before carrying them into a whole number field.

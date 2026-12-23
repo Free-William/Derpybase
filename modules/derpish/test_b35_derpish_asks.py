@@ -1,0 +1,399 @@
+#!/usr/bin/env python3
+"""Verification suite for the four B35 Derpish asks (2026-12-22):
+  1. line up: ordered concatenation for lists of rows (b35-batches)
+  2. day field: non-raising date field reader with 4-way Python/SQL parity (b35-circulation)
+  3. packs/library-circulation: per-loan date isolation + chronology across 150 permutations
+  4. packs/service-hours: newest of + group/look up/count different across 259 histories + invalid probes
+  5. packs/total-carry: final-sum whole-number carry-forward check + paged receipt batches
+"""
+import datetime as dt
+import itertools
+import json
+import os
+import sqlite3
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import compile as cp
+import derpish as d
+
+
+def engines(lang, program, scope, arg_name):
+    """Return [interpreter, loaded_python, standalone_emitted_python] for (program, scope)."""
+    loaded = cp.load_python(lang, program, scope)
+    ns = {}
+    exec(cp.to_python(lang, program, scope), ns)
+    emitted = ns["answer"]
+    local_held = ns["Held"]
+
+    def adapt(v):
+        if isinstance(v, d.Held):
+            return local_held(v.note, v.kind)
+        if isinstance(v, list):
+            return [adapt(x) for x in v]
+        if isinstance(v, dict):
+            return {adapt(k): adapt(val) for k, val in v.items()}
+        return v
+
+    return [lambda x: d.run(lang, program, scope, {arg_name: x}), loaded, lambda x: emitted(adapt(x))]
+
+
+def norm(v):
+    """Normalize outputs across interpreter/loaded (dl.Held) and standalone emitted (local Held)."""
+    if type(v).__name__ == "Held" and hasattr(v, "note") and hasattr(v, "kind"):
+        return ("Held", v.kind, v.note)
+    if isinstance(v, dt.date):
+        return ("date", v.isoformat())
+    if isinstance(v, dict):
+        return {norm(k): norm(val) for k, val in v.items()}
+    if isinstance(v, list):
+        return [norm(x) for x in v]
+    return v
+
+
+def test_pack_checks():
+    for pack in ("library-circulation", "service-hours", "total-carry"):
+        lang = d.Language(packs=[pack])
+        res = d.check(lang)
+        bad = [(cid, msgs) for cid, ok, msgs in res if not ok]
+        assert not bad, (pack, bad)
+    print("ok  T1-T10 pack checks pass for library-circulation, service-hours, total-carry")
+
+
+def test_line_up_core():
+    lang = d.Language()
+    key = ("concat pages", "tables")
+    lang.programs[key] = dict(
+        program="concat pages", scope="tables", takes="pages", gives="answer",
+        says="concat pages {1}", about="test line up", source="B35",
+    )
+    lang.steps[key] = [
+        dict(program="concat pages", scope="tables", step="1", name="answer", word="line up", args="pages"),
+    ]
+    fns = engines(lang, "concat pages", "tables", "pages")
+    r1 = {"order": 1, "receipt": 7, "revision": 1, "units": 3}
+    r2 = {"order": 1, "receipt": 7, "revision": 2, "units": 0}
+    cases = [
+        ([], []),
+        ([[], []], []),
+        ([[r1], [r2]], [r1, r2]),
+        ([[r1, r1], [], [r2, r1]], [r1, r1, r2, r1]),
+        ([[d.Held("row note", "missing")], [r1]], [d.Held("row note", "missing"), r1]),
+        (d.Held("outer hold", "missing"), d.Held("outer hold", "missing")),
+        ([[r1], d.Held("bad page", "cannot judge")], d.Held("bad page", "cannot judge")),
+        (None, d.Held("no lists to line up", "missing")),
+        ([[r1], None], d.Held("a missing list in line up", "missing")),
+    ]
+    for inp, want in cases:
+        for i, fn in enumerate(fns):
+            got = fn(inp)
+            if i < 2:
+                assert got == want, (i, inp, got, want)
+            else:
+                assert norm(got) == norm(want), (i, inp, got, want)
+    # Confirm put together keeps its set/dedup semantics unchanged
+    assert d.OPS["put_together"](None, [["b", "a"], ["a", "c"]]) == ["a", "b", "c"]
+    print("ok  line up preserves order, duplicates, dicts, empty pages and holds (put together unchanged)")
+
+
+def test_day_field_4way():
+    lang = d.Language()
+    key = ("read scan day", "tables")
+    lang.programs[key] = dict(
+        program="read scan day", scope="tables", takes="row", gives="answer",
+        says="read scan day {1}", about="test day field", source="B35",
+    )
+    lang.steps[key] = [
+        dict(program="read scan day", scope="tables", step="1", name="answer",
+             word="day field", args='row|"day"|"iso"'),
+    ]
+    fns = engines(lang, "read scan day", "tables", "row")
+    sql = cp.to_sql(lang, "read scan day", "tables", "scans")
+
+    vals = [
+        None, "", "   ", "2024-02-29", "  2024-02-29  ", "2024-02-30", "0300-02-29",
+        "0000-01-01", 123, 2024.5, "2024-02-29\x00a", "2024-02-29\x00b", "2024-2-9",
+        "03/04/2024", "9999-12-31", "0001-01-01",
+    ]
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE scans (day)")
+    con.executemany("INSERT INTO scans VALUES (?)", [(v,) for v in vals])
+    srows = con.execute(sql).fetchall()
+    assert len(srows) == len(vals)
+
+    for v, (sa, sr) in zip(vals, srows):
+        row = {"day": v}
+        ri, rl, re_ = [fn(row) for fn in fns]
+        assert ri == rl and norm(ri) == norm(re_), (v, ri, rl, re_)
+        if isinstance(ri, d.Held):
+            assert sa is None and sr, (v, ri, sa, sr)
+            if isinstance(v, str) and "\x00" in v:
+                assert "text hex " in sr, (v, sr)
+            else:
+                assert sr == ri.note, (v, ri.note, sr)
+        else:
+            assert sa == ri.isoformat() and sr is None, (v, ri, sa, sr)
+
+    # Distinct NUL-bearing invalid strings remain distinguishable in SQL reasons
+    nul_reasons = [sr for v, (_, sr) in zip(vals, srows) if isinstance(v, str) and "\x00" in v]
+    assert len(set(nul_reasons)) == 2, nul_reasons
+
+    # Non-SQL Python-only checks: missing key, bool, dt.date, dt.datetime, Held row, US form
+    assert fns[0]({}) == d.Held("day is blank", "missing")
+    assert fns[0]({"day": True}) == d.Held("day True is not a day written iso", "cannot judge")
+    assert fns[0]({"day": dt.date(2024, 3, 1)}) == dt.date(2024, 3, 1)
+    assert isinstance(fns[0]({"day": dt.datetime(2024, 3, 1, 9, 0)}), d.Held)
+    assert fns[0](d.Held("row missing", "missing")) == d.Held("row missing", "missing")
+    assert d.day_field({"day": "03/04/2024"}, "day", "iso or us") == dt.date(2024, 3, 4)
+
+    # Non-ISO form in SQL: blank holds as missing, non-blank holds with explicit unsupported-form reason
+    key_us = ("read us day", "tables")
+    lang.programs[key_us] = dict(
+        program="read us day", scope="tables", takes="row", gives="answer",
+        says="read us day {1}", about="test us form in sql", source="B35",
+    )
+    lang.steps[key_us] = [
+        dict(program="read us day", scope="tables", step="1", name="answer",
+             word="day field", args='row|"day"|"us"'),
+    ]
+    sql_us = cp.to_sql(lang, "read us day", "tables", "scans")
+    us_rows = con.execute(sql_us).fetchall()
+    for v, (sa, sr) in zip(vals, us_rows):
+        assert sa is None
+        if v is None or (isinstance(v, str) and "\x00" not in v and not v.strip()):
+            assert sr == "day is blank", (v, sr)
+        else:
+            assert sr == "SQL cannot read date form us", (v, sr)
+
+    # SQL consumer check: either / is before over day field
+    key2 = ("before cut", "tables")
+    lang.programs[key2] = dict(
+        program="before cut", scope="tables", takes="row", gives="answer",
+        says="before cut {1}", about="test day field consumer", source="B35",
+    )
+    lang.steps[key2] = [
+        dict(program="before cut", scope="tables", step="1", name="d", word="day field", args='row|"day"|"iso"'),
+        dict(program="before cut", scope="tables", step="2", name="c", word="read date", args='"2024-03-01"|"iso"'),
+        dict(program="before cut", scope="tables", step="3", name="lt", word="is before", args="d|c"),
+        dict(program="before cut", scope="tables", step="4", name="answer", word="either", args='lt|"early"|"on_or_after"'),
+    ]
+    fn2 = cp.load_python(lang, "before cut", "tables")
+    sql2 = cp.to_sql(lang, "before cut", "tables", "scans")
+    for v, (sa, sr) in zip(vals, con.execute(sql2).fetchall()):
+        rp = fn2({"day": v})
+        if isinstance(rp, d.Held):
+            assert sa is None and sr, (v, rp, sa, sr)
+        else:
+            assert sa == rp and sr is None, (v, rp, sa, sr)
+    print(f"ok  day field 4-way parity (interpreter/loaded/emitted/SQL) passed on {len(vals)} cases + consumers")
+
+
+def test_library_circulation():
+    lang = d.Language(packs=["library-circulation"])
+    scope = "business/library circulation"
+    fns = engines(lang, "circulation report", scope, "rows")
+
+    def ev(loan, kind, day, due=""):
+        return {"loan": loan, "copy": "X", "kind": kind, "day": "2024-" + day, "due": "2024-" + due if due else ""}
+
+    a = ev("A", "out", "02-23", "02-27")
+    b = ev("A", "back", "02-28")
+    x = ev("B", "out", "02-29", "02-29")
+    y = ev("B", "back", "03-01")
+    z = ev("B", "back", "03-02")
+
+    fixtures = [
+        ("reloan", [a, b, x], "late"),
+        ("due_today", [a, b, dict(x, due="2024-03-01")], "open"),
+        ("back_today", [a, b, x, y], "closed"),
+        ("future", [a, b, x, z], "late"),
+        ("retry", [a, b, x, x], "late"),
+        ("conflict", [a, b, x, dict(x, due="2024-03-03")], d.Held("conflicting due dates", "disagree")),
+        ("orphan", [a, b, y], d.Held("return without checkout", "missing")),
+        ("bad_day", [a, b, x, dict(y, day="2024-02-30")], d.Held("day '2024-02-30' is not a day written iso", "cannot judge")),
+        ("early_back", [a, b, x, dict(y, day="2024-02-28")], d.Held("return before checkout", "cannot judge")),
+    ]
+    total = 0
+    for name, events, want_b in fixtures:
+        want = {"A": "closed", "B": want_b}
+        seen = sorted(set(itertools.permutations(json.dumps(e, sort_keys=True) for e in events)))
+        for perm in seen:
+            rows = [json.loads(s) for s in perm]
+            for i, fn in enumerate(fns):
+                got = fn(rows)
+                if i < 2:
+                    assert got == want, (name, i, rows, got, want)
+                else:
+                    assert norm(got) == norm(want), (name, i, rows, got, want)
+            total += 1
+    assert total == 150, total
+
+    # Additional adversarial edge cases beyond Codex's 9 fixtures
+    extra = [
+        ("empty", [], {}),
+        ("bad_due_isolated", [a, b, dict(x, due="2024-02-30")],
+         {"A": "closed", "B": d.Held("due '2024-02-30' is not a day written iso", "cannot judge")}),
+        ("blank_day_isolated", [a, b, x, dict(y, day="")],
+         {"A": "closed", "B": d.Held("day is blank", "missing")}),
+        ("conflicting_issue_same_due", [a, b, x, dict(x, day="2024-02-28")],
+         {"A": "closed", "B": d.Held("conflicting checkout dates", "disagree")}),
+        ("future_only_loan", [a, b, ev("C", "out", "03-02", "03-05")],
+         {"A": "closed", "C": "future"}),
+    ]
+    for name, rows, want in extra:
+        for i, fn in enumerate(fns):
+            got = fn(rows)
+            assert norm(got) == norm(want), (name, i, got, want)
+    print(f"ok  library-circulation passed all {total} permutations + {len(extra)} adversarial edge cases in 3 engines")
+
+
+def test_service_hours():
+    lang = d.Language(packs=["service-hours"])
+    scope = "business/service hours"
+    fns = engines(lang, "service status", scope, "rows")
+
+    def oracle(history):
+        if not history:
+            return d.Held("no inspection history", "missing")
+        hour = max(h for h, _ in history)
+        votes = {v for h, v in history if h == hour}
+        if len(votes) > 1:
+            return d.Held("conflicting verdicts at latest meter hour", "disagree")
+        if votes == {0}:
+            return "failed"
+        return "overdue" if hour < 150 else "due" if hour == 150 else "current"
+
+    count = 0
+    for length in range(4):
+        for hist in itertools.product(list(itertools.product([149, 150, 151], [0, 1])), repeat=length):
+            rows = [{"hour": h, "pass": v} for h, v in hist]
+            want = oracle(hist)
+            for i, fn in enumerate(fns):
+                got = fn(rows)
+                if i < 2:
+                    assert got == want, (hist, i, got, want)
+                else:
+                    assert norm(got) == norm(want), (hist, i, got, want)
+            count += 1
+    assert count == 259, count
+
+    # Additional probes: future reading, bad/blank hour, bad/blank latest verdict, obsolete bad verdict ignored
+    extra = [
+        ("future_reading_pass", [{"hour": 205, "pass": 1}],
+         d.Held("inspection hour exceeds current meter", "cannot judge")),
+        ("future_reading_fail", [{"hour": 205, "pass": 0}],
+         d.Held("inspection hour exceeds current meter", "cannot judge")),
+        ("blank_hour", [{"hour": None, "pass": 1}, {"hour": 151, "pass": 1}],
+         d.Held("hour is blank", "missing")),
+        ("text_hour", [{"hour": "151", "pass": 1}],
+         d.Held("hour '151' is not a whole number", "cannot judge")),
+        ("bool_verdict_latest", [{"hour": 151, "pass": True}],
+         d.Held("pass True is not a whole number", "cannot judge")),
+        ("out_of_range_verdict", [{"hour": 151, "pass": 2}],
+         d.Held("verdict must be 0 or 1", "cannot judge")),
+        ("obsolete_bad_verdict_superseded", [{"hour": 149, "pass": 9}, {"hour": 151, "pass": 1}],
+         "current"),
+    ]
+    for name, rows, want in extra:
+        for i, fn in enumerate(fns):
+            got = fn(rows)
+            assert norm(got) == norm(want), (name, i, got, want)
+    print(f"ok  service-hours passed all {count} histories + {len(extra)} invalid/future probes in 3 engines")
+
+
+def test_total_carry_and_batches():
+    lang = d.Language(packs=["total-carry"])
+    scope = "business/total carry"
+    max63 = 2 ** 63 - 1
+    range_hold = d.Held(
+        f"total outside whole number range {-max63} to {max63}", "cannot judge"
+    )
+
+    # 1. check carry total across exact boundaries, out-of-range, non-ints, and upstream Holds
+    carry_fns = engines(lang, "check carry total", scope, "total")
+    boundary_cases = [
+        (0, 0),
+        (1, 1),
+        (max63, max63),
+        (-max63, -max63),
+        (max63 + 1, range_hold),
+        (-max63 - 1, range_hold),     # -2^63: rejected by whole_field (abs(v) < 2^63)
+        (-max63 - 2, range_hold),     # -2^63 - 1
+        (True, range_hold),
+        ("1", range_hold),
+        (1.0, range_hold),
+        (d.Held("receipt quantities differ", "disagree"), d.Held("receipt quantities differ", "disagree")),
+    ]
+    for val, want in boundary_cases:
+        for i, fn in enumerate(carry_fns):
+            got = fn(val)
+            assert norm(got) == norm(want), (val, i, got, want)
+
+    # 2. paged invoice batch: b35-batches minimal regression + b35-total-range all 18 permutations
+    batch_fns = engines(lang, "paged invoice batch", scope, "pages")
+
+    # Minimal b35-batches regression: two one-row pages, rev 1 units 3 then rev 2 units 0 -> total 0
+    r_rev1 = {"order": 1, "receipt": 7, "revision": 1, "units": 3}
+    r_rev2 = {"order": 1, "receipt": 7, "revision": 2, "units": 0}
+    for pages in ([[r_rev1], [r_rev2]], [[r_rev1], [], [r_rev2]], [[], [r_rev1, r_rev1], [r_rev2]]):
+        want = {1: {"receipts": {7: 0}, "total": 0, "carry": 0}}
+        for i, fn in enumerate(batch_fns):
+            assert norm(fn(pages)) == norm(want), (pages, i, fn(pages))
+
+    # Empty batches and held pages
+    for pages in ([], [[], []]):
+        for i, fn in enumerate(batch_fns):
+            assert norm(fn(pages)) == {}, (pages, i)
+    for i, fn in enumerate(batch_fns):
+        assert norm(fn([[r_rev1], d.Held("page failed", "missing")])) == norm(d.Held("page failed", "missing"))
+
+    # All 18 permutations from b35-total-range:
+    # (a) overflow +2^63 (2 orders), (b) SQLite INT64_MIN -2^63 (2 orders), (c) -2^63-1 (2 orders),
+    # (d) offsetting [max63, 1, -max63] -> final sum 1 in all 6 orders!,
+    # (e) in-range [-max63, 1] -> -(2^63 - 2) (2 orders), (f) [max63, -1] -> 2^63 - 2 (2 orders),
+    # (g) exact bounds [max63] (1), [-max63] (1)
+    perm_fixtures = [
+        ("overflow_pos", [(1, 1, 1, max63), (1, 2, 1, 1)], max63 + 1, range_hold),
+        ("int64_min", [(1, 1, 1, -max63), (1, 2, 1, -1)], -max63 - 1, range_hold),
+        ("underflow_neg", [(1, 1, 1, -max63), (1, 2, 1, -2)], -max63 - 2, range_hold),
+        ("offsetting_1", [(1, 1, 1, max63), (1, 2, 1, 1), (1, 3, 1, -max63)], 1, 1),
+        ("in_range_neg", [(1, 1, 1, -max63), (1, 2, 1, 1)], -max63 + 1, -max63 + 1),
+        ("in_range_pos", [(1, 1, 1, max63), (1, 2, 1, -1)], max63 - 1, max63 - 1),
+        ("bound_pos", [(1, 1, 1, max63)], max63, max63),
+        ("bound_neg", [(1, 1, 1, -max63)], -max63, -max63),
+    ]
+    perm_count = 0
+    for name, tuples, want_total, want_carry in perm_fixtures:
+        receipts_map = {rec: units for _, rec, _, units in tuples}
+        want = {1: {"receipts": receipts_map, "total": want_total, "carry": want_carry}}
+        for perm in set(itertools.permutations(tuples)):
+            rows = [{"order": o, "receipt": r, "revision": v, "units": u} for o, r, v, u in perm]
+            # Split across 2 pages (including empty-page splits) to exercise line up simultaneously
+            pages = [rows[:1], [], rows[1:]]
+            for i, fn in enumerate(batch_fns):
+                got = fn(pages)
+                assert norm(got) == norm(want), (name, i, perm, got, want)
+            perm_count += 1
+    assert perm_count == 18, perm_count
+
+    # Disagreement propagates to both total and carry without losing receipts detail
+    dispute_pages = [
+        [{"order": 1, "receipt": 7, "revision": 2, "units": 3}],
+        [{"order": 1, "receipt": 7, "revision": 2, "units": 5}],
+    ]
+    dis = d.Held("receipt quantities differ", "disagree")
+    want_dis = {1: {"receipts": {7: dis}, "total": dis, "carry": dis}}
+    for i, fn in enumerate(batch_fns):
+        assert norm(fn(dispute_pages)) == norm(want_dis), (i, fn(dispute_pages))
+    print(f"ok  total-carry + paged batches passed {len(boundary_cases)} boundary cases, {perm_count} permutations, and disputes in 3 engines")
+
+
+if __name__ == "__main__":
+    test_pack_checks()
+    test_line_up_core()
+    test_day_field_4way()
+    test_library_circulation()
+    test_service_hours()
+    test_total_carry_and_batches()
+    print("ALL B35 DERPISH ASKS TESTS PASSED")

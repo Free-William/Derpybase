@@ -1,0 +1,59 @@
+program,scope,step,name,word,args
+read order,business/total carry,1,answer,whole number field,"row|""order"""
+read receipt,business/total carry,1,answer,whole number field,"row|""receipt"""
+read revision,business/total carry,1,answer,whole number field,"row|""revision"""
+read units,business/total carry,1,answer,whole number field,"row|""units"""
+latest row,business/total carry,1,revision,read revision,row
+latest row,business/total carry,2,answer,is,revision|newest
+agreed units,business/total carry,1,versions,each,rows|read revision
+agreed units,business/total carry,2,newest,largest of,versions
+agreed units,business/total carry,3,winners,keep,rows|latest row
+agreed units,business/total carry,4,amounts,each,winners|read units
+agreed units,business/total carry,5,number,count different,amounts
+agreed units,business/total carry,6,agree,is,number|1
+agreed units,business/total carry,7,amount,first of,amounts
+agreed units,business/total carry,8,issue,unsure as,"""disagree""|""receipt quantities differ"""
+agreed units,business/total carry,9,value,either,agree|amount|issue
+agreed units,business/total carry,10,amount high,largest of,amounts
+agreed units,business/total carry,11,amount valid,is,amount high|amount high
+agreed units,business/total carry,12,checked,either,amount valid|value|amount high
+agreed units,business/total carry,13,rev known,is,newest|newest
+agreed units,business/total carry,14,answer,either,rev known|checked|newest
+known units,business/total carry,1,answer,is,value|value
+check carry total,business/total carry,1,known,is,total|total
+check carry total,business/total carry,2,whole,is whole number,total
+check carry total,business/total carry,3,in range,is between,total|@min whole|@max whole
+check carry total,business/total carry,4,out,unsure as,"""cannot judge""|""total outside whole number range -9223372036854775807 to 9223372036854775807"""
+check carry total,business/total carry,5,range check,either,in range|total|out
+check carry total,business/total carry,6,checked,either,whole|range check|out
+check carry total,business/total carry,7,answer,either,known|checked|total
+carry invoice,business/total carry,1,total,field,"invoice|""total"""
+carry invoice,business/total carry,2,carry,check carry total,total
+carry invoice,business/total carry,3,answer,with,"invoice|""carry""|carry"
+one carried invoice,business/total carry,1,groups,group,rows|read receipt
+one carried invoice,business/total carry,2,detail,each pile,groups|agreed units
+one carried invoice,business/total carry,3,amounts,values of,detail
+one carried invoice,business/total carry,4,known,keep,amounts|known units
+one carried invoice,business/total carry,5,subtotal,add up,known
+one carried invoice,business/total carry,6,high,largest of,amounts
+one carried invoice,business/total carry,7,valid,is,high|high
+one carried invoice,business/total carry,8,total,either,valid|subtotal|high
+one carried invoice,business/total carry,9,base,new row,"""receipts""|detail"
+one carried invoice,business/total carry,10,invoice,with,"base|""total""|total"
+one carried invoice,business/total carry,11,carried,carry invoice,invoice
+one carried invoice,business/total carry,12,keys,each,rows|read receipt
+one carried invoice,business/total carry,13,key high,largest of,keys
+one carried invoice,business/total carry,14,keys valid,is,key high|key high
+one carried invoice,business/total carry,15,answer,either,keys valid|carried|key high
+paged invoice batch,business/total carry,1,rows,line up,pages
+paged invoice batch,business/total carry,2,rows ok,is,rows|rows
+paged invoice batch,business/total carry,3,orders,group,rows|read order
+paged invoice batch,business/total carry,4,value,each pile,orders|one carried invoice
+paged invoice batch,business/total carry,5,keys,each,rows|read order
+paged invoice batch,business/total carry,6,key high,largest of,keys
+paged invoice batch,business/total carry,7,keys valid,is,key high|key high
+paged invoice batch,business/total carry,8,checked,either,keys valid|value|key high
+paged invoice batch,business/total carry,9,size,count,rows
+paged invoice batch,business/total carry,10,empty,is,size|0
+paged invoice batch,business/total carry,11,non empty,either,empty|value|checked
+paged invoice batch,business/total carry,12,answer,either,rows ok|non empty|rows

@@ -2668,7 +2668,8 @@ def t_b34_sql_held_predicates():
             for st in L.steps.get((pr["program"], pr["scope"]), []):
                 w = st["word"]
                 args = st["args"].split("|") if st["args"] else []
-                if w in ("field", "whole number field") and len(args) == 2 and args[0] == pr["takes"]:
+                if ((w in ("field", "whole number field") and len(args) == 2)
+                        or (w == "day field" and len(args) == 3)) and args[0] == pr["takes"]:
                     a = args[1]
                     cols.add(a[1:-1] if lang.arg_kind(a) == "text" else str(lang.ctx_value(L.ctx(a[1:], sc))))
                 if L.word(w, sc)[0] == "program":
@@ -2720,7 +2721,7 @@ def t_b34_sql_held_predicates():
                 base[c], alts[c] = 3, [0, 1, 2, None]
             elif "month" in cl:
                 base[c], alts[c] = "2024-06", ["2024-02", "2020-01", "2025-12", "bad", "", "   ", None]
-            elif any(k in cl for k in ("date", "day", "start", "end", "back on")):
+            elif any(k in cl for k in ("date", "day", "due", "start", "end", "back on")):
                 base[c] = "2024-06-15"
                 alts[c] = ["2024-01-01", "2024-12-31", "0001-01-01", "2024-02-30", "9999-12-31", "open", "", "   ", "bad", None]
             elif c == "status":

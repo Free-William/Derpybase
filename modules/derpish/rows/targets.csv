@@ -163,3 +163,6 @@ is between,python,"___held3(lambda x, lo, hi: lo <= x <= hi, 'is between')({1}, 
 distance between,python,"___held2(lambda a, b: abs(a - b), 'distance between')(None, {1}, {2})",,
 whole number field,python,"whole_field({1}, {2})",,
 whole number field,sql,@whole column,,"SQL: only stored integers strictly between -2^63 and 2^63 pass; rejected text containing NUL is shown in hex (keep typed inputs in an untyped or STRICT ANY table: INTEGER affinity turns '01' into 1)"
+day field,python,"day_field({1}, {2}, {3})",,
+day field,sql,@day column,,"SQL: only valid ISO calendar days pass; blank/NULL holds as missing, invalid text or non-text holds with field name and value"
+line up,python,line_up({1}),,

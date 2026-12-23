@@ -759,6 +759,43 @@ def whole_field(x, name):
     return v
 
 
+def day_field(x, name, form):
+    """A field that must be a calendar day (B35 circulation, Codex on BEAST): blank or absent holds as missing,
+    and an impossible or non-text day holds as cannot judge with field name and value instead of raising."""
+    if isinstance(x, Held):
+        return x
+    if isinstance(form, Held):
+        return form
+    if not isinstance(x, dict) or name not in x or x[name] is None or (isinstance(x[name], str) and not x[name].strip()):
+        return Held("%s is blank" % name, "missing")
+    v = x[name]
+    if isinstance(v, dt.date) and not isinstance(v, dt.datetime):
+        return v
+    if not isinstance(v, str):
+        return Held("%s %r is not a day written %s" % (name, v, form), "cannot judge")
+    try:
+        return read_date(v, form)
+    except ValueError:
+        return Held("%s %r is not a day written %s" % (name, v, form), "cannot judge")
+
+
+def line_up(xss):
+    """Ordered concatenation of lists (B35 batches, Codex on DERPY): keeps page order, row order, duplicates,
+    unhashable rows, and empty pages while put_together keeps its set semantics; a held or missing list travels."""
+    if isinstance(xss, Held):
+        return xss
+    if xss is None:
+        return Held("no lists to line up", "missing")
+    out = []
+    for xs in xss:
+        if isinstance(xs, Held):
+            return xs
+        if xs is None:
+            return Held("a missing list in line up", "missing")
+        out.extend(xs)
+    return out
+
+
 def _groups(xs, key):
     out = {}
     for x in xs:
@@ -791,6 +828,7 @@ def _sort(xs):
 OPS = {
     "field": lambda r, x, n: _field(x, n),
     "whole_field": lambda r, x, n: whole_field(x, n),
+    "day_field": lambda r, x, n, f: day_field(x, n, f),
     "read_date": lambda r, t, f: read_date(t, f),
     "read_cents": lambda r, t: read_cents(t),
     "day_before": lambda r, d: day_before(d),
@@ -805,6 +843,7 @@ OPS = {
     "each": lambda r, xs, p: [r.one(p, x) for x in xs],
     "keep": lambda r, xs, p: [x for x in xs if r.one(p, x)],
     "put_together": lambda r, xss: _sort([x for xs in xss for x in xs]),
+    "line_up": lambda r, xss: line_up(xss),
     "once": lambda r, xs: _sort(xs),
     "count": lambda r, xs: len(xs),
     "group": lambda r, xs, p: _groups(xs, lambda x: r.one(p, x)),

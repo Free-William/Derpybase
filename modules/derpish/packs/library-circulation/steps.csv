@@ -1,0 +1,53 @@
+program,scope,step,name,word,args
+scan loan,business/library circulation,1,answer,field,"row|""loan"""
+scan kind,business/library circulation,1,answer,field,"row|""kind"""
+scan is out,business/library circulation,1,kind,scan kind,row
+scan is out,business/library circulation,2,answer,is,"kind|""out"""
+scan is back,business/library circulation,1,kind,scan kind,row
+scan is back,business/library circulation,2,answer,is,"kind|""back"""
+scan day,business/library circulation,1,answer,day field,"row|""day""|""iso"""
+scan due,business/library circulation,1,answer,day field,"row|""due""|""iso"""
+scan visible,business/library circulation,1,day,scan day,row
+scan visible,business/library circulation,2,future,is before,@cutoff|day
+scan visible,business/library circulation,3,answer,not,future
+loan status,business/library circulation,1,all days,each,rows|scan day
+loan status,business/library circulation,2,day check,largest of,all days
+loan status,business/library circulation,3,days ok,is,day check|day check
+loan status,business/library circulation,4,visible,keep,rows|scan visible
+loan status,business/library circulation,5,seen,count,visible
+loan status,business/library circulation,6,no seen,is,seen|0
+loan status,business/library circulation,7,outs,keep,visible|scan is out
+loan status,business/library circulation,8,backs,keep,visible|scan is back
+loan status,business/library circulation,9,out count,count,outs
+loan status,business/library circulation,10,no out,is,out count|0
+loan status,business/library circulation,11,dues,each,outs|scan due
+loan status,business/library circulation,12,due check,largest of,dues
+loan status,business/library circulation,13,due ok,is,due check|due check
+loan status,business/library circulation,14,due count,count different,dues
+loan status,business/library circulation,15,one due,is,due count|1
+loan status,business/library circulation,16,due,first of,dues
+loan status,business/library circulation,17,late,is before,due|@cutoff
+loan status,business/library circulation,18,open state,either,"late|""late""|""open"""
+loan status,business/library circulation,19,back count,count,backs
+loan status,business/library circulation,20,no back,is,back count|0
+loan status,business/library circulation,21,base state,either,"no back|open state|""closed"""
+loan status,business/library circulation,22,seen days,each,visible|scan day
+loan status,business/library circulation,23,earliest,smallest of,seen days
+loan status,business/library circulation,24,out days,each,outs|scan day
+loan status,business/library circulation,25,issue count,count different,out days
+loan status,business/library circulation,26,one issue,is,issue count|1
+loan status,business/library circulation,27,issued,first of,out days
+loan status,business/library circulation,28,early,is before,earliest|issued
+loan status,business/library circulation,29,early hold,unsure as,"""cannot judge""|""return before checkout"""
+loan status,business/library circulation,30,order state,either,early|early hold|base state
+loan status,business/library circulation,31,issue hold,unsure as,"""disagree""|""conflicting checkout dates"""
+loan status,business/library circulation,32,checked out,either,one issue|order state|issue hold
+loan status,business/library circulation,33,due hold,unsure as,"""disagree""|""conflicting due dates"""
+loan status,business/library circulation,34,checked due,either,one due|checked out|due hold
+loan status,business/library circulation,35,valid due,either,due ok|checked due|due check
+loan status,business/library circulation,36,orphan hold,unsure as,"""missing""|""return without checkout"""
+loan status,business/library circulation,37,with out,either,no out|orphan hold|valid due
+loan status,business/library circulation,38,after cut,either,"no seen|""future""|with out"
+loan status,business/library circulation,39,answer,either,days ok|after cut|day check
+circulation report,business/library circulation,1,groups,group,rows|scan loan
+circulation report,business/library circulation,2,answer,each pile,groups|loan status

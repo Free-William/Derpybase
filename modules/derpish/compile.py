@@ -76,7 +76,7 @@ def literal(row, key="", scope=""):
 
 # ---------------------------------------------------------------------------------------------------- Python
 HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
-           dl._both, dl._any_of, dl._held2, dl.whole_field, dl._count, dl.numbered_from, dl.from_place]
+           dl._both, dl._any_of, dl._held2, dl.whole_field, dl.day_field, dl.line_up, dl._count, dl.numbered_from, dl.from_place]
 
 
 def _groups_by(xs, key):
@@ -459,21 +459,39 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers):
         return _sql_value(T, tpl, reasons, word, scope, q["gives"], source_column, layers)
     if word not in tpl:
         raise NoSQL("the word %r has no SQL yet (step %r of %s)" % (word, s["name"], program))
-    if tpl[word] in ("@column", "@whole column"):
+    if tpl[word] in ("@column", "@whole column", "@day column"):
         if args[0] != p["takes"] or dl.arg_kind(args[1]) not in ("text", "ctx"):
             raise NoSQL("%s takes a field of something other than its row" % program)
         col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(T, args[1][1:], scope)))
         if tpl[word] == "@column":
             return _column(col, layers), None, None, None
-        # B35 input gate: only a stored whole number passes; SQL sees what the table stored (an INTEGER column has
-        # already turned '01' into 1), so keep typed inputs in an untyped or STRICT ANY table.
         c = _column(col, layers)
-        within = "typeof(%s) = 'integer'" % c
-        # whole_field requires abs(v) < 2**63. SQLite abs(INT64_MIN) overflows.
-        within = f"({within} AND {c} > -9223372036854775808)"
         # quote() drops everything after a text NUL, making distinct rejects look identical.
         shown = (f"(CASE WHEN typeof({c}) = 'text' AND instr({c}, char(0)) > 0 "
                  f"THEN 'text hex ' || hex({c}) ELSE quote({c}) END)")
+        if tpl[word] == "@day column":
+            if dl.arg_kind(args[2]) not in ("text", "ctx"):
+                raise NoSQL("%s takes a day form other than a constant" % program)
+            form = args[2][1:-1] if dl.arg_kind(args[2]) == "text" else str(dl.ctx_value(_ctx(T, args[2][1:], scope)))
+            ws = ("char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,"
+                  "8199,8200,8201,8202,8232,8233,8239,8287,12288)")
+            trimmed = "TRIM(%s, %s)" % (c, ws)
+            is_blank = "(%s IS NULL OR (typeof(%s) = 'text' AND instr(%s, char(0)) = 0 AND %s = ''))" % (c, c, c, trimmed)
+            if form != "iso":
+                reason = ("(CASE WHEN %s THEN %s ELSE %s END)"
+                          % (is_blank, _sql_lit("%s is blank" % col), _sql_lit("SQL cannot read date form " + form)))
+                return _layer(layers, "NULL", reason=reason, null_means_held=True)
+            valid = ("(typeof(%s) = 'text' AND instr(%s, char(0)) = 0 AND %s BETWEEN '0001-01-01' AND '9999-12-31' "
+                     "AND REPLACE(DATE(%s, '+0 days'), '0300-02-29', '0300-03-01') = %s)"
+                     % (c, c, trimmed, trimmed, trimmed))
+            reason = ("(CASE WHEN %s THEN %s WHEN %s THEN NULL ELSE %s || %s || %s END)"
+                      % (is_blank, _sql_lit("%s is blank" % col), valid, _sql_lit(col + " "), shown, _sql_lit(" is not a day written " + form)))
+            return _layer(layers, "(CASE WHEN %s THEN %s END)" % (valid, trimmed), reason=reason, null_means_held=True)
+        # B35 input gate: only a stored whole number passes; SQL sees what the table stored (an INTEGER column has
+        # already turned '01' into 1), so keep typed inputs in an untyped or STRICT ANY table.
+        within = "typeof(%s) = 'integer'" % c
+        # whole_field requires abs(v) < 2**63. SQLite abs(INT64_MIN) overflows.
+        within = f"({within} AND {c} > -9223372036854775808)"
         reason = ("(CASE WHEN %s IS NULL THEN %s WHEN NOT %s THEN %s || %s || ' is not a whole number' END)"
                   % (c, _sql_lit("%s is blank" % col), within, _sql_lit(col + " "), shown))
         return _layer(layers, "(CASE WHEN %s THEN %s END)" % (within, c), reason=reason, null_means_held=True)

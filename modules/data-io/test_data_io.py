@@ -157,6 +157,27 @@ class Licences(unittest.TestCase):
 # ------------------------------------------------------------------------------------------------ readers
 
 class Readers(Base):
+    def test_signed_padded_codes(self):
+        for left, right in [("-001", "-1"), ("-00.50", "-0.50"), ("001", "1")]:
+            self.assertEqual(ioc.infer_type([left, right]), "string")
+        self.assertEqual(ioc.infer_type(["-0.50", "-1.50"]), "decimal")
+        self.assertEqual(ioc.infer_type(["-12", "0"]), "int64")
+        self.assertEqual(ioc.infer_type(["0.50", "1.50"]), "decimal")
+        # End-to-end open_typed check on CSV: signed padded codes keep distinct raw spellings with zero holds
+        for a, b, want in [
+            ("001", "1", "string"), ("-001", "-1", "string"), ("-00.50", "-0.50", "string"),
+            ("-0.50", "-1.50", "decimal"), ("-12", "0", "int64"), ("0.50", "1.50", "decimal"),
+        ]:
+            path = os.path.join(self.tmp, "signed_pad.csv")
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                csv.writer(f).writerows([("code",), (a,), (b,)])
+            _, (s,), holds = readers.open_typed(path)
+            self.assertEqual(s.columns[0]["type"], want)
+            vals = [r["code"] for r in s.rows]
+            self.assertEqual([str(v) for v in vals], [a, b])
+            self.assertEqual(len(set(vals)), 2)
+            self.assertEqual(holds, [])
+
     def test_airbyte_catalog_consistency(self):
         path = os.path.join(self.tmp, "orders.jsonl")
         side = os.path.join(self.tmp, "catalog.json")

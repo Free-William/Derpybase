@@ -293,7 +293,7 @@ def infer_type(values):
     if all(_INT.match(v) and not (len(v) > 1 and v.lstrip("-").startswith("0")) for v in vals):
         if all(_fits_int64_str(v) for v in vals):
             return "int64"
-    if all(_INT.match(v) or _DEC.match(v) for v in vals) and not any(len(v) > 1 and v.startswith("0") and v[1] != "." for v in vals):
+    if all(_INT.match(v) or _DEC.match(v) for v in vals) and not any(re.match(r"-?0\d", v) for v in vals):
         return "decimal"
     if all(_DATE.match(v) for v in vals):
         return "date"

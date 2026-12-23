@@ -1,0 +1,12 @@
+kind,place,path_pattern,live_ok,reason
+live database,box-disk,<box workspace>/**/*.duckdb|*.db|*.sqlite,yes,"DuckDB and SQLite over a network share are slow and can hit locking trouble, so live ones stay on the box's own disk"
+live database,shared-drive,<shared>/bench/<box>/**,no,"Only closed, finished copies of a database go to the shared drive"
+repo clone,box-disk,<box workspace>/.sandbox/repos/*,yes,"Clones are worked in and come from the box's own mirror; disk-caps.csv sets their size and retention"
+repo clone archive,shared-drive,<shared>/archive/clones/*.bundle,no,"A clone kept for the record goes as a git bundle (one file; the drive has no hard links or symlinks)"
+bench output,box-disk,<box workspace>/**/runs/**,yes,"While a bench is running or being scored"
+bench output,shared-drive,<shared>/bench/<box>/**,no,"Rebuildable outputs older than the generated_outputs cap move here instead of being deleted; hashes stay in the repo"
+model,box-disk,<ollama models>,yes,"Models in daily use load fastest from the box's own disk"
+model,shared-drive,<shared>/models/ollama/**,yes,"A shared model store each box can point Ollama at; needs the drive attached and the holding box awake"
+backup,shared-drive,<shared>/backups/<box>/**,no,"Copies of a box's work that isn't on GitHub"
+receipt,shared-drive,<shared>/receipts/*.csv,no,"One row per move to or removal from the shared drive (when, path, bytes, kind, why, how_to_restore)"
+secret,box-disk,<box home>/**,yes,"Keys, tokens and sign-ins never go to the shared drive: it has no per-user permissions"

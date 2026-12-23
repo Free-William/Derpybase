@@ -140,6 +140,11 @@
     this.polling = true;
     try {
       while (!this.closed && Object.keys(this.pending).length) {
+        if (this.deadline && Date.now() >= this.deadline) {
+          this.close();
+          if (this.onExpire) this.onExpire();
+          break;
+        }
         var items = await this.c.get([this.box.k.toPhone], this.after, 20);
         if (this.closed) break;
         for (var i = 0; i < items.length; i++) {
@@ -155,6 +160,11 @@
           if (ok) ok(rep); else if (rep.verb !== 'hello' && state.link === this) toast('Your PC answered an earlier ' + label(rep.verb) + (rep.ok ? '.' : ': ' + rep.error), !rep.ok);
         }
         if (items.length) await this.c.ack(this.box.k.toPhone, this.after);
+        if (!this.closed && Object.keys(this.pending).length && this.deadline && Date.now() >= this.deadline) {
+          this.close();
+          if (this.onExpire) this.onExpire();
+          break;
+        }
       }
     } catch (e) {
       var self = this;
@@ -279,11 +289,19 @@
   }
 
   // ------------------------------------------------------------------ sheets: PIN, pairing, PC switcher
+  var activeSheetClose = null;
   function openSheet(kids, onClose) {
-    var sh = $('#sheet'), scrim = h('div', { class: 'scrim', onclick: function () { close(); } });
+    if (activeSheetClose) activeSheetClose();
+    var sh = $('#sheet'), scrim = h('div', { class: 'scrim', onclick: function () { close(); } }), gone = false;
     sh.innerHTML = ''; kids.forEach(function (k) { sh.appendChild(k); }); sh.hidden = false;
     document.body.appendChild(scrim);
-    function close() { sh.hidden = true; scrim.remove(); if (onClose) onClose(); }
+    function close() {
+      if (gone) return;
+      gone = true;
+      if (activeSheetClose === close) activeSheetClose = null;
+      sh.hidden = true; scrim.remove(); if (onClose) onClose();
+    }
+    activeSheetClose = close;
     return close;
   }
   function pinPad(title, sub, onDone, extra) {
@@ -352,37 +370,79 @@
   async function pairWith(info) {
     if (!info || info.v !== 1 || typeof info.s !== 'string') { toast('That pairing code didn\'t read: scan it again', true); return; }
     if (!okRelay(info.relay, !!info.demo)) { toast('Refused: postbox must use https:// (or localhost for local tests)', true); return; }
-    if (info.exp && info.exp * 1000 < Date.now()) { toast('That pairing code has expired. Run pair again on your PC.', true); return; }
+    if (info.exp && info.exp * 1000 <= Date.now()) { toast('That pairing code has expired. Run pair again on your PC.', true); return; }
     var secret = S.unb64u(info.s), k = await S.keysFrom(secret);
     if (secret.length !== 32) { toast('That pairing code didn\'t read: scan it again', true); return; }
+    var deadline = info.exp ? info.exp * 1000 : (Date.now() + ((R.limits && R.limits.pair_minutes) || 10) * 60000);
+    if (Date.now() >= deadline) { toast('That pairing code has expired. Run pair again on your PC.', true); return; }
     var box = { id: 'b' + Date.now().toString(36), name: info.box || 'My PC', relay: info.relay, k: k, seq: 0, demo: !!info.demo, paired: false };
     if (info.demo) { box.demoSecret = info.s; }
     var nameIn = h('input', { type: 'text', value: 'My phone', 'aria-label': 'Name this phone', maxlength: 40 });
-    var first = null;
+    var first = null, busy = false, closed = false, paired = false, pairLink = null, expireTimer = null;
+    function stopPair() {
+      if (expireTimer) { clearTimeout(expireTimer); expireTimer = null; }
+      if (pairLink) { pairLink.close(); pairLink = null; }
+    }
+    function expirePair() {
+      if (closed || paired) return;
+      stopPair();
+      var pw = $('#pairwait');
+      if (pw) {
+        pw.textContent = 'That pairing code expired. Run pair again on your PC and try again.';
+      } else {
+        var w = $('#pinwrap');
+        if (w) {
+          w.innerHTML = '';
+          w.appendChild(h('p', { class: 'muted', id: 'pairwait', text: 'That pairing code expired. Run pair again on your PC and try again.' }));
+        }
+      }
+      tone('no');
+    }
     var close = openSheet([h('h2', { text: 'Pair with ' + box.name }),
       h('p', { class: 'muted', text: 'Name this phone as your PC will see it, then choose a PIN (4 to 8 digits). PIN actions like approving columns ask for it every time. The PIN never leaves this phone; your PC gets a key made from it.' }),
-      nameIn, h('div', { id: 'pinwrap' })]);
+      nameIn, h('div', { id: 'pinwrap' })], function () {
+      closed = true;
+      stopPair();
+    });
+    expireTimer = setTimeout(expirePair, Math.max(0, deadline - Date.now()));
     function buildInto(w, title, sub) {
       var nodes = pinPad(title, sub, async function (pin) { await onPin(pin); });
       nodes.forEach(function (n) { w.appendChild(n); });
     }
     // the PIN pad is rebuilt between the two entries, so its handler lives apart from it
     var onPin = async function (pin) {
+      if (closed || paired || busy) return;
+      if (Date.now() >= deadline) { expirePair(); return; }
       var w = $('#pinwrap');
       if (!first) { first = pin; w.innerHTML = ''; return buildInto(w, 'Again, to be sure', 'Type the same PIN again.'); }
       if (pin !== first) { first = null; toast('Those didn\'t match. Try again.', true); w.innerHTML = ''; return buildInto(w, 'Choose a PIN', 'Choose a PIN.'); }
+      busy = true;
       w.innerHTML = '';
       var pk = await S.pinKeyBytes(k, pin, R.limits.pin_rounds);
+      if (closed || paired) return;
+      if (Date.now() >= deadline) { expirePair(); return; }
       var courier = box.demo ? await demoCourier(box) : new Relay(box.relay);
+      if (closed || paired) return;
+      if (Date.now() >= deadline) { expirePair(); return; }
       var link = new Link(box, courier);
+      link.deadline = deadline;
+      link.onExpire = expirePair;
       var seq = link.nextSeq(), hello = await S.seal(k, 'p2b', { seq: seq, at: Date.now(), verb: 'hello', args: { name: nameIn.value.slice(0, 40), pin_key: S.b64u(pk) } });
+      if (closed || paired) { link.close(); return; }
+      if (Date.now() >= deadline) { link.close(); expirePair(); return; }
       var code = await S.confirmCode(k, hello);
+      if (closed || paired) { link.close(); return; }
+      if (Date.now() >= deadline) { link.close(); expirePair(); return; }
       if (box.demo) box.demoPin = S.b64u(pk);
+      pairLink = link;
       w.appendChild(h('p', { text: box.demo ? 'The demo PC would show this code and ask you to say yes. It says yes by itself.' : 'Your PC now shows a code. Say yes there only if it matches this one:' }));
       w.appendChild(h('div', { class: 'code', id: 'paircode', text: code.slice(0, 3) + ' ' + code.slice(3) }));
       w.appendChild(h('p', { class: 'muted', id: 'pairwait', text: 'Waiting for your PC…' }));
       link.pending[seq] = async function (rep) {
-        if (!rep.ok) { $('#pairwait').textContent = rep.error || 'Not paired.'; tone('no'); return; }
+        if (closed || paired) return;
+        if (!rep.ok) { stopPair(); $('#pairwait').textContent = rep.error || 'Not paired.'; tone('no'); return; }
+        paired = true;
+        stopPair();
         box.paired = true; box.device = rep.data.device;
         await saveBox(box);
         state.boxes = state.boxes.filter(function (b) { return b.id !== box.id; }).concat([box]);
@@ -390,7 +450,9 @@
         if (location.hash) history.replaceState(null, '', location.pathname + location.search);
         useBox(box);
       };
-      try { await courier.put(k.toBox, hello); } catch (e) { $('#pairwait').textContent = 'The postbox is out of reach: ' + e.message; return; }
+      try { await courier.put(k.toBox, hello); } catch (e) { stopPair(); if (!closed) $('#pairwait').textContent = 'The postbox is out of reach: ' + e.message; return; }
+      if (closed || paired) { stopPair(); return; }
+      if (Date.now() >= deadline) { expirePair(); return; }
       flight('hello', 'postbox');
       link.poll();
     };

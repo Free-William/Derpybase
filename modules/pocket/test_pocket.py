@@ -522,12 +522,260 @@ class Rows(unittest.TestCase):
         self.assertIn("delete self.pending[seq];", app_js)
         self.assertIn("function okRelay(", app_js)
         self.assertIn("function parsePairText(", app_js)
+        self.assertIn("this.deadline && Date.now() >= this.deadline", app_js)
+        self.assertIn("function stopPair()", app_js)
+        self.assertIn("if (pairLink) { pairLink.close(); pairLink = null; }", app_js)
+        self.assertIn("link.deadline = deadline;", app_js)
+        self.assertIn("if(!api){onCopyFail(", P.PAIR_PAGE)
         sw_js = (HERE / "app" / "sw.js").read_text("utf-8")
         self.assertIn("if (r.ok)", sw_js)
         php = (HERE / "relay" / "relay.php").read_text("utf-8")
         self.assertIn("is_finite($wait)", php)
         self.assertIn("delete from seen where at < ?", php)
         self.assertGreaterEqual(php.count("$st->closeCursor();"), 2)
+
+    @unittest.skipUnless(shutil.which("node"), "node is required to execute client pairing scripts")
+    def test_pair_page_clipboard_fallback_and_a11y(self):
+        html = P.PAIR_PAGE.replace("__LINK__", json.dumps("https://app.example/#pair=SYNTH")).replace("__QR__", "function drawQR(){}")
+        self.assertIn("role=status aria-live=polite", html)
+        self.assertIn("shares this clipboard", html)
+        script = html.split("<script>", 1)[1].rsplit("</script>", 1)[0]
+        harness = r"""
+const vm = require('node:vm'), assert = require('node:assert/strict');
+const script = process.env.PAIR_SCRIPT;
+const unhandled = [];
+process.on('unhandledRejection', (e) => unhandled.push(e));
+function makeEl(id, extra) {
+  return Object.assign({
+    id, textContent: '', className: '', value: '', hidden: id === 'linkwrap', attrs: {},
+    focused: false, selected: false,
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    focus() { this.focused = true; },
+    select() { this.selected = true; }
+  }, extra || {});
+}
+async function runCase(clip) {
+  const els = {
+    q: makeEl('q'), cp: makeEl('cp', { textContent: 'Copy pairing link' }),
+    show: makeEl('show', { textContent: 'Show link to select' }),
+    cpmsg: makeEl('cpmsg'), linkwrap: makeEl('linkwrap'), linkbox: makeEl('linkbox')
+  };
+  const ctx = {
+    document: { getElementById: (id) => els[id] },
+    navigator: clip === 'absent' ? {} : { clipboard: clip },
+    Promise
+  };
+  vm.createContext(ctx);
+  vm.runInContext(script, ctx);
+  return els;
+}
+(async () => {
+  // 1. Success path
+  let wrote = null;
+  let els = await runCase({ writeText: (t) => { wrote = t; return Promise.resolve(); } });
+  els.cp.onclick();
+  await new Promise((r) => setImmediate(r));
+  assert.equal(wrote, 'https://app.example/#pair=SYNTH');
+  assert.equal(els.cp.textContent, 'Copied — paste in Derpy Pocket');
+  assert.match(els.cpmsg.textContent, /copied/i);
+  assert.equal(els.linkwrap.hidden, true);
+
+  // 2. Denied / rejected clipboard promise -> visible + aria-live feedback, revealed & selected link, zero unhandled rejections
+  els = await runCase({ writeText: () => Promise.reject(new Error('NotAllowedError')) });
+  els.cp.onclick();
+  await new Promise((r) => setImmediate(r));
+  assert.notEqual(els.cp.textContent, 'Copy pairing link');
+  assert.equal(els.cpmsg.className, 'err');
+  assert.match(els.cpmsg.textContent, /denied/i);
+  assert.equal(els.linkwrap.hidden, false);
+  assert.equal(els.linkbox.value, 'https://app.example/#pair=SYNTH');
+  assert.equal(els.linkbox.focused, true);
+  assert.equal(els.linkbox.selected, true);
+
+  // 3. Absent navigator.clipboard -> visible + aria-live feedback, revealed & selected link
+  els = await runCase('absent');
+  els.cp.onclick();
+  assert.notEqual(els.cp.textContent, 'Copy pairing link');
+  assert.equal(els.cpmsg.className, 'err');
+  assert.match(els.cpmsg.textContent, /unavailable/i);
+  assert.equal(els.linkwrap.hidden, false);
+  assert.equal(els.linkbox.value, 'https://app.example/#pair=SYNTH');
+  assert.equal(els.linkbox.selected, true);
+
+  // 4. On-demand show / hide toggle
+  els = await runCase('absent');
+  els.show.onclick();
+  assert.equal(els.linkwrap.hidden, false);
+  assert.equal(els.linkbox.value, 'https://app.example/#pair=SYNTH');
+  assert.equal(els.show.attrs['aria-expanded'], 'true');
+  els.show.onclick();
+  assert.equal(els.linkwrap.hidden, true);
+  assert.equal(els.linkbox.value, '');
+  assert.equal(els.show.attrs['aria-expanded'], 'false');
+
+  await new Promise((r) => setImmediate(r));
+  assert.equal(unhandled.length, 0, 'unhandled rejections: ' + unhandled);
+})().catch((e) => { console.error(e); process.exit(1); });
+"""
+        r = subprocess.run(["node", "-e", harness], env={**__import__("os").environ, "PAIR_SCRIPT": script},
+                           capture_output=True, text=True, timeout=15)
+        self.assertEqual(r.returncode, 0, r.stderr or r.stdout)
+
+    @unittest.skipUnless(shutil.which("node"), "node is required to execute app.js pairing lifecycle tests")
+    def test_app_pairing_lifecycle_and_cancellation(self):
+        harness = r"""
+const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
+const rowsSrc = fs.readFileSync(process.env.ROWS_JS, 'utf8');
+const appSrc = fs.readFileSync(process.env.APP_JS, 'utf8').split('  (async function start()')[0]
+  + 'Object.assign(window, {pairWith, Relay, Link, state, setFlight: fn => { flight = fn; }, setUseBox: fn => { useBox = fn; }});})();';
+const turn = () => new Promise((r) => setImmediate(r));
+
+function makeEnv(opts) {
+  opts = opts || {};
+  const ids = {}, buttons = {}, reads = [];
+  let scrim = null, now = 1000000, resume = null, puts = 0, usedBox = null;
+  function element(tag) {
+    return {
+      tag, children: [], textContent: '', value: '', hidden: false, className: '',
+      appendChild(c) { this.children.push(c); },
+      remove() { this.removed = true; },
+      addEventListener(k, fn) { this[k] = fn; },
+      setAttribute(k, v) {
+        this[k] = v;
+        if (k === 'id') ids['#' + v] = this;
+        if (k === 'aria-label') buttons[v] = this;
+        if (v === 'scrim') scrim = this;
+      }
+    };
+  }
+  const sealStub = Object.assign({
+    unb64u: () => new Uint8Array(32),
+    keysFrom: async () => ({ toBox: 'tb', toPhone: 'tp' }),
+    pinKeyBytes: async () => new Uint8Array(32),
+    b64u: () => 'AA',
+    seal: async (_k, _dir, obj) => obj,
+    open: async (_k, _dir, obj) => obj,
+    confirmCode: async () => '123456'
+  }, opts.seal || {});
+  const ctx = {
+    window: { PocketSeal: sealStub },
+    document: { querySelector: (k) => (ids[k] = ids[k] || element('el')), createElement: element, createTextNode: (t) => ({ textContent: t }), body: element('body') },
+    localStorage: { getItem: () => '{"mute":true,"calm":true}', setItem() {} },
+    location: { hash: '', pathname: '/', search: '' },
+    history: { replaceState() {} },
+    Date: { now: () => now },
+    URL,
+    indexedDB: {
+      open: () => {
+        const r = {
+          result: {
+            transaction: () => {
+              const t = { objectStore: () => ({ put() {}, getAll() { return { result: [] }; }, delete() {} }) };
+              setImmediate(() => t.oncomplete && t.oncomplete());
+              return t;
+            }
+          }
+        };
+        setImmediate(() => r.onsuccess && r.onsuccess());
+        return r;
+      }
+    },
+    setTimeout, clearTimeout
+  };
+  vm.createContext(ctx);
+  vm.runInContext(rowsSrc, ctx);
+  vm.runInContext(appSrc, ctx);
+  const { pairWith, Relay, Link, state, setFlight, setUseBox } = ctx.window;
+  setFlight(() => {});
+  setUseBox((b) => { usedBox = b; });
+  Relay.prototype.put = async () => { puts++; return puts; };
+  Relay.prototype.ack = async () => {};
+  Relay.prototype.get = () => new Promise((resolve) => { reads.push(now); resume = resolve; });
+  return {
+    ids, buttons, reads, pairWith, state,
+    get scrim() { return scrim; },
+    get puts() { return puts; },
+    get usedBox() { return usedBox; },
+    get now() { return now; },
+    set now(v) { now = v; },
+    resume: (items) => { const fn = resume; resume = null; if (fn) fn(items); },
+    enterPin: async () => {
+      for (let i = 0; i < 2; i++) {
+        for (const d of '1234') buttons[d].click();
+        buttons.Done.click();
+        await turn();
+      }
+    }
+  };
+}
+
+(async () => {
+  // 1. Dismiss before expiry stops polling after in-flight read
+  let e = makeEnv();
+  await e.pairWith({ v: 1, s: 'syn', relay: 'https://example.invalid', exp: e.now / 1000 + 600 });
+  await e.enterPin();
+  assert.equal(e.puts, 1);
+  assert.equal(e.reads.length, 1);
+  e.scrim.click();
+  assert.equal(e.ids['#sheet'].hidden, true);
+  e.now += 601000;
+  for (let i = 0; i < 3; i++) { e.resume([]); await turn(); e.now += 20000; }
+  assert.equal(e.reads.length, 1, 'dismissed sheet kept polling');
+
+  // 2. Expiry while sheet remains open stops polling and shows retry message
+  e = makeEnv();
+  await e.pairWith({ v: 1, s: 'syn', relay: 'https://example.invalid', exp: e.now / 1000 + 600 });
+  await e.enterPin();
+  assert.equal(e.puts, 1);
+  assert.equal(e.reads.length, 1);
+  e.now += 601000;
+  for (let i = 0; i < 3; i++) { e.resume([]); await turn(); e.now += 20000; }
+  assert.equal(e.reads.length, 1, 'expired open sheet kept polling');
+  assert.match(e.ids['#pairwait'].textContent, /expired/i);
+
+  // 3. Real timer expiry while sheet stays open stops link & updates #pairwait
+  e = makeEnv();
+  await e.pairWith({ v: 1, s: 'syn', relay: 'https://example.invalid', exp: e.now / 1000 + 0.04 });
+  await e.enterPin();
+  assert.equal(e.reads.length, 1);
+  await new Promise((r) => setTimeout(r, 80));
+  assert.match(e.ids['#pairwait'].textContent, /expired/i);
+  e.resume([]);
+  await turn();
+  assert.equal(e.reads.length, 1, 'timer-expired sheet polled again');
+
+  // 4. Dismissal during async PIN derivation prevents posting hello or polling
+  let releasePin = null;
+  e = makeEnv({ seal: { pinKeyBytes: () => new Promise((r) => { releasePin = () => r(new Uint8Array(32)); }) } });
+  await e.pairWith({ v: 1, s: 'syn', relay: 'https://example.invalid', exp: e.now / 1000 + 600 });
+  await e.enterPin();
+  e.scrim.click();
+  releasePin();
+  await turn(); await turn();
+  assert.equal(e.puts, 0, 'cancelled pairing still posted hello');
+  assert.equal(e.reads.length, 0, 'cancelled pairing still polled');
+
+  // 5. Control: valid hello reply completes pairing and switches to paired box
+  e = makeEnv();
+  let lastHelloSeq = null;
+  const origPut = e.pairWith; // keep reference
+  await e.pairWith({ v: 1, s: 'syn', relay: 'https://example.invalid', exp: e.now / 1000 + 600 });
+  const boxNow = e.now;
+  await e.enterPin();
+  assert.equal(e.puts, 1);
+  assert.equal(e.reads.length, 1);
+  e.resume([{ id: 1, e: { re: boxNow, verb: 'hello', ok: true, data: { device: 'ph-99' } } }]);
+  await turn(); await turn();
+  assert.equal(e.ids['#sheet'].hidden, true);
+  assert.ok(e.usedBox && e.usedBox.paired && e.usedBox.device === 'ph-99', 'valid pairing did not complete');
+})().catch((err) => { console.error(err); process.exit(1); });
+"""
+        r = subprocess.run(
+            ["node", "-e", harness],
+            env={**__import__("os").environ, "ROWS_JS": str(HERE / "app" / "rows.js"), "APP_JS": str(HERE / "app" / "app.js")},
+            capture_output=True, text=True, timeout=20,
+        )
+        self.assertEqual(r.returncode, 0, r.stderr or r.stdout)
 
 
 def mutants():

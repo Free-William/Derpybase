@@ -34,3 +34,6 @@ M25,pocket.py,"            if n < 0:
                 self.close_connection = True
                 return self._send(400, {""error"": ""bad content-length""})",            pass,negative Content-Length bypasses the header cap on the postbox
 M26,pocket.py,"        if not isinstance(wait, (int, float)) or isinstance(wait, bool) or not math.isfinite(wait):",        if False:,wait=nan hangs or crashes a postbox worker thread
+M27,pocket.py,"if(!api){onCopyFail('clipboard unavailable in this browser context');return;}",if(!api){return;},absent clipboard API leaves Copy pairing link silently unchanged
+M28,app/app.js,"      if (pairLink) { pairLink.close(); pairLink = null; }","      if (false) { pairLink.close(); pairLink = null; }",dismissing or expiring pairing sheet leaves unanswered postbox polling running
+M29,app/app.js,"      link.deadline = deadline;","      link.deadline = 0;",throttled timer lets expired pairing sheet continue polling after empty read

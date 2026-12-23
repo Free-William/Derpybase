@@ -839,14 +839,38 @@ PAIR_PAGE = """<!doctype html><meta charset="utf-8"><title>Pair a phone with Der
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>body{font:16px system-ui;background:#0f1220;color:#e6e9ff;display:grid;place-items:center;min-height:100vh;margin:0}
 main{text-align:center;max-width:28rem;padding:1rem}canvas{background:#fff;padding:14px;border-radius:14px;image-rendering:pixelated}
-p{color:#aab}button{margin-top:.75rem;padding:.6rem 1.1rem;border-radius:10px;border:1px solid #39446e;background:#1a1f35;color:#e6e9ff;font:inherit;cursor:pointer}</style><main><h1>Pair a phone</h1><canvas id=q width=300 height=300></canvas>
-<div><button id=cp type=button>Copy pairing link</button></div>
+p{color:#aab}.actions{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:.75rem}
+button{padding:.6rem 1.1rem;border-radius:10px;border:1px solid #39446e;background:#1a1f35;color:#e6e9ff;font:inherit;cursor:pointer}
+#cpmsg{min-height:1.25em;color:#d6dcff;margin:.6rem 0 0}#cpmsg.err{color:#ffb4a2}
+#linkwrap{margin-top:.6rem}#linkbox{width:100%;box-sizing:border-box;padding:.55rem .7rem;border-radius:8px;border:1px solid #39446e;background:#14182b;color:#e6e9ff;font:13px ui-monospace,monospace}</style><main><h1>Pair a phone</h1><canvas id=q width=300 height=300></canvas>
+<div class=actions><button id=cp type=button>Copy pairing link</button><button id=show type=button aria-expanded=false aria-controls=linkwrap>Show link to select</button></div>
+<p id=cpmsg role=status aria-live=polite></p>
+<div id=linkwrap hidden><input id=linkbox type=text readonly aria-label="Pairing link"></div>
 <p>Point your phone's camera at the code. If your phone already has Derpy Pocket on its Home Screen, copy the link
-and paste it inside the app's <b>Pair a PC</b> box so it pairs directly into the installed app.</p>
+and paste it inside the app's <b>Pair a PC</b> box so it pairs directly into the installed app. Copying on this PC
+only helps if your phone shares this clipboard (or you open Derpy Pocket on this same device); otherwise scan the QR code.</p>
 <p>Check the six digits on the phone match the ones in the window where you ran <code>pair</code>, then say yes there.
 This page is private to this PC and disappears once paired. Don't photograph or share it.</p></main><script>__QR__
 var L=__LINK__;drawQR(document.getElementById('q'), L);
-document.getElementById('cp').onclick=function(){var b=this;if(navigator.clipboard)navigator.clipboard.writeText(L).then(function(){b.textContent='Copied — paste in Derpy Pocket';});};</script>"""
+(function(){
+var cp=document.getElementById('cp'),sh=document.getElementById('show'),msg=document.getElementById('cpmsg'),wrap=document.getElementById('linkwrap'),box=document.getElementById('linkbox');
+function setMsg(text,bad){msg.textContent=text;msg.className=bad?'err':'';}
+function reveal(selectNow){wrap.hidden=false;box.value=L;sh.textContent='Hide link';sh.setAttribute('aria-expanded','true');if(selectNow){box.focus();box.select();}}
+function hide(){wrap.hidden=true;box.value='';sh.textContent='Show link to select';sh.setAttribute('aria-expanded','false');}
+function onCopyFail(reason){cp.textContent='Copy failed — select link below';reveal(true);setMsg('Could not copy automatically ('+reason+'). The pairing link is shown and selected below so you can copy it yourself, or scan the QR code.',true);}
+sh.onclick=function(){if(wrap.hidden)reveal(true);else hide();};
+box.onclick=function(){box.select();};
+cp.onclick=function(){
+var api=navigator.clipboard&&typeof navigator.clipboard.writeText==='function'?navigator.clipboard:null;
+if(!api){onCopyFail('clipboard unavailable in this browser context');return;}
+try{
+Promise.resolve(api.writeText(L)).then(function(){
+cp.textContent='Copied — paste in Derpy Pocket';
+setMsg('Pairing link copied. Paste it into Derpy Pocket\u2019s Pair a PC box if your phone shares this clipboard.',false);
+},function(){onCopyFail('clipboard access denied');});
+}catch(e){onCopyFail('clipboard access blocked');}
+};
+})();</script>"""
 
 
 # --------------------------------------------------------------------------------------------------- CLI

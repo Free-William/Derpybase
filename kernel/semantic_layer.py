@@ -1001,6 +1001,11 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         out["status"] = "refused: previews use synthetic_preview()"
         return _finish(conn, out, record)
     if "nested" in req:
+        if "offset" in req:
+            why = "nested with period offset requires independent grouping of both periods"
+            return _finish(conn, {"request": req, "status": "refused: " + why,
+                                  "steps": [{"joint": "Q2 admit", "result": "refused", "read": "",
+                                             "check": "nested period comparison", "detail": why}]}, record)
         if _gate_only or _allow_proposed or _witness:
             return _finish(conn, {"request": req, "steps": [], "status": "refused: nested answers are live only"}, record)
         return _nested(conn, req, record)

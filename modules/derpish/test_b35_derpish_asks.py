@@ -54,12 +54,12 @@ def norm(v):
 
 
 def test_pack_checks():
-    for pack in ("bi", "library-circulation", "service-hours", "total-carry", "rain-tank"):
+    for pack in ("bi", "library-circulation", "service-hours", "total-carry", "rain-tank", "ledger"):
         lang = d.Language(packs=[pack])
         res = d.check(lang)
         bad = [(cid, msgs) for cid, ok, msgs in res if not ok]
         assert not bad, (pack, bad)
-    print("ok  T1-T10 pack checks pass for bi, library-circulation, service-hours, total-carry, rain-tank")
+    print("ok  T1-T10 pack checks pass for bi, library-circulation, service-hours, total-carry, rain-tank, ledger")
 
 
 def test_line_up_core():
@@ -2619,6 +2619,374 @@ def test_sql_add_up_order_boundary_regression():
     )
 
 
+def test_running_total_core():
+    """B35 running total core word + SQL held when / unsure as / scalar-list output (b35-running-codex-derpy)."""
+    lang = d.Language()
+    sc = "tables"
+
+    def add_prog(name, takes, steps):
+        key = (name, sc)
+        lang.programs[key] = dict(
+            program=name, scope=sc, takes=takes, gives="answer",
+            says=name + " {1}", about="running total core test", source="B35",
+        )
+        lang.steps[key] = [
+            dict(program=name, scope=sc, step=str(i), name=n, word=w, args=a)
+            for i, (n, w, a) in enumerate(steps, 1)
+        ]
+
+    add_prog("raw seq", "posting", [("answer", "field", 'posting|"seq"')])
+    add_prog("raw amt", "posting", [("answer", "field", 'posting|"amount"')])
+    add_prog("raw running", "postings", [
+        ("ordered", "in order of", "postings|raw seq"),
+        ("amounts", "each", "ordered|raw amt"),
+        ("answer", "running total", "amounts"),
+    ])
+    add_prog("whole amt", "posting", [("answer", "whole number field", 'posting|"amount"')])
+    add_prog("checked running", "postings", [
+        ("ordered", "in order of", "postings|raw seq"),
+        ("amounts", "each", "ordered|whole amt"),
+        ("answer", "running total", "amounts"),
+    ])
+    # Row-level held when & unsure as SQL parity probes
+    add_prog("row held when", "row", [
+        ("v", "whole number field", 'row|"v"'),
+        ("neg", "less than", "v|0"),
+        ("answer", "held when", 'neg|v|"negative value"'),
+    ])
+    add_prog("row unsure either", "row", [
+        ("v", "whole number field", 'row|"v"'),
+        ("ok", "at least", "v|0"),
+        ("bad", "unsure as", '"cannot judge"|"negative value"'),
+        ("answer", "either", "ok|v|bad"),
+    ])
+
+    assert cp.sql_kind(lang, "raw running", sc) == "list"
+    assert cp.sql_kind(lang, "checked running", sc) == "list"
+    assert cp.sql_kind(lang, "row held when", sc) == "row"
+    assert cp.sql_kind(lang, "row unsure either", sc) == "row"
+
+    eng = engines(lang, "raw running", sc, "postings")
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE journal(seq, amount)")
+    sql = cp.checked_sql(con, "journal", lang, "raw running", sc, order_col="seq")
+
+    M = 2 ** 63 - 1
+    # Exact codex-derpy histories including INT64_MIN (-M - 1) and all permutations x reverse_unordered_selects
+    codex_histories = [(), (0,), (30, -20, 30, -50), (M, -1, 1), (-M - 1, 1, -1)]
+    seq_keys = (-4, 2, 11, 19)
+    perm_checks = 0
+    for amounts in codex_histories:
+        entries = [{"seq": s, "amount": a} for s, a in zip(seq_keys, amounts)]
+        expected = list(itertools.accumulate(amounts))
+        for perm in itertools.permutations(entries):
+            rows = list(perm)
+            for fn in eng:
+                assert fn(rows) == expected, (amounts, rows, fn(rows), expected)
+            con.execute("DELETE FROM journal")
+            con.executemany("INSERT INTO journal VALUES (:seq, :amount)", rows)
+            for rev in (0, 1):
+                con.execute(f"PRAGMA reverse_unordered_selects = {rev}")
+                got = con.execute(sql).fetchall()
+                assert got == [(v, None) for v in expected], (amounts, rows, rev, got, expected)
+            perm_checks += 1
+    assert perm_checks == 38, perm_checks
+
+    # Large zero-crossing history staying inside signed 64-bit integer at every step
+    crossing = [M, -M, -M - 1, M, 1]
+    want_cross = [M, 0, -M - 1, -1, 0]
+    cross_rows = [{"seq": i, "amount": a} for i, a in enumerate(crossing, 1)]
+    for fn in eng:
+        assert fn(list(reversed(cross_rows))) == want_cross
+    con.execute("DELETE FROM journal")
+    con.executemany("INSERT INTO journal VALUES (:seq, :amount)", reversed(cross_rows))
+    assert cp.run_sql_table(con, "journal", lang, "raw running", sc, order_col="seq") == [(v, None) for v in want_cross]
+
+    # Genuine 64-bit integer overflows: Python exact ints, SQLite cleanly holds from first overflowing step onward
+    for amounts, first_bad_idx in [
+        ([M, 1, -1], 1),
+        ([-M - 1, -1, 1], 1),
+        ([M, M, -M, -M], 1),
+        ([-M - 1, -M - 1], 1),
+    ]:
+        rows = [{"seq": i, "amount": a} for i, a in enumerate(amounts, 1)]
+        py_want = list(itertools.accumulate(amounts))
+        for fn in eng:
+            assert fn(rows) == py_want
+        con.execute("DELETE FROM journal")
+        con.executemany("INSERT INTO journal VALUES (:seq, :amount)", rows)
+        got = cp.run_sql_table(con, "journal", lang, "raw running", sc, order_col="seq")
+        for idx, (ans, rsn) in enumerate(got):
+            if idx < first_bad_idx:
+                assert ans == py_want[idx] and rsn is None, (amounts, idx, got)
+            else:
+                assert ans is None and rsn == "running total outside 64-bit integer range", (amounts, idx, got)
+
+    # Mixed ints + floats and float overflow/non-finite handling
+    float_rows = [{"seq": 1, "amount": 1}, {"seq": 2, "amount": 0.5}, {"seq": 3, "amount": -2}]
+    for fn in eng:
+        assert fn(float_rows) == [1, 1.5, -0.5]
+    con.execute("DELETE FROM journal")
+    con.executemany("INSERT INTO journal VALUES (:seq, :amount)", float_rows)
+    assert cp.run_sql_table(con, "journal", lang, "raw running", sc, order_col="seq") == [
+        (1, None), (1.5, None), (-0.5, None),
+    ]
+
+    for bad_seq_amounts, expect_prefix, expect_substr in [
+        ([1, 1e308, 1e308], [1, 1e308], "outside finite range"),
+        ([1, float("inf"), 2], [1], "not a finite number"),
+        ([10, None, 5], [10], "missing value in running total"),
+        ([10, "5", 5], [10], "is not a number"),
+    ]:
+        rows = [{"seq": i, "amount": a} for i, a in enumerate(bad_seq_amounts, 1)]
+        for fn in eng:
+            res = fn(rows)
+            assert res[:len(expect_prefix)] == expect_prefix
+            for item in res[len(expect_prefix):]:
+                assert type(item).__name__ == "Held" and expect_substr in item.note, (bad_seq_amounts, res)
+        con.execute("DELETE FROM journal")
+        con.executemany("INSERT INTO journal VALUES (:seq, :amount)", rows)
+        got = cp.run_sql_table(con, "journal", lang, "raw running", sc, order_col="seq")
+        assert got[:len(expect_prefix)] == [(v, None) for v in expect_prefix], (bad_seq_amounts, got)
+        for ans, rsn in got[len(expect_prefix):]:
+            assert ans is None and rsn is not None and expect_substr in rsn, (bad_seq_amounts, got)
+
+    # Python bool is rejected as non-number, and Held/None outer inputs propagate cleanly
+    assert norm(d.running_total([10, True, 5])) == [
+        10, ("Held", "cannot judge", "True is not a number"), ("Held", "cannot judge", "True is not a number"),
+    ]
+    assert d.running_total(d.Held("outer", "missing")) == d.Held("outer", "missing")
+    assert d.running_total(None) == d.Held("nothing to take the running total of", "missing")
+
+    # Multiple bad rows preserve the FIRST failure reason through subsequent postings
+    chk_eng = engines(lang, "checked running", sc, "postings")
+    multi_bad = [{"seq": 1, "amount": 5}, {"seq": 2, "amount": None}, {"seq": 3, "amount": "oops"}]
+    for fn in chk_eng:
+        res = fn(multi_bad)
+        assert res[0] == 5
+        assert norm(res[1]) == norm(res[2]) == ("Held", "missing", "amount is blank")
+    con.execute("DELETE FROM journal")
+    con.executemany("INSERT INTO journal VALUES (:seq, :amount)", multi_bad)
+    assert cp.run_sql_table(con, "journal", lang, "checked running", sc, order_col="seq") == [
+        (5, None), (None, "amount is blank"), (None, "amount is blank"),
+    ]
+
+    # Row-level held when & unsure as 4-way parity (untaken either branch never leaks hold)
+    con.execute("CREATE TABLE vals(id, v)")
+    row_cases = [0, 5, -3, None, "abc"]
+    con.executemany("INSERT INTO vals VALUES (?, ?)", [(i, v) for i, v in enumerate(row_cases, 1)])
+    for pname in ("row held when", "row unsure either"):
+        r_eng = engines(lang, pname, sc, "row")
+        sql_rows = cp.run_sql_table(con, "vals", lang, pname, sc, order_col="id")
+        for v, (s_ans, s_rsn) in zip(row_cases, sql_rows):
+            py_vals = [fn({"v": v}) for fn in r_eng]
+            assert norm(py_vals[0]) == norm(py_vals[1]) == norm(py_vals[2])
+            if isinstance(py_vals[0], d.Held):
+                assert s_ans is None and s_rsn == py_vals[0].note, (pname, v, py_vals[0], (s_ans, s_rsn))
+            else:
+                assert s_ans == py_vals[0] and s_rsn is None, (pname, v, py_vals[0], (s_ans, s_rsn))
+    con.close()
+    print(
+        f"ok  core running total & SQL held when/unsure as/list verified "
+        f"({perm_checks}/38 codex-derpy permutations x 4 engines, INT64_MIN/MAX, overflow holds, floats, holds)"
+    )
+
+
+def test_ledger_running_balances_and_overdraft():
+    """B35 packs/ledger: running balances, ever overdrawn (3,906-case reference + 1,500-case perm matrix), and closing balance."""
+    lang = d.Language(packs=["ledger"])
+    sc = "business/ledger"
+
+    assert cp.sql_kind(lang, "posting sequence", sc) == "row"
+    assert cp.sql_kind(lang, "posting amount", sc) == "row"
+    assert cp.sql_kind(lang, "running balances", sc) == "list"
+    assert cp.sql_kind(lang, "ever overdrawn", sc) == "table"
+    assert cp.sql_kind(lang, "closing balance", sc) == "table"
+
+    rb_eng = engines(lang, "running balances", sc, "postings")
+    eo_eng = engines(lang, "ever overdrawn", sc, "postings")
+    cb_eng = engines(lang, "closing balance", sc, "postings")
+
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE ledger(seq, amount)")
+    sql_rb = cp.checked_sql(con, "ledger", lang, "running balances", sc)
+    sql_eo = cp.checked_sql(con, "ledger", lang, "ever overdrawn", sc)
+    sql_cb = cp.checked_sql(con, "ledger", lang, "closing balance", sc)
+
+    M = 2 ** 63 - 1
+    # 1. Shuffled unique postings: running balances, ever overdrawn, closing balance (4-way parity)
+    seq_keys = (-4, 2, 11, 19)
+    for amounts in [(), (0,), (30, -20, 30, -50), (M, -1, 1), (-M, 1, -1)]:
+        entries = [{"seq": s, "amount": a} for s, a in zip(seq_keys, amounts)]
+        want_rb = list(itertools.accumulate(amounts))
+        want_eo = any(b < 0 for b in want_rb)
+        want_cb = want_rb[-1] if want_rb else 0
+        for perm in itertools.permutations(entries):
+            rows = list(perm)
+            for fn in rb_eng:
+                assert fn(rows) == want_rb
+            for fn in eo_eng:
+                assert fn(rows) is want_eo
+            for fn in cb_eng:
+                assert fn(rows) == want_cb
+            con.execute("DELETE FROM ledger")
+            con.executemany("INSERT INTO ledger VALUES (:seq, :amount)", rows)
+            for rev in (0, 1):
+                con.execute(f"PRAGMA reverse_unordered_selects = {rev}")
+                assert con.execute(sql_rb).fetchall() == [(v, None) for v in want_rb]
+                assert con.execute(sql_eo).fetchall() == [(int(want_eo), None)]
+                assert con.execute(sql_cb).fetchall() == [(want_cb, None)]
+
+    # 2. Full 3,906-history overdraft reference matrix (lengths 0..5, amounts in -2..+2, reverse insertion)
+    ref_checks = 0
+    recovered_3 = 0
+    shortcut4_cases = 0
+    for size in range(6):
+        for amounts in itertools.product(range(-2, 3), repeat=size):
+            balances = list(itertools.accumulate(amounts))
+            want_eo = any(b < 0 for b in balances)
+            want_cb = balances[-1] if balances else 0
+            if size == 3 and want_eo and want_cb >= 0:
+                recovered_3 += 1
+            if size == 4 and amounts in ((1, -2, 1, 0), (1, 0, -2, 1)):
+                assert want_eo is True and want_cb == 0
+                shortcut4_cases += 1
+            rows = [{"seq": i, "amount": a} for i, a in reversed(list(enumerate(amounts, 1)))]
+            assert eo_eng[0](rows) is want_eo
+            assert eo_eng[1](rows) is want_eo
+            assert eo_eng[2](rows) is want_eo
+            assert cb_eng[0](rows) == cb_eng[1](rows) == cb_eng[2](rows) == want_cb
+            assert rb_eng[0](rows) == rb_eng[1](rows) == rb_eng[2](rows) == balances
+            con.execute("DELETE FROM ledger")
+            con.executemany("INSERT INTO ledger VALUES (:seq, :amount)", rows)
+            assert con.execute(sql_eo).fetchall() == [(int(want_eo), None)], (amounts, rows)
+            assert con.execute(sql_cb).fetchall() == [(want_cb, None)], (amounts, rows)
+            assert con.execute(sql_rb).fetchall() == [(v, None) for v in balances], (amounts, rows)
+            ref_checks += 1
+    assert ref_checks == 3906 and recovered_3 == 21 and shortcut4_cases == 2, (ref_checks, recovered_3, shortcut4_cases)
+
+    # 3. Exact 1,500 SQLite checks on 3-posting histories (125 histories x 6 permutations x 2 reverse_unordered_selects)
+    perm3_checks = 0
+    for amounts in itertools.product(range(-2, 3), repeat=3):
+        balances = list(itertools.accumulate(amounts))
+        want_eo = any(b < 0 for b in balances)
+        want_cb = balances[-1]
+        base_rows = [{"seq": i, "amount": a} for i, a in enumerate(amounts, 1)]
+        for perm in itertools.permutations(base_rows):
+            con.execute("DELETE FROM ledger")
+            con.executemany("INSERT INTO ledger VALUES (:seq, :amount)", perm)
+            for rev in (0, 1):
+                con.execute(f"PRAGMA reverse_unordered_selects = {rev}")
+                assert con.execute(sql_eo).fetchall() == [(int(want_eo), None)]
+                assert con.execute(sql_cb).fetchall() == [(want_cb, None)]
+                perm3_checks += 1
+    assert perm3_checks == 1500, perm3_checks
+    con.execute("PRAGMA reverse_unordered_selects = 0")
+
+    # 4. Tied sequences MUST hold across all 4 engines (never silently return [10, 10])
+    tied_base = [{"seq": 2, "amount": 30}, {"seq": 2, "amount": -20}]
+    for perm in itertools.permutations(tied_base):
+        rows = list(perm)
+        for eng_set in (rb_eng, eo_eng, cb_eng):
+            for fn in eng_set:
+                assert norm(fn(rows)) == ("Held", None, "duplicate sequence number"), (rows, fn(rows))
+        con.execute("DELETE FROM ledger")
+        con.executemany("INSERT INTO ledger VALUES (:seq, :amount)", rows)
+        assert con.execute(sql_rb).fetchall() == [(None, "duplicate sequence number")]
+        assert con.execute(sql_eo).fetchall() == [(None, "duplicate sequence number")]
+        assert con.execute(sql_cb).fetchall() == [(None, "duplicate sequence number")]
+        # Preflight with order_col="seq" ALSO rejects duplicate seq at the SQL boundary
+        probs = cp.sql_table_problems(con, "ledger", lang, "running balances", sc, order_col="seq")
+        assert any("duplicate ordinal" in p for p in probs), probs
+
+    # 5. Ambiguous/invalid sequences & unknown/invalid amounts hold cleanly across all 4 engines
+    seq_bad_cases = [
+        ([{"seq": 1, "amount": 10}, {"seq": None, "amount": 5}], "seq is blank"),
+        ([{"seq": None, "amount": 10}, {"seq": None, "amount": 5}], "seq is blank"),
+        ([{"seq": "2", "amount": 10}], "is not a whole number"),
+        ([{"seq": 1.0, "amount": 10}], "is not a whole number"),
+    ]
+    for rows, expect_substr in seq_bad_cases:
+        for eng_set in (rb_eng, eo_eng, cb_eng):
+            for fn in eng_set:
+                got = fn(rows)
+                assert type(got).__name__ == "Held" and expect_substr in got.note, (rows, got)
+        con.execute("DELETE FROM ledger")
+        con.executemany("INSERT INTO ledger VALUES (:seq, :amount)", rows)
+        for q in (sql_rb, sql_eo, sql_cb):
+            got_sql = con.execute(q).fetchall()
+            assert len(got_sql) == 1 and got_sql[0][0] is None and expect_substr in got_sql[0][1], (rows, got_sql)
+
+    # Python-only non-SQLite shapes (missing dict key, Python bool)
+    for py_rows, expect_substr in [
+        ([{"amount": 10}], "seq is blank"),
+        ([{"seq": True, "amount": 10}], "is not a whole number"),
+        ([{"seq": 1}], "amount is blank"),
+        ([{"seq": 1, "amount": True}], "is not a whole number"),
+    ]:
+        for fn in eo_eng + cb_eng:
+            got = fn(py_rows)
+            assert type(got).__name__ == "Held" and expect_substr in got.note, (py_rows, got)
+
+    # Unknown / invalid amounts (after both positive AND negative prior balances) hold across all 4 engines
+    amt_bad_cases = [
+        ([{"seq": 1, "amount": 5}, {"seq": 2, "amount": None}], [5], "amount is blank"),
+        ([{"seq": 1, "amount": -5}, {"seq": 2, "amount": None}], [-5], "amount is blank"),
+        ([{"seq": 1, "amount": 5}, {"seq": 2, "amount": "10"}, {"seq": 3, "amount": 1}], [5], "is not a whole number"),
+        ([{"seq": 1, "amount": -5}, {"seq": 2, "amount": 1.5}], [-5], "is not a whole number"),
+    ]
+    for rows, want_prefix, expect_substr in amt_bad_cases:
+        for fn in rb_eng:
+            res = fn(rows)
+            assert res[:len(want_prefix)] == want_prefix
+            for item in res[len(want_prefix):]:
+                assert type(item).__name__ == "Held" and expect_substr in item.note, (rows, res)
+        for fn in eo_eng + cb_eng:
+            got = fn(rows)
+            assert type(got).__name__ == "Held" and expect_substr in got.note, (rows, got)
+        con.execute("DELETE FROM ledger")
+        con.executemany("INSERT INTO ledger VALUES (:seq, :amount)", rows)
+        got_rb = con.execute(sql_rb).fetchall()
+        assert got_rb[:len(want_prefix)] == [(v, None) for v in want_prefix]
+        for ans, rsn in got_rb[len(want_prefix):]:
+            assert ans is None and expect_substr in rsn, (rows, got_rb)
+        for q in (sql_eo, sql_cb):
+            got_sc = con.execute(q).fetchall()
+            assert len(got_sc) == 1 and got_sc[0][0] is None and expect_substr in got_sc[0][1], (rows, got_sc)
+
+    # 6. SQLite 64-bit intermediate overflow in ledger pack holds cleanly (no OperationalError)
+    con.execute("DELETE FROM ledger")
+    con.executemany("INSERT INTO ledger VALUES (?, ?)", [(1, M), (2, 1), (3, -1)])
+    assert con.execute(sql_rb).fetchall() == [
+        (M, None),
+        (None, "running total outside 64-bit integer range"),
+        (None, "running total outside 64-bit integer range"),
+    ]
+    assert con.execute(sql_eo).fetchall() == [(None, "running total outside 64-bit integer range")]
+    assert con.execute(sql_cb).fetchall() == [(None, "running total outside 64-bit integer range")]
+
+    # 7. Staging boundary checks: STRICT ANY passes require_raw=True; typed INTEGER UNIQUE NOT NULL flagged unless require_raw=False
+    con.execute("CREATE TABLE ledger_strict(seq ANY, amount ANY) STRICT")
+    con.executemany("INSERT INTO ledger_strict VALUES (?, ?)", [(2, -2), (1, 1), (3, 1)])
+    assert cp.run_sql_table(con, "ledger_strict", lang, "running balances", sc, order_col="seq") == [
+        (1, None), (-1, None), (0, None),
+    ]
+    assert cp.run_sql_table(con, "ledger_strict", lang, "ever overdrawn", sc, order_col="seq") == [(1, None)]
+    assert cp.run_sql_table(con, "ledger_strict", lang, "closing balance", sc, order_col="seq") == [(0, None)]
+
+    con.execute("CREATE TABLE ledger_typed(seq INTEGER UNIQUE NOT NULL, amount NOT NULL)")
+    con.executemany("INSERT INTO ledger_typed VALUES (?, ?)", [(2, -2), (1, 1), (3, 1)])
+    typed_probs = cp.sql_table_problems(con, "ledger_typed", lang, "ever overdrawn", sc, order_col="seq")
+    assert any("declared type" in p for p in typed_probs), typed_probs
+    assert cp.run_sql_table(con, "ledger_typed", lang, "ever overdrawn", sc, order_col="seq", require_raw=False) == [(1, None)]
+    con.close()
+
+    print(
+        f"ok  ledger pack verified ({ref_checks}/3,906 overdraft histories incl. {recovered_3} recovered 3-posting & 4-posting cases, "
+        f"{perm3_checks}/1,500 3-posting SQLite checks, ties/nulls/non-whole/overflow holds across 4 engines)"
+    )
+
+
 if __name__ == "__main__":
     test_pack_checks()
     test_line_up_core()
@@ -2642,4 +3010,6 @@ if __name__ == "__main__":
     test_rain_tank_three_day_carry()
     test_sql_schema_switch_cache_regression()
     test_sql_add_up_order_boundary_regression()
+    test_running_total_core()
+    test_ledger_running_balances_and_overdraft()
     print("ALL B35 DERPISH ASKS TESTS PASSED")

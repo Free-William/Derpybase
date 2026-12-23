@@ -168,3 +168,6 @@ day field,sql,@day column,,"SQL: only valid ISO calendar days pass; blank/NULL h
 text field,python,"text_field({1}, {2})",,
 text field,sql,@text column,,"SQL: NULL stays plain missing so recipes keep null and blank exclusion explicit; stored text passes unchanged; non-text holds with field name and value"
 line up,python,line_up({1}),,
+running total,python,running_total({1}),,"Python: cumulative sum from zero; empty gives []; a held, missing, non-numeric or non-finite item holds from that step onward"
+held when,sql,"(CASE WHEN {1} THEN NULL ELSE {2} END)",,"SQL: lazy hold guard handled by compile.py (propagates condition holds and attaches hold_reason when condition holds)"
+unsure as,sql,NULL,,"SQL: explicit hold handled by compile.py (attaches note as hold_reason without leaking across untaken either branches)"

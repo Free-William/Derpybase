@@ -13,8 +13,9 @@ Python keeps Derpish's meaning exactly: every step becomes a small function work
 needed (so an 'either' works out only the branch it takes), a program handed to another is written inside it (so
 it sees its caller's names, as in Derpish), and each step carries its Derpish sentence as a comment.
 
-SQL covers row-level programs (one answer per input row) and single-table scalar-returning list programs (one summary
-row) using words with SQL templates; anything else says why it has no SQL yet.
+SQL covers row-level programs (one answer per input row), single-table scalar-returning list programs (one summary
+row), and single-table ordered scalar-list programs (one ordered row per item) using words with SQL templates; anything
+else says why it has no SQL yet.
 
 SQLite parity boundary (B35):
   - Exact field names: SQLite binds declared columns case-insensitively (`Person` matches `person`), so check exact
@@ -107,7 +108,7 @@ def literal(row, key="", scope=""):
 
 # ---------------------------------------------------------------------------------------------------- Python
 HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
-           dl._both, dl._any_of, dl._held2, dl.whole_field, dl.day_field, dl.text_field, dl.is_empty, dl.line_up, dl._count, dl.numbered_from, dl.from_place]
+           dl._both, dl._any_of, dl._held2, dl.whole_field, dl.day_field, dl.text_field, dl.is_empty, dl.line_up, dl.running_total, dl._count, dl.numbered_from, dl.from_place]
 
 
 def _groups_by(xs, key):
@@ -356,8 +357,8 @@ def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=No
         return sql, fields, "row"
     except NoSQL as row_err:
         try:
-            sql, fields = _TableSQL(T, scope, table, order_col=order_col, schema=schema).compile_with_fields(program)
-            return sql, fields, "table"
+            sql, fields, kind = _TableSQL(T, scope, table, order_col=order_col, schema=schema).compile_with_fields(program)
+            return sql, fields, kind
         except NoSQL as tbl_err:
             if _uses_list_word(T, program, scope):
                 raise tbl_err
@@ -365,8 +366,9 @@ def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=No
 
 
 def to_sql(T, program, scope, table, *, order_col=None, schema=None):
-    """One SELECT that works out `program` for `table` (one row per input row for row-level programs, or one summary
-    row for table-level list programs), or NoSQL saying why not.
+    """One SELECT that works out `program` for `table` (one row per input row for row-level programs, one summary
+    row for scalar table-level list programs, or one ordered row per item for scalar-list programs), or NoSQL saying
+    why not.
 
     Pass `order_col` to use an explicit verified source-order column (`src."<order_col>"`) instead of `src.rowid`
     (emitting explicit `ORDER BY` on both direct and layered row-level queries while keeping default SQL unchanged
@@ -377,7 +379,8 @@ def to_sql(T, program, scope, table, *, order_col=None, schema=None):
 
 def sql_kind(T, program, scope):
     """Return 'row' if `to_sql` produces one output row per input row, 'table' if it aggregates the whole table into
-    one scalar answer row, or None if `to_sql` does not support the program yet."""
+    one scalar answer row, 'list' if it returns an ordered list of scalar rows, or None if `to_sql` does not support
+    the program yet."""
     try:
         return _compile_sql_with_fields(T, program, scope, "rows")[2]
     except NoSQL:
@@ -929,6 +932,34 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers):
             e_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (cv, te or "NULL", ee or "NULL")) if (te or ee) else None
         return val, h_col, r_col, e_col, False
 
+    if word == "held when":
+        cv, vv, nv = parts
+        ch, vh, nh = hpreds
+        cr, vr, nr = notes
+        ce, ve, ne = eagers
+        note_r = ("(CASE WHEN %s THEN %s ELSE %s END)" % (nh, nr or "NULL", nv)) if nh else nv
+        v_h = ("(CASE WHEN %s THEN 1 END)" % vh) if vh else "NULL"
+        if ch:
+            val = "(CASE WHEN %s THEN NULL WHEN %s THEN NULL ELSE %s END)" % (ch, cv, vv)
+            h_col = "(CASE WHEN %s THEN 1 WHEN %s THEN 1 ELSE %s END)" % (ch, cv, v_h)
+            r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (ch, cr or "NULL", cv, note_r, vr or "NULL")
+            e_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (
+                ch, ce or "NULL", cv, ne or "NULL", ve or "NULL")) if (ce or ne or ve) else None
+        else:
+            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (cv, vv)
+            h_col = "(CASE WHEN %s THEN 1 ELSE %s END)" % (cv, v_h)
+            r_col = "(CASE WHEN %s THEN %s ELSE %s END)" % (cv, note_r, vr or "NULL")
+            e_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (cv, ne or "NULL", ve or "NULL")) if (ne or ve) else None
+        return val, h_col, r_col, e_col, False
+
+    if word == "unsure as":
+        _kv, nv = parts
+        kr, nr = notes
+        ke, ne = eagers
+        r_col = _sql_coalesce([kr, nr, nv])
+        e_col = _sql_coalesce([ke, ne])
+        return "NULL", "1", r_col, e_col, False
+
     if word == "not":
         v, hp, r, e = parts[0], hpreds[0], notes[0], eagers[0]
         val = "(CASE WHEN %s THEN NULL WHEN %s THEN 0 ELSE 1 END)" % (hp, v) if hp else fill(tpl[word], parts)
@@ -1083,6 +1114,10 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers):
         val, h_col, r_col, e_col, nmh = _sql_col_expr(tpl[word], col, c, form)
         return _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
 
+    if word == "unsure as" and args and dl.arg_kind(args[0]) == "text":
+        kind_val = args[0][1:-1]
+        if kind_val not in dl.unsure_kinds():
+            raise ValueError("%r is not a kind of unsure (rows/unsure.csv: %s)" % (kind_val, ", ".join(dl.unsure_kinds())))
     parts, hpreds, notes, eagers = [], [], [], []
     for a, sl in zip(args, slots):
         hp, note, egr = None, None, None
@@ -1110,6 +1145,7 @@ _TABLE_LIST_WORDS = {
     "count", "count where", "count different", "any where", "every where",
     "each", "keep", "without repeats", "in order of",
     "first of", "last of", "smallest of", "largest of", "not in", "add up",
+    "running total",
 }
 
 
@@ -1686,10 +1722,133 @@ class _TableSQL:
             r_col = "(CASE WHEN %s THEN %s END)" % (has_bad, bad_r)
             return self._wrap_rel_hold(rel, val, h_col, r_col, None, False)
 
-        # Evaluate arguments for scalar words (plus list-valued `either` and reflexive `is`)
+        if word == "running total":
+            if self.depth > 0:
+                raise NoSQL("running total inside a correlated row loop has no SQL yet (%s)" % program)
+            rel = self._eval_arg(args[0], "list", frames)
+            if not isinstance(rel, _TRel) or rel.kind != "scalar":
+                raise NoSQL("running total requires a scalar list in SQL (%s)" % program)
+            alias = rel.alias or self.next_alias()
+            from_sql = self._from_rel(rel, alias)
+            c = "%s.v" % alias
+            shown = (
+                "(CASE WHEN typeof(%s) = 'text' AND instr(%s, char(0)) > 0 "
+                "THEN 'text hex ' || hex(%s) ELSE quote(%s) END)" % (c, c, c, c)
+            )
+            is_int = "(%s.h IS NULL AND typeof(%s) = 'integer')" % (alias, c)
+            is_fin_real = "(%s.h IS NULL AND typeof(%s) = 'real' AND %s > -9e999 AND %s < 9e999)" % (alias, c, c, c)
+            is_bad = "(NOT (%s OR %s))" % (is_int, is_fin_real)
+            bad_reason = (
+                "(CASE "
+                "WHEN %s.h IS NOT NULL THEN %s.r "
+                "WHEN %s IS NULL THEN 'a missing value in running total' "
+                "WHEN typeof(%s) = 'real' THEN %s || ' is not a finite number' "
+                "ELSE %s || ' is not a number' "
+                "END)" % (alias, alias, c, c, shown, shown)
+            )
+            raw_cte = self._add_cte(
+                "SELECT %s.ord AS ord, ROW_NUMBER() OVER (ORDER BY %s.ord ASC) AS rn, "
+                "(CASE WHEN %s THEN %s / 1000000000 ELSE 0 END) AS hi, "
+                "(CASE WHEN %s THEN %s - (%s / 1000000000) * 1000000000 ELSE 0 END) AS lo, "
+                "(CASE WHEN %s THEN 1 ELSE 0 END) AS is_real, "
+                "(CASE WHEN %s THEN CAST(%s AS REAL) WHEN %s THEN %s ELSE 0.0 END) AS rv, "
+                "(CASE WHEN %s THEN 1 ELSE 0 END) AS is_bad, "
+                "(CASE WHEN %s THEN %s END) AS bad_r, "
+                "%s.e AS e "
+                "FROM %s"
+                % (alias, alias, is_int, c, is_int, c, c, is_fin_real, is_int, c, is_fin_real, c,
+                   is_bad, is_bad, bad_reason, alias, from_sql)
+            )
+            win_cte = self._add_cte(
+                "SELECT ord, rn, is_bad, bad_r, e, "
+                "SUM(hi) OVER (ORDER BY rn ASC ROWS UNBOUNDED PRECEDING) AS s_hi, "
+                "SUM(lo) OVER (ORDER BY rn ASC ROWS UNBOUNDED PRECEDING) AS s_lo, "
+                "MAX(is_real) OVER (ORDER BY rn ASC ROWS UNBOUNDED PRECEDING) AS has_real, "
+                "SUM(rv) OVER (ORDER BY rn ASC ROWS UNBOUNDED PRECEDING) AS r_sum "
+                "FROM %s" % _q(raw_cte)
+            )
+            norm_cte = self._add_cte(
+                "SELECT ord, rn, is_bad, bad_r, e, has_real, r_sum, "
+                "(s_hi + (s_lo / 1000000000)) AS q0, "
+                "(s_lo - (s_lo / 1000000000) * 1000000000) AS r0 "
+                "FROM %s" % _q(win_cte)
+            )
+            adj_cte = self._add_cte(
+                "SELECT ord, rn, is_bad, bad_r, e, has_real, r_sum, "
+                "(CASE WHEN q0 > 0 AND r0 < 0 THEN q0 - 1 WHEN q0 < 0 AND r0 > 0 THEN q0 + 1 ELSE q0 END) AS q, "
+                "(CASE WHEN q0 > 0 AND r0 < 0 THEN r0 + 1000000000 WHEN q0 < 0 AND r0 > 0 THEN r0 - 1000000000 ELSE r0 END) AS r "
+                "FROM %s" % _q(norm_cte)
+            )
+            fits_i64 = (
+                "((q > -9223372036 AND q < 9223372036) "
+                "OR (q = 9223372036 AND r <= 854775807) "
+                "OR (q = -9223372036 AND r >= -854775808))"
+            )
+            fits_real = "(r_sum > -9e999 AND r_sum < 9e999)"
+            step_bad = "(is_bad = 1 OR (has_real = 0 AND NOT %s) OR (has_real = 1 AND NOT %s))" % (fits_i64, fits_real)
+            step_reason = (
+                "(CASE "
+                "WHEN is_bad = 1 THEN bad_r "
+                "WHEN has_real = 0 AND NOT %s THEN 'running total outside 64-bit integer range' "
+                "WHEN has_real = 1 AND NOT %s THEN 'running total outside finite range' "
+                "END)" % (fits_i64, fits_real)
+            )
+            step_val = (
+                "(CASE "
+                "WHEN %s THEN NULL "
+                "WHEN has_real = 1 THEN r_sum "
+                "ELSE (q * 1000000000 + r) "
+                "END)" % step_bad
+            )
+            prop_cte = self._add_cte(
+                "SELECT ord, %s AS raw_v, "
+                "MIN(CASE WHEN %s THEN printf('%%020d', rn) || (CASE WHEN %s IS NOT NULL THEN ':' || %s ELSE '!' END) END) "
+                "OVER (ORDER BY rn ASC ROWS UNBOUNDED PRECEDING) AS first_bad, "
+                "MIN(CASE WHEN e IS NOT NULL THEN printf('%%020d', rn) || ':' || e END) "
+                "OVER (ORDER BY rn ASC ROWS UNBOUNDED PRECEDING) AS first_e "
+                "FROM %s" % (step_val, step_bad, step_reason, step_reason, _q(adj_cte))
+            )
+            out_cte = self._add_cte(
+                "SELECT ord, "
+                "(CASE WHEN first_bad IS NULL THEN raw_v END) AS v, "
+                "(CASE WHEN first_bad IS NOT NULL THEN 1 END) AS h, "
+                "(CASE WHEN first_bad IS NOT NULL AND SUBSTR(first_bad, 21, 1) = ':' THEN SUBSTR(first_bad, 22) END) AS r, "
+                "(CASE WHEN first_e IS NOT NULL THEN SUBSTR(first_e, 22) END) AS e "
+                "FROM %s" % _q(prop_cte)
+            )
+            return _TRel("scalar", out_cte, held=rel.held, reason=rel.reason, eager=rel.eager)
+
+        # Evaluate arguments for scalar words (plus list-valued `either`, `held when` and reflexive `is`)
         if word not in self.tpl:
             raise NoSQL("the word %r has no SQL yet (step %r of %s)" % (word, s["name"], program))
+        if word == "unsure as" and args and dl.arg_kind(args[0]) == "text":
+            kind_val = args[0][1:-1]
+            if kind_val not in dl.unsure_kinds():
+                raise ValueError("%r is not a kind of unsure (rows/unsure.csv: %s)" % (kind_val, ", ".join(dl.unsure_kinds())))
         evaled = [self._eval_arg(a, sl, frames) for a, sl in zip(args, slots)]
+
+        if word == "held when" and isinstance(evaled[1], _TRel):
+            cond, v_rel, note = evaled
+            if not (isinstance(cond, _TScalar) and isinstance(note, _TScalar)):
+                raise NoSQL("held when expects scalar condition and note in %s" % program)
+            ch, vh, nh = cond.held, v_rel.held, note.held
+            cr, vr, nr = cond.reason, v_rel.reason, note.reason
+            ce, ve, ne = cond.eager, v_rel.eager, note.eager
+            ct = self._truthy(cond)
+            note_r = ("(CASE WHEN %s THEN %s ELSE %s END)" % (nh, nr or "NULL", note.val)) if nh else note.val
+            v_h = ("(CASE WHEN %s THEN 1 END)" % vh) if vh else "NULL"
+            if ch:
+                h_col = "(CASE WHEN %s THEN 1 WHEN %s THEN 1 ELSE %s END)" % (ch, ct, v_h)
+                r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (ch, cr or "NULL", ct, note_r, vr or "NULL")
+                e_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (
+                    ch, ce or "NULL", ct, ne or "NULL", ve or "NULL")) if (ce or ne or ve) else None
+            else:
+                h_col = "(CASE WHEN %s THEN 1 ELSE %s END)" % (ct, v_h)
+                r_col = "(CASE WHEN %s THEN %s ELSE %s END)" % (ct, note_r, vr or "NULL")
+                e_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (ct, ne or "NULL", ve or "NULL")) if (ne or ve) else None
+            hold_sc = self._bind_scalar("NULL", h_col, r_col, e_col, False)
+            return _TRel(v_rel.kind, v_rel.cte, alias=v_rel.alias, where=v_rel.where,
+                         held=hold_sc.held, reason=hold_sc.reason, eager=hold_sc.eager)
 
         if word == "either" and isinstance(evaled[1], _TRel) and isinstance(evaled[2], _TRel):
             cond, t_rel, e_rel = evaled
@@ -1752,19 +1911,22 @@ class _TableSQL:
         return self._bind_scalar(val, h_col, r_col, e_col, nmh)
 
     def compile_with_fields(self, program):
-        sql = self.compile(program)
-        return sql, list(self.inputs.keys())
+        sql, kind = self._compile_with_kind(program)
+        return sql, list(self.inputs.keys()), kind
 
     def compile(self, program):
+        return self._compile_with_kind(program)[0]
+
+    def _compile_with_kind(self, program):
         p = self.T.program(program, self.scope)
         takes = p["takes"].split("|")
         if len(takes) != 1 or "|" in p["gives"]:
-            raise NoSQL("%s takes %d things and gives %s; SQL here takes one table and gives one value" % (program, len(takes), p["gives"]))
+            raise NoSQL("%s takes %d things and gives %s; SQL here takes one table and gives one value or scalar list" % (program, len(takes), p["gives"]))
         base_rel = _TRel("row", self.base_cte)
         frames = self._push_frame(program, {takes[0]: base_rel}, [])
         res = self._eval_ref(p["gives"], frames)
-        if not isinstance(res, _TScalar):
-            raise NoSQL("%s returns a list/table rather than a single value; SQL here returns one value" % program)
+        if not (isinstance(res, _TScalar) or (isinstance(res, _TRel) and res.kind == "scalar")):
+            raise NoSQL("%s returns rows rather than a single value or scalar list; SQL here returns scalars" % program)
         tref = _sql_table_ref(self.table, self.schema)
         source = tref + " AS src"
         alias_names = {_sqlite_fold(name) for name in self.inputs}
@@ -1782,12 +1944,38 @@ class _TableSQL:
         for name, body in self.ctes:
             sql_body = body() if callable(body) else body
             all_ctes.append("%s AS MATERIALIZED (%s)" % (_q(name), sql_body))
+        if isinstance(res, _TRel):
+            alias = res.alias or self.next_alias()
+            if res.held is None:
+                from_sql = self._from_rel(res, alias)
+                return (
+                    "WITH %s SELECT (CASE WHEN %s.h IS NOT NULL THEN NULL ELSE %s.v END) AS answer, "
+                    "%s.r AS hold_reason FROM %s ORDER BY %s.ord ASC"
+                    % (", ".join(all_ctes), alias, alias, alias, from_sql, alias),
+                    "list",
+                )
+            from_s = (" FROM %s AS s" % _q(self.s_cte)) if self.s_cte else ""
+            s_join = (" CROSS JOIN %s AS s" % _q(self.s_cte)) if self.s_cte else ""
+            not_h = "NOT (%s)" % res.held
+            row_where = ("(%s) AND (%s)" % (not_h, res.where)) if res.where else not_h
+            return (
+                "WITH %s SELECT answer, hold_reason FROM ("
+                "SELECT 0 AS _grp, 0 AS _ord, NULL AS answer, %s AS hold_reason%s WHERE %s "
+                "UNION ALL "
+                "SELECT 1 AS _grp, %s.ord AS _ord, "
+                "(CASE WHEN %s.h IS NOT NULL THEN NULL ELSE %s.v END) AS answer, "
+                "%s.r AS hold_reason FROM %s AS %s%s WHERE %s"
+                ") ORDER BY _grp ASC, _ord ASC"
+                % (", ".join(all_ctes), res.reason or "NULL", from_s, res.held,
+                   alias, alias, alias, alias, _q(res.cte), alias, s_join, row_where),
+                "list",
+            )
         ans = "(CASE WHEN %s THEN NULL ELSE %s END)" % (res.held, res.val) if res.held else res.val
         columns = ans + " AS answer"
         if res.reason is not None:
             columns += ", " + res.reason + " AS hold_reason"
         from_s = (" FROM %s AS s" % _q(self.s_cte)) if self.s_cte else ""
-        return "WITH %s SELECT %s%s" % (", ".join(all_ctes), columns, from_s)
+        return "WITH %s SELECT %s%s" % (", ".join(all_ctes), columns, from_s), "table"
 
 
 def _to_table_sql(T, program, scope, table, order_col=None, schema=None):

@@ -830,6 +830,45 @@ def line_up(xss):
     return out
 
 
+def running_total(xs):
+    """Cumulative sum of a list of numbers, starting from zero (B35 running balances & overdrafts).
+    Empty input returns []. A Held, missing (None), non-numeric, or non-finite item holds from that step onward,
+    preserving the first hold's note and kind so downstream minima, closing balances, and scans never drop a hold."""
+    if isinstance(xs, Held):
+        return xs
+    if xs is None:
+        return Held("nothing to take the running total of", "missing")
+    out, acc, held = [], 0, None
+    for x in xs:
+        if held is not None:
+            out.append(held)
+            continue
+        if isinstance(x, Held):
+            held = x
+            out.append(held)
+        elif x is None:
+            held = Held("a missing value in running total", "missing")
+            out.append(held)
+        elif isinstance(x, bool) or not isinstance(x, (int, float, decimal.Decimal, fractions.Fraction)):
+            held = Held("%r is not a number" % (x,), "cannot judge")
+            out.append(held)
+        elif (isinstance(x, float) and (x != x or x == float("inf") or x == float("-inf"))) or (
+            isinstance(x, decimal.Decimal) and not x.is_finite()
+        ):
+            held = Held("%r is not a finite number" % (x,), "cannot judge")
+            out.append(held)
+        else:
+            acc = acc + x
+            if (isinstance(acc, float) and (acc != acc or acc == float("inf") or acc == float("-inf"))) or (
+                isinstance(acc, decimal.Decimal) and not acc.is_finite()
+            ):
+                held = Held("running total outside finite range", "cannot judge")
+                out.append(held)
+            else:
+                out.append(acc)
+    return out
+
+
 def _groups(xs, key):
     out = {}
     for x in xs:
@@ -879,6 +918,7 @@ OPS = {
     "keep": lambda r, xs, p: [x for x in xs if r.one(p, x)],
     "put_together": lambda r, xss: _sort([x for xs in xss for x in xs]),
     "line_up": lambda r, xss: line_up(xss),
+    "running_total": lambda r, xs: running_total(xs),
     "once": lambda r, xs: _sort(xs),
     "count": lambda r, xs: len(xs),
     "group": lambda r, xs, p: _groups(xs, lambda x: r.one(p, x)),

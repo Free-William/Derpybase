@@ -1559,6 +1559,29 @@ def t30_blind_round_a_mart_stitch_trace_breaks():
           r_star["status"] == "answered" and len(r_star["rows"]) > 0 and r_star["rows"] == r_tall["rows"])
 
 
+def t78_filter_names_must_resolve_to_distinct_fields():
+    conn, _ = fresh()
+    key = "service_year"
+    label = sl.field(conn, key)["label"]
+
+    def ask(filters):
+        return sl.plan(conn, dict(measures=["paid_amount"], dimensions=[key], filters=filters))
+
+    invalid = {"op": ">", "value": "invalid"}
+    for value in ("2024", "2025", invalid):
+        pair = [(key, value), (label, "2025")]
+        for names in (pair, pair[::-1]):
+            r = ask(dict(names))
+            first = r["steps"][0]
+            check("duplicate filter held before answering %r" % names,
+                  r["status"] == "held: duplicate filter" and "rows" not in r
+                  and first["joint"] == "Q1 resolve" and key in first["detail"] and label in first["detail"])
+    check("one label still matches its field", ask({label: "2025"})["rows"] ==
+          ask({key: "2025"})["rows"] == [{key: "2025", "paid_amount": 107325.1}])
+    check("invalid bound alone still refused", ask({key: invalid})["status"] == "refused: invalid answer filter")
+    check("distinct fields still intersect", ask({key: "2024", "service_month": "2025-01"})["rows"] == [])
+
+
 def t36_c78_f8_stitch_caveats_roleplay():
     """C78 F8: stitch() collects ratio & part caveats and resolves role-playing dimensions before checking mart_fields."""
     conn, _ = fresh()

@@ -970,6 +970,9 @@ def t34_m8_semi_additive():
         rows += [(e, "snap_date", d), (e, "snap_plan", p), (e, "snap_balance", b), (e, "snap_member", mem)]
     sl.admit_rows(conn, "semi-data", rows, "2099-01-02T00:00:00Z", origin="observed")
 
+    for measures in (["members_eom", "bal_last"], ["bal_last", "members_eom"]):
+        empty = sl.plan(conn, {"measures": measures, "dimensions": [], "filters": {"snap_month": "2041-01"}}, record=False)
+        check("empty snapshot %s" % measures, empty.get("rows") == [{"members_eom": 0, "bal_last": None}])
     # 1. last: sums across plans (100+25+50=175 in Jan, 120+60=180 in Feb), never sums Jan 15 + Jan 31
     r_mo = sl.plan(conn, {"measures": ["bal_last"], "dimensions": ["snap_month"]})
     check("last sums across plans on last day of each month",
@@ -1006,18 +1009,18 @@ def t34_m8_semi_additive():
     check("flow refuses semi-additive measure", sl.plan(conn, {"measures": ["bal_last"], "dimensions": ["snap_month", "snap_plan"],
           "shape": "flow"}, record=False)["status"].startswith("refused"))
     # 6b. Regressions (PR 962 review):
-    # - Last-day snapshot missing every member key and balance returns None (never 0 members); recorded 0.00 balance is preserved
+    # - Last-day snapshot missing every member key and balance counts zero recorded IDs and no amount; recorded 0.00 balance is preserved
     sl.admit_rows(conn, "semi-missing-and-zero", [
         ("bal:88", "snap_date", "2024-03-31"), ("bal:88", "snap_plan", "A"),
         ("bal:89", "snap_date", "2024-04-30"), ("bal:89", "snap_plan", "A"),
         ("bal:89", "snap_balance", "0.00"), ("bal:89", "snap_member", "M1"),
     ], "2099-01-02T12:00:00Z", origin="observed")
     r_miss = sl.plan(conn, {"measures": ["members_eom", "bal_last"], "dimensions": ["snap_month"]}, record=False)
-    check("missing member key on chosen day returns blank (never 0) and preserves recorded 0.00 balance",
+    check("missing member key on chosen day counts zero recorded IDs and preserves recorded 0.00 balance",
           r_miss["rows"] == [
               {"snap_month": "2024-01", "members_eom": 3, "bal_last": 175.0},
               {"snap_month": "2024-02", "members_eom": 2, "bal_last": 180.0},
-              {"snap_month": "2024-03", "members_eom": None, "bal_last": None},
+              {"snap_month": "2024-03", "members_eom": 0, "bal_last": None},
               {"snap_month": "2024-04", "members_eom": 1, "bal_last": 0.0},
           ])
     # - Decimal semi-additive sum reading text/code source_attr refuses at Q2 (never mislabelled as invalid period_anchor date)
@@ -1373,6 +1376,14 @@ def t30_blind_round_a_mart_stitch_trace_breaks():
           r_star["status"] == "answered" and len(r_star["rows"]) > 0 and r_star["rows"] == r_tall["rows"])
 
 
+def t36_empty_distinct():
+    fields = {"ids": {"aggregation": "count_distinct", "additivity": "non_additive"},
+              "amount": {"aggregation": "sum", "additivity": "additive"}}
+    for items in ([], [{"ids": None, "amount": None, "_loc_key": "A"}]):
+        for compute in (sl._compute_semi_additive, sl._compute_locality, sl._compute_percentiles):
+            for order in (["ids", "amount"], ["amount", "ids"]):
+                check("no observations %s %s" % (compute.__name__, order),
+                      compute(items, [], order, fields) == [{"ids": 0, "amount": None}])
 def t36_c08_mart_audience_boundary_hardening():
     """C08 / PR 950 second-round boundary hardening (antigravity-derpy):
       1A. Kind-scoped _mart_attrs: publishing hwclm.status_flag must not allow filtering unpublished member.status_flag.

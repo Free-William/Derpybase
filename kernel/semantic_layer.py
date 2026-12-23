@@ -841,20 +841,20 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
             agg = f["aggregation"]
             if f["additivity"] != "semi_additive":
                 vals = [r[m] for r in grp if r[m] is not None]
-                row[m] = (_decimal_sum(vals) if vals else None) if agg == "sum" else (len(set(vals)) if vals else None)
+                row[m] = (_decimal_sum(vals) if vals else None) if agg == "sum" else len(set(vals))
                 continue
             by_day = {}
             for r in grp:
                 day = str(r["_anchor_" + m])[:10]
                 by_day.setdefault(day, []).append(r[m])
             if not by_day:
-                row[m] = None
+                row[m] = 0 if agg == "count_distinct" else None
                 continue
 
             def day_val(vs):
                 nn = [v for v in vs if v is not None]
                 if not nn:
-                    return None
+                    return 0 if agg == "count_distinct" else None
                 if agg == "sum":
                     return _decimal_sum(nn)
                 return len(set(nn))
@@ -868,7 +868,7 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
                 daily = [day_val(vs) for _, vs in sorted(by_day.items())]
                 daily = [x for x in daily if x is not None]
                 if not daily:
-                    row[m] = None
+                    row[m] = 0 if agg == "count_distinct" else None
                 elif agg == "sum":
                     row[m] = _decimal_sum(daily) / len(daily)
                 else:
@@ -946,7 +946,7 @@ def _compute_locality(raw_rows, dims, meas, fields):
                 by_loc[lk] = val
             vals = [v for v in by_loc.values() if v is not None]
             if not vals:
-                row[m] = None
+                row[m] = 0 if agg == "count_distinct" else None
             elif agg == "avg":
                 row[m] = float(round(_decimal_sum(vals) / len(vals), 4))
             elif agg == "sum":

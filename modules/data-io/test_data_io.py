@@ -14,6 +14,7 @@ import datetime as dt
 import decimal
 import glob
 import hashlib
+import io
 import json
 import os
 import shutil
@@ -1020,6 +1021,63 @@ class Exactness(Base):
         with self.assertRaises(ioc.IORefused) as ctx:
             send_out.write_csv([t_blank], os.path.join(self.tmp, "blank_csv"), keep_empty_text=True)
         self.assertIn("queue.ticket", str(ctx.exception))
+
+    def test_single_column_csv_preserves_empty_and_missing_rows_alongside_lone_cr(self):
+        """One-column exports quote a sole empty/missing cell so csv.DictReader never drops records,
+        while preserving lone-CR quoting, typed missing counts, and Postgres COPY NULL markers."""
+        cases = [
+            ("CR", ["a\rb"], False),
+            ("empty", ["A", "", "B"], False),
+            ("missing", ["A", None, "B"], False),
+            ("all_missing", [None, None], False),
+            ("repeated", ["A", "", "", "B"], False),
+            ("two_columns", ["A", None, "B"], True),
+            ("edge_chars", ["\r", "\n", " ", '""', "a\tb\tc", None], False),
+            ("zero_rows", [], False),
+        ]
+        for fmt, writer, reader in (
+            ("csv", send_out.write_csv, readers.read_csv),
+            ("jsonl", send_out.write_jsonl, readers.read_jsonl),
+        ):
+            for case, vals, with_id in cases:
+                cols = [("v", "string")] + ([("id", "string")] if with_id else [])
+                rows = [dict(v=v, **({"id": str(i)} if with_id else {})) for i, v in enumerate(vals)]
+                t = send_out.Table("sample", cols, rows)
+                folder = os.path.join(self.tmp, "onecol_%s_%s" % (fmt, case))
+                path = writer([t], folder)[0]
+                got = reader(path).rows
+                self.assertEqual(len(got), len(rows), (fmt, case))
+                self.assertTrue(send_out.same(send_out.checks(t), send_out.checks_from_rows(t, got)), (fmt, case))
+                _u, streams, holds = readers.open_typed(path)
+                self.assertEqual(holds, [], (fmt, case))
+                self.assertEqual(len(streams[0].rows), len(rows), (fmt, case))
+        # One-column CSV without CSVW sidecar still preserves all-missing rows and tabs
+        no_sidecar = os.path.join(self.tmp, "onecol_nosidecar")
+        p_ns = send_out.write_csv(
+            [send_out.Table("obs", [("v", "string")], [{"v": None}, {"v": "a\tb\tc"}, {"v": None}])],
+            no_sidecar,
+        )[0]
+        os.remove(p_ns + "-metadata.json")
+        self.assertEqual(readers.read_csv(p_ns).rows, [{"v": ""}, {"v": "a\tb\tc"}, {"v": ""}])
+        # Typed single-column numeric observation series with all-missing and mixed readings
+        for itype, vals in (
+            ("int64", [None, None]),
+            ("int64", [10, None, 20]),
+            ("decimal", [None, decimal.Decimal("1.25"), None]),
+        ):
+            t_num = send_out.Table("obs", [("reading", itype)], [{"reading": v} for v in vals])
+            p_num = send_out.write_csv([t_num], os.path.join(self.tmp, "onecol_%s_%d" % (itype, len(vals))))[0]
+            _u, streams, holds = readers.open_typed(p_num)
+            self.assertEqual(holds, [], (itype, vals))
+            self.assertEqual([r["reading"] for r in streams[0].rows], vals)
+            self.assertTrue(send_out.same(send_out.checks(t_num), send_out.checks_from_rows(t_num, streams[0].rows)))
+        # Direct _write_csv_row check: sole empty quoted, lone CR quoted, Postgres COPY \\N unquoted
+        buf = io.StringIO()
+        send_out._write_csv_row(buf, [""])
+        send_out._write_csv_row(buf, ["\\N"])
+        send_out._write_csv_row(buf, ["a\rb"])
+        send_out._write_csv_row(buf, ["", ""])
+        self.assertEqual(buf.getvalue(), '""\n\\N\n"a\rb"\n,\n')
 
     def test_table_names_must_be_unique_and_plain(self):
         self.bring(self.csv_source())

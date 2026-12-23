@@ -377,6 +377,10 @@ def _csv_cell(s):
 
 
 def _write_csv_row(f, cells):
+    if len(cells) == 1 and str(cells[0]) == "":
+        # csv.DictReader skips blank lines, so quote a sole empty field to keep the record.
+        f.write('""\n')
+        return
     f.write(",".join(_csv_cell(str(c)) for c in cells) + "\n")
 
 

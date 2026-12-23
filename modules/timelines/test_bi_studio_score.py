@@ -44,3 +44,20 @@ class Capture(unittest.TestCase):
         next(iter(self.refs.values()))['answer_json'] = '[1]'
         with self.assertRaisesRegex(ValueError, 'digest'):
             self.result_row()
+
+class UiRows(unittest.TestCase):
+    def test_unusable_rules(self):
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent / 'bi_studio'))
+        import ui_rows
+        doc = {'moves': {'I2': {'median_ms': 400, 'best_ms': 300, 'agree': True, 'runs': [{'agree': True}]},
+                         'I7': {'median_ms': 600, 'best_ms': 500, 'agree': True, 'runs': [{'agree': True, 'steps': []}]},
+                         'I8': {'median_ms': 49000, 'best_ms': 48000, 'agree': True, 'runs': [{'agree': True}]},
+                         'I6': {'median_ms': None, 'best_ms': None, 'agree': False, 'runs': [{'agree': False}]}}}
+        got = {r[3]: r for r in ui_rows.rows('pbi', 20, doc, 'now')}
+        self.assertIn('usable', got['I2'][11])
+        self.assertNotIn('UNUSABLE', got['I2'][11])
+        self.assertIn('over 10x the 50 ms budget', got['I7'][11])
+        self.assertIn('over 30 s', got['I8'][11])
+        self.assertEqual(got['I6'][9], 'no')
+        self.assertIn('no run showed the answer', got['I6'][11])

@@ -203,3 +203,39 @@ a grid lookup, nothing is sampled). Answers are checked against DuckDB computed 
 | marks-2000000 | studio-rolled | 1459.2 | 31.5 | 31.4 | 31.4 | 31.2 | 170611 |
 | marks-5000000 | studio-rolled | 1751.7 | 31.6 | 31.6 | 31.1 | 31.1 | 207288 |
 | marks-10000000 | studio-rolled | 2246.2 | 31.5 | 31.6 | 30.9 | 31.4 | 232785 |
+
+
+### All eight moves clicked in the desktop apps on BEAST, December 23
+
+The generated Tableau workbook (`bi_studio/tableau_ui.py`) and Power BI report
+(`pbi_model.py`, `visuals='ui'`) now carry every move: a Top list that filters every tile (I2),
+Area bars that highlight (I3), day-level Days that a Trend month filters (I4), a measure switch
+(I5), a tooltip on Area (I6), an as-of day control with a Held tile and the AsOf table (I7), and an
+in-app refresh after the late file lands (I8: Tableau's own extract of facts refreshed through Data
+> Extract > Refresh; Power BI's Home > Refresh). `tableau_ui_moves.ps1` and `pbi_ui_moves.ps1`
+drive them with mouse messages posted to the app's own window: the cursor never moves and no
+permission card is raised. Tableau is timed from the post to its log's last `Finished rendering
+sheet`; Power BI from the post until UI Automation shows the answer. Every answer the app shows
+was read back (Windows' own OCR for Tableau's KPI and Held tiles, UI Automation for Data Guide,
+tooltips, cards, bars and slicers, Tableau's log for result sizes) and matched DuckDB in all five
+runs of every move. Median milliseconds of five; bold is unusable (over 10x the budget or over 30 s).
+
+| Scale | Engine | Filter | Highlight | Drill | Swap | Tooltip | Slider | Refresh | In budget | Unusable |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Gearwell 20 | tableau-desktop-log | 589.7 | 82.3 | 515.9 | 596.4 | 72.0 | **526.1** | 5578.3 | 2 | 1 |
+| Gearwell 20 | pbi-desktop-trace | 239.1 | 704.8 | 1257.1 | 408.8 | 710.8 | 331.7 | **45824.4** | 2 | 1 |
+| Gearwell 100 | tableau-desktop-log | 569.7 | 80.8 | 499.3 | 593.0 | 71.6 | **541.0** | 18963.8 | 3 | 1 |
+| Gearwell 100 | pbi-desktop-trace | 371.6 | 684.6 | 1488.3 | 456.0 | 565.4 | 314.4 | **255914.0** | 1 | 1 |
+
+What differs from Studio's moves: Tableau's tooltip opens on a click, because a posted hover does
+not raise it (it checks the real cursor); Power BI's tooltip is its own (area and value). Days in
+Tableau keeps one empty-day bucket for the member-month rows. Power BI's refresh reloads every
+table, not only the late one. A Power BI as-of step whose Held and visible AsOf cells do not change
+has nothing to time and is left out of that run's median. Gearwell 100 ran from the bench drive.
+
+Ladder: both apps are unusable at Gearwell 20 and again at 100, so both ladders stop at 100 (two
+in a row). Tableau breaks on the as-of slider alone (0.53 s and 0.54 s a step against 50 ms; every
+other move is inside 10x, the refresh 5.6 s and 19 s); Power BI on the refresh (46 s and 256 s).
+Studio at the breaking rung, Gearwell 20: slider 33.3 ms and refresh 356.4 ms live, 81.2 ms rolled;
+at 100: slider 49.9 ms, refresh 1448.4 ms live and 181.5 ms rolled. Power BI imported Gearwell 100
+this time (256 s, 13.6 GB peak), where it ran out of memory twice before.

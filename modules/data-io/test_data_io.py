@@ -157,6 +157,28 @@ class Licences(unittest.TestCase):
 # ------------------------------------------------------------------------------------------------ readers
 
 class Readers(Base):
+    def test_exponent_ascii_digits_with_unicode_spacing(self):
+        for kind in ("decimal", "double"):
+            for token in (" 1e2 ", "\u00a01e2\u00a0", "\u202f1e2\u202f"):
+                self.assertEqual(ioc.kernel_value(token, kind), "100")
+            for token in ("１e2", "１e２", "1e２", "1.２e3"):
+                self.assertEqual(ioc.kernel_value(token, kind), token)
+        # End-to-end SQLite declared DECIMAL column with Unicode spacing vs non-ASCII digits
+        db_path = os.path.join(self.tmp, "exp_space.db")
+        con = sqlite3.connect(db_path)
+        try:
+            con.execute("CREATE TABLE amounts (v DECIMAL)")
+            con.executemany("INSERT INTO amounts VALUES (?)",
+                            [(s,) for s in ("\u00a01e2\u00a0", "\u202f1e2\u202f", "１e2", "1e２")])
+            con.commit()
+        finally:
+            con.close()
+        _, (stream,), holds = readers.open_typed("sqlite:///" + db_path)
+        self.assertEqual([r["v"] for r in stream.rows[:2]], [decimal.Decimal("100"), decimal.Decimal("100")])
+        self.assertEqual([r["v"] for r in stream.rows[2:]], ["１e2", "1e２"])
+        self.assertEqual(len(holds), 2)
+        self.assertTrue(all("not a plain decimal" in h["reason"] for h in holds))
+
     def test_unicode_digit_codes(self):
         cases = [
             ("-００１", "-１"),

@@ -151,7 +151,7 @@ def kernel_value(v, itype):
             return "true"
         if low in ("false", "f", "0", "no", "n"):
             return "false"
-    if itype in ("decimal", "double") and re.fullmatch(r"\s*-?\d+(\.\d+)?[eE][-+]?\d+\s*", s, re.ASCII):
+    if itype in ("decimal", "double") and re.fullmatch(r"\s*-?[0-9]+(\.[0-9]+)?[eE][-+]?[0-9]+\s*", s):
         return format(decimal.Decimal(s.strip()), "f")
     if itype == "date" and re.fullmatch(r"\d{4}-\d{2}-\d{2}[T ].*", s, re.ASCII):
         return s[:10]

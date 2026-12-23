@@ -908,6 +908,52 @@ def t34_period_offset():
     check("revision warning", sl.plan(conn, q).get("definition_changed"))
 
 
+def t38_daily_distinct():
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    term = dict(meaning="Daily members", type="decimal", unit="members", grain="claim version",
+                period_anchor="service_from", owner="test")
+    field = dict(label="Daily members", role="measure", entity_kind="hwclm", source_attr="member_key",
+                 transform="none", aggregation="count_distinct", additivity="semi_additive",
+                 sensitivity="internal", period_rule="avg")
+    sl.admit_rows(conn, "daily-model", [(prefix + ":daily_members", k, v)
+                  for prefix, attrs in [("term", term), ("field", field)] for k, v in attrs.items()], at)
+    facts = []
+    for i, (day, form) in enumerate([("28", "PROF"), ("28", "PROF"), ("28", "INST"), ("29", "INST"),
+                                     ("27", "PROF")]):
+        name = "DAILY" + str(i)
+        attrs = dict(hw_claim_id=name, claim_form=form, service_from="2040-02-" + day,
+                     paid_delta="1", member_key="member:A")
+        if day == "27":
+            del attrs["member_key"]
+        facts.extend(("hwclm:" + name + "#1", k, v) for k, v in attrs.items())
+    sl.admit_rows(conn, "daily-data", facts, at, origin="observed")
+
+    def ask(filters, dims=()):
+        return sl.plan(conn, dict(measures=["daily_members"], dimensions=list(dims), filters=filters), record=False)
+
+    r = ask({"service_day": {"op": "between", "value": ["2040-02-28", "2040-02-29"]}}, ["claim_form"])
+    check("same key counted once per day, absent day contributes zero",
+          {x["claim_form"]: x["daily_members"] for x in r["rows"]} == {"PROF": 0.5, "INST": 1.0})
+    receipt = " ".join(s["detail"] for s in r["steps"] if s["joint"].startswith("Q8"))
+    check("Q8 explains both daily fractions", all(x in receipt for x in
+          ("numerator=1", "numerator=2", "denominator=2", "2040-02-28", "2040-02-29", "PROF", "INST")))
+    check("a day with facts but no key also contributes zero",
+          ask({"service_day": {"op": "between", "value": ["2040-02-27", "2040-02-28"]}})["rows"] ==
+          [{"daily_members": 0.5}])
+    check("month group uses leap calendar", ask({"service_year": "2040"}, ["service_month"])["rows"] ==
+          [{"service_month": "2040-02", "daily_members": round(2 / 29, 4)}])
+    check("empty bounded period", ask({"service_month": "2040-03"})["rows"] == [{"daily_members": 0}])
+    check("a bounded slice clips its month group", ask({"service_day": {"op": "between",
+          "value": ["2040-02-29", "2040-03-03"]}}, ["service_month"])["rows"] ==
+          [{"service_month": "2040-02", "daily_members": 1.0}])
+    check("calendar year includes days before and after the facts",
+          ask({"service_year": "2040"})["rows"] == [{"daily_members": round(2 / 366, 4)}])
+    check("one-sided filter cannot supply both bounds",
+          "period bounds" in ask({"service_day": {"op": ">=", "value": "2040-02-28"}})["status"])
+    check("unbounded daily average refused by name", "period bounds" in ask({})["status"])
+
+
 def t34_m8_semi_additive():
     """Round D M8 (and Round B semi-additive): additivity=semi_additive with period_rule (last, first, avg) sums across
     non-time dimensions and picks/averages across time. Known-bad: summing a balance across months (semi_additive without

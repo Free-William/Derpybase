@@ -814,8 +814,77 @@ class _BadAnchorDate(ValueError):
     """Raised when a semi-additive fact row has a missing or invalid period_anchor date."""
 
 
-def _compute_semi_additive(raw_rows, dims, meas, fields):
-    """Sums across non-time dimensions, applies period_rule (last, first, avg) across period_anchor dates within each group."""
+class _PeriodBounds(ValueError):
+    pass
+
+
+def _calendar_span(level, value):
+    """Inclusive civil days represented by a calendar dimension value."""
+    from calendar import monthrange
+    from datetime import date, timedelta
+    if level in ("day", "week"):
+        start = date.fromisoformat(value)
+        if start.isoformat() != value or (level == "week" and start.weekday()):
+            raise ValueError
+        return start, start + timedelta(days=6 if level == "week" else 0)
+    if level == "year" and re.fullmatch(r"[0-9]{4}", value):
+        return date(int(value), 1, 1), date(int(value), 12, 31)
+    if level == "quarter" and re.fullmatch(r"[0-9]{4}-Q[1-4]", value):
+        year, last = int(value[:4]), int(value[-1]) * 3
+        first = last - 2
+    elif level == "month" and re.fullmatch(r"[0-9]{4}-[0-9]{2}", value):
+        year, first = map(int, value.split("-"))
+        last = first
+    else:
+        raise ValueError
+    return date(year, first, 1), date(year, last, monthrange(year, last)[1])
+
+
+def _daily_period(req, fields, m):
+    """Intersect anchor filters now and calendar group keys at reduction time."""
+    from datetime import timedelta
+    def level(name):
+        f = fields[name]
+        if (f["entity_kind"], f["source_attr"]) == (fields[m]["entity_kind"], fields[m]["period_anchor"]):
+            return "day" if f["transform"] == "none" else f["transform"]
+
+    keys = [n for n in req["dimensions"] if level(n)]
+    lo = hi = None
+    try:
+        for n, (op, values, _) in zip(req["filters"], req["_predicates"]):
+            if not level(n):
+                continue
+            spans = sorted({_calendar_span(level(n), v) for v in values})
+            if op == "in" and any((b[0] - a[1]).days != 1 for a, b in zip(spans, spans[1:])):
+                raise ValueError
+            if op not in ("<", "<="):
+                start = spans[0][1] + timedelta(days=1) if op == ">" else spans[0][0]
+                lo = max(lo or start, start)
+            if op not in (">", ">="):
+                end = spans[-1][0] - timedelta(days=1) if op == "<" else spans[-1][1]
+                hi = min(hi or end, end)
+        if (lo and hi and lo > hi) or (not keys and not (lo and hi)):
+            raise ValueError
+    except (ValueError, TypeError, OverflowError):
+        raise _PeriodBounds("%s needs contiguous calendar period bounds on %s" % (m, fields[m]["period_anchor"]))
+
+    def bounds(group):
+        starts, ends = ([lo] if lo else []), ([hi] if hi else [])
+        try:
+            for n in keys:
+                a, b = _calendar_span(level(n), group[n])
+                starts.append(a)
+                ends.append(b)
+            if max(starts) > min(ends):
+                raise ValueError
+            return max(starts), min(ends)
+        except (TypeError, ValueError, OverflowError):
+            raise _PeriodBounds("%s has invalid calendar group bounds" % m)
+    return bounds
+
+
+def _compute_semi_additive(raw_rows, dims, meas, fields, periods, details):
+    """Aggregates within each day, applies period_rule (last, first, avg) across period_anchor dates within each group."""
     from datetime import date
     from decimal import Decimal
     groups = {}
@@ -847,6 +916,17 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
             for r in grp:
                 day = str(r["_anchor_" + m])[:10]
                 by_day.setdefault(day, []).append(r[m])
+            if m in periods:
+                start, end = periods[m](row)
+                if any(not start.isoformat() <= d <= end.isoformat() for d in by_day):
+                    raise _PeriodBounds("%s has dates outside period bounds" % m)
+                numerator = sum(len({v for v in vs if v is not None}) for vs in by_day.values())
+                denominator = (end - start).days + 1
+                row[m] = round(float(Decimal(numerator) / denominator), 4)
+                details.append("%s %s: sum of daily distinct counts numerator=%d, denominator=%d "
+                               "(every day %s through %s inclusive, missing keys count as zero)" %
+                               (m, dict(zip(dims, key)), numerator, denominator, start, end))
+                continue
             if not by_day:
                 row[m] = 0 if agg == "count_distinct" else None
                 continue
@@ -867,12 +947,8 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
             else:
                 daily = [day_val(vs) for _, vs in sorted(by_day.items())]
                 daily = [x for x in daily if x is not None]
-                if not daily:
-                    row[m] = 0 if agg == "count_distinct" else None
-                elif agg == "sum":
-                    row[m] = _decimal_sum(daily) / len(daily)
-                else:
-                    row[m] = round(float(sum(Decimal(x) for x in daily) / Decimal(len(daily))), 4)
+                # Daily distinct averages were handled with their calendar bounds above.
+                row[m] = _decimal_sum(daily) / len(daily) if daily else None
         out.append(row)
     return out
 
@@ -1152,6 +1228,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         step("Q2 window", "refused", "need monthly order, exact partitions and additive sums", "window", "frame")
         return stop("refused: invalid window")
     semi_measures = [n for n in req["measures"] if fields[n]["additivity"] == "semi_additive"]
+    periods = {}
     if semi_measures:
         for n in semi_measures:
             f = fields[n]
@@ -1168,6 +1245,12 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
                 step("Q2 semi-additive", "refused", "%s is a time-series measure; semi-additive needs a fact period_anchor date" % n,
                      "sem_fields", "period_anchor")
                 return stop("refused: semi-additive needs period_anchor")
+            if f["aggregation"] == "count_distinct" and f["period_rule"] == "avg":
+                try:
+                    periods[n] = _daily_period(req, fields, n)
+                except _PeriodBounds as exc:
+                    step("Q2 semi-additive", "refused", str(exc), "sem_fields", "period bounds")
+                    return stop("refused: daily count_distinct needs period bounds")
             if f["aggregation"] == "sum":
                 src_type = _source_type(conn, f["source_attr"])
                 if f["datatype"] not in ("decimal", "integer") or src_type not in ("decimal", "integer"):
@@ -1183,7 +1266,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
                          n, f["datatype"], f["source_attr"], src_type), "dictionary", "numeric type")
                     return stop("refused: semi-additive needs numeric type")
         step("Q2 semi-additive", "pass", ", ".join("%s (%s on %s)" % (n, fields[n]["period_rule"], fields[n]["period_anchor"]) for n in semi_measures),
-             "sem_fields", "sums across dimensions, picks within time")
+             "sem_fields", "aggregate per day, then apply the period rule")
     if pct_measures and semi_measures:
         step("Q2 semi-additive", "refused", "percentiles and semi-additive balances in one request are not combined yet",
              "sem_fields", "one non-additive rule per request")
@@ -1433,15 +1516,21 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
              s["sql_object"], "non-additive percentile at fact grain")
     elif semi_measures:
         try:
-            rows = _compute_semi_additive(raw_rows, req["dimensions"], req["measures"], fields)
+            details = []
+            rows = _compute_semi_additive(raw_rows, req["dimensions"], req["measures"], fields, periods, details)
+        except _PeriodBounds as exc:
+            step("Q8 semi-additive", "refused", str(exc), s["sql_object"], "period bounds")
+            return stop("refused: invalid period bounds")
         except _BadAnchorDate as exc:
             step("Q8 semi-additive", "refused", str(exc), s["sql_object"], "recorded period_anchor dates")
             return stop("refused: invalid period_anchor date")
         except (ValueError, ArithmeticError) as exc:
             step("Q8 semi-additive", "refused", "non-numeric source value in semi-additive sum: %s" % exc, s["sql_object"], "numeric values")
             return stop("refused: non-numeric value")
-        step("Q8 semi-additive", "pass", ", ".join("%s (%s on %s)" % (m, fields[m]["period_rule"], fields[m]["period_anchor"]) for m in semi_measures),
-             s["sql_object"], "sums across dimensions, picks within time")
+        step("Q8 semi-additive", "pass", ", ".join([
+             "%s (%s %s on %s)" % (m, fields[m]["period_rule"], fields[m]["aggregation"], fields[m]["period_anchor"])
+             for m in semi_measures] + details),
+             s["sql_object"], "aggregate per day, then apply the period rule")
     elif loc_measures:
         from decimal import InvalidOperation
         try:

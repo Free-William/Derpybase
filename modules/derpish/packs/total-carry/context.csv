@@ -1,0 +1,3 @@
+scope,key,kind,value,source
+business/total carry,min whole,number,-9223372036854775807,B35 total range (whole number field lower bound)
+business/total carry,max whole,number,9223372036854775807,B35 total range (whole number field upper bound)

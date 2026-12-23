@@ -44,3 +44,95 @@ checked score order,business/reporting,1,split,set aside,rows|missing score fiel
 checked score order,business/reporting,2,absent,field,"split|""set aside"""
 checked score order,business/reporting,3,ready,field,"split|""rest"""
 checked score order,business/reporting,4,ordered,score order,ready
+site name,business/reporting,1,answer,field,"row|""site"""
+sample size,business/reporting,1,answer,whole number field,"row|""n"""
+sample total,business/reporting,1,size,sample size,row
+sample total,business/reporting,2,mean,whole number field,"row|""mean"""
+sample total,business/reporting,3,answer,times,size|mean
+pooled mean,business/reporting,1,sizes,each,pile|sample size
+pooled mean,business/reporting,2,least,smallest of,sizes
+pooled mean,business/reporting,3,good,at least,least|0
+pooled mean,business/reporting,4,bad,not,good
+pooled mean,business/reporting,5,totals,each,pile|sample total
+pooled mean,business/reporting,6,amount,add up,totals
+pooled mean,business/reporting,7,size,add up,sizes
+pooled mean,business/reporting,8,rate,out of,amount|size
+pooled mean,business/reporting,9,answer,held when,"bad|rate|""negative sample size"""
+site pooled means,business/reporting,1,sites,group,rows|site name
+site pooled means,business/reporting,2,answer,each pile,sites|pooled mean
+site approximate means,business/reporting,1,sites,group,rows|site name
+site approximate means,business/reporting,2,totals,add up each,sites|sample total
+site approximate means,business/reporting,3,sizes,add up each,sites|sample size
+site approximate means,business/reporting,4,answer,divide each,totals|sizes
+checked period,business/reporting,1,answer,text field,"line|""period"""
+tagged period,business/reporting,1,raw,checked period,line
+tagged period,business/reporting,2,blank,is empty,raw
+tagged period,business/reporting,3,answer,either,"blank|""""|raw"
+checked person,business/reporting,1,answer,text field,"line|""person"""
+tagged person,business/reporting,1,raw,checked person,line
+tagged person,business/reporting,2,blank,is empty,raw
+tagged person,business/reporting,3,answer,either,"blank|""""|raw"
+has key,business/reporting,1,blank,is empty,key
+has key,business/reporting,2,answer,not,blank
+before line,business/reporting,1,when,checked period,line
+before line,business/reporting,2,answer,is,"when|""before"""
+now line,business/reporting,1,when,checked period,line
+now line,business/reporting,2,answer,is,"when|""now"""
+checked periods ready,business/reporting,1,tags,each,lines|tagged period
+checked periods ready,business/reporting,2,total,count,tags
+checked periods ready,business/reporting,3,has,at least,total|1
+checked periods ready,business/reporting,4,first,smallest of,tags
+checked periods ready,business/reporting,5,probe,either,"has|first|"""""
+checked periods ready,business/reporting,6,answer,is,probe|probe
+checked people,business/reporting,1,tags,each,found|tagged person
+checked people,business/reporting,2,total,count,tags
+checked people,business/reporting,3,has,at least,total|1
+checked people,business/reporting,4,first,smallest of,tags
+checked people,business/reporting,5,probe,either,"has|first|"""""
+checked people,business/reporting,6,clean,is,probe|probe
+checked people,business/reporting,7,keys,keep,tags|has key
+checked people,business/reporting,8,unique,without repeats,keys
+checked people,business/reporting,9,answer,either,clean|unique|unique
+checked before people,business/reporting,1,periods,checked periods ready,lines
+checked before people,business/reporting,2,found,keep,lines|before line
+checked before people,business/reporting,3,people,checked people,found
+checked before people,business/reporting,4,answer,either,periods|people|people
+checked now people,business/reporting,1,periods,checked periods ready,lines
+checked now people,business/reporting,2,found,keep,lines|now line
+checked now people,business/reporting,3,people,checked people,found
+checked now people,business/reporting,4,answer,either,periods|people|people
+checked people in both,business/reporting,1,before,checked before people,lines
+checked people in both,business/reporting,2,now,checked now people,lines
+checked people in both,business/reporting,3,before ok,is,before|before
+checked people in both,business/reporting,4,now ok,is,now|now
+checked people in both,business/reporting,5,ready,both,before ok|now ok
+checked people in both,business/reporting,6,gone,not in,before|now
+checked people in both,business/reporting,7,back,not in,before|gone
+checked people in both,business/reporting,8,total,count,back
+checked people in both,business/reporting,9,answer,either,ready|total|0
+checked people only before,business/reporting,1,before,checked before people,lines
+checked people only before,business/reporting,2,now,checked now people,lines
+checked people only before,business/reporting,3,before ok,is,before|before
+checked people only before,business/reporting,4,now ok,is,now|now
+checked people only before,business/reporting,5,ready,both,before ok|now ok
+checked people only before,business/reporting,6,gone,not in,before|now
+checked people only before,business/reporting,7,total,count,gone
+checked people only before,business/reporting,8,answer,either,ready|total|0
+checked people only now,business/reporting,1,before,checked before people,lines
+checked people only now,business/reporting,2,now,checked now people,lines
+checked people only now,business/reporting,3,before ok,is,before|before
+checked people only now,business/reporting,4,now ok,is,now|now
+checked people only now,business/reporting,5,ready,both,before ok|now ok
+checked people only now,business/reporting,6,added,not in,now|before
+checked people only now,business/reporting,7,total,count,added
+checked people only now,business/reporting,8,answer,either,ready|total|0
+checked retention by subtraction,business/reporting,1,before,checked before people,lines
+checked retention by subtraction,business/reporting,2,now,checked now people,lines
+checked retention by subtraction,business/reporting,3,before ok,is,before|before
+checked retention by subtraction,business/reporting,4,now ok,is,now|now
+checked retention by subtraction,business/reporting,5,ready,both,before ok|now ok
+checked retention by subtraction,business/reporting,6,gone,not in,before|now
+checked retention by subtraction,business/reporting,7,total,count,before
+checked retention by subtraction,business/reporting,8,lost,count,gone
+checked retention by subtraction,business/reporting,9,left,minus,total|lost
+checked retention by subtraction,business/reporting,10,answer,either,ready|left|0

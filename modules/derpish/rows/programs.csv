@@ -43,6 +43,13 @@ main route,music/groovy,channel,answer,the main route of {1},"One row: from the 
 sent to room,music/groovy,channel,answer,whether {1} is sent to the room,Yes for the kinds that should ring in the room.,"modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted)"
 room send,music/groovy,channel,answer,the room send of {1},"One row: from the channel, to the room, kind send, a little of it.","modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted)"
 drums as one thing,music/groovy,channels,answer,"the routes that make the drums one thing, for {1}","Every channel's main route, then a room send for each one that rings in the room.","modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted)"
+note time,music/groovy,line,answer,the start time of {1},The start time of a note.,B35 Groovy peak voices (Codex on DERPY)
+voice on,music/groovy,line,answer,whether {1} has started,Whether a note has started by this time.,B35 Groovy peak voices (Codex on DERPY)
+voice off,music/groovy,line,answer,whether {1} has ended,"Whether a note has ended by this time: a note ends before another starts at the same time.",B35 Groovy peak voices (Codex on DERPY)
+voice sounding,music/groovy,line,answer,whether {1} is live,"Whether a note is live at this time: started and not yet ended, so a note ending at this time is off.",B35 Groovy peak voices (Codex on DERPY)
+live count,music/groovy,time,answer,how many notes are live at {1},How many notes are sounding at this time.,B35 Groovy peak voices (Codex on DERPY)
+voice number,music/groovy,value,answer,the voice number {1},The voice count as a number for ordering loads.,B35 Groovy peak voices (Codex on DERPY)
+most live,music/groovy,notes,answer,the most voices live at one time for {1},"How many voices a list of notes needs at its highest: zero when there are no notes, and a note ends before another starts at the same time.",B35 Groovy peak voices (Codex on DERPY)
 folder for,door,file,answer,the folder for {1},"Pictures go to Photos, papers go to Paperwork, and anything else stays where it is.",modules/door/rows/sort_rules.csv
 adds up,healthcare/east calder/claim lines,line,answer,whether the money of {1} adds up,Lantern's check: the money spread over the months adds back up to exactly what was paid.,R-ALLOC-DAY; Will 2026-12-16 (expansions: a wrong-number spotter for Lantern)
 end both ways,healthcare/heronwood/eligibility,it,answer,the end of {1} read both ways,"Mend's question: the day written down, and the last day covered, side by side, so a person can say which they meant.",R-ENDDATE-HW; Will 2026-12-16 (expansions: did-you-mean for Mend)

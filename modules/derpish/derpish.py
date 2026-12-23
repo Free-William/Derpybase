@@ -759,6 +759,116 @@ def whole_field(x, name):
     return v
 
 
+def day_field(x, name, form):
+    """A field that must be a calendar day (B35 circulation, Codex on BEAST): blank or absent holds as missing,
+    and an impossible or non-text day holds as cannot judge with field name and value instead of raising."""
+    if isinstance(x, Held):
+        return x
+    if isinstance(form, Held):
+        return form
+    if not isinstance(x, dict) or name not in x or x[name] is None or (isinstance(x[name], str) and not x[name].strip()):
+        return Held("%s is blank" % name, "missing")
+    v = x[name]
+    if isinstance(v, dt.date) and not isinstance(v, dt.datetime):
+        return v
+    if not isinstance(v, str):
+        return Held("%s %r is not a day written %s" % (name, v, form), "cannot judge")
+    try:
+        return read_date(v, form)
+    except ValueError:
+        return Held("%s %r is not a day written %s" % (name, v, form), "cannot judge")
+
+
+def text_field(x, name):
+    """A field that must be text (B35 sparse retention, Codex on BEAST): an absent field holds as missing,
+    plain null stays None so recipes keep null and blank exclusion explicit, exact text (including whitespace or
+    '0') passes through unchanged, and any non-text value (0, 1, yes/no, 1.5, bytes, containers) holds with field
+    name and value before aggregation."""
+    if isinstance(x, Held):
+        return x
+    if isinstance(name, Held):
+        return name
+    if not isinstance(x, dict) or name not in x:
+        return Held("%s is missing" % name, "missing")
+    v = x[name]
+    if isinstance(v, Held):
+        return v
+    if v is None:
+        return None
+    if not isinstance(v, str):
+        return Held("%s %r is not text" % (name, v), "cannot judge")
+    return v
+
+
+def is_empty(t):
+    """Whether text is blank or missing: None and whitespace-only text are empty, a Held value travels
+    (matching rows/lowering.csv C53), and non-text inputs (0, 1, yes/no, ...) hold consistently with their value
+    instead of silently dropping 0 while raising AttributeError on 1 (B35 sparse retention, Codex on BEAST)."""
+    if isinstance(t, Held):
+        return t
+    if t is None:
+        return True
+    if not isinstance(t, str):
+        return Held("%r is not text" % (t,), "cannot judge")
+    return not t.strip()
+
+
+def line_up(xss):
+    """Ordered concatenation of lists (B35 batches, Codex on DERPY): keeps page order, row order, duplicates,
+    unhashable rows, and empty pages while put_together keeps its set semantics; a held or missing list travels."""
+    if isinstance(xss, Held):
+        return xss
+    if xss is None:
+        return Held("no lists to line up", "missing")
+    out = []
+    for xs in xss:
+        if isinstance(xs, Held):
+            return xs
+        if xs is None:
+            return Held("a missing list in line up", "missing")
+        out.extend(xs)
+    return out
+
+
+def running_total(xs):
+    """Cumulative sum of a list of numbers, starting from zero (B35 running balances & overdrafts).
+    Empty input returns []. A Held, missing (None), non-numeric, or non-finite item holds from that step onward,
+    preserving the first hold's note and kind so downstream minima, closing balances, and scans never drop a hold."""
+    if isinstance(xs, Held):
+        return xs
+    if xs is None:
+        return Held("nothing to take the running total of", "missing")
+    out, acc, held = [], 0, None
+    for x in xs:
+        if held is not None:
+            out.append(held)
+            continue
+        if isinstance(x, Held):
+            held = x
+            out.append(held)
+        elif x is None:
+            held = Held("a missing value in running total", "missing")
+            out.append(held)
+        elif isinstance(x, bool) or not isinstance(x, (int, float, decimal.Decimal, fractions.Fraction)):
+            held = Held("%r is not a number" % (x,), "cannot judge")
+            out.append(held)
+        elif (isinstance(x, float) and (x != x or x == float("inf") or x == float("-inf"))) or (
+            isinstance(x, decimal.Decimal) and not x.is_finite()
+        ):
+            held = Held("%r is not a finite number" % (x,), "cannot judge")
+            out.append(held)
+        else:
+            acc = acc + x
+            if (isinstance(acc, float) and (acc != acc or acc == float("inf") or acc == float("-inf"))) or (
+                isinstance(acc, decimal.Decimal) and not acc.is_finite()
+            ):
+                held = Held("running total outside finite range", "cannot judge")
+                out.append(held)
+            else:
+                out.append(acc)
+    return out
+
+
 def _groups(xs, key):
     out = {}
     for x in xs:
@@ -791,6 +901,8 @@ def _sort(xs):
 OPS = {
     "field": lambda r, x, n: _field(x, n),
     "whole_field": lambda r, x, n: whole_field(x, n),
+    "day_field": lambda r, x, n, f: day_field(x, n, f),
+    "text_field": lambda r, x, n: text_field(x, n),
     "read_date": lambda r, t, f: read_date(t, f),
     "read_cents": lambda r, t: read_cents(t),
     "day_before": lambda r, d: day_before(d),
@@ -805,6 +917,8 @@ OPS = {
     "each": lambda r, xs, p: [r.one(p, x) for x in xs],
     "keep": lambda r, xs, p: [x for x in xs if r.one(p, x)],
     "put_together": lambda r, xss: _sort([x for xs in xss for x in xs]),
+    "line_up": lambda r, xss: line_up(xss),
+    "running_total": lambda r, xs: running_total(xs),
     "once": lambda r, xs: _sort(xs),
     "count": lambda r, xs: len(xs),
     "group": lambda r, xs, p: _groups(xs, lambda x: r.one(p, x)),
@@ -898,7 +1012,7 @@ OPS = {
     "unsure_as": lambda r, kind, note: unsure_as(kind, note),
     "your_way": lambda r, intent, x: your_way(intent, x),
     "is_one_of": lambda r, x, xs: x if isinstance(x, Held) else xs if isinstance(xs, Held) else x in xs,
-    "is_empty": lambda r, t: not (t or "").strip(),
+    "is_empty": lambda r, t: is_empty(t),
     "is_same": lambda r, a, b: a if isinstance(a, Held) else b if isinstance(b, Held) else a == b,   # a hold travels; plain missing is a value (missing is missing)
     "not_": lambda r, a: a if isinstance(a, Held) else not a,   # a held answer travels; plain missing still counts as no
     "always": lambda r, x: True,

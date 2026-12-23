@@ -391,6 +391,8 @@ def read_xlsx(path):
         if not header or all(h is None for h in header):
             continue
         names = [str(h) if h is not None else "column_%d" % (i + 1) for i, h in enumerate(header)]
+        if len(set(names)) != len(names):
+            raise IORefused("%s!%s repeats a column name in its header: %s" % (path, ws.title, names))
         raw = [r for r in it if any(v is not None for v in r)]
         declared = {}
         for i, n in enumerate(names):
@@ -521,32 +523,44 @@ def _with_extras(cols, data):
 
 def read_singer(path):
     """The Singer spec (github.com/singer-io/getting-started): SCHEMA before RECORDs, key_properties for keys."""
-    schemas, rows, order = {}, {}, []
+    schemas, schema_lines, rows, order = {}, {}, {}, []
     paths = {}
     for line, m in _messages(path):
         t = m.get("type")
         if t == "SCHEMA":
-            schemas[m["stream"]] = m
-            if m["stream"] not in order:
-                order.append(m["stream"])
+            s = m["stream"]
+            where = "%s line %d stream %r" % (path or "stdin", line, s)
+            props = _flat_props(m["schema"].get("properties", {}), where=where,
+                                _seen=paths.setdefault(s, {}))
+            # A Stream has one column set and key. Never reinterpret prior rows.
+            fields = {n: (json_schema_type(p), p.get("description")) for n, p in props.items()}
+            declaration = fields, m.get("key_properties") or []
+            if s in schemas and schemas[s] != declaration:
+                raise IORefused("%s changes SCHEMA within a stream (first declared at line %d); split the input by schema"
+                                % (where, schema_lines[s]))
+            if s not in schemas:
+                schemas[s] = declaration
+                schema_lines[s] = line
+                order.append(s)
         elif t == "RECORD":
             s = m.get("stream")
             if s not in schemas:
                 raise IORefused("%s line %d: RECORD for %r before its SCHEMA (the Singer spec requires one)" % (path or "stdin", line, s))
             rows.setdefault(s, []).append(_flat(m["record"], "%s line %d" % (path or "stdin", line), _seen=paths.setdefault(s, {})))
-        elif t in ("STATE", "ACTIVATE_VERSION", "BATCH"):
+        elif t == "BATCH":
+            raise IORefused("%s line %d: Singer BATCH for %r is unsupported. Request inline RECORD messages."
+                            % (path or "stdin", line, m.get("stream")))
+        elif t in ("STATE", "ACTIVATE_VERSION"):
             continue
         else:
             raise IORefused("%s line %d: %r isn't a Singer message type" % (path or "stdin", line, t))
     out = []
     for s in order:
-        sch = schemas[s]
-        props = _flat_props(sch["schema"].get("properties", {}), where="%s stream %r" % (path or "stdin", s),
-                            _seen=paths.get(s))
-        cols = [{"name": n, "type": json_schema_type(p), "comment": p.get("description")} for n, p in props.items()]
+        fields, key = schemas[s]
+        cols = [{"name": n, "type": typ, "comment": note} for n, (typ, note) in fields.items()]
         cols = _with_extras(cols, rows.get(s, []))
         data = [{c["name"]: _proto_cell(r.get(c["name"]), c["type"]) for c in cols} for r in rows.get(s, [])]
-        out.append(Stream(s, cols, data, key=sch.get("key_properties") or [], source="singer:%s" % (os.path.basename(path) or "stdin")))
+        out.append(Stream(s, cols, data, key=key, source="singer:%s" % (os.path.basename(path) or "stdin")))
     if not out:
         raise IORefused("%s has no SCHEMA message" % (path or "stdin"))
     return out

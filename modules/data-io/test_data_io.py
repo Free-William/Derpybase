@@ -164,6 +164,34 @@ class Readers(Base):
         p = self.csv_source("n\n1\n2\nthree\n", "mixed.csv")
         self.assertEqual(readers.read_csv(p).columns[0]["type"], "string")
 
+    def test_xlsx_effective_header_names(self):
+        path = os.path.join(self.tmp, "audit.xlsx")
+        open(path, "wb").close()
+        sheet = mock.Mock(title="Audit")
+        lib = mock.Mock()
+        lib.load_workbook.return_value.worksheets = [sheet]
+        cases = (
+            (("id", "id"), None),
+            ((1, "1"), None),
+            (("column_2", None), None),
+            ((None, "column_1"), None),
+            (("", ""), None),
+            (("id", None), [{"id": "left", "column_2": "right"}]),
+            (("id", "other"), [{"id": "left", "other": "right"}]),
+        )
+        with mock.patch.dict(sys.modules, {"openpyxl": lib}):
+            for header, expected in cases:
+                def iter_rows(values_only=False, _hdr=header, **kwargs):
+                    return iter([_hdr, ("left", "right")]) if values_only else iter([()])
+                sheet.iter_rows.side_effect = iter_rows
+                for read in (readers.open_source, readers.open_typed):
+                    with self.subTest(header=header, reader=read.__name__):
+                        if expected is not None:
+                            self.assertEqual(read(path)[1][0].rows, expected)
+                        else:
+                            with self.assertRaisesRegex(ioc.IORefused, "Audit repeats a column name"):
+                                read(path)
+
     def test_csv_known_bad(self):
         with self.assertRaises(ioc.IORefused):
             readers.read_csv(self.csv_source("a,a\n1,2\n", "dup.csv"))
@@ -179,6 +207,82 @@ class Readers(Base):
         p = write(os.path.join(self.tmp, "b.jsonl"), '{"id": 1, "tags": ["a", "b"]}\n')
         with self.assertRaises(ioc.IORefused):
             readers.read_jsonl(p)
+
+    def test_singer_refuses_batches_even_alongside_inline_records(self):
+        schema = dict(type="SCHEMA", stream="orders", schema={"properties": {"id": {"type": "integer"}}},
+                      key_properties=["id"])
+        record = dict(type="RECORD", stream="orders", record={"id": 1})
+        batch = dict(type="BATCH", stream="orders", encoding={"format": "jsonl", "compression": "gzip"},
+                     manifest=["file:///fiction/orders.jsonl.gz"])
+        for messages in ([batch], [schema, batch], [schema, record, batch], [schema, batch, record]):
+            with self.subTest(messages=messages):
+                path = write(os.path.join(self.tmp, "batch.jsonl"), "".join(json.dumps(m) + "\n" for m in messages))
+                with self.assertRaisesRegex(ioc.IORefused, "line %d: Singer BATCH.*orders.*RECORD" %
+                                            (messages.index(batch) + 1)):
+                    readers.read_singer(path)
+
+    def test_singer_schema_changes_within_stream(self):
+        def schema(props, keys=(), s="orders", extra=None):
+            sch = {"type": "object", "properties": props}
+            if extra:
+                sch.update(extra)
+            return {"type": "SCHEMA", "stream": s, "schema": sch, "key_properties": list(keys)}
+
+        def rec(s="orders", **values):
+            return {"type": "RECORD", "stream": s, "record": values}
+
+        txt = {"type": "string"}
+        num = {"type": "integer"}
+        a = schema({"id": txt, "sku": txt}, ["id"])
+        b = schema({"id": num, "sku": txt}, ["id"])
+        r = rec(id="0012", sku="A")
+        flat = schema({"site__id": txt})
+        nested = schema({"site": {"type": "object", "properties": {"id": txt}}})
+        one = [("orders", ["id"], [r["record"]])]
+        path = os.path.join(self.tmp, "singer_schema.jsonl")
+
+        accepted = (
+            ("single", [a, r], one),
+            ("repeat", [a, r, a, r], [("orders", ["id"], [r["record"], r["record"]])]),
+            ("reordered", [a, r, schema({"sku": txt, "id": txt}, ["id"])], one),
+            ("numeric_constraint_repeat", [
+                schema({"id": txt, "sku": txt}, ["id"], extra={"multipleOf": 0.1}), r,
+                schema({"id": txt, "sku": txt}, ["id"], extra={"multipleOf": 0.1}),
+            ], one),
+            ("independent", [a, r, schema({"id": num}, s="other"), rec("other", id=3)],
+             one + [("other", [], [{"id": 3}])]),
+            ("nested_repeat", [nested, rec(site={"id": "W"}), nested],
+             [("orders", [], [{"site__id": "W"}])]),
+        )
+        for label, msgs, expected in accepted:
+            with self.subTest(label=label):
+                write(path, "".join(json.dumps(m) + "\n" for m in msgs))
+                _u, ss, holds = readers.open_typed("singer:" + path)
+                self.assertEqual(holds, [])
+                self.assertEqual([(s.name, s.key, s.rows) for s in ss], expected)
+
+        refused = (
+            ("leading_zeros", [a, r, b], "line 3 stream 'orders' changes SCHEMA.*first declared at line 1"),
+            ("integer_to_text", [b, rec(id=12, sku="A"), a], "line 3 stream 'orders' changes SCHEMA.*first declared at line 1"),
+            ("replace_key", [a, r, dict(a, key_properties=["sku"])], "changes SCHEMA.*first declared at line 1"),
+            ("drop_key", [a, r, dict(a, key_properties=[])], "changes SCHEMA.*first declared at line 1"),
+            ("reorder_key", [dict(a, key_properties=["id", "sku"]), r, dict(a, key_properties=["sku", "id"])],
+             "changes SCHEMA.*first declared at line 1"),
+            ("change_meaning", [a, r, schema({"id": txt, "sku": dict(txt, description="price")}, ["id"])],
+             "changes SCHEMA.*first declared at line 1"),
+            ("drop_field", [a, r, schema({"id": txt}, ["id"])], "changes SCHEMA.*first declared at line 1"),
+            ("add_field", [a, rec(id="0012", sku="A", qty="007"), schema({"id": txt, "sku": txt, "qty": num}, ["id"])],
+             "changes SCHEMA.*first declared at line 1"),
+            ("flat_then_nested", [flat, nested, rec(site={"id": "W"})], "flattened schema column 'site__id' collides"),
+            ("nested_then_flat", [nested, flat, rec(site__id="W")], "flattened schema column 'site__id' collides"),
+            ("interleaved", [a, r, schema({"id": txt}, s="other"), b],
+             "line 4 stream 'orders' changes SCHEMA.*first declared at line 1"),
+        )
+        for label, msgs, pattern in refused:
+            with self.subTest(label=label):
+                write(path, "".join(json.dumps(m) + "\n" for m in msgs))
+                with self.assertRaisesRegex(ioc.IORefused, pattern):
+                    readers.open_typed("singer:" + path)
 
     def test_singer_known_bad_and_exact_decimals(self):
         bad = write(os.path.join(self.tmp, "bad.singer.jsonl"), '{"type": "RECORD", "stream": "s", "record": {"a": 1}}\n')

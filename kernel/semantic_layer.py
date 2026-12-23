@@ -399,7 +399,7 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
     conn.execute("DROP TABLE IF EXISTS sr_" + name)
     conn.execute("CREATE TABLE sr_%s (%s, m_cents INTEGER)" % (name, ", ".join('"%s"' % d for d in dims)))
     conn.executemany("INSERT INTO sr_%s VALUES (%s)" % (name, ",".join("?" * (len(dims) + 1))),
-                     [tuple(r[d] for d in dims) + (int(round(r[measure] * 100)),) for r in res["rows"]])
+                     [tuple(_dimension_key(r[d]) for d in dims) + (int(round(r[measure] * 100)),) for r in res["rows"]])
     return rev
 
 
@@ -670,16 +670,26 @@ def _dimension_label(value):
     return value
 
 
+def _dimension_key(label):
+    """Restore the SQLite grouping key from a public label, including for materialized rollups."""
+    if label in _DIM_STATES:
+        return bytes([_DIM_STATES.index(label) + 1])
+    if isinstance(label, str) and label.startswith("\\") and (label[1:] in _DIM_STATES or label[1:].startswith("\\")):
+        return label[1:]
+    return label
+
+
 def _predicate(column, i, spec, args):
     op, values, numeric = spec
     params = []
     for j, value in enumerate(values):
         key = "f%d_%d" % (i, j)
-        state = value in _DIM_STATES
-        if isinstance(value, str) and value.startswith("\\") and (value[1:] in _DIM_STATES or value[1:].startswith("\\")):
-            value = value[1:]
-        args[key] = value
-        params.append("X'%02x'" % (_DIM_STATES.index(value) + 1) if state else ":" + key)
+        value = _dimension_key(value)
+        if isinstance(value, bytes):
+            params.append("X'%s'" % value.hex())
+        else:
+            args[key] = value
+            params.append(":" + key)
     if numeric or op not in ("=", "in"):
         # Display labels have no calendar position and must never cast to zero.
         operand = "CAST(%s AS NUMERIC)" % column if numeric else column
@@ -1605,8 +1615,8 @@ def _compile(conn, s, req, fields, joins, known_at):
     dims, meas = req["dimensions"], req["measures"]
     if s["form"] == "rollup":
         sel = ['"%s" AS "%s"' % (d, d) for d in dims] + ['SUM(m_cents) AS "%s"' % meas[0]]
-        where = ['"%s" = :f%d' % (f, i) for i, f in enumerate(req["filters"])]
-        args.update({"f%d" % i: v for i, v in enumerate(req["filters"].values())})
+        where = [_predicate('"%s"' % f, i, req["_predicates"][i], args)
+                 for i, f in enumerate(req["filters"])]
         sql = "SELECT %s FROM %s%s%s ORDER BY %s" % (", ".join(sel), s["sql_object"], " WHERE " + " AND ".join(where) if where else "",
                                                     " GROUP BY " + ", ".join('"%s"' % d for d in dims) if dims else "",
                                                     ", ".join('"%s"' % d for d in dims) or "1")

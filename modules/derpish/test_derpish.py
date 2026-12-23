@@ -2668,7 +2668,7 @@ def t_b34_sql_held_predicates():
             for st in L.steps.get((pr["program"], pr["scope"]), []):
                 w = st["word"]
                 args = st["args"].split("|") if st["args"] else []
-                if ((w in ("field", "whole number field") and len(args) == 2)
+                if ((w in ("field", "whole number field", "text field") and len(args) == 2)
                         or (w == "day field" and len(args) == 3)) and args[0] == pr["takes"]:
                     a = args[1]
                     cols.add(a[1:-1] if lang.arg_kind(a) == "text" else str(lang.ctx_value(L.ctx(a[1:], sc))))

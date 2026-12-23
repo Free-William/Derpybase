@@ -547,12 +547,233 @@ def test_bi_pooled_mean():
     print("ok  bi pack exact pooled mean passed all 145 cases + cutoff check in 3 engines")
 
 
+def test_text_field_and_is_empty_4way():
+    lang = d.Language()
+    sc = "tables"
+
+    def add(name, steps):
+        lang.programs[(name, sc)] = dict(
+            program=name, scope=sc, takes="row", gives="answer",
+            says="%s {1}" % name, about="test %s" % name, source="B35",
+        )
+        lang.steps[(name, sc)] = [
+            dict(program=name, scope=sc, step=str(i + 1), name=n, word=w, args=a)
+            for i, (n, w, a) in enumerate(steps)
+        ]
+
+    add("read person text", [("answer", "text field", 'row|"person"')])
+    add("person blank checked", [("p", "text field", 'row|"person"'), ("answer", "is empty", "p")])
+    add("person blank raw", [("p", "field", 'row|"person"'), ("answer", "is empty", "p")])
+    add("person tagged", [("p", "text field", 'row|"person"'), ("b", "is empty", "p"), ("answer", "either", 'b|""|p')])
+    add("person not blank", [("p", "text field", 'row|"person"'), ("b", "is empty", "p"), ("answer", "not", "b")])
+    add("month is empty", [("m", "field", 'row|"d"'), ("mo", "month of", "m"), ("answer", "is empty", "mo")])
+
+    vals = [
+        None, "", " ", "\t", "\u00a0", "\u2003\u3000", " A ", "a", "0", "01", "1",
+        "\x00", "a\x00b", 0, 1, 1.5, b"0",
+    ]
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE visits (person)")
+    con.executemany("INSERT INTO visits VALUES (?)", [(v,) for v in vals])
+
+    for prog in ("read person text", "person blank checked", "person blank raw", "person tagged", "person not blank"):
+        fns = engines(lang, prog, sc, "row")
+        sql = cp.to_sql(lang, prog, sc, "visits")
+        cur = con.execute(sql + " ORDER BY rowid")
+        srows = cur.fetchall()
+        has_reason = any(col[0] == "hold_reason" for col in cur.description)
+        assert len(srows) == len(vals), (prog, len(srows))
+        for v, srow in zip(vals, srows):
+            row = {"person": v}
+            ri, rl, re_ = [fn(row) for fn in fns]
+            assert ri == rl and norm(ri) == norm(re_), (prog, v, ri, rl, re_)
+            sa = srow[0]
+            sr = srow[1] if has_reason else None
+            if isinstance(ri, d.Held):
+                assert sa is None and sr, (prog, v, ri, sa, sr)
+                if not isinstance(v, bytes):
+                    assert sr == ri.note, (prog, v, ri.note, sr)
+            elif ri is None:
+                assert sa is None and sr is None, (prog, v, ri, sa, sr)
+            elif isinstance(ri, bool):
+                assert sa == int(ri) and sr is None, (prog, v, ri, sa, sr)
+            else:
+                assert sa == ri and sr is None, (prog, v, ri, sa, sr)
+
+    # Specifically assert 0 and 1 hold identically (neither silently drops nor raises AttributeError)
+    for prog, prefix in (("read person text", "person "), ("person blank checked", "person "), ("person blank raw", "")):
+        fns = engines(lang, prog, sc, "row")
+        for bad_num in (0, 1, False, True, 1.5):
+            want = d.Held("%s%r is not text" % (prefix, bad_num), "cannot judge")
+            for i, fn in enumerate(fns):
+                assert norm(fn({"person": bad_num})) == norm(want), (prog, i, bad_num, fn({"person": bad_num}))
+
+    # Absent field, non-dict row, Held row, Held field value, Held field name
+    tf_fns = engines(lang, "read person text", sc, "row")
+    for fn in tf_fns:
+        assert norm(fn({})) == norm(d.Held("person is missing", "missing"))
+        assert norm(fn(None)) == norm(d.Held("person is missing", "missing"))
+        assert norm(fn(d.Held("row bad", "missing"))) == norm(d.Held("row bad", "missing"))
+        assert norm(fn({"person": d.Held("cell bad", "cannot judge")})) == norm(d.Held("cell bad", "cannot judge"))
+    assert d.text_field({"person": "A"}, d.Held("name bad", "missing")) == d.Held("name bad", "missing")
+
+    # Held propagation through is empty (matches rows/lowering.csv C53) across all 4 engines
+    con.execute("CREATE TABLE days (d)")
+    con.executemany("INSERT INTO days VALUES (?)", [(None,), ("2024-02-04",)])
+    m_fns = engines(lang, "month is empty", sc, "row")
+    m_sql = con.execute(cp.to_sql(lang, "month is empty", sc, "days") + " ORDER BY rowid").fetchall()
+    for fn in m_fns:
+        assert norm(fn({"d": None})) == norm(d.Held("no day to take the month of", "missing"))
+        assert fn({"d": dt.date(2024, 2, 4)}) is False
+    assert m_sql[0][0] is None and m_sql[1][0] == 0, m_sql
+    con.close()
+    print(f"ok  text field & is empty 4-way parity passed across {len(vals)} values, 0/1 consistency, and Held propagation")
+
+
+def test_bi_checked_retention():
+    lang = d.Language(packs=["bi"])
+    sc = "business/reporting"
+    new_progs = (
+        "checked period", "tagged period", "checked person", "tagged person", "has key",
+        "before line", "now line", "checked periods ready", "checked people",
+        "checked before people", "checked now people", "checked people in both",
+        "checked people only before", "checked people only now", "checked retention by subtraction",
+    )
+    for name in new_progs:
+        assert not d.round_trip(lang, name, sc), (name, d.round_trip(lang, name, sc))
+
+    count_names = ("checked people in both", "checked people only before", "checked people only now", "checked retention by subtraction")
+    count_fns = [engines(lang, n, sc, "lines") for n in count_names]
+
+    def run_vec(rows):
+        per_engine = [[f(rows) for f in (fns[i] for fns in count_fns)] for i in range(3)]
+        assert per_engine[0] == per_engine[1], (rows, per_engine[0], per_engine[1])
+        assert norm(per_engine[0]) == norm(per_engine[2]), (rows, per_engine[0], per_engine[2])
+        return per_engine[0]
+
+    # 1. All 19 sparse probes from 2026-12-23-b35-sparse-codex-beast plus extra nontext/missing probes
+    base = [{"person": "A", "period": "before"}, {"person": "A", "period": "now"}]
+    for blank_val in (None, "", " ", "\t", "\u00a0"):
+        assert run_vec(base + [{"person": blank_val, "period": "now"}]) == [1, 0, 0, 1], blank_val
+    for distinct_val in (" A ", "a", "01", "1"):
+        assert run_vec(base + [{"person": distinct_val, "period": "now"}]) == [1, 0, 1, 1], distinct_val
+    assert run_vec([{"person": "0", "period": "before"}, {"person": "0", "period": "now"}]) == [1, 0, 0, 1]
+    assert run_vec([]) == [0, 0, 0, 0]
+    assert run_vec(base + [{"period": "older"}]) == [1, 0, 0, 1]
+    assert run_vec(base + [{"person": "B", "period": None}]) == [1, 0, 0, 1]
+
+    # Numeric 0, numeric 1, bools, floats, containers, missing fields ALL hold consistently with field name & reason
+    hold_cases = [
+        (base + [{"person": 0, "period": "now"}], d.Held("person 0 is not text", "cannot judge")),
+        (base + [{"person": 1, "period": "now"}], d.Held("person 1 is not text", "cannot judge")),
+        ([{"person": 0, "period": "before"}, {"person": 0, "period": "now"}], d.Held("person 0 is not text", "cannot judge")),
+        ([{"person": 1, "period": "before"}, {"person": 1, "period": "now"}], d.Held("person 1 is not text", "cannot judge")),
+        (base + [{"person": False, "period": "before"}], d.Held("person False is not text", "cannot judge")),
+        (base + [{"person": True, "period": "now"}], d.Held("person True is not text", "cannot judge")),
+        (base + [{"person": 1.5, "period": "now"}], d.Held("person 1.5 is not text", "cannot judge")),
+        (base + [{}], d.Held("period is missing", "missing")),
+        (base + [{"period": "before"}], d.Held("person is missing", "missing")),
+        (base + [{"period": "now"}], d.Held("person is missing", "missing")),
+        (base + [{"person": "B"}], d.Held("period is missing", "missing")),
+        (base + [{"person": "B", "period": 0}], d.Held("period 0 is not text", "cannot judge")),
+        (base + [{"person": "B", "period": 1}], d.Held("period 1 is not text", "cannot judge")),
+        (base + [d.Held("corrupt row", "missing")], d.Held("corrupt row", "missing")),
+    ]
+    for rows, want_hold in hold_cases:
+        got = run_vec(rows)
+        assert got == [want_hold] * 4, (rows, got, want_hold)
+
+    # 2. Full 2,916 retention matrix (11,664 comparisons) matching independent SQLite INTERSECT / EXCEPT queries
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE visits (person TEXT, period TEXT)")
+    noise = [
+        {"person": None, "period": "before"},
+        {"person": "", "period": "now"},
+        {"person": " ", "period": "before"},
+        {"person": "\t", "period": "now"},
+        {"person": "\u00a0", "period": "before"},
+        {"person": "x", "period": "now"},
+        {"person": "A", "period": "older"},
+    ]
+    ws = "char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)"
+    q_before = f"SELECT DISTINCT person FROM visits WHERE period = 'before' AND person IS NOT NULL AND TRIM(person, {ws}) <> ''"
+    q_now = f"SELECT DISTINCT person FROM visits WHERE period = 'now' AND person IS NOT NULL AND TRIM(person, {ws}) <> ''"
+    q_both = f"SELECT COUNT(*) FROM ({q_before} INTERSECT {q_now})"
+    q_only_b = f"SELECT COUNT(*) FROM ({q_before} EXCEPT {q_now})"
+    q_only_n = f"SELECT COUNT(*) FROM ({q_now} EXCEPT {q_before})"
+
+    # Use loaded Python + interpreter on sampled subset + full 2,916 matrix on loaded Python & SQLite
+    loaded_4 = [fns[1] for fns in count_fns]
+    interp_4 = [fns[0] for fns in count_fns]
+    checked_cases = 0
+    for mults in itertools.product(range(3), repeat=6):
+        core = []
+        for idx, pid in enumerate(("01", "1", "X")):
+            core.extend([{"person": pid, "period": "before"}] * mults[2 * idx])
+            core.extend([{"person": pid, "period": "now"}] * mults[2 * idx + 1])
+        for add_noise in (False, True):
+            raw_rows = core + (noise if add_noise else [])
+            for rev in (False, True):
+                rows = list(reversed(raw_rows)) if rev else raw_rows
+                con.execute("DELETE FROM visits")
+                con.executemany("INSERT INTO visits VALUES (?, ?)", [(r["person"], r["period"]) for r in rows])
+                sql_vec = [
+                    con.execute(q_both).fetchone()[0],
+                    con.execute(q_only_b).fetchone()[0],
+                    con.execute(q_only_n).fetchone()[0],
+                ]
+                sql_vec.append(sql_vec[0])
+                got_py = [fn(rows) for fn in loaded_4]
+                assert got_py == sql_vec, (mults, add_noise, rev, got_py, sql_vec)
+                if checked_cases % 9 == 0:
+                    got_i = [fn(rows) for fn in interp_4]
+                    assert got_i == sql_vec, (mults, add_noise, rev, got_i, sql_vec)
+                checked_cases += 1
+    assert checked_cases == 2916, checked_cases
+
+    # 3. SQLite 4-way parity on SQL-compilable per-row retention helpers
+    con.execute("CREATE TABLE raw_visits (person, period)")
+    sample_rows = [
+        {"person": "A", "period": "before"},
+        {"person": "0", "period": "now"},
+        {"person": " A ", "period": "older"},
+        {"person": None, "period": "now"},
+        {"person": " \t\u00a0", "period": "before"},
+        {"person": 0, "period": "now"},
+        {"person": 1, "period": "before"},
+        {"person": "B", "period": 0},
+        {"person": "B", "period": None},
+    ]
+    con.executemany("INSERT INTO raw_visits VALUES (?, ?)", [(r["person"], r["period"]) for r in sample_rows])
+    for pname in ("checked period", "tagged period", "checked person", "tagged person", "before line", "now line"):
+        fns = engines(lang, pname, sc, "line")
+        cur = con.execute(cp.to_sql(lang, pname, sc, "raw_visits") + " ORDER BY rowid")
+        srows = cur.fetchall()
+        has_r = any(col[0] == "hold_reason" for col in cur.description)
+        for row, srow in zip(sample_rows, srows):
+            ri, rl, re_ = [fn(row) for fn in fns]
+            assert ri == rl and norm(ri) == norm(re_), (pname, row, ri, rl, re_)
+            sa, sr = srow[0], (srow[1] if has_r else None)
+            if isinstance(ri, d.Held):
+                assert sa is None and sr == ri.note, (pname, row, ri, sa, sr)
+            elif ri is None:
+                assert sa is None and sr is None, (pname, row, ri, sa, sr)
+            elif isinstance(ri, bool):
+                assert sa == int(ri) and sr is None, (pname, row, ri, sa, sr)
+            else:
+                assert sa == ri and sr is None, (pname, row, ri, sa, sr)
+    con.close()
+    print(f"ok  bi checked retention passed {len(hold_cases)} hold probes, 19 sparse probes, {checked_cases} matrix cases (11,664 SQLite checks), and 6 SQLite row helpers")
+
+
 if __name__ == "__main__":
     test_pack_checks()
     test_line_up_core()
     test_day_field_4way()
+    test_text_field_and_is_empty_4way()
     test_library_circulation()
     test_service_hours()
     test_total_carry_and_batches()
     test_bi_pooled_mean()
+    test_bi_checked_retention()
     print("ALL B35 DERPISH ASKS TESTS PASSED")

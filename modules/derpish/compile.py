@@ -76,7 +76,7 @@ def literal(row, key="", scope=""):
 
 # ---------------------------------------------------------------------------------------------------- Python
 HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
-           dl._both, dl._any_of, dl._held2, dl.whole_field, dl.day_field, dl.line_up, dl._count, dl.numbered_from, dl.from_place]
+           dl._both, dl._any_of, dl._held2, dl.whole_field, dl.day_field, dl.text_field, dl.is_empty, dl.line_up, dl._count, dl.numbered_from, dl.from_place]
 
 
 def _groups_by(xs, key):
@@ -459,7 +459,7 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers):
         return _sql_value(T, tpl, reasons, word, scope, q["gives"], source_column, layers)
     if word not in tpl:
         raise NoSQL("the word %r has no SQL yet (step %r of %s)" % (word, s["name"], program))
-    if tpl[word] in ("@column", "@whole column", "@day column"):
+    if tpl[word] in ("@column", "@whole column", "@day column", "@text column"):
         if args[0] != p["takes"] or dl.arg_kind(args[1]) not in ("text", "ctx"):
             raise NoSQL("%s takes a field of something other than its row" % program)
         col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(T, args[1][1:], scope)))
@@ -469,6 +469,12 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers):
         # quote() drops everything after a text NUL, making distinct rejects look identical.
         shown = (f"(CASE WHEN typeof({c}) = 'text' AND instr({c}, char(0)) > 0 "
                  f"THEN 'text hex ' || hex({c}) ELSE quote({c}) END)")
+        if tpl[word] == "@text column":
+            valid = "(%s IS NULL OR typeof(%s) = 'text')" % (c, c)
+            bad = "(%s IS NOT NULL AND typeof(%s) <> 'text')" % (c, c)
+            h_col = "(CASE WHEN %s THEN 1 END)" % bad
+            reason = "(CASE WHEN %s THEN %s || %s || ' is not text' END)" % (bad, _sql_lit(col + " "), shown)
+            return _layer(layers, "(CASE WHEN %s THEN %s END)" % (valid, c), held_col=h_col, reason=reason)
         if tpl[word] == "@day column":
             if dl.arg_kind(args[2]) not in ("text", "ctx"):
                 raise NoSQL("%s takes a day form other than a constant" % program)
@@ -624,13 +630,17 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers):
         return _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col)
 
     if word == "is empty":
-        # Python `not (t or "").strip()` treats Held as falsy (empty), while an eager read date error raises.
+        # Held values travel (matching rows/lowering.csv C53), plain NULL is empty, and non-text values hold.
+        v, hp, r, e = parts[0], hpreds[0], notes[0], eagers[0]
         val = fill(tpl[word], parts)
-        e_col = eagers[0]
-        if e_col:
-            val = "(CASE WHEN %s IS NULL THEN %s END)" % (e_col, val)
-            return _layer(layers, val, reason=e_col, eager=e_col, null_means_held=True)
-        return _layer(layers, val)
+        if hp:
+            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val)
+        bad_type = "(%s IS NOT NULL AND typeof(%s) <> 'text')" % (v, v)
+        if hp:
+            bad_type = "(NOT %s AND %s)" % (hp, bad_type)
+        type_reason = "(CASE WHEN %s THEN quote(%s) || ' is not text' END)" % (bad_type, v)
+        r_col = _sql_coalesce([r, type_reason])
+        return _layer(layers, val, reason=r_col, eager=e, null_means_held=True)
 
     if word == "always":
         val = fill(tpl[word], parts)

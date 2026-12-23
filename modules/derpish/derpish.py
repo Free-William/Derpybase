@@ -779,6 +779,40 @@ def day_field(x, name, form):
         return Held("%s %r is not a day written %s" % (name, v, form), "cannot judge")
 
 
+def text_field(x, name):
+    """A field that must be text (B35 sparse retention, Codex on BEAST): an absent field holds as missing,
+    plain null stays None so recipes keep null and blank exclusion explicit, exact text (including whitespace or
+    '0') passes through unchanged, and any non-text value (0, 1, yes/no, 1.5, bytes, containers) holds with field
+    name and value before aggregation."""
+    if isinstance(x, Held):
+        return x
+    if isinstance(name, Held):
+        return name
+    if not isinstance(x, dict) or name not in x:
+        return Held("%s is missing" % name, "missing")
+    v = x[name]
+    if isinstance(v, Held):
+        return v
+    if v is None:
+        return None
+    if not isinstance(v, str):
+        return Held("%s %r is not text" % (name, v), "cannot judge")
+    return v
+
+
+def is_empty(t):
+    """Whether text is blank or missing: None and whitespace-only text are empty, a Held value travels
+    (matching rows/lowering.csv C53), and non-text inputs (0, 1, yes/no, ...) hold consistently with their value
+    instead of silently dropping 0 while raising AttributeError on 1 (B35 sparse retention, Codex on BEAST)."""
+    if isinstance(t, Held):
+        return t
+    if t is None:
+        return True
+    if not isinstance(t, str):
+        return Held("%r is not text" % (t,), "cannot judge")
+    return not t.strip()
+
+
 def line_up(xss):
     """Ordered concatenation of lists (B35 batches, Codex on DERPY): keeps page order, row order, duplicates,
     unhashable rows, and empty pages while put_together keeps its set semantics; a held or missing list travels."""
@@ -829,6 +863,7 @@ OPS = {
     "field": lambda r, x, n: _field(x, n),
     "whole_field": lambda r, x, n: whole_field(x, n),
     "day_field": lambda r, x, n, f: day_field(x, n, f),
+    "text_field": lambda r, x, n: text_field(x, n),
     "read_date": lambda r, t, f: read_date(t, f),
     "read_cents": lambda r, t: read_cents(t),
     "day_before": lambda r, d: day_before(d),
@@ -937,7 +972,7 @@ OPS = {
     "unsure_as": lambda r, kind, note: unsure_as(kind, note),
     "your_way": lambda r, intent, x: your_way(intent, x),
     "is_one_of": lambda r, x, xs: x if isinstance(x, Held) else xs if isinstance(xs, Held) else x in xs,
-    "is_empty": lambda r, t: not (t or "").strip(),
+    "is_empty": lambda r, t: is_empty(t),
     "is_same": lambda r, a, b: a if isinstance(a, Held) else b if isinstance(b, Held) else a == b,   # a hold travels; plain missing is a value (missing is missing)
     "not_": lambda r, a: a if isinstance(a, Held) else not a,   # a held answer travels; plain missing still counts as no
     "always": lambda r, x: True,

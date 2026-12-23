@@ -19,7 +19,7 @@ group,python,"groups_by({1}, {2})",,
 count each,python,"{k: len(v) for k, v in {1}.items()}",,
 keys of,python,held_last({1}),,
 is one of,python,"(lambda x, xs: x if isinstance(x, Held) else xs if isinstance(xs, Held) else x in xs)({1}, {2})",,Python: preserve a held value or list after evaluating both inputs (C53)
-is empty,python,"(not ({1} or """").strip())",,
+is empty,python,is_empty({1}),,"Python: None and whitespace-only text are empty, Held travels (matching rows/lowering.csv C53), and non-text holds consistently (B35 sparse retention)"
 is,python,"(lambda a, b: a if isinstance(a, Held) else b if isinstance(b, Held) else a == b)({1}, {2})",,"Python: both sides are worked out first, as the interpreter does, so a bad input still raises; a held side travels; plain missing is a value (C55 eager is, Codex on BEAST)"
 not,python,"(({1}) if isinstance(({1}), Held) else (not ({1})))",,Python: a held answer travels on as the interpreter does
 either,python,"(({1}) if isinstance(({1}), Held) else ({2}) if ({1}) else ({3}))",,Python: a held test travels on as the interpreter does
@@ -45,7 +45,7 @@ day before,sql,"NULLIF(REPLACE(DATE({1}, '-1 day'), '0300-02-29', '0300-03-01'),
 later of,sql,"MAX({1}, {2})",,
 earlier of,sql,"MIN({1}, {2})",,
 is one of,sql,"COALESCE(+({1}) COLLATE BINARY IN {2}, 0)",,"SQL: a plain missing value is not one of them as in Python; a held input stays NULL (B34)"
-is empty,sql,"(TRIM(COALESCE({1}, ''), char(9, 10, 11, 12, 13, 28, 29, 30, 31, 32, 133, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288)) = '')",,SQL: trim every whitespace character recognized by Python str.strip (C55)
+is empty,sql,"(CASE WHEN {1} IS NULL THEN 1 WHEN typeof({1}) = 'text' THEN (instr({1}, char(0)) = 0 AND TRIM({1}, char(9, 10, 11, 12, 13, 28, 29, 30, 31, 32, 133, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288)) = '') END)",,"SQL: NULL is empty, text trims every Python whitespace char while keeping NUL non-empty, and non-text/held inputs yield NULL (held)"
 is,sql,(+({1}) COLLATE BINARY IS +({2})),,"SQL: IS compares plain missing inputs (including computed blanks) as values; a held side stays NULL (B34)"
 not,sql,(CASE WHEN {1} THEN 0 ELSE 1 END),,"SQL: a plain missing value counts as no as in Python; a held input stays NULL (B34)"
 either,sql,(CASE WHEN {1} THEN {2} ELSE {3} END),,"SQL: a plain missing condition takes the else branch as in Python; a held condition stays NULL without forcing either branch (B34/CK1)"
@@ -165,4 +165,6 @@ whole number field,python,"whole_field({1}, {2})",,
 whole number field,sql,@whole column,,"SQL: only stored integers strictly between -2^63 and 2^63 pass; rejected text containing NUL is shown in hex (keep typed inputs in an untyped or STRICT ANY table: INTEGER affinity turns '01' into 1)"
 day field,python,"day_field({1}, {2}, {3})",,
 day field,sql,@day column,,"SQL: only valid ISO calendar days pass; blank/NULL holds as missing, invalid text or non-text holds with field name and value"
+text field,python,"text_field({1}, {2})",,
+text field,sql,@text column,,"SQL: NULL stays plain missing so recipes keep null and blank exclusion explicit; stored text passes unchanged; non-text holds with field name and value"
 line up,python,line_up({1}),,

@@ -38,9 +38,21 @@ class Capture(unittest.TestCase):
         self.capture['runs'][0]['ms'] = 4
         with self.assertRaisesRegex(ValueError, 'slider'):
             self.result_row()
-        self.capture['adapter']['software'] = True
-        with self.assertRaisesRegex(ValueError, 'WebGL2'):
-            self.result_row()
+        self.capture['runs'][0]['ms'] = 3
+        for bad_adapter in (
+            dict(webgl2=True, software=True, renderer='NVIDIA RTX 5060'),
+            dict(webgl2=True, renderer='SwiftShader'),
+            dict(webgl2=True, renderer='NVIDIA RTX 5060'),
+            dict(software=False, renderer='NVIDIA RTX 5060'),
+            dict(webgl2=1, software=0, renderer='NVIDIA RTX 5060'),
+            dict(webgl2=True, software=False, renderer='SwiftShader'),
+            dict(webgl2=True, software=False, renderer='ANGLE (Microsoft, Microsoft Basic Render Driver, D3D11)'),
+            dict(webgl2=True, software=False, renderer='llvmpipe (LLVM 15.0.7, 256 bits)'),
+        ):
+            self.capture['adapter'] = bad_adapter
+            with self.assertRaisesRegex(ValueError, 'WebGL2'):
+                self.result_row()
+        self.capture['adapter'] = dict(webgl2=True, software=False, renderer='NVIDIA RTX 5060')
         next(iter(self.refs.values()))['answer_json'] = '[1]'
         with self.assertRaisesRegex(ValueError, 'digest'):
             self.result_row()

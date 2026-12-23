@@ -7,10 +7,16 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import re
 import statistics
 import sys
 
 from bi_score import ROWS, score
+
+_SOFTWARE_RENDERER = re.compile(
+    r'(?i)(?:\bswiftshader\b|\bllvmpipe\b|\bsoftpipe\b|\blavapipe\b|\bwarp\b|'
+    r'microsoft basic render(?: driver)?|software (?:rasterizer|renderer)|mesa offscreen|\bsubzero\b)'
+)
 
 
 def observed(path, references, renderer=None):
@@ -22,10 +28,15 @@ def observed(path, references, renderer=None):
     answer = ref['answer_json']
     if hashlib.sha256(answer.encode()).hexdigest() != ref['sha256']:
         raise ValueError(f'{path}: reference digest mismatch')
-    adapter = c['adapter']
-    adapter_name = str(adapter.get('renderer') or '').strip()
-    if (c['engine'] not in ('studio-live', 'studio-rolled') or not adapter.get('webgl2')
-            or adapter.get('software') or not adapter_name):
+    adapter = c.get('adapter')
+    adapter_name = (adapter.get('renderer').strip()
+                    if isinstance(adapter, dict) and isinstance(adapter.get('renderer'), str) else '')
+    if (c['engine'] not in ('studio-live', 'studio-rolled')
+            or not isinstance(adapter, dict)
+            or adapter.get('webgl2') is not True
+            or adapter.get('software') is not False
+            or not adapter_name
+            or _SOFTWARE_RENDERER.search(adapter_name)):
         raise ValueError(f'{path}: expected hardware WebGL2')
     if renderer and renderer not in adapter_name:
         raise ValueError(f'{path}: expected hardware WebGL2 renderer matching {renderer!r}, got {adapter_name!r}')

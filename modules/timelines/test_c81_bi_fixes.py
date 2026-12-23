@@ -384,6 +384,15 @@ class TestC81Fixes(unittest.TestCase):
             # Explicit renderer pin still enforces exact machine GPU when passed.
             with self.assertRaisesRegex(ValueError, 'RTX 5060'):
                 bi_studio_score.observed(p, refs, renderer='RTX 5060')
+            # Missing hardware fields and recognized software renderers must fail closed.
+            for bad in (
+                dict(webgl2=True, renderer='SwiftShader'),
+                dict(webgl2=True, renderer='AMD Radeon(TM) 8060S Graphics'),
+                dict(webgl2=True, software=False, renderer='SwiftShader'),
+            ):
+                p.write_text(json.dumps(dict(cap, adapter=bad)), encoding='utf8')
+                with self.assertRaisesRegex(ValueError, 'WebGL2'):
+                    bi_studio_score.observed(p, refs)
 
 
 if __name__ == '__main__':

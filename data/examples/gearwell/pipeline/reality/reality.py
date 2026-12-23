@@ -68,7 +68,8 @@ def install(db):
     for t, cols, data in (("r_part", ["part", "parent", "label", "sex_expected"], parts),
                           ("r_bodymap", ["system", "prefix", "part", "effect", "label", "source"], body),
                           ("r_age", ["system", "prefix", "min_years", "max_years", "kind", "label", "source"], ages),
-                          ("r_rule", ["rule", "label", "kind", "reads", "why_not_etl", "plain"], rows("rules.csv"))):
+                          ("r_rule", ["rule", "label", "kind", "reads", "why_not_etl", "plain"], rows("rules.csv")),
+                          ("r_office_billed", ["code", "label", "why"], rows("office_billed.csv"))):
         db.execute("DROP TABLE IF EXISTS %s" % t)
         db.execute("CREATE TABLE %s (%s)" % (t, ", ".join(cols)))
         db.executemany("INSERT INTO %s VALUES (%s)" % (t, ",".join("?" * len(cols))), [[r[c] for c in cols] for r in data])

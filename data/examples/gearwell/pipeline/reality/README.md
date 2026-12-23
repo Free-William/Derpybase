@@ -20,6 +20,7 @@ Everything it does is rows in [rows/](rows/):
 | [bodymap.csv](rows/bodymap.csv) | which ICD-10-CM / ICD-10-PCS code prefixes take a part away (amputation, acquired absence, removal) or need it (surgery on it) |
 | [ages.csv](rows/ages.csv) | codes that belong in an age band (Z38 liveborn is impossible on an adult; P perinatal codes are a question) |
 | [prep.csv](rows/prep.csv) | the working tables the checks read: current claims with their member, body-part evidence, age-band evidence |
+| [office_billed.csv](rows/office_billed.csv) | codes billed from the office while the robot is elsewhere, which R05 leaves out |
 | [frames.csv](rows/frames.csv) | the 13 steps of a trace, from the raw file line to the flag and the numbers around it |
 | [fixes.csv](rows/fixes.csv) | for each check, the fixes an analyst might try, and a query for what each would change (this flag, or every flag like it) |
 | [export.csv](rows/export.csv), [suite_datasets.csv](rows/suite_datasets.csv), [suite.csv](rows/suite.csv) | the export's tables and its semantic datasets with labels, units and sources |
@@ -48,8 +49,11 @@ and two sex-specific procedures framed as questions. They use their own random s
 other claim, so every other row of every file stays byte-identical. Where each went is in
 `answer_key/reality_planted.csv.gz`. On a 400-robot sample all 12 cases are caught (13 flags).
 
-The checks also find what nobody planted: about 90 office visits inside hospital stays come from the generator
-itself. They stay as findings.
+The checks also find what nobody planted. On the first sample about 90 office visits sat inside hospital stays: a
+generator slip, fixed in the generator (PR 1040). Two office-billed codes stay at place of service 11 during stays
+for real reasons (chronic care management G0506 and home health certification G0180, busters-blind D35), so R05 leaves
+out the codes in [office_billed.csv](rows/office_billed.csv). With both, the sample has 23 flags and R05 holds just
+the planted office visits (plus one planted stay that overlaps a real visit).
 
 ## Run it
 

@@ -28,6 +28,8 @@ jobs:
         run: python modules/derpish/test_derpish.py
       - name: Ticketing replay and input checks
         run: python modules/derpish/test_ticketing.py
+      - name: Refine a loose idea (findings/refine)
+        run: python modules/derpish/findings/refine/test_refine.py
       - name: Views are current
         run: |
           python modules/derpish/derpish.py build

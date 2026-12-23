@@ -1,0 +1,14 @@
+n,stage,move,saw,made,by,deterministic
+1,read,meet,how many of the orders are late,answer = count where(orders|late),rule,yes
+2,plain,open,count where(orders|late),answer ~1 = keep(orders|late); answer = count(answer ~1),rule,yes
+3,bound,make an input,orders in late orders,late orders takes orders,rule,yes
+4,bound,define,late -> asked: What makes one of orders late? (say it as Derpish steps),"answered: takes order; wait = field: order | ""days to ship""; answer = more than: wait | 3",person,no
+5,tight,raise,2 plain steps (from 2),answer = count where(orders|late),rule,yes
+6,tight,land,late orders,lands at business/shop: takes orders; 2 steps,rule,yes
+7,built,build,interpret,built,rule,yes
+8,built,agree,interpret on 3 samples,agrees,rule,yes
+9,built,build,python,built,rule,yes
+10,built,agree,python on 3 samples,agrees,rule,yes
+11,built,build,sql,built,rule,yes
+12,built,agree,sql on 3 samples,agrees,rule,yes
+13,chosen,choose,"size 500, in database no, agreed: interpret, python, sql",interpret (rule 3: always),rule,yes

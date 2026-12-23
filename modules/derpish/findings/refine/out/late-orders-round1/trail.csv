@@ -1,0 +1,4 @@
+n,stage,move,saw,made,by,deterministic
+1,read,meet,how many of the orders are late,answer = count where(orders|late),rule,yes
+2,plain,open,count where(orders|late),answer ~1 = keep(orders|late); answer = count(answer ~1),rule,yes
+3,bound,make an input,orders in late orders,late orders takes orders,rule,yes

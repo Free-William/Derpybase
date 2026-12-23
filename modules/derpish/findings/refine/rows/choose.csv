@@ -1,0 +1,4 @@
+order,when,form,why
+1,the rows already sit in a database and the sql form built and agreed,sql,"Moving the data out costs more than any speed-up (findings/choose: DuckDB only pays off where the data already is)."
+2,"the sketch runs on 2,000 rows or more and the python form built and agreed",python,"findings/choose crossover: below about 2,000 rows the build does not pay for itself in one call."
+3,always,interpret,The interpreter answers when nothing else has earned it.

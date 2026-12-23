@@ -1,0 +1,15 @@
+n,stage,move,saw,made,by,deterministic
+1,read,meet,how many of the orders are late,answer = count where(orders|late),rule,yes
+2,plain,open,count where(orders|late),answer ~1 = keep(orders|late); answer = count(answer ~1),rule,yes
+3,bound,make an input,orders in slow orders,slow orders takes orders,rule,yes
+4,bound,weigh,"late: 2 ways left open (more than 3 days, past its promise)",this run takes 'past its promise',rule,yes
+5,bound,pick,"more than 3 days: 2 steps, answers 3 / 0; past its promise: 3 steps, answers 2 / 0",'past its promise' (Customers judge us by what we told them.),person,yes|no
+6,tight,raise,2 plain steps (from 2),answer = count where(orders|late),rule,yes
+7,tight,land,slow orders,lands at business/shop: takes orders; 2 steps,rule,yes
+8,built,build,interpret,built,rule,yes
+9,built,agree,interpret on 2 samples,agrees,rule,yes
+10,built,build,python,built,rule,yes
+11,built,agree,python on 2 samples,agrees,rule,yes
+12,built,build,sql,built,rule,yes
+13,built,agree,sql on 2 samples,agrees,rule,yes
+14,chosen,choose,"size 800, in database yes, agreed: interpret, python, sql",sql (rule 1: the rows already sit in a database and the sql form built and agreed),rule,yes

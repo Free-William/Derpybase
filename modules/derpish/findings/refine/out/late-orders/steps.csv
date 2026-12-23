@@ -1,0 +1,5 @@
+program,scope,step,name,word,args
+late,business/shop,1,wait,field,"order|""days to ship"""
+late,business/shop,2,answer,more than,wait|3
+late orders,business/shop,1,answer ~1,keep,orders|late
+late orders,business/shop,2,answer,count,answer ~1

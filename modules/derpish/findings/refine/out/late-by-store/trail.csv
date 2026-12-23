@@ -1,0 +1,19 @@
+n,stage,move,saw,made,by,deterministic
+1,read,loop shape,"for each store, how many of the orders are late","for each: 'how many of the orders are late' becomes its own program, done to every pile by 'store'",rule,yes
+2,read,meet,how many of the orders are late,answer = count where(orders|late),rule,yes
+3,plain,open,count where(orders|late),answer ~1 = keep(orders|late); answer = count(answer ~1),rule,yes
+4,bound,make an input,orders in how many of the orders are late,how many of the orders are late takes orders,rule,yes
+5,bound,weigh,"late: 2 ways left open (more than 3 days, at least 4 days)",this run takes 'more than 3 days',rule,yes
+6,bound,pick,"more than 3 days: 2 steps, answers {'north': 2, 'south': 1} / {}; at least 4 days: 2 steps, answers {'north': 2, 'south': 1} / {}","'more than 3 days' (every way gives the same answers on the samples, so fewest steps; swap any time)",rule,yes|no
+7,bound,field,store -> asked: Is 'store' a field of each one of orders?,answered: yes,person,no
+8,bound,make an input,orders in late orders by store,late orders by store takes orders,rule,yes
+9,bound,use a program,store of one,store of one (made by this sketch above),rule,yes
+10,bound,use a program,how many of the orders are late,how many of the orders are late (made by this sketch above),rule,yes
+11,tight,raise,2 plain steps (from 2),answer: piles = group(orders|store of one); answer = each pile(answer: piles|how many of the orders are late),rule,yes
+12,tight,land,late orders by store,lands at business/shop: takes orders; 2 steps,rule,yes
+13,built,build,interpret,built,rule,yes
+14,built,agree,interpret on 2 samples,agrees,rule,yes
+15,built,build,python,built,rule,yes
+16,built,agree,python on 2 samples,agrees,rule,yes
+17,built,build,sql,refused: no SQL template yet: the word 'each pile' has no SQL yet (step 'answer' of late orders by store),rule,yes
+18,chosen,choose,"size 25000, in database no, agreed: interpret, python","python (rule 2: the sketch runs on 2,000 rows or more and the python form built and agreed)",rule,yes

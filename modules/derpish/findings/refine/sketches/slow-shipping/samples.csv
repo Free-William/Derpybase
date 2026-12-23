@@ -1,0 +1,3 @@
+case,input
+mixed,"{""orders"": [{""id"": 1, ""days to ship"": 2, ""days promised"": 1}, {""id"": 2, ""days to ship"": 5, ""days promised"": 7}, {""id"": 3, ""days to ship"": 4, ""days promised"": 3}, {""id"": 4, ""days to ship"": 6, ""days promised"": 10}]}"
+none,"{""orders"": []}"

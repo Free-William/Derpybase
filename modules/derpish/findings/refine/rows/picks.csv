@@ -1,0 +1,4 @@
+order,when,picks,by,why
+1,a person or model has picked (the sketch's picks.csv; the latest round wins),their pick,person|model,A pick that was made is kept; changing it is a repick with its own row.
+2,every way gives the same answers on every sample,the way with the fewest steps (the first listed on a tie),rule,"The choice is only about how, not what, so a rule can make it and anyone can swap it later. Same answers on the samples is not same answers always: the samples are the evidence, and the fork row says so."
+3,the ways give different answers on some sample,nothing: ask,person|model,The choice changes what the program means; that is a person's call (or a model's with a confirm-back).

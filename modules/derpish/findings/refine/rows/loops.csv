@@ -1,0 +1,8 @@
+loop,pattern,becomes,key,list,why
+for each,"for each {key}, {inner}",piles,{key},the inner program's input,"'For each store, how many orders are late': group the inner program's input by the key, then do the inner program to every pile (core: group, each pile)."
+for every,"for every {key}, {inner}",piles,{key},the inner program's input,The same as for each.
+per,"{inner}, per {key}",piles,{key},the inner program's input,The same with the key last.
+go through,"go through {list} and {inner} each one",each,,{list},"Do the inner program to every item (core: each)."
+keep only,"keep only the {list} that are {inner}",keep,,{list},"Keep the items the inner test says yes to (core: keep)."
+try up to,"keep trying {inner} on {list} up to {n} times",tries,,{list},"Try again until it is not held, at most n times (core: up to n tries)."
+repeat until,"repeat {inner} until {test}",gap,,,"Not in the frozen core: 'repeat until' is in the post-freeze batch (walk core 13). The piece stays held with the proposal."

@@ -1,0 +1,3 @@
+choice,option,steps,note
+late,more than 3 days,"takes order; wait = field: order | ""days to ship""; answer = more than: wait | 3",
+late,at least 4 days,"takes order; wait = field: order | ""days to ship""; answer = at least: wait | 4",The same on whole days; different on 3.5 days. The samples hold whole days only.

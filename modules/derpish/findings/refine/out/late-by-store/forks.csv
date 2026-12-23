@@ -1,0 +1,13 @@
+at,by,item,attr,value
+,refine.py,fork:refine-late-by-store-late,ask,Which way to do 'late' in sketch late-by-store?
+,refine.py,fork:refine-late-by-store-late,stakes,reversible
+,refine.py,fork:refine-late-by-store-late/more-than-3-days,label,more than 3 days
+,refine.py,fork:refine-late-by-store-late/more-than-3-days,depth,built
+,refine.py,fork:refine-late-by-store-late/more-than-3-days,result,"2 steps, answers {'north': 2, 'south': 1} / {}"
+,refine.py,fork:refine-late-by-store-late/at-least-4-days,label,at least 4 days
+,refine.py,fork:refine-late-by-store-late/at-least-4-days,depth,built
+,refine.py,fork:refine-late-by-store-late/at-least-4-days,result,"2 steps, answers {'north': 2, 'south': 1} / {}"
+,refine.py,fork:refine-late-by-store-late,chose,more-than-3-days
+,refine.py,fork:refine-late-by-store-late,why,"every way gives the same answers on the samples, so fewest steps; swap any time"
+,refine.py,fork:refine-late-by-store-late,picked_by,rule
+,refine.py,fork:refine-late-by-store-late,status,chosen

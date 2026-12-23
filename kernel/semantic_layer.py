@@ -1647,8 +1647,23 @@ def _compile(conn, s, req, fields, joins, known_at):
                     return "(CASE WHEN (SELECT COUNT(*) %s) > 1 THEN '(conflict)' ELSE (SELECT value %s) END)" % (cond, cond)
                 return "(SELECT value %s)" % cond
 
-        def hop(key, a):   # one step along a relationship, valid on the measure's anchor date; two answers are a conflict
-            at = fcol(anchor_attr) if anchor_attr and not series and not any(fields[m].get("locality") for m in meas) else None
+        def _kind_date_anchor(base_kind):
+            req_anchors = sorted({f["source_attr"] for f in fields.values()
+                                  if f["entity_kind"] == base_kind and f.get("source_attr")
+                                  and (f.get("transform") in ("month", "year")
+                                       or _source_type(conn, f["source_attr"]) == "date")})
+            if len(req_anchors) == 1:
+                return req_anchors[0]
+            mod_anchors = sorted({r[0] for r in conn.execute(
+                "SELECT DISTINCT period_anchor FROM sem_fields WHERE entity_kind = ? AND approval = 'approved'"
+                " AND period_anchor IS NOT NULL", (base_kind,)) if r[0] and _source_type(conn, r[0]) == "date"})
+            return mod_anchors[0] if len(mod_anchors) == 1 else None
+
+        has_loc = any(fields[m].get("locality") for m in meas)
+        fact_date_anchor = anchor_attr if (anchor_attr and not series and (not has_loc or _source_type(conn, anchor_attr) == "date")) else None
+
+        def hop(key, a, at_expr=None):   # one step along a relationship, valid on the anchor date; two answers are a conflict
+            at = at_expr if at_expr is not None else (fcol(fact_date_anchor) if fact_date_anchor else None)
             when = (" AND " + covers_day("y.", at)) if at else ""
             cond = "FROM %s y WHERE y.entity = %s AND y.attr = '%s'%s" % (mbase, key, a, when)
             return "(SELECT value %s)" % cond, "(SELECT COUNT(*) %s) > 1" % cond
@@ -1656,14 +1671,21 @@ def _compile(conn, s, req, fields, joins, known_at):
         def key_expr(kind):
             pth = paths[kind]
             if not series and kind in joined:
-                return joined[kind] + ".entity", []
+                return joined[kind] + ".entity", [], None
             start = 0
             if not series:
                 for idx, h in enumerate(pth):
                     if h["to"] in joined:
                         start = idx + 1
+            at_expr = None
             if start > 0:
-                base_al = joined[pth[start - 1]["to"]]
+                base_kind = pth[start - 1]["to"]
+                base_al = joined[base_kind]
+                if has_loc:
+                    inter_anchor = _kind_date_anchor(base_kind)
+                    if inter_anchor:
+                        at_expr = "(SELECT value FROM %s x WHERE x.entity = %s.entity AND x.attr = '%s')" % (
+                            mbase, base_al, inter_anchor)
                 key, conflicts = "(SELECT value FROM %s y WHERE y.entity = %s.entity AND y.attr = '%s')" % (
                     mbase, base_al, pth[start]["join_from"]), []
                 rest = pth[start + 1:]
@@ -1671,13 +1693,13 @@ def _compile(conn, s, req, fields, joins, known_at):
                 key, conflicts = fcol(pth[0]["join_from"]), []
                 rest = pth[1:]
             for h in rest:
-                key, c = hop(key, h["join_from"])
+                key, c = hop(key, h["join_from"], at_expr=at_expr)
                 conflicts.append(c)
-            return key, conflicts
+            return key, conflicts, at_expr
 
         def kcol(kind, a):
-            key, conflicts = key_expr(kind)
-            val, c = hop(key, a)
+            key, conflicts, at_expr = key_expr(kind)
+            val, c = hop(key, a, at_expr=at_expr)
             return ("(CASE WHEN %s THEN '(conflict)' ELSE %s END)" % (" OR ".join(conflicts + [c]), val),
                     "SELECT 1 FROM %s z WHERE z.entity = %s AND z.attr = '%s'" % (mbase, key, a))
         ent_f = "f.entity"

@@ -1353,6 +1353,48 @@ def t30_blind_round_a_mart_stitch_trace_breaks():
           r_star["status"] == "answered" and len(r_star["rows"]) > 0 and r_star["rows"] == r_tall["rows"])
 
 
+def t36_c78_f5_locality_dated_dim():
+    """C78 F5: M10 locality anchors downstream Type-2 dated dimensions to the joined intermediate kind's date."""
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    sl.admit_rows(conn, "f5-model", [
+        ("term:member_age", "meaning", "age"), ("term:member_age", "type", "integer"),
+        ("term:member_age", "unit", "years"), ("term:member_age", "owner", "c78"),
+        ("term:avg_age_loc", "meaning", "avg age"), ("term:avg_age_loc", "type", "decimal"),
+        ("term:avg_age_loc", "unit", "years"), ("term:avg_age_loc", "grain", "member"),
+        ("term:avg_age_loc", "period_anchor", "member_age"), ("term:avg_age_loc", "owner", "c78"),
+        ("edge:join-member-hwclm", "from", "kind:member"), ("edge:join-member-hwclm", "kind", sl.P + "joins"),
+        ("edge:join-member-hwclm", "to", "kind:hwclm"), ("edge:join-member-hwclm", "rule", "1:N"),
+        ("edge:join-member-hwclm", "join_from", "member_key"), ("edge:join-member-hwclm", "cardinality", "one_to_many"),
+        ("field:avg_age_loc", "label", "AL"), ("field:avg_age_loc", "role", "measure"),
+        ("field:avg_age_loc", "entity_kind", "member"), ("field:avg_age_loc", "source_attr", "member_age"),
+        ("field:avg_age_loc", "transform", "none"), ("field:avg_age_loc", "aggregation", "avg"),
+        ("field:avg_age_loc", "locality", "member"), ("field:avg_age_loc", "additivity", "non_additive"),
+        ("field:avg_age_loc", "sensitivity", "internal"),
+    ], at)
+    sl.admit_rows(conn, "f5-data", [
+        ("member:L4A", "member_age", "70"),
+        ("provider:PR_DATED", "specialty", "Cardiology", "2045-01-01", "2045-06-30"),
+        ("provider:PR_DATED", "specialty", "Surgery", "2045-07-01", "2045-12-31"),
+        ("hwclm:L4C1#1", "hw_claim_id", "L4C1"), ("hwclm:L4C1#1", "member_key", "member:L4A"),
+        ("hwclm:L4C1#1", "provider_key", "provider:PR_DATED"), ("hwclm:L4C1#1", "service_from", "2045-02-01"),
+        ("hwclm:L4C1#1", "claim_form", "PROF"),
+        ("hwclm:L4C2#1", "hw_claim_id", "L4C2"), ("hwclm:L4C2#1", "member_key", "member:L4A"),
+        ("hwclm:L4C2#1", "provider_key", "provider:PR_DATED"), ("hwclm:L4C2#1", "service_from", "2045-08-01"),
+        ("hwclm:L4C2#1", "claim_form", "PROF"),
+    ], "2099-01-02T00:00:00Z", origin="observed")
+    r_feb = sl.plan(conn, {"measures": ["avg_age_loc"], "dimensions": ["specialty"],
+                           "filters": {"service_month": "2045-02"}}, record=False)
+    check("C78 F5: locality + dated provider.specialty resolves Cardiology on 2045-02 claim (not conflict)",
+          r_feb["status"] == "answered" and r_feb["rows"] == [{"specialty": "Cardiology", "avg_age_loc": 70.0}])
+    r_both = sl.plan(conn, {"measures": ["avg_age_loc"], "dimensions": ["specialty"],
+                            "filters": {"service_year": "2045"}}, record=False)
+    check("C78 F5: locality + dated provider.specialty splits 2045 into Cardiology and Surgery",
+          r_both["status"] == "answered"
+          and r_both["rows"] == [{"specialty": "Cardiology", "avg_age_loc": 70.0},
+                                 {"specialty": "Surgery", "avg_age_loc": 70.0}])
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

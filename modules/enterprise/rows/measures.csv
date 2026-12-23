@@ -1,0 +1,4 @@
+name,type,unit,source_attr,aggregation,additivity,ratio_of
+capitation,decimal,USD,capitation,sum,additive,
+months,integer,member months,months,sum,additive,
+pmpm,decimal,USD per member month,@ratio,ratio,non_additive,capitation|months

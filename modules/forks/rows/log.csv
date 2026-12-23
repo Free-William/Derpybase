@@ -2698,3 +2698,14 @@ at,by,item,attr,value
 2026-12-22T21:33:15Z,claude/most-derpish,fork:tongue-most-derpish,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLH2ceRhQ3sVdA7jpPGvMsUB
 2026-12-22T21:33:15Z,claude/most-derpish,fork:tongue-most-derpish,human_pick,kid-over-high
 2026-12-22T21:33:15Z,claude/most-derpish,fork:tongue-most-derpish,human_why,Will 2026-12-22 21:32Z: Branch one over High Derpish seem to be consistent winners from my perspective
+2026-12-23T16:52:45Z,claude/most-derpish,fork:tongue-most-derpish/gentle-default-kid-switch,label,"Codex on BEAST's gentle wording over High Derpish by default (most-kid-high-gentle), kid words a switch (most-kid-high)"
+2026-12-23T16:52:45Z,claude/most-derpish,fork:tongue-most-derpish/gentle-default-kid-switch,depth,built
+2026-12-23T16:52:45Z,claude/most-derpish,fork:tongue-most-derpish/gentle-default-kid-switch,evidence,pr:973
+2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish,picked_by,will
+2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLQvYifGRQa6A6sum6KJWdvj
+2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish,human_pick,gentle-default-kid-switch
+2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish,human_why,"Will 2026-12-23 card: Gentle default, kid words as a switch"
+2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish,chose,gentle-default-kid-switch
+2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish,why,"Will's card pick; blind judges: 0 kindness flags, curious kid 28/30, homes 7/7 (PR 973)"
+2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish,status,chosen
+2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish/gentle-default-kid-switch,verdict,chosen

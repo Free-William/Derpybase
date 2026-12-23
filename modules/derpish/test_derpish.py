@@ -2502,6 +2502,12 @@ def t63_most_derpish():
     grown = lang.skin(T, "most-kid-high", said)
     ok("bringed by" in grown[0] and "Peoples goed" in grown[0] and '"brought"' in grown[0] and lang.unskin(T, "most-kid-high", grown) == said,
        "the regular rule on irregular words, quoted text untouched, and back exactly: %s" % grown[0])
+    import csv as _csv
+    picks = {r["setting"]: r["skin"] for r in _csv.DictReader(open(os.path.join(lang.HERE, "rows", "most-defaults.csv")))}
+    pantry = lang.render_steps(T, "families served", "business/food pantry", "butler")
+    soft, kidish = lang.skin(T, picks["default"], pantry), lang.skin(T, picks["kid words on"], pantry)
+    ok("telled" not in " ".join(soft) and "telled" in " ".join(kidish) and lang.unskin(T, picks["default"], soft) == pantry,
+       "gentle wording by default, kid words one switch away, both read back (Will 2026-12-23): %s" % soft[2])
     miss = lang.most_misses(T, "most-kid-high-fun", 'First, *boxes*: the "boxes" scribbled for *state*, unless it\'s raining.')
     ok(miss == ["raining"] and lang.most_misses(T, "most-kid-high-fun", home[0].replace("Okay okay, go go! ", "")) == [],
        "a word no row maps is named, so it can be logged in rows/most-misses.csv: %s" % miss)

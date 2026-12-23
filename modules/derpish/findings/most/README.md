@@ -41,3 +41,9 @@ Will (2026-12-22 21:32Z): "Branch one over High Derpish seem to be consistent wi
 
 ## Bringed, goed, peoples
 Will (2026-12-22 22:06Z): the "bringed instead of brought" kind of word, which linguists call overregularization. It's a rule, not a hand list. `rows/overreg.csv` holds irregular words with a kid form and a kind (past, plural, more), and a skin row `@overreg` with kinds such as `past|plural|more` applies them to whole words outside names and quoted text, keeping capitals. Branch 1 (most-kid and most-kid-high) has it on. Each kid form is unique, so it reads back to one word. High Derpish lines hold few irregular words (mostly "taken away from", which becomes "taked away from"), so it shows most in the little ones' questions and in what people bring to it.
+
+## Gentle by default, kid words as a switch
+Will (2026-12-23, card): gentle wording is the default, and kid words are a switch any home or person can turn on. Blind judges preferred Codex on BEAST's gentler version (PR 973): 0 kindness flags, curious-kid voice 28 of 30, all 7 homes named. They read the made-up kid words (telled, writ-down, same-same) as baby talk on 15 of 30 lines. `rows/most-defaults.csv` names the two settings:
+- default: `most-kid-high-gentle`, with homes at `most-kid-high-gentle-<home>`.
+- kid words on: `most-kid-high`, with homes at `most-kid-high-<home>`.
+The gentle layer has a `@kidwords,off` row, which also turns off the bringed rule. "found in" replaces "put down for", because the small 4B model read "put down for" as writing into a field.

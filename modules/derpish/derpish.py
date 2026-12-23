@@ -1671,6 +1671,7 @@ def skin(T, name, lines):
     """A skin is a thin flavour over a voice: whole-phrase swaps and a line ending, from rows/skins.csv.
     It never touches names or quoted text, and never changes the rows; the voices check reads skinned lines back."""
     rows = skin_rows(T, name)
+    kid_off = any(r["from"] == "@kidwords" and r["to"] == "off" for r in rows)   # the gentle layer turns kid words off
     out = []
     for line in lines:
         for r in rows:
@@ -1678,8 +1679,9 @@ def skin(T, name, lines):
                 if line.startswith(r["from"][1:]):
                     line = r["to"] + line[len(r["from"]) - 1:]
             elif r["from"] == "@overreg":
-                line = _overreg(T, r["to"].split("|"), line)
-            elif r["from"] != "@end":
+                if not kid_off:
+                    line = _overreg(T, r["to"].split("|"), line)
+            elif r["from"] not in ("@end", "@kidwords"):
                 line = _swap_outside(line, r["from"], r["to"])
         end = [r["to"] for r in rows if r["from"] == "@end"]
         out.append(line + (" " + end[-1] if end else ""))
@@ -1735,6 +1737,7 @@ def most_misses(T, name, line):
 
 def unskin(T, name, lines):
     rows = skin_rows(T, name)
+    kid_off = any(r["from"] == "@kidwords" and r["to"] == "off" for r in rows)
     out = []
     for line in lines:
         end = [r["to"] for r in rows if r["from"] == "@end"]
@@ -1745,8 +1748,9 @@ def unskin(T, name, lines):
                 if line.startswith(r["to"]):
                     line = r["from"][1:] + line[len(r["to"]):]
             elif r["from"] == "@overreg":
-                line = _overreg(T, r["to"].split("|"), line, back=True)
-            elif r["from"] != "@end":
+                if not kid_off:
+                    line = _overreg(T, r["to"].split("|"), line, back=True)
+            elif r["from"] not in ("@end", "@kidwords"):
                 line = _swap_outside(line, r["to"], r["from"])
         out.append(line)
     return out

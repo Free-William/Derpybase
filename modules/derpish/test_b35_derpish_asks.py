@@ -53,12 +53,12 @@ def norm(v):
 
 
 def test_pack_checks():
-    for pack in ("library-circulation", "service-hours", "total-carry"):
+    for pack in ("bi", "library-circulation", "service-hours", "total-carry"):
         lang = d.Language(packs=[pack])
         res = d.check(lang)
         bad = [(cid, msgs) for cid, ok, msgs in res if not ok]
         assert not bad, (pack, bad)
-    print("ok  T1-T10 pack checks pass for library-circulation, service-hours, total-carry")
+    print("ok  T1-T10 pack checks pass for bi, library-circulation, service-hours, total-carry")
 
 
 def test_line_up_core():
@@ -389,6 +389,41 @@ def test_total_carry_and_batches():
     print(f"ok  total-carry + paged batches passed {len(boundary_cases)} boundary cases, {perm_count} permutations, and disputes in 3 engines")
 
 
+def test_bi_pooled_mean():
+    from fractions import Fraction
+    lang = d.Language(packs=["bi"])
+    scope = "business/reporting"
+    for name in ("site name", "sample size", "sample total", "pooled mean", "site pooled means", "site approximate means"):
+        assert not d.round_trip(lang, name, scope), (name, d.round_trip(lang, name, scope))
+    exact_fns = engines(lang, "site pooled means", scope, "rows")
+    approx_fns = engines(lang, "site approximate means", scope, "rows")
+    assert all(fn([]) == {} for fn in exact_fns + approx_fns)
+
+    def oracle(pairs):
+        if any(n < 0 for _m, n in pairs):
+            return ("Held", None, "negative sample size")
+        expanded = [m for m, n in pairs for _ in range(n)]
+        if not expanded:
+            return ("Held", "cannot judge", "out of nothing")
+        return Fraction(sum(expanded), len(expanded))
+
+    options = list(itertools.product([0, 1, 2], [-1, 0, 1, 2]))
+    cases = list(itertools.product(options, repeat=2)) + [((2 ** 53, 1), (2 ** 53 - 1, 1))]
+    assert len(cases) == 145
+    for pairs in cases:
+        rows = [{"site": "A", "mean": m, "n": n} for m, n in pairs] + [{"site": "B", "mean": 7, "n": 1}]
+        want_a = oracle(pairs)
+        for i, fn in enumerate(exact_fns):
+            got = fn(rows)
+            assert set(got) == {"A", "B"} and got["B"] == Fraction(7, 1), (pairs, i, got)
+            assert norm(got["A"]) == want_a, (pairs, i, got["A"], want_a)
+    # Cutoff decision check: exact stays strictly below 2**53 while approximate division rounds up to 2**53
+    cutoff_rows = [{"site": "A", "mean": 2 ** 53, "n": 1}, {"site": "A", "mean": 2 ** 53 - 1, "n": 1}]
+    assert all(fn(cutoff_rows)["A"] < 2 ** 53 for fn in exact_fns)
+    assert all(fn(cutoff_rows)["A"] >= 2 ** 53 for fn in approx_fns)
+    print("ok  bi pack exact pooled mean passed all 145 cases + cutoff check in 3 engines")
+
+
 if __name__ == "__main__":
     test_pack_checks()
     test_line_up_core()
@@ -396,4 +431,5 @@ if __name__ == "__main__":
     test_library_circulation()
     test_service_hours()
     test_total_carry_and_batches()
+    test_bi_pooled_mean()
     print("ALL B35 DERPISH ASKS TESTS PASSED")

@@ -44,3 +44,23 @@ checked score order,business/reporting,1,split,set aside,rows|missing score fiel
 checked score order,business/reporting,2,absent,field,"split|""set aside"""
 checked score order,business/reporting,3,ready,field,"split|""rest"""
 checked score order,business/reporting,4,ordered,score order,ready
+site name,business/reporting,1,answer,field,"row|""site"""
+sample size,business/reporting,1,answer,whole number field,"row|""n"""
+sample total,business/reporting,1,size,sample size,row
+sample total,business/reporting,2,mean,whole number field,"row|""mean"""
+sample total,business/reporting,3,answer,times,size|mean
+pooled mean,business/reporting,1,sizes,each,pile|sample size
+pooled mean,business/reporting,2,least,smallest of,sizes
+pooled mean,business/reporting,3,good,at least,least|0
+pooled mean,business/reporting,4,bad,not,good
+pooled mean,business/reporting,5,totals,each,pile|sample total
+pooled mean,business/reporting,6,amount,add up,totals
+pooled mean,business/reporting,7,size,add up,sizes
+pooled mean,business/reporting,8,rate,out of,amount|size
+pooled mean,business/reporting,9,answer,held when,"bad|rate|""negative sample size"""
+site pooled means,business/reporting,1,sites,group,rows|site name
+site pooled means,business/reporting,2,answer,each pile,sites|pooled mean
+site approximate means,business/reporting,1,sites,group,rows|site name
+site approximate means,business/reporting,2,totals,add up each,sites|sample total
+site approximate means,business/reporting,3,sizes,add up each,sites|sample size
+site approximate means,business/reporting,4,answer,divide each,totals|sizes

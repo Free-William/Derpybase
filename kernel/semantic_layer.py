@@ -916,6 +916,9 @@ def _nested(conn, req, record):
         out["status"] = status
         return _finish(conn, out, record)
 
+    if "window" in req:
+        return finish("refused: nested with window is not supported yet",
+                      "cannot combine nested aggregate with window until outer windowing is built")
     if (not isinstance(grain, list) or not grain or not all(isinstance(d, str) for d in grain)
             or set(spec) != {"grain", "aggregation"} or spec["aggregation"] != "avg"
             or req.get("shape", "table") != "table" or len(req.get("measures", [])) != 1):

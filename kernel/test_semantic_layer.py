@@ -1432,6 +1432,33 @@ def t30_blind_round_a_mart_stitch_trace_breaks():
           r_star["status"] == "answered" and len(r_star["rows"]) > 0 and r_star["rows"] == r_tall["rows"])
 
 
+def t36_c78_f4_nested_window():
+    """C78 F4: M9 nested + M6 window refuses at Q8 nested instead of running the window inside the inner grain."""
+    conn, _ = fresh()
+    facts = []
+    for i, (mo, fm, amt) in enumerate([("01", "PROF", "10"), ("03", "PROF", "20"),
+                                       ("01", "INST", "30"), ("02", "INST", "40"), ("03", "INST", "50")]):
+        e = "hwclm:NW%d#1" % i
+        facts += [(e, "service_from", "2047-" + mo + "-01"), (e, "paid_delta", amt),
+                  (e, "hw_claim_id", "NW%d" % i), (e, "claim_form", fm)]
+    sl.admit_rows(conn, "f4-data", facts, "2099-01-02T00:00:00Z", origin="observed")
+    r_ctrl = sl.plan(conn, {
+        "measures": ["paid_amount"], "dimensions": ["service_month"],
+        "filters": {"service_year": "2047"},
+        "nested": {"grain": ["claim_form"], "aggregation": "avg"},
+    }, record=False)
+    check("C78 F4 control: plain nested avg without window still answers",
+          r_ctrl["status"] == "answered" and [x["paid_amount"] for x in r_ctrl["rows"]] == [20.0, 40.0, 35.0])
+    r_nw = sl.plan(conn, {
+        "measures": ["paid_amount"], "dimensions": ["service_month"],
+        "filters": {"service_year": "2047"},
+        "nested": {"grain": ["claim_form"], "aggregation": "avg"},
+        "window": {"order": "service_month", "partition": ["claim_form"], "frame": "running"},
+    }, record=False)
+    check("C78 F4: nested + window is refused by name instead of averaging inner running totals",
+          r_nw["status"] == "refused: nested with window is not supported yet")
+
+
 def t36_c78_f3_timeseries_inclusive_end():
     """C78 F3: build_timeseries uses inclusive valid_to >= month_start matching covers_month()."""
     conn, _ = fresh()

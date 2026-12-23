@@ -2794,22 +2794,31 @@ class CloneRules(unittest.TestCase):
         ok = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(130, 1000))
         self.assertNotIn("under this box's line", ok)        # 130 GB is over BEAST's 120 GB line
 
-    def test_low_disk_on_derpy_uses_its_percent_line_not_beasts_gb(self):
+    def test_low_disk_on_derpy_uses_its_absolute_100_gb_floor_not_beasts_120(self):
         cfg = {"link_name": "derpy"}
         new = [("t", "m", "hi")]
-        big = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(180, 2000))
-        self.assertIn("180 GB free (9% of it), under this box's line of 15% of the disk", big)
-        self.assertIn("profile unified-enthusiast", big)
-        self.assertIn("the box's shared drive", big)
-        self.assertNotIn("D:\\Derp", big)                     # BEAST's drive is never named on DERPY
-        on_1tb = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(130, 1000))
-        self.assertIn("under this box's line of 15% of the disk", on_1tb)          # 13% < 15%, though over 120 GB
-        roomy = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(80, 500))
-        self.assertNotIn("under this box's line", roomy)     # 16% free: no warning, though under 120 GB
-        boxed = self.c.wake_note("codex", cfg, self.d, new, REPO, {"launch": "sandbox:--net"}, disk=(180, 2000))
-        self.assertIn("under this box's line of 15% of the disk", boxed)
+        fine = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(178, 2000))
+        self.assertNotIn("under this box's line", fine)      # DERPY on 2026-12-23: 178 GB free is fine
+        mid = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(110, 2000))
+        self.assertNotIn("under this box's line", mid)       # under BEAST's 120 GB, but over DERPY's 100 GB
+        low = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(90, 2000))
+        self.assertIn("90 GB free (4% of it), under this box's line of 100 GB", low)
+        self.assertIn("profile unified-enthusiast", low)
+        self.assertIn("the box's shared drive", low)
+        self.assertNotIn("D:\\Derp", low)                     # BEAST's drive is never named on DERPY
+        boxed = self.c.wake_note("codex", cfg, self.d, new, REPO, {"launch": "sandbox:--net"}, disk=(90, 2000))
+        self.assertIn("under this box's line of 100 GB", boxed)
         self.assertIn("reuse it", boxed)
 
+    def test_a_percent_cap_row_is_read_as_a_share_of_the_disk(self):
+        from unittest import mock
+        cfg = {"link_name": "derpy"}
+        new = [("t", "m", "hi")]
+        with mock.patch.object(self.c, "disk_cap", return_value=(15.0, "percent")):
+            low = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(130, 1000))
+            roomy = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(80, 500))
+        self.assertIn("130 GB free (13% of it), under this box's line of 15% of the disk", low)
+        self.assertNotIn("under this box's line", roomy)     # 16% free
     def test_a_box_without_a_row_gets_the_stricter_profile(self):
         p = self.c.disk_profile({"link_name": "newpc"})
         self.assertEqual(p["profile"], "everyday-pc")

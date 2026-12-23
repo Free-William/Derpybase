@@ -31,6 +31,7 @@ no small-count suppression; integrity level 'exact' only; SQLite only.
 import json
 import math
 import re
+import sys
 
 from decimal import Decimal, ROUND_HALF_EVEN, localcontext
 
@@ -813,6 +814,9 @@ def _decimal_ratio_money(num_val, den_val):
 def _exact_number(val):
     """Convert a finite Decimal to one JSON-ready numeric type: exact int for integral values (including > 2^53), float otherwise."""
     d = _parse_decimal(val)
+    limit = getattr(sys, "get_int_max_str_digits", lambda: 0)()
+    if limit and d and d.adjusted() >= limit:
+        raise _NumericRangeError("numeric result exceeds JSON integer digit limit (%d)" % limit)
     if d.as_tuple().exponent >= 0:
         return int(d)
     with _decimal_ctx(prec=max(28, len(d.as_tuple().digits) + 4, abs(d.adjusted()) + 4),

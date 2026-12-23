@@ -2426,6 +2426,18 @@ def t36_c78_f2_nonadditive_co_measures():
         ("field:max_paid", "source_attr", "paid_delta"), ("field:max_paid", "transform", "none"), ("field:max_paid", "aggregation", "max"),
         ("field:max_paid", "additivity", "non_additive"), ("field:max_paid", "sensitivity", "internal"),
     ], at)
+    # Exercise the JSON integer boundary without changing the process-wide limit.
+    limit = getattr(sys, "get_int_max_str_digits", lambda: 0)()
+    if 0 < limit <= 10000:
+        edge = "1" + "0" * (limit - 1)
+        f2f_extrema_cases.extend([
+            ("at-json-limit", "2068", ("10", "10", edge), "max_paid", int(edge), int),
+            ("neg-at-json-limit", "2071", ("10", "10", "-" + edge + ".0"), "min_paid", -int(edge), int),
+        ])
+        f2f_range_refusals.extend([
+            ("above-json-limit", "2069", ("10", "10", edge + "0"), "max_paid"),
+            ("negative-above-json-limit", "2070", ("10", "10", "-" + edge + "0.0"), "min_paid"),
+        ])
     f2f_rows, seen_yrs = [], set()
     for _lbl, yr, vals, *_rest in list(f2f_avg_cases) + list(f2f_extrema_cases) + list(f2f_range_refusals):
         if yr in seen_yrs:

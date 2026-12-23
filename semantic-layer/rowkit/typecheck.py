@@ -35,7 +35,10 @@ def findings():
                 C = idx[c]
                 if c in (a, b) or C["from_system"] != A["from_system"] or C["to_system"] != B["to_system"]:
                     continue
-                for k, v in M[a].items():
+                for k in M[a] | M[c]:
+                    v = M[a].get(k, A["fallback"] or None)
+                    if v is None:
+                        continue
                     composed = M[b].get(v, B["fallback"] or None)
                     direct = M[c].get(k, C["fallback"] or None)
                     if composed is not None and direct is not None and composed != direct:

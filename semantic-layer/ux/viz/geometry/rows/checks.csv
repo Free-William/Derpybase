@@ -1,0 +1,13 @@
+mark,needs,why
+bar,measures_min:1 any_x no_extra,"Bars take one or more measures, an axis dimension (nested allowed), and no leftover dimensions."
+line,measures_min:1 single_x no_extra_line ordered_x,"Lines need an ordered axis and no leftover dimensions so they never invent a trend between unordered categories."
+area,measures_min:1 single_x no_extra_line ordered_x additive no_multivalued_axis no_negative,"Stacked areas need an ordered axis plus additive, non-negative measures without multi-valued double counting."
+combo,measures:2 no_split single_x no_extra_line ordered_x,"Combo draws exactly two measures on one ordered axis with no colour split or panels."
+point,measures_xy:2 dims_range:1-2,"Scatter needs at least two measures (x and y) and one or two dimensions."
+heat,measures:1 dims:2,"Heatmap shades one measure across two dimensions."
+kpi,measures_min:1 dims_none_or_time,"KPI cards show one or more measures with no dimension, or a single time dimension for sparklines."
+box,row_level measures:1 not_ratio dims_range:0-1,"Box and strip distributes row-level values for one non-ratio measure across zero or one dimension."
+hist,row_level measures:1 not_ratio dims_range:0-1,"Histogram bins row-level values for one non-ratio measure across zero or one dimension."
+treemap,measures:1 additive not_cumulative dims_range:1-2 no_multivalued no_negative,"Treemap sizes areas from one additive, non-cumulative, non-negative measure across one or two single-valued dimensions."
+waterfall,measures:1 additive_steps not_cumulative dims:1,"Waterfall steps sum one additive, non-cumulative measure across one dimension."
+waffle,measures:1 additive not_cumulative dims:1 no_multivalued no_negative,"Waffle divides 100 cells across one single-valued dimension for one additive, non-cumulative, non-negative measure."

@@ -1,5 +1,5 @@
 word,lang,template,shape,note
-field,python,"({1} if isinstance({1}, Held) else {1}[{2}])",,Python: a held row passes through as the interpreter does (B35)
+field,python,"_field({1}, {2})",,Python: a held row passes through as the interpreter does (B35)
 read date,python,"read_date({1}, {2})",,
 day before,python,day_before({1}),,Python: a missing day or the first day holds
 later of,python,"___held2(max, 'later of')(None, {1}, {2})",,Python: preserve the first missing or held side
@@ -37,7 +37,7 @@ smaller of,python,"___held2(min, 'smaller of')(None, {1}, {2})",,Python: preserv
 at least,python,"___held2(lambda a, b: a >= b, 'at least')(None, {1}, {2})",,Python: preserve the first missing or held side
 with,python,"dict({1}, **{{2}: {3}})",,
 new row,python,{{1}: {2}},,
-ending of,python,"({1}.rsplit(""."", 1)[1].lower() if ""."" in {1} else """")",,
+ending of,python,ending_of({1}),,
 total of,python,"({1} if isinstance({1}, Held) else sum({1}.values()))",,
 field,sql,@column,,SQL: a field of the row being read is its column; a field of anything else has no SQL yet
 read date,sql,"(CASE WHEN {2} = 'iso' AND TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)) BETWEEN '0001-01-01' AND '9999-12-31' AND REPLACE(DATE(TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)), '+0 days'), '0300-02-29', '0300-03-01') = TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)) THEN TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)) END)",,"SQL: trim Python whitespace and normalize with +0 days for older SQLite. Only days written iso; anything else, a day that doesn't exist (2024-02-30) or a form other than iso is NULL, which stands for held (B34 review, 2026-12-18)"
@@ -56,7 +56,8 @@ minus,sql,(CASE WHEN typeof({1}) = 'integer' AND typeof({2}) = 'integer' AND (ty
 times,sql,(CASE WHEN typeof({1}) = 'integer' AND typeof({2}) = 'integer' AND (typeof(({1} * {2})) <> 'integer' OR ({1} * {2}) < -9223372036854775807) THEN NULL ELSE ({1} * {2}) END),,"SQL: NULL (held) when exact whole-number result leaves symmetric 64-bit integer range -(2^63 - 1)..(2^63 - 1) where SQLite promotes to inexact real (C55 numbers / B35)"
 smaller of,sql,"MIN(+({1}) COLLATE BINARY, +({2}) COLLATE BINARY)",,SQL: pin BINARY on both sides so NOCASE/RTRIM columns match Python order
 at least,sql,((+({1}) COLLATE BINARY) >= (+({2}) COLLATE BINARY)),,SQL: pin BINARY on both sides so NOCASE/RTRIM columns match Python order
-ending of,sql,"(CASE WHEN INSTR({1}, '.') = 0 THEN '' ELSE LOWER(REPLACE({1}, RTRIM({1}, REPLACE({1}, '.', '')), '')) END)",,
+ending of,sql,"(CASE WHEN {1} IS NULL THEN NULL WHEN instr({1},char(0)) OR {1} GLOB ('*[' || char(1) || '-' || char(31) || char(127) || ']*') THEN NULL WHEN INSTR({1}, '.') = 0 THEN '' ELSE LOWER(REPLACE({1}, RTRIM({1}, REPLACE({1}, '.', '')), '')) END)",,
+ending of,sql reason,"(CASE WHEN {1} IS NULL THEN NULL WHEN {2} IS NULL THEN 'control character in file name' WHEN {2} GLOB ('*[^' || char(1) || '-' || char(127) || ']*') THEN 'needs Unicode case folding' END)",,SQLite lower only handles ASCII. Check the ending alone.
 month of,sql,"SUBSTR({1}, 1, 7)",,
 year of,sql,"SUBSTR({1}, 1, 4)",,
 rows of file,python,"list(csv.DictReader(open(os.path.join({1}, {2}), newline="""", encoding=""utf-8"")))",py-367fa9b38584,code-as-layer P002 (PR 408): the same read; its encoding and newline are slots there

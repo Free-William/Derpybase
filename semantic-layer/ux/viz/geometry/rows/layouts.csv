@@ -1,4 +1,5 @@
 layout,x,y,polar,zero,height,why
 xy,band,linear,0,1,0,"Categories across, a linear value axis up, zero included: the bar chart's frame."
+xy_free,band,linear,0,0,0,"Categories across, a linear value axis fitted to the data range without forcing zero: for dot plots and slope charts where position, not length from zero, carries the value."
 rank,point,rank,0,0,0,"Ordered points across, the rank within each point down (#1 at the top): the bump chart's frame."
 radial,band,sqrt,1,1,360,"Categories around the circle, value as radius on a square-root scale so a wedge's area, not its length, carries the value."

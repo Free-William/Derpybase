@@ -1001,21 +1001,25 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
                  req["keyset"]["kind"]), "mart rows", "one key kind per question")
             return stop("refused: key set and mart scope on different kinds")
         if req.get("keyset") and req["keyset"].get("expr"):
-            # Round A (Antigravity): the caller's key set reads attributes too (direct, via() and anyattr()); each one
-            # must be a published field's source or a relationship key
-            mine_ks = keyset(conn, req["keyset"]["expr"], req["keyset"]["kind"], audience=req["audience"])
-            if mine_ks["status"] == "ok":
-                allowed = _mart_attrs(conn, mart_rows, req["audience"])
-                unpublished = sorted(set(mine_ks["attrs"]) - allowed)
-                if unpublished:
-                    step("Q1c mart", "refused", "the key set reads %s, which %s doesn't publish" % (", ".join(unpublished), req["mart"]),
-                         "mart rows", "a mart's key sets stay inside its subject")
-                    return stop("refused: outside the mart")
+            # Round A (Antigravity) + C08: evaluate the caller's key set at known_at/valid_on before adding mart scope;
+            # every data attribute must be a published (entity_kind, source_attr), every via() hop must stay on unique
+            # paths between published kinds, and unreadable/invalid key sets fail closed here.
+            mine_ks = keyset(conn, req["keyset"]["expr"], req["keyset"]["kind"],
+                             known_at=known_at, audience=req["audience"], valid_on=req["keyset"].get("valid_on"))
+            if mine_ks["status"] != "ok":
+                step("Q1c mart", "refused", mine_ks["status"], "store", "a mart's key sets stay inside its subject")
+                return stop("refused: key set (%s)" % mine_ks["status"])
+            pub_pairs, hop_pairs, mart_kinds = _mart_attrs(conn, mart_rows, req["audience"])
+            unpublished = sorted(
+                {"%s.%s" % p for p in set(mine_ks["data_pairs"]) - pub_pairs}
+                | {"%s.%s" % p for p in set(mine_ks["hop_pairs"]) - (pub_pairs | hop_pairs)}
+                | {"kind:%s" % tk for tk in set(mine_ks["via_targets"]) - mart_kinds}
+            )
+            if unpublished:
+                step("Q1c mart", "refused", "the key set reads %s, which %s doesn't publish" % (", ".join(unpublished), req["mart"]),
+                     "mart rows", "a mart's key sets stay inside its subject")
+                return stop("refused: outside the mart")
         if mart_rows["scope"]:
-            if req.get("keyset") and req["keyset"]["kind"] != mart_rows["scope_kind"]:
-                step("Q1c mart", "refused", "the mart is scoped on %s keys; this key set is on %s" % (mart_rows["scope_kind"],
-                     req["keyset"]["kind"]), "mart rows", "one key kind per question")
-                return stop("refused: key set and mart scope on different kinds")
             mine = req.get("keyset") or {}
             req["keyset"] = dict(mine, kind=mart_rows["scope_kind"], expr="(%s) and (%s)" % (mart_rows["scope"], mine["expr"])
                                  if mine.get("expr") else mart_rows["scope"])
@@ -1862,9 +1866,10 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         asof += " AND " + covers_day("", ":v")
     base = "(SELECT * FROM store WHERE %s AND approval = 'approved' AND entity LIKE '%s:%%')" % (asof, kind)
     any_base = "(SELECT * FROM store WHERE %s AND entity LIKE '%s:%%')" % (asof, kind)
+    term_base = "(SELECT * FROM store WHERE %s AND approval = 'approved' AND entity GLOB 'term:*')" % asof
     every = "SELECT DISTINCT entity FROM %s" % base
     args = {"k": known_at, "v": valid_on}
-    attrs, atoms, flags, path_attrs, served = set(), [], {}, [], {"tall"}
+    attrs, atoms, flags, path_attrs, hop_attrs, leaf_attrs, via_targets, served = set(), [], {}, [], [], [], set(), {"tall"}
     graph = (_use == "graph") or (_use is None and _aux(conn, "graph", known_at, audience, valid_on, kind) is not None)
     index = (_use == "inverted_index") or (_use is None and _aux(conn, "inverted_index", known_at, audience, valid_on, kind) is not None)
     if valid_on:
@@ -1900,13 +1905,15 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
                 return via(tok, arg)
             if fn == "anyattr":
                 key, val = [x.strip() for x in arg.split("=", 1)]
-                # Codex 928: resolve which attributes the metadata selects, so the audience check covers them
+                # Codex 928 + C08: resolve and match approved dictionary terms as of known_at/valid_on, so historical
+                # anyattr() answers stay invariant to later dictionary edits and gates cover historical attributes too
                 attrs.update(r[0][5:] for r in conn.execute(
-                    "SELECT DISTINCT t.entity FROM current t WHERE t.entity LIKE 'term:%' AND t.attr = ? AND t.value = ?"
-                    " AND EXISTS (SELECT 1 FROM current b WHERE b.entity LIKE ? AND b.attr = substr(t.entity, 6))",
-                    (key, val, kind + ":%")))
-                sql = ("SELECT DISTINCT b.entity FROM %s b JOIN current t ON t.entity = 'term:' || b.attr AND t.attr = %s AND t.value = %s"
-                       % (base, param(key), param(val)))
+                    "SELECT DISTINCT t.entity FROM %s t WHERE t.attr = :ak AND t.value = :av"
+                    " AND EXISTS (SELECT 1 FROM %s b WHERE b.attr = substr(t.entity, 6))" % (term_base, base),
+                    {"ak": key, "av": val, "k": known_at, "v": valid_on}))
+                sql = ("SELECT DISTINCT b.entity FROM %s b JOIN %s t ON t.entity = 'term:' || b.attr"
+                       " AND t.attr = %s AND t.value = %s"
+                       % (base, term_base, param(key), param(val)))
                 atoms.append((tok, sql))
                 return sql
             attrs.add(arg)
@@ -1978,16 +1985,20 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
             if len(hit) != 1:
                 raise ValueError("via: %d relationships for step %s from %s" % (len(hit), st, cur))
             nxt = (hit[0]["from_entity"] if back else hit[0]["to_entity"])[5:]
-            path_attrs.append((a, nxt if back else cur))   # the kind that holds the key attribute
+            hop_kind = nxt if back else cur
+            path_attrs.append((a, hop_kind))   # the kind that holds the key attribute
+            hop_attrs.append((hop_kind, a))
             hops.append((back, a, cur, nxt))
             cur = nxt
         tall = "(SELECT * FROM store WHERE %s AND approval = 'approved')" % asof
         if final:
             path_attrs.append((final, cur))
+            leaf_attrs.append((cur, final))
             c, v = typed(final, param(want))
             target = "SELECT DISTINCT entity FROM %s WHERE entity LIKE %s AND attr = %s AND %s %s %s" % (
                 tall, param(cur + ":%"), param(final), c, op, v)
         else:
+            via_targets.add(cur)
             target = None
         if graph:
             served.add("graph")
@@ -2038,10 +2049,10 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
     if not attrs and not path_attrs:
         return {"status": "the expression reads no attribute: nothing for the audience check to clear", "kind": kind, "expr": expr}
     for a, kk in sorted({(a, kind) for a in attrs} | set(path_attrs)):   # audience before anything runs: every attribute read
-        fl = _rows(conn, "SELECT field, sensitivity FROM sem_fields WHERE source_attr = ? AND entity_kind = ?", (a, kk))
-        sens = [f["sensitivity"] for f in fl if f["sensitivity"]]
-        if not sens:
-            return {"status": "'%s' has no field with a sensitivity: deny by default" % a, "kind": kind, "expr": expr}
+        fl = _rows(conn, "SELECT field, sensitivity FROM sem_fields WHERE source_attr = ? AND entity_kind = ? AND approval = 'approved'", (a, kk))
+        if not fl or any(f["sensitivity"] is None for f in fl):
+            return {"status": "'%s' has no approved field with a sensitivity: deny by default" % a, "kind": kind, "expr": expr}
+        sens = [f["sensitivity"] for f in fl]
         if max(AUDIENCE[x] for x in sens) > AUDIENCE[audience]:
             return {"status": "'%s' is %s; audience is %s" % (a, max(sens, key=AUDIENCE.get), audience), "kind": kind, "expr": expr}
     _ks_seq["n"] += 1
@@ -2052,7 +2063,10 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
     counts = [{"atom": a, "count": conn.execute("SELECT COUNT(*) FROM (%s)" % q, args).fetchone()[0]} for a, q in atoms]
     sample = [r[0] for r in conn.execute("SELECT entity FROM %s ORDER BY entity LIMIT 10" % table)]
     return {"status": "ok", "kind": kind, "expr": expr, "count": n, "of": total, "atoms": counts,
-            "attrs": sorted(attrs | {a for a, _ in path_attrs}), "served_by": " + ".join(sorted(served)),
+            "attrs": sorted(attrs | {a for a, _ in path_attrs}),
+            "data_pairs": sorted({(kind, a) for a in attrs} | set(leaf_attrs)),
+            "hop_pairs": sorted(set(hop_attrs)), "via_targets": sorted(via_targets),
+            "served_by": " + ".join(sorted(served)),
             "sample": sample, "table": table, "sql": sql, "exploration": bool(flags.get("exploration")),
             "label": "exploration key set (reads proposed provenance)" if flags.get("exploration") else "governed key set (tall side)",
             "universe": "approved %s rows as of %s%s; 'lacks' and 'not' are relative to the keys with at least one approved row"
@@ -2438,9 +2452,12 @@ def _aux(conn, form, known_at, audience, valid_on, kind=None):
 
 
 def _readable(conn, attr, kind, audience):
-    sens = [f["sensitivity"] for f in _rows(conn, "SELECT sensitivity FROM sem_fields WHERE source_attr = ? AND entity_kind = ?",
-                                              (attr, kind)) if f["sensitivity"]]
-    return bool(sens) and max(AUDIENCE[x] for x in sens) <= AUDIENCE[audience]
+    """Deny by default: at least one approved field must read (kind, attr), every approved field reading it must carry
+    a sensitivity, and the strictest must fit the audience."""
+    sens = [r[0] for r in conn.execute(
+        "SELECT sensitivity FROM sem_fields WHERE source_attr = ? AND entity_kind = ? AND approval = 'approved'",
+        (attr, kind))]
+    return bool(sens) and None not in sens and max(AUDIENCE[x] for x in sens) <= AUDIENCE[audience]
 
 
 def _assemble(conn, kind, group_attr, group, chain_attr, anchor_attr, known_at=None):
@@ -2587,11 +2604,24 @@ def witness_aux(conn, surface, cases, learned_at, audience="restricted"):
 
 
 def _mart_attrs(conn, mart_rows, audience):
-    """Attributes a caller's key set may read inside a mart: published fields' sources and relationship keys."""
-    allowed = {(field(conn, f) or {}).get("source_attr") for f in mart_rows["fields"]}
-    allowed |= {r["join_from"] for r in _rows(conn, "SELECT DISTINCT join_from FROM sem_edges WHERE kind = ? AND approval = 'approved'",
-                                              (P + "joins",))}
-    return {a for a in allowed if a}
+    """Kind-scoped attributes a caller's key set may read inside a mart:
+    published (entity_kind, source_attr) pairs, traversal (entity_kind, join_from) pairs on unique paths between
+    published kinds, and the set of published entity kinds."""
+    pub_pairs = set()
+    for fname in mart_rows["fields"]:
+        f = field(conn, fname)
+        if f and f["approval"] == "approved" and f.get("entity_kind") and f.get("source_attr"):
+            pub_pairs.add((f["entity_kind"], f["source_attr"]))
+    mart_kinds = {kk for kk, _ in pub_pairs}
+    hop_pairs = set()
+    for k1 in mart_kinds:
+        for k2 in mart_kinds:
+            if k1 != k2:
+                found = join_paths(conn, k1, k2)
+                if len(found) == 1:
+                    for h in found[0]:
+                        hop_pairs.add((h["from"], h["join_from"]))
+    return pub_pairs, hop_pairs, mart_kinds
 
 
 def stitch(conn, req, record=True):
@@ -2631,19 +2661,28 @@ def stitch(conn, req, record=True):
         step("Q2 admit", "refused", "%s has no numerator|denominator (ratio_of)" % ratio["field"], "sem_fields", "spec 5")
         return stop("refused: incomplete measure")
     step("Q1 resolve", "pass", "%s = %s / %s" % (ratio["field"], of[0], of[1]), "sem_fields", "one name, one field (C8)")
-    if req.get("mart"):   # Round A (Antigravity): a ratio asked in a mart obeys the mart, and so does each of its parts
+    mart_rows = None
+    if req.get("mart"):   # Round A (Antigravity) + C08: a ratio asked in a mart obeys the mart, including role-played dims
         mart_rows = mart(conn, req["mart"])
         if not mart_rows:
             step("Q1c mart", "refused", "no approved mart named %s" % req["mart"], "mart rows", "a mart is approved rows")
             return stop("refused: unknown mart")
-        outside = sorted({ratio["field"], *of, *req["dimensions"], *req["filters"]} - set(mart_rows["fields"]))
+        mart_set = set(mart_rows["fields"])
+        outside = {ratio["field"], *of} - mart_set
+        for d in req["dimensions"] + list(req["filters"]):
+            if field(conn, d) and _readable_field(conn, d, req["audience"]):
+                if d not in mart_set:
+                    outside.add(d)
+            elif not field(conn, d):
+                groups = {r["role_play"] for r in _rows(conn, "SELECT DISTINCT role_play FROM sem_fields WHERE lower(role_play) = lower(?)", (d,))}
+                if not groups:
+                    hits = [h for h in _resolve(conn, d) if _readable_field(conn, h, req["audience"])]
+                    if hits and all(h not in mart_set for h in hits):
+                        outside.add(d)
         if outside:
-            step("Q1c mart", "refused", "%s publishes %s; not %s" % (req["mart"], ", ".join(mart_rows["fields"]), ", ".join(outside)),
+            step("Q1c mart", "refused", "%s publishes %s; not %s" % (req["mart"], ", ".join(mart_rows["fields"]), ", ".join(sorted(outside))),
                  "mart rows", "a mart answers inside its subject")
             return stop("refused: outside the mart")
-        out["mart"] = {"mart": mart_rows["entity"], "subject": mart_rows["subject"], "scope": mart_rows["scope"]}
-        step("Q1c mart", "pass", "%s: each part is asked in the mart, under its scope and surfaces" % mart_rows["entity"],
-             "mart rows", "a mart answers inside its subject")
     parts = {}
     for p in of:
         pf = field(conn, p)
@@ -2672,6 +2711,15 @@ def stitch(conn, req, record=True):
                 return stop("refused: dimension doesn't conform")
             mapping[d] = fits[0]
         parts[p] = mapping
+    if mart_rows:
+        outside = sorted({mp[d] for mp in parts.values() for d in mp} - set(mart_rows["fields"]))
+        if outside:
+            step("Q1c mart", "refused", "%s publishes %s; not %s" % (req["mart"], ", ".join(mart_rows["fields"]), ", ".join(outside)),
+                 "mart rows", "a mart answers inside its subject")
+            return stop("refused: outside the mart")
+        out["mart"] = {"mart": mart_rows["entity"], "subject": mart_rows["subject"], "scope": mart_rows["scope"]}
+        step("Q1c mart", "pass", "%s: each part is asked in the mart, under its scope and surfaces" % mart_rows["entity"],
+             "mart rows", "a mart answers inside its subject")
     step("S1 conform", "pass", "; ".join("%s by %s" % (p, ", ".join("%s as %s" % (m, d) for d, m in mp.items()) or "nothing")
                                          for p, mp in parts.items()), "sem_fields, sem_edges", "conformed dimensions")
     answers = {}
@@ -2982,13 +3030,12 @@ def to_json(obj):
 
 def _attr_readable(conn, entity, attr, audience):
     """Self-explanation passes the same gate as an answer (Round A, Antigravity): a data attribute of a declared kind
-    shows only when every field reading it is readable by the audience (deny by default). Model rows (surfaces, marts,
-    notes, terms) carry no data value and stay readable."""
+    shows only when every approved field reading it is readable by the audience (deny by default). Model rows (surfaces,
+    marts, notes, terms) carry no data value and stay readable."""
     kind = entity.split(":", 1)[0]
     if kind not in _kinds_declared(conn):
         return True
-    sens = [r[0] for r in conn.execute("SELECT sensitivity FROM sem_fields WHERE source_attr = ? AND entity_kind = ?", (attr, kind))]
-    return bool(sens) and None not in sens and max(AUDIENCE[x] for x in sens) <= AUDIENCE[audience]
+    return _readable(conn, attr, kind, audience)
 
 
 def trace(conn, entity, attr, known_at=None, audience="internal"):

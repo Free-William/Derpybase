@@ -28,6 +28,8 @@ Limits (stated, not hidden): one fact kind per aggregate (ratios stitch two); jo
 chains, and a second route is refused; operator filters on S0; generated tables are rebuilt whole, for one audience;
 no small-count suppression; integrity level 'exact' only; SQLite only.
 """
+import functools
+import inspect
 import json
 import re
 
@@ -1014,6 +1016,41 @@ def _compute_locality(raw_rows, dims, meas, fields):
     return out
 
 
+def _snapshot(query):
+    """Keep all reads, version stamps and receipt writes in one SQLite snapshot.
+    Reserve the writer before reading for recorded calls. Unrecorded calls work
+    on read-only stores. Nested calls share the outer snapshot and a savepoint
+    keeps partial receipts out of a caller's transaction on failure.
+    """
+    signature = inspect.signature(query)
+
+    @functools.wraps(query)
+    def run(*args, **kwargs):
+        bound = signature.bind(*args, **kwargs)
+        bound.apply_defaults()
+        conn = bound.arguments["conn"]
+        nested = conn.in_transaction
+        if nested:
+            conn.execute("SAVEPOINT semantic_query")
+        else:
+            conn.execute("BEGIN IMMEDIATE" if bound.arguments["record"] else "BEGIN")
+        try:
+            result = query(*args, **kwargs)
+            conn.execute("RELEASE semantic_query" if nested else "COMMIT")
+            return result
+        except BaseException:
+            if conn.in_transaction:
+                if nested:
+                    conn.execute("ROLLBACK TO semantic_query")
+                    conn.execute("RELEASE semantic_query")
+                else:
+                    conn.execute("ROLLBACK")
+            raise
+
+    return run
+
+
+@_snapshot
 def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_proposed=False, _inner=False, _unrounded=False):
     """The output gate. req: measures, dimensions, filters {field: value}, known_at, audience, and optionally preview,
     explore, force_surface. Returns a JSON-ready dict with steps, served_by, alternatives, rows, holds and receipt."""
@@ -2251,6 +2288,7 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
                         % (kind, known_at, " valid on " + valid_on if valid_on else "")}
 
 
+@_snapshot
 def key_filter(conn, entity_kind, expr, cutoff=None, audience="internal", valid_on=None, record=True):
     """The interface's form of keyset(). expr is either the text grammar or a list of steps applied left to right:
     [{"op": "AND"|"OR"|"AND NOT", "attribute": a, "value": v}], where v may be a list (any of), None (has the
@@ -2710,6 +2748,7 @@ def build_documents(conn, kind, group_attr, chain_attr, anchor_attr, learned_at,
     return rev
 
 
+@_snapshot
 def document(conn, group, audience="internal", known_at=None, record=True, _use=None):
     """Drill into one group (a claim): its nested document from the document surface when that may serve, else
     assembled from the tall table. Attributes the audience can't read are left out (deny by default: an attribute
@@ -2802,6 +2841,7 @@ def _mart_attrs(conn, mart_rows, audience):
     return pub_pairs, hop_pairs, mart_kinds
 
 
+@_snapshot
 def stitch(conn, req, record=True):
     """A ratio of two measures that live on different kinds (PMPM: paid amount over member months). Each part is
     answered by the planner on its own cheapest surface; the parts are joined on conformed dimensions. A requested

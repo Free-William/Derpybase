@@ -162,30 +162,72 @@ _DATE = re.compile(r"\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
 _TS = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$")
 _ASCII_TS = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?(Z|[+-][0-9]{2}:?[0-9]{2})?$", re.ASCII)
 _FRAC_OR_EXP = re.compile(r"-?[0-9]+(?:\.[0-9]+(?:[eE][+-]?[0-9]+)?|[eE][+-]?[0-9]+)$", re.ASCII)
+INT64_MIN = -(1 << 63)
+INT64_MAX = (1 << 63) - 1
 
 
-def typed_value(v, itype):
+def _int_str_limit():
+    return sys.get_int_max_str_digits() if hasattr(sys, "get_int_max_str_digits") else 0
+
+
+def _parse_int64_str(s):
+    """Parse an ASCII whole-number string within signed int64 bounds without raising on oversized digit counts."""
+    digits = s[1:] if s.startswith("-") else s
+    limit = _int_str_limit()
+    if limit and len(digits) > limit:
+        return None, "integer token exceeds %d-digit limit" % limit
+    sig = digits.lstrip("0") or "0"
+    if len(sig) > 19:
+        return None, "outside signed int64 range"
+    n = int(s)
+    if n < INT64_MIN or n > INT64_MAX:
+        return None, "outside signed int64 range"
+    return n, None
+
+
+def _fits_int64_str(s):
+    if not k.INT_RE.fullmatch(s):
+        return False
+    _n, reason = _parse_int64_str(s)
+    return reason is None
+
+
+def typed_value(v, itype, keep_empty_text=False):
     """Convert one cell from kernel text to an exact Python value without float intermediates.
 
     Returns (value, reason). When valid, reason is None. When invalid, returns the original raw value
     unchanged together with a plain reason string so callers can retain and report it instead of guessing.
+    When keep_empty_text is True, empty strings '' in text columns stay '' instead of merging with None.
     """
-    if v is None or v == "":
+    if v is None:
+        return None, None
+    if v == "":
+        if keep_empty_text and itype in ("string", "text", None, ""):
+            return "", None
         return None, None
     if itype == "int64":
         if isinstance(v, bool):
             return v, "boolean is not a whole number"
         if isinstance(v, int):
+            if v < INT64_MIN or v > INT64_MAX:
+                return v, "outside signed int64 range"
             return v, None
         if isinstance(v, float):
             return v, "float is not allowed for exact int64"
         if isinstance(v, decimal.Decimal):
-            if v.is_finite() and v.as_tuple().exponent >= 0 and k.INT_RE.fullmatch(format(v, "f")):
-                return int(v), None
+            if not v.is_finite() or v.as_tuple().exponent < 0:
+                return v, "expected whole number without fractional part"
+            if v.adjusted() > 19:
+                return v, "outside signed int64 range"
+            s = format(v, "f")
+            if k.INT_RE.fullmatch(s):
+                n, reason = _parse_int64_str(s)
+                return (n, None) if reason is None else (v, reason)
             return v, "expected whole number without fractional part"
         if isinstance(v, str):
             if k.INT_RE.fullmatch(v):
-                return int(v), None
+                n, reason = _parse_int64_str(v)
+                return (n, None) if reason is None else (v, reason)
             if _FRAC_OR_EXP.fullmatch(v):
                 return v, "expected whole number without decimal point or exponent"
             return v, "not a whole number"
@@ -247,7 +289,8 @@ def infer_type(values):
     if not vals:
         return "string"
     if all(_INT.match(v) and not (len(v) > 1 and v.lstrip("-").startswith("0")) for v in vals):
-        return "int64"
+        if all(_fits_int64_str(v) for v in vals):
+            return "int64"
     if all(_INT.match(v) or _DEC.match(v) for v in vals) and not any(len(v) > 1 and v.startswith("0") and v[1] != "." for v in vals):
         return "decimal"
     if all(_DATE.match(v) for v in vals):

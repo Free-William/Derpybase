@@ -769,6 +769,258 @@ class Exactness(Base):
         self.assertEqual(val, "42")
         self.assertIn("unknown", reason)
 
+    def test_jsonl_numeric_spelling_and_int64_bounds_and_oversized_tokens(self):
+        """Bare JSONL 1.0/1e0 keep source spelling through int64 validation; signed int64 bounds and
+        >4300-digit tokens hold without raising or dropping adjacent rows."""
+        # 1. CSVW sidecar int64 spelling parity between CSV and JSONL (bare and quoted)
+        for fmt, writer in (("csv", send_out.write_csv), ("jsonl", send_out.write_jsonl)):
+            folder = os.path.join(self.tmp, "spell_" + fmt)
+            t = send_out.Table("events", [("units", "int64")], [{"units": 1}])
+            path = writer([t], folder)[0]
+            orig = open(path, encoding="utf-8").read()
+            lits = [("1", True), ("1.0", False), ("1e0", False), ("1.5", False)]
+            if fmt == "jsonl":
+                lits += [('"1.0"', False), ('"1e0"', False)]
+            for lit, should_pass in lits:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(orig.replace("1", lit))
+                _u, streams, holds = readers.open_typed(path)
+                if should_pass:
+                    self.assertEqual(holds, [], (fmt, lit))
+                    self.assertEqual(streams[0].rows[0]["units"], 1, (fmt, lit))
+                else:
+                    self.assertEqual(len(holds), 1, (fmt, lit))
+                    expected_raw = lit.strip('"')
+                    self.assertEqual(streams[0].rows[0]["units"], expected_raw, (fmt, lit))
+                    self.assertEqual(holds[0]["value"], expected_raw, (fmt, lit))
+        # 2. Standalone files with explicit int64 override: bounds + 4500-digit tokens never crash batch
+        before_limit = sys.get_int_max_str_digits() if hasattr(sys, "get_int_max_str_digits") else None
+        big_4500 = "9" * 4500
+        lead_zero_4500 = "0" * 4500 + "1"
+        cases = [
+            ("8", 8, 0),
+            (str(ioc.INT64_MAX), ioc.INT64_MAX, 0),
+            (str(ioc.INT64_MIN), ioc.INT64_MIN, 0),
+            ("8.0", "8.0", 1),
+            ("8e0", "8e0", 1),
+            ("8.5", "8.5", 1),
+            ("9223372036854775808", "9223372036854775808", 1),
+            ("-9223372036854775809", "-9223372036854775809", 1),
+            (big_4500, big_4500, 1),
+            ("-" + big_4500, "-" + big_4500, 1),
+            (lead_zero_4500, lead_zero_4500, 1),
+        ]
+        for fmt in ("csv", "jsonl"):
+            for i, (tok, expected_val, expected_holds) in enumerate(cases):
+                if fmt == "jsonl" and tok == lead_zero_4500:
+                    tok_wire = json.dumps(tok)   # JSON forbids leading zeros on bare numbers
+                else:
+                    tok_wire = tok
+                p = os.path.join(self.tmp, "int64_%s_%d.%s" % (fmt, i, fmt))
+                body = ("units\n3\n%s\n4\n" % tok_wire) if fmt == "csv" else (
+                    '{"units":3}\n{"units":%s}\n{"units":4}\n' % tok_wire)
+                write(p, body)
+                _u, streams, holds = readers.open_typed(p, types={"units": "int64"})
+                rows = streams[0].rows
+                self.assertEqual(rows[0]["units"], 3, (fmt, i))
+                self.assertEqual(rows[2]["units"], 4, (fmt, i))
+                self.assertEqual(rows[1]["units"], expected_val, (fmt, i))
+                self.assertEqual(len(holds), expected_holds, (fmt, i))
+        # Direct typed_value bounds on Python int and large Decimal
+        self.assertEqual(readers.typed_value(ioc.INT64_MAX + 1, "int64")[0], ioc.INT64_MAX + 1)
+        self.assertIsNotNone(readers.typed_value(ioc.INT64_MAX + 1, "int64")[1])
+        self.assertIsNotNone(readers.typed_value(decimal.Decimal("1E+5000"), "int64")[1])
+        if before_limit is not None:
+            self.assertEqual(sys.get_int_max_str_digits(), before_limit)
+
+    def test_jsonl_duplicate_keys_refused_in_all_paths(self):
+        """Duplicate JSON object keys (both orders, equal repeats, escaped keys, nested) are refused
+        with line and field name in read_jsonl and streaming _messages (Singer/Airbyte)."""
+        clean = write(os.path.join(self.tmp, "scan_clean.jsonl"), '{"bin":"01","sku":"001","qty":7}\n')
+        _u, streams, holds = readers.open_typed(clean, {"bin": "string", "sku": "string", "qty": "int64"})
+        self.assertEqual(holds, [])
+        self.assertEqual(streams[0].rows, [{"bin": "01", "sku": "001", "qty": 7}])
+        bad_lines = [
+            ("dup_first", '{"qty":2,"bin":"01","sku":"001","qty":7}\n', "qty"),
+            ("dup_last", '{"bin":"01","sku":"001","qty":7,"qty":2}\n', "qty"),
+            ("dup_same", '{"qty":7,"bin":"01","sku":"001","qty":7}\n', "qty"),
+            ("dup_escaped", '{"\\u0071ty":2,"bin":"01","sku":"001","qty":7}\n', "qty"),
+            ("dup_nested", '{"bin":"01","nested":{"a":1,"a":2}}\n', "a"),
+        ]
+        for label, line, field in bad_lines:
+            p = write(os.path.join(self.tmp, label + ".jsonl"), '{"bin":"01","sku":"001","qty":5}\n' + line)
+            with self.assertRaises(ioc.IORefused) as ctx:
+                readers.open_typed(p, {"bin": "string", "sku": "string", "qty": "int64"})
+            self.assertIn("line 2", str(ctx.exception), label)
+            self.assertIn(field, str(ctx.exception), label)
+        # Streaming _messages path: Singer and Airbyte
+        sg = write(os.path.join(self.tmp, "dup.singer.jsonl"),
+                   '{"type":"SCHEMA","stream":"s","schema":{"type":"object","properties":{}},"key_properties":[]}\n'
+                   '{"type":"RECORD","stream":"s","record":{"\\u0071ty":2,"qty":7}}\n')
+        with self.assertRaises(ioc.IORefused) as ctx:
+            readers.open_typed("singer:" + sg)
+        self.assertIn("line 2", str(ctx.exception))
+        self.assertIn("qty", str(ctx.exception))
+        ab = write(os.path.join(self.tmp, "dup.airbyte.jsonl"),
+                   '{"type":"RECORD","record":{"stream":"s","data":{"qty":7,"qty":2},"emitted_at":0}}\n')
+        with self.assertRaises(ioc.IORefused) as ctx:
+            readers.open_typed("airbyte:" + ab)
+        self.assertIn("line 1", str(ctx.exception))
+        self.assertIn("qty", str(ctx.exception))
+
+    def test_flattening_path_collisions_refused_across_protocols_and_schemas(self):
+        """Distinct source paths that flatten to the same column name are refused in any member order
+        across JSONL, Singer, Airbyte, and declared schemas, while non-colliding mixed paths pass."""
+        types = {"route__from": "string", "route__to": "string"}
+        # Unambiguous controls including mixed nested + literal coexist cleanly
+        controls = [
+            {"route__from": "A", "route__to": "B"},
+            {"route": {"from": "A", "to": "B"}},
+            {"route": {"from": "A"}, "route__to": "B"},
+            {"route__to": "B", "route": {"from": "A"}},
+        ]
+        for feed in ("jsonl", "singer", "airbyte"):
+            for idx, obj in enumerate(controls):
+                p = os.path.join(self.tmp, "ctl_%s_%d.jsonl" % (feed, idx))
+                if feed == "jsonl":
+                    write(p, json.dumps(obj) + "\n")
+                    spec = p
+                elif feed == "singer":
+                    write(p, json.dumps({"type": "SCHEMA", "stream": "moves", "schema": {"type": "object", "properties": {}}, "key_properties": []}) + "\n"
+                             + json.dumps({"type": "RECORD", "stream": "moves", "record": obj}) + "\n")
+                    spec = "singer:" + p
+                else:
+                    write(p, json.dumps({"type": "RECORD", "record": {"stream": "moves", "data": obj, "emitted_at": 0}}) + "\n")
+                    spec = "airbyte:" + p
+                _u, streams, holds = readers.open_typed(spec, types)
+                self.assertEqual(holds, [], (feed, idx))
+                self.assertEqual(streams[0].rows[0], {"route__from": "A", "route__to": "B"}, (feed, idx))
+        # Colliding variants (including equal values, reversed order, and deep nesting) refused in every feed
+        collisions = [
+            ("same", {"route": {"from": "A", "to": "B"}, "route__to": "B"}, "route__to", "route.to"),
+            ("same_rev", {"route__to": "B", "route": {"from": "A", "to": "B"}}, "route__to", "route.to"),
+            ("conflict", {"route": {"from": "A", "to": "B"}, "route__from": "B", "route__to": "A"}, "route__from", "route.from"),
+            ("deep", {"a": {"b__c": 1}, "a__b": {"c": 2}}, "a__b__c", "a.b__c"),
+        ]
+        for feed in ("jsonl", "singer", "airbyte"):
+            for label, obj, col, nested_path in collisions:
+                p = os.path.join(self.tmp, "col_%s_%s.jsonl" % (feed, label))
+                if feed == "jsonl":
+                    write(p, json.dumps(obj) + "\n")
+                    spec = p
+                elif feed == "singer":
+                    write(p, json.dumps({"type": "SCHEMA", "stream": "moves", "schema": {"type": "object", "properties": {}}, "key_properties": []}) + "\n"
+                             + json.dumps({"type": "RECORD", "stream": "moves", "record": obj}) + "\n")
+                    spec = "singer:" + p
+                else:
+                    write(p, json.dumps({"type": "RECORD", "record": {"stream": "moves", "data": obj, "emitted_at": 0}}) + "\n")
+                    spec = "airbyte:" + p
+                with self.assertRaises(ioc.IORefused) as ctx:
+                    readers.open_typed(spec, types)
+                msg = str(ctx.exception)
+                self.assertIn(col, msg, (feed, label))
+                self.assertIn(nested_path, msg, (feed, label))
+                self.assertIn("line", msg, (feed, label))
+        # Schema flattening collisions in _flat_props (Singer SCHEMA and Airbyte CATALOG)
+        bad_props = {
+            "route": {"type": "object", "properties": {"from": {"type": "string"}, "to": {"type": "string"}}},
+            "route__from": {"type": "string"},
+        }
+        sg_sch = write(os.path.join(self.tmp, "bad_sch.singer.jsonl"),
+                       json.dumps({"type": "SCHEMA", "stream": "moves", "schema": {"type": "object", "properties": bad_props}, "key_properties": []}) + "\n"
+                       + json.dumps({"type": "RECORD", "stream": "moves", "record": {"route__from": "A"}}) + "\n")
+        with self.assertRaises(ioc.IORefused) as ctx:
+            readers.read_singer(sg_sch)
+        self.assertIn("route__from", str(ctx.exception))
+        self.assertIn("route.from", str(ctx.exception))
+        ab_cat = write(os.path.join(self.tmp, "bad_cat.json"),
+                       json.dumps({"streams": [{"name": "moves", "json_schema": {"properties": dict(reversed(list(bad_props.items())))}}]}))
+        ab_rec = write(os.path.join(self.tmp, "bad_cat_rec.jsonl"),
+                       json.dumps({"type": "RECORD", "record": {"stream": "moves", "data": {"route__from": "A"}, "emitted_at": 0}}) + "\n")
+        with self.assertRaises(ioc.IORefused) as ctx:
+            readers.read_airbyte("%s?catalog=%s" % (ab_rec, ab_cat))
+        self.assertIn("route__from", str(ctx.exception))
+        self.assertIn("route.from", str(ctx.exception))
+        # Mixed schema control succeeds
+        mixed_props = {"route": {"type": "object", "properties": {"from": {"type": "string"}}}, "route__to": {"type": "string"}}
+        self.assertEqual(set(readers._flat_props(mixed_props)), {"route__from", "route__to"})
+
+    def test_csv_lone_cr_quoting_delimiter_detection_and_empty_text_policy(self):
+        """CSV writer quotes lone CR so rows never split on replay; reader honors CSVW dialect and
+        header/row width consistency over naive tab counts; opt-in keep_empty_text preserves '' vs None."""
+        cols = [("rank", "int64"), ("ticket", "string")]
+        fixtures = [
+            ("digits", ["0012", "12", "012"]),
+            ("literals", ["null", "None", "NA"]),
+            ("spaces", [" A", "A", "A "]),
+            ("unicode", ["\u00e9", "e\u0301", "\u6771\u4eac"]),
+            ("quoted", ["a,b", 'a"b', "a\nb"]),
+            ("tabs", ["a\tb\tc", "d\te\tf", "g\th\ti"]),
+            ("CR", ["a\rb", "c", "d"]),
+            ("CR-number", ["a\r4", "c", "d"]),
+            ("CRLF", ["a\r\nb", "c", "d"]),
+        ]
+        for fmt, writer in (("csv", send_out.write_csv), ("jsonl", send_out.write_jsonl)):
+            for case, ids in fixtures:
+                rows = [{"rank": r, "ticket": tok} for r, tok in zip((3, 1, 2), ids)]
+                t = send_out.Table("queue", cols, rows)
+                folder = os.path.join(self.tmp, "tick_%s_%s" % (fmt, case))
+                path = writer([t], folder)[0]
+                _u, streams, holds = readers.open_typed(path, types=dict(cols))
+                self.assertEqual(holds, [], (fmt, case))
+                self.assertEqual(streams[0].rows, rows, (fmt, case))
+                self.assertTrue(send_out.same(send_out.checks(t), send_out.checks_from_rows(t, streams[0].rows)), (fmt, case))
+        # Tab-rich CSV still parses as comma-delimited even WITHOUT its CSVW sidecar
+        tab_csv = os.path.join(self.tmp, "tabs_no_sidecar.csv")
+        write(tab_csv, "rank,ticket\n3,a\tb\tc\n1,d\te\tf\n2,g\th\ti\n")
+        _u, streams, holds = readers.open_typed(tab_csv, types=dict(cols))
+        self.assertEqual(holds, [])
+        self.assertEqual([r["ticket"] for r in streams[0].rows], ["a\tb\tc", "d\te\tf", "g\th\ti"])
+        # Real .tsv control and tab-delimited .csv control still read as TSV
+        real_tsv = write(os.path.join(self.tmp, "real.tsv"), "rank\tticket\n3\ta,b,c\n1\td,e,f\n")
+        self.assertEqual([r["ticket"] for r in readers.read_csv(real_tsv).rows], ["a,b,c", "d,e,f"])
+        tsv_as_csv = write(os.path.join(self.tmp, "tsv_named.csv"), "rank\tticket\n3\ta,b,c\n1\td,e,f\n")
+        self.assertEqual([r["ticket"] for r in readers.read_csv(tsv_as_csv).rows], ["a,b,c", "d,e,f"])
+        # Tab-delimited .csv whose header also contains an unquoted comma requires width consistency
+        tsv_qcomma = write(os.path.join(self.tmp, "tsv_qcomma.csv"), "rank,id\tticket\n3\ta\n1\tb\n")
+        self.assertEqual(readers.read_csv(tsv_qcomma).rows, [{"rank,id": "3", "ticket": "a"}, {"rank,id": "1", "ticket": "b"}])
+        # CSVW sidecar declared dialect delimiter (e.g. ';') is honored over commas inside fields
+        semi_csv = write(os.path.join(self.tmp, "semi.csv"), "rank;ticket\n3;a,b,c\n1;d,e,f\n")
+        ioc.write_json(semi_csv + "-metadata.json", {
+            "@context": "http://www.w3.org/ns/csvw",
+            "dialect": {"delimiter": ";"},
+            "tableSchema": {"columns": [{"name": "rank", "datatype": "integer"}, {"name": "ticket", "datatype": "string"}]},
+        })
+        _u, streams, holds = readers.open_typed(semi_csv)
+        self.assertEqual(holds, [])
+        self.assertEqual(streams[0].rows, [{"rank": 3, "ticket": "a,b,c"}, {"rank": 1, "ticket": "d,e,f"}])
+        # Lossless empty-text policy: opt-in distinguishes '' from None on JSONL and refuses lossy CSV export
+        blank_rows = [{"rank": 3, "ticket": ""}, {"rank": 1, "ticket": None}, {"rank": 2, "ticket": " "}]
+        t_blank = send_out.Table("queue", cols, blank_rows)
+        jl_dir = os.path.join(self.tmp, "blank_jl")
+        jl_path = send_out.write_jsonl([t_blank], jl_dir)[0]
+        # Default keeps existing blank semantics ('' merges with None)
+        _u, s_def, h_def = readers.open_typed(jl_path, types=dict(cols))
+        self.assertEqual(h_def, [])
+        self.assertIsNone(s_def[0].rows[0]["ticket"])
+        # Opt-in keep_empty_text preserves '' vs None losslessly in JSONL + checks()
+        _u, s_lossless, h_lossless = readers.open_typed(jl_path, types=dict(cols), keep_empty_text=True)
+        self.assertEqual(h_lossless, [])
+        self.assertEqual(s_lossless[0].rows, blank_rows)
+        self.assertTrue(send_out.same(
+            send_out.checks(t_blank, keep_empty_text=True),
+            send_out.checks_from_rows(t_blank, s_lossless[0].rows, keep_empty_text=True),
+        ))
+        swapped_null = [{"rank": 3, "ticket": None}, {"rank": 1, "ticket": None}, {"rank": 2, "ticket": " "}]
+        self.assertFalse(send_out.same(
+            send_out.checks(t_blank, keep_empty_text=True),
+            send_out.checks_from_rows(t_blank, swapped_null, keep_empty_text=True),
+        ))
+        # Plain CSV refuses silent '' -> None loss when keep_empty_text=True
+        with self.assertRaises(ioc.IORefused) as ctx:
+            send_out.write_csv([t_blank], os.path.join(self.tmp, "blank_csv"), keep_empty_text=True)
+        self.assertIn("queue.ticket", str(ctx.exception))
+
     def test_table_names_must_be_unique_and_plain(self):
         self.bring(self.csv_source())
         real = send_out.wide_tables

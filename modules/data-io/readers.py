@@ -79,12 +79,13 @@ def open_source(spec):
     return read_arrow(spec)
 
 
-def typed_rows(stream, types=None):
+def typed_rows(stream, types=None, keep_empty_text=False):
     """Convert a Stream (or row dicts with a column->type map) from kernel text to exact Python values.
 
     Returns (rows, holds). Invalid cells keep their raw value in `rows` and record a hold dict
     {"row", "column", "type", "value", "reason"} (plus "stream" when given a Stream) instead of
-    guessing or converting through floats.
+    guessing or converting through floats. Set keep_empty_text=True to keep '' distinct from None
+    in text columns.
     """
     if isinstance(stream, Stream):
         col_types = {c["name"]: c["type"] for c in stream.columns}
@@ -98,7 +99,7 @@ def typed_rows(stream, types=None):
         rec = {}
         for col, raw in r.items():
             it = col_types.get(col, "string")
-            val, reason = typed_value(raw, it)
+            val, reason = typed_value(raw, it, keep_empty_text=keep_empty_text)
             rec[col] = val
             if reason is not None:
                 h = {"row": idx, "column": col, "type": it, "value": raw, "reason": reason}
@@ -109,19 +110,19 @@ def typed_rows(stream, types=None):
     return out, holds
 
 
-def typed_stream(stream, types=None):
+def typed_stream(stream, types=None, keep_empty_text=False):
     """Convert a Stream's rows to exact Python values; returns (Stream, holds)."""
-    rows, holds = typed_rows(stream, types=types)
+    rows, holds = typed_rows(stream, types=types, keep_empty_text=keep_empty_text)
     cols = [dict(c, type=(types or {}).get(c["name"], c["type"])) for c in stream.columns]
     return Stream(stream.name, cols, rows, key=stream.key, source=stream.source, comment=stream.comment), holds
 
 
-def open_typed(spec, types=None):
+def open_typed(spec, types=None, keep_empty_text=False):
     """open_source(spec) with exact typed values per stream; returns (connector ids, [Stream], holds)."""
     used, streams = open_source(spec)
     out, holds = [], []
     for s in streams:
-        ts, hs = typed_stream(s, types=types)
+        ts, hs = typed_stream(s, types=types, keep_empty_text=keep_empty_text)
         out.append(ts)
         holds.extend(hs)
     return used, out, holds
@@ -129,26 +130,115 @@ def open_typed(spec, types=None):
 
 # ------------------------------------------------------------------------------------------------ files
 
-def _csvw(path):
-    """A W3C CSVW sidecar (path + '-metadata.json'), as send_out writes it: declared types, meanings, key."""
+class _JsonNum:
+    """Preserves a raw JSON numeric token spelling (e.g. '1.0', '1e0', or an oversized integer)
+    through JSON parsing so declared-type validation sees the original source spelling."""
+    __slots__ = ("raw", "is_float")
+
+    def __init__(self, raw, is_float=True):
+        self.raw = raw
+        self.is_float = is_float
+
+    def __str__(self):
+        return self.raw
+
+
+def _parse_json_int(s):
+    digits = s[1:] if s.startswith("-") else s
+    limit = ioc._int_str_limit()
+    if limit and len(digits) > limit:
+        return _JsonNum(s, is_float=False)
+    return int(s)
+
+
+def _parse_json_float(s):
+    return _JsonNum(s, is_float=True)
+
+
+def _no_dup_pairs(where):
+    def hook(pairs):
+        obj = {}
+        for kk, v in pairs:
+            if kk in obj:
+                raise IORefused("%s repeats field %r" % (where, kk))
+            obj[kk] = v
+        return obj
+    return hook
+
+
+def _json_loads(line, where):
+    return json.loads(line, parse_float=_parse_json_float, parse_int=_parse_json_int,
+                      object_pairs_hook=_no_dup_pairs(where))
+
+
+def _csvw_meta(path):
+    """A W3C CSVW sidecar (path + '-metadata.json'): declared types, meanings, key, dialect delimiter, column order."""
     side = path + "-metadata.json"
     if not os.path.exists(side):
-        return {}, {}, []
+        return {}, {}, [], None, []
     with open(side, encoding="utf-8") as f:
         meta = json.load(f)
     schema = meta.get("tableSchema", {})
     back = ioc.type_map("csvw.to.interchange")
-    types = {c["name"]: back.get(c.get("datatype", "string"), "string") for c in schema.get("columns", [])}
-    notes = {c["name"]: c.get("dc:description") for c in schema.get("columns", []) if c.get("dc:description")}
+    cols_meta = schema.get("columns", [])
+    types = {c["name"]: back.get(c.get("datatype", "string"), "string") for c in cols_meta}
+    notes = {c["name"]: c.get("dc:description") for c in cols_meta if c.get("dc:description")}
     key = schema.get("primaryKey") or []
-    return types, notes, [key] if isinstance(key, str) else list(key)
+    dialect_delim = (meta.get("dialect") or {}).get("delimiter")
+    col_order = [c["name"] for c in cols_meta if "name" in c]
+    return types, notes, [key] if isinstance(key, str) else list(key), dialect_delim, col_order
+
+
+def _csvw(path):
+    """A W3C CSVW sidecar (path + '-metadata.json'), as send_out writes it: declared types, meanings, key."""
+    types, notes, key, _delim, _cols = _csvw_meta(path)
+    return types, notes, key
+
+
+def _csv_delimiter(f, path, dialect_delim=None, csvw_cols=()):
+    """Choose CSV delimiter: honor CSVW dialect first, then .tsv extension, else check candidate widths."""
+    if dialect_delim:
+        return dialect_delim
+    if path.lower().endswith(".tsv"):
+        return "\t"
+    stats = {}
+    for d in (",", "\t"):
+        f.seek(0)
+        rd = csv.reader(f, delimiter=d)
+        sample = []
+        for _ in range(25):
+            row = next(rd, None)
+            if row is None:
+                break
+            sample.append(row)
+        hdr = sample[0] if sample else []
+        data = sample[1:]
+        width = len(hdr)
+        stats[d] = {
+            "csvw": bool(csvw_cols and hdr == list(csvw_cols)),
+            "splits": width >= 2,
+            "consistent": width >= 2 and all(len(r) == width for r in data),
+        }
+    f.seek(0)
+    if csvw_cols:
+        csvw_hits = [d for d in (",", "\t") if stats[d]["csvw"]]
+        if len(csvw_hits) == 1:
+            return csvw_hits[0]
+    consistent = [d for d in (",", "\t") if stats[d]["consistent"]]
+    if len(consistent) == 1:
+        return consistent[0]
+    if len(consistent) == 2:
+        return ","
+    splitters = [d for d in (",", "\t") if stats[d]["splits"]]
+    if len(splitters) == 1:
+        return splitters[0]
+    return ","
 
 
 def read_csv(path):
+    types, notes, key, dialect_delim, csvw_cols = _csvw_meta(path)
     with open(path, newline="", encoding="utf-8-sig") as f:
-        sample = f.read(4096)
-        f.seek(0)
-        delim = "\t" if path.lower().endswith(".tsv") or sample.count("\t") > sample.count(",") else ","
+        delim = _csv_delimiter(f, path, dialect_delim=dialect_delim, csvw_cols=csvw_cols)
         rd = csv.DictReader(f, delimiter=delim)
         rows = [dict(r) for r in rd]
         names = rd.fieldnames or []
@@ -159,7 +249,6 @@ def read_csv(path):
     for i, r in enumerate(rows):
         if None in r:
             raise IORefused("%s row %d has more cells than the header" % (path, i + 2))
-    types, notes, key = _csvw(path)
     cols = typed_columns(names, rows, types)
     for c in cols:
         c["comment"] = notes.get(c["name"])
@@ -172,13 +261,14 @@ def read_jsonl(path):
         for i, line in enumerate(f):
             if not line.strip():
                 continue
+            where = "%s line %d" % (path, i + 1)
             try:
-                obj = json.loads(line, parse_float=decimal.Decimal)
+                obj = _json_loads(line, where)
             except ValueError as e:
-                raise IORefused("%s line %d isn't JSON: %s" % (path, i + 1, e))
+                raise IORefused("%s isn't JSON: %s" % (where, e))
             if not isinstance(obj, dict):
-                raise IORefused("%s line %d isn't an object" % (path, i + 1))
-            obj = _flat(obj, "%s line %d" % (path, i + 1))
+                raise IORefused("%s isn't an object" % where)
+            obj = _flat(obj, where)
             for kk in obj:
                 if kk not in names:
                     names.append(kk)
@@ -188,13 +278,16 @@ def read_jsonl(path):
         vals = [r.get(n) for r in rows if r.get(n) is not None]
         if vals and all(isinstance(v, bool) for v in vals):
             declared[n] = "boolean"
-        elif vals and all(isinstance(v, int) and not isinstance(v, bool) for v in vals):
+        elif vals and all(isinstance(v, int) and not isinstance(v, bool) and ioc.INT64_MIN <= v <= ioc.INT64_MAX for v in vals):
             declared[n] = "int64"
-        elif vals and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in vals):
+        elif vals and all(((isinstance(v, (int, float)) and not isinstance(v, bool)) or isinstance(v, _JsonNum)) for v in vals):
             declared[n] = "decimal"
     side_types, notes, key = _csvw(path)       # send_out writes the same CSVW sidecar beside JSON lines
     declared.update(side_types)
-    rows = [{n: (None if r.get(n) is None else (r[n] if isinstance(r[n], str) else kernel_value(r[n], declared.get(n, "string"))))
+    rows = [{n: (None if r.get(n) is None else
+                 r[n].raw if isinstance(r[n], _JsonNum) else
+                 r[n] if isinstance(r[n], str) else
+                 kernel_value(r[n], declared.get(n, "string")))
              for n in names} for r in rows]
     cols = typed_columns(names, rows, declared)
     for c in cols:
@@ -333,38 +426,65 @@ def _messages(path):
         for i, line in enumerate(f):
             if not line.strip():
                 continue
+            where = "%s line %d" % (path or "stdin", i + 1)
             try:
-                yield i + 1, json.loads(line, parse_float=decimal.Decimal)
+                yield i + 1, _json_loads(line, where)
             except ValueError:
-                raise IORefused("%s line %d isn't a JSON message" % (path or "stdin", i + 1))
+                raise IORefused("%s isn't a JSON message" % where)
     finally:
         if f is not sys.stdin:
             f.close()
 
 
-def _flat(record, path, prefix=""):
+def _fmt_path(parts):
+    if all("." not in p for p in parts):
+        return ".".join(parts)
+    return " -> ".join(repr(p) for p in parts)
+
+
+def _flat(record, path, prefix="", _src=(), _out=None, _seen=None):
     """Nested objects become prefix__child columns (as dlt and most warehouse loaders name them). A list can't become
-    one column without guessing, so it's refused: dlt turns lists into child tables, and that's the tool for it."""
-    out = {}
+    one column without guessing, so it's refused: dlt turns lists into child tables, and that's the tool for it.
+    Two distinct source paths that flatten to the same column name are refused rather than silently overwriting."""
+    out = {} if _out is None else _out
+    seen = {} if _seen is None else _seen
     for kk, v in record.items():
         name = prefix + kk
+        src = _src + (kk,)
         if isinstance(v, dict):
-            out.update(_flat(v, path, name + "__"))
+            _flat(v, path, name + "__", src, out, seen)
         elif isinstance(v, list):
             raise IORefused("%s: %r is a list; land it through dlt (child tables) or flatten it in the source first" % (path or "stdin", name))
         else:
+            if name in seen:
+                raise IORefused("%s: flattened column %r collides between %s and %s"
+                                % (path or "stdin", name, _fmt_path(seen[name]), _fmt_path(src)))
+            seen[name] = src
             out[name] = v
     return out
 
 
-def _flat_props(props, prefix=""):
-    out = {}
+def _flat_props(props, prefix="", where="", _src=(), _out=None, _seen=None):
+    out = {} if _out is None else _out
+    seen = {} if _seen is None else _seen
     for n, p in props.items():
-        if "properties" in p and "object" in (p.get("type") if isinstance(p.get("type"), list) else [p.get("type")]):
-            out.update(_flat_props(p["properties"], prefix + n + "__"))
+        name = prefix + n
+        src = _src + (n,)
+        if isinstance(p, dict) and "properties" in p and "object" in (p.get("type") if isinstance(p.get("type"), list) else [p.get("type")]):
+            _flat_props(p["properties"], name + "__", where, src, out, seen)
         else:
-            out[prefix + n] = p
+            if name in seen:
+                raise IORefused("%s: flattened schema column %r collides between %s and %s"
+                                % (where or "schema", name, _fmt_path(seen[name]), _fmt_path(src)))
+            seen[name] = src
+            out[name] = p
     return out
+
+
+def _proto_cell(v, itype):
+    if isinstance(v, _JsonNum):
+        return v.raw
+    return kernel_value(v, itype)
 
 
 def _with_extras(cols, data):
@@ -393,7 +513,7 @@ def read_singer(path):
             s = m.get("stream")
             if s not in schemas:
                 raise IORefused("%s line %d: RECORD for %r before its SCHEMA (the Singer spec requires one)" % (path or "stdin", line, s))
-            rows.setdefault(s, []).append(_flat(m["record"], path))
+            rows.setdefault(s, []).append(_flat(m["record"], "%s line %d" % (path or "stdin", line)))
         elif t in ("STATE", "ACTIVATE_VERSION", "BATCH"):
             continue
         else:
@@ -401,10 +521,10 @@ def read_singer(path):
     out = []
     for s in order:
         sch = schemas[s]
-        props = _flat_props(sch["schema"].get("properties", {}))
+        props = _flat_props(sch["schema"].get("properties", {}), where="%s stream %r" % (path or "stdin", s))
         cols = [{"name": n, "type": json_schema_type(p), "comment": p.get("description")} for n, p in props.items()]
         cols = _with_extras(cols, rows.get(s, []))
-        data = [{c["name"]: kernel_value(r.get(c["name"]), c["type"]) for c in cols} for r in rows.get(s, [])]
+        data = [{c["name"]: _proto_cell(r.get(c["name"]), c["type"]) for c in cols} for r in rows.get(s, [])]
         out.append(Stream(s, cols, data, key=sch.get("key_properties") or [], source="singer:%s" % (os.path.basename(path) or "stdin")))
     if not out:
         raise IORefused("%s has no SCHEMA message" % (path or "stdin"))
@@ -419,7 +539,7 @@ def read_airbyte(spec):
     streams = {}
     if catalog_path:
         with open(catalog_path, encoding="utf-8") as f:
-            cat = json.load(f)
+            cat = json.load(f, object_pairs_hook=_no_dup_pairs(catalog_path))
         cat = cat.get("catalog", cat)
         for s in cat.get("streams", []):
             s = s.get("stream", s)          # configured catalogs wrap each stream
@@ -435,7 +555,7 @@ def read_airbyte(spec):
             name = rec["stream"]
             if name not in order:
                 order.append(name)
-            rows.setdefault(name, []).append(_flat(rec["data"], path))
+            rows.setdefault(name, []).append(_flat(rec["data"], "%s line %d" % (path or "stdin", line)))
         elif t in ("STATE", "LOG", "TRACE", "CONTROL", "SPEC", "CONNECTION_STATUS"):
             continue
         else:
@@ -445,7 +565,8 @@ def read_airbyte(spec):
         s = streams.get(name)
         data = rows[name]
         if s:
-            props = _flat_props(s.get("json_schema", {}).get("properties", {}))
+            props = _flat_props(s.get("json_schema", {}).get("properties", {}),
+                                where="%s stream %r" % (catalog_path or path or "stdin", name))
             cols = [{"name": n, "type": json_schema_type(p), "comment": p.get("description")} for n, p in props.items()]
             pk = s.get("source_defined_primary_key") or []
             key = [p[0] if isinstance(p, list) else p for p in pk]
@@ -456,7 +577,7 @@ def read_airbyte(spec):
                 names += [kk for kk in r if kk not in names]
             cols = typed_columns(names, [{kk: (None if v is None else str(v)) for kk, v in r.items()} for r in data])
             key = []
-        data = [{c["name"]: kernel_value(r.get(c["name"]), c["type"]) for c in cols} for r in data]
+        data = [{c["name"]: _proto_cell(r.get(c["name"]), c["type"]) for c in cols} for r in data]
         out.append(Stream(name, cols, data, key=key, source="airbyte:%s" % os.path.basename(path)))
     if not out:
         raise IORefused("%s has no RECORD message" % path)

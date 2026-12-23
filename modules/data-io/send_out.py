@@ -265,10 +265,12 @@ def _num(v):
     return decimal.Decimal(str(v)) if v not in (None, "") else None
 
 
-def canon(v, it):
+def canon(v, it, keep_empty_text=False):
     """One spelling per value, whatever the target hands back: decimals normalized, dates as YYYY-MM-DD."""
-    if v is None or v == "":
-        return ""
+    if v is None:
+        return None if keep_empty_text else ""
+    if v == "":
+        return "" if (keep_empty_text and it in ("string", "text", None, "")) else (None if keep_empty_text else "")
     if it in ("int64", "decimal"):
         d = decimal.Decimal(repr(v)) if isinstance(v, float) else decimal.Decimal(str(v))
         d = EXACT.normalize(d)
@@ -278,14 +280,15 @@ def canon(v, it):
     return str(v)
 
 
-def _row_hash(row, columns):
-    rec = json.dumps([canon(row.get(name), it) for name, it in columns], separators=(",", ":"), ensure_ascii=False)
+def _row_hash(row, columns, keep_empty_text=False):
+    rec = json.dumps([canon(row.get(name), it, keep_empty_text=keep_empty_text) for name, it in columns],
+                     separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(rec.encode("utf-8")).hexdigest()
 
 
-def row_counts(columns, rows):
+def row_counts(columns, rows, keep_empty_text=False):
     """Canonical whole-row digest counts for one batch: preserves duplicate counts and ignores row order."""
-    return Counter(_row_hash(r, columns) for r in rows)
+    return Counter(_row_hash(r, columns, keep_empty_text=keep_empty_text) for r in rows)
 
 
 def row_digest(counts):
@@ -297,7 +300,7 @@ def row_digest(counts):
     return h.hexdigest()
 
 
-def checks_batches(columns, batches):
+def checks_batches(columns, batches, keep_empty_text=False):
     """Compute check numbers across bounded row batches (same result as checks(), without holding every batch at once)."""
     cols = list(columns)
     total_rows = 0
@@ -308,13 +311,14 @@ def checks_batches(columns, batches):
     for batch in batches:
         b_rows = list(batch)
         total_rows += len(b_rows)
-        rows_seen.update(row_counts(cols, b_rows))
+        rows_seen.update(row_counts(cols, b_rows, keep_empty_text=keep_empty_text))
         for r in b_rows:
             for name, it in cols:
                 v = r.get(name)
-                cv = canon(v, it)
-                col_counts[name][cv] += 1
-                if v not in (None, ""):
+                cv = canon(v, it, keep_empty_text=keep_empty_text)
+                col_counts[name]["" if cv is None else ("\x01" + cv if keep_empty_text else cv)] += 1
+                is_present = (v is not None and (v != "" or (keep_empty_text and it in ("string", "text", None, ""))))
+                if is_present:
                     non_blank[name] += 1
                     if it in ("int64", "decimal"):
                         sums[name] = EXACT.add(sums[name], decimal.Decimal(cv))
@@ -335,11 +339,11 @@ def checks_batches(columns, batches):
     return c
 
 
-def checks(t):
+def checks(t, keep_empty_text=False):
     """Row count, non-blank count per column, the sum of every numeric column, per-column canonical digests,
     and an order-independent whole-row multiset digest: what the target must show. The whole-row digest catches
     cross-row value swaps and duplicate-count shifts that column-wise digests and sums cannot."""
-    return checks_batches(t.columns, (t.rows,))
+    return checks_batches(t.columns, (t.rows,), keep_empty_text=keep_empty_text)
 
 
 def same(a, b):
@@ -348,8 +352,8 @@ def same(a, b):
         all(decimal.Decimal(a["sums"][kk]) == decimal.Decimal(b["sums"].get(kk, "NaN")) for kk in a["sums"])
 
 
-def checks_from_rows(t, rows):
-    return checks(Table(t.name, t.columns, rows))
+def checks_from_rows(t, rows, keep_empty_text=False):
+    return checks(Table(t.name, t.columns, rows), keep_empty_text=keep_empty_text)
 
 
 # ------------------------------------------------------------------------------------------------ writers
@@ -365,10 +369,22 @@ def _text(v):
 CSVW_TYPE = ioc.type_map("interchange.to.csvw")
 
 
+def _csv_cell(s):
+    """RFC-4180 cell quoting covering both LF and lone CR (stdlib csv.writer with lineterminator='\\n' leaves lone CR unquoted)."""
+    if any(ch in s for ch in (",", '"', "\n", "\r")):
+        return '"' + s.replace('"', '""') + '"'
+    return s
+
+
+def _write_csv_row(f, cells):
+    f.write(",".join(_csv_cell(str(c)) for c in cells) + "\n")
+
+
 def _csvw_sidecar(t, p):
-    """A W3C CSVW metadata file beside p: types, meanings, key (readers._csvw reads it back)."""
+    """A W3C CSVW metadata file beside p: types, meanings, key, and CSV dialect (readers._csvw_meta reads it back)."""
     meta = {"@context": "http://www.w3.org/ns/csvw", "url": os.path.basename(p), "dc:title": t.name,
             "dc:description": t.comment, "dc:source": "DERPYBase send_out",
+            **({"dialect": {"delimiter": ",", "quoteChar": '"', "lineTerminators": ["\n"]}} if p.lower().endswith(".csv") else {}),
             "tableSchema": {"columns": [{"name": c, "titles": c, "datatype": CSVW_TYPE[it],
                                          **({"dc:description": t.meanings[c]} if t.meanings.get(c) else {})}
                                         for c, it in t.columns],
@@ -376,16 +392,21 @@ def _csvw_sidecar(t, p):
     ioc.write_json(p + "-metadata.json", meta)
 
 
-def write_csv(tables, out):
+def write_csv(tables, out, keep_empty_text=False):
     os.makedirs(out, exist_ok=True)
     files = []
     for t in tables:
+        if keep_empty_text:
+            for c, it in t.columns:
+                if it in ("string", "text") and any(r.get(c) == "" for r in t.rows):
+                    raise ioc.IORefused(
+                        "%s.%s contains empty text ''; plain CSV cannot distinguish '' from missing/null "
+                        "(use jsonl:, parquet:, or sqlite:/// when empty text must stay distinct from missing)" % (t.name, c))
         p = os.path.join(out, t.name + ".csv")
         with open(p, "w", newline="", encoding="utf-8") as f:
-            w = csv.writer(f, lineterminator="\n")
-            w.writerow(t.names)
+            _write_csv_row(f, t.names)
             for r in t.rows:
-                w.writerow([_text(r.get(c)) for c in t.names])
+                _write_csv_row(f, [_text(r.get(c)) for c in t.names])
         _csvw_sidecar(t, p)
         files += [p, p + "-metadata.json"]
     return files
@@ -592,9 +613,8 @@ END $derpy_guard$;""" % {"s": _lit(schema), "m": _lit(MARKER), "names": names, "
             if m:
                 sql.append("COMMENT ON COLUMN %s.%s IS %s;" % (rel, _qi(c), _lit(m)))
         buf = io.StringIO()
-        w = csv.writer(buf, lineterminator="\n")
         for r in t.rows:
-            w.writerow(["\\N" if r.get(c) is None else _text(r.get(c)) for c in t.names])
+            _write_csv_row(buf, ["\\N" if r.get(c) is None else _text(r.get(c)) for c in t.names])
         sql.append("COPY %s FROM STDIN WITH (FORMAT csv, NULL '\\N');" % rel)
         sql.append(buf.getvalue() + "\\.")
     # one transaction, all tables or none; the script (which holds the data) goes over stdin and never touches disk

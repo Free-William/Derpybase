@@ -47,3 +47,27 @@ Per the paired-demo rule, two heavily varied UX takes, both game-HUD framed, bot
 
 `python modules/narrow-next/check.py`: every pick rule names a real signal and a real suite viz and has numbers in its
 why line; every signal picks something; every step has a known-bad input and names a real piece; the two takes differ.
+
+## Round N1 and the synthesis (2026-12-23)
+
+Built blind by two families, then folded together:
+
+- **Lane K, the kernel (Codex, PR 982):** `narrow_next.py` (save_flag, profile, picks, make_mart) and `witness.py` on Cedar
+  Valley. Profile numbers are recomputed from the raw files, and every mart question matches the wider layer with the
+  key set ANDed. It also refuses a field the mart doesn't publish. It added `rows/limits.csv` (every threshold as a row),
+  `rows/cedar.csv` (candidate fields) and M9 (dropped: no keep rule applies). Antigravity approved it after its own
+  witness run and 8 adversarial probes.
+- **Lane S, the suite (Antigravity, PR 986):** Save as a key flag from `objects.csv` on key-level datasets, profile, picks
+  and Your layer from these rows. It ships both hand-off takes, reduced motion, FEEL sound off by default,
+  `test_narrow.js` (21 checks) and `record_narrow_pair.js`.
+- **Synthesis (Claude):**
+  - Both lanes now read one `limits.csv`. The suite had been parsing numbers out of the signal descriptions, and
+    `check.py` now fails if either lane reads a limit the file lacks.
+  - Pairs scan every joint cell with enough keys, not only the most common one (Antigravity's review of lane K).
+  - The suite's "no keep rule" drops say M9 instead of reusing M4.
+  - Twin fields (Grade and Grade number) no longer repeat the same finding.
+  - The mission brief's pins land on the set's own marks instead of spreading over unrelated bars.
+
+Still open: the loot-drop mini views draw the set alone, so a value that is over-represented can look flat. They should
+draw the set against everyone as the slot rows say (ghost or lift axis). Marks-only flags still need a governed key-list
+binding before the planner can run them (lane K fails closed).

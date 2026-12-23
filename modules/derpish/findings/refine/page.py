@@ -5,12 +5,13 @@ Tape:   one horizontal strip per run; moves are ticks along it, and a hover or f
 Both read the same rows (out/<run>/trail.csv, open.csv, forks.csv, build.csv). Run refine.py --write first.
 """
 import csv
-import html
-import json
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "..", "semantic-layer", "ux", "pagekit"))
+import pagekit  # noqa: E402  (the one page filler: tools/dup-scan)
 
 
 def rows(p):
@@ -32,10 +33,8 @@ def main():
         runs.append(dict(name=name, idea=" / ".join(lines), trail=rows(os.path.join(d, "trail.csv")),
                          open=rows(os.path.join(d, "open.csv")), build=rows(os.path.join(d, "build.csv")),
                          forks=rows(os.path.join(d, "forks.csv"))))
-    data = json.dumps(dict(stages=stages, runs=runs), ensure_ascii=False).replace("</", "<\\/")
-    page = TEMPLATE.replace("__DATA__", data)
-    with open(os.path.join(OUT, "page.html"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(page)
+    page = pagekit.fill(TEMPLATE, {"__DATA__": pagekit.js(dict(stages=stages, runs=runs), ensure_ascii=False)}, "refine page")
+    pagekit.write(os.path.join(OUT, "page.html"), page)
     print("wrote out/page.html (%d runs)" % len(runs))
 
 

@@ -775,6 +775,10 @@ def _compute_percentiles(raw_rows, dims, meas, fields):
         row = dict(zip(dims, key))
         for m in meas:
             agg = fields[m]["aggregation"]
+            if agg in FACT_STATS:
+                # SQL repeats the partition statistic on each fact row.
+                row[m] = grp[0][m] if grp else None
+                continue
             vals = [r[m] for r in grp if r[m] is not None]
             if agg == "percentile":
                 row[m] = _percentile_val(vals, fields[m]["percentile_of"])
@@ -1914,11 +1918,13 @@ def _compile(conn, s, req, fields, joins, known_at):
         raw = col(m)[0]
         inner.append('%s AS "_m_%s"' % (raw, m))
     outer = ['"%s"' % d for d in dims]
+    stat_sql = {}
     for m in meas:
         agg = fields[m]["aggregation"]
         if agg in FACT_STATS:
             # SQLite AVG divides the total by the number of non-NULL inputs.
-            outer.append('%s(CAST("_m_%s" AS NUMERIC)) AS "%s"' % (agg.upper(), m, m))
+            stat_sql[m] = '%s(CAST("_m_%s" AS NUMERIC))' % (agg.upper(), m)
+            outer.append('%s AS "%s"' % (stat_sql[m], m))
             continue
         outer.append('decimal_sum("_m_%s") AS "%s"' % (m, m) if agg == "sum"
                      else 'COUNT(DISTINCT "_m_%s") AS "%s"' % (m, m))
@@ -1946,7 +1952,12 @@ def _compile(conn, s, req, fields, joins, known_at):
             ", ".join('"%s"' % d for d in dims) or "1")
         return sql, args
     if any(fields[m]["aggregation"] == "percentile" for m in meas):
-        fact_outer = ['"%s"' % d for d in dims] + ['"_m_%s" AS "%s"' % (m, m) for m in meas]
+        # Keep every input for R-7 while applying the same numeric SQL as a standalone statistic.
+        fact_outer = ['"%s"' % d for d in dims]
+        partition = "PARTITION BY " + ", ".join(fact_outer) if dims else ""
+        for m in meas:
+            expr = '%s OVER (%s)' % (stat_sql[m], partition) if m in stat_sql else '"_m_%s"' % m
+            fact_outer.append('%s AS "%s"' % (expr, m))
         sql = "SELECT %s FROM (SELECT %s FROM %s) q%s ORDER BY %s" % (
             ", ".join(fact_outer), ", ".join(inner), frm, " WHERE " + " AND ".join(where) if where else "",
             ", ".join('"%s"' % d for d in dims) or "1")

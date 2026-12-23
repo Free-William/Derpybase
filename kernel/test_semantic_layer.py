@@ -1584,6 +1584,37 @@ def t30_blind_round_a_mart_stitch_trace_breaks():
           r_star["status"] == "answered" and len(r_star["rows"]) > 0 and r_star["rows"] == r_tall["rows"])
 
 
+def t78_filter_binding_receipts():
+    conn, _ = fresh()
+
+    def ask(value, record=True):
+        return sl.plan(conn, dict(measures=["paid_amount"], filters={"service_year": value}), record=record)
+
+    def runs():
+        return conn.execute("SELECT COUNT(DISTINCT run_id) FROM receipts").fetchone()[0]
+
+    class Text(str):
+        pass
+
+    subclasses = [type("Derived", (base,), {})(value) for base, value in
+                  ((int, 2024), (float, 2024), (bytes, b"2024"), (bytearray, b"2024"))]
+    for value in (*subclasses, Text("2024"), {"op": "=", "value": Text("2024")},
+                  {"op": "in", "value": ["2023", Text("2024")]}, conn, ("2024",), 2**63, -2**63 - 1, float("nan"), float("inf"), "\ud800",
+                  memoryview(b"abcd")[::2]):
+        before = runs()
+        r = ask(value)
+        check("unbindable operand refused at Q2", r["status"] == "refused: invalid answer filter"
+              and r["steps"][-2]["joint"] == "Q2 answer filters" and "rows" not in r)
+        check("one recorded refusal", runs() == before + 1 and conn.execute(
+            "SELECT COUNT(*) FROM receipts WHERE run_id = ?", (r["receipt"],)).fetchone()[0] == len(r["steps"]))
+    before = runs()
+    check("internal refusal stays unrecorded", ask(conn, False)["status"] == "refused: invalid answer filter"
+          and runs() == before)
+    for value in ("2024", None, True, 1.5, -2**63, 2**63 - 1, b"2024", bytearray(b"2024"), memoryview(b"2024"),
+                  {"op": "in", "value": ["2024"]}):
+        check("legacy scalar still answers", ask(value)["status"] == "answered")
+
+
 def t78_filter_names_must_resolve_to_distinct_fields():
     conn, _ = fresh()
     key = "service_year"

@@ -647,8 +647,17 @@ def _answer_filter(f, row):
     import math
     from datetime import date
     if not isinstance(row, dict):
-        if isinstance(row, list):
+        # Subclasses can change SQLite adaptation or override validation methods.
+        if row is not None and type(row) not in (str, bytes, bytearray, int, bool, float, memoryview):
             raise ValueError
+        if isinstance(row, int) and not -(2**63) <= row < 2**63:
+            raise ValueError
+        if isinstance(row, float) and not math.isfinite(row):
+            raise ValueError
+        if isinstance(row, memoryview) and not row.c_contiguous:
+            raise ValueError
+        if isinstance(row, str):
+            row.encode("utf-8")
         return "=", [row], False
     op, value = row.get("op"), row.get("value")
     if set(row) != {"op", "value"} or op not in ("=", "<", "<=", ">", ">=", "between", "in"):
@@ -661,12 +670,14 @@ def _answer_filter(f, row):
         level = "month"
     numeric = f["datatype"] in ("decimal", "integer")
     for v in values:
+        if type(v) is str:
+            v.encode("utf-8")
         if numeric:
             if type(v) not in (int, float) or not math.isfinite(v) or (f["datatype"] == "integer" and type(v) != int):
                 raise ValueError
             if type(v) == int and not -(2**63) <= v < 2**63:
                 raise ValueError
-        elif not isinstance(v, str):
+        elif type(v) is not str:
             raise ValueError
         elif level in ("year", "quarter"):
             pattern = r"[0-9]{4}-Q[1-4]" if level == "quarter" else r"[0-9]{4}"
@@ -713,7 +724,7 @@ def _predicate(column, i, spec, args):
     for j, value in enumerate(values):
         key = "f%d_%d" % (i, j)
         value = _dimension_key(value)
-        if isinstance(value, bytes):
+        if type(value) is bytes:
             params.append("X'%s'" % value.hex())
         else:
             args[key] = value

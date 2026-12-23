@@ -178,10 +178,22 @@ def summarize(data, fields, sql, emit):
         sub = Counter(v for inside, _, v in pairs if inside)
         if not sub or any(len({v[i] for v in sub}) < 2 for i in (0, 1)):
             continue
-        top = min(sub, key=lambda v: (-sub[v], v))
-        keys = len({k for inside, k, v in pairs if inside and v == top})
-        if keys >= lim["min_keys"]:
-            lift = sub[top]/sum(sub.values()) / (pop[top]/len(pairs))
+        # every joint cell with enough distinct keys is a candidate, not only the most common one (Antigravity's review of
+        # lane K): the strongest lift among supported cells is the pair the set is about
+        support = {}
+        for inside, k, v in pairs:
+            if inside:
+                support.setdefault(v, set()).add(k)
+        total_sub, total_pop, best = sum(sub.values()), len(pairs), None
+        for v in sorted(sub):
+            keys = len(support[v])
+            if keys < lim["min_keys"]:
+                continue
+            lift = sub[v]/total_sub / (pop[v]/total_pop)
+            if best is None or lift > best[1]:
+                best = (v, lift, keys)
+        if best:
+            top, lift, keys = best
             emit("pairs", a, lift >= lim["lift"], sql, other=b, a=top[0], b=top[1], lift=lift, support=keys)
 
 

@@ -36,6 +36,13 @@ def problems():
         if not r["known_bad"]: out.append("step %s has no known-bad input" % r["n"])
     for r in rows("mart_rules.csv"):
         if r["keeps_or_drops"] not in ("keep", "drop"): out.append("%s: keep or drop" % r["rule"])
+    limits = {r["name"] for r in rows("limits.csv")}
+    for rel, pat in (("modules/narrow-next/narrow_next.py", r'(?:LIMIT|lim)\["([a-z_]+)"\]'),
+                     ("semantic-layer/ux/suite/narrow.js", r"LIM\('([a-z_]+)'")):
+        path = os.path.join(ROOT, rel)
+        if os.path.exists(path):
+            for name in set(re.findall(pat, open(path, encoding="utf-8").read())) - limits:
+                out.append("%s reads limit %s that rows/limits.csv lacks" % (rel, name))
     takes = rows("takes.csv")
     if len(takes) < 2: out.append("the paired UX rule needs two takes")
     elif len({t["where"] for t in takes}) < 2 or len({t["shape"] for t in takes}) < 2:

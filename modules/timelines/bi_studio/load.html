@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0
+     Dashboard load for the BI head-to-head (cloud/355): many linked sheets, or a million-plus marks.
+     ?sheets=N&engine=rolled|live  N linked sheets in one WebGL2 canvas (one viewport each). Every
+       sheet computes its own tiles, the way each sheet in a BI tool runs its own query: rolled
+       sheets from the month-by-area aggregate in the page, live sheets each ask the bridge.
+     ?marks=N  N claim marks (service day by paid amount, coloured by category) drawn as GPU points;
+       filter, highlight and swap are shader uniforms, hover is a grid lookup. Nothing is sampled.
+     Each move records input to settled frame (two animation frames after the draw) and the values
+     bound to what it drew. -->
+<html lang="en"><head><meta charset="utf-8"><title>Studio BI load</title>
+<style>
+  :root { color-scheme: light; --ink:#1d2433; --hi:#2563eb; --bg:#f6f7fb; }
+  body { margin:0; font:13px system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  header { display:flex; gap:8px; align-items:center; padding:6px 10px; background:#fff; border-bottom:1px solid #dde1ea; flex-wrap:wrap; }
+  #filters button, header button { font-size:11px; padding:2px 6px; }
+  #filters { display:flex; flex-wrap:wrap; gap:2px; max-width:900px; }
+  #board { display:block; width:1340px; height:720px; margin:8px; background:#fff; border:1px solid #dde1ea; }
+  #tip { position:fixed; pointer-events:none; background:#fff; border:1px solid #99a; padding:4px 6px; display:none; font:11px ui-monospace, monospace; }
+  button:focus-visible { outline:2px solid var(--hi); }
+</style></head><body>
+<header><b>Studio load</b><span id="what"></span><button id="swap">Swap measure</button><button id="clear">Clear</button><div id="filters"></div></header>
+<canvas id="board"></canvas>
+<div id="tip"></div>
+<script>
+'use strict';
+const Q = new URLSearchParams(location.search);
+const SHEETS = +(Q.get('sheets') || 0), MARKS = +(Q.get('marks') || 0), ENGINE = Q.get('engine') || 'rolled';
+const H = window.H = { log: [], errors: [], adapter: {}, last: null };
+const $ = id => document.getElementById(id);
+const get = async u => { const r = await (await fetch(u, { cache: 'no-store' })).json(); if (r && r.error) throw new Error(r.error); return r; };
+const settle = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(performance.now()))));
+const record = (move, t0, answer, extra) => settle().then(t1 => { H.last = Object.assign({ move, ms: t1 - t0, answer }, extra || {}); H.log.push(H.last); return H.last; });
+window.addEventListener('error', e => H.errors.push(String(e.message)));
+window.addEventListener('unhandledrejection', e => H.errors.push(String(e.reason)));
+
+function probe() {
+  const c = document.createElement('canvas'), g = c.getContext('webgl2');
+  if (!g) return { webgl2: false };
+  const x = g.getExtension('WEBGL_debug_renderer_info');
+  const name = String(x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER));
+  return { webgl2: true, renderer: name, software: /swiftshader|llvmpipe|softpipe|basic render|software/i.test(name), webgpu: !!navigator.gpu };
+}
+
+const cv = $('board'), dpr = devicePixelRatio || 1;
+cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr;
+const g = cv.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true });
+function program(vs, fs) {
+  const sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o);
+    if (!g.getShaderParameter(o, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(o)); return o; };
+  const p = g.createProgram(); g.attachShader(p, sh(g.VERTEX_SHADER, vs)); g.attachShader(p, sh(g.FRAGMENT_SHADER, fs)); g.linkProgram(p); return p;
+}
+
+/* ================= linked sheets ================= */
+const BLUE = [0.15, 0.39, 0.92, 1], DIM = [0.75, 0.79, 0.86, 1], ORANGE = [0.9, 0.45, 0.1, 1];
+let ROLL = null, NYC = false;
+const round6 = x => Math.round(x * 1e6) / 1e6;
+function dash(area, measure) {
+  const sel = area == null ? ROLL : ROLL.filter(r => r[1] === area);
+  const agg = key => { const m = new Map();
+    for (const r of sel) { const k = r[key]; let a = m.get(k); if (!a) m.set(k, a = [0, 0]); a[0] += r[2]; a[1] += r[3]; } return m; };
+  const val = a => measure === 'amount' ? a[0] : (NYC ? a[1] : (a[1] === 0 ? null : round6(a[0] / a[1])));
+  const series = key => [...agg(key)].sort((x, y) => x[0] - y[0]).map(([k, a]) => [k, val(a)]);
+  return { area: series(1), trend: series(0) };
+}
+// sheet i shows: 0 area by amount, 1 trend by amount, 2 area by the other measure, 3 trend by the other measure
+const KIND = i => ({ tile: i % 2 ? 'trend' : 'area', swap: (i >> 1) % 2 === 1 });
+const S = { area: null, hi: null, measure: 'amount', data: [] };
+let SP = null;
+function sheetsGL() {
+  SP = program('#version 300 es\nin vec2 a; in vec4 c; out vec4 v; void main(){ v=c; gl_Position=vec4(a*2.0-1.0,0,1); }',
+               '#version 300 es\nprecision mediump float; in vec4 v; out vec4 o; void main(){ o=v; }');
+  SP.buf = g.createBuffer(); SP.la = g.getAttribLocation(SP, 'a'); SP.lc = g.getAttribLocation(SP, 'c');
+}
+// ?share=1: sheets asking the same question (same filter and measure) share one query per move,
+// the way a BI engine fuses identical sheet queries. Off by default: each sheet asks on its own.
+const SHARE = Q.get('share') === '1';
+let ASKED = new Map();
+async function sheetData(i) {
+  const k = KIND(i), m = (S.measure === 'amount') !== k.swap ? 'amount' : 'swap';
+  let t;
+  if (ENGINE === 'rolled') t = dash(S.area, m);
+  else {
+    const u = `/live?area=${S.area == null ? '' : S.area}&measure=${m}`;
+    if (SHARE) { if (!ASKED.has(u)) ASKED.set(u, get(u)); t = await ASKED.get(u); }
+    else t = await get(u);
+  }
+  return { tile: k.tile, measure: m, series: t[k.tile] };
+}
+function drawSheets() {
+  const cols = 4, rows = Math.ceil(SHEETS / cols), W = cv.width, Hh = cv.height, cw = W / cols, ch = Hh / rows;
+  g.useProgram(SP); g.disable(g.SCISSOR_TEST); g.viewport(0, 0, W, Hh); g.clearColor(1, 1, 1, 1); g.clear(g.COLOR_BUFFER_BIT);
+  g.enable(g.SCISSOR_TEST);
+  S.data.forEach((d, i) => {
+    const x0 = (i % cols) * cw, y0 = Hh - (Math.floor(i / cols) + 1) * ch;
+    g.viewport(x0 + 6, y0 + 6, cw - 12, ch - 12); g.scissor(x0 + 6, y0 + 6, cw - 12, ch - 12);
+    g.clearColor(0.98, 0.98, 1, 1); g.clear(g.COLOR_BUFFER_BIT);
+    const v = [], s = d.series, n = s.length, max = Math.max(1, ...s.map(p => Math.abs(p[1] || 0)));
+    if (d.tile === 'area') {
+      for (let j = 0; j < n; j++) { const [k, val] = s[j], x0b = j / n, x1b = (j + 0.8) / n, y = Math.max(0.003, (val || 0) / max);
+        const c = (S.hi == null || k === S.hi) ? BLUE : DIM;
+        for (const [x, y2] of [[x0b,0],[x1b,0],[x1b,y],[x0b,0],[x1b,y],[x0b,y]]) v.push(x, y2, ...c); }
+      upload(v); g.drawArrays(g.TRIANGLES, 0, v.length / 6);
+    } else {
+      for (let j = 0; j < n; j++) v.push(j / Math.max(1, n - 1), 0.05 + 0.9 * (s[j][1] || 0) / max, ...(S.hi == null ? BLUE : ORANGE));
+      upload(v); g.drawArrays(g.LINE_STRIP, 0, n);
+    }
+  });
+  g.disable(g.SCISSOR_TEST);
+}
+function upload(v) {
+  g.bindBuffer(g.ARRAY_BUFFER, SP.buf); g.bufferData(g.ARRAY_BUFFER, new Float32Array(v), g.DYNAMIC_DRAW);
+  g.enableVertexAttribArray(SP.la); g.vertexAttribPointer(SP.la, 2, g.FLOAT, false, 24, 0);
+  g.enableVertexAttribArray(SP.lc); g.vertexAttribPointer(SP.lc, 4, g.FLOAT, false, 24, 8);
+}
+async function refreshSheets() { ASKED = new Map(); S.data = await Promise.all([...Array(SHEETS).keys()].map(sheetData)); drawSheets(); }
+const sheetAnswer = () => S.data.map(d => ({ tile: d.tile, measure: d.measure, series: d.series }));
+async function openSheets() {
+  sheetsGL();
+  const meta = await get('/meta'); NYC = meta.nyc;
+  if (ENGINE === 'rolled') ROLL = await get('/rolled');
+  await refreshSheets();
+  $('filters').innerHTML = S.data[0].series.map(([k]) => `<button data-a="${k}">${k}</button>`).join('');
+  await record('I1', 0, sheetAnswer());
+  $('filters').onclick = async e => { const b = e.target.closest('button'); if (!b) return;
+    const t0 = e.timeStamp; S.area = +b.dataset.a; await refreshSheets(); record('I2', t0, { area: S.area, sheets: sheetAnswer() }); };
+  // highlight: click a bar in sheet 0; area sheets recolour, trend sheets show the highlighted area's series
+  cv.onclick = async e => {
+    const r = cv.getBoundingClientRect(), cw = r.width / 4, ch = r.height / Math.ceil(SHEETS / 4);
+    if (e.clientX - r.left > cw || e.clientY - r.top > ch) return;
+    const s = S.data[0].series, j = Math.floor((e.clientX - r.left - 6) / (cw - 12) * s.length);
+    if (j < 0 || j >= s.length) return;
+    const t0 = e.timeStamp; S.hi = s[j][0];
+    const saved = S.area; S.area = S.hi; ASKED = new Map();
+    const trends = await Promise.all([...Array(SHEETS).keys()].map(i => KIND(i).tile === 'trend' ? sheetData(i) : null));
+    S.area = saved;
+    S.data = S.data.map((d, i) => trends[i] || d);
+    drawSheets();
+    record('I3', t0, { hi: S.hi, sheets: sheetAnswer() });
+  };
+  $('swap').onclick = async e => { const t0 = e.timeStamp; S.measure = S.measure === 'amount' ? 'swap' : 'amount';
+    await refreshSheets(); record('I5', t0, { measure: S.measure, sheets: sheetAnswer() }); };
+}
+H.filterButton = k => { const b = document.querySelector(`#filters button[data-a="${k}"]`).getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+H.pickArea = () => S.data[0].series.filter(([k]) => k >= 0).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+H.barIn0 = k => { const r = cv.getBoundingClientRect(), s = S.data[0].series, j = s.findIndex(p => p[0] === k),
+  cw = r.width / 4, ch = r.height / Math.ceil(SHEETS / 4);
+  return [r.left + 6 + (j + 0.4) / s.length * (cw - 12), r.top + ch * 0.85]; };
+H.center = id => { const b = $(id).getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+
+/* ================= a million-plus marks ================= */
+let MP = null, M = null;
+async function openMarks() {
+  MP = program(`#version 300 es
+    in float x; in float y; in float c; uniform float uf; uniform float uh; uniform float ulin; uniform vec4 box;
+    out vec4 v;
+    void main(){
+      float yy = ulin > 0.5 ? (y - box.z) / (box.w - box.z) : (sign(y) * log(1.0 + abs(y)) - box.z) / (box.w - box.z);
+      bool keep = uf < 0.0 || abs(c - uf) < 0.5;
+      gl_Position = keep ? vec4(((x - box.x) / (box.y - box.x)) * 1.9 - 0.95, yy * 1.9 - 0.95, 0, 1) : vec4(2.0, 2.0, 2.0, 1);
+      gl_PointSize = 1.0;
+      vec3 col = c < 0.5 ? vec3(0.15,0.39,0.92) : c < 1.5 ? vec3(0.9,0.45,0.1) : c < 2.5 ? vec3(0.1,0.6,0.35) : vec3(0.6,0.2,0.7);
+      v = vec4(col, (uh < 0.0 || abs(c - uh) < 0.5) ? 0.9 : 0.08);
+    }`, '#version 300 es\nprecision mediump float; in vec4 v; out vec4 o; void main(){ o=v; }');
+  const buf = await (await fetch(`/marks?n=${MARKS}`, { cache: 'no-store' })).arrayBuffer();
+  const n = buf.byteLength / 9;
+  const x = new Float32Array(buf, 0, n), y = new Float32Array(buf, n * 4, n), c = new Uint8Array(buf, n * 8, n);
+  const cf = Float32Array.from(c);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, l0 = Infinity, l1 = -Infinity;
+  const counts = [0, 0, 0, 0];
+  for (let i = 0; i < n; i++) { const a = x[i], b = y[i], lb = Math.sign(b) * Math.log1p(Math.abs(b));
+    if (a < x0) x0 = a; if (a > x1) x1 = a; if (b < y0) y0 = b; if (b > y1) y1 = b; if (lb < l0) l0 = lb; if (lb > l1) l1 = lb; counts[c[i]]++; }
+  M = { n, x, y, c, counts, box: { x0, x1: x1 + 1, y0, y1: y1 + 1, l0, l1: l1 + 1e-6 }, f: -1, h: -1, lin: 0 };
+  g.useProgram(MP);
+  const vao = g.createVertexArray(); g.bindVertexArray(vao);
+  for (const [name, arr] of [['x', x], ['y', y], ['c', cf]]) {
+    const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, arr, g.STATIC_DRAW);
+    const loc = g.getAttribLocation(MP, name); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 1, g.FLOAT, false, 0, 0);
+  }
+  // hover index: a 512x256 grid of mark ids in screen space (log y)
+  M.grid = new Int32Array(512 * 256).fill(-1);
+  for (let i = 0; i < n; i++) { const gx = cell(x[i], y[i]); if (gx >= 0) M.grid[gx] = i; }
+  drawMarks();
+  $('filters').innerHTML = [0, 1, 2, 3].map(k => `<button data-c="${k}">category ${k}</button>`).join('') +
+    [0, 1, 2, 3].map(k => `<button data-h="${k}">highlight ${k}</button>`).join('');
+  await record('I1', 0, marksAnswer(), { lit_pixels: null });
+  H.last.lit_pixels = lit();   // after the timer: how many pixels the marks lit (nothing truncated)
+  $('filters').onclick = e => { const b = e.target.closest('button'); if (!b) return; const t0 = e.timeStamp;
+    if (b.dataset.c != null) { M.f = +b.dataset.c; drawMarks(); record('I2', t0, { category: M.f, shown: M.counts[M.f], plotted: M.n }); }
+    else { M.h = +b.dataset.h; drawMarks(); record('I3', t0, { highlight: M.h, highlighted: M.counts[M.h], plotted: M.n }); } };
+  $('swap').onclick = e => { const t0 = e.timeStamp; M.lin = 1 - M.lin; drawMarks(); record('I5', t0, { linear: M.lin, plotted: M.n }); };
+  cv.onmousemove = e => { const t0 = e.timeStamp, r = cv.getBoundingClientRect();
+    const gx = Math.floor((e.clientX - r.left) / r.width * 512), gy = Math.floor((1 - (e.clientY - r.top) / r.height) * 256);
+    let best = -1;
+    for (let d = 0; d < 4 && best < 0; d++) for (let dy = -d; dy <= d && best < 0; dy++) for (let dx = -d; dx <= d; dx++) {
+      const xx = gx + dx, yy = gy + dy; if (xx < 0 || yy < 0 || xx >= 512 || yy >= 256) continue;
+      const id = M.grid[yy * 512 + xx]; if (id >= 0) { best = id; break; } }
+    const tip = $('tip');
+    if (best < 0) { tip.style.display = 'none'; return; }
+    tip.style.display = 'block'; tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px';
+    tip.textContent = `day ${M.x[best]} · paid ${M.y[best]} · category ${M.c[best]}`;
+    record('I6', t0, { index: best, day: M.x[best], paid_cents: M.y[best], category: M.c[best] }); };
+}
+function cell(a, b) {
+  const B = M.box, lb = Math.sign(b) * Math.log1p(Math.abs(b));
+  const px = ((a - B.x0) / (B.x1 - B.x0)) * 0.95 + 0.025, py = ((lb - B.l0) / (B.l1 - B.l0)) * 0.95 + 0.025;
+  const gx = Math.floor(px * 512), gy = Math.floor(py * 256);
+  return gx < 0 || gy < 0 || gx >= 512 || gy >= 256 ? -1 : gy * 512 + gx;
+}
+function drawMarks() {
+  const B = M.box;
+  g.viewport(0, 0, cv.width, cv.height); g.clearColor(1, 1, 1, 1); g.clear(g.COLOR_BUFFER_BIT);
+  g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA);
+  g.uniform1f(g.getUniformLocation(MP, 'uf'), M.f); g.uniform1f(g.getUniformLocation(MP, 'uh'), M.h);
+  g.uniform1f(g.getUniformLocation(MP, 'ulin'), M.lin);
+  g.uniform4f(g.getUniformLocation(MP, 'box'), B.x0, B.x1, M.lin ? B.y0 : B.l0, M.lin ? B.y1 : B.l1);
+  g.drawArrays(g.POINTS, 0, M.n);
+}
+const marksAnswer = () => ({ marks: MARKS, plotted: M.n, truncated: M.n < MARKS, counts: M.counts });
+function lit() {
+  const px = new Uint8Array(cv.width * cv.height * 4); g.readPixels(0, 0, cv.width, cv.height, g.RGBA, g.UNSIGNED_BYTE, px);
+  let n = 0; for (let i = 0; i < px.length; i += 4) if (px[i] < 250 || px[i + 1] < 250 || px[i + 2] < 250) n++; return n;
+}
+H.markAt = i => { const r = cv.getBoundingClientRect(), id = cell(M.x[i], M.y[i]);
+  return [r.left + ((id % 512) + 0.5) / 512 * r.width, r.top + (1 - (Math.floor(id / 512) + 0.5) / 256) * r.height]; };
+H.cellOwner = i => M.grid[cell(M.x[i], M.y[i])];
+H.filterCat = k => { const b = document.querySelector(`#filters button[data-c="${k}"]`).getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+H.highlightCat = k => { const b = document.querySelector(`#filters button[data-h="${k}"]`).getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+
+H.adapter = probe();
+$('what').textContent = SHEETS ? `${SHEETS} linked sheets · engine ${ENGINE}` : `${MARKS.toLocaleString()} marks`;
+(SHEETS ? openSheets() : openMarks()).catch(e => H.errors.push(String(e && e.stack || e)));
+</script></body></html>

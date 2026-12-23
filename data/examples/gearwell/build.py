@@ -117,6 +117,9 @@ def main(argv=None):
         write_gz(os.path.join(ak, k + ".csv.gz"), rows)
     write_gz(os.path.join(ak, "score_notes.csv.gz"), [{"topic": t, "note": n} for t, n in score.NOTES])
     write_gz(os.path.join(ak, "busters_planted.csv.gz"), rd.ledger)
+    write_gz(os.path.join(ak, "measure_events.csv.gz"), rd.measure_events, ["member_id", "event", "day", "channel", "site"])
+    write_gz(os.path.join(ak, "chart_sample.csv.gz"), rd.chart_sample,
+             ["measure", "year", "seq", "member_id", "months_enrolled", "finding"])
     with open(os.path.join(a.out, "staging", "MANIFEST.csv"), "w", newline="", encoding="utf-8") as f:
         wr = csv.DictWriter(f, ["delivery_month", "feed", "file", "rows", "bytes", "sha256"])
         wr.writeheader()

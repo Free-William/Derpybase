@@ -3,4 +3,4 @@ name,rain-tank
 version,1
 scope,business/rain tank
 needs,business|tables
-says,One-interval rainwater storage with rain before use (overflow, unmet demand, and water left after use; use whole units for exact zero tests).
+says,Rainwater storage with rain before use: one-interval and fixed three-day carry (use whole units with exact decimal scaling for exact zero tests).

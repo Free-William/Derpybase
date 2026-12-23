@@ -1908,6 +1908,240 @@ def test_rain_tank_exact_zero_units():
     print(f"ok  rain-tank exact-zero units regression passed {cases_checked}x3=2,145 whole-decilitre checks/engine (0 false >0 flags; decimal litres reproduced {bad_flags}=40 false alerts/engine)")
 
 
+def test_rain_tank_decimal_carry():
+    """B35 Rainwater storage exact-decimal text conversion & two-day carry regression (b35-tank-carry-codex-beast):
+    1. Verify rain-tank README documents parsing three-decimal-place litre text via exact Decimal scaling by 1,000,
+       checking integrality before converting to int, holding finer readings, carrying integer closing balance
+       unchanged, and the 1.001 L / 12-of-1,001 float-truncation example.
+    2. Verify exact-decimal parser holds finer readings (e.g. '1.0005' L at millilitre scale) and non-finite inputs.
+    3. Replay all 1,001 two-day histories (1.000..2.000 L in 1 mL steps) across all 3 conversion paths
+       (decimal, fixed-width digits, float truncation) and all 4 engines (3,003 two-day histories = 6,006 calls/engine):
+       exact decimal and fixed-width digits produce 0/1,001 false day-2 shortages per engine, while float truncation
+       reproduces exactly 12/1,001 false shortages per engine (incl. 1.001 L -> 1000 mL -> 1 mL false shortage).
+    """
+    from decimal import Decimal, InvalidOperation
+
+    lang = d.Language(packs=["rain-tank"])
+    sc = "business/rain tank"
+    names = ["water over full", "water still short", "water left after use"]
+
+    # 1. Documentation coverage
+    readme_path = os.path.join(HERE, "packs", "rain-tank", "README.md")
+    with open(readme_path, encoding="utf-8") as fh:
+        readme_text = fh.read().lower()
+    for needle in ("three decimal places", "decimal(text)", "1,000", "integral", "hold finer readings", "1.001", "unchanged", "12 false"):
+        assert needle in readme_text, (needle, readme_path)
+
+    # 2. Reference exact-decimal converter holding finer/invalid readings
+    def parse_exact_units(text, scale=1000):
+        try:
+            dec = Decimal(str(text).strip())
+        except InvalidOperation:
+            return d.Held(f"invalid decimal reading: {text!r}", "cannot judge")
+        if not dec.is_finite():
+            return d.Held(f"non-finite reading: {text!r}", "cannot judge")
+        scaled = dec * scale
+        if scaled != scaled.to_integral_value():
+            return d.Held(f"reading finer than 1/{scale}: {text!r}", "cannot judge")
+        return int(scaled)
+
+    assert parse_exact_units("1.001", 1000) == 1001
+    assert parse_exact_units("2.000", 1000) == 2000
+    assert isinstance(parse_exact_units("1.0005", 1000), d.Held)
+    assert isinstance(parse_exact_units("NaN", 1000), d.Held)
+    assert isinstance(parse_exact_units("Infinity", 1000), d.Held)
+
+    # 3. Full 1,001-history sweep x 3 conversion paths x 4 engines
+    engs = [engines(lang, n, sc, "line") for n in names]
+    sqls = [cp.to_sql(lang, n, sc, "tanks") for n in names]
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE tanks (capacity, opening, rain, demand)")
+    for n in names:
+        cp.check_sql_table(con, "tanks", lang, n, sc)
+
+    histories = []
+    for v in range(1000, 2001):
+        s = f"{v // 1000}.{v % 1000:03d}"
+        for path, rain_ml in (
+            ("decimal", parse_exact_units(s, 1000)),
+            ("digits", int(s.replace(".", ""))),
+            ("truncate_float", int(float(s) * 1000)),
+        ):
+            histories.append((v, s, path, rain_ml))
+
+    # Day 1 across SQLite in bulk
+    con.executemany(
+        "INSERT INTO tanks VALUES (?, ?, ?, ?)",
+        [(2000, 0, rain_ml, 1000) for _, _, _, rain_ml in histories],
+    )
+    day1_sql = list(zip(*([row[0] for row in con.execute(q + " ORDER BY rowid")] for q in sqls)))
+
+    # Day 2 across SQLite in bulk using carried integer day-1 closing stock
+    con.execute("DELETE FROM tanks")
+    con.executemany(
+        "INSERT INTO tanks VALUES (?, ?, ?, ?)",
+        [(2000, d1[2], 0, v - 1000) for (v, _, _, _), d1 in zip(histories, day1_sql)],
+    )
+    day2_sql = list(zip(*([row[0] for row in con.execute(q + " ORDER BY rowid")] for q in sqls)))
+
+    false_shortages = {"decimal": 0, "digits": 0, "truncate_float": 0}
+    saw_1001_trunc = False
+    for (v, s, path, rain_ml), d1, d2 in zip(histories, day1_sql, day2_sql):
+        row1 = {"capacity": 2000, "opening": 0, "rain": rain_ml, "demand": 1000}
+        row2 = {"capacity": 2000, "opening": d1[2], "rain": 0, "demand": v - 1000}
+        for j in range(3):
+            assert tuple(e[j](row1) for e in engs) == d1, (s, path, "day1", j, d1)
+            assert tuple(e[j](row2) for e in engs) == d2, (s, path, "day2", j, d2)
+        assert d1 == (0, 0, rain_ml - 1000), (s, path, d1)
+        assert d2 == (0, v - rain_ml, 0), (s, path, d2)
+        if path != "truncate_float":
+            assert rain_ml == v and d2 == (0, 0, 0), (s, path, rain_ml, d2)
+        else:
+            if s == "1.001":
+                assert rain_ml == 1000 and d1 == (0, 0, 0) and d2 == (0, 1, 0), (s, rain_ml, d1, d2)
+                saw_1001_trunc = True
+            false_shortages[path] += int(d2[1] > 0)
+
+    assert saw_1001_trunc
+    assert len(histories) == 3003
+    assert false_shortages == {"decimal": 0, "digits": 0, "truncate_float": 12}, false_shortages
+    con.close()
+    print("ok  rain-tank exact-decimal carry regression passed 3,003 two-day histories x 4 engines (decimal=0/1,001, digits=0/1,001, float_trunc=12/1,001 false shortages; finer readings held)")
+
+
+def test_rain_tank_three_day_carry():
+    """B35 Rainwater storage three-day carry & non-pooling regression (b35-tank-days-codex-derpy):
+    1. Verify rain-tank README keeps single-interval scope explicit, documents the empty 2 L [0,1]/[2,0]/[0,1]
+       non-pooling example, and documents the variable-length daily balances contract.
+    2. Verify all three fixed three-day recipes round-trip cleanly, pass T1-T10, expose exact causal sql_fields
+       (7 for three day overflow, 8 for unmet demand and water left), and pass check_sql_table.
+    3. Replay all 7,290 three-day forecasts (capacity 0..3, opening 0..capacity, daily rain/demand 0..2) across all
+       4 engines against an independent litre-at-a-time oracle, confirming exact 4-way agreement and pooling
+       divergence counts ([4,038, 2,645, 2,574], 4,271 affected overall).
+    4. Verify missing/null/fractional edge probes across all 4 engines (including demand3=None leaving three day
+       overflow valid while holding unmet demand and water left).
+    """
+    lang = d.Language(packs=["rain-tank"])
+    sc = "business/rain tank"
+    names = ["three day overflow", "water short over three days", "water left after three days"]
+    single_names = ["water over full", "water still short", "water left after use"]
+    fields = ["capacity", "opening", "rain1", "demand1", "rain2", "demand2", "rain3", "demand3"]
+    want_fields = {
+        "three day overflow": set(fields[:-1]),
+        "water short over three days": set(fields),
+        "water left after three days": set(fields),
+    }
+
+    # 1. Documentation coverage
+    readme_path = os.path.join(HERE, "packs", "rain-tank", "README.md")
+    with open(readme_path, encoding="utf-8") as fh:
+        readme_text = fh.read().lower()
+    for needle in ("one interval only", "do not pool", "4,038", "2,645", "2,574", "4,271", "variable-length", "daily balances"):
+        assert needle in readme_text, (needle, readme_path)
+
+    for name in names:
+        assert not d.round_trip(lang, name, sc), (name, d.round_trip(lang, name, sc))
+        assert cp.sql_kind(lang, name, sc) == "row"
+        assert set(cp.sql_fields(lang, name, sc)) == want_fields[name], (name, cp.sql_fields(lang, name, sc))
+
+    engs = [engines(lang, n, sc, "line") for n in names]
+    single_engs = [engines(lang, n, sc, "line") for n in single_names]
+    sqls = [cp.to_sql(lang, n, sc, "forecast") for n in names]
+
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE forecast (" + ", ".join(fields) + ")")
+    for n in names:
+        assert set(cp.check_sql_table(con, "forecast", lang, n, sc)) == want_fields[n]
+    # 7-column table without demand3 also passes preflight for three day overflow
+    con.execute("CREATE TABLE forecast_ovf (" + ", ".join(fields[:-1]) + ")")
+    assert set(cp.check_sql_table(con, "forecast_ovf", lang, "three day overflow", sc)) == want_fields["three day overflow"]
+
+    def oracle(cap, opening, events):
+        level = opening
+        lost = unmet = 0
+        for rain, draw in zip(events[0::2], events[1::2]):
+            for _ in range(rain):
+                if level == cap:
+                    lost += 1
+                else:
+                    level += 1
+            for _ in range(draw):
+                if level > 0:
+                    level -= 1
+                else:
+                    unmet += 1
+        return (lost, unmet, level)
+
+    # Worked non-pooling example: empty 2 L tank, [0,1], [2,0], [0,1] -> [0, 1, 1] vs pooled [0, 0, 0]
+    ex = {"capacity": 2, "opening": 0, "rain1": 0, "demand1": 1, "rain2": 2, "demand2": 0, "rain3": 0, "demand3": 1}
+    assert tuple(e[0](ex) for e in engs) == (0, 1, 1)
+    # Sequenced single-interval calls preserve day-1 shortage even after day-2 refill
+    d1 = tuple(e[0]({"capacity": 2, "opening": 0, "rain": 0, "demand": 1}) for e in single_engs)
+    d2 = tuple(e[0]({"capacity": 2, "opening": d1[2], "rain": 2, "demand": 0}) for e in single_engs)
+    d3 = tuple(e[0]({"capacity": 2, "opening": d2[2], "rain": 0, "demand": 1}) for e in single_engs)
+    assert (d1, d2, d3) == ((0, 1, 0), (0, 0, 2), (0, 0, 1))
+    assert (d1[0] + d2[0] + d3[0], d1[1] + d2[1] + d3[1], d3[2]) == (0, 1, 1)
+    pooled_ex = tuple(e[0]({"capacity": 2, "opening": 0, "rain": 2, "demand": 2}) for e in single_engs)
+    assert pooled_ex == (0, 0, 0)
+
+    # 3. Full 7,290-forecast grid across all 4 engines + pooling drift counts
+    cases = []
+    pool_diffs = [0, 0, 0]
+    pool_any = 0
+    for cap in range(4):
+        for opening in range(cap + 1):
+            for events in itertools.product(range(3), repeat=6):
+                vals = (cap, opening, *events)
+                row = dict(zip(fields, vals))
+                want = oracle(cap, opening, events)
+                pooled = oracle(cap, opening, (sum(events[0::2]), sum(events[1::2])))
+                for i in range(3):
+                    pool_diffs[i] += int(want[i] != pooled[i])
+                pool_any += int(want != pooled)
+                for j in range(3):
+                    got = tuple(e[j](row) for e in engs)
+                    assert got == want, (row, j, got, want)
+                cases.append((vals, want))
+
+    assert len(cases) == 7290
+    assert pool_diffs == [4038, 2645, 2574] and pool_any == 4271, (pool_diffs, pool_any)
+
+    con.executemany("INSERT INTO forecast VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [v for v, _ in cases])
+    sql_cols = [[row[0] for row in con.execute(q + " ORDER BY rowid")] for q in sqls]
+    for (vals, want), got in zip(cases, zip(*sql_cols)):
+        assert tuple(got) == want, (vals, want, got)
+
+    # 4. Missing/null/fractional edge probes across all 4 engines
+    edge_rows = [
+        {"capacity": 2.0, "opening": 0.5, "rain1": 0.25, "demand1": 1.0, "rain2": 1.5, "demand2": 0.25, "rain3": 0.5, "demand3": 0.75},
+        {"capacity": 2, "opening": 0, "rain1": 0, "demand1": 1, "rain2": 2, "demand2": 0, "rain3": 1, "demand3": None},
+        {"capacity": 2, "opening": 0, "rain1": None, "demand1": 1, "rain2": 2, "demand2": 0, "rain3": 0, "demand3": 1},
+        {"capacity": 2, "opening": None, "rain1": 0, "demand1": 1, "rain2": 2, "demand2": 0, "rain3": 0, "demand3": 1},
+        {"capacity": None, "opening": 0, "rain1": 0, "demand1": 1, "rain2": 2, "demand2": 0, "rain3": 0, "demand3": 1},
+    ]
+    con.execute("DELETE FROM forecast")
+    con.executemany("INSERT INTO forecast VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [tuple(r[f] for f in fields) for r in edge_rows])
+    edge_sql = [[row[0] for row in con.execute(q + " ORDER BY rowid")] for q in sqls]
+    for idx, row in enumerate(edge_rows):
+        py_vals = [[e[j](row) for j in range(3)] for e in engs]
+        for k in range(3):
+            assert norm(py_vals[k][0]) == norm(py_vals[k][1]) == norm(py_vals[k][2]), (row, k, py_vals[k])
+            if isinstance(py_vals[k][0], d.Held):
+                assert edge_sql[k][idx] is None, (row, k, edge_sql[k][idx])
+            else:
+                assert edge_sql[k][idx] == py_vals[k][0], (row, k, py_vals[k][0], edge_sql[k][idx])
+    # Explicitly confirm demand3=None still gives exact overflow=1 while holding short/left
+    assert edge_sql[0][1] == 1 and edge_sql[1][1] is None and edge_sql[2][1] is None, edge_sql
+    # And omitting demand3 entirely works identically for three day overflow
+    no_d3 = {k: v for k, v in edge_rows[1].items() if k != "demand3"}
+    assert [engs[0][j](no_d3) for j in range(3)] == [1, 1, 1]
+    con.execute("INSERT INTO forecast_ovf VALUES (?, ?, ?, ?, ?, ?, ?)", tuple(no_d3[f] for f in fields[:-1]))
+    assert con.execute(cp.to_sql(lang, "three day overflow", sc, "forecast_ovf")).fetchone()[0] == 1
+
+    con.close()
+    print(f"ok  rain-tank three-day carry regression passed {len(cases)}/7,290 forecasts x 4 engines (pooling diffs={pool_diffs}, overall={pool_any}) + {len(edge_rows)} null/fractional probes")
+
+
 if __name__ == "__main__":
     test_pack_checks()
     test_line_up_core()
@@ -1927,4 +2161,6 @@ if __name__ == "__main__":
     test_sql_any_copy_regression()
     test_rain_tank()
     test_rain_tank_exact_zero_units()
+    test_rain_tank_decimal_carry()
+    test_rain_tank_three_day_carry()
     print("ALL B35 DERPISH ASKS TESTS PASSED")

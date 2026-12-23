@@ -23,3 +23,69 @@ water left after use,business/rain tank,5,wet,plus,opening|new water
 water left after use,business/rain tank,6,left,smaller of,wet|room
 water left after use,business/rain tank,7,used,smaller of,left|demand
 water left after use,business/rain tank,8,answer,minus,left|used
+three day overflow,business/rain tank,1,capacity,field,"line|""capacity"""
+three day overflow,business/rain tank,2,opening,field,"line|""opening"""
+three day overflow,business/rain tank,3,rain1,field,"line|""rain1"""
+three day overflow,business/rain tank,4,demand1,field,"line|""demand1"""
+three day overflow,business/rain tank,5,rain2,field,"line|""rain2"""
+three day overflow,business/rain tank,6,demand2,field,"line|""demand2"""
+three day overflow,business/rain tank,7,rain3,field,"line|""rain3"""
+three day overflow,business/rain tank,8,wet1,plus,opening|rain1
+three day overflow,business/rain tank,9,full1,smaller of,wet1|capacity
+three day overflow,business/rain tank,10,used1,smaller of,full1|demand1
+three day overflow,business/rain tank,11,overflow1,minus,wet1|full1
+three day overflow,business/rain tank,12,left1,minus,full1|used1
+three day overflow,business/rain tank,13,wet2,plus,left1|rain2
+three day overflow,business/rain tank,14,full2,smaller of,wet2|capacity
+three day overflow,business/rain tank,15,used2,smaller of,full2|demand2
+three day overflow,business/rain tank,16,overflow2,minus,wet2|full2
+three day overflow,business/rain tank,17,left2,minus,full2|used2
+three day overflow,business/rain tank,18,wet3,plus,left2|rain3
+three day overflow,business/rain tank,19,full3,smaller of,wet3|capacity
+three day overflow,business/rain tank,20,overflow3,minus,wet3|full3
+three day overflow,business/rain tank,21,first days,plus,overflow1|overflow2
+three day overflow,business/rain tank,22,answer,plus,first days|overflow3
+water short over three days,business/rain tank,1,capacity,field,"line|""capacity"""
+water short over three days,business/rain tank,2,opening,field,"line|""opening"""
+water short over three days,business/rain tank,3,rain1,field,"line|""rain1"""
+water short over three days,business/rain tank,4,demand1,field,"line|""demand1"""
+water short over three days,business/rain tank,5,rain2,field,"line|""rain2"""
+water short over three days,business/rain tank,6,demand2,field,"line|""demand2"""
+water short over three days,business/rain tank,7,rain3,field,"line|""rain3"""
+water short over three days,business/rain tank,8,demand3,field,"line|""demand3"""
+water short over three days,business/rain tank,9,wet1,plus,opening|rain1
+water short over three days,business/rain tank,10,full1,smaller of,wet1|capacity
+water short over three days,business/rain tank,11,used1,smaller of,full1|demand1
+water short over three days,business/rain tank,12,short1,minus,demand1|used1
+water short over three days,business/rain tank,13,left1,minus,full1|used1
+water short over three days,business/rain tank,14,wet2,plus,left1|rain2
+water short over three days,business/rain tank,15,full2,smaller of,wet2|capacity
+water short over three days,business/rain tank,16,used2,smaller of,full2|demand2
+water short over three days,business/rain tank,17,short2,minus,demand2|used2
+water short over three days,business/rain tank,18,left2,minus,full2|used2
+water short over three days,business/rain tank,19,wet3,plus,left2|rain3
+water short over three days,business/rain tank,20,full3,smaller of,wet3|capacity
+water short over three days,business/rain tank,21,used3,smaller of,full3|demand3
+water short over three days,business/rain tank,22,short3,minus,demand3|used3
+water short over three days,business/rain tank,23,first days,plus,short1|short2
+water short over three days,business/rain tank,24,answer,plus,first days|short3
+water left after three days,business/rain tank,1,capacity,field,"line|""capacity"""
+water left after three days,business/rain tank,2,opening,field,"line|""opening"""
+water left after three days,business/rain tank,3,rain1,field,"line|""rain1"""
+water left after three days,business/rain tank,4,demand1,field,"line|""demand1"""
+water left after three days,business/rain tank,5,rain2,field,"line|""rain2"""
+water left after three days,business/rain tank,6,demand2,field,"line|""demand2"""
+water left after three days,business/rain tank,7,rain3,field,"line|""rain3"""
+water left after three days,business/rain tank,8,demand3,field,"line|""demand3"""
+water left after three days,business/rain tank,9,wet1,plus,opening|rain1
+water left after three days,business/rain tank,10,full1,smaller of,wet1|capacity
+water left after three days,business/rain tank,11,used1,smaller of,full1|demand1
+water left after three days,business/rain tank,12,left1,minus,full1|used1
+water left after three days,business/rain tank,13,wet2,plus,left1|rain2
+water left after three days,business/rain tank,14,full2,smaller of,wet2|capacity
+water left after three days,business/rain tank,15,used2,smaller of,full2|demand2
+water left after three days,business/rain tank,16,left2,minus,full2|used2
+water left after three days,business/rain tank,17,wet3,plus,left2|rain3
+water left after three days,business/rain tank,18,full3,smaller of,wet3|capacity
+water left after three days,business/rain tank,19,used3,smaller of,full3|demand3
+water left after three days,business/rain tank,20,answer,minus,full3|used3

@@ -14,6 +14,7 @@ K12,P2,Totals hide a move,4,0,4,0,0,openai:4,1,blind,one-family
 K13,P2,Joined at the wrong grain,8,0,8,0,0,anthropic:1|openai:7,2,blind|busters,many
 K14,P2,One thing as two or two as one,18,0,18,0,0,anthropic:6|openai:12,2,blind|busters,many
 K15,P2,An episode misread,17,0,17,0,0,anthropic:8|openai:9,2,blind|busters,many
+K16,P2,One answer changes its neighbour,1,1,0,0,0,openai:1,1,found,one-family
 K20,P3,Missing read as no,2,1,1,0,0,anthropic:2,1,breaks|busters,one-family
 K21,P3,Odd values let through,8,4,4,0,0,anthropic:6|google:2|openai:2,3,breaks|busters|forks,many
 K22,P3,A hold leaked out,1,1,0,0,0,anthropic:1,1,breaks,one-family

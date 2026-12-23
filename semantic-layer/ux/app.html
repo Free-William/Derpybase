@@ -1883,6 +1883,7 @@ const VIZ_META = {
   tree:['Tree','Hierarchy and flow'], sankey:['Sankey','Hierarchy and flow'], graph:['Network','Hierarchy and flow'],
 };
 const VIZ_ORDER = ['table','crosstab','line','area','belief','bars','combo','heat','kpi','scatter','box','hist','pie','treemap','waterfall','tree','sankey','graph','map'];
+if (typeof DViz !== 'undefined' && DViz.MARKS) Object.values(DViz.MARKS).forEach(m => { if (!m.rows || VIZ_DV[m.id]) return; VIZ_DV[m.id] = m.id; VIZ_META[m.id] = [m.label, m.group]; VIZ_ORDER.push(m.id); });
 const ROW_GRAIN = {claim_event:'settled claim chain', member_month:'member-month row', claim_held:'held chain', intake:'intake row'};
 const NO_CF = ['dx','cost_band','hold'];
 const usableMeas = Q => Q.meas.filter(m => MEAS[m] && !['deprecated','not_built'].includes(FB[m].status) && Q.dims.every(d => !DIM[d] || dimOK(d, m)));
@@ -2015,8 +2016,9 @@ const toolOf = vz => (vz && vz.tool) || 'advanced';
 const TOOLS = [['advanced','Advanced','every view and feature; the ones the tools lack are drawn by DERPYBase'], ['tableau','Tableau native','only what Tableau draws itself'], ['powerbi','Power BI native','only what Power BI draws itself']];
 const CALC_VIEWS = v => !['kpi','box','hist','belief','crosstab','map'].includes(v);
 const REF_VIEWS = v => ['bars','line','area','combo','waterfall'].includes(v);
-const TOPN_VIEWS = (Q, v) => ['bars','treemap','heat','scatter','line'].includes(v) && !Q.dims.some(d => TIME_DIMS.includes(d) || d==='paid_month');
-const SORT_VIEWS = (Q, v) => ['bars','treemap'].includes(v) && !Q.dims.some(d => TIME_DIMS.includes(d) || d==='paid_month');
+const isRowBand = v => typeof DViz !== 'undefined' && !!(DViz.MARKS[VIZ_DV[v] || v] && DViz.MARKS[VIZ_DV[v] || v].rows && DViz.MARKS[VIZ_DV[v] || v].rows.layout.x === 'band');
+const TOPN_VIEWS = (Q, v) => (['bars','treemap','heat','scatter','line'].includes(v) || isRowBand(v)) && !Q.dims.some(d => TIME_DIMS.includes(d) || d==='paid_month');
+const SORT_VIEWS = (Q, v) => (['bars','treemap'].includes(v) || isRowBand(v)) && !Q.dims.some(d => TIME_DIMS.includes(d) || d==='paid_month');
 function vizSpec(Q, viz, vz){
   vz = vz || {};
   const tool = toolOf(vz);

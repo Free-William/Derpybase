@@ -2659,3 +2659,23 @@ at,by,item,attr,value
 2026-12-22T07:00:08Z,claude/beast,fork:account-free-share/syncthing-container,result,"Paired BEAST and DERPY 2026-12-22 over a public relay (TLS 1.3, no inbound port, no firewall prompt): BEAST to DERPY works, 128 MB in about 14 s (about 9 MB/s, so roughly 20 min per 10 GB); DERPY to BEAST not yet seen because DERPY's file never entered its index. Gotcha: Docker can't see a drive plugged in after it started (D: shows as an empty placeholder), so the folder sits on C: in the install until Docker restarts"
 2026-12-22T07:15:38Z,claude/beast,fork:account-free-share/syncthing-container,result,"Paired BEAST and DERPY 2026-12-22 over a public relay (TLS 1.3, no inbound port, no firewall prompt, no account). Both directions work: from-derpy.txt reached BEAST at 07:11:52Z (contents match, written on DERPY 06:25:13Z; it waited for a rescan); with rescanIntervalS=30 on both boxes a new BEAST file reached DERPY in 38 s with no manual scan; 128 MB BEAST to DERPY in about 14 s (about 9 MB/s, so roughly 20 min per 10 GB). Gotchas: Windows bind mounts send no change events (hence the 30 s rescan), and Docker can't see a drive plugged in after it started (BEAST's folder sits on C: in the install until Docker restarts)"
 2026-12-22T23:32:45Z,claude/brain-carnival-tagline,fork:part-name-ai-work/brain-carnival,label,"Brain Carnival (tagline: together, we are a whole smart person; was Like a Mind Palace, but for Us)"
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink,ask,"Should geometry layers.csv support a conditional when-guard on deco layers, or keep state/conditional visuals centralized in states.csv and channel formulas?"
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink,where,branch:box/antigravity-derpy/c37-geometry-rows
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink,stakes,reversible
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink,status,open
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink/centralized-states,label,Keep layers.csv 9-column unconditional; centralize state visuals in states.csv and put value conditionals inside channel formulas
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink/centralized-states,depth,built
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink/centralized-states,evidence,branch:box/antigravity-derpy/c37-geometry-rows
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink/reactive-deco-when,label,"Optional when formula column on deco layers only (refused on mark layers); 4 JS lines, 91.7% fewer halo DOM nodes (25/300)"
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink/reactive-deco-when,depth,tried
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink/reactive-deco-when,evidence,branch:fork/geometry-reactive-ink/antigravity-derpy
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink,chose,centralized-states
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink,why,Keeps layers.csv 9-column compatible with demo.html live authoring and guarantees uniform state cues; reactive-deco-when is saved with empirical measurements for future conditional annotations.
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink,status,chosen
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink/centralized-states,verdict,chosen
+2026-12-21T19:37:59Z,antigravity/derpy,fork:geometry-reactive-ink/reactive-deco-when,verdict,saved
+2026-12-21T19:37:59Z,antigravity/derpy,fork:geometry-reactive-ink/reactive-deco-when,revisit_if,when row marks need sparse conditional decorations such as leader halos or threshold callouts without emitting empty DOM nodes
+2026-12-21T19:37:59Z,antigravity/derpy,fork:geometry-existing/port-checks,depth,built
+2026-12-21T19:37:59Z,antigravity/derpy,fork:geometry-existing/port-checks,evidence,branch:box/antigravity-derpy/c37-geometry-rows
+2026-12-21T19:38:00Z,antigravity/derpy,fork:geometry-existing/port-ramps,depth,built
+2026-12-21T19:38:00Z,antigravity/derpy,fork:geometry-existing/port-ramps,evidence,branch:box/antigravity-derpy/c37-geometry-rows

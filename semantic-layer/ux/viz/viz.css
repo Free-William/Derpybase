@@ -211,6 +211,6 @@ line.dv-seg.dv-in{animation-name:dvFade}
 /* marks made of rows (geometry/): the "lift" interaction row. Hover or focus lifts the mark; still under reduced motion */
 .dv-rm-lift .dv-rm{transition:transform .16s cubic-bezier(.34,1.56,.64,1),filter .16s;transform-box:fill-box;transform-origin:center}
 .dv-rm-lift .dv-rm:hover,.dv-rm-lift .dv-rm.dv-focus{transform:scale(1.14);filter:drop-shadow(0 2px 3px rgba(28,28,33,.28))}
-.dv-rm-lift .dv-rm-rose:hover,.dv-rm-lift .dv-rm-rose.dv-focus{transform:scale(1.04)}
+.dv-rm-lift .dv-rm-rose:hover,.dv-rm-lift .dv-rm-rose.dv-focus,.dv-rm-lift .dv-rm-radial_bar:hover,.dv-rm-lift .dv-rm-radial_bar.dv-focus{transform:scale(1.04)}
 @media (prefers-reduced-motion: reduce){.dv-rm-lift .dv-rm{transition:none}.dv-rm-lift .dv-rm:hover,.dv-rm-lift .dv-rm.dv-focus{transform:none}}
 .dv-halo{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}

@@ -88,6 +88,20 @@ class PlanSnapshot(unittest.TestCase):
     def count(self):
         return self.db.execute("SELECT count(*) FROM receipts").fetchone()[0]
 
+    def test_stale_caller_snapshot_requires_caller_retry(self):
+        old = self.ask()
+        self.db.execute("BEGIN")
+        before = self.count()  # pin the caller's WAL snapshot
+        self.admit()
+        with self.assertRaisesRegex(sqlite3.OperationalError, "locked"):
+            sl.plan(self.db, self.request)
+        self.assertTrue(self.db.in_transaction)
+        self.assertEqual(self.count(), before)
+        self.db.rollback()
+        new = self.ask()
+        self.assertAlmostEqual(float(new[0]) - float(old[0]), 100)
+        self.assertGreater(new[1], old[1])
+
     def test_caller_owns_nested_receipts(self):
         before = self.count()
         self.db.execute("BEGIN")

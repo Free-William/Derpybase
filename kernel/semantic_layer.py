@@ -647,8 +647,17 @@ def _answer_filter(f, row):
     import math
     from datetime import date
     if not isinstance(row, dict):
-        if isinstance(row, list):
+        # Refuse unbindable equality operands here so Q2 can still write its receipt.
+        if row is not None and not isinstance(row, (str, bytes, bytearray, int, float, memoryview)):
             raise ValueError
+        if isinstance(row, int) and not -(2**63) <= row < 2**63:
+            raise ValueError
+        if isinstance(row, float) and not math.isfinite(row):
+            raise ValueError
+        if isinstance(row, memoryview) and not row.c_contiguous:
+            raise ValueError
+        if isinstance(row, str):
+            row.encode("utf-8")
         return "=", [row], False
     op, value = row.get("op"), row.get("value")
     if set(row) != {"op", "value"} or op not in ("=", "<", "<=", ">", ">=", "between", "in"):
@@ -661,6 +670,8 @@ def _answer_filter(f, row):
         level = "month"
     numeric = f["datatype"] in ("decimal", "integer")
     for v in values:
+        if isinstance(v, str):
+            v.encode("utf-8")
         if numeric:
             if type(v) not in (int, float) or not math.isfinite(v) or (f["datatype"] == "integer" and type(v) != int):
                 raise ValueError

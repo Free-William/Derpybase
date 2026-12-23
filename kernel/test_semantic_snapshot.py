@@ -80,6 +80,24 @@ class SnapshotTest(unittest.TestCase):
         with closing(sqlite3.connect("file:" + self.path + "?mode=ro", uri=True)) as reader:
             self.race(reader, False)
 
+    def test_stale_caller_snapshot_requires_caller_retry(self):
+        self.c.execute("BEGIN")
+        original = self.ask(self.c, record=False)  # pin the caller's WAL snapshot
+        count = "SELECT count(*) FROM receipts"
+        before = self.c.execute(count).fetchone()
+        self.admit()
+        with self.assertRaisesRegex(sqlite3.OperationalError, "locked") as failure:
+            sl.plan(self.c, self.req)
+        if hasattr(failure.exception, "sqlite_errorcode"):
+            self.assertEqual(failure.exception.sqlite_errorcode, sqlite3.SQLITE_BUSY_SNAPSHOT)
+        self.assertTrue(self.c.in_transaction)
+        self.assertEqual(self.c.execute(count).fetchone(), before)
+        self.assertEqual(self.ask(self.c, record=False), original)
+        self.c.rollback()
+        amount, revision = self.ask(self.c)
+        self.assertAlmostEqual(amount - original[0], 100)
+        self.assertGreater(revision, original[1])
+
     def test_caller_owns_nested(self):
         self.c.execute("BEGIN")
         r = sl.plan(self.c, dict(measures=["paid_amount"], dimensions=["service_month", "claim_form"],

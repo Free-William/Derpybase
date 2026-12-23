@@ -1108,8 +1108,8 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         if not f["meaning"]:
             step("Q2 admit", "refused", "%s has no meaning" % n, "dictionary", "approved meaning")
             return stop("refused: no meaning")
-        if f["role"] == "measure" and not (f["grain"] and f["period_anchor"] and f["additivity"]):
-            step("Q2 admit", "refused", "measure %s needs grain, period anchor and additivity" % n, "dictionary", "spec 5")
+        if f["role"] == "measure" and not (f["grain"] and f["period_anchor"] and f["additivity"] and f["entity_kind"]):
+            step("Q2 admit", "refused", "measure %s needs grain, period anchor, additivity and entity kind" % n, "dictionary", "spec 5")
             return stop("refused: incomplete measure")
         if f.get("_chain_problem"):
             step("Q2 admit", "refused", f["_chain_problem"], "sem_fields", "group_of chain")
@@ -1117,6 +1117,11 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         if f["role"] != "measure" and n in req["measures"]:
             step("Q2 admit", "refused", "%s is a %s, not a measure" % (n, f["role"]), "sem_fields", "role")
             return stop("refused: not a measure")
+    measure_kinds = sorted({fields[m]["entity_kind"] for m in req["measures"]})
+    if len(measure_kinds) > 1:
+        step("Q2 admit", "refused", "measures span multiple entity kinds (%s); ask separately for each kind, or use stitch() for a ratio"
+             % ", ".join(measure_kinds), "sem_fields", "one fact kind per aggregate")
+        return stop("refused: measures span multiple entity kinds")
     try:
         req["_predicates"] = [_answer_filter(fields[n], v) for n, v in req["filters"].items()]
     except (ValueError, OverflowError):

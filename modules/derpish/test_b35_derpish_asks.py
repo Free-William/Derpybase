@@ -2142,6 +2142,333 @@ def test_rain_tank_three_day_carry():
     print(f"ok  rain-tank three-day carry regression passed {len(cases)}/7,290 forecasts x 4 engines (pooling diffs={pool_diffs}, overall={pool_any}) + {len(edge_rows)} null/fractional probes")
 
 
+def test_sql_schema_switch_cache_regression():
+    """B35 SQLite repeated execution on one connection with changing schemas (b35-ticket-switch-codex-beast):
+    1. Reproduces the exact 132-check matrix (cache in (0, 128) x reverse_unordered_selects in (0, 1) x 11 phases
+       x 3 tasks: read ticket, first, last):
+       - Confirms unqualified `to_sql(..., 'events', order_col='seq')` reproduces the 12 stale-cache hits under
+         `cached_statements=128` (`add-z` and `add-main` returning `a` instead of `z`/`main`) while passing 66/66
+         with `cached_statements=0`.
+       - Confirms `checked_sql()` / `run_sql_table()` binds separately quoted `"schema"."table"` identifiers in
+         the source FROM, keeps preflight and execution together, and passes all 132/132 checks across both
+         `cached_statements=0` and `cached_statements=128`.
+    2. Covers adversarial `cached_statements=128` mutations: file-DB detach/reattach with identical schema_cookie,
+       in-memory detach/reattach, drop+recreate with reordered columns, table-to-view replacement, special-char
+       quoted schema/table identifiers (`my.db`, `q"1`, `events.v1`), explicit `schema=...` override & missing-schema
+       rejection (no fallback to other schemas), `USING (rowid)` guard with qualified schema, and unchanged default SQL.
+    """
+    import tempfile
+
+    lang = d.Language()
+    sc = "tables"
+
+    def add(name, arg, steps):
+        lang.programs[(name, sc)] = dict(
+            program=name, scope=sc, takes=arg, gives="answer",
+            says=name + " {1}", about="B35 ticket switch", source="B35",
+        )
+        lang.steps[(name, sc)] = [
+            dict(program=name, scope=sc, step=str(i), name=n, word=w, args=a)
+            for i, (n, w, a) in enumerate(steps, 1)
+        ]
+
+    for f in ("ticket", "stamp"):
+        add("read " + f, "row", [("answer", "field", 'row|"' + f + '"')])
+    for end in ("first", "last"):
+        add(end, "rows", [
+            ("ordered", "in order of", "rows|read stamp"),
+            ("tickets", "each", "ordered|read ticket"),
+            ("answer", end + " of", "tickets"),
+        ])
+
+    # Default unqualified SQL remains unchanged; schema=... emits separately quoted identifiers
+    assert cp.to_sql(lang, "read ticket", sc, "events", order_col="seq") == (
+        'SELECT src."ticket" AS answer FROM "events" AS src ORDER BY src."seq"'
+    )
+    assert cp.to_sql(lang, "read ticket", sc, "Events", order_col="seq", schema="z") == (
+        'SELECT src."ticket" AS answer FROM "z"."Events" AS src ORDER BY src."seq"'
+    )
+
+    tasks = ("read ticket", "first", "last")
+    unqualified = {t: cp.to_sql(lang, t, sc, "events", order_col="seq") for t in tasks}
+
+    total_checks = 0
+    stale_unqualified = 0
+    for cache in (0, 128):
+        for rev in (0, 1):
+            con = sqlite3.connect(":memory:", cached_statements=cache, isolation_level=None)
+            con.execute(f"PRAGMA reverse_unordered_selects = {rev}")
+            for sch in ("z", "a"):
+                con.execute(f"ATTACH ':memory:' AS {sch}")
+
+            def create(sch):
+                con.execute(f"CREATE TABLE {sch}.Events(seq INTEGER PRIMARY KEY DESC, stamp, ticket)")
+                con.execute(f"INSERT INTO {sch}.Events VALUES (2, 1, '{sch}B'), (1, 1, '{sch}A')")
+
+            def verify_phase(phase, want_schema):
+                nonlocal total_checks, stale_unqualified
+                for task in tasks:
+                    want = {"first": "A", "last": "B", "read ticket": "AB"}[task]
+                    expected = ",".join(want_schema + x for x in want) if want_schema else "held"
+                    # Measure unqualified statement-cache behavior
+                    try:
+                        cp.check_sql_table(con, "events", lang, task, sc, order_col="seq")
+                        got_unq = ",".join(row[0] for row in con.execute(unqualified[task]))
+                    except cp.SQLTableError:
+                        got_unq = "held"
+                    if got_unq != expected:
+                        assert cache == 128 and phase in ("add-z", "add-main"), (cache, rev, phase, task, expected, got_unq)
+                        stale_unqualified += 1
+
+                    # Checked execution binds resolved "schema"."table" and keeps preflight + execution together
+                    if want_schema is None:
+                        try:
+                            cp.run_sql_table(con, "events", lang, task, sc, order_col="seq")
+                            raise AssertionError(f"expected hold for {(cache, rev, phase, task)}")
+                        except cp.SQLTableError:
+                            pass
+                    else:
+                        q_sql = cp.checked_sql(con, "events", lang, task, sc, order_col="seq")
+                        assert f'FROM "{want_schema}"."Events" AS src' in q_sql, (phase, task, q_sql)
+                        rows = cp.run_sql_table(con, "events", lang, task, sc, order_col="seq")
+                        got_checked = ",".join(row[0] for row in rows)
+                        assert got_checked == expected, (cache, rev, phase, task, expected, got_checked)
+                    total_checks += 1
+
+            for sch in ("a", "z", "main", "temp"):
+                create(sch)
+                verify_phase("add-" + sch, sch)
+            con.execute("SAVEPOINT trial")
+            con.execute("UPDATE temp.Events SET seq = NULL WHERE seq = 1")
+            verify_phase("invalid", None)
+            con.execute("DROP TABLE temp.Events")
+            verify_phase("drop-in-trial", "main")
+            con.execute("ROLLBACK TO trial")
+            con.execute("RELEASE trial")
+            verify_phase("restored", "temp")
+            for sch, nxt in [("temp", "main"), ("main", "z")]:
+                con.execute(f"DROP TABLE {sch}.Events")
+                verify_phase("drop-" + sch, nxt)
+            con.execute("DETACH z")
+            verify_phase("detach", "a")
+            con.execute("ATTACH ':memory:' AS z")
+            create("z")
+            verify_phase("reattach", "a")
+            con.close()
+
+    assert total_checks == 132, total_checks
+    assert stale_unqualified == 12, stale_unqualified
+
+    # Adversarial cached_statements=128 mutations with schema-qualified run_sql_table()
+    with tempfile.TemporaryDirectory() as td:
+        db1 = os.path.join(td, "db1.sqlite")
+        db2 = os.path.join(td, "db2.sqlite")
+        for path, tag in [(db1, "D1"), (db2, "D2")]:
+            c = sqlite3.connect(path)
+            c.execute("CREATE TABLE Events(seq INTEGER PRIMARY KEY DESC, stamp, ticket)")
+            c.execute("INSERT INTO Events VALUES (2, 1, ?), (1, 1, ?)", (tag + "B", tag + "A"))
+            c.commit()
+            c.close()
+
+        con = sqlite3.connect(":memory:", cached_statements=128, isolation_level=None)
+        con.execute("ATTACH ? AS z", (db1,))
+        assert [r[0] for r in cp.run_sql_table(con, "events", lang, "read ticket", sc, order_col="seq")] == ["D1A", "D1B"]
+        con.execute("DETACH z")
+        con.execute("ATTACH ? AS z", (db2,))
+        assert [r[0] for r in cp.run_sql_table(con, "events", lang, "read ticket", sc, order_col="seq")] == ["D2A", "D2B"]
+        assert cp.run_sql_table(con, "events", lang, "first", sc, order_col="seq") == [("D2A", None)]
+        con.execute("DETACH z")
+
+        # Drop+recreate with reordered columns, then replace with view in main
+        con.execute("CREATE TABLE main.Events(seq INTEGER PRIMARY KEY DESC, stamp, ticket)")
+        con.execute("INSERT INTO main.Events VALUES (2, 1, 'T1B'), (1, 1, 'T1A')")
+        assert [r[0] for r in cp.run_sql_table(con, "events", lang, "read ticket", sc, order_col="seq")] == ["T1A", "T1B"]
+        con.execute("DROP TABLE main.Events")
+        con.execute("CREATE TABLE main.Events(ticket, stamp, seq INTEGER PRIMARY KEY DESC)")
+        con.execute("INSERT INTO main.Events VALUES ('T2B', 1, 2), ('T2A', 1, 1)")
+        assert [r[0] for r in cp.run_sql_table(con, "events", lang, "read ticket", sc, order_col="seq")] == ["T2A", "T2B"]
+        con.execute("DROP TABLE main.Events")
+        con.execute("CREATE TABLE main.Backing(seq INTEGER, stamp, ticket)")
+        con.execute("INSERT INTO main.Backing VALUES (2, 1, 'V1B'), (1, 1, 'V1A')")
+        con.execute("CREATE VIEW main.Events AS SELECT seq, stamp, ticket FROM main.Backing")
+        assert [r[0] for r in cp.run_sql_table(con, "events", lang, "read ticket", sc, order_col="seq")] == ["V1A", "V1B"]
+
+        # Explicit schema override ignores broken temp shadow, and missing schema does not fall back
+        con.execute("CREATE TEMP TABLE Events(seq INTEGER PRIMARY KEY DESC, stamp, ticket)")
+        con.execute("INSERT INTO temp.Events VALUES (NULL, 1, 'BAD')")
+        try:
+            cp.run_sql_table(con, "events", lang, "first", sc, order_col="seq")
+            raise AssertionError("expected temp shadow hold")
+        except cp.SQLTableError as exc:
+            assert "NULL or non-integer" in str(exc), exc
+        assert cp.run_sql_table(con, "events", lang, "first", sc, order_col="seq", schema="MAIN") == [("V1A", None)]
+        probs_missing = cp.sql_table_problems(con, "events", lang, "first", sc, order_col="seq", schema="no_such_schema")
+        assert any("not found in schema 'no_such_schema'" in p for p in probs_missing), probs_missing
+        probs_bad_sch = cp.sql_table_problems(con, "events", lang, "first", sc, order_col="seq", schema="")
+        assert any("non-empty schema" in p for p in probs_bad_sch), probs_bad_sch
+        try:
+            cp.to_sql(lang, "first", sc, "events", schema="")
+            raise AssertionError("expected ValueError for empty schema")
+        except ValueError:
+            pass
+
+        # Special characters in separately quoted schema and table names + qualified USING (rowid) guard
+        con.execute('ATTACH \':memory:\' AS "my.db""q"')
+        con.execute('CREATE TABLE "my.db""q"."events.v1"(rowid INTEGER PRIMARY KEY, stamp, ticket)')
+        con.execute('INSERT INTO "my.db""q"."events.v1" VALUES (2, 1, \'QB\'), (1, 1, \'QA\')')
+        q_special = cp.checked_sql(con, "events.v1", lang, "first", sc, order_col="rowid", schema='my.db"q')
+        assert '"my.db""q"."events.v1"' in q_special, q_special
+        assert cp.run_sql_table(con, "events.v1", lang, "first", sc, order_col="rowid", schema='my.db"q') == [("QA", None)]
+        assert [r[0] for r in cp.run_sql_table(con, "events.v1", lang, "read ticket", sc, order_col="rowid", schema='my.db"q')] == ["QA", "QB"]
+        con.close()
+
+    print(
+        f"ok  SQLite schema-switch statement-cache regression verified "
+        f"({total_checks}/132 checked passes across cache 0/128; {stale_unqualified}/12 unqualified stale hits reproduced + file/view/quoting/schema-override guards)"
+    )
+
+
+def test_sql_add_up_order_boundary_regression():
+    """B35 SQLite `add up` source-order preservation & signed 64-bit boundary regression (b35-prefix-sum-codex-beast):
+    1. Exact 108-check matrix from b35-prefix-sum-codex-beast:
+       - ordinary `(30, -20, 10)`, upper `(M, -1, 1)`, lower `(-M, 2, -2)` where `M = 2**63 - 1`
+       - x 6 insertion permutations x `reverse_unordered_selects` in (0, 1) x 3 prefix lengths (1..3).
+       - All 4 engines (interpreter, loaded Python, standalone Python, SQLite `to_sql` + `run_sql_table`) match
+         the single-pass event-order oracle 108/108.
+    2. Reverse-order overflow traps `(-1, 1, M)` and `(2, -2, -M)` (fit forward, overflow if scanned backwards),
+       INT64_MIN intermediate boundary `(-M, -1, 1)`, float order sensitivity `(1e16, -1e16, 1.0)` vs
+       `(1e16, 1.0, -1e16)`, empty set, held entry alongside boundary values, `in order of` + `add up`, and
+       correlated `add up` over `keep` inside `each`.
+    """
+    lang = d.Language()
+    sc = "tables"
+
+    def add(name, arg, steps):
+        lang.programs[(name, sc)] = dict(
+            program=name, scope=sc, takes=arg, gives="answer",
+            says=name + " {1}", about="B35 prefix sum", source="B35",
+        )
+        lang.steps[(name, sc)] = [
+            dict(program=name, scope=sc, step=str(i), name=n, word=w, args=a)
+            for i, (n, w, a) in enumerate(steps, 1)
+        ]
+
+    add("posted amount", "entry", [("answer", "field", 'entry|"amount"')])
+    add("posted seq", "entry", [("answer", "field", 'entry|"seq"')])
+    add("posted total", "entries", [
+        ("amounts", "each", "entries|posted amount"),
+        ("answer", "add up", "amounts"),
+    ])
+    add("ordered posted total", "entries", [
+        ("ordered", "in order of", "entries|posted seq"),
+        ("amounts", "each", "ordered|posted amount"),
+        ("answer", "add up", "amounts"),
+    ])
+    add("is at or before cut", "v", [("answer", "at least", "cut|v")])
+    add("val keeps capped sum", "cut", [
+        ("upto", "keep", "amounts|is at or before cut"),
+        ("answer", "add up", "upto"),
+    ])
+    add("max capped sum", "entries", [
+        ("amounts", "each", "entries|posted amount"),
+        ("totals", "each", "amounts|val keeps capped sum"),
+        ("answer", "first of", "totals"),
+    ])
+
+    eng = engines(lang, "posted total", sc, "entries")
+    sql = cp.to_sql(lang, "posted total", sc, "ledger", order_col="seq")
+    sql_in_order = cp.to_sql(lang, "ordered posted total", sc, "ledger")
+
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE ledger(seq INTEGER NOT NULL UNIQUE, amount NOT NULL)")
+    M = 2**63 - 1
+
+    core_histories = [
+        ("ordinary", (30, -20, 10)),
+        ("upper", (M, -1, 1)),
+        ("lower", (-M, 2, -2)),
+    ]
+    extra_histories = [
+        ("upper_revtrap", (-1, 1, M)),
+        ("lower_revtrap", (2, -2, -M)),
+        ("int64_min_mid", (-M, -1, 1)),
+    ]
+
+    def run_histories(histories):
+        count = 0
+        for label, amounts in histories:
+            for rev in (0, 1):
+                con.execute(f"PRAGMA reverse_unordered_selects = {rev}")
+                for perm in itertools.permutations(range(len(amounts))):
+                    balance = 0
+                    for end in range(1, len(amounts) + 1):
+                        balance += amounts[end - 1]
+                        rows = [{"seq": i + 1, "amount": amounts[i]} for i in perm if i < end]
+                        ordered_rows = [{"seq": i + 1, "amount": amounts[i]} for i in range(end)]
+                        assert eng[0](ordered_rows) == eng[1](ordered_rows) == eng[2](ordered_rows) == balance, (
+                            label, rev, perm, end, balance,
+                        )
+                        con.execute("DELETE FROM ledger")
+                        con.executemany("INSERT INTO ledger VALUES (:seq, :amount)", rows)
+                        assert cp.sql_table_problems(con, "ledger", lang, "posted total", sc, order_col="seq") == []
+                        assert con.execute(sql).fetchall() == [(balance, None)], (label, rev, perm, end, balance)
+                        assert cp.run_sql_table(con, "ledger", lang, "posted total", sc, order_col="seq") == [(balance, None)]
+                        assert con.execute(sql_in_order).fetchall() == [(balance, None)], (label, rev, perm, end, balance)
+                        count += 1
+        return count
+
+    core_checks = run_histories(core_histories)
+    extra_checks = run_histories(extra_histories)
+    assert core_checks == 108 and extra_checks == 108, (core_checks, extra_checks)
+
+    # SQLite float order determinism across all insertion permutations & scan directions
+    # (works on both pre-3.43 naive float SUM and 3.43+ Kahan-compensated float SUM):
+    float_checks = 0
+    for amounts, fixed_want in [((1e16, -1e16, 1.0), 1.0), ((1e16, 1.0, -1e16), None)]:
+        con.execute("PRAGMA reverse_unordered_selects = 0")
+        con.execute("DELETE FROM ledger")
+        con.executemany("INSERT INTO ledger VALUES (?, ?)", [(i + 1, v) for i, v in enumerate(amounts)])
+        baseline = cp.run_sql_table(con, "ledger", lang, "posted total", sc, order_col="seq")
+        if fixed_want is not None:
+            assert baseline == [(fixed_want, None)], (amounts, baseline)
+        for rev in (0, 1):
+            con.execute(f"PRAGMA reverse_unordered_selects = {rev}")
+            for perm in itertools.permutations(range(3)):
+                con.execute("DELETE FROM ledger")
+                con.executemany("INSERT INTO ledger VALUES (?, ?)", [(i + 1, amounts[i]) for i in perm])
+                assert cp.run_sql_table(con, "ledger", lang, "posted total", sc, order_col="seq") == baseline
+                float_checks += 1
+    assert float_checks == 24, float_checks
+
+    # Empty table -> 0, and held/NULL entry alongside boundary values returns hold without overflow
+    con.execute("DELETE FROM ledger")
+    assert cp.run_sql_table(con, "ledger", lang, "posted total", sc, order_col="seq") == [(0, None)]
+    con.execute("CREATE TABLE ledger_null(seq INTEGER NOT NULL UNIQUE, amount)")
+    con.executemany("INSERT INTO ledger_null VALUES (?, ?)", [(1, M), (3, 1), (2, None)])
+    assert cp.run_sql_table(con, "ledger_null", lang, "posted total", sc, order_col="seq") == [(None, None)]
+
+    # Correlated add up over keep inside each (depth > 0) preserves source order even at M boundary:
+    # first element is M, so keeping amounts <= M keeps all three [M, -1, 1] in source order -> sum M.
+    corr_eng = engines(lang, "max capped sum", sc, "entries")
+    corr_ordered = [{"seq": 1, "amount": M}, {"seq": 2, "amount": -1}, {"seq": 3, "amount": 1}]
+    assert corr_eng[0](corr_ordered) == corr_eng[1](corr_ordered) == corr_eng[2](corr_ordered) == M
+    for rev in (0, 1):
+        con.execute(f"PRAGMA reverse_unordered_selects = {rev}")
+        for perm in itertools.permutations(range(3)):
+            con.execute("DELETE FROM ledger")
+            con.executemany(
+                "INSERT INTO ledger VALUES (:seq, :amount)",
+                [corr_ordered[i] for i in perm],
+            )
+            assert cp.run_sql_table(con, "ledger", lang, "max capped sum", sc, order_col="seq") == [(M, None)]
+    con.close()
+
+    print(
+        f"ok  SQLite add up order & boundary regression verified "
+        f"({core_checks}/108 codex-beast checks + {extra_checks}/108 reverse-trap/INT64_MIN checks + {float_checks}/24 float-order checks + empty/null/correlated)"
+    )
+
+
 if __name__ == "__main__":
     test_pack_checks()
     test_line_up_core()
@@ -2163,4 +2490,6 @@ if __name__ == "__main__":
     test_rain_tank_exact_zero_units()
     test_rain_tank_decimal_carry()
     test_rain_tank_three_day_carry()
+    test_sql_schema_switch_cache_regression()
+    test_sql_add_up_order_boundary_regression()
     print("ALL B35 DERPISH ASKS TESTS PASSED")

@@ -1,0 +1,47 @@
+program,scope,step,name,word,args
+posting sequence,business/ledger,1,answer,whole number field,"posting|""seq"""
+posting amount,business/ledger,1,answer,whole number field,"posting|""amount"""
+prefix total,business/ledger,1,place,field,"entry|""n"""
+prefix total,business/ledger,2,prefix,first n of,amounts|place
+prefix total,business/ledger,3,answer,add up,prefix
+ordered total,business/ledger,1,ordered,in order of,postings|posting sequence
+ordered total,business/ledger,2,amounts,each,ordered|posting amount
+ordered total,business/ledger,3,answer,add up,amounts
+running balances,business/ledger,1,total,count,postings
+running balances,business/ledger,2,empty,is,total|0
+running balances,business/ledger,3,sequences,each,postings|posting sequence
+running balances,business/ledger,4,sequence high,largest of,sequences
+running balances,business/ledger,5,sequence valid,is,sequence high|sequence high
+running balances,business/ledger,6,unique count,count different,sequences
+running balances,business/ledger,7,unique,is,unique count|total
+running balances,business/ledger,8,tied,not,unique
+running balances,business/ledger,9,ordered,in order of,postings|posting sequence
+running balances,business/ledger,10,amounts,each,ordered|posting amount
+running balances,business/ledger,11,indexed,numbered from,amounts|1
+running balances,business/ledger,12,balances,each,indexed|prefix total
+running balances,business/ledger,13,checked,held when,"tied|balances|""duplicate sequence number"""
+running balances,business/ledger,14,valid balances,either,sequence valid|checked|sequence high
+running balances,business/ledger,15,answer,either,empty|amounts|valid balances
+ever overdrawn,business/ledger,1,total,count,postings
+ever overdrawn,business/ledger,2,empty,is,total|0
+ever overdrawn,business/ledger,3,not empty,not,empty
+ever overdrawn,business/ledger,4,balances,running balances,postings
+ever overdrawn,business/ledger,5,balances valid,is,balances|balances
+ever overdrawn,business/ledger,6,lowest,smallest of,balances
+ever overdrawn,business/ledger,7,dipped,less than,lowest|0
+ever overdrawn,business/ledger,8,checked,either,balances valid|dipped|balances valid
+ever overdrawn,business/ledger,9,answer,either,empty|not empty|checked
+closing balance,business/ledger,1,total,count,postings
+closing balance,business/ledger,2,empty,is,total|0
+closing balance,business/ledger,3,sequences,each,postings|posting sequence
+closing balance,business/ledger,4,sequence high,largest of,sequences
+closing balance,business/ledger,5,sequence valid,is,sequence high|sequence high
+closing balance,business/ledger,6,unique count,count different,sequences
+closing balance,business/ledger,7,unique,is,unique count|total
+closing balance,business/ledger,8,tied,not,unique
+closing balance,business/ledger,9,ordered,in order of,postings|posting sequence
+closing balance,business/ledger,10,amounts,each,ordered|posting amount
+closing balance,business/ledger,11,summed,add up,amounts
+closing balance,business/ledger,12,checked,held when,"tied|summed|""duplicate sequence number"""
+closing balance,business/ledger,13,valid sum,either,sequence valid|checked|sequence high
+closing balance,business/ledger,14,answer,either,empty|0|valid sum

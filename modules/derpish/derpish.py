@@ -749,6 +749,59 @@ def _field(x, name):
     return x[name]
 
 
+def same_value(a, b):
+    """Hold a Python equality that depends on treating a flag as an integer ID."""
+    if isinstance(a, Held):
+        return a
+    if isinstance(b, Held):
+        return b
+    if a != b:
+        return False
+
+    def collision(x, y, path):
+        if {type(x), type(y)} == {bool, int}:
+            return Held("%s compares a yes/no flag with a whole number" % path, "cannot judge")
+        if isinstance(x, dict) and isinstance(y, dict):
+            # Equal maps may also have distinct keys (a pile keyed by True vs 1).
+            keys = {key: key for key in y}
+            for key in x:
+                problem = collision(key, keys[key], "%s key %r" % (path, key))
+                if problem is not None:
+                    return problem
+                problem = collision(x[key], y[key], "%s.%s" % (path, key))
+                if problem is not None:
+                    return problem
+        elif isinstance(x, (list, tuple)) and isinstance(y, (list, tuple)):
+            for index, (left, right) in enumerate(zip(x, y)):
+                problem = collision(left, right, "%s[%d]" % (path, index))
+                if problem is not None:
+                    return problem
+        return None
+
+    problem = collision(a, b, "value")
+    return True if problem is None else problem
+
+
+def one_of_values(value, choices):
+    """An exact match settles membership. Otherwise retain an ambiguous match."""
+    if isinstance(value, Held):
+        return value
+    if isinstance(choices, Held):
+        return choices
+    if isinstance(choices, str):
+        return value in choices
+    pending = False
+    for choice in choices:
+        if isinstance(choice, Held):
+            continue
+        match = same_value(value, choice)
+        if match is True:
+            return True
+        if isinstance(match, Held):
+            pending = match
+    return pending
+
+
 def whole_field(x, name):
     """A field that must be a whole number (B35 input gate, Codex on BEAST): blank or absent holds as missing, and
     anything else that isn't an exact whole number (text '01', 1.0, yes/no) holds, naming the field and the value,
@@ -761,6 +814,35 @@ def whole_field(x, name):
     if type(v) is not int or abs(v) >= 2 ** 63:
         return Held("%s %r is not a whole number" % (name, v), "cannot judge")
     return v
+
+
+def is_empty(t):
+    """Whether text is blank or missing: None and whitespace-only text are empty, a Held value travels
+    (matching rows/lowering.csv C53), and non-text inputs (0, 1, yes/no, ...) hold consistently with their value
+    instead of silently dropping 0 while raising AttributeError on 1 (B35 sparse retention)."""
+    if isinstance(t, Held):
+        return t
+    if t is None:
+        return True
+    if not isinstance(t, str):
+        return Held("%r is not text" % (t,), "cannot judge")
+    return not t.strip()
+
+
+def add_up(xs):
+    """Sum a list of numbers, propagating the first Held or missing item cleanly."""
+    if isinstance(xs, Held):
+        return xs
+    if xs is None:
+        return Held("nothing to add up", "missing")
+    total = 0
+    for x in xs:
+        if isinstance(x, Held):
+            return x
+        if x is None:
+            return Held("a missing value in add up", "missing")
+        total = total + x
+    return total
 
 
 def _groups(xs, key):
@@ -817,7 +899,7 @@ OPS = {
     # core building blocks (Will, 2026-12-17: core is feature complete; High only makes it shorter)
     "each_pile": lambda r, g, p: {k: r.one(p, v) for k, v in g.items()},
     "values_of": lambda r, g: [g[k] for k in held_last(g)],
-    "add_up": lambda r, xs: sum(xs),
+    "add_up": lambda r, xs: add_up(xs),
     "in_order_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x)),
     "first_of": lambda r, xs: xs[0] if xs else Held("nothing to take the first of"),
     "last_of": lambda r, xs: xs[-1] if xs else Held("nothing to take the last of"),
@@ -901,9 +983,9 @@ OPS = {
     "try_each": lambda r, options, x, judge: {o: (lambda got: {"result": got, "how it went": got if isinstance(got, Held) else r.one(judge, got)})(r.one(o, x)) for o in options},
     "unsure_as": lambda r, kind, note: unsure_as(kind, note),
     "your_way": lambda r, intent, x: your_way(intent, x),
-    "is_one_of": lambda r, x, xs: x if isinstance(x, Held) else xs if isinstance(xs, Held) else x in xs,
-    "is_empty": lambda r, t: not (t or "").strip(),
-    "is_same": lambda r, a, b: a if isinstance(a, Held) else b if isinstance(b, Held) else a == b,   # a hold travels; plain missing is a value (missing is missing)
+    "is_one_of": lambda r, x, xs: one_of_values(x, xs),
+    "is_empty": lambda r, t: is_empty(t),
+    "is_same": lambda r, a, b: same_value(a, b),
     "not_": lambda r, a: a if isinstance(a, Held) else not a,   # a held answer travels; plain missing still counts as no
     "always": lambda r, x: True,
     "plus": _held2(lambda a, b: a + b, "plus"),

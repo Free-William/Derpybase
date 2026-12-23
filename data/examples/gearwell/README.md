@@ -1,10 +1,10 @@
 # Gearwell Integrated Care: a health plan's monthly files, made from rows
 
 Gearwell is a made-up Medicaid managed care plan for about 5,000 high-risk elderly, blind and disabled members a
-month, most of them also on Medicare. Its data arrives the way a real plan's does: sixty monthly drops of 22 feeds
+month, most of them also on Medicare. Its data arrives the way a real plan's does: sixty monthly drops of 24 feeds
 (Medicare CCLF files, the state's 834 roster and 820 capitation, the plan's own Medicaid claims, a CMS risk report,
-hospital ADT messages, nursing home assessments, provider rosters, facility financials, payments and care
-management), each with the problems real feeds have. It is the source for the walkthrough from loading to
+hospital ADT messages, nursing home assessments, provider rosters, facility financials, payments, care
+management, a county immunization registry and the plan's chart reviews), each with the problems real feeds have. It is the source for the walkthrough from loading to
 dashboards, shown three ways: by hand, with light AI help, and full Derpy.
 
 **Every name is a robot's name, for robots.** Members are robots such as *Servo Capacitor, model M8-774*; hospitals
@@ -14,9 +14,9 @@ busters planted in them, is in [How we make synthetic data to stress our process
 
 | | |
 |---|---|
-| Members | 8,259 robots over five years; 4,985 to 5,014 enrolled in any month |
+| Members | about 8,200 robots over five years; 4,985 to 5,014 enrolled in any month |
 | Months | Service January 2022 to November 2026; deliveries January 2022 to December 2026 (one month of runout) |
-| Staging | 60 delivery folders, 22 feeds, 1,280 files, about 5.0 million rows |
+| Staging | 60 delivery folders, 24 feeds, about 1,300 files, about 5.0 million rows |
 | Answer key | The truth the files came from, the analytic and risk tables, and a ledger of every planted buster |
 | Metadata | 83 files: CMS-HCC, CCSR, AHRQ PQI, NYU ED, CMS chronic conditions, Charlson, Elixhauser, frailty, ICD-10, MS-DRG, revenue codes, bill types, FHIR CARIN Blue Button, PDex and ATR |
 
@@ -44,7 +44,7 @@ risk report with its mid-year update in July and the final reconciliation the ne
 
 ## Algorithm busters
 
-45 kinds, B01 to B45, each a row in [`spec/busters.csv`](spec/busters.csv) with its family, feed, rate, what it
+49 kinds, B01 to B49, each a row in [`spec/busters.csv`](spec/busters.csv) with its family, feed, rate, what it
 breaks and the careful way to handle it. They include claims arriving more than a year late, cancel-and-replace
 chains, resent files, nursing home interim bills, hospital-to-hospital transfers, observation stays that look like
 admissions, Medicaid crossovers, member ID changes, deaths reported months late, retro adds and terms, dual status
@@ -68,6 +68,31 @@ A01 corrupted the answer key itself (no age factor for 65 to 69), so it is fixed
 The last six months (June to November 2026) are meant to be loaded one at a time, in order: each changes the past
 (late death reports, retro terms that recoup capitation, the July mid-year risk update, the August final
 reconciliation, claims for service a year or more back).
+
+## Quality measures
+
+HEDIS belongs to NCQA and is licensed, so Gearwell carries its own measures, written for robots, with the same kind
+of mess real ones have. Eight measures, eleven versions, each a row in
+[`pipeline/measures.csv`](pipeline/measures.csv) with its denominator, numerator and exclusions as SQL, once for the
+pipeline's tables and once for the answer key. Code sets are rows with the dates they are in use
+([`spec/measure_codes.csv`](spec/measure_codes.csv)); the admission measures use the free AHRQ Prevention Quality
+Indicator value sets (PQI 08 heart failure, PQI 05 COPD or asthma).
+
+| Measure | What it counts | The mess it meets |
+|---|---|---|
+| GW-AWV | yearly wellness visit (G0439) | 11 of 12 months with one gap allowed, December anchor, hospice and death exclusions |
+| GW-DEP | yearly depression screening (G0444), by claims and by chart review | screenings written in the chart but never billed (B48); a sample drawn from an early list, with replacements (B49) |
+| GW-FLU | flu shot in the season August to March, by claims and by claims plus registry | season crosses the year; county clinic shots only the registry knows, late quarters, duplicates, name-only records (B47) |
+| GW-FUP7, GW-FUP30 | visit 1 to 7 or 30 days after going home from hospital | telehealth gets a new code in July 2024 (B46); readmission and death exclusions |
+| GW-RET30 | back in hospital within 30 days | transfers merged first; lower is better |
+| GW-PQI08, GW-PQI05 | admissions per 100,000 member-years | transfers in left out; age floors; member-years need the spans a returning member had before their gap |
+
+`pipeline/run.py` runs them after the witnesses and writes `measures.csv` (pipeline and answer key, per measure,
+version and year) and `measure_evidence.csv` (the counts behind each buster). In the cloud run, claims alone come in
+7 points under the true flu rate and the registry brings it within 0.3; claims alone miss 7.6 points of depression
+screening, and the 411-member chart review lands within its margin of error. The dashboard,
+[`pipeline/dashboard/measures.html`](pipeline/dashboard/measures.html), is built from those rows by
+`pipeline/dashboard/build_page.py`. `pipeline/test_measures.py` holds small cases for each buster.
 
 ## Answer key and scores
 

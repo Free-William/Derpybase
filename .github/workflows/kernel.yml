@@ -5,7 +5,7 @@ name: kernel
 
 on:
   pull_request:
-    paths: ["kernel/**", "project/**", "data/examples/cedar-valley/**", ".github/workflows/kernel.yml"]
+    paths: ["kernel/**", "project/**", "data/examples/cedar-valley/**", "spec/complete-layer/**", "docs/05-glossary.md", ".github/workflows/kernel.yml"]
   push:
     branches: [master]
     paths: ["kernel/**", "project/**", "data/examples/cedar-valley/**"]
@@ -32,6 +32,8 @@ jobs:
       - name: Semantic layer
         working-directory: kernel
         run: python test_semantic_layer.py
+      - name: Complete semantic layer rows (blocks fresh, every built row names a test that exists)
+        run: python spec/complete-layer/build.py --check
       - name: Cedar Valley semantic layer (rows through the kernel; about 5 minutes)
         working-directory: data/examples/cedar-valley/layer
         run: python test_layer.py

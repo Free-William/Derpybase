@@ -61,6 +61,28 @@ def t_return_month():
     db.close()
 
 
+def t_diabetes_flag():
+    """Both types with and without a result, plus an unrelated condition."""
+    layer = load.Layer(quiet=True)
+    layer.dictionary()
+    data = []
+    for i, code in enumerate(("DM", "T1D", "T1D", "DM", "HTN")):
+        member = "member:" + str(i)
+        condition = "mcond:" + str(i)
+        data.extend([(member, "product", "COM", "2024-01-01", "2024-12-31"),
+                     (condition, "cond_member", member), (condition, "condition", code)])
+        if i in (2, 3):
+            reading = "reading:" + str(i)
+            data.extend([(reading, "reading_member", member), (reading, "hba1c_pct", "7.1")])
+    load.sl.admit_rows(layer.conn, "diabetes-test", data, layer.S["data_learned_at"], origin="observed", source="test")
+    layer.model()
+    expr = next(f["expr"] for f in rows("flags.csv") if f["flag"] == "diabetes_never_measured")
+    table = load.sl.keyset(layer.conn, expr, "member")["table"]
+    check("only unmeasured members with either diabetes type qualify",
+          {r[0] for r in layer.conn.execute("SELECT entity FROM " + table)} == {"member:0", "member:1"})
+    layer.conn.close()
+
+
 def t_rows():
     """The rows hang together, before anything runs."""
     attrs, derived, fields = rows("attrs.csv"), rows("derived.csv"), rows("fields.csv")
@@ -89,6 +111,56 @@ def t_rows():
     rare_n = len([a for a in attrs + derived if a["use"] == "rare"])
     check("the layer carries the rarely used fields, not just the everyday ones", rare_n >= 40)
     check("known-bad: a field reading an attribute nobody defines is caught", "no_such_attr" not in names)
+
+
+def t_bmi_ties():
+    """Replay all four loader pairs with and without the covering index."""
+    for reverse in (False, True):
+        for swap in (False, True):
+            for index in (False, True):
+                bmi_trial(reverse, swap, index)
+    bmi_trial(False, False, True, earlier=True)
+    bmi_trial(True, True, False, earlier=True)
+    bmi_trial(False, False, True, same=True)
+
+
+def bmi_trial(reverse, swap, index, earlier=False, same=False):
+    layer = load.Layer(quiet=True)
+    layer.dictionary()
+    original = layer.table
+    pair = list(original("fact_biomarker"))[:2]
+    year = next(original("fact_member_year"))
+    for i, row in enumerate(pair):
+        row.update(taken_on=year["year"] + ("-04-01" if earlier and i == 0 else "-04-02"),
+                   value=["29.9", "29.8" if same else "30.0"][i ^ swap])
+    fixtures = {"fact_biomarker": pair[::-1] if reverse else pair, "fact_member_year": [year]}
+    layer.table = lambda name: iter(fixtures[name]) if name in fixtures else original(name)
+    kinds = layer.kinds
+    layer.kinds = {k: kinds[k] for k in ("reading", "my")}
+    layer.load()
+    layer.kinds = kinds
+    layer.model()
+    layer.kinds = {k: kinds[k] for k in ("reading", "my")}
+    layer.derived = [d for d in layer.derived if d["attr"] == "bmi_class"]
+    db = layer.conn
+    if index:
+        wide = layer.wide
+
+        def indexed(kind):
+            wide(kind)
+            if kind == "reading":
+                db.execute("CREATE INDEX tie ON w_reading(member_key,taken_on DESC,entity DESC,bmi)")
+        layer.wide = indexed
+    layer.derive()
+    band, = db.execute("SELECT (SELECT value FROM current WHERE attr='bmi_class') FROM w_my").fetchone()
+    reasons = db.execute("SELECT reason FROM holds WHERE attr='bmi_class'").fetchall()
+    expected = ("over" if swap else "obese") if earlier else ("over" if same else None)
+    load.sl.build_surfaces(db, "my", ["reading"], ("by_band", "year_months", ["bmi_class"]), layer.S["surfaces_at"])
+    result = load.sl.plan(db, dict(measures=["member_years"], dimensions=["bmi_class"]), record=False)
+    check("annual BMI reverse=%s swap=%s index=%s earlier=%s same=%s" % (reverse, swap, index, earlier, same),
+          band == expected and [r[0] for r in reasons] == ([] if expected else ["conflicting readings on the latest day"])
+          and result.get("rows") == [{"bmi_class": expected or "(held)", "member_years": 1}])
+    db.close()
 
 
 def t_result_presence():
@@ -237,9 +309,9 @@ def t_layer(full):
     check("complex eligibility stored on segments equals the rule spelled out", keys(f["complex_eligibility"]) == keys(f["complex_eligibility_by_rule"]))
     check("known-bad: dropping one status from the rule loses members",
           keys(f["complex_eligibility_by_rule"].replace(" or retro_status = retro", "")) < keys(f["complex_eligibility_by_rule"]))
-    dm = keys("via(~cond_member/condition) = DM")
+    dm = keys("via(~cond_member/condition) = DM") | keys("via(~cond_member/condition) = T1D")
     never = keys(f["diabetes_never_measured"])
-    some = keys("via(~cond_member/condition) = DM and via(~reading_member/hba1c_pct) >= 0")
+    some = dm & keys("via(~reading_member/hba1c_pct) >= 0")
     check("'not' is exact: never measured plus measured is every diabetic", never | some == dm and not never & some and never)
     q = {"measures": ["paid_amount"], "dimensions": ["product"], "keyset": {"kind": "member", "expr": f["complex_eligibility"]}}
     q13 = L.request(next(q for q in rows("questions.csv") if q["id"] == "q13"))
@@ -298,8 +370,10 @@ def t_layer(full):
 
 
 if __name__ == "__main__":
+    t_diabetes_flag()
     t_return_month()
     t_rows()
+    t_bmi_ties()
     t_result_presence()
     t_measured()
     t_layout_compatible()

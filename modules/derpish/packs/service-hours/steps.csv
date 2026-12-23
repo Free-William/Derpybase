@@ -1,0 +1,44 @@
+program,scope,step,name,word,args
+meter hour,business/service hours,1,raw,whole number field,"row|""hour"""
+meter hour,business/service hours,2,known,is,raw|raw
+meter hour,business/service hours,3,negative,less than,raw|0
+meter hour,business/service hours,4,bad,unsure as,"""cannot judge""|""negative meter hour"""
+meter hour,business/service hours,5,checked,either,negative|bad|raw
+meter hour,business/service hours,6,answer,either,known|checked|raw
+service verdict,business/service hours,1,raw,whole number field,"row|""pass"""
+service verdict,business/service hours,2,known,is,raw|raw
+service verdict,business/service hours,3,valid,is between,raw|0|1
+service verdict,business/service hours,4,bad,unsure as,"""cannot judge""|""verdict must be 0 or 1"""
+service verdict,business/service hours,5,checked,either,valid|raw|bad
+service verdict,business/service hours,6,answer,either,known|checked|raw
+service status,business/service hours,1,size,count,rows
+service status,business/service hours,2,empty,is,size|0
+service status,business/service hours,3,empty hold,unsure as,"""missing""|""no inspection history"""
+service status,business/service hours,4,hours,each,rows|meter hour
+service status,business/service hours,5,hour check,largest of,hours
+service status,business/service hours,6,hours ok,is,hour check|hour check
+service status,business/service hours,7,latest,newest of,rows|meter hour
+service status,business/service hours,8,hour,meter hour,latest
+service status,business/service hours,9,buckets,group,rows|meter hour
+service status,business/service hours,10,recent,look up,buckets|hour
+service status,business/service hours,11,votes,each,recent|service verdict
+service status,business/service hours,12,vote check,largest of,votes
+service status,business/service hours,13,votes ok,is,vote check|vote check
+service status,business/service hours,14,distinct,count different,votes
+service status,business/service hours,15,agree,is,distinct|1
+service status,business/service hours,16,verdict,first of,votes
+service status,business/service hours,17,passed,is,verdict|1
+service status,business/service hours,18,elapsed,minus,@current hour|hour
+service status,business/service hours,19,future,less than,elapsed|0
+service status,business/service hours,20,future hold,unsure as,"""cannot judge""|""inspection hour exceeds current meter"""
+service status,business/service hours,21,overdue,more than,elapsed|@service span
+service status,business/service hours,22,due,is,elapsed|@service span
+service status,business/service hours,23,later,either,"due|""due""|""current"""
+service status,business/service hours,24,schedule,either,"overdue|""overdue""|later"
+service status,business/service hours,25,state,either,"passed|schedule|""failed"""
+service status,business/service hours,26,timed,either,future|future hold|state
+service status,business/service hours,27,conflict hold,unsure as,"""disagree""|""conflicting verdicts at latest meter hour"""
+service status,business/service hours,28,agreed,either,agree|timed|conflict hold
+service status,business/service hours,29,checked votes,either,votes ok|agreed|vote check
+service status,business/service hours,30,checked hours,either,hours ok|checked votes|hour check
+service status,business/service hours,31,answer,either,empty|empty hold|checked hours

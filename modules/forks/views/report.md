@@ -1316,7 +1316,7 @@ Why: One family's habit is not a finding (P39); two independent families agreein
 _reversible · chosen · live · where: pr:543_
 
 - `mind-palace` DERPYBase Mind Palace (tagline: It's more of a Brain Carnival, if we're being honest) — shipped, undecided (pr:329)
-- `brain-carnival` Brain Carnival (tagline: Like a Mind Palace, but for Us) — shipped, chosen **ran with** (pr:543)
+- `brain-carnival` Brain Carnival (tagline: together, we are a whole smart person; was Like a Mind Palace, but for Us) — shipped, chosen **ran with** (pr:543)
 
 Why: Will, 2026-12-18 22:25Z: rename the Mind Palace to the Brain Carnival. Display names only; pages/mind-palace.md keeps its path so open branches' links still work
 

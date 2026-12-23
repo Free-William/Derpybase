@@ -10,6 +10,9 @@ import sys
 import os
 
 ROWS = Path(__file__).resolve().parent / 'rows'
+# Five distinct calendar months ending on 2023-06-15 (19523): Feb-Jun 15, 2023.
+# Gearwell tall spans change on the 1st of each month, so 14-day steps duplicated 2/5 frames.
+GEARWELL_ASOF_DAYS = (19403, 19431, 19462, 19492, 19523)
 
 
 def read(name):
@@ -66,7 +69,7 @@ def reference(folder, out):
             after = base.replace('FROM claims cl', 'FROM (FROM claims UNION ALL FROM claims_append) cl')
             late = 'FROM claims_append'
             swap = 'round(sum(amount)/nullif(sum(extra),0),6)'
-            days = range(19523-4*14, 19524, 14)
+            days = GEARWELL_ASOF_DAYS
             drill = 'SELECT service_day,sum(paid_cents) FROM claims WHERE month={} GROUP BY 1 ORDER BY 1'
 
         def load(sql):

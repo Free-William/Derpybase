@@ -2991,6 +2991,53 @@ def _attr_readable(conn, entity, attr, audience):
     return bool(sens) and None not in sens and max(AUDIENCE[x] for x in sens) <= AUDIENCE[audience]
 
 
+def _links_as_of(conn, entity, known_at):
+    """Links into or out of `entity` as known at `known_at` (same shape as k.why(), respecting the knowledge clock)."""
+    return conn.execute(
+        "SELECT edge, from_entity, kind, to_entity, rule, approval, origin FROM ("
+        " SELECT entity AS edge,"
+        "  MAX(CASE WHEN attr='from' THEN value END) AS from_entity,"
+        "  MAX(CASE WHEN attr='kind' THEN value END) AS kind,"
+        "  MAX(CASE WHEN attr='to' THEN value END) AS to_entity,"
+        "  MAX(CASE WHEN attr='rule' THEN value END) AS rule,"
+        "  CASE WHEN SUM(approval <> 'approved') = 0 THEN 'approved'"
+        "       WHEN SUM(approval = 'rejected') > 0 THEN 'rejected' ELSE 'proposed' END AS approval,"
+        "  MAX(origin) AS origin"
+        " FROM store WHERE entity GLOB 'edge:*' AND learned_at <= ? AND (superseded_at IS NULL OR superseded_at > ?)"
+        " AND approval <> 'rejected' GROUP BY entity"
+        ") WHERE from_entity = ? OR to_entity = ? ORDER BY edge",
+        (known_at, known_at, entity, entity)).fetchall()
+
+
+def _entity_readable(conn, entity, rows, audience):
+    """Audience gate for metadata entities (note:, dimval:, proposal:, mart:) referencing fields or data attributes."""
+    by_attr = {r["attr"].replace(P, ""): r["value"] for r in rows}
+    if entity.startswith(("note:", "proposal:")):
+        subj = by_attr.get("subject") or ""
+        if subj.startswith("field:"):
+            return _readable_field(conn, subj[6:], audience)
+        if subj.startswith("mart:"):
+            mrows = _rows(conn, "SELECT attr, value FROM current WHERE entity = ?", (subj,))
+            return _entity_readable(conn, subj, mrows, audience) if mrows else True
+        if ":" in subj and subj.split(":", 1)[0] in _kinds_declared(conn):
+            prop_attr = by_attr.get("proposed_attr")
+            return _attr_readable(conn, subj, prop_attr, audience) if prop_attr else False
+    elif entity.startswith("dimval:"):
+        df = by_attr.get("dim_field") or ""
+        return bool(df) and _readable_field(conn, df, audience)
+    elif entity.startswith("mart:"):
+        flds = [x for x in (by_attr.get("mart_fields") or "").split("|") if x]
+        if any(not _readable_field(conn, x, audience) for x in flds):
+            return False
+        scope = by_attr.get("mart_scope")
+        skind = by_attr.get("mart_scope_kind")
+        if scope and skind:
+            ks = keyset(conn, scope, skind, audience=audience)
+            if ks.get("status") != "ok":
+                return False
+    return True
+
+
 def trace(conn, entity, attr, known_at=None, audience="internal"):
     """One call that walks a value back to where it came from: every stored version (value, valid span, origin,
     approval, who approved it, when it was learned and superseded), the batch that admitted it, the delivery row it
@@ -3003,13 +3050,19 @@ def trace(conn, entity, attr, known_at=None, audience="internal"):
                                              " superseded_at, came_from, admitted_in FROM store WHERE entity = ? AND attr = ? AND learned_at <= ?"
                                              " ORDER BY stmt_id", (entity, attr, known_at))]
     for v in versions:
+        if v["superseded_at"] and v["superseded_at"] > known_at:
+            v["superseded_at"] = None
         v["delivery"] = [dict(r) for r in _rows(conn, "SELECT batch_id, source_row, source, value FROM intake WHERE batch_id = ? AND"
                                                       " entity = ? AND attr = ?", (v["admitted_in"], entity, attr))]
         run = conn.execute("SELECT run_id FROM admitted_batches WHERE batch_id = ?", (v["admitted_in"],)).fetchone()
         v["run"] = run[0] if run else None
         v["receipt"] = [dict(zip(("step", "name", "check", "result", "detail"), r)) for r in k.receipts(conn, run[0])] if run else []
     holds = [dict(r) for r in _rows(conn, "SELECT * FROM holds WHERE entity = ? AND attr = ? AND held_at <= ?", (entity, attr, known_at))]
-    links = [dict(zip(("edge", "from", "kind", "to", "rule", "approval", "origin"), r)) for r in k.why(conn, entity)]
+    for h in holds:
+        if h.get("released_at") and h["released_at"] > known_at:
+            h["released_at"] = None
+            h["released_by"] = None
+    links = [dict(zip(("edge", "from", "kind", "to", "rule", "approval", "origin"), r)) for r in _links_as_of(conn, entity, known_at)]
     return {"entity": entity, "attr": attr, "status": "ok", "audience": audience, "versions": versions, "holds": holds, "links": links,
             "found": bool(versions or holds)}
 
@@ -3023,6 +3076,8 @@ def object_page(conn, entity, audience="internal"):
     rows = _rows(conn, "SELECT attr, value, origin, approval, approved_by, learned_at FROM current WHERE entity = ? ORDER BY attr", (entity,))
     if not rows:
         return "# %s\n\n_not recorded_\n" % entity
+    if not _entity_readable(conn, entity, rows, audience):
+        return "# %s\n\n_not readable by '%s'_\n" % (entity, audience)
     hidden = [r for r in rows if not _attr_readable(conn, entity, r["attr"], audience)]
     rows = [r for r in rows if r not in hidden]
     lines = ["# %s" % entity, "", "| Row | Value | Origin | Approval |", "|---|---|---|---|"]

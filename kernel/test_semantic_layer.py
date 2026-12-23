@@ -1353,6 +1353,65 @@ def t30_blind_round_a_mart_stitch_trace_breaks():
           r_star["status"] == "answered" and len(r_star["rows"]) > 0 and r_star["rows"] == r_tall["rows"])
 
 
+def t36_c78_f6_explanation_audience_time():
+    """C78 F6: object_page gates note:/dimval:/proposal:/mart: by audience; trace(known_at) masks future supersession, releases and links."""
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    # F6a: object_page audience gating on note:, dimval:, proposal:, mart:
+    sl.admit_rows(conn, "f6-meta", [
+        ("note:sec_note", "subject", "field:birth_year"), ("note:sec_note", "note_kind", "caveat"),
+        ("note:sec_note", "note_text", "SECRET_RESTRICTED_CAVEAT"),
+        ("dimval:sec_dv", "dim_field", "birth_year"), ("dimval:sec_dv", "dim_value", "1959"),
+        ("dimval:sec_dv", "value_meaning", "SECRET_YEAR_MEANING"),
+        ("mart:sec_mart", "mart_subject", "Secret"), ("mart:sec_mart", "mart_fields", "claim_count|birth_year"),
+        ("mart:sec_mart", "mart_surfaces", "surface:tall"), ("mart:sec_mart", "mart_scope_kind", "member"),
+        ("mart:sec_mart", "mart_scope", "birth_date = 1959-08-19"),
+        ("mart:sec_scope_only", "mart_subject", "ScopedSecret"), ("mart:sec_scope_only", "mart_fields", "claim_count"),
+        ("mart:sec_scope_only", "mart_surfaces", "surface:tall"), ("mart:sec_scope_only", "mart_scope_kind", "member"),
+        ("mart:sec_scope_only", "mart_scope", "birth_date = 1959-08-19"),
+    ], at)
+    pid = sl.propose(conn, "field:birth_year", "label", "SECRET_PROPOSED_LABEL", "alice", "2099-01-02T00:00:00Z")
+    check("C78 F6a: public object_page hides restricted note:, dimval:, proposal:, mart:",
+          "SECRET_RESTRICTED_CAVEAT" not in sl.object_page(conn, "note:sec_note", audience="public")
+          and "SECRET_YEAR_MEANING" not in sl.object_page(conn, "dimval:sec_dv", audience="public")
+          and "SECRET_PROPOSED_LABEL" not in sl.object_page(conn, pid, audience="public")
+          and "1959-08-19" not in sl.object_page(conn, "mart:sec_mart", audience="public")
+          and "1959-08-19" not in sl.object_page(conn, "mart:sec_scope_only", audience="public"))
+    check("C78 F6a control: restricted audience can still read all 4 object pages",
+          "SECRET_RESTRICTED_CAVEAT" in sl.object_page(conn, "note:sec_note", audience="restricted")
+          and "SECRET_YEAR_MEANING" in sl.object_page(conn, "dimval:sec_dv", audience="restricted")
+          and "SECRET_PROPOSED_LABEL" in sl.object_page(conn, pid, audience="restricted")
+          and "1959-08-19" in sl.object_page(conn, "mart:sec_mart", audience="restricted"))
+
+    # F6b: trace(known_at=...) masks future superseded_at, released_at/released_by, and post-cutoff links
+    cur_row = conn.execute("SELECT value, valid_from, valid_to FROM current WHERE entity='member:P008' AND attr='plan_code' LIMIT 1").fetchone()
+    k.stage(conn, "f6-hold", [])
+    k.admit(conn, "f6-hold", "2099-02-01T00:00:00Z", engine_holds=[
+        {"source_row": "h1", "entity": "member:P008", "attr": "plan_code", "value": "BAD",
+         "code": "H1", "reason": "bad", "source": "x", "origin": "observed"}
+    ])
+    hid = conn.execute("SELECT hold_id FROM holds WHERE entity='member:P008' AND code='H1'").fetchone()[0]
+    sl.admit_rows(conn, "f6-sup", [("member:P008", "plan_code", "SUPERSEDED-PLAN", cur_row[1], cur_row[2])],
+                  "2099-05-01T00:00:00Z", origin="observed")
+    conn.execute("UPDATE holds SET released_at='2099-06-01T00:00:00Z', released_by='FUTURE_STEWARD' WHERE hold_id=?", (hid,))
+    sl.admit_rows(conn, "f6-link", [
+        ("edge:future-p008", "from", "member:P008"), ("edge:future-p008", "kind", "local.sem.related"),
+        ("edge:future-p008", "to", "member:P009"), ("edge:future-p008", "rule", "FUTURE_LINK_2099"),
+    ], "2099-07-01T00:00:00Z")
+    cutoff = "2099-03-01T00:00:00Z"
+    tr_past = sl.trace(conn, "member:P008", "plan_code", known_at=cutoff)
+    tr_now = sl.trace(conn, "member:P008", "plan_code")
+    check("C78 F6b: trace(known_at) masks future superseded_at, released_at/by, and post-cutoff links",
+          not any(v["superseded_at"] and v["superseded_at"] > cutoff for v in tr_past["versions"])
+          and not any(h["released_at"] and h["released_at"] > cutoff for h in tr_past["holds"])
+          and not any(h["released_by"] == "FUTURE_STEWARD" for h in tr_past["holds"])
+          and not any(l["rule"] == "FUTURE_LINK_2099" for l in tr_past["links"]))
+    check("C78 F6b control: trace() at latest cutoff still sees supersession, release and link",
+          any(v["superseded_at"] == "2099-05-01T00:00:00Z" for v in tr_now["versions"])
+          and any(h["released_by"] == "FUTURE_STEWARD" for h in tr_now["holds"])
+          and any(l["rule"] == "FUTURE_LINK_2099" for l in tr_now["links"]))
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

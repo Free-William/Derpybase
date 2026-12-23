@@ -1,0 +1,10 @@
+# Library circulation example
+
+Load the `library-circulation` pack in the `business/library circulation` scope.
+
+* **circulation report** groups scans by `loan` and runs **loan status** on each pile so one bad or missing date holds only that loan while valid loans stay classified (`open`, `late`, `closed`, or `future` relative to `@cutoff`).
+* **Ordinary new loans assumption:** **loan status** assumes a loan begins at its checkout scan (`kind == "out"`) and therefore holds any due date earlier than checkout (`due < issued`) as `cannot judge` / `"due before checkout"` (whether outstanding or returned). Same-day checkout and due remain valid. A renewal inheriting an earlier deadline needs a separate rule or program.
+* **Guard precedence (outer to inner):** absent, blank, or non-text scan `day` -> no visible scans on/before `@cutoff` (`"future"`) -> return without checkout -> absent, blank, or non-text checkout `due` -> conflicting due dates -> conflicting checkout dates -> due before checkout -> return before checkout -> `open`/`late`/`closed`.
+* **Core-word freeze note:** Built strictly with frozen core words (`field`, `keys of`, `is one of`, `is empty`, `read date`, `unsure as`, `either`, `group`, `each pile`). **scan day** and **scan due** compile to SQLite via `read date` (where SQLite holds invalid ISO calendar dates such as `"2024-02-30"` as `NULL` with a hold reason); per-loan Python holds for impossible calendar strings in `read date` await the post-freeze `day field` word (recorded on PR 993).
+
+Run the replay with `python3 modules/derpish/test_b35_derpish_packs_sql.py` from the repository root.

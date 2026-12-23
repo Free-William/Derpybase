@@ -54,7 +54,7 @@ function program(vs, fs) {
 /* ================= linked sheets ================= */
 const BLUE = [0.15, 0.39, 0.92, 1], DIM = [0.75, 0.79, 0.86, 1], ORANGE = [0.9, 0.45, 0.1, 1];
 let ROLL = null, NYC = false;
-const round6 = x => Math.round(x * 1e6) / 1e6;
+const round6 = x => { const r = Math.sign(x) * Math.floor(Math.abs(x) * 1e6 + 0.5) / 1e6; return Object.is(r, -0) ? 0 : r; };
 function dash(area, measure) {
   const sel = area == null ? ROLL : ROLL.filter(r => r[1] === area);
   const agg = key => { const m = new Map();
@@ -163,9 +163,9 @@ async function openMarks() {
       v = vec4(col, (uh < 0.0 || abs(c - uh) < 0.5) ? 0.9 : 0.08);
     }`, '#version 300 es\nprecision mediump float; in vec4 v; out vec4 o; void main(){ o=v; }');
   const buf = await (await fetch(`/marks?n=${MARKS}`, { cache: 'no-store' })).arrayBuffer();
-  const n = buf.byteLength / 9;
-  const x = new Float32Array(buf, 0, n), y = new Float32Array(buf, n * 4, n), c = new Uint8Array(buf, n * 8, n);
-  const cf = Float32Array.from(c);
+  const n = buf.byteLength / 13;
+  const x = new Float32Array(buf, 0, n), y = new Float64Array(buf, n * 4, n), c = new Uint8Array(buf, n * 12, n);
+  const yf = Float32Array.from(y), cf = Float32Array.from(c);
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, l0 = Infinity, l1 = -Infinity;
   const counts = [0, 0, 0, 0];
   for (let i = 0; i < n; i++) { const a = x[i], b = y[i], lb = Math.sign(b) * Math.log1p(Math.abs(b));
@@ -173,22 +173,31 @@ async function openMarks() {
   M = { n, x, y, c, counts, box: { x0, x1: x1 + 1, y0, y1: y1 + 1, l0, l1: l1 + 1e-6 }, f: -1, h: -1, lin: 0 };
   g.useProgram(MP);
   const vao = g.createVertexArray(); g.bindVertexArray(vao);
-  for (const [name, arr] of [['x', x], ['y', y], ['c', cf]]) {
+  for (const [name, arr] of [['x', x], ['y', yf], ['c', cf]]) {
     const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, arr, g.STATIC_DRAW);
     const loc = g.getAttribLocation(MP, name); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 1, g.FLOAT, false, 0, 0);
   }
-  // hover index: a 512x256 grid of mark ids in screen space (log y)
-  M.grid = new Int32Array(512 * 256).fill(-1);
-  for (let i = 0; i < n; i++) { const gx = cell(x[i], y[i]); if (gx >= 0) M.grid[gx] = i; }
+  // hover index: a 512x256 grid of mark ids in current screen space (rebuilt on filter or scale swap)
+  M.grid = new Int32Array(512 * 256);
+  rebuildGrid();
   drawMarks();
   $('filters').innerHTML = [0, 1, 2, 3].map(k => `<button data-c="${k}">category ${k}</button>`).join('') +
     [0, 1, 2, 3].map(k => `<button data-h="${k}">highlight ${k}</button>`).join('');
   await record('I1', 0, marksAnswer(), { lit_pixels: null });
   H.last.lit_pixels = lit();   // after the timer: how many pixels the marks lit (nothing truncated)
-  $('filters').onclick = e => { const b = e.target.closest('button'); if (!b) return; const t0 = e.timeStamp;
-    if (b.dataset.c != null) { M.f = +b.dataset.c; drawMarks(); record('I2', t0, { category: M.f, shown: M.counts[M.f], plotted: M.n }); }
-    else { M.h = +b.dataset.h; drawMarks(); record('I3', t0, { highlight: M.h, highlighted: M.counts[M.h], plotted: M.n }); } };
-  $('swap').onclick = e => { const t0 = e.timeStamp; M.lin = 1 - M.lin; drawMarks(); record('I5', t0, { linear: M.lin, plotted: M.n }); };
+  $('filters').onclick = async e => { const b = e.target.closest('button'); if (!b) return; const t0 = e.timeStamp;
+    if (b.dataset.c != null) {
+      M.f = +b.dataset.c; drawMarks(); rebuildGrid();
+      const shown = countCategory(M.f);
+      await record('I2', t0, { category: M.f, shown, plotted: M.n }, { lit_pixels: null });
+      H.last.lit_pixels = lit();
+    } else {
+      M.h = +b.dataset.h; drawMarks();
+      const highlighted = countCategory(M.h);
+      await record('I3', t0, { highlight: M.h, highlighted, plotted: M.n }, { lit_pixels: null });
+      H.last.lit_pixels = lit();
+    } };
+  $('swap').onclick = e => { const t0 = e.timeStamp; M.lin = 1 - M.lin; drawMarks(); rebuildGrid(); record('I5', t0, { linear: M.lin, plotted: M.n }); };
   cv.onmousemove = e => { const t0 = e.timeStamp, r = cv.getBoundingClientRect();
     const gx = Math.floor((e.clientX - r.left) / r.width * 512), gy = Math.floor((1 - (e.clientY - r.top) / r.height) * 256);
     let best = -1;
@@ -201,9 +210,21 @@ async function openMarks() {
     tip.textContent = `day ${M.x[best]} · paid ${M.y[best]} · category ${M.c[best]}`;
     record('I6', t0, { index: best, day: M.x[best], paid_cents: M.y[best], category: M.c[best] }); };
 }
+function countCategory(cat) {
+  let k = 0; for (let i = 0; i < M.n; i++) if (M.c[i] === cat) k++; return k;
+}
+function rebuildGrid() {
+  M.grid.fill(-1);
+  for (let i = 0; i < M.n; i++) {
+    if (M.f >= 0 && M.c[i] !== M.f) continue;
+    const gx = cell(M.x[i], M.y[i]);
+    if (gx >= 0) M.grid[gx] = i;
+  }
+}
 function cell(a, b) {
-  const B = M.box, lb = Math.sign(b) * Math.log1p(Math.abs(b));
-  const px = ((a - B.x0) / (B.x1 - B.x0)) * 0.95 + 0.025, py = ((lb - B.l0) / (B.l1 - B.l0)) * 0.95 + 0.025;
+  const B = M.box, yv = M.lin ? b : Math.sign(b) * Math.log1p(Math.abs(b));
+  const y0 = M.lin ? B.y0 : B.l0, y1 = M.lin ? B.y1 : B.l1;
+  const px = ((a - B.x0) / (B.x1 - B.x0)) * 0.95 + 0.025, py = ((yv - y0) / (y1 - y0)) * 0.95 + 0.025;
   const gx = Math.floor(px * 512), gy = Math.floor(py * 256);
   return gx < 0 || gy < 0 || gx >= 512 || gy >= 256 ? -1 : gy * 512 + gx;
 }

@@ -270,13 +270,21 @@ def _memory(cfg, box, key):
 
 def address_announce(cfg, derpy_home, addr, now=None):
     """A front PC tells the link its home-network address, so a bigger computer can open its LAN view to it."""
-    if _memory(cfg, cfg["link_name"], "address") != "ip=" + addr:
-        _remember(cfg, derpy_home, "address", "ip=" + addr, "this computer's home-network address", now)
+    import share as SH
+    c = SH.canonical_ip(addr)
+    if not SH.home_net(c):
+        raise ValueError("%r is not a home-network address" % (addr,))
+    if _memory(cfg, cfg["link_name"], "address") != "ip=" + c:
+        _remember(cfg, derpy_home, "address", "ip=" + c, "this computer's home-network address", now)
 
 
 def box_address(cfg, box):
+    import share as SH
     body = _memory(cfg, box, "address")
-    return body[3:] if body.startswith("ip=") else ""
+    if not body.startswith("ip="):
+        return ""
+    c = SH.canonical_ip(body[3:])
+    return c if SH.home_net(c) else ""
 
 
 def share_announce(cfg, derpy_home, body, now=None):
@@ -285,7 +293,34 @@ def share_announce(cfg, derpy_home, body, now=None):
 
 def share_offer(cfg, box):
     import share as SH
-    return SH.parse_offer(_memory(cfg, box, "share"))
+    return SH.parse_offer(_memory(cfg, box, "share"), expected_box=box)
+
+
+def front_boxes(cfg):
+    """Sorted box names of linked front PCs (other than this computer) that have announced a home-network address."""
+    st = status(cfg)
+    out = []
+    for b in st["boxes"]:
+        if b["this_computer"]:
+            continue
+        roles = [r for r in (b.get("role") or "").split("/") if r]
+        name = b["box"][4:]
+        if "front" in roles and box_address(cfg, name):
+            out.append(name)
+    return sorted(out)
+
+
+def active_share_boxes(cfg):
+    """Sorted box names of linked computers (other than this computer) with an active valid LAN view offer."""
+    st = status(cfg)
+    out = []
+    for b in st["boxes"]:
+        if b["this_computer"]:
+            continue
+        name = b["box"][4:]
+        if share_offer(cfg, name):
+            out.append(name)
+    return sorted(out)
 
 
 def big_box(cfg):
@@ -407,6 +442,14 @@ def _tick(cfg, derpy_home, work=None, now=None):
         flush(cfg, derpy_home, work, now=now)   # what sandboxed agents queued since the last check
     bus = link_bus(cfg)
     out = S.tick(bus, cfg["link_writer"], state_path=str(Path(derpy_home) / "link-state.json"), now=now)
+    if cfg.get("role") == "front":
+        try:
+            import share as SH
+            addr = SH.lan_address()
+            if SH.home_net(addr):
+                address_announce(cfg, derpy_home, addr, now=now)
+        except Exception:
+            pass
     if work:
         out["replied"] = post_replies(cfg, derpy_home, work)
         out["published"] = publish_queue(cfg, derpy_home, work)   # agents' queued work goes to GitHub from here

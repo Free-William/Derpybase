@@ -29,6 +29,7 @@ chains, and a second route is refused; operator filters on S0; generated tables 
 no small-count suppression; integrity level 'exact' only; SQLite only.
 """
 import json
+import math
 import re
 
 import derpybase_mini as k
@@ -678,19 +679,34 @@ def _source_type(conn, attr):
     return r[0]["type"] if r and r[0]["approval"] == "approved" else None
 
 
+class _NumericRangeError(ValueError):
+    """Raised when a valid numeric aggregate result cannot be represented as a finite float."""
+
+
 def _percentile_val(values, pct):
     """Continuous linear-interpolated percentile (R-7 / PERCENTILE_CONT) in exact Decimal arithmetic."""
-    from decimal import Decimal
-    nums = sorted(Decimal(str(v)) for v in values if v is not None)
+    from decimal import Decimal, localcontext
+    nums = sorted(_parse_decimal(v) for v in values if v is not None)
     if not nums:
         return None
     if len(nums) == 1:
-        return round(float(nums[0]), 4)
-    pos = (Decimal(str(pct)) / Decimal(100)) * Decimal(len(nums) - 1)
-    lo = int(pos)
-    hi = min(lo + 1, len(nums) - 1)
-    frac = pos - lo
-    return round(float(nums[lo] + frac * (nums[hi] - nums[lo])), 4)
+        val = nums[0]
+    else:
+        with localcontext() as ctx:
+            ctx.prec = max(28, max(len(x.as_tuple().digits) for x in nums) + 10,
+                           max(abs(x.adjusted()) for x in nums) + 10)
+            pos = (Decimal(str(pct)) / Decimal(100)) * Decimal(len(nums) - 1)
+            lo = int(pos)
+            hi = min(lo + 1, len(nums) - 1)
+            frac = pos - lo
+            val = nums[lo] + frac * (nums[hi] - nums[lo])
+    try:
+        num = float(val)
+    except OverflowError as exc:
+        raise _NumericRangeError("percentile result out of float range (%r)" % (val,)) from exc
+    if not math.isfinite(num):
+        raise _NumericRangeError("percentile result out of float range (%r)" % (val,))
+    return round(num, 4)
 
 
 def _parse_decimal(val):
@@ -713,35 +729,38 @@ def _decimal_add(a, b):
 
 def _exact_number(val):
     """Convert a finite Decimal to one JSON-ready numeric type: exact int for integral values (including > 2^53), float otherwise."""
-    import math
-    from decimal import InvalidOperation
     d = _parse_decimal(val)
     if d == d.to_integral_value():
         return int(d)
-    num = float(d)
+    try:
+        num = float(d)
+    except OverflowError as exc:
+        raise _NumericRangeError("numeric result out of float range (%r)" % (d,)) from exc
     if not math.isfinite(num):
-        raise InvalidOperation("non-finite float output %r" % (d,))
+        raise _NumericRangeError("numeric result out of float range (%r)" % (d,))
     return num
 
 
 def _exact_avg_from_total(total, count):
     """Convert an exact Decimal sum and positive count to a JSON-ready float with no intermediate rounding or float drift."""
-    import math
-    from decimal import Decimal, InvalidOperation, localcontext
+    from decimal import Decimal, localcontext
     from fractions import Fraction
     if not count:
         return None
     if total == 0:
         return 0.0
     exp = total.as_tuple().exponent
-    if abs(total.adjusted()) <= 400 and abs(exp) <= 400:
-        num = float(Fraction(total) / count)
-    else:
-        with localcontext() as ctx:
-            ctx.prec = max(60, len(total.as_tuple().digits) + 20)
-            num = float(total / Decimal(count))
+    try:
+        if abs(total.adjusted()) <= 400 and abs(exp) <= 400:
+            num = float(Fraction(total) / count)
+        else:
+            with localcontext() as ctx:
+                ctx.prec = max(60, len(total.as_tuple().digits) + 20)
+                num = float(total / Decimal(count))
+    except OverflowError as exc:
+        raise _NumericRangeError("avg result out of float range (%r / %d)" % (total, count)) from exc
     if not math.isfinite(num):
-        raise InvalidOperation("non-finite avg output %r / %d" % (total, count))
+        raise _NumericRangeError("avg result out of float range (%r / %d)" % (total, count))
     return num
 
 
@@ -813,7 +832,7 @@ class _ExactMax:
 
 
 class _ExactAvg:
-    """SQLite aggregate sharing exact Decimal accumulation and _exact_avg_from_total with _agg_co_measure."""
+    """SQLite aggregate passing exact Decimal total and count to the planner for shared range/float conversion."""
     def __init__(self):
         self.total = None
         self.count = 0
@@ -825,7 +844,7 @@ class _ExactAvg:
             self.count += 1
 
     def finalize(self):
-        return _exact_avg_from_total(self.total, self.count) if self.count else None
+        return "%s/%d" % (self.total, self.count) if self.count else None
 
 
 def _agg_co_measure(agg, vals, empty_distinct=0):
@@ -982,9 +1001,15 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
                 if not daily:
                     row[m] = None
                 elif agg == "sum":
-                    row[m] = round(float(sum(Decimal(x) for x in daily) / Decimal(len(daily)) / Decimal(100)), 4)
+                    num = float(sum(Decimal(x) for x in daily) / Decimal(len(daily)) / Decimal(100))
+                    if not math.isfinite(num):
+                        raise _NumericRangeError("semi-additive avg result out of float range")
+                    row[m] = round(num, 4)
                 else:
-                    row[m] = round(float(sum(Decimal(x) for x in daily) / Decimal(len(daily))), 4)
+                    num = float(sum(Decimal(x) for x in daily) / Decimal(len(daily)))
+                    if not math.isfinite(num):
+                        raise _NumericRangeError("semi-additive avg result out of float range")
+                    row[m] = round(num, 4)
         out.append(row)
     return out
 
@@ -1529,6 +1554,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         from decimal import InvalidOperation
         try:
             rows = _compute_percentiles(raw_rows, req["dimensions"], req["measures"], fields)
+        except _NumericRangeError as exc:
+            step("Q8 percentile", "refused", "numeric result out of float range: %s" % exc, s["sql_object"], "finite numeric range")
+            return stop("refused: numeric result out of range")
         except (ValueError, InvalidOperation) as exc:
             step("Q8 percentile", "refused", "non-numeric source value in percentile: %s" % exc, s["sql_object"], "numeric values")
             return stop("refused: non-numeric value")
@@ -1542,6 +1570,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         except _BadAnchorDate as exc:
             step("Q8 semi-additive", "refused", str(exc), s["sql_object"], "recorded period_anchor dates")
             return stop("refused: invalid period_anchor date")
+        except _NumericRangeError as exc:
+            step("Q8 semi-additive", "refused", "numeric result out of float range: %s" % exc, s["sql_object"], "finite numeric range")
+            return stop("refused: numeric result out of range")
         except (ValueError, InvalidOperation) as exc:
             step("Q8 semi-additive", "refused", "non-numeric source value in semi-additive sum: %s" % exc, s["sql_object"], "numeric values")
             return stop("refused: non-numeric value")
@@ -1551,6 +1582,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         from decimal import InvalidOperation
         try:
             rows = _compute_locality(raw_rows, req["dimensions"], req["measures"], fields)
+        except _NumericRangeError as exc:
+            step("Q8 locality", "refused", "numeric result out of float range: %s" % exc, s["sql_object"], "finite numeric range")
+            return stop("refused: numeric result out of range")
         except InvalidOperation as exc:
             step("Q8 locality", "refused", "non-numeric source value in locality: %s" % exc, s["sql_object"], "numeric values")
             return stop("refused: non-numeric value")
@@ -1561,15 +1595,22 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
              s["sql_object"], "aggregate locality")
     else:
         rows = raw_rows   # sums are still in cents here; a window runs on cents, then they become money below
-        for d in rows:
-            for m in req["measures"]:
-                if d[m] is None:
-                    continue
-                agg = fields[m]["aggregation"]
-                if agg == "sum":
-                    d[m] = int(d[m])
-                elif agg in ("min", "max"):
-                    d[m] = _exact_number(d[m])
+        try:
+            for d in rows:
+                for m in req["measures"]:
+                    if d[m] is None:
+                        continue
+                    agg = fields[m]["aggregation"]
+                    if agg == "sum":
+                        d[m] = int(d[m])
+                    elif agg in ("min", "max"):
+                        d[m] = _exact_number(d[m])
+                    elif agg == "avg":
+                        total_s, count_s = d[m].split("/", 1)
+                        d[m] = _exact_avg_from_total(_parse_decimal(total_s), int(count_s))
+        except _NumericRangeError as exc:
+            step("Q8 compile and run", "refused", "numeric result out of float range: %s" % exc, s["sql_object"], "finite numeric range")
+            return stop("refused: numeric result out of range")
     if "window" in req:
         try:
             rows = _monthly_window(rows, req["window"], req["measures"])
@@ -1583,7 +1624,8 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
                 d[m] = _cents_to_money(d[m])
     out["rows"], out["sql"] = rows, sql
     if shape in ("tree", "flow"):
-        out["graph"] = _graph(rows, req["dimensions"], req["measures"][0], shape)
+        out["graph"] = _graph(rows, req["dimensions"], req["measures"][0], shape,
+                              money=fields[req["measures"][0]]["aggregation"] == "sum")
         if out["graph"].get("conflicts"):
             step("Q8 compile and run", "held", "tree conflicts: %s" % out["graph"]["conflicts"][:3], "", "each child has one parent")
             return stop("held: hierarchy conflict")
@@ -1598,9 +1640,11 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     return stop("answered")
 
 
-def _graph(rows, dims, measure, shape):
+def _graph(rows, dims, measure, shape, money=None):
     """Nodes and weighted edges from the same governed rows: a flow (Sankey) links each dimension to the next; a tree
     also checks each child value has exactly one parent value."""
+    from decimal import Decimal
+    use_cents = any(isinstance(r[measure], Decimal) for r in rows) if money is None else bool(money)
     nodes, edges, parents, no_result = {}, {}, {}, 0
     for r in rows:
         w = r[measure]
@@ -1609,14 +1653,20 @@ def _graph(rows, dims, measure, shape):
         if w is None:  # no eligible result: left out of the shape and counted, never drawn as a zero-weight flow
             no_result += 1
             continue
+        add = _to_cents(w) if use_cents else w
         for i, d in enumerate(dims):
             nid = "%s=%s" % (d, r[d])
             n = nodes.setdefault(nid, {"id": nid, "field": d, "value": r[d], "level": i, "weight": 0})
-            n["weight"] = round(n["weight"] + w, 2)
+            n["weight"] = n["weight"] + add if use_cents else round(n["weight"] + add, 2)
             if i:
                 pid = "%s=%s" % (dims[i - 1], r[dims[i - 1]])
                 e = edges.setdefault((pid, nid), {"source": pid, "target": nid, "weight": 0})
-                e["weight"] = round(e["weight"] + w, 2)
+                e["weight"] = e["weight"] + add if use_cents else round(e["weight"] + add, 2)
+    if use_cents:
+        for n in nodes.values():
+            n["weight"] = _cents_to_money(n["weight"])
+        for e in edges.values():
+            e["weight"] = _cents_to_money(e["weight"])
     out = {"shape": shape, "nodes": list(nodes.values()), "edges": list(edges.values()), "no_eligible_result": no_result}
     if shape == "tree":
         out["conflicts"] = sorted("%s has parents %s" % (n, sorted(p)) for n, p in parents.items() if len(p) > 1)

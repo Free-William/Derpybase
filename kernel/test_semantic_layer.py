@@ -1520,10 +1520,12 @@ def t36_c78_f2_nonadditive_co_measures():
               and got == 9007199254740993 and isinstance(got, int)
               and got == r_max_solo["rows"][0]["max_paid"])
 
-    # F2f: AVG parity (no 4dp truncation, no float accumulation drift) and JSON-safe MIN/MAX output types in both orders
+    # F2f: AVG parity (no 4dp truncation, no float accumulation drift), JSON-safe MIN/MAX types, and out-of-range refusals
     import json
-    from decimal import localcontext
+    from decimal import Decimal, localcontext
     from fractions import Fraction
+    big_int = "1" + "0" * 310
+    big_frac = big_int + ".5"
     f2f_avg_cases = [
         ("whole-cents-repeating", "2060", ("10", "10", "100.01"), float(Fraction(12001, 300))),
         ("five-decimal-exact", "2061", ("1.23445", "1.23445", "1.23445"), 1.23445),
@@ -1536,6 +1538,14 @@ def t36_c78_f2_nonadditive_co_measures():
          "min_paid", 12.123456789012346, float),
         ("int-gt-int64-max", "2064", ("10", "10", "100000000000000000001"),
          "max_paid", 100000000000000000001, int),
+        ("311-digit-int-max", "2065", ("10", "10", big_int),
+         "max_paid", int(big_int), int),
+    ]
+    f2f_range_refusals = [
+        ("311-digit-int-avg", "2065", ("10", "10", big_int), "avg_paid"),
+        ("311-digit-frac-avg", "2066", ("10", "10", big_frac), "avg_paid"),
+        ("311-digit-frac-max", "2066", ("10", "10", big_frac), "max_paid"),
+        ("neg-311-digit-frac-min", "2067", ("10", "10", "-" + big_frac), "min_paid"),
     ]
     conn, _ = fresh()
     sl.admit_rows(conn, "f2f-defs", [
@@ -1561,7 +1571,7 @@ def t36_c78_f2_nonadditive_co_measures():
         ("field:max_paid", "additivity", "non_additive"), ("field:max_paid", "sensitivity", "internal"),
     ], at)
     f2f_rows, seen_yrs = [], set()
-    for _lbl, yr, vals, *_rest in list(f2f_avg_cases) + list(f2f_extrema_cases):
+    for _lbl, yr, vals, *_rest in list(f2f_avg_cases) + list(f2f_extrema_cases) + list(f2f_range_refusals):
         if yr in seen_yrs:
             continue
         seen_yrs.add(yr)
@@ -1573,31 +1583,87 @@ def t36_c78_f2_nonadditive_co_measures():
                 (ent, "service_from", "%s-01-0%d" % (yr, j + 1)), (ent, "paid_delta", v),
             ])
     sl.admit_rows(conn, "f2f-data", f2f_rows, "2099-01-02T00:00:00Z", origin="observed")
-    with localcontext() as ctx:
-        ctx.prec = 6  # verify immunity to narrow ambient Decimal context
-        for label, yr, _vals, want in f2f_avg_cases:
-            r_solo = sl.plan(conn, {"measures": ["avg_paid"], "dimensions": ["claim_form"],
-                                    "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
-            for order in (["avg_paid", "p50_paid"], ["p50_paid", "avg_paid"]):
-                r_pair = sl.plan(conn, {"measures": order, "dimensions": ["claim_form"],
+    for prec in (28, 6):
+        with localcontext() as ctx:
+            ctx.prec = prec
+            for label, yr, _vals, want in f2f_avg_cases:
+                r_solo = sl.plan(conn, {"measures": ["avg_paid"], "dimensions": ["claim_form"],
                                         "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
-                v_solo, v_pair = r_solo["rows"][0]["avg_paid"], r_pair["rows"][0]["avg_paid"]
-                check("C78 F2f (%s): %s avg_paid matches standalone (%r) and is JSON-safe" % (label, order, want),
-                      r_solo["status"] == "answered" and r_pair["status"] == "answered"
-                      and v_solo == want and v_pair == v_solo and type(v_pair) is type(v_solo) is float
-                      and bool(json.dumps(r_pair["rows"])))
-        for label, yr, _vals, meas, want, want_type in f2f_extrema_cases:
-            r_solo = sl.plan(conn, {"measures": [meas], "dimensions": ["claim_form"],
-                                    "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
-            for order in ([meas, "p50_paid"], ["p50_paid", meas]):
-                r_pair = sl.plan(conn, {"measures": order, "dimensions": ["claim_form"],
+                for order in (["avg_paid", "p50_paid"], ["p50_paid", "avg_paid"]):
+                    r_pair = sl.plan(conn, {"measures": order, "dimensions": ["claim_form"],
+                                            "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
+                    v_solo, v_pair = r_solo["rows"][0]["avg_paid"], r_pair["rows"][0]["avg_paid"]
+                    check("C78 F2f (%s, prec=%d): %s avg_paid matches standalone (%r) and is JSON-safe" % (label, prec, order, want),
+                          r_solo["status"] == "answered" and r_pair["status"] == "answered"
+                          and v_solo == want and v_pair == v_solo and type(v_pair) is type(v_solo) is float
+                          and bool(json.dumps(r_pair["rows"])))
+            for label, yr, _vals, meas, want, want_type in f2f_extrema_cases:
+                r_solo = sl.plan(conn, {"measures": [meas], "dimensions": ["claim_form"],
                                         "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
-                v_solo, v_pair = r_solo["rows"][0][meas], r_pair["rows"][0][meas]
-                check("C78 F2f (%s): %s %s matches standalone (%r, %s) and is JSON-safe" % (label, order, meas, want, want_type.__name__),
-                      r_solo["status"] == "answered" and r_pair["status"] == "answered"
-                      and v_solo == want and v_pair == v_solo
-                      and type(v_solo) is want_type and type(v_pair) is want_type
-                      and bool(json.dumps(r_solo["rows"])) and bool(json.dumps(r_pair["rows"])))
+                for order in ([meas, "p50_paid"], ["p50_paid", meas]):
+                    r_pair = sl.plan(conn, {"measures": order, "dimensions": ["claim_form"],
+                                            "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
+                    v_solo, v_pair = r_solo["rows"][0][meas], r_pair["rows"][0][meas]
+                    check("C78 F2f (%s, prec=%d): %s %s matches standalone (%s) and is JSON-safe" % (label, prec, order, meas, want_type.__name__),
+                          r_solo["status"] == "answered" and r_pair["status"] == "answered"
+                          and v_solo == want and v_pair == v_solo
+                          and type(v_solo) is want_type and type(v_pair) is want_type
+                          and bool(json.dumps(r_solo["rows"])) and bool(json.dumps(r_pair["rows"])))
+            for label, yr, _vals, meas in f2f_range_refusals:
+                r_solo = sl.plan(conn, {"measures": [meas], "dimensions": ["claim_form"],
+                                        "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
+                for order in ([meas, "p50_paid"], ["p50_paid", meas]):
+                    r_pair = sl.plan(conn, {"measures": order, "dimensions": ["claim_form"],
+                                            "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
+                    check("C78 F2f (%s, prec=%d): %s %s returns structured range refusal" % (label, prec, order, meas),
+                          r_solo["status"] == "refused: numeric result out of range"
+                          and r_pair["status"] == "refused: numeric result out of range")
+
+    # F2g: tree and flow graph accumulation on mixed exact-Decimal + float money values (both orders, shared edges, prec 6 & 28)
+    want_total = Decimal("90071992547412.93")
+    conn, _ = fresh()
+    sl.admit_rows(conn, "f2g-data", [
+        ("hwclm:G1#1", "hw_claim_id", "G1"), ("hwclm:G1#1", "claim_form", "PROF"), ("hwclm:G1#1", "service_from", "2046-01-01"), ("hwclm:G1#1", "paid_delta", "90071992547409.93"),
+        ("hwclm:G2#1", "hw_claim_id", "G2"), ("hwclm:G2#1", "claim_form", "PROF"), ("hwclm:G2#1", "service_from", "2046-01-02"), ("hwclm:G2#1", "paid_delta", "1"),
+        ("hwclm:G3#1", "hw_claim_id", "G3"), ("hwclm:G3#1", "claim_form", "PROF"), ("hwclm:G3#1", "service_from", "2046-01-03"), ("hwclm:G3#1", "paid_delta", "2"),
+        ("hwclm:G4#1", "hw_claim_id", "G4"), ("hwclm:G4#1", "claim_form", "PROF"), ("hwclm:G4#1", "service_from", "2047-01-01"), ("hwclm:G4#1", "paid_delta", "1"),
+        ("hwclm:G5#1", "hw_claim_id", "G5"), ("hwclm:G5#1", "claim_form", "PROF"), ("hwclm:G5#1", "service_from", "2047-01-02"), ("hwclm:G5#1", "paid_delta", "2"),
+        ("hwclm:G6#1", "hw_claim_id", "G6"), ("hwclm:G6#1", "claim_form", "PROF"), ("hwclm:G6#1", "service_from", "2047-01-03"), ("hwclm:G6#1", "paid_delta", "90071992547409.93"),
+    ], "2099-01-02T00:00:00Z", origin="observed")
+    for prec in (28, 6):
+        with localcontext() as ctx:
+            ctx.prec = prec
+            for yr in ("2046", "2047"):
+                r_tbl = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_month", "service_day"],
+                                       "filters": {"service_year": yr}, "force_surface": "surface:tall", "shape": "table"}, record=False)
+                vals_tbl = sorted((r["paid_amount"] for r in r_tbl["rows"]), key=Decimal)
+                check("C78 F2g (yr=%s, prec=%d): table preserves exact Decimal and floats" % (yr, prec),
+                      r_tbl["status"] == "answered" and vals_tbl == [1.0, 2.0, Decimal("90071992547409.93")]
+                      and isinstance(vals_tbl[2], Decimal))
+                for shape in ("flow", "tree"):
+                    r_g2 = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_month", "service_day"],
+                                          "filters": {"service_year": yr}, "force_surface": "surface:tall", "shape": shape}, record=False)
+                    n_mo2 = next(n for n in r_g2["graph"]["nodes"] if n["id"] == "service_month=%s-01" % yr)
+                    check("C78 F2g (yr=%s, 2-lvl %s, prec=%d): month node equals exact %s" % (yr, shape, prec, want_total),
+                          r_g2["status"] == "answered" and n_mo2["weight"] == want_total and isinstance(n_mo2["weight"], Decimal))
+                    r_g3 = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_quarter", "service_month", "service_day"],
+                                          "filters": {"service_year": yr}, "force_surface": "surface:tall", "shape": shape}, record=False)
+                    n_mo3 = next(n for n in r_g3["graph"]["nodes"] if n["id"] == "service_month=%s-01" % yr)
+                    e_qm = next(e for e in r_g3["graph"]["edges"]
+                                if e["source"] == "service_quarter=%s-Q1" % yr and e["target"] == "service_month=%s-01" % yr)
+                    check("C78 F2g (yr=%s, 3-lvl %s, prec=%d): node and shared edge weights equal exact %s" % (yr, shape, prec, want_total),
+                          r_g3["status"] == "answered" and n_mo3["weight"] == want_total and isinstance(n_mo3["weight"], Decimal)
+                          and e_qm["weight"] == want_total and isinstance(e_qm["weight"], Decimal))
+    # Direct _graph checks: mixed Decimal+float without explicit flag, and non-money float rounding semantics when money=False
+    g_direct = sl._graph([{"q": "Q1", "m": "01", "d": "01", "v": Decimal("90071992547409.93")},
+                          {"q": "Q1", "m": "01", "d": "02", "v": 1.0},
+                          {"q": "Q1", "m": "01", "d": "03", "v": 2.0}], ["q", "m", "d"], "v", "tree")
+    check("C78 F2g: direct _graph handles mixed Decimal+float on nodes and shared edges",
+          next(n for n in g_direct["nodes"] if n["id"] == "m=01")["weight"] == want_total
+          and next(e for e in g_direct["edges"] if e["source"] == "q=Q1" and e["target"] == "m=01")["weight"] == want_total)
+    g_nonmoney = sl._graph([{"a": "x", "b": "p", "m": 1.005}, {"a": "x", "b": "q", "m": 0.0}], ["a", "b"], "m", "flow", money=False)
+    check("C78 F2g: non-money _graph retains float rounding semantics",
+          next(n for n in g_nonmoney["nodes"] if n["id"] == "a=x")["weight"] == 1.0)
 
 
 if __name__ == "__main__":

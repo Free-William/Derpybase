@@ -1,0 +1,4 @@
+box,profile,bench_drive,why
+beast,everyday-pc,the bench drive (D:\Derp),"BEAST is the regular-person box: a 1 TB system disk, with the 2 TB external drive our human attached as D:\Derp on 2026-12-22"
+derpy,unified-enthusiast,the box's shared drive,"DERPY holds the big models in unified memory; its free-space floor is an absolute 100 GB on its 2 TB disk (disk-caps.csv)"
+*,everyday-pc,a drive other than the system disk,"A box with no row of its own is treated as a regular PC, the stricter profile"

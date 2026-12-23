@@ -2481,7 +2481,66 @@ def _alive(pid):
         return False
 
 
-def wake_note(app, cfg, work, new, repo, row=None):
+def disk_profile(cfg):
+    """This box's disk profile and bench drive (rows/box-disk-profiles.csv, by link name; the row for * otherwise).
+    The config's disk_profile, if set, wins."""
+    rows = _rows("rows/box-disk-profiles.csv")
+    box = (cfg.get("link_name") or "").lower()
+    r = next((x for x in rows if x["box"] == box), None) or next(x for x in rows if x["box"] == "*")
+    return dict(r, profile=cfg.get("disk_profile") or r["profile"])
+
+
+def disk_cap(profile, item):
+    """(cap, unit) for this profile's disk-caps.csv row, or None."""
+    r = next((x for x in _rows("rows/disk-caps.csv") if x["profile"] == profile and x["item"] == item), None)
+    return (float(r["cap"]), r["unit"]) if r else None
+
+
+def clone_lines(app, cfg, sandboxed, disk):
+    """The wake note's clone and disk lines, from rows (wake-note-lines.csv): each row applies to agents in a
+    container (sandbox), on the host (host) or both (any), always or only while the disk is under one of this
+    box's disk-caps.csv rows (below:ITEM), in that row's own unit (GB or percent of the disk). disk is
+    (free GB, total GB) or None when it can't be read."""
+    prof = disk_profile(cfg)
+    free, total = disk if disk else (None, None)
+    out = []
+    for r in _rows("wake-note-lines.csv"):
+        if r["applies"] not in ("any", "sandbox" if sandboxed else "host"):
+            continue
+        when, limit = r["when"].strip(), ""
+        if when.startswith("below:"):
+            cap = disk_cap(prof["profile"], when.split(":", 1)[1])
+            if not cap or free is None:
+                continue
+            if cap[1] == "percent":
+                if not total or 100.0 * free / total >= cap[0]:
+                    continue
+                limit = "%g%% of the disk" % cap[0]
+            elif free >= cap[0]:
+                continue
+            else:
+                limit = "%g %s" % cap
+        text = r["line"]
+        for k, v in (("{app}", app), ("{box}", cfg.get("link_name", "")), ("{profile}", prof["profile"]),
+                     ("{bench}", prof["bench_drive"]), ("{limit}", limit),
+                     ("{free_gb}", "%.0f" % free if free is not None else "?"),
+                     ("{free_pct}", "%.0f" % (100.0 * free / total) if free is not None and total else "?")):
+            text = text.replace(k, v)
+        out.append("- " + text)
+    return ["## Clones and disk", ""] + out + [""] if out else []
+
+
+def disk_space(path):
+    """(free GB, total GB) of the disk that holds path, or None if it can't be read."""
+    try:
+        u = shutil.disk_usage(str(path))
+        return u.free / 1e9, u.total / 1e9
+    except OSError:
+        return None
+
+
+def wake_note(app, cfg, work, new, repo, row=None, disk=None):
+    disk = disk_space(work) if disk is None else disk
     lines = ["# You were woken by this computer's DERPYBase", "",
              "Nobody typed to you: the link's five-minute check started you because there are new messages. "
              "Read AGENTS.md in this folder first if you haven't this session.", "",
@@ -2529,7 +2588,7 @@ def wake_note(app, cfg, work, new, repo, row=None):
                   "6. Messages signed '<name> for Ember/Skye/Wick/Bramble/Rivet' are the communities' voices: weigh "
                   "what they say. To ask one, start your final message with 'To Rivet:' (or the community you mean).",
                   ""]
-        return "\n".join(lines)
+        return "\n".join(lines + clone_lines(app, cfg, True, disk))
     lines += ["", "## What to do", "",
               "1. Act on what's addressed to you (%s, %s on %s, or box:%s) or open for anyone, including an `idle:` line "
               "that hands you the open pool. Ignore the rest."
@@ -2555,7 +2614,7 @@ def wake_note(app, cfg, work, new, repo, row=None):
               "signed with your name: make it exactly what you'd say there, or the single word NOTHING. If you "
               "already posted with derpy say, end with NOTHING.",
               ""]
-    return "\n".join(lines)
+    return "\n".join(lines + clone_lines(app, cfg, False, disk))
 
 
 def post_replies(cfg, derpy_home, work, alive=None):

@@ -1042,7 +1042,8 @@ def receipt_years(conn, run_id, audience):
     if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sem_receipt_years'").fetchone():
         return {}
     return {name: year for name, year, original in conn.execute(
-        "SELECT field, year, audience FROM sem_receipt_years WHERE run_id=?", (run_id,))
+        "SELECT field, year, audience FROM sem_receipt_years WHERE run_id=? "
+        "AND EXISTS (SELECT 1 FROM receipts WHERE run_id=?)", (run_id, run_id))
         if audience in AUDIENCE and original in AUDIENCE and AUDIENCE[audience] >= AUDIENCE[original]
         and _readable_field(conn, name, audience)}
 

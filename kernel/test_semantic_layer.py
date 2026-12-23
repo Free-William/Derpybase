@@ -957,6 +957,15 @@ def t37_receipt_identity_after_restart():
           fresh_id != old and not sl.receipt_years(conn, old, "internal")
           and sl.receipt_years(conn, fresh_id, "internal") == {"service_year": "2026"})
 
+    conn.execute("DROP TRIGGER sem_forget_years")
+    conn.execute("DELETE FROM receipts WHERE run_id=?", (intact,))
+    check("orphaned scope stays hidden even without cleanup trigger",
+          conn.execute("SELECT 1 FROM sem_receipt_years WHERE run_id=?", (intact,)).fetchone()
+          and not sl.receipt_years(conn, intact, "internal"))
+    replacement = ask("2027")
+    check("a new receipt remains independent of orphaned scope",
+          replacement != intact and sl.receipt_years(conn, replacement, "internal") == {"service_year": "2027"})
+
 
 def t37_legacy_and_composite_receipts():
     conn, _ = fresh()

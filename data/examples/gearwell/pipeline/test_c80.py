@@ -373,6 +373,106 @@ def test_boundary_cases():
     db.close()
 
 
+def test_line_and_hospice_dates():
+    db = new_db()
+    db.execute("INSERT INTO c_mbi VALUES ('B1','M')")
+    db.execute("INSERT INTO a_stay(member,kind,admit,discharge,status) VALUES "
+               "('M','IP','2024-03-01','2024-03-05','01'),('H','HOSPICE','06/01/2024','09/15/2024','01')")
+    for drop, adj, dates in [('2024-03', '0', ['2024-03-08', '2024-03-20']), ('2024-04', '1', ['03/08/2024'])]:
+        for day in dates:
+            db.execute("""INSERT INTO raw_CCLF5(cur_clm_uniq_id,bene_mbi_id,clm_type_cd,clm_from_dt,
+                clm_thru_dt,rndrg_prvdr_npi_num,clm_line_from_dt,clm_line_hcpcs_cd,clm_adjsmt_type_cd,
+                clm_line_cvrd_pd_amt,_drop) VALUES (?, 'B1','71',?,?,'1111111111',?,'GWEM213',?,'100',?)""",
+                       ('CLM20' + adj, day, day, day, adj, drop))
+        run_conform_steps(db, ['versions_b', 'touched', 'claim'], drop)
+    res, _ = score(db)
+    assert db.execute("SELECT day FROM m_lines").fetchall() == [('2024-03-20',)]
+    assert [res[m, 'claims', '2024']['numerator'] for m in ('GW-FUP7','GW-FUP30')] == [0, 1]
+    assert db.execute("SELECT year FROM m_hospice").fetchall() == [('2024',)]
+    db.close()
+
+
+def test_invalid_evidence():
+    db = new_db()
+    db.execute("INSERT INTO raw_MCD_ROSTER(medicaid_id,last_name,first_name,dob) VALUES ('M','Lee','Sam','1950-01-02')")
+    add_member_months(db, 'M', '2023-10', '2024-03')
+    for dob in ('1950-01-02 or 1951-02-03', '1950-01-020', '19500230'):
+        db.execute("""INSERT INTO raw_IMMUNIZ(last_name,first_name,birth_date,admin_date,cvx_code,_drop)
+                      VALUES ('Lee','Sam',?,'2023-11-01','150','2024-03')""", (dob,))
+    for i in range(1, 413):
+        mid = 'M%03d' % i
+        add_member_months(db, mid, '2024-01', '2024-12')
+        db.execute("""INSERT INTO raw_CHART_REVIEW(measure,measure_year,sample_seq,member_medicaid_id,chart_finding,_drop)
+                      VALUES ('GW-DEP','2024',?,?,?,'2024-03')""",
+                   (str(i), mid, 'screening found' if i == 411 else '',))
+    bad = (None, '', 'missing', '0', '-1', '4x', '0001', '9223372036854775808')
+    for seq in bad:
+        db.execute("UPDATE raw_CHART_REVIEW SET sample_seq=? WHERE member_medicaid_id='M412'", (seq,))
+        res, _ = score(db)
+        hybrid = res['GW-DEP', 'hybrid', '2024']
+        assert (hybrid['numerator'], hybrid['denominator']) == (1, 411)
+        assert not db.execute("SELECT 1 FROM m_chart WHERE member='M412'").fetchone()
+        assert res['GW-FLU', 'claims + registry', '2024']['numerator'] == 0
+    runner = gw_run.Run.__new__(gw_run.Run)
+    runner.db, runner.time = db, lambda *args: None
+    runner.checks = {f: [r for r in gw_run.rows('checks.csv') if r['feed'] == f] for f in ('IMMUNIZ','CHART_REVIEW')}
+    runner.gate("2024-03", [(f, None, None) for f in runner.checks])
+    assert dict(db.execute("SELECT check_id,count(*) FROM holds WHERE reason <> '' GROUP BY check_id")) == {'K18': 1, 'K19': 3}
+    for dob in ('1950-01-02', '1/2/1950', '19500102'):
+        assert gw_run.registry_dob(dob) == '1950-01-02'
+    db.close()
+
+
+def test_stays_and_coverage():
+    from score import acute_episodes
+    db = new_db()
+    db.executescript("""
+        CREATE TABLE k_members(member_id,medicaid_id,death_date);
+        INSERT INTO k_members VALUES ('A','M',''), ('B','N','');
+        CREATE TABLE k_claims(member_id,"from",code,type);
+        CREATE TABLE k_measure_events(member_id,event,day,channel);
+        CREATE TABLE k_member_month(member_id,month,age,in_hospice);
+        INSERT INTO k_member_month VALUES ('B','2024-06','74','0');
+        CREATE TABLE k_discharges(member_id,episode_id,admit_date,discharge_date,discharge_status,pqi,readmit_30d,readmit_index);
+        INSERT INTO k_discharges VALUES ('A','E','2024-06-01','2024-06-20','30','08','1','1');
+        INSERT INTO c_member(medicaid_id,dob) VALUES ('M','1950-01-01'), ('N','1950-01-01');
+        INSERT INTO c_member_month VALUES ('N','2024-06');
+    """)
+    spans = [('01','10','01'), ('05','07','01'), ('09','20','30')]
+    truth = []
+    for i, (start, end, status) in enumerate(spans):
+        a, b = '2024-06-' + start, '2024-06-' + end
+        truth.append({'kind':'IP', 'from':a, 'thru':b, 'part':1, 'status':status})
+        v = str(i)
+        db.execute("""INSERT INTO c_claim(chain,src,ver,medicaid_id,type_cd,from_dt,thru_dt,ccn,status,pdx,paid,ed,obs)
+                      VALUES (?,'A',?,'M','60',?,?,?,?,'I509',100,0,0)""", (v,v,a,b,'36000'+v,status))
+        db.execute("INSERT INTO c_ver(src,chain,ver,medicaid_id) VALUES ('A',?,?,'M')", (v,v))
+        db.execute("INSERT INTO touched VALUES (?)", (v,))
+        db.execute("INSERT INTO raw_CCLF1(cur_clm_uniq_id,clm_admsn_src_cd) VALUES (?,'1')", (v,))
+    assert acute_episodes(reversed(truth)) == [truth]
+    for code, dx in [('05','J441'), ('08','I509')]:
+        db.execute("UPDATE c_claim SET pdx=?", (dx,))
+        db.execute("UPDATE k_discharges SET pqi=?", (code,))
+        for owner, key in [('N','B'), ('M','A')]:
+            db.execute("UPDATE c_member_month SET member=?", (owner,))
+            db.execute("UPDATE k_member_month SET member_id=?", (key,))
+            for status in ('30','01'):
+                db.execute("UPDATE c_claim SET status=? WHERE ver='2'", (status,))
+                db.execute("UPDATE k_discharges SET discharge_status=?, readmit_30d='0'", (status,))
+                run_analytic_mem(db, {})
+                assert db.execute("SELECT admit,discharge,status FROM a_stay").fetchall() == [('2024-06-01','2024-06-20',status)]
+                results = gw_run.measures(db, True)
+                for side in ('answer','pipeline'):
+                    r = {v['measure']:v for v in results if v['side']==side and v['year']=='2024' and v['variant']=='claims'}
+                    assert r['GW-PQI'+code]['numerator'] == int(owner == 'M')
+                    for m in ('GW-FUP7','GW-FUP30','GW-RET30'):
+                        assert (r[m]['denominator'], r[m]['numerator'], r[m]['excluded']) == (int(status=='01'),0,0)
+    db.close()
+
+
 if __name__ == "__main__":
     test_cases()
     test_boundary_cases()
+    test_line_and_hospice_dates()
+    test_invalid_evidence()
+    test_stays_and_coverage()

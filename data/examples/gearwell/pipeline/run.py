@@ -44,7 +44,7 @@ def measures(db, answer):
     Each measure's SQL returns (unit, year) for denominator, numerator and exclusions; a rate measure's denominator
     returns (year, exposure). The same measure runs on the answer key when it is loaded. Returns one row per
     measure, year and side, and keeps the units in a_measure so a dashboard can drill into them."""
-    for name, fn, n in (("nd", nd, 1), ("nx", nx, 1), ("lpad", lpad, 2), ("ulower", ulower, 1)):
+    for name, fn, n in (("nd", nd, 1), ("registry_dob", registry_dob, 1), ("nx", nx, 1), ("lpad", lpad, 2), ("ulower", ulower, 1)):
         db.create_function(name, n, fn, deterministic=True)
     db.execute("DROP TABLE IF EXISTS g_codes")
     db.execute("CREATE TABLE g_codes (code_set, code, code_system, valid_from, valid_to, about)")
@@ -119,6 +119,14 @@ def measure_evidence(db):
 
 # ------------------------------------------------------------------ SQL helpers (registered as functions)
 PLACEHOLDER = {"9999-12-31", "1900-01-01", "0001-01-01"}
+
+
+def registry_dob(value):
+    """Registry name matching requires one complete date, with no time or suffix."""
+    text = str(value or "").strip()
+    if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{8}|[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}", text):
+        return nd(text)
+    return None
 
 
 def nd(x):
@@ -219,7 +227,7 @@ class Run:
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=OFF")
         self.db.execute("PRAGMA cache_size=-400000")
-        for name, fn, n in (("nd", nd, 1), ("nx", nx, 1), ("num", num, 1), ("lpad", lpad, 2), ("npi_ok", npi_ok, 1), ("ulower", ulower, 1)):
+        for name, fn, n in (("nd", nd, 1), ("registry_dob", registry_dob, 1), ("nx", nx, 1), ("num", num, 1), ("lpad", lpad, 2), ("npi_ok", npi_ok, 1), ("ulower", ulower, 1)):
             self.db.create_function(name, n, fn, deterministic=True)
         if a.finish:
             self.checks, self.hcc, self.store = {}, None, None
@@ -548,7 +556,7 @@ class Run:
                 d0, d1 = dt.date.fromisoformat(c[2]), dt.date.fromisoformat(c[3])
                 cur = active.get(kind)
                 if cur and d0 <= cur["d1"] + dt.timedelta(days=1) and (
-                        c[4] == cur["fac"][-1] or (kind == "IP" and cur["status"] == "02")):
+                        c[4] == cur["fac"][-1] or (kind == "IP" and (cur["status"] == "02" or d0 < cur["d1"]))):
                     if c[4] != cur["fac"][-1]:
                         cur["fac"].append(c[4])
                         cur["transfers"] += 1

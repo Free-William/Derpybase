@@ -16,3 +16,5 @@ K14,CCLF1,note,"coalesce(clm_nch_prmry_pyr_cd,'') <> ''",NOTE-MSP,Medicare is se
 K15,MCD_ROSTER,note,"rate_cell LIKE 'EBD-AGED%' AND substr(nd(eligibility_start),1,7) >= :drop AND date(nd(dob),'start of month','+65 years') > nd(eligibility_start)",NOTE-AGED-UNDER-65,aged rate cell starts before the 65th birthday month (blind buster D21); rate cell and age are both kept
 K16,IMMUNIZ,hold,nd(admin_date) IS NULL,HOLD-BAD-DATE,missing or invalid immunization administration date
 K17,CCLF5,hold,nd(clm_line_from_dt) IS NULL,HOLD-BAD-DATE,missing or invalid professional service date
+K18,CHART_REVIEW,hold,sample_seq IS NULL OR NOT (CAST(sample_seq AS INTEGER) > 0 AND CAST(CAST(sample_seq AS INTEGER) AS TEXT) = trim(sample_seq)),HOLD-BAD-SEQUENCE,chart sample position must be a positive canonical integer
+K19,IMMUNIZ,hold,"coalesce(trim(member_medicaid_id),'') = '' AND coalesce(trim(mbi),'') = '' AND registry_dob(birth_date) IS NULL",HOLD-BAD-DOB,name matching needs one complete valid registry birth date

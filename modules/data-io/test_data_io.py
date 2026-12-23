@@ -697,6 +697,220 @@ class BringIn(Base):
         rows = {r["column"]: r for r in bring_in.plan(streams, ioc.open_store(self.store_path))}
         self.assertEqual((rows["fill_id"]["attr"], rows["fill_id"]["status"]), ("fills", "proposed"))
 
+    def test_composite_key_order_and_completeness_across_deliveries(self):
+        def make_stream(folder, proto, cols, key, with_amount=False):
+            props = {c: {"type": "string"} for c in cols}
+            if with_amount:
+                props["amount"] = {"type": "string", "description": "Order total"}
+            base_rows = [
+                {"tenant": "A", "buyer": "B", "amount": "10"},
+                {"tenant": "B", "buyer": "A", "amount": "20"},
+            ]
+            ordered_cols = list(cols) + (["amount"] if with_amount else [])
+            data = [{c: r[c] for c in ordered_cols} for r in base_rows]
+            schema = {"type": "object", "properties": props}
+            if proto == "singer":
+                msgs = [{"type": "SCHEMA", "stream": "orders", "schema": schema, "key_properties": key}]
+                msgs += [{"type": "RECORD", "stream": "orders", "record": r} for r in data]
+            else:
+                st = {"name": "orders", "json_schema": schema,
+                      "source_defined_primary_key": [[k] for k in key]}
+                msgs = [{"type": "CATALOG", "catalog": {"streams": [st]}}]
+                msgs += [{"type": "RECORD", "record": {"stream": "orders", "data": r}} for r in data]
+            p = os.path.join(folder, "in.jsonl")
+            write(p, "".join(json.dumps(m) + "\n" for m in msgs))
+            _u, (s,), holds = readers.open_typed(proto + ":" + p)
+            self.assertEqual(holds, [])
+            return s
+
+        # 1. Full 20-case Singer/Airbyte matrix: same, reordered, pending, missing, conflict
+        pair = ["tenant", "buyer"]
+        for proto in ("singer", "airbyte"):
+            for declared in (pair, pair[::-1]):
+                folder = os.path.join(self.tmp, "k_%s_%s" % (proto, "_".join(declared)))
+                os.makedirs(folder, exist_ok=True)
+                first = make_stream(folder, proto, declared, declared)
+                mp = os.path.join(folder, "mapping.csv")
+                ioc.append_mapping(mp, bring_in.plan([first]))
+                want_ids = [bring_in._entity(first, declared, r, "orders") for r in first.rows]
+                for mode in ("same", "reordered", "pending", "missing", "conflict"):
+                    with self.subTest(proto=proto, declared=declared, mode=mode):
+                        s = make_stream(folder, proto, declared[::-1] if mode == "reordered" else declared, declared)
+                        m = ioc.read_mapping(mp)
+                        if mode == "conflict":
+                            s = make_stream(folder, proto, declared, declared[::-1])
+                        elif mode == "pending":
+                            m[("orders", declared[-1])]["status"] = "proposed"
+                        elif mode == "missing":
+                            s = make_stream(folder, proto, declared[:1], declared[:1])
+                        if mode in ("same", "reordered"):
+                            rec = bring_in.load_stream(None, s, m, proto)
+                            self.assertEqual(rec["keyed_by"], declared)
+                            self.assertEqual([bring_in._entity(s, rec["keyed_by"], r, "orders") for r in s.rows], want_ids)
+                        elif mode == "pending":
+                            with self.assertRaisesRegex(ioc.IORefused, "only part of the mapped key is approved"):
+                                bring_in.load_stream(None, s, m, proto)
+                        elif mode == "missing":
+                            with self.assertRaisesRegex(ioc.IORefused, "mapped key columns absent: %s" % declared[-1]):
+                                bring_in.load_stream(None, s, m, proto)
+                        else:
+                            with self.assertRaisesRegex(ioc.IORefused, "disagrees with declared key"):
+                                bring_in.load_stream(None, s, m, proto)
+
+        # 2. Fresh stream whose physical column order differs from declared key loads cleanly,
+        #    displays keys in key_order in review.md, survives mapping row rewrite, and keeps store IDs stable.
+        for proto in ("singer", "airbyte"):
+            folder = os.path.join(self.tmp, "mismatch_first_" + proto)
+            os.makedirs(folder, exist_ok=True)
+            s1 = make_stream(folder, proto, ["buyer", "tenant"], ["tenant", "buyer"], with_amount=True)
+            rows = bring_in.plan([s1])
+            self.assertIn("Key: `tenant` (approved), `buyer` (approved)", bring_in.review_md([s1], rows, proto))
+            mp = os.path.join(folder, "mapping.csv")
+            ioc.append_mapping(mp, rows)
+            conn = ioc.open_store(os.path.join(folder, "store.db"))
+            rec1 = bring_in.load_stream(conn, s1, ioc.read_mapping(mp), proto)
+            self.assertEqual(rec1["keyed_by"], ["tenant", "buyer"])
+            stored = dict(conn.execute("SELECT entity, value FROM current WHERE attr = 'amount'").fetchall())
+            self.assertEqual(stored, {"orders:A|B": "10", "orders:B|A": "20"})
+            # Reordered delivery + rewritten mapping.csv in reversed row order admit nothing new and keep IDs
+            with open(mp, newline="", encoding="utf-8") as f:
+                hdr, *body = list(csv.reader(f))
+            with open(mp, "w", newline="", encoding="utf-8") as f:
+                w = csv.writer(f, lineterminator="\n")
+                w.writerow(hdr)
+                w.writerows(reversed(body))
+            s2 = make_stream(folder, proto, ["tenant", "buyer"], ["tenant", "buyer"], with_amount=True)
+            rec2 = bring_in.load_stream(conn, s2, ioc.read_mapping(mp), proto)
+            self.assertEqual(rec2["keyed_by"], ["tenant", "buyer"])
+            self.assertEqual(rec2["admitted"], 0)
+            self.assertEqual(dict(conn.execute("SELECT entity, value FROM current WHERE attr = 'amount'").fetchall()), stored)
+
+        # 3. Airbyte nested composite key where schema order != declared primary key order loads cleanly
+        ab_folder = os.path.join(self.tmp, "ab_nested_load")
+        os.makedirs(ab_folder, exist_ok=True)
+        ab_p = write(os.path.join(ab_folder, "ab.jsonl"), "\n".join([
+            json.dumps({"type": "CATALOG", "catalog": {"streams": [{
+                "name": "orders",
+                "json_schema": {"properties": {
+                    "tenant": {"type": "string"},
+                    "buyer": {"type": "object", "properties": {"id": {"type": "string"}}},
+                }},
+                "source_defined_primary_key": [["buyer", "id"], ["tenant"]],
+            }]}}),
+            json.dumps({"type": "RECORD", "record": {"stream": "orders", "data": {"tenant": "T1", "buyer": {"id": "B9"}}}}),
+        ]) + "\n")
+        _u, (s_ab,), holds = readers.open_typed("airbyte:" + ab_p)
+        self.assertEqual(holds, [])
+        ab_mp = os.path.join(ab_folder, "mapping.csv")
+        ioc.append_mapping(ab_mp, bring_in.plan([s_ab]))
+        ab_rec = bring_in.load_stream(None, s_ab, ioc.read_mapping(ab_mp), "airbyte")
+        self.assertEqual(ab_rec["keyed_by"], ["buyer__id", "tenant"])
+        self.assertEqual(bring_in._entity(s_ab, ab_rec["keyed_by"], s_ab.rows[0], "orders"), "orders:B9|T1")
+
+        # 4. Undeclared CSV composite key: sequential approval sets key_order (not column order),
+        #    and invalid/duplicate/gapped key_order or conflicting entity kinds are refused.
+        csv_p = self.csv_source("buyer,tenant,amount\nB,A,10\nA,B,20\n", "orders.csv")
+        _u, (s_csv,) = readers.open_source(csv_p)
+        csv_mp = os.path.join(self.tmp, "csv_comp_mapping.csv")
+        ioc.append_mapping(csv_mp, bring_in.plan([s_csv]))
+        bring_in.approve(csv_mp, "orders.tenant", role="key")
+        bring_in.approve(csv_mp, "orders.buyer", role="key")
+        rec_csv = bring_in.load_stream(None, s_csv, ioc.read_mapping(csv_mp), "csv")
+        self.assertEqual(rec_csv["keyed_by"], ["tenant", "buyer"])
+        self.assertEqual([bring_in._entity(s_csv, rec_csv["keyed_by"], r, "orders") for r in s_csv.rows],
+                         ["orders:A|B", "orders:B|A"])
+        with self.assertRaisesRegex(ioc.IORefused, "key_order is only allowed"):
+            bring_in.approve(csv_mp, "orders.amount", key_order="1")
+        with self.assertRaisesRegex(ioc.IORefused, "must be a positive integer"):
+            bring_in.approve(csv_mp, "orders.tenant", key_order="0")
+        # Duplicate ordinal (1, 1) and gapped ordinal (1, 3) are refused at load
+        bring_in.approve(csv_mp, "orders.buyer", key_order="1")
+        with self.assertRaisesRegex(ioc.IORefused, "without duplicates or gaps"):
+            bring_in.load_stream(None, s_csv, ioc.read_mapping(csv_mp), "csv")
+        bring_in.approve(csv_mp, "orders.buyer", key_order="3")
+        with self.assertRaisesRegex(ioc.IORefused, "without duplicates or gaps"):
+            bring_in.load_stream(None, s_csv, ioc.read_mapping(csv_mp), "csv")
+        # Explicit valid swap (buyer=1, tenant=2) succeeds
+        bring_in.approve(csv_mp, "orders.buyer", key_order="1")
+        bring_in.approve(csv_mp, "orders.tenant", key_order="2")
+        self.assertEqual(bring_in.load_stream(None, s_csv, ioc.read_mapping(csv_mp), "csv")["keyed_by"], ["buyer", "tenant"])
+        # Conflicting entity kind across key columns is refused
+        bad_kind = ioc.read_mapping(csv_mp)
+        bad_kind[("orders", "tenant")]["attr"] = "other_kind"
+        with self.assertRaisesRegex(ioc.IORefused, "disagree on entity kind"):
+            bring_in.load_stream(None, s_csv, bad_kind, "csv")
+        # Single remaining key column with stale key_order="2" is refused
+        bring_in.approve(csv_mp, "orders.buyer", role="value", attr="buyer", type="text", meaning="Buyer")
+        with self.assertRaisesRegex(ioc.IORefused, "invalid key_order '2'"):
+            bring_in.load_stream(None, s_csv, ioc.read_mapping(csv_mp), "csv")
+        # Narrowed/widened declared composite keys are refused
+        bring_in.approve(csv_mp, "orders.tenant", key_order="1")
+        s_wide = ioc.Stream("orders", s_csv.columns, s_csv.rows, key=["tenant", "buyer"])
+        with self.assertRaisesRegex(ioc.IORefused, "disagrees with declared key"):
+            bring_in.load_stream(None, s_wide, ioc.read_mapping(csv_mp), "csv")
+
+        # 5. Adding a new declared key column to an already-mapped stream stays proposed (never auto-approved)
+        prev = ioc.read_mapping(os.path.join(self.tmp, "k_singer_tenant_buyer", "mapping.csv"))
+        s_added = ioc.Stream("orders", [
+            {"name": "tenant", "type": "string", "comment": None},
+            {"name": "buyer", "type": "string", "comment": None},
+            {"name": "region", "type": "string", "comment": None},
+        ], [{"tenant": "A", "buyer": "B", "region": "E"}], key=["tenant", "buyer", "region"])
+        planned_added = {r["column"]: r for r in bring_in.plan([s_added], previous=prev)}
+        self.assertEqual((planned_added["region"]["role"], planned_added["region"]["status"], planned_added["region"]["key_order"]),
+                         ("key", "proposed", ""))
+        added_mp = os.path.join(self.tmp, "added_key_mapping.csv")
+        ioc.append_mapping(added_mp, list(planned_added.values()))
+        with self.assertRaisesRegex(ioc.IORefused, "only part of the mapped key is approved"):
+            bring_in.load_stream(None, s_added, ioc.read_mapping(added_mp), "singer")
+
+        # 6. Legacy 12-column mapping.csv (no key_order column): single key stays compatible,
+        #    composite key refuses instead of guessing file order, and explicit key_order migrates cleanly.
+        legacy_fields = list(ioc.MAPPING_FIELDS[:-1])
+        leg_single = os.path.join(self.tmp, "legacy_single.csv")
+        with open(leg_single, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=legacy_fields, lineterminator="\n")
+            w.writeheader()
+            w.writerow({"stream": "orders", "column": "tenant", "attr": "orders", "type": "", "role": "key",
+                        "meaning": "", "allowed": "", "blank_meaning": "", "status": "approved",
+                        "origin": "declared", "note": "", "learned_at": ioc.NOW})
+            w.writerow({"stream": "orders", "column": "amount", "attr": "amount", "type": "decimal", "role": "value",
+                        "meaning": "Order total", "allowed": "", "blank_meaning": "", "status": "proposed",
+                        "origin": "inferred", "note": "", "learned_at": ioc.NOW})
+        s_one = ioc.Stream("orders", [
+            {"name": "tenant", "type": "string", "comment": None},
+            {"name": "amount", "type": "decimal", "comment": None},
+        ], [{"tenant": "A", "amount": "10"}], key=["tenant"])
+        self.assertEqual(bring_in.load_stream(None, s_one, ioc.read_mapping(leg_single), "csv")["keyed_by"], ["tenant"])
+        bring_in.approve(leg_single, "orders.amount")
+        with open(leg_single, newline="", encoding="utf-8") as f:
+            self.assertEqual(next(csv.reader(f)), list(ioc.MAPPING_FIELDS))
+        self.assertEqual(ioc.read_mapping(leg_single)[("orders", "amount")]["status"], "approved")
+
+        leg_comp = os.path.join(self.tmp, "legacy_comp.csv")
+        with open(leg_comp, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=legacy_fields, lineterminator="\n")
+            w.writeheader()
+            for col in ("tenant", "buyer"):
+                w.writerow({"stream": "orders", "column": col, "attr": "orders", "type": "", "role": "key",
+                            "meaning": "", "allowed": "", "blank_meaning": "", "status": "approved",
+                            "origin": "declared", "note": "", "learned_at": ioc.NOW})
+        s_two = ioc.Stream("orders", [
+            {"name": "tenant", "type": "string", "comment": None},
+            {"name": "buyer", "type": "string", "comment": None},
+        ], [{"tenant": "A", "buyer": "B"}], key=["tenant", "buyer"])
+        with self.assertRaisesRegex(ioc.IORefused, "has no saved key_order"):
+            bring_in.load_stream(None, s_two, ioc.read_mapping(leg_comp), "singer")
+        # Stream-wide re-approval does not fabricate key_order from legacy file order
+        bring_in.approve(leg_comp, "orders")
+        with self.assertRaisesRegex(ioc.IORefused, "has no saved key_order"):
+            bring_in.load_stream(None, s_two, ioc.read_mapping(leg_comp), "singer")
+        # Explicit migration via key_order upgrades the legacy file and loads cleanly
+        bring_in.approve(leg_comp, "orders.tenant", key_order="1")
+        bring_in.approve(leg_comp, "orders.buyer", key_order="2")
+        self.assertEqual(bring_in.load_stream(None, s_two, ioc.read_mapping(leg_comp), "singer")["keyed_by"],
+                         ["tenant", "buyer"])
+
 
 # ------------------------------------------------------------------------------------------------ send out
 

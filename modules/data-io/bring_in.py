@@ -82,6 +82,15 @@ def _store_kinds(conn):
     return out
 
 
+def _ordered_key_items(items):
+    """Order (column, row) key pairs by explicit key_order when set, preserving relative order otherwise."""
+    return [(c, r) for _i, (c, r) in sorted(enumerate(items), key=lambda p: (
+        0 if ioc.parse_key_order(p[1][1].get("key_order")) is not None else 1,
+        ioc.parse_key_order(p[1][1].get("key_order")) or 0,
+        p[0],
+    ))]
+
+
 def plan(streams, store=None, learned_at=ioc.NOW, previous=None):
     """Mapping rows for every column of every stream. A column the source declares with the store's own meaning lands
     on that key; a column that only shares a name gets its own key until a person merges them (C8). `previous` (an
@@ -96,6 +105,7 @@ def plan(streams, store=None, learned_at=ioc.NOW, previous=None):
     kinds = _store_kinds(store) if store is not None else {}
     rows = []
     for s in streams:
+        prev_key_items = _ordered_key_items([(c, r) for (sn, c), r in previous.items() if sn == s.name and r["role"] == "key"])
         proposed_key = None if s.key else _propose_key(s)
         key_cols = s.key or ([proposed_key] if proposed_key else [])
         kind, kind_note = ioc.snake(s.name), ""
@@ -107,8 +117,15 @@ def plan(streams, store=None, learned_at=ioc.NOW, previous=None):
                         and any(len(set(map(str, vals)) & ids) * 2 >= len(vals) for ids in kinds.values()):
                     key_cols = [c["name"]]
                     break
-        if key_cols and kinds:
-            ids = {key_id([r.get(c) for c in key_cols]) for r in s.rows}
+        match_keys = key_cols
+        if prev_key_items:
+            prev_cols = [c for c, _r in prev_key_items]
+            if all(s.col(c) for c in prev_cols) and (
+                len(prev_key_items) == 1 or all(ioc.parse_key_order(r.get("key_order")) is not None for _c, r in prev_key_items)
+            ):
+                match_keys = prev_cols
+        if match_keys and kinds:
+            ids = {key_id([r.get(c) for c in match_keys]) for r in s.rows}
             best = max(kinds, key=lambda kd: len(ids & kinds[kd]))
             hit = len(ids & kinds[best])
             if best != s.name and hit and hit * 2 >= len(ids):
@@ -116,10 +133,11 @@ def plan(streams, store=None, learned_at=ioc.NOW, previous=None):
         if s.name in OWN_TABLES:
             # DERPYBase's own dictionary and tall export describe a store; restoring one isn't a plain import
             rows += [{"stream": s.name, "column": c["name"], "attr": "", "type": "", "role": "skip", "meaning": "", "allowed": "",
-                      "blank_meaning": "", "status": "approved", "origin": "declared", "learned_at": learned_at,
+                      "blank_meaning": "", "status": "approved", "origin": "declared", "learned_at": learned_at, "key_order": "",
                       "note": "send_out's %s table: the store it came from already holds this, so it isn't data" % s.name}
                      for c in s.columns]
             continue
+        key_pos = {c: str(i + 1) for i, c in enumerate(key_cols)}
         for c in s.columns:
             old = previous.get((s.name, c["name"]))
             if old and old["status"] in ("approved", "rejected") and old["origin"] in ("person", "store", "declared"):
@@ -127,12 +145,16 @@ def plan(streams, store=None, learned_at=ioc.NOW, previous=None):
                                  "kept from the earlier mapping (%s %s)" % (old["status"], old["learned_at"]), learned_at=old["learned_at"]))
                 continue
             r = {"stream": s.name, "column": c["name"], "learned_at": learned_at, "allowed": "", "blank_meaning": "",
-                 "meaning": "", "attr": "", "type": ""}
-            if c["name"] in s.key and not kind_note:
-                r.update(role="key", attr=kind, status="approved", origin="declared", note="key declared by the source; " + DECLARED)
+                 "meaning": "", "attr": "", "type": "", "key_order": ""}
+            if c["name"] in s.key and not kind_note and not prev_key_items:
+                r.update(role="key", attr=kind, key_order=key_pos[c["name"]], status="approved", origin="declared",
+                         note="key declared by the source; " + DECLARED)
             elif c["name"] in key_cols:
-                r.update(role="key", attr=kind, status="proposed", origin="inferred",
-                         note=("key declared by the source" if c["name"] in s.key else "unique and never blank in this read") + kind_note)
+                extra = "; earlier mapping already defines a key, so review identity before approving" if prev_key_items else ""
+                r.update(role="key", attr=kind, key_order="" if prev_key_items else key_pos[c["name"]],
+                         status="proposed", origin="inferred",
+                         note=("key declared by the source" if c["name"] in s.key else "unique and never blank in this read")
+                              + kind_note + extra)
             elif c["name"] == "derpy_status":
                 r.update(role="skip", status="approved", origin="declared",
                          note="send_out's flags column: the store already holds those holds and proposals, so it isn't data")
@@ -193,7 +215,7 @@ def review_md(streams, rows, source):
     out = ["# Bring in: review", "", "Source: `%s`. Nothing is loaded until a column is approved: "
            "`python bring_in.py approve mapping.csv STREAM.COLUMN` (or `STREAM`, or `declared`)." % source, ""]
     for s in streams:
-        keys = [r["column"] for r in rows if r["stream"] == s.name and r["role"] == "key"]
+        keys = [c for c, _r in _ordered_key_items([(r["column"], r) for r in rows if r["stream"] == s.name and r["role"] == "key"])]
         out += ["## %s (%d rows)" % (s.name, len(s.rows)), "",
                 "Key: %s" % (", ".join("`%s` (%s)" % (c, by[(s.name, c)]["status"]) for c in keys) if keys else
                              "none declared or found: records are keyed by a hash of their content, so a changed row "
@@ -223,12 +245,35 @@ def approve(path, target, by="a person", status="approved", learned_at=ioc.NOW, 
         hits = [r for (s, _c), r in latest.items() if s == target]
     if not hits:
         raise ioc.IORefused("nothing in %s matches %r" % (path, target))
+    next_ord, key_counts, unnumbered_keys, key_attr = {}, Counter(), Counter(), {}
+    for (s, _c), r in latest.items():
+        if r["role"] == "key":
+            key_counts[s] += 1
+            if r["attr"] and s not in key_attr:
+                key_attr[s] = r["attr"]
+            n = ioc.parse_key_order(r.get("key_order"))
+            if n is not None:
+                next_ord[s] = max(next_ord.get(s, 0), n)
+            else:
+                unnumbered_keys[s] += 1
     out = []
     for r in hits:
         n = dict(r)
         for kk, v in changes.items():
             if v is not None:
-                n[kk] = v
+                n[kk] = str(v).strip() if kk == "key_order" else v
+        if n["role"] != "key" and changes.get("key_order") is None:
+            n["key_order"] = ""
+        elif n["role"] == "key":
+            if r["role"] != "key" and changes.get("attr") is None:
+                n["attr"] = key_attr.get(n["stream"], ioc.snake(n["stream"]))
+            if status == "approved" and not (n.get("key_order") or "").strip():
+                # Assign the next ordinal when promoting a column to key, approving a single-key stream,
+                # or approving the sole unnumbered key column; never guess order on a legacy multi-key mapping.
+                other_unnumbered = unnumbered_keys[n["stream"]] - (1 if r["role"] == "key" and not (r.get("key_order") or "").strip() else 0)
+                if r["role"] != "key" or key_counts[n["stream"]] <= 1 or other_unnumbered == 0:
+                    next_ord[n["stream"]] = next_ord.get(n["stream"], 0) + 1
+                    n["key_order"] = str(next_ord[n["stream"]])
         n.update(status=status, origin="person", learned_at=learned_at,
                  note="%s by %s" % (status, by) + ("; changed %s" % ", ".join(kk for kk, v in changes.items() if v is not None)
                                                     if any(v is not None for v in changes.values()) else ""))
@@ -283,11 +328,50 @@ def load_stream(conn, stream, mapping, connector, learned_at=ioc.NOW):
     missing = [c for c, r in mine.items() if r is None]
     if missing:
         raise ioc.IORefused("%s: columns not in mapping.csv (run plan again): %s" % (stream.name, ", ".join(missing)))
-    keys = [c for c, r in mine.items() if r["role"] == "key" and r["status"] == "approved"]
-    kind = next((mine[c]["attr"] for c in keys if mine[c]["attr"]), ioc.snake(stream.name))
+    # A delivery may reorder or omit columns. Check the entire saved key in explicit key_order before projecting it.
+    mapped = [c for c, _r in _ordered_key_items([(c, r) for (name, c), r in mapping.items()
+                                                 if name == stream.name and r["role"] == "key"])]
+    absent = [c for c in mapped if c not in mine]
+    if absent:
+        raise ioc.IORefused("%s: mapped key columns absent: %s" % (stream.name, ", ".join(absent)))
+    approved = [(c, mine[c]) for c in mapped if mine[c]["status"] == "approved"]
+    if approved and len(approved) != len(mapped):
+        raise ioc.IORefused("%s: only part of the mapped key is approved" % stream.name)
+    if len(approved) == 1:
+        c, r = approved[0]
+        raw_ord = (r.get("key_order") or "").strip()
+        if raw_ord and ioc.parse_key_order(raw_ord) != 1:
+            raise ioc.IORefused("%s: invalid key_order %r on key column %s" % (stream.name, raw_ord, c))
+        keys = [c]
+    elif len(approved) > 1:
+        parsed, unnumbered = [], []
+        for c, r in approved:
+            raw_ord = (r.get("key_order") or "").strip()
+            if not raw_ord:
+                unnumbered.append(c)
+            else:
+                n = ioc.parse_key_order(raw_ord)
+                if n is None:
+                    raise ioc.IORefused("%s: invalid key_order %r on key column %s" % (stream.name, raw_ord, c))
+                parsed.append((n, c))
+        if unnumbered:
+            raise ioc.IORefused("%s: composite key (%s) has no saved key_order; verify prior receipt keyed_by and "
+                                "set explicit key_order before loading" % (stream.name, ", ".join(unnumbered)))
+        if sorted(n for n, _c in parsed) != list(range(1, len(approved) + 1)):
+            raise ioc.IORefused("%s: composite key_order must be 1..%d without duplicates or gaps" % (stream.name, len(approved)))
+        keys = [c for _n, c in sorted(parsed)]
+    else:
+        keys = []
+    if keys and stream.key and max(len(keys), len(stream.key)) > 1 and keys != list(stream.key):
+        raise ioc.IORefused("%s: mapped key %s disagrees with declared key %s; review identity before loading"
+                            % (stream.name, keys, stream.key))
+    key_kinds = {mine[c]["attr"] for c in keys if mine[c]["attr"]}
+    if len(key_kinds) > 1:
+        raise ioc.IORefused("%s: key columns disagree on entity kind: %s" % (stream.name, ", ".join(sorted(key_kinds))))
+    kind = next(iter(key_kinds), ioc.snake(stream.name))
     if kind_problem(kind):
         raise ioc.IORefused("%s: %s" % (stream.name, kind_problem(kind)))
-    pending_key = [c for c, r in mine.items() if r["role"] == "key" and r["status"] != "approved"]
+    pending_key = [c for c in mapped if mine[c]["status"] != "approved"]
     if pending_key and not keys:
         raise ioc.IORefused("%s: its key (%s) isn't approved yet; load would key records by content instead"
                             % (stream.name, ", ".join(pending_key)))
@@ -572,7 +656,7 @@ def main(argv=None):
         a.add_argument("target")
         a.add_argument("--by", default="a person")
         if name == "approve":
-            for opt in ("attr", "meaning", "type", "allowed", "blank-meaning", "role"):
+            for opt in ("attr", "meaning", "type", "allowed", "blank-meaning", "role", "key-order"):
                 a.add_argument("--" + opt)
     vw = sub.add_parser("view")
     vw.add_argument("mapping")
@@ -616,7 +700,8 @@ def main(argv=None):
                   % (len(rows), len(streams), st["approved"], st["proposed"], path))
         elif args.cmd in ("approve", "reject"):
             ch = {} if args.cmd == "reject" else {"attr": args.attr, "meaning": args.meaning, "type": args.type,
-                                                  "allowed": args.allowed, "blank_meaning": args.blank_meaning, "role": args.role}
+                                                  "allowed": args.allowed, "blank_meaning": args.blank_meaning, "role": args.role,
+                                                  "key_order": args.key_order}
             got = approve(args.mapping, args.target, by=args.by, status="approved" if args.cmd == "approve" else "rejected", **ch)
             print("%s %d column(s)" % (args.cmd + "d", len(got)))
         elif args.cmd == "view":

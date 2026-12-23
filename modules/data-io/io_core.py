@@ -35,9 +35,10 @@ sys.path.append(os.path.join(ROOT, "modules", "bi-blend"))   # after this folder
 import derpybase_mini as k  # noqa: E402
 
 MAPPING_FIELDS = ("stream", "column", "attr", "type", "role", "meaning", "allowed", "blank_meaning", "status", "origin",
-                  "note", "learned_at")
+                  "note", "learned_at", "key_order")
 ROLES = ("key", "value", "valid_from", "valid_to", "skip")
 STATUSES = ("proposed", "approved", "rejected")
+_KEY_ORDER = re.compile(r"[1-9][0-9]*$", re.ASCII)
 # interchange types (the same names bi_roundtrip and dbconnect use) -> kernel types
 KERNEL_TYPE = type_map("interchange.to.kernel")
 CODE_MAX = 12            # a text column with at most this many distinct values (and repeats) is proposed as a code
@@ -347,6 +348,12 @@ def typed_columns(names, rows, declared=None):
 
 # ------------------------------------------------------------------------------------------------ mapping.csv
 
+def parse_key_order(v):
+    """Positive integer key ordinal from a mapping cell, or None when blank/invalid."""
+    s = ("" if v is None else str(v)).strip()
+    return int(s) if _KEY_ORDER.fullmatch(s) else None
+
+
 def read_mapping(path):
     """Latest row per (stream, column)."""
     latest = {}
@@ -358,7 +365,22 @@ def read_mapping(path):
 
 
 def append_mapping(path, rows):
-    new = not os.path.exists(path)
+    if not rows and os.path.exists(path):
+        return
+    existing = None
+    if os.path.exists(path) and os.path.getsize(path) > 0:
+        with open(path, newline="", encoding="utf-8") as f:
+            rd = csv.DictReader(f)
+            if rd.fieldnames != list(MAPPING_FIELDS):
+                existing = [{k2: r.get(k2, "") or "" for k2 in MAPPING_FIELDS} for r in rd]
+    if existing is not None:
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=MAPPING_FIELDS, lineterminator="\n")
+            w.writeheader()
+            for r in existing + list(rows):
+                w.writerow({k2: r.get(k2, "") for k2 in MAPPING_FIELDS})
+        return
+    new = not os.path.exists(path) or os.path.getsize(path) == 0
     with open(path, "a", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=MAPPING_FIELDS, lineterminator="\n")
         if new:
@@ -374,6 +396,12 @@ def check_mapping_row(r):
         bad.append("role %r is not one of %s" % (r["role"], ", ".join(ROLES)))
     if r["status"] not in STATUSES:
         bad.append("status %r is not one of %s" % (r["status"], ", ".join(STATUSES)))
+    ord_raw = ("" if r.get("key_order") is None else str(r.get("key_order"))).strip()
+    if ord_raw:
+        if r["role"] != "key":
+            bad.append("key_order is only allowed when role is 'key'")
+        elif parse_key_order(ord_raw) is None:
+            bad.append("key_order %r must be a positive integer" % ord_raw)
     if r["role"] == "value":
         if r["type"] not in k.TYPES:
             bad.append("type %r is not a kernel type %s" % (r["type"], k.TYPES))

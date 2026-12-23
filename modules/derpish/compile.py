@@ -25,11 +25,14 @@ SQLite parity boundary (B35):
     table, preserve `STRICT` (`PRAGMA table_list.strict`) and compare `typeof(col)` and exact `COLLATE BINARY` values
     against the source before counting; casting coerced values back to `TEXT` cannot recover them.
   - Source order contract: table-level operations that depend on input order (`in order of` ties, `first of`,
-    `last of`, `without repeats`, first-hold selection) and layered row queries use `src.rowid` by default. That
+    `last of`, `without repeats`, first-hold selection) and row-level queries use `src.rowid` by default. That
     matches input order only on plain rowid tables loaded sequentially without explicit `rowid` overrides. An unread
     column named `rowid` (any case, e.g. `RoWiD`) shadows SQLite's implicit `rowid`, views and `WITHOUT ROWID` tables
     have no implicit `rowid`, and an `INTEGER PRIMARY KEY` aliases `rowid` to arbitrary key values. Pass a verified
-    monotonic integer `order_col=...` to `to_sql()` / `check_sql_table()`, or let preflight reject ambiguous staging.
+    monotonic integer `order_col=...` to `to_sql()` / `check_sql_table()` (emitting explicit `ORDER BY` on both direct
+    and layered row queries, and ordering table-level operations by `src."<order_col>"`), or let preflight reject
+    ambiguous staging. Preflight resolves unqualified table names in SQLite lookup order (`temp`, `main`, attached
+    schemas by attachment order) and uses `PRAGMA index_list` (`origin == 'pk'`) rather than DDL regexes.
   - Per-row missing keys: sources where key absence differs from explicit `NULL` must check key presence before
     projecting into a fixed nullable SQL column.
   - Comparisons and set ops pin `COLLATE BINARY` on both sides so `NOCASE`/`RTRIM` columns never merge distinct text.
@@ -352,7 +355,9 @@ def to_sql(T, program, scope, table, *, order_col=None):
     """One SELECT that works out `program` for `table` (one row per input row for row-level programs, or one summary
     row for table-level list programs), or NoSQL saying why not.
 
-    Pass `order_col` to use an explicit verified source-order column (`src."<order_col>"`) instead of `src.rowid`.
+    Pass `order_col` to use an explicit verified source-order column (`src."<order_col>"`) instead of `src.rowid`
+    (emitting explicit `ORDER BY` on both direct and layered row-level queries while keeping default SQL unchanged
+    when `order_col` is omitted).
     """
     return _compile_sql_with_fields(T, program, scope, table, order_col=order_col)[0]
 
@@ -371,42 +376,147 @@ def sql_fields(T, program, scope):
     return _compile_sql_with_fields(T, program, scope, "rows")[1]
 
 
-def _sql_table_meta(con, table):
-    """Return (obj_type, is_without_rowid, is_strict, create_sql) for `table` on SQLite connection `con`."""
-    obj_type, is_without_rowid, is_strict = None, False, False
-    ddl = ""
-    row = con.execute(
-        "SELECT type, sql FROM sqlite_master WHERE lower(name) = lower(?) LIMIT 1",
-        (table,),
-    ).fetchone()
-    if row:
-        obj_type, ddl = row[0], row[1] or ""
-    try:
-        for _schema, name, kind, _ncol, wr, strict in con.execute("PRAGMA table_list"):
-            if name.lower() == table.lower():
-                obj_type, is_without_rowid, is_strict = kind, bool(wr), bool(strict)
-                break
-    except Exception:  # noqa: BLE001 (SQLite < 3.37 fallback)
-        if ddl:
-            is_without_rowid = bool(re.search(r"\bWITHOUT\s+ROWID\b", ddl, re.I))
-            is_strict = bool(re.search(r"\bSTRICT\b\s*$", ddl, re.I))
-    return obj_type, is_without_rowid, is_strict, ddl
+_SQLITE_ASCII_FOLD = str.maketrans(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    "abcdefghijklmnopqrstuvwxyz",
+)
 
 
-def _is_rowid_alias_pk(obj_type, is_without_rowid, pk_cols, ddl):
-    """True when the table has a single-column `INTEGER PRIMARY KEY` (not `DESC`) that aliases SQLite's rowid."""
+def _sqlite_fold(name):
+    """SQLite default NOCASE identifier fold (ASCII A-Z -> a-z)."""
+    return name.translate(_SQLITE_ASCII_FOLD)
+
+
+def _sqlite_schema_order(con):
+    """Return attached schema names in SQLite's unqualified table lookup order: temp, main, then attached by seq."""
+    rows = con.execute("PRAGMA database_list").fetchall()
+    ordered = sorted(
+        rows,
+        key=lambda r: (
+            0 if _sqlite_fold(r[1]) == "temp" else 1 if _sqlite_fold(r[1]) == "main" else 2,
+            r[0],
+        ),
+    )
+    return [r[1] for r in ordered]
+
+
+def _parse_table_options(ddl):
+    """Extract (is_without_rowid, is_strict) from the trailing table-options clause of a CREATE TABLE DDL."""
+    if not ddl:
+        return False, False
+    i, n, last_close = 0, len(ddl), -1
+    while i < n:
+        ch = ddl[i]
+        if ch in ("'", '"', "`"):
+            i += 1
+            while i < n:
+                if ddl[i] == ch:
+                    if i + 1 < n and ddl[i + 1] == ch:
+                        i += 2
+                        continue
+                    i += 1
+                    break
+                i += 1
+            continue
+        if ch == "[":
+            end = ddl.find("]", i + 1)
+            i = n if end == -1 else end + 1
+            continue
+        if ch == "-" and i + 1 < n and ddl[i + 1] == "-":
+            nl = ddl.find("\n", i + 2)
+            i = n if nl == -1 else nl + 1
+            continue
+        if ch == "/" and i + 1 < n and ddl[i + 1] == "*":
+            end = ddl.find("*/", i + 2)
+            i = n if end == -1 else end + 2
+            continue
+        if ch == ")":
+            last_close = i
+        i += 1
+    if last_close < 0:
+        return False, False
+    tail = ddl[last_close + 1:]
+    tail = re.sub(r"/\*.*?\*/", " ", tail, flags=re.S)
+    tail = re.sub(r"--[^\n]*", " ", tail)
+    is_wr = bool(re.search(r"\bWITHOUT\s+ROWID\b", tail, re.I))
+    is_strict = bool(re.search(r"\bSTRICT\b", tail, re.I))
+    return is_wr, is_strict
+
+
+def _sql_table_meta(con, table, *, _use_table_list=True):
+    """Return (schema, resolved_name, obj_type, is_without_rowid, is_strict) for `table` on `con`.
+
+    Resolves unqualified names in SQLite's exact lookup order (`temp`, `main`, then attached schemas in
+    `PRAGMA database_list` attachment order). Handles empty `PRAGMA table_list` on SQLite < 3.37 explicitly
+    (unknown PRAGMAs return zero rows without raising) by falling back to each schema's `sqlite_master`.
+    """
+    schemas = _sqlite_schema_order(con)
+    table_fold = _sqlite_fold(table)
+    table_list_rows = None
+    if _use_table_list:
+        try:
+            rows = con.execute("PRAGMA table_list").fetchall()
+            if rows:
+                table_list_rows = rows
+        except Exception:  # noqa: BLE001 (SQLite < 3.37 fallback)
+            table_list_rows = None
+
+    if table_list_rows is not None:
+        by_key = {
+            (_sqlite_fold(sc), _sqlite_fold(nm)): (sc, nm, kind, bool(wr), bool(strict))
+            for sc, nm, kind, _ncol, wr, strict in table_list_rows
+        }
+        for sc_name in schemas:
+            hit = by_key.get((_sqlite_fold(sc_name), table_fold))
+            if hit is not None:
+                return hit
+        return None, None, None, False, False
+
+    for sc_name in schemas:
+        row = con.execute(
+            "SELECT type, name, sql FROM %s.sqlite_master "
+            "WHERE name = ? COLLATE NOCASE AND type IN ('table', 'view') LIMIT 1" % _q(sc_name),
+            (table,),
+        ).fetchone()
+        if row is not None:
+            kind, resolved_name, ddl = row[0], row[1], row[2] or ""
+            is_wr, is_strict = _parse_table_options(ddl) if kind == "table" else (False, False)
+            return sc_name, resolved_name, kind, is_wr, is_strict
+    return None, None, None, False, False
+
+
+def _rowid_alias_pk_status(con, schema, table, obj_type, is_without_rowid, pk_cols):
+    """Return (confirmed_alias, may_be_alias) for a single-column INTEGER PRIMARY KEY on a rowid table.
+
+    In SQLite, a single-column `INTEGER PRIMARY KEY` on a rowid table aliases `rowid` iff SQLite does not
+    build a separate `origin == 'pk'` index (e.g. `INTEGER PRIMARY KEY DESC` builds a `'pk'` index and does
+    not alias `rowid`). When `PRAGMA index_list` metadata is inconclusive, returns `(False, True)` so callers
+    neither skip ordinal verification nor miss a possible rowid alias.
+    """
     if obj_type != "table" or is_without_rowid or len(pk_cols) != 1:
-        return False
-    ctype = (pk_cols[0][2] or "").strip().upper()
-    if ctype != "INTEGER":
-        return False
-    if ddl and re.search(r"\bPRIMARY\s+KEY\s+DESC\b", ddl, re.I):
-        return False
-    return True
+        return False, False
+    ctype = _sqlite_fold((pk_cols[0][2] or "").strip())
+    if ctype != "integer":
+        return False, False
+    if not schema:
+        return False, True
+    try:
+        idx_rows = con.execute("PRAGMA %s.index_list(%s)" % (_q(schema), _q(table))).fetchall()
+    except Exception:  # noqa: BLE001
+        return False, True
+    for row in idx_rows:
+        if len(row) < 4:
+            return False, True
+        if row[3] == "pk":
+            return False, False
+    return True, True
 
 
 def sql_table_problems(con, table, T, program, scope, *, require_raw=True, order_col=None, verify_order=True):
     """Check `table` on SQLite connection `con` against the Derpish SQL parity boundary for `(program, scope)`.
+
+    Resolves unqualified `table` in SQLite's exact schema lookup order (`temp`, `main`, attached schemas in
+    attachment order) and qualifies catalog/PRAGMA checks consistently against that schema.
 
     Verifies:
       1. `table` exists as a table or view.
@@ -421,22 +531,28 @@ def sql_table_problems(con, table, T, program, scope, *, require_raw=True, order
            caller-supplied key values (pass `order_col="<col>"` to confirm a verified source ordinal).
          - When `order_col` is given: requires an exact case-sensitive declared column whose type does not coerce
            integers (`TEXT`/`BLOB`/`REAL`) and, when `verify_order=True`, verifies all stored values are unique
-           non-NULL integers (O(1) for a single-column `INTEGER PRIMARY KEY` on a rowid table).
+           non-NULL integers (O(1) only when SQLite's catalog confirms a rowid-aliasing `INTEGER PRIMARY KEY`).
     """
     _sql, fields, _kind = _compile_sql_with_fields(T, program, scope, table, order_col=order_col)
-    xinfo = con.execute("PRAGMA table_xinfo(%s)" % _q(table)).fetchall()
+    schema, resolved_name, obj_type, is_without_rowid, is_strict = _sql_table_meta(con, table)
+    if schema is not None:
+        xinfo = con.execute("PRAGMA %s.table_xinfo(%s)" % (_q(schema), _q(resolved_name))).fetchall()
+        q_target = "%s.%s" % (_q(schema), _q(resolved_name))
+    else:
+        xinfo = con.execute("PRAGMA table_xinfo(%s)" % _q(table)).fetchall()
+        q_target = _q(table)
     if not xinfo:
         return ["table or view %r not found" % table]
     declared = {row[1]: (row[2] or "").strip() for row in xinfo}
     pk_cols = [row for row in xinfo if row[5]]
-    lower_map = {}
+    fold_map = {}
     for col_name in declared:
-        lower_map.setdefault(col_name.lower(), []).append(col_name)
+        fold_map.setdefault(_sqlite_fold(col_name), []).append(col_name)
 
     problems = []
     for col in fields:
         if col not in declared:
-            matches = lower_map.get(col.lower(), [])
+            matches = fold_map.get(_sqlite_fold(col), [])
             if matches:
                 problems.append(
                     "column %r missing from %s (declared as %r; SQLite binds names case-insensitively)"
@@ -445,8 +561,9 @@ def sql_table_problems(con, table, T, program, scope, *, require_raw=True, order
             else:
                 problems.append("column %r missing from %s" % (col, table))
 
-    obj_type, is_without_rowid, is_strict, ddl = _sql_table_meta(con, table)
-    rowid_alias_pk = _is_rowid_alias_pk(obj_type, is_without_rowid, pk_cols, ddl)
+    confirmed_alias_pk, may_be_alias_pk = _rowid_alias_pk_status(
+        con, schema, resolved_name or table, obj_type, is_without_rowid, pk_cols,
+    )
 
     if require_raw and obj_type == "table":
         for col in fields:
@@ -454,7 +571,7 @@ def sql_table_problems(con, table, T, program, scope, *, require_raw=True, order
                 continue
             ctype = declared[col]
             if is_strict:
-                if ctype.upper() != "ANY":
+                if _sqlite_fold(ctype) != "any":
                     problems.append(
                         "column %r on STRICT table %s has type %r (use ANY for raw staging before Derpish)"
                         % (col, table, ctype)
@@ -466,7 +583,7 @@ def sql_table_problems(con, table, T, program, scope, *, require_raw=True, order
                 )
 
     if order_col is None:
-        rowid_cols = lower_map.get("rowid", [])
+        rowid_cols = fold_map.get("rowid", [])
         if rowid_cols:
             problems.append(
                 "%s declares column %r which shadows SQLite's implicit rowid (pass a verified order_col=... or remove/rename it)"
@@ -480,7 +597,7 @@ def sql_table_problems(con, table, T, program, scope, *, require_raw=True, order
             problems.append(
                 "view %s has no implicit rowid (expose a verified ordinal column and pass order_col=...)" % table
             )
-        elif rowid_alias_pk and pk_cols[0][1].lower() != "rowid":
+        elif may_be_alias_pk and _sqlite_fold(pk_cols[0][1]) != "rowid":
             pk_name = pk_cols[0][1]
             problems.append(
                 "column %r on %s is an INTEGER PRIMARY KEY aliasing SQLite's rowid (pass order_col=%r if it is a verified source ordinal, or stage without an aliased primary key)"
@@ -490,7 +607,7 @@ def sql_table_problems(con, table, T, program, scope, *, require_raw=True, order
         if not isinstance(order_col, str) or not order_col:
             problems.append("order_col must be a non-empty column name")
         elif order_col not in declared:
-            matches = lower_map.get(order_col.lower(), [])
+            matches = fold_map.get(_sqlite_fold(order_col), [])
             if matches:
                 problems.append(
                     "order_col %r missing from %s (declared as %r; SQLite binds names case-insensitively)"
@@ -500,16 +617,18 @@ def sql_table_problems(con, table, T, program, scope, *, require_raw=True, order
                 problems.append("order_col %r missing from %s" % (order_col, table))
         else:
             otype = declared[order_col].upper()
-            if obj_type == "table" and otype in ("TEXT", "BLOB", "REAL"):
+            if obj_type == "table" and "INT" not in otype and any(
+                tok in otype for tok in ("CHAR", "CLOB", "TEXT", "BLOB", "REAL", "FLOA", "DOUB")
+            ):
                 problems.append(
                     "order_col %r on %s has declared type %r (use an integer ordinal column)"
                     % (order_col, table, declared[order_col])
                 )
-            elif verify_order and not (rowid_alias_pk and pk_cols[0][1] == order_col):
-                q_tbl, q_ord = _q(table), _q(order_col)
+            elif verify_order and not (confirmed_alias_pk and pk_cols[0][1] == order_col):
+                q_ord = _q(order_col)
                 bad_val = con.execute(
                     "SELECT 1 FROM %s WHERE %s IS NULL OR typeof(%s) <> 'integer' LIMIT 1"
-                    % (q_tbl, q_ord, q_ord)
+                    % (q_target, q_ord, q_ord)
                 ).fetchone()
                 if bad_val is not None:
                     problems.append(
@@ -517,7 +636,7 @@ def sql_table_problems(con, table, T, program, scope, *, require_raw=True, order
                     )
                 dup_val = con.execute(
                     "SELECT 1 FROM %s GROUP BY %s HAVING COUNT(*) > 1 LIMIT 1"
-                    % (q_tbl, q_ord)
+                    % (q_target, q_ord)
                 ).fetchone()
                 if dup_val is not None:
                     problems.append(
@@ -555,9 +674,9 @@ def _compile_row_sql(T, program, scope, table, order_col=None):
     source = _q(table) + " AS src"
     # USING requires declared columns, unlike src.oid and its synonyms. Keep the
     # check in an empty subquery so ORDER BY rowid sees only the source table.
-    alias_names = {name.lower() for name in layers.inputs}
+    alias_names = {_sqlite_fold(name) for name in layers.inputs}
     if order_col is not None:
-        alias_names.add(order_col.lower())
+        alias_names.add(_sqlite_fold(order_col))
     aliases = sorted(alias_names & {"oid", "rowid", "_rowid_"})
     if aliases:
         check = ", ".join("NULL AS " + name for name in aliases)
@@ -576,7 +695,8 @@ def _compile_row_sql(T, program, scope, table, order_col=None):
     # repeats its inputs (the overflow guards) repeats a column name, not the whole expression under it. Inlining
     # grew the SQL about 6x per doubling of a program (B35 BP1: 871 bytes to 2.5 MB at k=16).
     if not layers:
-        return "SELECT %s FROM %s" % (columns, source), fields
+        order_by = (" ORDER BY src.%s" % _q(order_col)) if order_col is not None else ""
+        return "SELECT %s FROM %s%s" % (columns, source, order_by), fields
     # MATERIALIZED keeps SQLite from folding the layers back into one expression, which would work each step out
     # again wherever it is read (the same exponential cost, moved from the text to the run).
     # SQLite silently renames duplicate output columns. Project only the inputs we read,
@@ -599,7 +719,8 @@ def _compile_row_sql(T, program, scope, table, order_col=None):
             extra += ", %s AS %s" % (eager, _q(_STEP % ("e", i)))
         ctes.append('%s AS MATERIALIZED (SELECT src.*, %s AS %s%s FROM %s AS src)'
                     % (layer(i + 1), value, _q(_STEP % ("v", i)), extra, layer(i)))
-    return 'WITH %s SELECT %s FROM %s AS src' % (", ".join(ctes), columns, layer(len(layers))), fields
+    order_by = " ORDER BY src.rowid" if order_col is not None else ""
+    return 'WITH %s SELECT %s FROM %s AS src%s' % (", ".join(ctes), columns, layer(len(layers)), order_by), fields
 
 
 _STEP = "derpish %s%d"
@@ -1578,9 +1699,9 @@ class _TableSQL:
         if not isinstance(res, _TScalar):
             raise NoSQL("%s returns a list/table rather than a single value; SQL here returns one value" % program)
         source = _q(self.table) + " AS src"
-        alias_names = {name.lower() for name in self.inputs}
+        alias_names = {_sqlite_fold(name) for name in self.inputs}
         if self.order_col is not None:
-            alias_names.add(self.order_col.lower())
+            alias_names.add(_sqlite_fold(self.order_col))
         aliases = sorted(alias_names & {"oid", "rowid", "_rowid_"})
         if aliases:
             check = ", ".join("NULL AS " + name for name in aliases)

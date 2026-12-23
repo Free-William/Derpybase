@@ -1381,10 +1381,13 @@ def test_sql_ticket_order_and_rowid_preflight():
     # Layered row-level SQL with order_col='seq' on WITHOUT ROWID + shadowed RoWiD table preserves verified seq order
     add("stamp plus one", "row", [("s", "field", 'row|"stamp"'), ("answer", "plus", "s|1")])
     con.execute("CREATE TABLE wr_nums (seq INTEGER PRIMARY KEY, stamp, RoWiD) WITHOUT ROWID")
-    con.executemany("INSERT INTO wr_nums VALUES (?, ?, ?)", [(1, 10, 30), (2, 20, 20), (3, 30, 10)])
+    con.executemany("INSERT INTO wr_nums VALUES (?, ?, ?)", [(3, 30, 10), (1, 10, 30), (2, 20, 20)])
     assert cp.check_sql_table(con, "wr_nums", lang, "stamp plus one", sc, order_col="seq") == ["stamp"]
-    row_sql = cp.to_sql(lang, "stamp plus one", sc, "wr_nums", order_col="seq") + " ORDER BY rowid"
-    assert [r[0] for r in con.execute(row_sql).fetchall()] == [11, 21, 31]
+    row_sql = cp.to_sql(lang, "stamp plus one", sc, "wr_nums", order_col="seq")
+    for rev in (0, 1):
+        con.execute(f"PRAGMA reverse_unordered_selects = {rev}")
+        assert [r[0] for r in con.execute(row_sql).fetchall()] == [11, 21, 31], rev
+    con.execute("PRAGMA reverse_unordered_selects = 0")
 
     # Bad order_col validation: missing, case mismatch, TEXT type, NULL/non-integer, duplicate ordinal
     assert any("missing" in p for p in cp.sql_table_problems(con, "wr_events", lang, "first ticket", sc, order_col="no_col"))
@@ -1402,6 +1405,246 @@ def test_sql_ticket_order_and_rowid_preflight():
     assert any("duplicate ordinal" in p for p in cp.sql_table_problems(con, "bad_ord_dup", lang, "first ticket", sc, order_col="seq"))
     con.close()
     print(f"ok  ticket order & full-schema rowid preflight verified ({total_checks}/384 explicit order_col SQL checks; 36/48 RoWiD shadow defect reproduced and caught across table/WITHOUT ROWID/view)")
+
+
+def test_sql_temp_schema_and_direct_order():
+    """B35 SQLite schema lookup, PRAGMA index_list PK check & direct order_col (b35-temp-order-codex-beast/derpy):
+    1. All 136 checks from b35-temp-order-codex-beast:
+       - Direct reads (`read ticket`) and endpoints (`first`, `last`) across plain, TEMP, and TEMP-over-main
+         shadow schemas x 6 insertion orders x reverse_unordered_selects 0/1 (108/108 pass; plus 36/36 layered
+         row-level `order_col` checks).
+       - Invalid ordinals (None, 'late', 1.5) on `INTEGER PRIMARY KEY DESC` across main, TEMP, commented
+         `PRIMARY KEY /* order */ DESC`, and TEMP-over-main shadow (24/24 held).
+       - Implicit `WITHOUT ROWID` on TEMP alone and TEMP shadowing main (4/4 held before SQL execution).
+    2. All 8 fixtures from b35-temp-order-codex-derpy (ordinary & strict controls pass; temp ANY, temp WR,
+       DESC, temp DESC, comment DESC, and alias with `DEFAULT 'PRIMARY KEY DESC'` literal all caught).
+    3. Attached schemas (`att1`/`att2`), TEMP/main view shadowing, table-level `PRIMARY KEY(seq DESC)`,
+       older-SQLite empty `table_list` fallback (`_use_table_list=False`), inconclusive `index_list` guard,
+       explicit `order_col='rowid'` direct read, and unchanged default SQL (`order_col=None`).
+    """
+    lang = d.Language()
+    sc = "tables"
+
+    def add(name, arg, steps):
+        lang.programs[(name, sc)] = dict(
+            program=name, scope=sc, takes=arg, gives="answer",
+            says=name + " {1}", about="B35 temp order", source="B35",
+        )
+        lang.steps[(name, sc)] = [
+            dict(program=name, scope=sc, step=str(i), name=n, word=w, args=a)
+            for i, (n, w, a) in enumerate(steps, 1)
+        ]
+
+    for f in ("ticket", "stamp"):
+        add("read " + f, "row", [("answer", "field", 'row|"' + f + '"')])
+    add("stamp plus one", "row", [("s", "field", 'row|"stamp"'), ("answer", "plus", "s|1")])
+    for end in ("first", "last"):
+        add(end, "rows", [
+            ("ordered", "in order of", "rows|read stamp"),
+            ("tickets", "each", "ordered|read ticket"),
+            ("answer", end + " of", "tickets"),
+        ])
+
+    # Default SQL without order_col stays unchanged (no ORDER BY added)
+    assert cp.to_sql(lang, "read ticket", sc, "events") == 'SELECT src."ticket" AS answer FROM "events" AS src'
+    assert cp.to_sql(lang, "read ticket", sc, "events", order_col="seq") == (
+        'SELECT src."ticket" AS answer FROM "events" AS src ORDER BY src."seq"'
+    )
+
+    # 1. All 136 checks from b35-temp-order-codex-beast (+ 36 layered row checks)
+    sql = {n: cp.to_sql(lang, n, sc, "events", order_col="seq") for n in ("first", "last", "read ticket", "stamp plus one")}
+    beast_checks = layered_checks = 0
+    for rev in (0, 1):
+        for mode in ("plain", "temp", "shadow"):
+            con = sqlite3.connect(":memory:")
+            if mode == "shadow":
+                con.execute("CREATE TABLE events(seq INTEGER, stamp, ticket)")
+            con.execute("CREATE " + ("" if mode == "plain" else "TEMP ") + "TABLE events(seq INTEGER, stamp, ticket)")
+            con.execute(f"PRAGMA reverse_unordered_selects = {rev}")
+            for perm in itertools.permutations("ABC"):
+                con.execute("DELETE FROM events")
+                con.executemany(
+                    "INSERT INTO events VALUES (?, ?, ?)",
+                    [(ord(k) - 64, 1, k) for k in perm],
+                )
+                for task, expected in [("first", "A"), ("last", "C"), ("read ticket", "ABC")]:
+                    cp.check_sql_table(con, "events", lang, task, sc, order_col="seq")
+                    res = con.execute(sql[task]).fetchall()
+                    assert all(len(r) == 1 or r[1] is None for r in res), (mode, rev, perm, task, res)
+                    assert "".join(r[0] for r in res) == expected, (mode, rev, perm, task, expected, res)
+                    beast_checks += 1
+                # Layered row query with order_col='seq' also orders directly under reverse_unordered_selects
+                con.execute("DELETE FROM events")
+                con.executemany(
+                    "INSERT INTO events VALUES (?, ?, ?)",
+                    [(ord(k) - 64, (ord(k) - 64) * 10, k) for k in perm],
+                )
+                cp.check_sql_table(con, "events", lang, "stamp plus one", sc, order_col="seq")
+                assert [r[0] for r in con.execute(sql["stamp plus one"]).fetchall()] == [11, 21, 31]
+                layered_checks += 1
+            con.close()
+
+        for mode in ("main", "temp", "comment", "shadow"):
+            for value in (None, "late", 1.5):
+                con = sqlite3.connect(":memory:")
+                if mode == "shadow":
+                    con.execute("CREATE TABLE events(seq INTEGER, stamp, ticket)")
+                prefix = "TEMP " if mode in ("temp", "shadow") else ""
+                gap = " /* order */ " if mode == "comment" else " "
+                con.execute(f"CREATE {prefix}TABLE events(seq INTEGER PRIMARY KEY{gap}DESC, stamp, ticket)")
+                con.executemany("INSERT INTO events VALUES (?, 1, ?)", [(value, "B"), (1, "A")])
+                con.execute(f"PRAGMA reverse_unordered_selects = {rev}")
+                try:
+                    cp.check_sql_table(con, "events", lang, "first", sc, order_col="seq")
+                    raise AssertionError(f"expected hold for {mode} DESC {value!r}")
+                except cp.SQLTableError as exc:
+                    assert "NULL or non-integer" in str(exc), (mode, value, exc)
+                beast_checks += 1
+                con.close()
+
+        for shadow in (False, True):
+            con = sqlite3.connect(":memory:")
+            if shadow:
+                con.execute("CREATE TABLE events(seq INTEGER, stamp, ticket)")
+            con.execute("CREATE TEMP TABLE events(seq INT PRIMARY KEY, stamp, ticket) WITHOUT ROWID")
+            con.execute("INSERT INTO events VALUES (1, 1, 'A')")
+            con.execute(f"PRAGMA reverse_unordered_selects = {rev}")
+            try:
+                cp.check_sql_table(con, "events", lang, "first", sc)
+                raise AssertionError(f"expected hold for shadow={shadow} WITHOUT ROWID")
+            except cp.SQLTableError as exc:
+                assert "WITHOUT ROWID" in str(exc), (shadow, exc)
+            beast_checks += 1
+            con.close()
+    assert beast_checks == 136 and layered_checks == 36, (beast_checks, layered_checks)
+
+    # 2. All 8 staging fixtures from b35-temp-order-codex-derpy
+    derpy_cases = [
+        ("ordinary", "CREATE TABLE events(stamp, ticket, seq)", None, None),
+        ("strict", "CREATE TABLE events(stamp ANY, ticket ANY, seq INTEGER) STRICT", None, None),
+        (
+            "temp ANY",
+            "CREATE TABLE events(stamp ANY, ticket ANY, seq INTEGER) STRICT; "
+            "CREATE TEMP TABLE events(stamp ANY, ticket ANY, seq INTEGER)",
+            None,
+            "declared type 'ANY'",
+        ),
+        (
+            "temp WR",
+            "CREATE TABLE events(stamp, ticket, seq); "
+            "CREATE TEMP TABLE events(stamp, ticket, seq INT PRIMARY KEY) WITHOUT ROWID",
+            None,
+            "WITHOUT ROWID",
+        ),
+        ("DESC", "CREATE TABLE events(stamp, ticket, seq INTEGER PRIMARY KEY DESC)", "seq", "NULL or non-integer"),
+        ("temp DESC", "CREATE TEMP TABLE events(stamp, ticket, seq INTEGER PRIMARY KEY DESC)", "seq", "NULL or non-integer"),
+        (
+            "comment DESC",
+            "CREATE TABLE events(stamp, ticket, seq INTEGER PRIMARY KEY /* ordinal */ DESC)",
+            "seq",
+            "NULL or non-integer",
+        ),
+        (
+            "alias with literal",
+            "CREATE TABLE events(stamp, ticket, seq INTEGER PRIMARY KEY, note DEFAULT 'PRIMARY KEY DESC')",
+            None,
+            "INTEGER PRIMARY KEY aliasing SQLite's rowid",
+        ),
+    ]
+    for label, ddl, order, expect_substr in derpy_cases:
+        con = sqlite3.connect(":memory:")
+        con.executescript(ddl)
+        con.executemany(
+            "INSERT INTO events(stamp, ticket, seq) VALUES (?, ?, ?)",
+            [(1, "001", None if order else 2), (1, "002", None if order else 1)],
+        )
+        probs = cp.sql_table_problems(con, "events", lang, "first", sc, order_col=order)
+        if expect_substr is None:
+            assert probs == [], (label, probs)
+            assert con.execute(cp.to_sql(lang, "first", sc, "events", order_col=order)).fetchall() == [("001", None)]
+        else:
+            assert any(expect_substr in p for p in probs), (label, expect_substr, probs)
+        con.close()
+
+    # 3. Table-level `PRIMARY KEY(seq DESC)` is still a rowid alias in SQLite (no 'pk' index)
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE tbl_pk_desc(stamp, ticket, seq INTEGER, PRIMARY KEY(seq DESC))")
+    con.executemany("INSERT INTO tbl_pk_desc VALUES (?, ?, ?)", [(1, "001", 2), (1, "002", 1)])
+    probs_tpd = cp.sql_table_problems(con, "tbl_pk_desc", lang, "first", sc)
+    assert any("INTEGER PRIMARY KEY aliasing SQLite's rowid" in p for p in probs_tpd), probs_tpd
+    assert cp.check_sql_table(con, "tbl_pk_desc", lang, "first", sc, order_col="seq") == ["stamp", "ticket"]
+    con.close()
+
+    # 4. Attached schemas (temp > main > att1 > att2), TEMP/main view shadowing, and case-insensitive lookup
+    con = sqlite3.connect(":memory:")
+    con.execute("ATTACH ':memory:' AS att1")
+    con.execute("ATTACH ':memory:' AS att2")
+    # att2 valid, att1 invalid WITHOUT ROWID -> att1 wins over att2
+    con.execute("CREATE TABLE att2.events(stamp, ticket, seq)")
+    con.execute("CREATE TABLE att1.events(stamp, ticket, seq INT PRIMARY KEY) WITHOUT ROWID")
+    assert any("WITHOUT ROWID" in p for p in cp.sql_table_problems(con, "EVENTS", lang, "first", sc))
+    # main valid plain table shadows att1 WITHOUT ROWID
+    con.execute("CREATE TABLE main.events(stamp, ticket, seq)")
+    assert cp.check_sql_table(con, "EVENTS", lang, "first", sc) == ["stamp", "ticket"]
+    # TEMP view shadows main plain table
+    con.execute("CREATE TEMP VIEW events AS SELECT stamp, ticket, seq FROM main.events")
+    assert any("view" in p and "no implicit rowid" in p for p in cp.sql_table_problems(con, "events", lang, "first", sc))
+    assert cp.check_sql_table(con, "events", lang, "first", sc, order_col="seq") == ["stamp", "ticket"]
+    con.execute("DROP VIEW temp.events")
+    # Also verify att1 valid STRICT ANY wins over att2 non-STRICT ANY when main has no events
+    con.execute("DROP TABLE main.events")
+    con.execute("DROP TABLE att1.events")
+    con.execute("DROP TABLE att2.events")
+    con.execute("CREATE TABLE att1.events(stamp ANY, ticket ANY, seq INTEGER) STRICT")
+    con.execute("CREATE TABLE att2.events(stamp ANY, ticket ANY, seq INTEGER)")
+    assert cp.check_sql_table(con, "events", lang, "first", sc) == ["stamp", "ticket"]
+    # Reverse: att1 non-STRICT ANY shadows att2 STRICT ANY -> rejected
+    con.execute("DROP TABLE att1.events")
+    con.execute("DROP TABLE att2.events")
+    con.execute("CREATE TABLE att1.events(stamp ANY, ticket ANY, seq INTEGER)")
+    con.execute("CREATE TABLE att2.events(stamp ANY, ticket ANY, seq INTEGER) STRICT")
+    assert any("declared type 'ANY'" in p for p in cp.sql_table_problems(con, "events", lang, "first", sc))
+    # Direct read with explicit order_col='rowid' uses USING (rowid) guard and ORDER BY src."rowid"
+    con.execute("CREATE TABLE explicit_rid(rowid INTEGER PRIMARY KEY, stamp, ticket)")
+    con.executemany("INSERT INTO explicit_rid VALUES (?, ?, ?)", [(3, 1, "C"), (1, 1, "A"), (2, 1, "B")])
+    con.execute("PRAGMA reverse_unordered_selects = 1")
+    assert cp.check_sql_table(con, "explicit_rid", lang, "read ticket", sc, order_col="rowid") == ["ticket"]
+    assert [r[0] for r in con.execute(cp.to_sql(lang, "read ticket", sc, "explicit_rid", order_col="rowid")).fetchall()] == ["A", "B", "C"]
+    con.close()
+
+    # 5. Older-SQLite sqlite_master fallback (_use_table_list=False) & inconclusive index_list guard
+    con = sqlite3.connect(":memory:")
+    con.execute("ATTACH ':memory:' AS att1")
+    con.execute("CREATE TABLE att1.q(a INT PRIMARY KEY) STRICT, WITHOUT ROWID")
+    assert cp._sql_table_meta(con, "q", _use_table_list=False) == ("att1", "q", "table", True, True)
+    con.execute("CREATE TABLE main.q(a DEFAULT 'WITHOUT ROWID', b DEFAULT 'STRICT', c DEFAULT ')')")
+    assert cp._sql_table_meta(con, "q", _use_table_list=False) == ("main", "q", "table", False, False)
+    con.execute("CREATE TEMP TABLE q(a INT PRIMARY KEY) /* c */ WITHOUT /* c */ ROWID")
+    assert cp._sql_table_meta(con, "q", _use_table_list=False) == ("temp", "q", "table", True, False)
+    con.execute("CREATE TEMP VIEW vq AS SELECT a FROM q")
+    assert cp._sql_table_meta(con, "vq", _use_table_list=False) == ("temp", "vq", "view", False, False)
+    assert cp._sql_table_meta(con, "missing_tbl", _use_table_list=False) == (None, None, None, False, False)
+    con.close()
+
+    class _OldIndexCon:
+        def execute(self, _sql):
+            class _Cur:
+                def fetchall(self):
+                    return [(0, "sqlite_autoindex_t_1", 1)]  # 3 columns (pre-3.8.9 SQLite, no origin)
+            return _Cur()
+
+    class _ErrCon:
+        def execute(self, _sql):
+            raise sqlite3.OperationalError("boom")
+
+    fake_pk = [(0, "seq", "INTEGER", 0, None, 1, 0)]
+    assert cp._rowid_alias_pk_status(_OldIndexCon(), "main", "t", "table", False, fake_pk) == (False, True)
+    assert cp._rowid_alias_pk_status(_ErrCon(), "main", "t", "table", False, fake_pk) == (False, True)
+    assert cp._rowid_alias_pk_status(_ErrCon(), None, "t", "table", False, fake_pk) == (False, True)
+    print(
+        f"ok  SQLite temp/attached schema lookup, index_list PK check & direct order_col verified "
+        f"({beast_checks}/136 beast checks + {layered_checks}/36 layered checks + 8/8 derpy fixtures + attached/fallback/inconclusive guards)"
+    )
 
 
 def test_sql_any_copy_regression():
@@ -1680,6 +1923,7 @@ if __name__ == "__main__":
     test_sql_collation_parity()
     test_sql_binding_preflight()
     test_sql_ticket_order_and_rowid_preflight()
+    test_sql_temp_schema_and_direct_order()
     test_sql_any_copy_regression()
     test_rain_tank()
     test_rain_tank_exact_zero_units()

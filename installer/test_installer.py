@@ -1851,6 +1851,83 @@ class Link(unittest.TestCase):
                                               open_pr=lambda *x: self.fail("opened twice")),
                          [("add-b", "already published")])
 
+    @unittest.skipUnless(shutil.which("git"), "no git")
+    def test_failed_or_empty_format_patch_preserves_previous_request(self):
+        from unittest import mock
+        work = self.d / "wa"
+        clone, _ = self._clone_with_work(self.d / "origin.git")
+        req = self.c.make_publish(clone, work, "antigravity", "alpha")
+        original = (req / "changes.patch").read_bytes()
+        run = subprocess.run
+
+        def git(cmd, **kw):
+            if "format-patch" in cmd:
+                return subprocess.CompletedProcess(cmd, rc, output, b"")
+            return run(cmd, **kw)
+
+        for rc, output in [(1, b"partial"), (0, b"")]:
+            with mock.patch.object(subprocess, "run", git), self.assertRaisesRegex(RuntimeError, "format-patch"):
+                self.c.make_publish(clone, work, "antigravity", "alpha")
+            self.assertEqual((req / "changes.patch").read_bytes(), original)
+
+    def test_failed_second_move_rolls_back_only_our_patch(self):
+        from unittest import mock
+        hand = self.d / "handoffs"
+        hand.mkdir()
+        old = hand / "old.patch"
+        old.write_bytes(b"old")
+        (self.d / "changes.patch").write_bytes(b"new")
+        rename = Path.rename
+
+        def interrupt(path, dest):
+            if dest.suffix == ".md":
+                raise OSError("interrupted")
+            return rename(path, dest)
+
+        with mock.patch.object(Path, "rename", interrupt), self.assertRaisesRegex(OSError, "interrupted"):
+            self.c._handoff_pair(self.d, hand, "new", "complete note")
+        self.assertEqual(list(hand.iterdir()), [old])
+        self.assertEqual(old.read_bytes(), b"old")
+
+    @unittest.skipUnless(shutil.which("git"), "no git")
+    def test_incomplete_handoffs_keep_the_bundle_and_retry_cleanly(self):
+        from unittest import mock
+        cfg = self.join("a", "beast")
+        home, work = self.d / "a", self.d / "wa"
+        clone, _ = self._clone_with_work(self.d / "origin.git")
+        hand = work / "team-out" / "Process" / "handoffs"
+        requests = [self.c.make_publish(clone, work, "antigravity", name, body="complete body")
+                    for name in ("absent", "empty", "short", "valid")]
+        patch = (requests[0] / "changes.patch").read_bytes()
+        (requests[0] / "changes.patch").unlink()
+        (requests[1] / "changes.patch").write_bytes(b"")
+        write = Path.write_bytes
+        failed = []
+
+        def short(path, data):
+            if path.suffix == ".md" and not failed:
+                failed.append(path)
+                return write(path, data[:8])
+            return write(path, data)
+
+        with mock.patch.object(Path, "write_bytes", short), mock.patch.object(self.c, "say") as say:
+            result = self.c.publish_queue(cfg, home, work)
+            self.assertEqual(say.call_count, 1)
+        self.assertEqual(len(self.c._receipts(home)), 1)
+        self.assertEqual(result[-1], ("valid", "handed off"))
+        self.assertEqual(len(list(hand.iterdir())), 2)
+        for req, (name, status) in zip(requests[:3], result):
+            self.assertEqual(req.name, name)
+            self.assertIn("queued", status)
+            self.assertTrue((req / "changes.bundle").stat().st_size)
+            (req / "changes.patch").write_bytes(patch)
+        self.assertEqual(len(self.c.publish_queue(cfg, home, work)), 3)
+        self.assertEqual(len(list(hand.iterdir())), 8)
+        for note in hand.glob("*.md"):
+            self.assertIn("complete body", note.read_text("utf-8"))
+            self.assertIn(note.stem + ".patch", note.read_text("utf-8"))
+            self.assertEqual(note.with_suffix(".patch").read_bytes(), patch)
+
     def test_an_agent_with_no_push_rule_hands_its_patch_over(self):
         if not shutil.which("git"):
             self.skipTest("no git")
@@ -1862,11 +1939,43 @@ class Link(unittest.TestCase):
         res = self.c.publish_queue(a, self.d / "a", work, url_for=lambda repo: str(origin),
                                    open_pr=lambda *x: self.fail("no rule, no PR"))
         self.assertEqual(res, [("add-b", "handed off")])
-        hand = list((work / "team-out" / "Process" / "handoffs").glob("*antigravity-to-anyone-add-b.patch"))
+        hand = list((work / "team-out" / "Process" / "handoffs").glob("*antigravity-to-anyone-add-b*.patch"))
         self.assertEqual(len(hand), 1)
         self.assertIn("codex: add b", hand[0].read_text("utf-8"))
         self.assertNotIn("box/", subprocess.run(["git", "ls-remote", str(origin)], capture_output=True, text=True).stdout)
         self.assertTrue(any("needs a pusher: add-b" in m[2] for m in self.c.inbox(a)))
+
+        # A revised submission before team sync must leave both pairs intact.
+        first = hand[0].read_bytes()
+        (clone / "b.txt").write_text("revised\n")
+        g("commit", "-qam", "revise b", cwd=clone)
+        self.c.make_publish(clone, work, "antigravity", "add-b", title="Revise b")
+        self.assertEqual(self.c.publish_queue(a, self.d / "a", work, url_for=lambda repo: str(origin)),
+                         [("add-b", "handed off")])
+        patches = list(hand[0].parent.glob("*.patch"))
+        self.assertEqual(len(patches), 2)
+        self.assertEqual(hand[0].read_bytes(), first)
+        for patch in patches:
+            commit = re.findall(r"^From ([0-9a-f]{40}) ", patch.read_text("utf-8"), re.M)[-1]
+            note = patch.with_suffix(".md").read_text("utf-8")
+            self.assertIn("commit %s." % commit, note)
+            self.assertIn("git am " + patch.name, note)
+            self.assertTrue(any("Process/handoffs/" + patch.name in m[2] for m in self.c.inbox(a)))
+
+        # Same tip, different base. Only the second commit belongs on staging.
+        g("branch", "staging", "HEAD~1", cwd=clone)
+        g("fetch", "-q", str(clone), "refs/heads/staging:refs/heads/staging", cwd=origin)
+        self.c.make_publish(clone, work, "antigravity", "add-b", base="staging")
+        self.assertEqual(self.c.publish_queue(a, self.d / "a", work, url_for=lambda repo: str(origin)),
+                         [("add-b", "handed off")])
+        all_patches = list(hand[0].parent.glob("*.patch"))
+        self.assertEqual(len(all_patches), 3)
+        for patch in all_patches:
+            note = patch.with_suffix(".md").read_text("utf-8")
+            self.assertIn("git am " + patch.name, note)
+            self.assertTrue(any("Process/handoffs/" + patch.name in m[2] for m in self.c.inbox(a)))
+            self.assertEqual("codex: add b" in patch.read_text("utf-8"), "Base master," in note)
+            self.assertEqual("Base staging," in note, patch not in patches)
 
     def test_only_rows_say_who_may_push_and_never_to_master(self):
         with open(HERE / "push-rules.csv", newline="", encoding="utf-8") as fh:

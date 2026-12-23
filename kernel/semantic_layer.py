@@ -1095,7 +1095,16 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             return stop("held: duplicate dimension")
     req["measures"] = [resolved[m] for m in req["measures"]]
     req["dimensions"] = [resolved[d] for d in req["dimensions"]]
-    req["filters"] = {resolved[f]: v for f, v in req["filters"].items()}
+    # A field key and its display label can otherwise overwrite each other before Q2 validation.
+    filter_names = {}
+    for name in req["filters"]:
+        target = resolved[name]
+        if target in filter_names:
+            step("Q1 resolve", "held", "'%s' and '%s' filter the same field. Use one filter per field." %
+                 tuple(sorted((filter_names[target], name))), "sem_fields", "one filter per field")
+            return stop("held: duplicate filter")
+        filter_names[target] = name
+    req["filters"] = {target: req["filters"][name] for target, name in filter_names.items()}
     fields = {n: field(conn, n) for n in req["measures"] + req["dimensions"] + list(req["filters"])}
     out["fields"] = sorted(fields)
     step("Q1 resolve", "pass", ", ".join(sorted(fields)), "sem_fields", "one name, one field (C8)")

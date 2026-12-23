@@ -177,16 +177,55 @@ def _csvw_meta(path):
     if not os.path.exists(side):
         return {}, {}, [], None, []
     with open(side, encoding="utf-8") as f:
-        meta = json.load(f)
-    schema = meta.get("tableSchema", {})
+        try:
+            meta = json.load(f, object_pairs_hook=_no_dup_pairs(side))
+        except ValueError as e:
+            raise IORefused("%s isn't valid JSON: %s" % (side, e))
+    if not isinstance(meta, dict):
+        raise IORefused("%s isn't a JSON object" % side)
+    schema = meta.get("tableSchema")
+    if schema is None:
+        schema = {}
+    elif not isinstance(schema, dict):
+        raise IORefused("%s tableSchema isn't a JSON object" % side)
     back = ioc.type_map("csvw.to.interchange")
-    cols_meta = schema.get("columns", [])
-    types = {c["name"]: back.get(c.get("datatype", "string"), "string") for c in cols_meta}
+    cols_meta = schema.get("columns")
+    if cols_meta is None:
+        cols_meta = []
+    elif not isinstance(cols_meta, list):
+        raise IORefused("%s tableSchema.columns isn't a list" % side)
+    col_order = []
+    for c in cols_meta:
+        if not isinstance(c, dict) or not isinstance(c.get("name"), str) or not c["name"]:
+            raise IORefused("%s has an invalid column entry in tableSchema: %r" % (side, c))
+        col_order.append(c["name"])
+    if len(set(col_order)) != len(col_order):
+        raise IORefused("%s repeats a column name in tableSchema: %s" % (side, col_order))
+    types = {}
+    for c in cols_meta:
+        dt = c.get("datatype", "string")
+        if dt is not None and not isinstance(dt, str):
+            raise IORefused("%s has an unsupported datatype for %r: %r" % (side, c["name"], dt))
+        types[c["name"]] = back.get(dt or "string", "string")
     notes = {c["name"]: c.get("dc:description") for c in cols_meta if c.get("dc:description")}
-    key = schema.get("primaryKey") or []
-    dialect_delim = (meta.get("dialect") or {}).get("delimiter")
-    col_order = [c["name"] for c in cols_meta if "name" in c]
-    return types, notes, [key] if isinstance(key, str) else list(key), dialect_delim, col_order
+    raw_key = schema.get("primaryKey")
+    if raw_key is None:
+        key = []
+    elif isinstance(raw_key, str) and raw_key:
+        key = [raw_key]
+    elif isinstance(raw_key, list) and all(isinstance(k, str) and k for k in raw_key):
+        key = list(raw_key)
+    else:
+        raise IORefused("%s has an invalid primaryKey in tableSchema: %r" % (side, raw_key))
+    if len(set(key)) != len(key):
+        raise IORefused("%s repeats a column name in primaryKey: %s" % (side, key))
+    if col_order and any(k not in types for k in key):
+        raise IORefused("%s primaryKey %s names a column not in tableSchema.columns" % (side, key))
+    dialect = meta.get("dialect")
+    if dialect is not None and not isinstance(dialect, dict):
+        raise IORefused("%s dialect isn't a JSON object" % side)
+    dialect_delim = (dialect or {}).get("delimiter")
+    return types, notes, key, dialect_delim, col_order
 
 
 def _csvw(path):
@@ -588,21 +627,36 @@ def read_airbyte(spec):
             raise IORefused("%s: Airbyte stream %r has conflicting namespaces %r and %r; import separately"
                             % (where, name, prior, ns))
 
+    declarations = {}
+
+    def register(stream, where):
+        name = stream["name"]
+        check_namespace(name, stream, where)
+        # One Stream has one key and one interpretation for every row, including earlier rows.
+        origins = {}
+        props = _flat_props((stream.get("json_schema") or {}).get("properties") or {}, where=where, _seen=origins)
+        fields = {n: (origins[n], json_schema_type(p), p.get("description")) for n, p in props.items()}
+        pk = stream.get("source_defined_primary_key")
+        signature = (fields, [] if pk is None else pk)
+        previous, location = declarations.setdefault(name, (signature, where))
+        if previous != signature:
+            raise IORefused("%s: conflicting Airbyte catalogs for stream %r (first at %s)"
+                            % (where, name, location))
+        streams.setdefault(name, stream)
+
     if catalog_path:
         with open(catalog_path, encoding="utf-8") as f:
             cat = json.load(f, object_pairs_hook=_no_dup_pairs(catalog_path))
         cat = cat.get("catalog", cat)
-        for s in cat.get("streams", []):
+        for index, s in enumerate(cat.get("streams", []), 1):
             s = s.get("stream", s)          # configured catalogs wrap each stream
-            check_namespace(s["name"], s, catalog_path)
-            streams[s["name"]] = s
+            register(s, "%s entry %d" % (catalog_path, index))
     rows, order = {}, []
     for line, m in _messages(path):
         t = m.get("type")
         if t == "CATALOG":
-            for s in m["catalog"]["streams"]:
-                check_namespace(s["name"], s, "%s line %d" % (path or "stdin", line))
-                streams[s["name"]] = s
+            for index, s in enumerate(m["catalog"]["streams"], 1):
+                register(s, "%s line %d entry %d" % (path or "stdin", line, index))
         elif t == "RECORD":
             rec = m["record"]
             name = rec["stream"]
@@ -619,11 +673,12 @@ def read_airbyte(spec):
         s = streams.get(name)
         data = rows[name]
         if s:
-            props = _flat_props(s.get("json_schema", {}).get("properties", {}),
+            props = _flat_props((s.get("json_schema") or {}).get("properties") or {},
                                 where="%s stream %r" % (catalog_path or path or "stdin", name),
                                 _seen=paths.get(name))
             cols = [{"name": n, "type": json_schema_type(p), "comment": p.get("description")} for n, p in props.items()]
-            pk = s.get("source_defined_primary_key") or []
+            pk = s.get("source_defined_primary_key")
+            pk = [] if pk is None else pk
             if not isinstance(pk, list):
                 raise IORefused("%s: invalid Airbyte primary key %r" % (name, pk))
             key = []

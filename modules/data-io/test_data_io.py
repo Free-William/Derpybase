@@ -156,6 +156,89 @@ class Licences(unittest.TestCase):
 # ------------------------------------------------------------------------------------------------ readers
 
 class Readers(Base):
+    def test_airbyte_catalog_consistency(self):
+        path = os.path.join(self.tmp, "orders.jsonl")
+        side = os.path.join(self.tmp, "catalog.json")
+        def catalog(*streams):
+            return {"type": "CATALOG", "catalog": {"streams": streams}}
+        def record(order):
+            return {"type": "RECORD", "record": {"stream": "orders", "data": {"id": order, "buyer": 7}}}
+        first = {"name": "orders", "source_defined_primary_key": [["id"]],
+                 "json_schema": {"properties": {"id": {"type": "integer"}, "buyer": {"type": "integer"}}}}
+        for mode in ("late", "inline", "sidecar", "configured", "external"):
+            for change in ("key", "type", "description", "repeat", "other"):
+                with self.subTest(mode=mode, change=change):
+                    last = json.loads(json.dumps(first))
+                    if change == "key":
+                        last["source_defined_primary_key"] = [["buyer"]]
+                    elif change == "type":
+                        last["json_schema"]["properties"]["id"]["type"] = "string"
+                    elif change == "description":
+                        last["json_schema"]["properties"]["id"]["description"] = "different meaning"
+                    elif change == "other":
+                        last["name"] = "other"
+                    else:
+                        last["json_schema"]["properties"] = dict(reversed(list(last["json_schema"]["properties"].items())))
+                    spec = "airbyte:" + path
+                    msgs = [record(1), record(2)]
+                    if mode == "late":
+                        msgs = [catalog(first), msgs[0], catalog(last), msgs[1]]
+                    elif mode == "inline":
+                        msgs.insert(0, catalog(first, last))
+                    else:
+                        spec += "?catalog=" + side
+                        entries = [{"stream": first}] if mode == "configured" else [first]
+                        if mode == "external":
+                            entries.append(last)
+                        else:
+                            msgs.insert(0, catalog(last))
+                        write(side, json.dumps({"streams": entries}))
+                    write(path, "".join(json.dumps(m) + "\n" for m in msgs))
+                    if change in ("repeat", "other"):
+                        _, streams, holds = readers.open_typed(spec)
+                        self.assertEqual((streams[0].key, [c["name"] for c in streams[0].columns],
+                                          len(streams[0].rows), holds), (["id"], ["id", "buyer"], 2, []))
+                    else:
+                        with self.assertRaisesRegex(ioc.IORefused, "conflicting Airbyte catalogs"):
+                            readers.open_typed(spec)
+
+        # Flat-vs-nested path change, composite key reorder, key drop, field addition/removal, and non-list falsy pk
+        flat_cat = {"name": "orders", "source_defined_primary_key": [["site__id"]],
+                    "json_schema": {"properties": {"site__id": {"type": "string"}}}}
+        nest_cat = {"name": "orders", "source_defined_primary_key": [["site", "id"]],
+                    "json_schema": {"properties": {"site": {"type": "object", "properties": {"id": {"type": "string"}}}}}}
+        nest_same_pk = {"name": "orders", "source_defined_primary_key": [],
+                        "json_schema": {"properties": {"site": {"type": "object", "properties": {"id": {"type": "string"}}}}}}
+        flat_same_pk = {"name": "orders", "source_defined_primary_key": [],
+                        "json_schema": {"properties": {"site__id": {"type": "string"}}}}
+        comp_a = {"name": "orders", "source_defined_primary_key": [["id"], ["buyer"]],
+                  "json_schema": {"properties": {"id": {"type": "integer"}, "buyer": {"type": "integer"}}}}
+        comp_b = {"name": "orders", "source_defined_primary_key": [["buyer"], ["id"]],
+                  "json_schema": {"properties": {"id": {"type": "integer"}, "buyer": {"type": "integer"}}}}
+        dropped_key = {"name": "orders", "json_schema": first["json_schema"]}
+        added_col = {"name": "orders", "source_defined_primary_key": [["id"]],
+                     "json_schema": {"properties": {"id": {"type": "integer"}, "buyer": {"type": "integer"},
+                                                    "note": {"type": "string"}}}}
+        for label, c1, c2, rec in (
+            ("flat_vs_nested_same_pk", flat_same_pk, nest_same_pk, {"site__id": "S1"}),
+            ("flat_vs_nested_pk", flat_cat, nest_cat, {"site__id": "S1"}),
+            ("composite_reorder", comp_a, comp_b, {"id": 1, "buyer": 7}),
+            ("drop_key", first, dropped_key, {"id": 1, "buyer": 7}),
+            ("add_field", first, added_col, {"id": 1, "buyer": 7}),
+        ):
+            with self.subTest(extra=label):
+                msgs = [catalog(c1), {"type": "RECORD", "record": {"stream": "orders", "data": rec}}, catalog(c2)]
+                write(path, "".join(json.dumps(m) + "\n" for m in msgs))
+                with self.assertRaisesRegex(ioc.IORefused, "conflicting Airbyte catalogs"):
+                    readers.open_typed("airbyte:" + path)
+
+        for falsy_pk in (False, 0, ""):
+            with self.subTest(falsy_pk=falsy_pk):
+                bad = dict(first, source_defined_primary_key=falsy_pk)
+                write(path, json.dumps(catalog(bad)) + "\n" + json.dumps(record(1)) + "\n")
+                with self.assertRaisesRegex(ioc.IORefused, "invalid Airbyte primary key"):
+                    readers.open_typed("airbyte:" + path)
+
     def test_csv_types_are_conservative(self):
         p = self.csv_source("code,amount,when,flag\n007,1.50,2026-01-01,true\n010,2,2026-01-02,false\n")
         s = readers.read_csv(p)
@@ -180,6 +263,52 @@ class Readers(Base):
                             else:
                                 with self.assertRaises(ioc.IORefused):
                                     read(path)
+
+    def test_csvw_ambiguous_schema(self):
+        for fmt in ("csv", "jsonl"):
+            for rows in ([], [{"id": "001", "qty": None}]):
+                table = send_out.Table("orders", [("id", "string"), ("qty", "int64")], rows,
+                                       key=["id"], meanings={"id": "Order number"})
+                path = getattr(send_out, "write_" + fmt)([table], self.tmp)[0]
+                side = path + "-metadata.json"
+                with open(side, encoding="utf-8") as f:
+                    schema = json.load(f)["tableSchema"]
+                stream = readers.open_source(path)[1][0]
+                self.assertEqual([(c["name"], c["type"]) for c in stream.columns], table.columns)
+                self.assertEqual(readers.typed_rows(stream), (rows, []))
+                for case in ("column", "member", "dup_pk", "dangling_pk", "bad_pk", "bad_col", "bad_dt"):
+                    with self.subTest(fmt=fmt, rows=len(rows), case=case):
+                        s_copy = json.loads(json.dumps(schema))
+                        if case == "column":
+                            s_copy["columns"].append({"name": "id", "datatype": "integer"})
+                            payload = '{"tableSchema": ' + json.dumps(s_copy) + '}'
+                            pat = "metadata.json.*repeats"
+                        elif case == "member":
+                            payload = '{"tableSchema": ' + json.dumps(s_copy)[:-1] + ', "primaryKey": "qty"}}'
+                            pat = "metadata.json.*repeats"
+                        elif case == "dup_pk":
+                            s_copy["primaryKey"] = ["id", "id"]
+                            payload = '{"tableSchema": ' + json.dumps(s_copy) + '}'
+                            pat = "metadata.json.*repeats"
+                        elif case == "dangling_pk":
+                            s_copy["primaryKey"] = "missing"
+                            payload = '{"tableSchema": ' + json.dumps(s_copy) + '}'
+                            pat = "metadata.json.*not in tableSchema.columns"
+                        elif case == "bad_pk":
+                            s_copy["primaryKey"] = ""
+                            payload = '{"tableSchema": ' + json.dumps(s_copy) + '}'
+                            pat = "metadata.json.*invalid primaryKey"
+                        elif case == "bad_col":
+                            s_copy["columns"].append({"datatype": "integer"})
+                            payload = '{"tableSchema": ' + json.dumps(s_copy) + '}'
+                            pat = "metadata.json.*invalid column entry"
+                        else:
+                            s_copy["columns"][0]["datatype"] = {"base": "string"}
+                            payload = '{"tableSchema": ' + json.dumps(s_copy) + '}'
+                            pat = "metadata.json.*unsupported datatype"
+                        write(side, payload)
+                        with self.assertRaisesRegex(ioc.IORefused, pat):
+                            readers.open_source(path)
 
     def test_empty_jsonl_keeps_csvw_schema(self):
         for fmt in ("csv", "jsonl", "singer"):

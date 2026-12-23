@@ -1,0 +1,17 @@
+key,value
+id,enterprise
+version,0.1.0
+kind,pack
+title,Enterprise proof ledger: every Enterprise claim with its evidence and ruling
+for,"Keeps the Enterprise page honest: each claim is a row with its result, the reference it had to match, the machine, the evidence and the latest ruling (stands, softened, on hold, withdrawn, not yet run), plus the pipeline stages it covers"
+needs,
+python,
+depends,accounts rights
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,python modules/enterprise/build.py
+tests,python -m unittest modules/enterprise/test_build.py
+status_design,proposed
+status_source,first pass
+status_run,4 tests in a cloud container

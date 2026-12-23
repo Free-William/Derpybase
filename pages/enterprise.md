@@ -8,13 +8,49 @@
 
 *Enterprise-class tools, built to share rather than to sell: open source, with no account and no licence fee.*
 
-**The other parts, working inside the tools a business already runs.** The core keeps the facts and their meaning, the Brain Carnival keeps the AI work disciplined, Derpish lets people and agents say what they mean exactly, and Studio is where people build. Enterprise puts them to work beside Tableau, Power BI, dbt and the documents a team already has: definitions authored once and used in every tool, the security those tools expect, and a way in for the requirements and process documents that usually live in someone's inbox.
+**The other parts, working together on a business's whole pipeline.** The core keeps the facts and their meaning, the Brain Carnival keeps the AI work disciplined, Derpish lets people and agents say what they mean exactly, and Studio is where people build. Enterprise runs them end to end: from process documents and requirements, through intake, the store and one complete semantic layer, to dashboards, apps made of rows, and the accounts and rights a business needs to let many people in. It works beside Tableau, Power BI, dbt and the documents a team already has.
 
-**It's a proof of concept, and it says so.** Studio's Power BI and Tableau exports, the three Tableau modules and the round trip open in the real desktop tools on invented data, with every checked value matching. No outside team has run them on its own warehouse yet.
+**Every claim on this page is a row.** The [proof ledger](#the-proof-ledger) below lists each one with its result, what it had to match, the machine it ran on, the evidence and the latest ruling, including the ones a second agent's audit put on hold or withdrew. Everything runs on invented data: robot members, invented payers, invented people.
+
+## The pipeline, stage by stage
+
+**Each stage gives people a place to try an idea, a way to fail safely and a test against reality.** The aim isn't a new way for people to run projects. It's tasks that adapt, so the work people don't like can be handed to a tool or an agent one step at a time, and prototypes that are hardened against reality before anyone trusts them.
+
+<!-- stages:start -->
+<!-- Drawn from modules/enterprise/rows by modules/enterprise/build.py. Change the rows and rerun. -->
+| Stage | What happens | Parts | Try a what-if | Fail safely | Tested against reality |
+|---|---|---|---|---|---|
+| **Process documents** | Requirements, SQL, mockups and process docs become rows with their origin | [Report Workshop](../starters/report-workshop.md), [Dossier builder](../modules/dossier/README.md) | Partial: draft rows and see what they'd make | Yes: everything starts proposed | Partial: E17 not yet run |
+| **Intake and curation** | Rows come through the gate; held rows carry a reason | [The reference kernel](../kernel/README.md), [Data in and out](../docs/20-data-in-and-out.md), [Beside your dbt project](../modules/dbt-side/README.md) | Partial: stage rows and see what would be held | Yes: held rows wait for a person | Yes: algorithm busters in every synthetic set |
+| **Store** | Every fact kept with two clocks; nothing overwritten except a lawful erase | [The reference kernel](../kernel/README.md) | Yes: ask any question as of any day | Yes: corrections sit beside originals | Yes: DuckDB is the reference in every bench (E01) |
+| **Semantic layer** | One complete layer: star, marts and key-set filters together, explorable to origin | [Semantic layer engine](../docs/12-the-semantic-layer.md), [The complete semantic layer](../spec/complete-layer/README.md), [The semantic layer savant](../modules/savant/README.md) | Partial: swap a measure and redraw | Yes: surfaces rebuild from rows | Partial: checked against DuckDB (E03) |
+| **Dashboards** | Studio and the BI tools on the same rows | [Power BI and Tableau round trip](../docs/14-studio-bi-roundtrip.md), [Your layer in, a better one out](../modules/bi-your-layer/README.md), [Our charts inside Tableau and Power BI](../modules/bi-plugin/README.md), [The engine room](../semantic-layer/ux/engines/README.md) | Yes: filter drill and as-of within budgets | Yes: runs on a copy in the browser | Yes: head-to-head with Tableau and Power BI (E04-E09) |
+| **Apps made of rows** | Trackers, CRMs and service desks as folders of CSV on one engine | [Six apps made of rows](../apps/rowapp/packs/) | Partial: change a rule row and replay | Yes: rows are tried and dropped | Partial: E17 not yet run |
+| **Accounts and rights** | Who can sign in, what each person sees, and people's rights over their own data | [Rights](../modules/rights/README.md), [Accounts and people's rights](../modules/accounts/README.md) | Yes: what if this person joined that group (E16) | Yes: fails closed; four eyes on every change | Yes: 0 leaks at 1M users (E10); 37 of 37 mutants caught |
+| **Adaptable tasks** | Each task's steps say who can do them; one row hands a step from a person to a tool | [Accounts and people's rights](../modules/accounts/README.md), [Tasks](../modules/tasks/README.md) | Yes: hand a step over and rerun | Yes: a person step waits as a row | Yes: a handoff must give the same answer (E15) |
+<!-- stages:end -->
+
+## Many people, with different rights
+
+**One million users, with roles, nested groups, row filters and column masks, and no leaks.** The [rights](../modules/rights/README.md) module keeps every grant as a row, and the at-scale bench asked it who can do what, which rows and columns each person sees, and who can see a given row, 39,600 times on one machine and 3,300 on another, with no wrong answers. The run found one real bug, a membership still waiting for approval that granted access, and it was fixed and the whole module made to fail closed.
+
+**[Accounts](../modules/accounts/README.md) add the parts a business needs around that.**
+
+- **Sign-in through the identity provider you already run.** We never hold a password. An approved sign-in method on an approved, active account signs a person in; suspended, closed, unknown, half-approved and doubled identities are refused, and every attempt writes a receipt.
+- **Role admin with four eyes.** Adding someone to a group, or ending their membership on a given day, is proposed by one person and approved by another who holds the right to do it. Accounts move only along the moves in a lifecycle table.
+- **What if.** Before anyone proposes a change, an auditor can ask what a person would gain and lose if they joined or left a group: which rows, columns and capabilities change. Nothing is written and no values are shown, and the answer matches what doing it for real would give.
+- **Who changed which right.** Every version of every rights and accounts row, who proposed it, who approved it, what it replaced, and every sign-in attempt.
+- **People's rights over their own data.** A person (or someone acting for them) can ask to see, export, correct or forget what's held about them. See and export find every record linked to them, mask other people's names in it and list who could see each record. A correction waits beside the original until someone else approves it. Forget erases the values in every version once a second person approves, keeps what a retention row says the law requires (and says which law), and lists the outside copies to chase.
+
+**Adaptable tasks start here.** Each kind of request is a list of step rows, and each step says who can do it: a person, a tool, an agent. One row hands a step from a person to a tool, or back, and the runner refuses a handoff the step doesn't allow. A person's step waits as a row until they decide.
+
+## Scale, and the head-to-head
+
+**Plain DuckDB on one desk machine already answers a billion claim headers exactly,** and our own engines win by ten to a thousand times where work is built once and reused, such as an answer kept warm through a 1% append. Studio's rolled-up tables kept a dashboard snappy to a billion claims. Against Tableau and Power BI on the same invented claims, each of them had a move become unusable at 3.7 and 18.5 million claims while Studio stayed in budget; the ledger keeps the audit's rulings beside each of those numbers.
 
 ## Tableau and Power BI
 
-**Tableau and Power BI compatibility lives here, not in the core.** The round trip, the plugins, "import your layer" and the BI-flavoured semantic layer upgrades are Enterprise modules, so the core stays small and someone who never touches BI never carries them. The floor is never less than those tools do and never more clicks to reach it.
+**Tableau and Power BI compatibility lives here, not in the core.** The round trip, the plugins, "import your layer" and the BI-flavoured semantic layer upgrades are Enterprise modules, so the core stays small and someone who never touches BI never carries them. The floor is never less than those tools do and never more clicks to reach it. Studio's exports, the Tableau modules and the round trip open in the real desktop tools on invented data with every checked value matching; no outside team has run them on its own warehouse yet.
 
 **Start from the layer your team already has.** The page walks through a sample team's Tableau data source and Power BI model (Heronwood); to bring your own file today, use [bi-improve](../modules/bi-improve/README.md) for a `.tds` or [pbi-improve](../modules/pbi-improve/README.md) for a Power BI model. It opens on the layer as Tableau shows it, numbered captions, flat folders and database names, and one press makes it ours: every field keeps its Tableau name and gains a readable caption, a description, a folder, the table and column it comes from, its values and a chart of them, beside a graph of the model. Health meters and the data pane before and after show what changed. Take the captions, meanings and folders it proposes, or write your own, lay out a dashboard, and save native files back. Every field, table and measure name is kept.
 
@@ -24,9 +60,11 @@
 
 <br clear="right">
 
-## The healthcare flagship
+## Healthcare: Gearwell and the flagship
 
-**The full enterprise test lives here.** [The healthcare flagship](../starters/healthcare-flagship.md) is an invented payer world (Pinwheel's claims, eligibility and three payers, with over a hundred planted cases) built to run the whole chain at once: intake through the gate, curation, the semantic layer, and dashboards in Studio, Tableau and Power BI. Its first stage's decisions and inputs are frozen, and its answer key is hash-committed and sealed. Its one hard rule is that every planted case ends up handled, held with a reason, or failed at a named step, and none silently vanishes. The same invented data drives Studio, the semantic layer and most of the healthcare examples. [Pinwheel Bench](../docs/15-pinwheel-bench.md) offers the same world as a benchmark for AI data agents, and [patient journeys](../docs/27-patient-journeys.md) draws one invented week of it.
+**Gearwell is the working health plan.** [Gearwell](../data/examples/gearwell/README.md) is an invented Medicaid plan for about 5,000 robot members a month: sixty monthly drops of 24 feeds, each with the problems real feeds have, and a ledger of every planted buster. It drives the scale bench and the head-to-head above, and the whole-pipeline run (E17 in the ledger).
+
+**The flagship is the frozen test.** [The healthcare flagship](../starters/healthcare-flagship.md) is an invented payer world (Pinwheel's claims, eligibility and three payers, with over a hundred planted cases) built to run the whole chain at once: intake through the gate, curation, the semantic layer, and dashboards in Studio, Tableau and Power BI. Its first stage's decisions and inputs are frozen, and its answer key is hash-committed and sealed. Its one hard rule is that every planted case ends up handled, held with a reason, or failed at a named step, and none silently vanishes. The same invented data drives Studio, the semantic layer and most of the healthcare examples. [Pinwheel Bench](../docs/15-pinwheel-bench.md) offers the same world as a benchmark for AI data agents, and [patient journeys](../docs/27-patient-journeys.md) draws one invented week of it.
 
 ## Reading a disagreement between builds
 
@@ -45,7 +83,7 @@
 
 ## Security, pipelines and documents
 
-**Row-level and object-level security as rows.** [Rights](../modules/rights/README.md) holds who may see which rows, fields and capabilities, and exports them to the BI tools' own security models.
+**Row-level and object-level security as rows.** [Rights](../modules/rights/README.md) holds who may see which rows, fields and capabilities, and exports them to the BI tools' own security models; [accounts](../modules/accounts/README.md) decides who signs in at all.
 
 **Beside dbt, not instead of it.** [dbt-side](../modules/dbt-side/README.md) reads a dbt project as rows, so its models and tests sit under the same gate as everything else.
 
@@ -79,6 +117,36 @@
 | [Pinwheel Bench](../docs/15-pinwheel-bench.md) | The flagship as a benchmark for AI data agents |  |
 | [Patient journeys](../docs/27-patient-journeys.md) | The dot-flow viz type: journeys on an abstract care map | [Studio](studio.md) |
 | [The engine room](../semantic-layer/ux/engines/README.md) | Studio and the BI plugins detect WebAssembly and the GPU, default to the best engine, check it against the original and fall back with a reason | [Studio](studio.md) |
+| [Accounts and people's rights](../modules/accounts/README.md) | Sign-in through your identity provider, role admin, a rights audit, what-if, and see, export, correct and forget requests as step rows |  |
+| [The Enterprise proof ledger](../modules/enterprise/README.md) | Every Enterprise claim as a row with its result, reference, machine, evidence and ruling |  |
+| [The complete semantic layer](../spec/complete-layer/README.md) | A star, data marts and key-set filters in one layer, with no fan or chasm traps and the whole middle explorable | [Core](core.md) |
+| [Gearwell robot health plan](../data/examples/gearwell/README.md) | An invented Medicaid plan's sixty monthly drops of 24 feeds, with planted busters and an answer key |  |
 <!-- parts:end -->
 
-**Try it:** bring your own Tableau or Power BI layer through [your layer in, a better one out](../modules/bi-your-layer/README.md), or a report request to the [Report Workshop](../starters/report-workshop.md).
+## The proof ledger
+
+<!-- ledger:start -->
+<!-- Drawn from modules/enterprise/rows by modules/enterprise/build.py. Change the rows and rerun. -->
+| | Claim | Result | Checked against | Ruling | Evidence |
+|---|---|---|---|---|---|
+| E01 | Plain DuckDB answers a billion stored Medicaid claim headers exactly | 1B headers; hardest void-chain join 78 s, 44 GB peak | DuckDB's own answer on both machines (result hashes match) (DERPY and BEAST) | **Stands** | [PR 927](https://github.com/Free-William/Derpybase/pull/927) |
+| E02 | Every dashboard move stays inside its budget on live DuckDB up to 37 million claims | 8 of 8 moves inside budget at 37M (BEAST: 18M live) | Snappy budgets per move (50 ms to 2 s) (DERPY and BEAST) | **Stands** | [PR 927](https://github.com/Free-William/Derpybase/pull/927) |
+| E03 | Studio's rolled-up tables keep a dashboard snappy to a billion claims | Open 51 ms, filter 16 ms, measure swap 49 ms at 1B; the as-of slider is about 2 s at 1B (budget 50 ms) | Snappy budgets; answers checked against DuckDB (DERPY (Radeon)) | **Stands** | [PR 927](https://github.com/Free-William/Derpybase/pull/927) |
+| E04 | Tableau's as-of slider becomes unusable at 3.7M and 18.5M claims while Studio stays in budget | Tableau 526 / 541 ms; Studio 33 / 50 ms (budget 50 ms) | Median of 5 scripted runs (BEAST) | **Stands** | [PR 989](https://github.com/Free-William/Derpybase/pull/989) |
+| E05 | Power BI's as-of slider is usable | 314 ms median | Median of 5 scripted runs (BEAST) | **Withdrawn**: The loop dropped slow steps; some took 723 to 965 ms at 18.5M | [PR 989](https://github.com/Free-William/Derpybase/pull/989) |
+| E06 | Power BI's late-file refresh is unusable | 46 / 256 s | Same late file in each tool (BEAST) | **On hold**: Not like for like: Power BI reloaded all ten tables while Studio and Tableau appended | [PR 989](https://github.com/Free-William/Derpybase/pull/989) |
+| E07 | Power BI's import runs out of memory near 18.5 million claims on a 30 GB machine | Out of memory once; finished once at 256 s, 13.6 GB peak | Two reruns with no local model loaded (BEAST) | **Stands** | [PR 979](https://github.com/Free-William/Derpybase/pull/979) |
+| E08 | Every answer from Studio, Tableau and Power BI matched DuckDB | Matched on the values checked | One number per move with tolerance (BEAST) | **Softened**: Checks compared one number per move with loose tolerance, and some agreement labels were wrong | [PR 989](https://github.com/Free-William/Derpybase/pull/989) |
+| E09 | Power BI's drill and measure swap times | As published in PR 989 | Median of 5 (BEAST) | **On hold**: Its day chart added zeros and one denominator was wrong | [PR 989](https://github.com/Free-William/Derpybase/pull/989) |
+| E10 | Rights hold at one million users with roles, nested groups, row filters and column masks | 0 wrong answers in 39,600 checked decisions on DERPY and 3,300 on BEAST | The rights evaluator against an independent leak hunt (DERPY and BEAST) | **Stands** | [PR 927](https://github.com/Free-William/Derpybase/pull/927) |
+| E11 | A membership still waiting for approval never grants access | Fixed; 37 of 37 planted mutants caught; 17 bypasses closed | Mutation tests (cloud container) | **Stands** | [PR 889](https://github.com/Free-William/Derpybase/pull/889) |
+| E12 | Who can see this row, at a million users | 54 ms with bitmaps against DuckDB's 2.3 s | DuckDB's answer (DERPY) | **Stands** | [PR 927](https://github.com/Free-William/Derpybase/pull/927) |
+| E13 | An answer kept warm absorbs a 1% append without rereading the table | 0.22 ms against DuckDB's 173 ms (785x) | DuckDB's answer (DERPY) | **Stands** | [PR 927](https://github.com/Free-William/Derpybase/pull/927) |
+| E14 | Only an approved sign-in method on an approved, active account signs anyone in | Suspended, closed, unknown, proposed and doubled identities all refused | Known-bad tests (cloud container) | **Stands** | [test_accounts.py](../modules/accounts/test_accounts.py) |
+| E15 | A person's see, export, correct and forget requests run as step rows, and a step can be handed between a person and a tool with one row | All four kinds end done or waiting or failed at a named step; a handoff gives the same answer | Known-bad tests (cloud container) | **Stands** | [test_accounts.py](../modules/accounts/test_accounts.py) |
+| E16 | What if this person joined that group shows exactly what actually doing it would show, and writes nothing | Identical row sets; store row count unchanged | Doing the change for real in the same test (cloud container) | **Stands** | [test_accounts.py](../modules/accounts/test_accounts.py) |
+| E17 | A health plan's process doc becomes step rows, a tracker app made of rows and a dashboard, with rights | Not yet run | Gearwell's answer key and planted busters (box agents) | **Not yet run**: Two families are building it blind | job E1 |
+| E18 | A trillion claim headers stored and queried | Streamed at flat memory (28 hours to 16 days a pass); not stored | Disk sizing from the 10 billion measure (DERPY) | **Not yet run**: Needs about 57 TB of disk | [PR 927](https://github.com/Free-William/Derpybase/pull/927) |
+<!-- ledger:end -->
+
+**Try it:** run `python modules/accounts/accounts.py` to watch sign-ins and a what-if, bring your own Tableau or Power BI layer through [your layer in, a better one out](../modules/bi-your-layer/README.md), or a report request to the [Report Workshop](../starters/report-workshop.md).

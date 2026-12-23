@@ -1,0 +1,577 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""accounts v0.1 (first pass): accounts, sign-in, role admin, people's rights over their own data, the rights audit
+and "what if this person joined that group", as rows on top of modules/rights.
+
+Everything that decides anything is a row admitted through the kernel's gate, so it starts proposed and needs a
+second person to approve it (approvers.csv names the capability by entity prefix):
+  accounts       acct: rows (acct.principal, acct.status, acct.label); the status moves only along lifecycle.csv
+  sign-in        signin: rows (acct.account, acct.method, acct.issuer, acct.subject). We never hold a password: the
+                 host's identity provider proves who someone is, and sign_in() maps its (issuer, subject) to an
+                 account. Only an approved method on an approved, active account signs anyone in.
+  subject links  link: rows (acct.account, acct.kind, acct.value) say which records are about a person
+  requests       req: rows (req.subject, req.kind see|export|correct|forget, ...), handled by the steps in steps.csv
+Role admin is group membership in the rights module (edge: rows): add_member() and end_member() only propose.
+
+The code is the evaluator and the tools the step rows name; steps.py runs the steps. Every sign-in attempt, every
+step and every erase writes a kernel receipt.
+"""
+import csv
+import hashlib
+import io
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "rights"))
+import rights as rt  # noqa: E402
+
+k = rt.k
+ROWS = os.path.join(HERE, "rows")
+PREFIXES = ("acct:", "signin:", "link:", "req:")
+ERASED = "[erased]"
+
+
+def read_csv(name):
+    with open(os.path.join(ROWS, name), newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def _iso_date(at):
+    return at[:10]
+
+
+# ----------------------------------------------------------------- install, propose, approve
+def install(conn, at):
+    """The dictionary for acct.* and req.* attributes (the rights module must already be installed)."""
+    rows = []
+    for t in read_csv("terms.csv"):
+        e = "term:" + t["attr"]
+        rows += [{"entity": e, "attr": "meaning", "value": t["meaning"]}, {"entity": e, "attr": "type", "value": t["type"]},
+                 {"entity": e, "attr": "owner", "value": "accounts module"}]
+        if t["allowed"]:
+            rows.append({"entity": e, "attr": "allowed", "value": t["allowed"]})
+    rt._stage_admit(conn, "accounts-dictionary", rows, at, "accounts module", rt.SCHEMA_POLICY)
+
+
+def propose(conn, batch, rows, at, by):
+    """Account, sign-in, link and request rows from a person or agent: all proposed, `by` recorded as the source."""
+    return rt.propose(conn, batch, rows, at, by)
+
+
+def approver_for(entity):
+    for a in read_csv("approvers.csv"):
+        if entity.startswith(a["prefix"]):
+            return a
+    return None
+
+
+def approve(conn, entity, by, decision_id, at):
+    """Four-eyes approval for any accounts or rights entity: `by` must hold the capability approvers.csv names for its
+    prefix and must not have proposed it. An entity no approvers row covers is refused, never waved through."""
+    a = approver_for(entity)
+    if a is None:
+        raise k.Refusal(["no approvers row covers %s, so nobody may approve it here" % entity])
+    snap = rt.Rights(conn, known_at=at)
+    proposers = {r[0] for r in conn.execute("SELECT DISTINCT source FROM current WHERE entity=? AND approval='proposed'",
+                                            (entity,))}
+    problems = []
+    if by in proposers:
+        problems.append("%s proposed %s and can't also approve it (four eyes)" % (by, entity))
+    if not snap.can(by, a["capability"], a["object"])["allowed"]:
+        problems.append("%s doesn't hold %s on %s" % (by, a["capability"], a["object"]))
+    if entity.startswith("acct:"):
+        problems += _lifecycle_problems(conn, entity, at)
+    if problems:
+        raise k.Refusal(problems)
+    return k.approve(conn, entity, by, decision_id, at)
+
+
+def _lifecycle_problems(conn, entity, at):
+    rows = conn.execute("SELECT value, approval FROM current WHERE entity=? AND attr='acct.status'", (entity,)).fetchall()
+    approved = [v for v, a in rows if a == "approved"]
+    proposed = [v for v, a in rows if a == "proposed"]
+    if not proposed:
+        return []
+    allowed = {(r["from_status"], r["to_status"]) for r in read_csv("lifecycle.csv")}
+    statuses = {r["to_status"] for r in read_csv("lifecycle.csv")} | {r["from_status"] for r in read_csv("lifecycle.csv")}
+    new = proposed[-1]
+    if new not in statuses:
+        return ["%s isn't a status in lifecycle.csv" % new]
+    if not approved:
+        return [] if new in ("invited", "active") else ["a new account starts invited or active, not %s" % new]
+    if (approved[-1], new) not in allowed:
+        return ["lifecycle.csv has no move from %s to %s" % (approved[-1], new)]
+    return []
+
+
+def change_status(conn, acct, to, by, at, batch=None):
+    """Propose an account's next status; approve() checks the move against lifecycle.csv."""
+    return propose(conn, batch or "status-%s-%s" % (acct[5:], at), [{"entity": acct, "attr": "acct.status", "value": to}],
+                   at, by)
+
+
+# ----------------------------------------------------------------- the snapshot
+class Accounts:
+    """Every accounts row the store believed at `known_at`. Only approved rows count for anything that grants."""
+
+    def __init__(self, conn, known_at=rt.EVER, on=None):
+        self.conn, self.known_at, self.on = conn, known_at, on
+        self.approved, self.proposed = {}, {}
+        for (e, a, v, appr, _o, _vf, _vt, _l) in k.believed(conn, known_at, valid_on=on):
+            if not e.startswith(PREFIXES) or appr == "rejected":
+                continue
+            (self.approved if appr == "approved" else self.proposed).setdefault(e, {})[a] = v
+
+    def accounts(self):
+        return {e: d for e, d in self.approved.items() if e.startswith("acct:")}
+
+    def account_of(self, principal):
+        for e, d in self.accounts().items():
+            if d.get("acct.principal") == principal:
+                return e
+        return None
+
+    def links(self, acct):
+        return [d for e, d in sorted(self.approved.items()) if e.startswith("link:") and d.get("acct.account") == acct]
+
+    def requests(self):
+        out = {}
+        for src in (self.approved, self.proposed):
+            for e, d in src.items():
+                if e.startswith("req:"):
+                    out.setdefault(e, {}).update(d)
+        return out
+
+
+# ----------------------------------------------------------------- sign in
+def sign_in(conn, issuer, subject, at, on=None):
+    """Map an identity provider's (issuer, subject) to a principal, or refuse with the reason. Every attempt, good or
+    bad, writes a receipt, so failed sign-ins are part of the audit."""
+    snap = Accounts(conn, known_at=at, on=on)
+    out = {"principal": None, "account": None, "refused": None}
+    methods = [(e, d) for e, d in sorted(snap.approved.items()) if e.startswith("signin:")
+               and d.get("acct.issuer") == issuer and d.get("acct.subject") == subject]
+    pending = [e for e, d in snap.proposed.items() if e.startswith("signin:")
+               and d.get("acct.issuer") == issuer and d.get("acct.subject") == subject]
+    if not methods:
+        out["refused"] = ("that sign-in is proposed and not yet approved" if pending
+                          else "no approved sign-in method matches that issuer and subject")
+    elif len({d.get("acct.account") for _, d in methods}) > 1:
+        out["refused"] = "that identity is tied to more than one account; a person must settle which"
+    else:
+        acct = methods[0][1].get("acct.account")
+        a = snap.accounts().get(acct)
+        if not a:
+            out["refused"] = "the account %s isn't approved" % acct
+        elif a.get("acct.status") != "active":
+            out["refused"] = "the account %s is %s" % (acct, a.get("acct.status") or "without a status")
+        elif not a.get("acct.principal"):
+            out["refused"] = "the account %s names no principal" % acct
+        else:
+            out.update(principal=a["acct.principal"], account=acct)
+    run = "signin:%s:%s" % (at, hashlib.sha256(json.dumps([issuer, subject]).encode()).hexdigest()[:10])
+    k._receipts(conn, run, [("sign in", "signin rows, acct rows", "", "approved method on an active account",
+                             "refused" if out["refused"] else "pass",
+                             out["refused"] or "%s as %s" % (out["account"], out["principal"]))])
+    conn.commit()
+    out["receipt"] = run
+    return out
+
+
+def read_signed_in(conn, issuer, subject, kind, obj, at, on=None):
+    """Sign in, then read through the rights module as that principal. A refused sign-in reads nothing."""
+    s = sign_in(conn, issuer, subject, at, on=on)
+    if s["refused"]:
+        return {"rows": [], "refused": s["refused"], "sign_in": s["receipt"]}
+    out = rt.read(conn, s["principal"], kind, obj, at, on=on)
+    out["sign_in"] = s["receipt"]
+    return out
+
+
+# ----------------------------------------------------------------- role admin (groups in the rights module)
+def add_member(conn, user, group, by, at, valid_from=None, valid_to=None):
+    eid = "edge:member-%s-%s" % (user.split(":", 1)[1], group.split(":", 1)[1])
+    rows = [{"entity": eid, "attr": a, "value": v, "valid_from": valid_from, "valid_to": valid_to}
+            for a, v in (("from", user), ("kind", "member_of"), ("to", group))]
+    propose(conn, "admin-add-%s-%s" % (eid[5:], at), rows, at, by)
+    return eid
+
+
+def end_member(conn, edge, by, at, last_day):
+    """Propose that a membership ends on `last_day`: the edge's rows come again with valid_to set. Until a second
+    person approves, the membership stands (an ending only takes access away, and only once approved)."""
+    cur = conn.execute("SELECT attr, value, valid_from FROM current WHERE entity=? AND approval='approved'",
+                       (edge,)).fetchall()
+    if not cur:
+        raise k.Refusal(["%s has no approved rows to end" % edge])
+    rows = [{"entity": edge, "attr": a, "value": v, "valid_from": vf, "valid_to": last_day} for a, v, vf in cur]
+    return propose(conn, "admin-end-%s-%s" % (edge[5:], at), rows, at, by)
+
+
+def role_admin(conn, at, on):
+    """The admin screen as rows: each group with its members, approved, waiting to be added or waiting to end."""
+    snap = rt.Rights(conn, known_at=at, on=on)
+    pending_end = {e for (e, a, v, appr, _o, _vf, vt, _l) in k.believed(conn, at)
+                   if e.startswith("edge:") and appr == "proposed" and vt}
+    groups = {}
+    for (e, d) in [(e, d) for e, d in snap.ents.items() if e.startswith("edge:")]:
+        if d.get("kind") != "member_of":
+            continue
+        state = "approved" if d["_approved"] else "waiting to be added"
+        if e in pending_end:
+            state = "waiting to end"
+        groups.setdefault(d.get("to"), []).append({"member": d.get("from"), "edge": e, "state": state})
+    return {g: sorted(m, key=lambda x: x["member"]) for g, m in sorted(groups.items())}
+
+
+# ----------------------------------------------------------------- what if
+def _require(snap, who, caps, obj):
+    if not any(snap.can(who, c, obj)["allowed"] for c in caps):
+        raise k.Refusal(["%s holds none of %s on %s" % (who, ", ".join(caps), obj)])
+
+
+def what_if(conn, asker, p, at, on, join=(), leave=(), kind="claim"):
+    """What p would gain and lose if they joined or left groups, before anyone proposes it. Nothing is written to the
+    store and no values are shown: only which rows, columns and capabilities change. Only someone who may audit or
+    set rights can ask."""
+    snap = rt.Rights(conn, known_at=at, on=on)
+    _require(snap, asker, ("audit_rights", "set_rights"), "rights")
+    for g in list(join) + list(leave):
+        if g not in snap.ents or snap.kind(g) != "group":
+            raise k.Refusal(["%s isn't a group in the rights rows" % g])
+
+    def picture(s):
+        rows = {e for e, d in s.visible(p, kind).items() if d["visible"]}
+        attrs = sorted({a for row in s.data.get(kind, {}).values() for a in row if not a.startswith("_")})
+        cols = {a: s.column(p, kind, a)["treatment"] for a in attrs}
+        pairs = sorted({(g.get("capability"), g.get("object")) for _, g in s._grant_items})
+        caps = {"%s on %s" % cp for cp in pairs if s.can(p, cp[0], cp[1])["allowed"]}
+        return rows, cols, caps, sorted(s.groups(p))
+
+    before = picture(snap)
+    after_snap = rt.Rights(conn, known_at=at, on=on)
+    after_snap.edges = [e for e in after_snap.edges
+                        if not (e.get("kind") == "member_of" and e.get("from") == p and e.get("to") in leave)]
+    after_snap.edges += [{"from": p, "kind": "member_of", "to": g, "_approved": True} for g in join]
+    after = picture(after_snap)
+    out = {"who": p, "join": list(join), "leave": list(leave),
+           "rows_gained": sorted(after[0] - before[0]), "rows_lost": sorted(before[0] - after[0]),
+           "columns_changed": {a: [before[1][a], after[1].get(a)] for a in before[1] if before[1][a] != after[1].get(a)},
+           "capabilities_gained": sorted(after[2] - before[2]), "capabilities_lost": sorted(before[2] - after[2]),
+           "groups_after": after[3], "written": False}
+    run = "whatif:%s:%s" % (at, hashlib.sha256(json.dumps([asker, p, list(join), list(leave)]).encode()).hexdigest()[:10])
+    k._receipts(conn, run, [("what if", "rights rows", "", "nothing written", "pass",
+                             "%s asked about %s: +%d/-%d rows" % (asker, p, len(out["rows_gained"]), len(out["rows_lost"])))])
+    conn.commit()
+    out["receipt"] = run
+    return out
+
+
+# ----------------------------------------------------------------- rights audit
+AUDIT_PREFIXES = ("edge:", "rule:", "col:", "grant:", "ent:", "setting:", "acct:", "signin:", "link:")
+
+
+def rights_audit(conn, asker, at, entity=None):
+    """Who changed which right: every version of every rights and accounts row, who proposed it, who decided, when,
+    and what it replaced; then every sign-in attempt. Only someone with audit_rights or set_rights can read it."""
+    snap = rt.Rights(conn, known_at=at)
+    _require(snap, asker, ("audit_rights", "set_rights"), "rights")
+    decided = {d: (by, when, choice) for d, by, when, choice in
+               conn.execute("SELECT decision_id, decided_by, decided_at, choice FROM decisions")}
+    q = ("SELECT stmt_id, entity, attr, value, approval, source, approved_by, learned_at, superseded_at, valid_from, valid_to"
+         " FROM store WHERE learned_at <= ? ORDER BY learned_at, stmt_id")
+    changes = []
+    last = {}
+    for (sid, e, a, v, appr, src, appr_by, learned, sup, vf, vt) in conn.execute(q, (at,)):
+        if not e.startswith(AUDIT_PREFIXES) or (entity and e != entity):
+            continue
+        key = (e, a)
+        row = {"when": learned, "entity": e, "attr": a, "value": v, "state": appr, "valid_to": vt,
+               "was": last.get(key), "proposed_by": src, "decided_by": None}
+        if appr in ("approved", "rejected") and appr_by in decided:
+            row["decided_by"] = decided[appr_by][0]
+        elif appr == "approved":
+            row["decided_by"] = appr_by   # approved by a policy at admission
+        changes.append(row)
+        if appr == "approved":
+            last[key] = v
+    signins = [{"run": r, "result": res, "detail": det} for r, res, det in
+               conn.execute("SELECT run_id, result, detail FROM receipts WHERE run_id GLOB 'signin:*' ORDER BY run_id")
+               if r.split(":", 1)[1] <= at + "~"]
+    return {"changes": changes, "sign_ins": signins}
+
+
+# ----------------------------------------------------------------- people's requests about their own data
+def ask(conn, req_id, subject_acct, kind, asked_by, at, target=None, value=None, why=None):
+    kinds = {r["kind"] for r in read_csv("request-kinds.csv")}
+    if kind not in kinds:
+        raise k.Refusal(["%s isn't a request kind in request-kinds.csv" % kind])
+    rows = [("req.subject", subject_acct), ("req.kind", kind), ("req.asked_by", asked_by), ("req.asked_on", _iso_date(at))]
+    rows += [(a, v) for a, v in (("req.target", target), ("req.value", value), ("req.why", why)) if v]
+    propose(conn, "ask-%s" % req_id[4:], [{"entity": req_id, "attr": a, "value": v} for a, v in rows], at, asked_by)
+    return req_id
+
+
+def due(conn, at, on):
+    """Open requests with their deadline from request-kinds.csv; overdue ones first."""
+    days = {r["kind"]: int(r["deadline_days"]) for r in read_csv("request-kinds.csv")}
+    import datetime as dt
+    out = []
+    for e, d in Accounts(conn, known_at=at).requests().items():
+        asked = dt.date.fromisoformat(d["req.asked_on"])
+        deadline = asked + dt.timedelta(days=days[d["req.kind"]])
+        out.append({"request": e, "kind": d["req.kind"], "due": deadline.isoformat(),
+                    "overdue": deadline < dt.date.fromisoformat(on)})
+    return sorted(out, key=lambda x: (not x["overdue"], x["due"]))
+
+
+# The tools step rows may name. A row can only call what is registered here: rows choose, code doesn't import.
+def verify_requester(ctx):
+    snap, req = ctx["rights"], ctx["req"]
+    acct = ctx["accounts"].accounts().get(req["req.subject"])
+    if not acct:
+        return False, "the subject %s isn't an approved account" % req["req.subject"]
+    ctx["subject_principal"] = acct.get("acct.principal")
+    asked_by = req["req.asked_by"]
+    if asked_by == ctx["subject_principal"] or snap.can(asked_by, "handle_requests", "requests")["allowed"]:
+        return True, "asked by %s for %s" % (asked_by, req["req.subject"])
+    return False, "%s is neither the person nor someone who may handle requests for them" % asked_by
+
+
+def gather_records(ctx):
+    snap, accts, req = ctx["rights"], ctx["accounts"], ctx["req"]
+    p = ctx.get("subject_principal")
+    login = (snap.ents.get(p) or {}).get("login")
+    links = [l for l in accts.links(req["req.subject"]) if l.get("acct.value") not in (None, "", ERASED)]
+    found = {}
+    for kind, rows in snap.data.items():
+        if kind in ("req", "acct", "signin", "link"):
+            continue
+        for ent, row in rows.items():
+            hit = [a for a, v in row.items() if not a.startswith("_") and v != ERASED
+                   and (any(a == l.get("acct.kind") and v == l.get("acct.value") for l in links) or v in (p, login))]
+            if hit:
+                found[ent] = {a: v for a, v in row.items() if not a.startswith("_")}
+    ctx["records"] = found
+    ctx["links"] = links
+    return True, "%d records through %d links" % (len(found), len(links))
+
+
+def mask_others(ctx):
+    snap = ctx["rights"]
+    me = {ctx.get("subject_principal"), (snap.ents.get(ctx.get("subject_principal")) or {}).get("login")}
+    others = set()
+    for e, d in snap.ents.items():
+        if snap.kind(e) in ("user", "agent", "service"):
+            others |= {e, d.get("login")}
+    others -= me | {None}
+    shown, masked = {}, 0
+    for ent, row in ctx["records"].items():
+        shown[ent] = {}
+        for a, v in row.items():
+            if v in others:
+                shown[ent][a] = "[another person]"
+                masked += 1
+            else:
+                shown[ent][a] = v
+    ctx["shown"] = shown
+    return True, "%d values naming other people masked" % masked
+
+
+def who_could_see(ctx):
+    snap = ctx["rights"]
+    ctx["viewers"] = {ent: sorted(snap.who_can_see(ent.split(":")[0], ent)) for ent in ctx["records"]}
+    return True, "viewers listed for %d records" % len(ctx["viewers"])
+
+
+def _origins(conn, ents, at):
+    out = {}
+    for (e, a, v, appr, origin, vf, vt, learned) in k.believed(conn, at):
+        if e in ents:
+            out.setdefault(e, {})[a] = {"approval": appr, "origin": origin, "learned_at": learned,
+                                        "valid_from": vf, "valid_to": vt}
+    return out
+
+
+def write_files(ctx):
+    rows = [{"entity": e, "attr": a, "value": v} for e, r in sorted(ctx["shown"].items()) for a, v in sorted(r.items())]
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=["entity", "attr", "value"], lineterminator="\n")
+    w.writeheader()
+    w.writerows(rows)
+    files = {"records.csv": buf.getvalue(), "records.json": json.dumps(rows, indent=1, sort_keys=True) + "\n"}
+    out_dir = ctx.get("out_dir")
+    digests = {}
+    for name, text in files.items():
+        digests[name] = hashlib.sha256(text.encode()).hexdigest()
+        if out_dir:
+            os.makedirs(out_dir, exist_ok=True)
+            with open(os.path.join(out_dir, name), "w", encoding="utf-8", newline="") as f:
+                f.write(text)
+            with open(os.path.join(out_dir, name), encoding="utf-8", newline="") as f:
+                if hashlib.sha256(f.read().encode()).hexdigest() != digests[name]:
+                    return False, "%s didn't read back to its digest" % name
+    back = list(csv.DictReader(io.StringIO(files["records.csv"])))
+    if back != rows or json.loads(files["records.json"]) != rows:
+        return False, "the files don't read back to the same rows"
+    ctx["files"], ctx["digests"] = files, digests
+    return True, " ".join("%s=%s" % (n, d[:12]) for n, d in sorted(digests.items()))
+
+
+def deliver(ctx):
+    ctx["answer"] = {"request": ctx["req_id"], "records": ctx.get("shown"), "viewers": ctx.get("viewers"),
+                     "origins": _origins(ctx["conn"], set(ctx.get("records") or {}), ctx["at"]),
+                     "digests": ctx.get("digests")}
+    return True, "answer ready for %s" % ctx["req"]["req.subject"]
+
+
+def check_target(ctx):
+    target = ctx["req"].get("req.target") or ""
+    cut = target.find(".", target.find(":")) if ":" in target else -1
+    ent, attr = (target[:cut], target[cut + 1:]) if cut > 0 else ("", "")
+    if ent not in ctx["records"] or attr not in ctx["records"][ent]:
+        return False, "%s isn't one of this person's records" % (target or "(no target)")
+    ctx["target"] = (ent, attr)
+    return True, "%s.%s is theirs" % (ent, attr)
+
+
+def propose_correction(ctx):
+    ent, attr = ctx["target"]
+    value = ctx["req"].get("req.value")
+    if value is None:
+        return False, "the request names no corrected value"
+    conn = ctx["conn"]
+    rt._stage_admit(conn, "correct-%s" % ctx["req_id"][4:], [{"entity": ent, "attr": attr, "value": value}], ctx["at"],
+                    ctx["req"]["req.asked_by"], rt.STRICT)
+    st = conn.execute("SELECT approval FROM current WHERE entity=? AND attr=? ORDER BY stmt_id", (ent, attr)).fetchall()
+    if ("approved",) not in st or ("proposed",) not in st:
+        return False, "the correction didn't land as a proposal beside the original"
+    return True, "%s.%s proposed as %r beside the original" % (ent, attr, value)
+
+
+def decide_correction(ctx, by, approve_it, decision_id):
+    """The person step for a correction: a data owner other than the requester approves or rejects it."""
+    ent, attr = ctx["target"]
+    if by in (ctx["req"]["req.asked_by"], ctx.get("subject_principal")):
+        raise k.Refusal(["%s asked for this correction and can't also decide it" % by])
+    (k.approve if approve_it else k.reject)(ctx["conn"], ent, by, decision_id, ctx["at"], attr=attr)
+    return True, "%s %s the correction" % (by, "approved" if approve_it else "rejected")
+
+
+def check_retention(ctx):
+    keep = {r["attr"]: r for r in read_csv("retention.csv")}
+    ctx["retained"] = {(e, a): keep[a] for e, r in ctx["records"].items() for a in r if a in keep}
+    ctx["to_erase"] = sorted((e, a) for e, r in ctx["records"].items() for a in r if (e, a) not in ctx["retained"])
+    for (e, a), why in sorted(ctx["retained"].items()):
+        k._receipts(ctx["conn"], "retain:%s:%s.%s" % (ctx["req_id"], e, a),
+                    [("retain", "retention.csv", "", "kept by a retention row", "held", "%s: %s" % (why["law"], why["why"]))])
+    return True, "%d values to erase, %d kept by retention rows" % (len(ctx["to_erase"]), len(ctx["retained"]))
+
+
+def approve_erase(ctx, by, approve_it, decision_id):
+    """The person step for forget: someone holding erase_data, who didn't ask, approves. A no ends the request."""
+    snap = rt.Rights(ctx["conn"], known_at=ctx["at"])
+    if by in (ctx["req"]["req.asked_by"], ctx.get("subject_principal")):
+        raise k.Refusal(["%s asked for this erase and can't also approve it" % by])
+    if not snap.can(by, "erase_data", "requests")["allowed"]:
+        raise k.Refusal(["%s doesn't hold erase_data" % by])
+    k.decide(ctx["conn"], decision_id, ctx["req_id"], "approve" if approve_it else "reject",
+             "erase %s by %s" % ("approved" if approve_it else "refused", by), by, ctx["at"])
+    ctx["erase_decision"] = decision_id if approve_it else None
+    return approve_it, "%s %s the erase" % (by, "approved" if approve_it else "refused")
+
+
+def erase(ctx):
+    """Overwrite each value in every version (store, intake, holds, outcomes), and the subject links. This is the one
+    place values are changed in place: a law beats our never-overwrite rule, and the decision row says who allowed it."""
+    if not ctx.get("erase_decision"):
+        return False, "no approved erase decision"
+    conn, n = ctx["conn"], 0
+    targets = list(ctx["to_erase"]) + [(e, "acct.value") for e, d in ctx["accounts"].approved.items()
+                                       if e.startswith("link:") and d.get("acct.account") == ctx["req"]["req.subject"]]
+    with k._writer(conn):
+        for (e, a) in targets:
+            for table in ("store", "intake", "holds", "outcomes"):
+                n += conn.execute("UPDATE %s SET value=? WHERE entity=? AND attr=? AND IFNULL(value,'')<>?" % table,
+                                  (ERASED, e, a, ERASED)).rowcount
+    left = [t for t in ("store", "intake", "holds", "outcomes")
+            for (e, a) in ctx["to_erase"] if conn.execute("SELECT 1 FROM %s WHERE entity=? AND attr=? AND IFNULL(value,'')<>?"
+                                                         % t, (e, a, ERASED)).fetchone()]
+    if left:
+        return False, "values survived in %s" % ", ".join(sorted(set(left)))
+    ctx["erased"] = targets
+    return True, "%d stored values erased across %d attributes (decision %s)" % (n, len(targets), ctx["erase_decision"])
+
+
+def list_copies(ctx):
+    ctx["copies"] = read_csv("copies.csv")
+    return True, "%d outside copies to chase" % len(ctx["copies"])
+
+
+TOOLS = {"accounts:" + f.__name__: f for f in (verify_requester, gather_records, mask_others, who_could_see, write_files,
+                                               deliver, check_target, propose_correction, check_retention, erase,
+                                               list_copies)}
+PERSON_STEPS = {("correct", "decide"): decide_correction, ("forget", "approve"): approve_erase}
+
+
+def handle(conn, req_id, by, at, on=None, out_dir=None, handoffs=None):
+    """Run a request's steps from rows/steps.csv as `by`, who must hold handle_requests. Returns the run state: done,
+    waiting on a person step (finish it with resume_request) or failed at a named step."""
+    import steps as st
+    snap = rt.Rights(conn, known_at=at, on=on)
+    _require(snap, by, ("handle_requests",), "requests")
+    accts = Accounts(conn, known_at=at, on=on)
+    req = accts.requests().get(req_id)
+    if not req:
+        raise k.Refusal(["no request %s" % req_id])
+    ctx = {"conn": conn, "req_id": req_id, "req": req, "at": at, "on": on, "rights": snap, "accounts": accts,
+           "out_dir": out_dir, "handler": by}
+    state = {"steps": st.plan(req["req.kind"], ROWS, handoffs), "ctx": ctx, "next": 0}
+    return st.run(state, TOOLS, _receipt(conn, req_id))
+
+
+def resume_request(conn, state, by, **decision):
+    import steps as st
+    s = state["steps"][state["next"]]
+    fn = PERSON_STEPS.get((state["ctx"]["req"]["req.kind"], s["step"]))
+    if fn:
+        decision["by"] = by
+    else:
+        decision.setdefault("detail", "done by %s" % by)
+    return st.resume(state, TOOLS, _receipt(conn, state["ctx"]["req_id"]), fn, **decision)
+
+
+def _receipt(conn, req_id):
+    def write(step, result, detail):
+        k._receipts(conn, "request:%s:%s" % (req_id, step["step"]),
+                    [(step["step"], step["tool"] or "a person", "", step["check"], result, "%s (%s)" % (detail, step["done_by"]))])
+        conn.commit()
+    return write
+
+
+# ----------------------------------------------------------------- the demo world
+def demo(conn=None):
+    """The rights demo, then accounts: Pat proposes the grants and Sam approves; Sam proposes accounts, Carol approves."""
+    conn = rt.demo(conn)
+    install(conn, "2026-12-02T09:00Z")
+    rt.propose_and_approve(conn, "accounts-grants", read_csv("demo-grants.csv"), "2026-12-02T09:05Z", "user:pat",
+                           "user:sam", "2026-12-02T09:10Z")
+    propose(conn, "demo-accounts", read_csv("demo-accounts.csv"), "2026-12-02T09:15Z", "user:sam")
+    for i, ent in enumerate(sorted({r["entity"] for r in read_csv("demo-accounts.csv")})):
+        approve(conn, ent, "user:carol", "demo-accounts:%d" % i, "2026-12-02T09:20Z")
+    change_status(conn, "acct:frank", "suspended", "user:sam", "2026-12-05T10:00Z")   # the contract paused
+    approve(conn, "acct:frank", "user:carol", "demo-suspend-frank", "2026-12-05T10:05Z")
+    return conn
+
+
+if __name__ == "__main__":
+    c = demo()
+    at, on = "2026-12-12T06:00Z", "2026-12-12"
+    for iss, sub in (("https://login.heronwood.example", "8f3a-alice"), ("urn:contractor-idp.example", "frank@contractor.example"),
+                     ("https://login.heronwood.example", "nobody")):
+        s = sign_in(c, iss, sub, at, on=on)
+        print("sign in %-28s %s" % (sub, s["refused"] or "as " + s["principal"]))
+    w = what_if(c, "user:dana", "user:bob", at, on, join=["grp:east-analysts"])
+    print("what if bob joined East analysts: +%d rows, capabilities +%s" % (len(w["rows_gained"]), w["capabilities_gained"]))

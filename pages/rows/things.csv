@@ -72,3 +72,7 @@ pruned,Pruned forks,modules/pruned/README.md,"What every layer we lean on closed
 deadends,Dead-ends,modules/deadends/README.md,"Every way a branch stopped, as rows, and what agreement across model families says: really dead, a confirmed gap, or one model's quirk worth reopening"
 engines,The engine room,semantic-layer/ux/engines/README.md,"Studio and the BI plugins detect WebAssembly and the GPU, default to the best engine, check it against the original and fall back with a reason"
 mistakes,The mistake catalogue,modules/mistakes/README.md,"Every kind of mistake we have made, planted, fenced or been dared into, filed from the stores that already keep them: where each was caught and by which model family, and a dare board for anyone who thinks they can trip us into a new one"
+accounts,"Accounts and people's rights",modules/accounts/README.md,"Sign-in through your identity provider, role admin, a rights audit, what-if, and see, export, correct and forget requests as step rows"
+enterprise-ledger,The Enterprise proof ledger,modules/enterprise/README.md,"Every Enterprise claim as a row with its result, reference, machine, evidence and ruling"
+complete-layer,The complete semantic layer,spec/complete-layer/README.md,"A star, data marts and key-set filters in one layer, with no fan or chasm traps and the whole middle explorable"
+gearwell,Gearwell robot health plan,data/examples/gearwell/README.md,"An invented Medicaid plan's sixty monthly drops of 24 feeds, with planted busters and an answer key"

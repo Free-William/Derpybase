@@ -1,0 +1,72 @@
+case,input,expected,field,kind
+split,"[{""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": 2, ""B"": 7}",,
+split,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 2}]","{""A"": 2, ""B"": 7}",,
+retry,"[{""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": 2, ""B"": 7}",,
+retry,"[{""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 2}]","{""A"": 2, ""B"": 7}",,
+retry,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""A"", ""rev"": 1, ""units"": 2}]","{""A"": 2, ""B"": 7}",,
+correct,"[{""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""A"", ""rev"": 2, ""units"": 3}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": 3, ""B"": 7}",,
+correct,"[{""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": 3}]","{""A"": 3, ""B"": 7}",,
+correct,"[{""id"": ""A"", ""rev"": 2, ""units"": 3}, {""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": 3, ""B"": 7}",,
+correct,"[{""id"": ""A"", ""rev"": 2, ""units"": 3}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 5}]","{""A"": 3, ""B"": 7}",,
+correct,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""A"", ""rev"": 2, ""units"": 3}]","{""A"": 3, ""B"": 7}",,
+correct,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": 3}, {""id"": ""A"", ""rev"": 1, ""units"": 5}]","{""A"": 3, ""B"": 7}",,
+mixed_units,"[{""id"": ""A"", ""rev"": 2, ""units"": ""3""}, {""id"": ""A"", ""rev"": 2, ""units"": 3}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": ""hold"", ""B"": 7}",units,cannot judge
+mixed_units,"[{""id"": ""A"", ""rev"": 2, ""units"": ""3""}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": 3}]","{""A"": ""hold"", ""B"": 7}",units,cannot judge
+mixed_units,"[{""id"": ""A"", ""rev"": 2, ""units"": 3}, {""id"": ""A"", ""rev"": 2, ""units"": ""3""}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": ""hold"", ""B"": 7}",units,cannot judge
+mixed_units,"[{""id"": ""A"", ""rev"": 2, ""units"": 3}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": ""3""}]","{""A"": ""hold"", ""B"": 7}",units,cannot judge
+mixed_units,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": ""3""}, {""id"": ""A"", ""rev"": 2, ""units"": 3}]","{""A"": ""hold"", ""B"": 7}",units,cannot judge
+mixed_units,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": 3}, {""id"": ""A"", ""rev"": 2, ""units"": ""3""}]","{""A"": ""hold"", ""B"": 7}",units,cannot judge
+void,"[{""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""A"", ""rev"": 2, ""units"": 0}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": 0, ""B"": 7}",,
+void,"[{""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": 0}]","{""A"": 0, ""B"": 7}",,
+void,"[{""id"": ""A"", ""rev"": 2, ""units"": 0}, {""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": 0, ""B"": 7}",,
+void,"[{""id"": ""A"", ""rev"": 2, ""units"": 0}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 5}]","{""A"": 0, ""B"": 7}",,
+void,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""A"", ""rev"": 2, ""units"": 0}]","{""A"": 0, ""B"": 7}",,
+void,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": 0}, {""id"": ""A"", ""rev"": 1, ""units"": 5}]","{""A"": 0, ""B"": 7}",,
+tie,"[{""id"": ""A"", ""rev"": 2, ""units"": 3}, {""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": ""conflict"", ""B"": 7}",,
+tie,"[{""id"": ""A"", ""rev"": 2, ""units"": 3}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": 4}]","{""A"": ""conflict"", ""B"": 7}",,
+tie,"[{""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""A"", ""rev"": 2, ""units"": 3}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": ""conflict"", ""B"": 7}",,
+tie,"[{""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": 3}]","{""A"": ""conflict"", ""B"": 7}",,
+tie,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": 3}, {""id"": ""A"", ""rev"": 2, ""units"": 4}]","{""A"": ""conflict"", ""B"": 7}",,
+tie,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""A"", ""rev"": 2, ""units"": 3}]","{""A"": ""conflict"", ""B"": 7}",,
+superseded,"[{""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""A"", ""rev"": 1, ""units"": 3}, {""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""A"", ""rev"": 1, ""units"": 3}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": 4}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""A"", ""rev"": 1, ""units"": 3}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 3}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 3}, {""id"": ""A"", ""rev"": 2, ""units"": 4}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""A"", ""rev"": 1, ""units"": 3}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""A"", ""rev"": 1, ""units"": 3}, {""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""A"", ""rev"": 1, ""units"": 3}, {""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": 4}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""A"", ""rev"": 1, ""units"": 3}, {""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""A"", ""rev"": 1, ""units"": 3}, {""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 2}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""A"", ""rev"": 1, ""units"": 3}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""A"", ""rev"": 2, ""units"": 4}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""A"", ""rev"": 1, ""units"": 3}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""A"", ""rev"": 1, ""units"": 2}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""A"", ""rev"": 1, ""units"": 3}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 3}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""A"", ""rev"": 1, ""units"": 3}, {""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""A"", ""rev"": 1, ""units"": 3}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 2}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""A"", ""rev"": 1, ""units"": 3}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 3}, {""id"": ""A"", ""rev"": 1, ""units"": 2}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""A"", ""rev"": 1, ""units"": 3}, {""id"": ""A"", ""rev"": 2, ""units"": 4}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""A"", ""rev"": 1, ""units"": 3}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 3}, {""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""A"", ""rev"": 2, ""units"": 4}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 3}, {""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""A"", ""rev"": 1, ""units"": 2}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""A"", ""rev"": 1, ""units"": 2}, {""id"": ""A"", ""rev"": 1, ""units"": 3}]","{""A"": 4, ""B"": 7}",,
+superseded,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": 4}, {""id"": ""A"", ""rev"": 1, ""units"": 3}, {""id"": ""A"", ""rev"": 1, ""units"": 2}]","{""A"": 4, ""B"": 7}",,
+bad_units,"[{""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""A"", ""rev"": 2, ""units"": ""3""}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": ""hold"", ""B"": 7}",units,cannot judge
+bad_units,"[{""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": ""3""}]","{""A"": ""hold"", ""B"": 7}",units,cannot judge
+bad_units,"[{""id"": ""A"", ""rev"": 2, ""units"": ""3""}, {""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": ""hold"", ""B"": 7}",units,cannot judge
+bad_units,"[{""id"": ""A"", ""rev"": 2, ""units"": ""3""}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 5}]","{""A"": ""hold"", ""B"": 7}",units,cannot judge
+bad_units,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""A"", ""rev"": 2, ""units"": ""3""}]","{""A"": ""hold"", ""B"": 7}",units,cannot judge
+bad_units,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 2, ""units"": ""3""}, {""id"": ""A"", ""rev"": 1, ""units"": 5}]","{""A"": ""hold"", ""B"": 7}",units,cannot judge
+bad_rev,"[{""id"": ""A"", ""rev"": ""2"", ""units"": 3}, {""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": ""hold"", ""B"": 7}",rev,cannot judge
+bad_rev,"[{""id"": ""A"", ""rev"": ""2"", ""units"": 3}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 5}]","{""A"": ""hold"", ""B"": 7}",rev,cannot judge
+bad_rev,"[{""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""A"", ""rev"": ""2"", ""units"": 3}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": ""hold"", ""B"": 7}",rev,cannot judge
+bad_rev,"[{""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": ""2"", ""units"": 3}]","{""A"": ""hold"", ""B"": 7}",rev,cannot judge
+bad_rev,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": ""2"", ""units"": 3}, {""id"": ""A"", ""rev"": 1, ""units"": 5}]","{""A"": ""hold"", ""B"": 7}",rev,cannot judge
+bad_rev,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""A"", ""rev"": ""2"", ""units"": 3}]","{""A"": ""hold"", ""B"": 7}",rev,cannot judge
+missing_rev,"[{""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""A"", ""units"": 3}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": ""hold"", ""B"": 7}",rev,missing
+missing_rev,"[{""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""units"": 3}]","{""A"": ""hold"", ""B"": 7}",rev,missing
+missing_rev,"[{""id"": ""A"", ""units"": 3}, {""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""B"", ""rev"": 1, ""units"": 7}]","{""A"": ""hold"", ""B"": 7}",rev,missing
+missing_rev,"[{""id"": ""A"", ""units"": 3}, {""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 5}]","{""A"": ""hold"", ""B"": 7}",rev,missing
+missing_rev,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""rev"": 1, ""units"": 5}, {""id"": ""A"", ""units"": 3}]","{""A"": ""hold"", ""B"": 7}",rev,missing
+missing_rev,"[{""id"": ""B"", ""rev"": 1, ""units"": 7}, {""id"": ""A"", ""units"": 3}, {""id"": ""A"", ""rev"": 1, ""units"": 5}]","{""A"": ""hold"", ""B"": 7}",rev,missing

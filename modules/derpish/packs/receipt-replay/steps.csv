@@ -1,0 +1,21 @@
+program,scope,step,name,word,args
+receipt key,tables/replay,1,answer,field,"rows|""id"""
+receipt rev,tables/replay,1,answer,whole number field,"rows|""rev"""
+receipt units,tables/replay,1,answer,whole number field,"rows|""units"""
+at newest,tables/replay,1,revision,receipt rev,rows
+at newest,tables/replay,2,answer,is,revision|newest
+resolve receipt,tables/replay,1,versions,each,rows|receipt rev
+resolve receipt,tables/replay,2,newest,largest of,versions
+resolve receipt,tables/replay,3,current,keep,rows|at newest
+resolve receipt,tables/replay,4,amounts,each,current|receipt units
+resolve receipt,tables/replay,5,choices,count different,amounts
+resolve receipt,tables/replay,6,agreed,is,choices|1
+resolve receipt,tables/replay,7,value,first of,amounts
+resolve receipt,tables/replay,8,decision,either,"agreed|value|""conflict"""
+resolve receipt,tables/replay,9,peak,largest of,amounts
+resolve receipt,tables/replay,10,readable,is,peak|peak
+resolve receipt,tables/replay,11,checked,either,readable|decision|peak
+resolve receipt,tables/replay,12,known,is,newest|newest
+resolve receipt,tables/replay,13,answer,either,known|checked|newest
+receipt report,tables/replay,1,piles,group,rows|receipt key
+receipt report,tables/replay,2,answer,each pile,piles|resolve receipt

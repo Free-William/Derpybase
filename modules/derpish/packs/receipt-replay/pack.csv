@@ -1,0 +1,6 @@
+key,value
+name,receipt-replay
+scope,tables/replay
+version,1
+needs,tables
+says,Resolve revisions for stable receipt IDs within one order.

@@ -176,7 +176,7 @@ class Render:
         else:
             npmt = ""
         msp = ""
-        if r.random() < float(self.bust["B45"]["rate"]) and adj == "0":
+        if not c.get("reality") and r.random() < float(self.bust["B45"]["rate"]) and adj == "0":
             msp = r.choice(["A", "D", "E"])
             paid *= 0.35
             self.plant("B45", "CCLF1", dm, cid, "Medicare secondary payer code %s" % msp)
@@ -185,7 +185,7 @@ class Render:
         if rev_strip and drg:
             drg = drg.lstrip("0")
         frm, thru = c["from"], c["thru"]
-        if adj == "0" and r.random() < float(self.bust["B25"]["rate"]):
+        if adj == "0" and not c.get("reality") and r.random() < float(self.bust["B25"]["rate"]):
             frm, thru = thru, frm
             self.plant("B25", "CCLF1", dm, cid, "through date before from date")
         dx = [self.dx_out(sim_code, dm) for sim_code in [x.replace(".", "") for x in c["dx"]]]
@@ -239,6 +239,12 @@ class Render:
                                    "clm_prcdr_prfrm_dt": iso(c["from"] + dt.timedelta(days=1)),
                                    "bene_eqtbl_bic_hicn_num": "", "prvdr_oscar_num": ccn, "clm_from_dt": iso(frm),
                                    "clm_thru_dt": iso(thru), "dgns_prcdr_icd_ind": "0"})
+        for i, code in enumerate(c.get("px", []), 1):       # planted reality claims (B50-B54) carry their procedures
+            self.put(dm, "CCLF3", {"cur_clm_uniq_id": cid, "bene_mbi_id": mbi, "bene_hic_num": "",
+                                   "clm_type_cd": ctype, "clm_val_sqnc_num": str(i), "clm_prcdr_cd": code,
+                                   "clm_prcdr_prfrm_dt": iso(c["from"] + dt.timedelta(days=min(1, c.get("days", 1)))),
+                                   "bene_eqtbl_bic_hicn_num": "", "prvdr_oscar_num": ccn, "clm_from_dt": iso(frm),
+                                   "clm_thru_dt": iso(thru), "dgns_prcdr_icd_ind": "0"})
 
     def part_b(self, c, m, cid, cntl, adj, when, factor, dm):
         r = self.rng
@@ -252,7 +258,7 @@ class Render:
         allowed = c["allowed"] * factor
         frm, thru = c["from"], c["thru"]
         dnl = "1"
-        if adj == "0":
+        if adj == "0" and not c.get("reality"):
             x = r.random()
             if x < float(self.bust["B26"]["rate"]):
                 paid = -abs(paid) if paid else -12.34
@@ -1219,6 +1225,34 @@ class Render:
         self.plant("B34", "MCD_ROSTER", None, "*", "%d members born on 29 February" % sum(
             1 for m in w.members if self.kept(m["mid"]) and (m["dob"].month, m["dob"].day) == (2, 29)))
 
+    def reality_claims(self):
+        """The reality busters (B50-B54, reality_plant.py): one clean original version per claim, rendered last with
+        their own random stream and control numbers after everyone else's, so no other row of any feed changes."""
+        saved = self.rng
+        self.rng = random.Random(int(self.w.s["seed"]) * 7 + 13)
+        n = 0
+        for c in getattr(self.w, "reality", []):
+            if not self.kept(c["mid"]):
+                continue
+            m = self.mem[c["mid"]]
+            part = "B" if c["type"] == "PB" else "A"
+            when = c["thru"] + dt.timedelta(days=self.rng.randint(14, 50))
+            dm = self.load_dm(when)
+            cid = self.control()
+            self.cver.append({"claim_id": c["cid"], "member_id": c["mid"], "version": 0, "cur_clm_uniq_id": cid,
+                              "clm_org_cntl_num": cid, "adjustment_type": "0", "load_date": iso(when),
+                              "delivery_month": sim.ym_str(dm) if dm <= self.last_dm else "not delivered by the end",
+                              "paid_factor": 1.0})
+            if dm > self.last_dm:
+                continue
+            (self.part_a if part == "A" else self.part_b)(c, m, cid, cid, "0", when, 1.0, dm)
+            c["_first_cntl"] = cid
+            self.plant(c["reality"], "CCLF1" if part == "A" else "CCLF5", dm, cid,
+                       "planted reality claim %s for %s (%s)" % (c["cid"], c["mid"], ", ".join(c.get("px") or c["dx"][:1])))
+            n += 1
+        self.rng = saved
+        return n
+
     # ------------------------------------------------------------ write
     def run(self):
         self.choose_quirks()
@@ -1246,6 +1280,7 @@ class Render:
         self.log("  rendering immunization registry and chart review")
         self.immuniz()
         self.chart_review()
+        self.reality_claims()
         self.stay_ledger()
         return self.write()
 

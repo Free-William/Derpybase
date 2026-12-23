@@ -1,0 +1,17 @@
+dataset,field,kind,label,unit,about,source_field,agg
+gw-reality-flags,year,time,Year flagged,,the year of the later record,r_flag.day,
+gw-reality-flags,rule_label,dimension,Check,,"what contradiction the check looks for (reality/rows/rules.csv)",r_rule.label,
+gw-reality-flags,kind,dimension,Impossible or a question,,"impossible: can't both be true; question: a person decides",r_flag.kind,
+gw-reality-flags,planted,dimension,Planted on purpose,,"planted (B50-B54) or already in the data",answer_key/reality_planted.csv,
+gw-reality-flags,status,dimension,Status,,"open, evidence changed or answered",r_flag.status,
+gw-reality-flags,b_src,dimension,Later record's feed,,"A hospital (CCLF1), B doctors (CCLF5), M Medicaid claims",c_claim.src,
+gw-reality-flags,member,label,Robot,,the robot's Medicaid id,r_flag.member,
+gw-reality-flags,flag,label,Flag,,"the flag's id: the check plus a hash of the robot and both records",r_flag.flag,
+gw-reality-flags,detail,label,What it says,,the flag in plain words,r_flag.detail,
+gw-reality-flags,paid_on_later,measure,Paid on the later record,USD,what the later record paid (what would leave cost if it were the mistake),c_claim.paid,sum
+gw-reality-flags,rows,measure,Flags,flags,how many flags each line sums up,(count),sum
+gw-claims-flagged,month,time,Month of service,,month the service started,c_claim.from_dt,
+gw-claims-flagged,src,dimension,Feed,,"A hospital (CCLF1), B doctors (CCLF5), D equipment (CCLF6), M Medicaid claims",c_claim.src,
+gw-claims-flagged,flagged,dimension,Flagged,,"yes when the claim is either record of a reality flag",r_flag.a_chain|b_chain,
+gw-claims-flagged,claims,measure,Claims,claims,current claim chains,c_claim.chain,sum
+gw-claims-flagged,paid,measure,Paid,USD,paid on the current version,c_claim.paid,sum

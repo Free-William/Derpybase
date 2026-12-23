@@ -1,0 +1,18 @@
+part,parent,label,sex_expected,about
+body,,the whole robot,,the root every other part hangs from
+l_arm,body,left arm,,
+l_forearm,l_arm,left arm below the elbow,,
+l_hand,l_forearm,left hand and wrist,,
+r_arm,body,right arm,,
+r_forearm,r_arm,right arm below the elbow,,
+r_hand,r_forearm,right hand and wrist,,
+l_leg,body,left leg,,
+l_lowerleg,l_leg,left leg below the knee,,
+l_foot,l_lowerleg,left foot,,
+r_leg,body,right leg,,
+r_lowerleg,r_leg,right leg below the knee,,
+r_foot,r_lowerleg,right foot,,
+appendix,body,appendix,,
+gallbladder,body,gallbladder,,
+uterus,body,uterus,2,"usually present when recorded sex is female (2); a question, never a verdict"
+prostate,body,prostate,1,"usually present when recorded sex is male (1); a question, never a verdict"

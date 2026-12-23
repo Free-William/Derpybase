@@ -1,0 +1,3 @@
+system,prefix,min_years,max_years,kind,label,source
+dx,Z38,0,0,impossible,"liveborn infant (the birth record itself)","ICD-10-CM Z38: assigned only on the newborn's birth record"
+dx,P,0,0,question,perinatal condition,"ICD-10-CM chapter 16 (P00-P96): usually newborns, but the guidelines allow it for life when the condition began around birth, so an adult with one is a question"

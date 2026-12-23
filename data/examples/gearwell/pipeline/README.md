@@ -28,6 +28,7 @@ Each stage is a row in [stages.csv](stages.csv). What it does is rows too: the c
 | admit | [attrs.csv](attrs.csv) | the drop's changed members and claims go through the DERPYBase kernel gate, learned at the drop's date. A retro change archives the old value, so what we believed before can still be read |
 | analytic | | cost by member and month, stays (interim bills and transfers merged), ED visits that didn't become admissions |
 | risk | | CMS-HCC V24/V28 blended score for each member-year whose diagnoses changed, once CMS has sent the member's status, beside the score CMS reported |
+| reality | [reality/rows](reality/README.md) | after the last drop: checks for records that are fine alone and impossible together (a part used after it was taken away, care after death, an office visit inside a hospital stay). Flags sit beside the data in `r_flag`, never change it, and keep their id across runs; [reality/](reality/README.md) traces each to its file and line and exports everything |
 | layer | [witness.csv](witness.csv) | the dictionary (at the start); the witnesses against the answer key (at the end) |
 
 ## Timings

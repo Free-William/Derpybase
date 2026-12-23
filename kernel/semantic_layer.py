@@ -693,21 +693,62 @@ def _percentile_val(values, pct):
     return round(float(nums[lo] + frac * (nums[hi] - nums[lo])), 4)
 
 
+def _parse_decimal(val):
+    """Parse one finite numeric observation as exact Decimal, immune to ambient Decimal precision."""
+    from decimal import Decimal, InvalidOperation
+    d = val if isinstance(val, Decimal) else Decimal(str(val))
+    if not d.is_finite():
+        raise InvalidOperation("non-finite numeric value %r" % (val,))
+    return d
+
+
+def _decimal_add(a, b):
+    """Exact Decimal addition, immune to ambient caller Decimal precision."""
+    from decimal import localcontext
+    a, b = _parse_decimal(a), _parse_decimal(b)
+    with localcontext() as ctx:
+        ctx.prec = max(a.adjusted(), b.adjusted()) - min(a.as_tuple().exponent, b.as_tuple().exponent) + 2
+        return a + b
+
+
 def _exact_number(val):
-    """Preserve exact integers (matching SQLite NUMERIC) and avoid float precision loss on large integers."""
-    from decimal import Decimal
-    if val == val.to_integral_value():
-        return int(val)
-    num = float(val)
-    return num if Decimal(str(num)) == val else val
+    """Convert a finite Decimal to one JSON-ready numeric type: exact int for integral values (including > 2^53), float otherwise."""
+    import math
+    from decimal import InvalidOperation
+    d = _parse_decimal(val)
+    if d == d.to_integral_value():
+        return int(d)
+    num = float(d)
+    if not math.isfinite(num):
+        raise InvalidOperation("non-finite float output %r" % (d,))
+    return num
+
+
+def _exact_avg_from_total(total, count):
+    """Convert an exact Decimal sum and positive count to a JSON-ready float with no intermediate rounding or float drift."""
+    import math
+    from decimal import Decimal, InvalidOperation, localcontext
+    from fractions import Fraction
+    if not count:
+        return None
+    if total == 0:
+        return 0.0
+    exp = total.as_tuple().exponent
+    if abs(total.adjusted()) <= 400 and abs(exp) <= 400:
+        num = float(Fraction(total) / count)
+    else:
+        with localcontext() as ctx:
+            ctx.prec = max(60, len(total.as_tuple().digits) + 20)
+            num = float(total / Decimal(count))
+    if not math.isfinite(num):
+        raise InvalidOperation("non-finite avg output %r / %d" % (total, count))
+    return num
 
 
 def _to_cents(val):
     """Round one numeric observation to integer cents (half away from zero), immune to ambient Decimal precision."""
-    from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
-    d = Decimal(str(val))
-    if not d.is_finite():
-        raise InvalidOperation("non-finite numeric value %r" % (val,))
+    from decimal import Decimal, ROUND_HALF_UP, localcontext
+    d = _parse_decimal(val)
     with localcontext() as ctx:
         ctx.prec = max(28, len(d.as_tuple().digits) + 4, d.adjusted() + 6)
         return int((d * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
@@ -741,27 +782,70 @@ class _CentsSum:
         return str(self.total) if self.total is not None else None
 
 
+class _ExactMin:
+    """SQLite aggregate sharing exact Decimal ordering and _exact_number output with _agg_co_measure."""
+    def __init__(self):
+        self.best = None
+
+    def step(self, value):
+        if value is not None:
+            d = _parse_decimal(value)
+            if self.best is None or d < self.best:
+                self.best = d
+
+    def finalize(self):
+        return str(self.best) if self.best is not None else None
+
+
+class _ExactMax:
+    """SQLite aggregate sharing exact Decimal ordering and _exact_number output with _agg_co_measure."""
+    def __init__(self):
+        self.best = None
+
+    def step(self, value):
+        if value is not None:
+            d = _parse_decimal(value)
+            if self.best is None or d > self.best:
+                self.best = d
+
+    def finalize(self):
+        return str(self.best) if self.best is not None else None
+
+
+class _ExactAvg:
+    """SQLite aggregate sharing exact Decimal accumulation and _exact_avg_from_total with _agg_co_measure."""
+    def __init__(self):
+        self.total = None
+        self.count = 0
+
+    def step(self, value):
+        if value is not None:
+            d = _parse_decimal(value)
+            self.total = d if self.total is None else _decimal_add(self.total, d)
+            self.count += 1
+
+    def finalize(self):
+        return _exact_avg_from_total(self.total, self.count) if self.count else None
+
+
 def _agg_co_measure(agg, vals, empty_distinct=0):
     """Explicit aggregation dispatch for non-primary co-measures (never fall through to count_distinct)."""
-    from decimal import Decimal, InvalidOperation, localcontext
     if agg == "count_distinct":
         return len(set(vals)) if vals else empty_distinct
     if not vals:
         return None
     if agg == "sum":
         return _cents_to_money(_sum_cents(vals))
-    nums = [Decimal(str(v)) for v in vals]
-    if any(not d.is_finite() for d in nums):
-        raise InvalidOperation("non-finite numeric value in %s" % agg)
+    nums = [_parse_decimal(v) for v in vals]
     if agg == "min":
         return _exact_number(min(nums))
     if agg == "max":
         return _exact_number(max(nums))
     if agg == "avg":
-        with localcontext() as ctx:
-            ctx.prec = max(28, max(len(d.as_tuple().digits) for d in nums) + 8,
-                           max(abs(d.adjusted()) for d in nums) + 8)
-            return float(round(sum(nums) / Decimal(len(nums)), 4))
+        total = nums[0]
+        for d in nums[1:]:
+            total = _decimal_add(total, d)
+        return _exact_avg_from_total(total, len(nums))
     raise ValueError("unsupported co-measure aggregation %r" % (agg,))
 
 
@@ -1435,6 +1519,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         return stop("refused: unsafe name in the semantic rows")
     sql, args = _compile(conn, s, req, fields, joins, known_at)
     conn.create_aggregate("sem_sum_cents", 1, _CentsSum)
+    conn.create_aggregate("sem_min", 1, _ExactMin)
+    conn.create_aggregate("sem_max", 1, _ExactMax)
+    conn.create_aggregate("sem_avg", 1, _ExactAvg)
     cur = conn.execute(sql, args)
     names_out = [d[0] for d in cur.description]
     raw_rows = [dict(zip(names_out, r)) for r in cur.fetchall()]
@@ -1476,8 +1563,13 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         rows = raw_rows   # sums are still in cents here; a window runs on cents, then they become money below
         for d in rows:
             for m in req["measures"]:
-                if fields[m]["aggregation"] == "sum" and d[m] is not None:
+                if d[m] is None:
+                    continue
+                agg = fields[m]["aggregation"]
+                if agg == "sum":
                     d[m] = int(d[m])
+                elif agg in ("min", "max"):
+                    d[m] = _exact_number(d[m])
     if "window" in req:
         try:
             rows = _monthly_window(rows, req["window"], req["measures"])
@@ -1850,8 +1942,8 @@ def _compile(conn, s, req, fields, joins, known_at):
     for m in meas:
         agg = fields[m]["aggregation"]
         if agg in FACT_STATS:
-            # SQLite AVG divides the total by the number of non-NULL inputs.
-            outer.append('%s(CAST("_m_%s" AS NUMERIC)) AS "%s"' % (agg.upper(), m, m))
+            # Share exact Decimal min/max/avg policy with Python co-measure paths.
+            outer.append('sem_%s("_m_%s") AS "%s"' % (agg, m, m))
             continue
         outer.append('sem_sum_cents("_m_%s") AS "%s"' % (m, m) if agg == "sum"
                      else 'COUNT(DISTINCT "_m_%s") AS "%s"' % (m, m))

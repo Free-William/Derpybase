@@ -1412,10 +1412,12 @@ def t36_c78_f2_nonadditive_co_measures():
         ("bal:3", "snap_date", "2024-01-31"), ("bal:3", "snap_balance", "100"),
     ], "2099-01-02T00:00:00Z", origin="observed")
     r_m8 = sl.plan(conn, {"measures": ["bal_last", "max_bal", "avg_bal"], "dimensions": ["snap_month"]}, record=False)
-    check("C78 F2b: M8 semi-additive + M4 max/avg returns exact values",
+    r_m8_avg_solo = sl.plan(conn, {"measures": ["avg_bal"], "dimensions": ["snap_month"]}, record=False)
+    check("C78 F2b: M8 semi-additive + M4 max/avg returns exact values matching standalone",
           r_m8["status"] == "answered" and len(r_m8["rows"]) == 1
-          and r_m8["rows"][0]["bal_last"] == 200.0 and r_m8["rows"][0]["max_bal"] == 100.0
-          and abs(r_m8["rows"][0]["avg_bal"] - 93.3333) < 1e-4)
+          and r_m8["rows"][0]["bal_last"] == 200.0 and r_m8["rows"][0]["max_bal"] == 100
+          and r_m8["rows"][0]["avg_bal"] == r_m8_avg_solo["rows"][0]["avg_bal"]
+          and abs(r_m8["rows"][0]["avg_bal"] - (280.0 / 3.0)) < 1e-12)
 
     # F2c: M10 locality + M4 min/max on {70, 30, 30}
     conn, _ = fresh()
@@ -1446,6 +1448,8 @@ def t36_c78_f2_nonadditive_co_measures():
         ("subcent-all", "2047", ("0.004", "0.004", "0.004"), 0.0),
         ("half-even-pos", "2048", ("0.005", "0", "0"), 0.01),
         ("half-even-neg", "2049", ("-0.005", "0", "0"), -0.01),
+        ("half-even-3x-pos", "2056", ("0.005", "0.005", "0.005"), 0.03),
+        ("half-even-3x-neg", "2057", ("-0.005", "-0.005", "-0.005"), -0.03),
         ("half-025-pos", "2050", ("0.025", "0", "0"), 0.03),
         ("half-025-neg", "2051", ("-0.025", "0", "0"), -0.03),
         ("half-odd-2675-pos", "2052", ("2.675", "0", "0"), 2.68),
@@ -1515,6 +1519,85 @@ def t36_c78_f2_nonadditive_co_measures():
               r_max_solo["status"] == "answered" and r_max_pair["status"] == "answered"
               and got == 9007199254740993 and isinstance(got, int)
               and got == r_max_solo["rows"][0]["max_paid"])
+
+    # F2f: AVG parity (no 4dp truncation, no float accumulation drift) and JSON-safe MIN/MAX output types in both orders
+    import json
+    from decimal import localcontext
+    from fractions import Fraction
+    f2f_avg_cases = [
+        ("whole-cents-repeating", "2060", ("10", "10", "100.01"), float(Fraction(12001, 300))),
+        ("five-decimal-exact", "2061", ("1.23445", "1.23445", "1.23445"), 1.23445),
+        ("cancellation-immune", "2062", ("100000000000000000000", "1", "-100000000000000000000"), float(Fraction(1, 3))),
+    ]
+    f2f_extrema_cases = [
+        ("high-prec-decimal-max", "2063", ("12.123456789012345678", "12.123456789012345678", "12.123456789012345678"),
+         "max_paid", 12.123456789012346, float),
+        ("high-prec-decimal-min", "2063", ("12.123456789012345678", "12.123456789012345678", "12.123456789012345678"),
+         "min_paid", 12.123456789012346, float),
+        ("int-gt-int64-max", "2064", ("10", "10", "100000000000000000001"),
+         "max_paid", 100000000000000000001, int),
+    ]
+    conn, _ = fresh()
+    sl.admit_rows(conn, "f2f-defs", [
+        ("term:p50_paid", "meaning", "median paid"), ("term:p50_paid", "type", "decimal"), ("term:p50_paid", "unit", "USD"),
+        ("term:p50_paid", "grain", "claim version"), ("term:p50_paid", "period_anchor", "service_from"), ("term:p50_paid", "owner", "c78"),
+        ("field:p50_paid", "label", "Median paid"), ("field:p50_paid", "role", "measure"), ("field:p50_paid", "entity_kind", "hwclm"),
+        ("field:p50_paid", "source_attr", "paid_delta"), ("field:p50_paid", "transform", "none"), ("field:p50_paid", "aggregation", "percentile"),
+        ("field:p50_paid", "percentile_of", "50"), ("field:p50_paid", "additivity", "non_additive"), ("field:p50_paid", "sensitivity", "internal"),
+        ("term:avg_paid", "meaning", "avg paid"), ("term:avg_paid", "type", "decimal"), ("term:avg_paid", "unit", "USD"),
+        ("term:avg_paid", "grain", "claim version"), ("term:avg_paid", "period_anchor", "service_from"), ("term:avg_paid", "owner", "c78"),
+        ("field:avg_paid", "label", "Avg paid"), ("field:avg_paid", "role", "measure"), ("field:avg_paid", "entity_kind", "hwclm"),
+        ("field:avg_paid", "source_attr", "paid_delta"), ("field:avg_paid", "transform", "none"), ("field:avg_paid", "aggregation", "avg"),
+        ("field:avg_paid", "additivity", "non_additive"), ("field:avg_paid", "sensitivity", "internal"),
+        ("term:min_paid", "meaning", "min paid"), ("term:min_paid", "type", "decimal"), ("term:min_paid", "unit", "USD"),
+        ("term:min_paid", "grain", "claim version"), ("term:min_paid", "period_anchor", "service_from"), ("term:min_paid", "owner", "c78"),
+        ("field:min_paid", "label", "Min paid"), ("field:min_paid", "role", "measure"), ("field:min_paid", "entity_kind", "hwclm"),
+        ("field:min_paid", "source_attr", "paid_delta"), ("field:min_paid", "transform", "none"), ("field:min_paid", "aggregation", "min"),
+        ("field:min_paid", "additivity", "non_additive"), ("field:min_paid", "sensitivity", "internal"),
+        ("term:max_paid", "meaning", "max paid"), ("term:max_paid", "type", "decimal"), ("term:max_paid", "unit", "USD"),
+        ("term:max_paid", "grain", "claim version"), ("term:max_paid", "period_anchor", "service_from"), ("term:max_paid", "owner", "c78"),
+        ("field:max_paid", "label", "Max paid"), ("field:max_paid", "role", "measure"), ("field:max_paid", "entity_kind", "hwclm"),
+        ("field:max_paid", "source_attr", "paid_delta"), ("field:max_paid", "transform", "none"), ("field:max_paid", "aggregation", "max"),
+        ("field:max_paid", "additivity", "non_additive"), ("field:max_paid", "sensitivity", "internal"),
+    ], at)
+    f2f_rows, seen_yrs = [], set()
+    for _lbl, yr, vals, *_rest in list(f2f_avg_cases) + list(f2f_extrema_cases):
+        if yr in seen_yrs:
+            continue
+        seen_yrs.add(yr)
+        for j, v in enumerate(vals):
+            cid = "F2F_%s_%d" % (yr, j)
+            ent = "hwclm:%s#1" % cid
+            f2f_rows.extend([
+                (ent, "hw_claim_id", cid), (ent, "claim_form", "PROF"),
+                (ent, "service_from", "%s-01-0%d" % (yr, j + 1)), (ent, "paid_delta", v),
+            ])
+    sl.admit_rows(conn, "f2f-data", f2f_rows, "2099-01-02T00:00:00Z", origin="observed")
+    with localcontext() as ctx:
+        ctx.prec = 6  # verify immunity to narrow ambient Decimal context
+        for label, yr, _vals, want in f2f_avg_cases:
+            r_solo = sl.plan(conn, {"measures": ["avg_paid"], "dimensions": ["claim_form"],
+                                    "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
+            for order in (["avg_paid", "p50_paid"], ["p50_paid", "avg_paid"]):
+                r_pair = sl.plan(conn, {"measures": order, "dimensions": ["claim_form"],
+                                        "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
+                v_solo, v_pair = r_solo["rows"][0]["avg_paid"], r_pair["rows"][0]["avg_paid"]
+                check("C78 F2f (%s): %s avg_paid matches standalone (%r) and is JSON-safe" % (label, order, want),
+                      r_solo["status"] == "answered" and r_pair["status"] == "answered"
+                      and v_solo == want and v_pair == v_solo and type(v_pair) is type(v_solo) is float
+                      and bool(json.dumps(r_pair["rows"])))
+        for label, yr, _vals, meas, want, want_type in f2f_extrema_cases:
+            r_solo = sl.plan(conn, {"measures": [meas], "dimensions": ["claim_form"],
+                                    "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
+            for order in ([meas, "p50_paid"], ["p50_paid", meas]):
+                r_pair = sl.plan(conn, {"measures": order, "dimensions": ["claim_form"],
+                                        "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
+                v_solo, v_pair = r_solo["rows"][0][meas], r_pair["rows"][0][meas]
+                check("C78 F2f (%s): %s %s matches standalone (%r, %s) and is JSON-safe" % (label, order, meas, want, want_type.__name__),
+                      r_solo["status"] == "answered" and r_pair["status"] == "answered"
+                      and v_solo == want and v_pair == v_solo
+                      and type(v_solo) is want_type and type(v_pair) is want_type
+                      and bool(json.dumps(r_solo["rows"])) and bool(json.dumps(r_pair["rows"])))
 
 
 if __name__ == "__main__":

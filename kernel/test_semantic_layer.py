@@ -1353,6 +1353,90 @@ def t30_blind_round_a_mart_stitch_trace_breaks():
           r_star["status"] == "answered" and len(r_star["rows"]) > 0 and r_star["rows"] == r_tall["rows"])
 
 
+def t36_c78_f2_nonadditive_co_measures():
+    """C78 F2: M4 stats (min/max/avg) paired with M5 percentile, M8 semi-additive, or M10 locality compute exact stats, never count_distinct."""
+    at = "2099-01-01T00:00:00Z"
+    # F2a: M5 percentile + M4 min/max/avg on {10, 10, 100}
+    conn, _ = fresh()
+    sl.admit_rows(conn, "f2a-defs", [
+        ("term:p50_paid", "meaning", "median paid"), ("term:p50_paid", "type", "decimal"), ("term:p50_paid", "unit", "USD"),
+        ("term:p50_paid", "grain", "claim version"), ("term:p50_paid", "period_anchor", "service_from"), ("term:p50_paid", "owner", "c78"),
+        ("field:p50_paid", "label", "Median paid"), ("field:p50_paid", "role", "measure"), ("field:p50_paid", "entity_kind", "hwclm"),
+        ("field:p50_paid", "source_attr", "paid_delta"), ("field:p50_paid", "transform", "none"), ("field:p50_paid", "aggregation", "percentile"),
+        ("field:p50_paid", "percentile_of", "50"), ("field:p50_paid", "additivity", "non_additive"), ("field:p50_paid", "sensitivity", "internal"),
+        ("term:min_paid", "meaning", "min paid"), ("term:min_paid", "type", "decimal"), ("term:min_paid", "unit", "USD"),
+        ("term:min_paid", "grain", "claim version"), ("term:min_paid", "period_anchor", "service_from"), ("term:min_paid", "owner", "c78"),
+        ("field:min_paid", "label", "Min paid"), ("field:min_paid", "role", "measure"), ("field:min_paid", "entity_kind", "hwclm"),
+        ("field:min_paid", "source_attr", "paid_delta"), ("field:min_paid", "transform", "none"), ("field:min_paid", "aggregation", "min"),
+        ("field:min_paid", "additivity", "non_additive"), ("field:min_paid", "sensitivity", "internal"),
+        ("term:max_paid", "meaning", "max paid"), ("term:max_paid", "type", "decimal"), ("term:max_paid", "unit", "USD"),
+        ("term:max_paid", "grain", "claim version"), ("term:max_paid", "period_anchor", "service_from"), ("term:max_paid", "owner", "c78"),
+        ("field:max_paid", "label", "Max paid"), ("field:max_paid", "role", "measure"), ("field:max_paid", "entity_kind", "hwclm"),
+        ("field:max_paid", "source_attr", "paid_delta"), ("field:max_paid", "transform", "none"), ("field:max_paid", "aggregation", "max"),
+        ("field:max_paid", "additivity", "non_additive"), ("field:max_paid", "sensitivity", "internal"),
+        ("term:avg_paid", "meaning", "avg paid"), ("term:avg_paid", "type", "decimal"), ("term:avg_paid", "unit", "USD"),
+        ("term:avg_paid", "grain", "claim version"), ("term:avg_paid", "period_anchor", "service_from"), ("term:avg_paid", "owner", "c78"),
+        ("field:avg_paid", "label", "Avg paid"), ("field:avg_paid", "role", "measure"), ("field:avg_paid", "entity_kind", "hwclm"),
+        ("field:avg_paid", "source_attr", "paid_delta"), ("field:avg_paid", "transform", "none"), ("field:avg_paid", "aggregation", "avg"),
+        ("field:avg_paid", "additivity", "non_additive"), ("field:avg_paid", "sensitivity", "internal"),
+    ], at)
+    sl.admit_rows(conn, "f2a-data", [
+        ("hwclm:M4A#1", "hw_claim_id", "M4A"), ("hwclm:M4A#1", "claim_form", "PROF"), ("hwclm:M4A#1", "service_from", "2046-01-01"), ("hwclm:M4A#1", "paid_delta", "10"),
+        ("hwclm:M4B#1", "hw_claim_id", "M4B"), ("hwclm:M4B#1", "claim_form", "PROF"), ("hwclm:M4B#1", "service_from", "2046-01-02"), ("hwclm:M4B#1", "paid_delta", "10"),
+        ("hwclm:M4C#1", "hw_claim_id", "M4C"), ("hwclm:M4C#1", "claim_form", "PROF"), ("hwclm:M4C#1", "service_from", "2046-01-03"), ("hwclm:M4C#1", "paid_delta", "100"),
+    ], "2099-01-02T00:00:00Z", origin="observed")
+    r_m5 = sl.plan(conn, {"measures": ["p50_paid", "min_paid", "max_paid", "avg_paid"],
+                          "dimensions": ["claim_form"], "filters": {"service_year": "2046"}}, record=False)
+    check("C78 F2a: M5 percentile + M4 min/max/avg returns exact values",
+          r_m5["status"] == "answered" and len(r_m5["rows"]) == 1
+          and r_m5["rows"][0]["p50_paid"] == 10.0 and r_m5["rows"][0]["min_paid"] == 10.0
+          and r_m5["rows"][0]["max_paid"] == 100.0 and r_m5["rows"][0]["avg_paid"] == 40.0)
+
+    # F2b: M8 semi-additive + M4 max/avg on {80, 100, 100}
+    conn, _ = fresh()
+    sl.admit_rows(conn, "f2b-defs", [
+        ("term:snap_date", "meaning", "day"), ("term:snap_date", "type", "date"), ("term:snap_date", "owner", "c78"),
+        ("term:snap_balance", "meaning", "bal"), ("term:snap_balance", "type", "decimal"), ("term:snap_balance", "unit", "USD"), ("term:snap_balance", "owner", "c78"),
+        ("term:snap_month", "meaning", "mo"), ("term:snap_month", "type", "text"), ("term:snap_month", "owner", "c78"),
+        ("term:bal_last", "meaning", "end bal"), ("term:bal_last", "type", "decimal"), ("term:bal_last", "unit", "USD"), ("term:bal_last", "grain", "plan-day"), ("term:bal_last", "period_anchor", "snap_date"), ("term:bal_last", "owner", "c78"),
+        ("term:max_bal", "meaning", "max bal"), ("term:max_bal", "type", "decimal"), ("term:max_bal", "unit", "USD"), ("term:max_bal", "grain", "plan-day"), ("term:max_bal", "period_anchor", "snap_date"), ("term:max_bal", "owner", "c78"),
+        ("term:avg_bal", "meaning", "avg bal"), ("term:avg_bal", "type", "decimal"), ("term:avg_bal", "unit", "USD"), ("term:avg_bal", "grain", "plan-day"), ("term:avg_bal", "period_anchor", "snap_date"), ("term:avg_bal", "owner", "c78"),
+        ("field:snap_month", "label", "SM"), ("field:snap_month", "role", "dimension"), ("field:snap_month", "entity_kind", "bal"), ("field:snap_month", "source_attr", "snap_date"), ("field:snap_month", "transform", "month"), ("field:snap_month", "sensitivity", "internal"),
+        ("field:bal_last", "label", "BL"), ("field:bal_last", "role", "measure"), ("field:bal_last", "entity_kind", "bal"), ("field:bal_last", "source_attr", "snap_balance"), ("field:bal_last", "transform", "none"), ("field:bal_last", "aggregation", "sum"), ("field:bal_last", "additivity", "semi_additive"), ("field:bal_last", "period_rule", "last"), ("field:bal_last", "sensitivity", "internal"),
+        ("field:max_bal", "label", "MB"), ("field:max_bal", "role", "measure"), ("field:max_bal", "entity_kind", "bal"), ("field:max_bal", "source_attr", "snap_balance"), ("field:max_bal", "transform", "none"), ("field:max_bal", "aggregation", "max"), ("field:max_bal", "additivity", "non_additive"), ("field:max_bal", "sensitivity", "internal"),
+        ("field:avg_bal", "label", "AB"), ("field:avg_bal", "role", "measure"), ("field:avg_bal", "entity_kind", "bal"), ("field:avg_bal", "source_attr", "snap_balance"), ("field:avg_bal", "transform", "none"), ("field:avg_bal", "aggregation", "avg"), ("field:avg_bal", "additivity", "non_additive"), ("field:avg_bal", "sensitivity", "internal"),
+    ], at)
+    sl.admit_rows(conn, "f2b-data", [
+        ("bal:1", "snap_date", "2024-01-15"), ("bal:1", "snap_balance", "80"),
+        ("bal:2", "snap_date", "2024-01-31"), ("bal:2", "snap_balance", "100"),
+        ("bal:3", "snap_date", "2024-01-31"), ("bal:3", "snap_balance", "100"),
+    ], "2099-01-02T00:00:00Z", origin="observed")
+    r_m8 = sl.plan(conn, {"measures": ["bal_last", "max_bal", "avg_bal"], "dimensions": ["snap_month"]}, record=False)
+    check("C78 F2b: M8 semi-additive + M4 max/avg returns exact values",
+          r_m8["status"] == "answered" and len(r_m8["rows"]) == 1
+          and r_m8["rows"][0]["bal_last"] == 200.0 and r_m8["rows"][0]["max_bal"] == 100.0
+          and abs(r_m8["rows"][0]["avg_bal"] - 93.3333) < 1e-4)
+
+    # F2c: M10 locality + M4 min/max on {70, 30, 30}
+    conn, _ = fresh()
+    sl.admit_rows(conn, "f2c-defs", [
+        ("term:member_age", "meaning", "age"), ("term:member_age", "type", "integer"), ("term:member_age", "unit", "years"), ("term:member_age", "owner", "c78"),
+        ("term:avg_age_loc", "meaning", "avg age"), ("term:avg_age_loc", "type", "decimal"), ("term:avg_age_loc", "unit", "years"), ("term:avg_age_loc", "grain", "member"), ("term:avg_age_loc", "period_anchor", "member_age"), ("term:avg_age_loc", "owner", "c78"),
+        ("term:min_age", "meaning", "min age"), ("term:min_age", "type", "integer"), ("term:min_age", "unit", "years"), ("term:min_age", "grain", "member"), ("term:min_age", "period_anchor", "member_age"), ("term:min_age", "owner", "c78"),
+        ("term:max_age", "meaning", "max age"), ("term:max_age", "type", "integer"), ("term:max_age", "unit", "years"), ("term:max_age", "grain", "member"), ("term:max_age", "period_anchor", "member_age"), ("term:max_age", "owner", "c78"),
+        ("field:avg_age_loc", "label", "AL"), ("field:avg_age_loc", "role", "measure"), ("field:avg_age_loc", "entity_kind", "member"), ("field:avg_age_loc", "source_attr", "member_age"), ("field:avg_age_loc", "transform", "none"), ("field:avg_age_loc", "aggregation", "avg"), ("field:avg_age_loc", "locality", "member"), ("field:avg_age_loc", "additivity", "non_additive"), ("field:avg_age_loc", "sensitivity", "internal"),
+        ("field:min_age", "label", "MI"), ("field:min_age", "role", "measure"), ("field:min_age", "entity_kind", "member"), ("field:min_age", "source_attr", "member_age"), ("field:min_age", "transform", "none"), ("field:min_age", "aggregation", "min"), ("field:min_age", "additivity", "non_additive"), ("field:min_age", "sensitivity", "internal"),
+        ("field:max_age", "label", "MA"), ("field:max_age", "role", "measure"), ("field:max_age", "entity_kind", "member"), ("field:max_age", "source_attr", "member_age"), ("field:max_age", "transform", "none"), ("field:max_age", "aggregation", "max"), ("field:max_age", "additivity", "non_additive"), ("field:max_age", "sensitivity", "internal"),
+    ], at)
+    sl.admit_rows(conn, "f2c-data", [("member:LA", "member_age", "70"), ("member:LB", "member_age", "30"), ("member:LC", "member_age", "30")],
+                  "2099-01-02T00:00:00Z", origin="observed")
+    r_m10 = sl.plan(conn, {"measures": ["avg_age_loc", "min_age", "max_age"], "dimensions": []}, record=False)
+    check("C78 F2c: M10 locality + M4 min/max returns exact values",
+          r_m10["status"] == "answered" and len(r_m10["rows"]) == 1
+          and abs(r_m10["rows"][0]["avg_age_loc"] - 43.3333) < 1e-4
+          and r_m10["rows"][0]["min_age"] == 30.0 and r_m10["rows"][0]["max_age"] == 70.0)
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

@@ -693,6 +693,24 @@ def _percentile_val(values, pct):
     return round(float(nums[lo] + frac * (nums[hi] - nums[lo])), 4)
 
 
+def _agg_co_measure(agg, vals, empty_distinct=0):
+    """Explicit aggregation dispatch for non-primary co-measures (never fall through to count_distinct)."""
+    from decimal import Decimal
+    if agg == "count_distinct":
+        return len(set(vals)) if vals else empty_distinct
+    if not vals:
+        return None
+    if agg == "sum":
+        return round(float(sum(Decimal(str(v)) for v in vals)), 2)
+    if agg == "min":
+        return float(min(Decimal(str(v)) for v in vals))
+    if agg == "max":
+        return float(max(Decimal(str(v)) for v in vals))
+    if agg == "avg":
+        return round(float(sum(Decimal(str(v)) for v in vals) / Decimal(len(vals))), 4)
+    raise ValueError("unsupported co-measure aggregation %r" % (agg,))
+
+
 def _compute_percentiles(raw_rows, dims, meas, fields):
     """Aggregate fact-grain S0 rows when any measure is a percentile (non-additive)."""
     groups = {}
@@ -709,10 +727,8 @@ def _compute_percentiles(raw_rows, dims, meas, fields):
             vals = [r[m] for r in grp if r[m] is not None]
             if agg == "percentile":
                 row[m] = _percentile_val(vals, fields[m]["percentile_of"])
-            elif agg == "sum":
-                row[m] = round(sum(int(round(float(v) * 100)) for v in vals) / 100.0, 2) if vals else None
             else:
-                row[m] = len(set(vals))
+                row[m] = _agg_co_measure(agg, vals, empty_distinct=0)
         out.append(row)
     return out
 
@@ -799,7 +815,7 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
             agg = f["aggregation"]
             if f["additivity"] != "semi_additive":
                 vals = [r[m] for r in grp if r[m] is not None]
-                row[m] = (round(sum(int(round(float(v) * 100)) for v in vals) / 100.0, 2) if vals else None) if agg == "sum" else (len(set(vals)) if vals else None)
+                row[m] = _agg_co_measure(agg, vals, empty_distinct=None)
                 continue
             by_day = {}
             for r in grp:
@@ -903,14 +919,7 @@ def _compute_locality(raw_rows, dims, meas, fields):
                     raise ValueError("multiple %s values for %s in one group" % (m, lk))
                 by_loc[lk] = val
             vals = [v for v in by_loc.values() if v is not None]
-            if not vals:
-                row[m] = None
-            elif agg == "avg":
-                row[m] = round(float(sum(Decimal(str(v)) for v in vals) / Decimal(len(vals))), 4)
-            elif agg == "sum":
-                row[m] = round(sum(int(round(float(v) * 100)) for v in vals) / 100.0, 2)
-            else:
-                row[m] = len(set(vals))
+            row[m] = _agg_co_measure(agg, vals, empty_distinct=None)
         out.append(row)
     return out
 

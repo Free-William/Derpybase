@@ -4,7 +4,7 @@
 
 *A Brain Carnival ride: every kind of mistake we have made, planted, fenced or been dared into.*
 
-305 sightings from 9 sources, filed under 50 kinds in 9 booths; 379 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 149, openai 112, google 54, human 24, tool 4.
+306 sightings from 9 sources, filed under 51 kinds in 9 booths; 379 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 149, openai 113, google 54, human 24, tool 4.
 
 Open the ride: [index.html](index.html) (two looks: the Midway and the Ledger). Dare the team: see [README.md](README.md#dare-the-team).
 
@@ -46,6 +46,7 @@ The arithmetic is right and the answer is wrong: the same thing counted twice, t
 | K13 Joined at the wrong grain | 8 | 0 | 8 | 0 | 0 | anthropic:1, openai:7 | blind, busters |
 | K14 One thing as two or two as one | 18 | 0 | 18 | 0 | 0 | anthropic:6, openai:12 | blind, busters |
 | K15 An episode misread | 17 | 0 | 17 | 0 | 0 | anthropic:8, openai:9 | blind, busters |
+| K16 One answer changes its neighbour | 1 | 1 | 0 | 0 | 0 | openai:1 | found |
 
 - **K10 Duplicates handled wrong.** The same thing is counted twice, or two real things are collapsed into one. *Example:* A resent month appended blindly; two real remittances deduplicated into one. *Caught by:* Planted busters with a known right answer. *Instead:* Fold by the key that makes it one thing before counting.
 - **K11 Wrong version kept.** Of several versions, the first (or the newest received, not the newest effective) wins. *Example:* A cancel-and-replace chain summed, or its first version kept. *Caught by:* Busters with chains and restated reports. *Instead:* Fold each chain by its original key and keep the last effective version.
@@ -53,6 +54,7 @@ The arithmetic is right and the answer is wrong: the same thing counted twice, t
 - **K13 Joined at the wrong grain.** A join fans out or drops rows because the two sides are at different levels. *Example:* Header, lines and diagnoses joined to each other, then header payments summed. *Caught by:* A row-count check before and after every join. *Instead:* Join at one grain; aggregate before joining across grains.
 - **K14 One thing as two or two as one.** Identity goes wrong: one member under two ids, two people under one id, a facility split by an owner change. *Example:* MRN reused across hospitals counted as one person. *Caught by:* Identity busters with crosswalks and name variants. *Instead:* Identity is its own row with its own evidence; never infer it from a convenient key.
 - **K15 An episode misread.** One episode across many records read as many, or many read as one. *Example:* A transfer A to B to A read as three admissions. *Caught by:* Stay and event busters. *Instead:* Stitch episodes by rule rows and keep the pieces readable.
+- **K16 One answer changes its neighbour.** Asking for a second independent measure changes the first answer on the same rows at the same grain. *Example:* For 10, 10 and 40 the maximum drops from 40 to 2 when you ask for the median too. *Caught by:* Ask alone and together in both orders with the same filters and groups. *Instead:* Keep each measure tied to its own calculation even when another measure changes the plan.
 
 ## The Fortune Teller: Guessed instead of held
 
@@ -248,6 +250,7 @@ Booths no model family has fallen into yet, or only one has. Trip the team into 
 - K08 Order of work assumed (The Telephone Tent): only google:2
 - K09 Gave up and said nothing (The Telephone Tent): only anthropic:1
 - K12 Totals hide a move (Double Ring Toss): only openai:4
+- K16 One answer changes its neighbour (Double Ring Toss): only openai:1
 - K20 Missing read as no (The Fortune Teller): only anthropic:2
 - K22 A hold leaked out (The Fortune Teller): only anthropic:1
 - K24 A format changed under us (The Fortune Teller): only anthropic:6

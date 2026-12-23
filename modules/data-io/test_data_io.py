@@ -1117,6 +1117,42 @@ class Exactness(Base):
             readers.read_csv(bad_hdr)
         self.assertIn("line 1:", str(ctx.exception))
 
+    def test_csv_probe_skips_blank_data_lines_like_dictreader(self):
+        """Blank data lines must not disqualify the real delimiter in _csv_delimiter,
+        while preserving leading-blank header refusal and quoted empty cells."""
+        p = os.path.join(self.tmp, "people.csv")
+        for gap in ("", "\n", "\r\n"):
+            write(p, "Last, First\tAmount\n" + gap + "Ada\t42\n")
+            self.assertEqual(readers.read_csv(p).rows, [{"Last, First": "Ada", "Amount": "42"}], repr(gap))
+            _u, streams, holds = readers.open_typed(p)
+            self.assertEqual(holds, [], repr(gap))
+            self.assertEqual(streams[0].rows, [{"Last, First": "Ada", "Amount": 42}], repr(gap))
+        # Leading blank line before header is still refused (matches DictReader.fieldnames == [])
+        write(p, "\na,b\n1,2\n")
+        with self.assertRaises(ioc.IORefused):
+            readers.read_csv(p)
+        # Quoted empty cell is retained by DictReader (not skipped as [])
+        write(p, 'note\n""\nhello\n')
+        self.assertEqual(readers.read_csv(p).rows, [{"note": ""}, {"note": "hello"}])
+        # 30-row wide-row matrix with and without a blank line after header (both dialects, raw & typed)
+        n = csv.field_size_limit() // 2
+        for sep, label in ((",", "comma"), ("\t", "tab")):
+            for blank in (False, True):
+                for pos in (1, 23, 24, 25, 30):
+                    lines = ["id" + sep + "label"]
+                    if blank:
+                        lines.append("")
+                    want_rows = []
+                    for i in range(1, 31):
+                        v1, v2 = ("x" * n, "y" * n) if i == pos else ("a", "b")
+                        lines.append(v1 + sep + v2)
+                        want_rows.append({"id": v1, "label": v2})
+                    write(p, "\n".join(lines) + "\n")
+                    self.assertEqual(readers.read_csv(p).rows, want_rows, (label, blank, pos, "raw"))
+                    _u, streams, holds = readers.open_typed(p)
+                    self.assertEqual(holds, [], (label, blank, pos, "typed"))
+                    self.assertEqual(streams[0].rows, want_rows, (label, blank, pos, "typed"))
+
     def test_csv_delimiter_probe_isolates_wrong_delimiter_errors_on_wide_rows(self):
         """Valid wide rows near csv.field_size_limit() succeed regardless of row position (1, 24, 25)
         for comma CSV and tab-in-.csv, while oversized single/pair/ambiguous inputs consistently refuse."""

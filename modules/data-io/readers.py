@@ -217,7 +217,7 @@ def _csv_delimiter(f, path, dialect_delim=None, csvw_cols=()):
                 break
             sample.append(row)
         hdr = sample[0] if sample else []
-        data = sample[1:]
+        data = [row for row in sample[1:] if row]  # DictReader skips [] but retains quoted empty cells.
         width = len(hdr)
         stats[d] = {
             "csvw": bool(csvw_cols and hdr == list(csvw_cols)),

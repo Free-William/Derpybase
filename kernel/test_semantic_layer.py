@@ -1436,31 +1436,50 @@ def t36_c78_f2_nonadditive_co_measures():
           and abs(r_m10["rows"][0]["avg_age_loc"] - 43.3333) < 1e-4
           and r_m10["rows"][0]["min_age"] == 30 and r_m10["rows"][0]["max_age"] == 70)
 
-    # F2d: sum parity with standalone SQL on sub-cent values + ties-to-even + exact integer extrema > 2^53
-    check("C78 F2d: _agg_co_measure sum 2.675 rounds to 2.68",
-          sl._agg_co_measure("sum", ["2.675"]) == 2.68)
-    for label, vals in (("subcent-with-100", ("0.004", "0.004", "100")),
-                        ("subcent-all", ("0.004", "0.004", "0.004"))):
-        conn, _ = fresh()
-        sl.admit_rows(conn, "f2d-defs", [
-            ("term:p50_paid", "meaning", "median paid"), ("term:p50_paid", "type", "decimal"), ("term:p50_paid", "unit", "USD"),
-            ("term:p50_paid", "grain", "claim version"), ("term:p50_paid", "period_anchor", "service_from"), ("term:p50_paid", "owner", "c78"),
-            ("field:p50_paid", "label", "Median paid"), ("field:p50_paid", "role", "measure"), ("field:p50_paid", "entity_kind", "hwclm"),
-            ("field:p50_paid", "source_attr", "paid_delta"), ("field:p50_paid", "transform", "none"), ("field:p50_paid", "aggregation", "percentile"),
-            ("field:p50_paid", "percentile_of", "50"), ("field:p50_paid", "additivity", "non_additive"), ("field:p50_paid", "sensitivity", "internal"),
-        ], at)
-        sl.admit_rows(conn, "f2d-data", [
-            ("hwclm:S1#1", "hw_claim_id", "S1"), ("hwclm:S1#1", "claim_form", "PROF"), ("hwclm:S1#1", "service_from", "2046-01-01"), ("hwclm:S1#1", "paid_delta", vals[0]),
-            ("hwclm:S2#1", "hw_claim_id", "S2"), ("hwclm:S2#1", "claim_form", "PROF"), ("hwclm:S2#1", "service_from", "2046-01-02"), ("hwclm:S2#1", "paid_delta", vals[1]),
-            ("hwclm:S3#1", "hw_claim_id", "S3"), ("hwclm:S3#1", "claim_form", "PROF"), ("hwclm:S3#1", "service_from", "2046-01-03"), ("hwclm:S3#1", "paid_delta", vals[2]),
-        ], "2099-01-02T00:00:00Z", origin="observed")
+    # F2d: shared sum/rounding parity with standalone SQL on sub-cent values, half-cent ties (even & odd, pos & neg), and float traps
+    for raw, want in (("0.005", 0.01), ("-0.005", -0.01), ("0.025", 0.03), ("-0.025", -0.03),
+                      ("2.675", 2.68), ("-2.675", -2.68), ("1.005", 1.01), ("-1.005", -1.01)):
+        check("C78 F2d: _agg_co_measure sum %s rounds to %s" % (raw, want),
+              sl._agg_co_measure("sum", [raw]) == want)
+    f2d_cases = [
+        ("subcent-with-100", "2046", ("0.004", "0.004", "100"), 100.0),
+        ("subcent-all", "2047", ("0.004", "0.004", "0.004"), 0.0),
+        ("half-even-pos", "2048", ("0.005", "0", "0"), 0.01),
+        ("half-even-neg", "2049", ("-0.005", "0", "0"), -0.01),
+        ("half-025-pos", "2050", ("0.025", "0", "0"), 0.03),
+        ("half-025-neg", "2051", ("-0.025", "0", "0"), -0.03),
+        ("half-odd-2675-pos", "2052", ("2.675", "0", "0"), 2.68),
+        ("half-odd-2675-neg", "2053", ("-2.675", "0", "0"), -2.68),
+        ("half-float-1005-pos", "2054", ("1.005", "0", "0"), 1.01),
+        ("half-float-1005-neg", "2055", ("-1.005", "0", "0"), -1.01),
+    ]
+    conn, _ = fresh()
+    sl.admit_rows(conn, "f2d-defs", [
+        ("term:p50_paid", "meaning", "median paid"), ("term:p50_paid", "type", "decimal"), ("term:p50_paid", "unit", "USD"),
+        ("term:p50_paid", "grain", "claim version"), ("term:p50_paid", "period_anchor", "service_from"), ("term:p50_paid", "owner", "c78"),
+        ("field:p50_paid", "label", "Median paid"), ("field:p50_paid", "role", "measure"), ("field:p50_paid", "entity_kind", "hwclm"),
+        ("field:p50_paid", "source_attr", "paid_delta"), ("field:p50_paid", "transform", "none"), ("field:p50_paid", "aggregation", "percentile"),
+        ("field:p50_paid", "percentile_of", "50"), ("field:p50_paid", "additivity", "non_additive"), ("field:p50_paid", "sensitivity", "internal"),
+    ], at)
+    f2d_rows = []
+    for idx, (_label, yr, vals, _want) in enumerate(f2d_cases):
+        for j, v in enumerate(vals):
+            cid = "S%d_%d" % (idx, j)
+            ent = "hwclm:%s#1" % cid
+            f2d_rows.extend([
+                (ent, "hw_claim_id", cid), (ent, "claim_form", "PROF"),
+                (ent, "service_from", "%s-01-0%d" % (yr, j + 1)), (ent, "paid_delta", v),
+            ])
+    sl.admit_rows(conn, "f2d-data", f2d_rows, "2099-01-02T00:00:00Z", origin="observed")
+    for label, yr, _vals, want in f2d_cases:
         r_solo = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"],
-                                "filters": {"service_year": "2046"}, "force_surface": "surface:tall"}, record=False)
+                                "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
         for order in (["paid_amount", "p50_paid"], ["p50_paid", "paid_amount"]):
             r_pair = sl.plan(conn, {"measures": order, "dimensions": ["claim_form"],
-                                    "filters": {"service_year": "2046"}, "force_surface": "surface:tall"}, record=False)
-            check("C78 F2d (%s): %s paid_amount matches standalone" % (label, order),
+                                    "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
+            check("C78 F2d (%s): %s paid_amount matches standalone (%s)" % (label, order, want),
                   r_solo["status"] == "answered" and r_pair["status"] == "answered"
+                  and r_solo["rows"][0]["paid_amount"] == want
                   and r_pair["rows"][0]["paid_amount"] == r_solo["rows"][0]["paid_amount"])
 
     # F2e: exact integer extrema > 2^53 (9007199254740993) match standalone SQLite without float precision loss

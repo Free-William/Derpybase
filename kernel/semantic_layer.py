@@ -702,22 +702,66 @@ def _exact_number(val):
     return num if Decimal(str(num)) == val else val
 
 
+def _to_cents(val):
+    """Round one numeric observation to integer cents (half away from zero), immune to ambient Decimal precision."""
+    from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
+    d = Decimal(str(val))
+    if not d.is_finite():
+        raise InvalidOperation("non-finite numeric value %r" % (val,))
+    with localcontext() as ctx:
+        ctx.prec = max(28, len(d.as_tuple().digits) + 4, d.adjusted() + 6)
+        return int((d * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+
+def _sum_cents(vals):
+    """Sum numeric observations as integer cents under the shared _to_cents rounding policy."""
+    return sum(_to_cents(v) for v in vals)
+
+
+def _cents_to_money(cents):
+    """Convert summed integer cents to numeric money output without float precision loss."""
+    from decimal import Decimal, localcontext
+    with localcontext() as ctx:
+        ctx.prec = max(28, len(str(abs(cents))) + 4)
+        exact = Decimal(cents) / Decimal(100)
+    num = float(exact)
+    return num if abs(cents) <= (1 << 53) and Decimal(str(num)) == exact else exact
+
+
+class _CentsSum:
+    """SQLite aggregate sharing _to_cents with Python co-measure paths (text avoids 64-bit integer overflow)."""
+    def __init__(self):
+        self.total = None
+
+    def step(self, value):
+        if value is not None:
+            self.total = (self.total or 0) + _to_cents(value)
+
+    def finalize(self):
+        return str(self.total) if self.total is not None else None
+
+
 def _agg_co_measure(agg, vals, empty_distinct=0):
     """Explicit aggregation dispatch for non-primary co-measures (never fall through to count_distinct)."""
-    from decimal import Decimal
+    from decimal import Decimal, InvalidOperation, localcontext
     if agg == "count_distinct":
         return len(set(vals)) if vals else empty_distinct
     if not vals:
         return None
     if agg == "sum":
-        return round(sum(int(round(float(v) * 100)) for v in vals) / 100.0, 2)
+        return _cents_to_money(_sum_cents(vals))
     nums = [Decimal(str(v)) for v in vals]
+    if any(not d.is_finite() for d in nums):
+        raise InvalidOperation("non-finite numeric value in %s" % agg)
     if agg == "min":
         return _exact_number(min(nums))
     if agg == "max":
         return _exact_number(max(nums))
     if agg == "avg":
-        return float(round(sum(nums) / Decimal(len(nums)), 4))
+        with localcontext() as ctx:
+            ctx.prec = max(28, max(len(d.as_tuple().digits) for d in nums) + 8,
+                           max(abs(d.adjusted()) for d in nums) + 8)
+            return float(round(sum(nums) / Decimal(len(nums)), 4))
     raise ValueError("unsupported co-measure aggregation %r" % (agg,))
 
 
@@ -840,14 +884,14 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
                 if not nn:
                     return None
                 if agg == "sum":
-                    return sum(int(round(float(v) * 100)) for v in nn)
+                    return _sum_cents(nn)
                 return len(set(nn))
 
             rule = f["period_rule"]
             if rule in ("last", "first"):
                 picked = max(by_day) if rule == "last" else min(by_day)
                 dv = day_val(by_day[picked])
-                row[m] = round(dv / 100.0, 2) if (agg == "sum" and dv is not None) else dv
+                row[m] = _cents_to_money(dv) if (agg == "sum" and dv is not None) else dv
             else:
                 daily = [day_val(vs) for _, vs in sorted(by_day.items())]
                 daily = [x for x in daily if x is not None]
@@ -1390,6 +1434,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             repr(x) for x in unsafe[:3]), "sem_fields, sem_surfaces", "names are identifiers, never code")
         return stop("refused: unsafe name in the semantic rows")
     sql, args = _compile(conn, s, req, fields, joins, known_at)
+    conn.create_aggregate("sem_sum_cents", 1, _CentsSum)
     cur = conn.execute(sql, args)
     names_out = [d[0] for d in cur.description]
     raw_rows = [dict(zip(names_out, r)) for r in cur.fetchall()]
@@ -1404,12 +1449,13 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
              len(raw_rows), ", ".join("%s=p%s" % (m, fields[m]["percentile_of"]) for m in pct_measures)),
              s["sql_object"], "non-additive percentile at fact grain")
     elif semi_measures:
+        from decimal import InvalidOperation
         try:
             rows = _compute_semi_additive(raw_rows, req["dimensions"], req["measures"], fields)
         except _BadAnchorDate as exc:
             step("Q8 semi-additive", "refused", str(exc), s["sql_object"], "recorded period_anchor dates")
             return stop("refused: invalid period_anchor date")
-        except ValueError as exc:
+        except (ValueError, InvalidOperation) as exc:
             step("Q8 semi-additive", "refused", "non-numeric source value in semi-additive sum: %s" % exc, s["sql_object"], "numeric values")
             return stop("refused: non-numeric value")
         step("Q8 semi-additive", "pass", ", ".join("%s (%s on %s)" % (m, fields[m]["period_rule"], fields[m]["period_anchor"]) for m in semi_measures),
@@ -1428,6 +1474,10 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
              s["sql_object"], "aggregate locality")
     else:
         rows = raw_rows   # sums are still in cents here; a window runs on cents, then they become money below
+        for d in rows:
+            for m in req["measures"]:
+                if fields[m]["aggregation"] == "sum" and d[m] is not None:
+                    d[m] = int(d[m])
     if "window" in req:
         try:
             rows = _monthly_window(rows, req["window"], req["measures"])
@@ -1438,7 +1488,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     for d in ([] if (pct_measures or semi_measures or loc_measures) else rows):   # these paths already return money
         for m in req["measures"]:
             if fields[m]["aggregation"] == "sum" and d[m] is not None:
-                d[m] = round(d[m] / 100.0, 2)
+                d[m] = _cents_to_money(d[m])
     out["rows"], out["sql"] = rows, sql
     if shape in ("tree", "flow"):
         out["graph"] = _graph(rows, req["dimensions"], req["measures"][0], shape)
@@ -1803,7 +1853,7 @@ def _compile(conn, s, req, fields, joins, known_at):
             # SQLite AVG divides the total by the number of non-NULL inputs.
             outer.append('%s(CAST("_m_%s" AS NUMERIC)) AS "%s"' % (agg.upper(), m, m))
             continue
-        outer.append('SUM(CAST(ROUND(CAST("_m_%s" AS REAL) * 100) AS INTEGER)) AS "%s"' % (m, m) if agg == "sum"
+        outer.append('sem_sum_cents("_m_%s") AS "%s"' % (m, m) if agg == "sum"
                      else 'COUNT(DISTINCT "_m_%s") AS "%s"' % (m, m))
     where = [_predicate('"_f%d"' % i, i, pred, args) for i, pred in enumerate(req["_predicates"])]
     if req.get("_keyset"):

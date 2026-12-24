@@ -1,0 +1,8 @@
+cue,caption,when_played
+select,locked target,"When picking a task, member, or role slice"
+hover,reticle tick,Soft hover feedback when sound is unmuted
+filter,signal filtered,When search or role filter narrows the grid
+look,HUD mode switched,When switching between the four Studio HUD looks
+drawer,inspector toggled,When folding or expanding the right-hand inspector drawer
+refuse,no matching signal,When a search or filter returns zero tasks
+sonify,telemetry played,When sonifying a member's daily cadence or a task's handoff chain

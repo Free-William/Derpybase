@@ -1,0 +1,831 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * DERPYBase Studio HUD Component Stylesheet (reusable across any Studio view).
+ * All colors, radii, borders, fonts and motion springs come from rows/hud_tokens.csv via StudioHud.Core.
+ */
+:root {
+  --f-bg: #081017;
+  --f-panel: #0d1822;
+  --f-panel2: #132331;
+  --f-ink: #e6f7f5;
+  --f-ink2: #b4d9d5;
+  --f-muted: #86bab5;
+  --f-line: #234252;
+  --f-line2: #18303d;
+  --f-accent: #5ef2e6;
+  --f-accent2: #ffb84d;
+  --f-accent-soft: #11323b;
+  --f-on-accent: #061518;
+  --f-warn: #ffb84d;
+  --f-glow: rgba(94, 242, 230, 0.32);
+  --f-r: 2px;
+  --f-bw: 1px;
+  --f-font: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --f-hfont: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --f-case: uppercase;
+  --f-spring: cubic-bezier(.2, .9, .3, 1);
+  --hud-claude: #ff8a4c;
+  --hud-chatgpt: #3fe0a8;
+  --hud-gemini: #63b3ff;
+  --hud-grid-hi: rgba(94, 242, 230, 0.13);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; padding: 0; }
+body {
+  background: var(--f-bg);
+  color: var(--f-ink);
+  font: 13.5px/1.45 var(--f-font);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Data-driven ambient backdrop canvas (WebGL2 or Canvas 2D fallback) */
+.hud-backdrop-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.hud-backdrop-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Primary Studio HUD Shell */
+.hud-app {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* Top Command / Instrument Bar */
+.hud-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 12px;
+  background: color-mix(in srgb, var(--f-panel) 94%, transparent);
+  border-bottom: var(--f-bw) solid var(--f-line);
+  position: relative;
+  z-index: 10;
+}
+.hud-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.hud-brand h1 {
+  margin: 0;
+  font-family: var(--f-hfont);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: var(--f-case);
+  color: var(--f-ink);
+  white-space: nowrap;
+}
+.hud-sub {
+  margin: 0;
+  font-size: 11px;
+  color: var(--f-muted);
+  white-space: nowrap;
+}
+.hud-tag {
+  font-size: 10.5px;
+  padding: 2px 6px;
+  border: 1px solid var(--f-line);
+  border-radius: var(--f-r);
+  background: var(--f-panel2);
+  color: var(--f-ink2);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.hud-tag:hover, .hud-tag:focus-visible {
+  border-color: var(--f-accent);
+  color: var(--f-ink);
+}
+
+/* Look Switcher Segmented Strip */
+.hud-look-bar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  background: var(--f-panel2);
+  border: var(--f-bw) solid var(--f-line);
+  border-radius: var(--f-r);
+}
+.hud-look-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--f-ink2);
+  font: 600 11px/1.2 var(--f-hfont);
+  text-transform: var(--f-case);
+  letter-spacing: 0.03em;
+  padding: 4px 7px;
+  border-radius: var(--f-r);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 140ms var(--f-spring), color 140ms ease, border-color 140ms ease, transform 120ms ease;
+}
+.hud-look-btn:hover {
+  background: var(--f-accent-soft);
+  color: var(--f-ink);
+  border-color: var(--f-line);
+}
+.hud-look-btn[aria-pressed="true"] {
+  background: var(--f-accent);
+  color: var(--f-on-accent);
+  border-color: var(--f-accent);
+  box-shadow: 0 0 12px var(--f-glow);
+}
+.hud-look-btn .hud-chip-mini {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 3px;
+  border-radius: 2px;
+  border: 1px solid currentColor;
+  opacity: 0.9;
+}
+
+/* Right-side Header Controls */
+.hud-controls {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.hud-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--f-panel2);
+  border: var(--f-bw) solid var(--f-line);
+  border-radius: var(--f-r);
+  padding: 2px 7px;
+  color: var(--f-muted);
+  font-size: 11px;
+}
+.hud-search input {
+  border: 0;
+  background: transparent;
+  color: var(--f-ink);
+  font: 11.5px/1.2 var(--f-font);
+  width: 116px;
+  outline: none;
+}
+.hud-search input::placeholder { color: var(--f-muted); opacity: 0.9; }
+.hud-search:focus-within { border-color: var(--f-accent); }
+
+.hud-btn {
+  appearance: none;
+  border: var(--f-bw) solid var(--f-line);
+  background: var(--f-panel2);
+  color: var(--f-ink);
+  font: 600 11.5px/1.2 var(--f-font);
+  padding: 5px 8px;
+  border-radius: var(--f-r);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+.hud-btn:hover { border-color: var(--f-accent); background: var(--f-accent-soft); }
+.hud-btn[aria-pressed="true"] {
+  border-color: var(--f-accent);
+  background: var(--f-accent);
+  color: var(--f-on-accent);
+}
+.hud-btn.hud-btn-warn[aria-pressed="true"] {
+  border-color: var(--f-accent2);
+  background: var(--f-accent2);
+  color: var(--f-on-accent);
+}
+.hud-mode-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: var(--f-r);
+  border: 1px solid var(--f-line);
+  background: var(--f-panel2);
+  color: var(--f-accent);
+  white-space: nowrap;
+}
+
+/* Focus rings */
+:focus-visible {
+  outline: 2px solid var(--f-accent);
+  outline-offset: 2px;
+}
+
+/* Main Workspace: Always-visible Viz Stage + Right Foldable Inspector Drawer */
+.hud-workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 348px;
+  transition: grid-template-columns 180ms var(--f-spring);
+}
+.hud-workspace.drawer-folded {
+  grid-template-columns: minmax(0, 1fr) 44px;
+}
+
+/* Primary Visualization Stage (NEVER hidden) */
+.hud-stage {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+}
+
+/* Top Telemetry Deck: 3 Cloud AI Gauge Cards + Role Radar + Spatial Minimap */
+.hud-deck {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(210px, 1fr)) minmax(210px, 0.95fr) minmax(195px, 0.85fr);
+  gap: 10px;
+  align-items: stretch;
+}
+@media (max-width: 1320px) {
+  .hud-deck {
+    grid-template-columns: repeat(3, minmax(185px, 1fr));
+  }
+}
+@media (max-width: 960px) {
+  .hud-deck {
+    grid-template-columns: repeat(2, minmax(175px, 1fr));
+  }
+  .hud-workspace {
+    grid-template-columns: minmax(0, 1fr) 290px;
+  }
+}
+
+/* Parametric Framed Panel */
+.hud-panel {
+  position: relative;
+  background: color-mix(in srgb, var(--f-panel) 94%, transparent);
+  border: var(--f-bw) solid var(--f-line);
+  border-radius: var(--f-r);
+  padding: 10px 12px;
+  overflow: hidden;
+  transition: border-color 140ms ease, transform 140ms var(--f-spring), box-shadow 140ms ease;
+}
+.hud-panel-interactive { cursor: pointer; }
+.hud-panel-interactive:hover,
+.hud-panel-interactive:focus-visible {
+  border-color: var(--f-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22), 0 0 14px var(--f-glow);
+}
+.hud-panel.is-selected {
+  border-color: var(--f-accent);
+  box-shadow: 0 0 0 1px var(--f-accent), 0 0 18px var(--f-glow);
+}
+.hud-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 3;
+}
+.hud-corner-tl { top: 0; left: 0; }
+.hud-corner-tr { top: 0; right: 0; }
+.hud-corner-bl { bottom: 0; left: 0; }
+.hud-corner-br { bottom: 0; right: 0; }
+.hud-panel > *:not(.hud-corner) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Gauge Card Internals */
+.hud-gauge-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.hud-gauge-id {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.hud-avatar {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  display: block;
+}
+.hud-gauge-title {
+  margin: 0;
+  font-family: var(--f-hfont);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-transform: var(--f-case);
+  letter-spacing: 0.04em;
+  color: var(--f-ink);
+}
+.hud-sonify-btn {
+  appearance: none;
+  border: 1px solid var(--f-line);
+  background: var(--f-panel2);
+  color: var(--f-ink2);
+  font: 600 10.5px/1 var(--f-font);
+  padding: 3px 6px;
+  border-radius: var(--f-r);
+  cursor: pointer;
+}
+.hud-sonify-btn:hover { border-color: var(--f-accent); color: var(--f-ink); }
+
+.hud-gauge-body {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+.hud-gauge-dial-wrap {
+  width: 96px;
+  height: 96px;
+  position: relative;
+}
+.hud-gauge-dial-wrap svg,
+.hud-gauge-dial-wrap canvas {
+  width: 96px;
+  height: 96px;
+  display: block;
+}
+.hud-gauge-stats { min-width: 0; }
+.hud-kpi-val {
+  font-family: var(--f-hfont);
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.15;
+  color: var(--f-ink);
+  margin: 0 0 2px;
+}
+.hud-kpi-sub {
+  font-size: 11px;
+  color: var(--f-ink2);
+  margin: 0 0 4px;
+}
+.hud-kpi-meta {
+  font-size: 10.5px;
+  color: var(--f-muted);
+  margin: 0;
+}
+.hud-unmetered-pill {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border: 1px dashed var(--f-warn);
+  color: var(--f-warn);
+  background: color-mix(in srgb, var(--f-warn) 10%, transparent);
+  border-radius: 2px;
+}
+.hud-meter-wrap {
+  margin-top: 7px;
+  height: 36px;
+  width: 100%;
+}
+.hud-meter-wrap svg {
+  width: 100%;
+  height: 36px;
+  display: block;
+}
+
+/* Radar & Minimap Cards */
+.hud-widget-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-family: var(--f-hfont);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: var(--f-case);
+  letter-spacing: 0.06em;
+  color: var(--f-muted);
+}
+.hud-radar-host svg {
+  width: 100%;
+  height: 144px;
+  display: block;
+}
+.hud-minimap-host {
+  position: relative;
+  height: 130px;
+  width: 100%;
+  cursor: crosshair;
+  border: 1px solid var(--f-line2);
+  border-radius: var(--f-r);
+  overflow: hidden;
+  background: var(--f-panel2);
+}
+.hud-minimap-host canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.hud-minimap-foot {
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--f-muted);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Filter / Role Legend Ribbon + Flow Banner */
+.hud-ribbon {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 14px;
+  overflow: visible;
+}
+.hud-role-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.hud-role-btn {
+  appearance: none;
+  border: 1px solid var(--f-line);
+  background: var(--f-panel2);
+  color: var(--f-ink);
+  font: 600 11px/1.2 var(--f-font);
+  padding: 3px 8px;
+  border-radius: var(--f-r);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: transform 110ms ease, border-color 110ms ease, background 110ms ease;
+}
+.hud-role-btn:hover { border-color: var(--f-accent); }
+.hud-role-btn[aria-pressed="true"] {
+  background: var(--f-accent);
+  color: var(--f-on-accent);
+  border-color: var(--f-accent);
+}
+.hud-role-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--role-c, #888);
+  display: inline-block;
+  flex: 0 0 8px;
+}
+.hud-chain-banner {
+  font-size: 11.5px;
+  color: var(--f-ink2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.hud-chain-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--f-r);
+  background: var(--f-accent);
+  color: var(--f-on-accent);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Matrix Stage Panel */
+.hud-matrix-panel {
+  flex: 1 1 auto;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.hud-matrix-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--f-line2);
+}
+.hud-matrix-scroll {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 6px 10px 14px;
+  position: relative;
+}
+.hud-matrix-svg {
+  display: block;
+  font-family: var(--f-font);
+  font-size: 11.5px;
+  fill: var(--f-ink);
+}
+.hud-matrix-row { cursor: pointer; outline: none; }
+.hud-matrix-row:hover .hud-row-bg,
+.hud-matrix-row:focus .hud-row-bg,
+.hud-matrix-row.is-selected .hud-row-bg {
+  fill: var(--hud-grid-hi);
+}
+.hud-col-label {
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hud-col-label:hover, .hud-col-label:focus {
+  text-decoration: underline;
+}
+.hud-kind-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--f-muted);
+}
+.hud-task-label {
+  font-size: 11.5px;
+  fill: var(--f-ink);
+}
+.hud-task-id {
+  font-weight: 700;
+  fill: var(--f-accent);
+}
+.hud-flow-arc {
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+/* Right-hand Collapsible Inspector Drawer */
+.hud-drawer {
+  border-left: var(--f-bw) solid var(--f-line);
+  background: color-mix(in srgb, var(--f-panel) 96%, transparent);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.hud-drawer-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border-bottom: var(--f-bw) solid var(--f-line);
+  background: var(--f-panel);
+  flex: 0 0 auto;
+}
+.hud-drawer-tabs {
+  display: flex;
+  gap: 4px;
+  flex: 1 1 auto;
+}
+.hud-tab-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--f-muted);
+  font: 600 11.5px/1.2 var(--f-hfont);
+  text-transform: var(--f-case);
+  letter-spacing: 0.04em;
+  padding: 5px 8px;
+  border-radius: var(--f-r);
+  cursor: pointer;
+}
+.hud-tab-btn:hover { color: var(--f-ink); background: var(--f-panel2); }
+.hud-tab-btn[aria-selected="true"] {
+  background: var(--f-accent);
+  color: var(--f-on-accent);
+  border-color: var(--f-accent);
+}
+.hud-drawer-body {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 10px 12px 16px;
+}
+
+/* Folded Drawer Slim Rail */
+.hud-drawer-rail {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 4px;
+  height: 100%;
+}
+.hud-workspace.drawer-folded .hud-drawer-head,
+.hud-workspace.drawer-folded .hud-drawer-body {
+  display: none;
+}
+.hud-workspace.drawer-folded .hud-drawer-rail {
+  display: flex;
+}
+.hud-rail-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--f-muted);
+  margin-top: 6px;
+}
+
+/* Inspector Lists & Timelines */
+.hud-drawer details summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--f-ink);
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--f-line2);
+  margin-top: 4px;
+}
+.hud-list { list-style: none; margin: 4px 0 8px; padding: 0; }
+.hud-item-btn {
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--f-ink);
+  font: 12.5px/1.35 var(--f-font);
+  padding: 5px 7px;
+  border-radius: var(--f-r);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hud-item-btn:hover, .hud-item-btn:focus-visible {
+  background: var(--f-panel2);
+  border-color: var(--f-line);
+}
+.hud-item-btn.is-active {
+  background: var(--f-accent-soft);
+  border-color: var(--f-accent);
+}
+.hud-count-pill {
+  font-size: 11px;
+  color: var(--f-muted);
+  white-space: nowrap;
+}
+.hud-who-list { list-style: none; padding: 0; margin: 8px 0 0; }
+.hud-who-list li {
+  border-left: 3px solid var(--role-c, var(--f-accent));
+  padding: 5px 0 7px 10px;
+  margin: 7px 0;
+  background: color-mix(in srgb, var(--f-panel2) 55%, transparent);
+  border-radius: 0 var(--f-r) var(--f-r) 0;
+}
+.hud-who-when { display: block; font-size: 10.5px; color: var(--f-muted); }
+.hud-who-what { font-size: 12px; color: var(--f-ink); margin-top: 2px; }
+.hud-who-ref { font-size: 10.5px; color: var(--f-muted); word-break: break-all; margin-top: 2px; }
+.hud-chip-role {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 2px;
+  margin-left: 5px;
+  background: var(--f-panel);
+  border: 1px solid var(--role-c, var(--f-accent));
+  color: var(--f-ink);
+}
+
+/* Audio Captions Toast (Bottom-left) */
+.hud-caption-bar {
+  position: fixed;
+  left: 14px;
+  bottom: 12px;
+  z-index: 30;
+  padding: 5px 10px;
+  border: 1px solid var(--f-accent);
+  background: var(--f-panel);
+  color: var(--f-ink);
+  font-size: 11.5px;
+  border-radius: var(--f-r);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+.hud-caption-bar.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ============================================================================
+ * LOOK-SPECIFIC STRUCTURAL GEOMETRY & VISUAL SIGNATURES
+ * ============================================================================ */
+
+/* Look 1: Tactical Vector (45-deg chamfered corners, phosphor scanlines) */
+[data-hud-look="tactical-vector"] .hud-panel {
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+[data-hud-look="tactical-vector"] .hud-topbar {
+  background: linear-gradient(180deg, #0f1d29 0%, #09131c 100%);
+}
+
+/* Look 2: Cartographer's Astrolabe (warm parchment texture, double ink rules) */
+[data-hud-look="cartographer-astrolabe"] .hud-panel {
+  box-shadow: inset 0 0 0 3px var(--f-panel), inset 0 0 0 4px var(--f-line2), 0 2px 8px rgba(45, 32, 14, 0.08);
+}
+[data-hud-look="cartographer-astrolabe"] .hud-topbar {
+  background: linear-gradient(180deg, #fbf6ea 0%, #efe5d0 100%);
+  border-bottom: 2px double var(--f-line);
+}
+[data-hud-look="cartographer-astrolabe"] .hud-brand h1 {
+  letter-spacing: 0.02em;
+  font-style: italic;
+}
+
+/* Look 3: Orbital Holodeck (diegetic translucent glass visor + subtle edge glow) */
+[data-hud-look="orbital-holodeck"] .hud-panel {
+  background: linear-gradient(155deg, rgba(16, 26, 54, 0.92) 0%, rgba(10, 16, 36, 0.94) 100%);
+  box-shadow: inset 0 1px 0 rgba(86, 212, 255, 0.22), 0 8px 26px rgba(0, 0, 0, 0.42);
+}
+[data-hud-look="orbital-holodeck"] .hud-topbar {
+  background: linear-gradient(180deg, rgba(13, 21, 46, 0.96) 0%, rgba(7, 11, 24, 0.96) 100%);
+  box-shadow: 0 2px 22px rgba(86, 212, 255, 0.14);
+}
+
+/* Look 4: Kinetic Prism (bold skewed parallelogram rhythm cards + sharp offset shadow) */
+[data-hud-look="kinetic-prism"] .hud-panel {
+  border-width: 2px;
+  box-shadow: 4px 4px 0 var(--f-accent2);
+}
+[data-hud-look="kinetic-prism"] .hud-look-btn,
+[data-hud-look="kinetic-prism"] .hud-chain-badge {
+  transform: skewX(-8deg);
+}
+[data-hud-look="kinetic-prism"] .hud-look-btn > *,
+[data-hud-look="kinetic-prism"] .hud-chain-badge > * {
+  display: inline-block;
+  transform: skewX(8deg);
+}
+[data-hud-look="kinetic-prism"] .hud-brand h1 {
+  letter-spacing: 0.08em;
+  font-weight: 800;
+}
+
+/* Radar sweep & flow dash animation (strictly disabled in calm / reduced motion) */
+@keyframes hudSweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes hudDash {
+  from { stroke-dashoffset: 32; }
+  to { stroke-dashoffset: 0; }
+}
+.hud-radar-sweep {
+  transform-origin: center;
+  animation: hudSweep 7s linear infinite;
+}
+.hud-flow-animated {
+  stroke-dasharray: 6 5;
+  animation: hudDash 1.4s linear infinite;
+}
+
+/* REDUCED MOTION: OS setting OR explicit Less Motion button */
+.hud-calm *, .hud-calm *::before, .hud-calm *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.hud-calm .hud-panel-interactive:hover {
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .hud-panel-interactive:hover {
+    transform: none !important;
+  }
+}

@@ -1,0 +1,97 @@
+look,var,value
+tactical-vector,f-bg,#081017
+tactical-vector,f-panel,#0d1822
+tactical-vector,f-panel2,#132331
+tactical-vector,f-ink,#e6f7f5
+tactical-vector,f-ink2,#b4d9d5
+tactical-vector,f-muted,#86bab5
+tactical-vector,f-line,#234252
+tactical-vector,f-line2,#18303d
+tactical-vector,f-accent,#5ef2e6
+tactical-vector,f-accent2,#ffb84d
+tactical-vector,f-accent-soft,#11323b
+tactical-vector,f-on-accent,#061518
+tactical-vector,f-warn,#ffb84d
+tactical-vector,f-glow,"rgba(94,242,230,0.32)"
+tactical-vector,f-r,2px
+tactical-vector,f-bw,1px
+tactical-vector,f-font,"ui-monospace,""Cascadia Mono"",""JetBrains Mono"",Consolas,monospace"
+tactical-vector,f-hfont,"ui-monospace,""Cascadia Mono"",""JetBrains Mono"",Consolas,monospace"
+tactical-vector,f-case,uppercase
+tactical-vector,f-spring,"cubic-bezier(.2,.9,.3,1)"
+tactical-vector,hud-claude,#ff8a4c
+tactical-vector,hud-chatgpt,#3fe0a8
+tactical-vector,hud-gemini,#63b3ff
+tactical-vector,hud-grid-hi,"rgba(94,242,230,0.14)"
+cartographer-astrolabe,f-bg,#f4ecdc
+cartographer-astrolabe,f-panel,#fbf7ec
+cartographer-astrolabe,f-panel2,#ece1cb
+cartographer-astrolabe,f-ink,#1e1810
+cartographer-astrolabe,f-ink2,#3d3121
+cartographer-astrolabe,f-muted,#5a4a35
+cartographer-astrolabe,f-line,#c5b494
+cartographer-astrolabe,f-line2,#ddd0b6
+cartographer-astrolabe,f-accent,#8f3219
+cartographer-astrolabe,f-accent2,#17594a
+cartographer-astrolabe,f-accent-soft,#efe0c8
+cartographer-astrolabe,f-on-accent,#fffaf0
+cartographer-astrolabe,f-warn,#94500a
+cartographer-astrolabe,f-glow,"rgba(143,50,25,0.18)"
+cartographer-astrolabe,f-r,3px
+cartographer-astrolabe,f-bw,1px
+cartographer-astrolabe,f-font,"Georgia,""Iowan Old Style"",Palatino,serif"
+cartographer-astrolabe,f-hfont,"Georgia,""Iowan Old Style"",Palatino,serif"
+cartographer-astrolabe,f-case,none
+cartographer-astrolabe,f-spring,"cubic-bezier(.25,.8,.25,1)"
+cartographer-astrolabe,hud-claude,#9c3a14
+cartographer-astrolabe,hud-chatgpt,#14634b
+cartographer-astrolabe,hud-gemini,#1d4b9c
+cartographer-astrolabe,hud-grid-hi,"rgba(143,50,25,0.12)"
+orbital-holodeck,f-bg,#060a16
+orbital-holodeck,f-panel,#0c1328
+orbital-holodeck,f-panel2,#131e3d
+orbital-holodeck,f-ink,#edf3ff
+orbital-holodeck,f-ink2,#c2d3f4
+orbital-holodeck,f-muted,#92afde
+orbital-holodeck,f-line,#243b6b
+orbital-holodeck,f-line2,#18284b
+orbital-holodeck,f-accent,#ffbe55
+orbital-holodeck,f-accent2,#56d4ff
+orbital-holodeck,f-accent-soft,#242038
+orbital-holodeck,f-on-accent,#120d02
+orbital-holodeck,f-warn,#ff9c47
+orbital-holodeck,f-glow,"rgba(86,212,255,0.34)"
+orbital-holodeck,f-r,8px
+orbital-holodeck,f-bw,1px
+orbital-holodeck,f-font,"Inter,system-ui,-apple-system,""Segoe UI"",sans-serif"
+orbital-holodeck,f-hfont,"""Segoe UI"",Inter,system-ui,sans-serif"
+orbital-holodeck,f-case,uppercase
+orbital-holodeck,f-spring,"cubic-bezier(.22,1,.36,1)"
+orbital-holodeck,hud-claude,#ff8f52
+orbital-holodeck,hud-chatgpt,#47e5b0
+orbital-holodeck,hud-gemini,#6bc2ff
+orbital-holodeck,hud-grid-hi,"rgba(255,190,85,0.15)"
+kinetic-prism,f-bg,#0c0b12
+kinetic-prism,f-panel,#151320
+kinetic-prism,f-panel2,#201c31
+kinetic-prism,f-ink,#f8f6ff
+kinetic-prism,f-ink2,#d7d0ef
+kinetic-prism,f-muted,#aba2d4
+kinetic-prism,f-line,#3d3460
+kinetic-prism,f-line2,#2a2344
+kinetic-prism,f-accent,#ffd43b
+kinetic-prism,f-accent2,#ff6b8b
+kinetic-prism,f-accent-soft,#2f2848
+kinetic-prism,f-on-accent,#120e02
+kinetic-prism,f-warn,#ff9248
+kinetic-prism,f-glow,"rgba(255,212,59,0.34)"
+kinetic-prism,f-r,0px
+kinetic-prism,f-bw,2px
+kinetic-prism,f-font,"Inter,system-ui,-apple-system,""Segoe UI"",sans-serif"
+kinetic-prism,f-hfont,"""Segoe UI"",Inter,system-ui,sans-serif"
+kinetic-prism,f-case,uppercase
+kinetic-prism,f-spring,"cubic-bezier(.18,1.35,.32,1)"
+kinetic-prism,hud-claude,#ff8559
+kinetic-prism,hud-chatgpt,#3ee8b5
+kinetic-prism,hud-gemini,#74b9ff
+kinetic-prism,hud-grid-hi,"rgba(255,212,59,0.16)"

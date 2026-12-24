@@ -1,0 +1,32 @@
+# The coach in Studio's suite (semantic-layer/ux/suite/trainer) and the sandbox's pilot door (modules/sandbox-mcp/pilot.py):
+# rows current and hanging together, the coach in a browser (both coach styles, both replay styles, reduced motion,
+# rewind, your turn, code, the four pilot doors), then end to end: the real gateway, an MCP conversation and a tab.
+name: trainer
+on:
+  pull_request:
+    paths: ["semantic-layer/ux/suite/**", "modules/sandbox-mcp/**", ".github/workflows/trainer.yml"]
+  push:
+    branches: [master]
+    paths: ["semantic-layer/ux/suite/trainer/**", "modules/sandbox-mcp/pilot.py", ".github/workflows/trainer.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Rows current and hanging together
+        run: python semantic-layer/ux/suite/trainer/build.py --check
+      - name: Pilot door over HTTP
+        run: python -m unittest modules/sandbox-mcp/test_pilot.py
+      - name: Playwright
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: The coach in a browser
+        run: node semantic-layer/ux/suite/trainer/test_trainer.js
+      - name: End to end (gateway, MCP conversation, watched tab)
+        run: node semantic-layer/ux/suite/trainer/test_pilot_e2e.js

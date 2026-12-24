@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: checks first
-        run: python -m unittest modules/sandbox-mcp/test_serve.py modules/sandbox-mcp/space/test_gateway.py
+        run: python -m unittest modules/sandbox-mcp/test_serve.py modules/sandbox-mcp/test_pilot.py modules/sandbox-mcp/space/test_gateway.py
       - name: build and stage the apps (site/apps.csv) into _apps/
         if: env.HF_TOKEN != ''
         run: |

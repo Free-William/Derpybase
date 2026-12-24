@@ -13,6 +13,18 @@ computer or drive, and nothing is shared between conversations.
 `serve.py` reads the rows and calls the reference kernel's own functions (`kernel/derpybase_mini.py`). Standard
 library only.
 
+## Pilot a Studio tab a person watches
+
+`pilot.py` adds five tools (`pilot_verbs`, `pilot_open`, `pilot_join`, `pilot_send`, `pilot_read`) and the tab's side over
+plain HTTP (`POST /pilot/new`, `GET /pilot/CODE`, `POST /pilot/CODE/state`, `POST /pilot/CODE/report`). An AI opens a code
+and hands the person a link, or joins the code the person's tab shows; then it sends the coach's own steps
+([semantic-layer/ux/suite/trainer](../../semantic-layer/ux/suite/trainer/README.md)), never state, and the tab plays them on
+the real controls where the person can rewind them or do them themselves. Only the conversation that opened or joined a
+code can send to it. Codes and their queues live in memory and go after `pilot_minutes` idle. The tab's routes accept
+only pages from the sandbox itself. `python -m unittest modules/sandbox-mcp/test_pilot.py` runs its checks over real HTTP.
+
+Try: "Open a DERPYBase pilot, give me the link, then make bars of attendance by school and keep only the middle school."
+
 ## Run it
 
 ```

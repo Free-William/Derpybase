@@ -1,0 +1,6 @@
+brain,label,url,model,about
+rules,Rules (no AI),,,"Reads your words against this dataset's own fields, views and values. Always there, never makes anything up, and says when it can't."
+space,This sandbox's small model,/v1,local,"The small model running in the online sandbox (no cloud AI). Falls back to rules."
+savant,Savant on this computer,http://127.0.0.1:8765/v1,savant,"Our small helper model, if you run it. Falls back to rules."
+ollama,Ollama on this computer,http://127.0.0.1:11434/v1,gemma3:4b,"Any model you run in Ollama. Falls back to rules."
+custom,Your own endpoint,,,"Any OpenAI-compatible endpoint you type in. Falls back to rules."

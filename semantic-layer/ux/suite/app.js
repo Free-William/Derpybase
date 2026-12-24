@@ -68,7 +68,8 @@
     var brand = h('span', 'brand', 'DERPYBase Studio', bar); brand.title = 'The suite. Demos are in the gallery.';
     var mb = h('button', 'modeb m-' + st.mode + (tmpMode ? ' temp' : ''), st.mode === 'edit' ? (tmpMode ? '✎ Editing · back to Using when you save or cancel' : '✎ Editing · E to leave') : '▶ Using', bar); mb.title = st.mode === 'edit' ? (tmpMode ? 'Editing for one step: the mode you were in comes back when you save or cancel. Press E to go back now.' : 'Editing the suite itself. Press E or click here to go back to using it.') : 'Using the data. Press E to edit the suite itself.';   /* R8-01: the chip says how to leave */ mb.onclick = function () { act('mode'); };
     var groups = [], MC = (function () { try { return JSON.parse(store.getItem('suite.menucustom')) || {}; } catch (e) { return {}; } })(); R.menu.forEach(function (m) { if (groups.indexOf(m.menu) < 0) groups.push(m.menu); });
-    if (MC.order && MC.order.length) groups.sort(function (a, b) { var i = MC.order.indexOf(a), j = MC.order.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+    var ORD = MC.order && MC.order.length ? MC.order : (window.SUITE_MENU_ORDER || []);   /* your own order wins; else the familiar one (trainer/rows/shell.csv: File first, Help last) */
+    if (ORD.length) groups.sort(function (a, b) { var i = ORD.indexOf(a), j = ORD.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
     groups.forEach(function (gname) {
       if ((MC.hidden || []).indexOf(gname) >= 0 && st.mode !== 'edit') return;
       var wrap = h('div', 'mgroup' + ((MC.hidden || []).indexOf(gname) >= 0 ? ' hid' : ''), null, bar), btn = h('button', 'mbtn', gname, wrap), list = h('div', 'mlist', null, wrap);
@@ -551,6 +552,6 @@
     if (st.pin) showMenu(true); else { document.body.classList.add('menu-on'); setTimeout(function () { showMenu(false); }, 2200); }
     paint(); if (qs.get('choose') === '1') chooser(true);
   }
-  window.SUITE_APP = { dslist: function () { return SUITE_DSLIST; }, semEdit: semEdit, keepStacks: keepStacks, undoDepth: function () { return [undo.length, redo.length]; }, setPages: setPages, pageOf: pageOf, h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, tempEdit: tempEdit, endTemp: endTemp, tmpMode: function () { return tmpMode; }, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, dragSource: dragSource, search0: search0, snap: snap, redo: doRedo, undo: doUndo };
+  window.SUITE_APP = { dslist: function () { return SUITE_DSLIST; }, semEdit: semEdit, keepStacks: keepStacks, undoDepth: function () { return [undo.length, redo.length]; }, setPages: setPages, pageOf: pageOf, h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, tempEdit: tempEdit, endTemp: endTemp, tmpMode: function () { return tmpMode; }, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, dragSource: dragSource, search0: search0, snap: snap, restore: function (json) { if (restore(json)) paint(); }, redo: doRedo, undo: doUndo };   /* restore: the trainer's rewind (trainer/trainer.js) puts back the state after any recorded step */
   boot();
 })();

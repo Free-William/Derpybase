@@ -26,6 +26,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "kernel"))
 import derpybase_mini as db  # noqa: E402
+sys.path.insert(0, HERE)
+import pilot  # noqa: E402
 
 PROTOCOL = "2025-06-18"
 TYPES = {"string": "string", "array": "array", "boolean": "boolean"}
@@ -40,6 +42,7 @@ def rows(name):
 TOOLS = rows("tools")
 LIMITS = {r["key"]: r["value"] for r in rows("limits")}
 ABOUT = [r["line"] for r in rows("about")]
+PILOTS = pilot.Pilots(LIMITS)   # an outside AI driving a Studio tab a person watches (pilot.py)
 
 
 def schema(args):
@@ -73,7 +76,7 @@ def table(header, data):
     return [dict(zip(header, r)) for r in data]
 
 
-def run_tool(conn, name, a):
+def run_tool(conn, name, a, sid=None):
     t = next((x for x in TOOLS if x["name"] == name), None)
     if not t:
         raise Refused("No tool named %r" % name)
@@ -85,6 +88,8 @@ def run_tool(conn, name, a):
     if missing:
         raise Refused("Missing argument(s): " + ", ".join(missing))
     k = t["kernel"]
+    if k.startswith("pilot_"):
+        return PILOTS.tool(k, a, sid)
     if k == "about":
         return {"about": ABOUT, "tools": [x["name"] for x in TOOLS], "limits": {x: LIMITS[x] for x in LIMITS if x != "allowed_origins"}}
     if k == "example":
@@ -194,10 +199,10 @@ def handle(boxes, msg, sid):
     if m == "tools/call":
         p = msg.get("params") or {}
         try:
-            out = run_tool(conn, p.get("name"), p.get("arguments") or {})
+            out = run_tool(conn, p.get("name"), p.get("arguments") or {}, sid)
             return {"jsonrpc": "2.0", "id": mid, "result": {"content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False)}],
                                                             "structuredContent": {"result": out}, "isError": False}}, None, 200
-        except (Refused, db.Refusal) as e:
+        except (Refused, pilot.Refused, db.Refusal) as e:
             why = getattr(e, "reasons", None) or [str(e)]
             return {"jsonrpc": "2.0", "id": mid, "result": {"content": [{"type": "text", "text": "Refused: " + "; ".join(why)}], "isError": True}}, None, 200
     return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32601, "message": "No method " + str(m)}}, None, 200
@@ -225,6 +230,32 @@ def make_handler(boxes, run=lambda f, *a: f(*a)):
             self.end_headers()
             self.wfile.write(data)
 
+        def pilot_route(self, method):
+            """The watched tab's side of piloting (pilot.py): same origin only, small JSON bodies."""
+            path, _, q = self.path.partition("?")
+            if not path.startswith("/pilot/"):
+                return False
+            o, host = self.headers.get("Origin"), self.headers.get("Host") or ""
+            if o and o not in origins and o.split("://", 1)[-1] != host:
+                self.send(403, {"error": "Only a page from this sandbox may use its pilot links"})
+                return True
+            body = {}
+            if method == "POST":
+                n = int(self.headers.get("Content-Length") or 0)
+                if n > int(LIMITS["max_body_kb"]) * 1024:
+                    self.send(413, {"error": "Request bigger than %s KB" % LIMITS["max_body_kb"]})
+                    return True
+                try:
+                    body = json.loads(self.rfile.read(n) or b"{}")
+                except ValueError:
+                    self.send(400, {"error": "Not JSON"})
+                    return True
+            else:
+                body = dict(kv.split("=", 1) for kv in q.split("&") if "=" in kv)
+            status, out = PILOTS.http(method, path, body, host)
+            self.send(status, out)
+            return True
+
         def guard(self):
             o = self.headers.get("Origin")
             if o and o not in origins:
@@ -236,6 +267,8 @@ def make_handler(boxes, run=lambda f, *a: f(*a)):
             return True
 
         def do_GET(self):
+            if self.pilot_route("GET"):
+                return
             if self.path == "/":
                 return self.send(200, {"name": "DERPYBase sandbox", "mcp": "/mcp", "about": ABOUT})
             if self.guard():
@@ -247,6 +280,8 @@ def make_handler(boxes, run=lambda f, *a: f(*a)):
                 self.send(204)
 
         def do_POST(self):
+            if self.pilot_route("POST"):
+                return
             if not self.guard():
                 return
             n = int(self.headers.get("Content-Length") or 0)

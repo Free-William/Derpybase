@@ -1,0 +1,9 @@
+verb,args,person_does,plain,says,expect,about
+open_dataset,ds,"Data menu, Choose a dataset…, then the dataset's card",Open {ds_label},*sheet* is *sheet* opened on *{ds_label}*.,ds_is {ds},Start from a dataset: every view that fits it comes with it.
+show_view,viz,"Views tab on the right, then the view's card",Show it as {viz_label},*sheet* is *sheet* shown as *{viz_label}*.,viz_is {viz},Pick how the rows are drawn; the fields already on shelves stay where they fit.
+put_field,field|shelf,"Fields tab on the right, then drag the field onto the shelf",Put {field_label} on {shelf_label},*sheet* is *sheet* with *{shelf_label}* holding *{field_label}*.,enc_has {shelf} {field},The move people do most: a field onto a shelf.
+take_off,shelf,Drag the pill off its shelf back onto the panel,Take {shelf_label} off,*sheet* is *sheet* with nothing on *{shelf_label}*.,enc_empty {shelf},Take a field off a shelf the same way you put it on.
+filter_to,field|value,"The funnel on the field, None, tick the value, OK",Keep only {value} ({field_label}),*sheet* is *sheet* keeping only the rows whose *{field_label}* is *{value}*.,filter_only {field} {value},Keep one value of a field; every chart shows only those rows.
+clear_filters,,"View menu, Clear filters",Clear every filter,*sheet* is *sheet* with every row again.,no_filters,Take every filter off at once.
+page_by,field,Drag the field onto Pages,Page through {field_label},*sheet* is *sheet* paged by *{field_label}*.,pages_is {field},"One value at a time, with play."
+set_look,look,"Look menu, then the look",Switch to the {look_label} look,*suite* is *suite* in the *{look_label}* look.,look_is {look},How the suite looks and moves; the rows don't change.

@@ -265,7 +265,7 @@ def make_handler(boxes, limiter, page, model_url, model=None):
                 self.send_header("Cache-Control", "public, max-age=300")
                 self.end_headers()
                 return self.wfile.write(data)
-            if p == "/mcp":
+            if p == "/mcp" or p.startswith("/pilot/"):
                 return Base.do_GET(self)
             return self.html(LOST, 404)
 

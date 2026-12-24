@@ -8,9 +8,10 @@ model_restarts,5,"If llama-server stops, start it again this many times (pausing
 model_log_lines,200,llama-server's last lines kept in memory; /health shows the newest few.
 model_port,8081,llama-server listens here inside the box only; the gateway is the one door.
 context,8192,Room for Studio's prompt (the contract rows and the project set's fields) plus a plan.
-max_tokens,1200,"A plan is one JSON object; nobody gets a free essay machine."
+max_tokens,1200,A plan is one JSON object; nobody gets a free essay machine.
 asks_per_minute,6,"Per visitor address, for the model only. Studio falls back to Savant and the rules when it's refused."
 studio_provider,site|custom,"The ask box row a first visit starts on: the first of these that the page has (site = ""This site's model"", from PR 384; custom = any OpenAI-compatible server)."
 studio_model,qwen3-1.7b,The name the ask box shows; llama-server answers with the one model it has.
-space_id,FreeWilliam/derpybase-sandbox,"Where the deploy workflow (space-deploy.yml) pushes on every merge to master that touches what the Space ships."
+space_id,FreeWilliam/derpybase-sandbox,Where the deploy workflow (space-deploy.yml) pushes on every merge to master that touches what the Space ships.
 pages,pipeline.html|explain.html|architecture.html|tall_table.html,"Studio's other pages, served beside it so its links (The whole road, How it works) open here. Each must also be in the Dockerfile's COPY."
+public_url,https://freewilliam-derpybase-sandbox.hf.space,Where people open the sandbox; pilot links an AI hands out start with it (pilot.py). Change it with space_id.

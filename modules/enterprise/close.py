@@ -60,6 +60,10 @@ def receive(s):
             if len(rows) != int(r["rows"]):
                 raise ValueError("row count " + name)
             s[r["feed"]] = rows
+        elif r.get("rows", "") != "":
+            rows = list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline="")))
+            if len(rows) != int(r["rows"]):
+                raise ValueError("row count " + name)
     if set(files) != {p.name for p in (folder / month).iterdir() if p.is_file()}:
         raise ValueError("unlisted file")
     if not s.get("MCD_ROSTER") or "CAP_820" not in s:
@@ -81,13 +85,18 @@ def roster(s):
     active = defaultdict(list)
     for i, r in enumerate(s["MCD_ROSTER"], 2):
         mid = r["medicaid_id"].strip()
-        start, end = (date.fromisoformat(r[x]) for x in ("eligibility_start", "eligibility_end"))
-        if not mid or end < start or r["maintenance_type"] != "030" or not r["rate_cell"]:
+        cell = (r["rate_cell"] or "").strip()
+        try:
+            start, end = (date.fromisoformat(r[x]) for x in ("eligibility_start", "eligibility_end"))
+        except ValueError:
+            s["holds"].append(("834", i, "invalid eligibility date"))
+            continue
+        if not mid or end < start or r["maintenance_type"] != "030" or not cell:
             s["holds"].append(("834", i, "missing key, invalid span or termination"))
         elif not start.isoformat()[:7] <= s["month"] <= end.isoformat()[:7]:
             s["holds"].append(("834", i, "outside coverage"))
         else:
-            active[mid].append((i, r["rate_cell"]))
+            active[mid].append((i, cell))
     s["active"] = active
 
 
@@ -96,17 +105,18 @@ def reconcile(s):
     seen = set()
     for i, r in enumerate(s["CAP_820"], 2):
         mid, ref = r["medicaid_id"].strip(), r["remittance_id"].strip()
+        cell = (r["rate_cell"] or "").strip()
         if not ref or ref in seen:
             raise ValueError("blank or repeated remittance at line %d" % i)
         seen.add(ref)
-        if not mid or r["payment_month"] != s["month"] or r["coverage_month"] != s["month"] or r["adjustment_reason"]:
+        if not mid or not cell or r["payment_month"] != s["month"] or r["coverage_month"] != s["month"] or r["adjustment_reason"]:
             s["holds"].append(("820", i, "missing key, adjustment or other period"))
             continue
         value = r["capitation_amount"]
         if not re.fullmatch(r"[0-9]+[.][0-9]{2}", value) or Decimal(value) <= 0:
             s["holds"].append(("820", i, "invalid current amount"))
             continue
-        payments[mid].append((i, r["rate_cell"], value))
+        payments[mid].append((i, cell, value))
     for mid in sorted(set(s["active"]) | set(payments)):
         a, b = s["active"][mid], payments[mid]
         if len(a) == len(b) == 1 and a[0][1] == b[0][1]:
@@ -279,12 +289,25 @@ def _canon(value):
     return value
 
 
+def _allowed_actors(can_do):
+    if can_do == "any":
+        return {"person", "tool"}
+    actors = {a.strip() for a in (can_do or "").split("|") if a.strip()}
+    return actors if actors and actors <= {"person", "tool"} else set()
+
+
 def run(root, month, decisions=None, steps=None):
     """Replay from the drop. A person acknowledges the exact inputs to their step."""
     s = dict(root=Path(root), month=month, tickets=[], holds=[], matched=[])
     definition = sorted(config("close-steps"), key=lambda r: int(r["order"]))
     if steps is None:   # one row in close-handoffs.csv moves a step between a person and a tool
-        moves = {h["step"]: h["done_by"] for h in config("close-handoffs") if h["task_kind"] == "close"}
+        moves = {}
+        for h in config("close-handoffs"):
+            if h.get("task_kind") != "close":
+                raise ValueError("handoff names unknown task_kind: " + repr(h.get("task_kind")))
+            if h["step"] in moves:
+                raise ValueError("duplicate handoff for step: " + h["step"])
+            moves[h["step"]] = h["done_by"]
         unknown = set(moves) - {r["step"] for r in definition}
         if unknown:
             raise ValueError("handoff names no such step: " + ", ".join(sorted(unknown)))
@@ -296,16 +319,32 @@ def run(root, month, decisions=None, steps=None):
         step, actor = r["step"], r["done_by"]
         if any(rule[key] != r[key] for key in rule if key != "done_by"):
             raise ValueError(step + ": assignment may only change done_by")
-        if actor not in ("person", "tool") or r["can_do"] not in ("any", actor):
+        if actor not in ("person", "tool") or actor not in _allowed_actors(r["can_do"]):
             raise ValueError(step + ": assignment refused")
         if actor == "person":
             # what the person signs: the delivered facts, never where this box keeps them
             facts = {key: v for key, v in s.items() if key not in ("root", "waiting")}
             payload = json.dumps([step, _canon(facts)], sort_keys=True, default=str).encode()
             token = hashlib.sha256(payload).hexdigest()
-            if (decisions or {}).get(step) != token:
-                s["waiting"] = dict(step=step, check=r["check"], digest=token)
-                return s
+            decision = (decisions or {}).get(step)
+            if step == "sign":
+                if decision is None:
+                    s["waiting"] = dict(step=step, check=r["check"], digest=token)
+                    return s
+                if not isinstance(decision, dict) or not isinstance(decision.get("by"), str):
+                    raise ValueError("sign: missing signer identity")
+                signer = decision["by"].strip()
+                if signer not in policy().principals():
+                    raise ValueError("sign: unknown signer " + repr(signer))
+                if decision.get("digest") != token:
+                    s["waiting"] = dict(step=step, check=r["check"], digest=token)
+                    return s
+                s["signed_by"] = signer
+            else:
+                given = decision.get("digest") if isinstance(decision, dict) else decision
+                if given != token:
+                    s["waiting"] = dict(step=step, check=r["check"], digest=token)
+                    return s
         if r["tool"]:
             try:
                 TOOLS[r["tool"]](s)
@@ -313,9 +352,11 @@ def run(root, month, decisions=None, steps=None):
                 raise ValueError(step + ": " + str(exc)) from exc
         elif actor != "person" or step != "sign":
             raise ValueError(step + ": missing tool")
-    if not (decisions or {}).get("sign") or rows[-1]["step"] != "sign" or rows[-1]["done_by"] != "person":
+    sign_decision = (decisions or {}).get("sign")
+    sign_digest = sign_decision.get("digest") if isinstance(sign_decision, dict) else None
+    if not sign_digest or not s.get("signed_by") or rows[-1]["step"] != "sign" or rows[-1]["done_by"] != "person":
         raise ValueError("sign: missing final review")
-    s["signed"] = decisions["sign"]
+    s["signed"] = sign_digest
     return s
 
 
@@ -329,13 +370,17 @@ if __name__ == "__main__":
     parser.add_argument("--sign")
     parser.add_argument("--refresh")
     args = parser.parse_args()
-    state = run(args.root, args.month, {"sign": args.sign, "refresh": args.refresh})
+    decisions = {"refresh": args.refresh}
+    if args.sign:
+        decisions["sign"] = {"digest": args.sign, "by": args.principal}
+    state = run(args.root, args.month, decisions)
     if "dashboard" in state:
         dest = args.output / args.month / args.principal.replace(":", "-")
         print(tracker(state["tickets"], args.principal, dest, state["dashboard"], state["holds"]))
         (dest / "close.json").write_text(json.dumps({
             "dashboard": state["dashboard"], "waiting": state.get("waiting"), "signed": state.get("signed"),
+            "signed_by": state.get("signed_by"),
             "holds_by_reason": dict(Counter(h[2] for h in state["holds"]))}, indent=2), encoding="utf-8")
-    print(json.dumps({a: state[a] for a in ("waiting", "signed", "dashboard") if a in state},
+    print(json.dumps({a: state[a] for a in ("waiting", "signed", "signed_by", "dashboard") if a in state},
                      indent=2, default=str))
     print(len(state["tickets"]), "tickets,", len(state["holds"]), "holds")

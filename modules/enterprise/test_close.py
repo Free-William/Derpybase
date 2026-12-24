@@ -53,8 +53,10 @@ class Close(unittest.TestCase):
         result = replay(approved)
         self.assertEqual(result, close.run(self.root, self.month))
         self.assertEqual(result["waiting"]["step"], "sign")
-        approved["sign"] = result["waiting"]["digest"]
-        self.assertEqual(replay(approved)["signed"], approved["sign"])
+        approved["sign"] = {"digest": result["waiting"]["digest"], "by": "user:sam"}
+        done = replay(approved)
+        self.assertEqual(done["signed"], approved["sign"]["digest"])
+        self.assertEqual(done["signed_by"], "user:sam")
         self.cap[1] = self.cap[1].replace("10.00", "11.00")
         self.drop()
         self.assertEqual(replay(approved)["waiting"]["step"], "refresh")
@@ -147,6 +149,79 @@ class Close(unittest.TestCase):
                     self.assertNotIn('"' + t["member"] + '"', page)
             self.assertEqual(actual, oracle)
         self.assertEqual(close.project(tickets, "unknown", snap), {})
+
+    def test_whitespace_rate_cell_held_not_crash(self):
+        # ENT-01: whitespace-only rate_cell must be held at intake, never reaching refresh() -> HOLD-BLANK.
+        self.roster = [self.roster[0], "M1,030,2024-01-01,9999-12-31,   "]
+        self.cap = [self.cap[0], "r1,M1,2025-01,2025-01,   ,10.00,"]
+        self.drop()
+        s = close.run(self.root, self.month)
+        self.assertEqual(s["waiting"]["step"], "sign")
+        self.assertEqual(s["matched"], [])
+        self.assertEqual(s["dashboard"]["months"], 0)
+        self.assertTrue(any(h[0] == "834" and h[1] == 2 for h in s["holds"]))
+        self.assertTrue(any(h[0] == "820" and h[1] == 2 for h in s["holds"]))
+
+    def test_invalid_roster_date_held_not_crash(self):
+        # ENT-02: a single invalid calendar date in MCD_ROSTER is held as an 834 hold; valid rows still close.
+        self.roster = [
+            self.roster[0],
+            "M1,030,2024-01-01,9999-12-31,A",
+            "M2,030,2024-01-01,2025-02-30,A",
+        ]
+        self.cap = [self.cap[0], "r1,M1,2025-01,2025-01,A,10.00,"]
+        self.drop()
+        s = close.run(self.root, self.month)
+        self.assertEqual(s["waiting"]["step"], "sign")
+        self.assertEqual(len(s["matched"]), 1)
+        self.assertEqual(s["matched"][0][0], "M1")
+        self.assertTrue(any(h[0] == "834" and h[1] == 3 for h in s["holds"]))
+
+    def test_auxiliary_manifest_row_count_verified(self):
+        # ENT-03: MANIFEST.csv row count must be checked for every CSV file listed, not just MCD_ROSTER and CAP_820.
+        extra = ("CLAIMS_837", "CLAIMS_837.csv", ["id,val", "1,x"])
+        with (self.folder.parent / "MANIFEST.csv").open("w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow("delivery_month feed file rows bytes sha256".split())
+            for feed, name, lines, row_count in (
+                ("MCD_ROSTER", "MCD_ROSTER", self.roster, len(self.roster) - 1),
+                ("CAP_820", "CAP_820", self.cap, len(self.cap) - 1),
+                (extra[0], extra[1], extra[2], 999999),
+            ):
+                data = ("\n".join(lines) + "\n").encode()
+                (self.folder / name).write_bytes(data)
+                w.writerow([self.month, feed, name, row_count, len(data), hashlib.sha256(data).hexdigest()])
+        with self.assertRaisesRegex(ValueError, "receive: row count CLAIMS_837.csv"):
+            close.run(self.root, self.month)
+
+    def test_handoffs_validation_can_do_grammar_and_signer_identity(self):
+        # ENT-04: unknown task_kind and duplicate handoff steps refused; person|tool can_do accepted;
+        # sign requires an authenticated principal and records signed_by.
+        from unittest import mock
+        real = close.config
+        typo = [{"task_kind": "Close", "step": "refresh", "done_by": "person", "since": "", "why": "typo"}]
+        with mock.patch.object(close, "config", lambda n: typo if n == "close-handoffs" else real(n)):
+            with self.assertRaisesRegex(ValueError, "unknown task_kind"):
+                close.run(self.root, self.month)
+        dup = [
+            {"task_kind": "close", "step": "refresh", "done_by": "person", "since": "", "why": "first"},
+            {"task_kind": "close", "step": "refresh", "done_by": "tool", "since": "", "why": "override"},
+        ]
+        with mock.patch.object(close, "config", lambda n: dup if n == "close-handoffs" else real(n)):
+            with self.assertRaisesRegex(ValueError, "duplicate handoff"):
+                close.run(self.root, self.month)
+        pipe_steps = [dict(r, can_do="person|tool") if r["step"] == "refresh" else dict(r) for r in real("close-steps")]
+        with mock.patch.object(close, "config", lambda n: pipe_steps if n == "close-steps" else real(n)):
+            paused = close.run(self.root, self.month)
+            self.assertEqual(paused["waiting"]["step"], "sign")
+        digest = paused["waiting"]["digest"]
+        with self.assertRaisesRegex(ValueError, "sign: .*signer"):
+            close.run(self.root, self.month, decisions={"sign": digest})
+        with self.assertRaisesRegex(ValueError, "sign: .*signer"):
+            close.run(self.root, self.month, decisions={"sign": {"digest": digest, "by": "attacker:stranger"}})
+        signed = close.run(self.root, self.month, decisions={"sign": {"digest": digest, "by": "user:sam"}})
+        self.assertEqual(signed["signed"], digest)
+        self.assertEqual(signed["signed_by"], "user:sam")
 
 
 if __name__ == "__main__":

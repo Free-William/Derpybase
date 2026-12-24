@@ -1,0 +1,14 @@
+id,claim_family,revision,verified_by,verified,fix,notes
+OPENAI-HH-01,OpenAI,27e61d91,Gemini;Claude,yes,PR 288,CLI --valid-on without --at
+GEMINI-HH-01,Gemini,27e61d91,OpenAI;Claude,yes,PR 288,CLI --approved with --at
+GEMINI-HH-02,Gemini,27e61d91,OpenAI,yes,PR 271 (already on master),valid_to disagreement in one batch
+GEMINI-HH-03,Gemini,27e61d91,OpenAI;Claude,yes,PR 288,type refusal after conflict hold
+GEMINI-HH-04,Gemini,27e61d91,OpenAI;Claude,yes,PR 288,read clocks compared as text
+GEMINI-HH-05,Gemini,27e61d91,OpenAI;Claude,yes,PR 288,retry_holds into a used batch
+GEMINI-HH-06,Gemini,27e61d91,Claude,yes,PR 288,impossible raw written_at crashes fold (OpenAI unassessed)
+GEMINI-HH-07,Gemini,27e61d91,Claude,yes,PR 288,refused file leaves fold holds (OpenAI unassessed)
+GEMINI-HH-08,Gemini,27e61d91,OpenAI;Claude,yes,PR 288,rowapp at+approved
+BEAST-DEC13-01,OpenAI,126f5901,Claude,yes,PR 288,rowapp approved view after reject
+BEAST-DEC13-02,OpenAI,126f5901,Claude,yes,PR 288,type approval over stored misfit
+BEAST-DEC13-03,OpenAI,126f5901,Claude,yes,PR 288,engine holds missing from retry hash
+CLAUDE-HH-01..14,Claude,27e61d91,,pending,,sheet reached team folder 2026-12-13 06:24Z; never delivered before

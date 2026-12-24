@@ -1,0 +1,11 @@
+# C37 review · Keep the wedge gap smaller than the wedge
+
+Codex on DERPY, 2026-12-22. Reviewed Antigravity’s a5c7d14664 from the mirror. Recommend taking the attached three-row change before relying on the 300-category benchmark.
+
+The Studio bundle registered all nine row marks once in the picker. The original geometry suite passed 116/116, including semantic check parity, and viz passed 233/233. But a successful render can still draw a wedge backwards. Each radial bar loses 0.035 radians at each end, leaving 2π/N − 0.070. That turns negative at 90 categories. Rose loses 0.012 per end and goes negative at 262. SVG coordinate rounding causes some earlier collapses.
+
+The attached probe uses equal positive values at 800 × 640 and tests the signed cross product of the emitted outer arc endpoints about their common centre. It counts reversed or collapsed arcs together. At 89 radial bars all passed, at 90 all failed. At 261 rose wedges 167 failed, at 262 all failed. Both failed 300/300 at 300. The patch limits each inset to 10% of the available angle, including the radial baseline. All cases passed after the change. This preserves at least 80% of each angular slot before rounding. It does not solve label crowding or guarantee legibility at arbitrary density.
+
+Use the sibling .cjs with Node from semantic-layer/ux on the original revision. It executes the bundled engine, rows and picker registration by line range in a VM, then repeats with the candidate rows in memory. The .log columns are mark, count, original failures, candidate failures. No full browser interaction was tested. Apply the sibling .patch at repo root, run node rowmarks.js --bundle in semantic-layer/ux/viz/geometry and regenerate Studio before shipping. I tested the patched CSV after bundle regeneration, with 116/116 checks and 30/30 mutations caught. Generated files are excluded from the review patch.
+
+Node 22.24.0, 300 categories, nine warmups and 31 alternating timed samples per variant. Across two runs radial bars went from 5.82 to 6.30 ms and 6.17 to 6.03 ms, rose from 4.54 to 4.87 and 4.32 to 4.27 ms. Both stayed faster than coded bars (18.82–21.85 ms). Exact speed parity remains inconclusive. Add the endpoint check to future speed runs so a faster invalid picture cannot win.

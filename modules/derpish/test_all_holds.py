@@ -147,19 +147,54 @@ class AllHolds(unittest.TestCase):
             self.assertEqual(db.execute(sql).fetchall(), [
                 (1, None, None, "'bad' is not a day written iso"), (2, None, clean, None)], op)
 
+    def test_errors_before_grouping(self):
+        lang = dl.Language()
+        db = sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.execute('CREATE TABLE cases(ord, x, g)')
+        db.executemany('INSERT INTO cases VALUES (?, ?, ?)',
+                       [(3, 'later', 1), (2, 'bad', 1), (1, '2026-01-01', 2)])
+        program(lang, 'by g', 'row', [('answer', 'field', 'row|"g"')])
+        program(lang, 'day probe', 'row', [('x', 'field', 'row|"x"'),
+                ('day', 'read date', 'x|"iso"'), ('answer', 'is whole number', 'day')])
+        program(lang, 'size', 'rows', [('answer', 'count', 'rows')])
+        reason = "'bad' is not a day written iso"
+        for op in ('keep', 'in order of', 'each', 'group'):
+            steps = ([('parts', 'group', 'rows|day probe')] if op == 'group' else
+                     [('items', op, 'rows|day probe'),
+                      ('parts', 'group', 'items|not' if op == 'each' else 'items|by g')])
+            for tail, expected in [
+                    ([('answer', 'each pile', 'parts|size')], (None, None, None, reason)),
+                    ([('ks', 'keys of', 'parts'), ('answer', 'count', 'ks')], (None, reason))]:
+                key = program(lang, 'group probe', 'rows', steps + tail)
+                sql = cp.to_sql(lang, *key, 'cases', order_col='ord')
+                self.assertEqual(db.execute(sql).fetchall(), [expected], (op, tail))
+
+    def test_either_boolean_provenance(self):
+        lang = dl.Language()
+        db = sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.execute('CREATE TABLE cases(ord, x)')
+        db.executemany('INSERT INTO cases VALUES (?, ?)', enumerate(['abc', '0', '', 0, 1]))
+        key = program(lang, 'choose', 'row', [('x', 'field', 'row|"x"'),
+                      ('flag', 'is', '1|1'), ('chosen', 'either', 'x|flag|1'),
+                      ('answer', 'is whole number', 'chosen')])
+        sql = cp.to_sql(lang, *key, 'cases', order_col='ord')
+        self.assertEqual([r[0] for r in db.execute(sql)], [0, 0, 1, 1, 0])
+
     def test_boolean_selectors(self):
         lang = dl.Language()
         db = sqlite3.connect(':memory:')
         self.addCleanup(db.close)
         db.execute('CREATE TABLE cases(ord, x)')
         for op in ('smaller of', 'larger of', 'earlier of', 'later of'):
-            for args in ('flag|flag', 'flag|x', 'x|flag'):
+            for args in ('flag|flag', 'flag|x', 'x|flag', 'x|2', '2|x'):
                 row = program(lang, 'selector', 'row', [('x', 'field', 'row|"x"'),
                               ('flag', 'is', 'x|1'), ('selected', op, args),
                               ('answer', 'is whole number', 'selected')])
                 batch = program(lang, 'selection', 'rows', [('items', 'each', 'rows|selector'),
                                 ('answer', 'first of', 'items')])
-                for x in (-1, 0, 1, 2):
+                for x in (-1, 0, 1, 2, -0.0, 0.0, 1.0, 2.0):
                     db.execute('DELETE FROM cases')
                     db.execute('INSERT INTO cases VALUES (1, ?)', (x,))
                     expected = dl.run(lang, *row, {'row': dict(x=x)})

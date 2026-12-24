@@ -107,7 +107,7 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
+HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
            dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.whole_field, dl.is_empty, dl.add_up, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
 
 
@@ -115,7 +115,7 @@ def _groups_by(xs, key):
     out = {}
     for x in xs:
         out.setdefault(key(x), []).append(x)
-    return {k: out[k] for k in held_last(out)}
+    return {k: out[k] for k in group_keys(out)}
 
 
 # Emit imports and reserve their bindings from the same rows.
@@ -1006,8 +1006,14 @@ def _sql_boolean(T, word, parts, flags):
             return left
         if _MIXED_BOOLEAN in flags[1:]:
             return _MIXED_BOOLEAN
-        return "(CASE WHEN %s THEN %s ELSE %s END)" % (parts[0], left or "0", right or "0")
+        return "(CASE WHEN %s THEN %s ELSE %s END)" % (_sql_truthy(parts[0]), left or "0", right or "0")
     return None
+
+
+def _sql_truthy(expr):
+    # Match Python bool(v) in SQLite while referencing expr once: unary + strips column affinity so
+    # text/blob never coerce to 0, BINARY keeps whitespace/NUL text distinct from '', and NULL/0/0.0/''/b'' are false.
+    return "COALESCE((+(%s)) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0)" % expr
 
 
 def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=None):
@@ -1018,23 +1024,24 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
         ch, th, eh = hpreds
         cr, tr, er = notes
         ce, te, ee = eagers
+        ct = _sql_truthy(cv)
         # Mirror lazy evaluation: only the chosen branch's value, held state, reason, and eager error apply.
         if ch:
-            val = "(CASE WHEN %s THEN NULL WHEN %s THEN %s ELSE %s END)" % (ch, cv, tv, ev)
+            val = "(CASE WHEN %s THEN NULL WHEN %s THEN %s ELSE %s END)" % (ch, ct, tv, ev)
             h_col = "(CASE WHEN %s THEN 1 WHEN %s THEN %s ELSE %s END)" % (
-                ch, cv, ("(CASE WHEN %s THEN 1 END)" % th) if th else "NULL",
+                ch, ct, ("(CASE WHEN %s THEN 1 END)" % th) if th else "NULL",
                 ("(CASE WHEN %s THEN 1 END)" % eh) if eh else "NULL")
             r_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (
-                ch, cr or "NULL", cv, tr or "NULL", er or "NULL")) if (cr or tr or er) else None
+                ch, cr or "NULL", ct, tr or "NULL", er or "NULL")) if (cr or tr or er) else None
             e_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (
-                ch, ce or "NULL", cv, te or "NULL", ee or "NULL")) if (ce or te or ee) else None
+                ch, ce or "NULL", ct, te or "NULL", ee or "NULL")) if (ce or te or ee) else None
         else:
             val = fill(tpl[word], parts)
             h_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (
-                cv, ("(CASE WHEN %s THEN 1 END)" % th) if th else "NULL",
+                ct, ("(CASE WHEN %s THEN 1 END)" % th) if th else "NULL",
                 ("(CASE WHEN %s THEN 1 END)" % eh) if eh else "NULL")) if (th or eh) else None
-            r_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (cv, tr or "NULL", er or "NULL")) if (tr or er) else None
-            e_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (cv, te or "NULL", ee or "NULL")) if (te or ee) else None
+            r_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (ct, tr or "NULL", er or "NULL")) if (tr or er) else None
+            e_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (ct, te or "NULL", ee or "NULL")) if (te or ee) else None
         return val, h_col, r_col, e_col, False
 
     if word == "held when":
@@ -1042,19 +1049,20 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
         ch, vh, nh = hpreds
         cr, vr, nr = notes
         ce, ve, ne = eagers
+        ct = _sql_truthy(cv)
         note_r = ("(CASE WHEN %s THEN %s ELSE %s END)" % (nh, nr or "NULL", nv)) if nh else nv
         v_h = ("(CASE WHEN %s THEN 1 END)" % vh) if vh else "NULL"
         if ch:
-            val = "(CASE WHEN %s THEN NULL WHEN %s THEN NULL ELSE %s END)" % (ch, cv, vv)
-            h_col = "(CASE WHEN %s THEN 1 WHEN %s THEN 1 ELSE %s END)" % (ch, cv, v_h)
-            r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (ch, cr or "NULL", cv, note_r, vr or "NULL")
+            val = "(CASE WHEN %s THEN NULL WHEN %s THEN NULL ELSE %s END)" % (ch, ct, vv)
+            h_col = "(CASE WHEN %s THEN 1 WHEN %s THEN 1 ELSE %s END)" % (ch, ct, v_h)
+            r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (ch, cr or "NULL", ct, note_r, vr or "NULL")
             e_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (
-                ch, ce or "NULL", cv, ne or "NULL", ve or "NULL")) if (ce or ne or ve) else None
+                ch, ce or "NULL", ct, ne or "NULL", ve or "NULL")) if (ce or ne or ve) else None
         else:
-            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (cv, vv)
-            h_col = "(CASE WHEN %s THEN 1 ELSE %s END)" % (cv, v_h)
-            r_col = "(CASE WHEN %s THEN %s ELSE %s END)" % (cv, note_r, vr or "NULL")
-            e_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (cv, ne or "NULL", ve or "NULL")) if (ne or ve) else None
+            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (ct, vv)
+            h_col = "(CASE WHEN %s THEN 1 ELSE %s END)" % (ct, v_h)
+            r_col = "(CASE WHEN %s THEN %s ELSE %s END)" % (ct, note_r, vr or "NULL")
+            e_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (ct, ne or "NULL", ve or "NULL")) if (ne or ve) else None
         return val, h_col, r_col, e_col, False
 
     if word == "unsure as":
@@ -1067,7 +1075,8 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
 
     if word == "not":
         v, hp, r, e = parts[0], hpreds[0], notes[0], eagers[0]
-        val = "(CASE WHEN %s THEN NULL WHEN %s THEN 0 ELSE 1 END)" % (hp, v) if hp else fill(tpl[word], parts)
+        vt = _sql_truthy(v)
+        val = "(CASE WHEN %s THEN NULL WHEN %s THEN 0 ELSE 1 END)" % (hp, vt) if hp else fill(tpl[word], parts)
         return val, None, r, e, (hp is not None)
 
     if word == "is":
@@ -1091,9 +1100,11 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
         ah, bh = hpreds
         ar, br = notes
         ae, be = eagers
+        at = _sql_truthy(av)
+        bt = _sql_truthy(bv)
         any_e = _sql_coalesce([ae, be])
-        af = ("(NOT %s AND (CASE WHEN %s THEN 0 ELSE 1 END))" % (ah, av)) if ah else ("(CASE WHEN %s THEN 0 ELSE 1 END)" % av)
-        bf = ("(NOT %s AND (CASE WHEN %s THEN 0 ELSE 1 END))" % (bh, bv)) if bh else ("(CASE WHEN %s THEN 0 ELSE 1 END)" % bv)
+        af = ("(NOT %s AND (CASE WHEN %s THEN 0 ELSE 1 END))" % (ah, at)) if ah else ("(CASE WHEN %s THEN 0 ELSE 1 END)" % at)
+        bf = ("(NOT %s AND (CASE WHEN %s THEN 0 ELSE 1 END))" % (bh, bt)) if bh else ("(CASE WHEN %s THEN 0 ELSE 1 END)" % bt)
         any_h = _sql_any_pred([ah, bh])
         any_r = _sql_coalesce([ar, br])
         if ar and br and ar != br:
@@ -1118,9 +1129,11 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
         ah, bh = hpreds
         ar, br = notes
         ae, be = eagers
+        at_v = _sql_truthy(av)
+        bt_v = _sql_truthy(bv)
         any_e = _sql_coalesce([ae, be])
-        at = ("(NOT %s AND (CASE WHEN %s THEN 1 ELSE 0 END))" % (ah, av)) if ah else ("(CASE WHEN %s THEN 1 ELSE 0 END)" % av)
-        bt = ("(NOT %s AND (CASE WHEN %s THEN 1 ELSE 0 END))" % (bh, bv)) if bh else ("(CASE WHEN %s THEN 1 ELSE 0 END)" % bv)
+        at = ("(NOT %s AND (CASE WHEN %s THEN 1 ELSE 0 END))" % (ah, at_v)) if ah else ("(CASE WHEN %s THEN 1 ELSE 0 END)" % at_v)
+        bt = ("(NOT %s AND (CASE WHEN %s THEN 1 ELSE 0 END))" % (bh, bt_v)) if bh else ("(CASE WHEN %s THEN 1 ELSE 0 END)" % bt_v)
         any_h = _sql_any_pred([ah, bh])
         any_r = _sql_coalesce([ar, br])
         if any_e:
@@ -1331,8 +1344,9 @@ class _TGroups:
 
 
 class _TGroupResult:
-    def __init__(self, s_cte, scalar, held=None, reason=None, eager=None):
+    def __init__(self, s_cte, scalar, source_cte, held=None, reason=None, eager=None):
         self.s_cte = s_cte
+        self.source_cte = source_cte
         self.scalar = scalar
         self.held, self.reason, self.eager = held, reason, eager
 
@@ -1378,9 +1392,8 @@ class _TableSQL:
         return "%s.%s" % (row_ref.alias, _q(alias))
 
     def _truthy(self, sc):
-        # Pin COLLATE BINARY so whitespace text under RTRIM and NUL text match Python bool(s).
-        t = "((CASE WHEN typeof(%s) = 'text' THEN ((+%s) COLLATE BINARY <> '') WHEN %s THEN 1 ELSE 0 END) = 1)" % (
-            sc.val, sc.val, sc.val)
+        # Match Python bool(v) including non-empty text (under BINARY) and non-empty blobs.
+        t = "(%s = 1)" % _sql_truthy(sc.val)
         return ("(NOT %s AND %s)" % (sc.held, t)) if sc.held else t
 
     def _add_cte(self, body):
@@ -1688,6 +1701,7 @@ class _TableSQL:
             if not isinstance(key_sc, _TScalar):
                 raise NoSQL("group key %s must return a scalar" % key_prog)
             cur_cte, cur_where = self._emit_row_layers(rel, alias, layers)
+            rel = self._with_item_errors(rel, alias, cur_cte, cur_where, key_sc.eager)
             kh_expr = ("(CASE WHEN %s THEN 1 END)" % key_sc.held) if key_sc.held else "NULL"
             kr_expr = key_sc.reason if key_sc.reason is not None else "NULL"
             ke_expr = key_sc.eager if key_sc.eager is not None else "NULL"
@@ -1788,7 +1802,7 @@ class _TableSQL:
             if not isinstance(out, _TScalar):
                 self.s_cte = prev_s
                 raise NoSQL("each pile(%s) must produce a scalar per group in SQL" % pile_prog)
-            return _TGroupResult(self.s_cte, out, held=grp.held, reason=grp.reason, eager=grp.eager)
+            return _TGroupResult(self.s_cte, out, prev_s, held=grp.held, reason=grp.reason, eager=grp.eager)
 
         # Table / list operations
         if word == "count":
@@ -1805,8 +1819,9 @@ class _TableSQL:
             if not isinstance(rel, _TRel):
                 raise NoSQL("%s expects a table/list in %s" % (word, program))
             alias = rel.alias or self.next_alias()
+            layers = [] if self.depth == 0 else None
             prev_rl = self.row_layers
-            self.row_layers = None
+            self.row_layers = (layers, alias) if layers is not None else None
             self.depth += 1
             try:
                 pred = self._apply_prog_to_item(prog_name, self._item_for_rel(rel, alias), frames)
@@ -1815,24 +1830,26 @@ class _TableSQL:
                 self.row_layers = prev_rl
             if not isinstance(pred, _TScalar):
                 raise NoSQL("%s predicate %s must return a scalar" % (word, prog_name))
+            cur_cte, cur_where = self._emit_row_layers(rel, alias, layers) if layers else (rel.cte, rel.where)
+            cur_rel = _TRel(rel.kind, cur_cte, alias=rel.alias, where=cur_where, held=rel.held, reason=rel.reason, eager=rel.eager)
             ok_cond = self._truthy(pred)
             if word == "count where":
-                cond = self._rel_cond(rel, alias, ok_cond)
+                cond = self._rel_cond(cur_rel, alias, ok_cond)
                 sj = self._s_join(alias, cond) if self.depth > 0 else ""
-                q = "(SELECT COUNT(*) FROM %s AS %s%s WHERE %s)" % (_q(rel.cte), alias, sj, cond)
+                q = "(SELECT COUNT(*) FROM %s AS %s%s WHERE %s)" % (_q(cur_cte), alias, sj, cond)
             elif word == "any where":
-                cond = self._rel_cond(rel, alias, ok_cond)
+                cond = self._rel_cond(cur_rel, alias, ok_cond)
                 sj = self._s_join(alias, cond) if self.depth > 0 else ""
-                q = "(EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s))" % (_q(rel.cte), alias, sj, cond)
+                q = "(EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s))" % (_q(cur_cte), alias, sj, cond)
             else:
                 bad = "(NOT (%s))" % ok_cond
-                cond = self._rel_cond(rel, alias, bad)
+                cond = self._rel_cond(cur_rel, alias, bad)
                 sj = self._s_join(alias, cond) if self.depth > 0 else ""
-                q = "(NOT EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s))" % (_q(rel.cte), alias, sj, cond)
+                q = "(NOT EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s))" % (_q(cur_cte), alias, sj, cond)
             # All three predicates visit every item, even after EXISTS is
             # settled. Ordinary holds count as false. The first eager error
             # in list order invalidates the entire answer.
-            rel = self._with_item_errors(rel, alias, rel.cte, rel.where, pred.eager)
+            rel = self._with_item_errors(rel, alias, cur_cte, cur_where, pred.eager)
             return self._wrap_rel_hold(rel, q, None, None, None, False)
 
         if word == "each":
@@ -2346,15 +2363,19 @@ class _TableSQL:
             sc = res.scalar
             ans = "(CASE WHEN %s THEN NULL ELSE %s END)" % (sc.held, sc.val) if sc.held else sc.val
             ans_r = sc.reason if sc.reason is not None else "NULL"
-            return (
-                'WITH %s SELECT '
+            groups = (
+                'SELECT s."derpish gid" AS gid, '
                 '(CASE WHEN s."derpish gk_h" IS NOT NULL THEN NULL ELSE s."derpish gk_v" END) AS group_key, '
                 's."derpish gk_r" AS group_key_hold_reason, '
-                '%s AS answer, %s AS hold_reason '
-                'FROM %s AS s ORDER BY s."derpish gid" ASC'
-                % (", ".join(all_ctes), ans, ans_r, _q(res.s_cte)),
-                "groups",
-            )
+                '%s AS answer, %s AS hold_reason FROM %s AS s'
+                % (ans, ans_r, _q(res.s_cte)))
+            if res.held:
+                # The pre-group scalar row survives even when no piles remain.
+                source = " FROM %s AS s" % _q(res.source_cte) if res.source_cte else ""
+                groups += (" WHERE NOT (%s) UNION ALL SELECT NULL, NULL, NULL, NULL, %s%s WHERE %s"
+                           % (res.held, res.reason or res.eager or "NULL", source, res.held))
+            return ("WITH %s SELECT group_key, group_key_hold_reason, answer, hold_reason "
+                    "FROM (%s) ORDER BY gid" % (", ".join(all_ctes), groups), "groups")
         if isinstance(res, _TRel):
             alias = res.alias or self.next_alias()
             if res.held is None:

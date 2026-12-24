@@ -8,3 +8,7 @@ edit,change the content,Web Edit / Overwrite,Contributor / Build
 export_to_tool,send the content or its data to another tool,Download Workbook/Save a Copy,Analyze in Excel / Build
 ai_read,an AI agent reads the rows it is allowed to see,AI Access,(no equivalent)
 set_rights,approve changes to rights rows,Set Permissions,Admin / Member (manage permissions)
+set_accounts,approve changes to accounts and sign-in methods (modules/accounts),Site Administrator (users),User Administrator (Entra ID)
+handle_requests,answer a person's requests about their own data (see export correct forget),(no equivalent),(no equivalent; Microsoft Purview data subject requests)
+erase_data,approve erasing a person's values from every version of the store,(no equivalent),(no equivalent; Purview DSR deletion)
+audit_rights,read the history of rights changes and ask what a change would do,Site Administrator (admin insights),Fabric administrator (audit log)

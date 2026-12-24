@@ -14,6 +14,9 @@ and fetch branches from the host-synced read-only mirror offline.
 Standard library only; no network access; never pushes to the mirror.
 """
 import argparse
+import csv
+import hashlib
+import json
 import os
 import re
 import shutil
@@ -66,18 +69,152 @@ def mirror_heads(repo_dir):
     return heads
 
 
+# The staged bridge is standalone. Both entry points use the same roster and gate.
+SEAL_FOLDER = Path("Process/seals")
+SEAL_HEADER = ["job", "participant", "roster_sha256", "sha256"]
+
+
+def digest(value):
+    data = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(data.encode("ascii")).hexdigest()
+
+
+def rounds(work):
+    path = work / "blind-jobs.csv"
+    jobs = {}
+    try:
+        stream = path.open(encoding="utf-8-sig", newline="")
+    except FileNotFoundError:
+        return jobs
+    with stream:
+        reader = csv.reader(stream)
+        if next(reader, []) != ["job", "participant", "branch"]:
+            raise ValueError("Expected job,participant,branch in blind-jobs.csv")
+        for job, who, branch in reader:
+            if not all(re.fullmatch("[a-z0-9][a-z0-9_-]{0,63}", s) for s in (job, who)):
+                raise ValueError("Invalid job or participant")
+            validate_ref(branch)
+            group = jobs.setdefault(job, {})
+            if who in group or branch.casefold() in {"master", *(b.casefold() for b in group.values())}:
+                raise ValueError("Expected distinct participants and submission branches")
+            group[who] = branch
+    if any(len(group) < 2 for group in jobs.values()):
+        raise ValueError("Each blind job needs at least two participants")
+    return jobs
+
+
+def receipt_path(work, job, group, who, out=False):
+    name = "seal-%s-%s.csv" % (who, digest([job, group]))
+    return work / ("team-out" if out else "team") / SEAL_FOLDER / name
+
+
+def receipts(work, job, group):
+    result = {}
+    for who in sorted(group):
+        path = receipt_path(work, job, group, who)
+        if list(path.parent.glob(path.stem + "-*.csv")):
+            raise ValueError("Conflicting seal receipts for " + who)
+        with path.open(encoding="utf-8", newline="") as stream:
+            rows = list(csv.reader(stream))
+        if (len(rows) != 2 or rows[0] != SEAL_HEADER or len(rows[1]) != 4
+                or rows[1][:3] != [job, who, digest([job, group])]
+                or not re.fullmatch("[0-9a-f]{64}", rows[1][3])):
+            raise ValueError("Invalid seal receipt for " + who)
+        result[who] = rows[1][3]
+    return result
+
+
+def reveal_path(work, job, group):
+    return work / ".derpy" / ("revealed-" + digest([job, group]))
+
+
+def blocked(mirror):
+    work = Path(mirror).resolve().parent.parent
+    hidden = set()
+    for job, group in rounds(work).items():
+        try:
+            marker = reveal_path(work, job, group).read_text("ascii")
+            if marker == digest(receipts(work, job, group)):
+                continue
+        except (OSError, ValueError, csv.Error):
+            pass
+        hidden.update(b.casefold() for b in group.values())
+    return hidden
+
+
+def guard(mirror, branch):
+    hidden = blocked(mirror)
+    if branch.casefold() in hidden:
+        raise ValueError("Blind branch held until reveal")
+    return bool(hidden)
+
+
+def commitment(root, files):
+    manifest = {}
+    for file in files:
+        path = Path(file).resolve(strict=True)
+        name = path.relative_to(root.resolve()).as_posix()
+        if name in manifest or not path.is_file():
+            raise ValueError('Expected distinct workspace files')
+        manifest[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    if not manifest:
+        raise ValueError('No files to seal')
+    return digest(manifest)
+
+
+def seal(work, argv):
+    parser = argparse.ArgumentParser(prog="derpy seal")
+    parser.add_argument("job")
+    parser.add_argument("files", nargs="+")
+    parser.add_argument("--from", dest="who", default=os.environ.get("DERPY_PARTICIPANT"))
+    parser.add_argument("--reveal", action="store_true")
+    args = parser.parse_args(argv)
+    job, who = args.job, args.who
+    group = rounds(work).get(job, {})
+    if who not in group:
+        raise ValueError("Choose a roster participant with --from")
+    dest = receipt_path(work, job, group, who, out=True)
+    stage = work / ".derpy" / dest.name
+    if args.reveal:
+        hashes = receipts(work, job, group)
+        if stage.read_bytes() != receipt_path(work, job, group, who).read_bytes():
+            raise ValueError("Local seal disagrees with shared receipt")
+        if commitment(work, args.files) != hashes[who]:
+            raise ValueError("Submission changed after seal")
+        marker = reveal_path(work, job, group)
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text(digest(hashes), encoding="ascii")
+        return "Revealed " + job
+    value = commitment(work, args.files)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if receipt_path(work, job, group, who).exists():
+        raise ValueError("Already sealed")
+    if dest.exists():
+        raise FileExistsError("Receipt already queued")
+    # Stage outside the watched folder so a tick cannot copy half a receipt.
+    stage.parent.mkdir(parents=True, exist_ok=True)
+    with stage.open("x", encoding="utf-8", newline="") as stream:
+        csv.writer(stream).writerows([SEAL_HEADER, [job, who, digest([job, group]), value]])
+    shutil.copyfile(stage, stage.with_suffix(".pending"))
+    stage.with_suffix(".pending").replace(dest)
+    return "Queued seal %s %s %s" % (job, who, value)
+
+
 def list_refs(mirror):
     """List refs currently mirrored in a bare mirror without network access."""
     mirror = Path(mirror)
     if not (mirror / "HEAD").exists():
         return []
-    return [(b, sha, ctime) for b, (sha, ctime) in sorted(mirror_heads(mirror).items())]
+    hidden = blocked(mirror)
+    return [(b, sha, ctime) for b, (sha, ctime) in sorted(mirror_heads(mirror).items())
+            if b.casefold() not in hidden]
 
 
 def fetch_ref(mirror, clone, ref, remote="mirror"):
     """Fetch one branch from mirror into clone as refs/remotes/<remote>/<ref>.
     Tries local-object fast path, then direct bare-repo fetch, then an incremental bundle bridge (zero sh.exe)."""
     validate_ref(ref)
+    guard(mirror, ref)
     validate_remote(remote)
     mirror = Path(mirror).resolve()
     clone = Path(clone).resolve()
@@ -162,6 +299,7 @@ def clone_repo(mirror, dst, branch=None, remote="origin", depth=None):
         raise RuntimeError("no repo mirror at %s (wait for the host check or run derpy mirror sync)" % mirror)
     branch = branch or _default_branch(mirror)
     validate_ref(branch)
+    guarded = guard(mirror, branch)
     rc, out, _ = git_safe("rev-parse", "-q", "--verify", "refs/heads/" + branch, cwd=mirror)
     if rc != 0 or not out.strip():
         raise RuntimeError("branch %r is not in %s (check installer/mirror-refs.csv)" % (branch, mirror))
@@ -172,7 +310,9 @@ def clone_repo(mirror, dst, branch=None, remote="origin", depth=None):
     existed = dst.exists()
     dst.parent.mkdir(parents=True, exist_ok=True)
     shallow = ["--depth", str(int(depth))] if depth else []
-    src = mirror.as_uri() if depth else str(mirror)
+    if guarded:
+        shallow.append("--single-branch")
+    src = mirror.as_uri() if depth or guarded else str(mirror)
     rc_c, _out_c, _err_c = git_safe("clone", "-q", "--no-tags", *shallow, "--origin", remote, "--branch", branch,
                                     src, str(dst))
     if rc_c == 0:

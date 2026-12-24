@@ -177,6 +177,30 @@ def test_bi_pooled_mean_and_sparse_retention():
     assert pm["B"] == dl.Held("negative sample size")
     assert isinstance(pm["C"], dl.Held)
 
+    # A held total must preserve the field reason and leave other sites intact.
+    program = "site pooled means"
+    loaded = cp.load_python(T, program, sc)
+    standalone = _exec_standalone(T, program, sc)
+    blank = dl.Held("mean is blank", "missing")
+    for sample, expected in [
+        ({"mean": None, "n": 1}, blank),
+        ({"mean": None, "n": 0}, blank),
+        ({"n": 1}, blank),
+        ({"mean": "3", "n": 2}, dl.Held("mean '3' is not a whole number", "cannot judge")),
+        ({"mean": True, "n": 1}, dl.Held("mean True is not a whole number", "cannot judge")),
+        ({"mean": 2, "n": None}, dl.Held("n is blank", "missing")),
+        ({"mean": 2}, dl.Held("n is blank", "missing")),
+        ({"mean": 2, "n": -1}, dl.Held("negative sample size")),
+        ({"mean": 2, "n": 0}, 5),
+        ({"mean": 2, "n": 2}, 3),
+    ]:
+        rows = [{"site": "A", "mean": 5, "n": 1}, {"site": "A", **sample},
+                {"site": "B", "mean": 7, "n": 1}]
+        for ordered in (rows, rows[::-1]):
+            got = dl.run(T, program, sc, {"rows": ordered})
+            want = _norm({"A": expected, "B": 7})
+            assert _norm(got) == _norm(loaded(ordered)) == _norm(standalone(ordered)) == want, ordered
+
     # Sparse retention: exact text preservation, null/blank exclusion, missing key & non-text holds
     valid_visits = [
         {"period": "before", "person": "0"},

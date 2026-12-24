@@ -1,0 +1,14 @@
+path,recipe,key
+modules/determinism/rows/wins.csv,append,id
+modules/determinism/rows/gaps.csv,append,id
+modules/determinism/rows/tasks.csv,append,id
+modules/forks/rows/log.csv,log,
+modules/forks/rows/seals.csv,seal,
+modules/forks/index.html,view,
+modules/forks/views/report.md,view,
+modules/forks/views/options.csv,view,
+modules/forks/views/decisions.csv,view,
+modules/forks/views/built-at.txt,view,
+DERPYBASE-ALL-IN-ONE.md,bundle,
+DERPYBASE-ESSENTIALS.md,bundle,
+PUBLISHED-FILES.sha256,manifest,

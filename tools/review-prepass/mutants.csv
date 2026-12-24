@@ -1,0 +1,28 @@
+file,old,new,why
+prepass.py,"        for rule in added_rules:\n            if rule[""tests_count""] == ""no"" and is_test:\n                continue","        for rule in added_rules:\n            pass",tests_count=no ignored on added-line rules
+prepass.py,"                if pat.search(text) and not (unless and unless.search(text)):","                if pat.search(text):",unless allowlist ignored
+prepass.py,"        for rule in byte_rules:\n            if rule[""tests_count""] == ""no"" and is_test:\n                continue\n            if rule[""skip_paths""] and path_matches(rel, rule[""skip_paths""]):\n                continue","        for rule in byte_rules:\n            pass",skip_paths ignored for byte rules
+prepass.py,"            if len(row) != expected_cols:","            if False:",ragged CSV rows not caught
+prepass.py,"        if len(set(header)) != len(header):","        if False:",duplicate CSV header columns not caught
+prepass.py,"                    if val in seen:","                    if False:",duplicate CSV primary keys not caught
+prepass.py,"            if issubclass(w.category, SyntaxWarning):","            if False:",SyntaxWarning ignored on touched Python files
+prepass.py,"            elif rc_mt == 1:\n                merge_clean = ""CONFLICT""","            elif False:\n                merge_clean = ""CONFLICT""",git merge-tree conflict not caught
+prepass.py,"    blocking_failures = [r for r in results if r[""blocks""] and r[""status""] == ""FAIL""]","    blocking_failures = []",blocking check failures ignored
+prepass.py,"    return 0 if report[""ok""] else 1","    return 0",CLI exits 0 even on blocking failure
+prepass.py,"        if head != expected_head:","        if False:",row table header mismatch ignored
+prepass.py,"            elif rid in seen_ids:","            elif False:",duplicate row ids not caught
+prepass.py,"    if dry_run:\n        verdict = ""DRY-RUN""","    if False:\n        verdict = ""DRY-RUN""",dry-run verdict mislabelled
+prepass.py,"    elif skipped_list:\n        verdict = ""PARTIAL-PASS (%d skipped, %d warn)"" % (len(skipped_list), len(warnings_list))","    elif False:\n        verdict = """"",skipped checks silently report READY
+prepass.py,"        return requested, """", ""unresolved --base ref %r: %s"" % (requested, (err or """").strip() or ""not a commit"")","        return requested, """", """"",unresolved --base ref error suppressed
+prepass.py,"    if not head_sha:\n        label = ""HEAD"" if worktree_mode else (""--head ref %r"" % head_arg)\n        errors.append(""unresolved %s: %s"" % (label, (head_err or """").strip() or ""not a commit""))","    if False:\n        pass",unresolved --head ref error suppressed
+prepass.py,"    if ctx[""worktree_mode""]:\n        full = os.path.join(ctx[""root""], rel_path)","    if ctx[""worktree_mode""] or not ctx[""head_mismatch""]:\n        full = os.path.join(ctx[""root""], rel_path)",commit mode reads dirty disk instead of commit blob
+prepass.py,"    checkout_unmatched = (not ctx[""worktree_mode""]) and (ctx[""head_mismatch""] or ctx[""worktree_dirty""])","    checkout_unmatched = False",dirty checkout subprocess evidence not marked incomplete
+prepass.py,"        if raw is None:\n            findings.append({""severity"": ""block"", ""rule"": ""C02"", ""path"": rel, ""line"": 0,\n                             ""detail"": ""unreadable live Python file (missing on disk or blob unavailable)""})\n            continue","        if raw is None:\n            continue",unreadable live Python file silently skipped
+prepass.py,"            [""git"", ""-c"", ""core.quotePath=false"", ""-C"", root] + list(args),","            [""git"", ""-C"", root] + list(args),",core.quotePath=false dropped breaking Unicode filenames
+prepass.py,"        if old_rem > 0 or new_rem > 0:","        if False:",hunk boundaries ignored allowing added lines like ++ counter to hijack file headers
+prepass.py,"    if quoted:\n        if raw_b.endswith(b'""\t'):\n            raw_b = raw_b[:-1]\n        unq = _unquote_git_path_bytes(raw_b)","    if False:\n        unq = raw_b",Git C-quoted filename headers not unquoted
+prepass.py,"            if binary_inspectable:","            if False:",binary-flagged inspectable source files not re-diffed with --text
+prepass.py,"        else:\n            merge_base_failed = True\n            errors.append(\n                ""failed to resolve merge-base between %s and %s: %s""\n                % (base_sha[:10], head_sha[:10], (mb_err or mb_out).strip() or (""git merge-base exit %d"" % rc_mb))\n            )","        else:\n            merge_base = """"",merge-base timeout/failure silently falls back to base tip
+prepass.py,"    lines = diff_bytes.split(b""\\n"")","    lines = diff_bytes.splitlines()",diff bytes split on lone CR instead of LF only
+prepass.py,"    rc_st, st_out, st_err = run_git_bytes(root, ""status"", ""--porcelain"", ""-z"", ""--untracked-files=normal"")","    rc_st, st_out, st_err = run_git_bytes(root, ""status"", ""--porcelain"", ""-z"")",explicit untracked-files mode omitted allowing status.showUntrackedFiles=no to hide dirty checkout
+prepass.py,"        if rel not in live_set:\n            findings.append({","        if rel not in live_set:\n            continue\n            findings.append({",unmapped added_lines keys silently discarded instead of failing C03

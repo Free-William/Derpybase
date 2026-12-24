@@ -226,7 +226,7 @@ def day_of_month(month, n):
 
 
 def share_out(amount, groups):
-    keys = held_last(groups)
+    keys = group_keys(groups)
     total = sum(groups[k] for k in keys)
     if not keys or total == 0:
         return {}
@@ -852,6 +852,85 @@ def is_empty(t):
     return not t.strip()
 
 
+class Counted(dict):
+    """A partial result. Complete results keep their original scalar shape."""
+
+    # Preserve the two-key public result while distinguishing a real zero from
+    # the additive identity of a pile containing only missing members.
+    empty = False
+
+
+def counted_total(xs, average=False):
+    if isinstance(xs, Held):
+        return xs
+    if xs is None:
+        return Held("nothing to total", "missing")
+    present = missing = 0
+
+    def values():
+        nonlocal present, missing
+        for x in xs:
+            if isinstance(x, Counted):
+                missing += x["held"]
+                if x.empty:
+                    continue
+                x = x["value"]
+                if isinstance(x, Held):
+                    continue
+            if isinstance(x, Held) or x is None:
+                missing += 1
+            else:
+                present += 1
+                yield x
+
+    total = sum(values())
+    value = divided_by(total, present) if average else total
+    if not missing:
+        return value
+    result = Counted(value=value, held=missing)
+    result.empty = not present
+    return result
+
+
+def total_of(groups):
+    return counted_total(groups if groups is None or isinstance(groups, Held) else groups.values())
+
+
+def add_up_each(groups, read):
+    if isinstance(groups, Held) or groups is None:
+        return counted_total(groups)
+
+    def members(rows):
+        for row in rows:
+            yield row if row is None or isinstance(row, Held) else read(row)
+
+    return {key: counted_total(rows if rows is None or isinstance(rows, Held) else members(rows))
+            for key, rows in groups.items()}
+
+
+def divide_each(totals, sizes):
+    for side in (totals, sizes):
+        if isinstance(side, Held):
+            return side
+    if totals is None or sizes is None:
+        return Held("nothing on one side of divide each", "missing")
+    # The site program validates the same sample for both sums. Count that sample once.
+    out = {}
+    for key, total in totals.items():
+        if key not in sizes:
+            out[key] = Held("no %s to divide by" % (key,))
+            continue
+        size = sizes[key]
+        if isinstance(total, Counted) or isinstance(size, Counted):
+            if not (isinstance(total, Counted) and isinstance(size, Counted) and total["held"] == size["held"]):
+                out[key] = Held("different missing counts in divide each", "cannot judge")
+            else:
+                out[key] = Counted(value=divided_by(total["value"], size["value"]), held=total["held"])
+        else:
+            out[key] = divided_by(total, size)
+    return out
+
+
 def add_up(xs):
     """Sum a list of numbers, propagating the first Held or missing item cleanly."""
     if isinstance(xs, Held):
@@ -872,7 +951,42 @@ def _groups(xs, key):
     out = {}
     for x in xs:
         out.setdefault(key(x), []).append(x)
-    return {k: out[k] for k in held_last(out)}
+    return {k: out[k] for k in group_keys(out)}
+
+
+def group_keys(xs):
+    """Order group keys with SQLite's scalar class order (None, numbers, text, bytes), then dates/datetimes/tuples,
+    preserving original keys and keeping held keys last in first-seen input order (B35)."""
+    def rank(k):
+        if k is None:
+            return (0,)
+        if isinstance(k, (int, float)):
+            if isinstance(k, float) and k != k:
+                return (1, 1, 0)
+            return (1, 0, k)
+        if isinstance(k, str):
+            return (2, k)
+        if isinstance(k, (bytes, bytearray)):
+            return (3, bytes(k))
+        if isinstance(k, dt.datetime):
+            aware = 0 if (k.tzinfo is None or k.tzinfo.utcoffset(k) is None) else 1
+            return (5, aware, k)
+        if isinstance(k, dt.date):
+            return (4, k)
+        if isinstance(k, tuple):
+            return (6, tuple(rank(e) for e in k))
+        if isinstance(k, Held):
+            return (9,)
+        dec = __import__("decimal").Decimal
+        if isinstance(k, dec):
+            return (1, 1, 0) if k.is_nan() else (1, 0, k)
+        frac = __import__("fractions").Fraction
+        if isinstance(k, frac):
+            return (1, 0, k)
+        return (7, type(k).__qualname__, k)
+    items = list(xs)
+    return (sorted([k for k in items if not isinstance(k, Held)], key=rank)
+            + [k for k in items if isinstance(k, Held)])
 
 
 def held_last(xs, key=None):
@@ -918,10 +1032,10 @@ OPS = {
     "count": lambda r, xs: len(xs),
     "group": lambda r, xs, p: _groups(xs, lambda x: r.one(p, x)),
     "count_each": lambda r, g: {k: len(v) for k, v in g.items()},
-    "keys_of": lambda r, g: held_last(g),
+    "keys_of": lambda r, g: group_keys(g),
     # core building blocks (Will, 2026-12-17: core is feature complete; High only makes it shorter)
     "each_pile": lambda r, g, p: {k: r.one(p, v) for k, v in g.items()},
-    "values_of": lambda r, g: [g[k] for k in held_last(g)],
+    "values_of": lambda r, g: [g[k] for k in group_keys(g)],
     "add_up": lambda r, xs: add_up(xs),
     "in_order_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x)),
     "first_of": lambda r, xs: xs[0] if xs else Held("nothing to take the first of"),
@@ -931,9 +1045,9 @@ OPS = {
     "oldest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[0] if xs else Held("nothing to take the oldest of"),
     "count_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]),
     "any_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]) >= 1,
-    "every_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]) == len(xs),
+    "every_where": lambda r, xs, p: isinstance(xs, list) and len([x for x in xs if r.one(p, x)]) == len(xs),
     "share_where": lambda r, xs, p: Held("out of nothing", "cannot judge") if not xs else fractions.Fraction(len([x for x in xs if r.one(p, x)]), len(xs)),
-    "average_of": lambda r, xs: divided_by(sum(xs), len(xs)),
+    "average_of": lambda r, xs: counted_total(xs, average=True),
     "count_different": lambda r, xs: len(set(xs)),
     # Gap speedrun core words (PR 613, 2026-12-19)
     "more_than": _held2(lambda a, b: a > b, "more than"),
@@ -1019,21 +1133,20 @@ OPS = {
     "both": lambda r, a, b: _both(a, b),
     "any_of": lambda r, a, b: _any_of(a, b),
     "out_of": _held2(lambda a, b: Held("out of nothing", "cannot judge") if b == 0 else fractions.Fraction(a) / fractions.Fraction(b), "out of"),
-    "look_up": lambda r, g, k: g[k] if k in g else Held("nothing kept under %r" % (k,), "missing"),
+    "look_up": lambda r, g, k: g[k] if isinstance(g, dict) and k in g else Held("nothing kept under %r" % (k,), "missing"),
     "at_least": _held2(lambda a, b: a >= b, "at least"),
     "with_": lambda r, x, k, v: dict(x, **{k: v}),
     "new_row": lambda r, k, v: {k: v},
-    "total_of": lambda r, g: g if isinstance(g, Held) else sum(g.values()),
+    "total_of": lambda r, g: total_of(g),
     "divided_by": lambda r, a, b: divided_by(a, b),
-    "add_up_each": lambda r, g, p: {k: sum(r.one(p, x) for x in v) for k, v in g.items()},
-    "divide_each": lambda r, a, b: {k: divided_by(v, b[k]) if k in b else Held("no %s to divide by" % k)
-                                    for k, v in a.items()},
+    "add_up_each": lambda r, g, p: add_up_each(g, lambda x: r.one(p, x)),
+    "divide_each": lambda r, a, b: divide_each(a, b),
     "ending_of": lambda r, t: ending_of(t),
     "rows_of_file": lambda r, d, n: list(csv.DictReader(open(os.path.join(d, n), newline="", encoding="utf-8"))),
     "is_before": _held2(lambda a, b: a < b, "is before"),
     "share_out": lambda r, a, g: share_out(a, g),
-    "first_group": lambda r, g, a: {held_last(g)[0]: a} if g else {},
-    "last_group": lambda r, g, a: {held_last(g)[-1]: a} if g else {},
+    "first_group": lambda r, g, a: {group_keys(g)[0]: a} if g else {},
+    "last_group": lambda r, g, a: {group_keys(g)[-1]: a} if g else {},
 }
 LAZY = {"either", "held_when"}   # only the branch chosen is worked out
 

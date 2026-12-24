@@ -1,0 +1,4 @@
+grp,system,prefix,min_days,label,source
+delivery,dx,O80,180,a full-term delivery,"ICD-10-CM O80; a second birth needs a new pregnancy, so two within about six months can't both be true"
+delivery,px,10E0XZZ,180,a delivery,ICD-10-PCS 10E0XZZ (delivery of products of conception)
+delivery,px,10D00Z,180,a caesarean delivery,ICD-10-PCS 10D00Z (extraction of products of conception)

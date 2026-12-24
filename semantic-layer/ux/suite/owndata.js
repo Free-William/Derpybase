@@ -1,4 +1,4 @@
-/* Your own data: open a .csv, .tsv or .json file (chooser, File menu, or drop it anywhere on the page) or paste a table.
+/* Your own data: open a .csv, .tsv or .json file or a Studio extract (.dsx) (chooser, File menu, or drop it anywhere on the page) or paste a table.
    Everything happens in this browser: the file is read here, kept in localStorage (size cap: rules.csv own_store_max) and never sent
    anywhere. Kinds, units and labels are inferred from rows/own_hints.csv and rows/own_units.csv; the set is registered like any
    other dataset, so every fitting view, chip graph, menu and the semantic layer work on it. */
@@ -67,14 +67,14 @@
   }
   function aggOf(name, unit) { var r = (R.agg_rules || []).filter(function (x) { return name.indexOf(x.pattern) >= 0; })[0]; return r ? r.agg : unit === '%' ? 'mean' : 'sum'; }
 
-  function build(grid, title) {
+  function build(grid, title, kinds) {   /* kinds: header -> kind an extract declares; it wins over guessing */
     var head = grid[0].map(function (x) { return String(x == null ? '' : x).trim(); }), body = grid.slice(1), cap = Math.max(+rule('own_rows_max', 100000), window.DERPY_ENGINES ? DERPY_ENGINES.maxRows() : 0), cut = 0;
     if (!body.length) throw new Error('there is a header but no rows');
     if (body.length > cap) { cut = body.length - cap; body = body.slice(0, cap); }
     var used = {}, cols = head.map(function (h, i) {
       var name = slug(h, i, used), raw = body.map(function (r) { return r[i] == null ? '' : r[i]; }), have = raw.filter(function (v) { return !MISSING.test(String(v).trim()); });
       var nums = have.map(num), numN = nums.filter(function (x) { return x !== null; }).length, isNum = have.length > 0 && numN / have.length >= .95;
-      var hn = hint(name), kind, vals, distinct = {}; have.forEach(function (v) { distinct[v] = 1; }); var dn = Object.keys(distinct).length;
+      var hn = (kinds && kinds[h]) || hint(name), kind, vals, distinct = {}; have.forEach(function (v) { distinct[v] = 1; }); var dn = Object.keys(distinct).length;
       var unit = '', c = { header: h || 'column ' + (i + 1), field: name, raw: raw };
       if (isNum) {
         var ns = nums.filter(function (x) { return x !== null; }), ints = ns.every(function (x) { return Math.floor(x) === x; }), mm = S.kit.minmax(ns), lo = mm[0], hi = mm[1];
@@ -82,13 +82,13 @@
         else if (hn === 'geo' && /lat/i.test(name) && lo >= -90 && hi <= 90) kind = 'geo';
         else if (hn === 'geo' && !/lat/i.test(name) && lo >= -180 && hi <= 180) kind = 'geo';
         else if (hn === 'label' || (ints && dn === have.length && have.length > 20 && (nums.every(function (x, j) { return j === 0 || x === nums[j - 1] + 1; })))) kind = 'label';
-        else if (hn === 'dim' && ints && dn <= 12) kind = 'dim';
+        else if (hn === 'dim' && (ints && dn <= 12 || kinds && kinds[h])) kind = 'dim';
         else kind = 'measure';
         if (kind === 'measure' || kind === 'geo') unit = unitOf(c.header, name, have);
         c.vals = raw.map(function (v) { var x = MISSING.test(String(v).trim()) ? null : num(v); return kind === 'dim' || kind === 'label' ? (x === null ? '(blank)' : String(v).trim()) : x; });
       } else {
         var dates = have.length > 0 && have.every(function (v) { return ISO.test(String(v).trim()); });
-        kind = dates ? 'time' : (dn > .5 * have.length && dn > 40) ? 'label' : 'dim';
+        kind = dates ? 'time' : hn === 'label' || hn === 'dim' ? hn : (dn > .5 * have.length && dn > 40) ? 'label' : 'dim';
         c.vals = raw.map(function (v) { var s = String(v).trim(); if (MISSING.test(s)) return '(blank)'; return kind === 'time' ? s.replace(/\//g, '-') : s; });
       }
       c.kind = kind; c.unit = unit; c.dn = dn; return c;
@@ -122,6 +122,7 @@
     R.fields = R.fields.filter(function (f) { return f.dataset !== id; }).concat(t.fields.map(function (f) { return Object.assign({ dataset: id }, f); }));
     R.datasets = R.datasets.filter(function (d) { return d.id !== id; });
     var d = { id: id, title: t.title, blurb: 'Your own data: ' + t.rows.length.toLocaleString() + ' rows, ' + t.fields.length + ' fields. It never left your browser.', grain: 'one line per row of your file', licence: 'Yours (kept in this browser only)', credit: 'From your file', source_url: '', best_for: '', file: '', kind: 'yours', holds: '0', n: t.rows.length, own: '1' };
+    if (t.meta) { Object.assign(d, t.meta); d.meta = t.meta; }   /* an extract's own blurb, licence and credit, kept across reloads */
     R.datasets.push(d); S.D[id] = t.rows;
     var fits = S.fits(id).map(function (v) { return v.id; }), pref = String(rule('own_best', 'bar|table')).split('|');
     d.best_for = (pref.filter(function (v) { return fits.indexOf(v) >= 0; }).concat(fits).filter(function (v, i, a) { return a.indexOf(v) === i; })).join('|') || 'table';
@@ -129,7 +130,7 @@
   }
   function pack(id) {
     var d = S.byId('datasets', id), fs = S.fieldsOf(id), cols = fs.map(function (f) { return f.field; });
-    return { id: id, title: d.title, fields: fs.map(function (f) { return { field: f.field, kind: f.kind, label: f.label, unit: f.unit, about: f.about, source_field: f.source_field, synthetic: '0', agg: f.agg || '', scale: '' }; }), cols: cols, rows: S.D[id].map(function (r) { return cols.map(function (c) { return r[c]; }); }) };
+    return { id: id, title: d.title, fields: fs.map(function (f) { return { field: f.field, kind: f.kind, label: f.label, unit: f.unit, about: f.about, source_field: f.source_field, synthetic: f.synthetic || '0', agg: f.agg || '', scale: '' }; }), meta: d.meta || null, cols: cols, rows: S.D[id].map(function (r) { return cols.map(function (c) { return r[c]; }); }) };
   }
   function keep(droppedId) {   /* newest first; merge datasets saved by other open tabs before trimming under own_store_max */
     var local = R.datasets.filter(function (d) { return d.own; }).map(function (d) { return pack(d.id); }).reverse();
@@ -138,6 +139,7 @@
     if (!Array.isArray(stored)) stored = [];
     var all = local.concat(stored.filter(function (x) { return x && x.id && x.id !== droppedId && !seen[x.id]; }));
     var cap = +rule('own_store_max', 1500000), s;
+    all = all.filter(function (x) { return JSON.stringify(x).length <= cap; });   /* a set too big to keep alone is skipped, never kept at the cost of the others */
     while (all.length && (s = JSON.stringify(all)).length > cap) all.pop();
     var kept = all.map(function (x) { return x.id; });
     try { localStorage.setItem(KEY, all.length ? s : '[]'); } catch (e) { kept = []; }
@@ -146,7 +148,7 @@
   function load() {
     var all; try { all = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { all = []; }
     if (!Array.isArray(all)) all = [];   /* a damaged store is read as nothing kept */
-    all.reverse().forEach(function (x) { try { register({ id: x.id, title: x.title, fields: x.fields, rows: x.rows.map(function (r) { var o = {}; x.cols.forEach(function (c, i) { o[c] = r[i]; }); return o; }) }); } catch (e) { /* a broken saved set is skipped */ } });
+    all.reverse().forEach(function (x) { try { register({ id: x.id, title: x.title, meta: x.meta, fields: x.fields, rows: x.rows.map(function (r) { var o = {}; x.cols.forEach(function (c, i) { o[c] = r[i]; }); return o; }) }); } catch (e) { /* a broken saved set is skipped */ } });
   }
   function forget(id) { R.datasets = R.datasets.filter(function (d) { return d.id !== id; }); R.fields = R.fields.filter(function (f) { return f.dataset !== id; }); delete S.D[id]; keep(id); }
 
@@ -160,15 +162,63 @@
       return id;
     } catch (e) { A().toast('Could not read ' + (name || 'that table') + ': ' + e.message); return null; }
   }
-  function adoptFile(file) { return file.text().then(function (t) { return adoptText(t, file.name); }, function () { A().toast('Could not read ' + file.name); }); }
+  /* ---- a Studio extract (.dsx): a stored zip with extract.json listing every part and its sha256 ---- */
+  function unzipStored(buf) {   /* entries from the central directory; stored (method 0) only, as the format promises */
+    var v = new DataView(buf), u8 = new Uint8Array(buf), eocd = -1, dec = new TextDecoder();
+    for (var i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) { if (v.getUint32(i, true) === 0x06054b50) { eocd = i; break; } }
+    if (eocd < 0) throw new Error('not a zip file');
+    var n = v.getUint16(eocd + 10, true), at = v.getUint32(eocd + 16, true), out = {};
+    for (var k = 0; k < n; k++) {
+      if (v.getUint32(at, true) !== 0x02014b50) throw new Error('damaged zip directory');
+      var method = v.getUint16(at + 10, true), size = v.getUint32(at + 20, true), nl = v.getUint16(at + 28, true), xl = v.getUint16(at + 30, true), cl = v.getUint16(at + 32, true), off = v.getUint32(at + 42, true);
+      var name = dec.decode(u8.subarray(at + 46, at + 46 + nl));
+      if (method !== 0) throw new Error(name + ' is compressed; a Studio extract stores every part as is');
+      var lnl = v.getUint16(off + 26, true), lxl = v.getUint16(off + 28, true), start = off + 30 + lnl + lxl;
+      out[name] = u8.subarray(start, start + size); at += 46 + nl + xl + cl;
+    }
+    return out;
+  }
+  function hex(b) { return [].slice.call(new Uint8Array(b)).map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function adoptExtract(file) {
+    var dec = new TextDecoder();
+    return file.arrayBuffer().then(function (buf) {
+      var parts = unzipStored(buf), head = JSON.parse(dec.decode(parts['extract.json'] || new Uint8Array()));
+      if (head.format !== 'derpybase-studio-extract') throw new Error('extract.json does not name the Studio extract format');
+      return Promise.all(head.parts.map(function (p) {
+        var b = parts[p.path]; if (!b || b.length !== p.bytes) return Promise.reject(new Error(p.path + ' is missing or the wrong size'));
+        return crypto.subtle.digest('SHA-256', b).then(function (d) { if (hex(d) !== p.sha256) throw new Error(p.path + ' does not match its checksum'); });
+      })).then(function () {
+        var csvOf = function (path) { var g = parseDelimited(dec.decode(parts[path]), ','), hd = g[0]; return g.slice(1).filter(function (r) { return r.length > 1; }).map(function (r) { var o = {}; hd.forEach(function (c, i) { o[c] = r[i]; }); return o; }); };
+        var dss = csvOf('semantic/rows/datasets.csv'), fds = csvOf('semantic/rows/fields.csv'), first = null;
+        dss.forEach(function (d) {
+          var said = {}; fds.forEach(function (f) { if (f.dataset === d.id) said[f.field] = { dimension: 'dim', label: 'label', time: 'time' }[f.kind] || ''; });
+          var t = build(parseDelimited(dec.decode(parts['semantic/' + d.file]), ','), d.title, said);
+          fds.filter(function (f) { return f.dataset === d.id; }).forEach(function (f) {   /* the extract's own labels, units and sources win over guesses */
+            var x = t.fields.filter(function (y) { return y.source_field === f.field; })[0]; if (!x) return;
+            x.label = f.label || x.label; x.unit = f.unit || x.unit; x.about = f.about || x.about; x.source_field = f.source_field || x.source_field; x.synthetic = String(f.synthetic || '0');
+            if (f.kind === 'measure' && x.kind === 'measure') x.agg = f.agg || x.agg;
+          });
+          t.id = d.id; var id = register(t), r = S.byId('datasets', id);
+          var meta = { blurb: d.blurb, grain: d.grain, licence: d.licence, credit: d.credit + ' (opened from ' + file.name + ', every checksum matched)', kind: d.kind || 'synthetic', holds: d.holds || '0' };
+          Object.assign(r, meta); r.meta = meta;
+          first = first || id;
+        });
+        keep(); A().pickDataset(first);
+        A().toast('Opened ' + head.title + ': ' + dss.length + ' dataset' + (dss.length === 1 ? '' : 's') + ', ' + head.parts.length + ' parts, every checksum matched.');
+        var dl = document.getElementById('owndlg'); if (dl) dl.remove();
+        return first;
+      });
+    }).catch(function (e) { A().toast('Could not open ' + file.name + ': ' + e.message); return null; });
+  }
+  function adoptFile(file) { if (/\.dsx$/i.test(file.name)) return adoptExtract(file); return file.text().then(function (t) { return adoptText(t, file.name); }, function () { A().toast('Could not read ' + file.name); }); }
 
   /* ---- the chooser card ---- */
   function dialog() {
     var old = document.getElementById('owndlg'); if (old) old.remove();
     var h = A().h, ov = h('div', 'dlg', null, document.body); ov.id = 'owndlg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Open your own data');
     var box = h('div', 'dbox', null, ov), hd = h('div', 'dhd', null, box); h('b', null, 'Open your own data', hd); var x = h('button', 'fx', '✕', hd); x.setAttribute('aria-label', 'Close');
-    var body = h('div', 'dbody', null, box); h('p', 'qhint', 'A .csv, .tsv or .json file. You can also drop one anywhere on this page. It is read here, in your browser, and kept here. Nothing is sent anywhere.', body);
-    var file = h('input', 'ownfile', null, body); file.type = 'file'; file.accept = '.csv,.tsv,.txt,.json,text/csv,application/json'; file.multiple = true; file.setAttribute('aria-label', 'Choose a file');
+    var body = h('div', 'dbody', null, box); h('p', 'qhint', 'A .csv, .tsv or .json file, or a DERPYBase Studio extract (.dsx). You can also drop one anywhere on this page. It is read here, in your browser, and kept here. Nothing is sent anywhere.', body);
+    var file = h('input', 'ownfile', null, body); file.type = 'file'; file.accept = '.csv,.tsv,.txt,.json,.dsx,text/csv,application/json'; file.multiple = true; file.setAttribute('aria-label', 'Choose a file');
     file.onchange = function () { [].slice.call(file.files).forEach(adoptFile); };
     h('p', 'qhint', 'Or paste a table (copied from a spreadsheet, or CSV text):', body);
     var ta = h('textarea', 'dnote ownpaste', null, body); ta.rows = 6; ta.setAttribute('aria-label', 'Paste a table'); ta.placeholder = 'name,amount\nNorth,12\nSouth,9';
@@ -181,7 +231,7 @@
   /* the chooser: a first tile to open your own, and a Forget button on each of yours (app.js calls this after it draws the cards) */
   function chooser(grid) {
     var h = A().h, t = h('button', 'dscard ownnew', null, grid); grid.insertBefore(t, grid.firstChild);
-    h('b', null, '+ Open your own data…', t); h('p', null, 'A .csv, .tsv or .json file, or a pasted table. It stays in this browser.', t); t.onclick = function () { A().chooser(false); dialog(); };
+    h('b', null, '+ Open your own data…', t); h('p', null, 'A .csv, .tsv or .json file, a Studio extract (.dsx), or a pasted table. It stays in this browser.', t); t.onclick = function () { A().chooser(false); dialog(); };
     [].slice.call(grid.querySelectorAll('.dscard[data-ds]')).forEach(function (c) {
       var d = S.byId('datasets', c.dataset.ds); if (!d || !d.own) return;
       var f = h('span', 'ownforget', 'Forget this data', c); f.setAttribute('role', 'button'); f.tabIndex = 0; f.title = 'Take it out of this browser';
@@ -193,7 +243,7 @@
   /* ---- dropping and pasting anywhere ---- */
   var veil = null;
   function hasFiles(e) { return e.dataTransfer && [].slice.call(e.dataTransfer.types || []).indexOf('Files') >= 0; }
-  document.addEventListener('dragover', function (e) { if (!hasFiles(e)) return; e.preventDefault(); if (!veil) { veil = document.createElement('div'); veil.id = 'owndrop'; veil.textContent = 'Drop your file to open it (.csv, .tsv, .json)'; document.body.appendChild(veil); } });
+  document.addEventListener('dragover', function (e) { if (!hasFiles(e)) return; e.preventDefault(); if (!veil) { veil = document.createElement('div'); veil.id = 'owndrop'; veil.textContent = 'Drop your file to open it (.csv, .tsv, .json, .dsx)'; document.body.appendChild(veil); } });
   function unveil() { if (veil) { veil.remove(); veil = null; } }
   document.addEventListener('dragleave', function (e) { if (!e.relatedTarget) unveil(); });
   document.addEventListener('drop', function (e) { if (!hasFiles(e)) return; e.preventDefault(); unveil(); [].slice.call(e.dataTransfer.files).forEach(adoptFile); });
@@ -210,5 +260,5 @@
     W.isown = function () { var d = S.byId('datasets', A().st.ds); return !!(d && d.own); };
   };
   window.addEventListener('load', go);
-  window.SUITE_OWN = { parse: parseText, build: build, register: register, adoptText: adoptText, adoptFile: adoptFile, dialog: dialog, chooser: chooser, forget: forget, keep: keep };
+  window.SUITE_OWN = { parse: parseText, build: build, register: register, adoptText: adoptText, adoptFile: adoptFile, adoptExtract: adoptExtract, unzipStored: unzipStored, dialog: dialog, chooser: chooser, forget: forget, keep: keep };
 })();

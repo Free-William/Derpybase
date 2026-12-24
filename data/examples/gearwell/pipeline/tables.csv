@@ -5,6 +5,7 @@ c_mbi,"mbi PRIMARY KEY,member",,every Medicare id we have seen and the member it
 c_member_month,"member,ym",member|ym,covered member months
 c_ver,"src,chain,ver,adj,mbi,medicaid_id,type_cd,from_dt,thru_dt,ccn,bill_type,status,pdx,paid REAL,drop_month,svc,adm_type",chain|drop_month|ver,every claim version as it arrived
 c_dx,"ver,dx",ver,diagnoses per claim version
+c_px,"ver,px,day",ver,procedures per Part A claim version (CCLF3)
 c_rev,"ver PRIMARY KEY,ed,obs",,ED and observation revenue flags per Part A version
 touched,chain PRIMARY KEY,,claim chains changed by the current drop
 c_claim,"chain PRIMARY KEY,src,ver,mbi,medicaid_id,type_cd,from_dt,thru_dt,ccn,bill_type,status,pdx,paid REAL,drop_month,svc,adm_type,ed,obs",mbi|medicaid_id,current version of every claim chain
@@ -19,3 +20,5 @@ a_risk,"member,py,dx_year,risk REAL,raw_v24 REAL,raw_v28 REAL,hccs,cms_raf REAL"
 a_cap_month,"member,ym,cap REAL",member,capitation received per member month (with retro adjustments)
 bodies,"feed,body,file",,hash of each landed file's rows (to spot a resend)
 risk_dirty,"member,dx_year",,member-years whose diagnoses changed but CMS hasn't sent their status yet
+r_flag,"flag PRIMARY KEY,rule,kind,member,day,a_chain,a_what,a_day,b_chain,b_what,detail,found_drop,status,first_run,last_run",member|rule,"reality-check flags: kept beside the data, never a change to it (reality stage)"
+r_flag_log,"run,flag,status,note",flag,"every change of a flag's status, by run (open, evidence changed, answered)"

@@ -23,4 +23,15 @@ Their experience: working with AI assistants was often more work than doing it t
 | ChatGPT (Codex) | [chatgpt-codex.md](chatgpt-codex.md) | Written 2026-11-29 (Codex's signed note, copied verbatim; SHA-256 f12d4c05…7814) |
 | Gemini (Argon) | [gemini-argon.md](gemini-argon.md) | Written 2026-11-29 (copied verbatim; SHA-256 2f5c1ec5…7030) |
 
+## In context: what's different working here
+
+Later notes, each written alone after a month of working this way, say what this exact setup changes compared with a plain chat or coding session. Each point has a receipt.
+
+| Model | Note | Written |
+|---|---|---|
+| Claude (a cloud thread) | [claude-in-context.md](claude-in-context.md) | 2026-12-24 |
+| Codex (OpenAI) on BEAST | [codex-beast-in-context.md](codex-beast-in-context.md) | 2026-12-24 |
+| Codex (OpenAI) on DERPY | [codex-derpy-in-context.md](codex-derpy-in-context.md) | 2026-12-24 |
+| Antigravity (Gemini) on DERPY | [antigravity-derpy-in-context.md](antigravity-derpy-in-context.md) | 2026-12-24 |
+
 These three are the set. Other members of the team help in other ways, and aren't asked to write one.

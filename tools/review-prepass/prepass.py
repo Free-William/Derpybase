@@ -40,7 +40,7 @@ DEFAULT_ROWS = os.path.join(HERE, "rows")
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 TEST_FILE_RE = re.compile(r"(^|/)(test_[^/]*|[^/]*[._]test\.[a-z]+|mutat[^/]*|e2e\.js)$")
-HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
+HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 SKIP_RE = re.compile(r"skipped=(\d+)|(\d+) skipped")
 
 ROW_SCHEMAS = {
@@ -363,13 +363,49 @@ def collect_git_context(root, base_arg=None, head_arg=None):
 
 
 def parse_added_lines(diff_text, known_paths=None):
-    """Extract {rel_path: [(new_lineno, line_text), ...]} from `git diff -U0` output."""
+    """Extract {rel_path: [(new_lineno, line_text), ...]} from unified `git diff` output.
+
+    Tracks hunk line counts (`@@ -a,b +c,d @@`) so added/deleted/context lines inside a hunk
+    (such as JS `++ counter;` rendered as `+++ counter;` or `++counter;` rendered as `+++counter;`)
+    are never misinterpreted as file or hunk headers.
+    """
     out = {}
     cur_file = None
     cur_line = 0
-    for raw in diff_text.splitlines():
-        if raw.startswith("+++ "):
-            target = raw[4:].rstrip("\r\n")
+    old_rem = 0
+    new_rem = 0
+    lines = diff_text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    for raw in lines:
+        if raw.endswith("\r"):
+            raw = raw[:-1]
+        if old_rem > 0 or new_rem > 0:
+            if raw.startswith("+") and new_rem > 0:
+                if cur_file is not None:
+                    out.setdefault(cur_file, []).append((cur_line, raw[1:]))
+                cur_line += 1
+                new_rem -= 1
+                continue
+            if raw.startswith("-") and old_rem > 0:
+                old_rem -= 1
+                continue
+            if raw.startswith(" "):
+                if old_rem > 0:
+                    old_rem -= 1
+                if new_rem > 0:
+                    new_rem -= 1
+                cur_line += 1
+                continue
+            if raw.startswith("\\"):
+                continue
+            # Malformed/truncated hunk fallback: reset hunk state and parse line as header.
+            old_rem = 0
+            new_rem = 0
+        if raw.startswith("diff --git "):
+            cur_file = None
+        elif raw.startswith("+++ "):
+            target = raw[4:]
             if target == "/dev/null":
                 cur_file = None
             else:
@@ -380,16 +416,12 @@ def parse_added_lines(diff_text, known_paths=None):
                     if trimmed in known_paths:
                         target = trimmed
                 cur_file = target.replace("\\", "/")
-        elif raw.startswith("@@ ") and cur_file is not None:
+        elif raw.startswith("@@ "):
             m = HUNK_RE.match(raw)
             if m:
-                cur_line = int(m.group(1))
-        elif cur_file is not None:
-            if raw.startswith("+") and not raw.startswith("+++"):
-                out.setdefault(cur_file, []).append((cur_line, raw[1:]))
-                cur_line += 1
-            elif raw.startswith(" "):
-                cur_line += 1
+                old_rem = int(m.group(2)) if m.group(2) is not None else 1
+                cur_line = int(m.group(3))
+                new_rem = int(m.group(4)) if m.group(4) is not None else 1
     return out
 
 

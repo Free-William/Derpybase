@@ -371,6 +371,38 @@ class HygieneAndSyntaxTests(TempGitRepo):
         self.assertTrue(report["ok"])  # warn, not block
         self.assertIn("H13", [f["rule"] for f in report["findings"]])
 
+    def test_added_prefix_increment_lines_do_not_hijack_hunk_headers(self):
+        # Both `++ counter;` (diff emits `+++ counter;`) and `++counter;` (`+++counter;`)
+        # must stay inside the hunk, report H11 on line 2, and cleanly reset before a second file.
+        for branch_name, first_line in (
+            ("inc_spaced", "++ counter;"),
+            ("inc_tight", "++counter;"),
+        ):
+            git_ok(self.root, "checkout", "master")
+            git_ok(self.root, "checkout", "-b", branch_name)
+            self.write_text("increment.js", first_line + "\ndebugger;\n")
+            self.write_text("next_file.js", "const ok = 1;\ndebugger;\n")
+            self.commit_all("add prefix increment and second file (%s)" % branch_name)
+
+            report = prepass.run_prepass(self.root, base="master", head="HEAD")
+            self.assertFalse(report["ok"], (branch_name, report))
+            self.assertIn("HOLD", report["verdict"], (branch_name, report["verdict"]))
+            c03 = [c for c in report["checks"] if c["id"] == "C03"][0]
+            self.assertEqual(c03["status"], "FAIL", (branch_name, c03))
+            h11 = [(f["path"], f["line"]) for f in report["findings"] if f["rule"] == "H11"]
+            self.assertEqual(h11, [("increment.js", 2), ("next_file.js", 2)], (branch_name, report["findings"]))
+
+        # Also verify multi-hunk / no-trailing-newline / embedded header-like text inside hunk
+        git_ok(self.root, "checkout", "master")
+        git_ok(self.root, "checkout", "-b", "inc_eof")
+        self.write_text("a.js", "++ counter;\ndebugger;")  # no trailing newline
+        self.write_text("b.js", "/* @@ -0,0 +99,1 @@ */\n/* +++ b/fake.js */\ndebugger;\n")
+        self.commit_all("no-eof prefix increment and fake headers inside hunk")
+        report_eof = prepass.run_prepass(self.root, base="master", head="HEAD", only=["C03"])
+        self.assertFalse(report_eof["ok"], report_eof)
+        h11_eof = [(f["path"], f["line"]) for f in report_eof["findings"] if f["rule"] == "H11"]
+        self.assertEqual(h11_eof, [("a.js", 2), ("b.js", 3)], report_eof["findings"])
+
 
 class CsvIntegrityTests(TempGitRepo):
     def test_csv_ragged_duplicate_header_and_duplicate_key(self):

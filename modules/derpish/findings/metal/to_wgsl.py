@@ -40,6 +40,15 @@ class WGSLWriter:
         self.T = templates()[variant]
         self.lines, self.n = [], 0
         self.word_mode = (variant == "wgsl-word32")
+        self._cur_step = None
+
+    def _refuse(self, reason):
+        prog_label = getattr(self.p, "scope", "") or getattr(self.p, "answer", "program")
+        if self._cur_step is not None:
+            where = "%s step %r (%s)" % (prog_label, self._cur_step["name"], self._cur_step["word"])
+        else:
+            where = prog_label
+        raise NotImplementedError("WGSL (%s) cannot lower %s: %s" % (self.variant, where, reason))
 
     def t(self, piece, **kw):
         return Template(self.T[piece]).substitute(**kw)
@@ -55,24 +64,33 @@ class WGSLWriter:
     def var(self, step):
         return "s%d" % [s["name"] for s in self.p.steps].index(step)
 
+    def _const_i32(self, c):
+        if not isinstance(c, int) or isinstance(c, bool) or not (-2147483647 <= c <= 2147483647):
+            self._refuse("constant %r cannot be lowered as an exact WGSL i32 literal" % (c,))
+        return self.t("const_i32", c=c)
+
     def at(self, lane):
         k = lane[0]
         if k == "const":
-            return self.t("const_i32", c=lane[1])
+            return self._const_i32(lane[1])
         if k == "input":
             return self.t("at_input", j=self.p.inputs.index(lane[1]))
         if k == "lane":
             return self.t("at_lane", v=self.var(lane[1]))
         if k == "arr":
             return self.t("at_arr", t=lane[1])
-        raise ValueError(lane)
+        self._refuse("unsupported lane kind %r" % (k,))
 
-    leaf = to_lang.Writer.leaf   # the same leaves as every other language: one copy
+    def leaf(self, node, L):
+        try:
+            return to_lang.Writer.leaf(self, node, L)
+        except ValueError as e:
+            self._refuse("unsupported leaf %s" % e)
 
     def prim(self, f, args):
         """The comparisons the shared leaves ask for (the missing plane: not valid and stored as 0)."""
         if f not in ("cmp_ge", "cmp_eq"):
-            raise NotImplementedError(f)
+            self._refuse("unsupported primitive %r" % f)
         return self.cmp(">=" if f == "cmp_ge" else "==", self.at(args[0][1]), self.at(args[1][1]))
 
     def cmp(self, op, a, b):
@@ -90,18 +108,25 @@ class WGSLWriter:
         if isinstance(node, ast.Name):
             return self.leaf(node, L)
         if isinstance(node, ast.BinOp):
-            piece = {ast.BitAnd: "and", ast.BitOr: "or"}[type(node.op)]
+            piece = {ast.BitAnd: "and", ast.BitOr: "or"}.get(type(node.op))
+            if piece is None:
+                self._refuse("unsupported bit operator %s" % type(node.op).__name__)
             return ("mask", self.t(piece, a=self.expr(node.left, L, guards)[1], b=self.expr(node.right, L, guards)[1]))
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Invert):
             return ("mask", self.t("not", a=self.expr(node.operand, L, guards)[1]))
+        if isinstance(node, ast.Constant):
+            self._refuse("unsupported inline constant %r" % (node.value,))
         if isinstance(node, ast.Call):
             f = node.func.id
             args = [self.expr(a, L, guards) for a in node.args]
             if f in ("cmp_ge", "cmp_eq"):
                 return self.cmp(">=" if f == "cmp_ge" else "==", self.at(args[0][1]), self.at(args[1][1]))
             if f == "member":
+                items = args[1][1][1]
+                if not items:
+                    self._refuse("empty member list")
                 a = self.at(args[0][1])
-                tests = self.T["or_join"].join(self.t("eq_part", a=a, c=self.t("const_i32", c=c)) for c in args[1][1][1])
+                tests = self.T["or_join"].join(self.t("eq_part", a=a, c=self._const_i32(c)) for c in items)
                 if self.word_mode:
                     m = self.tmp("m")
                     self.emit(self.t("member_cmp", m=m, tests=tests))
@@ -137,12 +162,16 @@ class WGSLWriter:
                 if g is not None:
                     guards.append(g)
                 return ("lane", ("expr", e))
-            raise NotImplementedError(f)
-        raise NotImplementedError(ast.dump(node))
+            self._refuse("unsupported primitive %r" % f)
+        self._refuse("unsupported expression %s" % ast.dump(node))
 
     def source(self):
         p = self.p
+        self._cur_step = None
+        if not p.inputs:
+            self._refuse("program has no inputs")
         for st in p.steps:
+            self._cur_step = st
             v = self.var(st["name"])
             self.emit(self.t("comment", text="%s: %s" % (st["name"], st["word"])))
             if st["word"] == "field":
@@ -171,6 +200,7 @@ class WGSLWriter:
                 else:
                     e = lane[1] if lane[0] == "expr" else self.at(lane)
                     self.emit(self.t("val", v=v, e=e))
+        self._cur_step = None
         a = self.var(p.answer)
         last = [s for s in p.steps if s["name"] == p.answer][0]
         self.emit(self.t("out_known", v=a))

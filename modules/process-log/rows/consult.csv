@@ -8,7 +8,7 @@ U6,spine,carry,any,run:python tools/data-in-code/survey.py --summary,
 U8,consult,begin|finish,build,,
 U9,consult,begin,build,,
 U10,consult,begin,data|write,,
-P66,consult,finish,ux,run:node semantic-layer/ux/suite/trainer/test_trainer.js,"Studio today; Enterprise once its HUD has verbs and moves rows"
+P67,consult,finish,ux,run:node semantic-layer/ux/suite/trainer/test_trainer.js,"Studio today; Enterprise once its HUD has verbs and moves rows"
 P01,spine,carry,any,,
 P02,consult,carry,decide,,"same rule as U2, worded for decisions"
 P03,consult,carry,decide,,
@@ -73,3 +73,4 @@ P62,consult,finish,build|coordinate,,"Pulled when a capability lands: name the o
 P63,consult,finish,build|model|data,,"Pulled when work leaves clones, models, outputs or dumps behind, or free disk falls under the disk-caps floor: delete what agents made inside the install, with a receipt row, and leave the rest for our human."
 P64,consult,begin,coordinate,,"Pulled when a step for our human needs a sign-in name, email, password or PIN: write it as clicks in Windows or app dialogs, not a command."
 P65,consult,finish,coordinate|build|model|review,,"Pulled when a task repeats a shape an AI has done before, or when two options each miss something different: give it a verdict row and, if it can be rows, a win row."
+P66,consult,finish,start|coordinate|ux|decide,,"Pulled at a stopping point, when asks for a person pile up, when a person is on a roll, or when designing any flow a person works in: follow their pace both ways (stopping points, batched asks, free pauses, no hooks; or more forks and faster results), from their cadence rows."

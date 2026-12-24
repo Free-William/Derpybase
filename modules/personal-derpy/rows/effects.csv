@@ -1,0 +1,11 @@
+look,mark,treatment,bloom,depth,bevel,glass_alpha,pulse_hz,pulse_amp,trail_speed,trail_len,hover_swell,rebound_stiff,rebound_damp,calm_mode,about
+atelier,bar,drafting_bevel,0.08,4.0,0.34,0.10,0.00,0.00,0.00,0.00,1.06,220,26,static,"Architectural daylight depth: soft contact shadow, hairline top bevel and tight hover rim."
+atelier,line,drafting_ink,0.10,2.5,0.30,0.08,0.00,0.00,0.18,0.14,1.08,220,26,static,"Clean drafting ink: crisp stroke depth, subtle lit vertices and quiet directional glide."
+atelier,bubble,drafting_lens,0.10,4.5,0.45,0.14,0.00,0.00,0.00,0.00,1.10,210,24,static,"Optical drafting lens: soft elevation, upper-left specular bevel and calm focus ring."
+atelier,flow,drafting_ribbon,0.08,2.0,0.24,0.18,0.00,0.00,0.16,0.20,1.06,220,26,static,"Translucent silk ribbon showing gate flow with restrained directional sheen."
+atelier,node,drafting_beacon,0.14,4.0,0.48,0.14,0.00,0.00,0.22,0.18,1.08,220,26,static,"Brain Carnival drafting lens node: engraved ring, crisp optical rim, quiet spark stream."
+carnival,bar,neon_prism,0.46,6.0,0.68,0.22,0.42,0.07,0.00,0.00,1.12,180,14,off,"Neon prism column: soft volumetric halo, luminous top glass rim and spring hover swell."
+carnival,line,neon_trace,0.50,4.0,0.60,0.16,0.45,0.08,0.55,0.28,1.14,175,13,off,"Luminous observatory trace: glowing halo with travelling directional luminance pulses."
+carnival,bubble,neon_orb,0.52,6.0,0.78,0.24,0.48,0.08,0.00,0.00,1.15,165,13,off,"Lit carnival orb: volumetric soft aura, bright specular core and elastic click rebound."
+carnival,flow,neon_stream,0.48,3.5,0.52,0.26,0.40,0.07,0.48,0.32,1.12,175,13,off,"Luminous energy stream connecting team roles and approval gates with flowing particles."
+carnival,node,neon_constellation,0.54,6.0,0.76,0.24,0.46,0.08,0.60,0.30,1.14,165,13,off,"Volumetric GPU Brain Carnival constellation star with orbiting telemetry particles."

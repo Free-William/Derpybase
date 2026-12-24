@@ -1,0 +1,6 @@
+column_name,inferred_type,proposed_meaning,sample_values,blank_ok,held_count,status
+clinic_id,key,Unique Cedar Valley clinic code,"CV-01, CV-02, CV-04",false,0,approved
+visit_month,date,Calendar month of outpatient visit,"2026-10, 2026-11, (1 blank held)",false,1,proposed
+patients_seen,integer,Total distinct patients seen in clinic,"412, 389, 528",false,0,proposed
+follow_up_pct,percent,Share of patients with 14-day follow-up,"84.2%, 79.5%, 91.0%",false,0,proposed
+notes_text,text,Optional clinic coordinator note,"Flu clinic surge, (blank allowed)",true,0,approved

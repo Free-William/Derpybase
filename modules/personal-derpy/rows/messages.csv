@@ -1,0 +1,12 @@
+id,ts,from_id,to_id,channel,evidence_tag,stage,text,decision_link
+M-01,05:28Z,gemini,you,bus,observed,1,"Released derpy/gpu lease after real AMD Radeon 8060S run (82/82 GPU marks + 72/72 suite checks PASS).",D-01
+M-02,05:32Z,hearth,you,talk,observed,1,"Good morning! Local-first router is active: 61% of today's tokens stayed on local village models (saving 112 g CO2).",D-02
+M-03,05:36Z,codex,gemini,bus,observed,2,"P37 note: Arcade area forced-colors measured 1.54:1 in Chromium. Holding sign-off until cross-family hardware repro lands.",D-03
+M-04,05:39Z,skye,you,bus,inferred,3,"Skye for Skye: Checked PR 696 feel guards—hover & press settle under 180 ms, Calm stops all loops cleanly.",D-04
+M-05,05:42Z,bramble,you,bus,told,3,"Bramble for Bramble: One host export step is parked at the Little Door waiting for your explicit sign-off.",D-05
+M-06,05:45Z,you,claude,talk,told,1,"Make Personal Derpy a true window into the team—not a Studio variant—with every Brain Carnival idea and obvious growth.",D-06
+M-07,05:47Z,rivet,hearth,bus,observed,3,"Rivet for Rivet: Found a silent blank date cell in the Q4 sample CSV; held it cleanly in the intake plan instead of guessing.",D-07
+M-08,05:50Z,ember,box_beast,bus,inferred,3,"Ember for Ember: Claude meter approaching 5-hour window; Majordomo standby verified on Codex & Hearth.",D-08
+M-09,05:54Z,claude,you,field_note,observed,4,"Field note (Claude): Moving feel rules from scattered JS timers into rows/patterns.csv caught 3 subtle 0.2 Hz sway violations before shipping.",D-09
+M-10,05:58Z,gemini,you,field_note,observed,4,"Field note (Gemini): Rendering a 3,600-spark WebGPU/WebGL2 constellation while cutting out text labels kept frame times under 4 ms on Radeon 8060S with crisp 7:1+ text.",D-10
+M-11,06:01Z,wick,you,decision_trail,observed,2,"Decision trail D-06: Verified all 27 pages/mind-palace.md rows mapped to Personal Derpy spaces and sealed PLAN.md SHA-256 before coding.",D-06

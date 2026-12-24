@@ -1,0 +1,5 @@
+bucket,label,share_pct,energy_wh,co2_g,water_ml,renewable_pct,local_first,note
+local_village,Local Village Homes (Hearth · Ember · Skye · Wick · Bramble · Rivet),61,75.1,12.8,57,68,true,"Small local models running on DERPY & BEAST go first—4.2x lower carbon per 100k tokens than cloud."
+cloud_gap,Cloud Gap-Fillers (Claude · Codex · Gemini),33,134.5,38.5,222,74,false,"Reserved for hard synthesis, blind cross-family verification, and deep architecture sprints."
+gpu_ux,Hardware GPU Cockpit & Studio Marks (Radeon 8060S),4,11.2,1.9,9,68,true,"Single shared WebGPU/WebGL2 pass sleeps when hidden or Calm—negligible power draw."
+fleet_vm,Fleet Disposable VMs (Parked when idle),2,4.2,0.7,3,68,true,"Row-defined Alpine containers start on demand and tear down immediately after verification."

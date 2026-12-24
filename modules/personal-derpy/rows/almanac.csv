@@ -1,0 +1,8 @@
+id,kind,question,branch,prob,seal_sha,status,brier_score,hop
+AL-01,almanac,Will local 4B-26B village models handle >=60% of routine DERPYBase team tasks by Jan 2027?,Yes (60-75% local-first),0.68,sha256:9c21f40a,open,,0
+AL-02,almanac,Will WebGPU be enabled by default in headless Chromium on DERPY AMD Radeon 8060S?,WebGPU or WebGL2 hardware active,0.84,sha256:4d8e11b2,resolved_yes,0.026,0
+AL-03,almanac,Will blind multi-family review catch >=1 contrast or guard bug before merge?,Yes (caught in R2),0.79,sha256:7f03a9d1,resolved_yes,0.044,0
+AL-04,almanac,How many clicks from dropping a CSV to a GPU-lit Studio view?,<=3 actions,0.72,sha256:5e12c8a4,resolved_yes,0.078,0
+TR-01,terrain,Next ask hop 1: Share one view of Personal Derpy with a phone or Front PC on home LAN?,Private LAN share row + QR token,0.62,sha256:1b44d7e0,forecast,,1
+TR-02,terrain,Next ask hop 2: Add a custom local Ollama model without editing any code?,In-app '+ Grow / Add Wing' row builder,0.74,sha256:2c55e8f1,forecast,,2
+TR-03,terrain,Next ask hop 3: Export a full session's AI rules & chats as a single portable CSV bundle?,One-click Portable Bundle export,0.58,sha256:3d66f9a2,forecast,,3

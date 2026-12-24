@@ -38,6 +38,29 @@ RESTRICT = {"show": 0, "mask": 1, "aggregate_only": 2, "hide": 3}
 PREFIX = {"user:": "user", "agent:": "agent", "service:": "service", "grp:": "group"}
 
 
+def _meet_treatment(a, b):
+    """Stricter combination of two column treatments; mask (no aggregate) + aggregate_only (no read) -> hide."""
+    if a == b:
+        return a
+    if "hide" in (a, b) or {a, b} == {"mask", "aggregate_only"}:
+        return "hide"
+    return a if RESTRICT[a] >= RESTRICT[b] else b
+
+
+def _combine_hits(hits):
+    res = None
+    for rid, c in hits:
+        t = c["treatment"]
+        if res is None:
+            res = {"treatment": t, "by": rid}
+        else:
+            combined = _meet_treatment(res["treatment"], t)
+            if combined != res["treatment"]:
+                by = rid if combined == t else "%s+%s" % (res["by"], rid)
+                res = {"treatment": combined, "by": by}
+    return res
+
+
 def read_csv(name):
     with open(os.path.join(ROWS, name), newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
@@ -246,18 +269,38 @@ class Rights:
     # ------------------------------------------------------------- columns
     def column(self, p, kind, attr):
         """User rules beat group rules beat everyone; within a level the most restrictive wins (deny wins).
+        A wildcard rule (attr='*') may tighten a specific column rule, never relax it.
         Proposed column rules and proposed memberships can only tighten the treatment, never relax it."""
         allow_levels = self.levels(p, "allow")
+        exact = exact_level = None
+        wild = wild_level = None
+        for i, lv in enumerate(allow_levels):
+            if exact is None:
+                hits = [(rid, c) for rid, c in self._col_items
+                        if c.get("applies_to") == kind and c.get("attr") == attr and c.get("principal") in lv
+                        and c.get("treatment") in RESTRICT and self._counts(c, "allow")]
+                if hits:
+                    exact, exact_level = _combine_hits(hits), i
+            if wild is None:
+                hits = [(rid, c) for rid, c in self._col_items
+                        if c.get("applies_to") == kind and c.get("attr") == "*" and c.get("principal") in lv
+                        and c.get("treatment") in RESTRICT and self._counts(c, "allow")]
+                if hits:
+                    wild, wild_level = _combine_hits(hits), i
         res = {"treatment": self.setting("column_default") or "hide", "by": "setting:column_default"}
         base_level = len(allow_levels)
-        for i, lv in enumerate(allow_levels):
-            hits = [(rid, c) for rid, c in self._col_items
-                    if c.get("applies_to") == kind and c.get("attr") in (attr, "*") and c.get("principal") in lv
-                    and c.get("treatment") in RESTRICT and self._counts(c, "allow")]
-            if hits:
-                rid, c = max(hits, key=lambda h: RESTRICT[h[1]["treatment"]])
-                res, base_level = {"treatment": c["treatment"], "by": rid}, i
-                break
+        if exact is not None and wild is not None:
+            if exact_level < wild_level:
+                res, base_level = exact, exact_level
+            else:
+                combined = _meet_treatment(exact["treatment"], wild["treatment"])
+                by = exact["by"] if combined == exact["treatment"] else (
+                    wild["by"] if combined == wild["treatment"] else "%s+%s" % (exact["by"], wild["by"]))
+                res, base_level = {"treatment": combined, "by": by}, exact_level
+        elif exact is not None:
+            res, base_level = exact, exact_level
+        elif wild is not None:
+            res, base_level = wild, wild_level
         if self.settings.get("proposed_deny_counts", "yes") == "yes":
             deny_levels = self.levels(p, "deny")
             for i in range(min(base_level + 1, len(deny_levels))):
@@ -265,9 +308,11 @@ class Rights:
                 for rid, c in self._col_items:
                     if (c.get("applies_to") == kind and c.get("attr") in (attr, "*") and c.get("principal") in lv
                             and (not c["_approved"] or c.get("principal") not in allow_levels[i])
-                            and c.get("treatment") in RESTRICT and self._counts(c, "deny")
-                            and RESTRICT[c["treatment"]] > RESTRICT[res["treatment"]]):
-                        res = {"treatment": c["treatment"], "by": rid}
+                            and c.get("treatment") in RESTRICT and self._counts(c, "deny")):
+                        combined = _meet_treatment(res["treatment"], c["treatment"])
+                        if combined != res["treatment"]:
+                            by = rid if combined == c["treatment"] else "%s+%s" % (res["by"], rid)
+                            res = {"treatment": combined, "by": by}
         return res
 
     # ------------------------------------------------------------- capabilities
@@ -453,11 +498,12 @@ def _dax_str(s):
     return '"%s"' % str(s).replace('"', '""')
 
 
-def write_powerbi(conn, kind, table_name, out_dir, at, columns=None):
+def write_powerbi(conn, kind, table_name, out_dir, at, columns=None, on=None):
     """A Power BI role per column profile (OLS can't vary per user inside one role), all sharing one dynamic RLS
     filter over the Entitlements table. Masks and aggregate-only columns have no native form: they go over as hidden
     (stricter), and the receipt says so."""
-    snap = Rights(conn, known_at=at)
+    on = k._read_time(conn, at)[:10] if on is None else on
+    snap = Rights(conn, known_at=at, on=on)
     table, closed = native_entitlements(snap, kind)
     os.makedirs(os.path.join(out_dir, "roles"), exist_ok=True)
     keys = sorted({t["key"] for t in table if t["key"] != "*"})
@@ -494,12 +540,13 @@ def write_powerbi(conn, kind, table_name, out_dir, at, columns=None):
     return receipt
 
 
-def write_tableau(conn, kind, key_attr, out_dir, at):
+def write_tableau(conn, kind, key_attr, out_dir, at, on=None):
     """Tableau's textbook entitlement pattern, exact: one row per (login, row key) a user may see, related to the
     data on the key, with a data source filter USERNAME() = [Login]. Exact pairs carry deny rules and the management
     tree, which a single calculated field can't. Columns other than show are listed for hiding (Tableau has no column
     security), so the receipt names each one."""
-    snap = Rights(conn, known_at=at)
+    on = k._read_time(conn, at)[:10] if on is None else on
+    snap = Rights(conn, known_at=at, on=on)
     os.makedirs(out_dir, exist_ok=True)
     pairs = []
     for p in snap.principals():
@@ -636,8 +683,8 @@ def kit(out_dir, conn=None, at="2026-12-12T06:00Z", on="2026-12-12"):
         w.writerow(["id"] + [a.split(".", 1)[1] for a in attrs])
         for ent, row in sorted(snap.data["claim"].items()):
             w.writerow([ent] + [row.get(a, "") for a in attrs])
-    write_powerbi(conn, "claim", "Claims", os.path.join(out_dir, "power-bi"), at)
-    write_tableau(conn, "claim", "id", os.path.join(out_dir, "tableau"), at)
+    write_powerbi(conn, "claim", "Claims", os.path.join(out_dir, "power-bi"), at, on=on)
+    write_tableau(conn, "claim", "id", os.path.join(out_dir, "tableau"), at, on=on)
     _model_tmdl(os.path.join(out_dir, "power-bi"), ["id"] + [a.split(".", 1)[1] for a in attrs])
     with open(os.path.join(out_dir, "expected.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)

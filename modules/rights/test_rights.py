@@ -396,11 +396,11 @@ class Rights(unittest.TestCase):
         self.assertTrue(all(x["claim.member"].startswith("•••") and "claim.dx" not in x for x in rowsa))
 
     def test_small_cells_and_complementary_suppression(self):
-        out = r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.dx", "project:claims", NOW, TODAY)
+        out = r.aggregate(self.c, "user:pat", "claim", "claim.amount", "claim.dx", "project:claims", NOW, TODAY)
         self.assertEqual(out["min_cell"], 3)
         counts = {}
         snap = r.Rights(self.c, on=TODAY)
-        for e in visible(self.c, "user:dana"):
+        for e in visible(self.c, "user:pat"):
             g = snap.data["claim"][e]["claim.dx"]
             counts[g] = counts.get(g, 0) + 1
         small = {g for g, n in counts.items() if n < 3}
@@ -411,6 +411,36 @@ class Rights(unittest.TestCase):
         self.assertIn("refused", r.aggregate(self.c, "user:alice", "claim", "claim.amount", "claim.dx", "project:claims", NOW, TODAY))
         self.assertIsNotNone(r.read(self.c, "user:dana", "claim", "project:claims", NOW, TODAY)["refused"])
         self.assertIn("masked", r.aggregate(self.c, "user:alice", "claim", "claim.amount", "claim.member", "project:claims", NOW, TODAY)["refused"])
+
+    def test_group_wildcard_never_relaxes_hidden_or_masked_column(self):
+        # RIGHTS-02: grp:auditors has attr=* -> aggregate_only, which must never relax *-level
+        # specific hide (claim.dx) or mask (claim.member) rules or let an auditor group by them.
+        snap = r.Rights(self.c, known_at=NOW, on=TODAY)
+        self.assertEqual(snap.column("user:dana", "claim", "claim.dx")["treatment"], "hide")
+        self.assertEqual(snap.column("user:dana", "claim", "claim.member")["treatment"], "hide")
+        self.assertEqual(snap.column("user:dana", "claim", "claim.region")["treatment"], "aggregate_only")
+        self.assertIn("refused", r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.dx", "project:claims", NOW, TODAY))
+        self.assertIn("refused", r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.member", "project:claims", NOW, TODAY))
+        self.assertIsNotNone(r.read(self.c, "user:dana", "claim", "project:claims", NOW, TODAY)["refused"])
+        self.assertNotIn("refused", r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.region", "project:claims", NOW, TODAY))
+        # A user-level wildcard attr=* -> show also must not relax specific hide/mask rules.
+        r.propose_and_approve(self.c, "alice-wild-show", rows(("col:alice-all-show", "rights.principal", "user:alice"),
+                                                              ("col:alice-all-show", "rights.applies_to", "claim"),
+                                                              ("col:alice-all-show", "rights.attr", "*"),
+                                                              ("col:alice-all-show", "rights.treatment", "show")),
+                              "2026-12-12T07:00Z", "user:pat", "user:sam", "2026-12-12T07:01Z")
+        snap2 = r.Rights(self.c, known_at="2026-12-12T07:02Z", on=TODAY)
+        self.assertEqual(snap2.column("user:alice", "claim", "claim.dx")["treatment"], "hide")
+        self.assertEqual(snap2.column("user:alice", "claim", "claim.member")["treatment"], "mask")
+        # An explicit group-level rule naming claim.dx (not a wildcard) still overrides the * default.
+        r.propose_and_approve(self.c, "aud-dx-explicit", rows(("col:auditors-dx", "rights.principal", "grp:auditors"),
+                                                              ("col:auditors-dx", "rights.applies_to", "claim"),
+                                                              ("col:auditors-dx", "rights.attr", "claim.dx"),
+                                                              ("col:auditors-dx", "rights.treatment", "aggregate_only")),
+                              "2026-12-12T07:03Z", "user:pat", "user:sam", "2026-12-12T07:04Z")
+        snap3 = r.Rights(self.c, known_at="2026-12-12T07:05Z", on=TODAY)
+        self.assertEqual(snap3.column("user:dana", "claim", "claim.dx")["treatment"], "aggregate_only")
+        self.assertNotIn("refused", r.aggregate(self.c, "user:dana", "claim", "claim.amount", "claim.dx", "project:claims", "2026-12-12T07:05Z", TODAY))
 
     def test_one_small_cell_takes_a_neighbour_with_it(self):
         r.propose_and_approve(self.c, "min7", rows(("setting:min_cell", "rights.setting", "7")), "2026-12-12T07:00Z",
@@ -520,9 +550,9 @@ class Rights(unittest.TestCase):
             self.assertIn("\n\t\tcolumnPermission dx\n\t\t\tmetadataPermission: none", text)
 
     def test_tableau_export_matches_ours_exactly(self):
-        snap = r.Rights(self.c)
+        snap = r.Rights(self.c, known_at=NOW, on=TODAY)
         with tempfile.TemporaryDirectory() as out:
-            rec = r.write_tableau(self.c, "claim", "claim.id", out, NOW)
+            rec = r.write_tableau(self.c, "claim", "claim.id", out, NOW, on=TODAY)
             with open(os.path.join(out, "Entitlements (exact).csv"), encoding="utf-8") as f:
                 pairs = {(x["Login"], x["Key"]) for x in csv.DictReader(f)}
             for p in snap.principals():
@@ -531,6 +561,48 @@ class Rights(unittest.TestCase):
                 self.assertEqual({key for lg, key in pairs if lg == login}, want, p)
             self.assertEqual(rec["columns"]["alice@heronwood.example"], {"claim.dx": "hide", "claim.member": "mask"})
             self.assertEqual(rec["filter"], "USERNAME() = [Login]")
+
+    def test_exports_respect_valid_on_and_never_leak_expired_cover(self):
+        # RIGHTS-01: Bob's North cover expires 2026-11-30. On 2026-12-12 both write_powerbi() and write_tableau()
+        # (whether called directly with default on or via kit()) must omit North; on 2026-11-15 both include it.
+        west_only = claims(lambda d: d["claim.region"] == "West" and d["claim.vip"] == "no")
+        west_and_north = claims(lambda d: d["claim.region"] in ("West", "North") and d["claim.vip"] == "no")
+        with tempfile.TemporaryDirectory() as out:
+            r.write_powerbi(self.c, "claim", "Claims", os.path.join(out, "pbi-dec"), NOW)
+            with open(os.path.join(out, "pbi-dec", "Entitlements.csv"), encoding="utf-8") as f:
+                pbi_dec = [x for x in csv.DictReader(f) if x["Login"] == "bob@heronwood.example"]
+            self.assertFalse(any(x["Value"] == "North" and x["Effect"] == "allow" for x in pbi_dec))
+            r.write_powerbi(self.c, "claim", "Claims", os.path.join(out, "pbi-nov"), NOW, on="2026-11-15")
+            with open(os.path.join(out, "pbi-nov", "Entitlements.csv"), encoding="utf-8") as f:
+                pbi_nov = [x for x in csv.DictReader(f) if x["Login"] == "bob@heronwood.example"]
+            self.assertTrue(any(x["Value"] == "North" and x["Effect"] == "allow" for x in pbi_nov))
+            r.write_tableau(self.c, "claim", "claim.id", os.path.join(out, "tab-dec"), NOW)
+            with open(os.path.join(out, "tab-dec", "Entitlements (exact).csv"), encoding="utf-8") as f:
+                tab_dec_bob = {x["Key"] for x in csv.DictReader(f) if x["Login"] == "bob@heronwood.example"}
+            self.assertEqual(tab_dec_bob, west_only)
+            r.write_tableau(self.c, "claim", "claim.id", os.path.join(out, "tab-nov"), NOW, on="2026-11-15")
+            with open(os.path.join(out, "tab-nov", "Entitlements (exact).csv"), encoding="utf-8") as f:
+                tab_nov_bob = {x["Key"] for x in csv.DictReader(f) if x["Login"] == "bob@heronwood.example"}
+            self.assertEqual(tab_nov_bob, west_and_north)
+            r.kit(os.path.join(out, "kit-dec"), conn=self.c, at=NOW, on=TODAY)
+            with open(os.path.join(out, "kit-dec", "expected.csv"), encoding="utf-8") as f:
+                exp_dec = {x["login"]: int(x["rows"]) for x in csv.DictReader(f)}
+            with open(os.path.join(out, "kit-dec", "tableau", "Entitlements (exact).csv"), encoding="utf-8") as f:
+                tab_kit_dec = list(csv.DictReader(f))
+            with open(os.path.join(out, "kit-dec", "power-bi", "Entitlements.csv"), encoding="utf-8") as f:
+                pbi_kit_dec = [x for x in csv.DictReader(f) if x["Login"] == "bob@heronwood.example"]
+            self.assertEqual(sum(1 for x in tab_kit_dec if x["Login"] == "bob@heronwood.example"), exp_dec["bob@heronwood.example"])
+            self.assertFalse(any(x["Value"] == "North" and x["Effect"] == "allow" for x in pbi_kit_dec))
+            r.kit(os.path.join(out, "kit-nov"), conn=self.c, at=NOW, on="2026-11-15")
+            with open(os.path.join(out, "kit-nov", "expected.csv"), encoding="utf-8") as f:
+                exp_nov = {x["login"]: int(x["rows"]) for x in csv.DictReader(f)}
+            with open(os.path.join(out, "kit-nov", "tableau", "Entitlements (exact).csv"), encoding="utf-8") as f:
+                tab_kit_nov = list(csv.DictReader(f))
+            with open(os.path.join(out, "kit-nov", "power-bi", "Entitlements.csv"), encoding="utf-8") as f:
+                pbi_kit_nov = [x for x in csv.DictReader(f) if x["Login"] == "bob@heronwood.example"]
+            self.assertEqual(exp_nov["bob@heronwood.example"], len(west_and_north))
+            self.assertEqual(sum(1 for x in tab_kit_nov if x["Login"] == "bob@heronwood.example"), len(west_and_north))
+            self.assertTrue(any(x["Value"] == "North" and x["Effect"] == "allow" for x in pbi_kit_nov))
 
     def test_random_rule_sets_export_twin_agrees(self):
         """Fork twin: the flattened table + the tool-side filter (simulate_native) and the evaluator agree on random

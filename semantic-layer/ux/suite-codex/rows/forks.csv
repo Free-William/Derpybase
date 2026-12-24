@@ -1,0 +1,16 @@
+at,by,item,attr,value
+2026-12-16T08:10:50Z,codex,fork:c-suite-codex,ask,What does an application flow count?
+2026-12-16T08:10:50Z,codex,fork:c-suite-codex,where,challenge/C-suite/codex
+2026-12-16T08:10:50Z,codex,fork:c-suite-codex,status,open
+2026-12-16T08:10:50Z,codex,fork:c-suite-codex/transitions,label,Show edge total
+2026-12-16T08:10:50Z,codex,fork:c-suite-codex/transitions,depth,built
+2026-12-16T08:10:50Z,codex,fork:c-suite-codex/transitions,evidence,commit:1bf9a44f
+2026-12-16T08:10:50Z,codex,fork:c-suite-codex/transitions,result,"148 transitions, ambiguous entrant count"
+2026-12-16T08:10:50Z,codex,fork:c-suite-codex/dual-count,label,Show root entries beside filtered transitions
+2026-12-16T08:10:50Z,codex,fork:c-suite-codex/dual-count,depth,built
+2026-12-16T08:10:50Z,codex,fork:c-suite-codex/dual-count,evidence,commit:f8d1d1e3
+2026-12-16T08:10:50Z,codex,fork:c-suite-codex/dual-count,result,120 entrants and 148 transitions
+2026-12-16T08:10:51Z,codex,fork:c-suite-codex,chose,dual-count
+2026-12-16T08:10:51Z,codex,fork:c-suite-codex,why,Keeps the two denominators distinct
+2026-12-16T08:10:51Z,codex,fork:c-suite-codex,status,chosen
+2026-12-16T08:10:51Z,codex,fork:c-suite-codex/dual-count,verdict,chosen

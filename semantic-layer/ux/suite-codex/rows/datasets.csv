@@ -1,0 +1,4 @@
+dataset,label,source,about
+rides,A city on two wheels,synthetic,When do weekend visitors outnumber members? One local week.
+shop,The holiday markdown,synthetic,Which department lost money in November despite higher sales?
+hunt,One offer from 120 applications,synthetic,Follow each application to its last stage. Count entrants once.

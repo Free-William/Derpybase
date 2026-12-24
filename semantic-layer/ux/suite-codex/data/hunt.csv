@@ -1,0 +1,10 @@
+source,target,count
+Applied,No reply,72
+Applied,Early rejection,30
+Applied,Screen,18
+Screen,Screen rejection,10
+Screen,Interview,8
+Interview,Interview rejection,6
+Interview,Offer,2
+Offer,Declined,1
+Offer,Accepted,1

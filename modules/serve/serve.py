@@ -27,8 +27,11 @@ import datetime
 import hashlib
 import hmac
 import html
+import io
 import json
+import math
 import os
+import re
 import secrets
 import smtplib
 import sys
@@ -68,6 +71,33 @@ def stamp(t):
 
 def esc(s):
     return html.escape("" if s is None else str(s), quote=True)
+
+
+def _header(headers, name):
+    """Case-insensitive header lookup for both dict and http.client.HTTPMessage."""
+    if not headers:
+        return None
+    v = headers.get(name)
+    if v is not None:
+        return v
+    low = name.lower()
+    for k2, val in headers.items():
+        if k2.lower() == low:
+            return val
+    return None
+
+
+MAIL_RE = re.compile(r"^[^\s@,;<>]+@[^\s@,;<>]+$")
+
+
+def _valid_mail(addr):
+    s = (addr or "").strip()
+    return bool(s and "\r" not in s and "\n" not in s and MAIL_RE.match(s))
+
+
+def _csv_cell(v):
+    s = "" if v is None else str(v)
+    return ("'" + s) if s and s[0] in ("=", "+", "-", "@", "\t", "\r") else s
 
 
 # ----------------------------------------------------------------- passwords (scrypt, per-login salt)
@@ -156,14 +186,18 @@ class Server:
         st, t = self.settings, self.clock()
         key = (login or "").lower()
         recent = [x for x in self.fails.get(key, []) if (t - x).total_seconds() < 60 * int(st["lockout_minutes"])]
-        self.fails[key] = recent
-        rec = self.credentials.get(key)
-        ok = check_password(password or "", rec or self._dummy) and rec is not None   # same work when the login is unknown
-        p = self.principal_for_login(login) if ok else None
+        if recent:
+            self.fails[key] = recent
+        else:
+            self.fails.pop(key, None)
         if len(recent) >= int(st["lockout_after"]):
             self.use(None, None, "signin_failed")
             raise Refused(429, "Too many failed sign-ins for this login. Try again in %s minutes." % st["lockout_minutes"])
+        rec = self.credentials.get(key)
+        ok = check_password(password or "", rec or self._dummy) and rec is not None   # same work when the login is unknown
+        p = self.principal_for_login(login) if ok else None
         if not p:
+            self.fails[key] = recent
             self.fails[key].append(t)
             self.use(None, None, "signin_failed")
             raise Refused(401, "That login and password don't match.")
@@ -178,9 +212,9 @@ class Server:
 
     def who(self, headers, ip):
         """(principal, session) from the session cookie, or from a trusted identity-aware proxy's header."""
-        st = self.settings
+        st, t = self.settings, self.clock()
         trusted = {x.strip() for x in st["trusted_proxies"].split(",") if x.strip()}
-        email = headers.get(st["proxy_header"])
+        email = (_header(headers, st["proxy_header"]) or "").strip()
         if email and ip in trusted:
             p = self.principal_for_login(email)
             if not p:
@@ -188,14 +222,17 @@ class Server:
             sid = self._cookie(headers)
             s = self.sessions.get(sid) if sid else None
             if s and s["p"] == p:
-                return p, sid, s
+                if (t - s["born"]).total_seconds() <= 60 * int(st["session_minutes"]) and (t - s["seen"]).total_seconds() <= 60 * int(st["idle_minutes"]):
+                    s["seen"] = t
+                    return p, sid, s
+                self.sessions.pop(sid, None)
             sid = self._new_session(p)
+            self.sessions[sid]["_new"] = True
             return p, sid, self.sessions[sid]
         sid = self._cookie(headers)
         s = self.sessions.get(sid) if sid else None
         if not s:
             return None, None, None
-        t = self.clock()
         if (t - s["born"]).total_seconds() > 60 * int(st["session_minutes"]) or (t - s["seen"]).total_seconds() > 60 * int(st["idle_minutes"]):
             self.sessions.pop(sid, None)
             return None, None, None
@@ -204,7 +241,7 @@ class Server:
 
     def _cookie(self, headers):
         name = self.settings["cookie"]
-        for part in (headers.get("Cookie") or "").split(";"):
+        for part in (_header(headers, "Cookie") or "").split(";"):
             a, _, b = part.strip().partition("=")
             if a == name:
                 return b
@@ -213,6 +250,24 @@ class Server:
     # ------------------------------------------------------------- what a principal may see
     def can(self, p, cap, view):
         return self.snap().can(p, cap, self.views[view]["object"])["allowed"]
+
+    def _check_columns(self, p, view):
+        v, snap = self.views[view], self.snap()
+        for a in (v["measure"], v["by"]):
+            col = snap.column(p, v["kind"], a)
+            t = col["treatment"]
+            if t in ("hide", "mask"):
+                raise Refused(403, "%s is %s for %s" % (a, "hidden" if t == "hide" else "masked", p))
+            rule = snap.cols.get(col["by"])
+            if rule and rule.get("attr") == "*" and t == "aggregate_only":
+                for lv in snap.levels(p, "deny"):
+                    ex = [c for c in snap.cols.values()
+                          if c.get("applies_to") == v["kind"] and c.get("attr") == a and c.get("principal") in lv
+                          and snap._counts(c, "allow" if c.get("treatment") == "show" else "deny")]
+                    if ex:
+                        if any(c.get("treatment") == "mask" for c in ex):
+                            raise Refused(403, "%s is masked for %s" % (a, p))
+                        break
 
     def view_cells(self, p, view):
         v = self.views[view]
@@ -250,12 +305,17 @@ class Server:
                 continue
             self.last_run[key] = self.clock()
             try:
+                if not self.can(p, "download_summary", view):
+                    raise Refused(403, "%s may not download summarised data from %s." % (p, self.views[view]["title"]))
                 cells = self.view_cells(p, view)   # as the subscriber sees it, never as anyone else
                 body = self._as_text(view, cells)
             except Refused as e:
                 body = "This subscription can't be sent: %s" % e.why
-            self.mail(sub.get("mail"), "%s (your subscription)" % self.views[view]["title"], body)
-            sent += 1
+            try:
+                self.mail(sub.get("mail"), "%s (your subscription)" % self.views[view]["title"], body)
+                sent += 1
+            except (ValueError, OSError, smtplib.SMTPException):
+                continue
         return "%d sent" % sent
 
     def _check_alerts(self):
@@ -265,6 +325,8 @@ class Server:
             if view not in self.views:
                 continue
             try:
+                if not self.can(p, "download_summary", view):
+                    continue
                 cells = self.view_cells(p, view)
             except Refused:
                 continue
@@ -274,9 +336,12 @@ class Server:
             v, th = c["sum"], float(al.get("threshold"))
             crossed = v > th if al.get("op") == "above" else v < th
             if crossed and al["entity"] not in self.sent_alerts:
+                try:
+                    self.mail(al.get("mail"), "Alert: %s %s %s" % (self.views[view]["title"], al.get("op"), al.get("threshold")),
+                              "%s for %s is %s, %s your threshold of %s." % (self.views[view]["title"], al.get("cell"), v, al.get("op"), th))
+                except (ValueError, OSError, smtplib.SMTPException):
+                    continue
                 self.sent_alerts.add(al["entity"])
-                self.mail(al.get("mail"), "Alert: %s %s %s" % (self.views[view]["title"], al.get("op"), al.get("threshold")),
-                          "%s for %s is %s, %s your threshold of %s." % (self.views[view]["title"], al.get("cell"), v, al.get("op"), th))
                 fired += 1
             elif not crossed:
                 self.sent_alerts.discard(al["entity"])   # back under: the next crossing mails again
@@ -333,7 +398,8 @@ class Server:
 
     def _cookie_header(self, sid, https, headers, ip, clear=False):
         st = self.settings
-        secure = st["secure_cookie"] == "yes" or (st["secure_cookie"] == "auto" and (https or (ip in {x.strip() for x in st["trusted_proxies"].split(",") if x.strip()} and headers.get("X-Forwarded-Proto") == "https")))
+        proto = (_header(headers, "X-Forwarded-Proto") or "").split(",")[0].strip().lower()
+        secure = st["secure_cookie"] == "yes" or (st["secure_cookie"] == "auto" and (https or (ip in {x.strip() for x in st["trusted_proxies"].split(",") if x.strip()} and proto == "https")))
         return "%s=%s; Path=/; HttpOnly; SameSite=Strict%s%s" % (st["cookie"], "" if clear else sid, "; Secure" if secure else "", "; Max-Age=0" if clear else "")
 
     def _route(self, method, path, headers, body, ip, https):
@@ -345,7 +411,10 @@ class Server:
                 return 200, self.headers_for(ct + "; charset=utf-8", {"Cache-Control": "public, max-age=300"}), f.read()
         if method == "POST" and route == "/signin":
             f = self._form(body)
+            old_sid = self._cookie(headers)
             sid = self.sign_in(f.get("login"), f.get("password"), ip)
+            if old_sid and old_sid != sid:
+                self.sessions.pop(old_sid, None)
             return 303, self.headers_for(html_t, {"Location": "/", "Set-Cookie": self._cookie_header(sid, https, headers, ip)}), b""
         p, sid, s = self.who(headers, ip)
         if not p:
@@ -355,23 +424,28 @@ class Server:
                     '<label>Password <input name="password" type="password" autocomplete="current-password" required></label><button>Sign in</button></form>'
                     '<p class="small">Or sign in through your organisation\'s single sign-on, when this server sits behind its proxy.</p>')
             return (401 if route != "/" else 200), self.headers_for(html_t), self.page("Sign in", form).encode()
+        set_cookie = self._cookie_header(sid, https, headers, ip) if s.pop("_new", False) else None
+        extra_h = {"Set-Cookie": set_cookie} if set_cookie else None
         if method == "POST":
             f = self._form(body)
             if not hmac.compare_digest(f.get("csrf", ""), s["csrf"]):
                 raise Refused(403, "This form is out of date (its check token doesn't match). Reload the page and try again.")
-            return self._post(route, f, p, s, sid, headers, ip, https)
+            st2, hd2, b2 = self._post(route, f, p, s, sid, headers, ip, https)
+            if set_cookie and "Set-Cookie" not in hd2:
+                hd2["Set-Cookie"] = set_cookie
+            return st2, hd2, b2
         if route == "/":
             snap = self.snap()
             mine = [v for i, v in self.views.items() if snap.can(p, "view", v["object"])["allowed"]]
             items = "".join('<li><a href="/view/%s">%s</a></li>' % (esc(v["id"]), esc(v["title"])) for v in mine) or "<li>No views are shared with you yet.</li>"
             admin = '<p><a href="/approvals">Approvals</a> · <a href="/usage">Usage</a></p>' if snap.can(p, "set_rights", "rights")["allowed"] else ""
-            return 200, self.headers_for(html_t), self.page("Views", "<h1>Views you can open</h1><ul>%s</ul>%s" % (items, admin), p, s).encode()
+            return 200, self.headers_for(html_t, extra_h), self.page("Views", "<h1>Views you can open</h1><ul>%s</ul>%s" % (items, admin), p, s).encode()
         if route.startswith("/view/"):
             view = route[len("/view/"):]
             if view not in self.views:
                 raise Refused(404, "No view called %s." % view)
             self.view_cells(p, view)   # refuses before the page is sent
-            return 200, self.headers_for(html_t), self.page(self.views[view]["title"], self._view_body(view, p, s), p, s).encode()
+            return 200, self.headers_for(html_t, extra_h), self.page(self.views[view]["title"], self._view_body(view, p, s), p, s).encode()
         if route.startswith("/api/view/"):
             view, _, ext = route[len("/api/view/"):].partition(".")
             if view not in self.views:
@@ -382,11 +456,18 @@ class Server:
                     self.use(p, view, "refused")
                     raise Refused(403, "%s may not download summarised data from %s." % (p, self.views[view]["title"]))
                 self.use(p, view, "download")
-                lines = ["%s,rows,sum" % self.views[view]["by"]] + ["%s,%s,%s" % (g, "" if c is None else c["rows"], "suppressed" if c is None else c["sum"]) for g, c in cells["cells"].items()]
-                return 200, self.headers_for("text/csv; charset=utf-8", {"Content-Disposition": 'attachment; filename="%s.csv"' % view}), ("\n".join(lines) + "\n").encode()
+                buf = io.StringIO()
+                w = csv.writer(buf, lineterminator="\n")
+                w.writerow([self.views[view]["by"], "rows", "sum"])
+                for g, c in cells["cells"].items():
+                    w.writerow([_csv_cell(g), "" if c is None else c["rows"], "suppressed" if c is None else c["sum"]])
+                hd = {"Content-Disposition": 'attachment; filename="%s.csv"' % view}
+                if set_cookie:
+                    hd["Set-Cookie"] = set_cookie
+                return 200, self.headers_for("text/csv; charset=utf-8", hd), buf.getvalue().encode()
             self.use(p, view, "view")
             v = self.views[view]
-            return 200, self.headers_for("application/json"), json.dumps({"title": v["title"], "by": v["by"], "measure": v["measure"], "mark": v["mark"],
+            return 200, self.headers_for("application/json", extra_h), json.dumps({"title": v["title"], "by": v["by"], "measure": v["measure"], "mark": v["mark"],
                                                                            "cells": cells["cells"], "suppressed": cells["suppressed"], "min_cell": cells["min_cell"],
                                                                            "total": cells["total"], "receipt": cells.get("receipt"),
                                                                            "comments": self._comments(view)}).encode()
@@ -396,7 +477,7 @@ class Server:
             rows = "".join('<tr><td>%s</td><td>%s</td><td>%s</td><td><form method="post" action="/approve"><input type="hidden" name="csrf" value="%s">'
                            '<input type="hidden" name="entity" value="%s"><button>Approve</button></form></td></tr>' % (esc(e), esc(g.get("principal")), esc(g.get("by")), esc(s["csrf"]), esc(e))
                            for e, g in props.items()) or '<tr><td colspan="4">Nothing waiting.</td></tr>'
-            return 200, self.headers_for(html_t), self.page("Approvals", "<h1>Shares waiting for a second pair of eyes</h1><table><tr><th>Grant</th><th>For</th><th>Proposed by</th><th></th></tr>%s</table>" % rows, p, s).encode()
+            return 200, self.headers_for(html_t, extra_h), self.page("Approvals", "<h1>Shares waiting for a second pair of eyes</h1><table><tr><th>Grant</th><th>For</th><th>Proposed by</th><th></th></tr>%s</table>" % rows, p, s).encode()
         if route == "/usage":
             self._need_admin(p)
             uses = {}
@@ -404,7 +485,7 @@ class Server:
                 key = (u.get("view"), u.get("event"))
                 uses[key] = uses.get(key, 0) + 1
             rows = "".join("<tr><td>%s</td><td>%s</td><td>%d</td></tr>" % (esc(v), esc(e), n) for (v, e), n in sorted(uses.items()))
-            return 200, self.headers_for(html_t), self.page("Usage", "<h1>Usage</h1><p>Every use is a row through the gate.</p><table><tr><th>View</th><th>Event</th><th>Count</th></tr>%s</table>" % rows, p, s).encode()
+            return 200, self.headers_for(html_t, extra_h), self.page("Usage", "<h1>Usage</h1><p>Every use is a row through the gate.</p><table><tr><th>View</th><th>Event</th><th>Count</th></tr>%s</table>" % rows, p, s).encode()
         raise Refused(404, "Nothing at %s." % route)
 
     def _need_admin(self, p):
@@ -446,6 +527,7 @@ class Server:
             self.sessions.pop(sid, None)
             return 303, self.headers_for(html_t, {"Location": "/", "Set-Cookie": self._cookie_header("", https, headers, ip, clear=True)}), b""
         if route == "/approve":
+            self._need_admin(p)
             ent = f.get("entity", "")
             if ent not in self._proposed_grants():
                 raise Refused(404, "No share called %s is waiting." % ent)
@@ -460,6 +542,7 @@ class Server:
         if not self.can(p, "view", view):
             raise Refused(403, "%s may not view %s." % (p, self.views[view]["title"]))
         if route == "/comment":
+            self._check_columns(p, view)
             text = (f.get("text") or "").strip()[:2000]
             if not text:
                 raise Refused(400, "A comment needs some words.")
@@ -467,20 +550,43 @@ class Server:
             self.use(p, view, "comment")
             return back()
         if route == "/subscribe":
-            self.write("sub", p, {"view": view, "by": p, "mail": f.get("mail", ""), "every": int(f.get("every") or 1440)})
+            self._check_columns(p, view)
+            if not self.can(p, "download_summary", view):
+                self.use(p, view, "refused")
+                raise Refused(403, "%s may not subscribe to summarised data from %s." % (p, self.views[view]["title"]))
+            mail = (f.get("mail") or "").strip()
+            if not _valid_mail(mail):
+                raise Refused(400, "A subscription needs one plain email address.")
+            try:
+                every = int(f.get("every") or 1440)
+            except (TypeError, ValueError):
+                raise Refused(400, "A subscription schedule needs a number of minutes.")
+            if every < 60:
+                raise Refused(400, "A subscription runs at most once an hour.")
+            self.write("sub", p, {"view": view, "by": p, "mail": mail, "every": every})
             self.use(p, view, "subscribe")
             return back()
         if route == "/alert":
+            self._check_columns(p, view)
+            if not self.can(p, "download_summary", view):
+                self.use(p, view, "refused")
+                raise Refused(403, "%s may not set mail alerts on %s." % (p, self.views[view]["title"]))
+            mail = (f.get("mail") or "").strip()
+            if not _valid_mail(mail):
+                raise Refused(400, "An alert needs one plain email address.")
             try:
                 th = float(f.get("threshold"))
             except (TypeError, ValueError):
                 raise Refused(400, "An alert needs a number to compare with.")
+            if not math.isfinite(th):
+                raise Refused(400, "An alert needs a finite number to compare with.")
             if f.get("op") not in ("above", "below"):
                 raise Refused(400, "An alert is above or below.")
-            self.write("alert", p, {"view": view, "by": p, "mail": f.get("mail", ""), "cell": f.get("cell") or "*", "op": f["op"], "threshold": repr(th)})
+            self.write("alert", p, {"view": view, "by": p, "mail": mail, "cell": f.get("cell") or "*", "op": f["op"], "threshold": repr(th)})
             self.use(p, view, "alert")
             return back()
         if route == "/share":
+            self._check_columns(p, view)
             if not self.can(p, "share", view):
                 self.use(p, view, "refused")
                 raise Refused(403, "%s may not share %s." % (p, self.views[view]["title"]))
@@ -504,9 +610,17 @@ def make_handler(server):
         sys_version = ""
 
         def _go(self, method):
-            n = min(int(self.headers.get("Content-Length") or 0), 64 * 1024)
-            body = self.rfile.read(n) if n else b""
-            status, headers, out = server.handle(method, self.path, self.headers, body, self.client_address[0])
+            raw_len = self.headers.get("Content-Length")
+            try:
+                cl = int(raw_len) if raw_len is not None and raw_len != "" else 0
+            except ValueError:
+                cl = -1
+            if cl < 0:
+                status, headers, out = 400, server.headers_for("text/plain; charset=utf-8"), b"Invalid Content-Length."
+            else:
+                n = min(cl, 64 * 1024)
+                body = self.rfile.read(n) if n else b""
+                status, headers, out = server.handle(method, self.path, self.headers, body, self.client_address[0])
             self.send_response(status)
             for a, b in headers.items():
                 self.send_header(a, b)

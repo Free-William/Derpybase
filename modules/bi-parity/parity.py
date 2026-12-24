@@ -35,7 +35,8 @@ def proof_ok(proof, root=ROOT):
     """(ok, why). A proof is path or path::needle, relative to the repository root."""
     path, _, needle = proof.partition('::')
     full = os.path.normpath(os.path.join(root, path))
-    if not full.startswith(os.path.normpath(root)):
+    base = os.path.normpath(root)
+    if os.path.splitdrive(full)[0].lower() != os.path.splitdrive(base)[0].lower() or os.path.commonpath([base, full]) != base:
         return False, f'proof {path} points outside the repository'
     if not os.path.exists(full):
         return False, f'proof {path} does not exist'

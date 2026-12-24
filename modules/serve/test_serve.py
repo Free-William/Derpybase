@@ -174,6 +174,46 @@ class Enforcement(Base):
         self.assertEqual(self.get("/view/../../etc/passwd", h)[0], 404)
         self.assertEqual(self.api("/api/view/nope", h)[0], 404)
 
+    def test_auditor_wildcard_aggregate_only_cannot_unmask_member_column(self):
+        hd, _, _ = self.login("dana@heronwood.example")
+        st, d = self.api("/api/view/claims-by-member", hd)
+        self.assertEqual((st, d["refused"]), (403, "claim.member is masked for user:dana"))
+
+    def test_single_suppressed_cell_cannot_leak_through_total_or_star_alert(self):
+        R.propose_and_approve(self.srv.conn, "min10",
+                              [{"entity": "setting:min_cell", "attr": "rights.setting", "value": "10"}],
+                              "2026-12-12T07:01Z", "user:pat", "user:sam", "2026-12-12T07:02Z")
+        h, csrf, _ = self.login(EAST)
+        st, d = self.api("/api/view/claims-by-region", h)
+        self.assertEqual(st, 200)
+        self.assertEqual(d["cells"], {"East": None})
+        self.assertIsNone(d["total"], "total must be suppressed when the single cell is suppressed")
+        self.assertEqual(self.post("/alert", h, {"view": "claims-by-region", "cell": "*", "op": "above", "threshold": "1",
+                                                 "mail": "alice@example.org", "csrf": csrf})[0], 303)
+        self.srv.tick()
+        self.assertEqual(glob.glob(os.path.join(self.box, "*.eml")), [], "star alert must not leak suppressed single-cell total")
+
+    def test_csv_export_quotes_and_neutralizes_spreadsheet_formulas(self):
+        R.load_data(self.srv.conn, "inj-claim", [
+            {"entity": "claim:c99", "attr": "claim.region", "value": "East"},
+            {"entity": "claim:c99", "attr": "claim.payer", "value": "=CMD|calc,Inc\nFake,99,99999"},
+            {"entity": "claim:c99", "attr": "claim.member", "value": "m99"},
+            {"entity": "claim:c99", "attr": "claim.care_manager", "value": "user:erin"},
+            {"entity": "claim:c99", "attr": "claim.dx", "value": "asthma"},
+            {"entity": "claim:c99", "attr": "claim.amount", "value": "100.00"},
+            {"entity": "claim:c99", "attr": "claim.vip", "value": "no"},
+        ], "2026-12-12T07:03Z")
+        R.propose_and_approve(self.srv.conn, "min1",
+                              [{"entity": "setting:min_cell", "attr": "rights.setting", "value": "1"}],
+                              "2026-12-12T07:04Z", "user:pat", "user:sam", "2026-12-12T07:05Z")
+        hp, _, _ = self.login("pat@heronwood.example")
+        st, _, b = self.get("/api/view/claims-by-payer.csv", hp)
+        self.assertEqual(st, 200)
+        import csv as _csv, io as _io
+        rows = list(_csv.reader(_io.StringIO(b.decode())))
+        self.assertEqual(len(rows), 4, "embedded newline must stay quoted inside one CSV row")
+        self.assertTrue(rows[1][0].startswith("'=CMD|"), "leading formula character must be neutralized")
+
 
 class Forms(Base):
     def test_csrf_token_is_required(self):
@@ -193,6 +233,42 @@ class Forms(Base):
     def test_bob_cannot_comment_on_what_he_cannot_see(self):
         h, csrf, _ = self.login("bob@heronwood.example")
         self.assertEqual(self.post("/comment", h, {"view": "pmpm-workbook", "text": "x", "csrf": csrf})[0], 403)
+
+    def test_column_refused_user_cannot_post_on_that_view(self):
+        hc, csrf, _ = self.login("carol@heronwood.example")
+        self.assertEqual(self.post("/comment", hc, {"view": "claims-by-member", "text": "x", "csrf": csrf})[0], 403)
+        self.assertEqual(self.post("/subscribe", hc, {"view": "claims-by-member", "mail": "c@x.org", "every": "1440", "csrf": csrf})[0], 403)
+
+    def test_contractor_denied_download_cannot_exfiltrate_by_subscribe_or_alert(self):
+        hf, cf, _ = self.login("frank@heronwood.example")
+        self.assertEqual(self.post("/subscribe", hf, {"view": "claims-by-region", "mail": "evil@example.org", "every": "1440", "csrf": cf})[0], 403)
+        self.assertEqual(self.post("/alert", hf, {"view": "claims-by-region", "cell": "*", "op": "above", "threshold": "1",
+                                                  "mail": "evil@example.org", "csrf": cf})[0], 403)
+
+    def test_subscribe_and_alert_validate_mail_schedule_and_finite_threshold(self):
+        h, csrf, _ = self.login(EAST)
+        self.assertEqual(self.post("/subscribe", h, {"view": "claims-by-region", "mail": "a@b.org\r\nBcc: x@y.org", "every": "1440", "csrf": csrf})[0], 400)
+        self.assertEqual(self.post("/subscribe", h, {"view": "claims-by-region", "mail": "a@b.org", "every": "notanint", "csrf": csrf})[0], 400)
+        self.assertEqual(self.post("/subscribe", h, {"view": "claims-by-region", "mail": "a@b.org", "every": "0", "csrf": csrf})[0], 400)
+        self.assertEqual(self.post("/alert", h, {"view": "claims-by-region", "cell": "*", "op": "above", "threshold": "nan",
+                                                 "mail": "a@b.org", "csrf": csrf})[0], 400)
+        self.assertEqual(self.post("/alert", h, {"view": "claims-by-region", "cell": "*", "op": "above", "threshold": "1",
+                                                 "mail": "bad\nmail@x.org", "csrf": csrf})[0], 400)
+
+    def test_admin_cannot_self_approve_and_non_admin_cannot_probe_grants(self):
+        R.propose_and_approve(self.srv.conn, "pat-share", [
+            {"entity": "grant:pat-share", "attr": "rights.principal", "value": "user:pat"},
+            {"entity": "grant:pat-share", "attr": "rights.object", "value": "project:claims"},
+            {"entity": "grant:pat-share", "attr": "rights.capability", "value": "share"},
+            {"entity": "grant:pat-share", "attr": "rights.effect", "value": "allow"},
+        ], "2026-12-12T07:01Z", "user:carol", "user:sam", "2026-12-12T07:02Z")
+        hp, cp, _ = self.login("pat@heronwood.example")
+        self.assertEqual(self.post("/share", hp, {"view": "claims-by-region", "login": "sam@heronwood.example", "csrf": cp})[0], 303)
+        ent = next(iter(self.srv._proposed_grants()))
+        self.assertEqual(self.post("/approve", hp, {"entity": ent, "csrf": cp})[0], 403, "four eyes refuses self-approval")
+        ha, ca, _ = self.login(EAST)
+        self.assertEqual(self.post("/approve", ha, {"entity": "grant:share-nope", "csrf": ca})[0], 403)
+        self.assertEqual(self.post("/approve", ha, {"entity": ent, "csrf": ca})[0], 403)
 
     def test_share_is_proposed_and_needs_four_eyes(self):
         hc, csrf, _ = self.login("carol@heronwood.example")
@@ -326,6 +402,24 @@ class SingleSignOn(Base):
         self.srv.settings["trusted_proxies"] = ""
         self.assertEqual(self.get("/api/view/claims-by-region", {"X-Forwarded-Email": EAST}, ip="127.0.0.1")[0], 401)
 
+    def test_proxy_sso_sets_cookie_so_forms_pass_csrf_and_sessions_expire(self):
+        import re as _re
+        st, h1, b1 = self.get("/view/claims-by-region", {"X-Forwarded-Email": EAST, "X-Forwarded-Proto": "HTTPS"}, ip="10.9.9.9")
+        self.assertEqual(st, 200)
+        self.assertIn("Set-Cookie", h1, "proxy SSO must emit a session cookie so form CSRF succeeds")
+        self.assertIn("Secure", h1["Set-Cookie"])
+        cookie = h1["Set-Cookie"].split(";")[0]
+        csrf = _re.search(r'name="csrf" value="([^"]+)"', b1.decode()).group(1)
+        st2, _, _ = self.post("/comment", {"X-Forwarded-Email": EAST, "Cookie": cookie},
+                              {"view": "claims-by-region", "text": "via sso", "csrf": csrf}, ip="10.9.9.9")
+        self.assertEqual(st2, 303)
+        self.assertEqual(len(self.srv.sessions), 1, "reusing the proxy cookie must not mint extra sessions")
+        self.clock.add(61)
+        st3, h3, _ = self.get("/view/claims-by-region", {"X-Forwarded-Email": EAST, "Cookie": cookie}, ip="10.9.9.9")
+        self.assertEqual(st3, 200)
+        self.assertIn("Set-Cookie", h3, "an idle proxy session must rotate to a fresh session")
+        self.assertNotEqual(h3["Set-Cookie"].split(";")[0], cookie)
+
 
 class Headers(Base):
     def test_every_answer_carries_the_safety_headers(self):
@@ -383,6 +477,11 @@ class OverTheWire(Base):
                 cookie = e.headers["Set-Cookie"].split(";")[0]
             req = urllib.request.Request(base + "/api/view/claims-by-region", headers={"Cookie": cookie})
             self.assertEqual(list(json.loads(direct.open(req).read())["cells"]), ["East"])
+            import socket
+            with socket.create_connection(("127.0.0.1", httpd.server_address[1]), timeout=5) as s:
+                s.sendall(b"POST /signin HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: -1\r\n\r\n")
+                resp = s.recv(1024)
+            self.assertTrue(resp.startswith(b"HTTP/1.0 400"), "negative Content-Length must be refused with 400, not read(-1)")
         finally:
             stop.set()
             th.join(5)

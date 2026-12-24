@@ -16,7 +16,7 @@ const refusedWith = (src, re) => { const r = G.load(src); return !r.ok && r.erro
 
 // ---------------------------------------------------------------- the rows load, and become engine marks
 check('default rows load', G.load(ROWS).ok);
-['lollipop', 'bump', 'rose'].forEach(id => check(`${id} is an engine mark made of rows`, DV.MARKS[id] && DV.MARKS[id].rows));
+['lollipop', 'bump', 'rose', 'funnel', 'gauge'].forEach(id => check(`${id} is an engine mark made of rows`, DV.MARKS[id] && DV.MARKS[id].rows));
 check('rows marks sit beside the code marks, not instead of them', DV.MARKS.bar && !DV.MARKS.bar.rows && DV.MARKS.line && !DV.MARKS.line.rows);
 check('native support comes from marks.csv', DV.native('view', 'rose', 'tableau').level === 'drawn' && DV.native('view', 'lollipop', 'tableau').level === 'native');
 
@@ -115,6 +115,39 @@ const r = DV.render(one('Spring'), {mark: 'rose', y: ['kg']}, {width: 400, heigh
 check('rose draws an arc per value', (r.html.match(/<path[^>]*class="dv-rm dv-rm-rose"/g) || []).length === 3);
 check('rose radius is a square-root scale (area carries value)', (() => { const it = r.rowItems; const a = it.find(x => x.c.v.kg === 38), b2 = it.find(x => x.c.v.kg === 6); return near(a.vars.r / b2.vars.r, Math.sqrt(38 / 6), 1e-9); })());
 check('mini mode draws no text layers', !/dv-t" style="font-size:10.5px/.test(DV.render(one(), {mark: 'rose', y: ['kg']}, {mini: true, width: 80}).html));
+
+// ---------------------------------------------------------------- funnel and gauge (V17 bounty): pure geometry rows
+const stages = ['Leads', 'Qualified', 'Proposal', 'Won'];
+const funnelFrame = DV.frame({
+  fields: {stage: {name: 'Stage', kind: 'dim', order: stages}, n: {name: 'Count', kind: 'measure', additive: true, fmt: v => String(v)}},
+  dims: ['stage'], meas: ['n'],
+  cells: [{k: 's0', kv: {stage: 'Leads'}, v: {n: 100}}, {k: 's1', kv: {stage: 'Qualified'}, v: {n: 60}},
+    {k: 's2', kv: {stage: 'Proposal'}, v: {n: 30}, st: {n: 'partial'}, held: {n: 1}}, {k: 's3', kv: {stage: 'Won'}, v: {n: 15}}],
+});
+const fn = DV.render(funnelFrame, {mark: 'funnel', y: ['n']}, {width: 600, height: 300});
+check('funnel draws from rows with no y-gridlines (stage layout)', !fn.refused && /<svg/.test(fn.html) && !/class="dv-grid"/.test(fn.html));
+check('funnel draws 4 stage bars and 3 smooth tapered necks', (fn.html.match(/class="dv-rm dv-rm-funnel"/g) || []).length === 4 && (fn.html.match(/class="dv-rm-ribbon/g) || []).length === 3);
+check('funnel prints step-to-step retention percentages in the necks', fn.html.includes('>60%<') && fn.html.includes('>50%<'));
+check('funnel preserves partial badge and faded neck on held stages', /class="dv-badge"/.test(fn.html) && /fill-opacity="0\.38"/.test(fn.html));
+check('funnel refuses ratios and negative values', /^Funnel: Kg per plot is a ratio of sums/.test(why(one(), {mark: 'funnel', y: ['kpp']})) && /can't be negative/.test(why(DV.frame(Object.assign({}, one(), {cells: one().cells.map((c, i) => Object.assign({}, c, {v: {kg: i ? 5 : -2}, st: {}}))})), {mark: 'funnel', y: ['kg']})));
+check('funnel mini mode suppresses cell and pair text', !/>60%</.test(DV.render(funnelFrame, {mark: 'funnel', y: ['n']}, {mini: true, width: 100}).html));
+
+const ga = DV.render(one('Spring'), {mark: 'gauge', y: ['kg']}, {width: 540, height: 260});
+check('gauge draws semicircular tracks, filled arcs, needles and hubs for every cell', !ga.refused && (ga.html.match(/data-rm-layer="1"/g) || []).length === 3 && (ga.html.match(/class="dv-rm dv-rm-gauge"/g) || []).length === 3 && (ga.html.match(/<line [^>]*data-rm-layer="3"/g) || []).length === 3 && (ga.html.match(/<circle [^>]*data-rm-layer="4"/g) || []).length === 3 && !/class="dv-grid"/.test(ga.html));
+check('gauge sweeps strictly monotonically with value on a shared scale', (() => { const p = ga.rowItems.find(x => x.c.v.kg === 38), k = ga.rowItems.find(x => x.c.v.kg === 22), b2 = ga.rowItems.find(x => x.c.v.kg === 6); return p.vars.ang > k.vars.ang && k.vars.ang > b2.vars.ang && b2.vars.ang > -Math.PI / 2 && p.vars.ang <= Math.PI / 2; })());
+check('gauge allows ratios (e.g. utilization / PMPM) and refuses negatives', !DV.render(one('Spring'), {mark: 'gauge', y: ['kpp']}, {width: 400}).refused && /can't be negative/.test(why(DV.frame(Object.assign({}, one(), {cells: one().cells.map((c, i) => Object.assign({}, c, {v: {kg: i ? 5 : -2}, st: {}}))})), {mark: 'gauge', y: ['kg']})));
+check('gauge and funnel declare native Power BI support and drawn Tableau fallback', DV.native('view', 'funnel', 'powerbi').level === 'native' && DV.native('view', 'gauge', 'powerbi').level === 'native' && DV.native('view', 'gauge', 'tableau').level === 'drawn');
+
+// ---------------------------------------------------------------- unconventional fork data: leak_funnel (attrition peels off below each neck)
+const leakSrc = Object.assign({}, ROWS, {
+  marks: ROWS.marks.trimEnd() + '\nleak_funnel,Leak funnel,Part to whole,stage,"fw=min(bw*0.56, 76); ym=(Y0+y0)/2; fh=max(3, y0-y)",measures:1 dims:1 additive not_cumulative no_negative no_multivalued,1,tooltip keyboard drill lift,drawn,drawn,no native attrition funnel,no native attrition funnel,Shows dropped volume peeling off below each stage.\n',
+  layers: ROWS.layers.trimEnd() + '\n' + [
+    'leak_funnel,1,ribbon,pair,deco,smoothstep,"x0=xa+fw/2; y0=ym; x1=xb-fw/2; y1=ym; w0=max(2, y0-ya); w1=max(2, y0-yb)",fill=xcolor; opacity=0.28,Retained flow.',
+    'leak_funnel,2,ribbon,pair,deco,sigmoid,"x0=xa+fw/2; y0=ym+(y0-ya)/2-max(0, yb-ya)/2; x1=(xa+xb)/2; y1=Y1-6; w0=max(0, yb-ya); w1=max(0, yb-ya)*0.4",fill=#c84b31; opacity=0.36,Dropped mass peeling away below the funnel.',
+    'leak_funnel,3,rect,cell,mark,,"x=x-fw/2; y=ym-fh/2; w=fw; h=fh; rx=4",fill=xcolor; opacity=0.92,Stage bar.',
+  ].join('\n') + '\n',
+});
+check('unconventional fork leak_funnel compiles cleanly with zero new code', G.load(leakSrc).ok);
 
 // ---------------------------------------------------------------- the bundle is in step with the rows
 const bundle = fs.readFileSync(path.join(__dirname, 'rows.bundle.js'), 'utf8');

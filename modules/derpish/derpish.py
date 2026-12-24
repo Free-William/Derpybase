@@ -158,9 +158,12 @@ def read_date(text, form):
         try:
             if f == "iso" and re.fullmatch(r"\d{4}-\d\d-\d\d", t):
                 return D.fromisoformat(t)
-            if f == "us" and re.fullmatch(r"\d{1,2}/\d{1,2}/\d{2,4}", t):
-                m, d, y = (int(x) for x in t.split("/"))
-                return D(2000 + y if y < 100 else y, m, d)
+            if f == "mm/dd/yyyy" and re.fullmatch(r"[0-9]{2}/[0-9]{2}/[0-9]{4}", t):
+                m, d, y = t.split("/")
+                return D(int(y), int(m), int(d))
+            if f == "us" and re.fullmatch(r"[0-9]{1,2}/[0-9]{1,2}/(?:[0-9]{2}|[0-9]{4})", t):
+                m, d, y = t.split("/")
+                return D(int("20" + y if len(y) == 2 else y), int(m), int(d))
         except ValueError:
             pass
     raise ValueError("%r is not a day written %s" % (text, form))

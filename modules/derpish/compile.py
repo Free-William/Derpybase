@@ -1291,6 +1291,7 @@ class _TGroupResult:
     def __init__(self, s_cte, scalar, held=None, reason=None, eager=None):
         self.s_cte = s_cte
         self.scalar = scalar
+        self.guard = None
         self.held, self.reason, self.eager = held, reason, eager
 
 
@@ -2126,6 +2127,25 @@ class _TableSQL:
             kind_val = args[0][1:-1]
             if kind_val not in dl.unsure_kinds():
                 raise ValueError("%r is not a kind of unsure (rows/unsure.csv: %s)" % (kind_val, ", ".join(dl.unsure_kinds())))
+        # A repeated report branch forces validation even though the choice
+        # cannot change the groups. Capture the one-row state before each pile
+        # switches to per-group state (which may have zero rows).
+        if (word == "either" and args[1] == args[2] and
+                frames[-1]["steps"].get(args[1], {}).get("word") == "each pile"):
+            condition = self._eval_arg(args[0], slots[0], frames)
+            state = self.s_cte
+            if not (isinstance(condition, _TScalar) and state and condition.held and condition.reason):
+                raise NoSQL("unsupported grouped guard in %s" % program)
+            # The group seed cross joins this state. An invalid report
+            # supplies no seed rows, so no per-loan status can escape.
+            self.s_cte = self._add_cte("SELECT s.* FROM %s AS s WHERE NOT (%s)"
+                                       % (_q(state), condition.held))
+            branch = self._eval_arg(args[1], slots[1], frames)
+            if not isinstance(branch, _TGroupResult) or branch.guard or branch.held:
+                raise NoSQL("unsupported grouped branch in %s" % program)
+            result = _TGroupResult(branch.s_cte, branch.scalar)
+            result.guard = (state, condition)
+            return result
         evaled = [self._eval_arg(a, sl, frames) for a, sl in zip(args, slots)]
 
         if word == "is one of" and len(evaled) == 2 and isinstance(evaled[1], _TRowKeys):
@@ -2264,6 +2284,20 @@ class _TableSQL:
             sc = res.scalar
             ans = "(CASE WHEN %s THEN NULL ELSE %s END)" % (sc.held, sc.val) if sc.held else sc.val
             ans_r = sc.reason if sc.reason is not None else "NULL"
+            if res.guard:
+                # One statement and one read snapshot. A report hold has no
+                # loan key. A date hold retains its actual loan key.
+                state, check = res.guard
+                return (
+                    'WITH %s SELECT group_key, group_key_hold_reason, answer, hold_reason FROM ('
+                    'SELECT NULL AS group_key, NULL AS group_key_hold_reason, NULL AS answer, '
+                    '%s AS hold_reason, 0 AS ord FROM %s AS s WHERE %s UNION ALL '
+                    'SELECT CASE WHEN s."derpish gk_h" IS NULL THEN s."derpish gk_v" END, '
+                    's."derpish gk_r", %s, %s, s."derpish gid" '
+                    'FROM %s AS s) ORDER BY ord'
+                    % (", ".join(all_ctes), check.reason, _q(state), check.held,
+                       ans, ans_r, _q(res.s_cte)), "groups",
+                )
             return (
                 'WITH %s SELECT '
                 '(CASE WHEN s."derpish gk_h" IS NOT NULL THEN NULL ELSE s."derpish gk_v" END) AS group_key, '

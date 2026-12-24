@@ -10,3 +10,5 @@ Load the `library-circulation` pack in the `business/library circulation` scope.
 Run the replay with `python3 modules/derpish/test_b35_derpish_packs_sql.py` from the repository root.
 
 Use `circulation.open_scans(path)` for plain CSV or JSONL. It declares loan, copy, kind, day and due as strings and keeps empty text. Check the returned holds before reporting. The report checks every loan key before grouping. A missing, blank or nontext key holds the report because the affected loan cannot be identified. Distinct spellings such as `1` and `1.0` stay separate.
+
+For SQLite, run the checked circulation report as one statement. Empty input gives no rows. A report-wide ID hold gives exactly one row `(NULL, NULL, NULL, reason)` for the first invalid scan in source order. A date hold keeps its loan key. Supply a verified `order_col` when insertion order is not the scan order. SQLite spells offending blobs and some real numbers differently from Python.

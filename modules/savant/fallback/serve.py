@@ -29,7 +29,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(os.path.dirname(HERE), "questions"), os.path.join(os.path.dirname(HERE), "explain"),
                 os.path.dirname(HERE)]
-import questions as Q  # noqa: E402
 
 MEASURE_ROLES = {"measure", "metric", "value"}
 DIM_ROLES = {"dimension", "attribute", "date", "time", "category"}
@@ -39,6 +38,7 @@ ASKER = None
 def asker():
     global ASKER
     if ASKER is None:
+        import questions as Q  # noqa: E402
         ASKER = Q.Asker()
     return ASKER
 
@@ -113,16 +113,19 @@ def answer(layer, question, avoid=None):
     return out
 
 
-def explain_rows(user):
-    """'subject | attr | value | note' lines -> the template explanation (explain/explain.csv). Values are pasted,
-    never computed, so it always passes the faithfulness check."""
+def explain_rows(user, rewrite=None):
+    """'subject | attr | value | note' lines -> template explanation by default (W09/T17).
+    An optional model rewrite is kept only when faithful.check passes; otherwise the template is served."""
     import faithful
     rows = []
     for line in user.splitlines():
         p = [x.strip() for x in line.split("|")]
         if len(p) >= 4:
             rows.append({"subject": p[0], "attr": p[1], "value": p[2], "note": " | ".join(p[3:]), "origin": "savant"})
-    return faithful.explain(rows) if rows else "There are no rows to explain."
+    if not rows:
+        return "There are no rows to explain."
+    res = faithful.explain_default(rows, rewrite=rewrite)
+    return res["text"] or "There are no rows to explain."
 
 
 def completion(body):

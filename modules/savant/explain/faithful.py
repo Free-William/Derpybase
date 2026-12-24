@@ -184,9 +184,15 @@ def load_templates():
 
 def explain(rows):
     """One subject's proposals, in plain words. Templates are rows; values are pasted, never computed."""
+    if not rows:
+        return ""
+    subjects = {r["subject"] for r in rows}
+    if len(subjects) > 1:
+        raise ValueError("explain expects one subject's rows, got %d: %s" % (len(subjects), ", ".join(sorted(subjects))))
     tpl = load_templates()
     by = {r["attr"]: r for r in rows}
     subj = rows[0]["subject"]
+    short_subj = subj.split(":", 1)[1] if ":" in subj else subj
     parts = []
     for attr in ("role", "summarize", "caption", "folder", "hidden", "active", "levels", "hunch"):
         r = by.get(attr)
@@ -195,8 +201,77 @@ def explain(rows):
         m = re.match(r"(?:confidence|p) ([\d.]+); (.*)", r.get("note", ""))
         conf, why = (m.group(1), m.group(2)) if m else ("", r.get("note", ""))
         parts.append(tpl.get(attr, "{attr}: {value}.").format(
-            subject=subj.split(":", 1)[1], value=r["value"], conf=conf, why=why, origin=r["origin"], attr=attr))
+            subject=short_subj, value=r["value"], conf=conf, why=why, origin=r.get("origin", "savant"), attr=attr))
     return " ".join(parts)
+
+
+def explain_default(rows, rewrite=None):
+    """W09 (T17): serve the row-template explanation by default; keep a model rewrite only when check() passes.
+
+    `rewrite` may be None (default: zero model calls), a candidate string, or a callable `rewrite(rows, template)`.
+    Any blank, non-string, crashing, or unfaithful rewrite falls back to the verified template answer.
+    """
+    template = explain(rows)
+    if not rows or not template:
+        return {
+            "text": "",
+            "source": "empty",
+            "ok": False,
+            "rewrite_attempted": False,
+            "rewrite_kept": False,
+            "rejected": [("empty", "no rows to explain")],
+        }
+    tpl_ok, tpl_bad = check(template, rows)
+    if not tpl_ok:
+        raise ValueError("template explanation failed faithfulness check: %r" % (tpl_bad,))
+    if rewrite is None:
+        return {
+            "text": template,
+            "source": "template",
+            "ok": True,
+            "rewrite_attempted": False,
+            "rewrite_kept": False,
+            "rejected": [],
+        }
+    try:
+        candidate = rewrite(rows, template) if callable(rewrite) else rewrite
+    except Exception as exc:
+        return {
+            "text": template,
+            "source": "template",
+            "ok": True,
+            "rewrite_attempted": True,
+            "rewrite_kept": False,
+            "rejected": [("error", "%s: %s" % (type(exc).__name__, exc))],
+        }
+    if not isinstance(candidate, str) or not candidate.strip():
+        return {
+            "text": template,
+            "source": "template",
+            "ok": True,
+            "rewrite_attempted": True,
+            "rewrite_kept": False,
+            "rejected": [("empty", "blank or non-string rewrite")],
+        }
+    cleaned = candidate.strip()
+    ok, bad = check(cleaned, rows)
+    if ok:
+        return {
+            "text": cleaned,
+            "source": "rewrite",
+            "ok": True,
+            "rewrite_attempted": True,
+            "rewrite_kept": True,
+            "rejected": [],
+        }
+    return {
+        "text": template,
+        "source": "template",
+        "ok": True,
+        "rewrite_attempted": True,
+        "rewrite_kept": False,
+        "rejected": bad,
+    }
 
 
 if __name__ == "__main__":

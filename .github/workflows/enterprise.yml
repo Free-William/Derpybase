@@ -25,7 +25,7 @@ jobs:
       - name: Accounts
         run: python -m unittest modules/accounts/test_accounts.py
       - name: Accounts deliberate breaks
-        run: python modules/accounts/mutate.py
+        run: python tools/mutate/run.py modules/accounts
       - name: Accounts HUD
         run: python -m unittest modules/accounts/test_hud.py
       - name: Proof ledger rules

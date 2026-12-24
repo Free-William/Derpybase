@@ -25,7 +25,7 @@ Each request kind is a list of step rows: what the step does, who can do it (`ca
 ```sh
 python modules/accounts/accounts.py                    # sign-ins and a what-if on the demo
 python -m unittest modules/accounts/test_accounts.py   # 38 tests, each with the known-bad case it must refuse
-python modules/accounts/mutate.py                      # 21 deliberate breaks, each must fail a test
+python tools/mutate/run.py modules/accounts            # 21 deliberate breaks (mutants.csv), each must fail a test
 python modules/accounts/hud.py --out accounts-hud.html # the game-HUD screen (see HUD-README.md)
 ```
 

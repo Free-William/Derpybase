@@ -15,7 +15,8 @@
 # Usage: powershell -File tableau_ui_moves.ps1 -Book BOOK.twb -Source FACTS.hyper -After AFTER.hyper -SourceBefore COPY_OF_FACTS.hyper
 #          -Answers CAPTURE_DIR -Prefix gearwell-bonkers-20-tableau-hyper-engine -Out OUT.json [-Reps 5] [-Moves I2,I3,...]
 param([string]$Book, [string]$Source, [string]$After, [string]$SourceBefore, [string]$Answers, [string]$Prefix, [string]$Out,
-      [int]$Reps = 5, [string]$Moves = 'I2,I3,I4,I5,I6,I7,I8', [string]$Ocr = "$PSScriptRoot\ocr_window.ps1")
+      [int]$Reps = 5, [string]$Moves = 'I2,I3,I4,I5,I6,I7,I8', [string]$Ocr = "$PSScriptRoot\ocr_window.ps1",
+      [string]$LateFile = '')   # I8a: a .hyper holding only the late rows in a facts table
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing, UIAutomationClient, UIAutomationTypes
 Add-Type @'
@@ -288,6 +289,48 @@ foreach ($m in $Moves.Split(',')) {
              $w = Invoke-Move { [void][TabUi]::PostMessage($dh, 0x0200, [IntPtr]0, $lp); [void][TabUi]::PostMessage($dh, 0x0201, [IntPtr]1, $lp); [void][TabUi]::PostMessage($dh, 0x0202, [IntPtr]0, $lp) } 7200000
              Start-Sleep 1; $v = Read-Number @KPI
              $runs += [ordered]@{ ms = $w.ms; kpi = $v; agree = ($w.ms -ne $null -and $v -eq [int64]$a8.tiles.kpi[0]); timed_out = $w.timed_out } }
+      'I8a' { # like for like with an incremental append: Data > facts > Extract > Append Data from File, the
+              # late rows alone ($LateFile), from the same fresh extract each run; timed from the file
+              # dialog's Open until the dashboard has drawn again
+              $a8 = Get-Answer 'I8'
+              if ($r -gt 0 -or -not $free) { Close-Book; Copy-Item $pristine $extract -Force; [IO.File]::Copy($SourceBefore, $Source, $true); Open-Book }
+              $app = Open-Menu @('Data', 'facts', 'Extract', 'Append Data from File...')
+              $app.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+              $open = $null
+              for ($i = 0; $i -lt 120 -and -not $open; $i++) {
+                $open = $A::RootElement.FindAll($TS::Children, (New-Cond $A::ProcessIdProperty $tpid)) | ForEach-Object {
+                  $_.FindAll($TS::Descendants, (New-Cond $A::ClassNameProperty '#32770')) } | Select-Object -First 1
+                if (-not $open) { $open = $main.FindFirst($TS::Children, (New-Cond $A::ClassNameProperty '#32770')) }
+                if (-not $open) { Start-Sleep -Milliseconds 250 } }
+              if (-not $open) { throw 'file dialog not found' }
+              $edit = $open.FindAll($TS::Descendants, (New-Cond $A::ClassNameProperty 'Edit')) | Select-Object -First 1
+              $ok = $open.FindAll($TS::Descendants, (New-Cond $A::AutomationIdProperty '1')) | Where-Object { $_.Current.ClassName -eq 'Button' } | Select-Object -First 1
+              [void][TabUi]::SendMessage([IntPtr]$edit.Current.NativeWindowHandle, 0x000C, [IntPtr]::Zero, $LateFile)
+              # Tableau reports the append in a message box (rows added) and redraws once it is closed: time
+              # from Open to the box, close it at once (a posted click on its OK), then to the last redraw
+              $n0 = Get-LogCount; $t0 = Get-Date
+              [void][TabUi]::PostMessage([IntPtr]$ok.Current.NativeWindowHandle, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero)
+              $box = $null; $sw = [Diagnostics.Stopwatch]::StartNew()
+              while (-not $box -and $sw.ElapsedMilliseconds -lt 900000) {
+                $box = $main.FindFirst($TS::Children, (New-Cond $A::ClassNameProperty 'QMessageBox'))
+                if (-not $box -and $sw.ElapsedMilliseconds % 2000 -lt 25) {   # a box may also come up on its own
+                  $box = $A::RootElement.FindAll($TS::Children, (New-Cond $A::ProcessIdProperty $tpid)) | Where-Object { $_.Current.ClassName -eq 'QMessageBox' } | Select-Object -First 1 }
+                if (-not $box) { Start-Sleep -Milliseconds 20 } }
+              $boxMs = $sw.Elapsed.TotalMilliseconds
+              if (-not $box) {   # no rows-added box in 15 min: say what is on screen instead, and mark the run not done
+                $wins = @($A::RootElement.FindAll($TS::Children, (New-Cond $A::ProcessIdProperty $tpid)) | ForEach-Object { $_ } ; $main.FindAll($TS::Children, $([System.Windows.Automation.Condition]::TrueCondition)) | ForEach-Object { $_ }) |
+                        ForEach-Object { '{0}:{1}' -f $_.Current.ClassName, ($_.Current.Name -replace '[\w.+-]+@[\w.-]+', '<email>' -replace '[A-Za-z]:\\[^ ]*', '<path>') }
+                $runs += [ordered]@{ ms = $null; to_box_ms = $null; box = $null; agree = $false; timed_out = $true; how = 'append late rows'
+                                     windows = @($wins | Select-Object -Unique -First 20) }
+                break }   # leaves the switch only: the next run starts fresh
+              $boxText = @($box.FindAll($TS::Descendants, (New-Cond $A::ControlTypeProperty ([System.Windows.Automation.ControlType]::Text))) | ForEach-Object { $_.Current.Name }) -join ' '
+              $okBtn = $box.FindAll($TS::Descendants, (New-Cond $A::ControlTypeProperty ([System.Windows.Automation.ControlType]::Button))) | Select-Object -First 1
+              $tDismiss = Get-Date; Click-Element $okBtn
+              $w = Wait-Quiet $n0 $tDismiss 1500 600000
+              $ms = $(if ($w.ms -ne $null) { [Math]::Round($boxMs + [Math]::Max(0, $w.ms), 1) } else { $null })
+              Start-Sleep 1; $v = Read-Number @KPI
+              $runs += [ordered]@{ ms = $ms; to_box_ms = [Math]::Round($boxMs, 1); redraw_ms = $w.ms; box = $boxText; kpi = $v
+                                   agree = ($ms -ne $null -and $v -eq [int64]$a8.tiles.kpi[0]); timed_out = $w.timed_out; how = 'append late rows' } }
     }
     Write-Host "$m run $r $($runs[-1] | ConvertTo-Json -Compress -Depth 4)"
   }

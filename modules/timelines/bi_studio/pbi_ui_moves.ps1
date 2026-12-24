@@ -83,12 +83,16 @@ $walk = [System.Windows.Automation.TreeWalker]::ControlViewWalker
 $kpiBox = $walk.GetParent($kpiCard); $heldBox = $walk.GetParent(($w.FindAll($TS::Descendants, (New-Cond $A::ClassNameProperty 'card')) | Where-Object { $_.Current.Name -match '^held_n ' } | Select-Object -First 1))
 function Get-Kpi { Get-Number (Get-Card $kpiBox) }
 function Get-Held { Get-Number (Get-Card $heldBox) }
-$areaBox = Get-Box 'value by area'; $trendBox = Get-Box 'value by period'; $daysBox = Get-Box 'value by service_day'
-function Get-SlicerBox($name) { $w.FindAll($TS::Descendants, (New-Cond $A::ClassNameProperty 'slicerBody')) | Where-Object { $_.Current.Name -eq $name } | Select-Object -First 1 }
+$areaBox = Get-Box 'value by area'; $trendBox = Get-Box 'value by period'; $daysBox = Get-Box 'paid by service_day'   # Days binds [paid] (C81)
+# a stacked slicer is a slicerBody of check boxes; the day slicer lies across (pbi_model), a list of tiles
+function Get-SlicerBox($name) {
+  $box = $w.FindAll($TS::Descendants, (New-Cond $A::ClassNameProperty 'slicerBody')) | Where-Object { $_.Current.Name -eq $name } | Select-Object -First 1
+  if (-not $box) { $box = $w.FindAll($TS::Descendants, (New-Cond $A::NameProperty $name)) | Where-Object { $_.Current.ClassName -match 'slicerItemsContainer' } | Select-Object -First 1 }
+  $box }
 $topBox = Get-Box 'top by area'; $metricBox = Get-SlicerBox 'metric'; $dayBox = Get-SlicerBox 'day'
 $asofBox = $w.FindAll($TS::Descendants, (New-Cond $A::ClassNameProperty 'tableEx')) | Select-Object -First 1
 function Get-Bar { Get-Items $areaBox $LI | Where-Object { $_.Current.Name -eq "$want" } | Select-Object -First 1 }
-function Get-Slicer($box, $name) { Get-Items $box $CB | Where-Object { $_.Current.Name -eq $name } | Select-Object -First 1 }
+function Get-Slicer($box, $name) { @(Get-Items $box $CB) + @(Get-Items $box $LI) | Where-Object { $_.Current.Name -eq $name } | Select-Object -First 1 }
 # a card's element is replaced when it redraws: its runtime id tells a redraw from an unchanged value
 function Get-AsofSig { (Get-Items $asofBox ([System.Windows.Automation.ControlType]::DataItem) | ForEach-Object { $_.Current.Name }) -join '|' }
 function Get-Median($vals) {
@@ -98,20 +102,20 @@ function Get-Median($vals) {
   if ($s.Count % 2 -eq 1) { return [double]$s[$mid] }
   return [Math]::Round(([double]$s[$mid - 1] + [double]$s[$mid]) / 2.0, 2)
 }
+# the AsOf table draws only the rows in view (about 20 of ~175), so every row it shows, as
+# "Select Row county approved chosen_n", must be a row of the DuckDB frame, and the table must show some
 function Test-AsofMatches($frame) {
-  $cells = @(Get-Items $asofBox ([System.Windows.Automation.ControlType]::DataItem) | ForEach-Object { $_.Current.Name })
-  if ($cells.Count -lt $frame.counts.Count) { return $false }
-  $joined = $cells -join '|'
-  foreach ($row in $frame.counts) {
-    $cnt = [string]$row[$row.Count - 1]
-    if ($joined -notmatch "(^|\|)$([regex]::Escape($cnt))(\||$)") { return $false }
-  }
+  $want = @{}; foreach ($row in $frame.counts) { $want[($row -join ' ')] = $true }
+  $shown = @(Get-Items $asofBox ([System.Windows.Automation.ControlType]::DataItem) | ForEach-Object { $_.Current.Name } |
+             Where-Object { $_ -match '^Select Row (-?\d+ \d+ \d+)$' } | ForEach-Object { $Matches[1] })
+  if ($shown.Count -lt 5) { return $false }
+  foreach ($r in $shown) { if (-not $want.ContainsKey($r)) { return $false } }
   $true
-}
-function Get-TilesSig {
-  $a = @(Get-Items $areaBox $LI | ForEach-Object { $_.Current.Name }) -join ','
-  $t = @(Get-Items $topBox $LI | ForEach-Object { $_.Current.Name }) -join ','
-  "$a||$t"
+}function Get-TilesSig {
+  # not $a: PowerShell names are case-blind and scoped dynamically, so a local $a hides $A from Get-Items
+  $areaSig = @(Get-Items $areaBox $LI | ForEach-Object { $_.Current.Name }) -join ','
+  $topSig = @(Get-Items $topBox $LI | ForEach-Object { $_.Current.Name }) -join ','
+  "$areaSig||$topSig"
 }
 function Test-TilesSettled($kpiCheck, $prevSig) {
   if (-not (& $kpiCheck)) { return $false }
@@ -131,6 +135,20 @@ function Get-TrendPoint([int]$i, [double]$v) {
     Sort-Object v)
   $a = $ticks[0]; $b = $ticks[-1]; $y = $a.y + ($v - $a.v) * ($b.y - $a.y) / ($b.v - $a.v)
   [pscustomobject]@{ Current = [pscustomobject]@{ BoundingRectangle = [System.Windows.Rect]::new($x - 1, $y - 1, 2, 2) } }
+}
+# I8a: the late table's own menu in the Data pane, opened through UI Automation (untimed), down to Refresh > Data
+function Get-MenuItem($name) {
+  for ($i = 0; $i -lt 40; $i++) {
+    $it = $w.FindAll($TS::Descendants, (New-Cond $A::ControlTypeProperty ([System.Windows.Automation.ControlType]::MenuItem))) | Where-Object { $_.Current.Name -eq $name } | Select-Object -First 1
+    if ($it) { return $it }; Start-Sleep -Milliseconds 250 }
+  throw "menu item $name not found"
+}
+function Open-LateRefresh {
+  $row = $w.FindAll($TS::Descendants, (New-Cond $A::ControlTypeProperty ([System.Windows.Automation.ControlType]::TreeItem))) | Where-Object { $_.Current.Name -eq 'Table late' } | Select-Object -First 1
+  $y = $row.Current.BoundingRectangle.Y
+  $more = $w.FindAll($TS::Descendants, (New-Cond $A::NameProperty 'More options')) | Where-Object { [Math]::Abs($_.Current.BoundingRectangle.Y - $y) -lt 2 -and $_.Current.BoundingRectangle.X -gt $row.Current.BoundingRectangle.X } | Select-Object -First 1
+  $more.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+  (Get-MenuItem 'Refresh').GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
 }
 $opening = [ordered]@{ kpi = (Get-Kpi); held = (Get-Held); bars = @(Get-Items $areaBox $LI).Count; days = (Get-DayCount) }
 Write-Host "opening $($opening | ConvertTo-Json -Compress)"
@@ -205,6 +223,20 @@ foreach ($m in $Moves.Split(',')) {
              $sig1 = Get-TilesSig
              $c = Invoke-Move { Send-Mouse $refresh } { Test-TilesSettled { (Get-Kpi) -eq $total } $sig1 } 7200000
              $runs += [ordered]@{ ms = $ms; kpi = $v; agree = ($ms -ne $null -and $v -eq $a8); back_ms = $c } }
+      'I8a' { # like for like with an incremental append: only the late table reloads (Data pane > late >
+              # More options > Refresh > Data), as an incremental refresh would add just the new rows
+              $a8 = [int64](Get-Answer 'I8').tiles.kpi[0]
+              Copy-Item $Late $Current -Force          # the late file lands (untimed)
+              $sig0 = Get-TilesSig
+              Open-LateRefresh
+              $item = Get-MenuItem 'Data'
+              $ms = Invoke-Move { $item.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } { Test-TilesSettled { (Get-Kpi) -eq $a8 } $sig0 } 7200000; $v = Get-Kpi
+              Copy-Item $Empty $Current -Force         # back to the opening state (untimed)
+              $sig1 = Get-TilesSig
+              Open-LateRefresh
+              $item = Get-MenuItem 'Data'
+              $c = Invoke-Move { $item.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } { Test-TilesSettled { (Get-Kpi) -eq $total } $sig1 } 7200000
+              $runs += [ordered]@{ ms = $ms; kpi = $v; agree = ($ms -ne $null -and $v -eq $a8); back_ms = $c; how = 'late table only' } }
     }
     Write-Host "$m run $r $($runs[-1] | ConvertTo-Json -Compress -Depth 4)"
   }

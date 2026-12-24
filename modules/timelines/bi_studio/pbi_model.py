@@ -199,6 +199,9 @@ _KPI_FULL = {"labels": [{"properties": {"labelDisplayUnits": {"expr": {"Literal"
 _FULL = {"labels": [{"properties": {"labelDisplayUnits": {"expr": {"Literal": {"Value": "1D"}}},
                                      "labelPrecision": {"expr": {"Literal": {"Value": "0L"}}}}}]}
 _ONE = {"selection": [{"properties": {"singleSelect": {"expr": {"Literal": {"Value": "true"}}}}}]}
+# the as-of day slicer lies its five days side by side: stacked, the fifth sat below the 100 px box,
+# off screen, so it could not be picked (C81's I7 re-run on BEAST)
+_ONE_ACROSS = dict(_ONE, general=[{"properties": {"orientation": {"expr": {"Literal": {"Value": "1D"}}}}}])
 _AREA_TIP = {"tooltip": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}},
                                          "type": {"expr": {"Literal": {"Value": "'ReportPage'"}}},
                                          "section": {"expr": {"Literal": {"Value": "'p_tip'"}}}}}]}
@@ -207,17 +210,20 @@ _TOP10_FILTER = {
         "name": "top10_area",
         "field": _column('area', 'area'),
         "type": "TopN",
+        # Power BI's own TopN shape: a subquery source (Type 2) of the top 10 areas by [top], and an In
+        # condition on area against it (a Subquery inside Where is not a condition Power BI reads).
         "filter": {
             "Version": 2,
-            "From": [{"Name": "a", "Entity": "area", "Type": 0}, {"Name": "c", "Entity": "claims", "Type": 0}],
-            "Where": [{"Condition": {"Subquery": {
-                "Query": {
-                    "Version": 2,
-                    "From": [{"Name": "a", "Entity": "area", "Type": 0}, {"Name": "c", "Entity": "claims", "Type": 0}],
-                    "Select": [{"Column": {"Expression": {"SourceRef": {"Source": "a"}}, "Property": "area"}}],
-                    "OrderBy": [{"Direction": 2, "Expression": {"Measure": {"Expression": {"SourceRef": {"Source": "c"}}, "Property": "top"}}}],
-                    "Top": 10,
-                }}}}],
+            "From": [{"Name": "subquery", "Type": 2, "Expression": {"Subquery": {"Query": {
+                         "Version": 2,
+                         "From": [{"Name": "a", "Entity": "area", "Type": 0}, {"Name": "c", "Entity": "claims", "Type": 0}],
+                         "Select": [{"Column": {"Expression": {"SourceRef": {"Source": "a"}}, "Property": "area"}, "Name": "field"}],
+                         "OrderBy": [{"Direction": 2, "Expression": {"Measure": {"Expression": {"SourceRef": {"Source": "c"}}, "Property": "top"}}}],
+                         "Top": 10}}}},
+                     {"Name": "a", "Entity": "area", "Type": 0}],
+            "Where": [{"Condition": {"In": {
+                "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "a"}}, "Property": "area"}}],
+                "Table": {"SourceRef": {"Source": "subquery"}}}}}],
         },
     }]
 }
@@ -229,7 +235,7 @@ _TOP10_FILTER = {
 UI_VISUALS = [  # name, visual type, roles, position, objects
     ('kpi', 'card', [('Values', _measure('value'), 'claims.value')], (0, 0, 0, 560, 100), _KPI_FULL),
     ('measure', 'slicer', [('Values', _column('metric', 'metric'), 'metric.metric')], (560, 0, 100, 240, 100), _ONE),
-    ('day', 'slicer', [('Values', _column('asof', 'day'), 'asof.day')], (800, 0, 200, 300, 100), _ONE),
+    ('day', 'slicer', [('Values', _column('asof', 'day'), 'asof.day')], (800, 0, 200, 300, 100), _ONE_ACROSS),
     ('held', 'card', [('Values', _measure('held_n', 'spans'), 'spans.held_n')], (1100, 0, 300, 180, 100), _FULL),
     ('area', 'clusteredBarChart', [('Category', _column('area', 'area'), 'area.area'),
                                    ('Y', _measure('value'), 'claims.value')], (0, 100, 1000, 427, 320), _AREA_TIP),

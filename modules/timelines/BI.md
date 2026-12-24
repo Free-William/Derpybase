@@ -233,21 +233,12 @@ Median milliseconds of five; bold is unusable (over 10x the budget or over 30 s)
 
 Note on `Open` (`I1`): the December 23 full-dashboard UI runs recorded single-open setup latency for Tableau g20 (`6.2 s` in `results.csv` notes) rather than a 5-rep `I1` row; earlier December 22 `I1`-only open rows (`tableau-desktop-log` `848.0 ms` and `pbi-desktop-trace` `6922.9 ms` at g20) remain in `results.csv`.
 
-### Pending BEAST GUI / Engine Reruns (C81 Audit Fixes)
-
-The C81 fix PR repairs the reference dates, desktop harnesses, models, Studio bridge/renderer, load harness, and scorers in code and updates existing rows where deterministic from retained CSVs (`results.csv` deduplication of 33 superseded BI keys, 12 `-shared` `engine_note` fixes, and `BI.md` sync to PR #979). The following items require fresh runs on BEAST (not executed in headless DERPY):
-
-- **F1 (`bi_reference.csv` + `I7` reruns):** Regenerate Gearwell `I7` reference rows (`g20`, `g100`, `g200`) with the 5 distinct-month dates `[19403, 19431, 19462, 19492, 19523]` and re-run `I7` across Studio, Hyper, `pbi-import-engine`, Tableau Desktop UI, and Power BI Desktop UI (fixing 4-step upper-median bias, Power BI's `-or` early-stop race, and dropped `19481:None` timeouts).
-- **F2 & F3 (Desktop GUI parity & full agreement):** Re-run Tableau Desktop UI and Power BI Desktop UI (`I1–I8` at g20 and g100) with the slimmed `pbi_model.py` (no dead `tall` table, single `tall.parquet` read, Top-10 filter, report-page sparkline tooltip `p_tip`, 6-decimal KPI precision), Tableau Top-10 filter, all-tiles settling, `1e-6` `I5` tolerance, full `I3`/`I4`/`I7` agreement checks, and 5-rep `I1` open timing.
-- **F4 (Ladder digests):** Re-run `fill.py --ladder` on BEAST's retained `bench/beast/bi-h2h` captures so the 15 ladder `(scale, move)` groups unify their `sort_keys=True` `answer_sha256_16` digests across Studio and Hyper.
-- **F6 (Power BI model/engine):** Re-run `pbi_engine.py` on Gearwell (`spans`-based `I7`, `period` including `late_current.parquet`) and NYC (`area`/`period` reading `late_current.parquet`).
-- **F7 & F8 (Studio GPU & 10M marks):** Re-run `drive.py` (disk-landed `I8`, `late_delta()` without `mm` scan, `I3` preserving totals, `I4` `back_ms`, monotonic `I8` clock) and `load_drive.py` (13-byte float64 `paid_cents`, rebuilt hover grid on `I2`/`I5`, independent DuckDB `I6` target selection).
-
 What differs from Studio's moves: Tableau's tooltip opens on a click, because a posted hover does
 not raise it (it checks the real cursor); Power BI's tooltip is its own (area and value). Days in
 Tableau keeps one empty-day bucket for the member-month rows. Power BI's refresh reloads every
-table, not only the late one. A Power BI as-of step whose Held and visible AsOf cells do not change
-has nothing to time and is left out of that run's median. Gearwell 100 ran from the bench drive.
+table, not only the late one. In this December 23 capture a Power BI as-of step whose Held and
+visible AsOf cells did not change was left out of that run's median (fixed on December 24, below).
+Gearwell 100 ran from the bench drive.
 
 Ladder: both apps are unusable at Gearwell 20 and again at 100, so both ladders stop at 100 (two
 in a row). Tableau breaks on the as-of slider alone (0.53 s and 0.54 s a step against 50 ms; every
@@ -255,3 +246,66 @@ other move is inside 10x, the refresh 5.6 s and 19 s); Power BI on the refresh (
 Studio at the breaking rung, Gearwell 20: slider 33.3 ms and refresh 356.4 ms live, 81.2 ms rolled;
 at 100: slider 49.9 ms, refresh 1448.4 ms live and 181.5 ms rolled. Power BI imported Gearwell 100
 this time (256 s, 13.6 GB peak), where it ran out of memory twice before.
+
+### C81 reruns on BEAST, December 24
+
+The C81 audit fixes, rerun on BEAST from a fresh branch off master. Data, captures and every
+temporary file lived on BEAST's data drive. Each leg's C: free space and pagefile size at its start
+and end were recorded. Median of five, each run checked strictly against DuckDB; every row below
+agrees 5/5. The 26 leg rows, with C: free space and pagefile size at each start and end and the
+Power BI engine workspace size on C: (89 MB at the first leg, 139 MB at the last; the pagefile stayed
+43340 MB), are in ows/beast-c81-legs.csv.
+
+- **F1 (I7 reference):** the Gearwell I7 rows in `bi_reference.csv` for 20, 100 and 200 were
+  regenerated with the five distinct-month days. 200 needed DuckDB 2.0.1, because its rung file is
+  storage version 69; its other seven moves came out byte-identical.
+- **I7 rerun, every step timed:** Tableau Desktop's as-of step is 541 ms at 20 and 540 ms at 100.
+  That is still unusable against 50 ms. Power BI Desktop's is 348 ms and 332 ms, also over the
+  50 ms budget but inside 10x. The Power BI harness now lays the five days across the slicer so all
+  five are on screen, and checks every AsOf row in view at every step. Studio: 33.3 ms and 50.0 ms.
+  Hyper engine: 4.7 ms and 7.9 ms. Power BI engine: 116 ms and 882 ms.
+- **I8 like for like (a late append, not a full refresh):**
+
+| Scale | Engine | Full refresh | Late append only | How |
+|---|---|---:|---:|---|
+| Gearwell 20 | tableau-desktop-log | 6.66 s | 3.48 s | Extract > Append Data from File, the late rows alone; to the rows-added box plus the redraw |
+| Gearwell 100 | tableau-desktop-log | 19.9 s | 4.88 s | same |
+| Gearwell 20 | pbi-desktop-trace | **23.2 s** | 2.93 s | Data pane > late > Refresh (only the late table reloads) |
+| Gearwell 100 | pbi-desktop-trace | **119.6 s** | 4.41 s | same |
+| Gearwell 20 | studio-live / studio-rolled | 396 ms / 52.9 ms | (Studio always lands only the delta) | late_delta(), no mm scan |
+| Gearwell 100 | studio-live / studio-rolled | 1556 ms / 56.6 ms | | |
+| Gearwell 2000 | studio-live / studio-rolled | **25.0 s** / 261 ms | | |
+| Gearwell 2000 | tableau-hyper-engine / -agg-engine | 10.8 s / 205 ms | | |
+
+  The late-append rows sit in `results.csv` as workload I8 with their own engine names
+  (`tableau-desktop-log-late-append`, `pbi-desktop-trace-late-append`), next to the full-refresh
+  rows. Studio-rolled's refresh at 2000 fell from 2953 ms on the December 22 ladder to 261 ms with
+  the disk-landed late delta.
+- **Power BI Desktop I4 and I5 (F2, F3):** 801 ms and 233 ms at 20; 750 ms and 245 ms at 100. The
+  Top visual's broken filter is now Power BI's own TopN shape, and the Days header follows the C81
+  rename. I4 ran without I3 in the same session: right after I3 its check failed, while on its own it
+  passes 5/5 (the cause is not yet known).
+- **Power BI engine with the F6 model (`pbi_engine.py`):** every move at 20, 100 and NYC 311 2M
+  agrees. I4 is 4.9, 6.3 and 5.5 ms; I5 34.2, 40.5 and 28.3 ms. The import is 24.2 s at 20, 119.7 s
+  at 100 (it ran out of memory there before; these rows replace the blocked ones) and 14.5 s on NYC.
+- **Gearwell 2000 (Studio and Hyper):** built on the data drive with DuckDB 2.0.1, because 1.5.6
+  ran out of memory at 6 GB and 10 GB. Scored against the rung's own `bi_reference.py` answers, as
+  the ladder does: there is no recorded reference row at 2000, and the rows carry the answer digest.
+  Studio-rolled I1/I7/I8 are 177, 250 and 261 ms; studio-live 25.0 s, 250 ms and 25.0 s. Hyper
+  with the stored roll is inside budget on every move but I7 (54 ms against 50); the row-grain
+  extract is about 10 s on every move that rescans claims.
+
+Harness notes:
+- Tableau's append needs the late file shaped like Tableau's own extract: schema `Extract`, table
+  `Extract`, every column BIGINT. `tableau_desktop_extract.py` writes `{n}-ui-late.hyper` that way.
+- The append move gives up after 15 minutes without the rows-added box and records what is on
+  screen instead.
+- Power BI Desktop does not close on WM_CLOSE while its promo dialog is up. Runs stop it by
+  process id, and each run leaves its engine workspace (about 6 MB on C:).
+- Power BI tracing was never turned on.
+
+Not done this round:
+- Power BI's engine leg once hung on its fourth refresh, behind "Something went wrong" dialogs. The
+  rerun used one refresh per scale.
+- The Hyper 2000 leg cost about 1.3 GB on C:. Docker's disk file is sparse and keeps copied files
+  until it is trimmed, so the stop rule ended the legs there.

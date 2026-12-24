@@ -57,3 +57,19 @@ else:
             c.execute_command(f'INSERT INTO facts {claims_rows("late")}')
     shutil.copyfile(t, f'/data/stage/{n}-ui-after.hyper')
     print('ok', t.stat().st_size)
+    # the late file's claims alone, in a `facts` table of the same shape, for I8 like for like: Tableau's
+    # Data > facts > Extract > Append Data from File adds just these rows to its extract (no full refresh)
+    late = Path(f'/tmp/{n}-late.hyper')
+    with HyperProcess(Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU) as h:
+        with Connection(h.endpoint, str(late), CreateMode.CREATE_AND_REPLACE) as c:
+            c.execute_command(f"CREATE TEMPORARY TABLE late AS SELECT * FROM external('/data/{n}/late.parquet')")
+            c.execute_command(f"CREATE TEMPORARY TABLE tall AS SELECT * FROM external('{src / 'tall.parquet'}')")
+            c.execute_command(f'CREATE TEMPORARY TABLE k AS {K}')
+            # Tableau appends from a file laid out as its own single-table extract: "Extract"."Extract", every
+            # column BIGINT as in Tableau's extract of facts (otherwise error D8882676, no schema 'Extract')
+            c.execute_command('CREATE SCHEMA "Extract"')
+            c.execute_command('CREATE TABLE "Extract"."Extract" AS SELECT CAST(month AS BIGINT) AS month, '
+                              'CAST(service_day AS BIGINT) AS service_day, CAST(area AS BIGINT) AS area, '
+                              f'CAST(paid_cents AS BIGINT) AS paid_cents, CAST(mms AS BIGINT) AS mms FROM ({claims_rows("late")}) x')
+            print('late rows', c.execute_scalar_query('SELECT count(*) FROM "Extract"."Extract"'))
+    shutil.copyfile(late, f'/data/stage/{n}-ui-late.hyper')

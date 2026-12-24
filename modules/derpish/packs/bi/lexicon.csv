@@ -55,3 +55,8 @@ ids,bi pack
 returning,bi pack
 lost,bi pack
 median,bi pack
+decimal,bi pack
+validated,bi pack
+numeric,bi pack
+presence,bi pack
+flag,bi pack

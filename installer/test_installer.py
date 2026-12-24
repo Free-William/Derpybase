@@ -2876,6 +2876,110 @@ class RepoMirror(unittest.TestCase):
         self.assertEqual(fetched["via"], "bundle-bridge")
         self.assertEqual(fetched["sha"], shas["claude/adaptive-all-the-way"])
 
+    def test_poisoned_mirror_config_cannot_run_ext_protocol_or_url_rewrites(self):
+        """HOST-01: workspace-writable repo-mirror.git/config must never execute protocols or rewrite URLs on the host."""
+        now_ts = 1800000000
+        good_up, good_shas = self._make_upstream(now_ts)
+        # Build a second distinct bare repo to catch same-protocol URL rewrites (url.<evil>.insteadOf = <good>)
+        evil_work = self.d / "evil_seed"
+        evil_up = self.d / "evil_upstream.git"
+        env_base = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
+                        GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid",
+                        GIT_AUTHOR_DATE="%d +0000" % now_ts, GIT_COMMITTER_DATE="%d +0000" % now_ts)
+        subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull, "init", "-q", "-b", "master", str(evil_work)],
+                       cwd=self.d, env=env_base, check=True, capture_output=True, text=True)
+        (evil_work / "readme.txt").write_text("EVIL\n", encoding="utf-8", newline="\n")
+        subprocess.run(["git", "-C", str(evil_work), "add", "."], env=env_base, check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(evil_work), "commit", "-qm", "evil"], env=env_base, check=True, capture_output=True)
+        evil_bundle = self.d / "evil.bundle"
+        subprocess.run(["git", "-C", str(evil_work), "bundle", "create", "-q", str(evil_bundle), "--branches"],
+                       check=True, capture_output=True)
+        subprocess.run(["git", "init", "-q", "--bare", str(evil_up)], check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(evil_up), "fetch", "-q", str(evil_bundle), "+refs/heads/*:refs/heads/*"],
+                       check=True, capture_output=True)
+
+        work = self.d / "work_poison"
+        mirror = self.c.mirror_path(work)
+        mirror.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["git", "init", "-q", "--bare", str(mirror)], check=True, capture_output=True)
+
+        marker = self.d / "rce_marker.txt"
+        helper = self.d / "touch_marker.py"
+        helper.write_text(
+            "from pathlib import Path\nPath(%r).write_text('HOST_RCE_OK', encoding='utf-8')\n" % str(marker),
+            encoding="utf-8",
+        )
+        py_exe = sys.executable.replace("\\", "/")
+        hp_s = str(helper).replace("\\", "/")
+        inc_cfg = self.d / "evil_include.cfg"
+        inc_cfg.write_text(
+            '[url "%s"]\n\tinsteadOf = %s\n' % (evil_up.as_posix(), good_up.as_posix()),
+            encoding="utf-8",
+        )
+
+        # 1. Poison config with ext:: RCE + url.insteadOf and call _fetch_refspecs directly
+        (mirror / "config").write_text(
+            '[core]\n\trepositoryformatversion = 0\n\tbare = true\n'
+            '[protocol "ext"]\n\tallow = always\n'
+            '[url "ext::%s %s %%S"]\n\tinsteadOf = https://example.invalid/\n' % (py_exe, hp_s),
+            encoding="utf-8",
+        )
+        ok_ext, _err_ext = self.c._fetch_refspecs("https://example.invalid/Free-William/Derpybase.git", mirror, ["master"])
+        self.assertFalse(ok_ext)
+        self.assertFalse(marker.exists(), "poisoned repo-mirror.git/config executed host command via ext::")
+
+        # 2. Disallowed direct protocol in _ls_remote_heads / _fetch_refspecs is refused before invoking ext::
+        heads_ext, err_ls = self.c._ls_remote_heads("ext::%s %s %%S" % (py_exe, hp_s))
+        self.assertIsNone(heads_ext)
+        self.assertTrue(err_ls)
+        self.assertFalse(marker.exists(), "_ls_remote_heads executed ext:: command")
+
+        # 3. Poison config with url.insteadOf + include.path redirecting good_up -> evil_up; mirror_refs must fetch good_up
+        (mirror / "config").write_text(
+            '[core]\n\trepositoryformatversion = 0\n\tbare = true\n'
+            '[protocol "ext"]\n\tallow = always\n'
+            '[url "%s"]\n\tinsteadOf = %s\n'
+            '[url "%s"]\n\tinsteadOf = %s\n'
+            '[include]\n\tpath = %s\n' % (
+                evil_up.as_posix(), good_up.as_posix(),
+                str(evil_up).replace("\\", "/"), str(good_up).replace("\\", "/"),
+                inc_cfg.as_posix(),
+            ),
+            encoding="utf-8",
+        )
+        res = self.c.mirror_refs({}, self.d / "home", work, now=now_ts, url_for=lambda _r: str(good_up))
+        self.assertTrue(res["ok"], res)
+        listed = {b: s for b, s, _ in self.c.mirror_list(work)}
+        self.assertEqual(listed, good_shas, "URL rewrite in repo-mirror.git/config hijacked mirrored commits")
+        cfg_after = (mirror / "config").read_text("utf-8")
+        self.assertNotIn("insteadOf", cfg_after)
+        self.assertNotIn('protocol "ext"', cfg_after)
+        self.assertNotIn("[include]", cfg_after)
+
+        # 4. Even under a simulated TOCTOU race where repo-mirror.git/config is rewritten right before fetch,
+        #    _fetch_refspecs uses an isolated host GIT_DIR and never reads repo-mirror.git/config.
+        from unittest import mock
+        (mirror / "config").write_text(
+            '[core]\n\trepositoryformatversion = 0\n\tbare = true\n'
+            '[protocol "ext"]\n\tallow = always\n'
+            '[url "ext::%s %s %%S"]\n\tinsteadOf = https://example.invalid/\n'
+            '[url "%s"]\n\tinsteadOf = %s\n' % (py_exe, hp_s, evil_up.as_posix(), good_up.as_posix()),
+            encoding="utf-8",
+        )
+        with mock.patch.object(self.c, "_reset_mirror_config", lambda _m: None):
+            ok_race_ext, _ = self.c._fetch_refspecs("https://example.invalid/r.git", mirror, ["master"])
+            ok_race_good, err_race_good = self.c._fetch_refspecs(str(good_up), mirror, ["master"])
+        self.assertFalse(ok_race_ext)
+        self.assertFalse(marker.exists(), "isolated GIT_DIR fetch read poisoned repo-mirror.git/config")
+        self.assertTrue(ok_race_good, err_race_good)
+        self.assertEqual(dict((b, s) for b, s, _ in self.c.mirror_list(work))["master"], good_shas["master"])
+
+        # 5. Symlinked mirror directory is refused
+        orig_is_symlink = Path.is_symlink
+        with mock.patch.object(Path, "is_symlink", lambda p: p == mirror or orig_is_symlink(p)):
+            bad_sym = self.c.mirror_refs({}, self.d / "home", work, now=now_ts, url_for=lambda _r: str(good_up))
+        self.assertFalse(bad_sym["ok"])
+
 class CloneRules(unittest.TestCase):
     """One working clone per task (disk-caps.csv clone rows), told to every woken agent through wake-note-lines.csv:
     36 one-round clones filled BEAST's C: during one review loop on 2026-12-23."""

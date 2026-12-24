@@ -29,13 +29,42 @@ NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)   # Windows opens a conso
 MIRROR_REF_OK = re.compile(r"[A-Za-z0-9._/-]+")
 NAME_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,80}")
 
+GIT_SAFE_FLAGS = (
+    "-c", "core.hooksPath=" + os.devnull,
+    "-c", "safe.directory=*",
+    "-c", "protocol.allow=never",
+    "-c", "protocol.ext.allow=never",
+    "-c", "protocol.fd.allow=never",
+    "-c", "protocol.ssh.allow=never",
+    "-c", "protocol.http.allow=never",
+    "-c", "protocol.git.allow=never",
+    "-c", "core.sshCommand=false",
+    "-c", "core.fsmonitor=false",
+    "-c", "core.gitProxy=false",
+    "-c", "core.pager=cat",
+    "-c", "uploadpack.packObjectsHook=",
+)
 
-def git_safe(*a, cwd=None, stdin_text=None):
-    """Run git with hooks disabled and safe.directory=* so cross-user sandboxes never trip dubious ownership."""
-    r = subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull, "-c", "safe.directory=*"] + list(a),
+
+def git_safe(*a, cwd=None, stdin_text=None, env=None, allow_protocols="file"):
+    """Run git with hooks, unsafe protocols, and repo-config command hooks disabled.
+    allow_protocols restricts GIT_ALLOW_PROTOCOL (default 'file' for offline mirror operations)."""
+    flags = list(GIT_SAFE_FLAGS)
+    allowed = [p for p in (allow_protocols or "").split(":") if p in ("file", "https")]
+    for proto in allowed:
+        flags += ["-c", "protocol.%s.allow=always" % proto]
+    run_env = dict(os.environ)
+    if env:
+        run_env.update(env)
+    run_env["GIT_ALLOW_PROTOCOL"] = ":".join(allowed)
+    r = subprocess.run(["git"] + flags + list(a),
                        cwd=str(cwd) if cwd is not None else None,
-                       input=stdin_text, capture_output=True, creationflags=NO_WINDOW, text=True)
-    return r.returncode, r.stdout, r.stderr
+                       env=run_env,
+                       input=stdin_text.encode("utf-8") if stdin_text is not None else None,
+                       capture_output=True, creationflags=NO_WINDOW)
+    return (r.returncode,
+            r.stdout.decode("utf-8", "replace").replace("\r\n", "\n"),
+            r.stderr.decode("utf-8", "replace").replace("\r\n", "\n"))
 
 
 def default_mirror():

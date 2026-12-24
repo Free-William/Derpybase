@@ -1813,11 +1813,12 @@ def _rows(name):
         return list(csv.DictReader(fh))
 
 
-def sandbox_cmd(argv, work):
+def sandbox_cmd(argv, work, caller=None):
     """derpy sandbox [--net] [--with NAME] IMAGE [COMMAND ...] -> the docker command. The only door to docker:
     the workspace is the one folder mounted, plus only the named extra mounts in sandbox-mounts.csv (read-only,
-    one file each); the fixed flags are rows (sandbox-flags.csv); nothing the caller passes after IMAGE can
-    reach docker's own options (never --privileged, another host path or docker.sock). No network unless --net."""
+    one file each, restricted to explicit allowed_callers); only images allowlisted in sandbox-images.csv may
+    run; the fixed flags are rows (sandbox-flags.csv); nothing the caller passes after IMAGE can reach docker's
+    own options (never --privileged, another host path or docker.sock). No network unless --net."""
     argv = list(argv)
     net, extra = False, []
     mounts = {r["name"]: r for r in _rows("sandbox-mounts.csv")}
@@ -1826,12 +1827,25 @@ def sandbox_cmd(argv, work):
         if flag == "--net":
             net = True
         elif argv and argv[0] in mounts:
-            extra.append(mounts[argv.pop(0)])
+            m = mounts[argv.pop(0)]
+            allowed = [c.strip() for c in (m.get("allowed_callers") or "").split("|") if c.strip()]
+            if not caller or caller not in allowed:
+                raise SystemExit("derpy sandbox --with %s is not allowed for caller %r" % (m["name"], caller or "cli"))
+            extra.append(m)
         else:
             raise SystemExit("derpy sandbox --with takes one of: %s" % ", ".join(mounts))
     if not argv or not re.fullmatch(r"[a-z0-9][a-z0-9._/:@-]*", argv[0]):
         raise SystemExit("derpy sandbox [--net] [--with NAME] IMAGE [COMMAND ...]   (IMAGE like python, py-node)")
-    image = {r["name"]: r["image"] for r in _rows("sandbox-images.csv")}.get(argv[0], argv[0])
+    img_rows = _rows("sandbox-images.csv")
+    by_name = {r["name"]: r["image"] for r in img_rows}
+    allowed_images = set(by_name.values())
+    if argv[0] in by_name:
+        image = by_name[argv[0]]
+    elif argv[0] in allowed_images:
+        image = argv[0]
+    else:
+        raise SystemExit("derpy sandbox image %r is not allowlisted (sandbox-images.csv: %s)"
+                         % (argv[0], ", ".join(sorted(by_name))))
     rest = argv[1:]
     w = Path(work).resolve()
     cmd = ["docker", "run"] + [r["flag"] for r in _rows("sandbox-flags.csv")] + ["-v", "%s:/work" % w, "-w", "/work"]
@@ -1865,7 +1879,8 @@ def launch_args(row, exe, note, app, reply=""):
         inner = [a.replace("{reply}", str(reply)) for a in row["args"].split("|") if a != "{prompt}"]
         script = _rows("sandbox-scripts.csv")
         body = next(r["script"] for r in script if r["name"] == image)
-        return sandbox_cmd(opts.split() + [image, "sh", "-c", body, "sh"] + inner + [note], work=row["_work"])
+        return sandbox_cmd(opts.split() + [image, "sh", "-c", body, "sh"] + inner + [note],
+                           work=row["_work"], caller="wake:" + app)
     script = os.name == "nt" and exe.lower().endswith((".cmd", ".bat"))
     prompt = WAKE_PROMPT.format(app=app) if script else note
     out = []

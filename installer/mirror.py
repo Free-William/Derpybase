@@ -95,7 +95,7 @@ def rounds(work):
                 raise ValueError("Invalid job or participant")
             validate_ref(branch)
             group = jobs.setdefault(job, {})
-            if who in group or branch in group.values() or branch == "master":
+            if who in group or branch.casefold() in {"master", *(b.casefold() for b in group.values())}:
                 raise ValueError("Expected distinct participants and submission branches")
             group[who] = branch
     if any(len(group) < 2 for group in jobs.values()):
@@ -189,12 +189,12 @@ def seal(work, argv):
     dest.parent.mkdir(parents=True, exist_ok=True)
     if receipt_path(work, job, group, who).exists():
         raise ValueError("Already sealed")
+    if dest.exists():
+        raise FileExistsError("Receipt already queued")
     # Stage outside the watched folder so a tick cannot copy half a receipt.
     stage.parent.mkdir(parents=True, exist_ok=True)
     with stage.open("x", encoding="utf-8", newline="") as stream:
         csv.writer(stream).writerows([SEAL_HEADER, [job, who, digest([job, group]), value]])
-    if dest.exists():
-        raise ValueError("Receipt already queued")
     shutil.copyfile(stage, stage.with_suffix(".pending"))
     stage.with_suffix(".pending").replace(dest)
     return "Queued seal %s %s %s" % (job, who, value)

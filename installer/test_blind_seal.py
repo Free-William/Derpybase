@@ -27,6 +27,21 @@ class Blind(unittest.TestCase):
         connect._team_out({}, rows, self.work / 'team-out', root, self.work / 'local')
         connect._team_in(rows, {}, root, self.work / 'team')
 
+    def test_case_and_pending(self):
+        original = self.roster.read_text()
+        for branch in ('Master', 'box/A'):
+            self.roster.write_text(original.replace('box/b', branch))
+            with self.assertRaises(ValueError):
+                mirror.rounds(self.work)
+        self.roster.write_text(original)
+        dest = mirror.receipt_path(self.work, 'r', mirror.rounds(self.work)['r'], 'a', out=True)
+        dest.parent.mkdir(parents=True)
+        dest.write_bytes(b'pending')
+        with self.assertRaises(FileExistsError):
+            mirror.seal(self.work, self.args)
+        self.assertFalse((self.work / '.derpy' / dest.name).exists())
+        self.assertEqual(dest.read_bytes(), b'pending')
+
     def test_manifest(self):
         self.assertEqual(mirror.commitment(self.work, [self.one, self.two]),
                          mirror.commitment(self.work, [self.two, self.one]))

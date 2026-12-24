@@ -1929,7 +1929,10 @@ def mirror_cli(argv):
     import connect as link
     sub = argv.pop(0) if argv else "list"
     if sub == "list":
-        refs = link.mirror_list(WORK)
+        try:
+            refs = link.mirror_list(WORK)
+        except (ValueError, csv.Error) as exc:
+            raise SystemExit(str(exc)) from exc
         if not refs:
             note("no mirrored refs yet at %s (host tick keeps it fresh from installer/mirror-refs.csv)" % link.mirror_path(WORK))
             return 0

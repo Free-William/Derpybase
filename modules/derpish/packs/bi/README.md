@@ -13,3 +13,5 @@ For SQLite, run **rate check** on the same row first. Only a result of 1 permits
 For SQLite, keep score rows in an untyped or STRICT ANY table. Pass complete integer rows only. Rows with NULL or non-integer scores hold.
 
 Run the replay with `python3 modules/derpish/test_b35_derpish_packs_sql.py` from the repository root.
+
+Prefix any of the four checked retention programs with `site ` to group all visits by site before filtering by period. Sites with only older visits remain visible with zero. Keep incomplete events in the input. A missing person in a selected period holds the affected site. For controlled IDs use the explicit code list described in the data-io README and retain held events as incomplete rows.

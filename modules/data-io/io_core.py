@@ -42,7 +42,6 @@ ENTITY_ID_MARK = "[derpybase entity_id]"
 _KEY_ORDER = re.compile(r"[1-9][0-9]*$", re.ASCII)
 # interchange types (the same names bi_roundtrip and dbconnect use) -> kernel types
 KERNEL_TYPE = type_map("interchange.to.kernel")
-CODE_MAX = 12            # a text column with at most this many distinct values (and repeats) is proposed as a code
 NOW = "2026-12-03T00:00:00Z"
 
 
@@ -438,6 +437,9 @@ def check_mapping_row(r):
         elif req_eid != "yes":
             bad.append("requires_entity_id %r must be 'yes' or blank" % req_eid)
     if r["role"] == "value":
+        if r["type"] == "code" and r["status"] == "approved":
+            if any(not v or v != v.strip() for v in (r.get("allowed") or "").split("|")):
+                bad.append("code list requires explicit nonempty codes without surrounding whitespace")
         if r["type"] not in k.TYPES:
             bad.append("type %r is not a kernel type %s" % (r["type"], k.TYPES))
         if not r["attr"]:

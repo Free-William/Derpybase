@@ -111,3 +111,7 @@ The core is standard library only, on the reference kernel, unchanged. Optional:
 - ADBC as a direct Arrow path to Snowflake, BigQuery and Flight SQL without dlt (listed in the registry; the driver installs here).
 - Debezium change events mapped to supersession, and dbt's `manifest.json` read for descriptions and tests (both listed).
 - Lists inside records: refused today, with dlt (child tables) named as the way in.
+
+### Explicit code lists
+
+Repetition in a delivery never defines a code list. For a controlled identifier such as the retention report's person column, use a separately approved CSV with one `code` per row. Pass its `csv.DictReader` to `bring_in.approve_codes(mapping_path, "visits.person", rows)` as the column approval. The mapping keeps the list across refreshes. Unknown spellings receive HOLD-UNKNOWN-CODE. The mapping format reserves pipes as separators, so a literal pipe or surrounding whitespace in a code row blocks approval. Never split or trim the source ID. Ordinary text columns remain open. Review legacy inferred lists against their original sources before reuse.

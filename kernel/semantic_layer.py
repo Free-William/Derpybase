@@ -30,6 +30,7 @@ no small-count suppression; integrity level 'exact' only; SQLite only.
 """
 import json
 import re
+import uuid
 
 from decimal import Decimal, ROUND_HALF_EVEN, localcontext
 
@@ -165,7 +166,16 @@ def install(conn, learned_at):
     conn.execute("CREATE INDEX IF NOT EXISTS sem_store_ea ON store (entity, attr)")
     conn.execute("CREATE INDEX IF NOT EXISTS sem_store_ae ON store (attr, entity)")
     conn.execute("CREATE INDEX IF NOT EXISTS sem_intake_ea ON intake (entity, attr)")
+    _ensure_receipt_years(conn)
     conn.execute("CREATE TABLE IF NOT EXISTS sem_usage (run_id TEXT NOT NULL, field TEXT NOT NULL)")
+
+
+def _ensure_receipt_years(conn):
+    conn.execute("""CREATE TABLE IF NOT EXISTS sem_receipt_years (
+        run_id TEXT NOT NULL, field TEXT NOT NULL, year TEXT NOT NULL,
+        audience TEXT NOT NULL, PRIMARY KEY(run_id, field))""")
+    conn.execute("""CREATE TRIGGER IF NOT EXISTS sem_forget_years AFTER DELETE ON receipts
+        BEGIN DELETE FROM sem_receipt_years WHERE run_id = OLD.run_id; END""")
 
 
 def _pivot(prefix, attrs, extra=""):
@@ -1013,7 +1023,8 @@ def _nested(conn, req, record):
         out["steps"].append({"joint": "Q8 nested", "result": "pass" if status == "answered" else "refused",
                              "detail": detail, "read": "inner result", "check": "average of governed sums"})
         out["status"] = status
-        return _finish(conn, out, record)
+        years = receipt_years(conn, out["inner_receipt"], req["audience"]) if record and status == "answered" else None
+        return _finish(conn, out, record, years)
 
     if "window" in req:
         return finish("refused: nested with window is not supported yet",
@@ -1085,6 +1096,29 @@ def _compute_locality(raw_rows, dims, meas, fields):
     return out
 
 
+def _calendar_years(filters, fields):
+    """Only resolved calendar fields and four ASCII digits, never arbitrary operands."""
+    years = {}
+    for name, value in filters.items():
+        if isinstance(value, dict) and value.get("op") == "=":
+            value = value["value"]
+        if (fields[name]["transform"] == "year" and isinstance(value, str)
+                and re.fullmatch(r"[0-9]{4}", value)):
+            years[name] = value
+    return years
+
+
+def receipt_years(conn, run_id, audience):
+    """Recorded calendar equalities only. Require the original audience and current field access."""
+    if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sem_receipt_years'").fetchone():
+        return {}
+    return {name: year for name, year, original in conn.execute(
+        "SELECT field, year, audience FROM sem_receipt_years WHERE run_id=? "
+        "AND EXISTS (SELECT 1 FROM receipts WHERE run_id=?)", (run_id, run_id))
+        if audience in AUDIENCE and original in AUDIENCE and AUDIENCE[audience] >= AUDIENCE[original]
+        and _readable_field(conn, name, audience)}
+
+
 def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_proposed=False, _inner=False, _unrounded=False):
     """The output gate. req: measures, dimensions, filters {field: value}, known_at, audience, and optionally preview,
     explore, force_surface. Returns a JSON-ready dict with steps, served_by, alternatives, rows, holds and receipt."""
@@ -1133,7 +1167,8 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
 
     def stop(status):
         out["status"] = status
-        return _finish(conn, out, record)
+        years = _calendar_years(req["filters"], fields) if record and status == "answered" else None
+        return _finish(conn, out, record, years)
 
     # Q1 resolve
     resolved, notes = {}, []
@@ -1739,7 +1774,11 @@ class Joints:
         return result not in ("refused", "held")
 
     def finish(self, out, status, versions):
-        run_id = _next(self.prefix)
+        # Deleted receipts leave no high-water mark in legacy stores. Keep their
+        # numeric IDs reserved and give internal calls a disjoint namespace.
+        run_id = "%s-%s" % (self.prefix, uuid.uuid4().hex)
+        if not self.record:
+            run_id = "unrecorded-" + run_id
         out.update(status=status, receipt=run_id, versions=versions, steps=self.steps)
         if self.record:
             k._receipts(self.conn, run_id, [(st["joint"], st["read"], "", st["check"], st["result"], st["detail"]) for st in self.steps] +
@@ -1762,12 +1801,17 @@ def definition_revision(conn):
                         " OR entity LIKE 'kind:%'").fetchone()[0]
 
 
-def _finish(conn, out, record):
+def _finish(conn, out, record, years=None):
+    if record and years:
+        _ensure_receipt_years(conn)  # Stores created before the year ledger lack both objects.
     j = Joints(conn, "query", record)
     j.steps = out["steps"]
     j.finish(out, out["status"], _versions(conn, out["request"].get("known_at"), out["request"].get("audience", "internal")))
     if record:
         conn.executemany("INSERT INTO sem_usage VALUES (?,?)", [(out["receipt"], f) for f in out.get("fields", [])])
+        if years:
+            conn.executemany("INSERT INTO sem_receipt_years VALUES (?,?,?,?)",
+                             [(out["receipt"], n, y, out["request"]["audience"]) for n, y in years.items()])
     return out
 
 
@@ -3000,7 +3044,13 @@ def stitch(conn, req, record=True):
 
     def stop(status):
         out["status"] = status
-        return _finish(conn, out, record)
+        years = {}
+        if record and status == "answered" and req["filters"]:
+            # Parts run without receipts. Keep their resolved names, including role-playing dates.
+            for mapping in parts.values():
+                filters = {mapping[n]: v for n, v in req["filters"].items()}
+                years.update(_calendar_years(filters, {n: field(conn, n) for n in filters}))
+        return _finish(conn, out, record, years)
     for unsupported in ("shape", "explore"):
         if req.get(unsupported):
             step("Q2 admit", "refused", "a stitched ratio has no %s" % unsupported, "", "stitched ratios")

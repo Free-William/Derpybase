@@ -507,18 +507,16 @@ def _sql_table_meta(con, table, *, schema=None, _use_table_list=True):
         by_schema = {}
         for sc, nm, kind, _ncol, wr, strict in table_list_rows:
             by_schema.setdefault(_sqlite_fold(sc), []).append((sc, nm, kind, bool(wr), bool(strict)))
-        want_cf = table.casefold()
         for sc_name in schemas:
             entries = by_schema.get(_sqlite_fold(sc_name), [])
             for entry in entries:
                 if entry[1] == table:
                     return entry
-            if any(entry[1].casefold() == want_cf for entry in entries):
-                # SQLite binds unqualified names to the first shadowing schema; stop here so the case mismatch is held.
+            if any(_sqlite_fold(entry[1]) == table_fold for entry in entries):
+                # SQLite binds unqualified names via ASCII NOCASE to the first shadowing schema; stop here so the case mismatch is held.
                 return None, None, None, False, False
         return None, None, None, False, False
 
-    want_cf = table.casefold()
     for sc_name in schemas:
         rows = con.execute(
             "SELECT type, name, sql FROM %s.sqlite_master WHERE type IN ('table', 'view')" % _q(sc_name)
@@ -528,13 +526,13 @@ def _sql_table_meta(con, table, *, schema=None, _use_table_list=True):
                 ddl = ddl or ""
                 is_wr, is_strict = _parse_table_options(ddl) if kind == "table" else (False, False)
                 return sc_name, resolved_name, kind, is_wr, is_strict
-        if any(resolved_name.casefold() == want_cf for _k, resolved_name, _d in rows):
+        if any(_sqlite_fold(resolved_name) == table_fold for _k, resolved_name, _d in rows):
             return None, None, None, False, False
     return None, None, None, False, False
 
 
 def _sql_table_case_mismatch(con, table, *, schema=None, _use_table_list=True):
-    """Return (schema, declared_name) if `table` matches a table/view only after case folding."""
+    """Return (schema, declared_name) if `table` matches a table/view only after SQLite ASCII case folding."""
     if not isinstance(table, str) or not table:
         return None, None
     schemas = _sqlite_schema_order(con)
@@ -545,7 +543,7 @@ def _sql_table_case_mismatch(con, table, *, schema=None, _use_table_list=True):
         schemas = [sc for sc in schemas if _sqlite_fold(sc) == want_schema]
         if not schemas:
             return None, None
-    want_cf = table.casefold()
+    table_fold = _sqlite_fold(table)
     table_list_rows = None
     if _use_table_list:
         try:
@@ -558,7 +556,7 @@ def _sql_table_case_mismatch(con, table, *, schema=None, _use_table_list=True):
         for sc_name in schemas:
             sc_fold = _sqlite_fold(sc_name)
             for sc, nm, _kind, _ncol, _wr, _strict in table_list_rows:
-                if _sqlite_fold(sc) == sc_fold and nm != table and nm.casefold() == want_cf:
+                if _sqlite_fold(sc) == sc_fold and nm != table and _sqlite_fold(nm) == table_fold:
                     return sc, nm
         return None, None
     for sc_name in schemas:
@@ -566,7 +564,7 @@ def _sql_table_case_mismatch(con, table, *, schema=None, _use_table_list=True):
             "SELECT name FROM %s.sqlite_master WHERE type IN ('table', 'view')" % _q(sc_name)
         ).fetchall()
         for (nm,) in rows:
-            if nm != table and nm.casefold() == want_cf:
+            if nm != table and _sqlite_fold(nm) == table_fold:
                 return sc_name, nm
     return None, None
 
@@ -1633,6 +1631,7 @@ class _TableSQL:
                         % (a, proj, kv, kh, kr, ke, fsql)
                     )
             keyed_cte = self._add_cte(keyed_body)
+            gk_bucket = "(CASE WHEN typeof(\"derpish gk_v\") IN ('integer', 'real') THEN 'num' ELSE typeof(\"derpish gk_v\") END)"
             groups_body = (
                 'SELECT ROW_NUMBER() OVER ('
                 'ORDER BY ("derpish gk_h" IS NOT NULL) ASC, '
@@ -1642,19 +1641,21 @@ class _TableSQL:
                 '"derpish gk_v", "derpish gk_h", "derpish gk_r", "derpish gk_e", _gk_t '
                 'FROM ('
                 'SELECT MIN("derpish ord") AS _first_ord, '
-                '"derpish gk_v", "derpish gk_h", "derpish gk_r", "derpish gk_e", typeof("derpish gk_v") AS _gk_t '
+                '"derpish gk_v", "derpish gk_h", "derpish gk_r", "derpish gk_e", %s AS _gk_t '
                 'FROM %s '
-                'GROUP BY typeof("derpish gk_v"), (+"derpish gk_v") COLLATE BINARY, '
+                'GROUP BY %s, (+"derpish gk_v") COLLATE BINARY, '
                 '("derpish gk_h" IS NOT NULL), (+"derpish gk_r") COLLATE BINARY'
-                ')' % _q(keyed_cte)
+                ')' % (gk_bucket, _q(keyed_cte), gk_bucket)
             )
             groups_cte = self._add_cte(groups_body)
+            k_bucket = "(CASE WHEN typeof(k.\"derpish gk_v\") IN ('integer', 'real') THEN 'num' ELSE typeof(k.\"derpish gk_v\") END)"
             join_on = (
                 '(k."derpish gk_h" IS NOT NULL AND g."derpish gk_h" IS NOT NULL '
                 'AND (+k."derpish gk_r") COLLATE BINARY IS (+g."derpish gk_r") COLLATE BINARY) '
                 'OR (k."derpish gk_h" IS NULL AND g."derpish gk_h" IS NULL '
-                'AND typeof(k."derpish gk_v") = g._gk_t '
+                'AND %s = g._gk_t '
                 'AND (+k."derpish gk_v") COLLATE BINARY IS (+g."derpish gk_v") COLLATE BINARY)'
+                % k_bucket
             )
             if rel.kind == "scalar":
                 tagged_body = (

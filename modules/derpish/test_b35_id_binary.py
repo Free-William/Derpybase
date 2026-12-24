@@ -132,6 +132,48 @@ class TestB35IdBinary(unittest.TestCase):
             [("M",)],
         )
 
+        # SQLite identifier lookup folds ASCII A-Z only: temp."STRASSE" does NOT shadow main."straße"
+        con3 = sqlite3.connect(":memory:")
+        self.addCleanup(con3.close)
+        con3.execute('CREATE TABLE main."stra\u00dfe"(person)')
+        con3.execute('INSERT INTO main."stra\u00dfe" VALUES (\'ok\')')
+        con3.execute('CREATE TEMP TABLE "STRASSE"(person)')
+        self.assertEqual(
+            cp._sql_table_meta(con3, "stra\u00dfe", _use_table_list=True)[:2],
+            ("main", "stra\u00dfe"),
+        )
+        self.assertEqual(
+            cp._sql_table_meta(con3, "stra\u00dfe", _use_table_list=False)[:2],
+            ("main", "stra\u00dfe"),
+        )
+        self.assertEqual(
+            cp._sql_table_case_mismatch(con3, "stra\u00dfe", _use_table_list=True),
+            (None, None),
+        )
+        self.assertEqual(
+            cp._sql_table_case_mismatch(con3, "stra\u00dfe", _use_table_list=False),
+            (None, None),
+        )
+        self.assertEqual(
+            cp.sql_table_problems(con3, "stra\u00dfe", self.core, "person of", "healthcare/returns"),
+            [],
+        )
+        sql_s = cp.load_sql(con3, self.core, "person of", "healthcare/returns", "stra\u00dfe")
+        self.assertIsInstance(sql_s, str, sql_s)
+        self.assertEqual(con3.execute(sql_s).fetchall(), [("ok",)])
+        self.assertEqual(
+            cp.run_sql_table(con3, "stra\u00dfe", self.core, "person of", "healthcare/returns"),
+            [("ok",)],
+        )
+        # Missing "straße" when only main."STRASSE" exists must report not found, not a case mismatch
+        con4 = sqlite3.connect(":memory:")
+        self.addCleanup(con4.close)
+        con4.execute('CREATE TABLE "STRASSE"(person)')
+        self.assertEqual(cp._sql_table_case_mismatch(con4, "stra\u00dfe", _use_table_list=True), (None, None))
+        self.assertEqual(cp._sql_table_case_mismatch(con4, "stra\u00dfe", _use_table_list=False), (None, None))
+        probs4 = cp.sql_table_problems(con4, "stra\u00dfe", self.core, "person of", "healthcare/returns")
+        self.assertTrue(any("not found" in p for p in probs4), probs4)
+
     def test_all_17_library_programs_compile_to_sql(self):
         for prog in ALL_17_LIBRARY:
             sql = cp.to_sql(self.lib, prog, LIB_SCOPE, "scans")
@@ -386,6 +428,92 @@ class TestB35IdBinary(unittest.TestCase):
         con.execute("""CREATE TABLE "no'day"(loan, kind, day, due)""")
         con.execute("""INSERT INTO "no'day" VALUES ('L1', 'out', '2024-02-23', '2024-02-27')""")
         self.assertEqual(cp.run_sql_table(con, "no'day", self.lib, "has day field", LIB_SCOPE), [(1,)])
+
+    def test_numeric_group_and_join_parity_int_real_and_float_boundary(self):
+        py_loaded = cp.load_python(self.lib, "circulation report", LIB_SCOPE)
+        cases = [
+            # int checkout + real return -> single closed loan, first key int(1) preserved
+            (
+                "int_then_real",
+                [
+                    {"loan": 1, "kind": "out", "day": "2024-02-20", "due": "2024-02-27"},
+                    {"loan": 1.0, "kind": "back", "day": "2024-02-21", "due": ""},
+                ],
+                [(int, 1)],
+            ),
+            # real checkout + int return -> single closed loan, first key float(1.0) preserved
+            (
+                "real_then_int",
+                [
+                    {"loan": 1.0, "kind": "out", "day": "2024-02-20", "due": "2024-02-27"},
+                    {"loan": 1, "kind": "back", "day": "2024-02-21", "due": ""},
+                ],
+                [(float, 1.0)],
+            ),
+            # Equal numeric keys at 2**53 merge, while 2**53+1 stays distinct (never coerced through float)
+            (
+                "float_precision_boundary_2p53",
+                [
+                    {"loan": 9007199254740992, "kind": "out", "day": "2024-02-20", "due": "2024-02-27"},
+                    {"loan": 9007199254740992.0, "kind": "back", "day": "2024-02-21", "due": ""},
+                    {"loan": 9007199254740993, "kind": "out", "day": "2024-02-20", "due": "2024-02-27"},
+                ],
+                [(int, 9007199254740992), (int, 9007199254740993)],
+            ),
+            # Reversed storage classes at 2**53 + distinct 2**53+1 + 2**53+2 float/int pair
+            (
+                "float_precision_boundary_reversed",
+                [
+                    {"loan": 9007199254740992.0, "kind": "out", "day": "2024-02-20", "due": "2024-02-27"},
+                    {"loan": 9007199254740992, "kind": "back", "day": "2024-02-21", "due": ""},
+                    {"loan": 9007199254740993, "kind": "out", "day": "2024-02-20", "due": "2024-02-27"},
+                    {"loan": 9007199254740994.0, "kind": "back", "day": "2024-02-21", "due": ""},
+                ],
+                [(float, 9007199254740992.0), (int, 9007199254740993), (float, 9007199254740994.0)],
+            ),
+            # Max int64 stays distinct from float(2**63 - 1) == 2**63
+            (
+                "max_int64_vs_float",
+                [
+                    {"loan": 9223372036854775807, "kind": "out", "day": "2024-02-20", "due": "2024-02-27"},
+                    {"loan": float(9223372036854775807), "kind": "back", "day": "2024-02-21", "due": ""},
+                ],
+                [(int, 9223372036854775807), (float, float(9223372036854775807))],
+            ),
+        ]
+        for label, rows, expected_keys in cases:
+            py_interp = dl.run(self.lib, "circulation report", LIB_SCOPE, {"rows": rows})
+            py_comp = py_loaded(rows)
+            self.assertEqual(py_interp, py_comp, label)
+            con = sqlite3.connect(":memory:")
+            con.execute("CREATE TABLE scans(loan ANY, kind ANY, day ANY, due ANY) STRICT")
+            con.executemany(
+                "INSERT INTO scans VALUES (?, ?, ?, ?)",
+                [(r["loan"], r["kind"], r["day"], r["due"]) for r in rows],
+            )
+            got = cp.run_sql_table(con, "scans", self.lib, "circulation report", LIB_SCOPE)
+            con.close()
+            self.assertEqual(_encode_sql_groups(got), _encode_py_groups(py_interp), (label, got, py_interp))
+            self.assertEqual([(type(r[0]), r[0]) for r in got], expected_keys, (label, got))
+
+        # Numeric 1 and 1.0 still stay distinct from text '1' in SQLite
+        con_mix = sqlite3.connect(":memory:")
+        self.addCleanup(con_mix.close)
+        con_mix.execute("CREATE TABLE scans(loan ANY, kind ANY, day ANY, due ANY) STRICT")
+        con_mix.executemany(
+            "INSERT INTO scans VALUES (?, ?, ?, ?)",
+            [
+                (1, "out", "2024-02-20", "2024-02-27"),
+                (1.0, "back", "2024-02-21", ""),
+                ("1", "out", "2024-02-20", "2024-02-27"),
+            ],
+        )
+        got_mix = cp.run_sql_table(con_mix, "scans", self.lib, "circulation report", LIB_SCOPE)
+        self.assertEqual(len(got_mix), 2, got_mix)
+        self.assertEqual([(type(r[0]), r[0], r[2], r[3]) for r in got_mix], [
+            (int, 1, "closed", None),
+            (str, "1", "late", None),
+        ])
 
 
 if __name__ == "__main__":

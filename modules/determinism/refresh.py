@@ -19,6 +19,19 @@ def read(path):
         return list(csv.DictReader(stream))
 
 
+def pr_ranges(target):
+    """Read contiguous lists after PR/PRs, stopping at title prose."""
+    for marker in re.finditer(r'\bPRs?\s*(?=#?\d)', target, re.I):
+        pos = marker.end()
+        while item := re.compile(r'#?(\d+)\b(?:\s*[-–]\s*#?(\d+)\b)?').match(target, pos):
+            first, last = item.groups()
+            yield range(int(first), int(last or first) + 1)
+            separator = re.compile(r'\s*[+,/]\s*|\s+').match(target, item.end())
+            if not separator:
+                break
+            pos = separator.end()
+
+
 def refresh(rows, finals, merges, since, today):
     start, end = map(date.fromisoformat, (since, today))
     if end < start:
@@ -33,6 +46,8 @@ def refresh(rows, finals, merges, since, today):
         key = f['id'], int(f['round'])
         if events.setdefault(key, f) != f or not f['winner'].strip():
             raise ValueError(key)
+        if f['id'] not in index:
+            raise ValueError(f'unknown challenge {key[0]}')
         r = index[f['id']]
         if key[1] < int(r['round']):
             continue
@@ -48,7 +63,7 @@ def refresh(rows, finals, merges, since, today):
                 raise ValueError(f'{key} needs a recorded winner')
             r.update(status='open', round=str(key[1]+1), next_due='', taken_by='',
                      result='', bar_set=events[key]['winner'])
-    seen = {int(n) for r in out for n in re.findall(r'\bPR\s*#?(\d+)\b', r['target'], re.I)}
+    seen = [span for r in out for span in pr_ranges(r['target'])]
     last = max((int(k[1:]) for k in index), default=0)
     new = {}
     for m in merges:
@@ -58,14 +73,16 @@ def refresh(rows, finals, merges, since, today):
         if m['sizeable'] not in ('yes', 'no') or new.setdefault(n, m) != m:
             raise ValueError(n)
     for n, m in sorted(new.items()):
-        if n in seen or m['sizeable'] == 'no':
+        if any(n in span for span in seen) or m['sizeable'] == 'no':
             continue
         last += 1
         r = {k: m[k] for k in ('pri', 'kind', 'built_by', 'bar_set', 'beat_it_by')}
         if not all(v.strip() for v in r.values()) or not m['title'].strip():
             raise ValueError(n)
-        r.update(id=f'C{last:02}', target=f"PR {n} {m['title']}", mode=m.get('mode', 'blind'),
-                 judge=m.get('judge', 'other family'), round='1', next_due='', status='open',
+        r.update(id=f'C{last:02}', target=f"PR {n} {m['title']}",
+                 mode=(m.get('mode') or '').strip() or 'blind',
+                 judge=(m.get('judge') or '').strip() or 'other family',
+                 round='1', next_due='', status='open',
                  taken_by='', result='')
         out.append(r)
     return out

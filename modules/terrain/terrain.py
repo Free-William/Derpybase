@@ -11,6 +11,8 @@ saw it coming. Code only does what rows can't: seal, set up a run folder, check,
   python3 modules/terrain/terrain.py seal TREE "note"   seal nodes.csv as it stands (before any new node runs)
   python3 modules/terrain/terrain.py prepare NODE       make runs/NODE (the parent's accepted steps + an ASK.md)
   python3 modules/terrain/terrain.py build              run the checks, write views/TERRAIN.md and views/terrain.html
+  python3 modules/terrain/terrain.py predict "STATE"    predict 3-level calibrated human next-ask tree + blind spots
+  python3 modules/terrain/terrain.py backtest           run 3-way held-out Will-ask backtest across rows/heldout_will_asks.csv
 Stdlib only. The first target is Groovy's studio (modules/groovy/loft), whose gate is receipt/apply.js.
 """
 import csv, datetime, hashlib, html, json, os, re, shutil, subprocess, sys
@@ -166,9 +168,9 @@ def build():
         fs = '; '.join(f'{f["kind"]}{" (late)" if f["late"] == "yes" else ""}: {f["said"]}' for f in finds if f['node'] == r['id'])
         md.append(f'| {r["id"]} | {r["depth"]} | {r["persona"]} | {r["move"]} | {r["p"]} | {r["ask"]} | {ran} | {fs} |')
     md += ['', '## Checks', ''] + ([f'- {c} ({sev.get(c, "?")}) {n}: {w}' for c, n, w in found] or ['- all clear'])
-    with open(os.path.join(VIEWS, 'TERRAIN.md'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(VIEWS, 'TERRAIN.md'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(md) + '\n')
-    with open(os.path.join(VIEWS, 'terrain.html'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(VIEWS, 'terrain.html'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(draw(nodes, finds, walked))
     for c, n, w in found:
         print(f'{c} {sev.get(c)} {n}: {w}')
@@ -239,5 +241,8 @@ if __name__ == '__main__':
         prepare(a[1])
     elif a[:1] == ['build']:
         sys.exit(build())
+    elif a[:1] in (['predict'], ['backtest']):
+        import predict
+        sys.exit(predict.cli(a))
     else:
         print(__doc__)

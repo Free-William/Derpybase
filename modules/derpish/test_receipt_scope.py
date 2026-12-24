@@ -11,6 +11,8 @@ PACK = 'receipt-scope'
 PROGRAM = 'group receipts'
 SCOPE = 'business/receipt scope'
 HOLDS = {
+    "missing units": d.Held("units is blank", "missing"),
+    "boolean units": d.Held("units True is not a whole number", "cannot judge"),
     "missing revision": d.Held("revision is blank", "missing"),
     "boolean order": d.Held("order True is not a whole number", "cannot judge"),
     "boolean revision": d.Held("revision True is not a whole number", "cannot judge"),
@@ -35,14 +37,16 @@ def test_orders():
     with (Path(__file__).parent / "packs" / PACK / "cases.csv").open() as source:
         for case in csv.DictReader(source):
             expected = decode(json.loads(case["expected"]))
-            events = [tuple(event) for event in json.loads(case["events"])]
-            for order in set(itertools.permutations(events)):
+            events = json.loads(case["events"])
+            # A set of tuples would collapse True and 1 before the engine sees them.
+            orders = {json.dumps(p): p for p in itertools.permutations(events)}
+            for order in orders.values():
                 rows = [{k: v for k, v in zip(("order", "receipt", "revision", "units"), event)
                          if v is not None} for event in order]
                 result = d.run(language, PROGRAM, SCOPE, {"rows": rows})
                 assert result == compiled(rows) == expected, (case["task"], order, result)
                 count += 1
-    assert count == 39, count
+    assert count == 82, count
     print(count, "orders passed in both engines")
 
 

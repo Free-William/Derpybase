@@ -852,6 +852,70 @@ def is_empty(t):
     return not t.strip()
 
 
+class Counted(dict):
+    """A partial result. Complete results keep their original scalar shape."""
+
+
+def counted_total(xs, average=False):
+    if isinstance(xs, Held):
+        return xs
+    if xs is None:
+        return Held("nothing to total", "missing")
+    present = missing = 0
+
+    def values():
+        nonlocal present, missing
+        for x in xs:
+            if isinstance(x, Counted):
+                missing += x["held"]
+                x = x["value"]
+                if isinstance(x, Held):
+                    continue
+            if isinstance(x, Held) or x is None:
+                missing += 1
+            else:
+                present += 1
+                yield x
+
+    total = sum(values())
+    value = divided_by(total, present) if average else total
+    return Counted(value=value, held=missing) if missing else value
+
+
+def total_of(groups):
+    return counted_total(groups if groups is None or isinstance(groups, Held) else groups.values())
+
+
+def add_up_each(groups, read):
+    if isinstance(groups, Held) or groups is None:
+        return counted_total(groups)
+
+    def members(rows):
+        for row in rows:
+            yield row if row is None or isinstance(row, Held) else read(row)
+
+    return {key: counted_total(rows if rows is None or isinstance(rows, Held) else members(rows))
+            for key, rows in groups.items()}
+
+
+def divide_each(totals, sizes):
+    # The site program validates the same sample for both sums. Count that sample once.
+    out = {}
+    for key, total in totals.items():
+        if key not in sizes:
+            out[key] = Held("no %s to divide by" % (key,))
+            continue
+        size = sizes[key]
+        if isinstance(total, Counted) or isinstance(size, Counted):
+            if not (isinstance(total, Counted) and isinstance(size, Counted) and total["held"] == size["held"]):
+                out[key] = Held("different missing counts in divide each", "cannot judge")
+            else:
+                out[key] = Counted(value=divided_by(total["value"], size["value"]), held=total["held"])
+        else:
+            out[key] = divided_by(total, size)
+    return out
+
+
 def add_up(xs):
     """Sum a list of numbers, propagating the first Held or missing item cleanly."""
     if isinstance(xs, Held):
@@ -931,9 +995,9 @@ OPS = {
     "oldest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[0] if xs else Held("nothing to take the oldest of"),
     "count_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]),
     "any_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]) >= 1,
-    "every_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]) == len(xs),
+    "every_where": lambda r, xs, p: isinstance(xs, list) and len([x for x in xs if r.one(p, x)]) == len(xs),
     "share_where": lambda r, xs, p: Held("out of nothing", "cannot judge") if not xs else fractions.Fraction(len([x for x in xs if r.one(p, x)]), len(xs)),
-    "average_of": lambda r, xs: divided_by(sum(xs), len(xs)),
+    "average_of": lambda r, xs: counted_total(xs, average=True),
     "count_different": lambda r, xs: len(set(xs)),
     # Gap speedrun core words (PR 613, 2026-12-19)
     "more_than": _held2(lambda a, b: a > b, "more than"),
@@ -1019,15 +1083,14 @@ OPS = {
     "both": lambda r, a, b: _both(a, b),
     "any_of": lambda r, a, b: _any_of(a, b),
     "out_of": _held2(lambda a, b: Held("out of nothing", "cannot judge") if b == 0 else fractions.Fraction(a) / fractions.Fraction(b), "out of"),
-    "look_up": lambda r, g, k: g[k] if k in g else Held("nothing kept under %r" % (k,), "missing"),
+    "look_up": lambda r, g, k: g[k] if isinstance(g, dict) and k in g else Held("nothing kept under %r" % (k,), "missing"),
     "at_least": _held2(lambda a, b: a >= b, "at least"),
     "with_": lambda r, x, k, v: dict(x, **{k: v}),
     "new_row": lambda r, k, v: {k: v},
-    "total_of": lambda r, g: g if isinstance(g, Held) else sum(g.values()),
+    "total_of": lambda r, g: total_of(g),
     "divided_by": lambda r, a, b: divided_by(a, b),
-    "add_up_each": lambda r, g, p: {k: sum(r.one(p, x) for x in v) for k, v in g.items()},
-    "divide_each": lambda r, a, b: {k: divided_by(v, b[k]) if k in b else Held("no %s to divide by" % k)
-                                    for k, v in a.items()},
+    "add_up_each": lambda r, g, p: add_up_each(g, lambda x: r.one(p, x)),
+    "divide_each": lambda r, a, b: divide_each(a, b),
     "ending_of": lambda r, t: ending_of(t),
     "rows_of_file": lambda r, d, n: list(csv.DictReader(open(os.path.join(d, n), newline="", encoding="utf-8"))),
     "is_before": _held2(lambda a, b: a < b, "is before"),

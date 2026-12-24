@@ -1,0 +1,3 @@
+attr,keep_until_after,law,why
+claim.amount,10 years after the claim's year,"Invented example of a payment-record retention law",Payment records must be kept for audit even when a person asks to be forgotten
+claim.payer,10 years after the claim's year,"Invented example of a payment-record retention law",Which payer settled a claim is part of the payment record

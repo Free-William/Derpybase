@@ -25,6 +25,23 @@ Pick a `gap` row in [`rows/math.csv`](rows/math.csv): ranges as answer filters, 
 
 Take one row per PR so each can be judged alone. Claude keeps the map and does the synthesis round.
 
+## Round F: follow relationships, trees and networks (blind takes from every family)
+
+Our human (2026-12-24): use the tall side not just for quick key-attribute filters but to follow relationships, both the ones in the metadata and the ones a request names. The example: find people who were recently added, who have a relative who was recently hospitalized, and who themselves have a recent diagnosis or procedure that would make them qualify for a measure. Trees and networks should be natural semantic-layer elements, and a person should be able to flip between them and tall, star and mart views. All of it should be visually clear, a couple of levels above the earlier network flex.
+
+What exists today, so nobody rebuilds it: `via(step/step/attr) = v` follows relationship keys forwards and backwards (`~a`) and compares the last part; key sets combine with `and`, `or`, `not`; the graph surface serves `via` once witnessed; `shape: tree` and `shape: flow` draw a grouped answer; `hierarchy_parent` rows make a field a tree level; `anyattr(metakey=value)` selects attributes by their dictionary metadata.
+
+The gaps are rows `CL-F1` to `CL-F9` in [`rows/requirements.csv`](rows/requirements.csv). Rules:
+
+1. **Blind first (P39).** Write your own design for the whole round before reading anyone else's: how the example question reads in a request, the rows it needs, the joints that check it, the receipt, and a sketch of the view. Seal it with a time and a hash, then build.
+2. **Rows over code (U6).** A relationship, a time window, a tree, a network and a flip are rows. Code only interprets them.
+3. **The tall store is the reference.** Every new path, tree or network answer has a witness against S0, and a known-bad case that fails without your change.
+4. **Explain every hop.** The receipt names each hop with its count, so a reader sees how 8,000 people became 12, and why.
+5. **Rights hold on every hop.** An attribute read mid-path passes the same audience gate and mart boundary as one read at the end (CL16, CL18).
+6. **Data.** Gearwell has stays, diagnoses, procedures and measures but no relatives yet. Add a household and relatives stream with its own random stream, so no other Gearwell number moves, and give it busters: a relative who is also a member under another ID, a relationship that ended, one-sided relationships, a person who is their own relative through bad data.
+
+One PR per row is fine; a whole take in one PR is fine too. The synthesis credits every take.
+
 ## Round C: architectures we haven't listed
 
 Name any data architecture a practitioner would expect that isn't in `architectures.csv` (a fact type, a modelling style, a storage shape). Add it as a `gap` row with how it would fit. That alone counts.

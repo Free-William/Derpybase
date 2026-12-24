@@ -1,6 +1,7 @@
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -193,6 +194,300 @@ class ClaudeHooks(unittest.TestCase):
             hooks = json.load(fh)["hooks"]
         self.assertIn("hook start", hooks["SessionStart"][0]["hooks"][0]["command"])
         self.assertIn("hook stop", hooks["Stop"][0]["hooks"][0]["command"])
+
+
+def _make_template_repo():
+    d = tempfile.mkdtemp()
+    if subprocess.run(["git", "init", "-q", d]).returncode:
+        shutil.rmtree(d, ignore_errors=True)
+        raise unittest.SkipTest("no git")
+    for k, v in (("user.name", "Test"), ("user.email", "test@example.com"), ("core.autocrlf", "false")):
+        subprocess.run(["git", "config", k, v], cwd=d, check=True)
+    with open(os.path.join(d, ".gitignore"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("__pycache__/\n*.pyc\n")
+    with open(os.path.join(d, "README.md"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("hello\n")
+    subprocess.run(["git", "add", ".gitignore", "README.md"], cwd=d, check=True)
+    subprocess.run(["git", "commit", "-q", "-m", "init"], cwd=d, check=True)
+    return d
+
+
+class FailClosedGit(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls._template = _make_template_repo()
+        cls.addClassCleanup(shutil.rmtree, cls._template, ignore_errors=True)
+
+    def _repo(self):
+        parent = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, parent, ignore_errors=True)
+        dst = os.path.join(parent, "repo")
+        shutil.copytree(self._template, dst)
+        return dst
+
+    def test_timed_out_diff_on_staged_test_change_withholds_receipt_and_names_command(self):
+        repo = self._repo()
+        mod = os.path.join(repo, "modules", "demo")
+        os.makedirs(mod, exist_ok=True)
+        tfile = os.path.join(mod, "test_demo.py")
+        with open(tfile, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("import unittest\nclass T(unittest.TestCase):\n    def test_bad(self): self.fail('boom')\n")
+        subprocess.run(["git", "add", "modules/demo/test_demo.py"], cwd=repo, check=True)
+
+        real_run = subprocess.run
+
+        def fake_run(cmd, *args, **kwargs):
+            if isinstance(cmd, (list, tuple)) and cmd and cmd[0] == "git" and "diff" in cmd:
+                raise subprocess.TimeoutExpired(cmd, kwargs.get("timeout", 30))
+            return real_run(cmd, *args, **kwargs)
+
+        buf = io.StringIO()
+        with mock.patch("subprocess.run", side_effect=fake_run):
+            rc = gates.run_gate("finish", task="staged test change", do_run=True, out=buf, cwd=repo)
+        self.assertEqual(rc, 1)
+        out = buf.getvalue()
+        self.assertIn("diff", out)
+        self.assertIn("timed out", out.lower())
+        rpath = gates.receipts_path(repo)
+        self.assertFalse(os.path.exists(rpath))
+
+    def test_empty_successful_diff_passes_and_records_receipt(self):
+        repo = self._repo()
+        buf = io.StringIO()
+        rc = gates.run_gate("finish", task="clean tree", do_run=True, out=buf, cwd=repo)
+        self.assertEqual(rc, 0)
+        self.assertIn("0 changed file", buf.getvalue())
+        self.assertTrue(gates.has_receipt(gates.state(repo), gates.receipts_path(repo)))
+
+    def test_staged_test_change_blocks_until_fixed(self):
+        repo = self._repo()
+        mod = os.path.join(repo, "modules", "demo")
+        os.makedirs(mod, exist_ok=True)
+        tfile = os.path.join(mod, "test_demo.py")
+        with open(tfile, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("import unittest\nclass T(unittest.TestCase):\n    def test_bad(self): self.fail('boom')\n")
+        subprocess.run(["git", "add", "modules/demo/test_demo.py"], cwd=repo, check=True)
+
+        buf1 = io.StringIO()
+        rc1 = gates.run_gate("finish", task="broken test", do_run=True, out=buf1, cwd=repo)
+        self.assertEqual(rc1, 1)
+        self.assertFalse(gates.has_receipt(gates.state(repo), gates.receipts_path(repo)))
+
+        with open(tfile, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("import unittest\nclass T(unittest.TestCase):\n    def test_ok(self): self.assertTrue(True)\n")
+        subprocess.run(["git", "add", "modules/demo/test_demo.py"], cwd=repo, check=True)
+
+        buf2 = io.StringIO()
+        rc2 = gates.run_gate("finish", task="fixed test", do_run=True, out=buf2, cwd=repo)
+        self.assertEqual(rc2, 0)
+        self.assertIn("1 changed file", buf2.getvalue())
+        self.assertTrue(gates.has_receipt(gates.state(repo), gates.receipts_path(repo)))
+
+    def test_git_failures_raise_in_changed_files_and_state(self):
+        repo = self._repo()
+        real_run = subprocess.run
+
+        def fail_on(subcmd, exc=None, code=128):
+            def _run(cmd, *args, **kwargs):
+                if isinstance(cmd, (list, tuple)) and cmd and cmd[0] == "git" and subcmd in cmd:
+                    if exc is not None:
+                        raise exc(cmd, kwargs.get("timeout", 30))
+                    return subprocess.CompletedProcess(cmd, code, "", "fatal: boom\n")
+                return real_run(cmd, *args, **kwargs)
+            return _run
+
+        with mock.patch("subprocess.run", side_effect=fail_on("diff", subprocess.TimeoutExpired)):
+            with self.assertRaises(gates.GitError) as cm:
+                gates.changed_files(repo)
+            self.assertIn("diff", str(cm.exception))
+
+        with mock.patch("subprocess.run", side_effect=fail_on("ls-files", code=2)):
+            with self.assertRaises(gates.GitError) as cm:
+                gates.changed_files(repo)
+            self.assertIn("ls-files", str(cm.exception))
+
+        with mock.patch("subprocess.run", side_effect=fail_on("rev-parse", subprocess.TimeoutExpired)):
+            with self.assertRaises(gates.GitError):
+                gates.state(repo)
+
+        with mock.patch("subprocess.run", side_effect=fail_on("diff", subprocess.TimeoutExpired)):
+            with self.assertRaises(gates.GitError):
+                gates.state(repo)
+
+        with mock.patch("subprocess.run", side_effect=fail_on("rev-parse", subprocess.TimeoutExpired)):
+            with self.assertRaises(gates.GitError):
+                gates.receipts_path(repo)
+
+        nonrepo = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, nonrepo, ignore_errors=True)
+        self.assertTrue(gates.receipts_path(nonrepo).endswith(os.path.join(".derpybase", "gates.csv")))
+        with self.assertRaises(gates.GitError):
+            gates.changed_files(nonrepo)
+        with mock.patch("subprocess.run", side_effect=fail_on("rev-parse", code=2)):
+            with self.assertRaises(gates.GitError):
+                gates.receipts_path(repo)
+
+    def test_state_failure_during_finish_withholds_receipt(self):
+        repo = self._repo()
+        buf = io.StringIO()
+        with mock.patch.object(gates, "state", side_effect=gates.GitError(["diff", "HEAD"], "timed out after 120s")):
+            rc = gates.run_gate("finish", task="state timeout", do_run=True, out=buf, cwd=repo)
+        self.assertEqual(rc, 1)
+        self.assertIn("diff HEAD", buf.getvalue())
+        self.assertFalse(os.path.exists(gates.receipts_path(repo)))
+
+    def test_transient_changed_files_error_stops_before_checks_and_withholds_receipt(self):
+        repo = self._repo()
+        buf = io.StringIO()
+        err = gates.GitError(["diff", "--name-only", "-z", "HEAD"], "timed out after 120s")
+        with mock.patch.object(gates, "changed_files", side_effect=err):
+            rc = gates.run_gate("finish", task="transient timeout", do_run=True, out=buf, cwd=repo)
+        self.assertEqual(rc, 1)
+        self.assertIn("diff --name-only", buf.getvalue())
+        self.assertNotIn("Running checks:", buf.getvalue())
+        self.assertFalse(os.path.exists(gates.receipts_path(repo)))
+
+    def test_optional_merge_base_raises_on_fatal_git_error(self):
+        nonrepo = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, nonrepo, ignore_errors=True)
+        with self.assertRaises(gates.GitError) as cm:
+            gates._optional_merge_base(nonrepo)
+        self.assertIn("rev-parse", str(cm.exception))
+
+    def test_optional_missing_base_ref_and_mirror_master(self):
+        repo = self._repo()
+        subprocess.run(["git", "checkout", "-q", "-b", "feat"], cwd=repo, check=True)
+        for ref in ("master", "main"):
+            subprocess.run(["git", "branch", "-D", ref], cwd=repo, capture_output=True)
+        self.assertEqual(gates.changed_files(repo), [])
+
+        # Set mirror/master at initial commit, then add a new commit on feat
+        head0 = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+        subprocess.run(["git", "update-ref", "refs/remotes/mirror/master", head0], cwd=repo, check=True)
+        with open(os.path.join(repo, "committed.py"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("x = 1\n")
+        subprocess.run(["git", "add", "committed.py"], cwd=repo, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "add file"], cwd=repo, check=True)
+        self.assertEqual(gates.changed_files(repo), ["committed.py"])
+
+    def test_staged_only_change_detected_even_if_working_tree_matches_head(self):
+        repo = self._repo()
+        s0 = gates.state(repo)
+        readme = os.path.join(repo, "README.md")
+        with open(readme, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("staged change\n")
+        subprocess.run(["git", "add", "README.md"], cwd=repo, check=True)
+        with open(readme, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("hello\n")
+        self.assertEqual(gates.changed_files(repo), ["README.md"])
+        self.assertNotEqual(gates.state(repo), s0)
+
+    def test_untracked_file_content_edit_invalidates_state(self):
+        repo = self._repo()
+        p = os.path.join(repo, "draft.py")
+        with open(p, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("v = 1\n")
+        s1 = gates.state(repo)
+        with open(p, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("v = 2\n")
+        s2 = gates.state(repo)
+        self.assertNotEqual(s1, s2)
+
+    def test_unicode_and_spaced_filenames_survive_and_run_tests(self):
+        repo = self._repo()
+        mod = os.path.join(repo, "modules", "my mod")
+        os.makedirs(mod, exist_ok=True)
+        spaced_test = os.path.join(mod, "test_space.py")
+        uni_file = os.path.join(mod, "caf\u00e9.py")
+        with open(spaced_test, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("import unittest\nclass S(unittest.TestCase):\n    def test_unicode_out(self):\n        print('ok \u00b7 \u2014 \u2713')\n        self.assertTrue(True)\n")
+        with open(uni_file, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("x = '\u00b7 \u2014'\n")
+        subprocess.run(["git", "add", "modules/my mod/caf\u00e9.py"], cwd=repo, check=True)
+
+        files = gates.changed_files(repo)
+        self.assertIn("modules/my mod/test_space.py", files)
+        self.assertIn("modules/my mod/caf\u00e9.py", files)
+        res, detail = gates.run_check("run:tests", files, cwd=repo)
+        self.assertEqual(res, "ok", detail)
+        # UTF-8 diff content in state() works cleanly across Windows/Linux locales
+        self.assertEqual(len(gates.state(repo)), 16)
+
+    def test_status_carry_and_stop_hook_fail_closed_on_git_error(self):
+        err_exc = gates.GitError(["diff", "--name-only", "-z", "HEAD"], "timed out after 120s")
+        with mock.patch.object(gates, "changed_files", side_effect=err_exc), \
+                mock.patch("sys.stdout", new=io.StringIO()) as out:
+            rc = gates.main(["status"])
+            self.assertEqual(rc, 1)
+            self.assertNotIn("clean", out.getvalue())
+            self.assertIn("diff", out.getvalue())
+
+        with mock.patch.object(gates, "changed_files", side_effect=err_exc), \
+                mock.patch("sys.stderr", new=io.StringIO()) as err:
+            rc = gates.main(["carry"])
+            self.assertEqual(rc, 1)
+            self.assertIn("diff", err.getvalue())
+
+        with mock.patch.object(gates, "changed_files", side_effect=err_exc), \
+                mock.patch("sys.stderr", new=io.StringIO()) as err:
+            self.assertEqual(gates.hook("stop", "{}"), 2)
+            self.assertIn("diff", err.getvalue())
+            self.assertEqual(gates.hook("stop", json.dumps({"stop_hook_active": True})), 0)
+
+    def test_git_timeout_configuration_and_validation(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("DERPY_GATES_GIT_TIMEOUT", None)
+            self.assertEqual(gates.git_timeout(), gates.DEFAULT_GIT_TIMEOUT)
+            self.assertGreaterEqual(gates.git_timeout(), 60.0)
+            self.assertEqual(gates.git_timeout(180), 180.0)
+        with mock.patch.dict(os.environ, {"DERPY_GATES_GIT_TIMEOUT": "240"}):
+            self.assertEqual(gates.git_timeout(), 240.0)
+        for bad in (0, -1, float("nan"), float("inf")):
+            with self.assertRaises(ValueError):
+                gates.git_timeout(bad)
+        with mock.patch.dict(os.environ, {"DERPY_GATES_GIT_TIMEOUT": "nope"}):
+            with self.assertRaises(ValueError):
+                gates.git_timeout()
+            with mock.patch("sys.stderr", new=io.StringIO()) as err:
+                self.assertEqual(gates.main(["status"]), 1)
+                self.assertIn("timeout", err.getvalue().lower())
+        with mock.patch("sys.stderr", new=io.StringIO()) as err:
+            self.assertEqual(gates.main(["status", "--git-timeout", "0"]), 1)
+            self.assertIn("timeout", err.getvalue().lower())
+
+    def test_unreadable_untracked_file_raises_git_error(self):
+        repo = self._repo()
+        p = os.path.join(repo, "locked.txt")
+        with open(p, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("secret\n")
+        real_open = open
+
+        def deny_locked(path, *args, **kwargs):
+            if os.path.abspath(str(path)) == os.path.abspath(p):
+                raise PermissionError("access denied")
+            return real_open(path, *args, **kwargs)
+
+        with mock.patch("builtins.open", side_effect=deny_locked):
+            with self.assertRaises(gates.GitError) as cm:
+                gates.state(repo)
+        self.assertIn("locked.txt", str(cm.exception))
+
+    def test_cli_git_timeout_reaches_subprocess(self):
+        seen = []
+
+        def fake_run(cmd, *args, **kwargs):
+            if isinstance(cmd, (list, tuple)) and cmd and cmd[0] == "git":
+                seen.append(kwargs.get("timeout"))
+                if "rev-parse" in cmd:
+                    return subprocess.CompletedProcess(cmd, 1, "", "")
+                return subprocess.CompletedProcess(cmd, 0, "", "")
+            raise AssertionError("unexpected cmd: %r" % (cmd,))
+
+        with mock.patch("subprocess.run", side_effect=fake_run), \
+                mock.patch("sys.stdout", new=io.StringIO()):
+            rc = gates.main(["status", "--git-timeout", "180"])
+        self.assertEqual(rc, 0)
+        self.assertTrue(seen and all(t == 180.0 for t in seen))
 
 
 if __name__ == "__main__":

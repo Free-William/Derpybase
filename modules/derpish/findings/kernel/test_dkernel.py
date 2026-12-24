@@ -99,7 +99,7 @@ def run_pair(n_batches, seed, rung="interpret"):
         K.stage(c, "dict", dictionary())
         K.admit(c, "dict", "2026-01-01T00:00Z")
     T = D.language()
-    built = D.build_c(T) if rung == "c" else None
+    built = D.build_c(T) if rung == "c" else (D.build_py(T) if rung == "py" else None)
     tally = {"batches": 0, "refused": 0, "rows": 0, "held": 0, "fast": 0, "kernel store step": 0, "same": 0}
     for i in range(n_batches):
         rows = batch(rnd, i, "messy" if rnd.random() < 0.3 else "clean")
@@ -145,8 +145,9 @@ def test_chain_is_the_table():
     check(all(g["when"] in names or g["when"] == "always" for g in gate), "every gate row's condition is a step")
 
 
-def test_same_as_kernel(n):
-    for rung, seed in (("interpret", 3), ("c", 4)):
+def test_same_as_kernel(n, python_only=False):
+    rungs = (("interpret", 3), ("py", 5)) if python_only else (("interpret", 3), ("py", 5), ("c", 4))
+    for rung, seed in rungs:
         t = run_pair(n, seed, rung)
         print("  %s rung:" % rung, t)
         check(t["same"] == t["batches"], "%s rung, every batch: same result and same tables as derpybase_mini.admit" % rung)
@@ -154,7 +155,7 @@ def test_same_as_kernel(n):
               "%s rung reaches refusals, holds, bulk and kernel store paths" % rung)
 
 
-def test_rungs_agree():
+def test_rungs_agree(python_only=False):
     rnd = random.Random(9)
     c = K.connect()
     K.stage(c, "dict", dictionary())
@@ -170,12 +171,13 @@ def test_rungs_agree():
     kinds = {o: ref.count(o) for o in set(ref)}
     print("  %d rows, outcomes %s" % (len(ref), kinds))
     check(len(kinds) >= 8, "the rows reach at least 8 of the gate's outcomes")
-    for rung in ("c", "duckdb"):
+    targets = ("py",) if python_only else ("py", "c", "duckdb")
+    for rung in targets:
         got = D.decide(T, F, rung)
         check(got == ref, "rung %s gives the interpreter's outcome on every row (%d differ)" % (rung, sum(x != y for x, y in zip(got, ref))))
 
 
-def test_a_changed_row_changes_every_rung():
+def test_a_changed_row_changes_every_rung(python_only=False):
     """Data first: swap two gate rows (conflict before wrong type) and the gate answers differently, as the hostile
     hunt's GEMINI-HH-03 bug did; the rows, not the code, carry the order."""
     T = D.language()
@@ -192,10 +194,12 @@ def test_a_changed_row_changes_every_rung():
             w.writeheader()
             w.writerows(g)
         T2 = D.language()
-        for rung in ("interpret", "c"):
+        targets = ("interpret", "py") if python_only else ("interpret", "py", "c")
+        for rung in targets:
             check(D.decide(T2, {k: [v] for k, v in f.items()}, rung) == ["disagree"], "swapped rows: %s now holds it (the old bug, from rows alone)" % rung)
     finally:
-        open(path, "w", encoding="utf-8").write(keep)
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(keep)
 
 
 def swap(g, a, b):
@@ -251,6 +255,73 @@ MUTANTS = [  # (what, gate.csv rows -> broken rows); each must make some batch d
 ]
 
 
+def test_c66_cases():
+    """Challenge C66 edge cases: rollback refusal receipts on fresh & slow paths, empty batch decide, zero prog.words
+    leak on py rung, gate.csv fingerprint invalidation in chooser, auto rung end-to-end parity, and forwarding."""
+    import csv
+    import tempfile
+
+    def row(e, a, v, origin="observed", s="r1"):
+        return dict(source_row=s, entity=e, attr=a, value=v, source="crm", origin=origin)
+
+    # K-01: rollback refusal receipt survives SQLite CHECK error on both fresh and slow paths
+    for mode in ("fresh", "slow"):
+        a, b = K.connect(), K.connect()
+        for c in (a, b):
+            K.stage(c, "d", dictionary())
+            K.admit(c, "d", "2026-01-01T00:00Z")
+            if mode == "slow":
+                K.stage(c, "b0", [row("cust:1", "name", "Alice", "observed", "r0")])
+                K.admit(c, "b0", "2026-01-02T00:00Z")
+            K.stage(c, "b1", [row("cust:1", "name", "Bob", "guessed", "r1")])
+        for c, fn in ((a, K.admit), (b, lambda c, bid, at: D.admit(c, bid, at, "py"))):
+            try:
+                fn(c, "b1", "2026-01-03T00:00Z")
+            except Exception:
+                pass
+        check(snapshot(a) == snapshot(b), "C66 K-01 rollback refusal receipt matches kernel (%s)" % mode)
+
+    # K-02: empty batch decide + zero prog.words leak across unique strings
+    T = D.language()
+    empty = D.facts(K.connect(), [])
+    check(D.decide(T, empty, "interpret") == [] and D.decide(T, empty, "py") == [] and D.decide(T, empty, "auto") == [],
+          "C66 K-02 empty batch returns [] on interpret, py and auto")
+    fn, prog = D.build_py(T)
+    w0 = len(prog.words.code)
+    cols = {"bad bound": [0] * 200, "from": [D.LANE_LO] * 200, "to": [D.LANE_HI] * 200, "link part": [0] * 200,
+            "term": ["approved"] * 200, "known type": [1] * 200, "fits type": [1] * 200, "versions": [1] * 200,
+            "value": ["u_%d" % i for i in range(200)], "blank ok": [0] * 200, "in domain": [1] * 200}
+    out = D.decide(T, cols, "py", (fn, prog))
+    check(len(prog.words.code) == w0 and all(x == "always" for x in out), "C66 K-02 py rung never leaks unique values into prog.words")
+
+    # K-03: editing gate.csv changes _prog_id(T), so chooser re-earns trust instead of reusing stale receipts
+    pid1 = D._prog_id(T)
+    with tempfile.TemporaryDirectory() as tmp:
+        rec = os.path.join(tmp, "m.csv")
+        _, r1, why1 = D.choose(T, cols, rec)
+        check(r1 in ("py", "c") and any("earned trust" in w for w in why1), "C66 K-03 first choose earns trust on %s" % r1)
+        path = os.path.join(HERE, "gate.csv")
+        keep = open(path, encoding="utf-8").read()
+        try:
+            g = swap(D.rows("gate.csv"), "misfit", "disagree")
+            with open(path, "w", newline="", encoding="utf-8") as fh:
+                w = csv.DictWriter(fh, list(g[0]), lineterminator="\n")
+                w.writeheader()
+                w.writerows(g)
+            T2 = D.language()
+            pid2 = D._prog_id(T2)
+            _, _, why2 = D.choose(T2, cols, rec)
+            check(pid1 != pid2 and any("earned trust" in w for w in why2),
+                  "C66 K-03 modified gate.csv gets new subject %s->%s and re-earns trust" % (pid1, pid2))
+        finally:
+            with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(keep)
+
+    # End-to-end auto rung parity (exercises chooser + py rung on 30 messy batches)
+    t_auto = run_pair(30, 11, "auto")
+    check(t_auto["same"] == t_auto["batches"], "C66 auto rung matches reference kernel on 30 messy batches")
+
+
 def test_mutants():
     import csv
     path = os.path.join(HERE, "gate.csv")
@@ -265,15 +336,21 @@ def test_mutants():
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 t = run_pair(60, 3)
-            check(t["same"] < t["batches"], "mutant caught: %s (first differing batch %d)" % (what, t["same"]))
+                tp = run_pair(60, 3, "py")
+            check(t["same"] < t["batches"] and tp["same"] < tp["batches"],
+                  "mutant caught (interpret & py): %s (first differing batch %d/%d)" % (what, t["same"], tp["same"]))
     finally:
-        open(path, "w", encoding="utf-8").write(keep)
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(keep)
 
 
 if __name__ == "__main__":
-    n = int(sys.argv[1]) if len(sys.argv) > 1 else 150
-    for t in (test_chain_is_the_table, lambda: test_same_as_kernel(n), test_rungs_agree, test_a_changed_row_changes_every_rung,
-              test_k2_cases, test_mutants):
+    python_only = "--python-only" in sys.argv
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    n = int(args[0]) if args else 150
+    for t in (test_chain_is_the_table, lambda: test_same_as_kernel(n, python_only),
+              lambda: test_rungs_agree(python_only), lambda: test_a_changed_row_changes_every_rung(python_only),
+              test_k2_cases, test_c66_cases, test_mutants):
         print(getattr(t, "__name__", "test_same_as_kernel"))
         t()
     print("%d checks, %d failed" % tuple(CHECKS))

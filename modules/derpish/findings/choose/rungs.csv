@@ -1,5 +1,6 @@
 rung,runner,needs,where,build ms,call ms,ms per million rows,agreement check,why
 interpret,interpret,python,anywhere Python runs,0,0.05,120000,it is the spec,"The Derpish interpreter: no build, no start-up, about 8,000 rows a second on the kernel gate. Always available, always right by definition."
+py,py,python,anywhere Python runs,2,0.05,2000,test_dkernel (150 batches) + gate mutants,"Pure-Python compiled lowering from the same lower.Program rows (py_templates.csv). Zero external tools (no clang, no numpy, no duckdb); about 500k rows/s on the kernel gate (~60x faster than the interpreter)."
 c,c,cmd:clang,a machine with clang,250,1,1200,test_dkernel (150 batches) + metal fuzz,"Clang -O3 -march=native from the C rows. A one-time build, then hundreds of millions of rows a second once lanes are ready; most of the per-row cost is building the lanes from Python lists."
 duckdb,duckdb,py:duckdb,a machine with the duckdb package,0,390,4000,test_dkernel rungs agree + metal fuzz,"One SQL statement from the rows. No build, but each call pays about 0.4 s to open DuckDB and load the lanes into a table (measured in the cloud container, 2026-12-19), so it only pays off inside a database that already holds the data."
 rust,,cmd:rustc,a machine with rustc,900,0.3,1200,metal fuzz (PR 538),Same speed class as C; not wired into the kernel yet (only metal/modern.py runs it).

@@ -1,0 +1,5 @@
+take,family,box,seal,file,tasks,rows,core,ai,gaps,note
+claude-cloud,claude,cloud,,modules/determinism (first map),35,11,21,3,14,The map this ledger started from; written before reading any blind take
+codex-derpy,codex,derpy,c3f7f83fecb18ebdfe9caf78b0dc73825bc75c7934e7cfe6d307906bced3a235,team Discussions/2026-12-23-determinism-blind-codex-derpy.csv + -gaps.csv,60,34,20,6,27,"Most fine-grained; strongest on data-semantics gaps (null equality, collation, rounding, two clocks)"
+antigravity-derpy,antigravity,derpy,,team Discussions/2026-12-23-determinism-blind-antigravity-derpy.csv + -blind-gaps-antigravity-derpy.csv,18,6,10,2,14,"Strongest on plumbing and platforms (key-aware row merge, box doctor, Windows vs Linux, GPU fits-guard)"
+codex-beast,codex,beast,0191583e6d226852b3367653b83ab134827ffaa552a3ded915adeb7975d31ef2,team Discussions/2026-12-23-determinism-blind-codex-beast.csv + -gaps.csv,26,10,12,4,10,"Terse; independently proposed anchored blind rubrics, the same close as run-scored judging"

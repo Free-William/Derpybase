@@ -1,0 +1,7 @@
+option,principle,verdict,why
+hop,keyboard access,follows,Focus moves to the counterpart control so Enter returns directly
+hop,recognition over recall,bends,The button names no destination until activated
+isolate,visibility of system status,follows,Pressed state and remaining count make the filter visible
+isolate,spatial consistency,bends,Compacting the grid moves unlocked tiles
+plan,error prevention,follows,Cancel is first and no dashboard order changes before Apply
+plan,efficiency,bends,The dialog supports only the next position and adds a confirmation to a committed move

@@ -209,26 +209,59 @@ class TestW06SQLCoverage(unittest.TestCase):
             [(5, 0, "empty"), (5, 2, "mid"), (5, 3, "same"), (5, 1, "blank")],
         )
 
-        # Schema-free to_sql preserves original columns alongside an unambiguous JSON `"derpish patch"` column
+        # Schema-free to_sql emits only the single JSON `"derpish patch"` column (no wildcard) so selecting it by name
+        # never collides with unknown source columns (including existing `"derpish patch"` / mixed-case `"Derpish Patch"`).
         q_raw_buy = cp.to_sql(self.T, "buy boxes", "business/food pantry", "pantry")
-        cur_raw = con.execute(
-            'SELECT money, boxes, tag, "derpish patch" FROM (' + q_raw_buy + ')'
-        )
+        cur_raw = con.execute('SELECT "derpish patch" FROM (' + q_raw_buy + ')')
+        self.assertEqual([d[0] for d in con.execute(q_raw_buy).description], ["derpish patch"])
         raw_rows = cur_raw.fetchall()
-        self.assertEqual(raw_rows[0][:3], (100, 0, "ok"))
-        self.assertEqual(json.loads(raw_rows[0][3]), {"money": 50, "boxes": 20})
-        self.assertEqual(raw_rows[2][:3], (None, 5, "blank"))
-        blank_patch = json.loads(raw_rows[2][3])
+        self.assertEqual(json.loads(raw_rows[0][0]), {"money": 50, "boxes": 20})
+        blank_patch = json.loads(raw_rows[2][0])
         self.assertIn("held", blank_patch["money"])
         self.assertEqual(blank_patch["boxes"], 25)
 
         q_raw_fill = cp.to_sql(self.T, "fill the big jar", "games/rain jars", "jars")
+        self.assertEqual([d[0] for d in con.execute(q_raw_fill).description], ["derpish patch"])
         self.assertEqual(
             con.execute(
-                'SELECT big, json_extract("derpish patch", \'$.big\'), label FROM (' + q_raw_fill + ')'
+                'SELECT json_extract("derpish patch", \'$.big\') FROM (' + q_raw_fill + ')'
             ).fetchall(),
-            [(0, 5, "empty"), (5, 5, "mid"), (3, 5, "same"), (None, 5, "blank")],
+            [(5,), (5,), (5,), (5,)],
         )
+
+        # Regression: pre-existing `"derpish patch"` and mixed-case `"Derpish Patch"` source columns cannot shadow the
+        # schema-free patch column in either 0-layer (`fill the big jar`) or layered (`buy boxes`) queries.
+        for label_col, suffix in (("derpish patch", "lc"), ("Derpish Patch", "mc")):
+            jtbl = "jars_patch_" + suffix
+            con.execute('CREATE TABLE %s (big, small, label, "%s")' % (jtbl, label_col))
+            con.execute("INSERT INTO %s VALUES (0, 0, 'empty', 'prior')" % jtbl)
+            q_j = cp.to_sql(self.T, "fill the big jar", "games/rain jars", jtbl)
+            self.assertEqual([d[0] for d in con.execute(q_j).description], ["derpish patch"])
+            self.assertEqual(
+                json.loads(con.execute('SELECT "derpish patch" FROM (' + q_j + ')').fetchone()[0]),
+                {"big": 5},
+            )
+            # Checked path preserves the spare source column alongside updated fields
+            q_jc = cp.checked_sql(con, jtbl, self.T, "fill the big jar", "games/rain jars")
+            self.assertEqual(
+                con.execute('SELECT big, small, label, "%s" FROM (%s)' % (label_col, q_jc)).fetchone(),
+                (5, 0, "empty", "prior"),
+            )
+
+            ptbl = "pantry_patch_" + suffix
+            con.execute('CREATE TABLE %s (money, boxes, helpers, hours, "%s")' % (ptbl, label_col))
+            con.execute("INSERT INTO %s VALUES (100, 0, 4, 0, 'prior')" % ptbl)
+            q_p = cp.to_sql(self.T, "buy boxes", "business/food pantry", ptbl)
+            self.assertEqual([d[0] for d in con.execute(q_p).description], ["derpish patch"])
+            self.assertEqual(
+                json.loads(con.execute('SELECT "derpish patch" FROM (' + q_p + ')').fetchone()[0]),
+                {"money": 50, "boxes": 20},
+            )
+            q_pc = cp.checked_sql(con, ptbl, self.T, "buy boxes", "business/food pantry")
+            self.assertEqual(
+                con.execute('SELECT money, boxes, "%s" FROM (%s)' % (label_col, q_pc)).fetchone(),
+                (50, 20, "prior"),
+            )
 
     def test_record_patch_collisions_and_new_fields(self):
         con = sqlite3.connect(":memory:")

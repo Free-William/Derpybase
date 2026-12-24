@@ -450,7 +450,8 @@ def to_sql(T, program, scope, table, *, order_col=None, schema=None, source_cols
     when `order_col` is omitted). Pass `schema` to qualify the source table as separately quoted `"schema"."table"`.
     For `record_patch` programs, pass `source_cols` (done automatically by `checked_sql` / `run_sql_table` / `load_sql`)
     to project each column once with patched values replacing originals by name; without `source_cols`, schema-free SQL
-    preserves `orig.*` alongside a single JSON `"derpish patch"` column so original and patched values stay unambiguous.
+    emits only the single JSON `"derpish patch"` column (no wildcard) so selecting it by name never collides with
+    unknown source columns.
     """
     return _compile_sql_with_fields(
         T, program, scope, table, order_col=order_col, schema=schema, source_cols=source_cols,
@@ -965,13 +966,13 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
             else:
                 patch_obj = "%s AS %s" % (_record_json_expr(expr.entries), _q(_PATCH_OBJ_COL))
 
-                def _select_list(base_alias):
-                    return "%s.*, %s" % (base_alias, patch_obj)
+                def _select_list(_base_alias):
+                    return patch_obj
 
             if not layers and keys is None:
                 order_by = (" ORDER BY src.%s" % _q(order_col)) if order_col is not None else ""
                 return "SELECT %s FROM %s%s" % (_select_list("src"), source, order_by), fields, kind, patch_info
-            # Materialized CTEs joined back to the original table to preserve untouched columns.
+            # Materialized CTEs (joined back to the original table only when projecting untouched source columns).
             prefix = "derpish l" if not table.lower().startswith("derpish l") else "_derpish l"
             def layer(i):
                 return _q(prefix + str(i))
@@ -987,7 +988,7 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
                 ord_expr = "src.rowid"
                 join_cond = "orig.rowid = src.rowid"
                 extra_keys = []
-            inputs = ["%s AS rowid" % ord_expr] + extra_keys + [
+            inputs = ["%s AS rowid" % ord_expr] + (extra_keys if source_cols is not None else []) + [
                 "src.%s AS %s" % (_q(name), _q(alias)) for name, alias in layers.inputs.items()]
             ctes = ['%s AS MATERIALIZED (SELECT %s FROM %s)' % (layer(0), ", ".join(inputs), source)]
             for i, (value, held_col, why, eager) in enumerate(layers):
@@ -1000,6 +1001,14 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
                     extra += ", %s AS %s" % (eager, _q(_STEP % ("e", i)))
                 ctes.append('%s AS MATERIALIZED (SELECT src.*, %s AS %s%s FROM %s AS src)'
                             % (layer(i + 1), value, _q(_STEP % ("v", i)), extra, layer(i)))
+            if source_cols is None:
+                return (
+                    "WITH %s SELECT %s FROM %s AS src ORDER BY src.rowid"
+                    % (", ".join(ctes), _select_list("src"), layer(len(layers))),
+                    fields,
+                    kind,
+                    patch_info,
+                )
             return (
                 "WITH %s SELECT %s FROM %s AS orig JOIN %s AS src ON %s ORDER BY src.rowid"
                 % (", ".join(ctes), _select_list("orig"), tref, layer(len(layers)), join_cond),

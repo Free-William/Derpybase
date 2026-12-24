@@ -103,9 +103,16 @@ shares no names, art, levels or content with any of them.
 | Less motion | Follows the system setting and has its own switch. Deliveries then show their result at once. |
 | Reach | Right-click, long-press or the menu key opens a menu on any square. Arrow keys walk the yard; R turns, Delete removes, number keys pick tools, Ctrl+Z undoes. |
 
-What a player of those games would miss, and this prototype does not have: moving a placed machine by dragging,
-selecting several tiles at once, belts that cross, pause and step during a delivery, a speed control, zoom and pan for
-big yards, music, and an end screen. The yards are at most 9 by 5.
+In Select mode, drag a movable tile or use Alt + arrow keys on its focused square. Use Multi-select or Shift-click to
+pick a group. A group move keeps machine settings, writes one edit row and can be undone in one action. Zoom controls
+resize the yard in its own scroll area. Step delivery starts paused and advances one animation interval per press.
+Pause and Resume control playback. The result still comes from the same evaluation.
+
+Reference check for these changes: shapez and Factorio informed group movement and keeping the yard in view. Opus Magnum
+informed stepping and pausing the display of an already evaluated delivery. Rowyard also gives keyboard moves and keeps
+a group translation in its exportable build history.
+
+Still open: crossing belts, a playback speed control, music and an end screen. The yards are at most 9 by 5.
 
 ## Not done
 

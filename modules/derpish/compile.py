@@ -352,14 +352,60 @@ def _sql_table_ref(table, schema=None):
     return "%s.%s" % (_q(schema), _q(table))
 
 
-def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=None):
+_PATCH_HOLD_COL = "derpish hold_reason"
+_PATCH_OBJ_COL = "derpish patch"
+
+
+def _record_patch_collisions(patch_keys, has_hold_col, source_cols, table):
+    """Return collision problems between patched fields, the diagnostic column, and declared source columns."""
+    problems = []
+    source_list = list(source_cols)
+    source_set = set(source_list)
+    source_fold = {}
+    for col in source_list:
+        source_fold.setdefault(_sqlite_fold(col), []).append(col)
+    if has_hold_col:
+        hold_fold = _sqlite_fold(_PATCH_HOLD_COL)
+        for col in source_fold.get(hold_fold, []):
+            problems.append(
+                "column %r on %s collides with the record_patch diagnostic column %r"
+                % (col, table, _PATCH_HOLD_COL)
+            )
+        for k in patch_keys:
+            if _sqlite_fold(k) == hold_fold:
+                problems.append(
+                    "patched field %r collides with the record_patch diagnostic column %r"
+                    % (k, _PATCH_HOLD_COL)
+                )
+    seen_patch = {}
+    for k in patch_keys:
+        kf = _sqlite_fold(k)
+        if kf in seen_patch and seen_patch[kf] != k:
+            problems.append(
+                "patched fields %r and %r collide case-insensitively in SQLite"
+                % (seen_patch[kf], k)
+            )
+        else:
+            seen_patch[kf] = k
+        if k not in source_set:
+            for col in source_fold.get(kf, []):
+                problems.append(
+                    "patched field %r collides case-insensitively with declared column %r on %s"
+                    % (k, col, table)
+                )
+    return problems
+
+
+def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=None, source_cols=None):
     try:
-        sql, fields, kind = _compile_row_sql(T, program, scope, table, order_col=order_col, schema=schema)
-        return sql, fields, kind
+        sql, fields, kind, patch_info = _compile_row_sql(
+            T, program, scope, table, order_col=order_col, schema=schema, source_cols=source_cols,
+        )
+        return sql, fields, kind, patch_info
     except NoSQL as row_err:
         try:
             sql, fields, kind = _TableSQL(T, scope, table, order_col=order_col, schema=schema).compile_with_fields(program)
-            return sql, fields, kind
+            return sql, fields, kind, None
         except NoSQL as tbl_err:
             if "the word '" in str(row_err) and "the word '" not in str(tbl_err):
                 raise row_err
@@ -377,16 +423,24 @@ def load_sql(conn, T, program, scope, table):
             return dl.Held("table %r is spelled %r in the source" % (table, mm_name), "cannot judge")
     columns = conn.execute("PRAGMA table_xinfo(%s)" % _q(table)).fetchall()
     keys = [r[1] for r in sorted(columns, key=lambda r: r[5]) if r[5]]
-    sql, fields, _kind = _compile_row_sql(T, program, scope, table, keys=keys)
     names = [r[1] for r in columns]
+    visible_cols = [r[1] for r in columns if len(r) < 7 or r[6] != 1]
+    _, fields, _kind, patch_info = _compile_row_sql(T, program, scope, table, keys=keys)
     for name in fields:
         mismatch = dl.field_spelling(names, name)
         if mismatch is not None:
             return mismatch
+    if patch_info is not None and columns:
+        col_problems = _record_patch_collisions(patch_info[0], patch_info[1], names, table)
+        if col_problems:
+            return dl.Held("; ".join(col_problems), "cannot judge")
+    sql, _fields, _kind, _patch_info = _compile_row_sql(
+        T, program, scope, table, keys=keys, source_cols=(visible_cols if columns else None),
+    )
     return sql
 
 
-def to_sql(T, program, scope, table, *, order_col=None, schema=None):
+def to_sql(T, program, scope, table, *, order_col=None, schema=None, source_cols=None):
     """One SELECT that works out `program` for `table` (one row per input row for row-level programs, one summary
     row for scalar table-level list programs, or one ordered row per item for scalar-list programs), or NoSQL saying
     why not.
@@ -394,8 +448,13 @@ def to_sql(T, program, scope, table, *, order_col=None, schema=None):
     Pass `order_col` to use an explicit verified source-order column (`src."<order_col>"`) instead of `src.rowid`
     (emitting explicit `ORDER BY` on both direct and layered row-level queries while keeping default SQL unchanged
     when `order_col` is omitted). Pass `schema` to qualify the source table as separately quoted `"schema"."table"`.
+    For `record_patch` programs, pass `source_cols` (done automatically by `checked_sql` / `run_sql_table` / `load_sql`)
+    to project each column once with patched values replacing originals by name; without `source_cols`, schema-free SQL
+    preserves `orig.*` alongside a single JSON `"derpish patch"` column so original and patched values stay unambiguous.
     """
-    return _compile_sql_with_fields(T, program, scope, table, order_col=order_col, schema=schema)[0]
+    return _compile_sql_with_fields(
+        T, program, scope, table, order_col=order_col, schema=schema, source_cols=source_cols,
+    )[0]
 
 
 def sql_kind(T, program, scope):
@@ -600,10 +659,10 @@ def _rowid_alias_pk_status(con, schema, table, obj_type, is_without_rowid, pk_co
 
 
 def _sql_table_check(con, table, T, program, scope, *, require_raw=True, order_col=None, verify_order=True, schema=None):
-    """Run SQLite preflight checks and return `(problems, resolved_schema, resolved_name, fields)`."""
-    _sql, fields, _kind = _compile_sql_with_fields(T, program, scope, table, order_col=order_col)
+    """Run SQLite preflight checks and return `(problems, resolved_schema, resolved_name, fields, visible_cols)`."""
+    _sql, fields, _kind, patch_info = _compile_sql_with_fields(T, program, scope, table, order_col=order_col)
     if schema is not None and (not isinstance(schema, str) or not schema):
-        return ["schema must be a non-empty schema name"], None, None, fields
+        return ["schema must be a non-empty schema name"], None, None, fields, None
     resolved_schema, resolved_name, obj_type, is_without_rowid, is_strict = _sql_table_meta(con, table, schema=schema)
     if resolved_schema is not None:
         xinfo = con.execute("PRAGMA %s.table_xinfo(%s)" % (_q(resolved_schema), _q(resolved_name))).fetchall()
@@ -614,14 +673,15 @@ def _sql_table_check(con, table, T, program, scope, *, require_raw=True, order_c
             return [
                 "table or view %r missing (declared as %r; SQLite binds names case-insensitively)"
                 % (table, mm_name)
-            ], None, None, fields
+            ], None, None, fields, None
         if schema is not None:
-            return ["table or view %r not found in schema %r" % (table, schema)], None, None, fields
-        return ["table or view %r not found" % table], None, None, fields
+            return ["table or view %r not found in schema %r" % (table, schema)], None, None, fields, None
+        return ["table or view %r not found" % table], None, None, fields, None
     if not xinfo:
         msg = "table or view %r not found in schema %r" % (table, schema) if schema is not None else "table or view %r not found" % table
-        return [msg], resolved_schema, resolved_name, fields
+        return [msg], resolved_schema, resolved_name, fields, None
     declared = {row[1]: (row[2] or "").strip() for row in xinfo}
+    visible_cols = [row[1] for row in xinfo if len(row) < 7 or row[6] != 1]
     pk_cols = [row for row in xinfo if row[5]]
     fold_map = {}
     for col_name in declared:
@@ -638,6 +698,8 @@ def _sql_table_check(con, table, T, program, scope, *, require_raw=True, order_c
                 )
             else:
                 problems.append("column %r missing from %s" % (col, table))
+    if patch_info is not None:
+        problems.extend(_record_patch_collisions(patch_info[0], patch_info[1], list(declared.keys()), table))
 
     confirmed_alias_pk, may_be_alias_pk = _rowid_alias_pk_status(
         con, resolved_schema, resolved_name or table, obj_type, is_without_rowid, pk_cols,
@@ -720,7 +782,7 @@ def _sql_table_check(con, table, T, program, scope, *, require_raw=True, order_c
                     problems.append(
                         "order_col %r on %s contains duplicate ordinal values" % (order_col, table)
                     )
-    return problems, resolved_schema, resolved_name, fields
+    return problems, resolved_schema, resolved_name, fields, visible_cols
 
 
 def sql_table_problems(con, table, T, program, scope, *, require_raw=True, order_col=None, verify_order=True, schema=None):
@@ -744,6 +806,8 @@ def sql_table_problems(con, table, T, program, scope, *, require_raw=True, order
          - When `order_col` is given: requires an exact case-sensitive declared column whose type does not coerce
            integers (`TEXT`/`BLOB`/`REAL`) and, when `verify_order=True`, verifies all stored values are unique
            non-NULL integers (O(1) only when SQLite's catalog confirms a rowid-aliasing `INTEGER PRIMARY KEY`).
+      5. For `record_patch` programs: rejects diagnostic column collisions (`"derpish hold_reason"`, case-insensitively)
+         when holds can occur and case-only collisions between patched fields and declared columns.
     """
     return _sql_table_check(
         con, table, T, program, scope,
@@ -753,7 +817,7 @@ def sql_table_problems(con, table, T, program, scope, *, require_raw=True, order
 
 def check_sql_table(con, table, T, program, scope, *, require_raw=True, order_col=None, verify_order=True, schema=None):
     """Validate `table` via `sql_table_problems`, raising `SQLTableError` if any boundary check fails."""
-    problems, _resolved_schema, _resolved_name, fields = _sql_table_check(
+    problems, _resolved_schema, _resolved_name, fields, _visible_cols = _sql_table_check(
         con, table, T, program, scope,
         require_raw=require_raw, order_col=order_col, verify_order=verify_order, schema=schema,
     )
@@ -765,14 +829,18 @@ def check_sql_table(con, table, T, program, scope, *, require_raw=True, order_co
 def checked_sql(con, table, T, program, scope, *, require_raw=True, order_col=None, verify_order=True, schema=None):
     """Validate `table` on `con` and return SQL whose source FROM binds the resolved schema and table as separately
     quoted identifiers (`"schema"."table"`), preventing stale statement-cache hits when schemas change on `con`.
+    For `record_patch` programs, projects every column once with patched values replacing original columns by name.
     """
-    problems, resolved_schema, resolved_name, _fields = _sql_table_check(
+    problems, resolved_schema, resolved_name, _fields, visible_cols = _sql_table_check(
         con, table, T, program, scope,
         require_raw=require_raw, order_col=order_col, verify_order=verify_order, schema=schema,
     )
     if problems:
         raise SQLTableError("; ".join(problems))
-    return to_sql(T, program, scope, resolved_name or table, order_col=order_col, schema=resolved_schema)
+    return to_sql(
+        T, program, scope, resolved_name or table,
+        order_col=order_col, schema=resolved_schema, source_cols=visible_cols,
+    )
 
 
 def run_sql_table(con, table, T, program, scope, *, require_raw=True, order_col=None, verify_order=True, schema=None):
@@ -824,8 +892,9 @@ def _patch_hold_json_expr(entries):
     return "NULLIF(%s, '{}')" % patched
 
 
-def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, keys=None):
-    """One SELECT that works out `program` for every row of `table`, plus exact source field names and SQL kind, or NoSQL."""
+def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, keys=None, source_cols=None):
+    """One SELECT that works out `program` for every row of `table`, plus exact source field names, SQL kind, and
+    optional record_patch metadata `(patch_keys, has_hold_col)`, or NoSQL."""
     p = T.program(program, scope)
     takes = p["takes"].split("|")
     if len(takes) != 1 or "|" in p["gives"]:
@@ -860,7 +929,7 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
     if isinstance(expr, _RowRecord):
         if expr.base_is_input:
             kind = "record_patch"
-            patch_cols = []
+            patch_exprs = []
             for k, (v_sql, v_h, v_r, _v_e) in expr.entries:
                 if v_h is not None:
                     v_out = "(CASE WHEN %s THEN NULL ELSE %s END)" % (v_h, v_sql)
@@ -868,13 +937,40 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
                     v_out = "(CASE WHEN %s IS NULL THEN %s END)" % (v_r, v_sql)
                 else:
                     v_out = v_sql
-                patch_cols.append("%s AS %s" % (v_out, _q(k)))
+                patch_exprs.append((k, v_out))
+            patch_keys = [k for k, _ in patch_exprs]
             hold_json = _patch_hold_json_expr(expr.entries)
-            if hold_json is not None:
-                patch_cols.append('%s AS "derpish hold_reason"' % hold_json)
+            patch_info = (patch_keys, hold_json is not None)
+            if source_cols is not None:
+                col_problems = _record_patch_collisions(patch_keys, hold_json is not None, source_cols, table)
+                if col_problems:
+                    raise SQLTableError("; ".join(col_problems))
+                patch_map = dict(patch_exprs)
+                source_list = list(source_cols)
+                source_set = set(source_list)
+
+                def _select_list(base_alias):
+                    cols = []
+                    for col in source_list:
+                        if col in patch_map:
+                            cols.append("%s AS %s" % (patch_map[col], _q(col)))
+                        else:
+                            cols.append("%s.%s AS %s" % (base_alias, _q(col), _q(col)))
+                    for k, v_out in patch_exprs:
+                        if k not in source_set:
+                            cols.append("%s AS %s" % (v_out, _q(k)))
+                    if hold_json is not None:
+                        cols.append("%s AS %s" % (hold_json, _q(_PATCH_HOLD_COL)))
+                    return ", ".join(cols)
+            else:
+                patch_obj = "%s AS %s" % (_record_json_expr(expr.entries), _q(_PATCH_OBJ_COL))
+
+                def _select_list(base_alias):
+                    return "%s.*, %s" % (base_alias, patch_obj)
+
             if not layers and keys is None:
                 order_by = (" ORDER BY src.%s" % _q(order_col)) if order_col is not None else ""
-                return "SELECT src.*, %s FROM %s%s" % (", ".join(patch_cols), source, order_by), fields, kind
+                return "SELECT %s FROM %s%s" % (_select_list("src"), source, order_by), fields, kind, patch_info
             # Materialized CTEs joined back to the original table to preserve untouched columns.
             prefix = "derpish l" if not table.lower().startswith("derpish l") else "_derpish l"
             def layer(i):
@@ -905,10 +1001,11 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
                 ctes.append('%s AS MATERIALIZED (SELECT src.*, %s AS %s%s FROM %s AS src)'
                             % (layer(i + 1), value, _q(_STEP % ("v", i)), extra, layer(i)))
             return (
-                "WITH %s SELECT orig.*, %s FROM %s AS orig JOIN %s AS src ON %s ORDER BY src.rowid"
-                % (", ".join(ctes), ", ".join(patch_cols), tref, layer(len(layers)), join_cond),
+                "WITH %s SELECT %s FROM %s AS orig JOIN %s AS src ON %s ORDER BY src.rowid"
+                % (", ".join(ctes), _select_list("orig"), tref, layer(len(layers)), join_cond),
                 fields,
                 kind,
+                patch_info,
             )
         kind = "record"
         expr = _record_json_expr(expr.entries)
@@ -981,7 +1078,7 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
     # grew the SQL about 6x per doubling of a program (B35 BP1: 871 bytes to 2.5 MB at k=16).
     if not layers and keys is None:
         order_by = (" ORDER BY src.%s" % _q(order_col)) if order_col is not None else ""
-        return "SELECT %s FROM %s%s" % (columns, source, order_by), fields, kind
+        return "SELECT %s FROM %s%s" % (columns, source, order_by), fields, kind, None
     # MATERIALIZED keeps SQLite from folding the layers back into one expression, which would work each step out
     # again wherever it is read (the same exponential cost, moved from the text to the run).
     # SQLite silently renames duplicate output columns. Project only the inputs we read,
@@ -1007,7 +1104,7 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
         ctes.append('%s AS MATERIALIZED (SELECT src.*, %s AS %s%s FROM %s AS src)'
                     % (layer(i + 1), value, _q(_STEP % ("v", i)), extra, layer(i)))
     order_by = " ORDER BY src.rowid" if order_col is not None or keys is not None else ""
-    return 'WITH %s SELECT %s FROM %s AS src%s' % (", ".join(ctes), columns, layer(len(layers)), order_by), fields, kind
+    return 'WITH %s SELECT %s FROM %s AS src%s' % (", ".join(ctes), columns, layer(len(layers)), order_by), fields, kind, None
 
 
 _STEP = "derpish %s%d"

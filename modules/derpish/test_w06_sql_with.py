@@ -45,6 +45,10 @@ def _decode_json_val(v):
 def _run_patch_sql(con, sql):
     cur = con.execute(sql)
     cols = [d[0] for d in cur.description]
+    # Every projected column must be unique (even under SQLite ASCII case folding) so outer SELECT by name is exact.
+    folded = [c.lower() for c in cols]
+    if len(set(folded)) != len(cols):
+        raise AssertionError("duplicate column names in record_patch SQL: %r" % (cols,))
     out = []
     for raw in cur.fetchall():
         rec = {}
@@ -143,6 +147,20 @@ class TestW06SQLCoverage(unittest.TestCase):
                 for g, w in zip(got, want):
                     self.assertTrue(_matches_norm(w, g), (prog, w, g))
 
+        # Verify outer named projection on checked_sql returns updated values (not stale originals)
+        q_buy = cp.checked_sql(con, "pantry", self.T, "buy boxes", "business/food pantry")
+        self.assertEqual(
+            con.execute("SELECT money, boxes, tag FROM (" + q_buy + ")").fetchall(),
+            [(50, 20, "ok"), (-25, 30, "low"), (None, 25, "blank")],
+        )
+        # Also verify load_sql deduplicates columns for outer SELECT
+        q_buy_load = cp.load_sql(con, self.T, "buy boxes", "business/food pantry", "pantry")
+        self.assertIsInstance(q_buy_load, str)
+        self.assertEqual(
+            con.execute("SELECT money, boxes, tag FROM (" + q_buy_load + ")").fetchall(),
+            [(50, 20, "ok"), (-25, 30, "low"), (None, 25, "blank")],
+        )
+
         # Verify explicit order_col on record_patch (no reliance on implicit rowid)
         con.execute("CREATE TABLE pantry_ord (seq INTEGER, money, boxes, helpers, hours)")
         con.executemany(
@@ -155,6 +173,10 @@ class TestW06SQLCoverage(unittest.TestCase):
         want0 = dl.run(self.T, "buy boxes", "business/food pantry", {"state": dict(pantry_rows[0])})
         self.assertEqual(got_ord[0][1]["money"][1], want0["money"])
         self.assertEqual(got_ord[0][1]["boxes"][1], want0["boxes"])
+        self.assertEqual(
+            con.execute("SELECT seq, money, boxes FROM (" + sql_ord + ")").fetchall(),
+            [(10, 50, 20), (20, -25, 30), (30, None, 25)],
+        )
 
         jar_rows = [
             {"big": 0, "small": 0, "label": "empty"},
@@ -179,6 +201,99 @@ class TestW06SQLCoverage(unittest.TestCase):
                 want = [_norm_py(dl.run(self.T, prog, "games/rain jars", {"state": dict(r)})) for r in jar_rows]
                 for g, w in zip(got, want):
                     self.assertTrue(_matches_norm(w, g), (prog, w, g))
+
+        # Outer named projection on 0-layer record_patch (`fill the big jar`)
+        q_fill = cp.checked_sql(con, "jars", self.T, "fill the big jar", "games/rain jars")
+        self.assertEqual(
+            con.execute("SELECT big, small, label FROM (" + q_fill + ")").fetchall(),
+            [(5, 0, "empty"), (5, 2, "mid"), (5, 3, "same"), (5, 1, "blank")],
+        )
+
+        # Schema-free to_sql preserves original columns alongside an unambiguous JSON `"derpish patch"` column
+        q_raw_buy = cp.to_sql(self.T, "buy boxes", "business/food pantry", "pantry")
+        cur_raw = con.execute(
+            'SELECT money, boxes, tag, "derpish patch" FROM (' + q_raw_buy + ')'
+        )
+        raw_rows = cur_raw.fetchall()
+        self.assertEqual(raw_rows[0][:3], (100, 0, "ok"))
+        self.assertEqual(json.loads(raw_rows[0][3]), {"money": 50, "boxes": 20})
+        self.assertEqual(raw_rows[2][:3], (None, 5, "blank"))
+        blank_patch = json.loads(raw_rows[2][3])
+        self.assertIn("held", blank_patch["money"])
+        self.assertEqual(blank_patch["boxes"], 25)
+
+        q_raw_fill = cp.to_sql(self.T, "fill the big jar", "games/rain jars", "jars")
+        self.assertEqual(
+            con.execute(
+                'SELECT big, json_extract("derpish patch", \'$.big\'), label FROM (' + q_raw_fill + ')'
+            ).fetchall(),
+            [(0, 5, "empty"), (5, 5, "mid"), (3, 5, "same"), (None, 5, "blank")],
+        )
+
+    def test_record_patch_collisions_and_new_fields(self):
+        con = sqlite3.connect(":memory:")
+        self.addCleanup(con.close)
+
+        # Diagnostic column collision: source table declares "derpish hold_reason" (exact or different case)
+        for bad_name, tbl in (("derpish hold_reason", "pantry_diag"), ("DERPISH HOLD_REASON", "pantry_diag_uc")):
+            con.execute('CREATE TABLE %s (money, boxes, helpers, hours, "%s")' % (tbl, bad_name))
+            con.execute("INSERT INTO %s VALUES (100, 0, 4, 0, 'user_note')" % tbl)
+            probs = cp.sql_table_problems(con, tbl, self.T, "buy boxes", "business/food pantry")
+            self.assertTrue(any("derpish hold_reason" in p for p in probs), (tbl, probs))
+            with self.assertRaises(cp.SQLTableError):
+                cp.checked_sql(con, tbl, self.T, "buy boxes", "business/food pantry")
+            with self.assertRaises(cp.SQLTableError):
+                cp.run_sql_table(con, tbl, self.T, "buy boxes", "business/food pantry")
+            held_load = cp.load_sql(con, self.T, "buy boxes", "business/food pantry", tbl)
+            self.assertIsInstance(held_load, dl.Held)
+            self.assertIn("derpish hold_reason", held_load.note)
+
+        # When a record_patch has no diagnostic column (cannot hold), a source "derpish hold_reason" column is untouched
+        con.execute('CREATE TABLE jars_diag (big, small, "derpish hold_reason")')
+        con.execute("INSERT INTO jars_diag VALUES (0, 2, 'keep_me')")
+        q_ok = cp.checked_sql(con, "jars_diag", self.T, "fill the big jar", "games/rain jars")
+        self.assertEqual(
+            con.execute('SELECT big, small, "derpish hold_reason" FROM (' + q_ok + ')').fetchall(),
+            [(5, 2, "keep_me")],
+        )
+
+        # Patch adding a brand-new column projects once; case-only collision against a declared column is rejected
+        syn = dl.Language()
+        sc = "tables"
+        syn.programs[("add_note", sc)] = {
+            "program": "add_note", "scope": sc, "takes": "row", "gives": "answer",
+            "says": "add_note of {1}", "about": "test", "source": "W06",
+        }
+        syn.steps[("add_note", sc)] = [
+            {"program": "add_note", "scope": sc, "step": "1", "name": "answer", "word": "with", "args": 'row|"note"|"ok"'},
+        ]
+        con.execute("CREATE TABLE items (id, val)")
+        con.execute("INSERT INTO items VALUES (1, 42)")
+        q_new = cp.checked_sql(con, "items", syn, "add_note", sc)
+        self.assertEqual(con.execute("SELECT id, val, note FROM (" + q_new + ")").fetchall(), [(1, 42, "ok")])
+
+        con.execute("CREATE TABLE items_ci (id, NOTE)")
+        con.execute("INSERT INTO items_ci VALUES (1, 'old')")
+        probs_ci = cp.sql_table_problems(con, "items_ci", syn, "add_note", sc)
+        self.assertTrue(any("case-insensitively" in p for p in probs_ci), probs_ci)
+        with self.assertRaises(cp.SQLTableError):
+            cp.checked_sql(con, "items_ci", syn, "add_note", sc)
+
+        # Program patching a field literally named "derpish hold_reason" while another field can hold is rejected
+        syn.programs[("patch_diag_clash", sc)] = {
+            "program": "patch_diag_clash", "scope": sc, "takes": "row", "gives": "answer",
+            "says": "patch_diag_clash of {1}", "about": "test", "source": "W06",
+        }
+        syn.steps[("patch_diag_clash", sc)] = [
+            {"program": "patch_diag_clash", "scope": sc, "step": "1", "name": "x", "word": "field", "args": 'row|"x"'},
+            {"program": "patch_diag_clash", "scope": sc, "step": "2", "name": "y", "word": "plus", "args": "x|1"},
+            {"program": "patch_diag_clash", "scope": sc, "step": "3", "name": "r1", "word": "with", "args": 'row|"x"|y'},
+            {"program": "patch_diag_clash", "scope": sc, "step": "4", "name": "answer", "word": "with", "args": 'r1|"derpish hold_reason"|"boom"'},
+        ]
+        con.execute("CREATE TABLE xs (x)")
+        con.execute("INSERT INTO xs VALUES (1)")
+        with self.assertRaises(cp.SQLTableError):
+            cp.checked_sql(con, "xs", syn, "patch_diag_clash", sc)
 
     def test_with_new_row_groovy_and_heronwood(self):
         channels = [
@@ -245,34 +360,50 @@ class TestW06SQLCoverage(unittest.TestCase):
             else:
                 self.assertEqual(ans, want)
 
-        # amount of row (read cents)
+        # amount of row (read cents): common ASCII digit rule across interpreter, compiled Python, and SQL,
+        # including exact signed INT64_MIN (-92233720368547758.08 -> -9223372036854775808)
         self.assertEqual(cp.sql_kind(self.T, "amount of row", "tables"), "row")
+        py_fn = cp.load_python(self.T, "amount of row", "tables")
         amounts = [
-            "0", "0.0", "0.00", "-0.00", "12", "12.5", "12.05", "-42.3",
-            " 0012.3 ", "\u00a07.25\t", "0" * 40 + "1.50", "92233720368547758.07", "-92233720368547758.07",
-            "92233720368547758.08", "-92233720368547758.08", "$12.00", "+12.00", "12\x00.34",
+            "0", "0.0", "0.00", "-0", "-0.00", "12", "12.5", "12.05", "12.34", "-0.01", "-42.3",
+            " 0012.3 ", "\u00a07.25\t", "0" * 40 + "1.50",
+            "92233720368547758.07", "-92233720368547758.07",
+            "-92233720368547758.08", "-00092233720368547758.08", " -92233720368547758.08 ",
+            "92233720368547758.08", "-92233720368547758.09", "-92233720368547758.8",
+            "\uff11\uff12.\uff13\uff14", "\u0661\u0662.\u0663\u0664", "12.\uff13",
+            "$12.00", "+12.00", "12\x00.34",
             "12.", ".50", "12.345", "1.2.3", "", "abc", None, 123,
         ]
+        sql_overflow = {"92233720368547758.08", "-92233720368547758.09", "-92233720368547758.8"}
         con.execute("CREATE TABLE amts (amount)")
         con.executemany("INSERT INTO amts VALUES (?)", [(a,) for a in amounts])
-        rows = cp.run_sql_table(con, "amts", self.T, "amount of row", "tables")
-        for a, (ans, hr) in zip(amounts, rows):
-            if a in ("92233720368547758.08", "-92233720368547758.08"):
-                # SQLite 64-bit integer overflow guard holds cleanly
-                self.assertIsNone(ans)
-                self.assertIsNotNone(hr)
+        q_amts = cp.checked_sql(con, "amts", self.T, "amount of row", "tables")
+        rows = con.execute("SELECT answer, hold_reason, typeof(answer) FROM (" + q_amts + ")").fetchall()
+        for a, (ans, hr, typ) in zip(amounts, rows):
+            if a in sql_overflow:
+                # Positive overflow (> INT64_MAX) and below INT64_MIN hold cleanly in SQLite 64-bit integer cents
+                self.assertIsNone(ans, a)
+                self.assertIsNotNone(hr, a)
                 continue
             if a == "12\x00.34":
                 self.assertIsNone(ans)
                 self.assertIn("text hex", hr)
+                with self.assertRaises(ValueError):
+                    dl.run(self.T, "amount of row", "tables", {"row": {"amount": a}})
+                with self.assertRaises(ValueError):
+                    py_fn({"amount": a})
                 continue
             try:
                 want = dl.run(self.T, "amount of row", "tables", {"row": {"amount": a}})
-            except (ValueError, AttributeError):
+            except ValueError:
                 self.assertIsNone(ans, a)
                 self.assertIsNotNone(hr, a)
+                with self.assertRaises(ValueError, msg=repr(a)):
+                    py_fn({"amount": a})
             else:
                 self.assertEqual(ans, want, a)
+                self.assertEqual(typ, "integer", a)
+                self.assertEqual(py_fn({"amount": a}), want, a)
                 self.assertIsNone(hr, a)
 
     def test_group_summary_words_count_add_divide_and_total(self):

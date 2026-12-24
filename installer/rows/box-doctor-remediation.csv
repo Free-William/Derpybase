@@ -1,0 +1,14 @@
+code,severity,catalogued,wake_model,owner_approval_needed,action,why
+DISK_BELOW_FLOOR,warn,yes,no,no,Pause heavy pulls/benches and route new clones to bench drive per disk-caps.csv,Known P63 disk floor response needs no model tokens
+DISK_BELOW_ALARM,fail,yes,no,yes,Post needs space on the bus with the top cleanup candidates and wait for owner yes before deleting unclear items,Known P63 alarm threshold; deletion of non-merged items stays owner call
+REPOS_OVER_CAP,fail,yes,no,yes,Prune merged/closed task clones with P63 receipts first; ask owner before deleting dirty or unique-commit clones,Disk cap exceeded by workspace clones
+CLONE_OVER_CAP,warn,yes,no,no,Re-clone shallow (--depth 1) or reuse one clone per task on next round,Non-shallow clone exceeded clone_each cap
+CLONE_STALE,warn,yes,no,yes,Review cleanup_candidates table; remove merged/closed clean clones with P63 receipt and ask owner on unclear leftovers,Stale clone past clone_retention age
+OUTBOX_STALLED,fail,yes,no,no,Inspect the host five-minute check task and Drive/bus mount before retrying,Catalogued link-outbox flush stall
+PUBLISH_STALLED,fail,yes,no,no,Inspect publish-outbox bundles and host git push credentials/network,Catalogued publish-outbox flush stall
+TEAM_SYNC_STALLED,fail,yes,no,no,Check Syncthing/Drive sync status for team-out delivery,Catalogued team-out sync stall
+MIRROR_STALE,warn,yes,no,no,Run host mirror sync from installer/mirror-refs.csv to refresh .derpy/repo-mirror.git,Catalogued mirror freshness lag
+ZERO_BYTE_UPLOAD,fail,yes,no,no,Remove or re-stage zero-byte stuck outbox files and restart sync client (G13),Catalogued DriveFS zero-byte upload stall
+PLATFORM_CAPABILITY,fail,yes,no,no,Install missing Python/git capability or fix workspace permissions/UTF-8 environment (G09),Catalogued host environment defect
+UNCLEAR_LEFTOVER,warn,yes,no,yes,List size age branch dirty state and unique commits for owner decision; never delete automatically,T37 AI/owner edge: ownership of unclear leftovers is never guessed
+UNCATALOGUED_FAILURE,fail,no,yes,yes,Wake a model with the failing check output and receipt because no catalogued remediation row matches,W18 core rule: wake a model only on an uncatalogued failure

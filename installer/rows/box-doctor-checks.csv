@@ -1,0 +1,11 @@
+id,order,category,kind,metric,warn_threshold,fail_threshold,unit,cap_item,warn_code,fail_code,why
+BD01,10,disk,disk_free,free_gb,,,GB,free_floor|free_alarm,DISK_BELOW_FLOOR,DISK_BELOW_ALARM,Below free_floor heavy jobs wait; below free_alarm post needs space (P63)
+BD02,20,disk,repos_total,repos_gb,0.8,1.0,GB,repos_total,REPOS_OVER_CAP,REPOS_OVER_CAP,Workspace clones must stay below the profile repos_total cap
+BD03,30,disk,clone_each,max_clone_gb,1.0,3.0,GB,clone_each,CLONE_OVER_CAP,CLONE_OVER_CAP,Each task clone should be shallow under clone_each cap (disk-caps.csv)
+BD04,40,disk,clone_retention,oldest_clean_clone_days,1.0,2.0,days,clone_retention,CLONE_STALE,CLONE_STALE,Clean pushed clones past clone_retention are cleanup candidates for owner or P63 purge
+BD05,50,sync,dir_age,link_outbox_age_min,15,60,min,,OUTBOX_STALLED,OUTBOX_STALLED,Queued bus messages in link-outbox older than 15-60 min indicate a stalled five-minute check
+BD06,60,sync,dir_age,publish_outbox_age_min,15,60,min,,PUBLISH_STALLED,PUBLISH_STALLED,Queued bundles in publish-outbox older than 15-60 min indicate stalled PR publishing
+BD07,70,sync,dir_age,team_out_age_min,15,60,min,,TEAM_SYNC_STALLED,TEAM_SYNC_STALLED,Unsynced files in team-out older than 15-60 min indicate stalled team folder sync
+BD08,80,git,mirror_lag,mirror_lag_min,60,360,min,,MIRROR_STALE,MIRROR_STALE,Stale .derpy/repo-mirror.git causes agents to branch off outdated master commits
+BD09,90,sync,zero_byte,zero_byte_files,1,1,files,,ZERO_BYTE_UPLOAD,ZERO_BYTE_UPLOAD,Zero-byte files older than 5 min in sync outboxes catch DriveFS stuck uploads (G13)
+BD10,100,platform,platform_caps,capability_failures,1,1,checks,,PLATFORM_CAPABILITY,PLATFORM_CAPABILITY,Verifies Python version UTF-8 git availability and workspace writability without skip-as-pass (G09)

@@ -38,6 +38,10 @@ valid sample,business/reporting,row,answer,whether {1} has a whole number value,
 exact sample,business/reporting,row,answer,the exact sample of {1},Read a validated numeric sample as an exact fraction.,B35 site median
 sample middle,business/reporting,pile,answer,the sample middle of {1},Find the exact middle of the whole number values in one pile.,B35 site median
 site medians,business/reporting,rows,answer,the site medians of {1},Find the exact middle of the whole number values for each site.,B35 site median
+site checked people in both,business/reporting,rows,answer,the site checked people in both of {1},Group by site before checking people in both.,B35 retention
+site checked people only before,business/reporting,rows,answer,the site checked people only before of {1},Group by site before checking people only before.,B35 retention
+site checked people only now,business/reporting,rows,answer,the site checked people only now of {1},Group by site before checking people only now.,B35 retention
+site checked retention by subtraction,business/reporting,rows,answer,the site checked retention by subtraction of {1},Group by site before checking retention by subtraction.,B35 retention
 reading present,business/reporting,row,answer,whether {1} has a reading,Check the validated presence flag.,B35 decimal medians
 decimal middle,business/reporting,pile,answer,the decimal middle of {1},Find the exact median of present decimal readings.,B35 decimal medians
 site decimal medians,business/reporting,rows,answer,the site decimal medians of {1},Keep every site and find its median reading.,B35 decimal medians

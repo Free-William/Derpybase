@@ -811,13 +811,34 @@ class Readers(Base):
 # ------------------------------------------------------------------------------------------------ plan, approve, load
 
 class BringIn(Base):
+    def test_code_lists_are_decisions_not_observations(self):
+        src = self.csv_source("id,person\n1,A\n2,A\n3,Z\n4,Z\n", "visits.csv")
+        rows = bring_in.plan(readers.open_source(src)[1])
+        person = next(r for r in rows if r["column"] == "person")
+        self.assertEqual((person["type"], person["allowed"]), ("text", ""))
+        path = os.path.join(self.tmp, "mapping.csv")
+        ioc.append_mapping(path, rows)
+        bring_in.approve(path, "visits.id")
+        for code in ("A|B", " A", "A\t", "A\u00a0", ""):
+            with self.assertRaisesRegex(ioc.IORefused, "code"):
+                bring_in.approve_codes(path, "visits.person", [{"code": code}])
+        for allowed in ("", "A||Z", " A|Z", "A|Z "):
+            with self.assertRaisesRegex(ioc.IORefused, "code"):
+                bring_in.approve(path, "visits.person", type="code", allowed=allowed)
+        bring_in.approve_codes(path, "visits.person", [{"code": "A"}, {"code": "Z"}])
+        self.assertEqual(bring_in.load(src, path, self.store_path)[0]["held"], 0)
+        later = self.csv_source("id,person\n5,B\n6,A|Z\n7, A\n8,A \n9,a\n10,Z\n", "visits.csv")
+        rec = bring_in.load(later, path, self.store_path, "2026-12-04T00:00:00Z")[0]
+        self.assertEqual(rec["holds_by_code"], {"HOLD-UNKNOWN-CODE": 5})
+        self.assertEqual(rec["admitted"], 1)
+
     def test_declared_key_approved_inferred_meaning_proposed_and_not_loaded(self):
         src = self.csv_source()
         _u, streams = readers.open_source(src)
         rows = {r["column"]: r for r in bring_in.plan(streams)}
         self.assertEqual((rows["fill_id"]["role"], rows["fill_id"]["status"]), ("key", "proposed"))   # inferred key
         self.assertEqual(rows["paid_amt"]["status"], "proposed")
-        self.assertEqual(rows["drug_class"]["type"], "code")
+        self.assertEqual(rows["drug_class"]["type"], "text")
         mpath, rec = self.bring(src, approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
         self.assertEqual(sorted(rec[0]["left_out"]), ["days_supply", "drug_class", "fill_date", "member_id"])
         attrs = {r[0] for r in ioc.open_store(self.store_path).execute("SELECT DISTINCT attr FROM current WHERE entity LIKE 'fills:%'")}
@@ -1104,7 +1125,8 @@ class BringIn(Base):
 
     def test_new_code_and_blank_are_held_not_dropped(self):
         src = self.csv_source()
-        mpath, _ = self.bring(src)
+        mpath, _ = self.bring(src, approvals=[("fills", {}),
+                                              ("fills.drug_class", {"type": "code", "allowed": "statin|ssri"})])
         later = self.csv_source(FILLS + "RX6,M4,GLP-1 agonist,2026-03-04,40.00,30\nRX7,M5,,2026-03-05,9.00,30\n")
         rec = bring_in.load(later, mpath, self.store_path, "2026-12-02T00:00:00Z")[0]
         self.assertEqual(rec["holds_by_code"], {"HOLD-UNKNOWN-CODE": 1, "HOLD-BLANK": 1})
@@ -2103,7 +2125,9 @@ class BringIn(Base):
 class SendOut(Base):
     def loaded(self):
         src = self.csv_source()
-        mpath, _ = self.bring(src, approvals=[("fills", {}), ("fills.paid_amt", {"meaning": "Amount the plan paid (USD)"})])
+        mpath, _ = self.bring(src, approvals=[("fills", {}),
+                                              ("fills.drug_class", {"type": "code", "allowed": "statin|ssri"}),
+                                              ("fills.paid_amt", {"meaning": "Amount the plan paid (USD)"})])
         later = self.csv_source(FILLS.replace("RX2,M2,ssri,2026-01-03,7.25,90", "RX2,M2,ssri,2026-01-03,8.00,90") +
                                 "RX6,M4,GLP-1 agonist,2026-03-04,40.00,30\n")
         bring_in.load(later, mpath, self.store_path, "2026-12-02T00:00:00Z")
@@ -3165,7 +3189,8 @@ class Exactness(Base):
 
     def test_a_load_never_changes_a_terms_type_or_narrows_its_codes(self):
         src = self.csv_source()
-        mpath, _ = self.bring(src)
+        mpath, _ = self.bring(src, approvals=[("fills", {}),
+                                              ("fills.drug_class", {"type": "code", "allowed": "statin|ssri"})])
         self.assertIn("ssri", ioc.dictionary(ioc.open_store(self.store_path))["drug_class"]["allowed"])
         bring_in.approve(mpath, "fills.paid_amt", type="text")
         with self.assertRaises(ioc.IORefused):

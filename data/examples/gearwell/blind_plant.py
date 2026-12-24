@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Opt-in sample challenge. No access to detection rules or generated flags."""
+"""Opt-in sample challenge: blind hospital-pair cases from Codex on BEAST (CB) and Codex on DERPY (CD), one row each in
+spec/blind_cases.csv. Written without access to the detection rules or generated flags."""
 import datetime as dt
 import random
 
@@ -18,8 +19,8 @@ def plant(w, sample):
     ledger = []
     for r in sim.rows("blind_cases.csv"):
         group = r["group"]
-        eligible = [m for m in pool if group == "any" or (m["sex"] == "2" and
-                    (m["dob"].year < 1944 if group == "old" else m["dob"].year >= 1985))]
+        eligible = [m for m in pool if group == "any" or (m["sex"] == "2" and (
+                    group == "female" or (m["dob"].year < 1944 if group == "old" else m["dob"].year >= 1985)))]
         if not eligible:
             raise ValueError("No eligible sample robot for " + r["scenario"])
         m = rng.choice(eligible)
@@ -38,10 +39,10 @@ def plant(w, sample):
             stay["from"] = day
             w.reality_stays.append(dict(stay, kind="IP", part=1, parts=1))
             w.reality.append(dict(stay, type="IP", dx=r[side + "_dx"].split(),
-                                  px=r[side + "_px"].split(), reality="CB", bill_type="111",
+                                  px=r[side + "_px"].split(), reality=r.get("family") or "CB", bill_type="111",
                                   admit_type="1", admit_src="1", days=4, allowed=8000., paid=8000.,
                                   lines=[("0120", day, 4, 8000.)]))
-        ledger.append(dict(scenario=r["scenario"], buster="CB", member_id=m["mid"],
+        ledger.append(dict(scenario=r["scenario"], buster=r.get("family") or "CB", member_id=m["mid"],
                            claims=" ".join(ids), first_day=start.isoformat(),
                            last_day=end.isoformat(), label=r["label"]))
     w.reality_cases.extend(ledger)

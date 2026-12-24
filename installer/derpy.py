@@ -930,7 +930,7 @@ def door_state():
     receipts, for its owner) and the passes. Reading grants nothing."""
     door = door_mod()
     d = door.Door(DOOR_STATE)
-    if not (DOOR_STATE / "install.csv").exists():
+    if not d.installed():
         return {"installed": False, "offer": None, "events": [], "passes": [], "items": {}}
     items = {}
     for r in d._csv("receipts.csv"):
@@ -1046,7 +1046,13 @@ class Home(http.server.BaseHTTPRequestHandler):
                                                           "img-src data:; form-action 'none'"})
         if u.path in ("/door", "/door/"):
             page = door_mod().build_page(None, None, live=True).replace("__DERPY_TOKEN__", self.token)
-            return self._send(200, page, "text/html; charset=utf-8", cookie)
+            headers = dict(cookie, **{
+                "Content-Security-Policy": (
+                    "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+                    "connect-src 'self'; img-src data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+                )
+            })
+            return self._send(200, page, "text/html; charset=utf-8", headers)
         if u.path.startswith("/work/"):
             return self._file(WORK, u.path[len("/work/"):])
         if u.path == "/api/status":
@@ -1234,9 +1240,10 @@ def post(path, raw, headers):
         return door_state()
     if path == "/api/door/stop":
         # The owner's Stop, from Home: Home runs as the owner, outside every agent's sandbox.
-        if not (DOOR_STATE / "install.csv").exists():
+        d = door_mod().Door(DOOR_STATE)
+        if not d.installed():
             raise ValueError("the little door isn't installed on this PC")
-        door_mod().Door(DOOR_STATE).stop(bool(body.get("on")), by="owner-home")
+        d.stop(bool(body.get("on")), by="owner-home")
         return door_state()
     if path == "/api/reveal":
         rel = body.get("rel") or ""

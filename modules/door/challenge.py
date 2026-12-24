@@ -294,6 +294,121 @@ def run_all(base):
     R.add("3", "Recycle Bin untouched through all of it", "True",
           all(bin_after.get(k) == before[k] for k in list(BIN) + ["Recycle Bin"]))
 
+    # 3b. C43 hardening checks (missing key, rename same-folder, target folder_sha, spent replay,
+    #     slot collision/malformed JSON, undo sha256 & repointing, state overlap, Windows reserved/trailing dots,
+    #     grant argument validation)
+    # C43-01: missing door.key must refuse forged empty sig and refuse grant()
+    nokey = pc(base, "p-nokey")
+    nokey_root = desk(base, "desk-nokey")
+    nokey.target("disposable", nokey_root)
+    (nokey.state / "door.key").unlink()
+    p_one = [{"verb": "move", "src": "notes-garden.txt", "dst": "notes-moved.txt", "why": "", "n": 1}]
+    forged_empty = {"id": "pass-empty", "person": "evil", "agent": "odalys", "device": nokey.device(),
+                    "target": "disposable", "folder_sha": D._folder_sha(nokey_root), "verbs": ["move"],
+                    "plan": D.plan_hash(p_one), "steps": 1, "issued": "2026-01-01T00:00:00Z",
+                    "expires": "2099-01-01T00:00:00Z", "sig": ""}
+    R.add("3b", "C43-01: missing door.key refuses forged empty signature", "BAD-SIG",
+          nokey.apply(forged_empty, "odalys", p_one)["blocked"])
+    try:
+        nokey.grant("will", "odalys", "disposable", p_one, 15)
+        got_nokey_grant = "granted"
+    except SystemExit:
+        got_nokey_grant = "refused"
+    R.add("3b", "C43-01: grant refuses when door.key is missing", "refused", got_nokey_grant)
+
+    # C43-03: rename may not move across folders
+    ren_door, ren_root = pc(base, "p-rename"), desk(base, "desk-rename")
+    ren_door.target("disposable", ren_root)
+    (ren_root / "Sub").mkdir()
+    p_ren_bad = [{"verb": "rename", "src": "notes-garden.txt", "dst": "Sub/notes-garden.txt", "why": "", "n": 1}]
+    g_ren_bad = ren_door.grant("will", "odalys", "disposable", p_ren_bad, 15, verbs=["rename"])
+    r_ren_bad = ren_door.apply(g_ren_bad, "odalys", p_ren_bad)
+    R.add("3b", "C43-03: rename across folders refused", "VERB-NOT-GRANTED",
+          dict(r_ren_bad.get("refused", [])).get(1))
+    p_ren_ok = [{"verb": "rename", "src": "notes-garden.txt", "dst": "notes-renamed.txt", "why": "", "n": 1}]
+    g_ren_ok = ren_door.grant("will", "odalys", "disposable", p_ren_ok, 15, verbs=["rename"])
+    r_ren_ok = ren_door.apply(g_ren_ok, "odalys", p_ren_ok)
+    R.add("3b", "C43-03: rename inside same folder succeeds", "1", len(r_ren_ok["completed"]))
+
+    # C43-04 + C43-21: target folder re-pointing blocked on both apply() and undo()
+    rp_door, rp_a, rp_b = pc(base, "p-repoint"), desk(base, "desk-rp-a"), desk(base, "desk-rp-b")
+    rp_door.target("disposable", rp_a)
+    g_rp_apply = rp_door.grant("will", "odalys", "disposable", p_one, 15)
+    g_rp_undo = rp_door.grant("will", "odalys", "disposable", p_one, 15)
+    rp_door.apply(g_rp_undo, "odalys", p_one)
+    rp_door.target("disposable", rp_b)
+    (rp_b / "notes-moved.txt").write_text((rp_a / "notes-moved.txt").read_text(encoding="utf-8"), encoding="utf-8")
+    (rp_b / "notes-garden.txt").unlink()
+    R.add("3b", "C43-04: re-pointed target refuses old pass", "OUTSIDE-TARGET",
+          rp_door.apply(g_rp_apply, "odalys", p_one)["blocked"])
+    u_rp = rp_door.undo(g_rp_undo["id"])
+    R.add("3b", "C43-21: undo refuses re-pointed target (leaves new folder untouched)", "True",
+          not u_rp["undone"] and 1 in u_rp["kept_both"] and not (rp_b / "notes-garden.txt").exists())
+
+    # C43-05: spent pass after partial refusal cannot be replayed
+    sp_door, sp_root = pc(base, "p-spent"), desk(base, "desk-spent")
+    sp_door.target("disposable", sp_root)
+    p_miss = [{"verb": "move", "src": "later.txt", "dst": "later-moved.txt", "why": "", "n": 1}]
+    g_sp = sp_door.grant("will", "odalys", "disposable", p_miss, 15)
+    sp_door.apply(g_sp, "odalys", p_miss)
+    (sp_root / "later.txt").write_text("arrived later", encoding="utf-8")
+    R.add("3b", "C43-05: replay of spent pass after refusal blocked", "REPLAY",
+          sp_door.apply(g_sp, "odalys", p_miss)["blocked"])
+
+    # C43-06 + C43-07: slot reuse of req-1.json and malformed slot JSON do not crash host loop
+    sl_inbox = Path(base) / "inbox-c43"
+    drop(sl_inbox, "odalys", g_sp, p_miss, "1")
+    sp_door.slot(sl_inbox)
+    drop(sl_inbox, "odalys", g_sp, p_miss, "1")  # same filename req-1.json again
+    res_reuse = sp_door.slot(sl_inbox)
+    (sl_inbox / "odalys" / "req-bad.json").write_text('{"pass": {}, "plan": [{}]}', encoding="utf-8")
+    res_bad = sp_door.slot(sl_inbox)
+    R.add("3b", "C43-06/07: repeated req-1.json and malformed JSON handled without crash", "REPLAY|BAD-SIG",
+          f"{res_reuse[0][2]['blocked']}|{res_bad[0][2]['blocked']}")
+
+    # C43-08: undo refuses when owner edited the moved file (sha256 mismatch) & unknown pass does nothing
+    ed_door, ed_root = pc(base, "p-edit"), desk(base, "desk-edit")
+    ed_door.target("disposable", ed_root)
+    g_ed = ed_door.grant("will", "odalys", "disposable", p_one, 15)
+    ed_door.apply(g_ed, "odalys", p_one)
+    (ed_root / "notes-moved.txt").write_text("owner edited this file", encoding="utf-8")
+    u_ed = ed_door.undo(g_ed["id"])
+    R.add("3b", "C43-08: undo keeps owner-edited file (sha256 conflict)", "True",
+          not u_ed["undone"] and 1 in u_ed["kept_both"] and (ed_root / "notes-moved.txt").exists())
+    R.add("3b", "C43-08: undo on unknown pass touches nothing", "True",
+          ed_door.undo("pass-nonexistent") == {"undone": [], "kept_both": [], "missing": []})
+
+    # C43-10: grant refuses explicit verbs=[], duplicate n, non-positive minutes
+    bad_grants = 0
+    for fn in (
+        lambda: ed_door.grant("will", "odalys", "disposable", p_one, 15, verbs=[]),
+        lambda: ed_door.grant("will", "odalys", "disposable", p_one, 0),
+        lambda: ed_door.grant("will", "odalys", "disposable", p_one + p_one, 15),
+    ):
+        try:
+            fn()
+        except SystemExit:
+            bad_grants += 1
+    R.add("3b", "C43-10: grant refuses empty verbs, non-positive minutes, duplicate step n", "3", bad_grants)
+
+    # C43-14: Windows reserved device names and trailing dot/space rejected in _inside and check_plan
+    p_res = [{"verb": "mkdir", "src": "", "dst": "CON", "why": "", "n": 1}]
+    p_dot = [{"verb": "move", "src": "notes-garden.txt", "dst": "notes.txt.", "why": "", "n": 1}]
+    R.add("3b", "C43-14: reserved device name and trailing dot rejected", "True",
+          ed_door._inside(ed_root, "CON") is None and ed_door._inside(ed_root, "notes.txt.") is None
+          and bool(D.check_plan(p_res)) and bool(D.check_plan(p_dot)))
+
+    # C43-18: target overlapping door state refused
+    ov_parent = Path(base) / "ov-parent"
+    ov_door = D.Door(ov_parent / "door-state", Clock())
+    ov_door.install("personal")
+    try:
+        ov_door.target("parent", ov_parent)
+        ov_got = "accepted"
+    except SystemExit:
+        ov_got = "refused"
+    R.add("3b", "C43-18: target overlapping door state directory refused", "refused", ov_got)
+
     # 4. a separately authorized test folder: its own target, its own pass; the first pass can't reach it
     door2, root2 = pc(base, "p-test"), desk(base, "desk-disposable-2")
     test_folder = desk(base, "test-folder")

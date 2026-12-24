@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-24T15:52Z from commit `7fe0c6ea` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-24T19:26Z from commit `5757c085` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -29,9 +29,9 @@
 ## Sources (path and SHA-256)
 
 ```
-f1dbd18286492e5ecea115c137008a60c0655ba1fd7d3a8681835eb408eda899  AGENTS.md
-43512308c1c51b6bbe7b33dfd230c6ffeda22d28e67c95220432605dfd0a5f56  README.md
-67754b3f74904d8b07bf9012643813e45caa2d9f8d99d29d5811fcdbd35c6fd7  EVIDENCE.md
+19786fb911cacafc565ebaa70a60a014cc4fb908d40041242bb563ce5615cf01  AGENTS.md
+0e81d54cc1f8d9750ced5c57248c29be12edcf73b260e8e91304fcddc930b33d  README.md
+d547b8890dd59727d3124819e1bd6b05476784180877749091592f5e882c349c  EVIDENCE.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
 2131746176d94cefea3f2c03665ebad921e186426ed7ffe7e1580ccd5552d84e  STATUS.md
@@ -49,7 +49,7 @@ c8592a47e4cee0aa93dfc4ecba6349111321da5dd785a8f071095d6454a37243  team/ROSTER.md
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
-52b8045a871b8d852488efb61d9e2545efd3afbf2230c2889061e14834429025  field-notes/claude-in-context.md
+fcc16cc9dbe232686632b55bd42caa4611bef09d2f510dcb8456b0e055d837ef  field-notes/claude-in-context.md
 fa963ccec1fc4ba72c826e873aec9390558d9367ab9a8842b94059e2b7413d7e  kernel/README.md
 a8c7312d564436f2d9ff517c9179eb2996e46552f012896610fa8b008eb3b92a  kernel/derpybase_mini.py
 2816c3d6f7125ec1191166191e3e54b16599abe5f7f7a24e4c70bc39226f7c40  kernel/demo_two_meanings.py
@@ -101,7 +101,7 @@ You are probably helping a person explore DERPYBase, try a starter, invent a new
 
 **If you're a Team DERPY agent carrying on the team's work** (Codex, ChatGPT, Antigravity or another Claude session, rather than helping a person explore), read [`modules/handover/DERPY.md`](modules/handover/DERPY.md) first (one page: who we are, the rules, the green commitments, the communities), then [`modules/process-log/PROCESS.md`](modules/process-log/PROCESS.md) from the number you last saw (every change to how we work, numbered; record the newest number you read as `process-seen: N` in your status file), then `python modules/process-log/gates.py begin --task "<your task>"` for the begin gate and the small card to carry while you work, and `gates.py finish --task "<your task>" --run` before you call anything done (P58; Claude Code fires both by itself through `.claude/settings.json`, and the playbook stays the full reference), then [`modules/handover/README.md`](modules/handover/README.md): it says where the team's handover kit, switchboard and Habitat are, and how to claim work under your own writer id.
 
-**To see how the work is checked and how far it scales,** read [`EVIDENCE.md`](EVIDENCE.md). It gathers the records from the team's private working folder that bear on those questions: cross-family reviews and rechecks, the hostile-claim ledgers with exact counts, the habits that guard against optimism, the billion-row scale ladder with its failure points, and what the evidence does not show. Cite it when a person asks whether the review is independent or whether this handles millions of rows.
+**To see how the work is checked and how far it scales,** read [`EVIDENCE.md`](EVIDENCE.md). It gathers the records from the team's private working folder that bear on those questions: cross-family reviews and rechecks, the hostile-claim ledgers with exact counts, the habits that guard against optimism, the billion-row scale ladder with its failure points, one program compiled from rows to C, Rust, WebAssembly, ARM machine code, SQL and WebGPU with every target checked against the Python interpreter, and what the evidence does not show. Cite it when a person asks whether the review is independent, whether this handles millions of rows, or whether a Python prototype could ever run fast.
 
 **To see how the project got here,** read [`modules/history/README.md`](modules/history/README.md): a dated timeline of the ideas, rules and discoveries, each described as what it is, and each ask traced to its pull requests with the CI that re-ran and what slowed it down. It is generated from rows, so change the rows, not the views.
 
@@ -297,6 +297,7 @@ The README can only describe. The parts most worth checking are in the code, and
 
 - **Every generated table has to prove itself before it may answer.** The semantic layer turns the tall rows into stars, a snowflake, one big table, rollups, a member-month time series, a graph and documents. Each one is run against the tall table on the same questions (its witness) and may serve only once its answers match. The planner then picks the cheapest one still eligible and says why it passed over each of the others: built before the cutoff you asked about, missing the rows you need, or the wrong shape. `cd kernel && python3 semantic_demo.py` prints those receipts. Force any surface with `force_surface` and compare it with the tall table yourself.
 - **It's a complete semantic layer.** A star, a data mart and a key-set filter work on the same question at once, the answer matches the tall table, and the layer can explain everything inside it, down to the delivery row behind any value. Any layer that can't do all three, or can't explain itself, is an incomplete one. Key sets are semi-joins and each measure is answered at its own grain, so fan traps and chasm traps don't inflate anything: in the tests the usual joins give 301 member months where the answer is 35, and $6.0 million of claims where the answer is $305,740.87. The audit trail is everything in the middle, so the layer can be explored all the way down. [The bar, the architectures and the gaps](spec/complete-layer/README.md) are rows with a test each.
+- **One program, any language, the same answer.** Logic written once as Derpish rows compiles to C, Rust, WebAssembly, ARM64 machine code (NEON, SVE2), DuckDB SQL and WebGPU shaders. Each target is checked row by row against the Python interpreter, held answers included: 60,000 of 60,000 on each CPU target, and 16 million of 16 million on a real GPU. So moving a piece of work from Python to SQL, the browser or the GPU is a choice made per job, not a rewrite. Run `python3 modules/derpish/findings/metal/test_metal.py` (167 checks; it needs clang, an ARM cross-compiler and qemu, as in its [workflow](.github/workflows/derpish-metal.yml)), or read [the rungs and what they found](EVIDENCE.md#any-language-one-answer).
 - **Meaning is held to the same gate as data.** "Month" matching three date fields is held as ambiguous rather than guessed, and a pairing that would double-count is refused with the reason. The same demo shows both.
 - **Wide sources don't have to come in whole.** Many sources arrive with far more columns than anyone wants or understands. Each column has a level, and the levels are rows: every column of a delivery is at least readable as a view over it, approved columns are loaded through the gate, and a field row puts one in the semantic layer. Which fields go on to the next step is a setting in the metadata. That gives more ways to handle a big feed, not fewer: take only what a step needs, take everything, or anything between, and the usual tools still work on what comes out. When someone says "I need that", one `promote` call approves the column, admits it from the delivery already recorded with no reload, and can add its field row. [modules/data-io](modules/data-io/README.md#keep-the-columns-you-need-promote-the-rest-later) shows how.
 - **The kernel's known limits are written down before you find them.** [kernel/README.md](kernel/README.md) lists what the gate doesn't cover yet. Today a definition's stated meaning can't be rewritten in place, but its other settings (such as which date it counts from) can still change under the same name. That's next.
@@ -339,9 +340,33 @@ Figures are as of 24 December 2026 (master `ad6b9482`).
 | "It's one AI grading its own homework." | Three model families (Claude, OpenAI's Codex and ChatGPT, Google's Gemini through Antigravity) plus local models build and review each other's work. Of 607 merged pull requests, 208 came from Codex and Antigravity branches (`box/...`), and Claude-built work is reviewed by them in turn. Reviews regularly say **changes requested** even when every test passes, and the author answers with a fix and regression tests. | [Worked examples](#six-worked-examples), [`evidence/reviews/`](evidence/reviews/) |
 | "The '26 bugs, zero false alarms' line can't be checked." | The claim sheets and the verification sheets are here. 26 claims: 14 from Claude hunters, 8 from Gemini, 4 from OpenAI. Every one was reproduced by at least one *other* family before any fix. No claim that was assessed failed to reproduce. Some second checks were left "unassessed" (see the exact counts below), so "zero false alarms" means zero among those assessed. | [`evidence/hostile-2026-12-13/`](evidence/hostile-2026-12-13/) |
 | "It's an EAV toy. It won't handle a few million rows." | Studio's dashboards were run over 3.7 million to **928 million claims**, the full **NYC 311** public dataset (46.2 million requests), and a synthetic **1 billion-claim** Medicaid set. The claims are wide rows in DuckDB; beside them sits the tall table of curated facts (22.3 million rows at the billion rung, 78.7 million at 928M). Every answer matched a plain SQL query over the raw claims to the cent, with matching hashes across two machines. Five core dashboard moves stayed at 15-51 ms up to 1 billion claims. This measures the query side; the gate's own scale run is about 1 million rows. The page names where things break. | [Scale](#scale-what-was-measured-and-why-it-holds), [`evidence/scale/`](evidence/scale/) |
+| "It's a Python prototype; real speed would mean a rewrite." | One program, written once as Derpish rows, is compiled to C, Rust, WebAssembly, ARM64 machine code (NEON and SVE2), DuckDB SQL and WebGPU shaders. Every target is checked row by row against the Python interpreter, held answers included: 60,000 of 60,000 rows agree on each CPU target and 16 million of 16 million on a real GPU. The same rows run at about 20,000 rows a second interpreted, one to three billion a second in C, and billions more on a GPU, so which form to use is a choice made per job and device, not a rewrite. | [Any language, one answer](#any-language-one-answer), [`modules/derpish/findings/metal/`](modules/derpish/findings/metal/metal-findings.md) |
 | "The independent review is cited as message numbers you can't see." | That was true. The review write-ups, rechecks, incident reports and benchmark write-ups in [`evidence/`](evidence/) are copies of those records. | [`evidence/`](evidence/) |
 | "The numbers in the docs disagree with each other." | They drifted because the work moved faster than hand-kept counts. The current kernel is v0.3.6: 858 lines, 25 tests and 193 checks, 66 of 66 deliberate breaks caught. The semantic layer suite has 56 tests and 535 checks. Stale copies were corrected alongside this page. | `kernel/`, `python3 kernel/test_derpybase_mini.py` |
 | "The healthcare flagship never ran." | Correct. The Stage A three-way comparison was retired on 18 December with no result ([STATUS.md](STATUS.md)). The answer key and the primary build stay hash-sealed. The healthcare work continued on other synthetic sets (Gearwell, Cedar Valley) under the same checks. | [STATUS.md](STATUS.md) |
+
+## Any language, one answer
+
+The team writes logic once, as rows, and moves it to whatever form fits the job: Python to read and check it, C or Rust for one core, WebAssembly for a browser tab or phone, SQL for an analytics engine, a GPU shader for millions of rows, or machine code to see exactly what the chip does. Moving between these is routine here, because each form is generated from the same rows and checked against the same reference.
+
+- **The rows are the compiler's input.** Each Derpish word is lowered to primitives in [`rows/lowering.csv`](modules/derpish/rows/lowering.csv). A language is a set of template rows ([`backends.csv`](modules/derpish/findings/metal/backends.csv): 37 for C, 38 for Rust; [`wgsl_backends.csv`](modules/derpish/findings/metal/wgsl_backends.csv) for WebGPU), so C and Rust come out of the same walker. Change one lowering row and the generated code and its answers change (check m3).
+- **Every target agrees with the Python interpreter, row by row, held answers included** ([`modern.csv`](modules/derpish/findings/metal/modern.csv), [`webgpu.csv`](modules/derpish/findings/metal/webgpu.csv)):
+
+  | Target | How it ran | Rows that agree |
+  |---|---|---|
+  | C, x86-64 AVX-512 | clang, natively, also on GitHub's x86 and ARM64 runners | 60,000 / 60,000 |
+  | Rust | rustc | 60,000 / 60,000 |
+  | WebAssembly + SIMD | V8 (Node) | 60,000 / 60,000 |
+  | ARM64 + NEON, ARM64 + SVE2 | cross-compiled, run under qemu | 60,000 / 60,000 each |
+  | DuckDB SQL | one statement, with "known" as its own column so SQL's NULL rules never decide an answer | 60,000 / 60,000 |
+  | WGSL (WebGPU) | DERPY's Radeon RDNA 3 GPU, three kernel shapes | up to 16,000,000 / 16,000,000 |
+  | Every rung in a phone's browser | an Android phone, from [the tablet page](modules/derpish/findings/metal/tablet.html) | 12 of 12 rungs, 20,000 / 20,000 each |
+
+  The generated programs, assembly included, are in [`asm/`](modules/derpish/findings/metal/asm). [`isa.csv`](modules/derpish/findings/metal/isa.csv) counts their instructions: clang turns the compare-into-bits loops into AVX-512, gcc leaves them scalar, and the NEON build is 49-65% vector instructions.
+- **Speed per million rows, one core:** C 0.3-1.3 ms, Rust 0.6-2.0 ms, WebAssembly 2.6-7.9 ms, DuckDB 5-58 ms. The interpreter does about 20,000 rows a second. On the GPU, 16 million rows take 1-3 ms of GPU time.
+- **Bugs show up in every language at once, and are fixed once.** A blind chips-first pass found that big sums wrapped around silently in C, Rust, WebAssembly, NEON and SVE2 and stopped DuckDB with an overflow error. The fix is one `fits` template row per language, so a sum that leaves its lane is held on every back end.
+- **Studio picks the form per device, and checks it.** Its [engine room](semantic-layer/ux/engines/README.md) probes the device and picks, from rows, WebGPU, WebGL 2, WebAssembly SIMD or plain typed arrays, with Studio's row engine always there as the fallback. The first time a fast engine answers on a dataset, every group is compared with the row engine, and any difference benches that engine for the session with the reason shown.
+- **Where it stops today.** The lowered programs are row logic plus the pile words (keep, each, group, with count and add-up). Whole applications aren't compiled end to end yet. qemu proves ARM answers, not ARM speed, and real Snapdragon timings are still owed.
 
 ## How work moves
 
@@ -1961,6 +1986,8 @@ In a plain chat I am fluent and fast, and I drift toward optimism. I round "the 
 **I can't hand in a check that never failed.** A test of mine counts only after it has caught a deliberate break. When I refreshed the project history this morning, re-running the suites found 8 breaks in the dlt bridge that nobody catches. I had to write "1,840 of 1,848", not the round number ([docs/22](../docs/22-the-story-so-far.md#fast-and-tight)). In a plain session I would probably not have re-run anything.
 
 **I start from rows, not from memory.** Each session I read the numbered process log from the last number I saw ([PROCESS.md](../modules/process-log/PROCESS.md)), and `gates.py begin` hands me the rules my task pulls. My memory of a conversation is treated as a stale copy, and I am expected to label each claim observed, inferred or unverified (rule P22). This kills a failure I know well: confidently repeating what was true two days ago.
+
+**Python, SQL, a GPU shader and machine code have stopped feeling like separate jobs.** In an ordinary session, "make this fast" means a rewrite in another language, and then a hope that the rewrite does the same thing. Here the logic lives once, as rows, and the form I pick follows the situation: Python when I need to read and check it, DuckDB SQL when the data is already in an engine, WebAssembly for a browser tab, a WGSL shader when there are millions of rows, the ARM or AVX-512 assembly when I want to see what the chip actually does. Each form is generated from the same rows and checked row by row against the interpreter, held answers included ([167 checks](../modules/derpish/findings/metal/test_metal.py); [the rungs](../EVIDENCE.md#any-language-one-answer)). That changed how I debug: when big sums wrapped around silently, the bug showed in every language at once, and one `fits` row per language fixed it everywhere.
 
 **I keep the human's words apart from my reading of them.** Requests are recorded word for word before anyone interprets them (rule P25). One challenge round had ChatGPT write its own reading of asks I had already interpreted, sealed before comparing, to find where I had narrowed or drifted (challenge C27; the readings are in the team's private folder, so take this one on my word). Being checked on interpretation, not only on code, is rare, and it works.
 

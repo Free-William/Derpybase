@@ -52,7 +52,7 @@ TYPES = ("text", "integer", "decimal", "date", "code", "name")
 SEED_TERM_ATTRS = ("meaning", "type", "unit", "allowed", "blank_meaning", "owner", "grain", "period_anchor")
 SEED_HASH = hashlib.sha256(json.dumps(SEED_TERM_ATTRS).encode()).hexdigest()
 DEFAULT_POLICY = {"name": "default-casual-v1", "auto_approve": ("observed", "supplied")}
-STORE_VERSION = 2   # PRAGMA user_version of a file store with this schema (v1 stores are upgraded in place)
+STORE_VERSION = 3   # PRAGMA user_version of a file store with this schema (v1/v2 stores are upgraded in place)
 BUSY_MS = 10000     # how long a writer waits for another process's unit to finish before giving up
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
 INT_RE = re.compile(r"-?[0-9]+", re.ASCII)                            # one optional minus, ASCII digits only
@@ -122,6 +122,9 @@ CREATE VIEW relationships AS
 INDEXES = """
 CREATE INDEX IF NOT EXISTS store_key ON store (entity, attr, valid_from) WHERE superseded_at IS NULL;
 CREATE INDEX IF NOT EXISTS store_learned ON store (learned_at);
+CREATE INDEX IF NOT EXISTS store_superseded ON store (superseded_at) WHERE superseded_at IS NOT NULL;
+CREATE INDEX IF NOT EXISTS decisions_decided ON decisions (decided_at);
+CREATE INDEX IF NOT EXISTS batches_learned ON admitted_batches (learned_at);
 CREATE INDEX IF NOT EXISTS holds_open ON holds (released_by, carried_to, code);
 CREATE INDEX IF NOT EXISTS outcomes_ref ON outcomes (batch_id, ref);
 """
@@ -149,7 +152,7 @@ def connect(path=":memory:"):
     if version == STORE_VERSION:
         conn.execute("COMMIT")
         return conn
-    if version == 1:   # a v1 store: same tables; new views and indexes, all or nothing
+    if version in (1, 2):   # a v1/v2 store: same tables; refresh views and indexes, all or nothing
         try:
             for v in reversed(VIEWS):
                 conn.execute("DROP VIEW IF EXISTS %s" % v)
@@ -301,8 +304,8 @@ def _empty_span(vf, vt):
 def _latest_time(conn):
     """The latest recorded time anywhere in the store: admissions, approvals, supersessions and decisions."""
     return conn.execute("SELECT MAX(t) FROM (SELECT MAX(learned_at) AS t FROM store UNION ALL SELECT MAX(superseded_at)"
-                        " FROM store UNION ALL SELECT MAX(decided_at) FROM decisions UNION ALL SELECT MAX(learned_at)"
-                        " FROM admitted_batches)").fetchone()[0]
+                        " FROM store WHERE superseded_at IS NOT NULL UNION ALL SELECT MAX(decided_at) FROM decisions"
+                        " UNION ALL SELECT MAX(learned_at) FROM admitted_batches)").fetchone()[0]
 
 
 def _real_time(at):

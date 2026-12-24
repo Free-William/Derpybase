@@ -13,6 +13,8 @@ import derpish as dl
 
 BI_SCOPE = "business/reporting"
 INEXACT_REASON = "exact share cannot be kept without rounding in SQL"
+UNVERIFIED_REASON = "exact share cannot be verified in SQL"
+TIMES_OVERFLOW_REASON = "times outside 64-bit integer range"
 
 
 def _exec_standalone(T, program, scope):
@@ -347,13 +349,13 @@ class TestB35BiOutOfSQL(unittest.TestCase):
         self.assertIsNone(div_sql[0][1])
         self.assertEqual(div_sql[1], (35, None))
 
-        # 5. Chained out of (5 steps) stays linear (~6 KB/step) and exact
+        # 5. Chained out of (5 steps) stays linear (~8.6 KB/step) and exact
         chain_sql = cp.to_sql(T, "chain 5", sc, "src")
-        self.assertLess(len(chain_sql), 35000, len(chain_sql))
+        self.assertLess(len(chain_sql), 50000, len(chain_sql))
         self.assertEqual(_run_sql(T, "chain 5", sc, ["a"], [{"a": 32}, {"a": 1}]), [(1, None), (0.03125, None)])
 
     def test_out_of_exact_integer_and_real_matrix(self):
-        """Exhaustive SQL exactness matrix: zero inexact values, zero overflows, exact parity on all dyadic integer pairs."""
+        """Exhaustive SQL exactness matrix: zero inexact values, zero overflows, exact parity on int64 and normal binary64 pairs."""
         T = dl.Language()
         sc = "tables"
         T.programs[("s", sc)] = dict(program="s", scope=sc, takes="row", gives="answer", says="s", about="s", source="B35")
@@ -362,16 +364,52 @@ class TestB35BiOutOfSQL(unittest.TestCase):
             dict(program="s", scope=sc, step="2", name="b", word="field", args='row|"b"'),
             dict(program="s", scope=sc, step="3", name="answer", word="out of", args="a|b"),
         ]
+        # Explicit positive assertions for exact REAL cancellation and >2^53 power-of-two denominators (PR 1076 review).
+        exact_real_cases = [
+            (0.75, 1.5, Fraction(1, 2)),
+            (1.5, 3, Fraction(1, 2)),
+            (1, float(2**54), Fraction(1, 2**54)),
+            (1, 2**54, Fraction(1, 2**54)),
+            (1, 2, Fraction(1, 2)),
+            (1.5, 0.5, Fraction(3, 1)),
+            (0.75, -0.25, Fraction(-3, 1)),
+            (3 * (2**53 + 1), 3.0, Fraction(2**53 + 1, 1)),
+            (2.0**-1000, 2.0**-500, Fraction(1, 2**500)),
+            (2.0**1000, 2.0**500, Fraction(2**500, 1)),
+        ]
+        real_sql = _run_sql(T, "s", sc, ["a", "b"], [{"a": a, "b": b} for a, b, _ in exact_real_cases])
+        for (a, b, want), (got, rsn) in zip(exact_real_cases, real_sql):
+            py_val = _run_py_engines(T, "s", sc, "row", {"a": a, "b": b})
+            self.assertEqual(py_val, want, (a, b, py_val))
+            self.assertIsNone(rsn, (a, b, rsn))
+            self.assertIsNotNone(got, (a, b))
+            self.assertEqual(Fraction(got), want, (a, b, got, want))
+
+        # Conservative unverified subset vs proven rounding/overflow distinction.
+        distinction_cases = [
+            (2**53 + 1, 0.5, UNVERIFIED_REASON),          # >53-bit integer + non-integer REAL
+            (2.0**-1022, 2.0, UNVERIFIED_REASON),         # subnormal exact quotient (2^-1023)
+            (1, 3, INEXACT_REASON),                       # proven non-dyadic integer share
+            (0.1, 0.3, INEXACT_REASON),                   # proven inexact normal binary64 share
+            (1e308, 0.5, INEXACT_REASON),                 # proven binary64 overflow
+            (1e-308, 1e308, INEXACT_REASON),              # proven underflow to zero
+        ]
+        dist_sql = _run_sql(T, "s", sc, ["a", "b"], [{"a": a, "b": b} for a, b, _ in distinction_cases])
+        for (a, b, want_rsn), (got, rsn) in zip(distinction_cases, dist_sql):
+            self.assertIsNone(got, (a, b, got))
+            self.assertEqual(rsn, want_rsn, (a, b, rsn))
+
         vals = [
             0, 1, -1, 2, -2, 3, -3, 4, 6, 9, 15,
             2**53 - 1, 2**53, 2**53 + 1, 2**54 - 1, 2**62, 2**63 - 1, -2**63,
             3 * (2**55 + 1), 2 * (2**55 + 1),
-            0.0, 1.0, -1.0, 0.5, -0.5, 1.5, 35.0, 0.3, 1e-308, 1e308,
+            0.0, 1.0, -1.0, 0.5, -0.5, 0.75, 1.5, 35.0, float(2**54), 0.3, 1e-308, 1e308,
             float("inf"), float("-inf"), None, "abc", b"1",
         ]
         rows = [{"a": a, "b": b} for a in vals for b in vals]
         sql_out = _run_sql(T, "s", sc, ["a", "b"], rows)
         self.assertEqual(len(sql_out), len(rows))
+        min_normal = 2.2250738585072014e-308
         for row, (got, rsn) in zip(rows, sql_out):
             a, b = row["a"], row["b"]
             if a is None or b is None:
@@ -389,13 +427,118 @@ class TestB35BiOutOfSQL(unittest.TestCase):
                     self.assertIsNone(rsn)
                     self.assertEqual(Fraction(got), want, (a, b, got, want))
                 else:
-                    self.assertEqual(rsn, INEXACT_REASON, (a, b, rsn))
+                    self.assertIn(rsn, (INEXACT_REASON, UNVERIFIED_REASON), (a, b, rsn))
                     if isinstance(a, int) and isinstance(b, int):
+                        self.assertEqual(rsn, INEXACT_REASON, (a, b, rsn))
                         q_den = want.denominator
                         p_num = abs(want.numerator)
                         is_exact_int = q_den == 1 and (-2**63 <= want.numerator <= 2**63)
                         is_exact_dyadic = q_den > 1 and (q_den & (q_den - 1)) == 0 and p_num < 2**53
                         self.assertFalse(is_exact_int or is_exact_dyadic, (a, b, want))
+                    elif rsn == INEXACT_REASON:
+                        # Any pair rejected with INEXACT_REASON must NOT be an exact int64 or normal binary64.
+                        try:
+                            fv = float(want)
+                        except OverflowError:
+                            fv = float("inf")
+                        is_exact_int = want.denominator == 1 and (-2**63 <= want.numerator <= 2**63 - 1)
+                        is_exact_norm = math.isfinite(fv) and abs(fv) >= min_normal and Fraction(fv) == want
+                        self.assertFalse(is_exact_int or is_exact_norm, (a, b, want))
+
+    def test_weighted_product_overflow_preserves_diagnostics(self):
+        """BI pooled mean and site pooled means preserve overflow diagnostics instead of silent (None, None)."""
+        T = dl.Language(packs=["bi"])
+        for m in (2**62 - 1, 2**62, -(2**62), 2**62 + 1):
+            pile = [{"mean": m, "n": 2}]
+            rows = [{"site": "A", "mean": m, "n": 2}, {"site": "B", "mean": 7, "n": 1}]
+            py_pooled = _run_py_engines(T, "pooled mean", BI_SCOPE, "pile", pile)
+            sql_pooled = _run_sql(T, "pooled mean", BI_SCOPE, ["mean", "n"], pile)
+            sql_sites = _run_sql(T, "site pooled means", BI_SCOPE, ["site", "mean", "n"], rows)
+            if m == 2**62 - 1:
+                self.assertEqual(py_pooled, Fraction(m, 1))
+                self.assertEqual(sql_pooled, [(m, None)])
+                self.assertEqual(sql_sites, [("A", None, m, None), ("B", None, 7, None)])
+            else:
+                self.assertEqual(py_pooled, Fraction(m, 1))
+                self.assertEqual(sql_pooled, [(None, TIMES_OVERFLOW_REASON)], m)
+                self.assertEqual(sql_sites, [("A", None, None, TIMES_OVERFLOW_REASON), ("B", None, 7, None)], m)
+        # Prior field validation hold note still wins over times overflow.
+        blank_pile = [{"mean": None, "n": 2}]
+        self.assertEqual(_run_sql(T, "pooled mean", BI_SCOPE, ["mean", "n"], blank_pile), [(None, "mean is blank")])
+
+    def test_out_of_arithmetic_composition_refuses_sql(self):
+        """Exact shares from out of refuse SQL compilation when composed with lossy SQL arithmetic (PR 1076 review)."""
+        T = dl.Language()
+        sc = "tables"
+
+        def add_prog(name, takes, steps):
+            T.programs[(name, sc)] = dict(program=name, scope=sc, takes=takes, gives=steps[-1][0], says=name, about=name, source="B35")
+            T.steps[(name, sc)] = [
+                dict(program=name, scope=sc, step=str(i), name=n, word=w, args=a)
+                for i, (n, w, a) in enumerate(steps, 1)
+            ]
+
+        # Direct codex-derpy reproducer: 2^53 + (-1 out of 2) >= 2^53 is False in Python and refused in SQL.
+        add_prog("cut_plus", "row", [
+            ("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'), ("c", "field", 'row|"c"'),
+            ("r", "out of", "a|b"), ("s", "plus", "r|c"), ("ok", "at least", "s|c"),
+        ])
+        self.assertIs(_run_py_engines(T, "cut_plus", sc, "row", {"a": -1, "b": 2, "c": 2**53}), False)
+        with self.assertRaises(cp.NoSQL):
+            cp.to_sql(T, "cut_plus", sc, "src")
+
+        # All lossy arithmetic consumers (both operand positions) refuse SQL compilation.
+        for op in ("plus", "minus", "times", "divided by"):
+            for tag, expr in (("lhs", "r|c"), ("rhs", "c|r")):
+                pname = f"comp_{op}_{tag}"
+                add_prog(pname, "row", [
+                    ("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'), ("c", "field", 'row|"c"'),
+                    ("r", "out of", "a|b"), ("s", op, expr),
+                ])
+                with self.assertRaises(cp.NoSQL, msg=pname):
+                    cp.to_sql(T, pname, sc, "src")
+
+        # Propagation through either, held when, smaller of, subprograms, and table-level each/add up/first of/group.
+        add_prog("share_row", "row", [
+            ("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'), ("r", "out of", "a|b"),
+        ])
+        add_prog("via_either", "row", [
+            ("r", "share_row", "row"), ("c", "field", 'row|"c"'),
+            ("g", "either", "1|r|0"), ("s", "plus", "g|c"),
+        ])
+        add_prog("via_held_when", "row", [
+            ("r", "share_row", "row"), ("c", "field", 'row|"c"'),
+            ("g", "held when", '0|r|"nope"'), ("s", "minus", "c|g"),
+        ])
+        add_prog("via_smaller", "row", [
+            ("r", "share_row", "row"), ("c", "field", 'row|"c"'),
+            ("g", "smaller of", "r|c"), ("s", "times", "g|c"),
+        ])
+        add_prog("tbl_add_up", "rows", [
+            ("rs", "each", "rows|share_row"), ("total", "add up", "rs"),
+        ])
+        add_prog("tbl_first_plus", "rows", [
+            ("rs", "each", "rows|share_row"), ("top", "first of", "rs"), ("s", "plus", "top|1"),
+        ])
+        add_prog("tbl_group_keys_add_up", "rows", [
+            ("g", "group", "rows|share_row"), ("ks", "keys of", "g"), ("s", "add up", "ks"),
+        ])
+        for pname in ("via_either", "via_held_when", "via_smaller", "tbl_add_up", "tbl_first_plus", "tbl_group_keys_add_up"):
+            with self.assertRaises(cp.NoSQL, msg=pname):
+                cp.to_sql(T, pname, sc, "src")
+
+        # Table-level composition on BI pooled mean also refuses SQL compilation.
+        Tbi = dl.Language(packs=["bi"])
+        Tbi.programs[("pooled plus", BI_SCOPE)] = dict(
+            program="pooled plus", scope=BI_SCOPE, takes="pile", gives="s",
+            says="pooled plus", about="test", source="B35",
+        )
+        Tbi.steps[("pooled plus", BI_SCOPE)] = [
+            dict(program="pooled plus", scope=BI_SCOPE, step="1", name="m", word="pooled mean", args="pile"),
+            dict(program="pooled plus", scope=BI_SCOPE, step="2", name="s", word="plus", args="m|1"),
+        ]
+        with self.assertRaises(cp.NoSQL):
+            cp.to_sql(Tbi, "pooled plus", BI_SCOPE, "src")
 
 
 if __name__ == "__main__":

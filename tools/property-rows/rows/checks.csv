@@ -1,0 +1,8 @@
+id,says,why
+PR1,Every row CSV in tools/property-rows/rows has its exact header unique non-empty ids valid UTF-8 and LF line endings,A malformed or duplicated row silently drops a bug-class check
+PR2,Every properties.csv row references a valid class_id runner_kind valid JSON spec_json and existing target_module,Dangling or unparseable property rows fail to execute when regressions land
+PR3,Every findings.csv row references valid class_id and property_id and every closed finding links to a real non-stale mutant row,Findings without a live property and planted mutant decay back into prose memory (T40/G21)
+PR4,Every active bug class in classes.csv has at least one executable row in properties.csv,A catalogued bug class with zero executable checks gives false confidence
+PR5,Every properties.csv row naming mutant_dir and mutant_pattern matches at least one live non-stale row in that folder's mutants.csv,Stale mutants silently stop proving that tests fail before a fix
+PR6,Every lifecycle_permission_pair property defines both a lifecycle teardown probe and a denied-permission probe (G17),Half a harness recreates the exact PR 1023 split where one machine missed polling leaks and the other missed clipboard denial
+PR7,All property rows pass under properties.py run with zero silent skips,A skipped property cannot catch a regression

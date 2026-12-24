@@ -1,0 +1,8 @@
+id,date,pr_or_ref,finder_family,fixer_family,class_id,property_id,mutant_dir,mutant_why,status,summary
+F01,2026-12-24,PR1080,codex,antigravity,BC01,P01,tools/property-rows,permutation_invariant stops checking order invariance,closed,Mixed-type direct-map and group keys now sort explicitly independent of dict insertion order
+F02,2026-12-24,PR1053,codex,antigravity,BC02,P04,tools/review-prepass,duplicate CSV primary keys not caught,closed,CSV integrity check blocks duplicate column headers and duplicate primary keys on touched tables
+F03,2026-12-24,PR1053,codex,antigravity,BC04,P06,tools/review-prepass,diff bytes split on lone CR instead of LF only,closed,Unified diff hunk parser splits on LF only and respects hunk line counts against +++ body lines
+F04,2026-12-24,PR1053,codex,antigravity,BC08,P13,tools/review-prepass,Git C-quoted filename headers not unquoted,closed,C-quoted Unicode and escaped git diff paths decode to exact UTF-8 repo paths
+F05,2026-12-23,PR1023,codex,antigravity,BC06,P10,tools/property-rows,lifecycle_permission_pair skips permission half,closed,Combined lifecycle-teardown and permission-denial harness closes G17 split between boxes
+F06,2026-12-23,B35-signed-padded,antigravity,antigravity,BC07,P11,modules/data-io,B35 signed padded codes,closed,Type inference preserves signed leading-zero and non-ASCII digits as text instead of coercing
+F07,2026-12-21,C43-door,antigravity,claude,BC05,P09,modules/door,missing container silently runs anyway,closed,Door rights routing refuses never verbs hands off pilot verbs and blocks host fallback when container isolation is absent

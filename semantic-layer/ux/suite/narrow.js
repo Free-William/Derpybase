@@ -170,12 +170,23 @@
     } else {
       narrowFields = members.map(function (m) { return m.filt && m.filt[0]; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
     }
-    /* Step 2 check: re-running filter against full dataset must return the exact saved keys; otherwise bind exact rid snapshot */
+    /* the view's own filters are part of the narrowing: a mark picked under "grade = 9" is 79 students, not the 320 its
+       one value would reopen as once the grade filter is cleared (Codex BEAST, post-merge finding on PR 994) */
+    var ctx = (st.filters || []).filter(function (f) { return f && f[0] !== 'rid' && f[0] !== 'grp'; });
+    var ctxText = ctx.map(function (f) {
+      if (f[0] === 'in' || f[0] === 'nin') return f[1] + (f[0] === 'nin' ? ' not in (' : ' in (') + (f[2] || []).map(function (v) { return JSON.stringify(v); }).join(', ') + ')';
+      return JSON.stringify(f);
+    });
+    ctx.forEach(function (f) { if (f[1] && narrowFields.indexOf(f[1]) < 0) narrowFields.push(f[1]); });
+    ctx.forEach(function (f) { if (f[0] === 'in' && (f[2] || []).length === 1 && fixedFields.indexOf(f[1]) < 0) fixedFields.push(f[1]); });
+    /* Step 2 check: re-running filter against full dataset must return the exact saved keys; otherwise bind exact rid snapshot
+       (Antigravity, narrow-next-ghost); either way the view filters are spelled into the expression */
     var predExact = predFilter && sameIndices(seen, predicateIndices(all, predFilter));
     var filter = predExact ? predFilter : ['rid', '', seen.slice()];
     var expr = predExact
       ? predExpr
       : (predExpr ? (predExpr + ' · snapshot (' + seen.length + ' rows)') : ('keys(' + seen.length + ' rows)'));
+    if (ctxText.length) expr = expr + ' and ' + ctxText.join(' and ');
     var hasW = hasCountRows(ds);
     var keyCount = rows.reduce(function (s, r) { return s + weightOf(r, hasW); }, 0);
     var allKeys = all.reduce(function (s, r) { return s + weightOf(r, hasW); }, 0);
@@ -185,7 +196,7 @@
     return {
       ds: ds, kind: kk, expr: expr, filter: filter, keys: seen, rows: rows,
       key_count: keyCount, all_keys: allKeys, row_count: rows.length,
-      narrow_fields: narrowFields, fixed_fields: fixedFields, default_label: defLabel
+      narrow_fields: narrowFields, fixed_fields: fixedFields, default_label: defLabel, view_filters: ctx
     };
   }
 
@@ -1246,6 +1257,7 @@
       row_count: sel.row_count,
       narrow_fields: sel.narrow_fields,
       fixed_fields: sel.fixed_fields,
+      view_filters: sel.view_filters,
       origin: 'narrowing',
       made_by: who,
       made_at: new Date().toISOString(),

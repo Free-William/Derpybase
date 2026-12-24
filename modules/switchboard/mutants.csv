@@ -94,3 +94,8 @@ switchboard.py,"    if cur and len(cur) > 3 and cur[3] == ""rejoined"" and cur[0
 switchboard.py,"        if s and (s[0] > best[0] or (len(s) > 3 and s[3] == ""rejoined"")):",        if s and s[0] > best[0]:,fork healing: after a rejoin the cursor leads
 switchboard.py,"                fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)","                fd = os.open(self.path, os.O_CREAT | os.O_WRONLY)",fork healing: one writer at a time
 switchboard.py,                    if time.time() - os.path.getmtime(self.path) > self.stale:,                    if False:,fork healing: a dead holder's lock is taken over
+switchboard.py,if os.path.exists(final):,if attempt == 0 and os.path.exists(final):,upload retry: ignore a final arriving between retries
+switchboard.py,"prefix="".tmp-""","prefix=""tmp-""",upload retry: expose a remnant to folder readers
+switchboard.py,if os.path.getsize(tmp) != len(data):,if not os.path.getsize(tmp):,upload retry: allow a partial or oversized stage
+switchboard.py,pass  # a locked remnant stays hidden from readers,raise,upload retry: propagate a cleanup lock
+switchboard.py,time.sleep(0.1 * (attempt + 1)),pass,upload retry: skip backoff

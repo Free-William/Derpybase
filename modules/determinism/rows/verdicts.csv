@@ -1,0 +1,4 @@
+verdict,rank,meaning,why
+rows,0,Rows plus deterministic code (or a Derpish program) do the whole job; no model in the loop.,"Same input, same output, visible from the database, nothing to judge twice."
+core,1,"A deterministic core does most of the job; a model works only at an edge we can name (loose wording in, a gloss out, a taste call).","Keeps the model where open language or taste really is the work, and makes every model output pass a deterministic check."
+ai,2,"Stays AI, because the variety, judgment or voice is the point; deterministic guardrails only (seals, scoring, checklists).","Blind rounds, voices and taste would lose what they are for if made deterministic."

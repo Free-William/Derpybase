@@ -364,6 +364,29 @@ async function run() {
   ok(ridFlowSetup.filterKind === 'rid' && ridFlowSetup.sigs >= 2 && ridFlowCount >= 1,
     'Take B flow lines still pin to marks for rid snapshot flags (' + ridFlowCount + ' flow lines on ' + ridFlowSetup.sigs + ' objectives)');
 
+  // 6b. A flag saved under a view filter keeps the filtered keys after the filter is cleared (Codex BEAST, post-merge
+  //     finding on PR 994: a 79-student flag reopened as 320)
+  await p.goto(BASE + '/suite.html?ds=gb-students&viz=bar&enc=x=short_name;y=rows&look=desk&take=A');
+  await p.waitForSelector('#view .mk');
+  await p.waitForTimeout(150);
+  const viewScoped = await p.evaluate(() => {
+    const st = SUITE_APP.st, S = window.SUITE;
+    const grades = Array.from(new Set(S.D['gb-students'].map(r => r.grade_level))).sort();
+    st.filters.push(['in', 'grade_level', [grades[0]]]);
+    SUITE_APP.paint();
+    const gbhs = Array.from(document.querySelectorAll('#view .mk')).find(n => n.__info && n.__info.filt && n.__info.filt[1] === 'GBHS')
+      || Array.from(document.querySelectorAll('#view .mk')).find(n => n.__info && n.__info.filt);
+    const want = S.D['gb-students'].filter(r => r.grade_level === grades[0] && r[gbhs.__info.filt[0]] === gbhs.__info.filt[1]).length;
+    const sel = SUITE_NARROW.saveFromMark(gbhs.__info, 'Scoped by grade');
+    const saved = SUITE_NARROW.flags('gb-students').filter(f => f.label === 'Scoped by grade')[0];
+    st.filters.length = 0; SUITE_APP.paint();
+    SUITE_NARROW.reopen(saved.flag); SUITE_NARROW.openLayer();
+    const rows = S.D['gb-students'].length ? (window.SUITE_FILTERS ? SUITE_FILTERS.apply(S.D['gb-students'], st.filters).length : -1) : -1;
+    return { nkeys: saved.keys.length, markRows: (gbhs.__info.rows||[]).length, want, key_count: saved.key_count, after: rows, expr: saved.expr, view_filters: (saved.view_filters || []).length };
+  });
+  ok(viewScoped.want > 0 && viewScoped.nkeys === viewScoped.want && viewScoped.after === viewScoped.want && /grade_level in/.test(viewScoped.expr) && viewScoped.view_filters === 1,
+    'flag saved under a grade filter reopens as the same ' + viewScoped.want + ' rows after the filter is cleared (' + JSON.stringify(viewScoped) + ')');
+
   // 7. Reduced motion check (both Take A and Take B disable animations)
   const ctxCalm = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const pCalm = await ctxCalm.newPage();

@@ -107,10 +107,15 @@ def main():
             wrong = v['moves'][c['move']]['wrong_runs']
             if wrong:
                 raise SystemExit(f'{cap.name}: {wrong} runs disagreed; score it against the regenerated reference')
-            # The rung was deleted after measuring; every run matched its DuckDB answer there (ladder.jsonl).
+            # The rung was deleted after measuring; verify against the recorded canonical reference digest when present.
             answer = c['runs'][0]['answer']
+            canonical = json.dumps(answer, sort_keys=True, separators=(',', ':')).encode()
+            full_sha = hashlib.sha256(canonical).hexdigest()
+            ref_sha = v['moves'][c['move']].get('ref_sha256')
+            if ref_sha and full_sha != ref_sha:
+                raise SystemExit(f'{cap.name}: answer sha256 {full_sha} != recorded reference {ref_sha}')
             row = score(c, answer)
-            digest = hashlib.sha256(json.dumps(answer, separators=(',', ':')).encode()).hexdigest()[:16]
+            digest = full_sha[:16]
             row[-1] += (f' ladder rung, agree checked on the rung against bi_reference.py output (ladder.jsonl);'
                         f' answer_sha256_16={digest} unusable={v["unusable"]}')
             if c['engine'].startswith('studio'):
@@ -134,7 +139,11 @@ def main():
             if c.get('errors') or len(c['runs']) != 5:
                 continue
             row = score(c, c['expected'])   # expected: DuckDB, computed by load_drive.py apart from the page
-            extra = f' {c["load"]}={c["size"]} engine_note=' + ('each sheet runs its own query' if c['load'] == 'sheets' else 'GPU points, no sampling')
+            if c['load'] == 'sheets':
+                engine_note = 'shared identical queries' if '-shared' in str(c['scale']) else 'each sheet runs its own query'
+            else:
+                engine_note = 'GPU points, no sampling'
+            extra = f' {c["load"]}={c["size"]} engine_note={engine_note}'
             if c['move'] == 'I1' and c['runs'][0].get('lit_pixels') is not None:
                 extra += f' lit_pixels={c["runs"][0]["lit_pixels"]} truncated=false'
             row[-1] += extra + ' evidence=bi-round/load/' + cap.name
@@ -147,7 +156,7 @@ def main():
                     new.append([b['at'], 'beast', b['scale'], w, b['engine'], '', '', '', '', '', '',
                                 f"{b['dataset']} source=none blocked: {b['reason']}"])
                     replaced.add((b['scale'], w, b['engine']))
-    keep = [r for r in body if not (r[1] == 'BEAST-container' and (r[2], r[3], r[4]) in replaced)]
+    keep = [r for r in body if not (r[1] in ('BEAST-container', 'beast') and (r[2], r[3], r[4]) in replaced)]
     with RESULTS.open('w', newline='', encoding='utf8') as f:
         w = csv.writer(f, lineterminator='\n')
         w.writerow(head)

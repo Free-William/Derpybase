@@ -956,10 +956,25 @@ def _sql_value(T, tpl, reasons, program, scope, name, source_column, layers=None
     return got
 
 
+def _sql_numeric_field(T, program, scope, col):
+    # Pack declarations apply only to the defining scope. Keep ordinary text comparisons intact.
+    if not T.packs:
+        return False
+    defined = T.program(program, scope)["scope"]
+    return any(info["scope"] == defined and col in info.get("sql numeric fields", "").split("|")
+               for info in T.packs.values() if "sql numeric fields" in info)
+
+
 def _sql_col_expr(kind, col, c):
     # quote() drops everything after a text NUL, making distinct rejects look identical.
     shown = (f"(CASE WHEN typeof({c}) = 'text' AND instr({c}, char(0)) > 0 "
              f"THEN 'text hex ' || hex({c}) ELSE quote({c}) END)")
+    if kind == "@numeric column":
+        # SQLite ranks text and blobs above numbers. Never use that order for measurements.
+        valid = f"typeof({c}) IN ('integer','real')"
+        reason = (f"CASE WHEN {c} IS NULL THEN {_sql_lit(col + ' is blank')} "
+                  f"WHEN NOT {valid} THEN {_sql_lit(col + ' ')} || {shown} || ' is not a number' END")
+        return f"(CASE WHEN {valid} THEN {c} END)", None, reason, None, True
     # B35 input gate: only a stored whole number passes; SQL sees what the table stored (an INTEGER column has
     # already turned '01' into 1), so keep typed inputs in an untyped or STRICT ANY table.
     within = "typeof(%s) = 'integer'" % c
@@ -1185,10 +1200,13 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers, tabl
         if args[0] != p["takes"] or dl.arg_kind(args[1]) not in ("text", "ctx"):
             raise NoSQL("%s takes a field of something other than its row" % program)
         col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(T, args[1][1:], scope)))
-        if tpl[word] == "@column":
-            return _column(col, layers), None, None, None
         c = _column(col, layers)
-        val, h_col, r_col, e_col, nmh = _sql_col_expr(tpl[word], col, c)
+        kind = tpl[word]
+        if kind == "@column":
+            if not _sql_numeric_field(T, program, scope, col):
+                return c, None, None, None
+            kind = "@numeric column"
+        val, h_col, r_col, e_col, nmh = _sql_col_expr(kind, col, c)
         return _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
 
     if word == "unsure as" and args and dl.arg_kind(args[0]) == "text":
@@ -1582,9 +1600,12 @@ class _TableSQL:
                 raise NoSQL("%s takes a non-constant field name" % program)
             col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(self.T, args[1][1:], self.scope)))
             c = self.col_ref(target, col)
-            if self.tpl[word] == "@column":
-                return _TScalar(c, None, None, None)
-            val, h_col, r_col, e_col, nmh = _sql_col_expr(self.tpl[word], col, c)
+            kind = self.tpl[word]
+            if kind == "@column":
+                if not _sql_numeric_field(self.T, program, self.scope, col):
+                    return _TScalar(c, None, None, None)
+                kind = "@numeric column"
+            val, h_col, r_col, e_col, nmh = _sql_col_expr(kind, col, c)
             return self._bind_scalar(val, h_col, r_col, e_col, nmh)
 
         # Row-key and group-key inspection

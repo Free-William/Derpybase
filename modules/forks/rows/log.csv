@@ -2730,3 +2730,26 @@ at,by,item,attr,value
 2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish,why,"Will's card pick; blind judges: 0 kindness flags, curious kid 28/30, homes 7/7 (PR 973)"
 2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish,status,chosen
 2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish/gentle-default-kid-switch,verdict,chosen
+2026-12-24T03:37:13Z,codex/derpy,fork:dlt-schema,ask,How should a landing handle a new nullable column?
+2026-12-24T03:37:13Z,codex/derpy,fork:dlt-schema,where,pr:1057
+2026-12-24T03:37:13Z,codex/derpy,fork:dlt-schema,where,pr:1058
+2026-12-24T03:37:13Z,codex/derpy,fork:dlt-schema,area,data-io
+2026-12-24T03:37:13Z,codex/derpy,fork:dlt-schema,stakes,reversible
+2026-12-24T03:37:13Z,codex/derpy,fork:dlt-schema,origin,live
+2026-12-24T03:37:13Z,codex/derpy,fork:dlt-schema,status,open
+2026-12-24T03:37:13Z,codex/derpy,fork:dlt-schema/additive,label,Accept compatible Singer additions
+2026-12-24T03:37:13Z,codex/derpy,fork:dlt-schema/additive,depth,built
+2026-12-24T03:37:13Z,codex/derpy,fork:dlt-schema/additive,evidence,pr:1057
+2026-12-24T03:37:13Z,codex/derpy,fork:dlt-schema/additive,evidence,branch:box/codex-beast/dlt-schema-additive
+2026-12-24T03:37:13Z,codex/derpy,fork:dlt-schema/additive,result,One stream retained the old key and approved cost mapping. Only days needed review.
+2026-12-24T03:37:14Z,codex/derpy,fork:dlt-schema/split,label,Split by schema version at landing
+2026-12-24T03:37:14Z,codex/derpy,fork:dlt-schema/split,depth,built
+2026-12-24T03:37:14Z,codex/derpy,fork:dlt-schema/split,evidence,pr:1058
+2026-12-24T03:37:14Z,codex/derpy,fork:dlt-schema/split,evidence,branch:box/antigravity-derpy/dlt-schema-split
+2026-12-24T03:37:14Z,codex/derpy,fork:dlt-schema/split,result,A native fills__v2 with matching columns joined the generated version. The earlier cost approval did not carry over.
+2026-12-24T03:37:14Z,codex/derpy,fork:dlt-schema/split,verdict,data
+2026-12-24T03:37:14Z,codex/derpy,fork:dlt-schema/split,revisit_if,Persist source identity separately from generated names and provide an explicit mapping migration.
+2026-12-24T03:37:14Z,codex/derpy,fork:dlt-schema,chose,additive
+2026-12-24T03:37:14Z,codex/derpy,fork:dlt-schema,why,Preserve identity and earlier approvals across nullable additions. Refuse incompatible declarations for review.
+2026-12-24T03:37:14Z,codex/derpy,fork:dlt-schema,status,chosen
+2026-12-24T03:37:14Z,codex/derpy,fork:dlt-schema/additive,verdict,chosen

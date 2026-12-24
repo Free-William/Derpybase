@@ -964,10 +964,13 @@ class Home(http.server.BaseHTTPRequestHandler):
         return host in ("127.0.0.1:%d" % self.port, "localhost:%d" % self.port)
 
     def _authed(self, q):
+        if not self.token:
+            return False
         cookie = self.headers.get("Cookie") or ""
         m = re.search(r"(?:^|;\s*)derpy_t=([A-Za-z0-9_-]+)", cookie)
-        given = (m.group(1) if m else "") or self.headers.get("X-Derpy-Token", "") or q.get("t", [""])[0]
-        return secrets.compare_digest(given, self.token)
+        # Check explicit credentials first, then cookie, so a fresh ?t= or header beats a stale cookie after rotation.
+        cands = (self.headers.get("X-Derpy-Token", ""), q.get("t", [""])[0], m.group(1) if m else "")
+        return any(c and secrets.compare_digest(c, self.token) for c in cands)
 
     def _send(self, code, body, ctype="application/json", extra=None):
         if isinstance(body, (dict, list)):
@@ -1069,7 +1072,7 @@ class Home(http.server.BaseHTTPRequestHandler):
         u = urllib.parse.urlsplit(self.path)
         # POSTs need the header too: a cookie alone could ride along on a cross-site form.
         n = int(self.headers.get("Content-Length") or 0)
-        if not secrets.compare_digest(self.headers.get("X-Derpy-Token", ""), self.token):
+        if not self.token or not secrets.compare_digest(self.headers.get("X-Derpy-Token", ""), self.token):
             # Read a small refused body before answering: on Windows, closing a socket with unread bytes sends a
             # reset, and the caller sees ConnectionAbortedError instead of the 401 (seen in CI on 2026-12-16).
             if 0 < n <= 64 * 1024:
@@ -1277,41 +1280,123 @@ class ShareHome(Home):
     PC's address only, and never the paths share-rows.csv denies. Everything else is Home, unchanged."""
     allowed = ""
     bind = ""
+    _auth_lock = threading.Lock()
+    _bad_auth = {}
 
     def _host_ok(self):
-        return (self.headers.get("Host") or "").lower() == "%s:%d" % (self.bind, self.port)
+        return (self.headers.get("Host") or "").lower() == share_mod().host_header(self.bind, self.port).lower()
 
-    def _gate(self):
-        if self.client_address[0] != self.allowed:
+    def _client_ip(self):
+        raw = self.client_address[0]
+        try:
+            return share_mod().canonical_ip(raw)
+        except ValueError:
+            return raw
+
+    def _drain_small_body(self):
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = 0
+        if 0 < n <= 64 * 1024:
+            self.rfile.read(n)
+
+    def _is_locked_out(self, ip):
+        now = time.monotonic()
+        with ShareHome._auth_lock:
+            entry = ShareHome._bad_auth.get(ip)
+            if not entry:
+                return False
+            count, until = entry
+            if until and now < until:
+                return True
+            if until and now >= until:
+                ShareHome._bad_auth.pop(ip, None)
+            return False
+
+    def _record_auth(self, ip, ok_auth):
+        sh = share_mod()
+        limit = int(sh.setting("max_bad_tokens"))
+        lockout = float(sh.setting("lockout_seconds"))
+        now = time.monotonic()
+        with ShareHome._auth_lock:
+            if ok_auth:
+                ShareHome._bad_auth.pop(ip, None)
+                return
+            count, _ = ShareHome._bad_auth.get(ip, (0, 0.0))
+            count += 1
+            ShareHome._bad_auth[ip] = (count, now + lockout if count >= limit else 0.0)
+
+    def _authed(self, q):
+        ok_auth = Home._authed(self, q)
+        self._record_auth(self._client_ip(), ok_auth)
+        return ok_auth
+
+    def _gate(self, is_post=False):
+        ip = self._client_ip()
+        try:
+            allowed = share_mod().canonical_ip(self.allowed)
+        except ValueError:
+            allowed = self.allowed
+        if not allowed or ip != allowed:
+            if is_post:
+                self._drain_small_body()
             self._send(403, {"error": "this computer's LAN view is only for one other computer"})
             return False
         if share_mod().is_denied(urllib.parse.urlsplit(self.path).path):
+            if is_post:
+                self._drain_small_body()
             self._send(403, {"error": "that is only for the person at this computer"})
+            return False
+        if self._is_locked_out(ip):
+            if is_post:
+                self._drain_small_body()
+            self._send(429, {"error": "too many wrong pairing codes; try again shortly"})
             return False
         return True
 
     def do_GET(self):
-        if self._gate():
+        if self._gate(is_post=False):
             Home.do_GET(self)
 
     def do_POST(self):
-        if self._gate():
-            Home.do_POST(self)
+        if not self._gate(is_post=True):
+            return
+        if not self._host_ok():
+            self._drain_small_body()
+            return self._send(421, {"error": "wrong host"})
+        ok_tok = bool(self.token) and secrets.compare_digest(self.headers.get("X-Derpy-Token", ""), self.token)
+        self._record_auth(self._client_ip(), ok_tok)
+        Home.do_POST(self)
 
 
-def start_share(cfg, server_cls):
+def start_share(cfg, server_cls, allow_loopback=False):
     """Start the LAN view beside Home when `derpy share on` switched it on; returns its address or ''."""
-    sh = cfg.get("share")
-    if not sh:
+    sh_raw = cfg.get("share")
+    if not sh_raw:
+        return ""
+    smod = share_mod()
+    try:
+        sh = smod.validate_share(sh_raw, home_token=cfg.get("home_token") or "", allow_loopback=allow_loopback)
+    except ValueError as e:
+        note("the LAN view config is invalid (%s): leaving the LAN view off" % e)
         return ""
     ShareHome.token, ShareHome.port, ShareHome.bind, ShareHome.allowed = sh["token"], sh["port"], sh["bind"], sh["for"]
+    with ShareHome._auth_lock:
+        ShareHome._bad_auth.clear()
+    import ipaddress as _ip
+    cls = server_cls
+    if _ip.ip_address(sh["bind"]).version == 6 and getattr(server_cls, "address_family", socket.AF_INET) != socket.AF_INET6:
+        class _V6Server(server_cls):
+            address_family = socket.AF_INET6
+        cls = _V6Server
     try:
-        lan = server_cls((sh["bind"], sh["port"]), ShareHome)
+        lan = cls((sh["bind"], sh["port"]), ShareHome)
     except OSError as e:
-        note("the LAN view couldn't start on %s:%d (%s): Home still runs here" % (sh["bind"], sh["port"], e))
+        note("the LAN view couldn't start on %s (%s): Home still runs here" % (smod.host_header(sh["bind"], sh["port"]), e))
         return ""
     threading.Thread(target=lan.serve_forever, daemon=True).start()
-    return "%s:%d for %s" % (sh["bind"], sh["port"], sh["for"])
+    return "%s for %s" % (smod.host_header(sh["bind"], sh["port"]), sh["for"])
 
 
 def restart_home_if_running():
@@ -1507,7 +1592,7 @@ def update(quiet=False):
     cfg = load_config()
     installer = HERE / ("install.ps1" if WINDOWS else "install.sh")
     ref = cfg.get("ref") or "master"
-    if not re.match(r"^[A-Za-z0-9._/-]+$", ref):      # "local copy": a zip or folder install updates from master
+    if not re.match(r"^[A-Za-z0-9._/-]+$", ref) or ".." in ref.split("/"):      # "local copy": a zip or folder install updates from master
         ref = "master"
     say("  updating DERPYBase from %s ..." % ref)
     if WINDOWS:
@@ -1815,7 +1900,7 @@ def maybe_update(cfg, now=None, fetch=None, launch=None):
     a copy installed from a folder never updates itself. Returns what it did, for link.log."""
     now = time.time() if now is None else now
     ref = cfg.get("ref") or ""
-    if cfg.get("auto_update") is False or not re.match(r"^[A-Za-z0-9._/-]+$", ref):
+    if cfg.get("auto_update") is False or not re.match(r"^[A-Za-z0-9._/-]+$", ref) or ".." in ref.split("/"):
         return "off"
     if now - float(cfg.get("update_checked") or 0) < float(cfg.get("update_every_hours") or 6) * 3600:
         return "not yet"
@@ -2097,7 +2182,16 @@ def share_cli(cfg, link, argv):
     sh = share_mod()
     what = argv[0] if argv else "status"
     if what == "on":
+        if under_an_agent():
+            raise SystemExit("opening the LAN view is a person's yes: run derpy share on in your own terminal")
         target = argv[argv.index("--for") + 1] if "--for" in argv and argv.index("--for") + 1 < len(argv) else ""
+        if not target and cfg.get("link_path"):
+            fronts = link.front_boxes(cfg)
+            if len(fronts) == 1:
+                target = fronts[0]
+                note("using the only front PC on the link: box:%s" % target)
+            elif len(fronts) > 1:
+                raise SystemExit("more than one front PC is linked (%s): pass --for BOX" % ", ".join(fronts))
         if not target:
             raise SystemExit("derpy share on --for BOX|ADDRESS   (the front PC: its box name on the link, or its address)")
         addr = target if sh.home_net(target) else link.box_address(cfg, link.slug(target.replace("box:", "")))
@@ -2105,9 +2199,6 @@ def share_cli(cfg, link, argv):
             raise SystemExit("box:%s hasn't told the link its address yet: run derpy front on it (or give its "
                              "address: ipconfig there shows the IPv4 Address)" % target)
         share = sh.plan(addr)
-        old = cfg.get("share")
-        if old:
-            sh.apply_firewall(old, on=False)
         cfg["share"] = share
         save_config(cfg)
         say("{b}The LAN view: what this opens{x}")
@@ -2121,14 +2212,14 @@ def share_cli(cfg, link, argv):
             note("Until then Windows keeps the front PC out (nothing else changes). derpy share off undoes it all.")
         elif cmds:
             ok("firewall rule %r: TCP %d from %s only, Private networks only" % (sh.setting("firewall_rule"),
-                                                                                  share["port"], addr))
+                                                                                  share["port"], share["for"]))
         if cfg.get("link_path"):
             link.share_announce(cfg, HOME, sh.offer_body(share, cfg["link_name"]))
             ok("told the link, so the front PC can open it with: derpy view %s" % cfg["link_name"])
         else:
             note("on the front PC, open %s" % sh.url(share))
         if restart_home_if_running():
-            ok("Derpy Home restarted with the LAN view on %s:%d" % (share["bind"], share["port"]))
+            ok("Derpy Home restarted with the LAN view on %s" % sh.host_header(share["bind"], share["port"]))
         else:
             note("start Derpy Home (derpy start) and the LAN view comes up with it")
         return 0
@@ -2149,7 +2240,7 @@ def share_cli(cfg, link, argv):
     if not cur:
         say("  The LAN view is off: Derpy Home listens on 127.0.0.1 only. derpy share on --for BOX switches it on.")
         return 0
-    say("  The LAN view is on: %s:%d, for %s only." % (cur["bind"], cur["port"], cur["for"]))
+    say("  The LAN view is on: %s, for %s only." % (sh.host_header(cur["bind"], cur["port"]), cur["for"]))
     for line in sh.opens():
         say("  - " + line)
     return 0
@@ -2275,13 +2366,27 @@ def link_cli(cmd, argv):
         return share_cli(cfg, link, argv)
     if cmd == "view":
         if not argv:
-            raise SystemExit("derpy view BOX   (the computer that ran derpy share on for this one)")
-        box = link.slug(argv[0].replace("box:", ""))
-        offer = link.share_offer(cfg, box)
+            active = link.active_share_boxes(cfg)
+            if len(active) == 1:
+                box = active[0]
+                note("opening the only active LAN view on the link: box:%s" % box)
+            elif len(active) > 1:
+                raise SystemExit("more than one computer has its LAN view on (%s): derpy view BOX" % ", ".join(active))
+            else:
+                raise SystemExit("derpy view BOX   (the computer that ran derpy share on for this one)")
+        else:
+            box = link.slug(argv[0].replace("box:", ""))
+        try:
+            offer = link.share_offer(cfg, box)
+            if offer:
+                offer = share_mod().validate_offer(offer, expected_box=box)
+        except ValueError as e:
+            raise SystemExit("refused box:%s's LAN view offer (%s)" % (box, e))
         if not offer:
             raise SystemExit("box:%s hasn't switched its LAN view on. On it: derpy share on --for %s"
                              % (box, cfg.get("link_name", "this-pc")))
-        mine = share_mod().lan_address(offer["url"].split("//")[1].split(":")[0])
+        offer_host = urllib.parse.urlsplit(offer["url"]).hostname or ""
+        mine = share_mod().lan_address(offer_host)
         if mine and mine != offer.get("for"):
             note("box:%s opened its view for %s, but this computer is %s now (its address changed?). On %s: "
                  "derpy share on --for %s" % (box, offer.get("for"), mine, box, cfg.get("link_name", "this-pc")))

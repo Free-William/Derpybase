@@ -285,7 +285,32 @@ def share_announce(cfg, derpy_home, body, now=None):
 
 def share_offer(cfg, box):
     import share as SH
-    return SH.parse_offer(_memory(cfg, box, "share"))
+    return SH.parse_offer(_memory(cfg, box, "share"), expected_box=box)
+
+
+def front_boxes(cfg):
+    """Linked computers with the front PC role, excluding this computer."""
+    st = status(cfg)
+    return sorted(
+        b["box"][4:] for b in st["boxes"]
+        if not b["this_computer"] and b.get("role") == "front" and b["box"] != "box:sandbox"
+    )
+
+
+def active_share_boxes(cfg):
+    """Other linked computers currently publishing a valid LAN view offer."""
+    st = status(cfg)
+    out = []
+    for b in sorted(st["boxes"], key=lambda x: x["box"]):
+        if b["this_computer"] or b["box"] == "box:sandbox":
+            continue
+        name = b["box"][4:]
+        try:
+            if share_offer(cfg, name):
+                out.append(name)
+        except ValueError:
+            pass
+    return out
 
 
 def big_box(cfg):

@@ -355,12 +355,16 @@ class Link(unittest.TestCase):
         a = self.join("a", "beast")
         f = self.c.connect({}, self.d / "b", name="yngvie", folder=str(self.d / "drive"), join=True, wait=0,
                            schedule_it=False, say=lambda m: None, role="front")
+        self.assertEqual(self.c.front_boxes(a), ["yngvie"])
+        self.assertEqual(self.c.active_share_boxes(f), [])
         self.c.address_announce(f, self.d / "b", "192.168.1.9")
         self.assertEqual(self.c.box_address(a, "yngvie"), "192.168.1.9")
         self.c.share_announce(a, self.d / "a", "url=http://192.168.1.2:8775/?t=x for=192.168.1.9 box=beast")
         self.assertEqual(self.c.share_offer(f, "beast")["for"], "192.168.1.9")
+        self.assertEqual(self.c.active_share_boxes(f), ["beast"])
         self.c.share_announce(a, self.d / "a", "off")
         self.assertIsNone(self.c.share_offer(f, "beast"))
+        self.assertEqual(self.c.active_share_boxes(f), [])
         st = self.c.status(a)
         self.assertEqual(st["held"], 0, st["held_why"])
 
@@ -2144,15 +2148,30 @@ class LanView(unittest.TestCase):
         class S(derpy.socketserver.ThreadingMixIn, derpy.http.server.HTTPServer):
             daemon_threads = True
         cfg = {"share": {"bind": "127.0.0.1", "port": cls.port, "for": "127.0.0.1", "token": "pair-code-456"}}
-        cls.addr = derpy.start_share(cfg, S)
+        cls.addr = derpy.start_share(cfg, S, allow_loopback=True)
 
-    def req(self, method, path, allowed="127.0.0.1", token="pair-code-456", host=None, body=None):
+    def tearDown(self):
+        derpy.ShareHome.token = "pair-code-456"
+        derpy.ShareHome.allowed = "127.0.0.1"
+        derpy.ShareHome.bind = "127.0.0.1"
+        derpy.ShareHome.port = self.port
+        with derpy.ShareHome._auth_lock:
+            derpy.ShareHome._bad_auth.clear()
+
+    def req(self, method, path, allowed="127.0.0.1", token="pair-code-456", host=None, body=None, cookie=None):
         derpy.ShareHome.allowed = allowed
         c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
-        h = {"Host": host or "127.0.0.1:%d" % self.port, "X-Derpy-Token": token, "Cookie": "derpy_t=" + token}
+        h = {"Host": host or "127.0.0.1:%d" % self.port}
+        if token is not None:
+            h["X-Derpy-Token"] = token
+        if cookie is not None:
+            h["Cookie"] = cookie
+        elif token is not None:
+            h["Cookie"] = "derpy_t=" + token
         c.request(method, path, body=json.dumps(body or {}) if method == "POST" else None, headers=h)
         r = c.getresponse()
         r.read()
+        c.close()
         return r.status
 
     def test_it_starts_only_when_switched_on(self):
@@ -2188,7 +2207,11 @@ class LanView(unittest.TestCase):
 
     def test_firewall_rule_names_one_address_private_only_and_off_removes_it(self):
         p = self.sh.plan("192.168.1.9", bind="192.168.1.2")
-        on = self.sh.firewall_commands(p)[0]
+        cmds = self.sh.firewall_commands(p)
+        self.assertEqual(len(cmds), 2)
+        self.assertEqual(cmds[0][:5], ["netsh", "advfirewall", "firewall", "delete", "rule"])
+        self.assertIn("name=" + self.sh.setting("firewall_rule"), cmds[0])
+        on = cmds[1]
         for part in ("remoteip=192.168.1.9", "localip=192.168.1.2", "profile=private", "dir=in",
                      "localport=%d" % p["port"], "name=" + self.sh.setting("firewall_rule")):
             self.assertIn(part, on)
@@ -2196,12 +2219,167 @@ class LanView(unittest.TestCase):
         self.assertEqual(off[:5], ["netsh", "advfirewall", "firewall", "delete", "rule"])
         self.assertIn("name=" + self.sh.setting("firewall_rule"), off)
 
+    def test_apply_firewall_clears_old_rule_before_adding_and_returns_both_when_not_admin(self):
+        from unittest import mock
+        p = self.sh.plan("192.168.1.25", bind="192.168.1.2")
+        no_match = mock.Mock(returncode=1, stdout="No rules match the specified criteria.\n", stderr="")
+        ok_res = mock.Mock(returncode=0, stdout="Ok.\n", stderr="")
+        denied_res = mock.Mock(returncode=1, stdout="The requested operation requires elevation.\n", stderr="")
+        with mock.patch.object(self.sh.sys, "platform", "win32"):
+            done, cmds = self.sh.apply_firewall(p, on=True, run=mock.Mock(side_effect=[no_match, ok_res]))
+            self.assertTrue(done)
+            self.assertEqual(len(cmds), 2)
+            done2, cmds2 = self.sh.apply_firewall(p, on=True, run=mock.Mock(side_effect=[denied_res, denied_res]))
+            self.assertFalse(done2)
+            self.assertEqual(cmds2[0][3], "delete")
+            self.assertEqual(cmds2[1][3], "add")
+
     def test_the_offer_round_trips_and_off_retires_it(self):
         p = self.sh.plan("192.168.1.9", bind="192.168.1.2")
         o = self.sh.parse_offer(self.sh.offer_body(p, "beast"))
         self.assertEqual((o["for"], o["box"]), ("192.168.1.9", "beast"))
         self.assertTrue(o["url"].startswith("http://192.168.1.2:"))
         self.assertIsNone(self.sh.parse_offer("off"))
+
+    def test_tampered_or_non_home_net_offers_are_refused(self):
+        from unittest import mock
+        bad = [
+            "url=file:///C:/Windows/System32/calc.exe for=192.168.1.9 box=beast",
+            "url=https://evil.example:443/?t=steal for=192.168.1.9 box=beast",
+            "url=http://127.0.0.1:8765/?t=abc for=192.168.1.9 box=beast",
+            "url=http://8.8.8.8:8775/?t=abc for=192.168.1.9 box=beast",
+            "url=http://192.168.1.2:8775/door?t=abc for=192.168.1.9 box=beast",
+            "url=http://user:pass@192.168.1.2:8775/?t=abc for=192.168.1.9 box=beast",
+            "url=http://192.168.1.2:8775/?t=abc for=8.8.8.8 box=beast",
+            "for=192.168.1.9 box=beast",
+        ]
+        for payload in bad:
+            with self.assertRaises(ValueError, msg=payload):
+                self.sh.parse_offer(payload, expected_box="beast")
+        with self.assertRaises(ValueError):
+            self.sh.parse_offer("url=http://192.168.1.2:8775/?t=abc for=192.168.1.9 box=other", expected_box="beast")
+        opened = []
+        fake_link = mock.Mock()
+        fake_link.slug = lambda s: s
+        fake_link.share_offer = mock.Mock(return_value={"url": "file:///C:/Windows/System32/calc.exe",
+                                                        "for": "192.168.1.9", "box": "beast"})
+        with mock.patch.object(derpy, "load_config", return_value={"link_path": "X", "link_name": "smallpc"}), \
+             mock.patch.object(derpy, "open_url", side_effect=lambda u: (opened.append(u), True)[1]), \
+             mock.patch.dict(sys.modules, {"connect": fake_link}):
+            with self.assertRaises(SystemExit):
+                derpy.link_cli("view", ["beast"])
+        self.assertEqual(opened, [])
+
+    def test_agent_cannot_switch_lan_view_on(self):
+        from unittest import mock
+        with mock.patch.object(derpy, "under_an_agent", return_value=True):
+            with self.assertRaises(SystemExit) as ctx:
+                derpy.share_cli({}, mock.Mock(), ["on", "--for", "192.168.1.9"])
+        self.assertIn("person", str(ctx.exception))
+
+    def test_start_share_refuses_invalid_config_and_empty_token_never_authenticates(self):
+        class NeverBind:
+            def __init__(self, *a, **kw):
+                raise AssertionError("invalid share config must never bind a socket")
+        bad_cfgs = [
+            {"share": {"bind": "0.0.0.0", "for": "192.168.1.9", "port": 8775, "token": "valid-token-12345"}},
+            {"share": {"bind": "192.168.1.2", "for": "8.8.8.8", "port": 8775, "token": "valid-token-12345"}},
+            {"share": {"bind": "127.0.0.1", "for": "127.0.0.1", "port": 8775, "token": "valid-token-12345"}},
+            {"share": {"bind": "192.168.1.2", "for": "192.168.1.9", "port": 8775, "token": ""}},
+            {"share": {"bind": "192.168.1.2", "for": "192.168.1.9", "port": 8775, "token": "short"}},
+            {"home_token": "same-secret-token-123", "share": {"bind": "192.168.1.2", "for": "192.168.1.9",
+                                                              "port": 8775, "token": "same-secret-token-123"}},
+        ]
+        for cfg in bad_cfgs:
+            self.assertEqual(derpy.start_share(cfg, NeverBind), "", cfg)
+        derpy.ShareHome.token = ""
+        self.assertEqual(self.req("GET", "/api/status", token="", cookie=""), 401)
+        self.assertEqual(self.req("POST", "/api/seen", token="", cookie=""), 401)
+
+    def test_fresh_pairing_token_beats_stale_cookie(self):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        c.request("GET", "/?t=pair-code-456", headers={
+            "Host": "127.0.0.1:%d" % self.port,
+            "Cookie": "derpy_t=old-retired-token-999",
+        })
+        r = c.getresponse()
+        r.read()
+        c.close()
+        self.assertEqual(r.status, 200)
+        self.assertIn("derpy_t=pair-code-456", r.getheader("Set-Cookie") or "")
+
+    def test_ipv6_ula_and_port_guards(self):
+        p = self.sh.plan("fd12:0000::1", bind="fd12:0000::2")
+        self.assertEqual((p["for"], p["bind"]), ("fd12::1", "fd12::2"))
+        u = self.sh.url(p)
+        self.assertTrue(u.startswith("http://[fd12::2]:%d/?t=" % p["port"]), u)
+        parsed = self.sh.parse_offer(self.sh.offer_body(p, "beast"), expected_box="beast")
+        self.assertEqual(parsed["url"], u)
+        with self.assertRaises(SystemExit):
+            self.sh.plan("fd12::1", bind="192.168.1.2")
+        for bad_port in (0, -5, 70000, "notaport"):
+            with self.assertRaises(SystemExit):
+                self.sh.plan("192.168.1.9", bind="192.168.1.2", port=bad_port)
+
+    def test_is_denied_normalizes_paths_and_rate_limits_bad_tokens(self):
+        for p in ("/door", "/door/", "//door", "/./door", "/api/x/../door", "/%64oor", "/api/x/../add", "/api/%61dd"):
+            self.assertTrue(self.sh.is_denied(p), p)
+        limit = int(self.sh.setting("max_bad_tokens"))
+        for _ in range(limit):
+            self.assertEqual(self.req("GET", "/api/status", token="wrong-token-000"), 401)
+        self.assertEqual(self.req("GET", "/api/status", token="pair-code-456"), 429)
+
+    def test_zero_arg_share_on_and_view_pick_the_only_candidate(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            orig_home, orig_work, orig_cfg = derpy.HOME, derpy.WORK, derpy.CONFIG
+            try:
+                derpy.HOME, derpy.WORK, derpy.CONFIG = tdp / "h", tdp / "w", tdp / "h" / "config.json"
+                derpy.HOME.mkdir(); derpy.WORK.mkdir()
+                fake_link = mock.Mock()
+                fake_link.slug = lambda s: s
+                fake_link.front_boxes = mock.Mock(return_value=["smallpc"])
+                fake_link.box_address = mock.Mock(return_value="192.168.1.9")
+                fake_link.share_announce = mock.Mock()
+                with mock.patch.object(derpy, "under_an_agent", return_value=False), \
+                     mock.patch.object(self.sh, "lan_address", return_value="192.168.1.2"), \
+                     mock.patch.object(self.sh, "apply_firewall", return_value=(True, [])), \
+                     mock.patch.object(derpy, "restart_home_if_running", return_value=False):
+                    rc = derpy.share_cli({"link_path": "X", "link_name": "beast"}, fake_link, ["on"])
+                self.assertEqual(rc, 0)
+                self.assertEqual(derpy.load_config()["share"]["for"], "192.168.1.9")
+            finally:
+                derpy.HOME, derpy.WORK, derpy.CONFIG = orig_home, orig_work, orig_cfg
+        opened = []
+        fake_link2 = mock.Mock()
+        fake_link2.slug = lambda s: s
+        fake_link2.active_share_boxes = mock.Mock(return_value=["beast"])
+        fake_link2.share_offer = mock.Mock(return_value={"url": "http://192.168.1.2:8775/?t=goodtoken1234",
+                                                         "for": "192.168.1.9", "box": "beast"})
+        with mock.patch.object(derpy, "load_config", return_value={"link_path": "X", "link_name": "smallpc"}), \
+             mock.patch.object(self.sh, "lan_address", return_value="192.168.1.9"), \
+             mock.patch.object(derpy, "open_url", side_effect=lambda u: (opened.append(u), True)[1]), \
+             mock.patch.dict(sys.modules, {"connect": fake_link2}):
+            self.assertEqual(derpy.link_cli("view", []), 0)
+        self.assertEqual(opened, ["http://192.168.1.2:8775/?t=goodtoken1234"])
+
+    def test_front_door_launcher_blocks_ref_injection_and_traversal(self):
+        bat = (HERE / "launchers" / "Make this PC a front door.bat").read_text("ascii")
+        self.assertIn("setlocal", bat)
+        self.assertIn('if not defined DERPY_REF set "DERPY_REF=master"', bat)
+        self.assertIn("$ErrorActionPreference='Stop'", bat)
+        self.assertIn("Invalid DERPY_REF", bat)
+        if os.name == "nt":
+            for bad_ref in ('x"=="x" echo CMD_INJECTED_OK & rem ', "../../attacker/evil/main"):
+                r = subprocess.run(
+                    ["cmd.exe", "/c", str(HERE / "launchers" / "Make this PC a front door.bat")],
+                    input="\r\n",
+                    env=dict(os.environ, DERPY_REF=bad_ref),
+                    capture_output=True, text=True, timeout=15,
+                )
+                self.assertNotEqual(r.returncode, 0, bad_ref)
+                self.assertNotIn("CMD_INJECTED_OK", r.stdout, bad_ref)
 
     def test_what_it_opens_is_rows_in_plain_words(self):
         lines = self.sh.opens()

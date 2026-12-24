@@ -34,7 +34,7 @@ python modules/determinism/determinism.py add "task" # an empty task row (rule P
 
 ## How sure each row is
 
-`evidence_kind` says it: **observed** rows were checked in the repository in this run (paths exist, `compile.py coverage`, the guards and scorers named); **memory** rows come from the team's working notes and weren't re-measured; **inferred** rows are reasoning nobody has measured. The checks refuse an observed row without evidence and any `have` path that isn't in the repository.
+`evidence_kind` says it: **observed** rows were checked in the repository in this run (paths exist, `compile.py coverage`, the guards and scorers named); **memory** rows come from the team's working notes and weren't re-measured; **inferred** rows are reasoning nobody has measured; **blind** rows come from another family's sealed take, credited. The checks refuse an observed row without evidence and any `have` path that isn't in the repository.
 
 ## Options weighed for this run
 
@@ -42,4 +42,4 @@ python modules/determinism/determinism.py add "task" # an empty task row (rule P
 - A one-off report doc: faster to write, but it would go stale and can't be checked.
 - Building the top wins straight away: saved for the box families (P61), each win row names a first step and a suggested first stab.
 
-The blind takes from Codex and Antigravity (asked over the bus) go side by side with this map when they land (P39), then a synthesis folds in what they found that this map missed.
+Codex DERPY, Codex BEAST and Antigravity DERPY answered the same question blind, sealed before reading this branch (`rows/blind.csv`, side by side at the top of the ledger, P39). The synthesis added 9 task rows and 8 gap rows that came only from them, strengthened others with their evidence, flipped bus routing from core to rows (all three called it rows), and kept their one disagreement (Codex DERPY keeps meaning judging AI) in the evidence column. Rows from them carry `evidence_kind` blind.

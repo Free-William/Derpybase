@@ -11,6 +11,7 @@ covers what each one alone misses.
   rows/gaps.csv       "each has a gap" cases: options, what each misses, what closes it
   rows/wins.csv       candidate wins, scored saves x confidence / effort
   rows/runcheck.csv   which meaning categories (gaps C01-C20) a run on fixture rows could score (win W02)
+  rows/blind.csv      every family's take side by side (P39): seals, counts, what each was strongest on
   rows/checks.csv     DT1-DT8, run by `check`
 
   python determinism.py check      DT1-DT8; exit 1 on any failure
@@ -44,6 +45,7 @@ HEADS = {
     "wins.csv": ["id", "win", "tasks", "gaps", "saves", "effort", "confidence", "who", "first_step"],
     "checks.csv": ["id", "says", "why"],
     "runcheck.csv": ["cat", "run_checkable", "why"],
+    "blind.csv": ["take", "family", "box", "seal", "file", "tasks", "rows", "core", "ai", "gaps", "note"],
 }
 GAPS_SET = os.path.join(REPO, "modules", "terrain", "derpish-gaps", "asks", "fresh1", "rows", "elements.csv")
 CLOSERS = {"check", "combine", "route"}
@@ -161,6 +163,21 @@ def render(data):
     p()
     p("Evidence kinds: observed = checked in the repository in this run; memory = the team's working notes, not re-checked; "
       "inferred = reasoned, not measured.")
+    p()
+    p("## Every family's take, side by side")
+    p()
+    p("Codex and Antigravity answered the same question blind and sealed before reading this ledger; "
+      "rows marked `blind` below came from them and are credited in their evidence.")
+    p()
+    p("| Family | Box | Tasks | rows / core / ai | Gaps | Seal | Strongest on |")
+    p("|---|---|---|---|---|---|---|")
+    for b in data["blind.csv"][1]:
+        p("| %s | %s | %s | %s / %s / %s | %s | %s | %s |" % (b["family"], b["box"], b["tasks"], b["rows"], b["core"], b["ai"],
+                                                       b["gaps"], (b["seal"][:12] + "...") if b["seal"] else "-", _cell(b["note"])))
+    nb = sum(1 for t in tasks if t["evidence_kind"] == "blind") + sum(1 for x in gaps if x["evidence_kind"] == "blind")
+    p()
+    p("Synthesis: %d task and gap rows came only from the blind takes; others gained their evidence. "
+      "Disagreements are kept in the evidence column (for example T04, where Codex DERPY keeps meaning judging AI)." % nb)
     p()
     p("## Biggest wins, ranked")
     p()

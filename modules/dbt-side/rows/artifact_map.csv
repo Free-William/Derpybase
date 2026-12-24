@@ -18,6 +18,8 @@ manifest.json,exposures,node,type,dbt_exposure_type,code,"What an exposure is: d
 manifest.json,exposures,node,description,dbt_description,text,The node's description as dbt holds it (blank if none)
 manifest.json,exposures,edge,depends_on.nodes,depends_on,,The node reads from the other node
 manifest.json,sources,node,description,dbt_description,text,The node's description as dbt holds it (blank if none)
+manifest.json,sources,node,source_name,dbt_source_group,text,The declared dbt source group name
+manifest.json,sources,node,identifier,dbt_source_table,text,The raw warehouse table or seed identifier backing the dbt source
 manifest.json,sources,node,loaded_at_field,dbt_freshness_field,text,The column dbt reads to judge a source's freshness
 catalog.json,nodes,column,type,dbt_warehouse_type,text,The column's type as the warehouse reports it
 catalog.json,nodes,node,metadata.type,dbt_relation_kind,text,"What the warehouse built: BASE TABLE, VIEW"

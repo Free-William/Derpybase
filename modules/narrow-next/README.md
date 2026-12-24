@@ -68,8 +68,16 @@ Built blind by two families, then folded together:
   - Twin fields (Grade and Grade number) no longer repeat the same finding.
   - The mission brief's pins land on the set's own marks instead of spreading over unrelated bars.
 
-Still open: the loot-drop mini views draw the set alone, so a value that is over-represented can look flat. They should
-draw the set against everyone as the slot rows say (ghost or lift axis).
+- **Follow-up (`narrow-next-ghost`, Antigravity):**
+  - Loot-drop and mission-brief Next-quests mini views now draw **set against everyone** per `rows/pick_rules.csv`
+    (`P3` lift axis with `1×` everyone ghost baseline, `P9` missing-value ghost bars vs `0%` set markers, `P1`/`P2`
+    normalized set vs everyone ghost trend/last-third area, `P4` dual-track IQR/median strip with shift connector,
+    `P5` rare-field coverage & values vs everyone, `P6`/`P8` share vs ghost baseline, `P7` lift heatmap, and `P0`
+    set-only rows under the small-number rule).
+  - Unified flag membership (`membershipFilter` in `narrow.js`, addressing `codex-beast`'s PR 994 review): when a
+    mark predicate would widen beyond the saved row indices (e.g. a mark saved under an active view filter and later
+    reopened after clearing that filter), `extractSelection`, `rowsForFlag`, `applyFlagFilter`, `openPick`,
+    `openLayer`, mini previews, and Take B flow-line pins all use the exact `rid` snapshot.
 
 ## Governed key-list binding (`narrow-next-keylist`, 2026-12-23)
 

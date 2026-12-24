@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+import json
 import os
 import sys
 import unittest
@@ -50,6 +51,24 @@ class Holds(unittest.TestCase):
         grouped = dl._groups(rows, lambda x: x)
         self.assertEqual([len(grouped[x]) for x in rows], [2, 1, 1, 2])
         self.assertEqual(dl.OPS["count_different"](None, rows), 3)
+
+    def test_single_key_piles_reject_other_types(self):
+        single = dl._groups([1], lambda x: x)
+        for key in (True, 1.0):
+            self.assertIsInstance(dl.OPS["look_up"](None, single, key), dl.Held)
+        totals = dl._pile_map([(1, 10), (True, 20), (1.0, 30)])
+        ratios = dl.divide_each(totals, dl._pile_map([(1, 2)]))
+        self.assertEqual(ratios[1], 5)
+        for key in (True, 1.0):
+            self.assertIsInstance(ratios[key], dl.Held)
+
+    def test_typed_pile_comparison_and_json(self):
+        left = dl._pile_map([(1, 1), (True, 2), (1.0, 3), ("1", 4)])
+        right = dl._pile_map([(1, True), (True, 2), (1.0, 3), ("1", 4)])
+        self.assertIs(dl.same_value(left, left), True)
+        self.assertEqual(dl.same_value(left, right).kind, "cannot judge")
+        pairs = json.loads(json.dumps(dl._jsonable(left)))
+        self.assertEqual([(type(k), v) for k, v in pairs], [(int, 1), (bool, 2), (float, 3), (str, 4)])
 
     def test_typed_receipt_report(self):
         t = dl.Language(packs=["receipt-replay"])

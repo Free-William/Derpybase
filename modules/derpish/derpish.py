@@ -771,9 +771,9 @@ def same_value(a, b):
     def collision(x, y, path):
         if {type(x), type(y)} == {bool, int}:
             return Held("%s compares a yes/no flag with a whole number" % path, "cannot judge")
-        if isinstance(x, dict) and isinstance(y, dict):
+        if isinstance(x, collections.abc.Mapping) and isinstance(y, collections.abc.Mapping):
             # Equal maps may also have distinct keys (a pile keyed by True vs 1).
-            keys = {key: key for key in y}
+            keys = _pile_map((key, key) for key in y) if isinstance(y, _TypedGroups) else {key: key for key in y}
             for key in x:
                 problem = collision(key, keys[key], "%s key %r" % (path, key))
                 if problem is not None:
@@ -975,8 +975,8 @@ class _TypedGroups(collections.abc.Mapping):
 
 def _pile_map(pairs):
     pairs = list(pairs)
-    plain = dict(pairs)
-    return plain if len(plain) == len(pairs) else _TypedGroups(pairs)
+    # Even a single numeric key must reject a differently typed lookup.
+    return dict(pairs) if all(type(k) is str for k, _ in pairs) else _TypedGroups(pairs)
 
 
 def _groups(xs, key):
@@ -2238,7 +2238,7 @@ def say_difference(T, a, b, scope_a, scope_b, found):
 
 
 def show_any(v):
-    if isinstance(v, dict):
+    if isinstance(v, collections.abc.Mapping):
         return "; ".join("%s: %s" % (k, show_any(x)) for k, x in v.items()) or "nothing"
     return show(v)
 
@@ -2502,6 +2502,11 @@ def write_learn_js(T, path):
 
 # ---------------------------------------------------------------------------------------------------- command line
 def _jsonable(v):
+    if isinstance(v, _TypedGroups):
+        # JSON object keys are strings. Ordered pairs preserve key types and ties.
+        return [[_jsonable(k), _jsonable(x)] for k, x in v.items()]
+    if isinstance(v, Held):
+        return {"held": v.note, "kind": v.kind}
     if isinstance(v, (D,)):
         return v.isoformat()
     if isinstance(v, dict):

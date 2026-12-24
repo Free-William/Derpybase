@@ -36,11 +36,15 @@ class OutsideVisitsInStays(unittest.TestCase):
                         ("GW2", "OFFICE", D(2024, 3, 3)),     # another member: kept
                         ("GW2", "OFFICE", D(2024, 3, 3)),     # the same visit again that day: dropped
                         ("GW3", "OFFICE", D(2024, 5, 1)),     # dies 5-3; this claim runs to 5-9 and is clipped
+                        ("GW4", "HOSPDAY", D(2024, 6, 1)),    # Medicare-only by now: its crossover goes
                     ])]
-        w.claims[-1]["thru"] = D(2024, 5, 9)
-        w.members = [{"mid": "GW3", "death": D(2024, 5, 3)}]
+        w.claims[-2]["thru"] = D(2024, 5, 9)
+        w.members = [{"mid": "GW1", "death": None, "spans": [[(2024, 1), None]]},
+                     {"mid": "GW3", "death": D(2024, 5, 3), "spans": [[(2024, 1), (2024, 5)]]},
+                     {"mid": "GW4", "death": None, "spans": [[(2023, 1), (2024, 2)]]}]
         w.mcd = [{"kind": "CROSSOVER", "mid": "GW1", "medicare_cid": "C1", "from": D(2024, 3, 3), "thru": D(2024, 3, 3)},
                  {"kind": "CROSSOVER", "mid": "GW3", "medicare_cid": "C9", "from": D(2024, 5, 1), "thru": D(2024, 5, 9)},
+                 {"kind": "CROSSOVER", "mid": "GW4", "medicare_cid": "C10", "from": D(2024, 6, 1), "thru": D(2024, 6, 1)},
                  {"kind": "LTSS", "mid": "GW1", "medicare_cid": "", "from": D(2024, 3, 3), "thru": D(2024, 3, 3)}]
         w.imm = [{"mid": "GW1", "day": D(2024, 3, 4), "site": "pharmacy"}, {"mid": "GW1", "day": D(2024, 4, 4), "site": "pharmacy"}]
         w.chart = [{"mid": "GW1", "day": D(2024, 3, 10), "what": "DEPSCR"}]
@@ -49,11 +53,12 @@ class OutsideVisitsInStays(unittest.TestCase):
     def test_dropped(self):
         w = self.world()
         w.finish()
-        self.assertEqual(sorted(c["cid"] for c in w.claims), ["C0", "C4", "C5", "C6", "C7", "C9"])
+        self.assertEqual(sorted(c["cid"] for c in w.claims), ["C0", "C10", "C4", "C5", "C6", "C7", "C9"])
         self.assertEqual([r["day"] for r in w.imm], [D(2024, 4, 4)])
         self.assertEqual(w.chart, [])
         self.assertEqual(w.dropped_in_stays, {"claims": 4, "registry": 1, "chart": 1})
-        # crossovers follow their Medicare claim: C1 is gone, C9 is clipped at death; other Medicaid lines stay
+        # crossovers follow their Medicare claim: C1 is gone, C9 is clipped at death, C10's month has no Medicaid;
+        # other Medicaid lines stay
         self.assertEqual([(r["kind"], r["medicare_cid"], r["thru"]) for r in w.mcd],
                          [("CROSSOVER", "C9", D(2024, 5, 3)), ("LTSS", "", D(2024, 3, 3))])
 

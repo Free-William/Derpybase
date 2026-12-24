@@ -1076,9 +1076,12 @@ class World:
         self.mds = [e for e in self.mds if not (dead.get(e["mid"]) and e["target"] > dead[e["mid"]])]
         self.rx = [r for r in self.rx if not (dead.get(r["mid"]) and r["day"] > dead[r["mid"]])]
         self.mcd = [r for r in self.mcd if not (dead.get(r["mid"]) and r["from"] > dead[r["mid"]])]
-        # a Medicaid crossover follows its Medicare claim: gone when the claim is gone, same dates (clipped at death)
+        # a Medicaid crossover follows its Medicare claim: gone when the claim is gone, same dates (clipped at death),
+        # and only in a month the member has Medicaid
         by_cid = {c["cid"]: c for c in self.claims}
-        self.mcd = [r for r in self.mcd if r.get("kind") != "CROSSOVER" or r["medicare_cid"] in by_cid]
+        by_mid = {m["mid"]: m for m in self.members}
+        self.mcd = [r for r in self.mcd if r.get("kind") != "CROSSOVER" or (
+            r["medicare_cid"] in by_cid and self.active(by_mid[r["mid"]], ym_of(by_cid[r["medicare_cid"]]["from"])))]
         for r in self.mcd:
             if r.get("kind") == "CROSSOVER":
                 r["from"], r["thru"] = by_cid[r["medicare_cid"]]["from"], by_cid[r["medicare_cid"]]["thru"]

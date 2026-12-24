@@ -2679,3 +2679,75 @@ at,by,item,attr,value
 2026-12-21T19:37:59Z,antigravity/derpy,fork:geometry-existing/port-checks,evidence,branch:box/antigravity-derpy/c37-geometry-rows
 2026-12-21T19:38:00Z,antigravity/derpy,fork:geometry-existing/port-ramps,depth,built
 2026-12-21T19:38:00Z,antigravity/derpy,fork:geometry-existing/port-ramps,evidence,branch:box/antigravity-derpy/c37-geometry-rows
+2026-12-22T19:49:10Z,claude/most-derpish,fork:tongue-most-derpish,ask,Will 2026-12-22: a cosmetic tiny-kaiju register (Most Derpish) that maps losslessly onto Derpish or High Derpish: which base gives the best results?
+2026-12-22T19:49:10Z,claude/most-derpish,fork:tongue-most-derpish,where,branch:claude/most-derpish
+2026-12-22T19:49:10Z,claude/most-derpish,fork:tongue-most-derpish,area,derpish
+2026-12-22T19:49:10Z,claude/most-derpish,fork:tongue-most-derpish,stakes,reversible
+2026-12-22T19:49:10Z,claude/most-derpish,fork:tongue-most-derpish,origin,live
+2026-12-22T19:49:10Z,claude/most-derpish,fork:tongue-most-derpish,status,open
+2026-12-22T19:49:10Z,claude/most-derpish,fork:tongue-most-derpish/over-derpish,label,Most Derpish as swaps over the little voice (core Derpish)
+2026-12-22T19:49:10Z,claude/most-derpish,fork:tongue-most-derpish/over-derpish,depth,sketched
+2026-12-22T19:49:10Z,claude/most-derpish,fork:tongue-most-derpish/over-derpish,evidence,modules/derpish/rows/most.csv
+2026-12-22T19:49:11Z,claude/most-derpish,fork:tongue-most-derpish/over-high,label,Most Derpish as swaps over the butler voice (High Derpish)
+2026-12-22T19:49:11Z,claude/most-derpish,fork:tongue-most-derpish/over-high,depth,sketched
+2026-12-22T19:49:11Z,claude/most-derpish,fork:tongue-most-derpish/over-high,evidence,modules/derpish/rows/most.csv
+2026-12-22T19:49:11Z,claude/most-derpish,fork:tongue-most-derpish/over-high-homes,label,"Over High Derpish plus one flavour per home (seven skins), each still lossless"
+2026-12-22T19:49:11Z,claude/most-derpish,fork:tongue-most-derpish/over-high-homes,depth,sketched
+2026-12-22T19:49:11Z,claude/most-derpish,fork:tongue-most-derpish/over-high-homes,evidence,modules/derpish/rows/most.csv
+2026-12-22T19:49:11Z,claude/most-derpish,fork:tongue-most-derpish/model-reads-most,label,"Models read Most Derpish directly (not only people), so it must stay inside what a small model parses"
+2026-12-22T19:49:11Z,claude/most-derpish,fork:tongue-most-derpish/model-reads-most,depth,named
+2026-12-22T21:32:57Z,claude/most-derpish,fork:tongue-most-derpish/kid-over-derpish,label,"Branch 1 (childlike, made-up contractions, derivable words) over Derpish: most-kid"
+2026-12-22T21:32:57Z,claude/most-derpish,fork:tongue-most-derpish/kid-over-derpish,depth,built
+2026-12-22T21:32:57Z,claude/most-derpish,fork:tongue-most-derpish/kid-over-derpish,evidence,modules/derpish/rows/most.csv
+2026-12-22T21:32:57Z,claude/most-derpish,fork:tongue-most-derpish/kid-over-high,label,"Branch 1 (childlike, made-up contractions, derivable words) over High Derpish: most-kid-high"
+2026-12-22T21:32:57Z,claude/most-derpish,fork:tongue-most-derpish/kid-over-high,depth,built
+2026-12-22T21:32:57Z,claude/most-derpish,fork:tongue-most-derpish/kid-over-high,evidence,modules/derpish/rows/most.csv
+2026-12-22T21:32:58Z,claude/most-derpish,fork:tongue-most-derpish/fun-over-derpish,label,"Branch 2 (fun to say, a few made-up words) over Derpish: most-kid-fun"
+2026-12-22T21:32:58Z,claude/most-derpish,fork:tongue-most-derpish/fun-over-derpish,depth,built
+2026-12-22T21:32:58Z,claude/most-derpish,fork:tongue-most-derpish/fun-over-derpish,evidence,modules/derpish/rows/most.csv
+2026-12-22T21:32:58Z,claude/most-derpish,fork:tongue-most-derpish/fun-over-high,label,"Branch 2 (fun to say, a few made-up words) over High Derpish: most-kid-high-fun"
+2026-12-22T21:32:58Z,claude/most-derpish,fork:tongue-most-derpish/fun-over-high,depth,built
+2026-12-22T21:32:58Z,claude/most-derpish,fork:tongue-most-derpish/fun-over-high,evidence,modules/derpish/rows/most.csv
+2026-12-22T21:32:58Z,claude/most-derpish,fork:tongue-most-derpish/kaiju-skins,label,"Tiny-kaiju words (stomp, tail-thump, hoard): round 1 forks PRs 968-970, dropped by Will 20:33Z"
+2026-12-22T21:32:58Z,claude/most-derpish,fork:tongue-most-derpish/kaiju-skins,depth,built
+2026-12-22T21:32:58Z,claude/most-derpish,fork:tongue-most-derpish/kaiju-skins,evidence,pr:968
+2026-12-22T21:32:59Z,claude/most-derpish,fork:tongue-most-derpish,chose,kid-over-high
+2026-12-22T21:32:59Z,claude/most-derpish,fork:tongue-most-derpish,why,Will's pick (21:32Z); the blind Codex and Antigravity entries can still beat it within this combo
+2026-12-22T21:32:59Z,claude/most-derpish,fork:tongue-most-derpish,status,chosen
+2026-12-22T21:32:59Z,claude/most-derpish,fork:tongue-most-derpish/kid-over-high,verdict,chosen
+2026-12-22T21:33:15Z,claude/most-derpish,fork:tongue-most-derpish,picked_by,will
+2026-12-22T21:33:15Z,claude/most-derpish,fork:tongue-most-derpish,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLH2ceRhQ3sVdA7jpPGvMsUB
+2026-12-22T21:33:15Z,claude/most-derpish,fork:tongue-most-derpish,human_pick,kid-over-high
+2026-12-22T21:33:15Z,claude/most-derpish,fork:tongue-most-derpish,human_why,Will 2026-12-22 21:32Z: Branch one over High Derpish seem to be consistent winners from my perspective
+2026-12-23T16:52:45Z,claude/most-derpish,fork:tongue-most-derpish/gentle-default-kid-switch,label,"Codex on BEAST's gentle wording over High Derpish by default (most-kid-high-gentle), kid words a switch (most-kid-high)"
+2026-12-23T16:52:45Z,claude/most-derpish,fork:tongue-most-derpish/gentle-default-kid-switch,depth,built
+2026-12-23T16:52:45Z,claude/most-derpish,fork:tongue-most-derpish/gentle-default-kid-switch,evidence,pr:973
+2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish,picked_by,will
+2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLQvYifGRQa6A6sum6KJWdvj
+2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish,human_pick,gentle-default-kid-switch
+2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish,human_why,"Will 2026-12-23 card: Gentle default, kid words as a switch"
+2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish,chose,gentle-default-kid-switch
+2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish,why,"Will's card pick; blind judges: 0 kindness flags, curious kid 28/30, homes 7/7 (PR 973)"
+2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish,status,chosen
+2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish/gentle-default-kid-switch,verdict,chosen
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close,ask,How does the Gearwell monthly close (process doc to tracker app of rows with rights) get built?
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close,where,pr:1027
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close,stakes,reversible
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close,status,open
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close/antigravity,label,"Antigravity's blind take: seven steps, own tracker pack and Close Brief, kernel waiting rows, PMPM by rate cell"
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close/antigravity,depth,tried
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close/antigravity,evidence,pr:1031
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close/codex,label,"Codex's blind take: five steps on the service-desk pack, sign-off bound to a digest of the replayed run, decimal PMPM witness"
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close/codex,depth,tried
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close/codex,evidence,pr:1038
+2026-12-24T00:37:18Z,claude/enterprise-finish,fork:enterprise-close/synthesis,label,"Codex's core and signed run, plus Antigravity's rate-cell PMPM (witnessed per cell), a one-row handoff file, and the signed-run idea carried into the accounts erase approval"
+2026-12-24T00:37:18Z,claude/enterprise-finish,fork:enterprise-close/synthesis,depth,tried
+2026-12-24T00:37:18Z,claude/enterprise-finish,fork:enterprise-close/synthesis,evidence,pr:1027
+2026-12-24T00:37:18Z,claude/enterprise-finish,fork:enterprise-close,chose,synthesis
+2026-12-24T00:37:18Z,claude/enterprise-finish,fork:enterprise-close,why,Each blind take had something the other lacked; the coordinator chose best of both after the two were shown side by side (Will gives the merge go)
+2026-12-24T00:37:18Z,claude/enterprise-finish,fork:enterprise-close,status,chosen
+2026-12-24T00:37:18Z,claude/enterprise-finish,fork:enterprise-close/synthesis,verdict,chosen
+2026-12-24T00:37:18Z,claude/enterprise-finish,fork:enterprise-close/antigravity,verdict,saved
+2026-12-24T00:37:19Z,claude/enterprise-finish,fork:enterprise-close/antigravity,revisit_if,"Taken: PMPM by rate cell. Saved: the Close Brief (dossier docs), waiting rows stored in the kernel, the conformed rate-cell dimension, and its complete-layer spec edit (out of scope here; offer it to the complete-layer thread)"
+2026-12-24T00:37:19Z,claude/enterprise-finish,fork:enterprise-close/codex,verdict,saved
+2026-12-24T00:37:19Z,claude/enterprise-finish,fork:enterprise-close/codex,revisit_if,"Taken as the core: close.py, access and measure rows, the digest-signed person steps and the tests"

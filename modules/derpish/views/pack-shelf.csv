@@ -29,7 +29,7 @@ business/ledger,ledger,1,business/ledger,area
 business/library circulation,library-circulation,1,business/library circulation,area
 business/order disputes,order-disputes,1,business/order disputes,area
 business/rain tank,rain-tank,1,business/rain tank,area
-business/receipt scope,receipt-scope,1,business/receipt scope,area
+business/receipt scope,receipt-scope,2,business/receipt scope,area
 business/reporting,bi,3,business/reporting,area
 business/service hours,service-hours,1,business/service hours,area
 business/ticketing,ticketing,1,business/ticketing,area
@@ -92,6 +92,7 @@ end field,healthcare,1,healthcare/gearwell/roster,setting
 ended mark,healthcare,1,healthcare/gearwell/roster,setting
 ever overdrawn,ledger,1,business/ledger,verb
 everyone free,booking,1,calendar/booking,verb
+exact sample,bi,3,business/reporting,verb
 extends left,booking,1,calendar/booking,verb
 extends right,booking,1,calendar/booking,verb
 face danger,ironsworn,1,games/ironsworn,verb
@@ -130,7 +131,7 @@ games/tabletop/in character,tabletop,1,games/tabletop/in character,area
 games/tabletop/rules,tabletop,1,games/tabletop/rules,area
 goes past the cap,ironsworn,1,games/ironsworn/lantern,verb
 going out field,healthcare,1,healthcare/gearwell/stays,setting
-group receipts,receipt-scope,1,business/receipt scope,verb
+group receipts,receipt-scope,2,business/receipt scope,verb
 has day field,library-circulation,1,business/library circulation,verb
 has due field,library-circulation,1,business/library circulation,verb
 has key,bi,3,business/reporting,verb
@@ -176,8 +177,8 @@ known units,order-disputes,1,business/order disputes,verb
 last covered day,healthcare,1,healthcare/gearwell/roster,verb
 last step,electronic-music,1,music/electronic,setting
 latest row,order-disputes,1,business/order disputes,verb
-latest row,receipt-scope,1,business/receipt scope,verb
-latest units,receipt-scope,1,business/receipt scope,verb
+latest row,receipt-scope,2,business/receipt scope,verb
+latest units,receipt-scope,2,business/receipt scope,verb
 leave out,studio-suite,1,studio/suite/answers,verb
 level,studio-suite,1,studio/suite,term
 loan status,library-circulation,1,business/library circulation,verb
@@ -212,7 +213,7 @@ nursing home marks,healthcare,1,healthcare/gearwell/stays,setting
 offer seats,ticketing,1,business/ticketing,verb
 on the beat,electronic-music,1,music/electronic,verb
 one invoice,order-disputes,1,business/order disputes,verb
-one order,receipt-scope,1,business/receipt scope,verb
+one order,receipt-scope,2,business/receipt scope,verb
 open ends,healthcare,1,healthcare/gearwell/roster,setting
 open left boundary,booking,1,calendar/booking,verb
 open right boundary,booking,1,calendar/booking,verb
@@ -247,13 +248,13 @@ rate check,bi,3,business/reporting,verb
 raw period,bi,3,business/reporting,verb
 raw person,bi,3,business/reporting,verb
 read order,order-disputes,1,business/order disputes,verb
-read order,receipt-scope,1,business/receipt scope,verb
+read order,receipt-scope,2,business/receipt scope,verb
 read receipt,order-disputes,1,business/order disputes,verb
-read receipt,receipt-scope,1,business/receipt scope,verb
+read receipt,receipt-scope,2,business/receipt scope,verb
 read revision,order-disputes,1,business/order disputes,verb
-read revision,receipt-scope,1,business/receipt scope,verb
+read revision,receipt-scope,2,business/receipt scope,verb
 read units,order-disputes,1,business/order disputes,verb
-read units,receipt-scope,1,business/receipt scope,verb
+read units,receipt-scope,2,business/receipt scope,verb
 receipt key,receipt-replay,1,tables/replay,verb
 receipt report,receipt-replay,1,tables/replay,verb
 receipt rev,receipt-replay,1,tables/replay,verb
@@ -270,8 +271,10 @@ roster,healthcare,1,healthcare/gearwell,term
 running balances,ledger,1,business/ledger,verb
 safe places,willows,1,games/river bank,setting
 safe to give,food-safety,1,business/food pantry/food safety,verb
+sample middle,bi,3,business/reporting,verb
 sample size,bi,3,business/reporting,verb
 sample total,bi,3,business/reporting,verb
+sample value,bi,3,business/reporting,verb
 scan day,library-circulation,1,business/library circulation,verb
 scan due,library-circulation,1,business/library circulation,verb
 scan is back,library-circulation,1,business/library circulation,verb
@@ -287,6 +290,7 @@ service span,service-hours,1,business/service hours,setting
 service status,service-hours,1,business/service hours,verb
 service verdict,service-hours,1,business/service hours,verb
 site approximate means,bi,3,business/reporting,verb
+site medians,bi,3,business/reporting,verb
 site name,bi,3,business/reporting,verb
 site pooled means,bi,3,business/reporting,verb
 sixes for critical,tabletop,1,games/tabletop/rules,setting
@@ -318,6 +322,7 @@ tier,population-health,1,healthcare/population health,term
 tier field,population-health,1,healthcare/population health,setting
 to field,healthcare,1,healthcare/gearwell/stays,setting
 valid bar hits,electronic-music,1,music/electronic,verb
+valid sample,bi,3,business/reporting,verb
 venue,booking,1,calendar/booking,verb
 visitor,booking,1,calendar/booking,verb
 vow,ironsworn,1,games/ironsworn,term

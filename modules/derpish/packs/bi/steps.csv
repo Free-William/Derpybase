@@ -154,3 +154,13 @@ checked retention by subtraction,business/reporting,7,total,count,before
 checked retention by subtraction,business/reporting,8,lost,count,gone
 checked retention by subtraction,business/reporting,9,left,minus,total|lost
 checked retention by subtraction,business/reporting,10,answer,either,ready|left|0
+sample value,business/reporting,1,answer,field,"row|""value"""
+valid sample,business/reporting,1,value,sample value,row
+valid sample,business/reporting,2,answer,is whole number,value
+exact sample,business/reporting,1,value,sample value,row
+exact sample,business/reporting,2,answer,out of,value|1
+sample middle,business/reporting,1,valid,keep,pile|valid sample
+sample middle,business/reporting,2,values,each,valid|exact sample
+sample middle,business/reporting,3,answer,median of,values
+site medians,business/reporting,1,sites,group,rows|site name
+site medians,business/reporting,2,answer,each pile,sites|sample middle

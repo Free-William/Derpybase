@@ -752,14 +752,15 @@ def t33_m5_percentiles():
     from decimal import Decimal
     conn, _ = fresh()
     at = "2099-01-01T00:00:00Z"
-    def add_pct(name, pct, attr="paid_delta", typ="decimal", add="non_additive", batch=None):
+    def add_pct(name, pct, attr="paid_delta", typ="decimal", add="non_additive", batch=None, agg="percentile"):
+        label = "p%s" % pct if agg == "percentile" else agg
         rows = [
-            ("term:" + name, "meaning", "p%s of %s" % (pct, attr)), ("term:" + name, "type", typ),
+            ("term:" + name, "meaning", "%s of %s" % (label, attr)), ("term:" + name, "type", typ),
             ("term:" + name, "unit", "USD"), ("term:" + name, "grain", "claim version"),
             ("term:" + name, "period_anchor", "service_from"), ("term:" + name, "owner", "test"),
-            ("field:" + name, "label", "P%s paid" % pct), ("field:" + name, "role", "measure"),
+            ("field:" + name, "label", "%s paid" % label.upper()), ("field:" + name, "role", "measure"),
             ("field:" + name, "entity_kind", "hwclm"), ("field:" + name, "source_attr", attr),
-            ("field:" + name, "transform", "none"), ("field:" + name, "aggregation", "percentile"),
+            ("field:" + name, "transform", "none"), ("field:" + name, "aggregation", agg),
             ("field:" + name, "additivity", add), ("field:" + name, "sensitivity", "internal"),
         ]
         if pct is not None:
@@ -798,6 +799,20 @@ def t33_m5_percentiles():
     all_vals = [v for vs in by_form.values() for v in vs]
     check("grand total p90 and co-requested sum agree with S0",
           gt["rows"] == [{"paid_amount": round(float(sum(all_vals)), 2), "p90_paid": ref_pct(all_vals, 90)}])
+    # C69: adding a median must preserve every fact statistic in either order.
+    ops = ("min", "max", "avg")
+    stats = ["paid_" + op for op in ops]
+    for op in ops:
+        add_pct("paid_" + op, None, agg=op)
+    for dims, filters in [(["claim_form"], {}), ([], {}), ([], {"service_month": "1900-01"})]:
+        def query(ms):
+            return sl.plan(conn, dict(measures=ms, dimensions=dims, filters=filters), record=False)["rows"]
+        baseline = query(stats)
+        medians = query(["p50_paid"])
+        combined = [dict(a, p50_paid=b["p50_paid"]) for a, b in zip(baseline, medians)]
+        for ms in (stats + ["p50_paid"], ["p50_paid"] + stats):
+            check("C69 stable %s %s %s" % (ms, dims, filters),
+                  bool(combined) and len(baseline) == len(medians) and query(ms) == combined)
     # Known-bad 1: rollup steps aside and says why; forcing it is refused
     roll = [a for a in r["alternatives"] if a["form"] == "rollup"][0]
     check("rollup steps aside with pre-summed/percentile reason",

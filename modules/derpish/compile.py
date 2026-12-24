@@ -1325,9 +1325,9 @@ def _sql_const_text(T, scope, a):
     return None
 
 
-def _sql_whole_field_from_scalar(col, sc, layers):
+def _sql_checked_field_from_scalar(kind, col, sc, layers):
     v, hp, r, e = sc
-    val, _hc, wf_r, _ec, _nmh = _sql_col_expr("@whole column", col, v)
+    val, _hc, wf_r, _ec, _nmh = _sql_col_expr(kind, col, v)
     if hp is None and r is None and e is None:
         return _layer(layers, val, held_col=None, reason=wf_r, eager=None, null_means_held=True)
     val2 = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val) if hp else val
@@ -1335,10 +1335,25 @@ def _sql_whole_field_from_scalar(col, sc, layers):
     return _layer(layers, val2, held_col=None, reason=r2, eager=e, null_means_held=True)
 
 
+def _sql_numeric_field(T, program, scope, col):
+    # Pack declarations apply only to the defining scope. Keep ordinary text comparisons intact.
+    if not T.packs:
+        return False
+    defined = T.program(program, scope)["scope"]
+    return any(info["scope"] == defined and col in info.get("sql numeric fields", "").split("|")
+               for info in T.packs.values() if "sql numeric fields" in info)
+
+
 def _sql_col_expr(kind, col, c):
     # quote() drops everything after a text NUL, making distinct rejects look identical.
     shown = (f"(CASE WHEN typeof({c}) = 'text' AND instr({c}, char(0)) > 0 "
              f"THEN 'text hex ' || hex({c}) ELSE quote({c}) END)")
+    if kind == "@numeric column":
+        # SQLite ranks text and blobs above numbers. Never use that order for measurements.
+        valid = f"typeof({c}) IN ('integer','real')"
+        reason = (f"CASE WHEN {c} IS NULL THEN {_sql_lit(col + ' is blank')} "
+                  f"WHEN NOT {valid} THEN {_sql_lit(col + ' ')} || {shown} || ' is not a number' END")
+        return f"(CASE WHEN {valid} THEN {c} END)", None, reason, None, True
     # B35 input gate: only a stored whole number passes; SQL sees what the table stored (an INTEGER column has
     # already turned '01' into 1), so keep typed inputs in an untyped or STRICT ANY table.
     within = "typeof(%s) = 'integer'" % c
@@ -1610,10 +1625,13 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
             raise NoSQL("%s takes a field of something other than a row" % program)
         col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(T, args[1][1:], scope)))
         got = _row_get_field(target, col, tpl, reasons, layers, table_ctx, program)
-        if tpl[word] == "@column":
-            return got
+        kind = tpl[word]
+        if kind == "@column":
+            if not _sql_numeric_field(T, program, scope, col):
+                return got
+            kind = "@numeric column"
         got_sc = _row_as_scalar(got, layers, program, word)
-        return _sql_whole_field_from_scalar(col, got_sc, layers)
+        return _sql_checked_field_from_scalar(kind, col, got_sc, layers)
 
     if word == "either" and len(args) == 3:
         cond_raw = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[0], "thing", bindings, layers, table_ctx, call_stack)
@@ -2346,11 +2364,14 @@ class _TableSQL:
                 raise NoSQL("%s takes a non-constant field name" % program)
             col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(self.T, args[1][1:], self.scope)))
             got = self._trow_get_field(trow, col, program)
-            if self.tpl[word] == "@column":
-                return got
+            kind = self.tpl[word]
+            if kind == "@column":
+                if not _sql_numeric_field(self.T, program, self.scope, col):
+                    return got
+                kind = "@numeric column"
             if not isinstance(got, _TScalar):
-                raise NoSQL("%s whole number field expects a scalar value" % program)
-            val, _hc, wf_r, _ec, _nmh = _sql_col_expr(self.tpl[word], col, got.val)
+                raise NoSQL("%s %s expects a scalar value" % (program, word))
+            val, _hc, wf_r, _ec, _nmh = _sql_col_expr(kind, col, got.val)
             if got.held is None and got.reason is None and got.eager is None:
                 return self._bind_scalar(val, None, wf_r, None, True)
             val2 = "(CASE WHEN %s THEN NULL ELSE %s END)" % (got.held, val) if got.held else val

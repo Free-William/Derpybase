@@ -240,7 +240,7 @@ class TestB35PantryMissingField(unittest.TestCase):
         con.execute('CREATE TABLE boxes("warmth", "days left")')
         con.executemany("INSERT INTO boxes VALUES (?, ?)", [(4, 3), (6, 3), (4, 1), (None, 3)])
         got = con.execute(sql_no_cols + " ORDER BY rowid").fetchall()
-        self.assertEqual(got, [(1, None), (0, None), (0, None), (None, None)])
+        self.assertEqual(got, [(1, None), (0, None), (0, None), (None, "warmth is blank")])
         con.close()
 
         # Case mismatch without cols holds cleanly instead of producing wrong JSON keys.
@@ -315,7 +315,7 @@ class TestB35PantryMissingField(unittest.TestCase):
         # TEMP vs main schema switch with statement cache enabled: main is complete, temp is incomplete!
         con.execute('CREATE TABLE sw("warmth", "days left")')
         con.execute("INSERT INTO sw VALUES (4, 3)")
-        self.assertEqual(cp.run_sql_table(con, "sw", self.fs, "check box", FS_SCOPE), [(1,)])
+        self.assertEqual(cp.run_sql_table(con, "sw", self.fs, "check box", FS_SCOPE), [(1, None)])
         con.execute('CREATE TEMP TABLE sw("days left")')
         con.execute("INSERT INTO temp.sw VALUES (3)")
         temp_out = cp.run_sql_table(con, "sw", self.fs, "check box", FS_SCOPE)
@@ -323,7 +323,7 @@ class TestB35PantryMissingField(unittest.TestCase):
             json.loads(temp_out[0][0]),
             {"box": {"days left": 3}, "missing field": "warmth", "status": "review"},
         )
-        self.assertEqual(cp.run_sql_table(con, "sw", self.fs, "check box", FS_SCOPE, schema="main"), [(1,)])
+        self.assertEqual(cp.run_sql_table(con, "sw", self.fs, "check box", FS_SCOPE, schema="main"), [(1, None)])
         con.close()
 
     def test_table_level_each_check_box_and_group_each_pile(self):
@@ -341,7 +341,15 @@ class TestB35PantryMissingField(unittest.TestCase):
         # Complete table
         comp_rows = [{"warmth": 4, "days left": 3}, {"warmth": 6, "days left": 3}, {"warmth": None, "days left": 3}]
         got_c = _run_sql(T, "check all boxes", FS_SCOPE, ["warmth", "days left"], comp_rows)
-        self.assertEqual(got_c, [(1, None), (0, None), (None, None)])
+        self.assertEqual(got_c, [(1, None), (0, None), (None, "warmth is blank")])
+        for program in ("check box", "check all boxes"):
+            cases = [{"warmth": 4, "days left": d} for d in ("1", "", "bad", b"2", 2)]
+            results = _run_sql(T, program, FS_SCOPE, list(cases[0]), cases)
+            self.assertEqual(len(results), 5)
+            for value, reason in results[:-1]:
+                self.assertIsNone(value)
+                self.assertIn("days left", reason)
+            self.assertEqual(results[-1], (1, None))
 
         # Incomplete table (missing warmth)
         inc_rows = [{"days left": 3}, {"days left": 1}, {"days left": None}]

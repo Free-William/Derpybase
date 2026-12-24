@@ -62,6 +62,9 @@ def receive(s):
         rows = list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline="")))
         if len(rows) != expected_rows:
             raise ValueError("row count " + name)
+        for line_no, row in enumerate(rows, 2):
+            if None in row:
+                raise ValueError("extra fields in %s at line %d" % (r["feed"] or name, line_no))
         if r["feed"] in ("MCD_ROSTER", "CAP_820"):
             s[r["feed"]] = rows
     if set(files) != {p.name for p in (folder / month).iterdir() if p.is_file()}:
@@ -109,7 +112,8 @@ def reconcile(s):
         if not ref or ref in seen:
             raise ValueError("blank or repeated remittance at line %d" % i)
         seen.add(ref)
-        if not mid or not cell or r["payment_month"] != s["month"] or r["coverage_month"] != s["month"] or r["adjustment_reason"]:
+        if (not mid or not cell or r["payment_month"] != s["month"] or r["coverage_month"] != s["month"]
+                or r["adjustment_reason"] != ""):
             s["holds"].append(("820", i, "missing key, adjustment or other period"))
             continue
         value = r["capitation_amount"] or ""

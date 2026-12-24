@@ -226,6 +226,30 @@ class Close(unittest.TestCase):
         self.assertEqual(signed["signed"], digest)
         self.assertEqual(signed["signed_by"], "user:sam")
 
+    def test_payment_row_width_missing_and_extra_fields(self):
+        # Missing trailing adjustment_reason (None) must be held and never enter payment totals;
+        # surplus CSV columns (None key in DictReader) must fail in receive before any digest.
+        self.roster = self.roster[:3]  # header + M1, M2
+        self.cap = [
+            self.cap[0],
+            "r1,M1,2025-01,2025-01,A,10.00,",
+            "r2,M2,2025-01,2025-01,A,20.00",
+        ]
+        self.drop()
+        s = close.run(self.root, self.month)
+        self.assertEqual(s["waiting"]["step"], "sign")
+        self.assertEqual(s["matched"], [("M1", "10.00", "A")])
+        self.assertEqual(s["dashboard"]["months"], 1)
+        self.assertEqual(s["dashboard"]["capitation"], 10.0)
+        self.assertEqual(s["dashboard"]["pmpm"], 10.0)
+        self.assertTrue(any(h[0] == "820" and h[1] == 3 for h in s["holds"]))
+        self.assertEqual([t["member"] for t in s["tickets"]], ["M2"])
+
+        self.cap[2] = "r2,M2,2025-01,2025-01,A,20.00,,retro"
+        self.drop()
+        with self.assertRaisesRegex(ValueError, r"receive: extra fields in CAP_820 at line 3"):
+            close.run(self.root, self.month)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1804,6 +1804,17 @@ class _TableSQL:
                 cond = self._rel_cond(rel, alias, bad)
                 sj = self._s_join(alias, cond) if self.depth > 0 else ""
                 q = "(NOT EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s))" % (_q(rel.cte), alias, sj, cond)
+            # All three predicates visit every item, even after EXISTS is
+            # settled. Ordinary holds count as false. The first eager error
+            # in list order invalidates the entire answer.
+            if pred.eager is not None:
+                cond = self._rel_cond(rel, alias, "(%s) IS NOT NULL" % pred.eager)
+                sj = self._s_join(alias, cond) if self.depth > 0 else ""
+                ordinal = '"derpish ord"' if rel.kind == "row" else "ord"
+                first_error = ("(SELECT %s FROM %s AS %s%s WHERE %s ORDER BY %s.%s LIMIT 1)"
+                               % (pred.eager, _q(rel.cte), alias, sj, cond, alias, ordinal))
+                error = self._bind_scalar(first_error, None, None, None, False).val
+                return self._wrap_rel_hold(rel, q, error, error, error, False)
             return self._wrap_rel_hold(rel, q, None, None, None, False)
 
         if word == "each":

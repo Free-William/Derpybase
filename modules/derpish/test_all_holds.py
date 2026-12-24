@@ -16,6 +16,15 @@ PACKS = [
 ]
 
 
+def program(lang, name, takes, steps):
+    key = name, 'tables'
+    lang.programs[key] = dict(program=name, scope='tables', takes=takes, gives='answer',
+                              says='probe {1}', about='test', source='B35')
+    lang.steps[key] = [dict(program=name, scope='tables', step=str(i), name=n, word=w, args=a)
+                       for i, (n, w, a) in enumerate(steps, 1)]
+    return key
+
+
 class AllHolds(unittest.TestCase):
     def test_same_note_different_kinds(self):
         for pair in permutations([dl.Held('same', 'missing'), dl.Held('same', 'cannot judge')]):
@@ -51,6 +60,46 @@ class AllHolds(unittest.TestCase):
         self.assertEqual(probe(date, 'day'), expected)
         self.assertEqual(probe(date + [('flag', 'is', 'day|day')], 'flag'), expected)
 
+    def test_aggregate_predicate_errors(self):
+        lang = dl.Language()
+        db = sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.execute('CREATE TABLE cases(ord, x)')
+
+        valid = '2026-01-01'
+        for op in ('count where', 'any where', 'every where'):
+            key = program(lang, 'date batch', 'rows', [('answer', op, 'rows|date probe')])
+            for reader, expected in [
+                    ([('x', 'field', 'row|"x"'), ('v', 'read date', 'x|"iso"')],
+                     (None, "'bad' is not a day written iso")),
+                    ([('v', 'whole number field', 'row|"x"')], (0,))]:
+                program(lang, 'date probe', 'row', reader + [('answer', 'is whole number', 'v')])
+                db.execute('DELETE FROM cases')
+                db.execute("INSERT INTO cases VALUES (1, 'bad')")
+                sql = cp.to_sql(lang, *key, 'cases', order_col='ord')
+                self.assertEqual(db.execute(sql).fetchone(), expected, op)
+
+            # A valid day settles any or every before the later error.
+            steps = [('x', 'field', 'row|"x"'), ('day', 'read date', 'x|"iso"'),
+                     ('whole', 'is whole number', 'day'),
+                     ('answer', 'is', 'whole|whole' if op == 'any where' else 'whole|1')]
+            program(lang, 'date probe', 'row', steps)
+            sql = cp.to_sql(lang, *key, 'cases', order_col='ord')
+            engines = list(paths(lang, key))
+            for values in [[], [valid], ['bad'], [valid, 'bad', 'later']]:
+                db.execute('DELETE FROM cases')
+                db.executemany('INSERT INTO cases VALUES (?, ?)', reversed(list(enumerate(values))))
+                rows = [dict(x=x) for x in values]
+                for mode, call, _ in engines:
+                    with self.subTest(op=op, mode=mode, values=values):
+                        if 'bad' in values:
+                            with self.assertRaisesRegex(ValueError, "'bad'"):
+                                call(rows=rows)
+                            expected = (None, "'bad' is not a day written iso")
+                        else:
+                            expected = (call(rows=rows), None)
+                        self.assertEqual(db.execute(sql).fetchone(), expected)
+
     def test_boolean_list_sql(self):
         lang = dl.Language()
         db = sqlite3.connect(':memory:')
@@ -58,24 +107,16 @@ class AllHolds(unittest.TestCase):
         db.execute('CREATE TABLE cases(ord, x)')
         db.executemany('INSERT INTO cases VALUES (?, ?)', [(1, 1), (2, 0)])
 
-        def program(name, takes, steps):
-            key = name, 'tables'
-            lang.programs[key] = dict(program=name, scope='tables', takes=takes, gives='answer',
-                                      says='probe {1}', about='test', source='B35')
-            lang.steps[key] = [dict(program=name, scope='tables', step=str(i), name=n, word=w, args=a)
-                               for i, (n, w, a) in enumerate(steps, 1)]
-            return key
-
-        program('flag probe', 'row', [('x', 'field', 'row|"x"'), ('answer', 'is', 'x|1')])
+        program(lang, 'flag probe', 'row', [('x', 'field', 'row|"x"'), ('answer', 'is', 'x|1')])
         for steps in [
                 [('one', 'first of', 'flags'), ('answer', 'is whole number', 'one')],
                 [('checks', 'each', 'flags|is whole number'), ('answer', 'first of', 'checks')],
                 [('answer', 'count where', 'flags|is whole number')]]:
-            key = program('list probe', 'rows', [('flags', 'each', 'rows|flag probe')] + steps)
+            key = program(lang, 'list probe', 'rows', [('flags', 'each', 'rows|flag probe')] + steps)
             sql = cp.to_sql(lang, *key, 'cases', order_col='ord')
             self.assertEqual(db.execute(sql).fetchone()[0], 0, steps)
 
-        program('flag probe', 'row', [('x', 'field', 'row|"x"'), ('flag', 'is', 'x|1'),
+        program(lang, 'flag probe', 'row', [('x', 'field', 'row|"x"'), ('flag', 'is', 'x|1'),
                                       ('answer', 'either', 'flag|flag|x')])
         with self.assertRaisesRegex(cp.NoSQL, 'per-item types'):
             cp.to_sql(lang, *key, 'cases', order_col='ord')

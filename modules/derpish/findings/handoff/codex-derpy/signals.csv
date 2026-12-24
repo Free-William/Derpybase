@@ -1,0 +1,12 @@
+signal,kind,becomes,question,why
+two,two,both,Are you comparing a pair or testing each item separately?,A pair may require comparing items.
+there,two,both,Do you want a simple count or a count of items passing a test?,Existence can look like a condition.
+listed,two,both,Does being listed restrict which items count?,A list can be the entire input.
+released,two,both,Is release a condition or does it describe the whole list?,Check scope.
+by,group,group,Is {after} a grouping or part of a condition?,Check grouping.
+for all,filter,keep,Does this cover everything or a subset?,Check scope.
+for,filter,keep,Which items should be included?,Check scope.
+do,filter,keep,Which list should be used before dropping repeats?,Check scope.
+are,filter,keep,Is there a condition on which items count?,Check scope.
+offer,filter,keep,Which items qualify before counting?,Check scope.
+show,two,both,Should I answer the second request separately?,A second clause can change the output.

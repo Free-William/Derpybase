@@ -1,0 +1,12 @@
+word,phrasing,register,why
+count by,how many {1} are in each {2},person,Group by membership.
+count by,how many {1} are on each {2},person,Group by membership.
+count by,how many {1} does each {2} have,person,Group by owner.
+count by,how many {1} are there in each {2},person,Group by membership.
+count by,how many {1} are from each {2},person,Group by origin.
+count by,what is the number of {1} from each {2},person,Group by origin.
+count by,count the number of {1} for each {2},person,Explicit tally.
+count by,find the number of {1} in each {2},person,Explicit tally.
+count by,tally {1} by {2},person,Explicit tally.
+count different,how many distinct {1},person,Count unique items.
+average of,what's the average of {1},person,Contraction.

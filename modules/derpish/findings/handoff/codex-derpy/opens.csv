@@ -1,0 +1,11 @@
+high,n,name,word,args,why
+check both,1,{out} ~1,keep,{1}|{2},Start with the choices that pass the first test.
+check both,2,{out},keep,{out} ~1|{3},Keep only those also passing the second.
+next choice,1,{out} ~1,count,{1},Choices must already be in preference order.
+next choice,2,{out} ~2,is,{out} ~1|0,
+next choice,3,{out} ~3,first of,{1},
+next choice,4,{out},held when,{out} ~2|{out} ~3|{2},Preserve the caller's reason when there is no choice.
+pass to,1,{out} ~1,new row,"""for""|{2}",Prepare a local handoff only.
+pass to,2,{out} ~2,with,"{out} ~1|""choice""|{1}",Attach the selected value.
+pass to,3,{out} ~3,is,{1}|{1},A held choice carries its reason through equality.
+pass to,4,{out},either,{out} ~3|{out} ~2|{1},Only wrap a resolved choice.

@@ -1,0 +1,9 @@
+id,ask,expect,author,licence
+p01,How many tracks are in each set?,count by,DERPYBase by Team DERPY,CC BY 4.0 source / CC BY-SA 4.0 adaptation
+p02,tracks by mood,count by,DERPYBase by Team DERPY,CC BY 4.0 source / CC BY-SA 4.0 adaptation
+p03,How many minutes of music per genre?,none,DERPYBase by Team DERPY,CC BY 4.0 source / CC BY-SA 4.0 adaptation
+p04,How many creators are on each list?,count by,DERPYBase by Team DERPY,CC BY 4.0 source / CC BY-SA 4.0 adaptation
+p05,average love by kind of creator,none,DERPYBase by Team DERPY,CC BY 4.0 source / CC BY-SA 4.0 adaptation
+p06,How many tracks does each creator have?,count by,DERPYBase by Team DERPY,CC BY 4.0 source / CC BY-SA 4.0 adaptation
+p07,featured creators by size,none,DERPYBase by Team DERPY,CC BY 4.0 source / CC BY-SA 4.0 adaptation
+p08,counted values by signal kind,count by,DERPYBase by Team DERPY,CC BY 4.0 source / CC BY-SA 4.0 adaptation

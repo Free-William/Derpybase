@@ -34,7 +34,7 @@ def _table(rows, header):
 
 def _read_csv(path):
     try:
-        with open(path, newline="", encoding="utf-8") as f:
+        with open(path, newline="", encoding="utf-8-sig") as f:
             reader = csv.DictReader(f)
             fields = reader.fieldnames or []
             missing = [c for c in COLUMNS[:5] if c not in fields]

@@ -11,6 +11,7 @@ from test_counted_totals import paths
 PACKS = [
     ('bi', 'site pooled means', 'business/reporting', 'site', 'n', 'mean'),
     ('receipt-replay', 'receipt report', 'tables/replay', 'id', 'rev', 'units'),
+    ('receipt-scope', 'group receipts', 'business/receipt scope', 'order', 'revision', 'units'),
     ('order-disputes', 'invoice batch', 'business/order disputes', 'order', 'revision', 'units'),
 ]
 
@@ -21,7 +22,7 @@ class AllHolds(unittest.TestCase):
             lang = dl.Language(packs=[pack])
             clean = {key: 1, first: 2, second: 7}
             invoice = pack == 'order-disputes'
-            if invoice:
+            if key == 'order':
                 clean['receipt'] = 8
             neighbor = dict(clean, **{key: 3})
 
@@ -35,6 +36,8 @@ class AllHolds(unittest.TestCase):
 
             def read(result, group):
                 value = result[group]
+                if pack == 'receipt-scope':
+                    return value[8]
                 if invoice:
                     self.assertEqual(value['total'], value['receipts'][8])
                     return value['total']
@@ -118,7 +121,7 @@ class AllHolds(unittest.TestCase):
         for pack, name, scope, key, first, second in PACKS[1:]:
             grouped = pack == 'receipt-replay'
             lang = dl.Language(packs=[pack])
-            program = name if grouped else 'agreed units'
+            program = {'receipt-scope': 'latest units', 'order-disputes': 'agreed units'}.get(pack, name)
             sql = cp.to_sql(lang, program, scope, 'cases', order_col='ord')
             db = sqlite3.connect(':memory:')
             db.execute(f'CREATE TABLE cases(ord, id, {first}, units)')

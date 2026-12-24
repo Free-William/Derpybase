@@ -85,7 +85,7 @@ def main(argv=None):
     print("rendering staging files")
     rd = render.Render(w, an, hcc, a.out, keep=keep)
     if a.blind:
-        rd.bust["CB"] = {"family": "blind reality"}
+        rd.bust["CB"] = rd.bust["CD"] = {"family": "blind reality"}
     manifest = rd.run()
     ak = os.path.join(a.out, "answer_key")
     os.makedirs(ak, exist_ok=True)

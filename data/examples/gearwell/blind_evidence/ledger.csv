@@ -1,0 +1,8 @@
+scenario,buster,member_id,claims,first_day,last_day,label,robot,first,second
+foot,CD23,GW003772,D000000002 D000000003,2022-07-22,2022-08-26,Right fifth metatarsal fracture after recorded absence of right foot,Cogsley Diodé,Z89431,S92351A
+leg,CD23,GW000529,D000000004 D000000005,2026-02-08,2026-03-22,Left lesser toe fracture after left below-knee amputation status,Bolt Circuitson,Z89512,S92512A
+uterus,CD23,GW001588,D000000006 D000000007,2023-06-02,2023-06-30,Submucous uterine fibroid after recorded absence of uterus and cervix,Coil Wireman,Z90710,D250
+spleen,CD23,GW002998,D000000008 D000000009,2022-05-12,2022-06-02,Splenic infarction after recorded absence of spleen,Piston Sprocketti,Z9081,D735
+ovaries,CD23,GW003650,D000000010 D000000011,2024-05-01,2024-05-19,Right corpus luteum cyst after bilateral ovarian absence,Sparky Capacitor,Z90722,N8311
+blood,CD23,GW000613,D000000012 D000000013,2025-05-14,2025-05-14,O negative and AB positive on same date,Dyna Hydraulix,Z6741,Z6730
+control,CD23,GW002442,D000000014 D000000015,2023-04-23,2023-05-28,No flag for left toe fracture with absent right foot,Xenon Lockridge,Z89431,S92512A

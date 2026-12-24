@@ -1,0 +1,8 @@
+scenario,first,second,gap,sex,label
+foot,Z89431,S92351A,35,,Right fifth metatarsal fracture after recorded absence of right foot
+leg,Z89512,S92512A,42,,Left lesser toe fracture after left below-knee amputation status
+uterus,Z90710,D250,28,2,Submucous uterine fibroid after recorded absence of uterus and cervix
+spleen,Z9081,D735,21,,Splenic infarction after recorded absence of spleen
+ovaries,Z90722,N8311,18,2,Right corpus luteum cyst after bilateral ovarian absence
+blood,Z6741,Z6730,0,,O negative and AB positive on same date
+control,Z89431,S92512A,35,,No flag for left toe fracture with absent right foot

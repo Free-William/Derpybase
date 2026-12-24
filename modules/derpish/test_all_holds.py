@@ -98,6 +98,11 @@ class AllHolds(unittest.TestCase):
                 self.assertEqual(got, held(expected, 'cannot judge'), mode)
         db.close()
 
+    def test_empty_pile_has_one_cause(self):
+        lang = dl.Language(packs=['bi'])
+        for mode, call, held in paths(lang, ('pooled mean', 'business/reporting')):
+            self.assertEqual(call(pile=[]), held('nothing to take the smallest of'), mode)
+
     def test_sql_sample_validation(self):
         # Exercise the pooled-mean guard independently of exact fraction SQL.
         lang = dl.Language(packs=['bi'])

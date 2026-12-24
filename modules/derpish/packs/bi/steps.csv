@@ -59,8 +59,8 @@ pooled mean,business/reporting,6,amount,add up,totals
 pooled mean,business/reporting,7,size,add up,sizes
 pooled mean,business/reporting,8,rate,out of,amount|size
 pooled mean,business/reporting,9,means,each,pile|sample mean
-pooled mean,business/reporting,10,highest,largest of,means
-pooled mean,business/reporting,11,mean valid,is,highest|highest
+pooled mean,business/reporting,10,least mean,smallest of,means
+pooled mean,business/reporting,11,mean valid,is,least mean|least mean
 pooled mean,business/reporting,12,checked,held when,"bad|good|""negative sample size"""
 pooled mean,business/reporting,13,ready,both,checked|mean valid
 pooled mean,business/reporting,14,answer,either,ready|rate|checked

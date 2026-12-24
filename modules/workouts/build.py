@@ -8,7 +8,7 @@ index.html that opens from disk.
 Data is fetched at build time and cached in modules/workouts/.cache (not committed). Each page embeds only the
 columns its rows use.
 """
-import argparse, csv, datetime as dt, io, json, os, sys, urllib.request
+import argparse, csv, datetime as dt, io, json, os, re, sys, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COMMIT = 'bf19d2906a178c076fd4dcc3c76dd098afbec484'
@@ -104,11 +104,40 @@ def read_rows_bom(p):
         return list(csv.DictReader(f))
 
 
-PREP = {'W01': prep_W01, 'W02': prep_W02, 'W03': prep_W03, 'W04': prep_W04}
+def embedded_tables(wid, family='claude'):
+    p = os.path.join(HERE, 'entries', family, wid, 'index.html')
+    txt = open(p, encoding='utf-8').read()
+    m = re.search(r'var WK = (.*?);\n</script>', txt, re.S)
+    if not m:
+        raise RuntimeError('No embedded WK payload in ' + p)
+    return json.loads(m.group(1))['tables']
+
+
+def pinned_orders_2023(wow):
+    rel = '2024/Superstore 2023.csv'
+    if wow or os.path.exists(os.path.join(CACHE, rel.replace('/', '__'))):
+        return prep_W01(wow)
+    return embedded_tables('W01', 'claude'), rel
+
+
+def pinned_orders_products(wow):
+    rel = '2023/Sample - Superstore.xls'
+    if wow or os.path.exists(os.path.join(CACHE, rel.replace('/', '__'))):
+        return prep_W04(wow)
+    return embedded_tables('W04', 'claude'), rel
+
+
+PREP = {
+    'W01': prep_W01, 'W02': prep_W02, 'W03': prep_W03, 'W04': prep_W04,
+    'W13': pinned_orders_products, 'W14': pinned_orders_2023,
+    'W15': pinned_orders_2023, 'W16': pinned_orders_2023,
+}
+FAMILIES = {'W13': 'gemini', 'W14': 'gemini', 'W15': 'gemini', 'W16': 'gemini'}
 NUMERIC = {'layer', 'default', 'min', 'max', 'step'}
 
 
-def build(wid, wow, family='claude'):
+def build(wid, wow, family=None):
+    family = family or FAMILIES.get(wid, 'claude')
     edir = os.path.join(HERE, 'entries', family, wid)
     w = [r for r in read_rows(os.path.join(HERE, 'rows', 'workouts.csv')) if r['id'] == wid][0]
     tables, rel = PREP[wid](wow)
@@ -139,7 +168,7 @@ def build(wid, wow, family='claude'):
         '<script>\nvar WK = ' + json.dumps(WK, separators=(',', ':')) + ';\n</script>\n'
         '<script>\n' + feel + '\n</script>\n<script>\n' + kit('layer.js') + '\n</script>\n<script>\n' + kit('ui.js') + '\n</script>\n' + extra +
         '<script>\n' + open(os.path.join(edir, 'view.js'), encoding='utf-8').read() + '\n</script>\n</body></html>\n')
-    with open(os.path.join(edir, 'index.html'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(edir, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(html)
     return os.path.join(edir, 'index.html'), len(html)
 
@@ -149,12 +178,20 @@ DATA_NOTE = {
     'W02': "Real World Fake Data (synthetic); visit end = arrival + wait",
     'W03': "John Snow's 1854 map, digitised; 489 deaths, 8 pumps",
     'W04': "Superstore 2022.2, as the challenge used it",
+    'W13': "Superstore 2022.2 (10,194 lines, 1,849 products), pinned commit bf19d29",
+    'W14': "Superstore 2023 (9,994 lines, 49 states), pinned commit bf19d29",
+    'W15': "Superstore 2023 (9,994 lines, 49 states x 48 months), pinned commit bf19d29",
+    'W16': "Superstore 2023 (9,994 lines, 49 states across 8 entry cohorts), pinned commit bf19d29",
 }
 LICENCE = {
     'W01': "Superstore is Tableau's sample data, shared for the challenge by Workout Wednesday.",
     'W02': "Hospital ER is from the Real World Fake Data project (synthetic records, no real patients), shared by Workout Wednesday.",
     'W03': "The cholera data digitises John Snow's 1854 map (public domain), shared by Workout Wednesday.",
     'W04': "Superstore is Tableau's sample data, shared for the challenge by Workout Wednesday.",
+    'W13': "Superstore is Tableau's sample data, shared for Workout Wednesday at commit bf19d29.",
+    'W14': "Superstore is Tableau's sample data, shared for Workout Wednesday at commit bf19d29.",
+    'W15': "Superstore is Tableau's sample data, shared for Workout Wednesday at commit bf19d29.",
+    'W16': "Superstore is Tableau's sample data, shared for Workout Wednesday at commit bf19d29.",
 }
 
 if __name__ == '__main__':
@@ -162,6 +199,7 @@ if __name__ == '__main__':
     ap.add_argument('--wow', help='local clone of Workout-Wednesday/data')
     ap.add_argument('ids', nargs='*')
     a = ap.parse_args()
-    for wid in a.ids or [d for d in sorted(os.listdir(os.path.join(HERE, 'entries', 'claude'))) if d in PREP and os.path.exists(os.path.join(HERE, 'entries', 'claude', d, 'view.js'))]:
+    default_ids = [wid for wid in sorted(PREP) if os.path.exists(os.path.join(HERE, 'entries', FAMILIES.get(wid, 'claude'), wid, 'view.js'))]
+    for wid in a.ids or default_ids:
         p, n = build(wid, a.wow)
         print('built', os.path.relpath(p, HERE), '%.0f KB' % (n / 1024))

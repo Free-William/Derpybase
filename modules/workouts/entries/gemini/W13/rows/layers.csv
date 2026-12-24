@@ -1,0 +1,6 @@
+view,layer,mark,x,y,when,about
+w13,1,area,prod_pct,cum_share,,"Shaded concentration zone up to the crossing product"
+w13,2,curve,prod_pct,cum_share,,"Cumulative Pareto curve sorted descending by sales"
+w13,3,ref_h,prod_pct,cum_share,,"Horizontal target threshold guide at {target}%"
+w13,4,ref_v,prod_pct,cum_share,,"Vertical drop line at the exact crossing product"
+w13,5,cross_dot,prod_pct,cum_share,,"Highlighted crossing marker and KPI badge"

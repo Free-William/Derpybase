@@ -1,0 +1,4 @@
+id,label,kind,default,min,max,step,unit,options,about
+target,Pareto target,number,80,50,95,5,%,,"Cumulative sales threshold (e.g. 80% for 80/20 concentration)"
+scope,Category filter,choice,all,,,,,all=All Categories|Furniture=Furniture|Office Supplies=Office Supplies|Technology=Technology,"Slice the Pareto curve inside one category without touching table-calc Compute Using"
+scale_mode,X axis,choice,pct,,,,,pct=% of Products|rank=Product Rank,"Switch between entity-percentile axis and raw product count"

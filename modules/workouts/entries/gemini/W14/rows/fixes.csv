@@ -1,0 +1,4 @@
+id,workout,hack,studio_fix,fix_kind,where,evidence,family
+F17,W14,H-TOPNOTHER,"fields.csv row `state_topn` (kind=topn, from=state, by={rank_by}, keep={n}, other=All Others) ranks under active filters and re-aggregates every measure (including weighted avg_order ratio) directly from raw rows",rows,kit/layer.js kind topn; entries/gemini/W14/rows/fields.csv,test_layer.js T-W14-topn,gemini
+F18,W14,H-OTHERSORT,"fields.csv `pin={pin}` (last|first) pins All Others in order() regardless of its total magnitude, removing Tableau's hidden 0/1 sort pill",rows,kit/layer.js order() topn pin; entries/gemini/W14/rows/fields.csv,test_layer.js T-W14-pin,gemini
+F19,W14,H-OTHERCOUNT,"measures.csv `states_n` (countd state) and cells()._bucket_count expose the exact folded state count automatically without COUNTD/WINDOW_COUNT string hacks",rows,kit/layer.js cells()/_bucket_count; entries/gemini/W14/rows/measures.csv,test_layer.js T-W14-count,gemini

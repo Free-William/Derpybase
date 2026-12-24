@@ -1,0 +1,6 @@
+table,name,label,kind,from,bin,by,keep,other,pin,source,about
+orders,state,State,dim,,,,,,,State,"Customer state (49 US states in Superstore 2023)"
+orders,order_date,Order date,datetime,,,,,,,Order Date,"Date order was placed"
+orders,year,Year,time,order_date,year,,,,,Order Date,"Calendar year derived from order_date"
+orders,sales,Sales,num,,,,,,,Sales,"Order line sales in US dollars"
+orders,state_topn,Top N states + All Others,topn,state,,{rank_by},{n},All Others,{pin},State,"Dynamic Top {n} states by {rank_by} under active filters, folding the rest into one pinned All Others bucket"

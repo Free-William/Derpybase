@@ -1,0 +1,4 @@
+view,layer,mark,when,about
+w14,1,bar,,"Horizontal bar per Top N state plus pinned All Others remainder"
+w14,2,divider,,"Subtle rule separating Top N members from the pinned All Others bucket"
+w14,3,val_label,,"Value, share of total, and folded-state count annotation"

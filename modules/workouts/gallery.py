@@ -30,6 +30,10 @@ def main():
             if os.path.exists(os.path.join(HERE, p)):
                 page = p
         thumb = os.path.join(os.path.dirname(page), 'thumb-a.jpg') if page else ''
+        if page and not os.path.exists(os.path.join(HERE, thumb)):
+            alt_thumb = os.path.join(os.path.dirname(page), 'thumb-a.svg')
+            if os.path.exists(os.path.join(HERE, alt_thumb)):
+                thumb = alt_thumb
         mine = [f for f in fixes if f['workout'] == w['id']]
         hk = ''.join('<li><b>%s</b> %s</li>' % (e(hacks[h]['hack']), '<span class="ok">fixed as %s</span>' % e(f[0]['fix_kind']) if (f := [x for x in mine if x['hack'] == h]) else '<span class="open">open</span>') for h in w['tableau_hacks'].split('|') if h in hacks)
         cards.append(
@@ -42,8 +46,9 @@ def main():
         e(f['workout']), e(hacks.get(f['hack'], {}).get('hack', f['hack'])), e(hacks.get(f['hack'], {}).get('in_tableau', '')), e(f['studio_fix']), e(f['fix_kind'] + ' · ' + f['where'])) for f in fixes)
     n_fixed = len({(f['workout'], f['hack']) for f in fixes})
     n_all = sum(len(w['tableau_hacks'].split('|')) for w in ws)
-    out = TEMPLATE.replace('{{CARDS}}', ''.join(cards)).replace('{{ROWS}}', trs).replace('{{N}}', str(n_fixed)).replace('{{ALL}}', str(n_all))
-    with open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8') as f:
+    out = (TEMPLATE.replace('{{CARDS}}', ''.join(cards)).replace('{{ROWS}}', trs)
+           .replace('{{N}}', str(n_fixed)).replace('{{ALL}}', str(n_all)).replace('{{WCOUNT}}', str(len(ws))))
+    with open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(out)
     print('gallery: %d workouts, %d of %d hacks answered' % (len(ws), n_fixed, n_all))
 
@@ -72,7 +77,7 @@ code{font-size:11px;color:#5b6068}
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
 </style></head><body>
 <header><h1>Workouts: Tableau challenges, rebuilt in DERPYBase Studio</h1>
-<p>Twelve public <a href="https://workout-wednesday.com/">Workout Wednesday</a> Tableau challenges, each rebuilt from its own data by one of three AI families. Many of these challenges exist because Tableau needs a workaround (level-of-detail gymnastics, dual axes, densification tables, sort hacks). Each workaround here gets a fix in Studio's layer, written as rows where possible.</p>
+<p>{{WCOUNT}} public <a href="https://workout-wednesday.com/">Workout Wednesday</a> Tableau challenges, each rebuilt from its own data by one of three AI families. Many of these challenges exist because Tableau needs a workaround (level-of-detail gymnastics, dual axes, densification tables, sort hacks). Each workaround here gets a fix in Studio's layer, written as rows where possible.</p>
 <p><b>{{N}} of {{ALL}}</b> listed workarounds have a fix row so far. Every challenge author is credited on their card and on the page.</p></header>
 <main><div class="grid">{{CARDS}}</div>
 <h2 style="margin-top:28px">How Tableau did it, how Studio does it</h2>

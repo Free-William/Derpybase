@@ -1,0 +1,5 @@
+table,name,label,kind,from,bin,fill,source,about
+orders,state,State,dim,,,,State,"Customer state (49 US states)"
+orders,order_date,Order date,datetime,,,,Order Date,"Order date"
+orders,month,Month,time,order_date,month,0,Order Date,"Calendar month; fill=0 ensures silent zero-order months count as $0 inside rolling windows instead of pulling older months across gaps"
+orders,sales,Sales,num,,,,Sales,"Order line sales in US dollars"

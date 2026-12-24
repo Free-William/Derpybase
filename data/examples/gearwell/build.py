@@ -55,8 +55,8 @@ def main(argv=None):
         rng = random.Random(int(s["seed"]) + 3)
         ids = [m["mid"] for m in w.members]
         keep = set(rng.sample(ids, min(len(ids), int(s["sample_members"]))))
-    print("dropped outside visits dated inside hospital stays: %(claims)d claims, %(registry)d registry shots, "
-          "%(chart)d chart notes" % w.dropped_in_stays)
+    print("dropped outside visits dated inside hospital stays or repeated that day: %(claims)d claims, %(registry)d "
+          "registry shots, %(chart)d chart notes" % w.dropped_in_stays)
     print("scoring (analytic and risk tables)")
     hcc = score.HCC(score.Meta(a.meta))
     an = score.build(w, a.meta)

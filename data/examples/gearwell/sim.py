@@ -1033,6 +1033,15 @@ class World:
         def inside(mid, day):
             return any(a < day < b for a, b in spans.get(mid, ()))
         claims = {c["cid"] for c in self.claims if c.get("svc") in outside and inside(c["mid"], c["from"])}
+        # the same visit twice on one day from one doctor would be denied as a duplicate: keep the first
+        seen = set()
+        for c in sorted(self.claims, key=lambda c: c["cid"]):
+            if c.get("svc") not in outside or c["cid"] in claims:
+                continue
+            k = (c["mid"], c["from"], c["thru"], c.get("clin"), c.get("code"))
+            if k in seen:
+                claims.add(c["cid"])
+            seen.add(k)
         imm = [i for i, r in enumerate(self.imm) if inside(r["mid"], r["day"])]
         chart = [i for i, r in enumerate(self.chart) if inside(r["mid"], r["day"])]
         return claims, imm, chart
@@ -1067,6 +1076,12 @@ class World:
         self.mds = [e for e in self.mds if not (dead.get(e["mid"]) and e["target"] > dead[e["mid"]])]
         self.rx = [r for r in self.rx if not (dead.get(r["mid"]) and r["day"] > dead[r["mid"]])]
         self.mcd = [r for r in self.mcd if not (dead.get(r["mid"]) and r["from"] > dead[r["mid"]])]
+        # a Medicaid crossover follows its Medicare claim: gone when the claim is gone, same dates (clipped at death)
+        by_cid = {c["cid"]: c for c in self.claims}
+        self.mcd = [r for r in self.mcd if r.get("kind") != "CROSSOVER" or r["medicare_cid"] in by_cid]
+        for r in self.mcd:
+            if r.get("kind") == "CROSSOVER":
+                r["from"], r["thru"] = by_cid[r["medicare_cid"]]["from"], by_cid[r["medicare_cid"]]["thru"]
         self.imm = [r for r in self.imm if not (dead.get(r["mid"]) and r["day"] > dead[r["mid"]])]
         self.chart = [r for r in self.chart if not (dead.get(r["mid"]) and r["day"] > dead[r["mid"]])]
         self.claims.sort(key=lambda c: (c["from"], c["cid"]))

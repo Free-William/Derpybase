@@ -4,17 +4,16 @@ Three weeks of daily batches, with four planted changes the gate must hold (see 
 import csv
 import datetime as dt
 import random
+from pathlib import Path
 
 rnd = random.Random(7)
 PEOPLE = [("ana", "Ana Ruiz", "engineer"), ("bo", "Bo Lindqvist", "engineer"), ("chen", "Chen Wei", "engineer"),
           ("dee", "Deepa Nair", "designer"), ("eli", "Eli Okafor", "QA"), ("fran", "Fran Moretti", "product owner")]
 EPICS = [("E1", "Self-serve sign-up"), ("E2", "Billing v2"), ("E3", "Faster search")]
-WORDS = {"E1": ["Email verification", "Sign-up form validation", "Welcome tour", "Password rules", "SSO button",
-                "Invite teammates", "Onboarding checklist", "Rate-limit sign-ups", "Sign-up analytics"],
-         "E2": ["Proration on plan change", "Invoice PDF", "Card update flow", "Tax by region", "Dunning emails",
-                "Refund endpoint", "Billing history page", "Usage meter", "Coupon codes", "Currency display"],
-         "E3": ["Search index rebuild", "Typo tolerance", "Result ranking", "Search filters UI", "Query latency alarm",
-                "Recent searches", "Highlight matches", "Search API pagination", "Empty-state copy"]}
+issue_titles = {epic: [] for epic, _ in EPICS}
+with Path(__file__).with_name("sample_issue_titles.csv").open(encoding="utf-8", newline="") as file:
+    for row in csv.DictReader(file):
+        issue_titles[row["epic"]].append(row["title"])
 TYPES = ["Story", "Story", "Story", "Task", "Bug", "Spike"]
 COMP = {"E1": "Web", "E2": "API", "E3": "Data"}
 rows = []
@@ -47,7 +46,7 @@ for eid, title in EPICS:
 issues, n = {}, 100
 devs = ["ana", "bo", "chen", "dee", "eli"]
 for eid, _ in EPICS:
-    for i, title in enumerate(WORDS[eid]):
+    for i, title in enumerate(issue_titles[eid]):
         n += 1
         key = "issue:LAN-%d" % n
         sprint = "S1" if eid == "E1" or (eid == "E3" and i < 3) else ("S2" if i < 7 else None)

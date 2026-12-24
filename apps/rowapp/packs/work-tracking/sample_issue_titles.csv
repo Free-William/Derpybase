@@ -1,0 +1,29 @@
+epic,title
+E1,Email verification
+E1,Sign-up form validation
+E1,Welcome tour
+E1,Password rules
+E1,SSO button
+E1,Invite teammates
+E1,Onboarding checklist
+E1,Rate-limit sign-ups
+E1,Sign-up analytics
+E2,Proration on plan change
+E2,Invoice PDF
+E2,Card update flow
+E2,Tax by region
+E2,Dunning emails
+E2,Refund endpoint
+E2,Billing history page
+E2,Usage meter
+E2,Coupon codes
+E2,Currency display
+E3,Search index rebuild
+E3,Typo tolerance
+E3,Result ranking
+E3,Search filters UI
+E3,Query latency alarm
+E3,Recent searches
+E3,Highlight matches
+E3,Search API pagination
+E3,Empty-state copy

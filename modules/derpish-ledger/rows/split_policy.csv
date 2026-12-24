@@ -1,0 +1,4 @@
+policy_id,split_unit,dedup_inherited,holdout_scenario,holdout_rule_family,include_twins,include_english_control,status,notes
+baseline_pr362,raw_input_hash,no,none,none,no,no,baseline,PR 362 slices.py: hashes input independently for read vs write (77.8% row / 83.3% distinct inverse leakage; 0/2 plans in test)
+fork_a_canonical_pair,canonical_pair_hash,yes,none,none,no,no,dropped_as_data,Conventional fix: hashes canonical unordered (line|row) pair and keeps own rows only; fixes inverse leakage (0%) but still leaks same-program steps across train/test and has 0 held-out rule families or twins
+fork_b_program_and_twins,program_group_hash,yes,games/rain jars,healthcare/returns,yes,yes,kept,Winning fork: splits by canonical program group (0% inverse leakage AND 0% same-program step leakage), holds out an entire scenario and an entire rule family, adds 6-kind decision twins and matched English controls

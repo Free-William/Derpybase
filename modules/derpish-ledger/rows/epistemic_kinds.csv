@@ -1,0 +1,7 @@
+kind,status_code,default_gate,required_fields,spec_required_keys,forbidden_collapse,hearth_verb,hearth_reason_code,source
+missing,ABSENT,hold,missing_ref|affected_outputs|absent_marker,missing_ref|affected|open_gate,coerce_to_zero_or_empty,NOT_RECORDED,evidence_absent,ChatGPT uncertainty notes 2026-12-15
+cannot_judge,OUT_OF_SCOPE,escalate,verbatim_span|unsupported_part|escalate_to,verbatim_span|escalate_to|open_gate,conflate_with_missing_or_not_recorded,OUT_OF_SCOPE,outside_capability,ChatGPT uncertainty notes 2026-12-15
+disagree,CONFLICT,ask,claim_a|source_a|claim_b|source_b|resolver_rule,claim_a|source_a|claim_b|source_b|resolver|open_gate,drop_source_or_average,BRANCH_AMBIGUITY,sources_disagree,ChatGPT uncertainty notes 2026-12-15
+readings,AMBIGUOUS,ask,reading_bindings|witness|settling_ask,readings|witness|open_gate,single_answer_or_blend_or_binding_swap,BRANCH_AMBIGUITY,multiple_readings,ChatGPT uncertainty notes 2026-12-15
+late_fix,PROVISIONAL,hold,valid_time|known_at|supersedes_id|cascade_targets,valid_time|known_at|targets|open_gate,apply_undated_or_ignore_prior_answers,CORRECT,retroactive_fix,ChatGPT uncertainty notes 2026-12-15
+worked_out,INFERRED,explore,evidence_refs|assumptions|falsifier_test,evidence|assumption|falsifier|open_gate,present_as_observed_fact,CLAIM,derived_inference,ChatGPT uncertainty notes 2026-12-15

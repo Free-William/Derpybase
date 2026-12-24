@@ -85,8 +85,11 @@ def approve(conn, entity, by, decision_id, at):
     if not entity.startswith(OWN_PREFIXES):
         raise k.Refusal(["%s isn't a rights entity; set_rights can't approve it" % entity])
     snap = Rights(conn, known_at=at, on=at[:10])
-    proposers = {r[0] for r in conn.execute("SELECT DISTINCT source FROM current WHERE entity=? AND approval='proposed'",
-                                            (entity,))}
+    # everyone who proposed since the last decision, superseded proposals too (break-it ACCT-08)
+    last = conn.execute("SELECT MAX(learned_at) FROM store WHERE entity=? AND approval IN ('approved', 'rejected')",
+                        (entity,)).fetchone()[0] or ""
+    proposers = {r[0] for r in conn.execute("SELECT DISTINCT source FROM store WHERE entity=? AND approval='proposed' "
+                                            "AND learned_at >= ?", (entity, last))}
     problems = []
     if snap.setting("four_eyes") == "yes" and by in proposers:
         problems.append("%s proposed %s and can't also approve it (four eyes)" % (by, entity))

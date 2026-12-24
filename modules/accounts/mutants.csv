@@ -7,7 +7,7 @@ accounts.py,"if not snap.can(by, a[""capability""], a[""object""])[""allowed""]:
 accounts.py,"if (approved[-1], new) not in allowed:",if False:,any lifecycle move
 accounts.py,"raise k.Refusal([""no approvers row covers","return k.approve(conn, entity, by, decision_id, at)\n        raise k.Refusal([""no approvers row covers",unknown prefix approved
 accounts.py,"_require(snap, asker, (""audit_rights"", ""set_rights""), ""rights"")\n    for g in",for g in,what-if open to all
-accounts.py,"if not (e.get(""kind"") == ""member_of"" and e.get(""from"") == p and e.get(""to"") in leave)]",if True],what-if ignores leave
+accounts.py,"e.get(""to"") in leave","e.get(""to"") in ()",what-if ignores leave
 accounts.py,"if asked_by == ctx[""subject_principal""] or",if True or,verify bypass
 accounts.py,"shown[ent][a] = ""[another person]""",shown[ent][a] = v,others not masked
 accounts.py,"if ent not in ctx[""records""] or attr not in ctx[""records""][ent]:",if not ent:,correct anyone's record

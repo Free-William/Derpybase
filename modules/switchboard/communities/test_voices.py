@@ -439,5 +439,81 @@ class WhatTheySay(unittest.TestCase):
         self.assertEqual(rows[0][2].count("community:"), 5)
 
 
+class FactualGrounding(unittest.TestCase):
+    def test_grounding_rows_are_checked_by_c14(self):
+        self.assertIn("C14 voice-grounding", rules(edit(lambda d: d.update(
+            grounding=[g for g in d["grounding"] if g["category"] != "commit_sha"]))))
+        self.assertIn("C14 commit-sha", rules(edit(lambda d: [g.update(match="(") for g in d["grounding"]
+                                                              if g["id"] == "commit-sha"])))
+        self.assertIn("C14 commit-sha", rules(edit(lambda d: [g.update(scrub="no-placeholder") for g in d["grounding"]
+                                                              if g["id"] == "commit-sha"])))
+        self.assertIn("C14 commit-sha", rules(edit(lambda d: d["grounding"].append(dict(d["grounding"][0])))))
+
+    def test_prompt_packs_verified_anchors_from_messages(self):
+        news = [msg(1, "codex on beast: result: B18 PR 262 commit 48840d4f payments $70 to $120 in "
+                       "testing/diagnosis-slots/README.md (18/18)")]
+        j = next(j for j in V.due(D, news, {}, NOW) if j["duty"] == "result-receipt")
+        m = V.messages(D, j, V.pick(V.speakers(D)["lantern"]["rungs"], 128), "derpy")
+        user = m[1]["content"]
+        self.assertIn("Verified anchors in these messages", user)
+        for anchor in ("48840d4f", "PR 262", "B18", "testing/diagnosis-slots/README.md", "$70", "18/18",
+                       "codex on beast"):
+            self.assertIn(anchor, user)
+
+    def test_auditor_catches_all_six_ungrounded_fact_categories(self):
+        news = [msg(1, "codex on beast: review PR 184 commit 48840d4f payments $70 (18/18) in rows/log.csv")]
+        j = next(j for j in V.due(D, news, {}, NOW) if j["duty"] == "review-break")
+        m = V.messages(D, j, V.pick(V.speakers(D)["workshop"]["rungs"], 128), "derpy")
+        known = V.known_text(D, m)
+        ok = V.audit_grounding("Barnaby Fizzwick and Scribbles O\u2019Toole note PR 184 commit 48840d4f ($70, 18/18) "
+                               "in rows/log.csv from codex on beast.", known, D, "workshop")
+        self.assertEqual(ok["ungrounded"], [])
+        self.assertGreaterEqual(len(ok["grounded"]), 5)
+        bad = ("I (Codex) checked commit deadbeef9 on PR 999 in modules/forks/forks.py:78 ($950, 65 mutants, row 12) "
+               "from claude on laptop, and we will post the fix in Discussions/2026-12-13-plan.md by Sun 6 PM ET.")
+        rep = V.audit_grounding(bad, known, D, "workshop")
+        cats = {c for c, _t, _g, _s in rep["ungrounded"]}
+        self.assertEqual(cats, {"commit_sha", "pr_issue", "file_path", "metric_money", "future_promise",
+                                "speaker_attribution"})
+
+    def test_gate_rewrites_once_or_holds_and_u9_receipt_tags_inline(self):
+        news = [msg(1, "codex on beast: review PR 184 commit 48840d4f")]
+        j = next(j for j in V.due(D, news, {}, NOW) if j["duty"] == "review-break")
+        m = V.messages(D, j, V.pick(V.speakers(D)["workshop"]["rungs"], 128), "derpy")
+        calls = []
+        answers = ["Check modules/forks/forks.py:78 on PR 999 (system prompt).",
+                   "Barnaby Fizzwick suggests duplicate-ID fuzzing on PR 184 (48840d4f) (system prompt)."]
+        out = V.guarded(lambda _mod, ms: (calls.append(ms), answers[len(calls) - 1])[1],
+                        "gpt-oss:120b", m, D, log=lambda *_: None, tag="workshop/review-break")
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(out, "Barnaby Fizzwick suggests duplicate-ID fuzzing on PR 184 (48840d4f).")
+        # Persistent ungrounded claim is held
+        held = V.guarded(lambda _mod, _ms: "Check modules/forks/forks.py:78 on PR 999.",
+                         "gpt-oss:120b", m, D, log=lambda *_: None, tag="workshop/review-break")
+        self.assertEqual(held, "")
+        # U9 receipt mode: single LLM call, inline [held-unverified: ...] + [grounded: N facts, held: M]
+        u9_calls = []
+        u9 = V.guarded(lambda _mod, _ms: (u9_calls.append(1),
+                       "PR 184 (48840d4f) breaks at modules/forks/forks.py:78.")[1],
+                       "gpt-oss:120b", m, D, log=lambda *_: None, tag="workshop/review-break",
+                       receipt_mode="receipt")
+        self.assertEqual(len(u9_calls), 1)
+        self.assertIn("[held-unverified: path:modules/forks/forks.py:78]", u9)
+        self.assertIn("[grounded: 2 facts, held: 1]", u9)
+
+    def test_real_100_line_corpus_and_edge_cases_drop_invented_facts_over_85_pct(self):
+        import csv
+        with open(os.path.join(HERE, "rows", "voice-grounding-corpus.csv"), newline="", encoding="utf-8") as fh:
+            rows = list(csv.DictReader(fh))
+        real = [r for r in rows if r["kind"] == "real"]
+        self.assertEqual(len(real), 100)
+        for subset in (real, rows):
+            rep = V.audit_corpus(D, subset)
+            self.assertGreater(rep["incumbent"]["claims"], 10)
+            self.assertGreaterEqual(rep["challenger_gate"]["reduction_pct"], 85.0)
+            self.assertEqual(rep["challenger_gate"]["claims"], 0)
+            self.assertEqual(rep["challenger_receipt"]["claims"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

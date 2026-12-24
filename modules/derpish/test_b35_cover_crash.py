@@ -229,6 +229,37 @@ class TestB35CoverCrashAndMonths(unittest.TestCase):
         self.assertEqual(_run_py3(T, "dom pair", sc, "row", {"m": "2026-03", "n": True})[0], "held")
         self.assertEqual(_run_py3(T, "dom pair", sc, "row", {"m": "2026-03", "n": False})[0], "held")
 
+        # Fixed-expectation contract (PR 1090 review fold): numeric string day numbers succeed across
+        # Python and SQLite, while malformed / non-ASCII / out-of-range strings hold with a reason.
+        fixed_cases = [
+            ({"m": "2024-02", "n": "1"}, ("val", "2024-02-01")),
+            ({"m": "2024-02", "n": " 15 "}, ("val", "2024-02-15")),
+            ({"m": "2024-02", "n": "\t29\n"}, ("val", "2024-02-29")),
+            ({"m": "2024-02", "n": "+1"}, ("val", "2024-02-01")),
+            ({"m": "2024-02", "n": "01"}, ("val", "2024-02-01")),
+            ({"m": "2024-02", "n": "30"}, ("val", None)),
+            ({"m": "2025-02", "n": "29"}, ("val", None)),
+            ({"m": "2024-02", "n": "0"}, ("held", None)),
+            ({"m": "2024-02", "n": "-1"}, ("held", None)),
+            ({"m": "2024-02", "n": "abc"}, ("held", None)),
+            ({"m": "2024-02", "n": "1.5"}, ("held", None)),
+            ({"m": "2024-02", "n": "1x"}, ("held", None)),
+            ({"m": "2024-02", "n": ""}, ("held", None)),
+            ({"m": "2024-02", "n": "1\x00"}, ("held", None)),
+            ({"m": "2024-02", "n": "\u0661"}, ("held", None)),  # Arabic-Indic digit
+        ]
+        _sql_f, fixed_sql_out = _run_sql(T, "dom pair", sc, ["m", "n"], [r for r, _ in fixed_cases])
+        for (row, want), srow in zip(fixed_cases, fixed_sql_out):
+            py_res = _run_py3(T, "dom pair", sc, "row", row)
+            sql_res = _norm_sql_row(srow)
+            self.assertEqual(py_res[0], want[0], (row, py_res, want))
+            self.assertEqual(sql_res[0], want[0], (row, sql_res, want))
+            if want[0] == "val":
+                self.assertEqual(py_res[1], want[1], (row, py_res, want))
+                self.assertEqual(sql_res[1], want[1], (row, sql_res, want))
+            else:
+                self.assertTrue(sql_res[1], (row, sql_res))
+
     def test_month_of_and_gearwell_member_months_4engine(self):
         """day of row, month of row (healthcare/gearwell/member months), and direct month of match Python 100%."""
         T = dl.Language(packs=["healthcare"])

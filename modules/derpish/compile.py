@@ -1158,20 +1158,28 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers):
     if word == "day of month":
         mv, nv = parts
         valid_m, y_int, m_int, last_day = _sql_month_parse(mv)
-        valid_n = ("((typeof(%s) = 'integer' OR (typeof(%s) = 'real' AND %s > -9e999 AND %s < 9e999)) "
-                   "AND CAST(%s AS INTEGER) >= 1)") % (nv, nv, nv, nv, nv)
+        tn = "trim(%s, ' ' || char(9) || char(10) || char(13))" % nv
+        tn_digits = "(CASE WHEN substr(%s, 1, 1) IN ('+', '-') THEN substr(%s, 2) ELSE %s END)" % (tn, tn, tn)
+        is_num_text = "(typeof(%s) = 'text' AND instr(%s, char(0)) = 0 AND length(%s) > 0 AND %s NOT GLOB '*[^0-9]*')" % (
+            nv, nv, tn_digits, tn_digits
+        )
+        n_parseable = "(typeof(%s) = 'integer' OR (typeof(%s) = 'real' AND %s > -9e999 AND %s < 9e999) OR %s)" % (
+            nv, nv, nv, nv, is_num_text
+        )
+        n_int = "(CASE WHEN typeof(%s) = 'text' THEN CAST(%s AS INTEGER) ELSE CAST(%s AS INTEGER) END)" % (nv, tn, nv)
+        valid_n = "(%s AND %s >= 1)" % (n_parseable, n_int)
         val = (
-            "(CASE WHEN %s AND %s AND CAST(%s AS INTEGER) <= %s "
-            "THEN printf('%%04d-%%02d-%%02d', %s, %s, CAST(%s AS INTEGER)) END)"
-        ) % (valid_m, valid_n, nv, last_day, y_int, m_int, nv)
+            "(CASE WHEN %s AND %s AND %s <= %s "
+            "THEN printf('%%04d-%%02d-%%02d', %s, %s, %s) END)"
+        ) % (valid_m, valid_n, n_int, last_day, y_int, m_int, n_int)
         bad = _sql_any_pred(hpreds + ["NOT (%s AND %s)" % (valid_m, valid_n)])
         h_col = "(CASE WHEN %s THEN 1 END)" % bad
         own_reason = (
             "(CASE WHEN %s IS NULL THEN 'no month supplied' "
             "WHEN %s IS NULL THEN 'no day number supplied' "
-            "WHEN NOT (%s) THEN 'no day ' || %s || ' of ' || %s "
+            "WHEN NOT (%s AND %s) THEN 'no day ' || %s || ' of ' || %s "
             "WHEN NOT (%s) THEN 'day ' || %s || ' of a month is not a day' END)"
-        ) % (mv, nv, valid_m, _sql_quote_safe(nv), _sql_quote_safe(mv), valid_n, _sql_quote_safe(nv))
+        ) % (mv, nv, valid_m, n_parseable, _sql_quote_safe(nv), _sql_quote_safe(mv), valid_n, n_int)
         r_col = _sql_coalesce(notes + [own_reason])
         e_col = _sql_coalesce(eagers)
         val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (bad, val)

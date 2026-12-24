@@ -212,8 +212,13 @@ def day_of_month(month, n):
     if month is None or n is None:
         return Held("no month supplied" if month is None else "no day number supplied", "missing")
     m_match = re.fullmatch(r"[ \t\n\r]*(\d{1,4})-(\d{1,2})[ \t\n\r]*", month, re.ASCII) if isinstance(month, str) else None
-    if m_match is None or isinstance(n, (bool, str, bytes, bytearray)):
+    if m_match is None or isinstance(n, (bool, bytes, bytearray)):
         return Held("no day %r of %r" % (n, month), "cannot judge")
+    if isinstance(n, str):
+        n_match = re.fullmatch(r"[ \t\n\r]*([+-]?\d+)[ \t\n\r]*", n, re.ASCII)
+        if n_match is None:
+            return Held("no day %r of %r" % (n, month), "cannot judge")
+        n = int(n_match.group(1))
     try:
         y, m = int(m_match.group(1)), int(m_match.group(2))
         if isinstance(n, float) and (n != n or n == float("inf") or n == float("-inf")):

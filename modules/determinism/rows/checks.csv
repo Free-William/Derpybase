@@ -1,0 +1,9 @@
+id,says,why
+DT1,"Every file has exactly its header columns, and ids are unique.","A misspelled column silently drops a field from the views."
+DT2,"Every task's verdict is listed in verdicts.csv and every evidence_kind in kinds.csv.","The ledger is only comparable if everyone uses the same three verdicts."
+DT3,"A task marked rows has ai_edge 'none'; a task marked core or ai names its AI edge.","'Rows' with a model still in it, or 'core' with no named edge, is the vague claim this ledger exists to stop."
+DT4,"Every path in a task's have column exists in the repository.","A claim that a piece already exists must point at it."
+DT5,"Every task and gap id a row refers to exists.","Dangling references hide which task a gap or win is about."
+DT6,"A gap lists two or more options, and its closer_kind is check, combine or route.","A gap with one option is a plain weakness, not an 'each has a gap' case."
+DT7,"saves, effort and confidence are whole numbers from 1 to 5.","The ranking is arithmetic over them."
+DT8,"An observed task has an evidence line, and LEDGER.md matches the rows.","Observed means someone looked; the view must never drift from the rows."

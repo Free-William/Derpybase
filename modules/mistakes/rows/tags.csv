@@ -122,3 +122,12 @@ forks,door-move-primitive/check-then-rename,K25,A name taken between check and r
 busters,B08,K27,Planned readmissions counted as readmissions: the exception rule lost.
 deadends,60,K71,"Rows pushed motion past the guards' limits and made a press slow to feel: the effect fought the person using it."
 deadends,61,K70,"The drawer fold, focus ring and blur looked right in a still and failed only live in a browser."
+busters,B46,K24,A code list frozen before a mid-year code change misses the new telehealth code.
+busters,B47,K20,A flu shot only the registry knows about reads as no shot in claims-only rates.
+busters,B48,K20,A screening written in the chart but never billed reads as not done.
+busters,B49,K25,A sample drawn from an early list keeps members who later fail the enrollment rule.
+busters,B50,K32,Each claim passes every row check; only two claims read together show the limb was already gone.
+busters,B51,K32,A second removal of the same organ is valid alone; only the robot's history shows it can't happen.
+busters,B52,K32,The office claim and the hospital claim are both normal; the stay that makes them impossible only exists after merging.
+busters,B53,K21,A newborn code on a robot in their seventies: a valid code and a valid birth date that can't both be true.
+busters,B54,K27,A procedure and a recorded sex that disagree: guessing which one wins is the mistake; it is a question for a person.

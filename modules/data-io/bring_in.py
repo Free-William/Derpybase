@@ -53,15 +53,6 @@ VALID_NAMES = {"valid_from": ("valid_from", "effective_from", "effective_date"),
 
 # ------------------------------------------------------------------------------------------------ plan
 
-def _code_domain(stream, c):
-    vals = [r.get(c["name"]) for r in stream.rows]
-    vals = [v for v in vals if v not in (None, "")]
-    distinct = sorted(set(vals))
-    if c["type"] == "string" and vals and len(distinct) <= ioc.CODE_MAX and len(vals) >= 2 * len(distinct):
-        return distinct
-    return None
-
-
 def _propose_key(stream):
     name = ioc.snake(stream.name)
     for cand in ("id", name + "_id", name.rstrip("s") + "_id"):
@@ -202,16 +193,22 @@ def plan(streams, store=None, learned_at=ioc.NOW, previous=None):
                 base = ioc.snake(c["name"])
                 attr = base if len(seen[base]) == 1 else "%s_%s" % (ioc.snake(s.name), base)
                 ktype = ioc.KERNEL_TYPE[c["type"]]
-                dom = _code_domain(s, c)
+                # Only a declared domain can constrain a later delivery.
+                allowed = ""
                 if c["type"] == "boolean":
-                    ktype, dom = "code", ["false", "true"]
-                elif dom:
-                    ktype = "code"
-                r.update(role="value", attr=attr, type=ktype, allowed="|".join(dom or []))
+                    ktype, allowed = "code", "false|true"
+                r.update(role="value", attr=attr, type=ktype, allowed=allowed)
                 term = known.get(attr)
                 own = "%s_%s" % (ioc.snake(s.name), base)
                 said = (c.get("comment") or "").strip()
                 mine_term = known.get(own)
+                # Reuse an approved code definition on a self-describing round trip.
+                for existing in (mine_term, term):
+                    if (said and existing and existing["approval"] == "approved"
+                            and existing["type"] == "code" and c["type"] == "string"
+                            and said == (existing["meaning"] or "").strip()):
+                        ktype = r["type"] = "code"
+                        break
                 if said and mine_term and mine_term["approval"] == "approved" and mine_term["type"] == ktype \
                         and said == (mine_term["meaning"] or "").strip():
                     r.update(attr=own, meaning=said, allowed=mine_term["allowed"] or r["allowed"],
@@ -238,9 +235,6 @@ def plan(streams, store=None, learned_at=ioc.NOW, previous=None):
                              status="proposed", origin="inferred",
                              note="meaning drafted from the column name; write a better one before approving" +
                                   ("; datetime kept as ISO text" if c["type"] == "datetime" else ""))
-                if dom and r["status"] == "approved" and r["origin"] == "declared" and c["type"] != "boolean" \
-                        and not r["note"].startswith("the source declares the store's own"):
-                    r.update(status="proposed", note=r["note"] + "; the domain was inferred from this read, so a person confirms it")
             rows.append(r)
     return rows
 
@@ -273,6 +267,21 @@ def review_md(streams, rows, source):
 
 
 # ------------------------------------------------------------------------------------------------ approve
+
+def approve_codes(path, target, rows, **changes):
+    """Approve one value column from explicit code rows, never from the delivery."""
+    if ioc.read_mapping(path).get(tuple(target.split(".", 1)), {}).get("role") != "value":
+        raise ioc.IORefused("select one column for the code list")
+    codes = []
+    for row in rows:
+        code = row.get("code")
+        if not isinstance(code, str) or not code or "|" in code or code.strip() != code:
+            raise ioc.IORefused("unrepresentable code %r: check pipes and surrounding whitespace" % code)
+        codes.append(code)
+    if not codes:
+        raise ioc.IORefused("empty code list")
+    return approve(path, target, type="code", allowed="|".join(codes), **changes)
+
 
 def approve(path, target, by="a person", status="approved", learned_at=ioc.NOW, **changes):
     latest = ioc.read_mapping(path)

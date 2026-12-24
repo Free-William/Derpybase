@@ -294,6 +294,10 @@ service span,service-hours,1,business/service hours,setting
 service status,service-hours,1,business/service hours,verb
 service verdict,service-hours,1,business/service hours,verb
 site approximate means,bi,3,business/reporting,verb
+site checked people in both,bi,3,business/reporting,verb
+site checked people only before,bi,3,business/reporting,verb
+site checked people only now,bi,3,business/reporting,verb
+site checked retention by subtraction,bi,3,business/reporting,verb
 site decimal medians,bi,3,business/reporting,verb
 site medians,bi,3,business/reporting,verb
 site name,bi,3,business/reporting,verb

@@ -14,6 +14,8 @@ For SQLite, keep score rows in an untyped or STRICT ANY table. Pass complete int
 
 Run the replay with `python3 modules/derpish/test_b35_derpish_packs_sql.py` from the repository root.
 
+Prefix any of the four checked retention programs with `site ` to group all visits by site before filtering by period. Sites with only older visits remain visible with zero. Keep incomplete events in the input. A missing person in a selected period holds the affected site. For controlled IDs use the explicit code list described in the data-io README and retain held events as incomplete rows.
+
 * **site decimal medians** takes rows from `measurements.measurement(site, reading)`. Supply decimal text, finite Decimal values, integers or null. Report a validation error before running the report. Only null sets `present` to false. Keep one measurement unit per report. The stored Decimal retains its scale, and the existing `exact sample` step converts it to a fraction for arithmetic. Readings 3 and 0.10 give 31/20. A site with only nulls stays visible with a missing hold. Run `python3 -m unittest test_decimal_medians` here for 2,800 samples across three Python paths.
 
 ### Missing samples in approximate means

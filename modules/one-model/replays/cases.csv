@@ -1,0 +1,6 @@
+case,what,tree_at,author_family,caught_by,items,in_card
+R1,review pre-pass (tools/review-prepass),0e437406,gemini,openai (Codex BEAST and DERPY),9,in-sample
+R2,exact rounding from one policy row (derpish),9aa9fdb3,openai,gemini (Antigravity),1,held-out
+R3,dlt bridge splits landing output per schema version (fork B),db3a46a7,gemini,openai (Codex DERPY),1,in-sample
+R4,accounts + rights + data-subject requests (modules/accounts),3ce0312e,claude,gemini (Antigravity break-it),7,held-out
+R5,typed keys and SQL holds (derpish b35-sql-holds),ba169a6e,openai,gemini (Antigravity),3,held-out

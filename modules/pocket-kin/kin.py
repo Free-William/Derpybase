@@ -222,6 +222,13 @@ def habits(m):
     return [x for x in (m.get("habits") or "").split("|") if x]
 
 
+def covers(mid):
+    """Habits a home carries for a person who works with one model, not a team of model families (rows/covers.csv;
+    Will 2026-12-24). Each says what another family used to catch; measured ones come first, then the rest."""
+    rs = [r for r in R("covers") if r["member"] == mid]
+    return sorted(rs, key=lambda r: (not r["tested"].startswith("measured"), r["tested"].startswith("untested")))
+
+
 def pack(mid, tier=None):
     """The member's core as a system prompt, cut to its tier's context window (about 3.5 characters a token, half the
     window). The core is the home, not the model (rows/core.csv; Will 2026-12-19): any model that reads this pack takes
@@ -233,6 +240,14 @@ def pack(mid, tier=None):
     tw = trait_words(mid)
     if tw:
         text += "\nWords you lean on: " + ", ".join(tw)
+    cv = covers(mid)
+    if cv:
+        head = "\nWhen you work with no other model to check you:"
+        for r in cv:
+            line = "\n- " + r["habit"]
+            if len(text) + len(head) + len(line) > budget:
+                break
+            text, head = text + head + line, ""
     text += "\n\nWhat you know best:\n"
     for sid in [s for s in m["training_slice"].split("|") if s]:
         for line in slice_lines(sid):

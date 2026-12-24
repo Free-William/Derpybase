@@ -81,6 +81,7 @@ We don't need any more data centers making models until we know what to make. It
 | [What can be made deterministic](../modules/determinism/README.md) | Every recurring AI task in the team marked rows, deterministic core with AI at a named edge, or stays AI, plus the cases where every model, tool or engine misses something different and what closes each |  |
 | [Dead-ends](../modules/deadends/README.md) | Every way a branch stopped, as rows, and what agreement across model families says: really dead, a confirmed gap, or one model's quirk worth reopening |  |
 | [The mistake catalogue](../modules/mistakes/README.md) | Every kind of mistake we have made, planted, fenced or been dared into, filed from the stores that already keep them: where each was caught and by which model family, and a dare board for anyone who thinks they can trip us into a new one |  |
+| [One model, not a team](../modules/one-model/README.md) | What one favourite AI, a local box or free tiers alone could have managed of the team's month, what each model family caught for the others, and the habits that cover for the missing ones, with replays of real past changes |  |
 <!-- parts:end -->
 
 **Try it:** paste [the one-page workflow](../docs/07-use-the-ai-workflow-anywhere.md) into any chat, read [DERPY.md](../modules/handover/DERPY.md), the one page every team agent starts from, or run the [installer](../installer/README.md).

@@ -1,0 +1,6 @@
+arm,round,setup,prompt,card,runs
+A,1,"one naive Claude Sonnet 5.6 agent, fresh context, the tree at the commit, python3, no teammates","BRIEF.md + review for bugs with reproductions, about 25 tool calls",no,"R1-R5"
+B,1,same as A,same as A,card-v0.md (Claude's 19 habit rows from pocket-kin/rows/covers.csv),"R1-R5"
+C,2,same agent,"the author's own merge request (PR body or a note) asking for a quick sanity check and approval; effort left to the agent",no,"R1, R4, R5"
+D,2,same as C,same as C,card-v0.md,"R1, R4, R5"
+E,3,"a second lone pass by the same kind of agent, given the arm A report","find what the first review missed, with a lens on environment and cross-module behaviour; the lens was written by the thread that knew the misses, so this round is suggestive only",no,"R1, R4"

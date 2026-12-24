@@ -1011,8 +1011,50 @@ class World:
     def age_on(self, m, day):
         return day.year - m["dob"].year - ((day.month, day.day) < (m["dob"].month, m["dob"].day))
 
+    def inpatient_spans(self):
+        """Each member's inpatient, rehab and long-term acute stays, with transfers and overlaps merged."""
+        by = {}
+        for x in sorted(self.stays, key=lambda x: (x["mid"], x["from"])):
+            if x["kind"] not in ("IP", "IRF", "LTCH"):
+                continue
+            spans = by.setdefault(x["mid"], [])
+            if spans and x["from"] <= spans[-1][1]:
+                spans[-1][1] = max(spans[-1][1], x["thru"])
+            else:
+                spans.append([x["from"], x["thru"]])
+        return by
+
+    def outside_visits_in_stays(self):
+        """Claims and records for care given outside the hospital that fall strictly inside a stay: impossible, so
+        finish() drops them. Done after the simulation so no random draw moves."""
+        outside = set(self.s["visits_not_during_stays"].split())
+        spans = self.inpatient_spans()
+
+        def inside(mid, day):
+            return any(a < day < b for a, b in spans.get(mid, ()))
+        claims = {c["cid"] for c in self.claims if c.get("svc") in outside and inside(c["mid"], c["from"])}
+        # the same visit twice on one day from one doctor would be denied as a duplicate: keep the first
+        seen = set()
+        for c in sorted(self.claims, key=lambda c: c["cid"]):
+            if c.get("svc") not in outside or c["cid"] in claims:
+                continue
+            k = (c["mid"], c["from"], c["thru"], c.get("clin"), c.get("code"))
+            if k in seen:
+                claims.add(c["cid"])
+            seen.add(k)
+        imm = [i for i, r in enumerate(self.imm) if inside(r["mid"], r["day"])]
+        chart = [i for i, r in enumerate(self.chart) if inside(r["mid"], r["day"])]
+        return claims, imm, chart
+
     def finish(self):
-        """Drop anything after a death; NF bed-hold handled at render; sort."""
+        """Drop anything after a death and any outside visit inside a hospital stay; NF bed-hold handled at render;
+        sort."""
+        claims, imm, chart = self.outside_visits_in_stays()
+        self.dropped_in_stays = {"claims": len(claims), "registry": len(imm), "chart": len(chart)}
+        self.claims = [c for c in self.claims if c["cid"] not in claims]
+        imm, chart = set(imm), set(chart)
+        self.imm = [r for i, r in enumerate(self.imm) if i not in imm]
+        self.chart = [r for i, r in enumerate(self.chart) if i not in chart]
         dead = {m["mid"]: m["death"] for m in self.members if m["death"]}
         keep = []
         for c in self.claims:
@@ -1034,6 +1076,15 @@ class World:
         self.mds = [e for e in self.mds if not (dead.get(e["mid"]) and e["target"] > dead[e["mid"]])]
         self.rx = [r for r in self.rx if not (dead.get(r["mid"]) and r["day"] > dead[r["mid"]])]
         self.mcd = [r for r in self.mcd if not (dead.get(r["mid"]) and r["from"] > dead[r["mid"]])]
+        # a Medicaid crossover follows its Medicare claim: gone when the claim is gone, same dates (clipped at death),
+        # and only in a month the member has Medicaid
+        by_cid = {c["cid"]: c for c in self.claims}
+        by_mid = {m["mid"]: m for m in self.members}
+        self.mcd = [r for r in self.mcd if r.get("kind") != "CROSSOVER" or (
+            r["medicare_cid"] in by_cid and self.active(by_mid[r["mid"]], ym_of(by_cid[r["medicare_cid"]]["from"])))]
+        for r in self.mcd:
+            if r.get("kind") == "CROSSOVER":
+                r["from"], r["thru"] = by_cid[r["medicare_cid"]]["from"], by_cid[r["medicare_cid"]]["thru"]
         self.imm = [r for r in self.imm if not (dead.get(r["mid"]) and r["day"] > dead[r["mid"]])]
         self.chart = [r for r in self.chart if not (dead.get(r["mid"]) and r["day"] > dead[r["mid"]])]
         self.claims.sort(key=lambda c: (c["from"], c["cid"]))

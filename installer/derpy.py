@@ -2507,9 +2507,9 @@ def main(argv=None):
         return publish_cli(argv)
     if cmd == "seal":
         sys.path.insert(0, str(HERE))
-        import mirror
+        import connect as link
         try:
-            print(mirror.seal(WORK, argv))
+            print(link.mirror_seal(WORK, argv))
         except (ValueError, OSError, csv.Error) as exc:
             raise SystemExit(str(exc))
         return 0

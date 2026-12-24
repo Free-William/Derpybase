@@ -62,7 +62,7 @@ class Blind(unittest.TestCase):
             mirror.clone_repo(self.repo, self.work / 'new', 'box/b')
         with self.assertRaisesRegex(ValueError, 'held'):
             mirror.fetch_ref(self.repo, self.work, 'box/B')
-        mirror.seal(self.work, self.args)
+        connect.mirror_seal(self.work, self.args)
         with self.assertRaises(FileExistsError):
             mirror.seal(self.work, self.args)
         self.sync()

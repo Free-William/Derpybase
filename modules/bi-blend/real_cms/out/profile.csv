@@ -1,0 +1,153 @@
+tbl,col,metric,v,n
+dim_drg,drg_code,rows,,622
+dim_drg,drg_code,distinct,,622
+dim_drg,drg_code,blank,,0
+dim_drg,drg_code,identifier,values not read: a key or identifier,0
+dim_drg,drg_desc,rows,,622
+dim_drg,drg_desc,distinct,,604
+dim_drg,drg_desc,blank,,0
+dim_drg,drg_desc,small_cells,"values not listed (rare, or past the top 12)",
+dim_hospital,ccn,rows,,3272
+dim_hospital,ccn,distinct,,3272
+dim_hospital,ccn,blank,,0
+dim_hospital,ccn,identifier,values not read: a key or identifier,0
+dim_hospital,hospital_name,rows,,3272
+dim_hospital,hospital_name,distinct,,3190
+dim_hospital,hospital_name,blank,,0
+dim_hospital,hospital_name,identifier,values not read: a key or identifier,0
+dim_hospital,city,rows,,3272
+dim_hospital,city,distinct,,1935
+dim_hospital,city,blank,,0
+dim_hospital,city,value,Chicago,26
+dim_hospital,city,value,Houston,23
+dim_hospital,city,value,Los Angeles,19
+dim_hospital,city,value,Dallas,16
+dim_hospital,city,value,Oklahoma City,16
+dim_hospital,city,value,Philadelphia,16
+dim_hospital,city,value,Baltimore,15
+dim_hospital,city,value,Phoenix,15
+dim_hospital,city,value,Columbus,13
+dim_hospital,city,value,Brooklyn,12
+dim_hospital,city,value,Columbia,12
+dim_hospital,city,value,Greenville,12
+dim_hospital,city,small_cells,"values not listed (rare, or past the top 12)",
+dim_hospital,state,rows,,3272
+dim_hospital,state,distinct,,51
+dim_hospital,state,blank,,0
+dim_hospital,state,value,TX,299
+dim_hospital,state,value,CA,297
+dim_hospital,state,value,FL,170
+dim_hospital,state,value,PA,152
+dim_hospital,state,value,NY,146
+dim_hospital,state,value,OH,131
+dim_hospital,state,value,IL,125
+dim_hospital,state,value,GA,100
+dim_hospital,state,value,MI,93
+dim_hospital,state,value,LA,92
+dim_hospital,state,value,TN,89
+dim_hospital,state,value,AL,86
+dim_hospital,state,small_cells,"values not listed (rare, or past the top 12)",
+dim_hospital,zip5,rows,,3272
+dim_hospital,zip5,distinct,,2963
+dim_hospital,zip5,blank,,0
+dim_hospital,zip5,small_cells,"values not listed (rare, or past the top 12)",
+dim_hospital,ruca_code,rows,,3272
+dim_hospital,ruca_code,distinct,,19
+dim_hospital,ruca_code,blank,,0
+dim_hospital,ruca_code,value,1,2177
+dim_hospital,ruca_code,value,4,511
+dim_hospital,ruca_code,value,7,231
+dim_hospital,ruca_code,value,2,124
+dim_hospital,ruca_code,value,10,50
+dim_hospital,ruca_code,value,1.1,49
+dim_hospital,ruca_code,value,5,34
+dim_hospital,ruca_code,value,4.1,31
+dim_hospital,ruca_code,value,7.1,15
+dim_hospital,ruca_code,value,99,13
+dim_hospital,ruca_code,value,8,11
+dim_hospital,ruca_code,small_cells,"values not listed (rare, or past the top 12)",
+dim_hospital,ruca_desc,rows,,3272
+dim_hospital,ruca_desc,distinct,,15
+dim_hospital,ruca_desc,blank,,0
+dim_hospital,ruca_desc,value,"Metropolitan area core: primary flow within an urbanized area of 50,000 and greater",2177
+dim_hospital,ruca_desc,value,"Micropolitan area core: primary flow within an urban cluster of 10,000 to 49,999",511
+dim_hospital,ruca_desc,value,"Small town core: primary flow within an urban cluster of 2,500 to 9,999",231
+dim_hospital,ruca_desc,value,"Metropolitan area high commuting: primary flow 30% or more to a urbanized area of 50,000 and greater",124
+dim_hospital,ruca_desc,value,"Secondary flow 30% to <50% to a larger urbanized area of 50,000 and greater",52
+dim_hospital,ruca_desc,value,"Rural areas: primary flow to a tract outside a urbanized area of 50,000 and greater or UC",50
+dim_hospital,ruca_desc,value,"Secondary flow 30% to <50% to a urbanized area of 50,000 and greater",49
+dim_hospital,ruca_desc,value,"Micropolitan high commuting: primary flow 30% or more to a urban cluster of 10,000 to 49,999",34
+dim_hospital,ruca_desc,value,Unknown,13
+dim_hospital,ruca_desc,value,"Small town high commuting: primary flow 30% or more to a urban cluster of 2,500 to 9,999",11
+dim_hospital,ruca_desc,small_cells,"values not listed (rare, or past the top 12)",
+dim_year,data_year,suppressed,rows (between 1 and 10),
+dim_year,data_year,suppressed,distinct (between 1 and 10),
+dim_year,data_year,blank,,0
+dim_year,data_year,identifier,values not read: a key or identifier,0
+fct_inpatient,ccn,rows,,886238
+fct_inpatient,ccn,distinct,,3272
+fct_inpatient,ccn,blank,,0
+fct_inpatient,ccn,identifier,values not read: a key or identifier,0
+fct_inpatient,drg_code,rows,,886238
+fct_inpatient,drg_code,distinct,,622
+fct_inpatient,drg_code,blank,,0
+fct_inpatient,drg_code,identifier,values not read: a key or identifier,0
+fct_inpatient,data_year,rows,,886238
+fct_inpatient,data_year,suppressed,distinct (between 1 and 10),
+fct_inpatient,data_year,blank,,0
+fct_inpatient,data_year,identifier,values not read: a key or identifier,0
+fct_inpatient,total_discharges,rows,,886238
+fct_inpatient,total_discharges,distinct,,1068
+fct_inpatient,total_discharges,blank,,0
+fct_inpatient,total_discharges,p0,11,0
+fct_inpatient,total_discharges,suppressed,p1 (a value fewer than 11 rows share),
+fct_inpatient,total_discharges,mean,36.578455,0
+fct_inpatient,total_discharges,negative,,0
+fct_inpatient,avg_covered_charge,rows,,886238
+fct_inpatient,avg_covered_charge,distinct,,842335
+fct_inpatient,avg_covered_charge,blank,,0
+fct_inpatient,avg_covered_charge,suppressed,p0 (a value fewer than 11 rows share),
+fct_inpatient,avg_covered_charge,suppressed,p1 (a value fewer than 11 rows share),
+fct_inpatient,avg_covered_charge,mean,70796.624984,0
+fct_inpatient,avg_covered_charge,negative,,0
+fct_inpatient,avg_total_payment,rows,,886238
+fct_inpatient,avg_total_payment,distinct,,696402
+fct_inpatient,avg_total_payment,blank,,0
+fct_inpatient,avg_total_payment,suppressed,p0 (a value fewer than 11 rows share),
+fct_inpatient,avg_total_payment,suppressed,p1 (a value fewer than 11 rows share),
+fct_inpatient,avg_total_payment,mean,15757.662834,0
+fct_inpatient,avg_total_payment,negative,,0
+fct_inpatient,avg_medicare_payment,rows,,886238
+fct_inpatient,avg_medicare_payment,distinct,,682595
+fct_inpatient,avg_medicare_payment,blank,,0
+fct_inpatient,avg_medicare_payment,suppressed,p0 (a value fewer than 11 rows share),
+fct_inpatient,avg_medicare_payment,suppressed,p1 (a value fewer than 11 rows share),
+fct_inpatient,avg_medicare_payment,mean,13268.478367,0
+fct_inpatient,avg_medicare_payment,negative,,0
+fct_inpatient,covered_charges,rows,,886238
+fct_inpatient,covered_charges,distinct,,868288
+fct_inpatient,covered_charges,blank,,0
+fct_inpatient,covered_charges,suppressed,p0 (a value fewer than 11 rows share),
+fct_inpatient,covered_charges,suppressed,p1 (a value fewer than 11 rows share),
+fct_inpatient,covered_charges,mean,2436766.809366,0
+fct_inpatient,covered_charges,negative,,0
+fct_inpatient,total_payments,rows,,886238
+fct_inpatient,total_payments,distinct,,808021
+fct_inpatient,total_payments,blank,,0
+fct_inpatient,total_payments,suppressed,p0 (a value fewer than 11 rows share),
+fct_inpatient,total_payments,suppressed,p1 (a value fewer than 11 rows share),
+fct_inpatient,total_payments,mean,548752.88639,0
+fct_inpatient,total_payments,negative,,0
+fct_inpatient,medicare_payments,rows,,886238
+fct_inpatient,medicare_payments,distinct,,798582
+fct_inpatient,medicare_payments,blank,,0
+fct_inpatient,medicare_payments,suppressed,p0 (a value fewer than 11 rows share),
+fct_inpatient,medicare_payments,suppressed,p1 (a value fewer than 11 rows share),
+fct_inpatient,medicare_payments,mean,460246.25814,0
+fct_inpatient,medicare_payments,negative,,0
+fct_inpatient,ccn,orphans->dim_hospital.ccn,,0
+fct_inpatient,ccn,dupkeys@dim_hospital.ccn,,0
+fct_inpatient,data_year,orphans->dim_year.data_year,,0
+fct_inpatient,data_year,dupkeys@dim_year.data_year,,0
+fct_inpatient,drg_code,orphans->dim_drg.drg_code,,0
+fct_inpatient,drg_code,dupkeys@dim_drg.drg_code,,0

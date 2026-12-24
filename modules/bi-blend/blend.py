@@ -56,7 +56,12 @@ POLICY_DECLARED = "P-DB-DECLARED: what the database's owners declared (comments,
 # Column names that say "this number isn't additive": a sum of them is refused, not drawn.
 NON_ADDITIVE = re.compile(r"(^|_)(rate|ratio|pct|percent|percentage|avg|average|mean|median|share|per|score|index|balance)(_|$)", re.I)
 ADDITIVE = re.compile(r"(^|_)(amt|amount|paid|cost|billed|allowed|charge|charges|count|cnt|qty|quantity|units|days|"
-                      r"months|mm|revenue|sales|total|hours|minutes)(_|$)", re.I)
+                      r"months|mm|revenue|sales|total|hours|minutes|payment|payments|discharges|admissions|visits)(_|$)", re.I)
+# ...unless the name also says it's a label, a date part or an extreme: payment_year, visits_rank, max_payment.
+NOT_AMOUNT = re.compile(r"(^|_)(year|month|date|type|flag|rank|max|min|status|method|category|class|tier|level|number|num|seq|code)(_|$)", re.I)
+# Words a caption keeps in capitals, and short forms it spells out ("drg_desc" reads "DRG description", not "Drg desc").
+ABBR = {"id", "drg", "ccn", "ruca", "npi", "icd", "cpt", "hcpcs", "ndc", "zip", "fips", "dob", "pmpm", "icu", "usd", "url", "sku"}
+SPELL = {"desc": "description", "descr": "description", "amt": "amount", "qty": "quantity", "cnt": "count", "nbr": "number", "num": "number"}
 
 
 def now():
@@ -125,7 +130,11 @@ def usable(r, include_proposed):
 def _caption(name):
     n = re.sub(r"^(fct|fact|dim|d|f|stg|vw)_", "", name)
     n = re.sub(r"_(id|key|code)$", "", n) if not n.endswith(("_id", "_key", "_code")) or "_" in n[:-3] else n
-    return n.replace("_", " ").strip().capitalize() or name
+    words = [SPELL.get(w.lower(), w) for w in n.replace("_", " ").split()]
+    words = [w.upper() if re.fullmatch(r"(%s)\d*" % "|".join(sorted(ABBR)), w, re.I) else w.lower() for w in words]
+    if words and not words[0].isupper():
+        words[0] = words[0].capitalize()
+    return " ".join(words) or name
 
 
 def facts_rows(cat, learned_at=None):
@@ -169,7 +178,7 @@ def propose(cat, prof_rows=(), db=None, learned_at=None):
                     out.append(row(s, "additivity", "non-additive", "inferred", "proposed",
                                    "the name reads as a rate, ratio or average: summing it would mislead", t0))
                     out.append(row(s, "summarize", "none", "inferred", "proposed", "not additive", t0))
-                elif ADDITIVE.search(c["name"]) and is_fact:
+                elif ADDITIVE.search(c["name"]) and is_fact and not NOT_AMOUNT.search(c["name"]):
                     p = prof["fields"].get("%s.%s" % (t["name"], c["name"]), {})
                     neg = p.get("negative", 0) or any(x.get("value", "").startswith("negative") for x in p.get("values", []))
                     out.append(row(s, "additivity", "additive", "inferred", "proposed",
@@ -550,6 +559,36 @@ def build_ir(rows, cat, include_proposed=False):
         fk = next((c for c in by_table[p[0]]["columns"] if c["name"] == p[1]), None)
         if fk is not None and val("column:%s.%s" % (p[0], p[1]), "hidden") is None:
             fk["hidden"] = True
+    # One caption, one field: Tableau lists a data source's fields in one pane, so "Total payments" the column and
+    # "Total payments" the measure can't both carry the name. A field nobody has captioned shows its database name and
+    # keeps it; then measures keep theirs, then visible columns, then hidden ones. The loser says it's the column (when
+    # the winner is in its own table) or which table it's from.
+    taken, rep["recaptioned"] = {}, []
+    fields = [(1, it, m, "m") for it in ir["tables"] for m in it["measures"]]
+    fields += [(3 if c.get("hidden") else 2, it, c, "c") for it in ir["tables"] for c in it["columns"]]
+    fields = [(0 if not f.get("caption") else rank, it, f, kind) for rank, it, f, kind in fields]
+    renamed_measures = []
+    for rank, it, f, kind in sorted(fields, key=lambda x: x[0]):
+        cap = f.get("caption") or f["name"]
+        if rank and cap.lower() in taken:
+            was = cap
+            first = "%s (column)" % was if kind == "c" and taken[was.lower()] == it["name"] else "%s (%s)" % (was, it["name"])
+            for cap in [first, "%s (%s)" % (was, it["name"]), "%s (column)" % was] + ["%s (%s %d)" % (was, it["name"], i) for i in range(2, 99)]:
+                if cap.lower() not in taken:
+                    break
+            f["caption"] = cap
+            rep["recaptioned"].append({"field": "%s.%s" % (it["source"]["db_table"], f["name"]), "from": was, "to": cap})
+            if kind == "m":
+                renamed_measures.append((was, cap))
+        taken.setdefault(cap.lower(), it["name"])
+    # a formula that named a measure by the caption it just lost follows it to the new one
+    all_measures = [m for it in ir["tables"] for m in it["measures"]]
+    for was, cap in renamed_measures:
+        if any(was in (m["name"], m.get("caption")) for m in all_measures):
+            continue                     # another measure answers to that exact name: references meant it all along
+        for m in all_measures:
+            if m.get("formula"):
+                m["formula"] = m["formula"].replace("[%s]" % was, "[%s]" % cap)
     remapped_subjects = {"column:%s.%s" % k for k in old_to_new}
     for s, attrs in cur.items():          # held subjects the database no longer has never reached a loop above
         if is_held(attrs) and s not in remapped_subjects:
@@ -940,7 +979,8 @@ def blend_receipt(ir, rep, parts, multi_fact=False):
     r["items"] = items
     r["counts"] = {k: sum(1 for i in items if i["status"] == k) for k in ("native", "fallback", "blocked")}
     r["blend"] = {"live_connection": True, "several_facts": bool(multi_fact), "parts": parts, "bare_columns": rep["bare"], "proposed_left_out": len(rep["proposed"]),
-                  "held": len(rep["held"]), "refused": len(rep["refused"]), "rows_used": rep["used"]}
+                  "held": len(rep["held"]), "refused": len(rep["refused"]), "rows_used": rep["used"],
+                  "recaptioned": rep.get("recaptioned", [])}
     r["tested"] = ("Written by %s. Checked by tools/bi-check/tableau_shape_check.py, not yet opened in Tableau Desktop "
                    "against a live database." % VERSION)
     return r
@@ -994,6 +1034,68 @@ def approve(path, subject, attr=None, who="person"):
             m = re.match(r"type changed from (\w+) to (\w+)$", r["note"]) if a == "_state" else None
             if m:      # accepting a held type change accepts the new type, or the next drift check would hold it again
                 new.append(row(subject, "datatype", m.group(2), "catalog", "approved", "new type accepted by %s" % who))
+    write_rows(new, path, append=True)
+    return new
+
+
+TYPED_ATTRS = {"table": {"caption", "description"},
+               "column": {"caption", "description", "folder", "format", "summarize", "hidden", "value_labels", "position", "additivity"},
+               "measure": {"formula", "caption", "description", "folder", "format", "hidden", "position"},
+               "relationship": {"cardinality", "active", "role"},
+               "hierarchy": {"levels", "folder"}}
+TYPED_SUBJECT = {"table": r"[^.:]+", "column": r"[^.:]+\.[^.:]+", "measure": r"[^.:]+\.[^.:]+", "hierarchy": r"[^.:]+\..+",
+                 "relationship": r"[^.:]+\.[^.:]+->[^.:]+\.[^.:]+"}
+TYPED_VALUES = {"summarize": {"sum", "none", "avg", "min", "max", "count", "count_distinct"}, "additivity": {"additive", "non-additive", "semi-additive"},
+                "cardinality": {"many_to_one", "one_to_one", "one_to_many", "many_to_many"}}
+RESERVED_ORIGINS = {"catalog", "db_comment", "db_fk", "inferred", "studio", "tableau"}
+
+
+def add_rows(path, rows_csv, who="person"):
+    """A person's own rows (subject, attr, value), appended as approved: the way to type a measure, a caption or a
+    drill path without editing metadata.csv by hand. Only what a person describes can be typed: what the database
+    states (types, existence, keys) and holds can't, so a typed row never releases a hold. All of it is checked before
+    any of it is written."""
+    if who in RESERVED_ORIGINS or not who.strip():
+        raise ValueError("nothing added: '%s' is an origin DERPYBase writes itself; say who typed these" % who)
+    with open(rows_csv, newline="", encoding="utf-8-sig") as f:
+        rd = csv.DictReader(f)
+        if not {"subject", "attr", "value"} <= set(rd.fieldnames or ()):
+            raise ValueError("nothing added: the first line must name the columns subject, attr, value")
+        typed = list(rd)
+    if not typed:
+        raise ValueError("nothing added: no rows under the header")
+    new, bad = [], []
+    for i, r in enumerate(typed, 2):
+        s, a, v = (r.get("subject") or "").strip(), (r.get("attr") or "").strip(), r.get("value")
+        kind, _, rest = s.partition(":")
+        if kind not in TYPED_SUBJECT or not re.fullmatch(TYPED_SUBJECT[kind], rest):
+            bad.append("line %d: subject %r: use table:T, column:T.c, measure:T.name, hierarchy:T.name or relationship:T.c->U.d" % (i, s))
+            continue
+        if a not in TYPED_ATTRS[kind] and not (a.startswith("derpy.") and kind in ("column", "measure")):
+            bad.append("line %d: %s can't be typed for a %s; it takes %s" % (i, a or "(no attr)", kind, ", ".join(sorted(TYPED_ATTRS[kind]))))
+            continue
+        if v in (None, ""):
+            bad.append("line %d: %s of %s has no value" % (i, a, s))
+            continue
+        if a in JSON_ATTRS or a.startswith("derpy."):
+            try:
+                v = json.loads(v)
+            except ValueError:
+                bad.append("line %d: %s of %s isn't valid JSON: %s" % (i, a, s, v))
+                continue
+            if (a in ("hidden", "active") and not isinstance(v, bool)) or (a == "levels" and not (isinstance(v, list) and v and all(isinstance(x, str) for x in v))) \
+                    or (a == "value_labels" and not isinstance(v, dict)):
+                bad.append("line %d: %s of %s: hidden and active are true or false, levels a list of column names, value_labels an object" % (i, a, s))
+                continue
+        elif a == "position" and _position(v) == float("inf"):
+            bad.append("line %d: position of %s must be a number, not %s" % (i, s, v))
+            continue
+        elif a in TYPED_VALUES and v not in TYPED_VALUES[a]:
+            bad.append("line %d: %s of %s must be one of %s" % (i, a, s, ", ".join(sorted(TYPED_VALUES[a]))))
+            continue
+        new.append(row(s, a, v, who, note="typed by %s" % who))
+    if bad:
+        raise ValueError("nothing added:\n" + "\n".join(bad))
     write_rows(new, path, append=True)
     return new
 
@@ -1093,6 +1195,10 @@ def main(argv=None):
     ap.add_argument("metadata")
     ap.add_argument("subject")
     ap.add_argument("attr", nargs="?")
+    ad = sp.add_parser("add", help="append a person's rows from a CSV of subject, attr, value")
+    ad.add_argument("metadata")
+    ad.add_argument("rows")
+    ad.add_argument("--who", default="person")
     pb = sp.add_parser("publish")
     pb.add_argument("url")
     pb.add_argument("metadata")
@@ -1111,6 +1217,11 @@ def main(argv=None):
     elif a.cmd == "approve":
         for r in approve(a.metadata, a.subject, a.attr):
             print("approved %s %s" % (r["subject"], r["attr"]))
+    elif a.cmd == "add":
+        try:
+            print("added %d rows as %s" % (len(add_rows(a.metadata, a.rows, a.who)), a.who))
+        except ValueError as e:
+            sys.exit(str(e))
     else:
         cmd_publish(a)
 

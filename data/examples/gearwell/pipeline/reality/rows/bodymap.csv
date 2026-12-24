@@ -1,0 +1,95 @@
+system,prefix,part,effect,label,source
+px,0X6F0Z,l_forearm,removes,amputation of the left arm below the elbow,ICD-10-PCS 0X6F (detachment at left lower arm)
+px,0X6F0Z,l_forearm,needs,amputation of the left arm below the elbow,a part has to be there to be removed
+px,0X6D0Z,r_forearm,removes,amputation of the right arm below the elbow,ICD-10-PCS 0X6D
+px,0X6D0Z,r_forearm,needs,amputation of the right arm below the elbow,
+px,0X690Z,l_arm,removes,amputation of the left upper arm,ICD-10-PCS 0X69
+px,0X680Z,r_arm,removes,amputation of the right upper arm,ICD-10-PCS 0X68
+px,0X6K0Z0,l_hand,removes,complete amputation of the left hand,ICD-10-PCS 0X6K
+px,0X6J0Z0,r_hand,removes,complete amputation of the right hand,ICD-10-PCS 0X6J
+px,0Y6J0Z,l_lowerleg,removes,amputation of the left leg below the knee,ICD-10-PCS 0Y6J (detachment at left lower leg)
+px,0Y6J0Z,l_lowerleg,needs,amputation of the left leg below the knee,
+px,0Y6H0Z,r_lowerleg,removes,amputation of the right leg below the knee,ICD-10-PCS 0Y6H
+px,0Y6H0Z,r_lowerleg,needs,amputation of the right leg below the knee,
+px,0Y6D0Z,l_leg,removes,amputation of the left upper leg,ICD-10-PCS 0Y6D
+px,0Y6C0Z,r_leg,removes,amputation of the right upper leg,ICD-10-PCS 0Y6C
+dx,S58112,l_forearm,removes,traumatic amputation of the left arm between elbow and wrist,ICD-10-CM S58.112
+dx,S58111,r_forearm,removes,traumatic amputation of the right arm between elbow and wrist,ICD-10-CM S58.111
+dx,Z89212,l_forearm,removes,status: left arm absent below the elbow,ICD-10-CM Z89.212 (acquired absence)
+dx,Z89211,r_forearm,removes,status: right arm absent below the elbow,ICD-10-CM Z89.211
+dx,Z89222,l_arm,removes,status: left arm absent above the elbow,ICD-10-CM Z89.222
+dx,Z89221,r_arm,removes,status: right arm absent above the elbow,ICD-10-CM Z89.221
+dx,Z89512,l_lowerleg,removes,status: left leg absent below the knee,ICD-10-CM Z89.512
+dx,Z89511,r_lowerleg,removes,status: right leg absent below the knee,ICD-10-CM Z89.511
+dx,Z89612,l_leg,removes,status: left leg absent above the knee,ICD-10-CM Z89.612
+dx,Z89611,r_leg,removes,status: right leg absent above the knee,ICD-10-CM Z89.611
+dx,S6292,l_hand,needs,fracture of the left hand,ICD-10-CM S62.92
+dx,S6291,r_hand,needs,fracture of the right hand,ICD-10-CM S62.91
+px,0PSN,l_hand,needs,repair of a left wrist bone,ICD-10-PCS 0PSN (reposition left carpal)
+px,0PSQ,l_hand,needs,repair of a left hand bone,ICD-10-PCS 0PSQ (reposition left metacarpal)
+px,0PSM,r_hand,needs,repair of a right wrist bone,ICD-10-PCS 0PSM (reposition right carpal)
+px,0PSP,r_hand,needs,repair of a right hand bone,ICD-10-PCS 0PSP (reposition right metacarpal)
+px,0QSP,l_foot,needs,repair of a left foot bone,ICD-10-PCS 0QSP (reposition left metatarsal)
+px,0QSN,r_foot,needs,repair of a right foot bone,ICD-10-PCS 0QSN (reposition right metatarsal)
+px,0DTJ,appendix,removes,appendectomy,ICD-10-PCS 0DTJ (resection of appendix)
+px,0DTJ,appendix,needs,appendectomy,an organ can only come out once
+px,0FT4,gallbladder,removes,gallbladder removal,ICD-10-PCS 0FT4 (resection of gallbladder)
+px,0FT4,gallbladder,needs,gallbladder removal,
+px,0UT9,uterus,removes,hysterectomy,ICD-10-PCS 0UT9 (resection of uterus)
+px,0UT9,uterus,needs,hysterectomy,
+dx,Z90710,uterus,removes,status: cervix and uterus absent,ICD-10-CM Z90.710
+px,0VT0,prostate,removes,prostate removal,ICD-10-PCS 0VT0 (resection of prostate)
+px,0VT0,prostate,needs,prostate removal,
+dx,S92??1,r_foot,needs,fracture of the right foot or a right toe,"ICD-10-CM S92, 6th character 1 = right (266 billable codes, every description says right)"
+dx,S92??2,l_foot,needs,fracture of the left foot or a left toe,"ICD-10-CM S92, 6th character 2 = left"
+dx,S820?1,r_leg,needs,fracture of the right kneecap,"ICD-10-CM S82.0 (patella), 6th character 1 = right"
+dx,S820?2,l_leg,needs,fracture of the left kneecap,"ICD-10-CM S82.0, 6th character 2 = left"
+dx,S82[1-9]?1,r_lowerleg,needs,fracture of the right lower leg or ankle,"ICD-10-CM S82.1-S82.9, 6th character 1 = right (488 codes)"
+dx,S82[1-9]?2,l_lowerleg,needs,fracture of the left lower leg or ankle,"ICD-10-CM S82.1-S82.9, 6th character 2 = left"
+dx,L9751,r_foot,needs,chronic ulcer of the right foot,ICD-10-CM L97.51
+dx,L9752,l_foot,needs,chronic ulcer of the left foot,ICD-10-CM L97.52
+dx,L9741,r_foot,needs,chronic ulcer of the right heel and midfoot,ICD-10-CM L97.41
+dx,L9742,l_foot,needs,chronic ulcer of the left heel and midfoot,ICD-10-CM L97.42
+dx,L9731,r_lowerleg,needs,chronic ulcer of the right ankle,ICD-10-CM L97.31
+dx,L9732,l_lowerleg,needs,chronic ulcer of the left ankle,ICD-10-CM L97.32
+dx,L9721,r_lowerleg,needs,chronic ulcer of the right calf,ICD-10-CM L97.21
+dx,L9722,l_lowerleg,needs,chronic ulcer of the left calf,ICD-10-CM L97.22
+dx,Z89431,r_foot,removes,status: right foot absent,ICD-10-CM Z89.431
+dx,Z89432,l_foot,removes,status: left foot absent,ICD-10-CM Z89.432
+dx,Z89441,r_foot,removes,status: right ankle absent,ICD-10-CM Z89.441
+dx,Z89442,l_foot,removes,status: left ankle absent,ICD-10-CM Z89.442
+px,08T0,r_eye,removes,removal of the right eye,ICD-10-PCS 08T0 (resection of right eye)
+px,08T0,r_eye,needs,removal of the right eye,an eye can only be removed once
+px,08T1,l_eye,removes,removal of the left eye,ICD-10-PCS 08T1 (resection of left eye)
+px,08T1,l_eye,needs,removal of the left eye,
+px,08RJ,r_eye,needs,replacement of the right lens,ICD-10-PCS 08RJ
+px,08RK,l_eye,needs,replacement of the left lens,ICD-10-PCS 08RK
+dx,H25?1,r_eye,needs,cataract of the right eye,"ICD-10-CM H25, 5th character 1 = right"
+dx,H25?2,l_eye,needs,cataract of the left eye,"ICD-10-CM H25, 5th character 2 = left"
+dx,H25?3,r_eye,needs,cataract of both eyes,"ICD-10-CM H25, 5th character 3 = both"
+dx,H25?3,l_eye,needs,cataract of both eyes,
+dx,H40??1,r_eye,needs,glaucoma of the right eye,"ICD-10-CM H40, 6th character 1 = right (40 codes)"
+dx,H40??2,l_eye,needs,glaucoma of the left eye,"ICD-10-CM H40, 6th character 2 = left"
+dx,H40??3,r_eye,needs,glaucoma of both eyes,"ICD-10-CM H40, 6th character 3 = both"
+dx,H40??3,l_eye,needs,glaucoma of both eyes,
+px,0TT0,r_kidney,removes,removal of the right kidney,ICD-10-PCS 0TT0 (resection of right kidney)
+px,0TT0,r_kidney,needs,removal of the right kidney,a kidney can only come out once
+px,0TT1,l_kidney,removes,removal of the left kidney,ICD-10-PCS 0TT1
+px,0TT1,l_kidney,needs,removal of the left kidney,
+px,0TT2,kidneys,removes,removal of both kidneys,ICD-10-PCS 0TT2 (resection of bilateral kidneys)
+px,0UT0,r_ovary,removes,removal of the right ovary,ICD-10-PCS 0UT0
+px,0UT0,r_ovary,needs,removal of the right ovary,
+px,0UT1,l_ovary,removes,removal of the left ovary,ICD-10-PCS 0UT1
+px,0UT1,l_ovary,needs,removal of the left ovary,
+px,0UT2,ovaries,removes,removal of both ovaries,ICD-10-PCS 0UT2
+dx,Z90722,ovaries,removes,status: both ovaries absent,ICD-10-CM Z90.722
+dx,N83[01]1,r_ovary,needs,cyst of the right ovary,"ICD-10-CM N83.0/N83.1, 5th character 1 = right"
+dx,N83[01]2,l_ovary,needs,cyst of the left ovary,"ICD-10-CM N83.0/N83.1, 5th character 2 = left"
+dx,N832?1,r_ovary,needs,cyst of the right ovary,"ICD-10-CM N83.2, 6th character 1 = right"
+dx,N832?2,l_ovary,needs,cyst of the left ovary,"ICD-10-CM N83.2, 6th character 2 = left"
+px,07TP,spleen,removes,removal of the spleen,ICD-10-PCS 07TP (resection of spleen)
+px,07TP,spleen,needs,removal of the spleen,
+dx,Z9081,spleen,removes,status: spleen absent,ICD-10-CM Z90.81
+dx,D73[1-9],spleen,needs,a disease of the spleen,"ICD-10-CM D73.1-D73.9 (D73.0, hyposplenism, is left out: it is what a missing spleen is coded as)"
+dx,Z90711,uterus,removes,status: uterus absent (cervical stump left),ICD-10-CM Z90.711
+dx,D25,uterus,needs,fibroid of the uterus,ICD-10-CM D25 (leiomyoma of uterus)

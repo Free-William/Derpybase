@@ -44,14 +44,17 @@ risk report with its mid-year update in July and the final reconciliation the ne
 
 ## Algorithm busters
 
-49 kinds, B01 to B49, each a row in [`spec/busters.csv`](spec/busters.csv) with its family, feed, rate, what it
+54 kinds, B01 to B54, each a row in [`spec/busters.csv`](spec/busters.csv) with its family, feed, rate, what it
 breaks and the careful way to handle it. They include claims arriving more than a year late, cancel-and-replace
 chains, resent files, nursing home interim bills, hospital-to-hospital transfers, observation stays that look like
 admissions, Medicaid crossovers, member ID changes, deaths reported months late, retro adds and terms, dual status
 flips, diagnosis codes in four formats, the G35 split of 1 October 2025, stripped leading zeros, a date format change
 mid-history, a column added midstream, a month sent twice, a missing month, an empty file, ownership changes, bad
 NPIs, name-variant twins, one month of amounts in cents, a byte-order mark, and the CMS-HCC V24 to V28 blend.
-`answer_key/busters_planted.csv` says where each one was planted.
+`answer_key/busters_planted.csv` says where each one was planted. B50-B54 are contradictions only analytic
+context can see (a hand operated on after its arm was taken off, an organ removed twice, a newborn code on an adult):
+the [reality checks](pipeline/reality/README.md) flag them beside the data, trace each one back to its file and line,
+and export everything, including as a Studio extract (`.dsx`).
 
 **Blind busters.** Two Codex agents (one on BEAST, one on DERPY) each read the spec without `busters.csv` and wrote
 their own: 46 rows (69 with the third family's round and later box finds D23-D34) in [`spec/busters-blind.csv`](spec/busters-blind.csv), with where they came from, the nearest of

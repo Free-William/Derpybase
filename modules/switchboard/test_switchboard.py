@@ -514,6 +514,35 @@ class Work(unittest.TestCase):
         f = sb.fold(self.bus.entries())
         self.assertEqual(sb.claim_state(f, state(f, self.any)), "settled")
 
+    def test_s1_rival_waiting_behind_a_gap_keeps_claim_settling(self):
+        """S1 (P37): a rival writer whose file waits behind a missing sequence number must keep a claim settling,
+        so two boxes racing within minutes never both declare 'settled' for different owners."""
+        sb.publish(self.bus, "codex", [], written_at=self.c.at(2.5))
+        sb.publish(self.bus, "cloud", [], written_at=self.c.at(2.6))
+        self.claim("codex", self.any, 3)
+        self.claim("cloud", self.any, 4)
+        entries = self.bus.entries()
+        # Replica A is missing cloud's file 1 (so cloud's file 2 sits waiting behind the gap)
+        view_a = [e for e in entries if not (e["name"].startswith("cloud.000001."))]
+        fa = sb.fold(view_a)
+        self.assertEqual(state(fa, self.any).get("owner"), "member:codex")
+        self.assertEqual(sb.claim_state(fa, state(fa, self.any)), "settling")
+        # Replica B is missing codex's file 1 (so codex's file 2 sits waiting behind the gap)
+        view_b = [e for e in entries if not (e["name"].startswith("codex.000001."))]
+        fb = sb.fold(view_b)
+        self.assertEqual(state(fb, self.any).get("owner"), "member:cloud")
+        self.assertEqual(sb.claim_state(fb, state(fb, self.any)), "settling")
+        # Once gaps close, both chains are complete and the converged fold settles on one owner
+        ff = sb.fold(entries)
+        self.assertEqual(state(ff, self.any).get("owner"), "member:codex")
+        self.assertEqual(sb.claim_state(ff, state(ff, self.any)), "settled")
+        # Control: a box-bound claim with no rival on that box still settles even when another box's writer waits
+        wid = sb.post_work(self.bus, "will", "sandbox only", "box:sandbox", written_at=self.c.at(5))
+        self.claim("steward", wid, 6)
+        view_c = [e for e in self.bus.entries() if not (e["name"].startswith("cloud.000001."))]
+        fc = sb.fold(view_c)
+        self.assertEqual(sb.claim_state(fc, state(fc, wid)), "settled")
+
     def test_local_models_get_local_first_work_first(self):
         w = sb.post_work(self.bus, "will", "Tidy the index", "any", "community:green", written_at=self.c.at(3),
                          est_tokens=5000)

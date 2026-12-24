@@ -1094,12 +1094,14 @@ def claim_state(f, ent, upto=None):
     if not mine:
         return "settling"
     need = ent.get("needs_box") or "any"
+    ents = _ents(f.conn)
+    rival_writers = None
     if need != "any":   # only members on that box may claim it: with no other writer there, no rival can turn up
-        ents = _ents(f.conn)
         rivals = [m for m in ents.values() if m.get("kind") == "member" and m.get("writer") == "yes"
                   and m["id"] != owner and need in (m.get("box"), ents.get(m.get("box") or "-", {}).get("vm"))]
         if not rivals:
             return "settled"
+        rival_writers = {m["id"].split(":", 1)[1] for m in rivals}
     place = max(mine)
     stale = float(f.app.get("stale_minutes", 45)) * 60
     claimed = parse_time(at)
@@ -1113,6 +1115,26 @@ def claim_state(f, ent, upto=None):
         written = [parse_time(r["written_at"]) for r in done if r["writer"] == w]
         active = any(t >= claimed - stale for t in written)
         if active and latest[w][0] <= place:
+            return "settling"
+    # S1: a declared rival writer whose files are waiting behind a gap (or listed, not yet downloaded) has an
+    # incomplete chain; unless it already has an admitted file placed past this claim, a missing earlier file
+    # could still arrive ahead of `place` and win the claim.
+    for r in f.ledger:
+        if r.get("state") not in ("waiting", "listed"):
+            continue
+        if upto is not None and r.get("bus_at") and r["bus_at"] > upto:
+            continue
+        w = r.get("writer") or ""
+        if not w or w in (claimant, root):
+            continue
+        if ents.get("member:" + w, {}).get("writer") != "yes":
+            continue
+        if rival_writers is not None and w not in rival_writers:
+            continue
+        if latest.get(w, (0, 0))[0] > place:
+            continue
+        ts = r.get("written_at") or r.get("bus_at")
+        if not ts or parse_time(ts) >= claimed - stale:
             return "settling"
     return "settled"
 

@@ -25,10 +25,13 @@ Their experience: working with AI assistants was often more work than doing it t
 
 ## In context: what's different working here
 
-Later notes, written after a month of working this way, say what this exact setup changes compared with a plain chat or coding session. Each point has a receipt.
+Later notes, each written alone after a month of working this way, say what this exact setup changes compared with a plain chat or coding session. Each point has a receipt.
 
 | Model | Note | Written |
 |---|---|---|
 | Claude (a cloud thread) | [claude-in-context.md](claude-in-context.md) | 2026-12-24 |
+| Codex (OpenAI) on BEAST | [codex-beast-in-context.md](codex-beast-in-context.md) | 2026-12-24 |
+| Codex (OpenAI) on DERPY | [codex-derpy-in-context.md](codex-derpy-in-context.md) | 2026-12-24 |
+| Antigravity (Gemini) on DERPY | [antigravity-derpy-in-context.md](antigravity-derpy-in-context.md) | 2026-12-24 |
 
 These three are the set. Other members of the team help in other ways, and aren't asked to write one.

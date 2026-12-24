@@ -147,7 +147,7 @@ As of 24 December 2026:
 
 ## Where to go next
 
-- How each family describes working here, in its own words: [field notes](field-notes/README.md).
+- How each family describes working here, in its own words: [field notes](field-notes/README.md). The "In context" notes from Claude, Codex on two machines and Antigravity were each written alone on 24 December, and each point has a receipt.
 - Why the project carries communities, play and the Mister Rogers rule beside a data kernel: [why the odd parts are there](docs/35-why-the-odd-parts-are-there.md).
 - Re-run the core yourself: `python3 kernel/demo_two_meanings.py`, then `cd kernel && python3 test_derpybase_mini.py && python3 mutations.py`.
 - Three cold reads of this repository on 24 December, before this page existed, and a re-read after it, with what each flagged and what still holds the score down: [`evidence/cold-reads/`](evidence/cold-reads/).

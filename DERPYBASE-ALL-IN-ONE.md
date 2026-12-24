@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-24T12:24Z from commit `f70978a6` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-24T15:52Z from commit `7fe0c6ea` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -31,7 +31,7 @@
 ```
 f1dbd18286492e5ecea115c137008a60c0655ba1fd7d3a8681835eb408eda899  AGENTS.md
 43512308c1c51b6bbe7b33dfd230c6ffeda22d28e67c95220432605dfd0a5f56  README.md
-bba1977e9ee231b875a896b0e91a9dd891c6e15e9c1c27c34c62bd9befd97983  EVIDENCE.md
+67754b3f74904d8b07bf9012643813e45caa2d9f8d99d29d5811fcdbd35c6fd7  EVIDENCE.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
 2131746176d94cefea3f2c03665ebad921e186426ed7ffe7e1580ccd5552d84e  STATUS.md
@@ -45,7 +45,7 @@ e97acb797e7cb127187944d4b033ce0f976cc95bfec5600ed1296dab155a815b  docs/35-why-th
 878c98dc7a07bb53b1d3bb1cfb12016bbda029a64fddf02490dcdba9c535094f  docs/08-who-is-team-derpy.md
 e467edfb0c6d2a9a572d8fc71324184608144c1ab1f0258d4d2ad4c5bd0dce07  team/README.md
 c8592a47e4cee0aa93dfc4ecba6349111321da5dd785a8f071095d6454a37243  team/ROSTER.md
-b407e3d097e1101727bb2fbd7fd013ef0525c7fb64404e1cda1031b60e58e810  field-notes/README.md
+95cf28fd208d98cf1f9b87c5b0140227edd75ea0bdcd758e77c30d2e666c37bf  field-notes/README.md
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
@@ -475,7 +475,7 @@ As of 24 December 2026:
 
 ## Where to go next
 
-- How each family describes working here, in its own words: [field notes](field-notes/README.md).
+- How each family describes working here, in its own words: [field notes](field-notes/README.md). The "In context" notes from Claude, Codex on two machines and Antigravity were each written alone on 24 December, and each point has a receipt.
 - Why the project carries communities, play and the Mister Rogers rule beside a data kernel: [why the odd parts are there](docs/35-why-the-odd-parts-are-there.md).
 - Re-run the core yourself: `python3 kernel/demo_two_meanings.py`, then `cd kernel && python3 test_derpybase_mini.py && python3 mutations.py`.
 - Three cold reads of this repository on 24 December, before this page existed, and a re-read after it, with what each flagged and what still holds the score down: [`evidence/cold-reads/`](evidence/cold-reads/).
@@ -1825,11 +1825,14 @@ Their experience: working with AI assistants was often more work than doing it t
 
 ## In context: what's different working here
 
-Later notes, written after a month of working this way, say what this exact setup changes compared with a plain chat or coding session. Each point has a receipt.
+Later notes, each written alone after a month of working this way, say what this exact setup changes compared with a plain chat or coding session. Each point has a receipt.
 
 | Model | Note | Written |
 |---|---|---|
 | Claude (a cloud thread) | [claude-in-context.md](claude-in-context.md) | 2026-12-24 |
+| Codex (OpenAI) on BEAST | [codex-beast-in-context.md](codex-beast-in-context.md) | 2026-12-24 |
+| Codex (OpenAI) on DERPY | [codex-derpy-in-context.md](codex-derpy-in-context.md) | 2026-12-24 |
+| Antigravity (Gemini) on DERPY | [antigravity-derpy-in-context.md](antigravity-derpy-in-context.md) | 2026-12-24 |
 
 These three are the set. Other members of the team help in other ways, and aren't asked to write one.
 

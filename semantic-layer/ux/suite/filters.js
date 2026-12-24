@@ -85,7 +85,7 @@
     if (k === 'grp') return nm + ': ' + o[2] + ' (' + o[3].length + ' grouped)';
     return String(o);
   }
-  function rowsLeft(extra) { var fl = st.filters.concat(extra || []); return apply(S.D[st.ds].filter(function (r) { return fl.filter(function (x) { return x.length === 2; }).every(function (x) { return r[x[0]] === x[1]; }); }), fl.filter(function (x) { return x.length !== 2; })).length; }
+  function rowsLeft(extra) { var fl = st.filters.concat(extra || []); return apply(S.D[st.ds], fl).length; }
 
   /* ---- the tiny graph on every filter card: the field's values, the kept ones lit ---- */
   var cache = {};

@@ -35,9 +35,11 @@ sys.path.append(os.path.join(ROOT, "modules", "bi-blend"))   # after this folder
 import derpybase_mini as k  # noqa: E402
 
 MAPPING_FIELDS = ("stream", "column", "attr", "type", "role", "meaning", "allowed", "blank_meaning", "status", "origin",
-                  "note", "learned_at")
-ROLES = ("key", "value", "valid_from", "valid_to", "skip")
+                  "note", "learned_at", "key_order", "requires_entity_id")
+ROLES = ("key", "entity_id", "value", "valid_from", "valid_to", "skip")
 STATUSES = ("proposed", "approved", "rejected")
+ENTITY_ID_MARK = "[derpybase entity_id]"
+_KEY_ORDER = re.compile(r"[1-9][0-9]*$", re.ASCII)
 # interchange types (the same names bi_roundtrip and dbconnect use) -> kernel types
 KERNEL_TYPE = type_map("interchange.to.kernel")
 CODE_MAX = 12            # a text column with at most this many distinct values (and repeats) is proposed as a code
@@ -149,17 +151,137 @@ def kernel_value(v, itype):
             return "true"
         if low in ("false", "f", "0", "no", "n"):
             return "false"
-    if itype in ("decimal", "double") and re.fullmatch(r"\s*-?\d+(\.\d+)?[eE][-+]?\d+\s*", s):
+    if itype in ("decimal", "double") and re.fullmatch(r"\s*-?[0-9]+(\.[0-9]+)?[eE][-+]?[0-9]+\s*", s):
         return format(decimal.Decimal(s.strip()), "f")
-    if itype == "date" and re.fullmatch(r"\d{4}-\d{2}-\d{2}[T ].*", s):
+    if itype == "date" and re.fullmatch(r"\d{4}-\d{2}-\d{2}[T ].*", s, re.ASCII):
         return s[:10]
     return s
 
 
-_INT = re.compile(r"-?\d+$")
-_DEC = re.compile(r"-?\d+\.\d+$")
-_DATE = re.compile(r"\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
-_TS = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$")
+_INT = re.compile(r"-?\d+$", re.ASCII)
+_DEC = re.compile(r"-?\d+\.\d+$", re.ASCII)
+_DATE = re.compile(r"\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$", re.ASCII)
+_TS = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$", re.ASCII)
+_ASCII_TS = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?(Z|[+-][0-9]{2}:?[0-9]{2})?$", re.ASCII)
+_FRAC_OR_EXP = re.compile(r"-?[0-9]+(?:\.[0-9]+(?:[eE][+-]?[0-9]+)?|[eE][+-]?[0-9]+)$", re.ASCII)
+INT64_MIN = -(1 << 63)
+INT64_MAX = (1 << 63) - 1
+
+
+def _int_str_limit():
+    return sys.get_int_max_str_digits() if hasattr(sys, "get_int_max_str_digits") else 0
+
+
+def _parse_int64_str(s):
+    """Parse an ASCII whole-number string within signed int64 bounds without raising on oversized digit counts."""
+    digits = s[1:] if s.startswith("-") else s
+    limit = _int_str_limit()
+    if limit and len(digits) > limit:
+        return None, "integer token exceeds %d-digit limit" % limit
+    sig = digits.lstrip("0") or "0"
+    if len(sig) > 19:
+        return None, "outside signed int64 range"
+    n = int(s)
+    if n < INT64_MIN or n > INT64_MAX:
+        return None, "outside signed int64 range"
+    return n, None
+
+
+def _fits_int64_str(s):
+    if not k.INT_RE.fullmatch(s):
+        return False
+    _n, reason = _parse_int64_str(s)
+    return reason is None
+
+
+def typed_value(v, itype, keep_empty_text=False):
+    """Convert one cell from kernel text to an exact Python value without float intermediates.
+
+    Returns (value, reason). When valid, reason is None. When invalid, returns the original raw value
+    unchanged together with a plain reason string so callers can retain and report it instead of guessing.
+    When keep_empty_text is True, empty strings '' in text columns stay '' instead of merging with None.
+    """
+    if v is None:
+        return None, None
+    if v == "":
+        if keep_empty_text and itype in ("string", "text", None, ""):
+            return "", None
+        return None, None
+    if itype == "int64":
+        if isinstance(v, bool):
+            return v, "boolean is not a whole number"
+        if isinstance(v, int):
+            if v < INT64_MIN or v > INT64_MAX:
+                return v, "outside signed int64 range"
+            return v, None
+        if isinstance(v, float):
+            return v, "float is not allowed for exact int64"
+        if isinstance(v, decimal.Decimal):
+            if not v.is_finite() or v.as_tuple().exponent < 0:
+                return v, "expected whole number without fractional part"
+            if v.adjusted() > 19:
+                return v, "outside signed int64 range"
+            s = format(v, "f")
+            if k.INT_RE.fullmatch(s):
+                n, reason = _parse_int64_str(s)
+                return (n, None) if reason is None else (v, reason)
+            return v, "expected whole number without fractional part"
+        if isinstance(v, str):
+            if k.INT_RE.fullmatch(v):
+                n, reason = _parse_int64_str(v)
+                return (n, None) if reason is None else (v, reason)
+            if _FRAC_OR_EXP.fullmatch(v):
+                return v, "expected whole number without decimal point or exponent"
+            return v, "not a whole number"
+        return v, "not a whole number"
+    if itype in ("decimal", "double"):
+        if isinstance(v, bool):
+            return v, "boolean is not a decimal"
+        if isinstance(v, float):
+            return v, "float is not allowed for exact decimal"
+        if isinstance(v, int):
+            return decimal.Decimal(v), None
+        if isinstance(v, decimal.Decimal):
+            return (v, None) if v.is_finite() else (v, "non-finite decimal")
+        if isinstance(v, str):
+            if k.DEC_RE.fullmatch(v):
+                d = decimal.Decimal(v)
+                if d.is_finite():
+                    return d, None
+            return v, "not a plain decimal"
+        return v, "not a plain decimal"
+    if itype == "date":
+        if isinstance(v, dt.datetime):
+            return v, "datetime is not a plain date"
+        if isinstance(v, dt.date):
+            return v, None
+        if isinstance(v, str) and k.DATE_RE.fullmatch(v):
+            try:
+                return dt.date.fromisoformat(v), None
+            except ValueError:
+                return v, "impossible calendar date"
+        return v, "expected YYYY-MM-DD date"
+    if itype == "datetime":
+        if isinstance(v, dt.datetime):
+            return v, None
+        if isinstance(v, str) and _ASCII_TS.fullmatch(v):
+            try:
+                return dt.datetime.fromisoformat(v[:-1] + "+00:00" if v.endswith("Z") else v), None
+            except ValueError:
+                return v, "impossible date-time"
+        return v, "expected ISO-8601 date-time"
+    if itype == "boolean":
+        if isinstance(v, bool):
+            return v, None
+        if isinstance(v, str):
+            if v == "true":
+                return True, None
+            if v == "false":
+                return False, None
+        return v, "expected true or false"
+    if itype in ("string", "text", None, ""):
+        return (v if isinstance(v, str) else str(v)), None
+    return v, "unknown interchange type %r" % (itype,)
 
 
 def infer_type(values):
@@ -169,8 +291,9 @@ def infer_type(values):
     if not vals:
         return "string"
     if all(_INT.match(v) and not (len(v) > 1 and v.lstrip("-").startswith("0")) for v in vals):
-        return "int64"
-    if all(_INT.match(v) or _DEC.match(v) for v in vals) and not any(len(v) > 1 and v.startswith("0") and v[1] != "." for v in vals):
+        if all(_fits_int64_str(v) for v in vals):
+            return "int64"
+    if all(_INT.match(v) or _DEC.match(v) for v in vals) and not any(re.match(r"-?0\d", v, re.ASCII) for v in vals):
         return "decimal"
     if all(_DATE.match(v) for v in vals):
         return "date"
@@ -205,8 +328,9 @@ def json_schema_type(prop):
 class Stream:
     """One table's worth of a source: name, [{"name", "type", "comment"}], key columns, rows (a list of dicts)."""
 
-    def __init__(self, name, columns, rows, key=(), source="", comment=None):
+    def __init__(self, name, columns, rows, key=(), source="", comment=None, entity_id=None):
         self.name, self.columns, self.rows, self.key, self.source, self.comment = name, columns, rows, list(key), source, comment
+        self.entity_id = entity_id
 
     def col(self, name):
         for c in self.columns:
@@ -226,19 +350,67 @@ def typed_columns(names, rows, declared=None):
 
 # ------------------------------------------------------------------------------------------------ mapping.csv
 
+def parse_key_order(v):
+    """Positive integer key ordinal from a mapping cell, or None when blank/invalid."""
+    s = ("" if v is None else str(v)).strip()
+    return int(s) if _KEY_ORDER.fullmatch(s) else None
+
+
 def read_mapping(path):
     """Latest row per (stream, column)."""
     latest = {}
     if os.path.exists(path):
         with open(path, newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
-                latest[(r["stream"], r["column"])] = {k2: r.get(k2, "") or "" for k2 in MAPPING_FIELDS}
+                key = (r["stream"], r["column"])
+                row = {k2: r.get(k2, "") or "" for k2 in MAPPING_FIELDS}
+                req_eid = row["requires_entity_id"].strip()
+                # Legacy planners emitted entity_id only for marked exports. Carry that
+                # evidence across consecutive approvals, never a role switch or invalid flag.
+                if row["role"] == "entity_id":
+                    if req_eid == "yes" or (not req_eid and (
+                        row["origin"] == "declared" or
+                        (row["origin"] == "inferred" and row["status"] == "proposed") or
+                        (row["origin"] == "person" and latest.get(key, {}).get("role") == "entity_id"
+                         and latest[key].get("requires_entity_id") == "yes")
+                    )):
+                        row["requires_entity_id"] = "yes"
+                    elif not req_eid:
+                        row["requires_entity_id"] = ""
+                latest[key] = row
     return latest
 
 
+def needs_newline(path):
+    """True when an existing non-empty file doesn't end with a line boundary."""
+    if not os.path.exists(path) or os.path.getsize(path) == 0:
+        return False
+    with open(path, "rb") as f:
+        f.seek(-1, os.SEEK_END)
+        return f.read(1) not in (b"\n", b"\r")
+
+
 def append_mapping(path, rows):
-    new = not os.path.exists(path)
+    if not rows and os.path.exists(path):
+        return
+    existing = None
+    if os.path.exists(path) and os.path.getsize(path) > 0:
+        with open(path, newline="", encoding="utf-8") as f:
+            rd = csv.DictReader(f)
+            if rd.fieldnames != list(MAPPING_FIELDS):
+                existing = [{k2: r.get(k2, "") or "" for k2 in MAPPING_FIELDS} for r in rd]
+    if existing is not None:
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=MAPPING_FIELDS, lineterminator="\n")
+            w.writeheader()
+            for r in existing + list(rows):
+                w.writerow({k2: r.get(k2, "") for k2 in MAPPING_FIELDS})
+        return
+    new = not os.path.exists(path) or os.path.getsize(path) == 0
+    needs_separator = not new and needs_newline(path)
     with open(path, "a", newline="", encoding="utf-8") as f:
+        if needs_separator:
+            f.write("\n")
         w = csv.DictWriter(f, fieldnames=MAPPING_FIELDS, lineterminator="\n")
         if new:
             w.writeheader()
@@ -253,6 +425,18 @@ def check_mapping_row(r):
         bad.append("role %r is not one of %s" % (r["role"], ", ".join(ROLES)))
     if r["status"] not in STATUSES:
         bad.append("status %r is not one of %s" % (r["status"], ", ".join(STATUSES)))
+    ord_raw = ("" if r.get("key_order") is None else str(r.get("key_order"))).strip()
+    if ord_raw:
+        if r["role"] != "key":
+            bad.append("key_order is only allowed when role is 'key'")
+        elif parse_key_order(ord_raw) is None:
+            bad.append("key_order %r must be a positive integer" % ord_raw)
+    req_eid = ("" if r.get("requires_entity_id") is None else str(r.get("requires_entity_id"))).strip()
+    if req_eid:
+        if r["role"] != "entity_id":
+            bad.append("requires_entity_id is only allowed when role is 'entity_id'")
+        elif req_eid != "yes":
+            bad.append("requires_entity_id %r must be 'yes' or blank" % req_eid)
     if r["role"] == "value":
         if r["type"] not in k.TYPES:
             bad.append("type %r is not a kernel type %s" % (r["type"], k.TYPES))
@@ -320,24 +504,21 @@ def sha256_file(path):
 
 def dumps_exact(obj):
     """json.dumps that writes a Decimal as a JSON number with every digit (Singer readers parse it back exactly)."""
-    marks = {}
-
-    def walk(o):
+    # Emit decimals at their own position. A placeholder can also be a real key or value.
+    def emit(o):
         if isinstance(o, decimal.Decimal):
-            tok = "__derpy_decimal_%d__" % len(marks)
-            marks[tok] = format(o, "f")
-            return tok
+            if not o.is_finite():
+                raise ValueError("non-finite decimal cannot be a JSON number")
+            return format(o, "f")
         if isinstance(o, dict):
-            return {kk: walk(v) for kk, v in o.items()}
-        if isinstance(o, list):
-            return [walk(v) for v in o]
-        if hasattr(o, "isoformat"):
-            return o.isoformat()
-        return o
-    s = json.dumps(walk(obj))
-    for tok, num in marks.items():
-        s = s.replace('"%s"' % tok, num)
-    return s
+            if any(not isinstance(k, str) for k in o):
+                raise TypeError("Singer object keys must be strings")
+            return "{" + ", ".join(json.dumps(k) + ": " + emit(v) for k, v in o.items()) + "}"
+        if isinstance(o, (list, tuple)):
+            return "[" + ", ".join(emit(v) for v in o) + "]"
+        return json.dumps(o.isoformat() if hasattr(o, "isoformat") else o, allow_nan=False)
+
+    return emit(obj)
 
 
 def write_json(path, obj):

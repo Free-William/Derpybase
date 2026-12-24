@@ -9,11 +9,13 @@ installed, and say so when they skip.
 """
 import ast
 import builtins
+import contextlib
 import csv
 import datetime as dt
 import decimal
 import glob
 import hashlib
+import io
 import json
 import os
 import shutil
@@ -22,6 +24,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -154,6 +157,167 @@ class Licences(unittest.TestCase):
 # ------------------------------------------------------------------------------------------------ readers
 
 class Readers(Base):
+    def test_exponent_ascii_digits_with_unicode_spacing(self):
+        for kind in ("decimal", "double"):
+            for token in (" 1e2 ", "\u00a01e2\u00a0", "\u202f1e2\u202f"):
+                self.assertEqual(ioc.kernel_value(token, kind), "100")
+            for token in ("１e2", "１e２", "1e２", "1.２e3"):
+                self.assertEqual(ioc.kernel_value(token, kind), token)
+        # End-to-end SQLite declared DECIMAL column with Unicode spacing vs non-ASCII digits
+        db_path = os.path.join(self.tmp, "exp_space.db")
+        con = sqlite3.connect(db_path)
+        try:
+            con.execute("CREATE TABLE amounts (v DECIMAL)")
+            con.executemany("INSERT INTO amounts VALUES (?)",
+                            [(s,) for s in ("\u00a01e2\u00a0", "\u202f1e2\u202f", "１e2", "1e２")])
+            con.commit()
+        finally:
+            con.close()
+        _, (stream,), holds = readers.open_typed("sqlite:///" + db_path)
+        self.assertEqual([r["v"] for r in stream.rows[:2]], [decimal.Decimal("100"), decimal.Decimal("100")])
+        self.assertEqual([r["v"] for r in stream.rows[2:]], ["１e2", "1e２"])
+        self.assertEqual(len(holds), 2)
+        self.assertTrue(all("not a plain decimal" in h["reason"] for h in holds))
+
+    def test_unicode_digit_codes(self):
+        cases = [
+            ("-００１", "-１"),
+            ("٠٠١", "١"),
+            ("1.２", "1.2"),
+            ("２０２６-01-15", "2026-01-16"),
+            ("２０２６-01-15T12:00:00Z", "2026-01-16T12:00:00Z"),
+        ]
+        for pair in cases:
+            with self.subTest(pair=pair):
+                path = os.path.join(self.tmp, "digit_codes.csv")
+                with open(path, "w", encoding="utf-8", newline="") as f:
+                    csv.writer(f).writerows([("code",), (pair[0],), (pair[1],)])
+                _, (stream,), holds = readers.open_typed(path)
+                self.assertEqual(holds, [])
+                self.assertEqual(stream.columns[0]["type"], "string")
+                self.assertEqual([r["code"] for r in stream.rows], list(pair))
+                # Round-trip through write_csv (with CSVW sidecar and plain CSV)
+                out_dir = os.path.join(self.tmp, "rt")
+                os.makedirs(out_dir, exist_ok=True)
+                table = send_out.Table("out", [("code", "string")], [{"code": v} for v in pair])
+                out_csv, meta = send_out.write_csv([table], out_dir)
+                _, (s_meta,), h_meta = readers.open_typed(out_csv)
+                self.assertEqual(h_meta, [])
+                self.assertEqual(s_meta.columns[0]["type"], "string")
+                self.assertEqual([r["code"] for r in s_meta.rows], list(pair))
+                os.remove(meta)
+                _, (s_plain,), h_plain = readers.open_typed(out_csv)
+                self.assertEqual(h_plain, [])
+                self.assertEqual(s_plain.columns[0]["type"], "string")
+                self.assertEqual([r["code"] for r in s_plain.rows], list(pair))
+        # Explicit typed columns still keep non-ASCII digits intact (no silent normalization)
+        self.assertEqual(ioc.kernel_value("１e2", "decimal"), "１e2")
+        self.assertEqual(ioc.kernel_value("２０２６-01-15T12:00:00Z", "date"), "２０２６-01-15T12:00:00Z")
+
+    def test_signed_padded_codes(self):
+        for left, right in [("-001", "-1"), ("-00.50", "-0.50"), ("001", "1")]:
+            self.assertEqual(ioc.infer_type([left, right]), "string")
+        self.assertEqual(ioc.infer_type(["-0.50", "-1.50"]), "decimal")
+        self.assertEqual(ioc.infer_type(["-12", "0"]), "int64")
+        self.assertEqual(ioc.infer_type(["0.50", "1.50"]), "decimal")
+        # End-to-end open_typed check on CSV: signed padded codes keep distinct raw spellings with zero holds
+        for a, b, want in [
+            ("001", "1", "string"), ("-001", "-1", "string"), ("-00.50", "-0.50", "string"),
+            ("-0.50", "-1.50", "decimal"), ("-12", "0", "int64"), ("0.50", "1.50", "decimal"),
+        ]:
+            path = os.path.join(self.tmp, "signed_pad.csv")
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                csv.writer(f).writerows([("code",), (a,), (b,)])
+            _, (s,), holds = readers.open_typed(path)
+            self.assertEqual(s.columns[0]["type"], want)
+            vals = [r["code"] for r in s.rows]
+            self.assertEqual([str(v) for v in vals], [a, b])
+            self.assertEqual(len(set(vals)), 2)
+            self.assertEqual(holds, [])
+
+    def test_airbyte_catalog_consistency(self):
+        path = os.path.join(self.tmp, "orders.jsonl")
+        side = os.path.join(self.tmp, "catalog.json")
+        def catalog(*streams):
+            return {"type": "CATALOG", "catalog": {"streams": streams}}
+        def record(order):
+            return {"type": "RECORD", "record": {"stream": "orders", "data": {"id": order, "buyer": 7}}}
+        first = {"name": "orders", "source_defined_primary_key": [["id"]],
+                 "json_schema": {"properties": {"id": {"type": "integer"}, "buyer": {"type": "integer"}}}}
+        for mode in ("late", "inline", "sidecar", "configured", "external"):
+            for change in ("key", "type", "description", "repeat", "other"):
+                with self.subTest(mode=mode, change=change):
+                    last = json.loads(json.dumps(first))
+                    if change == "key":
+                        last["source_defined_primary_key"] = [["buyer"]]
+                    elif change == "type":
+                        last["json_schema"]["properties"]["id"]["type"] = "string"
+                    elif change == "description":
+                        last["json_schema"]["properties"]["id"]["description"] = "different meaning"
+                    elif change == "other":
+                        last["name"] = "other"
+                    else:
+                        last["json_schema"]["properties"] = dict(reversed(list(last["json_schema"]["properties"].items())))
+                    spec = "airbyte:" + path
+                    msgs = [record(1), record(2)]
+                    if mode == "late":
+                        msgs = [catalog(first), msgs[0], catalog(last), msgs[1]]
+                    elif mode == "inline":
+                        msgs.insert(0, catalog(first, last))
+                    else:
+                        spec += "?catalog=" + side
+                        entries = [{"stream": first}] if mode == "configured" else [first]
+                        if mode == "external":
+                            entries.append(last)
+                        else:
+                            msgs.insert(0, catalog(last))
+                        write(side, json.dumps({"streams": entries}))
+                    write(path, "".join(json.dumps(m) + "\n" for m in msgs))
+                    if change in ("repeat", "other"):
+                        _, streams, holds = readers.open_typed(spec)
+                        self.assertEqual((streams[0].key, [c["name"] for c in streams[0].columns],
+                                          len(streams[0].rows), holds), (["id"], ["id", "buyer"], 2, []))
+                    else:
+                        with self.assertRaisesRegex(ioc.IORefused, "conflicting Airbyte catalogs"):
+                            readers.open_typed(spec)
+
+        # Flat-vs-nested path change, composite key reorder, key drop, field addition/removal, and non-list falsy pk
+        flat_cat = {"name": "orders", "source_defined_primary_key": [["site__id"]],
+                    "json_schema": {"properties": {"site__id": {"type": "string"}}}}
+        nest_cat = {"name": "orders", "source_defined_primary_key": [["site", "id"]],
+                    "json_schema": {"properties": {"site": {"type": "object", "properties": {"id": {"type": "string"}}}}}}
+        nest_same_pk = {"name": "orders", "source_defined_primary_key": [],
+                        "json_schema": {"properties": {"site": {"type": "object", "properties": {"id": {"type": "string"}}}}}}
+        flat_same_pk = {"name": "orders", "source_defined_primary_key": [],
+                        "json_schema": {"properties": {"site__id": {"type": "string"}}}}
+        comp_a = {"name": "orders", "source_defined_primary_key": [["id"], ["buyer"]],
+                  "json_schema": {"properties": {"id": {"type": "integer"}, "buyer": {"type": "integer"}}}}
+        comp_b = {"name": "orders", "source_defined_primary_key": [["buyer"], ["id"]],
+                  "json_schema": {"properties": {"id": {"type": "integer"}, "buyer": {"type": "integer"}}}}
+        dropped_key = {"name": "orders", "json_schema": first["json_schema"]}
+        added_col = {"name": "orders", "source_defined_primary_key": [["id"]],
+                     "json_schema": {"properties": {"id": {"type": "integer"}, "buyer": {"type": "integer"},
+                                                    "note": {"type": "string"}}}}
+        for label, c1, c2, rec in (
+            ("flat_vs_nested_same_pk", flat_same_pk, nest_same_pk, {"site__id": "S1"}),
+            ("flat_vs_nested_pk", flat_cat, nest_cat, {"site__id": "S1"}),
+            ("composite_reorder", comp_a, comp_b, {"id": 1, "buyer": 7}),
+            ("drop_key", first, dropped_key, {"id": 1, "buyer": 7}),
+            ("add_field", first, added_col, {"id": 1, "buyer": 7}),
+        ):
+            with self.subTest(extra=label):
+                msgs = [catalog(c1), {"type": "RECORD", "record": {"stream": "orders", "data": rec}}, catalog(c2)]
+                write(path, "".join(json.dumps(m) + "\n" for m in msgs))
+                with self.assertRaisesRegex(ioc.IORefused, "conflicting Airbyte catalogs"):
+                    readers.open_typed("airbyte:" + path)
+
+        for falsy_pk in (False, 0, ""):
+            with self.subTest(falsy_pk=falsy_pk):
+                bad = dict(first, source_defined_primary_key=falsy_pk)
+                write(path, json.dumps(catalog(bad)) + "\n" + json.dumps(record(1)) + "\n")
+                with self.assertRaisesRegex(ioc.IORefused, "invalid Airbyte primary key"):
+                    readers.open_typed("airbyte:" + path)
+
     def test_csv_types_are_conservative(self):
         p = self.csv_source("code,amount,when,flag\n007,1.50,2026-01-01,true\n010,2,2026-01-02,false\n")
         s = readers.read_csv(p)
@@ -161,6 +325,188 @@ class Readers(Base):
         self.assertEqual(types, {"code": "string", "amount": "decimal", "when": "date", "flag": "boolean"})
         p = self.csv_source("n\n1\n2\nthree\n", "mixed.csv")
         self.assertEqual(readers.read_csv(p).columns[0]["type"], "string")
+
+    def test_csv_record_width(self):
+        for ext, sep in (("csv", ","), ("tsv", "\t")):
+            for prefix in ("", ("ok" + sep + "1\n") * 26):
+                for tail, valid in (("x", False), ("x" + sep + "1" + sep, False),
+                                    ("x" + sep, True), ("x" + sep + '""', True),
+                                    ('"x\ny"' + sep + "1", True)):
+                    path = self.csv_source("id" + sep + "qty\n" + prefix + tail + "\n", "width." + ext)
+                    for read in (readers.read_csv, readers.open_typed):
+                        with self.subTest(ext=ext, prior=prefix.count("\n"), tail=tail, read=read.__name__):
+                            if valid:
+                                result = read(path)
+                                stream = result if read is readers.read_csv else result[1][0]
+                                self.assertEqual(len(stream.rows), prefix.count("\n") + 1)
+                            else:
+                                with self.assertRaises(ioc.IORefused):
+                                    read(path)
+
+    def test_csvw_key_matches_source(self):
+        # 1. CSV and JSONL: every declared CSVW primaryKey column must exist in the resolved source columns.
+        for fmt, data in (("csv", "id,qty\n001,7\n"), ("csv", "id,qty\n"),
+                          ("jsonl", '{"id":"001","qty":7}\n'), ("jsonl", "")):
+            path = os.path.join(self.tmp, "orders." + fmt)
+            write(path, data)
+            for key in (["tenant"], ["id", "tenant"]):
+                for declared in (False, True):
+                    with self.subTest(fmt=fmt, data=data, key=key, declared=declared):
+                        schema = {"primaryKey": key}
+                        if declared:
+                            schema["columns"] = [{"name": n} for n in ("id", "qty", "tenant")]
+                        write(path + "-metadata.json", json.dumps({"tableSchema": schema}))
+                        if not data and declared:  # Empty JSONL takes all columns from CSVW.
+                            self.assertEqual(readers.open_source(path)[1][0].key, key)
+                        else:
+                            with self.assertRaisesRegex(ioc.IORefused, "metadata.json.*absent.*tenant"):
+                                readers.open_source(path)
+        # Controls: reversed composite key order is retained on both CSV and JSONL.
+        for fmt, data in (("csv", "id,qty,tenant\n001,7,X\n"), ("jsonl", '{"id":"001","qty":7,"tenant":"X"}\n')):
+            path = os.path.join(self.tmp, "orders_rev." + fmt)
+            write(path, data)
+            write(path + "-metadata.json", json.dumps({"tableSchema": {
+                "columns": [{"name": n} for n in ("id", "qty", "tenant")],
+                "primaryKey": ["tenant", "id"],
+            }}))
+            s = readers.open_typed(path)[1][0]
+            self.assertEqual(s.key, ["tenant", "id"])
+            plan = bring_in.plan([s])
+            keys = [r["column"] for r in sorted(plan, key=lambda r: int(r["key_order"] or 0)) if r["role"] == "key"]
+            self.assertEqual(keys, ["tenant", "id"])
+        # Empty-object JSONL row ({}) must not bypass derpybase:entityId column presence check.
+        ej = write(os.path.join(self.tmp, "empty_obj.jsonl"), "{}\n")
+        write(ej + "-metadata.json", json.dumps({"tableSchema": {
+            "columns": [{"name": "id", "datatype": "string", "derpybase:entityId": True}],
+            "primaryKey": "id",
+        }}))
+        with self.assertRaisesRegex(ioc.IORefused, "derpybase:entityId 'id' is not in columns"):
+            readers.open_source(ej)
+
+        # 2. Singer: invalid, duplicate, or absent key_properties columns must be refused, not silently shortened.
+        sg_cases = (
+            ("missing", ["id", "tenant"], "key_properties names columns absent"),
+            ("duplicate", ["id", "id"], "repeats a column in key_properties"),
+            ("invalid_str", "id", "invalid key_properties"),
+            ("invalid_empty", [""], "invalid key_properties"),
+        )
+        for label, kp, pat in sg_cases:
+            with self.subTest(singer_key=label):
+                sp = write(os.path.join(self.tmp, "sg_%s.jsonl" % label), "\n".join([
+                    json.dumps({"type": "SCHEMA", "stream": "orders",
+                                "schema": {"type": "object", "properties": {"id": {"type": "string"}, "qty": {"type": "integer"}}},
+                                "key_properties": kp}),
+                    json.dumps({"type": "RECORD", "stream": "orders", "record": {"id": "001", "qty": 7}}),
+                ]) + "\n")
+                with self.assertRaisesRegex(ioc.IORefused, pat):
+                    readers.open_source("singer:" + sp)
+
+        # 3. Defense in depth: bring_in.plan() itself refuses a Stream with absent or duplicate declared keys.
+        cols = [{"name": "id", "type": "string", "comment": None}, {"name": "qty", "type": "int64", "comment": None}]
+        with self.assertRaisesRegex(ioc.IORefused, "declared key names columns absent"):
+            bring_in.plan([ioc.Stream("orders", cols, [{"id": "001", "qty": "7"}], key=["id", "tenant"])])
+        with self.assertRaisesRegex(ioc.IORefused, "declared key repeats a column"):
+            bring_in.plan([ioc.Stream("orders", cols, [{"id": "001", "qty": "7"}], key=["id", "id"])])
+
+    def test_csvw_ambiguous_schema(self):
+        for fmt in ("csv", "jsonl"):
+            for rows in ([], [{"id": "001", "qty": None}]):
+                table = send_out.Table("orders", [("id", "string"), ("qty", "int64")], rows,
+                                       key=["id"], meanings={"id": "Order number"})
+                path = getattr(send_out, "write_" + fmt)([table], self.tmp)[0]
+                side = path + "-metadata.json"
+                with open(side, encoding="utf-8") as f:
+                    schema = json.load(f)["tableSchema"]
+                stream = readers.open_source(path)[1][0]
+                self.assertEqual([(c["name"], c["type"]) for c in stream.columns], table.columns)
+                self.assertEqual(readers.typed_rows(stream), (rows, []))
+                for case in ("column", "member", "dup_pk", "dangling_pk", "bad_pk", "bad_col", "bad_dt"):
+                    with self.subTest(fmt=fmt, rows=len(rows), case=case):
+                        s_copy = json.loads(json.dumps(schema))
+                        if case == "column":
+                            s_copy["columns"].append({"name": "id", "datatype": "integer"})
+                            payload = '{"tableSchema": ' + json.dumps(s_copy) + '}'
+                            pat = "metadata.json.*repeats"
+                        elif case == "member":
+                            payload = '{"tableSchema": ' + json.dumps(s_copy)[:-1] + ', "primaryKey": "qty"}}'
+                            pat = "metadata.json.*repeats"
+                        elif case == "dup_pk":
+                            s_copy["primaryKey"] = ["id", "id"]
+                            payload = '{"tableSchema": ' + json.dumps(s_copy) + '}'
+                            pat = "metadata.json.*repeats"
+                        elif case == "dangling_pk":
+                            s_copy["primaryKey"] = "missing"
+                            payload = '{"tableSchema": ' + json.dumps(s_copy) + '}'
+                            pat = "metadata.json.*not in tableSchema.columns"
+                        elif case == "bad_pk":
+                            s_copy["primaryKey"] = ""
+                            payload = '{"tableSchema": ' + json.dumps(s_copy) + '}'
+                            pat = "metadata.json.*invalid primaryKey"
+                        elif case == "bad_col":
+                            s_copy["columns"].append({"datatype": "integer"})
+                            payload = '{"tableSchema": ' + json.dumps(s_copy) + '}'
+                            pat = "metadata.json.*invalid column entry"
+                        else:
+                            s_copy["columns"][0]["datatype"] = {"base": "string"}
+                            payload = '{"tableSchema": ' + json.dumps(s_copy) + '}'
+                            pat = "metadata.json.*unsupported datatype"
+                        write(side, payload)
+                        with self.assertRaisesRegex(ioc.IORefused, pat):
+                            readers.open_source(path)
+
+    def test_empty_jsonl_keeps_csvw_schema(self):
+        for fmt in ("csv", "jsonl", "singer"):
+            for rows in ([], [{"id": "001", "qty": 3}]):
+                with self.subTest(fmt=fmt, rows=len(rows)):
+                    table = send_out.Table("orders", [("id", "string"), ("qty", "int64")], rows,
+                                           key=["id"], meanings={"id": "Order number"})
+                    sub = os.path.join(self.tmp, "empty_schema_%s_%d" % (fmt, len(rows)))
+                    dest = sub + ".singer" if fmt == "singer" else sub
+                    path = getattr(send_out, "write_" + fmt)([table], dest)[0]
+                    stream = readers.read_singer(path)[0] if fmt == "singer" else readers.open_source(path)[1][0]
+                    self.assertEqual([(c["name"], c["type"]) for c in stream.columns], table.columns)
+                    self.assertEqual(stream.key, table.key)
+                    self.assertEqual(stream.col("id")["comment"], "Order number")
+                    typed, holds = readers.typed_rows(stream)
+                    self.assertEqual(typed, rows)
+                    self.assertEqual(holds, [])
+                    self.assertTrue(send_out.same(send_out.checks(table), send_out.readback([table], dest, fmt)[table.name]))
+        empty_dir = os.path.join(self.tmp, "empty_jsonl_unschematized")
+        table = send_out.Table("orders", [("id", "string"), ("qty", "int64")], [], key=["id"],
+                               meanings={"id": "Order number"})
+        path = send_out.write_jsonl([table], empty_dir)[0]
+        os.remove(path + "-metadata.json")
+        unschematized = readers.read_jsonl(path)
+        self.assertEqual(unschematized.columns, [])
+        self.assertEqual(unschematized.key, [])
+
+    def test_xlsx_effective_header_names(self):
+        path = os.path.join(self.tmp, "audit.xlsx")
+        open(path, "wb").close()
+        sheet = mock.Mock(title="Audit")
+        lib = mock.Mock()
+        lib.load_workbook.return_value.worksheets = [sheet]
+        cases = (
+            (("id", "id"), None),
+            ((1, "1"), None),
+            (("column_2", None), None),
+            ((None, "column_1"), None),
+            (("", ""), None),
+            (("id", None), [{"id": "left", "column_2": "right"}]),
+            (("id", "other"), [{"id": "left", "other": "right"}]),
+        )
+        with mock.patch.dict(sys.modules, {"openpyxl": lib}):
+            for header, expected in cases:
+                def iter_rows(values_only=False, _hdr=header, **kwargs):
+                    return iter([_hdr, ("left", "right")]) if values_only else iter([()])
+                sheet.iter_rows.side_effect = iter_rows
+                for read in (readers.open_source, readers.open_typed):
+                    with self.subTest(header=header, reader=read.__name__):
+                        if expected is not None:
+                            self.assertEqual(read(path)[1][0].rows, expected)
+                        else:
+                            with self.assertRaisesRegex(ioc.IORefused, "Audit repeats a column name"):
+                                read(path)
 
     def test_csv_known_bad(self):
         with self.assertRaises(ioc.IORefused):
@@ -177,6 +523,82 @@ class Readers(Base):
         p = write(os.path.join(self.tmp, "b.jsonl"), '{"id": 1, "tags": ["a", "b"]}\n')
         with self.assertRaises(ioc.IORefused):
             readers.read_jsonl(p)
+
+    def test_singer_refuses_batches_even_alongside_inline_records(self):
+        schema = dict(type="SCHEMA", stream="orders", schema={"properties": {"id": {"type": "integer"}}},
+                      key_properties=["id"])
+        record = dict(type="RECORD", stream="orders", record={"id": 1})
+        batch = dict(type="BATCH", stream="orders", encoding={"format": "jsonl", "compression": "gzip"},
+                     manifest=["file:///fiction/orders.jsonl.gz"])
+        for messages in ([batch], [schema, batch], [schema, record, batch], [schema, batch, record]):
+            with self.subTest(messages=messages):
+                path = write(os.path.join(self.tmp, "batch.jsonl"), "".join(json.dumps(m) + "\n" for m in messages))
+                with self.assertRaisesRegex(ioc.IORefused, "line %d: Singer BATCH.*orders.*RECORD" %
+                                            (messages.index(batch) + 1)):
+                    readers.read_singer(path)
+
+    def test_singer_schema_changes_within_stream(self):
+        def schema(props, keys=(), s="orders", extra=None):
+            sch = {"type": "object", "properties": props}
+            if extra:
+                sch.update(extra)
+            return {"type": "SCHEMA", "stream": s, "schema": sch, "key_properties": list(keys)}
+
+        def rec(s="orders", **values):
+            return {"type": "RECORD", "stream": s, "record": values}
+
+        txt = {"type": "string"}
+        num = {"type": "integer"}
+        a = schema({"id": txt, "sku": txt}, ["id"])
+        b = schema({"id": num, "sku": txt}, ["id"])
+        r = rec(id="0012", sku="A")
+        flat = schema({"site__id": txt})
+        nested = schema({"site": {"type": "object", "properties": {"id": txt}}})
+        one = [("orders", ["id"], [r["record"]])]
+        path = os.path.join(self.tmp, "singer_schema.jsonl")
+
+        accepted = (
+            ("single", [a, r], one),
+            ("repeat", [a, r, a, r], [("orders", ["id"], [r["record"], r["record"]])]),
+            ("reordered", [a, r, schema({"sku": txt, "id": txt}, ["id"])], one),
+            ("numeric_constraint_repeat", [
+                schema({"id": txt, "sku": txt}, ["id"], extra={"multipleOf": 0.1}), r,
+                schema({"id": txt, "sku": txt}, ["id"], extra={"multipleOf": 0.1}),
+            ], one),
+            ("independent", [a, r, schema({"id": num}, s="other"), rec("other", id=3)],
+             one + [("other", [], [{"id": 3}])]),
+            ("nested_repeat", [nested, rec(site={"id": "W"}), nested],
+             [("orders", [], [{"site__id": "W"}])]),
+        )
+        for label, msgs, expected in accepted:
+            with self.subTest(label=label):
+                write(path, "".join(json.dumps(m) + "\n" for m in msgs))
+                _u, ss, holds = readers.open_typed("singer:" + path)
+                self.assertEqual(holds, [])
+                self.assertEqual([(s.name, s.key, s.rows) for s in ss], expected)
+
+        refused = (
+            ("leading_zeros", [a, r, b], "line 3 stream 'orders' changes SCHEMA.*first declared at line 1"),
+            ("integer_to_text", [b, rec(id=12, sku="A"), a], "line 3 stream 'orders' changes SCHEMA.*first declared at line 1"),
+            ("replace_key", [a, r, dict(a, key_properties=["sku"])], "changes SCHEMA.*first declared at line 1"),
+            ("drop_key", [a, r, dict(a, key_properties=[])], "changes SCHEMA.*first declared at line 1"),
+            ("reorder_key", [dict(a, key_properties=["id", "sku"]), r, dict(a, key_properties=["sku", "id"])],
+             "changes SCHEMA.*first declared at line 1"),
+            ("change_meaning", [a, r, schema({"id": txt, "sku": dict(txt, description="price")}, ["id"])],
+             "changes SCHEMA.*first declared at line 1"),
+            ("drop_field", [a, r, schema({"id": txt}, ["id"])], "changes SCHEMA.*first declared at line 1"),
+            ("add_field", [a, rec(id="0012", sku="A", qty="007"), schema({"id": txt, "sku": txt, "qty": num}, ["id"])],
+             "changes SCHEMA.*first declared at line 1"),
+            ("flat_then_nested", [flat, nested, rec(site={"id": "W"})], "flattened schema column 'site__id' collides"),
+            ("nested_then_flat", [nested, flat, rec(site__id="W")], "flattened schema column 'site__id' collides"),
+            ("interleaved", [a, r, schema({"id": txt}, s="other"), b],
+             "line 4 stream 'orders' changes SCHEMA.*first declared at line 1"),
+        )
+        for label, msgs, pattern in refused:
+            with self.subTest(label=label):
+                write(path, "".join(json.dumps(m) + "\n" for m in msgs))
+                with self.assertRaisesRegex(ioc.IORefused, pattern):
+                    readers.open_typed("singer:" + path)
 
     def test_singer_known_bad_and_exact_decimals(self):
         bad = write(os.path.join(self.tmp, "bad.singer.jsonl"), '{"type": "RECORD", "stream": "s", "record": {"a": 1}}\n')
@@ -209,6 +631,150 @@ class Readers(Base):
         bad = write(os.path.join(self.tmp, "ab.jsonl"), '{"type": "RECORD", "record": {"stream": "x", "data": {"l": [1]}}}\n')
         with self.assertRaises(ioc.IORefused):
             readers.read_airbyte(bad)
+
+    def test_airbyte_namespace_is_part_of_stream_identity(self):
+        def obj(ns, name="orders", schema=False):
+            if schema:
+                x = {"name": name, "source_defined_primary_key": [["id"]],
+                     "json_schema": {"properties": {"id": {"type": "integer"}}}}
+            else:
+                x = {"stream": name, "data": {"id": 7}}
+            if ns != "-":
+                x["namespace"] = ns
+            return x
+
+        path = os.path.join(self.tmp, "orders.jsonl")
+        side = os.path.join(self.tmp, "catalog.json")
+        # Full 35-case matrix across records, inline, sidecar, configured, and late catalogs
+        for mode in ("records", "inline", "sidecar", "configured", "late"):
+            for a, b, name in (
+                ("east", "west", "orders"),
+                ("west", "east", "orders"),
+                ("east", "-", "orders"),
+                ("-", "west", "orders"),
+                ("east", "east", "orders"),
+                ("-", None, "orders"),
+                ("east", "west", "sales"),
+            ):
+                recs = [{"type": "RECORD", "record": obj(a)}]
+                if mode == "records":
+                    recs.append({"type": "RECORD", "record": obj(b, name)})
+                else:
+                    cat = {"streams": [obj(b, name, schema=True)]}
+                    msg = {"type": "CATALOG", "catalog": cat}
+                    if mode == "inline":
+                        recs.insert(0, msg)
+                    elif mode == "late":
+                        recs.append(msg)
+                    else:
+                        if mode == "configured":
+                            cat = {"streams": [{"stream": cat["streams"][0]}]}
+                        write(side, json.dumps(cat))
+                write(path, "".join(json.dumps(r) + "\n" for r in recs))
+                spec = "airbyte:" + path + ("?catalog=" + side if mode in ("configured", "sidecar") else "")
+                should_refuse = name == "orders" and a != b and (a, b) != ("-", None)
+                if should_refuse:
+                    with self.assertRaisesRegex(ioc.IORefused, "conflicting namespaces", msg=(mode, a, b, name)):
+                        readers.open_typed(spec)
+                else:
+                    _u, streams, holds = readers.open_typed(spec)
+                    self.assertEqual(holds, [], (mode, a, b, name))
+                    if mode == "records" and name == "orders":
+                        self.assertEqual([(s.name, s.key, s.rows) for s in streams],
+                                         [("orders", [], [{"id": 7}, {"id": 7}])], (mode, a, b, name))
+                    elif mode == "records":
+                        self.assertEqual([(s.name, s.key, s.rows) for s in streams],
+                                         [("orders", [], [{"id": 7}]), (name, [], [{"id": 7}])], (mode, a, b, name))
+                    else:
+                        want_key = ["id"] if name == "orders" else []
+                        self.assertEqual([(s.name, s.key, s.rows) for s in streams],
+                                         [("orders", want_key, [{"id": 7}])], (mode, a, b, name))
+
+        # Conflicting duplicate stream names inside a single external or inline catalog are also refused
+        dup_cat = {"streams": [obj("east", "orders", schema=True), obj("west", "orders", schema=True)]}
+        write(side, json.dumps(dup_cat))
+        write(path, json.dumps({"type": "RECORD", "record": obj("east")}) + "\n")
+        with self.assertRaisesRegex(ioc.IORefused, "conflicting namespaces"):
+            readers.read_airbyte(path + "?catalog=" + side)
+        write(path, json.dumps({"type": "CATALOG", "catalog": dup_cat}) + "\n"
+              + json.dumps({"type": "RECORD", "record": obj("east")}) + "\n")
+        with self.assertRaisesRegex(ioc.IORefused, "conflicting namespaces"):
+            readers.read_airbyte(path)
+
+        # Empty-string namespace conflicts with omitted/null, but agrees with itself
+        write(path, json.dumps({"type": "RECORD", "record": obj("")}) + "\n"
+              + json.dumps({"type": "RECORD", "record": obj("-")}) + "\n")
+        with self.assertRaisesRegex(ioc.IORefused, "conflicting namespaces"):
+            readers.read_airbyte(path)
+        write(path, json.dumps({"type": "RECORD", "record": obj("")}) + "\n"
+              + json.dumps({"type": "RECORD", "record": obj("")}) + "\n")
+        stream, = readers.read_airbyte(path)
+        self.assertEqual(len(stream.rows), 2)
+
+    def test_airbyte_nested_and_composite_primary_keys(self):
+        path = os.path.join(self.tmp, "ab_keys.jsonl")
+        cat_path = os.path.join(self.tmp, "ab_keys.json")
+        schema = {"tenant": {"type": "string"},
+                  "buyer": {"type": "object", "properties": {"id": {"type": "integer"}}}}
+        for mode in ("inline", "late", "configured"):
+            for pk in ([["tenant"]], [["buyer", "id"]], [["tenant"], ["buyer", "id"]], [["buyer", "id"], ["tenant"]]):
+                with self.subTest(mode=mode, pk=pk):
+                    stream_def = {"name": "orders", "namespace": "east",
+                                  "json_schema": {"properties": schema},
+                                  "source_defined_primary_key": pk}
+                    recs = [{"type": "RECORD", "record": {
+                        "stream": "orders", "namespace": "east",
+                        "data": {"tenant": "A" if len(pk) > 1 else str(i), "buyer": {"id": i}},
+                    }} for i in (7, 8)]
+                    spec = "airbyte:" + path
+                    if mode == "configured":
+                        write(cat_path, json.dumps({"streams": [{"stream": stream_def}]}))
+                        spec += "?catalog=" + cat_path
+                    else:
+                        recs.insert(0 if mode == "inline" else 2,
+                                    {"type": "CATALOG", "catalog": {"streams": [stream_def]}})
+                    write(path, "".join(json.dumps(r) + "\n" for r in recs))
+                    _u, streams, holds = readers.open_typed(spec)
+                    self.assertEqual(holds, [])
+                    s, = streams
+                    expected = ["__".join(p) for p in pk]
+                    self.assertEqual(s.key, expected)
+                    self.assertEqual([str(r["buyer__id"]) for r in s.rows], ["7", "8"])
+                    approved_keys = [r["column"] for r in bring_in.plan(streams)
+                                     if r["role"] == "key" and r["status"] == "approved"]
+                    self.assertEqual(set(approved_keys), set(expected))
+
+        # Literal double-underscore field matches declared literal key, never a nested path
+        lit_rec = {"type": "RECORD", "record": {"stream": "orders", "data": {"buyer__id": 7}}}
+        lit_ok = {"type": "CATALOG", "catalog": {"streams": [{
+            "name": "orders",
+            "json_schema": {"properties": {"buyer__id": {"type": "integer"}}},
+            "source_defined_primary_key": [["buyer__id"]],
+        }]}}
+        write(path, json.dumps(lit_ok) + "\n" + json.dumps(lit_rec) + "\n")
+        self.assertEqual(readers.read_airbyte(path)[0].key, ["buyer__id"])
+
+        # Mismatched literal vs nested, absent field, object container, empty/non-string/duplicate/non-list keys are refused
+        bad_cases = (
+            ("literal_masquerade", {"buyer__id": {"type": "integer"}}, [["buyer", "id"]], {"buyer__id": 7}, "does not match a column"),
+            ("absent_field", schema, [["missing"]], {"tenant": "A", "buyer": {"id": 7}}, "does not match a column"),
+            ("object_container", schema, [["buyer"]], {"tenant": "A", "buyer": {"id": 7}}, "does not match a column"),
+            ("empty_path", schema, [[]], {"tenant": "A", "buyer": {"id": 7}}, "invalid Airbyte primary key path"),
+            ("non_string_segment", schema, [[1]], {"tenant": "A", "buyer": {"id": 7}}, "invalid Airbyte primary key path"),
+            ("duplicate_key", schema, [["tenant"], ["tenant"]], {"tenant": "A", "buyer": {"id": 7}}, "is repeated"),
+            ("non_list_pk", schema, "tenant", {"tenant": "A", "buyer": {"id": 7}}, "invalid Airbyte primary key"),
+        )
+        for label, props, pk, rec_data, pattern in bad_cases:
+            with self.subTest(bad=label):
+                cat = {"type": "CATALOG", "catalog": {"streams": [{
+                    "name": "orders",
+                    "json_schema": {"properties": props},
+                    "source_defined_primary_key": pk,
+                }]}}
+                rec = {"type": "RECORD", "record": {"stream": "orders", "data": rec_data}}
+                write(path, json.dumps(cat) + "\n" + json.dumps(rec) + "\n")
+                with self.assertRaisesRegex(ioc.IORefused, pattern):
+                    readers.read_airbyte(path)
 
     def test_database_read_leaves_the_file_unchanged(self):
         db = os.path.join(self.tmp, "w.db")
@@ -355,6 +921,186 @@ class BringIn(Base):
         again = bring_in.load(src, mpath, self.store_path, "2026-12-02T00:00:00Z")
         self.assertGreater(first[0]["admitted"], 0)
         self.assertEqual(again[0]["admitted"], 0)
+        self.assertEqual(first[0]["batch"], again[0]["batch"])
+        conn = ioc.open_store(self.store_path)
+        try:
+            self.assertEqual(conn.execute("SELECT count(*) FROM admitted_batches").fetchone()[0], 1)
+        finally:
+            conn.close()
+
+    def test_retry_keeps_one_hold_does_not_reverse_correction_and_repairs_logs(self):
+        src = self.csv_source("id,amt,category\n1,10,X\n")
+        mp = os.path.join(self.tmp, "mapping.csv")
+        ioc.append_mapping(mp, bring_in.plan(readers.open_source(src)[1]))
+        bring_in.approve(mp, "fills.id", role="key")
+        bring_in.approve(mp, "fills.amt", type="decimal", meaning="Amount")
+        bring_in.approve(mp, "fills.category", type="code", meaning="Category", allowed="A|B")
+        first = bring_in.load(src, mp, self.store_path, "2026-12-01T00:00:00Z")[0]
+        retry = bring_in.load(src, mp, self.store_path, "2026-12-02T00:00:00Z")[0]
+        self.assertEqual(retry["batch"], first["batch"])
+        self.assertEqual((first["held"], retry["held"]), (1, 0))
+        self.csv_source("id,amt,category\n1,20,A\n")
+        changed = bring_in.load(src, mp, self.store_path, "2026-12-03T00:00:00Z")[0]
+        self.assertNotEqual(changed["batch"], first["batch"])
+        self.csv_source("id,amt,category\n1,10,X\n")
+        replay = bring_in.load(src, mp, self.store_path, "2026-12-04T00:00:00Z")[0]
+        self.assertEqual(replay["batch"], first["batch"])
+        conn = ioc.open_store(self.store_path)
+        try:
+            self.assertEqual(conn.execute("SELECT count(*) FROM admitted_batches").fetchone()[0], 2)
+            self.assertEqual(conn.execute("SELECT count(*) FROM holds").fetchone()[0], 1)
+            self.assertEqual(conn.execute("SELECT value FROM current WHERE attr='amt'").fetchall(), [("20",)])
+            self.assertEqual(conn.execute("SELECT value FROM current WHERE attr='category'").fetchall(), [("A",)])
+        finally:
+            conn.close()
+
+        # Post-commit delivery log or receipt write failure followed by repair and retry preserves original batch ID
+        for block_name in ("deliveries.csv", "receipt-fills.json"):
+            with self.subTest(block=block_name):
+                sub = os.path.join(self.tmp, "repair_" + block_name.replace(".", "_"))
+                os.makedirs(sub)
+                s_src = write(os.path.join(sub, "fills.csv"), "id,amt\n1,10\n")
+                s_mp = os.path.join(sub, "mapping.csv")
+                s_db = os.path.join(sub, "store.db")
+                ioc.append_mapping(s_mp, bring_in.plan(readers.open_source(s_src)[1]))
+                bring_in.approve(s_mp, "fills.id", role="key")
+                bring_in.approve(s_mp, "fills.amt", type="decimal", meaning="Amount")
+                blocker = os.path.join(sub, block_name)
+                os.mkdir(blocker)
+                with self.assertRaisesRegex(ioc.IORefused, "already committed: fills"):
+                    bring_in.load(s_src, s_mp, s_db, "2026-12-01T00:00:00Z", out_dir=sub)
+                os.rmdir(blocker)
+                repaired = bring_in.load(s_src, s_mp, s_db, "2026-12-02T00:00:00Z", out_dir=sub)[0]
+                conn = ioc.open_store(s_db)
+                try:
+                    ids = [r[0] for r in conn.execute("SELECT batch_id FROM admitted_batches")]
+                finally:
+                    conn.close()
+                self.assertEqual(ids, [repaired["batch"]])
+                deliveries = bring_in.read_deliveries(s_mp)
+                self.assertEqual([d["batch"] for d in deliveries], [repaired["batch"]])
+                with open(os.path.join(sub, "receipt-fills.json"), encoding="utf-8") as f:
+                    self.assertEqual(json.load(f)["batch"], repaired["batch"])
+
+    def test_retry_legacy_facts_only_recognition_and_term_change_guards(self):
+        # 1. Valid legacy facts-only batch (same timestamp and later timestamp) is recognized; full ID wins if both exist
+        for same_ts in (False, True):
+            with self.subTest(case="valid_legacy", same_ts=same_ts):
+                sub = os.path.join(self.tmp, "leg_ok_%s" % same_ts)
+                os.makedirs(sub)
+                src = write(os.path.join(sub, "fills.csv"), "id,amt\n0,5\n")
+                mp = os.path.join(sub, "mapping.csv")
+                db = os.path.join(sub, "store.db")
+                ioc.append_mapping(mp, bring_in.plan(readers.open_source(src)[1]))
+                bring_in.approve(mp, "fills.id", role="key")
+                bring_in.approve(mp, "fills.amt", type="decimal", meaning="Amount")
+                t0 = "2026-12-01T00:00:00Z"
+                t1 = t0 if same_ts else "2026-12-02T00:00:00Z"
+                bring_in.load(src, mp, db, t0)
+                write(src, "id,amt\n1,10\n")
+                used, streams = readers.open_source(src)
+                conn = ioc.open_store(db)
+                try:
+                    _, plan = bring_in._prepare_stream(conn, streams[0], ioc.read_mapping(mp), used[0])
+                    rows = plan["staged"]
+                    self.assertFalse(any(r["entity"].startswith("term:") for r in rows))
+                    legacy = bring_in._batch_id("fills", rows)
+                    full = plan["batch"]
+                    self.assertNotEqual(legacy, full)
+                    k.stage(conn, legacy, rows)
+                    k.admit(conn, legacy, t1)
+                finally:
+                    conn.close()
+                retry = bring_in.load(src, mp, db, "2026-12-03T00:00:00Z")[0]
+                self.assertEqual((retry["batch"], retry["admitted"]), (legacy, 0))
+                # If both full and legacy exist in admitted_batches, prefer the full batch ID
+                conn = ioc.open_store(db)
+                try:
+                    k.stage(conn, full, rows)
+                    k.admit(conn, full, "2026-12-04T00:00:00Z")
+                finally:
+                    conn.close()
+                retry2 = bring_in.load(src, mp, db, "2026-12-05T00:00:00Z")[0]
+                self.assertEqual((retry2["batch"], retry2["admitted"]), (full, 0))
+
+        # 2. Term widened AFTER a legacy facts-only batch (later or same timestamp) must NOT alias to legacy
+        for same_ts in (False, True):
+            with self.subTest(case="term_widened_after_legacy", same_ts=same_ts):
+                sub = os.path.join(self.tmp, "leg_widen_%s" % same_ts)
+                os.makedirs(sub)
+                src = write(os.path.join(sub, "fills.csv"), "id,cat\n0,A\n")
+                mp = os.path.join(sub, "mapping.csv")
+                db = os.path.join(sub, "store.db")
+                ioc.append_mapping(mp, bring_in.plan(readers.open_source(src)[1]))
+                bring_in.approve(mp, "fills.id", role="key")
+                bring_in.approve(mp, "fills.cat", type="code", meaning="Category", allowed="A|B")
+                t0 = "2026-12-01T00:00:00Z"
+                t_leg = t0 if same_ts else "2026-12-02T00:00:00Z"
+                t_widen = t0 if same_ts else "2026-12-03T00:00:00Z"
+                bring_in.load(src, mp, db, t0)
+                write(src, "id,cat\n1,X\n")
+                used, streams = readers.open_source(src)
+                conn = ioc.open_store(db)
+                try:
+                    _, plan = bring_in._prepare_stream(conn, streams[0], ioc.read_mapping(mp), used[0])
+                    rows = plan["staged"]
+                    legacy = bring_in._batch_id("fills", rows)
+                    k.stage(conn, legacy, rows)
+                    res = k.admit(conn, legacy, t_leg)
+                    self.assertEqual((res["admitted"], res["held"]), (0, 1))
+                finally:
+                    conn.close()
+                # Widen domain via another delivery, then retry 1,X with the widened mapping
+                bring_in.approve(mp, "fills.cat", allowed="A|B|X")
+                write(src, "id,cat\n2,X\n")
+                bring_in.load(src, mp, db, t_widen)
+                write(src, "id,cat\n1,X\n")
+                reloaded = bring_in.load(src, mp, db, "2026-12-04T00:00:00Z")[0]
+                self.assertNotEqual(reloaded["batch"], legacy)
+                self.assertEqual((reloaded["admitted"], reloaded["held"]), (1, 0))
+                conn = ioc.open_store(db)
+                try:
+                    self.assertEqual(conn.execute("SELECT value FROM current WHERE entity='fills:1' AND attr='cat'").fetchall(), [("X",)])
+                finally:
+                    conn.close()
+
+        # 3. Multi-stream pending_terms widening in stream 1 must NOT let stream 2 alias to its legacy held batch
+        sub = os.path.join(self.tmp, "leg_multistream")
+        folder = os.path.join(sub, "in")
+        os.makedirs(folder)
+        fa = write(os.path.join(folder, "a.csv"), "id,cat\n0,A\n")
+        fb = write(os.path.join(folder, "b.csv"), "id,cat\n0,A\n")
+        mp = os.path.join(sub, "mapping.csv")
+        db = os.path.join(sub, "store.db")
+        ioc.append_mapping(mp, bring_in.plan(readers.open_source(folder)[1]))
+        bring_in.approve(mp, "a.id", role="key")
+        bring_in.approve(mp, "a.cat", attr="cat", type="code", meaning="Category", allowed="A|B")
+        bring_in.approve(mp, "b.id", role="key")
+        bring_in.approve(mp, "b.cat", attr="cat", type="code", meaning="Category", allowed="A|B")
+        bring_in.load(fa, mp, db, "2026-12-01T00:00:00Z")
+        write(fb, "id,cat\n1,X\n")
+        used_b, streams_b = readers.open_source(fb)
+        conn = ioc.open_store(db)
+        try:
+            _, plan_b = bring_in._prepare_stream(conn, streams_b[0], ioc.read_mapping(mp), used_b[0])
+            rows_b = plan_b["staged"]
+            legacy_b = bring_in._batch_id("b", rows_b)
+            k.stage(conn, legacy_b, rows_b)
+            res_b = k.admit(conn, legacy_b, "2026-12-02T00:00:00Z")
+            self.assertEqual((res_b["admitted"], res_b["held"]), (0, 1))
+        finally:
+            conn.close()
+        bring_in.approve(mp, "a.cat", allowed="A|B|X")
+        bring_in.approve(mp, "b.cat", allowed="A|B|X")
+        write(fa, "id,cat\n2,X\n")
+        recs = {r["stream"]: r for r in bring_in.load(folder, mp, db, "2026-12-03T00:00:00Z")}
+        self.assertNotEqual(recs["b"]["batch"], legacy_b)
+        self.assertEqual((recs["b"]["admitted"], recs["b"]["held"]), (1, 0))
+        conn = ioc.open_store(db)
+        try:
+            self.assertEqual(conn.execute("SELECT value FROM current WHERE entity='b:1' AND attr='cat'").fetchall(), [("X",)])
+        finally:
+            conn.close()
 
     def test_new_code_and_blank_are_held_not_dropped(self):
         src = self.csv_source()
@@ -404,6 +1150,953 @@ class BringIn(Base):
         rows = {r["column"]: r for r in bring_in.plan(streams, ioc.open_store(self.store_path))}
         self.assertEqual((rows["fill_id"]["attr"], rows["fill_id"]["status"]), ("fills", "proposed"))
 
+    def test_composite_key_order_and_completeness_across_deliveries(self):
+        def make_stream(folder, proto, cols, key, with_amount=False):
+            props = {c: {"type": "string"} for c in cols}
+            if with_amount:
+                props["amount"] = {"type": "string", "description": "Order total"}
+            base_rows = [
+                {"tenant": "A", "buyer": "B", "amount": "10"},
+                {"tenant": "B", "buyer": "A", "amount": "20"},
+            ]
+            ordered_cols = list(cols) + (["amount"] if with_amount else [])
+            data = [{c: r[c] for c in ordered_cols} for r in base_rows]
+            schema = {"type": "object", "properties": props}
+            if proto == "singer":
+                msgs = [{"type": "SCHEMA", "stream": "orders", "schema": schema, "key_properties": key}]
+                msgs += [{"type": "RECORD", "stream": "orders", "record": r} for r in data]
+            else:
+                st = {"name": "orders", "json_schema": schema,
+                      "source_defined_primary_key": [[k] for k in key]}
+                msgs = [{"type": "CATALOG", "catalog": {"streams": [st]}}]
+                msgs += [{"type": "RECORD", "record": {"stream": "orders", "data": r}} for r in data]
+            p = os.path.join(folder, "in.jsonl")
+            write(p, "".join(json.dumps(m) + "\n" for m in msgs))
+            _u, (s,), holds = readers.open_typed(proto + ":" + p)
+            self.assertEqual(holds, [])
+            return s
+
+        # 1. Full 20-case Singer/Airbyte matrix: same, reordered, pending, missing, conflict
+        pair = ["tenant", "buyer"]
+        for proto in ("singer", "airbyte"):
+            for declared in (pair, pair[::-1]):
+                folder = os.path.join(self.tmp, "k_%s_%s" % (proto, "_".join(declared)))
+                os.makedirs(folder, exist_ok=True)
+                first = make_stream(folder, proto, declared, declared)
+                mp = os.path.join(folder, "mapping.csv")
+                ioc.append_mapping(mp, bring_in.plan([first]))
+                want_ids = [bring_in._entity(first, declared, r, "orders") for r in first.rows]
+                for mode in ("same", "reordered", "pending", "missing", "conflict"):
+                    with self.subTest(proto=proto, declared=declared, mode=mode):
+                        s = make_stream(folder, proto, declared[::-1] if mode == "reordered" else declared, declared)
+                        m = ioc.read_mapping(mp)
+                        if mode == "conflict":
+                            s = make_stream(folder, proto, declared, declared[::-1])
+                        elif mode == "pending":
+                            m[("orders", declared[-1])]["status"] = "proposed"
+                        elif mode == "missing":
+                            s = make_stream(folder, proto, declared[:1], declared[:1])
+                        if mode in ("same", "reordered"):
+                            rec = bring_in.load_stream(None, s, m, proto)
+                            self.assertEqual(rec["keyed_by"], declared)
+                            self.assertEqual([bring_in._entity(s, rec["keyed_by"], r, "orders") for r in s.rows], want_ids)
+                        elif mode == "pending":
+                            with self.assertRaisesRegex(ioc.IORefused, "only part of the mapped key is approved"):
+                                bring_in.load_stream(None, s, m, proto)
+                        elif mode == "missing":
+                            with self.assertRaisesRegex(ioc.IORefused, "mapped key columns absent: %s" % declared[-1]):
+                                bring_in.load_stream(None, s, m, proto)
+                        else:
+                            with self.assertRaisesRegex(ioc.IORefused, "disagrees with declared key"):
+                                bring_in.load_stream(None, s, m, proto)
+
+        # 1b. A new declaration switching between two existing single-column keys must refuse for review.
+        for proto in ("singer", "airbyte"):
+            for old, new in (pair, pair[::-1]):
+                with self.subTest(proto=proto, old=old, new=new):
+                    folder = os.path.join(self.tmp, "single_%s_%s" % (proto, old))
+                    os.makedirs(folder)
+                    first = make_stream(folder, proto, pair, [old])
+                    mp = os.path.join(folder, "mapping.csv")
+                    ioc.append_mapping(mp, bring_in.plan([first]))
+                    saved = ioc.read_mapping(mp)
+                    same = make_stream(folder, proto, pair[::-1], [old])
+                    self.assertEqual(bring_in.load_stream(None, same, saved, proto)["keyed_by"], [old])
+                    changed = make_stream(folder, proto, pair, [new])
+                    with self.assertRaisesRegex(ioc.IORefused, "disagrees with declared key"):
+                        bring_in.load_stream(None, changed, saved, proto)
+
+        # 2. Fresh stream whose physical column order differs from declared key loads cleanly,
+        #    displays keys in key_order in review.md, survives mapping row rewrite, and keeps store IDs stable.
+        for proto in ("singer", "airbyte"):
+            folder = os.path.join(self.tmp, "mismatch_first_" + proto)
+            os.makedirs(folder, exist_ok=True)
+            s1 = make_stream(folder, proto, ["buyer", "tenant"], ["tenant", "buyer"], with_amount=True)
+            rows = bring_in.plan([s1])
+            self.assertIn("Key: `tenant` (approved), `buyer` (approved)", bring_in.review_md([s1], rows, proto))
+            mp = os.path.join(folder, "mapping.csv")
+            ioc.append_mapping(mp, rows)
+            conn = ioc.open_store(os.path.join(folder, "store.db"))
+            rec1 = bring_in.load_stream(conn, s1, ioc.read_mapping(mp), proto)
+            self.assertEqual(rec1["keyed_by"], ["tenant", "buyer"])
+            stored = dict(conn.execute("SELECT entity, value FROM current WHERE attr = 'amount'").fetchall())
+            self.assertEqual(stored, {"orders:A|B": "10", "orders:B|A": "20"})
+            # Reordered delivery + rewritten mapping.csv in reversed row order admit nothing new and keep IDs
+            with open(mp, newline="", encoding="utf-8") as f:
+                hdr, *body = list(csv.reader(f))
+            with open(mp, "w", newline="", encoding="utf-8") as f:
+                w = csv.writer(f, lineterminator="\n")
+                w.writerow(hdr)
+                w.writerows(reversed(body))
+            s2 = make_stream(folder, proto, ["tenant", "buyer"], ["tenant", "buyer"], with_amount=True)
+            rec2 = bring_in.load_stream(conn, s2, ioc.read_mapping(mp), proto)
+            self.assertEqual(rec2["keyed_by"], ["tenant", "buyer"])
+            self.assertEqual(rec2["admitted"], 0)
+            self.assertEqual(dict(conn.execute("SELECT entity, value FROM current WHERE attr = 'amount'").fetchall()), stored)
+
+        # 3. Airbyte nested composite key where schema order != declared primary key order loads cleanly
+        ab_folder = os.path.join(self.tmp, "ab_nested_load")
+        os.makedirs(ab_folder, exist_ok=True)
+        ab_p = write(os.path.join(ab_folder, "ab.jsonl"), "\n".join([
+            json.dumps({"type": "CATALOG", "catalog": {"streams": [{
+                "name": "orders",
+                "json_schema": {"properties": {
+                    "tenant": {"type": "string"},
+                    "buyer": {"type": "object", "properties": {"id": {"type": "string"}}},
+                }},
+                "source_defined_primary_key": [["buyer", "id"], ["tenant"]],
+            }]}}),
+            json.dumps({"type": "RECORD", "record": {"stream": "orders", "data": {"tenant": "T1", "buyer": {"id": "B9"}}}}),
+        ]) + "\n")
+        _u, (s_ab,), holds = readers.open_typed("airbyte:" + ab_p)
+        self.assertEqual(holds, [])
+        ab_mp = os.path.join(ab_folder, "mapping.csv")
+        ioc.append_mapping(ab_mp, bring_in.plan([s_ab]))
+        ab_rec = bring_in.load_stream(None, s_ab, ioc.read_mapping(ab_mp), "airbyte")
+        self.assertEqual(ab_rec["keyed_by"], ["buyer__id", "tenant"])
+        self.assertEqual(bring_in._entity(s_ab, ab_rec["keyed_by"], s_ab.rows[0], "orders"), "orders:B9|T1")
+
+        # 4. Undeclared CSV composite key: sequential approval sets key_order (not column order),
+        #    and invalid/duplicate/gapped key_order or conflicting entity kinds are refused.
+        csv_p = self.csv_source("buyer,tenant,amount\nB,A,10\nA,B,20\n", "orders.csv")
+        _u, (s_csv,) = readers.open_source(csv_p)
+        csv_mp = os.path.join(self.tmp, "csv_comp_mapping.csv")
+        ioc.append_mapping(csv_mp, bring_in.plan([s_csv]))
+        bring_in.approve(csv_mp, "orders.tenant", role="key")
+        bring_in.approve(csv_mp, "orders.buyer", role="key")
+        rec_csv = bring_in.load_stream(None, s_csv, ioc.read_mapping(csv_mp), "csv")
+        self.assertEqual(rec_csv["keyed_by"], ["tenant", "buyer"])
+        self.assertEqual([bring_in._entity(s_csv, rec_csv["keyed_by"], r, "orders") for r in s_csv.rows],
+                         ["orders:A|B", "orders:B|A"])
+        with self.assertRaisesRegex(ioc.IORefused, "key_order is only allowed"):
+            bring_in.approve(csv_mp, "orders.amount", key_order="1")
+        with self.assertRaisesRegex(ioc.IORefused, "must be a positive integer"):
+            bring_in.approve(csv_mp, "orders.tenant", key_order="0")
+        # Duplicate ordinal (1, 1) and gapped ordinal (1, 3) are refused at load
+        bring_in.approve(csv_mp, "orders.buyer", key_order="1")
+        with self.assertRaisesRegex(ioc.IORefused, "without duplicates or gaps"):
+            bring_in.load_stream(None, s_csv, ioc.read_mapping(csv_mp), "csv")
+        bring_in.approve(csv_mp, "orders.buyer", key_order="3")
+        with self.assertRaisesRegex(ioc.IORefused, "without duplicates or gaps"):
+            bring_in.load_stream(None, s_csv, ioc.read_mapping(csv_mp), "csv")
+        # Explicit valid swap (buyer=1, tenant=2) succeeds
+        bring_in.approve(csv_mp, "orders.buyer", key_order="1")
+        bring_in.approve(csv_mp, "orders.tenant", key_order="2")
+        self.assertEqual(bring_in.load_stream(None, s_csv, ioc.read_mapping(csv_mp), "csv")["keyed_by"], ["buyer", "tenant"])
+        # Conflicting entity kind across key columns is refused
+        bad_kind = ioc.read_mapping(csv_mp)
+        bad_kind[("orders", "tenant")]["attr"] = "other_kind"
+        with self.assertRaisesRegex(ioc.IORefused, "disagree on entity kind"):
+            bring_in.load_stream(None, s_csv, bad_kind, "csv")
+        # Single remaining key column with stale key_order="2" is refused
+        bring_in.approve(csv_mp, "orders.buyer", role="value", attr="buyer", type="text", meaning="Buyer")
+        with self.assertRaisesRegex(ioc.IORefused, "invalid key_order '2'"):
+            bring_in.load_stream(None, s_csv, ioc.read_mapping(csv_mp), "csv")
+        # Narrowed/widened declared composite keys are refused
+        bring_in.approve(csv_mp, "orders.tenant", key_order="1")
+        s_wide = ioc.Stream("orders", s_csv.columns, s_csv.rows, key=["tenant", "buyer"])
+        with self.assertRaisesRegex(ioc.IORefused, "disagrees with declared key"):
+            bring_in.load_stream(None, s_wide, ioc.read_mapping(csv_mp), "csv")
+
+        # 5. Adding a new declared key column to an already-mapped stream stays proposed (never auto-approved)
+        prev = ioc.read_mapping(os.path.join(self.tmp, "k_singer_tenant_buyer", "mapping.csv"))
+        s_added = ioc.Stream("orders", [
+            {"name": "tenant", "type": "string", "comment": None},
+            {"name": "buyer", "type": "string", "comment": None},
+            {"name": "region", "type": "string", "comment": None},
+        ], [{"tenant": "A", "buyer": "B", "region": "E"}], key=["tenant", "buyer", "region"])
+        planned_added = {r["column"]: r for r in bring_in.plan([s_added], previous=prev)}
+        self.assertEqual((planned_added["region"]["role"], planned_added["region"]["status"], planned_added["region"]["key_order"]),
+                         ("key", "proposed", ""))
+        added_mp = os.path.join(self.tmp, "added_key_mapping.csv")
+        ioc.append_mapping(added_mp, list(planned_added.values()))
+        with self.assertRaisesRegex(ioc.IORefused, "only part of the mapped key is approved"):
+            bring_in.load_stream(None, s_added, ioc.read_mapping(added_mp), "singer")
+
+        # 6. Legacy 12-column mapping.csv (no key_order column): single key stays compatible,
+        #    composite key refuses instead of guessing file order, and explicit key_order migrates cleanly.
+        legacy_fields = list(ioc.MAPPING_FIELDS[:12])
+        leg_single = os.path.join(self.tmp, "legacy_single.csv")
+        with open(leg_single, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=legacy_fields, lineterminator="\n")
+            w.writeheader()
+            w.writerow({"stream": "orders", "column": "tenant", "attr": "orders", "type": "", "role": "key",
+                        "meaning": "", "allowed": "", "blank_meaning": "", "status": "approved",
+                        "origin": "declared", "note": "", "learned_at": ioc.NOW})
+            w.writerow({"stream": "orders", "column": "amount", "attr": "amount", "type": "decimal", "role": "value",
+                        "meaning": "Order total", "allowed": "", "blank_meaning": "", "status": "proposed",
+                        "origin": "inferred", "note": "", "learned_at": ioc.NOW})
+        s_one = ioc.Stream("orders", [
+            {"name": "tenant", "type": "string", "comment": None},
+            {"name": "amount", "type": "decimal", "comment": None},
+        ], [{"tenant": "A", "amount": "10"}], key=["tenant"])
+        self.assertEqual(bring_in.load_stream(None, s_one, ioc.read_mapping(leg_single), "csv")["keyed_by"], ["tenant"])
+        bring_in.approve(leg_single, "orders.amount")
+        with open(leg_single, newline="", encoding="utf-8") as f:
+            self.assertEqual(next(csv.reader(f)), list(ioc.MAPPING_FIELDS))
+        self.assertEqual(ioc.read_mapping(leg_single)[("orders", "amount")]["status"], "approved")
+
+        leg_comp = os.path.join(self.tmp, "legacy_comp.csv")
+        with open(leg_comp, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=legacy_fields, lineterminator="\n")
+            w.writeheader()
+            for col in ("tenant", "buyer"):
+                w.writerow({"stream": "orders", "column": col, "attr": "orders", "type": "", "role": "key",
+                            "meaning": "", "allowed": "", "blank_meaning": "", "status": "approved",
+                            "origin": "declared", "note": "", "learned_at": ioc.NOW})
+        s_two = ioc.Stream("orders", [
+            {"name": "tenant", "type": "string", "comment": None},
+            {"name": "buyer", "type": "string", "comment": None},
+        ], [{"tenant": "A", "buyer": "B"}], key=["tenant", "buyer"])
+        with self.assertRaisesRegex(ioc.IORefused, "has no saved key_order"):
+            bring_in.load_stream(None, s_two, ioc.read_mapping(leg_comp), "singer")
+        # Stream-wide re-approval does not fabricate key_order from legacy file order
+        bring_in.approve(leg_comp, "orders")
+        with self.assertRaisesRegex(ioc.IORefused, "has no saved key_order"):
+            bring_in.load_stream(None, s_two, ioc.read_mapping(leg_comp), "singer")
+        # Explicit migration via key_order upgrades the legacy file and loads cleanly
+        bring_in.approve(leg_comp, "orders.tenant", key_order="1")
+        bring_in.approve(leg_comp, "orders.buyer", key_order="2")
+        self.assertEqual(bring_in.load_stream(None, s_two, ioc.read_mapping(leg_comp), "singer")["keyed_by"],
+                         ["tenant", "buyer"])
+
+    def test_keyless_mapping_refuses_newly_declared_key(self):
+        def delivery(proto, folder, keys):
+            row = {"tenant": "A", "buyer": "B", "amount": "10"}
+            schema = {"type": "object", "properties": {c: {"type": "string"} for c in row}}
+            if proto == "singer":
+                msgs = [{"type": "SCHEMA", "stream": "orders", "schema": schema, "key_properties": keys},
+                        {"type": "RECORD", "stream": "orders", "record": row}]
+            else:
+                st = {"name": "orders", "json_schema": schema,
+                      "source_defined_primary_key": [[k] for k in keys]}
+                msgs = [{"type": "CATALOG", "catalog": {"streams": [st]}},
+                        {"type": "RECORD", "record": {"stream": "orders", "data": row}}]
+            p = os.path.join(folder, "in.jsonl")
+            write(p, "".join(json.dumps(m) + "\n" for m in msgs))
+            _u, (s,), holds = readers.open_typed(proto + ":" + p)
+            self.assertEqual(holds, [])
+            return s
+
+        # 1. Previously keyless mapping with skipped key columns: keyless stays content hash,
+        #    while single or composite newly declared keys refuse for review.
+        for proto in ("singer", "airbyte"):
+            for keys in ([], ["tenant"], ["tenant", "buyer"]):
+                with self.subTest(proto=proto, keys=keys):
+                    folder = os.path.join(self.tmp, "keyless_%s_%s" % (proto, "_".join(keys) or "none"))
+                    os.makedirs(folder)
+                    mp = os.path.join(folder, "mapping.csv")
+                    ioc.append_mapping(mp, bring_in.plan([delivery(proto, folder, [])]))
+                    for col in ("tenant", "buyer"):
+                        bring_in.approve(mp, "orders." + col, role="skip")
+                    s = delivery(proto, folder, keys)
+                    ioc.append_mapping(mp, bring_in.plan([s], previous=ioc.read_mapping(mp)))
+                    mapping = ioc.read_mapping(mp)
+                    self.assertEqual(mapping[("orders", "amount")]["status"], "proposed")
+                    if keys:
+                        with self.assertRaisesRegex(ioc.IORefused, "disagrees with declared key"):
+                            bring_in.load_stream(None, s, mapping, proto)
+                    else:
+                        self.assertEqual(bring_in.load_stream(None, s, mapping, proto)["keyed_by"], "content hash")
+
+        # 2. Previously keyless mapping with approved value and still-proposed tenant:
+        #    replanning with declared key=['tenant'] keeps tenant proposed (not auto-approved)
+        #    and load_stream preserves the pending-key diagnostic.
+        folder = os.path.join(self.tmp, "keyless_pending")
+        os.makedirs(folder)
+        mp = os.path.join(folder, "mapping.csv")
+        ioc.append_mapping(mp, bring_in.plan([delivery("singer", folder, [])]))
+        bring_in.approve(mp, "orders.amount", meaning="Order total")
+        s_decl = delivery("singer", folder, ["tenant"])
+        replanned = {r["column"]: r for r in bring_in.plan([s_decl], previous=ioc.read_mapping(mp))}
+        self.assertEqual((replanned["tenant"]["role"], replanned["tenant"]["status"]), ("key", "proposed"))
+        ioc.append_mapping(mp, list(replanned.values()))
+        with self.assertRaisesRegex(ioc.IORefused, "isn't approved yet"):
+            bring_in.load_stream(None, s_decl, ioc.read_mapping(mp), "singer")
+
+    def test_approval_preserves_entity_id_provenance_and_legacy_history(self):
+        cols = [{"name": "id", "type": "string", "comment": None},
+                {"name": "amount", "type": "decimal", "comment": "Order amount"}]
+        rows_data = [{"id": "A|B", "amount": "10"}]
+        marked = ioc.Stream("orders", cols, rows_data, key=["id"], entity_id="id")
+        raw = ioc.Stream("orders", cols, rows_data, key=["id"])
+        legacy_13 = [f for f in ioc.MAPPING_FIELDS if f != "requires_entity_id"]
+
+        # 1. Fresh approval via all three targets preserves requires_entity_id and refuses unmarked feeds
+        #    both directly and after replanning, while marked feeds still admit orders:A|B cleanly.
+        for target in (None, "declared", "orders", "orders.id"):
+            with self.subTest(target=target):
+                path = os.path.join(self.tmp, "fresh_%s.csv" % (target or "none"))
+                planned = bring_in.plan([marked])
+                ioc.append_mapping(path, planned)
+                # Idempotent replanning: plan() initializes requires_entity_id on every column.
+                self.assertEqual([r for r in bring_in.plan([marked]) if ioc.read_mapping(path).get((r["stream"], r["column"])) != r], [])
+                if target:
+                    bring_in.approve(path, target)
+                mapping = ioc.read_mapping(path)
+                self.assertEqual(mapping[("orders", "id")]["requires_entity_id"], "yes")
+                conn = ioc.open_store(":memory:")
+                rec = bring_in.load_stream(conn, marked, mapping, "csv")
+                self.assertEqual(rec["admitted"], 3)  # 2 term rows (meaning, type) + 1 value row
+                self.assertEqual(bring_in._store_kinds(conn), {"orders": {"A|B"}})
+                with self.assertRaisesRegex(ioc.IORefused, "source has no entity_id provenance"):
+                    bring_in.load_stream(conn, raw, mapping, "csv")
+                replanned = {(r["stream"], r["column"]): r for r in bring_in.plan([raw], previous=mapping)}
+                self.assertEqual(replanned[("orders", "id")]["requires_entity_id"], "yes")
+                with self.assertRaisesRegex(ioc.IORefused, "source has no entity_id provenance"):
+                    bring_in.load_stream(conn, raw, replanned, "csv")
+
+        # 2. Legacy 13-column histories (declared, declared+person, repeat approval, inferred+proposed,
+        #    and upgrading the file by approving an unrelated column) recover requires_entity_id='yes',
+        #    while explicit unmarked --role entity_id still loads unmarked feeds cleanly.
+        for case in ("legacy_declared", "legacy_approved", "legacy_repeat", "legacy_other_col",
+                     "legacy_inferred", "explicit_unmarked"):
+            with self.subTest(case=case):
+                path = os.path.join(self.tmp, case + ".csv")
+                base = bring_in.plan([raw if case == "explicit_unmarked" else marked])
+                if case.startswith("legacy"):
+                    if case == "legacy_inferred":
+                        base[0].update(origin="inferred", status="proposed")
+                    if case in ("legacy_approved", "legacy_repeat", "legacy_other_col"):
+                        base.append(dict(base[0], origin="person", note="approved by a person"))
+                    with open(path, "w", newline="", encoding="utf-8") as f:
+                        w = csv.DictWriter(f, fieldnames=legacy_13, extrasaction="ignore", lineterminator="\n")
+                        w.writeheader()
+                        w.writerows(base)
+                else:
+                    ioc.append_mapping(path, base)
+                if case == "explicit_unmarked":
+                    bring_in.approve(path, "orders.id", role="entity_id")
+                elif case == "legacy_other_col":
+                    bring_in.approve(path, "orders.amount", meaning="Updated order amount")
+                elif case != "legacy_approved":
+                    bring_in.approve(path, "orders.id")
+                mapping = ioc.read_mapping(path)
+                conn = ioc.open_store(":memory:")
+                bring_in.load_stream(conn, marked, mapping, "csv")
+                replanned = {(r["stream"], r["column"]): r for r in bring_in.plan([raw], previous=mapping)}
+                if case == "explicit_unmarked":
+                    self.assertEqual(mapping[("orders", "id")]["requires_entity_id"], "")
+                    self.assertEqual(bring_in.load_stream(ioc.open_store(":memory:"), raw, mapping, "csv")["admitted"], 3)
+                    self.assertEqual(bring_in.load_stream(ioc.open_store(":memory:"), raw, replanned, "csv")["admitted"], 3)
+                else:
+                    self.assertEqual(mapping[("orders", "id")]["requires_entity_id"], "yes")
+                    with self.assertRaisesRegex(ioc.IORefused, "source has no entity_id provenance"):
+                        bring_in.load_stream(conn, raw, mapping, "csv")
+                    with self.assertRaisesRegex(ioc.IORefused, "source has no entity_id provenance"):
+                        bring_in.load_stream(conn, raw, replanned, "csv")
+
+        # 3. Reject -> re-approve preserves requires_entity_id; switching role away from entity_id clears it;
+        #    explicit role switch entity_id -> key -> entity_id intentionally opts into unmarked entity_id.
+        sw_path = os.path.join(self.tmp, "role_switch.csv")
+        ioc.append_mapping(sw_path, bring_in.plan([marked]))
+        bring_in.approve(sw_path, "orders.id", status="rejected")
+        bring_in.approve(sw_path, "orders.id", status="approved")
+        self.assertEqual(ioc.read_mapping(sw_path)[("orders", "id")]["requires_entity_id"], "yes")
+        with self.assertRaisesRegex(ioc.IORefused, "source has no entity_id provenance"):
+            bring_in.load_stream(None, raw, ioc.read_mapping(sw_path), "csv")
+        bring_in.approve(sw_path, "orders.id", role="key")
+        switched = ioc.read_mapping(sw_path)
+        self.assertEqual((switched[("orders", "id")]["role"], switched[("orders", "id")]["requires_entity_id"]), ("key", ""))
+        sw_conn = ioc.open_store(":memory:")
+        self.assertEqual(bring_in.load_stream(sw_conn, raw, switched, "csv")["keyed_by"], ["id"])
+        self.assertEqual(bring_in._store_kinds(sw_conn), {"orders": {r"A\|B"}})
+        bring_in.approve(sw_path, "orders.id", role="entity_id")
+        re_eid = ioc.read_mapping(sw_path)
+        self.assertEqual((re_eid[("orders", "id")]["role"], re_eid[("orders", "id")]["requires_entity_id"]), ("entity_id", ""))
+        re_conn = ioc.open_store(":memory:")
+        self.assertEqual(bring_in.load_stream(re_conn, raw, re_eid, "csv")["keyed_by"], ["id"])
+        self.assertEqual(bring_in._store_kinds(re_conn), {"orders": {"A|B"}})
+
+        # 4. Invalid requires_entity_id values and stray flags on role='key' are refused fail-closed,
+        #    and read_mapping never silently overwrites an invalid non-blank flag.
+        bad_path = os.path.join(self.tmp, "bad_req_eid.csv")
+        ioc.append_mapping(bad_path, bring_in.plan([marked]))
+        with self.assertRaisesRegex(ioc.IORefused, "requires_entity_id 'no' must be 'yes' or blank"):
+            bring_in.approve(bad_path, "orders.id", requires_entity_id="no")
+        with self.assertRaisesRegex(ioc.IORefused, "requires_entity_id is only allowed when role is 'entity_id'"):
+            bring_in.approve(bad_path, "orders.id", role="key", requires_entity_id="yes")
+        ioc.append_mapping(bad_path, [dict(ioc.read_mapping(bad_path)[("orders", "id")],
+                                           origin="person", requires_entity_id="no")])
+        bad_map = ioc.read_mapping(bad_path)
+        self.assertEqual(bad_map[("orders", "id")]["requires_entity_id"], "no")
+        with self.assertRaisesRegex(ioc.IORefused, "invalid requires_entity_id 'no'"):
+            bring_in.load_stream(ioc.open_store(":memory:"), raw, bad_map, "csv")
+        bad_key_map = dict(switched)
+        bad_key_map[("orders", "id")] = dict(switched[("orders", "id")], requires_entity_id="yes")
+        with self.assertRaisesRegex(ioc.IORefused, "requires_entity_id is only allowed on entity_id column"):
+            bring_in.load_stream(ioc.open_store(":memory:"), raw, bad_key_map, "csv")
+
+        # 5. Repeated approval with blank/whitespace requires_entity_id on a continuing entity_id
+        #    preserves 'yes' in both returned and saved rows; padded ' yes ' in hand-edited history
+        #    normalizes to 'yes' and carries across blank/whitespace follow-up approvals, while
+        #    padded invalid flags or stray padded flags on role='key' remain refused fail-closed.
+        pad_only = os.path.join(self.tmp, "padded_only.csv")
+        planned_marked = bring_in.plan([marked])
+        ioc.append_mapping(pad_only, [dict(planned_marked[0], requires_entity_id=" yes "), planned_marked[1]])
+        self.assertEqual(ioc.read_mapping(pad_only)[("orders", "id")]["requires_entity_id"], "yes")
+        routine_pad = bring_in.approve(pad_only, "orders.id")[0]
+        self.assertEqual(routine_pad["requires_entity_id"], "yes")
+        self.assertEqual(routine_pad, ioc.read_mapping(pad_only)[("orders", "id")])
+
+        history = os.path.join(self.tmp, "padded_history.csv")
+        ioc.append_mapping(history, [dict(planned_marked[0], requires_entity_id=" yes "),
+                                     planned_marked[1],
+                                     dict(planned_marked[0], origin="person", requires_entity_id="")])
+        self.assertEqual(ioc.read_mapping(history)[("orders", "id")]["requires_entity_id"], "yes")
+        for blank in ("", "  "):
+            returned = bring_in.approve(history, "orders.id", role="entity_id", requires_entity_id=blank)[0]
+            self.assertEqual(returned["requires_entity_id"], "yes")
+            self.assertEqual(returned, ioc.read_mapping(history)[("orders", "id")])
+            with self.assertRaisesRegex(ioc.IORefused, "source has no entity_id provenance"):
+                bring_in.load_stream(None, raw, {("orders", "id"): returned,
+                                                 ("orders", "amount"): planned_marked[1]}, "csv")
+        # Rejecting with blank requires_entity_id also preserves 'yes' across re-approval.
+        rej_blank = bring_in.approve(history, "orders.id", status="rejected", requires_entity_id="  ")[0]
+        self.assertEqual(rej_blank["requires_entity_id"], "yes")
+        re_app = bring_in.approve(history, "orders.id", status="approved")[0]
+        self.assertEqual(re_app["requires_entity_id"], "yes")
+        # Role switch with blank requires_entity_id clears the marker; explicit unmarked entity_id
+        # with spaces stays unmarked and loads raw feeds.
+        key_blank = bring_in.approve(history, "orders.id", role="key", requires_entity_id="  ")[0]
+        self.assertEqual((key_blank["role"], key_blank["requires_entity_id"]), ("key", ""))
+        unmarked_sp = bring_in.approve(history, "orders.id", role="entity_id", requires_entity_id="  ")[0]
+        self.assertEqual((unmarked_sp["role"], unmarked_sp["requires_entity_id"]), ("entity_id", ""))
+        self.assertEqual(unmarked_sp, ioc.read_mapping(history)[("orders", "id")])
+        self.assertEqual(bring_in.load_stream(ioc.open_store(":memory:"), raw, ioc.read_mapping(history), "csv")["admitted"], 3)
+        # Padded invalid flag on entity_id and padded ' yes ' on role='key' remain refused fail-closed.
+        pad_bad = os.path.join(self.tmp, "padded_bad.csv")
+        ioc.append_mapping(pad_bad, [dict(planned_marked[0], origin="person", requires_entity_id=" no "), planned_marked[1]])
+        self.assertEqual(ioc.read_mapping(pad_bad)[("orders", "id")]["requires_entity_id"], " no ")
+        with self.assertRaisesRegex(ioc.IORefused, "invalid requires_entity_id 'no'"):
+            bring_in.load_stream(ioc.open_store(":memory:"), raw, ioc.read_mapping(pad_bad), "csv")
+        pad_key = os.path.join(self.tmp, "padded_key.csv")
+        ioc.append_mapping(pad_key, [dict(planned_marked[0], role="key", key_order="1", requires_entity_id=" yes "), planned_marked[1]])
+        with self.assertRaisesRegex(ioc.IORefused, "requires_entity_id is only allowed on entity_id column"):
+            bring_in.load_stream(ioc.open_store(":memory:"), raw, ioc.read_mapping(pad_key), "csv")
+
+        # 6. OWN_TABLES plan rows include requires_entity_id='' for idempotent replanning.
+        own = ioc.Stream("derpy_dictionary", [{"name": "attr", "type": "string", "comment": None}], [{"attr": "x"}])
+        own_mp = os.path.join(self.tmp, "own_plan.csv")
+        ioc.append_mapping(own_mp, bring_in.plan([own]))
+        self.assertEqual([r for r in bring_in.plan([own]) if ioc.read_mapping(own_mp).get((r["stream"], r["column"])) != r], [])
+
+    def test_wide_export_reimport_preserves_entity_ids_and_raw_escaping(self):
+        def seed_singer(store_path, folder, records, keys, out_name="seed", approve_raw=False):
+            cols = list(keys) + ["amount"]
+            props = {c: {"type": "string", **({"description": "Order amount"} if c == "amount" else {})} for c in cols}
+            schema = {"type": "object", "properties": props}
+            msgs = [{"type": "SCHEMA", "stream": "orders", "schema": schema, "key_properties": keys}]
+            msgs += [{"type": "RECORD", "stream": "orders", "record": r} for r in records]
+            src = write(os.path.join(folder, out_name + ".jsonl"), "".join(json.dumps(m) + "\n" for m in msgs))
+            _u, streams = readers.open_source("singer:" + src)
+            conn = ioc.open_store(store_path)
+            mp = os.path.join(folder, out_name + "_map.csv")
+            ioc.append_mapping(mp, bring_in.plan(streams, conn))
+            if approve_raw:
+                for col in keys:
+                    bring_in.approve(mp, "orders." + col, role="key")
+            for s in streams:
+                bring_in.load_stream(conn, s, ioc.read_mapping(mp), "singer-protocol")
+
+        # 1. Full 24-case matrix (csv, jsonl, sqlite, singer x plain, pipe, slash, pair, left, right),
+        #    plus whole-source load (including SQLite with skipped derpy_dictionary).
+        cases = [("plain", ["A"]), ("pipe", ["A|B"]), ("slash", [r"A\B"]),
+                 ("pair", ["A", "B"]), ("left", ["A|B", "C"]), ("right", ["A", "B|C"])]
+        for fmt in ("csv", "jsonl", "sqlite", "singer"):
+            for case, parts in cases:
+                with self.subTest(fmt=fmt, case=case):
+                    folder = os.path.join(self.tmp, "re_%s_%s" % (fmt, case))
+                    os.makedirs(folder)
+                    sp = os.path.join(folder, "store.db")
+                    keys = ["tenant", "buyer"][:len(parts)]
+                    seed_singer(sp, folder, [dict(zip(keys, parts), amount="10")], keys)
+                    before = sorted(bring_in._store_kinds(ioc.open_store(sp))["orders"])
+                    base = os.path.join(folder, "wide")
+                    target = {"sqlite": "sqlite:///" + base + ".db",
+                              "singer": "singer:" + base + ".singer.jsonl"}.get(fmt, fmt + ":" + base)
+                    sent = send_out.send(sp, target, out=os.path.join(folder, "receipt"))
+                    self.assertEqual(sent["result"], "pass")
+                    src = base if fmt in ("csv", "jsonl") else target
+                    _u, streams = readers.open_source(src)
+                    orders_s = next(s for s in streams if s.name == "orders")
+                    self.assertEqual(orders_s.entity_id, "id")
+                    mp = os.path.join(folder, "fresh.csv")
+                    conn = ioc.open_store(sp)
+                    planned = bring_in.plan(streams, conn)
+                    self.assertEqual(next(r for r in planned if r["stream"] == "orders" and r["column"] == "id")["role"],
+                                     "entity_id")
+                    ioc.append_mapping(mp, planned)
+                    recs = bring_in.load(src, mp, sp)
+                    ord_rec = next(r for r in recs if r["stream"] == "orders")
+                    self.assertEqual(ord_rec["held"], 0)
+                    self.assertEqual(sorted(bring_in._store_kinds(ioc.open_store(sp))["orders"]), before)
+                    self.assertEqual(dict(ioc.open_store(sp).execute(
+                        "SELECT entity, value FROM current WHERE attr = 'amount'").fetchall()),
+                        {"orders:" + before[0]: "10"})
+
+        # 2. One store containing BOTH orders:A|B (composite) and orders:A\|B (literal pipe) and orders:A\\B:
+        #    reimport preserves the exact entity set and updates the exact intended entities without duplicates.
+        both_dir = os.path.join(self.tmp, "both_ids")
+        os.makedirs(both_dir)
+        both_sp = os.path.join(both_dir, "store.db")
+        seed_singer(both_sp, both_dir, [{"tenant": "A", "buyer": "B", "amount": "10"}], ["tenant", "buyer"], "seed_comp")
+        seed_singer(both_sp, both_dir, [{"tenant": "A|B", "amount": "20"}, {"tenant": r"A\B", "amount": "30"}],
+                    ["tenant"], "seed_raw", approve_raw=True)
+
+        def current_amounts(sp):
+            return dict(ioc.open_store(sp).execute("SELECT entity, value FROM current WHERE attr = 'amount'").fetchall())
+
+        want_initial = {"orders:A|B": "10", r"orders:A\|B": "20", r"orders:A\\B": "30"}
+        self.assertEqual(current_amounts(both_sp), want_initial)
+
+        for fmt in ("csv", "jsonl", "sqlite", "singer"):
+            with self.subTest(both_fmt=fmt):
+                sub = os.path.join(both_dir, fmt)
+                os.makedirs(sub)
+                base = os.path.join(sub, "wide")
+                target = {"sqlite": "sqlite:///" + base + ".db",
+                          "singer": "singer:" + base + ".singer.jsonl"}.get(fmt, fmt + ":" + base)
+                self.assertEqual(send_out.send(both_sp, target, out=os.path.join(sub, "r"))["result"], "pass")
+                src = os.path.join(base, "orders." + fmt) if fmt in ("csv", "jsonl") else target
+                _u, streams = readers.open_source(src)
+                mp = os.path.join(sub, "m.csv")
+                ioc.append_mapping(mp, bring_in.plan(streams, ioc.open_store(both_sp)))
+                bring_in.load(src, mp, both_sp, learned_at="2026-12-04T00:00:00Z")
+                self.assertEqual(current_amounts(both_sp), want_initial)
+
+        # Edit exported CSV values for A|B and A\|B and reimport: exact 3 entities, updated values, 0 duplicates
+        csv_orders = os.path.join(both_dir, "csv", "wide", "orders.csv")
+        rows = list(csv.DictReader(open(csv_orders, newline="", encoding="utf-8")))
+        for r in rows:
+            if r["id"] == "A|B":
+                r["amount"] = "11"
+            elif r["id"] == r"A\|B":
+                r["amount"] = "22"
+        with open(csv_orders, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0].keys()), lineterminator="\n")
+            w.writeheader()
+            w.writerows(rows)
+        bring_in.load(csv_orders, os.path.join(both_dir, "csv", "m.csv"), both_sp, learned_at="2026-12-05T00:00:00Z")
+        self.assertEqual(current_amounts(both_sp), {"orders:A|B": "11", r"orders:A\|B": "22", r"orders:A\\B": "30"})
+
+        # 3. Ambiguous un-provenanced input against a store holding both identities must stay proposed;
+        #    explicit --role key preserves raw escaping (updates A\|B) while --role entity_id updates A|B.
+        amb_p = write(os.path.join(both_dir, "amb.jsonl"), "\n".join([
+            json.dumps({"type": "SCHEMA", "stream": "orders",
+                        "schema": {"type": "object", "properties": {
+                            "id": {"type": "string"},
+                            "amount": {"type": "string", "description": "Order amount"},
+                        }}, "key_properties": ["id"]}),
+            json.dumps({"type": "RECORD", "stream": "orders", "record": {"id": "A|B", "amount": "99"}}),
+        ]) + "\n")
+        _u, amb_streams = readers.open_source("singer:" + amb_p)
+        self.assertIsNone(amb_streams[0].entity_id)
+        amb_rows = bring_in.plan(amb_streams, ioc.open_store(both_sp))
+        id_row = next(r for r in amb_rows if r["column"] == "id")
+        self.assertEqual((id_row["role"], id_row["status"]), ("key", "proposed"))
+        self.assertIn("without entity_id provenance", id_row["note"])
+        # Raw key approval keeps raw single-key escaping (lands on orders:A\|B, leaving orders:A|B at 11)
+        mp_raw = os.path.join(both_dir, "amb_raw.csv")
+        ioc.append_mapping(mp_raw, amb_rows)
+        bring_in.approve(mp_raw, "orders.id", role="key")
+        bring_in.load("singer:" + amb_p, mp_raw, both_sp, learned_at="2026-12-06T00:00:00Z")
+        self.assertEqual(current_amounts(both_sp), {"orders:A|B": "11", r"orders:A\|B": "99", r"orders:A\\B": "30"})
+        # Explicit entity_id approval lands on orders:A|B, leaving orders:A\|B at 99
+        mp_eid = os.path.join(both_dir, "amb_eid.csv")
+        ioc.append_mapping(mp_eid, amb_rows)
+        bring_in.approve(mp_eid, "orders.id", role="entity_id")
+        bring_in.load("singer:" + amb_p, mp_eid, both_sp, learned_at="2026-12-07T00:00:00Z")
+        self.assertEqual(current_amounts(both_sp), {"orders:A|B": "99", r"orders:A\|B": "99", r"orders:A\\B": "30"})
+
+        # 4. A column named 'id' with '|' in an empty store without provenance stays raw role='key' (never guessed as entity_id).
+        raw_dir = os.path.join(self.tmp, "raw_id_col")
+        os.makedirs(raw_dir)
+        raw_sp = os.path.join(raw_dir, "store.db")
+        raw_p = write(os.path.join(raw_dir, "raw.jsonl"), "\n".join([
+            json.dumps({"type": "SCHEMA", "stream": "orders",
+                        "schema": {"type": "object", "properties": {
+                            "id": {"type": "string"},
+                            "amount": {"type": "string", "description": "Order amount"},
+                        }}, "key_properties": ["id"]}),
+            json.dumps({"type": "RECORD", "stream": "orders", "record": {"id": "X|Y", "amount": "5"}}),
+        ]) + "\n")
+        _u, raw_streams = readers.open_source("singer:" + raw_p)
+        raw_mp = os.path.join(raw_dir, "m.csv")
+        ioc.append_mapping(raw_mp, bring_in.plan(raw_streams, ioc.open_store(raw_sp)))
+        self.assertEqual(ioc.read_mapping(raw_mp)[("orders", "id")]["role"], "key")
+        bring_in.load("singer:" + raw_p, raw_mp, raw_sp)
+        self.assertEqual(current_amounts(raw_sp), {r"orders:X\|Y": "5"})
+
+        # 5. Renamed provenanced export matches existing store entities using unescaped IDs (matching == loading)
+        #    and stays proposed for kind-join confirmation.
+        copy_csv = os.path.join(both_dir, "orders_copy.csv")
+        shutil.copyfile(csv_orders, copy_csv)
+        shutil.copyfile(csv_orders + "-metadata.json", copy_csv + "-metadata.json")
+        _u, copy_streams = readers.open_source(copy_csv)
+        copy_plan = {r["column"]: r for r in bring_in.plan(copy_streams, ioc.open_store(both_sp))}
+        self.assertEqual((copy_plan["id"]["role"], copy_plan["id"]["attr"], copy_plan["id"]["status"]),
+                         ("entity_id", "orders", "proposed"))
+        self.assertIn("3 of 3 ids are already orders entities", copy_plan["id"]["note"])
+
+        # 6. Provenance-mode mismatch and structural guards at load_stream / approve
+        prov_s = readers.open_source(csv_orders)[1][0]
+        # Mapping uses role='key', source declares entity_id -> refused
+        key_map = dict(ioc.read_mapping(os.path.join(both_dir, "csv", "m.csv")))
+        key_map[("orders", "id")] = dict(key_map[("orders", "id")], role="key", key_order="1", requires_entity_id="")
+        with self.assertRaisesRegex(ioc.IORefused, "as an exported entity_id, but mapping uses role 'key'"):
+            bring_in.load_stream(None, prov_s, key_map, "csv")
+        # Mapping uses declared entity_id, source drops provenance -> refused
+        no_prov_s = ioc.Stream("orders", prov_s.columns, prov_s.rows, key=["id"], entity_id=None)
+        decl_eid_map = ioc.read_mapping(os.path.join(both_dir, "csv", "m.csv"))
+        with self.assertRaisesRegex(ioc.IORefused, "source has no entity_id provenance"):
+            bring_in.load_stream(None, no_prov_s, decl_eid_map, "csv")
+        # Mixing role='key' and role='entity_id' -> refused
+        mixed = dict(decl_eid_map)
+        mixed[("orders", "amount")] = dict(mixed[("orders", "amount")], role="key", key_order="1")
+        with self.assertRaisesRegex(ioc.IORefused, "cannot mix role 'key' and role 'entity_id'"):
+            bring_in.load_stream(None, prov_s, mixed, "csv")
+        # key_order is not allowed on role='entity_id'
+        with self.assertRaisesRegex(ioc.IORefused, "key_order is only allowed when role is 'key'"):
+            bring_in.approve(mp_eid, "orders.id", role="entity_id", key_order="1")
+
+        # 7. Contradictory provenance metadata in CSVW and Singer is refused; unmarked XLSX is not guessed as entity_id
+        bad_csv = write(os.path.join(both_dir, "bad.csv"), "id,other,amount\nA|B,X,10\n")
+        write(bad_csv + "-metadata.json", json.dumps({
+            "@context": "http://www.w3.org/ns/csvw",
+            "tableSchema": {
+                "columns": [
+                    {"name": "id", "datatype": "string", "derpybase:entityId": True},
+                    {"name": "other", "datatype": "string"},
+                    {"name": "amount", "datatype": "string"},
+                ],
+                "primaryKey": "other",
+            },
+        }))
+        with self.assertRaisesRegex(ioc.IORefused, "derpybase:entityId 'id' disagrees with primaryKey"):
+            readers.open_source(bad_csv)
+        bad_sg = write(os.path.join(both_dir, "bad_sg.jsonl"), json.dumps({
+            "type": "SCHEMA", "stream": "orders",
+            "schema": {"type": "object", "properties": {
+                "id": {"type": "string", "x-derpybase-entity-id": True},
+                "other": {"type": "string", "x-derpybase-entity-id": True},
+            }}, "key_properties": ["id"],
+        }) + "\n")
+        with self.assertRaisesRegex(ioc.IORefused, "marks multiple properties as x-derpybase-entity-id"):
+            readers.open_source("singer:" + bad_sg)
+
+    def test_delivery_append_respects_existing_heading_and_row_boundaries(self):
+        src = write(os.path.join(self.tmp, "fills.csv"), "id,amt\n1,10\n")
+        stream = readers.open_source(src)[1][0]
+        mp = os.path.join(self.tmp, "mapping.csv")
+        path = bring_in.deliveries_path(mp)
+        header = ",".join(bring_in.DELIVERY_FIELDS)
+
+        def append():
+            bring_in.record_delivery(mp, src, stream, {"batch": "b1"}, ioc.NOW)
+
+        for label, text, expected_rows in [
+                ("header_no_eol", header, 1),
+                ("reordered_and_extra", "note," + header.replace("stream,source", "source,stream") + "\n", 1),
+                ("crlf_header", header + "\r\n", 1),
+                ("cr_only_header", header + "\r", 1),
+                ("row_no_eol", header + "\nold,file,d,file,id,b0,then", 2),
+                ("utf8_row_no_eol", header + "\nold,file,d,file,id,b0,caf\u00e9", 2)]:
+            with self.subTest(valid=label):
+                with open(path, "wb") as f:
+                    f.write(text.encode("utf-8"))
+                append()
+                append()
+                rows = bring_in.read_deliveries(mp)
+                self.assertEqual(len(rows), expected_rows)
+                self.assertEqual((rows[-1]["stream"], rows[-1]["source"], rows[-1]["digest"], rows[-1]["batch"]),
+                                 ("fills", os.path.abspath(src), bring_in.source_digest(src), "b1"))
+
+        for label, raw in [
+                ("duplicate_column", (header + ",stream\n").encode("utf-8")),
+                ("short_row", (header + "\nfills,x").encode("utf-8")),
+                ("open_quote", (header + '\n"fills,x\n').encode("utf-8")),
+                ("open_quote_full_width", (header + '\nfills,s,d,file,id,b0,"open\n').encode("utf-8")),
+                ("bad_mid_quote", (header + '\nfills,"bad"quote,d,file,id,b0,now\n').encode("utf-8")),
+                ("open_quote_header", ('"' + header + "\n").encode("utf-8")),
+                ("surplus_field", (header + "\na,b,c,d,e,f,g,h").encode("utf-8")),
+                ("only_newline", b"\n"),
+                ("invalid_utf8", b"\xff\xfe\n")]:
+            with self.subTest(malformed=label):
+                with open(path, "wb") as f:
+                    f.write(raw)
+                with self.assertRaises(ioc.IORefused):
+                    bring_in.read_deliveries(mp)
+                with self.assertRaises(ioc.IORefused):
+                    append()
+                with open(path, "rb") as f:
+                    self.assertEqual(f.read(), raw)
+
+        # Full load() against malformed delivery history reports the committed batch on every attempt
+        # and leaves deliveries.csv byte-identical.
+        for label, raw in [
+                ("duplicate", (header + ",stream\n").encode("utf-8")),
+                ("short", (header + "\nfills,x").encode("utf-8")),
+                ("open_quote", (header + '\n"fills,x\n').encode("utf-8"))]:
+            with self.subTest(load_malformed=label):
+                d = os.path.join(self.tmp, "malformed-" + label)
+                os.makedirs(d)
+                d_mp = os.path.join(d, "mapping.csv")
+                d_sp = os.path.join(d, "store.db")
+                d_log = bring_in.deliveries_path(d_mp)
+                ioc.append_mapping(d_mp, bring_in.plan(readers.open_source(src)[1]))
+                bring_in.approve(d_mp, "fills.id", role="key")
+                bring_in.approve(d_mp, "fills.amt", type="decimal", meaning="Amount")
+                with open(d_log, "wb") as f:
+                    f.write(raw)
+                for _ in range(2):
+                    with self.assertRaisesRegex(ioc.IORefused, "already committed: fills \\(batch in:fills:"):
+                        bring_in.load(src, d_mp, d_sp, out_dir=d)
+                with open(d_log, "rb") as f:
+                    self.assertEqual(f.read(), raw)
+
+        # append_mapping also inserts a missing line boundary on standard mapping.csv files without trailing EOL.
+        mhdr = ",".join(ioc.MAPPING_FIELDS)
+        mp_noeol = os.path.join(self.tmp, "mapping_noeol.csv")
+        with open(mp_noeol, "wb") as f:
+            f.write(mhdr.encode("utf-8"))
+        ioc.append_mapping(mp_noeol, bring_in.plan(readers.open_source(src)[1]))
+        self.assertEqual(sorted(ioc.read_mapping(mp_noeol)), [("fills", "amt"), ("fills", "id")])
+        with open(mp_noeol, "rb") as f:
+            trimmed = f.read().rstrip(b"\r\n")
+        with open(mp_noeol, "wb") as f:
+            f.write(trimmed)
+        bring_in.approve(mp_noeol, "fills.id", role="key")
+        got = ioc.read_mapping(mp_noeol)
+        self.assertEqual(got[("fills", "id")]["status"], "approved")
+        self.assertEqual(got[("fills", "amt")]["requires_entity_id"], "")
+
+    def test_multistream_load_prevalidates_and_reports_partial_commit(self):
+        # 1. Pre-flight refusal on a later stream (reserved kind, blank key, or cross-stream term type conflict)
+        #    commits nothing from earlier streams, records no deliveries, and writes no receipts.
+        def make_singer(name, streams_spec):
+            msgs = []
+            for sname, props, kp, recs in streams_spec:
+                msgs.append({"type": "SCHEMA", "stream": sname,
+                             "schema": {"type": "object", "properties": props}, "key_properties": kp})
+                for r in recs:
+                    msgs.append({"type": "RECORD", "stream": sname, "record": r})
+            return "singer:" + write(os.path.join(self.tmp, name + ".singer.jsonl"),
+                                     "".join(json.dumps(m) + "\n" for m in msgs))
+
+        # (a) Later stream has a reserved kind (derpy_custom)
+        s_res = make_singer("multi_reserved", [
+            ("aaa", {"id": {"type": "string"}, "amt": {"type": "number", "description": "Amount"}}, ["id"],
+             [{"id": "1", "amt": 10}]),
+            ("derpy_custom", {"id": {"type": "string"}, "amt": {"type": "number", "description": "Amount"}}, ["id"],
+             [{"id": "2", "amt": 20}]),
+        ])
+        out_res = os.path.join(self.tmp, "out_res")
+        os.makedirs(out_res)
+        mp_res = os.path.join(out_res, "mapping.csv")
+        ioc.append_mapping(mp_res, bring_in.plan(readers.open_source(s_res)[1]))
+        sp_res = os.path.join(out_res, "store.db")
+        with self.assertRaisesRegex(ioc.IORefused, "reserved"):
+            bring_in.load(s_res, mp_res, sp_res, out_dir=out_res)
+        self.assertEqual(bring_in._store_kinds(ioc.open_store(sp_res)), {})
+        self.assertEqual(bring_in.read_deliveries(mp_res), [])
+        self.assertFalse(os.path.exists(os.path.join(out_res, "receipt-aaa.json")))
+
+        # (b) Later stream has a blank key
+        s_blank = make_singer("multi_blank", [
+            ("aaa", {"id": {"type": "string"}, "amt": {"type": "number", "description": "Amount"}}, ["id"],
+             [{"id": "1", "amt": 10}]),
+            ("bbb", {"id": {"type": "string"}, "amt": {"type": "number", "description": "Amount"}}, ["id"],
+             [{"id": "", "amt": 20}]),
+        ])
+        out_blank = os.path.join(self.tmp, "out_blank")
+        os.makedirs(out_blank)
+        mp_blank = os.path.join(out_blank, "mapping.csv")
+        ioc.append_mapping(mp_blank, bring_in.plan(readers.open_source(s_blank)[1]))
+        sp_blank = os.path.join(out_blank, "store.db")
+        with self.assertRaisesRegex(ioc.IORefused, "blank key"):
+            bring_in.load(s_blank, mp_blank, sp_blank, out_dir=out_blank)
+        self.assertEqual(bring_in._store_kinds(ioc.open_store(sp_blank)), {})
+        self.assertEqual(bring_in.read_deliveries(mp_blank), [])
+
+        # (c) Cross-stream term type conflict (aaa maps shared_amt as decimal, bbb maps shared_amt as int)
+        s_type = make_singer("multi_type", [
+            ("aaa", {"id": {"type": "string"}, "v": {"type": "number", "description": "Shared"}}, ["id"],
+             [{"id": "1", "v": 10.5}]),
+            ("bbb", {"id": {"type": "string"}, "v": {"type": "integer", "description": "Shared"}}, ["id"],
+             [{"id": "2", "v": 20}]),
+        ])
+        out_type = os.path.join(self.tmp, "out_type")
+        os.makedirs(out_type)
+        mp_type = os.path.join(out_type, "mapping.csv")
+        ioc.append_mapping(mp_type, bring_in.plan(readers.open_source(s_type)[1]))
+        bring_in.approve(mp_type, "aaa.v", attr="shared_amt", type="decimal", meaning="Shared amount")
+        bring_in.approve(mp_type, "bbb.v", attr="shared_amt", type="integer", meaning="Shared amount")
+        sp_type = os.path.join(out_type, "store.db")
+        with self.assertRaisesRegex(ioc.IORefused, "doesn't change a term's type"):
+            bring_in.load(s_type, mp_type, sp_type, out_dir=out_type)
+        self.assertEqual(bring_in._store_kinds(ioc.open_store(sp_type)), {})
+        self.assertEqual(bring_in.read_deliveries(mp_type), [])
+
+        # 2. When a later stream fails inside the kernel gate (k.Refusal on bad cell value) after stream 1 committed,
+        #    k.Refusal is preserved and reports the committed stream + batch and the not-started stream.
+        s_part = make_singer("multi_partial", [
+            ("aaa", {"id": {"type": "string"}, "amt": {"type": "number", "description": "Amount"}}, ["id"],
+             [{"id": "1", "amt": 10}]),
+            ("bbb", {"id": {"type": "string"}, "amt": {"type": "number", "description": "Amount"}}, ["id"],
+             [{"id": "2", "amt": "not_a_number"}]),
+            ("ccc", {"id": {"type": "string"}, "amt": {"type": "number", "description": "Amount"}}, ["id"],
+             [{"id": "3", "amt": 30}]),
+        ])
+        out_part = os.path.join(self.tmp, "out_part")
+        os.makedirs(out_part)
+        mp_part = os.path.join(out_part, "mapping.csv")
+        ioc.append_mapping(mp_part, bring_in.plan(readers.open_source(s_part)[1]))
+        sp_part = os.path.join(out_part, "store.db")
+        with self.assertRaises(k.Refusal) as ctx:
+            bring_in.load(s_part, mp_part, sp_part, out_dir=out_part)
+        msg = str(ctx.exception)
+        self.assertIn("not a valid decimal", msg)
+        self.assertIn("partial load: stream 'bbb' failed", msg)
+        self.assertIn("already committed: aaa (batch in:aaa:", msg)
+        self.assertIn("not started: ccc", msg)
+        self.assertEqual(sorted(bring_in._store_kinds(ioc.open_store(sp_part))), ["aaa"])
+        self.assertEqual([d["stream"] for d in bring_in.read_deliveries(mp_part)], ["aaa"])
+        self.assertTrue(os.path.exists(os.path.join(out_part, "receipt-aaa.json")))
+        self.assertFalse(os.path.exists(os.path.join(out_part, "receipt-bbb.json")))
+        self.assertFalse(os.path.exists(os.path.join(out_part, "receipt-ccc.json")))
+
+        # 3. Post-commit delivery or receipt filesystem failures translate to IORefused (CLI exit 2)
+        #    and report every committed batch ID, the failed step, and all unstarted streams.
+        props = {"id": {"type": "string"}, "amt": {"type": "number", "description": "Amount"}}
+        src = make_singer("evidence", [(name, props, ["id"], [{"id": "1", "amt": 10}])
+                                       for name in ("aaa", "bbb", "ccc")])
+        for blocked, step, count, exp_deliveries, exp_receipts, remaining in [
+                (None, None, 3, 3, 3, None),
+                ("deliveries.csv", "recording delivery", 1, 0, 0, "bbb, ccc"),
+                ("receipt-aaa.json", "writing receipt", 1, 1, 0, "bbb, ccc"),
+                ("receipt-bbb.json", "writing receipt", 2, 2, 1, "ccc"),
+                ("receipt-ccc.json", "writing receipt", 3, 3, 2, "none")]:
+            with self.subTest(blocked=blocked or "none"):
+                folder = os.path.join(self.tmp, "blocked-" + (blocked or "none"))
+                os.makedirs(folder)
+                if blocked:
+                    os.makedirs(os.path.join(folder, blocked))
+                mapping = os.path.join(folder, "mapping.csv")
+                store = os.path.join(folder, "store.db")
+                ioc.append_mapping(mapping, bring_in.plan(readers.open_source(src)[1]))
+                out_buf, err_buf = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
+                    rc = bring_in.main(["load", src, mapping, store])
+                conn = ioc.open_store(store)
+                try:
+                    batches = [r[0] for r in conn.execute("SELECT batch_id FROM admitted_batches ORDER BY batch_id")]
+                finally:
+                    conn.close()
+                self.assertEqual(len(batches), count)
+                deliveries = [] if blocked == "deliveries.csv" else bring_in.read_deliveries(mapping)
+                self.assertEqual(len(deliveries), exp_deliveries)
+                receipts = [p for p in glob.glob(os.path.join(folder, "receipt-*.json")) if os.path.isfile(p)]
+                self.assertEqual(len(receipts), exp_receipts)
+                if blocked is None:
+                    self.assertEqual(rc, 0)
+                    self.assertNotIn("refused:", err_buf.getvalue())
+                    self.assertNotIn("Traceback", err_buf.getvalue())
+                else:
+                    self.assertEqual(rc, 2)
+                    err = err_buf.getvalue()
+                    self.assertIn("refused: error " + step, err)
+                    self.assertNotIn("partial load:", err)
+                    for batch in batches:
+                        self.assertIn(batch, err)
+                    self.assertIn("not started: " + remaining, err)
+                    # Removing the blocker and replaying recovers missing evidence without duplicating current rows.
+                    os.rmdir(os.path.join(folder, blocked))
+                    out2, err2 = io.StringIO(), io.StringIO()
+                    with contextlib.redirect_stdout(out2), contextlib.redirect_stderr(err2):
+                        rc2 = bring_in.main(["load", src, mapping, store])
+                    self.assertEqual(rc2, 0)
+                    self.assertNotIn("refused:", err2.getvalue())
+                    self.assertNotIn("Traceback", err2.getvalue())
+                    conn2 = ioc.open_store(store)
+                    try:
+                        cur = sorted(conn2.execute(
+                            "SELECT entity, attr, value FROM current WHERE entity NOT LIKE 'term:%'").fetchall())
+                    finally:
+                        conn2.close()
+                    self.assertEqual(cur, [("aaa:1", "amt", "10"), ("bbb:1", "amt", "10"), ("ccc:1", "amt", "10")])
+                    self.assertEqual(len([p for p in glob.glob(os.path.join(folder, "receipt-*.json")) if os.path.isfile(p)]), 3)
+
+        # 4. Corrupt deliveries.csv (bad header or invalid UTF-8) refuses cleanly with committed batch IDs;
+        #    an empty 0-byte deliveries.csv gets its header row written.
+        for kind_bad, payload in [("bad-header", b"foo,bar\n1,2\n"), ("bad-utf8", b"\xff\xfe\x00\n")]:
+            with self.subTest(deliveries=kind_bad):
+                folder = os.path.join(self.tmp, "deliveries-" + kind_bad)
+                os.makedirs(folder)
+                with open(os.path.join(folder, "deliveries.csv"), "wb") as f:
+                    f.write(payload)
+                mapping = os.path.join(folder, "mapping.csv")
+                store = os.path.join(folder, "store.db")
+                ioc.append_mapping(mapping, bring_in.plan(readers.open_source(src)[1]))
+                with self.assertRaisesRegex(ioc.IORefused, "error recording delivery") as error:
+                    bring_in.load(src, mapping, store, out_dir=folder)
+                conn = ioc.open_store(store)
+                try:
+                    batches = [r[0] for r in conn.execute("SELECT batch_id FROM admitted_batches")]
+                finally:
+                    conn.close()
+                self.assertEqual(len(batches), 1)
+                self.assertIn(batches[0], str(error.exception))
+                self.assertIn("not started: bbb, ccc", str(error.exception))
+
+        empty_dir = os.path.join(self.tmp, "deliveries-empty")
+        os.makedirs(empty_dir)
+        open(os.path.join(empty_dir, "deliveries.csv"), "wb").close()
+        empty_mp = os.path.join(empty_dir, "mapping.csv")
+        empty_sp = os.path.join(empty_dir, "store.db")
+        ioc.append_mapping(empty_mp, bring_in.plan(readers.open_source(src)[1]))
+        bring_in.load(src, empty_mp, empty_sp, out_dir=empty_dir)
+        self.assertEqual([d["stream"] for d in bring_in.read_deliveries(empty_mp)], ["aaa", "bbb", "ccc"])
+
+        # 5. Multi-delivery promote() partial commit failure reports already-committed delivery batches.
+        prom_dir = os.path.join(self.tmp, "promote-partial")
+        f1 = write(os.path.join(prom_dir, "r1", "fills.csv"), "id,amt,extra\n1,10,100\n")
+        f2 = write(os.path.join(prom_dir, "r2", "fills.csv"), "id,amt,extra\n2,20,bad_int\n")
+        fmap = os.path.join(prom_dir, "fills_map.csv")
+        fstore = os.path.join(prom_dir, "fills_store.db")
+        ioc.append_mapping(fmap, bring_in.plan(readers.open_source(f1)[1]))
+        bring_in.approve(fmap, "fills.id", role="key")
+        bring_in.approve(fmap, "fills.amt", type="decimal", meaning="Amount")
+        bring_in.load(f1, fmap, fstore, learned_at="2026-12-01T00:00:00Z")
+        bring_in.load(f2, fmap, fstore, learned_at="2026-12-02T00:00:00Z")
+        with self.assertRaises(k.Refusal) as pctx:
+            bring_in.promote(fmap, "fills.extra", fstore, type="integer", meaning="Extra count",
+                             learned_at="2026-12-03T00:00:00Z")
+        pmsg = str(pctx.exception)
+        self.assertIn("partial promote: delivery 2026-12-02T00:00:00Z failed", pmsg)
+        self.assertIn("already committed: fills from 2026-12-01T00:00:00Z (batch in:fills:", pmsg)
+        self.assertIn("not started: none", pmsg)
+
 
 # ------------------------------------------------------------------------------------------------ send out
 
@@ -433,6 +2126,60 @@ class SendOut(Base):
 
     def test_jsonl(self):
         self.roundtrip("jsonl:" + os.path.join(self.tmp, "jl"))
+
+    def test_whole_export_skips_store_metadata(self):
+        # All 12 combinations (sqlite, singer x wide, both, tall x aaa, fills) complete cleanly,
+        # skip derpy_dictionary and derpy_tall without staging/admitting, and load only business kinds.
+        for fmt in ("sqlite", "singer"):
+            for shape in ("wide", "both", "tall"):
+                for table in ("aaa", "fills"):
+                    with self.subTest(fmt=fmt, shape=shape, table=table):
+                        sub = os.path.join(self.tmp, "meta_%s_%s_%s" % (fmt, shape, table))
+                        os.makedirs(sub)
+                        self.store_path = os.path.join(sub, "src.db")
+                        src_csv = self.csv_source(name=table + ".csv")
+                        self.bring(src_csv, approvals=[(table, {})], out=os.path.join(sub, "seed"))
+                        target = ("sqlite:///" + os.path.join(sub, "out.db") if fmt == "sqlite"
+                                  else "singer:" + os.path.join(sub, "out.singer.jsonl"))
+                        rep = send_out.send(self.store_path, target, shape=shape, out=os.path.join(sub, "sent"))
+                        self.assertEqual(rep["result"], "pass")
+                        self.store_path = os.path.join(sub, "fresh.db")
+                        names = [s.name for s in readers.open_source(target)[1]]
+                        path, receipts = self.bring(target, approvals=[(table, {})] if table in names else [],
+                                                    out=os.path.join(sub, "fresh"))
+                        by_name = {r["stream"]: r for r in receipts}
+                        if shape == "tall":
+                            self.assertEqual(bring_in._store_kinds(ioc.open_store(self.store_path)), {})
+                        else:
+                            self.assertGreater(by_name[table]["admitted"], 0)
+                            self.assertEqual(sorted(bring_in._store_kinds(ioc.open_store(self.store_path))), [table])
+                        for own in bring_in.OWN_TABLES:
+                            if own in by_name:
+                                rec = by_name[own]
+                                self.assertEqual((rec["batch"], rec["tall_rows_staged"], rec["admitted"], rec["held"]),
+                                                 (None, 0, 0, 0))
+                                self.assertTrue(rec["left_out"])
+                        # Tampering a skipped metadata column into a value column still refuses on reserved kind,
+                        # and whole-source load leaves zero business rows behind even when 'aaa' precedes metadata.
+                        if fmt == "sqlite" and shape == "both" and table == "aaa":
+                            mapping = ioc.read_mapping(path)
+                            for s in readers.open_source(target)[1]:
+                                if s.name in bring_in.OWN_TABLES:
+                                    row = mapping[(s.name, s.columns[0]["name"])]
+                                    row.update(role="value", attr="amount", type="text")
+                                    with self.assertRaisesRegex(ioc.IORefused, "reserved"):
+                                        bring_in.load_stream(ioc.open_store(self.store_path), s, mapping, "sqlite")
+                            tampered_mp = os.path.join(sub, "tampered.csv")
+                            ioc.append_mapping(tampered_mp, list(mapping.values()))
+                            clean_sp = os.path.join(sub, "clean.db")
+                            with self.assertRaisesRegex(ioc.IORefused, "reserved"):
+                                bring_in.load(target, tampered_mp, clean_sp)
+                            self.assertEqual(bring_in._store_kinds(ioc.open_store(clean_sp)), {})
+                            self.assertEqual(bring_in.read_deliveries(tampered_mp), [])
+                            # Empty-column metadata stream must also refuse (never silently skip empty schema).
+                            with self.assertRaisesRegex(ioc.IORefused, "reserved"):
+                                bring_in.load_stream(ioc.open_store(clean_sp),
+                                                     ioc.Stream("derpy_dictionary", [], []), {}, "sqlite")
 
     def test_sqlite_meanings_come_back_through_t1(self):
         db = os.path.join(self.tmp, "out.db")
@@ -659,6 +2406,724 @@ class Exactness(Base):
         swapped = [{"id": "a", "amt": "15"}, {"id": "b", "amt": "15"}]
         self.assertFalse(send_out.same(send_out.checks(t), send_out.checks_from_rows(t, swapped)))
         self.assertTrue(send_out.same(send_out.checks(t), send_out.checks_from_rows(t, [{"id": "a", "amt": 10.0}, {"id": "b", "amt": "20.000"}])))
+        # Per-column digest mismatch must also fail same() even if row_digest matches
+        base = send_out.checks(t)
+        self.assertFalse(send_out.same(base, dict(base, digest=dict(base["digest"], amt="0" * 16))))
+
+    def test_cross_row_swap_fails_read_back_while_reordering_passes(self):
+        """B35 file-replay bug: swapping units across revisions preserves per-column sums & digests
+        but alters the invoice total; whole-row multiset hashing must catch every swap while allowing
+        row reordering and preserving duplicate counts."""
+        P, M = 2**53, 2**63 - 1
+        cols = [("order", "int64"), ("receipt", "int64"), ("revision", "int64"), ("units", "int64")]
+        rows = [
+            {"order": 1, "receipt": 1, "revision": P, "units": 3},
+            {"order": 1, "receipt": 1, "revision": P + 1, "units": 8},
+        ]
+        t = send_out.Table("events", cols, rows)
+        expected = send_out.checks(t)
+        for fmt, writer in (("csv", send_out.write_csv), ("jsonl", send_out.write_jsonl)):
+            folder = os.path.join(self.tmp, "swap_" + fmt)
+            path = writer([t], folder)[0]
+            _u, streams = readers.open_source(path)
+            raw = streams[0].rows
+            self.assertTrue(send_out.same(expected, send_out.checks_from_rows(t, raw)), fmt)
+            self.assertTrue(send_out.same(expected, send_out.checks_from_rows(t, list(reversed(raw)))), fmt)
+            # Swap units between the two revisions: per-column digests and sums match, whole-row digest catches it
+            swapped = [dict(r, units=s["units"]) for r, s in zip(raw, reversed(raw))]
+            got_swapped = send_out.checks_from_rows(t, swapped)
+            self.assertEqual(expected["digest"], got_swapped["digest"], fmt)
+            self.assertEqual(expected["sums"], got_swapped["sums"], fmt)
+            self.assertFalse(send_out.same(expected, got_swapped), fmt)
+        # Duplicate row multiplicities are preserved (2x A + 1x B != 1x A + 2x B)
+        dup_a = send_out.Table("dups", cols, [rows[0], rows[0], rows[1]])
+        dup_b = send_out.Table("dups", cols, [rows[0], rows[1], rows[1]])
+        self.assertFalse(send_out.same(send_out.checks(dup_a), send_out.checks(dup_b)))
+        self.assertTrue(send_out.same(send_out.checks(dup_a), send_out.checks_from_rows(dup_a, [rows[1], rows[0], rows[0]])))
+        # Text cells containing newlines cannot collide across columns
+        nl_a = send_out.Table("nl", [("a", "string"), ("b", "string")], [{"a": "x\ny", "b": "z"}])
+        nl_b = send_out.Table("nl", [("a", "string"), ("b", "string")], [{"a": "x", "b": "y\nz"}])
+        self.assertFalse(send_out.same(send_out.checks(nl_a), send_out.checks(nl_b)))
+        # Bounded-batch verification matches whole-table checks regardless of batch split or order
+        offset_rows = [
+            {"order": 1, "receipt": 1, "revision": 1, "units": M},
+            {"order": 1, "receipt": 2, "revision": 1, "units": -M},
+            {"order": 1, "receipt": P, "revision": 1, "units": 4},
+            {"order": 1, "receipt": P + 1, "revision": 1, "units": 7},
+        ]
+        t_off = send_out.Table("off", cols, offset_rows)
+        batched = send_out.checks_batches(cols, [offset_rows[2:], [offset_rows[1]], [offset_rows[0]]])
+        self.assertTrue(send_out.same(send_out.checks(t_off), batched))
+        self.assertEqual(batched["sums"]["units"], "11")
+
+    def test_public_typed_reader_adapter_exactness_and_holds(self):
+        """Public typed reader adapter converts declared/inferred types without float intermediates
+        and retains invalid values with structured hold reasons."""
+        P, M = 2**53, 2**63 - 1
+        cols = [("order", "int64"), ("receipt", "int64"), ("revision", "int64"), ("units", "int64")]
+        data = [
+            {"order": 1, "receipt": P, "revision": P, "units": M},
+            {"order": 1, "receipt": P + 1, "revision": P + 1, "units": -M},
+        ]
+        t = send_out.Table("events", cols, data)
+        for fmt, writer in (("csv", send_out.write_csv), ("jsonl", send_out.write_jsonl)):
+            folder = os.path.join(self.tmp, "typed_" + fmt)
+            path = writer([t], folder)[0]
+            _u, streams, holds = readers.open_typed(path)
+            self.assertEqual(holds, [], fmt)
+            got = streams[0].rows
+            self.assertEqual(got, data, fmt)
+            self.assertTrue(all(type(r[c]) is int for r in got for c, _ in cols), fmt)
+            # Distinct adjacent int64 values past 2**53 must never collapse through float
+            self.assertNotEqual(got[0]["receipt"], got[1]["receipt"], fmt)
+        # Invalid values are held with reasons and retained verbatim (no silent coercion or float fallback)
+        bad_rows = [
+            {"n": "1.0", "amt": "12.50", "when": "2024-02-30", "ts": "2024-02-30T12:00:00Z", "ok": "true", "note": "ok"},
+            {"n": "1e3", "amt": "NaN", "when": "2024-01-01T00:00:00", "ts": "2024-01-01T09:30:00Z", "ok": "yes", "note": ""},
+            {"n": "١٢٣", "amt": 1.5, "when": dt.datetime(2024, 1, 1), "ts": None, "ok": "false", "note": None},
+            {"n": True, "amt": True, "when": "2024-02-29", "ts": "2024-02-29T00:00:00+00:00", "ok": True, "note": "leap"},
+            {"n": 1.0, "amt": "1_000", "when": "2024-03-01", "ts": "bad-ts", "ok": 1, "note": "x"},
+        ]
+        types = {"n": "int64", "amt": "decimal", "when": "date", "ts": "datetime", "ok": "boolean", "note": "string"}
+        out, holds = readers.typed_rows(bad_rows, types=types)
+        # Valid conversions succeeded with exact types
+        self.assertEqual(out[0]["amt"], decimal.Decimal("12.50"))
+        self.assertIs(out[0]["ok"], True)
+        self.assertEqual(out[1]["ts"], dt.datetime(2024, 1, 1, 9, 30, tzinfo=dt.timezone.utc))
+        self.assertIsNone(out[1]["note"])
+        self.assertIs(out[2]["ok"], False)
+        self.assertEqual(out[3]["when"], dt.date(2024, 2, 29))
+        self.assertIs(out[3]["ok"], True)
+        self.assertEqual(out[4]["when"], dt.date(2024, 3, 1))
+        # Every invalid cell was retained verbatim and reported with a non-empty reason
+        by_cell = {(h["row"], h["column"]): h for h in holds}
+        expected_bad = {
+            (0, "n"): "1.0", (0, "when"): "2024-02-30", (0, "ts"): "2024-02-30T12:00:00Z",
+            (1, "n"): "1e3", (1, "amt"): "NaN", (1, "when"): "2024-01-01T00:00:00", (1, "ok"): "yes",
+            (2, "n"): "١٢٣", (2, "amt"): 1.5, (2, "when"): dt.datetime(2024, 1, 1),
+            (3, "n"): True, (3, "amt"): True,
+            (4, "n"): 1.0, (4, "amt"): "1_000", (4, "ts"): "bad-ts", (4, "ok"): 1,
+        }
+        self.assertEqual(set(by_cell), set(expected_bad))
+        for (row_i, col), raw in expected_bad.items():
+            self.assertEqual(out[row_i][col], raw)
+            self.assertEqual(by_cell[(row_i, col)]["value"], raw)
+            self.assertTrue(by_cell[(row_i, col)]["reason"])
+        self.assertIn("float", by_cell[(4, "n")]["reason"])
+        self.assertIn("float", by_cell[(2, "amt")]["reason"])
+        # Unknown interchange type is held rather than silently passed through
+        val, reason = readers.typed_value("42", "made_up_type")
+        self.assertEqual(val, "42")
+        self.assertIn("unknown", reason)
+
+    def test_jsonl_numeric_spelling_and_int64_bounds_and_oversized_tokens(self):
+        """Bare JSONL 1.0/1e0 keep source spelling through int64 validation; signed int64 bounds and
+        >4300-digit tokens hold without raising or dropping adjacent rows."""
+        # 1. CSVW sidecar int64 spelling parity between CSV and JSONL (bare and quoted)
+        for fmt, writer in (("csv", send_out.write_csv), ("jsonl", send_out.write_jsonl)):
+            folder = os.path.join(self.tmp, "spell_" + fmt)
+            t = send_out.Table("events", [("units", "int64")], [{"units": 1}])
+            path = writer([t], folder)[0]
+            orig = open(path, encoding="utf-8").read()
+            lits = [("1", True), ("1.0", False), ("1e0", False), ("1.5", False)]
+            if fmt == "jsonl":
+                lits += [('"1.0"', False), ('"1e0"', False)]
+            for lit, should_pass in lits:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(orig.replace("1", lit))
+                _u, streams, holds = readers.open_typed(path)
+                if should_pass:
+                    self.assertEqual(holds, [], (fmt, lit))
+                    self.assertEqual(streams[0].rows[0]["units"], 1, (fmt, lit))
+                else:
+                    self.assertEqual(len(holds), 1, (fmt, lit))
+                    expected_raw = lit.strip('"')
+                    self.assertEqual(streams[0].rows[0]["units"], expected_raw, (fmt, lit))
+                    self.assertEqual(holds[0]["value"], expected_raw, (fmt, lit))
+        # 2. Standalone files with explicit int64 override: bounds + 4500-digit tokens never crash batch
+        before_limit = sys.get_int_max_str_digits() if hasattr(sys, "get_int_max_str_digits") else None
+        big_4500 = "9" * 4500
+        lead_zero_4500 = "0" * 4500 + "1"
+        cases = [
+            ("8", 8, 0),
+            (str(ioc.INT64_MAX), ioc.INT64_MAX, 0),
+            (str(ioc.INT64_MIN), ioc.INT64_MIN, 0),
+            ("8.0", "8.0", 1),
+            ("8e0", "8e0", 1),
+            ("8.5", "8.5", 1),
+            ("9223372036854775808", "9223372036854775808", 1),
+            ("-9223372036854775809", "-9223372036854775809", 1),
+            (big_4500, big_4500, 1),
+            ("-" + big_4500, "-" + big_4500, 1),
+            (lead_zero_4500, lead_zero_4500, 1),
+        ]
+        for fmt in ("csv", "jsonl"):
+            for i, (tok, expected_val, expected_holds) in enumerate(cases):
+                if fmt == "jsonl" and tok == lead_zero_4500:
+                    tok_wire = json.dumps(tok)   # JSON forbids leading zeros on bare numbers
+                else:
+                    tok_wire = tok
+                p = os.path.join(self.tmp, "int64_%s_%d.%s" % (fmt, i, fmt))
+                body = ("units\n3\n%s\n4\n" % tok_wire) if fmt == "csv" else (
+                    '{"units":3}\n{"units":%s}\n{"units":4}\n' % tok_wire)
+                write(p, body)
+                _u, streams, holds = readers.open_typed(p, types={"units": "int64"})
+                rows = streams[0].rows
+                self.assertEqual(rows[0]["units"], 3, (fmt, i))
+                self.assertEqual(rows[2]["units"], 4, (fmt, i))
+                self.assertEqual(rows[1]["units"], expected_val, (fmt, i))
+                self.assertEqual(len(holds), expected_holds, (fmt, i))
+        # Direct typed_value bounds on Python int and large Decimal
+        self.assertEqual(readers.typed_value(ioc.INT64_MAX + 1, "int64")[0], ioc.INT64_MAX + 1)
+        self.assertIsNotNone(readers.typed_value(ioc.INT64_MAX + 1, "int64")[1])
+        self.assertIsNotNone(readers.typed_value(decimal.Decimal("1E+5000"), "int64")[1])
+        if before_limit is not None:
+            self.assertEqual(sys.get_int_max_str_digits(), before_limit)
+
+    def test_jsonl_duplicate_keys_refused_in_all_paths(self):
+        """Duplicate JSON object keys (both orders, equal repeats, escaped keys, nested) are refused
+        with line and field name in read_jsonl and streaming _messages (Singer/Airbyte)."""
+        clean = write(os.path.join(self.tmp, "scan_clean.jsonl"), '{"bin":"01","sku":"001","qty":7}\n')
+        _u, streams, holds = readers.open_typed(clean, {"bin": "string", "sku": "string", "qty": "int64"})
+        self.assertEqual(holds, [])
+        self.assertEqual(streams[0].rows, [{"bin": "01", "sku": "001", "qty": 7}])
+        bad_lines = [
+            ("dup_first", '{"qty":2,"bin":"01","sku":"001","qty":7}\n', "qty"),
+            ("dup_last", '{"bin":"01","sku":"001","qty":7,"qty":2}\n', "qty"),
+            ("dup_same", '{"qty":7,"bin":"01","sku":"001","qty":7}\n', "qty"),
+            ("dup_escaped", '{"\\u0071ty":2,"bin":"01","sku":"001","qty":7}\n', "qty"),
+            ("dup_nested", '{"bin":"01","nested":{"a":1,"a":2}}\n', "a"),
+        ]
+        for label, line, field in bad_lines:
+            p = write(os.path.join(self.tmp, label + ".jsonl"), '{"bin":"01","sku":"001","qty":5}\n' + line)
+            with self.assertRaises(ioc.IORefused) as ctx:
+                readers.open_typed(p, {"bin": "string", "sku": "string", "qty": "int64"})
+            self.assertIn("line 2", str(ctx.exception), label)
+            self.assertIn(field, str(ctx.exception), label)
+        # Streaming _messages path: Singer and Airbyte
+        sg = write(os.path.join(self.tmp, "dup.singer.jsonl"),
+                   '{"type":"SCHEMA","stream":"s","schema":{"type":"object","properties":{}},"key_properties":[]}\n'
+                   '{"type":"RECORD","stream":"s","record":{"\\u0071ty":2,"qty":7}}\n')
+        with self.assertRaises(ioc.IORefused) as ctx:
+            readers.open_typed("singer:" + sg)
+        self.assertIn("line 2", str(ctx.exception))
+        self.assertIn("qty", str(ctx.exception))
+        ab = write(os.path.join(self.tmp, "dup.airbyte.jsonl"),
+                   '{"type":"RECORD","record":{"stream":"s","data":{"qty":7,"qty":2},"emitted_at":0}}\n')
+        with self.assertRaises(ioc.IORefused) as ctx:
+            readers.open_typed("airbyte:" + ab)
+        self.assertIn("line 1", str(ctx.exception))
+        self.assertIn("qty", str(ctx.exception))
+
+    def test_flattening_path_collisions_refused_across_protocols_and_schemas(self):
+        """Distinct source paths that flatten to the same column name are refused in any member order
+        across JSONL, Singer, Airbyte, and declared schemas, while non-colliding mixed paths pass."""
+        types = {"route__from": "string", "route__to": "string"}
+        # Unambiguous controls including mixed nested + literal coexist cleanly
+        controls = [
+            {"route__from": "A", "route__to": "B"},
+            {"route": {"from": "A", "to": "B"}},
+            {"route": {"from": "A"}, "route__to": "B"},
+            {"route__to": "B", "route": {"from": "A"}},
+        ]
+        for feed in ("jsonl", "singer", "airbyte"):
+            for idx, obj in enumerate(controls):
+                p = os.path.join(self.tmp, "ctl_%s_%d.jsonl" % (feed, idx))
+                if feed == "jsonl":
+                    write(p, json.dumps(obj) + "\n")
+                    spec = p
+                elif feed == "singer":
+                    write(p, json.dumps({"type": "SCHEMA", "stream": "moves", "schema": {"type": "object", "properties": {}}, "key_properties": []}) + "\n"
+                             + json.dumps({"type": "RECORD", "stream": "moves", "record": obj}) + "\n")
+                    spec = "singer:" + p
+                else:
+                    write(p, json.dumps({"type": "RECORD", "record": {"stream": "moves", "data": obj, "emitted_at": 0}}) + "\n")
+                    spec = "airbyte:" + p
+                _u, streams, holds = readers.open_typed(spec, types)
+                self.assertEqual(holds, [], (feed, idx))
+                self.assertEqual(streams[0].rows[0], {"route__from": "A", "route__to": "B"}, (feed, idx))
+        # Colliding variants (including equal values, reversed order, and deep nesting) refused in every feed
+        collisions = [
+            ("same", {"route": {"from": "A", "to": "B"}, "route__to": "B"}, "route__to", "route.to"),
+            ("same_rev", {"route__to": "B", "route": {"from": "A", "to": "B"}}, "route__to", "route.to"),
+            ("conflict", {"route": {"from": "A", "to": "B"}, "route__from": "B", "route__to": "A"}, "route__from", "route.from"),
+            ("deep", {"a": {"b__c": 1}, "a__b": {"c": 2}}, "a__b__c", "a.b__c"),
+        ]
+        for feed in ("jsonl", "singer", "airbyte"):
+            for label, obj, col, nested_path in collisions:
+                p = os.path.join(self.tmp, "col_%s_%s.jsonl" % (feed, label))
+                if feed == "jsonl":
+                    write(p, json.dumps(obj) + "\n")
+                    spec = p
+                elif feed == "singer":
+                    write(p, json.dumps({"type": "SCHEMA", "stream": "moves", "schema": {"type": "object", "properties": {}}, "key_properties": []}) + "\n"
+                             + json.dumps({"type": "RECORD", "stream": "moves", "record": obj}) + "\n")
+                    spec = "singer:" + p
+                else:
+                    write(p, json.dumps({"type": "RECORD", "record": {"stream": "moves", "data": obj, "emitted_at": 0}}) + "\n")
+                    spec = "airbyte:" + p
+                with self.assertRaises(ioc.IORefused) as ctx:
+                    readers.open_typed(spec, types)
+                msg = str(ctx.exception)
+                self.assertIn(col, msg, (feed, label))
+                self.assertIn(nested_path, msg, (feed, label))
+                self.assertIn("line", msg, (feed, label))
+        # Schema flattening collisions in _flat_props (Singer SCHEMA and Airbyte CATALOG)
+        bad_props = {
+            "route": {"type": "object", "properties": {"from": {"type": "string"}, "to": {"type": "string"}}},
+            "route__from": {"type": "string"},
+        }
+        sg_sch = write(os.path.join(self.tmp, "bad_sch.singer.jsonl"),
+                       json.dumps({"type": "SCHEMA", "stream": "moves", "schema": {"type": "object", "properties": bad_props}, "key_properties": []}) + "\n"
+                       + json.dumps({"type": "RECORD", "stream": "moves", "record": {"route__from": "A"}}) + "\n")
+        with self.assertRaises(ioc.IORefused) as ctx:
+            readers.read_singer(sg_sch)
+        self.assertIn("route__from", str(ctx.exception))
+        self.assertIn("route.from", str(ctx.exception))
+        ab_cat = write(os.path.join(self.tmp, "bad_cat.json"),
+                       json.dumps({"streams": [{"name": "moves", "json_schema": {"properties": dict(reversed(list(bad_props.items())))}}]}))
+        ab_rec = write(os.path.join(self.tmp, "bad_cat_rec.jsonl"),
+                       json.dumps({"type": "RECORD", "record": {"stream": "moves", "data": {"route__from": "A"}, "emitted_at": 0}}) + "\n")
+        with self.assertRaises(ioc.IORefused) as ctx:
+            readers.read_airbyte("%s?catalog=%s" % (ab_rec, ab_cat))
+        self.assertIn("route__from", str(ctx.exception))
+        self.assertIn("route.from", str(ctx.exception))
+        # Mixed schema control succeeds
+        mixed_props = {"route": {"type": "object", "properties": {"from": {"type": "string"}}}, "route__to": {"type": "string"}}
+        self.assertEqual(set(readers._flat_props(mixed_props)), {"route__from", "route__to"})
+
+    def test_csv_lone_cr_quoting_delimiter_detection_and_empty_text_policy(self):
+        """CSV writer quotes lone CR so rows never split on replay; reader honors CSVW dialect and
+        header/row width consistency over naive tab counts; opt-in keep_empty_text preserves '' vs None."""
+        cols = [("rank", "int64"), ("ticket", "string")]
+        fixtures = [
+            ("digits", ["0012", "12", "012"]),
+            ("literals", ["null", "None", "NA"]),
+            ("spaces", [" A", "A", "A "]),
+            ("unicode", ["\u00e9", "e\u0301", "\u6771\u4eac"]),
+            ("quoted", ["a,b", 'a"b', "a\nb"]),
+            ("tabs", ["a\tb\tc", "d\te\tf", "g\th\ti"]),
+            ("CR", ["a\rb", "c", "d"]),
+            ("CR-number", ["a\r4", "c", "d"]),
+            ("CRLF", ["a\r\nb", "c", "d"]),
+        ]
+        for fmt, writer in (("csv", send_out.write_csv), ("jsonl", send_out.write_jsonl)):
+            for case, ids in fixtures:
+                rows = [{"rank": r, "ticket": tok} for r, tok in zip((3, 1, 2), ids)]
+                t = send_out.Table("queue", cols, rows)
+                folder = os.path.join(self.tmp, "tick_%s_%s" % (fmt, case))
+                path = writer([t], folder)[0]
+                _u, streams, holds = readers.open_typed(path, types=dict(cols))
+                self.assertEqual(holds, [], (fmt, case))
+                self.assertEqual(streams[0].rows, rows, (fmt, case))
+                self.assertTrue(send_out.same(send_out.checks(t), send_out.checks_from_rows(t, streams[0].rows)), (fmt, case))
+        # Tab-rich CSV still parses as comma-delimited even WITHOUT its CSVW sidecar
+        tab_csv = os.path.join(self.tmp, "tabs_no_sidecar.csv")
+        write(tab_csv, "rank,ticket\n3,a\tb\tc\n1,d\te\tf\n2,g\th\ti\n")
+        _u, streams, holds = readers.open_typed(tab_csv, types=dict(cols))
+        self.assertEqual(holds, [])
+        self.assertEqual([r["ticket"] for r in streams[0].rows], ["a\tb\tc", "d\te\tf", "g\th\ti"])
+        # Real .tsv control and tab-delimited .csv control still read as TSV
+        real_tsv = write(os.path.join(self.tmp, "real.tsv"), "rank\tticket\n3\ta,b,c\n1\td,e,f\n")
+        self.assertEqual([r["ticket"] for r in readers.read_csv(real_tsv).rows], ["a,b,c", "d,e,f"])
+        tsv_as_csv = write(os.path.join(self.tmp, "tsv_named.csv"), "rank\tticket\n3\ta,b,c\n1\td,e,f\n")
+        self.assertEqual([r["ticket"] for r in readers.read_csv(tsv_as_csv).rows], ["a,b,c", "d,e,f"])
+        # Tab-delimited .csv whose header also contains an unquoted comma requires width consistency
+        tsv_qcomma = write(os.path.join(self.tmp, "tsv_qcomma.csv"), "rank,id\tticket\n3\ta\n1\tb\n")
+        self.assertEqual(readers.read_csv(tsv_qcomma).rows, [{"rank,id": "3", "ticket": "a"}, {"rank,id": "1", "ticket": "b"}])
+        # CSVW sidecar declared dialect delimiter (e.g. ';') is honored over commas inside fields
+        semi_csv = write(os.path.join(self.tmp, "semi.csv"), "rank;ticket\n3;a,b,c\n1;d,e,f\n")
+        ioc.write_json(semi_csv + "-metadata.json", {
+            "@context": "http://www.w3.org/ns/csvw",
+            "dialect": {"delimiter": ";"},
+            "tableSchema": {"columns": [{"name": "rank", "datatype": "integer"}, {"name": "ticket", "datatype": "string"}]},
+        })
+        _u, streams, holds = readers.open_typed(semi_csv)
+        self.assertEqual(holds, [])
+        self.assertEqual(streams[0].rows, [{"rank": 3, "ticket": "a,b,c"}, {"rank": 1, "ticket": "d,e,f"}])
+        # Lossless empty-text policy: opt-in distinguishes '' from None on JSONL and refuses lossy CSV export
+        blank_rows = [{"rank": 3, "ticket": ""}, {"rank": 1, "ticket": None}, {"rank": 2, "ticket": " "}]
+        t_blank = send_out.Table("queue", cols, blank_rows)
+        jl_dir = os.path.join(self.tmp, "blank_jl")
+        jl_path = send_out.write_jsonl([t_blank], jl_dir)[0]
+        # Default keeps existing blank semantics ('' merges with None)
+        _u, s_def, h_def = readers.open_typed(jl_path, types=dict(cols))
+        self.assertEqual(h_def, [])
+        self.assertIsNone(s_def[0].rows[0]["ticket"])
+        # Opt-in keep_empty_text preserves '' vs None losslessly in JSONL + checks()
+        _u, s_lossless, h_lossless = readers.open_typed(jl_path, types=dict(cols), keep_empty_text=True)
+        self.assertEqual(h_lossless, [])
+        self.assertEqual(s_lossless[0].rows, blank_rows)
+        self.assertTrue(send_out.same(
+            send_out.checks(t_blank, keep_empty_text=True),
+            send_out.checks_from_rows(t_blank, s_lossless[0].rows, keep_empty_text=True),
+        ))
+        swapped_null = [{"rank": 3, "ticket": None}, {"rank": 1, "ticket": None}, {"rank": 2, "ticket": " "}]
+        self.assertFalse(send_out.same(
+            send_out.checks(t_blank, keep_empty_text=True),
+            send_out.checks_from_rows(t_blank, swapped_null, keep_empty_text=True),
+        ))
+        # Plain CSV refuses silent '' -> None loss when keep_empty_text=True
+        with self.assertRaises(ioc.IORefused) as ctx:
+            send_out.write_csv([t_blank], os.path.join(self.tmp, "blank_csv"), keep_empty_text=True)
+        self.assertIn("queue.ticket", str(ctx.exception))
+
+    def test_single_column_csv_preserves_empty_and_missing_rows_alongside_lone_cr(self):
+        """One-column exports quote a sole empty/missing cell so csv.DictReader never drops records,
+        while preserving lone-CR quoting, typed missing counts, and Postgres COPY NULL markers."""
+        cases = [
+            ("CR", ["a\rb"], False),
+            ("empty", ["A", "", "B"], False),
+            ("missing", ["A", None, "B"], False),
+            ("all_missing", [None, None], False),
+            ("repeated", ["A", "", "", "B"], False),
+            ("two_columns", ["A", None, "B"], True),
+            ("edge_chars", ["\r", "\n", " ", '""', "a\tb\tc", None], False),
+            ("zero_rows", [], False),
+        ]
+        for fmt, writer, reader in (
+            ("csv", send_out.write_csv, readers.read_csv),
+            ("jsonl", send_out.write_jsonl, readers.read_jsonl),
+        ):
+            for case, vals, with_id in cases:
+                cols = [("v", "string")] + ([("id", "string")] if with_id else [])
+                rows = [dict(v=v, **({"id": str(i)} if with_id else {})) for i, v in enumerate(vals)]
+                t = send_out.Table("sample", cols, rows)
+                folder = os.path.join(self.tmp, "onecol_%s_%s" % (fmt, case))
+                path = writer([t], folder)[0]
+                got = reader(path).rows
+                self.assertEqual(len(got), len(rows), (fmt, case))
+                self.assertTrue(send_out.same(send_out.checks(t), send_out.checks_from_rows(t, got)), (fmt, case))
+                _u, streams, holds = readers.open_typed(path)
+                self.assertEqual(holds, [], (fmt, case))
+                self.assertEqual(len(streams[0].rows), len(rows), (fmt, case))
+        # One-column CSV without CSVW sidecar still preserves all-missing rows and tabs
+        no_sidecar = os.path.join(self.tmp, "onecol_nosidecar")
+        p_ns = send_out.write_csv(
+            [send_out.Table("obs", [("v", "string")], [{"v": None}, {"v": "a\tb\tc"}, {"v": None}])],
+            no_sidecar,
+        )[0]
+        os.remove(p_ns + "-metadata.json")
+        self.assertEqual(readers.read_csv(p_ns).rows, [{"v": ""}, {"v": "a\tb\tc"}, {"v": ""}])
+        # Typed single-column numeric observation series with all-missing and mixed readings
+        for itype, vals in (
+            ("int64", [None, None]),
+            ("int64", [10, None, 20]),
+            ("decimal", [None, decimal.Decimal("1.25"), None]),
+        ):
+            t_num = send_out.Table("obs", [("reading", itype)], [{"reading": v} for v in vals])
+            p_num = send_out.write_csv([t_num], os.path.join(self.tmp, "onecol_%s_%d" % (itype, len(vals))))[0]
+            _u, streams, holds = readers.open_typed(p_num)
+            self.assertEqual(holds, [], (itype, vals))
+            self.assertEqual([r["reading"] for r in streams[0].rows], vals)
+            self.assertTrue(send_out.same(send_out.checks(t_num), send_out.checks_from_rows(t_num, streams[0].rows)))
+        # Direct _write_csv_row check: sole empty quoted, lone CR quoted, Postgres COPY \\N unquoted
+        buf = io.StringIO()
+        send_out._write_csv_row(buf, [""])
+        send_out._write_csv_row(buf, ["\\N"])
+        send_out._write_csv_row(buf, ["a\rb"])
+        send_out._write_csv_row(buf, ["", ""])
+        self.assertEqual(buf.getvalue(), '""\n\\N\n"a\rb"\n,\n')
+
+    def test_csv_strict_reader_refuses_malformed_quotes_with_file_and_line(self):
+        """Strict CSV parsing retains valid quoted edge cases across LF/CR/CRLF and refuses unclosed
+        quotes or trailing characters after a closing quote as IORefused naming file and physical line."""
+        valid_body = ["A", '""', '"a\rb"', '"c\nd"', '"e\r\nf"', '"g""h"', '"x,y"', "B"]
+        valid_expected = ["A", "", "a\rb", "c\nd", "e\r\nf", 'g"h', "x,y", "B"]
+        for label, ending in (("LF", "\n"), ("CR", "\r"), ("CRLF", "\r\n")):
+            for meta in (True, False):
+                for case, body, expected, want_line in (
+                    ("valid", valid_body, valid_expected, None),
+                    ("unclosed", ["A", '"broken', "B"], None, 4),
+                    ("after_quote", ["A", '"broken"x', "B"], None, 3),
+                ):
+                    folder = os.path.join(self.tmp, "strict_%s_%s_%s" % (case, label, meta))
+                    p = send_out.write_csv([send_out.Table("tickets", [("note", "string")], [])], folder)[0]
+                    if not meta:
+                        os.remove(p + "-metadata.json")
+                    with open(p, "wb") as f:
+                        f.write((ending.join(["note"] + body) + ending).encode("utf-8"))
+                    if expected is not None:
+                        self.assertEqual([r["note"] for r in readers.read_csv(p).rows], expected, (case, label, meta))
+                        _u, streams, holds = readers.open_typed(p)
+                        self.assertEqual(holds, [], (case, label, meta))
+                        self.assertEqual([r["note"] for r in streams[0].rows], [v or None for v in expected], (case, label, meta))
+                    else:
+                        for fn in (readers.read_csv, readers.open_typed):
+                            with self.assertRaises(ioc.IORefused) as ctx:
+                                fn(p)
+                            msg = str(ctx.exception)
+                            self.assertIn(p, msg, (case, label, meta))
+                            self.assertIn("line %d:" % want_line, msg, (case, label, meta))
+        # Malformed header-only CSV (0 data rows) is also refused at line 1
+        bad_hdr = os.path.join(self.tmp, "bad_hdr.csv")
+        write(bad_hdr, '"bad"x\n')
+        with self.assertRaises(ioc.IORefused) as ctx:
+            readers.read_csv(bad_hdr)
+        self.assertIn("line 1:", str(ctx.exception))
+
+    def test_csv_probe_skips_blank_data_lines_like_dictreader(self):
+        """Blank data lines must not disqualify the real delimiter in _csv_delimiter,
+        while preserving leading-blank header refusal and quoted empty cells."""
+        p = os.path.join(self.tmp, "people.csv")
+        for gap in ("", "\n", "\r\n"):
+            write(p, "Last, First\tAmount\n" + gap + "Ada\t42\n")
+            self.assertEqual(readers.read_csv(p).rows, [{"Last, First": "Ada", "Amount": "42"}], repr(gap))
+            _u, streams, holds = readers.open_typed(p)
+            self.assertEqual(holds, [], repr(gap))
+            self.assertEqual(streams[0].rows, [{"Last, First": "Ada", "Amount": 42}], repr(gap))
+        # Leading blank line before header is still refused (matches DictReader.fieldnames == [])
+        write(p, "\na,b\n1,2\n")
+        with self.assertRaises(ioc.IORefused):
+            readers.read_csv(p)
+        # Quoted empty cell is retained by DictReader (not skipped as [])
+        write(p, 'note\n""\nhello\n')
+        self.assertEqual(readers.read_csv(p).rows, [{"note": ""}, {"note": "hello"}])
+        # 30-row wide-row matrix with and without a blank line after header (both dialects, raw & typed)
+        n = csv.field_size_limit() // 2
+        for sep, label in ((",", "comma"), ("\t", "tab")):
+            for blank in (False, True):
+                for pos in (1, 23, 24, 25, 30):
+                    lines = ["id" + sep + "label"]
+                    if blank:
+                        lines.append("")
+                    want_rows = []
+                    for i in range(1, 31):
+                        v1, v2 = ("x" * n, "y" * n) if i == pos else ("a", "b")
+                        lines.append(v1 + sep + v2)
+                        want_rows.append({"id": v1, "label": v2})
+                    write(p, "\n".join(lines) + "\n")
+                    self.assertEqual(readers.read_csv(p).rows, want_rows, (label, blank, pos, "raw"))
+                    _u, streams, holds = readers.open_typed(p)
+                    self.assertEqual(holds, [], (label, blank, pos, "typed"))
+                    self.assertEqual(streams[0].rows, want_rows, (label, blank, pos, "typed"))
+
+    def test_csv_delimiter_probe_isolates_wrong_delimiter_errors_on_wide_rows(self):
+        """Valid wide rows near csv.field_size_limit() succeed regardless of row position (1, 24, 25)
+        for comma CSV and tab-in-.csv, while oversized single/pair/ambiguous inputs consistently refuse."""
+        limit = csv.field_size_limit()
+        for sep, name in ((",", "csv"), ("\t", "tab")):
+            for n in (limit // 2 - 1, limit // 2):
+                for pos in (1, 24, 25):
+                    rows = [{"a": "x", "b": "y"}] * (pos - 1) + [{"a": "x" * n, "b": "y" * n}]
+                    for side in ((False, True) if sep == "," else (False,)):
+                        folder = os.path.join(self.tmp, "wide_%s_%d_%d_%s" % (name, n, pos, side))
+                        t = send_out.Table("sample", [("a", "string"), ("b", "string")], rows)
+                        p = send_out.write_csv([t], folder)[0]
+                        if not side:
+                            os.remove(p + "-metadata.json")
+                        if sep == "\t":
+                            with open(p, "w", newline="", encoding="utf-8") as f:
+                                w = csv.DictWriter(f, ["a", "b"], delimiter=sep)
+                                w.writeheader()
+                                w.writerows(rows)
+                        self.assertEqual(readers.read_csv(p).rows, rows, (name, n, pos, side))
+        # Oversized single-column, two-column, ambiguous-header (row 2), and late-row (row 30) all raise IORefused
+        oversize_cases = [
+            ("solo", "v", ["x" * (limit + 1)], 2),
+            ("pair", "a,b", ["x" * (limit + 1) + ",z"], 2),
+            ("ambiguous", "a,b\tc", ["x" * (limit // 2) + "\t" + "y" * (limit // 2) + ",z"], 2),
+            ("late_row", "v", ["ok"] * 28 + ["x" * (limit + 1)], 30),
+        ]
+        for label, header, body, want_line in oversize_cases:
+            p = write(os.path.join(self.tmp, "oversize_%s.csv" % label), header + "\n" + "\n".join(body) + "\n")
+            with self.assertRaises(ioc.IORefused) as ctx:
+                readers.read_csv(p)
+            self.assertIn("line %d:" % want_line, str(ctx.exception), label)
+            self.assertIsInstance(ctx.exception.__cause__, csv.Error, label)
+
+    def test_postgres_copy_distinguishes_null_empty_and_literal_backslash_n(self):
+        """PostgreSQL COPY keeps SQL NULL unquoted as \\N, quotes literal '\\N' as \"\\N\", and
+        preserves empty text and lone CR at both single-column and multi-column widths."""
+        values = [None, "", r"\N", "a\rb", "normal"]
+        for width in (1, 2):
+            cols = [("v", "string")] + ([("id", "string")] if width == 2 else [])
+            rows = [dict(v=v, **({"id": str(i)} if width == 2 else {})) for i, v in enumerate(values)]
+            t = send_out.Table("sample", cols, rows)
+            folder = os.path.join(self.tmp, "pg_copy_w%d" % width)
+            # CSV and JSONL controls preserve literal \N and lone CR
+            p_csv = send_out.write_csv([t], folder + "_csv")[0]
+            self.assertEqual([r["v"] for r in readers.read_csv(p_csv).rows], ["", *values[1:]])
+            p_jl = send_out.write_jsonl([t], folder + "_jl")[0]
+            self.assertEqual([r["v"] for r in readers.read_jsonl(p_jl).rows], values)
+            # Mocked psql captures exact COPY FROM STDIN payload
+            with mock.patch.object(send_out.shutil, "which", return_value="psql"), \
+                    mock.patch.object(send_out.subprocess, "run") as run:
+                run.return_value.returncode = 0
+                send_out.write_postgres([t], "postgresql://localhost/test?schema=sample", folder)
+                script = run.call_args.kwargs["input"]
+            payload = script.split("FROM STDIN WITH", 1)[1].split("\n", 1)[1].rsplit("\\.\n", 1)[0]
+            want = [r"\N", '""' if width == 1 else "", r'"\N"', '"a\rb"', "normal"]
+            expected = "".join(v + ("," + str(i) if width == 2 else "") + "\n" for i, v in enumerate(want))
+            self.assertEqual(payload, expected, width)
+        # Direct _write_csv_row check with null_marker=r"\N"
+        buf = io.StringIO()
+        send_out._write_csv_row(buf, [None], null_marker=r"\N")
+        send_out._write_csv_row(buf, [r"\N"], null_marker=r"\N")
+        send_out._write_csv_row(buf, [""], null_marker=r"\N")
+        send_out._write_csv_row(buf, [None, r"\N", ""], null_marker=r"\N")
+        self.assertEqual(buf.getvalue(), '\\N\n"\\N"\n""\n\\N,"\\N",\n')
+
+    def test_cross_record_and_schema_path_collisions_are_refused_per_stream(self):
+        """Distinct source paths flattening to one column name are refused across separate records and
+        between records and schemas within each stream, while separate streams stay isolated."""
+        a = {"site__id": "A"}
+        b = {"site": {"id": "B"}}
+        base_cases = [
+            ("repeat", [b, b], [["site__id"], ["B"], ["B"]]),
+            ("late", [b, {"extra": "C"}], [["site__id", "extra"], ["B", ""], ["", "C"]]),
+            ("same", [{**a, **b}], None),
+            ("forward", [a, b], None),
+            ("reverse", [b, a], None),
+            ("gap", [a, {"extra": "C"}, b], None),
+            ("deep", [{"a__b": {"c": "A"}}, {"a": {"b__c": "B"}}], None),
+        ]
+        proto_extra = [
+            ("isolated", [a, b], [["site__id"], ["A"], ["site__id"], ["B"]]),
+            ("schema_lit_rec_nested", [b], None),
+            ("schema_nested_rec_lit", [a], None),
+        ]
+        for kind in ("jsonl", "singer", "airbyte"):
+            cases = base_cases + ([] if kind == "jsonl" else proto_extra)
+            for task, records, expected in cases:
+                p = os.path.join(self.tmp, "xpath_%s_%s.jsonl" % (kind, task))
+                msgs = []
+                stream_names = ["x", "y"] if task == "isolated" else ["x"]
+                for sname in stream_names:
+                    if task == "schema_lit_rec_nested":
+                        props = {"site__id": {"type": "string"}}
+                    elif task == "schema_nested_rec_lit":
+                        props = {"site": {"type": "object", "properties": {"id": {"type": "string"}}}}
+                    else:
+                        props = {}
+                    schema = {"type": "object", "properties": props}
+                    if kind == "singer":
+                        msgs.append({"type": "SCHEMA", "stream": sname, "schema": schema})
+                    elif kind == "airbyte":
+                        msgs.append({"type": "CATALOG", "catalog": {"streams": [{"name": sname, "json_schema": schema}]}})
+                for idx, obj in enumerate(records):
+                    sname = "y" if task == "isolated" and idx else "x"
+                    if kind == "jsonl":
+                        msgs.append(obj)
+                    elif kind == "singer":
+                        msgs.append({"type": "RECORD", "stream": sname, "record": obj})
+                    else:
+                        msgs.append({"type": "RECORD", "record": {"stream": sname, "data": obj}})
+                write(p, "".join(json.dumps(m) + "\n" for m in msgs))
+                if expected is not None:
+                    streams = [readers.read_jsonl(p)] if kind == "jsonl" else getattr(readers, "read_" + kind)(p)
+                    got = []
+                    for s in streams:
+                        out_dir = os.path.join(self.tmp, "xpath_out_%s_%s_%s" % (kind, task, s.name))
+                        csv_p = send_out.write_csv(
+                            [send_out.Table(s.name, [(c["name"], c["type"]) for c in s.columns], s.rows)], out_dir
+                        )[0]
+                        with open(csv_p, newline="", encoding="utf-8") as f:
+                            got.extend(csv.reader(f))
+                    self.assertEqual(got, expected, (kind, task))
+                else:
+                    with self.assertRaises(ioc.IORefused) as ctx:
+                        if kind == "jsonl":
+                            readers.read_jsonl(p)
+                        else:
+                            getattr(readers, "read_" + kind)(p)
+                    self.assertIn("collides", str(ctx.exception), (kind, task))
+        # External Airbyte ?catalog= file also catches record-vs-catalog path collisions
+        ext_cat = write(os.path.join(self.tmp, "xpath_ext_cat.json"),
+                        json.dumps({"streams": [{"name": "x", "json_schema": {"properties": {"site__id": {"type": "string"}}}}]}))
+        ext_rec = write(os.path.join(self.tmp, "xpath_ext_rec.jsonl"),
+                        json.dumps({"type": "RECORD", "record": {"stream": "x", "data": b}}) + "\n")
+        with self.assertRaises(ioc.IORefused) as ctx:
+            readers.read_airbyte("%s?catalog=%s" % (ext_rec, ext_cat))
+        self.assertIn("collides", str(ctx.exception))
+
+    def test_singer_dumps_exact_preserves_literal_decimal_markers_and_rejects_invalid_json(self):
+        """dumps_exact serializes Decimals in place so literal placeholder strings survive as IDs,
+        column names, and stream names across Singer/JSONL/dlt_bridge, while rejecting non-finite
+        numbers and non-string object keys."""
+        m0, m1 = "__derpy_decimal_0__", "__derpy_decimal_1__"
+        amt = decimal.Decimal("123456789012345678.0123")
+        tax = decimal.Decimal("-0.07")
+        cases = [
+            ("ordinary", "sales", "id", "AB", 1),
+            ("no_decimal", "sales", "id", m0, 0),
+            ("literal_id", "sales", "id", m0, 1),
+            ("second_marker", "sales", "id", m1, 2),
+            ("unused_marker", "sales", "id", m1, 1),
+            ("embedded", "sales", "id", "x" + m0, 1),
+            ("column_name", "sales", m0, "AB", 1),
+            ("stream_name", m0, "id", "AB", 1),
+        ]
+        for task, stream, key, text, count in cases:
+            dec_fields = [("amount", amt), ("tax", tax)][:count]
+            row = {key: text, **dict(dec_fields)}
+            cols = [(key, "string")] + [(k, "decimal") for k, _ in dec_fields]
+            t = send_out.Table(stream, cols, [row])
+            expected_rows = [{k: str(v) for k, v in row.items()}]
+            # Singer round-trip + exact raw RECORD JSON check
+            sg_p = os.path.join(self.tmp, "sg_mark_%s.singer.jsonl" % task)
+            send_out.write_singer([t], sg_p)
+            with open(sg_p, encoding="utf-8") as f:
+                rec_msg = json.loads(f.read().splitlines()[1], parse_float=decimal.Decimal)
+            self.assertEqual(rec_msg["stream"], stream, task)
+            self.assertEqual(rec_msg["record"], row, task)
+            (s_sg,) = readers.read_singer(sg_p)
+            self.assertEqual(s_sg.rows, expected_rows, ("singer", task))
+            # JSONL control
+            jl_p = send_out.write_jsonl([t], os.path.join(self.tmp, "jl_mark_%s" % task))[0]
+            self.assertEqual(readers.read_jsonl(jl_p).rows, expected_rows, ("jsonl", task))
+        # Nested structures, tuples, dates, and escaped strings
+        nested = {
+            "marker": m0,
+            "nums": [amt, (tax, decimal.Decimal("0.00"))],
+            "escaped": 'a"b\\c\nd\u00e9',
+            "day": dt.date(2026, 12, 23),
+            "ts": dt.datetime(2026, 12, 23, 1, 2, 3),
+            "flag": True,
+            "empty": None,
+        }
+        parsed = json.loads(ioc.dumps_exact(nested), parse_float=decimal.Decimal)
+        self.assertEqual(parsed["marker"], m0)
+        self.assertEqual(parsed["nums"], [amt, [tax, decimal.Decimal("0.00")]])
+        self.assertEqual(parsed["escaped"], 'a"b\\c\nd\u00e9')
+        self.assertEqual(parsed["day"], "2026-12-23")
+        self.assertEqual(parsed["ts"], "2026-12-23T01:02:03")
+        self.assertIs(parsed["flag"], True)
+        self.assertIsNone(parsed["empty"])
+        # Non-finite Decimals and floats are rejected as invalid JSON numbers
+        for bad_num in (
+            decimal.Decimal("NaN"), decimal.Decimal("sNaN"),
+            decimal.Decimal("Infinity"), decimal.Decimal("-Infinity"),
+            float("nan"), float("inf"), float("-inf"),
+        ):
+            with self.assertRaises(ValueError, msg=repr(bad_num)):
+                ioc.dumps_exact({"amount": bad_num})
+        # Non-string object keys are rejected (top-level and nested)
+        for bad_obj in ({1: "a"}, {"nested": {1: "a"}}):
+            with self.assertRaises(TypeError, msg=repr(bad_obj)):
+                ioc.dumps_exact(bad_obj)
+        # dlt_bridge.landing shares dumps_exact: verify via mock dlt destination wrapper
+        import dlt_bridge
+        fake_dlt = type("FakeDlt", (), {"destination": staticmethod(lambda fn, **kw: (lambda: fn))})()
+        land_dir = os.path.join(self.tmp, "dlt_land_exact")
+        with mock.patch.dict(sys.modules, {"dlt": fake_dlt}):
+            sink = dlt_bridge.landing(land_dir)
+        tbl = {
+            "name": "invoices",
+            "columns": {
+                "id": {"data_type": "text", "primary_key": True},
+                "amount": {"data_type": "decimal"},
+                "issued": {"data_type": "date"},
+                "_dlt_load_id": {"data_type": "text"},
+            },
+        }
+        sink([{"id": m0, "amount": amt, "issued": dt.date(2026, 12, 23), "_dlt_load_id": "x"}], tbl)
+        (s_dlt,) = readers.read_singer(os.path.join(land_dir, "invoices.singer.jsonl"))
+        self.assertEqual(s_dlt.rows, [{"id": m0, "amount": str(amt), "issued": "2026-12-23"}])
+        with self.assertRaises(ValueError):
+            sink([{"id": "bad", "amount": decimal.Decimal("NaN"), "issued": dt.date(2026, 12, 23)}], tbl)
+        with self.assertRaises(TypeError):
+            sink([{"id": "bad", "amount": {1: "x"}}], tbl)
 
     def test_table_names_must_be_unique_and_plain(self):
         self.bring(self.csv_source())

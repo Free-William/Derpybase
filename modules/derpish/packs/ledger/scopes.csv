@@ -1,0 +1,2 @@
+scope,uses,says,source
+business/ledger,tables,"Signed postings ordered by unique sequence: running balances, overdraft detection, and closing balance.",B35 running balances and overdrafts

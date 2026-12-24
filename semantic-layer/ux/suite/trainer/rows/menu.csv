@@ -1,0 +1,11 @@
+menu,item,label,key,do,about
+Edit,undo,Undo,Ctrl+Z,undo,"One step back"
+Edit,redo,Redo,Ctrl+Y,redo,"One step forward"
+Edit,find,Find…,Ctrl+K,searchbox,"Search fields, values, views, datasets and actions"
+Help,coach,Ask the coach…,Ctrl+.,coach_open,"Say what you want. The coach does it with the same menus, tabs and drags you would, then lets you replay every step"
+Help,replay,Replay the last AI work,,coach_replay,"Rewind to before the coach started and watch each step again, at your pace"
+Help,teach,Teach me: your turn,,coach_teach,"The coach points at each control in turn and waits for you to do the step yourself"
+Help,code,Show the code (Derpish and rows),,coach_code,"The same steps written as Derpish sentences and the workbook rows they change, with a plain-text export"
+Help,style,Coach style,,coach_style,"A floating bubble, or a tab on the right edge"
+Help,replaystyle,Replay style,,coach_replaystyle,"A ghost cursor with a spotlight, or a quiet filmstrip"
+Help,keys,Every key…,?,keyshelp,"The keys, from rows"

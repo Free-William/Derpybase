@@ -4,3 +4,7 @@ max_sessions,200,"Oldest sandboxes go first past this, so a busy day can't fill 
 max_rows_per_stage,500,"Enough to try real work, small enough that nobody hosts data here."
 max_body_kb,256,"Requests bigger than this are refused before they're read."
 allowed_origins,,"Browser origins allowed to call (| between). Empty: requests that carry an Origin header are refused, which stops a web page from driving a local sandbox (DNS rebinding). AI apps call from their servers and send none."
+pilot_minutes,60,"A pilot code and its queue of steps go after this long with no call from either side."
+max_pilots,200,"Oldest pilots go first past this."
+max_steps_per_send,40,"Enough to build a dashboard view by view, small enough that a send stays watchable."
+max_batches,200,"Sends per pilot, so one code can't fill memory."

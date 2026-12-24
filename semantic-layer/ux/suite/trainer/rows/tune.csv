@@ -1,0 +1,9 @@
+key,value,why
+idle_ms,7000,"An open coach card left alone this long goes back to its button or tab, so the view keeps the room (Will 12-24: the chat disappears or docks when not being used)."
+ff_ms,70,"Fast-forward: how long each move takes when the coach works for you. Fast, but the moves still show."
+play_ms,620,"Replay: how long the ghost takes to reach each control."
+dwell_ms,380,"Replay: how long a caption stays after the move lands."
+practice_poll_ms,250,"Your turn: how often the coach checks whether you did the step."
+watch_ms,1500,"Piloted by an outside AI: how often the tab asks the sandbox for new steps."
+film_idle_ms,5000,"The filmstrip hides itself after this long without the pointer on it."
+keep_ledgers,10,"How many past runs the Steps tab keeps (this tab only)."

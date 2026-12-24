@@ -8,6 +8,7 @@ U6,spine,carry,any,run:python tools/data-in-code/survey.py --summary,
 U8,consult,begin|finish,build,,
 U9,consult,begin,build,,
 U10,consult,begin,data|write,,
+P67,consult,finish,ux,run:node semantic-layer/ux/suite/trainer/test_trainer.js,"Studio today; Enterprise once its HUD has verbs and moves rows"
 P01,spine,carry,any,,
 P02,consult,carry,decide,,"same rule as U2, worded for decisions"
 P03,consult,carry,decide,,

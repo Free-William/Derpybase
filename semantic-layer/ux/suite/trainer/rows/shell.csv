@@ -1,0 +1,11 @@
+menu,order,why
+File,1,"Every desktop tool people already know starts with File (Tableau, Power BI, Excel): open, save, export."
+Edit,2,"Undo, redo and find where people look for them first."
+View,3,"What is shown and how."
+Data,4,"Datasets and the rows behind the view."
+Look,5,"How the suite looks and moves."
+Panel,6,"The panel on the right."
+Mode,7,"Use the data or edit the suite itself."
+Gallery,8,"Demos live outside the tool."
+Reset,9,"The anchor: one press back to the plain look."
+Help,10,"Help is last everywhere, and the coach lives there as well as in its own floating button."

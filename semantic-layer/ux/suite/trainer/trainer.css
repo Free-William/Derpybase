@@ -1,0 +1,138 @@
+/* The coach (trainer.js). Two heavily varied ways it sits (bubble, edge) and two ways replays show (cinema, film):
+   rows/styles.csv. Uses the suite look's own variables, so Desk and Arcade both carry through. Reduced motion
+   (body[data-calm="1"]) turns every slide, bloom and glide off; state still shows by colour and outline. */
+.tr-coach{position:fixed;z-index:75;font:13px/1.4 var(--font);color:var(--ink)}
+.tr-coach button{font:inherit;color:inherit;cursor:pointer}
+.tr-card{position:fixed;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 48px rgba(0,0,0,.28),var(--glow);overflow:hidden;
+  transition:opacity calc(var(--ms) * 1.2) var(--ease),transform calc(var(--ms) * 1.2) var(--ease),visibility 0s linear calc(var(--ms) * 1.2)}
+.tr-coach.open .tr-card{transition-delay:0s}
+body.tr-running .tr-coach.open .tr-card,body.tr-practice .tr-coach.open .tr-card{opacity:0;visibility:hidden;transform:scale(.85) translateY(24px);pointer-events:none}
+body.tr-running .style-edge.open .tr-card,body.tr-practice .style-edge.open .tr-card{transform:translateX(105%)}
+body.tr-running .tr-coach.open .tr-orb{opacity:1;pointer-events:none;transform:none}
+body.tr-practice .tr-coach.open .tr-orb{opacity:1;transform:none}
+body.tr-moving .tr-coach{pointer-events:none}   /* while it works, it gets out of the way of the controls it is pressing */
+body.tr-moving .tr-ghost,body.tr-moving .tr-spot,body.tr-moving .tr-cap,body.tr-moving .tr-film{pointer-events:none}
+
+/* --- bubble: a round button that blooms into a floating card, rests back to the button --- */
+.style-bubble .tr-orb{position:fixed;right:16px;bottom:16px;width:52px;height:52px;border-radius:50%;border:0;background:var(--acc);color:var(--bg);box-shadow:var(--glow),0 6px 18px rgba(0,0,0,.25);
+  display:grid;place-items:center;font-size:22px;transition:transform var(--ms) var(--ease),right var(--ms) var(--ease),opacity var(--ms)}
+.style-bubble .tr-orb:hover{transform:scale(1.08)}
+.style-bubble .tr-orb:active{transform:scale(.94)}
+.style-bubble.open .tr-orb{opacity:0;pointer-events:none;transform:scale(.6)}
+.style-bubble .tr-card{right:12px;bottom:12px;width:min(340px,calc(100vw - 24px));height:min(430px,calc(100vh - 80px));border-radius:18px;
+  opacity:0;visibility:hidden;transform:scale(.3);transform-origin:100% 100%}
+.style-bubble.open .tr-card{opacity:1;visibility:visible;transform:none}
+.style-bubble.news .tr-orb::after{content:'';position:absolute;top:4px;right:4px;width:11px;height:11px;border-radius:50%;background:var(--acc2);border:2px solid var(--bg)}
+.style-bubble.rested .tr-orb{animation:tr-land .6s var(--ease)}
+@keyframes tr-land{0%{transform:scale(1.25)}100%{transform:none}}
+.style-bubble.busy .tr-orb .tr-orbglyph{animation:tr-spin 1.2s linear infinite;display:inline-block}
+@keyframes tr-spin{to{transform:rotate(360deg)}}
+.tr-coach.near-edge .tr-card{outline:3px dashed var(--acc);outline-offset:-6px}
+
+/* --- edge: a slim tab on the right edge, a drawer that slides over the view with a slight 3-D swing --- */
+.style-edge .tr-orb{position:fixed;right:0;top:42%;width:28px;padding:14px 0;border:1px solid var(--line);border-right:0;border-radius:10px 0 0 10px;background:var(--card);
+  box-shadow:-3px 0 12px rgba(0,0,0,.15);writing-mode:vertical-rl;letter-spacing:.12em;font-size:11.5px;text-transform:uppercase;color:var(--acc);transition:width var(--ms) var(--ease),opacity var(--ms)}
+.style-edge .tr-orb:hover{width:36px}
+.style-edge.news .tr-orb{border-left:3px solid var(--acc2)}
+.style-edge.busy .tr-orb{background:var(--acc);color:var(--bg)}
+.style-edge.open .tr-orb{opacity:0;pointer-events:none}
+.style-edge .tr-card{top:96px;right:0;bottom:12px;width:min(360px,92vw);border-radius:12px 0 0 12px;border-right:0;transform-origin:100% 50%;
+  transform:perspective(1400px) translateX(105%) rotateY(-24deg);opacity:0;visibility:hidden;background:color-mix(in srgb,var(--card) 97%,transparent);backdrop-filter:blur(var(--blur,8px))}
+.style-edge.open .tr-card{transform:none;opacity:1;visibility:visible}
+
+/* --- the card --- */
+.tr-head{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tr-grip{cursor:grab;color:var(--sub);touch-action:none;padding:0 2px;user-select:none}
+.style-edge .tr-grip{display:none}
+.tr-title{font-weight:700}
+.tr-status{font-size:11px;color:var(--acc);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-coach.piloted .tr-status{color:var(--acc2)}
+.tr-tabs{display:flex;gap:2px;background:color-mix(in srgb,var(--line) 50%,transparent);border-radius:99px;padding:2px}
+.tr-tabs button,.tr-gear,.tr-min{border:0;background:none;padding:3px 9px;border-radius:99px;font-size:12px}
+.tr-tabs button[aria-selected=true]{background:var(--acc);color:var(--bg)}
+.tr-gear:hover,.tr-min:hover{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.tr-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.tr-pane{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;padding:10px}
+.tr-pane[hidden]{display:none}
+.tr-log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:7px;padding-bottom:6px}
+.tr-msg{max-width:88%;padding:7px 10px;border-radius:12px;background:color-mix(in srgb,var(--line) 45%,transparent);animation:tr-pop calc(var(--ms) * 1.2) var(--ease)}
+.tr-msg.you{align-self:flex-end;background:var(--acc);color:var(--bg);border-bottom-right-radius:4px}
+.tr-msg.coach{border-bottom-left-radius:4px}
+.tr-msg.pilot{border:1px solid var(--acc2);border-bottom-left-radius:4px}
+.tr-msg .tr-chipb{margin:6px 4px 0 0}
+@keyframes tr-pop{from{opacity:0;transform:translateY(6px)}}
+.tr-sug{display:flex;flex-wrap:wrap;gap:5px;padding:6px 0}
+.tr-chipb{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:3px 10px;font-size:12px}
+.tr-chipb:hover{border-color:var(--acc);box-shadow:var(--glow)}
+.tr-chipb:active{transform:translateY(1px)}
+.tr-form{display:flex;gap:6px}
+.tr-form input{flex:1;border:1px solid var(--line);border-radius:99px;padding:8px 12px;background:var(--bg);color:var(--ink);font:inherit}
+.tr-form button{border:0;border-radius:50%;width:36px;background:var(--acc);color:var(--bg)}
+.tr-note{color:var(--sub);font-size:12px;margin:6px 0}
+.tr-ask{font-size:12px;color:var(--sub);margin:6px 0}
+.tr-transport{display:flex;gap:4px;flex-wrap:wrap}
+.tr-transport button{border:1px solid var(--line);background:var(--card);border-radius:8px;min-width:34px;height:30px}
+.tr-transport button:hover{border-color:var(--acc)}
+.tr-steps{list-style:none;margin:8px 0;padding:0;counter-reset:s;display:flex;flex-direction:column;gap:4px}
+.tr-steps li{counter-increment:s;position:relative;padding-left:28px}
+.tr-steps li::before{content:counter(s);position:absolute;left:0;top:6px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:var(--line);color:var(--ink)}
+.tr-steps li.ok::before{background:var(--acc);color:var(--bg)}
+.tr-steps li.held::before{content:'!';background:#c2410c;color:#fff}
+.tr-steps li.cur button{border-color:var(--acc);box-shadow:var(--glow)}
+.tr-steps button{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 8px}
+.tr-steps small{display:block;color:var(--sub)}
+.tr-past{margin-top:6px;font-size:12px}
+.tr-past .tr-chipb{display:block;margin:4px 0}
+.tr-derpish{white-space:pre-wrap;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;background:color-mix(in srgb,var(--line) 30%,transparent);border-radius:8px;padding:8px;margin:4px 0 8px;max-height:44%;overflow:auto}
+.tr-sub{font-size:12px}
+.tr-rows{min-height:110px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--bg);color:var(--ink);resize:vertical}
+.tr-codebar{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.tr-set{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:6px 10px}
+.tr-set legend{font-weight:700;font-size:12px;padding:0 4px}
+.tr-set label{display:grid;grid-template-columns:auto 1fr;gap:0 8px;margin:6px 0;cursor:pointer}
+.tr-set small{grid-column:2;color:var(--sub)}
+.tr-url{width:100%;box-sizing:border-box;margin:4px 0;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--bg);color:var(--ink)}
+
+/* --- cinema: the ghost cursor, spotlight and caption --- */
+.tr-ghost{position:fixed;left:-4px;top:-3px;z-index:90;color:var(--acc);pointer-events:none;opacity:0;transition-property:transform,opacity;transition-timing-function:cubic-bezier(.3,.7,.2,1);filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+.tr-ghost.on{opacity:1}
+.tr-ghost.press svg{transform:scale(.8);transition:transform .08s}
+.tr-ghost.press::after{content:'';position:absolute;left:-12px;top:-12px;width:28px;height:28px;border-radius:50%;border:2px solid var(--acc);animation:tr-ring .4s ease-out forwards}
+@keyframes tr-ring{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+.tr-spot{position:fixed;left:0;top:0;z-index:88;border-radius:10px;pointer-events:none;opacity:0;box-shadow:0 0 0 3px var(--acc),0 0 0 9999px rgba(0,0,0,.14);transition-property:transform,width,height,opacity;transition-timing-function:var(--ease)}
+.tr-spot.on{opacity:1}
+.tr-cap{position:fixed;left:0;top:0;z-index:91;max-width:290px;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font:12.5px/1.35 var(--font);pointer-events:none;opacity:0;transition:opacity calc(var(--ms) * .8)}
+.tr-cap.on{opacity:1}
+
+/* --- film: a quiet strip of steps along the bottom of the view; the control pulses in place --- */
+.tr-film{position:fixed;left:18px;right:calc(var(--panel) + 90px);bottom:8px;z-index:74;display:flex;align-items:center;gap:5px;padding:6px;border-radius:12px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);
+  box-shadow:0 6px 20px rgba(0,0,0,.18);overflow-x:auto;transform:translateY(calc(100% - 8px));opacity:.6;transition:transform var(--ms) var(--ease),opacity var(--ms)}
+.tr-film.on,.tr-film:hover,.tr-film:focus-within{transform:none;opacity:1}
+.tr-frame{flex:0 0 auto;display:flex;gap:6px;align-items:center;max-width:220px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 8px;font-size:11.5px;color:var(--ink)}
+.tr-frame i{font-style:normal;width:18px;height:18px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:10.5px}
+.tr-frame.ok i{background:var(--acc);color:var(--bg)}
+.tr-frame.held i{background:#c2410c;color:#fff}
+.tr-frame.cur{border-color:var(--acc);box-shadow:var(--glow)}
+.tr-frame span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-fbtn{flex:0 0 auto;border:0;background:var(--acc);color:var(--bg);border-radius:8px;min-width:30px;height:28px}
+.tr-fcap{flex:1 0 160px;font-size:12px;color:var(--sub);padding-left:6px}
+.tr-hit{outline:3px solid var(--acc) !important;outline-offset:2px;animation:tr-pulse 1s ease-in-out infinite}
+@keyframes tr-pulse{50%{outline-color:transparent}}
+
+/* reduced motion: nothing slides, blooms, spins or glides; outlines and colour still mark state */
+body[data-calm="1"] .tr-card,body[data-calm="1"] .tr-orb,body[data-calm="1"] .tr-film,body[data-calm="1"] .tr-ghost,body[data-calm="1"] .tr-spot,body[data-calm="1"] .tr-msg{transition:none !important;animation:none !important}
+body[data-calm="1"] .style-edge .tr-card{transform:translateX(105%)}
+body[data-calm="1"] .style-edge.open .tr-card,body[data-calm="1"] .style-bubble.open .tr-card{transform:none}
+body[data-calm="1"] .tr-hit{animation:none}
+@media (prefers-reduced-motion:reduce){.tr-card,.tr-orb,.tr-film,.tr-ghost,.tr-spot,.tr-msg,.tr-hit{transition:none !important;animation:none !important}}
+
+body #pane-fields{padding-bottom:76px}   /* room under the last field for the coach's button */
+.tr-sug.tucked{display:none}
+.tr-ideas{align-self:flex-start;border:0;background:none;color:var(--acc);font-size:12px;padding:2px 0}
+.tr-door{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px}
+.tr-door>small{color:var(--sub)}
+.tr-door .tr-chipb{align-self:flex-start}
+.tr-door .tr-rows{min-height:60px}
+.tr-code{font:12px ui-monospace,Menlo,Consolas,monospace;background:color-mix(in srgb,var(--line) 35%,transparent);padding:4px 6px;border-radius:6px;word-break:break-all}
+.tr-warn{color:#c2410c}
+.tr-tabs button{padding:3px 7px}

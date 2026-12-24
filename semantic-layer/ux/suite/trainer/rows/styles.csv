@@ -1,0 +1,5 @@
+part,style,label,about,default
+coach,bubble,Floating bubble,"A round button at the bottom right blooms into a small card you can drag anywhere; it shrinks back to the button when you leave it alone.",1
+coach,edge,Edge tab,"A slim tab on the right edge slides out as a drawer over the view and slides back when you leave it alone; nothing floats.",0
+replay,cinema,Ghost cursor,"A second pointer glides to each control with a spotlight and a caption, like a game tutorial.",1
+replay,film,Filmstrip,"A quiet strip of numbered steps along the bottom; the control for the current step pulses, nothing moves across the screen.",0

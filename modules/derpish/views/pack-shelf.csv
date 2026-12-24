@@ -92,6 +92,7 @@ end field,healthcare,1,healthcare/gearwell/roster,setting
 ended mark,healthcare,1,healthcare/gearwell/roster,setting
 ever overdrawn,ledger,1,business/ledger,verb
 everyone free,booking,1,calendar/booking,verb
+exact sample,bi,3,business/reporting,verb
 extends left,booking,1,calendar/booking,verb
 extends right,booking,1,calendar/booking,verb
 face danger,ironsworn,1,games/ironsworn,verb
@@ -270,8 +271,10 @@ roster,healthcare,1,healthcare/gearwell,term
 running balances,ledger,1,business/ledger,verb
 safe places,willows,1,games/river bank,setting
 safe to give,food-safety,1,business/food pantry/food safety,verb
+sample middle,bi,3,business/reporting,verb
 sample size,bi,3,business/reporting,verb
 sample total,bi,3,business/reporting,verb
+sample value,bi,3,business/reporting,verb
 scan day,library-circulation,1,business/library circulation,verb
 scan due,library-circulation,1,business/library circulation,verb
 scan is back,library-circulation,1,business/library circulation,verb
@@ -287,6 +290,7 @@ service span,service-hours,1,business/service hours,setting
 service status,service-hours,1,business/service hours,verb
 service verdict,service-hours,1,business/service hours,verb
 site approximate means,bi,3,business/reporting,verb
+site medians,bi,3,business/reporting,verb
 site name,bi,3,business/reporting,verb
 site pooled means,bi,3,business/reporting,verb
 sixes for critical,tabletop,1,games/tabletop/rules,setting
@@ -318,6 +322,7 @@ tier,population-health,1,healthcare/population health,term
 tier field,population-health,1,healthcare/population health,setting
 to field,healthcare,1,healthcare/gearwell/stays,setting
 valid bar hits,electronic-music,1,music/electronic,verb
+valid sample,bi,3,business/reporting,verb
 venue,booking,1,calendar/booking,verb
 visitor,booking,1,calendar/booking,verb
 vow,ironsworn,1,games/ironsworn,term

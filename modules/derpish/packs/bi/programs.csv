@@ -32,3 +32,8 @@ checked people in both,business/reporting,lines,answer,the checked people in bot
 checked people only before,business/reporting,lines,answer,the checked people only before in {1},Count distinct valid people only in before; hold absent or nontext fields.,B35 sparse retention
 checked people only now,business/reporting,lines,answer,the checked people only now in {1},Count distinct valid people only in now; hold absent or nontext fields.,B35 sparse retention
 checked retention by subtraction,business/reporting,lines,answer,the checked retention by subtraction of {1},Count returning people as before less lost; hold absent or nontext fields.,B35 sparse retention
+sample value,business/reporting,row,answer,the sample value of {1},Read the value of one sample row.,B35 site median
+valid sample,business/reporting,row,answer,whether {1} has a whole number value,Check for a whole number sample value.,B35 site median
+exact sample,business/reporting,row,answer,the exact sample of {1},Read a whole number sample as an exact fraction.,B35 site median
+sample middle,business/reporting,pile,answer,the sample middle of {1},Find the exact middle of the whole number values in one pile.,B35 site median
+site medians,business/reporting,rows,answer,the site medians of {1},Find the exact middle of the whole number values for each site.,B35 site median

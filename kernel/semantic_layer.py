@@ -2239,6 +2239,8 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         atoms.append(("%s %s %s" % (attr, op, toks[pos["i"] - 1]), sql))
         return sql
 
+    paths = {}
+
     def via(tok, arg):
         parts = [x.strip() for x in arg.split("/") if x.strip()]
         final = want = None
@@ -2276,14 +2278,21 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         if graph:
             served.add("graph")
         edge_src = "g_edges" if graph else "(SELECT entity AS src, attr, value AS dst FROM %s WHERE value IS NOT NULL)" % tall
-        for back, a, frm, to in reversed(hops):   # walk back from the target to this kind's keys
-            if back:   # to.a names a frm entity
-                target = "SELECT DISTINCT dst AS entity FROM %s WHERE attr = %s AND src LIKE %s%s" % (
-                    edge_src, param(a), param(to + ":%"), " AND src IN (%s)" % target if target else "")
-            else:      # frm.a names a to entity
-                target = "SELECT DISTINCT src AS entity FROM %s WHERE attr = %s AND src LIKE %s%s" % (
-                    edge_src, param(a), param(frm + ":%"), " AND dst IN (%s)" % target if target else "")
-        sql = "SELECT * FROM (%s) INTERSECT %s" % (target, every)
+        def roots(prefix, target=None):
+            # Every prefix projects to the original subject grain, even on reverse edges.
+            for back, a, frm, to in reversed(prefix):   # walk back from the target to this kind's keys
+                if back:   # to.a names a frm entity
+                    target = "SELECT DISTINCT dst AS entity FROM %s WHERE attr = %s AND src LIKE %s%s" % (
+                        edge_src, param(a), param(to + ":%"), " AND src IN (%s)" % target if target else "")
+                else:      # frm.a names a to entity
+                    target = "SELECT DISTINCT src AS entity FROM %s WHERE attr = %s AND src LIKE %s%s" % (
+                        edge_src, param(a), param(frm + ":%"), " AND dst IN (%s)" % target if target else "")
+            return "SELECT * FROM (%s) INTERSECT %s" % (target, every)
+        sql = roots(hops, target)
+        steps = [(part, roots(hops[:i])) for i, part in enumerate(parts, 1)]
+        if final:
+            steps.append(("%s %s %s" % (final, op, want), sql))
+        paths[len(atoms)] = steps
         atoms.append((tok, sql))
         return sql
 
@@ -2413,6 +2422,15 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         n = conn.execute("SELECT COUNT(*) FROM %s" % table).fetchone()[0]
         total = conn.execute("SELECT COUNT(*) FROM (%s)" % every, args).fetchone()[0]
         counts = [{"atom": a, "count": conn.execute("SELECT COUNT(*) FROM (%s)" % q, args).fetchone()[0]} for a, q in exec_atoms]
+        # Only after the entire expression has cleared the audience check.
+        for index_in_atoms, steps in paths.items():
+            receipt = counts[index_in_atoms]["hops"] = []
+            before = total
+            for i, (rule, query) in enumerate(steps):
+                after = (counts[index_in_atoms]["count"] if i == len(steps) - 1 else
+                         conn.execute("SELECT COUNT(*) FROM (%s)" % query, args).fetchone()[0])
+                receipt.append({"rule": rule, "in": before, "out": after, "dropped": before - after})
+                before = after
         sample = [r[0] for r in conn.execute("SELECT entity FROM %s ORDER BY entity LIMIT 10" % table)]
     finally:
         for ftbl in flag_tables.values():

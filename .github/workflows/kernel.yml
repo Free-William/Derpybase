@@ -40,5 +40,8 @@ jobs:
       - name: BI round trip and flex
         working-directory: kernel
         run: python test_bi_roundtrip.py && python test_bi_flex.py
+      - name: Round F path receipts against the tall store
+        working-directory: kernel
+        run: python -m unittest test_path_receipt
       - name: Project rows (briefs, leak check)
         run: python project/test_project.py && python project/build_project.py --check

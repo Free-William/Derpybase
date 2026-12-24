@@ -349,21 +349,43 @@ def last_n_of(xs, n):
     return list(xs)[-n:] if n > 0 else []
 
 
+def _round_mode():
+    with open(os.path.join(HERE, "rows", "rounding.csv"), newline="", encoding="utf-8") as f:
+        row, = csv.DictReader(f)
+    if row != {"mode": "half away from zero"}:
+        raise ValueError("unknown rounding policy")
+    return row["mode"]
+
+
+ROUND_MODE = _round_mode()
+
+
+def _round_units(k, way):
+    """Compare the exact remainder to half a unit, even beyond Decimal context precision."""
+    if way == "down":
+        return k.numerator // k.denominator
+    if way == "up":
+        return -((-k.numerator) // k.denominator)
+    if way != "nearest" or ROUND_MODE != "half away from zero":
+        raise ValueError("unknown rounding policy")
+    units, rest = divmod(abs(k.numerator), k.denominator)
+    units += 2 * rest >= k.denominator
+    return -units if k < 0 else units
+
+
+def _round_ratio(x):
+    if isinstance(x, decimal.Decimal) and abs(x.as_tuple().exponent) > decimal.getcontext().Emax:
+        raise ValueError("decimal outside numeric range")
+    return fractions.Fraction(str(x) if isinstance(x, float) else x)
+
+
+def _scaled_decimal(units, places):
+    sign, digits, _ = decimal.Decimal(units).as_tuple()
+    return decimal.Decimal((sign, digits, -places))
+
+
 def rounded_to(x, places):
-    """x rounded to so many places, halves away from zero as people round by hand (G10), not banker's rounding."""
-    places = _count(places, "rounded to places")
-    if isinstance(places, Held):
-        return places
-    try:
-        if not isinstance(x, fractions.Fraction) and not decimal.Decimal(str(x)).is_finite():
-            return Held("rounding needs a finite value", "cannot judge")
-        if abs(places) > decimal.getcontext().Emax:
-            return Held("places outside decimal range", "cannot judge")
-        q = decimal.Decimal(1).scaleb(-places)
-        return type(x)(decimal.Decimal(str(x)).quantize(q, rounding=decimal.ROUND_HALF_UP)) if not isinstance(x, fractions.Fraction) \
-            else fractions.Fraction(decimal.Decimal(x.numerator) / decimal.Decimal(x.denominator)).limit_denominator(10 ** places)
-    except (ArithmeticError, ValueError):
-        return Held("rounding outside numeric range", "cannot judge")
+    return rounded_dir(x, places, "nearest")
 
 
 def next_after(xs, x):
@@ -431,7 +453,7 @@ def came_in_time(wait, days):
 
 def rounded_dir(x, places, way):
     """x rounded down (toward the smaller number) or up, to so many places (R20: how many full strips; boxes needed)."""
-    places = _count(places, "rounded %s to places" % way)
+    places = _count(places, "rounded to places" if way == "nearest" else "rounded %s to places" % way)
     if isinstance(places, Held):
         return places
     try:
@@ -439,10 +461,15 @@ def rounded_dir(x, places, way):
             return Held("rounding needs a finite value", "cannot judge")
         if abs(places) > decimal.getcontext().Emax:
             return Held("places outside decimal range", "cannot judge")
-        q = decimal.Decimal(1).scaleb(-places)
-        out = decimal.Decimal(str(x)).quantize(q, rounding=decimal.ROUND_FLOOR if way == "down" else decimal.ROUND_CEILING)
-        return int(out) if places <= 0 else type(x)(out) if isinstance(x, float) else float(out)
-    except (ArithmeticError, ValueError):
+        scale = fractions.Fraction(10) ** places
+        units = _round_units(_round_ratio(x) * scale, way)
+        if isinstance(x, decimal.Decimal):
+            return _scaled_decimal(units, places)
+        out = units / scale
+        if isinstance(x, fractions.Fraction):
+            return out
+        return int(out) if isinstance(x, int) or (places <= 0 and way != "nearest") else float(out)
+    except (ArithmeticError, TypeError, ValueError):
         return Held("rounding outside numeric range", "cannot judge")
 
 
@@ -458,14 +485,16 @@ def multiple(x, n, way):
             return Held("rounding needs a numeric step", "cannot judge")
         if nonpositive:
             return Held("no step of %s to round to" % n, "cannot judge")
-        k = fractions.Fraction(str(x)) / fractions.Fraction(str(n))
-        if way == "nearest":  # R32: nearest five minutes, nearest quarter; a half goes away from zero, as people round by hand
-            whole = int((decimal.Decimal(k.numerator) / decimal.Decimal(k.denominator)).quantize(1, rounding=decimal.ROUND_HALF_UP))
-        else:
-            whole = -((-k.numerator) // k.denominator) if way == "up" else k.numerator // k.denominator
-        out = whole * fractions.Fraction(str(n))
+        step = _round_ratio(n)
+        whole = _round_units(_round_ratio(x) / step, way)
+        out = whole * step
+        if isinstance(n, fractions.Fraction) or isinstance(x, fractions.Fraction):
+            return out
+        if isinstance(n, decimal.Decimal) or isinstance(x, decimal.Decimal):
+            places = max(0, -decimal.Decimal(str(n)).as_tuple().exponent)
+            return _scaled_decimal(int(out * 10**places), places)
         return int(out) if out.denominator == 1 else float(out)
-    except (ArithmeticError, ValueError):
+    except (ArithmeticError, TypeError, ValueError):
         return Held("rounding outside numeric range", "cannot judge")
 
 

@@ -21,4 +21,4 @@ In a plain chat I am fluent and fast, and I drift toward optimism. I round "the 
 **What still doesn't work well for me.**
 - I write more than readers need, and the house style keeps having to cut me down.
 - I am slow to notice when a hand-kept number has drifted. Cold readers found five conflicting kernel counts across the docs before I did.
-- The subagents I start to read the repository "blind" can see some of my session's context. One said so on 24 December. So my cold reads are useful, but they are not as clean as a reader from another family.
+- The fresh subagents I start as independent reviewers can see some of my session's context. One said so on 24 December. So their reviews are useful, but they are not as independent as a reviewer from another family.

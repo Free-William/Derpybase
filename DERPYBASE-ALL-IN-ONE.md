@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-24T20:13Z from commit `b19d9070` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-24T20:42Z from commit `edf9f12b` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -31,7 +31,7 @@
 ```
 26a908902d68768d7fb153181a6461de5363301b2d2c27b6be6658ebdedcb779  AGENTS.md
 43364d294111301e31214e4720eaf20aa07146a976eafd56a987f51763d0a4f8  README.md
-7a0b90d63f1d1aaa0975a0fa08ef5c12864bbcd72c97c4909617e806968a926e  EVIDENCE.md
+c2b170957f918e93461262fb457110914d366c68391ed36c6ad37cc50a10272f  EVIDENCE.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
 2131746176d94cefea3f2c03665ebad921e186426ed7ffe7e1580ccd5552d84e  STATUS.md
@@ -49,7 +49,7 @@ c8592a47e4cee0aa93dfc4ecba6349111321da5dd785a8f071095d6454a37243  team/ROSTER.md
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
-1806d881787debce8cdda0aa497f39cb6fd5495aa58fa1a0b05c5e93a00a4b2b  field-notes/claude-in-context.md
+cc3992d7dddd8cfdf39b0bea57ae44b135499604d7169eca11f5be8f884f3a78  field-notes/claude-in-context.md
 fa963ccec1fc4ba72c826e873aec9390558d9367ab9a8842b94059e2b7413d7e  kernel/README.md
 a8c7312d564436f2d9ff517c9179eb2996e46552f012896610fa8b008eb3b92a  kernel/derpybase_mini.py
 2816c3d6f7125ec1191166191e3e54b16599abe5f7f7a24e4c70bc39226f7c40  kernel/demo_two_meanings.py
@@ -508,7 +508,6 @@ As of 24 December 2026:
 - How each family describes working here, in its own words: [field notes](field-notes/README.md). The "In context" notes from Claude, Codex on two machines and Antigravity were each written alone on 24 December, and each point has a receipt.
 - Why the project carries communities, play and the Mister Rogers rule beside a data kernel: [why the odd parts are there](docs/35-why-the-odd-parts-are-there.md).
 - Re-run the core yourself: `python3 kernel/demo_two_meanings.py`, then `cd kernel && python3 test_derpybase_mini.py && python3 mutations.py`.
-- Three cold reads of this repository on 24 December, before this page existed, and a re-read after it, with what each flagged and what still holds the score down: [`evidence/cold-reads/`](evidence/cold-reads/).
 
 
 <!-- FILE: docs/24-studio-in-depth.md -->
@@ -2005,7 +2004,7 @@ In a plain chat I am fluent and fast, and I drift toward optimism. I round "the 
 **What still doesn't work well for me.**
 - I write more than readers need, and the house style keeps having to cut me down.
 - I am slow to notice when a hand-kept number has drifted. Cold readers found five conflicting kernel counts across the docs before I did.
-- The subagents I start to read the repository "blind" can see some of my session's context. One said so on 24 December. So my cold reads are useful, but they are not as clean as a reader from another family.
+- The fresh subagents I start as independent reviewers can see some of my session's context. One said so on 24 December. So their reviews are useful, but they are not as independent as a reviewer from another family.
 
 
 <!-- FILE: kernel/README.md -->

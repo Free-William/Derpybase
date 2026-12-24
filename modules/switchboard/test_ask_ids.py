@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -53,6 +54,30 @@ class AskIdsTests(unittest.TestCase):
         journal.move(*self.key, "claim", attempt=2)
         self.assertIsNone(journal.move(*self.key, "finish", attempt=1, result_ref="old"))
         self.assertEqual(journal.move(*self.key, "finish", attempt=2, result_ref="new")["state"], "done")
+
+    def test_cli_readiness_events_require_the_current_attempt(self):
+        def cli(event, *args):
+            return subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("ask_ids.py")), str(self.path),
+                 event, *self.key, *args],
+                capture_output=True, text=True, check=False,
+            ).returncode
+
+        self.assertEqual(cli("ready", "0"), 0)
+        self.journal.move(*self.key, "claim", attempt=1)
+        self.journal.move(*self.key, "fail", attempt=1, result_ref="failed worker")
+        self.assertEqual(cli("retry", "1"), 0)
+
+        for args in ((), ("1",)):
+            self.assertEqual(cli("ready", *args), 2)
+        self.assertEqual(self.journal.history()[-1][2:4], (2, "awaiting-source"))
+
+        self.assertEqual(cli("ready", "2"), 0)
+        for args in ((), ("1",)):
+            self.assertEqual(cli("wait", *args), 2)
+        self.assertEqual(self.journal.history()[-1][2:4], (2, "staged"))
+        self.assertEqual(cli("wait", "2"), 0)
+        self.assertEqual(self.journal.history()[-1][2:4], (2, "awaiting-source"))
 
     def test_interrupted_claim_stays_visible_until_receipt(self):
         self.journal.move(*self.key, "ready")

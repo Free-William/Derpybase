@@ -82,9 +82,8 @@ def main():
         command = commands.add_parser(event)
         command.add_argument("ask_id")
         command.add_argument("recipient")
-        if event in ("finish", "fail", "retry", "run"):
-            command.add_argument("attempt", type=int)
-        if event in ("finish", "fail", "retry", "run"):
+        command.add_argument("attempt", type=int, help="current attempt, or 0 before the first event")
+        if event in ("finish", "fail", "run"):
             command.add_argument("result_ref")
         if event == "run":
             command.add_argument("worker", nargs=argparse.REMAINDER)
@@ -99,7 +98,7 @@ def main():
         row = journal.run(args.ask_id, args.recipient, args.attempt, args.worker, args.result_ref)
     else:
         row = journal.move(args.ask_id, args.recipient, args.event,
-                           attempt=getattr(args, "attempt", None),
+                           attempt=args.attempt,
                            result_ref=getattr(args, "result_ref", ""))
     if row is None:
         print("No transition. See history for the current attempt.", file=sys.stderr)

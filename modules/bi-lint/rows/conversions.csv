@@ -1,0 +1,18 @@
+token,why
+rate,Exchange or unit rate conversion per row
+fx,Foreign-exchange conversion per row
+factor,Scaling factor per row
+conversion,Unit conversion factor
+multiplier,Per-row multiplier
+scale,Per-row scale factor
+per_,Per-unit conversion divisor
+_per\b,Suffix per-unit conversion divisor
+units,Unit-of-measure conversion
+days_in,Calendar-days normalization divisor
+hours_in,Calendar-hours normalization divisor
+weight,Weighting conversion factor
+exchange,Exchange-rate divisor
+currency,Currency conversion divisor
+uom,Unit-of-measure divisor
+divisor,Explicit conversion divisor
+denominator_const,Explicit constant denominator

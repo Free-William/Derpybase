@@ -103,6 +103,66 @@ class Lint(unittest.TestCase):
             f.write(tw.workbook(clean))
         self.assertEqual(lint.main([p, "--out", os.path.join(self.tmp, "clean")]), 0)
 
+    def test_rules_and_conversions_loaded_from_csv_rows(self):
+        self.assertTrue(os.path.exists(os.path.join(lint.ROWS_DIR, "rules.csv")))
+        self.assertTrue(os.path.exists(os.path.join(lint.ROWS_DIR, "conversions.csv")))
+        self.assertTrue(os.path.exists(os.path.join(lint.ROWS_DIR, "pbi_patterns.csv")))
+        self.assertEqual([r["id"] for r in lint.load_rules()], ["L1", "L2", "L3", "L4"])
+
+    def test_powerbi_tmdl_and_visual_json_use_same_rules(self):
+        pbi_dir = tempfile.mkdtemp(prefix="pbi-lint-")
+        with open(os.path.join(pbi_dir, "claims.tmdl"), "w", encoding="utf-8") as fh:
+            fh.write("\n".join([
+                "table Claims",
+                "  measure 'Bad Ratio' = SUMX(Claims, [paid_amt] / [claim_count])",
+                "  measure 'Avg Ratio' = AVERAGEX(Claims, DIVIDE([paid_amt], [claim_count]))",
+                "  measure 'Good Ratio' = DIVIDE(SUM(Claims[paid_amt]), SUM(Claims[claim_count]))",
+                "  measure 'Good FX' = SUMX(Claims, [paid_amt] / [fx_rate])",
+                "  measure 'Zero Fill' = COALESCE(SUM(Claims[paid_amt]), 0)",
+                "  measure 'Blank Clean' = SUM(Claims[paid_amt])",
+            ]))
+        with open(os.path.join(pbi_dir, "report.json"), "w", encoding="utf-8") as fh:
+            json.dump({"visuals": [
+                {"name": "Truncated Bars", "visualType": "clusteredBarChart", "valueAxis": {"field": "Paid", "start": 5000}},
+                {"name": "Log Bars", "visualType": "clusteredColumnChart", "valueAxis": {"field": "Paid", "axisScale": "Log"}},
+                {"name": "Clean Bars", "visualType": "clusteredBarChart", "valueAxis": {"field": "Paid", "start": 0}},
+                {"name": "Line Truncated OK", "visualType": "lineChart", "valueAxis": {"field": "Paid", "start": 5000}},
+            ]}, fh)
+        res = lint.lint(pbi_dir)
+        by_field = {(f["rule"], f["sheet"], f["field"]): f["severity"] for f in res["findings"]}
+        self.assertEqual(by_field.get(("L1", "claims.tmdl", "Bad Ratio")), "misleading")
+        self.assertEqual(by_field.get(("L1", "claims.tmdl", "Avg Ratio")), "check")
+        self.assertEqual(by_field.get(("L4", "claims.tmdl", "Zero Fill")), "check")
+        self.assertEqual(by_field.get(("L3", "Truncated Bars", "Paid")), "misleading")
+        self.assertEqual(by_field.get(("L3", "Log Bars", "Paid")), "misleading")
+        # Known-bad twins must NOT be flagged
+        fields_flagged = {f["field"] for f in res["findings"]}
+        sheets_flagged = {f["sheet"] for f in res["findings"]}
+        self.assertNotIn("Good Ratio", fields_flagged)
+        self.assertNotIn("Good FX", fields_flagged)
+        self.assertNotIn("Blank Clean", fields_flagged)
+        self.assertNotIn("Clean Bars", sheets_flagged)
+        self.assertNotIn("Line Truncated OK", sheets_flagged)
+
+    def test_waivers_active_and_expired(self):
+        wpath = os.path.join(self.tmp, "waivers.csv")
+        with open(wpath, "w", encoding="utf-8") as fh:
+            fh.write("rule,workbook,sheet,field,owner,reason,expires_on\n")
+            fh.write("L3,team.twb,*,Paid,will,Approved executive zoom,2026-12-31\n")
+            fh.write("L1,team.twb,Paid per claim by payer,*,pat,Temporary legacy report,2026-06-01\n")
+        waivers = lint.load_waivers(wpath)
+        res = lint.lint(self.twb, waivers=waivers, today="2026-12-15")
+        # Active L3 waiver suppresses L3 findings into res["waived"]
+        self.assertFalse(any(f["rule"] == "L3" for f in res["findings"]))
+        self.assertTrue(any(f["rule"] == "L3" and f["waiver"]["owner"] == "will" for f in res.get("waived", [])))
+        # Expired L1 waiver does NOT suppress the finding and marks waiver_expired
+        l1_hits = [f for f in res["findings"] if f["rule"] == "L1" and f["sheet"] == "Paid per claim by payer"]
+        self.assertEqual(len(l1_hits), 1)
+        self.assertEqual(l1_hits[0]["waiver_expired"]["expires_on"], "2026-06-01")
+        md = lint.lint_md([res])
+        self.assertIn("### Waived findings", md)
+        self.assertIn("EXPIRED WAIVER 2026-06-01", md)
+
     @unittest.skipUnless(os.environ.get("DERPY_TWB_XSD"), "set DERPY_TWB_XSD to check sheets against Tableau's schema")
     def test_fixture_sheets_match_tableaus_schema(self):
         chk = os.path.join(HERE, "..", "..", "tools", "bi-check", "twb_xsd_check.py")

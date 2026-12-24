@@ -1,0 +1,4 @@
+rule_id,kind,pattern,why
+L1,dax_iter_ratio,"\b(SUMX|AVERAGEX)\s*\([^,]+,\s*((?:[^()]|\([^()]*\))*(?:/|\bDIVIDE\s*\([^()]*\))(?:[^()]|\([^()]*\))*)\)",Iterator summing or averaging a row-level division in DAX
+L4,dax_zero_fill,"\bCOALESCE\s*\([^()]*(?:\([^()]*\)[^()]*)*,\s*0(?:\.0+)?\s*\)|\bIF\s*\(\s*ISBLANK\s*\([^()]+\)\s*,\s*0(?:\.0+)?\s*,|\bIF\s*\([^()]*=\s*BLANK\s*\(\s*\)\s*,\s*0(?:\.0+)?\s*,",DAX replaces BLANK() with literal zero
+L3,pbi_bar_visual,"barChart|clusteredBarChart|clusteredColumnChart|stackedBarChart|stackedColumnChart|areaChart|stackedAreaChart",Power BI bar/column/area visual types whose length encodes magnitude

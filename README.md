@@ -101,7 +101,7 @@ Then try to break it on purpose:
 
 ```bash
 cd kernel
-python3 test_derpybase_mini.py   # 24 tests, 188 checks, a few seconds
+python3 test_derpybase_mini.py   # 25 tests, 193 checks, a few seconds
 python3 mutations.py             # breaks the kernel 66 ways on purpose and checks each is caught (several minutes)
 python3 durability.py            # kills writers mid-write (60 by default); the store comes back whole every time
 ```
@@ -124,13 +124,13 @@ The README can only describe. The parts most worth checking are in the code, and
 
 ## Who checks the AI's work
 
-Other AI, from other model families, and then the running product. When a reader from one family claims a bug, a reader from a different family has to reproduce it before anyone fixes it, and claims that don't reproduce are kept as the false-alarm rate ([rule P37](modules/process-log/PROCESS.md)). In the first rounds, readers from three families (Claude, Gemini and OpenAI's) claimed 26 bugs; every one was reproduced by another family, so the false-alarm count is still zero. A person then tests the product itself, the way its users will.
+Other AI, from other model families, and then the running product. Three families (Claude, OpenAI's Codex and ChatGPT, and Google's Gemini through Antigravity) build and review each other's work through a shared folder. Of 607 merged pull requests, 208 came from the Codex and Antigravity side. A review that says "changes requested" while every test passes is routine. When a reader from one family claims a bug, a reader from a different family has to reproduce it before anyone fixes it ([rule P37](modules/process-log/PROCESS.md)). In the first hostile round, 26 claims from three families were each reproduced by another family, and none of those assessed failed to reproduce. [EVIDENCE.md](EVIDENCE.md) has the ledgers, worked review examples copied from the team's records, the habits that keep the team from getting optimistic, and what the evidence doesn't show. A person then tests the product itself, the way its users will.
 
 ## What isn't proven yet
 
 Where a plain single-file app beat the rows (it was the richer app to click through), [that result stays beside the others](apps/rowapp/README.md#against-the-plain-prompt-baseline-work-tracking).
 
-**Scale is measured locally, not in a warehouse yet.** The approach adds options rather than taking any away: SQL still runs as SQL on the host engine, and the tall rows add shapes and column choices on top. What we've measured ourselves is the kernel's store loading 992,506 rows in about nine seconds on one machine. Billion-row query latency, many teams editing at once and production warehouse throughput haven't been run here.
+**Billions of rows queried; billions admitted through the gate, not yet.** The tall rows sit in a columnar engine at scale (DuckDB today), and every fast surface is generated from them and checked against them before it may answer. On one desktop that held from 3.7 million to 928 million synthetic claims, on the full NYC 311 public dataset (46 million requests) and on a synthetic 1 billion-claim Medicaid set. Every answer matched an independent DuckDB reference to the cent, and Studio's core dashboard moves stayed at 15-51 ms throughout. The live as-of slider breaks first, from 371 million claims, and Tableau's aggregated extracts beat Studio engine to engine ([the ladder, the failures and why it holds](EVIDENCE.md#scale-what-was-measured-and-why-it-holds)). What hasn't been run: the reference kernel's Python gate admitting hundreds of millions of rows (its own run is 992,506 rows in about nine seconds), many teams editing at once, and a production warehouse.
 
 **Won't curating rows make too much review work?** The steward hours on a messy live domain aren't measured yet: that needs a real team on a real domain. Three things bound the cost by design. A definition or join is approved once instead of kept in step across SQL, Tableau, Power BI, docs and AI prompts. Rules clear routine intake and people see exceptions: in one run of the frozen healthcare-claims sample, 10 of 22,388 rows (about 0.04%) were held for a person. And a small model ([Savant](modules/savant/README.md)) works beside the rules rather than replacing them: it drafts the metadata rows they can't settle, so stewards confirm or edit instead of writing from scratch.
 

@@ -7,4 +7,4 @@ G5,approved_in_known,Every approved bit is also a known bit.,"Approval is of an 
 G6,held_outside_known,"No bit is both held and known, and every held bit has a holds row with a reason.","Held means not answered yet, with a reason someone can act on."
 G7,round_trip,"Unpacking the planes gives back exactly the tall rows (value, approval, held) they were packed from.","The packed form is a view of the rows, never a second truth."
 G8,versioned,"Every packed row names the set version it was packed with, and a reader with another version refuses it.",A new decoding row must not be read against old bits.
-G9,targets_fit,The set's lane_bits is no wider than the smallest max_bits of its targets in bi.csv.,A Tableau test on bit 40 would round through a float and give wrong answers.
+G9,targets_fit,"Each storage word (lane_bits for single-word sets, or word_bits for multi-word striped sets) and every coded field's width is within 1..min(max_bits) of its targets in bi.csv.",A word wider than a target's integer precision (62 bits in signed 64-bit SQL/DAX/Tableau) would silently overflow or round; striping via word_bits keeps arbitrary-width sets exact.

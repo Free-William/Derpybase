@@ -1,0 +1,370 @@
+skin,voice,from,to,why
+most-kid,little,^12. ,"Twelfth, ","Kids count steps with first, second, third, not numbers with dots."
+most-kid,little,^11. ,"Eleventh, ","Kids count steps with first, second, third, not numbers with dots."
+most-kid,little,^10. ,"Tenth, ","Kids count steps with first, second, third, not numbers with dots."
+most-kid,little,^9. ,"Ninth, ","Kids count steps with first, second, third, not numbers with dots."
+most-kid,little,^8. ,"Eighth, ","Kids count steps with first, second, third, not numbers with dots."
+most-kid,little,^7. ,"Seventh, ","Kids count steps with first, second, third, not numbers with dots."
+most-kid,little,^6. ,"Sixth, ","Kids count steps with first, second, third, not numbers with dots."
+most-kid,little,^5. ,"Fifth, ","Kids count steps with first, second, third, not numbers with dots."
+most-kid,little,^4. ,"Fourth, ","Kids count steps with first, second, third, not numbers with dots."
+most-kid,little,^3. ,"Third, ","Kids count steps with first, second, third, not numbers with dots."
+most-kid,little,^2. ,"Second, ","Kids count steps with first, second, third, not numbers with dots."
+most-kid,little,^1. ,"First, ","Kids count steps with first, second, third, not numbers with dots."
+most-kid,little,", its ",'s ,"A kid says the box's lid, not the box, its lid."
+most-kid,little, says for , says about ,Says about reads more like talking.
+most-kid,little, but its ,", but its ",A breath before the change.
+most-kid,little, now ,", is now ",Says the change out loud.
+most-kid,little," as a day, the "," read as a day, the ",Read as is how a kid explains it.
+most-kid,little,only the ones in ,just the ones in ,Just is the childlike only.
+most-kid,little, in piles by , put in piles by ,Piles get put somewhere.
+most-kid,little,[someone lower down knows],[someone else knows this part],Plain about who knows.
+most-kid,little,how many in ,how many are in ,Full little sentence.
+most-kid,little,the flip of ,the opposite of ,Opposite is the word kids learn.
+most-kid,little,", do ",", go do ",Kids go do things.
+most-kid,little,all the days from ,every day from ,Shorter and easy to say.
+most-kid,little,the smaller one of ,the littler one of ,Littler is how a kid says smaller.
+most-kid,little, added., added together.,Added together is how it's said aloud.
+most-kid,little,", if not, then ",", and if not, then ",And keeps the sentence flowing.
+most-kid,little,[here: ,[that's ,"That's 15, said like pointing at it."
+most-kid,little,Which one do you mean?,Which one do you mean? I'll wait!,"Asks, then waits for a person to choose."
+most-kid,little,Two answers.,"Ooh, two answers!","A little surprise, not a worry."
+most-kid-high,butler,"^Step 12, ","Twelfth, ","First, second, third flows better than Step 1."
+most-kid-high,butler,"^Step 11, ","Eleventh, ","First, second, third flows better than Step 1."
+most-kid-high,butler,"^Step 10, ","Tenth, ","First, second, third flows better than Step 1."
+most-kid-high,butler,"^Step 9, ","Ninth, ","First, second, third flows better than Step 1."
+most-kid-high,butler,"^Step 8, ","Eighth, ","First, second, third flows better than Step 1."
+most-kid-high,butler,"^Step 7, ","Seventh, ","First, second, third flows better than Step 1."
+most-kid-high,butler,"^Step 6, ","Sixth, ","First, second, third flows better than Step 1."
+most-kid-high,butler,"^Step 5, ","Fifth, ","First, second, third flows better than Step 1."
+most-kid-high,butler,"^Step 4, ","Fourth, ","First, second, third flows better than Step 1."
+most-kid-high,butler,"^Step 3, ","Third, ","First, second, third flows better than Step 1."
+most-kid-high,butler,"^Step 2, ","Second, ","First, second, third flows better than Step 1."
+most-kid-high,butler,"^Step 1, ","First, ","First, second, third flows better than Step 1."
+most-kid-high,butler, recorded for , written down for ,Written down is what a kid would say.
+most-kid-high,butler, gives for , says about ,Says about reads more like talking.
+most-kid-high,butler, changed to , switched to ,Switched is a kid's word for changed.
+most-kid-high,butler,", understood as a date in the ",", read as a date in the ",Read as is simpler.
+most-kid-high,butler,", understood as an amount of money",", read as money",Shorter.
+most-kid-high,butler,only those of ,just the ones in ,Just is the childlike only.
+most-kid-high,butler,", grouped by ",", put into groups by ",Groups get put together.
+most-kid-high,butler,[this is better known further down],[someone else knows this part],Plain about who knows.
+most-kid-high,butler,the number of items in ,how many things are in ,How many is how kids ask.
+most-kid-high,butler,the reverse of ,the opposite of ,Opposite is the word kids learn.
+most-kid-high,butler,whether ,checking if ,Says what it's doing.
+most-kid-high,butler, is among , is one of ,One of is simpler.
+most-kid-high,butler, is no less than , is the same or more than ,Same or more is how a kid says it.
+most-kid-high,butler, equals , is the same as ,Same as is how kids compare.
+most-kid-high,butler,for every item in ,for each thing in ,Thing is the childlike item.
+most-kid-high,butler,", inclusive",", counting both ends",Says what inclusive means.
+most-kid-high,butler,"whichever is smaller, ","whichever one is smaller, ",Whichever one flows better.
+most-kid-high,butler,whichever comes ,whichever one comes ,Whichever one flows better.
+most-kid-high,butler,a fresh row holding ,a new row with ,Simpler.
+most-kid-high,butler,", held aside with the note ",", put aside with the note ",Put aside is easier to say.
+most-kid-high,butler,", otherwise ",", and if not, ",And if not is how kids say otherwise.
+most-kid-high,butler,divided by its counterpart in ,divided by its partner in ,Partner is a kid's counterpart.
+most-kid-high,butler,"yes, regardless of ","yes, no matter what ",No matter what flows better.
+most-kid-high,butler,the day just before ,the day right before ,Right before.
+most-kid-high,butler,combined into a single list,all put into one list,Simpler.
+most-kid-high,butler,shared out fairly across ,shared out fair across ,"Fair, said like a kid."
+most-kid-high,butler, assigned to the earliest group in , all given to the first group in ,Given to the first one.
+most-kid-high,butler, assigned to the latest group in , all given to the last group in ,Given to the last one.
+most-kid-high,butler, multiplied by , times ,Times is how kids say it.
+most-kid-high,butler,the grand total of ,the big total of ,Big total.
+most-kid-high,butler,[as provided: ,[you told me: ,"Says where it came from, like a kid would."
+most-kid-high,butler,There are two readings.,I found two ways to read this!,"A little surprise, not a worry."
+most-kid-high,butler, account for the difference, make the difference,Simpler.
+most-kid-high,butler,Which did you intend?,Which one did you mean? I'll wait!,"Asks, then waits."
+most-kid,little, put in piles by , pile'd up by ,"Made-up contraction, like go'd."
+most-kid,little,how many are in ,how many's in ,A kid's contraction.
+most-kid,little,[someone else knows this part],[somebody-else-knows bit],Squashed into one word you can still read.
+most-kid,little,split fair over ,fair-splitted over ,"Splitted, the way kids make past tense."
+most-kid,little, added together., add'd together.,Made-up contraction.
+most-kid,little,the opposite of ,the flip-side of ,A word you can work out from its parts.
+most-kid,little,yes if ,yep if ,Yep is how kids say yes.
+most-kid,little,no twins,no same-twins,Derivable: twins that are the same.
+most-kid,little,Which one do you mean? I'll wait!,Which one you mean? I'll wait!,Kids drop the do.
+most-kid-high,butler, written down for , writ-down for ,Made-up contraction.
+most-kid-high,butler,checking if ,check'n if ,Made-up contraction.
+most-kid-high,butler, is the same as , is same-same as ,"Doubling, the way kids stress a word."
+most-kid-high,butler,how many things are in ,how many things's in ,A kid's contraction.
+most-kid-high,butler,", put into groups by ",", group'd up by ","Made-up contraction, like go'd."
+most-kid-high,butler,", counting both ends",", both-ends counted","Derivable, squashed together."
+most-kid-high,butler,the opposite of ,the flip-side of ,A word you can work out from its parts.
+most-kid-high,butler,shared out fair across ,fair-shared across ,Squashed together.
+most-kid-high,butler,I found two ways to read this!,I founded two ways to read this!,"Founded, the way kids make past tense (like go'd)."
+most-kid-high,butler,Which one did you mean? I'll wait!,Which one you meaned? I'll wait!,"Meaned, the way kids make past tense."
+most-kid-high,butler,[you told me: ,[you telled me: ,"Telled, the way kids make past tense."
+most-kid-high-hearth,butler,"^First, ","Okay okay! First, ","Hearth's quirk, harmless happy repeats (Will 12-18)."
+most-kid-high-mend,butler,"^First, ","Let me fix it up. First, ",Mend fixes what's mixed up.
+most-kid-high-workshop,butler,"^First, ","Let's build it! First, ",Workshop builds and tests.
+most-kid-high-orchard,butler,"^First, ","Ooh, let's try it. First, ",Orchard tries what-ifs.
+most-kid-high-kite,butler,"^First, ","Picture this! First, ",Kite is the artist.
+most-kid-high-lantern,butler,"^First, ","Let me look really close. First, ",Lantern spots wrong numbers.
+most-kid-high-green,butler,"^First, ","Everybody ready? First, ",Green is where everyone meets.
+most-kid-fun,little, pile'd up by , plopped in plops by ,Fun to say.
+most-kid-fun,little,how many's in each pile of ,how many wigglies in each plop of ,Fun to say; wigglies are the things counted.
+most-kid-fun,little,every day from ,every sunny-moony from ,Derived: a day is a sun and a moon.
+most-kid-fun,little,the littler one of ,the teeny-er one of ,Fun to say.
+most-kid-fun,little, add'd together., smooshed together.,Fun to say.
+most-kid-fun,little,[somebody-else-knows bit],[a deeper-downer knows],Derived: someone further down.
+most-kid-fun,little,the flip-side of ,the flippity of ,Fun to say.
+most-kid-fun,little,yep if ,yeppers if ,Fun to say.
+most-kid-fun,little, says about , blurbles about ,Made-up word for what a helper says back.
+most-kid-fun,little,fair-splitted over ,fairsy-split over ,Fun to say.
+most-kid-fun,little,", go do ",", zoom-do ",Fun to say.
+most-kid-fun,little,just the ones in ,just the onesies in ,Fun to say.
+most-kid-fun,little,"Ooh, two answers!",Oobly! Two answers!,Made-up word for a happy surprise.
+most-kid-fun,little,Which one you mean? I'll wait!,Which one-y you mean? I'll waity-wait!,Fun to say.
+most-kid-high-fun,butler, writ-down for , scribbled for ,Fun to say.
+most-kid-high-fun,butler,check'n if ,peekin' if ,Fun to say.
+most-kid-high-fun,butler,", group'd up by ",", bunched-a-bunch by ",Fun to say.
+most-kid-high-fun,butler,how many things's in ,how many thingamabobs in ,Fun to say.
+most-kid-high-fun,butler, is same-same as , is samesies with ,Fun to say.
+most-kid-high-fun,butler,the flip-side of ,the flippity of ,Fun to say.
+most-kid-high-fun,butler,fair-shared across ,fairsy-shared across ,Fun to say.
+most-kid-high-fun,butler,I founded two ways to read this!,Oobly! I founded two ways to read this!,Made-up word for a happy surprise.
+most-kid-high-fun,butler,[someone else knows this part],[a deeper-downer knows],Derived: someone further down.
+most-kid-high-fun,butler,", and if not, ",", and if nope, ",Fun to say.
+most-kid-high-fun,butler,"whichever one is smaller, ","whichever one is teeny-er, ",Fun to say.
+most-kid-high-fun,butler,for each thing in ,for each thingy in ,Fun to say.
+most-kid-high-fun,butler, says about , blurbles about ,Made-up word for what a helper says back.
+most-kid-high-fun-hearth,butler,"^First, ","Okay okay, go go! First, ","Hearth's quirk, harmless happy repeats (Will 12-18)."
+most-kid-high-fun-mend,butler,"^First, ","Fixy-fix time! First, ",Mend fixes what's mixed up.
+most-kid-high-fun-workshop,butler,"^First, ","Bonk-bonk, let's build! First, ",Workshop builds and tests.
+most-kid-high-fun-orchard,butler,"^First, ","Ooh, what-iffy! First, ",Orchard tries what-ifs.
+most-kid-high-fun-kite,butler,"^First, ","Swooshy picture! First, ",Kite is the artist.
+most-kid-high-fun-lantern,butler,"^First, ","Peeky-peek close! First, ",Lantern spots wrong numbers.
+most-kid-high-fun-green,butler,"^First, ","Everybody, hoopla! First, ",Green is where everyone meets.
+most-kid-high-fun-hearth,butler, thingamabobs in , cozies in ,Hearth's lexicon: the things it counts are cozies.
+most-kid-high-fun-hearth,butler,", bunched-a-bunch by ",", huddled-up by ",Hearth's lexicon: groups huddle up by the fire.
+most-kid-high-fun-hearth,butler,", both-ends counted",", both-ends hugged",Hearth's lexicon: nobody gets left out.
+most-kid-high-fun-hearth,butler,[you telled me: ,"[you telled me, thank you: ",Hearth's lexicon: always says thank you.
+most-kid-high-fun-hearth,butler, is samesies with , is cozy-same with ,Hearth's lexicon.
+most-kid-high-fun-lantern,butler, scribbled for , lamp-lit for ,Lantern's lexicon: it reads things by its lamp.
+most-kid-high-fun-lantern,butler, thingamabobs in , glimmers in ,Lantern's lexicon: the things it counts are glimmers.
+most-kid-high-fun-lantern,butler,", bunched-a-bunch by ",", sorted-in-the-light by ",Lantern's lexicon.
+most-kid-high-fun-lantern,butler,[you telled me: ,"[you telled me, I peeked: ",Lantern's lexicon: it double-checks numbers.
+most-kid-high-fun-lantern,butler,"whichever one is teeny-er, ","whichever one is teeny-er (I double-peeked), ",Lantern's lexicon: it spots wrong numbers.
+most-kid-high-hearth,butler, things's in , cozy-things's in ,Hearth's words: the things it counts are cozy-things.
+most-kid-high-hearth,butler,", group'd up by ",", huddle'd up by ",Hearth's words: groups huddle up by the fire.
+most-kid-high-hearth,butler,", both-ends counted",", both-ends hugged",Hearth's words: nobody gets left out.
+most-kid-high-hearth,butler,[you telled me: ,"[you telled me, thank you: ",Hearth's words: always says thank you.
+most-kid-high-hearth,butler, is same-same as , is cozy-same as ,Hearth's words.
+most-kid-high-lantern,butler, writ-down for , lamp-read for ,Lantern's words: it reads things by its lamp.
+most-kid-high-lantern,butler, things's in , shiny-things's in ,Lantern's words: the things it counts catch the light.
+most-kid-high-lantern,butler,", group'd up by ",", sort'd-in-the-light by ",Lantern's words.
+most-kid-high-lantern,butler,[you telled me: ,"[you telled me, I double-checked: ",Lantern's words: it double-checks numbers.
+most-kid-high-lantern,butler,"whichever one is smaller, ","whichever one is smaller (I checked twice), ",Lantern's words: it spots wrong numbers.
+most-kid-high,butler,@overreg,past|plural|more,"Will, 2026-12-22: the regular rule on irregular words (bringed, goed, peoples, gooder), from rows/overreg.csv."
+most-kid,little,@overreg,past|plural|more,"Will, 2026-12-22: the regular rule on irregular words (bringed, goed, peoples, gooder), from rows/overreg.csv."
+most-kid-gentle,little, pile'd up by , pile'd by ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A child works it out aloud, one handful at a time."
+most-kid-gentle,little,how many's in ,how many are tucked in ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A child works it out aloud, one handful at a time."
+most-kid-gentle,little,[somebody-else-knows bit],[ask the next one down],"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A child works it out aloud, one handful at a time."
+most-kid-gentle,little,fair-splitted over ,even-shared over ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A child works it out aloud, one handful at a time."
+most-kid-gentle,little, add'd together., added right up.,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A child works it out aloud, one handful at a time."
+most-kid-gentle,little,the flip-side of ,the other-way-round of ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A child works it out aloud, one handful at a time."
+most-kid-gentle,little,yep if ,yes if ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A child works it out aloud, one handful at a time."
+most-kid-gentle,little,no same-twins,no doubles,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A child works it out aloud, one handful at a time."
+most-kid-gentle,little,Which one you mean? I'll wait!,Which did you mean? I've got time!,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A child works it out aloud, one handful at a time."
+most-kid-gentle,little, says about , tells us about ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A child works it out aloud, one handful at a time."
+most-kid-gentle,little,just the ones in ,only the ones from ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A child works it out aloud, one handful at a time."
+most-kid-gentle,little,", go do ",", let's do ","Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A child works it out aloud, one handful at a time."
+most-kid-gentle,little,every day from ,day by day from ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A child works it out aloud, one handful at a time."
+most-kid-gentle,little,the littler one of ,the smaller of ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A child works it out aloud, one handful at a time."
+most-kid-gentle,little,"Ooh, two answers!","Look, two answers!","Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A child works it out aloud, one handful at a time."
+most-kid-gentle,little,each pile of ,each little pile of ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A child works it out aloud, one handful at a time."
+most-kid-gentle,little, all added up, all totted up,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A child works it out aloud, one handful at a time."
+most-kid-gentle,little,one day before ,the day just before ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A child works it out aloud, one handful at a time."
+most-kid-high-gentle,butler, writ-down for , found in ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest. Changed from 'put down for': the small 4B model read that as writing into the field (Qwen check 12-23)."
+most-kid-high-gentle,butler, is the same or more than , is no smaller than ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest."
+most-kid-high-gentle,butler,check'n if ,see if ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest."
+most-kid-high-gentle,butler, is same-same as , matches exactly ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest."
+most-kid-high-gentle,butler,how many things's in ,how many things we have in ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest."
+most-kid-high-gentle,butler,", group'd up by ",", pile'd neatly by ","Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest."
+most-kid-high-gentle,butler,", both-ends counted",", ends included","Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest."
+most-kid-high-gentle,butler,the flip-side of ,the turnabout of ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest."
+most-kid-high-gentle,butler,fair-shared across ,even-shared across ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest."
+most-kid-high-gentle,butler,I founded two ways to read this!,I can read it two ways!,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest."
+most-kid-high-gentle,butler,Which one you meaned? I'll wait!,Which did you have in mind? I'll wait!,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest."
+most-kid-high-gentle,butler,[you telled me: ,[as you said: ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest."
+most-kid-high-gentle,butler, says about , tells us about ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest."
+most-kid-high-gentle,butler,for each thing in ,for each little thing in ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest."
+most-kid-high-gentle,butler,", put aside with the note ",", set aside with this note ","Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest."
+most-kid-high-gentle,butler,the big total of ,the all-in total of ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest."
+most-kid-high-gentle,butler,[someone else knows this part],[let's ask one level down],"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest."
+most-kid-high-gentle,butler,the sum of ,the add-up of ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest."
+most-kid-high-gentle,butler,each group of ,each little bunch of ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest."
+most-kid-high-gentle,butler,", without repeats",", no doubles, please","Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). The young host counts things out for a guest."
+most-kid-fun-gentle,little, plopped in plops by , plunked in piles by ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A tapping beat for counting, a chirp for a reply."
+most-kid-fun-gentle,little,how many wigglies in each plop of ,how many in each plunk-pile of ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A tapping beat for counting, a chirp for a reply."
+most-kid-fun-gentle,little,every sunny-moony from ,day after day from ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A tapping beat for counting, a chirp for a reply."
+most-kid-fun-gentle,little,the teeny-er one of ,the tinier of ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A tapping beat for counting, a chirp for a reply."
+most-kid-fun-gentle,little, smooshed together., totted up.,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A tapping beat for counting, a chirp for a reply."
+most-kid-fun-gentle,little,[a deeper-downer knows],"[psst, ask one level down]","Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A tapping beat for counting, a chirp for a reply."
+most-kid-fun-gentle,little,the flippity of ,the flip-flop of ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A tapping beat for counting, a chirp for a reply."
+most-kid-fun-gentle,little,yeppers if ,yup if ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A tapping beat for counting, a chirp for a reply."
+most-kid-fun-gentle,little, blurbles about , chirps about ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A tapping beat for counting, a chirp for a reply."
+most-kid-fun-gentle,little,fairsy-split over ,even-steven split over ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A tapping beat for counting, a chirp for a reply."
+most-kid-fun-gentle,little,", zoom-do ",", off we go to do ","Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A tapping beat for counting, a chirp for a reply."
+most-kid-fun-gentle,little,just the onesies in ,just the picks from ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A tapping beat for counting, a chirp for a reply."
+most-kid-fun-gentle,little,Oobly! Two answers!,Aha! Two answers!,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A tapping beat for counting, a chirp for a reply."
+most-kid-fun-gentle,little,Which one-y you mean? I'll waity-wait!,Which one did you mean? I'm all ears!,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A tapping beat for counting, a chirp for a reply."
+most-kid-fun-gentle,little,how many's in ,how many bits in ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A tapping beat for counting, a chirp for a reply."
+most-kid-fun-gentle,little,no same-twins,no double-ups,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A tapping beat for counting, a chirp for a reply."
+most-kid-fun-gentle,little, all added up, all tally-totted,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A tapping beat for counting, a chirp for a reply."
+most-kid-fun-gentle,little,take away ,take off ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A tapping beat for counting, a chirp for a reply."
+most-kid-high-fun-gentle,butler, is the same or more than , is no smaller than ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-gentle,butler, scribbled for , jotted down for ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-gentle,butler,peekin' if ,peek whether ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-gentle,butler,", bunched-a-bunch by ",", tucked in bunches by ","Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-gentle,butler,how many thingamabobs in ,how many bits in ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-gentle,butler, is samesies with , twins with ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-gentle,butler,the flippity of ,the switcheroo of ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-gentle,butler,fairsy-shared across ,even-steven split across ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-gentle,butler,Oobly! I founded two ways to read this!,Aha! Two ways to read it!,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-gentle,butler,[a deeper-downer knows],"[psst, ask one level down]","Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-gentle,butler,", and if nope, ",", or else, ","Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-gentle,butler,"whichever one is teeny-er, ","whichever is tinier, ","Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-gentle,butler,for each thingy in ,for each little bit in ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-gentle,butler, blurbles about , chirps about ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-gentle,butler,", both-ends counted",", both tips included","Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-gentle,butler,[you telled me: ,[you said: ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-gentle,butler,Which one you meaned? I'll wait!,"Which one, please? I'm all ears!","Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-gentle,butler,the sum of ,the tally-tot of ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-gentle,butler,each group of ,each bunch of ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-gentle,butler,the big total of ,the whole big add-up of ,"Codex on BEAST (PR 973), judged kindest and most curious-kid; the default (Will 2026-12-23). A small host plays with sounds while keeping the operation audible."
+most-kid-high-fun-mend,butler, scribbled for , stitched in for ,Patch follows a thread back to its source.
+most-kid-high-fun-mend,butler, thingamabobs in ,threads in ,Patch follows a thread back to its source.
+most-kid-high-fun-mend,butler,", bunched-a-bunch by ",", stitched together by ",Patch follows a thread back to its source.
+most-kid-high-fun-mend,butler,[you telled me: ,[your thread: ,Patch follows a thread back to its source.
+most-kid-high-fun-mend,butler, is samesies with , matches stitch-for-stitch ,Patch follows a thread back to its source.
+most-kid-high-fun-mend,butler,peekin' if ,trace whether ,Patch follows a thread back to its source.
+most-kid-high-fun-mend,butler,each group of ,each bundle of threads in ,Patch follows a thread back to its source.
+most-kid-high-fun-mend,butler,[a deeper-downer knows],[follow the thread down],Patch follows a thread back to its source.
+most-kid-high-fun-mend,butler, is the same or more than , is no smaller than ,Patch follows a thread back to its source.
+most-kid-high-fun-mend,butler, is one of , belongs among ,Patch follows a thread back to its source.
+most-kid-high-fun-mend,butler,"^Fixy-fix time! First, ","First stitch, ",Patch follows a thread back to its source.
+most-kid-high-fun-workshop,butler, scribbled for , stamped for ,Rivet fits pieces together and tests the fit.
+most-kid-high-fun-workshop,butler, thingamabobs in ,pieces in ,Rivet fits pieces together and tests the fit.
+most-kid-high-fun-workshop,butler,", bunched-a-bunch by ",", slotted into bins by ",Rivet fits pieces together and tests the fit.
+most-kid-high-fun-workshop,butler,[you telled me: ,[your blueprint says: ,Rivet fits pieces together and tests the fit.
+most-kid-high-fun-workshop,butler, is samesies with , matches bolt-for-bolt ,Rivet fits pieces together and tests the fit.
+most-kid-high-fun-workshop,butler,peekin' if ,test if ,Rivet fits pieces together and tests the fit.
+most-kid-high-fun-workshop,butler,each group of ,each parts bin in ,Rivet fits pieces together and tests the fit.
+most-kid-high-fun-workshop,butler,[a deeper-downer knows],[ask at the next bench down],Rivet fits pieces together and tests the fit.
+most-kid-high-fun-workshop,butler, is the same or more than , is no smaller than ,Rivet fits pieces together and tests the fit.
+most-kid-high-fun-workshop,butler, is one of , belongs among ,Rivet fits pieces together and tests the fit.
+most-kid-high-fun-workshop,butler,"^Bonk-bonk, let's build! First, ","First click, ",Rivet fits pieces together and tests the fit.
+most-kid-high-fun-orchard,butler, scribbled for , tagged for ,Bramble tries another branch and gathers the results.
+most-kid-high-fun-orchard,butler, thingamabobs in ,sprouts in ,Bramble tries another branch and gathers the results.
+most-kid-high-fun-orchard,butler,", bunched-a-bunch by ",", gathered in baskets by ",Bramble tries another branch and gathers the results.
+most-kid-high-fun-orchard,butler,[you telled me: ,[your seed idea: ,Bramble tries another branch and gathers the results.
+most-kid-high-fun-orchard,butler, is samesies with , matches seed-for-seed ,Bramble tries another branch and gathers the results.
+most-kid-high-fun-orchard,butler,peekin' if ,see whether ,Bramble tries another branch and gathers the results.
+most-kid-high-fun-orchard,butler,each group of ,each basket of ,Bramble tries another branch and gathers the results.
+most-kid-high-fun-orchard,butler,[a deeper-downer knows],[try the next branch down],Bramble tries another branch and gathers the results.
+most-kid-high-fun-orchard,butler, is the same or more than , is no smaller than ,Bramble tries another branch and gathers the results.
+most-kid-high-fun-orchard,butler, is one of , belongs among ,Bramble tries another branch and gathers the results.
+most-kid-high-fun-orchard,butler,"^Ooh, what-iffy! First, ","First sprout, ",Bramble tries another branch and gathers the results.
+most-kid-high-fun-kite,butler, scribbled for , sketched in for ,Skye makes the operation visible in a sketch.
+most-kid-high-fun-kite,butler, thingamabobs in ,dots in ,Skye makes the operation visible in a sketch.
+most-kid-high-fun-kite,butler,", bunched-a-bunch by ",", circled in sets by ",Skye makes the operation visible in a sketch.
+most-kid-high-fun-kite,butler,[you telled me: ,[you showed me: ,Skye makes the operation visible in a sketch.
+most-kid-high-fun-kite,butler, is samesies with , matches dot-for-dot ,Skye makes the operation visible in a sketch.
+most-kid-high-fun-kite,butler,peekin' if ,spot whether ,Skye makes the operation visible in a sketch.
+most-kid-high-fun-kite,butler,each group of ,each circled set of ,Skye makes the operation visible in a sketch.
+most-kid-high-fun-kite,butler,[a deeper-downer knows],[peek one layer down],Skye makes the operation visible in a sketch.
+most-kid-high-fun-kite,butler, is the same or more than , is no smaller than ,Skye makes the operation visible in a sketch.
+most-kid-high-fun-kite,butler, is one of , belongs among ,Skye makes the operation visible in a sketch.
+most-kid-high-fun-kite,butler,"^Swooshy picture! First, ","First sketch, ",Skye makes the operation visible in a sketch.
+most-kid-high-fun-green,butler, scribbled for , heard for ,Chorus listens for agreement without dropping a voice.
+most-kid-high-fun-green,butler, thingamabobs in ,voices in ,Chorus listens for agreement without dropping a voice.
+most-kid-high-fun-green,butler,", bunched-a-bunch by ",", gathered in circles by ",Chorus listens for agreement without dropping a voice.
+most-kid-high-fun-green,butler,[you telled me: ,[in your words: ,Chorus listens for agreement without dropping a voice.
+most-kid-high-fun-green,butler, is samesies with , matches note-for-note ,Chorus listens for agreement without dropping a voice.
+most-kid-high-fun-green,butler,peekin' if ,hear whether ,Chorus listens for agreement without dropping a voice.
+most-kid-high-fun-green,butler,each group of ,each circle of ,Chorus listens for agreement without dropping a voice.
+most-kid-high-fun-green,butler,[a deeper-downer knows],[ask the next circle down],Chorus listens for agreement without dropping a voice.
+most-kid-high-fun-green,butler, is the same or more than , is no smaller than ,Chorus listens for agreement without dropping a voice.
+most-kid-high-fun-green,butler, is one of , belongs among ,Chorus listens for agreement without dropping a voice.
+most-kid-high-fun-green,butler,"^Everybody, hoopla! First, ","First voice, ",Chorus listens for agreement without dropping a voice.
+most-kid-high-mend,butler,how many things's in ,how many stitches are in ,Mend uses its own words for the same High Derpish step.
+most-kid-high-mend,butler,", group'd up by ",", stitched together by ",Mend uses its own words for the same High Derpish step.
+most-kid-high-mend,butler, writ-down for , stitched in for ,Mend uses its own words for the same High Derpish step.
+most-kid-high-mend,butler, is same-same as , matches stitch for stitch with ,Mend uses its own words for the same High Derpish step.
+most-kid-high-mend,butler,[you telled me: ,[you told me while I patched: ,Mend uses its own words for the same High Derpish step.
+most-kid-high-mend,butler,check'n if ,check the seam to see if ,Mend uses its own words for the same High Derpish step.
+most-kid-high-workshop,butler,how many things's in ,how many pieces are in ,Workshop uses its own words for the same High Derpish step.
+most-kid-high-workshop,butler,", group'd up by ",", sorted into bins by ",Workshop uses its own words for the same High Derpish step.
+most-kid-high-workshop,butler, writ-down for , stamped for ,Workshop uses its own words for the same High Derpish step.
+most-kid-high-workshop,butler, is same-same as , matches bolt for bolt with ,Workshop uses its own words for the same High Derpish step.
+most-kid-high-workshop,butler,[you telled me: ,[your plan says: ,Workshop uses its own words for the same High Derpish step.
+most-kid-high-workshop,butler,check'n if ,test the fit to see if ,Workshop uses its own words for the same High Derpish step.
+most-kid-high-orchard,butler,how many things's in ,how many sprouts are in ,Orchard uses its own words for the same High Derpish step.
+most-kid-high-orchard,butler,", group'd up by ",", gathered in baskets by ",Orchard uses its own words for the same High Derpish step.
+most-kid-high-orchard,butler, writ-down for , tagged for ,Orchard uses its own words for the same High Derpish step.
+most-kid-high-orchard,butler, is same-same as , matches seed for seed with ,Orchard uses its own words for the same High Derpish step.
+most-kid-high-orchard,butler,[you telled me: ,[you told me in the garden: ,Orchard uses its own words for the same High Derpish step.
+most-kid-high-orchard,butler,check'n if ,take a peek to see if ,Orchard uses its own words for the same High Derpish step.
+most-kid-high-kite,butler,how many things's in ,how many dots are in ,Kite uses its own words for the same High Derpish step.
+most-kid-high-kite,butler,", group'd up by ",", circled in sets by ",Kite uses its own words for the same High Derpish step.
+most-kid-high-kite,butler, writ-down for , sketched in for ,Kite uses its own words for the same High Derpish step.
+most-kid-high-kite,butler, is same-same as , matches dot for dot with ,Kite uses its own words for the same High Derpish step.
+most-kid-high-kite,butler,[you telled me: ,[you showed me: ,Kite uses its own words for the same High Derpish step.
+most-kid-high-kite,butler,check'n if ,look closely to see if ,Kite uses its own words for the same High Derpish step.
+most-kid-high-green,butler,how many things's in ,how many voices are in ,Green uses its own words for the same High Derpish step.
+most-kid-high-green,butler,", group'd up by ",", gathered in circles by ",Green uses its own words for the same High Derpish step.
+most-kid-high-green,butler, writ-down for , heard for ,Green uses its own words for the same High Derpish step.
+most-kid-high-green,butler, is same-same as , matches note for note with ,Green uses its own words for the same High Derpish step.
+most-kid-high-green,butler,[you telled me: ,[in your words: ,Green uses its own words for the same High Derpish step.
+most-kid-high-green,butler,check'n if ,listen to hear if ,Green uses its own words for the same High Derpish step.
+most-kid-high-gentle,butler,@kidwords,off,"Will 2026-12-23: gentle by default; kid words (bringed, telled) are a switch, so the gentle layer turns the rule off."
+most-kid-gentle,little,@kidwords,off,Will 2026-12-23: gentle by default; kid words are a switch.
+most-kid-high-gentle-hearth,butler,"^First, ","Okay okay! First, ","Hearth's quirk, harmless happy repeats (Will 12-18)."
+most-kid-high-gentle-hearth,butler,", pile'd neatly by ",", huddled up by ",Hearth's words: groups huddle up by the fire.
+most-kid-high-gentle-hearth,butler,", ends included",", both ends hugged in",Hearth's words: nobody gets left out.
+most-kid-high-gentle-hearth,butler,[as you said: ,"[as you said, thank you: ",Hearth's words: always says thank you.
+most-kid-high-gentle-hearth,butler, matches exactly , matches every bit of ,Hearth's words.
+most-kid-high-gentle-mend,butler,"^First, ","Let me fix it up. First, ",Mend fixes what's mixed up.
+most-kid-high-gentle-mend,butler,how many things we have in ,how many stitches are in ,Mend uses its own words for the same High Derpish step.
+most-kid-high-gentle-mend,butler,", pile'd neatly by ",", stitched together by ",Mend uses its own words for the same High Derpish step.
+most-kid-high-gentle-mend,butler, found in , stitched in for ,Mend uses its own words for the same High Derpish step.
+most-kid-high-gentle-mend,butler, matches exactly , matches stitch for stitch with ,Mend uses its own words for the same High Derpish step.
+most-kid-high-gentle-mend,butler,[as you said: ,[you told me while I patched: ,Mend uses its own words for the same High Derpish step.
+most-kid-high-gentle-mend,butler,see if ,check the seam to see if ,Mend uses its own words for the same High Derpish step.
+most-kid-high-gentle-workshop,butler,"^First, ","Let's build it! First, ",Workshop builds and tests.
+most-kid-high-gentle-workshop,butler,how many things we have in ,how many pieces are in ,Workshop uses its own words for the same High Derpish step.
+most-kid-high-gentle-workshop,butler,", pile'd neatly by ",", sorted into bins by ",Workshop uses its own words for the same High Derpish step.
+most-kid-high-gentle-workshop,butler, found in , stamped for ,Workshop uses its own words for the same High Derpish step.
+most-kid-high-gentle-workshop,butler, matches exactly , matches bolt for bolt with ,Workshop uses its own words for the same High Derpish step.
+most-kid-high-gentle-workshop,butler,[as you said: ,[your plan says: ,Workshop uses its own words for the same High Derpish step.
+most-kid-high-gentle-workshop,butler,see if ,test the fit to see if ,Workshop uses its own words for the same High Derpish step.
+most-kid-high-gentle-orchard,butler,"^First, ","Ooh, let's try it. First, ",Orchard tries what-ifs.
+most-kid-high-gentle-orchard,butler,how many things we have in ,how many sprouts are in ,Orchard uses its own words for the same High Derpish step.
+most-kid-high-gentle-orchard,butler,", pile'd neatly by ",", gathered in baskets by ",Orchard uses its own words for the same High Derpish step.
+most-kid-high-gentle-orchard,butler, found in , tagged for ,Orchard uses its own words for the same High Derpish step.
+most-kid-high-gentle-orchard,butler, matches exactly , matches seed for seed with ,Orchard uses its own words for the same High Derpish step.
+most-kid-high-gentle-orchard,butler,[as you said: ,[you told me in the garden: ,Orchard uses its own words for the same High Derpish step.
+most-kid-high-gentle-orchard,butler,see if ,take a peek to see if ,Orchard uses its own words for the same High Derpish step.
+most-kid-high-gentle-kite,butler,"^First, ","Picture this! First, ",Kite is the artist.
+most-kid-high-gentle-kite,butler,how many things we have in ,how many dots are in ,Kite uses its own words for the same High Derpish step.
+most-kid-high-gentle-kite,butler,", pile'd neatly by ",", circled in sets by ",Kite uses its own words for the same High Derpish step.
+most-kid-high-gentle-kite,butler, found in , sketched in for ,Kite uses its own words for the same High Derpish step.
+most-kid-high-gentle-kite,butler, matches exactly , matches dot for dot with ,Kite uses its own words for the same High Derpish step.
+most-kid-high-gentle-kite,butler,[as you said: ,[you showed me: ,Kite uses its own words for the same High Derpish step.
+most-kid-high-gentle-kite,butler,see if ,look closely to see if ,Kite uses its own words for the same High Derpish step.
+most-kid-high-gentle-lantern,butler,"^First, ","Let me look really close. First, ",Lantern spots wrong numbers.
+most-kid-high-gentle-lantern,butler, found in , lamp-read for ,Lantern's words: it reads things by its lamp.
+most-kid-high-gentle-lantern,butler,", pile'd neatly by ",", sorted in the light by ",Lantern's words.
+most-kid-high-gentle-lantern,butler,[as you said: ,"[as you said, I double-checked: ",Lantern's words: it double-checks numbers.
+most-kid-high-gentle-green,butler,"^First, ","Everybody ready? First, ",Green is where everyone meets.
+most-kid-high-gentle-green,butler,how many things we have in ,how many voices are in ,Green uses its own words for the same High Derpish step.
+most-kid-high-gentle-green,butler,", pile'd neatly by ",", gathered in circles by ",Green uses its own words for the same High Derpish step.
+most-kid-high-gentle-green,butler, found in , heard for ,Green uses its own words for the same High Derpish step.
+most-kid-high-gentle-green,butler, matches exactly , matches note for note with ,Green uses its own words for the same High Derpish step.
+most-kid-high-gentle-green,butler,[as you said: ,[in your words: ,Green uses its own words for the same High Derpish step.
+most-kid-high-gentle-green,butler,see if ,listen to hear if ,Green uses its own words for the same High Derpish step.
+most-kid-high-gentle-hearth,butler,how many things we have in ,how many cozy things we have in ,Hearth's words: the things it counts are cozy.
+most-kid-high-gentle-lantern,butler,how many things we have in ,how many shiny things we have in ,Lantern's words: the things it counts catch the light.
+most-kid-high-gentle-lantern,butler,"whichever one is smaller, ","whichever one is smaller (I checked twice), ",Lantern's words: it spots wrong numbers.

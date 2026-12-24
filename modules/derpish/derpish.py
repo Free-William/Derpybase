@@ -85,6 +85,10 @@ class Language:
         self.checks = _csv("checks.csv", rows)
         self.voices = {(r["voice"], r["word"]): r for r in load("voices.csv")}
         self.skins = load("skins.csv")
+        # Most Derpish (Will, 2026-12-22): a cosmetic register over the little or the butler voice. Its swaps may use
+        # any word (charm over core words), but every line must still read back as exactly the same step rows.
+        self.most = load("most.csv")
+        self.overreg = load("overreg.csv")
 
     # ---- lookup from a scope upward
     def chain(self, scope):
@@ -1771,26 +1775,103 @@ def _swap_outside(line, a, b):
 def skin(T, name, lines):
     """A skin is a thin flavour over a voice: whole-phrase swaps and a line ending, from rows/skins.csv.
     It never touches names or quoted text, and never changes the rows; the voices check reads skinned lines back."""
-    rows = [r for r in T.skins if r["skin"] == name]
+    rows = skin_rows(T, name)
+    kid_off = any(r["from"] == "@kidwords" and r["to"] == "off" for r in rows)   # the gentle layer turns kid words off
     out = []
     for line in lines:
         for r in rows:
-            if r["from"] != "@end":
+            if r["from"].startswith("^"):          # only at the start of a line, such as a step number
+                if line.startswith(r["from"][1:]):
+                    line = r["to"] + line[len(r["from"]) - 1:]
+            elif r["from"] == "@overreg":
+                if not kid_off:
+                    line = _overreg(T, r["to"].split("|"), line)
+            elif r["from"] not in ("@end", "@kidwords"):
                 line = _swap_outside(line, r["from"], r["to"])
         end = [r["to"] for r in rows if r["from"] == "@end"]
-        out.append(line + (" " + end[0] if end else ""))
+        out.append(line + (" " + end[-1] if end else ""))
+    return out
+
+
+def _overreg(T, kinds, line, back=False):
+    """Overregularizing, from rows/overreg.csv (Will, 2026-12-22): the regular rule on an irregular word, the way a
+    child says bringed for brought. Whole words only, outside names and quoted text; a capital stays a capital."""
+    rows = [r for r in T.overreg if r["kind"] in kinds]
+    pairs = [(r["kid"], r["word"]) for r in rows] if back else [(r["word"], r["kid"]) for r in rows]
+    table = {a.lower(): b for a, b in pairs}
+    pat = re.compile(r"\b(%s)\b" % "|".join(re.escape(a) for a, _ in pairs), re.I) if pairs else None
+
+    def swap(m):
+        w, b = m.group(0), table[m.group(0).lower()]
+        return b[0].upper() + b[1:] if w[0].isupper() else b
+    parts = _PROTECT.split(line)
+    return "".join(p if i % 2 or pat is None else pat.sub(swap, p) for i, p in enumerate(parts))
+
+
+def skin_rows(T, name):
+    """A skin's rows, in order. A Most Derpish skin named <base>-<home> stacks on <base> when <base> is a skin of the
+    same voice: the base's rows come first, then the home's own few rows (Will, 2026-12-22)."""
+    all_rows = T.skins + T.most
+    own = [r for r in all_rows if r["skin"] == name]
+    base = name.rsplit("-", 1)[0]
+    if own and base != name and any(r["skin"] == base and r["voice"] == own[0]["voice"] for r in T.most):
+        return skin_rows(T, base) + own
+    return own
+
+
+def most_round_trip(T):
+    """Every program at every scope reads back through every Most Derpish skin. Kept out of T8, which runs on each
+    check: Most skins are many (every home, both families) and only cosmetic, so they are checked once, here."""
+    bad = []
+    for v in sorted({v for v, _ in T.voices}):
+        skins = sorted({r["skin"] for r in T.most if r["voice"] == v})
+        for (n, s) in T.programs:
+            for scope in [s] + [x for x in T.scopes if x.startswith(s + "/") or (s == "" and x)]:
+                if T.program(n, scope) is not T.programs[(n, s)]:
+                    continue
+                for sk in skins:
+                    bad += ["%s at %s in %s+%s: %r reads back as %r" % (n, scope, v, sk, line, got)
+                            for line, got, want in round_trip(T, n, scope, v, sk)]
+    return bad
+
+
+def most_misses(T, name, line):
+    """Words in a Most Derpish line that no row maps (Will, 2026-12-22): unskin it, and if it doesn't read back as a
+    step, return the words that neither the voice's own sentences, the skin's rows nor the lexicon know. Each one is a
+    hint of where Derpish may need to grow; log it in rows/most-misses.csv."""
+    rows = skin_rows(T, name)
+    voice = rows[0]["voice"] if rows else "little"
+    plain = unskin(T, name, [line])[0]
+    known = set(T.lexicon)
+    for (v, _), r in T.voices.items():
+        if v == voice:
+            known |= {w.lower() for w in TOKEN.findall(r["says"])}
+    for r in rows:
+        known |= {w.lower() for w in TOKEN.findall(r["from"] + " " + r["to"])}
+    text = re.sub(r'\*[^*]*\*|"[^"]*"|\[[^\]]*\]', " ", plain)
+    out = []
+    for w in TOKEN.findall(text):
+        if not (stems(w) & known) and w not in out:
+            out.append(w)
     return out
 
 
 def unskin(T, name, lines):
-    rows = [r for r in T.skins if r["skin"] == name]
+    rows = skin_rows(T, name)
+    kid_off = any(r["from"] == "@kidwords" and r["to"] == "off" for r in rows)
     out = []
     for line in lines:
         end = [r["to"] for r in rows if r["from"] == "@end"]
-        if end and line.endswith(" " + end[0]):
-            line = line[:-len(end[0]) - 1]
+        if end and line.endswith(" " + end[-1]):
+            line = line[:-len(end[-1]) - 1]
         for r in reversed(rows):
-            if r["from"] != "@end":
+            if r["from"].startswith("^"):
+                if line.startswith(r["to"]):
+                    line = r["from"][1:] + line[len(r["to"]):]
+            elif r["from"] == "@overreg":
+                if not kid_off:
+                    line = _overreg(T, r["to"].split("|"), line, back=True)
+            elif r["from"] not in ("@end", "@kidwords"):
                 line = _swap_outside(line, r["to"], r["from"])
         out.append(line)
     return out
@@ -2140,7 +2221,7 @@ def check(T):
                         pats[key] = w
                 if missing:
                     continue
-                skins = [None] + sorted({r["skin"] for r in T.skins if r["voice"] == v})
+                skins = [None] + sorted({r["skin"] for r in T.skins if r["voice"] == v})   # Most skins: most_round_trip, run once
                 for (n, s) in T.programs:
                     for scope in [s] + [x for x in T.scopes if x.startswith(s + "/") or (s == "" and x)]:
                         if T.program(n, scope) is not T.programs[(n, s)]:

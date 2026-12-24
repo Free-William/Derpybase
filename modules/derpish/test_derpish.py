@@ -2541,6 +2541,40 @@ def t59_python_works_out_both_sides():
     ok(diffs == 0, "generated Python works out both sides of is and your way, as the interpreter does (C55 eager is)")
 
 
+def t63_most_derpish():
+    """Will (2026-12-22): Most Derpish is a cosmetic register over Derpish or High Derpish that brings back tiny-kaiju
+    energy. Its swaps may use any word, but must lose nothing: every line reads back as exactly the same step rows."""
+    bad = lang.most_round_trip(T)
+    ok(not bad, "every program reads back through each Most Derpish skin (rows/most.csv): %s" % bad[:3])
+    skins = {(r["skin"], r["voice"]) for r in T.most}
+    ok({v for _, v in skins} == {"little", "butler"}, "Most Derpish sits over both registers: %s" % sorted(skins))
+    lines = lang.render_steps(T, "days in each month", "calendar", "little")
+    most = lang.skin(T, "most-kid-fun", lines)
+    ok(most != lines and lang.unskin(T, "most-kid-fun", most) == lines, "Most Derpish reads differently and back exactly: %s" % most[1])
+    bent = lang.Language()
+    bent.most = [dict(r) for r in bent.most] + [{"skin": "most-kid", "voice": "little", "from": " of ", "to": " ", "why": ""}]
+    ok(any(lang.round_trip(bent, n, s, "little", "most-kid") for (n, s) in bent.programs),
+       "a Most Derpish swap that drops 'of' is caught: it no longer reads back")
+    home = lang.skin(T, "most-kid-high-fun-hearth", lang.render_steps(T, "families served", "business/food pantry", "butler"))
+    ok(home[0].startswith("Okay okay, go go! First,") and "scribbled for" in home[0],
+       "a home's skin stacks on its branch, which stacks on the base: %s" % home[0])
+    kid = [r["kid"] for r in T.overreg]
+    ok(len(kid) == len(set(kid)), "every overregularized word is its own, so it reads back to one word")
+    said = ['Step 2, *x*: the "brought" box brought by *helper*, and People went home.']
+    grown = lang.skin(T, "most-kid-high", said)
+    ok("bringed by" in grown[0] and "Peoples goed" in grown[0] and '"brought"' in grown[0] and lang.unskin(T, "most-kid-high", grown) == said,
+       "the regular rule on irregular words, quoted text untouched, and back exactly: %s" % grown[0])
+    import csv as _csv
+    picks = {r["setting"]: r["skin"] for r in _csv.DictReader(open(os.path.join(lang.HERE, "rows", "most-defaults.csv")))}
+    pantry = lang.render_steps(T, "families served", "business/food pantry", "butler")
+    soft, kidish = lang.skin(T, picks["default"], pantry), lang.skin(T, picks["kid words on"], pantry)
+    ok("telled" not in " ".join(soft) and "telled" in " ".join(kidish) and lang.unskin(T, picks["default"], soft) == pantry,
+       "gentle wording by default, kid words one switch away, both read back (Will 2026-12-23): %s" % soft[2])
+    miss = lang.most_misses(T, "most-kid-high-fun", 'First, *boxes*: the "boxes" scribbled for *state*, unless it\'s raining.')
+    ok(miss == ["raining"] and lang.most_misses(T, "most-kid-high-fun", home[0].replace("Okay okay, go go! ", "")) == [],
+       "a word no row maps is named, so it can be logged in rows/most-misses.csv: %s" % miss)
+
+
 def t62_f7_round_words():
     """Last round before the word freeze (held-out f6, strict judges): exceptions and keeping, before/after, thresholds.
     Every new word gives the same answer in the interpreter and in generated Python, holds included."""
@@ -3341,7 +3375,7 @@ if __name__ == "__main__":
               t53_compiled_lookup, t_b35_held_groups,
               t21_sql_nul_text, t21_sql_affinity, t21_sql_missing_equality, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t_month_boundaries, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t_python_docstrings, t48_input_globals, t_import_names, t_text_holds, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_receipt_ids, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t57_two_registers, t40_derpish_as_bits, t62_f7_round_words, t60_sql_grows_with_the_program, t61_whole_number_inputs, t_b35_date_parts, t_b34_sql_held_predicates, t_b35_pack_gaps):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t_month_boundaries, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t_python_docstrings, t48_input_globals, t_import_names, t_text_holds, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_receipt_ids, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t57_two_registers, t40_derpish_as_bits, t62_f7_round_words, t63_most_derpish, t60_sql_grows_with_the_program, t61_whole_number_inputs, t_b35_date_parts, t_b34_sql_held_predicates, t_b35_pack_gaps):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

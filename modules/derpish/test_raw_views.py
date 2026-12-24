@@ -1,0 +1,68 @@
+"""Raw identifiers must survive SQLite staging before grouping or set operations."""
+import sqlite3
+import unittest
+
+import compile as cp
+import derpish as dl
+
+
+class RawViews(unittest.TestCase):
+    def test_identity(self):
+        for pack, name, scope, key, extra, values, expected in [
+            ("library-circulation", "circulation report", "business/library circulation", "loan",
+             "kind,day,due", [("out", "2024-02-20", "2024-02-27"), ("back", "2024-02-21", "")],
+             [("007", None, "late", None), ("7", None, None, "return without checkout")]),
+            ("bi", "checked people in both", "business/reporting", "person", "period",
+             [("before",), ("now",)], [(0, None)]),
+            ("bi", "checked people only before", "business/reporting", "person", "period",
+             [("before",), ("now",)], [(1, None)]),
+        ]:
+            lang = dl.Language(packs=[pack])
+            # Master 04004088 cannot compile the outer list-valued either. Exercise
+            # its actual group and each-pile steps until the library split lands.
+            if key == "loan" and lang.steps[name, scope][-1]["args"] == "ready|report|report":
+                lang.programs[name, scope]["gives"] = "report"
+            for kind, projection, safe in [
+                ("", "*", True), ("", f'seq,"{key}",{extra}', True),
+                (" ANY", "*", False), (" ANY", f"seq,cast({key} as text) as {key},{extra}", False),
+                ("", f"seq,cast({key} as integer) as {key},{extra}", False),
+            ]:
+                with self.subTest(name=name, kind=kind, projection=projection):
+                    db = sqlite3.connect(":memory:")
+                    self.addCleanup(db.close)
+                    db.execute(f"create table src(seq,{key}{kind},{extra})")
+                    for i, (ident, data) in enumerate(zip(("007", "7"), values)):
+                        row = (i, ident, *data)
+                        db.execute("insert into src values (" + ",".join("?" * len(row)) + ")", row)
+                    db.execute(f"create view v as select {projection} from src")
+                    args = db, "v", lang, name, scope
+                    with self.assertRaisesRegex(cp.SQLTableError, "view .*allow_raw_view"):
+                        cp.run_sql_table(*args, order_col="seq")
+                    opts = dict(order_col="seq", allow_raw_view=True)
+                    if safe:
+                        self.assertEqual(cp.run_sql_table(*args, **opts), expected)
+                    else:
+                        with self.assertRaisesRegex(cp.SQLTableError, "view .*raw"):
+                            cp.run_sql_table(*args, **opts)
+
+    def test_provenance(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript("""
+            create table src(seq integer, person any, period any) strict;
+            insert into src values (0,'007','before'),(1,'7','now');
+            create view clean as select * from src;
+            create view nested as select * from clean;
+            create table calculated(seq, raw, period, person as (cast(raw as integer)));
+            create view computed as select * from calculated;
+            create temp view temporary as select * from src;
+        """)
+        args = dl.Language(packs=["bi"]), "checked people in both", "business/reporting"
+        opts = dict(order_col="seq", allow_raw_view=True)
+        self.assertEqual(cp.run_sql_table(db, "clean", *args, **opts), [(0, None)])
+        for view in ("nested", "computed", "temporary"):
+            self.assertTrue(cp.sql_table_problems(db, view, *args, **opts))
+            with self.assertRaises(cp.SQLTableError):
+                cp.check_sql_table(db, view, *args, **opts)
+        self.assertEqual(cp.run_sql_table(db, "nested", *args, order_col="seq",
+                                          require_raw=False), [(0, None)])

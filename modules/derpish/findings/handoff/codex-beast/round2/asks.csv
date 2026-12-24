@@ -1,0 +1,117 @@
+id,ask,expect,author,licence
+B2001,How many eggs are in each carton?,count each,chatgpt-beast,CC-BY-SA-4.0
+B2002,Give me a head count for each of these three waiting rooms.,count each,chatgpt-beast,CC-BY-SA-4.0
+B2003,Count the messages in each of my mail folders.,count each,chatgpt-beast,CC-BY-SA-4.0
+B2004,I'd like a card count for every envelope on the table.,count each,chatgpt-beast,CC-BY-SA-4.0
+B2005,Split the 50 snack bars among the teams in proportion to their rosters. Round down and give leftover bars one at a time in roster-sheet order.,share out,chatgpt-beast,CC-BY-SA-4.0
+B2006,Could you divide the printing bill among the clubs according to membership? Round each charge down to the cent and assign spare cents in the order shown.,share out,chatgpt-beast,CC-BY-SA-4.0
+B2007,Allocate the seedlings to the garden beds in proportion to bed area. Use whole plants and place any extras one per bed starting at the top of the list.,share out,chatgpt-beast,CC-BY-SA-4.0
+B2008,Give each branch a portion of the 80 passes based on its staff count. Round down first and distribute the remaining passes in branch-list order.,share out,chatgpt-beast,CC-BY-SA-4.0
+B2009,Our closing rule says to move all the envelopes' balances into the first envelope on the sheet. Please do that.,first group,chatgpt-beast,CC-BY-SA-4.0
+B2010,Can you roll the credits from all our teams into the team listed first as the league rules require?,first group,chatgpt-beast,CC-BY-SA-4.0
+B2011,The top-listed class gets all unused printing credit under this term's policy. Move the classes' remaining credits there.,first group,chatgpt-beast,CC-BY-SA-4.0
+B2012,Consolidate the tables' ticket allowances under the first table on the seating chart per the organizer's instructions.,first group,chatgpt-beast,CC-BY-SA-4.0
+B2013,The fair's rule puts all leftover tokens in the final booth on the route. Transfer the booths' unused tokens there.,last group,chatgpt-beast,CC-BY-SA-4.0
+B2014,Could you move every shift's unused meal vouchers to the last shift on the schedule as agreed?,last group,chatgpt-beast,CC-BY-SA-4.0
+B2015,Our wrap-up policy sends the balances of all trip funds to the fund listed last. Apply it to this sheet.,last group,chatgpt-beast,CC-BY-SA-4.0
+B2016,Pool the groups' remaining studio minutes in the last group on the booking list. That's the carryover rule.,last group,chatgpt-beast,CC-BY-SA-4.0
+B2017,What did all the stalls take in altogether?,total of,chatgpt-beast,CC-BY-SA-4.0
+B2018,Combine the mileage figures for all the delivery routes into one total.,total of,chatgpt-beast,CC-BY-SA-4.0
+B2019,How much pantry space do the shelves hold between them?,total of,chatgpt-beast,CC-BY-SA-4.0
+B2020,Give me the grand total of the class fundraising balances.,total of,chatgpt-beast,CC-BY-SA-4.0
+B2021,Add the receipt amounts inside each travel envelope and give me a subtotal per envelope.,add up each,chatgpt-beast,CC-BY-SA-4.0
+B2022,How many hours are recorded on each timesheet across all its entries?,add up each,chatgpt-beast,CC-BY-SA-4.0
+B2023,For each picnic basket on this sheet I need the combined weight of its contents.,add up each,chatgpt-beast,CC-BY-SA-4.0
+B2024,Work out each player's score by adding the rounds on their card.,add up each,chatgpt-beast,CC-BY-SA-4.0
+B2025,Divide each house's water bill by its resident count on the other sheet. Leave houses with no residents pending.,divide each,chatgpt-beast,CC-BY-SA-4.0
+B2026,What's the fuel cost per mile for each van? Match the fuel and mileage logs by van and leave the result blank for zero miles.,divide each,chatgpt-beast,CC-BY-SA-4.0
+B2027,Match the harvest totals to the planted areas by plot and give me kilos per acre for each. Skip the calculation for zero-acre plots.,divide each,chatgpt-beast,CC-BY-SA-4.0
+B2028,Can you work out the cost per guest for each party from the expense sheet and the attendance sheet? Leave any party with zero guests unresolved.,divide each,chatgpt-beast,CC-BY-SA-4.0
+B2029,Which set of minutes has the most recent meeting date?,newest of,chatgpt-beast,CC-BY-SA-4.0
+B2030,Pick the latest edition of the handbook by its edition number.,newest of,chatgpt-beast,CC-BY-SA-4.0
+B2031,Show me whichever photo was taken most recently.,newest of,chatgpt-beast,CC-BY-SA-4.0
+B2032,Which of these quotes did the painter issue last?,newest of,chatgpt-beast,CC-BY-SA-4.0
+B2033,Find the library book on this cart with the earliest publication date.,oldest of,chatgpt-beast,CC-BY-SA-4.0
+B2034,Which draft is the earliest version according to the revision numbers?,oldest of,chatgpt-beast,CC-BY-SA-4.0
+B2035,Pull up the receipt with the oldest purchase date.,oldest of,chatgpt-beast,CC-BY-SA-4.0
+B2036,Which jar of jam was made first according to the dates on the lids?,oldest of,chatgpt-beast,CC-BY-SA-4.0
+B2037,How many of these orders are for pickup?,count where,chatgpt-beast,CC-BY-SA-4.0
+B2038,Count the hikes on my list that are under five miles.,count where,chatgpt-beast,CC-BY-SA-4.0
+B2039,How many guests marked the vegetarian option?,count where,chatgpt-beast,CC-BY-SA-4.0
+B2040,I need the number of invoices that still have a balance.,count where,chatgpt-beast,CC-BY-SA-4.0
+B2041,Does even one of these recipes use peanuts?,any where,chatgpt-beast,CC-BY-SA-4.0
+B2042,Is there a Saturday appointment left on this schedule?,any where,chatgpt-beast,CC-BY-SA-4.0
+B2043,Do any of the campers need a ride home?,any where,chatgpt-beast,CC-BY-SA-4.0
+B2044,Check whether at least one of these coats comes in my size.,any where,chatgpt-beast,CC-BY-SA-4.0
+B2045,Has everyone on the trip returned a permission slip?,every where,chatgpt-beast,CC-BY-SA-4.0
+B2046,Are all the freezer readings below zero?,every where,chatgpt-beast,CC-BY-SA-4.0
+B2047,Check that each room on the checklist has a working lamp.,every where,chatgpt-beast,CC-BY-SA-4.0
+B2048,Did every delivery arrive with a signature?,every where,chatgpt-beast,CC-BY-SA-4.0
+B2049,What fraction of the survey replies favored Sunday?,share where,chatgpt-beast,CC-BY-SA-4.0
+B2050,Give me the exact proportion of rented bikes that came back before noon.,share where,chatgpt-beast,CC-BY-SA-4.0
+B2051,Out of all the bulbs we planted what fraction sprouted?,share where,chatgpt-beast,CC-BY-SA-4.0
+B2052,What share of the entries on this grocery receipt are marked organic? Give it as a fraction.,share where,chatgpt-beast,CC-BY-SA-4.0
+B2053,What was my average commute time across these ten trips?,average of,chatgpt-beast,CC-BY-SA-4.0
+B2054,Find the mean of the temperatures written on this card.,average of,chatgpt-beast,CC-BY-SA-4.0
+B2055,How much did a loaf cost on average across these bakery visits?,average of,chatgpt-beast,CC-BY-SA-4.0
+B2056,Give me the arithmetic average of my practice scores.,average of,chatgpt-beast,CC-BY-SA-4.0
+B2057,Tally this stack of ballots by candidate.,count by,chatgpt-beast,CC-BY-SA-4.0
+B2058,From the signup list can you give me a head count by T-shirt size?,count by,chatgpt-beast,CC-BY-SA-4.0
+B2059,Break down these repair requests by appliance type and show the number of requests for each type.,count by,chatgpt-beast,CC-BY-SA-4.0
+B2060,How many postcards in this batch came from each country?,count by,chatgpt-beast,CC-BY-SA-4.0
+B2061,How many different authors appear on my reading list?,count different,chatgpt-beast,CC-BY-SA-4.0
+B2062,Count the distinct street names in these addresses.,count different,chatgpt-beast,CC-BY-SA-4.0
+B2063,How many separate households ordered tickets if repeated household IDs only count once?,count different,chatgpt-beast,CC-BY-SA-4.0
+B2064,What's the number of unique bird species in our sightings log?,count different,chatgpt-beast,CC-BY-SA-4.0
+B2065,Pass the welcome packet to Rosa at check-in.,hand to,chatgpt-beast,CC-BY-SA-4.0
+B2066,Could you hand the storage key to the evening caretaker at six?,hand to,chatgpt-beast,CC-BY-SA-4.0
+B2067,Give Jamal the team's expense folder after lunch.,hand to,chatgpt-beast,CC-BY-SA-4.0
+B2068,Turn the signed scorecard over to the referee at the end of the match.,hand to,chatgpt-beast,CC-BY-SA-4.0
+B2069,Ask the florist what time we can collect the bouquet.,ask,chatgpt-beast,CC-BY-SA-4.0
+B2070,Could you check with Liam about whether he needs a lift?,ask,chatgpt-beast,CC-BY-SA-4.0
+B2071,At lunch find out from Bea which soup she'd like.,ask,chatgpt-beast,CC-BY-SA-4.0
+B2072,Get in touch with the hall manager this afternoon to ask how wide the doorway is.,ask,chatgpt-beast,CC-BY-SA-4.0
+B2073,Let the ushers know the balcony is closed tonight.,tell,chatgpt-beast,CC-BY-SA-4.0
+B2074,Could you tell Dad the train is running ten minutes late?,tell,chatgpt-beast,CC-BY-SA-4.0
+B2075,Give the coach the news that the field is open again.,tell,chatgpt-beast,CC-BY-SA-4.0
+B2076,Please inform the front desk that our visitor has arrived.,tell,chatgpt-beast,CC-BY-SA-4.0
+B2077,Remind me to bring the folding chairs tomorrow morning.,remind,chatgpt-beast,CC-BY-SA-4.0
+B2078,Give Eli a nudge at four about returning his library books.,remind,chatgpt-beast,CC-BY-SA-4.0
+B2079,Can you jog my memory about the parking pass before I leave at eight?,remind,chatgpt-beast,CC-BY-SA-4.0
+B2080,Send the cast a reminder about dress rehearsal an hour beforehand.,remind,chatgpt-beast,CC-BY-SA-4.0
+B2081,Wait up to ten minutes for the host to admit us. Leave the visit pending if we're still outside.,wait for,chatgpt-beast,CC-BY-SA-4.0
+B2082,Can you hold for the caterer's confirmation for half an hour and leave the booking open if there's no reply?,wait for,chatgpt-beast,CC-BY-SA-4.0
+B2083,Give the receipt email five minutes to arrive. Keep the claim pending if it doesn't show up.,wait for,chatgpt-beast,CC-BY-SA-4.0
+B2084,Pause for the supervisor's signature for up to a day. Keep the request on hold after that.,wait for,chatgpt-beast,CC-BY-SA-4.0
+B2085,Run the pantry inventory every Friday at noon.,every,chatgpt-beast,CC-BY-SA-4.0
+B2086,Could you start a fresh attendance sheet at eight each school morning?,every,chatgpt-beast,CC-BY-SA-4.0
+B2087,Back up the family album on the first of each month.,every,chatgpt-beast,CC-BY-SA-4.0
+B2088,Have the greenhouse logger take a reading every fifteen minutes.,every,chatgpt-beast,CC-BY-SA-4.0
+B2089,Switch on the porch light when the gate opens.,when,chatgpt-beast,CC-BY-SA-4.0
+B2090,Once the receipt lands in my inbox start the reimbursement form.,when,chatgpt-beast,CC-BY-SA-4.0
+B2091,Can the check-in sheet open as soon as the host scans their badge?,when,chatgpt-beast,CC-BY-SA-4.0
+B2092,Start the wash cycle when the lid clicks shut.,when,chatgpt-beast,CC-BY-SA-4.0
+B2093,Set Friday at noon as the deadline for the menu draft.,by,chatgpt-beast,CC-BY-SA-4.0
+B2094,Can you make the permission slips due by the end of school on Tuesday?,by,chatgpt-beast,CC-BY-SA-4.0
+B2095,Put a finish deadline of six tonight on the room setup.,by,chatgpt-beast,CC-BY-SA-4.0
+B2096,Mark the quilt entry as due no later than March 3.,by,chatgpt-beast,CC-BY-SA-4.0
+B2097,Record that we moved rehearsal indoors because the roof over the stage leaks.,because,chatgpt-beast,CC-BY-SA-4.0
+B2098,Could you add the reason for my refund request? The mug arrived cracked.,because,chatgpt-beast,CC-BY-SA-4.0
+B2099,Put down the broken lift as the reason we switched meeting rooms.,because,chatgpt-beast,CC-BY-SA-4.0
+B2100,On the van booking note that we chose the larger vehicle to fit the cellos.,because,chatgpt-beast,CC-BY-SA-4.0
+B2101,Keep checking the noticeboard until the cast list goes up.,until,chatgpt-beast,CC-BY-SA-4.0
+B2102,Can you keep trying the printer until the test page comes out?,until,chatgpt-beast,CC-BY-SA-4.0
+B2103,Refresh the arrivals screen repeatedly until the platform number appears.,until,chatgpt-beast,CC-BY-SA-4.0
+B2104,Keep playing the practice track on repeat until the instructor gives the stop signal.,until,chatgpt-beast,CC-BY-SA-4.0
+B2105,The desk logged the callback after eight minutes. Did it come within the ten-minute wait?,came in time,chatgpt-beast,CC-BY-SA-4.0
+B2106,We allowed half an hour for the ticket email and the inbox recorded a 34-minute delay. Was it in time?,came in time,chatgpt-beast,CC-BY-SA-4.0
+B2107,The gate sensor says the shuttle arrived twelve minutes into our fifteen-minute window. Did it make the cutoff?,came in time,chatgpt-beast,CC-BY-SA-4.0
+B2108,According to the timer the oven beeped after 22 minutes. Was that within our 20-minute limit?,came in time,chatgpt-beast,CC-BY-SA-4.0
+B2109,Sort these paint samples from lightest to darkest.,none,chatgpt-beast,CC-BY-SA-4.0
+B2110,Translate the picnic invitation into Spanish.,none,chatgpt-beast,CC-BY-SA-4.0
+B2111,What's the median rent in this list of apartments?,none,chatgpt-beast,CC-BY-SA-4.0
+B2112,Change the recipe measurements from cups to milliliters.,none,chatgpt-beast,CC-BY-SA-4.0
+B2113,Which suitcase on this sheet weighs the least?,none,chatgpt-beast,CC-BY-SA-4.0
+B2114,Can you remove duplicate phone numbers from my contact list?,none,chatgpt-beast,CC-BY-SA-4.0
+B2115,Show me the hikes on this list that allow dogs.,none,chatgpt-beast,CC-BY-SA-4.0
+B2116,Rename the folder for our summer trip to Lake Weekend.,none,chatgpt-beast,CC-BY-SA-4.0

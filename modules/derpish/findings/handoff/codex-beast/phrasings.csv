@@ -1,0 +1,6 @@
+word,phrasing,register,why
+count by,find the number of {1} for each {2},person,Ask for separate counts from one list.
+count by,count the number of {1} for each {2},person,Keep the grouping key explicit.
+count by,show the number of {1} for each {2},person,Keep the grouping key explicit.
+count by,find the number of {1} in each {2},person,Name the grouping key.
+count by,"for each {2}, how many {1} are there",person,The key comes first.

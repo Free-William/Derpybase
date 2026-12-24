@@ -1,0 +1,23 @@
+id,ask,expect,author,licence
+CBT001,How many more coats than hats did we sell?,none,codex-beast,CC-BY-SA-4.0
+CBT002,Show me how many seats each guest asked for.,none,codex-beast,CC-BY-SA-4.0
+CBT003,Who was the last person in the queue?,none,codex-beast,CC-BY-SA-4.0
+CBT004,What's the average of the two middle prices after sorting?,none,codex-beast,CC-BY-SA-4.0
+CBT005,List any orders where the total is missing.,none,codex-beast,CC-BY-SA-4.0
+CBT006,Give me every address where a parcel was left.,none,codex-beast,CC-BY-SA-4.0
+CBT007,Which day had the highest count of late arrivals?,none,codex-beast,CC-BY-SA-4.0
+CBT008,Sort by newest first and keep the whole list.,none,codex-beast,CC-BY-SA-4.0
+CBT009,What's the total number of pages in the longest book?,none,codex-beast,CC-BY-SA-4.0
+CBT010,Show the share price for each company.,none,codex-beast,CC-BY-SA-4.0
+CBT011,Is the average above ten?,none,codex-beast,CC-BY-SA-4.0
+CBT012,Count backwards by threes from twenty.,none,codex-beast,CC-BY-SA-4.0
+CBT013,I don't need to know how many were late. Was anyone late at all?,any where,codex-beast,CC-BY-SA-4.0
+CBT014,Was at least one parcel marked 'every item checked'?,any where,codex-beast,CC-BY-SA-4.0
+CBT015,"Is there a signature on every form, even the newest one?",every where,codex-beast,CC-BY-SA-4.0
+CBT016,"Did all the shops reach their own sales targets, regardless of the total?",every where,codex-beast,CC-BY-SA-4.0
+CBT017,How many students got a mark of 'average'?,count where,codex-beast,CC-BY-SA-4.0
+CBT018,How many parcels weigh more than the stated average of five pounds?,count where,codex-beast,CC-BY-SA-4.0
+CBT019,I know how many voted. What percentage of those eligible is that?,share where,codex-beast,CC-BY-SA-4.0
+CBT020,What fraction of the letters say 'return to sender' anywhere on them?,share where,codex-beast,CC-BY-SA-4.0
+CBT021,Ignore the newest copy and give me the earliest dated one in the whole set.,oldest of,codex-beast,CC-BY-SA-4.0
+CBT022,"Among the letters labelled 'oldest child', which was sent last?",newest of,codex-beast,CC-BY-SA-4.0

@@ -1,0 +1,69 @@
+id,ask,expect,author,licence
+CBH001,I've sorted the socks into baskets. How many are in each?,count each,codex-beast,CC-BY-SA-4.0
+CBH002,Give me a head count for each of these ready-made teams.,count each,codex-beast,CC-BY-SA-4.0
+CBH003,The envelopes are packed. How many tickets in each one?,count each,codex-beast,CC-BY-SA-4.0
+CBH004,Tell me how many are in each pile on the table.,count each,codex-beast,CC-BY-SA-4.0
+CBH005,"Split 37 whole treats between the pens in proportion to the number of dogs, giving spare ones in pen order.",share out,codex-beast,CC-BY-SA-4.0
+CBH006,"Divide the tip among crews by hours worked, with extra pennies going down the list.",share out,codex-beast,CC-BY-SA-4.0
+CBH007,"Give each class its fair cut of the 80 pencils by class size, passing extras out in order.",share out,codex-beast,CC-BY-SA-4.0
+CBH008,Break up the bill by how many meals each table had and put leftover cents on the earliest tables first.,share out,codex-beast,CC-BY-SA-4.0
+CBH009,Our rule gives the whole bonus to the first team listed. Apply it.,first group,codex-beast,CC-BY-SA-4.0
+CBH010,Put the full delivery charge on the first household in line as agreed.,first group,codex-beast,CC-BY-SA-4.0
+CBH011,By house rules the opening act gets all the tips. Pay them.,first group,codex-beast,CC-BY-SA-4.0
+CBH012,Credit the entire rebate to the first club on the sheet under our agreement.,first group,codex-beast,CC-BY-SA-4.0
+CBH013,The final crew on the rota gets the whole pot under our rules. Settle it.,last group,codex-beast,CC-BY-SA-4.0
+CBH014,Under the agreement put all the postage on the last order in the book.,last group,codex-beast,CC-BY-SA-4.0
+CBH015,Give the entire prize to the team at the end of the list as required.,last group,codex-beast,CC-BY-SA-4.0
+CBH016,Our rule puts all the change in the last jar. Do that.,last group,codex-beast,CC-BY-SA-4.0
+CBH017,What do all those subtotals come to together?,total of,codex-beast,CC-BY-SA-4.0
+CBH018,Roll the branch totals into one figure.,total of,codex-beast,CC-BY-SA-4.0
+CBH019,How much do we owe across all the tables put together?,total of,codex-beast,CC-BY-SA-4.0
+CBH020,What's the combined weight of those loads?,total of,codex-beast,CC-BY-SA-4.0
+CBH021,How much money is in each of these jars?,add up each,codex-beast,CC-BY-SA-4.0
+CBH022,Give me a separate bill for each table by adding its slips.,add up each,codex-beast,CC-BY-SA-4.0
+CBH023,"For each of these crews, add their hours together.",add up each,codex-beast,CC-BY-SA-4.0
+CBH024,What does each packed crate weigh if you sum the weights of its contents?,add up each,codex-beast,CC-BY-SA-4.0
+CBH025,"For each shop divide its takings by its hours open, flagging any closed ones.",divide each,codex-beast,CC-BY-SA-4.0
+CBH026,Match each town's bill to its population and tell me the cost per person in each town.,divide each,codex-beast,CC-BY-SA-4.0
+CBH027,What's the fuel used per mile for each van from these two sheets?,divide each,codex-beast,CC-BY-SA-4.0
+CBH028,"Divide each club's rent by its membership, setting aside clubs with no members.",divide each,codex-beast,CC-BY-SA-4.0
+CBH029,Which note was written most recently?,newest of,codex-beast,CC-BY-SA-4.0
+CBH030,Pull up the latest edition in this stack.,newest of,codex-beast,CC-BY-SA-4.0
+CBH031,Which of these photos was taken last?,newest of,codex-beast,CC-BY-SA-4.0
+CBH032,Give me the most up-to-date copy by version number.,newest of,codex-beast,CC-BY-SA-4.0
+CBH033,Find the earliest dated letter in here.,oldest of,codex-beast,CC-BY-SA-4.0
+CBH034,Which receipt goes back the furthest?,oldest of,codex-beast,CC-BY-SA-4.0
+CBH035,Show me the first release by version number.,oldest of,codex-beast,CC-BY-SA-4.0
+CBH036,Which loaf was baked longest ago?,oldest of,codex-beast,CC-BY-SA-4.0
+CBH037,How many keys are still missing?,count where,codex-beast,CC-BY-SA-4.0
+CBH038,Tell me the number of runners who finished under an hour.,count where,codex-beast,CC-BY-SA-4.0
+CBH039,How many of these shirts are green?,count where,codex-beast,CC-BY-SA-4.0
+CBH040,Give me a tally of the kids who brought lunch.,count where,codex-beast,CC-BY-SA-4.0
+CBH041,Is even one seat free?,any where,codex-beast,CC-BY-SA-4.0
+CBH042,Did anybody leave before lunch?,any where,codex-beast,CC-BY-SA-4.0
+CBH043,Do we have a single working torch left?,any where,codex-beast,CC-BY-SA-4.0
+CBH044,Was there ever a day we sold out?,any where,codex-beast,CC-BY-SA-4.0
+CBH045,Has everyone signed in?,every where,codex-beast,CC-BY-SA-4.0
+CBH046,Are all the doors locked?,every where,codex-beast,CC-BY-SA-4.0
+CBH047,Did the whole class pass without exception?,every where,codex-beast,CC-BY-SA-4.0
+CBH048,Is each of these stamps unused?,every where,codex-beast,CC-BY-SA-4.0
+CBH049,What fraction of the tickets went unsold?,share where,codex-beast,CC-BY-SA-4.0
+CBH050,What percentage of us came by bus?,share where,codex-beast,CC-BY-SA-4.0
+CBH051,"Out of all the bulbs, what proportion came up?",share where,codex-beast,CC-BY-SA-4.0
+CBH052,What share of the pies did we sell?,share where,codex-beast,CC-BY-SA-4.0
+CBH053,What's the mean weight of these apples?,average of,codex-beast,CC-BY-SA-4.0
+CBH054,How long did we wait on average?,average of,codex-beast,CC-BY-SA-4.0
+CBH055,"If all our walks had been the same length, how long would one have been?",average of,codex-beast,CC-BY-SA-4.0
+CBH056,What's the average price on those tags?,average of,codex-beast,CC-BY-SA-4.0
+CBH057,Sort the postcards by country and tell me how many per country.,count by,codex-beast,CC-BY-SA-4.0
+CBH058,From this guest list give me head counts broken down by hometown.,count by,codex-beast,CC-BY-SA-4.0
+CBH059,Tally these cars by colour.,count by,codex-beast,CC-BY-SA-4.0
+CBH060,Group the books by author and count the books in each group.,count by,codex-beast,CC-BY-SA-4.0
+CBH061,Show me the three cheapest fares.,none,codex-beast,CC-BY-SA-4.0
+CBH062,Which names appear twice?,none,codex-beast,CC-BY-SA-4.0
+CBH063,What's the middle price when you line them up?,none,codex-beast,CC-BY-SA-4.0
+CBH064,Put the letters in date order.,none,codex-beast,CC-BY-SA-4.0
+CBH065,How many are there altogether?,none,codex-beast,CC-BY-SA-4.0
+CBH066,Remove the cancelled bookings.,none,codex-beast,CC-BY-SA-4.0
+CBH067,Who spent the most?,none,codex-beast,CC-BY-SA-4.0
+CBH068,Can you give me a copy of the list?,none,codex-beast,CC-BY-SA-4.0

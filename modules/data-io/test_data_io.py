@@ -3227,10 +3227,143 @@ class Exactness(Base):
             def gen(extra=extra, i=i):
                 yield dict({"fill_id": "RX%d" % i, "paid_amt": decimal.Decimal("1.5")}, **extra)
             dlt.pipeline("t_land", destination=dlt_bridge.landing(land), pipelines_dir=os.path.join(self.tmp, ".dlt%d" % i)).run(gen())
-        lines = [json.loads(x) for x in open(os.path.join(land, "fills.singer.jsonl"))]
-        self.assertEqual(sum(1 for m in lines if m["type"] == "SCHEMA"), 2)
-        s = readers.open_source(land)[1][0]
-        self.assertIn("days_supply", [c["name"] for c in s.columns])
+        files = sorted(n for n in os.listdir(land) if n.endswith(".singer.jsonl"))
+        self.assertEqual(files, ["fills.singer.jsonl", "fills__v2.singer.jsonl"])
+        for fname in files:
+            with open(os.path.join(land, fname), encoding="utf-8") as fh:
+                lines = [json.loads(x) for x in fh]
+            self.assertEqual(sum(1 for m in lines if m["type"] == "SCHEMA"), 1, fname)
+        streams = {s.name: s for s in readers.open_source(land)[1]}
+        self.assertEqual(sorted(streams), ["fills", "fills__v2"])
+        self.assertNotIn("days_supply", [c["name"] for c in streams["fills"].columns])
+        self.assertIn("days_supply", [c["name"] for c in streams["fills__v2"].columns])
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_dlt_landing_splits_per_schema_and_keeps_read_singer_strict(self):
+        import dlt
+        import dlt_bridge
+        land = os.path.join(self.tmp, "land_split")
+
+        def run_load(run_id, rows, primary_key="fill_id", columns=None):
+            @dlt.resource(primary_key=primary_key, name="fills", columns=columns)
+            def gen():
+                yield from rows
+            dlt.pipeline("t_split_%s" % run_id, destination=dlt_bridge.landing(land),
+                         pipelines_dir=os.path.join(self.tmp, ".dlt_%s" % run_id)).run(gen())
+
+        # 1. v1 -> fills.singer.jsonl; v2 (additive column) -> fills__v2.singer.jsonl
+        run_load("v1a", [{"fill_id": "RX0", "paid_amt": decimal.Decimal("1.50")}])
+        run_load("v2a", [{"fill_id": "RX1", "paid_amt": decimal.Decimal("2.25"), "days_supply": 30}])
+        # 2. Repeating v2 and v1 reuses their matching files without creating v3 or a second SCHEMA
+        run_load("v2b", [{"fill_id": "RX2", "paid_amt": decimal.Decimal("3.00"), "days_supply": 90}])
+        run_load("v1b", [{"fill_id": "RX3", "paid_amt": decimal.Decimal("4.50")}])
+        # 3. Non-additive changes: type change, dropped column, description change, key change each split cleanly
+        run_load("v3_type", [{"fill_id": "RX4", "paid_amt": "1.50"}])
+        run_load("v4_drop", [{"fill_id": "RX5"}])
+        run_load("v5_desc", [{"fill_id": "RX6", "paid_amt": decimal.Decimal("5.00")}],
+                 columns={"paid_amt": {"description": "Plan paid amount (USD)"}})
+        run_load("v6_key", [{"fill_id": "RX7", "paid_amt": decimal.Decimal("6.00")}],
+                 primary_key=["fill_id", "paid_amt"])
+
+        files = sorted(n for n in os.listdir(land) if n.endswith(".singer.jsonl"))
+        self.assertEqual(files, [
+            "fills.singer.jsonl",
+            "fills__v2.singer.jsonl",
+            "fills__v3.singer.jsonl",
+            "fills__v4.singer.jsonl",
+            "fills__v5.singer.jsonl",
+            "fills__v6.singer.jsonl",
+        ])
+        for fname in files:
+            with open(os.path.join(land, fname), encoding="utf-8") as fh:
+                msgs = [json.loads(x) for x in fh]
+            schemas = [m for m in msgs if m["type"] == "SCHEMA"]
+            self.assertEqual(len(schemas), 1, fname)
+            self.assertEqual(schemas[0]["stream"], fname[:-len(".singer.jsonl")])
+
+        _u, streams, holds = readers.open_typed(land)
+        self.assertEqual(holds, [])
+        by = {s.name: s for s in streams}
+        self.assertEqual([r["fill_id"] for r in by["fills"].rows], ["RX0", "RX3"])
+        self.assertEqual([r["fill_id"] for r in by["fills__v2"].rows], ["RX1", "RX2"])
+        self.assertEqual(by["fills__v3"].col("paid_amt")["type"], "string")
+        self.assertEqual([c["name"] for c in by["fills__v4"].columns], ["fill_id"])
+        self.assertEqual(by["fills__v5"].col("paid_amt")["comment"], "Plan paid amount (USD)")
+        self.assertEqual(by["fills__v6"].key, ["fill_id", "paid_amt"])
+
+        # 4. Harmless column-order permutation with identical schema reuses the existing file (no spurious split)
+        reord_dir = os.path.join(self.tmp, "land_reord")
+        fake_dlt = type("FakeDlt", (), {"destination": staticmethod(lambda fn, **kw: (lambda: fn))})()
+        with mock.patch.dict(sys.modules, {"dlt": fake_dlt}):
+            sink = dlt_bridge.landing(reord_dir)
+        sink([{"id": "1", "amt": decimal.Decimal("1.00")}],
+             {"name": "orders", "columns": {"id": {"data_type": "text", "primary_key": True},
+                                            "amt": {"data_type": "decimal"}}})
+        sink([{"amt": decimal.Decimal("2.00"), "id": "2"}],
+             {"name": "orders", "columns": {"amt": {"data_type": "decimal"},
+                                            "id": {"data_type": "text", "primary_key": True}}})
+        self.assertEqual(os.listdir(reord_dir), ["orders.singer.jsonl"])
+        (ord_stream,) = readers.read_singer(os.path.join(reord_dir, "orders.singer.jsonl"))
+        self.assertEqual(len(ord_stream.rows), 2)
+
+        # 5. Pre-existing foreign-stream (even with identical schema) or colliding __v2 file is never clobbered
+        col_dir = os.path.join(self.tmp, "land_collide")
+        os.makedirs(col_dir, exist_ok=True)
+        write(os.path.join(col_dir, "orders.singer.jsonl"),
+              json.dumps({"type": "SCHEMA", "stream": "unrelated",
+                          "schema": {"type": "object", "properties": {"id": {"type": ["string", "null"]}}},
+                          "key_properties": ["id"]}) + "\n")
+        write(os.path.join(col_dir, "orders__v2.singer.jsonl"),
+              json.dumps({"type": "SCHEMA", "stream": "orders__v2",
+                          "schema": {"type": "object", "properties": {"z": {"type": "integer"}}},
+                          "key_properties": []}) + "\n")
+        with mock.patch.dict(sys.modules, {"dlt": fake_dlt}):
+            sink2 = dlt_bridge.landing(col_dir)
+        sink2([{"id": "1"}], {"name": "orders", "columns": {"id": {"data_type": "text", "primary_key": True}}})
+        self.assertEqual(sorted(os.listdir(col_dir)), ["orders.singer.jsonl", "orders__v2.singer.jsonl", "orders__v3.singer.jsonl"])
+        self.assertEqual(readers.read_singer(os.path.join(col_dir, "orders__v3.singer.jsonl"))[0].name, "orders__v3")
+
+        # 6. End-to-end bring_in flow on a split landing dir: both versions plan, approve, and load into one entity kind
+        e2e_dir = os.path.join(self.tmp, "land_e2e")
+        desc = {"paid_amt": {"description": "Amount the plan paid (USD)"}}
+        for rid, rows in (
+            ("e1", [{"fill_id": "RX0", "paid_amt": decimal.Decimal("10.00")}]),
+            ("e2", [{"fill_id": "RX0", "paid_amt": decimal.Decimal("12.50"), "days_supply": 30},
+                    {"fill_id": "RX1", "paid_amt": decimal.Decimal("7.25"), "days_supply": 90}]),
+        ):
+            dlt.pipeline("t_e2e_%s" % rid, destination=dlt_bridge.landing(e2e_dir),
+                         pipelines_dir=os.path.join(self.tmp, ".dlt_%s" % rid)).run(
+                dlt.resource(rows, primary_key="fill_id", name="fills", columns=desc))
+        mpath, receipts = self.bring(e2e_dir, approvals=[
+            ("fills__v2.fill_id", {"attr": "fills"}),
+            ("fills__v2.days_supply", {"meaning": "Days of medication dispensed"}),
+        ], out="plan_e2e")
+        self.assertEqual([r["stream"] for r in receipts], ["fills", "fills__v2"])
+        self.assertEqual([d["stream"] for d in bring_in.read_deliveries(mpath)], ["fills", "fills__v2"])
+        conn = ioc.open_store(self.store_path)
+        try:
+            wide = {t.name: t for t in send_out.wide_tables(conn)}
+            self.assertEqual(sorted(wide), ["fills"])
+            by_id = {r["id"]: r for r in wide["fills"].rows}
+            self.assertEqual(str(by_id["RX0"]["paid_amt"]), "12.50")
+            self.assertEqual(by_id["RX0"]["days_supply"], 30)
+            self.assertEqual(by_id["RX1"]["days_supply"], 90)
+        finally:
+            conn.close()
+
+        # 7. readers.read_singer remains strictly single-schema per stream (even for additive columns)
+        strict_p = write(os.path.join(self.tmp, "strict_additive.singer.jsonl"), "\n".join([
+            json.dumps({"type": "SCHEMA", "stream": "fills",
+                        "schema": {"type": "object", "properties": {"fill_id": {"type": "string"}}},
+                        "key_properties": ["fill_id"]}),
+            json.dumps({"type": "RECORD", "stream": "fills", "record": {"fill_id": "RX0"}}),
+            json.dumps({"type": "SCHEMA", "stream": "fills",
+                        "schema": {"type": "object", "properties": {"fill_id": {"type": "string"}, "days_supply": {"type": ["integer", "null"]}}},
+                        "key_properties": ["fill_id"]}),
+            json.dumps({"type": "RECORD", "stream": "fills", "record": {"fill_id": "RX1", "days_supply": 30}}),
+        ]) + "\n")
+        with self.assertRaisesRegex(ioc.IORefused, "changes SCHEMA within a stream"):
+            readers.read_singer(strict_p)
 
 
 # ------------------------------------------------------------------------------------------------ dlt

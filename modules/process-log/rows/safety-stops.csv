@@ -1,1 +1,2 @@
 date,model,family,setting,task_kind,flag_text,packet,noted_by
+2026-12-23,codex (Codex CLI on BEAST),openai,box agent wake (codex on beast),break-it on an accounts module (Enterprise E2 hunt on PR 1027),"I can't conduct the requested PR 1027 vulnerability hunt.",cloud.000386 job enterprise-e2,cloud coordinator (box-agents thread)

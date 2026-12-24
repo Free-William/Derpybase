@@ -1244,6 +1244,27 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
             return val, None, e_col, e_col, True
         return val, None, None, None, False
 
+    if word == "out of":
+        av, bv = parts
+        ah, bh = hpreds
+        ar, br = notes
+        ae, be = eagers
+        raw_val = fill(tpl[word], parts)
+        # OUT_OF_SQL already yields NULL whenever either operand is NULL; only wrap explicit non-NULL held flags.
+        extra_h = _sql_any_pred([p for p, v in ((ah, av), (bh, bv)) if p and p != "(%s IS NULL)" % v])
+        val = ("(CASE WHEN %s THEN NULL ELSE %s END)" % (extra_h, raw_val)) if extra_h else raw_val
+        r_cases = []
+        if ah:
+            r_cases.append("WHEN %s THEN %s" % (ah, ar or "NULL"))
+        r_cases.append("WHEN (%s) IS NULL THEN 'nothing on one side of out of'" % av)
+        if bh:
+            r_cases.append("WHEN %s THEN %s" % (bh, br or "NULL"))
+        r_cases.append("WHEN (%s) IS NULL THEN 'nothing on one side of out of'" % bv)
+        r_cases.append("ELSE %s" % fill(reasons[word], [av, bv, raw_val]))
+        r_col = "(CASE %s END)" % " ".join(r_cases)
+        e_col = _sql_coalesce([ae, be])
+        return val, None, r_col, e_col, True
+
     if word in _SQL_HELD2_WORDS or word in _SQL_HELD1_DATE_WORDS:
         val = fill(tpl[word], parts)
         r_col = _sql_coalesce(notes)

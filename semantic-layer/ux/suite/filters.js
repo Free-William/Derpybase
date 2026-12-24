@@ -227,7 +227,7 @@
   /* ---- the filter dialog: General, Condition, Top ---- */
   function dialog(f, fi, list) {
     list = list || st.filters;
-    var old = $('#fdlg'); if (old) old.remove();
+    var opener = document.activeElement, old = $('#fdlg'); if (old) old.remove();
     var fd = field(f), dim = isDim(f), ms = S.fieldsOf(st.ds).filter(function (x) { return x.kind === 'measure'; }), ex = fi != null ? list[fi] : null;
     var ov = h('div', 'dlg', null, document.body); ov.id = 'fdlg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Filter ' + fd.label);
     var box = h('div', 'dbox', null, ov), hd = h('div', 'dhd', null, box); hd.appendChild(F.chip(fd, { compact: true })); h('b', null, 'Filter', hd);
@@ -251,7 +251,10 @@
         var lst = h('div', 'qlist big', null, body); P.boxes = [];
         vals.forEach(function (o) { var l = h('label', null, null, lst), i = document.createElement('input'); i.type = 'checkbox'; i.checked = !ex || (ex[0] === 'in' || ex[0] === 'nin' ? ex[2].indexOf(o.v) >= 0 : true); P.boxes.push(i); l.appendChild(i); h('span', null, String(o.v), l); h('small', null, o.n, l); i.onchange = update; });
         var bar = h('div', 'qbtns', null, body); h('button', 'dchip', 'All', bar).onclick = function () { P.boxes.forEach(function (i) { i.checked = true; }); update(); }; h('button', 'dchip', 'None', bar).onclick = function () { P.boxes.forEach(function (i) { i.checked = false; }); update(); };
-        P.mode.onchange = P.wild.oninput = update; P.wild.addEventListener('keydown', function (e) { e.stopPropagation(); });
+        P.mode.onchange = P.wild.oninput = update; P.wild.addEventListener('keydown', function (e) {
+          /* Let search clear its draft first. Empty Escape belongs to the dialog. */
+          if (e.key !== 'Escape' || P.wild.value || e.isComposing) e.stopPropagation();
+        });
       } else if (tab === 'gen') {
         var r2 = h('div', 'drow', null, body); P.lo = h('input', null, null, r2); P.hi = h('input', null, null, r2); var out = h('output', null, '', r2);
         [P.lo, P.hi].forEach(function (i, n) { i.type = 'range'; i.min = d.lo; i.max = d.hi; i.step = (d.hi - d.lo) / 200 || 1; i.value = ex && ex[0] === 'range' ? ex[2 + n] : n ? d.hi : d.lo; i.oninput = function () { out.textContent = fmt(Math.min(+P.lo.value, +P.hi.value)) + ' to ' + fmt(Math.max(+P.lo.value, +P.hi.value)); update(); }; }); P.lo.oninput();
@@ -273,7 +276,7 @@
       update();
     }
     var ok = h('button', 'dchip on', 'OK', foot), no = h('button', 'dchip', 'Cancel', foot);
-    function close() { ov.remove(); }
+    function close() { ov.remove(); if (opener && opener.isConnected) opener.focus(); }
     ok.onclick = function () { var o = candidate(); close(); A.push(); if (fi != null) list.splice(fi, 1); var k = o && kindOf(o); if (o) { for (var j = list.length - 1; j >= 0; j--) if (kindOf(list[j]) === k && fieldOfFilter(list[j]) === f) list.splice(j, 1); list.push(o); } A.paint(o ? label(o) : 'No filter on ' + fd.label); };
     no.onclick = close; ov.addEventListener('pointerdown', function (e) { if (e.target === ov) close(); });
     ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } if (e.key === 'Enter' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'TEXTAREA') { e.stopPropagation(); ok.click(); } });

@@ -1,0 +1,326 @@
+model,node,reply
+qwen3.6:35b-a3b,cb001,missing: Which three loaves sold out earliest on Saturdays?
+qwen3.6:35b-a3b,cb002,missing: Only count days we baked at least twenty of that loaf.
+qwen3.6:35b-a3b,cb003,missing: Can I see how that list changed since we raised prices?
+qwen3.6:35b-a3b,cb004,"missing: When a repair is picked up, text the rider a receipt."
+qwen3.6:35b-a3b,cb005,"missing: If it's a gift, send it to whoever paid instead."
+qwen3.6:35b-a3b,cb006,missing: Show me net take by stall after card fees.
+qwen3.6:35b-a3b,cb007,"missing: Round once at closing, to the nearest nickel."
+qwen3.6:35b-a3b,cb008,missing: Can we print envelopes while the invitations dry?
+qwen3.6:35b-a3b,cb009,missing: Hold the whole order until Jo signs off on a sample.
+qwen3.6:35b-a3b,cb010,"missing: If she says no, restore yesterday's design."
+qwen3.6:35b-a3b,cb011,missing: List leases ending in the next six weeks.
+qwen3.6:35b-a3b,cb012,missing: Put empty units in a separate list so I can book cleaners.
+qwen3.6:35b-a3b,cb013,missing: Flag orders that might miss the funeral.
+qwen3.6:35b-a3b,cb014,missing: Use the chapel's time if it disagrees with our ticket.
+qwen3.6:35b-a3b,cb015,missing: Order enough oat milk to last through Friday.
+qwen3.6:35b-a3b,cb016,missing: Use last Friday's sales if the forecast is blank.
+qwen3.6:35b-a3b,cb017,missing: Which alterations have we redone more than once?
+qwen3.6:35b-a3b,cb018,"missing: Show who did the original fitting, too."
+qwen3.6:35b-a3b,cb019,missing: Pair kids who chose different experiments.
+qwen3.6:35b-a3b,cb020,missing: Keep siblings apart even if one kid has to work alone.
+qwen3.6:35b-a3b,cb021,missing: Remind families three school days before books are due.
+qwen3.6:35b-a3b,cb022,missing: Skip anyone who's already renewed.
+qwen3.6:35b-a3b,cb023,"missing: Rank teams by wins, breaking ties on speaker points."
+qwen3.6:35b-a3b,cb024,missing: Drop the lowest speaker score on each side first.
+qwen3.6:35b-a3b,cb025,missing: How many full 30 cm strips can each class cut from its roll?
+qwen3.6:35b-a3b,cb026,missing: Leave a metre untouched for the display.
+qwen3.6:35b-a3b,cb027,"missing: ""as of noon"" (specific time reference not supported)
+missing: ""missing both forms"" (logic for checking absence of specific items not fully supported by available words like 'is one of' or 'not in' without defining the set of forms first, but more critically, the concept of ""showing students"" implies a list output which isn't directly a single value operation, though `do` might cover it. However, the core issue is the lack of a way to define ""forms"" and check their absence for each student in this constrained vocabulary without inventing words like 'has form' or 'list of forms'. The prompt says ""Never invent a word"". I cannot say ""students who do not have form A AND do not have form B"" because I don't have a word for ""has form"" or ""form list"".)
+missing: ""Show students"" (outputting a list of people is not directly supported by the available words which mostly return values, counts, or actions like 'tell'/'message'. `do` allows publishing but doesn't specify *what* to publish in this context without defining the set.)"
+qwen3.6:35b-a3b,cb028,"missing: ""Which cleared up"" (requires comparing two states/lists of issues and finding the difference. `not in` exists, but I need a word for ""cleared up"" or ""resolved status"".)
+missing: ""since I last checked"" (requires a previous state reference not defined here.)"
+qwen3.6:35b-a3b,cb029,"missing: ""Tell drivers"" (action 'tell' requires a message and recipient. I can construct the condition, but 'drivers' is a group not defined in context.)
+missing: ""when a stop moves more than a block"" (requires defining 'stop', 'moves', 'block' distance comparison. `more than` exists, but 'distance moved' calculation is missing.)"
+qwen3.6:35b-a3b,cb030,"missing: ""Wait until dispatch confirms"" (requires waiting for an external event/confirmation not defined in the available words.)"
+qwen3.6:35b-a3b,cb031,"missing: ""Quiz me again"" (action 'quiz' not in word list. `ask` exists but implies a question, not a quiz mechanism.)
+missing: ""fractions I missed"" (requires tracking 'missed fractions' which is not defined.)"
+qwen3.6:35b-a3b,cb032,"missing: ""Stop after I get four right in a row"" (requires stateful counting of consecutive correct answers. `count` exists but not for consecutive sequences.)"
+qwen3.6:35b-a3b,cb033,"missing: ""Pack the soonest expiring boxes first"" (action 'pack' not in word list. Sorting by expiration date is possible with `in order of` and `newest of`/`oldest of`, but the action itself is missing.)"
+qwen3.6:35b-a3b,cb034,"missing: ""Set aside anything dated today for walk-ins"" (action 'set aside' not in word list. Filtering by date is possible, but the resulting action/list handling is ambiguous without specific words for 'walk-in list'.)"
+qwen3.6:35b-a3b,cb035,"missing: ""Which numbers... came from interviews"" (requires linking data sources 'interviews' to 'numbers', which is not supported by available words.)"
+qwen3.6:35b-a3b,cb036,"missing: ""Mark rough estimates"" (action 'mark' or attribute setting for specific items not supported. `with` sets a field, but I need to identify the rows first.)
+missing: ""so readers don't take them as counts"" (intent/interpretation, not a computational step.)"
+qwen3.6:35b-a3b,cb037,"missing: ""Fill tonight's empty shifts"" (action 'fill' not in word list. Matching volunteers to shifts requires logic not fully present.)"
+qwen3.6:35b-a3b,cb038,"missing: ""Ask backups one at a time until somebody agrees"" (looping with state change 'until somebody agrees' is complex. `up to n tries` exists but implies a fixed max, not conditional success on a group. `ask` exists but doesn't define the 'backup' list or the 'agreement' check.)"
+qwen3.6:35b-a3b,cb039,"missing: ""Don't ask the same person twice"" (requires tracking history of asks, which is not supported by available words.)"
+qwen3.6:35b-a3b,cb040,"missing: ""Count visitors who came back within a month"" (requires defining 'visitor', 'came back', and calculating time difference `days between` or similar, but 'within a month' logic needs specific date comparison tools not fully exposed for this complex query without intermediate steps like 'date of visit'.)"
+qwen3.6:35b-a3b,cb041,"missing: ""If the pass was shared"" (requires checking a 'shared' attribute which is not defined.)
+missing: ""call that a maybe"" (outputting a specific string value 'maybe' based on condition. `either` can return values, but I need to define the input 'pass' and its 'shared' status.)"
+qwen3.6:35b-a3b,cb042,"missing: ""Thank each household once even if they gave twice"" (action 'thank' not in word list. Deduplication `without repeats` exists, but the action is missing.)"
+qwen3.6:35b-a3b,cb043,"missing: ""Let the family choose"" (requires user input mechanism not defined.)
+missing: ""whether their name goes on the wall"" (requires defining 'wall' and 'name' association.)"
+qwen3.6:35b-a3b,cb044,"missing: ""Match foster homes to dogs under their weight limit"" (matching logic requires comparing dog weights to home limits. `smaller of`/`larger of` exist, but 'weight limit' attribute access and matching algorithm is not directly supported by a single word.)"
+qwen3.6:35b-a3b,cb045,"missing: ""Use pounds on the cards and kilos in the file"" (unit conversion logic not present. `with` can set fields, but I need to know which field is pounds/kilos and how to convert.)"
+qwen3.6:35b-a3b,cb046,"missing: ""Map the washed-out sections from Saturday's crew notes"" (action 'map' or 'parse notes' not in word list. Extracting data from text 'crew notes' is not supported.)"
+qwen3.6:35b-a3b,cb047,"missing: ""Show the old route beside the detour"" (layout/presentation instruction not supported by computational words.)"
+qwen3.6:35b-a3b,cb048,"missing: ""Offer cancellations to the longest waiting patient first"" (action 'offer' not in word list. Sorting patients by wait time is possible with `in order of` and `oldest of`, but the action is missing.)"
+qwen3.6:35b-a3b,cb049,"missing: ""Give them fifteen minutes before asking the next person"" (time delay logic `wait for` exists, but 'next person' iteration logic is not supported.)"
+qwen3.6:35b-a3b,cb050,"missing: ""Help me track when Dad actually ate breakfast"" (action 'track' or logging to a file/database not fully supported. `new row` creates data, but `do` publishes it. I need to define the 'breakfast' event and 'Dad'.)"
+qwen3.6:35b-a3b,cb051,"missing: ""Leave it blank if nobody saw him eat"" (conditional output based on existence check. `is empty` exists, but I need to define the list of 'sightings'.)"
+qwen3.6:35b-a3b,cb052,"missing: ""Show how far I walked each day in miles"" (action 'show' or outputting a list of distances. `total of` sums them, but I need individual daily values. `each pile` might work if grouped by day, but 'walked distance' data source is not defined.)"
+qwen3.6:35b-a3b,cb053,missing: Mark days where my phone and watch disagree.
+qwen3.6:35b-a3b,cb054,group: overnight records by read date of the date people fell asleep
+qwen3.6:35b-a3b,cb055,missing: What if we only know roughly when that was?
+qwen3.6:35b-a3b,cb056,missing: Send tomorrow's prep notes in each patient's preferred language.
+qwen3.6:35b-a3b,cb057,"missing: If we don't know it, ask before sending."
+qwen3.6:35b-a3b,cb058,missing: Who was covering both desks when the alarm rang?
+qwen3.6:35b-a3b,cb059,"missing: Show the rota as it looked then, before corrections."
+qwen3.6:35b-a3b,cb060,missing: Compare my fastest mile before and after the break.
+qwen3.6:35b-a3b,cb061,missing: Ignore downhill runs so it's fair.
+qwen3.6:35b-a3b,cb062,missing: Ping both healers as soon as the shield drops.
+qwen3.6:35b-a3b,cb063,"missing: If one is stunned, ping the reserve instead of that healer."
+qwen3.6:35b-a3b,cb064,missing: Save the board before each hint.
+qwen3.6:35b-a3b,cb065,missing: Let me undo the hint without refunding the coin.
+qwen3.6:35b-a3b,cb066,missing: Which players won three games straight today?
+qwen3.6:35b-a3b,cb067,missing: A bye shouldn't break the streak or add to it.
+qwen3.6:35b-a3b,cb068,missing: Replay the last ten seconds from the other player's view.
+qwen3.6:35b-a3b,cb069,missing: Slow it down only while the doors are closing.
+qwen3.6:35b-a3b,cb070,missing: Split loot evenly among players present at the kill.
+qwen3.6:35b-a3b,cb071,missing: Put leftover coins in the guild bank.
+qwen3.6:35b-a3b,cb072,missing: Compare each split to my best completed run.
+qwen3.6:35b-a3b,cb073,missing: Keep the old record if the times tie.
+qwen3.6:35b-a3b,cb074,missing: Seat newcomers beside someone who knows the rules.
+qwen3.6:35b-a3b,cb075,missing: Rotate hosts every other round.
+qwen3.6:35b-a3b,cb076,missing: Play the alto part while I sing the melody.
+qwen3.6:35b-a3b,cb077,missing: Loop the tricky bit until I tap stop.
+qwen3.6:35b-a3b,cb078,missing: Queue five dance tracks under four minutes each.
+qwen3.6:35b-a3b,cb079,missing: Don't play the same artist back to back.
+qwen3.6:35b-a3b,cb080,missing: Save a copy before you clean up the vocals.
+qwen3.6:35b-a3b,cb081,missing: Can we bring back just the breath before the chorus?
+qwen3.6:35b-a3b,cb082,missing: Start the click two bars before I come in.
+qwen3.6:35b-a3b,cb083,missing: Fade it out once the bass joins.
+qwen3.6:35b-a3b,cb084,missing: Pay the opener before dividing ticket money.
+qwen3.6:35b-a3b,cb085,missing: Use the door tally if the scanner went offline.
+qwen3.6:35b-a3b,cb086,missing: Remind me to practice after dinner on weekdays.
+qwen3.6:35b-a3b,cb087,missing: Skip it if I've already played twenty minutes that day.
+qwen3.6:35b-a3b,cb088,missing: Which recordings are probably from the same show?
+qwen3.6:35b-a3b,cb089,missing: Tell me whether that's from the tape label or the sound.
+qwen3.6:35b-a3b,cb090,missing: Whose turn is it to take the bins out?
+qwen3.6:35b-a3b,cb091,"missing: If they're away, swap their turn with mine."
+qwen3.6:35b-a3b,cb092,missing: Water the raised beds at sunrise every third day.
+qwen3.6:35b-a3b,cb093,missing: Skip a cycle if we got half an inch of rain overnight.
+qwen3.6:35b-a3b,cb094,missing: Keep the original schedule afterward.
+qwen3.6:35b-a3b,cb095,missing: Show me photos taken before the kids started school.
+qwen3.6:35b-a3b,cb096,missing: Hide anything the kids asked me not to share.
+qwen3.6:35b-a3b,cb097,missing: Scale this recipe from six servings to ten.
+qwen3.6:35b-a3b,cb098,"missing: Round eggs up, but leave the flour exact."
+qwen3.6:35b-a3b,cb099,missing: How much did the heating bill jump since the rent went up?
+qwen3.6:35b-a3b,cb100,missing: Compare the same months last year so winter doesn't skew it.
+qwen3.6:35b-a3b,cb101,missing: Let me know if the cat hasn't come in by dusk.
+qwen3.6:35b-a3b,cb102,missing: Try my neighbour if I don't answer within ten minutes.
+qwen3.6:35b-a3b,cb103,missing: Which shelves can I cut from the shortest board?
+qwen3.6:35b-a3b,cb104,missing: Allow three millimetres for every saw cut.
+qwen3.6:35b-a3b,cg001,missing: rank our three busiest pickup slots using last Saturday’s till receipts
+qwen3.6:35b-a3b,cg002,"missing: If two slots tie, put the earlier one first so I know when to bring Jo in."
+qwen3.6:35b-a3b,cg003,missing: Can Jo count the boxed orders while I check the till?
+qwen3.6:35b-a3b,cg004,missing: Can you make a source sheet that pairs each quotation with its archive and leaves doubtful dates marked as guesses?
+qwen3.6:35b-a3b,cg005,"missing: Can pupils compare the quotes before they see my notes, so they form their own views?"
+qwen3.6:35b-a3b,cg006,missing: Can you schedule a stock count after Thursday’s delivery and give the freezer section to Mo?
+qwen3.6:35b-a3b,cg007,"missing: If Mo’s away, can the shift lead take over and initial the sheet before it’s filed?"
+qwen3.6:35b-a3b,cg008,missing: Can you put my therapist’s exercises on a card in the order she showed me?
+qwen3.6:35b-a3b,cg009,missing: Can you leave room for her to clarify what “gentle” means at my Tuesday visit?
+qwen3.6:35b-a3b,cg010,missing: Can you pick the two shortest games we own that seat six without teams?
+qwen3.6:35b-a3b,cg011,"missing: If a seventh person comes, can we switch to team games and ask the newcomer to pick one?"
+qwen3.6:35b-a3b,cg012,missing: Can you save the six-player list so I can bring it back after someone leaves?
+qwen3.6:35b-a3b,cg013,missing: Can you mark where the altos breathe while the tenors hold the last note?
+qwen3.6:35b-a3b,cg014,missing: Can you label those marks as my suggestion so nobody mistakes them for the composer’s?
+qwen3.6:35b-a3b,cg015,missing: Can you make a move-out list that puts wall repairs before painting and gives us two evenings for both?
+qwen3.6:35b-a3b,cg016,missing: Can we skip painting if the landlord accepts the patches and keep that approval with the photos?
+qwen3.6:35b-a3b,cg017,missing: Can you draft a note offering regulars first pick of the damaged jackets before we list them online?
+qwen3.6:35b-a3b,cg018,missing: Can you give them until noon Friday and use the shelf price unless a jacket is torn?
+qwen3.6:35b-a3b,cg019,missing: Can you check which readings I rounded to whole grams using the raw numbers in my lab book?
+qwen3.6:35b-a3b,cg020,missing: Can you flag the changed readings and leave my original table recoverable?
+qwen3.6:35b-a3b,cg021,missing: Can you pair each new dog walker with a mentor for their first two shifts?
+qwen3.6:35b-a3b,cg022,"missing: If a mentor cancels, can the coordinator clear a replacement before the walk starts?"
+qwen3.6:35b-a3b,cg023,missing: Can you write a reminder that asks patients to bring their referral and arrives two days before the visit?
+qwen3.6:35b-a3b,cg024,"missing: If the text bounces, can we try once more and then put the patient on my call list?"
+qwen3.6:35b-a3b,cg025,missing: Can you keep my call list separate from Ana’s so we don’t both ring the same patient?
+qwen3.6:35b-a3b,cg026,missing: Can you make the bridge creak when the player steps on it and shake while the sound plays?
+qwen3.6:35b-a3b,cg027,"missing: whether the player brings the cart
+missing: stay quiet on the return trip"
+qwen3.6:35b-a3b,cg028,"new row: a row with its {1} set to {2}
+field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+without repeats: {1} with each thing kept just one time, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+count each: how many there are in each group of {1}
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+share out: {1} whole units (cents, boxes, hours...) shared out across {2} by their sizes: each gets its whole units, rounding down, then each unit left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+first group: all {2} cents given to the earliest group of {1}
+last group: all {2} cents given to the latest group of {1}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+total of: all the amounts in {1} added up
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided by {2}
+add up each: the {2} of each group in {1}, added up
+divide each: each group of {1} divided by the same group of {2}
+each pile: {2} for each pile of {1}
+values of: the piles of {1}, in order
+add up: {1} all added up
+try each: each way in {1} tried on {2}, judged by {3}
+unsure as: unsure, of the kind {1} (missing, cannot judge, disagree, readings, late fix, worked out or guess): {2}
+your way: {2} done your way (summarize, explain, write, draw...), to {1}
+in order of: {1} in order of {2}
+first of: the first of {1}
+last of: the last of {1}
+newest of: the newest of {1} by {2}
+larger of: the larger of {1} and {2}
+both: both {1} and {2}
+any of: {1} or {2}
+out of: {1} out of {2}
+look up: what {1} keeps under {2}
+oldest of: the oldest of {1} by {2}
+count where: how many of {1} {2} says yes to
+any where: whether any of {1} gets a yes from {2}
+every where: whether every one of {1} gets a yes from {2}
+share where: the share of {1} that {2} says yes to
+average of: the average of {1}
+count by: how many of {1} there are by {2}
+count different: how many different things there are in {1}
+more than: whether {1} is more than {2}
+less than: whether {1} is less than {2}
+days between: how many days it is from {1} to {2}
+days after: the day {2} days after {1}
+smallest of: the smallest of {1}
+largest of: the largest of {1}
+first n of: the first {2} of {1}
+last n of: the last {2} of {1}
+rounded to: {1} rounded to {2} places, a half going away from zero
+is within: whether {1} is within {3} of {2}
+next after: the one after {2} in {1}, going round to the first after the last
+every nth: every one of {1} whose place is a whole times {2}
+as it was at: what {1} held at {2}: the latest one not after it
+up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+hand to: {2} given to {1} to do
+ask: {2} asked of {1}
+tell: {1} told {2}
+remind: {1} reminded of {2} on {3}
+wait for: {1} waited for, for {2} days at most, held if it does not come
+then: {1}, and after it, {2}, which waits for it
+every: {2} run every {1}
+when: {2} run when {1} happens
+by: {1} done by {2} at the latest
+because: {1}, done because {2}
+until: {2} done again and again until {1}
+came in time: what {1} waited for, or held if it took {2} days, longer than the wait allows
+do both and wait: {1} and {2} started at the same time, then a wait until both are done
+do: {1} done (publish, list, post, file...) by whoever runs this
+message: {2} sent to {1} by way of {3}
+days after within: whether {1} is on or after {2}, and at most {3} days after it
+not in: those of {1} that are not in {2}
+nearest of: the nearest of {1}, by the distance {2} gives
+rounded down to: {1} rounded down to {2} places
+rounded up to: {1} rounded up to {2} places
+pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+lasting: {1}, which lasts for {2}
+ahead of: {1}, done {3} before {2}
+undo: a new act that takes back {1}, kept beside it; nothing is deleted
+rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
+according to: {1}, as {2} gives it"
+qwen3.6:35b-a3b,cg029,missing: replace “slowly” with 60 beats per minute so his dad can set the metronome
+qwen3.6:35b-a3b,cg030,missing: split the water bill by nights stayed and round each share to the nearest cent
+qwen3.6:35b-a3b,cg031,missing: show how much my share changed since May using the bill I emailed yesterday
+qwen3.6:35b-a3b,cg032,missing: draft a wedding quote that uses roses by default and lets the couple approve any substitution
+qwen3.6:35b-a3b,cg033,missing: hold the price for ten days and call the peony cost an estimate
+qwen3.6:35b-a3b,cg034,missing: list the five most borrowed mysteries using this term’s checkout log
+qwen3.6:35b-a3b,cg035,"missing: count renewals only when a different pupil takes the book, so one long loan can’t skew the display"
+qwen3.6:35b-a3b,cg036,missing: assign the north beds to the Tuesday crew and have them water after the mulch goes down
+qwen3.6:35b-a3b,cg037,"missing: If it rains overnight, can they check the soil at noon before deciding whether to water?"
+qwen3.6:35b-a3b,cg038,missing: help me log when the whistle starts and whether I’m wearing my glasses at the same time
+qwen3.6:35b-a3b,cg039,missing: mark the times I only half remember so the audiologist can tell which entries are rough
+qwen3.6:35b-a3b,cg040,missing: order the hints from least revealing to most revealing and hide the last one until the solver asks
+qwen3.6:35b-a3b,cg041,missing: restore yesterday’s first hint and tell me which word you swapped out
+qwen3.6:35b-a3b,cg042,missing: map the count-in before the bass entrance and show where my fill overlaps the first chord
+qwen3.6:35b-a3b,cg043,missing: take the tempo from our rehearsal tape and call it approximate until Lin checks it
+qwen3.6:35b-a3b,cg044,missing: make a chore wheel that rotates on Sundays and keeps the bins with me
+qwen3.6:35b-a3b,cg045,missing: let the kids swap a turn if both agree and switch it back the following week
+qwen3.6:35b-a3b,cg046,missing: put their names beside the swapped jobs so their granddad knows whom to remind
+qwen3.6:35b-a3b,cg047,missing: sort repairs by promised pickup time and flag anything due within two hours
+qwen3.6:35b-a3b,cg048,"missing: When a part arrives, can you alert the mechanic handling that bike?"
+qwen3.6:35b-a3b,cg049,missing: schedule costume fittings while the chorus rehearses and give each soloist ten minutes
+qwen3.6:35b-a3b,cg050,missing: put Bea first if her bus is on time and use Max as the backup opener
+qwen3.6:35b-a3b,cg051,missing: draft a thank-you for first-time donors that mentions the ramp their gifts will fund
+qwen3.6:35b-a3b,cg052,missing: hold it until finance confirms the gifts and send it under the director’s name
+qwen3.6:35b-a3b,cg053,missing: a diary that records naps in minutes and lets me mark a duration as a guess
+qwen3.6:35b-a3b,cg054,missing: add a box for what woke me and leave it blank if I slept through
+qwen3.6:35b-a3b,cg055,missing: pair players by rating for round one and keep siblings apart unless there’s no other pairing
+qwen3.6:35b-a3b,cg056,missing: save the draw before late entries so we can undo a reshuffle
+qwen3.6:35b-a3b,cg057,missing: cut the theme to twelve seconds and let the host start speaking over the final chord
+qwen3.6:35b-a3b,cg058,missing: keep the long mix as a fallback for episodes without a spoken intro
+qwen3.6:35b-a3b,cg059,missing: scale this soup to six bowls using the quantities on Gran’s handwritten card
+qwen3.6:35b-a3b,cg060,missing: round the onions to whole ones and flag “a knob of butter” for me to ask Gran about
+qwen3.6:35b-a3b,cg061,missing: put dented cartons on Mei’s inspection list when the delivery scan finishes
+qwen3.6:35b-a3b,cg062,missing: leave them off the sales floor until she signs and show which cartons she released today
+qwen3.6:35b-a3b,cg063,missing: show me the fraction step before converting to a decimal and round only the final answer
+qwen3.6:35b-a3b,cg064,missing: try another one twice before you show the working
+qwen3.6:35b-a3b,cg065,missing: mark the three fullest bags on the map using the crew’s weigh-in slips
+qwen3.6:35b-a3b,cg066,missing: round weights to whole kilos for the poster but keep the raw list for next year
+qwen3.6:35b-a3b,cg067,missing: draft a note asking my brother to cover lunch while I take Mum to her appointment
+qwen3.6:35b-a3b,cg068,"missing: if he’s busy, can you draft a separate request for Jo without sharing Mum’s appointment details"
+qwen3.6:35b-a3b,cg069,missing: help me write a spell that fades at sunrise unless the caster dismisses it sooner
+qwen3.6:35b-a3b,cg070,missing: replace “nearby” with six squares so the referee can judge it on the map
+qwen3.6:35b-a3b,cg071,missing: list the keys that still buzz after tuning and mark the ones I only heard once as uncertain
+qwen3.6:35b-a3b,cg072,missing: have Sam test those keys again while I listen from the back row
+qwen3.6:35b-a3b,cg073,missing: make a paint list from the labels in the shed and put the hallway first
+qwen3.6:35b-a3b,cg074,"missing: mark “warm white” as unclear where the label has no code, so I remember to bring a chip"
+qwen3.6:35b-a3b,cg075,missing: make an opening checklist that has the first barista weigh the beans before filling the hopper
+qwen3.6:35b-a3b,cg076,missing: use grams throughout and leave space for a second weighing if the scale flickers
+qwen3.6:35b-a3b,cg077,missing: cut the match report to 200 words and mark which quotes came from the captain
+qwen3.6:35b-a3b,cg078,missing: show the cuts to the reporter before we ask the coach to clear her quote
+qwen3.6:35b-a3b,cg079,missing: let the learner choose the passage
+qwen3.6:35b-a3b,cg080,missing: offer one retry before I read it aloud
+qwen3.6:35b-a3b,cg081,"message: ""Does Lee want company during tomorrow’s infusion?"" sent to Lee by way of ask"
+qwen3.6:35b-a3b,cg082,tell: I will stay twenty minutes unless he asks me to leave sooner
+qwen3.6:35b-a3b,cg083,missing: rank players by their best two runs and label scores we only have by word of mouth
+qwen3.6:35b-a3b,cg084,missing: give players until Friday to dispute a score and let the referee approve corrections
+qwen3.6:35b-a3b,cg085,missing: mark my entrance after the flute solo and circle the bar where our melodies overlap
+qwen3.6:35b-a3b,cg086,missing: pencil in the conductor’s new fingering so I can erase it after rehearsal
+qwen3.6:35b-a3b,cg087,missing: write out my biscuit recipe with oven temperatures in Celsius and cooling before icing
+qwen3.6:35b-a3b,cg088,missing: leave “until golden” in my words and ask my granddaughter what colour she sees on her first batch
+qwen3.6:35b-a3b,cg089,missing: draft an invoice that bills the first sketch at a flat rate and charges by the hour for revisions
+qwen3.6:35b-a3b,cg090,missing: date it when the client accepts the cover and make payment due thirty days later
+qwen3.6:35b-a3b,cg091,missing: sort pupils by coach and assign one adult to count each group before departure
+qwen3.6:35b-a3b,cg092,"missing: If the count is short, can you have the same adult count again before calling the office?"
+qwen3.6:35b-a3b,cg093,missing: compare ticket income with last winter using the door sheets for both shows
+qwen3.6:35b-a3b,cg094,missing: give the increase to the nearest pound and mark it provisional until the refunds clear
+qwen3.6:35b-a3b,cg095,missing: draft a call script asking the venue how wide its “accessible entrance” is in centimetres
+qwen3.6:35b-a3b,cg096,"missing: If the front desk guesses, can the script ask the building manager to measure it?"
+qwen3.6:35b-a3b,cg097,missing: set up a teaching table where a volunteer explains one round before newcomers play
+qwen3.6:35b-a3b,cg098,missing: keep a seat open for late arrivals until eight and then offer it to the waiting list
+qwen3.6:35b-a3b,cg099,missing: pick the three shortest clean edits from the label’s track sheet
+qwen3.6:35b-a3b,cg100,"missing: If two edits run the same length, can the presenter choose and log why for tomorrow’s producer?"
+qwen3.6:35b-a3b,cg101,missing: make a laundry rota that starts after the cheap rate kicks in and alternates who goes first each week
+qwen3.6:35b-a3b,cg102,"missing: If a wash fails, can that person retry once before the next person’s slot begins?"
+qwen3.6:35b-a3b,cg103,missing: list my five best-selling jams by jars sold using the tally cards from Sunday
+qwen3.6:35b-a3b,cg104,missing: flag flavours that moved up since last week and mark any rank based on a smudged tally as uncertain

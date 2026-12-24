@@ -1,0 +1,336 @@
+model,node,reply
+gemma4:26b,cb001,"first 3 of rows of file #1 in order of the day of month #1 where is one of #1 is ""Saturday""
+missing: loaves sold out"
+gemma4:26b,cb002,count keep #1 for which #1 is at least 20
+gemma4:26b,cb003,missing: how that list changed since we raised prices
+gemma4:26b,cb004,"when #1 is picked up, message #2 by way of ""text"""
+gemma4:26b,cb005,"either #2 when #1 is ""gift"", and if not, #3"
+gemma4:26b,cb006,total of #1 minus #2
+gemma4:26b,cb007,rounded to #1 at closing with its #2 set to 0.05
+gemma4:26b,cb008,do #1 when #2
+gemma4:26b,cb009,"wait for #1, for #2 days at most, held if it does not come"
+gemma4:26b,cb010,"either undo #1 when #2, and if not, #3
+missing: if she says no"
+gemma4:26b,cb011,"keep #1 for which #1 is within 42 days of #2
+missing: leases ending"
+gemma4:26b,cb012,keep #1 for which #1 is empty
+gemma4:26b,cb013,missing: flag orders that might miss the funeral
+gemma4:26b,cb014,"either #1 when #1 is not #2, and if not, #3
+missing: if it disagrees with our ticket"
+gemma4:26b,cb015,missing: order enough oat milk to last through Friday
+gemma4:26b,cb016,"either #1 when #1 is not empty, and if not, #2"
+gemma4:26b,cb017,keep #1 for which #1 is more than 1
+gemma4:26b,cb018,missing: show who did the original fitting
+gemma4:26b,cb019,pair up #1 that #2 says no to
+gemma4:26b,cb020,keep #1 for which #1 is not #2
+gemma4:26b,cb021,remind #1 of #2 on the day 3 days before #3
+gemma4:26b,cb022,"keep #1 for which not is one of #1 is ""renewed"""
+gemma4:26b,cb023,"missing: rank teams by wins, breaking ties on speaker points"
+gemma4:26b,cb024,"each group of #1 divided by the same group of #2
+missing: drop the lowest speaker score on each side first"
+gemma4:26b,cb025,each pile of #1 divided by 30
+gemma4:26b,cb026,missing: leave a metre untouched for the display
+gemma4:26b,cb027,"keep students for which not both forms is one of forms
+missing: as of noon"
+gemma4:26b,cb028,missing: Which cleared up since I last checked?
+gemma4:26b,cb029,"tell drivers when a stop moves more than a block
+missing: a stop moves more than a block"
+gemma4:26b,cb030,"wait for dispatch confirms the new address, for 0 days at most, held if it does not come
+missing: dispatch confirms the new address"
+gemma4:26b,cb031,"up to n tries quiz me on the fractions I missed, at most 0 times, until it is not held
+missing: the fractions I missed"
+gemma4:26b,cb032,"stop after I get four right in a row
+missing: I get four right in a row"
+gemma4:26b,cb033,pack the soonest expiring boxes in order of expiring
+gemma4:26b,cb034,keep anything for which date is today
+gemma4:26b,cb035,keep numbers in this draft for which is one of interviews
+gemma4:26b,cb036,"mark rough estimates so readers don't take them as counts
+missing: mark rough estimates so readers don't take them as counts"
+gemma4:26b,cb037,"fill tonight's empty shifts with trained volunteers
+missing: fill tonight's empty shifts with trained volunteers"
+gemma4:26b,cb038,"up to n tries ask backups, at most 0 times, until somebody agrees"
+gemma4:26b,cb039,"not ask the same person twice
+missing: ask the same person twice"
+gemma4:26b,cb040,count visitors for which is within a month of last visit
+gemma4:26b,cb041,"either the pass was shared, and if not, maybe"
+gemma4:26b,cb042,thank each of households with each thing kept just one time
+gemma4:26b,cb043,ask the family whether their name is one of wall
+gemma4:26b,cb044,missing: Match foster homes to dogs under their weight limit.
+gemma4:26b,cb045,"use pounds on the cards and kilos in the file
+missing: use pounds on the cards and kilos in the file"
+gemma4:26b,cb046,keep washed-out sections from Saturday's crew notes
+gemma4:26b,cb047,"show the old route beside the detour
+missing: show the old route beside the detour"
+gemma4:26b,cb048,offer cancellations to the oldest of waiting patients
+gemma4:26b,cb049,"give them fifteen minutes before asking the next person
+missing: give them fifteen minutes before asking the next person"
+gemma4:26b,cb050,"help me track when Dad actually ate breakfast
+missing: help me track when Dad actually ate breakfast"
+gemma4:26b,cb051,"either it is blank, and if not, leave it
+missing: leave it blank if nobody saw him eat"
+gemma4:26b,cb052,each day of walk in order of miles
+gemma4:26b,cb053,missing: Mark days where phone and watch disagree
+gemma4:26b,cb054,group rows of file #1 by read date: #2
+gemma4:26b,cb055,missing: What if we only know roughly when that was?
+gemma4:26b,cb056,"message #1 to #2 by way of #3
+missing: Send tomorrow's prep notes in each patient's preferred language"
+gemma4:26b,cb057,"ask #1 before #2
+missing: If we don't know it, ask before sending"
+gemma4:26b,cb058,keep #1 for which both #2 and #3
+gemma4:26b,cb059,"do #1 as it was at #2
+missing: Show the rota as it looked then, before corrections"
+gemma4:26b,cb060,"compare #1 and #2
+missing: Compare my fastest mile before and after the break"
+gemma4:26b,cb061,"keep #1 for which not #2
+missing: Ignore downhill runs so it's fair"
+gemma4:26b,cb062,"message #1 when #2
+missing: Ping both healers as soon as the shield drops"
+gemma4:26b,cb063,"either #1 or #2
+missing: If one is stunned, ping the reserve instead of that healer"
+gemma4:26b,cb064,"do #1 before each #2
+missing: Save the board before each hint"
+gemma4:26b,cb065,"undo #1
+missing: Let me undo the hint without refunding the coin"
+gemma4:26b,cb066,"keep #1 for which #2 is three
+missing: Which players won three games straight today?"
+gemma4:26b,cb067,missing: A bye shouldn't break the streak or add to it
+gemma4:26b,cb068,missing: Replay the last ten seconds from the other player's view
+gemma4:26b,cb069,missing: Slow it down only while the doors are closing
+gemma4:26b,cb070,"share out #1 across #2
+missing: Split loot evenly among players present at the kill"
+gemma4:26b,cb071,"last group: #1
+missing: Put leftover coins in the guild bank"
+gemma4:26b,cb072,"compare #1 to #2
+missing: Compare each split to my best completed run"
+gemma4:26b,cb073,"keep #1 if #2 is #3
+missing: Keep the old record if the times tie"
+gemma4:26b,cb074,missing: Seat newcomers beside someone who knows the rules
+gemma4:26b,cb075,"every #1 run every #2
+missing: Rotate hosts every other round"
+gemma4:26b,cb076,missing: Play the alto part while I sing the melody
+gemma4:26b,cb077,"until #1
+missing: Loop the tricky bit until I tap stop"
+gemma4:26b,cb078,"first n of #1: #2
+missing: Queue five dance tracks under four minutes each"
+gemma4:26b,cb079,missing: Don't play the same artist back to back
+gemma4:26b,cb080,"undo: a new act that takes back #1, kept beside it; nothing is deleted
+missing: clean up the vocals"
+gemma4:26b,cb081,missing: bring back just the breath before the chorus
+gemma4:26b,cb082,missing: Start the click two bars before I come in
+gemma4:26b,cb083,missing: Fade it out once the bass joins
+gemma4:26b,cb084,missing: Pay the opener before dividing ticket money
+gemma4:26b,cb085,"either: the door tally when the scanner is not offline, and if not, the scanner"
+gemma4:26b,cb086,"remind: me of practice on the day after dinner, when it is a weekday"
+gemma4:26b,cb087,keep: those of #1 for which #2 is not more than twenty minutes
+gemma4:26b,cb088,missing: Which recordings are probably from the same show?
+gemma4:26b,cb089,tell: me whether that is one of the tape label or the sound
+gemma4:26b,cb090,missing: Whose turn is it to take the bins out?
+gemma4:26b,cb091,"missing: If they're away, swap their turn with mine"
+gemma4:26b,cb092,every third day: water the raised beds
+gemma4:26b,cb093,missing: Skip a cycle if we got half an inch of rain overnight
+gemma4:26b,cb094,keep: those of #1 for which #2 is the original schedule
+gemma4:26b,cb095,keep: those of #1 for which #2 is before the kids started school
+gemma4:26b,cb096,keep: those of #1 for which #2 is not the kids asked me not to share
+gemma4:26b,cb097,missing: Scale this recipe from six servings to ten
+gemma4:26b,cb098,"rounded up to: eggs rounded up to 1 places, a half going away from zero
+keep: those of flour for which flour is exact"
+gemma4:26b,cb099,missing: How much did the heating bill jump since the rent went up?
+gemma4:26b,cb100,missing: Compare the same months last year so winter doesn't skew it
+gemma4:26b,cb101,message: me whether the cat is not in by dusk
+gemma4:26b,cb102,"try each: my neighbour on #1, judged by #2
+missing: if I don't answer within ten minutes"
+gemma4:26b,cb103,missing: Which shelves can I cut from the shortest board?
+gemma4:26b,cb104,three millimetres for each of saw cut
+gemma4:26b,cg001,"missing: rank our three busiest pickup slots
+missing: last Saturday's till receipts"
+gemma4:26b,cg002,"missing: rank two slots that tie
+missing: Jo"
+gemma4:26b,cg003,"missing: Jo count the boxed orders
+missing: I check the till"
+gemma4:26b,cg004,"missing: make a source sheet
+pair up: quotations with archives
+unsure as: doubtful dates, guess"
+gemma4:26b,cg005,"missing: schedule a stock count
+missing: Thursday's delivery
+missing: give the freezer section to Mo"
+gemma4:26b,cg006,"missing: schedule a stock count
+missing: give the freezer section to Mo"
+gemma4:26b,cg007,"missing: Mo's away
+missing: shift lead take over
+missing: initial the sheet before it's filed"
+gemma4:26b,cg008,"missing: therapist's exercises
+missing: on a card
+in order of: exercises, the order she showed me"
+gemma4:26b,cg009,"missing: leave room for her to clarify what ""gentle"" means
+missing: my Tuesday visit"
+gemma4:26b,cg010,"missing: shortest games
+missing: seat six without teams"
+gemma4:26b,cg011,"missing: seventh person comes
+missing: switch to team games
+ask: pick one, newcomer"
+gemma4:26b,cg012,"missing: save the six-player list
+missing: bring it back after someone leaves"
+gemma4:26b,cg013,"missing: mark where the altos breathe
+missing: tenors hold the last note"
+gemma4:26b,cg014,"missing: label those marks as my suggestion
+missing: so nobody mistakes them for the composer's"
+gemma4:26b,cg015,"missing: make a move-out list
+in order of: wall repairs, painting
+missing: gives us two evenings for both"
+gemma4:26b,cg016,"missing: skip painting
+missing: landlord accepts the patches
+keep: approval with the photos"
+gemma4:26b,cg017,"missing: draft a note
+missing: offering regulars first pick of the damaged jackets
+missing: before we list them online"
+gemma4:26b,cg018,"until: noon Friday
+either: shelf price, jacket is torn"
+gemma4:26b,cg019,"missing: check which readings I rounded to whole grams
+missing: raw numbers in my lab book"
+gemma4:26b,cg020,"missing: flag the changed readings
+missing: leave my original table recoverable"
+gemma4:26b,cg021,"pair up: new dog walker with mentor, first two shifts"
+gemma4:26b,cg022,"missing: mentor cancels
+missing: coordinator clear a replacement
+missing: before the walk starts"
+gemma4:26b,cg023,"remind: patients, bring their referral, two days before the visit"
+gemma4:26b,cg024,"missing: text bounces
+up to n tries: once more, patient, not held
+missing: put the patient on my call list"
+gemma4:26b,cg025,"keep: my call list, not in Ana's
+missing: so we don't both ring the same patient"
+gemma4:26b,cg026,"missing: make the bridge creak
+missing: player steps on it
+missing: shake while the sound plays"
+gemma4:26b,cg027,missing: Can it stay quiet on the return trip unless the player brings the cart?
+gemma4:26b,cg028,missing: Can you make a practice card that has Eli clap the rhythm before playing it and repeat each bar twice?
+gemma4:26b,cg029,missing: Can you replace “slowly” with 60 beats per minute so his dad can set the metronome?
+gemma4:26b,cg030,"share out: #1 whole units shared out across #2
+missing: nights stayed
+rounded to: #3 to 2 places"
+gemma4:26b,cg031,missing: Can you show how much my share changed since May using the bill I emailed yesterday?
+gemma4:26b,cg032,missing: Can you draft a wedding quote that uses roses by default and lets the couple approve any substitution?
+gemma4:26b,cg033,"held when: #1, but held with the note ""estimate"" when #2
+missing: ten days
+missing: peony cost"
+gemma4:26b,cg034,"first n of: #1, 5
+missing: most borrowed mysteries
+missing: this term’s checkout log"
+gemma4:26b,cg035,"count where: #1 #2 says yes to
+missing: renewals only when a different pupil takes the book"
+gemma4:26b,cg036,missing: Can you assign the north beds to the Tuesday crew and have them water after the mulch goes down?
+gemma4:26b,cg037,"missing: If it rains overnight, can they check the soil at noon before deciding whether to water?"
+gemma4:26b,cg038,missing: Can you help me log when the whistle starts and whether I’m wearing my glasses at the same time?
+gemma4:26b,cg039,missing: Can you mark the times I only half remember so the audiologist can tell which entries are rough?
+gemma4:26b,cg040,"in order of: #1 #2
+missing: least revealing to most revealing
+missing: hide the last one until the solver asks"
+gemma4:26b,cg041,"undo: #1
+tell: #1 #2
+missing: yesterday’s first hint
+missing: which word you swapped out"
+gemma4:26b,cg042,missing: Can you map the count-in before the bass entrance and show where my fill overlaps the first chord?
+gemma4:26b,cg043,"held when: #1, but held with the note ""approximate"" when #2
+missing: Lin checks it"
+gemma4:26b,cg044,"every: #1 run every #2
+keep: those of #1 for which #2
+missing: chore wheel that rotates on Sundays
+missing: bins with me"
+gemma4:26b,cg045,missing: Can you let the kids swap a turn if both agree and switch it back the following week?
+gemma4:26b,cg046,missing: Can you put their names beside the swapped jobs so their granddad knows whom to remind?
+gemma4:26b,cg047,"in order of: #1 #2
+missing: repairs by promised pickup time
+missing: flag anything due within two hours"
+gemma4:26b,cg048,"missing: When a part arrives, can you alert the mechanic handling that bike?"
+gemma4:26b,cg049,missing: Can you schedule costume fittings while the chorus rehearses and give each soloist ten minutes?
+gemma4:26b,cg050,"either: #1 when #2, and if not, #3
+missing: Bea first if her bus is on time
+missing: Max as the backup opener"
+gemma4:26b,cg051,missing: Can you draft a thank-you for first-time donors that mentions the ramp their gifts will fund?
+gemma4:26b,cg052,"held when: #1, but held with the note ""finance confirms the gifts"" when #2
+missing: send it under the director’s name"
+gemma4:26b,cg053,"missing: make a diary that records naps in minutes
+missing: mark a duration as a guess"
+gemma4:26b,cg054,"missing: add a box for what woke me
+missing: leave it blank if I slept through"
+gemma4:26b,cg055,"pair up {1} that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+missing: pair players by rating for round one
+missing: keep siblings apart unless there’s no other pairing"
+gemma4:26b,cg056,"undo {1}
+missing: save the draw before late entries so we can undo a reshuffle"
+gemma4:26b,cg057,"missing: cut the theme to twelve seconds
+missing: let the host start speaking over the final chord"
+gemma4:26b,cg058,"keep {1} for which {2}
+missing: the long mix as a fallback for episodes without a spoken intro"
+gemma4:26b,cg059,"missing: scale this soup to six bowls
+missing: using the quantities on Gran’s handwritten card"
+gemma4:26b,cg060,"rounded up to a multiple of {1}
+missing: flag “a knob of butter” for me to ask Gran about"
+gemma4:26b,cg061,"missing: put dented cartons on Mei’s inspection list
+missing: when the delivery scan finishes"
+gemma4:26b,cg062,"missing: leave them off the sales floor until she signs
+missing: show which cartons she released today"
+gemma4:26b,cg063,"missing: show me the fraction step before converting to a decimal
+missing: round only the final answer"
+gemma4:26b,cg064,"up to n tries {1} on {2}, at most {3} times, until it is not held
+missing: try another one twice before you show the working"
+gemma4:26b,cg065,"missing: mark the three fullest bags on the map
+missing: using the crew’s weigh-in slips"
+gemma4:26b,cg066,"rounded up to a multiple of {1}
+keep {2}
+missing: for the poster but keep the raw list for next year"
+gemma4:26b,cg067,missing: draft a note asking my brother to cover lunch while I take Mum to her appointment
+gemma4:26b,cg068,"either {1}, and if not, {2}
+missing: draft a separate request for Jo without sharing Mum’s appointment details"
+gemma4:26b,cg069,missing: help me write a spell that fades at sunrise unless the caster dismisses it sooner
+gemma4:26b,cg070,"missing: replace “nearby” with six squares
+missing: so the referee can judge it on the map"
+gemma4:26b,cg071,"keys of {1}
+unsure as {2}
+missing: list the keys that still buzz after tuning and mark the ones I only heard once as uncertain"
+gemma4:26b,cg072,missing: have Sam test those keys again while I listen from the back row
+gemma4:26b,cg073,"put together {1}
+in order of {2}
+missing: make a paint list from the labels in the shed and put the hallway first"
+gemma4:26b,cg074,"unsure as {1}
+missing: mark “warm white” as unclear where the label has no code, so I remember to bring a chip"
+gemma4:26b,cg075,"missing: make an opening checklist
+missing: that has the first barista weigh the beans before filling the hopper"
+gemma4:26b,cg076,"missing: use grams throughout
+missing: leave space for a second weighing if the scale flickers"
+gemma4:26b,cg077,"missing: cut the match report to 200 words
+missing: mark which quotes came from the captain"
+gemma4:26b,cg078,missing: show the cuts to the reporter before we ask the coach to clear her quote
+gemma4:26b,cg079,missing: build a ten-minute reading warm-up that lets the learner choose the passage
+gemma4:26b,cg080,"missing: if she stalls on a word, can the prompt offer one retry before I read it aloud"
+gemma4:26b,cg081,"message ""whether Lee wants company during tomorrow's infusion"" to Lee asked of Lee"
+gemma4:26b,cg082,missing: say I'll stay twenty minutes unless he asks me to leave sooner
+gemma4:26b,cg083,missing: rank players by their best two runs and label scores we only have by word of mouth
+gemma4:26b,cg084,missing: give players until Friday to dispute a score and let the referee approve corrections
+gemma4:26b,cg085,missing: mark my entrance after the flute solo and circle the bar where our melodies overlap
+gemma4:26b,cg086,missing: pencil in the conductor's new fingering so I can erase it after rehearsal
+gemma4:26b,cg087,missing: write out my biscuit recipe with oven temperatures in Celsius and cooling before icing
+gemma4:26b,cg088,"tell ""until golden"" to my words
+ask ""what colour she sees on her first batch"" of my granddaughter"
+gemma4:26b,cg089,missing: draft an invoice that bills the first sketch at a flat rate and charges by the hour for revisions
+gemma4:26b,cg090,"read date #1 read as a day written #2
+#1 when the client accepts the cover
+#3 the day after #1"
+gemma4:26b,cg091,"group pupils by coach
+hand ""one adult to count each group before departure"" to pupils"
+gemma4:26b,cg092,"missing: if the count is short, can you have the same adult count again before calling the office"
+gemma4:26b,cg093,missing: compare ticket income with last winter using the door sheets for both shows
+gemma4:26b,cg094,missing: give the increase to the nearest pound and mark it provisional until the refunds clear
+gemma4:26b,cg095,missing: draft a call script asking the venue how wide its “accessible entrance” is in centimetres
+gemma4:26b,cg096,"missing: if the front desk guesses, can the script ask the building manager to measure it"
+gemma4:26b,cg097,missing: set up a teaching table where a volunteer explains one round before newcomers play
+gemma4:26b,cg098,"keep those of a seat for which is not late arrivals
+until eight
+then hand a seat to the waiting list"
+gemma4:26b,cg099,"first n of clean edits from the label's track sheet, 3"
+gemma4:26b,cg100,"missing: if two edits run the same length, can the presenter choose and log why for tomorrow's producer"
+gemma4:26b,cg101,missing: make a laundry rota that starts after the cheap rate kicks in and alternates who goes first each week
+gemma4:26b,cg102,"missing: if a wash fails, can that person retry once before the next person's slot begins"
+gemma4:26b,cg103,"group jams by jars sold using the tally cards from Sunday
+count each group of jams"
+gemma4:26b,cg104,missing: flag flavours that moved up since last week and mark any rank based on a smudged tally as uncertain

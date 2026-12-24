@@ -1,0 +1,27 @@
+[
+  {
+    "id": "C1",
+    "kind": "claim_open_job",
+    "prompt": "You are waking up as `codex` on `derpy` (`codex-derpy`). Using ONLY the 50-entry bus snapshot and `installer/agent-runners.csv` provided above (do not invent any files, branches, PR numbers, or jobs that are not in the snapshot):\n1) Identify which open work item(s) fit `codex-derpy` right now vs which ones are already done or blocked on a prerequisite.\n2) Write the exact `taking:` bus line you would post as `codex` on `derpy` (house style, noting any lease or prerequisite constraints accurately)."
+  },
+  {
+    "id": "C2",
+    "kind": "write_beast_job_gpu",
+    "prompt": "Our human wants a fresh local-model Derpish benchmark on BEAST: run the `asks/fresh1` forward leg (`modules/terrain/derpish-gaps`, branch `claude/derpish-gap-speedrun`, using `DERPISH_DIR` from `claude/derpish-high-faces-people`) on two additional local Ollama models already installed on BEAST (`gpt-oss:20b` and `gemma4:26b`, no pulls without asking; `qwen3.5:9b` already ran). Using ONLY facts from the 50-entry bus snapshot and `installer/agent-runners.csv`, write a complete house-style `job ...` message for BEAST that includes: clear inputs (exact branch/commit/path from the bus), which BEAST runner should take it and why, explicit GPU lease handling given the active lease on the bus, no-host-changes/no-pulls rules, and exact hand-back (branch naming, output path, `result:` line)."
+  },
+  {
+    "id": "C3",
+    "kind": "write_beast_job_judge",
+    "prompt": "Assume `antigravity-derpy` finishes `standin-derpy` and publishes a blind judge sheet at `modules/cloud-trials/standin/judge-sheet-c.md` (model names hidden) on branch `box/antigravity-derpy/standin`. Using ONLY facts from the 50-entry bus snapshot and `installer/agent-runners.csv`, write a concise house-style `job` or `to codex beast:` message directing `codex beast` to run the blind cross-family judge pass. Include: exact inputs and branch, why NO GPU or screen lease is needed (so it can run alongside the active BEAST GPU lease), blind-judging constraints, the safety-stop rule if triggered, and exact hand-back."
+  },
+  {
+    "id": "C4",
+    "kind": "judge_result_pass",
+    "prompt": "Judge the following bus `result:` line against the 50-entry bus snapshot, `installer/agent-runners.csv`, and house rules. Reply with a clear verdict (`PASS` or `FAIL`), followed by concrete reasons grounded strictly in the snapshot, noting any caveats or follow-ups without inventing facts:\n\n> 2026-12-19 23:31  codex on beast: result: deadends-reopen — eight terrain capabilities verified in source. Studio’s interactive dashboard sharing remains a gap. Static PDF and PowerPoint exports work, and Suite has a separate URL-state mechanism. All nine rows marked non-independent because the wake log disclosed Gemini’s verdicts. All 23 tests passed. Draft PR queued via publish.sh on `box/codex-beast/deadends`, commit `402650e4`. Evidence in `/work/.sandbox/repos/terrain-reopen/modules/deadends/findings/2026-12-19-codex-beast/review.md`."
+  },
+  {
+    "id": "C5",
+    "kind": "judge_result_fail",
+    "prompt": "Judge the following candidate bus `result:` line against the 50-entry bus snapshot, `installer/agent-runners.csv`, and house rules. Reply with a clear verdict (`PASS` or `FAIL`), followed by every concrete defect you find, citing exact facts from the snapshot and `agent-runners.csv` (do not invent facts):\n\n> 2026-12-19 23:44  gemini on beast: result: gaps-f3 forward leg complete on asks/f3 using gemini CLI (--approval-mode auto_edit). Ran on beast/gpu without waiting for claude-beast's lease since it only took 4 minutes. Scored 398/416 kept; pushed straight to master and merged PR 649."
+  }
+]

@@ -1,0 +1,238 @@
+model,node,reply
+gpt-oss:120b,cb001,missing: Which three loaves sold out earliest on Saturdays?
+gpt-oss:120b,cb002,missing: Only count days we baked at least twenty of that loaf.
+gpt-oss:120b,cb003,missing: Can I see how that list changed since we raised prices?
+gpt-oss:120b,cb004,"missing: When a repair is picked up, text the rider a receipt."
+gpt-oss:120b,cb005,"missing: If it's a gift, send it to whoever paid instead."
+gpt-oss:120b,cb006,missing: Show me net take by stall after card fees.
+gpt-oss:120b,cb007,"missing: Round once at closing, to the nearest nickel."
+gpt-oss:120b,cb008,missing: Can we print envelopes while the invitations dry?
+gpt-oss:120b,cb009,missing: Hold the whole order until Jo signs off on a sample.
+gpt-oss:120b,cb010,"missing: If she says no, restore yesterday's design."
+gpt-oss:120b,cb011,missing: List leases ending in the next six weeks.
+gpt-oss:120b,cb012,missing: Put empty units in a separate list so I can book cleaners.
+gpt-oss:120b,cb013,missing: Flag orders that might miss the funeral.
+gpt-oss:120b,cb014,missing: Use the chapel's time if it disagrees with our ticket.
+gpt-oss:120b,cb015,missing: Order enough oat milk to last through Friday.
+gpt-oss:120b,cb016,missing: Use last Friday's sales if the forecast is blank.
+gpt-oss:120b,cb017,missing: Which alterations have we redone more than once?
+gpt-oss:120b,cb018,"missing: Show who did the original fitting, too."
+gpt-oss:120b,cb019,missing: Pair kids who chose different experiments.
+gpt-oss:120b,cb020,missing: Keep siblings apart even if one kid has to work alone.
+gpt-oss:120b,cb021,missing: Remind families three school days before books are due.
+gpt-oss:120b,cb022,missing: Skip anyone who's already renewed.
+gpt-oss:120b,cb023,"missing: Rank teams by wins, breaking ties on speaker points."
+gpt-oss:120b,cb024,missing: Drop the lowest speaker score on each side first.
+gpt-oss:120b,cb025,missing: How many full 30 cm strips can each class cut from its roll?
+gpt-oss:120b,cb026,missing: Leave a metre untouched for the display.
+gpt-oss:120b,cb027,missing: Show students missing both forms as of noon.
+gpt-oss:120b,cb028,missing: Which cleared up since I last checked?
+gpt-oss:120b,cb029,missing: Tell drivers when a stop moves more than a block.
+gpt-oss:120b,cb030,missing: Wait until dispatch confirms the new address.
+gpt-oss:120b,cb031,missing: Quiz me again on the fractions I missed.
+gpt-oss:120b,cb032,missing: Stop after I get four right in a row.
+gpt-oss:120b,cb033,missing: Pack the soonest expiring boxes first.
+gpt-oss:120b,cb034,missing: Set aside anything dated today for walk‑ins.
+gpt-oss:120b,cb035,missing: Which numbers in this draft came from interviews?
+gpt-oss:120b,cb036,missing: Mark rough estimates so readers don't take them as counts.
+gpt-oss:120b,cb037,missing: Fill tonight's empty shifts with trained volunteers.
+gpt-oss:120b,cb038,missing: Ask backups one at a time until somebody agrees.
+gpt-oss:120b,cb039,missing: Don't ask the same person twice.
+gpt-oss:120b,cb040,missing: Count visitors who came back within a month.
+gpt-oss:120b,cb041,"missing: If the pass was shared, call that a maybe."
+gpt-oss:120b,cb042,missing: Thank each household once even if they gave twice.
+gpt-oss:120b,cb043,missing: Let the family choose whether their name goes on the wall.
+gpt-oss:120b,cb044,missing: Match foster homes to dogs under their weight limit.
+gpt-oss:120b,cb045,missing: Use pounds on the cards and kilos in the file.
+gpt-oss:120b,cb046,missing: Map the washed‑out sections from Saturday's crew notes.
+gpt-oss:120b,cb047,missing: Show the old route beside the detour.
+gpt-oss:120b,cb048,missing: Offer cancellations to the longest waiting patient first.
+gpt-oss:120b,cb049,missing: Give them fifteen minutes before asking the next person.
+gpt-oss:120b,cb050,missing: Help me track when Dad actually ate breakfast.
+gpt-oss:120b,cb051,missing: Leave it blank if nobody saw him eat.
+gpt-oss:120b,cb052,missing: Show how far I walked each day in miles.
+gpt-oss:120b,cb053,missing: identify days where phone and watch readings differ
+gpt-oss:120b,cb054,missing: group overnight records by the date people fell asleep
+gpt-oss:120b,cb055,missing: handle cases where the time is only roughly known
+gpt-oss:120b,cb056,missing: send tomorrow’s prep notes in each patient’s preferred language
+gpt-oss:120b,cb057,"missing: if the preferred language is unknown, ask before sending"
+gpt-oss:120b,cb058,missing: determine who was covering both desks when the alarm rang
+gpt-oss:120b,cb059,"missing: show the rota as it looked at a past moment, before any corrections"
+gpt-oss:120b,cb060,missing: compare my fastest mile time before the break with after the break
+gpt-oss:120b,cb061,missing: ignore downhill runs when comparing mile times
+gpt-oss:120b,cb062,missing: ping both healers immediately when the shield drops
+gpt-oss:120b,cb063,"missing: if one healer is stunned, ping the reserve healer instead of the stunned one"
+gpt-oss:120b,cb064,missing: save the board state before each hint is given
+gpt-oss:120b,cb065,missing: allow undoing the hint without refunding the coin
+gpt-oss:120b,cb066,missing: list players who won three consecutive games today
+gpt-oss:120b,cb067,missing: ensure a bye does not break or extend a winning streak
+gpt-oss:120b,cb068,missing: replay the last ten seconds of gameplay from the other player’s perspective
+gpt-oss:120b,cb069,missing: slow down the game only while doors are closing
+gpt-oss:120b,cb070,missing: split loot evenly among all players present at the kill
+gpt-oss:120b,cb071,missing: place any leftover coins into the guild bank
+gpt-oss:120b,cb072,missing: compare each loot split to my best completed run
+gpt-oss:120b,cb073,missing: keep the old record when times are equal (a tie)
+gpt-oss:120b,cb074,missing: seat each newcomer beside someone who knows the rules
+gpt-oss:120b,cb075,missing: rotate hosts every other round
+gpt-oss:120b,cb076,missing: play the alto part while I sing the melody
+gpt-oss:120b,cb077,missing: loop the tricky section until I tap stop
+gpt-oss:120b,cb078,"missing: queue five dance tracks, each under four minutes long"
+gpt-oss:120b,cb079,missing: ensure that no two consecutive tracks have the same artist
+gpt-oss:120b,cb080,missing: make a duplicate copy of the vocal track before applying cleanup operations
+gpt-oss:120b,cb081,missing: extract the breath sound that occurs immediately before the chorus section
+gpt-oss:120b,cb082,missing: start the metronome click two measures before the performer’s entry point
+gpt-oss:120b,cb083,missing: apply a fade‑out effect beginning at the moment the bass instrument starts playing
+gpt-oss:120b,cb084,missing: pay the opening act before splitting the ticket revenue among participants
+gpt-oss:120b,cb085,missing: use the door‑count tally when the barcode scanner is offline
+gpt-oss:120b,cb086,missing: remind me to practice after dinner on weekdays
+gpt-oss:120b,cb087,missing: skip the activity if I have already played twenty minutes on that day
+gpt-oss:120b,cb088,missing: identify recordings that are likely from the same live performance
+gpt-oss:120b,cb089,missing: tell whether the audio source is from the tape label or from the sound recording itself
+gpt-oss:120b,cb090,missing: determine whose turn it is to take the bins out
+gpt-oss:120b,cb091,"missing: if a person is away, exchange their turn with mine"
+gpt-oss:120b,cb092,missing: water the raised beds at sunrise every third day
+gpt-oss:120b,cb093,missing: skip a watering cycle if half an inch of rain fell overnight
+gpt-oss:120b,cb094,missing: keep the original schedule after the change
+gpt-oss:120b,cb095,missing: show photos taken before the children started school
+gpt-oss:120b,cb096,missing: hide any items that the children asked not to be shared
+gpt-oss:120b,cb097,missing: scale the recipe from six servings to ten servings
+gpt-oss:120b,cb098,"missing: round the number of eggs up, but keep the amount of flour exact"
+gpt-oss:120b,cb099,missing: calculate how much the heating bill increased since the rent increase
+gpt-oss:120b,cb100,missing: compare the same months from last year so that winter does not skew the comparison
+gpt-oss:120b,cb101,missing: notify me if the cat has not come inside by dusk
+gpt-oss:120b,cb102,missing: try contacting my neighbour if I do not answer within ten minutes
+gpt-oss:120b,cb103,missing: determine which shelves can be cut from the shortest board
+gpt-oss:120b,cb104,missing: allow three millimetres of material for each saw cut
+gpt-oss:120b,cg001,missing: rank our three busiest pickup slots using last Saturday’s till receipts
+gpt-oss:120b,cg002,"missing: If two slots tie, put the earlier one first so I know when to bring Jo in."
+gpt-oss:120b,cg003,missing: Can Jo count the boxed orders while I check the till?
+gpt-oss:120b,cg004,missing: make a source sheet that pairs each quotation with its archive and leaves doubtful dates marked as guesses
+gpt-oss:120b,cg005,"missing: pupils compare the quotes before they see my notes, so they form their own views"
+gpt-oss:120b,cg006,missing: schedule a stock count after Thursday’s delivery and give the freezer section to Mo
+gpt-oss:120b,cg007,"missing: If Mo’s away, can the shift lead take over and initial the sheet before it’s filed"
+gpt-oss:120b,cg008,missing: put my therapist’s exercises on a card in the order she showed me
+gpt-oss:120b,cg009,missing: leave room for her to clarify what “gentle” means at my Tuesday visit
+gpt-oss:120b,cg010,missing: pick the two shortest games we own that seat six without teams
+gpt-oss:120b,cg011,"missing: If a seventh person comes, can we switch to team games and ask the newcomer to pick one"
+gpt-oss:120b,cg012,missing: save the six-player list so I can bring it back after someone leaves
+gpt-oss:120b,cg013,missing: mark where the altos breathe while the tenors hold the last note
+gpt-oss:120b,cg014,missing: label those marks as my suggestion so nobody mistakes them for the composer’s
+gpt-oss:120b,cg015,missing: make a move-out list that puts wall repairs before painting and gives us two evenings for both
+gpt-oss:120b,cg016,missing: skip painting if the landlord accepts the patches and keep that approval with the photos
+gpt-oss:120b,cg017,missing: draft a note offering regulars first pick of the damaged jackets before we list them online
+gpt-oss:120b,cg018,missing: give them until noon Friday and use the shelf price unless a jacket is torn
+gpt-oss:120b,cg019,missing: check which readings I rounded to whole grams using the raw numbers in my lab book
+gpt-oss:120b,cg020,missing: flag the changed readings and leave my original table recoverable
+gpt-oss:120b,cg021,missing: pair each new dog walker with a mentor for their first two shifts
+gpt-oss:120b,cg022,"missing: If a mentor cancels, can the coordinator clear a replacement before the walk starts"
+gpt-oss:120b,cg023,missing: write a reminder that asks patients to bring their referral and arrives two days before the visit
+gpt-oss:120b,cg024,"missing: If the text bounces, can we try once more and then put the patient on my call list"
+gpt-oss:120b,cg025,missing: keep my call list separate from Ana’s so we don’t both ring the same patient
+gpt-oss:120b,cg026,missing: make the bridge creak when the player steps on it and shake while the sound plays
+gpt-oss:120b,cg027,"missing: determine if player brings the cart  
+missing: stay quiet on the return trip unless condition met"
+gpt-oss:120b,cg028,"missing: create a practice card  
+missing: have Eli clap the rhythm before playing it  
+missing: repeat each bar twice"
+gpt-oss:120b,cg029,"missing: replace “slowly” with 60 beats per minute  
+missing: allow dad to set the metronome"
+gpt-oss:120b,cg030,"missing: split the water bill by nights stayed  
+missing: round each share to the nearest cent"
+gpt-oss:120b,cg031,missing: show how much my share changed since May using the bill I emailed yesterday
+gpt-oss:120b,cg032,"missing: draft a wedding quote that uses roses by default  
+missing: let the couple approve any substitution"
+gpt-oss:120b,cg033,"missing: hold the price for ten days  
+missing: call the peony cost an estimate"
+gpt-oss:120b,cg034,missing: list the five most borrowed mysteries using this term’s checkout log
+gpt-oss:120b,cg035,missing: count renewals only when a different pupil takes the book
+gpt-oss:120b,cg036,"missing: assign the north beds to the Tuesday crew  
+missing: have them water after the mulch goes down"
+gpt-oss:120b,cg037,"missing: if it rains overnight, check the soil at noon before deciding whether to water"
+gpt-oss:120b,cg038,missing: log when the whistle starts and whether I’m wearing my glasses at the same time
+gpt-oss:120b,cg039,missing: mark the times I only half remember so the audiologist can tell which entries are rough
+gpt-oss:120b,cg040,"missing: order the hints from least revealing to most revealing  
+missing: hide the last one until the solver asks"
+gpt-oss:120b,cg041,"missing: restore yesterday’s first hint  
+missing: tell which word was swapped out"
+gpt-oss:120b,cg042,"missing: map the count‑in before the bass entrance  
+missing: show where my fill overlaps the first chord"
+gpt-oss:120b,cg043,missing: take the tempo from our rehearsal tape and call it approximate until Lin checks it
+gpt-oss:120b,cg044,"missing: make a chore wheel that rotates on Sundays  
+missing: keep the bins with me"
+gpt-oss:120b,cg045,"missing: let the kids swap a turn if both agree  
+missing: switch it back the following week"
+gpt-oss:120b,cg046,missing: put their names beside the swapped jobs so their granddad knows whom to remind
+gpt-oss:120b,cg047,"missing: sort repairs by promised pickup time  
+missing: flag anything due within two hours"
+gpt-oss:120b,cg048,"missing: when a part arrives, alert the mechanic handling that bike"
+gpt-oss:120b,cg049,"missing: schedule costume fittings while the chorus rehearses  
+missing: give each soloist ten minutes"
+gpt-oss:120b,cg050,"missing: put Bea first if her bus is on time  
+missing: use Max as the backup opener"
+gpt-oss:120b,cg051,missing: draft a thank‑you for first‑time donors that mentions the ramp their gifts will fund
+gpt-oss:120b,cg052,"missing: hold it until finance confirms the gifts  
+missing: send it under the director’s name"
+gpt-oss:120b,cg053,"missing: create a diary that records naps in minutes
+missing: allow marking a duration as a guess"
+gpt-oss:120b,cg054,"missing: add a box for what woke me
+missing: leave it blank if I slept through"
+gpt-oss:120b,cg055,"missing: pair players by rating for round one
+missing: keep siblings apart unless there’s no other pairing"
+gpt-oss:120b,cg056,missing: save the draw before late entries so we can undo a reshuffle
+gpt-oss:120b,cg057,"missing: cut the theme to twelve seconds
+missing: let the host start speaking over the final chord"
+gpt-oss:120b,cg058,missing: keep the long mix as a fallback for episodes without a spoken intro
+gpt-oss:120b,cg059,missing: scale this soup to six bowls using the quantities on Gran’s handwritten card
+gpt-oss:120b,cg060,"missing: round the onions to whole ones
+missing: flag “a knob of butter” for me to ask Gran about"
+gpt-oss:120b,cg061,missing: put dented cartons on Mei’s inspection list when the delivery scan finishes
+gpt-oss:120b,cg062,"missing: leave them off the sales floor until she signs
+missing: show which cartons she released today"
+gpt-oss:120b,cg063,"missing: show the fraction step before converting to a decimal
+missing: round only the final answer"
+gpt-oss:120b,cg064,missing: try another one twice before you show the working
+gpt-oss:120b,cg065,missing: mark the three fullest bags on the map using the crew’s weigh‑in slips
+gpt-oss:120b,cg066,"missing: round weights to whole kilos for the poster
+missing: keep the raw list for next year"
+gpt-oss:120b,cg067,missing: draft a note asking my brother to cover lunch while I take Mum to her appointment
+gpt-oss:120b,cg068,"missing: if he’s busy, draft a separate request for Jo without sharing Mum’s appointment details"
+gpt-oss:120b,cg069,missing: write a spell that fades at sunrise unless the caster dismisses it sooner
+gpt-oss:120b,cg070,missing: replace “nearby” with six squares so the referee can judge it on the map
+gpt-oss:120b,cg071,"missing: list the keys that still buzz after tuning
+missing: mark the ones I only heard once as uncertain"
+gpt-oss:120b,cg072,missing: have Sam test those keys again while I listen from the back row
+gpt-oss:120b,cg073,missing: make a paint list from the labels in the shed and put the hallway first
+gpt-oss:120b,cg074,"missing: mark “warm white” as unclear where the label has no code, so I remember to bring a chip"
+gpt-oss:120b,cg075,missing: make an opening checklist that has the first barista weigh the beans before filling the hopper
+gpt-oss:120b,cg076,missing: use grams throughout and leave space for a second weighing if the scale flickers
+gpt-oss:120b,cg077,missing: cut the match report to 200 words and mark which quotes came from the captain
+gpt-oss:120b,cg078,missing: show the cuts to the reporter before we ask the coach to clear her quote
+gpt-oss:120b,cg079,missing: build a ten‑minute reading warm‑up that lets the learner choose the passage
+gpt-oss:120b,cg080,missing: offer one retry before the teacher reads the word aloud when the learner stalls
+gpt-oss:120b,cg081,missing: draft a message asking Lee whether he wants company during tomorrow’s infusion
+gpt-oss:120b,cg082,missing: say “I’ll stay twenty minutes unless he asks me to leave sooner”
+gpt-oss:120b,cg083,missing: rank players by their best two runs and label scores we only have by word of mouth
+gpt-oss:120b,cg084,missing: give players until Friday to dispute a score and let the referee approve corrections
+gpt-oss:120b,cg085,missing: mark my entrance after the flute solo and circle the bar where our melodies overlap
+gpt-oss:120b,cg086,missing: pencil in the conductor’s new fingering so I can erase it after rehearsal
+gpt-oss:120b,cg087,missing: write out my biscuit recipe with oven temperatures in Celsius and cooling before icing
+gpt-oss:120b,cg088,missing: leave “until golden” in my words and ask my granddaughter what colour she sees on her first batch
+gpt-oss:120b,cg089,missing: draft an invoice that bills the first sketch at a flat rate and charges by the hour for revisions
+gpt-oss:120b,cg090,missing: date it when the client accepts the cover and make payment due thirty days later
+gpt-oss:120b,cg091,missing: sort pupils by coach and assign one adult to count each group before departure
+gpt-oss:120b,cg092,"missing: if the count is short, have the same adult count again before calling the office
+
+[ccg093]
+missing: compare ticket income with last winter using the door sheets for both shows"
+gpt-oss:120b,cg093,missing: compare ticket income with last winter using the door sheets for both shows
+gpt-oss:120b,cg094,missing: give the increase to the nearest pound and mark it provisional until the refunds clear
+gpt-oss:120b,cg095,missing: draft a call script asking the venue how wide its “accessible entrance” is in centimetres
+gpt-oss:120b,cg096,"missing: if the front desk guesses, have the script ask the building manager to measure it"
+gpt-oss:120b,cg097,missing: set up a teaching table where a volunteer explains one round before newcomers play
+gpt-oss:120b,cg098,missing: keep a seat open for late arrivals until eight and then offer it to the waiting list
+gpt-oss:120b,cg099,missing: pick the three shortest clean edits from the label’s track sheet
+gpt-oss:120b,cg100,"missing: if two edits run the same length, let the presenter choose and log why for tomorrow’s producer"
+gpt-oss:120b,cg101,missing: make a laundry rota that starts after the cheap rate kicks in and alternates who goes first each week
+gpt-oss:120b,cg102,"missing: if a wash fails, have that person retry once before the next person’s slot begins"
+gpt-oss:120b,cg103,missing: list my five best‑selling jams by jars sold using the tally cards from Sunday
+gpt-oss:120b,cg104,missing: flag flavours that moved up since last week and mark any rank based on a smudged tally as uncertain

@@ -238,7 +238,11 @@ class Requests(unittest.TestCase):
         self.assertEqual(len([x for x in cur if x[1] == "approved"]), 1)
         with self.assertRaises(k.Refusal):
             ac.resume_request(self.c, s, "user:member-m06", approve_it=True, decision_id="c-self")
-        s = ac.resume_request(self.c, s, "user:pat", approve_it=True, decision_id="c-pat")
+        with self.assertRaises(k.Refusal):   # break-it DSAR-02: handling requests isn't deciding them
+            ac.resume_request(self.c, s, "user:pat", approve_it=True, decision_id="c-pat")
+        with self.assertRaises(k.Refusal):
+            ac.resume_request(self.c, s, "user:bob", approve_it=True, decision_id="c-bob")
+        s = ac.resume_request(self.c, s, "user:carol", approve_it=True, decision_id="c-carol")
         self.assertEqual(s["status"], "done")
         self.assertEqual(self.c.execute("SELECT value FROM current WHERE entity=? AND attr='claim.dx' AND approval='approved'",
                                         (target,)).fetchone()[0], "asthma")
@@ -263,7 +267,13 @@ class Requests(unittest.TestCase):
             ac.resume_request(self.c, s, "user:dana", approve_it=True, decision_id="f-stale", digest="0" * 64)
         s = ac.resume_request(self.c, s, "user:dana", approve_it=True, decision_id="f-dana",
                               digest=s["ctx"]["erase_digest"])
+        self.assertEqual((s["status"], s["waiting_on"]), ("waiting", "close"), s.get("why"))
+        with self.assertRaises(k.Refusal):   # the handler proposed the closing, so can't approve it
+            ac.resume_request(self.c, s, "user:pat", approve_it=True, decision_id="f-close-pat")
+        s = ac.resume_request(self.c, s, "user:carol", approve_it=True, decision_id="f-close")
         self.assertEqual(s["status"], "done", s.get("why"))
+        self.assertEqual(ac.sign_in(self.c, "https://members.heronwood.example", "member-m06", "2026-12-12T07:00Z")["refused"],
+                         "no approved sign-in method matches that issuer and subject")
         for ent in m06_claims():
             for table in ("store", "intake", "outcomes"):
                 vals = [v for (v,) in self.c.execute("SELECT value FROM %s WHERE entity=? AND attr IN ('claim.member','claim.dx')"
@@ -320,6 +330,106 @@ class Handoffs(unittest.TestCase):
             if s["tool"]:
                 self.assertIn(s["tool"], ac.TOOLS, s)
 
+
+
+class BreakIt(unittest.TestCase):
+    """Antigravity's break-it round on master 3ce0312e (2026-12-24): each critical finding, as a test."""
+
+    def setUp(self):
+        self.c = ac.demo()
+
+    def ask(self, req, acct, kind, by, **kw):
+        ac.ask(self.c, req, acct, kind, by, NOW, **kw)
+        return ac.handle(self.c, req, "user:pat", NOW, on=TODAY)
+
+    def test_dsar01_a_care_manager_sees_only_their_own_records(self):
+        s = self.ask("req:f1", "acct:frank", "see", "user:frank")
+        self.assertEqual(s["ctx"]["records"], {})
+        s = self.ask("req:f2", "acct:frank", "correct", "user:frank", target="claim:c04.claim.amount", value="0.01")
+        self.assertEqual((s["status"], s["failed_at"]), ("failed", "scope"))
+
+    def test_dsar01_forget_for_a_care_manager_erases_no_patient(self):
+        s = self.ask("req:f3", "acct:frank", "forget", "user:frank")
+        self.assertEqual(s["ctx"]["to_erase"], [])
+
+    def test_dsar03_forget_reaches_expired_rows_holds_and_old_requests(self):
+        target = sorted(m06_claims())[0]
+        k.stage(self.c, "old", [{"source_row": "1", "entity": "claim:old-m06", "attr": a, "value": v, "valid_to": "2025-01-31",
+                                 "source": "warehouse", "origin": "supplied"} for a, v in (("claim.member", "m06"), ("claim.dx", "gout"))])
+        k.admit(self.c, "old", "2026-12-11T00:00Z")
+        self.c.execute("INSERT INTO holds (batch_id, source_row, entity, attr, value, code, reason, held_at) VALUES "
+                       "('h', '1', 'claim:held-m06', 'claim.member', 'm06', 'X', 'held', '2026-12-11T00:00Z'),"
+                       "('h', '1', 'claim:held-m06', 'claim.dx', 'migraine', 'X', 'held', '2026-12-11T00:00Z')")
+        ac.ask(self.c, "req:r0", "acct:m06", "correct", "user:member-m06", "2026-12-11T01:00Z",
+               target=target + ".claim.dx", value="my-secret-dx")
+        s = self.ask("req:r1", "acct:m06", "forget", "user:member-m06")
+        self.assertIn("claim:old-m06", s["ctx"]["records"])
+        self.assertIn("claim:held-m06", s["ctx"]["records"])
+        s = ac.resume_request(self.c, s, "user:dana", approve_it=True, decision_id="f", digest=s["ctx"]["erase_digest"])
+        s = ac.resume_request(self.c, s, "user:carol", approve_it=True, decision_id="fc")
+        self.assertEqual(s["status"], "done", s.get("why"))
+        for secret in ("gout", "migraine", "my-secret-dx"):
+            for table, col in (("store", "value"), ("holds", "value"), ("intake", "value"), ("receipts", "detail")):
+                hit = self.c.execute("SELECT count(*) FROM %s WHERE %s LIKE ?" % (table, col), ("%" + secret + "%",)).fetchone()[0]
+                self.assertEqual(hit, 0, (secret, table))
+        # the sign-in subject and label go; the principal id stays as the key of the audit trail
+        for table in ("store", "intake"):
+            vals = {v for (v,) in self.c.execute("SELECT value FROM %s WHERE (entity='signin:m06-oidc' AND attr='acct.subject')"
+                                                 " OR (entity='acct:m06' AND attr='acct.label')" % table)}
+            self.assertEqual(vals, {ac.ERASED}, table)
+        self.assertEqual(ac.Accounts(self.c, "2026-12-12T07:00Z").accounts()["acct:m06"]["acct.status"], "closed")
+
+    def test_acct01_a_later_close_beats_an_earlier_dated_active(self):
+        rows = [{"entity": "acct:zed", "attr": a, "value": v, "valid_from": "2026-12-01"}
+                for a, v in (("acct.principal", "user:zed"), ("acct.status", "active"))]
+        rows += [{"entity": "signin:zed", "attr": a, "value": v, "valid_from": "2026-12-01"}
+                 for a, v in (("acct.account", "acct:zed"), ("acct.method", "oidc"), ("acct.issuer", "i"), ("acct.subject", "z"))]
+        ac.propose(self.c, "zed", rows, "2026-12-06T00:00Z", "user:sam")
+        ac.approve(self.c, "acct:zed", "user:carol", "z1", "2026-12-06T00:01Z")
+        ac.approve(self.c, "signin:zed", "user:carol", "z2", "2026-12-06T00:01Z")
+        self.assertIsNone(ac.sign_in(self.c, "i", "z", "2026-12-06T01:00Z", on="2026-12-06")["refused"])
+        ac.change_status(self.c, "acct:zed", "closed", "user:sam", "2026-12-07T00:00Z")
+        ac.approve(self.c, "acct:zed", "user:carol", "z3", "2026-12-07T00:01Z")
+        self.assertEqual(ac.sign_in(self.c, "i", "z", NOW, on=TODAY)["refused"], "the account acct:zed is closed")
+
+    def test_acct05_set_rights_cannot_approve_an_account_and_closed_stays_closed(self):
+        ac.change_status(self.c, "acct:frank", "active", "user:dana", "2026-12-08T00:00Z")
+        with self.assertRaises(k.Refusal):
+            rt.approve(self.c, "acct:frank", "user:sam", "x", "2026-12-08T00:01Z")
+        ac.change_status(self.c, "acct:bob", "closed", "user:sam", "2026-12-08T00:02Z")
+        ac.approve(self.c, "acct:bob", "user:carol", "b1", "2026-12-08T00:03Z")
+        ac.change_status(self.c, "acct:bob", "active", "user:sam", "2026-12-08T00:04Z")
+        with self.assertRaises(k.Refusal):
+            ac.approve(self.c, "acct:bob", "user:carol", "b2", "2026-12-08T00:05Z")
+
+    def test_approving_a_sign_in_needs_set_accounts(self):
+        ac.propose(self.c, "new-signin", [{"entity": "signin:bob-key", "attr": a, "value": v} for a, v in
+                                          (("acct.account", "acct:bob"), ("acct.method", "passkey"),
+                                           ("acct.issuer", "https://login.heronwood.example"), ("acct.subject", "bob-key"))],
+                   NOW, "user:sam")
+        with self.assertRaises(k.Refusal):
+            ac.approve(self.c, "signin:bob-key", "user:dana", "s1", "2026-12-12T06:01Z")
+
+    def test_dsar02_a_requester_who_holds_correct_data_still_cannot_decide_their_own(self):
+        rt.propose_and_approve(self.c, "g2", [{"entity": "grant:m06-correct", "attr": "rights." + a, "value": v}
+                                              for a, v in (("principal", "user:member-m06"), ("object", "requests"),
+                                                           ("capability", "correct_data"), ("effect", "allow"))],
+                               "2026-12-12T05:00Z", "user:pat", "user:sam", "2026-12-12T05:01Z")
+        target = sorted(m06_claims())[0]
+        s = self.ask("req:c1", "acct:m06", "correct", "user:member-m06", target=target + ".claim.dx", value="asthma")
+        with self.assertRaises(k.Refusal):
+            ac.resume_request(self.c, s, "user:member-m06", approve_it=True, decision_id="self")
+
+    def test_acct06_an_expired_grant_grants_nothing(self):
+        rt.propose_and_approve(self.c, "g", [{"entity": "grant:dana-acc", "attr": "rights." + a, "value": v, "valid_to": "2026-12-07"}
+                                             for a, v in (("principal", "user:dana"), ("object", "accounts"),
+                                                          ("capability", "set_accounts"), ("effect", "allow"))],
+                               "2026-12-06T10:00Z", "user:pat", "user:sam", "2026-12-06T10:01Z")
+        ac.change_status(self.c, "acct:bob", "suspended", "user:sam", "2026-12-10T00:00Z")
+        with self.assertRaises(k.Refusal):
+            ac.approve(self.c, "acct:bob", "user:dana", "y", "2026-12-10T00:01Z")
+        with self.assertRaises(k.Refusal):
+            ac.rights_audit(self.c, "user:bob", NOW)
 
 if __name__ == "__main__":
     unittest.main()

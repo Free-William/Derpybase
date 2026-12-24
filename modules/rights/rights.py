@@ -36,6 +36,7 @@ SCHEMA_POLICY = {"name": "rights-dictionary-v1", "auto_approve": ("supplied",)}
 EVER = "9999-12-31T23:59Z"
 RESTRICT = {"show": 0, "mask": 1, "aggregate_only": 2, "hide": 3}
 PREFIX = {"user:": "user", "agent:": "agent", "service:": "service", "grp:": "group"}
+OWN_PREFIXES = tuple(PREFIX) + ("edge:", "ent:", "rule:", "col:", "grant:", "setting:")
 
 
 def read_csv(name):
@@ -79,8 +80,11 @@ def load_data(conn, batch, rows, at, source="demo warehouse"):
 
 
 def approve(conn, entity, by, decision_id, at):
-    """Four-eyes approval of a proposed rights entity: `by` must hold set_rights now and must not have proposed it."""
-    snap = Rights(conn, known_at=at)
+    """Four-eyes approval of a proposed rights entity: `by` must hold set_rights on the day and must not have proposed
+    it. Only rights entities: an account or anything else has its own approver (break-it ACCT-05)."""
+    if not entity.startswith(OWN_PREFIXES):
+        raise k.Refusal(["%s isn't a rights entity; set_rights can't approve it" % entity])
+    snap = Rights(conn, known_at=at, on=at[:10])
     proposers = {r[0] for r in conn.execute("SELECT DISTINCT source FROM current WHERE entity=? AND approval='proposed'",
                                             (entity,))}
     problems = []
@@ -105,7 +109,9 @@ class Rights:
     def __init__(self, conn, known_at=EVER, on=None):
         self.conn, self.known_at, self.on = conn, known_at, on
         approved, proposed = {}, {}
-        for (e, a, v, appr, _o, vf, vt, _l) in k.believed(conn, known_at, valid_on=on):
+        # latest recorded wins: a dated row and a later undated one are both valid on a day, and the later decision
+        # must count (break-it ACCT-01), so fold rows in the order they were learned
+        for (e, a, v, appr, _o, vf, vt, _l) in sorted(k.believed(conn, known_at, valid_on=on), key=lambda r: r[7]):
             if appr == "rejected":
                 continue
             key = a[7:] if a.startswith("rights.") else a

@@ -21,6 +21,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -40,6 +41,11 @@ def read_csv(name):
 
 def _iso_date(at):
     return at[:10]
+
+
+def _rights_on(conn, at, on=None):
+    """The rights as they stand on the day of `at` (or `on`): an expired grant grants nothing (break-it ACCT-06)."""
+    return rt.Rights(conn, known_at=at, on=on or _iso_date(at))
 
 
 # ----------------------------------------------------------------- install, propose, approve
@@ -73,7 +79,7 @@ def approve(conn, entity, by, decision_id, at):
     a = approver_for(entity)
     if a is None:
         raise k.Refusal(["no approvers row covers %s, so nobody may approve it here" % entity])
-    snap = rt.Rights(conn, known_at=at)
+    snap = _rights_on(conn, at)
     proposers = {r[0] for r in conn.execute("SELECT DISTINCT source FROM current WHERE entity=? AND approval='proposed'",
                                             (entity,))}
     problems = []
@@ -82,14 +88,15 @@ def approve(conn, entity, by, decision_id, at):
     if not snap.can(by, a["capability"], a["object"])["allowed"]:
         problems.append("%s doesn't hold %s on %s" % (by, a["capability"], a["object"]))
     if entity.startswith("acct:"):
-        problems += _lifecycle_problems(conn, entity, at)
+        problems += _lifecycle_problems(conn, entity, at, snap, by)
     if problems:
         raise k.Refusal(problems)
     return k.approve(conn, entity, by, decision_id, at)
 
 
-def _lifecycle_problems(conn, entity, at):
-    rows = conn.execute("SELECT value, approval FROM current WHERE entity=? AND attr='acct.status'", (entity,)).fetchall()
+def _lifecycle_problems(conn, entity, at, snap=None, by=None):
+    rows = conn.execute("SELECT value, approval FROM current WHERE entity=? AND attr='acct.status' ORDER BY learned_at, stmt_id",
+                        (entity,)).fetchall()
     approved = [v for v, a in rows if a == "approved"]
     proposed = [v for v, a in rows if a == "proposed"]
     if not proposed:
@@ -103,6 +110,9 @@ def _lifecycle_problems(conn, entity, at):
         return [] if new in ("invited", "active") else ["a new account starts invited or active, not %s" % new]
     if (approved[-1], new) not in allowed:
         return ["lifecycle.csv has no move from %s to %s" % (approved[-1], new)]
+    need = next(r["capability"] for r in read_csv("lifecycle.csv") if (r["from_status"], r["to_status"]) == (approved[-1], new))
+    if snap is not None and not snap.can(by, need, "accounts")["allowed"]:
+        return ["moving %s from %s to %s needs %s" % (entity, approved[-1], new, need)]
     return []
 
 
@@ -119,7 +129,8 @@ class Accounts:
     def __init__(self, conn, known_at=rt.EVER, on=None):
         self.conn, self.known_at, self.on = conn, known_at, on
         self.approved, self.proposed = {}, {}
-        for (e, a, v, appr, _o, _vf, _vt, _l) in k.believed(conn, known_at, valid_on=on):
+        # latest recorded wins (break-it ACCT-01: a later undated "closed" must beat an earlier dated "active")
+        for (e, a, v, appr, _o, _vf, _vt, _l) in sorted(k.believed(conn, known_at, valid_on=on), key=lambda r: r[7]):
             if not e.startswith(PREFIXES) or appr == "rejected":
                 continue
             (self.approved if appr == "approved" else self.proposed).setdefault(e, {})[a] = v
@@ -236,7 +247,7 @@ def what_if(conn, asker, p, at, on, join=(), leave=(), kind="claim"):
     """What p would gain and lose if they joined or left groups, before anyone proposes it. Nothing is written to the
     store and no values are shown: only which rows, columns and capabilities change. Only someone who may audit or
     set rights can ask."""
-    snap = rt.Rights(conn, known_at=at, on=on)
+    snap = _rights_on(conn, at, on)
     _require(snap, asker, ("audit_rights", "set_rights"), "rights")
     for g in list(join) + list(leave):
         if g not in snap.ents or snap.kind(g) != "group":
@@ -251,7 +262,7 @@ def what_if(conn, asker, p, at, on, join=(), leave=(), kind="claim"):
         return rows, cols, caps, sorted(s.groups(p))
 
     before = picture(snap)
-    after_snap = rt.Rights(conn, known_at=at, on=on)
+    after_snap = rt.Rights(conn, known_at=at, on=on or _iso_date(at))
     after_snap.edges = [e for e in after_snap.edges
                         if not (e.get("kind") == "member_of" and e.get("from") == p and e.get("to") in leave)]
     after_snap.edges += [{"from": p, "kind": "member_of", "to": g, "_approved": True} for g in join]
@@ -276,7 +287,7 @@ AUDIT_PREFIXES = ("edge:", "rule:", "col:", "grant:", "ent:", "setting:", "acct:
 def rights_audit(conn, asker, at, entity=None):
     """Who changed which right: every version of every rights and accounts row, who proposed it, who decided, when,
     and what it replaced; then every sign-in attempt. Only someone with audit_rights or set_rights can read it."""
-    snap = rt.Rights(conn, known_at=at)
+    snap = _rights_on(conn, at)
     _require(snap, asker, ("audit_rights", "set_rights"), "rights")
     decided = {d: (by, when, choice) for d, by, when, choice in
                conn.execute("SELECT decision_id, decided_by, decided_at, choice FROM decisions")}
@@ -340,20 +351,24 @@ def verify_requester(ctx):
     return False, "%s is neither the person nor someone who may handle requests for them" % asked_by
 
 
+NOT_DATA = ("term:", "req:", "setting:") + tuple(rt.PREFIX) + PREFIXES
+
+
 def gather_records(ctx):
-    snap, accts, req = ctx["rights"], ctx["accounts"], ctx["req"]
-    p = ctx.get("subject_principal")
-    login = (snap.ents.get(p) or {}).get("login")
+    """Every row about the person: entities that a subject link names (link kind = attr, link value = value), in any
+    version the store believed by now, expired ones too, plus their held rows. Only links count. A staff member who
+    appears in other people's rows (Frank as care manager) is not what those rows are about (break-it DSAR-01/03)."""
+    conn, accts, req = ctx["conn"], ctx["accounts"], ctx["req"]
     links = [l for l in accts.links(req["req.subject"]) if l.get("acct.value") not in (None, "", ERASED)]
+    keys = {(l.get("acct.kind"), l.get("acct.value")) for l in links}
+    rows = [r for r in sorted(k.believed(conn, ctx["at"]), key=lambda r: r[7])
+            if r[3] != "rejected" and not r[0].startswith(NOT_DATA)]
+    held = conn.execute("SELECT entity, attr, value FROM holds WHERE entity IS NOT NULL ORDER BY hold_id").fetchall()
+    ents = {e for e, a, v, *_ in rows if (a, v) in keys} | {e for e, a, v in held if (a, v) in keys}
     found = {}
-    for kind, rows in snap.data.items():
-        if kind in ("req", "acct", "signin", "link"):
-            continue
-        for ent, row in rows.items():
-            hit = [a for a, v in row.items() if not a.startswith("_") and v != ERASED
-                   and (any(a == l.get("acct.kind") and v == l.get("acct.value") for l in links) or v in (p, login))]
-            if hit:
-                found[ent] = {a: v for a, v in row.items() if not a.startswith("_")}
+    for e, a, v, *_ in rows + [tuple(h) for h in held]:
+        if e in ents and v is not None and v != ERASED:
+            found.setdefault(e, {})[a] = v
     ctx["records"] = found
     ctx["links"] = links
     return True, "%d records through %d links" % (len(found), len(links))
@@ -456,6 +471,8 @@ def decide_correction(ctx, by, approve_it, decision_id):
     ent, attr = ctx["target"]
     if by in (ctx["req"]["req.asked_by"], ctx.get("subject_principal")):
         raise k.Refusal(["%s asked for this correction and can't also decide it" % by])
+    if not _rights_on(ctx["conn"], ctx["at"]).can(by, "correct_data", "requests")["allowed"]:   # break-it DSAR-02
+        raise k.Refusal(["%s doesn't hold correct_data, so can't decide a correction" % by])
     (k.approve if approve_it else k.reject)(ctx["conn"], ent, by, decision_id, ctx["at"], attr=attr)
     return True, "%s %s the correction" % (by, "approved" if approve_it else "rejected")
 
@@ -481,7 +498,7 @@ def _erase_digest(ctx):
 def approve_erase(ctx, by, approve_it, decision_id, digest=None):
     """The person step for forget: someone holding erase_data, who didn't ask, approves the exact list they reviewed
     (its digest, from check_retention). A no ends the request."""
-    snap = rt.Rights(ctx["conn"], known_at=ctx["at"])
+    snap = _rights_on(ctx["conn"], ctx["at"])
     if by in (ctx["req"]["req.asked_by"], ctx.get("subject_principal")):
         raise k.Refusal(["%s asked for this erase and can't also approve it" % by])
     if not snap.can(by, "erase_data", "requests")["allowed"]:
@@ -501,20 +518,63 @@ def erase(ctx):
     if not ctx.get("erase_decision"):
         return False, "no approved erase decision"
     conn, n = ctx["conn"], 0
-    targets = list(ctx["to_erase"]) + [(e, "acct.value") for e, d in ctx["accounts"].approved.items()
-                                       if e.startswith("link:") and d.get("acct.account") == ctx["req"]["req.subject"]]
+    subject = ctx["req"]["req.subject"]
+    accts = ctx["accounts"]
+    targets = list(ctx["to_erase"])
+    targets += [(e, "acct.value") for e, d in accts.approved.items() if e.startswith("link:") and d.get("acct.account") == subject]
+    targets += [(e, "acct.subject") for e, d in accts.approved.items() if e.startswith("signin:") and d.get("acct.account") == subject]
+    targets += [(subject, "acct.label")]
+    targets += [(e, a) for e, d in accts.requests().items() if d.get("req.subject") == subject for a in ("req.value", "req.why")]
+    values = {r[0] for (e, a) in targets for r in conn.execute(
+        "SELECT value FROM store WHERE entity=? AND attr=? AND value IS NOT NULL AND value<>? UNION "
+        "SELECT value FROM holds WHERE entity=? AND attr=? AND value IS NOT NULL AND value<>?", (e, a, ERASED, e, a, ERASED))}
     with k._writer(conn):
         for (e, a) in targets:
             for table in ("store", "intake", "holds", "outcomes"):
                 n += conn.execute("UPDATE %s SET value=? WHERE entity=? AND attr=? AND IFNULL(value,'')<>?" % table,
                                   (ERASED, e, a, ERASED)).rowcount
+        # receipts are free text: a value written into one is erased there too, whole words only
+        scrub = sorted((v for v in values if len(v) >= 3 and not _is_number(v)), key=len, reverse=True)
+        for rid, att, step, cols in conn.execute("SELECT run_id, attempt, step, read || char(31) || IFNULL(wrote,'') || "
+                                                 "char(31) || IFNULL(detail,'') FROM receipts").fetchall():
+            new = cols
+            for v in scrub:
+                new = re.sub(r"(?<![\w.@-])%s(?![\w@-])" % re.escape(v), ERASED, new)
+            if new != cols:
+                r_, w_, d_ = new.split(chr(31))
+                conn.execute("UPDATE receipts SET read=?, wrote=?, detail=? WHERE run_id=? AND attempt=? AND step=?",
+                             (r_, w_, d_, rid, att, step))
     left = [t for t in ("store", "intake", "holds", "outcomes")
             for (e, a) in ctx["to_erase"] if conn.execute("SELECT 1 FROM %s WHERE entity=? AND attr=? AND IFNULL(value,'')<>?"
                                                          % t, (e, a, ERASED)).fetchone()]
     if left:
         return False, "values survived in %s" % ", ".join(sorted(set(left)))
     ctx["erased"] = targets
+    if accts.accounts().get(subject, {}).get("acct.status") != "closed":   # break-it DSAR-03: forgotten means closed
+        change_status(conn, subject, "closed", ctx["handler"], ctx["at"], batch="forget-close-%s" % ctx["req_id"][4:])
     return True, "%d stored values erased across %d attributes (decision %s)" % (n, len(targets), ctx["erase_decision"])
+
+
+def close_account(ctx, by, approve_it, decision_id):
+    """The person step after an erase: a second person with set_accounts approves closing the account (approve()
+    checks four eyes and lifecycle.csv). Refusing leaves the erase done and the account as it was."""
+    subject = ctx["req"]["req.subject"]
+    pending = ctx["conn"].execute("SELECT 1 FROM current WHERE entity=? AND attr='acct.status' AND value='closed' "
+                                  "AND approval='proposed'", (subject,)).fetchone()
+    if not pending:
+        return True, "%s was already closed" % subject
+    if not approve_it:
+        return False, "%s refused closing %s" % (by, subject)
+    approve(ctx["conn"], subject, by, decision_id, ctx["at"])
+    return True, "%s approved closing %s" % (by, subject)
+
+
+def _is_number(v):
+    try:
+        float(v)
+        return True
+    except ValueError:
+        return False
 
 
 def list_copies(ctx):
@@ -525,14 +585,16 @@ def list_copies(ctx):
 TOOLS = {"accounts:" + f.__name__: f for f in (verify_requester, gather_records, mask_others, who_could_see, write_files,
                                                deliver, check_target, propose_correction, check_retention, erase,
                                                list_copies)}
-PERSON_STEPS = {("correct", "decide"): decide_correction, ("forget", "approve"): approve_erase}
+PERSON_STEPS = {("correct", "decide"): decide_correction, ("forget", "approve"): approve_erase,
+                ("forget", "close"): close_account}
 
 
 def handle(conn, req_id, by, at, on=None, out_dir=None, handoffs=None):
     """Run a request's steps from rows/steps.csv as `by`, who must hold handle_requests. Returns the run state: done,
     waiting on a person step (finish it with resume_request) or failed at a named step."""
     import steps as st
-    snap = rt.Rights(conn, known_at=at, on=on)
+    on = on or _iso_date(at)
+    snap = _rights_on(conn, at, on)
     _require(snap, by, ("handle_requests",), "requests")
     accts = Accounts(conn, known_at=at, on=on)
     req = accts.requests().get(req_id)

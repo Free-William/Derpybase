@@ -448,9 +448,9 @@ function verifyLook(html, lookId) {
   // Reset selection before Audit & Keyboard checks
   doc.getElementById("btn-reset").click();
 
-  // 2. Audit scrubber: press 3 -> check last entry (630/630) then scrub to first entry (1/630)
+  // 2. Audit scrubber: press 3 -> check last entry (640/640) then scrub to first entry (1/640)
   win.dispatchEvent({ type: "keydown", key: "3", target: doc.body });
-  assert.strictEqual(doc.getElementById("drawer-badge").textContent, "630 / 630", lookId + ": initial audit badge");
+  assert.strictEqual(doc.getElementById("drawer-badge").textContent, "640 / 640", lookId + ": initial audit badge");
   const lastHits = doc.querySelectorAll(".node-g.audit-hit").map(n => n.getAttribute("data-node-id")).sort();
   assert.deepStrictEqual(lastHits, ["grp:care-managers", "user:erin"], lookId + ": last audit entry must highlight edge endpoints");
   const lastAuditConduit = doc.querySelectorAll("path.conduit").filter(p => p.classList.contains("conduit-audit-hit"));
@@ -462,7 +462,7 @@ function verifyLook(html, lookId) {
   range.focus();
   range.value = "0";
   range.dispatchEvent({ type: "input" });
-  assert.strictEqual(doc.getElementById("drawer-badge").textContent, "1 / 630", lookId + ": badge must update in place on scrub");
+  assert.strictEqual(doc.getElementById("drawer-badge").textContent, "1 / 640", lookId + ": badge must update in place on scrub");
   assert.strictEqual(doc.activeElement, range, lookId + ": slider must keep focus while scrubbing");
   assert(doc.getElementById("audit-list").textContent.includes("grant:sam-rights"), lookId + ": first entry must show grant:sam-rights");
   const firstHits = doc.querySelectorAll(".node-g.audit-hit").map(n => n.getAttribute("data-node-id")).sort();
@@ -718,7 +718,7 @@ async function realClick(send, x, y) {
         })()`);
         assert.strictEqual(auditState.selected, true, tag + ": real click failed to select capability while audit open");
         assert.strictEqual(auditState.drawerVisible, true, tag + ": audit drawer should remain visible");
-        assert.strictEqual(auditState.badge, "1 / 630", tag + ": audit badge should stay at 1 / 630");
+        assert.strictEqual(auditState.badge, "1 / 640", tag + ": audit badge should stay at 1 / 640");
         assert(auditState.meta.includes("grant:sam-rights"), tag + ": audit meta should stay on grant:sam-rights");
 
         // Also real-click user:sam while audit drawer remains open

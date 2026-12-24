@@ -62,6 +62,35 @@ class Totals(unittest.TestCase):
                 piles = {'a': [None, held('bad')], 'b': [dict(amount='0.04'), None], 'c': [dict(amount='0.07')]}
                 self.assertEqual(call(piles=piles), dict(value=11, held=3))
 
+    def test_missing_maps_and_empty_subtotals(self):
+        lang = dl.Language()
+        for word, takes, steps in [
+                ('divide each', 'a|b', [('answer', 'divide each', 'a|b')]),
+                ('average of', 'a', [('parts', 'add up each', 'a|amount of row'),
+                                     ('values', 'values of', 'parts'),
+                                     ('answer', 'average of', 'values')])]:
+            key = 'check ' + word, 'tables'
+            lang.programs[key] = dict(program=key[0], scope=key[1], takes=takes, gives='answer',
+                                      says='check {1}', about='test', source='B35')
+            lang.steps[key] = [dict(program=key[0], scope=key[1], step=str(i), name=name,
+                                    word=op, args=args)
+                               for i, (name, op, args) in enumerate(steps, 1)]
+            for path, call, held in paths(lang, key):
+                with self.subTest(path=path, word=word):
+                    if word == 'divide each':
+                        for other in ({}, None):
+                            self.assertEqual(call(a=held('bad'), b=other), held('bad'))
+                            self.assertEqual(call(a=other, b=held('bad')), held('bad'))
+                        for a, b in ((None, {}), ({}, None), (None, None)):
+                            self.assertEqual(call(a=a, b=b).kind, 'missing')
+                    else:
+                        piles = {'x': [None, held('bad')]}
+                        self.assertEqual(call(a=piles), dict(value=held('divided by zero'), held=2))
+                        piles['y'] = [dict(amount='0.06')]
+                        self.assertEqual(call(a=piles), dict(value=6, held=2))
+                        piles['x'].append(dict(amount='0.00'))
+                        self.assertEqual(call(a=piles), dict(value=3, held=2))
+
     def test_paired_samples(self):
         lang = dl.Language(packs=['bi'])
         key = 'site approximate means', 'business/reporting'

@@ -1,0 +1,17 @@
+file,old,new,why
+gate.js,"        if (st.degree >= 4 && st.degree % 2 === 0 && st.kawasakiErr > lim){","        if (st.degree >= 4 && st.degree % 2 === 0 && st.kawasakiErr > 999){",Kawasaki check disabled
+gate.js,"        if (st.degree >= 4 && st.degree % 2 === 0 && st.maekawaDiff !== 2){","        if (false){",Maekawa |M-V|=2 check disabled
+gate.js,"        if (st.degree >= 4 && st.degree % 2 === 0 && st.maekawaDiff === 2 && st.kawasakiErr <= 1.0 && !st.crimp){","        if (false){",Big-Little-Big crimp check disabled
+gate.js,"        if (st.degree < 4 || st.degree % 2 !== 0) push(p.pattern","        if (st.degree < 2) push(p.pattern",Odd degree check weakened
+gate.js,"      if (S[i] <= prev + EPS && S[i] <= next + EPS && F[i] !== F[(i + 1) % n]){ idx = i; break; }","      if (S[i] <= prev + EPS && S[i] <= next + EPS){ idx = i; break; }",Crimp ignores opposite M/V signs
+gate.js,"  return S.length === 2 && Math.abs(S[0] - S[1]) <= 1.0 && F[0] === F[1];","  return true;",Crimp final sign check disabled
+gate.js,"          if (segCross([a.x, a.y], [b.x, b.y], [cc.x, cc.y], [d.x, d.y])){","          if (false){",Crease crossing check disabled
+gate.js,"        if (e.a === e.b || e.len < minL || seen.has(e.key)) push(","        if (e.a === e.b || e.len < minL) push(",Duplicate crease check dropped
+gate.js,"        else if (v.kind === 'interior') ok = v.x > lo + 1 && v.x < hi - 1 && v.y > lo + 1 && v.y < hi - 1;","        else if (v.kind === 'interior') ok = true;",Interior bounds check disabled
+gate.js,"        if (!ok) push(r.pattern, {value: r[col]});","        if (false) push(r.pattern, {value: r[col]});",Unknown vertex ref check disabled
+gate.js,"        if (st.degree >= 4 && st.minAngle < lim){","        if (false){",Sharp sector flag disabled
+gate.js,"        const r0 = 2 * Math.atan(Math.tan(rDrive / 2) * Math.abs(ratio));","        const r0 = rDrive;",Degree-4 3D dihedral formula broken
+gate.js,"          const rh = 2 * Math.atan(Math.tan(rDrive / 2) * Math.cos(sc[0]));","          const rh = rDrive;",Degree-6 Waterbomb 3D dihedral formula broken
+build.py,"        if e['fold'] not in ('M', 'V', 'B'):","        if False:",Crease fold validation disabled
+build.py,"        if v['kind'] not in ('corner', 'edge', 'interior'):","        if False:",Vertex kind validation disabled
+build.py,"        if c['severity'] not in ('hold', 'flag'):","        if False:",Check severity validation disabled

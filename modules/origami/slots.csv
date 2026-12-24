@@ -1,0 +1,7 @@
+marker,kind,sources,join,why
+/*FEELCSS*/,fn,feel_css,,Studio's feel stylesheet with look variables injected from feel/looks.csv
+/*ORIGAMICSS*/,text,origami.css,,Origami page and dual-stage styles using Studio feel look variables
+/*FEELJS*/,fn,feel_js,,Studio's feel rows and audio/theme/motion controller unchanged
+/*ROWS*/,fn,origami_rows,,Column schemas and all rows/*.csv tables embedded safely for <script>
+/*GATE*/,script,gate.js,,Shared Kawasaki/Maekawa/crimp gate and 3D rigid-folding solver
+/*ORIGAMIJS*/,script,origami.js,,Interactive crease-pattern editor and live 3D folded-paper view

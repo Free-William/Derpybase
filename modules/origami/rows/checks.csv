@@ -1,0 +1,10 @@
+check,kind,param,severity,message
+known_vertex,ref,creases.a|creases.b>vertices.vertex,hold,{pattern}: {value} is not a vertex of this pattern
+no_zero_crease,length,2,hold,"{pattern}: crease {a}-{b} is {len} long (or duplicated), too short to fold"
+inside_sheet,bounds,0|100,hold,"{pattern}: vertex {vertex} ({kind}) at ({x}, {y}) is out of bounds for the sheet"
+no_crossing,crossing,,hold,"{pattern}: creases {a1}-{b1} and {a2}-{b2} cross without a shared vertex"
+even_degree,even_degree,,hold,"{pattern}: interior vertex {vertex} has {n} crease(s); flat folding needs an even number (at least 4)"
+maekawa,maekawa,,hold,"{pattern}: vertex {vertex} has {m} mountain and {v} valley crease(s) (|M - V| = {diff}); Maekawa's theorem requires |M - V| = 2"
+kawasaki,kawasaki,0.5,hold,"{pattern}: vertex {vertex} alternating angles sum to {odd}° and {even}° (off 180° by {err}°); Kawasaki's theorem won't let it fold flat"
+no_self_fold,crimp,,hold,"{pattern}: vertex {vertex} fails Big-Little-Big crimp order; the paper would pass through itself when folded flat"
+sharp_sector,min_angle,10,flag,"{pattern}: vertex {vertex} has a {ang}° sector, narrower than {limit}° and hard to crease cleanly"

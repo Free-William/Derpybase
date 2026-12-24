@@ -1,0 +1,5 @@
+pattern,name,about,root_vertex,fold_default,tilt_deg
+miura_cell,Miura vertex,"Four creases meet at one vertex: three mountains and one valley. Drag the vertex off the centre line and Kawasaki's angle sum breaks.",c0,0.68,38
+kite_vertex,Asymmetric wedge,"An off-balance four-crease vertex with a 53.1° smallest wedge. Even when Kawasaki and Maekawa both pass, pinching that narrow wedge between matching creases breaks Big-Little-Big.",c0,0.68,38
+waterbomb,Waterbomb base,"Six creases meet at the centre (four valleys to the corners, two mountains across the middle), folding the square cleanly into a classic triangle base.",c0,0.72,40
+miura_sheet,Miura-ori sheet,"Four interior vertices and nine panels on one integer grid: a single fold motion collapses the whole sheet rigidly without stretching or tearing.",c0,0.65,42

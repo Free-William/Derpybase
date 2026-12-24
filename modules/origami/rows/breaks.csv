@@ -1,0 +1,11 @@
+pattern,break_id,label,steps
+miura_cell,shift_v0,Shift v0 off the centre line (breaks Kawasaki),replace:vertices:v0:x=66
+miura_cell,flip_e1,Flip v0-e1 to valley (breaks Maekawa),replace:creases:v0|e1:fold=V
+miura_cell,drop_e3,Remove crease v0-e3 (odd degree),remove:creases:v0|e3
+kite_vertex,pinch_wedge,Pinch the 53° wedge between two mountains (breaks Big-Little-Big),replace:creases:v0|e0:fold=M;replace:creases:v0|e2:fold=V
+kite_vertex,shift_v0,Shift v0 right to x=64 (breaks Kawasaki),replace:vertices:v0:x=64
+waterbomb,flip_c0,Flip v0-c0 to mountain (breaks Maekawa),replace:creases:v0|c0:fold=M
+waterbomb,shift_v0,Pull v0 to (62, 54) (breaks Kawasaki),replace:vertices:v0:x=62,y=54
+miura_sheet,shift_v11,Nudge v11 right to x=44 (breaks Kawasaki on v11 and v21),replace:vertices:v11:x=44
+miura_sheet,flip_link,Flip v11-v12 to mountain (breaks Maekawa on v11 and v12),replace:creases:v11|v12:fold=M
+miura_sheet,drop_link,Remove crease v11-v21 (odd degree on two vertices),remove:creases:v11|v21

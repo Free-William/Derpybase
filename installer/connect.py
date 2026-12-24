@@ -3156,6 +3156,10 @@ def _git_safe(*a, cwd=None, stdin_text=None):
     return _mirror_mod().git_safe(*a, cwd=cwd, stdin_text=stdin_text)
 
 
+def mirror_seal(work, argv):
+    return _mirror_mod().seal(work, argv)
+
+
 def mirror_path(work):
     """The workspace's host-synced read-only bare git mirror: WORK/.derpy/repo-mirror.git."""
     return Path(work) / ".derpy" / "repo-mirror.git"

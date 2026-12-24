@@ -82,11 +82,11 @@ both,sql,({1} AND {2}),,"SQL: plain missing counts as no; a known no decides ove
 any of,python,"__any_of({1}, {2})",,Python: a known yes decides it otherwise keep the first hold
 any of,sql,({1} OR {2}),,"SQL: plain missing counts as no; a known yes decides over a held side while eager parse errors stay held (B34)"
 out of,python,"___held2(lambda a, b: Held('out of nothing', 'cannot judge') if b == 0 else fractions.Fraction(a) / fractions.Fraction(b), 'out of')(None, {1}, {2})",,Python: bind both operands before testing for missing values so literal denominators work
-look up,python,"({1}[{2}] if {2} in {1} else Held('nothing kept under %r' % ({2},), 'missing'))",,Python: an absent key holds without creating a pile
+look up,python,"({1}[{2}] if isinstance({1}, dict) and {2} in {1} else Held('nothing kept under %r' % ({2},), 'missing'))",,Python: an absent key holds without creating a pile
 oldest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the oldest of'))",,
 count where,python,len([x for x in {1} if {2}(x)]),,
 any where,python,(len([x for x in {1} if {2}(x)]) >= 1),,"Python: held answers count as no, as keep does"
-every where,python,(len([x for x in {1} if {2}(x)]) == len({1})),,"Python: held answers count as no, as keep does"
+every where,python,"(isinstance({1}, list) and len([x for x in {1} if {2}(x)]) == len({1}))",,"Python: held answers count as no, as keep does"
 share where,python,"(Held('out of nothing', 'cannot judge') if not {1} else __import__('fractions').Fraction(len([x for x in {1} if {2}(x)]), len({1})))",,
 average of,python,"divided_by(sum({1}), len({1}))",,
 count by,python,"{k: len(v) for k, v in groups_by({1}, {2}).items()}",,

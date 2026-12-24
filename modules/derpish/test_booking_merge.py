@@ -28,6 +28,39 @@ class Booking(unittest.TestCase):
             self.assertIsInstance(dl.run(lang, *key, {"diary": diary}), dl.Held)
             self.assertIsInstance(compiled(diary), dl.Held)
 
+    def test_room_inputs(self):
+        lang = dl.Language(packs=["booking"])
+        key = "book one room", "calendar/booking"
+        ns = {}
+        exec(cc.to_python(lang, *key), ns)
+        free = [dict(start=0, end=30)]
+        good = dict(name="Z", diary=free)
+        for path, call, held in [
+                ("run", lambda **kw: dl.run(lang, *key, kw), dl.Held),
+                ("loaded", cc.load_python(lang, *key), dl.Held),
+                ("standalone", ns["answer"], ns["Held"])]:
+            def book(rooms):
+                return call(first=free, second=free, rooms=rooms, duration=15)
+
+            for bad in [None, True, 1, "", "  ", "\t", [], {}, held("unknown")]:
+                for row in [dict(name=bad, diary=free), dict(diary=free), None]:
+                    for rooms in ([row, good], [good, row]):
+                        with self.subTest(path=path, rooms=rooms):
+                            result = book(rooms)
+                            self.assertIsInstance(result, held)
+                            self.assertIn("room name", result.note)
+            for diary in [None, 1, True, {}, "", [{}]]:
+                with self.subTest(path=path, diary=diary):
+                    self.assertIsInstance(book([dict(name="A", diary=diary), good]), held)
+            self.assertIsInstance(book([dict(name="A"), good]), held)
+            self.assertEqual(book([dict(name="A", diary=[]), good]), dict(room="Z", start=0, end=15))
+            for diary in [free, [], [dict(start=15, end=30)]]:
+                for rooms in ([good, dict(name="Z", diary=diary)], [dict(name="Z", diary=diary), good]):
+                    with self.subTest(path=path, rooms=rooms):
+                        result = book(rooms)
+                        self.assertEqual(result["act"], "ask")
+                        self.assertIn("room", result["what"])
+
     def test_one_room(self):
         lang = dl.Language(packs=["booking"])
         key = "book one room", "calendar/booking"

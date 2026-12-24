@@ -144,11 +144,28 @@ pair("knee", px=("0Y6D0Z1", ""), dx=("I739", "S82002A"))
 pair("below", px=("0Y6J0Z1", ""), dx=("I739", "S82002A"))
 pair("heel", dx=("Z89512", "S92002A"))
 pair("otherFoot", dx=("Z89511", "S92002A"))
+# Codex on DERPY: a missing part, then a code that needs it (and a control on the other side)
+pair("foot", dx=("Z89431", "S92351A"))
+pair("toe", dx=("Z89512", "S92512A"))
+pair("sideways", dx=("Z89431", "S92512A"))
+pair("womb", dx=("Z90710", "D250"), member="womb")
+pair("spleen", dx=("Z9081", "D735"))
+pair("ovary", dx=("Z90722", "N8311"), member="ovary")
+probe.executemany("INSERT INTO c_member (medicaid_id,dob,sex) VALUES (?,?,'2')", [("womb", "1960-01-01"), ("ovary", "1960-01-01")])
+# Two same-day lines from one doctor with one code share a claim chain; only the originals show both blood types
+probe.execute("INSERT INTO c_claim (chain,src,ver,medicaid_id,type_cd,from_dt,thru_dt,pdx,drop_month) "
+              "VALUES ('blood0','B','bloodB','blood','71','2025-06-01','2025-06-01','Z6741','2025-08')")
+for ver, dx in (("bloodA", "Z6741"), ("bloodB", "Z6730")):
+    probe.execute("INSERT INTO c_ver (chain,ver,src,adj,from_dt,drop_month) VALUES ('blood0',?,'B','0','2025-06-01','2025-08')", (ver,))
+    probe.execute("INSERT INTO c_dx VALUES (?,?)", (ver, dx))
 reality.run(probe)
+AGE_BIRTH = set(probe.execute("SELECT rule,a_chain,b_chain FROM r_flag WHERE rule = 'R06' AND member = 'birth'"))
+ok(len(AGE_BIRTH) == 2, "a delivery at 80 is flagged on both claims (R06)")
 actual = set(probe.execute("SELECT rule,a_chain,b_chain FROM r_flag WHERE member NOT IN ('G1','G2','G3','G4')"))
 expected = {(rule, key + "0", key + "1") for rule, key in
-            [("R08", "beds"), ("R09", "weeks"), ("R10", "birth"), ("R11", "kidney"),
-             ("R01", "knee"), ("R01", "heel")]} | {("R12", "", "birth0"), ("R12", "", "birth1")}
+            [("R08", "beds"), ("R10", "weeks"), ("R09", "birth"), ("R01", "kidney"),
+             ("R01", "knee"), ("R01", "heel"), ("R01", "foot"), ("R01", "toe"), ("R01", "womb"),
+             ("R01", "spleen"), ("R01", "ovary")]} | AGE_BIRTH | {("R13", "blood0", "blood0")}
 ok(actual == expected, "blind pairs and near misses, difference %s" % (actual ^ expected))
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -157,6 +174,80 @@ with tempfile.TemporaryDirectory() as tmp:
     with gzip.open(os.path.join(tmp, "claim_versions.csv.gz"), "wt") as versions:
         versions.write("claim_id,cur_clm_uniq_id\nCB012,b\nRother,unused\nCB011,a\n")
     ok(reality.planted(tmp)[0]["files_ids"] == "a b", "trace follows the ledger in order for any claim prefix")
+
+# Blind-round rule coverage (R01 lower-leg/eye, R02 M/F normalization, R05 non-face-to-face exclusion, R06 O80, R08, R11, R12)
+db2 = load()
+db2.executemany(
+    "INSERT INTO c_member (medicaid_id, dob, sex, death) VALUES (?,?,?,?)",
+    [("G5", "1940-01-01", "2", ""), ("G6", "1952-03-01", "1", ""), ("G7", "1955-06-01", "2", ""),
+     ("G8", "1950-08-01", "1", ""), ("G9", "1962-09-01", "2", ""), ("G10", "1960-10-01", "2", "")],
+)
+db2.executemany(
+    "INSERT INTO raw_MCD_ROSTER (medicaid_id, sex, _drop, _file, _line) VALUES (?,?,'2025-01','r.csv',1)",
+    [("G5", "F"), ("G6", "M"), ("G7", "F"), ("G7", "M"), ("G8", "M"), ("G9", "F"), ("G10", "F")],
+)
+extra_claims = [
+    # G5: O80 delivery at age 85 (R06), plus bilateral enucleation -> lens replacement (R01)
+    ("E1", "G5", "A", "60", "2025-02-01", "2025-02-03", "01", "360001"),
+    ("E2", "G5", "A", "60", "2025-03-01", "2025-03-03", "01", "360001"),
+    ("E3", "G5", "A", "40", "2025-06-01", "2025-06-01", "01", "360001"),
+    # G6: simultaneous acute IP stays at two hospitals (R08) + G0506 during stay (NOT R05) + GWEM213 during stay (R05)
+    ("E4", "G6", "A", "60", "2025-04-01", "2025-04-08", "01", "360001"),
+    ("E5", "G6", "A", "60", "2025-04-03", "2025-04-06", "01", "360002"),
+    ("E6", "G6", "B", "71", "2025-04-04", "2025-04-04", "", ""),
+    ("E7", "G6", "B", "71", "2025-04-05", "2025-04-05", "", ""),
+    # G7: conflicting M/F roster rows -> R02 must NOT fire on prostate resection
+    ("E8", "G7", "A", "60", "2025-05-01", "2025-05-03", "01", "360001"),
+    # G8: repeated initial-encounter S72001A at routine POS-11 visit 180d after IP (R11)
+    ("E9", "G8", "A", "60", "2025-01-10", "2025-01-14", "01", "360001"),
+    ("E10", "G8", "B", "71", "2025-07-15", "2025-07-15", "", ""),
+    # G9: kidney transplant -> dialysis 120d later with NO T861* (R12 fires)
+    ("E11", "G9", "A", "60", "2025-02-01", "2025-02-06", "01", "360001"),
+    ("E12", "G9", "A", "40", "2025-06-10", "2025-06-10", "30", "362301"),
+    # G10: kidney transplant -> T8611 rejection -> dialysis 120d later (R12 suppressed)
+    ("E13", "G10", "A", "60", "2025-02-01", "2025-02-06", "01", "360001"),
+    ("E14", "G10", "A", "60", "2025-04-10", "2025-04-12", "01", "360001"),
+    ("E15", "G10", "A", "40", "2025-06-10", "2025-06-10", "30", "362301"),
+]
+for chain, m, src, typ, f, t, st, ccn in extra_claims:
+    db2.execute(
+        "INSERT INTO c_claim (chain, src, ver, medicaid_id, mbi, type_cd, from_dt, thru_dt, status, paid, ccn, drop_month) "
+        "VALUES (?,?,?,?,'',?,?,?,?,100,?,'2025-08')",
+        (chain, src, chain + "v", m, typ, f, t, st, ccn),
+    )
+    db2.execute("INSERT INTO c_ver (chain, ver, src, drop_month) VALUES (?,?,?,'2025-08')", (chain, chain + "v", src))
+db2.execute("INSERT INTO a_stay (member, kind, admit, discharge, facilities, claims, transfers, status, paid, via_ed) "
+            "VALUES ('G6','IP','2025-04-01','2025-04-08','360001',1,0,'01',100,0)")
+db2.executemany(
+    "INSERT INTO raw_CCLF5 (cur_clm_uniq_id, clm_pos_cd, clm_line_hcpcs_cd, _drop, _file, _line) VALUES (?,?,?,'2025-08','c5.csv',1)",
+    [("E6v", "11", "G0506"), ("E7v", "11", "GWEM213"), ("E10v", "11", "GWEM213")],
+)
+db2.executemany(
+    "INSERT INTO c_px VALUES (?,?,?)",
+    [("E2v", "08T0XZZ", "2025-03-01"), ("E2v", "08T1XZZ", "2025-03-01"), ("E3v", "08RJ3JZ", "2025-06-01"),
+     ("E8v", "0VT08ZZ", "2025-05-01"), ("E11v", "0TY00Z0", "2025-02-01"), ("E13v", "0TY00Z0", "2025-02-01")],
+)
+db2.executemany(
+    "INSERT INTO c_dx VALUES (?,?)",
+    [("E1v", "O80"), ("E3v", "H2511"), ("E9v", "S72001A"), ("E10v", "S72001A"),
+     ("E12v", "Z992"), ("E14v", "T8611"), ("E15v", "Z992")],
+)
+c2 = reality.run(db2, "blind-test")
+f2 = flags(db2)
+ok(any(r == "R01" for f, (r, _) in f2.items() if f == reality.flag_id("R01", "G5", "E2", "E3")),
+   "R01: right lens replacement after bilateral enucleation")
+ok(not any(r == "R02" and "G7" in detail for r, detail in db2.execute("SELECT rule, member FROM r_flag WHERE rule='R02'")),
+   "R02: conflicting M/F rows in raw_MCD_ROSTER suppress R02 (normalized M/F vs 1/2)")
+ok(c2.get("R05") == 1 and db2.execute("SELECT b_chain FROM r_flag WHERE rule='R05'").fetchone()[0] == "E7",
+   "R05: flags GWEM213 at POS 11 during stay and excludes non-face-to-face G0506")
+ok(c2.get("R06") >= 1 and db2.execute("SELECT b_chain FROM r_flag WHERE rule='R06'").fetchone()[0] == "E1",
+   "R06: flags O80 delivery on 85-year-old robot")
+ok(c2.get("R08") == 1 and db2.execute("SELECT a_chain, b_chain FROM r_flag WHERE rule='R08'").fetchone() == ("E4", "E5"),
+   "R08: flags simultaneous non-transfer IP stays at two hospitals")
+ok(c2.get("R11") == 1 and db2.execute("SELECT a_chain, b_chain FROM r_flag WHERE rule='R11'").fetchone() == ("E9", "E10"),
+   "R11: flags repeated initial-encounter S72001A at routine office visit 180d after IP")
+ok(c2.get("R12") == 1 and db2.execute("SELECT member, b_chain FROM r_flag WHERE rule='R12'").fetchone() == ("G9", "E12"),
+   "R12: flags dialysis after kidney transplant without rejection and suppresses when T8611 is present")
 
 print("%d failed" % bad)
 sys.exit(1 if bad else 0)

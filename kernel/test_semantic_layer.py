@@ -681,6 +681,49 @@ def t29_complete_means_it_explains_itself():
     check("an unknown object says not recorded", "not recorded" in sl.object_page(conn, "surface:nope"))
 
 
+def t30_request_snapshot():
+    conn, _ = fresh()
+    for surface in (None, "surface:tall"):
+        req = {"measures": ["paid_amount"], "filters": {"service_year": "2024"}}
+        if surface:
+            req["force_surface"] = surface
+        first = sl.plan(conn, req)
+        req["filters"]["service_year"] = "2030"
+        empty = sl.plan(conn, req)
+        check("reuse preserves the year beside its total on %s" % surface,
+              first["rows"] == [{"paid_amount": 198415.77}] and empty["rows"] == [{"paid_amount": None}]
+              and first["request"]["filters"] == {"service_year": "2024"})
+    months = ["2024-01", "2024-03"]
+    req = {"measures": ["paid_amount"], "filters": {"service_month": {"op": "between", "value": months}}}
+    result = sl.plan(conn, req, record=False)
+    months[0] = "2024-02"
+    check("unrecorded answer owns even the nested operands", result["status"] == "answered"
+          and result["request"]["filters"]["service_month"]["value"] == ["2024-01", "2024-03"])
+    result["request"]["measures"].clear()
+    check("editing the answer leaves the next query intact", req["measures"] == ["paid_amount"])
+
+    def runs():
+        return conn.execute("SELECT COUNT(DISTINCT run_id) FROM receipts").fetchone()[0]
+
+    before = runs()
+    years = (str(y) for y in (2024, 2025))
+    refused = sl.plan(conn, {"measures": ["paid_amount"],
+                             "filters": {"service_year": {"op": "in", "value": years}}})
+    check("a generator operand still gets a refusal and receipt",
+          refused["status"] == "refused: invalid answer filter" and runs() == before + 1)
+    req = {"measures": ["paid_amount"], "filters": {"service_year": "2024"},
+           "caller_ctx": {"connection": conn, "tags": ["original"]}}
+    before = runs()
+    answer = sl.plan(conn, req)
+    req["filters"]["service_year"] = "2030"
+    req["caller_ctx"]["tags"].clear()
+    check("an opaque handle preserves the answer and receipt",
+          answer["status"] == "answered" and runs() == before + 1)
+    check("mutable siblings of an opaque handle still detach",
+          answer["request"]["filters"]["service_year"] == "2024"
+          and answer["request"]["caller_ctx"]["tags"] == ["original"])
+
+
 def t30_m3_filters():
     conn, _ = fresh()
     def ask(name, op, value, **opts):

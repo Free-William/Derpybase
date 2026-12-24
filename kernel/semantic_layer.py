@@ -28,6 +28,7 @@ Limits (stated, not hidden): one fact kind per aggregate (ratios stitch two); jo
 chains, and a second route is refused; operator filters on S0; generated tables are rebuilt whole, for one audience;
 no small-count suppression; integrity level 'exact' only; SQLite only.
 """
+from copy import deepcopy
 import json
 import re
 
@@ -1762,7 +1763,38 @@ def definition_revision(conn):
                         " OR entity LIKE 'kind:%'").fetchone()[0]
 
 
+def _snapshot(value, _seen=None):
+    """Detach request containers even when a caller includes an opaque handle.
+
+    Leave uncopyable leaves alone. A refused operand must still reach Q9.
+    """
+    if isinstance(value, (type(None), bool, int, float, str, bytes)):
+        return value
+    seen = set() if _seen is None else _seen
+    oid = id(value)
+    if oid in seen:
+        return "<recursive>"
+    if isinstance(value, (dict, list, tuple, set)):
+        seen.add(oid)
+        try:
+            if isinstance(value, dict):
+                return {_snapshot(key, seen): _snapshot(v, seen) for key, v in value.items()}
+            if isinstance(value, list):
+                return [_snapshot(v, seen) for v in value]
+            if isinstance(value, tuple):
+                return tuple(_snapshot(v, seen) for v in value)
+            return {_snapshot(v, seen) for v in value}
+        finally:
+            seen.remove(oid)
+    try:
+        return deepcopy(value)
+    except Exception:
+        return value
+
+
 def _finish(conn, out, record):
+    # Callers reuse query builders. Keep the original operands with this answer, out of shared logs.
+    out["request"] = _snapshot(out["request"])
     j = Joints(conn, "query", record)
     j.steps = out["steps"]
     j.finish(out, out["status"], _versions(conn, out["request"].get("known_at"), out["request"].get("audience", "internal")))

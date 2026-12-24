@@ -99,3 +99,23 @@ class RawViews(unittest.TestCase):
                 db.execute(f"create view v as select seq,{projection} from src")
                 columns = [r[1] for r in db.execute("pragma table_xinfo(v)")]
                 self.assertTrue(cp._raw_view_problem(db, "main", "v", [columns[-1]], columns))
+
+    def test_generated_table_keys(self):
+        lang = dl.Language(packs=["bi"])
+        for mode in ("virtual", "stored"):
+            for dtype, suffix in [("", ""), ("ANY", " strict")]:
+                if suffix and sqlite3.sqlite_version_info < (3, 37, 0):
+                    continue
+                with self.subTest(mode=mode, suffix=suffix):
+                    db = sqlite3.connect(":memory:")
+                    db.execute(f"create table src(seq {dtype}, period {dtype}, original {dtype}, "
+                               f"person {dtype} as (cast(cast(original as integer) as text)) {mode}){suffix}")
+                    db.execute("insert into src values (1,'before','007'),(2,'now','7')")
+                    args = db, "src", lang, "checked people in both", "business/reporting"
+                    with self.assertRaisesRegex(cp.SQLTableError, "generated.*person"):
+                        cp.run_sql_table(*args, order_col="seq")
+                    self.assertEqual(cp.run_sql_table(*args, order_col="seq", require_raw=False), [(1, None)])
+                    db.execute("alter table src rename column person to unused")
+                    db.execute("alter table src rename column original to person")
+                    self.assertEqual(cp.run_sql_table(*args, order_col="seq"), [(0, None)])
+                    db.close()

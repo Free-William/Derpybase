@@ -689,7 +689,11 @@ def _sql_table_check(con, table, T, program, scope, *, require_raw=True, allow_r
             return problems + [problem], resolved_schema, resolved_name, fields
 
     if require_raw and obj_type == "table":
+        generated = {row[1] for row in xinfo if row[6] in (2, 3)}
         for col in fields:
+            if col in generated:
+                problems.append("generated column %r on table %s cannot verify raw input" % (col, table))
+                continue
             if col not in declared:
                 continue
             ctype = declared[col]
@@ -780,7 +784,7 @@ def sql_table_problems(con, table, T, program, scope, *, require_raw=True, allow
       2. Every column in `sql_fields(T, program, scope)` is declared with an exact case-sensitive name (catching
          SQLite's case-insensitive binding, e.g. `Person` silently binding `person`).
       3. With `require_raw=True`, views require `allow_raw_view=True` and a direct SELECT * or unchanged
-         column list from one raw table in the same persistent schema. Every referenced column uses raw staging:
+         column list from one raw table in the same persistent schema. Every referenced column must be non-generated and use raw staging:
          either an untyped column (`""`) on a non-STRICT table or `ANY` on a `STRICT` table (catching `TEXT`,
          `NUMERIC`, `INTEGER`, `REAL`, and non-STRICT `ANY` which has `NUMERIC` affinity).
       4. Source-order contract across the ENTIRE declared schema (including columns the recipe never reads):

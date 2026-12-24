@@ -43,3 +43,12 @@ python modules/determinism/determinism.py add "task" # an empty task row (rule P
 - Building the top wins straight away: saved for the box families (P61), each win row names a first step and a suggested first stab.
 
 Codex DERPY, Codex BEAST and Antigravity DERPY answered the same question blind, sealed before reading this branch (`rows/blind.csv`, side by side at the top of the ledger, P39). The synthesis added 9 task rows and 8 gap rows that came only from them, strengthened others with their evidence, flipped bus routing from core to rows (all three called it rows), and kept their one disagreement (Codex DERPY keeps meaning judging AI) in the evidence column. Rows from them carry `evidence_kind` blind.
+
+### W12 — current kernel counts
+
+The kernel workflow captures successful witness, mutation and semantic-layer summaries.
+From the repository root, run `python3 modules/determinism/counts.py SUITE_LOG MUTATION_LOG SEMANTIC_LOG`
+with those three logs to refresh `rows/counts.csv` and the command examples in the kernel README.
+Running without arguments renders the document from the checked-in CSV alone.
+The workflow fails on a changed CSV or README. Failed, missing or duplicate summaries and
+surviving mutations cannot refresh the counts. Dated release reports remain historical.

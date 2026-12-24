@@ -1,0 +1,34 @@
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from counts import parse, render
+
+
+class Counts(unittest.TestCase):
+    suite = '25 tests, 193 checks, 0 failed'
+    semantic = '50 tests, 900 checks, 0 failed'
+    breaks = '66 mutations, 66 killed, 0 problems'
+
+    def test_source(self):
+        numbers = parse(self.suite, self.breaks, self.semantic)
+        doc = ('python3 test_derpybase_mini.py    # 1 tests, 2 checks\n'
+               'python3 mutations.py # 1 deliberate breaks\n'
+               'python test_semantic_layer.py # 1 tests, 2 checks\n'
+               'Historical 1 tests, 2 checks')
+        result = render(doc, numbers)
+        self.assertEqual(result, ('python3 test_derpybase_mini.py    # 25 tests, 193 checks\n'
+                                  'python3 mutations.py # 66 deliberate breaks\n'
+                                  'python test_semantic_layer.py # 50 tests, 900 checks\n'
+                                  'Historical 1 tests, 2 checks'))
+        self.assertEqual(render(result, numbers), result)
+        with self.assertRaises(ValueError):
+            render('missing', numbers)
+
+    def test_failed_or_partial_run(self):
+        for bad in ['', self.suite + '\n' + self.suite, self.suite.replace('0 failed', '1 failed')]:
+            with self.assertRaises(ValueError):
+                parse(bad, self.breaks, self.semantic)
+        with self.assertRaises(ValueError):
+            parse(self.suite, self.breaks.replace('66 killed', '65 killed'), self.semantic)

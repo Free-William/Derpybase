@@ -1,61 +1,179 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Derpy</title>
 <style>
-:root{--bg:#f6f5f2;--card:#fff;--ink:#1c1c21;--muted:#686871;--line:#e4e2dc;--ok:#186e47;--okbg:#e0f4ee;--no:#b4372b;--nobg:#fbe9e7;--accent:#4b3fd1}
-@media (prefers-color-scheme:dark){:root{--bg:#17171b;--card:#202026;--ink:#ececf1;--muted:#a3a3ad;--line:#33333b;--ok:#6fd3a2;--okbg:#17352a;--no:#ff9b8f;--nobg:#3b1e1b;--accent:#a49cff}}
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1c1c21;--muted:#686871;--line:#e4e2dc;--ok:#186e47;--okbg:#e0f4ee;--no:#b4372b;--nobg:#fbe9e7;--accent:#4b3fd1;--cachebg:#f3f1ff}
+@media (prefers-color-scheme:dark){:root{--bg:#17171b;--card:#202026;--ink:#ececf1;--muted:#a3a3ad;--line:#33333b;--ok:#6fd3a2;--okbg:#17352a;--no:#ff9b8f;--nobg:#3b1e1b;--accent:#a49cff;--cachebg:#26243a}}
 *{box-sizing:border-box}body{margin:0;font:14.5px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:flex;flex-direction:column}
 header{padding:16px 20px 10px;display:flex;gap:12px;align-items:center}
-.dot{width:12px;height:12px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 1.6s ease-out 2}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 1.6s ease-out 2;flex:none}
 .no .dot{background:var(--no)}
 @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
 h1{font-size:17px;margin:0}small{color:var(--muted);display:block;font-family:ui-monospace,Consolas,monospace;font-size:12px;word-break:break-all}
+.status{margin:0 20px 8px;padding:7px 12px;border-radius:8px;background:var(--cachebg);border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));font-size:13px;color:var(--ink);display:none;align-items:center;justify-content:space-between;gap:10px}
+.run .status{display:flex}
+.cache-tag{font-size:11.5px;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card));padding:2px 8px;border-radius:999px;white-space:nowrap}
 main{flex:1;margin:0 20px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:auto;animation:in .22s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cache-head{padding:8px 16px;background:var(--cachebg);border-bottom:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--accent);display:none}
+.run.has-cache .cache-head{display:block}
 pre{margin:0;padding:14px 16px;font:12.5px/1.55 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
-b.h1{font:600 18px/1.3 system-ui,sans-serif;display:inline-block;margin:4px 0}b.h2{font:600 15px/1.3 system-ui,sans-serif;color:var(--accent);display:inline-block;margin-top:6px}b.h3{font:600 14px system-ui,sans-serif}code{background:var(--line);border-radius:4px;padding:0 4px}
+b.h1{font:600 18px/1.3 system-ui,sans-serif;display:inline-block;margin:4px 0}
+b.h2{font:600 15px/1.3 system-ui,sans-serif;color:var(--accent);display:inline-block;margin-top:6px}
+b.h3{font:600 14px system-ui,sans-serif}
+b.h4{font:600 13px system-ui,sans-serif;color:var(--muted)}
+code{background:var(--line);border-radius:4px;padding:0 4px}
+.muted{color:var(--muted)}
 .bar{height:4px;margin:0 20px 10px;border-radius:2px;background:var(--line);overflow:hidden;display:none}
 .run .bar{display:block}.bar i{display:block;height:100%;width:35%;border-radius:2px;background:var(--accent);animation:slide 1.3s ease-in-out infinite}
 @keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
 .run .dot{background:var(--accent);animation:pulse 1.6s ease-out infinite}
 @media (prefers-reduced-motion:reduce){.bar i{width:100%;opacity:.5}}
 .no main{border-color:var(--no);background:var(--nobg)}
-footer{padding:12px 20px;display:flex;gap:8px;justify-content:flex-end}
+footer{padding:12px 20px;display:flex;gap:8px;justify-content:space-between;align-items:center}
+.right-btns{display:flex;gap:8px}
 button{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:transform .08s,background .15s}
 button:hover{background:color-mix(in srgb,var(--accent) 10%,var(--card))}button:active{transform:scale(.97)}
 button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+button.quiet{font-size:12.5px;padding:5px 10px;color:var(--muted)}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head>
 <body><header><span class="dot" aria-hidden="true"></span><div><h1 id="t"></h1><small id="w"></small></div></header>
 <div class="bar" role="progressbar" aria-label="Working"><i></i></div>
-<main><pre id="x" aria-live="polite"></pre></main>
-<footer><button id="copy">Copy</button><button class="go" id="close" autofocus>Close</button></footer>
+<div class="status" id="runBar" aria-live="polite"><span id="runMsg"></span><span class="cache-tag" id="cacheTag" hidden></span></div>
+<main><div class="cache-head" id="cacheHead"></div><pre id="x" aria-live="polite"></pre></main>
+<footer>
+  <button type="button" class="quiet" id="mute" aria-pressed="true">Sound: muted</button>
+  <div class="right-btns"><button type="button" id="copy">Copy</button><button type="button" class="go" id="close" autofocus>Close</button></div>
+</footer>
 <script>
 const x = document.getElementById('x'), m = document.querySelector('main');
+const runMsg = document.getElementById('runMsg'), cacheTag = document.getElementById('cacheTag'), cacheHead = document.getElementById('cacheHead');
 let d = {}; try { d = JSON.parse(decodeURIComponent(location.hash.slice(1))) } catch (e) {}
-const esc = t => t.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
-function render() {
-  document.getElementById('t').textContent = d.title || document.getElementById('t').textContent || 'Derpy';
-  document.getElementById('w').textContent = d.what || '';
-  document.body.classList.toggle('run', d.kind === 'running');
-  document.body.classList.toggle('no', d.ok === false);
-  if (d.kind === 'running') { const t0 = Date.now(); x.textContent = 'Working on it…';
-    clearInterval(window.tick); window.tick = setInterval(() => { if (d.kind === 'running') x.textContent = 'Working on it… ' + Math.round((Date.now() - t0) / 1000) + ' s (some of these read the whole shared folder)'; }, 1000); return; }
-  clearInterval(window.tick);
-  if (d.kind === 'file') {           // a team file: headings, bold and bullets read better than raw markdown
-    x.innerHTML = (d.text || '').split('\n').map(l => {
-      const h = /^(#{1,3})\s+(.*)$/.exec(esc(l));
-      if (h) return `<b class="h${h[1].length}">${h[2]}</b>`;
-      return esc(l).replace(/^(\s*)[-*] /, '$1• ').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
-    }).join('\n');
-  } else x.textContent = d.text || '(nothing was said)';
-  // Read from the top; a failure's last lines say why, so those jump to the end.
-  m.scrollTop = d.ok === false && d.kind !== 'file' ? m.scrollHeight : 0;
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+
+function fmtInline(escaped) {
+  const codes = [];
+  let s = escaped.replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, target) =>
+    /^https?:\/\//.test(target) ? `<b>${label}</b> <span class="muted">(${target})</span>` : `<b>${label}</b>`);
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  s = s.replace(/(^|[\s(])\*([^*]+)\*(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>');
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[Number(i)]}</code>`);
 }
-window.fill = r => { if (d.kind !== 'running') return; d = Object.assign({}, d, r); render(); };
+
+function fmtMarkdown(text) {
+  return String(text || '').split('\n').map(l => {
+    const e = esc(l);
+    const h = /^(#{1,4})\s+(.*)$/.exec(e);
+    if (h) return `<b class="h${h[1].length}">${fmtInline(h[2])}</b>`;
+    return fmtInline(e.replace(/^(\s*)[-*] /, '$1• '));
+  }).join('\n');
+}
+
+function copyText(str) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(str).catch(() => fallbackCopy(str));
+  }
+  return Promise.resolve(fallbackCopy(str));
+}
+function fallbackCopy(str) {
+  const ta = document.createElement('textarea');
+  ta.value = str; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+let soundMuted = true;
+try { soundMuted = localStorage.getItem('derpy_receipt_sound') !== 'on'; } catch (e) {}
+const muteBtn = document.getElementById('mute');
+function syncMuteUi() {
+  muteBtn.textContent = soundMuted ? 'Sound: muted' : 'Sound: on';
+  muteBtn.setAttribute('aria-pressed', String(soundMuted));
+}
+syncMuteUi();
+muteBtn.onclick = () => {
+  soundMuted = !soundMuted;
+  try { localStorage.setItem('derpy_receipt_sound', soundMuted ? 'muted' : 'on'); } catch (e) {}
+  syncMuteUi();
+};
+function chime(ok) {
+  if (soundMuted || typeof AudioContext === 'undefined') return;
+  try {
+    const ctx = new AudioContext(), osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(ok ? 523.25 : 330, ctx.currentTime);
+    osc.frequency.setValueAtTime(ok ? 659.25 : 261.63, ctx.currentTime + 0.08);
+    g.gain.setValueAtTime(0.05, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.23);
+  } catch (e) {}
+}
+
+function updateRunningTick(t0, offsetSec, cmdName, hasCache) {
+  const secs = offsetSec + Math.max(0, Math.round((Date.now() - t0) / 1000));
+  const msg = `Running ${cmdName}… ${secs}s`;
+  runMsg.textContent = msg;
+  if (!hasCache) {
+    x.textContent = secs >= 3 ? `${msg} (reading the shared folder…)` : msg;
+  }
+}
+
+function render() {
+  const title = d.title || document.getElementById('t').textContent || 'Derpy';
+  document.getElementById('t').textContent = title;
+  document.title = d.face ? `${title} · ${d.face}` : title;
+  document.getElementById('w').textContent = d.what || '';
+  const isRunning = d.kind === 'running';
+  const hasCache = Boolean(isRunning && d.cache);
+  document.body.classList.toggle('run', isRunning);
+  document.body.classList.toggle('has-cache', hasCache);
+  document.body.classList.toggle('no', !isRunning && d.ok === false);
+  if (isRunning) {
+    const t0 = Date.now(), offset = Number(d.elapsed) || 0, cmdName = d.what || title;
+    if (hasCache) {
+      const src = d.cacheLabel ? ` · ${d.cacheLabel}` : '';
+      cacheTag.textContent = 'Preview cached locally';
+      cacheTag.hidden = false;
+      cacheHead.textContent = `Last cached snapshot (refreshing live…)${src}`;
+      x.innerHTML = /\.md$/i.test(d.cacheLabel || '') ? fmtMarkdown(d.cache) : esc(d.cache);
+    } else {
+      cacheTag.hidden = true;
+      cacheHead.textContent = '';
+    }
+    updateRunningTick(t0, offset, cmdName, hasCache);
+    clearInterval(window.tick);
+    window.tick = setInterval(() => { if (d.kind === 'running') updateRunningTick(t0, offset, cmdName, hasCache); }, 1000);
+    m.scrollTop = 0;
+    return;
+  }
+  clearInterval(window.tick);
+  cacheTag.hidden = true;
+  cacheHead.textContent = '';
+  if (d.kind === 'file') {
+    x.innerHTML = fmtMarkdown(d.text || '');
+  } else {
+    x.textContent = d.text || '(nothing was said)';
+  }
+  // Keep top-scroll for doctor (so the Derpy cat banner and top summary aren't clipped) and for files/successes.
+  const isDoctor = /\bdoctor\b/i.test(d.what || '');
+  m.scrollTop = (d.ok === false && d.kind !== 'file' && !isDoctor) ? m.scrollHeight : 0;
+}
+
+window.fill = r => {
+  if (d.kind !== 'running') return;
+  d = Object.assign({}, d, r);
+  render();
+  chime(d.ok !== false);
+};
 render();
 if (window.pending) fill(window.pending);
 document.getElementById('close').onclick = () => window.close();
-document.getElementById('copy').onclick = e => navigator.clipboard.writeText(d.text || '').then(() => { e.target.textContent = 'Copied'; });
+document.getElementById('copy').onclick = e => {
+  const payload = (d.kind === 'running' && d.cache) ? d.cache : (d.text || '');
+  copyText(payload).then(() => { e.target.textContent = 'Copied'; });
+};
 addEventListener('keydown', e => { if (e.key === 'Escape') window.close(); });
 </script></body></html>

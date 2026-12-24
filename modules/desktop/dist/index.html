@@ -1,24 +1,168 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title></title>
+<html lang="en"><head><meta charset="utf-8"><title>DERPYBase</title>
 <style>
-body{font:15px/1.5 system-ui,sans-serif;background:#f6f5f2;color:#1c1c21;display:grid;place-items:center;height:100vh;margin:0}
-.card{max-width:34em;padding:2em 2.2em;background:#fff;border:1px solid #e4e2dc;border-radius:14px;text-align:center}
-pre{text-align:left;white-space:pre-wrap;background:#fbe9e7;color:#b4372b;padding:.8em 1em;border-radius:8px;font-size:12.5px}
-code{background:#eeecff;padding:.1em .35em;border-radius:4px}
-.bar{height:6px;border-radius:3px;background:#efede8;overflow:hidden;margin:1.2em 0 .4em}
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1c1c21;--muted:#686871;--line:#e4e2dc;--accent:#4b3fd1;--ok:#186e47;--okbg:#e0f4ee;--no:#b4372b;--nobg:#fbe9e7}
+@media (prefers-color-scheme:dark){:root{--bg:#17171b;--card:#202026;--ink:#ececf1;--muted:#a3a3ad;--line:#33333b;--accent:#a49cff;--ok:#6fd3a2;--okbg:#17352a;--no:#ff9b8f;--nobg:#3b1e1b}}
+*{box-sizing:border-box}
+body{font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink);display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}
+.card{width:min(36em,100%);padding:2em 2.2em;background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:center}
+.face{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.03em;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card));padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{font-size:21px;margin:4px 0 6px}
+p{margin:8px 0;color:var(--muted);font-size:14px}
+pre{text-align:left;white-space:pre-wrap;word-break:break-word;background:var(--nobg);color:var(--no);border:1px solid color-mix(in srgb,var(--no) 35%,var(--line));padding:.85em 1em;border-radius:8px;font:12.5px/1.5 ui-monospace,Consolas,monospace;max-height:14em;overflow:auto}
+code{background:color-mix(in srgb,var(--accent) 12%,var(--line));padding:.1em .35em;border-radius:4px;font-size:13px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:1.1em 0 .6em}
 .bar i{display:block;height:100%;width:40%;border-radius:3px;background:linear-gradient(90deg,#f28c28,#d9547a,#4b3fd1);animation:slide 1.4s ease-in-out infinite}
 @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
-@media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%;opacity:.5}}
-[data-s]{display:none}body[data-state=starting] [data-s=starting],body[data-state=setup] [data-s=setup],body[data-state=help] [data-s=help]{display:block}
+.stages{list-style:none;padding:0;margin:1.1em 0 .8em;text-align:left;display:grid;gap:8px}
+.stages li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);opacity:.55;transition:opacity .15s,border-color .15s}
+.stages li.active{opacity:1;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--card))}
+.stages li.done{opacity:.9;border-color:color-mix(in srgb,var(--ok) 45%,var(--line));background:var(--okbg)}
+.badge{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:700;flex:none;background:var(--line);color:var(--ink);margin-top:1px}
+.stages li.active .badge{background:var(--accent);color:#fff}
+.stages li.done .badge{background:var(--ok);color:#fff}
+.st-title{font-weight:600;font-size:14px;color:var(--ink);display:block}
+.st-note{font-size:12.5px;color:var(--muted);display:block}
+.live{font:12px/1.4 ui-monospace,Consolas,monospace;color:var(--muted);min-height:1.4em;margin-top:6px}
+.actions{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;padding:7px 15px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:transform .08s,background .15s}
+button:hover{background:color-mix(in srgb,var(--accent) 10%,var(--card))}
+button:active{transform:scale(.97)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.bar i{animation:none!important;width:100%;opacity:.55}*{transition:none!important}}
+[data-s]{display:none}
+body[data-state=starting] [data-s=starting],body[data-state=setup] [data-s=setup],body[data-state=help] [data-s=help]{display:block}
 </style></head>
 <body data-state="starting">
 <div class="card">
-  <div data-s="starting"><h1>Opening Derpy Home…</h1><div class="bar"><i></i></div><p>Everything stays on this computer.</p></div>
-  <div data-s="setup"><h1>Setting up DERPYBase</h1><div class="bar"><i></i></div>
-    <p>First time on this computer: getting a private Python and DERPYBase's files, the same way the one-line install does. A few minutes on a normal connection. No admin rights needed.</p></div>
-  <div data-s="help"><h1 id="helpTitle">Derpy Home didn't answer</h1>
+  <span class="face" id="faceBadge">DERPYBase</span>
+  <div data-s="starting">
+    <h1 id="startTitle">Opening Derpy Home…</h1>
+    <div class="bar" role="progressbar" aria-label="Opening Derpy Home"><i></i></div>
+    <p>Everything stays on this computer.</p>
+  </div>
+  <div data-s="setup">
+    <h1>First-time setup on this computer</h1>
+    <p>No admin rights needed. A few minutes on a normal connection.</p>
+    <div class="bar" role="progressbar" aria-label="Setting up DERPYBase"><i></i></div>
+    <ol class="stages" id="stageList" aria-live="polite"></ol>
+    <div class="live" id="liveNote" aria-live="polite"></div>
+  </div>
+  <div data-s="help">
+    <h1 id="helpTitle">Derpy Home didn't answer</h1>
     <pre id="why" hidden></pre>
-    <p>Fix what it says (often: check you're online), then reopen this app; setup picks up where it stopped. <code>derpy doctor</code> in a terminal shows what's missing.</p></div>
+    <p>Check that you're online, then reopen this app — setup picks up right where it stopped.</p>
+    <div class="actions">
+      <button type="button" class="primary" id="copyLog">Copy setup log</button>
+    </div>
+  </div>
 </div>
-<script>function show(s, why){document.body.dataset.state=s; const p=document.getElementById('why'); if(why){p.textContent=why; p.hidden=false; document.getElementById('helpTitle').textContent='Setup stopped'}}</script>
+<script>
+const DEFAULT_STAGES = [
+  {id:'1', label:'Private Python', note:"Getting a private Python 3.12 (leaves your computer's Python alone)"},
+  {id:'2', label:'DERPYBase core', note:'Downloading DERPYBase core files and creating your workspace'},
+  {id:'3', label:'Opening Derpy Home', note:'Starting Derpy Home locally on this computer'}
+];
+let init = {};
+const rawHash = decodeURIComponent(location.hash.slice(1));
+if (rawHash) {
+  try { init = JSON.parse(rawHash); } catch (e) { init = {title: rawHash}; }
+}
+const faceTitle = (init && init.title) ? String(init.title) : 'DERPYBase';
+document.title = faceTitle;
+document.getElementById('faceBadge').textContent = faceTitle;
+const stages = (Array.isArray(init.stages) && init.stages.length) ? init.stages : DEFAULT_STAGES;
+let currentStage = 1, setupStart = 0, setupTimer = null, lastLogText = '', lastNote = '';
+
+function renderStages(activeIdx) {
+  currentStage = Math.max(1, Math.min(stages.length, activeIdx || 1));
+  const ol = document.getElementById('stageList');
+  ol.innerHTML = '';
+  stages.forEach((st, idx) => {
+    const n = idx + 1;
+    const li = document.createElement('li');
+    li.className = n < currentStage ? 'done' : (n === currentStage ? 'active' : '');
+    const b = document.createElement('span');
+    b.className = 'badge';
+    b.textContent = n < currentStage ? '✓' : String(n);
+    const wrap = document.createElement('div');
+    const title = document.createElement('span');
+    title.className = 'st-title';
+    title.textContent = `Step ${n} of ${stages.length}: ${st.label}`;
+    const note = document.createElement('span');
+    note.className = 'st-note';
+    note.textContent = st.note || '';
+    wrap.appendChild(title);
+    wrap.appendChild(note);
+    li.appendChild(b);
+    li.appendChild(wrap);
+    ol.appendChild(li);
+  });
+}
+
+function updateLiveLine() {
+  const secs = setupStart ? Math.max(0, Math.round((Date.now() - setupStart) / 1000)) : 0;
+  const prefix = `Step ${currentStage}/${stages.length} · ${secs}s`;
+  document.getElementById('liveNote').textContent = lastNote ? `${prefix} — ${lastNote}` : prefix;
+}
+
+function copyText(str) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(str).catch(() => fallbackCopy(str));
+  }
+  return Promise.resolve(fallbackCopy(str));
+}
+
+function fallbackCopy(str) {
+  const ta = document.createElement('textarea');
+  ta.value = str;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function showStage(s, stageNum, note) {
+  if (s === 'setup' && !setupStart) {
+    setupStart = Date.now();
+    clearInterval(setupTimer);
+    setupTimer = setInterval(updateLiveLine, 1000);
+  }
+  if (s !== 'setup') {
+    clearInterval(setupTimer);
+    setupTimer = null;
+  }
+  document.body.dataset.state = s;
+  if (s === 'setup') {
+    renderStages(stageNum || currentStage);
+    if (typeof note === 'string' && note) lastNote = note;
+    updateLiveLine();
+  }
+}
+
+function show(s, why, fullLog) {
+  if (s === 'setup') { showStage('setup', 1, ''); return; }
+  clearInterval(setupTimer);
+  setupTimer = null;
+  document.body.dataset.state = s;
+  const p = document.getElementById('why');
+  if (why || fullLog) {
+    p.textContent = why || fullLog;
+    p.hidden = false;
+    lastLogText = fullLog || why || '';
+    document.getElementById('helpTitle').textContent = 'Setup stopped';
+  } else if (s === 'help') {
+    lastLogText = `${faceTitle}: Derpy Home didn't answer within the startup wait window.`;
+  }
+}
+
+renderStages(1);
+document.getElementById('copyLog').onclick = e => {
+  const text = lastLogText || document.getElementById('why').textContent || 'No setup log recorded yet.';
+  copyText(text).then(() => { e.target.textContent = 'Copied setup log ✓'; });
+};
+</script>
 </body></html>

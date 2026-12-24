@@ -59,7 +59,7 @@ function toggle(k, want){
   return L;
 }
 function refuse(c, what){
-  const k = c.dataset ? c.dataset.fmLockkey : c, el = c.classList ? c : document.querySelector(`[data-fm-lockkey="${k}"]`);
+  const k = c.dataset ? c.dataset.fmLockkey : c, el = c.classList ? c : document.querySelector(`[data-fm-lockkey="${CSS.escape(k)}"]`);
   cue('refuse'); say(`${nameOf(k)} is locked, so ${what} was refused. Press its lock to open it.`);
   if (el){ el.classList.remove('fm-lockno'); void el.offsetWidth; el.classList.add('fm-lockno'); }
 }

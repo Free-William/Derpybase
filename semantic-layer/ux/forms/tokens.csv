@@ -59,6 +59,7 @@ menu,radial,arm,10
 menu,radial,hold,220
 menu,radial,dead,26
 shell,cockpit,wide-min,1400
+shell,cockpit,wide-side-min,1660
 box,curved,rs,18px
 box,curved,r,12px
 box,curved,b,1px
@@ -110,6 +111,7 @@ rig,bonkers,cards,4
 rig,pasta,rw,190px
 rig,pasta,dh,34px
 menu,pie,ring,8
+menu,pie,radius,172
 menu,pie,outer,172
 menu,pie,inner,50
 menu,pie,gap,2.5
@@ -120,6 +122,7 @@ menu,pie,hold,220
 menu,arc,ring,8
 menu,arc,radius,320
 menu,arc,spread,96
+menu,arc,cone,55
 menu,arc,lift,84
 menu,arc,card-w,92
 menu,arc,card-h,104

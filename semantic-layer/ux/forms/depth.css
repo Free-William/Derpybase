@@ -45,3 +45,6 @@ body[data-fm-depth="block"] :is(button, .chip, .vpiece, .rchip):not(.fm-radial *
   body[data-fm-depth] :is(button, .chip, .vpiece, .rchip, .tile):hover{transform: none !important}
   body[data-fm-depth="tilt"] .fm-tilting{transform: none !important}
 }
+body.feel-calm[data-fm-depth] :is(button, .chip, .vpiece, .rchip, .tile, .card, .shelf, .adpk, .vcard){transition: none !important}
+body.feel-calm[data-fm-depth] :is(button, .chip, .vpiece, .rchip, .tile):hover{transform: none !important}
+body.feel-calm[data-fm-depth="tilt"] .fm-tilting{transform: none !important}

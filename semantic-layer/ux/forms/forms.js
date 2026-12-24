@@ -28,7 +28,8 @@ function paintAttr(f){
   for (const t of ROWS.tokens.filter(t => t.family === f)) body.style.removeProperty(`--fm-${f}-${t.token}`);
   for (const t of tokens(f)) body.style.setProperty(`--fm-${f}-${t.token}`, /^[\d.]+(px|em|%)?$|^(none|uppercase)$/.test(t.value) ? t.value : JSON.stringify(t.value));
 }
-const persist = () => { if (Object.keys(ASKED).length) return; try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) {} };
+const ASK_STYLE = (() => { const s = q.get('style'); return !!(s && window.FEEL_ROWS && FEEL_ROWS.work_styles && FEEL_ROWS.work_styles.some(r => r.style === s)); })();
+const persist = () => { if (Object.keys(ASKED).length || ASK_STYLE) return; try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) {} };
 function set(f, v, quiet){
   if (!FAM[f] || !ROW(f, v)) return false;
   const was = cur[f]; if (was === v) return true;

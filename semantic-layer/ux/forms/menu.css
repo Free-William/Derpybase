@@ -54,6 +54,11 @@
 .ctxmenu.fm-strip.fm-in{animation:fm-slide .13s ease-out both}
 @keyframes fm-slide{from{opacity:0;transform:translateY(-5px)}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ctxmenu.fm-in,.ctxmenu.fm-in *{animation:none!important}.ctxmenu.fm-radial button[data-fm-slot]{transition:none}.ctxmenu .fm-nope{animation:none}}
+body.feel-calm .ctxmenu.fm-in,body.feel-calm .ctxmenu.fm-in *{animation:none!important}
+body.feel-calm .ctxmenu.fm-radial button[data-fm-slot],body.feel-calm .ctxmenu.fm-tiles button,body.feel-calm .ctxmenu.fm-pie .fm-disc .fm-wedge,body.feel-calm .ctxmenu.fm-arc button[data-fm-slot]{transition:none!important}
+body.feel-calm .ctxmenu.fm-pie .fm-disc .fm-wedge.on{transform:none!important}
+body.feel-calm .ctxmenu.fm-arc button[data-fm-slot]:focus{translate:-50% -50%!important;rotate:var(--fm-rot,0deg)!important;scale:1!important;outline:3px solid var(--accent,#4b3fd1);outline-offset:2px}
+body.feel-calm .ctxmenu .fm-nope{animation:none!important}
 /* ---- tiles: big squares with the icon on top, four to a row */
 .ctxmenu.fm-tiles{display:grid;grid-template-columns:repeat(4,92px);gap:6px;padding:8px;border-radius:14px;max-width:none;width:auto}
 .ctxmenu.fm-tiles[hidden]{display:none}
@@ -71,6 +76,7 @@
 .ctxmenu.fm-pie .fm-disc .fm-rim{fill:color-mix(in srgb,var(--panel,#fff) 88%,#000);stroke:color-mix(in srgb,var(--accent,#4b3fd1) 70%,var(--ink,#16161c));stroke-width:2.5}
 .ctxmenu.fm-pie .fm-disc .fm-wedge{fill:var(--panel,#fff);stroke:color-mix(in srgb,var(--ink,#16161c) 30%,transparent);stroke-width:1;transition:fill .09s,transform .12s cubic-bezier(.2,.9,.3,1.3)}
 .ctxmenu.fm-pie .fm-disc .fm-wedge.on{fill:var(--accent,#4b3fd1);stroke:var(--panel,#fff);stroke-width:2;transform:scale(1.045)}
+.ctxmenu.fm-pie .fm-disc .fm-wedge.on.off{fill:color-mix(in srgb,var(--muted,#6b6b7b) 22%,var(--panel,#fff));stroke:var(--muted,#6b6b7b);transform:none}
 .ctxmenu.fm-pie .fm-disc .fm-tick{fill:color-mix(in srgb,var(--ink,#16161c) 45%,transparent)}
 .ctxmenu.fm-pie .fm-disc .fm-tick.on{fill:var(--accent,#4b3fd1);r:4.5}
 .ctxmenu.fm-pie .fm-hub{width:84px;height:84px;min-height:0;border-radius:50%;padding:6px;z-index:3;border:2px solid var(--accent,#4b3fd1);background:var(--panel,#fff);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--accent,#4b3fd1) 18%,transparent),0 4px 14px rgba(0,0,0,.45)}

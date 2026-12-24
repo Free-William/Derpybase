@@ -32,8 +32,9 @@ function nameOf(el){
 function clear(){
   clearTimeout(timer); over = null;
   ring && (ring.className = 'fm-hv-ring'); ring && (ring.textContent = '');
-  document.body.classList.remove('fm-hv-spoton');
-  hud && hud.classList.remove('on'); ink && (ink.innerHTML = '');
+  document.body.classList.remove('fm-hv-spoton', 'fm-hv-benchleft', 'fm-hv-noteleft');
+  ['fm-hv-hud', 'fm-hv-bench', 'fm-hv-bubble'].forEach(id => { const el = document.getElementById(id); el && el.classList.remove('on'); });
+  ink && (ink.innerHTML = '');
 }
 function frame(el){
   const r = el.getBoundingClientRect(); if (!r.width || !r.height) return null;
@@ -51,8 +52,11 @@ function show(el){
   } else if (f === 'bench'){
     ring.innerHTML = `<b>${Math.round(r.width)} × ${Math.round(r.height)}</b>`;
     document.body.classList.toggle('fm-hv-benchleft', r.left + r.width / 2 > innerWidth / 2);   // the inspector stands on the far side
-    hud = mk('fm-hv-bench', 'fm-hv-bench fm-hv-card'); hud.innerHTML = `<h6>Inspector</h6><b>${F.esc(n.name)}</b><dl><dt>Kind</dt><dd>${F.esc(n.kind || '')}</dd><dt>Size</dt><dd>${Math.round(r.width)} × ${Math.round(r.height)} px</dd><dt>At</dt><dd>${Math.round(r.left)}, ${Math.round(r.top)}</dd></dl><p>${F.esc(n.about)}</p>`; hud.classList.toggle('on', !fieldOf(el));
+    const isField = !!fieldOf(el);
+    if (!isField){ const t = document.getElementById('tip'); t && t.classList.remove('on'); }
+    hud = mk('fm-hv-bench', 'fm-hv-bench fm-hv-card'); hud.innerHTML = `<h6>Inspector</h6><b>${F.esc(n.name)}</b><dl><dt>Kind</dt><dd>${F.esc(n.kind || '')}</dd><dt>Size</dt><dd>${Math.round(r.width)} × ${Math.round(r.height)} px</dd><dt>At</dt><dd>${Math.round(r.left)}, ${Math.round(r.top)}</dd></dl><p>${F.esc(n.about)}</p>`; hud.classList.toggle('on', !isField);
   } else if (f === 'note'){
+    document.body.classList.toggle('fm-hv-noteleft', r.left + r.width / 2 > innerWidth / 2);
     ring.innerHTML = '<svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M1 6 C 12 2, 22 9, 34 5 S 58 2, 70 6 S 90 8, 99 4"/></svg>';
   } else if (f === 'spot'){
     document.body.classList.add('fm-hv-spoton');
@@ -69,11 +73,21 @@ document.addEventListener('pointerover', e => {
   timer = setTimeout(() => show(el), calm() ? 0 : +F.token('hover', 'delay', 200) * (form() === 'spot' ? 1 : .5));
 }, true);
 document.addEventListener('pointerout', e => { if (over && !(e.relatedTarget && over.contains(e.relatedTarget))) { const keep = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('#tip'); if (!keep) clear(); } }, true);
+document.addEventListener('focusin', e => {
+  if (form() === 'tip') return;
+  if (e.target.closest && e.target.closest('#ctxmenu, #tip, .fm-hv-card, #fmpanel')) return;
+  const el = e.target.closest && e.target.closest(AIM); if (!el) return;
+  clear(); over = el; show(el);
+}, true);
+document.addEventListener('focusout', e => { if (over && e.target && over.contains(e.target) && !(e.relatedTarget && (over.contains(e.relatedTarget) || (e.relatedTarget.closest && e.relatedTarget.closest('#tip'))))) clear(); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && form() !== 'tip'){ clear(); const t = document.getElementById('tip'); t && t.classList.remove('on'); } }, true);
+document.addEventListener('contextmenu', () => { if (form() !== 'tip') clear(); }, true);
+document.addEventListener('click', e => { if (form() !== 'tip' && e.target && e.target.closest && e.target.closest('[role="tab"], #tabs button')) clear(); }, true);
 document.addEventListener('pointermove', e => {
   last = {x: e.clientX, y: e.clientY};
   if (form() !== 'bounce') return;
   const b = document.getElementById('fm-hv-bubble'); if (b && b.classList.contains('on')) place(b, e.clientX + 18, e.clientY + 22);
-  const t = document.getElementById('tip'); if (t && t.classList.contains('on') && t.classList.contains('fm-hv-bounce')) place(t, e.clientX + 22, e.clientY + 26);
+  // keep #tip reachable for drill=card chips: retip() places #tip near the pointer once on open; do not chase it away on move
   if (calm() || performance.now() - trailAt < 45) return; trailAt = performance.now();
   const s = document.createElement('i'); s.className = 'fm-hv-spark'; s.setAttribute('aria-hidden', 'true'); s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px'; s.style.setProperty('--h', Math.round(Math.random() * 360)); document.body.appendChild(s); setTimeout(() => s.remove(), 700);
 }, true);
@@ -84,8 +98,12 @@ function link(){
   ink = mk('fm-hv-ink', 'fm-hv-ink'); const t = document.getElementById('tip');
   if (form() !== 'note' || !t || !t.classList.contains('on')){ ink.innerHTML = ''; return; }
   const src = document.querySelector(`#tree .obj[data-id="${CSS.escape((typeof TIP !== "undefined" && TIP.id) || t.dataset.fmFor || '')}"]`) || over; if (!src){ ink.innerHTML = ''; return; }
-  const a = src.getBoundingClientRect(), b = t.getBoundingClientRect(), x0 = a.right, y0 = a.top + a.height / 2, x1 = b.left, y1 = b.top + 28, mx = (x0 + x1) / 2;
-  ink.innerHTML = `<svg width="${innerWidth}" height="${innerHeight}"><path d="M${x0} ${y0} C ${mx} ${y0 - 40}, ${mx} ${y1 + 40}, ${x1} ${y1}"/><circle cx="${x0 + 3}" cy="${y0}" r="4"/></svg>`;
+  const a = src.getBoundingClientRect();
+  const leftSide = a.left + a.width / 2 > innerWidth / 2;
+  document.body.classList.toggle('fm-hv-noteleft', leftSide);
+  const b = t.getBoundingClientRect();
+  const x0 = leftSide ? a.left : a.right, y0 = a.top + a.height / 2, x1 = leftSide ? b.right : b.left, y1 = b.top + 28, mx = (x0 + x1) / 2;
+  ink.innerHTML = `<svg width="${innerWidth}" height="${innerHeight}"><path d="M${x0} ${y0} C ${mx} ${y0 - 40}, ${mx} ${y1 + 40}, ${x1} ${y1}"/><circle cx="${x0 + (leftSide ? -3 : 3)}" cy="${y0}" r="4"/></svg>`;
 }
 function retip(){
   const t = document.getElementById('tip'); if (!t) return;

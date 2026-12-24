@@ -150,9 +150,10 @@ function cockpit(on){
   try {
     if (on){
       const was = store.get() || {drawer: !!state.drawer, dock: !!(A && A.S.dock), open: !!(A && A.S.open)}; store.set(was);
-      const room = innerWidth >= +F.token('shell', 'wide-min', 1400);   // the two side lists join only where there is room for them beside the chart
-      if (!state.drawer && room) openDrawer(true);
-      if (A && !A.S.dock && room){ A.S.dock = true; A.open(true, false); }
+      const sideDock = F.get('deck') === 'side';
+      const roomDock = innerWidth >= +F.token('shell', sideDock ? 'wide-side-min' : 'wide-min', sideDock ? 1660 : 1400);   // the two side lists join only where there is room for them beside the chart
+      if (!state.drawer && roomDock) openDrawer(true);
+      if (A && !A.S.dock && roomDock){ A.S.dock = true; A.open(true, false); }
     } else {
       const was = store.get(); store.set(null); if (!was) return;
       if (!!state.drawer !== was.drawer) openDrawer(was.drawer);

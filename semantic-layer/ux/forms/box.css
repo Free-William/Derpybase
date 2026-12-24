@@ -78,4 +78,5 @@ body[data-fm-box="sketch"]:not(#fm) :is(.tile, .card, .adpk):nth-child(odd){rota
 body[data-fm-box="sketch"]:not(#fm) :is(.tile, .card, .adpk):nth-child(even){rotate: .3deg}
 body[data-fm-box="sketch"]:not(#fm) :is(.shelf h4, .tile h5, .card h5, .adpk b, #buildpane .shelves .shelf > b, .shlabel){font-family: "Segoe Print", "Bradley Hand", "Comic Neue", "Comic Sans MS", cursive; letter-spacing: 0}
 @media (prefers-reduced-motion: reduce){body[data-fm-box="sketch"]:not(#fm) :is(.tile, .card, .adpk){rotate: none}}
+body.feel-calm[data-fm-box="sketch"]:not(#fm) :is(.tile, .card, .adpk){rotate: none}
 body[data-fm-box="glass"]:not(#fm) :is(#tree .fh, #tree .obj, .treehead, .dbar){background-color: transparent !important}

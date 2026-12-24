@@ -19,3 +19,4 @@
 @keyframes fm-lean-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
 @keyframes fm-sat-in{from{opacity:0;scale:.5}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ctxmenu .fm-lean,.ctxmenu .fm-lean *{animation:none!important}}
+body.feel-calm .ctxmenu .fm-lean,body.feel-calm .ctxmenu .fm-lean *{animation:none!important}

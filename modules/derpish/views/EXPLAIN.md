@@ -382,20 +382,26 @@ It takes *day* and gives *answer*.
 
 ### folder for
 
-At **door**: The little door: an agent asks to move a person's files, one careful step at a time. Pictures go to Photos, papers go to Paperwork, and anything else stays where it is.
+At **door**: The little door: an agent asks to move a person's files, one careful step at a time. Pictures go to Photos, papers go to Paperwork, a missing file name is held, and anything else stays where it is.
 
 It takes *file* and gives *answer*.
 
-1. *end* is the ending of *file* after its last dot.
-2. *photo* is whether *end* is one of *photo endings* [here: jpg, jpeg, png, heic].
-3. *paper* is whether *end* is one of *paper endings* [here: pdf, docx, txt, md].
-4. *not a photo* is "Paperwork" when *paper*, and if not, "stay".
-5. *answer* is "Photos" when *photo*, and if not, *not a photo*.
+1. *no file* is whether *file* is empty.
+2. *end* is the ending of *file* after its last dot.
+3. *photo* is whether *end* is one of *photo endings* [here: jpg, jpeg, png, heic].
+4. *paper* is whether *end* is one of *paper endings* [here: pdf, docx, txt, md].
+5. *not a photo* is "Paperwork" when *paper*, and if not, "stay".
+6. *folder* is "Photos" when *photo*, and if not, *not a photo*.
+7. *answer* is *folder*, but held with the note "no file name" when *no file*.
 
 **Set higher up:**
 
 - *photo endings* is jpg, jpeg, png, heic, set at door (modules/door/rows/sort_rules.csv order 1 (pictures)).
 - *paper endings* is pdf, docx, txt, md, set at door (modules/door/rows/sort_rules.csv order 2 (documents)).
+
+**What the names mean here:**
+
+- *folder*: A named place on a computer that holds files.
 
 ### member months
 

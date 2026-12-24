@@ -14,4 +14,4 @@ command,python modules/good-humans/goodhumans.py card
 tests,python modules/good-humans/test_goodhumans.py
 status_design,proposed
 status_source,"first pass, not yet reviewed"
-status_run,49 tests pass and 27 of 27 deliberate breaks are caught in a cloud container; not yet used on a real team decision
+status_run,"66 tests pass (0 warnings) and 40 of 40 deliberate breaks are caught; v0.1 blind A/B trial complete (54 runs across local 3B/8B and premium models, 108 blind judgments across local 14B and premium judges); not yet used on a real team decision"

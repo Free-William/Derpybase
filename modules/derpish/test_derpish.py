@@ -926,10 +926,8 @@ def t21_compiles_to_python_and_sql():
     db.executemany("INSERT INTO dates VALUES (?)", [(x,) for x in raw_days])
     expected = []
     for x in raw_days:
-        try:
-            expected.append(lang.run(T, "day of row", "tables", {"row": {"day": x}}).isoformat())
-        except ValueError:
-            expected.append(None)
+        day = lang.run(T, "day of row", "tables", {"row": {"day": x}})
+        expected.append(None if isinstance(day, lang.Held) else day.isoformat())
     query = cc.to_sql(T, "day of row", "tables", "dates")
     ok([r[0] for r in db.execute(query + " ORDER BY rowid")] == expected,
        "SQLite day of row matches ISO calendar boundaries and whitespace, with NULL for invalid days")

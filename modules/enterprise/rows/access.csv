@@ -1,0 +1,4 @@
+principal,scope,member
+user:cog,self,show
+user:bolt,self,show
+user:relay,all,mask

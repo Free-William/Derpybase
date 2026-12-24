@@ -893,7 +893,7 @@ def counted_total(xs, average=False):
 
 
 def total_of(groups):
-    return counted_total(groups if groups is None or isinstance(groups, Held) else [groups[k] for k in held_last(groups)])
+    return counted_total(groups if groups is None or isinstance(groups, Held) else [groups[k] for k in group_keys(groups)])
 
 
 def add_up_each(groups, read):
@@ -905,7 +905,7 @@ def add_up_each(groups, read):
             yield row if row is None or isinstance(row, Held) else read(row)
 
     return {key: counted_total(groups[key] if groups[key] is None or isinstance(groups[key], Held) else members(groups[key]))
-            for key in held_last(groups)}
+            for key in group_keys(groups)}
 
 
 def divide_each(totals, sizes):
@@ -916,7 +916,7 @@ def divide_each(totals, sizes):
         return Held("nothing on one side of divide each", "missing")
     # The site program validates the same sample for both sums. Count that sample once.
     out = {}
-    for key in held_last(totals):
+    for key in group_keys(totals):
         total = totals[key]
         if key not in sizes:
             out[key] = Held("no %s to divide by" % (key,))
@@ -956,15 +956,60 @@ def _groups(xs, key):
 
 
 def group_keys(xs):
-    """Order group keys with SQLite's scalar class order (None, numbers, text, bytes), then dates/datetimes/tuples,
-    preserving original keys and keeping held keys last in first-seen input order (B35)."""
+    """Order group and direct-map keys with SQLite's scalar class order (None, numbers, text, bytes), then dates/datetimes/tuples,
+    retaining distinct types (e.g. 1 before '1'), numeric order within numbers, Unicode code-point order within text,
+    and held keys last in first-seen input order (B35)."""
+    dec_type = __import__("decimal").Decimal
+    frac_type = __import__("fractions").Fraction
+
+    class _Num:
+        __slots__ = ("v",)
+
+        def __init__(self, v):
+            self.v = v
+
+        def __eq__(self, other):
+            return self.v == other.v
+
+        def __lt__(self, other):
+            a, b = self.v, other.v
+            try:
+                return a < b
+            except TypeError:
+                # Only finite Decimal vs Fraction hits here in Python 3.
+                dec, frac, flip = (a, b, False) if isinstance(a, dec_type) else (b, a, True)
+                if dec == 0:
+                    res = 0 < frac
+                elif dec.is_signed() != (frac < 0):
+                    res = dec.is_signed()
+                elif abs(dec.as_tuple().exponent) <= 1000:
+                    res = frac_type(dec) < frac
+                else:
+                    neg = dec.is_signed()
+                    f_ord = (abs(frac.numerator).bit_length() - frac.denominator.bit_length()) * 30103 // 100000
+                    d_ord = dec.adjusted()
+                    res = (d_ord > f_ord) if neg else (d_ord < f_ord)
+                return (not res) if flip else res
+
     def rank(k):
         if k is None:
             return (0,)
-        if isinstance(k, (int, float)):
-            if isinstance(k, float) and k != k:
+        if isinstance(k, float):
+            if k != k:
+                return (1, 2, 0)
+            if k == float("-inf"):
+                return (1, -1, 0)
+            if k == float("inf"):
                 return (1, 1, 0)
-            return (1, 0, k)
+            return (1, 0, _Num(k))
+        if isinstance(k, dec_type):
+            if k.is_nan():
+                return (1, 2, 0)
+            if k.is_infinite():
+                return (1, -1 if k.is_signed() else 1, 0)
+            return (1, 0, _Num(k))
+        if isinstance(k, (int, frac_type)):
+            return (1, 0, _Num(k))
         if isinstance(k, str):
             return (2, k)
         if isinstance(k, (bytes, bytearray)):
@@ -978,13 +1023,8 @@ def group_keys(xs):
             return (6, tuple(rank(e) for e in k))
         if isinstance(k, Held):
             return (9,)
-        dec = __import__("decimal").Decimal
-        if isinstance(k, dec):
-            return (1, 1, 0) if k.is_nan() else (1, 0, k)
-        frac = __import__("fractions").Fraction
-        if isinstance(k, frac):
-            return (1, 0, k)
         return (7, type(k).__qualname__, k)
+
     items = list(xs)
     return (sorted([k for k in items if not isinstance(k, Held)], key=rank)
             + [k for k in items if isinstance(k, Held)])

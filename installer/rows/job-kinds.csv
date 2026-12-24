@@ -1,0 +1,6 @@
+kind,seal
+blind,Seal before reading sibling work
+review,Record the reviewed head
+rerun,Record the tested head
+capture,Attach the capture receipt
+bounty,Record the outcome

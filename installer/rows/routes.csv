@@ -1,0 +1,4 @@
+thread,owner,job,branch,pr
+W01,codex-beast,W01,box/codex-beast/w01-digest,
+W17,codex-beast,W17,box/codex-beast/w17-seal,
+B35-site-median,codex-beast,b35-site-median,box/codex-beast/b35-site-median,1048

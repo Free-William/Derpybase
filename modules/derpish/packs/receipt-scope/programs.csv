@@ -6,4 +6,4 @@ read units,business/receipt scope,rows,answer,read units for {1},Read units.,B35
 latest row,business/receipt scope,rows,answer,latest row for {1},Latest row.,B35 receipt-scope
 latest units,business/receipt scope,rows,answer,latest units for {1},Latest units.,B35 receipt-scope
 one order,business/receipt scope,rows,answer,one order for {1},One order.,B35 receipt-scope
-group receipts,business/receipt scope,rows,answer,group receipts for {1},Hold an order with a missing receipt and hold all orders for a missing order. Use one newest row per receipt.,B35 receipt-scope
+group receipts,business/receipt scope,rows,answer,group receipts for {1},Hold an order with a missing receipt and hold all orders for a missing order. Use the newest units once per receipt. Hold that receipt if the newest rows disagree.,B35 receipt-scope

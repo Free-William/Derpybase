@@ -1,0 +1,407 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""W08: deterministic contrast and visual-effect guard checks over theme and guard rows (T20, T21, G12).
+
+Replaces recurring model guard audits (T21) with direct checks over the shipped theme, palette, engine, and feel-library
+rows, and gates optional model legibility notes (T20/G12) so no model is asked until every deterministic ratio and guard
+passes.
+
+  python modules/determinism/contrast_guards.py              run every rule in rows/contrast_guards.csv
+  python modules/determinism/contrast_guards.py --json       machine-readable report
+  python modules/determinism/contrast_guards.py --no-node    skip optional Node feel-library build.js --check
+
+Stdlib only (reuses modules/swatch/swatch.py and semantic-layer/ux/engines/build.py).
+"""
+import argparse
+import csv
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+RULES_CSV = os.path.join(HERE, "rows", "contrast_guards.csv")
+_CACHE = {}
+
+
+def _load_module(name, path):
+    key = (name, os.path.abspath(path))
+    if key in _CACHE:
+        return _CACHE[key]
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    _CACHE[key] = mod
+    return mod
+
+
+def _swatch(repo=REPO):
+    path = os.path.join(repo, "modules", "swatch", "swatch.py")
+    if not os.path.exists(path):
+        path = os.path.join(REPO, "modules", "swatch", "swatch.py")
+    return _load_module("_w08_swatch", path)
+
+
+def _engines_build(repo=REPO):
+    path = os.path.join(repo, "semantic-layer", "ux", "engines", "build.py")
+    if not os.path.exists(path):
+        path = os.path.join(REPO, "semantic-layer", "ux", "engines", "build.py")
+    return _load_module("_w08_engines_build", path)
+
+
+def _resolve(path, repo=REPO):
+    return path if os.path.isabs(path) else os.path.join(repo, *path.split("/"))
+
+
+def _read_csv(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def load_rules(path=RULES_CSV):
+    return _read_csv(path)
+
+
+def _parse_css_vars(raw):
+    out = {}
+    for item in (raw or "").split(";"):
+        if ":" not in item:
+            continue
+        k, v = item.split(":", 1)
+        out[k.strip()] = v.strip()
+    return out
+
+
+def _pairs(rule):
+    fg = [x.strip() for x in (rule.get("fg") or "").split("|") if x.strip()]
+    bg = [x.strip() for x in (rule.get("bg") or "").split("|") if x.strip()]
+    if bg:
+        return [(f, b) for f in fg for b in bg]
+    out = []
+    for item in fg:
+        if ":" not in item:
+            raise ValueError("rule %s pair %r missing ':'" % (rule.get("id"), item))
+        f, b = item.split(":", 1)
+        out.append((f.strip(), b.strip()))
+    return out
+
+
+def _fail(rule, look, pair, ratio, need, detail):
+    return {
+        "rule_id": rule["id"],
+        "scope": rule.get("scope", ""),
+        "look": look,
+        "pair": pair,
+        "ratio": ratio,
+        "min_ratio": need,
+        "detail": detail,
+    }
+
+
+def _check_pair(swatch, rule, look, fg_name, fg_hex, bg_name, bg_hex, need):
+    pair = "%s on %s" % (fg_name, bg_name)
+    if not fg_hex or not bg_hex:
+        return _fail(rule, look, pair, 0.0, need, "missing colour (%r on %r)" % (fg_hex, bg_hex))
+    try:
+        r = swatch.contrast(swatch.parse(fg_hex), swatch.parse(bg_hex))
+    except ValueError as exc:
+        return _fail(rule, look, pair, 0.0, need, "invalid colour: %s" % exc)
+    if r < need:
+        return _fail(rule, look, pair, round(r, 2), need,
+                     "%s (%s on %s) is %.2f:1, below %.1f:1" % (pair, fg_hex, bg_hex, r, need))
+    return None
+
+
+def _check_css_vars(rule, repo, swatch):
+    rows = _read_csv(_resolve(rule["source"], repo))
+    look_col = rule["look_col"]
+    need = float(rule["min_ratio"])
+    pairs = _pairs(rule)
+    checks, fails = 0, []
+    for row in rows:
+        look = row.get(look_col, "")
+        vs = _parse_css_vars(row.get("vars", ""))
+        for fg_k, bg_k in pairs:
+            checks += 1
+            err = _check_pair(swatch, rule, look, fg_k, vs.get(fg_k, ""), bg_k, vs.get(bg_k, ""), need)
+            if err:
+                fails.append(err)
+    if checks == 0:
+        fails.append(_fail(rule, "", "rows", 0.0, need, "no colour pairs checked in %s" % rule["source"]))
+    return checks, fails
+
+
+def _check_palette_on_look(rule, repo, swatch):
+    parts = [p.strip() for p in rule["source"].split("|") if p.strip()]
+    if len(parts) != 2:
+        raise ValueError("palette_on_look requires 'palettes.csv|looks.csv'")
+    pal_rows = _read_csv(_resolve(parts[0], repo))
+    look_rows = _read_csv(_resolve(parts[1], repo))
+    looks = {}
+    for lr in look_rows:
+        lid = lr.get("id") or lr.get("look") or ""
+        looks[lid] = _parse_css_vars(lr.get("vars", "")) if "vars" in lr else dict(lr)
+    want_role = rule["fg"].strip()
+    bg_keys = [x.strip() for x in rule["bg"].split("|") if x.strip()]
+    need = float(rule["min_ratio"])
+    look_col = rule["look_col"]
+    checks, fails = 0, []
+    for pr in pal_rows:
+        if want_role and pr.get("role", "").strip() != want_role:
+            continue
+        look = pr.get(look_col, "")
+        vs = looks.get(look)
+        colors = [c.strip() for c in pr.get("colors", "").split("|") if c.strip()]
+        if not colors:
+            checks += 1
+            fails.append(_fail(rule, look, want_role or "color", 0.0, need, "palette row has no colours"))
+            continue
+        for bg_k in bg_keys:
+            bg_hex = vs.get(bg_k, "") if vs else ""
+            for idx, col in enumerate(colors):
+                checks += 1
+                err = _check_pair(swatch, rule, look, "%s[%d] %s" % (want_role or "color", idx, col), col, bg_k, bg_hex, need)
+                if err:
+                    fails.append(err)
+    if checks == 0:
+        fails.append(_fail(rule, "", want_role or "palette", 0.0, need, "no palette pairs checked in %s" % rule["source"]))
+    return checks, fails
+
+
+def _check_kv_table(rule, repo, swatch):
+    rows = _read_csv(_resolve(rule["source"], repo))
+    look_col = rule["look_col"]
+    need = float(rule["min_ratio"])
+    pairs = _pairs(rule)
+    by_look = {}
+    for row in rows:
+        var = (row.get("var") or "").strip()
+        if not var:
+            continue
+        by_look.setdefault(row.get(look_col, ""), {})[var] = (row.get("value") or "").strip()
+    checks, fails = 0, []
+    for look, vs in by_look.items():
+        for fg_k, bg_k in pairs:
+            checks += 1
+            err = _check_pair(swatch, rule, look, fg_k, vs.get(fg_k, ""), bg_k, vs.get(bg_k, ""), need)
+            if err:
+                fails.append(err)
+    if checks == 0:
+        fails.append(_fail(rule, "", "rows", 0.0, need, "no colour pairs checked in %s" % rule["source"]))
+    return checks, fails
+
+
+def _check_wide_table(rule, repo, swatch):
+    rows = _read_csv(_resolve(rule["source"], repo))
+    look_col = rule["look_col"]
+    need = float(rule["min_ratio"])
+    pairs = _pairs(rule)
+    checks, fails = 0, []
+    for row in rows:
+        look = row.get(look_col, "")
+        for fg_k, bg_k in pairs:
+            checks += 1
+            err = _check_pair(swatch, rule, look, fg_k, (row.get(fg_k) or "").strip(),
+                              bg_k, (row.get(bg_k) or "").strip(), need)
+            if err:
+                fails.append(err)
+    if checks == 0:
+        fails.append(_fail(rule, "", "rows", 0.0, need, "no colour pairs checked in %s" % rule["source"]))
+    return checks, fails
+
+
+def _check_engines_guards(rule, repo):
+    parts = [p.strip() for p in rule["source"].split("|") if p.strip()]
+    if len(parts) != 2:
+        raise ValueError("engines_guards requires 'guards.csv|effects.csv'")
+    guards = _read_csv(_resolve(parts[0], repo))
+    effects = _read_csv(_resolve(parts[1], repo))
+    build = _engines_build(repo)
+    bad = build.check_guards({"guards": guards, "effects": effects})
+    checks = len(guards) * len(effects) + len(effects)
+    fails = [_fail(rule, "engines", "guard", 0.0, 0.0, msg) for msg in bad]
+    # Reduced-motion / calm safety: any looping pulse must stop under Calm (calm_mode == off).
+    for fx in effects:
+        calm = (fx.get("calm_mode") or "").strip()
+        where = "%s:%s" % (fx.get("look", ""), fx.get("mark", ""))
+        if calm not in ("static", "off"):
+            fails.append(_fail(rule, where, "calm_mode", 0.0, 0.0,
+                               "G03-calm %s has invalid calm_mode %r" % (where, calm)))
+        elif float(fx.get("pulse_hz") or 0) > 0 and calm != "off":
+            fails.append(_fail(rule, where, "calm_mode", 0.0, 0.0,
+                               "G03-calm %s loops at pulse_hz=%s but calm_mode=%s (must be off)"
+                               % (where, fx.get("pulse_hz"), calm)))
+    return checks, fails
+
+
+def _channel_tokens(spec):
+    out = []
+    for tok in (spec or "").split():
+        name = tok.split("=", 1)[0].strip()
+        if name:
+            out.append(name)
+    return out
+
+
+def _check_feel_library_guards(rule, repo, run_node=True):
+    parts = [p.strip() for p in rule["source"].split("|") if p.strip()]
+    guards_path = _resolve(parts[0], repo)
+    patterns_path = _resolve(parts[1], repo) if len(parts) > 1 else os.path.join(os.path.dirname(guards_path), "patterns.csv")
+    rows_dir = os.path.dirname(guards_path)
+    guards = _read_csv(guards_path)
+    patterns = _read_csv(patterns_path)
+    elements = _read_csv(os.path.join(rows_dir, "elements.csv"))
+    channels = {r["channel"]: r for r in _read_csv(os.path.join(rows_dir, "channels.csv"))}
+    checks, fails = 0, []
+
+    # 1. Every guard G01..G16 is declared in rows/guards.csv.
+    have_guards = {r.get("guard", "").strip(): r for r in guards}
+    for i in range(1, 17):
+        gid = "G%02d" % i
+        checks += 1
+        g = have_guards.get(gid)
+        if not g or not (g.get("rule") or "").strip() or not (g.get("why") or "").strip():
+            fails.append(_fail(rule, gid, "guard_row", 0.0, 0.0, "%s missing or incomplete in guards.csv" % gid))
+
+    # 2. G08: labels forbid light and motion.
+    el_by = {r["element"]: r for r in elements}
+    label = el_by.get("label")
+    checks += 1
+    if not label:
+        fails.append(_fail(rule, "label", "G08", 0.0, 0.0, "G08 elements.csv has no label row"))
+    else:
+        forbid = set((label.get("never") or "").split())
+        for ch in ("glow", "blur", "scale", "lift", "shake", "opacity"):
+            checks += 1
+            if ch not in forbid:
+                fails.append(_fail(rule, "label", "G08", 0.0, 0.0,
+                                   "G08 elements.csv label must forbid %r" % ch))
+
+    # 3. G01/G02 (loop frequency), G03 (loop calm=off), G04 (reduced moves nothing), G08 (no pattern on labels).
+    for pat in patterns:
+        pid = pat.get("pattern", "")
+        refused = pat.get("status") == "refused"
+        checks += 1
+        if "label" in (pat.get("applies_to") or "").split() and not refused:
+            fails.append(_fail(rule, pid, "G08", 0.0, 0.0, "G08 %s applies to label" % pid))
+        rep = (pat.get("repeat") or "").strip()
+        checks += 1
+        if rep.startswith("loop") and pat.get("calm") != "off":
+            fails.append(_fail(rule, pid, "G03", 0.0, 0.0,
+                               "G03 %s loops (%s) with calm=%s (must be off)" % (pid, rep, pat.get("calm"))))
+        if rep and not refused:
+            m_hz = re.search(r"([\d.]+)\s*hz\b", rep, re.I)
+            if m_hz:
+                hz = float(m_hz.group(1))
+                checks += 1
+                if hz > 3.0:
+                    fails.append(_fail(rule, pid, "G01", 0.0, 0.0, "G01 %s repeats at %s Hz (> 3 Hz)" % (pid, hz)))
+                elif 0.15 <= hz <= 0.3:
+                    fails.append(_fail(rule, pid, "G02", 0.0, 0.0, "G02 %s loops at %s Hz (in 0.15-0.3 Hz sway band)" % (pid, hz)))
+        for ch in _channel_tokens(pat.get("reduced")):
+            checks += 1
+            info = channels.get(ch)
+            if not info:
+                fails.append(_fail(rule, pid, "G16", 0.0, 0.0, "G16 %s reduced uses unknown channel %r" % (pid, ch)))
+            elif info.get("moves") == "1":
+                fails.append(_fail(rule, pid, "G04", 0.0, 0.0,
+                                   "G04 %s reduced form moves via channel %r" % (pid, ch)))
+
+    # 4. Run feel/library/build.js --check when Node and build.js are available.
+    build_js = os.path.join(os.path.dirname(rows_dir), "build.js")
+    node = shutil.which("node") if run_node else None
+    if node and os.path.isfile(build_js):
+        checks += 1
+        proc = subprocess.run([node, build_js, "--check"], capture_output=True, text=True, timeout=60)
+        if proc.returncode != 0:
+            msg = (proc.stdout + "\n" + proc.stderr).strip() or "build.js --check failed"
+            fails.append(_fail(rule, "build.js", "G01..G16", 0.0, 0.0, msg))
+    return checks, fails
+
+
+def check_rule(rule, repo=REPO, run_node=True):
+    kind = rule.get("kind", "")
+    fmt = rule.get("format", "")
+    if kind == "contrast":
+        swatch = _swatch(repo)
+        if fmt == "css_vars":
+            return _check_css_vars(rule, repo, swatch)
+        if fmt == "palette_on_look":
+            return _check_palette_on_look(rule, repo, swatch)
+        if fmt == "kv_table":
+            return _check_kv_table(rule, repo, swatch)
+        if fmt == "wide_table":
+            return _check_wide_table(rule, repo, swatch)
+        raise ValueError("unknown contrast format %r" % fmt)
+    if kind == "engine_guards":
+        return _check_engines_guards(rule, repo)
+    if kind == "feel_guards":
+        return _check_feel_library_guards(rule, repo, run_node=run_node)
+    raise ValueError("unknown rule kind %r" % kind)
+
+
+def audit_policy(ok, failure_count):
+    """T20/T21/G12 policy: never wake a model for guard audits; allow an optional legibility note only when all checks pass."""
+    return {
+        "model_guard_audit": False,
+        "model_legibility_note": "optional" if ok else "blocked_until_pass",
+        "failure_count": failure_count,
+    }
+
+
+def run_all(rules_path=RULES_CSV, repo=REPO, run_node=True):
+    rules = load_rules(rules_path)
+    total_checks = 0
+    failures = []
+    by_rule = []
+    for rule in rules:
+        n, bad = check_rule(rule, repo=repo, run_node=run_node)
+        total_checks += n
+        failures.extend(bad)
+        by_rule.append({
+            "id": rule["id"],
+            "scope": rule.get("scope", ""),
+            "checks": n,
+            "failures": len(bad),
+            "replaces_audit": rule.get("replaces_audit", ""),
+        })
+    ok = not failures
+    return {
+        "ok": ok,
+        "rules": len(rules),
+        "checks_run": total_checks,
+        "failures": failures,
+        "by_rule": by_rule,
+        "policy": audit_policy(ok, len(failures)),
+    }
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--rules", default=RULES_CSV)
+    ap.add_argument("--repo", default=REPO)
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--no-node", action="store_true")
+    args = ap.parse_args(argv)
+    report = run_all(rules_path=args.rules, repo=args.repo, run_node=not args.no_node)
+    if args.json:
+        print(json.dumps(report, indent=2))
+    else:
+        for row in report["by_rule"]:
+            status = "PASS" if row["failures"] == 0 else "FAIL(%d)" % row["failures"]
+            print("%-5s %-20s %4d checks  %-8s  replaces: %s" % (
+                row["id"], row["scope"], row["checks"], status, row["replaces_audit"]))
+        for f in report["failures"]:
+            print("FAIL %s [%s %s]: %s" % (f["rule_id"], f["scope"], f["look"], f["detail"]))
+        pol = report["policy"]
+        print("W08 total: %d checks, %d failures | model_guard_audit=%s | model_legibility_note=%s" % (
+            report["checks_run"], len(report["failures"]), pol["model_guard_audit"], pol["model_legibility_note"]))
+    return 0 if report["ok"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,248 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Tests for W08: contrast and guard checks as deterministic tests (T20, T21, G12).
+
+Written before implementation so every check and planted failure is witnessed.
+  python -m unittest modules/determinism/test_contrast_guards.py
+"""
+import csv
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)
+import contrast_guards as CG  # noqa: E402
+
+
+class ContrastAndGuards(unittest.TestCase):
+    def test_shipped_rows_and_guards_pass(self):
+        report = CG.run_all(repo=REPO)
+        self.assertTrue(report["ok"], report["failures"])
+        self.assertEqual(report["failures"], [])
+        self.assertGreaterEqual(report["checks_run"], 500)
+        # T21: model guard audits are dropped whenever guard tests run.
+        self.assertFalse(report["policy"]["model_guard_audit"])
+        # T20 / G12: optional legibility note is allowed only after numbers pass.
+        self.assertEqual(report["policy"]["model_legibility_note"], "optional")
+
+    def test_suite_look_contrast_rejects_low_ratio(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            looks = os.path.join(tmp, "looks.csv")
+            with open(looks, "w", newline="", encoding="utf-8") as f:
+                w = csv.writer(f, lineterminator="\n")
+                w.writerow(["id", "title", "about", "menu", "ease", "ms", "vars"])
+                # #bbbbbb on #ffffff is 1.92:1 (< 4.5:1)
+                w.writerow([
+                    "washed", "Washed", "low contrast", "list", "linear", "180",
+                    "--bg:#ffffff;--ink:#bbbbbb;--sub:#555555;--card:#ffffff;--acc:#2a5bd7;--acc2:#c2410c",
+                ])
+            rule = {
+                "id": "CG01", "kind": "contrast", "source": looks,
+                "format": "css_vars", "look_col": "id",
+                "fg": "--ink|--sub|--acc|--acc2", "bg": "--bg|--card",
+                "min_ratio": "4.5", "scope": "suite_looks",
+            }
+            checks, fails = CG.check_rule(rule, repo=tmp)
+            self.assertEqual(checks, 8)
+            self.assertEqual(len(fails), 2)
+            self.assertTrue(all(x["rule_id"] == "CG01" and x["look"] == "washed" for x in fails))
+            self.assertTrue(all(x["ratio"] < 4.5 for x in fails))
+
+    def test_suite_palette_contrast_rejects_low_mark_ratio(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            looks = os.path.join(tmp, "looks.csv")
+            palettes = os.path.join(tmp, "palettes.csv")
+            with open(looks, "w", newline="", encoding="utf-8") as f:
+                w = csv.writer(f, lineterminator="\n")
+                w.writerow(["id", "vars"])
+                w.writerow(["desk", "--bg:#f6f5f1;--card:#ffffff"])
+            with open(palettes, "w", newline="", encoding="utf-8") as f:
+                w = csv.writer(f, lineterminator="\n")
+                w.writerow(["look", "role", "colors"])
+                # #e5e5e5 on #ffffff is 1.26:1 (< 3.0:1)
+                w.writerow(["desk", "cat", "#2a5bd7|#e5e5e5"])
+            rule = {
+                "id": "CG02", "kind": "contrast", "source": f"{palettes}|{looks}",
+                "format": "palette_on_look", "look_col": "look",
+                "fg": "cat", "bg": "--card|--bg",
+                "min_ratio": "3.0", "scope": "suite_palettes",
+            }
+            checks, fails = CG.check_rule(rule, repo=tmp)
+            self.assertEqual(checks, 4)
+            self.assertEqual(len(fails), 2)
+            self.assertTrue(all("#e5e5e5" in x["pair"] for x in fails))
+
+    def test_kv_theme_table_rejects_bad_pair_and_invalid_hex(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            looks = os.path.join(tmp, "looks.csv")
+            with open(looks, "w", newline="", encoding="utf-8") as f:
+                w = csv.writer(f, lineterminator="\n")
+                w.writerow(["look", "var", "value"])
+                w.writerow(["badtheme", "f-ink", "#cccccc"])
+                w.writerow(["badtheme", "f-panel", "#ffffff"])
+                w.writerow(["badtheme", "f-accent", "not-a-hex"])
+            rule = {
+                "id": "CG03", "kind": "contrast", "source": looks,
+                "format": "kv_table", "look_col": "look",
+                "fg": "f-ink:f-panel|f-accent:f-panel", "bg": "",
+                "min_ratio": "4.5", "scope": "feel_looks",
+            }
+            checks, fails = CG.check_rule(rule, repo=tmp)
+            self.assertEqual(checks, 2)
+            self.assertEqual(len(fails), 2)
+            self.assertTrue(any("not-a-hex" in x["detail"] for x in fails))
+
+    def test_engine_guards_catch_flash_rate_and_calm_mode_breach(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows_dir = os.path.join(tmp, "rows")
+            shutil.copytree(os.path.join(REPO, "semantic-layer", "ux", "engines", "rows"), rows_dir)
+            eff_path = os.path.join(rows_dir, "effects.csv")
+            with open(eff_path, newline="", encoding="utf-8") as f:
+                rows = list(csv.DictReader(f))
+                head = list(rows[0].keys())
+            # Plant two breaches: G01 pulse_hz > 3 and looping pulse_hz with calm_mode=static
+            rows[0]["pulse_hz"] = "4.0"
+            rows[0]["calm_mode"] = "static"
+            with open(eff_path, "w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=head, lineterminator="\n")
+                w.writeheader()
+                w.writerows(rows)
+            rule = {
+                "id": "GG01", "kind": "engine_guards",
+                "source": f"{os.path.join(rows_dir, 'guards.csv')}|{eff_path}",
+                "format": "engines_guards", "look_col": "look",
+                "fg": "", "bg": "", "min_ratio": "0", "scope": "engines_effects",
+            }
+            checks, fails = CG.check_rule(rule, repo=tmp)
+            self.assertGreater(checks, 0)
+            details = " ".join(x["detail"] for x in fails)
+            self.assertIn("G01", details)
+            self.assertIn("G03-calm", details)
+
+    def test_feel_library_guards_catch_label_glow_and_moving_reduced_form(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            lib_rows = os.path.join(tmp, "rows")
+            shutil.copytree(os.path.join(REPO, "semantic-layer", "ux", "feel", "library", "rows"), lib_rows)
+            # Breach G08: remove glow from label's never list
+            el_path = os.path.join(lib_rows, "elements.csv")
+            with open(el_path, newline="", encoding="utf-8") as f:
+                el_rows = list(csv.DictReader(f))
+                el_head = list(el_rows[0].keys())
+            for r in el_rows:
+                if r["element"] == "label":
+                    r["never"] = " ".join(tok for tok in r["never"].split() if tok != "glow")
+            with open(el_path, "w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=el_head, lineterminator="\n")
+                w.writeheader()
+                w.writerows(el_rows)
+            # Breach G04: put a moving channel (lift) into a pattern's reduced form
+            pat_path = os.path.join(lib_rows, "patterns.csv")
+            with open(pat_path, newline="", encoding="utf-8") as f:
+                pat_rows = list(csv.DictReader(f))
+                pat_head = list(pat_rows[0].keys())
+            pat_rows[0]["reduced"] = "lift=4"
+            with open(pat_path, "w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=pat_head, lineterminator="\n")
+                w.writeheader()
+                w.writerows(pat_rows)
+            rule = {
+                "id": "GG02", "kind": "feel_guards",
+                "source": f"{os.path.join(lib_rows, 'guards.csv')}|{pat_path}",
+                "format": "feel_library_guards", "look_col": "pattern",
+                "fg": "G01..G16", "bg": "", "min_ratio": "0", "scope": "feel_library",
+            }
+            checks, fails = CG.check_rule(rule, repo=tmp, run_node=False)
+            self.assertGreater(checks, 0)
+            details = " ".join(x["detail"] for x in fails)
+            self.assertIn("G08", details)
+            self.assertIn("G04", details)
+
+    def test_policy_blocks_model_legibility_note_when_any_check_fails(self):
+        policy_bad = CG.audit_policy(ok=False, failure_count=2)
+        self.assertFalse(policy_bad["model_guard_audit"])
+        self.assertEqual(policy_bad["model_legibility_note"], "blocked_until_pass")
+        policy_ok = CG.audit_policy(ok=True, failure_count=0)
+        self.assertFalse(policy_ok["model_guard_audit"])
+        self.assertEqual(policy_ok["model_legibility_note"], "optional")
+
+    def test_rules_row_table_has_required_columns_and_unique_ids(self):
+        rules = CG.load_rules()
+        self.assertGreaterEqual(len(rules), 7)
+        ids = [r["id"] for r in rules]
+        self.assertEqual(len(ids), len(set(ids)))
+        for r in rules:
+            self.assertTrue(r["replaces_audit"].strip(), r["id"])
+            self.assertTrue(r["why"].strip(), r["id"])
+
+    def test_empty_theme_table_and_wide_table_and_loop_hz_breaches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            empty_csv = os.path.join(tmp, "empty.csv")
+            with open(empty_csv, "w", newline="", encoding="utf-8") as f:
+                csv.writer(f, lineterminator="\n").writerow(["id", "vars"])
+            _, fails = CG.check_rule({
+                "id": "CG99", "kind": "contrast", "source": empty_csv,
+                "format": "css_vars", "look_col": "id",
+                "fg": "--ink", "bg": "--bg", "min_ratio": "4.5", "scope": "empty",
+            }, repo=tmp)
+            self.assertEqual(len(fails), 1)
+
+            wide_csv = os.path.join(tmp, "wide.csv")
+            with open(wide_csv, "w", newline="", encoding="utf-8") as f:
+                w = csv.writer(f, lineterminator="\n")
+                w.writerow(["look_id", "bg_canvas", "ink_muted"])
+                # 4.23:1 fails AA body 4.5:1
+                w.writerow(["warm", "#f6f1e7", "#64748b"])
+            checks, wfails = CG.check_rule({
+                "id": "CG98", "kind": "contrast", "source": wide_csv,
+                "format": "wide_table", "look_col": "look_id",
+                "fg": "ink_muted", "bg": "bg_canvas", "min_ratio": "4.5", "scope": "wide",
+            }, repo=tmp)
+            self.assertEqual(checks, 1)
+            self.assertEqual(len(wfails), 1)
+            self.assertLess(wfails[0]["ratio"], 4.5)
+
+            lib_rows = os.path.join(tmp, "rows")
+            shutil.copytree(os.path.join(REPO, "semantic-layer", "ux", "feel", "library", "rows"), lib_rows)
+            pat_path = os.path.join(lib_rows, "patterns.csv")
+            with open(pat_path, newline="", encoding="utf-8") as f:
+                pat_rows = list(csv.DictReader(f))
+                pat_head = list(pat_rows[0].keys())
+            pat_rows[0]["repeat"] = "loop 4Hz"
+            pat_rows[0]["calm"] = "same"
+            pat_rows[1]["repeat"] = "loop 0.2Hz"
+            pat_rows[1]["calm"] = "off"
+            with open(pat_path, "w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=pat_head, lineterminator="\n")
+                w.writeheader()
+                w.writerows(pat_rows)
+            _, pfails = CG.check_rule({
+                "id": "GG02", "kind": "feel_guards",
+                "source": f"{os.path.join(lib_rows, 'guards.csv')}|{pat_path}",
+                "format": "feel_library_guards", "look_col": "pattern",
+                "fg": "G01..G16", "bg": "", "min_ratio": "0", "scope": "feel_library",
+            }, repo=tmp, run_node=False)
+            joined = " ".join(x["detail"] for x in pfails)
+            self.assertIn("G01", joined)
+            self.assertIn("G02", joined)
+            self.assertIn("G03", joined)
+
+    def test_cli_exit_codes(self):
+        self.assertEqual(CG.main(["--no-node"]), 0)
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_rules = os.path.join(tmp, "rules.csv")
+            empty_csv = os.path.join(tmp, "empty.csv")
+            with open(empty_csv, "w", newline="", encoding="utf-8") as f:
+                csv.writer(f, lineterminator="\n").writerow(["id", "vars"])
+            with open(bad_rules, "w", newline="", encoding="utf-8") as f:
+                w = csv.writer(f, lineterminator="\n")
+                w.writerow(["id", "kind", "source", "format", "look_col", "fg", "bg", "min_ratio", "scope", "replaces_audit", "why"])
+                w.writerow(["CG99", "contrast", empty_csv, "css_vars", "id", "--ink", "--bg", "4.5", "empty", "audit", "why"])
+            self.assertEqual(CG.main(["--rules", bad_rules, "--repo", tmp, "--no-node"]), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

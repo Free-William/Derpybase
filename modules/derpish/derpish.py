@@ -883,7 +883,7 @@ def counted_total(xs, average=False):
 
 
 def total_of(groups):
-    return counted_total(groups if groups is None or isinstance(groups, Held) else [groups[k] for k in held_last(groups)])
+    return counted_total(groups if groups is None or isinstance(groups, Held) else [groups[k] for k in map_keys(groups)])
 
 
 def add_up_each(groups, read):
@@ -895,13 +895,13 @@ def add_up_each(groups, read):
             yield row if row is None or isinstance(row, Held) else read(row)
 
     return {key: counted_total(groups[key] if groups[key] is None or isinstance(groups[key], Held) else members(groups[key]))
-            for key in held_last(groups)}
+            for key in map_keys(groups)}
 
 
 def divide_each(totals, sizes):
     # The site program validates the same sample for both sums. Count that sample once.
     out = {}
-    for key in held_last(totals):
+    for key in map_keys(totals):
         total = totals[key]
         if key not in sizes:
             out[key] = Held("no %s to divide by" % (key,))
@@ -938,6 +938,78 @@ def _groups(xs, key):
     for x in xs:
         out.setdefault(key(x), []).append(x)
     return {k: out[k] for k in held_last(out)}
+
+
+def map_keys(xs):
+    """Order direct-map keys with SQLite's scalar class order (None, numbers, text, bytes), then dates/datetimes/tuples,
+    retaining distinct types (e.g. 1 before '1'), numeric order within numbers, Unicode code-point order within text,
+    and held keys last in first-seen input order (B35)."""
+    class _Num:
+        __slots__ = ("v",)
+
+        def __init__(self, v):
+            self.v = v
+
+        def __eq__(self, other):
+            return self.v == other.v
+
+        def __lt__(self, other):
+            a, b = self.v, other.v
+            try:
+                return a < b
+            except TypeError:
+                # Only finite Decimal vs Fraction hits here in Python 3.
+                dec, frac, flip = (a, b, False) if isinstance(a, decimal.Decimal) else (b, a, True)
+                if dec == 0:
+                    res = 0 < frac
+                elif dec.is_signed() != (frac < 0):
+                    res = dec.is_signed()
+                elif abs(dec.as_tuple().exponent) <= 1000:
+                    res = fractions.Fraction(dec) < frac
+                else:
+                    neg = dec.is_signed()
+                    f_ord = (abs(frac.numerator).bit_length() - frac.denominator.bit_length()) * 30103 // 100000
+                    d_ord = dec.adjusted()
+                    res = (d_ord > f_ord) if neg else (d_ord < f_ord)
+                return (not res) if flip else res
+
+    def rank(k):
+        if k is None:
+            return (0,)
+        if isinstance(k, float):
+            if k != k:
+                return (1, 2, 0)
+            if k == float("-inf"):
+                return (1, -1, 0)
+            if k == float("inf"):
+                return (1, 1, 0)
+            return (1, 0, _Num(k))
+        if isinstance(k, decimal.Decimal):
+            if k.is_nan():
+                return (1, 2, 0)
+            if k.is_infinite():
+                return (1, -1 if k.is_signed() else 1, 0)
+            return (1, 0, _Num(k))
+        if isinstance(k, (int, fractions.Fraction)):
+            return (1, 0, _Num(k))
+        if isinstance(k, str):
+            return (2, k)
+        if isinstance(k, (bytes, bytearray)):
+            return (3, bytes(k))
+        if isinstance(k, dt.datetime):
+            aware = 0 if (k.tzinfo is None or k.tzinfo.utcoffset(k) is None) else 1
+            return (5, aware, k)
+        if isinstance(k, dt.date):
+            return (4, k)
+        if isinstance(k, tuple):
+            return (6, tuple(rank(e) for e in k))
+        if isinstance(k, Held):
+            return (9,)
+        return (7, type(k).__qualname__, k)
+
+    items = list(xs)
+    return (sorted([k for k in items if not isinstance(k, Held)], key=rank)
+            + [k for k in items if isinstance(k, Held)])
 
 
 def held_last(xs, key=None):
@@ -982,10 +1054,10 @@ OPS = {
     "once": lambda r, xs: _sort(xs),
     "count": lambda r, xs: len(xs),
     "group": lambda r, xs, p: _groups(xs, lambda x: r.one(p, x)),
-    "count_each": lambda r, g: {k: len(g[k]) for k in held_last(g)},
+    "count_each": lambda r, g: {k: len(g[k]) for k in map_keys(g)},
     "keys_of": lambda r, g: held_last(g),
     # core building blocks (Will, 2026-12-17: core is feature complete; High only makes it shorter)
-    "each_pile": lambda r, g, p: {k: r.one(p, g[k]) for k in held_last(g)},
+    "each_pile": lambda r, g, p: {k: r.one(p, g[k]) for k in map_keys(g)},
     "values_of": lambda r, g: [g[k] for k in held_last(g)],
     "add_up": lambda r, xs: add_up(xs),
     "in_order_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x)),

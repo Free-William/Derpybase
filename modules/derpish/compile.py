@@ -45,7 +45,8 @@ SQLite parity boundary (B35):
     NUL-safe UTF-16 decoding on UTF-16le/UTF-16be) so SQLite exports match Python across all database encodings.
   - Explicit result ordering: `checked_sql()` and `run_sql_table()` always emit explicit `ORDER BY` (by `order_col`,
     verified `src.rowid`, list ordinal, or group key order), and `load_sql()` orders by primary key (in Unicode
-    code-point order) or verified `src.rowid` rather than relying on SQLite scan or covering-index order.
+    code-point order) or an unshadowed implicit `rowid` alias (`rowid`, `_rowid_`, `oid`) rather than relying on
+    SQLite scan or covering-index order.
   - Compare hold status (`answer IS NULL` / `hold_reason IS NOT NULL`) separately from diagnostic text formatting,
     since SQLite `quote()` formats blobs (`X'41'`) and floats (`1.0e+20`) differently from Python `repr()`.
 
@@ -112,7 +113,7 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
+HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.map_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
            dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.whole_field, dl.is_empty, dl.add_up, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
 
 
@@ -433,7 +434,7 @@ def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=No
 
 def load_sql(conn, T, program, scope, table):
     """Bind a row recipe to declared names and order the scan explicitly by its primary key (in Unicode code-point
-    order) or verified `rowid`."""
+    order) or an unshadowed implicit `rowid` alias (`rowid`, `_rowid_`, or `oid`)."""
     resolved_schema, _resolved_name, obj_type, is_wr, _is_strict = _sql_table_meta(conn, table)
     if resolved_schema is None:
         _mm_sc, mm_name = _sql_table_case_mismatch(conn, table)
@@ -442,13 +443,36 @@ def load_sql(conn, T, program, scope, table):
     columns = conn.execute("PRAGMA table_xinfo(%s)" % _q(table)).fetchall()
     keys = [r[1] for r in sorted(columns, key=lambda r: r[5]) if r[5]]
     names = [r[1] for r in columns]
-    has_rowid_col = any(_sqlite_fold(n) == "rowid" for n in names)
-    explicit_order = (not keys) and obj_type == "table" and not is_wr and not has_rowid_col
-    sql, fields = _compile_row_sql(T, program, scope, table, keys=keys, explicit_order=explicit_order)
+    folded = {_sqlite_fold(n) for n in names}
+    rowid_alias = next((a for a in ("rowid", "_rowid_", "oid") if a not in folded), None)
+    order_hold = None
+    if not keys and obj_type == "table" and not is_wr:
+        if rowid_alias is None:
+            order_hold = dl.Held(
+                "table %r shadows every implicit rowid alias and has no primary key" % (table,),
+                "cannot judge",
+            )
+            explicit_order = False
+        else:
+            explicit_order = True
+    elif not keys and obj_type == "view":
+        order_hold = dl.Held(
+            "view %r has no primary key or implicit rowid for stable source order" % (table,),
+            "cannot judge",
+        )
+        explicit_order = False
+    else:
+        explicit_order = False
+    sql, fields = _compile_row_sql(
+        T, program, scope, table,
+        keys=keys, explicit_order=explicit_order, rowid_alias=rowid_alias or "rowid",
+    )
     for name in fields:
         mismatch = dl.field_spelling(names, name)
         if mismatch is not None:
             return mismatch
+    if order_hold is not None:
+        return order_hold
     return sql
 
 
@@ -862,7 +886,8 @@ def _to_row_sql(T, program, scope, table, order_col=None, schema=None):
     return _compile_row_sql(T, program, scope, table, order_col=order_col, schema=schema)[0]
 
 
-def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, keys=None, explicit_order=False):
+def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, keys=None, explicit_order=False,
+                     rowid_alias="rowid"):
     """One SELECT that works out `program` for every row of `table`, plus exact source field names, or NoSQL."""
     p = T.program(program, scope)
     takes = p["takes"].split("|")
@@ -904,7 +929,7 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
         if order_col is not None:
             order_by = " ORDER BY src.%s ASC" % _q(order_col)
         elif explicit_order:
-            order_by = " ORDER BY src.rowid ASC"
+            order_by = " ORDER BY src.%s ASC" % rowid_alias
         else:
             order_by = ""
         return "SELECT %s FROM %s%s" % (columns, source, order_by), fields
@@ -933,7 +958,7 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
         if order_col is not None:
             ord_expr = "src.%s" % _q(order_col)
         elif explicit_order:
-            ord_expr = "src.rowid"
+            ord_expr = "src.%s" % rowid_alias
         else:
             ord_expr = "ROW_NUMBER() OVER ()"
         inputs = ["%s AS rowid" % ord_expr] + [

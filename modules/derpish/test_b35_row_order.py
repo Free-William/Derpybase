@@ -10,6 +10,9 @@ covers every ordering operator and result exit across interpreter, loaded Python
 standalone Python, and SQLite (UTF-8, UTF-16le, UTF-16be).
 """
 import csv
+import datetime as dt
+import decimal
+import fractions
 import hashlib
 import itertools
 from pathlib import Path
@@ -474,6 +477,191 @@ class TestB35RowOrder(unittest.TestCase):
                 self.assertEqual(got, want_in, (enc, coll, got, want_in))
             finally:
                 con.close()
+
+    def test_load_sql_shadowed_rowid_uses_unshadowed_alias_or_holds(self):
+        """load_sql uses _rowid_/oid when rowid is shadowed, and holds when no stable row order exists."""
+        for cols_ddl, insert_rows, want in [
+            ("rowid, k", [(9, "z"), (1, "a")], ["z", "a"]),
+            ("RoWiD, _rowid_, k", [(9, 8, "z"), (1, 2, "a")], ["z", "a"]),
+        ]:
+            con = sqlite3.connect(":memory:")
+            try:
+                con.execute("CREATE TABLE p(%s)" % cols_ddl)
+                con.executemany(
+                    "INSERT INTO p VALUES (%s)" % ",".join(["?"] * len(insert_rows[0])),
+                    insert_rows,
+                )
+                con.execute("CREATE INDEX ix_k ON p(k)")
+                sql = cp.load_sql(con, self.T, "key of", self.sc, "p")
+                self.assertIsInstance(sql, str, (cols_ddl, sql))
+                for rev in (0, 1):
+                    con.execute("PRAGMA reverse_unordered_selects=%d" % rev)
+                    got = [r[0] for r in con.execute(sql).fetchall()]
+                    self.assertEqual(got, want, (cols_ddl, rev, got, want))
+            finally:
+                con.close()
+
+        # Recipe reading the declared `rowid` column itself still preserves insertion order via `_rowid_`.
+        T2 = dl.Language()
+        T2.programs[("read rowid", "tables")] = dict(
+            program="read rowid", scope="tables", takes="row", gives="r",
+            says="read rowid {1}", about="test", source="B35",
+        )
+        T2.steps[("read rowid", "tables")] = [
+            dict(program="read rowid", scope="tables", step="1", name="r", word="field", args='row|"rowid"'),
+        ]
+        con = sqlite3.connect(":memory:")
+        try:
+            con.execute("CREATE TABLE p(rowid, k)")
+            con.executemany("INSERT INTO p VALUES (?, ?)", [(9, "z"), (1, "a")])
+            sql = cp.load_sql(con, T2, "read rowid", "tables", "p")
+            self.assertIsInstance(sql, str, sql)
+            for rev in (0, 1):
+                con.execute("PRAGMA reverse_unordered_selects=%d" % rev)
+                self.assertEqual([r[0] for r in con.execute(sql).fetchall()], [9, 1])
+
+            # Shadowing all three implicit rowid aliases without a PK holds cleanly as 'cannot judge'.
+            con.execute("CREATE TABLE all_shadow(rowid, _rowid_, oid, k)")
+            held_all = cp.load_sql(con, self.T, "key of", self.sc, "all_shadow")
+            self.assertIsInstance(held_all, dl.Held)
+            self.assertEqual(held_all.kind, "cannot judge")
+
+            # A view without a primary key or implicit rowid holds cleanly as 'cannot judge'.
+            con.execute("CREATE VIEW pv AS SELECT k FROM p")
+            held_view = cp.load_sql(con, self.T, "key of", self.sc, "pv")
+            self.assertIsInstance(held_view, dl.Held)
+            self.assertEqual(held_view.kind, "cannot judge")
+
+            # A misspelled column still reports the field spelling mismatch first.
+            con.execute("CREATE TABLE wrong_col(rowid, _rowid_, oid, K)")
+            held_col = cp.load_sql(con, self.T, "key of", self.sc, "wrong_col")
+            self.assertIsInstance(held_col, dl.Held)
+            self.assertIn("K", held_col.note)
+        finally:
+            con.close()
+
+    def test_python_map_exits_mixed_type_keys_both_insertion_orders(self):
+        """All five direct-map operations handle mixed key types (1 vs '1', None, numbers, text, bytes, dates,
+        tuples, and Held) consistently across interpreter, loaded Python, and standalone Python in both orders."""
+        # Exact reproducer pairs from review: {1, "1"} and {"a", 1} in both insertion orders.
+        for k_num, k_txt in [(1, "1"), (1, "a")]:
+            for order in [(k_num, k_txt), (k_txt, k_num)]:
+                piles = {k: [{"v": 2 if k == k_num else 4}] for k in order}
+                totals = {k: (2 if k == k_num else 4) for k in order}
+                sizes = {k: (1 if k == k_num else 2) for k in order}
+                want_keys = [(int, k_num), (str, k_txt)]
+
+                for prog, args, want_vals in [
+                    ("direct count each", {"piles": piles}, [1, 1]),
+                    ("direct each pile", {"piles": piles}, [1, 1]),
+                    ("direct add up each", {"piles": piles}, [2, 4]),
+                    ("direct divide each", {"a": totals, "b": sizes}, [2.0, 2.0]),
+                ]:
+                    res_i = dl.run(self.T, prog, self.sc, args)
+                    res_l = cp.load_python(self.T, prog, self.sc)(*args.values())
+                    res_s = _standalone(self.T, prog, self.sc)(*args.values())
+                    for tag, res in (("interp", res_i), ("loaded", res_l), ("standalone", res_s)):
+                        got_keys = [(type(k), k) for k in res.keys()]
+                        self.assertEqual(got_keys, want_keys, (prog, order, tag, got_keys))
+                        self.assertEqual(list(res.values()), want_vals, (prog, order, tag, res))
+
+                tot_i = dl.run(self.T, "direct total of", self.sc, {"piles": totals})
+                tot_l = cp.load_python(self.T, "direct total of", self.sc)(totals)
+                tot_s = _standalone(self.T, "direct total of", self.sc)(totals)
+                self.assertEqual((tot_i, tot_l, tot_s), (6, 6, 6), (order,))
+
+        # Rich mixed-type direct map: None < numbers (int/float/Decimal/Fraction/inf/NaN) < text (Unicode)
+        # < bytes < date < datetime (naive then aware) < tuple < Held (first-seen input order).
+        d_day = dt.date(2025, 1, 2)
+        d_naive = dt.datetime(2025, 1, 2, 3, 4)
+        d_aware = dt.datetime(2025, 1, 2, 3, 4, tzinfo=dt.timezone.utc)
+
+        def make_rich(held_cls, rev=False):
+            entries = [
+                (held_cls("z"), 100),
+                (("b", 1), 15),
+                ((1, "a"), 14),
+                (d_aware, 13),
+                (d_naive, 12),
+                (d_day, 11),
+                (b"b", 10),
+                (b"a", 9),
+                ("\U00010000", 8),
+                ("\ue000", 7),
+                ("\u0100", 6),
+                ("\u00ff", 5),
+                ("1", 4),
+                (float("inf"), 3),
+                (decimal.Decimal("1.5"), 2),
+                (1, 1),
+                (fractions.Fraction(1, 2), 0),
+                (-2, -1),
+                (float("-inf"), -2),
+                (None, -3),
+                (held_cls("a"), 200),
+            ]
+            if rev:
+                non_held = [e for e in entries if not isinstance(e[0], held_cls)]
+                held = [e for e in entries if isinstance(e[0], held_cls)]
+                entries = list(reversed(non_held)) + held
+            return {k: [{"v": v}] for k, v in entries}
+
+        want_rich_order = [
+            None,
+            float("-inf"),
+            -2,
+            fractions.Fraction(1, 2),
+            1,
+            decimal.Decimal("1.5"),
+            float("inf"),
+            "1",
+            "\u00ff",
+            "\u0100",
+            "\ue000",
+            "\U00010000",
+            b"a",
+            b"b",
+            d_day,
+            d_naive,
+            d_aware,
+            (1, "a"),
+            ("b", 1),
+            dl.Held("z"),
+            dl.Held("a"),
+        ]
+        for rev in (False, True):
+            piles = make_rich(dl.Held, rev=rev)
+            res_i = dl.run(self.T, "direct add up each", self.sc, {"piles": piles})
+            res_l = cp.load_python(self.T, "direct add up each", self.sc)(piles)
+            ns = {}
+            exec(cp.to_python(self.T, "direct add up each", self.sc), ns)
+            res_s = ns["answer"](make_rich(ns["Held"], rev=rev))
+            self.assertEqual([_norm(k) for k in res_i.keys()], [_norm(k) for k in want_rich_order], rev)
+            self.assertEqual(_norm(res_i), _norm(res_l), rev)
+            self.assertEqual(_norm(res_i), _norm(res_s), rev)
+
+        # Mixed-key direct total_of counts held values consistently and sums floats in deterministic key order.
+        h1 = {1: dl.Held("num hold"), "1": dl.Held("txt hold")}
+        h2 = {"1": dl.Held("txt hold"), 1: dl.Held("num hold")}
+        for d in (h1, h2):
+            self.assertEqual(_norm(dl.run(self.T, "direct total of", self.sc, {"piles": d})), [("value", 0), ("held", 2)])
+            self.assertEqual(_norm(cp.load_python(self.T, "direct total of", self.sc)(d)), [("value", 0), ("held", 2)])
+            ns = {}
+            exec(cp.to_python(self.T, "direct total of", self.sc), ns)
+            d_s = {k: ns["Held"](v.note, v.kind) for k, v in d.items()}
+            self.assertEqual(_norm(ns["answer"](d_s)), [("value", 0), ("held", 2)])
+
+        mf1 = {"2": -1e16, 1: 1e16, "1": 1.0}
+        mf2 = {"1": 1.0, "2": -1e16, 1: 1e16}
+        got_mf = []
+        for d in (mf1, mf2):
+            t_i = dl.run(self.T, "direct total of", self.sc, {"piles": d})
+            t_l = cp.load_python(self.T, "direct total of", self.sc)(d)
+            t_s = _standalone(self.T, "direct total of", self.sc)(d)
+            self.assertEqual(t_i, t_l)
+            self.assertEqual(t_i, t_s)
+            got_mf.append(t_i)
+        self.assertEqual(got_mf[0], got_mf[1])
 
     def test_python_map_exits_sort_explicitly_independent_of_input_dict_order(self):
         """count each, each pile, add up each, divide each, and total of never rely on input dict order."""

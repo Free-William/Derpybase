@@ -1,0 +1,17 @@
+id,category,severity,scope,applies_to,match,unless,skip_paths,tests_count,why
+H01,security,block,added_line,*.py,"\b(?:subprocess\.(?:run|Popen|call|check_call|check_output)|os\.system)\s*\([^\n]*shell\s*=\s*True|\bos\.system\s*\(",prepass:allow-shell,,no,Avoid shell=True and os.system command injection hazards
+H02,security,block,added_line,*.js|*.mjs|*.html,"\.(?:innerHTML|outerHTML)\s*(?:\+=|=(?!\s*['""`]\s*['""`]))|\binsertAdjacentHTML\s*\(|\bdocument\.write\s*\(",esc\(|escapeHtml|DOMPurify|prepass:allow-html,,no,Prevent unescaped DOM XSS sinks in browser surfaces (C43/C76)
+H03,security,block,added_line,*.js|*.mjs|*.html,"\beval\s*\(|\bnew\s+Function\s*\(",prepass:allow-eval,,no,Disallow dynamic JS eval and Function constructor sinks
+H04,security,block,added_line,*.py|*.js|*.html,"Content-Security-Policy[^\n]*(?:unsafe-inline|unsafe-eval)",prepass:allow-csp,,no,Prevent weakening CSP headers or meta policies (C43)
+H05,security,block,added_line,*.py,"\.execute(?:many|script)?\s*\(\s*(?:f['""]|['""][^'""]*['""]\s*(?:%|\+|\.format\())",prepass:allow-sql,,no,Prevent SQL string interpolation instead of bound parameters (C78)
+H06,security,block,added_line,*.py,"\bpickle\.loads?\s*\(|\byaml\.load\s*\(",SafeLoader|CSafeLoader|prepass:allow-deser,,no,Disallow unsafe pickle or unbounded yaml.load deserialization
+H07,security,block,added_line,*.py,"\.extractall\s*\(",filter\s*=|prepass:allow-extract,,no,Require safe extraction filter to prevent zip/tar path traversal
+H08,security,block,added_line,*.py|*.js|*.mjs|*.ps1|*.sh|*.md,"(?i)(?:password|passwd|api_key|secret_key|access_token)\s*[:=]\s*['""][A-Za-z0-9_\-./+=]{12,}['""]",(?i)example|placeholder|dummy|fake|sample|prepass:allow-cred,,no,Prevent hardcoded secrets or inline credentials in code or docs (P64)
+H09,security,warn,added_line,*.py,"['""](?:diff|checkout|rm|add|show|log)['""]\s*,\s*[a-zA-Z_]\w*\s*\]","['""]--['""]|prepass:allow-flag",,no,Flag git subcommands passing variable paths without -- flag separator
+H10,hygiene,block,added_line,*,"^(?:<{7}\s|={7}$|>{7}\s)",prepass:allow-marker,,yes,Block unresolved git merge conflict markers in any tracked file
+H11,hygiene,block,added_line,*.py|*.js|*.mjs,"\b(?:breakpoint|pdb\.set_trace)\s*\(|\bdebugger\s*;",prepass:allow-debug,,no,Block leftover interactive debugger breakpoints
+H12,hygiene,warn,added_line,*.py,"\bopen\s*\((?!.*encoding\s*=)(?!.*['""][rwxat+]*b[rwxat+]*['""])[^)\n]+\)",urlopen|os\.open|tarfile\.open|zipfile|gzip\.open|io\.open|prepass:allow-open,,no,Require explicit encoding=utf-8 in text open() to prevent Windows cp1252 failures (G09)
+H13,hygiene,warn,added_line,modules/derpish/*.py|modules/derpish/rows/*.csv,"\bsum\s*\(",prepass:allow-sum|_sum|safe_sum|sum_,,no,Warn on raw sum() in Derpish code/targets that crashes on Held values (B35)
+H14,hygiene,warn,file_bytes,*.py|*.js|*.mjs|*.csv|*.md|*.sh,"\r\n",,*.bat|*.cmd|*.ps1|fixtures/*,yes,Warn on CRLF line endings introduced in cross-platform code or CSV rows (G09)
+H15,hygiene,warn,file_bytes,*.py|*.js|*.mjs|*.json|*.jsonl|*.csv,"^\xef\xbb\xbf",,,yes,Warn on UTF-8 BOM in source JSONL or CSV files where parsers fail (B35)
+H16,hygiene,block,file_bytes,*.py|*.js|*.mjs|*.html|*.css|*.csv|*.md|*.json|*.jsonl,"__UTF8_CHECK__",,,yes,Block invalid UTF-8 byte sequences in tracked text code and row files

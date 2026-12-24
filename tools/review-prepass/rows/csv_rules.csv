@@ -1,0 +1,9 @@
+id,path_glob,key_col,allow_empty_key,require_lf,why
+CSV01,tools/review-prepass/rows/*.csv,id,no,yes,Review pre-pass row tables require unique non-empty ids
+CSV02,modules/determinism/rows/tasks.csv,id,no,yes,Determinism task ledger rows require unique task ids
+CSV03,modules/determinism/rows/gaps.csv,id,no,yes,Determinism gap rows require unique gap ids
+CSV04,modules/determinism/rows/wins.csv,id,no,yes,Determinism win rows require unique win ids
+CSV05,modules/process-log/rows/gates.csv,id,no,yes,Process gate rows require unique gate ids
+CSV06,modules/process-log/rows/consult.csv,rule,no,yes,Process consult rows require unique rule ids
+CSV07,tools/dup-scan/patterns.csv,id,no,yes,Dup-scan pattern rows require unique pattern ids
+CSV08,*.csv,,yes,no,Every touched CSV must be valid UTF-8 with non-empty unique headers and uniform column count

@@ -9,7 +9,13 @@ model_log_lines,200,llama-server's last lines kept in memory; /health shows the 
 model_port,8081,llama-server listens here inside the box only; the gateway is the one door.
 context,8192,Room for Studio's prompt (the contract rows and the project set's fields) plus a plan.
 max_tokens,1200,"A plan is one JSON object; nobody gets a free essay machine."
+chat_fields,messages|model|temperature|top_p|max_tokens|max_completion_tokens|stop|response_format|seed,"Only these OpenAI chat request keys reach llama-server; server-specific knobs (n_predict, n, cache_prompt, slot_id, grammar) are stripped."
 asks_per_minute,6,"Per visitor address, for the model only. Studio falls back to Savant and the rules when it's refused."
+trusted_proxy_hops,1,"Reverse-proxy hops in front of the gateway (1 on Hugging Face Spaces): visitor() reads that many entries from the right of X-Forwarded-For so a spoofed leftmost value can't bypass asks_per_minute."
+max_inflight,4,"Maximum concurrent /v1/chat/completions calls forwarded to llama-server at once; extras get 503 so slow asks can't exhaust threads or stall Studio and /mcp."
+max_model_response_kb,1024,"Maximum JSON response size read back from llama-server."
+skip_paths,proposals|clips|out|runs|test|tests|__pycache__|.cache,"Folder names inside an app dir that app_file() never serves in an unstaged checkout (mirrors site/build_site.py SKIP)."
+skip_files,mutants.csv|mutate.csv,"Exact filenames app_file() never serves in an unstaged checkout (mirrors site/build_site.py SKIP)."
 studio_provider,site|custom,"The ask box row a first visit starts on: the first of these that the page has (site = ""This site's model"", from PR 384; custom = any OpenAI-compatible server)."
 studio_model,qwen3-1.7b,The name the ask box shows; llama-server answers with the one model it has.
 space_id,FreeWilliam/derpybase-sandbox,"Where the deploy workflow (space-deploy.yml) pushes on every merge to master that touches what the Space ships."

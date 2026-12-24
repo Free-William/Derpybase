@@ -15,6 +15,7 @@ passes make_handler a run function that does the same (space/gateway.py).
 import argparse
 import csv
 import json
+import math
 import os
 import sys
 import time
@@ -73,25 +74,89 @@ def table(header, data):
     return [dict(zip(header, r)) for r in data]
 
 
+def _reject_json_constant(token):
+    raise ValueError("Invalid JSON constant: " + token)
+
+
+def _is_valid_jsonrpc_id(mid):
+    return mid is None or isinstance(mid, str) or (
+        isinstance(mid, (int, float)) and not isinstance(mid, bool) and math.isfinite(mid)
+    )
+
+
+def _parse_content_length(headers, max_bytes):
+    """Parse Content-Length strictly: refuse Transfer-Encoding, duplicates, non-ASCII/negative values, and >max_bytes."""
+    if headers.get("Transfer-Encoding") is not None:
+        return None, 400
+    raws = headers.get_all("Content-Length") if hasattr(headers, "get_all") else None
+    if raws is None:
+        v = headers.get("Content-Length")
+        raws = [v] if v is not None else []
+    if not raws:
+        return 0, None
+    if len(raws) > 1:
+        return None, 400
+    raw = raws[0].strip()
+    if not raw or not (raw.isascii() and raw.isdigit()):
+        return None, 400
+    n = int(raw)
+    if n > max_bytes:
+        return None, 413
+    return n, None
+
+
+def _session_runs(conn):
+    return conn.execute("SELECT COUNT(DISTINCT run_id || char(0) || attempt) FROM receipts").fetchone()[0]
+
+
 def run_tool(conn, name, a):
+    if not isinstance(name, str) or not name:
+        raise Refused("Tool name must be a string")
+    if not isinstance(a, dict):
+        raise Refused("Tool arguments must be an object")
     t = next((x for x in TOOLS if x["name"] == name), None)
     if not t:
         raise Refused("No tool named %r" % name)
-    allowed = set(schema(t["args"])["properties"])
+    sch = schema(t["args"])
+    allowed = set(sch["properties"])
     extra = set(a) - allowed
     if extra:
         raise Refused("Unknown argument(s): " + ", ".join(sorted(extra)))
-    missing = [k for k in schema(t["args"])["required"] if a.get(k) in (None, "")]
+    missing = [k for k in sch["required"] if a.get(k) in (None, "")]
     if missing:
         raise Refused("Missing argument(s): " + ", ".join(missing))
+    for k, v in a.items():
+        if v is None:
+            continue
+        want = sch["properties"][k]["type"]
+        if want == "string" and not isinstance(v, str):
+            raise Refused("Argument %s must be a string" % k)
+        if want == "boolean" and not isinstance(v, bool):
+            raise Refused("Argument %s must be a boolean" % k)
+        if want == "array" and not isinstance(v, list):
+            raise Refused("Argument %s must be a list" % k)
     k = t["kernel"]
     if k == "about":
         return {"about": ABOUT, "tools": [x["name"] for x in TOOLS], "limits": {x: LIMITS[x] for x in LIMITS if x != "allowed_origins"}}
     if k == "example":
-        out = []
+        max_runs = int(LIMITS.get("max_receipts_per_session", 200))
+        if _session_runs(conn) + 2 > max_runs:
+            raise Refused("This sandbox allows at most %d admission runs per session" % max_runs)
+        batches = []
+        new_rows = 0
         for batch, f in (("dictionary", "dictionary.csv"), ("customers", "customers.csv")):
             with open(os.path.join(ROOT, "kernel", "examples", f), newline="", encoding="utf-8") as fh:
-                db.stage(conn, batch, [{c: (r.get(c) or None) if c in ROW_KEYS[3:] else r[c] for c in ROW_KEYS} for r in csv.DictReader(fh)])
+                loaded = [{c: (r.get(c) or None) if c in ROW_KEYS[3:] else r[c] for c in ROW_KEYS} for r in csv.DictReader(fh)]
+            batches.append((batch, loaded))
+            if not conn.execute("SELECT 1 FROM admitted_batches WHERE batch_id = ?", (batch,)).fetchone():
+                new_rows += len(loaded)
+        cur_rows = conn.execute("SELECT COUNT(*) FROM intake").fetchone()[0]
+        max_sess = int(LIMITS.get("max_rows_per_session", 2000))
+        if cur_rows + new_rows > max_sess:
+            raise Refused("This sandbox takes at most %d rows per session" % max_sess)
+        out = []
+        for batch, loaded in batches:
+            db.stage(conn, batch, loaded)
             out.append(db.admit(conn, batch, now()))
         return {"admitted": [{"run": r["run_id"], "admitted": r["admitted"], "held": r["held"]} for r in out],
                 "next": "Call holds to see what the gate held and why."}
@@ -101,6 +166,10 @@ def run_tool(conn, name, a):
             raise Refused("rows must be a non-empty list")
         if len(rs) > int(LIMITS["max_rows_per_stage"]):
             raise Refused("This sandbox takes at most %s rows per batch" % LIMITS["max_rows_per_stage"])
+        cur_rows = conn.execute("SELECT COUNT(*) FROM intake").fetchone()[0]
+        max_sess = int(LIMITS.get("max_rows_per_session", 2000))
+        if cur_rows + len(rs) > max_sess:
+            raise Refused("This sandbox takes at most %d rows per session" % max_sess)
         clean = []
         for i, r in enumerate(rs):
             if not isinstance(r, dict):
@@ -108,10 +177,27 @@ def run_tool(conn, name, a):
             bad = set(r) - set(ROW_KEYS)
             if bad:
                 raise Refused("row %d has unknown key(s) %s" % (i + 1, ", ".join(sorted(bad))))
-            clean.append({c: (None if r.get(c) in (None, "") else str(r[c])) for c in ROW_KEYS})
+            req_missing = [c for c in ("source_row", "entity", "attr", "source") if r.get(c) in (None, "")]
+            if req_missing:
+                raise Refused("row %d is missing required key(s): %s" % (i + 1, ", ".join(req_missing)))
+            row_out = {}
+            for c in ROW_KEYS:
+                v = r.get(c)
+                if v is None or v == "":
+                    row_out[c] = None
+                elif isinstance(v, (dict, list, bool)) or (isinstance(v, float) and not math.isfinite(v)):
+                    raise Refused("row %d field %s must be a scalar value" % (i + 1, c))
+                else:
+                    row_out[c] = str(v)
+            if row_out["origin"] is not None and row_out["origin"] not in db.ORIGINS:
+                raise Refused("row %d has unknown origin %r (allowed: %s)" % (i + 1, row_out["origin"], ", ".join(db.ORIGINS)))
+            clean.append(row_out)
         db.stage(conn, a["batch"], clean)
         return {"staged": len(clean), "batch": a["batch"], "next": "Call admit to run the gate."}
     if k == "admit":
+        max_runs = int(LIMITS.get("max_receipts_per_session", 200))
+        if _session_runs(conn) >= max_runs:
+            raise Refused("This sandbox allows at most %d admission runs per session" % max_runs)
         r = db.admit(conn, a["batch"], a.get("at") or now())
         return {"run": r["run_id"], "admitted": r["admitted"], "held": r["held"], "note": r.get("note")}
     if k == "approve":
@@ -145,21 +231,22 @@ class Sandboxes:
     def __init__(self, clock=time.monotonic):
         self.clock, self.s = clock, {}
 
-    def sweep(self):
+    def sweep(self, reserve=0):
         ttl = float(LIMITS["session_minutes"]) * 60
         for sid in [k for k, v in self.s.items() if self.clock() - v[1] > ttl]:
             self.drop(sid)
-        while len(self.s) >= int(LIMITS["max_sessions"]):
+        limit = max(0, int(LIMITS["max_sessions"]) - reserve)
+        while len(self.s) > limit:
             self.drop(min(self.s, key=lambda k: self.s[k][1]))
 
     def new(self):
-        self.sweep()
+        self.sweep(reserve=1)
         sid = uuid.uuid4().hex
         self.s[sid] = [db.connect(":memory:"), self.clock()]
         return sid
 
     def get(self, sid):
-        self.sweep()
+        self.sweep(reserve=0)
         v = self.s.get(sid)
         if v:
             v[1] = self.clock()
@@ -173,9 +260,11 @@ class Sandboxes:
 
 def handle(boxes, msg, sid):
     """One JSON-RPC message: (reply or None, new session id or None, http status)."""
-    if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0" or "method" not in msg:
+    if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0" or not isinstance(msg.get("method"), str) or not msg["method"]:
         return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Not a JSON-RPC 2.0 request"}}, None, 400
     m, mid = msg["method"], msg.get("id")
+    if not _is_valid_jsonrpc_id(mid):
+        return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid JSON-RPC id"}}, None, 400
     if m == "initialize":
         new = boxes.new()
         return {"jsonrpc": "2.0", "id": mid, "result": {
@@ -192,9 +281,17 @@ def handle(boxes, msg, sid):
     if m == "tools/list":
         return {"jsonrpc": "2.0", "id": mid, "result": {"tools": tool_list()}}, None, 200
     if m == "tools/call":
-        p = msg.get("params") or {}
+        raw_p = msg.get("params")
+        if raw_p is None:
+            p = {}
+        elif not isinstance(raw_p, dict):
+            return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32602, "message": "params must be an object"}}, None, 200
+        else:
+            p = raw_p
+        raw_args = p.get("arguments")
+        args = {} if raw_args is None else raw_args
         try:
-            out = run_tool(conn, p.get("name"), p.get("arguments") or {})
+            out = run_tool(conn, p.get("name"), args)
             return {"jsonrpc": "2.0", "id": mid, "result": {"content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False)}],
                                                             "structuredContent": {"result": out}, "isError": False}}, None, 200
         except (Refused, db.Refusal) as e:
@@ -221,13 +318,24 @@ def make_handler(boxes, run=lambda f, *a: f(*a)):
             data = b"" if body is None else json.dumps(body).encode()
             if body is not None:
                 self.send_header("Content-Type", "application/json")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
 
+        def _drain_small_body(self):
+            n, err = _parse_content_length(self.headers, 4096)
+            if err is None and n:
+                try:
+                    self.rfile.read(n)
+                except OSError:
+                    pass
+
         def guard(self):
             o = self.headers.get("Origin")
-            if o and o not in origins:
+            if o is not None and o.strip() not in origins:
+                self._drain_small_body()
                 self.send(403, {"error": "This origin may not call the sandbox"})
                 return False
             if self.path.split("?")[0] != "/mcp":
@@ -249,11 +357,14 @@ def make_handler(boxes, run=lambda f, *a: f(*a)):
         def do_POST(self):
             if not self.guard():
                 return
-            n = int(self.headers.get("Content-Length") or 0)
-            if n > int(LIMITS["max_body_kb"]) * 1024:
+            max_bytes = int(LIMITS["max_body_kb"]) * 1024
+            n, err = _parse_content_length(self.headers, max_bytes)
+            if err == 400:
+                return self.send(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Content-Length"}})
+            if err == 413:
                 return self.send(413, {"error": "Request bigger than %s KB" % LIMITS["max_body_kb"]})
             try:
-                msg = json.loads(self.rfile.read(n) or b"null")
+                msg = json.loads(self.rfile.read(n) or b"null", parse_constant=_reject_json_constant)
             except ValueError:
                 return self.send(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Not JSON"}})
             if isinstance(msg, list):

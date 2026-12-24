@@ -1,0 +1,19 @@
+file,old,new,why
+properties.py,"        if got != baseline:","        if False:",permutation_invariant stops checking order invariance
+properties.py,"    perms = _sample_permutations(items, max_perms)","    perms = list(itertools.islice(itertools.permutations(items), max_perms))",permutation_invariant leaves first element fixed on 6-item 24-perm slice
+properties.py,"            if not _is_held(got):","            if False:",boundary_matrix ignores held expectation
+properties.py,"            if _is_held(got) or type(got) is not type(want) or got != want:","            if _is_held(got) or got != want:",boundary_matrix ignores type mismatch
+properties.py,"    if bool(spec.get(""expect_denied_error_handled"", True)):","    if False:",lifecycle_permission_pair skips permission half
+properties.py,"    if before_teardown < 1 or residual > max_res or poller.handles:","    if False:",lifecycle_permission_pair ignores polling teardown leak
+properties.py,"            if not (spec.get(""lifecycle_probe"") and spec.get(""permission_probe"")):","            if not (spec.get(""lifecycle_probe"") or spec.get(""permission_probe"")):",PR6 G17 dual-probe check disabled
+properties.py,"        if count != 1:","        if count < 0:",PR5 stale mutant check disabled
+properties.py,"    hits = [m for m in mutants if pattern in m[""why""]]\n    if not hits:","    hits = [m for m in mutants if pattern in m[""why""]]\n    if False:",PR5 missing mutant pattern match ignored
+properties.py,"        if crow[""status""] == ""active"" and cid not in classes_with_props:","        if False:",PR4 active class without property row allowed
+properties.py,"        if check_mutant_links and frow[""status""] == ""closed"":","        if False:",PR3 closed finding mutant check skipped
+properties.py,"                print(""INVALID %s: %s"" % (err[""rule""], err[""detail""]))","                print(""FAIL %s: %s"" % (err[""rule""], err[""detail""]))",check format reports validation errors as FAIL causing false mutant catches
+properties.py,"        except (ModuleLoadError, SyntaxError, ImportError) as exc:\n            status = ""INVALID""","        except (ModuleLoadError, SyntaxError, ImportError) as exc:\n            status = ""FAIL""",module-load syntax or import errors reported as FAIL causing false mutant catches
+properties.py,"        check_mutant_links=not getattr(args, ""skip_link_checks"", False),","        check_mutant_links=True,",skip-link-checks flag ignored during mutated-copy verification
+properties.py,"        if raw.startswith(b""\xef\xbb\xbf""):","        if False:",PR1 UTF-8 BOM check disabled
+properties.py,"        if b""\r\\n"" in raw or b""\r"" in raw:","        if False:",PR1 CRLF check disabled
+properties.py,"        if n_skip > 0:","        if False:",PR7 skip-as-pass guard disabled
+properties.py,"    return 0 if report[""ok""] else 1","    return 0",CLI exits 0 even on property failure

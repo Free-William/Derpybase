@@ -18,3 +18,4 @@ S16,modules/deadends/*,python -W error::SyntaxWarning modules/deadends/test_dead
 S17,modules/pruned/*,python -W error::SyntaxWarning -m unittest discover -s modules/pruned -p test_*.py,.,,yes,Pruned forks ledger and packet tests
 S18,modules/bitflags/*,python -W error::SyntaxWarning modules/bitflags/test_bitflags.py,.,,yes,Bitflags codec and wide decode tests
 S19,modules/derpish/ticketing.py|modules/derpish/test_ticketing.py|modules/derpish/packs/ticketing/*,python -W error::SyntaxWarning modules/derpish/test_ticketing.py,.,,yes,Derpish ticketing replay and seat-count input tests
+S20,tools/property-rows/*,python -W error::SyntaxWarning tools/property-rows/test_properties.py,.,tools/property-rows,yes,W15 bug-class property row checks runners and self-proving planted mutants

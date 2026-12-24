@@ -10,6 +10,7 @@ disagrees with data-io's registry, a request without the token, a request for an
 folder, a file name that tries to climb out, a repeated column in the append-only mapping.
 The Postgres test runs when PostgreSQL binaries are present and the user isn't root.
 """
+import contextlib
 import csv
 import http.client
 import json
@@ -1421,7 +1422,7 @@ class Link(unittest.TestCase):
 
         def _ctx(fake_links):
             if can_symlink:
-                return mock.nullcontext()
+                return contextlib.nullcontext()
             fake_set = {Path(p) for p in fake_links}
             return mock.patch.object(Path, "is_symlink", lambda p: p in fake_set or orig_is_symlink(p))
 

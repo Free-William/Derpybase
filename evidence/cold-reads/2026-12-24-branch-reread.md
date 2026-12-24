@@ -6,8 +6,9 @@ Two fresh Claude readers with no memory and no network read the branch head of P
 |---|---:|---:|---|
 | Reads files only | 3 | 3 | 3.5 / 3.5 |
 | Can run the code | 3.5 | 3 | 3 / 3.5 |
+| Codex on BEAST, blind (cold-reads folder removed first), read then ran the demo and kernel tests | 4 | 4 | none |
 
-**Scores did not move.** One or two readers per arm is noise at half a point, so read this as "no gain", not "worse".
+**The Claude readers' scores did not move.** One or two readers per arm is noise at half a point, so read this as "no gain", not "worse". The OpenAI family's blind reader scored both 4 ([its full answers](2026-12-24-blind-read-1069-codex-beast.md)). It weighed the review records as "meaningful checks within one project with shared incentives", would pilot tens of millions of rows for the measured workloads, and would "fund a bounded trial with a steward and a messy real delivery". It also caught an overreach in a copied scale record (see [`evidence/scale/README.md`](../scale/README.md)). A second, non-blind Codex reader on DERPY, which saw the earlier scores, also gave 4 and 4.
 
 ## Baseline red flags that went away
 

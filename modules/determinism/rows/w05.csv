@@ -1,2 +1,2 @@
 set,scope,asks,hit,hold,miss,hit_percent,method
-fresh1,studio,208,41,49,118,19.71,One pathway with plain steps and no open question. Syntactic coverage only. Replay with python modules/determinism/phrase_first.py LOCAL.csv
+fresh1,studio,208,41,49,118,19.71,One pathway with plain steps and no open question. Shadow only. No model calls saved. Syntactic coverage only. Replay with python modules/determinism/phrase_first.py LOCAL.csv

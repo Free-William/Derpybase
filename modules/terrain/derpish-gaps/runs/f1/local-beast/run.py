@@ -35,31 +35,14 @@ def ask(model, prompt):
     return json.load(u.urlopen(r, timeout=900))
 
 
-from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[5] / "determinism"))
-from phrase_first import Router
-
 P, out, model = sys.argv[1:4]
 R = list(csv.DictReader(open(P, encoding="utf-8-sig")))[:int(sys.argv[4]) if len(sys.argv) > 4 else None]
-route = Router(out + ".miss.csv")
 rows, cut, t0 = [], 0, time.time()
 for p in R:
     head, req = p["prompt"].rsplit("Request: ", 1)
-    kind, result = route(req, lambda text: ask(model, head + EXAMPLES + text))
-    if kind == "miss":
-        cut += result.get("done_reason") == "length"
-        source, reply = model + " (local, untuned)", result["message"]["content"].strip()
-    elif kind == "hold":
-        source, reply = "held", "\n".join("missing: " + q for q in result)
-    else:
-        source = "phrase"
-        refs, lines = {}, []
-        for step in result:
-            args = [refs.get(a, a) for a in step["args"].split("|")]
-            lines.append(step["word"] + "(" + "; ".join(args) + ")")
-            refs[step["name"]] = "#" + str(len(lines))
-        reply = "\n".join(lines)
-    rows.append({"model": source, "node": p["node"], "reply": reply})
+    r = ask(model, head + EXAMPLES + req)
+    cut += r.get("done_reason") == "length"
+    rows.append({"model": model + " (local, untuned)", "node": p["node"], "reply": r["message"]["content"].strip()})
 with open(out, "w", newline="", encoding="utf-8") as o:
     w = csv.DictWriter(o, ["model", "node", "reply"], lineterminator="\n"); w.writeheader(); w.writerows(rows)
 print(model, len(rows), "replies", round(time.time() - t0), "s,", cut, "cut short")

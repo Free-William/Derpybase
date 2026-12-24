@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""W05. Replay with python phrase_first.py LOCAL_MISS_FILE.csv."""
+"""W05 shadow only. A syntactic hit cannot replace inference. Replay with python phrase_first.py LOCAL_MISS_FILE.csv."""
 import csv
 import sys
 from collections import Counter
@@ -23,12 +23,11 @@ class Router:
         readings = self.words.read(ask, self.person, self.scope)
         questions = [r['question'] for r in readings if r['how'] == 'open']
         plan = derpish.pathway(self.language, ask)
-        if not plan['reading']:
-            self.record(ask)
         if questions or (plan['reading'] and plan['unclear']):
             return 'hold', questions or plan['unclear']
         if plan['plain']:
             return 'hit', plan['plain']
+        self.record(ask)
         return 'miss', model(ask)
 
     def record(self, ask):

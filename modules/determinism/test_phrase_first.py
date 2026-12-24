@@ -26,3 +26,10 @@ class First(unittest.TestCase):
             self.assertEqual(route('books, please\ntomorrow', lambda _: None)[0], 'miss')
             with path.open(newline='') as f:
                 self.assertEqual(len(list(csv.DictReader(f))), 2)
+
+    def test_question_without_path_is_not_a_miss(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'miss.csv'
+            route = Router(path)
+            self.assertEqual(route('Show my Tuesday visit notes', self.fail)[0], 'hold')
+            self.assertFalse(path.exists())

@@ -427,6 +427,239 @@ class C55SqlTruthyParityTests(unittest.TestCase):
         finally:
             con.close()
 
+    def test_aggregate_predicates_bind_steps_linearly_without_sql_blowup(self):
+        # Regression for PR 1073 review finding: chained truthiness predicates inside
+        # count where / any where / every where must grow linearly in SQL length and stay flat.
+        rows = [{"ord": 1, "v": 1, "h": 0}]
+        mixed_rows = [
+            {"ord": 1, "v": 1, "h": 0},
+            {"ord": 2, "v": 0, "h": 0},
+            {"ord": 3, "v": "0", "h": 0},
+            {"ord": 4, "v": "", "h": 0},
+            {"ord": 5, "v": b"\x00", "h": 0},
+            {"ord": 6, "v": b"", "h": 0},
+            {"ord": 7, "v": None, "h": 0},
+        ]
+        for agg_word in ("count where", "any where", "every where"):
+            prev_len = None
+            for depth in range(1, 9):
+                lang, sc = _build_test_lang()
+                steps = [{"program": "row_flag", "scope": sc, "step": "1", "name": "v", "word": "field", "args": 'r|"v"'}]
+                for k in range(1, depth + 1):
+                    src = "v" if k == 1 else "a%d" % (k - 1)
+                    dst = "answer" if k == depth else "a%d" % k
+                    steps.append({"program": "row_flag", "scope": sc, "step": str(k + 1),
+                                  "name": dst, "word": "not", "args": src})
+                lang.steps[("row_flag", sc)] = steps
+                lang.steps[("t_count_where", sc)][0]["word"] = agg_word
+
+                sql = cp.to_sql(lang, "t_count_where", sc, "cases", order_col="ord")
+                if prev_len is not None:
+                    self.assertLess(len(sql) - prev_len, 400,
+                                    "%s depth %d grew super-linearly: %d -> %d" % (agg_word, depth, prev_len, len(sql)))
+                prev_len = len(sql)
+                self.assertLess(len(sql), 4500, "%s depth %d SQL too large: %d" % (agg_word, depth, len(sql)))
+
+                loaded = cp.load_python(lang, "t_count_where", sc)
+                standalone, st_held = _load_standalone(lang, "t_count_where", sc)
+                for ds in (rows, mixed_rows):
+                    con = sqlite3.connect(":memory:")
+                    try:
+                        con.execute("CREATE TABLE cases (ord INTEGER, v ANY COLLATE RTRIM, h INTEGER) STRICT")
+                        for r in ds:
+                            con.execute("INSERT INTO cases VALUES (?, ?, ?)", (r["ord"], r["v"], r["h"]))
+                        got_sql = _run_sql_table(con, sql, cp.sql_kind(lang, "t_count_where", sc))
+                    finally:
+                        con.close()
+                    exp = _norm_table_val(dl.run(lang, "t_count_where", sc, {"rows": ds}))
+                    self.assertEqual(_norm_table_val(loaded(ds)), exp)
+                    self.assertEqual(_norm_table_val(standalone(ds), st_held), exp)
+                    self.assertEqual(got_sql, exp, "%s depth %d mismatch" % (agg_word, depth))
+
+    def test_aggregate_predicates_preserve_filtered_held_and_correlated_refs(self):
+        lang, sc = _build_test_lang()
+
+        def add_prog(name, takes, steps):
+            lang.programs[(name, sc)] = {
+                "program": name,
+                "scope": sc,
+                "takes": takes,
+                "gives": "answer",
+                "says": name + " of {1}",
+                "about": name,
+                "source": "C55",
+            }
+            lang.steps[(name, sc)] = [
+                {"program": name, "scope": sc, "step": str(i + 1), "name": sname, "word": word, "args": args}
+                for i, (sname, word, args) in enumerate(steps)
+            ]
+
+        add_prog("row_keep_flag", "r", [("answer", "field", 'r|"k"')])
+        add_prog("row_chained_mixed", "r", [
+            ("v", "field", 'r|"v"'),
+            ("h", "field", 'r|"h"'),
+            ("a1", "either", 'v|"yes"|""'),
+            ("a2", "not", "a1"),
+            ("a3", "not", "a2"),
+            ("a4", "held when", 'h|a3|"row held"'),
+            ("a5", "not", "a4"),
+            ("answer", "not", "a5"),
+        ])
+        add_prog("row_outer_scalar_pred", "r", [
+            ("v", "field", 'r|"v"'),
+            ("a1", "not", "v"),
+            ("a2", "not", "a1"),
+            ("answer", "both", "a2|gate"),
+        ])
+        add_prog("row_corr_inner", "r2", [
+            ("v2", "field", 'r2|"v"'),
+            ("eq", "is", "v2|outer_v"),
+            ("n1", "not", "eq"),
+            ("n2", "not", "n1"),
+            ("n3", "not", "n2"),
+            ("n4", "not", "n3"),
+            ("answer", "not", "n4"),
+        ])
+        add_prog("row_corr_count", "r1", [
+            ("outer_v", "field", 'r1|"v"'),
+            ("sub", "keep", "rows|row_keep_flag"),
+            ("c", "count where", "sub|row_corr_inner"),
+            ("a", "any where", "sub|row_corr_inner"),
+            ("e", "every where", "sub|row_corr_inner"),
+            ("ae", "either", "a|c|0"),
+            ("answer", "either", "e|ae|c"),
+        ])
+        for agg, pname in (("count where", "t_filt_count"), ("any where", "t_filt_any"), ("every where", "t_filt_every")):
+            add_prog(pname, "rows", [
+                ("kept", "keep", "rows|row_keep_flag"),
+                ("answer", agg, "kept|row_chained_mixed"),
+            ])
+        for agg, pname in (("count where", "t_held_count"), ("any where", "t_held_any"), ("every where", "t_held_every")):
+            add_prog(pname, "rows", [
+                ("flags", "each", "rows|row_keep_flag"),
+                ("f0", "first of", "flags"),
+                ("guarded", "held when", 'f0|rows|"batch held"'),
+                ("answer", agg, "guarded|row_chained_mixed"),
+            ])
+        for agg, pname in (("count where", "t_scalar_count"), ("any where", "t_scalar_any"), ("every where", "t_scalar_every")):
+            add_prog(pname, "rows", [
+                ("kept", "keep", "rows|row_keep_flag"),
+                ("gate", "count", "kept"),
+                ("c0", agg, "rows|row_outer_scalar_pred"),
+                ("answer", "either", "gate|c0|c0"),
+            ])
+        add_prog("t_corr_each", "rows", [
+            ("answer", "each", "rows|row_corr_count"),
+        ])
+
+        datasets = [
+            ("mixed", [
+                {"ord": 1, "k": 1, "v": "0", "h": 0},
+                {"ord": 2, "k": 1, "v": b"\x00", "h": 0},
+                {"ord": 3, "k": 1, "v": "", "h": 0},
+                {"ord": 4, "k": 1, "v": "abc", "h": 1},
+                {"ord": 5, "k": 0, "v": 0, "h": 0},
+            ]),
+            ("filtered_all_true", [
+                {"ord": 1, "k": 0, "v": "", "h": 0},
+                {"ord": 2, "k": 1, "v": "abc", "h": 0},
+                {"ord": 3, "k": 1, "v": b"1", "h": 0},
+            ]),
+            ("filtered_empty", [
+                {"ord": 1, "k": 0, "v": 0, "h": 0},
+                {"ord": 2, "k": 0, "v": "", "h": 1},
+            ]),
+        ]
+        progs = [
+            "t_filt_count", "t_filt_any", "t_filt_every",
+            "t_held_count", "t_held_any", "t_held_every",
+            "t_scalar_count", "t_scalar_any", "t_scalar_every",
+            "t_corr_each",
+        ]
+        for ds_name, rows in datasets:
+            con = sqlite3.connect(":memory:")
+            try:
+                con.execute("CREATE TABLE cases (ord INTEGER, k INTEGER, v ANY COLLATE RTRIM, h INTEGER) STRICT")
+                for r in rows:
+                    con.execute("INSERT INTO cases VALUES (?, ?, ?, ?)", (r["ord"], r["k"], r["v"], r["h"]))
+                for prog in progs:
+                    sql = cp.to_sql(lang, prog, sc, "cases", order_col="ord")
+                    self.assertLess(len(sql), 8000, "%s SQL unexpectedly large: %d" % (prog, len(sql)))
+                    got_sql = _run_sql_table(con, sql, cp.sql_kind(lang, prog, sc))
+                    if prog in ("t_held_count", "t_held_any", "t_held_every") and rows[0]["k"]:
+                        self.assertEqual(got_sql, ("HELD", "batch held"), "%s/%s held SQL" % (ds_name, prog))
+                        continue
+                    loaded = cp.load_python(lang, prog, sc)
+                    standalone, st_held = _load_standalone(lang, prog, sc)
+                    exp = _norm_table_val(dl.run(lang, prog, sc, {"rows": rows}))
+                    self.assertEqual(_norm_table_val(loaded(rows)), exp, "%s/%s loaded" % (ds_name, prog))
+                    self.assertEqual(_norm_table_val(standalone(rows), st_held), exp, "%s/%s standalone" % (ds_name, prog))
+                    self.assertEqual(got_sql, exp, "%s/%s SQL" % (ds_name, prog))
+            finally:
+                con.close()
+
+    def test_grouped_each_pile_aggregate_predicates_linear_and_exact(self):
+        # Verify group + each pile works with layered count where / any where / every where predicates.
+        lang, sc = _build_test_lang()
+
+        def add_prog(name, takes, steps):
+            lang.programs[(name, sc)] = {
+                "program": name,
+                "scope": sc,
+                "takes": takes,
+                "gives": "answer",
+                "says": name + " of {1}",
+                "about": name,
+                "source": "C55",
+            }
+            lang.steps[(name, sc)] = [
+                {"program": name, "scope": sc, "step": str(i + 1), "name": sname, "word": word, "args": args}
+                for i, (sname, word, args) in enumerate(steps)
+            ]
+
+        add_prog("row_grp", "r", [("answer", "field", 'r|"g"')])
+        add_prog("row_neg5", "r", [
+            ("v", "field", 'r|"v"'),
+            ("a1", "not", "v"),
+            ("a2", "not", "a1"),
+            ("a3", "not", "a2"),
+            ("a4", "not", "a3"),
+            ("answer", "not", "a4"),
+        ])
+        for agg, pile_p, grp_p in (
+            ("count where", "pile_c", "grp_c"),
+            ("any where", "pile_a", "grp_a"),
+            ("every where", "pile_e", "grp_e"),
+        ):
+            add_prog(pile_p, "pile", [("answer", agg, "pile|row_neg5")])
+            add_prog(grp_p, "rows", [
+                ("g", "group", "rows|row_grp"),
+                ("answer", "each pile", "g|" + pile_p),
+            ])
+
+        rows = [
+            {"ord": 1, "g": "A", "v": 1},
+            {"ord": 2, "g": "A", "v": ""},
+            {"ord": 3, "g": "B", "v": "0"},
+            {"ord": 4, "g": "B", "v": b"\x00"},
+            {"ord": 5, "g": "C", "v": 0},
+            {"ord": 6, "g": "C", "v": b""},
+        ]
+        con = sqlite3.connect(":memory:")
+        try:
+            con.execute("CREATE TABLE cases (ord INTEGER, g TEXT, v ANY COLLATE RTRIM) STRICT")
+            for r in rows:
+                con.execute("INSERT INTO cases VALUES (?, ?, ?)", (r["ord"], r["g"], r["v"]))
+            for prog in ("grp_c", "grp_a", "grp_e"):
+                sql = cp.to_sql(lang, prog, sc, "cases", order_col="ord")
+                self.assertLess(len(sql), 4500, "%s SQL too large: %d" % (prog, len(sql)))
+                got = {r[0]: r[2] for r in con.execute(sql).fetchall()}
+                exp_raw = dl.run(lang, prog, sc, {"rows": rows})
+                exp = {k: int(v) if isinstance(v, bool) else v for k, v in exp_raw.items()}
+                self.assertEqual(got, exp, "%s grouped SQL mismatch" % prog)
+        finally:
+            con.close()
+
 
 if __name__ == "__main__":
     unittest.main()

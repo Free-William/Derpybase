@@ -971,13 +971,9 @@ def _sql_col_expr(kind, col, c):
 
 
 def _sql_truthy(expr):
-    # Match Python bool(v) in SQLite: non-empty text (under BINARY so RTRIM whitespace and NUL stay truthy)
-    # and non-empty blobs are true, while NULL/0/0.0/''/b'' are false.
-    return (
-        "(CASE WHEN typeof(%s) = 'text' THEN ((+(%s)) COLLATE BINARY <> '') "
-        "WHEN typeof(%s) = 'blob' THEN (length(%s) > 0) "
-        "WHEN %s THEN 1 ELSE 0 END)"
-    ) % (expr, expr, expr, expr, expr)
+    # Match Python bool(v) in SQLite while referencing expr once: unary + strips column affinity so
+    # text/blob never coerce to 0, BINARY keeps whitespace/NUL text distinct from '', and NULL/0/0.0/''/b'' are false.
+    return "COALESCE((+(%s)) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0)" % expr
 
 
 def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers):
@@ -1742,8 +1738,9 @@ class _TableSQL:
             if not isinstance(rel, _TRel):
                 raise NoSQL("%s expects a table/list in %s" % (word, program))
             alias = rel.alias or self.next_alias()
+            layers = [] if self.depth == 0 else None
             prev_rl = self.row_layers
-            self.row_layers = None
+            self.row_layers = (layers, alias) if layers is not None else None
             self.depth += 1
             try:
                 pred = self._apply_prog_to_item(prog_name, self._item_for_rel(rel, alias), frames)
@@ -1752,20 +1749,22 @@ class _TableSQL:
                 self.row_layers = prev_rl
             if not isinstance(pred, _TScalar):
                 raise NoSQL("%s predicate %s must return a scalar" % (word, prog_name))
+            cur_cte, cur_where = self._emit_row_layers(rel, alias, layers) if layers else (rel.cte, rel.where)
+            cur_rel = _TRel(rel.kind, cur_cte, alias=rel.alias, where=cur_where, held=rel.held, reason=rel.reason, eager=rel.eager)
             ok_cond = self._truthy(pred)
             if word == "count where":
-                cond = self._rel_cond(rel, alias, ok_cond)
+                cond = self._rel_cond(cur_rel, alias, ok_cond)
                 sj = self._s_join(alias, cond) if self.depth > 0 else ""
-                q = "(SELECT COUNT(*) FROM %s AS %s%s WHERE %s)" % (_q(rel.cte), alias, sj, cond)
+                q = "(SELECT COUNT(*) FROM %s AS %s%s WHERE %s)" % (_q(cur_cte), alias, sj, cond)
             elif word == "any where":
-                cond = self._rel_cond(rel, alias, ok_cond)
+                cond = self._rel_cond(cur_rel, alias, ok_cond)
                 sj = self._s_join(alias, cond) if self.depth > 0 else ""
-                q = "(EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s))" % (_q(rel.cte), alias, sj, cond)
+                q = "(EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s))" % (_q(cur_cte), alias, sj, cond)
             else:
                 bad = "(NOT (%s))" % ok_cond
-                cond = self._rel_cond(rel, alias, bad)
+                cond = self._rel_cond(cur_rel, alias, bad)
                 sj = self._s_join(alias, cond) if self.depth > 0 else ""
-                q = "(NOT EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s))" % (_q(rel.cte), alias, sj, cond)
+                q = "(NOT EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s))" % (_q(cur_cte), alias, sj, cond)
             return self._wrap_rel_hold(rel, q, None, None, None, False)
 
         if word == "each":

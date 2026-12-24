@@ -1,0 +1,6 @@
+id,order,section,title,show_when,why
+HS01,10,summary,Review Pre-Pass Header,always,Prints base/head SHAs merge-tree status verdict and canonical receipt at the top of every review
+HS02,20,checks,Deterministic Checks,always,Compact pass/fail/skip table for every check in rows/checks.csv
+HS03,30,findings,Findings and Failures,on_findings,Lists every blocking failure warning and exact file:line hygiene or CSV finding
+HS04,40,scope,Changed Files and Routed Suites,always,Shows diff scope and which test/mutant suites were matched or auto-discovered
+HS05,50,ai_edge,AI-Edge Focus (Not Checked Deterministically),always,Hands off only the non-deterministic questions matched from rows/ai_edges.csv (T13/G10)

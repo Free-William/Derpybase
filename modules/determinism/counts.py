@@ -46,4 +46,4 @@ if __name__ == '__main__':
             writer.writerow(row)
     with CSV.open(encoding='utf8', newline='') as f:
         row, = csv.DictReader(f)
-    DOC.write_text(render(DOC.read_text(encoding='utf8'), row), encoding='utf8')
+    DOC.write_text(render(DOC.read_text(encoding='utf8'), row), encoding='utf8', newline='\n')

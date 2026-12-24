@@ -25,14 +25,16 @@ Each request kind is a list of step rows: what the step does, who can do it (`ca
 ```sh
 python modules/accounts/accounts.py                    # sign-ins and a what-if on the demo
 python -m unittest modules/accounts/test_accounts.py   # 38 tests, each with the known-bad case it must refuse
+python modules/accounts/mutate.py                      # 21 deliberate breaks, each must fail a test
+python modules/accounts/hud.py --out accounts-hud.html # the game-HUD screen (see HUD-README.md)
 ```
 
 The demo builds on the rights module's invented Heronwood world (eight people, one AI helper, 24 claims) and adds accounts for them, plus a robot member, m06, with an account of their own and a link to their claims.
 
 ## Open, said plainly
 
-- **Not attacked yet.** The tests are ours. A break-it round by a second model family is next.
+- **Not attacked by another family.** The tests and the 21 deliberate breaks are ours. A second family's break-it round was declined and is parked, not rerouted.
 - **No real identity provider in the loop.** `sign_in` trusts the (issuer, subject) the host hands it; checking the provider's token signature is the host's job and isn't built here.
-- **No screen.** `role_admin`, `what_if` and `rights_audit` return rows; Studio has no panel for them yet.
+- **A screen, read-only.** [The game-HUD screen](HUD-README.md) shows role admin, what-if and the audit in two looks; proposing a change from it needs a hosted backend.
 - **Retention is a demo.** The two rows in `retention.csv` are invented examples, not legal advice.
 - **"Who could see it"** lists who could see each record by the rules, not who actually opened it: reads write receipts with counts, not row ids.

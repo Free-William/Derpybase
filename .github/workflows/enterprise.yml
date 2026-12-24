@@ -24,6 +24,10 @@ jobs:
           python-version: "3.12"
       - name: Accounts
         run: python -m unittest modules/accounts/test_accounts.py
+      - name: Accounts deliberate breaks
+        run: python modules/accounts/mutate.py
+      - name: Accounts HUD
+        run: python -m unittest modules/accounts/test_hud.py
       - name: Proof ledger rules
         run: python -m unittest modules/enterprise/test_build.py
       - name: Enterprise page is current

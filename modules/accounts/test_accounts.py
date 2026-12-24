@@ -101,8 +101,11 @@ class Lifecycle(unittest.TestCase):
         self.assertIn("set_accounts", str(e.exception))
 
     def test_entity_no_approvers_row_covers_is_refused(self):
-        with self.assertRaises(k.Refusal):
+        rt._stage_admit(self.c, "sneak", [{"entity": "claim:c01", "attr": "claim.dx", "value": "none"}], NOW, "user:bob",
+                        rt.STRICT)
+        with self.assertRaises(k.Refusal) as e:
             ac.approve(self.c, "claim:c01", "user:sam", "x-1", NOW)
+        self.assertIn("no approvers row", str(e.exception))
 
 
 class RoleAdmin(unittest.TestCase):

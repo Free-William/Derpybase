@@ -1,0 +1,359 @@
+from_model,node,prompt
+chatgpt-family via codex exec gpt-6.2-astra,n01,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+rows of file(claimFiles; newClaimsFile)
+once(#1)
+field(claim; ""patient"")
+field(priorClaim; ""patient"")
+is(#3; #4)
+field(claim; ""admissionDate"")
+field(priorClaim; ""dischargeDate"")
+is before(#6; #7)
+not(#8)
+days from(#7; #6)
+count(#10)
+at least(31; #11)
+is(claim; priorClaim)
+not(#13)
+both(#5; #9)
+both(#15; #12)
+both(#16; #14)
+any where(#2; #17)
+keep(#2; #18)
+field(claim; ""hospital"")
+count by(#19; #20)"
+chatgpt-family via codex exec gpt-6.2-astra,n02,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+month of(today)
+day of month(#1; 5)
+is empty(fileArrivalDates)
+is before(#2; arrivalDate)
+not(#4)
+any where(fileArrivalDates; #5)
+not(#6)
+either(#7; lastMonthFile; currentMonthFile)
+with(dashboard; ""stale""; #7)"
+chatgpt-family via codex exec gpt-6.2-astra,n03,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+minus(reportTotal; financeTotal)
+minus(financeTotal; reportTotal)
+larger of(#1; #2)
+minus(0; financeTotal)
+larger of(financeTotal; #4)
+times(#3; 100)
+at least(#5; #6)
+not(#7)
+newest of(publishedVersions; publishedAt)"
+chatgpt-family via codex exec gpt-6.2-astra,n04,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(publish; ""id"")
+field(publish; ""approvedBy"")
+field(publish; ""approvedAt"")
+new row(""publish""; #1)
+with(#4; ""approvedBy""; #2)
+with(#5; ""approvedAt""; #3)
+each(publishes; #6)"
+chatgpt-family via codex exec gpt-6.2-astra,n05,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(hospital; ""discharges"")
+at least(#1; 50)
+keep(hospitals; #2)
+field(hospital; ""readmissionRate"")
+minus(0; #4)
+in order of(#3; #5)"
+chatgpt-family via codex exec gpt-6.2-astra,n06,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+week of(saturday)
+day before(#1)
+week of(#2)
+days from(#3; #2)
+field(visit; ""date"")
+is one of(#5; #4)
+keep(visits; #6)
+field(visit; ""site"")
+is(#8; site)
+keep(#7; #9)
+field(visit; ""family"")
+each(#10; #11)
+once(#12)
+count(#13)
+each(threeSites; #14)
+add up(#15)
+times(donatedBoxCount; #14)
+divided by(#17; #16)
+each(threeSites; #18)"
+chatgpt-family via codex exec gpt-6.2-astra,n07,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(candidate; ""open"")
+keep(sites; #1)
+look up(distances; site)
+look up(#3; candidate)
+in order of(#2; #4)
+first of(#5)
+field(site; ""closedForHoliday"")
+either(#7; #6; site)
+new row(""destination""; #8)
+field(site; ""share"")
+with(#9; ""share""; #10)
+each(sites; #11)
+group(#12; destination)
+add up each(#13; share)"
+chatgpt-family via codex exec gpt-6.2-astra,n08,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(site; ""lead"")
+field(site; ""number"")
+new row(""recipient""; #1)
+with(#3; ""number""; #2)
+each(sites; #4)"
+chatgpt-family via codex exec gpt-6.2-astra,n09,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+is empty(confirmationsWithinOneDay)"
+chatgpt-family via codex exec gpt-6.2-astra,n10,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+group(quizResults; student)
+newest of(pile; quizOrder)
+is(quiz; #2)
+not(#3)
+keep(pile; #4)
+newest of(#5; quizOrder)
+is(quiz; #6)
+not(#7)
+keep(#5; #8)
+newest of(#9; quizOrder)
+field(#2; ""score"")
+field(#6; ""score"")
+field(#10; ""score"")
+smaller of(#11; #12)
+smaller of(#14; #13)
+plus(#11; #12)
+plus(#16; #13)
+minus(#17; #15)
+divided by(#18; 2)
+each pile(#1; #19)"
+chatgpt-family via codex exec gpt-6.2-astra,n11,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+group(quizResults; student)
+field(quiz; ""taken"")
+keep(pile; #2)
+field(quiz; ""score"")
+each(#3; #4)
+average of(#5)
+each pile(#1; #6)"
+chatgpt-family via codex exec gpt-6.2-astra,n12,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(student; ""score"")
+at least(70; #1)
+not(#2)
+count where(students; #3)
+times(#4; 2)
+count(students)
+at least(#6; #5)
+either(#7; ""Half or fewer of the students scored above 70.""; """")"
+chatgpt-family via codex exec gpt-6.2-astra,n13,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+chatgpt-family via codex exec gpt-6.2-astra,n14,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+year of(today)
+minus(#1; 1)
+field(purchase; ""date"")
+year of(#3)
+is(#4; #2)
+is(#4; #1)
+keep(purchases; #5)
+keep(purchases; #6)
+field(purchase; ""customer"")
+each(#7; #9)
+each(#8; #9)
+once(#10)
+is one of(customer; #11)
+not(#13)
+keep(#12; #14)"
+chatgpt-family via codex exec gpt-6.2-astra,n15,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+count(them)
+minus(#1; 200)
+minus(200; #1)
+larger of(#2; #3)
+at least(tolerance; #4)"
+chatgpt-family via codex exec gpt-6.2-astra,n16,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(customer; ""totalSpent"")
+read cents(#1)
+at least(#2; 50001)
+field(customer; ""unsubscribed"")
+not(#4)
+both(#3; #5)
+keep(customers; #6)"
+chatgpt-family via codex exec gpt-6.2-astra,n17,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+count(recipients)
+divided by(#1; 2)
+try each(subjectLines; recipients; openCount)
+field(result; ""openCount"")
+in order of(#3; #4)
+last of(#5)
+field(#6; ""subjectLine"")"
+chatgpt-family via codex exec gpt-6.2-astra,n18,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+both(testsPassed; reviewPassed)"
+chatgpt-family via codex exec gpt-6.2-astra,n19,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+count(priorReturnsToCodex)
+at least(#1; 2)
+either(#2; ""Will""; ""Codex"")
+either(reviewFoundProblem; #3; """")"
+chatgpt-family via codex exec gpt-6.2-astra,n20,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+chatgpt-family via codex exec gpt-6.2-astra,n21,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+any where(postMergeChecks; failed)"
+chatgpt-family via codex exec gpt-6.2-astra,n22,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+unsure as(""open question""; ""Does the blind review catch style problems?"")"
+chatgpt-family via codex exec gpt-6.2-astra,n23,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+year of(today)
+minus(#1; 1)
+field(span; ""start"")
+field(span; ""end"")
+days from(#3; #4)
+field(member; ""enrollmentSpans"")
+each(#6; #5)
+put together(#7)
+year of(day)
+is(#9; #2)
+keep(#8; #10)
+month of(day)
+each(#11; #12)
+once(#13)
+count(#14)
+at least(#15; 11)
+count where(members; #16)"
+chatgpt-family via codex exec gpt-6.2-astra,n24,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(span; ""start"")
+field(span; ""end"")
+days from(#1; #2)
+each(memberSpans; #3)
+put together(#4)
+once(#5)
+first of(#6)
+last of(#6)
+days from(#7; #8)
+is before(enrolledDay; day)
+keep(#6; #10)
+last of(#11)
+is before(day; enrolledDay)
+keep(#6; #13)
+first of(#14)
+days from(#12; #15)
+count(#16)
+minus(#17; 2)
+at least(45; #18)
+is one of(day; #6)
+either(#20; #20; #19)
+keep(#9; #21)"
+chatgpt-family via codex exec gpt-6.2-astra,n25,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+look up(stateEnrollment; member)
+look up(ourEnrollment; member)
+is(#1; #2)
+either(#3; #2; #1)
+new row(""member""; member)
+with(#5; ""stateEnrollment""; #1)
+with(#6; ""ourEnrollment""; #2)
+with(#7; ""enrollmentUsed""; #4)
+each(members; #8)"
+chatgpt-family via codex exec gpt-6.2-astra,n26,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+newest of(previousRuns; runTime)
+field(#1; ""count"")
+minus(currentCount; #2)
+new row(""changeSinceLastRun""; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,n27,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+is(dangerRoll; dangerTarget)
+either(#1; ""weasel ambush""; ""no ambush"")"
+chatgpt-family via codex exec gpt-6.2-astra,n28,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(player; ""knockedOut"")
+not(#1)
+keep(turnOrder; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,n29,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+last of(rollHistory)"
+chatgpt-family via codex exec gpt-6.2-astra,n30,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+chatgpt-family via codex exec gpt-6.2-astra,n31,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+chatgpt-family via codex exec gpt-6.2-astra,n32,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(version; ""savedAt"")
+is before(#1; tempoChangeTime)
+keep(versions; #2)
+newest of(#3; savedAt)"
+chatgpt-family via codex exec gpt-6.2-astra,n33,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+new row(""action""; action)
+with(#1; ""owner""; owner)
+with(#2; ""dueDate""; dueDate)
+each(actionItems; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,n34,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(item; ""dueDate"")
+day before(#1)
+day before(#2)
+with(item; ""reminderDate""; #3)
+each(actionItems; #4)"
+chatgpt-family via codex exec gpt-6.2-astra,n35,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(item; ""dueDate"")
+is before(#1; today)
+field(item; ""completed"")
+not(#3)
+both(#2; #4)
+with(item; ""color""; ""red"")
+either(#5; #6; item)
+either(#5; 0; 1)
+with(#7; ""sortPriority""; #8)
+each(items; #9)
+in order of(#10; sortPriority)"

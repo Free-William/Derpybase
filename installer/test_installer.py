@@ -2574,6 +2574,17 @@ class StaysCurrent(unittest.TestCase):
             self.assertEqual(derpy.agents_setup(install=False, schedule_it=False), 0)
         self.assertEqual(derpy.load_config()["wake_apps"], ["claude"])
 
+    def test_i1_installer_readme_discloses_scheduled_job_and_auto_update(self):
+        """I1 (P37): installer/README.md must disclose Step 6's default 5-minute scheduled job and unpinned
+        automatic updates from master (plus opt-outs DERPY_NO_SCHEDULE and auto_update)."""
+        readme = (HERE / "README.md").read_text("utf-8")
+        self.assertNotIn("five visible steps", readme.lower())
+        self.assertIn("DERPY_NO_SCHEDULE", readme)
+        self.assertIn("auto_update", readme)
+        self.assertIn("link-tick", readme)
+        self.assertIn("six hours", readme.lower())
+        self.assertIn("master", readme)
+
     def test_the_sandbox_mounts_only_the_workspace_and_nothing_reaches_dockers_options(self):
         cmd = derpy.sandbox_cmd(["python:3.12-slim", "--privileged", "-v", "/:/host"], work=TMP / "work")
         i = cmd.index("python:3.12-slim")

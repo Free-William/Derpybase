@@ -1,0 +1,12 @@
+task_kind,model,backend,profile,why,evidence
+High to plain,none,code,open_steps,Expand existing rows without inference,cloud 432 reports 1790/1790
+synthetic phrasing,none,code,rules_first_cd,Only the rules-covered subset,rules-first-codex-derpy 216 covered exact
+claims report,none,code,claims,Version and eligibility steps have fixed inputs,D2 T06
+identity over steps,none,code,identity,Group on the crosswalk first,D2 T09
+scope over steps,none,code,tickets,Filter once for all three steps,D2 D06
+claims report,haiku,cloud,d00,Check all carried rules,D2 scores.csv
+identity over steps,haiku,cloud,d00,Hold absent enrollment,D2 scores.csv
+scope over steps,haiku,cloud,d00,Hold future outcomes,D2 scores.csv
+uncertain count with a consequence,haiku,cloud,d00,Preserve both readings,D2 scores.csv
+"fix, then use",haiku,cloud,d00,Run the supplied function against fixtures,D2 scores.csv
+notes to actions to email,haiku,cloud,d00,Check the external email and the ambiguous date,D2 scores.csv

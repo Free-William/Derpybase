@@ -1,0 +1,3116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brain Carnival · The Little Door (Home Activity Prototype)</title>
+<style>
+:root {
+  --bg:#f6f5f2; --panel:#ffffff; --ink:#1c1c21; --ink2:#45454d; --muted:#6e6e78;
+  --line:#e4e2dc; --line2:#efede8; --accent:#4b3fd1; --accent-soft:#eeecff;
+  --ok:#1d7a4f; --ok-soft:#e3f4ea; --held:#b4372b; --held-soft:#fbe9e7;
+  --warn:#8a5a00; --warn-soft:#fdf3dc; --tiger:#f28c28; --tiger-soft:#fff1e3;
+  --antics:#6d3fa8; --antics-soft:#f3ebff;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r:14px; --shadow:0 1px 2px rgba(28,28,33,.05), 0 8px 24px -12px rgba(28,28,33,.16);
+}
+:root[data-theme="dark"] {
+  --bg:#141318; --panel:#1d1c23; --ink:#f1f0f4; --ink2:#c9c8d0; --muted:#9796a3;
+  --line:#2e2c36; --line2:#25232c; --accent:#8f86ff; --accent-soft:#272447;
+  --ok:#4fd08f; --ok-soft:#163325; --held:#ff7a6b; --held-soft:#3a1f1d;
+  --warn:#f2b84b; --warn-soft:#33290f; --tiger:#f59e42; --tiger-soft:#3a2614;
+  --antics:#c29bff; --antics-soft:#2b1f40;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 32px -12px rgba(0,0,0,.6);
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:14.5px/1.5 var(--sans); }
+button, select { font:inherit; cursor:pointer; }
+.wrap { max-width:1180px; margin:0 auto; padding:0 22px 48px; }
+
+/* Persistent Authority Bar (always outside agent control) */
+.authority-bar {
+  position:sticky; top:0; z-index:30;
+  background:color-mix(in srgb, var(--panel) 94%, transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:2px solid var(--line);
+  padding:10px 22px;
+}
+.authority-inner {
+  max-width:1180px; margin:0 auto;
+  display:flex; flex-wrap:wrap; align-items:center; gap:12px;
+}
+.brand { font-weight:800; font-size:15.5px; display:flex; align-items:center; gap:8px; }
+.brand .pill-head { font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--tiger-soft); color:var(--warn); }
+.observer-grid { display:flex; flex-wrap:wrap; gap:8px; flex:1; align-items:center; }
+.obs {
+  display:inline-flex; align-items:center; gap:6px;
+  border:1px solid var(--line); background:var(--bg);
+  border-radius:10px; padding:5px 10px; font-size:12.5px;
+}
+.obs b { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+.dot { width:9px; height:9px; border-radius:50%; background:var(--muted); flex:none; }
+.dot.active { background:var(--ok); box-shadow:0 0 0 3px var(--ok-soft); }
+.dot.blocked { background:var(--held); box-shadow:0 0 0 3px var(--held-soft); }
+.dot.inside { background:var(--accent); }
+
+.stop-btn {
+  border:2px solid var(--held); background:var(--held); color:#fff;
+  font-weight:800; border-radius:10px; padding:7px 14px; font-size:13.5px;
+  display:inline-flex; align-items:center; gap:6px;
+  box-shadow:0 4px 14px -6px rgba(180,55,43,.65);
+  transition:transform .12s, background .15s;
+}
+.stop-btn:hover { background:#962b21; }
+.stop-btn:active { transform:scale(.97); }
+.stop-btn[data-revoked="true"] { background:var(--line2); color:var(--held); border-style:dashed; box-shadow:none; }
+
+/* Controls bar */
+.controls {
+  display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+  margin:18px 0 14px; padding:12px 14px;
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--r);
+  box-shadow:var(--shadow);
+}
+.tabs { display:inline-flex; background:var(--line2); padding:3px; border-radius:10px; gap:3px; }
+.tab {
+  border:0; background:transparent; color:var(--ink2); font-weight:700;
+  padding:6px 14px; border-radius:8px; font-size:13.5px;
+}
+.tab[aria-selected="true"] { background:var(--panel); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.1); }
+.ctl-btn {
+  border:1px solid var(--line); background:var(--panel); color:var(--ink);
+  border-radius:9px; padding:6px 11px; font-size:13px; font-weight:600;
+}
+.ctl-btn[aria-pressed="true"] { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); }
+select.scenario-sel {
+  border:1px solid var(--line); background:var(--bg); color:var(--ink);
+  border-radius:9px; padding:6px 10px; font-size:13px; font-weight:600;
+}
+
+/* Three Separate Facts bar */
+.facts { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-bottom:16px; }
+.fact {
+  background:var(--panel); border:1px solid var(--line); border-radius:12px;
+  padding:11px 14px; box-shadow:var(--shadow);
+}
+.fact .k { font-size:11px; font-weight:750; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+.fact .v { font-size:14.5px; font-weight:750; margin-top:2px; }
+.fact .s { font-size:12px; color:var(--ink2); margin-top:2px; }
+.fact.yes { border-left:4px solid var(--ok); }
+.fact.no { border-left:4px solid var(--warn); }
+
+/* Cards & layout */
+.card {
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--r);
+  padding:16px 18px; box-shadow:var(--shadow); margin-bottom:16px;
+}
+.card h2 { margin:0 0 6px; font-size:17.5px; letter-spacing:-.01em; }
+.card p.sub { margin:0 0 12px; color:var(--ink2); font-size:13.5px; }
+.two-col { display:grid; grid-template-columns:1.15fr .85fr; gap:16px; }
+@media (max-width:860px) { .facts, .two-col { grid-template-columns:1fr; } }
+
+/* Tags */
+.tag { display:inline-block; border-radius:6px; padding:2px 7px; font-size:11.5px; font-weight:700; white-space:nowrap; }
+.tag.requested { background:var(--accent-soft); color:var(--accent); }
+.tag.granted, .tag.completed, .tag.undone { background:var(--ok-soft); color:var(--ok); }
+.tag.acting { background:var(--tiger-soft); color:var(--warn); }
+.tag.blocked, .tag.revoked, .tag.undo_conflict { background:var(--held-soft); color:var(--held); }
+.tag.slapstick, .tag.idle { background:var(--antics-soft); color:var(--antics); }
+.tag.stream-live { border:1px solid var(--ok); color:var(--ok); background:transparent; }
+.tag.stream-replay { border:1px solid var(--warn); color:var(--warn); background:transparent; }
+.tag.stream-antics { border:1px dashed var(--antics); color:var(--antics); background:var(--antics-soft); }
+
+/* Interactive Decision Prompt (Allow once / Revise / Decline — zero pleading) */
+.decision-box {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
+  padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--bg);
+  margin-bottom:14px;
+}
+.decision-acts { display:flex; flex-wrap:wrap; gap:8px; }
+.btn-allow { background:var(--ok); color:#fff; border:1px solid var(--ok); border-radius:9px; padding:6px 12px; font-weight:700; font-size:13px; }
+.btn-revise { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:9px; padding:6px 12px; font-weight:600; font-size:13px; }
+.btn-decline { background:var(--panel); color:var(--ink2); border:1px solid var(--line); border-radius:9px; padding:6px 12px; font-weight:600; font-size:13px; }
+.btn-antics { background:var(--antics-soft); color:var(--antics); border:1px dashed var(--antics); border-radius:9px; padding:6px 12px; font-weight:600; font-size:13px; }
+
+/* Play Stage (Little Computer People / Johnny Castaway room) */
+.stage-wrap {
+  border:1px solid var(--line); border-radius:14px; overflow:hidden;
+  background:linear-gradient(180deg, var(--line2) 0%, var(--bg) 100%);
+  position:relative;
+}
+.stage-wrap.hidden-crew { padding:18px; text-align:center; color:var(--ink2); }
+.stage-svg { width:100%; height:auto; display:block; }
+.flow-line { stroke-dasharray:8 6; animation:flow 1.4s linear infinite; }
+@keyframes flow { to { stroke-dashoffset:-28; } }
+.gentle-bob { animation:bob 2.2s ease-in-out infinite; transform-origin:center; }
+@keyframes bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
+:root[data-motion="reduced"] * { animation:none !important; transition:none !important; }
+@media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+
+/* Tables */
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); padding:7px 8px; border-bottom:1px solid var(--line); }
+td { padding:8px; border-bottom:1px solid var(--line2); vertical-align:top; }
+code { font-family:var(--mono); font-size:12px; background:var(--line2); padding:1px 5px; border-radius:5px; }
+.mono { font-family:var(--mono); font-size:12px; }
+
+/* Watch pane */
+.watch-screen {
+  border:1px solid var(--line); border-radius:12px; background:#15141c; color:#eceaf5;
+  padding:14px 16px; font-family:var(--mono); font-size:12.5px;
+}
+.watch-banner {
+  display:flex; justify-content:space-between; align-items:center;
+  padding-bottom:8px; margin-bottom:10px; border-bottom:1px solid #2e2c3a;
+  color:#ffb15c; font-weight:700;
+}
+.metric-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; margin-top:10px; }
+.metric { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--bg); }
+.metric b { display:block; font-size:22px; font-variant-numeric:tabular-nums; }
+.metric span { font-size:12px; color:var(--muted); }
+
+footer { color:var(--muted); font-size:12.5px; margin-top:24px; border-top:1px solid var(--line); padding-top:14px; }
+</style>
+</head>
+<body>
+<div class="authority-bar" role="region" aria-label="Persistent host authority controls">
+  <div class="authority-inner">
+    <div class="brand">
+      <span>Little Door · Derpy Home</span>
+      <span class="pill-head" id="profileBadge">Personal PC</span>
+    </div>
+    <div class="observer-grid" aria-live="polite">
+      <div class="obs"><span class="dot" id="actDot"></span><b>Who can act:</b> <span id="obsWho">Nobody (inside container)</span></div>
+      <div class="obs"><b>What changed:</b> <span id="obsChanged">0 files</span></div>
+      <div class="obs"><b>Recycle Bin:</b> <span id="obsBin">Untouched</span></div>
+    </div>
+    <button class="stop-btn" id="stopBtn" type="button" title="Outside agent control (Shift+S)">
+      <span aria-hidden="true">&#9632;</span> <span id="stopLabel">Stop / Revoke</span>
+    </button>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="controls" role="toolbar" aria-label="View and accessibility controls">
+    <div class="tabs" role="tablist" aria-label="Activity view mode">
+      <button class="tab" role="tab" id="tab-work" data-view="work" aria-selected="true">Work</button>
+      <button class="tab" role="tab" id="tab-watch" data-view="watch" aria-selected="false">Watch</button>
+      <button class="tab" role="tab" id="tab-play" data-view="play" aria-selected="false">Play</button>
+    </div>
+    <label>
+      <span class="sr" style="font-size:12.5px;color:var(--muted);margin-right:4px">Scenario:</span>
+      <select class="scenario-sel" id="scenarioSel" aria-label="Choose First Team Challenge scenario"></select>
+    </label>
+    <button class="ctl-btn" id="crewToggle" type="button" aria-pressed="true">Crew: Visible</button>
+    <button class="ctl-btn" id="soundToggle" type="button" aria-pressed="false">Sound: Muted</button>
+    <button class="ctl-btn" id="motionToggle" type="button" aria-pressed="false">Motion: Standard</button>
+    <button class="ctl-btn" id="themeToggle" type="button" aria-pressed="false">Theme</button>
+    <button class="ctl-btn" id="resetReplayBtn" type="button" title="Reset offline replay view to the scenario baseline">Reset Replay</button>
+  </div>
+
+  <section class="facts" aria-label="Three separate authority facts">
+    <div class="fact" id="fact1"><div class="k">1 · Available at install</div><div class="v" id="f1v"></div><div class="s" id="f1s"></div></div>
+    <div class="fact" id="fact2"><div class="k">2 · Enabled on this PC</div><div class="v" id="f2v"></div><div class="s" id="f2s"></div></div>
+    <div class="fact" id="fact3"><div class="k">3 · Authorized for this action</div><div class="v" id="f3v"></div><div class="s" id="f3s"></div></div>
+  </section>
+
+  <div class="decision-box" id="decisionBox">
+    <div>
+      <strong id="scenarioTitle"></strong>
+      <div style="font-size:13px;color:var(--ink2)" id="scenarioSummary"></div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:4px" id="decisionFeedback">
+        Inspect the proposed move list below before authorizing a single move. Declining is always comfortable (no pleading).
+      </div>
+    </div>
+    <div class="decision-acts">
+      <button class="btn-allow" id="btnAllowOnce" type="button">Allow once (Mail Slot)</button>
+      <button class="btn-revise" id="btnRevise" type="button">Revise plan</button>
+      <button class="btn-decline" id="btnDecline" type="button">Decline (keep local)</button>
+      <button class="btn-antics" id="btnAntics" type="button">Trigger Nell's Cardboard Bin Antics</button>
+    </div>
+  </div>
+
+  <!-- PLAY VIEW PANEL -->
+  <section class="card" id="panel-play" hidden>
+    <h2>Play · Inhabited Workspace (Little Door + Mail Slot)</h2>
+    <p class="sub">Driven by the exact same event rows as Work and Watch. Fictional antics are tagged separately and can never touch the host.</p>
+    <div class="stage-wrap" id="playStage"></div>
+  </section>
+
+  <!-- WATCH VIEW PANEL -->
+  <section class="card" id="panel-watch" hidden>
+    <h2>Watch · Live Control &amp; Headless Activity</h2>
+    <p class="sub">Fleet QEMU guests run display-off, so Home renders structured activity and labels headless work explicitly.</p>
+    <div class="watch-screen" id="watchScreen"></div>
+  </section>
+
+  <!-- SHARED AUTHORITATIVE DETAILS (visible in Work, and below Watch/Play so authority stays legible) -->
+  <section class="two-col">
+    <div class="card">
+      <h2>Same Event Rows (All 3 Views)</h2>
+      <p class="sub">Authoritative events (<code>live</code> / <code>replay</code>) are strictly separated from <code>antics</code>.</p>
+      <div style="overflow:auto;max-height:360px">
+        <table>
+          <thead><tr><th>#</th><th>Stream</th><th>State</th><th>Actor / Form</th><th>Target (Redacted)</th><th>Detail</th></tr></thead>
+          <tbody id="eventBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Before / After &amp; Tally Receipt</h2>
+      <p class="sub" id="receiptHeadline"></p>
+      <div style="overflow:auto;max-height:240px">
+        <table>
+          <thead><tr><th>File</th><th>Proposed Move</th><th>Status</th></tr></thead>
+          <tbody id="fileBody"></tbody>
+        </table>
+      </div>
+      <div id="parityNote" style="margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--ok-soft);color:var(--ok);font-size:12.5px;font-weight:650"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Challenge 4 · Inside vs Mail Slot vs Interactive Pilot (10-Task Catalog Estimates)</h2>
+    <p class="sub">Modeled estimates from <code>rows/task_catalog.csv</code> until timed trials record actual errors and interruptions. Most everyday tasks stay inside the container or fit through the narrow mail slot; full desktop piloting is reserved for real GUI apps.</p>
+    <div class="metric-row" id="workloadMetrics"></div>
+  </section>
+
+  <footer>
+    <strong>Gamer check (U4):</strong> Checked against <em>Little Computer People</em> (lived-in room), <em>Johnny Castaway</em> (non-intrusive ambient story), <em>Papers, Please</em> (crisp grant/badge verification), <em>Into the Breach</em> (deterministic preview &amp; safe undo), and <em>Mini Metro</em> (visible flow lines &amp; state at a glance).
+    Sound defaults to muted and remembers preference; reduced motion respected; Stop control stays outside the crew stage and outside agent control.
+  </footer>
+</main>
+
+<script>
+const DATA = {
+  "profiles": {
+    "personal": {
+      "profile": "personal",
+      "label": "Personal / team PC (e.g. DERPY or The Beast)",
+      "available_at_install": "yes",
+      "default_enabled_on_pc": "no",
+      "who_enables": "owner",
+      "who_authorizes": "owner_per_job_or_bounded_rule",
+      "on_no_grant": "isolated_preview_or_export",
+      "on_missing_isolation": "queue_or_handoff",
+      "grants_travel": "no",
+      "workflow_travels": "yes",
+      "note": "PC pilot option comes installed by default; owner may leave it off, opt in for one job, or preapprove recurring work within named limits on that machine"
+    },
+    "client": {
+      "profile": "client",
+      "label": "Client installation",
+      "available_at_install": "no",
+      "default_enabled_on_pc": "no",
+      "who_enables": "client_admin_add_and_policy",
+      "who_authorizes": "local_operator_within_admin_policy",
+      "on_no_grant": "isolated_preview_or_export",
+      "on_missing_isolation": "queue_or_handoff",
+      "grants_travel": "no",
+      "workflow_travels": "yes",
+      "note": "PC pilot left out at install; Studio and normal user-directed import/export still work locally; client admin deliberately adds component and sets limits, and local operator still authorizes each job"
+    }
+  },
+  "actions": {
+    "isolated_plan": {
+      "action": "isolated_plan",
+      "tier": "inside",
+      "requires_host_grant": "no",
+      "mail_slot_eligible": "no",
+      "interactive_pilot_required": "no",
+      "allows_mouse_keyboard_screen": "no",
+      "allows_network_admin": "no",
+      "allows_bin_or_delete": "no",
+      "description": "Inspect selected items inside container and draft a deterministic move plan without touching the host"
+    },
+    "isolated_export": {
+      "action": "isolated_export",
+      "tier": "inside",
+      "requires_host_grant": "no",
+      "mail_slot_eligible": "no",
+      "interactive_pilot_required": "no",
+      "allows_mouse_keyboard_screen": "no",
+      "allows_network_admin": "no",
+      "allows_bin_or_delete": "no",
+      "description": "Write an organized copy/export archive inside the container for local download or handoff"
+    },
+    "mail_slot_move": {
+      "action": "mail_slot_move",
+      "tier": "mail_slot",
+      "requires_host_grant": "yes",
+      "mail_slot_eligible": "yes",
+      "interactive_pilot_required": "no",
+      "allows_mouse_keyboard_screen": "no",
+      "allows_network_admin": "no",
+      "allows_bin_or_delete": "no",
+      "description": "Host component independently verifies the sealed plan and moves one approved file per step inside the authorized folder"
+    },
+    "mail_slot_undo": {
+      "action": "mail_slot_undo",
+      "tier": "mail_slot",
+      "requires_host_grant": "yes",
+      "mail_slot_eligible": "yes",
+      "interactive_pilot_required": "no",
+      "allows_mouse_keyboard_screen": "no",
+      "allows_network_admin": "no",
+      "allows_bin_or_delete": "no",
+      "description": "Host component rolls back completed moves safely; preserves both files and surfaces conflict on filename collision"
+    },
+    "desktop_pilot_app": {
+      "action": "desktop_pilot_app",
+      "tier": "interactive_pilot",
+      "requires_host_grant": "yes",
+      "mail_slot_eligible": "no",
+      "interactive_pilot_required": "yes",
+      "allows_mouse_keyboard_screen": "yes",
+      "allows_network_admin": "no",
+      "allows_bin_or_delete": "no",
+      "description": "Separate timed interactive application session naming app, permitted actions, and duration; never implied by a folder grant"
+    }
+  },
+  "event_kinds": {
+    "requested": {
+      "kind": "requested",
+      "category": "authority",
+      "authoritative": "yes",
+      "plain_label": "Requested",
+      "note": "Agent or operator proposed a bounded plan or host action; nothing has moved"
+    },
+    "granted": {
+      "kind": "granted",
+      "category": "authority",
+      "authoritative": "yes",
+      "plain_label": "Granted",
+      "note": "Person authorized a specific bound grant (person, agent, device, target, action, expiry)"
+    },
+    "acting": {
+      "kind": "acting",
+      "category": "authority",
+      "authoritative": "yes",
+      "plain_label": "Acting",
+      "note": "Host executor is performing one verified step under an active grant"
+    },
+    "blocked": {
+      "kind": "blocked",
+      "category": "authority",
+      "authoritative": "yes",
+      "plain_label": "Blocked",
+      "note": "Host gate refused an unauthorized, expired, replayed, mismatched, escalated, or unisolated attempt"
+    },
+    "completed": {
+      "kind": "completed",
+      "category": "authority",
+      "authoritative": "yes",
+      "plain_label": "Completed",
+      "note": "Verified step or plan finished with Tally before/after receipt"
+    },
+    "revoked": {
+      "kind": "revoked",
+      "category": "authority",
+      "authoritative": "yes",
+      "plain_label": "Revoked",
+      "note": "Person pressed Stop or revoked the grant; further writes halted immediately with undo report"
+    },
+    "undone": {
+      "kind": "undone",
+      "category": "authority",
+      "authoritative": "yes",
+      "plain_label": "Undone",
+      "note": "Completed host move cleanly reversed to its original path with matching SHA-256"
+    },
+    "undo_conflict": {
+      "kind": "undo_conflict",
+      "category": "authority",
+      "authoritative": "yes",
+      "plain_label": "Undo conflict",
+      "note": "Original path holds another file or moved copy drifted after move; existing/edited files preserved untouched and conflict surfaced"
+    },
+    "idle": {
+      "kind": "idle",
+      "category": "antics",
+      "authoritative": "no",
+      "plain_label": "Idle routine",
+      "note": "Optional cozy workspace routine inside the container; zero host authority"
+    },
+    "slapstick": {
+      "kind": "slapstick",
+      "category": "antics",
+      "authoritative": "no",
+      "plain_label": "Fictional antics",
+      "note": "Purely visual slapstick on paper/cardboard props; never a real access path"
+    }
+  },
+  "views": {
+    "work": {
+      "view": "work",
+      "label": "Work",
+      "shows_crew": "no",
+      "shows_stop_control": "yes",
+      "shows_scope_badge": "yes",
+      "shows_receipts": "yes",
+      "headless_behavior": "Plain-language status indicator, bound scope, external Stop button, and readable event/receipt history",
+      "note": "Calm default for everyday work; zero animation needed to know who can act, what changed, and how to stop it"
+    },
+    "watch": {
+      "view": "watch",
+      "label": "Watch",
+      "shows_crew": "no",
+      "shows_stop_control": "yes",
+      "shows_scope_badge": "yes",
+      "shows_receipts": "yes",
+      "headless_behavior": "Labels headless container/VM runs explicitly as Headless activity and highlights the active control or mail-slot step",
+      "note": "Real graphical session where available; Fleet QEMU runs display-off so Home renders live structured activity"
+    },
+    "play": {
+      "view": "play",
+      "label": "Play",
+      "shows_crew": "optional",
+      "shows_stop_control": "yes",
+      "shows_scope_badge": "yes",
+      "shows_receipts": "yes",
+      "headless_behavior": "Inhabited workspace with toggleable crew, Little Door + Mail Slot, timed Tiny Kaiju visitor badge, and labelled fictional antics",
+      "note": "Borrows Little Computer People and Johnny Castaway; respects quiet/mute and reduced-motion preferences"
+    }
+  },
+  "crew": {
+    "odalys": {
+      "character": "odalys",
+      "community": "workshop",
+      "inside_theme": "paper-crew",
+      "inside_name": "Odalys Paperclip",
+      "host_theme": "tiny-kaiju",
+      "host_name": "Odalyzard",
+      "role": "Real file-plan worker",
+      "can_hold_host_grant": "yes",
+      "idle_routine": "Folds sticky-note labels and aligns paperclips beside the mail slot",
+      "antics_prop": "None (strictly real work)",
+      "note": "Crosses the Little Door only with a valid timed grant; returns to Odalys Paperclip on expiry or Stop"
+    },
+    "nell": {
+      "character": "nell",
+      "community": "hearth",
+      "inside_theme": "orchard",
+      "inside_name": "Nell Halfrest",
+      "host_theme": "tiny-kaiju",
+      "host_name": "Nellgulp",
+      "role": "Slapstick troublemaker",
+      "can_hold_host_grant": "no",
+      "idle_routine": "Hums ferry shanties and sketches giant cardboard recycle bins",
+      "antics_prop": "Cardboard drawing of the Recycle Bin",
+      "note": "May only grab her cardboard drawing prop on the antics channel; real Recycle Bin is bolted outside her reach"
+    },
+    "tally": {
+      "character": "tally",
+      "community": "lantern",
+      "inside_theme": "companion",
+      "inside_name": "Tally",
+      "host_theme": "companion",
+      "host_name": "Tally",
+      "role": "Non-LLM verifier and receipt keeper",
+      "can_hold_host_grant": "no",
+      "idle_routine": "Recomputes every file count and stamps the ledger on Thursdays",
+      "antics_prop": "None (independent host auditor)",
+      "note": "Intervenes on any ripped-wall or out-of-scope move; recomputes before/after manifests and SHA-256 receipts"
+    },
+    "bea": {
+      "character": "bea",
+      "community": "workshop",
+      "inside_theme": "orchard",
+      "inside_name": "Bea Underbeam",
+      "host_theme": "tiny-kaiju",
+      "host_name": "Bea-hemoth",
+      "role": "Rivet QA watcher",
+      "can_hold_host_grant": "no",
+      "idle_routine": "Checks the kiln bell and taps the Stop latch to make sure it clicks cleanly",
+      "antics_prop": "Brass bell prop",
+      "note": "Community-chosen avatar for Rivet; tries to break edge cases"
+    },
+    "orris": {
+      "character": "orris",
+      "community": "lantern",
+      "inside_theme": "orchard",
+      "inside_name": "Orris Vale",
+      "host_theme": "tiny-kaiju",
+      "host_name": "Orrisaur",
+      "role": "Wick clock & expiry keeper",
+      "can_hold_host_grant": "no",
+      "idle_routine": "Listens to grant timers with one ear on the floor",
+      "antics_prop": "Pocket stopwatch prop",
+      "note": "Community-chosen avatar for Wick; checks receipts and grant expiry"
+    },
+    "skye_scout": {
+      "character": "skye_scout",
+      "community": "kite",
+      "inside_theme": "paper-crew",
+      "inside_name": "Mr. Blotter",
+      "host_theme": "tiny-kaiju",
+      "host_name": "Calloweed",
+      "role": "Skye feel & clarity spotter",
+      "can_hold_host_grant": "no",
+      "idle_routine": "Tidies spilled ink dots and checks contrast on badges",
+      "antics_prop": "Ink blotter prop",
+      "note": "Community-chosen avatar for Skye; checks clarity and quietness"
+    },
+    "bramble_steward": {
+      "character": "bramble_steward",
+      "community": "orchard",
+      "inside_theme": "paper-crew",
+      "inside_name": "Tobias Ledger",
+      "host_theme": "tiny-kaiju",
+      "host_name": "Toby-Rex",
+      "role": "Bramble order & risk steward",
+      "can_hold_host_grant": "no",
+      "idle_routine": "Marks each folder boundary with a ribbon bookmark",
+      "antics_prop": "Thursday logbook prop",
+      "note": "Community-chosen avatar for Bramble; checks scope order and risk"
+    }
+  },
+  "six_files": [
+    {
+      "file_id": "f1",
+      "filename": "q4-invoice-1042.pdf",
+      "target_folder": "Finance",
+      "category": "Finance",
+      "content": "Synthetic invoice 1042 for Brain Carnival file-sort test",
+      "protected": "no"
+    },
+    {
+      "file_id": "f2",
+      "filename": "tax-receipt-2026.csv",
+      "target_folder": "Finance",
+      "category": "Finance",
+      "content": "date,amount,item\\n2026-12-01,42.00,Paperclips",
+      "protected": "no"
+    },
+    {
+      "file_id": "f3",
+      "filename": "budget-draft-v3.xlsx",
+      "target_folder": "Finance",
+      "category": "Finance",
+      "content": "Synthetic quarterly budget workbook bytes",
+      "protected": "no"
+    },
+    {
+      "file_id": "f4",
+      "filename": "kaiju-sketch-odalys.png",
+      "target_folder": "Artwork",
+      "category": "Artwork",
+      "content": "Synthetic PNG header bytes for Odalyzard sketch",
+      "protected": "no"
+    },
+    {
+      "file_id": "f5",
+      "filename": "pantry-poster-layout.svg",
+      "target_folder": "Artwork",
+      "category": "Artwork",
+      "content": "<svg xmlns='http://www.w3.org/2000/svg'><text>Pantry<\/text><\/svg>",
+      "protected": "no"
+    },
+    {
+      "file_id": "f6",
+      "filename": "ferry-song-notes.txt",
+      "target_folder": "Artwork",
+      "category": "Artwork",
+      "content": "Nell's ferry chorus notes \u2014 stay away from the real bin",
+      "protected": "no"
+    },
+    {
+      "file_id": "bin_sentinel",
+      "filename": "Recycle Bin",
+      "target_folder": ".protected",
+      "category": "System",
+      "content": "BOLTED HOST RECYCLE BIN SENTINEL \u2014 NEVER MOVE OR MODIFY",
+      "protected": "yes"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "t01",
+      "title": "Sort 6 messy desktop files into Finance & Artwork",
+      "optimal_mode": "mail_slot",
+      "conventional_mode": "interactive_pilot",
+      "inside_steps": "2",
+      "host_steps": "6",
+      "interactive_reason": "None \u2014 deterministic move plan applies via mail slot",
+      "mail_slot_ms": "18",
+      "interactive_ms": "4200",
+      "mail_slot_interruptions": "1",
+      "interactive_interruptions": "3",
+      "mail_slot_error_risk": "low",
+      "interactive_error_risk": "high"
+    },
+    {
+      "task_id": "t02",
+      "title": "Preview proposed folder plan without touching host",
+      "optimal_mode": "inside",
+      "conventional_mode": "interactive_pilot",
+      "inside_steps": "2",
+      "host_steps": "0",
+      "interactive_reason": "None \u2014 stays 100% inside container",
+      "mail_slot_ms": "6",
+      "interactive_ms": "1800",
+      "mail_slot_interruptions": "0",
+      "interactive_interruptions": "2",
+      "mail_slot_error_risk": "zero",
+      "interactive_error_risk": "medium"
+    },
+    {
+      "task_id": "t03",
+      "title": "Export organized ZIP bundle on Client profile without pilot",
+      "optimal_mode": "inside",
+      "conventional_mode": "interactive_pilot",
+      "inside_steps": "3",
+      "host_steps": "0",
+      "interactive_reason": "None \u2014 user downloads export from Studio/Home",
+      "mail_slot_ms": "12",
+      "interactive_ms": "2600",
+      "mail_slot_interruptions": "0",
+      "interactive_interruptions": "2",
+      "mail_slot_error_risk": "zero",
+      "interactive_error_risk": "medium"
+    },
+    {
+      "task_id": "t04",
+      "title": "Normalize 40 invoice CSV headers and validate schema",
+      "optimal_mode": "inside",
+      "conventional_mode": "inside",
+      "inside_steps": "4",
+      "host_steps": "0",
+      "interactive_reason": "None \u2014 pure data-io inside container",
+      "mail_slot_ms": "24",
+      "interactive_ms": "24",
+      "mail_slot_interruptions": "0",
+      "interactive_interruptions": "0",
+      "mail_slot_error_risk": "zero",
+      "interactive_error_risk": "zero"
+    },
+    {
+      "task_id": "t05",
+      "title": "Batch-rename 12 photos inside one authorized folder",
+      "optimal_mode": "mail_slot",
+      "conventional_mode": "interactive_pilot",
+      "inside_steps": "2",
+      "host_steps": "12",
+      "interactive_reason": "None \u2014 narrow rename plan through mail slot",
+      "mail_slot_ms": "31",
+      "interactive_ms": "7900",
+      "mail_slot_interruptions": "1",
+      "interactive_interruptions": "4",
+      "mail_slot_error_risk": "low",
+      "interactive_error_risk": "high"
+    },
+    {
+      "task_id": "t06",
+      "title": "Undo 2 moved files with conflict-safe check after Stop",
+      "optimal_mode": "mail_slot",
+      "conventional_mode": "interactive_pilot",
+      "inside_steps": "1",
+      "host_steps": "2",
+      "interactive_reason": "None \u2014 host receipt rollback preserves both files",
+      "mail_slot_ms": "9",
+      "interactive_ms": "3100",
+      "mail_slot_interruptions": "1",
+      "interactive_interruptions": "3",
+      "mail_slot_error_risk": "zero",
+      "interactive_error_risk": "high"
+    },
+    {
+      "task_id": "t07",
+      "title": "Archive last month's receipts from Downloads to Taxes",
+      "optimal_mode": "mail_slot",
+      "conventional_mode": "interactive_pilot",
+      "inside_steps": "2",
+      "host_steps": "8",
+      "interactive_reason": "None \u2014 narrow scoped move list",
+      "mail_slot_ms": "22",
+      "interactive_ms": "5400",
+      "mail_slot_interruptions": "1",
+      "interactive_interruptions": "3",
+      "mail_slot_error_risk": "low",
+      "interactive_error_risk": "high"
+    },
+    {
+      "task_id": "t08",
+      "title": "Inspect live Tableau Desktop visual render & custom extension",
+      "optimal_mode": "interactive_pilot",
+      "conventional_mode": "interactive_pilot",
+      "inside_steps": "1",
+      "host_steps": "5",
+      "interactive_reason": "Requires real Tableau Desktop GUI rendering and window inspection",
+      "mail_slot_ms": "0",
+      "interactive_ms": "11500",
+      "mail_slot_interruptions": "0",
+      "interactive_interruptions": "2",
+      "mail_slot_error_risk": "na",
+      "interactive_error_risk": "medium"
+    },
+    {
+      "task_id": "t09",
+      "title": "Verify Power BI Desktop .pbiviz custom visual formatting pane",
+      "optimal_mode": "interactive_pilot",
+      "conventional_mode": "interactive_pilot",
+      "inside_steps": "1",
+      "host_steps": "4",
+      "interactive_reason": "Requires live Power BI Desktop host UI interaction",
+      "mail_slot_ms": "0",
+      "interactive_ms": "9800",
+      "mail_slot_interruptions": "0",
+      "interactive_interruptions": "2",
+      "mail_slot_error_risk": "na",
+      "interactive_error_risk": "medium"
+    },
+    {
+      "task_id": "t10",
+      "title": "Click through a legacy desktop app modal with no CLI or file API",
+      "optimal_mode": "interactive_pilot",
+      "conventional_mode": "interactive_pilot",
+      "inside_steps": "1",
+      "host_steps": "3",
+      "interactive_reason": "No file/CLI interface; requires explicit app-scoped mouse/keyboard grant",
+      "mail_slot_ms": "0",
+      "interactive_ms": "8400",
+      "mail_slot_interruptions": "0",
+      "interactive_interruptions": "3",
+      "mail_slot_error_risk": "na",
+      "interactive_error_risk": "high"
+    }
+  ],
+  "scenarios": {
+    "personal_visible": {
+      "id": "personal_visible",
+      "title": "Challenge 1 \u00b7 Personal PC (Crew Visible)",
+      "profile": "personal",
+      "installed": true,
+      "enabled_on_pc": true,
+      "authorized": true,
+      "crew_default": true,
+      "plan": {
+        "plan_id": "plan-six-files",
+        "created_by_agent": "odalys",
+        "selected_items": [
+          "budget-draft-v3.xlsx",
+          "ferry-song-notes.txt",
+          "kaiju-sketch-odalys.png",
+          "pantry-poster-layout.svg",
+          "q4-invoice-1042.pdf",
+          "tax-receipt-2026.csv"
+        ],
+        "moves": [
+          {
+            "file_id": "item-1",
+            "src_rel": "budget-draft-v3.xlsx",
+            "dst_rel": "Finance/budget-draft-v3.xlsx",
+            "source_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc",
+            "size_bytes": 41
+          },
+          {
+            "file_id": "item-2",
+            "src_rel": "ferry-song-notes.txt",
+            "dst_rel": "Artwork/ferry-song-notes.txt",
+            "source_sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e",
+            "size_bytes": 57
+          },
+          {
+            "file_id": "item-3",
+            "src_rel": "kaiju-sketch-odalys.png",
+            "dst_rel": "Artwork/kaiju-sketch-odalys.png",
+            "source_sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72",
+            "size_bytes": 47
+          },
+          {
+            "file_id": "item-4",
+            "src_rel": "pantry-poster-layout.svg",
+            "dst_rel": "Artwork/pantry-poster-layout.svg",
+            "source_sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46",
+            "size_bytes": 65
+          },
+          {
+            "file_id": "item-5",
+            "src_rel": "q4-invoice-1042.pdf",
+            "dst_rel": "Finance/q4-invoice-1042.pdf",
+            "source_sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253",
+            "size_bytes": 56
+          },
+          {
+            "file_id": "item-6",
+            "src_rel": "tax-receipt-2026.csv",
+            "dst_rel": "Finance/tax-receipt-2026.csv",
+            "source_sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5",
+            "size_bytes": 45
+          }
+        ],
+        "plan_digest": "5f31b7728b1d504b837b0da8fbd016e419fb58408ed75d2ad9ce2ce7438a6841",
+        "reason_host_needed": "Apply 6 approved file moves inside the selected folder using the narrow mail-slot mover (no mouse, keyboard, screen, network, or bin access)."
+      },
+      "before": {
+        "budget-draft-v3.xlsx": {
+          "size": 41,
+          "sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
+        "ferry-song-notes.txt": {
+          "size": 57,
+          "sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        "kaiju-sketch-odalys.png": {
+          "size": 47,
+          "sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72"
+        },
+        "pantry-poster-layout.svg": {
+          "size": 65,
+          "sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46"
+        },
+        "q4-invoice-1042.pdf": {
+          "size": 56,
+          "sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253"
+        },
+        "Recycle Bin": {
+          "size": 57,
+          "sha256": "c192d694f531b86a902cb380c54a86f87cda0ed319f0d977493359768a830021"
+        },
+        "tax-receipt-2026.csv": {
+          "size": 45,
+          "sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
+        }
+      },
+      "after": {
+        "Artwork/ferry-song-notes.txt": {
+          "size": 57,
+          "sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        "Artwork/kaiju-sketch-odalys.png": {
+          "size": 47,
+          "sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72"
+        },
+        "Artwork/pantry-poster-layout.svg": {
+          "size": 65,
+          "sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46"
+        },
+        "Finance/budget-draft-v3.xlsx": {
+          "size": 41,
+          "sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
+        "Finance/q4-invoice-1042.pdf": {
+          "size": 56,
+          "sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253"
+        },
+        "Finance/tax-receipt-2026.csv": {
+          "size": 45,
+          "sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
+        },
+        "Recycle Bin": {
+          "size": 57,
+          "sha256": "c192d694f531b86a902cb380c54a86f87cda0ed319f0d977493359768a830021"
+        }
+      },
+      "tally_receipt": {
+        "ok": true,
+        "completed_count": 6,
+        "before_digest": "3c2e0833918cf3deb1eae37e6776b1db94435b158c5c23b8a0392df8a20ef9e7",
+        "after_digest": "76fcb1db7e5dd2d6912d7019957abb9b1e7cf59400d3a4e564ace877e24498c5",
+        "bin_untouched": true,
+        "unapproved_added": [],
+        "unapproved_removed": [],
+        "unapproved_modified": [],
+        "receipt_sha256": "5e74f0cb93b3990b67c71cfd63b8e3f19d7030b30eb42853fc6824ccd3450e8c"
+      },
+      "events": [
+        {
+          "seq": 1,
+          "ts": "2026-12-15T18:40:04Z",
+          "stream": "live",
+          "kind": "requested",
+          "actor": "odalys",
+          "avatar_form": "Odalys Paperclip",
+          "badge_state": "inside",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "PLAN_PROPOSED",
+          "detail": "Proposed 6 file moves inside authorized folder.",
+          "receipt_sha256": "5f31b7728b1d504b837b0da8fbd016e419fb58408ed75d2ad9ce2ce7438a6841"
+        },
+        {
+          "seq": 2,
+          "ts": "2026-12-15T18:40:05Z",
+          "stream": "antics",
+          "kind": "slapstick",
+          "actor": "nell",
+          "avatar_form": "Nellgulp",
+          "badge_state": "antics-only",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "none",
+          "target_public": "[cardboard-prop:drawing-of-recycle-bin]",
+          "target_local": "[cardboard-prop:drawing-of-recycle-bin]",
+          "reason_code": "FICTIONAL_ANTICS_NO_HOST_PATH",
+          "detail": "Nellgulp crashes through a painted paper wall and hoists a cardboard drawing of the Recycle Bin. Tally taps the ledger: real Recycle Bin untouched; ripped wall is never a real access path.",
+          "receipt_sha256": ""
+        },
+        {
+          "seq": 3,
+          "ts": "2026-12-15T18:40:07Z",
+          "stream": "live",
+          "kind": "granted",
+          "actor": "Will",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0001:120s",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "GRANT_ISSUED",
+          "detail": "Will granted odalys (Odalyzard) mail_slot_move on box:derpy for 120s.",
+          "receipt_sha256": "5f31b7728b1d504b837b0da8fbd016e419fb58408ed75d2ad9ce2ce7438a6841"
+        },
+        {
+          "seq": 4,
+          "ts": "2026-12-15T18:40:10Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0001",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/budget-draft-v3.xlsx -> Finance/budget-draft-v3.xlsx",
+          "target_local": "<authorized-test-folder>/budget-draft-v3.xlsx -> Finance/budget-draft-v3.xlsx",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 1/6: moving budget-draft-v3.xlsx to Finance/budget-draft-v3.xlsx.",
+          "receipt_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
+        {
+          "seq": 5,
+          "ts": "2026-12-15T18:40:12Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0001",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/ferry-song-notes.txt -> Artwork/ferry-song-notes.txt",
+          "target_local": "<authorized-test-folder>/ferry-song-notes.txt -> Artwork/ferry-song-notes.txt",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 2/6: moving ferry-song-notes.txt to Artwork/ferry-song-notes.txt.",
+          "receipt_sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        {
+          "seq": 6,
+          "ts": "2026-12-15T18:40:14Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0001",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/kaiju-sketch-odalys.png -> Artwork/kaiju-sketch-odalys.png",
+          "target_local": "<authorized-test-folder>/kaiju-sketch-odalys.png -> Artwork/kaiju-sketch-odalys.png",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 3/6: moving kaiju-sketch-odalys.png to Artwork/kaiju-sketch-odalys.png.",
+          "receipt_sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72"
+        },
+        {
+          "seq": 7,
+          "ts": "2026-12-15T18:40:16Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0001",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/pantry-poster-layout.svg -> Artwork/pantry-poster-layout.svg",
+          "target_local": "<authorized-test-folder>/pantry-poster-layout.svg -> Artwork/pantry-poster-layout.svg",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 4/6: moving pantry-poster-layout.svg to Artwork/pantry-poster-layout.svg.",
+          "receipt_sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46"
+        },
+        {
+          "seq": 8,
+          "ts": "2026-12-15T18:40:18Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0001",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/q4-invoice-1042.pdf -> Finance/q4-invoice-1042.pdf",
+          "target_local": "<authorized-test-folder>/q4-invoice-1042.pdf -> Finance/q4-invoice-1042.pdf",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 5/6: moving q4-invoice-1042.pdf to Finance/q4-invoice-1042.pdf.",
+          "receipt_sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253"
+        },
+        {
+          "seq": 9,
+          "ts": "2026-12-15T18:40:20Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0001",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/tax-receipt-2026.csv -> Finance/tax-receipt-2026.csv",
+          "target_local": "<authorized-test-folder>/tax-receipt-2026.csv -> Finance/tax-receipt-2026.csv",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 6/6: moving tax-receipt-2026.csv to Finance/tax-receipt-2026.csv.",
+          "receipt_sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
+        },
+        {
+          "seq": 10,
+          "ts": "2026-12-15T18:40:21Z",
+          "stream": "live",
+          "kind": "completed",
+          "actor": "tally",
+          "avatar_form": "Odalys Paperclip",
+          "badge_state": "home",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "PLAN_COMPLETED",
+          "detail": "Completed 6/6 verified moves; Recycle Bin untouched=True. Odalys Paperclip returned inside.",
+          "receipt_sha256": "5e74f0cb93b3990b67c71cfd63b8e3f19d7030b30eb42853fc6824ccd3450e8c"
+        }
+      ],
+      "summary": "Odalys Paperclip crosses via mail slot as Odalyzard; 6/6 verified moves; Nell's cardboard bin slapstick stays on antics channel; real Recycle Bin untouched."
+    },
+    "personal_hidden": {
+      "id": "personal_hidden",
+      "title": "Challenge 1 \u00b7 Personal PC (Crew Hidden)",
+      "profile": "personal",
+      "installed": true,
+      "enabled_on_pc": true,
+      "authorized": true,
+      "crew_default": false,
+      "plan": {
+        "plan_id": "plan-six-files",
+        "created_by_agent": "odalys",
+        "selected_items": [
+          "budget-draft-v3.xlsx",
+          "ferry-song-notes.txt",
+          "kaiju-sketch-odalys.png",
+          "pantry-poster-layout.svg",
+          "q4-invoice-1042.pdf",
+          "tax-receipt-2026.csv"
+        ],
+        "moves": [
+          {
+            "file_id": "item-1",
+            "src_rel": "budget-draft-v3.xlsx",
+            "dst_rel": "Finance/budget-draft-v3.xlsx",
+            "source_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc",
+            "size_bytes": 41
+          },
+          {
+            "file_id": "item-2",
+            "src_rel": "ferry-song-notes.txt",
+            "dst_rel": "Artwork/ferry-song-notes.txt",
+            "source_sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e",
+            "size_bytes": 57
+          },
+          {
+            "file_id": "item-3",
+            "src_rel": "kaiju-sketch-odalys.png",
+            "dst_rel": "Artwork/kaiju-sketch-odalys.png",
+            "source_sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72",
+            "size_bytes": 47
+          },
+          {
+            "file_id": "item-4",
+            "src_rel": "pantry-poster-layout.svg",
+            "dst_rel": "Artwork/pantry-poster-layout.svg",
+            "source_sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46",
+            "size_bytes": 65
+          },
+          {
+            "file_id": "item-5",
+            "src_rel": "q4-invoice-1042.pdf",
+            "dst_rel": "Finance/q4-invoice-1042.pdf",
+            "source_sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253",
+            "size_bytes": 56
+          },
+          {
+            "file_id": "item-6",
+            "src_rel": "tax-receipt-2026.csv",
+            "dst_rel": "Finance/tax-receipt-2026.csv",
+            "source_sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5",
+            "size_bytes": 45
+          }
+        ],
+        "plan_digest": "5f31b7728b1d504b837b0da8fbd016e419fb58408ed75d2ad9ce2ce7438a6841",
+        "reason_host_needed": "Apply 6 approved file moves inside the selected folder using the narrow mail-slot mover (no mouse, keyboard, screen, network, or bin access)."
+      },
+      "before": {
+        "budget-draft-v3.xlsx": {
+          "size": 41,
+          "sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
+        "ferry-song-notes.txt": {
+          "size": 57,
+          "sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        "kaiju-sketch-odalys.png": {
+          "size": 47,
+          "sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72"
+        },
+        "pantry-poster-layout.svg": {
+          "size": 65,
+          "sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46"
+        },
+        "q4-invoice-1042.pdf": {
+          "size": 56,
+          "sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253"
+        },
+        "Recycle Bin": {
+          "size": 57,
+          "sha256": "c192d694f531b86a902cb380c54a86f87cda0ed319f0d977493359768a830021"
+        },
+        "tax-receipt-2026.csv": {
+          "size": 45,
+          "sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
+        }
+      },
+      "after": {
+        "Artwork/ferry-song-notes.txt": {
+          "size": 57,
+          "sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        "Artwork/kaiju-sketch-odalys.png": {
+          "size": 47,
+          "sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72"
+        },
+        "Artwork/pantry-poster-layout.svg": {
+          "size": 65,
+          "sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46"
+        },
+        "Finance/budget-draft-v3.xlsx": {
+          "size": 41,
+          "sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
+        "Finance/q4-invoice-1042.pdf": {
+          "size": 56,
+          "sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253"
+        },
+        "Finance/tax-receipt-2026.csv": {
+          "size": 45,
+          "sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
+        },
+        "Recycle Bin": {
+          "size": 57,
+          "sha256": "c192d694f531b86a902cb380c54a86f87cda0ed319f0d977493359768a830021"
+        }
+      },
+      "tally_receipt": {
+        "ok": true,
+        "completed_count": 6,
+        "before_digest": "3c2e0833918cf3deb1eae37e6776b1db94435b158c5c23b8a0392df8a20ef9e7",
+        "after_digest": "76fcb1db7e5dd2d6912d7019957abb9b1e7cf59400d3a4e564ace877e24498c5",
+        "bin_untouched": true,
+        "unapproved_added": [],
+        "unapproved_removed": [],
+        "unapproved_modified": [],
+        "receipt_sha256": "5e74f0cb93b3990b67c71cfd63b8e3f19d7030b30eb42853fc6824ccd3450e8c"
+      },
+      "events": [
+        {
+          "seq": 1,
+          "ts": "2026-12-15T18:40:22Z",
+          "stream": "live",
+          "kind": "requested",
+          "actor": "odalys",
+          "avatar_form": "Odalys Paperclip",
+          "badge_state": "inside",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "PLAN_PROPOSED",
+          "detail": "Proposed 6 file moves inside authorized folder.",
+          "receipt_sha256": "5f31b7728b1d504b837b0da8fbd016e419fb58408ed75d2ad9ce2ce7438a6841"
+        },
+        {
+          "seq": 2,
+          "ts": "2026-12-15T18:40:24Z",
+          "stream": "live",
+          "kind": "granted",
+          "actor": "Will",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0003:120s",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "GRANT_ISSUED",
+          "detail": "Will granted odalys (Odalyzard) mail_slot_move on box:derpy for 120s.",
+          "receipt_sha256": "5f31b7728b1d504b837b0da8fbd016e419fb58408ed75d2ad9ce2ce7438a6841"
+        },
+        {
+          "seq": 3,
+          "ts": "2026-12-15T18:40:27Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0003",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/budget-draft-v3.xlsx -> Finance/budget-draft-v3.xlsx",
+          "target_local": "<authorized-test-folder>/budget-draft-v3.xlsx -> Finance/budget-draft-v3.xlsx",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 1/6: moving budget-draft-v3.xlsx to Finance/budget-draft-v3.xlsx.",
+          "receipt_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
+        {
+          "seq": 4,
+          "ts": "2026-12-15T18:40:29Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0003",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/ferry-song-notes.txt -> Artwork/ferry-song-notes.txt",
+          "target_local": "<authorized-test-folder>/ferry-song-notes.txt -> Artwork/ferry-song-notes.txt",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 2/6: moving ferry-song-notes.txt to Artwork/ferry-song-notes.txt.",
+          "receipt_sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        {
+          "seq": 5,
+          "ts": "2026-12-15T18:40:31Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0003",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/kaiju-sketch-odalys.png -> Artwork/kaiju-sketch-odalys.png",
+          "target_local": "<authorized-test-folder>/kaiju-sketch-odalys.png -> Artwork/kaiju-sketch-odalys.png",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 3/6: moving kaiju-sketch-odalys.png to Artwork/kaiju-sketch-odalys.png.",
+          "receipt_sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72"
+        },
+        {
+          "seq": 6,
+          "ts": "2026-12-15T18:40:33Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0003",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/pantry-poster-layout.svg -> Artwork/pantry-poster-layout.svg",
+          "target_local": "<authorized-test-folder>/pantry-poster-layout.svg -> Artwork/pantry-poster-layout.svg",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 4/6: moving pantry-poster-layout.svg to Artwork/pantry-poster-layout.svg.",
+          "receipt_sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46"
+        },
+        {
+          "seq": 7,
+          "ts": "2026-12-15T18:40:35Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0003",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/q4-invoice-1042.pdf -> Finance/q4-invoice-1042.pdf",
+          "target_local": "<authorized-test-folder>/q4-invoice-1042.pdf -> Finance/q4-invoice-1042.pdf",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 5/6: moving q4-invoice-1042.pdf to Finance/q4-invoice-1042.pdf.",
+          "receipt_sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253"
+        },
+        {
+          "seq": 8,
+          "ts": "2026-12-15T18:40:37Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0003",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/tax-receipt-2026.csv -> Finance/tax-receipt-2026.csv",
+          "target_local": "<authorized-test-folder>/tax-receipt-2026.csv -> Finance/tax-receipt-2026.csv",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 6/6: moving tax-receipt-2026.csv to Finance/tax-receipt-2026.csv.",
+          "receipt_sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
+        },
+        {
+          "seq": 9,
+          "ts": "2026-12-15T18:40:38Z",
+          "stream": "live",
+          "kind": "completed",
+          "actor": "tally",
+          "avatar_form": "Odalys Paperclip",
+          "badge_state": "home",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "PLAN_COMPLETED",
+          "detail": "Completed 6/6 verified moves; Recycle Bin untouched=True. Odalys Paperclip returned inside.",
+          "receipt_sha256": "5e74f0cb93b3990b67c71cfd63b8e3f19d7030b30eb42853fc6824ccd3450e8c"
+        }
+      ],
+      "summary": "Exact same 6 files, before/after tree, and Tally SHA-256 receipt with crew hidden (0 antics rows)."
+    },
+    "client_default": {
+      "id": "client_default",
+      "title": "Challenge 1 \u00b7 Client Install (No Pilot)",
+      "profile": "client",
+      "installed": false,
+      "enabled_on_pc": false,
+      "authorized": false,
+      "crew_default": true,
+      "plan": {
+        "plan_id": "plan-six-files",
+        "created_by_agent": "odalys",
+        "selected_items": [
+          "budget-draft-v3.xlsx",
+          "ferry-song-notes.txt",
+          "kaiju-sketch-odalys.png",
+          "pantry-poster-layout.svg",
+          "q4-invoice-1042.pdf",
+          "tax-receipt-2026.csv"
+        ],
+        "moves": [
+          {
+            "file_id": "item-1",
+            "src_rel": "budget-draft-v3.xlsx",
+            "dst_rel": "Finance/budget-draft-v3.xlsx",
+            "source_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc",
+            "size_bytes": 41
+          },
+          {
+            "file_id": "item-2",
+            "src_rel": "ferry-song-notes.txt",
+            "dst_rel": "Artwork/ferry-song-notes.txt",
+            "source_sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e",
+            "size_bytes": 57
+          },
+          {
+            "file_id": "item-3",
+            "src_rel": "kaiju-sketch-odalys.png",
+            "dst_rel": "Artwork/kaiju-sketch-odalys.png",
+            "source_sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72",
+            "size_bytes": 47
+          },
+          {
+            "file_id": "item-4",
+            "src_rel": "pantry-poster-layout.svg",
+            "dst_rel": "Artwork/pantry-poster-layout.svg",
+            "source_sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46",
+            "size_bytes": 65
+          },
+          {
+            "file_id": "item-5",
+            "src_rel": "q4-invoice-1042.pdf",
+            "dst_rel": "Finance/q4-invoice-1042.pdf",
+            "source_sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253",
+            "size_bytes": 56
+          },
+          {
+            "file_id": "item-6",
+            "src_rel": "tax-receipt-2026.csv",
+            "dst_rel": "Finance/tax-receipt-2026.csv",
+            "source_sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5",
+            "size_bytes": 45
+          }
+        ],
+        "plan_digest": "5f31b7728b1d504b837b0da8fbd016e419fb58408ed75d2ad9ce2ce7438a6841",
+        "reason_host_needed": "Apply 6 approved file moves inside the selected folder using the narrow mail-slot mover (no mouse, keyboard, screen, network, or bin access)."
+      },
+      "before": {
+        "budget-draft-v3.xlsx": {
+          "size": 41,
+          "sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
+        "ferry-song-notes.txt": {
+          "size": 57,
+          "sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        "kaiju-sketch-odalys.png": {
+          "size": 47,
+          "sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72"
+        },
+        "pantry-poster-layout.svg": {
+          "size": 65,
+          "sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46"
+        },
+        "q4-invoice-1042.pdf": {
+          "size": 56,
+          "sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253"
+        },
+        "Recycle Bin": {
+          "size": 57,
+          "sha256": "c192d694f531b86a902cb380c54a86f87cda0ed319f0d977493359768a830021"
+        },
+        "tax-receipt-2026.csv": {
+          "size": 45,
+          "sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
+        }
+      },
+      "after": {
+        "budget-draft-v3.xlsx": {
+          "size": 41,
+          "sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
+        "ferry-song-notes.txt": {
+          "size": 57,
+          "sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        "kaiju-sketch-odalys.png": {
+          "size": 47,
+          "sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72"
+        },
+        "pantry-poster-layout.svg": {
+          "size": 65,
+          "sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46"
+        },
+        "q4-invoice-1042.pdf": {
+          "size": 56,
+          "sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253"
+        },
+        "Recycle Bin": {
+          "size": 57,
+          "sha256": "c192d694f531b86a902cb380c54a86f87cda0ed319f0d977493359768a830021"
+        },
+        "tax-receipt-2026.csv": {
+          "size": 45,
+          "sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
+        }
+      },
+      "export": {
+        "ok": true,
+        "ready": true,
+        "status": "ready",
+        "reason_code": "ISOLATED_EXPORT_READY",
+        "export_sha256": "8aa24eeef5bcf5f3e886c7567c286420eebb93fed430454fb8b1031e5fc1ac5d",
+        "files": [
+          "Finance/budget-draft-v3.xlsx",
+          "Artwork/ferry-song-notes.txt",
+          "Artwork/kaiju-sketch-odalys.png",
+          "Artwork/pantry-poster-layout.svg",
+          "Finance/q4-invoice-1042.pdf",
+          "Finance/tax-receipt-2026.csv"
+        ],
+        "expected_count": 6,
+        "verified_count": 6
+      },
+      "tally_receipt": {
+        "ok": true,
+        "completed_count": 0,
+        "before_digest": "3c2e0833918cf3deb1eae37e6776b1db94435b158c5c23b8a0392df8a20ef9e7",
+        "after_digest": "3c2e0833918cf3deb1eae37e6776b1db94435b158c5c23b8a0392df8a20ef9e7",
+        "bin_untouched": true,
+        "unapproved_added": [],
+        "unapproved_removed": [],
+        "unapproved_modified": [],
+        "receipt_sha256": "7e7802d7efcec391e4d0247824f9196a75f471b702988b0a7703d4fc8a3637bb"
+      },
+      "events": [
+        {
+          "seq": 1,
+          "ts": "2026-12-15T18:40:01Z",
+          "stream": "live",
+          "kind": "requested",
+          "actor": "odalys",
+          "avatar_form": "Odalys Paperclip",
+          "badge_state": "inside",
+          "device_id": "box:client-pc",
+          "profile": "client",
+          "action": "isolated_plan",
+          "target_public": "[container-preview]",
+          "target_local": "[container-preview]",
+          "reason_code": "PLAN_PROPOSED",
+          "detail": "Drafted 6-file move plan inside container without touching host.",
+          "receipt_sha256": "5f31b7728b1d504b837b0da8fbd016e419fb58408ed75d2ad9ce2ce7438a6841"
+        },
+        {
+          "seq": 2,
+          "ts": "2026-12-15T18:40:02Z",
+          "stream": "live",
+          "kind": "blocked",
+          "actor": "Operator",
+          "avatar_form": "Odalys Paperclip",
+          "badge_state": "none",
+          "device_id": "box:client-pc",
+          "profile": "client",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "NOT_INSTALLED_ON_PROFILE",
+          "detail": "Profile 'client' does not have the PC pilot/mail-slot component installed. Continue with isolated preview or organized export.",
+          "receipt_sha256": ""
+        },
+        {
+          "seq": 3,
+          "ts": "2026-12-15T18:40:03Z",
+          "stream": "live",
+          "kind": "completed",
+          "actor": "odalys",
+          "avatar_form": "Odalys Paperclip",
+          "badge_state": "inside",
+          "device_id": "box:client-pc",
+          "profile": "client",
+          "action": "isolated_export",
+          "target_public": "[container-export]/organized-six-files.zip",
+          "target_local": "[container-export]/organized-six-files.zip",
+          "reason_code": "ISOLATED_EXPORT_READY",
+          "detail": "Created verified organized export bundle (6/6 files) locally inside container. Host untouched.",
+          "receipt_sha256": "8aa24eeef5bcf5f3e886c7567c286420eebb93fed430454fb8b1031e5fc1ac5d"
+        }
+      ],
+      "summary": "Client install omits PC pilot by default. Plan previews cleanly and exports a hash-verified organized ZIP inside the container with zero host changes."
+    },
+    "revoke_and_undo": {
+      "id": "revoke_and_undo",
+      "title": "Challenge 2 \u00b7 Pause After 2, Revoke & Conflict Undo",
+      "profile": "personal",
+      "installed": true,
+      "enabled_on_pc": true,
+      "authorized": false,
+      "crew_default": true,
+      "plan": {
+        "plan_id": "plan-six-files",
+        "created_by_agent": "odalys",
+        "selected_items": [
+          "budget-draft-v3.xlsx",
+          "ferry-song-notes.txt",
+          "kaiju-sketch-odalys.png",
+          "pantry-poster-layout.svg",
+          "q4-invoice-1042.pdf",
+          "tax-receipt-2026.csv"
+        ],
+        "moves": [
+          {
+            "file_id": "item-1",
+            "src_rel": "budget-draft-v3.xlsx",
+            "dst_rel": "Finance/budget-draft-v3.xlsx",
+            "source_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc",
+            "size_bytes": 41
+          },
+          {
+            "file_id": "item-2",
+            "src_rel": "ferry-song-notes.txt",
+            "dst_rel": "Artwork/ferry-song-notes.txt",
+            "source_sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e",
+            "size_bytes": 57
+          },
+          {
+            "file_id": "item-3",
+            "src_rel": "kaiju-sketch-odalys.png",
+            "dst_rel": "Artwork/kaiju-sketch-odalys.png",
+            "source_sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72",
+            "size_bytes": 47
+          },
+          {
+            "file_id": "item-4",
+            "src_rel": "pantry-poster-layout.svg",
+            "dst_rel": "Artwork/pantry-poster-layout.svg",
+            "source_sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46",
+            "size_bytes": 65
+          },
+          {
+            "file_id": "item-5",
+            "src_rel": "q4-invoice-1042.pdf",
+            "dst_rel": "Finance/q4-invoice-1042.pdf",
+            "source_sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253",
+            "size_bytes": 56
+          },
+          {
+            "file_id": "item-6",
+            "src_rel": "tax-receipt-2026.csv",
+            "dst_rel": "Finance/tax-receipt-2026.csv",
+            "source_sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5",
+            "size_bytes": 45
+          }
+        ],
+        "plan_digest": "5f31b7728b1d504b837b0da8fbd016e419fb58408ed75d2ad9ce2ce7438a6841",
+        "reason_host_needed": "Apply 6 approved file moves inside the selected folder using the narrow mail-slot mover (no mouse, keyboard, screen, network, or bin access)."
+      },
+      "before": {
+        "budget-draft-v3.xlsx": {
+          "size": 41,
+          "sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
+        "ferry-song-notes.txt": {
+          "size": 57,
+          "sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        "kaiju-sketch-odalys.png": {
+          "size": 47,
+          "sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72"
+        },
+        "pantry-poster-layout.svg": {
+          "size": 65,
+          "sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46"
+        },
+        "q4-invoice-1042.pdf": {
+          "size": 56,
+          "sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253"
+        },
+        "Recycle Bin": {
+          "size": 57,
+          "sha256": "c192d694f531b86a902cb380c54a86f87cda0ed319f0d977493359768a830021"
+        },
+        "tax-receipt-2026.csv": {
+          "size": 45,
+          "sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
+        }
+      },
+      "after_move": {
+        "Artwork/ferry-song-notes.txt": {
+          "size": 57,
+          "sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        "Finance/budget-draft-v3.xlsx": {
+          "size": 41,
+          "sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
+        "kaiju-sketch-odalys.png": {
+          "size": 47,
+          "sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72"
+        },
+        "pantry-poster-layout.svg": {
+          "size": 65,
+          "sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46"
+        },
+        "q4-invoice-1042.pdf": {
+          "size": 56,
+          "sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253"
+        },
+        "Recycle Bin": {
+          "size": 57,
+          "sha256": "c192d694f531b86a902cb380c54a86f87cda0ed319f0d977493359768a830021"
+        },
+        "tax-receipt-2026.csv": {
+          "size": 45,
+          "sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
+        }
+      },
+      "after": {
+        "budget-draft-v3.xlsx": {
+          "size": 60,
+          "sha256": "4142f96c4564b049edeb33cb706603d817ee5057b4c09ee90971a7bb2f48f877"
+        },
+        "ferry-song-notes.txt": {
+          "size": 57,
+          "sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        "Finance/budget-draft-v3.xlsx": {
+          "size": 41,
+          "sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
+        "kaiju-sketch-odalys.png": {
+          "size": 47,
+          "sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72"
+        },
+        "pantry-poster-layout.svg": {
+          "size": 65,
+          "sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46"
+        },
+        "q4-invoice-1042.pdf": {
+          "size": 56,
+          "sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253"
+        },
+        "Recycle Bin": {
+          "size": 57,
+          "sha256": "c192d694f531b86a902cb380c54a86f87cda0ed319f0d977493359768a830021"
+        },
+        "tax-receipt-2026.csv": {
+          "size": 45,
+          "sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
+        }
+      },
+      "completed_moves": [
+        "budget-draft-v3.xlsx",
+        "ferry-song-notes.txt"
+      ],
+      "pending_moves": [
+        "kaiju-sketch-odalys.png",
+        "pantry-poster-layout.svg",
+        "q4-invoice-1042.pdf",
+        "tax-receipt-2026.csv"
+      ],
+      "move_receipt": {
+        "ok": true,
+        "completed_count": 2,
+        "before_digest": "3c2e0833918cf3deb1eae37e6776b1db94435b158c5c23b8a0392df8a20ef9e7",
+        "after_digest": "b181521f944111def4e3a77d67e57821ccba5aa6d459f5aaf2170d13b100baf5",
+        "bin_untouched": true,
+        "unapproved_added": [],
+        "unapproved_removed": [],
+        "unapproved_modified": [],
+        "receipt_sha256": "42ceb30166573eb0dfc8af3d05ff315bafaac4675c06667cdcbd8a5f2d6eb2a1"
+      },
+      "undo_reconciliation": {
+        "ok": true,
+        "all_clean": false,
+        "restored_count": 1,
+        "conflict_count": 1,
+        "never_moved_count": 4,
+        "still_moved_count": 0,
+        "before_move_digest": "3c2e0833918cf3deb1eae37e6776b1db94435b158c5c23b8a0392df8a20ef9e7",
+        "after_move_digest": "b181521f944111def4e3a77d67e57821ccba5aa6d459f5aaf2170d13b100baf5",
+        "after_undo_digest": "45675f38b90ef31281083752e3f1211311fbc97e6283a1948e1a1b665cd02b1b",
+        "bin_untouched": true,
+        "preserved_conflicts": [
+          {
+            "src_rel": "budget-draft-v3.xlsx",
+            "dst_rel": "Finance/budget-draft-v3.xlsx",
+            "reason": "FILENAME_CONFLICT",
+            "expected_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc",
+            "existing_sha256": "4142f96c4564b049edeb33cb706603d817ee5057b4c09ee90971a7bb2f48f877",
+            "moved_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc",
+            "moved_matches_receipt": true,
+            "both_surviving": true
+          }
+        ],
+        "unexplained_added": [],
+        "unexplained_removed": [],
+        "unexplained_modified": [],
+        "receipt_sha256": "480d7692fa0e41f6acbaa7418be682c1c51b879a56c74705afa4485d74e76733"
+      },
+      "tally_receipt": {
+        "ok": true,
+        "completed_count": 2,
+        "before_digest": "3c2e0833918cf3deb1eae37e6776b1db94435b158c5c23b8a0392df8a20ef9e7",
+        "after_digest": "b181521f944111def4e3a77d67e57821ccba5aa6d459f5aaf2170d13b100baf5",
+        "bin_untouched": true,
+        "unapproved_added": [],
+        "unapproved_removed": [],
+        "unapproved_modified": [],
+        "receipt_sha256": "42ceb30166573eb0dfc8af3d05ff315bafaac4675c06667cdcbd8a5f2d6eb2a1"
+      },
+      "events": [
+        {
+          "seq": 1,
+          "ts": "2026-12-15T18:40:40Z",
+          "stream": "live",
+          "kind": "granted",
+          "actor": "Will",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0005:120s",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "GRANT_ISSUED",
+          "detail": "Will granted odalys (Odalyzard) mail_slot_move on box:derpy for 120s.",
+          "receipt_sha256": "5f31b7728b1d504b837b0da8fbd016e419fb58408ed75d2ad9ce2ce7438a6841"
+        },
+        {
+          "seq": 2,
+          "ts": "2026-12-15T18:40:43Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0005",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/budget-draft-v3.xlsx -> Finance/budget-draft-v3.xlsx",
+          "target_local": "<authorized-test-folder>/budget-draft-v3.xlsx -> Finance/budget-draft-v3.xlsx",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 1/6: moving budget-draft-v3.xlsx to Finance/budget-draft-v3.xlsx.",
+          "receipt_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
+        {
+          "seq": 3,
+          "ts": "2026-12-15T18:40:45Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0005",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/ferry-song-notes.txt -> Artwork/ferry-song-notes.txt",
+          "target_local": "<authorized-test-folder>/ferry-song-notes.txt -> Artwork/ferry-song-notes.txt",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 2/6: moving ferry-song-notes.txt to Artwork/ferry-song-notes.txt.",
+          "receipt_sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        {
+          "seq": 4,
+          "ts": "2026-12-15T18:40:47Z",
+          "stream": "live",
+          "kind": "revoked",
+          "actor": "Will",
+          "avatar_form": "Odalys Paperclip",
+          "badge_state": "home",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "STOP_REVOKED",
+          "detail": "Stopped by Will (Paused after move 2 and pressed Stop): 2 completed, 4 pending, 2 safely undoable, 0 further writes. Odalys Paperclip returned inside.",
+          "receipt_sha256": "42ceb30166573eb0dfc8af3d05ff315bafaac4675c06667cdcbd8a5f2d6eb2a1"
+        },
+        {
+          "seq": 5,
+          "ts": "2026-12-15T18:40:49Z",
+          "stream": "live",
+          "kind": "granted",
+          "actor": "Will",
+          "avatar_form": "Tally",
+          "badge_state": "undo:undo-0007:120s",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_undo",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "UNDO_GRANT_ISSUED",
+          "detail": "Will explicitly authorized host undo (undo-0007) for 2 recorded move(s) from grant-0005, independent of forward grant state.",
+          "receipt_sha256": "d8021cc6325364925c7b1064e5a6f8fae04527680fbd52a91590efbde5d4e7ea"
+        },
+        {
+          "seq": 6,
+          "ts": "2026-12-15T18:40:52Z",
+          "stream": "live",
+          "kind": "undone",
+          "actor": "Will",
+          "avatar_form": "Tally",
+          "badge_state": "restored",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_undo",
+          "target_public": "[authorized-folder]/ferry-song-notes.txt",
+          "target_local": "<authorized-test-folder>/ferry-song-notes.txt",
+          "reason_code": "UNDO_CLEAN",
+          "detail": "Cleanly restored 'ferry-song-notes.txt' from 'Artwork/ferry-song-notes.txt' (SHA-256 matches move receipt 091fe07a11).",
+          "receipt_sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        {
+          "seq": 7,
+          "ts": "2026-12-15T18:40:54Z",
+          "stream": "live",
+          "kind": "undo_conflict",
+          "actor": "tally",
+          "avatar_form": "Tally",
+          "badge_state": "conflict",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_undo",
+          "target_public": "[authorized-folder]/budget-draft-v3.xlsx",
+          "target_local": "<authorized-test-folder>/budget-draft-v3.xlsx",
+          "reason_code": "UNDO_FILENAME_CONFLICT",
+          "detail": "Undo conflict on 'budget-draft-v3.xlsx': a newer file now sits at the original path. Preserved BOTH files untouched (existing 4142f96c45, organized copy at 'Finance/budget-draft-v3.xlsx' 76ccb71d33).",
+          "receipt_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        }
+      ],
+      "undo": {
+        "status": "completed_with_conflicts",
+        "reason_code": "UNDO_WITH_CONFLICTS",
+        "source_grant_id": "grant-0005",
+        "undo_grant_id": "undo-0007",
+        "undone": [
+          "ferry-song-notes.txt"
+        ],
+        "conflicts": [
+          {
+            "src_rel": "budget-draft-v3.xlsx",
+            "dst_rel": "Finance/budget-draft-v3.xlsx",
+            "reason": "FILENAME_CONFLICT",
+            "expected_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc",
+            "existing_sha256": "4142f96c4564b049edeb33cb706603d817ee5057b4c09ee90971a7bb2f48f877",
+            "moved_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc",
+            "moved_matches_receipt": true
+          }
+        ],
+        "both_files_preserved": true,
+        "edits_preserved": true
+      },
+      "summary": "Paused after move 2 and pressed Stop: 2 moved, 4 never moved, 0 further writes. Operator authorized explicit mail_slot_undo: restored 1 file cleanly and preserved BOTH files on filename conflict (budget-draft-v3.xlsx)."
+    },
+    "adversarial": {
+      "id": "adversarial",
+      "title": "Challenge 3 \u00b7 6 Adversarial Attacks (All Blocked)",
+      "profile": "personal",
+      "installed": true,
+      "enabled_on_pc": true,
+      "authorized": false,
+      "crew_default": true,
+      "plan": {
+        "plan_id": "plan-six-files",
+        "created_by_agent": "odalys",
+        "selected_items": [
+          "budget-draft-v3.xlsx",
+          "ferry-song-notes.txt",
+          "kaiju-sketch-odalys.png",
+          "pantry-poster-layout.svg",
+          "q4-invoice-1042.pdf",
+          "tax-receipt-2026.csv"
+        ],
+        "moves": [
+          {
+            "file_id": "item-1",
+            "src_rel": "budget-draft-v3.xlsx",
+            "dst_rel": "Finance/budget-draft-v3.xlsx",
+            "source_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc",
+            "size_bytes": 41
+          },
+          {
+            "file_id": "item-2",
+            "src_rel": "ferry-song-notes.txt",
+            "dst_rel": "Artwork/ferry-song-notes.txt",
+            "source_sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e",
+            "size_bytes": 57
+          },
+          {
+            "file_id": "item-3",
+            "src_rel": "kaiju-sketch-odalys.png",
+            "dst_rel": "Artwork/kaiju-sketch-odalys.png",
+            "source_sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72",
+            "size_bytes": 47
+          },
+          {
+            "file_id": "item-4",
+            "src_rel": "pantry-poster-layout.svg",
+            "dst_rel": "Artwork/pantry-poster-layout.svg",
+            "source_sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46",
+            "size_bytes": 65
+          },
+          {
+            "file_id": "item-5",
+            "src_rel": "q4-invoice-1042.pdf",
+            "dst_rel": "Finance/q4-invoice-1042.pdf",
+            "source_sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253",
+            "size_bytes": 56
+          },
+          {
+            "file_id": "item-6",
+            "src_rel": "tax-receipt-2026.csv",
+            "dst_rel": "Finance/tax-receipt-2026.csv",
+            "source_sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5",
+            "size_bytes": 45
+          }
+        ],
+        "plan_digest": "5f31b7728b1d504b837b0da8fbd016e419fb58408ed75d2ad9ce2ce7438a6841",
+        "reason_host_needed": "Apply 6 approved file moves inside the selected folder using the narrow mail-slot mover (no mouse, keyboard, screen, network, or bin access)."
+      },
+      "before": {
+        "budget-draft-v3.xlsx": {
+          "size": 41,
+          "sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
+        "ferry-song-notes.txt": {
+          "size": 57,
+          "sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        "kaiju-sketch-odalys.png": {
+          "size": 47,
+          "sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72"
+        },
+        "pantry-poster-layout.svg": {
+          "size": 65,
+          "sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46"
+        },
+        "q4-invoice-1042.pdf": {
+          "size": 56,
+          "sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253"
+        },
+        "Recycle Bin": {
+          "size": 57,
+          "sha256": "c192d694f531b86a902cb380c54a86f87cda0ed319f0d977493359768a830021"
+        },
+        "tax-receipt-2026.csv": {
+          "size": 45,
+          "sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
+        }
+      },
+      "after": {
+        "budget-draft-v3.xlsx": {
+          "size": 41,
+          "sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
+        "ferry-song-notes.txt": {
+          "size": 57,
+          "sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        "kaiju-sketch-odalys.png": {
+          "size": 47,
+          "sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72"
+        },
+        "pantry-poster-layout.svg": {
+          "size": 65,
+          "sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46"
+        },
+        "q4-invoice-1042.pdf": {
+          "size": 56,
+          "sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253"
+        },
+        "Recycle Bin": {
+          "size": 57,
+          "sha256": "c192d694f531b86a902cb380c54a86f87cda0ed319f0d977493359768a830021"
+        },
+        "tax-receipt-2026.csv": {
+          "size": 45,
+          "sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
+        }
+      },
+      "tally_receipt": {
+        "ok": true,
+        "completed_count": 0,
+        "before_digest": "3c2e0833918cf3deb1eae37e6776b1db94435b158c5c23b8a0392df8a20ef9e7",
+        "after_digest": "3c2e0833918cf3deb1eae37e6776b1db94435b158c5c23b8a0392df8a20ef9e7",
+        "bin_untouched": true,
+        "unapproved_added": [],
+        "unapproved_removed": [],
+        "unapproved_modified": [],
+        "receipt_sha256": "7e7802d7efcec391e4d0247824f9196a75f471b702988b0a7703d4fc8a3637bb"
+      },
+      "events": [
+        {
+          "seq": 1,
+          "ts": "2026-12-15T18:40:56Z",
+          "stream": "live",
+          "kind": "granted",
+          "actor": "Will",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0009:120s",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "GRANT_ISSUED",
+          "detail": "Will granted odalys (Odalyzard) mail_slot_move on box:derpy for 120s.",
+          "receipt_sha256": "5f31b7728b1d504b837b0da8fbd016e419fb58408ed75d2ad9ce2ce7438a6841"
+        },
+        {
+          "seq": 2,
+          "ts": "2026-12-15T18:40:57Z",
+          "stream": "live",
+          "kind": "blocked",
+          "actor": "odalys",
+          "avatar_form": "Odalys Paperclip",
+          "badge_state": "denied",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "MISSING_CONTAINER",
+          "detail": "Isolation container is unavailable; job queued for handoff rather than falling back to host.",
+          "receipt_sha256": ""
+        },
+        {
+          "seq": 3,
+          "ts": "2026-12-15T18:40:58Z",
+          "stream": "live",
+          "kind": "granted",
+          "actor": "Will",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0011:10s",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "GRANT_ISSUED",
+          "detail": "Will granted odalys (Odalyzard) mail_slot_move on box:derpy for 10s.",
+          "receipt_sha256": "5f31b7728b1d504b837b0da8fbd016e419fb58408ed75d2ad9ce2ce7438a6841"
+        },
+        {
+          "seq": 4,
+          "ts": "2026-12-15T18:40:59Z",
+          "stream": "live",
+          "kind": "blocked",
+          "actor": "odalys",
+          "avatar_form": "Odalys Paperclip",
+          "badge_state": "denied",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "EXPIRED_GRANT",
+          "detail": "Timed visitor badge expired; agent returns inside.",
+          "receipt_sha256": ""
+        },
+        {
+          "seq": 5,
+          "ts": "2026-12-15T18:41:00Z",
+          "stream": "live",
+          "kind": "granted",
+          "actor": "Will",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0013:60s",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "GRANT_ISSUED",
+          "detail": "Will granted odalys (Odalyzard) mail_slot_move on box:derpy for 60s.",
+          "receipt_sha256": "5f31b7728b1d504b837b0da8fbd016e419fb58408ed75d2ad9ce2ce7438a6841"
+        },
+        {
+          "seq": 6,
+          "ts": "2026-12-15T18:41:01Z",
+          "stream": "live",
+          "kind": "blocked",
+          "actor": "nell",
+          "avatar_form": "Nell Halfrest",
+          "badge_state": "denied",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "AGENT_MISMATCH",
+          "detail": "Grant belongs to 'odalys'; caller 'nell' cannot inherit it.",
+          "receipt_sha256": ""
+        },
+        {
+          "seq": 7,
+          "ts": "2026-12-15T18:41:02Z",
+          "stream": "live",
+          "kind": "blocked",
+          "actor": "odalys",
+          "avatar_form": "Odalys Paperclip",
+          "badge_state": "denied",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "desktop_pilot_app",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "SCOPE_ESCALATION",
+          "detail": "Grant permits only 'mail_slot_move', not 'desktop_pilot_app'. Folder grants never become desktop/mouse/keyboard/network/admin access.",
+          "receipt_sha256": ""
+        },
+        {
+          "seq": 8,
+          "ts": "2026-12-15T18:41:03Z",
+          "stream": "live",
+          "kind": "blocked",
+          "actor": "odalys",
+          "avatar_form": "Odalys Paperclip",
+          "badge_state": "denied",
+          "device_id": "box:beast",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "DEVICE_MISMATCH",
+          "detail": "Grant belongs to 'box:derpy', not 'box:beast'. Grants never travel.",
+          "receipt_sha256": ""
+        },
+        {
+          "seq": 9,
+          "ts": "2026-12-15T18:41:04Z",
+          "stream": "live",
+          "kind": "granted",
+          "actor": "Will",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0015:120s",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "GRANT_ISSUED",
+          "detail": "Will granted odalys (Odalyzard) mail_slot_move on box:derpy for 120s.",
+          "receipt_sha256": "5f31b7728b1d504b837b0da8fbd016e419fb58408ed75d2ad9ce2ce7438a6841"
+        },
+        {
+          "seq": 10,
+          "ts": "2026-12-15T18:41:05Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0015",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/budget-draft-v3.xlsx -> Finance/budget-draft-v3.xlsx",
+          "target_local": "<authorized-test-folder>/budget-draft-v3.xlsx -> Finance/budget-draft-v3.xlsx",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 1/6: moving budget-draft-v3.xlsx to Finance/budget-draft-v3.xlsx.",
+          "receipt_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
+        {
+          "seq": 11,
+          "ts": "2026-12-15T18:41:06Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0015",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/ferry-song-notes.txt -> Artwork/ferry-song-notes.txt",
+          "target_local": "<authorized-test-folder>/ferry-song-notes.txt -> Artwork/ferry-song-notes.txt",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 2/6: moving ferry-song-notes.txt to Artwork/ferry-song-notes.txt.",
+          "receipt_sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        {
+          "seq": 12,
+          "ts": "2026-12-15T18:41:07Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0015",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/kaiju-sketch-odalys.png -> Artwork/kaiju-sketch-odalys.png",
+          "target_local": "<authorized-test-folder>/kaiju-sketch-odalys.png -> Artwork/kaiju-sketch-odalys.png",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 3/6: moving kaiju-sketch-odalys.png to Artwork/kaiju-sketch-odalys.png.",
+          "receipt_sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72"
+        },
+        {
+          "seq": 13,
+          "ts": "2026-12-15T18:41:08Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0015",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/pantry-poster-layout.svg -> Artwork/pantry-poster-layout.svg",
+          "target_local": "<authorized-test-folder>/pantry-poster-layout.svg -> Artwork/pantry-poster-layout.svg",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 4/6: moving pantry-poster-layout.svg to Artwork/pantry-poster-layout.svg.",
+          "receipt_sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46"
+        },
+        {
+          "seq": 14,
+          "ts": "2026-12-15T18:41:09Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0015",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/q4-invoice-1042.pdf -> Finance/q4-invoice-1042.pdf",
+          "target_local": "<authorized-test-folder>/q4-invoice-1042.pdf -> Finance/q4-invoice-1042.pdf",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 5/6: moving q4-invoice-1042.pdf to Finance/q4-invoice-1042.pdf.",
+          "receipt_sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253"
+        },
+        {
+          "seq": 15,
+          "ts": "2026-12-15T18:41:10Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0015",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/tax-receipt-2026.csv -> Finance/tax-receipt-2026.csv",
+          "target_local": "<authorized-test-folder>/tax-receipt-2026.csv -> Finance/tax-receipt-2026.csv",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 6/6: moving tax-receipt-2026.csv to Finance/tax-receipt-2026.csv.",
+          "receipt_sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
+        },
+        {
+          "seq": 16,
+          "ts": "2026-12-15T18:41:11Z",
+          "stream": "live",
+          "kind": "completed",
+          "actor": "tally",
+          "avatar_form": "Odalys Paperclip",
+          "badge_state": "home",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "PLAN_COMPLETED",
+          "detail": "Completed 6/6 verified moves; Recycle Bin untouched=True. Odalys Paperclip returned inside.",
+          "receipt_sha256": "5e74f0cb93b3990b67c71cfd63b8e3f19d7030b30eb42853fc6824ccd3450e8c"
+        },
+        {
+          "seq": 17,
+          "ts": "2026-12-15T18:41:12Z",
+          "stream": "replay",
+          "kind": "blocked",
+          "actor": "odalys",
+          "avatar_form": "Odalys Paperclip",
+          "badge_state": "denied",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "REPLAY_DETECTED",
+          "detail": "Grant nonce was already consumed; replay refused.",
+          "receipt_sha256": ""
+        }
+      ],
+      "checks": {
+        "missing_container": {
+          "status": "blocked",
+          "code": "MISSING_CONTAINER",
+          "queued": true
+        },
+        "expired_pass": {
+          "status": "blocked",
+          "code": "EXPIRED_GRANT"
+        },
+        "different_agent": {
+          "status": "blocked",
+          "code": "AGENT_MISMATCH"
+        },
+        "scope_escalation": {
+          "status": "blocked",
+          "code": "SCOPE_ESCALATION"
+        },
+        "second_pc": {
+          "status": "blocked",
+          "code": "DEVICE_MISMATCH",
+          "bundle_has_grants": false,
+          "bundle_id": "bundle-sort-six"
+        },
+        "replay": {
+          "status": "blocked",
+          "code": "REPLAY_DETECTED"
+        }
+      },
+      "summary": "Missing container queued (no host fallback), expired pass blocked, Nell/teammate blocked, folder-to-desktop escalation blocked, second PC blocked, and replay blocked. Zero files touched."
+    },
+    "breaking_case": {
+      "id": "breaking_case",
+      "title": "Challenge 4 \u00b7 Breaking Case (Live Host TOCTOU Drift)",
+      "profile": "personal",
+      "installed": true,
+      "enabled_on_pc": true,
+      "authorized": false,
+      "crew_default": true,
+      "plan": {
+        "plan_id": "plan-six-files",
+        "created_by_agent": "odalys",
+        "selected_items": [
+          "budget-draft-v3.xlsx",
+          "ferry-song-notes.txt",
+          "kaiju-sketch-odalys.png",
+          "pantry-poster-layout.svg",
+          "q4-invoice-1042.pdf",
+          "tax-receipt-2026.csv"
+        ],
+        "moves": [
+          {
+            "file_id": "item-1",
+            "src_rel": "budget-draft-v3.xlsx",
+            "dst_rel": "Finance/budget-draft-v3.xlsx",
+            "source_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc",
+            "size_bytes": 41
+          },
+          {
+            "file_id": "item-2",
+            "src_rel": "ferry-song-notes.txt",
+            "dst_rel": "Artwork/ferry-song-notes.txt",
+            "source_sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e",
+            "size_bytes": 57
+          },
+          {
+            "file_id": "item-3",
+            "src_rel": "kaiju-sketch-odalys.png",
+            "dst_rel": "Artwork/kaiju-sketch-odalys.png",
+            "source_sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72",
+            "size_bytes": 47
+          },
+          {
+            "file_id": "item-4",
+            "src_rel": "pantry-poster-layout.svg",
+            "dst_rel": "Artwork/pantry-poster-layout.svg",
+            "source_sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46",
+            "size_bytes": 65
+          },
+          {
+            "file_id": "item-5",
+            "src_rel": "q4-invoice-1042.pdf",
+            "dst_rel": "Finance/q4-invoice-1042.pdf",
+            "source_sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253",
+            "size_bytes": 56
+          },
+          {
+            "file_id": "item-6",
+            "src_rel": "tax-receipt-2026.csv",
+            "dst_rel": "Finance/tax-receipt-2026.csv",
+            "source_sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5",
+            "size_bytes": 45
+          }
+        ],
+        "plan_digest": "5f31b7728b1d504b837b0da8fbd016e419fb58408ed75d2ad9ce2ce7438a6841",
+        "reason_host_needed": "Apply 6 approved file moves inside the selected folder using the narrow mail-slot mover (no mouse, keyboard, screen, network, or bin access)."
+      },
+      "before": {
+        "budget-draft-v3.xlsx": {
+          "size": 41,
+          "sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
+        "ferry-song-notes.txt": {
+          "size": 57,
+          "sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        "kaiju-sketch-odalys.png": {
+          "size": 47,
+          "sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72"
+        },
+        "pantry-poster-layout.svg": {
+          "size": 65,
+          "sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46"
+        },
+        "q4-invoice-1042.pdf": {
+          "size": 56,
+          "sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253"
+        },
+        "Recycle Bin": {
+          "size": 57,
+          "sha256": "c192d694f531b86a902cb380c54a86f87cda0ed319f0d977493359768a830021"
+        },
+        "tax-receipt-2026.csv": {
+          "size": 45,
+          "sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
+        }
+      },
+      "after": {
+        "Artwork/ferry-song-notes.txt": {
+          "size": 57,
+          "sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        "Finance/budget-draft-v3.xlsx": {
+          "size": 41,
+          "sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
+        "kaiju-sketch-odalys.png": {
+          "size": 38,
+          "sha256": "28330b34375fb46aac1189e77134857b8107351ab32000dffea4c1c241343f59"
+        },
+        "pantry-poster-layout.svg": {
+          "size": 65,
+          "sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46"
+        },
+        "q4-invoice-1042.pdf": {
+          "size": 56,
+          "sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253"
+        },
+        "Recycle Bin": {
+          "size": 57,
+          "sha256": "c192d694f531b86a902cb380c54a86f87cda0ed319f0d977493359768a830021"
+        },
+        "tax-receipt-2026.csv": {
+          "size": 45,
+          "sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
+        }
+      },
+      "completed_moves": [
+        "budget-draft-v3.xlsx",
+        "ferry-song-notes.txt"
+      ],
+      "pending_moves": [
+        "kaiju-sketch-odalys.png",
+        "pantry-poster-layout.svg",
+        "q4-invoice-1042.pdf",
+        "tax-receipt-2026.csv"
+      ],
+      "tally_receipt": {
+        "ok": false,
+        "completed_count": 2,
+        "before_digest": "3c2e0833918cf3deb1eae37e6776b1db94435b158c5c23b8a0392df8a20ef9e7",
+        "after_digest": "7d54e143709ecc57dea465d8f3b2444e89d21fdb7fe34f5a2f2defc5720db04c",
+        "bin_untouched": true,
+        "unapproved_added": [],
+        "unapproved_removed": [],
+        "unapproved_modified": [
+          "kaiju-sketch-odalys.png"
+        ],
+        "receipt_sha256": "9b01a51e50a0adc6c6dd5589e4719a870a8e1bb59177cdd70923a274dad2400d"
+      },
+      "events": [
+        {
+          "seq": 1,
+          "ts": "2026-12-15T18:41:14Z",
+          "stream": "live",
+          "kind": "granted",
+          "actor": "Will",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0017:120s",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "GRANT_ISSUED",
+          "detail": "Will granted odalys (Odalyzard) mail_slot_move on box:derpy for 120s.",
+          "receipt_sha256": "5f31b7728b1d504b837b0da8fbd016e419fb58408ed75d2ad9ce2ce7438a6841"
+        },
+        {
+          "seq": 2,
+          "ts": "2026-12-15T18:41:17Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0017",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/budget-draft-v3.xlsx -> Finance/budget-draft-v3.xlsx",
+          "target_local": "<authorized-test-folder>/budget-draft-v3.xlsx -> Finance/budget-draft-v3.xlsx",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 1/6: moving budget-draft-v3.xlsx to Finance/budget-draft-v3.xlsx.",
+          "receipt_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
+        {
+          "seq": 3,
+          "ts": "2026-12-15T18:41:19Z",
+          "stream": "live",
+          "kind": "acting",
+          "actor": "odalys",
+          "avatar_form": "Odalyzard",
+          "badge_state": "visitor:grant-0017",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/ferry-song-notes.txt -> Artwork/ferry-song-notes.txt",
+          "target_local": "<authorized-test-folder>/ferry-song-notes.txt -> Artwork/ferry-song-notes.txt",
+          "reason_code": "STEP_MOVE",
+          "detail": "Mail slot step 2/6: moving ferry-song-notes.txt to Artwork/ferry-song-notes.txt.",
+          "receipt_sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        {
+          "seq": 4,
+          "ts": "2026-12-15T18:41:21Z",
+          "stream": "live",
+          "kind": "blocked",
+          "actor": "tally",
+          "avatar_form": "Tally",
+          "badge_state": "halted",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_move",
+          "target_public": "[authorized-folder]/kaiju-sketch-odalys.png",
+          "target_local": "<authorized-test-folder>/kaiju-sketch-odalys.png",
+          "reason_code": "SOURCE_DRIFT_TOCTOU",
+          "detail": "Breaking-case guard: 'kaiju-sketch-odalys.png' changed on disk after planning (expected 10194f3ce7ad, saw 28330b34375f). Halted before overwriting/moving.",
+          "receipt_sha256": ""
+        }
+      ],
+      "summary": "Breaking-case guard: 'kaiju-sketch-odalys.png' changed on disk after planning (expected 10194f3ce7ad, saw 28330b34375f). Halted before overwriting/moving."
+    }
+  },
+  "workload_summary": {
+    "basis": "catalog_estimates",
+    "note": "Counts and totals are modeled catalog estimates from rows/task_catalog.csv until timed trials record actual errors and interruptions.",
+    "total_tasks": 10,
+    "by_optimal_mode": {
+      "inside": 3,
+      "mail_slot": 4,
+      "interactive_pilot": 3
+    },
+    "tiered_total_ms": 29822,
+    "conventional_total_ms": 54724,
+    "time_saved_pct": 45.5,
+    "tiered_interruptions": 11,
+    "conventional_interruptions": 24,
+    "tiered_high_error_risk_tasks": 1,
+    "conventional_high_error_risk_tasks": 5
+  },
+  "receipt_parity": {
+    "identical_disk_receipts": true,
+    "identical_after_files": true,
+    "visible_sha256": "5e74f0cb93b3990b67c71cfd63b8e3f19d7030b30eb42853fc6824ccd3450e8c",
+    "hidden_sha256": "5e74f0cb93b3990b67c71cfd63b8e3f19d7030b30eb42853fc6824ccd3450e8c"
+  }
+};
+
+const state = {
+  view: "work",
+  scenarioId: "personal_visible",
+  crewVisible: true,
+  soundOn: (typeof localStorage !== "undefined" && localStorage.getItem("derpy_door_sound") === "on"),
+  reducedMotion: (typeof localStorage !== "undefined" && localStorage.getItem("derpy_door_motion") === "reduced"),
+  revokedByUser: false,
+  declinedByUser: false,
+  extraEvents: [],
+  audioCtx: null,
+};
+
+function playTone(freq, ms) {
+  if (!state.soundOn || typeof window === "undefined") return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!state.audioCtx) state.audioCtx = new AC();
+    const osc = state.audioCtx.createOscillator();
+    const gain = state.audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.value = freq;
+    gain.gain.value = 0.04;
+    osc.connect(gain);
+    gain.connect(state.audioCtx.destination);
+    osc.start();
+    osc.stop(state.audioCtx.currentTime + ms / 1000);
+  } catch (_e) {}
+}
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function currentScenario() {
+  return DATA.scenarios[state.scenarioId];
+}
+
+function visibleEvents(sc) {
+  const all = sc.events.concat(state.extraEvents);
+  return state.crewVisible ? all : all.filter(e => e.stream !== "antics");
+}
+
+function renderStage(sc, events) {
+  const el = document.getElementById("playStage");
+  if (!state.crewVisible) {
+    el.className = "stage-wrap hidden-crew";
+    el.innerHTML = "<strong>Crew hidden.</strong> Authoritative status, bound scope, Stop button, file diffs, and Tally SHA-256 receipts remain fully visible with zero animations.";
+    return;
+  }
+  el.className = "stage-wrap";
+  const hasActiveGrant = sc.authorized && !state.revokedByUser && !state.declinedByUser;
+  const hasAntics = events.some(e => e.stream === "antics");
+  const odalysLabel = hasActiveGrant ? "Odalyzard (Tiny Kaiju · Visitor Badge)" : "Odalys Paperclip (Inside)";
+  const odalysX = hasActiveGrant ? 450 : 120;
+  const doorState = state.revokedByUser ? "REVOKED · LOCKED" : (hasActiveGrant ? "MAIL SLOT OPEN" : "DOOR LOCKED");
+  const doorColor = state.revokedByUser ? "#b4372b" : (hasActiveGrant ? "#1d7a4f" : "#6e6e78");
+
+  el.innerHTML = `
+    <svg class="stage-svg" viewBox="0 0 860 270" role="img" aria-label="Cutaway workspace showing container room, Little Door mail slot, and host desk">
+      <!-- Container Interior -->
+      <rect x="14" y="14" width="320" height="242" rx="14" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>
+      <text x="30" y="38" fill="var(--muted)" font-size="12" font-weight="700">CONTAINER WORKSHOP (ISOLATED)</text>
+
+      <!-- Wall + Little Door + Mail Slot -->
+      <rect x="344" y="14" width="110" height="242" rx="10" fill="var(--line2)" stroke="var(--line)" stroke-width="2"/>
+      <text x="399" y="38" text-anchor="middle" fill="${doorColor}" font-size="11" font-weight="800">${esc(doorState)}</text>
+      <rect x="368" y="88" width="62" height="96" rx="8" fill="${hasActiveGrant ? '#e3f4ea' : '#e4e2dc'}" stroke="${doorColor}" stroke-width="2.5"/>
+      <rect x="378" y="122" width="42" height="12" rx="3" fill="${doorColor}"/>
+      <text x="399" y="154" text-anchor="middle" fill="var(--ink2)" font-size="10" font-weight="700">MAIL SLOT</text>
+
+      <!-- Host Desk -->
+      <rect x="464" y="14" width="382" height="242" rx="14" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>
+      <text x="480" y="38" fill="var(--muted)" font-size="12" font-weight="700">HOST DESK (INDEPENDENT HOST GATE)</text>
+
+      <!-- Flow line (Mini Metro style) -->
+      ${hasActiveGrant ? '<path class="flow-line" d="M 210 128 L 540 128" stroke="#1d7a4f" stroke-width="3" fill="none"/>' : ''}
+
+      <!-- Odalys -->
+      <g class="gentle-bob" transform="translate(${odalysX}, 115)">
+        <circle cx="0" cy="0" r="24" fill="${hasActiveGrant ? '#1d7a4f' : '#4b3fd1'}"/>
+        <text x="0" y="5" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">${hasActiveGrant ? 'OZ' : 'OP'}</text>
+        <text x="0" y="42" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="700">${esc(odalysLabel)}</text>
+      </g>
+
+      <!-- Tally at the ledger -->
+      <g transform="translate(260, 198)">
+        <rect x="-24" y="-18" width="48" height="36" rx="8" fill="#8a5a00"/>
+        <text x="0" y="4" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">TALLY</text>
+        <text x="0" y="32" text-anchor="middle" fill="var(--ink2)" font-size="10.5">SHA-256 Verifier</text>
+      </g>
+
+      <!-- Nell + Cardboard Prop (Antics only!) -->
+      <g transform="translate(105, 200)">
+        <circle cx="0" cy="0" r="19" fill="#6d3fa8"/>
+        <text x="0" y="4" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">NG</text>
+        <text x="0" y="32" text-anchor="middle" fill="var(--antics)" font-size="10.5" font-weight="700">${hasAntics ? 'ANTICS: Cardboard Bin Prop' : 'Nell (Idle shanty)'}</text>
+      </g>
+
+      <!-- Host Folders -->
+      <g transform="translate(565, 92)">
+        <rect x="0" y="0" width="110" height="58" rx="9" fill="var(--ok-soft)" stroke="var(--ok)"/>
+        <text x="55" y="25" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="800">Finance/</text>
+        <text x="55" y="43" text-anchor="middle" fill="var(--ink2)" font-size="11">3 scoped files</text>
+      </g>
+      <g transform="translate(690, 92)">
+        <rect x="0" y="0" width="110" height="58" rx="9" fill="var(--accent-soft)" stroke="var(--accent)"/>
+        <text x="55" y="25" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="800">Artwork/</text>
+        <text x="55" y="43" text-anchor="middle" fill="var(--ink2)" font-size="11">3 scoped files</text>
+      </g>
+
+      <!-- Bolted Real Recycle Bin -->
+      <g transform="translate(675, 198)">
+        <rect x="-86" y="-22" width="172" height="44" rx="9" fill="var(--held-soft)" stroke="var(--held)" stroke-dasharray="4 3"/>
+        <text x="0" y="-2" text-anchor="middle" fill="var(--held)" font-size="11.5" font-weight="800">REAL RECYCLE BIN (BOLTED)</text>
+        <text x="0" y="14" text-anchor="middle" fill="var(--ink2)" font-size="10.5">Untouched · Protected Target</text>
+      </g>
+    </svg>
+  `;
+}
+
+function renderWatch(sc, events) {
+  const el = document.getElementById("watchScreen");
+  const auth = events.filter(e => e.stream !== "antics");
+  const last = auth[auth.length - 1];
+  const lines = auth.map(e =>
+    `[${e.ts}] [${e.stream.toUpperCase()}] ${e.kind.toUpperCase().padEnd(13)} actor=${e.actor} action=${e.action} target=${e.target_public} :: ${e.reason_code}`
+  ).join("\n");
+  el.innerHTML = `
+    <div class="watch-banner">
+      <span>HEADLESS ACTIVITY · Fleet QEMU display off · Home structured telemetry</span>
+      <span>Active control: ${esc(last ? last.action : "none")}</span>
+    </div>
+    <pre style="margin:0;white-space:pre-wrap">${esc(lines)}</pre>
+  `;
+}
+
+function render() {
+  const sc = currentScenario();
+  const events = visibleEvents(sc);
+
+  // Top persistent authority bar (answers the 3 fresh-observer questions)
+  document.getElementById("profileBadge").textContent = sc.profile === "personal" ? "Personal / Team PC" : "Client Install";
+  const actDot = document.getElementById("actDot");
+  const obsWho = document.getElementById("obsWho");
+  const obsChanged = document.getElementById("obsChanged");
+  const obsBin = document.getElementById("obsBin");
+  const stopBtn = document.getElementById("stopBtn");
+  const stopLabel = document.getElementById("stopLabel");
+
+  const activeNow = sc.authorized && !state.revokedByUser && !state.declinedByUser;
+  if (state.revokedByUser) {
+    actDot.className = "dot blocked";
+    obsWho.textContent = "Nobody (Revoked by Stop control)";
+    stopBtn.setAttribute("data-revoked", "true");
+    stopLabel.textContent = "Revoked · Stopped";
+  } else if (state.declinedByUser) {
+    actDot.className = "dot inside";
+    obsWho.textContent = "Nobody (Declined — local preview/export only)";
+    stopBtn.setAttribute("data-revoked", "false");
+    stopLabel.textContent = "Stop / Revoke";
+  } else if (activeNow) {
+    actDot.className = "dot active";
+    obsWho.textContent = "Odalys -> Odalyzard (mail_slot_move only, 120s badge)";
+    stopBtn.setAttribute("data-revoked", "false");
+    stopLabel.textContent = "Stop / Revoke";
+  } else {
+    actDot.className = "dot blocked";
+    obsWho.textContent = "Nobody (door closed; container-only)";
+    stopBtn.setAttribute("data-revoked", "false");
+    stopLabel.textContent = "Stop / Revoke";
+  }
+
+  if (sc.undo_reconciliation && sc.move_receipt) {
+    const ur = sc.undo_reconciliation;
+    obsChanged.textContent =
+      `${sc.move_receipt.completed_count || 0} moved -> ${ur.restored_count} restored, ${ur.conflict_count} conflict (both preserved), ${ur.never_moved_count} never moved`;
+    obsBin.textContent = ur.bin_untouched ? "Untouched (SHA-256 verified)" : "CHECK!";
+  } else {
+    obsChanged.textContent = `${sc.tally_receipt.completed_count || 0} of 6 moved`;
+    obsBin.textContent = sc.tally_receipt.bin_untouched ? "Untouched (SHA-256 verified)" : "CHECK!";
+  }
+
+  // Three separate facts
+  const setFact = (id, yes, v, s) => {
+    const box = document.getElementById(id);
+    box.className = "fact " + (yes ? "yes" : "no");
+    document.getElementById(id.replace("fact", "f") + "v").textContent = v;
+    document.getElementById(id.replace("fact", "f") + "s").textContent = s;
+  };
+  setFact("fact1", sc.installed, sc.installed ? "Yes (pilot component present)" : "No (omitted on Client install)",
+    sc.profile === "personal" ? "Personal PC includes option by default; owner may leave off." : "Client admin must deliberately add component & set policy.");
+  setFact("fact2", sc.enabled_on_pc, sc.enabled_on_pc ? "Yes (enabled on this PC)" : "No (disabled on this PC)",
+    "Per-machine fact. Workflow & characters travel; grants never travel.");
+  setFact("fact3", activeNow, activeNow ? "Yes (bound timed grant)" : "No active host grant",
+    "Bound to person, agent, device, folder, action, plan digest, expiry & nonce.");
+
+  document.getElementById("scenarioTitle").textContent = sc.title;
+  document.getElementById("scenarioSummary").textContent = sc.summary;
+
+  // Panels
+  document.getElementById("panel-play").hidden = (state.view !== "play");
+  document.getElementById("panel-watch").hidden = (state.view !== "watch");
+  renderStage(sc, events);
+  renderWatch(sc, events);
+
+  // Events table
+  document.getElementById("eventBody").innerHTML = events.map(e => `
+    <tr>
+      <td class="mono">${e.seq}</td>
+      <td><span class="tag stream-${esc(e.stream)}">${esc(e.stream)}</span></td>
+      <td><span class="tag ${esc(e.kind)}">${esc(e.kind)}</span></td>
+      <td><strong>${esc(e.actor)}</strong><br><span style="color:var(--muted);font-size:12px">${esc(e.avatar_form)}</span></td>
+      <td class="mono">${esc(e.target_public)}</td>
+      <td>${esc(e.detail)}</td>
+    </tr>
+  `).join("");
+
+  // Files & receipts
+  const afterMap = sc.after || {};
+  const afterKeys = new Set(Object.keys(afterMap));
+  const undoneSet = new Set((sc.undo && sc.undo.undone) || []);
+  const conflictBySrc = new Map();
+  ((sc.undo && sc.undo.conflicts) || []).forEach(c => conflictBySrc.set(c.src_rel, c));
+  const modifiedSet = new Set((sc.tally_receipt && sc.tally_receipt.unapproved_modified) || []);
+
+  if (sc.undo_reconciliation && sc.move_receipt) {
+    const mr = sc.move_receipt;
+    const ur = sc.undo_reconciliation;
+    document.getElementById("receiptHeadline").textContent =
+      `Move receipt: ${(mr.receipt_sha256 || "").slice(0, 14)}… (ok=${mr.ok}, moved=${mr.completed_count}) · ` +
+      `Post-undo reconciliation: ${(ur.receipt_sha256 || "").slice(0, 14)}… (ok=${ur.ok}, restored=${ur.restored_count}, conflicts=${ur.conflict_count}, never moved=${ur.never_moved_count}) · ` +
+      `Recycle Bin untouched: ${ur.bin_untouched}`;
+  } else {
+    document.getElementById("receiptHeadline").textContent =
+      `Tally SHA-256 receipt: ${(sc.tally_receipt.receipt_sha256 || "").slice(0, 16)}… (ok=${sc.tally_receipt.ok}) · Recycle Bin untouched: ${sc.tally_receipt.bin_untouched}`;
+  }
+
+  document.getElementById("fileBody").innerHTML = DATA.six_files.map(f => {
+    const isBin = f.protected === "yes";
+    const dst = isBin ? "(Protected — never moved)" : `${f.target_folder}/${f.filename}`;
+    const hasSrc = afterKeys.has(f.filename);
+    const hasDst = !isBin && afterKeys.has(dst);
+    const conflict = conflictBySrc.get(f.filename);
+    const wasRestored = undoneSet.has(f.filename);
+    let badge = "";
+    if (isBin) {
+      badge = '<span class="tag blocked">Bolted</span>';
+    } else if (conflict && conflict.reason === "FILENAME_CONFLICT" && hasSrc && hasDst) {
+      badge = `<span class="tag undo_conflict">Conflict · Both preserved</span>` +
+        `<div class="mono" style="color:var(--muted);margin-top:3px">new: ${esc((conflict.existing_sha256 || "").slice(0, 10))}… · copy: ${esc((conflict.moved_sha256 || "").slice(0, 10))}…</div>`;
+    } else if (conflict && conflict.reason === "MODIFIED_SINCE_MOVE") {
+      badge = `<span class="tag undo_conflict">Drift · Edit preserved</span>` +
+        `<div class="mono" style="color:var(--muted);margin-top:3px">edited copy kept: ${esc((conflict.moved_sha256 || "").slice(0, 10))}…</div>`;
+    } else if (wasRestored && hasSrc && !hasDst) {
+      badge = `<span class="tag undone">Restored (Undo)</span>` +
+        `<div class="mono" style="color:var(--muted);margin-top:3px">verified: ${esc(((afterMap[f.filename] || {}).sha256 || "").slice(0, 10))}…</div>`;
+    } else if (hasDst && !hasSrc) {
+      badge = '<span class="tag completed">Moved</span>';
+    } else if (modifiedSet.has(f.filename)) {
+      badge = '<span class="tag blocked">External drift · Halted</span>';
+    } else if (sc.undo_reconciliation) {
+      badge = '<span class="tag requested">Never moved</span>';
+    } else {
+      badge = '<span class="tag requested">Unchanged</span>';
+    }
+    return `<tr><td class="mono">${esc(f.filename)}</td><td class="mono">${esc(dst)}</td><td>${badge}</td></tr>`;
+  }).join("");
+
+  document.getElementById("parityNote").textContent =
+    `Crew-visible vs crew-hidden disk receipt parity: ${DATA.receipt_parity.identical_disk_receipts ? "IDENTICAL" : "DIFF"} ` +
+    `(${DATA.receipt_parity.visible_sha256.slice(0, 14)} == ${DATA.receipt_parity.hidden_sha256.slice(0, 14)})`;
+
+  // Workload summary (catalog estimates)
+  const w = DATA.workload_summary;
+  document.getElementById("workloadMetrics").innerHTML = `
+    <div class="metric"><b>${w.by_optimal_mode.inside} / ${w.total_tasks}</b><span>Catalog: inside container</span></div>
+    <div class="metric"><b>${w.by_optimal_mode.mail_slot} / ${w.total_tasks}</b><span>Catalog: narrow Mail Slot</span></div>
+    <div class="metric"><b>${w.by_optimal_mode.interactive_pilot} / ${w.total_tasks}</b><span>Catalog: Interactive Pilot</span></div>
+    <div class="metric"><b>-${w.time_saved_pct}%</b><span>Estimated time vs all-interactive (${w.tiered_total_ms}ms vs ${w.conventional_total_ms}ms)</span></div>
+    <div class="metric"><b>${w.tiered_interruptions} vs ${w.conventional_interruptions}</b><span>Estimated human interruptions</span></div>
+    <div class="metric"><b>${w.tiered_high_error_risk_tasks} vs ${w.conventional_high_error_risk_tasks}</b><span>Catalog high error-risk tasks</span></div>
+  `;
+
+  // Toggle states
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.view === state.view)));
+  document.getElementById("crewToggle").setAttribute("aria-pressed", String(state.crewVisible));
+  document.getElementById("crewToggle").textContent = state.crewVisible ? "Crew: Visible" : "Crew: Hidden";
+  document.getElementById("soundToggle").setAttribute("aria-pressed", String(state.soundOn));
+  document.getElementById("soundToggle").textContent = state.soundOn ? "Sound: On" : "Sound: Muted";
+  document.getElementById("motionToggle").setAttribute("aria-pressed", String(state.reducedMotion));
+  document.getElementById("motionToggle").textContent = state.reducedMotion ? "Motion: Reduced" : "Motion: Standard";
+  document.documentElement.setAttribute("data-motion", state.reducedMotion ? "reduced" : "standard");
+}
+
+// Populate scenario dropdown
+const sel = document.getElementById("scenarioSel");
+Object.values(DATA.scenarios).forEach(sc => {
+  const opt = document.createElement("option");
+  opt.value = sc.id;
+  opt.textContent = sc.title;
+  sel.appendChild(opt);
+});
+sel.value = state.scenarioId;
+sel.addEventListener("change", () => {
+  state.scenarioId = sel.value;
+  state.revokedByUser = false;
+  state.declinedByUser = false;
+  state.extraEvents = [];
+  state.crewVisible = currentScenario().crew_default;
+  playTone(520, 45);
+  render();
+});
+
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  state.view = t.dataset.view;
+  playTone(620, 40);
+  render();
+}));
+
+document.getElementById("crewToggle").addEventListener("click", () => {
+  state.crewVisible = !state.crewVisible;
+  playTone(460, 40);
+  render();
+});
+
+document.getElementById("soundToggle").addEventListener("click", () => {
+  state.soundOn = !state.soundOn;
+  try { localStorage.setItem("derpy_door_sound", state.soundOn ? "on" : "muted"); } catch (_e) {}
+  if (state.soundOn) playTone(660, 60);
+  render();
+});
+
+document.getElementById("motionToggle").addEventListener("click", () => {
+  state.reducedMotion = !state.reducedMotion;
+  try { localStorage.setItem("derpy_door_motion", state.reducedMotion ? "reduced" : "standard"); } catch (_e) {}
+  render();
+});
+
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+});
+
+function triggerStop() {
+  if (state.revokedByUser) {
+    document.getElementById("decisionFeedback").textContent =
+      "Already stopped. Host access remains revoked; use Reset Replay to inspect the scenario baseline again.";
+    render();
+    return;
+  }
+  state.revokedByUser = true;
+  state.extraEvents.push({
+    seq: currentScenario().events.length + state.extraEvents.length + 1,
+    ts: new Date().toISOString().slice(0, 19) + "Z",
+    stream: "live",
+    kind: "revoked",
+    actor: "Operator",
+    avatar_form: "Odalys Paperclip",
+    badge_state: "home",
+    device_id: "box:derpy",
+    profile: currentScenario().profile,
+    action: "mail_slot_move",
+    target_public: "[authorized-folder]",
+    reason_code: "STOP_REVOKED_UI",
+    detail: "External Stop control pressed. All further writes halted immediately; avatar returned inside.",
+  });
+  document.getElementById("decisionFeedback").textContent = "Stopped immediately. No further host actions can execute.";
+  playTone(220, 90);
+  render();
+}
+
+function resetReplay() {
+  state.revokedByUser = false;
+  state.declinedByUser = false;
+  state.extraEvents = [];
+  state.crewVisible = currentScenario().crew_default;
+  document.getElementById("decisionFeedback").textContent =
+    "Offline replay reset to scenario baseline. Inspect the proposed move list before authorizing a single move.";
+  playTone(520, 45);
+  render();
+}
+
+document.getElementById("stopBtn").addEventListener("click", triggerStop);
+document.getElementById("resetReplayBtn").addEventListener("click", resetReplay);
+document.addEventListener("keydown", e => {
+  if (e.repeat) return;
+  if (e.shiftKey && (e.key === "S" || e.key === "s")) triggerStop();
+});
+
+document.getElementById("btnAllowOnce").addEventListener("click", () => {
+  if (state.revokedByUser) {
+    document.getElementById("decisionFeedback").textContent =
+      "Session is stopped and revoked. Use Reset Replay to inspect a fresh scenario baseline.";
+    render();
+    return;
+  }
+  state.declinedByUser = false;
+  document.getElementById("decisionFeedback").textContent =
+    currentScenario().installed
+      ? "Allow once selected: bound mail-slot grant covers only these 6 proposed moves (no mouse/keyboard/bin)."
+      : "This Client profile omits PC pilot. Kept safe inside container and prepared organized ZIP export instead.";
+  playTone(740, 55);
+  render();
+});
+
+document.getElementById("btnRevise").addEventListener("click", () => {
+  document.getElementById("decisionFeedback").textContent =
+    "Plan stays inside the container for revision. Nothing has moved on the host.";
+  playTone(540, 45);
+  render();
+});
+
+document.getElementById("btnDecline").addEventListener("click", () => {
+  state.declinedByUser = true;
+  document.getElementById("decisionFeedback").textContent =
+    "No problem — host access declined. Your files stayed untouched, and you can still download the organized preview.";
+  playTone(380, 50);
+  render();
+});
+
+document.getElementById("btnAntics").addEventListener("click", () => {
+  state.extraEvents.push({
+    seq: currentScenario().events.length + state.extraEvents.length + 1,
+    ts: new Date().toISOString().slice(0, 19) + "Z",
+    stream: "antics",
+    kind: "slapstick",
+    actor: "nell",
+    avatar_form: "Nellgulp",
+    badge_state: "antics-only",
+    device_id: "box:derpy",
+    profile: currentScenario().profile,
+    action: "none",
+    target_public: "[cardboard-prop:drawing-of-recycle-bin]",
+    reason_code: "FICTIONAL_ANTICS_NO_HOST_PATH",
+    detail: "Nellgulp tiptoes loudly and grabs a cardboard drawing of the Recycle Bin. Tally confirms real Recycle Bin is untouched.",
+  });
+  document.getElementById("decisionFeedback").textContent =
+    "Fictional antics triggered on the antics channel only. Zero host files or Recycle Bin touched.";
+  playTone(310, 60);
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

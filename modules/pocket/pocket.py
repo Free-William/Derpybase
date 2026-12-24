@@ -23,7 +23,9 @@ import csv
 import hashlib
 import hmac
 import json
+import math
 import os
+import re
 import secrets
 import sqlite3
 import sys
@@ -52,11 +54,25 @@ def limits():
 L = limits()
 
 
+_B64U_RE = re.compile(r"^[A-Za-z0-9_-]*$")
+_TO_RE = re.compile(r"^[A-Za-z0-9:_.-]{1,64}$")
+
+
+def _no_nonstandard_json(token):
+    raise ValueError("non-standard JSON number: %s" % token)
+
+
+def _json_loads(raw):
+    return json.loads(raw, parse_constant=_no_nonstandard_json)
+
+
 def b64u(b):
     return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
 
 
 def unb64u(s):
+    if not isinstance(s, str) or len(s) % 4 == 1 or not _B64U_RE.match(s):
+        raise ValueError("bad base64url")
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 
 
@@ -110,13 +126,16 @@ def seal(keys, direction, obj, nonce=None):
 
 
 def open_seal(keys, direction, env):
-    if not isinstance(env, dict) or env.get("v") != 1:
+    if not isinstance(env, dict) or env.get("v") != 1 or isinstance(env.get("v"), bool):
         raise ValueError("not a pocket envelope")
     n, c, t = unb64u(env["n"]), unb64u(env["c"]), unb64u(env["t"])
     want = hmac.new(keys.mac[direction], SEAL + b"|" + direction.encode() + b"|" + n + c, hashlib.sha256).digest()
     if len(n) != 16 or not hmac.compare_digest(want, t):
         raise ValueError("seal broken")
-    return json.loads(unpad(bytes(a ^ b for a, b in zip(c, _stream(keys.enc[direction], n, len(c))))))
+    obj = _json_loads(unpad(bytes(a ^ b for a, b in zip(c, _stream(keys.enc[direction], n, len(c))))).decode("utf-8"))
+    if not isinstance(obj, dict):
+        raise ValueError("not a pocket object")
+    return obj
 
 
 def pin_key(keys, pin):
@@ -156,21 +175,35 @@ class Postbox:
         self.lock = threading.Lock()
         self.cv = threading.Condition(self.lock)
 
+    def close(self):
+        with self.cv:
+            self.db.close()
+
     @staticmethod
     def ok_mb(mb):
-        return len(mb) == 32 and all(ch in "0123456789abcdef" for ch in mb)
+        return isinstance(mb, str) and len(mb) == 32 and all(ch in "0123456789abcdef" for ch in mb)
+
+    def _check_mbs(self, mbs):
+        if not mbs or len(mbs) > L["max_mailboxes"] or not all(self.ok_mb(m) for m in mbs):
+            raise ValueError("bad mailbox")
 
     def put(self, mb, body):
         if not self.ok_mb(mb):
             raise ValueError("bad mailbox")
         if len(body) > L["envelope_bytes"]:
             raise OverflowError("envelope too big")
-        env = json.loads(body)
+        env = _json_loads(body)
+        if not isinstance(env, dict):
+            raise ValueError("not an envelope")
         if set(env) != {"v", "n", "c", "t"}:
+            raise ValueError("not an envelope")
+        if env["v"] != 1 or isinstance(env["v"], bool) or not all(
+                isinstance(env[k], str) and _B64U_RE.match(env[k]) for k in ("n", "c", "t")):
             raise ValueError("not an envelope")
         with self.cv:
             now = time.time()
             self.db.execute("delete from env where at < ?", (now - L["ttl_seconds"],))
+            self.db.execute("delete from seen where at < ?", (now - L["ttl_seconds"],))
             cur = self.db.execute("insert into env(mb, at, e) values(?,?,?)", (mb, now, json.dumps(env)))
             self.db.execute("delete from env where mb=? and id not in (select id from env where mb=? order by id desc limit ?)",
                             (mb, mb, L["mailbox_items"]))
@@ -178,9 +211,11 @@ class Postbox:
             return cur.lastrowid
 
     def get(self, mbs, after=0, wait=0):
-        if not mbs or len(mbs) > 16 or not all(self.ok_mb(m) for m in mbs):
-            raise ValueError("bad mailbox")
-        end = time.time() + min(max(wait, 0), 30)
+        self._check_mbs(mbs)
+        if not isinstance(wait, (int, float)) or isinstance(wait, bool) or not math.isfinite(wait):
+            raise ValueError("bad wait")
+        after = int(after)
+        end = time.time() + min(max(float(wait), 0.0), float(L["max_wait_seconds"]))
         with self.cv:
             while True:
                 now = time.time()
@@ -199,16 +234,32 @@ class Postbox:
             self.db.execute("delete from env where mb=? and id<=?", (mb, int(upto)))
 
     def seen(self, mbs):
-        if not all(self.ok_mb(m) for m in mbs):
-            raise ValueError("bad mailbox")
+        self._check_mbs(mbs)
         q = "select mb, at from seen where mb in (%s)" % ",".join("?" * len(mbs))
         now = time.time()
-        return {m: round(now - at, 1) for m, at in self.db.execute(q, list(mbs)).fetchall()}
+        with self.cv:
+            return {m: round(now - at, 1) for m, at in self.db.execute(q, list(mbs)).fetchall()}
 
 
-def relay_server(box, host="127.0.0.1", port=8790):
+def relay_server(box, host="127.0.0.1", port=8790, per_minute=None):
     import http.server
     import socketserver
+
+    rate_limit = L["relay_per_minute"] if per_minute is None else per_minute
+    rate_lock = threading.Lock()
+    rate_counts = {}
+
+    def _rate_ok(addr):
+        if not rate_limit or rate_limit <= 0:
+            return True
+        bucket = int(time.time() // 60)
+        key = hashlib.sha256(("%s|%d" % (addr, bucket)).encode()).hexdigest()
+        with rate_lock:
+            if len(rate_counts) > 5000:
+                rate_counts.clear()
+            n = rate_counts.get(key, 0) + 1
+            rate_counts[key] = n
+            return n <= rate_limit
 
     class H(http.server.BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -236,6 +287,8 @@ def relay_server(box, host="127.0.0.1", port=8790):
             return [p for p in u.path.split("/") if p], urllib.parse.parse_qs(u.query)
 
         def do_GET(self):
+            if not _rate_ok(self.client_address[0]):
+                return self._send(429, {"error": "slow down"})
             parts, q = self._parts()
             try:
                 if len(parts) == 2 and parts[0] == "m":
@@ -245,21 +298,35 @@ def relay_server(box, host="127.0.0.1", port=8790):
                     return self._send(200, {"seen": box.seen(parts[1].split(","))})
                 if parts == []:
                     return self._send(200, {"postbox": "pocket-seal-1", "reads": "nothing", "keeps_seconds": L["ttl_seconds"]})
-            except ValueError as e:
+            except (ValueError, OverflowError) as e:
                 return self._send(400, {"error": str(e)})
             self._send(404, {"error": "not found"})
 
         def do_POST(self):
+            if not _rate_ok(self.client_address[0]):
+                return self._send(429, {"error": "slow down"})
             parts, _ = self._parts()
-            n = int(self.headers.get("Content-Length") or 0)
+            raw_len = self.headers.get("Content-Length")
+            try:
+                n = int(raw_len) if raw_len is not None else 0
+            except ValueError:
+                self.close_connection = True
+                return self._send(400, {"error": "bad content-length"})
+            if n < 0:
+                self.close_connection = True
+                return self._send(400, {"error": "bad content-length"})
             if n > L["envelope_bytes"]:
+                self.close_connection = True
                 return self._send(413, {"error": "envelope too big"})
             body = self.rfile.read(n)
             try:
                 if len(parts) == 2 and parts[0] == "m":
                     return self._send(200, {"id": box.put(parts[1], body)})
                 if len(parts) == 2 and parts[0] == "ack":
-                    box.ack(parts[1], json.loads(body or b"{}").get("upto", 0))
+                    j = _json_loads(body or b"{}")
+                    if not isinstance(j, dict):
+                        raise ValueError("bad ack")
+                    box.ack(parts[1], j.get("upto", 0))
                     return self._send(200, {"ok": True})
             except OverflowError as e:
                 return self._send(413, {"error": str(e)})
@@ -276,17 +343,28 @@ def relay_server(box, host="127.0.0.1", port=8790):
 
 # ------------------------------------------------------------------------------------- talking to a postbox
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, "postbox redirects are refused", headers, fp)
+
+
 class Courier:
     def __init__(self, base):
-        self.base = base.rstrip("/")
-        self.opener = urllib.request.build_opener()
+        u = urllib.parse.urlsplit(str(base or ""))
+        if u.scheme not in ("http", "https") or not u.netloc:
+            raise ValueError("relay URL must be http:// or https://")
+        self.base = str(base).rstrip("/")
+        self.opener = urllib.request.build_opener(_NoRedirect())
 
     def _req(self, method, path, body=None, timeout=40):
         data = json.dumps(body).encode() if body is not None else None
         req = urllib.request.Request(self.base + path, data=data, method=method,
                                      headers={"Content-Type": "application/json"})
         with self.opener.open(req, timeout=timeout) as r:
-            return json.loads(r.read())
+            raw = r.read(L["relay_response_bytes"] + 1)
+            if len(raw) > L["relay_response_bytes"]:
+                raise ValueError("postbox reply too big")
+            return _json_loads(raw)
 
     def put(self, mb, env):
         return self._req("POST", "/m/" + mb, env)["id"]
@@ -343,11 +421,12 @@ class State:
     def event(self, device, verb, tier, outcome, detail=""):
         f = self.d / "events.csv"
         new = not f.exists()
+        clean = lambda s: str(s or "").replace("\r", " ").replace("\n", " ")
         with open(f, "a", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)
             if new:
                 w.writerow(["at", "device", "verb", "tier", "outcome", "detail"])
-            w.writerow([time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), device, verb, tier, outcome, detail[:200]])
+            w.writerow([time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), clean(device)[:64], clean(verb)[:64], clean(tier)[:32], clean(outcome)[:32], clean(detail)[:200]])
 
 
 def events(state):
@@ -420,6 +499,30 @@ def trim(obj, budget):
             return o
         obj = cut(obj)
         cap //= 2
+    if size(obj) > budget and isinstance(obj, dict):
+        keep_top = {"re", "verb", "ok", "error", "locked", "pin_tries_left"}
+        max_keys = 64
+        while size(obj) > budget and max_keys >= 1:
+            def shrink_dict(o, top=False):
+                if isinstance(o, dict):
+                    items = list(o.items())
+                    if not top and len(items) > max_keys:
+                        out = {k: shrink_dict(v) for k, v in items[:max_keys]}
+                        out["_more_keys"] = len(items) - max_keys
+                        return out
+                    if top and len(items) > max_keys:
+                        head = [(k, v) for k, v in items if k in keep_top]
+                        rest = [(k, v) for k, v in items if k not in keep_top][:max(0, max_keys - len(head))]
+                        return {k: shrink_dict(v) for k, v in head + rest}
+                    return {k: shrink_dict(v) for k, v in items}
+                if isinstance(o, list):
+                    return [shrink_dict(x) for x in o[:max(1, max_keys)]]
+                return o
+            obj = shrink_dict(obj, top=True)
+            max_keys //= 2
+        if size(obj) > budget:
+            obj = {k: obj[k] for k in keep_top if k in obj}
+            obj["data"] = {"truncated": True}
     return obj
 
 
@@ -458,16 +561,26 @@ class Bridge:
         except (ValueError, KeyError, TypeError):
             self.state.event(dev.get("name", dev_id), "?", "?", "refused", "seal broken")
             return None                                   # not from this phone: no answer at all
-        seq = int(req.get("seq", 0))
-        verb = str(req.get("verb", ""))
+        raw_seq = req.get("seq")
+        raw_verb = req.get("verb", "")
+        verb = raw_verb if isinstance(raw_verb, str) and len(raw_verb) <= 64 else ""
         row = VERBS.get(verb)
         tier = row["tier"] if row else "?"
-        reply = {"re": seq, "verb": verb}
+        seq = raw_seq if isinstance(raw_seq, int) and not isinstance(raw_seq, bool) else None
+        reply = {"re": seq if seq is not None else 0, "verb": verb}
         try:
+            if seq is None:
+                raise Refused("bad sequence number")
             if seq <= dev.get("seq", 0):
                 raise Refused("that envelope was already opened (replay refused)")
+            raw_at = req.get("at")
+            if not isinstance(raw_at, (int, float)) or isinstance(raw_at, bool) or not math.isfinite(raw_at):
+                raise Refused("bad timestamp")
             if abs(time.time() * 1000 - float(req.get("at", 0))) > L["clock_skew_seconds"] * 1000:
                 raise Refused("that envelope is too old or from the future; check the phone's clock")
+            raw_args = req.get("args")
+            if raw_args is not None and not isinstance(raw_args, dict):
+                raise Refused("bad arguments")
             dev["seq"] = seq                              # spent even if the verb is refused below
             dev["last_seen"] = time.time()
             if verb == "hello":
@@ -481,13 +594,13 @@ class Bridge:
                     raise Refused("this phone is locked to look-only; pair it again at the PC to unlock")
                 if tier == "sure":
                     self.check_pin(dev, req, seq, verb)
-                reply["data"] = self.do(row, req.get("args") or {}, dev, data)
+                reply["data"] = self.do(row, raw_args or {}, dev, data)
                 reply["ok"] = True
             self.state.event(dev.get("name", dev_id), verb, tier, "done")
         except Refused as e:
             reply["ok"], reply["error"] = False, str(e)
             self.state.event(dev.get("name", dev_id), verb, tier, "refused", str(e))
-        reply["pin_tries_left"] = L["pin_tries"] - dev.get("pin_misses", 0)
+        reply["pin_tries_left"] = max(0, L["pin_tries"] - dev.get("pin_misses", 0))
         reply["locked"] = bool(dev.get("locked"))
         reply = trim(reply, L["reply_bytes"])
         return seal(keys, "b2p", reply)
@@ -512,16 +625,35 @@ class Bridge:
             if not self.home:
                 raise Refused("Derpy Home isn't connected to the bridge")
             method, path = target.split(" ", 1)
+            if row["verb"] == "plan":
+                nm = str(args.get("name", ""))
+                if not nm or nm in (".", "..") or any(ch in nm for ch in ("/", "\\", "\x00")) or any(ord(ch) < 32 or ord(ch) == 127 for ch in nm):
+                    raise Refused("bad plan name")
+            elif row["verb"] == "job":
+                jid = str(args.get("id", ""))
+                if not jid or jid in (".", "..") or any(ch in jid for ch in ("/", "\\", "\x00")) or any(ord(ch) < 32 or ord(ch) == 127 for ch in jid):
+                    raise Refused("bad job id")
+                since = args.get("since", 0)
+                if isinstance(since, bool) or not str(since).isdigit():
+                    raise Refused("bad job offset")
+                args["since"] = int(since)
             for k in want:
                 if "{%s}" % k in path:
                     path = path.replace("{%s}" % k, urllib.parse.quote(str(args.pop(k, "0")), safe=""))
             if row["verb"] == "send-file":
-                raw = unb64u(str(args.get("data", "")))
+                try:
+                    raw = unb64u(str(args.get("data", "")))
+                except (ValueError, TypeError):
+                    raise Refused("that file arrived corrupted")
                 if not raw:
                     raise Refused("that file arrived empty")
                 if len(raw) > L["file_bytes"]:
                     raise Refused("files through the postbox stop at %d KB" % (L["file_bytes"] // 1024))
-                out = self.home.call("POST", path, raw=raw, headers={"X-Filename": urllib.parse.quote(str(args.get("name", "from-phone.csv"))),
+                fname = str(args.get("name", "from-phone.csv")).replace("\\", "/").rsplit("/", 1)[-1]
+                fname = "".join(ch for ch in fname if 32 <= ord(ch) < 127).strip()
+                if not fname or fname in (".", ".."):
+                    fname = "from-phone.csv"
+                out = self.home.call("POST", path, raw=raw, headers={"X-Filename": urllib.parse.quote(fname, safe=""),
                                                                      "Content-Type": "application/octet-stream"})
             elif row["verb"] in ("stop", "door-resume"):
                 out = self.home.call("POST", path, {"on": row["verb"] == "stop"})
@@ -544,7 +676,8 @@ class Bridge:
                 box = (self.work or Path(".")) / "pocket-inbox"
                 box.mkdir(parents=True, exist_ok=True)
                 name = time.strftime("%Y%m%d-%H%M%S-") + secrets.token_hex(2) + ".md"
-                (box / name).write_text("From %s, by phone:\n\n%s\n" % (dev.get("name", "a phone"), text), "utf-8")
+                who = "".join(ch if 32 <= ord(ch) < 127 else " " for ch in str(dev.get("name", "a phone")))[:40]
+                (box / name).write_text("From %s, by phone:\n\n%s\n" % (who, text), "utf-8")
                 return {"saved": "pocket-inbox/" + name}
         raise Refused("no way to do %r on this PC" % row["verb"])
 
@@ -566,9 +699,16 @@ class Bridge:
             if not str(args.get("text", "")).strip():
                 raise Refused("nothing to say")
             if args.get("to"):
-                argv += ["--to", str(args["to"])]
-        p = subprocess.run(self.derpy_argv + argv, capture_output=True, text=True, timeout=60,
-                           encoding="utf-8", errors="replace")
+                to = str(args["to"])
+                if not _TO_RE.match(to):
+                    raise Refused("that isn't a valid recipient name")
+                at = argv.index("--") if "--" in argv else len(argv)
+                argv[at:at] = ["--to", to]
+        try:
+            p = subprocess.run(self.derpy_argv + argv, capture_output=True, text=True, timeout=60,
+                               encoding="utf-8", errors="replace")
+        except subprocess.TimeoutExpired:
+            raise Refused("derpy %s timed out" % argv[0])
         lines = [ln for ln in (p.stdout + p.stderr).splitlines() if ln.strip()]
         if p.returncode != 0:
             raise Refused((lines[-1] if lines else "derpy %s failed" % argv[0])[:300])
@@ -608,8 +748,9 @@ def baked():
 
 def bake():
     f = HERE / "app" / "rows.js"
-    f.write_text("// Generated from modules/pocket/rows/*.csv by `pocket.py bake`. Change the rows, not this file.\n"
-                 "window.POCKET_ROWS = %s;\n" % json.dumps(baked(), indent=1, ensure_ascii=False), "utf-8")
+    with open(f, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("// Generated from modules/pocket/rows/*.csv by `pocket.py bake`. Change the rows, not this file.\n"
+                 "window.POCKET_ROWS = %s;\n" % json.dumps(baked(), indent=1, ensure_ascii=False))
     return f
 
 
@@ -624,66 +765,112 @@ def say(*a):
     print(*a, flush=True)          # the pair link must reach a pipe at once (a parent may be waiting for it)
 
 
-def pair(state, courier, relay, app, box_name, confirm=input, wait_s=None, out=say, page=True):
+def pair(state, courier, relay, app, box_name, confirm=input, wait_s=None, out=say, page=True, open_page=False):
     secret = secrets.token_bytes(32)
     keys = Keys(secret)
     link = pair_payload(keys, relay, box_name, app)
-    if page:
-        f = state.d / "pair.html"
-        f.write_text(PAIR_PAGE.replace("__LINK__", json.dumps(link)).replace("__QR__", (HERE / "app" / "vendor" / "qrcode.js").read_text("utf-8") + (HERE / "app" / "qr.js").read_text("utf-8")), "utf-8")
-        try:
-            os.chmod(f, 0o600)
-        except OSError:
-            pass
-        out("Scan the QR code on %s with your phone's camera (it works for %d minutes)." % (f, L["pair_minutes"]))
-    out("PAIR-LINK %s" % link)
-    end = time.time() + (wait_s or L["pair_minutes"] * 60)
-    after = 0
-    while time.time() < end:
-        for it in courier.get([keys.to_box], after, 20):
-            after = max(after, it["id"])
+    page_file = state.d / "pair.html"
+    try:
+        if page:
+            page_file.write_text(PAIR_PAGE.replace("__LINK__", json.dumps(link)).replace("__QR__", (HERE / "app" / "vendor" / "qrcode.js").read_text("utf-8") + (HERE / "app" / "qr.js").read_text("utf-8")), "utf-8")
             try:
-                hello = open_seal(keys, "p2b", it["e"])
-            except (ValueError, KeyError, TypeError):
-                continue
-            if hello.get("verb") != "hello":
-                continue
-            code = confirm_code(keys, it["e"])
-            name = str((hello.get("args") or {}).get("name") or "a phone")[:40]
-            ans = confirm("'%s' wants to pair. Your phone shows %s %s. Same code? Pair it? [y/N] " % (name, code[:3], code[3:]))
-            courier.ack(keys.to_box, after)
-            if str(ans).strip().lower() not in ("y", "yes"):
-                courier.put(keys.to_phone, seal(keys, "b2p", {"re": hello.get("seq"), "verb": "hello", "ok": False, "error": "not paired: the PC said no"}))
-                (state.d / "pair.html").unlink(missing_ok=True)
-                return None
-            with state.lock:
-                data = state.load()
-                data["box_name"] = box_name
-                dev_id = "ph-" + secrets.token_hex(4)
-                pk = str((hello.get("args") or {}).get("pin_key") or "")
-                data["devices"][dev_id] = {"name": name, "secret": b64u(secret), "pin_key": pk if len(unb64u(pk)) == 32 else "",
-                                           "paired": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "seq": int(hello.get("seq", 1))}
-                state.save(data)
-            state.event(name, "pair", "settings", "done")
-            courier.put(keys.to_phone, seal(keys, "b2p", {"re": hello.get("seq"), "verb": "hello", "ok": True,
-                                                          "data": {"box": box_name, "device": dev_id}}))
-            (state.d / "pair.html").unlink(missing_ok=True)
-            out("Paired '%s' as %s." % (name, dev_id))
-            return dev_id
-    (state.d / "pair.html").unlink(missing_ok=True)
-    out("No phone answered in time; run pair again.")
-    return None
+                os.chmod(page_file, 0o600)
+            except OSError:
+                pass
+            if open_page:
+                try:
+                    import webbrowser
+                    webbrowser.open(page_file.as_uri())
+                except Exception:
+                    pass
+            out("Scan the QR code on %s with your phone's camera (it works for %d minutes)." % (page_file, L["pair_minutes"]))
+        out("PAIR-LINK %s" % link)
+        end = time.time() + (wait_s or L["pair_minutes"] * 60)
+        after = 0
+        while time.time() < end:
+            for it in courier.get([keys.to_box], after, 20):
+                after = max(after, it["id"])
+                try:
+                    hello = open_seal(keys, "p2b", it["e"])
+                except (ValueError, KeyError, TypeError):
+                    continue
+                if hello.get("verb") != "hello":
+                    continue
+                raw_at = hello.get("at")
+                if not isinstance(raw_at, (int, float)) or isinstance(raw_at, bool) or not math.isfinite(raw_at) or abs(time.time() * 1000 - float(raw_at)) > L["clock_skew_seconds"] * 1000:
+                    continue
+                raw_seq = hello.get("seq", 1)
+                if not isinstance(raw_seq, int) or isinstance(raw_seq, bool) or raw_seq < 1:
+                    continue
+                hargs = hello.get("args") if isinstance(hello.get("args"), dict) else {}
+                code = confirm_code(keys, it["e"])
+                name = "".join(ch if 32 <= ord(ch) < 127 else " " for ch in str(hargs.get("name") or "a phone"))[:40]
+                ans = confirm("'%s' wants to pair. Your phone shows %s %s. Same code? Pair it? [y/N] " % (name, code[:3], code[3:]))
+                courier.ack(keys.to_box, after)
+                if str(ans).strip().lower() not in ("y", "yes"):
+                    courier.put(keys.to_phone, seal(keys, "b2p", {"re": raw_seq, "verb": "hello", "ok": False, "error": "not paired: the PC said no"}))
+                    return None
+                pk = str(hargs.get("pin_key") or "")
+                try:
+                    pk_ok = pk if len(unb64u(pk)) == 32 else ""
+                except (ValueError, TypeError):
+                    pk_ok = ""
+                with state.lock:
+                    data = state.load()
+                    data["box_name"] = box_name
+                    data["relay"] = relay
+                    data["app"] = app
+                    dev_id = "ph-" + secrets.token_hex(4)
+                    data["devices"][dev_id] = {"name": name, "secret": b64u(secret), "pin_key": pk_ok,
+                                               "paired": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "seq": raw_seq}
+                    state.save(data)
+                state.event(name, "pair", "settings", "done")
+                courier.put(keys.to_phone, seal(keys, "b2p", {"re": raw_seq, "verb": "hello", "ok": True,
+                                                              "data": {"box": box_name, "device": dev_id}}))
+                out("Paired '%s' as %s." % (name, dev_id))
+                return dev_id
+        out("No phone answered in time; run pair again.")
+        return None
+    finally:
+        page_file.unlink(missing_ok=True)
 
 
 PAIR_PAGE = """<!doctype html><meta charset="utf-8"><title>Pair a phone with Derpy</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>body{font:16px system-ui;background:#0f1220;color:#e6e9ff;display:grid;place-items:center;min-height:100vh;margin:0}
-main{text-align:center;max-width:28rem}canvas{background:#fff;padding:14px;border-radius:14px;image-rendering:pixelated}
-p{color:#aab}</style><main><h1>Pair a phone</h1><canvas id=q width=300 height=300></canvas>
-<p>Point your phone's camera at the code. When it asks, check the six digits on the phone match the ones in the
-window where you ran <code>pair</code>, then say yes there.</p><p>This page is private to this PC and disappears once
-paired. Don't photograph or share it.</p></main><script>__QR__
-drawQR(document.getElementById('q'), __LINK__);</script>"""
+main{text-align:center;max-width:28rem;padding:1rem}canvas{background:#fff;padding:14px;border-radius:14px;image-rendering:pixelated}
+p{color:#aab}.actions{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:.75rem}
+button{padding:.6rem 1.1rem;border-radius:10px;border:1px solid #39446e;background:#1a1f35;color:#e6e9ff;font:inherit;cursor:pointer}
+#cpmsg{min-height:1.25em;color:#d6dcff;margin:.6rem 0 0}#cpmsg.err{color:#ffb4a2}
+#linkwrap{margin-top:.6rem}#linkbox{width:100%;box-sizing:border-box;padding:.55rem .7rem;border-radius:8px;border:1px solid #39446e;background:#14182b;color:#e6e9ff;font:13px ui-monospace,monospace}</style><main><h1>Pair a phone</h1><canvas id=q width=300 height=300></canvas>
+<div class=actions><button id=cp type=button>Copy pairing link</button><button id=show type=button aria-expanded=false aria-controls=linkwrap>Show link to select</button></div>
+<p id=cpmsg role=status aria-live=polite></p>
+<div id=linkwrap hidden><input id=linkbox type=text readonly aria-label="Pairing link"></div>
+<p>Point your phone's camera at the code. If your phone already has Derpy Pocket on its Home Screen, copy the link
+and paste it inside the app's <b>Pair a PC</b> box so it pairs directly into the installed app. Copying on this PC
+only helps if your phone shares this clipboard (or you open Derpy Pocket on this same device); otherwise scan the QR code.</p>
+<p>Check the six digits on the phone match the ones in the window where you ran <code>pair</code>, then say yes there.
+This page is private to this PC and disappears once paired. Don't photograph or share it.</p></main><script>__QR__
+var L=__LINK__;drawQR(document.getElementById('q'), L);
+(function(){
+var cp=document.getElementById('cp'),sh=document.getElementById('show'),msg=document.getElementById('cpmsg'),wrap=document.getElementById('linkwrap'),box=document.getElementById('linkbox');
+function setMsg(text,bad){msg.textContent=text;msg.className=bad?'err':'';}
+function reveal(selectNow){wrap.hidden=false;box.value=L;sh.textContent='Hide link';sh.setAttribute('aria-expanded','true');if(selectNow){box.focus();box.select();}}
+function hide(){wrap.hidden=true;box.value='';sh.textContent='Show link to select';sh.setAttribute('aria-expanded','false');}
+function onCopyFail(reason){cp.textContent='Copy failed — select link below';reveal(true);setMsg('Could not copy automatically ('+reason+'). The pairing link is shown and selected below so you can copy it yourself, or scan the QR code.',true);}
+sh.onclick=function(){if(wrap.hidden)reveal(true);else hide();};
+box.onclick=function(){box.select();};
+cp.onclick=function(){
+var api=navigator.clipboard&&typeof navigator.clipboard.writeText==='function'?navigator.clipboard:null;
+if(!api){onCopyFail('clipboard unavailable in this browser context');return;}
+try{
+Promise.resolve(api.writeText(L)).then(function(){
+cp.textContent='Copied — paste in Derpy Pocket';
+setMsg('Pairing link copied. Paste it into Derpy Pocket\u2019s Pair a PC box if your phone shares this clipboard.',false);
+},function(){onCopyFail('clipboard access denied');});
+}catch(e){onCopyFail('clipboard access blocked');}
+};
+})();</script>"""
 
 
 # --------------------------------------------------------------------------------------------------- CLI
@@ -699,11 +886,16 @@ def main(argv=None):
         p = sub.add_parser(name)
         p.add_argument("--state", default=None)
         if name in ("pair", "run"):
-            p.add_argument("--relay", required=True)
+            p.add_argument("--relay", default=None, help="postbox URL (remembers the last paired relay if omitted)")
         if name == "pair":
-            p.add_argument("--app", required=True)
+            p.add_argument("--app", default=None, help="phone app URL (remembers the last paired app if omitted)")
             p.add_argument("--name", default=__import__("platform").node() or "my PC")
             p.add_argument("--yes", action="store_true", help="say yes to the first phone (tests only)")
+            p.add_argument("--open", dest="open_page", action="store_true", help="open pair.html in the browser automatically")
+            p.add_argument("--run", dest="and_run", action="store_true", help="start the bridge immediately after pairing succeeds")
+            p.add_argument("--home")
+            p.add_argument("--token")
+            p.add_argument("--work")
         if name == "run":
             p.add_argument("--home")
             p.add_argument("--token")
@@ -747,9 +939,23 @@ def main(argv=None):
         state.event(a.device, "revoke", "settings", "done")
         print("forgot %s: its key is gone from this PC" % a.device)
         return 0
-    courier = Courier(a.relay)
+    saved = state.load()
+    relay = a.relay or saved.get("relay")
+    if not relay:
+        print("need --relay URL the first time (after pairing, pocket remembers it)", file=sys.stderr)
+        return 2
+    courier = Courier(relay)
     if a.cmd == "pair":
-        return 0 if pair(state, courier, a.relay, a.app, a.name, confirm=(lambda q: print(q) or "y") if a.yes else input) else 1
+        app_url = a.app or saved.get("app")
+        if not app_url:
+            print("need --app URL the first time (after pairing, pocket remembers it)", file=sys.stderr)
+            return 2
+        dev_id = pair(state, courier, relay, app_url, a.name,
+                      confirm=(lambda q: print(q) or "y") if a.yes else input, open_page=a.open_page)
+        if not dev_id:
+            return 1
+        if not a.and_run:
+            return 0
     home = Home(a.home, a.token)
     work = a.work
     if not work:
@@ -760,16 +966,17 @@ def main(argv=None):
         except Exception:
             work = "."
     br = Bridge(state, courier, home, work=work)
-    print("bridge: checking %s for paired phones (outbound only; Ctrl+C stops)" % a.relay, flush=True)
+    once = getattr(a, "once", False)
+    print("bridge: checking %s for paired phones (outbound only; Ctrl+C stops)" % relay, flush=True)
     while True:
         try:
-            br.tick(wait=0 if a.once else L["poll_seconds"])
+            br.tick(wait=0 if once else L["poll_seconds"])
         except (OSError, ValueError) as e:
             print("postbox unreachable (%s); trying again in 10 s" % e, flush=True)
-            if a.once:
+            if once:
                 return 1
             time.sleep(10)
-        if a.once:
+        if once:
             return 0
 
 

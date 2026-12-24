@@ -108,7 +108,7 @@ window.POCKET_ROWS = {
    "verb": "say",
    "tier": "do",
    "kind": "derpy",
-   "target": "say {text} --from pocket",
+   "target": "say --from pocket -- {text}",
    "args": "text,to",
    "pick": "",
    "label": "Say",
@@ -355,6 +355,10 @@ window.POCKET_ROWS = {
   "pin_tries": 5,
   "pair_minutes": 10,
   "poll_seconds": 25,
-  "pin_rounds": 150000
+  "pin_rounds": 150000,
+  "max_mailboxes": 16,
+  "max_wait_seconds": 30,
+  "relay_response_bytes": 2097152,
+  "relay_per_minute": 240
  }
 };

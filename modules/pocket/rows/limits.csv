@@ -10,3 +10,7 @@ pin_tries,5,Wrong PINs before the phone is locked to look-only. Pair again at th
 pair_minutes,10,"A pairing QR code works for this long, and only after you say yes at the PC."
 poll_seconds,25,How long the PC's bridge waits on the postbox per check (one outbound request at a time).
 pin_rounds,150000,PBKDF2-SHA256 rounds that turn a PIN into a key on the phone.
+max_mailboxes,16,At most this many mailboxes in a single postbox poll or seen request.
+max_wait_seconds,30,The longest one postbox long-poll may wait before answering.
+relay_response_bytes,2097152,Maximum bytes the PC's bridge will read from one postbox reply.
+relay_per_minute,240,Maximum requests per client address per minute on the reference postbox.

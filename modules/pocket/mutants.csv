@@ -24,3 +24,16 @@ M16,pocket.py,"            if isinstance(o, str) and len(o) > cap * 40:
 M17,rows/verbs.csv,"run,never,,,,,Run a command,","run,do,derpy,,,,Run a command,",a row quietly gives the phone a command line
 M18,rows/tiers.csv,"brake,a paired phone,allowed,","brake,a paired phone,refused,",Stop stops working on a locked phone
 M19,relay/relay.php,$n = (int)$st->fetchColumn(); $st->closeCursor();,$n = (int)$st->fetchColumn();,"the PHP postbox leaves a read open and answers 500 ""database is locked"" when requests overlap"
+M20,rows/verbs.csv,"say,do,derpy,say --from pocket -- {text},","say,do,derpy,say {text} --from pocket,",say flag injection strips --from pocket or injects --file
+M21,pocket.py,"    return json.loads(raw, parse_constant=_no_nonstandard_json)","    return json.loads(raw)",non-standard JSON NaN/Infinity accepted in envelopes and payloads
+M22,pocket.py,"        if not isinstance(env, dict):
+            raise ValueError(""not an envelope"")",        pass,a JSON list bypasses the postbox envelope check
+M23,pocket.py,"    if not isinstance(s, str) or len(s) % 4 == 1 or not _B64U_RE.match(s):",    if False:,base64url malleability lets mutated tags open with different confirm codes
+M24,pocket.py,"        self.opener = urllib.request.build_opener(_NoRedirect())",        self.opener = urllib.request.build_opener(),the PC courier follows HTTP 302 redirects from a hostile postbox
+M25,pocket.py,"            if n < 0:
+                self.close_connection = True
+                return self._send(400, {""error"": ""bad content-length""})",            pass,negative Content-Length bypasses the header cap on the postbox
+M26,pocket.py,"        if not isinstance(wait, (int, float)) or isinstance(wait, bool) or not math.isfinite(wait):",        if False:,wait=nan hangs or crashes a postbox worker thread
+M27,pocket.py,"if(!api){onCopyFail('clipboard unavailable in this browser context');return;}",if(!api){return;},absent clipboard API leaves Copy pairing link silently unchanged
+M28,app/app.js,"      if (pairLink) { pairLink.close(); pairLink = null; }","      if (false) { pairLink.close(); pairLink = null; }",dismissing or expiring pairing sheet leaves unanswered postbox polling running
+M29,app/app.js,"      link.deadline = deadline;","      link.deadline = 0;",throttled timer lets expired pairing sheet continue polling after empty read

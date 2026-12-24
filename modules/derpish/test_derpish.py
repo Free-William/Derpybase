@@ -1476,7 +1476,7 @@ def t43_holds_sort_last():
     ok(isinstance(O["day_before"](r, lang.dt.date.min), H) and isinstance(O["day_before"](r, None), H)
        and O["day_before"](r, lang.dt.date(2026, 1, 1)) == lang.dt.date(2025, 12, 31), "day before the first day (or no day) holds")
     import compile as cp
-    ns = {"dt": lang.dt}
+    ns = {"dt": lang.dt, "collections": lang.collections}
     for h in cp.HELPERS:
         exec(cp.inspect.getsource(h), ns)
     ok(eval("held_last(list(dict.fromkeys(xs)))", ns, {"xs": [x if not isinstance(x, H) else ns["Held"](x.note) for x in xs]})[:3] == ["", "a", "b"],
@@ -1551,7 +1551,7 @@ def t44_high_shortcuts_for_hearth():
        "an empty list: share and average hold, every one of nothing says yes")
     import compile as cp
     tpl = cp.templates(lang.Language(), "python")
-    ns = {"dt": lang.dt}
+    ns = {"dt": lang.dt, "collections": lang.collections}
     for h in cp.HELPERS:
         exec(cp.inspect.getsource(h), ns)
     exec(cp.inspect.getsource(cp._groups_by).replace("_groups_by", "groups_by"), ns)
@@ -1653,7 +1653,7 @@ def t46_empty_lists_hold_in_python():
     2,792 full schedules, where Derpish holds. The same for last of, newest of and oldest of."""
     import compile as cp
     tpl = cp.templates(lang.Language(), "python")
-    ns = {"dt": lang.dt}
+    ns = {"dt": lang.dt, "collections": lang.collections}
     for h in cp.HELPERS:
         exec(cp.inspect.getsource(h), ns)
     got = {w: eval(cp.fill(tpl[w], ["xs", "key"]), ns, {"xs": [], "key": lambda x: x})

@@ -1153,10 +1153,12 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers):
         # The last slot is the computed value. Reuse its calendar check.
         r_expr = fill(reasons[word], parts + [val])
         causes_r.append(r_expr)
-        if word in ("read date", "ending of"):
-            if word == "ending of":
-                val = "(CASE WHEN %s IS NULL THEN %s END)" % (r_expr, val)
+        if word == "ending of":
+            val = "(CASE WHEN %s IS NULL THEN %s END)" % (r_expr, val)
             causes_e.append(r_expr)
+        elif word == "read date" and parts[1] != "'iso'":
+            # ISO parsing returns a normal hold. A decisive boolean can resolve it.
+            causes_e.append("(CASE WHEN %s IS NOT 'iso' THEN %s END)" % (parts[1], r_expr))
     r_col = _sql_coalesce(causes_r)
     e_col = _sql_coalesce(causes_e)
     hp = _sql_any_pred(hpreds)

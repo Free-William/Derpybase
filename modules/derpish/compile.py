@@ -107,24 +107,21 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
+HELPERS = [dl._sort, dl._TypedGroups, dl._pile_map, dl._groups, dl._checked_date, dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
            dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.whole_field, dl.is_empty, dl.add_up, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
 
 
 def _groups_by(xs, key):
-    out = {}
-    for x in xs:
-        out.setdefault(key(x), []).append(x)
-    return {k: out[k] for k in group_keys(out)}
+    return _groups(xs, key)
 
 
 # Emit imports and reserve their bindings from the same rows.
-_PY_IMPORTS = (("calendar", "calendar"), ("csv", "csv"), ("datetime", "dt"), ("decimal", "decimal"),
+_PY_IMPORTS = (("collections.abc", "collections.abc"), ("calendar", "calendar"), ("csv", "csv"), ("datetime", "dt"), ("decimal", "decimal"),
                ("fractions", "fractions"), ("functools", "functools"), ("os", "os"), ("re", "re"))
 
 
 def _uses_global(symbol):
-    return (hasattr(builtins, symbol) or symbol == "groups_by" or any(symbol == alias for _, alias in _PY_IMPORTS)
+    return (hasattr(builtins, symbol) or symbol in ("groups_by", "collections") or any(symbol == alias for _, alias in _PY_IMPORTS)
             or any(symbol == h.__name__ for h in HELPERS))
 
 
@@ -1644,7 +1641,7 @@ class _TableSQL:
                         % (a, proj, kv, kh, kr, ke, fsql)
                     )
             keyed_cte = self._add_cte(keyed_body)
-            gk_bucket = "(CASE WHEN typeof(\"derpish gk_v\") IN ('integer', 'real') THEN 'num' ELSE typeof(\"derpish gk_v\") END)"
+            gk_bucket = 'typeof("derpish gk_v")'
             groups_body = (
                 'SELECT ROW_NUMBER() OVER ('
                 'ORDER BY ("derpish gk_h" IS NOT NULL) ASC, '
@@ -1661,7 +1658,7 @@ class _TableSQL:
                 ')' % (gk_bucket, _q(keyed_cte), gk_bucket)
             )
             groups_cte = self._add_cte(groups_body)
-            k_bucket = "(CASE WHEN typeof(k.\"derpish gk_v\") IN ('integer', 'real') THEN 'num' ELSE typeof(k.\"derpish gk_v\") END)"
+            k_bucket = 'typeof(k."derpish gk_v")'
             join_on = (
                 '(k."derpish gk_h" IS NOT NULL AND g."derpish gk_h" IS NOT NULL '
                 'AND (+k."derpish gk_r") COLLATE BINARY IS (+g."derpish gk_r") COLLATE BINARY) '

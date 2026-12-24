@@ -27,6 +27,7 @@ trip, check T3), so the English is not a comment that can drift: it is the progr
   python derpish.py build                           writes views/
 """
 import argparse
+import collections.abc
 import calendar
 import csv
 import fractions
@@ -231,11 +232,9 @@ def share_out(amount, groups):
     if not keys or total == 0:
         return {}
     sign, a = (-1 if amount < 0 else 1), abs(amount)
-    got = {k: a * groups[k] // total for k in keys}
-    left = a - sum(got.values())
-    for k in keys[:left]:
-        got[k] += 1
-    return {k: sign * v for k, v in got.items()}
+    got = [a * groups[k] // total for k in keys]
+    left = a - sum(got)
+    return _pile_map((k, sign * (v + (i < left))) for i, (k, v) in enumerate(zip(keys, got)))
 
 
 def divided_by(a, b):
@@ -904,8 +903,8 @@ def add_up_each(groups, read):
         for row in rows:
             yield row if row is None or isinstance(row, Held) else read(row)
 
-    return {key: counted_total(rows if rows is None or isinstance(rows, Held) else members(rows))
-            for key, rows in groups.items()}
+    return _pile_map((key, counted_total(rows if rows is None or isinstance(rows, Held) else members(rows)))
+                     for key, rows in groups.items())
 
 
 def divide_each(totals, sizes):
@@ -915,20 +914,17 @@ def divide_each(totals, sizes):
     if totals is None or sizes is None:
         return Held("nothing on one side of divide each", "missing")
     # The site program validates the same sample for both sums. Count that sample once.
-    out = {}
-    for key, total in totals.items():
+    def ratio(key, total):
         if key not in sizes:
-            out[key] = Held("no %s to divide by" % (key,))
-            continue
+            return Held("no %s to divide by" % (key,))
         size = sizes[key]
         if isinstance(total, Counted) or isinstance(size, Counted):
             if not (isinstance(total, Counted) and isinstance(size, Counted) and total["held"] == size["held"]):
-                out[key] = Held("different missing counts in divide each", "cannot judge")
-            else:
-                out[key] = Counted(value=divided_by(total["value"], size["value"]), held=total["held"])
-        else:
-            out[key] = divided_by(total, size)
-    return out
+                return Held("different missing counts in divide each", "cannot judge")
+            return Counted(value=divided_by(total["value"], size["value"]), held=total["held"])
+        return divided_by(total, size)
+
+    return _pile_map((key, ratio(key, total)) for key, total in totals.items())
 
 
 def add_up(xs):
@@ -947,11 +943,48 @@ def add_up(xs):
     return total
 
 
+def _checked_date(text, form):
+    """Carry invalid ISO input as a hold through program evaluation."""
+    if isinstance(text, Held):
+        return text
+    try:
+        return read_date(text, form)
+    except (TypeError, ValueError, AttributeError):
+        if form != "iso":
+            raise
+        return Held("%r is not a day written %s" % (text, form), "cannot judge")
+
+
+class _TypedGroups(collections.abc.Mapping):
+    """Retain raw keys on iteration even when ordinary dict equality would merge them."""
+    def __init__(self, pairs):
+        self.data = {(type(k), k): v for k, v in pairs}
+
+    def __iter__(self):
+        return (k for _, k in self.data)
+
+    def __len__(self):
+        return len(self.data)
+
+    def __getitem__(self, key):
+        return self.data[type(key), key]
+
+    def __eq__(self, other):
+        return hasattr(other, "items") and self.data == {(type(k), k): v for k, v in other.items()}
+
+
+def _pile_map(pairs):
+    pairs = list(pairs)
+    plain = dict(pairs)
+    return plain if len(plain) == len(pairs) else _TypedGroups(pairs)
+
+
 def _groups(xs, key):
     out = {}
     for x in xs:
-        out.setdefault(key(x), []).append(x)
-    return {k: out[k] for k in group_keys(out)}
+        k = key(x)
+        out.setdefault((type(k), k), []).append(x)
+    return _pile_map((k, out[type(k), k]) for k in group_keys(k for _, k in out))
 
 
 def group_keys(xs):
@@ -1008,13 +1041,13 @@ def day_before(d):
 
 
 def _sort(xs):
-    return held_last(list(dict.fromkeys(xs)))
+    return held_last(list({(type(x), x): x for x in xs}.values()))
 
 
 OPS = {
     "field": lambda r, x, n: _field(x, n),
     "whole_field": lambda r, x, n: whole_field(x, n),
-    "read_date": lambda r, t, f: read_date(t, f),
+    "read_date": lambda r, t, f: _checked_date(t, f),
     "read_cents": lambda r, t: read_cents(t),
     "day_before": lambda r, d: day_before(d),
     "later_of": _held2(lambda a, b: max(a, b), "later of"),
@@ -1031,10 +1064,10 @@ OPS = {
     "once": lambda r, xs: _sort(xs),
     "count": lambda r, xs: len(xs),
     "group": lambda r, xs, p: _groups(xs, lambda x: r.one(p, x)),
-    "count_each": lambda r, g: {k: len(v) for k, v in g.items()},
+    "count_each": lambda r, g: _pile_map((k, len(v)) for k, v in g.items()),
     "keys_of": lambda r, g: group_keys(g),
     # core building blocks (Will, 2026-12-17: core is feature complete; High only makes it shorter)
-    "each_pile": lambda r, g, p: {k: r.one(p, v) for k, v in g.items()},
+    "each_pile": lambda r, g, p: _pile_map((k, r.one(p, v)) for k, v in g.items()),
     "values_of": lambda r, g: [g[k] for k in group_keys(g)],
     "add_up": lambda r, xs: add_up(xs),
     "in_order_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x)),
@@ -1048,7 +1081,7 @@ OPS = {
     "every_where": lambda r, xs, p: isinstance(xs, list) and len([x for x in xs if r.one(p, x)]) == len(xs),
     "share_where": lambda r, xs, p: Held("out of nothing", "cannot judge") if not xs else fractions.Fraction(len([x for x in xs if r.one(p, x)]), len(xs)),
     "average_of": lambda r, xs: counted_total(xs, average=True),
-    "count_different": lambda r, xs: len(set(xs)),
+    "count_different": lambda r, xs: len({(type(x), x) for x in xs}),
     # Gap speedrun core words (PR 613, 2026-12-19)
     "more_than": _held2(lambda a, b: a > b, "more than"),
     "less_than": _held2(lambda a, b: a < b, "less than"),
@@ -1114,7 +1147,7 @@ OPS = {
     "came_in_time": lambda r, w, d: came_in_time(w, d),
     "every": lambda r, when, what: {"act": "every", "when": when, "what": what},
     "when": lambda r, when, what: {"act": "when", "when": when, "what": what},
-    "count_by": lambda r, xs, p: {k: len(v) for k, v in _groups(xs, lambda x: r.one(p, x)).items()},
+    "count_by": lambda r, xs, p: _pile_map((k, len(v)) for k, v in _groups(xs, lambda x: r.one(p, x)).items()),
     "newest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[-1] if xs else Held("nothing to take the newest of"),
     # trying things is a branch point said exactly: what is tried, on what, and what counts as how it went
     "try_each": lambda r, options, x, judge: {o: (lambda got: {"result": got, "how it went": got if isinstance(got, Held) else r.one(judge, got)})(r.one(o, x)) for o in options},
@@ -1133,7 +1166,7 @@ OPS = {
     "both": lambda r, a, b: _both(a, b),
     "any_of": lambda r, a, b: _any_of(a, b),
     "out_of": _held2(lambda a, b: Held("out of nothing", "cannot judge") if b == 0 else fractions.Fraction(a) / fractions.Fraction(b), "out of"),
-    "look_up": lambda r, g, k: g[k] if isinstance(g, dict) and k in g else Held("nothing kept under %r" % (k,), "missing"),
+    "look_up": lambda r, g, k: g[k] if isinstance(g, (dict, _TypedGroups)) and k in g else Held("nothing kept under %r" % (k,), "missing"),
     "at_least": _held2(lambda a, b: a >= b, "at least"),
     "with_": lambda r, x, k, v: dict(x, **{k: v}),
     "new_row": lambda r, k, v: {k: v},

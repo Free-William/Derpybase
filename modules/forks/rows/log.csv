@@ -2751,3 +2751,22 @@ at,by,item,attr,value
 2026-12-24T00:37:19Z,claude/enterprise-finish,fork:enterprise-close/antigravity,revisit_if,"Taken: PMPM by rate cell. Saved: the Close Brief (dossier docs), waiting rows stored in the kernel, the conformed rate-cell dimension, and its complete-layer spec edit (out of scope here; offer it to the complete-layer thread)"
 2026-12-24T00:37:19Z,claude/enterprise-finish,fork:enterprise-close/codex,verdict,saved
 2026-12-24T00:37:19Z,claude/enterprise-finish,fork:enterprise-close/codex,revisit_if,"Taken as the core: close.py, access and measure rows, the digest-signed person steps and the tests"
+2026-12-24T19:01:54Z,codex/beast,fork:b35-sql-holds,ask,Where should B35 reject unreliable inputs and preserve key types?
+2026-12-24T19:01:54Z,codex/beast,fork:b35-sql-holds,where,modules/derpish/test_b35_sql_holds.py
+2026-12-24T19:01:54Z,codex/beast,fork:b35-sql-holds,area,derpish
+2026-12-24T19:01:54Z,codex/beast,fork:b35-sql-holds,stakes,reversible
+2026-12-24T19:01:54Z,codex/beast,fork:b35-sql-holds,origin,live
+2026-12-24T19:01:54Z,codex/beast,fork:b35-sql-holds,status,open
+2026-12-24T19:01:56Z,codex/beast,fork:b35-sql-holds/baseline,label,Plain dictionary keys and unguarded arithmetic
+2026-12-24T19:01:56Z,codex/beast,fork:b35-sql-holds/baseline,depth,tried
+2026-12-24T19:01:56Z,codex/beast,fork:b35-sql-holds/baseline,evidence,modules/derpish/test_b35_sql_holds.py
+2026-12-24T19:01:56Z,codex/beast,fork:b35-sql-holds/baseline,result,Equal numeric keys merged and invalid rain created water.
+2026-12-24T19:01:56Z,codex/beast,fork:b35-sql-holds/baseline,verdict,data
+2026-12-24T19:01:58Z,codex/beast,fork:b35-sql-holds/checked,label,Typed keys on collision and checked fields before arithmetic
+2026-12-24T19:01:58Z,codex/beast,fork:b35-sql-holds/checked,depth,built
+2026-12-24T19:01:58Z,codex/beast,fork:b35-sql-holds/checked,evidence,modules/derpish/test_b35_sql_holds.py
+2026-12-24T19:01:58Z,codex/beast,fork:b35-sql-holds/checked,result,Preserves existing word set and separates observed storage types.
+2026-12-24T19:02:00Z,codex/beast,fork:b35-sql-holds,chose,checked
+2026-12-24T19:02:00Z,codex/beast,fork:b35-sql-holds,why,Preserves existing word set and separates observed storage types.
+2026-12-24T19:02:00Z,codex/beast,fork:b35-sql-holds,status,chosen
+2026-12-24T19:02:00Z,codex/beast,fork:b35-sql-holds/checked,verdict,chosen

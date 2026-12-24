@@ -1,10 +1,10 @@
 program,scope,step,name,word,args
-wins key,business/reporting,1,wins,field,"line|""wins"""
-wins key,business/reporting,2,points,field,"line|""points"""
+wins key,business/reporting,1,wins,whole number field,"line|""wins"""
+wins key,business/reporting,2,points,whole number field,"line|""points"""
 wins key,business/reporting,3,zero,minus,points|points
 wins key,business/reporting,4,answer,minus,zero|wins
-points key,business/reporting,1,points,field,"line|""points"""
-points key,business/reporting,2,wins,field,"line|""wins"""
+points key,business/reporting,1,points,whole number field,"line|""points"""
+points key,business/reporting,2,wins,whole number field,"line|""wins"""
 points key,business/reporting,3,zero,minus,wins|wins
 points key,business/reporting,4,answer,minus,zero|points
 score order,business/reporting,1,by points,in order of,rows|points key

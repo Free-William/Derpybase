@@ -38,6 +38,13 @@ class Rights(unittest.TestCase):
     def setUp(self):
         self.c = r.demo()
 
+    def test_set_rights_approves_only_rights_entities(self):
+        # break-it ACCT-05: an account or any other module's entity has its own approver
+        r._stage_admit(self.c, "acct", [{"entity": "acct:x", "attr": "rights.label", "value": "x"}], "2026-12-30T00:00Z",
+                       "user:pat", r.STRICT)
+        with self.assertRaises(r.k.Refusal):
+            r.approve(self.c, "acct:x", "user:sam", "a", "2026-12-30T00:01Z")
+
     # ---------------------------------------------------------------- rows
     def test_group_entitlement_through_nested_groups(self):
         self.assertEqual(visible(self.c, "user:alice"), claims(lambda d: d["claim.region"] == "East" and d["claim.vip"] == "no"))

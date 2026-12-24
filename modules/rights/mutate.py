@@ -51,7 +51,8 @@ M = [
   'lines.append("%s by %s%s: %s" % (verb, rid, tag, self.rules[rid].get("why") or self.rules[rid].get("op")))'),
  ('tag = "" if r["_approved"] else " (proposed)"', 'tag = ""'),
  ('if not any(t["treatment"] in ("show", "mask") for t in out["columns"].values()):', 'if False:'),
- ('for (e, a, v, appr, _o, vf, vt, _l) in k.believed(conn, known_at, valid_on=on):', 'for (e, a, v, appr, _o, vf, vt, _l) in k.believed(conn, known_at):'),
+ ('in sorted(k.believed(conn, known_at, valid_on=on), key=lambda r: r[7]):', 'in sorted(k.believed(conn, known_at), key=lambda r: r[7]):'),
+ ('if not entity.startswith(OWN_PREFIXES):', 'if False:'),
 ]
 caught = 0
 for old, new in M:

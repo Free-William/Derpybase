@@ -1,0 +1,61 @@
+model,node,reply
+chatgpt-beast-3,f4cd010,Tell me which wheelchairs are still out according to the lobby sign-out book.
+chatgpt-beast-3,f4cd011,Have the evening porter fetch those chairs for tomorrow's clinic.
+chatgpt-beast-3,f4cd012,"Leave one wheelchair by each lift, and only the duty manager may change the one-wheelchair-per-lift rule."
+chatgpt-beast-3,f4cd020,"Group Monday's clean linen deliveries by wing, and ask me whether to total the weight of clean linen or the number of pieces each wing received."
+chatgpt-beast-3,f4cd021,"Group Monday's clean linen slips by hospital wing, add up each wing's kilograms according to the laundry's scale slips, round each wing's total kilograms to one decimal place, and tell me the results."
+chatgpt-beast-3,f4cd022,"When a slip is both wet and hard to read, have the laundry lead weigh the bag on that slip again for payroll."
+chatgpt-beast-3,f4cd030,List the hospital visitor badges returned last week that were returned after their return deadline.
+chatgpt-beast-3,f4cd031,"For each late visitor badge, calculate how many minutes late it was by subtracting its return deadline in minutes from its actual return time in minutes on the same common timeline, and tell me for the security review."
+chatgpt-beast-3,f4cd032,"Volunteers can see the times, and only security staff may see visitors' names."
+chatgpt-beast-3,f4cd040,List the trailers currently at the dock whose current uninterrupted stay at the dock started before dawn.
+chatgpt-beast-3,f4cd041,Use the gate camera clock to judge the trailer's arrival time because the dispatch clock runs fast.
+chatgpt-beast-3,f4cd042,"Among qualifying trailers, find the one with the earliest start of its current stay at the dock and have the yard driver move it to bay six, holding the move if the trailer is still hooked up."
+chatgpt-beast-3,f4cd050,Count today's damaged cartons by vessel for the insurer.
+chatgpt-beast-3,f4cd051,Mark a carton as damaged if it has a crushed corner or otherwise qualifies as damaged.
+chatgpt-beast-3,f4cd052,A tally clerk can flag a carton; count the flagged cartons that have the foreman's initials.
+chatgpt-beast-3,f4cd060,"Estimate the total weight in pounds of the loose freight on pier four however you like, and mark it as a guess."
+chatgpt-beast-3,f4cd061,"For each load, round its weight in pounds up to the next multiple of 50 as its hoist weight in pounds for the hoist."
+chatgpt-beast-3,f4cd062,"When a load has no tag, ask the crane operator to please weigh it and then assign them to weigh the load."
+chatgpt-beast-3,f4cd070,Count how many stalls seats for Saturday's matinee are available for sale.
+chatgpt-beast-3,f4cd071,Mark all back-row seats as not on sale for the school party.
+chatgpt-beast-3,f4cd072,"Ask me whether ten past two is in the morning or the afternoon, and when that agreed ten-past-two time arrives, allow the box office lead to release any seat held for the school that has not been paid for by the school."
+chatgpt-beast-3,f4cd080,Tell me the walk-up takings and online sales for each night of the run.
+chatgpt-beast-3,f4cd081,"For each night of the run, calculate net walk-up takings by subtracting walk-up booking fees from gross walk-up takings using the till roll for both, and calculate net online sales by subtracting online booking fees from gross online sales."
+chatgpt-beast-3,f4cd082,"Ask me whether the gap should show walk-up takings minus online sales, online sales minus walk-up sales, or the absolute difference. Then for each night, record the gap as a percentage of online sales rounded to two decimal places, or leave it blank if online sales are zero."
+chatgpt-beast-3,f4cd090,Tell me which tickets had at least 2 reprints this weekend.
+chatgpt-beast-3,f4cd091,Ask the usher to tear up the old ticket copies at the door.
+chatgpt-beast-3,f4cd092,"Only a supervisor may waive tearing up a souvenir ticket, and whenever a waiver is granted, record the reason for the souvenir ticket waiver in the shift log entry."
+chatgpt-beast-3,f4cd100,"Ask me whether to list only plots the stewards call neglected, or also plots whose notes describe signs of neglect."
+chatgpt-beast-3,f4cd101,"From the plots otherwise qualifying for the list, exclude any new grower for whom today is still before 14 days after their start date."
+chatgpt-beast-3,f4cd102,Have our coordinator peg a yellow ribbon on each of the listed gates for the work day.
+chatgpt-beast-3,f4cd110,Group the June rainfall readings at the allotments by week and add up the rainfall amount for each week.
+chatgpt-beast-3,f4cd111,Read the shed gauge in millimetres and round the reading to a multiple of 0.5.
+chatgpt-beast-3,f4cd112,"If a reading's gauge overflowed, add a ""minimum"" qualifier to the reading—otherwise leave the reading as is—to prevent anyone from mistaking a minimum for an exact amount."
+chatgpt-beast-3,f4cd120,List the recipients of garden compost this spring who took more than their allotted share.
+chatgpt-beast-3,f4cd121,Keep only the households that have taken more than 2 barrows according to the wheelbarrow tally.
+chatgpt-beast-3,f4cd122,"Ask me how much compost must remain for the shed steward to allow an extra barrow. When a household has raised beds and enough compost remains according to that answer, the shed steward can allow that household one extra barrow."
+chatgpt-beast-3,f4cd130,Show the deeds received by our county office by mail that have not been indexed.
+chatgpt-beast-3,f4cd131,"Ask me whether the postal postmark or the office's received stamp should determine the order, and then order the deeds by that envelope stamp date for the backlog meeting."
+chatgpt-beast-3,f4cd132,"When an envelope's stamp is smudged, have intake pencil the arrival date inside the envelope flap."
+chatgpt-beast-3,f4cd140,Group last quarter's clerk's office copy-fee receipts by branch and add up the copy fee collected for each branch.
+chatgpt-beast-3,f4cd141,"For each day, subtract the refunds paid that day from the copy fees collected that day to get that day's net copy fees."
+chatgpt-beast-3,f4cd142,"Tell the auditors each branch's net copy fees in exact cents, and for the newsletter, divide each branch's net copy fees in cents by 100 and round to a multiple of 10 for the public figure in dollars."
+chatgpt-beast-3,f4cd150,"Find the marriage registers in the basement archive that have gaps (missing page numbers) between the lowest and highest unique page numbers of their numbered pages, treating registers with no page numbers as not having a gap."
+chatgpt-beast-3,f4cd151,Use the handwritten numbers for the page numbers because the scanner counted the covers.
+chatgpt-beast-3,f4cd152,A person may put this loose page back only if they are the records deputy and at least 2 different clerks have completed checks of this book number.
+chatgpt-beast-3,f4cd160,Give me a combined list of the teams in Sunday's under-twelves games that don't have an assigned referee.
+chatgpt-beast-3,f4cd161,"From the referee candidates including stand-ins, keep only those who do not have any of their children among the game's players."
+chatgpt-beast-3,f4cd162,"When too few referees are available, the league chair can combine the two early games for a friendly."
+chatgpt-beast-3,f4cd170,Group the legs run at yesterday's practice by junior relay team and add up the distance run for each team.
+chatgpt-beast-3,f4cd171,"Using the coach's lap sheet, set each practice lap's distance in metres to 180 if it was on the short loop, and otherwise keep its recorded distance in metres."
+chatgpt-beast-3,f4cd172,"Group the legs by team, add up each team's distance in metres, divide each team's total metres by 1000, and round to 1 decimal place for the team posters."
+chatgpt-beast-3,f4cd180,Find the loaner jerseys expected in the youth league kit bags that are not present in the youth league kit bags.
+chatgpt-beast-3,f4cd181,Have each captain shake out the bags and then report a loss if a jersey is still missing.
+chatgpt-beast-3,f4cd182,"Parents can see the missing jersey sizes for replacements, and only coaches may see player names."
+chatgpt-beast-3,f4cd190,"Count the repair cafe visits by item and fault, and keep only the item-and-fault groups that have more than one visit."
+chatgpt-beast-3,f4cd191,Group the repair cafe visits by serial number according to the bench card.
+chatgpt-beast-3,f4cd192,"When an item's serial number is worn off, have the greeter tie a fresh tag to its handle for identifying the item next time."
+chatgpt-beast-3,f4cd200,"Ask me which Saturdays count as busy, and whether ""usually"" should mean the median wait or the average wait for a sewing repair."
+chatgpt-beast-3,f4cd201,"For each sewing repair visit, calculate the wait in minutes by subtracting the time the ticket was taken from the time someone sat down with the ticket holder on the same timeline."
+chatgpt-beast-3,f4cd202,"For each visit, round the raw wait in minutes up to a multiple of 5 and record it as the rota wait in minutes for the rota; volunteers can see the raw wait times."

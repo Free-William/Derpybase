@@ -256,6 +256,19 @@ def _term(conn, attr):
     return out
 
 
+def _domain_problem(conn, attr):
+    """Check the effective definition after all dictionary edits in this savepoint."""
+    term = _term(conn, attr)
+    if not term or term["type"] != "code" or not term["allowed"]:
+        return None
+    allowed = {part.strip() for part in term["allowed"].split("|")}
+    for (value,) in conn.execute("SELECT value FROM current WHERE attr=? AND value IS NOT NULL"
+                                 " AND entity NOT GLOB 'term:*'", (attr,)):
+        if value not in allowed:
+            return "stored value %r is outside the new domain of '%s'" % (value, attr)
+    return None
+
+
 def _type_ok(typ, value):
     if typ not in TYPES:
         return False   # an unsupported type never validates anything
@@ -439,6 +452,10 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                                     % (srow, ent[5:], existing["meaning"]))
                     continue
             admitted += _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id)
+        for key in sorted({r[2][5:] for r in term_rows if r[3] in ("allowed", "type")}):
+            problem = _domain_problem(conn, key)
+            if problem:
+                refusals.append(problem)
         step("admit dictionary rows", "intake term:*", "store term:*", "seed attributes; supported types; one meaning per key (C8)",
              "fail" if refusals else "pass", "; ".join(refusals))
         # 2. Data rows. Keys on which sources disagree in this batch are held in full: no winner by arrival order.
@@ -642,6 +659,10 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None):
             conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE entity=? AND attr=? AND approval='approved'"
                          " AND superseded_at IS NULL AND IFNULL(valid_from,'')=IFNULL(?,'') AND stmt_id<>?",
                          (at, cur.lastrowid, entity, a, vf, cur.lastrowid))
+        if entity.startswith("term:") and any(r[1] in ("allowed", "type") for r in rows):
+            problem = _domain_problem(conn, entity[5:])
+            if problem:
+                raise Refusal([problem])
         conn.execute("RELEASE approval")
     except Exception:
         conn.execute("ROLLBACK TO approval")

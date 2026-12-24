@@ -374,6 +374,8 @@ def _round_units(k, way):
 
 
 def _round_ratio(x):
+    if isinstance(x, bool):
+        raise TypeError("boolean is not a number")
     if isinstance(x, decimal.Decimal) and abs(x.as_tuple().exponent) > decimal.getcontext().Emax:
         raise ValueError("decimal outside numeric range")
     return fractions.Fraction(str(x) if isinstance(x, float) else x)

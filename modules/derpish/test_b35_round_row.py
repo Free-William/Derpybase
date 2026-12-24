@@ -33,6 +33,14 @@ class Rounding(unittest.TestCase):
                         ctx.prec = 3
                         self.assertEqual(fn(a, b), expected)
 
+    def test_boolean_value_or_step_is_held(self):
+        for way in ("up", "down", "nearest"):
+            for x, step in ((True, 1), (False, 1), (1.5, True), (1.5, False)):
+                with self.subTest(way=way, x=x, step=step):
+                    result = dl.multiple(x, step, way)
+                    self.assertIsInstance(result, dl.Held)
+                    self.assertEqual(result.kind, "cannot judge")
+
     def test_bad_policy_fails_closed(self):
         for data in ("mode\n", "mode\nhalf even\n", "mode\nhalf away from zero\nhalf away from zero\n"):
             with patch("builtins.open", mock_open(read_data=data)), self.assertRaises(ValueError):

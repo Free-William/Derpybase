@@ -834,6 +834,8 @@ def whole_field(x, name):
     if not isinstance(x, dict) or name not in x or x[name] is None:
         return Held("%s is blank" % name, "missing")
     v = x[name]
+    if isinstance(v, Held):
+        return v
     if type(v) is not int or abs(v) >= 2 ** 63:
         return Held("%s %r is not a whole number" % (name, v), "cannot judge")
     return v
@@ -1038,15 +1040,15 @@ OPS = {
     "values_of": lambda r, g: [g[k] for k in group_keys(g)],
     "add_up": lambda r, xs: add_up(xs),
     "in_order_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x)),
-    "first_of": lambda r, xs: xs[0] if xs else Held("nothing to take the first of"),
-    "last_of": lambda r, xs: xs[-1] if xs else Held("nothing to take the last of"),
+    "first_of": lambda r, xs: xs if isinstance(xs, Held) else xs[0] if xs else Held("nothing to take the first of"),
+    "last_of": lambda r, xs: xs if isinstance(xs, Held) else xs[-1] if xs else Held("nothing to take the last of"),
     # High shortcuts for the Hearth model (2026-12-19): each is a run of core words, said shorter (tiers.csv "said in core")
     "nearest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[0] if xs else Held("nothing to take the nearest of"),
     "oldest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[0] if xs else Held("nothing to take the oldest of"),
     "count_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]),
     "any_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]) >= 1,
-    "every_where": lambda r, xs, p: isinstance(xs, list) and len([x for x in xs if r.one(p, x)]) == len(xs),
-    "share_where": lambda r, xs, p: Held("out of nothing", "cannot judge") if not xs else fractions.Fraction(len([x for x in xs if r.one(p, x)]), len(xs)),
+    "every_where": lambda r, xs, p: xs if isinstance(xs, Held) else isinstance(xs, list) and len([x for x in xs if r.one(p, x)]) == len(xs),
+    "share_where": lambda r, xs, p: xs if isinstance(xs, Held) else Held("out of nothing", "cannot judge") if not xs else fractions.Fraction(len([x for x in xs if r.one(p, x)]), len(xs)),
     "average_of": lambda r, xs: counted_total(xs, average=True),
     "count_different": lambda r, xs: len(set(xs)),
     # Gap speedrun core words (PR 613, 2026-12-19)

@@ -72,8 +72,8 @@ try each,python,"{___option: (lambda ___result: {'result': ___result, 'how it we
 unsure as,python,"Held({2}, {1})",,
 your way,python,"(lambda intent, item: Held('your way: %s' % intent, 'cannot judge'))({1}, {2})",,"Python: the thing handed over is worked out too, as the interpreter does (C55 eager is)"
 in order of,python,"held_last({1}, {2})",,Python: held keys sort after every value in input order
-first of,python,(({1})[0] if ({1}) else Held('nothing to take the first of')),,Python: an empty list holds as the interpreter does (B35 diaries)
-last of,python,(({1})[-1] if ({1}) else Held('nothing to take the last of')),,Python: an empty list holds as the interpreter does
+first of,python,"({1} if isinstance({1}, Held) else (({1})[0] if ({1}) else Held('nothing to take the first of')))",,Python: an empty list holds as the interpreter does (B35 diaries)
+last of,python,"({1} if isinstance({1}, Held) else (({1})[-1] if ({1}) else Held('nothing to take the last of')))",,Python: an empty list holds as the interpreter does
 newest of,python,"(held_last({1}, {2})[-1] if ({1}) else Held('nothing to take the newest of'))",,
 larger of,python,"___held2(max, 'larger of')(None, {1}, {2})",,Python: preserve the first missing or held side
 larger of,sql,"MAX(+({1}) COLLATE BINARY, +({2}) COLLATE BINARY)",,SQL: pin BINARY on both sides so NOCASE/RTRIM columns match Python order
@@ -86,8 +86,8 @@ look up,python,"({1}[{2}] if isinstance({1}, dict) and {2} in {1} else Held('not
 oldest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the oldest of'))",,
 count where,python,len([x for x in {1} if {2}(x)]),,
 any where,python,(len([x for x in {1} if {2}(x)]) >= 1),,"Python: held answers count as no, as keep does"
-every where,python,"(isinstance({1}, list) and len([x for x in {1} if {2}(x)]) == len({1}))",,"Python: held answers count as no, as keep does"
-share where,python,"(Held('out of nothing', 'cannot judge') if not {1} else __import__('fractions').Fraction(len([x for x in {1} if {2}(x)]), len({1})))",,
+every where,python,"({1} if isinstance({1}, Held) else (isinstance({1}, list) and len([x for x in {1} if {2}(x)]) == len({1})))",,"Python: held answers count as no, as keep does"
+share where,python,"({1} if isinstance({1}, Held) else (Held('out of nothing', 'cannot judge') if not {1} else __import__('fractions').Fraction(len([x for x in {1} if {2}(x)]), len({1}))))",,
 average of,python,"counted_total({1}, average=True)",,
 count by,python,"{k: len(v) for k, v in groups_by({1}, {2}).items()}",,
 read date,sql reason,(CASE WHEN {2} <> 'iso' THEN 'SQL cannot read date form ' || {2} WHEN {3} IS NULL THEN (CASE WHEN {1} IS NULL THEN 'None' ELSE quote({1}) END) || ' is not a day written ' || {2} END),,Use the untrimmed input and distinguish unsupported forms from invalid days.

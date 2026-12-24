@@ -2,7 +2,7 @@ key,value
 id,enterprise
 version,0.1.0
 kind,pack
-title,Enterprise proof ledger: every Enterprise claim with its evidence and ruling
+title,"Enterprise: the proof ledger and the Gearwell monthly close"
 for,"Keeps the Enterprise page honest: each claim is a row with its result, the reference it had to match, the machine, the evidence and the latest ruling (stands, softened, on hold, withdrawn, not yet run), plus the pipeline stages it covers"
 needs,
 python,
@@ -11,7 +11,7 @@ core_contract,merge-5
 licence,Apache-2.0
 panel,
 command,python modules/enterprise/build.py
-tests,python -m unittest modules/enterprise/test_build.py
+tests,python -m unittest modules/enterprise/test_build.py modules/enterprise/test_close.py
 status_design,proposed
 status_source,first pass
-status_run,4 tests in a cloud container
+status_run,"ledger 4 tests; Gearwell close 5 tests in a cloud container (each blind take checked on the 400-member build on its own box: 1031 on DERPY, 1038 on BEAST)"

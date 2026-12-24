@@ -24,6 +24,7 @@ BREAKS = [
     ("accounts.py", 'for a in r if (e, a) not in ctx["retained"])', 'for a in r)', "retained values erased"),
     ("accounts.py", 'for table in ("store", "intake", "holds", "outcomes"):\n                n +=', 'for table in ("store",):\n                n +=', "intake keeps erased values"),
     ("accounts.py", 'if not ctx.get("erase_decision"):', 'if False:', "erase without a decision"),
+    ("accounts.py", 'if approve_it and digest != _erase_digest(ctx):', 'if False:', "erase approved without review"),
     ("accounts.py", ('if not a.startswith("_") and v != ERASED', 'if l.get("acct.value") not in (None, "", ERASED)]'),
      ('if not a.startswith("_")', ']'), "erased values match each other"),
     ("steps.py", 'if h["done_by"] not in s["can_do"].split("|"):', 'if False:', "handoff outside can_do"),

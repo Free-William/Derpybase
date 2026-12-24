@@ -255,10 +255,14 @@ class Requests(unittest.TestCase):
         s = self.run_req("forget")
         self.assertEqual((s["status"], s["waiting_on"]), ("waiting", "approve"))
         with self.assertRaises(k.Refusal):
-            ac.resume_request(self.c, s, "user:member-m06", approve_it=True, decision_id="f-self")
+            ac.resume_request(self.c, s, "user:member-m06", approve_it=True, decision_id="f-self",
+                              digest=s["ctx"]["erase_digest"])
         with self.assertRaises(k.Refusal):
-            ac.resume_request(self.c, s, "user:bob", approve_it=True, decision_id="f-bob")
-        s = ac.resume_request(self.c, s, "user:dana", approve_it=True, decision_id="f-dana")
+            ac.resume_request(self.c, s, "user:bob", approve_it=True, decision_id="f-bob", digest=s["ctx"]["erase_digest"])
+        with self.assertRaises(k.Refusal):   # an approval of a list nobody reviewed
+            ac.resume_request(self.c, s, "user:dana", approve_it=True, decision_id="f-stale", digest="0" * 64)
+        s = ac.resume_request(self.c, s, "user:dana", approve_it=True, decision_id="f-dana",
+                              digest=s["ctx"]["erase_digest"])
         self.assertEqual(s["status"], "done", s.get("why"))
         for ent in m06_claims():
             for table in ("store", "intake", "outcomes"):

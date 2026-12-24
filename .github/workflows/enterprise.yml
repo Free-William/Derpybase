@@ -30,5 +30,7 @@ jobs:
         run: python -m unittest modules/accounts/test_hud.py
       - name: Proof ledger rules
         run: python -m unittest modules/enterprise/test_build.py
+      - name: Gearwell monthly close
+        run: python -m unittest modules/enterprise/test_close.py
       - name: Enterprise page is current
         run: python modules/enterprise/build.py --check

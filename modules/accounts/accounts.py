@@ -467,16 +467,28 @@ def check_retention(ctx):
     for (e, a), why in sorted(ctx["retained"].items()):
         k._receipts(ctx["conn"], "retain:%s:%s.%s" % (ctx["req_id"], e, a),
                     [("retain", "retention.csv", "", "kept by a retention row", "held", "%s: %s" % (why["law"], why["why"]))])
-    return True, "%d values to erase, %d kept by retention rows" % (len(ctx["to_erase"]), len(ctx["retained"]))
+    ctx["erase_digest"] = _erase_digest(ctx)
+    return True, "%d values to erase, %d kept by retention rows; review digest %s" % (
+        len(ctx["to_erase"]), len(ctx["retained"]), ctx["erase_digest"][:12])
 
 
-def approve_erase(ctx, by, approve_it, decision_id):
-    """The person step for forget: someone holding erase_data, who didn't ask, approves. A no ends the request."""
+def _erase_digest(ctx):
+    """What the approver reviews, as one digest: the exact values to erase and the ones kept (Codex's signed-run idea
+    from the Gearwell close). If the list changes after review, the approval no longer matches."""
+    return hashlib.sha256(json.dumps([ctx["req_id"], ctx["to_erase"], sorted(ctx["retained"])]).encode()).hexdigest()
+
+
+def approve_erase(ctx, by, approve_it, decision_id, digest=None):
+    """The person step for forget: someone holding erase_data, who didn't ask, approves the exact list they reviewed
+    (its digest, from check_retention). A no ends the request."""
     snap = rt.Rights(ctx["conn"], known_at=ctx["at"])
     if by in (ctx["req"]["req.asked_by"], ctx.get("subject_principal")):
         raise k.Refusal(["%s asked for this erase and can't also approve it" % by])
     if not snap.can(by, "erase_data", "requests")["allowed"]:
         raise k.Refusal(["%s doesn't hold erase_data" % by])
+    if approve_it and digest != _erase_digest(ctx):
+        raise k.Refusal(["the approval names digest %s, but the list to erase is %s: review it again"
+                         % ((digest or "none")[:12], _erase_digest(ctx)[:12])])
     k.decide(ctx["conn"], decision_id, ctx["req_id"], "approve" if approve_it else "reject",
              "erase %s by %s" % ("approved" if approve_it else "refused", by), by, ctx["at"])
     ctx["erase_decision"] = decision_id if approve_it else None

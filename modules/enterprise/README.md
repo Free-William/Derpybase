@@ -11,3 +11,31 @@ python -m unittest modules/enterprise/test_build.py
 ```
 
 When a rerun lands or an audit rules on a number, change the claim's row, not the page.
+
+## The Gearwell monthly close
+
+The whole pipeline on one invented health plan, from a [process doc](PROCESS.md) to a tracker app made of rows, with rights. The input is [Gearwell](../../data/examples/gearwell/README.md)'s default 400-member build. Run from the repository root with the build's output folder in place of GW:
+
+```sh
+python -m unittest modules/enterprise/test_close.py
+python modules/enterprise/check_sample.py GW
+python modules/enterprise/close.py GW 2024-06 user:relay OUT          # stops at sign-off with a digest
+python modules/enterprise/close.py GW 2024-06 user:relay OUT --sign DIGEST
+```
+
+**What runs.** The steps are rows ([`rows/close-steps.csv`](rows/close-steps.csv)): receive, roster, reconcile, refresh and sign.
+- **Receive** checks every listed byte of one delivery against the manifest.
+- **Roster** reads the 834, and **reconcile** pairs the 820 with it. Matched rows, tickets and holds must account for every line of both feeds, or the run fails at that step.
+- **Refresh** asks the kernel's semantic layer for matched capitation, member months and PMPM, in total and by rate cell. Each answer is checked again in decimal, half-even rounded, and the cells must add back to the total.
+- The tickets go into [apps/rowapp](../../apps/rowapp/README.md)'s service-desk pack. [Rights](../rights/README.md) decides which tickets each principal sees and how the member column is treated before any row enters the app: care managers see their own caseload, a contractor sees every ticket with member ids masked, and the admin sees none.
+- The answer key's planted busters are reported as separate audit holds; they never feed the calculation.
+
+**Handoffs.** One row in [`rows/close-handoffs.csv`](rows/close-handoffs.csv) moves a step between a tool and a person, such as refresh to a person who wants to look first. A person's step waits with a digest of the exact replayed state, and the decision must name that digest. A changed input means a new digest, so it goes back for review. Sign-off is a person's step, and handing it to a tool is refused. The accounts pack uses the same idea for an erase: the approver signs the digest of the exact list to erase.
+
+**Credit.** Codex (BEAST) and Antigravity (DERPY) built this blind, as [PR 1038](https://github.com/Free-William/Derpybase/pull/1038) and [PR 1031](https://github.com/Free-William/Derpybase/pull/1031). The core here is Codex's: the replayed run, the digest-signed steps, the access and measure rows, and the tests. The rate-cell PMPM is Antigravity's. Antigravity's Close Brief, its waiting rows stored in the kernel and its conformed rate-cell dimension are saved as fork options (decision `fork:enterprise-close` in [modules/forks](../forks/README.md)).
+
+| Part | Real or invented |
+|---|---|
+| File checks, the 834/820 accounting, semantic-layer plans, rights decisions, the generated row-app store | Real code, run on invented data |
+| Gearwell, its robot members, ids, rates and staff; the close process and who does which step | Invented |
+| Sign-in for the tracker pages | Not here: the pages are static exports for a chosen principal. Signing in is the [accounts](../accounts/README.md) pack's job |

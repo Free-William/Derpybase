@@ -39,6 +39,6 @@ python tools/mutate/run.py tools/review-prepass
 ## Known limits
 
 - Added-line hygiene scans are regex-based and line-scoped; multi-line obfuscated sinks or subtle semantic bugs belong in the named AI-edge review (and new bug classes become rows here or property tests under `W15`).
-- Subprocess test and ratchet checks (`C05`–`C13`) execute against the checked-out working tree at `--root`. If `--head` points to a different commit than checked-out `HEAD`, `C01` flags a warning rather than silently assuming the tree matches.
+- File-content checks (`C02`–`C04`) and receipts always read commit blobs via `git show` for explicit `--head <ref>` runs and disk files only in `--head WORKTREE` mode. Subprocess checks (`C05`–`C13`) execute against the checked-out working tree at `--root`; if `--head` is an explicit commit and the checkout is dirty or on a different `HEAD`, subprocess checks are marked `INCOMPLETE` and the verdict never reports `READY`.
 - `C06` runs `tools/mutate/run.py` without `--allow-skips` by default; pass `--no-mutants` for a quick pre-check (explicitly marked `SKIPPED` in the header so reviewers see the gap).
 - Standard library only; no network access.

@@ -187,13 +187,181 @@ class HygieneAndSyntaxTests(TempGitRepo):
 
     def test_syntax_warning_and_error_detected_with_line(self):
         git_ok(self.root, "checkout", "-b", "syn")
-        self.write_text("app/esc.py", "x = 1\npat = '\\d+'\n")
-        self.commit_all("add invalid escape")
+        # Identity comparison with a literal emits SyntaxWarning across Python 3.8-3.13+.
+        self.write_text("app/warn.py", "x = 1\nif x is 1:\n    pass\n")
+        self.write_text("app/broken.py", "x = (\n")
+        self.commit_all("add portable syntax warning and syntax error")
         report = prepass.run_prepass(self.root, base="master", head="HEAD", only=["C02"])
         self.assertFalse(report["ok"])
-        self.assertEqual(len(report["findings"]), 1)
-        self.assertEqual(report["findings"][0]["line"], 2)
-        self.assertIn("SyntaxWarning", report["findings"][0]["detail"])
+        by_path = {f["path"]: f for f in report["findings"]}
+        self.assertIn("app/warn.py", by_path)
+        self.assertEqual(by_path["app/warn.py"]["line"], 2)
+        self.assertIn("SyntaxWarning", by_path["app/warn.py"]["detail"])
+        self.assertIn("app/broken.py", by_path)
+        self.assertIn("SyntaxError", by_path["app/broken.py"]["detail"])
+        if sys.version_info >= (3, 12):
+            self.write_text("app/esc.py", "x = 1\npat = '\\d+'\n")
+            self.commit_all("add invalid escape")
+            r_esc = prepass.run_prepass(self.root, base="master", head="HEAD", only=["C02"])
+            esc_hits = [f for f in r_esc["findings"] if f["path"] == "app/esc.py"]
+            self.assertEqual(len(esc_hits), 1)
+            self.assertEqual(esc_hits[0]["line"], 2)
+            self.assertIn("SyntaxWarning", esc_hits[0]["detail"])
+
+    def test_h02_empty_innerhtml_both_spellings_and_nonempty_control(self):
+        git_ok(self.root, "checkout", "-b", "h02")
+        self.write_text(
+            "app/clear.js",
+            "el.innerHTML = '';\n"
+            "el.innerHTML='';\n"
+            "el.innerHTML = \"\";\n"
+            "el.outerHTML = ``;\n",
+        )
+        self.write_text(
+            "app/dirty.js",
+            "el.innerHTML = userInput;\n"
+            "el.innerHTML = '<b>x</b>';\n",
+        )
+        self.commit_all("h02 innerHTML variants")
+        report = prepass.run_prepass(self.root, base="master", head="HEAD", only=["C03"])
+        self.assertFalse(report["ok"])
+        self.assertEqual([f for f in report["findings"] if f["path"] == "app/clear.js"], [])
+        dirty_hits = [f for f in report["findings"] if f["path"] == "app/dirty.js" and f["rule"] == "H02"]
+        self.assertEqual(len(dirty_hits), 2, dirty_hits)
+
+    def test_unresolved_refs_block_and_exit_nonzero(self):
+        git_ok(self.root, "checkout", "-b", "broken_ctrl")
+        self.write_text("app.py", "x = (\n")
+        self.commit_all("add broken app.py")
+
+        # Clean control: HOLD with C02 FAIL
+        ctrl = prepass.run_prepass(self.root, base="HEAD^", head="HEAD", only=["C01", "C02"])
+        self.assertFalse(ctrl["ok"])
+        self.assertIn("HOLD", ctrl["verdict"])
+
+        # Bad --base and bad --head must each FAIL C01, return HOLD, and exit 1 on CLI
+        for args, needle in (
+            (["--root", self.root, "--base", "does-not-exist", "--head", "HEAD", "--format", "json"], "unresolved --base"),
+            (["--root", self.root, "--base", "HEAD^", "--head", "does-not-exist", "--format", "json"], "unresolved --head"),
+        ):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = prepass.main(args)
+            self.assertEqual(rc, 1, args)
+            data = json.loads(buf.getvalue())
+            self.assertFalse(data["ok"])
+            self.assertIn("HOLD", data["verdict"])
+            c01 = [c for c in data["checks"] if c["id"] == "C01"][0]
+            self.assertEqual(c01["status"], "FAIL")
+            self.assertIn(needle, c01["detail"])
+
+        # Unrelated history surfaces unavailable merge-tree separately
+        git_ok(self.root, "checkout", "--orphan", "orphan_branch")
+        git_ok(self.root, "rm", "-rf", ".")
+        self.write_text("other.py", "y = 1\n")
+        self.commit_all("orphan root")
+        r_unrel = prepass.run_prepass(self.root, base="master", head="HEAD", only=["C01"])
+        c01_u = [c for c in r_unrel["checks"] if c["id"] == "C01"][0]
+        self.assertEqual(r_unrel["git"]["merge_clean"], "unavailable")
+        self.assertEqual(c01_u["status"], "WARN")
+        self.assertTrue(any("merge-tree check unavailable" in f["detail"] for f in c01_u["findings"]))
+
+    def test_dirty_checkout_cannot_mask_broken_commit_and_inverse_dirty_case(self):
+        # Case A: broken commit (x = (), repaired only on disk (x = 1)
+        git_ok(self.root, "checkout", "-b", "dirty_mask")
+        self.write_text("app.py", "x = (\n")
+        self.commit_all("broken commit")
+        self.write_text("app.py", "x = 1\n")  # disk-only repair
+
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc_commit = prepass.main(["--root", self.root, "--base", "HEAD^", "--head", "HEAD", "--format", "json"])
+        self.assertEqual(rc_commit, 1)
+        data_commit = json.loads(buf.getvalue())
+        self.assertFalse(data_commit["ok"])
+        self.assertIn("HOLD", data_commit["verdict"])
+        self.assertTrue(data_commit["git"]["worktree_dirty"])
+        c02_commit = [c for c in data_commit["checks"] if c["id"] == "C02"][0]
+        self.assertEqual(c02_commit["status"], "FAIL")
+
+        # Explicit WORKTREE mode reads the repaired disk copy
+        r_wt = prepass.run_prepass(self.root, base="HEAD^", head="WORKTREE", only=["C01", "C02"])
+        self.assertTrue(r_wt["ok"], r_wt["findings"])
+        c02_wt = [c for c in r_wt["checks"] if c["id"] == "C02"][0]
+        self.assertEqual(c02_wt["status"], "PASS")
+
+        # Case B (inverse): clean commit + passing test, broken dirty disk copy
+        self.write_text("app.py", "x = 1\n")
+        self.write_text(
+            "pkg/test_ok.py",
+            "import unittest\nclass T(unittest.TestCase):\n    def test_ok(self): self.assertEqual(1, 1)\n"
+            "if __name__ == '__main__': unittest.main()\n",
+        )
+        self.commit_all("clean commit with test")
+        r_clean = prepass.run_prepass(self.root, base="HEAD^", head="HEAD")
+        self.assertEqual(r_clean["verdict"], "READY FOR AI-EDGE REVIEW")
+
+        self.write_text("app.py", "x = (1 +\n")  # break disk differently from both HEAD^ and HEAD
+        r_inv_commit = prepass.run_prepass(self.root, base="HEAD^", head="HEAD")
+        c02_inv = [c for c in r_inv_commit["checks"] if c["id"] == "C02"][0]
+        c05_inv = [c for c in r_inv_commit["checks"] if c["id"] == "C05"][0]
+        self.assertEqual(c02_inv["status"], "PASS")
+        self.assertEqual(c05_inv["status"], "INCOMPLETE")
+        self.assertTrue(r_inv_commit["verdict"].startswith("INCOMPLETE"), r_inv_commit["verdict"])
+        self.assertNotEqual(r_clean["receipt"], r_inv_commit["receipt"])
+
+        r_inv_wt = prepass.run_prepass(self.root, base="HEAD^", head="WORKTREE")
+        self.assertFalse(r_inv_wt["ok"])
+        self.assertIn("HOLD", r_inv_wt["verdict"])
+
+    def test_unicode_spaced_paths_and_unreadable_live_file(self):
+        git_ok(self.root, "config", "core.quotePath", "true")
+        git_ok(self.root, "checkout", "-b", "unicode_paths")
+        self.write_text("caf\u00e9.py", "x = (\n")
+        self.write_text("app/caf\u00e9 ui.js", "eval('1+1');\n")
+        self.commit_all("broken unicode python and js")
+
+        r_bad = prepass.run_prepass(self.root, base="HEAD^", head="HEAD", only=["C01", "C02", "C03"])
+        self.assertFalse(r_bad["ok"])
+        self.assertIn("caf\u00e9.py", r_bad["git"]["changed_files"])
+        c02 = [c for c in r_bad["checks"] if c["id"] == "C02"][0]
+        c03 = [c for c in r_bad["checks"] if c["id"] == "C03"][0]
+        self.assertEqual(c02["status"], "FAIL")
+        self.assertEqual(c03["status"], "FAIL")
+
+        # Fix broken files and add a spaced test filename; auto-discovery must pass argv without splitting
+        self.write_text("caf\u00e9.py", "x = 1\n")
+        self.write_text("app/caf\u00e9 ui.js", "const ok = 1;\n")
+        self.write_text(
+            "pkg/test_with space.py",
+            "import unittest\nclass S(unittest.TestCase):\n    def test_sp(self): self.assertTrue(True)\n"
+            "if __name__ == '__main__': unittest.main()\n",
+        )
+        self.write_text("my pkg/mod.py", "VAL = 1\n")
+        self.write_text(
+            "my pkg/test_mod.py",
+            "import unittest\nclass M(unittest.TestCase):\n    def test_m(self): self.assertTrue(True)\n"
+            "if __name__ == '__main__': unittest.main()\n",
+        )
+        self.commit_all("clean unicode and spaced test")
+        r_good = prepass.run_prepass(self.root, base="master", head="HEAD")
+        self.assertTrue(r_good["ok"], r_good["findings"])
+        c05 = [c for c in r_good["checks"] if c["id"] == "C05"][0]
+        self.assertEqual(c05["status"], "PASS", c05)
+
+        # Unreadable live file must FAIL C02/C03/C04, never silently pass
+        fake_ctx = {
+            "root": self.root,
+            "worktree_mode": True,
+            "head_sha": "",
+            "live_files": ["missing.py", "missing.csv"],
+            "added_lines": {},
+        }
+        s2, _, f2 = prepass.check_syntax_warnings(fake_ctx)
+        s3, _, f3 = prepass.check_diff_hygiene(fake_ctx, prepass.load_table(prepass.DEFAULT_ROWS, "hygiene.csv")[1])
+        s4, _, f4 = prepass.check_csv_integrity(fake_ctx, prepass.load_table(prepass.DEFAULT_ROWS, "csv_rules.csv")[1])
+        self.assertEqual((s2, s3, s4), ("FAIL", "FAIL", "FAIL"))
+        self.assertTrue(all("unreadable" in f[0]["detail"] for f in (f2, f3, f4)))
 
     def test_derpish_raw_sum_warning(self):
         git_ok(self.root, "checkout", "-b", "derp")
@@ -306,16 +474,32 @@ class RoutingGitAndRenderingTests(TempGitRepo):
         self.assertFalse(data["ok"])
         self.assertEqual(data["findings"][0]["rule"], "H03")
 
-    def test_routed_dir_does_not_duplicate_auto_dir(self):
+    def test_routed_dir_does_not_duplicate_auto_dir_and_covers_ticketing(self):
         git_ok(self.root, "checkout", "-b", "derp_route")
-        self.write_text("modules/derpish/test_receipt_scope.py", "import unittest\n")
-        self.write_text("modules/derpish/test_other.py", "import unittest\n")
-        self.commit_all("touch derpish test")
-        r = prepass.run_prepass(self.root, base="master", head="HEAD", dry_run=True)
-        sources = [s["source"] for s in r["suites"]]
-        self.assertIn("rows/suites.csv", sources)
-        self.assertIn("auto-test-file", sources)
-        self.assertNotIn("auto-dir", sources)
+        self.write_text("modules/derpish/ticketing.py", "X = 1\n")
+        self.write_text("modules/derpish/custom_mod.py", "Y = 2\n")
+        self.write_text("modules/derpish/test_custom_mod.py", "import unittest\n")
+        self.commit_all("touch derpish ticketing and custom sibling")
+        # Production-only change to ticketing.py must route both S02 and S19 (test_ticketing.py)
+        ctx_tix = {
+            "root": self.root,
+            "changed_files": ["modules/derpish/ticketing.py"],
+            "live_files": ["modules/derpish/ticketing.py"],
+        }
+        suites_tix, _ = prepass.route_suites_and_mutants(ctx_tix, prepass.load_table(prepass.DEFAULT_ROWS, "suites.csv")[1])
+        cmds_tix = [s["cmd"] for s in suites_tix]
+        self.assertTrue(any("test_derpish.py" in c for c in cmds_tix), cmds_tix)
+        self.assertTrue(any("test_ticketing.py" in c for c in cmds_tix), cmds_tix)
+
+        # Production-only change to custom_mod.py in a routed dir still picks up sibling test_custom_mod.py once
+        ctx_sib = {
+            "root": self.root,
+            "changed_files": ["modules/derpish/custom_mod.py"],
+            "live_files": ["modules/derpish/custom_mod.py"],
+        }
+        suites_sib, _ = prepass.route_suites_and_mutants(ctx_sib, prepass.load_table(prepass.DEFAULT_ROWS, "suites.csv")[1])
+        self.assertTrue(any("test_custom_mod.py" in s["cmd"] for s in suites_sib), suites_sib)
+        self.assertNotIn("auto-dir", [s["source"] for s in suites_sib])
 
     def test_tail_line_prefers_stdout_on_success(self):
         self.assertEqual(prepass.tail_line("ok: 0 new\n", "SyntaxWarning: noise\n", rc=0), "ok: 0 new")

@@ -1,6 +1,6 @@
 id,category,severity,scope,applies_to,match,unless,skip_paths,tests_count,why
 H01,security,block,added_line,*.py,"\b(?:subprocess\.(?:run|Popen|call|check_call|check_output)|os\.system)\s*\([^\n]*shell\s*=\s*True|\bos\.system\s*\(",prepass:allow-shell,,no,Avoid shell=True and os.system command injection hazards
-H02,security,block,added_line,*.js|*.mjs|*.html,"\.(?:innerHTML|outerHTML)\s*(?:\+=|=)\s*(?!['""`]\s*['""`])|\binsertAdjacentHTML\s*\(|\bdocument\.write\s*\(",esc\(|escapeHtml|DOMPurify|prepass:allow-html,,no,Prevent unescaped DOM XSS sinks in browser surfaces (C43/C76)
+H02,security,block,added_line,*.js|*.mjs|*.html,"\.(?:innerHTML|outerHTML)\s*(?:\+=|=(?!\s*['""`]\s*['""`]))|\binsertAdjacentHTML\s*\(|\bdocument\.write\s*\(",esc\(|escapeHtml|DOMPurify|prepass:allow-html,,no,Prevent unescaped DOM XSS sinks in browser surfaces (C43/C76)
 H03,security,block,added_line,*.js|*.mjs|*.html,"\beval\s*\(|\bnew\s+Function\s*\(",prepass:allow-eval,,no,Disallow dynamic JS eval and Function constructor sinks
 H04,security,block,added_line,*.py|*.js|*.html,"Content-Security-Policy[^\n]*(?:unsafe-inline|unsafe-eval)",prepass:allow-csp,,no,Prevent weakening CSP headers or meta policies (C43)
 H05,security,block,added_line,*.py,"\.execute(?:many|script)?\s*\(\s*(?:f['""]|['""][^'""]*['""]\s*(?:%|\+|\.format\())",prepass:allow-sql,,no,Prevent SQL string interpolation instead of bound parameters (C78)

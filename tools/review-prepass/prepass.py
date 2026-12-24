@@ -172,7 +172,7 @@ def any_path_matches(paths, pattern_spec):
 def run_git(root, *args, timeout=30):
     try:
         proc = subprocess.run(
-            ["git", "-C", root] + list(args),
+            ["git", "-c", "core.quotePath=false", "-C", root] + list(args),
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -193,25 +193,58 @@ def detect_repo_root(start=None):
 
 def detect_base_ref(root, requested=None):
     if requested:
-        rc, out, _ = run_git(root, "rev-parse", "--verify", "--quiet", requested + "^{commit}")
+        rc, out, err = run_git(root, "rev-parse", "--verify", "--quiet", requested + "^{commit}")
         if rc == 0 and out.strip():
-            return requested, out.strip()
-        return requested, ""
-    for candidate in ("origin/master", "master", "origin/main", "main"):
+            return requested, out.strip(), ""
+        return requested, "", "unresolved --base ref %r: %s" % (requested, (err or "").strip() or "not a commit")
+    for candidate in ("origin/master", "master", "origin/main", "main", "HEAD"):
         rc, out, _ = run_git(root, "rev-parse", "--verify", "--quiet", candidate + "^{commit}")
         if rc == 0 and out.strip():
-            return candidate, out.strip()
-    rc, out, _ = run_git(root, "rev-parse", "--verify", "--quiet", "HEAD")
-    return "HEAD", (out.strip() if rc == 0 else "")
+            return candidate, out.strip(), ""
+    return "", "", "could not resolve any default base ref (origin/master, master, origin/main, main, HEAD)"
+
+
+def _parse_name_status_z(raw_out):
+    """Parse `git diff --name-status -z` output without losing spaces, quotes, or Unicode."""
+    tokens = raw_out.split("\x00")
+    if tokens and tokens[-1] == "":
+        tokens.pop()
+    status_map = {}
+    i = 0
+    while i < len(tokens):
+        code = tokens[i]
+        i += 1
+        if not code:
+            continue
+        if code[0] in ("R", "C"):
+            if i + 1 < len(tokens):
+                rel = tokens[i + 1].replace("\\", "/")
+                status_map[rel] = code
+            i += 2
+        else:
+            if i < len(tokens):
+                rel = tokens[i].replace("\\", "/")
+                status_map[rel] = code
+            i += 1
+    return status_map
 
 
 def collect_git_context(root, base_arg=None, head_arg=None):
     """Collect exact base/head SHAs, merge-base, changed file status, added lines, and merge-tree status."""
-    base_ref, base_sha = detect_base_ref(root, base_arg)
+    errors = []
+    base_ref, base_sha, base_err = detect_base_ref(root, base_arg)
+    if base_err:
+        errors.append(base_err)
+
     worktree_mode = head_arg is None or head_arg.upper() == "WORKTREE"
-    rc_h, head_sha_out, _ = run_git(root, "rev-parse", "--verify", "--quiet", "HEAD" if worktree_mode else head_arg)
-    head_sha = head_sha_out.strip() if rc_h == 0 else ""
-    rc_cur, cur_head_out, _ = run_git(root, "rev-parse", "--verify", "--quiet", "HEAD")
+    head_query = "HEAD^{commit}" if worktree_mode else (head_arg + "^{commit}")
+    rc_h, head_sha_out, head_err = run_git(root, "rev-parse", "--verify", "--quiet", head_query)
+    head_sha = head_sha_out.strip() if rc_h == 0 and head_sha_out.strip() else ""
+    if not head_sha:
+        label = "HEAD" if worktree_mode else ("--head ref %r" % head_arg)
+        errors.append("unresolved %s: %s" % (label, (head_err or "").strip() or "not a commit"))
+
+    rc_cur, cur_head_out, _ = run_git(root, "rev-parse", "--verify", "--quiet", "HEAD^{commit}")
     cur_head = cur_head_out.strip() if rc_cur == 0 else ""
     rc_br, branch_out, _ = run_git(root, "rev-parse", "--abbrev-ref", "HEAD")
     branch_name = branch_out.strip() if rc_br == 0 else ""
@@ -221,34 +254,36 @@ def collect_git_context(root, base_arg=None, head_arg=None):
         rc_mb, mb_out, _ = run_git(root, "merge-base", base_sha, head_sha)
         if rc_mb == 0:
             merge_base = mb_out.strip()
-    diff_base = merge_base or base_sha or "HEAD"
+    diff_base = merge_base or base_sha
 
     status_map = {}
-    if worktree_mode:
-        rc_ns, ns_out, _ = run_git(root, "diff", "--name-status", diff_base)
-    else:
-        rc_ns, ns_out, _ = run_git(root, "diff", "--name-status", diff_base, head_sha)
-    if rc_ns == 0:
-        for line in ns_out.splitlines():
-            parts = line.split("\t")
-            if len(parts) >= 2:
-                code = parts[0]
-                rel = parts[-1].replace("\\", "/")
-                status_map[rel] = code
+    if base_sha and head_sha:
+        if worktree_mode:
+            rc_ns, ns_out, ns_err = run_git(root, "diff", "--name-status", "-z", diff_base)
+        else:
+            rc_ns, ns_out, ns_err = run_git(root, "diff", "--name-status", "-z", diff_base, head_sha)
+        if rc_ns == 0:
+            status_map.update(_parse_name_status_z(ns_out))
+        else:
+            errors.append("failed to collect changed files: %s" % ((ns_err or ns_out).strip() or "git diff exit %d" % rc_ns))
 
     untracked = []
     dirty = False
-    rc_st, st_out, _ = run_git(root, "status", "--porcelain")
-    if rc_st == 0 and st_out.strip():
-        dirty = True
-    if worktree_mode:
-        rc_un, un_out, _ = run_git(root, "ls-files", "--others", "--exclude-standard")
+    rc_st, st_out, st_err = run_git(root, "status", "--porcelain", "-z")
+    if rc_st == 0:
+        dirty = bool(st_out)
+    else:
+        errors.append("failed to read git status: %s" % ((st_err or st_out).strip() or "git status exit %d" % rc_st))
+    if worktree_mode and not errors:
+        rc_un, un_out, un_err = run_git(root, "ls-files", "--others", "--exclude-standard", "-z")
         if rc_un == 0:
-            for line in un_out.splitlines():
-                rel = line.strip().replace("\\", "/")
+            for item in un_out.split("\x00"):
+                rel = item.replace("\\", "/")
                 if rel:
                     untracked.append(rel)
                     status_map.setdefault(rel, "?")
+        else:
+            errors.append("failed to list untracked files: %s" % ((un_err or un_out).strip() or "git ls-files exit %d" % rc_un))
 
     changed = sorted(status_map)
     live_files = sorted(p for p, code in status_map.items() if not code.startswith("D"))
@@ -256,13 +291,20 @@ def collect_git_context(root, base_arg=None, head_arg=None):
 
     # Parse added lines from unified diff with zero context
     added_lines = {}
-    if worktree_mode:
-        rc_df, df_out, _ = run_git(root, "diff", "-U0", "--no-color", diff_base)
-    else:
-        rc_df, df_out, _ = run_git(root, "diff", "-U0", "--no-color", diff_base, head_sha)
-    if rc_df == 0:
-        added_lines.update(parse_added_lines(df_out))
-    if worktree_mode:
+    if base_sha and head_sha:
+        if worktree_mode:
+            rc_df, df_out, df_err = run_git(
+                root, "diff", "-U0", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", diff_base
+            )
+        else:
+            rc_df, df_out, df_err = run_git(
+                root, "diff", "-U0", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", diff_base, head_sha
+            )
+        if rc_df == 0:
+            added_lines.update(parse_added_lines(df_out, known_paths=set(status_map)))
+        else:
+            errors.append("failed to collect diff hunks: %s" % ((df_err or df_out).strip() or "git diff exit %d" % rc_df))
+    if worktree_mode and not errors:
         for rel in untracked:
             full = os.path.join(root, rel)
             if os.path.isfile(full):
@@ -273,8 +315,9 @@ def collect_git_context(root, base_arg=None, head_arg=None):
                     added_lines[rel] = [(i, ln) for i, ln in enumerate(text.splitlines(), 1)]
 
     # Merge-tree cleanliness against base_sha (only meaningful when comparing commits)
-    merge_clean = "n/a"
+    merge_clean = "unavailable"
     merge_conflicts = []
+    merge_unavailable_reason = ""
     if base_sha and head_sha:
         if base_sha == head_sha:
             merge_clean = "clean (same commit)"
@@ -289,6 +332,9 @@ def collect_git_context(root, base_arg=None, head_arg=None):
                         merge_conflicts.append(ln.strip())
             else:
                 merge_clean = "unavailable"
+                merge_unavailable_reason = (mt_err or mt_out).strip() or ("git merge-tree exit %d" % rc_mt)
+    else:
+        merge_unavailable_reason = "base or head commit did not resolve"
 
     head_mismatch = (not worktree_mode) and bool(head_sha) and bool(cur_head) and (head_sha != cur_head)
 
@@ -303,6 +349,7 @@ def collect_git_context(root, base_arg=None, head_arg=None):
         "worktree_mode": worktree_mode,
         "worktree_dirty": dirty,
         "head_mismatch": head_mismatch,
+        "errors": errors,
         "status_map": status_map,
         "changed_files": changed,
         "live_files": live_files,
@@ -311,23 +358,28 @@ def collect_git_context(root, base_arg=None, head_arg=None):
         "added_lines": added_lines,
         "merge_clean": merge_clean,
         "merge_conflicts": merge_conflicts,
+        "merge_unavailable_reason": merge_unavailable_reason,
     }
 
 
-def parse_added_lines(diff_text):
+def parse_added_lines(diff_text, known_paths=None):
     """Extract {rel_path: [(new_lineno, line_text), ...]} from `git diff -U0` output."""
     out = {}
     cur_file = None
     cur_line = 0
     for raw in diff_text.splitlines():
         if raw.startswith("+++ "):
-            target = raw[4:].strip()
+            target = raw[4:].rstrip("\r\n")
             if target == "/dev/null":
                 cur_file = None
-            elif target.startswith("b/"):
-                cur_file = target[2:]
             else:
-                cur_file = target
+                if target.startswith("b/"):
+                    target = target[2:]
+                if known_paths is not None and target not in known_paths and target.endswith("\t"):
+                    trimmed = target.rstrip("\t")
+                    if trimmed in known_paths:
+                        target = trimmed
+                cur_file = target.replace("\\", "/")
         elif raw.startswith("@@ ") and cur_file is not None:
             m = HUNK_RE.match(raw)
             if m:
@@ -342,15 +394,17 @@ def parse_added_lines(diff_text):
 
 
 def read_target_bytes(ctx, rel_path):
-    """Read exact bytes of a touched file from disk (worktree/HEAD) or git show (non-checked-out ref)."""
-    if ctx["worktree_mode"] or not ctx["head_mismatch"]:
+    """Read exact bytes of a touched file from disk (WORKTREE mode) or git show (every explicit commit)."""
+    if ctx["worktree_mode"]:
         full = os.path.join(ctx["root"], rel_path)
         if os.path.isfile(full):
             with open(full, "rb") as fh:
                 return fh.read()
         return None
+    if not ctx["head_sha"]:
+        return None
     proc = subprocess.run(
-        ["git", "-C", ctx["root"], "show", "%s:%s" % (ctx["head_sha"], rel_path)],
+        ["git", "-c", "core.quotePath=false", "-C", ctx["root"], "show", "%s:%s" % (ctx["head_sha"], rel_path)],
         capture_output=True,
         timeout=30,
         creationflags=NO_WINDOW,
@@ -367,6 +421,8 @@ def check_syntax_warnings(ctx):
     for rel in py_files:
         raw = read_target_bytes(ctx, rel)
         if raw is None:
+            findings.append({"severity": "block", "rule": "C02", "path": rel, "line": 0,
+                             "detail": "unreadable live Python file (missing on disk or blob unavailable)"})
             continue
         try:
             src = raw.decode("utf-8")
@@ -426,6 +482,13 @@ def check_diff_hygiene(ctx, hygiene_rows):
     for rel in ctx["live_files"]:
         raw = read_target_bytes(ctx, rel)
         if raw is None:
+            findings.append({
+                "severity": "block",
+                "rule": "C03",
+                "path": rel,
+                "line": 0,
+                "detail": "unreadable live file (missing on disk or blob unavailable)",
+            })
             continue
         is_test = bool(TEST_FILE_RE.search(rel))
         for rule in byte_rules:
@@ -478,6 +541,8 @@ def check_csv_integrity(ctx, csv_rules):
     for rel in csv_files:
         raw = read_target_bytes(ctx, rel)
         if raw is None:
+            findings.append({"severity": "block", "rule": "C04", "path": rel, "line": 0,
+                             "detail": "unreadable live CSV file (missing on disk or blob unavailable)"})
             continue
         matched = [r for r in csv_rules if path_matches(rel, r["path_glob"])]
         if any(r["require_lf"] == "yes" for r in matched) and b"\r\n" in raw:
@@ -535,6 +600,10 @@ def check_csv_integrity(ctx, csv_rules):
     return status, detail, findings
 
 
+def _suite_covers_file(suites, rel):
+    return any(rel in s["argv"] or rel in s["cmd"] for s in suites)
+
+
 def route_suites_and_mutants(ctx, suite_rows):
     """Map touched files to explicit routes in rows/suites.csv plus auto-discovered local tests and mutants."""
     root = ctx["root"]
@@ -554,28 +623,44 @@ def route_suites_and_mutants(ctx, suite_rows):
                 routed_dirs.add(os.path.dirname(p))
             cmd = row["test_cmd"].strip()
             cwd = row["cwd"].strip() or "."
-            if cmd and (cmd, cwd) not in seen_cmds:
-                suites.append({"id": row["id"], "cmd": cmd, "cwd": cwd, "source": "rows/suites.csv"})
-                seen_cmds.add((cmd, cwd))
-                m_disc = re.search(r"-s\s+([^\s]+)", cmd)
-                if m_disc:
-                    covered_dirs.add(m_disc.group(1).rstrip("/"))
+            if cmd:
+                argv = shlex.split(cmd, posix=True)
+                key = (tuple(argv), cwd)
+                if key not in seen_cmds:
+                    suites.append({"id": row["id"], "cmd": cmd, "argv": argv, "cwd": cwd, "source": "rows/suites.csv"})
+                    seen_cmds.add(key)
+                    m_disc = re.search(r"-s\s+([^\s]+)", cmd)
+                    if m_disc:
+                        covered_dirs.add(m_disc.group(1).rstrip("/"))
             mdir = (row.get("mutant_dir") or "").strip().rstrip("/")
             if mdir and mdir not in seen_mutants and os.path.isfile(os.path.join(root, mdir, "mutants.csv")):
                 mutant_dirs.append({"dir": mdir, "source": "rows/suites.csv"})
                 seen_mutants.add(mdir)
 
-    # Auto-discover touched test_*.py or sibling test_*.py in unrouted dirs
+    # Auto-discover touched test_*.py, sibling test_<module>.py in any dir, or local test_*.py in unrouted dirs
     touched_dirs = sorted({os.path.dirname(p) for p in live})
     for rel in live:
-        if rel.endswith(".py") and os.path.basename(rel).startswith("test_"):
-            parent = os.path.dirname(rel)
-            already = any(rel in s["cmd"] for s in suites) or parent in covered_dirs
+        if not rel.endswith(".py"):
+            continue
+        parent = os.path.dirname(rel)
+        base = os.path.basename(rel)
+        if base.startswith("test_"):
+            already = _suite_covers_file(suites, rel) or parent in covered_dirs
             if not already:
-                cmd = "python -W error::SyntaxWarning %s" % rel
-                if (cmd, ".") not in seen_cmds:
-                    suites.append({"id": "auto", "cmd": cmd, "cwd": ".", "source": "auto-test-file"})
-                    seen_cmds.add((cmd, "."))
+                argv = ["python", "-W", "error::SyntaxWarning", rel]
+                key = (tuple(argv), ".")
+                if key not in seen_cmds:
+                    suites.append({"id": "auto", "cmd": shlex.join(argv), "argv": argv, "cwd": ".", "source": "auto-test-file"})
+                    seen_cmds.add(key)
+        else:
+            sibling = (parent + "/" if parent else "") + "test_" + base
+            if parent not in covered_dirs and not _suite_covers_file(suites, sibling):
+                if os.path.isfile(os.path.join(root, sibling)):
+                    argv = ["python", "-W", "error::SyntaxWarning", sibling]
+                    key = (tuple(argv), ".")
+                    if key not in seen_cmds:
+                        suites.append({"id": "auto", "cmd": shlex.join(argv), "argv": argv, "cwd": ".", "source": "auto-sibling-test"})
+                        seen_cmds.add(key)
     for d in touched_dirs:
         if not d or d in covered_dirs or d in routed_dirs:
             continue
@@ -583,12 +668,13 @@ def route_suites_and_mutants(ctx, suite_rows):
         if not os.path.isdir(full_d):
             continue
         local_tests = sorted(f for f in os.listdir(full_d) if f.startswith("test_") and f.endswith(".py"))
-        uncovered = [f for f in local_tests if not any((d + "/" + f) in s["cmd"] for s in suites)]
+        uncovered = [f for f in local_tests if not _suite_covers_file(suites, d + "/" + f)]
         if uncovered:
-            cmd = "python -W error::SyntaxWarning -m unittest discover -s %s -p test_*.py" % d
-            if (cmd, ".") not in seen_cmds:
-                suites.append({"id": "auto", "cmd": cmd, "cwd": ".", "source": "auto-dir"})
-                seen_cmds.add((cmd, "."))
+            argv = ["python", "-W", "error::SyntaxWarning", "-m", "unittest", "discover", "-s", d, "-p", "test_*.py"]
+            key = (tuple(argv), ".")
+            if key not in seen_cmds:
+                suites.append({"id": "auto", "cmd": shlex.join(argv), "argv": argv, "cwd": ".", "source": "auto-dir"})
+                seen_cmds.add(key)
                 covered_dirs.add(d)
 
     # Auto-discover mutants.csv in any touched folder or ancestor inside repo
@@ -606,8 +692,8 @@ def route_suites_and_mutants(ctx, suite_rows):
     return suites, mutant_dirs
 
 
-def run_command_spec(cmd_str, cwd, timeout, root_val=None):
-    parts = shlex.split(cmd_str, posix=True)
+def run_command_spec(cmd_spec, cwd, timeout, root_val=None):
+    parts = list(cmd_spec) if isinstance(cmd_spec, (list, tuple)) else shlex.split(cmd_spec, posix=True)
     if root_val is not None:
         parts = [tok.replace("{root}", root_val) for tok in parts]
     if parts and parts[0] in ("python", "python3"):
@@ -652,7 +738,7 @@ def match_ai_edges(ctx, edge_rows):
 
 
 def compute_receipt(ctx, results):
-    """Canonical SHA-256 receipt over base/head SHAs, touched file hashes, and check verdicts."""
+    """Canonical SHA-256 receipt over base/head SHAs, checkout state, touched file hashes, and check verdicts."""
     file_digests = {}
     for rel in ctx["changed_files"]:
         if rel in ctx["deleted_files"]:
@@ -663,7 +749,10 @@ def compute_receipt(ctx, results):
     payload = {
         "base_sha": ctx["base_sha"],
         "head_sha": ctx["head_sha"],
-        "worktree_dirty": ctx["worktree_dirty"] if ctx["worktree_mode"] else False,
+        "head_mismatch": ctx["head_mismatch"],
+        "worktree_mode": ctx["worktree_mode"],
+        "worktree_dirty": ctx["worktree_dirty"],
+        "errors": ctx["errors"],
         "files": file_digests,
         "checks": [{"id": r["id"], "status": r["status"], "blocks": r["blocks"]} for r in results],
     }
@@ -685,6 +774,17 @@ def run_prepass(root, base=None, head=None, rows_dir=DEFAULT_ROWS, dry_run=False
     suites, mutant_dirs = route_suites_and_mutants(ctx, suite_rows)
     only_set = {x.strip() for x in (only or []) if x.strip()}
     skip_set = {x.strip() for x in (skip or []) if x.strip()}
+
+    checkout_unmatched = (not ctx["worktree_mode"]) and (ctx["head_mismatch"] or ctx["worktree_dirty"])
+    if checkout_unmatched:
+        reasons = []
+        if ctx["head_mismatch"]:
+            reasons.append("checked-out HEAD differs from --head %s" % ctx["head_ref"])
+        if ctx["worktree_dirty"]:
+            reasons.append("working tree is dirty")
+        checkout_unmatched_msg = "; ".join(reasons)
+    else:
+        checkout_unmatched_msg = ""
 
     results = []
     all_findings = []
@@ -718,14 +818,24 @@ def run_prepass(root, base=None, head=None, rows_dir=DEFAULT_ROWS, dry_run=False
                 len(ctx["changed_files"]), len(ctx["live_files"]), len(ctx["deleted_files"]), ctx["merge_clean"]
             )
             status = "PASS"
-            if ctx["merge_clean"] == "CONFLICT":
+            if ctx["errors"]:
+                status = "FAIL"
+                detail = "; ".join(ctx["errors"])
+                for err in ctx["errors"]:
+                    findings.append({"severity": "block", "rule": cid, "path": "<git>", "line": 0, "detail": err})
+            elif ctx["merge_clean"] == "CONFLICT":
                 status = "FAIL"
                 for c in ctx["merge_conflicts"]:
                     findings.append({"severity": "block", "rule": cid, "path": "<git>", "line": 0, "detail": c})
-            elif ctx["head_mismatch"]:
-                status = "WARN"
-                findings.append({"severity": "warn", "rule": cid, "path": "<git>", "line": 0,
-                                 "detail": "checked-out HEAD differs from --head %s; subprocess checks run on working tree" % ctx["head_ref"]})
+            else:
+                if ctx["merge_clean"] == "unavailable":
+                    status = "WARN"
+                    findings.append({"severity": "warn", "rule": cid, "path": "<git>", "line": 0,
+                                     "detail": "merge-tree check unavailable: %s" % (ctx["merge_unavailable_reason"] or "unknown reason")})
+                if checkout_unmatched:
+                    status = "WARN"
+                    findings.append({"severity": "warn", "rule": cid, "path": "<git>", "line": 0,
+                                     "detail": "commit mode with non-matching checkout (%s); file checks read commit blobs, subprocess evidence marked incomplete" % checkout_unmatched_msg})
         elif kind == "syntax_warn":
             status, detail, findings = check_syntax_warnings(ctx)
         elif kind == "diff_hygiene":
@@ -737,11 +847,16 @@ def run_prepass(root, base=None, head=None, rows_dir=DEFAULT_ROWS, dry_run=False
                 status, detail = "n/a", "no test suites matched"
             elif dry_run:
                 status, detail = "PLANNED", "%d suite(s): %s" % (len(suites), "; ".join(s["cmd"] for s in suites))
+            elif checkout_unmatched:
+                status = "INCOMPLETE"
+                detail = "skipped %d suite(s): %s" % (len(suites), checkout_unmatched_msg)
+                findings.append({"severity": "warn", "rule": cid, "path": "<checkout>", "line": 0,
+                                 "detail": "subprocess test evidence incomplete (%s)" % checkout_unmatched_msg})
             else:
                 passed = 0
                 for s in suites:
                     cwd = os.path.join(root, s["cwd"]) if s["cwd"] != "." else root
-                    rc, out, err, _ = run_command_spec(s["cmd"], cwd, timeout)
+                    rc, out, err, _ = run_command_spec(s["argv"], cwd, timeout)
                     combined = out + ("\n" + err if err else "")
                     m_skip = SKIP_RE.search(combined)
                     skip_note = ""
@@ -767,11 +882,16 @@ def run_prepass(root, base=None, head=None, rows_dir=DEFAULT_ROWS, dry_run=False
                 status, detail = "n/a", "tools/mutate/run.py not present in root"
             elif dry_run:
                 status, detail = "PLANNED", "%d mutant suite(s): %s" % (len(mutant_dirs), ", ".join(m["dir"] for m in mutant_dirs))
+            elif checkout_unmatched:
+                status = "INCOMPLETE"
+                detail = "skipped %d mutant suite(s): %s" % (len(mutant_dirs), checkout_unmatched_msg)
+                findings.append({"severity": "warn", "rule": cid, "path": "<checkout>", "line": 0,
+                                 "detail": "subprocess mutation evidence incomplete (%s)" % checkout_unmatched_msg})
             else:
                 passed = 0
                 for m in mutant_dirs:
-                    cmd = "python tools/mutate/run.py %s%s" % (m["dir"], " --allow-skips" if allow_skips else "")
-                    rc, out, err, _ = run_command_spec(cmd, root, timeout)
+                    argv = ["python", "tools/mutate/run.py", m["dir"]] + (["--allow-skips"] if allow_skips else [])
+                    rc, out, err, _ = run_command_spec(argv, root, timeout)
                     if rc == 0:
                         passed += 1
                     else:
@@ -787,6 +907,11 @@ def run_prepass(root, base=None, head=None, rows_dir=DEFAULT_ROWS, dry_run=False
                 status, detail = "n/a", "%s not present in root" % script_path
             elif dry_run:
                 status, detail = "PLANNED", " ".join(parts)
+            elif checkout_unmatched:
+                status = "INCOMPLETE"
+                detail = "skipped %s: %s" % (script_path or cmd_tpl, checkout_unmatched_msg)
+                findings.append({"severity": "warn", "rule": cid, "path": script_path or cmd_tpl, "line": 0,
+                                 "detail": "subprocess repo-tool evidence incomplete (%s)" % checkout_unmatched_msg})
             else:
                 rc, out, err, _ = run_command_spec(cmd_tpl, root, timeout, root_val=root)
                 if rc == 0:
@@ -812,12 +937,17 @@ def run_prepass(root, base=None, head=None, rows_dir=DEFAULT_ROWS, dry_run=False
         })
 
     blocking_failures = [r for r in results if r["blocks"] and r["status"] == "FAIL"]
+    incomplete_list = [r for r in results if r["status"] == "INCOMPLETE"]
     warnings_list = [f for f in all_findings if f["severity"] == "warn"]
     skipped_list = [r for r in results if r["status"] == "SKIPPED"]
     if dry_run:
         verdict = "DRY-RUN"
     elif blocking_failures:
         verdict = "HOLD (%d blocking check failure%s)" % (len(blocking_failures), "" if len(blocking_failures) == 1 else "s")
+    elif incomplete_list:
+        verdict = "INCOMPLETE (%d incomplete, %d skipped, %d warn)" % (
+            len(incomplete_list), len(skipped_list), len(warnings_list)
+        )
     elif skipped_list:
         verdict = "PARTIAL-PASS (%d skipped, %d warn)" % (len(skipped_list), len(warnings_list))
     elif warnings_list:
@@ -840,7 +970,9 @@ def run_prepass(root, base=None, head=None, rows_dir=DEFAULT_ROWS, dry_run=False
             "head_sha": ctx["head_sha"][:10],
             "merge_base": ctx["merge_base"][:10],
             "worktree_dirty": ctx["worktree_dirty"],
+            "head_mismatch": ctx["head_mismatch"],
             "merge_clean": ctx["merge_clean"],
+            "errors": ctx["errors"],
             "changed_files": ctx["changed_files"],
             "deleted_files": ctx["deleted_files"],
         },

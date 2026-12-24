@@ -883,7 +883,7 @@ def counted_total(xs, average=False):
 
 
 def total_of(groups):
-    return counted_total(groups if groups is None or isinstance(groups, Held) else groups.values())
+    return counted_total(groups if groups is None or isinstance(groups, Held) else [groups[k] for k in held_last(groups)])
 
 
 def add_up_each(groups, read):
@@ -894,14 +894,15 @@ def add_up_each(groups, read):
         for row in rows:
             yield row if row is None or isinstance(row, Held) else read(row)
 
-    return {key: counted_total(rows if rows is None or isinstance(rows, Held) else members(rows))
-            for key, rows in groups.items()}
+    return {key: counted_total(groups[key] if groups[key] is None or isinstance(groups[key], Held) else members(groups[key]))
+            for key in held_last(groups)}
 
 
 def divide_each(totals, sizes):
     # The site program validates the same sample for both sums. Count that sample once.
     out = {}
-    for key, total in totals.items():
+    for key in held_last(totals):
+        total = totals[key]
         if key not in sizes:
             out[key] = Held("no %s to divide by" % (key,))
             continue
@@ -981,10 +982,10 @@ OPS = {
     "once": lambda r, xs: _sort(xs),
     "count": lambda r, xs: len(xs),
     "group": lambda r, xs, p: _groups(xs, lambda x: r.one(p, x)),
-    "count_each": lambda r, g: {k: len(v) for k, v in g.items()},
+    "count_each": lambda r, g: {k: len(g[k]) for k in held_last(g)},
     "keys_of": lambda r, g: held_last(g),
     # core building blocks (Will, 2026-12-17: core is feature complete; High only makes it shorter)
-    "each_pile": lambda r, g, p: {k: r.one(p, v) for k, v in g.items()},
+    "each_pile": lambda r, g, p: {k: r.one(p, g[k]) for k in held_last(g)},
     "values_of": lambda r, g: [g[k] for k in held_last(g)],
     "add_up": lambda r, xs: add_up(xs),
     "in_order_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x)),

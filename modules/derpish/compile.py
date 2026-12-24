@@ -40,7 +40,12 @@ SQLite parity boundary (B35):
     schema and table as separately quoted identifiers (`"schema"."table"`).
   - Per-row missing keys: sources where key absence differs from explicit `NULL` must check key presence before
     projecting into a fixed nullable SQL column.
-  - Comparisons and set ops pin `COLLATE BINARY` on both sides so `NOCASE`/`RTRIM` columns never merge distinct text.
+  - Comparisons, ordering, and set ops pin `COLLATE BINARY` on both sides so `NOCASE`/`RTRIM` columns never merge
+    distinct text, and normalize text sort/order keys to exact Unicode code-point order (fast-pathed on UTF-8,
+    NUL-safe UTF-16 decoding on UTF-16le/UTF-16be) so SQLite exports match Python across all database encodings.
+  - Explicit result ordering: `checked_sql()` and `run_sql_table()` always emit explicit `ORDER BY` (by `order_col`,
+    verified `src.rowid`, list ordinal, or group key order), and `load_sql()` orders by primary key (in Unicode
+    code-point order) or verified `src.rowid` rather than relying on SQLite scan or covering-index order.
   - Compare hold status (`answer IS NULL` / `hold_reason IS NOT NULL`) separately from diagnostic text formatting,
     since SQLite `quote()` formats blobs (`X'41'`) and floats (`1.0e+20`) differently from Python `repr()`.
 
@@ -352,9 +357,69 @@ def _sql_table_ref(table, schema=None):
     return "%s.%s" % (_q(schema), _q(table))
 
 
-def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=None):
+_SQL_ORDER_CMP_OPS = {
+    "is before": "<",
+    "less than": "<",
+    "more than": ">",
+    "at least": ">=",
+}
+_SQL_ORDER_PICK_OPS = {
+    "smaller of": "<=",
+    "earlier of": "<=",
+    "larger of": ">=",
+    "later of": ">=",
+}
+_SQL_SIMPLE_REF_RE = re.compile(
+    r"""^(?:(?:[A-Za-z_][A-Za-z0-9_]*\.)?(?:"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_]*)|-?\d+(?:\.\d+)?|'(?:[^']|'')*')$"""
+)
+
+
+def _sql_unicode_key(expr):
+    """Return a SQLite expression that orders values in exact Unicode code-point order across UTF-8, UTF-16le, and
+    UTF-16be while preserving SQLite storage-class ordering (`NULL < numeric < text < blob`) and embedded NUL bytes.
+
+    On UTF-8 databases (`hex('A') = '41'`), `COLLATE BINARY` already matches Unicode code-point order so simple
+    references short-circuit with zero recursion. On UTF-16le/UTF-16be, `hex()` preserves NUL bytes and each BMP code
+    unit encodes as `'0' || u_be` while each supplementary surrogate pair encodes as `'1' || high_be || low_be`
+    (pure ASCII hex, strictly monotonic in Unicode scalar value). Compound expressions use a single-reference CTE to
+    prevent exponential SQL growth.
+    """
+    u1 = "(CASE WHEN le THEN substr(h, p + 2, 2) || substr(h, p, 2) ELSE substr(h, p, 4) END)"
+    u2 = "(CASE WHEN le THEN substr(h, p + 6, 2) || substr(h, p + 4, 2) ELSE substr(h, p + 4, 4) END)"
+    is_sur = "(%s BETWEEN 'D800' AND 'DBFF' AND p + 7 <= n AND %s BETWEEN 'DC00' AND 'DFFF')" % (u1, u2)
+    if _SQL_SIMPLE_REF_RE.match(expr):
+        return (
+            "(CASE WHEN typeof(%s) <> 'text' OR hex('A') = '41' THEN (+(%s)) COLLATE BINARY "
+            "ELSE (WITH RECURSIVE _derpish_uk(h, p, n, le, k) AS ("
+            "SELECT hex(%s), 1, length(hex(%s)), (hex('A') = '4100'), '' "
+            "UNION ALL "
+            "SELECT h, CASE WHEN %s THEN p + 8 ELSE p + 4 END, n, le, "
+            "k || CASE WHEN %s THEN '1' || %s || %s ELSE '0' || %s END "
+            "FROM _derpish_uk WHERE p <= n"
+            ") SELECT k FROM _derpish_uk WHERE p > n) END) COLLATE BINARY"
+            % (expr, expr, expr, expr, is_sur, is_sur, u1, u2, u1)
+        )
+    return (
+        "(WITH RECURSIVE _derpish_uk(x, h, p, n, le, k) AS ("
+        "SELECT (%s), NULL, 0, -1, 0, NULL "
+        "UNION ALL "
+        "SELECT x, CASE WHEN p = 0 THEN hex(x) ELSE h END, "
+        "CASE WHEN p = 0 THEN 1 WHEN %s THEN p + 8 ELSE p + 4 END, "
+        "CASE WHEN p = 0 THEN length(hex(x)) ELSE n END, "
+        "CASE WHEN p = 0 THEN (hex('A') = '4100') ELSE le END, "
+        "CASE WHEN p = 0 THEN '' ELSE k || CASE WHEN %s THEN '1' || %s || %s ELSE '0' || %s END END "
+        "FROM _derpish_uk WHERE (p = 0 AND typeof(x) = 'text' AND hex('A') <> '41') OR (p > 0 AND p <= n)"
+        ") SELECT CASE WHEN typeof(x) <> 'text' OR hex('A') = '41' THEN (+x) COLLATE BINARY ELSE k COLLATE BINARY END "
+        "FROM _derpish_uk WHERE (p = 0 AND (typeof(x) <> 'text' OR hex('A') = '41')) OR (p > 0 AND p > n)) COLLATE BINARY"
+        % (expr, is_sur, is_sur, u1, u2, u1)
+    )
+
+
+def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=None, *, explicit_order=False):
     try:
-        sql, fields = _compile_row_sql(T, program, scope, table, order_col=order_col, schema=schema)
+        sql, fields = _compile_row_sql(
+            T, program, scope, table, order_col=order_col, schema=schema, explicit_order=explicit_order,
+        )
         return sql, fields, "row"
     except NoSQL as row_err:
         try:
@@ -367,16 +432,19 @@ def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=No
 
 
 def load_sql(conn, T, program, scope, table):
-    """Bind a row recipe to declared names and order the scan by its primary key."""
-    resolved_schema, _resolved_name, _obj_type, _is_wr, _is_strict = _sql_table_meta(conn, table)
+    """Bind a row recipe to declared names and order the scan explicitly by its primary key (in Unicode code-point
+    order) or verified `rowid`."""
+    resolved_schema, _resolved_name, obj_type, is_wr, _is_strict = _sql_table_meta(conn, table)
     if resolved_schema is None:
         _mm_sc, mm_name = _sql_table_case_mismatch(conn, table)
         if mm_name is not None:
             return dl.Held("table %r is spelled %r in the source" % (table, mm_name), "cannot judge")
     columns = conn.execute("PRAGMA table_xinfo(%s)" % _q(table)).fetchall()
     keys = [r[1] for r in sorted(columns, key=lambda r: r[5]) if r[5]]
-    sql, fields = _compile_row_sql(T, program, scope, table, keys=keys)
     names = [r[1] for r in columns]
+    has_rowid_col = any(_sqlite_fold(n) == "rowid" for n in names)
+    explicit_order = (not keys) and obj_type == "table" and not is_wr and not has_rowid_col
+    sql, fields = _compile_row_sql(T, program, scope, table, keys=keys, explicit_order=explicit_order)
     for name in fields:
         mismatch = dl.field_spelling(names, name)
         if mismatch is not None:
@@ -762,7 +830,8 @@ def check_sql_table(con, table, T, program, scope, *, require_raw=True, order_co
 
 def checked_sql(con, table, T, program, scope, *, require_raw=True, order_col=None, verify_order=True, schema=None):
     """Validate `table` on `con` and return SQL whose source FROM binds the resolved schema and table as separately
-    quoted identifiers (`"schema"."table"`), preventing stale statement-cache hits when schemas change on `con`.
+    quoted identifiers (`"schema"."table"`), preventing stale statement-cache hits when schemas change on `con`,
+    with explicit `ORDER BY` at every result exit.
     """
     problems, resolved_schema, resolved_name, _fields = _sql_table_check(
         con, table, T, program, scope,
@@ -770,7 +839,10 @@ def checked_sql(con, table, T, program, scope, *, require_raw=True, order_col=No
     )
     if problems:
         raise SQLTableError("; ".join(problems))
-    return to_sql(T, program, scope, resolved_name or table, order_col=order_col, schema=resolved_schema)
+    return _compile_sql_with_fields(
+        T, program, scope, resolved_name or table,
+        order_col=order_col, schema=resolved_schema, explicit_order=True,
+    )[0]
 
 
 def run_sql_table(con, table, T, program, scope, *, require_raw=True, order_col=None, verify_order=True, schema=None):
@@ -790,7 +862,7 @@ def _to_row_sql(T, program, scope, table, order_col=None, schema=None):
     return _compile_row_sql(T, program, scope, table, order_col=order_col, schema=schema)[0]
 
 
-def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, keys=None):
+def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, keys=None, explicit_order=False):
     """One SELECT that works out `program` for every row of `table`, plus exact source field names, or NoSQL."""
     p = T.program(program, scope)
     takes = p["takes"].split("|")
@@ -829,22 +901,44 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
     # repeats its inputs (the overflow guards) repeats a column name, not the whole expression under it. Inlining
     # grew the SQL about 6x per doubling of a program (B35 BP1: 871 bytes to 2.5 MB at k=16).
     if not layers and keys is None:
-        order_by = (" ORDER BY src.%s" % _q(order_col)) if order_col is not None else ""
+        if order_col is not None:
+            order_by = " ORDER BY src.%s ASC" % _q(order_col)
+        elif explicit_order:
+            order_by = " ORDER BY src.rowid ASC"
+        else:
+            order_by = ""
         return "SELECT %s FROM %s%s" % (columns, source, order_by), fields
     # MATERIALIZED keeps SQLite from folding the layers back into one expression, which would work each step out
     # again wherever it is read (the same exponential cost, moved from the text to the run).
     # SQLite silently renames duplicate output columns. Project only the inputs we read,
     # under private aliases, so even a source field called "derpish v0" cannot shadow a step.
     # A scan ordinal is local to this query, even on a view or WITHOUT ROWID table.
-    order = "ORDER BY " + ", ".join("src." + _q(k) for k in keys) if keys else ""
-    ord_expr = ("src.%s" % _q(order_col)) if order_col is not None else "ROW_NUMBER() OVER (%s)" % order
-    inputs = ["%s AS rowid" % ord_expr] + [
-        "src.%s AS %s" % (_q(name), _q(alias)) for name, alias in layers.inputs.items()]
     prefix = "derpish l" if not table.lower().startswith("derpish l") else "_derpish l"
     def layer(i):
         return _q(prefix + str(i))
 
-    ctes = ['%s AS MATERIALIZED (SELECT %s FROM %s)' % (layer(0), ", ".join(inputs), source)]
+    if keys:
+        pk_proj = [
+            "%s AS %s" % (_sql_unicode_key("src." + _q(k)), _q("_derpish pk%d" % idx))
+            for idx, k in enumerate(keys)
+        ]
+        in_proj = ["src.%s AS %s" % (_q(name), _q(alias)) for name, alias in layers.inputs.items()]
+        pk_ord = ", ".join("%s COLLATE BINARY ASC" % _q("_derpish pk%d" % idx) for idx in range(len(keys)))
+        in_keep = ", ".join(_q(alias) for alias in layers.inputs.values())
+        outer_cols = "ROW_NUMBER() OVER (ORDER BY %s) AS rowid%s" % (pk_ord, (", " + in_keep) if in_keep else "")
+        ctes = ['%s AS MATERIALIZED (SELECT %s FROM (SELECT %s FROM %s))' % (
+            layer(0), outer_cols, ", ".join(pk_proj + in_proj), source,
+        )]
+    else:
+        if order_col is not None:
+            ord_expr = "src.%s" % _q(order_col)
+        elif explicit_order:
+            ord_expr = "src.rowid"
+        else:
+            ord_expr = "ROW_NUMBER() OVER ()"
+        inputs = ["%s AS rowid" % ord_expr] + [
+            "src.%s AS %s" % (_q(name), _q(alias)) for name, alias in layers.inputs.items()]
+        ctes = ['%s AS MATERIALIZED (SELECT %s FROM %s)' % (layer(0), ", ".join(inputs), source)]
     for i, (value, held_col, why, eager) in enumerate(layers):
         extra = ""
         if held_col is not None:
@@ -855,7 +949,7 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
             extra += ", %s AS %s" % (eager, _q(_STEP % ("e", i)))
         ctes.append('%s AS MATERIALIZED (SELECT src.*, %s AS %s%s FROM %s AS src)'
                     % (layer(i + 1), value, _q(_STEP % ("v", i)), extra, layer(i)))
-    order_by = " ORDER BY src.rowid" if order_col is not None or keys is not None else ""
+    order_by = " ORDER BY src.rowid ASC" if (order_col is not None or keys is not None or explicit_order) else ""
     return 'WITH %s SELECT %s FROM %s AS src%s' % (", ".join(ctes), columns, layer(len(layers)), order_by), fields
 
 
@@ -1127,6 +1221,32 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers):
             val = "(CASE WHEN %s IS NULL THEN %s END)" % (e_col, val)
             return val, None, e_col, e_col, True
         return val, None, None, None, False
+
+    if word in _SQL_ORDER_CMP_OPS:
+        op = _SQL_ORDER_CMP_OPS[word]
+        a, b = parts
+        val = "((%s) %s (%s))" % (_sql_unicode_key(a), op, _sql_unicode_key(b))
+        r_col = _sql_coalesce(notes)
+        e_col = _sql_coalesce(eagers)
+        return val, None, r_col, e_col, True
+
+    if word in _SQL_ORDER_PICK_OPS:
+        op = _SQL_ORDER_PICK_OPS[word]
+        a, b = parts
+        if _SQL_SIMPLE_REF_RE.match(a) and _SQL_SIMPLE_REF_RE.match(b):
+            val = "(CASE WHEN (%s) IS NULL OR (%s) IS NULL THEN NULL WHEN (%s) %s (%s) THEN (%s) ELSE (%s) END)" % (
+                a, b, _sql_unicode_key(a), op, _sql_unicode_key(b), a, b,
+            )
+        else:
+            val = (
+                "(WITH _derpish_pk(_a, _b) AS (SELECT (%s), (%s)) "
+                "SELECT CASE WHEN _a IS NULL OR _b IS NULL THEN NULL "
+                "WHEN (%s) %s (%s) THEN _a ELSE _b END FROM _derpish_pk)"
+                % (a, b, _sql_unicode_key("_a"), op, _sql_unicode_key("_b"))
+            )
+        r_col = _sql_coalesce(notes)
+        e_col = _sql_coalesce(eagers)
+        return val, None, r_col, e_col, True
 
     if word in _SQL_HELD2_WORDS or word in _SQL_HELD1_DATE_WORDS:
         val = fill(tpl[word], parts)
@@ -1633,20 +1753,24 @@ class _TableSQL:
                     )
             keyed_cte = self._add_cte(keyed_body)
             gk_bucket = "(CASE WHEN typeof(\"derpish gk_v\") IN ('integer', 'real') THEN 'num' ELSE typeof(\"derpish gk_v\") END)"
+            gk_ord_expr = _sql_unicode_key('"derpish gk_v"')
             groups_body = (
                 'SELECT ROW_NUMBER() OVER ('
                 'ORDER BY ("derpish gk_h" IS NOT NULL) ASC, '
-                'CASE WHEN "derpish gk_h" IS NULL THEN (+"derpish gk_v") COLLATE BINARY END ASC, '
+                '_gk_ord COLLATE BINARY ASC, '
                 '_first_ord ASC'
                 ') AS "derpish gid", '
                 '"derpish gk_v", "derpish gk_h", "derpish gk_r", "derpish gk_e", _gk_t '
+                'FROM ('
+                'SELECT _first_ord, "derpish gk_v", "derpish gk_h", "derpish gk_r", "derpish gk_e", _gk_t, '
+                'CASE WHEN "derpish gk_h" IS NULL THEN %s END AS _gk_ord '
                 'FROM ('
                 'SELECT MIN("derpish ord") AS _first_ord, '
                 '"derpish gk_v", "derpish gk_h", "derpish gk_r", "derpish gk_e", %s AS _gk_t '
                 'FROM %s '
                 'GROUP BY %s, (+"derpish gk_v") COLLATE BINARY, '
                 '("derpish gk_h" IS NOT NULL), (+"derpish gk_r") COLLATE BINARY'
-                ')' % (gk_bucket, _q(keyed_cte), gk_bucket)
+                '))' % (gk_ord_expr, gk_bucket, _q(keyed_cte), gk_bucket)
             )
             groups_cte = self._add_cte(groups_body)
             k_bucket = "(CASE WHEN typeof(k.\"derpish gk_v\") IN ('integer', 'real') THEN 'num' ELSE typeof(k.\"derpish gk_v\") END)"
@@ -1726,8 +1850,9 @@ class _TableSQL:
             if not isinstance(rel, _TRel):
                 raise NoSQL("%s expects a table/list in %s" % (word, program))
             alias = rel.alias or self.next_alias()
+            layers = [] if self.depth == 0 else None
             prev_rl = self.row_layers
-            self.row_layers = None
+            self.row_layers = (layers, alias) if layers is not None else None
             self.depth += 1
             try:
                 pred = self._apply_prog_to_item(prog_name, self._item_for_rel(rel, alias), frames)
@@ -1736,21 +1861,27 @@ class _TableSQL:
                 self.row_layers = prev_rl
             if not isinstance(pred, _TScalar):
                 raise NoSQL("%s predicate %s must return a scalar" % (word, prog_name))
+            if layers:
+                cur_cte, cur_where = self._emit_row_layers(rel, alias, layers)
+                cur_rel = _TRel(rel.kind, cur_cte, alias=alias, where=cur_where,
+                                held=rel.held, reason=rel.reason, eager=rel.eager)
+            else:
+                cur_rel = rel
             ok_cond = self._truthy(pred)
             if word == "count where":
-                cond = self._rel_cond(rel, alias, ok_cond)
+                cond = self._rel_cond(cur_rel, alias, ok_cond)
                 sj = self._s_join(alias, cond) if self.depth > 0 else ""
-                q = "(SELECT COUNT(*) FROM %s AS %s%s WHERE %s)" % (_q(rel.cte), alias, sj, cond)
+                q = "(SELECT COUNT(*) FROM %s AS %s%s WHERE %s)" % (_q(cur_rel.cte), alias, sj, cond)
             elif word == "any where":
-                cond = self._rel_cond(rel, alias, ok_cond)
+                cond = self._rel_cond(cur_rel, alias, ok_cond)
                 sj = self._s_join(alias, cond) if self.depth > 0 else ""
-                q = "(EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s))" % (_q(rel.cte), alias, sj, cond)
+                q = "(EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s))" % (_q(cur_rel.cte), alias, sj, cond)
             else:
                 bad = "(NOT (%s))" % ok_cond
-                cond = self._rel_cond(rel, alias, bad)
+                cond = self._rel_cond(cur_rel, alias, bad)
                 sj = self._s_join(alias, cond) if self.depth > 0 else ""
-                q = "(NOT EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s))" % (_q(rel.cte), alias, sj, cond)
-            return self._wrap_rel_hold(rel, q, None, None, None, False)
+                q = "(NOT EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s))" % (_q(cur_rel.cte), alias, sj, cond)
+            return self._wrap_rel_hold(cur_rel, q, None, None, None, False)
 
         if word == "each":
             if self.depth > 0:
@@ -1828,13 +1959,15 @@ class _TableSQL:
             alias = rel.alias or self.next_alias()
             gid_sel = '"derpish gid", ' if self.gid else ""
             gid_part = 'PARTITION BY "derpish gid" ' if self.gid else ""
+            v_ord_expr = _sql_unicode_key("v")
             body = (
                 "SELECT %sROW_NUMBER() OVER ("
-                "%sORDER BY (h IS NOT NULL) ASC, CASE WHEN h IS NULL THEN (+v) COLLATE BINARY END ASC, first_ord ASC"
+                "%sORDER BY (h IS NOT NULL) ASC, _v_ord COLLATE BINARY ASC, first_ord ASC"
                 ") AS ord, v, h, r, e FROM ("
+                "SELECT %sfirst_ord, v, h, r, e, CASE WHEN h IS NULL THEN %s END AS _v_ord FROM ("
                 "SELECT %sMIN(ord) AS first_ord, v, h, r, e FROM %s "
                 "GROUP BY %stypeof(v), (+v) COLLATE BINARY, (h IS NOT NULL), (+r) COLLATE BINARY, (+e) COLLATE BINARY"
-                ")" % (gid_sel, gid_part, gid_sel, self._from_rel(rel, alias), gid_sel)
+                "))" % (gid_sel, gid_part, gid_sel, v_ord_expr, gid_sel, self._from_rel(rel, alias), gid_sel)
             )
             return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason, eager=rel.eager)
 
@@ -1861,19 +1994,21 @@ class _TableSQL:
             sj = self._s_join(alias, key_sc.val, kh_expr, cur_where)
             from_sql = ("%s AS %s%s WHERE %s" % (_q(cur_cte), alias, sj, cur_where)) if cur_where else ("%s AS %s%s" % (_q(cur_cte), alias, sj))
             gid_part = 'PARTITION BY "derpish gid" ' if self.gid else ""
+            kv_ord_expr = _sql_unicode_key("kv")
             if rel.kind == "scalar":
                 gid_out = '"derpish gid", ' if self.gid else ""
                 gid_in = ('%s."derpish gid", ' % alias) if self.gid else ""
                 body = (
                     "SELECT %sROW_NUMBER() OVER ("
-                    "%sORDER BY (kh IS NOT NULL) ASC, CASE WHEN kh IS NULL THEN (+kv) COLLATE BINARY END ASC, ord ASC"
+                    "%sORDER BY (kh IS NOT NULL) ASC, _kv_ord COLLATE BINARY ASC, ord ASC"
                     ") AS ord, v, h, r, e FROM ("
-                    "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s AS kv, %s AS kh FROM %s)"
-                    % (gid_out, gid_part, gid_in, alias, alias, alias, alias, alias, key_sc.val, kh_expr, from_sql)
+                    "SELECT %sord, v, h, r, e, kh, CASE WHEN kh IS NULL THEN %s END AS _kv_ord FROM ("
+                    "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s AS kv, %s AS kh FROM %s))"
+                    % (gid_out, gid_part, gid_out, kv_ord_expr, gid_in, alias, alias, alias, alias, alias, key_sc.val, kh_expr, from_sql)
                 )
                 return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason, eager=rel.eager)
             # Row relation: defer column projection until self.inputs is finalized.
-            def row_order_body(a=alias, kv=key_sc.val, kh=kh_expr, fsql=from_sql, g=self.gid):
+            def row_order_body(a=alias, kv=key_sc.val, kh=kh_expr, fsql=from_sql, g=self.gid, kvo=kv_ord_expr):
                 gid_out = '"derpish gid", ' if g else ""
                 gid_in = ('%s."derpish gid", ' % a) if g else ""
                 gid_p = 'PARTITION BY "derpish gid" ' if g else ""
@@ -1882,10 +2017,11 @@ class _TableSQL:
                 proj_inner = (", " + ", ".join("%s.%s" % (a, c) for c in cols)) if cols else ""
                 return (
                     'SELECT %sROW_NUMBER() OVER ('
-                    '%sORDER BY (kh IS NOT NULL) ASC, CASE WHEN kh IS NULL THEN (+kv) COLLATE BINARY END ASC, "derpish ord" ASC'
+                    '%sORDER BY (kh IS NOT NULL) ASC, _kv_ord COLLATE BINARY ASC, "derpish ord" ASC'
                     ') AS "derpish ord"%s FROM ('
-                    'SELECT %s%s."derpish ord"%s, %s AS kv, %s AS kh FROM %s)'
-                    % (gid_out, gid_p, proj_outer, gid_in, a, proj_inner, kv, kh, fsql)
+                    'SELECT %s"derpish ord"%s, kh, CASE WHEN kh IS NULL THEN %s END AS _kv_ord FROM ('
+                    'SELECT %s%s."derpish ord"%s, %s AS kv, %s AS kh FROM %s))'
+                    % (gid_out, gid_p, proj_outer, gid_out, proj_outer, kvo, gid_in, a, proj_inner, kv, kh, fsql)
                 )
             return _TRel("row", self._add_cte(row_order_body), held=rel.held, reason=rel.reason, eager=rel.eager)
 
@@ -1946,7 +2082,7 @@ class _TableSQL:
             alias = rel.alias or self.next_alias()
             from_sql = self._from_rel_scoped(rel, alias)
             what = "smallest" if word == "smallest of" else "largest"
-            agg = "MIN" if word == "smallest of" else "MAX"
+            direction = "ASC" if word == "smallest of" else "DESC"
             empty_msg = _sql_lit("nothing to take the %s of" % what)
             miss_msg = _sql_lit("a missing one, so the %s is not known" % what)
             exists_q = "EXISTS (SELECT 1 FROM %s)" % from_sql
@@ -1957,8 +2093,8 @@ class _TableSQL:
                      "WHERE %s ORDER BY %s.ord ASC LIMIT 1)" % (alias, alias, miss_msg, _q(rel.cte), alias, bad_cond, alias))
             bad_e = ("(SELECT %s.e FROM %s AS %s WHERE %s ORDER BY %s.ord ASC LIMIT 1)"
                      % (alias, _q(rel.cte), alias, bad_cond, alias))
-            val = "(CASE WHEN %s AND NOT %s THEN (SELECT %s((+%s.v) COLLATE BINARY) FROM %s) END)" % (
-                exists_q, has_bad, agg, alias, from_sql)
+            val = "(CASE WHEN %s AND NOT %s THEN (SELECT %s.v FROM %s ORDER BY %s %s, %s.ord ASC LIMIT 1) END)" % (
+                exists_q, has_bad, alias, from_sql, _sql_unicode_key(alias + ".v"), direction, alias)
             h_col = "(CASE WHEN NOT %s OR %s THEN 1 END)" % (exists_q, has_bad)
             r_col = "(CASE WHEN NOT %s THEN %s WHEN %s THEN %s END)" % (exists_q, empty_msg, has_bad, bad_r)
             e_col = "(CASE WHEN %s THEN %s END)" % (has_bad, bad_e)

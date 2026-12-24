@@ -35,7 +35,7 @@ class Merge(unittest.TestCase):
             git('config', 'user.name', 'Fixture')
             git('config', 'user.email', 'fixture@example.invalid')
             (root / 'tools').mkdir()
-            for f in ('merge_seam.py', 'merge_seams.csv', 'regen_bundles.py'):
+            for f in ('merge_seam.py', 'merge_seams.csv', 'manifest_inputs.py', 'regen_bundles.py'):
                 shutil.copy(seam.ROOT / 'tools' / f, root / 'tools')
             mod = root / 'modules/forks'
             mod.mkdir(parents=True)
@@ -85,6 +85,70 @@ class Merge(unittest.TestCase):
             run(sys.executable, 'modules/forks/forks.py', 'check')
             self.assertIn('fork:incoming', (mod / 'rows/log.csv').read_text())
             self.assertIn('wins.csv', git('ls-files', '-u'))
+
+    def test_manifest_only(self):
+        for scenario in ("sparse", "layout", "full"):
+            with self.subTest(scenario=scenario), tempfile.TemporaryDirectory(dir=seam.ROOT) as tmp:
+                root = Path(tmp)
+
+                def git(*args, ok=True):
+                    result = subprocess.run(["git", *args], cwd=root, capture_output=True)
+                    self.assertEqual(result.returncode == 0, ok, result.stderr)
+                    return result.stdout
+
+                git("init", "-b", "target")
+                git("config", "user.name", "Fixture")
+                git("config", "user.email", "fixture@example.invalid")
+                for folder, names in [
+                    ("tools", ("merge_seam.py", "merge_seams.csv", "manifest_inputs.py", "regen_bundles.py")),
+                    ("modules/forks", ("forks.py",)),
+                    ("semantic-layer/ux/pagekit", ("pagekit.py",)),
+                ]:
+                    (root / folder).mkdir(parents=True)
+                    for name in names:
+                        shutil.copy(seam.ROOT / folder / name, root / folder)
+                (root / "extra").mkdir()
+                (root / "extra/café").write_bytes(b"tracked")
+                (root / "sample").write_bytes(b"fresh")
+                template = b"## Sources\n```\n```\n<!-- FILE: sample -->\n\n## File: `sample`\n\nold\n"
+                bundles = [root / ("DERPYBASE-" + n + ".md") for n in ("ALL-IN-ONE", "ESSENTIALS")]
+                for bundle in bundles:
+                    bundle.write_bytes(template)
+                manifest = root / "PUBLISHED-FILES.sha256"
+                manifest.write_bytes(b"base")
+                git("add", ".")
+                git("commit", "-m", "base")
+                git("switch", "-c", "incoming")
+                if scenario == "layout":
+                    bundles[0].write_bytes(b"# New heading\n" + template)
+                manifest.write_bytes(b"incoming")
+                git("commit", "-am", "incoming")
+                git("switch", "target")
+                manifest.write_bytes(b"target")
+                git("commit", "-am", "target")
+                if scenario == "sparse":
+                    git("sparse-checkout", "set", "--cone", "tools", "modules", "semantic-layer")
+                git("merge", "incoming", ok=False)
+                outputs = [manifest, *bundles]
+                before = [p.read_bytes() for p in outputs]
+                for args in ([], ["--write"]):
+                    r = subprocess.run([sys.executable, "tools/merge_seam.py", *args],
+                                       cwd=root, capture_output=True)
+                    self.assertEqual(r.returncode == 0, scenario == "full", r.stderr)
+                    if scenario != "full" or not args:
+                        self.assertEqual([p.read_bytes() for p in outputs], before)
+                    if scenario != "full":
+                        self.assertIn(b"missing tracked input" if scenario == "sparse"
+                                      else b"bundle layout changed", r.stderr + r.stdout)
+                if scenario == "sparse":
+                    r = subprocess.run([sys.executable, "tools/regen_bundles.py"], cwd=root, capture_output=True)
+                    self.assertIn(b"missing tracked input", r.stderr)
+                    self.assertEqual([p.read_bytes() for p in outputs], before)
+                if scenario == "full":
+                    expected = set(git("ls-files", "-z").split(b"\0")) - {b"", manifest.name.encode()}
+                    self.assertEqual([line[66:] for line in manifest.read_bytes().splitlines()], sorted(expected))
+                    for bundle in bundles:
+                        self.assertEqual(bundle.read_bytes(), template.replace(b"old", b"fresh"))
 
     def test_overlap(self):
         log = [seam.forks.LOG_HEAD]

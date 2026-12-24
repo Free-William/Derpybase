@@ -9,6 +9,8 @@ import re
 import subprocess
 import sys
 
+from manifest_inputs import tracked_files
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "modules/forks"))
 import forks
@@ -120,14 +122,21 @@ def plan():
         rule = rules[path]
         if rule["recipe"] == "append":
             writes[path] = append(versions(path), rule["key"])
-        elif rule["recipe"] == "bundle":
+    if bundles:
+        tracked_files(ROOT)
+        for path, rule in rules.items():
+            if rule["recipe"] != "bundle":
+                continue
             parts = versions(path)
+            if path not in conflicts:
+                parts.append(git("show", ":" + path))
             headings = [re.findall(rb"^<!-- FILE: (.*?) -->$", part, re.M) for part in parts]
-            if not headings[0] or headings[1:] != headings[:1] * 2:
+            if not headings[0] or headings[1:] != headings[:1] * (len(parts) - 1):
                 raise ValueError("bundle membership changed")
             if len(set(map(layout, parts))) != 1:
                 raise ValueError("bundle layout changed")
-            writes[path] = parts[1]
+            if path in conflicts:
+                writes[path] = parts[1]
     outputs = set(writes)
     for path, rule in rules.items():
         if (rebuild and rule["recipe"] == "view") or (bundles and rule["recipe"] in ("bundle", "manifest")):

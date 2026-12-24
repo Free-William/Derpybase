@@ -13,7 +13,9 @@ a different rule because later facts supersede earlier ones. Both histories and
 their seals must validate. Independent decisions append after HEAD, retaining
 HEAD's seals and rebuilding the combined seal and views. Overlapping decisions
 need review. Generated bundle conflicts reuse HEAD's layout and rebuild from
-working files. A changed layout or file list stops the plan.
+working files. Even a manifest-only conflict checks both bundle layouts
+and file lists. Use a full checkout. Missing tracked inputs stop the plan
+and the standalone generator before either bundle is rewritten.
 
 Inspect all outputs, run the affected suites, rebuild other dependent views
 (such as the determinism ledger), stage the reviewed results and run

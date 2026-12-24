@@ -1,3 +1,6 @@
 system,prefix,min_years,max_years,kind,label,source
 dx,Z38,0,0,impossible,"liveborn infant (the birth record itself)","ICD-10-CM Z38: assigned only on the newborn's birth record"
 dx,P,0,0,question,perinatal condition,"ICD-10-CM chapter 16 (P00-P96): usually newborns, but the guidelines allow it for life when the condition began around birth, so an adult with one is a question"
+dx,O80,10,60,impossible,"full-term uncomplicated delivery","ICD-10-CM O80: spontaneous delivery outside reproductive age range (10-60)"
+dx,Z37,10,60,impossible,"outcome of delivery","ICD-10-CM Z37: delivery outcome code outside reproductive age range (10-60)"
+dx,O,10,60,question,"pregnancy, childbirth and the puerperium","ICD-10-CM chapter 15 (O00-O9A): pregnancy or obstetric code outside typical reproductive age (10-60)"

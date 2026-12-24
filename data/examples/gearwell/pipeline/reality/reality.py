@@ -17,10 +17,12 @@ run. A flag whose evidence goes away (the claim was cancelled, the death date co
 becomes "evidence changed" and r_flag_log says when."""
 import argparse
 import csv
+import fnmatch
 import gzip
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import sys
 
@@ -68,17 +70,20 @@ def install(db):
     for t, cols, data in (("r_part", ["part", "parent", "label", "sex_expected"], parts),
                           ("r_bodymap", ["system", "prefix", "part", "effect", "label", "source"], body),
                           ("r_age", ["system", "prefix", "min_years", "max_years", "kind", "label", "source"], ages),
-                          ("r_rule", ["rule", "label", "kind", "reads", "why_not_etl", "plain"], rows("rules.csv")),
-                          ("r_office_billed", ["code", "label", "why"], rows("office_billed.csv"))):
+                          ("r_rule", ["rule", "label", "kind", "reads", "why_not_etl", "plain", "credit"], rows("rules.csv")),
+                          ("r_office_billed", ["code", "label", "why"], rows("office_billed.csv")),
+                          ("r_repeat", ["grp", "system", "prefix", "min_days", "label", "source"], rows("repeats.csv")),
+                          ("r_trait", ["grp", "prefix", "value", "label", "source"], rows("traits.csv"))):
         db.execute("DROP TABLE IF EXISTS %s" % t)
         db.execute("CREATE TABLE %s (%s)" % (t, ", ".join(cols)))
         db.executemany("INSERT INTO %s VALUES (%s)" % (t, ",".join("?" * len(cols))), [[r[c] for c in cols] for r in data])
     db.execute("DROP TABLE IF EXISTS r_desc")
     db.execute("CREATE TABLE r_desc (anc, des)")
     db.executemany("INSERT INTO r_desc VALUES (?,?)", descendants(parts))
-    for t in ("raw_CCLF3", "raw_CCLF5", "raw_MCD_CLAIMS"):
+    for t in ("raw_CCLF2", "raw_CCLF3", "raw_CCLF5", "raw_MCD_CLAIMS"):
         if not db.execute("SELECT 1 FROM sqlite_master WHERE name = ?", (t,)).fetchone():
-            cols = {"raw_CCLF3": "cur_clm_uniq_id, clm_val_sqnc_num, clm_prcdr_cd, clm_prcdr_prfrm_dt",
+            cols = {"raw_CCLF2": "cur_clm_uniq_id, clm_line_prod_rev_ctr_cd",
+                    "raw_CCLF3": "cur_clm_uniq_id, clm_val_sqnc_num, clm_prcdr_cd, clm_prcdr_prfrm_dt",
                     "raw_CCLF5": "cur_clm_uniq_id, clm_pos_cd, clm_line_hcpcs_cd",
                     "raw_MCD_CLAIMS": "claim_id"}[t]
             db.execute("CREATE TABLE %s (%s, _drop, _file, _line INTEGER, _held)" % (t, cols))
@@ -251,7 +256,14 @@ def check(meta=None):
     for x in rows("fixes.csv"):
         if x["rule"] not in rules:
             problems.append("fix %s %s: no such rule" % (x["rule"], x["fix"]))
+    for name, lead in (("bodymap.csv", 3), ("repeats.csv", 3), ("traits.csv", 3), ("ages.csv", 1)):
+        for b in rows(name):
+            if not re.fullmatch(r"[A-Z0-9]{%d}[A-Z0-9?\[\]-]*" % lead, b["prefix"]):
+                problems.append("%s prefix %s: start with %d plain characters (they find the row fast), then "
+                                "letters, digits, ? or [a-b]" % (name, b["prefix"], lead))
     for r in rows("rules.csv"):
+        if not r.get("credit", "").strip():
+            problems.append("rule %s: say who found it (credit)" % r["rule"])
         if len(r["why_not_etl"].split()) < 8:
             problems.append("rule %s: say why the load can't catch it" % r["rule"])
     if meta:
@@ -263,9 +275,11 @@ def check(meta=None):
                             return {r[0] for r in csv.reader(fh)}
             return set()
         cm, pcs = codes("terminology__icd_10_cm"), codes("terminology__icd_10_pcs")
-        for b in rows("bodymap.csv") + [dict(a, part="") for a in rows("ages.csv")]:
+        tables = rows("bodymap.csv") + [dict(a, part="") for a in rows("ages.csv")] + rows("repeats.csv") + \
+            [dict(t, system="dx") for t in rows("traits.csv")]
+        for b in tables:
             pool = cm if b["system"] == "dx" else pcs
-            if pool and not any(c.startswith(b["prefix"]) for c in pool):
+            if pool and not any(fnmatch.fnmatchcase(c, b["prefix"] + "*") for c in pool):
                 problems.append("%s prefix %s matches no real code" % (b["system"], b["prefix"]))
         for e in csv.DictReader(open(os.path.join(PIPE, "..", "spec", "reality_events.csv"), encoding="utf-8")):
             for c in filter(None, e["dx"].split("|")):

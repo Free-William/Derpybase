@@ -1,0 +1,9 @@
+grp,prefix,value,label,source
+blood,Z6710,A Rh positive,blood type,ICD-10-CM Z67.10
+blood,Z6711,A Rh negative,blood type,ICD-10-CM Z67.11
+blood,Z6720,B Rh positive,blood type,ICD-10-CM Z67.20
+blood,Z6721,B Rh negative,blood type,ICD-10-CM Z67.21
+blood,Z6730,AB Rh positive,blood type,ICD-10-CM Z67.30
+blood,Z6731,AB Rh negative,blood type,ICD-10-CM Z67.31
+blood,Z6740,O Rh positive,blood type,ICD-10-CM Z67.40
+blood,Z6741,O Rh negative,blood type,ICD-10-CM Z67.41

@@ -1253,6 +1253,32 @@ class Render:
         self.rng = saved
         return n
 
+    def reality_blind_claims(self):
+        """Blind second-family reality claims: rendered after reality_claims() with their own RNG stream and
+        control numbers, leaving every pre-existing row byte-identical."""
+        saved = self.rng
+        self.rng = random.Random(int(self.w.s["seed"]) * 13 + 101)
+        n = 0
+        for c in getattr(self.w, "reality_blind", []):
+            if not self.kept(c["mid"]):
+                continue
+            m = self.mem[c["mid"]]
+            part = "B" if c["type"] == "PB" else "A"
+            when = c["thru"] + dt.timedelta(days=self.rng.randint(14, 50))
+            dm = self.load_dm(when)
+            cid = self.control()
+            self.cver.append({"claim_id": c["cid"], "member_id": c["mid"], "version": 0, "cur_clm_uniq_id": cid,
+                              "clm_org_cntl_num": cid, "adjustment_type": "0", "load_date": iso(when),
+                              "delivery_month": sim.ym_str(dm) if dm <= self.last_dm else "not delivered by the end",
+                              "paid_factor": 1.0})
+            if dm > self.last_dm:
+                continue
+            (self.part_a if part == "A" else self.part_b)(c, m, cid, cid, "0", when, 1.0, dm)
+            c["_first_cntl"] = cid
+            n += 1
+        self.rng = saved
+        return n
+
     # ------------------------------------------------------------ write
     def run(self):
         self.choose_quirks()
@@ -1281,6 +1307,7 @@ class Render:
         self.immuniz()
         self.chart_review()
         self.reality_claims()
+        self.reality_blind_claims()
         self.stay_ledger()
         return self.write()
 

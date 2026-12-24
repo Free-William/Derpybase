@@ -56,6 +56,8 @@ def main(argv=None):
     w = sim.World(active_target=a.active)
     print("simulating %d active members a month, %s to %s" % (w.active_target, s["first_month"], s["last_month"]))
     w.simulate()
+    print("dropped outside visits dated inside hospital stays or repeated that day: %(claims)d claims, %(registry)d "
+          "registry shots, %(chart)d chart notes" % w.dropped_in_stays)
     rng = random.Random(int(s["seed"]) + 3)
     ids = [m["mid"] for m in w.members]
     sample = set(rng.sample(ids, min(len(ids), int(s["sample_members"]))))

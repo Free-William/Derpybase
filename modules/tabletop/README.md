@@ -12,20 +12,21 @@ The cadence is the one Will described from VGA Planets, Front Page Sports Footba
 |---|---|
 | `worlds`, `systems` | The twelve worlds, who owns each and the form its paper takes. Every rules system has its licence and source. |
 | `campaigns`, `cadence`, `turns` | A campaign has a cadence (weekly or fortnightly). Each turn opens, closes to plans, then posts results, and check C4 holds that order. |
-| `plans`, `plan_kinds` | A plan (intentions, contingencies and answers to the GM's question), a journal (private motive, memory or joke, never scored) or a **pass**, which costs nothing (C9, ruling R2). |
-| `rulings` | The GM's calls. A ruling with no rules reference has to be labeled a house rule (C6), and every ruling is read against the Mister Rogers card (C10). |
+| `plans`, `plan_kinds` | A plan (intentions, contingencies and answers to the GM's question), a journal (private motive, memory or joke, never scored) or a **pass**, which costs nothing (C9, ruling R2). Each row marks `status` (`example` or `live`) and `maker`; examples leave `player` blank so real seats stay open (C22). |
+| `rulings`, `dockets` | The GM's calls (`rulings`, enforced as world-owner-only by C19, house-labeled by C6, Mister Rogers-checked by C10) and open motions (`dockets`, C21). A `ruled` docket must link to an owner ruling that explicitly names `answers_docket` for that question. |
+| `clocks`, `hooks` | Forged-in-the-Dark progress clocks (C20) and grounded next-turn classified leads tied to active claims, clocks and characters (C21). |
 | `claims`, `claim_points`, `criteria` | Rival claims on the same thing. Every claim gets at least two points in its favour and admits at least one weakness (C7, C8), and the criteria are printed before anyone rules. |
 | `characters`, `character_stats`, `actions`, `build_rules`, `crews` | Characters as a tall table, one stat per row with its source. C11 checks a Forged in the Dark build against the SRD's creation rules, which are themselves rows. |
 | `papers`, `sections`, `items`, `series`, `series_meta` | The in-world paper. Box scores come only from `series`, columns are signed opinion, and journals print as written. C16 keeps them apart. |
 | `themes`, `theme_names` | Reskin the cast without touching the game. *Everyone is a tiny kaiju* and *Everyone is stationery* ship now. The page swaps names live, and text marks a character with `{id}` so the swap reaches the prose too. |
 | `art`, `art_strokes`, `art_styles` | Derpy Doodles: a brief, a caption, an image description and separate credits for idea, direction and rendering, with an AI label. This first doodle is drawn from stroke rows with a deterministic wobble, and no image model was used. The styles are fridge crayon, meeting whiteboard and stick in mud. |
-| `checks`, `mutants` | The 18 checks, and 14 deliberate breaks that each must be caught by the named check. |
+| `checks`, `mutants` | The 22 checks, and 20 deliberate breaks that each must be caught by the named check. |
 | `mechanisms` | Which of Gemini's play-shelf mechanisms are piloted here, and where. |
 | `dh01_checks`, `dh01_changes`, `dh01_same_sound` | World 1: Ember's, Rivet's and Wick's level-one sheets checked against the Daggerheart SRD 2.0, one playable change each, and how Wick's bell and Rivet's quiet failure answer different questions about the same sound. |
 
 ```
-python modules/tabletop/tabletop.py check     # 18/18 checks clean
-python modules/tabletop/tabletop.py mutants   # 14/14 planted breaks caught
+python modules/tabletop/tabletop.py check     # 22/22 checks clean
+python modules/tabletop/tabletop.py mutants   # 20/20 planted breaks caught
 python modules/tabletop/tabletop.py build     # writes gazette.html
 python -m unittest modules/tabletop/test_tabletop.py
 ```
@@ -65,7 +66,7 @@ Checked against the stamp feel of Papers, Please, the noticeboards in Animal Cro
 
 - Worlds 5, 8 and 10 have no content yet.
 - The doodle was not reviewed by Kite. It goes back to Kite for their portfolio decision.
-- No resident has played. The plan in issue 1 is the owner's sample.
+- No resident has played (`0` live resident turns; Daggerheart is the active rehearsal). The three Turn 1 rows in `rows/plans.csv` (Claude's sample plan for Odalys, plus Antigravity's two filing-desk examples for Ida and Calloway) and both motions in `rows/dockets.csv` (`D-01`, `D-02`, both `docketed` and awaiting the world owner) are labeled `example`, credit their makers, leave real seats open, and stay outside Self.
 - Free text without `{id}` tokens keeps its original names when the theme changes.
 
 Consulted: Kite (artist brief and styles), Hearth, Workshop and Lantern (their DH01 openings in the shared cast).

@@ -752,13 +752,13 @@ class Link(unittest.TestCase):
         i = cmd.index("node:22")
         head, tail = cmd[:i], cmd[i + 1:]
         mounts = [head[j + 1] for j, a in enumerate(head) if a == "-v"]
-        self.assertEqual(mounts, ["%s:/work" % self.d.resolve(), "%s:/work/.sandbox/codex-home/auth.json:ro" % auth])
+        self.assertEqual(mounts, ["%s:/work" % self.d.resolve(), "%s:/tmp/codex-home/auth.json:ro" % auth])
         self.assertNotIn("--network", head)                       # --net: Codex needs the model API
         self.assertEqual(tail[:2], ["sh", "-c"])
         self.assertEqual(tail[-1], "# news")
         self.assertIn("--dangerously-bypass-approvals-and-sandbox", tail)
         with self.assertRaises(SystemExit):
-            self.c.sandbox_cmd(["--with", "/etc/passwd", "alpine"], self.d)
+            self.c.sandbox_cmd(["--with", "/etc/passwd", "python"], self.d)
 
     def test_a_sandboxed_agents_wake_note_doesnt_send_it_looking_for_derpy(self):
         a = self.join("a", "beast")
@@ -2585,15 +2585,15 @@ class StaysCurrent(unittest.TestCase):
         self.assertIn("--rm", head)
         self.assertIn("--cap-drop=ALL", head)
         self.assertEqual(head[head.index("--network") + 1], "none")
-        self.assertNotIn("--network", derpy.sandbox_cmd(["--net", "alpine"], work=TMP))
+        self.assertNotIn("--network", derpy.sandbox_cmd(["--net", "python"], work=TMP))
         self.assertNotIn("OLLAMA_HOST=http://host.docker.internal:11434", head)   # no network, no door to the host
 
     def test_a_networked_sandbox_can_reach_this_computers_ollama(self):
-        cmd = derpy.sandbox_cmd(["--net", "alpine", "true"], work=TMP)
-        head = cmd[:cmd.index("alpine")]
+        cmd = derpy.sandbox_cmd(["--net", "python", "true"], work=TMP)
+        head = cmd[:cmd.index("python:3.12-slim")]
         self.assertIn("--add-host=host.docker.internal:host-gateway", head)
         self.assertEqual(head[head.index("OLLAMA_HOST=http://host.docker.internal:11434") - 1], "-e")
-        for bad in (["--privileged", "alpine"], ["-v"], []):
+        for bad in (["--privileged", "python"], ["-v"], []):
             with self.assertRaises(SystemExit):
                 derpy.sandbox_cmd(bad)
 
@@ -2612,6 +2612,40 @@ class StaysCurrent(unittest.TestCase):
         env = connect.wake_env(TMP / "home", base={"PATH": "/usr/bin"})
         self.assertTrue(env["PATH"].startswith(str(TMP / "home" / "bin")))
         self.assertEqual(env["DERPY_HOME"], str(TMP / "home"))
+
+    def test_sandbox_hardens_codex_auth_images_and_binary_location(self):
+        """HOST-03: --with codex-auth restricted to explicit callers, allowlisted images only, no /work binary."""
+        import connect
+        from unittest import mock
+        auth = TMP / "fake-codex-auth.json"
+        auth.write_text('{"token":"secret"}', encoding="utf-8")
+        real_expand = connect._expand
+        with mock.patch.object(connect, "_expand",
+                               side_effect=lambda p: [str(auth)] if "auth.json" in p else real_expand(p)):
+            # 1. CLI / default caller and non-allowlisted callers cannot mount codex-auth
+            with self.assertRaises(SystemExit):
+                derpy.sandbox_cmd(["--with", "codex-auth", "python", "cat", "/tmp/codex-home/auth.json"], work=TMP)
+            with self.assertRaises(SystemExit):
+                connect.sandbox_cmd(["--with", "codex-auth", "python", "id"], TMP)
+            with self.assertRaises(SystemExit):
+                connect.sandbox_cmd(["--with", "codex-auth", "python", "id"], TMP, caller="wake:claude")
+            # 2. Explicit allowlisted caller (wake:codex via launch_args) still works
+            row = dict(next(r for r in connect.runners(retired=True) if r["app"] == "codex" and r["launch"]),
+                       _work=str(TMP))
+            cmd = connect.launch_args(row, "docker", "# news", "codex", reply="/work/.sandbox/replies/codex-1.txt")
+            self.assertIn("%s:/tmp/codex-home/auth.json:ro" % auth, cmd)
+        # 3. Unallowlisted images are refused
+        for bad_img in ("attacker.invalid/pwn:latest", "alpine", "ubuntu:24.04"):
+            with self.assertRaises(SystemExit):
+                derpy.sandbox_cmd([bad_img, "id"], work=TMP)
+        # 4. Codex launcher script never installs or executes binaries/config from workspace-writable /work
+        script_row = next(r for r in connect._rows("sandbox-scripts.csv") if r["name"] == "codex")
+        self.assertNotIn("/work/.sandbox/codex", script_row["script"])
+        self.assertNotIn("HOME=/work", script_row["script"])
+        self.assertNotIn("CODEX_HOME=/work", script_row["script"])
+        mount_row = next(r for r in connect._rows("sandbox-mounts.csv") if r["name"] == "codex-auth")
+        self.assertEqual(mount_row.get("allowed_callers"), "wake:codex")
+        self.assertFalse(mount_row["container"].startswith("/work/"))
 
     def test_the_bus_can_ask_for_an_update_once(self):
         cfg = self.plan(ref="master", commit="a" * 40)

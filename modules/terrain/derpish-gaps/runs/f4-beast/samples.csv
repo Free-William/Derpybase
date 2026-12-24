@@ -1,0 +1,13 @@
+path,headless_model,answers,without_steps,with_other_lines,raw_reply_sha256
+codex/codex-1/forward.csv,gpt-6.3-astra,60,0,0,f4be7e6b8b3535eea347c5710f59883cbf7654f3b38fddbcb226d21cf3509ca3
+gemini/codex-1/forward.csv,gpt-6.3-astra,60,0,0,1bab6ed706427677db0fa063b4a6498f10295be0e7fd26d197054b4d2f4c083d
+codex/codex-2/forward.csv,gpt-6.3-astra,60,0,0,101786f53188dab18c8fe230a21dab12d70d895776e6cab5c4733c27ba11f7d1
+gemini/codex-2/forward.csv,gpt-6.3-astra,60,0,0,f5c4cd3d5e26a54556ee1c44634cd23119e24ff5c03994925a943e19808b774c
+codex/codex-3/forward.csv,gpt-6.3-astra,60,0,0,2f6f360bebd930d9810300da6355acbbe5965443e9cee922fd430d21f93524fb
+gemini/codex-3/forward.csv,gpt-6.3-astra,60,0,0,83ba3e66c54ec905371d4b058754f39ec52f80b02409e1698252655676dc0549
+codex/chatgpt-1/forward.csv,gpt-6.2-astra,60,0,0,21bcbed0b02928f88927e73bb8d8c0640c7e43d80e0a494ce18a8a2cb7ba98dc
+gemini/chatgpt-1/forward.csv,gpt-6.2-astra,60,0,0,8dd5dc080de0c8bd90051dd563489847fb7af1356de76e4b46f5cd6617f4f4c9
+codex/chatgpt-2/forward.csv,gpt-6.2-astra,60,0,0,821e2e1392f0aae81a33f7ee69655cd361cb1f138c60ba6de0c98ad604a0c331
+gemini/chatgpt-2/forward.csv,gpt-6.2-astra,60,0,60,6f5bde126f62dff0e88b7f201ccba455551946540994745b41c8ce1eaa56d37f
+codex/chatgpt-3/forward.csv,gpt-6.2-astra,60,0,0,b576c4ffdfca052cf7d4438dd0a316f645a77e652a5f9bd8e0d33f54ce7afb7e
+gemini/chatgpt-3/forward.csv,gpt-6.2-astra,60,0,0,46622bdc80549c4f23bfc5f0d290d9ab13f87df92355314d9c8485336a6a226c

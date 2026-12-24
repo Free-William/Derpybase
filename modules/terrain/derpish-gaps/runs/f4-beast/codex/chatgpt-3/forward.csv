@@ -1,0 +1,285 @@
+model,node,reply
+chatgpt-beast-3,f4cd010,"field(wheelchair; ""still out"")
+keep(wheelchairs; #1)
+according to(#2; ""lobby sign-out book"")
+tell(me; #3)"
+chatgpt-beast-3,f4cd011,"hand to(""evening porter""; ""fetch those chairs"")
+because(#1; ""tomorrow's clinic"")"
+chatgpt-beast-3,f4cd012,"do(""leave one wheelchair by this lift"")
+each(lifts; #1)
+is(person; ""duty manager"")
+with(person; ""may change the one-wheelchair-per-lift rule""; #3)"
+chatgpt-beast-3,f4cd020,"field(delivery; ""wing"")
+group(""Monday's clean linen deliveries""; #1)
+ask(me; ""Should I total the weight of clean linen or the number of pieces each wing received?"")"
+chatgpt-beast-3,f4cd021,"field(slip; ""kilograms"")
+according to(#1; ""laundry's scale slips"")
+field(slip; ""hospital wing"")
+group(""Monday's clean linen slips""; #3)
+add up each(#4; #2)
+rounded to(""this wing's total kilograms""; 1)
+each pile(#5; #6)
+tell(me; #7)"
+chatgpt-beast-3,f4cd022,"field(slip; ""wet"")
+field(slip; ""hard to read"")
+both(#1; #2)
+hand to(""laundry lead""; ""weigh the bag on this slip again"")
+because(#4; ""payroll"")
+when(#3; #5)"
+chatgpt-beast-3,f4cd030,"field(badge; ""return deadline"")
+field(badge; ""actual return time"")
+is before(#1; #2)
+keep(""hospital visitor badges returned last week""; #3)"
+chatgpt-beast-3,f4cd031,"field(badge; ""actual return time in minutes on a common timeline"")
+field(badge; ""return deadline in minutes on the same timeline"")
+minus(#1; #2)
+with(badge; ""minutes late""; #3)
+each(""late visitor badges""; #4)
+tell(me; #5)
+because(#6; ""security review"")"
+chatgpt-beast-3,f4cd032,"can(volunteers; ""see the times"")
+is one of(person; ""security staff"")
+with(person; ""may see visitors' names""; #2)
+both(#1; #3)"
+chatgpt-beast-3,f4cd040,"field(trailer; ""start of current uninterrupted stay at the dock"")
+is before(#1; dawn)
+keep(""trailers currently at the dock""; #2)"
+chatgpt-beast-3,f4cd041,"according to(""time used to judge the trailer's arrival""; ""gate camera clock"")
+because(#1; ""dispatch clock runs fast"")"
+chatgpt-beast-3,f4cd042,"field(trailer; ""start of current stay at the dock"")
+oldest of(""qualifying trailers""; #1)
+field(#2; ""still hooked up"")
+hand to(""yard driver""; ""move the selected trailer to bay six"")
+held when(#3; #4; ""trailer is still hooked up"")"
+chatgpt-beast-3,f4cd050,"field(carton; ""vessel"")
+count by(""today's damaged cartons""; #1)
+because(#2; ""insurer"")"
+chatgpt-beast-3,f4cd051,"field(carton; ""has a crushed corner"")
+field(carton; ""otherwise qualifies as damaged"")
+any of(#1; #2)
+with(carton; ""damaged""; #3)"
+chatgpt-beast-3,f4cd052,"can(""tally clerk""; ""flag a carton"")
+field(carton; ""foreman's initials"")
+is empty(#2)
+not(#3)
+keep(""flagged cartons""; #4)
+count(#5)"
+chatgpt-beast-3,f4cd060,"your way(""loose freight on pier four""; ""estimate the total weight in pounds"")
+unsure as(""guess""; #1)"
+chatgpt-beast-3,f4cd061,"field(load; ""weight in pounds"")
+rounded up to a multiple of(#1; 50)
+with(load; ""hoist weight in pounds""; #2)
+each(loads; #3)
+because(#4; ""hoist"")"
+chatgpt-beast-3,f4cd062,"field(load; ""tag"")
+is empty(#1)
+ask(""crane operator""; ""Please weigh this load."")
+hand to(""crane operator""; ""weigh this load"")
+then(#3; #4)
+when(#2; #5)"
+chatgpt-beast-3,f4cd070,"field(seat; ""available for sale"")
+count where(""stalls seats for Saturday's matinee""; #1)"
+chatgpt-beast-3,f4cd071,"with(seat; ""on sale""; ""no"")
+each(""back-row seats""; #1)
+because(#2; ""school party"")"
+chatgpt-beast-3,f4cd072,"field(seat; ""paid for by the school"")
+not(#1)
+keep(""seats held for the school""; #2)
+can(""box office lead""; ""release a seat in the unpaid selection"")
+ask(me; ""Is ten past two in the morning or the afternoon?"")
+when(""agreed ten-past-two time arrives""; #4)"
+chatgpt-beast-3,f4cd080,"field(night; ""walk-up takings"")
+field(night; ""online sales"")
+with(night; ""walk-up takings""; #1)
+with(#3; ""online sales""; #2)
+each(""nights of the run""; #4)
+tell(me; #5)"
+chatgpt-beast-3,f4cd081,"field(night; ""gross walk-up takings"")
+according to(#1; ""till roll"")
+field(night; ""walk-up booking fees"")
+according to(#3; ""till roll"")
+minus(#2; #4)
+field(night; ""gross online sales"")
+field(night; ""online booking fees"")
+minus(#6; #7)
+with(night; ""net walk-up takings""; #5)
+with(#9; ""net online sales""; #8)
+each(""nights of the run""; #10)"
+chatgpt-beast-3,f4cd082,"field(night; ""online sales"")
+field(night; ""walk-up takings"")
+ask(me; ""Should the gap show walk-up takings minus online sales, online sales minus walk-up takings, or the absolute difference?"")
+according to(""signed or absolute gap""; ""answer to the gap question"")
+is(#1; 0)
+divided by(#4; #1)
+times(#6; 100)
+rounded to(#7; 2)
+either(#5; """"; #8)
+with(night; ""gap as a percentage of online sales""; #9)
+each(nights; #10)"
+chatgpt-beast-3,f4cd090,"field(ticket; ""number of reprints this weekend"")
+at least(#1; 2)
+keep(tickets; #2)
+tell(me; #3)"
+chatgpt-beast-3,f4cd091,"ask(usher; ""Please tear up the old ticket copies at the door."")"
+chatgpt-beast-3,f4cd092,"is one of(person; supervisors)
+field(ticket; ""souvenir ticket"")
+both(#1; #2)
+with(person; ""may waive tearing up this ticket""; #3)
+field(waiver; ""reason"")
+with(""shift log entry""; ""reason for souvenir ticket waiver""; #5)
+when(""waiver granted""; #6)"
+chatgpt-beast-3,f4cd100,"ask(me; ""Should I list only plots the stewards call neglected, or also plots whose notes describe signs of neglect?"")"
+chatgpt-beast-3,f4cd101,"field(grower; ""start date"")
+days after(#1; 14)
+is before(today; #2)
+field(grower; ""new grower"")
+both(#4; #3)
+not(#5)
+keep(""plots otherwise qualifying for the list""; #6)"
+chatgpt-beast-3,f4cd102,"hand to(""our coordinator""; ""peg a yellow ribbon on this gate"")
+each(""listed gates""; #1)
+because(#2; ""work day"")"
+chatgpt-beast-3,f4cd110,"field(reading; ""date"")
+week of(#1)
+group(""June rainfall readings at the allotments""; #2)
+field(reading; ""rainfall amount"")
+add up each(#3; #4)"
+chatgpt-beast-3,f4cd111,"do(""read the shed gauge in millimetres"")
+rounded to a multiple of(#1; 0.5)"
+chatgpt-beast-3,f4cd112,"field(reading; ""gauge overflowed"")
+with(reading; ""qualifier""; ""minimum"")
+either(#1; #2; reading)
+because(#3; ""preventing anyone from mistaking a minimum for an exact amount"")"
+chatgpt-beast-3,f4cd120,"field(recipient; ""compost taken"")
+field(recipient; ""allotted share"")
+more than(#1; #2)
+keep(""recipients of garden compost this spring""; #3)"
+chatgpt-beast-3,f4cd121,"field(household; ""barrows taken"")
+according to(#1; ""wheelbarrow tally"")
+more than(#2; 2)
+keep(households; #3)"
+chatgpt-beast-3,f4cd122,"ask(me; ""How much compost must remain for the shed steward to allow an extra barrow?"")
+field(household; ""has raised beds"")
+according to(""enough compost remains""; ""answer about the remaining supply"")
+both(#2; #3)
+can(""shed steward""; ""allow this household one extra barrow"")
+when(#4; #5)"
+chatgpt-beast-3,f4cd130,"field(deed; ""received by mail"")
+field(deed; ""indexed"")
+not(#2)
+both(#1; #3)
+keep(""deeds received by our county office""; #4)"
+chatgpt-beast-3,f4cd131,"ask(me; ""Which envelope stamp should determine the order, the postal postmark or the office's received stamp?"")
+according to(""envelope stamp date""; ""answer about which stamp to use"")
+in order of(deeds; #2)
+because(#3; ""backlog meeting"")"
+chatgpt-beast-3,f4cd132,"field(envelope; ""stamp is smudged"")
+hand to(intake; ""pencil the arrival date inside the envelope flap"")
+when(#1; #2)"
+chatgpt-beast-3,f4cd140,"field(receipt; ""branch"")
+group(""clerk's office copy-fee receipts from last quarter""; #1)
+field(receipt; ""copy fee collected"")
+add up each(#2; #3)"
+chatgpt-beast-3,f4cd141,"field(day; ""copy fees collected that day"")
+field(day; ""refunds paid that day"")
+minus(#1; #2)
+with(day; ""net copy fees""; #3)
+each(days; #4)"
+chatgpt-beast-3,f4cd142,"field(branch; ""net copy fees in cents"")
+with(branch; ""exact cents""; #1)
+each(branches; #2)
+tell(auditors; #3)
+divided by(#1; 100)
+rounded to a multiple of(#5; 10)
+with(branch; ""public figure in dollars""; #6)
+each(branches; #7)
+because(#8; ""newsletter"")"
+chatgpt-beast-3,f4cd150,"field(register; ""numbered pages"")
+field(page; ""page number"")
+each(#1; #2)
+without repeats(#3)
+largest of(#4)
+smallest of(#4)
+minus(#5; #6)
+plus(#7; 1)
+count(#4)
+more than(#8; #9)
+either(is_empty_page_numbers; ""no""; #10)
+keep(""marriage registers in the basement archive""; #11)"
+chatgpt-beast-3,f4cd151,"according to(""page numbers""; ""handwritten numbers"")
+because(#1; ""scanner counted the covers"")"
+chatgpt-beast-3,f4cd152,"field(check; ""clerk"")
+each(""completed clerk checks of this book number""; #1)
+count different(#2)
+at least(#3; 2)
+is(person; ""records deputy"")
+both(#4; #5)
+with(person; ""may put this loose page back""; #6)"
+chatgpt-beast-3,f4cd160,"field(game; ""assigned referee"")
+is empty(#1)
+keep(""Sunday's under-twelves games""; #2)
+field(game; ""teams"")
+each(#3; #4)
+put together(#5)"
+chatgpt-beast-3,f4cd161,"field(game; ""players"")
+field(candidate; ""children"")
+is one of(child; #1)
+any where(#2; #3)
+not(#4)
+keep(""referee candidates including stand-ins""; #5)"
+chatgpt-beast-3,f4cd162,"can(""league chair""; ""combine the two early games for a friendly"")
+when(""too few referees are available""; #1)"
+chatgpt-beast-3,f4cd170,"field(leg; ""junior relay team"")
+group(""legs run at yesterday's practice""; #1)
+field(leg; ""distance run"")
+add up each(#2; #3)"
+chatgpt-beast-3,f4cd171,"field(lap; ""loop"")
+is(#1; ""short loop"")
+field(lap; ""recorded distance in metres"")
+either(#2; 180; #3)
+with(lap; ""distance in metres""; #4)
+each(""practice laps""; #5)
+according to(#6; ""coach's lap sheet"")"
+chatgpt-beast-3,f4cd172,"field(leg; ""team"")
+group(legs; #1)
+field(leg; ""distance in metres"")
+add up each(#2; #3)
+divided by(""this team's total metres""; 1000)
+rounded to(#5; 1)
+each pile(#4; #6)
+because(#7; ""team posters"")"
+chatgpt-beast-3,f4cd180,"not in(""loaner jerseys expected in the youth league kit bags""; ""loaner jerseys present in the youth league kit bags"")"
+chatgpt-beast-3,f4cd181,"hand to(captain; ""shake out the bags"")
+hand to(captain; ""report a loss if a jersey is still missing"")
+then(#1; #2)
+each(captains; #3)"
+chatgpt-beast-3,f4cd182,"can(parents; ""see the missing jersey sizes"")
+because(#1; ""replacements"")
+is one of(person; coaches)
+with(person; ""may see player names""; #3)"
+chatgpt-beast-3,f4cd190,"field(visit; ""item"")
+field(visit; ""fault"")
+new row(""item""; #1)
+with(#3; ""fault""; #2)
+count by(""repair cafe visits""; #4)
+more than(""visit count for this item and fault""; 1)
+keep(""item and fault groups in the visit counts""; #6)"
+chatgpt-beast-3,f4cd191,"field(""bench card""; ""serial number"")
+according to(#1; ""bench card"")
+group(""repair cafe visits""; #2)"
+chatgpt-beast-3,f4cd192,"field(item; ""serial number worn off"")
+hand to(greeter; ""tie a fresh tag to this item's handle"")
+because(#2; ""identifying the item next time"")
+when(#1; #3)"
+chatgpt-beast-3,f4cd200,"ask(me; ""Which Saturdays count as busy, and should ‘usually’ mean the median wait or the average wait for a sewing repair?"")"
+chatgpt-beast-3,f4cd201,"field(visit; ""time ticket was taken in minutes on a common timeline"")
+field(visit; ""time someone sat down with the ticket holder in minutes on the same timeline"")
+minus(#2; #1)
+with(visit; ""wait in minutes""; #3)
+each(""sewing repair visits""; #4)"
+chatgpt-beast-3,f4cd202,"field(visit; ""raw wait in minutes"")
+rounded up to a multiple of(#1; 5)
+with(visit; ""rota wait in minutes""; #2)
+each(visits; #3)
+because(#4; ""rota"")
+can(volunteers; ""see the raw wait times"")"

@@ -1,0 +1,262 @@
+model,node,reply
+codex-beast-2,f4cd010,"field(wheelchair; ""still out"")
+keep(wheelchairs; #1)
+according to(#2; ""lobby sign-out book"")"
+codex-beast-2,f4cd011,"hand to(""evening porter""; ""fetch those chairs"")
+because(#1; ""tomorrow's clinic"")"
+codex-beast-2,f4cd012,"do(""leave one wheelchair by the lift"")
+each(lifts; #1)
+do(""allow only the duty manager to change that rule"")"
+codex-beast-2,f4cd020,"field(delivery; ""day"")
+is(#1; ""Monday"")
+field(delivery; ""clean linen"")
+both(#2; #3)
+keep(hospital linen deliveries; #4)
+field(delivery; ""wing"")
+group(#5; #6)
+add up each(#7; ""amount"")"
+codex-beast-2,f4cd021,"according to(linen weights in kilos; ""laundry's scale slips"")
+rounded to(weight; 1)
+each(#1; #2)"
+codex-beast-2,f4cd022,"field(slip; ""wet"")
+field(slip; ""hard to read"")
+both(#1; #2)
+keep(slips; #3)
+hand to(""laundry lead""; ""weigh that bag again"")
+because(#5; ""payroll"")
+each(#4; #6)"
+codex-beast-2,f4cd030,"ask(user; ""Do you mean badges returned after their due time last week, or badges returned near the end of last week?"")"
+codex-beast-2,f4cd031,"field(badge; ""minutes late"")
+each(late badges; #1)
+because(#2; ""security review"")"
+codex-beast-2,f4cd032,"can(volunteers; ""see the times"")
+who can(people; ""see visitors' names"")
+is(#2; security)
+both(#1; #3)"
+codex-beast-2,f4cd040,"field(trailer; ""still at the dock"")
+field(trailer; ""arrival time"")
+is before(#2; dawn)
+both(#1; #3)
+keep(trailers; #4)"
+codex-beast-2,f4cd041,"according to(times; ""gate camera clock"")
+because(#1; ""dispatch clock runs fast"")"
+codex-beast-2,f4cd042,"oldest of(trailers; ""arrival time"")
+field(#1; ""still hooked up"")
+hand to(""yard driver""; ""move the oldest trailer to bay six"")
+held when(#2; #3; ""still hooked up"")"
+codex-beast-2,f4cd050,"field(carton; ""day"")
+is(#1; today)
+field(carton; ""damaged"")
+both(#2; #3)
+keep(cartons; #4)
+field(carton; ""vessel"")
+count by(#5; #6)
+because(#7; ""insurer"")"
+codex-beast-2,f4cd051,"field(carton; ""crushed corner"")
+field(carton; ""otherwise damaged"")
+any of(#1; #2)
+with(carton; ""damaged""; #3)
+each(cartons; #4)"
+codex-beast-2,f4cd052,"can(""tally clerk""; ""flag a carton"")
+field(carton; ""foreman's initials"")
+is empty(#2)
+do(""include the flagged carton in the total"")
+held when(#3; #4; ""foreman's initials required"")"
+codex-beast-2,f4cd060,"your way(loose freight on pier four; ""estimate the weight in pounds"")
+unsure as(""guess""; #1)"
+codex-beast-2,f4cd061,"field(load; ""weight in pounds"")
+rounded up to a multiple of(#1; 50)
+each(loads; #2)
+because(#3; ""hoist"")"
+codex-beast-2,f4cd062,"field(load; ""tag"")
+is empty(#1)
+keep(loads; #2)
+ask(""crane operator""; ""weigh this load instead of guessing"")
+each(#3; #4)"
+codex-beast-2,f4cd070,"field(seat; ""performance"")
+is(#1; ""Saturday's matinee"")
+field(seat; ""section"")
+is(#3; ""stalls"")
+field(seat; ""available"")
+both(#2; #4)
+both(#6; #5)
+count where(seats; #7)"
+codex-beast-2,f4cd071,"do(""keep the back row off sale"")
+because(#1; ""school party"")"
+codex-beast-2,f4cd072,"ask(user; ""Do you mean 2:10 a.m. or 2:10 p.m.?"")"
+codex-beast-2,f4cd080,"field(night; ""walk-up takings"")
+field(night; ""online sales"")
+minus(#1; #2)
+new row(""walk-up takings""; #1)
+with(#4; ""online sales""; #2)
+with(#5; ""difference""; #3)
+with(#6; ""night""; night)
+each(nights of the run; #7)"
+codex-beast-2,f4cd081,"according to(walk-up takings; ""till roll"")
+minus(#1; walk-up booking fees)
+minus(online sales; online booking fees)
+new row(""walk-up takings""; #2)
+with(#4; ""online sales""; #3)
+each(nights of the run; #5)"
+codex-beast-2,f4cd082,"field(night; ""walk-up takings"")
+field(night; ""online sales"")
+minus(#1; #2)
+divided by(#3; #2)
+times(#4; 100)
+rounded to(#5; 2)
+is(#2; 0)
+either(#7; """"; #6)
+each(nights of the run; #8)"
+codex-beast-2,f4cd090,"field(ticket; ""reprints this weekend"")
+at least(#1; 2)
+keep(tickets; #2)"
+codex-beast-2,f4cd091,"ask(""usher""; ""tear up the old copies at the door"")"
+codex-beast-2,f4cd092,"do(""allow only a supervisor to waive tearing up old copies for souvenir tickets"")
+field(waiver; ""reason"")
+with(shift log entry; ""reason""; #2)
+do(""record the waiver reason in the shift log"")
+when(""souvenir ticket waiver granted""; #4)"
+codex-beast-2,f4cd100,"according to(garden plot descriptions; ""stewards' notes"")
+your way(#1; ""identify plots that look a bit neglected"")
+unsure as(""worked out""; #2)"
+codex-beast-2,f4cd101,"field(grower; ""start date"")
+days after(#1; 14)
+is before(today; #2)
+not(#3)
+keep(growers considered for the list; #4)"
+codex-beast-2,f4cd102,"hand to(""our coordinator""; ""peg a yellow ribbon on this gate"")
+each(listed gates; #1)
+because(#2; ""work day"")"
+codex-beast-2,f4cd110,"field(reading; ""date"")
+month of(#1)
+is(#2; ""June"")
+keep(allotment rainfall readings; #3)
+week of(#1)
+group(#4; #5)
+add up each(#6; ""rainfall"")"
+codex-beast-2,f4cd111,"do(""read the shed gauge in millimetres"")
+rounded to a multiple of(#1; 0.5)"
+codex-beast-2,f4cd112,"field(reading; ""overflowed"")
+with(reading; ""minimum""; ""yes"")
+either(#1; #2; reading)
+because(#3; ""so nobody mistakes it for an exact amount"")"
+codex-beast-2,f4cd120,"field(person; ""compost taken from the garden this spring"")
+field(person; ""share of compost"")
+more than(#1; #2)
+keep(people; #3)"
+codex-beast-2,f4cd121,"according to(barrows taken per household; ""wheelbarrow tally"")
+field(household; ""barrows taken"")
+more than(#2; 2)
+keep(#1; #3)"
+codex-beast-2,f4cd122,"field(household; ""raised beds"")
+both(#1; plenty left)
+can(""shed steward""; ""allow one extra barrow"")
+not(#2)
+held when(#4; #3; ""requires raised beds and plenty of compost left"")"
+codex-beast-2,f4cd130,"field(deed; ""received by mail"")
+field(deed; ""indexed"")
+not(#2)
+both(#1; #3)
+keep(county office deeds; #4)"
+codex-beast-2,f4cd131,"ask(user; ""Should I sort by the postal postmark or the county office's receipt stamp?"")
+because(#1; ""backlog meeting"")"
+codex-beast-2,f4cd132,"field(envelope; ""stamp smudged"")
+keep(envelopes; #1)
+hand to(""intake""; ""pencil the arrival date inside the flap"")
+each(#2; #3)"
+codex-beast-2,f4cd140,"field(payment; ""date"")
+quarter of(#1)
+is(#2; last quarter)
+keep(clerk's office copy fee payments; #3)
+field(payment; ""branch"")
+group(#4; #5)
+add up each(#6; ""amount"")"
+codex-beast-2,f4cd141,"field(refund; ""date paid"")
+group(refunds; #1)
+add up each(#2; ""amount"")
+look up(#3; day)
+minus(daily copy fees; #4)
+each(days; #5)"
+codex-beast-2,f4cd142,"tell(auditors; figures in cents)
+rounded to a multiple of(amount in cents; 1000)
+divided by(#2; 100)
+each(figures in cents; #3)
+because(#4; ""newsletter"")"
+codex-beast-2,f4cd150,"field(register; ""page numbers"")
+without repeats(#1)
+largest of(#2)
+smallest of(#2)
+minus(#3; #4)
+plus(#5; 1)
+count(#2)
+more than(#6; #7)
+keep(basement archive marriage registers; #8)"
+codex-beast-2,f4cd151,"according to(page numbers; ""handwritten numbers"")
+because(#1; ""scanner counted the covers"")"
+codex-beast-2,f4cd152,"hand to(""first clerk""; ""check the book number"")
+hand to(""second clerk""; ""check the book number"")
+do both and wait(#1; #2)
+do(""allow only the records deputy to put the loose page back"")
+then(#3; #4)"
+codex-beast-2,f4cd160,"field(team; ""Sunday referee"")
+is empty(#1)
+keep(under-twelves teams playing Sunday; #2)"
+codex-beast-2,f4cd161,"field(game; ""players"")
+field(parent; ""children"")
+is one of(child; #1)
+any where(#2; #3)
+do(""assign the parent as referee or stand-in"")
+held when(#4; #5; ""parent's own child is playing"")"
+codex-beast-2,f4cd162,"can(""league chair""; ""combine the two early games"")
+because(#1; ""friendly"")
+not(short of referees)
+held when(#3; #2; ""only when short of referees"")"
+codex-beast-2,f4cd170,"field(leg; ""team"")
+group(junior relay legs at yesterday's practice; #1)
+add up each(#2; ""distance"")"
+codex-beast-2,f4cd171,"according to(laps; ""coach's lap sheet"")
+field(lap; ""loop"")
+is(#2; ""short"")
+field(lap; ""distance in metres"")
+either(#3; 180; #4)
+with(lap; ""distance in metres""; #5)
+each(#1; #6)"
+codex-beast-2,f4cd172,"field(leg; ""team"")
+group(relay legs; #1)
+add up each(#2; ""distance in metres"")
+divided by(team total; 1000)
+rounded to(#4; 1)
+each pile(#3; #5)
+because(#6; ""team posters"")"
+codex-beast-2,f4cd180,not in(loaner jerseys; jerseys in youth league kit bags)
+codex-beast-2,f4cd181,"hand to(captain; ""shake out the bags"")
+hand to(captain; ""report any loss"")
+then(#1; #2)
+each(captains; #3)"
+codex-beast-2,f4cd182,"can(parents; ""see missing sizes"")
+because(#1; ""replacements"")
+do(""allow only coaches to see player names"")"
+codex-beast-2,f4cd190,"field(visit; ""item"")
+field(visit; ""fault"")
+new row(""item""; #1)
+with(#3; ""fault""; #2)
+group(repair cafe visits; #4)
+count(pile)
+more than(#6; 1)
+keep(#5; #7)
+keys of(#8)"
+codex-beast-2,f4cd191,"according to(serial number; ""bench card"")
+group(repair cafe visits; #1)"
+codex-beast-2,f4cd192,"field(item; ""serial number worn off"")
+keep(items; #1)
+hand to(""greeter""; ""tie a fresh tag to the handle"")
+because(#3; ""next time"")
+each(#2; #4)"
+codex-beast-2,f4cd200,"ask(user; ""By usually, do you mean the average or median wait, and which Saturdays count as busy?"")"
+codex-beast-2,f4cd201,"field(repair; ""ticket taken time"")
+field(repair; ""time someone sat down with the customer"")
+missing: Calculate the elapsed time between those two times in minutes for each sewing repair."
+codex-beast-2,f4cd202,"rounded up to a multiple of(wait in minutes; 5)
+each(raw waits in minutes; #1)
+because(#2; ""rota"")
+can(volunteers; ""see the raw times too"")"

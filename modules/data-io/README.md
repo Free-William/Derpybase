@@ -35,6 +35,8 @@ Where the table says "our policy", it's stricter than the licence. ELv2 (most Ai
 
 Sources: `.csv`/`.tsv`, `.jsonl`, `.parquet`/`.arrow`/`.feather` (pyarrow, or DuckDB when pyarrow is missing), `.xlsx`, a folder of them, `sqlite:///` and `postgresql://` (read-only, through T1's `dbconnect`), `singer:FILE` or `singer:-` for a pipe, `airbyte:FILE?catalog=C`, and anything a dlt pipeline lands through `dlt_bridge.landing(DIR)`.
 
+A Singer stream can add nullable columns in later SCHEMA messages, as a dlt landing does. Earlier records get blanks and the first column order is preserved. Each addition must declare one type plus `null`, be optional and have no earlier record value under that name. Changes to keys, identity, existing types, descriptions or required status, and drops or renames stop the read with the stream, line and reason. Split incompatible versions before import.
+
 ## Keep the columns you need, promote the rest later
 
 Many sources come with dozens or hundreds of columns nobody wants or understands. Each column sits at a level, and the levels are rows in [`levels.csv`](levels.csv), so a team can add its own:

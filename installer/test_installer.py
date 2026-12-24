@@ -199,7 +199,8 @@ class Licences(unittest.TestCase):
         import ast
         std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
         # derpy.py may use its sibling extras.py, which may use data-io's io_core; mirror.py is stdlib-only
-        for f, local in (("derpy.py", {"extras", "connect", "door", "share"}), ("extras.py", {"io_core"}),
+        for f, local in (("derpy.py", {"extras", "connect", "door", "share", "bus_digest"}),
+                         ("bus_digest.py", set()), ("extras.py", {"io_core"}),
                          ("connect.py", {"switchboard", "voices", "majordomo", "mirror", "share"}),
                          ("mirror.py", set()), ("share.py", set())):
             tree = ast.parse((HERE / f).read_text("utf-8"))

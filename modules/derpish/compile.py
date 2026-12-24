@@ -990,6 +990,16 @@ def _sql_boolean(T, word, parts, flags):
         return "1"
     if word == "held when":
         return flags[1]
+    if word in ("smaller of", "earlier of", "larger of", "later of"):
+        left, right = flags
+        if left == right:
+            return left
+        if _MIXED_BOOLEAN in flags:
+            return _MIXED_BOOLEAN
+        # Python min/max keep the first operand on ties, including True vs 1.
+        op = "<=" if word in ("smaller of", "earlier of") else ">="
+        return "(CASE WHEN +(%s) COLLATE BINARY %s +(%s) COLLATE BINARY THEN %s ELSE %s END)" % (
+            parts[0], op, parts[1], left or "0", right or "0")
     if word == "either":
         left, right = flags[1:]
         if left == right:
@@ -1570,6 +1580,21 @@ class _TableSQL:
         cond = self._rel_cond(rel, alias, extra)
         return (base + " WHERE " + cond) if cond else base
 
+    def _with_item_errors(self, rel, alias, cte, where, eager):
+        """Capture the first eager failure before a list operation can discard or reorder it."""
+        if eager is None:
+            return rel
+        source = _TRel(rel.kind, cte, where=where)
+        cond = self._rel_cond(source, alias, "(%s) IS NOT NULL" % eager)
+        sj = self._s_join(alias, cond) if self.depth > 0 else ""
+        ordinal = '"derpish ord"' if rel.kind == "row" else "ord"
+        first = ("(SELECT %s FROM %s AS %s%s WHERE %s ORDER BY %s.%s LIMIT 1)"
+                 % (eager, _q(cte), alias, sj, cond, alias, ordinal))
+        error = self._bind_scalar(first, None, None, None, False).val
+        state = self._wrap_rel_hold(rel, "NULL", error, error, error, False)
+        return _TRel(rel.kind, rel.cte, rel.alias, rel.where, state.held, state.reason,
+                     state.eager, rel.boolean)
+
     def _wrap_rel_hold(self, rel, val, h_col, r_col, e_col, nmh):
         if not rel.held:
             return self._bind_scalar(val, h_col, r_col, e_col, nmh)
@@ -1807,14 +1832,7 @@ class _TableSQL:
             # All three predicates visit every item, even after EXISTS is
             # settled. Ordinary holds count as false. The first eager error
             # in list order invalidates the entire answer.
-            if pred.eager is not None:
-                cond = self._rel_cond(rel, alias, "(%s) IS NOT NULL" % pred.eager)
-                sj = self._s_join(alias, cond) if self.depth > 0 else ""
-                ordinal = '"derpish ord"' if rel.kind == "row" else "ord"
-                first_error = ("(SELECT %s FROM %s AS %s%s WHERE %s ORDER BY %s.%s LIMIT 1)"
-                               % (pred.eager, _q(rel.cte), alias, sj, cond, alias, ordinal))
-                error = self._bind_scalar(first_error, None, None, None, False).val
-                return self._wrap_rel_hold(rel, q, error, error, error, False)
+            rel = self._with_item_errors(rel, alias, rel.cte, rel.where, pred.eager)
             return self._wrap_rel_hold(rel, q, None, None, None, False)
 
         if word == "each":
@@ -1836,6 +1854,7 @@ class _TableSQL:
             if not isinstance(out, _TScalar):
                 raise NoSQL("each(%s) must produce a scalar per item in SQL" % prog_name)
             cur_cte, cur_where = self._emit_row_layers(rel, alias, layers)
+            rel = self._with_item_errors(rel, alias, cur_cte, cur_where, out.eager)
             gid_sel = ('%s."derpish gid", ' % alias) if self.gid else ""
             ord_col = '%s."derpish ord"' % alias if rel.kind == "row" else "%s.ord" % alias
             r_expr = out.reason if out.reason is not None else "NULL"
@@ -1870,9 +1889,11 @@ class _TableSQL:
             if not isinstance(pred, _TScalar):
                 raise NoSQL("keep predicate %s must return a scalar" % prog_name)
             if self.depth > 0:
+                rel = self._with_item_errors(rel, alias, rel.cte, rel.where, pred.eager)
                 cond = ("(%s) AND (%s)" % (rel.where, self._truthy(pred))) if rel.where else self._truthy(pred)
                 return _TRel(rel.kind, rel.cte, alias=alias, where=cond, held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean)
             cur_cte, cur_where = self._emit_row_layers(rel, alias, layers)
+            rel = self._with_item_errors(rel, alias, cur_cte, cur_where, pred.eager)
             cond = ("(%s) AND (%s)" % (cur_where, self._truthy(pred))) if cur_where else self._truthy(pred)
             sj = self._s_join(alias, cond)
             gid_sel = ('%s."derpish gid", ' % alias) if self.gid else ""
@@ -1924,6 +1945,7 @@ class _TableSQL:
             if not isinstance(key_sc, _TScalar):
                 raise NoSQL("in order of key %s must return a scalar" % prog_name)
             cur_cte, cur_where = self._emit_row_layers(rel, alias, layers)
+            rel = self._with_item_errors(rel, alias, cur_cte, cur_where, key_sc.eager)
             kh_expr = ("(CASE WHEN %s THEN 1 END)" % key_sc.held) if key_sc.held else "NULL"
             sj = self._s_join(alias, key_sc.val, kh_expr, cur_where)
             from_sql = ("%s AS %s%s WHERE %s" % (_q(cur_cte), alias, sj, cur_where)) if cur_where else ("%s AS %s%s" % (_q(cur_cte), alias, sj))

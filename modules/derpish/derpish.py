@@ -855,6 +855,10 @@ def is_empty(t):
 class Counted(dict):
     """A partial result. Complete results keep their original scalar shape."""
 
+    # Preserve the two-key public result while distinguishing a real zero from
+    # the additive identity of a pile containing only missing members.
+    empty = False
+
 
 def counted_total(xs, average=False):
     if isinstance(xs, Held):
@@ -868,6 +872,8 @@ def counted_total(xs, average=False):
         for x in xs:
             if isinstance(x, Counted):
                 missing += x["held"]
+                if x.empty:
+                    continue
                 x = x["value"]
                 if isinstance(x, Held):
                     continue
@@ -879,7 +885,11 @@ def counted_total(xs, average=False):
 
     total = sum(values())
     value = divided_by(total, present) if average else total
-    return Counted(value=value, held=missing) if missing else value
+    if not missing:
+        return value
+    result = Counted(value=value, held=missing)
+    result.empty = not present
+    return result
 
 
 def total_of(groups):
@@ -899,6 +909,11 @@ def add_up_each(groups, read):
 
 
 def divide_each(totals, sizes):
+    for side in (totals, sizes):
+        if isinstance(side, Held):
+            return side
+    if totals is None or sizes is None:
+        return Held("nothing on one side of divide each", "missing")
     # The site program validates the same sample for both sums. Count that sample once.
     out = {}
     for key, total in totals.items():

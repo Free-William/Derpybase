@@ -15,3 +15,9 @@ For SQLite, keep score rows in an untyped or STRICT ANY table. Pass complete int
 Run the replay with `python3 modules/derpish/test_b35_derpish_packs_sql.py` from the repository root.
 
 * **site decimal medians** takes rows from `measurements.measurement(site, reading)`. Supply decimal text, finite Decimal values, integers or null. Report a validation error before running the report. Only null sets `present` to false. Keep one measurement unit per report. The stored Decimal retains its scale, and the existing `exact sample` step converts it to a fraction for arithmetic. Readings 3 and 0.10 give 31/20. A site with only nulls stays visible with a missing hold. Run `python3 -m unittest test_decimal_medians` here for 2,800 samples across three Python paths.
+
+### Missing samples in approximate means
+
+`site approximate means` uses a sample only when both its mean and its size are valid whole numbers. A site with missing samples returns a row such as `{"value": 4.0, "held": 2}`. The count is per excluded sample, even if both fields are missing. A zero remaining denominator holds the value with its reason. Complete sites still return numbers.
+
+The same partial result shape applies to `total of`, `average of` and each group in `add up each`. Each missing or held member contributes one to `held`. Zero is present. With no present members the sum is zero and the average is held. A missing collection itself is held. The stricter `add up` used for exact pooled means still propagates the first hold.

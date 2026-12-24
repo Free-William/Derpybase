@@ -224,6 +224,7 @@ pair,population-health,1,healthcare/population health,term
 pair fits,booking,1,calendar/booking,verb
 pair slot,booking,1,calendar/booking,verb
 pair start,booking,1,calendar/booking,verb
+paired sample size,bi,3,business/reporting,verb
 picked,studio-suite,1,studio/suite,term
 picked field,studio-suite,1,studio/suite,setting
 picked value,studio-suite,1,studio/suite,setting

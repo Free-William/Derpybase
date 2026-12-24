@@ -75,8 +75,8 @@
 <circle class="col sh" cx="388.0" cy="318" r="5" style="animation-delay:0.35s"><title>Pocket kin: Brain Carnival, Derpish</title></circle>
 <circle class="col sh" cx="480.0" cy="318" r="5" style="animation-delay:0.55s"><title>Pocket kin: Brain Carnival, Derpish</title></circle>
 <line class="grid" x1="16" y1="351" x2="718" y2="351"/>
-<text class="ink" x="16" y="344" font-size="12">The portable workflow</text>
-<circle class="col dot" cx="388.0" cy="340" r="5" style="animation-delay:0.36s"><title>The portable workflow: Brain Carnival</title></circle>
+<text class="ink" x="16" y="344" font-size="12">The Brain Carnival in any chat</text>
+<circle class="col dot" cx="388.0" cy="340" r="5" style="animation-delay:0.36s"><title>The Brain Carnival in any chat: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="373" x2="718" y2="373"/>
 <text class="ink" x="16" y="366" font-size="12">Handover</text>
 <circle class="col dot" cx="388.0" cy="362" r="5" style="animation-delay:0.38s"><title>Handover: Brain Carnival</title></circle>
@@ -108,8 +108,8 @@
 <text class="ink" x="16" y="564" font-size="12">Almanac</text>
 <circle class="col dot" cx="388.0" cy="560" r="5" style="animation-delay:0.52s"><title>Almanac: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="593" x2="718" y2="593"/>
-<text class="ink" x="16" y="586" font-size="12">Installer and Derpy Home</text>
-<circle class="col dot" cx="388.0" cy="582" r="5" style="animation-delay:0.53s"><title>Installer and Derpy Home: Brain Carnival</title></circle>
+<text class="ink" x="16" y="586" font-size="12">The Brain Carnival on your computer (installer and Derpy Home)</text>
+<circle class="col dot" cx="388.0" cy="582" r="5" style="animation-delay:0.53s"><title>The Brain Carnival on your computer (installer and Derpy Home): Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="615" x2="718" y2="615"/>
 <text class="ink" x="16" y="608" font-size="12">Fleet</text>
 <circle class="col dot" cx="388.0" cy="604" r="5" style="animation-delay:0.54s"><title>Fleet: Brain Carnival</title></circle>

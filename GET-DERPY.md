@@ -80,10 +80,10 @@ Their cloud AI plan changes what's worth leaning on. Tell it from what you know 
 
 |  | Their plan | What it changes | Lean on |
 |---|---|---|---|
-| L0 | **No cloud AI at all** | Everything runs on their computer: Studio's built-in rules, Savant, and a local model if memory allows. Nothing leaves the computer. | O4 Studio in the browser, O5 Personal DERPYBase, O6 A local model helper |
+| L0 | **No cloud AI at all** | Everything runs on their computer: Studio's built-in rules, Savant, and a local model if memory allows. Nothing leaves the computer. | O4 Studio in the browser, O5 The Brain Carnival on their computer, O6 A local model helper |
 | L1 | **A free chat plan** | Usually tight daily limits and fewer features (projects, file uploads or browsing may be missing). Keep the habits in the chat and push repeat work to a local model. | O1 Derpy in this chat, O3 A starter to play with, O4 Studio in the browser, O6 A local model helper |
 | L2 | **A paid chat plan** | Projects, custom instructions and file uploads, so the habits can live in every chat. A chat plan usually doesn't include API access or an agent that runs commands on their computer: check what theirs includes. | O2 Derpy in every chat, O4 Studio in the browser, O11 Derpy Desktop |
-| L3 | **An agent plan (a coding agent with usage windows)** | Claude Code, Codex, Antigravity and similar run on their computer under usage limits that reset on a timer. A local model doing the routine work first stretches those limits, and the timer wakes the agent without them typing. | O5 Personal DERPYBase, O6 A local model helper, O8 Their agent app set up for Derpy, O10 Connect their computers |
+| L3 | **An agent plan (a coding agent with usage windows)** | Claude Code, Codex, Antigravity and similar run on their computer under usage limits that reset on a timer. A local model doing the routine work first stretches those limits, and the timer wakes the agent without them typing. | O5 The Brain Carnival on their computer, O6 A local model helper, O8 Their agent app set up for Derpy, O10 Connect their computers |
 | L4 | **An API key (pay as you go)** | Any model in Studio's ask box, billed per use by their provider. Best kept for the hard plans, with a local model taking the routine ones. | O7 Their cloud AI inside Studio, O6 A local model helper |
 
 **If you have a shell on their computer (A3),** find the rest yourself rather than asking. Each probe is read-only:
@@ -92,7 +92,7 @@ Their cloud AI plan changes what's worth leaning on. Tell it from what you know 
 |---|---|---|---|---|---|
 | P1 | memory (GB) | `powershell -NoProfile -Command "[math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB)"` | `sysctl -n hw.memsize` | `grep MemTotal /proc/meminfo` | Mac prints bytes, Linux prints kB; round to GB and find the row in hardware.csv. |
 | P2 | graphics card | `powershell -NoProfile -Command "(Get-CimInstance Win32_VideoController).Name"` | `system_profiler SPDisplaysDataType` | `lspci` | An NVIDIA card with 8 GB or more, or any Apple silicon Mac, runs local models faster; memory still picks the row. |
-| P3 | free disk (GB) | `powershell -NoProfile -Command "[math]::Round((Get-PSDrive C).Free/1GB)"` | `df -g ~` | `df -BG ~` | Personal DERPYBase needs a few hundred MB; a local model needs its own size again. |
+| P3 | free disk (GB) | `powershell -NoProfile -Command "[math]::Round((Get-PSDrive C).Free/1GB)"` | `df -g ~` | `df -BG ~` | The Brain Carnival on their computer needs a few hundred MB; a local model needs its own size again. |
 | P4 | DERPYBase already here | `derpy doctor` | `derpy doctor` | `derpy doctor` | Prints all good when it's installed; then skip O5 and offer what builds on it. |
 | P5 | Ollama already here | `ollama list` | `ollama list` | `ollama list` | Lists the models they already have; prefer one of those over a new download. |
 | P6 | virtualisation for Derpy in a box | `wsl --status` | `which qemu-system-aarch64 qemu-system-x86_64` | `grep -cE 'vmx\|svm' /proc/cpuinfo` | WSL or QEMU present, or a CPU flag count above zero, means O9 can run; otherwise it needs a one-time setup step. |
@@ -109,7 +109,7 @@ Show your person the options their agent and hardware allow, each with what it's
 | O2 | **Derpy in every chat** | a chat app | free | works today |
 | O3 | **A starter to play with** | any AI | free | works today |
 | O4 | **Studio in the browser** | any AI; a laptop or desktop browser | free | works today |
-| O5 | **Personal DERPYBase** | an agent with a shell; Windows, Mac or Linux, a few hundred MB free | free | works today; CI installs it on Windows, macOS and Ubuntu |
+| O5 | **The Brain Carnival on their computer** | an agent with a shell; Windows, Mac or Linux, a few hundred MB free | free | works today; CI installs it on Windows, macOS and Ubuntu |
 | O6 | **A local model helper** | an agent with a shell; see hardware.csv | free; a 1 to 65 GB download, by model | Savant is an experiment (it plans charts, it doesn't chat); the Ollama models were benchmarked on the team's own computers |
 | O7 | **Their cloud AI inside Studio** | any AI | their provider's API price (a chat subscription usually doesn't include an API key: check with their provider) | works today |
 | O8 | **Their agent app set up for Derpy** | an agent with a shell; after O5 | free | works today on the team's two computers |
@@ -146,7 +146,7 @@ Show your person the options their agent and hardware allow, each with what it's
 - *How:* https://free-william.github.io/Derpybase/
 - *More:* [`docs/24-studio-in-depth.md`](docs/24-studio-in-depth.md)
 
-**O5. Personal DERPYBase.** The installer: Derpy Home on their own computer, with Studio, the kernel's gate enforced in code (not just habits), their own files approved column by column, and exports read back. No account, no cloud, no admin rights.
+**O5. The Brain Carnival on their computer.** The installer (once called Personal DERPYBase): Derpy Home on their own computer, with Studio, the kernel's gate enforced in code (not just habits), their own files approved column by column, and exports read back. No account, no cloud, no admin rights.
 
 - *Good for:* Real files that should stay on their computer; a store that refuses or holds what doesn't fit instead of trusting an AI to remember; Excel, CSV, Parquet, SQLite or Postgres out.
 - *Asks them:* one yes to run the installer, because it writes outside your folder (its app folder, PATH, a desktop icon)
@@ -174,7 +174,7 @@ Show your person the options their agent and hardware allow, each with what it's
 - *How:* derpy agents
 - *More:* [`installer/agent-apps.csv`](installer/agent-apps.csv)
 
-**O9. Derpy in a box.** Their whole DERPYBase inside a Linux VM of its own (WSL on Windows, QEMU on Mac and Linux), with a local model inside when there's room. Home still opens in their own browser.
+**O9. Derpy in a box.** The Brain Carnival in a box: their whole DERPYBase inside a Linux VM of its own (WSL on Windows, QEMU on Mac and Linux), with a local model inside when there's room. Home still opens in their own browser.
 
 - *Good for:* Trying anything (Postgres, data tools, models) without touching their computer; a clean sandbox to throw away.
 - *Asks them:* a one-time setup: turning on WSL (Windows, as administrator, then a restart) or installing QEMU
@@ -195,7 +195,7 @@ Show your person the options their agent and hardware allow, each with what it's
 - *How:* https://github.com/Free-William/Derpybase/releases
 - *More:* [`modules/desktop/README.md`](modules/desktop/README.md)
 
-**O12. Derpy in their pocket.** A phone app (installable from a web page, no app store) for their Personal DERPYBase: what needs them, approvals with a PIN, team talk, notes and small files, and a Stop button for the little door. It talks to their computer through a postbox that only holds sealed envelopes, so the computer never opens a door to the internet.
+**O12. Derpy in their pocket.** A phone app (installable from a web page, no app store) for the Brain Carnival on their computer: what needs them, approvals with a PIN, team talk, notes and small files, and a Stop button for the little door. It talks to their computer through a postbox that only holds sealed envelopes, so the computer never opens a door to the internet.
 
 - *Good for:* Checking on their computer from anywhere: approving a column on the bus, saying something to their agents, stopping the door when they're away.
 - *Asks them:* pairing in person: their computer shows a QR code, their phone scans it, and they say yes at the computer when the two six-digit codes match
@@ -206,11 +206,11 @@ Show your person the options their agent and hardware allow, each with what it's
 
 |  | Memory | Local models | What to expect | Options that fit |
 |---|---|---|---|---|
-| H0 | under 8 GB | Savant only (no download); qwen3.5:0.8b if they want a real model | Studio's ask box works on rules plus Savant; fine for small questions. Skip Derpy in a box. | O1 Derpy in this chat, O2 Derpy in every chat, O4 Studio in the browser, O5 Personal DERPYBase, O6 A local model helper |
-| H1 | 8 to 16 GB | qwen3.5:4b, gemma3:4b or phi4-mini (2 to 3 GB each) | A small model answers simple questions and explains rules; a cloud AI still helps on hard plans. | O5 Personal DERPYBase, O6 A local model helper, O9 Derpy in a box |
-| H2 | 16 to 32 GB | qwen3.5:9b, gemma3:12b, phi4 or qwen3:14b (6 to 10 GB) | A mid-size model handles most ask-box plans; Derpy in a box brings a local model along. | O5 Personal DERPYBase, O6 A local model helper, O9 Derpy in a box |
-| H3 | 32 to 64 GB | gpt-oss:20b, qwen3:30b-a3b or gemma3:27b (13 to 20 GB) | Large open models; most routine work stays local and the cloud AI is a gap-filler. | O5 Personal DERPYBase, O6 A local model helper, O9 Derpy in a box, O10 Connect their computers |
-| H4 | 64 GB or more | llama3.3:70b or gpt-oss:120b (40 to 65 GB) | Room to run the biggest open models, and to be the computer that runs local models for the others. | O5 Personal DERPYBase, O6 A local model helper, O9 Derpy in a box, O10 Connect their computers |
+| H0 | under 8 GB | Savant only (no download); qwen3.5:0.8b if they want a real model | Studio's ask box works on rules plus Savant; fine for small questions. Skip Derpy in a box. | O1 Derpy in this chat, O2 Derpy in every chat, O4 Studio in the browser, O5 The Brain Carnival on their computer, O6 A local model helper |
+| H1 | 8 to 16 GB | qwen3.5:4b, gemma3:4b or phi4-mini (2 to 3 GB each) | A small model answers simple questions and explains rules; a cloud AI still helps on hard plans. | O5 The Brain Carnival on their computer, O6 A local model helper, O9 Derpy in a box |
+| H2 | 16 to 32 GB | qwen3.5:9b, gemma3:12b, phi4 or qwen3:14b (6 to 10 GB) | A mid-size model handles most ask-box plans; Derpy in a box brings a local model along. | O5 The Brain Carnival on their computer, O6 A local model helper, O9 Derpy in a box |
+| H3 | 32 to 64 GB | gpt-oss:20b, qwen3:30b-a3b or gemma3:27b (13 to 20 GB) | Large open models; most routine work stays local and the cloud AI is a gap-filler. | O5 The Brain Carnival on their computer, O6 A local model helper, O9 Derpy in a box, O10 Connect their computers |
+| H4 | 64 GB or more | llama3.3:70b or gpt-oss:120b (40 to 65 GB) | Room to run the biggest open models, and to be the computer that runs local models for the others. | O5 The Brain Carnival on their computer, O6 A local model helper, O9 Derpy in a box, O10 Connect their computers |
 
 ## 5. Do the one they pick
 

@@ -1,0 +1,15 @@
+file,old,new,why
+prepass.py,"        for rule in added_rules:\n            if rule[""tests_count""] == ""no"" and is_test:\n                continue","        for rule in added_rules:\n            pass",tests_count=no ignored on added-line rules
+prepass.py,"                if pat.search(text) and not (unless and unless.search(text)):","                if pat.search(text):",unless allowlist ignored
+prepass.py,"        for rule in byte_rules:\n            if rule[""tests_count""] == ""no"" and is_test:\n                continue\n            if rule[""skip_paths""] and path_matches(rel, rule[""skip_paths""]):\n                continue","        for rule in byte_rules:\n            pass",skip_paths ignored for byte rules
+prepass.py,"            if len(row) != expected_cols:","            if False:",ragged CSV rows not caught
+prepass.py,"        if len(set(header)) != len(header):","        if False:",duplicate CSV header columns not caught
+prepass.py,"                    if val in seen:","                    if False:",duplicate CSV primary keys not caught
+prepass.py,"            if issubclass(w.category, SyntaxWarning):","            if False:",SyntaxWarning ignored on touched Python files
+prepass.py,"            elif rc_mt == 1:\n                merge_clean = ""CONFLICT""","            elif False:\n                merge_clean = ""CONFLICT""",git merge-tree conflict not caught
+prepass.py,"    blocking_failures = [r for r in results if r[""blocks""] and r[""status""] == ""FAIL""]","    blocking_failures = []",blocking check failures ignored
+prepass.py,"    return 0 if report[""ok""] else 1","    return 0",CLI exits 0 even on blocking failure
+prepass.py,"        if head != expected_head:","        if False:",row table header mismatch ignored
+prepass.py,"            elif rid in seen_ids:","            elif False:",duplicate row ids not caught
+prepass.py,"    if dry_run:\n        verdict = ""DRY-RUN""","    if False:\n        verdict = ""DRY-RUN""",dry-run verdict mislabelled
+prepass.py,"    elif skipped_list:\n        verdict = ""PARTIAL-PASS (%d skipped, %d warn)"" % (len(skipped_list), len(warnings_list))","    elif False:\n        verdict = """"",skipped checks silently report READY

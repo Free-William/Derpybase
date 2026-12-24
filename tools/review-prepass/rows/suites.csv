@@ -1,0 +1,19 @@
+id,path_glob,test_cmd,cwd,mutant_dir,warn_strict,why
+S01,kernel/*,python -W error::SyntaxWarning -m unittest discover -s kernel -p test_*.py,.,,yes,Core kernel semantic layer CLI and BI roundtrip tests
+S02,modules/derpish/*,python -W error::SyntaxWarning modules/derpish/test_derpish.py,.,,yes,Core Derpish interpreter compiler and pack regression tests
+S03,modules/determinism/*,python -W error::SyntaxWarning -m unittest discover -s modules/determinism -p test_*.py,.,,yes,Determinism ledger checker and builder tests
+S04,modules/process-log/*,python -W error::SyntaxWarning -m unittest discover -s modules/process-log -p test_*.py,.,,yes,Process-log brief and gate tests
+S05,modules/data-io/*,python -W error::SyntaxWarning modules/data-io/test_data_io.py,.,modules/data-io,yes,Data I/O typed import export and mutation checks
+S06,modules/switchboard/*,python -W error::SyntaxWarning -m unittest discover -s modules/switchboard -p test_*.py,.,modules/switchboard,yes,Switchboard bus folding routing and mutation checks
+S07,modules/door/*,python -W error::SyntaxWarning modules/door/test_door.py,.,modules/door,yes,Little-door mail slot pass verification and mutation checks
+S08,modules/forks/*,python -W error::SyntaxWarning -m unittest discover -s modules/forks -p test_*.py,.,modules/forks,yes,Decision forks ledger and mutation checks
+S09,modules/pocket/*,python -W error::SyntaxWarning modules/pocket/test_pocket.py,.,modules/pocket,yes,Pocket sync protocol and mutation checks
+S10,installer/*,python -W error::SyntaxWarning -m unittest discover -s installer -p test_*.py,.,,yes,Installer mirror link and CLI tests
+S11,tools/dup-scan/*,python -W error::SyntaxWarning tools/dup-scan/test_check.py,.,tools/dup-scan,yes,Dup-scan ratchet tests and planted mutants
+S12,tools/core-line/*,python -W error::SyntaxWarning tools/core-line/test_check.py,.,,yes,Core-line boundary checker tests
+S13,tools/mutate/*,python -W error::SyntaxWarning tools/mutate/test_run.py,.,,yes,Shared mutation runner tests
+S14,tools/review-prepass/*,python -W error::SyntaxWarning tools/review-prepass/test_prepass.py,.,tools/review-prepass,yes,Review pre-pass tests and self-proving planted mutants
+S15,apps/rowapp/*,python -W error::SyntaxWarning apps/rowapp/test_rowapp.py,.,,yes,Row-app declarative engine and pack tests
+S16,modules/deadends/*,python -W error::SyntaxWarning modules/deadends/test_deadends.py,.,,yes,Deadends ledger signal and reopen tests
+S17,modules/pruned/*,python -W error::SyntaxWarning -m unittest discover -s modules/pruned -p test_*.py,.,,yes,Pruned forks ledger and packet tests
+S18,modules/bitflags/*,python -W error::SyntaxWarning modules/bitflags/test_bitflags.py,.,,yes,Bitflags codec and wide decode tests

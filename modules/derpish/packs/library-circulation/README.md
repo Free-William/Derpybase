@@ -8,3 +8,5 @@ Load the `library-circulation` pack in the `business/library circulation` scope.
 * **Core-word freeze note:** Built strictly with frozen core words (`field`, `keys of`, `is one of`, `is empty`, `read date`, `unsure as`, `either`, `group`, `each pile`). **scan day** and **scan due** compile to SQLite via `read date` (where SQLite holds invalid ISO calendar dates such as `"2024-02-30"` as `NULL` with a hold reason); per-loan Python holds for impossible calendar strings in `read date` await the post-freeze `day field` word (recorded on PR 993).
 
 Run the replay with `python3 modules/derpish/test_b35_derpish_packs_sql.py` from the repository root.
+
+Use `circulation.open_scans(path)` for plain CSV or JSONL. It declares loan, copy, kind, day and due as strings and keeps empty text. Check the returned holds before reporting. The report checks every loan key before grouping. A missing, blank or nontext key holds the report because the affected loan cannot be identified. Distinct spellings such as `1` and `1.0` stay separate.

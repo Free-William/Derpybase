@@ -741,10 +741,21 @@ def your_way(intent, x):
     return Held("your way: %s" % intent, "cannot judge")
 
 
+def field_spelling(names, name):
+    if name not in names and isinstance(name, str):
+        for actual in names:
+            if isinstance(actual, str) and actual.casefold() == name.casefold():
+                return Held("field %r is spelled %r in the source" % (name, actual), "cannot judge")
+    return None
+
+
 def _field(x, name):
     if isinstance(x, Held):  # B35 parcel: a held row passes through with its own reason and kind, as other words do
         return x
     if name not in x:
+        mismatch = field_spelling(x, name)
+        if mismatch is not None:
+            return mismatch
         raise KeyError("no %r in this row" % name)
     return x[name]
 
@@ -782,6 +793,14 @@ def same_value(a, b):
     return True if problem is None else problem
 
 
+def ending_of(t):
+    if isinstance(t, Held):
+        return t
+    if any(ord(c) < 32 or ord(c) == 127 for c in t):
+        return Held("control character in file name")
+    return t.rsplit(".", 1)[1].lower() if "." in t else ""
+
+
 def one_of_values(value, choices):
     """An exact match settles membership. Otherwise retain an ambiguous match."""
     if isinstance(value, Held):
@@ -808,6 +827,10 @@ def whole_field(x, name):
     before any sum can quietly use it."""
     if isinstance(x, Held):
         return x
+    if isinstance(x, dict) and name not in x:
+        mismatch = field_spelling(x, name)
+        if mismatch is not None:
+            return mismatch
     if not isinstance(x, dict) or name not in x or x[name] is None:
         return Held("%s is blank" % name, "missing")
     v = x[name]
@@ -1005,7 +1028,7 @@ OPS = {
     "add_up_each": lambda r, g, p: {k: sum(r.one(p, x) for x in v) for k, v in g.items()},
     "divide_each": lambda r, a, b: {k: divided_by(v, b[k]) if k in b else Held("no %s to divide by" % k)
                                     for k, v in a.items()},
-    "ending_of": lambda r, t: t.rsplit(".", 1)[1].lower() if "." in t else "",
+    "ending_of": lambda r, t: ending_of(t),
     "rows_of_file": lambda r, d, n: list(csv.DictReader(open(os.path.join(d, n), newline="", encoding="utf-8"))),
     "is_before": _held2(lambda a, b: a < b, "is before"),
     "share_out": lambda r, a, g: share_out(a, g),

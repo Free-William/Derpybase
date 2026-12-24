@@ -157,6 +157,84 @@ class Licences(unittest.TestCase):
 # ------------------------------------------------------------------------------------------------ readers
 
 class Readers(Base):
+    def test_exponent_ascii_digits_with_unicode_spacing(self):
+        for kind in ("decimal", "double"):
+            for token in (" 1e2 ", "\u00a01e2\u00a0", "\u202f1e2\u202f"):
+                self.assertEqual(ioc.kernel_value(token, kind), "100")
+            for token in ("１e2", "１e２", "1e２", "1.２e3"):
+                self.assertEqual(ioc.kernel_value(token, kind), token)
+        # End-to-end SQLite declared DECIMAL column with Unicode spacing vs non-ASCII digits
+        db_path = os.path.join(self.tmp, "exp_space.db")
+        con = sqlite3.connect(db_path)
+        try:
+            con.execute("CREATE TABLE amounts (v DECIMAL)")
+            con.executemany("INSERT INTO amounts VALUES (?)",
+                            [(s,) for s in ("\u00a01e2\u00a0", "\u202f1e2\u202f", "１e2", "1e２")])
+            con.commit()
+        finally:
+            con.close()
+        _, (stream,), holds = readers.open_typed("sqlite:///" + db_path)
+        self.assertEqual([r["v"] for r in stream.rows[:2]], [decimal.Decimal("100"), decimal.Decimal("100")])
+        self.assertEqual([r["v"] for r in stream.rows[2:]], ["１e2", "1e２"])
+        self.assertEqual(len(holds), 2)
+        self.assertTrue(all("not a plain decimal" in h["reason"] for h in holds))
+
+    def test_unicode_digit_codes(self):
+        cases = [
+            ("-００１", "-１"),
+            ("٠٠١", "١"),
+            ("1.２", "1.2"),
+            ("２０２６-01-15", "2026-01-16"),
+            ("２０２６-01-15T12:00:00Z", "2026-01-16T12:00:00Z"),
+        ]
+        for pair in cases:
+            with self.subTest(pair=pair):
+                path = os.path.join(self.tmp, "digit_codes.csv")
+                with open(path, "w", encoding="utf-8", newline="") as f:
+                    csv.writer(f).writerows([("code",), (pair[0],), (pair[1],)])
+                _, (stream,), holds = readers.open_typed(path)
+                self.assertEqual(holds, [])
+                self.assertEqual(stream.columns[0]["type"], "string")
+                self.assertEqual([r["code"] for r in stream.rows], list(pair))
+                # Round-trip through write_csv (with CSVW sidecar and plain CSV)
+                out_dir = os.path.join(self.tmp, "rt")
+                os.makedirs(out_dir, exist_ok=True)
+                table = send_out.Table("out", [("code", "string")], [{"code": v} for v in pair])
+                out_csv, meta = send_out.write_csv([table], out_dir)
+                _, (s_meta,), h_meta = readers.open_typed(out_csv)
+                self.assertEqual(h_meta, [])
+                self.assertEqual(s_meta.columns[0]["type"], "string")
+                self.assertEqual([r["code"] for r in s_meta.rows], list(pair))
+                os.remove(meta)
+                _, (s_plain,), h_plain = readers.open_typed(out_csv)
+                self.assertEqual(h_plain, [])
+                self.assertEqual(s_plain.columns[0]["type"], "string")
+                self.assertEqual([r["code"] for r in s_plain.rows], list(pair))
+        # Explicit typed columns still keep non-ASCII digits intact (no silent normalization)
+        self.assertEqual(ioc.kernel_value("１e2", "decimal"), "１e2")
+        self.assertEqual(ioc.kernel_value("２０２６-01-15T12:00:00Z", "date"), "２０２６-01-15T12:00:00Z")
+
+    def test_signed_padded_codes(self):
+        for left, right in [("-001", "-1"), ("-00.50", "-0.50"), ("001", "1")]:
+            self.assertEqual(ioc.infer_type([left, right]), "string")
+        self.assertEqual(ioc.infer_type(["-0.50", "-1.50"]), "decimal")
+        self.assertEqual(ioc.infer_type(["-12", "0"]), "int64")
+        self.assertEqual(ioc.infer_type(["0.50", "1.50"]), "decimal")
+        # End-to-end open_typed check on CSV: signed padded codes keep distinct raw spellings with zero holds
+        for a, b, want in [
+            ("001", "1", "string"), ("-001", "-1", "string"), ("-00.50", "-0.50", "string"),
+            ("-0.50", "-1.50", "decimal"), ("-12", "0", "int64"), ("0.50", "1.50", "decimal"),
+        ]:
+            path = os.path.join(self.tmp, "signed_pad.csv")
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                csv.writer(f).writerows([("code",), (a,), (b,)])
+            _, (s,), holds = readers.open_typed(path)
+            self.assertEqual(s.columns[0]["type"], want)
+            vals = [r["code"] for r in s.rows]
+            self.assertEqual([str(v) for v in vals], [a, b])
+            self.assertEqual(len(set(vals)), 2)
+            self.assertEqual(holds, [])
+
     def test_airbyte_catalog_consistency(self):
         path = os.path.join(self.tmp, "orders.jsonl")
         side = os.path.join(self.tmp, "catalog.json")

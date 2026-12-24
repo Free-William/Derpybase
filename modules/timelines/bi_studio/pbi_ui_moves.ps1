@@ -91,9 +91,36 @@ function Get-Bar { Get-Items $areaBox $LI | Where-Object { $_.Current.Name -eq "
 function Get-Slicer($box, $name) { Get-Items $box $CB | Where-Object { $_.Current.Name -eq $name } | Select-Object -First 1 }
 # a card's element is replaced when it redraws: its runtime id tells a redraw from an unchanged value
 function Get-AsofSig { (Get-Items $asofBox ([System.Windows.Automation.ControlType]::DataItem) | ForEach-Object { $_.Current.Name }) -join '|' }
+function Get-Median($vals) {
+  $s = @($vals | Sort-Object)
+  if ($s.Count -eq 0) { return $null }
+  $mid = [int][Math]::Floor($s.Count / 2)
+  if ($s.Count % 2 -eq 1) { return [double]$s[$mid] }
+  return [Math]::Round(([double]$s[$mid - 1] + [double]$s[$mid]) / 2.0, 2)
+}
+function Test-AsofMatches($frame) {
+  $cells = @(Get-Items $asofBox ([System.Windows.Automation.ControlType]::DataItem) | ForEach-Object { $_.Current.Name })
+  if ($cells.Count -lt $frame.counts.Count) { return $false }
+  $joined = $cells -join '|'
+  foreach ($row in $frame.counts) {
+    $cnt = [string]$row[$row.Count - 1]
+    if ($joined -notmatch "(^|\|)$([regex]::Escape($cnt))(\||$)") { return $false }
+  }
+  $true
+}
+function Get-TilesSig {
+  $a = @(Get-Items $areaBox $LI | ForEach-Object { $_.Current.Name }) -join ','
+  $t = @(Get-Items $topBox $LI | ForEach-Object { $_.Current.Name }) -join ','
+  "$a||$t"
+}
+function Test-TilesSettled($kpiCheck, $prevSig) {
+  if (-not (& $kpiCheck)) { return $false }
+  $cur = Get-TilesSig
+  $cur.Length -gt 2 -and ($cur -ne $prevSig -or (Get-Items $areaBox $LI).Count -gt 0)
+}
 function Get-CardId($box) { $c = $box.FindFirst($TS::Descendants, (New-Cond $A::ClassNameProperty 'card')); if ($c) { ($c.GetRuntimeId() -join '.') } }
-# days with a value drawn (a cross-filter from Trend leaves the other days' bars blank)
-function Get-DayCount { @(Get-Items $daysBox $LI | Where-Object { $_.Current.Name -match '^-?\d' -and $_.Current.Name -ne '0' }).Count }
+# days with a value drawn (days visual binds [paid], so non-selected month days are BLANK and 0-cent days stay visible)
+function Get-DayCount { @(Get-Items $daysBox $LI | Where-Object { $_.Current.Name -match '^-?\d' }).Count }
 # a point of the Trend line, as an element-like object with a BoundingRectangle for Send-Mouse
 function Get-TrendPoint([int]$i, [double]$v) {
   $plot = $trendBox.FindFirst($TS::Descendants, (New-Cond $A::NameProperty 'Plot area')).Current.BoundingRectangle
@@ -114,56 +141,76 @@ foreach ($m in $Moves.Split(',')) {
   for ($r = 0; $r -lt $Reps; $r++) {
     switch ($m) {
       'I2' { $it = Get-Items $topBox $LI | Where-Object { $_.Current.Name -eq "$want" } | Select-Object -First 1
-             $ms = Invoke-Move { Send-Mouse $it } { (Get-Kpi) -eq $want }; $v = Get-Kpi
-             $c = Invoke-Move { Send-Mouse (Get-Items $topBox $LI | Where-Object { $_.Current.Name -eq "$want" } | Select-Object -First 1) } { (Get-Kpi) -eq $total }
-             $runs += [ordered]@{ ms = $ms; kpi = $v; agree = ($v -eq $want); clear_ms = $c } }
-      'I3' { $ms = Invoke-Move { Send-Mouse (Get-Bar) } { (Get-Kpi) -eq $want }; $v = Get-Kpi
-             $c = Invoke-Move { Send-Mouse (Get-Bar) } { (Get-Kpi) -eq $total }
-             $runs += [ordered]@{ ms = $ms; kpi = $v; agree = ($v -eq $want); clear_ms = $c } }
+             $sig0 = Get-TilesSig
+             $ms = Invoke-Move { Send-Mouse $it } { Test-TilesSettled { (Get-Kpi) -eq $want } $sig0 }; $v = Get-Kpi
+             $sig1 = Get-TilesSig
+             $c = Invoke-Move { Send-Mouse (Get-Items $topBox $LI | Where-Object { $_.Current.Name -eq "$want" } | Select-Object -First 1) } { Test-TilesSettled { (Get-Kpi) -eq $total } $sig1 }
+             $runs += [ordered]@{ ms = $ms; kpi = $v; agree = ($ms -ne $null -and $v -eq $want); clear_ms = $c } }
+      'I3' { $sig0 = Get-TilesSig
+             $ms = Invoke-Move { Send-Mouse (Get-Bar) } { Test-TilesSettled { (Get-Kpi) -eq $total } $sig0 }; $v = Get-Kpi
+             $sig1 = Get-TilesSig
+             $c = Invoke-Move { Send-Mouse (Get-Bar) } { Test-TilesSettled { (Get-Kpi) -eq $total } $sig1 }
+             $runs += [ordered]@{ ms = $ms; kpi = $v; agree = ($ms -ne $null -and $v -eq $total); clear_ms = $c } }
       'I4' { $i4 = Get-Answer 'I4'; $n = @($i4.days).Count
              $months = @($ans1.trend | ForEach-Object { [int]$_[0] }); $mi = [Array]::IndexOf($months, [int]$i4.period)
              $pt = Get-TrendPoint $mi ([double]$ans1.trend[$mi][1])
              $all = Get-DayCount
              $ms = Invoke-Move { Send-Mouse $pt } { (Get-DayCount) -eq $n }; $got = Get-DayCount
-             $sum = (Get-Items $daysBox $LI | ForEach-Object { [int64]$_.Current.Name } | Measure-Object -Sum).Sum
+             $vals = @(Get-Items $daysBox $LI | Where-Object { $_.Current.Name -match '^-?\d' } | ForEach-Object { [int64]$_.Current.Name })
+             $wantVals = @($i4.days | ForEach-Object { [int64]$_[1] })
+             $sum = ($vals | Measure-Object -Sum).Sum
+             $wantSum = ($wantVals | Measure-Object -Sum).Sum
              $c = Invoke-Move { Send-Mouse $pt } { (Get-DayCount) -eq $all }
-             $runs += [ordered]@{ ms = $ms; days = $got; days_sum = $sum; agree = ($got -eq $n -and $sum -eq ($i4.days | ForEach-Object { [int64]$_[1] } | Measure-Object -Sum).Sum); clear_ms = $c } }
+             $valsMatch = ($vals.Count -eq $wantVals.Count) -and (($vals -join ',') -eq ($wantVals -join ','))
+             $runs += [ordered]@{ ms = $ms; days = $got; days_sum = $sum; agree = ($ms -ne $null -and $c -ne $null -and $got -eq $n -and $sum -eq $wantSum -and $valsMatch); back_ms = $c; clear_ms = $c } }
       'I5' { $k = [double](Get-Answer 'I5').kpi[0]
-             $ms = Invoke-Move { Send-Mouse (Get-Slicer $metricBox 'swap') } { $v = Get-Kpi; $v -and [Math]::Abs($v - $k) -lt 0.5 }; $v = Get-Kpi
-             $c = Invoke-Move { Send-Mouse (Get-Slicer $metricBox 'swap') } { (Get-Kpi) -eq $total }
-             $runs += [ordered]@{ ms = $ms; kpi = $v; agree = ($v -ne $null -and [Math]::Abs($v - $k) -lt 0.5); clear_ms = $c } }
+             $sig0 = Get-TilesSig
+             $ms = Invoke-Move { Send-Mouse (Get-Slicer $metricBox 'swap') } { Test-TilesSettled { $v = Get-Kpi; $v -ne $null -and [Math]::Abs($v - $k) -le 1e-6 } $sig0 }; $v = Get-Kpi
+             $sig1 = Get-TilesSig
+             $c = Invoke-Move { Send-Mouse (Get-Slicer $metricBox 'swap') } { Test-TilesSettled { (Get-Kpi) -eq $total } $sig1 }
+             $runs += [ordered]@{ ms = $ms; kpi = $v; agree = ($ms -ne $null -and $v -ne $null -and [Math]::Abs($v - $k) -le 1e-6); clear_ms = $c } }
       'I6' { $bar = Get-Bar; $label = 'value' + ('{0:N2}' -f $want)
              $ms = Invoke-Move { Send-Mouse $bar -Hover; Send-Mouse $bar -Hover -dx 2 } {
                      @($w.FindAll($TS::Descendants, (New-Cond $A::ClassNameProperty 'tooltip-row')) | Where-Object { $_.Current.Name -eq $label }).Count -gt 0 }
              $rows = @($w.FindAll($TS::Descendants, (New-Cond $A::ClassNameProperty 'tooltip-row')) | ForEach-Object { $_.Current.Name })
              $tipPoints = @($w.FindAll($TS::Descendants, (New-Cond $A::ClassNameProperty 'tooltip-overlay')) | ForEach-Object { Get-Items $_ $LI }).Count
              Send-Mouse $kpiCard -Hover; Start-Sleep 1
-             $runs += [ordered]@{ ms = $ms; rows = ($rows -join ' | '); tip_page_points = $tipPoints; agree = ($rows -contains $label) } }      'I7' { $frames = Get-Answer 'I7'; $steps = @(); $ok = $true
-             for ($d = $frames.Count - 2; $d -ge 0; $d--) {
+             $runs += [ordered]@{ ms = $ms; rows = ($rows -join ' | '); tip_page_points = $tipPoints; agree = ($ms -ne $null -and $rows -contains $label) } }
+      'I7' { $frames = Get-Answer 'I7'; $steps = @(); $ok = $true
+             # Step through all 5 distinct as-of days (indices 3,2,1,0, then back to 4 = $frames.Count - 1)
+             # so every single frame transitions from a different day and is timed.
+             $order = @()
+             for ($d = $frames.Count - 2; $d -ge 0; $d--) { $order += $d }
+             $order += ($frames.Count - 1)
+             foreach ($d in $order) {
                $f = $frames[$d]
-               # done when Held shows the day's count and Held or the AsOf cells in view have changed;
-             # when neither changes (the same counts as the day before) there is nothing to time
-             $h0 = Get-Held; $sig0 = Get-AsofSig
-             $ms = Invoke-Move { Send-Mouse (Get-Slicer $dayBox "$($f.day)") } { (Get-Held) -eq [int64]$f.held -and ((Get-Held) -ne $h0 -or (Get-AsofSig) -ne $sig0) } 10000
+               $sig0 = Get-AsofSig
+               $ms = Invoke-Move { Send-Mouse (Get-Slicer $dayBox "$($f.day)") } {
+                 (Get-Held) -eq [int64]$f.held -and (Get-AsofSig) -ne $sig0 -and (Test-AsofMatches $f)
+               } 10000
                $h = Get-Held; Start-Sleep -Milliseconds 300
+               $asofOk = Test-AsofMatches $f
                $rows = @(Get-Items $asofBox ([System.Windows.Automation.ControlType]::DataItem)).Count
-               $steps += [ordered]@{ day = $f.day; ms = $ms; held = $h; asof_cells = $rows }
-               if ($h -ne [int64]$f.held) { $ok = $false } }
-             [void](Invoke-Move { Send-Mouse (Get-Slicer $dayBox "$($frames[0].day)") } { (Get-Held) -eq [int64]$frames[-1].held })   # back to no pick (the last day)
-             $mss = @($steps | ForEach-Object { $_.ms } | Where-Object { $_ -ne $null } | Sort-Object)
-             $runs += [ordered]@{ ms = $(if ($mss.Count) { $mss[[int][Math]::Floor($mss.Count / 2)] }); steps = $steps; agree = $ok } }
+               $steps += [ordered]@{ day = $f.day; ms = $ms; held = $h; asof_cells = $rows; asof_ok = $asofOk }
+               if ($ms -eq $null -or $h -ne [int64]$f.held -or -not $asofOk) { $ok = $false } }
+             $allTimed = (@($steps | Where-Object { $_.ms -eq $null }).Count -eq 0)
+             $mss = @($steps | ForEach-Object { $_.ms })
+             $runs += [ordered]@{ ms = $(if ($allTimed) { Get-Median $mss } else { $null }); steps = $steps; agree = ($ok -and $allTimed) } }
       'I8' { $a8 = [int64](Get-Answer 'I8').tiles.kpi[0]
              $refresh = $w.FindAll($TS::Descendants, (New-Cond $A::NameProperty 'Refresh')) | Where-Object { $_.Current.ClassName -match 'splitPrimaryButton' } | Select-Object -First 1
              Copy-Item $Late $Current -Force          # the late file lands (untimed)
-             $ms = Invoke-Move { Send-Mouse $refresh } { (Get-Kpi) -eq $a8 } 7200000; $v = Get-Kpi
+             $sig0 = Get-TilesSig
+             $ms = Invoke-Move { Send-Mouse $refresh } { Test-TilesSettled { (Get-Kpi) -eq $a8 } $sig0 } 7200000; $v = Get-Kpi
              Copy-Item $Empty $Current -Force         # back to the opening state (untimed)
-             $c = Invoke-Move { Send-Mouse $refresh } { (Get-Kpi) -eq $total } 7200000
-             $runs += [ordered]@{ ms = $ms; kpi = $v; agree = ($v -eq $a8); back_ms = $c } }
+             $sig1 = Get-TilesSig
+             $c = Invoke-Move { Send-Mouse $refresh } { Test-TilesSettled { (Get-Kpi) -eq $total } $sig1 } 7200000
+             $runs += [ordered]@{ ms = $ms; kpi = $v; agree = ($ms -ne $null -and $v -eq $a8); back_ms = $c } }
     }
     Write-Host "$m run $r $($runs[-1] | ConvertTo-Json -Compress -Depth 4)"
   }
   $ok = @($runs | Where-Object { $_.ms -ne $null } | ForEach-Object { $_.ms } | Sort-Object)
-  $results[$m] = [ordered]@{ median_ms = $(if ($ok.Count) { $ok[[int][Math]::Floor($ok.Count / 2)] }); best_ms = $(if ($ok.Count) { $ok[0] })
-                             agree = (@($runs | Where-Object { -not $_.agree }).Count -eq 0); runs = $runs }
+  $allComplete = ($runs.Count -eq $Reps -and $ok.Count -eq $Reps)
+  $results[$m] = [ordered]@{ median_ms = $(if ($allComplete) { Get-Median $ok }); best_ms = $(if ($allComplete) { $ok[0] })
+                             agree = ($allComplete -and @($runs | Where-Object { -not $_.agree }).Count -eq 0); runs = $runs }
 }
 [ordered]@{ pid = $ProcId; opening = $opening; moves = $results } | ConvertTo-Json -Depth 8 | Set-Content -Encoding ascii $Out

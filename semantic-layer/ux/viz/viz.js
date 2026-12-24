@@ -1015,8 +1015,8 @@
     });
     return {svg: g, h: Tp + ch * rows.length + (mini ? 0 : 10)};
   }
-  function heatRed(p) { const a = [255, 245, 240], b = [165, 15, 21], t = Math.pow(p, .55); return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`; }
-  function heatBlue(p) { const a = [244, 248, 255], b = [8, 69, 148], t = Math.pow(p, .55); return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`; }
+  function heatRed(p) { if (DV._ramps && DV._ramps.heat_red) return DV._ramps.heat_red(p); const a = [255, 245, 240], b = [165, 15, 21], t = Math.pow(p, .55); return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`; }
+  function heatBlue(p) { if (DV._ramps && DV._ramps.heat_blue) return DV._ramps.heat_blue(p); const a = [244, 248, 255], b = [8, 69, 148], t = Math.pow(p, .55); return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`; }
 
   // ------------------------------------------------------------------ KPI cards: compare complete periods by default
   function kpiCards(F, R, ctx) {
@@ -1205,7 +1205,7 @@
 
   // ------------------------------------------------------------------ crosstab (pivot table / matrix), an HTML grid
   // Stepped rows: a group row carries its subtotal and its children follow, indented, so a sort can move whole groups.
-  function seqP(p) { const a = [244, 242, 253], b = [43, 31, 143], t = Math.pow(Math.max(0, Math.min(1, p)), .65); return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`; }
+  function seqP(p) { if (DV._ramps && DV._ramps.seq_violet) return DV._ramps.seq_violet(p); const a = [244, 242, 253], b = [43, 31, 143], t = Math.pow(Math.max(0, Math.min(1, p)), .65); return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`; }
   DV.seq = seqP;
   const BADGE_IN = '<svg class="dv-xb" viewBox="-6 -6 12 12" width="11" height="11" aria-hidden="true"><circle r="5.2" fill="#8a5a00"/><rect x="-2.3" y="-2.6" width="1.6" height="5.2" fill="#fff"/><rect x=".7" y="-2.6" width="1.6" height="5.2" fill="#fff"/></svg>';
   function crosstabHTML(F, R, ctx) {
@@ -1842,7 +1842,12 @@
     }
   };
   // the engine's own helpers, for marks defined by rows (viz/geometry/rowmarks.js); not a public API
-  DV._h = {fld, nameOf, fmtOf, axOf, isTime, mature, additive, multiIn, negIn, stateLine, markAttrs, T, clip, badge, defs, lin, niceTicks, r1, heatRed, heatBlue, seqP};
+  DV._h = {fld, nameOf, fmtOf, axOf, isTime, mature, additive, multiIn, negIn, stateLine, markAttrs, T, clip, badge, defs, lin, niceTicks, r1, heatRed, heatBlue, seqP,
+    codeRamps: {
+      heat_red: p => { const a = [255, 245, 240], b = [165, 15, 21], t = Math.pow(p, .55); return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`; },
+      heat_blue: p => { const a = [244, 248, 255], b = [8, 69, 148], t = Math.pow(p, .55); return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`; },
+      seq_violet: p => { const a = [244, 242, 253], b = [43, 31, 143], t = Math.pow(Math.max(0, Math.min(1, p)), .65); return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`; },
+    }};
   const CATS = ['#4b3fd1', '#56B4E9', '#E69F00', '#009E73', '#CC79A7', '#0072B2', '#D55E00', '#8f8f9c'];
   DV.CATS = CATS;
   function calcNote(F, R) { return R.y.map(m => fld(F, m).derived ? `${nameOf(F, m)} is computed in your browser from the governed cells (K5 moves it into the kernel).` : '').filter(Boolean)[0] || ''; }

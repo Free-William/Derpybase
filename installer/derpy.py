@@ -28,6 +28,7 @@
   derpy share                what the LAN view opens right now, in plain words
   derpy view BOX             on the front PC: open BOX's Home through its LAN view
   derpy connected            which computers are linked, and the digest to compare between them
+  derpy seal JOB FILE... --from PARTICIPANT [--reveal]   seal a blind submission or unlock the round
   derpy disconnect           stop keeping this computer in step (the link and its history stay)
   derpy agents [APP]         which agent app to use (codex, antigravity, claude, chatgpt): folder and safe mode
   derpy agents --setup       write AGENTS.md (and CLAUDE.md, GEMINI.md) into your workspace for any agent you open there,
@@ -2501,6 +2502,14 @@ def main(argv=None):
         return push_cli(argv)
     if cmd == "publish":
         return publish_cli(argv)
+    if cmd == "seal":
+        sys.path.insert(0, str(HERE))
+        import mirror
+        try:
+            print(mirror.seal(WORK, argv))
+        except (ValueError, OSError, csv.Error) as exc:
+            raise SystemExit(str(exc))
+        return 0
     if cmd == "mirror":
         return mirror_cli(argv)
     if cmd == "stop":

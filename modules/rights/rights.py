@@ -70,6 +70,26 @@ def install(conn, at, owner="owner"):
         k.approve(conn, ent, owner, "bootstrap:" + ent, at)
 
 
+def believed_in_order(conn, known_at, on=None):
+    """k.believed, in the order the rows were recorded (learned_at, then statement id), so folding them lets the later
+    decision win: a dated "active" and a later undated "closed" are both valid on a day, even in one minute (ACCT-01)."""
+    rows = k.believed(conn, known_at, valid_on=on)
+    order = {}
+    for sid, e, a, v, vf, learned in conn.execute("SELECT stmt_id, entity, attr, value, valid_from, learned_at FROM store"):
+        order[(e, a, v, vf, learned)] = max(sid, order.get((e, a, v, vf, learned), 0))
+    return sorted(rows, key=lambda r: (r[7], order.get((r[0], r[1], r[2], r[5], r[7]), 0)))
+
+
+def proposers_since_decision(conn, entity):
+    """Everyone who proposed a row of the entity after its last decision, superseded proposals too: re-proposing the
+    same value under another name doesn't wash out who started it (ACCT-08). Counted by statement id, so a decision
+    in the same minute as the proposal still ends that proposal's round."""
+    last = conn.execute("SELECT MAX(stmt_id) FROM store WHERE entity=? AND approval IN ('approved', 'rejected')",
+                        (entity,)).fetchone()[0] or 0
+    return {r[0] for r in conn.execute("SELECT DISTINCT source FROM store WHERE entity=? AND approval='proposed' AND stmt_id > ?",
+                                       (entity, last))}
+
+
 def propose(conn, batch, rows, at, by):
     """Rights rows from a person or agent: admitted through the gate, all proposed. `by` is recorded as the source."""
     return _stage_admit(conn, batch, rows, at, by, STRICT)
@@ -86,10 +106,7 @@ def approve(conn, entity, by, decision_id, at):
         raise k.Refusal(["%s isn't a rights entity; set_rights can't approve it" % entity])
     snap = Rights(conn, known_at=at, on=at[:10])
     # everyone who proposed since the last decision, superseded proposals too (break-it ACCT-08)
-    last = conn.execute("SELECT MAX(learned_at) FROM store WHERE entity=? AND approval IN ('approved', 'rejected')",
-                        (entity,)).fetchone()[0] or ""
-    proposers = {r[0] for r in conn.execute("SELECT DISTINCT source FROM store WHERE entity=? AND approval='proposed' "
-                                            "AND learned_at >= ?", (entity, last))}
+    proposers = proposers_since_decision(conn, entity)
     problems = []
     if snap.setting("four_eyes") == "yes" and by in proposers:
         problems.append("%s proposed %s and can't also approve it (four eyes)" % (by, entity))
@@ -114,7 +131,7 @@ class Rights:
         approved, proposed = {}, {}
         # latest recorded wins: a dated row and a later undated one are both valid on a day, and the later decision
         # must count (break-it ACCT-01), so fold rows in the order they were learned
-        for (e, a, v, appr, _o, vf, vt, _l) in sorted(k.believed(conn, known_at, valid_on=on), key=lambda r: r[7]):
+        for (e, a, v, appr, _o, vf, vt, _l) in believed_in_order(conn, known_at, on):
             if appr == "rejected":
                 continue
             key = a[7:] if a.startswith("rights.") else a

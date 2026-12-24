@@ -23,5 +23,7 @@ steps.py,"if not ok:\n            state.update(status=""failed"", failed_at=s[""
 accounts.py,"ents = {e for e, a, v, *_ in rows if (a, v) in keys}","ents = {e for e, a, v, *_ in rows if (a, v) in keys or v == ctx.get(""subject_principal"")}",staff rows count as the person's again
 accounts.py,"return rt.Rights(conn, known_at=at, on=on or _iso_date(at))","return rt.Rights(conn, known_at=at, on=on)",expired grants count
 accounts.py,"if not _rights_on(ctx[""conn""], ctx[""at""]).can(by, ""correct_data"", ""requests"")[""allowed""]:",if False:,anyone decides a correction
-accounts.py,"for (e, a, v, appr, _o, _vf, _vt, _l) in sorted(k.believed(conn, known_at, valid_on=on), key=lambda r: r[7]):","for (e, a, v, appr, _o, _vf, _vt, _l) in k.believed(conn, known_at, valid_on=on):",an earlier dated status beats a later close
+accounts.py,"for (e, a, v, appr, _o, _vf, _vt, _l) in rt.believed_in_order(conn, known_at, on):","for (e, a, v, appr, _o, _vf, _vt, _l) in k.believed(conn, known_at, valid_on=on):",an earlier dated status beats a later close
 accounts.py,"if accts.accounts().get(subject, {}).get(""acct.status"") != ""closed"":",if False:,a forgotten account stays open
+steps.py,"checked, why = fn(state[""ctx""])","checked, why = True, ""skipped""",a handed-over step skips its check
+accounts.py,"if by in (ctx[""req""].get(""req.asked_by""), ctx.get(""subject_principal"")):",if False:,the subject does their own handed-over step

@@ -62,6 +62,8 @@ def install(conn, at):
                  {"entity": e, "attr": "owner", "value": "accounts module"}]
         if t["allowed"]:
             rows.append({"entity": e, "attr": "allowed", "value": t["allowed"]})
+        if t.get("blank_meaning"):
+            rows.append({"entity": e, "attr": "blank_meaning", "value": t["blank_meaning"]})
     rt._stage_admit(conn, "accounts-dictionary", rows, at, "accounts module", rt.SCHEMA_POLICY)
 
 
@@ -98,12 +100,7 @@ def approve(conn, entity, by, decision_id, at):
 
 
 def _proposers(conn, entity):
-    """Everyone who proposed any row of the entity since its last decision, superseded proposals too: re-proposing
-    the same value under another name doesn't wash out who started it (break-it ACCT-08)."""
-    last = conn.execute("SELECT MAX(learned_at) FROM store WHERE entity=? AND approval IN ('approved', 'rejected')",
-                        (entity,)).fetchone()[0] or ""
-    return {r[0] for r in conn.execute("SELECT DISTINCT source FROM store WHERE entity=? AND approval='proposed' AND learned_at >= ?",
-                                       (entity, last))}
+    return rt.proposers_since_decision(conn, entity)
 
 
 PRINCIPAL_KINDS = ("user:", "agent:", "service:")
@@ -161,7 +158,7 @@ class Accounts:
         self.conn, self.known_at, self.on = conn, known_at, on
         self.approved, self.proposed = {}, {}
         # latest recorded wins (break-it ACCT-01: a later undated "closed" must beat an earlier dated "active")
-        for (e, a, v, appr, _o, _vf, _vt, _l) in sorted(k.believed(conn, known_at, valid_on=on), key=lambda r: r[7]):
+        for (e, a, v, appr, _o, _vf, _vt, _l) in rt.believed_in_order(conn, known_at, on):
             if not e.startswith(PREFIXES) or appr == "rejected":
                 continue
             (self.approved if appr == "approved" else self.proposed).setdefault(e, {})[a] = v
@@ -377,20 +374,21 @@ def ask(conn, req_id, subject_acct, kind, asked_by, at, target=None, value=None,
     return req_id
 
 
-def _closed_requests(conn):
-    """Requests whose run ended: a failed step, or the last step of its kind passed."""
-    last = {}
-    for r in read_csv("steps.csv"):
-        if int(r["order"]) >= int(last.get(r["task_kind"], ("0", ""))[0]):
-            last[r["task_kind"]] = (r["order"], r["step"])
-    kinds = {e: d.get("req.kind") for e, d in Accounts(conn).requests().items()}
-    out = set()
-    for run, result in conn.execute("SELECT run_id, result FROM receipts WHERE run_id GLOB 'request:*'"):
-        parts = run.split(":")   # request:req:<id>:<step>
-        req, step = ":".join(parts[1:-1]), parts[-1]
-        if result == "fail" or (req in kinds and last.get(kinds[req], ("", ""))[1] == step and result == "pass"):
-            out.add(req)
-    return out
+def _closed_requests(conn, at):
+    """Requests whose run had ended by `at`: each end is a decision row with its time, so replaying an older report
+    shows what was open then (break-it DSAR-05)."""
+    at = k._read_time(conn, at)
+    return {subj for subj, in conn.execute("SELECT subject FROM decisions WHERE choice='closed' AND decided_at <= ?", (at,))}
+
+
+def _record_end(conn, state, at):
+    if state.get("status") in ("done", "failed"):
+        req = state["ctx"]["req_id"]
+        if not conn.execute("SELECT 1 FROM decisions WHERE decision_id=?", ("closed:" + req,)).fetchone():
+            k.decide(conn, "closed:" + req, req, "closed", "request %s at %s" % (state["status"], state.get("failed_at") or "the end"),
+                     state["ctx"]["handler"], at)
+            conn.commit()
+    return state
 
 
 def due(conn, at, on):
@@ -398,7 +396,7 @@ def due(conn, at, on):
     days = {r["kind"]: int(r["deadline_days"]) for r in read_csv("request-kinds.csv")}
     import datetime as dt
     out = []
-    closed = _closed_requests(conn)
+    closed = _closed_requests(conn, at)
     for e, d in Accounts(conn, known_at=at).requests().items():
         if e in closed:
             continue
@@ -432,7 +430,7 @@ def gather_records(ctx):
     conn, accts, req = ctx["conn"], ctx["accounts"], ctx["req"]
     links = [l for l in accts.links(req["req.subject"]) if l.get("acct.value") not in (None, "", ERASED)]
     keys = {(l.get("acct.kind"), l.get("acct.value")) for l in links}
-    rows = [r for r in sorted(k.believed(conn, ctx["at"]), key=lambda r: r[7])
+    rows = [r for r in rt.believed_in_order(conn, ctx["at"])
             if r[3] != "rejected" and not r[0].startswith(NOT_DATA)]
     held = conn.execute("SELECT entity, attr, value FROM holds WHERE entity IS NOT NULL ORDER BY hold_id").fetchall()
     ents = {e for e, a, v, *_ in rows if (a, v) in keys} | {e for e, a, v in held if (a, v) in keys}
@@ -599,6 +597,9 @@ def erase(ctx):
     targets += [(e, "acct.value") for e, d in accts.approved.items() if e.startswith("link:") and d.get("acct.account") == subject]
     targets += [(e, "acct.subject") for e, d in accts.approved.items() if e.startswith("signin:") and d.get("acct.account") == subject]
     targets += [(subject, "acct.label")]
+    p = (accts.accounts().get(subject) or {}).get("acct.principal")
+    if p:
+        targets += [(p, "rights.label"), (p, "rights.login")]   # the id stays as the audit key; the name and login go
     targets += [(e, a) for e, d in accts.requests().items() if d.get("req.subject") == subject for a in ("req.value", "req.why")]
     values = {r[0] for (e, a) in targets for r in conn.execute(
         "SELECT value FROM store WHERE entity=? AND attr=? AND value IS NOT NULL AND value<>? UNION "
@@ -620,7 +621,7 @@ def erase(ctx):
                 conn.execute("UPDATE receipts SET read=?, wrote=?, detail=? WHERE run_id=? AND attempt=? AND step=?",
                              (r_, w_, d_, rid, att, step))
     left = [t for t in ("store", "intake", "holds", "outcomes")
-            for (e, a) in ctx["to_erase"] if conn.execute("SELECT 1 FROM %s WHERE entity=? AND attr=? AND IFNULL(value,'')<>?"
+            for (e, a) in targets if conn.execute("SELECT 1 FROM %s WHERE entity=? AND attr=? AND IFNULL(value,'')<>?"
                                                          % t, (e, a, ERASED)).fetchone()]
     if left:
         return False, "values survived in %s" % ", ".join(sorted(set(left)))
@@ -675,21 +676,28 @@ def handle(conn, req_id, by, at, on=None, out_dir=None, handoffs=None):
     req = accts.requests().get(req_id)
     if not req:
         raise k.Refusal(["no request %s" % req_id])
+    subject = accts.accounts().get(req.get("req.subject")) or {}
     ctx = {"conn": conn, "req_id": req_id, "req": req, "at": at, "on": on, "rights": snap, "accounts": accts,
-           "out_dir": out_dir, "handler": by}
+           "out_dir": out_dir, "handler": by,
+           "subject_principal": subject.get("acct.principal")}   # known from the start, whoever does verify (DSAR-04)
     state = {"steps": st.plan(req["req.kind"], ROWS, handoffs), "ctx": ctx, "next": 0}
-    return st.run(state, TOOLS, _receipt(conn, req_id))
+    return _record_end(conn, st.run(state, TOOLS, _receipt(conn, req_id)), at)
 
 
 def resume_request(conn, state, by, **decision):
     import steps as st
     s = state["steps"][state["next"]]
-    fn = PERSON_STEPS.get((state["ctx"]["req"]["req.kind"], s["step"]))
+    ctx = state["ctx"]
+    fn = PERSON_STEPS.get((ctx["req"]["req.kind"], s["step"]))
     if fn:
         decision["by"] = by
     else:
+        # any other step a person does: someone who may handle requests, and neither the asker nor the person (DSAR-04)
+        if by in (ctx["req"].get("req.asked_by"), ctx.get("subject_principal")):
+            raise k.Refusal(["%s asked for this request or is its subject, so can't do its %s step" % (by, s["step"])])
+        _require(_rights_on(conn, ctx["at"]), by, ("handle_requests",), "requests")
         decision.setdefault("detail", "done by %s" % by)
-    return st.resume(state, TOOLS, _receipt(conn, state["ctx"]["req_id"]), fn, **decision)
+    return _record_end(conn, st.resume(state, TOOLS, _receipt(conn, state["ctx"]["req_id"]), fn, **decision), ctx["at"])
 
 
 def _receipt(conn, req_id):

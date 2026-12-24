@@ -1,5 +1,10 @@
 program,scope,step,name,word,args
-scan loan,business/library circulation,1,answer,field,"row|""loan"""
+scan loan,business/library circulation,1,fields,keys of,row
+scan loan,business/library circulation,2,has loan,is one of,"""loan""|fields"
+scan loan,business/library circulation,3,raw,field,"row|""loan"""
+scan loan,business/library circulation,4,key,either,"has loan|raw|"""""
+scan loan,business/library circulation,5,blank,is empty,key
+scan loan,business/library circulation,6,answer,held when,"blank|key|""loan is missing"""
 scan kind,business/library circulation,1,answer,field,"row|""kind"""
 scan is out,business/library circulation,1,kind,scan kind,row
 scan is out,business/library circulation,2,answer,is,"kind|""out"""
@@ -90,5 +95,12 @@ loan status,business/library circulation,59,nonblank day,either,blank day|day ho
 loan status,business/library circulation,60,typed day,either,day type ok|nonblank day|day blank hi
 loan status,business/library circulation,61,present day,either,miss day|day hold|typed day
 loan status,business/library circulation,62,answer,either,"no rows|""future""|present day"
-circulation report,business/library circulation,1,groups,group,rows|scan loan
-circulation report,business/library circulation,2,answer,each pile,groups|loan status
+circulation report,business/library circulation,1,ids,each,rows|scan loan
+circulation report,business/library circulation,2,total,count,ids
+circulation report,business/library circulation,3,any rows,more than,total|0
+circulation report,business/library circulation,4,first,smallest of,ids
+circulation report,business/library circulation,5,probe,either,"any rows|first|"""""
+circulation report,business/library circulation,6,ready,is,probe|probe
+circulation report,business/library circulation,7,groups,group,rows|scan loan
+circulation report,business/library circulation,8,report,each pile,groups|loan status
+circulation report,business/library circulation,9,answer,either,ready|report|report

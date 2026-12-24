@@ -7,7 +7,7 @@ field > is,derpish,core|healthcare|population-health|studio-suite,rain measured 
 field > is empty > not,derpish,core|population-health,came back @ healthcare/returns|could have been prevented @ healthcare/population health
 field > is one of,derpish,core|healthcare|population-health|tabletop,sent to room @ music/groovy|is a nursing home stay @ healthcare/gearwell/stays|went on to a nursing home @ healthcare/gearwell/stays|is high risk @ healthcare/population health|is frail @ healthcare/population health|is scored @ games/tabletop/in character
 field > read date,derpish,core|library-circulation,first covered day @ calendar|day of row @ tables|scan day @ business/library circulation|scan due @ business/library circulation
-group > each pile,derpish,bi|library-circulation|receipt-replay,site pooled means @ business/reporting|site medians @ business/reporting|circulation report @ business/library circulation|receipt report @ tables/replay
+group > each pile,derpish,bi|receipt-replay,site pooled means @ business/reporting|site medians @ business/reporting|receipt report @ tables/replay
 group > each pile > each > largest of > is > either > count > is > either,derpish,order-disputes|receipt-scope,invoice batch @ business/order disputes|group receipts @ business/receipt scope
 is whole number > either > is between > both,derpish,electronic-music|tabletop,in bar @ music/electronic|is a valid die @ games/tabletop/rules
 keep > group > count each,high,core|studio-suite,count by slice @ tables|count by month @ tables|look one level down @ studio/suite/answers

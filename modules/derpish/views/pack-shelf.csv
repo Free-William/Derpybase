@@ -81,6 +81,7 @@ day ready,library-circulation,1,business/library circulation,verb
 days allowed,population-health,1,healthcare/population health,setting
 days needed,food-safety,1,business/food pantry/food safety,setting
 death field,healthcare,1,healthcare/gearwell/roster,setting
+decimal middle,bi,3,business/reporting,verb
 dice,tabletop,1,games/tabletop,term
 die,tabletop,1,games/tabletop,term
 dimension,bi,3,business/reporting,term
@@ -256,6 +257,7 @@ read revision,order-disputes,1,business/order disputes,verb
 read revision,receipt-scope,2,business/receipt scope,verb
 read units,order-disputes,1,business/order disputes,verb
 read units,receipt-scope,2,business/receipt scope,verb
+reading present,bi,3,business/reporting,verb
 receipt key,receipt-replay,1,tables/replay,verb
 receipt report,receipt-replay,1,tables/replay,verb
 receipt rev,receipt-replay,1,tables/replay,verb
@@ -292,6 +294,7 @@ service span,service-hours,1,business/service hours,setting
 service status,service-hours,1,business/service hours,verb
 service verdict,service-hours,1,business/service hours,verb
 site approximate means,bi,3,business/reporting,verb
+site decimal medians,bi,3,business/reporting,verb
 site medians,bi,3,business/reporting,verb
 site name,bi,3,business/reporting,verb
 site pooled means,bi,3,business/reporting,verb

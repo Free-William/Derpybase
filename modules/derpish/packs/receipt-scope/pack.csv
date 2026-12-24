@@ -1,6 +1,6 @@
 key,value
 name,receipt-scope
-version,1
+version,2
 scope,business/receipt scope
 needs,business
-says,Hold an order with a missing receipt and hold all orders for a missing order. Use one newest row per receipt.
+says,Hold an order with a missing receipt and hold all orders for a missing order. Use the newest units once per receipt. Hold that receipt if the newest rows disagree.

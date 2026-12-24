@@ -1,16 +1,23 @@
 C04 agreement 4 / 6 held 150
+  run kept / judge lost 0 run lost / judge kept 2
   claude-haiku-a cb011 1 C04 six weeks ahead L K
   claude-haiku-c cb011 1 C04 six weeks ahead L K
 C05 agreement 18 / 19 held 201
+  run kept / judge lost 1 run lost / judge kept 0
   claude-haiku-c cg010 2 C05 Each must seat six individual players K L
 C06 agreement 2 / 4 held 68
+  run kept / judge lost 0 run lost / judge kept 2
   claude-haiku-b cb016 1 C06 replace missing forecast L K
   claude-haiku-c cb016 1 C06 replace missing forecast L K
 C10 agreement 3 / 3 held 89
+  run kept / judge lost 0 run lost / judge kept 0
 C11 agreement 9 / 12 held 88
+  run kept / judge lost 0 run lost / judge kept 3
   claude-haiku-a cg065 1 C11 Mark the top three bags by weight L K
   claude-haiku-b cg065 1 C11 Mark the top three bags by weight L K
   claude-haiku-c cg065 1 C11 Mark the top three bags by weight L K
 C12 agreement 5 / 6 held 38
+  run kept / judge lost 1 run lost / judge kept 0
   claude-haiku-c cg104 1 C12 Flag upward moves since last week K L
 C13 agreement 21 / 21 held 83
+  run kept / judge lost 0 run lost / judge kept 0

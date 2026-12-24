@@ -12,6 +12,7 @@ class Replay(unittest.TestCase):
         for key, (program, fixtures) in refs.items():
             self.assertGreaterEqual(len(fixtures), 2, key)
             self.assertTrue(s.same(program, program, fixtures), key)
+            self.assertGreater(len({str(s.execute(program, q)) for q in fixtures}), 1, key)
 
     def test_boundary(self):
         program, fixtures = s.references()['cb002', '1']
@@ -24,3 +25,18 @@ class Replay(unittest.TestCase):
         self.assertEqual({r['cat'] for r in rows if r['run']}, set('C04 C05 C06 C10 C11 C12 C13'.split()))
         self.assertTrue(any(r['run'] and r['run'] != r['judge'] for r in rows))
         self.assertTrue(all(not r['run'] for r in rows if r['model'] == 'control-haiku'))
+
+    def test_friday_intruder(self):
+        # Counterexample by Codex on DERPY. The rank and weekday are different elements.
+        rank, _ = s.references()['cb001', '1']
+        weekday, _ = s.references()['cb001', '2']
+        def result(sales, predicate):
+            times = [t for day, t in sales if s.execute(predicate, {'x': day})]
+            return s.execute(rank, {'x': times})
+        sales = [('Saturday', t) for t in (10, 8, 9)]
+        self.assertEqual(result(sales, weekday), result(sales, True))
+        sales.append(('Friday', 7))
+        self.assertEqual(result(sales, weekday), [8, 9, 10])
+        self.assertEqual(result(sales, True), [7, 8, 9])
+        sales.append(('Saturday', 6))
+        self.assertEqual(result(sales, weekday), [6, 8, 9])

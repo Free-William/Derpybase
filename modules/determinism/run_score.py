@@ -79,5 +79,7 @@ if __name__ == '__main__':
         scored = [r for r in group if r['run']]
         bad = [r for r in scored if r['run'] != r['judge']]
         print(cat, 'agreement', len(scored)-len(bad), '/', len(scored), 'held', len(group)-len(scored))
+        print('  run kept / judge lost', sum(r['run'] == 'K' for r in bad),
+              'run lost / judge kept', sum(r['run'] == 'L' for r in bad))
         for r in bad:
             print(' ', *r.values())

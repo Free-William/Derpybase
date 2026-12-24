@@ -79,4 +79,11 @@ Built blind by two families, then folded together:
     reopened after clearing that filter), `extractSelection`, `rowsForFlag`, `applyFlagFilter`, `openPick`,
     `openLayer`, mini previews, and Take B flow-line pins all use the exact `rid` snapshot.
 
-Still open: marks-only flags still need a governed key-list binding before the planner can run them (lane K fails closed).
+## Governed key-list binding (`narrow-next-keylist`, 2026-12-23)
+
+Marks-only flags now bind into the kernel as ordinary DERPYBase rows on `flag:<id>` (`flag_kind`, `flag_label`,
+`flag_sensitivity`, `flag_keys`, `flag_revision`, `flag_fields`, `flag_from_view`, `flag_made_by`; in `NON_DATA` so
+approving a flag does not stale witnessed surfaces). `narrow_next.flag_rows()` emits the rows without admitting or
+approving anything; once admitted and approved through the kernel gate, `sl.keyset()`, `sl.key_filter()`, `sl.plan()`
+(Q1c + Q5b), `sl.stitch()` and `sl.object_page()` evaluate `flag:<id>` and `flag(<id>)` against the approved,
+audience-visible universe, failing closed on unapproved, restricted, mixed-kind, unknown-key or stale-revision flags.

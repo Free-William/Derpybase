@@ -167,11 +167,13 @@ def outputs():
             diff = {k: conf[k] for k in ("productName", "mainBinaryName", "identifier") if conf[k] != base[k]}
             diff["bundle"] = {"fileAssociations": conf["bundle"]["fileAssociations"]}
             out[HERE / "src-tauri" / "faces" / (face + ".conf.json")] = diff
-    out[HERE / "src-tauri" / "licence.txt"] = plain(LICENCE.read_text("utf-8"))
+    # The installer's licence page carries the privacy note too (code signing programs ask for it at install time).
+    out[HERE / "src-tauri" / "licence.txt"] = plain(PRIVACY.read_text("utf-8") + "\n\n" + LICENCE.read_text("utf-8"))
     return out
 
 
 LICENCE = HERE.parent.parent / "LICENSE.md"
+PRIVACY = HERE.parent.parent / "PRIVACY.md"
 
 
 def plain(md):

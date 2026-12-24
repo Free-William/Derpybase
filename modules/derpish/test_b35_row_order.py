@@ -782,6 +782,59 @@ class TestB35RowOrder(unittest.TestCase):
             finally:
                 con.close()
 
+    def test_load_sql_nullable_pk_tie_stable_across_covering_index(self):
+        """PR 1092 review fold: nullable PKs break NULL ties via unshadowed rowid alias (or hold if all 3 shadowed)."""
+        T = dl.Language(packs=["healthcare"])
+        con = sqlite3.connect(":memory:")
+        try:
+            # 1. Nullable TEXT PRIMARY KEY with NULL ties: covering index must NOT flip row order.
+            con.execute("CREATE TABLE visits(k TEXT PRIMARY KEY, person TEXT, pad INT)")
+            con.executemany(
+                "INSERT INTO visits VALUES (?, ?, ?)",
+                [(None, "Z", 0), (None, "A", 1), ("b", "B", 2), ("a", "C", 3)],
+            )
+            sql_before = cp.load_sql(con, T, "person of", "healthcare/returns", "visits")
+            self.assertIsInstance(sql_before, str)
+            rows_before = [r[0] for r in con.execute(sql_before).fetchall()]
+            self.assertEqual(rows_before, ["Z", "A", "C", "B"])
+
+            con.execute("CREATE INDEX cov ON visits(k, person)")
+            sql_after = cp.load_sql(con, T, "person of", "healthcare/returns", "visits")
+            self.assertIsInstance(sql_after, str)
+            rows_after = [r[0] for r in con.execute(sql_after).fetchall()]
+            self.assertEqual(rows_after, rows_before)
+
+            # 2. Nullable PK with `rowid` shadowed falls back to `_rowid_` and stays index-invariant.
+            con.execute("CREATE TABLE visits_r(k TEXT PRIMARY KEY, rowid TEXT, person TEXT)")
+            con.executemany(
+                "INSERT INTO visits_r VALUES (?, ?, ?)",
+                [(None, "r9", "Z"), (None, "r1", "A")],
+            )
+            con.execute("CREATE INDEX cov_r ON visits_r(k, person)")
+            sql_r = cp.load_sql(con, T, "person of", "healthcare/returns", "visits_r")
+            self.assertIsInstance(sql_r, str)
+            self.assertIn("src._rowid_", sql_r)
+            self.assertEqual([r[0] for r in con.execute(sql_r).fetchall()], ["Z", "A"])
+
+            # 3. Nullable PK with all three rowid aliases shadowed holds fail-closed.
+            con.execute("CREATE TABLE visits_sh(k TEXT PRIMARY KEY, rowid TEXT, _rowid_ TEXT, oid TEXT, person TEXT)")
+            con.execute("INSERT INTO visits_sh VALUES (NULL, 'r1', 'r2', 'r3', 'Z')")
+            held = cp.load_sql(con, T, "person of", "healthcare/returns", "visits_sh")
+            self.assertIsInstance(held, dl.Held)
+            self.assertEqual(held.kind, "cannot judge")
+
+            # 4. NOT NULL PK with all three rowid aliases shadowed still compiles cleanly (no NULL ties possible).
+            con.execute("CREATE TABLE visits_nn(k TEXT PRIMARY KEY NOT NULL, rowid TEXT, _rowid_ TEXT, oid TEXT, person TEXT)")
+            con.executemany(
+                "INSERT INTO visits_nn VALUES (?, 'r', 'r', 'r', ?)",
+                [("b", "B"), ("a", "A")],
+            )
+            sql_nn = cp.load_sql(con, T, "person of", "healthcare/returns", "visits_nn")
+            self.assertIsInstance(sql_nn, str)
+            self.assertEqual([r[0] for r in con.execute(sql_nn).fetchall()], ["A", "B"])
+        finally:
+            con.close()
+
     def test_bp1_sha256_and_frozen_word_count_intact(self):
         """Core word count stays frozen at 132 and BP1 32-step doubling SQL stays byte-for-byte identical."""
         with (HERE / "rows/words.csv").open(newline="", encoding="utf-8") as f:

@@ -441,11 +441,13 @@ def load_sql(conn, T, program, scope, table):
         if mm_name is not None:
             return dl.Held("table %r is spelled %r in the source" % (table, mm_name), "cannot judge")
     columns = conn.execute("PRAGMA table_xinfo(%s)" % _q(table)).fetchall()
-    keys = [r[1] for r in sorted(columns, key=lambda r: r[5]) if r[5]]
+    pk_cols = [r for r in sorted(columns, key=lambda r: r[5]) if r[5]]
+    keys = [r[1] for r in pk_cols]
     names = [r[1] for r in columns]
     folded = {_sqlite_fold(n) for n in names}
     rowid_alias = next((a for a in ("rowid", "_rowid_", "oid") if a not in folded), None)
     order_hold = None
+    pk_tie_rowid = None
     if not keys and obj_type == "table" and not is_wr:
         if rowid_alias is None:
             order_hold = dl.Held(
@@ -461,11 +463,23 @@ def load_sql(conn, T, program, scope, table):
             "cannot judge",
         )
         explicit_order = False
+    elif keys and obj_type == "table" and not is_wr and any(r[3] == 0 for r in pk_cols):
+        # Ordinary SQLite tables allow NULL in non-NOT-NULL primary keys (and INTEGER PRIMARY KEY DESC);
+        # break NULL ties with an unshadowed implicit rowid alias so covering indexes cannot flip order.
+        if rowid_alias is None:
+            order_hold = dl.Held(
+                "table %r has a nullable primary key and shadows every implicit rowid alias" % (table,),
+                "cannot judge",
+            )
+        else:
+            pk_tie_rowid = rowid_alias
+        explicit_order = False
     else:
         explicit_order = False
     sql, fields = _compile_row_sql(
         T, program, scope, table,
         keys=keys, explicit_order=explicit_order, rowid_alias=rowid_alias or "rowid",
+        pk_tie_rowid=pk_tie_rowid,
     )
     for name in fields:
         mismatch = dl.field_spelling(names, name)
@@ -887,7 +901,7 @@ def _to_row_sql(T, program, scope, table, order_col=None, schema=None):
 
 
 def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, keys=None, explicit_order=False,
-                     rowid_alias="rowid"):
+                     rowid_alias="rowid", pk_tie_rowid=None):
     """One SELECT that works out `program` for every row of `table`, plus exact source field names, or NoSQL."""
     p = T.program(program, scope)
     takes = p["takes"].split("|")
@@ -949,6 +963,9 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
         ]
         in_proj = ["src.%s AS %s" % (_q(name), _q(alias)) for name, alias in layers.inputs.items()]
         pk_ord = ", ".join("%s COLLATE BINARY ASC" % _q("_derpish pk%d" % idx) for idx in range(len(keys)))
+        if pk_tie_rowid is not None:
+            pk_proj.append("src.%s AS %s" % (pk_tie_rowid, _q("_derpish pk_rowid")))
+            pk_ord += ", %s ASC" % _q("_derpish pk_rowid")
         in_keep = ", ".join(_q(alias) for alias in layers.inputs.values())
         outer_cols = "ROW_NUMBER() OVER (ORDER BY %s) AS rowid%s" % (pk_ord, (", " + in_keep) if in_keep else "")
         ctes = ['%s AS MATERIALIZED (SELECT %s FROM (SELECT %s FROM %s))' % (

@@ -93,6 +93,14 @@ SEM_TERMS = {
     "mart_surfaces": ("on a mart: row, pipe-separated surfaces the mart may answer from (list surface:tall to allow the tall store)", "text", None),
     "mart_scope_kind": ("on a mart: row, the entity kind its scope key set filters", "name", None),
     "mart_scope": ("on a mart: row, a key set (the mart's saved key flag) applied to every question asked in the mart", "text", None),
+    "flag_label": ("on a flag: row, human-readable label for a governed key-list flag", "text", None),
+    "flag_kind": ("on a flag: row, the entity kind whose keys a governed key-list flag filters", "name", None),
+    "flag_sensitivity": ("on a flag: row, audience level needed to read or evaluate a governed key-list flag (deny by default)", "code", "public|internal|restricted"),
+    "flag_keys": ("on a flag: row, governed list of fully-qualified entity keys (pipe-separated or JSON array) for a marks-only key flag", "text", None),
+    "flag_revision": ("on a flag: row, store data revision a marks snapshot was bound at; when set, a changed revision refuses until refreshed", "integer", None),
+    "flag_fields": ("on a flag: row, optional pipe-separated fields or source attributes read when narrowing the flag (checked by audience and mart Q1c)", "text", None),
+    "flag_from_view": ("on a flag: row, view or surface a narrowing key flag came from", "text", None),
+    "flag_made_by": ("on a flag: row, who saved a narrowing key flag", "text", None),
     "status": ("build status of a field", "code", "built|not_built|exploration|deprecated"),
     "formula": ("a field's formula as shown to people, in the typed-operator vocabulary or the interface's notation", "text", None),
     "deprecated_by": ("field that replaces a retired field", "text", None),
@@ -115,7 +123,7 @@ AUDIENCE = {"public": 0, "internal": 1, "restricted": 2}
 COST = {"rollup": 1, "timeseries": 2, "obt": 3, "star": 4, "snowflake": 5, "materialized": 6, "wide_view": 7, "tall_partitioned": 8,
         "tall": 9, "intake": 20, "graph": 50, "document": 50, "inverted_index": 50}
 AUX_FORMS = ("graph", "document", "inverted_index", "type3")   # generated for key sets and drill, never for an aggregate
-NON_DATA = ("surface:", "note:", "folder:", "dimval:", "proposal:", "mart:")
+NON_DATA = ("surface:", "note:", "folder:", "dimval:", "proposal:", "mart:", "flag:")
 _seq = {"n": 0}
 
 
@@ -559,6 +567,69 @@ def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
         if not need <= covers:
             return "doesn't cover %s" % ", ".join(sorted(need - covers))
     return None
+
+
+def _parse_flag_keys(raw, kind):
+    """Parse governed flag_keys (JSON array or pipe-separated) and verify every key is a non-empty kind:id string."""
+    if raw is None or not isinstance(raw, str) or not raw:
+        return None
+    if raw.startswith("["):
+        try:
+            items = json.loads(raw)
+        except ValueError:
+            return None
+        if not isinstance(items, list):
+            return None
+    else:
+        items = raw.split("|")
+    if not items:
+        return None
+    prefix = kind + ":"
+    seen, out = set(), []
+    for item in items:
+        if not isinstance(item, str) or not item.startswith(prefix) or len(item) <= len(prefix):
+            return None
+        if item not in seen:
+            seen.add(item)
+            out.append(item)
+    return out
+
+
+def _flag_store_rows(conn, name, known_at=None):
+    """Approved rows on a flag: entity as of known_at (latest approved version per attribute)."""
+    ent = name if name.startswith("flag:") else "flag:" + name
+    k_ = known_at or "9999-12-31T23:59:59Z"
+    rows = {}
+    for attr, val in conn.execute(
+            "SELECT attr, value FROM store WHERE entity = ? AND approval = 'approved'"
+            " AND learned_at <= ? AND (superseded_at IS NULL OR superseded_at > ?)"
+            " ORDER BY stmt_id", (ent, k_, k_)):
+        rows[attr] = val
+    return ent, rows
+
+
+def key_flag(conn, name, known_at=None):
+    """A governed key-list flag from its approved store rows as of known_at: kind, label, sensitivity, keys, optional
+    revision, source fields and provenance. Returns None if no complete approved key-list flag exists as of known_at."""
+    ent, rows = _flag_store_rows(conn, name, known_at)
+    kind = rows.get(P + "flag_kind")
+    sens = rows.get(P + "flag_sensitivity")
+    if not kind or kind not in _kinds_declared(conn) or sens not in AUDIENCE:
+        return None
+    keys = _parse_flag_keys(rows.get(P + "flag_keys"), kind)
+    if not keys:
+        return None
+    rev_raw = rows.get(P + "flag_revision")
+    rev = None
+    if rev_raw is not None:
+        try:
+            rev = int(rev_raw)
+        except ValueError:
+            return None
+    split = lambda v: [x for x in (v or "").split("|") if x]
+    return {"entity": ent, "label": rows.get(P + "flag_label"), "kind": kind, "sensitivity": sens, "keys": keys,
+            "count": len(keys), "revision": rev, "fields": split(rows.get(P + "flag_fields")),
+            "from_view": rows.get(P + "flag_from_view"), "made_by": rows.get(P + "flag_made_by")}
 
 
 def mart(conn, name):
@@ -1121,6 +1192,10 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             step("Q1c mart", "refused", "%s publishes %s; not %s" % (req["mart"], ", ".join(mart_rows["fields"]), ", ".join(outside)),
                  "mart rows", "a mart answers inside its subject")
             return stop("refused: outside the mart")
+        if mart_rows["scope"] and not mart_rows["scope_kind"]:
+            step("Q1c mart", "refused", "%s has a scope without mart_scope_kind" % mart_rows["entity"],
+                 "mart rows", "a mart scope names its entity kind")
+            return stop("refused: mart scope missing kind")
         if mart_rows["scope"] and req.get("keyset") and req["keyset"]["kind"] != mart_rows["scope_kind"]:
             step("Q1c mart", "refused", "the mart is scoped on %s keys; this key set is on %s" % (mart_rows["scope_kind"],
                  req["keyset"]["kind"]), "mart rows", "one key kind per question")
@@ -1470,7 +1545,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             step("Q5b key set", "refused", "the key set reads proposed provenance: exploration only", "store", "governed universe")
             return stop("refused: key set is exploration only")
         req["_keyset"] = {"kind": kind, "table": ks["table"], "via": None if kind == fact else joins[kind]}
-        out["keyset"] = {k2: ks[k2] for k2 in ("kind", "expr", "count", "of", "atoms", "attrs")}
+        out["keyset"] = {k2: ks[k2] for k2 in ("kind", "expr", "count", "of", "atoms", "attrs", "flags")}
         out["keyset"]["applied_as"] = "keyset semi-join on %s" % ("the fact key" if kind == fact else joins[kind])
         step("Q5b key set", "pass", "%d %s keys match %s" % (ks["count"], kind, ks["expr"]), "store (tall)", "Boolean key filter")
     # Q6 filter: settled at Q1b, before any field was described, path drawn or key counted
@@ -2028,6 +2103,7 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         has(attr)  lacks(attr)  held(attr)  attr = v  attr != v  attr < v (also <=, >, >=)  attr in (a|b|c)
         origin(attr) = observed|inferred|inherited|supplied   approval(attr) = approved|proposed
         anyattr(metakey=value)   e.g. anyattr(unit=USD): keys with any attribute whose dictionary entry says so
+        flag(name) or flag:name  a governed key-list flag admitted on a flag: entity (marks-only narrowing snapshot)
         via(step/step/attr) = v   (or != < <= > >=) a path through relationships: 'a' follows this kind's key attribute a forwards, '~a'
             follows another kind's key attribute a backwards to here; the last part is compared. Without '= v', every
             part is a step and the atom keeps keys that reach anything, e.g. via(~prior_version): later adjusted.
@@ -2047,7 +2123,7 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
     term_base = "(SELECT * FROM store WHERE %s AND approval = 'approved' AND entity GLOB 'term:*')" % asof
     every = "SELECT DISTINCT entity FROM %s" % base
     args = {"k": known_at, "v": valid_on}
-    attrs, atoms, flags, path_attrs, hop_attrs, leaf_attrs, via_targets, served = set(), [], {}, [], [], [], set(), {"tall"}
+    attrs, atoms, flags, path_attrs, hop_attrs, leaf_attrs, via_targets, flag_refs, served = set(), [], {}, [], [], [], set(), [], {"tall"}
     graph = (_use == "graph") or (_use is None and _aux(conn, "graph", known_at, audience, valid_on, kind) is not None)
     index = (_use == "inverted_index") or (_use is None and _aux(conn, "inverted_index", known_at, audience, valid_on, kind) is not None)
     if valid_on:
@@ -2074,13 +2150,28 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         t = k._term(conn, attr) or {}
         return ("CAST(value AS REAL)", "CAST(%s AS REAL)" % ph) if t.get("type") in ("decimal", "integer") else ("value", ph)
 
+    def key_flag_atom(tok, raw_name):
+        name = raw_name.strip()
+        if name.lower().startswith("flag:"):
+            name = name[5:].strip()
+        if not name:
+            raise ValueError("flag() needs a name")
+        ent = "flag:" + name
+        placeholder = "__KF_TABLE_%d__" % len(flag_refs)
+        flag_refs.append((tok, ent, placeholder))
+        sql = "SELECT entity FROM %s INTERSECT %s" % (placeholder, every)
+        atoms.append((tok, sql))
+        return sql
+
     def atom():
         tok = take()
-        m = re.match(r"^(has|lacks|held|origin|approval|anyattr|via)\s*\((.*)\)$", tok, re.I)
+        m = re.match(r"^(has|lacks|held|origin|approval|anyattr|via|flag)\s*\((.*)\)$", tok, re.I)
         if m:
             fn, arg = m.group(1).lower(), m.group(2).strip()
             if fn == "via":
                 return via(tok, arg)
+            if fn == "flag":
+                return key_flag_atom(tok, arg)
             if fn == "anyattr":
                 key, val = [x.strip() for x in arg.split("=", 1)]
                 # Codex 928 + C08: resolve and match approved dictionary terms as of known_at/valid_on, so historical
@@ -2114,6 +2205,10 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
                 tok = "%s %s" % (tok, toks[pos["i"] - 1])
             atoms.append((tok, sql))
             return sql
+        if tok.lower().startswith("flag:"):
+            if peek() in ("=", "!=", "<", "<=", ">", ">=", "in"):
+                raise ValueError("flag reference %r takes no operator" % tok)
+            return key_flag_atom(tok, tok)
         attr = tok
         attrs.add(attr)
         op = take().lower()
@@ -2224,8 +2319,51 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
             raise ValueError("unexpected %r" % toks[pos["i"]])
     except (ValueError, IndexError) as e:
         return {"status": "can't read the expression: %s" % e, "kind": kind, "expr": expr}
-    if not attrs and not path_attrs:
+    if not attrs and not path_attrs and not flag_refs:
         return {"status": "the expression reads no attribute: nothing for the audience check to clear", "kind": kind, "expr": expr}
+    resolved_flags = {}
+    rev_k = data_revision(conn, known_at) if flag_refs else None
+    for _tok, ent, _placeholder in flag_refs:
+        if ent in resolved_flags:
+            continue
+        _e, frows = _flag_store_rows(conn, ent, known_at)
+        if not frows:
+            return {"status": "no approved key flag named '%s'" % ent, "kind": kind, "expr": expr}
+        sens = frows.get(P + "flag_sensitivity")
+        if not sens or sens not in AUDIENCE:
+            return {"status": "'%s' has no sensitivity: deny by default" % ent, "kind": kind, "expr": expr}
+        if AUDIENCE[sens] > AUDIENCE[audience]:
+            return {"status": "'%s' is %s; audience is %s" % (ent, sens, audience), "kind": kind, "expr": expr}
+        fkind = frows.get(P + "flag_kind")
+        if not fkind or fkind not in _kinds_declared(conn):
+            return {"status": "'%s' has no valid entity kind" % ent, "kind": kind, "expr": expr}
+        if fkind != kind:
+            return {"status": "'%s' is on %s keys, not %s" % (ent, fkind, kind), "kind": kind, "expr": expr}
+        parsed = _parse_flag_keys(frows.get(P + "flag_keys"), kind)
+        if not parsed:
+            return {"status": "'%s' has an invalid or mixed key list" % ent, "kind": kind, "expr": expr}
+        rev_raw = frows.get(P + "flag_revision")
+        if rev_raw is not None:
+            try:
+                frev = int(rev_raw)
+            except ValueError:
+                return {"status": "'%s' has an invalid flag_revision" % ent, "kind": kind, "expr": expr}
+            if frev != rev_k:
+                return {"status": "'%s' was bound at data revision %d, not %d; refresh the flag" % (ent, frev, rev_k),
+                        "kind": kind, "expr": expr}
+        for item in [x for x in (frows.get(P + "flag_fields") or "").split("|") if x]:
+            finfo = field(conn, item)
+            if finfo:
+                if finfo["sensitivity"] is None:
+                    return {"status": "'%s' has no field with a sensitivity: deny by default" % item, "kind": kind, "expr": expr}
+                if AUDIENCE[finfo["sensitivity"]] > AUDIENCE[audience]:
+                    return {"status": "'%s' is %s; audience is %s" % (item, finfo["sensitivity"], audience), "kind": kind, "expr": expr}
+                if finfo.get("source_attr") and not finfo["source_attr"].startswith("@"):
+                    path_attrs.append((finfo["source_attr"], finfo["entity_kind"]))
+                    leaf_attrs.append((finfo["entity_kind"], finfo["source_attr"]))   # a flag's fields are read like data (Q1c mart check)
+            else:
+                attrs.add(item)
+        resolved_flags[ent] = parsed
     for a, kk in sorted({(a, kind) for a in attrs} | set(path_attrs)):   # audience before anything runs: every attribute read
         fl = _rows(conn, "SELECT field, sensitivity FROM sem_fields WHERE source_attr = ? AND entity_kind = ? AND approval = 'approved'", (a, kk))
         if not fl or any(f["sensitivity"] is None for f in fl):
@@ -2233,19 +2371,58 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         sens = [f["sensitivity"] for f in fl]
         if max(AUDIENCE[x] for x in sens) > AUDIENCE[audience]:
             return {"status": "'%s' is %s; audience is %s" % (a, max(sens, key=AUDIENCE.get), audience), "kind": kind, "expr": expr}
-    _ks_seq["n"] += 1
-    table = "temp.ks_%d" % _ks_seq["n"]
-    conn.execute("CREATE TABLE %s AS %s" % (table, sql), args)
-    n = conn.execute("SELECT COUNT(*) FROM %s" % table).fetchone()[0]
-    total = conn.execute("SELECT COUNT(*) FROM (%s)" % every, args).fetchone()[0]
-    counts = [{"atom": a, "count": conn.execute("SELECT COUNT(*) FROM (%s)" % q, args).fetchone()[0]} for a, q in atoms]
-    sample = [r[0] for r in conn.execute("SELECT entity FROM %s ORDER BY entity LIMIT 10" % table)]
+    flag_tables = {}
+    exec_sql = sql
+    exec_atoms = list(atoms)
+    try:
+        if resolved_flags:
+            served.add("key_flag")
+            by_attr = {}
+            for r in _rows(conn, "SELECT source_attr, sensitivity FROM sem_fields WHERE entity_kind = ?", (kind,)):
+                if r["source_attr"] and not r["source_attr"].startswith("@"):
+                    by_attr.setdefault(r["source_attr"], []).append(r["sensitivity"])
+            vis_attrs = sorted(a for a, ss in by_attr.items()
+                               if ss and None not in ss and max(AUDIENCE[x] for x in ss) <= AUDIENCE[audience])
+            for ent, parsed in resolved_flags.items():
+                if not vis_attrs:
+                    return {"status": "'%s' names keys that are unknown or unreadable by '%s'" % (ent, audience),
+                            "kind": kind, "expr": expr}
+                _ks_seq["n"] += 1
+                ftbl = "temp.kf_%d" % _ks_seq["n"]
+                conn.execute("CREATE TABLE %s (entity TEXT PRIMARY KEY)" % ftbl)
+                flag_tables[ent] = ftbl
+                conn.executemany("INSERT INTO %s VALUES (?)" % ftbl, [(x,) for x in parsed])
+                attr_ph = ",".join("?" * len(vis_attrs))
+                bad_key = conn.execute(
+                    "SELECT 1 FROM %s fk WHERE NOT EXISTS ("
+                    "  SELECT 1 FROM store s"
+                    "  WHERE s.entity = fk.entity AND s.attr IN (%s)"
+                    "    AND s.learned_at <= ? AND (s.superseded_at IS NULL OR s.superseded_at > ?)"
+                    "    AND s.approval = 'approved'"
+                    ") LIMIT 1" % (ftbl, attr_ph), vis_attrs + [known_at, known_at]).fetchone()
+                if bad_key:
+                    return {"status": "'%s' names keys that are unknown or unreadable by '%s'" % (ent, audience),
+                            "kind": kind, "expr": expr}
+            for _tok, ent, placeholder in flag_refs:
+                ftbl = flag_tables[ent]
+                exec_sql = exec_sql.replace(placeholder, ftbl)
+                exec_atoms = [(a, q.replace(placeholder, ftbl)) for a, q in exec_atoms]
+        _ks_seq["n"] += 1
+        table = "temp.ks_%d" % _ks_seq["n"]
+        conn.execute("CREATE TABLE %s AS %s" % (table, exec_sql), args)
+        n = conn.execute("SELECT COUNT(*) FROM %s" % table).fetchone()[0]
+        total = conn.execute("SELECT COUNT(*) FROM (%s)" % every, args).fetchone()[0]
+        counts = [{"atom": a, "count": conn.execute("SELECT COUNT(*) FROM (%s)" % q, args).fetchone()[0]} for a, q in exec_atoms]
+        sample = [r[0] for r in conn.execute("SELECT entity FROM %s ORDER BY entity LIMIT 10" % table)]
+    finally:
+        for ftbl in flag_tables.values():
+            conn.execute("DROP TABLE IF EXISTS %s" % ftbl)
     return {"status": "ok", "kind": kind, "expr": expr, "count": n, "of": total, "atoms": counts,
-            "attrs": sorted(attrs | {a for a, _ in path_attrs}),
+            "attrs": sorted(attrs | {a for a, _ in path_attrs}), "flags": sorted(resolved_flags),
             "data_pairs": sorted({(kind, a) for a in attrs} | set(leaf_attrs)),
             "hop_pairs": sorted(set(hop_attrs)), "via_targets": sorted(via_targets),
             "served_by": " + ".join(sorted(served)),
-            "sample": sample, "table": table, "sql": sql, "exploration": bool(flags.get("exploration")),
+            "sample": sample, "table": table, "sql": exec_sql, "exploration": bool(flags.get("exploration")),
             "label": "exploration key set (reads proposed provenance)" if flags.get("exploration") else "governed key set (tall side)",
             "universe": "approved %s rows as of %s%s; 'lacks' and 'not' are relative to the keys with at least one approved row"
                         % (kind, known_at, " valid on " + valid_on if valid_on else "")}
@@ -2259,22 +2436,25 @@ def key_filter(conn, entity_kind, expr, cutoff=None, audience="internal", valid_
     if isinstance(expr, list):
         text = ""
         for i, st in enumerate(expr):
-            a, v = st["attribute"], st.get("value")
-            if isinstance(v, dict) and v.get("lacks"):
-                atom_s = "lacks(%s)" % a
-            elif isinstance(v, dict) and v.get("held"):
-                atom_s = "held(%s)" % a
-            elif isinstance(v, dict) and ("origin" in v or "approval" in v):
-                kk = "origin" if "origin" in v else "approval"
-                atom_s = "%s(%s) = %s" % (kk, a, v[kk])
-            elif isinstance(v, dict) and "cmp" in v:
-                atom_s = "%s %s %s" % (a, v["cmp"], v["value"])
-            elif isinstance(v, list):
-                atom_s = "%s in (%s)" % (a, "|".join(str(x) for x in v))
-            elif v is None:
-                atom_s = "has(%s)" % a
+            if st.get("flag"):
+                atom_s = "flag(%s)" % st["flag"]
             else:
-                atom_s = "%s = %s" % (a, v)
+                a, v = st["attribute"], st.get("value")
+                if isinstance(v, dict) and v.get("lacks"):
+                    atom_s = "lacks(%s)" % a
+                elif isinstance(v, dict) and v.get("held"):
+                    atom_s = "held(%s)" % a
+                elif isinstance(v, dict) and ("origin" in v or "approval" in v):
+                    kk = "origin" if "origin" in v else "approval"
+                    atom_s = "%s(%s) = %s" % (kk, a, v[kk])
+                elif isinstance(v, dict) and "cmp" in v:
+                    atom_s = "%s %s %s" % (a, v["cmp"], v["value"])
+                elif isinstance(v, list):
+                    atom_s = "%s in (%s)" % (a, "|".join(str(x) for x in v))
+                elif v is None:
+                    atom_s = "has(%s)" % a
+                else:
+                    atom_s = "%s = %s" % (a, v)
             op = (st.get("op") or "AND").upper()
             if i == 0:
                 text = ("not " if op == "AND NOT" else "") + atom_s
@@ -2286,16 +2466,17 @@ def key_filter(conn, entity_kind, expr, cutoff=None, audience="internal", valid_
     bad_read = ks["status"].startswith("can't read")
     j.step("K1 read grammar", "refused" if bad_read else "pass", ks["status"] if bad_read else expr, "", "atoms, and/or/not")
     if not bad_read:
+        cleared = ks.get("attrs", []) + ks.get("flags", [])
         ok = j.step("K2 audience", "pass" if ks["status"] == "ok" else "refused", ks["status"] if ks["status"] != "ok" else
-                    "readable: %s" % ", ".join(ks["attrs"]), "sem_fields", "every attribute readable, before any count")
+                    "readable: %s" % ", ".join(cleared), "sem_fields", "every attribute and flag readable, before any count")
         if ok:
             j.step("K3 evaluate", "pass", "%s of %s keys%s" % (ks["count"], ks["of"], " (exploration)" if ks["exploration"] else ""),
                    "store (approved, as of cutoff)", "set operations")
     out = j.finish({"kind": entity_kind, "expr": expr, "cutoff": cutoff}, ks["status"], _versions(conn, cutoff, audience))
     if ks["status"] == "ok":
         out.update(keys=[r[0] for r in conn.execute("SELECT entity FROM %s ORDER BY entity" % ks["table"])],
-                   count=ks["count"], of=ks["of"], atoms=ks["atoms"], attrs=ks["attrs"], universe=ks["universe"],
-                   exploration=ks["exploration"],
+                   count=ks["count"], of=ks["of"], atoms=ks["atoms"], attrs=ks["attrs"], flags=ks.get("flags", []),
+                   universe=ks["universe"], exploration=ks["exploration"],
                    plan_keyset={"kind": entity_kind, "expr": expr, "valid_on": valid_on})
     return out
 
@@ -3229,7 +3410,7 @@ def export_model(conn, known_at, sample_requests=()):
         "operators": {"aggregations": ["sum", "count_distinct", *FACT_STATS, "percentile"], "combinators": ["ratio"], "refused": ["mean"],
                       "transforms": sorted(TRANSFORMS) + ["parent"], "filters": ["equals", "=", "<", "<=", ">", ">=", "between", "in"], "semi_additive_rules": ["last", "first", "avg"]},
         "sample_plans": [plan(conn, r, record=False) for r in sample_requests],
-        "keyset_grammar": "has(a) lacks(a) held(a) a=v a!=v a<v a<=v a>v a>=v a in (x|y) origin(a)=o approval(a)=p anyattr(key=value); and, or, not, ( )",
+        "keyset_grammar": "has(a) lacks(a) held(a) a=v a!=v a<v a<=v a>v a>=v a in (x|y) origin(a)=o approval(a)=p anyattr(key=value) via(steps/a)=v flag(name); and, or, not, ( )",
     }
 
 
@@ -3237,10 +3418,30 @@ def to_json(obj):
     return json.dumps(obj, indent=1, default=str)
 
 
-def _attr_readable(conn, entity, attr, audience):
+def _attr_readable(conn, entity, attr, audience, known_at=None):
     """Self-explanation passes the same gate as an answer (Round A, Antigravity): a data attribute of a declared kind
-    shows only when every approved field reading it is readable by the audience (deny by default). Model rows (surfaces,
-    marts, notes, terms) carry no data value and stay readable."""
+    shows only when every approved field reading it is readable by the audience (deny by default). Governed key flags (flag:)
+    follow their approved flag_sensitivity and declared flag_fields (deny by default). Model rows (surfaces, marts,
+    notes, terms) carry no data value and stay readable."""
+    if entity.startswith("flag:"):
+        _e, frows = _flag_store_rows(conn, entity, known_at)
+        sens = frows.get(P + "flag_sensitivity")
+        if not sens or sens not in AUDIENCE or AUDIENCE[sens] > AUDIENCE[audience]:
+            return False
+        fkind = frows.get(P + "flag_kind")
+        for item in [x for x in (frows.get(P + "flag_fields") or "").split("|") if x]:
+            finfo = field(conn, item)
+            if finfo:
+                if finfo["sensitivity"] is None or AUDIENCE[finfo["sensitivity"]] > AUDIENCE[audience]:
+                    return False
+            elif fkind:
+                fl = _rows(conn, "SELECT sensitivity FROM sem_fields WHERE source_attr = ? AND entity_kind = ?", (item, fkind))
+                fs = [r["sensitivity"] for r in fl if r["sensitivity"]]
+                if not fs or max(AUDIENCE[x] for x in fs) > AUDIENCE[audience]:
+                    return False
+            else:
+                return False
+        return True
     kind = entity.split(":", 1)[0]
     if kind not in _kinds_declared(conn):
         return True
@@ -3307,7 +3508,7 @@ def trace(conn, entity, attr, known_at=None, audience="internal"):
     approval, who approved it, when it was learned and superseded), the batch that admitted it, the delivery row it
     arrived on in intake, the admission run's receipt, any open holds, and the links into and out of the entity."""
     known_at = known_at or "9999-12-31T23:59:59Z"
-    if not _attr_readable(conn, entity, attr, audience):
+    if not _attr_readable(conn, entity, attr, audience, known_at=known_at):
         return {"entity": entity, "attr": attr, "status": "refused: audience", "audience": audience,
                 "versions": [], "holds": [], "links": [], "found": False}
     versions = [dict(r) for r in _rows(conn, "SELECT stmt_id, value, valid_from, valid_to, source, origin, approval, approved_by, learned_at,"
@@ -3344,8 +3545,16 @@ def object_page(conn, entity, audience="internal"):
         return "# %s\n\n_not readable by '%s'_\n" % (entity, audience)
     hidden = [r for r in rows if not _attr_readable(conn, entity, r["attr"], audience)]
     rows = [r for r in rows if r not in hidden]
+    def _fmt_val(r):
+        if entity.startswith("flag:") and r["attr"] == P + "flag_keys":
+            fk = next((x["value"] for x in rows if x["attr"] == P + "flag_kind" and x["approval"] == "approved"), None)
+            parsed = _parse_flag_keys(r["value"], fk) if fk else None
+            if parsed and len(parsed) > 10:
+                return "%d keys (%s, ...)" % (len(parsed), ", ".join(parsed[:10]))
+        return r["value"]
+
     lines = ["# %s" % entity, "", "| Row | Value | Origin | Approval |", "|---|---|---|---|"]
-    lines += ["| %s | %s | %s | %s%s |" % (r["attr"].replace(P, ""), r["value"], r["origin"], r["approval"],
+    lines += ["| %s | %s | %s | %s%s |" % (r["attr"].replace(P, ""), _fmt_val(r), r["origin"], r["approval"],
                                            " by " + r["approved_by"] if r["approved_by"] else "") for r in rows]
     if hidden:
         lines += ["", "_%d row%s not readable by '%s'_" % (len(hidden), "" if len(hidden) == 1 else "s", audience)]
@@ -3356,4 +3565,10 @@ def object_page(conn, entity, audience="internal"):
         marts = [m for m, v in conn.execute("SELECT entity, value FROM current WHERE attr = ? AND approval = 'approved'", (P + "mart_surfaces",))
                  if entity in (v or "").split("|")]
         lines += ["", "**Marts that answer from it:** " + (", ".join(marts) or "none")]
+    if entity.startswith("flag:") and rows:
+        short = entity[5:]
+        pat = re.compile(r"(?<![A-Za-z0-9_])flag(?::|\(\s*(?:flag:)?)" + re.escape(short) + r"(?:\s*\)|(?![\w.:-]))", re.I)
+        marts = sorted({m for m, v in conn.execute("SELECT entity, value FROM current WHERE attr = ? AND approval = 'approved'", (P + "mart_scope",))
+                        if pat.search(v or "")})
+        lines += ["", "**Marts scoped by it:** " + (", ".join(marts) or "none")]
     return "\n".join(lines) + "\n"

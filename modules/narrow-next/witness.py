@@ -147,6 +147,77 @@ def exercise(c, root):
         assert "refused" in bad["status"] and "dx1" in str(bad), bad["status"]
         print(name, len(keys), len(p), len(proposals), len(dims)+1, "questions passed", flush=True)
 
+    # Marks-only governed key-list witness on the same synthetic Cedar Valley cohorts (Q1c + Q5b + staleness).
+    marks_marts = []
+    for idx, (name, members) in enumerate(cohorts.items()):
+        expr = flags[name]
+        keys = {"member:" + k for k in members}
+        mflag = nn.save_flag(c, "member", keys=sorted(keys), label=name + " marks", made_by="test", from_view="Cedar marks")
+        assert keys == {r[0] for r in c.execute(nn.SIZE, (mflag,))}
+        mp = nn.profile(c, mflag)
+        verify_numbers(mp, claims, keys)
+        mprop = nn.picks(mp)
+        assert mprop and all("{" not in r["why"] for r in mprop)
+        mmart = nn.make_mart(c, mflag, mp)
+        mprops = dict(c.execute("SELECT attr,value FROM nn_marts WHERE mart=?", (mmart,)))
+        assert mprops["mart_scope"] == mflag
+        # Test-only approval on this disposable synthetic copy, never in the proposal API.
+        rev_before = nn.sl.data_revision(c)
+        t_mart = "2026-04-04T00:0%d:00Z" % (idx * 3)
+        t_prop = "2026-04-04T00:0%d:00Z" % (idx * 3 + 1)
+        t_appr = "2026-04-04T00:0%d:00Z" % (idx * 3 + 2)
+        nn.sl.admit_rows(c, "test-marks-mart-" + name, [(mmart, a, v) for a, v in mprops.items()], t_mart)
+        # 1. Before flag is admitted: marks-only mart MUST fail closed at Q5b.
+        unres = nn.sl.plan(c, dict(mart=mmart, measures=["claimants"], dimensions=[]), record=False)
+        assert "refused" in unres["status"] and "no approved key flag" in unres["status"], unres["status"]
+        # 2. Admitted as proposed (inferred, not yet approved): MUST STILL fail closed and stay hidden on object_page.
+        nn.sl.admit_rows(c, "test-marks-flag-" + name, nn.flag_rows(c, mflag), t_prop, origin="inferred")
+        prop_only = nn.sl.plan(c, dict(mart=mmart, measures=["claimants"], dimensions=[]), record=False)
+        assert "refused" in prop_only["status"] and "no approved key flag" in prop_only["status"], prop_only["status"]
+        assert "not readable by 'internal'" in nn.sl.object_page(c, mflag)
+        # 3. Approve governed key-list flag via recorded decision; NON_DATA keeps data_revision & star fresh!
+        nn.sl.k.approve(c, mflag, "witness-steward", "dec-marks-" + name, t_appr)
+        assert nn.sl.data_revision(c) == rev_before
+        fields = set(mprops["mart_fields"].split("|"))
+        measures = sorted(fields & {"paid_amount", "allowed_amount", "claimants", "stay_days"})
+        dims = sorted(fields - set(measures))
+        assert "claimants" in measures and "service_month" in dims
+        for dim in [None] + dims:
+            q = dict(measures=measures, dimensions=[dim] if dim else [])
+            if dim:
+                q["keyset"] = dict(kind="member", expr="via(~claim_member/from_date) >= 2025-01-01")
+            combined = f"({expr}) and (via(~claim_member/from_date) >= 2025-01-01)" if dim else expr
+            narrow = nn.sl.plan(c, dict(q, mart=mmart), record=False)
+            wide = nn.sl.plan(c, dict(q, keyset=dict(kind="member", expr=combined)), record=False)
+            assert narrow["status"] == wide["status"] == "answered", (q, narrow["status"], wide["status"])
+            assert narrow["served_by"]["surface"] == "surface:star", narrow["served_by"]
+            assert narrow["rows"] and narrow["rows"] == wide["rows"], (name, dim)
+            if dim is None:
+                tall = nn.sl.plan(c, dict(q, force_surface="surface:tall",
+                                          keyset=dict(kind="member", expr=mflag)), record=False)
+                assert tall["status"] == "answered" and tall["rows"] == narrow["rows"], (name, "tall")
+        mbad = nn.sl.plan(c, dict(mart=mmart, measures=["claimants"], dimensions=["dx1"]), record=False)
+        assert "refused" in mbad["status"] and "dx1" in str(mbad), mbad["status"]
+        fpage = nn.sl.object_page(c, mflag)
+        assert mmart in fpage and "Marts scoped by it:" in fpage and "flag_kind | member" in fpage
+        marks_marts.append((name, mflag, mmart, t_appr, measures))
+        print(name + " (marks)", len(keys), len(mp), len(mprop), len(dims)+1, "questions passed", flush=True)
+
+    # 4. Data revision change invalidates bound marks-only flags at current time, while historical known_at stays reproducible.
+    name0, mflag0, mmart0, t_appr0, meas0 = marks_marts[0]
+    ref_hist = nn.sl.plan(c, dict(measures=meas0, dimensions=[], force_surface="surface:tall",
+                                  keyset=dict(kind="member", expr=mflag0), known_at=t_appr0), record=False)
+    nn.sl.admit_rows(c, "test-marks-rev-bump", [("member:M_REV_BUMP", "sex", "F")], "2026-04-05T00:00:00Z", origin="observed")
+    stale = nn.sl.plan(c, dict(mart=mmart0, measures=meas0, dimensions=[]), record=False)
+    assert "refused" in stale["status"] and "refresh the flag" in stale["status"], stale["status"]
+    hist_ok = nn.sl.plan(c, dict(measures=meas0, dimensions=[], force_surface="surface:tall",
+                                 keyset=dict(kind="member", expr=mflag0), known_at=t_appr0), record=False)
+    assert hist_ok["status"] == "answered" and hist_ok["rows"] == ref_hist["rows"]
+    before_flag = nn.sl.plan(c, dict(measures=meas0, dimensions=[], force_surface="surface:tall",
+                                     keyset=dict(kind="member", expr=mflag0), known_at="2026-04-03T00:00:00Z"), record=False)
+    assert "refused" in before_flag["status"] and "no approved key flag" in before_flag["status"], before_flag["status"]
+    print("marks staleness & historical replay passed", flush=True)
+
 
 if __name__ == "__main__":
     root = Path(sys.argv[1])

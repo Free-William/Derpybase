@@ -79,6 +79,32 @@ def metadata(conn, flag):
     return row
 
 
+def flag_rows(conn, flag, sensitivity="internal"):
+    """Build the (entity, attr, value) store rows for a governed key-list binding of a proposed flag.
+    No approval or admission happens here: a person or policy admits and approves these rows through the kernel gate."""
+    kind, _expr, label, revision, attrs = metadata(conn, flag)
+    if sensitivity not in sl.AUDIENCE:
+        raise ValueError("unknown sensitivity")
+    made_by, from_view = conn.execute("SELECT made_by, from_view FROM nn_flags WHERE flag=?", (flag,)).fetchone()
+    keys = [r[0] for r in conn.execute(SIZE, (flag,))]
+    if not keys:
+        raise ValueError("empty key list")
+    encoded = json.dumps(keys) if any("|" in k for k in keys) else "|".join(keys)
+    out = [
+        (flag, "flag_label", label),
+        (flag, "flag_kind", kind),
+        (flag, "flag_sensitivity", sensitivity),
+        (flag, "flag_keys", encoded),
+        (flag, "flag_revision", str(revision)),
+        (flag, "flag_from_view", from_view),
+        (flag, "flag_made_by", made_by),
+    ]
+    used = sorted(set(json.loads(attrs or "[]")))
+    if used:
+        out.append((flag, "flag_fields", "|".join(used)))
+    return out
+
+
 def source(field):
     alias = "f" if field["source"] == "claim" else "d"
     col = alias + "." + field["attr"]

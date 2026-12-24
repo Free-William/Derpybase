@@ -451,7 +451,9 @@ def to_sql(T, program, scope, table, *, order_col=None, schema=None, source_cols
     For `record_patch` programs, pass `source_cols` (done automatically by `checked_sql` / `run_sql_table` / `load_sql`)
     to project each column once with patched values replacing originals by name; without `source_cols`, schema-free SQL
     emits only the single JSON `"derpish patch"` column (no wildcard) so selecting it by name never collides with
-    unknown source columns.
+    unknown source columns. Both direct and layered `record_patch` queries always emit explicit `ORDER BY`
+    (`src."<order_col>"` when given, `src.rowid` by default) so row order stays aligned with the source even under
+    `PRAGMA reverse_unordered_selects=ON`.
     """
     return _compile_sql_with_fields(
         T, program, scope, table, order_col=order_col, schema=schema, source_cols=source_cols,
@@ -970,7 +972,7 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
                     return patch_obj
 
             if not layers and keys is None:
-                order_by = (" ORDER BY src.%s" % _q(order_col)) if order_col is not None else ""
+                order_by = " ORDER BY src.%s" % (_q(order_col) if order_col is not None else "rowid")
                 return "SELECT %s FROM %s%s" % (_select_list("src"), source, order_by), fields, kind, patch_info
             # Materialized CTEs (joined back to the original table only when projecting untouched source columns).
             prefix = "derpish l" if not table.lower().startswith("derpish l") else "_derpish l"

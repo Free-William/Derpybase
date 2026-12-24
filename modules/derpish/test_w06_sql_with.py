@@ -263,6 +263,112 @@ class TestW06SQLCoverage(unittest.TestCase):
                 (50, 20, "prior"),
             )
 
+    def test_record_patch_reverse_unordered_selects(self):
+        # Regression (B35 PR 1122): direct 0-layer record_patch must default to ORDER BY src.rowid
+        # so PRAGMA reverse_unordered_selects=ON cannot reverse rows or mispair patch-only outputs.
+        con = sqlite3.connect(":memory:")
+        self.addCleanup(con.close)
+        con.executescript(
+            'CREATE TABLE copy_jars(tag, "Derpish Patch");'
+            "INSERT INTO copy_jars VALUES (0, 'A'), (1, 'B'), (2, 'C');"
+            "PRAGMA reverse_unordered_selects=ON;"
+        )
+        syn = dl.Language()
+        sc = "tables"
+        syn.programs[("copytag", sc)] = {
+            "program": "copytag", "scope": sc, "takes": "row", "gives": "answer",
+            "says": "copytag of {1}", "about": "test", "source": "W06",
+        }
+        syn.steps[("copytag", sc)] = [
+            {"program": "copytag", "scope": sc, "step": "1", "name": "t", "word": "field", "args": 'row|"tag"'},
+            {"program": "copytag", "scope": sc, "step": "2", "name": "answer", "word": "with", "args": 'row|"note"|t'},
+        ]
+        for ordinal in ("tag", None):
+            with self.subTest(case="copytag_raw", ordinal=ordinal):
+                q = cp.to_sql(syn, "copytag", sc, "copy_jars", order_col=ordinal)
+                self.assertEqual([json.loads(r[0])["note"] for r in con.execute(q)], [0, 1, 2])
+            with self.subTest(case="copytag_checked", ordinal=ordinal):
+                qc = cp.checked_sql(con, "copy_jars", syn, "copytag", sc, order_col=ordinal)
+                self.assertEqual(
+                    con.execute('SELECT tag, "Derpish Patch", note FROM (' + qc + ")").fetchall(),
+                    [(0, "A", 0), (1, "B", 1), (2, "C", 2)],
+                )
+        q_load = cp.load_sql(con, syn, "copytag", sc, "copy_jars")
+        self.assertEqual(
+            con.execute('SELECT tag, "Derpish Patch", note FROM (' + q_load + ")").fetchall(),
+            [(0, "A", 0), (1, "B", 1), (2, "C", 2)],
+        )
+
+        # WITHOUT ROWID table with explicit order_col and load_sql under reverse_unordered_selects=ON
+        con.execute('CREATE TABLE copy_jars_wr(tag INTEGER PRIMARY KEY, "Derpish Patch") WITHOUT ROWID')
+        con.executemany("INSERT INTO copy_jars_wr VALUES (?, ?)", [(0, "A"), (1, "B"), (2, "C")])
+        q_wr_raw = cp.to_sql(syn, "copytag", sc, "copy_jars_wr", order_col="tag")
+        self.assertEqual([json.loads(r[0])["note"] for r in con.execute(q_wr_raw)], [0, 1, 2])
+        q_wr_load = cp.load_sql(con, syn, "copytag", sc, "copy_jars_wr")
+        self.assertEqual(
+            con.execute('SELECT tag, "Derpish Patch", note FROM (' + q_wr_load + ")").fetchall(),
+            [(0, "A", 0), (1, "B", 1), (2, "C", 2)],
+        )
+
+        # All 6 rain jars programs (4 direct 0-layer + 2 layered) and 3 pantry programs preserve row order
+        jar_rows = [
+            {"big": 0, "small": 0, "tag": 0},
+            {"big": 5, "small": 2, "tag": 1},
+            {"big": 3, "small": 3, "tag": 2},
+            {"big": 1, "small": 0, "tag": 3},
+        ]
+        con.execute("CREATE TABLE rev_jars (big, small, tag)")
+        con.executemany("INSERT INTO rev_jars VALUES (?, ?, ?)", [(r["big"], r["small"], r["tag"]) for r in jar_rows])
+        for prog in (
+            "fill the big jar", "empty the big jar",
+            "fill the small jar", "empty the small jar",
+            "pour big into small", "pour small into big",
+        ):
+            want = [dl.run(self.T, prog, "games/rain jars", {"state": dict(r)}) for r in jar_rows]
+            for ordinal in (None, "tag"):
+                with self.subTest(prog=prog, ordinal=ordinal):
+                    q_chk = cp.checked_sql(con, "rev_jars", self.T, prog, "games/rain jars", order_col=ordinal)
+                    cur = con.execute(q_chk)
+                    cols = [d[0] for d in cur.description]
+                    got = []
+                    for row in cur.fetchall():
+                        rec = dict(zip(cols, row))
+                        self.assertIsNone(rec.pop("derpish hold_reason", None))
+                        got.append(rec)
+                    self.assertEqual([g["tag"] for g in got], [0, 1, 2, 3])
+                    self.assertEqual(got, want)
+                    q_raw = cp.to_sql(self.T, prog, "games/rain jars", "rev_jars", order_col=ordinal)
+                    patches = [json.loads(r[0]) for r in con.execute(q_raw)]
+                    self.assertEqual([dict(r, **p) for r, p in zip(jar_rows, patches)], want)
+
+        pantry_rows = [
+            {"money": 100, "boxes": 0, "helpers": 4, "hours": 0, "tag": 0},
+            {"money": 25, "boxes": 10, "helpers": 1, "hours": 3, "tag": 1},
+            {"money": 60, "boxes": 2, "helpers": 2, "hours": 1, "tag": 2},
+        ]
+        con.execute("CREATE TABLE rev_pantry (money, boxes, helpers, hours, tag)")
+        con.executemany(
+            "INSERT INTO rev_pantry VALUES (?, ?, ?, ?, ?)",
+            [(r["money"], r["boxes"], r["helpers"], r["hours"], r["tag"]) for r in pantry_rows],
+        )
+        for prog in ("buy boxes", "open another hour", "run a box drive"):
+            want = [dl.run(self.T, prog, "business/food pantry", {"state": dict(r)}) for r in pantry_rows]
+            for ordinal in (None, "tag"):
+                with self.subTest(prog=prog, ordinal=ordinal):
+                    q_chk = cp.checked_sql(con, "rev_pantry", self.T, prog, "business/food pantry", order_col=ordinal)
+                    cur = con.execute(q_chk)
+                    cols = [d[0] for d in cur.description]
+                    got = []
+                    for row in cur.fetchall():
+                        rec = dict(zip(cols, row))
+                        rec.pop("derpish hold_reason", None)
+                        got.append(rec)
+                    self.assertEqual([g["tag"] for g in got], [0, 1, 2])
+                    self.assertEqual(got, want)
+                    q_raw = cp.to_sql(self.T, prog, "business/food pantry", "rev_pantry", order_col=ordinal)
+                    patches = [json.loads(r[0]) for r in con.execute(q_raw)]
+                    self.assertEqual([dict(r, **p) for r, p in zip(pantry_rows, patches)], want)
+
     def test_record_patch_collisions_and_new_fields(self):
         con = sqlite3.connect(":memory:")
         self.addCleanup(con.close)

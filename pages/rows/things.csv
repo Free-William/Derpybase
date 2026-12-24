@@ -1,5 +1,5 @@
 id,title,path,one_line
-kernel,The reference kernel,kernel/README.md,"The gate and the store in about 850 lines of Python and SQLite, 188 witness checks, 66 deliberate breaks all caught"
+kernel,The reference kernel,kernel/README.md,"The gate and the store in about 860 lines of Python and SQLite, 193 witness checks, 66 deliberate breaks all caught"
 spec,The spec,spec/DERPYbase-spec-draft-0.1-merge-5.md,"The whole design, draft 0.1 merge 5; Part 0.1 says which sections a goal needs"
 semantic-engine,Semantic layer engine,docs/12-the-semantic-layer.md,"Planner, relationships, transposing and result states: every architecture joined by keys, no cubes"
 viz-kit,The viz kit,semantic-layer/ux/viz/,"The default viewer's charts: every semantic-layer element is itself a viz, and Studio, Selves and team views draw with it"

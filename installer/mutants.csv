@@ -1,0 +1,10 @@
+file,old,new,why
+box_doctor.py,"        if r[""catalogued""] == ""yes"" and r[""wake_model""] == ""yes"":","        if False:",catalogued remediation wrongly allowed to wake model
+box_doctor.py,"                    if item not in prof_caps:","                    if False:",missing disk-caps.csv item not caught
+box_doctor.py,"    wake_model = any(r[""status""] != ""OK"" and (r[""catalogued""] != ""yes"" or r[""wake_model""] == ""yes"") for r in status_rows)","    wake_model = False",uncatalogued failure fails to wake model
+box_doctor.py,"    wake_model = any(r[""status""] != ""OK"" and (r[""catalogued""] != ""yes"" or r[""wake_model""] == ""yes"") for r in status_rows)","    wake_model = any(r[""status""] != ""OK"" for r in status_rows)",catalogued failure wrongly wakes model
+box_doctor.py,"        if dirty != ""no"" or unique_commits == ""unknown"" or (isinstance(unique_commits, int) and unique_commits > 0):","        if False:",dirty or unique-commit clones wrongly marked safe for cleanup
+box_doctor.py,"                elif free_gb < alarm_gb:","                elif False:",disk below alarm threshold ignored
+box_doctor.py,"                if len(stalled) >= int(float(chk[""fail_threshold""])):","                if False:",zero-byte stalled outbox files ignored
+box_doctor.py,"                if age_min >= fail_m:","                if False:",stalled outbox age failure ignored
+box_doctor.py,"    return 0 if report[""ok""] else 1","    return 0",CLI exits 0 even on box doctor failure

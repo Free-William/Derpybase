@@ -53,17 +53,17 @@ def receive(s):
         if len(data) != int(r["bytes"]) or hashlib.sha256(data).hexdigest() != r["sha256"]:
             raise ValueError("manifest mismatch " + name)
         files[name] = r["sha256"]
+        if r["feed"] in ("MCD_ROSTER", "CAP_820") and r["feed"] in s:
+            raise ValueError("multiple deliveries for " + r["feed"])
+        try:
+            expected_rows = int((r.get("rows") or "").strip())
+        except ValueError as exc:
+            raise ValueError("row count " + name) from exc
+        rows = list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline="")))
+        if len(rows) != expected_rows:
+            raise ValueError("row count " + name)
         if r["feed"] in ("MCD_ROSTER", "CAP_820"):
-            if r["feed"] in s:
-                raise ValueError("multiple deliveries for " + r["feed"])
-            rows = list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline="")))
-            if len(rows) != int(r["rows"]):
-                raise ValueError("row count " + name)
             s[r["feed"]] = rows
-        elif r.get("rows", "") != "":
-            rows = list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline="")))
-            if len(rows) != int(r["rows"]):
-                raise ValueError("row count " + name)
     if set(files) != {p.name for p in (folder / month).iterdir() if p.is_file()}:
         raise ValueError("unlisted file")
     if not s.get("MCD_ROSTER") or "CAP_820" not in s:
@@ -84,10 +84,10 @@ def receive(s):
 def roster(s):
     active = defaultdict(list)
     for i, r in enumerate(s["MCD_ROSTER"], 2):
-        mid = r["medicaid_id"].strip()
+        mid = (r["medicaid_id"] or "").strip()
         cell = (r["rate_cell"] or "").strip()
         try:
-            start, end = (date.fromisoformat(r[x]) for x in ("eligibility_start", "eligibility_end"))
+            start, end = (date.fromisoformat(r[x] or "") for x in ("eligibility_start", "eligibility_end"))
         except ValueError:
             s["holds"].append(("834", i, "invalid eligibility date"))
             continue
@@ -104,7 +104,7 @@ def reconcile(s):
     payments = defaultdict(list)
     seen = set()
     for i, r in enumerate(s["CAP_820"], 2):
-        mid, ref = r["medicaid_id"].strip(), r["remittance_id"].strip()
+        mid, ref = (r["medicaid_id"] or "").strip(), (r["remittance_id"] or "").strip()
         cell = (r["rate_cell"] or "").strip()
         if not ref or ref in seen:
             raise ValueError("blank or repeated remittance at line %d" % i)
@@ -112,7 +112,7 @@ def reconcile(s):
         if not mid or not cell or r["payment_month"] != s["month"] or r["coverage_month"] != s["month"] or r["adjustment_reason"]:
             s["holds"].append(("820", i, "missing key, adjustment or other period"))
             continue
-        value = r["capitation_amount"]
+        value = r["capitation_amount"] or ""
         if not re.fullmatch(r"[0-9]+[.][0-9]{2}", value) or Decimal(value) <= 0:
             s["holds"].append(("820", i, "invalid current amount"))
             continue

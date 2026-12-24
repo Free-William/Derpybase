@@ -163,11 +163,12 @@ class Close(unittest.TestCase):
         self.assertTrue(any(h[0] == "820" and h[1] == 2 for h in s["holds"]))
 
     def test_invalid_roster_date_held_not_crash(self):
-        # ENT-02: a single invalid calendar date in MCD_ROSTER is held as an 834 hold; valid rows still close.
+        # ENT-02: a single invalid calendar date or short row in MCD_ROSTER is held as an 834 hold; valid rows still close.
         self.roster = [
             self.roster[0],
             "M1,030,2024-01-01,9999-12-31,A",
             "M2,030,2024-01-01,2025-02-30,A",
+            "M7,030,2025-01-01",
         ]
         self.cap = [self.cap[0], "r1,M1,2025-01,2025-01,A,10.00,"]
         self.drop()
@@ -176,23 +177,25 @@ class Close(unittest.TestCase):
         self.assertEqual(len(s["matched"]), 1)
         self.assertEqual(s["matched"][0][0], "M1")
         self.assertTrue(any(h[0] == "834" and h[1] == 3 for h in s["holds"]))
+        self.assertTrue(any(h[0] == "834" and h[1] == 4 for h in s["holds"]))
 
     def test_auxiliary_manifest_row_count_verified(self):
-        # ENT-03: MANIFEST.csv row count must be checked for every CSV file listed, not just MCD_ROSTER and CAP_820.
-        extra = ("CLAIMS_837", "CLAIMS_837.csv", ["id,val", "1,x"])
-        with (self.folder.parent / "MANIFEST.csv").open("w", newline="") as f:
-            w = csv.writer(f)
-            w.writerow("delivery_month feed file rows bytes sha256".split())
-            for feed, name, lines, row_count in (
-                ("MCD_ROSTER", "MCD_ROSTER", self.roster, len(self.roster) - 1),
-                ("CAP_820", "CAP_820", self.cap, len(self.cap) - 1),
-                (extra[0], extra[1], extra[2], 999999),
-            ):
-                data = ("\n".join(lines) + "\n").encode()
-                (self.folder / name).write_bytes(data)
-                w.writerow([self.month, feed, name, row_count, len(data), hashlib.sha256(data).hexdigest()])
-        with self.assertRaisesRegex(ValueError, "receive: row count CLAIMS_837.csv"):
-            close.run(self.root, self.month)
+        # ENT-03: MANIFEST.csv row count must be present and accurate for every CSV file listed, not just MCD_ROSTER and CAP_820.
+        extra = ("CLAIMS_837", "CLAIMS_837.csv", ["id,val", "1,x", "2,y"])
+        for bad_count in (999999, ""):
+            with (self.folder.parent / "MANIFEST.csv").open("w", newline="") as f:
+                w = csv.writer(f)
+                w.writerow("delivery_month feed file rows bytes sha256".split())
+                for feed, name, lines, row_count in (
+                    ("MCD_ROSTER", "MCD_ROSTER", self.roster, len(self.roster) - 1),
+                    ("CAP_820", "CAP_820", self.cap, len(self.cap) - 1),
+                    (extra[0], extra[1], extra[2], bad_count),
+                ):
+                    data = ("\n".join(lines) + "\n").encode()
+                    (self.folder / name).write_bytes(data)
+                    w.writerow([self.month, feed, name, row_count, len(data), hashlib.sha256(data).hexdigest()])
+            with self.assertRaisesRegex(ValueError, "receive: row count CLAIMS_837.csv"):
+                close.run(self.root, self.month)
 
     def test_handoffs_validation_can_do_grammar_and_signer_identity(self):
         # ENT-04: unknown task_kind and duplicate handoff steps refused; person|tool can_do accepted;

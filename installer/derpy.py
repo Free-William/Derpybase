@@ -2289,7 +2289,7 @@ def link_cli(cmd, argv):
         import bus_digest
         try:
             return bus_digest.main(link, cfg, HOME, argv)
-        except (ValueError, OSError, KeyError) as exc:
+        except (ValueError, OSError, KeyError, csv.Error) as exc:
             raise SystemExit(str(exc))
     if cmd == "inbox":
         for when, mid, body in link.inbox(cfg, int(argv[0]) if argv and argv[0].isdigit() else 10):

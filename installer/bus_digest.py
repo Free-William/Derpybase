@@ -36,7 +36,7 @@ def matches(body, index):
         if kind == 'branch':
             found = re.search(r'(?<![\w./-])' + token + r'(?=$|/|[^\w./-]|\.(?!\w))', body)
         elif kind == 'pr':
-            pattern = r'(?:(?<![\w/])(?:PR\s*#?\s*|#)|/pull/)' + token + r'(?!\w)'
+            pattern = r'(?:(?<![\w/])PR\s*#?\s*|/pull/)' + token + r'(?!\w)'
             found = re.search(pattern, body, re.I)
         else:
             found = re.search(r'(?<![\w./-])' + token + r'(?![\w/-]|\.[\w])', body)
@@ -49,7 +49,7 @@ def render(path, entities, messages):
     index, owners = routes(path)
     groups = {thread: [] for thread in owners}
     for key, item in sorted(entities.items()):
-        if not key.startswith('work:') or item.get('mode') == 'play':
+        if not key.startswith('work:') or item.get('mode') == 'play' or item.get('status') in ('done', 'checked'):
             continue
         thread = index.get(('job', key))
         owner = item.get('owner', '').removeprefix('member:') or 'unclaimed'
@@ -77,6 +77,7 @@ def draft(path, kind, job, brief, result, writer, seq, seen):
     branches = [key for (k, key), t in index.items() if k == 'branch' and t == thread]
     if kind not in steps or len(branches) != 1:
         raise ValueError('Expected a known job kind and one branch for the thread')
+    brief, result = (' '.join(value.split()).replace('|', '¦') for value in (brief, result))
     return (f'Draft (unreserved) {writer}.{seq:06d} seen={seen} | {kind} {job} | {owners[thread]} | '
             f'{brief} | {branches[0]} | {steps[kind]} | result {result} | return {thread}')
 

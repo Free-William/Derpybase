@@ -23,11 +23,14 @@ def paths(steps):
 
 class CompilerParity(unittest.TestCase):
     def test_always_evaluates_its_argument(self):
-        for run in paths([("day", "read date", 'x|"iso"'), ("answer", "always", "day")]):
+        # A valid kind produces a hold that always accepts. An invalid kind
+        # must still raise, even when the compiler could discard the result.
+        steps = [("value", "unsure as", 'x|"sensor"'), ("answer", "always", "value")]
+        for run in paths(steps):
             with self.subTest(path=run):
-                self.assertIs(run("2024-02-29"), True)
-                with self.assertRaises(ValueError):
-                    run("2024-02-30")
+                self.assertIs(run(next(iter(dl.unsure_kinds()))), True)
+                with self.assertRaisesRegex(ValueError, "not a kind of unsure"):
+                    run("unknown kind")
 
     def test_unsure_as_checks_the_kind(self):
         for run in paths([("answer", "unsure as", 'x|"sensor"')]):

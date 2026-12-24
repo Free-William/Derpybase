@@ -5,9 +5,9 @@ overlap window,calendar/booking,3,second start,whole number field,"pair|""second
 overlap window,calendar/booking,4,second end,whole number field,"pair|""second end"""
 overlap window,calendar/booking,5,start,larger of,first start|second start
 overlap window,calendar/booking,6,end,smaller of,first end|second end
-overlap window,calendar/booking,7,raw,minus,end|start
-overlap window,calendar/booking,8,open,at least,raw|0
-overlap window,calendar/booking,9,length,either,open|raw|0
+overlap window,calendar/booking,7,open,at least,end|start
+overlap window,calendar/booking,8,safe end,either,open|end|start
+overlap window,calendar/booking,9,length,minus,safe end|start
 pair start,calendar/booking,1,first start,whole number field,"pair|""first start"""
 pair start,calendar/booking,2,second start,whole number field,"pair|""second start"""
 pair start,calendar/booking,3,answer,larger of,first start|second start
@@ -37,9 +37,16 @@ pair fits,calendar/booking,23,dur positive,at least,ready duration|1
 pair fits,calendar/booking,24,range ok,both,ends ok|dur positive
 pair fits,calendar/booking,25,valid,both,all whole|range ok
 pair fits,calendar/booking,26,window,overlap window,pair
-pair fits,calendar/booking,27,length,field,"window|""length"""
-pair fits,calendar/booking,28,long enough,at least,length|ready duration
-pair fits,calendar/booking,29,answer,either,valid|long enough|valid
+pair fits,calendar/booking,27,start,field,"window|""start"""
+pair fits,calendar/booking,28,stop,field,"window|""end"""
+pair fits,calendar/booking,29,span,larger of,ready duration|0
+pair fits,calendar/booking,30,latest,minus,9223372036854775807|span
+pair fits,calendar/booking,31,possible,at least,latest|start
+pair fits,calendar/booking,32,safe start,smaller of,start|latest
+pair fits,calendar/booking,33,slot end,plus,safe start|span
+pair fits,calendar/booking,34,within,at least,stop|slot end
+pair fits,calendar/booking,35,long enough,both,within|possible
+pair fits,calendar/booking,36,answer,either,valid|long enough|valid
 pair slot,calendar/booking,1,ok,pair fits,pair
 pair slot,calendar/booking,2,bad,not,ok
 pair slot,calendar/booking,3,window,overlap window,pair

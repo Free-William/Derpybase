@@ -146,6 +146,7 @@ local time,python,"local_time({1}, {2}, {3}, {4})",,
 every day at,python,"every_day_at({1}, {2}, {3}, {4})",,
 day each month,python,"day_each_month({1}, {2}, {3})",,
 is whole number,python,(type({1}) is int),,
+is whole number,sql,(typeof({1}) = 'integer'),,"SQL: stored SQLite integer check (non-held; bool expressions handled in compile.py to match Python type(x) is int)"
 allowed only for,python,"dict({1}, only={2})",,
 is allowed,python,"is_allowed({1}, {2})",,
 match by,python,"match_by({1}, {2}, {3})",,

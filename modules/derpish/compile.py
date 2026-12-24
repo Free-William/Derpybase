@@ -800,7 +800,10 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
     reasons = templates(T, "sql reason")
     layers = _Layers()
     table_ctx = (table, schema)
-    expr, _held, reason, _eager = _sql_value(T, tpl, reasons, program, scope, p["gives"], takes[0], layers, table_ctx)
+    got = _sql_value(T, tpl, reasons, program, scope, p["gives"], takes[0], layers, table_ctx)
+    if isinstance(got, _SqlRowMap):
+        got = _serialize_row_map_json(got, layers, program)
+    expr, _held, reason, _eager = got
     if expr is _ROW_KEYS_SENTINEL:
         raise NoSQL("the word 'keys of' has no standalone SQL yet (%s)" % program)
     fields = list(layers.inputs.keys())
@@ -818,7 +821,10 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
             tref, check, ", ".join(aliases))
     if not layers and layers.inputs and keys is None:
         # A direct field read has no intermediate SELECT to bind an input alias.
-        expr, _held, reason, _eager = _sql_value(T, tpl, reasons, program, scope, p["gives"], takes[0], None, table_ctx)
+        got = _sql_value(T, tpl, reasons, program, scope, p["gives"], takes[0], None, table_ctx)
+        if isinstance(got, _SqlRowMap):
+            got = _serialize_row_map_json(got, None, program)
+        expr, _held, reason, _eager = got
     # A consumer such as NOT can turn a rejected date into a real answer.
     if reason:
         expr = "(CASE WHEN %s IS NULL THEN %s END)" % (reason, expr)
@@ -868,6 +874,207 @@ class _Layers(list):
         super().__init__()
         self.memo = {}
         self.inputs = {}
+        self.bool_flags = {}
+
+
+class _SqlRowMap:
+    """Compile-time dict of named field values (from `new row`, `with`, or multi-output subprograms)."""
+    def __init__(self, fields, *, held=None, reason=None, eager=None):
+        self.fields = dict(fields)
+        self.held = held
+        self.reason = reason
+        self.eager = eager
+
+    def with_hold(self, held, reason, eager):
+        return _SqlRowMap(
+            self.fields,
+            held=_sql_any_pred([held, self.held]),
+            reason=_sql_coalesce([reason, self.reason]),
+            eager=_sql_coalesce([eager, self.eager]),
+        )
+
+
+_BLOB_JSON_HOLD = "SQL JSON cannot represent blob value"
+_REAL_JSON_HOLD = "SQL JSON cannot represent non-finite or inexact real value"
+
+
+def _sql_const_text(T, scope, arg):
+    k = dl.arg_kind(arg)
+    if k == "text":
+        return arg[1:-1]
+    if k == "ctx":
+        return str(dl.ctx_value(_ctx(T, arg[1:], scope)))
+    return None
+
+
+def _sql_is_plain_literal(expr):
+    if not isinstance(expr, str) or not expr:
+        return False
+    if re.fullmatch(r"-?\d+", expr):
+        return True
+    if expr[0] == "'" and expr[-1] == "'" and "'" not in expr[1:-1].replace("''", ""):
+        return True
+    return False
+
+
+def _sql_json_bad_real(v):
+    return (
+        "(CASE WHEN typeof(%s) = 'real' THEN "
+        "(CASE WHEN (%s - %s) IS NULL THEN 1 "
+        "WHEN CAST(json_quote(%s) AS REAL) <> %s THEN 1 "
+        "WHEN json_valid(json_quote(%s)) = 0 THEN 1 "
+        "ELSE 0 END) ELSE 0 END)" % (v, v, v, v, v, v)
+    )
+
+
+def _sql_bool_either(cond_val, t_flag, f_flag):
+    if t_flag == f_flag:
+        return t_flag
+    return "(CASE WHEN %s THEN %s ELSE %s END)" % (_sql_truthy(cond_val), t_flag or "0", f_flag or "0")
+
+
+def _sql_bool_for_step(T, word, parts, flags):
+    if T.words[word]["gives"] == "yes or no":
+        return "1"
+    if word == "held when":
+        return flags[1]
+    if word == "either":
+        return _sql_bool_either(parts[0], flags[1], flags[2])
+    if word in ("smaller of", "earlier of", "larger of", "later of"):
+        left, right = flags
+        if left == right:
+            return left
+        op = "<=" if word in ("smaller of", "earlier of") else ">="
+        return "(CASE WHEN +(%s) COLLATE BINARY %s +(%s) COLLATE BINARY THEN %s ELSE %s END)" % (
+            parts[0], op, parts[1], left or "0", right or "0")
+    return None
+
+
+def _sql_json_value_expr(v, bool_flag):
+    if bool_flag is None:
+        return v
+    if bool_flag == "1":
+        return "json(CASE WHEN %s IS NULL THEN 'null' WHEN %s THEN 'true' ELSE 'false' END)" % (v, v)
+    return (
+        "json(CASE WHEN %s THEN (CASE WHEN %s IS NULL THEN 'null' WHEN %s THEN 'true' ELSE 'false' END) "
+        "ELSE json_quote(%s) END)" % (bool_flag, v, v, v)
+    )
+
+
+def _sql_checked_whole_scalar(col, item, layers, bind_fn=None):
+    v, hp, r, e = item
+    val, _hc, reason, _ec, _nmh = _sql_col_expr("@whole column", col, v)
+    if hp is not None:
+        val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val)
+        reason = "(CASE WHEN %s THEN %s ELSE %s END)" % (hp, r or "NULL", reason)
+    if bind_fn is not None:
+        return bind_fn(val, None, reason, e, True)
+    return _layer(layers, val, held_col=None, reason=reason, eager=e, null_means_held=True)
+
+
+def _sql_row_map_get_field(row_map, col, layers, bind_fn=None):
+    if col not in row_map.fields:
+        mismatch = dl.field_spelling(row_map.fields, col)
+        if mismatch is not None:
+            r_lit = _sql_lit(mismatch.note)
+            if row_map.held is not None:
+                r_col = "(CASE WHEN %s THEN %s ELSE %s END)" % (row_map.held, row_map.reason or "NULL", r_lit)
+                e_col = row_map.eager
+            else:
+                r_col, e_col = r_lit, None
+            if bind_fn is not None:
+                return bind_fn("NULL", "1", r_col, e_col, False)
+            return _layer(layers, "NULL", held_col="1", reason=r_col, eager=e_col, null_means_held=False)
+        if row_map.held is not None:
+            if bind_fn is not None:
+                return bind_fn("NULL", "(CASE WHEN %s THEN 1 END)" % row_map.held, row_map.reason, row_map.eager, False)
+            return _layer(layers, "NULL", held_col="(CASE WHEN %s THEN 1 END)" % row_map.held,
+                          reason=row_map.reason, eager=row_map.eager, null_means_held=False)
+        return ("NULL", None, None, None) if bind_fn is None else _TScalar("NULL", None, None, None)
+    got = row_map.fields[col]
+    if isinstance(got, _SqlRowMap):
+        return got.with_hold(row_map.held, row_map.reason, row_map.eager) if row_map.held is not None else got
+    if isinstance(got, _TRowMap):
+        return got.with_hold(row_map.held, row_map.reason, row_map.eager) if row_map.held is not None else got
+    if row_map.held is None:
+        return got
+    if bind_fn is not None:
+        v, hp, r, e = got.val, got.held, got.reason, got.eager
+        val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (row_map.held, v)
+        inner_h = ("(CASE WHEN %s THEN 1 END)" % hp) if hp else "NULL"
+        h_col = "(CASE WHEN %s THEN 1 ELSE %s END)" % (row_map.held, inner_h)
+        r_col = "(CASE WHEN %s THEN %s ELSE %s END)" % (row_map.held, row_map.reason or "NULL", r or "NULL")
+        e_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (
+            row_map.held, row_map.eager or "NULL", e or "NULL")) if (row_map.eager or e) else None
+        out = bind_fn(val, h_col, r_col, e_col, False)
+        out.bool_flag = got.bool_flag
+        return out
+    v, hp, r, e = got
+    val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (row_map.held, v)
+    inner_h = ("(CASE WHEN %s THEN 1 END)" % hp) if hp else "NULL"
+    h_col = "(CASE WHEN %s THEN 1 ELSE %s END)" % (row_map.held, inner_h)
+    r_col = "(CASE WHEN %s THEN %s ELSE %s END)" % (row_map.held, row_map.reason or "NULL", r or "NULL")
+    e_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (
+        row_map.held, row_map.eager or "NULL", e or "NULL")) if (row_map.eager or e) else None
+    out = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=False)
+    if layers is not None and v in layers.bool_flags:
+        layers.bool_flags[out[0]] = layers.bool_flags[v]
+    return out
+
+
+def _serialize_row_map_json(row_map, layers, program, *, guarded_by_outer=False):
+    is_guarded = guarded_by_outer or (row_map.held is not None)
+    json_pairs = []
+    field_hs, field_rs, field_es = [], [], []
+    blob_checks, real_checks = [], []
+    for k, item in row_map.fields.items():
+        if isinstance(item, _SqlRowMap):
+            nv, nh, nr, ne = _serialize_row_map_json(item, layers, program, guarded_by_outer=is_guarded)
+            if nh is not None:
+                field_hs.append(nh)
+            if nr is not None:
+                field_rs.append(nr)
+            if ne is not None:
+                field_es.append(ne)
+            json_pairs.append((_sql_lit(k), "json(%s)" % nv))
+            continue
+        v, hp, r, e = item
+        if not is_guarded and (hp is not None or r is not None or e is not None):
+            raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (k, program))
+        if hp is not None:
+            field_hs.append(hp)
+            field_rs.append(r or _sql_lit("SQL JSON row output cannot carry held field %r" % k))
+            if e is not None:
+                field_es.append(e)
+        elif r is not None or e is not None:
+            if r is not None:
+                field_hs.append("(%s IS NOT NULL)" % r)
+                field_rs.append(r)
+            if e is not None:
+                field_es.append(e)
+        if not _sql_is_plain_literal(v):
+            blob_checks.append("typeof(%s) = 'blob'" % v)
+            real_checks.append(_sql_json_bad_real(v))
+        bf = layers.bool_flags.get(v) if layers is not None else None
+        json_pairs.append((_sql_lit(k), _sql_json_value_expr(v, bf)))
+    blob_pred = _sql_any_pred(blob_checks)
+    real_pred = _sql_any_pred(real_checks)
+    blob_reason = ("(CASE WHEN %s THEN %s END)" % (blob_pred, _sql_lit(_BLOB_JSON_HOLD))) if blob_pred else None
+    real_reason = ("(CASE WHEN %s THEN %s END)" % (real_pred, _sql_lit(_REAL_JSON_HOLD))) if real_pred else None
+    # Outer `held when` takes precedence over any field-level hold, blob, or non-finite real check.
+    all_h = _sql_any_pred([row_map.held] + field_hs + [blob_pred, real_pred])
+    all_r = _sql_coalesce([row_map.reason] + field_rs + [blob_reason, real_reason])
+    all_e = _sql_coalesce([row_map.eager] + field_es)
+    json_expr = "json_object()" if not json_pairs else (
+        "json_object(%s)" % ", ".join("%s, %s" % pair for pair in json_pairs)
+    )
+    if all_h:
+        val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (all_h, json_expr)
+        h_col = "(CASE WHEN %s THEN 1 END)" % all_h
+    else:
+        val = json_expr
+        h_col = None
+    return _layer(layers, val, held_col=h_col, reason=all_r, eager=all_e, null_means_held=False)
 
 
 def _layer(layers, value, held_col=None, reason=None, eager=None, null_means_held=False):
@@ -976,9 +1183,21 @@ def _sql_truthy(expr):
     return "COALESCE((+(%s)) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0)" % expr
 
 
-def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers):
+def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, bool_flags=None):
     # Exact blank-vs-held semantics (B34 / CK1): plain missing fields remain falsy/comparable values as in Python,
     # while held steps stay NULL through consumers (`either`, `not`, `is`, `is one of`, `both`, `any of`).
+    if word == "is whole number":
+        v, hp = parts[0], hpreds[0]
+        bf = bool_flags[0] if bool_flags else None
+        if bf == "1":
+            return "0", None, None, None, False
+        not_whole = _sql_any_pred([hp, ("(%s)" % bf) if bf else None])
+        if not_whole:
+            val = "(CASE WHEN %s THEN 0 ELSE (typeof(%s) = 'integer') END)" % (not_whole, v)
+        else:
+            val = "(typeof(%s) = 'integer')" % v
+        return val, None, None, None, False
+
     if word == "either":
         cv, tv, ev = parts
         ch, th, eh = hpreds
@@ -1176,15 +1395,70 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers, tabl
         q = T.program(word, scope)
         if args != [p["takes"]]:
             raise NoSQL("%s hands %s something other than its row" % (program, word))
+        if "|" in q["gives"]:
+            fields = {
+                g: _sql_value(T, tpl, reasons, word, scope, g, source_column, layers, table_ctx)
+                for g in q["gives"].split("|")
+            }
+            return _SqlRowMap(fields)
         return _sql_value(T, tpl, reasons, word, scope, q["gives"], source_column, layers, table_ctx)
     if word == "keys of" and table_ctx is not None and args == [p["takes"]]:
         return _ROW_KEYS_SENTINEL, None, None, None
+    if word == "new row" and len(args) == 2:
+        col = _sql_const_text(T, scope, args[0])
+        if col is None:
+            raise NoSQL("new row requires a constant field name in SQL (step %r of %s)" % (s["name"], program))
+        k = dl.arg_kind(args[1])
+        if k == "ctx":
+            val = (_sql_lit(dl.ctx_value(_ctx(T, args[1][1:], scope))), None, None, None)
+        elif k == "text":
+            val = (_sql_lit(args[1][1:-1]), None, None, None)
+        elif k == "number":
+            val = (number(args[1]), None, None, None)
+        else:
+            val = _sql_value(T, tpl, reasons, program, scope, args[1], source_column, layers, table_ctx)
+            if not isinstance(val, _SqlRowMap) and val[0] is _ROW_KEYS_SENTINEL:
+                raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
+        return _SqlRowMap({col: val})
+    if word == "with" and len(args) == 3:
+        base = _sql_value(T, tpl, reasons, program, scope, args[0], source_column, layers, table_ctx)
+        if not isinstance(base, _SqlRowMap):
+            raise NoSQL("the word 'with' has no SQL yet (step %r of %s)" % (s["name"], program))
+        if base.held is not None:
+            raise NoSQL("with cannot modify a potentially held row in SQL (step %r of %s)" % (s["name"], program))
+        col = _sql_const_text(T, scope, args[1])
+        if col is None:
+            raise NoSQL("with requires a constant field name in SQL (step %r of %s)" % (s["name"], program))
+        k = dl.arg_kind(args[2])
+        if k == "ctx":
+            val = (_sql_lit(dl.ctx_value(_ctx(T, args[2][1:], scope))), None, None, None)
+        elif k == "text":
+            val = (_sql_lit(args[2][1:-1]), None, None, None)
+        elif k == "number":
+            val = (number(args[2]), None, None, None)
+        else:
+            val = _sql_value(T, tpl, reasons, program, scope, args[2], source_column, layers, table_ctx)
+            if not isinstance(val, _SqlRowMap) and val[0] is _ROW_KEYS_SENTINEL:
+                raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
+        nf = dict(base.fields)
+        nf[col] = val
+        return _SqlRowMap(nf)
     if word not in tpl:
         raise NoSQL("the word %r has no SQL yet (step %r of %s)" % (word, s["name"], program))
     if tpl[word] in ("@column", "@whole column"):
-        if args[0] != p["takes"] or dl.arg_kind(args[1]) not in ("text", "ctx"):
+        if dl.arg_kind(args[1]) not in ("text", "ctx"):
             raise NoSQL("%s takes a field of something other than its row" % program)
         col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(T, args[1][1:], scope)))
+        if args[0] != p["takes"]:
+            target = _sql_value(T, tpl, reasons, program, scope, args[0], source_column, layers, table_ctx)
+            if not isinstance(target, _SqlRowMap):
+                raise NoSQL("%s takes a field of something other than its row" % program)
+            got = _sql_row_map_get_field(target, col, layers)
+            if tpl[word] == "@column":
+                return got
+            if isinstance(got, _SqlRowMap):
+                raise NoSQL("%s hands a row to %r in SQL" % (program, word))
+            return _sql_checked_whole_scalar(col, got, layers)
         if tpl[word] == "@column":
             return _column(col, layers), None, None, None
         c = _column(col, layers)
@@ -1195,24 +1469,58 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers, tabl
         kind_val = args[0][1:-1]
         if kind_val not in dl.unsure_kinds():
             raise ValueError("%r is not a kind of unsure (rows/unsure.csv: %s)" % (kind_val, ", ".join(dl.unsure_kinds())))
-    parts, hpreds, notes, eagers = [], [], [], []
+    raw_args = []
     for a, sl in zip(args, slots):
-        hp, note, egr = None, None, None
         k = dl.arg_kind(a)
         if sl == "program":
             raise NoSQL("%s hands a program to %r; SQL here has no lists" % (program, word))
         if k == "ctx":
-            parts.append(_sql_lit(dl.ctx_value(_ctx(T, a[1:], scope))))
+            raw_args.append((_sql_lit(dl.ctx_value(_ctx(T, a[1:], scope))), None, None, None))
         elif k == "text":
-            parts.append(_sql_lit(a[1:-1]))
+            raw_args.append((_sql_lit(a[1:-1]), None, None, None))
         elif k == "number":
-            parts.append(number(a))
+            raw_args.append((number(a), None, None, None))
         else:
-            value, hp, note, egr = _sql_value(T, tpl, reasons, program, scope, a, source_column, layers, table_ctx)
-            parts.append(value)
-        hpreds.append(hp)
-        notes.append(note)
-        eagers.append(egr)
+            raw_args.append(_sql_value(T, tpl, reasons, program, scope, a, source_column, layers, table_ctx))
+
+    if word == "held when" and len(raw_args) == 3 and isinstance(raw_args[1], _SqlRowMap):
+        if isinstance(raw_args[0], _SqlRowMap) or isinstance(raw_args[2], _SqlRowMap):
+            raise NoSQL("%s hands a row to held when condition or note in SQL" % program)
+        cv, ch, cr, ce = raw_args[0]
+        nv, nh, nr, ne = raw_args[2]
+        if cv is _ROW_KEYS_SENTINEL or nv is _ROW_KEYS_SENTINEL:
+            raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
+        ct = _sql_truthy(cv)
+        note_r = ("(CASE WHEN %s THEN %s ELSE %s END)" % (nh, nr or "NULL", nv)) if nh else nv
+        if ch:
+            h_col = "(CASE WHEN %s THEN 1 WHEN %s THEN 1 END)" % (ch, ct)
+            r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (ch, cr or "NULL", ct, note_r)
+            e_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (
+                ch, ce or "NULL", ct, ne or "NULL")) if (ce or ne) else None
+        else:
+            h_col = "(CASE WHEN %s THEN 1 END)" % ct
+            r_col = "(CASE WHEN %s THEN %s END)" % (ct, note_r)
+            e_col = ("(CASE WHEN %s THEN %s END)" % (ct, ne or "NULL")) if ne else None
+        _, hp_ref, r_ref, e_ref = _layer(layers, "NULL", held_col=h_col, reason=r_col, eager=e_col, null_means_held=False)
+        return raw_args[1].with_hold(hp_ref, r_ref, e_ref)
+
+    if word == "either" and len(raw_args) == 3 and (isinstance(raw_args[1], _SqlRowMap) or isinstance(raw_args[2], _SqlRowMap)):
+        if isinstance(raw_args[0], _SqlRowMap) or not (isinstance(raw_args[1], _SqlRowMap) and isinstance(raw_args[2], _SqlRowMap)):
+            raise NoSQL("%s mixes rows and scalars in either in SQL" % program)
+        cv, ch, cr, ce = raw_args[0]
+        tv, th, tr, te = _serialize_row_map_json(raw_args[1], layers, program)
+        ev, eh, er, ee = _serialize_row_map_json(raw_args[2], layers, program)
+        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+            "either", tpl, reasons, [cv, tv, ev], [ch, th, eh], [cr, tr, er], [ce, te, ee])
+        return _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+
+    if any(isinstance(x, _SqlRowMap) for x in raw_args):
+        raise NoSQL("%s hands a row to scalar word %r in SQL" % (program, word))
+
+    parts = [x[0] for x in raw_args]
+    hpreds = [x[1] for x in raw_args]
+    notes = [x[2] for x in raw_args]
+    eagers = [x[3] for x in raw_args]
 
     if word == "is one of" and len(parts) == 2 and parts[1] is _ROW_KEYS_SENTINEL and table_ctx is not None:
         if parts[0] is _ROW_KEYS_SENTINEL:
@@ -1224,12 +1532,20 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers, tabl
             h_col = "(CASE WHEN %s THEN 1 END)" % hp
         else:
             h_col = None
-        return _layer(layers, val, held_col=h_col, reason=notes[0], eager=eagers[0], null_means_held=False)
+        out = _layer(layers, val, held_col=h_col, reason=notes[0], eager=eagers[0], null_means_held=False)
+        if layers is not None:
+            layers.bool_flags[out[0]] = "1"
+        return out
     if any(part is _ROW_KEYS_SENTINEL for part in parts):
         raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
 
-    val, h_col, r_col, e_col, nmh = _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers)
-    return _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+    bflags = [layers.bool_flags.get(pt) if layers is not None else None for pt in parts]
+    val, h_col, r_col, e_col, nmh = _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, bool_flags=bflags)
+    out = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+    bf = _sql_bool_for_step(T, word, parts, bflags)
+    if bf is not None and layers is not None:
+        layers.bool_flags[out[0]] = bf
+    return out
 
 
 _TABLE_LIST_WORDS = {
@@ -1259,8 +1575,9 @@ def _uses_list_word(T, program, scope, seen=None):
 
 
 class _TScalar:
-    def __init__(self, val, held=None, reason=None, eager=None):
+    def __init__(self, val, held=None, reason=None, eager=None, bool_flag=None):
         self.val, self.held, self.reason, self.eager = val, held, reason, eager
+        self.bool_flag = bool_flag
 
 
 class _TRel:
@@ -1272,6 +1589,29 @@ class _TRel:
 class _TRowRef:
     def __init__(self, alias):
         self.alias = alias
+
+
+class _TSelectedRow:
+    """Single selected row from `first of`/`last of` on a row relation (0 or 1 rows in `cte`)."""
+    def __init__(self, cte, held=None, reason=None, eager=None):
+        self.cte, self.held, self.reason, self.eager = cte, held, reason, eager
+
+
+class _TRowMap:
+    """Compile-time dict of named field values in `_TableSQL` (`new row`, `with`, multi-output subprograms)."""
+    def __init__(self, fields, *, held=None, reason=None, eager=None):
+        self.fields = dict(fields)
+        self.held = held
+        self.reason = reason
+        self.eager = eager
+
+    def with_hold(self, held, reason, eager):
+        return _TRowMap(
+            self.fields,
+            held=_sql_any_pred([held, self.held]),
+            reason=_sql_coalesce([reason, self.reason]),
+            eager=_sql_coalesce([eager, self.eager]),
+        )
 
 
 class _TRowKeys:
@@ -1551,9 +1891,12 @@ class _TableSQL:
         if self.T.word(word, self.scope)[0] == "program":
             q = self.T.program(word, self.scope)
             qtakes = q["takes"].split("|")
-            if "|" in q["gives"] or len(qtakes) != len(args):
+            if len(qtakes) != len(args):
                 raise NoSQL("%s calls %s with shape not supported in SQL" % (program, word))
             vals = [self._eval_arg(a, "thing", frames) for a in args]
+            if "|" in q["gives"]:
+                sub_frames = self._push_frame(word, dict(zip(qtakes, vals)), frames)
+                return _TRowMap({g: self._eval_ref(g, sub_frames) for g in q["gives"].split("|")})
             # Reuse top-level calls to the same program on the same relation/scalar arguments.
             call_key = None
             if self.depth == 0:
@@ -1573,14 +1916,59 @@ class _TableSQL:
                 self.memo[call_key] = got
             return got
 
-        # Field readers on row references
+        # Row construction (`new row`, `with`)
+        if word == "new row" and len(args) == 2:
+            col = _sql_const_text(self.T, self.scope, args[0])
+            if col is None:
+                raise NoSQL("new row requires a constant field name in SQL (step %r of %s)" % (s["name"], program))
+            val = self._eval_arg(args[1], "thing", frames)
+            if not isinstance(val, (_TScalar, _TRowMap)):
+                raise NoSQL("new row field value not supported in SQL (step %r of %s)" % (s["name"], program))
+            return _TRowMap({col: val})
+
+        if word == "with" and len(args) == 3:
+            base = self._eval_ref(args[0], frames)
+            if not isinstance(base, _TRowMap):
+                raise NoSQL("the word 'with' has no SQL yet (step %r of %s)" % (s["name"], program))
+            if base.held is not None:
+                raise NoSQL("with cannot modify a potentially held row in SQL (step %r of %s)" % (s["name"], program))
+            col = _sql_const_text(self.T, self.scope, args[1])
+            if col is None:
+                raise NoSQL("with requires a constant field name in SQL (step %r of %s)" % (s["name"], program))
+            val = self._eval_arg(args[2], "thing", frames)
+            if not isinstance(val, (_TScalar, _TRowMap)):
+                raise NoSQL("with field value not supported in SQL (step %r of %s)" % (s["name"], program))
+            nf = dict(base.fields)
+            nf[col] = val
+            return _TRowMap(nf)
+
+        # Field readers on row references, selected rows, and constructed row maps
         if word in self.tpl and self.tpl[word] in ("@column", "@whole column"):
             target = self._eval_ref(args[0], frames)
-            if not isinstance(target, _TRowRef):
-                raise NoSQL("%s takes a field of something other than a table row" % program)
             if dl.arg_kind(args[1]) not in ("text", "ctx"):
                 raise NoSQL("%s takes a non-constant field name" % program)
             col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(self.T, args[1][1:], self.scope)))
+            if isinstance(target, _TRowMap):
+                got = _sql_row_map_get_field(target, col, None, bind_fn=self._bind_scalar)
+                if self.tpl[word] == "@column":
+                    return got
+                if not isinstance(got, _TScalar):
+                    raise NoSQL("%s hands a row to %r in SQL" % (program, word))
+                return _sql_checked_whole_scalar(col, (got.val, got.held, got.reason, got.eager), None, bind_fn=self._bind_scalar)
+            if isinstance(target, _TSelectedRow):
+                col_alias = self.inputs.setdefault(col, _STEP % ("i", len(self.inputs)))
+                sel_q = "(SELECT %s FROM %s)" % (_q(col_alias), _q(target.cte))
+                if target.held:
+                    v_expr = "(CASE WHEN %s THEN NULL ELSE %s END)" % (target.held, sel_q)
+                    h_col = "(CASE WHEN %s THEN 1 END)" % target.held
+                    got = self._bind_scalar(v_expr, h_col, target.reason, target.eager, False)
+                else:
+                    got = self._bind_scalar(sel_q, None, None, None, False)
+                if self.tpl[word] == "@column":
+                    return got
+                return _sql_checked_whole_scalar(col, (got.val, got.held, got.reason, got.eager), None, bind_fn=self._bind_scalar)
+            if not isinstance(target, _TRowRef):
+                raise NoSQL("%s takes a field of something other than a table row" % program)
             c = self.col_ref(target, col)
             if self.tpl[word] == "@column":
                 return _TScalar(c, None, None, None)
@@ -1940,7 +2328,31 @@ class _TableSQL:
 
         if word in ("first of", "last of"):
             rel = self._eval_arg(args[0], "list", frames)
-            if not isinstance(rel, _TRel) or rel.kind != "scalar":
+            if not isinstance(rel, _TRel):
+                raise NoSQL("%s requires a list in SQL (%s)" % (word, program))
+            if rel.kind == "row":
+                if self.depth > 0 or self.gid:
+                    raise NoSQL("%s on rows inside a loop or group has no SQL yet (%s)" % (word, program))
+                alias = rel.alias or self.next_alias()
+                direction = "ASC" if word == "first of" else "DESC"
+                empty_msg = _sql_lit("nothing to take the %s of" % ("first" if word == "first of" else "last"))
+                from_sql = self._from_rel(rel, alias)
+                def pick_row_body(a=alias, fsql=from_sql, d=direction):
+                    cols = ['%s."derpish ord"' % a] + ["%s.%s" % (a, _q(ca)) for ca in self.inputs.values()]
+                    return 'SELECT %s FROM %s ORDER BY %s."derpish ord" %s LIMIT 1' % (", ".join(cols), fsql, a, d)
+                row_cte = self._add_cte(pick_row_body)
+                not_exists = "(NOT EXISTS (SELECT 1 FROM %s))" % _q(row_cte)
+                if rel.held:
+                    h_col = "(CASE WHEN %s OR %s THEN 1 END)" % (rel.held, not_exists)
+                    r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (rel.held, rel.reason or "NULL", not_exists, empty_msg)
+                    e_col = rel.eager
+                else:
+                    h_col = "(CASE WHEN %s THEN 1 END)" % not_exists
+                    r_col = "(CASE WHEN %s THEN %s END)" % (not_exists, empty_msg)
+                    e_col = None
+                hold_sc = self._bind_scalar("NULL", h_col, r_col, e_col, False)
+                return _TSelectedRow(row_cte, held=hold_sc.held, reason=hold_sc.reason, eager=hold_sc.eager)
+            if rel.kind != "scalar":
                 raise NoSQL("%s requires a scalar list in SQL (%s)" % (word, program))
             alias = rel.alias or self.next_alias()
             from_sql = self._from_rel_scoped(rel, alias)
@@ -2138,7 +2550,30 @@ class _TableSQL:
                 h_col = "(CASE WHEN %s THEN 1 END)" % needle.held
             else:
                 h_col = None
-            return self._bind_scalar(val, h_col, needle.reason, needle.eager, False)
+            out = self._bind_scalar(val, h_col, needle.reason, needle.eager, False)
+            out.bool_flag = "1"
+            return out
+
+        if word == "held when" and isinstance(evaled[1], _TRowMap):
+            cond, v_map, note = evaled
+            if not (isinstance(cond, _TScalar) and isinstance(note, _TScalar)):
+                raise NoSQL("held when expects scalar condition and note in %s" % program)
+            ch, nh = cond.held, note.held
+            cr, nr = cond.reason, note.reason
+            ce, ne = cond.eager, note.eager
+            ct = self._truthy(cond)
+            note_r = ("(CASE WHEN %s THEN %s ELSE %s END)" % (nh, nr or "NULL", note.val)) if nh else note.val
+            if ch:
+                h_col = "(CASE WHEN %s THEN 1 WHEN %s THEN 1 END)" % (ch, ct)
+                r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (ch, cr or "NULL", ct, note_r)
+                e_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (
+                    ch, ce or "NULL", ct, ne or "NULL")) if (ce or ne) else None
+            else:
+                h_col = "(CASE WHEN %s THEN 1 END)" % ct
+                r_col = "(CASE WHEN %s THEN %s END)" % (ct, note_r)
+                e_col = ("(CASE WHEN %s THEN %s END)" % (ct, ne or "NULL")) if ne else None
+            hold_sc = self._bind_scalar("NULL", h_col, r_col, e_col, False)
+            return v_map.with_hold(hold_sc.held, hold_sc.reason, hold_sc.eager)
 
         if word == "held when" and isinstance(evaled[1], _TRel):
             cond, v_rel, note = evaled
@@ -2223,8 +2658,63 @@ class _TableSQL:
         hpreds = [x.held for x in evaled]
         notes = [x.reason for x in evaled]
         eagers = [x.eager for x in evaled]
-        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(word, self.tpl, self.reasons, parts, hpreds, notes, eagers)
-        return self._bind_scalar(val, h_col, r_col, e_col, nmh)
+        bflags = [x.bool_flag for x in evaled]
+        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(word, self.tpl, self.reasons, parts, hpreds, notes, eagers, bool_flags=bflags)
+        out = self._bind_scalar(val, h_col, r_col, e_col, nmh)
+        out.bool_flag = _sql_bool_for_step(self.T, word, parts, bflags)
+        return out
+
+    def _serialize_row_map(self, row_map, program, *, guarded_by_outer=False):
+        is_guarded = guarded_by_outer or (row_map.held is not None)
+        json_pairs = []
+        field_hs, field_rs, field_es = [], [], []
+        blob_checks, real_checks = [], []
+        for k, item in row_map.fields.items():
+            if isinstance(item, _TRowMap):
+                nested = self._serialize_row_map(item, program, guarded_by_outer=is_guarded)
+                if nested.held is not None:
+                    field_hs.append(nested.held)
+                if nested.reason is not None:
+                    field_rs.append(nested.reason)
+                if nested.eager is not None:
+                    field_es.append(nested.eager)
+                json_pairs.append((_sql_lit(k), "json(%s)" % nested.val))
+                continue
+            v, hp, r, e = item.val, item.held, item.reason, item.eager
+            if not is_guarded and (hp is not None or r is not None or e is not None):
+                raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (k, program))
+            if hp is not None:
+                field_hs.append(hp)
+                field_rs.append(r or _sql_lit("SQL JSON row output cannot carry held field %r" % k))
+                if e is not None:
+                    field_es.append(e)
+            elif r is not None or e is not None:
+                if r is not None:
+                    field_hs.append("(%s IS NOT NULL)" % r)
+                    field_rs.append(r)
+                if e is not None:
+                    field_es.append(e)
+            if not _sql_is_plain_literal(v):
+                blob_checks.append("typeof(%s) = 'blob'" % v)
+                real_checks.append(_sql_json_bad_real(v))
+            json_pairs.append((_sql_lit(k), _sql_json_value_expr(v, item.bool_flag)))
+        blob_pred = _sql_any_pred(blob_checks)
+        real_pred = _sql_any_pred(real_checks)
+        blob_reason = ("(CASE WHEN %s THEN %s END)" % (blob_pred, _sql_lit(_BLOB_JSON_HOLD))) if blob_pred else None
+        real_reason = ("(CASE WHEN %s THEN %s END)" % (real_pred, _sql_lit(_REAL_JSON_HOLD))) if real_pred else None
+        all_h = _sql_any_pred([row_map.held] + field_hs + [blob_pred, real_pred])
+        all_r = _sql_coalesce([row_map.reason] + field_rs + [blob_reason, real_reason])
+        all_e = _sql_coalesce([row_map.eager] + field_es)
+        json_expr = "json_object()" if not json_pairs else (
+            "json_object(%s)" % ", ".join("%s, %s" % pair for pair in json_pairs)
+        )
+        if all_h:
+            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (all_h, json_expr)
+            h_col = "(CASE WHEN %s THEN 1 END)" % all_h
+        else:
+            val = json_expr
+            h_col = None
+        return self._bind_scalar(val, h_col, all_r, all_e, False)
 
     def compile_with_fields(self, program):
         sql, kind = self._compile_with_kind(program)
@@ -2241,6 +2731,8 @@ class _TableSQL:
         base_rel = _TRel("row", self.base_cte)
         frames = self._push_frame(program, {takes[0]: base_rel}, [])
         res = self._eval_ref(p["gives"], frames)
+        if isinstance(res, _TRowMap):
+            res = self._serialize_row_map(res, program)
         if not (isinstance(res, (_TScalar, _TGroupResult)) or (isinstance(res, _TRel) and res.kind == "scalar")):
             raise NoSQL("%s returns rows rather than a single value, scalar list, or grouped summary; SQL here returns scalars" % program)
         tref = _sql_table_ref(self.table, self.schema)

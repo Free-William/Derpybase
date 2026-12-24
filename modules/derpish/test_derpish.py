@@ -2693,6 +2693,25 @@ def t_b34_sql_held_predicates():
     (`either`, `not`, `both`, `any of`, `is`, `is one of`, `day of month`, `is empty`, `always`)."""
     import compile as cp
     import itertools
+    import json
+
+    def _norm_py_json(val):
+        if isinstance(val, dt.date):
+            return val.isoformat()
+        if isinstance(val, dict):
+            return {k: _norm_py_json(v) for k, v in val.items()}
+        if isinstance(val, list):
+            return [_norm_py_json(x) for x in val]
+        return val
+
+    def _json_exact_equal(a, b):
+        if isinstance(a, bool) or isinstance(b, bool):
+            return type(a) is type(b) and a == b
+        if isinstance(a, dict) and isinstance(b, dict):
+            return a.keys() == b.keys() and all(_json_exact_equal(a[k], b[k]) for k in a)
+        if isinstance(a, list) and isinstance(b, list):
+            return len(a) == len(b) and all(_json_exact_equal(x, y) for x, y in zip(a, b))
+        return type(a) is type(b) and a == b
 
     def norm_py(v):
         if isinstance(v, lang.Held):
@@ -2701,6 +2720,8 @@ def t_b34_sql_held_predicates():
             return ("val", v.isoformat())
         if isinstance(v, bool):
             return ("val", int(v))
+        if isinstance(v, dict):
+            return ("val", _norm_py_json(v))
         return ("val", v)
 
     def norm_sql(row, has_reason):
@@ -2719,6 +2740,11 @@ def t_b34_sql_held_predicates():
         if pk == "val" and pv is None:
             return sk == "null"
         if pk == "val" and sk == "val":
+            if isinstance(pv, dict) and isinstance(sv, str):
+                try:
+                    return _json_exact_equal(json.loads(sv), pv)
+                except Exception:
+                    return False
             if isinstance(pv, float) or isinstance(sv, float):
                 return abs(float(pv) - float(sv)) < 1e-9
             return pv == sv

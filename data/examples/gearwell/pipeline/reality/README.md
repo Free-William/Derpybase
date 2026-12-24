@@ -15,49 +15,49 @@ Everything it does is rows in [rows/](rows/):
 
 | Rows | What they say |
 |---|---|
-| [rules.csv](rows/rules.csv) | the twelve checks, R01-R12: label, impossible or a question, what each reads, **why the load can't catch it**, plain words and the SQL |
-| [parts.csv](rows/parts.csv) | 17 body parts and what each is part of (hand is part of forearm is part of arm), and the sex a part is usually found in |
-| [bodymap.csv](rows/bodymap.csv) | which ICD-10-CM / ICD-10-PCS code prefixes take a part away (amputation, acquired absence, removal) or need it (surgery on it) |
-| [ages.csv](rows/ages.csv) | codes that belong in an age band (Z38 liveborn is impossible on an adult; P perinatal codes are a question) |
-| [prep.csv](rows/prep.csv) | the working tables the checks read: current claims with their member, body-part evidence, age-band evidence |
+| [rules.csv](rows/rules.csv) | the thirteen checks, R01-R13: label, impossible or a question, what each reads, **why the load can't catch it**, plain words, the SQL and **who found it** |
+| [parts.csv](rows/parts.csv) | 26 body parts and what each is part of (hand is part of forearm is part of arm; each eye, kidney and ovary on its own side), and the sex a part is usually found in |
+| [bodymap.csv](rows/bodymap.csv) | which ICD-10-CM / ICD-10-PCS codes take a part away (amputation, acquired absence, removal) or need it (surgery, a fracture, an ulcer, a cyst). A prefix is a pattern: `S92??2` is every left foot or toe fracture, because the 6th character says the side. `check` matches every pattern against the real code list |
+| [ages.csv](rows/ages.csv) | codes that belong in an age band (Z38 liveborn is impossible on an adult; O80 delivery outside 10-60 is impossible, any other O code a question). When two rows match, the longer one wins |
+| [repeats.csv](rows/repeats.csv) | events a body can only have so often (a delivery: at least 180 days apart), for R09 |
+| [traits.csv](rows/traits.csv) | things that don't change (blood type), for R13 |
+| [prep.csv](rows/prep.csv) | the working tables the checks read: current claims with their member, body-part evidence, age-band evidence, injuries, transplants and dialysis |
 | [office_billed.csv](rows/office_billed.csv) | codes billed from the office while the robot is elsewhere, which R05 leaves out |
 | [frames.csv](rows/frames.csv) | the 13 steps of a trace, from the raw file line to the flag and the numbers around it |
-| [fixes.csv](rows/fixes.csv) | for R01-R07, the fixes an analyst might try, and a query for what each would change (this flag, or every flag like it) |
+| [fixes.csv](rows/fixes.csv) | for every check, the fixes an analyst might try, and a query for what each would change (this flag, or every flag like it) |
 | [export.csv](rows/export.csv), [suite_datasets.csv](rows/suite_datasets.csv), [suite.csv](rows/suite.csv) | the export's tables and its semantic datasets with labels, units and sources |
 
-| Check | Kind | Example |
-|---|---|---|
-| R01 a part used after it was taken away | impossible | surgery on the left hand a month after the left arm was amputated |
-| R02 a part the recorded sex doesn't usually have | question | a hysterectomy on a robot every roster file records as male: a person decides, never a verdict |
-| R03 care after death | impossible | a doctor's claim running past the earliest death date anyone sent |
-| R04 discharged as expired, then seen again | impossible | a hospital claim with discharge status 20 and later care |
-| R05 in the office while in a hospital bed | impossible | an in-person office visit (place of service 11) inside a merged inpatient stay |
-| R06 a code outside its age band | impossible / question | a newborn code on a 60-year-old |
-| R07 the plan paid while the robot wasn't enrolled | question | a Medicaid payment in a month the newest roster gives no coverage |
-| R08 overlapping beds | question | two shared nights at different acute hospitals |
-| R09 gestational weeks move backwards | question | week 34 followed by week 12 two weeks later |
-| R10 closely spaced term deliveries | question | separate O80 admissions 35 days apart |
-| R11 repeat kidney resection | question | two total resections on the same side |
-| R12 delivery at an unusual age | question | O80 at age 80 or older |
+| Check | Kind | Example | Found by |
+|---|---|---|---|
+| R01 a part used after it was taken away | impossible | surgery on the left hand a month after the left arm was amputated | Claude; widened by all three blind families |
+| R02 a part the recorded sex doesn't usually have | question | a hysterectomy on a robot every roster file records as male: a person decides, never a verdict | Claude; M/F roster fix by Antigravity |
+| R03 care after death | impossible | a doctor's claim running past the earliest death date anyone sent | Claude |
+| R04 discharged as expired, then seen again | impossible | a hospital claim with discharge status 20 and later care | Claude |
+| R05 in the office while in a hospital bed | impossible | an in-person office visit (place of service 11) inside a merged inpatient stay | Claude; office-billed codes by Antigravity |
+| R06 a code outside its age band | impossible / question | a newborn code on a 60-year-old; a delivery at 85 | Claude; pregnancy ages by Antigravity and Codex on BEAST |
+| R07 the plan paid while the robot wasn't enrolled | question | a Medicaid payment in a month the newest roster gives no coverage | Claude |
+| R08 in two hospitals at once | impossible | two stays at different hospitals sharing two or more nights | Antigravity and Codex on BEAST, both blind |
+| R09 a once-only event repeated too soon | impossible | two deliveries 35 days apart | Codex on BEAST |
+| R10 weeks of pregnancy go backwards | question | week 34, then week 12 two weeks later | Codex on BEAST |
+| R11 an injury still coded as new months later | question | a hip fracture's initial-encounter code on an office visit 180 days on | Antigravity |
+| R12 dialysis after a kidney transplant, no failure code | question | maintenance dialysis 120 days after a transplant with no T861 in between | Antigravity |
+| R13 a fixed trait recorded two ways | question | blood type O negative and AB positive on the same day | Codex on DERPY |
 
-### Independent sample round
+### The blind round
 
-From the Gearwell directory, run the commands below with a verified metadata shelf in META.
-Omit `--blind` and use separate directories to build the matched control.
+Three other agent families planted cases without seeing the rules or the flags: Codex on BEAST (CB01-CB08, [PR 1039](https://github.com/Free-William/Derpybase/pull/1039)), Antigravity on DERPY (AG01-AG10, [PR 1041](https://github.com/Free-William/Derpybase/pull/1041)) and Codex on DERPY (CD01-CD06 plus a blood-type case, planted here as rows). The rules as they stood caught 6 of 24. The synthesis kept one check per gap that two families found or one family proved, and widened the body map from single codes to patterns, so a toe fracture is caught by side whatever toe it is.
+
+On the 400-robot sample with every case planted (and the generator fix in PR 1040): **all 35 planted cases are caught** (12 by Claude, 8 CB, 5 CD, 10 AG), the control (right foot gone, then a left toe fracture) is not flagged, and 10 of 55 flags were not planted: 9 doctor's claims running 1-8 days past death on Medicaid crossover lines (a simulation slip, reported to the generator thread) and 1 payment in an uncovered month.
+
+Codex on DERPY's blood-type case found something deeper: a Part B claim chain is keyed on robot, dates, doctor and code, so two same-day lines with one code fold into one chain and the second is hidden. R13 reads every original version, so it still counts; the fix for the key itself is the generator and conform stage's to make.
 
 ```sh
-python build.py --meta META --active 600 --blind --out SAMPLE
+python build.py --meta META --blind --blind-ag --out SAMPLE
 python pipeline/run.py --no-admit --staging SAMPLE/staging --answer SAMPLE/answer_key --meta META --work WORK
 python pipeline/reality/reality.py trace --work WORK --answer SAMPLE/answer_key --out TRACE.json
 ```
 
-The eight CB histories in [blind_cases.csv](../../spec/blind_cases.csv) use a private random stream.
-The ledger in `SAMPLE/answer_key/reality_planted.csv.gz` links each pair to its robot.
-Trace follows those claim IDs through the version table. A flag touching one claim may point
-to an earlier intervening event. Inspect both chains before counting an exact pair.
-R08-R12 are review questions with synthetic thresholds. They have no automated fix proposals.
-The checked-in demo remains a snapshot of the original round.
-
+`--blind` plants the CB and CD rows in [blind_cases.csv](../../spec/blind_cases.csv); `--blind-ag` runs Antigravity's planter. Both use private random streams, so every other row is byte-identical. The trace marks every planted case from the answer key.
 
 **Flags.** `r_flag` holds one row per flag. Its id is the rule plus the first 10 hex digits of
 sha256(rule, robot, first claim, second claim), so it is the same on every run. Status is `open`, `evidence changed`

@@ -88,6 +88,7 @@ th{color:var(--soft);font-weight:600;position:sticky;top:0;background:var(--pane
 td.hl{background:color-mix(in srgb,var(--accent) 18%,transparent)}
 .tablebox{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:var(--radius)}
 .grid2{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:start}
+.grid2>.hidden+.card{grid-column:1/-1}
 .part{transition:fill var(--dur),opacity var(--dur)}
 .part.gone{fill:transparent;stroke-dasharray:3 3;opacity:.6}
 .part.need{fill:var(--b);animation:pulse 1.2s ease-in-out infinite}
@@ -126,7 +127,7 @@ body.still *{animation:none!important;transition:none!important}
     <div class="rules" id="rules" role="group" aria-label="Checks: click to show or hide"></div>
     <div class="card">
       <h3>Every flag, by check and day</h3>
-      <div class="legend"><span><i style="background:var(--bad)"></i>impossible</span><span><i style="background:var(--ask)"></i>a question for a person</span><span>&#9733; planted on purpose (B50-B54); the rest were already in the data</span><span>click a mark to trace it</span></div>
+      <div class="legend"><span><i style="background:var(--bad)"></i>impossible</span><span><i style="background:var(--ask)"></i>a question for a person</span><span>&#9733; planted on purpose (B50-B54 by Claude; CB, CD and AG blind by Codex on BEAST, Codex on DERPY and Antigravity); the rest were already in the data</span><span>click a mark to trace it</span></div>
       <svg id="map" width="100%" height="300" role="img" aria-label="Flags on a timeline, one lane per check"></svg>
     </div>
     <div class="card"><h3>How a flag is made</h3>
@@ -139,7 +140,7 @@ body.still *{animation:none!important;transition:none!important}
     <p id="td" class="note"></p>
     <div class="grid2">
       <div class="card" id="bodycard"><h3>The robot</h3><svg id="body" viewBox="0 0 200 300" width="220" role="img" aria-label="Robot body: parts taken away are dashed, the part a later claim needs pulses"></svg><p class="note" id="bodynote"></p></div>
-      <div class="card"><h3>Around the flagged day</h3><svg id="tl" width="100%" height="190" role="img" aria-label="Timeline of the robot's claims within 90 days"></svg>
+      <div class="card"><h3>Around the flagged day</h3><svg id="tl" width="100%" height="190" role="img" aria-label="Timeline of the robot's claims around both records"></svg>
         <div class="legend"><span><i style="background:var(--a)"></i>first record (A)</span><span><i style="background:var(--b)"></i>later record (B)</span><span><i style="background:var(--mark)"></i>other claims</span><span>bands: stays</span><span>&#9888; death</span></div></div>
     </div>
     <div class="card">
@@ -160,6 +161,7 @@ body.still *{animation:none!important;transition:none!important}
   <div id="sidetr" class="hidden">
     <h3>Why the load can't catch it</h3>
     <div class="why" id="why"></div>
+    <p class="note" id="credit"></p>
     <details><summary>The check, in plain words and as SQL</summary><p id="plain" class="note"></p><pre id="sql"></pre></details>
     <h3 style="margin-top:12px">If you decide the answer</h3>
     <p class="note">Each possible fix, with what it would change for this robot and for every flag like it. Nothing is applied here.</p>
@@ -255,7 +257,7 @@ function openTrace(id, quiet) {
   $('overview').classList.add('hidden'); $('trace').classList.remove('hidden'); $('sideov').classList.add('hidden'); $('sidetr').classList.remove('hidden');
   $('th').innerHTML = `${esc(r.label)} <span class="badge ${f.kind === 'question' ? 'q' : 'imp'}">${f.kind}</span> <span class="badge">${f.flag}</span>`;
   $('td').innerHTML = `Robot <b>${esc(f.member)}</b> · ${esc(f.detail)} · found once drop <b>${esc(f.found_drop)}</b> had both records · status <b>${esc(f.status)}</b>`;
-  $('why').textContent = r.why_not_etl; $('plain').textContent = r.plain; $('sql').textContent = r.sql;
+  $('why').textContent = r.why_not_etl; $('credit').textContent = r.credit ? 'Found by ' + r.credit : ''; $('plain').textContent = r.plain; $('sql').textContent = r.sql;
   const pc = D.planted.filter(c => (c.flags || []).includes(id));
   $('planted').innerHTML = pc.length ? pc.map(c => `Yes: scenario <b>${c.scenario}</b> (${c.buster}), ${esc(c.label)}. The answer key lists its claims ${esc(c.claims)}.`).join('<br>') : 'No: this one was already in the data. The checks found it without being told where to look.';
   $('fixes').innerHTML = t.fixes.map(x => `<div class="fix"><h4>${esc(x.label)} <span class="badge">${x.scope === 'all' ? 'every flag like it' : 'this flag'}</span></h4><div class="note">${esc(x.what_changes)}</div>${x.rows.map(rw => `<div class="m"><span>${esc(rw[0])}</span><b>${esc(typeof rw[1] === 'number' ? rw[1].toLocaleString() : rw[1])}</b></div>`).join('')}</div>`).join('') || '<p class="note">No fix rows for this check yet.</p>';
@@ -293,10 +295,11 @@ function drawBody(t) {
 function drawTimeline(t) {
   const svg = $('tl'), W = svg.clientWidth || 600, f = t.flag;
   const s10 = t.steps.find(s => s.side === 'member' && s.caption.startsWith("The robot's timeline")), s9 = t.steps.find(s => s.side === 'member' && s.caption.startsWith("The robot's stays")), s7 = t.steps.find(s => s.side === 'member' && s.caption.startsWith('Who'));
-  const day = new Date(f.day), a = new Date(+day - 95 * 864e5), b = new Date(+day + 95 * 864e5), L = 40, R = W - 10;
+  const day = new Date(f.day), ad = f.a_day ? new Date(f.a_day) : day, a = new Date(Math.min(+day - 95 * 864e5, +ad - 15 * 864e5)), b = new Date(Math.max(+day + 95 * 864e5, +ad + 15 * 864e5)), L = 40, R = W - 10;
   const sx = d => L + Math.max(0, Math.min(1, (new Date(d) - a) / (b - a))) * (R - L);
   let s = `<line x1="${L}" x2="${R}" y1="150" y2="150" stroke="var(--line)"/>`;
-  for (let k = -90; k <= 90; k += 30) { const d = new Date(+day + k * 864e5), x = sx(d); s += `<line x1="${x}" x2="${x}" y1="146" y2="154" stroke="var(--line)"/><text x="${x}" y="168" text-anchor="middle">${d.toISOString().slice(0, 10)}</text>` }
+  const every = (R - L) / 6 >= 78 ? 1 : (R - L) / 3 >= 78 ? 2 : 3;
+  for (let k = 0; k <= 6; k++) { const d = new Date(+a + (b - a) * (k + .5) / 7), x = sx(d); s += `<line x1="${x}" x2="${x}" y1="146" y2="154" stroke="var(--line)"/>` + (k % every ? '' : `<text x="${x}" y="168" text-anchor="middle">${d.toISOString().slice(0, 10)}</text>`) }
   if (s9) { const c = s9.columns; s9.rows.forEach(r => { const x1 = sx(r[c.indexOf('admit')]), x2 = sx(r[c.indexOf('discharge')]); s += `<rect x="${x1}" y="20" width="${Math.max(2, x2 - x1)}" height="122" fill="var(--chip)" opacity=".8"/><text x="${x1 + 2}" y="32">${esc(r[c.indexOf('kind')])} stay</text>` }) }
   if (s7 && s7.rows[0]) { const dd = s7.rows[0][s7.columns.indexOf('death')]; if (dd && new Date(dd) >= a && new Date(dd) <= b) { const x = sx(dd); s += `<line x1="${x}" x2="${x}" y1="14" y2="150" stroke="var(--ink)" stroke-dasharray="2 3"/><text x="${x + 3}" y="14">&#9888; death ${dd}</text>` } }
   const x = sx(f.day); s += `<line x1="${x}" x2="${x}" y1="18" y2="150" stroke="var(--b)" stroke-width="1.5"/>`;

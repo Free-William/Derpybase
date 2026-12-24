@@ -187,6 +187,14 @@ def planted(answer):
                 vers[r["claim_id"]] = r["cur_clm_uniq_id"]
     for c in cases:
         c["files_ids"] = " ".join(vers.get(x, "") for x in c["claims"].split())
+    blind = os.path.join(answer, "reality_blind_antigravity.csv")
+    if os.path.exists(blind):
+        with open(blind, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                cases.append({"scenario": r["scenario"], "buster": "AG", "member_id": r["member_id"],
+                              "claims": r["internal_claim_ids"].replace("|", " "), "first_day": r["first_day"],
+                              "last_day": r["last_day"], "label": r["title"],
+                              "files_ids": r["cclf_claim_ids"].replace("|", " ")})
     return cases
 
 
@@ -220,7 +228,7 @@ def trace(db, per_rule=40, answer=None):
            "parts": rows("parts.csv"), "fix_rows": fixes}
     for r in rows("rules.csv"):
         n = db.execute("SELECT count(*), count(DISTINCT member), sum(status = 'open') FROM r_flag WHERE rule = ?", (r["rule"],)).fetchone()
-        out["rules"].append({k: r[k] for k in ("rule", "label", "kind", "reads", "why_not_etl", "plain")} |
+        out["rules"].append({k: r[k] for k in ("rule", "label", "kind", "reads", "why_not_etl", "plain", "credit")} |
                             {"flags": n[0], "robots": n[1], "open": n[2] or 0, "sql": r["sql"]})
     cols = [d[0] for d in db.execute("SELECT * FROM r_flag LIMIT 0").description]
     for row in db.execute("SELECT * FROM r_flag ORDER BY rule, day, flag"):

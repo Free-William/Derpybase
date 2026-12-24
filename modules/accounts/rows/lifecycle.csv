@@ -1,0 +1,7 @@
+from_status,to_status,capability,why
+invited,active,set_accounts,The person signed in for the first time and an admin confirmed it was them
+active,suspended,set_accounts,Stops every sign-in at once without losing the account's history
+suspended,active,set_accounts,Lifting a suspension is a decision like any other
+active,closed,set_accounts,The person left; history stays and nothing signs in again
+suspended,closed,set_accounts,A suspended account that won't come back
+invited,closed,set_accounts,An invitation nobody took up

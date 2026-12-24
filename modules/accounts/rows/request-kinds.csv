@@ -1,0 +1,5 @@
+kind,meaning,deadline_days,gdpr,ccpa,ferpa,what_we_give
+see,Show me every record you hold about me and who could see it,30,Art. 15,1798.110,99.10,"Every row about the person with its origin, approval and dates, and who could see each one"
+export,Give me my records in a file I can take elsewhere,30,Art. 20,1798.130,99.10,"The same rows as CSV and JSON, each file with its sha256"
+correct,This record about me is wrong,30,Art. 16,1798.106,99.20,"A correction proposed beside the original; the original stays visible as history until a data owner approves"
+forget,Erase what you hold about me,30,Art. 17,1798.105,,"Values erased in every version, a receipt of what was erased, the outside copies to chase, and a hold with the law's reason for anything that must be kept"

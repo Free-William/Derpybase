@@ -3296,10 +3296,15 @@ def compile_formula(conn, expr):
         for x in (a, b):
             if not x["ok"]:
                 return {"ok": False, "expr": expr, "reason": "inside ratio: " + x["reason"]}
-        same = a["entity_kind"] == b["entity_kind"]
+        kinds = a["entity_kind"], b["entity_kind"]
+        if None in kinds:
+            grain = "unknown entity kind until both inputs have data"
+        elif kinds[0] == kinds[1]:
+            grain = "same entity kind"
+        else:
+            grain = "top and bottom are on different kinds (%s, %s): both are aggregated first, then divided" % kinds
         return {"ok": True, "expr": expr, "additivity": "non_additive", "unit": "%s per %s" % (a["unit"], b["unit"]),
-                "entity_kind": a["entity_kind"], "grain_check": "same entity kind" if same else
-                "top and bottom are on different kinds (%s, %s): both are aggregated first, then divided" % (a["entity_kind"], b["entity_kind"]),
+                "entity_kind": a["entity_kind"], "grain_check": grain,
                 "checks": a["checks"] + b["checks"] + ["ratio of sums, never an average of ratios"]}
     if op == "percentile":
         parts = _split_args(inner)

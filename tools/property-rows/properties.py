@@ -266,6 +266,10 @@ def validate_rows(rows_dir=DEFAULT_ROWS, repo_root=DEFAULT_ROOT, check_mutant_li
     return errors
 
 
+class ModuleLoadError(Exception):
+    """Raised when a target module fails to load (syntax, import, or top-level error)."""
+
+
 _MOD_CACHE = {}
 
 
@@ -279,13 +283,16 @@ def _load_python_module(repo_root, rel_path):
         if p not in sys.path:
             sys.path.insert(0, p)
             added.append(p)
-    mod_name = "_w15_mod_" + hashlib.sha256(full.encode("utf-8")).hexdigest()[:12]
-    spec = importlib.util.spec_from_file_location(mod_name, full)
-    if spec is None or spec.loader is None:
-        raise RuntimeError("cannot load Python module: %s" % rel_path)
-    mod = importlib.util.module_from_spec(spec)
     try:
-        spec.loader.exec_module(mod)
+        mod_name = "_w15_mod_" + hashlib.sha256(full.encode("utf-8")).hexdigest()[:12]
+        spec = importlib.util.spec_from_file_location(mod_name, full)
+        if spec is None or spec.loader is None:
+            raise ModuleLoadError("cannot load Python module: %s" % rel_path)
+        mod = importlib.util.module_from_spec(spec)
+        try:
+            spec.loader.exec_module(mod)
+        except Exception as exc:
+            raise ModuleLoadError("%s failed to load: %s: %s" % (rel_path, type(exc).__name__, exc)) from exc
     finally:
         for p in added:
             if p in sys.path:
@@ -416,6 +423,8 @@ def _run_duplicate_key_matrix(repo_root, prow, spec):
                 if case.get("expect_error"):
                     try:
                         mod.open_typed(p)
+                    except (SyntaxError, ImportError):
+                        raise
                     except Exception as exc:
                         if case["expect_error"] not in str(exc):
                             return False, "%s raised %r, expected %r" % (case["name"], str(exc), case["expect_error"])
@@ -657,28 +666,34 @@ def run_properties(rows_dir=DEFAULT_ROWS, repo_root=DEFAULT_ROOT, class_id=None,
         runner = RUNNERS[prow["runner_kind"]]
         try:
             ok, detail = runner(repo_root, prow, spec)
+            status = "PASS" if ok else "FAIL"
+        except (ModuleLoadError, SyntaxError, ImportError) as exc:
+            status = "INVALID"
+            detail = "%s: %s" % (type(exc).__name__, exc)
         except Exception as exc:
-            ok, detail = False, "%s: %s" % (type(exc).__name__, exc)
+            status = "FAIL"
+            detail = "%s: %s" % (type(exc).__name__, exc)
         dt_s = round(time.monotonic() - t0, 3)
         results.append({
             "id": prow["id"],
             "class_id": prow["class_id"],
             "title": prow["title"],
             "runner_kind": prow["runner_kind"],
-            "status": "PASS" if ok else "FAIL",
+            "status": status,
             "seconds": dt_s,
             "detail": detail,
             "mutant_dir": prow["mutant_dir"],
             "mutant_pattern": prow["mutant_pattern"],
         })
     all_ok = all(r["status"] == "PASS" for r in results) and (len(results) > 0 or bool(paths))
+    has_invalid = any(r["status"] == "INVALID" for r in results)
     digest_payload = json.dumps(
         [{"id": r["id"], "status": r["status"], "mutant_dir": r["mutant_dir"], "mutant_pattern": r["mutant_pattern"]}
          for r in results],
         sort_keys=True, separators=(",", ":"),
     ).encode("utf-8")
     receipt = hashlib.sha256(digest_payload).hexdigest()[:16]
-    verdict = "PASS" if all_ok else "FAIL"
+    verdict = "PASS" if all_ok else ("INVALID" if has_invalid else "FAIL")
     return {
         "ok": all_ok,
         "verdict": verdict,
@@ -1032,7 +1047,8 @@ def main(argv=None):
             print("INVALID MISSING: requested property %s did not execute" % prop_id)
             return 1
         for r in report["results"]:
-            print("%s %s: %s" % ("PASS" if r["status"] == "PASS" else "FAIL", r["id"], r["detail"]))
+            one_line = (r["detail"] or "").replace("\r", " ").replace("\n", " | ")
+            print("%s %s: %s" % (r["status"], r["id"], one_line))
     else:
         print(render_markdown(report), end="")
     return 0 if report["ok"] else 1

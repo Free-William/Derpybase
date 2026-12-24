@@ -325,6 +325,118 @@ class TestPropertyRows(unittest.TestCase):
             self.assertFalse(ok_noop, notes_noop)
             self.assertIn("SURVIVED", notes_noop[0], notes_noop)
 
+    def test_p03_three_way_syntax_spacing_and_real_regression(self):
+        """PR 1088 recheck fold: malformed syntax crashes (INVALID), harmless spacing survives, only real regression catches."""
+        mutate_mod = prop._load_python_module(REPO, os.path.join("tools", "mutate", "run.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            # Stage the real P03 product module (modules/data-io/readers.py) and its minimal dependency closure.
+            copy_files = [
+                ("tools", "mutate", "run.py"),
+                ("tools", "property-rows", "properties.py"),
+                ("tools", "property-rows", "rows", "checks.csv"),
+                ("modules", "data-io", "readers.py"),
+                ("modules", "data-io", "io_core.py"),
+                ("modules", "data-io", "mutants.csv"),
+                ("modules", "data-io", "mutate.csv"),
+                ("semantic-layer", "rowkit", "rowkit.py"),
+                ("semantic-layer", "rowkit", "types.csv"),
+                ("semantic-layer", "rowkit", "typemaps.csv"),
+                ("semantic-layer", "rowkit", "typemap_index.csv"),
+                ("semantic-layer", "rowkit", "typemap_losses.csv"),
+                ("kernel", "derpybase_mini.py"),
+            ]
+            for parts in copy_files:
+                src = os.path.join(REPO, *parts)
+                dst = os.path.join(tmp, *parts)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copyfile(src, dst)
+
+            # Copy the real P03 / BC02 rows into the staged rows directory.
+            tables = prop.load_all_rows(prop.DEFAULT_ROWS)
+            p03 = [r for r in tables["properties.csv"][1] if r["id"] == "P03"][0]
+            bc02 = [r for r in tables["classes.csv"][1] if r["id"] == p03["class_id"]][0]
+            f_p03 = [r for r in tables["findings.csv"][1] if r["property_id"] == "P03"]
+            rows_dir = os.path.join(tmp, "tools", "property-rows", "rows")
+            for name, recs in (("classes.csv", [bc02]), ("properties.csv", [p03]), ("findings.csv", f_p03)):
+                cols = prop.ROW_SCHEMAS[name]
+                with open(os.path.join(rows_dir, name), "w", encoding="utf-8", newline="\n") as fh:
+                    w = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
+                    w.writeheader()
+                    w.writerows(recs)
+
+            mutants, err = prop.load_mutants_table(tmp, "modules/data-io")
+            self.assertIsNone(err, err)
+            p03_mut = [m for m in mutants if p03["mutant_pattern"] in m["why"]][0]
+            self.assertIn("if len", p03_mut["old"])
+
+            mut_folder = os.path.join(tmp, "modules", "data-io")
+            suite_cmd = prop._build_product_suite_cmd(tmp, rows_dir, mut_folder, "P03")
+
+            # 1. Malformed syntax edit -> INVALID (crash, NOT caught)
+            syntax_mut = dict(p03_mut, new=p03_mut["old"].replace("if len", "if @len", 1), why="malformed syntax")
+            v_syn, out_syn = prop._run_mutant_in_mirror(mutate_mod, tmp, "modules/data-io", syntax_mut, suite_cmd, 60.0)
+            self.assertEqual(v_syn, "crash", out_syn)
+            self.assertIn("INVALID P03:", out_syn)
+            self.assertIn("ModuleLoadError", out_syn)
+            self.assertIn("SyntaxError", out_syn)
+            self.assertFalse(prop._suite_has_property_status(out_syn, "P03", "FAIL"), out_syn)
+
+            # 2. Harmless spacing edit -> PASS (survived, NOT caught)
+            space_mut = dict(p03_mut, new=p03_mut["old"].replace("if len", "if  len", 1), why="harmless spacing")
+            v_spc, out_spc = prop._run_mutant_in_mirror(mutate_mod, tmp, "modules/data-io", space_mut, suite_cmd, 60.0)
+            self.assertEqual(v_spc, "survived", out_spc)
+            self.assertTrue(prop._suite_has_property_status(out_spc, "P03", "PASS"), out_spc)
+
+            # 3. Actual duplicate-header regression -> FAIL (caught)
+            v_real, out_real = prop._run_mutant_in_mirror(mutate_mod, tmp, "modules/data-io", p03_mut, suite_cmd, 60.0)
+            self.assertEqual(v_real, "caught", out_real)
+            self.assertTrue(prop._suite_has_property_status(out_real, "P03", "FAIL"), out_real)
+
+    def test_module_load_import_error_emits_invalid_and_nonzero_exit(self):
+        """Module import failures emit INVALID (never FAIL) and exit nonzero so tools/mutate classifies as crash."""
+        mutate_mod = prop._load_python_module(REPO, os.path.join("tools", "mutate", "run.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "broken_mod"), exist_ok=True)
+            with open(os.path.join(tmp, "broken_mod", "bad.py"), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write("import nonexistent_module_w15_probe_xyz\ndef f(x):\n    return x\n")
+            rows_dir = os.path.join(tmp, "rows")
+            os.makedirs(rows_dir, exist_ok=True)
+            shutil.copyfile(os.path.join(prop.DEFAULT_ROWS, "checks.csv"), os.path.join(rows_dir, "checks.csv"))
+            with open(os.path.join(rows_dir, "classes.csv"), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(
+                    "id,class,category,invariant,harness_kind,status,when_paths,origin_pr,why\n"
+                    "BC01,load_class,correctness,inv,python_inproc,active,broken_mod/*,PR1,test\n"
+                )
+            with open(os.path.join(rows_dir, "properties.csv"), "w", encoding="utf-8", newline="\n") as fh:
+                w = csv.writer(fh, lineterminator="\n")
+                w.writerow(prop.ROW_SCHEMAS["properties.csv"])
+                w.writerow(["P01", "BC01", "Import fail", "broken_mod/bad.py", "boundary_matrix",
+                            json.dumps({"func": "f", "cases": [{"args": [1], "expect": 1}]}),
+                            "broken_mod", "pat", "PR1", "test"])
+            with open(os.path.join(rows_dir, "findings.csv"), "w", encoding="utf-8", newline="\n") as fh:
+                w = csv.writer(fh, lineterminator="\n")
+                w.writerow(prop.ROW_SCHEMAS["findings.csv"])
+
+            report = prop.run_properties(rows_dir=rows_dir, repo_root=tmp, prop_id="P01", check_mutant_links=False)
+            self.assertFalse(report["ok"])
+            self.assertEqual(report["verdict"], "INVALID")
+            self.assertEqual(report["results"][0]["status"], "INVALID")
+            self.assertIn("ModuleLoadError", report["results"][0]["detail"])
+
+            buf = io.StringIO()
+            old_out = sys.stdout
+            try:
+                sys.stdout = buf
+                rc = prop.main(["run", "--id", "P01", "--format", "check", "--skip-link-checks",
+                                "--rows", rows_dir, "--root", tmp])
+            finally:
+                sys.stdout = old_out
+            out = buf.getvalue()
+            self.assertEqual(rc, 1)
+            self.assertIn("INVALID P01: ModuleLoadError:", out)
+            self.assertNotIn("FAIL P01:", out)
+            self.assertEqual(mutate_mod.verdict(rc, out), "crash")
+
 
 if __name__ == "__main__":
     unittest.main()

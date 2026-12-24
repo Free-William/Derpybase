@@ -11,6 +11,7 @@ properties.py,"    hits = [m for m in mutants if pattern in m[""why""]]\n    if 
 properties.py,"        if crow[""status""] == ""active"" and cid not in classes_with_props:","        if False:",PR4 active class without property row allowed
 properties.py,"        if check_mutant_links and frow[""status""] == ""closed"":","        if False:",PR3 closed finding mutant check skipped
 properties.py,"                print(""INVALID %s: %s"" % (err[""rule""], err[""detail""]))","                print(""FAIL %s: %s"" % (err[""rule""], err[""detail""]))",check format reports validation errors as FAIL causing false mutant catches
+properties.py,"        except (ModuleLoadError, SyntaxError, ImportError) as exc:\n            status = ""INVALID""","        except (ModuleLoadError, SyntaxError, ImportError) as exc:\n            status = ""FAIL""",module-load syntax or import errors reported as FAIL causing false mutant catches
 properties.py,"        check_mutant_links=not getattr(args, ""skip_link_checks"", False),","        check_mutant_links=True,",skip-link-checks flag ignored during mutated-copy verification
 properties.py,"        if raw.startswith(b""\xef\xbb\xbf""):","        if False:",PR1 UTF-8 BOM check disabled
 properties.py,"        if b""\r\\n"" in raw or b""\r"" in raw:","        if False:",PR1 CRLF check disabled

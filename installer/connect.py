@@ -3151,9 +3151,68 @@ def _mirror_mod():
     return _m
 
 
-def _git_safe(*a, cwd=None, stdin_text=None):
-    """Run git with hooks disabled and safe.directory=* so cross-user sandboxes never trip dubious ownership."""
-    return _mirror_mod().git_safe(*a, cwd=cwd, stdin_text=stdin_text)
+def _git_safe(*a, cwd=None, stdin_text=None, env=None, allow_protocols="file"):
+    """Run git with hooks and unsafe protocols disabled via mirror.git_safe."""
+    return _mirror_mod().git_safe(*a, cwd=cwd, stdin_text=stdin_text, env=env, allow_protocols=allow_protocols)
+
+
+_MIRROR_CANONICAL_CONFIG = (
+    "[core]\n"
+    "\trepositoryformatversion = 0\n"
+    "\tbare = true\n"
+    "[receive]\n"
+    "\tdenyDeletes = true\n"
+    "\tdenyNonFastForwards = true\n"
+)
+
+
+def _atomic_write_text(path, text):
+    """Write text to a temp sibling and atomically replace path (never writes through a symlink)."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".derpy-tmp-", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def _mirror_has_symlink(mirror):
+    """True if the bare mirror directory or its key internal directories are symlinks."""
+    mirror = Path(mirror)
+    return any(p.is_symlink() for p in (
+        mirror, mirror / "objects", mirror / "refs", mirror / "refs" / "heads", mirror / "hooks",
+    ))
+
+
+def _reset_mirror_config(mirror):
+    """Overwrite WORK/.derpy/repo-mirror.git/config atomically with a minimal safe bare-repo config."""
+    mirror = Path(mirror)
+    if _mirror_has_symlink(mirror):
+        raise OSError("refusing symlink in repo mirror: %s" % mirror)
+    _atomic_write_text(mirror / "config", _MIRROR_CANONICAL_CONFIG)
+
+
+def _mirror_url_protocol(url):
+    """Allow only https:// or local path / file:// mirror upstreams; refuse ext::, ssh://, http://, etc."""
+    s = (url or "").strip()
+    if not s or s.startswith("-"):
+        return None
+    if s.startswith("https://"):
+        return "https"
+    if s.startswith("file://"):
+        return "file"
+    if re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", s) and not re.match(r"^[A-Za-z]:[\\/]", s):
+        return None
+    if ":" in s and not re.match(r"^[A-Za-z]:[\\/]", s) and not os.path.isdir(s):
+        return None
+    return "file"
 
 
 def mirror_seal(work, argv):
@@ -3176,8 +3235,8 @@ def stage_mirror_bridge(work):
     dst.parent.mkdir(parents=True, exist_ok=True)
     src = HERE / "mirror.py"
     text = src.read_text("utf-8")
-    if not dst.exists() or dst.read_text("utf-8") != text:
-        dst.write_text(text, "utf-8", newline="\n")
+    if dst.is_symlink() or not dst.exists() or dst.read_text("utf-8") != text:
+        _atomic_write_text(dst, text)
         try:
             dst.chmod(0o755)
         except OSError:
@@ -3223,15 +3282,19 @@ def _match_mirror_ref(branch, rows):
 
 
 def _write_ro_mirror_guard(mirror):
-    """Guard the bare mirror against accidental pushes from sandboxed agents (publish.sh is the only write door)."""
-    (mirror / "description").write_text("DERPYBase host-synced read-only mirror (do not push; use publish.sh)\n", "utf-8")
-    _git_safe("config", "receive.denyDeletes", "true", cwd=mirror)
-    _git_safe("config", "receive.denyNonFastForwards", "true", cwd=mirror)
+    """Guard the bare mirror against accidental pushes and strip any workspace-edited git config."""
+    mirror = Path(mirror)
+    if _mirror_has_symlink(mirror):
+        raise OSError("refusing symlink in repo mirror: %s" % mirror)
+    _atomic_write_text(mirror / "description",
+                       "DERPYBase host-synced read-only mirror (do not push; use publish.sh)\n")
+    _reset_mirror_config(mirror)
     hooks = mirror / "hooks"
     hooks.mkdir(exist_ok=True)
+    if hooks.is_symlink():
+        raise OSError("refusing symlink in repo mirror hooks: %s" % hooks)
     hook = hooks / "pre-receive"
-    hook.write_text("#!/bin/sh\necho 'repo-mirror.git is read-only; publish via publish.sh' >&2\nexit 1\n",
-                    encoding="utf-8", newline="\n")
+    _atomic_write_text(hook, "#!/bin/sh\necho 'repo-mirror.git is read-only; publish via publish.sh' >&2\nexit 1\n")
     try:
         hook.chmod(0o755)
     except OSError:
@@ -3266,9 +3329,14 @@ def _mirror_heads(repo_dir):
 
 def _ls_remote_heads(url):
     """List upstream refs/heads/* -> {branch: sha}. Falls back to for-each-ref for local dirs if sh.exe fails."""
-    rc, out, err = _git_safe("ls-remote", "--heads", url)
+    proto = _mirror_url_protocol(url)
+    if proto is None:
+        return None, "disallowed mirror URL protocol"
+    with tempfile.TemporaryDirectory(prefix="derpy-ls-remote-") as clean_cwd:
+        rc, out, err = _git_safe("ls-remote", "--heads", url, cwd=clean_cwd, allow_protocols=proto)
     if rc != 0 and os.path.isdir(url):
-        rc, out, err = _git_safe("for-each-ref", "--format=%(objectname)\t%(refname)", "refs/heads", cwd=url)
+        rc, out, err = _git_safe("for-each-ref", "--format=%(objectname)\t%(refname)", "refs/heads",
+                                 cwd=url, allow_protocols="")
     if rc != 0:
         return None, (err or out).strip()
     heads = {}
@@ -3280,31 +3348,83 @@ def _ls_remote_heads(url):
 
 
 def _fetch_refspecs(src_url, dst_repo, branches):
-    """Fetch branches from src_url into dst_repo's refs/heads/*. Falls back to bundle bridge for local dirs."""
-    chunk_size = 50
-    for i in range(0, len(branches), chunk_size):
-        chunk = branches[i:i + chunk_size]
-        specs = ["+refs/heads/%s:refs/heads/%s" % (b, b) for b in chunk]
-        rc, out, err = _git_safe("fetch", "-q", "--no-tags", src_url, *specs, cwd=dst_repo)
-        if rc == 0:
-            continue
-        if not os.path.isdir(src_url):
-            return False, (err or out).strip()
-        # Local-directory fallback when Windows AppContainer blocks MSYS2 sh.exe in git-upload-pack
-        tmp_bundle = Path(dst_repo) / (".mirror-sync-%d.bundle" % os.getpid())
-        try:
-            ref_args = ["refs/heads/" + b for b in chunk]
-            rc_b, out_b, err_b = _git_safe("bundle", "create", "-q", str(tmp_bundle), *ref_args, cwd=src_url)
-            if rc_b != 0:
-                return False, (err_b or out_b).strip()
-            rc_f, out_f, err_f = _git_safe("fetch", "-q", "--no-tags", str(tmp_bundle), *specs, cwd=dst_repo)
-            if rc_f != 0:
-                return False, (err_f or out_f).strip()
-        finally:
+    """Fetch branches from src_url into dst_repo's refs/heads/* without reading workspace-writable repo config.
+    Runs git fetch against a host-owned temporary GIT_DIR sharing dst_repo/objects, then updates refs."""
+    proto = _mirror_url_protocol(src_url)
+    if proto is None:
+        return False, "disallowed mirror URL protocol"
+    dst_repo = Path(dst_repo)
+    try:
+        _reset_mirror_config(dst_repo)
+    except OSError as e:
+        return False, str(e)
+    obj_dir = dst_repo / "objects"
+    obj_dir.mkdir(exist_ok=True)
+    wanted = set(branches)
+    existing = _mirror_heads(dst_repo)
+
+    with tempfile.TemporaryDirectory(prefix="derpy-mirror-fetch-") as td:
+        gd = Path(td)
+        (gd / "HEAD").write_text("ref: refs/heads/master\n", encoding="utf-8", newline="\n")
+        (gd / "config").write_text(_MIRROR_CANONICAL_CONFIG, encoding="utf-8", newline="\n")
+        (gd / "refs" / "heads").mkdir(parents=True)
+        # Seed known heads so incremental fetch negotiation advertises commits already in dst_repo/objects.
+        packed = [
+            "%s refs/heads/%s\n" % (sha, b)
+            for b, (sha, _ts) in sorted(existing.items())
+            if re.fullmatch(r"[0-9a-f]{40}", sha)
+        ]
+        if packed:
+            (gd / "packed-refs").write_text("# pack-refs with: peeled fully-peeled sorted\n" + "".join(packed),
+                                            encoding="utf-8", newline="\n")
+        env_fetch = {"GIT_DIR": str(gd), "GIT_OBJECT_DIRECTORY": str(obj_dir.resolve())}
+
+        chunk_size = 50
+        for i in range(0, len(branches), chunk_size):
+            chunk = branches[i:i + chunk_size]
+            specs = ["+refs/heads/%s:refs/heads/%s" % (b, b) for b in chunk]
+            rc, out, err = _git_safe("fetch", "-q", "--no-tags", src_url, *specs,
+                                     cwd=gd, env=env_fetch, allow_protocols=proto)
+            if rc == 0:
+                continue
+            if not os.path.isdir(src_url):
+                return False, (err or out).strip()
+            # Local-directory fallback when Windows AppContainer blocks MSYS2 sh.exe in git-upload-pack
+            tmp_bundle = gd / ("mirror-sync-%d-%d.bundle" % (os.getpid(), i))
             try:
-                tmp_bundle.unlink(missing_ok=True)
-            except OSError:
-                pass
+                ref_args = ["refs/heads/" + b for b in chunk]
+                rc_b, out_b, err_b = _git_safe("bundle", "create", "-q", str(tmp_bundle), *ref_args,
+                                               cwd=src_url, allow_protocols="file")
+                if rc_b != 0:
+                    return False, (err_b or out_b).strip()
+                rc_f, out_f, err_f = _git_safe("fetch", "-q", "--no-tags", str(tmp_bundle), *specs,
+                                               cwd=gd, env=env_fetch, allow_protocols="file")
+                if rc_f != 0:
+                    return False, (err_f or out_f).strip()
+            finally:
+                try:
+                    tmp_bundle.unlink(missing_ok=True)
+                except OSError:
+                    pass
+
+        rc_r, out_r, err_r = _git_safe("for-each-ref", "--format=%(refname:short)\t%(objectname)", "refs/heads",
+                                       cwd=gd, env=env_fetch, allow_protocols="")
+        if rc_r != 0:
+            return False, (err_r or out_r).strip()
+        updates = []
+        for line in out_r.splitlines():
+            parts = line.split("\t")
+            if len(parts) == 2 and parts[0] in wanted and re.fullmatch(r"[0-9a-f]{40}", parts[1]):
+                updates.append("update refs/heads/%s %s\n" % (parts[0], parts[1]))
+        if updates:
+            try:
+                _reset_mirror_config(dst_repo)
+            except OSError as e:
+                return False, str(e)
+            rc_u, out_u, err_u = _git_safe("update-ref", "--stdin", cwd=dst_repo,
+                                           stdin_text="".join(updates), allow_protocols="")
+            if rc_u != 0:
+                return False, (err_u or out_u).strip()
     return True, ""
 
 
@@ -3321,15 +3441,22 @@ def mirror_refs(cfg, derpy_home, work, now=None, url_for=None, repo=None, rows=N
     stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
     repo_slug = repo or cfg.get("mirror_repo") or DEFAULT_MIRROR_REPO
     url = cfg.get("mirror_url") or (url_for or (lambda r: "https://github.com/%s.git" % r))(repo_slug)
+    if _mirror_url_protocol(url) is None:
+        return {"ok": False, "error": "disallowed mirror URL protocol"}
     mirror = mirror_path(work)
     state_p = mirror_state_path(work)
     mirror.parent.mkdir(parents=True, exist_ok=True)
+    if _mirror_has_symlink(mirror):
+        return {"ok": False, "error": "refusing symlink in repo mirror"}
     stage_mirror_bridge(work)
     if not (mirror / "HEAD").exists():
-        rc, out, err = _git_safe("init", "-q", "--bare", str(mirror))
+        rc, out, err = _git_safe("init", "-q", "--bare", str(mirror), allow_protocols="")
         if rc != 0:
             return {"ok": False, "error": (err or out).strip()[:200]}
-    _write_ro_mirror_guard(mirror)
+    try:
+        _write_ro_mirror_guard(mirror)
+    except OSError as e:
+        return {"ok": False, "error": str(e)[:200]}
 
     remote_heads, err = _ls_remote_heads(url)
     if remote_heads is None:
@@ -3369,12 +3496,12 @@ def mirror_refs(cfg, derpy_home, work, now=None, url_for=None, repo=None, rows=N
     state_rows = list(expired_cached)
     for branch, (sha, ctime) in sorted(after.items()):
         if branch not in wanted:
-            _git_safe("update-ref", "-d", "refs/heads/" + branch, cwd=mirror)
+            _git_safe("update-ref", "-d", "refs/heads/" + branch, cwd=mirror, allow_protocols="")
             pruned += 1
             continue
         max_days = wanted[branch][1]
         if max_days > 0 and (t - ctime) > max_days * 86400:
-            _git_safe("update-ref", "-d", "refs/heads/" + branch, cwd=mirror)
+            _git_safe("update-ref", "-d", "refs/heads/" + branch, cwd=mirror, allow_protocols="")
             expired += 1
             state_rows.append({"ref": branch, "sha": sha, "committer_unix": str(ctime),
                                "status": "expired", "checked_at": stamp})
@@ -3383,7 +3510,11 @@ def mirror_refs(cfg, derpy_home, work, now=None, url_for=None, repo=None, rows=N
                                "status": "mirrored", "checked_at": stamp})
 
     if "master" in _mirror_heads(mirror):
-        _git_safe("symbolic-ref", "HEAD", "refs/heads/master", cwd=mirror)
+        _git_safe("symbolic-ref", "HEAD", "refs/heads/master", cwd=mirror, allow_protocols="")
+    try:
+        _reset_mirror_config(mirror)
+    except OSError as e:
+        return {"ok": False, "error": str(e)[:200]}
     _write_mirror_state(state_p, state_rows)
     mirrored = sum(1 for r in state_rows if r["status"] == "mirrored")
     return {"ok": True, "path": str(mirror), "mirrored": mirrored, "fetched": len(to_fetch),

@@ -13,6 +13,14 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 PAGE = os.path.join(ROOT, "pages", "enterprise.md")
 RULINGS = {"stands": "Stands", "softened": "Softened", "on hold": "On hold", "withdrawn": "Withdrawn",
            "not yet run": "Not yet run"}
+GITHUB_EV_RE = re.compile(
+    r"^https://github\.com/Free-William/Derpybase/(?:pull/[0-9]+|commit/[0-9a-f]{7,40}|blob/[^/\s]+/\S+)$"
+)
+JOB_EV_RE = re.compile(r"^job [A-Za-z0-9._:/-]+$")
+
+
+def _cell(value):
+    return str(value or "").replace("\r\n", " ").replace("\r", " ").replace("\n", " ").replace("|", r"\|")
 
 
 def read(name, root=HERE):
@@ -35,22 +43,44 @@ def problems(root=ROOT):
             out.append("%s %s without a reference, a machine and evidence" % (c["id"], c["ruling"]))
         if c["ruling"] != "stands" and not c["next"]:
             out.append("%s is %s but names no next step" % (c["id"], c["ruling"]))
+        if c["ruling"] != "stands" and not (c.get("why") or "").strip():
+            out.append("%s is %s but gives no why" % (c["id"], c["ruling"]))
         ev = c["evidence"]
-        if ev and not ev.startswith(("https://", "job ")) and not os.path.exists(os.path.join(root, ev)):
-            out.append("%s: evidence path not found: %s" % (c["id"], ev))
+        if ev:
+            if ev.startswith("https://"):
+                if not GITHUB_EV_RE.fullmatch(ev):
+                    out.append("%s: evidence URL is not a recognized Derpybase PR/commit/blob link: %s" % (c["id"], ev))
+            elif ev.startswith("job "):
+                if not JOB_EV_RE.fullmatch(ev):
+                    out.append("%s: evidence job ref is malformed: %s" % (c["id"], ev))
+            else:
+                target = os.path.normpath(os.path.join(root, ev))
+                root_real = os.path.normpath(root)
+                try:
+                    inside = not os.path.isabs(ev) and os.path.commonpath([root_real, target]) == root_real
+                except ValueError:
+                    inside = False
+                if not inside or not os.path.isfile(target):
+                    out.append("%s: evidence path not found: %s" % (c["id"], ev))
     for s in stages:
         for p in s["parts"].split():
             if p not in things:
                 out.append("stage %s names part %s, which pages/rows/things.csv doesn't have" % (s["stage"], p))
-        for ref in re.findall(r"E\d\d", " ".join(s.values())):
+        for ref in re.findall(r"\bE\d+\b", " ".join(s.values())):
             if ref not in ids:
                 out.append("stage %s cites %s, which claims.csv doesn't have" % (s["stage"], ref))
     return out
 
 
 def _link(ev):
-    if ev.startswith("https://github.com/") and "/pull/" in ev:
-        return "[PR %s](%s)" % (ev.rsplit("/", 1)[1], ev)
+    if ev.startswith("https://github.com/"):
+        if "/pull/" in ev:
+            return "[PR %s](%s)" % (ev.rsplit("/", 1)[1], ev)
+        if "/commit/" in ev:
+            return "[commit %s](%s)" % (ev.rsplit("/", 1)[1][:7], ev)
+        return "[%s](%s)" % (ev.rsplit("/", 1)[1] or ev, ev)
+    if ev.startswith("https://"):
+        return "[%s](%s)" % (ev, ev)
     if ev.startswith("job "):
         return ev
     return "[%s](../%s)" % (os.path.basename(ev), ev)
@@ -59,9 +89,10 @@ def _link(ev):
 def ledger_table():
     lines = ["| | Claim | Result | Checked against | Ruling | Evidence |", "|---|---|---|---|---|---|"]
     for c in read("claims.csv"):
-        ruling = "**%s**" % RULINGS[c["ruling"]] + ("" if c["ruling"] == "stands" else ": " + c["why"])
-        lines.append("| %s | %s | %s | %s (%s) | %s | %s |" % (c["id"], c["claim"], c["result"], c["reference"],
-                                                           c["machine"], ruling, _link(c["evidence"])))
+        ruling = "**%s**" % RULINGS[c["ruling"]] + ("" if c["ruling"] == "stands" else ": " + _cell(c["why"]))
+        lines.append("| %s | %s | %s | %s (%s) | %s | %s |" % (
+            _cell(c["id"]), _cell(c["claim"]), _cell(c["result"]), _cell(c["reference"]),
+            _cell(c["machine"]), ruling, _cell(_link(c["evidence"]))))
     return "\n".join(lines)
 
 
@@ -72,8 +103,9 @@ def stages_table():
              "|---|---|---|---|---|---|"]
     for s in sorted(read("stages.csv"), key=lambda s: int(s["order"])):
         parts = ", ".join("[%s](../%s)" % (things[p]["title"], things[p]["path"]) for p in s["parts"].split())
-        lines.append("| **%s** | %s | %s | %s | %s | %s |" % (s["stage"], s["what_happens"], parts, s["what_if"],
-                                                          s["safe_fail"], s["reality_check"]))
+        lines.append("| **%s** | %s | %s | %s | %s | %s |" % (
+            _cell(s["stage"]), _cell(s["what_happens"]), _cell(parts), _cell(s["what_if"]),
+            _cell(s["safe_fail"]), _cell(s["reality_check"])))
     return "\n".join(lines)
 
 

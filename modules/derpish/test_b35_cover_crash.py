@@ -247,6 +247,17 @@ class TestB35CoverCrashAndMonths(unittest.TestCase):
             ({"m": "2024-02", "n": ""}, ("held", None)),
             ({"m": "2024-02", "n": "1\x00"}, ("held", None)),
             ({"m": "2024-02", "n": "\u0661"}, ("held", None)),  # Arabic-Indic digit
+            # Oversized numeric strings exceeding Python's default 4,300-digit int-conversion limit (PR 1090 review fold)
+            ({"m": "2024-02", "n": "0" * 5000 + "1"}, ("val", "2024-02-01")),
+            ({"m": "2024-02", "n": "+" + "0" * 5000 + "29"}, ("val", "2024-02-29")),
+            ({"m": "2025-02", "n": "0" * 5000 + "29"}, ("val", None)),
+            ({"m": "2024-02", "n": "9" * 5000}, ("val", None)),
+            ({"m": "2024-02", "n": "+" + "9" * 5000}, ("val", None)),
+            ({"m": "2024-02", "n": "0" * 5000}, ("held", None)),
+            ({"m": "2024-02", "n": "-" + "0" * 5000}, ("held", None)),
+            ({"m": "2024-02", "n": "-" + "0" * 5000 + "1"}, ("held", None)),
+            ({"m": "2024-02", "n": "-" + "9" * 5000}, ("held", None)),
+            ({"m": "2024-13", "n": "9" * 5000}, ("held", None)),
         ]
         _sql_f, fixed_sql_out = _run_sql(T, "dom pair", sc, ["m", "n"], [r for r, _ in fixed_cases])
         for (row, want), srow in zip(fixed_cases, fixed_sql_out):

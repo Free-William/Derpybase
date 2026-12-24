@@ -215,10 +215,18 @@ def day_of_month(month, n):
     if m_match is None or isinstance(n, (bool, bytes, bytearray)):
         return Held("no day %r of %r" % (n, month), "cannot judge")
     if isinstance(n, str):
-        n_match = re.fullmatch(r"[ \t\n\r]*([+-]?\d+)[ \t\n\r]*", n, re.ASCII)
+        n_match = re.fullmatch(r"[ \t\n\r]*([+-]?)(\d+)[ \t\n\r]*", n, re.ASCII)
         if n_match is None:
             return Held("no day %r of %r" % (n, month), "cannot judge")
-        n = int(n_match.group(1))
+        sign, digits = n_match.group(1), n_match.group(2).lstrip("0")
+        if not digits:
+            n = 0
+        elif len(digits) > 18:
+            # Classify oversized digit strings before int() to avoid Python's 4,300-digit conversion limit
+            # while matching SQLite's positive (> last day -> None) and negative (< 1 -> Held) behavior.
+            n = -10**18 if sign == "-" else 10**18
+        else:
+            n = int(sign + digits)
     try:
         y, m = int(m_match.group(1)), int(m_match.group(2))
         if isinstance(n, float) and (n != n or n == float("inf") or n == float("-inf")):

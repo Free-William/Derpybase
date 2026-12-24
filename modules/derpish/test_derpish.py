@@ -610,7 +610,7 @@ def t_month_boundaries():
                "day of row in interpreted and generated Python for " + month)
             db.execute("DELETE FROM cases")
             db.execute("INSERT INTO cases VALUES (?)", (month,))
-            ok(db.execute(sql).fetchall() == [(day.isoformat() if day else None,)],
+            ok(db.execute(sql).fetchall() == [(day.isoformat(), None) if day else (None, expected.note)],
                "SQL day of row for " + month)
 
 

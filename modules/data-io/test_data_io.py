@@ -3207,15 +3207,17 @@ class Exactness(Base):
         with self.assertRaises(ioc.IORefused):
             dlt_bridge.destination_allowed("weaviate")
         self.bring(self.csv_source())
-        with self.assertRaises(ioc.IORefused):
-            send_out.send(self.store_path, "dlt:weaviate", out=os.path.join(self.tmp, "w"))
+        # A missing guard should fail here before dlt can import an optional client.
         real = ioc.read_registry
-        ioc.read_registry = lambda *a: [dict(r, license="LicenseRef-Proprietary") if r["id"] == "dlt-duckdb" else r for r in real()]
-        try:
-            with self.assertRaises(ioc.IORefused):
-                dlt_bridge.destination_allowed("duckdb")
-        finally:
-            ioc.read_registry = real
+        blocked = [dict(r, license="LicenseRef-Proprietary") if r["id"] == "dlt-duckdb" else r for r in real()]
+        with mock.patch("dlt.pipeline", side_effect=AssertionError("blocked destination reached dlt.pipeline")):
+            with self.assertRaisesRegex(ioc.IORefused, "weaviate.*no row"):
+                send_out.send(self.store_path, "dlt:weaviate", out=os.path.join(self.tmp, "w"))
+            with mock.patch.object(ioc, "read_registry", return_value=blocked):
+                with self.assertRaises(ioc.IORefused):
+                    dlt_bridge.destination_allowed("duckdb")
+                with self.assertRaisesRegex(ioc.IORefused, "duckdb.*LicenseRef-Proprietary"):
+                    send_out.send(self.store_path, "dlt:duckdb", out=os.path.join(self.tmp, "d"))
 
     @unittest.skipUnless(have("dlt"), "needs dlt")
     def test_dlt_landing_writes_a_new_schema_when_columns_change(self):

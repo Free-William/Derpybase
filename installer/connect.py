@@ -15,6 +15,7 @@ the kernel's gate, so every computer ends with the same store and the same diges
 
 Where it looks for a shared folder is rows, in link-places.csv. Which link folder names it joins is LINK_NAMES.
 """
+import calendar
 import collections
 import csv
 import fnmatch
@@ -2075,12 +2076,14 @@ def limit_until(app, text, now):
     for r in _rows("wake-limits.csv"):
         if r["app"] != app:
             continue
-        m = re.findall(r["pattern"], text, re.I | re.S | re.M)
+        m = re.findall(r["pattern"], text, re.I | re.M)
         if not m:
             continue
         when = re.sub(r"(\d)(st|nd|rd|th)\b", r"\1", m[-1] if isinstance(m[-1], str) else m[-1][0]).strip()
         try:
-            return time.mktime(time.strptime(when, r["until_format"]))
+            parsed = time.strptime(when, r["until_format"])
+            # a runner inside the sandbox reads its clock in UTC (no TZ is passed into the container)
+            return calendar.timegm(parsed) if r.get("clock") == "utc" else time.mktime(parsed)
         except ValueError:
             return now + 60 * int(r.get("fallback_minutes") or 60)
     return None
@@ -2147,6 +2150,18 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
         st = state[app]
         seen = set(st.get("seen", []))
         new = [m for m in msgs if m[1] not in seen and not own(cfg, app, m)]
+        if st.get("limit_until", 0) > t:
+            # the runner said its allowance is spent until a set time: keep the news unseen for then, say so once
+            # an hour, and start nothing (a container a few minutes to hit the same error helps nobody)
+            if st.get("limited_at", 0) < t - 3600:
+                st["limited_at"] = t
+                state_p.write_text(json.dumps(state), "utf-8")
+                log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
+                                      "box": cfg.get("link_name", ""), "app": app, "event": "skip",
+                                      "reason": "usage limit until %s" % time.strftime(
+                                          "%Y-%m-%dT%H:%M:%SZ", time.gmtime(st["limit_until"])),
+                                      "messages": len(new)})
+            continue
         if not new:
             m = meter(cfg, derpy_home, app, t)
             if m and note_meter(cfg, derpy_home, st, app, m, t):
@@ -2161,18 +2176,6 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
         if len(new) < before:
             state_p.write_text(json.dumps(state), "utf-8")
         if not new:
-            continue
-        if st.get("limit_until", 0) > t:
-            # the runner said its allowance is spent until a set time: keep the news unseen for then, say so once
-            # an hour, and start nothing (a container a few minutes to hit the same error helps nobody)
-            if st.get("limited_at", 0) < t - 3600:
-                st["limited_at"] = t
-                state_p.write_text(json.dumps(state), "utf-8")
-                log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
-                                      "box": cfg.get("link_name", ""), "app": app, "event": "skip",
-                                      "reason": "usage limit until %s" % time.strftime(
-                                          "%Y-%m-%dT%H:%M:%SZ", time.gmtime(st["limit_until"])),
-                                      "messages": len(new)})
             continue
         pid = st.get("pid")
         if pid and _alive(pid):
@@ -2695,9 +2698,12 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
     """Start each agent that has news, headless, in its safe mode, in the workspace. Returns the apps woken."""
     t = now if now is not None else time.time()
     state_p = Path(derpy_home) / "agent-wake.json"
+    # close finished runs first, so what they reported (a spent allowance's limit_until) holds this tick's plan
+    state = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
+    if close_wakes(cfg, derpy_home, state, rows if rows is not None else runners(), now=t):
+        state_p.write_text(json.dumps(state), "utf-8")
     plan = wake_plan(cfg, derpy_home, now=t, rows=rows)        # may write first-look cursors, so read after it
     state = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
-    close_wakes(cfg, derpy_home, state, rows if rows is not None else runners(), now=t)
     woke = []
     for r, exe, new in plan:
         app = r["app"]

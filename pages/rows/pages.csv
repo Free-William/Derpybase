@@ -2,7 +2,7 @@ id,order,label,path,kind,title,one_line
 home,0,Home,README.md,home,DERPYBase,"The front page: the idea, the letter, how to check it, and what is built on it"
 approach,1,Approach,pages/approach.md,page,The approach,"Curate the facts, their meaning and their links once; generate the view each person or AI needs"
 core,2,Core,pages/core.md,core,DERPYBase Core,"The spec, the kernel's gate and store, curation, the semantic layer engine and its endpoints, and the viz kit: the whole hourglass"
-mind-palace,3,Brain Carnival,pages/mind-palace.md,offering,DERPYBase Brain Carnival,"The AI you were promised: process, memory and teamwork for one AI or many, and the portable kit that takes it anywhere"
+brain-carnival,3,Brain Carnival,pages/brain-carnival.md,offering,DERPYBase Brain Carnival,"The AI you were promised, as a section and a thing you take home: process, memory and teamwork for one AI or many, in any chat, on your computer, in a box or in your pocket"
 derpish,4,Derpish,pages/derpish.md,offering,Derpish,"Code that reads as plain English and runs exactly: two tiers, Dialect packs, voices for tiny agents, and a road down to the metal"
 studio,5,Studio,pages/studio.md,offering,DERPYBase Studio,"The interface people build in: adaptive Build, every chart, and showcases from Groovy to apps made of rows"
 enterprise,6,Enterprise,pages/enterprise.md,offering,DERPYBase Enterprise (But still free!),"The other parts working inside the tools a business already runs: Tableau, Power BI, security, dbt and document intake"

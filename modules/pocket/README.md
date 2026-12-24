@@ -2,7 +2,7 @@
 
 **Status: first pass, 16 December 2026.** Built and checked in a Claude Code cloud container against a real Derpy Home in temporary folders. It has **not** yet run on a real phone, a real PC or a hosted postbox, and no other model family has reviewed it. Turning it on for a real PC is our human's security sign-off.
 
-A phone was always meant to be part of Portable Derpy. Derpy Pocket lets you check on the Derpy running on your own computer from anywhere. You can see what needs you, approve columns with your PIN, read and post to the team's talk, leave a note or send a small file, and stop the little door with one tap.
+A phone was always meant to be part of the Brain Carnival (once called Portable Derpy). Derpy Pocket lets you check on the Derpy running on your own computer from anywhere. You can see what needs you, approve columns with your PIN, read and post to the team's talk, leave a note or send a small file, and stop the little door with one tap.
 
 **Try it now, with invented data:** open `app/index.html#demo` from any static server, for example `python -m http.server -d modules/pocket/app` and then `http://127.0.0.1:8000/#demo`. A pretend PC lives in the page and speaks the same sealed envelopes and rows as a real one.
 

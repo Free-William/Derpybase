@@ -10,6 +10,7 @@ disagrees with data-io's registry, a request without the token, a request for an
 folder, a file name that tries to climb out, a repeated column in the append-only mapping.
 The Postgres test runs when PostgreSQL binaries are present and the user isn't root.
 """
+import calendar
 import csv
 import http.client
 import json
@@ -528,13 +529,17 @@ class Link(unittest.TestCase):
         # the real Codex CLI line from BEAST, 12-24: every wake ended in 6 s with it and woke nothing useful
         line = ("ERROR: You've hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit "
                 "https://chatgpt.com/codex/settings/usage to purchase more credits or try again at "
-                "Dec 26th, 2026 9:53 PM.\n")
-        reset = time.mktime(time.strptime("Dec 26, 2026 9:53 PM", "%b %d, %Y %I:%M %p"))
+                "Dec 26th, 2026 9:53 PM.\r\n")
+        reset = calendar.timegm(time.strptime("Dec 26, 2026 9:53 PM", "%b %d, %Y %I:%M %p"))   # the sandbox's UTC
         self.assertEqual(self.c.limit_until("codex", "tokens used: 5\n" + line, 0), reset)
         self.assertIsNone(self.c.limit_until("codex", "tokens used: 5\n", 0))
         self.assertIsNone(self.c.limit_until("claude", line, 0))      # only the runner that has a row
-        self.assertEqual(self.c.limit_until("codex", "usage limit, try again at Feb 30th, 2026 1:00 PM", 100),
-                         100 + 3600)                                    # unreadable time: the fallback wait
+        quoted = "cloud: every wake ends with \"You've hit your usage limit ... try again at Dec 26th, 2026 9:53 PM\"\n"
+        self.assertIsNone(self.c.limit_until("codex", quoted, 0))     # a bus message quoting it in the log isn't it
+        self.assertIsNone(self.c.limit_until("codex", "ERROR: You've hit your usage limit.\nnot a time: try again at "
+                                                      "Dec 26th, 2026 9:53 PM\n", 0))   # one line, not across lines
+        self.assertEqual(self.c.limit_until("codex", "ERROR: You've hit your usage limit. Try again at Feb 30th, "
+                                                     "2026 1:00 PM.\n", 100), 100 + 3600)   # unreadable: the fallback
         a = self.join("a", "beast")
         a["wake_apps"] = ["codex"]
         rows = [{"app": "codex", "find": sys.executable, "args": "-c|pass|{prompt}", "max_wakes_per_hour": "4"}]
@@ -543,20 +548,22 @@ class Link(unittest.TestCase):
         self.c.say(a, self.d / "a", "old news", sender="antigravity", work=work)
         t0 = reset - 2 * 86400
         self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=t0)
-        st = {"codex": {"open": True, "pid": 4242, "reply_of": int(t0), "started": t0, "log_at": 0}}
+        done = subprocess.Popen([sys.executable, "-c", "pass"])
+        done.wait()                                                     # a run that has ended, as a real pid
+        st_p = self.d / "a" / "agent-wake.json"
+        saved = json.loads(st_p.read_text("utf-8"))
+        saved["codex"].update(open=True, pid=done.pid, reply_of=int(t0), started=t0, log_at=0)
+        st_p.write_text(json.dumps(saved), "utf-8")
         (self.d / "a" / "wake-codex.log").write_text(line, "utf-8")
-        self.c.close_wakes(a, self.d / "a", st, rows, now=t0 + 6, alive=lambda p: False)
-        self.assertEqual(st["codex"]["limit_until"], reset)
-        saved = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))
-        saved["codex"].update(limit_until=reset)
-        (self.d / "a" / "agent-wake.json").write_text(json.dumps(saved), "utf-8")
         self.c.say(a, self.d / "a", "codex, please review PR 1090", sender="claude", work=work)
-        for k in range(3):                                              # held, logged once an hour, nothing seen
+        # the very next tick closes the limited run first, so it starts nothing and keeps the news for later
+        for k in range(3):
             self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False,
                                          now=t0 + 60 + k * 300), [])
+        self.assertEqual(json.loads(st_p.read_text("utf-8"))["codex"]["limit_until"], reset)
         with open(self.d / "a" / "wake-log.csv", newline="", encoding="utf-8") as fh:
             skips = [r for r in csv.DictReader(fh) if r["reason"].startswith("usage limit until")]
-        self.assertEqual(len(skips), 1)
+        self.assertEqual(len(skips), 1)                                 # said once an hour, not every tick
         woke = self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=reset + 60)
         self.assertEqual(woke, ["codex"])                               # after the reset the held news goes out
         self.assertIn("please review PR 1090", (work / "WAKE-codex.md").read_text("utf-8"))

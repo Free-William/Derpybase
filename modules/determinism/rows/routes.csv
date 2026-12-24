@@ -1,12 +1,199 @@
-task_kind,model,backend,profile,why,evidence
-High to plain,none,code,open_steps,Expand existing rows without inference,cloud 432 reports 1790/1790
-synthetic phrasing,none,code,rules_first_cd,Only the rules-covered subset,rules-first-codex-derpy 216 covered exact
-claims report,none,code,claims,Version and eligibility steps have fixed inputs,D2 T06
-identity over steps,none,code,identity,Group on the crosswalk first,D2 T09
-scope over steps,none,code,tickets,Filter once for all three steps,D2 D06
-claims report,haiku,cloud,d00,Check all carried rules,D2 scores.csv
-identity over steps,haiku,cloud,d00,Hold absent enrollment,D2 scores.csv
-scope over steps,haiku,cloud,d00,Hold future outcomes,D2 scores.csv
-uncertain count with a consequence,haiku,cloud,d00,Preserve both readings,D2 scores.csv
-"fix, then use",haiku,cloud,d00,Run the supplied function against fixtures,D2 scores.csv
-notes to actions to email,haiku,cloud,d00,Check the external email and the ambiguous date,D2 scores.csv
+task_kind,setup,model,backend,profile,step,why,evidence
+High to plain,S00,none,code,open_steps,code,Expand existing rows without inference,cloud 432 reports 1790/1790
+synthetic phrasing,S00,none,code,rules_first_cd,code,Only the rules-covered subset,rules-first-codex-derpy 216 covered exact
+claims report,S00,none,code,claims,code,Version and eligibility steps have fixed inputs,D2 T06
+identity over steps,S00,none,code,identity,code,Group on the crosswalk first,D2 T09
+scope over steps,S00,none,code,tickets,code,Filter once for all three steps,D2 D06
+claims report,S00,haiku,cloud,d2,first,Check all carried rules,D2 replies
+claims report,S00,haiku,cloud,g2,fresh,Check all carried rules,Changed prompt proxy where archived
+claims report,S00,codex,cloud,d2,other,Check all carried rules,D2 replies
+identity over steps,S00,haiku,cloud,d2,first,Hold absent enrollment,D2 replies
+identity over steps,S00,haiku,cloud,g2,fresh,Hold absent enrollment,Changed prompt proxy where archived
+identity over steps,S00,codex,cloud,d2,other,Hold absent enrollment,D2 replies
+scope over steps,S00,haiku,cloud,d2,first,Hold future outcomes,D2 replies
+scope over steps,S00,haiku,cloud,g2,fresh,Hold future outcomes,Changed prompt proxy where archived
+scope over steps,S00,codex,cloud,d2,other,Hold future outcomes,D2 replies
+uncertain count with a consequence,S00,haiku,cloud,d2,first,Preserve both readings,D2 replies
+uncertain count with a consequence,S00,haiku,cloud,g2,fresh,Preserve both readings,Changed prompt proxy where archived
+uncertain count with a consequence,S00,codex,cloud,d2,other,Preserve both readings,D2 replies
+"fix, then use",S00,haiku,cloud,d2,first,Run the supplied function against fixtures,D2 replies
+"fix, then use",S00,haiku,cloud,g2,fresh,Run the supplied function against fixtures,Changed prompt proxy where archived
+"fix, then use",S00,codex,cloud,d2,other,Run the supplied function against fixtures,D2 replies
+notes to actions to email,S00,haiku,cloud,d2,first,Check the external email and the ambiguous date,D2 replies
+notes to actions to email,S00,haiku,cloud,g2,fresh,Check the external email and the ambiguous date,Changed prompt proxy where archived
+notes to actions to email,S00,codex,cloud,d2,other,Check the external email and the ambiguous date,D2 replies
+High to plain,S01,none,code,open_steps,code,Expand existing rows without inference,cloud 432 reports 1790/1790
+synthetic phrasing,S01,none,code,rules_first_cd,code,Only the rules-covered subset,rules-first-codex-derpy 216 covered exact
+claims report,S01,none,code,claims,code,Version and eligibility steps have fixed inputs,D2 T06
+identity over steps,S01,none,code,identity,code,Group on the crosswalk first,D2 T09
+scope over steps,S01,none,code,tickets,code,Filter once for all three steps,D2 D06
+claims report,S01,haiku,cloud,d2,first,Check all carried rules,D2 replies
+claims report,S01,haiku,cloud,g2,fresh,Check all carried rules,Changed prompt proxy where archived
+identity over steps,S01,haiku,cloud,d2,first,Hold absent enrollment,D2 replies
+identity over steps,S01,haiku,cloud,g2,fresh,Hold absent enrollment,Changed prompt proxy where archived
+scope over steps,S01,haiku,cloud,d2,first,Hold future outcomes,D2 replies
+scope over steps,S01,haiku,cloud,g2,fresh,Hold future outcomes,Changed prompt proxy where archived
+uncertain count with a consequence,S01,haiku,cloud,d2,first,Preserve both readings,D2 replies
+uncertain count with a consequence,S01,haiku,cloud,g2,fresh,Preserve both readings,Changed prompt proxy where archived
+"fix, then use",S01,haiku,cloud,d2,first,Run the supplied function against fixtures,D2 replies
+"fix, then use",S01,haiku,cloud,g2,fresh,Run the supplied function against fixtures,Changed prompt proxy where archived
+notes to actions to email,S01,haiku,cloud,d2,first,Check the external email and the ambiguous date,D2 replies
+notes to actions to email,S01,haiku,cloud,g2,fresh,Check the external email and the ambiguous date,Changed prompt proxy where archived
+High to plain,S02,none,code,open_steps,code,Expand existing rows without inference,cloud 432 reports 1790/1790
+synthetic phrasing,S02,none,code,rules_first_cd,code,Only the rules-covered subset,rules-first-codex-derpy 216 covered exact
+claims report,S02,none,code,claims,code,Version and eligibility steps have fixed inputs,D2 T06
+identity over steps,S02,none,code,identity,code,Group on the crosswalk first,D2 T09
+scope over steps,S02,none,code,tickets,code,Filter once for all three steps,D2 D06
+claims report,S02,haiku,cloud,d2,first,Check all carried rules,D2 replies
+claims report,S02,haiku,cloud,g2,fresh,Check all carried rules,Changed prompt proxy where archived
+identity over steps,S02,haiku,cloud,d2,first,Hold absent enrollment,D2 replies
+identity over steps,S02,haiku,cloud,g2,fresh,Hold absent enrollment,Changed prompt proxy where archived
+scope over steps,S02,haiku,cloud,d2,first,Hold future outcomes,D2 replies
+scope over steps,S02,haiku,cloud,g2,fresh,Hold future outcomes,Changed prompt proxy where archived
+uncertain count with a consequence,S02,haiku,cloud,d2,first,Preserve both readings,D2 replies
+uncertain count with a consequence,S02,haiku,cloud,g2,fresh,Preserve both readings,Changed prompt proxy where archived
+"fix, then use",S02,haiku,cloud,d2,first,Run the supplied function against fixtures,D2 replies
+"fix, then use",S02,haiku,cloud,g2,fresh,Run the supplied function against fixtures,Changed prompt proxy where archived
+notes to actions to email,S02,haiku,cloud,d2,first,Check the external email and the ambiguous date,D2 replies
+notes to actions to email,S02,haiku,cloud,g2,fresh,Check the external email and the ambiguous date,Changed prompt proxy where archived
+High to plain,S03,none,code,open_steps,code,Expand existing rows without inference,cloud 432 reports 1790/1790
+synthetic phrasing,S03,none,code,rules_first_cd,code,Only the rules-covered subset,rules-first-codex-derpy 216 covered exact
+claims report,S03,none,code,claims,code,Version and eligibility steps have fixed inputs,D2 T06
+identity over steps,S03,none,code,identity,code,Group on the crosswalk first,D2 T09
+scope over steps,S03,none,code,tickets,code,Filter once for all three steps,D2 D06
+claims report,S03,codex,cloud,d2,first,Check all carried rules,D2 replies
+claims report,S03,codex,cloud,g2,fresh,Check all carried rules,Changed prompt proxy where archived
+identity over steps,S03,codex,cloud,d2,first,Hold absent enrollment,D2 replies
+identity over steps,S03,codex,cloud,g2,fresh,Hold absent enrollment,Changed prompt proxy where archived
+scope over steps,S03,codex,cloud,d2,first,Hold future outcomes,D2 replies
+scope over steps,S03,codex,cloud,g2,fresh,Hold future outcomes,Changed prompt proxy where archived
+uncertain count with a consequence,S03,codex,cloud,d2,first,Preserve both readings,D2 replies
+uncertain count with a consequence,S03,codex,cloud,g2,fresh,Preserve both readings,Changed prompt proxy where archived
+"fix, then use",S03,codex,cloud,d2,first,Run the supplied function against fixtures,D2 replies
+"fix, then use",S03,codex,cloud,g2,fresh,Run the supplied function against fixtures,Changed prompt proxy where archived
+notes to actions to email,S03,codex,cloud,d2,first,Check the external email and the ambiguous date,D2 replies
+notes to actions to email,S03,codex,cloud,g2,fresh,Check the external email and the ambiguous date,Changed prompt proxy where archived
+High to plain,S04,none,code,open_steps,code,Expand existing rows without inference,cloud 432 reports 1790/1790
+synthetic phrasing,S04,none,code,rules_first_cd,code,Only the rules-covered subset,rules-first-codex-derpy 216 covered exact
+claims report,S04,none,code,claims,code,Version and eligibility steps have fixed inputs,D2 T06
+identity over steps,S04,none,code,identity,code,Group on the crosswalk first,D2 T09
+scope over steps,S04,none,code,tickets,code,Filter once for all three steps,D2 D06
+claims report,S04,codex,cloud,d2,first,Check all carried rules,D2 replies
+claims report,S04,codex,cloud,g2,fresh,Check all carried rules,Changed prompt proxy where archived
+identity over steps,S04,codex,cloud,d2,first,Hold absent enrollment,D2 replies
+identity over steps,S04,codex,cloud,g2,fresh,Hold absent enrollment,Changed prompt proxy where archived
+scope over steps,S04,codex,cloud,d2,first,Hold future outcomes,D2 replies
+scope over steps,S04,codex,cloud,g2,fresh,Hold future outcomes,Changed prompt proxy where archived
+uncertain count with a consequence,S04,codex,cloud,d2,first,Preserve both readings,D2 replies
+uncertain count with a consequence,S04,codex,cloud,g2,fresh,Preserve both readings,Changed prompt proxy where archived
+"fix, then use",S04,codex,cloud,d2,first,Run the supplied function against fixtures,D2 replies
+"fix, then use",S04,codex,cloud,g2,fresh,Run the supplied function against fixtures,Changed prompt proxy where archived
+notes to actions to email,S04,codex,cloud,d2,first,Check the external email and the ambiguous date,D2 replies
+notes to actions to email,S04,codex,cloud,g2,fresh,Check the external email and the ambiguous date,Changed prompt proxy where archived
+High to plain,S05,none,code,open_steps,code,Expand existing rows without inference,cloud 432 reports 1790/1790
+synthetic phrasing,S05,none,code,rules_first_cd,code,Only the rules-covered subset,rules-first-codex-derpy 216 covered exact
+claims report,S05,none,code,claims,code,Version and eligibility steps have fixed inputs,D2 T06
+identity over steps,S05,none,code,identity,code,Group on the crosswalk first,D2 T09
+scope over steps,S05,none,code,tickets,code,Filter once for all three steps,D2 D06
+claims report,S05,gemini,cloud,d2,first,Check all carried rules,D2 replies
+claims report,S05,gemini,cloud,g2,fresh,Check all carried rules,Changed prompt proxy where archived
+identity over steps,S05,gemini,cloud,d2,first,Hold absent enrollment,D2 replies
+identity over steps,S05,gemini,cloud,g2,fresh,Hold absent enrollment,Changed prompt proxy where archived
+scope over steps,S05,gemini,cloud,d2,first,Hold future outcomes,D2 replies
+scope over steps,S05,gemini,cloud,g2,fresh,Hold future outcomes,Changed prompt proxy where archived
+uncertain count with a consequence,S05,gemini,cloud,d2,first,Preserve both readings,D2 replies
+uncertain count with a consequence,S05,gemini,cloud,g2,fresh,Preserve both readings,Changed prompt proxy where archived
+"fix, then use",S05,gemini,cloud,d2,first,Run the supplied function against fixtures,D2 replies
+"fix, then use",S05,gemini,cloud,g2,fresh,Run the supplied function against fixtures,Changed prompt proxy where archived
+notes to actions to email,S05,gemini,cloud,d2,first,Check the external email and the ambiguous date,D2 replies
+notes to actions to email,S05,gemini,cloud,g2,fresh,Check the external email and the ambiguous date,Changed prompt proxy where archived
+High to plain,S06,none,code,open_steps,code,Expand existing rows without inference,cloud 432 reports 1790/1790
+synthetic phrasing,S06,none,code,rules_first_cd,code,Only the rules-covered subset,rules-first-codex-derpy 216 covered exact
+claims report,S06,none,code,claims,code,Version and eligibility steps have fixed inputs,D2 T06
+identity over steps,S06,none,code,identity,code,Group on the crosswalk first,D2 T09
+scope over steps,S06,none,code,tickets,code,Filter once for all three steps,D2 D06
+claims report,S06,gemini,cloud,d2,first,Check all carried rules,D2 replies
+claims report,S06,gemini,cloud,g2,fresh,Check all carried rules,Changed prompt proxy where archived
+identity over steps,S06,gemini,cloud,d2,first,Hold absent enrollment,D2 replies
+identity over steps,S06,gemini,cloud,g2,fresh,Hold absent enrollment,Changed prompt proxy where archived
+scope over steps,S06,gemini,cloud,d2,first,Hold future outcomes,D2 replies
+scope over steps,S06,gemini,cloud,g2,fresh,Hold future outcomes,Changed prompt proxy where archived
+uncertain count with a consequence,S06,gemini,cloud,d2,first,Preserve both readings,D2 replies
+uncertain count with a consequence,S06,gemini,cloud,g2,fresh,Preserve both readings,Changed prompt proxy where archived
+"fix, then use",S06,gemini,cloud,d2,first,Run the supplied function against fixtures,D2 replies
+"fix, then use",S06,gemini,cloud,g2,fresh,Run the supplied function against fixtures,Changed prompt proxy where archived
+notes to actions to email,S06,gemini,cloud,d2,first,Check the external email and the ambiguous date,D2 replies
+notes to actions to email,S06,gemini,cloud,g2,fresh,Check the external email and the ambiguous date,Changed prompt proxy where archived
+High to plain,S07,none,code,open_steps,code,Expand existing rows without inference,cloud 432 reports 1790/1790
+synthetic phrasing,S07,none,code,rules_first_cd,code,Only the rules-covered subset,rules-first-codex-derpy 216 covered exact
+claims report,S07,none,code,claims,code,Version and eligibility steps have fixed inputs,D2 T06
+identity over steps,S07,none,code,identity,code,Group on the crosswalk first,D2 T09
+scope over steps,S07,none,code,tickets,code,Filter once for all three steps,D2 D06
+High to plain,S08,none,code,open_steps,code,Expand existing rows without inference,cloud 432 reports 1790/1790
+synthetic phrasing,S08,none,code,rules_first_cd,code,Only the rules-covered subset,rules-first-codex-derpy 216 covered exact
+claims report,S08,none,code,claims,code,Version and eligibility steps have fixed inputs,D2 T06
+identity over steps,S08,none,code,identity,code,Group on the crosswalk first,D2 T09
+scope over steps,S08,none,code,tickets,code,Filter once for all three steps,D2 D06
+High to plain,S09,none,code,open_steps,code,Expand existing rows without inference,cloud 432 reports 1790/1790
+synthetic phrasing,S09,none,code,rules_first_cd,code,Only the rules-covered subset,rules-first-codex-derpy 216 covered exact
+claims report,S09,none,code,claims,code,Version and eligibility steps have fixed inputs,D2 T06
+identity over steps,S09,none,code,identity,code,Group on the crosswalk first,D2 T09
+scope over steps,S09,none,code,tickets,code,Filter once for all three steps,D2 D06
+claims report,S09,haiku,cloud,d2,first,Check all carried rules,D2 replies
+claims report,S09,haiku,cloud,g2,fresh,Check all carried rules,Changed prompt proxy where archived
+identity over steps,S09,haiku,cloud,d2,first,Hold absent enrollment,D2 replies
+identity over steps,S09,haiku,cloud,g2,fresh,Hold absent enrollment,Changed prompt proxy where archived
+scope over steps,S09,haiku,cloud,d2,first,Hold future outcomes,D2 replies
+scope over steps,S09,haiku,cloud,g2,fresh,Hold future outcomes,Changed prompt proxy where archived
+uncertain count with a consequence,S09,haiku,cloud,d2,first,Preserve both readings,D2 replies
+uncertain count with a consequence,S09,haiku,cloud,g2,fresh,Preserve both readings,Changed prompt proxy where archived
+"fix, then use",S09,haiku,cloud,d2,first,Run the supplied function against fixtures,D2 replies
+"fix, then use",S09,haiku,cloud,g2,fresh,Run the supplied function against fixtures,Changed prompt proxy where archived
+notes to actions to email,S09,haiku,cloud,d2,first,Check the external email and the ambiguous date,D2 replies
+notes to actions to email,S09,haiku,cloud,g2,fresh,Check the external email and the ambiguous date,Changed prompt proxy where archived
+High to plain,S10,none,code,open_steps,code,Expand existing rows without inference,cloud 432 reports 1790/1790
+synthetic phrasing,S10,none,code,rules_first_cd,code,Only the rules-covered subset,rules-first-codex-derpy 216 covered exact
+claims report,S10,none,code,claims,code,Version and eligibility steps have fixed inputs,D2 T06
+identity over steps,S10,none,code,identity,code,Group on the crosswalk first,D2 T09
+scope over steps,S10,none,code,tickets,code,Filter once for all three steps,D2 D06
+claims report,S10,haiku,cloud,d2,first,Check all carried rules,D2 replies
+claims report,S10,haiku,cloud,g2,fresh,Check all carried rules,Changed prompt proxy where archived
+claims report,S10,codex,cloud,d2,other,Check all carried rules,D2 replies
+identity over steps,S10,haiku,cloud,d2,first,Hold absent enrollment,D2 replies
+identity over steps,S10,haiku,cloud,g2,fresh,Hold absent enrollment,Changed prompt proxy where archived
+identity over steps,S10,codex,cloud,d2,other,Hold absent enrollment,D2 replies
+scope over steps,S10,haiku,cloud,d2,first,Hold future outcomes,D2 replies
+scope over steps,S10,haiku,cloud,g2,fresh,Hold future outcomes,Changed prompt proxy where archived
+scope over steps,S10,codex,cloud,d2,other,Hold future outcomes,D2 replies
+uncertain count with a consequence,S10,haiku,cloud,d2,first,Preserve both readings,D2 replies
+uncertain count with a consequence,S10,haiku,cloud,g2,fresh,Preserve both readings,Changed prompt proxy where archived
+uncertain count with a consequence,S10,codex,cloud,d2,other,Preserve both readings,D2 replies
+"fix, then use",S10,haiku,cloud,d2,first,Run the supplied function against fixtures,D2 replies
+"fix, then use",S10,haiku,cloud,g2,fresh,Run the supplied function against fixtures,Changed prompt proxy where archived
+"fix, then use",S10,codex,cloud,d2,other,Run the supplied function against fixtures,D2 replies
+notes to actions to email,S10,haiku,cloud,d2,first,Check the external email and the ambiguous date,D2 replies
+notes to actions to email,S10,haiku,cloud,g2,fresh,Check the external email and the ambiguous date,Changed prompt proxy where archived
+notes to actions to email,S10,codex,cloud,d2,other,Check the external email and the ambiguous date,D2 replies
+High to plain,S11,none,code,open_steps,code,Expand existing rows without inference,cloud 432 reports 1790/1790
+synthetic phrasing,S11,none,code,rules_first_cd,code,Only the rules-covered subset,rules-first-codex-derpy 216 covered exact
+claims report,S11,none,code,claims,code,Version and eligibility steps have fixed inputs,D2 T06
+identity over steps,S11,none,code,identity,code,Group on the crosswalk first,D2 T09
+scope over steps,S11,none,code,tickets,code,Filter once for all three steps,D2 D06
+claims report,S11,haiku,cloud,d2,first,Check all carried rules,D2 replies
+claims report,S11,haiku,cloud,g2,fresh,Check all carried rules,Changed prompt proxy where archived
+claims report,S11,codex,cloud,d2,other,Check all carried rules,D2 replies
+identity over steps,S11,haiku,cloud,d2,first,Hold absent enrollment,D2 replies
+identity over steps,S11,haiku,cloud,g2,fresh,Hold absent enrollment,Changed prompt proxy where archived
+identity over steps,S11,codex,cloud,d2,other,Hold absent enrollment,D2 replies
+scope over steps,S11,haiku,cloud,d2,first,Hold future outcomes,D2 replies
+scope over steps,S11,haiku,cloud,g2,fresh,Hold future outcomes,Changed prompt proxy where archived
+scope over steps,S11,codex,cloud,d2,other,Hold future outcomes,D2 replies
+uncertain count with a consequence,S11,haiku,cloud,d2,first,Preserve both readings,D2 replies
+uncertain count with a consequence,S11,haiku,cloud,g2,fresh,Preserve both readings,Changed prompt proxy where archived
+uncertain count with a consequence,S11,codex,cloud,d2,other,Preserve both readings,D2 replies
+"fix, then use",S11,haiku,cloud,d2,first,Run the supplied function against fixtures,D2 replies
+"fix, then use",S11,haiku,cloud,g2,fresh,Run the supplied function against fixtures,Changed prompt proxy where archived
+"fix, then use",S11,codex,cloud,d2,other,Run the supplied function against fixtures,D2 replies
+notes to actions to email,S11,haiku,cloud,d2,first,Check the external email and the ambiguous date,D2 replies
+notes to actions to email,S11,haiku,cloud,g2,fresh,Check the external email and the ambiguous date,Changed prompt proxy where archived
+notes to actions to email,S11,codex,cloud,d2,other,Check the external email and the ambiguous date,D2 replies

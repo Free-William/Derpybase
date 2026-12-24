@@ -27,6 +27,7 @@
   derpy share off            close it: stop listening, remove the firewall rule, retire the pairing code
   derpy share                what the LAN view opens right now, in plain words
   derpy view BOX             on the front PC: open BOX's Home through its LAN view
+  derpy digest [--last N] [--routes CSV]  jobs and messages by thread, --draft KIND JOB BRIEF RESULT previews a job
   derpy connected            which computers are linked, and the digest to compare between them
   derpy disconnect           stop keeping this computer in step (the link and its history stay)
   derpy agents [APP]         which agent app to use (codex, antigravity, claude, chatgpt): folder and safe mode
@@ -2223,7 +2224,7 @@ def link_cli(cmd, argv):
             log.write_text("\n".join(old + ["%s %s" % (time.strftime("%Y-%m-%dT%H:%M:%S"), out)]) + "\n", "utf-8")
         print(out)
         return 0
-    if not cfg.get("link_path"):
+    if not cfg.get("link_path") and not (cmd == "digest" and ("--help" in argv or "-h" in argv)):
         raise SystemExit("This computer isn't linked yet: derpy connect")
     if cmd == "connected":
         st = link.status(cfg)
@@ -2284,6 +2285,12 @@ def link_cli(cmd, argv):
         if not open_url(offer["url"]):
             note("open this in your browser: %s" % offer["url"])
         return 0
+    if cmd == "digest":
+        import bus_digest
+        try:
+            return bus_digest.main(link, cfg, HOME, argv)
+        except (ValueError, OSError, KeyError) as exc:
+            raise SystemExit(str(exc))
     if cmd == "inbox":
         for when, mid, body in link.inbox(cfg, int(argv[0]) if argv and argv[0].isdigit() else 10):
             print("  %s  %s" % (when, body))
@@ -2505,7 +2512,7 @@ def main(argv=None):
         return mirror_cli(argv)
     if cmd == "stop":
         return stop_background()
-    if cmd in ("connect", "front", "ask", "connected", "disconnect", "link-tick", "say", "inbox", "voices", "majordomo", "share",
+    if cmd in ("connect", "front", "ask", "connected", "disconnect", "link-tick", "say", "inbox", "digest", "voices", "majordomo", "share",
                "view"):
         return link_cli(cmd, argv)
     if cmd == "setup":

@@ -145,7 +145,11 @@ class Program:
         """A value answer (or group key) must be one kind: a lane that may hold a text code or a month number
         reads back as whichever the decoder guesses (C53 choice/group: text codes came back as months, and two
         equal Januaries landed in two groups)."""
-        if self.kinds.get(self.answer) == "col" and self.static_unit(self.answer, self.kinds) == "mixed":
+        if self.kinds.get(self.answer) != "col":
+            return
+        # The gives row follows x2, but only x3 may have data. Resolve both arms once per batch.
+        self.answer_unit = self.static_unit(self.answer, self.kinds) or self.unit(self.answer)
+        if self.answer_unit == "mixed":
             raise NotImplementedError("the answer may be a text or a number, so it can't be read back")
 
     def static_unit(self, a, kinds):
@@ -335,10 +339,9 @@ class Program:
             return "held"
         if kind == "bits":
             return bool(yes)
-        if self.answer in self.text_steps or self.unit(self.answer) == "text" or \
-                self.static_unit(self.answer, self.kinds) == "text":
+        if self.answer_unit == "text":
             return self.words.text[value]
-        return read_back(self.unit(self.answer), value)
+        return read_back(self.answer_unit, value)
 
     def unit(self, name):
         """day, week, month, quarter, year or number: what a step's lane holds, followed through 'gives'."""

@@ -1,17 +1,10 @@
 measure,value,of,source
 derpish_python,65,66,compile.py coverage
-derpish_sql,31,66,compile.py coverage
+derpish_sql,58,66,compile.py coverage
 gaps_points_run_checkable:yes,197,416,derpish-gaps fresh1 elements x runcheck.csv
 gaps_points_run_checkable:partly,64,416,derpish-gaps fresh1 elements x runcheck.csv
 gaps_points_run_checkable:no,155,416,derpish-gaps fresh1 elements x runcheck.csv
 gaps_points_run_checkable:unknown,0,416,derpish-gaps fresh1 elements x runcheck.csv
-sql_first_blocker:with,13,35,compile.py coverage
-sql_first_blocker:first group,2,35,compile.py coverage
-sql_first_blocker:last group,2,35,compile.py coverage
-sql_first_blocker:add up each,2,35,compile.py coverage
-sql_first_blocker:divide each,2,35,compile.py coverage
-sql_first_blocker:count each,2,35,compile.py coverage
-sql_first_blocker:total of,1,35,compile.py coverage
-sql_first_blocker:read cents,1,35,compile.py coverage
-sql_first_blocker:days from,1,35,compile.py coverage
-sql_first_blocker:quarter of,1,35,compile.py coverage
+sql_first_blocker:share out,2,8,compile.py coverage
+sql_first_blocker:total of,1,8,compile.py coverage
+sql_first_blocker:keys of,1,8,compile.py coverage

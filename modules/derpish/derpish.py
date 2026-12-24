@@ -176,11 +176,7 @@ def read_cents(text):
 
 
 def days_from(a, b):
-    out, d = [], a
-    while d <= b:
-        out.append(d)
-        d += dt.timedelta(days=1)
-    return out
+    return [dt.date.fromordinal(n) for n in range(a.toordinal(), b.toordinal() + 1)]
 
 
 def month_of(d):

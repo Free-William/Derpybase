@@ -540,6 +540,108 @@ class TestB35BiOutOfSQL(unittest.TestCase):
         with self.assertRaises(cp.NoSQL):
             cp.to_sql(Tbi, "pooled plus", BI_SCOPE, "src")
 
+    def test_out_of_sql_parser_depth_and_alias_isolation(self):
+        """Flattened out-of SQL stays well within SQLite 3.40.1 parser stack bounds and never shadows source columns."""
+        import re
+
+        def depth_stats(sql):
+            cur = mx = sel_cur = sel_mx = 0
+            stack = []
+            i = 0
+            n = len(sql)
+            in_str = None
+            while i < n:
+                ch = sql[i]
+                if in_str:
+                    if ch == in_str:
+                        if i + 1 < n and sql[i + 1] == in_str:
+                            i += 2
+                            continue
+                        in_str = None
+                    i += 1
+                    continue
+                if ch in ("'", '"'):
+                    in_str = ch
+                    i += 1
+                    continue
+                if ch == "(":
+                    cur += 1
+                    if cur > mx:
+                        mx = cur
+                    is_sel = bool(re.match(r"\s*SELECT\b", sql[i + 1:i + 15], re.I))
+                    stack.append(is_sel)
+                    if is_sel:
+                        sel_cur += 1
+                        if sel_cur > sel_mx:
+                            sel_mx = sel_cur
+                elif ch == ")":
+                    cur -= 1
+                    if stack and stack.pop():
+                        sel_cur -= 1
+                i += 1
+            return mx, sel_mx
+
+        for prog in ("exact sample", "pooled mean", "site pooled means"):
+            sql = cp.to_sql(self.bi, prog, BI_SCOPE, "src")
+            max_paren, max_select = depth_stats(sql)
+            self.assertLessEqual(max_select, 7, (prog, max_paren, max_select))
+            self.assertLessEqual(max_paren, 14, (prog, max_paren, max_select))
+
+        # Source columns named after internal template aliases must not shadow in row or correlated grouped SQL.
+        T = dl.Language()
+        sc = "tables"
+        T.programs[("alias share", sc)] = dict(
+            program="alias share", scope=sc, takes="row", gives="ans",
+            says="alias share", about="test", source="B35",
+        )
+        T.steps[("alias share", sc)] = [
+            dict(program="alias share", scope=sc, step="1", name="x", word="field", args='row|"_a"'),
+            dict(program="alias share", scope=sc, step="2", name="y", word="field", args='row|"_b"'),
+            dict(program="alias share", scope=sc, step="3", name="ans", word="out of", args="x|y"),
+        ]
+        T.programs[("alias key", sc)] = dict(
+            program="alias key", scope=sc, takes="row", gives="k",
+            says="alias key", about="test", source="B35",
+        )
+        T.steps[("alias key", sc)] = [
+            dict(program="alias key", scope=sc, step="1", name="k", word="field", args='row|"_q"'),
+        ]
+        T.programs[("alias pile", sc)] = dict(
+            program="alias pile", scope=sc, takes="pile", gives="ans",
+            says="alias pile", about="test", source="B35",
+        )
+        T.steps[("alias pile", sc)] = [
+            dict(program="alias pile", scope=sc, step="1", name="xs", word="each", args="pile|alias share"),
+            dict(program="alias pile", scope=sc, step="2", name="ans", word="first of", args="xs"),
+        ]
+        T.programs[("alias grouped", sc)] = dict(
+            program="alias grouped", scope=sc, takes="rows", gives="out",
+            says="alias grouped", about="test", source="B35",
+        )
+        T.steps[("alias grouped", sc)] = [
+            dict(program="alias grouped", scope=sc, step="1", name="g", word="group", args="rows|alias key"),
+            dict(program="alias grouped", scope=sc, step="2", name="out", word="each pile", args="g|alias pile"),
+        ]
+        alias_cols = ["_a", "_b", "_q", "_v", "_ai", "_bi", "_fa", "_fb", "_qs", "_fbs", "_ob", "_p2"]
+        rows = [
+            {"_a": 3, "_b": 2, "_q": "g1", "_v": 999, "_ai": 0, "_bi": 0, "_fa": 7, "_fb": 8, "_qs": 9, "_fbs": 10, "_ob": 11, "_p2": 12},
+            {"_a": 1, "_b": 3, "_q": "g2", "_v": 1, "_ai": 1, "_bi": 1, "_fa": 1, "_fb": 1, "_qs": 1, "_fbs": 1, "_ob": 1, "_p2": 1},
+            {"_a": 1, "_b": 0, "_q": "g3", "_v": 1, "_ai": 1, "_bi": 1, "_fa": 1, "_fb": 1, "_qs": 1, "_fbs": 1, "_ob": 1, "_p2": 1},
+            {"_a": 0.75, "_b": 1.5, "_q": "g4", "_v": 0, "_ai": 1, "_bi": 1, "_fa": 9, "_fb": 9, "_qs": 9, "_fbs": 9, "_ob": 9, "_p2": 9},
+        ]
+        self.assertEqual(_run_sql(T, "alias share", sc, alias_cols, rows), [
+            (1.5, None),
+            (None, INEXACT_REASON),
+            (None, "out of nothing"),
+            (0.5, None),
+        ])
+        self.assertEqual(_run_sql(T, "alias grouped", sc, alias_cols, rows), [
+            ("g1", None, 1.5, None),
+            ("g2", None, None, INEXACT_REASON),
+            ("g3", None, None, "out of nothing"),
+            ("g4", None, 0.5, None),
+        ])
+
 
 if __name__ == "__main__":
     unittest.main()

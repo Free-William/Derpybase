@@ -52,3 +52,110 @@ gm-net,time,year,,
 gm-net,net_users_prc,measure,,%
 m21-bach,path,piece,,Path of one piece inside the archive (rows/pieces.csv)
 m21-ryans,path,piece,,
+school-diversity,LEAID,nces_id,,Seven-digit NCES Local Education Agency ID
+school-diversity,LEA_NAME,label,,Public school district name
+school-diversity,ST,state_us,,Two-letter US state postal code
+school-diversity,d_Locale_Txt,category,,"Urban, suburban, town or rural locale"
+school-diversity,SCHOOL_YEAR,category,,Academic year span
+school-diversity,Total,measure,,Total K-12 students enrolled
+college-tuition,name,label,,Institution name
+college-tuition,type,rank,1,"Public, Private or For Profit control"
+college-tuition,degree_length,rank,2,4 Year or 2 Year programme length
+college-tuition,state,rank,3,US state or territory name
+college-tuition,name,rank,4,The college or community college leaf
+college-tuition,state_code,state_us,,Two-letter US state postal code
+college-tuition,in_state_tuition,measure,,Annual in-state tuition ($)
+college-tuition,out_of_state_tuition,measure,,Annual out-of-state tuition ($)
+college-diversity,name,label,,Institution name
+college-diversity,state,category,,US state full name
+college-diversity,category,category,,Demographic or gender group
+college-diversity,total_enrollment,measure,,Total institution headcount
+college-diversity,enrollment,measure,,Group headcount
+college-admissions,super_opeid,code,,Opportunity Insights OPEID cluster code
+college-admissions,name,label,,Selective college name (links to college-tuition)
+college-admissions,par_income_lab,category,,Parental income percentile tier
+college-admissions,attend,measure,,Attendance rate from income tier
+pell-grants,STATE,state_us,,Two-letter US state postal code
+pell-grants,NAME,label,,College or institution name
+pell-grants,YEAR,year,,Award year
+pell-grants,AWARD,measure,,Total Pell Grant dollars disbursed ($)
+pell-grants,RECIPIENT,measure,,Students receiving Pell Grants
+hbcu-enrollment,Year,year,,Fall academic year
+hbcu-enrollment,Total enrollment,measure,,Total HBCU fall headcount
+hbcu-enrollment,4-year,measure,,Four-year HBCU enrollment
+hbcu-enrollment,2-year,measure,,Two-year HBCU enrollment
+student-loans,agency_name,label,,Loan servicing or collection agency
+student-loans,starting,measure,,Starting defaulted portfolio ($)
+student-loans,voluntary_payments,measure,,Voluntary borrower payments ($)
+student-loans,wage_garnishments,measure,,Collections from wage garnishment ($)
+english-education,town11cd,code,,ONS 2011 built-up area code
+english-education,town11nm,label,,English town name
+english-education,rgn11nm,category,,Region of England
+english-education,population_2011,measure,,2011 town population
+english-education,education_score,measure,,Composite youth educational attainment score
+gm-educ,country,geo,,Gapminder lower-case country code
+gm-educ,time,year,,Calendar year
+gm-educ,owid_education_idx,measure,,Education index (0-1)
+unesco-teachers,country_code,iso3,,ISO-3166 alpha-3 country code
+unesco-teachers,country,label,,Country or region name
+unesco-teachers,indicator,category,,Schooling level (primary to tertiary)
+unesco-teachers,year,year,,Academic year
+unesco-teachers,student_ratio,measure,,Pupils per teacher
+irs-eo-oregon,EIN,ein,,Nine-digit IRS Employer Identification Number
+irs-eo-oregon,NAME,label,,Registered tax-exempt organization name
+irs-eo-oregon,CITY,category,,Oregon city
+irs-eo-oregon,STATE,state_us,,Two-letter US state postal code
+irs-eo-oregon,ZIP,zip5,,ZIP or ZIP+4 postal code
+irs-eo-oregon,NTEE_CD,category,,National Taxonomy of Exempt Entities activity code
+irs-eo-oregon,INCOME_AMT,measure,,Reported annual gross income ($)
+irs-eo-oregon,ASSET_AMT,measure,,Reported total assets ($)
+irs-1023ez,EIN,ein,,Nine-digit IRS Employer Identification Number (joins to irs-eo-oregon)
+irs-1023ez,Orgname1,label,,Applicant nonprofit organization name
+irs-1023ez,City,category,,Applicant city
+irs-1023ez,State,state_us,,Applicant two-letter US state code
+irs-1023ez,Zip,zip5,,Applicant 5-digit US ZIP code
+kids-spending,state,label,,US state name
+kids-spending,variable,category,,"Program code (PK12ed, lib, parkrec, SNAP, TANF...)"
+kids-spending,year,year,,Fiscal year
+kids-spending,inf_adj_perchild,measure,,Inflation-adjusted public spending per child ($ thousands)
+uk-museums,museum_id,code,,Mapping Museums identifier
+uk-museums,Name_of_museum,label,,Museum name
+uk-museums,Governance,rank,1,"Independent nonprofit, local authority, national or university governance"
+uk-museums,Accreditation,rank,2,Accredited or Unaccredited status
+uk-museums,Size,rank,3,"Size tier (huge, large, medium, small, unknown)"
+uk-museums,Subject_Matter,rank,4,Collection subject classification
+uk-museums,Name_of_museum,rank,5,The museum itself is the leaf
+us-grant-details,opportunity_id,code,,Grants.gov opportunity ID
+us-grant-details,funding_opportunity_title,label,,Grant notice title
+us-grant-details,opportunity_category,category,,Discretionary or mandatory category
+us-grant-details,posted_date,date,,Grant posting date (YYYY-MM-DD)
+us-grant-details,expected_number_of_awards,measure,,Expected number of awards
+sfi-grants,proposal_id,code,,SFI grant commitment ID
+sfi-grants,start_date,date,,Grant start date (YYYY-MM-DD)
+sfi-grants,programme_name,category,,Funding programme
+sfi-grants,research_body,label,,Host university or research institution
+sfi-grants,current_total_commitment,measure,,Total grant commitment (EUR)
+childcare-counties,county_fips_code,fips,,US county FIPS code
+childcare-counties,county_name,label,,County name
+childcare-counties,state_name,category,,US state full name
+childcare-counties,state_abbreviation,state_us,,Two-letter US state postal code
+childcare-costs,county_fips_code,fips,,US county FIPS code (joins to childcare-counties and broadband-county)
+childcare-costs,study_year,year,,Study year (2008-2018)
+childcare-costs,mcsa,measure,,Median weekly center-based school-age childcare price ($)
+childcare-costs,flfpr_20to64_under6,measure,,Female labor-force participation rate with children under 6 (%)
+broadband-county,ST,state_us,,Two-letter US state postal code
+broadband-county,COUNTY ID,fips,,US county FIPS code
+broadband-county,COUNTY NAME,label,,County name
+broadband-county,BROADBAND AVAILABILITY PER FCC,measure,,Share of county with 25/3 Mbps FCC broadband (0-1)
+broadband-county,BROADBAND USAGE,measure,,Share of county actually using broadband speeds (0-1)
+broadband-zip,ST,state_us,,Two-letter US state postal code
+broadband-zip,COUNTY ID,fips,,US county FIPS code
+broadband-zip,POSTAL CODE,zip5,,Five-digit US ZIP code (joins to irs-1023ez and irs-eo-oregon)
+broadband-zip,BROADBAND USAGE,measure,,Share of ZIP households using broadband speeds (0-1)
+ti-cpi,Country,label,,Country or territory name
+ti-cpi,Country Code,iso3,,ISO-3166 alpha-3 country code (joins to unesco-teachers)
+ti-cpi,Year,year,,Calendar year
+ti-cpi,CPI,measure,,Corruption Perceptions Index score
+shelter-lifesaving,state,label,,US state name
+shelter-lifesaving,gap,measure,,Animals needed to reach 90% save rate
+shelter-lifesaving,save_rate,measure,,Statewide shelter save rate

@@ -219,10 +219,16 @@ class RealData(unittest.TestCase):
         self.assertEqual(sum(l['status'] == 'linked' for l in out), 20)
         pm = next(l for l in out if l['code'] == 'PM')
         self.assertEqual(pm['status'], 'held'); self.assertIn('Peromyscus sonoriensis', pm['suggest'].split('|'))
+        col_out = L.link(lib, L.fetch(lib, 'college-admissions')['table'], 'college-admissions', L.fetch(lib, 'college-tuition')['table'], 'college-tuition')
+        self.assertEqual(len(col_out), 139)
+        self.assertGreaterEqual(sum(l['status'] == 'linked' for l in col_out), 75)
+        mit = next(l for l in col_out if l['name'] == 'Massachusetts Institute Of Technology')
+        self.assertEqual(mit['status'], 'held')
+        self.assertIn('Massachusetts Institute of Technology', mit['suggest'].split('|'))
 
     def test_pinned_hashes_match(self):
         lib = L.Lib()
-        for d in ('mdd', 'portal-species', 'portal-surveys'):
+        for d in ('mdd', 'portal-species', 'portal-surveys', 'college-tuition', 'college-admissions', 'uk-museums', 'irs-1023ez'):
             self.assertFalse(L.fetch(lib, d)['receipt'].get('changed'), d)
 
 
@@ -391,6 +397,84 @@ class WorldRows(unittest.TestCase):
             ms, ps = copy.deepcopy(self.ok_rows())
             (ms[0] if kind == 'm' else ps[0])[key] = val
             self.assertTrue(world.check(ms, ps, self.M), f'{kind} {key}={val} should be refused')
+
+
+class CatalogAndSpines(unittest.TestCase):
+    """C23 checks: >=2.2x non-healthcare expansion, verified licences, catalog pitfalls, multi-taxonomy rows, and join-spine matchmaker."""
+    def test_non_healthcare_expansion_and_audience_balance(self):
+        lib = L.Lib()
+        self.assertGreaterEqual(len(lib.t['datasets']), 33)  # >= 2.2x incumbent 15
+        cat = {c['dataset']: c for c in lib.t['catalog']}
+        self.assertEqual(set(cat), {d['dataset'] for d in lib.t['datasets']})
+        schools = [d for d, c in cat.items() if c['audience'] == 'schools']
+        nonprofits_civic = [d for d, c in cat.items() if c['audience'] in ('nonprofits', 'civic')]
+        self.assertGreaterEqual(len(schools), 8)
+        self.assertGreaterEqual(len(nonprofits_civic), 10)
+
+    def test_verified_licences_and_pinned_checksums(self):
+        lib = L.Lib()
+        uses = {l['licence']: l['use'] for l in lib.t['licences']}
+        abouts = {l['licence']: l['about'] for l in lib.t['licences']}
+        for r in lib.t['datasets']:
+            self.assertIn(r['licence'], uses)
+            self.assertNotEqual(uses[r['licence']], 'refuse')
+            self.assertTrue(abouts[r['licence']].strip(), f'licence {r["licence"]} needs explicit permission summary')
+            self.assertTrue(r['credit'].strip(), r['dataset'])
+            if r['format'] == 'csv' and uses[r['licence']].startswith('derive'):
+                self.assertEqual(len(r['sha256']), 64, r['dataset'])
+                self.assertGreater(int(r['bytes']), 0, r['dataset'])
+
+    def test_known_bad_catalog_and_taxonomy_rows_refused(self):
+        d = fixture_dir(); self.addCleanup(shutil.rmtree, d)
+        lib = L.Lib(d, fake)
+        base_cat = copy.deepcopy(lib.t['catalog'])
+        for bad in ({'dataset': 'ghost', 'audience': 'schools', 'grain': 'row', 'primary_key': 'id', 'pitfall': 'watch'},
+                    {'dataset': 'taxo', 'audience': 'healthcare-only', 'grain': 'row', 'primary_key': 'id', 'pitfall': 'watch'},
+                    {'dataset': 'taxo', 'audience': 'schools', 'grain': '', 'primary_key': 'id', 'pitfall': 'watch'},
+                    dict(base_cat[0])):
+            lib.t['catalog'] = copy.deepcopy(base_cat) + [bad]
+            self.assertTrue(L.check(lib), f'bad catalog row {bad} should be refused')
+        lib.t['catalog'] = base_cat
+        base_tx = copy.deepcopy(lib.t['taxonomies'])
+        for bad_tx in (dict(base_tx[0], tree='bad1', taxonomy='ghost'),
+                       dict(base_tx[0], tree='bad2', source='ghost'),
+                       dict(base_tx[0], tree='bad3', taxonomy='mine')):  # mine has 0 rank columns
+            lib.t['taxonomies'] = copy.deepcopy(base_tx) + [bad_tx]
+            self.assertTrue(L.check(lib), f'bad taxonomy row {bad_tx} should be refused')
+
+    def test_civic_and_school_key_detection(self):
+        lib = L.Lib()
+        sample = [
+            {'ein': '93-0832412', 'leaid': '0400001', 'fips': '04013', 'zip': '85719', 'st': 'AZ', 'iso3': 'USA', 'tuition': '12400'},
+            {'ein': '131624102', 'leaid': '0600002', 'fips': '06037', 'zip': '90012-1100', 'st': 'CA', 'iso3': 'CAN', 'tuition': '28500'},
+            {'ein': '530196605', 'leaid': '4100003', 'fips': '41051', 'zip': '97204', 'st': 'OR', 'iso3': 'GBR', 'tuition': '9800'},
+        ]
+        got = {x['column']: x['kind'] for x in L.detect(lib, sample)}
+        self.assertEqual(got.get('ein'), 'ein')
+        self.assertEqual(got.get('leaid'), 'nces_id')
+        self.assertEqual(got.get('fips'), 'fips')
+        self.assertEqual(got.get('zip'), 'zip5')
+        self.assertEqual(got.get('st'), 'state_us')
+        self.assertEqual(got.get('iso3'), 'iso3')
+        self.assertNotIn('tuition', got)
+
+    def test_multi_rank_taxonomies_and_matchmaker_two_hop_lookup(self):
+        lib = L.Lib()
+        self.assertGreaterEqual(len(lib.t['taxonomies']), 3)
+        trees = {t['tree'] for t in lib.t['taxonomies']}
+        self.assertTrue({'mammals', 'colleges', 'museums'}.issubset(trees))
+        mm = L.matchmaker(lib)
+        spine_kinds = {s['kind'] for s in mm['spines']}
+        self.assertTrue({'ein', 'fips', 'state_us', 'zip5', 'iso3'}.issubset(spine_kinds))
+        sn_recipes = [r for r in mm['recipes'] if {r['left_audience'], r['right_audience']} & {'schools', 'nonprofits', 'civic'}]
+        self.assertGreaterEqual(len(sn_recipes), 12)
+        for persona in ('schools', 'nonprofits', 'civic'):
+            # 1-hop audience filter reaches >= 3 joinable datasets with concrete SQL join recipes
+            joinable = {r['left'] for r in mm['recipes'] if persona in (r['left_audience'], r['right_audience'])} | \
+                       {r['right'] for r in mm['recipes'] if persona in (r['left_audience'], r['right_audience'])}
+            self.assertGreaterEqual(len(joinable), 3, persona)
+        self.assertTrue(any(p['status'] == 'proposed' and p['dataset'] == 'shelter-lifesaving' for p in lib.t['proposals']))
+        self.assertTrue(any(p['status'] == 'refused' and p['gate'] == 'topic' for p in lib.t['proposals']))
 
 
 if __name__ == '__main__':

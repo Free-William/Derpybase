@@ -1,0 +1,9 @@
+{"dataset": {"dataset": "shelter-lifesaving", "title": "Shelter lifesaving by US state (2025)", "publisher": "Best Friends Animal Society & Wagopedia (via TidyTuesday 2026-12-08)",
+  "landing": "https://doi.org/10.5281/zenodo.24297214",
+  "url": "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2026/2026-12-08/shelter_lifesaving.csv", "format": "csv",
+  "licence": "CC-BY-4.0", "credit": "Moe Kahok (Wagopedia) from Best Friends Animal Society 2025 state releases (doi:10.5281/zenodo.24297214, CC BY 4.0)", "place": "USA",
+  "about": "State-by-state nonprofit animal shelter lifesaving gap, share of national no-kill gap and statewide save rate in 2025",
+  "found_by": "antigravity-derpy"},
+ "columns": [{"dataset": "shelter-lifesaving", "column": "state", "kind": "label", "level": "", "about": "US state name"},
+             {"dataset": "shelter-lifesaving", "column": "gap", "kind": "measure", "level": "", "about": "Animals needed to reach 90% save rate"},
+             {"dataset": "shelter-lifesaving", "column": "save_rate", "kind": "measure", "level": "", "about": "Statewide shelter save rate"}]}

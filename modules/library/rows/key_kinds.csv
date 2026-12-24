@@ -1,6 +1,12 @@
 kind,title,detect,share,signal,about
 taxon_name,Scientific name,^[A-Z][a-z]+[ _][a-z-]+$,0.8,taxon,"Two words, Genus then species: a column like this can be linked to a taxonomy"
+state_us,US state code,^(?:A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|P[AR]|RI|S[CD]|T[NX]|UT|V[AIT]|W[AIVY])$,0.95,geo,"Two-letter US state or territory postal code: joins K-12, college, grant and nonprofit tables"
 code,Short code,^[A-Z]{2}$,0.9,code,A short code that joins tables
-date,Date,^\d{4}-\d{2}-\d{2}$,0.9,time,
+iso3,ISO-3 country code,^[A-Z]{3}$,0.9,geo,"Three-letter ISO-3166 alpha-3 country code: joins UNESCO, World Bank and civic benchmarks"
+ein,Nonprofit EIN,^(?!00)\d{2}-?\d{7}$,0.9,org,"Nine-digit US IRS Employer Identification Number: joins Form 990, BMF and 1023-EZ filings"
+nces_id,NCES school or district ID,^(?!00)(?:\d{7}|\d{12})$,0.9,school,"Seven-digit NCES district LEAID or twelve-digit school ID: joins K-12 CCD, EDFacts and CRDC tables"
+date,Date,^\d{4}-\d{2}-\d{2}$,0.9,time,ISO calendar date (YYYY-MM-DD)
 geo,Country id,"^[a-z]{3,4}$",0.9,geo,"A short country id: links to a country table and to maps"
 year,Year,^(1[5-9]|20|21)\d{2}$,0.95,time,"A year: change over time applies"
+fips,US county FIPS,^(?!\d*00$)(?:0?[1-9]|[1-4]\d|5[0-6])\d{3}$,0.95,geo,"US county 4-or-5-digit FIPS code (pad leading zero on states 01-09 before joining): links childcare, broadband and census tables"
+zip5,US 5-digit ZIP,^\d{5}(?:-\d{4})?$,0.9,geo,"Five-digit US ZIP or ZIP+4 postal code: links local nonprofits, broadband and service areas"

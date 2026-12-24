@@ -1,3 +1,7 @@
 place,country,sub,title
 US-AZ,USA,AZ,"Arizona, United States"
+US-OR,USA,OR,"Oregon, United States"
+USA,USA,,United States
+GBR,GBR,,United Kingdom
+IRL,IRL,,Ireland
 world,,,Anywhere

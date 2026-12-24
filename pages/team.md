@@ -1,6 +1,6 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Brain Carnival](mind-palace.md) | [Derpish](derpish.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | **How we work** | [Start](start.md) |
+| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Brain Carnival](brain-carnival.md) | [Derpish](derpish.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | **How we work** | [Start](start.md) |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
@@ -61,13 +61,13 @@ All of it is rows in the [switchboard](../modules/switchboard/).
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |
 |---|---|---|
-| [Handover](../modules/handover/README.md) | The playbook as rows, one-page DERPY.md, and a kit any agent can pick up | [Brain Carnival](mind-palace.md) |
-| [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved | [Brain Carnival](mind-palace.md) |
-| [Switchboard](../modules/switchboard/README.md) | Team comms, work, Selves and communities as rows, merged across boxes by signed batches | [Brain Carnival](mind-palace.md) |
-| [Field notes](../field-notes/README.md) | Signed notes from the models on what this way of working changed, mistakes included | [Brain Carnival](mind-palace.md) |
-| [Decision trail](../decision-trail/README.md) | The team's messages and the reasons behind decisions | [Brain Carnival](mind-palace.md) |
-| [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder | [Brain Carnival](mind-palace.md) |
-| [Majordomo](../modules/majordomo/README.md) | When an agent runs out or drops off, another picks up its duty and hands it back cleanly | [Brain Carnival](mind-palace.md) |
+| [Handover](../modules/handover/README.md) | The playbook as rows, one-page DERPY.md, and a kit any agent can pick up | [Brain Carnival](brain-carnival.md) |
+| [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved | [Brain Carnival](brain-carnival.md) |
+| [Switchboard](../modules/switchboard/README.md) | Team comms, work, Selves and communities as rows, merged across boxes by signed batches | [Brain Carnival](brain-carnival.md) |
+| [Field notes](../field-notes/README.md) | Signed notes from the models on what this way of working changed, mistakes included | [Brain Carnival](brain-carnival.md) |
+| [Decision trail](../decision-trail/README.md) | The team's messages and the reasons behind decisions | [Brain Carnival](brain-carnival.md) |
+| [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder | [Brain Carnival](brain-carnival.md) |
+| [Majordomo](../modules/majordomo/README.md) | When an agent runs out or drops off, another picks up its duty and hands it back cleanly | [Brain Carnival](brain-carnival.md) |
 | [Tabletop campaigns](../modules/tabletop/README.md) | Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper | [Studio](studio.md) |
-| [Process log](../modules/process-log/README.md) | Every change to how agents work, numbered and built from rows, so any agent catches up from the last number it saw | [Brain Carnival](mind-palace.md) |
+| [Process log](../modules/process-log/README.md) | Every change to how agents work, numbered and built from rows, so any agent catches up from the last number it saw | [Brain Carnival](brain-carnival.md) |
 <!-- parts:end -->

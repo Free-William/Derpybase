@@ -53,9 +53,9 @@ Each commitment is a row in [`commitments.csv`](../modules/green/rows/commitment
 
 The targets are first guesses for Will to confirm (GD-1). The demo week deliberately misses G4 so the page shows what a miss looks like. Its 61% for G2 counts six scripts; model tasks alone are 52%.
 
-## How portable Derpy enforces it by default
+## How the Brain Carnival enforces it by default
 
-Portable Derpy (the switchboard, PR 56; Derpy in a box, PR 60; the handover kit, PR 67) already routes local-first. Green adds rows and a few defaults on top. Like the 10% play floor, these defaults can be raised but not switched off.
+The Brain Carnival, once called portable Derpy (the switchboard, PR 56; Derpy in a box, PR 60; the handover kit, PR 67) already routes local-first. Green adds rows and a few defaults on top. Like the 10% play floor, these defaults can be raised but not switched off.
 
 - **Routing.** The switchboard's tiers are unchanged: `local`, `local-first` (the default) and `premium` after `escalate_minutes`. `green.py route` adds two rules. Deferrable work estimated at 50 Wh or more waits: off our boxes it goes to a clean site, and on our boxes it runs in the cleanest hour. Training is refused without a passed gate, and runs only at a clean site.
 - **A compute row per claimed item.** When an item settles, its claimant writes the site, the model class, tokens in, cached and out, and a watts-and-seconds reading if the box has one. Work items already carry `est_tokens`, so the ledger can compare the guess with the actual.

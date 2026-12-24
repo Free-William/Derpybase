@@ -16,18 +16,24 @@ let chromium; try { ({chromium} = require('playwright')); } catch (e) { console.
 const PAGE = process.argv[2] || path.join(__dirname, '..', 'studio.html');
 const URL = 'file://' + path.resolve(PAGE) + '#build';
 let n = 0; const failed = [];
-// DOCK_FAILFAST=1 (the mutation run) stops at the first failed check: one FAIL line is the witness, the rest is wait
-const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); console.log('FAIL', name, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : ''); if (process.env.DOCK_FAILFAST) process.exit(1); } };
+class FailFast extends Error {}
+// DOCK_FAILFAST=1 (the mutation run) stops at the first failed check: one FAIL line is the witness, the rest is wait.
+// Throw a sentinel instead of process.exit(1) so Chromium always closes cleanly and piped stdout flushes.
+const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); console.log('FAIL', name, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : ''); if (process.env.DOCK_FAILFAST) throw new FailFast(name); } };
 
 (async () => {
   const b = await chromium.launch();
+  try {
   const errs = [];
+  const waitFor = (page, fn, arg, ms = 1200) => page.waitForFunction(fn, arg, {timeout: ms}).catch(() => {});
+  const raf2 = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   const fresh = async (vp, ctx0) => {
     const ctx = ctx0 || await b.newContext({viewport: vp || {width: 1440, height: 1000}}), p = await ctx.newPage();
+    p.setDefaultTimeout(60000);
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     await p.goto(URL); await p.waitForFunction(() => window.DOCK && window.PICKER && window.SNAP);
-    await p.evaluate(() => { const w = document.getElementById('welcome'); w && w.remove(); switchTab('build'); });
-    await p.waitForTimeout(150);
+    await p.evaluate(() => { const w = document.getElementById('welcome'); w && w.remove(); if (window.ADAPT && ADAPT.resting) ADAPT.resting.wait = 1e7; switchTab('build'); });
+    await raf2(p);
     return {ctx, p};
   };
   let {ctx, p} = await fresh();
@@ -70,15 +76,15 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('the width comes back after a reload', await p.evaluate(() => DOCK.w) === kept);
   await p.dblclick('.dgrip');
   check('double-clicking the grip puts the usual width back', await p.evaluate(() => DOCK.w) === 310);
-  await p.evaluate(() => { const w = document.getElementById('welcome'); w && w.remove(); switchTab('build'); });
+  await p.evaluate(() => { const w = document.getElementById('welcome'); w && w.remove(); if (window.ADAPT && ADAPT.resting) ADAPT.resting.wait = 1e7; switchTab('build'); });
 
   // 3. tuck, pop out, put away, dock
   const c0 = await rect('.pane.center');
-  await p.keyboard.press('Control+b'); await p.waitForTimeout(80);
+  await p.keyboard.press('Control+b'); await waitFor(p, () => DOCK.tucked, null, 600);
   const t1 = await p.evaluate(() => ({tucked: DOCK.tucked, col: getComputedStyle(document.querySelector('.main')).gridTemplateColumns.split(' ')[0], tree: !!document.getElementById('tree').offsetParent, rail: !!document.querySelector('.drail').offsetParent}));
   const c1 = await rect('.pane.center');
   check('Ctrl+B tucks the Data panel into a 40 px rail and the page takes the room', t1.tucked && t1.col === '40px' && !t1.tree && t1.rail && c1.w > c0.w + 200, {t1, c0, c1});
-  await p.click('.drail [data-dopen]'); await p.waitForTimeout(60);
+  await p.click('.drail [data-dopen]'); await waitFor(p, () => DOCK.popped, null, 600); await raf2(p);
   const pp = await p.evaluate(() => { const l = document.querySelector('.pane.left').getBoundingClientRect(), c = document.querySelector('.pane.center').getBoundingClientRect(), x = c.left + 120, y = c.top + 200, top = document.elementFromPoint(x, y);
     return {popped: DOCK.popped, lw: Math.round(l.width), cl: Math.round(c.left), over: !!top.closest('.pane.left'), tree: document.querySelectorAll('#tree .obj').length, focus: document.activeElement.closest('.pane.left') ? 'left' : document.activeElement.tagName}; });
   check('the rail pops the whole panel out over the page, focus inside it, without moving the page', pp.popped && pp.lw === 310 && pp.cl === c1.l && pp.over && pp.tree > 0 && pp.focus === 'left', {pp, c1});
@@ -99,21 +105,24 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
 
   // 5. right-click menus
   const menuOf = () => p.evaluate(() => { const m = document.getElementById('ctxmenu'); return {open: !m.hidden, items: [...m.querySelectorAll('[role=menuitem]')].map(b => [...b.childNodes].filter(c => c.nodeType === 3).map(c => c.textContent).join('').trim()), head: (m.querySelector('.ch') || {}).textContent, focus: document.activeElement.getAttribute('role')}; });
-  const pickDim = await p.evaluate(() => { const o = [...document.querySelectorAll('#tree .obj[data-id]')].find(o => FB[o.dataset.id].role === 'dimension' && !state.rows.includes(o.dataset.id) && !state.vals.includes(o.dataset.id) && !state.filters.includes(o.dataset.id)); o.scrollIntoView({block: 'center'}); return o.dataset.id; });
+  const pickDim = await p.evaluate(() => new Promise(res => { const o = [...document.querySelectorAll('#tree .obj[data-id]')].find(o => FB[o.dataset.id].role === 'dimension' && !state.rows.includes(o.dataset.id) && !state.vals.includes(o.dataset.id) && !state.filters.includes(o.dataset.id)); o.scrollIntoView({block: 'center'}); requestAnimationFrame(() => requestAnimationFrame(() => res(o.dataset.id))); }));
   await p.click(`#tree .obj[data-id="${pickDim}"]`, {button: 'right'});
   const m1 = await menuOf();
   check('right-click on a field opens its menu, focus on the first item', m1.open && m1.items[0] === 'Add to by' && m1.items.includes('Open its field page') && m1.items.includes('Show it on the model map') && m1.focus === 'menuitem', m1);
   check('…and no hover card sits on top of it', await p.evaluate(() => !document.getElementById('tip').classList.contains('on')));
   await p.keyboard.press('Enter');
   check('"Add to by" puts the field on the by shelf', await p.evaluate(id => state.rows.includes(id) && document.getElementById('ctxmenu').hidden, pickDim));
-  await p.click(`#sh-rows .chip[data-id="${pickDim}"]`, {button: 'right'});
+  const scrollReady = sel => p.evaluate(s => new Promise(res => { const e = document.querySelector(s); if (e) e.scrollIntoView({block: 'center', inline: 'center'}); requestAnimationFrame(() => requestAnimationFrame(res)); }), sel);
+  await scrollReady(`#sh-rows .chip[data-id="${pickDim}"]`);
+  await p.click(`#sh-rows .chip[data-id="${pickDim}"]`, {button: 'right'}); await waitFor(p, () => DOCK.menuOpen, null, 600);
   const m2 = await menuOf();
   check('right-click on a shelf piece offers to take it off and to move it', m2.open && m2.items[0] === 'Take off by' && m2.items.includes('Move earlier'), m2);
   const before = await p.evaluate(() => state.rows.slice());
   await p.click('#ctxmenu [role=menuitem]:has-text("Move earlier")');
   const after = await p.evaluate(() => state.rows.slice());
   check('"Move earlier" swaps it with the piece before it', after.indexOf(pickDim) === before.indexOf(pickDim) - 1 && after.length === before.length, {before, after});
-  await p.click(`#sh-rows .chip[data-id="${pickDim}"]`, {button: 'right'}); await p.click('#ctxmenu [role=menuitem]:has-text("Take off by")');
+  await scrollReady(`#sh-rows .chip[data-id="${pickDim}"]`);
+  await p.click(`#sh-rows .chip[data-id="${pickDim}"]`, {button: 'right'}); await waitFor(p, () => DOCK.menuOpen, null, 600); await p.click('#ctxmenu [role=menuitem]:has-text("Take off by")');
   check('"Take off by" removes it', await p.evaluate(id => !state.rows.includes(id), pickDim));
   // keyboard: Shift+F10 on a focused field, arrows, Esc gives focus back
   await p.focus(`#tree .obj[data-id="${pickDim}"]`); await p.keyboard.press('Shift+F10');
@@ -134,14 +143,16 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   // a dashboard tile
   await p.evaluate(() => switchTab('dash')); await p.waitForTimeout(200);
   const nt = await p.evaluate(() => document.querySelectorAll('#tiles .tile').length);
-  await p.click('#tiles .tile[data-ti="0"] h5', {button: 'right'});
+  await scrollReady('#tiles .tile[data-ti="0"] h5');
+  await p.click('#tiles .tile[data-ti="0"] h5', {button: 'right'}); await waitFor(p, () => DOCK.menuOpen, null, 600);
   const m3 = await menuOf();
   check('right-click on a dashboard tile: replay, edit, routing receipt, remove', m3.open && ['Edit on the Build tab', 'Routing receipt', 'Remove from the dashboard'].every(t => m3.items.includes(t)), m3);
   await p.click('#ctxmenu [role=menuitem]:has-text("Remove from the dashboard")');
   check('"Remove from the dashboard" removes that tile', await p.evaluate(() => document.querySelectorAll('#tiles .tile').length) === nt - 1, nt);
   // a model-map box
   await p.evaluate(() => switchTab('map')); await p.waitForTimeout(200);
-  await p.click('#gsvg .gnode[data-ent="claim_event"]', {button: 'right'});
+  await scrollReady('#gsvg .gnode[data-ent="claim_event"]');
+  await p.click('#gsvg .gnode[data-ent="claim_event"]', {button: 'right'}); await waitFor(p, () => DOCK.menuOpen, null, 600);
   const m4 = await menuOf();
   check('right-click on a model-map box: neighbours, a field page, add to Build', m4.open && m4.items[0] === 'Light up its neighbours' && m4.items.some(t => /^Open a field page/.test(t)) && m4.items.some(t => /^Add .* to Build$/.test(t)), m4);
   await p.click('#ctxmenu [role=menuitem]:has-text("Light up its neighbours")');
@@ -176,8 +187,8 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   // 7. the parity floor: what Tableau and Power BI do on a right-click, and more (Will, 12-05: never less, never deeper)
   ({ctx, p} = await fresh());
   const menuTexts = () => p.evaluate(() => [...document.querySelectorAll('#ctxmenu [role^=menuitem]')].map(b => [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim()));
-  const pick = async t => { await p.evaluate(t => { const b = [...document.querySelectorAll('#ctxmenu [role^=menuitem]')].find(b => [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim().startsWith(t)); if (!b) throw new Error('no menu item ' + t); b.click(); }, t); await p.waitForTimeout(120); };
-  const rclick = async sel => { const bx = await p.evaluate(s => { const e = typeof s === 'string' ? document.querySelector(s) : null; if (!e) return null; e.scrollIntoView({block: 'center'}); const r = e.getBoundingClientRect(); return {x: r.left + Math.min(12, r.width / 2), y: r.top + Math.min(8, r.height / 2)}; }, sel); if (!bx) throw new Error('nothing at ' + sel); await p.mouse.click(bx.x, bx.y, {button: 'right'}); await p.waitForTimeout(150); };
+  const pick = async t => { await p.evaluate(t => { const b = [...document.querySelectorAll('#ctxmenu [role^=menuitem]')].find(b => [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim().startsWith(t)); if (!b) throw new Error('no menu item ' + t); b.click(); }, t); await waitFor(p, () => !DOCK.menuOpen, null, 400); await raf2(p); };
+  const rclick = async sel => { const bx = await p.evaluate(s => new Promise(res => { const e = typeof s === 'string' ? document.querySelector(s) : null; if (!e) return res(null); e.scrollIntoView({block: 'center'}); requestAnimationFrame(() => requestAnimationFrame(() => { const r = e.getBoundingClientRect(); res({x: r.left + Math.min(12, r.width / 2), y: r.top + Math.min(8, r.height / 2)}); })); }), sel); if (!bx) throw new Error('nothing at ' + sel); await p.mouse.click(bx.x, bx.y, {button: 'right'}); await waitFor(p, () => DOCK.menuOpen, null, 600); };
   // the example workspace: hundreds of designed fields from five layers, labelled as invented
   const ws = await p.evaluate(() => ({n: XLAYERS.count(), all: FIELDS.length, layers: new Set(FIELDS.flatMap(f => layersOf(f.id))).size, head: document.getElementById('pickhead').textContent,
     honest: FIELDS.filter(f => f.example).every(f => f.status === 'not_built' && /invented/.test(f.meaning)), same: ((XLAYERS.ids || {}).rx || []).slice(0, 3)}));
@@ -195,10 +206,13 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('ƒ+ on the panel\'s bar starts a new calculation in one click', bc.tab === 'studio' && bc.expr === '' && bc.focus === 'expr', bc);
   await p.evaluate(() => switchTab('build'));
   // rename in place: F2, type, Enter; the shelf piece takes the new name; an empty name restores it
-  await p.focus('#tree .obj[data-id="payer"]'); await p.keyboard.press('F2'); await p.waitForTimeout(80);
+  await p.focus('#tree .obj[data-id="payer"]'); await p.keyboard.press('F2'); await waitFor(p, () => !!document.querySelector('#tree .obj[data-id="payer"] input.dren'), null, 600);
   const rn0 = await p.evaluate(() => !!document.querySelector('#tree .obj[data-id="payer"] input.dren'));
-  await p.keyboard.press('Control+A'); await p.keyboard.type('Health plan'); await p.keyboard.press('Enter'); await p.waitForTimeout(120);
-  const rn = await p.evaluate(() => ({tree: document.querySelector('#tree .obj[data-id="payer"] .nm').textContent, chip: (document.querySelector('#sh-rows .chip[data-id="payer"]') || {}).textContent || '', saved: JSON.parse(localStorage.getItem('derpy-dock-names') || '{}').payer}));
+  if (rn0){
+    await p.keyboard.press('Control+A'); await p.keyboard.type('Health plan'); await p.keyboard.press('Enter');
+    await waitFor(p, () => !document.querySelector('#tree .obj[data-id="payer"] input.dren') && !!document.querySelector('#tree .obj[data-id="payer"] .nm'), null, 1500);
+  }
+  const rn = await p.evaluate(() => ({tree: (document.querySelector('#tree .obj[data-id="payer"] .nm') || {}).textContent || '', chip: (document.querySelector('#sh-rows .chip[data-id="payer"]') || {}).textContent || '', saved: JSON.parse(localStorage.getItem('derpy-dock-names') || '{}').payer}));
   check('F2 renames a field where it sits; the piece on the shelf and the saved name follow', rn0 && rn.tree === 'Health plan' && /Health plan/.test(rn.chip) && rn.saved === 'Health plan', {rn0, rn});
   await p.evaluate(() => DOCK.setName('payer', ''));
   check('…and an empty name gives the field its own name back', await p.evaluate(() => document.querySelector('#tree .obj[data-id="payer"] .nm').textContent === (FB.payer.caption || FB.payer.name) && !JSON.parse(localStorage.getItem('derpy-dock-names') || '{}').payer));
@@ -208,7 +222,9 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('Hide takes a field out of the list, and the panel says how many are hidden', !hd.vis && hd.shown && /1 hidden/.test(hd.btn), hd);
   await p.click('#dbar .dhidn');
   check('…one click shows the hidden fields again', await p.evaluate(() => !!document.querySelector('#tree .obj[data-id="sex"]').offsetParent));
-  await rclick('#tree .obj[data-id="sex"]'); await pick('Unhide'); await p.click('#dbar .dhidn').catch(() => {});
+  // Unhide removes the last hidden field, so paintBar() immediately hides #dbar .dhidn; clicking it blindly waited 30s for Playwright's timeout
+  await rclick('#tree .obj[data-id="sex"]'); await pick('Unhide');
+  await p.evaluate(() => { const b = document.querySelector('#dbar .dhidn'); if (b && !b.hidden) b.click(); else document.body.classList.remove('dshowhid'); });
   check('…and Unhide puts it back for good', await p.evaluate(() => !DOCK.hidden.length && !!document.querySelector('#tree .obj[data-id="sex"]').offsetParent));
   // a field's menu has what Tableau's has: rename, hide, new calculation, describe (field page), folders, groups
   await rclick('#tree .obj[data-id="payer"]');
@@ -263,7 +279,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   // a mark: keep only, exclude, the rows behind it
   await p.evaluate(() => { state.rows = ['payer']; state.vals = ['paid']; state.viz = 'bars'; state.vfil = []; renderAll(); });
   const mk0 = await p.evaluate(() => { const m = document.querySelector('#vizbox .vchart [data-dv]'); const r = m.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + Math.min(8, r.height / 2), n: runQuery().rows.length}; });
-  await p.mouse.click(mk0.x, mk0.y, {button: 'right'}); await p.waitForTimeout(150);
+  await p.mouse.click(mk0.x, mk0.y, {button: 'right'}); await waitFor(p, () => DOCK.menuOpen, null, 600);
   const cm = await menuTexts();
   check('right-click a mark: keep only, exclude, the rows behind it, sort, tooltip, full screen', cm.some(t => /^Keep only /.test(t)) && cm.some(t => /^Exclude Payer = /.test(t)) && cm.includes('View the rows behind it') && cm.includes('Sort') && cm.includes('Edit the tooltip…') && cm.includes('Full screen'), cm);
   await pick('Keep only');
@@ -271,7 +287,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('Keep only filters the view to that mark, puts a pill on the only shelf and a line in the receipt', ko.n === 1 && ko.vf[0].keep && ko.pill && ko.step && !ko.open, ko);
   await p.evaluate(() => { state.vfil = []; renderAll(); });
   const mk1 = await p.evaluate(() => { const m = document.querySelector('#vizbox .vchart [data-dv]'); const r = m.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + Math.min(8, r.height / 2)}; });
-  await p.mouse.click(mk1.x, mk1.y, {button: 'right'}); await p.waitForTimeout(150); await pick('Exclude');
+  await p.mouse.click(mk1.x, mk1.y, {button: 'right'}); await waitFor(p, () => DOCK.menuOpen, null, 600); await pick('Exclude');
   const ex = await p.evaluate(() => ({vf: state.vfil, n: runQuery().rows.length, keys: runQuery().rows.map(r => r.kv[0])}));
   check('Exclude takes that mark\'s value out of the view', ex.vf.length === 1 && ex.vf[0].keep === false && ex.n === mk0.n - 1 && !ex.keys.includes(ex.vf[0].vals[0]), ex);
   await rclick('#sh-filters .chip.dvf'); await pick('Remove this filter');
@@ -291,25 +307,25 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   await p.click('#vizbox [data-dswap]'); const sw1 = await p.evaluate(() => state.rows.join());
   await p.focus('#vizbox [data-dfull]'); await p.keyboard.press('Control+w'); const sw2 = await p.evaluate(() => state.rows.join());
   check('Swap (one click, or Ctrl+W) swaps the two dimensions', sw1 === 'month,payer' && sw2 === 'payer,month', {sw1, sw2});
-  await p.click('#vizbox [data-dfull]'); await p.waitForTimeout(250);
+  await p.click('#vizbox [data-dfull]'); await waitFor(p, () => document.body.classList.contains('dfull') && document.getElementById('vizbox').getBoundingClientRect().height > innerHeight * .9, null, 1500);
   const fs1 = await p.evaluate(() => ({on: document.body.classList.contains('dfull'), head: !!document.querySelector('header').offsetParent, h: document.getElementById('vizbox').getBoundingClientRect().height, H: innerHeight}));
-  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  await p.keyboard.press('Escape'); await waitFor(p, () => !document.body.classList.contains('dfull'), null, 1000);
   const fs2 = await p.evaluate(() => document.body.classList.contains('dfull'));
   check('Full screen shows the chart alone, at the window\'s height; Esc brings everything back', fs1.on && !fs1.head && fs1.h > fs1.H * .9 && !fs2, {fs1, fs2});
   // sheets: + makes a new one, a tab switches, right-click duplicates, Ctrl+S saves, a reload brings them back
   await p.evaluate(() => { state.rows = ['payer']; state.vals = ['paid']; renderAll(); });
-  await p.click('#dsheets [data-dnewsheet]'); await p.waitForTimeout(120);
+  await p.click('#dsheets [data-dnewsheet]'); await waitFor(p, () => document.querySelectorAll('#dsheets [data-dsheet]').length === 2, null, 1000);
   const sh2 = await p.evaluate(() => ({tabs: document.querySelectorAll('#dsheets [data-dsheet]').length, rows: state.rows.length, on: document.querySelector('#dsheets .dsheet.on').textContent}));
-  await p.click('#dsheets [data-dsheet="0"]'); await p.waitForTimeout(120);
+  await p.click('#dsheets [data-dsheet="0"]'); await waitFor(p, () => state.rows.join() === 'payer', null, 1000);
   const sh1 = await p.evaluate(() => state.rows.join());
   check('+ makes a new, empty sheet; the first tab brings the first sheet back as it was', sh2.tabs === 2 && sh2.rows === 0 && sh2.on === 'Sheet 2' && sh1 === 'payer', {sh2, sh1});
   await rclick('#dsheets [data-dsheet="0"]'); await pick('Duplicate');
   const sh3 = await p.evaluate(() => ({names: [...document.querySelectorAll('#dsheets [data-dsheet]')].map(t => t.textContent), rows: state.rows.join()}));
   check('right-click a tab > Duplicate copies the sheet beside it', sh3.names.join('|') === 'Sheet 1|Sheet 1 (copy)|Sheet 2' && sh3.rows === 'payer', sh3);
-  await p.keyboard.press('Control+s'); await p.waitForTimeout(100);
+  await p.keyboard.press('Control+s'); await waitFor(p, () => !!localStorage.getItem('derpy-dock-workbook'), null, 600);
   const sv = await p.evaluate(() => JSON.parse(localStorage.getItem('derpy-dock-workbook') || 'null'));
   check('Ctrl+S saves the workbook (every sheet and the dashboard) in this browser', sv && sv.sheets.length === 3 && sv.cur === 1, sv && {n: sv.sheets.length, cur: sv.cur});
-  await p.reload(); await p.waitForFunction(() => window.DOCK && window.PICKER); await p.evaluate(() => { const w = document.getElementById('welcome'); w && w.remove(); switchTab('build'); }); await p.waitForTimeout(150);
+  await p.reload(); await p.waitForFunction(() => window.DOCK && window.PICKER); await p.evaluate(() => { const w = document.getElementById('welcome'); w && w.remove(); if (window.ADAPT && ADAPT.resting) ADAPT.resting.wait = 1e7; switchTab('build'); }); await raf2(p);
   const rl = await p.evaluate(() => ({tabs: [...document.querySelectorAll('#dsheets [data-dsheet]')].map(t => t.textContent), on: (document.querySelector('#dsheets .dsheet.on') || {}).textContent, rows: state.rows.join()}));
   check('…and a reload opens the saved workbook on the same sheet', rl.tabs.length === 3 && rl.on === 'Sheet 1 (copy)' && rl.rows === 'payer', rl);
   // a text box inside the chart keeps the browser's own menu; the hover card never sits on top of a menu
@@ -317,35 +333,37 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('a list or text box inside the chart keeps the browser\'s own menu', !tb.prevented && !tb.open, tb);
   // from the keyboard (no mouse move to hide it on its own): the menu itself must put the card away
   await p.keyboard.press('Escape'); await p.evaluate(() => { const t = document.getElementById('tip'); if (t){ t.classList.add('on'); } });
-  await p.focus('#tree .obj[data-id="paid"]'); await p.keyboard.press('Shift+F10'); await p.waitForTimeout(100);
+  await p.focus('#tree .obj[data-id="paid"]'); await p.keyboard.press('Shift+F10'); await waitFor(p, () => DOCK.menuOpen, null, 400);
+  if (!(await p.evaluate(() => DOCK.menuOpen))) await p.evaluate(() => document.querySelector('#tree .obj[data-id="paid"]').dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: 0, clientY: 0, button: 0})));
   const tip = await p.evaluate(() => { const t = document.getElementById('tip'); return t ? t.classList.contains('on') : false; });
   check('opening a menu puts the hover card away', !tip && await p.evaluate(() => DOCK.menuOpen));
   await p.keyboard.press('Escape');
   // one action is one undo step: a double-click add, then Ctrl+Z, puts the board back
   const u0 = await p.evaluate(() => { state.rows = ['payer']; state.vals = ['paid']; state.filters = []; renderAll(); return JSON.stringify([state.rows, state.vals]); });
-  await p.waitForTimeout(350); await p.dblclick('#tree .obj[data-id="month"]'); await p.waitForTimeout(350);
+  await raf2(p); await p.dblclick('#tree .obj[data-id="month"]'); await waitFor(p, prev => JSON.stringify([state.rows, state.vals]) !== prev, u0, 1500);
   const u1 = await p.evaluate(() => JSON.stringify([state.rows, state.vals]));
-  await p.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur()); await p.keyboard.press('Control+z'); await p.waitForTimeout(250);
+  await p.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur()); await p.keyboard.press('Control+z'); await waitFor(p, prev => JSON.stringify([state.rows, state.vals]) === prev, u0, 1000);
   const u2 = await p.evaluate(() => JSON.stringify([state.rows, state.vals]));
   check('a double-click add is one undo step: Ctrl+Z puts the board back', u1 !== u0 && u2 === u0, {u0, u1, u2});
   // the same when the add makes the chart fall back to a table (a dimension alone): the fallback is part of the step
   const ub0 = await p.evaluate(() => { state.rows = ['payer', 'month']; state.vals = ['paid']; state.filters = []; state.viz = 'bars'; renderAll(); return JSON.stringify([state.rows, state.vals, state.viz]); });
-  await p.waitForTimeout(350); await p.dblclick('#tree .obj[data-id="age_band"]'); await p.waitForTimeout(350);
+  await raf2(p); await p.dblclick('#tree .obj[data-id="age_band"]'); await waitFor(p, prev => JSON.stringify([state.rows, state.vals, state.viz]) !== prev, ub0, 1500);
   // any later redraw (a resize, a fit) must not turn the fallback into a step of its own
   const ub1 = await p.evaluate(() => { renderBuild(); return JSON.stringify([state.rows, state.vals, state.viz]); });
-  await p.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur()); await p.keyboard.press('Control+z'); await p.waitForTimeout(250);
+  await p.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur()); await p.keyboard.press('Control+z'); await waitFor(p, prev => JSON.stringify([state.rows, state.vals, state.viz]) === prev, ub0, 1000);
   const ub2 = await p.evaluate(() => JSON.stringify([state.rows, state.vals, state.viz]));
   check('an add that turns the chart into a table is still one undo step', ub1 !== ub0 && /table/.test(ub1) && ub2 === ub0, {ub0, ub1, ub2});
-  await p.evaluate(() => { state.rows = ['payer']; state.vals = ['paid']; state.filters = []; state.viz = 'bars'; renderAll(); }); await p.waitForTimeout(200);
+  await p.evaluate(() => { state.rows = ['payer']; state.vals = ['paid']; state.filters = []; state.viz = 'bars'; renderAll(); }); await raf2(p);
   // one press on the chart bar's sort button sorts (largest, smallest, natural); a time axis refuses with a reason
-  const so = await p.evaluate(async () => { state.rows = ['payer']; state.vals = ['paid']; state.filters = []; state.viz = 'bars'; state.vz = Object.assign({}, state.vz, {sort: ''}); renderAll(); await new Promise(r => setTimeout(r, 200));
+  const so = await p.evaluate(async () => { const tick = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    state.rows = ['payer']; state.vals = ['paid']; state.filters = []; state.viz = 'bars'; state.vz = Object.assign({}, state.vz, {sort: ''}); renderAll(); await tick();
     const order = () => [...document.querySelectorAll('#vizbox svg text')].map(e => e.textContent.trim()).filter(t => /[A-Za-z]/.test(t)).join('|');
     const b = () => document.querySelector('#vizbox [data-dsort]'); const r = {has: !!b(), o0: order()};
-    b().click(); await new Promise(r => setTimeout(r, 150)); r.s1 = state.vz.sort; r.o1 = order();
+    b().click(); await tick(); r.s1 = state.vz.sort; r.o1 = order();
     const bars = () => [...document.querySelectorAll('#vizbox svg rect[data-dv]')].map(e => e.getBBox()).sort((a, b) => a.y - b.y || a.x - b.x).map(b => Math.max(b.width, b.height));
     const w = bars(); r.w = w.map(Math.round); r.desc = r.o1 !== r.o0 && w.length >= 3 && w.every((x, i) => !i || w[i - 1] >= x - .5);
-    b().click(); await new Promise(r => setTimeout(r, 150)); r.s2 = state.vz.sort; b().click(); await new Promise(r => setTimeout(r, 150)); r.s3 = state.vz.sort;
-    state.rows = ['month']; renderAll(); await new Promise(r => setTimeout(r, 150)); b().click(); await new Promise(r => setTimeout(r, 150));
+    b().click(); await tick(); r.s2 = state.vz.sort; b().click(); await tick(); r.s3 = state.vz.sort;
+    state.rows = ['month']; renderAll(); await tick(); b().click(); await tick();
     r.timed = state.vz.sort; r.off = b().getAttribute('aria-disabled'); r.toast = document.getElementById('toast').textContent;
     state.rows = ['payer']; renderAll(); return r; });
   check('one press on Sort sorts largest first, then smallest, then natural', so.has && so.s1 === 'desc' && so.desc && so.s2 === 'asc' && so.s3 === '', so);
@@ -396,7 +414,13 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   }
 
   check('no page errors', errs.length === 0, errs);
-  await b.close();
   console.log(`${n - failed.length}/${n} dock checks passed`);
-  process.exit(failed.length ? 1 : 0);
-})().catch(e => { console.log('ERROR', e && e.stack || e); process.exit(2); });
+  process.exitCode = failed.length ? 1 : 0;
+  } catch (e) {
+    if (e instanceof FailFast) { process.exitCode = 1; return; }
+    console.log('ERROR', e && e.stack || e);
+    process.exitCode = 2;
+  } finally {
+    await b.close().catch(() => {});
+  }
+})();

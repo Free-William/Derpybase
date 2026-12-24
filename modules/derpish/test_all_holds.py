@@ -17,6 +17,69 @@ PACKS = [
 
 
 class AllHolds(unittest.TestCase):
+    def test_same_note_different_kinds(self):
+        for pair in permutations([dl.Held('same', 'missing'), dl.Held('same', 'cannot judge')]):
+            self.assertEqual(dl.Held.join(pair), dl.Held('same', 'cannot judge'))
+
+    def test_whole_number_sql(self):
+        lang = dl.Language()
+        key = 'whole probe', 'tables'
+        lang.programs[key] = dict(program=key[0], scope=key[1], takes='row', gives='answer',
+                                  says='probe {1}', about='test', source='B35')
+        db = sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.execute('CREATE TABLE cases(x)')
+        db.executemany('INSERT INTO cases VALUES (?)', [(1,), (0,), (1.0,), (None,)])
+
+        def probe(steps, arg):
+            body = [('x', 'field', 'row|"x"')] + steps + [('answer', 'is whole number', arg)]
+            lang.steps[key] = [dict(program=key[0], scope=key[1], step=str(i), name=n, word=w, args=a)
+                               for i, (n, w, a) in enumerate(body, 1)]
+            return db.execute(cp.to_sql(lang, *key, 'cases')).fetchall()
+
+        self.assertEqual(probe([], 'x'), [(1,), (1,), (0,), (0,)])
+        checks = [('flag', 'is', 'x|1')]
+        self.assertEqual(probe(checks, 'flag'), [(0,)] * 4)
+        self.assertEqual(probe(checks + [('choice', 'either', 'flag|flag|x')], 'choice'),
+                         [(0,), (1,), (0,), (0,)])
+        self.assertEqual(probe([('flag', 'is whole number', 'x')], 'flag'), [(0,)] * 4)
+        db.execute('DELETE FROM cases')
+        db.executemany('INSERT INTO cases VALUES (?)', [('2026-01-01',), ('bad',), (None,)])
+        date = [('day', 'read date', 'x|"iso"')]
+        expected = [(0, None), (None, "'bad' is not a day written iso"),
+                    (None, "None is not a day written iso")]
+        self.assertEqual(probe(date, 'day'), expected)
+        self.assertEqual(probe(date + [('flag', 'is', 'day|day')], 'flag'), expected)
+
+    def test_boolean_list_sql(self):
+        lang = dl.Language()
+        db = sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.execute('CREATE TABLE cases(ord, x)')
+        db.executemany('INSERT INTO cases VALUES (?, ?)', [(1, 1), (2, 0)])
+
+        def program(name, takes, steps):
+            key = name, 'tables'
+            lang.programs[key] = dict(program=name, scope='tables', takes=takes, gives='answer',
+                                      says='probe {1}', about='test', source='B35')
+            lang.steps[key] = [dict(program=name, scope='tables', step=str(i), name=n, word=w, args=a)
+                               for i, (n, w, a) in enumerate(steps, 1)]
+            return key
+
+        program('flag probe', 'row', [('x', 'field', 'row|"x"'), ('answer', 'is', 'x|1')])
+        for steps in [
+                [('one', 'first of', 'flags'), ('answer', 'is whole number', 'one')],
+                [('checks', 'each', 'flags|is whole number'), ('answer', 'first of', 'checks')],
+                [('answer', 'count where', 'flags|is whole number')]]:
+            key = program('list probe', 'rows', [('flags', 'each', 'rows|flag probe')] + steps)
+            sql = cp.to_sql(lang, *key, 'cases', order_col='ord')
+            self.assertEqual(db.execute(sql).fetchone()[0], 0, steps)
+
+        program('flag probe', 'row', [('x', 'field', 'row|"x"'), ('flag', 'is', 'x|1'),
+                                      ('answer', 'either', 'flag|flag|x')])
+        with self.assertRaisesRegex(cp.NoSQL, 'per-item types'):
+            cp.to_sql(lang, *key, 'cases', order_col='ord')
+
     def test_python(self):
         for pack, name, scope, key, first, second in PACKS:
             lang = dl.Language(packs=[pack])

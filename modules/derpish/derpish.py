@@ -256,10 +256,11 @@ class Held:
     @staticmethod
     def join(errors):
         """Join distinct diagnostics without parsing punctuation in user data."""
+        errors = list(errors)
         by_note = {str(error.note): error for error in errors}
-        if len(by_note) == 1:
-            return next(iter(by_note.values()))
         kinds = {error.kind for error in errors}
+        if len(by_note) == len(kinds) == 1:
+            return next(iter(by_note.values()))
         return Held("; ".join(sorted(by_note)), kinds.pop() if len(kinds) == 1 else "cannot judge")
 
     def __eq__(self, other):

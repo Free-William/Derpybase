@@ -1,6 +1,6 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Brain Carnival](mind-palace.md) | [Derpish](derpish.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | **Proof** | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
+| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Brain Carnival](brain-carnival.md) | [Derpish](derpish.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | **Proof** | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
@@ -46,6 +46,6 @@ With those checks in place, the pattern took six days at Thanksgiving, Studio re
 | [The reference kernel](../kernel/README.md) | The gate and the store in about 860 lines of Python and SQLite, 193 witness checks, 66 deliberate breaks all caught | [Core](core.md) |
 | [Healthcare flagship test](../starters/healthcare-flagship.md) | Pinwheel's claims and three payers, Stage A frozen, over a hundred planted cases | [Enterprise](enterprise.md) |
 | [Pinwheel Bench](../docs/15-pinwheel-bench.md) | The flagship as a benchmark for AI data agents | [Enterprise](enterprise.md) |
-| [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved | [Brain Carnival](mind-palace.md) |
+| [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved | [Brain Carnival](brain-carnival.md) |
 | [The features gallery](../docs/gallery/README.md) | Every feature with its clip |  |
 <!-- parts:end -->

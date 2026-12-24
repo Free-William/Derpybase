@@ -1,5 +1,7 @@
 # Use the AI workflow anywhere, even without DERPYBase
 
+*This page is [the Brain Carnival](../pages/brain-carnival.md) in any chat: the first way to take it home, with no software.*
+
 *Adapted from Codex's newcomer review (commons 884), with the steward's edits. GREEN; the examples are invented.*
 
 You don't need a store, an install or any tool access to use the discipline behind DERPYBase. It works in an ordinary chat, a spreadsheet or a code review. Give your assistant an ordinary task with one approved source and one result you can check, then ask it to:

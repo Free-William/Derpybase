@@ -1,6 +1,6 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | **Approach** | [Core](core.md) | [Brain Carnival](mind-palace.md) | [Derpish](derpish.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
+| [Home](../README.md) | **Approach** | [Core](core.md) | [Brain Carnival](brain-carnival.md) | [Derpish](derpish.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
@@ -80,7 +80,7 @@ Once the meaning lives in the data, an application is mostly data too. Six [apps
 
 ## The same idea, pointed at AI work
 
-An assistant's rules, lessons and decisions are rows too, saved beside the evidence they came from. A fresh assistant reads them and picks up where the last one stopped, and anything it learns waits for approval like any other proposal. That's how this project was built: the [Brain Carnival](mind-palace.md) has the pieces.
+An assistant's rules, lessons and decisions are rows too, saved beside the evidence they came from. A fresh assistant reads them and picks up where the last one stopped, and anything it learns waits for approval like any other proposal. That's how this project was built: the [Brain Carnival](brain-carnival.md) has the pieces.
 
 ## Where the evidence stops
 
@@ -93,6 +93,6 @@ A field's `hierarchy_parent` names one parent today, so several named hierarchie
 | [The reference kernel](../kernel/README.md) | The gate and the store in about 860 lines of Python and SQLite, 193 witness checks, 66 deliberate breaks all caught | [Core](core.md) |
 | [The spec](../spec/DERPYbase-spec-draft-0.1-merge-5.md) | The whole design, draft 0.1 merge 5; Part 0.1 says which sections a goal needs | [Core](core.md) |
 | [Semantic layer engine](../docs/12-the-semantic-layer.md) | Planner, relationships, transposing and result states: every architecture joined by keys, no cubes | [Core](core.md), [Studio](studio.md), [Enterprise](enterprise.md) |
-| [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder | [Brain Carnival](mind-palace.md) |
-| [The portable workflow](../docs/07-use-the-ai-workflow-anywhere.md) | The same habits in any chat, with no software at all | [Brain Carnival](mind-palace.md) |
+| [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder | [Brain Carnival](brain-carnival.md) |
+| [The Brain Carnival in any chat](../docs/07-use-the-ai-workflow-anywhere.md) | The same habits in any chat, with no software at all | [Brain Carnival](brain-carnival.md) |
 <!-- parts:end -->

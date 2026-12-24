@@ -3,6 +3,7 @@ whose evidence goes away is kept as "evidence changed" (never deleted), and a St
 
 Standard library only:  python test_reality.py"""
 import csv
+import gzip
 import os
 import sqlite3
 import sys
@@ -112,6 +113,50 @@ with tempfile.TemporaryDirectory() as tmp:
         ok(False, "an extra file in the zip is refused")
     except SystemExit:
         ok(True, "an extra file in the zip is refused")
+
+# Independent round. Match both sides and reject plausible neighbouring cases.
+probe = load()
+def pair(key, second="2025-06-15", ccn="222222", dx=("J189", "J189"), px=("", ""), member=None):
+    for i, day in enumerate(("2025-06-01", second)):
+        chain = key + str(i)
+        probe.execute("INSERT INTO c_claim (chain,src,ver,medicaid_id,type_cd,from_dt,thru_dt,ccn,pdx,drop_month) "
+                      "VALUES (?,'A',?,?,'60',?,date(?,'+4 days'),?,?,'2025-08')",
+                      (chain, chain, member or key, day, day, ccn if i else "111111", dx[i]))
+        probe.execute("INSERT INTO c_dx VALUES (?,?)", (chain, dx[i]))
+        if px[i]:
+            probe.execute("INSERT INTO c_px VALUES (?,?,?)", (chain, px[i], day))
+
+
+pair("beds", "2025-06-03")
+pair("oneNight", "2025-06-04")
+pair("transfer", "2025-06-05")
+pair("sameFacility", "2025-06-03", "111111")
+pair("weeks", dx=("Z3A34", "Z3A12"))
+pair("revision", dx=("Z3A34", "Z3A32"))
+pair("unspecified", dx=("Z3A34", "Z3A00"))
+pair("later", "2025-09-01", dx=("Z3A34", "Z3A12"))
+pair("birth", dx=("O80", "O80"), member="birth")
+probe.execute("INSERT INTO c_member (medicaid_id,dob) VALUES ('birth','1945-06-01')")
+pair("separate", "2026-06-01", dx=("O80", "O80"))
+pair("kidney", px=("0TT00ZZ", "0TT00ZZ"))
+pair("opposite", px=("0TT00ZZ", "0TT10ZZ"))
+pair("knee", px=("0Y6D0Z1", ""), dx=("I739", "S82002A"))
+pair("below", px=("0Y6J0Z1", ""), dx=("I739", "S82002A"))
+pair("heel", dx=("Z89512", "S92002A"))
+pair("otherFoot", dx=("Z89511", "S92002A"))
+reality.run(probe)
+actual = set(probe.execute("SELECT rule,a_chain,b_chain FROM r_flag WHERE member NOT IN ('G1','G2','G3','G4')"))
+expected = {(rule, key + "0", key + "1") for rule, key in
+            [("R08", "beds"), ("R09", "weeks"), ("R10", "birth"), ("R11", "kidney"),
+             ("R01", "knee"), ("R01", "heel")]} | {("R12", "", "birth0"), ("R12", "", "birth1")}
+ok(actual == expected, "blind pairs and near misses, difference %s" % (actual ^ expected))
+
+with tempfile.TemporaryDirectory() as tmp:
+    with gzip.open(os.path.join(tmp, "reality_planted.csv.gz"), "wt") as ledger:
+        ledger.write("scenario,claims\nCB01,CB011 CB012\n")
+    with gzip.open(os.path.join(tmp, "claim_versions.csv.gz"), "wt") as versions:
+        versions.write("claim_id,cur_clm_uniq_id\nCB012,b\nRother,unused\nCB011,a\n")
+    ok(reality.planted(tmp)[0]["files_ids"] == "a b", "trace follows the ledger in order for any claim prefix")
 
 print("%d failed" % bad)
 sys.exit(1 if bad else 0)

@@ -43,9 +43,12 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--meta", required=True, help="folder fetch_metadata.py wrote")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--blind", action="store_true", help="add the independent sample challenge")
     ap.add_argument("--full", action="store_true", help="keep every member, not the sample")
     ap.add_argument("--active", type=int, help="members enrolled per month (default: settings active_target)")
     a = ap.parse_args(argv)
+    if a.blind and a.full:
+        ap.error("--blind is sample only")
     t0 = time.time()
     s = sim.settings()
     w = sim.World(active_target=a.active)
@@ -57,6 +60,9 @@ def main(argv=None):
     keep = None if a.full else sample
     # reality busters B50-B54: planted on sample robots (so both builds carry the same cases), kept out of w.claims
     cases = reality_plant.plant(w, sample)
+    if a.blind:
+        import blind_plant
+        blind_plant.plant(w, sample)
     print("planted %d reality cases (%d claims)" % (len(cases), len(w.reality)))
     print("scoring (analytic and risk tables)")
     hcc = score.HCC(score.Meta(a.meta))
@@ -73,6 +79,8 @@ def main(argv=None):
         an_key = {k: [r for r in v if r.get("member_id") in keep] for k, v in an_key.items()}
     print("rendering staging files")
     rd = render.Render(w, an, hcc, a.out, keep=keep)
+    if a.blind:
+        rd.bust["CB"] = {"family": "blind reality"}
     manifest = rd.run()
     ak = os.path.join(a.out, "answer_key")
     os.makedirs(ak, exist_ok=True)

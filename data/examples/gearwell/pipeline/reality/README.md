@@ -15,14 +15,14 @@ Everything it does is rows in [rows/](rows/):
 
 | Rows | What they say |
 |---|---|
-| [rules.csv](rows/rules.csv) | the seven checks, R01-R07: label, impossible or a question, what each reads, **why the load can't catch it**, plain words and the SQL |
+| [rules.csv](rows/rules.csv) | the twelve checks, R01-R12: label, impossible or a question, what each reads, **why the load can't catch it**, plain words and the SQL |
 | [parts.csv](rows/parts.csv) | 17 body parts and what each is part of (hand is part of forearm is part of arm), and the sex a part is usually found in |
 | [bodymap.csv](rows/bodymap.csv) | which ICD-10-CM / ICD-10-PCS code prefixes take a part away (amputation, acquired absence, removal) or need it (surgery on it) |
 | [ages.csv](rows/ages.csv) | codes that belong in an age band (Z38 liveborn is impossible on an adult; P perinatal codes are a question) |
 | [prep.csv](rows/prep.csv) | the working tables the checks read: current claims with their member, body-part evidence, age-band evidence |
 | [office_billed.csv](rows/office_billed.csv) | codes billed from the office while the robot is elsewhere, which R05 leaves out |
 | [frames.csv](rows/frames.csv) | the 13 steps of a trace, from the raw file line to the flag and the numbers around it |
-| [fixes.csv](rows/fixes.csv) | for each check, the fixes an analyst might try, and a query for what each would change (this flag, or every flag like it) |
+| [fixes.csv](rows/fixes.csv) | for R01-R07, the fixes an analyst might try, and a query for what each would change (this flag, or every flag like it) |
 | [export.csv](rows/export.csv), [suite_datasets.csv](rows/suite_datasets.csv), [suite.csv](rows/suite.csv) | the export's tables and its semantic datasets with labels, units and sources |
 
 | Check | Kind | Example |
@@ -34,6 +34,30 @@ Everything it does is rows in [rows/](rows/):
 | R05 in the office while in a hospital bed | impossible | an in-person office visit (place of service 11) inside a merged inpatient stay |
 | R06 a code outside its age band | impossible / question | a newborn code on a 60-year-old |
 | R07 the plan paid while the robot wasn't enrolled | question | a Medicaid payment in a month the newest roster gives no coverage |
+| R08 overlapping beds | question | two shared nights at different acute hospitals |
+| R09 gestational weeks move backwards | question | week 34 followed by week 12 two weeks later |
+| R10 closely spaced term deliveries | question | separate O80 admissions 35 days apart |
+| R11 repeat kidney resection | question | two total resections on the same side |
+| R12 delivery at an unusual age | question | O80 at age 80 or older |
+
+### Independent sample round
+
+From the Gearwell directory, run the commands below with a verified metadata shelf in META.
+Omit `--blind` and use separate directories to build the matched control.
+
+```sh
+python build.py --meta META --active 600 --blind --out SAMPLE
+python pipeline/run.py --no-admit --staging SAMPLE/staging --answer SAMPLE/answer_key --meta META --work WORK
+python pipeline/reality/reality.py trace --work WORK --answer SAMPLE/answer_key --out TRACE.json
+```
+
+The eight CB histories in [blind_cases.csv](../../spec/blind_cases.csv) use a private random stream.
+The ledger in `SAMPLE/answer_key/reality_planted.csv.gz` links each pair to its robot.
+Trace follows those claim IDs through the version table. A flag touching one claim may point
+to an earlier intervening event. Inspect both chains before counting an exact pair.
+R08-R12 are review questions with synthetic thresholds. They have no automated fix proposals.
+The checked-in demo remains a snapshot of the original round.
+
 
 **Flags.** `r_flag` holds one row per flag. Its id is the rule plus the first 10 hex digits of
 sha256(rule, robot, first claim, second claim), so it is the same on every run. Status is `open`, `evidence changed`

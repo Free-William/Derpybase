@@ -174,10 +174,11 @@ def planted(answer):
         return []
     with gzip.open(p, "rt", newline="", encoding="utf-8") as fh:
         cases = list(csv.DictReader(fh))
+    wanted = {cid for case in cases for cid in case["claims"].split()}
     vers = {}
     with gzip.open(os.path.join(answer, "claim_versions.csv.gz"), "rt", newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
-            if r["claim_id"].startswith("R"):
+            if r["claim_id"] in wanted:
                 vers[r["claim_id"]] = r["cur_clm_uniq_id"]
     for c in cases:
         c["files_ids"] = " ".join(vers.get(x, "") for x in c["claims"].split())

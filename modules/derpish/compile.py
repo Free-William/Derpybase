@@ -773,6 +773,42 @@ def checked_sql(con, table, T, program, scope, *, require_raw=True, order_col=No
     return to_sql(T, program, scope, resolved_name or table, order_col=order_col, schema=resolved_schema)
 
 
+def run_sql_rows(T, program, scope, rows):
+    """Run from Python records before SQLite adapters can erase type information.
+
+    Only bind fields used by this program. Reject the batch on lossy bindings,
+    including bool (would become 0/1), Held and NaN (would become NULL).
+    """
+    import sqlite3
+    from contextlib import closing
+
+    fields = sql_fields(T, program, scope)
+    if not fields:
+        raise NoSQL("%s needs no source fields, use run_sql_table" % program)
+
+    def bindings():
+        for index, row in enumerate(rows, 1):
+            values = []
+            for field in fields:
+                label = "row %d field %r" % (index, field)
+                if field not in row:
+                    raise SQLTableError(label + " is missing")
+                value = row[field]
+                if isinstance(value, dl.Held):
+                    raise SQLTableError("%s held: %s" % (label, value.note))
+                if (type(value) not in (type(None), int, float, str, bytes)
+                        or value != value
+                        or type(value) is int and not -2**63 <= value < 2**63):
+                    raise SQLTableError("%s cannot bind %r without loss" % (label, value))
+                values.append(value)
+            yield values
+
+    with closing(sqlite3.connect(":memory:")) as con:
+        con.execute("CREATE TABLE staged (%s)" % ", ".join(map(_q, fields)))
+        con.executemany("INSERT INTO staged VALUES (%s)" % ",".join("?" for _ in fields), bindings())
+        return run_sql_table(con, "staged", T, program, scope, schema="main")
+
+
 def run_sql_table(con, table, T, program, scope, *, require_raw=True, order_col=None, verify_order=True, schema=None):
     """Validate `table` on `con`, bind the resolved `"schema"."table"` in the source FROM, and execute the query.
 

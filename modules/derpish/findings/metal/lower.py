@@ -114,14 +114,21 @@ class Program:
         self.checks = []
         self.units, self.gives, self.field_col = {}, {}, {}
         self.step_args = {}   # each step's own arguments, so 'either' can say what its two branches hold   # unit of each input column (from the data) and each step's 'gives' row
+        self.whole_columns = set()
+        raw_columns = set()
         for st in by_need(T.steps[key]):
             row = low.get(st["word"])
             if row is None:
                 raise NotImplementedError("no lowering row for %r yet" % st["word"])
             args = st["args"].split("|") if st["args"] else []
             leaves = {}
-            if st["word"] == "field":
+            if st["word"] in ("field", "whole number field"):
+                if not args[1].startswith('"') or args[0] != arg:
+                    raise NotImplementedError("lane inputs need a literal column on the input row")
                 col = args[1][1:-1]
+                (self.whole_columns if st["word"] == "whole number field" else raw_columns).add(col)
+                if col in self.whole_columns and col in raw_columns:
+                    raise NotImplementedError("cannot share a lane between checked and raw reads")
                 if col not in self.inputs:
                     self.inputs.append(col)
                 self.gives[st["name"]] = ("input", col)
@@ -271,7 +278,7 @@ class Program:
         if a == self.arg:
             return ("missing", a)
         col = self.field_col.get(a)
-        if col:
+        if col and col not in self.whole_columns:
             return ("missing", col)
         st = next((s for s in self.steps if s["name"] == a), None)
         if st and st["word"] == "either" and (st["leaves"].get("m2") or st["leaves"].get("m3")):
@@ -333,6 +340,10 @@ class Program:
             vals, ok = [], []
             for r in rows:
                 v = r.get(c) if isinstance(r, dict) else r
+                if c in self.whole_columns and v is not None and type(v) is not int:
+                    ok.append(False)
+                    vals.append(1)
+                    continue
                 if v is None:
                     pass
                 elif isinstance(v, float) or not isinstance(v, (int, str, dt.date)):

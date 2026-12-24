@@ -43,15 +43,17 @@ def _last_schema(path):
     last = None
     with open(path, encoding="utf-8") as f:
         for line in f:
-            if line.startswith('{"type": "SCHEMA"') or line.startswith('{"type":"SCHEMA"'):
-                last = json.loads(line)
-    return tuple(sorted((last or {}).get("schema", {}).get("properties", {})))
+            if line.strip():
+                message = json.loads(line)
+                if message.get("type") == "SCHEMA":
+                    last = message
+    return last
 
 
 def landing(directory):
     import dlt
     os.makedirs(directory, exist_ok=True)
-    # the columns each file's latest SCHEMA declares; a load that brings new columns writes a new SCHEMA first
+    # Compare the complete emitted declaration. Dict order is immaterial, composite key order matters.
     written = {n[: -len(".singer.jsonl")]: _last_schema(os.path.join(directory, n))
                for n in os.listdir(directory) if n.endswith(".singer.jsonl")}
 
@@ -59,15 +61,16 @@ def landing(directory):
         name = table["name"]
         path = os.path.join(directory, name + ".singer.jsonl")
         cols = {c: spec for c, spec in table.get("columns", {}).items() if not c.startswith("_dlt_")}
+        props = {c: dict(DLT_TO_JSON.get(spec.get("data_type"), DLT_TO_JSON["text"]),
+                         **({"description": spec["description"]} if spec.get("description") else {}))
+                 for c, spec in cols.items()}
+        key = [c for c, spec in cols.items() if spec.get("primary_key")]
+        declaration = {"type": "SCHEMA", "stream": name, "schema": {"type": "object", "properties": props},
+                       "key_properties": key}
         with open(path, "a", encoding="utf-8") as f:
-            if written.get(name) != tuple(sorted(cols)):
-                props = {c: dict(DLT_TO_JSON.get(spec.get("data_type"), DLT_TO_JSON["text"]),
-                                 **({"description": spec["description"]} if spec.get("description") else {}))
-                         for c, spec in cols.items()}
-                key = [c for c, spec in cols.items() if spec.get("primary_key")]
-                f.write(dumps_exact({"type": "SCHEMA", "stream": name, "schema": {"type": "object", "properties": props},
-                                     "key_properties": key}) + "\n")
-                written[name] = tuple(sorted(cols))
+            if written.get(name) != declaration:
+                f.write(dumps_exact(declaration) + "\n")
+                written[name] = declaration
             for it in items:
                 f.write(dumps_exact({"type": "RECORD", "stream": name,
                                      "record": {c: v for c, v in it.items() if not c.startswith("_dlt_")}}) + "\n")

@@ -3253,6 +3253,51 @@ class Exactness(Base):
 
 # ------------------------------------------------------------------------------------------------ dlt
 
+class Landing(Base):
+    def sink(self, directory):
+        import dlt_bridge
+        fake = mock.Mock()
+        fake.destination.side_effect = lambda fn, **kw: lambda: fn
+        with mock.patch.dict(sys.modules, {"dlt": fake}):
+            return dlt_bridge.landing(directory)
+
+    def test_same_names_cannot_hide_a_changed_declaration(self):
+        for change in ({"data_type": "bigint"}, {"primary_key": True}, {"description": "new"},
+                       {"data_type": "date"}):
+            for restart in (False, True):
+                with self.subTest(change=change, restart=restart), tempfile.TemporaryDirectory(dir=self.tmp) as d:
+                    sink = self.sink(d)
+                    spec = {"data_type": "text"}
+                    sink([{"v": "old"}], {"name": "t", "columns": {"v": spec}})
+                    if restart:
+                        sink = self.sink(d)
+                    sink([{"v": None}], {"name": "t", "columns": {"v": {**spec, **change}}})
+                    path = os.path.join(d, "t.singer.jsonl")
+                    with open(path, encoding="utf-8") as f:
+                        self.assertEqual([json.loads(line)["type"] for line in f],
+                                         ["SCHEMA", "RECORD", "SCHEMA", "RECORD"])
+                    with self.assertRaisesRegex(ioc.IORefused, "changes SCHEMA"):
+                        readers.read_singer(path)
+
+    def test_growth_and_reordered_restart(self):
+        path = os.path.join(self.tmp, "t.singer.jsonl")
+        sink = self.sink(self.tmp)
+        cols = {"id": {"data_type": "bigint", "primary_key": True}}
+        sink([{"id": 1}], {"name": "t", "columns": cols})
+        cols["note"] = {"data_type": "text", "description": "都市"}
+        sink([{"id": 2, "note": "ok"}], {"name": "t", "columns": cols})
+        with open(path, encoding="utf-8") as f:
+            lines = [json.loads(line) for line in f]
+        with open(path, "w", encoding="utf-8") as f:
+            for msg in lines:
+                f.write("  " + json.dumps(msg, sort_keys=True) + "\n")
+        self.sink(self.tmp)([{"id": 3}], {"name": "t", "columns": dict(reversed(cols.items()))})
+        with open(path, encoding="utf-8") as f:
+            self.assertEqual(sum(json.loads(line)["type"] == "SCHEMA" for line in f), 2)
+        stream, = readers.read_singer(path)
+        self.assertEqual([row.get("note") for row in stream.rows], [None, "ok", None])
+
+
 @unittest.skipUnless(have("dlt"), "needs dlt")
 class Dlt(Base):
     def test_a_dlt_pipeline_lands_in_the_gate(self):
@@ -3513,7 +3558,7 @@ assert all(t["read_back_matches"] for t in r_sg["tables"]), r_sg
 jp_singer = os.path.join(tmp, "jp.singer.jsonl")
 with open(jp_singer, "w", encoding="utf-8") as f:
     f.write(json.dumps({"type": "SCHEMA", "stream": "jp", "schema": {"properties": {"都市": {"type": "string", "description": "都市名"}}}}, ensure_ascii=False) + "\n")
-assert dlt_bridge._last_schema(jp_singer) == ("都市",)
+assert dlt_bridge._last_schema(jp_singer)["schema"]["properties"]["都市"]["description"] == "都市名"
 
 # 5. Airbyte catalog JSON with non-ASCII description
 cat_p = os.path.join(tmp, "catalog.json")

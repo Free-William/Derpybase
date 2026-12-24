@@ -1,0 +1,7 @@
+ring,radius,from_deg,to_deg,holds,about
+green,0,0,0,human home:green,"The Green in the middle: you, and the square everyone meets in"
+homes,0.30,0,360,home,"The seven homes (communities) on an inner ring, once you have them"
+cloud,0.52,200,340,cloud,"Cloud AIs as big tents along the top arc"
+box,0.52,20,70,box,"Agents that live on your own boxes, on the right"
+local,0.52,110,160,local,"Small local models as carts along the bottom left"
+rides,0.82,0,360,ride,"The Brain Carnival's rides on the outer ring; an unopened ride is an empty lot with a sign"

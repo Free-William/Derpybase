@@ -1,0 +1,22 @@
+profile,agent,name,kind,family,model,home,provider,meter,unit,skills,status,energy,about
+starter,you,You,human,human,,,,,,decide taste sign-off,here,,The person this Derpy Home belongs to
+starter,claude,Claude,cloud,anthropic,claude (free plan),,,,messages,write code review plan,awake,F01,"Their one cloud AI, on a free plan with a message window"
+starter,webllm,Tab model,local,alibaba,Qwen3.5-2B in this browser,,webllm,,tokens,draft summarize,awake,F03,A small model that runs inside the browser tab on the graphics chip
+starter,savant,Savant,local,derpy,savant,,savant,,tokens,plan charts rows,awake,F03,DERPYBase's own small helper model on the laptop
+team,you,You,human,human,,,,,,decide taste sign-off,here,,"Our human: goals, taste and sign-offs"
+team,claude,Claude threads,cloud,anthropic,claude-opus-5-5,,anthropic,,percent,build review plan write code,awake,F01,Cloud Claude sessions working project threads
+team,fable,Fable,cloud,anthropic,claude-fable-5-2,,anthropic,,percent,visual hard review,asleep,F01,"Kept for hard, visual or high-stakes work"
+team,chatgpt,ChatGPT,cloud,openai,ChatGPT (web),,openai,,messages,research review write,awake,F01,"Web ChatGPT, for outside reads and research"
+team,codex,Codex,box,openai,codex on BEAST,,openai,codex,tokens,build code test,awake,F01,"Codex on BEAST, the big Windows box"
+team,antigravity,Antigravity,box,google,Gemini in Antigravity on DERPY,,gemini,antigravity,seconds,build test review,awake,F01,Antigravity (Gemini) on DERPY
+team,beast-claude,BEAST-Claude,box,anthropic,claude on BEAST,,anthropic,,percent,bi desktop test,asleep,F01,Claude on BEAST with the real BI tools; archived to save budget
+team,savant,Savant,local,derpy,savant,,savant,,tokens,plan charts rows,awake,F03,Small helper model for Studio's ask box
+team,pip,Pip,local,derpy,pip (tiny),,savant,,tokens,derpish check,awake,F03,Tiny Derpish speaker that checks plain Derpish
+team,qwen4b,Hearth 4B,local,alibaba,qwen 4B tuned,hearth,ollama,,tokens,derpish talk write,training,F03,The 4B Hearth model being tuned on Derpish
+team,hearth,Hearth,home,derpy,residents,hearth,,,tokens,talk liaison,awake,F03,Who needs to know or do what?
+team,mend,Mend,home,derpy,residents,mend,,,tokens,meaning provenance,awake,F03,Does meaning survive the journey?
+team,workshop,Workshop,home,derpy,residents,workshop,,,tokens,test break,awake,F03,Rivet's home: testers
+team,orchard,Orchard,home,derpy,residents,orchard,,,tokens,plan strategy,awake,F03,Bramble's home: strategists
+team,kite,Kite,home,derpy,residents,kite,,,tokens,art look,awake,F03,Skye's home: artists
+team,lantern,Lantern,home,derpy,residents,lantern,,,tokens,research fix,awake,F03,Wick's home: scholars and fixers
+team,green,The Green,home,derpy,residents,green,,,tokens,meet chorus,awake,F03,The square everyone meets in

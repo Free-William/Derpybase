@@ -1,0 +1,8 @@
+profile,buster,row,trap,expect
+team,over-window,usage chatgpt 2026-12-20 window_pct 104,"A vendor meter reads over 100% (it let a few more messages through)","The ring stays full and says 'over' in words; nothing draws past the circle or wraps to 4%"
+team,stale-meter,usage fable 2026-12-20 read_at 2026-12-18,"A meter last read two days ago looks like today's number","It is drawn hollow and labelled 'last read 2 days ago', never as live"
+team,mixed-units,usage antigravity unit seconds,"One AI's meter counts seconds worked, the others tokens or messages","Only percents of each one's own window are compared; raw amounts keep their own unit"
+team,absent-owner,work w4 owner beast-claude (asleep),"An item is claimed by an agent that's archived (rule P31)","Work flags it 'owner asleep' and offers the hand-back; it never sits silently"
+team,orphan-reply,talk t3 from chatgpt with no question,"A message arrives that no question started","It shows as its own thread marked 'arrived on its own', not dropped and not stuck to the last thread"
+team,local-no-window,usage savant window_pct 0,"Local models have no vendor window","They show tokens and 'no window, runs here' instead of an empty meter"
+starter,held-row,talk t1 claude reply,"An answer that held a row instead of guessing","The hold reads as good news (a question back), not as an error"

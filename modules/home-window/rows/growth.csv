@@ -1,0 +1,5 @@
+stage,order,name,glyph,needs_ais,needs_asks,needs_local,needs_boxes,needs_homes,lots,about
+tent,1,A tent,⛺,1,0,0,0,0,8,"Day one: you and one AI. Talk, the Carnival's front gate and Grow"
+stall,2,A stall,🏮,2,5,1,0,0,18,"A couple of AIs or a local model: Usage, Work and the thinking rides open"
+midway,3,The midway,🎡,4,20,1,1,0,26,"Several AIs or a box of your own: Backstage and the team rides open"
+fairground,4,The fairground,🎆,6,50,2,1,1,33,"Homes, boxes and residents: the whole Carnival"

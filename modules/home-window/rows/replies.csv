@@ -1,0 +1,5 @@
+form,kind,template,about
+derpish,local,"i read it: ""{words}"". i can do small part. big part: {route} is better. i hold what i don't know.","A small model answers in plain Derpish and names who should take the rest"
+derpish,home,"we hear you. ""{words}"". {home} keeps this kind of thing. we ask {route} to help. nothing is decided yet.","A home answers as its community, in Derpish"
+plain,cloud,"Here's how I'd start on ""{words}"": split it into the part you decide and the part I can do now, do mine, and bring you the decision with the options side by side.","A cloud AI's plain answer"
+plain,box,"I can take ""{words}"" on my box. I'll claim it on the bus, run it headless, and post the result with a receipt.","An agent on one of your boxes"

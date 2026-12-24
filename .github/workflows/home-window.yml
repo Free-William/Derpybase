@@ -1,0 +1,29 @@
+name: home-window (Derpy Home, the team window)
+on:
+  pull_request:
+    paths: ["modules/home-window/**", "pages/rows/**", "modules/tasks/rows/**", "modules/get-derpy/rows/promises.csv", "modules/process-log/rows/**", "modules/deadends/rows/**", "modules/forks/rows/**", "modules/ask-anyway/rows/**", "modules/pruned/rows/**", "installer/wake-meter.csv", "semantic-layer/ux/byom/providers.csv", "semantic-layer/ux/feel/library/**", "modules/green/rows/factors.csv", "modules/cloud-trials/rows/results.csv", "modules/homes/**", ".github/workflows/home-window.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/home-window/**", "pages/rows/**", ".github/workflows/home-window.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Playwright
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Rows pass C01-C09, generated file current
+        run: python modules/home-window/build.py --check
+      - name: One known-bad row per check
+        run: python modules/home-window/test_window.py
+      - name: In a browser, both looks, both grounds, busters, gate, growth, Studio, reduced motion, no WebGL
+        run: node modules/home-window/test_page.js
+      - name: Deliberate breaks (tools/mutate)
+        run: python tools/mutate/run.py modules/home-window

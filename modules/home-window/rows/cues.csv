@@ -1,0 +1,10 @@
+event,fx,tone,about
+send,commit,tap,"You sent a message"
+reply,change,mark,"An answer arrived"
+assign_ok,drop,drop,"Work landed on an AI"
+assign_no,refuse,refuse,"The gate said no; why is shown"
+tab_open,open,tab,"A rail tab opened"
+tab_close,close,close,"The rail folded away"
+ride_run,done,done,"A ride finished"
+grow,done,wave,"The grounds grew"
+beat,change,mark,"Something happened backstage"

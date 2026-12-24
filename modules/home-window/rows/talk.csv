@@ -1,0 +1,15 @@
+profile,thread,at,from,to,form,text,consulted,derpish,synthetic
+starter,t1,2026-12-20T04:10:00Z,you,claude,plain,Can you turn my bake sale sign-up sheet into a list of who brings what?,,,1
+starter,t1,2026-12-20T04:10:40Z,claude,you,plain,"Done: 14 people, 19 items. Two people both said 'brownies' and one row has no name, so I held that row instead of guessing. Want the list as a printable sheet?",,list is done. 14 people. 19 things. one row has no name: i hold it. i ask you.,1
+starter,t2,2026-12-20T05:02:00Z,you,claude webllm savant,plain,What's a good chart for how many cookies each class sold?,,,1
+starter,t2,2026-12-20T05:02:20Z,savant,you,derpish,"bars. one bar per class. tallest first. count the cookies, not the orders.",,"bars. one bar per class. tallest first. count the cookies, not the orders.",1
+starter,t2,2026-12-20T05:02:31Z,webllm,you,plain,"A sorted bar chart, one bar per class. If you want to show the goal too, add a thin line at the target.",,,1
+starter,t2,2026-12-20T05:02:55Z,claude,you,plain,"A sorted bar chart. Label each bar with its number so nobody has to read the axis, and keep one colour unless a class matters more.",,,1
+team,t1,2026-12-20T03:20:00Z,you,claude,plain,Those GPU marks are good. Most of the good bits will be in subtle interactions.,,,1
+team,t1,2026-12-20T03:21:10Z,claude,you,plain,"Agreed. Next round asks the boxes for hover, press and pulse effects as rows, under reduced motion and Calm, in two looks.",Workshop · Kite,"yes. next round: boxes make hover, press and pulse as rows. calm and reduced motion stay on. two looks.",1
+team,t2,2026-12-20T05:10:00Z,you,claude codex antigravity,plain,Each of you: what's the one thing a person most needs from their Derpy Home in the first minute?,,,1
+team,t2,2026-12-20T05:10:40Z,claude,you,plain,To see who's here and that nothing is waiting on them. Then one box to say what they want.,Hearth,show who is here. show nothing waits for you. then one box to ask.,1
+team,t2,2026-12-20T05:11:05Z,codex,you,plain,"A clear 'what needs you' list with one-click answers, then the chat.",,,1
+team,t2,2026-12-20T05:12:30Z,antigravity,you,plain,"Status first: which agents are awake, which are blocked, and how much budget each has left.",Lantern,,1
+team,t2,2026-12-20T05:13:00Z,hearth,you,derpish,you come in. we say hello. we show who is here. we show what waits for you. nothing waits? we say so.,Hearth,you come in. we say hello. we show who is here. we show what waits for you. nothing waits? we say so.,1
+team,t3,2026-12-20T05:30:00Z,chatgpt,you,plain,Here's the outside read of the Derpish primer you asked for; two terms confused me.,,,1

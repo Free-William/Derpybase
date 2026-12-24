@@ -1,0 +1,8 @@
+order,rule,test,score,why
+1,human-only,kind=sign-off|taste,only:you,"Judgment, sign-offs and taste go to you; everything else an agent can do goes to an agent (U2)"
+2,asleep,status=asleep|training,skip,"Never hand new work to an AI that's asleep, archived or busy training (P31)"
+3,skill,skills overlap,+3,"An AI whose skills name this kind of work"
+4,local-first,kind=local|home,+2,"Local models and homes go first; a cloud AI fills the gap (P18, U3)"
+5,headroom,window_pct<60,+1,"Headroom that would expire unused is spent first (P19)"
+6,near-cap,window_pct>=85,-3,"Near its cap: hand off rather than start (P19)"
+7,checker,kind=review,not-owner-of:after,"A check goes to someone other than whoever did the work (moves: done->checked is not-owner)"

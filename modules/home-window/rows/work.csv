@@ -1,0 +1,12 @@
+profile,item,title,status,owner,poster,kind,skills,after,blocked_on,result,synthetic
+starter,w1,Printable bring-list for the bake sale,done,claude,you,write,write,,,"bring-list.pdf",1
+starter,w2,Chart of cookies sold per class,open,,you,chart,charts,w1,,,1
+starter,w3,Summarize the PTA minutes,open,,you,write,summarize,,,,1
+team,w1,Real-GPU rerun of the gpu-marks suite,running,antigravity,claude,test,test,,,,1
+team,w2,Subtle interaction effects as rows (hover/press/pulse),open,,you,build,build,,,,1
+team,w3,Contrast review of mark-lights on master,open,,claude,review,review,w1,,,1
+team,w4,Tableau Desktop click counts on BEAST,claimed,beast-claude,claude,test,bi desktop,,,,1
+team,w5,Tune Hearth 4B on the new Derpish words,running,qwen4b,you,train,derpish,,,,1
+team,w6,Outside read of the Derpish primer,done,chatgpt,you,review,review,,,primer-read.md,1
+team,w7,Blind remake of the patient-flow viz,blocked,codex,you,build,build,,screen lease on BEAST,,1
+team,w8,Welcome note for the new tester,open,,you,write,talk,,,,1

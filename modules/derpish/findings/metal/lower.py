@@ -121,7 +121,22 @@ class Program:
             args = st["args"].split("|") if st["args"] else []
             leaves = {}
             if st["word"] == "field":
-                col = args[1][1:-1]
+                if len(args) != 2 or args[0] != self.arg:
+                    raise NotImplementedError("field on %r isn't lowered" % (args[0] if args else ""))
+                fk = dl.arg_kind(args[1])
+                if fk == "text":
+                    col = args[1][1:-1]
+                elif fk == "ctx":
+                    ctx_row = self.T.ctx(args[1][1:], self.scope)
+                    if ctx_row is None:
+                        raise NotImplementedError("field context %r is not set at %r" % (args[1], self.scope))
+                    col = dl.ctx_value(ctx_row)
+                    if not isinstance(col, str):
+                        raise NotImplementedError(
+                            "field context %r must be text, got %s" % (args[1], type(col).__name__)
+                        )
+                else:
+                    raise NotImplementedError("dynamic field name %r isn't lowered" % args[1])
                 if col not in self.inputs:
                     self.inputs.append(col)
                 self.gives[st["name"]] = ("input", col)

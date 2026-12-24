@@ -1,0 +1,5 @@
+copy,where,made_by,how_to_chase
+Tableau entitlements extract,tableau/Entitlements.csv,rights.write_tableau,Re-run write_tableau after the erase and republish the data source
+Power BI entitlements table,power-bi/Entitlements.csv,rights.write_powerbi,Re-run write_powerbi after the erase and refresh the model
+Exports to the person,export files,accounts.handle_export,Already with the person; nothing to chase
+Store backups,backup files of the store,the host,"Backups age out on the host's schedule; record the date the last backup holding the value expires"

@@ -94,6 +94,51 @@
     return take;
   }
 
+  /* ---- canonical flag membership: one definition shared by profile, mini previews, openPick and openLayer ---- */
+  function sortedUniqueNums(arr) {
+    var seen = {}, out = [];
+    (arr || []).forEach(function (v) {
+      var n = Number(v);
+      if (isFinite(n) && n >= 0 && Math.floor(n) === n && !seen[n]) { seen[n] = 1; out.push(n); }
+    });
+    return out.sort(function (a, b) { return a - b; });
+  }
+  function predicateIndices(all, filter) {
+    if (!filter || !all || !all.length) return [];
+    var out = [];
+    if (filter.length === 2) {
+      for (var i = 0; i < all.length; i++) if (all[i][filter[0]] === filter[1]) out.push(i);
+      return out;
+    }
+    if (filter[0] === 'rid') {
+      return sortedUniqueNums(filter[2]).filter(function (idx) { return idx < all.length; });
+    }
+    if (window.SUITE_FILTERS) {
+      var kept = SUITE_FILTERS.apply(all, [filter]);
+      var idxSet = {};
+      kept.forEach(function (r) { var idx = all.indexOf(r); if (idx >= 0) idxSet[idx] = 1; });
+      return Object.keys(idxSet).map(Number).sort(function (a, b) { return a - b; });
+    }
+    return [];
+  }
+  function sameIndices(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  function membershipFilter(ds, flag) {
+    if (!flag) return null;
+    var all = S.D[ds] || [];
+    if (flag.keys && flag.keys.length) {
+      var want = sortedUniqueNums(flag.keys).filter(function (idx) { return idx < all.length; });
+      if (flag.filter && flag.filter[0] !== 'rid' && sameIndices(want, predicateIndices(all, flag.filter))) {
+        return flag.filter;
+      }
+      return ['rid', '', want];
+    }
+    return flag.filter || null;
+  }
+
   /* ---- Step 1-2: build & save a key flag from a selection or single mark ---- */
   function extractSelection(c) {
     var ds = st.ds, kk = keyKind(ds);
@@ -108,37 +153,40 @@
       rs.forEach(function (r) { var idx = all.indexOf(r); if (idx >= 0 && seen.indexOf(idx) < 0) { seen.push(idx); rows.push(r); } });
     });
     if (!rows.length) return { error: 'No rows found behind the selected marks.' };
+    seen = sortedUniqueNums(seen);
+    rows = seen.map(function (idx) { return all[idx]; });
     var commonField = members.every(function (m) { return m.filt && m.filt[0] === members[0].filt[0]; }) ? members[0].filt[0] : null;
     var vals = commonField ? members.map(function (m) { return m.filt[1]; }).filter(function (v, i, a) { return a.indexOf(v) === i; }) : [];
-    var expr = '', filter = null, narrowFields = [], fixedFields = [];
+    var predExpr = '', predFilter = null, narrowFields = [], fixedFields = [];
     if (commonField && vals.length === 1) {
-      expr = commonField + ' = ' + JSON.stringify(vals[0]);
-      filter = [commonField, vals[0]];
+      predExpr = commonField + ' = ' + JSON.stringify(vals[0]);
+      predFilter = [commonField, vals[0]];
       narrowFields = [commonField];
       fixedFields = [commonField];
     } else if (commonField && vals.length > 1) {
-      expr = commonField + ' in (' + vals.map(function (v) { return JSON.stringify(v); }).join(', ') + ')';
-      filter = ['in', commonField, vals.slice()];
+      predExpr = commonField + ' in (' + vals.map(function (v) { return JSON.stringify(v); }).join(', ') + ')';
+      predFilter = ['in', commonField, vals.slice()];
       narrowFields = [commonField];
     } else {
-      expr = 'keys(' + seen.length + ' rows)';
-      filter = ['rid', '', seen.slice()];
       narrowFields = members.map(function (m) { return m.filt && m.filt[0]; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
     }
     /* the view's own filters are part of the narrowing: a mark picked under "grade = 9" is 79 students, not the 320 its
-       one value would reopen as once the grade filter is cleared (Codex BEAST, post-merge finding on PR 994). So the
-       flag keeps the exact keys and spells the view filters into its expression */
+       one value would reopen as once the grade filter is cleared (Codex BEAST, post-merge finding on PR 994) */
     var ctx = (st.filters || []).filter(function (f) { return f && f[0] !== 'rid' && f[0] !== 'grp'; });
     var ctxText = ctx.map(function (f) {
       if (f[0] === 'in' || f[0] === 'nin') return f[1] + (f[0] === 'nin' ? ' not in (' : ' in (') + (f[2] || []).map(function (v) { return JSON.stringify(v); }).join(', ') + ')';
       return JSON.stringify(f);
     });
-    if ((st.filters || []).length) {
-      if (ctxText.length) expr = expr + ' and ' + ctxText.join(' and ');
-      filter = ['rid', '', seen.slice()];
-      ctx.forEach(function (f) { if (f[1] && narrowFields.indexOf(f[1]) < 0) narrowFields.push(f[1]); });
-      ctx.forEach(function (f) { if (f[0] === 'in' && (f[2] || []).length === 1 && fixedFields.indexOf(f[1]) < 0) fixedFields.push(f[1]); });
-    }
+    ctx.forEach(function (f) { if (f[1] && narrowFields.indexOf(f[1]) < 0) narrowFields.push(f[1]); });
+    ctx.forEach(function (f) { if (f[0] === 'in' && (f[2] || []).length === 1 && fixedFields.indexOf(f[1]) < 0) fixedFields.push(f[1]); });
+    /* Step 2 check: re-running filter against full dataset must return the exact saved keys; otherwise bind exact rid snapshot
+       (Antigravity, narrow-next-ghost); either way the view filters are spelled into the expression */
+    var predExact = predFilter && sameIndices(seen, predicateIndices(all, predFilter));
+    var filter = predExact ? predFilter : ['rid', '', seen.slice()];
+    var expr = predExact
+      ? predExpr
+      : (predExpr ? (predExpr + ' · snapshot (' + seen.length + ' rows)') : ('keys(' + seen.length + ' rows)'));
+    if (ctxText.length) expr = expr + ' and ' + ctxText.join(' and ');
     var hasW = hasCountRows(ds);
     var keyCount = rows.reduce(function (s, r) { return s + weightOf(r, hasW); }, 0);
     var allKeys = all.reduce(function (s, r) { return s + weightOf(r, hasW); }, 0);
@@ -154,10 +202,11 @@
 
   function rowsForFlag(ds, flag) {
     var all = S.D[ds] || [];
-    if (flag.keys && flag.keys.length) return flag.keys.map(function (i) { return all[i]; }).filter(Boolean);
-    if (!flag.filter) return [];
-    if (flag.filter.length === 2) return all.filter(function (r) { return r[flag.filter[0]] === flag.filter[1]; });
-    if (window.SUITE_FILTERS) return SUITE_FILTERS.apply(all, [flag.filter]);
+    var flt = membershipFilter(ds, flag);
+    if (!flt) return [];
+    if (flt[0] === 'rid') return flt[2].map(function (i) { return all[i]; }).filter(Boolean);
+    if (flt.length === 2) return all.filter(function (r) { return r[flt[0]] === flt[1]; });
+    if (window.SUITE_FILTERS) return SUITE_FILTERS.apply(all, [flt]);
     return [];
   }
 
@@ -444,6 +493,7 @@
         out.push({
           rule: rule.rule, signal: sig.signal, family: rule.family,
           viz: built.viz, viz_title: vz.title, viz_glyph: vz.glyph,
+          slots: rule.slots || '', sig: sig,
           enc: built.enc, rank: (+rule.rank_base || 50) + Math.min(20, +(sig.score || 0)),
           why: fillWhy(rule.why_template, sig, ds),
           field: sig.field, field2: sig.field2 || '', value: sig.value,
@@ -454,10 +504,11 @@
     out.sort(function (a, b) { return b.rank - a.rank; });
     /* Guarantee at least one fallback table pick if no strong signal crossed threshold */
     if (!out.length) {
-      var p0 = rules.filter(function (r) { return r.rule === 'P0'; })[0] || { rule: 'P0', family: 'ranking', viz: 'table' };
+      var p0 = rules.filter(function (r) { return r.rule === 'P0'; })[0] || { rule: 'P0', family: 'ranking', viz: 'table', slots: 'rows of the set' };
       var enc0 = S.fit(ds, 'table', {}) || {};
       out.push({
         rule: p0.rule, signal: 'size', family: p0.family, viz: 'table', viz_title: 'Table', viz_glyph: '▦',
+        slots: p0.slots || 'rows of the set', sig: { signal: 'size', n: Math.round(prof.set_keys) },
         enc: enc0, rank: 40,
         why: Math.round(prof.set_keys) + ' keys match this flag with no big shift from everyone; inspect their rows here',
         field: '', profile_ids: [], how_js: 'fallback_table'
@@ -522,11 +573,10 @@
 
   /* ---- apply flag filter & open view / custom layer ---- */
   function applyFlagFilter(flag) {
-    if (!flag || !flag.filter) return;
-    var f = flag.filter, fJson = JSON.stringify(f);
-    if (!st.filters.some(function (x) { return JSON.stringify(x) === fJson; })) {
-      st.filters.push(f);
-    }
+    var f = membershipFilter(st.ds, flag);
+    if (!f) return;
+    /* Scope the view to the saved flag's exact membership (no stale pre-reopen filters widening or emptying it). */
+    st.filters = [f];
   }
 
   function openPick(pick, idx) {
@@ -618,6 +668,377 @@
     return sw;
   }
 
+  /* ---- Row-driven ghost/lift comparison mini charts (reads pick_rules.csv slots) ---- */
+  function svgEl(tag, attrs, parent, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { e.setAttribute(k, String(attrs[k])); });
+    if (text != null) e.textContent = String(text);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function clipText(s, maxLen) {
+    var str = String(s == null ? '' : s);
+    return str.length > maxLen ? str.slice(0, maxLen - 1) + '…' : str;
+  }
+  function compareModeFor(pick) {
+    var sig = pick && pick.signal || '', sl = String((pick && pick.slots) || '').toLowerCase();
+    if (sig === 'size' || sl.indexOf('rows of the set') >= 0) return 'set-table';
+    if (sig === 'over_value' || (sl.indexOf('x=lift') >= 0 && sl.indexOf('ghost') >= 0)) return 'lift-bar';
+    if (sig === 'gone_value' || sl.indexOf('missing from the set') >= 0) return 'gone-bar';
+    if (sig === 'time_span') return 'ghost-line';
+    if (sig === 'time_shift') return 'ghost-area';
+    if (sig === 'measure_shift') return 'ghost-strip';
+    if (sig === 'rare_field') return 'ghost-rare';
+    if (sig === 'geo_spread') return 'ghost-geo';
+    if (sig === 'pairs' || sl.indexOf('color=lift') >= 0) return 'lift-heat';
+    if (sig === 'hierarchy') return 'ghost-hierarchy';
+    return 'set-table';
+  }
+
+  function drawMiniHeader(sv, leftText, legItems) {
+    svgEl('text', { x: 8, y: 11, class: 'nn-m-hdr' }, sv, clipText(leftText, 28));
+    var rx = 272;
+    (legItems || []).slice().reverse().forEach(function (it) {
+      var tw = it.label.length * 5.2 + 12;
+      rx -= tw;
+      if (it.kind === 'set') {
+        svgEl('rect', { x: rx, y: 4.5, width: 7, height: 7, rx: 1.5, class: 'nn-set' }, sv);
+      } else if (it.kind === 'ghost') {
+        svgEl('rect', { x: rx, y: 4.5, width: 7, height: 7, rx: 1.5, class: 'nn-ghost' }, sv);
+      } else if (it.kind === 'line-set') {
+        svgEl('line', { x1: rx, x2: rx + 8, y1: 8, y2: 8, class: 'nn-set-line' }, sv);
+      } else if (it.kind === 'line-ghost') {
+        svgEl('line', { x1: rx, x2: rx + 8, y1: 8, y2: 8, class: 'nn-ghost-line' }, sv);
+      } else if (it.kind === 'zero') {
+        svgEl('circle', { cx: rx + 3.5, cy: 8, r: 3, class: 'nn-zero-dot' }, sv);
+      }
+      svgEl('text', { x: rx + 10, y: 11, class: 'nn-m-leg' }, sv, it.label);
+      rx -= 4;
+    });
+  }
+
+  function renderComparisonMini(sv, ds, pick, flag, prof) {
+    var mode = compareModeFor(pick);
+    var W = 280, H = 96;
+    sv.innerHTML = '';
+    sv.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    sv.setAttribute('data-compare', mode);
+    sv.setAttribute('aria-label', pick.viz_title + ' comparison: ' + pick.why);
+    if (mode === 'set-table') {
+      var savedD = S.D[ds];
+      S.D[ds] = rowsForFlag(ds, flag);
+      try { S.render(sv, ds, pick.viz, pick.enc, { mini: true, W: W, H: H, look: st.look, filters: [] }); }
+      catch (e) { /* keep card usable */ }
+      finally { S.D[ds] = savedD; }
+      return mode;
+    }
+
+    var all = S.D[ds] || [], set = rowsForFlag(ds, flag), hasW = hasCountRows(ds);
+    var setN = prof.set_keys || 1, allN = prof.all_keys || 1;
+    var stF = pick.field && prof.fields ? prof.fields[pick.field] : null;
+
+    if (mode === 'lift-bar' && stF) {
+      var minKeys = parseMinKeys();
+      var vals = Object.keys(stF.vals_all).map(function (v) {
+        var wS = stF.vals_set[v] || 0, wA = stF.vals_all[v] || 0;
+        var sS = wS / setN, sA = wA / allN;
+        return { v: v, wS: wS, wA: wA, sS: sS, sA: sA, lift: sA > 0 ? sS / sA : 0 };
+      });
+      var lifted = vals.filter(function (d) { return d.wS >= minKeys && d.lift > 1; })
+        .sort(function (a, b) {
+          if (a.v === String(pick.value)) return -1;
+          if (b.v === String(pick.value)) return 1;
+          return b.lift - a.lift || b.wS - a.wS;
+        });
+      var contrast = vals.filter(function (d) { return d.lift < 1 && d.sA >= LIM('gone', 0.05); })
+        .sort(function (a, b) { return b.sA - a.sA; });
+      var chosen = lifted.slice(0, contrast.length ? 3 : 4);
+      if (contrast.length && chosen.length < 4) chosen.push(contrast[0]);
+      if (!chosen.length) chosen = vals.sort(function (a, b) { return b.lift - a.lift; }).slice(0, 4);
+
+      var maxLift = Math.max(2.2, Math.max.apply(null, chosen.map(function (d) { return d.lift; })) * 1.12);
+      var xL = 78, xR = 238, yT = 18, rowH = 17.5;
+      var xOf = function (L) { return xL + (Math.min(L, maxLift) / maxLift) * (xR - xL); };
+      var x1 = xOf(1);
+      drawMiniHeader(sv, flabel(ds, pick.field) + ' · lift', [
+        { kind: 'set', label: 'Set' },
+        { kind: 'ghost', label: '1× All' }
+      ]);
+      svgEl('line', { x1: x1.toFixed(1), x2: x1.toFixed(1), y1: yT - 2, y2: yT + chosen.length * rowH, class: 'nn-ref' }, sv);
+      svgEl('text', { x: x1.toFixed(1), y: H - 2, 'text-anchor': 'middle', class: 'nn-m-tick' }, sv, '1×');
+      chosen.forEach(function (d, i) {
+        var y = yT + i * rowH, isPeak = d.v === String(pick.value);
+        svgEl('text', { x: xL - 5, y: y + 10.5, 'text-anchor': 'end', class: 'nn-m-lbl' + (isPeak ? ' peak' : '') }, sv, clipText(d.v, 12));
+        /* Ghost 1x baseline bar (everyone's reference) + subtle ghost share under-bar */
+        var gBase = svgEl('rect', { x: xL, y: y + 2, width: Math.max(1, x1 - xL).toFixed(1), height: 9, rx: 2, class: 'nn-ghost' }, sv);
+        svgEl('title', null, gBase, d.v + ': everyone ' + pct(d.sA) + ' (1× baseline)');
+        var gShareW = Math.max(1, d.sA * (xR - xL));
+        svgEl('rect', { x: xL, y: y + 12.2, width: gShareW.toFixed(1), height: 2.2, rx: 1, class: 'nn-ghost-share' }, sv);
+        if (d.lift > 0) {
+          var bw = Math.max(2, xOf(d.lift) - xL);
+          var bar = svgEl('rect', {
+            x: xL, y: y + 3, width: bw.toFixed(1), height: 7, rx: 2,
+            class: 'nn-set' + (d.lift < 1 ? ' low' : '') + (isPeak ? ' peak' : '')
+          }, sv);
+          svgEl('title', null, bar, d.v + ': ' + pct(d.sS) + ' of set vs ' + pct(d.sA) + ' of everyone (' + d.lift.toFixed(2) + '× lift)');
+        } else {
+          var z = svgEl('circle', { cx: xL + 2, cy: y + 6.5, r: 2.6, class: 'nn-zero-dot' }, sv);
+          svgEl('title', null, z, d.v + ': 0% of set vs ' + pct(d.sA) + ' of everyone (0×)');
+        }
+        svgEl('text', { x: W - 6, y: y + 10, 'text-anchor': 'end', class: 'nn-m-val' + (isPeak ? ' peak' : '') }, sv,
+          (d.lift >= 100 ? Math.round(d.lift) : d.lift.toFixed(1)) + '×');
+      });
+      return mode;
+    }
+
+    if (mode === 'gone-bar' && stF) {
+      var gone = Object.keys(stF.vals_all).filter(function (v) { return !(stF.vals_set[v] > 0); }).map(function (v) {
+        return { v: v, sA: (stF.vals_all[v] || 0) / allN };
+      }).sort(function (a, b) {
+        if (a.v === String(pick.value)) return -1;
+        if (b.v === String(pick.value)) return 1;
+        return b.sA - a.sA;
+      }).slice(0, 4);
+      var maxS = Math.max(0.1, Math.max.apply(null, gone.map(function (d) { return d.sA; }).concat([0.1])) * 1.15);
+      var xL2 = 82, xR2 = 228, yT2 = 19, rowH2 = 18;
+      drawMiniHeader(sv, flabel(ds, pick.field) + ' · absent', [
+        { kind: 'zero', label: '0% Set' },
+        { kind: 'ghost', label: 'All' }
+      ]);
+      svgEl('line', { x1: xL2, x2: xL2, y1: yT2 - 2, y2: yT2 + gone.length * rowH2, class: 'nn-ref' }, sv);
+      gone.forEach(function (d, i) {
+        var y = yT2 + i * rowH2, isPeak = d.v === String(pick.value);
+        svgEl('text', { x: xL2 - 5, y: y + 11, 'text-anchor': 'end', class: 'nn-m-lbl' + (isPeak ? ' peak' : '') }, sv, clipText(d.v, 13));
+        var gw = Math.max(3, (d.sA / maxS) * (xR2 - xL2));
+        var gb = svgEl('rect', { x: xL2, y: y + 2.5, width: gw.toFixed(1), height: 9.5, rx: 2, class: 'nn-ghost nn-gone-ghost' }, sv);
+        svgEl('title', null, gb, d.v + ': ' + pct(d.sA) + ' of everyone, 0% of set');
+        svgEl('circle', { cx: xL2, cy: y + 7.2, r: 3, class: 'nn-zero-dot' }, sv);
+        svgEl('text', { x: W - 6, y: y + 10.5, 'text-anchor': 'end', class: 'nn-m-val' + (isPeak ? ' peak' : '') }, sv, pct(d.sA) + ' · 0');
+      });
+      return mode;
+    }
+
+    if (mode === 'ghost-line' || mode === 'ghost-area') {
+      var tf = pick.field, tsAll = S.times(all, tf);
+      if (tsAll.length >= 2) {
+        var m = (mode === 'ghost-line' && pick.enc && pick.enc.y) ? pick.enc.y : 'rows';
+        var isMean = m !== 'rows' && S.aggOf(ds, m) === 'mean';
+        var byAll = {}, bySet = {};
+        tsAll.forEach(function (t) { byAll[t] = { sum: 0, n: 0 }; bySet[t] = { sum: 0, n: 0 }; });
+        function accum(rowsArr, map) {
+          rowsArr.forEach(function (r) {
+            var t = r[tf]; if (!(t in map)) return;
+            var w = weightOf(r, hasW);
+            var val = m === 'rows' ? w : (num(r[m]) ? r[m] * (isMean ? w : 1) : 0);
+            map[t].sum += val; map[t].n += w;
+          });
+        }
+        accum(all, byAll); accum(set, bySet);
+        var totA = tsAll.reduce(function (a, t) { return a + byAll[t].sum; }, 0) || 1;
+        var totS = tsAll.reduce(function (a, t) { return a + bySet[t].sum; }, 0) || 1;
+        var ysA = tsAll.map(function (t) { return isMean ? (byAll[t].n ? byAll[t].sum / byAll[t].n : 0) : byAll[t].sum / totA; });
+        var ysS = tsAll.map(function (t) { return isMean ? (bySet[t].n ? bySet[t].sum / bySet[t].n : 0) : bySet[t].sum / totS; });
+        var yMax = Math.max.apply(null, ysA.concat(ysS).concat([0.01])) * 1.12;
+        var xL3 = 14, xR3 = 266, yT3 = 20, yB3 = 80;
+        var xAt = function (i) { return xL3 + (i / (tsAll.length - 1)) * (xR3 - xL3); };
+        var yAt = function (v) { return yB3 - (v / yMax) * (yB3 - yT3); };
+
+        drawMiniHeader(sv, mode === 'ghost-area'
+          ? ('Last ⅓: ' + (pick.sig && pick.sig.share_set || '') + ' vs ' + (pick.sig && pick.sig.share_all || ''))
+          : (flabel(ds, tf) + (isMean ? ' · mean' : ' · share')), [
+          { kind: 'line-set', label: 'Set' },
+          { kind: 'line-ghost', label: 'All' }
+        ]);
+        if (mode === 'ghost-area') {
+          var cutIdx = Math.floor((tsAll.length * 2) / 3);
+          var cx = xAt(cutIdx);
+          svgEl('rect', { x: cx.toFixed(1), y: yT3 - 2, width: Math.max(4, xR3 - cx).toFixed(1), height: yB3 - yT3 + 2, class: 'nn-band' }, sv);
+          svgEl('line', { x1: cx.toFixed(1), x2: cx.toFixed(1), y1: yT3 - 2, y2: yB3, class: 'nn-ref' }, sv);
+        }
+        var ptsA = tsAll.map(function (t, i) { return xAt(i).toFixed(1) + ',' + yAt(ysA[i]).toFixed(1); });
+        var ptsS = tsAll.map(function (t, i) { return xAt(i).toFixed(1) + ',' + yAt(ysS[i]).toFixed(1); });
+        if (mode === 'ghost-area') {
+          svgEl('path', { d: 'M' + xL3 + ',' + yB3 + ' L' + ptsA.join(' L') + ' L' + xR3 + ',' + yB3 + ' Z', class: 'nn-ghost nn-ghost-area' }, sv);
+          svgEl('path', { d: 'M' + xL3 + ',' + yB3 + ' L' + ptsS.join(' L') + ' L' + xR3 + ',' + yB3 + ' Z', class: 'nn-set nn-set-area' }, sv);
+        }
+        var gPath = svgEl('path', { d: 'M' + ptsA.join(' L'), class: 'nn-ghost-line' }, sv);
+        svgEl('title', null, gPath, 'Everyone across ' + tsAll.length + ' periods');
+        var sPath = svgEl('path', { d: 'M' + ptsS.join(' L'), class: 'nn-set-line' }, sv);
+        svgEl('title', null, sPath, 'Set across ' + tsAll.length + ' periods');
+        if (tsAll.length <= 16) {
+          tsAll.forEach(function (t, i) {
+            if (bySet[t].n > 0) {
+              var dot = svgEl('circle', { cx: xAt(i).toFixed(1), cy: yAt(ysS[i]).toFixed(1), r: 2.3, class: 'nn-set' }, sv);
+              svgEl('title', null, dot, t + ': Set ' + (isMean ? fmtN(ysS[i]) : pct(ysS[i])) + ' vs All ' + (isMean ? fmtN(ysA[i]) : pct(ysA[i])));
+            }
+          });
+        }
+        svgEl('text', { x: xL3, y: H - 3, class: 'nn-m-tick' }, sv, String(tsAll[0]));
+        svgEl('text', { x: xR3, y: H - 3, 'text-anchor': 'end', class: 'nn-m-tick' }, sv, String(tsAll[tsAll.length - 1]));
+        return mode;
+      }
+    }
+
+    if (mode === 'ghost-strip' && pick.field) {
+      var mf = pick.field, sA = statsMeasure(all, mf, hasW), sS = statsMeasure(set, mf, hasW);
+      var allNums = all.map(function (r) { return r[mf]; }).filter(num);
+      var setNums = set.map(function (r) { return r[mf]; }).filter(num);
+      if (allNums.length && setNums.length) {
+        var lo = allNums[0], hi = allNums[0];
+        for (var li = 1; li < allNums.length; li++) { if (allNums[li] < lo) lo = allNums[li]; if (allNums[li] > hi) hi = allNums[li]; }
+        if (hi <= lo) { lo -= 1; hi += 1; }
+        var xL4 = 34, xR4 = 266;
+        var xM = function (v) { return xL4 + ((v - lo) / (hi - lo)) * (xR4 - xL4); };
+        drawMiniHeader(sv, clipText(flabel(ds, mf), 22) + ' · median', [
+          { kind: 'set', label: 'Set' },
+          { kind: 'ghost', label: 'All' }
+        ]);
+        var yAll = 35, ySet = 63;
+        svgEl('text', { x: xL4 - 5, y: yAll + 3, 'text-anchor': 'end', class: 'nn-m-lbl' }, sv, 'All');
+        svgEl('text', { x: xL4 - 5, y: ySet + 3, 'text-anchor': 'end', class: 'nn-m-lbl peak' }, sv, 'Set');
+        svgEl('line', { x1: xL4, x2: xR4, y1: yAll, y2: yAll, class: 'nn-track' }, sv);
+        svgEl('line', { x1: xL4, x2: xR4, y1: ySet, y2: ySet, class: 'nn-track' }, sv);
+        /* Ghost everyone IQR + sampled dots + median reference line */
+        var gaBox = svgEl('rect', { x: xM(sA.q1).toFixed(1), y: yAll - 6, width: Math.max(3, xM(sA.q3) - xM(sA.q1)).toFixed(1), height: 12, rx: 3, class: 'nn-ghost' }, sv);
+        svgEl('title', null, gaBox, 'Everyone IQR: ' + fmtN(sA.q1) + '–' + fmtN(sA.q3) + ', median ' + fmtN(sA.med));
+        var stepA = Math.max(1, Math.floor(allNums.length / 36));
+        for (var ai = 0; ai < allNums.length; ai += stepA) {
+          svgEl('circle', { cx: xM(allNums[ai]).toFixed(1), cy: (yAll + ((ai % 3) - 1) * 3).toFixed(1), r: 1.8, class: 'nn-ghost-dot' }, sv);
+        }
+        var xMedA = xM(sA.med), xMedS = xM(sS.med);
+        svgEl('line', { x1: xMedA.toFixed(1), x2: xMedA.toFixed(1), y1: yAll - 10, y2: ySet + 10, class: 'nn-ref' }, sv);
+        /* Set IQR + sampled dots + bold median tick + shift connector */
+        var gsBox = svgEl('rect', { x: xM(sS.q1).toFixed(1), y: ySet - 6, width: Math.max(3, xM(sS.q3) - xM(sS.q1)).toFixed(1), height: 12, rx: 3, class: 'nn-set nn-iqr-set' }, sv);
+        svgEl('title', null, gsBox, 'Set IQR: ' + fmtN(sS.q1) + '–' + fmtN(sS.q3) + ', median ' + fmtN(sS.med));
+        var stepS = Math.max(1, Math.floor(setNums.length / 36));
+        for (var si = 0; si < setNums.length; si += stepS) {
+          svgEl('circle', { cx: xM(setNums[si]).toFixed(1), cy: (ySet + ((si % 3) - 1) * 3).toFixed(1), r: 2, class: 'nn-set' }, sv);
+        }
+        svgEl('line', { x1: xMedS.toFixed(1), x2: xMedS.toFixed(1), y1: ySet - 10, y2: ySet + 10, class: 'nn-set-med' }, sv);
+        svgEl('line', { x1: xMedA.toFixed(1), x2: xMedS.toFixed(1), y1: (yAll + ySet) / 2, y2: (yAll + ySet) / 2, class: 'nn-shift' }, sv);
+        svgEl('text', { x: xL4, y: H - 3, class: 'nn-m-tick' }, sv, fmtN(lo));
+        svgEl('text', { x: xR4, y: H - 3, 'text-anchor': 'end', class: 'nn-m-tick' }, sv, fmtN(hi));
+        return mode;
+      }
+    }
+
+    if (mode === 'ghost-rare' && stF) {
+      var xL5 = 78, xR5 = 236;
+      drawMiniHeader(sv, flabel(ds, pick.field) + ' · coverage', [
+        { kind: 'set', label: 'Set' },
+        { kind: 'ghost', label: 'All' }
+      ]);
+      /* Coverage comparison bar (set vs all) */
+      svgEl('text', { x: xL5 - 5, y: 27, 'text-anchor': 'end', class: 'nn-m-lbl peak' }, sv, 'Filled %');
+      svgEl('rect', { x: xL5, y: 18, width: (xR5 - xL5), height: 11, rx: 2, class: 'nn-track-box' }, sv);
+      svgEl('rect', { x: xL5, y: 18, width: Math.max(2, stF.coverage_all * (xR5 - xL5)).toFixed(1), height: 11, rx: 2, class: 'nn-ghost' }, sv);
+      var covBar = svgEl('rect', { x: xL5, y: 20, width: Math.max(2, stF.coverage_in_set * (xR5 - xL5)).toFixed(1), height: 7, rx: 1.5, class: 'nn-set' }, sv);
+      svgEl('title', null, covBar, 'Filled in ' + pct(stF.coverage_in_set) + ' of set vs ' + pct(stF.coverage_all) + ' of everyone');
+      svgEl('text', { x: W - 6, y: 27, 'text-anchor': 'end', class: 'nn-m-val peak' }, sv, pct(stF.coverage_in_set) + '/' + pct(stF.coverage_all));
+      /* Top 3 values inside the rare field */
+      var topVals = Object.keys(stF.vals_set).map(function (v) {
+        return { v: v, sS: stF.vals_set[v] / setN, sA: (stF.vals_all[v] || 0) / allN };
+      }).sort(function (a, b) { return b.sS - a.sS; }).slice(0, 3);
+      var mxR = Math.max(0.1, Math.max.apply(null, topVals.map(function (d) { return Math.max(d.sS, d.sA); }).concat([0.1])) * 1.12);
+      topVals.forEach(function (d, i) {
+        var y = 37 + i * 18;
+        svgEl('text', { x: xL5 - 5, y: y + 10, 'text-anchor': 'end', class: 'nn-m-lbl' }, sv, clipText(d.v, 12));
+        svgEl('rect', { x: xL5, y: y + 1.5, width: Math.max(1.5, (d.sA / mxR) * (xR5 - xL5)).toFixed(1), height: 10, rx: 2, class: 'nn-ghost' }, sv);
+        var b = svgEl('rect', { x: xL5, y: y + 3, width: Math.max(2, (d.sS / mxR) * (xR5 - xL5)).toFixed(1), height: 7, rx: 1.5, class: 'nn-set' }, sv);
+        svgEl('title', null, b, d.v + ': ' + pct(d.sS) + ' of set vs ' + pct(d.sA) + ' of everyone');
+        svgEl('text', { x: W - 6, y: y + 10, 'text-anchor': 'end', class: 'nn-m-val' }, sv, pct(d.sS));
+      });
+      return mode;
+    }
+
+    if ((mode === 'ghost-geo' || mode === 'ghost-hierarchy') && stF) {
+      var topG = Object.keys(stF.vals_set).map(function (v) {
+        return { v: v, sS: stF.vals_set[v] / setN, sA: (stF.vals_all[v] || 0) / allN };
+      }).sort(function (a, b) { return b.sS - a.sS; }).slice(0, 4);
+      var mxG = Math.max(0.1, Math.max.apply(null, topG.map(function (d) { return Math.max(d.sS, d.sA); }).concat([0.1])) * 1.12);
+      var xL6 = 80, xR6 = 236, yT6 = 19, rowH6 = 18;
+      drawMiniHeader(sv, flabel(ds, pick.field) + (mode === 'ghost-geo' ? ' · share' : ' · levels'), [
+        { kind: 'set', label: 'Set' },
+        { kind: 'ghost', label: 'All' }
+      ]);
+      topG.forEach(function (d, i) {
+        var y = yT6 + i * rowH6;
+        svgEl('text', { x: xL6 - 5, y: y + 10.5, 'text-anchor': 'end', class: 'nn-m-lbl' + (i === 0 ? ' peak' : '') }, sv, clipText(d.v, 12));
+        svgEl('rect', { x: xL6, y: y + 2, width: Math.max(2, (d.sA / mxG) * (xR6 - xL6)).toFixed(1), height: 10, rx: 2, class: 'nn-ghost' }, sv);
+        var b = svgEl('rect', { x: xL6, y: y + 3.5, width: Math.max(2, (d.sS / mxG) * (xR6 - xL6)).toFixed(1), height: 7, rx: 1.5, class: 'nn-set' }, sv);
+        svgEl('title', null, b, d.v + ': ' + pct(d.sS) + ' of set vs ' + pct(d.sA) + ' of everyone');
+        svgEl('text', { x: W - 6, y: y + 10.5, 'text-anchor': 'end', class: 'nn-m-val' }, sv, pct(d.sS) + '/' + pct(d.sA));
+      });
+      return mode;
+    }
+
+    if (mode === 'lift-heat' && pick.field && pick.field2) {
+      var fa = pick.field, fb = pick.field2, stA = prof.fields[fa], stB = prof.fields[fb];
+      if (stA && stB) {
+        var sigA = String((pick.sig && pick.sig.a) || ''), sigB = String((pick.sig && pick.sig.b) || '');
+        function topKeys(map, must) {
+          var ks = Object.keys(map).sort(function (x, y) { return map[y] - map[x]; });
+          var res = must ? [must] : [];
+          ks.forEach(function (k) { if (res.indexOf(k) < 0) res.push(k); });
+          return res;
+        }
+        var cols = topKeys(stA.vals_all, sigA).slice(0, 4);
+        var rowsK = topKeys(stB.vals_all, sigB).slice(0, 3);
+        var cs = {}, ca = {};
+        set.forEach(function (r) { if (isFilled(r[fa]) && isFilled(r[fb])) { var k = r[fa] + '\u0001' + r[fb]; cs[k] = (cs[k] || 0) + weightOf(r, hasW); } });
+        all.forEach(function (r) { if (isFilled(r[fa]) && isFilled(r[fb])) { var k = r[fa] + '\u0001' + r[fb]; ca[k] = (ca[k] || 0) + weightOf(r, hasW); } });
+        var maxHL = 2;
+        rowsK.forEach(function (b) {
+          cols.forEach(function (a) {
+            var k = a + '\u0001' + b, wA = ca[k] || 0, wS = cs[k] || 0;
+            if (wA > 0 && wS > 0) { var l = (wS / setN) / (wA / allN); if (l > maxHL) maxHL = l; }
+          });
+        });
+        drawMiniHeader(sv, flabel(ds, fa) + ' × ' + flabel(ds, fb), [
+          { kind: 'set', label: 'Lift' },
+          { kind: 'ghost', label: '0×' }
+        ]);
+        var xL7 = 68, yT7 = 18, cw = (W - xL7 - 8) / cols.length, ch = 19;
+        rowsK.forEach(function (b, ri) {
+          var y = yT7 + ri * ch;
+          svgEl('text', { x: xL7 - 4, y: y + 12, 'text-anchor': 'end', class: 'nn-m-lbl' + (b === sigB ? ' peak' : '') }, sv, clipText(b, 10));
+          cols.forEach(function (a, ci) {
+            var x = xL7 + ci * cw, k = a + '\u0001' + b, wS = cs[k] || 0, wA = ca[k] || 0;
+            var lift = wA > 0 ? (wS / setN) / (wA / allN) : 0;
+            var isPeak = a === sigA && b === sigB;
+            var cell;
+            if (wS === 0) {
+              cell = svgEl('rect', { x: (x + 1.5).toFixed(1), y: (y + 1.5).toFixed(1), width: Math.max(4, cw - 3).toFixed(1), height: ch - 3, rx: 3, class: 'nn-ghost nn-heat-zero' }, sv);
+            } else {
+              var op = lift <= 1 ? 0.16 : Math.min(0.95, 0.25 + 0.7 * ((lift - 1) / Math.max(1, maxHL - 1)));
+              cell = svgEl('rect', {
+                x: (x + 1.5).toFixed(1), y: (y + 1.5).toFixed(1), width: Math.max(4, cw - 3).toFixed(1), height: ch - 3, rx: 3,
+                class: 'nn-set nn-heat-cell' + (isPeak ? ' peak' : ''), 'fill-opacity': op.toFixed(2)
+              }, sv);
+            }
+            svgEl('title', null, cell, a + ' × ' + b + ': ' + pct(wS / setN) + ' set vs ' + pct(wA / allN) + ' all (' + lift.toFixed(2) + '×)');
+            if (isPeak || lift >= 1.5) {
+              svgEl('text', { x: (x + cw / 2).toFixed(1), y: (y + 12).toFixed(1), 'text-anchor': 'middle', class: 'nn-m-cell' + (lift > maxHL * 0.55 ? ' inv' : '') }, sv,
+                lift.toFixed(1) + '×');
+            }
+          });
+        });
+        cols.forEach(function (a, ci) {
+          svgEl('text', { x: (xL7 + ci * cw + cw / 2).toFixed(1), y: H - 3, 'text-anchor': 'middle', class: 'nn-m-tick' }, sv, clipText(a, 8));
+        });
+        return mode;
+      }
+    }
+
+    /* Fallback to suite mini render on exact set membership */
+    var savedFallback = S.D[ds];
+    S.D[ds] = set;
+    try { S.render(sv, ds, pick.viz, pick.enc, { mini: true, W: W, H: H, look: st.look, filters: [] }); }
+    catch (e) { /* keep card usable */ }
+    finally { S.D[ds] = savedFallback; }
+    return 'set-table';
+  }
+
   function renderMiniCard(pick, idx, parent, fanDeg) {
     var card = h('button', 'nn-card' + (ui.activePick === idx ? ' picked' : ''), null, parent);
     card.type = 'button'; card.dataset.rule = pick.rule; card.dataset.viz = pick.viz;
@@ -633,15 +1054,8 @@
     var sv = document.createElementNS(NS, 'svg');
     sv.setAttribute('class', 'nn-mini');
     card.appendChild(sv);
-    var flt = ui.flag && ui.flag.filter && ui.flag.filter.length === 2 ? [ui.flag.filter] : [];
-    var savedD = null;
-    if (ui.flag && ui.flag.filter && ui.flag.filter.length !== 2 && window.SUITE_FILTERS) {
-      savedD = S.D[st.ds];
-      S.D[st.ds] = SUITE_FILTERS.apply(savedD, [ui.flag.filter]);
-    }
-    try { S.render(sv, st.ds, pick.viz, pick.enc, { mini: true, W: 280, H: 90, look: st.look, filters: flt }); }
-    catch (e) { /* keep card usable even if mini chart throws */ }
-    finally { if (savedD) S.D[st.ds] = savedD; }
+    var cmpMode = renderComparisonMini(sv, st.ds, pick, ui.flag, ui.prof);
+    card.dataset.compare = cmpMode;
     h('p', 'nn-why', pick.why, card);
     card.onclick = function () { openPick(pick, idx); };
     return card;
@@ -656,11 +1070,14 @@
     var mks = [].slice.call(document.querySelectorAll('#view .mk'));
     if (!objs.length || !mks.length) { pins.hidden = true; return; }
     /* every objective is a fact about the narrowed set, so its pin lands on the set's own marks, never on others */
-    var fl = ui.flag && ui.flag.filter, inSet = mks.filter(function (m) {
-      var f = m.__info && m.__info.filt;
-      if (!fl || !f) return false;
-      if (fl.length === 2) return f[0] === fl[0] && String(f[1]) === String(fl[1]);   /* one value: [field, value] */
-      return fl[0] === 'in' && f[0] === fl[1] && fl[2].map(String).indexOf(String(f[1])) >= 0;
+    var all = S.D[st.ds] || [], base = (A.last && A.last().rows) || all;
+    var keySet = {};
+    rowsForFlag(st.ds, ui.flag).forEach(function (r) { var idx = all.indexOf(r); if (idx >= 0) keySet[idx] = 1; });
+    var inSet = mks.filter(function (m) {
+      var info = m.__info;
+      if (!info) return false;
+      var rs = info.rows && info.rows.length ? info.rows : (info.filt ? base.filter(function (r) { return r[info.filt[0]] === info.filt[1]; }) : []);
+      return rs.some(function (r) { return !!keySet[all.indexOf(r)]; });
     });
     if (!inSet.length) inSet = mks.filter(function (m) { return m.classList.contains('sel') || m.classList.contains('kept'); });
     if (!inSet.length) { pins.hidden = true; return; }
@@ -916,6 +1333,9 @@
     setTake: setTake,
     state: function () { return ui; },
     filterGroups: filterGroups,
-    afterPaint: afterPaint
+    afterPaint: afterPaint,
+    membershipFilter: membershipFilter,
+    rowsForFlag: rowsForFlag,
+    compareModeFor: compareModeFor
   };
 })();

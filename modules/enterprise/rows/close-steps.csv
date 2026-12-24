@@ -1,0 +1,6 @@
+task_kind,step,order,does,can_do,done_by,tool,check,known_bad
+close,receive,1,Verify the drop,tool,tool,close:receive,SHA256 and lengths agree,altered file
+close,roster,2,Read 834,tool,tool,close:roster,one active row per member,duplicate enrollment
+close,reconcile,3,Match 820 to 834,tool,tool,close:reconcile,account for both sides,unknown payee
+close,refresh,4,Refresh matched capitation PMPM,any,tool,close:refresh,semantic total agrees with matched cents,duplicate payment
+close,sign,5,Review holds and sign this exact run,person,person,,digest matches review,stale decision

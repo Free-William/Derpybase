@@ -62,6 +62,10 @@ holders, `quickfilters.csv`, `tablecalcs.csv`, `formats.csv`, `colorschemes.csv`
   `rows/own_units.csv`; every field gets a label, `about` "from your file" and synthetic 0; the set is registered like any dataset, so every fitting view,
   chip graph, menu and the semantic layer work. It is kept in `localStorage suite.own` up to `rules.csv own_store_max` characters (`own_rows_max` rows
   are read). Nothing leaves the browser.
+- **Studio extracts (`.dsx`)** open the same way. The browser checks every part against `extract.json`'s SHA-256 before showing
+  anything, then registers each dataset in `semantic/rows/datasets.csv` using the extract's own kinds, labels, units, meanings and source columns
+  from `semantic/rows/fields.csv` instead of guessing. The format is in
+  [Gearwell's reality checks](../../../data/examples/gearwell/pipeline/reality/README.md#the-studio-extract-dsx).
 - **Speed**: thumbnails and any view with more marks than `rules.csv animate_max_marks` draw still (class `still`), so the Views tab on the
   7,000-species tree no longer runs thousands of animations.
 - **Dashboards** (`dashplus.js`, `pptx.js`): Present (one sheet at a time), Maximize and Back, move a sheet (drag its grip, or an arrow key on it),

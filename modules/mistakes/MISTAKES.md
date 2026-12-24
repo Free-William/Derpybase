@@ -4,7 +4,7 @@
 
 *A Brain Carnival ride: every kind of mistake we have made, planted, fenced or been dared into.*
 
-305 sightings from 9 sources, filed under 50 kinds in 9 booths; 379 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 149, openai 112, google 54, human 24, tool 4.
+314 sightings from 9 sources, filed under 50 kinds in 9 booths; 392 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 158, openai 112, google 54, human 24, tool 4.
 
 Open the ride: [index.html](index.html) (two looks: the Midway and the Ledger). Dare the team: see [README.md](README.md#dare-the-team).
 
@@ -60,14 +60,14 @@ A gap filled in quietly: a missing value read as no, a period read as finished, 
 
 | Kind | Seen | Made | Planted | Fenced | Suspected | Families | Where caught |
 |---|--:|--:|--:|--:|--:|---|---|
-| K20 Missing read as no | 2 | 1 | 1 | 0 | 0 | anthropic:2 | breaks, busters |
-| K21 Odd values let through | 8 | 4 | 4 | 0 | 0 | anthropic:6, google:2, openai:2 | breaks, busters, forks |
+| K20 Missing read as no | 4 | 1 | 3 | 0 | 0 | anthropic:4 | breaks, busters |
+| K21 Odd values let through | 9 | 4 | 5 | 0 | 0 | anthropic:7, google:2, openai:2 | breaks, busters, forks |
 | K22 A hold leaked out | 1 | 1 | 0 | 0 | 0 | anthropic:1 | breaks |
 | K23 Read as finished too soon | 12 | 0 | 12 | 0 | 0 | anthropic:10, openai:2 | blind, busters |
-| K24 A format changed under us | 6 | 0 | 6 | 0 | 0 | anthropic:6 | busters |
-| K25 Assumed nothing changed between check and act | 1 | 1 | 0 | 0 | 0 | anthropic:1 | forks |
+| K24 A format changed under us | 7 | 0 | 7 | 0 | 0 | anthropic:7 | busters |
+| K25 Assumed nothing changed between check and act | 2 | 1 | 1 | 0 | 0 | anthropic:2 | busters, forks |
 | K26 Announced before it arrived *(empty booth: dare us)* | 0 | 0 | 0 | 0 | 0 |  |  |
-| K27 Guessed which rule wins | 6 | 4 | 2 | 0 | 0 | anthropic:5, google:1, openai:2 | busters, deadends, forks, gaps |
+| K27 Guessed which rule wins | 7 | 4 | 3 | 0 | 0 | anthropic:6, google:1, openai:2 | busters, deadends, forks, gaps |
 | K29 Wrong scale or precision | 1 | 0 | 1 | 0 | 0 | anthropic:1 | busters |
 
 - **K20 Missing read as no.** A missing value is quietly read as no, zero or empty. *Example:* Python's lace() scored a missing acute flag as not acute. *Caught by:* Holding a missing value and counting the holds. *Instead:* Held, not guessed: a missing value is held with its reason.
@@ -87,7 +87,7 @@ The work may be fine and the check is not: a harness that measures the wrong thi
 | Kind | Seen | Made | Planted | Fenced | Suspected | Families | Where caught |
 |---|--:|--:|--:|--:|--:|---|---|
 | K30 Our harness was wrong | 5 | 5 | 0 | 0 | 0 | anthropic:2, google:2, openai:2 | breaks, deadends |
-| K32 The check couldn't see the break | 5 | 5 | 0 | 0 | 0 | anthropic:3, google:1, openai:2 | breaks, deadends |
+| K32 The check couldn't see the break | 8 | 5 | 3 | 0 | 0 | anthropic:6, google:1, openai:2 | breaks, busters, deadends |
 | K33 A judge too kind | 1 | 1 | 0 | 0 | 0 | google:1 | found |
 | K34 The test had seen the answers | 1 | 1 | 0 | 0 | 0 | openai:1 | found |
 | K35 A race in the test | 2 | 2 | 0 | 0 | 0 | anthropic:1, openai:1 | deadends |
@@ -184,10 +184,6 @@ The setting stopped it: a missing install, a tool's own rule nobody knew, a limi
 
 Source rows nobody has filed yet (check MK3). Tag each in rows/tags.csv or set it aside in rows/skips.csv.
 
-- busters B46
-- busters B47
-- busters B48
-- busters B49
 - blind D22
 - blind A01
 - blind A02
@@ -249,10 +245,10 @@ Booths no model family has fallen into yet, or only one has. Trip the team into 
 - K08 Order of work assumed (The Telephone Tent): only google:2
 - K09 Gave up and said nothing (The Telephone Tent): only anthropic:1
 - K12 Totals hide a move (Double Ring Toss): only openai:4
-- K20 Missing read as no (The Fortune Teller): only anthropic:2
+- K20 Missing read as no (The Fortune Teller): only anthropic:4
 - K22 A hold leaked out (The Fortune Teller): only anthropic:1
-- K24 A format changed under us (The Fortune Teller): only anthropic:6
-- K25 Assumed nothing changed between check and act (The Fortune Teller): only anthropic:1
+- K24 A format changed under us (The Fortune Teller): only anthropic:7
+- K25 Assumed nothing changed between check and act (The Fortune Teller): only anthropic:2
 - K26 Announced before it arrived (The Fortune Teller): nobody yet
 - K29 Wrong scale or precision (The Fortune Teller): only anthropic:1
 - K33 A judge too kind (The Rigged Scale): only google:1

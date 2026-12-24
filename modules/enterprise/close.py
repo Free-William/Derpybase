@@ -128,6 +128,13 @@ def refresh(s):
         s["dashboard"] = dict(month=s["month"], months=0, capitation=None, pmpm=None)
         return
     c = k.connect()
+    try:
+        _refresh(s, c)
+    finally:
+        c.close()   # the in-memory store goes when the step ends
+
+
+def _refresh(s, c):
     sl.install(c, AT)
     terms, model, facts = [], [], []
     for m in config("measures"):
@@ -261,6 +268,17 @@ def tracker(tickets, principal, out, dashboard=None, holds=()):
 TOOLS = {"close:" + f.__name__: f for f in (receive, roster, reconcile, refresh)}
 
 
+def _canon(value):
+    """Same facts, same digest: lists are sorted by their own JSON, so iteration order can't change what a person signs.
+    The file sha256s and row numbers stay in, so a reordered file is still a different delivery."""
+    if isinstance(value, dict):
+        return {k: _canon(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, set)):
+        items = [_canon(v) for v in value]
+        return sorted(items, key=lambda v: json.dumps(v, sort_keys=True, default=str))
+    return value
+
+
 def run(root, month, decisions=None, steps=None):
     """Replay from the drop. A person acknowledges the exact inputs to their step."""
     s = dict(root=Path(root), month=month, tickets=[], holds=[], matched=[])
@@ -281,7 +299,9 @@ def run(root, month, decisions=None, steps=None):
         if actor not in ("person", "tool") or r["can_do"] not in ("any", actor):
             raise ValueError(step + ": assignment refused")
         if actor == "person":
-            payload = json.dumps([step, s], sort_keys=True, default=str).encode()
+            # what the person signs: the delivered facts, never where this box keeps them
+            facts = {key: v for key, v in s.items() if key not in ("root", "waiting")}
+            payload = json.dumps([step, _canon(facts)], sort_keys=True, default=str).encode()
             token = hashlib.sha256(payload).hexdigest()
             if (decisions or {}).get(step) != token:
                 s["waiting"] = dict(step=step, check=r["check"], digest=token)

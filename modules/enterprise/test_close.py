@@ -62,6 +62,20 @@ class Close(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "sign: assignment"):
             replay({"refresh": replay()["waiting"]["digest"]})
 
+    def test_digest_is_the_same_on_any_box(self):
+        # Box run E4 found the review digest moved between runs: it held the drop's folder path.
+        rows = close.config("close-steps")
+        rows[3]["done_by"] = "person"
+        first = close.run(self.root, self.month, None, rows)["waiting"]["digest"]
+        with TemporaryDirectory() as other:
+            moved = Path(other) / "elsewhere"
+            import shutil
+            shutil.copytree(self.root, moved)
+            self.assertEqual(close.run(moved, self.month, None, rows)["waiting"]["digest"], first)
+        self.cap[1:] = reversed(self.cap[1:])   # a reordered file is a different delivery, so it signs differently
+        self.drop()
+        self.assertNotEqual(close.run(self.root, self.month, None, rows)["waiting"]["digest"], first)
+
     def test_one_handoff_row_moves_refresh_to_a_person(self):
         from unittest import mock
         real = close.config

@@ -359,6 +359,31 @@ def t17_polyglot_contracts_and_staleness():
           d["withheld"] > 0 and all("birth_date" not in v["related"]["member"]["attrs"] for v in d["doc"]["versions"]))
 
 
+def t18_stitched_filter_aliases():
+    conn, _ = fresh()
+
+    def ask(pairs):
+        return sl.plan(conn, dict(measures=["pmpm"], dimensions=["month"], filters=dict(pairs)), record=False)
+
+    for key, alias, value, other in [
+            ("month", "Month", "2024-01", "2025-01"),
+            ("month", "Month", "2025-01", "2025-01"),
+            ("month", "Month", {"op": "bad", "value": "2024-01"}, "2025-01"),
+            ("plan_code", sl.field(conn, "plan_code")["label"], "A", "B")]:
+        pair = [(key, value), (alias, other)]
+        answers = [ask(pair), ask(pair[::-1])]
+        check("stitched aliases held in either order %r" % pair,
+              all(r["status"] == "held: duplicate filter" and "rows" not in r
+                  and r["steps"][1]["joint"] == "S1 conform" for r in answers))
+        detail = answers[0]["steps"][1]["detail"]
+        check("same explanation names both filters %r" % pair,
+              detail == answers[1]["steps"][1]["detail"] and key in detail and alias in detail)
+    single = ask([("month", "2025-01")])
+    check("single month still groups and filters both parts",
+          single["rows"] == ask([("Month", "2025-01")])["rows"]
+          and len(single["rows"]) == 1 and single["rows"][0]["pmpm"] == 790.9)
+
+
 def t18_stitched_ratio():
     conn, _ = fresh()
     r = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month", "plan_code"]})
@@ -689,6 +714,8 @@ def t30_m3_filters():
     ], "2099-02-01T00:00:00Z", origin="observed")
     check("missing date remains selectable", sl.plan(conn, dict(Q, filters={"service_month": "(not recorded)"},
           force_surface="surface:tall"))["rows"] == [{"service_month": "(not recorded)", "claim_form": "PROF", "paid_amount": 777.0}])
+    check("missing date has no position above a month", ask("service_month", ">", months[1])["rows"] ==
+          [x for x in ref if x["service_month"] > months[1]])
     check("missing date excluded from groups", ask("service_month", "<", months[1])["rows"] ==
           [x for x in ref if x["service_month"] < months[1]])
     check("missing date excluded from total", ask("service_month", "<=", months[1], dimensions=[])["rows"] == before)
@@ -1045,6 +1072,60 @@ def t34_m8_semi_additive():
     check("export_model lists semi_additive_rules", sl.export_model(conn, at)["operators"]["semi_additive_rules"] == ["last", "first", "avg"])
 
 
+def t78_nested_offset():
+    conn, _ = fresh()
+    q = dict(Q, filters={"service_month": "2024-03"},
+             nested={"grain": ["bill_kind"], "aggregation": "avg"},
+             offset={"field": "service_month", "lag_months": 1})
+    r = sl.plan(conn, q)
+    check("nested period comparison is never silently dropped",
+          r["status"].startswith("refused: nested with period offset")
+          and r["steps"][0]["joint"] == "Q2 admit" and "rows" not in r)
+
+
+def t78_rollup_states():
+    conn, _ = fresh()
+    facts = []
+    for i, form in enumerate([None, "INVALID", "PROF"]):
+        attrs = dict(hw_claim_id="STATE%d" % i, service_from="2040-02-01", paid_delta=str(10 * (i + 1)))
+        if form is not None:
+            attrs["claim_form"] = form
+        facts.extend(("hwclm:STATE%d#1" % i, k, v) for k, v in attrs.items())
+    sl.admit_rows(conn, "states", facts, "2099-01-01T00:00:00Z", origin="observed")
+    sl.build_surfaces(conn, "hwclm", ["member", "provider", "practice"],
+                      ("by_state", "paid_amount", Q["dimensions"]), "2099-01-02T00:00:00Z")
+    q = dict(Q, filters={"service_month": "2040-02"})
+    cases = [q] + [dict(q, filters=dict(q["filters"], claim_form=v)) for v in ("(held)", "(not recorded)")]
+    check("rollup preserves dimension states and order", not sl.witness(
+        conn, "surface:by_state", cases, "2099-01-03T00:00:00Z"))
+    for case, amount in zip(cases[1:], [20, 10]):
+        result = sl.plan(conn, dict(case, force_surface="surface:by_state"))
+        check("rollup selects " + case["filters"]["claim_form"],
+              [r["paid_amount"] for r in result.get("rows", [])] == [amount])
+
+
+def t78_dimension_states():
+    conn, _ = fresh()
+    facts = []
+    for i, plan in enumerate([None, "(not recorded)", "(held)", r"\(held)", "BLUE"]):
+        member = "member:LABEL%d" % i
+        facts.append((member, "sex", "F"))
+        if plan is not None:
+            facts.append((member, "plan_code", plan))
+        attrs = dict(member_key=member, hw_claim_id="LABEL%d" % i, service_from="2040-02-01",
+                     paid_delta=str(10 * (i + 1)), claim_form="PROF")
+        facts.extend(("hwclm:LABEL%d#1" % i, k, v) for k, v in attrs.items())
+    sl.admit_rows(conn, "labels", facts, "2099-01-01T00:00:00Z", origin="observed")
+    q = dict(measures=["paid_amount"], dimensions=["plan_code"], force_surface="surface:tall",
+             filters={"service_year": "2040"})
+    expected = {"(not recorded)": 10, r"\(not recorded)": 20, r"\(held)": 30, r"\\(held)": 40, "BLUE": 50}
+    rows = sl.plan(conn, q)["rows"]
+    check("state and recorded labels group separately", {r["plan_code"]: r["paid_amount"] for r in rows} == expected)
+    for label, amount in list(expected.items()) + [("(held)", None)]:
+        got = sl.plan(conn, dict(q, filters=dict(q["filters"], plan_code=label)))["rows"]
+        check("select back " + label, got == ([] if amount is None else [{"plan_code": label, "paid_amount": amount}]))
+
+
 def t32_m9_nested():
     conn, _ = fresh()
     q = dict(Q, nested={"grain": ["bill_kind"], "aggregation": "avg"})
@@ -1188,6 +1269,133 @@ def t35_m10_locality():
     check("decimal locality avg reading text source_attr refused at Q2 (no InvalidOperation)",
           r_mis["status"] == "refused: locality numeric type" and
           any(s["joint"] == "Q2 locality" and s["result"] == "refused" and "claim_form" in s["detail"] for s in r_mis["steps"]))
+
+
+def t36_duplicate_measure_and_dimension_aliases():
+    """C78: duplicate resolved measure/dimension aliases must be held at Q1/S1 (never double-divide sums or emit
+    duplicate columns), while preserving audience/ambiguity precedence and empty-measure refusal."""
+    conn, _ = fresh()
+    paid_lbl = sl.field(conn, "paid_amount")["label"]
+    cnt_lbl = sl.field(conn, "claim_count")["label"]
+    yr_lbl = sl.field(conn, "service_year")["label"]
+    plan_lbl = sl.field(conn, "plan_code")["label"]
+
+    # 1. Duplicate measures in plan(): key+label, reverse, exact repeat, 3-way permutations, window, rollup grain
+    base_yr = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_year"]}, record=False)
+    for pair in (["paid_amount", paid_lbl], [paid_lbl, "paid_amount"], ["paid_amount", "paid_amount"],
+                 ["paid_amount", paid_lbl, paid_lbl.upper()], [paid_lbl.upper(), "paid_amount", paid_lbl],
+                 ["claim_count", cnt_lbl], [cnt_lbl, "claim_count"]):
+        r = sl.plan(conn, {"measures": pair, "dimensions": ["service_year"]}, record=False)
+        check("duplicate measure held %r" % (pair,),
+              r["status"] == "held: duplicate measure" and "rows" not in r and r["steps"][0]["joint"] == "Q1 resolve")
+    r_a = sl.plan(conn, {"measures": ["paid_amount", paid_lbl], "dimensions": ["service_year"]}, record=False)
+    r_b = sl.plan(conn, {"measures": [paid_lbl, "paid_amount"], "dimensions": ["service_year"]}, record=False)
+    check("duplicate measure detail is order-independent and names both aliases",
+          r_a["steps"][0]["detail"] == r_b["steps"][0]["detail"]
+          and "paid_amount" in r_a["steps"][0]["detail"] and paid_lbl in r_a["steps"][0]["detail"])
+    r_3a = sl.plan(conn, {"measures": ["paid_amount", paid_lbl, paid_lbl.upper()], "dimensions": ["service_year"]}, record=False)
+    r_3b = sl.plan(conn, {"measures": [paid_lbl.upper(), "paid_amount", paid_lbl], "dimensions": ["service_year"]}, record=False)
+    check("3-alias duplicate measure detail is permutation-independent",
+          r_3a["steps"][0]["detail"] == r_3b["steps"][0]["detail"] and paid_lbl.upper() in r_3a["steps"][0]["detail"])
+    r_win = sl.plan(conn, {"measures": ["paid_amount", paid_lbl], "dimensions": ["service_month"],
+                           "window": {"order": "service_month", "frame": "running"}}, record=False)
+    check("duplicate measure held in window", r_win["status"] == "held: duplicate measure" and "rows" not in r_win)
+    r_roll = sl.plan(conn, {"measures": ["paid_amount", paid_lbl], "dimensions": ["service_month", "claim_form"],
+                            "force_surface": "surface:paid_by_service_month_form"}, record=False)
+    check("duplicate measure held even with force_surface", r_roll["status"] == "held: duplicate measure")
+    check("single measure by label matches canonical key",
+          sl.plan(conn, {"measures": [paid_lbl], "dimensions": ["service_year"]}, record=False)["rows"] == base_yr["rows"])
+    check("two distinct measures by label match canonical keys",
+          sl.plan(conn, {"measures": [paid_lbl, cnt_lbl], "dimensions": ["service_year"]}, record=False)["rows"]
+          == sl.plan(conn, {"measures": ["paid_amount", "claim_count"], "dimensions": ["service_year"]}, record=False)["rows"])
+
+    # 2. Duplicate dimensions in plan(): key+label, reverse, exact repeat, flow self-loop, offset, nested alias overlap
+    for pair in (["service_year", yr_lbl], [yr_lbl, "service_year"], ["service_year", "service_year"],
+                 ["service_year", yr_lbl, yr_lbl.upper()]):
+        r = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": pair}, record=False)
+        check("duplicate dimension held %r" % (pair,),
+              r["status"] == "held: duplicate dimension" and "rows" not in r and r["steps"][0]["joint"] == "Q1 resolve")
+    d_a = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_year", yr_lbl]}, record=False)
+    d_b = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": [yr_lbl, "service_year"]}, record=False)
+    check("duplicate dimension detail is order-independent and names both aliases",
+          d_a["steps"][0]["detail"] == d_b["steps"][0]["detail"]
+          and "service_year" in d_a["steps"][0]["detail"] and yr_lbl in d_a["steps"][0]["detail"])
+    check("duplicate dimension held in flow (blocks self-loop)",
+          sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["plan_code", plan_lbl], "shape": "flow"},
+                  record=False)["status"] == "held: duplicate dimension")
+    check("duplicate dimension held in offset",
+          sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form", sl.field(conn, "claim_form")["label"]],
+                         "filters": {"service_month": "2024-03"}, "offset": {"field": "service_month", "lag_months": 1}},
+                  record=False)["status"] == "held: duplicate dimension")
+    check("single dimension by label matches canonical key",
+          sl.plan(conn, {"measures": ["paid_amount"], "dimensions": [yr_lbl]}, record=False)["rows"] == base_yr["rows"])
+    check("grouping and filtering on the same field via alias still works",
+          sl.plan(conn, {"measures": ["paid_amount"], "dimensions": [yr_lbl], "filters": {"service_year": "2024"}},
+                  record=False)["rows"] == [{"service_year": "2024", "paid_amount": 198415.77}])
+    check("nested alias overlap still refused as invalid inner grain",
+          sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"],
+                         "nested": {"grain": [sl.field(conn, "claim_form")["label"]], "aggregation": "avg"}},
+                  record=False)["status"] == "refused: invalid inner grain")
+
+    # 3. Precedence (audience & ambiguity before duplicate holds), receipt recording, immutability, synthetic_preview
+    for dims in (["service_year", yr_lbl, "birth_year"], ["birth_year", "service_year", yr_lbl]):
+        check("audience refusal precedes duplicate dimension hold %r" % (dims,),
+              sl.plan(conn, {"measures": ["paid_amount"], "dimensions": dims, "audience": "internal"},
+                      record=False)["status"] == "refused: audience")
+    check("audience refusal precedes duplicate measure hold",
+          sl.plan(conn, {"measures": ["paid_amount", paid_lbl], "dimensions": ["birth_year"], "audience": "internal"},
+                  record=False)["status"] == "refused: audience")
+    check("ambiguous role-play precedes duplicate measure hold",
+          sl.plan(conn, {"measures": ["paid_amount", paid_lbl], "dimensions": ["month"]},
+                  record=False)["status"] == "held: ambiguous name")
+    caller_req = {"measures": ["paid_amount", paid_lbl], "dimensions": ["service_year"]}
+    rec = sl.plan(conn, caller_req, record=True)
+    check("duplicate measure hold writes receipt and keeps caller request unchanged",
+          rec["status"] == "held: duplicate measure" and bool(k.receipts(conn, rec["receipt"]))
+          and caller_req == {"measures": ["paid_amount", paid_lbl], "dimensions": ["service_year"]})
+    sp_m = sl.synthetic_preview(conn, {"measures": ["paid_amount", paid_lbl], "dimensions": ["service_year"]})
+    sp_d = sl.synthetic_preview(conn, {"measures": ["paid_amount"], "dimensions": ["service_year", yr_lbl]})
+    check("synthetic_preview rejects duplicate measure and dimension aliases",
+          sp_m["status"].startswith("synthetic preview refused:") and sp_m["rows"] == []
+          and sp_d["status"].startswith("synthetic preview refused:") and sp_d["rows"] == [])
+
+    # 4. Duplicate dimensions in stitch(): role-play, key+label, exact repeat, part-2-only collision, audience precedence
+    for pair in (["month", "Month"], ["Month", "month"], ["month", "month"],
+                 ["plan_code", plan_lbl], [plan_lbl, "plan_code"],
+                 ["coverage_month", "month"], ["month", "coverage_month"]):
+        r = sl.plan(conn, {"measures": ["pmpm"], "dimensions": pair}, record=False)
+        check("stitched duplicate dimension held %r" % (pair,),
+              r["status"] == "held: duplicate dimension" and "rows" not in r and r["steps"][1]["joint"] == "S1 conform")
+    s_a = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month", "Month"]}, record=False)
+    s_b = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["Month", "month"]}, record=False)
+    check("stitched duplicate dimension detail is order-independent",
+          s_a["steps"][1]["detail"] == s_b["steps"][1]["detail"]
+          and "month" in s_a["steps"][1]["detail"] and "Month" in s_a["steps"][1]["detail"])
+    s_p2a = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["coverage_month", "month"]}, record=False)
+    s_p2b = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month", "coverage_month"]}, record=False)
+    check("stitched part-2-only collision cites member_months identically in either order",
+          s_p2a["steps"][1]["detail"] == s_p2b["steps"][1]["detail"]
+          and "member_months" in s_p2a["steps"][1]["detail"])
+    for dims in (["month", "Month", "birth_year"], ["birth_year", "month", "Month"]):
+        check("stitched restricted dimension refused before duplicate hold %r" % (dims,),
+              sl.plan(conn, {"measures": ["pmpm"], "dimensions": dims, "audience": "internal"},
+                      record=False)["status"] == "refused: dimension doesn't conform")
+    st_single = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month"], "filters": {"Month": "2025-01"}}, record=False)
+    check("stitched single dimension + alias filter on same role still works",
+          st_single["status"] == "answered" and len(st_single["rows"]) == 1 and st_single["rows"][0]["pmpm"] == 790.9)
+
+    # 5. Empty or missing measures cleanly refused instead of raising IndexError/KeyError
+    check("empty measures refused cleanly",
+          sl.plan(conn, {"measures": [], "dimensions": ["service_year"]}, record=False)["status"] == "refused: no measure")
+    check("missing measures key refused cleanly",
+          sl.plan(conn, {}, record=False)["status"] == "refused: no measure")
+    check("empty measures still enforces audience first",
+          sl.plan(conn, {"measures": [], "dimensions": ["birth_year"], "audience": "internal"},
+                  record=False)["status"] == "refused: audience")
+    check("direct stitch with empty measures refused cleanly",
+          sl.stitch(conn, {"measures": []}, record=False)["status"] == "refused: a ratio is asked on its own")
+    check("direct stitch with unknown ratio refused cleanly",
+          sl.stitch(conn, {"measures": ["no_such_ratio"]}, record=False)["status"] == "refused: unknown name")
 
 
 def t29_type3_dimension():
@@ -1374,6 +1582,354 @@ def t30_blind_round_a_mart_stitch_trace_breaks():
                             "keyset": {"kind": "member", "expr": "plan_code = HMO-ADV"}}, record=False)
     check("held A6d: star + Type-2 keyset on plan_code matches S0 (non-empty)",
           r_star["status"] == "answered" and len(r_star["rows"]) > 0 and r_star["rows"] == r_tall["rows"])
+
+
+def t78_filter_names_must_resolve_to_distinct_fields():
+    conn, _ = fresh()
+    key = "service_year"
+    label = sl.field(conn, key)["label"]
+
+    def ask(filters):
+        return sl.plan(conn, dict(measures=["paid_amount"], dimensions=[key], filters=filters))
+
+    invalid = {"op": ">", "value": "invalid"}
+    for value in ("2024", "2025", invalid):
+        pair = [(key, value), (label, "2025")]
+        for names in (pair, pair[::-1]):
+            r = ask(dict(names))
+            first = r["steps"][0]
+            check("duplicate filter held before answering %r" % names,
+                  r["status"] == "held: duplicate filter" and "rows" not in r
+                  and first["joint"] == "Q1 resolve" and key in first["detail"] and label in first["detail"])
+    check("one label still matches its field", ask({label: "2025"})["rows"] ==
+          ask({key: "2025"})["rows"] == [{key: "2025", "paid_amount": 107325.1}])
+    check("invalid bound alone still refused", ask({key: invalid})["status"] == "refused: invalid answer filter")
+    check("distinct fields still intersect", ask({key: "2024", "service_month": "2025-01"})["rows"] == [])
+
+
+def t36_c78_f8_stitch_caveats_roleplay():
+    """C78 F8: stitch() collects ratio & part caveats and resolves role-playing dimensions before checking mart_fields."""
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    sl.admit_rows(conn, "f8-cav", [
+        ("note:pmpm_cav", "subject", "field:pmpm"), ("note:pmpm_cav", "note_kind", "caveat"),
+        ("note:pmpm_cav", "note_text", "PMPM_CAVEAT_MUST_SHOW"),
+        ("mart:pmpm_mo", "mart_subject", "PMPM monthly"),
+        ("mart:pmpm_mo", "mart_fields", "pmpm|paid_amount|member_months|service_month|coverage_month|plan_code"),
+        ("mart:pmpm_mo", "mart_surfaces", "surface:tall|surface:star|surface:timeseries_member"),
+        ("mart:pmpm_partial", "mart_subject", "PMPM missing coverage_month"),
+        ("mart:pmpm_partial", "mart_fields", "pmpm|paid_amount|member_months|service_month|plan_code"),
+        ("mart:pmpm_partial", "mart_surfaces", "surface:tall|surface:star|surface:timeseries_member"),
+    ], at)
+    # F8a: stitched answer carries field:pmpm caveats and part caveats
+    r_cav = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["plan_code"]}, record=False)
+    cav_texts = [c["text"] for c in r_cav.get("caveats", [])]
+    check("C78 F8a: stitch() populates out['caveats'] with ratio and part caveats",
+          r_cav["status"] == "answered" and "PMPM_CAVEAT_MUST_SHOW" in cav_texts)
+
+    # F8b: stitched ratio in mart with role-playing 'month' conforms to service_month & coverage_month and answers
+    r_mo = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month"], "mart": "pmpm_mo"}, record=False)
+    r_mo_all = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month"]}, record=False)
+    check("C78 F8b: stitch() in mart conforms role-playing 'month' before checking mart_fields",
+          r_mo["status"] == "answered" and r_mo["rows"] == r_mo_all["rows"])
+
+    # Control: if a mart omits one of the conformed target fields (coverage_month), 'month' is still refused outside the mart
+    r_bad_mart = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month"], "mart": "pmpm_partial"}, record=False)
+    check("C78 F8b control: mart missing one conformed month target still refuses outside the mart",
+          r_bad_mart["status"] == "refused: outside the mart")
+
+
+def t36_c78_f7_measure_role_gate():
+    """C78 F7: Q2 refuses role=measure in dimensions; rollups step aside when a measure appears in filters (never crashing SQLite)."""
+    conn, _ = fresh()
+    # F7a: measure in filters must never crash SQLite on a rollup; rollup steps aside and answer matches S0
+    r_s0 = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"],
+                          "filters": {"paid_amount": "100"}, "force_surface": "surface:tall"}, record=False)
+    try:
+        r_mf = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"],
+                              "filters": {"paid_amount": "100"}}, record=False)
+        rollup_alt = [a for a in r_mf.get("alternatives", []) if a["form"] == "rollup"]
+        ok_mf = (r_mf["status"] == "answered"
+                 and r_mf["served_by"]["form"] != "rollup"
+                 and r_mf["rows"] == r_s0["rows"]
+                 and bool(rollup_alt) and all(not a["eligible"] for a in rollup_alt))
+    except Exception:
+        ok_mf = False
+    check("C78 F7a: measure in filters steps rollups aside and matches S0 (never crashes SQLite)", ok_mf)
+
+    # F7b: measure in dimensions must refuse at Q2 instead of diverging rollup (2 rows) vs S0 (42 rows)
+    r_dm = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form", "paid_amount"]}, record=False)
+    check("C78 F7b: measure in dimensions refused at Q2 (never diverges rollup vs S0)",
+          r_dm["status"] == "refused: measure cannot be a dimension")
+
+    # Control: typed fact-row measure filter (M3 negative facts) and ordinary dimension filter still answer
+    r_neg = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"],
+                           "filters": {"paid_amount": {"op": "<", "value": 0}}}, record=False)
+    check("C78 F7 control: M3 typed measure filter on S0 still answers",
+          r_neg["status"] == "answered" and len(r_neg["rows"]) > 0)
+
+
+def t36_c78_f6_explanation_audience_time():
+    """C78 F6: object_page gates note:/dimval:/proposal:/mart: by audience; trace(known_at) masks future supersession, releases and links."""
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    # F6a: object_page audience gating on note:, dimval:, proposal:, mart:
+    sl.admit_rows(conn, "f6-meta", [
+        ("note:sec_note", "subject", "field:birth_year"), ("note:sec_note", "note_kind", "caveat"),
+        ("note:sec_note", "note_text", "SECRET_RESTRICTED_CAVEAT"),
+        ("dimval:sec_dv", "dim_field", "birth_year"), ("dimval:sec_dv", "dim_value", "1959"),
+        ("dimval:sec_dv", "value_meaning", "SECRET_YEAR_MEANING"),
+        ("mart:sec_mart", "mart_subject", "Secret"), ("mart:sec_mart", "mart_fields", "claim_count|birth_year"),
+        ("mart:sec_mart", "mart_surfaces", "surface:tall"), ("mart:sec_mart", "mart_scope_kind", "member"),
+        ("mart:sec_mart", "mart_scope", "birth_date = 1959-08-19"),
+        ("mart:sec_scope_only", "mart_subject", "ScopedSecret"), ("mart:sec_scope_only", "mart_fields", "claim_count"),
+        ("mart:sec_scope_only", "mart_surfaces", "surface:tall"), ("mart:sec_scope_only", "mart_scope_kind", "member"),
+        ("mart:sec_scope_only", "mart_scope", "birth_date = 1959-08-19"),
+    ], at)
+    pid = sl.propose(conn, "field:birth_year", "label", "SECRET_PROPOSED_LABEL", "alice", "2099-01-02T00:00:00Z")
+    check("C78 F6a: public object_page hides restricted note:, dimval:, proposal:, mart:",
+          "SECRET_RESTRICTED_CAVEAT" not in sl.object_page(conn, "note:sec_note", audience="public")
+          and "SECRET_YEAR_MEANING" not in sl.object_page(conn, "dimval:sec_dv", audience="public")
+          and "SECRET_PROPOSED_LABEL" not in sl.object_page(conn, pid, audience="public")
+          and "1959-08-19" not in sl.object_page(conn, "mart:sec_mart", audience="public")
+          and "1959-08-19" not in sl.object_page(conn, "mart:sec_scope_only", audience="public"))
+    check("C78 F6a control: restricted audience can still read all 4 object pages",
+          "SECRET_RESTRICTED_CAVEAT" in sl.object_page(conn, "note:sec_note", audience="restricted")
+          and "SECRET_YEAR_MEANING" in sl.object_page(conn, "dimval:sec_dv", audience="restricted")
+          and "SECRET_PROPOSED_LABEL" in sl.object_page(conn, pid, audience="restricted")
+          and "1959-08-19" in sl.object_page(conn, "mart:sec_mart", audience="restricted"))
+
+    # F6b: trace(known_at=...) masks future superseded_at, released_at/released_by, and post-cutoff links
+    cur_row = conn.execute("SELECT value, valid_from, valid_to FROM current WHERE entity='member:P008' AND attr='plan_code' LIMIT 1").fetchone()
+    k.stage(conn, "f6-hold", [])
+    k.admit(conn, "f6-hold", "2099-02-01T00:00:00Z", engine_holds=[
+        {"source_row": "h1", "entity": "member:P008", "attr": "plan_code", "value": "BAD",
+         "code": "H1", "reason": "bad", "source": "x", "origin": "observed"}
+    ])
+    hid = conn.execute("SELECT hold_id FROM holds WHERE entity='member:P008' AND code='H1'").fetchone()[0]
+    sl.admit_rows(conn, "f6-sup", [("member:P008", "plan_code", "SUPERSEDED-PLAN", cur_row[1], cur_row[2])],
+                  "2099-05-01T00:00:00Z", origin="observed")
+    conn.execute("UPDATE holds SET released_at='2099-06-01T00:00:00Z', released_by='FUTURE_STEWARD' WHERE hold_id=?", (hid,))
+    sl.admit_rows(conn, "f6-link", [
+        ("edge:future-p008", "from", "member:P008"), ("edge:future-p008", "kind", "local.sem.related"),
+        ("edge:future-p008", "to", "member:P009"), ("edge:future-p008", "rule", "FUTURE_LINK_2099"),
+    ], "2099-07-01T00:00:00Z")
+    cutoff = "2099-03-01T00:00:00Z"
+    tr_past = sl.trace(conn, "member:P008", "plan_code", known_at=cutoff)
+    tr_now = sl.trace(conn, "member:P008", "plan_code")
+    check("C78 F6b: trace(known_at) masks future superseded_at, released_at/by, and post-cutoff links",
+          not any(v["superseded_at"] and v["superseded_at"] > cutoff for v in tr_past["versions"])
+          and not any(h["released_at"] and h["released_at"] > cutoff for h in tr_past["holds"])
+          and not any(h["released_by"] == "FUTURE_STEWARD" for h in tr_past["holds"])
+          and not any(l["rule"] == "FUTURE_LINK_2099" for l in tr_past["links"]))
+    check("C78 F6b control: trace() at latest cutoff still sees supersession, release and link",
+          any(v["superseded_at"] == "2099-05-01T00:00:00Z" for v in tr_now["versions"])
+          and any(h["released_by"] == "FUTURE_STEWARD" for h in tr_now["holds"])
+          and any(l["rule"] == "FUTURE_LINK_2099" for l in tr_now["links"]))
+
+    # F6c: _links_as_of applies authoritative selection (approval, valid_from, stmt_id) before pivoting, matching k.why()
+    sl.admit_rows(conn, "f6-auth-link", [
+        ("edge:datecheck", "from", "member:P008"), ("edge:datecheck", "kind", "local.sem.related"),
+        ("edge:datecheck", "to", "member:P009"),
+        ("edge:datecheck", "rule", "Z-old", "2020-01-01", "2020-12-31"),
+        ("edge:datecheck", "rule", "A-new", "2021-01-01", "2021-12-31"),
+    ], "2099-08-01T00:00:00Z")
+    why_links = [dict(zip(("edge", "from", "kind", "to", "rule", "approval", "origin"), r))
+                 for r in k.why(conn, "member:P008")]
+    tr_latest = sl.trace(conn, "member:P008", "plan_code")
+    tr_before = sl.trace(conn, "member:P008", "plan_code", known_at="2099-07-15T00:00:00Z")
+    dc_why = [l for l in why_links if l["edge"] == "edge:datecheck"]
+    dc_tr = [l for l in tr_latest["links"] if l["edge"] == "edge:datecheck"]
+    check("C78 F6c: trace() latest links match k.why() authoritative selection (A-new over Z-old)",
+          tr_latest["links"] == why_links and len(dc_why) == 1 and dc_tr[0]["rule"] == "A-new")
+    check("C78 F6c control: earlier cutoff still excludes post-cutoff edge:datecheck",
+          not any(l["edge"] == "edge:datecheck" for l in tr_before["links"]))
+
+
+def t36_c78_f5_locality_dated_dim():
+    """C78 F5: M10 locality anchors downstream Type-2 dated dimensions to the joined intermediate kind's date."""
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    sl.admit_rows(conn, "f5-model", [
+        ("term:member_age", "meaning", "age"), ("term:member_age", "type", "integer"),
+        ("term:member_age", "unit", "years"), ("term:member_age", "owner", "c78"),
+        ("term:avg_age_loc", "meaning", "avg age"), ("term:avg_age_loc", "type", "decimal"),
+        ("term:avg_age_loc", "unit", "years"), ("term:avg_age_loc", "grain", "member"),
+        ("term:avg_age_loc", "period_anchor", "member_age"), ("term:avg_age_loc", "owner", "c78"),
+        ("edge:join-member-hwclm", "from", "kind:member"), ("edge:join-member-hwclm", "kind", sl.P + "joins"),
+        ("edge:join-member-hwclm", "to", "kind:hwclm"), ("edge:join-member-hwclm", "rule", "1:N"),
+        ("edge:join-member-hwclm", "join_from", "member_key"), ("edge:join-member-hwclm", "cardinality", "one_to_many"),
+        ("field:avg_age_loc", "label", "AL"), ("field:avg_age_loc", "role", "measure"),
+        ("field:avg_age_loc", "entity_kind", "member"), ("field:avg_age_loc", "source_attr", "member_age"),
+        ("field:avg_age_loc", "transform", "none"), ("field:avg_age_loc", "aggregation", "avg"),
+        ("field:avg_age_loc", "locality", "member"), ("field:avg_age_loc", "additivity", "non_additive"),
+        ("field:avg_age_loc", "sensitivity", "internal"),
+        ("term:posted_on", "meaning", "posting date"), ("term:posted_on", "type", "date"), ("term:posted_on", "owner", "c78"),
+        ("term:posting_year", "meaning", "posting year"), ("term:posting_year", "type", "text"), ("term:posting_year", "owner", "c78"),
+        ("field:posting_year", "label", "Posting year"), ("field:posting_year", "role", "dimension"),
+        ("field:posting_year", "entity_kind", "hwclm"), ("field:posting_year", "source_attr", "posted_on"),
+        ("field:posting_year", "transform", "year"), ("field:posting_year", "sensitivity", "internal"),
+    ], at)
+    sl.admit_rows(conn, "f5-data", [
+        ("member:L4A", "member_age", "70"),
+        ("provider:PR_DATED", "specialty", "Cardiology", "2045-01-01", "2045-06-30"),
+        ("provider:PR_DATED", "specialty", "Surgery", "2045-07-01", "2045-12-31"),
+        ("hwclm:L4C1#1", "hw_claim_id", "L4C1"), ("hwclm:L4C1#1", "member_key", "member:L4A"),
+        ("hwclm:L4C1#1", "provider_key", "provider:PR_DATED"), ("hwclm:L4C1#1", "service_from", "2045-02-01"),
+        ("hwclm:L4C1#1", "paid_date", "2045-08-10"), ("hwclm:L4C1#1", "posted_on", "2045-10-01"),
+        ("hwclm:L4C1#1", "claim_form", "PROF"),
+        ("hwclm:L4C2#1", "hw_claim_id", "L4C2"), ("hwclm:L4C2#1", "member_key", "member:L4A"),
+        ("hwclm:L4C2#1", "provider_key", "provider:PR_DATED"), ("hwclm:L4C2#1", "service_from", "2045-08-01"),
+        ("hwclm:L4C2#1", "paid_date", "2045-09-01"), ("hwclm:L4C2#1", "posted_on", "2045-10-01"),
+        ("hwclm:L4C2#1", "claim_form", "PROF"),
+    ], "2099-01-02T00:00:00Z", origin="observed")
+    # Equivalent filters selecting L4C1 must all keep Cardiology (never shift to Surgery via paid_month)
+    for flt in ({"service_month": "2045-02"}, {"paid_month": "2045-08"},
+                {"service_month": "2045-02", "paid_month": "2045-08"}):
+        r_one = sl.plan(conn, {"measures": ["avg_age_loc"], "dimensions": ["specialty"], "filters": flt}, record=False)
+        check("C78 F5: filter %s resolves L4C1 specialty as Cardiology" % (flt,),
+              r_one["status"] == "answered" and r_one["rows"] == [{"specialty": "Cardiology", "avg_age_loc": 70.0}])
+    # Equivalent filters selecting both 2045 claims must all split Cardiology and Surgery (never collapse via posting_year)
+    expected_both = [{"specialty": "Cardiology", "avg_age_loc": 70.0}, {"specialty": "Surgery", "avg_age_loc": 70.0}]
+    for flt in ({"service_year": "2045"}, {"posting_year": "2045"},
+                {"service_year": "2045", "posting_year": "2045"}):
+        r_both = sl.plan(conn, {"measures": ["avg_age_loc"], "dimensions": ["specialty"], "filters": flt}, record=False)
+        check("C78 F5: filter %s splits 2045 into Cardiology and Surgery" % (flt,),
+              r_both["status"] == "answered" and r_both["rows"] == expected_both)
+    # Ambiguous model anchors on the intermediate kind must refuse unless an explicit anchor is chosen
+    sl.admit_rows(conn, "f5-ambig-anchor", [
+        ("term:paid_by_paydate", "meaning", "paid by payment date"), ("term:paid_by_paydate", "type", "decimal"),
+        ("term:paid_by_paydate", "unit", "USD"), ("term:paid_by_paydate", "grain", "claim version"),
+        ("term:paid_by_paydate", "period_anchor", "paid_date"), ("term:paid_by_paydate", "owner", "c78"),
+        ("field:paid_by_paydate", "label", "Paid by pay date"), ("field:paid_by_paydate", "role", "measure"),
+        ("field:paid_by_paydate", "entity_kind", "hwclm"), ("field:paid_by_paydate", "source_attr", "paid_delta"),
+        ("field:paid_by_paydate", "transform", "none"), ("field:paid_by_paydate", "aggregation", "sum"),
+        ("field:paid_by_paydate", "additivity", "additive"), ("field:paid_by_paydate", "sensitivity", "internal"),
+    ], "2099-01-03T00:00:00Z")
+    r_ambig = sl.plan(conn, {"measures": ["avg_age_loc"], "dimensions": ["specialty"],
+                             "filters": {"service_month": "2045-02"}}, record=False)
+    check("C78 F5: multiple model date anchors on intermediate kind refuse without explicit anchor",
+          r_ambig["status"] == "refused: ambiguous date anchor")
+    r_exp_svc = sl.plan(conn, {"measures": ["avg_age_loc"], "dimensions": ["specialty"],
+                               "filters": {"service_month": "2045-02"}, "anchor": "service_from"}, record=False)
+    check("C78 F5: explicit anchor=service_from resolves Cardiology",
+          r_exp_svc["status"] == "answered" and r_exp_svc["rows"] == [{"specialty": "Cardiology", "avg_age_loc": 70.0}])
+    r_exp_paid = sl.plan(conn, {"measures": ["avg_age_loc"], "dimensions": ["specialty"],
+                                "filters": {"service_month": "2045-02"}, "anchor": "paid_date"}, record=False)
+    check("C78 F5: explicit anchor=paid_date resolves Surgery",
+          r_exp_paid["status"] == "answered" and r_exp_paid["rows"] == [{"specialty": "Surgery", "avg_age_loc": 70.0}])
+    r_no_hop = sl.plan(conn, {"measures": ["avg_age_loc"], "dimensions": ["claim_form"],
+                              "filters": {"service_month": "2045-02"}}, record=False)
+    check("C78 F5: no downstream hop past intermediate kind still answers without anchor",
+          r_no_hop["status"] == "answered" and r_no_hop["rows"] == [{"claim_form": "PROF", "avg_age_loc": 70.0}])
+
+
+def t36_c78_f4_nested_window():
+    """C78 F4: M9 nested + M6 window refuses at Q8 nested instead of running the window inside the inner grain."""
+    conn, _ = fresh()
+    facts = []
+    for i, (mo, fm, amt) in enumerate([("01", "PROF", "10"), ("03", "PROF", "20"),
+                                       ("01", "INST", "30"), ("02", "INST", "40"), ("03", "INST", "50")]):
+        e = "hwclm:NW%d#1" % i
+        facts += [(e, "service_from", "2047-" + mo + "-01"), (e, "paid_delta", amt),
+                  (e, "hw_claim_id", "NW%d" % i), (e, "claim_form", fm)]
+    sl.admit_rows(conn, "f4-data", facts, "2099-01-02T00:00:00Z", origin="observed")
+    r_ctrl = sl.plan(conn, {
+        "measures": ["paid_amount"], "dimensions": ["service_month"],
+        "filters": {"service_year": "2047"},
+        "nested": {"grain": ["claim_form"], "aggregation": "avg"},
+    }, record=False)
+    check("C78 F4 control: plain nested avg without window still answers",
+          r_ctrl["status"] == "answered" and [x["paid_amount"] for x in r_ctrl["rows"]] == [20.0, 40.0, 35.0])
+    r_nw = sl.plan(conn, {
+        "measures": ["paid_amount"], "dimensions": ["service_month"],
+        "filters": {"service_year": "2047"},
+        "nested": {"grain": ["claim_form"], "aggregation": "avg"},
+        "window": {"order": "service_month", "partition": ["claim_form"], "frame": "running"},
+    }, record=False)
+    check("C78 F4: nested + window is refused by name instead of averaging inner running totals",
+          r_nw["status"] == "refused: nested with window is not supported yet")
+
+
+def t36_c78_f3_timeseries_inclusive_end():
+    """C78 F3: build_timeseries uses inclusive valid_to >= month_start matching covers_month()."""
+    conn, _ = fresh()
+    sl.admit_rows(conn, "f3-day1", [
+        ("member:DAY1", "plan_code", "HMO-ADV", "2024-01-01", "2024-03-01"),
+    ], "2099-01-02T00:00:00Z", origin="observed")
+    sl.build_timeseries(conn, "member", "2099-01-03T00:00:00Z")
+    q_ts = {"measures": ["member_months"], "dimensions": ["coverage_month"], "filters": {"coverage_month": "2024-03"}}
+    r_s0 = sl.plan(conn, dict(q_ts, force_surface="surface:tall"), record=False)
+    r_ts = sl.plan(conn, dict(q_ts, force_surface="surface:timeseries_member"), record=False, _witness=True)
+    check("C78 F3: 1st-of-month valid_to counted identically on S0 and timeseries_member",
+          r_s0["status"] == "answered" and r_ts["status"] == "answered" and r_s0["rows"] == r_ts["rows"])
+    # Control: 2024-04 must NOT count a member ending 2024-03-01 on either surface.
+    q_apr = {"measures": ["member_months"], "dimensions": ["coverage_month"], "filters": {"coverage_month": "2024-04"}}
+    r_s0_apr = sl.plan(conn, dict(q_apr, force_surface="surface:tall"), record=False)
+    r_ts_apr = sl.plan(conn, dict(q_apr, force_surface="surface:timeseries_member"), record=False, _witness=True)
+    check("C78 F3 control: following month matches S0 and excludes ended span",
+          r_s0_apr["rows"] == r_ts_apr["rows"])
+
+
+def t36_c78_f1_cross_kind_measures():
+    """C78 F1: measures in one plan() call must share one entity_kind; cross-kind measures refuse at Q2."""
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    sl.admit_rows(conn, "f1-dict", [
+        ("term:member_age", "meaning", "member age"), ("term:member_age", "type", "integer"),
+        ("term:member_age", "unit", "years"), ("term:member_age", "owner", "c78"),
+        ("term:sum_member_age", "meaning", "sum of member ages"), ("term:sum_member_age", "type", "integer"),
+        ("term:sum_member_age", "unit", "years"), ("term:sum_member_age", "grain", "member"),
+        ("term:sum_member_age", "period_anchor", "member_age"), ("term:sum_member_age", "owner", "c78"),
+    ], at)
+    sl.admit_rows(conn, "f1-field", [
+        ("field:sum_member_age", "label", "Sum member age"), ("field:sum_member_age", "role", "measure"),
+        ("field:sum_member_age", "entity_kind", "member"), ("field:sum_member_age", "source_attr", "member_age"),
+        ("field:sum_member_age", "transform", "none"), ("field:sum_member_age", "aggregation", "sum"),
+        ("field:sum_member_age", "additivity", "additive"), ("field:sum_member_age", "sensitivity", "internal"),
+    ], at)
+    sl.admit_rows(conn, "f1-data", [
+        ("member:C78M1", "member_age", "50"), ("member:C78M1", "plan_code", "C78PLAN"),
+        ("hwclm:C78C1#1", "hw_claim_id", "C78C1"), ("hwclm:C78C1#1", "member_key", "member:C78M1"),
+        ("hwclm:C78C1#1", "paid_delta", "10"), ("hwclm:C78C1#1", "service_from", "2048-01-01"), ("hwclm:C78C1#1", "claim_form", "PROF"),
+        ("hwclm:C78C2#1", "hw_claim_id", "C78C2"), ("hwclm:C78C2#1", "member_key", "member:C78M1"),
+        ("hwclm:C78C2#1", "paid_delta", "20"), ("hwclm:C78C2#1", "service_from", "2048-01-02"), ("hwclm:C78C2#1", "claim_form", "PROF"),
+        ("hwclm:C78C3#1", "hw_claim_id", "C78C3"), ("hwclm:C78C3#1", "member_key", "member:C78M1"),
+        ("hwclm:C78C3#1", "paid_delta", "30"), ("hwclm:C78C3#1", "service_from", "2048-01-03"), ("hwclm:C78C3#1", "claim_form", "PROF"),
+        ("hwclm:C78C4#1", "hw_claim_id", "C78C4"), ("hwclm:C78C4#1", "member_key", "member:C78M1"),
+        ("hwclm:C78C4#1", "paid_delta", "40"), ("hwclm:C78C4#1", "service_from", "2048-01-04"), ("hwclm:C78C4#1", "claim_form", "PROF"),
+    ], "2099-01-02T00:00:00Z", origin="observed")
+    r_alone = sl.plan(conn, {"measures": ["sum_member_age"], "dimensions": ["plan_code"],
+                             "filters": {"plan_code": "C78PLAN"}}, record=False)
+    check("C78 F1 control: single-kind sum_member_age answers 50.0",
+          r_alone["status"] == "answered" and r_alone["rows"] == [{"plan_code": "C78PLAN", "sum_member_age": 50.0}])
+    r_same = sl.plan(conn, {"measures": ["paid_amount", "claim_count"], "dimensions": ["plan_code"],
+                            "filters": {"plan_code": "C78PLAN"}}, record=False)
+    check("C78 F1 control: two hwclm measures answer together",
+          r_same["status"] == "answered" and r_same["rows"] == [{"plan_code": "C78PLAN", "paid_amount": 100.0, "claim_count": 4}])
+    for order in (["paid_amount", "sum_member_age"], ["sum_member_age", "paid_amount"]):
+        r_cross = sl.plan(conn, {"measures": order, "dimensions": ["plan_code"],
+                                 "filters": {"plan_code": "C78PLAN"}}, record=False)
+        q2_detail = " ".join(s.get("detail", "") for s in r_cross["steps"] if s.get("joint") == "Q2 admit")
+        check("C78 F1: cross-kind measures %s refused at Q2 instead of 4x fan-out" % (order,),
+              r_cross["status"] == "refused: measures span multiple entity kinds"
+              and "ask separately for each kind, or use stitch() for a ratio" in q2_detail)
+    # Missing entity_kind on a measure must refuse cleanly as incomplete measure (no TypeError in sort), both orders.
+    sl.admit_rows(conn, "f1-no-kind", [
+        ("term:sum_member_age_nokind", "meaning", "sum of member ages without entity_kind"),
+        ("term:sum_member_age_nokind", "type", "integer"), ("term:sum_member_age_nokind", "unit", "years"),
+        ("term:sum_member_age_nokind", "grain", "member"), ("term:sum_member_age_nokind", "period_anchor", "member_age"),
+        ("term:sum_member_age_nokind", "owner", "c78"),
+        ("field:sum_member_age_nokind", "label", "Sum member age no kind"),
+        ("field:sum_member_age_nokind", "role", "measure"), ("field:sum_member_age_nokind", "source_attr", "member_age"),
+        ("field:sum_member_age_nokind", "transform", "none"), ("field:sum_member_age_nokind", "aggregation", "sum"),
+        ("field:sum_member_age_nokind", "additivity", "additive"), ("field:sum_member_age_nokind", "sensitivity", "internal"),
+    ], "2099-01-03T00:00:00Z")
+    for order in (["paid_amount", "sum_member_age_nokind"], ["sum_member_age_nokind", "paid_amount"]):
+        r_nk = sl.plan(conn, {"measures": order}, record=False)
+        q2_nk = " ".join(s.get("detail", "") for s in r_nk["steps"] if s.get("joint") == "Q2 admit")
+        check("C78 F1: missing entity_kind %s refuses cleanly at Q2 as incomplete measure" % (order,),
+              r_nk["status"] == "refused: incomplete measure" and "entity kind" in q2_nk)
 
 
 def t36_empty_distinct():

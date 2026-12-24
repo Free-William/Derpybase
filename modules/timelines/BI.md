@@ -33,7 +33,8 @@ reservoir sample runs on one thread. Keep the same files across tools.
 
 Start each move from the unfiltered opening state. Time real input to settled pixels.
 For Studio record the engines panel and adapter first. Require hardware WebGPU or
-WebGL2 on the RTX 5060. Use live facts for studio-live and the month by area
+WebGL2 (use `--renderer "RTX 5060"` on BEAST when pinning the host GPU; DERPY runs
+on its hardware AMD Radeon adapter). Use live facts for studio-live and the month by area
 aggregates for studio-rolled, disclosing any detail fallback for drill or as-of.
 The rolled columns are period, area, amount and extra, bound by name.
 
@@ -49,7 +50,9 @@ The rolled columns are period, area, amount and extra, bound by name.
 * I5 uses ratio of totals in cents per member-month rounded to six decimals,
   or total elapsed calendar days through closure or observation for NYC.
 * I7 traverses the five dated frames in I7.json. Gearwell uses W2 winners plus
-  held county spans every 14 days ending on day 19523. NYC shows reconstructed
+  held county spans across five distinct calendar months (`19403, 19431, 19462,
+  19492, 19523`, Feb-Jun 15, 2023; replacing the earlier 14-day grid that duplicated
+  two frames). NYC shows reconstructed
   end-of-day open counts over five days ending on the busiest opening day.
   Show the snapshot hold total separately. Historical status is unknown.
 * I8 appends the supplied late file once and checks all four tiles. NYC is an
@@ -116,7 +119,7 @@ it on the container's own disk.
 | Gearwell 20 | studio-rolled | 189.4 | 30.2 | 30.5 | 46.5 | 30.4 | 30.4 | 33.3 | 81.2 | 8 | 0 |
 | Gearwell 20 | tableau-hyper-engine | 104.8 | 107.8 | 110.8 | 1.4 | 109.1 | 110.3 | 4.9 | 116.9 | 7 | 0 |
 | Gearwell 20 | tableau-hyper-agg-engine | 3.0 | 3.0 | 2.8 | 1.2 | 3.0 | 2.7 | 4.3 | 19.3 | 8 | 0 |
-| Gearwell 20 | pbi-import-engine | 41.8 | 27.7 | 25.3 | 6.3 | 46.2 | 27.8 | 114.3 | 7648.9 | 6 | 0 |
+| Gearwell 20 | pbi-import-engine | 37.3 | 24.1 | 22.3 | 5.2 | 35.0 | 21.1 | 127.8 | 9562.0 | 6 | 0 |
 | Gearwell 100 | studio-live | 1523.4 | 463.8 | 747.6 | 96.2 | 1464.6 | 463.9 | 49.9 | 1448.4 | 3 | 0 |
 | Gearwell 100 | studio-rolled | 195.1 | 29.9 | 30.2 | 95.9 | 30.0 | 30.5 | 49.9 | 181.5 | 8 | 0 |
 | Gearwell 100 | tableau-hyper-engine | 404.6 | 431.8 | 445.5 | 2.0 | 439.1 | 404.1 | 8.7 | 445.2 | 5 | 0 |
@@ -144,7 +147,7 @@ Build and refresh times:
 - Gearwell 1000 tableau-hyper extract-build: median 8794 ms, best 8794 ms
 - Gearwell 1000 tableau-hyper-agg-engine extract-build: median 10505 ms, best 10505 ms
 - Gearwell 2000 tableau-hyper-agg-engine extract-build: median 22358 ms, best 22358 ms
-- Gearwell 20 pbi-import-engine refresh: median 43798 ms, best 38199 ms
+- Gearwell 20 pbi-import-engine refresh: median 43698 ms, best 41872 ms (unloaded rerun, PR #979)
 - Gearwell 100 pbi-import-engine refresh: failed (out of memory on BEAST: the memory watchdog stopped Power BI Desktop at 1.4 GB free RAM about 3 min into the first import (BEAST also serves a local m)
 - Gearwell 200 pbi-import-engine refresh: failed (out of memory on BEAST: the memory watchdog stopped Power BI Desktop at 1.5 GB free RAM about 4 min into the first import (BEAST also serves a local m)
 - NYC 311 pbi-import-engine refresh: median 13043 ms, best 12290 ms
@@ -215,17 +218,30 @@ in-app refresh after the late file lands (I8: Tableau's own extract of facts ref
 > Extract > Refresh; Power BI's Home > Refresh). `tableau_ui_moves.ps1` and `pbi_ui_moves.ps1`
 drive them with mouse messages posted to the app's own window: the cursor never moves and no
 permission card is raised. Tableau is timed from the post to its log's last `Finished rendering
-sheet`; Power BI from the post until UI Automation shows the answer. Every answer the app shows
-was read back (Windows' own OCR for Tableau's KPI and Held tiles, UI Automation for Data Guide,
-tooltips, cards, bars and slicers, Tableau's log for result sizes) and matched DuckDB in all five
-runs of every move. Median milliseconds of five; bold is unusable (over 10x the budget or over 30 s).
+sheet`; Power BI from the post until UI Automation shows the settled tiles. In the December 23
+capture below, answers were checked via Windows OCR for Tableau's KPI and Held tiles, UI Automation
+for Data Guide, tooltips, cards, bars and slicers, and Tableau's log for result sizes (see Pending
+BEAST GUI / Engine Reruns below for the stricter F1/F3 verification checks added in the harnesses).
+Median milliseconds of five; bold is unusable (over 10x the budget or over 30 s).
 
-| Scale | Engine | Filter | Highlight | Drill | Swap | Tooltip | Slider | Refresh | In budget | Unusable |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Gearwell 20 | tableau-desktop-log | 589.7 | 82.3 | 515.9 | 596.4 | 72.0 | **526.1** | 5578.3 | 2 | 1 |
-| Gearwell 20 | pbi-desktop-trace | 239.1 | 704.8 | 1257.1 | 408.8 | 710.8 | 331.7 | **45824.4** | 2 | 1 |
-| Gearwell 100 | tableau-desktop-log | 569.7 | 80.8 | 499.3 | 593.0 | 71.6 | **541.0** | 18963.8 | 3 | 1 |
-| Gearwell 100 | pbi-desktop-trace | 371.6 | 684.6 | 1488.3 | 456.0 | 565.4 | 314.4 | **255914.0** | 1 | 1 |
+| Scale | Engine | Open | Filter | Highlight | Drill | Swap | Tooltip | Slider | Refresh | In budget | Unusable |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Gearwell 20 | tableau-desktop-log | — | 589.7 | 82.3 | 515.9 | 596.4 | 72.0 | **526.1** | 5578.3 | 2 | 1 |
+| Gearwell 20 | pbi-desktop-trace | — | 239.1 | 704.8 | 1257.1 | 408.8 | 710.8 | 331.7 | **45824.4** | 2 | 1 |
+| Gearwell 100 | tableau-desktop-log | — | 569.7 | 80.8 | 499.3 | 593.0 | 71.6 | **541.0** | 18963.8 | 3 | 1 |
+| Gearwell 100 | pbi-desktop-trace | — | 371.6 | 684.6 | 1488.3 | 456.0 | 565.4 | 314.4 | **255914.0** | 1 | 1 |
+
+Note on `Open` (`I1`): the December 23 full-dashboard UI runs recorded single-open setup latency for Tableau g20 (`6.2 s` in `results.csv` notes) rather than a 5-rep `I1` row; earlier December 22 `I1`-only open rows (`tableau-desktop-log` `848.0 ms` and `pbi-desktop-trace` `6922.9 ms` at g20) remain in `results.csv`.
+
+### Pending BEAST GUI / Engine Reruns (C81 Audit Fixes)
+
+The C81 fix PR repairs the reference dates, desktop harnesses, models, Studio bridge/renderer, load harness, and scorers in code and updates existing rows where deterministic from retained CSVs (`results.csv` deduplication of 33 superseded BI keys, 12 `-shared` `engine_note` fixes, and `BI.md` sync to PR #979). The following items require fresh runs on BEAST (not executed in headless DERPY):
+
+- **F1 (`bi_reference.csv` + `I7` reruns):** Regenerate Gearwell `I7` reference rows (`g20`, `g100`, `g200`) with the 5 distinct-month dates `[19403, 19431, 19462, 19492, 19523]` and re-run `I7` across Studio, Hyper, `pbi-import-engine`, Tableau Desktop UI, and Power BI Desktop UI (fixing 4-step upper-median bias, Power BI's `-or` early-stop race, and dropped `19481:None` timeouts).
+- **F2 & F3 (Desktop GUI parity & full agreement):** Re-run Tableau Desktop UI and Power BI Desktop UI (`I1–I8` at g20 and g100) with the slimmed `pbi_model.py` (no dead `tall` table, single `tall.parquet` read, Top-10 filter, report-page sparkline tooltip `p_tip`, 6-decimal KPI precision), Tableau Top-10 filter, all-tiles settling, `1e-6` `I5` tolerance, full `I3`/`I4`/`I7` agreement checks, and 5-rep `I1` open timing.
+- **F4 (Ladder digests):** Re-run `fill.py --ladder` on BEAST's retained `bench/beast/bi-h2h` captures so the 15 ladder `(scale, move)` groups unify their `sort_keys=True` `answer_sha256_16` digests across Studio and Hyper.
+- **F6 (Power BI model/engine):** Re-run `pbi_engine.py` on Gearwell (`spans`-based `I7`, `period` including `late_current.parquet`) and NYC (`area`/`period` reading `late_current.parquet`).
+- **F7 & F8 (Studio GPU & 10M marks):** Re-run `drive.py` (disk-landed `I8`, `late_delta()` without `mm` scan, `I3` preserving totals, `I4` `back_ms`, monotonic `I8` clock) and `load_drive.py` (13-byte float64 `paid_cents`, rebuilt hover grid on `I2`/`I5`, independent DuckDB `I6` target selection).
 
 What differs from Studio's moves: Tableau's tooltip opens on a click, because a posted hover does
 not raise it (it checks the real cursor); Power BI's tooltip is its own (area and value). Days in

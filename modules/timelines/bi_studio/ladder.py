@@ -15,7 +15,9 @@ Usage: python ladder.py BENCH_DIR LOG_JSONL [--rungs 500,1000,2000,5000]
 import argparse
 import csv
 import datetime
+import hashlib
 import json
+import math
 import os
 import shutil
 import statistics
@@ -53,10 +55,14 @@ def sh(cmd, log, timeout=None, env=None, cwd=None):
 
 
 def diff(a, b):
+    if isinstance(a, bool) or isinstance(b, bool):
+        return type(a) is not type(b) or a != b
     if isinstance(a, dict) and isinstance(b, dict):
         return set(a) != set(b) or any(diff(a[k], b[k]) for k in a)
     if isinstance(a, list) and isinstance(b, list):
         return len(a) != len(b) or any(diff(x, y) for x, y in zip(a, b))
+    if (isinstance(a, float) and math.isnan(a)) or (isinstance(b, float) and math.isnan(b)):
+        return True
     return a != b
 
 
@@ -69,9 +75,10 @@ def judge(caps, ref, budget):
             reasons.append(f"{move}: {'; '.join(c.get('errors', [])) if c else 'no capture'}"[:200])
             continue
         med = statistics.median(r['ms'] for r in c['runs'])
-        want = json.loads((ref / f'{move}.json').read_text())
+        want = json.loads((ref / f'{move}.json').read_text(encoding='utf8'))
+        ref_sha256 = hashlib.sha256(json.dumps(want, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
         wrong = sum(1 for r in c['runs'] if diff(r['answer'], want))
-        summary[move] = dict(median_ms=round(med, 1), wrong_runs=wrong)
+        summary[move] = dict(median_ms=round(med, 1), wrong_runs=wrong, ref_sha256=ref_sha256)
         if wrong:
             reasons.append(f'{move}: {wrong}/5 answers disagree with DuckDB')
         if med > 30_000:

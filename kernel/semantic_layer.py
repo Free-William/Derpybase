@@ -401,7 +401,7 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
     conn.execute("DROP TABLE IF EXISTS sr_" + name)
     conn.execute("CREATE TABLE sr_%s (%s, m_decimal TEXT)" % (name, ", ".join('"%s"' % d for d in dims)))
     conn.executemany("INSERT INTO sr_%s VALUES (%s)" % (name, ",".join("?" * (len(dims) + 1))),
-                     [tuple(r[d] for d in dims) + (str(r[measure]) if r[measure] is not None else None,) for r in res["rows"]])
+                     [tuple(_dimension_key(r[d]) for d in dims) + (str(r[measure]) if r[measure] is not None else None,) for r in res["rows"]])
     return rev
 
 
@@ -547,6 +547,8 @@ def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
         need = set(req["measures"]) | set(req.get("dimensions", [])) | set(req.get("filters", {}))
         if m is None or m["additivity"] != "additive":
             return "a rollup can only re-aggregate one additive measure"
+        if any(fields[f]["role"] == "measure" for f in req.get("filters", {})):
+            return "a rollup holds pre-summed rows and cannot filter individual fact values"
         if not need <= covers:
             return "doesn't cover %s" % ", ".join(sorted(need - covers))
         if not conn.execute("SELECT 1 FROM pragma_table_info(?) WHERE name='m_decimal'", (s["sql_object"],)).fetchone():
@@ -618,6 +620,28 @@ def _resolve(conn, name):
     return hits
 
 
+def _duplicate_alias(names, mapping):
+    """First target (in sorted target order) named more than once -> sorted input names, else None."""
+    by_target = {}
+    for name in names:
+        by_target.setdefault(mapping[name], []).append(name)
+    for target in sorted(by_target):
+        if len(by_target[target]) > 1:
+            return sorted(by_target[target])
+    return None
+
+
+def _dup_detail(names, kind, extra=""):
+    uniq = sorted(set(names))
+    if len(uniq) == 1:
+        lead = "'%s' is listed more than once as a %s" % (uniq[0], kind)
+    elif len(uniq) == 2:
+        lead = "'%s' and '%s' name the same %s" % (uniq[0], uniq[1], kind)
+    else:
+        lead = "%s and '%s' name the same %s" % (", ".join("'%s'" % n for n in uniq[:-1]), uniq[-1], kind)
+    return "%s%s. Ask for each %s once." % (lead, extra, kind)
+
+
 def _answer_filter(f, row):
     """Validate one operator row before compiling any SQL. Scalars keep legacy equality."""
     import math
@@ -661,17 +685,43 @@ def _answer_filter(f, row):
     return op, values, numeric
 
 
+# Status keys are SQLite blobs. Recorded values stay text, even if spelled like
+# a status. Escape reserved labels and leading backslashes only at the API edge.
+_DIM_STATES = ("(held)", "(not recorded)", "(none on anchor date)")
+
+
+def _dimension_label(value):
+    if isinstance(value, bytes):
+        return _DIM_STATES[value[0] - 1]
+    if isinstance(value, str) and (value in _DIM_STATES or value.startswith("\\")):
+        return "\\" + value
+    return value
+
+
+def _dimension_key(label):
+    """Restore the SQLite grouping key from a public label, including for materialized rollups."""
+    if label in _DIM_STATES:
+        return bytes([_DIM_STATES.index(label) + 1])
+    if isinstance(label, str) and label.startswith("\\") and (label[1:] in _DIM_STATES or label[1:].startswith("\\")):
+        return label[1:]
+    return label
+
+
 def _predicate(column, i, spec, args):
     op, values, numeric = spec
     params = []
     for j, value in enumerate(values):
         key = "f%d_%d" % (i, j)
-        args[key] = value
-        params.append(":" + key)
+        value = _dimension_key(value)
+        if isinstance(value, bytes):
+            params.append("X'%s'" % value.hex())
+        else:
+            args[key] = value
+            params.append(":" + key)
     if numeric or op not in ("=", "in"):
         # Display labels have no calendar position and must never cast to zero.
         operand = "CAST(%s AS NUMERIC)" % column if numeric else column
-        column = "CASE WHEN %s NOT LIKE '(%%' THEN %s END" % (column, operand)
+        column = "CASE WHEN typeof(%s) <> 'blob' AND %s NOT LIKE '(%%' THEN %s END" % (column, column, operand)
     rhs = ("(" + ", ".join(params) + ")" if op == "in" else " AND ".join(params))
     return "%s %s %s" % (column, op, rhs)
 
@@ -814,6 +864,10 @@ class _BadAnchorDate(ValueError):
     """Raised when a semi-additive fact row has a missing or invalid period_anchor date."""
 
 
+class _AmbiguousAnchor(ValueError):
+    """Raised when an intermediate kind under locality has multiple declared date period_anchors."""
+
+
 def _compute_semi_additive(raw_rows, dims, meas, fields):
     """Sums across non-time dimensions, applies period_rule (last, first, avg) across period_anchor dates within each group."""
     from datetime import date
@@ -890,6 +944,9 @@ def _nested(conn, req, record):
         out["status"] = status
         return _finish(conn, out, record)
 
+    if "window" in req:
+        return finish("refused: nested with window is not supported yet",
+                      "cannot combine nested aggregate with window until outer windowing is built")
     if (not isinstance(grain, list) or not grain or not all(isinstance(d, str) for d in grain)
             or set(spec) != {"grain", "aggregation"} or spec["aggregation"] != "avg"
             or req.get("shape", "table") != "table" or len(req.get("measures", [])) != 1):
@@ -961,6 +1018,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     """The output gate. req: measures, dimensions, filters {field: value}, known_at, audience, and optionally preview,
     explore, force_surface. Returns a JSON-ready dict with steps, served_by, alternatives, rows, holds and receipt."""
     req = dict(req)
+    req.setdefault("measures", [])
     req.setdefault("dimensions", [])
     req.setdefault("filters", {})
     req.setdefault("audience", "internal")
@@ -975,6 +1033,11 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         out["status"] = "refused: previews use synthetic_preview()"
         return _finish(conn, out, record)
     if "nested" in req:
+        if "offset" in req:
+            why = "nested with period offset requires independent grouping of both periods"
+            return _finish(conn, {"request": req, "status": "refused: " + why,
+                                  "steps": [{"joint": "Q2 admit", "result": "refused", "read": "",
+                                             "check": "nested period comparison", "detail": why}]}, record)
         if _gate_only or _allow_proposed or _witness:
             return _finish(conn, {"request": req, "steps": [], "status": "refused: nested answers are live only"}, record)
         return _nested(conn, req, record)
@@ -1019,9 +1082,29 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             out["choices"] = hits
             return stop("held: ambiguous name" if hits else "refused: unknown name")
         resolved[name] = hits[0]
+    # Duplicate resolved measures otherwise re-run cents->money scaling per entry (100x under-reporting);
+    # duplicate resolved dimensions bypass multi-dimension shape checks and emit duplicate SQL aliases.
+    dup = _duplicate_alias(req["measures"], resolved)
+    if dup:
+        step("Q1 resolve", "held", _dup_detail(dup, "measure"), "sem_fields", "one measure per field")
+        return stop("held: duplicate measure")
+    if not _inner:
+        dup = _duplicate_alias(req["dimensions"], resolved)
+        if dup:
+            step("Q1 resolve", "held", _dup_detail(dup, "dimension"), "sem_fields", "one dimension per field")
+            return stop("held: duplicate dimension")
     req["measures"] = [resolved[m] for m in req["measures"]]
     req["dimensions"] = [resolved[d] for d in req["dimensions"]]
-    req["filters"] = {resolved[f]: v for f, v in req["filters"].items()}
+    # A field key and its display label can otherwise overwrite each other before Q2 validation.
+    filter_names = {}
+    for name in req["filters"]:
+        target = resolved[name]
+        if target in filter_names:
+            step("Q1 resolve", "held", "'%s' and '%s' filter the same field. Use one filter per field." %
+                 tuple(sorted((filter_names[target], name))), "sem_fields", "one filter per field")
+            return stop("held: duplicate filter")
+        filter_names[target] = name
+    req["filters"] = {target: req["filters"][name] for target, name in filter_names.items()}
     fields = {n: field(conn, n) for n in req["measures"] + req["dimensions"] + list(req["filters"])}
     out["fields"] = sorted(fields)
     step("Q1 resolve", "pass", ", ".join(sorted(fields)), "sem_fields", "one name, one field (C8)")
@@ -1075,6 +1158,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             return stop("refused: unresolved sensitivity")
     step("Q1b audience", "pass", "every field readable by '%s'" % req["audience"], "sem_fields", "audience before diagnostics")
     # Q2 admit
+    if not req["measures"]:
+        step("Q2 admit", "refused", "a question needs at least one measure", "sem_fields", "measure required")
+        return stop("refused: no measure")
     for n, f in fields.items():
         if f["approval"] != "approved" and not _allow_proposed:
             step("Q2 admit", "refused", "%s is %s; only a labelled synthetic preview may use it" % (n, f["approval"]), "sem_fields", "approved meaning")
@@ -1082,8 +1168,8 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         if not f["meaning"]:
             step("Q2 admit", "refused", "%s has no meaning" % n, "dictionary", "approved meaning")
             return stop("refused: no meaning")
-        if f["role"] == "measure" and not (f["grain"] and f["period_anchor"] and f["additivity"]):
-            step("Q2 admit", "refused", "measure %s needs grain, period anchor and additivity" % n, "dictionary", "spec 5")
+        if f["role"] == "measure" and not (f["grain"] and f["period_anchor"] and f["additivity"] and f["entity_kind"]):
+            step("Q2 admit", "refused", "measure %s needs grain, period anchor, additivity and entity kind" % n, "dictionary", "spec 5")
             return stop("refused: incomplete measure")
         if f.get("_chain_problem"):
             step("Q2 admit", "refused", f["_chain_problem"], "sem_fields", "group_of chain")
@@ -1091,6 +1177,14 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         if f["role"] != "measure" and n in req["measures"]:
             step("Q2 admit", "refused", "%s is a %s, not a measure" % (n, f["role"]), "sem_fields", "role")
             return stop("refused: not a measure")
+        if f["role"] == "measure" and n in req["dimensions"]:
+            step("Q2 admit", "refused", "%s is a measure, not a dimension" % n, "sem_fields", "role")
+            return stop("refused: measure cannot be a dimension")
+    measure_kinds = sorted({fields[m]["entity_kind"] for m in req["measures"]})
+    if len(measure_kinds) > 1:
+        step("Q2 admit", "refused", "measures span multiple entity kinds (%s); ask separately for each kind, or use stitch() for a ratio"
+             % ", ".join(measure_kinds), "sem_fields", "one fact kind per aggregate")
+        return stop("refused: measures span multiple entity kinds")
     try:
         req["_predicates"] = [_answer_filter(fields[n], v) for n, v in req["filters"].items()]
     except (ValueError, OverflowError):
@@ -1416,11 +1510,18 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         step("Q8 compile and run", "refused", "not a plain identifier, so it can't be spliced into SQL: %s" % ", ".join(
             repr(x) for x in unsafe[:3]), "sem_fields, sem_surfaces", "names are identifiers, never code")
         return stop("refused: unsafe name in the semantic rows")
-    sql, args = _compile(conn, s, req, fields, joins, known_at)
+    try:
+        sql, args = _compile(conn, s, req, fields, joins, known_at)
+    except _AmbiguousAnchor as exc:
+        step("Q8 compile and run", "refused", str(exc), "sem_fields", "unambiguous intermediate date anchor")
+        return stop("refused: ambiguous date anchor")
     conn.create_aggregate("decimal_sum", 1, _DecimalSum)
     cur = conn.execute(sql, args)
     names_out = [d[0] for d in cur.description]
     raw_rows = [dict(zip(names_out, r)) for r in cur.fetchall()]
+    for row in raw_rows:
+        for dim in req["dimensions"]:
+            row[dim] = _dimension_label(row[dim])
     if pct_measures:
         from decimal import InvalidOperation
         try:
@@ -1630,9 +1731,9 @@ def _dim_expr(f, raw, entity_expr, elsewhere=None):
     e = transform_sql(f, raw)
     if raw.startswith("(CASE WHEN"):
         e = raw if t == "none" else e
-    other = " WHEN EXISTS (%s) THEN '(none on anchor date)'" % elsewhere if elsewhere else ""
+    other = " WHEN EXISTS (%s) THEN X'03'" % elsewhere if elsewhere else ""
     return ("COALESCE(%s, CASE WHEN EXISTS (SELECT 1 FROM holds h WHERE h.entity = %s AND h.attr = '%s' AND h.held_at <= :k"
-            " AND (h.released_at IS NULL OR h.released_at > :k)) THEN '(held)'%s ELSE '(not recorded)' END)" % (e, entity_expr, f["source_attr"], other))
+            " AND (h.released_at IS NULL OR h.released_at > :k)) THEN X'01'%s ELSE X'02' END)" % (e, entity_expr, f["source_attr"], other))
 
 
 def _compile(conn, s, req, fields, joins, known_at):
@@ -1641,8 +1742,8 @@ def _compile(conn, s, req, fields, joins, known_at):
     dims, meas = req["dimensions"], req["measures"]
     if s["form"] == "rollup":
         sel = ['"%s" AS "%s"' % (d, d) for d in dims] + ['decimal_sum(m_decimal) AS "%s"' % meas[0]]
-        where = ['"%s" = :f%d' % (f, i) for i, f in enumerate(req["filters"])]
-        args.update({"f%d" % i: v for i, v in enumerate(req["filters"].values())})
+        where = [_predicate('"%s"' % f, i, req["_predicates"][i], args)
+                 for i, f in enumerate(req["filters"])]
         sql = "SELECT %s FROM %s%s%s ORDER BY %s" % (", ".join(sel), s["sql_object"], " WHERE " + " AND ".join(where) if where else "",
                                                     " GROUP BY " + ", ".join('"%s"' % d for d in dims) if dims else "",
                                                     ", ".join('"%s"' % d for d in dims) or "1")
@@ -1702,8 +1803,25 @@ def _compile(conn, s, req, fields, joins, known_at):
                     return "(CASE WHEN (SELECT COUNT(*) %s) > 1 THEN '(conflict)' ELSE (SELECT value %s) END)" % (cond, cond)
                 return "(SELECT value %s)" % cond
 
-        def hop(key, a):   # one step along a relationship, valid on the measure's anchor date; two answers are a conflict
-            at = fcol(anchor_attr) if anchor_attr and not series and not any(fields[m].get("locality") for m in meas) else None
+        def _kind_date_anchor(base_kind):
+            mod_anchors = sorted({r[0] for r in conn.execute(
+                "SELECT DISTINCT period_anchor FROM sem_fields WHERE entity_kind = ? AND approval = 'approved'"
+                " AND period_anchor IS NOT NULL", (base_kind,)) if r[0] and _source_type(conn, r[0]) == "date"})
+            if len(mod_anchors) == 1:
+                return mod_anchors[0]
+            if len(mod_anchors) > 1:
+                chosen = req.get("anchor")
+                if chosen in mod_anchors:
+                    return chosen
+                raise _AmbiguousAnchor("ambiguous date anchor on %s (%s); specify anchor"
+                                       % (base_kind, ", ".join(mod_anchors)))
+            return None
+
+        has_loc = any(fields[m].get("locality") for m in meas)
+        fact_date_anchor = anchor_attr if (anchor_attr and not series and (not has_loc or _source_type(conn, anchor_attr) == "date")) else None
+
+        def hop(key, a, at_expr=None):   # one step along a relationship, valid on the anchor date; two answers are a conflict
+            at = at_expr if at_expr is not None else (fcol(fact_date_anchor) if fact_date_anchor else None)
             when = (" AND " + covers_day("y.", at)) if at else ""
             cond = "FROM %s y WHERE y.entity = %s AND y.attr = '%s'%s" % (mbase, key, a, when)
             return "(SELECT value %s)" % cond, "(SELECT COUNT(*) %s) > 1" % cond
@@ -1711,14 +1829,23 @@ def _compile(conn, s, req, fields, joins, known_at):
         def key_expr(kind):
             pth = paths[kind]
             if not series and kind in joined:
-                return joined[kind] + ".entity", []
+                return joined[kind] + ".entity", [], None
             start = 0
             if not series:
                 for idx, h in enumerate(pth):
                     if h["to"] in joined:
                         start = idx + 1
+            at_expr = None
             if start > 0:
-                base_al = joined[pth[start - 1]["to"]]
+                base_kind = pth[start - 1]["to"]
+                base_al = joined[base_kind]
+                if has_loc:
+                    inter_anchor = _kind_date_anchor(base_kind)
+                    if inter_anchor:
+                        if not k.NAME_RE.fullmatch(str(inter_anchor)):
+                            raise ValueError("unsafe anchor %r" % (inter_anchor,))
+                        at_expr = "(SELECT value FROM %s x WHERE x.entity = %s.entity AND x.attr = '%s')" % (
+                            mbase, base_al, inter_anchor)
                 key, conflicts = "(SELECT value FROM %s y WHERE y.entity = %s.entity AND y.attr = '%s')" % (
                     mbase, base_al, pth[start]["join_from"]), []
                 rest = pth[start + 1:]
@@ -1726,13 +1853,13 @@ def _compile(conn, s, req, fields, joins, known_at):
                 key, conflicts = fcol(pth[0]["join_from"]), []
                 rest = pth[1:]
             for h in rest:
-                key, c = hop(key, h["join_from"])
+                key, c = hop(key, h["join_from"], at_expr=at_expr)
                 conflicts.append(c)
-            return key, conflicts
+            return key, conflicts, at_expr
 
         def kcol(kind, a):
-            key, conflicts = key_expr(kind)
-            val, c = hop(key, a)
+            key, conflicts, at_expr = key_expr(kind)
+            val, c = hop(key, a, at_expr=at_expr)
             return ("(CASE WHEN %s THEN '(conflict)' ELSE %s END)" % (" OR ".join(conflicts + [c]), val),
                     "SELECT 1 FROM %s z WHERE z.entity = %s AND z.attr = '%s'" % (mbase, key, a))
         ent_f = "f.entity"
@@ -2424,7 +2551,7 @@ def build_timeseries(conn, kind, learned_at, audience="internal"):
         end = "%04d-%02d-01" % ((y + 1, 1) if mo == 12 else (y, mo + 1))
 
         def over(spans):
-            return [v for v, vf, vt in spans if (vf is None or vf < end) and (vt is None or vt > start)]
+            return [v for v, vf, vt in spans if (vf is None or vf < end) and (vt is None or vt >= start)]
         for e, by in sorted(rows.items()):
             if not over(by.get(ser["on"], [])):
                 continue
@@ -2681,6 +2808,7 @@ def stitch(conn, req, record=True):
     dimension conforms to a part when it reads that part's kind (or a kind it reaches by one path), or when a field of
     the same role-playing group does (month: service month for claims, coverage month for members)."""
     req = dict(req)
+    req.setdefault("measures", [])
     req.setdefault("dimensions", [])
     req.setdefault("filters", {})
     req.setdefault("audience", "internal")
@@ -2692,7 +2820,6 @@ def stitch(conn, req, record=True):
     def stop(status):
         out["status"] = status
         return _finish(conn, out, record)
-    ratio = field(conn, req["measures"][0])
     for unsupported in ("shape", "explore"):
         if req.get(unsupported):
             step("Q2 admit", "refused", "a stitched ratio has no %s" % unsupported, "", "stitched ratios")
@@ -2700,6 +2827,10 @@ def stitch(conn, req, record=True):
     if len(req["measures"]) != 1:
         step("Q1 resolve", "refused", "a ratio is asked on its own", "sem_fields", "one stitched measure")
         return stop("refused: a ratio is asked on its own")
+    ratio = field(conn, req["measures"][0])
+    if not ratio:
+        step("Q1 resolve", "refused", "'%s' matches no field" % req["measures"][0], "sem_fields", "one name, one field (C8)")
+        return stop("refused: unknown name")
     if ratio["sensitivity"] is None or AUDIENCE[ratio["sensitivity"]] > AUDIENCE[req["audience"]]:
         step("Q1b audience", "refused", "%s is not readable by '%s'" % (ratio["field"], req["audience"]), "sem_fields", "deny by default")
         return stop("refused: audience")
@@ -2761,7 +2892,21 @@ def stitch(conn, req, record=True):
                                                                  " and ".join(fits), p), "sem_fields, sem_edges", "conformed dimensions")
                 return stop("refused: dimension doesn't conform")
             mapping[d] = fits[0]
+        # Check each part before building a subrequest. Two names can conform to one field.
+        filter_names = {}
+        for name in req["filters"]:
+            target = mapping[name]
+            if target in filter_names:
+                step("S1 conform", "held", "'%s' and '%s' filter the same field for %s. Use one filter per field." %
+                     (*sorted((filter_names[target], name)), p), "sem_fields", "one filter per field")
+                return stop("held: duplicate filter")
+            filter_names[target] = name
         parts[p] = mapping
+    for p, mapping in parts.items():
+        dup = _duplicate_alias(req["dimensions"], mapping)
+        if dup:
+            step("S1 conform", "held", _dup_detail(dup, "dimension", " for %s" % p), "sem_fields", "one dimension per field")
+            return stop("held: duplicate dimension")
     if mart_rows:
         outside = sorted({mp[d] for mp in parts.values() for d in mp} - set(mart_rows["fields"]))
         if outside:
@@ -2773,6 +2918,12 @@ def stitch(conn, req, record=True):
              "mart rows", "a mart answers inside its subject")
     step("S1 conform", "pass", "; ".join("%s by %s" % (p, ", ".join("%s as %s" % (m, d) for d, m in mp.items()) or "nothing")
                                          for p, mp in parts.items()), "sem_fields, sem_edges", "conformed dimensions")
+    if mart_rows:
+        conformed_outside = sorted({h for mp in parts.values() for h in mp.values()} - set(mart_rows["fields"]))
+        if conformed_outside:
+            step("Q1c mart", "refused", "%s publishes %s; not %s" % (req["mart"], ", ".join(mart_rows["fields"]),
+                 ", ".join(conformed_outside)), "mart rows", "a mart answers inside its subject")
+            return stop("refused: outside the mart")
     answers = {}
     for p, mp in parts.items():
         sub = {"measures": [p], "dimensions": [mp[d] for d in req["dimensions"]],
@@ -2820,8 +2971,13 @@ def stitch(conn, req, record=True):
     step("S3 stitch", "pass", "%d rows; the ratio is blank, not zero, in %d with no %s rows as of the cutoff (they may not have arrived)"
          " and %d with no %s" % (len(rows), zeroed, num, unmatched - zeroed, den),
          "", "join on conformed dimension values")
+    ratio_caveats = _rows(conn, "SELECT subject, kind, text FROM sem_context WHERE approval='approved'"
+                                " AND kind IN ('caveat','breaks') AND subject = ?", ("field:" + ratio["field"],))
+    all_caveats = sorted({json.dumps(c, sort_keys=True) for c in ratio_caveats + [
+        c for r in answers.values() for c in r.get("caveats", [])]})
     out.update(rows=rows, fields=sorted({ratio["field"]} | set(of)),
                holds=sorted({json.dumps(h, sort_keys=True) for r in answers.values() for h in r["holds"]}),
+               caveats=[json.loads(c) for c in all_caveats],
                alternatives=[], served_by={"surface": "stitched", "form": "stitch", "tier": "+".join(r["served_by"]["tier"] for r in answers.values()),
                           "built_at": "+".join(r["served_by"]["built_at"] for r in answers.values()), "keyset": None, "parts": {p: r["served_by"]["surface"] for p, r in answers.items()},
                           "why": "a ratio across kinds: each part on its own cheapest eligible surface", "label": "governed"})
@@ -3091,6 +3247,61 @@ def _attr_readable(conn, entity, attr, audience):
     return _readable(conn, attr, kind, audience)
 
 
+def _links_as_of(conn, entity, known_at):
+    """Links into or out of `entity` as known at `known_at` (same authoritative selection and shape as k.why())."""
+    return conn.execute(
+        "WITH cur AS ("
+        " SELECT * FROM store WHERE entity GLOB 'edge:*' AND learned_at <= :k"
+        " AND (superseded_at IS NULL OR superseded_at > :k)"
+        "), auth AS ("
+        " SELECT * FROM cur c WHERE NOT EXISTS (SELECT 1 FROM cur o WHERE o.entity = c.entity AND o.attr = c.attr"
+        "  AND o.stmt_id <> c.stmt_id AND ((o.approval = 'approved') > (c.approval = 'approved')"
+        "   OR ((o.approval = 'approved') = (c.approval = 'approved') AND (IFNULL(o.valid_from, '') > IFNULL(c.valid_from, '')"
+        "    OR (IFNULL(o.valid_from, '') = IFNULL(c.valid_from, '') AND o.stmt_id > c.stmt_id)))))"
+        ")"
+        " SELECT edge, from_entity, kind, to_entity, rule, approval, origin FROM ("
+        "  SELECT entity AS edge,"
+        "   MAX(CASE WHEN attr='from' THEN value END) AS from_entity,"
+        "   MAX(CASE WHEN attr='kind' THEN value END) AS kind,"
+        "   MAX(CASE WHEN attr='to' THEN value END) AS to_entity,"
+        "   MAX(CASE WHEN attr='rule' THEN value END) AS rule,"
+        "   CASE WHEN SUM(approval <> 'approved') = 0 THEN 'approved'"
+        "        WHEN SUM(approval = 'rejected') > 0 THEN 'rejected' ELSE 'proposed' END AS approval,"
+        "   MAX(origin) AS origin"
+        "  FROM auth GROUP BY entity"
+        " ) WHERE from_entity = :e OR to_entity = :e ORDER BY edge",
+        {"k": known_at, "e": entity}).fetchall()
+
+
+def _entity_readable(conn, entity, rows, audience):
+    """Audience gate for metadata entities (note:, dimval:, proposal:, mart:) referencing fields or data attributes."""
+    by_attr = {r["attr"].replace(P, ""): r["value"] for r in rows}
+    if entity.startswith(("note:", "proposal:")):
+        subj = by_attr.get("subject") or ""
+        if subj.startswith("field:"):
+            return _readable_field(conn, subj[6:], audience)
+        if subj.startswith("mart:"):
+            mrows = _rows(conn, "SELECT attr, value FROM current WHERE entity = ?", (subj,))
+            return _entity_readable(conn, subj, mrows, audience) if mrows else True
+        if ":" in subj and subj.split(":", 1)[0] in _kinds_declared(conn):
+            prop_attr = by_attr.get("proposed_attr")
+            return _attr_readable(conn, subj, prop_attr, audience) if prop_attr else False
+    elif entity.startswith("dimval:"):
+        df = by_attr.get("dim_field") or ""
+        return bool(df) and _readable_field(conn, df, audience)
+    elif entity.startswith("mart:"):
+        flds = [x for x in (by_attr.get("mart_fields") or "").split("|") if x]
+        if any(not _readable_field(conn, x, audience) for x in flds):
+            return False
+        scope = by_attr.get("mart_scope")
+        skind = by_attr.get("mart_scope_kind")
+        if scope and skind:
+            ks = keyset(conn, scope, skind, audience=audience)
+            if ks.get("status") != "ok":
+                return False
+    return True
+
+
 def trace(conn, entity, attr, known_at=None, audience="internal"):
     """One call that walks a value back to where it came from: every stored version (value, valid span, origin,
     approval, who approved it, when it was learned and superseded), the batch that admitted it, the delivery row it
@@ -3103,13 +3314,19 @@ def trace(conn, entity, attr, known_at=None, audience="internal"):
                                              " superseded_at, came_from, admitted_in FROM store WHERE entity = ? AND attr = ? AND learned_at <= ?"
                                              " ORDER BY stmt_id", (entity, attr, known_at))]
     for v in versions:
+        if v["superseded_at"] and v["superseded_at"] > known_at:
+            v["superseded_at"] = None
         v["delivery"] = [dict(r) for r in _rows(conn, "SELECT batch_id, source_row, source, value FROM intake WHERE batch_id = ? AND"
                                                       " entity = ? AND attr = ?", (v["admitted_in"], entity, attr))]
         run = conn.execute("SELECT run_id FROM admitted_batches WHERE batch_id = ?", (v["admitted_in"],)).fetchone()
         v["run"] = run[0] if run else None
         v["receipt"] = [dict(zip(("step", "name", "check", "result", "detail"), r)) for r in k.receipts(conn, run[0])] if run else []
     holds = [dict(r) for r in _rows(conn, "SELECT * FROM holds WHERE entity = ? AND attr = ? AND held_at <= ?", (entity, attr, known_at))]
-    links = [dict(zip(("edge", "from", "kind", "to", "rule", "approval", "origin"), r)) for r in k.why(conn, entity)]
+    for h in holds:
+        if h.get("released_at") and h["released_at"] > known_at:
+            h["released_at"] = None
+            h["released_by"] = None
+    links = [dict(zip(("edge", "from", "kind", "to", "rule", "approval", "origin"), r)) for r in _links_as_of(conn, entity, known_at)]
     return {"entity": entity, "attr": attr, "status": "ok", "audience": audience, "versions": versions, "holds": holds, "links": links,
             "found": bool(versions or holds)}
 
@@ -3123,6 +3340,8 @@ def object_page(conn, entity, audience="internal"):
     rows = _rows(conn, "SELECT attr, value, origin, approval, approved_by, learned_at FROM current WHERE entity = ? ORDER BY attr", (entity,))
     if not rows:
         return "# %s\n\n_not recorded_\n" % entity
+    if not _entity_readable(conn, entity, rows, audience):
+        return "# %s\n\n_not readable by '%s'_\n" % (entity, audience)
     hidden = [r for r in rows if not _attr_readable(conn, entity, r["attr"], audience)]
     rows = [r for r in rows if r not in hidden]
     lines = ["# %s" % entity, "", "| Row | Value | Origin | Approval |", "|---|---|---|---|"]

@@ -557,7 +557,11 @@ class Readers(Base):
         one = [("orders", ["id"], [r["record"]])]
         path = os.path.join(self.tmp, "singer_schema.jsonl")
 
+        qty = {"type": ["integer", "null"]}
+        plus = schema({"sku": txt, "id": txt, "qty": qty}, ["id"])
         accepted = (
+            ("nullable_growth", [a, r, plus, rec(id="B", sku="C", qty=3), plus],
+             [("orders", ["id"], [dict(r["record"], qty=None), {"id": "B", "sku": "C", "qty": 3}])]),
             ("single", [a, r], one),
             ("repeat", [a, r, a, r], [("orders", ["id"], [r["record"], r["record"]])]),
             ("reordered", [a, r, schema({"sku": txt, "id": txt}, ["id"])], one),
@@ -578,6 +582,18 @@ class Readers(Base):
                 self.assertEqual([(s.name, s.key, s.rows) for s in ss], expected)
 
         refused = (
+            ("rename", [a, r, schema({"id": txt, "code": txt}, ["id"])], "dropped or renamed.*sku"),
+            ("drop_added", [a, r, plus, a], "dropped or renamed.*qty"),
+            ("required", [a, r, dict(plus, schema=dict(plus["schema"], required=["qty"]))], "required.*qty"),
+            ("used", [a, rec(id="B", qty="007"), plus], "earlier RECORD.*qty"),
+            ("new_identity", [schema({"id": txt}), rec(id="0012"),
+                              schema({"id": txt, "eid": dict(qty, **{"x-derpybase-entity-id": True})})],
+             "new identity.*eid"),
+            ("nested_required", [a, r, schema({"id": txt, "sku": txt, "detail": {
+                "type": "object", "properties": {"qty": qty}, "required": ["qty"]}}, ["id"])],
+             "required.*detail__qty"),
+            ("nullable_change", [a, r, schema({"id": txt, "sku": {"type": ["string", "null"]}}, ["id"])], "type.*sku"),
+            ("nonnullable", [a, r, schema({"id": txt, "sku": txt, "qty": num}, ["id"])], "non-nullable.*qty"),
             ("leading_zeros", [a, r, b], "line 3 stream 'orders' changes SCHEMA.*first declared at line 1"),
             ("integer_to_text", [b, rec(id=12, sku="A"), a], "line 3 stream 'orders' changes SCHEMA.*first declared at line 1"),
             ("replace_key", [a, r, dict(a, key_properties=["sku"])], "changes SCHEMA.*first declared at line 1"),
@@ -3224,13 +3240,15 @@ class Exactness(Base):
         land = os.path.join(self.tmp, "land")
         for i, extra in enumerate(({}, {"days_supply": 30})):
             @dlt.resource(primary_key="fill_id", name="fills")
-            def gen(extra=extra, i=i):
+            def gen():  # consumed below, before the loop advances (no mutable dlt config defaults)
                 yield dict({"fill_id": "RX%d" % i, "paid_amt": decimal.Decimal("1.5")}, **extra)
             dlt.pipeline("t_land", destination=dlt_bridge.landing(land), pipelines_dir=os.path.join(self.tmp, ".dlt%d" % i)).run(gen())
         lines = [json.loads(x) for x in open(os.path.join(land, "fills.singer.jsonl"))]
         self.assertEqual(sum(1 for m in lines if m["type"] == "SCHEMA"), 2)
         s = readers.open_source(land)[1][0]
         self.assertIn("days_supply", [c["name"] for c in s.columns])
+        self.assertEqual(s.key, ["fill_id"])
+        self.assertEqual([(r["fill_id"], r["days_supply"]) for r in s.rows], [("RX0", None), ("RX1", "30")])
 
 
 # ------------------------------------------------------------------------------------------------ dlt

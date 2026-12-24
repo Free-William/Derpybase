@@ -169,20 +169,184 @@ def any_path_matches(paths, pattern_spec):
     return any(path_matches(p, pattern_spec) for p in paths)
 
 
-def run_git(root, *args, timeout=30):
+EMPTY_BLOB_SHA = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+GIT_C_UNESCAPES = {
+    ord("a"): 0x07,
+    ord("b"): 0x08,
+    ord("t"): 0x09,
+    ord("n"): 0x0A,
+    ord("v"): 0x0B,
+    ord("f"): 0x0C,
+    ord("r"): 0x0D,
+    ord('"'): 0x22,
+    ord("\\"): 0x5C,
+}
+
+
+def run_git_bytes(root, *args, timeout=30):
     try:
         proc = subprocess.run(
             ["git", "-c", "core.quotePath=false", "-C", root] + list(args),
             capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
             timeout=timeout,
             creationflags=NO_WINDOW,
         )
         return proc.returncode, proc.stdout, proc.stderr
+    except subprocess.TimeoutExpired as exc:
+        return 124, b"", str(exc).encode("utf-8", errors="replace")
     except (OSError, subprocess.SubprocessError) as exc:
-        return 127, "", str(exc)
+        return 127, b"", str(exc).encode("utf-8", errors="replace")
+
+
+def run_git(root, *args, timeout=30):
+    rc, out_b, err_b = run_git_bytes(root, *args, timeout=timeout)
+    return rc, out_b.decode("utf-8", errors="replace"), err_b.decode("utf-8", errors="replace")
+
+
+def _extract_inspectable_patterns(hygiene_rows):
+    """Collect explicit (non-wildcard) file patterns inspected by hygiene/syntax/csv rules."""
+    pats = []
+    seen = set()
+    for default_pat in ("*.py", "*.csv"):
+        pats.append(default_pat)
+        seen.add(default_pat)
+    for row in hygiene_rows:
+        for pat in (row.get("applies_to") or "").split("|"):
+            p = pat.strip()
+            if p and p != "*" and p not in seen:
+                pats.append(p)
+                seen.add(p)
+    return tuple(pats)
+
+
+def _is_inspectable_source(rel_path, inspectable_patterns):
+    return any(path_matches(rel_path, pat) for pat in inspectable_patterns)
+
+
+def _unquote_git_path_bytes(raw_b):
+    """Decode Git C-style quoted path bytes (per git quote.c); return None if malformed."""
+    if len(raw_b) < 2 or raw_b[0:1] != b'"' or raw_b[-1:] != b'"':
+        return raw_b
+    out = bytearray()
+    i = 1
+    end = len(raw_b) - 1
+    while i < end:
+        ch = raw_b[i]
+        if ch != 0x5C:  # backslash
+            out.append(ch)
+            i += 1
+            continue
+        i += 1
+        if i >= end:
+            return None
+        esc = raw_b[i]
+        if esc in GIT_C_UNESCAPES:
+            out.append(GIT_C_UNESCAPES[esc])
+            i += 1
+        elif 0x30 <= esc <= 0x33 and i + 2 < end:
+            d1, d2, d3 = raw_b[i], raw_b[i + 1], raw_b[i + 2]
+            if not (0x30 <= d2 <= 0x37 and 0x30 <= d3 <= 0x37):
+                return None
+            out.append(((d1 - 0x30) << 6) | ((d2 - 0x30) << 3) | (d3 - 0x30))
+            i += 3
+        else:
+            return None
+    return bytes(out)
+
+
+def _decode_git_path(raw_b, strip_prefix=b"b/", known_paths=None):
+    """Decode a path field from a git diff header (C-quoted or raw) and strip optional prefix."""
+    quoted = raw_b.startswith(b'"')
+    if quoted:
+        if raw_b.endswith(b'"\t'):
+            raw_b = raw_b[:-1]
+        unq = _unquote_git_path_bytes(raw_b)
+        if unq is None:
+            return None
+        if strip_prefix and unq.startswith(strip_prefix):
+            unq = unq[len(strip_prefix):]
+        return unq.decode("utf-8", errors="replace")
+    unq = raw_b
+    if strip_prefix and unq.startswith(strip_prefix):
+        unq = unq[len(strip_prefix):]
+    text = unq.decode("utf-8", errors="replace")
+    if known_paths is not None:
+        if text in known_paths:
+            return text
+        if text.endswith("\t") and text[:-1] in known_paths:
+            return text[:-1]
+        return text
+    if text.endswith("\t"):
+        return text[:-1]
+    return text
+
+
+def _scan_quoted_token(raw_b, start):
+    """Return end index (exclusive) of a C-quoted token starting at raw_b[start] == b'"', or -1."""
+    i = start + 1
+    n = len(raw_b)
+    while i < n:
+        ch = raw_b[i]
+        if ch == 0x5C:  # backslash
+            i += 2
+            continue
+        if ch == 0x22:  # closing quote
+            return i + 1
+        i += 1
+    return -1
+
+
+def _parse_diff_git_dst(rest_b, known_paths=None):
+    """Extract destination path from the remainder of a `diff --git <src> <dst>` line."""
+    if rest_b.startswith(b'"'):
+        end1 = _scan_quoted_token(rest_b, 0)
+        if end1 > 0 and end1 < len(rest_b) and rest_b[end1:end1 + 1] == b" ":
+            return _decode_git_path(rest_b[end1 + 1:], strip_prefix=b"b/", known_paths=known_paths)
+        return None
+    # Identical unquoted src/dst: `a/<path> b/<path>`
+    n = len(rest_b)
+    if n >= 5 and n % 2 == 1:
+        mid = n // 2
+        if (rest_b[mid:mid + 1] == b" " and rest_b[:2] == b"a/" and rest_b[mid + 1:mid + 3] == b"b/"
+                and rest_b[2:mid] == rest_b[mid + 3:]):
+            return rest_b[2:mid].decode("utf-8", errors="replace")
+    # Fallback when src is unquoted and dst is quoted or renamed: check known_paths if available
+    if known_paths:
+        matches = []
+        for p in known_paths:
+            pb = p.encode("utf-8")
+            if rest_b.endswith(b" b/" + pb):
+                matches.append(p)
+        if len(matches) == 1:
+            return matches[0]
+    if rest_b.endswith(b'"'):
+        idx = rest_b.find(b' "b/')
+        if idx != -1:
+            return _decode_git_path(rest_b[idx + 1:], strip_prefix=b"b/", known_paths=known_paths)
+    return None
+
+
+def _parse_binary_differ_dst(line_b, known_paths=None):
+    """Fallback parser for `Binary files <src> and <dst> differ` when section_file was unknown."""
+    prefix = b"Binary files "
+    suffix = b" differ"
+    if not (line_b.startswith(prefix) and line_b.endswith(suffix)):
+        return None
+    body = line_b[len(prefix):-len(suffix)]
+    if body.endswith(b" and /dev/null"):
+        return None
+    if body.endswith(b'"'):
+        idx = body.rfind(b' and "b/')
+        if idx != -1:
+            return _decode_git_path(body[idx + 5:], strip_prefix=b"b/", known_paths=known_paths)
+    if known_paths:
+        matches = [p for p in known_paths if body.endswith(b" and b/" + p.encode("utf-8"))]
+        if len(matches) == 1:
+            return matches[0]
+    idx = body.rfind(b" and b/")
+    if idx != -1:
+        return body[idx + 7:].decode("utf-8", errors="replace")
+    return None
 
 
 def detect_repo_root(start=None):
@@ -204,34 +368,60 @@ def detect_base_ref(root, requested=None):
     return "", "", "could not resolve any default base ref (origin/master, master, origin/main, main, HEAD)"
 
 
-def _parse_name_status_z(raw_out):
-    """Parse `git diff --name-status -z` output without losing spaces, quotes, or Unicode."""
-    tokens = raw_out.split("\x00")
-    if tokens and tokens[-1] == "":
+def _parse_diff_raw_z(raw_bytes):
+    """Parse `git diff --raw --no-abbrev -z` bytes without corrupting CR, quotes, backslashes, or Unicode."""
+    tokens = raw_bytes.split(b"\x00")
+    if tokens and tokens[-1] == b"":
         tokens.pop()
     status_map = {}
+    raw_entries = {}
     i = 0
     while i < len(tokens):
-        code = tokens[i]
+        meta = tokens[i].decode("utf-8", errors="replace")
         i += 1
-        if not code:
+        if not meta.startswith(":"):
             continue
+        parts = meta[1:].split(" ")
+        if len(parts) < 5:
+            continue
+        old_mode, new_mode, old_oid, new_oid, code = parts[0], parts[1], parts[2], parts[3], parts[4]
         if code[0] in ("R", "C"):
             if i + 1 < len(tokens):
-                rel = tokens[i + 1].replace("\\", "/")
+                rel = tokens[i + 1].decode("utf-8", errors="replace")
                 status_map[rel] = code
+                raw_entries[rel] = {
+                    "old_mode": old_mode,
+                    "new_mode": new_mode,
+                    "old_oid": old_oid,
+                    "new_oid": new_oid,
+                    "status": code,
+                }
             i += 2
         else:
             if i < len(tokens):
-                rel = tokens[i].replace("\\", "/")
+                rel = tokens[i].decode("utf-8", errors="replace")
                 status_map[rel] = code
+                raw_entries[rel] = {
+                    "old_mode": old_mode,
+                    "new_mode": new_mode,
+                    "old_oid": old_oid,
+                    "new_oid": new_oid,
+                    "status": code,
+                }
             i += 1
-    return status_map
+    return status_map, raw_entries
 
 
-def collect_git_context(root, base_arg=None, head_arg=None):
+def collect_git_context(root, base_arg=None, head_arg=None, inspectable_patterns=None):
     """Collect exact base/head SHAs, merge-base, changed file status, added lines, and merge-tree status."""
     errors = []
+    if inspectable_patterns is None:
+        try:
+            _, default_hygiene = load_table(DEFAULT_ROWS, "hygiene.csv")
+            inspectable_patterns = _extract_inspectable_patterns(default_hygiene)
+        except OSError:
+            inspectable_patterns = ("*.py", "*.js", "*.mjs", "*.html", "*.css", "*.csv", "*.md", "*.json", "*.jsonl", "*.ps1", "*.sh")
+
     base_ref, base_sha, base_err = detect_base_ref(root, base_arg)
     if base_err:
         errors.append(base_err)
@@ -250,69 +440,153 @@ def collect_git_context(root, base_arg=None, head_arg=None):
     branch_name = branch_out.strip() if rc_br == 0 else ""
 
     merge_base = ""
+    merge_base_failed = False
     if base_sha and head_sha:
-        rc_mb, mb_out, _ = run_git(root, "merge-base", base_sha, head_sha)
-        if rc_mb == 0:
+        rc_mb, mb_out, mb_err = run_git(root, "merge-base", base_sha, head_sha)
+        if rc_mb == 0 and mb_out.strip():
             merge_base = mb_out.strip()
+        elif rc_mb == 1:
+            # Unrelated histories: no common ancestor exists.
+            merge_base = ""
+        else:
+            merge_base_failed = True
+            errors.append(
+                "failed to resolve merge-base between %s and %s: %s"
+                % (base_sha[:10], head_sha[:10], (mb_err or mb_out).strip() or ("git merge-base exit %d" % rc_mb))
+            )
     diff_base = merge_base or base_sha
 
     status_map = {}
-    if base_sha and head_sha:
+    raw_entries = {}
+    if base_sha and head_sha and not merge_base_failed:
         if worktree_mode:
-            rc_ns, ns_out, ns_err = run_git(root, "diff", "--name-status", "-z", diff_base)
+            rc_ns, ns_out, ns_err = run_git_bytes(root, "diff", "--raw", "--no-abbrev", "-z", diff_base)
         else:
-            rc_ns, ns_out, ns_err = run_git(root, "diff", "--name-status", "-z", diff_base, head_sha)
+            rc_ns, ns_out, ns_err = run_git_bytes(root, "diff", "--raw", "--no-abbrev", "-z", diff_base, head_sha)
         if rc_ns == 0:
-            status_map.update(_parse_name_status_z(ns_out))
+            smap, rentries = _parse_diff_raw_z(ns_out)
+            status_map.update(smap)
+            raw_entries.update(rentries)
         else:
-            errors.append("failed to collect changed files: %s" % ((ns_err or ns_out).strip() or "git diff exit %d" % rc_ns))
+            err_msg = (ns_err or ns_out).decode("utf-8", errors="replace").strip()
+            errors.append("failed to collect changed files: %s" % (err_msg or "git diff exit %d" % rc_ns))
 
     untracked = []
     dirty = False
-    rc_st, st_out, st_err = run_git(root, "status", "--porcelain", "-z")
+    rc_st, st_out, st_err = run_git_bytes(root, "status", "--porcelain", "-z", "--untracked-files=normal")
     if rc_st == 0:
         dirty = bool(st_out)
     else:
-        errors.append("failed to read git status: %s" % ((st_err or st_out).strip() or "git status exit %d" % rc_st))
+        err_msg = (st_err or st_out).decode("utf-8", errors="replace").strip()
+        errors.append("failed to read git status: %s" % (err_msg or "git status exit %d" % rc_st))
     if worktree_mode and not errors:
-        rc_un, un_out, un_err = run_git(root, "ls-files", "--others", "--exclude-standard", "-z")
+        rc_un, un_out, un_err = run_git_bytes(root, "ls-files", "--others", "--exclude-standard", "-z")
         if rc_un == 0:
-            for item in un_out.split("\x00"):
-                rel = item.replace("\\", "/")
+            for item_b in un_out.split(b"\x00"):
+                rel = item_b.decode("utf-8", errors="replace")
                 if rel:
                     untracked.append(rel)
                     status_map.setdefault(rel, "?")
         else:
-            errors.append("failed to list untracked files: %s" % ((un_err or un_out).strip() or "git ls-files exit %d" % rc_un))
+            err_msg = (un_err or un_out).decode("utf-8", errors="replace").strip()
+            errors.append("failed to list untracked files: %s" % (err_msg or "git ls-files exit %d" % rc_un))
 
     changed = sorted(status_map)
     live_files = sorted(p for p, code in status_map.items() if not code.startswith("D"))
     deleted_files = sorted(p for p, code in status_map.items() if code.startswith("D"))
+    live_set = set(live_files)
 
-    # Parse added lines from unified diff with zero context
+    # Parse added lines from unified diff bytes with zero context (LF-only record splitting)
     added_lines = {}
-    if base_sha and head_sha:
+    diff_flags = [
+        "-c", "diff.suppressBlankEmpty=false",
+        "-c", "diff.noprefix=false",
+        "-c", "diff.mnemonicPrefix=false",
+        "diff", "-U0", "--no-color", "--no-ext-diff", "--no-textconv",
+        "--src-prefix=a/", "--dst-prefix=b/",
+    ]
+    if base_sha and head_sha and not merge_base_failed:
         if worktree_mode:
-            rc_df, df_out, df_err = run_git(
-                root, "diff", "-U0", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", diff_base
-            )
+            rc_df, df_out, df_err = run_git_bytes(root, *(diff_flags + [diff_base]))
         else:
-            rc_df, df_out, df_err = run_git(
-                root, "diff", "-U0", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", diff_base, head_sha
-            )
+            rc_df, df_out, df_err = run_git_bytes(root, *(diff_flags + [diff_base, head_sha]))
         if rc_df == 0:
-            added_lines.update(parse_added_lines(df_out, known_paths=set(status_map)))
+            parsed = parse_diff_bytes(df_out, known_paths=set(status_map))
+            added_lines.update(parsed["added_lines"])
+            seen_files = set(parsed["seen_files"])
+            binary_files = set(parsed["binary_files"])
+            errors.extend(parsed["errors"])
+
+            # Re-diff inspectable source/text files flagged as binary (e.g. NUL byte in comment or -diff attr)
+            binary_inspectable = sorted(
+                p for p in binary_files if p in live_set and _is_inspectable_source(p, inspectable_patterns)
+            )
+            if binary_inspectable:
+                text_args = [
+                    "--literal-pathspecs",
+                    "-c", "diff.suppressBlankEmpty=false",
+                    "-c", "diff.noprefix=false",
+                    "-c", "diff.mnemonicPrefix=false",
+                    "diff", "--text", "-U0", "--no-color", "--no-ext-diff", "--no-textconv",
+                    "--src-prefix=a/", "--dst-prefix=b/",
+                    diff_base,
+                ]
+                if not worktree_mode:
+                    text_args.append(head_sha)
+                text_args.append("--")
+                text_args.extend(binary_inspectable)
+                rc_tx, tx_out, tx_err = run_git_bytes(root, *text_args)
+                if rc_tx == 0:
+                    tx_parsed = parse_diff_bytes(tx_out, known_paths=set(binary_inspectable))
+                    added_lines.update(tx_parsed["added_lines"])
+                    seen_files.update(tx_parsed["seen_files"])
+                    errors.extend(tx_parsed["errors"])
+                    for p in binary_inspectable:
+                        if p in tx_parsed["binary_files"] or p not in tx_parsed["seen_files"]:
+                            errors.append("unreviewed binary diff for inspectable source file %r" % p)
+                        else:
+                            binary_files.discard(p)
+                else:
+                    err_msg = (tx_err or tx_out).decode("utf-8", errors="replace").strip()
+                    errors.append(
+                        "failed to collect text diff for binary-flagged source file(s) (%s): %s"
+                        % (", ".join(binary_inspectable), err_msg or ("git diff --text exit %d" % rc_tx))
+                    )
+
+            # Verify every content-changed regular inspectable file was mapped to diff hunks
+            for rel, entry in sorted(raw_entries.items()):
+                if rel not in live_set or not _is_inspectable_source(rel, inspectable_patterns):
+                    continue
+                if entry["new_mode"] in ("120000", "160000"):
+                    continue
+                if entry["old_oid"] == entry["new_oid"]:
+                    continue
+                if entry["old_mode"] == "000000" and entry["new_oid"] == EMPTY_BLOB_SHA:
+                    continue
+                if worktree_mode and entry["new_oid"] == ("0" * 40) and entry["old_mode"] != entry["new_mode"]:
+                    continue
+                if rel not in seen_files and rel not in binary_files:
+                    errors.append("incomplete diff coverage: no hunks mapped for changed source file %r" % rel)
         else:
-            errors.append("failed to collect diff hunks: %s" % ((df_err or df_out).strip() or "git diff exit %d" % rc_df))
+            err_msg = (df_err or df_out).decode("utf-8", errors="replace").strip()
+            errors.append("failed to collect diff hunks: %s" % (err_msg or "git diff exit %d" % rc_df))
     if worktree_mode and not errors:
         for rel in untracked:
             full = os.path.join(root, rel)
             if os.path.isfile(full):
-                with open(full, "rb") as fh:
-                    raw = fh.read()
-                if b"\x00" not in raw:
-                    text = raw.decode("utf-8", errors="replace")
-                    added_lines[rel] = [(i, ln) for i, ln in enumerate(text.splitlines(), 1)]
+                try:
+                    with open(full, "rb") as fh:
+                        raw = fh.read()
+                except OSError:
+                    continue
+                if b"\x00" not in raw or _is_inspectable_source(rel, inspectable_patterns):
+                    raw_lines = raw.split(b"\n")
+                    if raw_lines and raw_lines[-1] == b"":
+                        raw_lines.pop()
+                    added_lines[rel] = [
+                        (i, (ln[:-1] if ln.endswith(b"\r") else ln).decode("utf-8", errors="replace"))
+                        for i, ln in enumerate(raw_lines, 1)
+                    ]
 
     # Merge-tree cleanliness against base_sha (only meaningful when comparing commits)
     merge_clean = "unavailable"
@@ -359,89 +633,156 @@ def collect_git_context(root, base_arg=None, head_arg=None):
         "merge_clean": merge_clean,
         "merge_conflicts": merge_conflicts,
         "merge_unavailable_reason": merge_unavailable_reason,
+        "_blob_cache": {},
+        "_read_errors": {},
     }
 
 
-def parse_added_lines(diff_text, known_paths=None):
-    """Extract {rel_path: [(new_lineno, line_text), ...]} from unified `git diff` output.
+def parse_diff_bytes(diff_data, known_paths=None):
+    """Parse unified `git diff` bytes using LF-only record splitting and strict hunk/path verification.
 
     Tracks hunk line counts (`@@ -a,b +c,d @@`) so added/deleted/context lines inside a hunk
-    (such as JS `++ counter;` rendered as `+++ counter;` or `++counter;` rendered as `+++counter;`)
-    are never misinterpreted as file or hunk headers.
+    (such as JS `++ counter;` rendered as `+++ counter;` or lone CR bytes inside lines)
+    are never misinterpreted as file or hunk headers. Records parse errors on unmapped paths
+    or inconsistent/truncated hunk counts instead of silently dropping additions.
     """
+    diff_bytes = diff_data.encode("utf-8", errors="replace") if isinstance(diff_data, str) else diff_data
     out = {}
+    seen_files = set()
+    binary_files = set()
+    parse_errors = []
+    section_file = None
     cur_file = None
+    cur_file_deleted = False
     cur_line = 0
     old_rem = 0
     new_rem = 0
-    lines = diff_text.split("\n")
-    if lines and lines[-1] == "":
+    lines = diff_bytes.split(b"\n")
+    if lines and lines[-1] == b"":
         lines.pop()
-    for raw in lines:
-        if raw.endswith("\r"):
-            raw = raw[:-1]
+    for raw_b in lines:
         if old_rem > 0 or new_rem > 0:
-            if raw.startswith("+") and new_rem > 0:
+            if raw_b.startswith(b"+") and new_rem > 0:
+                body_b = raw_b[1:-1] if raw_b.endswith(b"\r") else raw_b[1:]
                 if cur_file is not None:
-                    out.setdefault(cur_file, []).append((cur_line, raw[1:]))
+                    out.setdefault(cur_file, []).append((cur_line, body_b.decode("utf-8", errors="replace")))
                 cur_line += 1
                 new_rem -= 1
                 continue
-            if raw.startswith("-") and old_rem > 0:
+            if raw_b.startswith(b"-") and old_rem > 0:
                 old_rem -= 1
                 continue
-            if raw.startswith(" "):
-                if old_rem > 0:
-                    old_rem -= 1
-                if new_rem > 0:
-                    new_rem -= 1
+            if raw_b.startswith(b" ") and old_rem > 0 and new_rem > 0:
+                old_rem -= 1
+                new_rem -= 1
                 cur_line += 1
                 continue
-            if raw.startswith("\\"):
+            if raw_b.startswith(b"\\"):
                 continue
-            # Malformed/truncated hunk fallback: reset hunk state and parse line as header.
+            parse_errors.append(
+                "inconsistent diff hunk count for %s (old_rem=%d, new_rem=%d)"
+                % (cur_file or section_file or "<unknown>", old_rem, new_rem)
+            )
             old_rem = 0
             new_rem = 0
-        if raw.startswith("diff --git "):
+        hdr_b = raw_b[:-1] if raw_b.endswith(b"\r") else raw_b
+        if hdr_b.startswith(b"diff --git "):
             cur_file = None
-        elif raw.startswith("+++ "):
-            target = raw[4:]
-            if target == "/dev/null":
+            cur_file_deleted = False
+            section_file = _parse_diff_git_dst(hdr_b[11:], known_paths=known_paths)
+        elif hdr_b.startswith(b"rename to "):
+            section_file = _decode_git_path(hdr_b[10:], strip_prefix=None, known_paths=known_paths)
+        elif hdr_b.startswith(b"copy to "):
+            section_file = _decode_git_path(hdr_b[8:], strip_prefix=None, known_paths=known_paths)
+        elif hdr_b.startswith(b"+++ "):
+            target_b = hdr_b[4:]
+            if target_b == b"/dev/null":
                 cur_file = None
+                cur_file_deleted = True
             else:
-                if target.startswith("b/"):
-                    target = target[2:]
-                if known_paths is not None and target not in known_paths and target.endswith("\t"):
-                    trimmed = target.rstrip("\t")
-                    if trimmed in known_paths:
-                        target = trimmed
-                cur_file = target.replace("\\", "/")
-        elif raw.startswith("@@ "):
-            m = HUNK_RE.match(raw)
+                cur_file_deleted = False
+                decoded = _decode_git_path(target_b, strip_prefix=b"b/", known_paths=known_paths)
+                if decoded is None or (known_paths is not None and decoded not in known_paths):
+                    parse_errors.append(
+                        "diff header path did not match known changed files: %r"
+                        % (target_b.decode("utf-8", errors="replace"),)
+                    )
+                    cur_file = None
+                else:
+                    cur_file = decoded
+                    seen_files.add(cur_file)
+        elif hdr_b.startswith(b"Binary files ") and hdr_b.endswith(b" differ"):
+            if hdr_b.endswith(b" and /dev/null differ"):
+                continue
+            bpath = section_file
+            if bpath is None or (known_paths is not None and bpath not in known_paths):
+                bpath = _parse_binary_differ_dst(hdr_b, known_paths=known_paths)
+            if bpath is None or (known_paths is not None and bpath not in known_paths):
+                parse_errors.append(
+                    "binary diff entry did not match known changed files: %r"
+                    % (hdr_b.decode("utf-8", errors="replace"),)
+                )
+            else:
+                binary_files.add(bpath)
+        elif hdr_b == b"GIT binary patch":
+            if section_file is None or (known_paths is not None and section_file not in known_paths):
+                parse_errors.append("GIT binary patch entry did not match known changed files")
+            else:
+                binary_files.add(section_file)
+        elif hdr_b.startswith(b"@@ "):
+            m = HUNK_RE.match(hdr_b.decode("utf-8", errors="replace"))
             if m:
                 old_rem = int(m.group(2)) if m.group(2) is not None else 1
                 cur_line = int(m.group(3))
                 new_rem = int(m.group(4)) if m.group(4) is not None else 1
-    return out
+                if new_rem > 0 and cur_file is None and not cur_file_deleted:
+                    parse_errors.append("diff hunk at +%d,%d has no mapped destination file" % (cur_line, new_rem))
+            else:
+                parse_errors.append("malformed diff hunk header: %r" % (hdr_b.decode("utf-8", errors="replace"),))
+    if old_rem > 0 or new_rem > 0:
+        parse_errors.append(
+            "truncated diff hunk for %s (old_rem=%d, new_rem=%d)"
+            % (cur_file or section_file or "<unknown>", old_rem, new_rem)
+        )
+    return {
+        "added_lines": out,
+        "seen_files": seen_files,
+        "binary_files": binary_files,
+        "errors": parse_errors,
+    }
+
+
+def parse_added_lines(diff_text, known_paths=None):
+    """Extract {rel_path: [(new_lineno, line_text), ...]} from unified `git diff` output."""
+    return parse_diff_bytes(diff_text, known_paths=known_paths)["added_lines"]
 
 
 def read_target_bytes(ctx, rel_path):
     """Read exact bytes of a touched file from disk (WORKTREE mode) or git show (every explicit commit)."""
+    cache = ctx.get("_blob_cache")
+    if cache is not None and rel_path in cache:
+        return cache[rel_path]
+    result = None
     if ctx["worktree_mode"]:
         full = os.path.join(ctx["root"], rel_path)
         if os.path.isfile(full):
-            with open(full, "rb") as fh:
-                return fh.read()
-        return None
-    if not ctx["head_sha"]:
-        return None
-    proc = subprocess.run(
-        ["git", "-c", "core.quotePath=false", "-C", ctx["root"], "show", "%s:%s" % (ctx["head_sha"], rel_path)],
-        capture_output=True,
-        timeout=30,
-        creationflags=NO_WINDOW,
-    )
-    return proc.stdout if proc.returncode == 0 else None
+            try:
+                with open(full, "rb") as fh:
+                    result = fh.read()
+            except OSError:
+                result = None
+    elif ctx.get("head_sha"):
+        rc, out_b, err_b = run_git_bytes(ctx["root"], "show", "%s:%s" % (ctx["head_sha"], rel_path))
+        if rc == 0:
+            result = out_b
+        else:
+            err_map = ctx.get("_read_errors")
+            if err_map is not None:
+                err_map[rel_path] = err_b.decode("utf-8", errors="replace").strip() or ("git show exit %d" % rc)
+            result = None
+    if cache is not None:
+        cache[rel_path] = result
+    return result
 
 
 def check_syntax_warnings(ctx):
@@ -482,12 +823,20 @@ def check_syntax_warnings(ctx):
 def check_diff_hygiene(ctx, hygiene_rows):
     """Run diff-scoped added-line rules and touched-file byte rules from rows/hygiene.csv."""
     findings = []
-    if not ctx["live_files"]:
+    if not ctx["live_files"] and not ctx["added_lines"]:
         return "n/a", "no touched live files", []
     # 1) Added-line rules
     added_rules = [r for r in hygiene_rows if r["scope"] == "added_line"]
+    live_set = set(ctx["live_files"])
     for rel, lines in sorted(ctx["added_lines"].items()):
-        if rel not in ctx["live_files"]:
+        if rel not in live_set:
+            findings.append({
+                "severity": "block",
+                "rule": "C03",
+                "path": rel,
+                "line": 0,
+                "detail": "diff hunks present for path absent from live_files (incomplete diff mapping)",
+            })
             continue
         is_test = bool(TEST_FILE_RE.search(rel))
         for rule in added_rules:
@@ -514,12 +863,13 @@ def check_diff_hygiene(ctx, hygiene_rows):
     for rel in ctx["live_files"]:
         raw = read_target_bytes(ctx, rel)
         if raw is None:
+            read_err = (ctx.get("_read_errors") or {}).get(rel)
             findings.append({
                 "severity": "block",
                 "rule": "C03",
                 "path": rel,
                 "line": 0,
-                "detail": "unreadable live file (missing on disk or blob unavailable)",
+                "detail": "unreadable live file (%s)" % (read_err or "missing on disk or blob unavailable"),
             })
             continue
         is_test = bool(TEST_FILE_RE.search(rel))
@@ -802,7 +1152,12 @@ def run_prepass(root, base=None, head=None, rows_dir=DEFAULT_ROWS, dry_run=False
     edge_rows = tables["ai_edges.csv"][1]
     section_rows = sorted(tables["header_sections.csv"][1], key=lambda r: (int(r["order"]), r["id"]))
 
-    ctx = collect_git_context(root, base_arg=base, head_arg=head)
+    ctx = collect_git_context(
+        root,
+        base_arg=base,
+        head_arg=head,
+        inspectable_patterns=_extract_inspectable_patterns(hygiene_rows),
+    )
     suites, mutant_dirs = route_suites_and_mutants(ctx, suite_rows)
     only_set = {x.strip() for x in (only or []) if x.strip()}
     skip_set = {x.strip() for x in (skip or []) if x.strip()}
@@ -864,6 +1219,10 @@ def run_prepass(root, base=None, head=None, rows_dir=DEFAULT_ROWS, dry_run=False
                     status = "WARN"
                     findings.append({"severity": "warn", "rule": cid, "path": "<git>", "line": 0,
                                      "detail": "merge-tree check unavailable: %s" % (ctx["merge_unavailable_reason"] or "unknown reason")})
+                elif ctx["base_sha"] and ctx["head_sha"] and not ctx["merge_base"]:
+                    status = "WARN"
+                    findings.append({"severity": "warn", "rule": cid, "path": "<git>", "line": 0,
+                                     "detail": "no common merge-base between base and head; diff fell back to base tip"})
                 if checkout_unmatched:
                     status = "WARN"
                     findings.append({"severity": "warn", "rule": cid, "path": "<git>", "line": 0,

@@ -24,6 +24,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -402,6 +403,249 @@ class HygieneAndSyntaxTests(TempGitRepo):
         self.assertFalse(report_eof["ok"], report_eof)
         h11_eof = [(f["path"], f["line"]) for f in report_eof["findings"] if f["rule"] == "H11"]
         self.assertEqual(h11_eof, [("a.js", 2), ("b.js", 3)], report_eof["findings"])
+
+    def _commit_tree_files(self, parent_sha, file_bytes_map, msg="plumbing commit"):
+        """Create a commit directly via git plumbing so special/control-char filenames test on Windows & POSIX."""
+        entries = []
+        for name, data in sorted(file_bytes_map.items(), key=lambda kv: kv[0].encode("utf-8")):
+            p_blob = subprocess.run(
+                ["git", "-C", self.root, "hash-object", "-w", "--stdin"],
+                input=data,
+                capture_output=True,
+                check=True,
+            )
+            oid = p_blob.stdout.decode("ascii").strip()
+            entries.append(("100644 blob %s\t" % oid).encode("ascii") + name.encode("utf-8") + b"\x00")
+        p_tree = subprocess.run(
+            ["git", "-C", self.root, "mktree", "-z"],
+            input=b"".join(entries),
+            capture_output=True,
+            check=True,
+        )
+        tree_sha = p_tree.stdout.decode("ascii").strip()
+        cmd = ["git", "-C", self.root, "commit-tree", tree_sha, "-m", msg]
+        if parent_sha:
+            cmd.extend(["-p", parent_sha])
+        p_commit = subprocess.run(cmd, capture_output=True, check=True)
+        return p_commit.stdout.decode("ascii").strip()
+
+    def test_quoted_and_control_char_filenames_and_mixed_two_file_regression(self):
+        base_sha = git_ok(self.root, "rev-parse", "HEAD")
+        # Each individual quoted/control-char filename must catch H11@1 (never READY, never C03@0 unreadable)
+        for bad_name in ('a"b.js', "a\tb.js", "a\nb.js", "a\rb.js", "a\\b.js"):
+            head_sha = self._commit_tree_files(base_sha, {bad_name: b"debugger;\n"}, msg="add " + repr(bad_name))
+            report = prepass.run_prepass(self.root, base=base_sha, head=head_sha, only=["C01", "C03"])
+            self.assertFalse(report["ok"], (bad_name, report))
+            self.assertIn("HOLD", report["verdict"], (bad_name, report["verdict"]))
+            self.assertIn(bad_name, report["git"]["changed_files"])
+            c03 = [c for c in report["checks"] if c["id"] == "C03"][0]
+            self.assertEqual(c03["status"], "FAIL", (bad_name, c03))
+            h11 = [(f["path"], f["line"]) for f in report["findings"] if f["rule"] == "H11"]
+            self.assertEqual(h11, [(bad_name, 1)], (bad_name, report["findings"]))
+
+        # Mixed two-file regressions: quoted + normal, and two quoted files together
+        mix1 = self._commit_tree_files(
+            base_sha,
+            {'a"b.js': b"debugger;\n", "normal.js": b"const ok = 1;\n"},
+            msg="mixed quoted bad + normal clean",
+        )
+        r_mix1 = prepass.run_prepass(self.root, base=base_sha, head=mix1, only=["C01", "C03"])
+        self.assertFalse(r_mix1["ok"], r_mix1)
+        h11_mix1 = [(f["path"], f["line"]) for f in r_mix1["findings"] if f["rule"] == "H11"]
+        self.assertEqual(h11_mix1, [('a"b.js', 1)], r_mix1["findings"])
+
+        mix2 = self._commit_tree_files(
+            base_sha,
+            {'a"b.js': b"debugger;\n", "a\tb.js": b"const ok = 1;\ndebugger;\n"},
+            msg="two quoted files",
+        )
+        r_mix2 = prepass.run_prepass(self.root, base=base_sha, head=mix2, only=["C01", "C03"])
+        self.assertFalse(r_mix2["ok"], r_mix2)
+        h11_mix2 = [(f["path"], f["line"]) for f in r_mix2["findings"] if f["rule"] == "H11"]
+        self.assertEqual(sorted(h11_mix2), sorted([('a"b.js', 1), ("a\tb.js", 2)]), r_mix2["findings"])
+
+        # On POSIX, also verify tracked quoted filename in WORKTREE mode
+        if os.name != "nt":
+            git_ok(self.root, "checkout", "-b", "posix_quote_wt")
+            self.write_bytes('a"b.js', b"const ok = 1;\n")
+            self.commit_all("add quoted clean")
+            self.write_bytes('a"b.js', b"debugger;\n")
+            r_wt = prepass.run_prepass(self.root, base="master", head="WORKTREE", only=["C01", "C03"])
+            self.assertFalse(r_wt["ok"], r_wt)
+            self.assertEqual([(f["path"], f["line"]) for f in r_wt["findings"] if f["rule"] == "H11"], [('a"b.js', 1)])
+
+        # Unmapped added_lines key absent from live_files must FAIL C03 (never silently discarded)
+        fake_ctx = {
+            "root": self.root,
+            "worktree_mode": True,
+            "head_sha": "",
+            "live_files": [],
+            "added_lines": {'"b/ghost.js"': [(1, "debugger;")]},
+        }
+        s3, _, f3 = prepass.check_diff_hygiene(fake_ctx, prepass.load_table(prepass.DEFAULT_ROWS, "hygiene.csv")[1])
+        self.assertEqual(s3, "FAIL")
+        self.assertTrue(any("absent from live_files" in f["detail"] for f in f3), f3)
+
+        # parse_diff_bytes rejects unknown +++ header paths and inconsistent/truncated hunk counts
+        bad_path_diff = b"diff --git a/x.js b/x.js\n+++ b/unknown.js\n@@ -0,0 +1 @@\n+debugger;\n"
+        p_unk = prepass.parse_diff_bytes(bad_path_diff, known_paths={"x.js"})
+        self.assertTrue(p_unk["errors"], p_unk)
+        trunc_diff = b"diff --git a/x.js b/x.js\n+++ b/x.js\n@@ -0,0 +1,2 @@\n+const ok = 1;\n"
+        p_trunc = prepass.parse_diff_bytes(trunc_diff, known_paths={"x.js"})
+        self.assertTrue(p_trunc["errors"], p_trunc)
+        bad_mid_diff = b"diff --git a/x.js b/x.js\n+++ b/x.js\n@@ -0,0 +1,2 @@\n+first\nbogus\n+debugger;\n"
+        p_mid = prepass.parse_diff_bytes(bad_mid_diff, known_paths={"x.js"})
+        self.assertTrue(p_mid["errors"], p_mid)
+
+    def test_interior_cr_preserves_hunk_counting_and_catches_following_debugger(self):
+        git_ok(self.root, "checkout", "-b", "interior_cr")
+        self.write_bytes("cr.js", b"/*a\rb*/\ndebugger;\n")
+        self.commit_all("add interior CR js")
+
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = prepass.main(["--root", self.root, "--base", "HEAD^", "--head", "HEAD", "--format", "json"])
+        self.assertEqual(rc, 1)
+        data = json.loads(buf.getvalue())
+        self.assertFalse(data["ok"])
+        self.assertIn("HOLD", data["verdict"])
+        h11 = [(f["path"], f["line"]) for f in data["findings"] if f["rule"] == "H11"]
+        self.assertEqual(h11, [("cr.js", 2)], data["findings"])
+
+        # Untracked file with interior CR in WORKTREE mode also preserves exact line numbers
+        self.write_bytes("untracked_cr.js", b"/*a\rb*/\ndebugger;\n")
+        r_wt = prepass.run_prepass(self.root, base="HEAD", head="WORKTREE", only=["C01", "C03"])
+        self.assertFalse(r_wt["ok"], r_wt)
+        h11_wt = [(f["path"], f["line"]) for f in r_wt["findings"] if f["rule"] == "H11"]
+        self.assertEqual(h11_wt, [("untracked_cr.js", 2)], r_wt["findings"])
+
+    def test_nul_in_source_file_vs_normal_binary_asset(self):
+        git_ok(self.root, "checkout", "-b", "nul_source")
+        self.write_bytes("nul_comment.js", b"/*\x00*/\ndebugger;\n")
+        self.commit_all("add js with NUL in comment")
+
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = prepass.main(["--root", self.root, "--base", "HEAD^", "--head", "HEAD", "--format", "json"])
+        self.assertEqual(rc, 1)
+        data = json.loads(buf.getvalue())
+        self.assertFalse(data["ok"])
+        self.assertIn("HOLD", data["verdict"])
+        h11 = [(f["path"], f["line"]) for f in data["findings"] if f["rule"] == "H11"]
+        self.assertEqual(h11, [("nul_comment.js", 2)], data["findings"])
+
+        # Exact `nul.js` name (plumbing avoids Windows reserved device name) and quoted filename WITH NUL byte
+        base_sha = git_ok(self.root, "rev-parse", "master")
+        q_nul_sha = self._commit_tree_files(
+            base_sha,
+            {"nul.js": b"/*\x00*/\ndebugger;\n", 'a"b.js': b"/*\x00*/\ndebugger;\n"},
+            msg="nul.js and quoted nul js",
+        )
+        r_q = prepass.run_prepass(self.root, base=base_sha, head=q_nul_sha, only=["C01", "C03"])
+        self.assertFalse(r_q["ok"], r_q)
+        self.assertEqual(
+            sorted((f["path"], f["line"]) for f in r_q["findings"] if f["rule"] == "H11"),
+            sorted([("nul.js", 2), ('a"b.js', 2)]),
+        )
+
+        # Untracked JS with NUL byte in WORKTREE mode
+        self.write_bytes("untracked_nul.js", b"/*\x00*/\ndebugger;\n")
+        r_wt = prepass.run_prepass(self.root, base="HEAD", head="WORKTREE", only=["C01", "C03"])
+        self.assertFalse(r_wt["ok"], r_wt)
+        self.assertEqual([(f["path"], f["line"]) for f in r_wt["findings"] if f["rule"] == "H11"], [("untracked_nul.js", 2)])
+        os.remove(os.path.join(self.root, "untracked_nul.js"))
+
+        # .gitattributes -diff cannot hide debugger; in an inspectable source file
+        git_ok(self.root, "checkout", "master")
+        git_ok(self.root, "checkout", "-b", "attr_nodiff")
+        self.write_bytes(".gitattributes", b"*.js -diff\n")
+        self.write_bytes("hidden.js", b"debugger;\n")
+        self.commit_all("hide js via gitattributes -diff")
+        r_attr = prepass.run_prepass(self.root, base="HEAD^", head="HEAD", only=["C01", "C03"])
+        self.assertFalse(r_attr["ok"], r_attr)
+        self.assertEqual([(f["path"], f["line"]) for f in r_attr["findings"] if f["rule"] == "H11"], [("hidden.js", 1)])
+
+        # Control: a normal binary asset remains READY
+        git_ok(self.root, "checkout", "master")
+        git_ok(self.root, "checkout", "-b", "bin_control")
+        self.write_bytes("assets/logo.bin", b"\x00\x01\x02\xffdebugger;\n")
+        self.commit_all("add benign binary asset")
+        r_bin = prepass.run_prepass(self.root, base="HEAD^", head="HEAD")
+        self.assertTrue(r_bin["ok"], r_bin["findings"])
+        self.assertEqual(r_bin["verdict"], "READY FOR AI-EDGE REVIEW")
+
+    def test_merge_base_timeout_and_git_show_timeout_fail_closed_with_report(self):
+        # Diverged branches independently adding identical same.js with debugger;
+        git_ok(self.root, "checkout", "-b", "div_a")
+        self.write_bytes("same.js", b"debugger;\n")
+        self.commit_all("div_a adds same.js")
+        first_tip = git_ok(self.root, "rev-parse", "HEAD")
+
+        git_ok(self.root, "checkout", "master")
+        git_ok(self.root, "checkout", "-b", "div_b")
+        self.write_bytes("same.js", b"debugger;\n")
+        self.write_bytes("extra.txt", b"ok\n")
+        self.commit_all("div_b adds same.js and extra.txt")
+
+        # Control without timeout holds on H11@1
+        r_ctrl = prepass.run_prepass(self.root, base=first_tip, head="HEAD")
+        self.assertFalse(r_ctrl["ok"], r_ctrl)
+        self.assertEqual([(f["path"], f["line"]) for f in r_ctrl["findings"] if f["rule"] == "H11"], [("same.js", 1)])
+
+        real_run = subprocess.run
+
+        def timeout_merge_base(argv, *args, **kwargs):
+            if "merge-base" in argv:
+                raise subprocess.TimeoutExpired(argv, 30)
+            return real_run(argv, *args, **kwargs)
+
+        with patch.object(subprocess, "run", timeout_merge_base):
+            r_mb = prepass.run_prepass(self.root, base=first_tip, head="HEAD")
+        self.assertFalse(r_mb["ok"], r_mb)
+        self.assertIn("HOLD", r_mb["verdict"])
+        c01_mb = [c for c in r_mb["checks"] if c["id"] == "C01"][0]
+        self.assertEqual(c01_mb["status"], "FAIL")
+        self.assertIn("merge-base", c01_mb["detail"])
+
+        # Clean commit with merge-base timeout must also HOLD (never READY)
+        git_ok(self.root, "checkout", "master")
+        git_ok(self.root, "checkout", "-b", "clean_to")
+        self.write_bytes("clean.js", b"const ok = 1;\n")
+        self.commit_all("clean commit")
+        with patch.object(subprocess, "run", timeout_merge_base):
+            r_clean_mb = prepass.run_prepass(self.root, base="HEAD^", head="HEAD")
+        self.assertFalse(r_clean_mb["ok"], r_clean_mb)
+        self.assertIn("HOLD", r_clean_mb["verdict"])
+
+        # git show timeout must NOT escape as TimeoutExpired; returns structured HOLD report
+        def timeout_show(argv, *args, **kwargs):
+            if "show" in argv:
+                raise subprocess.TimeoutExpired(argv, 30)
+            return real_run(argv, *args, **kwargs)
+
+        with patch.object(subprocess, "run", timeout_show):
+            r_show = prepass.run_prepass(self.root, base="HEAD^", head="HEAD")
+        self.assertFalse(r_show["ok"], r_show)
+        self.assertIn("HOLD", r_show["verdict"])
+        c03_show = [c for c in r_show["checks"] if c["id"] == "C03"][0]
+        self.assertEqual(c03_show["status"], "FAIL")
+        self.assertTrue(any("unreadable live file" in f["detail"] for f in c03_show["findings"]), c03_show)
+
+    def test_hidden_untracked_file_under_status_show_untracked_no(self):
+        git_ok(self.root, "config", "status.showUntrackedFiles", "no")
+        self.write_bytes("fresh.js", b"debugger;\n")
+
+        # Explicit HEAD..HEAD must detect dirty checkout and warn (never READY)
+        r_exp = prepass.run_prepass(self.root, base="HEAD", head="HEAD")
+        self.assertTrue(r_exp["git"]["worktree_dirty"])
+        self.assertNotEqual(r_exp["verdict"], "READY FOR AI-EDGE REVIEW")
+        c01 = [c for c in r_exp["checks"] if c["id"] == "C01"][0]
+        self.assertEqual(c01["status"], "WARN")
+
+        # WORKTREE mode catches H11@1 directly
+        r_wt = prepass.run_prepass(self.root, base="HEAD", head="WORKTREE")
+        self.assertFalse(r_wt["ok"], r_wt)
+        self.assertEqual([(f["path"], f["line"]) for f in r_wt["findings"] if f["rule"] == "H11"], [("fresh.js", 1)])
 
 
 class CsvIntegrityTests(TempGitRepo):

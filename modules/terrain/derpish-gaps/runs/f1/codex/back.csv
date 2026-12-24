@@ -1,0 +1,209 @@
+model,node,reply
+codex,cb001,Take Saturday's sellouts in order of sellout time and give me the first three unique loaves.
+codex,cb002,Count the days when at least 20 of the loaf were baked.
+codex,cb003,"Compare the list with how it was at the price rise, showing what is in the current list that was not there before and what was there before that is no longer in the list."
+codex,cb004,"When the repair is picked up, text the receipt to the rider."
+codex,cb005,"Text the receipt to the payer if it is a gift, or to the rider otherwise."
+codex,cb006,"For each sale, calculate the net by subtracting card fees from the take, then group the sales by stall and add up the net for each stall."
+codex,cb007,"When closing, round the total cents to the nearest 5."
+codex,cb008,"Print the envelopes and dry the invitations at the same time, and wait for both to finish."
+codex,cb009,"Hold the whole order with the reason ""Await Jo's sample approval"" while Jo has not approved the sample."
+codex,cb010,"Look up the design as it was yesterday, and if she says no, restore yesterday's design."
+codex,cb011,Keep the leases whose end date is within 42 days after today.
+codex,cb012,Keep only the vacant units in order to book cleaners.
+codex,cb013,"For each order, mark it as at risk if its expected arrival is later than the funeral time."
+codex,cb014,"If the chapel time matches the ticket time, use the ticket time; otherwise use the chapel time."
+codex,cb015,"Sum the oat milk demand for each day from today to Friday, subtract the current stock (clamping at zero if it's below zero), and send that amount to the supplier."
+codex,cb016,"If the forecast is empty, use last Friday's sales; otherwise, use the forecast."
+codex,cb017,Keep only the alterations with a redo count of more than 1.
+codex,cb018,"For each alteration, find the earliest fitting by date and get its fitter."
+codex,cb019,Keep the possible pairs where experiment A is not the same as experiment B.
+codex,cb020,Keep only the possible pairs that are not siblings.
+codex,cb021,"Remind families ""Books due"" on the third school day before the due date."
+codex,cb022,Find the families that are not in the list of renewed families.
+codex,cb023,"Group the teams by wins, order the groups by wins, and get the speaker points for each group."
+codex,cb024,Find the smallest of the side scores and subtract it from each side's total.
+codex,cb025,"For each class, divide the roll in centimeters by 30."
+codex,cb026,Subtract 100 from the roll measurement in cm.
+codex,cb027,Take the students as of noon and keep only those for whom both form A and form B are empty.
+codex,cb028,Show what was unresolved at the last check that is no longer in the unresolved list.
+codex,cb029,"When the number of blocks moved is more than 1, tell the drivers about the moved stop."
+codex,cb030,Continue the route when dispatch confirms the address.
+codex,cb031,Keep only the missed fractions and ask me those.
+codex,cb032,Keep quizzing until the last 4 answers are all present and all correct.
+codex,cb033,Order the boxes by expiry and pack each one.
+codex,cb034,Keep the boxes that expire today and hand them to walk-ins.
+codex,cb035,"Keep the draft numbers whose source is ""interview""."
+codex,cb036,"For each of the draft numbers, mark the amount as a guess if it is a rough estimate; otherwise keep the amount as is."
+codex,cb037,Keep the trained volunteers and keep tonight's empty shifts.
+codex,cb038,"Ask the next backup after the one last asked to cover the shift, repeating until somebody agrees."
+codex,cb039,Remove duplicate people and exclude anyone who has already been asked.
+codex,cb040,Group the visits by visitor and count how many returned within a month.
+codex,cb041,"If it is a shared pass, mark the return visit as unsure (""cannot judge""); otherwise use the return visit as is."
+codex,cb042,"Get the unique households from all the gifts and tell each household ""Thank you""."
+codex,cb043,"Ask the family, ""May we put your name on the wall?"""
+codex,cb044,Keep only the home-dog pairs where the dog's weight is less than the home's limit.
+codex,cb045,"Multiply kilos by 2.20462262 and put that on the card as ""pounds"", while setting ""kilos"" on the file row to kilos."
+codex,cb046,Use the Saturday crew notes to map the washed-out sections your way.
+codex,cb047,Show the old route beside the detour for the routes.
+codex,cb048,Find the person who has been on the waitlist the longest and ask them about the cancellation.
+codex,cb049,Find the next person on the waitlist after the patient and ask them about the cancellation.
+codex,cb050,"When Dad eats breakfast, add a new row with ""breakfast time"" set to now."
+codex,cb051,"Use the eating time if it was witnessed, or leave it blank otherwise."
+codex,cb052,Group the walks by day and add up the miles for each day.
+codex,cb053,"For each day, mark ""disagree"" if the phone distance and watch distance are not equal."
+codex,cb054,Group the overnight records by the date fell asleep.
+codex,cb055,Mark the sleep time as a guess.
+codex,cb056,"For each patient, prepare tomorrow's prep notes in their preferred language and message them via their preferred channel."
+codex,cb057,"If the preferred language is empty, ask the patient ""Which language?"" and then send the notes; otherwise, just send the notes."
+codex,cb058,Look at coverage as it was at the alarm time and keep only those covering both Desk A and Desk B.
+codex,cb059,Show the rota as it was at the alarm time.
+codex,cb060,Find the shortest mile duration after the break ended and subtract the shortest mile duration from before the break started.
+codex,cb061,Keep only the runs that are not downhill.
+codex,cb062,"When the shield drops, tell both healerA and healerB ""Shield down"" at the same time and wait for both."
+codex,cb063,"For each healer, tell them ""Shield down"", or tell the reserve instead if they are stunned."
+codex,cb064,"For each hint, save the board and then give the hint."
+codex,cb065,Restore the game's board to how it was before the hint.
+codex,cb066,Group today's games by player.
+codex,cb067,Keep only the games that are not a bye.
+codex,cb068,Show the last ten seconds of the replay from the other player's view.
+codex,cb069,"Set the replay speed to slow speed if the doors are closing, or normal speed otherwise."
+codex,cb070,Divide the loot by the number of players who were present at the kill time.
+codex,cb071,Add the leftover coins to the bank coins and update the guild bank's coins with that total.
+codex,cb072,"Find the shortest completed run and, for each split, subtract that run's split time for that split name from the split time."
+codex,cb073,"If the new time is less than the old time, use the new record; otherwise, keep the old record."
+codex,cb074,Keep the players who know the rules.
+codex,cb075,"Every second round, move to the next host after the current host."
+codex,cb076,"Play the alto part while having me sing the melody at the same time, and wait for both to finish."
+codex,cb077,Keep playing the tricky bit until stop is tapped.
+codex,cb078,Take the first five dance tracks under 4 minutes and send them to the queue.
+codex,cb079,Keep only the tracks whose artist is not the last artist.
+codex,cb080,"Save a copy first, and then clean the vocals."
+codex,cb081,Restore the breath before the chorus on the vocals from how it was before cleanup.
+codex,cb082,Start the click when the bar is 2 before the entrance bar.
+codex,cb083,"When the bass joins, fade out the click."
+codex,cb084,"Subtract the opener fee from the ticket money, then pay the opener and divide the remainder."
+codex,cb085,"If the scanner is offline, use the door tally; otherwise use the scanner tally."
+codex,cb086,"On weekdays, when dinner is finished, remind me to ""Practice"" today."
+codex,cb087,Send a practice reminder when fewer than 20 minutes have been played today.
+codex,cb088,Find likely same-show matches among the recordings and mark them as worked out.
+codex,cb089,Tell me the evidence from the match.
+codex,cb090,Find who is next on the bin rota after the last person.
+codex,cb091,"If away, swap our turns on the rota so I take their turn and they take mine; otherwise keep the rota as it is."
+codex,cb092,Water the raised beds at sunrise every third day.
+codex,cb093,Water the beds when a cycle is due and overnight rain was less than 0.5 inches.
+codex,cb094,Run the scheduled cycle every original interval.
+codex,cb095,Keep only the photos taken before school starts.
+codex,cb096,Keep the photos that are not in the kids-do-not-share list.
+codex,cb097,"For each ingredient, multiply its quantity by 10 and divide by 6."
+codex,cb098,"Round the number of eggs up to a whole number and store that on the recipe as ""eggs""."
+codex,cb099,Subtract what the heating bill was on the day before the rent rise from the current heating bill.
+codex,cb100,"Keep the bills from last year that fall in the comparison months, and subtract the prior year total from the current total."
+codex,cb101,"When it is dusk and the cat has not come in, tell me ""Cat still out""."
+codex,cb102,Ask the neighbour to check the cat.
+codex,cb103,Find the length of the shortest board and keep only the shelves whose length is at most that.
+codex,cb104,Multiply the cut count by 3 and subtract that from the board's millimetres.
+codex,cg001,"Count last Saturday's till receipts by pickup slot, sort them from highest to lowest count, and take the top 3."
+codex,cg002,Put the tied slots in order of start time so we can plan Jo's shift.
+codex,cg003,"Have Jo count the boxed orders and have me check the till at the same time, and wait for both to finish."
+codex,cg004,"For each quotation, look up its archive by quote ID and attach it, along with the date marked as a guess if it is doubtful."
+codex,cg005,"Have the pupils compare the quotes first and then tell them my notes, to let the pupils form their own views."
+codex,cg006,"When Thursday's delivery arrives, have Mo do the freezer count while doing the other stock count at the same time, and wait for both to finish."
+codex,cg007,"When Mo is away, have the shift lead do the freezer count and initial the sheet, and then file the sheet."
+codex,cg008,Put the therapist exercises in demonstration order and make a card.
+codex,cg009,"Add a blank ""gentle clarification"" field to the card, and remind me at the Tuesday visit to ask the therapist what gentle means."
+codex,cg010,"From the games I own, keep those with a capacity of at least 6 that don't require teams, order them by duration, and give me the first two."
+codex,cg011,"When the seventh person arrives, filter the games to team games and ask the newcomer about them."
+codex,cg012,"Save the six-player list under ""six players"" in saved lists, look it up, and when someone leaves, show the saved list."
+codex,cg013,Mark the alto breaths in the score during the tenors' sustained last note.
+codex,cg014,"Set the source of each breath mark to ""my suggestion""."
+codex,cg015,"Make a move-out list where repairing the walls comes before painting, and both are finished by the end of the second evening."
+codex,cg016,"If the patches are accepted, attach the landlord approval to the photos; otherwise, paint."
+codex,cg017,Draft a note for the damaged jackets offering regulars first pick before listing them online.
+codex,cg018,"Have the regulars' choice done by Friday noon, and for each jacket that is torn, hold its shelf price with the note ""torn jacket needs a price""."
+codex,cg019,"Keep only the readings whose recorded grams match the corresponding lab book value rounded to a whole number, but do not match the unrounded lab book value."
+codex,cg020,"Save the table as ""original"" in saved tables, and for each reading in the table, set ""changed"" based on whether the raw value does not match the recorded value."
+codex,cg021,"For each new walker, hand their first 2 shifts to the mentor."
+codex,cg022,"When a mentor cancels, have the coordinator approve a replacement by the start of the walk."
+codex,cg023,"For each patient, remind them two days before their visit date to please bring their referral."
+codex,cg024,"When the initial text bounces, text the patient a reminder, and if the retry bounces, add the patient to the call list."
+codex,cg025,"Take the entries in my call list that are not in Ana's call list, with duplicates removed."
+codex,cg026,"When the player steps on the bridge, both creak and shake the bridge, and wait for both to finish."
+codex,cg027,"If it is the return trip and there is no cart, it is quiet; otherwise it creaks."
+codex,cg028,"Make a practice card for Eli where for each bar you clap the rhythm then play the rhythm, twice."
+codex,cg029,Add a tempo of 60 beats per minute to the card so Dad can set the metronome.
+codex,cg030,"For each resident, split the water bill in proportion to the nights they stayed out of the total nights stayed by everyone, rounded to 2 decimal places."
+codex,cg031,Take my share from the bill emailed yesterday and subtract the May share.
+codex,cg032,"Draft a wedding quote that asks the couple for approval if there is a substitution, or uses roses otherwise."
+codex,cg033,"Set the quote's price valid through date to 10 days after today, and add the peony cost marked as a guess."
+codex,cg034,"From this term's checkouts, keep only mysteries, count borrows by book, sort from highest borrow count to lowest, and take the first 5."
+codex,cg035,Count the checkouts where either the pupil is not the previous pupil or it is not a renewal.
+codex,cg036,"Hand the north beds to the Tuesday crew, and once the mulch is down, have the Tuesday crew water the north beds."
+codex,cg037,"When it is noon and it rained overnight, have the crew check the soil and then decide on watering."
+codex,cg038,"When the whistle starts, create a new row with the current time as the start and whether glasses are being worn."
+codex,cg039,"For each entry, if the time is half remembered, mark it as a guess; otherwise keep the time."
+codex,cg040,"Order the hints by revealingness, and hold the most revealing hint with the note ""wait for solver"" if the solver has not asked."
+codex,cg041,"Identify which word in today's first hint was replaced compared with yesterday's first hint, tell me what it was, and set the first hint back to yesterday's first hint."
+codex,cg042,"On the score, map the count-in before the bass entry and mark where the fill overlaps with the first chord."
+codex,cg043,"If Lin checked it, use the checked tempo; otherwise estimate the tempo from the rehearsal tape your way and mark it as unsure (""worked out"")."
+codex,cg044,"Find the next person after the current person, and every Sunday set ""bins"" on the rotated wheel to me."
+codex,cg045,"When both the first and second agree, swap turns and then restore turns when next week starts, 7 days after today."
+codex,cg046,"For each swapped job, update the job's name to the new assignee so Granddad knows whom to remind."
+codex,cg047,"Order the repairs by promised pickup, and mark each repair as ""due soon"" if it is between 0 and 2 hours until pickup."
+codex,cg048,"When the part arrives, look up the mechanic for that bike ID and tell them about the part."
+codex,cg049,"Give each soloist a 10-minute fitting while the chorus rehearsal runs, waiting for both to finish."
+codex,cg050,"Set the schedule's opener to Bea if her bus is on time, or to Max otherwise."
+codex,cg051,"For first-time donors, draft a thank-you mentioning the ramp their gifts will fund."
+codex,cg052,"When finance confirms the gifts, mail the note to the donors with the director as the sender."
+codex,cg053,"For each nap, record a row for nap minutes, marking the minutes as a guess if it is marked as a guess."
+codex,cg054,"Set ""what woke me"" on the entry to blank if I slept through, or to the wake cause otherwise."
+codex,cg055,"Order the players by rating and keep round-one pairings that are not siblings; if none are left, fall back to the original round-one pairings."
+codex,cg056,"Save the draw under ""before late entries"" in saved draws, and then accept late entries."
+codex,cg057,"Cut the theme to twelve seconds, and when the final chord starts, have the host start speaking."
+codex,cg058,"Set the fallback in mixes to the long mix, and choose the short mix if there is a spoken intro or the long mix otherwise."
+codex,cg059,"Transcribe the quantities and bowl count from Gran's card, then scale each ingredient's quantity by multiplying by 6 and dividing by the original number of bowls."
+codex,cg060,"Round the onions to a whole number, mark ""a knob of butter"" as something that cannot be judged, and tell me to ask Gran about a knob of butter."
+codex,cg061,"When the delivery scan is finished, hand the dented cartons to Mei."
+codex,cg062,"Hold any carton that Mei hasn't signed with the note ""keep off sales floor"", and keep the cartons that Mei has released with today's release date."
+codex,cg063,"Tell me the numerator out of the denominator first, then divide the numerator by the denominator and round it to the final number of places."
+codex,cg064,"Give me another problem, then another one after that, and then show the working."
+codex,cg065,"Order the crew weigh-in slips by weight, take the last 3, and mark those bags on the map."
+codex,cg066,"Round each weight in the raw list to whole kilos for the poster's weights, and keep the raw list in the archive for next year."
+codex,cg067,Draft a note to my brother asking him to cover lunch while I take Mum to her appointment.
+codex,cg068,"When my brother is busy, draft a separate lunch cover request for Jo without Mum's appointment details."
+codex,cg069,"Write a spell that fades at the earlier of sunrise or the dismissal time, or at sunrise if never dismissed."
+codex,cg070,Set the spell's range to six squares so the referee can judge it on the map.
+codex,cg071,"Keep the keys that buzz after tuning, and for each one, if it was only heard once, mark the buzz as unsure (""cannot judge"") instead of just buzz."
+codex,cg072,"Have Sam retest the keys while I listen from the back row at the same time, and wait for both to finish."
+codex,cg073,"Using the shed labels, make a paint list with the hallway first."
+codex,cg074,"If the colour is ""warm white"" and the code is empty, mark the colour as missing and trigger a bring-chip reminder; otherwise use the colour as is."
+codex,cg075,Make an opening checklist for the first barista to weigh the beans and then fill the hopper.
+codex,cg076,"Set the checklist's units to grams, and if the scale flickers, also add a blank ""second weighing in grams"" field."
+codex,cg077,Cut the match report to 200 words and mark the captain's quotations.
+codex,cg078,"Tell the reporter about the cuts, and then ask the coach, ""Approve your quote?"""
+codex,cg079,"Ask the learner ""Which passage?"" and then use the chosen passage to make a ten-minute reading warm-up."
+codex,cg080,"When the learner stalls, ask them ""Try the word once more"" and then read the word aloud."
+codex,cg081,Draft a message to Lee asking if he wants company during tomorrow's infusion.
+codex,cg082,"Tell Lee, ""I'll stay twenty minutes unless you ask me to leave sooner."""
+codex,cg083,"Order the runs by score, take the top two, add up each player's best two scores, and order them by descending total. If a score is hearsay, use the reported score marked as unsure (""readings"") instead of the score."
+codex,cg084,"Dispute the score by Friday, and hand approving corrections to the referee."
+codex,cg085,"On the score, mark my entrance after the flute solo and circle the bar where our melodies overlap."
+codex,cg086,Pencil the conductor's new fingering into the score so I can erase it after rehearsal.
+codex,cg087,Write the biscuit recipe with oven temperatures in Celsius and cooling before icing.
+codex,cg088,"Set the recipe's doneness to ""until golden,"" and for the first batch, ask the granddaughter, ""What colour do you see?"""
+codex,cg089,"Multiply the revision hours by the hourly rate, add the flat first-sketch fee, and draft an itemized invoice from that total."
+codex,cg090,"When the client accepts the cover, date the invoice with the acceptance date and set its due date to 30 days after the acceptance date."
+codex,cg091,"Group the pupils by coach, and for each group, have the assigned adult count the group before departure."
+codex,cg092,"When the counted amount is less than expected, have the same adult recount and then call the office."
+codex,cg093,"Group the door sheets by show, total the ticket income for each show, and subtract last winter's total from this winter's total."
+codex,cg094,"Round the increase in pounds to the nearest whole number, and if refunds have not cleared yet, mark it as worked out."
+codex,cg095,Draft a call script for the venue asking the width of its accessible entrance in centimetres.
+codex,cg096,"Add to the call script that whenever the front desk guesses, ask the building manager, ""Please measure the entrance width."""
+codex,cg097,Set the teaching table's plan so that a volunteer explains one round and then the newcomers play.
+codex,cg098,"Hold the seat before eight as reserved for late arrivals, and at eight if the seat is empty, ask the waiting list about the seat."
+codex,cg099,"Keep the clean edits from the label track sheet, order them by duration, and take the first 3."
+codex,cg100,"If length A equals length B, ask the presenter ""Which edit and why?"" and then record the answer as a reason for tomorrow's producer."
+codex,cg101,"Every week, rotate the first person on the laundry rota to the next person after whoever was first last time, and start the laundry when the cheap rate starts."
+codex,cg102,"When the first wash fails, have the same person retry the wash by the start of the next slot."
+codex,cg103,"Group the Sunday tally cards by flavour, add up the jars sold for each, and give me the top five flavours by jars sold."
+codex,cg104,"For each flavour, check whether its rank is lower than last week's rank to see if it moved up, mark the rank as uncertain readings if smudged, and return each flavour's rank and whether it moved up."

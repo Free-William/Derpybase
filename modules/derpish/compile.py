@@ -598,21 +598,33 @@ def _rowid_alias_pk_status(con, schema, table, obj_type, is_without_rowid, pk_co
     return True, True
 
 
-def _raw_view_problem(con, schema, view, fields):
+def _raw_view_problem(con, schema, view, fields, view_columns):
     """Prove a direct projection. A cast back to TEXT cannot restore a lost leading zero."""
     sql = con.execute("SELECT sql FROM %s.sqlite_master WHERE type='view' AND name=?" % _q(schema),
                       (view,)).fetchone()[0]
     # Accept only unchanged names from one table. TEMP views can rebind across schemas.
     ident = r'(?:"(?:[^"]|"")+"|[a-zA-Z_][a-zA-Z_0-9]*)'
     projection = rf'(?:\*|{ident}(?:\s*,\s*{ident})*)'
-    match = re.fullmatch(rf'CREATE\s+VIEW\s+{ident}\s+AS\s+SELECT\s+{projection}\s+FROM\s+({ident})\s*',
+    match = re.fullmatch(rf'CREATE\s+VIEW\s+{ident}\s+AS\s+SELECT\s+({projection})\s+FROM\s+({ident})\s*',
                          sql, re.I | re.ASCII)
     if not match or schema == "temp":
         return ("view %r cannot prove raw keys survive casts or expressions unchanged. "
                 "Use a direct projection of a raw table in the same persistent schema" % view)
-    source = match.group(1)
-    if source.startswith('"'):
-        source = source[1:-1].replace('""', '"')
+    def unquote(token):
+        return token[1:-1].replace('""', '"') if token.startswith('"') else token
+
+    selected, source = match.groups()
+    source = unquote(source)
+    if selected != "*":
+        # SQLite can silently rename repeated columns and TRUE/FALSE. A raw
+        # source column with the resulting name need not be the one read.
+        tokens = re.findall(ident, selected, re.ASCII)
+        names = [unquote(token) for token in tokens]
+        expressions = {"null", "true", "false", "current_date", "current_time", "current_timestamp"}
+        if (any(_sqlite_fold(token) in expressions for token in tokens)
+                or len({_sqlite_fold(name) for name in names}) != len(names)
+                or names != list(view_columns)):
+            return "view %r needs unique raw columns with unchanged names and no expressions" % view
     _, _, kind, _, strict = _sql_table_meta(con, source, schema=schema)
     if kind != "table":
         return "view %r needs a direct raw base table, found %r" % (view, source)
@@ -670,11 +682,11 @@ def _sql_table_check(con, table, T, program, scope, *, require_raw=True, allow_r
     )
 
     if require_raw and obj_type == "view":
-        problem = (_raw_view_problem(con, resolved_schema, resolved_name, fields) if allow_raw_view else
+        problem = (_raw_view_problem(con, resolved_schema, resolved_name, fields, declared) if allow_raw_view else
                    "view %r can hide casts or affinity changes to raw keys. Pass allow_raw_view=True "
                    "for a direct projection of raw columns" % table)
         if problem:
-            return [problem], resolved_schema, resolved_name, fields
+            return problems + [problem], resolved_schema, resolved_name, fields
 
     if require_raw and obj_type == "table":
         for col in fields:

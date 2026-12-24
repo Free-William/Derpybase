@@ -66,3 +66,36 @@ class RawViews(unittest.TestCase):
                 cp.check_sql_table(db, view, *args, **opts)
         self.assertEqual(cp.run_sql_table(db, "nested", *args, order_col="seq",
                                           require_raw=False), [(0, None)])
+
+    def test_projection_names(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute('''create table src(seq, person, period, bad integer, "bad:1",
+                    "TRUE" integer, "FALSE" text, column2, "NULL", "CURRENT_DATE",
+                    "CURRENT_TIME", "CURRENT_TIMESTAMP", "a,b""c")''')
+        args = dl.Language(packs=["bi"]), "checked people in both", "business/reporting"
+        for projection, safe in [
+            ("bad, bad", False), ('bad, "BAD"', False),
+            ('"a,b""c"', True),
+            *((word, False) for word in ("TRUE", "FALSE", "Null", "CURRENT_DATE",
+                                         "current_time", "CURRENT_TIMESTAMP")),
+            *((f'"{word}"', True) for word in ("NULL", "CURRENT_DATE", "CURRENT_TIME",
+                                                "CURRENT_TIMESTAMP")),
+        ]:
+            with self.subTest(projection=projection):
+                db.execute("drop view if exists v")
+                db.execute(f"create view v as select seq,{projection},person,period from src")
+                problems = cp.sql_table_problems(db, "v", *args, order_col="seq", allow_raw_view=True)
+                self.assertEqual(not problems, safe, problems)
+
+    def test_renamed_keys(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute('''create table src(seq, raw, bad as (cast(raw as integer)), "bad:1",
+                    "TRUE" integer, "FALSE" text, column2)''')
+        for projection in ('bad,bad', '"TRUE"', '"FALSE"'):
+            with self.subTest(projection=projection):
+                db.execute("drop view if exists v")
+                db.execute(f"create view v as select seq,{projection} from src")
+                columns = [r[1] for r in db.execute("pragma table_xinfo(v)")]
+                self.assertTrue(cp._raw_view_problem(db, "main", "v", [columns[-1]], columns))

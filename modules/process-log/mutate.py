@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Deliberate breaks: each mutation of process.py must make the unit tests fail. Baseline first."""
+"""Deliberate breaks: each mutation of process.py or gates.py must make its unit tests fail. Baseline first."""
 import os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "process.py")
+GATES_SRC = os.path.join(HERE, "gates.py")
 MUTATIONS = [
     ("since is strictly after", 'int(r["n"]) > n and', 'int(r["n"]) >= n and'),
     ("audience filter drops 'all'", '"all" in aff or ', ''),
@@ -33,35 +34,100 @@ MUTATIONS = [
     ("instead_of ignored", 'return [h for h in hits if h not in beaten]', 'return hits'),
     ("range expands short", 'range(int(a), int(b) + 1)', 'range(int(a), int(b))'),
 ]
+GATES_MUTATIONS = [
+    ("gates: git timeout silently returns empty",
+     'raise GitError(args, "timed out after %gs" % secs)',
+     'return subprocess.CompletedProcess(cmd, 0, b"" if binary else "", b"" if binary else "")'),
+    ("gates: git nonzero exit silently returns empty",
+     'raise GitError(args, msg)',
+     'return b"" if binary else ""'),
+    ("gates: optional merge-base ignores fatal git error",
+     'if probe.returncode == 1:',
+     'if probe.returncode != 0:'),
+    ("gates: changed_files drops staged-only diff",
+     'for chunk in (work, staged, other)',
+     'for chunk in (work, other)'),
+    ("gates: changed_files drops untracked files",
+     'for chunk in (work, staged, other)',
+     'for chunk in (work, staged)'),
+    ("gates: changed_files splits on whitespace instead of NUL",
+     'for f in chunk.split("\\0")',
+     'for f in chunk.split()'),
+    ("gates: mirror/master ignored as base ref",
+     'BASE_REFS = ("mirror/master", "origin/master", "master", "mirror/main", "origin/main", "main")',
+     'BASE_REFS = ("origin/master", "master", "origin/main", "main")'),
+    ("gates: state ignores untracked file bytes",
+     '_hash_part(h, b"UNTRACKED_FILE", fh.read())',
+     '_hash_part(h, b"UNTRACKED_FILE", b"")'),
+    ("gates: state ignores staged diff",
+     '_hash_part(h, b"STAGED", staged)',
+     '_hash_part(h, b"STAGED", b"")'),
+    ("gates: receipts_path falls back on any git error",
+     'if r.returncode == 128 and "not a git repository" in err.lower():',
+     'if r.returncode != 0:'),
+    ("gates: run_gate continues after changed_files GitError",
+     '        return 1\n    live = live_situations',
+     '        files = []\n    live = live_situations'),
+    ("gates: run_gate writes receipt despite state GitError",
+     '    except GitError as e:\n        out.write("\\n%s gate held: git query failed',
+     '    except KeyError as e:\n        out.write("\\n%s gate held: git query failed'),
+    ("gates: stop hook exits 0 on GitError",
+     '        return 2\n    sys.stderr.write("Before you finish: this branch',
+     '        return 0\n    sys.stderr.write("Before you finish: this branch'),
+    ("gates: status exits 0 on GitError",
+     '        except GitError as e:\n            print("error: git query failed (%s)" % e)\n            return 1',
+     '        except GitError as e:\n            print("clean: nothing changed")\n            return 0'),
+    ("gates: non-positive git timeout accepted",
+     'if not math.isfinite(val) or val <= 0:',
+     'if not math.isfinite(val):'),
+    ("gates: run_check splits commands without shlex",
+     'parts = shlex.split(cmd)',
+     'parts = cmd.split()'),
+]
 
 
-def run():
-    return subprocess.run([sys.executable, "-m", "unittest", "-q", "test_process.py"], cwd=HERE,
+def run(test_file="test_process.py"):
+    return subprocess.run([sys.executable, "-m", "unittest", "-q", test_file], cwd=HERE,
                           capture_output=True).returncode
 
 
-def main():
-    """Mutates process.py in place and always puts the original back."""
-    src = open(SRC, encoding="utf-8").read()
+def mutate_target(src_path, test_file, mutations):
+    """Mutates one source file in place and always puts the original back."""
+    raw = open(src_path, encoding="utf-8", newline="").read()
+    src = raw.replace("\r\n", "\n")
     try:
-        if run() != 0:
-            print("baseline fails; fix the tests first")
-            return 1
+        if run(test_file) != 0:
+            print("baseline fails (%s); fix the tests first" % test_file)
+            return None
         caught = 0
-        for name, old, new in MUTATIONS:
+        for name, old, new in mutations:
             if src.count(old) != 1:
                 print("STALE  %s (pattern found %d times)" % (name, src.count(old)))
                 continue
-            with open(SRC, "w", encoding="utf-8") as fh:
+            with open(src_path, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(src.replace(old, new))
-            ok = run() != 0
+            ok = run(test_file) != 0
             caught += ok
             print("%s %s" % ("caught" if ok else "MISSED", name))
-        print("%d/%d deliberate breaks caught" % (caught, len(MUTATIONS)))
-        return 0 if caught == len(MUTATIONS) else 1
+        return caught
     finally:
-        with open(SRC, "w", encoding="utf-8") as fh:
-            fh.write(src)
+        with open(src_path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(raw)
+
+
+def main():
+    total, caught = 0, 0
+    for src_path, test_file, mutations in (
+        (SRC, "test_process.py", MUTATIONS),
+        (GATES_SRC, "test_gates.py", GATES_MUTATIONS),
+    ):
+        res = mutate_target(src_path, test_file, mutations)
+        if res is None:
+            return 1
+        caught += res
+        total += len(mutations)
+    print("%d/%d deliberate breaks caught" % (caught, total))
+    return 0 if caught == total else 1
 
 
 if __name__ == "__main__":

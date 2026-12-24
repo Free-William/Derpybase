@@ -60,9 +60,13 @@ pooled mean,business/reporting,8,rate,out of,amount|size
 pooled mean,business/reporting,9,answer,held when,"bad|rate|""negative sample size"""
 site pooled means,business/reporting,1,sites,group,rows|site name
 site pooled means,business/reporting,2,answer,each pile,sites|pooled mean
+paired sample size,business/reporting,1,total,sample total,row
+paired sample size,business/reporting,2,present,is whole number,total
+paired sample size,business/reporting,3,size,sample size,row
+paired sample size,business/reporting,4,answer,either,present|size|total
 site approximate means,business/reporting,1,sites,group,rows|site name
 site approximate means,business/reporting,2,totals,add up each,sites|sample total
-site approximate means,business/reporting,3,sizes,add up each,sites|sample size
+site approximate means,business/reporting,3,sizes,add up each,sites|paired sample size
 site approximate means,business/reporting,4,answer,divide each,totals|sizes
 has period,business/reporting,1,fields,keys of,line
 has period,business/reporting,2,answer,is one of,"""period""|fields"
@@ -164,3 +168,17 @@ sample middle,business/reporting,2,values,each,valid|exact sample
 sample middle,business/reporting,3,answer,median of,values
 site medians,business/reporting,1,sites,group,rows|site name
 site medians,business/reporting,2,answer,each pile,sites|sample middle
+site checked people in both,business/reporting,1,sites,group,rows|site name
+site checked people in both,business/reporting,2,answer,each pile,sites|checked people in both
+site checked people only before,business/reporting,1,sites,group,rows|site name
+site checked people only before,business/reporting,2,answer,each pile,sites|checked people only before
+site checked people only now,business/reporting,1,sites,group,rows|site name
+site checked people only now,business/reporting,2,answer,each pile,sites|checked people only now
+site checked retention by subtraction,business/reporting,1,sites,group,rows|site name
+site checked retention by subtraction,business/reporting,2,answer,each pile,sites|checked retention by subtraction
+reading present,business/reporting,1,answer,field,"row|""present"""
+decimal middle,business/reporting,1,valid,keep,pile|reading present
+decimal middle,business/reporting,2,values,each,valid|exact sample
+decimal middle,business/reporting,3,answer,median of,values
+site decimal medians,business/reporting,1,sites,group,rows|site name
+site decimal medians,business/reporting,2,answer,each pile,sites|decimal middle

@@ -632,6 +632,54 @@ def _with_extras(cols, data):
     return cols + [dict(c, comment=None) for c in inferred]
 
 
+def _singer_field(schema, path, prop, where):
+    # Interchange types alone lose nullability, source types and formats.
+    raw = prop.get("type", "string")
+    types = raw if isinstance(raw, list) else [raw]
+    if not types or not all(isinstance(t, str) for t in types):
+        raise IORefused("%s has invalid type for %r" % (where, path))
+    required = []
+    for part in path:
+        names = schema.get("required", [])
+        if not isinstance(names, list):
+            raise IORefused("%s has invalid required list for %r" % (where, path))
+        required.append(part in names)
+        schema = schema["properties"][part]
+    return (json_schema_type(prop), prop.get("description"), bool(prop.get("x-derpybase-entity-id")),
+            tuple(sorted(types)), prop.get("format"), tuple(required))
+
+
+def _singer_growth(previous, current, records, where, first):
+    """Keep the original order and meaning. Earlier rows can only acquire blanks."""
+    old, keys = previous
+    fields, new_keys = current
+
+    def refuse(reason):
+        raise IORefused("%s changes SCHEMA within a stream (first declared at line %d): %s"
+                        % (where, first, reason))
+
+    if keys != new_keys:
+        refuse("changed key_properties from %r to %r" % (keys, new_keys))
+    for name, field in old.items():
+        if name not in fields:
+            refuse("dropped or renamed column %r" % name)
+        labels = ("type", "description", "identity", "source type", "format", "required status")
+        for label, before, after in zip(labels, field, fields[name]):
+            if before != after:
+                refuse("changed %s of column %r" % (label, name))
+    added = {n: f for n, f in fields.items() if n not in old}
+    for name, (_, _, identity, types, _, required) in added.items():
+        if identity or name in keys:
+            refuse("new identity column %r" % name)
+        if any(required):
+            refuse("new required column %r" % name)
+        if len(types) != 2 or types.count("null") != 1:
+            refuse("new non-nullable or ambiguous column %r" % name)
+        if any(name in record for record in records):
+            refuse("earlier RECORD already contains column %r" % name)
+    old.update(added)
+
+
 def read_singer(path):
     """The Singer spec (github.com/singer-io/getting-started): SCHEMA before RECORDs, key_properties for keys."""
     schemas, schema_lines, rows, order = {}, {}, {}, []
@@ -665,11 +713,10 @@ def read_singer(path):
                 raise IORefused("%s repeats a column in key_properties: %s" % (where, key_props))
             if entity_id and key_props and list(key_props) != [entity_id]:
                 raise IORefused("%s x-derpybase-entity-id %r disagrees with key_properties %s" % (where, entity_id, key_props))
-            fields = {n: (json_schema_type(p), p.get("description"), bool(p.get("x-derpybase-entity-id"))) for n, p in props.items()}
+            fields = {n: _singer_field(m["schema"], paths[s][n], p, where) for n, p in props.items()}
             declaration = fields, key_props
             if s in schemas and schemas[s] != declaration:
-                raise IORefused("%s changes SCHEMA within a stream (first declared at line %d); split the input by schema"
-                                % (where, schema_lines[s]))
+                _singer_growth(schemas[s], declaration, rows.get(s, ()), where, schema_lines[s])
             if s not in schemas:
                 schemas[s] = declaration
                 schema_lines[s] = line
@@ -689,8 +736,8 @@ def read_singer(path):
     out = []
     for s in order:
         fields, key = schemas[s]
-        cols = [{"name": n, "type": typ, "comment": note} for n, (typ, note, _eid) in fields.items()]
-        entity_id = next((n for n, (_typ, _note, eid) in fields.items() if eid), None)
+        cols = [{"name": n, "type": typ, "comment": note} for n, (typ, note, _eid, *_) in fields.items()]
+        entity_id = next((n for n, (_typ, _note, eid, *_) in fields.items() if eid), None)
         cols = _with_extras(cols, rows.get(s, []))
         col_names = {c["name"] for c in cols}
         missing_keys = [k for k in key if k not in col_names]

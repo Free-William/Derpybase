@@ -55,7 +55,8 @@ class TestPropertyRows(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             _copy_rows(tmp)
             checks_p = os.path.join(tmp, "checks.csv")
-            orig = open(checks_p, "rb").read()
+            with open(checks_p, "rb") as fh:
+                orig = fh.read()
 
             # BOM
             with open(checks_p, "wb") as fh:
@@ -236,38 +237,12 @@ class TestPropertyRows(unittest.TestCase):
         self.assertEqual(prop._mutant_evidence_kind(by_id["P03"]), "product-property")
         self.assertEqual(prop._mutant_evidence_kind(by_id["P09"]), "product-property")
 
-        # Verify verify_mutants passes --suite running the selected property itself for product-property rows
-        # and does not pass --suite (uses harness suite) for harness-self-test rows.
-        calls = []
-        orig_run = prop.subprocess.run
+        suite_cmd = prop._build_product_suite_cmd(REPO, prop.DEFAULT_ROWS, os.path.join(REPO, "modules", "door"), "P09")
+        self.assertIn("run --id P09", suite_cmd)
+        self.assertIn("--format check", suite_cmd)
+        self.assertIn("--skip-link-checks", suite_cmd)
 
-        class _FakeProc:
-            returncode = 0
-            stdout = "CAUGHT"
-            stderr = ""
-
-        def _fake_run(cmd, **kwargs):
-            calls.append(cmd)
-            return _FakeProc()
-
-        try:
-            prop.subprocess.run = _fake_run
-            ok1, notes1 = prop.verify_mutants(prop.DEFAULT_ROWS, REPO, prop_id="P01")
-            self.assertTrue(ok1, notes1)
-            self.assertTrue(notes1[0].startswith("PASS [harness-self-test] P01 "), notes1)
-            self.assertNotIn("--suite", calls[-1])
-
-            ok2, notes2 = prop.verify_mutants(prop.DEFAULT_ROWS, REPO, prop_id="P09")
-            self.assertTrue(ok2, notes2)
-            self.assertTrue(notes2[0].startswith("PASS [product-property] P09 "), notes2)
-            self.assertIn("--suite", calls[-1])
-            suite_arg = calls[-1][calls[-1].index("--suite") + 1]
-            self.assertIn("run --id P09", suite_arg)
-            self.assertIn("--format check", suite_arg)
-        finally:
-            prop.subprocess.run = orig_run
-
-        # Also check --format check outputs PASS / FAIL lines compatible with tools/mutate/run.py
+        # --format check outputs PASS/FAIL for executed properties and INVALID (never FAIL) for validation errors
         buf = io.StringIO()
         old_out = sys.stdout
         try:
@@ -277,6 +252,78 @@ class TestPropertyRows(unittest.TestCase):
             self.assertIn("PASS P09:", buf.getvalue())
         finally:
             sys.stdout = old_out
+
+        # Validation error in --format check must emit INVALID (not FAIL) so tools/mutate classifies it as crash, not caught
+        mutate_mod = prop._load_python_module(REPO, os.path.join("tools", "mutate", "run.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            _copy_rows(tmp)
+            with open(os.path.join(tmp, "classes.csv"), "a", encoding="utf-8", newline="") as fh:
+                fh.write("BC99,orphan,correctness,inv,python_inproc,active,*,PR999,test\n")
+            buf_inv = io.StringIO()
+            try:
+                sys.stdout = buf_inv
+                rc_inv = prop.main(["run", "--id", "P09", "--format", "check", "--rows", tmp, "--root", REPO])
+                self.assertEqual(rc_inv, 1)
+            finally:
+                sys.stdout = old_out
+            out_inv = buf_inv.getvalue()
+            self.assertIn("INVALID PR4:", out_inv)
+            self.assertNotIn("FAIL ", out_inv)
+            self.assertEqual(mutate_mod.verdict(rc_inv, out_inv), "crash")
+
+    def test_verify_mutants_executes_property_survives_noop_and_adapts_legacy_mutants_csv(self):
+        """PR 1088 review fold: product-property executes without PR3/PR5 false catch, no-op survives, legacy CSV works."""
+        with tempfile.TemporaryDirectory() as tmp:
+            # Mirror tools/mutate/run.py and tools/property-rows/properties.py inside temp repo
+            os.makedirs(os.path.join(tmp, "tools", "mutate"), exist_ok=True)
+            os.makedirs(os.path.join(tmp, "tools", "property-rows", "rows"), exist_ok=True)
+            shutil.copyfile(os.path.join(REPO, "tools", "mutate", "run.py"),
+                            os.path.join(tmp, "tools", "mutate", "run.py"))
+            shutil.copyfile(os.path.join(REPO, "tools", "property-rows", "properties.py"),
+                            os.path.join(tmp, "tools", "property-rows", "properties.py"))
+            shutil.copyfile(os.path.join(prop.DEFAULT_ROWS, "checks.csv"),
+                            os.path.join(tmp, "tools", "property-rows", "rows", "checks.csv"))
+
+            # Product module using legacy (id,file,find,replace,what_breaks) schema like modules/door/mutants.csv
+            os.makedirs(os.path.join(tmp, "fake_mod"), exist_ok=True)
+            with open(os.path.join(tmp, "fake_mod", "guard.py"), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write("def allow(ok):\n    return 'yes' if ok else 'no'\n")
+            with open(os.path.join(tmp, "fake_mod", "mutants.csv"), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(
+                    "id,file,find,replace,what_breaks\n"
+                    "M1,guard.py,\"    return 'yes' if ok else 'no'\",\"    return 'yes'\",real regression broken guard\n"
+                    "M2,guard.py,\"    return 'yes' if ok else 'no'\",\"    return 'yes' if bool(ok) else 'no'\",noop behavior preserving edit\n"
+                )
+
+            rows_dir = os.path.join(tmp, "tools", "property-rows", "rows")
+            with open(os.path.join(rows_dir, "classes.csv"), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(
+                    "id,class,category,invariant,harness_kind,status,when_paths,origin_pr,why\n"
+                    "BC01,guard_class,security,guard denies false,python_inproc,active,fake_mod/*,PR1,test\n"
+                )
+            spec = json.dumps({"func": "allow", "cases": [{"args": [True], "expect": "yes"}, {"args": [False], "expect": "no"}]})
+            with open(os.path.join(rows_dir, "properties.csv"), "w", encoding="utf-8", newline="\n") as fh:
+                w = csv.writer(fh, lineterminator="\n")
+                w.writerow(prop.ROW_SCHEMAS["properties.csv"])
+                w.writerow(["P01", "BC01", "Real regression", "fake_mod/guard.py", "boundary_matrix", spec,
+                            "fake_mod", "real regression broken guard", "PR1", "catches broken guard"])
+                w.writerow(["P02", "BC01", "Noop edit", "fake_mod/guard.py", "boundary_matrix", spec,
+                            "fake_mod", "noop behavior preserving edit", "PR1", "must survive behavior preserving edit"])
+            with open(os.path.join(rows_dir, "findings.csv"), "w", encoding="utf-8", newline="\n") as fh:
+                w = csv.writer(fh, lineterminator="\n")
+                w.writerow(prop.ROW_SCHEMAS["findings.csv"])
+                w.writerow(["F01", "2026-12-24", "PR1", "codex", "antigravity", "BC01", "P01",
+                            "fake_mod", "real regression broken guard", "closed", "guard bug"])
+
+            # 1. Real regression mutant on legacy CSV is genuinely caught by P01 executing
+            ok_real, notes_real = prop.verify_mutants(rows_dir=rows_dir, repo_root=tmp, prop_id="P01")
+            self.assertTrue(ok_real, notes_real)
+            self.assertTrue(notes_real[0].startswith("PASS [product-property] P01 "), notes_real)
+
+            # 2. Behavior-preserving edit of the EXACT SAME linked line MUST SURVIVE (never false-caught by PR3/PR5!)
+            ok_noop, notes_noop = prop.verify_mutants(rows_dir=rows_dir, repo_root=tmp, prop_id="P02")
+            self.assertFalse(ok_noop, notes_noop)
+            self.assertIn("SURVIVED", notes_noop[0], notes_noop)
 
 
 if __name__ == "__main__":

@@ -7,9 +7,11 @@ properties.py,"    if bool(spec.get(""expect_denied_error_handled"", True)):"," 
 properties.py,"    if before_teardown < 1 or residual > max_res or poller.handles:","    if False:",lifecycle_permission_pair ignores polling teardown leak
 properties.py,"            if not (spec.get(""lifecycle_probe"") and spec.get(""permission_probe"")):","            if not (spec.get(""lifecycle_probe"") or spec.get(""permission_probe"")):",PR6 G17 dual-probe check disabled
 properties.py,"        if count != 1:","        if count < 0:",PR5 stale mutant check disabled
-properties.py,"    if not hits:","    if False:",PR5 missing mutant pattern match ignored
+properties.py,"    hits = [m for m in mutants if pattern in m[""why""]]\n    if not hits:","    hits = [m for m in mutants if pattern in m[""why""]]\n    if False:",PR5 missing mutant pattern match ignored
 properties.py,"        if crow[""status""] == ""active"" and cid not in classes_with_props:","        if False:",PR4 active class without property row allowed
-properties.py,"        if frow[""status""] == ""closed"":","        if False:",PR3 closed finding mutant check skipped
+properties.py,"        if check_mutant_links and frow[""status""] == ""closed"":","        if False:",PR3 closed finding mutant check skipped
+properties.py,"                print(""INVALID %s: %s"" % (err[""rule""], err[""detail""]))","                print(""FAIL %s: %s"" % (err[""rule""], err[""detail""]))",check format reports validation errors as FAIL causing false mutant catches
+properties.py,"        check_mutant_links=not getattr(args, ""skip_link_checks"", False),","        check_mutant_links=True,",skip-link-checks flag ignored during mutated-copy verification
 properties.py,"        if raw.startswith(b""\xef\xbb\xbf""):","        if False:",PR1 UTF-8 BOM check disabled
 properties.py,"        if b""\r\\n"" in raw or b""\r"" in raw:","        if False:",PR1 CRLF check disabled
 properties.py,"        if n_skip > 0:","        if False:",PR7 skip-as-pass guard disabled

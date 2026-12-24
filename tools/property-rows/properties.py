@@ -33,6 +33,7 @@ import json
 import math
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -141,7 +142,8 @@ def verify_mutant_link(repo_root, mutant_dir, pattern):
         if not os.path.isfile(target):
             return False, "mutant target file missing: %s" % os.path.join(mutant_dir, m["file"])
         try:
-            text = open(target, encoding="utf-8", newline="").read()
+            with open(target, encoding="utf-8", newline="") as fh:
+                text = fh.read()
         except (OSError, UnicodeDecodeError) as exc:
             return False, "unreadable mutant target %s: %s" % (m["file"], exc)
         count = text.count(m["old"])
@@ -152,7 +154,7 @@ def verify_mutant_link(repo_root, mutant_dir, pattern):
     return True, "verified %d live mutant(s) in %s" % (len(hits), mutant_dir)
 
 
-def validate_rows(rows_dir=DEFAULT_ROWS, repo_root=DEFAULT_ROOT):
+def validate_rows(rows_dir=DEFAULT_ROWS, repo_root=DEFAULT_ROOT, check_mutant_links=True):
     """Validate PR1-PR6 structural, cross-reference, G17 harness, and live mutant-link invariants."""
     errors = []
     tables = {}
@@ -163,7 +165,8 @@ def validate_rows(rows_dir=DEFAULT_ROWS, repo_root=DEFAULT_ROOT):
         if not os.path.isfile(path):
             errors.append(("PR1", "missing row table: %s" % name))
             continue
-        raw = open(path, "rb").read()
+        with open(path, "rb") as fh:
+            raw = fh.read()
         if raw.startswith(b"\xef\xbb\xbf"):
             errors.append(("PR1", "%s has UTF-8 BOM" % name))
         if b"\r\n" in raw or b"\r" in raw:
@@ -236,9 +239,10 @@ def validate_rows(rows_dir=DEFAULT_ROWS, repo_root=DEFAULT_ROOT):
                 errors.append(("PR6", "properties.csv %s must declare both lifecycle_probe and permission_probe (G17)" % pid))
 
         # PR5: live non-stale mutant link
-        ok_mut, detail_mut = verify_mutant_link(repo_root, prow["mutant_dir"], prow["mutant_pattern"])
-        if not ok_mut:
-            errors.append(("PR5", "properties.csv %s mutant link failed: %s" % (pid, detail_mut)))
+        if check_mutant_links:
+            ok_mut, detail_mut = verify_mutant_link(repo_root, prow["mutant_dir"], prow["mutant_pattern"])
+            if not ok_mut:
+                errors.append(("PR5", "properties.csv %s mutant link failed: %s" % (pid, detail_mut)))
 
     # PR4: every active class has at least one property row
     for cid, crow in classes.items():
@@ -254,7 +258,7 @@ def validate_rows(rows_dir=DEFAULT_ROWS, repo_root=DEFAULT_ROOT):
             errors.append(("PR3", "findings.csv %s unknown class_id %r" % (fid, frow["class_id"])))
         if frow["property_id"] not in props:
             errors.append(("PR3", "findings.csv %s unknown property_id %r" % (fid, frow["property_id"])))
-        if frow["status"] == "closed":
+        if check_mutant_links and frow["status"] == "closed":
             ok_mut, detail_mut = verify_mutant_link(repo_root, frow["mutant_dir"], frow["mutant_why"])
             if not ok_mut:
                 errors.append(("PR3", "findings.csv %s closed finding mutant link failed: %s" % (fid, detail_mut)))
@@ -462,11 +466,18 @@ def _run_byte_fuzz(repo_root, prow, spec):
             raw = case["diff_text"].encode("utf-8")
             parsed = mod.parse_added_lines(raw)
             path = case["expect_path"]
-            got_count = len(parsed.get(path, []))
+            got_entries = parsed.get(path, [])
+            got_count = len(got_entries)
             if got_count != int(case["expect_count"]):
                 return False, "%s got %d lines for %s (expected %d; parsed=%r)" % (
                     case["name"], got_count, path, int(case["expect_count"]), parsed,
                 )
+            if "expect_lines" in case:
+                got_texts = [text for _lineno, text in got_entries]
+                if got_texts != case["expect_lines"]:
+                    return False, "%s got lines %r for %s (expected %r)" % (
+                        case["name"], got_texts, path, case["expect_lines"],
+                    )
         return True, "%d/%d parse_added_lines byte-fuzz cases passed" % (len(cases), len(cases))
 
     if mode == "prepass_hygiene_bytes":
@@ -475,7 +486,9 @@ def _run_byte_fuzz(repo_root, prow, spec):
             raw = bytes.fromhex(case["hex"])
             with tempfile.TemporaryDirectory() as tmp:
                 rel = case["path"]
-                with open(os.path.join(tmp, rel), "wb") as fh:
+                full_p = os.path.join(tmp, *rel.split("/"))
+                os.makedirs(os.path.dirname(full_p), exist_ok=True)
+                with open(full_p, "wb") as fh:
                     fh.write(raw)
                 fake_ctx = {
                     "root": tmp,
@@ -499,9 +512,7 @@ def _run_byte_fuzz(repo_root, prow, spec):
     if mode == "unquote_git_path":
         for case in cases:
             raw = case["raw_text"].encode("utf-8")
-            got = mod._unquote_git_path_bytes(raw)
-            if isinstance(got, bytes):
-                got = got.decode("utf-8")
+            got = mod._decode_git_path(raw, strip_prefix=b"")
             if got != case["expect_text"]:
                 return False, "%s got %r, expected %r" % (case["name"], got, case["expect_text"])
         return True, "%d/%d unquote_git_path cases passed" % (len(cases), len(cases))
@@ -626,8 +637,9 @@ def select_properties(tables, class_id=None, prop_id=None, paths=None):
     return selected
 
 
-def run_properties(rows_dir=DEFAULT_ROWS, repo_root=DEFAULT_ROOT, class_id=None, prop_id=None, paths=None):
-    val_errors = validate_rows(rows_dir=rows_dir, repo_root=repo_root)
+def run_properties(rows_dir=DEFAULT_ROWS, repo_root=DEFAULT_ROOT, class_id=None, prop_id=None, paths=None,
+                   check_mutant_links=True):
+    val_errors = validate_rows(rows_dir=rows_dir, repo_root=repo_root, check_mutant_links=check_mutant_links)
     if val_errors:
         return {
             "ok": False,
@@ -756,46 +768,174 @@ def _mutant_evidence_kind(prow):
     return "harness-self-test" if norm_dir == "tools/property-rows" else "product-property"
 
 
+def _suite_has_property_status(out, prop_id, status):
+    return bool(re.search(r"^%s %s:" % (re.escape(status), re.escape(prop_id)), out or "", re.M))
+
+
+def _run_mutant_in_mirror(mutate_mod, repo_root, folder_rel, m, suite_cmd, timeout, shared_tmp=None, snapshot=None):
+    """Apply normalized mutant m in an isolated mirror via tools/mutate/run.py and return (verdict, full_output)."""
+    if os.path.isabs(m["file"]) or os.path.splitdrive(m["file"])[0]:
+        return "stale", "file must be a path relative to the folder, not an absolute path"
+    target_rel = os.path.normpath(os.path.join(folder_rel, m["file"]))
+    real_root = os.path.realpath(repo_root)
+    if target_rel.startswith("..") or os.path.isabs(target_rel) or \
+            os.path.commonpath([real_root, os.path.realpath(os.path.join(repo_root, target_rel))]) != real_root:
+        return "stale", "file is outside the repository"
+    with open(os.path.join(repo_root, target_rel), encoding="utf-8", newline="") as f:
+        src = f.read()
+    n = src.count(m["old"])
+    if n != 1:
+        return "stale", "old text found %d times (must be exactly once)" % n
+    mutated = src.replace(m["old"], m["new"])
+    if shared_tmp is None:
+        with mutate_mod.mirror(repo_root, folder_rel, [target_rel]) as tmp:
+            with open(os.path.join(tmp, target_rel), "w", encoding="utf-8", newline="") as f:
+                f.write(mutated)
+            rc, out = mutate_mod.run_suite(os.path.join(tmp, folder_rel), suite_cmd, timeout)
+        return mutate_mod.verdict(rc, out), out
+    target_dir = os.path.normpath(os.path.dirname(target_rel))
+    if target_dir == ".":
+        raise ValueError("the repository root itself can't be the mutated folder")
+    try:
+        with open(os.path.join(shared_tmp, target_rel), "w", encoding="utf-8", newline="") as f:
+            f.write(mutated)
+        rc, out = mutate_mod.run_suite(os.path.join(shared_tmp, folder_rel), suite_cmd, timeout)
+    finally:
+        mutate_mod._reset_tree(repo_root, shared_tmp, snapshot, force=(target_rel,))
+    return mutate_mod.verdict(rc, out), out
+
+
+def _build_product_suite_cmd(repo_root, rows_dir, mut_folder, prop_id):
+    """Build the --suite command that executes only the selected property in a mutated copy."""
+    rel_root = os.path.relpath(repo_root, mut_folder).replace("\\", "/")
+    prop_script = os.path.join(repo_root, "tools", "property-rows", "properties.py")
+    if not os.path.isfile(prop_script):
+        prop_script = os.path.abspath(__file__)
+    rel_prop = os.path.relpath(prop_script, mut_folder).replace("\\", "/")
+    try:
+        rows_arg = os.path.relpath(rows_dir, mut_folder).replace("\\", "/")
+    except ValueError:
+        rows_arg = rows_dir.replace("\\", "/")
+    return " ".join([
+        "python",
+        shlex.quote(rel_prop),
+        "run",
+        "--id", shlex.quote(prop_id),
+        "--rows", shlex.quote(rows_arg),
+        "--root", shlex.quote(rel_root),
+        "--format", "check",
+        "--skip-link-checks",
+    ])
+
+
 def verify_mutants(rows_dir=DEFAULT_ROWS, repo_root=DEFAULT_ROOT, prop_id=None):
+    """Validate links on the clean tree, then execute each selected property/suite against its live mutant(s)."""
     repo_root = os.path.abspath(repo_root)
     rows_dir = os.path.abspath(rows_dir)
-    val_errors = validate_rows(rows_dir=rows_dir, repo_root=repo_root)
+    val_errors = validate_rows(rows_dir=rows_dir, repo_root=repo_root, check_mutant_links=True)
     if val_errors:
         return False, ["%s: %s" % (r, d) for r, d in val_errors]
     tables = load_all_rows(rows_dir)
     selected = select_properties(tables, prop_id=prop_id)
     if not selected:
         return False, ["no matching properties to verify"]
-    mutate_script = os.path.join(repo_root, "tools", "mutate", "run.py")
+    mutate_mod = _load_python_module(repo_root, os.path.join("tools", "mutate", "run.py"))
+    use_shared = not mutate_mod._can_link_dir(repo_root)
     notes = []
     all_ok = True
     seen = set()
-    for prow in selected:
-        kind = _mutant_evidence_kind(prow)
-        key = (prow["id"], prow["mutant_dir"], prow["mutant_pattern"])
-        if key in seen:
-            continue
-        seen.add(key)
-        mut_folder = os.path.join(repo_root, prow["mutant_dir"])
-        cmd = [sys.executable, mutate_script, mut_folder, "--only", prow["mutant_pattern"]]
-        if kind == "product-property":
-            # Run the selected property itself against the mutated product mirror so evidence proves
-            # this property (not an unrelated module test) catches the product regression.
-            rel_root = os.path.relpath(repo_root, mut_folder).replace("\\", "/")
-            rel_prop = os.path.relpath(os.path.join(repo_root, "tools", "property-rows", "properties.py"),
-                                       mut_folder).replace("\\", "/")
-            suite_cmd = "python %s run --id %s --root %s --format check" % (rel_prop, prow["id"], rel_root)
-            cmd.extend(["--suite", suite_cmd])
-        proc = subprocess.run(
-            cmd, cwd=repo_root, capture_output=True, text=True,
-            encoding="utf-8", errors="replace", timeout=300, creationflags=NO_WINDOW,
-        )
-        if proc.returncode != 0:
-            all_ok = False
-            notes.append("FAIL [%s] %s (%s): %s" % (kind, prow["id"], prow["mutant_dir"], (proc.stdout + proc.stderr).strip()))
-        else:
-            notes.append("PASS [%s] %s (%s :: %s)" % (kind, prow["id"], prow["mutant_dir"], prow["mutant_pattern"]))
+    first_rel = os.path.relpath(os.path.join(repo_root, selected[0]["mutant_dir"]), repo_root)
+    ctx = mutate_mod.mirror(repo_root, first_rel, []) if use_shared else _nullcontext(None)
+    with ctx as shared_tmp:
+        snap = mutate_mod._snapshot_tree(shared_tmp) if shared_tmp is not None else None
+        for prow in selected:
+            kind = _mutant_evidence_kind(prow)
+            key = (prow["id"], prow["mutant_dir"], prow["mutant_pattern"])
+            if key in seen:
+                continue
+            seen.add(key)
+            mut_folder = os.path.join(repo_root, prow["mutant_dir"])
+            folder_rel = os.path.relpath(mut_folder, repo_root)
+            mutants, err = load_mutants_table(repo_root, prow["mutant_dir"])
+            if err:
+                all_ok = False
+                notes.append("FAIL [%s] %s (%s): %s" % (kind, prow["id"], prow["mutant_dir"], err))
+                continue
+            hits = [m for m in mutants if prow["mutant_pattern"] in m["why"]]
+            if not hits:
+                all_ok = False
+                notes.append("FAIL [%s] %s (%s): no mutant matches %r" % (kind, prow["id"], prow["mutant_dir"], prow["mutant_pattern"]))
+                continue
+
+            cfg = mutate_mod.settings(mut_folder)
+            timeout = float(cfg["timeout"])
+            skips_ok = int(cfg["skips_ok"])
+            if kind == "product-property":
+                suite_cmd = _build_product_suite_cmd(repo_root, rows_dir, mut_folder, prow["id"])
+            else:
+                suite_cmd = cfg["suite"]
+
+            if shared_tmp is not None:
+                base_rc, base_out = mutate_mod.run_suite(os.path.join(shared_tmp, folder_rel), suite_cmd, timeout)
+                mutate_mod._reset_tree(repo_root, shared_tmp, snap)
+            else:
+                base_rc, base_out = mutate_mod.baseline(mut_folder, suite_cmd, timeout, root=repo_root)
+
+            if base_rc != 0:
+                all_ok = False
+                notes.append("FAIL [%s] %s (%s): baseline failed (exit %s): %s" % (
+                    kind, prow["id"], prow["mutant_dir"], base_rc, (base_out or "").strip()[-400:],
+                ))
+                continue
+            skips = max(0, mutate_mod.skipped(base_out) - skips_ok)
+            if skips:
+                all_ok = False
+                notes.append("FAIL [%s] %s (%s): baseline skipped %d test(s)" % (kind, prow["id"], prow["mutant_dir"], skips))
+                continue
+            if kind == "product-property" and not _suite_has_property_status(base_out, prow["id"], "PASS"):
+                all_ok = False
+                notes.append("FAIL [%s] %s (%s): baseline did not report PASS %s: %s" % (
+                    kind, prow["id"], prow["mutant_dir"], prow["id"], (base_out or "").strip()[-400:],
+                ))
+                continue
+
+            prop_ok = True
+            fail_details = []
+            for m in hits:
+                v, out = _run_mutant_in_mirror(
+                    mutate_mod, repo_root, folder_rel, m, suite_cmd, timeout,
+                    shared_tmp=shared_tmp, snapshot=snap,
+                )
+                if kind == "product-property":
+                    caught_by_prop = (v == "caught") and _suite_has_property_status(out, prow["id"], "FAIL")
+                    if not caught_by_prop:
+                        prop_ok = False
+                        fail_details.append("%s (%s): %s" % (
+                            v.upper(), m["why"], (out or "").strip().replace("\n", " | ")[-300:],
+                        ))
+                else:
+                    if v not in mutate_mod.COUNTED:
+                        prop_ok = False
+                        fail_details.append("%s (%s): %s" % (
+                            v.upper(), m["why"], (out or "").strip().replace("\n", " | ")[-300:],
+                        ))
+            if prop_ok:
+                notes.append("PASS [%s] %s (%s :: %s)" % (kind, prow["id"], prow["mutant_dir"], prow["mutant_pattern"]))
+            else:
+                all_ok = False
+                notes.append("FAIL [%s] %s (%s): %s" % (kind, prow["id"], prow["mutant_dir"], "; ".join(fail_details)))
     return all_ok, notes
+
+
+class _nullcontext:
+    def __init__(self, value=None):
+        self.value = value
+
+    def __enter__(self):
+        return self.value
+
+    def __exit__(self, *_exc):
+        return False
 
 
 def main(argv=None):
@@ -811,6 +951,8 @@ def main(argv=None):
     p_run.add_argument("--id", dest="prop_id", default=None)
     p_run.add_argument("--paths", default=None, help="Comma-separated changed repo paths to filter by class when_paths")
     p_run.add_argument("--format", choices=("md", "json", "check"), default="md")
+    p_run.add_argument("--skip-link-checks", action="store_true",
+                       help="Skip PR3/PR5 mutant-link snippet checks (for mutated-copy verification after clean validation)")
     p_run.add_argument("--rows", default=DEFAULT_ROWS)
     p_run.add_argument("--root", default=DEFAULT_ROOT)
 
@@ -865,24 +1007,32 @@ def main(argv=None):
         return 0 if ok else 1
 
     paths = [p.strip() for p in args.paths.split(",") if p.strip()] if getattr(args, "paths", None) else None
+    prop_id = getattr(args, "prop_id", None)
     report = run_properties(
         rows_dir=getattr(args, "rows", DEFAULT_ROWS),
         repo_root=getattr(args, "root", DEFAULT_ROOT),
         class_id=getattr(args, "class_id", None),
-        prop_id=getattr(args, "prop_id", None),
+        prop_id=prop_id,
         paths=paths,
+        check_mutant_links=not getattr(args, "skip_link_checks", False),
     )
     fmt = getattr(args, "format", "md")
     if fmt == "json":
         print(json.dumps(report, indent=2, sort_keys=True))
     elif fmt == "check":
         if report["validation_errors"]:
+            # Emit INVALID (never FAIL) so tools/mutate/run.py classifies validation errors as crash, not caught.
             for err in report["validation_errors"]:
-                print("FAIL %s: %s" % (err["rule"], err["detail"]))
+                print("INVALID %s: %s" % (err["rule"], err["detail"]))
+            return 1
+        if not report["results"]:
+            print("INVALID EMPTY: no properties ran")
+            return 1
+        if prop_id and not any(r["id"] == prop_id for r in report["results"]):
+            print("INVALID MISSING: requested property %s did not execute" % prop_id)
+            return 1
         for r in report["results"]:
             print("%s %s: %s" % ("PASS" if r["status"] == "PASS" else "FAIL", r["id"], r["detail"]))
-        if not report["results"] and not report["validation_errors"]:
-            print("FAIL EMPTY: no properties ran")
     else:
         print(render_markdown(report), end="")
     return 0 if report["ok"] else 1

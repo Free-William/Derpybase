@@ -62,18 +62,10 @@ for pid, name, weight, text in (
         ("docs", "A team that writes things down", "Nice to have", "Ask in interviews how decisions get recorded."),
         ("crunch", "Quarter-end crunch culture", "Avoid", "Listen for 'we work hard and play hard'.")):
     thing(b, at, "preference:" + pid, name=name, weight=weight, text=text)
-SKILLS = {"sql": ("SQL", "Data", "Strong"), "cleaning": ("Data cleaning", "Data", "Strong"),
-          "stats": ("Statistics", "Data", "Working"), "dashboards": ("Dashboards", "Data", "Strong"),
-          "excel": ("Excel", "Tools", "Strong"), "tableau": ("Tableau", "Tools", "Working"),
-          "python": ("Python", "Tools", "Working"), "powerbi": ("Power BI", "Tools", "Learning"),
-          "dbt": ("dbt", "Tools", "Learning"), "r": ("R", "Tools", "Learning"),
-          "labops": ("Lab operations", "Domain", "Strong"), "healthdata": ("Healthcare data", "Domain", "Working"),
-          "process": ("Process improvement", "Domain", "Strong"), "audits": ("Quality audits", "Domain", "Working"),
-          "experiments": ("Experiment design", "Domain", "Learning"),
-          "training": ("Training others", "People", "Strong"), "stakeholders": ("Working with stakeholders", "People", "Working"),
-          "facilitation": ("Facilitation", "People", "Working")}
-for sid, (name, cat, level) in SKILLS.items():
-    thing(b, at, "skill:" + sid, name=name, category=cat, level=level)
+with open(os.path.join(HERE, "skills.csv"), newline="", encoding="utf-8") as f:
+    for skill in csv.DictReader(f):
+        thing(b, at, "skill:" + skill["skill_id"], name=skill["name"],
+              category=skill["category"], level=skill["level"])
 BULLETS = [
     ("turnaround", "role:analyst", "sql process labops healthdata",
      "Cut median specimen turnaround from 41 to 29 hours by tracing delays across courier, accessioning and bench steps"),

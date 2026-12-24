@@ -446,6 +446,9 @@ def load_sql(conn, T, program, scope, table):
     names = [r[1] for r in columns]
     folded = {_sqlite_fold(n) for n in names}
     rowid_alias = next((a for a in ("rowid", "_rowid_", "oid") if a not in folded), None)
+    confirmed_rowid_pk, _ = _rowid_alias_pk_status(
+        conn, resolved_schema, _resolved_name or table, obj_type, is_wr, pk_cols
+    )
     order_hold = None
     pk_tie_rowid = None
     if not keys and obj_type == "table" and not is_wr:
@@ -463,9 +466,10 @@ def load_sql(conn, T, program, scope, table):
             "cannot judge",
         )
         explicit_order = False
-    elif keys and obj_type == "table" and not is_wr and any(r[3] == 0 for r in pk_cols):
-        # Ordinary SQLite tables allow NULL in non-NOT-NULL primary keys (and INTEGER PRIMARY KEY DESC);
-        # break NULL ties with an unshadowed implicit rowid alias so covering indexes cannot flip order.
+    elif keys and obj_type == "table" and not is_wr and not confirmed_rowid_pk and any(r[3] == 0 for r in pk_cols):
+        # Ordinary SQLite tables allow NULL in non-NOT-NULL primary keys (and INTEGER PRIMARY KEY DESC, which
+        # creates a `pk`-origin index rather than aliasing rowid); break NULL ties with an unshadowed implicit
+        # rowid alias so covering indexes cannot flip order. True INTEGER PRIMARY KEY rowid aliases are non-null.
         if rowid_alias is None:
             order_hold = dl.Held(
                 "table %r has a nullable primary key and shadows every implicit rowid alias" % (table,),

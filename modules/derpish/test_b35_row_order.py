@@ -832,6 +832,36 @@ class TestB35RowOrder(unittest.TestCase):
             sql_nn = cp.load_sql(con, T, "person of", "healthcare/returns", "visits_nn")
             self.assertIsInstance(sql_nn, str)
             self.assertEqual([r[0] for r in con.execute(sql_nn).fetchall()], ["A", "B"])
+
+            # 5. True INTEGER PRIMARY KEY rowid alias (notnull=0 in table_xinfo, no pk-origin index) with all three
+            # implicit rowid aliases shadowed is guaranteed non-null and unique — must compile, not hold.
+            con.execute("CREATE TABLE visits_ipk(k INTEGER PRIMARY KEY, rowid TEXT, _rowid_ TEXT, oid TEXT, person TEXT)")
+            con.executemany("INSERT INTO visits_ipk(k, person) VALUES (?, ?)", [(2, "A"), (1, "Z")])
+            sql_ipk = cp.load_sql(con, T, "person of", "healthcare/returns", "visits_ipk")
+            self.assertIsInstance(sql_ipk, str, sql_ipk)
+            self.assertEqual([r[0] for r in con.execute(sql_ipk).fetchall()], ["Z", "A"])
+
+            # 6. INTEGER PRIMARY KEY DESC is NOT a rowid alias (has pk-origin index, allows NULL ties):
+            # holds when all three rowid aliases are shadowed, and breaks NULL ties via rowid when unshadowed.
+            con.execute("CREATE TABLE visits_ipk_desc_sh(k INTEGER PRIMARY KEY DESC, rowid TEXT, _rowid_ TEXT, oid TEXT, person TEXT)")
+            con.executemany("INSERT INTO visits_ipk_desc_sh(k, person) VALUES (?, ?)", [(None, "Z"), (None, "A")])
+            held_desc = cp.load_sql(con, T, "person of", "healthcare/returns", "visits_ipk_desc_sh")
+            self.assertIsInstance(held_desc, dl.Held, held_desc)
+            self.assertEqual(held_desc.kind, "cannot judge")
+
+            con.execute("CREATE TABLE visits_ipk_desc(k INTEGER PRIMARY KEY DESC, person TEXT, pad INT)")
+            con.executemany("INSERT INTO visits_ipk_desc VALUES (?, ?, ?)", [(None, "Z", 0), (None, "A", 1), (2, "B", 2), (1, "C", 3)])
+            con.execute("CREATE INDEX cov_desc ON visits_ipk_desc(k, person)")
+            sql_desc = cp.load_sql(con, T, "person of", "healthcare/returns", "visits_ipk_desc")
+            self.assertIsInstance(sql_desc, str, sql_desc)
+            self.assertEqual([r[0] for r in con.execute(sql_desc).fetchall()], ["Z", "A", "C", "B"])
+
+            # 7. INT PRIMARY KEY (not exact INTEGER) is also NOT a rowid alias and holds when all three are shadowed.
+            con.execute("CREATE TABLE visits_int_sh(k INT PRIMARY KEY, rowid TEXT, _rowid_ TEXT, oid TEXT, person TEXT)")
+            con.executemany("INSERT INTO visits_int_sh(k, person) VALUES (?, ?)", [(None, "Z"), (None, "A")])
+            held_int = cp.load_sql(con, T, "person of", "healthcare/returns", "visits_int_sh")
+            self.assertIsInstance(held_int, dl.Held, held_int)
+            self.assertEqual(held_int.kind, "cannot judge")
         finally:
             con.close()
 

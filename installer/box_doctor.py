@@ -235,41 +235,69 @@ def _run_git(repo_dir, *args, timeout=15):
         return 1, "", str(exc)
 
 
+CLONE_ROOTS = ("", ".sandbox/repos")
+
+
+def _clone_entries(work_dir):
+    """Yield (rel_name, abs_path) for git clones in workspace root and .sandbox/repos without following symlinks."""
+    seen = set()
+    for rel_root in CLONE_ROOTS:
+        if rel_root:
+            cur = work_dir
+            ok = True
+            for part in rel_root.split("/"):
+                cur = os.path.join(cur, part)
+                if _safe_is_symlink_or_reparse(cur) or not os.path.isdir(cur):
+                    ok = False
+                    break
+            if not ok:
+                continue
+            scan_dir = cur
+        else:
+            scan_dir = work_dir
+        try:
+            entries = sorted(os.scandir(scan_dir), key=lambda e: e.name)
+        except OSError:
+            continue
+        for entry in entries:
+            if _safe_is_symlink_or_reparse(entry.path):
+                continue
+            if not entry.is_dir(follow_symlinks=False):
+                continue
+            if entry.name.startswith("."):
+                continue
+            git_marker = os.path.join(entry.path, ".git")
+            if not os.path.exists(git_marker):
+                continue
+            rel_name = ("%s/%s" % (rel_root, entry.name)) if rel_root else entry.name
+            norm = os.path.normcase(os.path.abspath(entry.path))
+            if norm in seen:
+                continue
+            seen.add(norm)
+            yield rel_name, entry.path
+
+
 def inventory_clones(work_dir, now_ts, retention_days, clone_cap_gb):
-    """Read-only inventory of git clones in work_dir (size, age, branch, dirty state, unique commits)."""
+    """Read-only inventory of git clones in work_dir and .sandbox/repos (size, age, branch, dirty, unique commits)."""
     candidates = []
     if not os.path.isdir(work_dir):
         return candidates
-    try:
-        entries = sorted(os.scandir(work_dir), key=lambda e: e.name)
-    except OSError:
-        return candidates
 
-    for entry in entries:
-        if _safe_is_symlink_or_reparse(entry.path):
-            continue
-        if not entry.is_dir(follow_symlinks=False):
-            continue
-        if entry.name.startswith("."):
-            continue
-        git_marker = os.path.join(entry.path, ".git")
-        if not os.path.exists(git_marker):
-            continue
-
-        size_bytes, latest_mtime = _dir_size_and_latest_mtime(entry.path)
+    for rel_name, repo_path in _clone_entries(work_dir):
+        size_bytes, latest_mtime = _dir_size_and_latest_mtime(repo_path)
         age_days = max(0.0, (now_ts - latest_mtime) / 86400.0) if latest_mtime > 0 else 0.0
 
-        rc_br, branch, _ = _run_git(entry.path, "rev-parse", "--abbrev-ref", "HEAD")
-        rc_hd, head_sha, _ = _run_git(entry.path, "rev-parse", "HEAD")
-        rc_st, st_out, _ = _run_git(entry.path, "status", "--porcelain", "--untracked-files=normal")
+        rc_br, branch, _ = _run_git(repo_path, "rev-parse", "--abbrev-ref", "HEAD")
+        rc_hd, head_sha, _ = _run_git(repo_path, "rev-parse", "HEAD")
+        rc_st, st_out, _ = _run_git(repo_path, "status", "--porcelain", "--untracked-files=normal")
         dirty = "unknown" if rc_st != 0 else ("yes" if st_out else "no")
 
         # Count commits not reachable from master / mirror/master / origin/master (fail-closed if none found)
         unique_commits = "unknown"
         for base_ref in ("refs/remotes/mirror/master", "refs/remotes/origin/master", "refs/heads/master"):
-            rc_v, _, _ = _run_git(entry.path, "rev-parse", "--verify", "--quiet", base_ref)
+            rc_v, _, _ = _run_git(repo_path, "rev-parse", "--verify", "--quiet", base_ref)
             if rc_v == 0:
-                rc_c, cnt_s, _ = _run_git(entry.path, "rev-list", "--count", base_ref + "..HEAD")
+                rc_c, cnt_s, _ = _run_git(repo_path, "rev-list", "--count", base_ref + "..HEAD")
                 if rc_c == 0 and cnt_s.isdigit():
                     unique_commits = int(cnt_s)
                     break
@@ -286,8 +314,8 @@ def inventory_clones(work_dir, now_ts, retention_days, clone_cap_gb):
             owner_needed = "no"
 
         candidates.append({
-            "name": entry.name,
-            "path": entry.path.replace("\\", "/"),
+            "name": rel_name,
+            "path": repo_path.replace("\\", "/"),
             "bytes": size_bytes,
             "gb": round(size_gb, 3),
             "age_days": round(age_days, 2),

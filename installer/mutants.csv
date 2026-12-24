@@ -8,3 +8,4 @@ box_doctor.py,"                elif free_gb < alarm_gb:","                elif F
 box_doctor.py,"                if len(stalled) >= int(float(chk[""fail_threshold""])):","                if False:",zero-byte stalled outbox files ignored
 box_doctor.py,"                if age_min >= fail_m:","                if False:",stalled outbox age failure ignored
 box_doctor.py,"    return 0 if report[""ok""] else 1","    return 0",CLI exits 0 even on box doctor failure
+box_doctor.py,"CLONE_ROOTS = ("""", "".sandbox/repos"")","CLONE_ROOTS = ("""",)",workspace clone inventory misses .sandbox/repos clones

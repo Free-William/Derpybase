@@ -203,6 +203,47 @@ class TestBoxDoctor(unittest.TestCase):
             self.assertTrue(os.path.isdir(dirty_c))
             self.assertTrue(os.path.isdir(unique_c))
 
+    def test_clone_inventory_scans_workspace_root_and_sandbox_repos_together(self):
+        """PR 1089 review fold: workspace diagnosis includes both top-level clones and .sandbox/repos clones."""
+        now_ts = time.time()
+        with tempfile.TemporaryDirectory() as work:
+            os.makedirs(os.path.join(work, ".derpy", "repo-mirror.git"), exist_ok=True)
+            with open(os.path.join(work, ".derpy", "repo-mirror.git", "HEAD"), "w", encoding="utf-8", newline="") as fh:
+                fh.write("ref: refs/heads/master\n")
+            for d in ("link-outbox", "publish-outbox", "team-out"):
+                os.makedirs(os.path.join(work, d), exist_ok=True)
+
+            root_clone = _make_git_clone(work, "demo", dirty=False, extra_commit=False)
+            sandbox_repos = os.path.join(work, ".sandbox", "repos")
+            os.makedirs(sandbox_repos, exist_ok=True)
+            sb_clone = _make_git_clone(sandbox_repos, "demo", dirty=True, extra_commit=False)
+            sb_old = _make_git_clone(sandbox_repos, "stale-task", dirty=False, extra_commit=False)
+
+            old_t = now_ts - 10 * 86400
+            for root, dirs, files in os.walk(sb_old):
+                for f in files:
+                    os.utime(os.path.join(root, f), (old_t, old_t))
+                for d in dirs:
+                    os.utime(os.path.join(root, d), (old_t, old_t))
+            os.utime(sb_old, (old_t, old_t))
+
+            rep = bd.diagnose(work, box_name="derpy", now_ts=now_ts, disk_free_gb=250.0)
+            by_name = {c["name"]: c for c in rep["cleanup_candidates"]}
+            self.assertIn("demo", by_name)
+            self.assertIn(".sandbox/repos/demo", by_name)
+            self.assertIn(".sandbox/repos/stale-task", by_name)
+            self.assertEqual(by_name["demo"]["dirty"], "no")
+            self.assertEqual(by_name[".sandbox/repos/demo"]["dirty"], "yes")
+            self.assertEqual(by_name[".sandbox/repos/demo"]["recommendation"], "keep_or_ask_owner")
+            self.assertEqual(by_name[".sandbox/repos/stale-task"]["recommendation"], "candidate_for_p63_cleanup")
+
+            # Workspace mirror and outbox checks still ran from the root alongside both clone locations
+            by_id = {r["check_id"]: r for r in rep["status_rows"]}
+            self.assertEqual(by_id["BD08"]["status"], "OK")
+            self.assertEqual(by_id["BD05"]["status"], "OK")
+            self.assertTrue(os.path.isdir(root_clone))
+            self.assertTrue(os.path.isdir(sb_clone))
+
     def test_cli_check_and_diagnose_json(self):
         buf = io.StringIO()
         old = sys.stdout

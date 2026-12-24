@@ -340,7 +340,31 @@ def _sql_any_pred(ps):
     ps = [x for x in ps if x]
     if not ps:
         return None
-    return ps[0] if len(ps) == 1 else "(%s)" % " OR ".join(ps)
+    cur = list(ps)
+    while len(cur) > 1:
+        nxt = []
+        for i in range(0, len(cur), 2):
+            if i + 1 < len(cur):
+                nxt.append("(%s OR %s)" % (cur[i], cur[i + 1]))
+            else:
+                nxt.append(cur[i])
+        cur = nxt
+    return cur[0]
+
+
+def _sql_concat(parts, sep):
+    if not parts:
+        return "''"
+    cur = list(parts)
+    while len(cur) > 1:
+        nxt = []
+        for i in range(0, len(cur), 2):
+            if i + 1 < len(cur):
+                nxt.append("(%s || %s || %s)" % (cur[i], sep, cur[i + 1]))
+            else:
+                nxt.append(cur[i])
+        cur = nxt
+    return cur[0]
 
 
 def _sql_table_ref(table, schema=None):
@@ -826,6 +850,8 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
         raise NoSQL("the word 'keys of' has no standalone SQL yet (%s)" % program)
     if isinstance(got, _SqlRow):
         got = _serialize_row_json(got, tpl, reasons, layers, table_ctx, program, allow_missing_cols_hold=False)
+    elif isinstance(got, _SqlJsonMixed):
+        got = _resolve_mixed_top_level(got, tpl, reasons, layers, table_ctx, program)
     expr, _held, reason, _eager = got
     fields = list(layers.inputs.keys())
     tref = _sql_table_ref(table, schema)
@@ -893,6 +919,7 @@ class _Layers(list):
         super().__init__()
         self.memo = {}
         self.inputs = {}
+        self.bool_flags = {}
 
 
 def _layer(layers, value, held_col=None, reason=None, eager=None, null_means_held=False):
@@ -996,18 +1023,118 @@ class _SqlRowKeys:
         self.row = row
 
 
+class _SqlJsonMixed:
+    """Runtime `either` (optionally wrapped in `held when`) mixing a row arm and a scalar arm."""
+    _next_id = 0
+
+    def __init__(self, cond, if_true, if_false, *, held=None, reason=None, eager=None):
+        _SqlJsonMixed._next_id += 1
+        self.uid = _SqlJsonMixed._next_id
+        self.cond = cond
+        self.if_true = if_true
+        self.if_false = if_false
+        self.held = held
+        self.reason = reason
+        self.eager = eager
+
+    def with_hold(self, held, reason, eager):
+        return _SqlJsonMixed(
+            self.cond, self.if_true, self.if_false,
+            held=_sql_any_pred([held, self.held]),
+            reason=_sql_coalesce([reason, self.reason]),
+            eager=_sql_coalesce([eager, self.eager]),
+        )
+
+
 _MISSING_COLS_HOLD = "source table columns required to serialize whole row in SQL (use checked_sql or pass cols=...)"
+_BLOB_JSON_HOLD = "SQL JSON cannot represent blob value"
+_REAL_JSON_HOLD = "SQL JSON cannot represent non-finite or inexact real value"
 _JSON_CHUNK_SIZE = 40
 
 
 def _sql_is_plain_literal(expr):
     if not isinstance(expr, str) or not expr:
         return False
-    if re.fullmatch(r"-?\d+(?:\.\d+)?", expr):
+    if re.fullmatch(r"-?\d+", expr):
         return True
     if expr[0] == "'" and expr[-1] == "'" and "'" not in expr[1:-1].replace("''", ""):
         return True
     return False
+
+
+def _sql_json_bad_real(v):
+    # Catch non-finite REALs (+inf/-inf -> v - v IS NULL) and any REAL that SQLite JSON1
+    # would silently round on serialization (e.g. 1.0000000000000002 -> 1.0).
+    return (
+        "(CASE WHEN typeof(%s) = 'real' THEN "
+        "(CASE WHEN (%s - %s) IS NULL THEN 1 "
+        "WHEN CAST(json_quote(%s) AS REAL) <> %s THEN 1 "
+        "WHEN json_valid(json_quote(%s)) = 0 THEN 1 "
+        "ELSE 0 END) ELSE 0 END)" % (v, v, v, v, v, v)
+    )
+
+
+def _row_bool_flag(layers, expr):
+    if isinstance(expr, _StaticBool):
+        return "1"
+    if layers is not None:
+        return layers.bool_flags.get(expr)
+    return None
+
+
+def _sql_bool_either(cond_val, t_flag, f_flag):
+    if t_flag == f_flag:
+        return t_flag
+    return "(CASE WHEN %s THEN %s ELSE %s END)" % (_sql_truthy(cond_val), t_flag or "0", f_flag or "0")
+
+
+def _sql_bool_for_step(T, word, parts, flags):
+    if T.words[word]["gives"] == "yes or no":
+        return "1"
+    if word == "held when":
+        return flags[1]
+    if word == "either":
+        return _sql_bool_either(parts[0], flags[1], flags[2])
+    if word in ("smaller of", "earlier of", "larger of", "later of"):
+        left, right = flags
+        if left == right:
+            return left
+        op = "<=" if word in ("smaller of", "earlier of") else ">="
+        return "(CASE WHEN +(%s) COLLATE BINARY %s +(%s) COLLATE BINARY THEN %s ELSE %s END)" % (
+            parts[0], op, parts[1], left or "0", right or "0")
+    return None
+
+
+def _sql_json_value_expr(v, bool_flag):
+    if bool_flag is None:
+        return v
+    if bool_flag == "1":
+        return "json(CASE WHEN %s IS NULL THEN 'null' WHEN %s THEN 'true' ELSE 'false' END)" % (v, v)
+    return ("json(CASE WHEN %s THEN (CASE WHEN %s IS NULL THEN 'null' WHEN %s THEN 'true' ELSE 'false' END) "
+            "ELSE json_quote(%s) END)" % (bool_flag, v, v, v))
+
+
+def _sql_json_text_expr(v, bool_flag):
+    if bool_flag is None:
+        return "json_quote(%s)" % v
+    if bool_flag == "1":
+        return "(CASE WHEN %s IS NULL THEN 'null' WHEN %s THEN 'true' ELSE 'false' END)" % (v, v)
+    return ("(CASE WHEN %s THEN (CASE WHEN %s IS NULL THEN 'null' WHEN %s THEN 'true' ELSE 'false' END) "
+            "ELSE json_quote(%s) END)" % (bool_flag, v, v, v))
+
+
+def _sql_chunk_any_pred(checks, materialize_fn):
+    """Build a bounded-depth OR predicate over `checks`, materializing chunks when wide."""
+    checks = [c for c in checks if c]
+    if not checks:
+        return None
+    if len(checks) <= _JSON_CHUNK_SIZE:
+        return _sql_any_pred(checks)
+    refs = []
+    for idx in range(0, len(checks), _JSON_CHUNK_SIZE):
+        pred = _sql_any_pred(checks[idx:idx + _JSON_CHUNK_SIZE])
+        refs.append(materialize_fn("(CASE WHEN %s THEN 1 ELSE 0 END)" % pred))
+    return _sql_any_pred(refs)
 
 
 def _sql_has_column(table, schema, needle_sql):
@@ -1027,6 +1154,8 @@ def _row_as_scalar(val, layers, program, word):
         if val.kind == "source" and val.scalar_col is not None and val.held is None:
             return _column(val.scalar_col, layers), None, None, None
         raise NoSQL("%s hands a row to scalar word %r in SQL" % (program, word))
+    if isinstance(val, _SqlJsonMixed):
+        raise NoSQL("%s hands a mixed row/scalar value to scalar word %r in SQL" % (program, word))
     if isinstance(val, _SqlRowKeys):
         raise NoSQL("the word 'keys of' has no SQL yet (%s)" % program)
     return val
@@ -1035,9 +1164,10 @@ def _row_as_scalar(val, layers, program, word):
 def _wrap_row_hold(val, r_held, r_reason, r_eager, layers):
     if r_held is None and r_reason is None and r_eager is None:
         return val
-    if isinstance(val, _SqlRow):
+    if isinstance(val, (_SqlRow, _SqlJsonMixed)):
         return val.with_hold(r_held, r_reason, r_eager)
     v, hp, r, e = val
+    bf = _row_bool_flag(layers, v)
     v2 = "(CASE WHEN %s THEN NULL ELSE %s END)" % (r_held, v) if r_held else v
     if r_held and hp:
         h_col = "(CASE WHEN %s OR %s THEN 1 END)" % (r_held, hp)
@@ -1049,7 +1179,10 @@ def _wrap_row_hold(val, r_held, r_reason, r_eager, layers):
         h_col = None
     r2 = _sql_coalesce([r_reason, r])
     e2 = _sql_coalesce([r_eager, e])
-    return _layer(layers, v2, held_col=h_col, reason=r2, eager=e2, null_means_held=False)
+    out = _layer(layers, v2, held_col=h_col, reason=r2, eager=e2, null_means_held=False)
+    if bf and layers is not None:
+        layers.bool_flags[out[0]] = bf
+    return out
 
 
 def _row_get_field(row, col, tpl, reasons, layers, table_ctx, program):
@@ -1073,20 +1206,24 @@ def _row_get_field(row, col, tpl, reasons, layers, table_ctx, program):
         tv = _row_get_field(row.if_true, col, tpl, reasons, layers, table_ctx, program)
         fv = _row_get_field(row.if_false, col, tpl, reasons, layers, table_ctx, program)
         cv, ch, cr, ce = row.cond
-        same = (tv is fv) or (not isinstance(tv, _SqlRow) and not isinstance(fv, _SqlRow) and tv == fv)
+        same = (tv is fv) or (
+            not isinstance(tv, (_SqlRow, _SqlJsonMixed)) and not isinstance(fv, (_SqlRow, _SqlJsonMixed)) and tv == fv
+        )
         if same and ch is None and cr is None and ce is None:
             return _wrap_row_hold(tv, row.held, row.reason, row.eager, layers)
         if isinstance(tv, _SqlRow) and isinstance(fv, _SqlRow):
             got = _SqlRow("either", cond=row.cond, if_true=tv, if_false=fv)
             return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
-        if isinstance(tv, _SqlRow):
-            tv = _serialize_row_json(tv, tpl, reasons, layers, table_ctx, program, allow_missing_cols_hold=True)
-        if isinstance(fv, _SqlRow):
-            fv = _serialize_row_json(fv, tpl, reasons, layers, table_ctx, program, allow_missing_cols_hold=True)
+        if isinstance(tv, (_SqlRow, _SqlJsonMixed)) or isinstance(fv, (_SqlRow, _SqlJsonMixed)):
+            got = _SqlJsonMixed(row.cond, tv, fv)
+            return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
         val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
             "either", tpl, reasons, [cv, tv[0], fv[0]], [ch, tv[1], fv[1]], [cr, tv[2], fv[2]], [ce, tv[3], fv[3]],
         )
         got = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+        bf = _sql_bool_either(cv, _row_bool_flag(layers, tv[0]), _row_bool_flag(layers, fv[0]))
+        if bf and layers is not None:
+            layers.bool_flags[got[0]] = bf
         return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
     raise NoSQL("unsupported row shape %r in SQL (%s)" % (row.kind, program))
 
@@ -1194,8 +1331,65 @@ def _row_push_overrides(row, overrides):
     return _SqlRow("overlay", base=row, overrides=dict(overrides))
 
 
+def _resolve_mixed_top_level(mixed, tpl, reasons, layers, table_ctx, program):
+    """Resolve a top-level mixed row/scalar `either` to a SQL scalar/JSON column."""
+    def to_top(arm):
+        if isinstance(arm, _SqlRow):
+            return _serialize_row_json(arm, tpl, reasons, layers, table_ctx, program, allow_missing_cols_hold=True)
+        if isinstance(arm, _SqlJsonMixed):
+            return _resolve_mixed_top_level(arm, tpl, reasons, layers, table_ctx, program)
+        return arm
+    ts = to_top(mixed.if_true)
+    fs = to_top(mixed.if_false)
+    cv, ch, cr, ce = mixed.cond
+    val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+        "either", tpl, reasons, [cv, ts[0], fs[0]], [ch, ts[1], fs[1]], [cr, ts[2], fs[2]], [ce, ts[3], fs[3]],
+    )
+    got = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+    return _wrap_row_hold(got, mixed.held, mixed.reason, mixed.eager, layers)
+
+
+def _serialize_scalar_json_text(sc, layers, program, field_name):
+    """Serialize a scalar arm of a mixed `either` into valid JSON text (with BLOB & REAL fidelity guards)."""
+    v, hp, r, e = sc
+    if hp is not None or r is not None or e is not None:
+        raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (field_name, program))
+    bf = _row_bool_flag(layers, v)
+    b_check = None if _sql_is_plain_literal(v) else ("typeof(%s) = 'blob'" % v)
+    r_check = None if _sql_is_plain_literal(v) else _sql_json_bad_real(v)
+    bad = _sql_any_pred([b_check, r_check])
+    if bad:
+        reason = "(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (
+            b_check, _sql_lit(_BLOB_JSON_HOLD), r_check, _sql_lit(_REAL_JSON_HOLD),
+        )
+        jtext = "(CASE WHEN %s THEN NULL ELSE %s END)" % (bad, _sql_json_text_expr(v, bf))
+        return _layer(layers, jtext, held_col="(CASE WHEN %s THEN 1 END)" % bad, reason=reason, null_means_held=False)
+    return _layer(layers, _sql_json_text_expr(v, bf), null_means_held=False)
+
+
+def _serialize_mixed_json(mixed, tpl, reasons, layers, table_ctx, program, field_name, *, allow_missing_cols_hold=False):
+    """Serialize a `_SqlJsonMixed` into valid JSON text for embedding via `json(...)` inside an outer row."""
+    if mixed.held is not None or mixed.reason is not None or mixed.eager is not None:
+        raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (field_name, program))
+    cv, ch, cr, ce = mixed.cond
+    if ch is not None or cr is not None or ce is not None:
+        raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (field_name, program))
+    def to_json_text(arm):
+        if isinstance(arm, _SqlRow):
+            return _serialize_row_json(arm, tpl, reasons, layers, table_ctx, program, allow_missing_cols_hold=allow_missing_cols_hold)
+        if isinstance(arm, _SqlJsonMixed):
+            return _serialize_mixed_json(arm, tpl, reasons, layers, table_ctx, program, field_name, allow_missing_cols_hold=allow_missing_cols_hold)
+        return _serialize_scalar_json_text(arm, layers, program, field_name)
+    ts = to_json_text(mixed.if_true)
+    fs = to_json_text(mixed.if_false)
+    val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+        "either", tpl, reasons, [cv, ts[0], fs[0]], [None, ts[1], fs[1]], [None, ts[2], fs[2]], [None, ts[3], fs[3]],
+    )
+    return _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+
+
 def _serialize_row_json(row, tpl, reasons, layers, table_ctx, program, *, allow_missing_cols_hold=False):
-    """Serialize a `_SqlRow` to a SQLite JSON object expression (with blob guard and CTE-safe nesting)."""
+    """Serialize a `_SqlRow` to a SQLite JSON object expression (with blob/REAL guards and CTE-safe nesting)."""
     if row.kind == "either":
         ts = _serialize_row_json(row.if_true, tpl, reasons, layers, table_ctx, program,
                                  allow_missing_cols_hold=allow_missing_cols_hold)
@@ -1222,6 +1416,7 @@ def _serialize_row_json(row, tpl, reasons, layers, table_ctx, program, *, allow_
 
     json_pairs = []
     blob_checks = []
+    real_checks = []
     nested_hs, nested_rs, nested_es = [], [], []
     for k, item in flat.items():
         if isinstance(item, tuple) and len(item) == 2 and item[0] is _SOURCE_COL_MARKER:
@@ -1237,19 +1432,47 @@ def _serialize_row_json(row, tpl, reasons, layers, table_ctx, program, *, allow_
             if ne is not None:
                 nested_es.append(ne)
             json_pairs.append((_sql_lit(k), "json(%s)" % nv))
+        elif isinstance(item, _SqlJsonMixed):
+            nv, nh, nr, ne = _serialize_mixed_json(
+                item, tpl, reasons, layers, table_ctx, program, k, allow_missing_cols_hold=allow_missing_cols_hold,
+            )
+            if nh is not None:
+                nested_hs.append(nh)
+            if nr is not None:
+                nested_rs.append(nr)
+            if ne is not None:
+                nested_es.append(ne)
+            json_pairs.append((_sql_lit(k), "json(%s)" % nv))
         else:
             v, hp, r, e = item
             if hp is not None or r is not None or e is not None:
                 raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (k, program))
             if not _sql_is_plain_literal(v):
                 blob_checks.append("typeof(%s) = 'blob'" % v)
-            json_pairs.append((_sql_lit(k), v))
+                real_checks.append(_sql_json_bad_real(v))
+            bf = _row_bool_flag(layers, v)
+            json_pairs.append((_sql_lit(k), _sql_json_value_expr(v, bf)))
 
-    blob_pred = _sql_any_pred(blob_checks)
-    blob_reason = ("(CASE WHEN %s THEN 'SQL JSON cannot represent blob value' END)" % blob_pred) if blob_pred else None
-    all_h = _sql_any_pred([row.held] + nested_hs + [blob_pred])
-    all_r = _sql_coalesce([row.reason] + nested_rs + [blob_reason])
-    all_e = _sql_coalesce([row.eager] + nested_es)
+    def mat_flag(expr):
+        ref, _, _, _ = _layer(layers, expr, null_means_held=False)
+        return ref
+
+    blob_pred = _sql_chunk_any_pred(blob_checks, mat_flag)
+    real_pred = _sql_chunk_any_pred(real_checks, mat_flag)
+    blob_reason = ("(CASE WHEN %s THEN %s END)" % (blob_pred, _sql_lit(_BLOB_JSON_HOLD))) if blob_pred else None
+    real_reason = ("(CASE WHEN %s THEN %s END)" % (real_pred, _sql_lit(_REAL_JSON_HOLD))) if real_pred else None
+    all_h_raw = _sql_any_pred([row.held] + nested_hs + [blob_pred, real_pred])
+    all_r_raw = _sql_coalesce([row.reason] + nested_rs + [blob_reason, real_reason])
+    all_e_raw = _sql_coalesce([row.eager] + nested_es)
+
+    # Materialize combined guard once so wide chunked objects never repeat the predicate tree.
+    if all_h_raw:
+        _, all_h, all_r, all_e = _layer(
+            layers, "NULL", held_col="(CASE WHEN %s THEN 1 END)" % all_h_raw,
+            reason=all_r_raw, eager=all_e_raw, null_means_held=False,
+        )
+    else:
+        all_h, all_r, all_e = None, all_r_raw, all_e_raw
 
     if not json_pairs:
         json_expr = "json_object()"
@@ -1264,7 +1487,7 @@ def _serialize_row_json(row, tpl, reasons, layers, table_ctx, program, *, allow_
                 c_expr = "(CASE WHEN %s THEN NULL ELSE %s END)" % (all_h, c_expr)
             c_ref, _, _, _ = _layer(layers, c_expr, null_means_held=False)
             chunk_refs.append(c_ref)
-        slices = " || ',' || ".join("SUBSTR(%s, 2, LENGTH(%s) - 2)" % (c, c) for c in chunk_refs)
+        slices = _sql_concat(["SUBSTR(%s, 2, LENGTH(%s) - 2)" % (c, c) for c in chunk_refs], "','")
         json_expr = "json('{' || %s || '}')" % slices
 
     if all_h:
@@ -1279,6 +1502,7 @@ def _serialize_row_json(row, tpl, reasons, layers, table_ctx, program, *, allow_
 def _bind_memo_key(bindings):
     return tuple(
         (k, ("row", v.uid) if isinstance(v, _SqlRow)
+            else ("mix", v.uid) if isinstance(v, _SqlJsonMixed)
             else ("keys", v.row.uid) if isinstance(v, _SqlRowKeys)
             else ("sc", v))
         for k, v in sorted(bindings.items())
@@ -1647,15 +1871,17 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
             raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
         if isinstance(t_val, _SqlRow) and isinstance(f_val, _SqlRow):
             return _SqlRow("either", cond=cond_sc, if_true=t_val, if_false=f_val)
-        if isinstance(t_val, _SqlRow):
-            t_val = _serialize_row_json(t_val, tpl, reasons, layers, table_ctx, program, allow_missing_cols_hold=True)
-        if isinstance(f_val, _SqlRow):
-            f_val = _serialize_row_json(f_val, tpl, reasons, layers, table_ctx, program, allow_missing_cols_hold=True)
+        if isinstance(t_val, (_SqlRow, _SqlJsonMixed)) or isinstance(f_val, (_SqlRow, _SqlJsonMixed)):
+            return _SqlJsonMixed(cond_sc, t_val, f_val)
         val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
             "either", tpl, reasons, [cond_sc[0], t_val[0], f_val[0]],
             [cond_sc[1], t_val[1], f_val[1]], [cond_sc[2], t_val[2], f_val[2]], [cond_sc[3], t_val[3], f_val[3]],
         )
-        return _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+        out = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+        bf = _sql_bool_either(cond_sc[0], _row_bool_flag(layers, t_val[0]), _row_bool_flag(layers, f_val[0]))
+        if bf and layers is not None:
+            layers.bool_flags[out[0]] = bf
+        return out
 
     if word == "held when" and len(args) == 3:
         cond_raw = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[0], "thing", bindings, layers, table_ctx, call_stack)
@@ -1673,7 +1899,7 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
         if isinstance(v_val, _SqlRowKeys) or isinstance(n_raw, _SqlRowKeys):
             raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
         n_sc = _row_as_scalar(n_raw, layers, program, word)
-        if isinstance(v_val, _SqlRow):
+        if isinstance(v_val, (_SqlRow, _SqlJsonMixed)):
             cv, ch, cr, ce = cond_sc
             nv, nh, nr, ne = n_sc
             ct = _sql_truthy(cv)
@@ -1692,7 +1918,11 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
             "held when", tpl, reasons, [cond_sc[0], v_val[0], n_sc[0]],
             [cond_sc[1], v_val[1], n_sc[1]], [cond_sc[2], v_val[2], n_sc[2]], [cond_sc[3], v_val[3], n_sc[3]],
         )
-        return _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+        out = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+        bf = _row_bool_flag(layers, v_val[0])
+        if bf and layers is not None:
+            layers.bool_flags[out[0]] = bf
+        return out
 
     if word == "unsure as" and args and dl.arg_kind(args[0]) == "text":
         kind_val = args[0][1:-1]
@@ -1708,7 +1938,10 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
     if word == "is one of" and len(evaled) == 2 and isinstance(evaled[1], _SqlRowKeys) and table_ctx is not None:
         needle_sc = _row_as_scalar(evaled[0], layers, program, word)
         needle_const = _sql_const_text(T, scope, args[0])
-        return _row_has_key(evaled[1].row, needle_const, needle_sc, tpl, reasons, layers, table_ctx, program)
+        out = _row_has_key(evaled[1].row, needle_const, needle_sc, tpl, reasons, layers, table_ctx, program)
+        if layers is not None and not isinstance(out[0], _StaticBool):
+            layers.bool_flags[out[0]] = "1"
+        return out
 
     scs = [_row_as_scalar(ev, layers, program, word) for ev in evaled]
     if word == "not":
@@ -1736,8 +1969,13 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
     hpreds = [x[1] for x in scs]
     notes = [x[2] for x in scs]
     eagers = [x[3] for x in scs]
+    flags = [_row_bool_flag(layers, x[0]) for x in scs]
     val, h_col, r_col, e_col, nmh = _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers)
-    return _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+    out = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+    bf = _sql_bool_for_step(T, word, parts, flags)
+    if bf and layers is not None:
+        layers.bool_flags[out[0]] = bf
+    return out
 
 
 _TABLE_LIST_WORDS = {
@@ -1767,8 +2005,28 @@ def _uses_list_word(T, program, scope, seen=None):
 
 
 class _TScalar:
-    def __init__(self, val, held=None, reason=None, eager=None):
+    def __init__(self, val, held=None, reason=None, eager=None, boolean=None):
         self.val, self.held, self.reason, self.eager = val, held, reason, eager
+        self.boolean = "1" if isinstance(val, _StaticBool) else boolean
+
+
+class _TJsonMixed:
+    """Runtime `either` (optionally wrapped in `held when`) mixing a row arm and a scalar arm in `_TableSQL`."""
+    def __init__(self, cond, if_true, if_false, *, held=None, reason=None, eager=None):
+        self.cond = cond
+        self.if_true = if_true
+        self.if_false = if_false
+        self.held = held
+        self.reason = reason
+        self.eager = eager
+
+    def with_hold(self, held, reason, eager):
+        return _TJsonMixed(
+            self.cond, self.if_true, self.if_false,
+            held=_sql_any_pred([held, self.held]),
+            reason=_sql_coalesce([reason, self.reason]),
+            eager=_sql_coalesce([eager, self.eager]),
+        )
 
 
 class _TRel:
@@ -2093,7 +2351,7 @@ class _TableSQL:
     def _wrap_trow_hold(self, val, r_held, r_reason, r_eager):
         if r_held is None and r_reason is None and r_eager is None:
             return val
-        if isinstance(val, _TRowVal):
+        if isinstance(val, (_TRowVal, _TJsonMixed)):
             return val.with_hold(r_held, r_reason, r_eager)
         if isinstance(val, _TRowRef):
             return _TRowVal("source", row_ref=val, held=r_held, reason=r_reason, eager=r_eager)
@@ -2106,7 +2364,9 @@ class _TableSQL:
             h_col = "(CASE WHEN %s THEN 1 END)" % val.held
         else:
             h_col = None
-        return self._bind_scalar(v2, h_col, _sql_coalesce([r_reason, val.reason]), _sql_coalesce([r_eager, val.eager]), False)
+        got = self._bind_scalar(v2, h_col, _sql_coalesce([r_reason, val.reason]), _sql_coalesce([r_eager, val.eager]), False)
+        got.boolean = val.boolean
+        return got
 
     def _trow_get_field(self, row, col, program):
         if row.kind == "source":
@@ -2136,16 +2396,16 @@ class _TableSQL:
             tr, fr = _as_trow(tv), _as_trow(fv)
             if tr is not None and fr is not None:
                 return self._wrap_trow_hold(_TRowVal("either", cond=c, if_true=tr, if_false=fr), row.held, row.reason, row.eager)
-            if tr is not None:
-                tv = self._trow_serialize_json(tr, program, allow_missing_cols_hold=True)
-            if fr is not None:
-                fv = self._trow_serialize_json(fr, program, allow_missing_cols_hold=True)
+            if tr is not None or fr is not None or isinstance(tv, _TJsonMixed) or isinstance(fv, _TJsonMixed):
+                return self._wrap_trow_hold(_TJsonMixed(c, tr if tr is not None else tv, fr if fr is not None else fv),
+                                            row.held, row.reason, row.eager)
             val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
                 "either", self.tpl, self.reasons,
                 [c.val, tv.val, fv.val], [c.held, tv.held, fv.held],
                 [c.reason, tv.reason, fv.reason], [c.eager, tv.eager, fv.eager],
             )
             got = self._bind_scalar(val, h_col, r_col, e_col, nmh)
+            got.boolean = _sql_bool_either(c.val, tv.boolean, fv.boolean)
             return self._wrap_trow_hold(got, row.held, row.reason, row.eager)
         raise NoSQL("unsupported row shape %r in SQL (%s)" % (row.kind, program))
 
@@ -2244,6 +2504,66 @@ class _TableSQL:
             )
         return _TRowVal("overlay", base=row, overrides=dict(overrides))
 
+    def _resolve_tmixed_top_level(self, mixed, program):
+        def to_top(arm):
+            sub_row = _as_trow(arm)
+            if sub_row is not None:
+                return self._trow_serialize_json(sub_row, program, allow_missing_cols_hold=True)
+            if isinstance(arm, _TJsonMixed):
+                return self._resolve_tmixed_top_level(arm, program)
+            if isinstance(arm, _TScalar):
+                return arm
+            raise NoSQL("either branches have incompatible SQL kinds in %s" % program)
+        ts = to_top(mixed.if_true)
+        fs = to_top(mixed.if_false)
+        c = mixed.cond
+        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+            "either", self.tpl, self.reasons,
+            [c.val, ts.val, fs.val], [c.held, ts.held, fs.held],
+            [c.reason, ts.reason, fs.reason], [c.eager, ts.eager, fs.eager],
+        )
+        got = self._bind_scalar(val, h_col, r_col, e_col, nmh)
+        return self._wrap_trow_hold(got, mixed.held, mixed.reason, mixed.eager)
+
+    def _tscalar_serialize_json_text(self, sc, program, field_name):
+        if sc.held is not None or sc.reason is not None or sc.eager is not None:
+            raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (field_name, program))
+        v = sc.val
+        b_check = None if _sql_is_plain_literal(v) else ("typeof(%s) = 'blob'" % v)
+        r_check = None if _sql_is_plain_literal(v) else _sql_json_bad_real(v)
+        bad = _sql_any_pred([b_check, r_check])
+        if bad:
+            reason = "(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (
+                b_check, _sql_lit(_BLOB_JSON_HOLD), r_check, _sql_lit(_REAL_JSON_HOLD),
+            )
+            jtext = "(CASE WHEN %s THEN NULL ELSE %s END)" % (bad, _sql_json_text_expr(v, sc.boolean))
+            return self._bind_scalar(jtext, "(CASE WHEN %s THEN 1 END)" % bad, reason, None, False)
+        return self._bind_scalar(_sql_json_text_expr(v, sc.boolean), None, None, None, False)
+
+    def _tmixed_serialize_json(self, mixed, program, field_name, *, allow_missing_cols_hold=False):
+        if mixed.held is not None or mixed.reason is not None or mixed.eager is not None:
+            raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (field_name, program))
+        c = mixed.cond
+        if c.held is not None or c.reason is not None or c.eager is not None:
+            raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (field_name, program))
+        def to_json_text(arm):
+            sub_row = _as_trow(arm)
+            if sub_row is not None:
+                return self._trow_serialize_json(sub_row, program, allow_missing_cols_hold=allow_missing_cols_hold)
+            if isinstance(arm, _TJsonMixed):
+                return self._tmixed_serialize_json(arm, program, field_name, allow_missing_cols_hold=allow_missing_cols_hold)
+            if isinstance(arm, _TScalar):
+                return self._tscalar_serialize_json_text(arm, program, field_name)
+            raise NoSQL("SQL JSON row output cannot serialize field %r (%s)" % (field_name, program))
+        ts = to_json_text(mixed.if_true)
+        fs = to_json_text(mixed.if_false)
+        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+            "either", self.tpl, self.reasons,
+            [c.val, ts.val, fs.val], [None, ts.held, fs.held],
+            [None, ts.reason, fs.reason], [None, ts.eager, fs.eager],
+        )
+        return self._bind_scalar(val, h_col, r_col, e_col, nmh)
+
     def _trow_serialize_json(self, row, program, *, allow_missing_cols_hold=False):
         if row.kind == "either":
             ts = self._trow_serialize_json(row.if_true, program, allow_missing_cols_hold=allow_missing_cols_hold)
@@ -2269,6 +2589,7 @@ class _TableSQL:
 
         json_pairs = []
         blob_checks = []
+        real_checks = []
         nested_hs, nested_rs, nested_es = [], [], []
         for k, item in flat.items():
             if isinstance(item, tuple) and len(item) == 3 and item[0] is _SOURCE_COL_MARKER:
@@ -2283,20 +2604,43 @@ class _TableSQL:
                 if nsc.eager is not None:
                     nested_es.append(nsc.eager)
                 json_pairs.append((_sql_lit(k), "json(%s)" % nsc.val))
+            elif isinstance(item, _TJsonMixed):
+                nsc = self._tmixed_serialize_json(item, program, k, allow_missing_cols_hold=allow_missing_cols_hold)
+                if nsc.held is not None:
+                    nested_hs.append(nsc.held)
+                if nsc.reason is not None:
+                    nested_rs.append(nsc.reason)
+                if nsc.eager is not None:
+                    nested_es.append(nsc.eager)
+                json_pairs.append((_sql_lit(k), "json(%s)" % nsc.val))
             elif isinstance(item, _TScalar):
                 if item.held is not None or item.reason is not None or item.eager is not None:
                     raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (k, program))
                 if not _sql_is_plain_literal(item.val):
                     blob_checks.append("typeof(%s) = 'blob'" % item.val)
-                json_pairs.append((_sql_lit(k), item.val))
+                    real_checks.append(_sql_json_bad_real(item.val))
+                json_pairs.append((_sql_lit(k), _sql_json_value_expr(item.val, item.boolean)))
             else:
                 raise NoSQL("SQL JSON row output cannot serialize field %r (%s)" % (k, program))
 
-        blob_pred = _sql_any_pred(blob_checks)
-        blob_reason = ("(CASE WHEN %s THEN 'SQL JSON cannot represent blob value' END)" % blob_pred) if blob_pred else None
-        all_h = _sql_any_pred([row.held] + nested_hs + [blob_pred])
-        all_r = _sql_coalesce([row.reason] + nested_rs + [blob_reason])
-        all_e = _sql_coalesce([row.eager] + nested_es)
+        def mat_flag(expr):
+            return self._bind_scalar(expr, None, None, None, False).val
+
+        blob_pred = _sql_chunk_any_pred(blob_checks, mat_flag)
+        real_pred = _sql_chunk_any_pred(real_checks, mat_flag)
+        blob_reason = ("(CASE WHEN %s THEN %s END)" % (blob_pred, _sql_lit(_BLOB_JSON_HOLD))) if blob_pred else None
+        real_reason = ("(CASE WHEN %s THEN %s END)" % (real_pred, _sql_lit(_REAL_JSON_HOLD))) if real_pred else None
+        all_h_raw = _sql_any_pred([row.held] + nested_hs + [blob_pred, real_pred])
+        all_r_raw = _sql_coalesce([row.reason] + nested_rs + [blob_reason, real_reason])
+        all_e_raw = _sql_coalesce([row.eager] + nested_es)
+
+        if all_h_raw:
+            guard = self._bind_scalar(
+                "NULL", "(CASE WHEN %s THEN 1 END)" % all_h_raw, all_r_raw, all_e_raw, False,
+            )
+            all_h, all_r, all_e = guard.held, guard.reason, guard.eager
+        else:
+            all_h, all_r, all_e = None, all_r_raw, all_e_raw
 
         if not json_pairs:
             json_expr = "json_object()"
@@ -2311,7 +2655,7 @@ class _TableSQL:
                     c_expr = "(CASE WHEN %s THEN NULL ELSE %s END)" % (all_h, c_expr)
                 c_sc = self._bind_scalar(c_expr, None, None, None, False)
                 chunk_refs.append(c_sc.val)
-            slices = " || ',' || ".join("SUBSTR(%s, 2, LENGTH(%s) - 2)" % (c, c) for c in chunk_refs)
+            slices = _sql_concat(["SUBSTR(%s, 2, LENGTH(%s) - 2)" % (c, c) for c in chunk_refs], "','")
             json_expr = "json('{' || %s || '}')" % slices
 
         if all_h:
@@ -2554,7 +2898,10 @@ class _TableSQL:
                 raise NoSQL("count expects a table/list in %s" % program)
             alias = rel.alias or self.next_alias()
             q = "(SELECT COUNT(*) FROM %s)" % self._from_rel_scoped(rel, alias)
-            return self._wrap_rel_hold(rel, q, None, None, None, False)
+            got = self._wrap_rel_hold(rel, q, None, None, None, False)
+            if word in ("any where", "every where"):
+                got.boolean = "1"
+            return got
 
         if word in ("count where", "any where", "every where"):
             rel = self._eval_arg(args[0], "list", frames)
@@ -2589,7 +2936,10 @@ class _TableSQL:
                 cond = self._rel_cond(cur_rel, alias, bad)
                 sj = self._s_join(alias, cond) if self.depth > 0 else ""
                 q = "(NOT EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s))" % (_q(cur_cte), alias, sj, cond)
-            return self._wrap_rel_hold(rel, q, None, None, None, False)
+            got = self._wrap_rel_hold(rel, q, None, None, None, False)
+            if word in ("any where", "every where"):
+                got.boolean = "1"
+            return got
 
         if word == "each":
             if self.depth > 0:
@@ -2607,6 +2957,8 @@ class _TableSQL:
                 out_row = _as_trow(out)
                 if out_row is not None:
                     out = self._trow_serialize_json(out_row, program, allow_missing_cols_hold=False)
+                elif isinstance(out, _TJsonMixed):
+                    out = self._resolve_tmixed_top_level(out, program)
             finally:
                 self.depth -= 1
                 self.row_layers = None
@@ -2763,7 +3115,10 @@ class _TableSQL:
             alias = rel.alias or self.next_alias()
             q = "(SELECT COUNT(*) FROM (SELECT 1 FROM %s GROUP BY typeof(v), (+v) COLLATE BINARY, (h IS NOT NULL), (+r) COLLATE BINARY))" % (
                 self._from_rel_scoped(rel, alias))
-            return self._wrap_rel_hold(rel, q, None, None, None, False)
+            got = self._wrap_rel_hold(rel, q, None, None, None, False)
+            if word in ("any where", "every where"):
+                got.boolean = "1"
+            return got
 
         if word in ("first of", "last of"):
             rel = self._eval_arg(args[0], "list", frames)
@@ -2981,10 +3336,12 @@ class _TableSQL:
             if not isinstance(needle, _TScalar):
                 raise NoSQL("is one of expects a scalar field name in SQL (%s)" % program)
             needle_const = _sql_const_text(self.T, self.scope, args[0])
-            return self._trow_has_key(evaled[1].row_ref, needle_const, needle, program)
+            got = self._trow_has_key(evaled[1].row_ref, needle_const, needle, program)
+            got.boolean = "1"
+            return got
 
-        if word == "held when" and _as_trow(evaled[1]) is not None:
-            cond, v_row, note = evaled[0], _as_trow(evaled[1]), evaled[2]
+        if word == "held when" and (_as_trow(evaled[1]) is not None or isinstance(evaled[1], _TJsonMixed)):
+            cond, v_row, note = evaled[0], (_as_trow(evaled[1]) if _as_trow(evaled[1]) is not None else evaled[1]), evaled[2]
             if not (isinstance(cond, _TScalar) and isinstance(note, _TScalar)):
                 raise NoSQL("held when expects scalar condition and note in %s" % program)
             ct = self._truthy(cond)
@@ -3000,23 +3357,19 @@ class _TableSQL:
             hold_sc = self._bind_scalar("NULL", h_col, r_col, e_col, False)
             return v_row.with_hold(hold_sc.held, hold_sc.reason, hold_sc.eager)
 
-        if word == "either" and (_as_trow(evaled[1]) is not None or _as_trow(evaled[2]) is not None):
+        if word == "either" and (_as_trow(evaled[1]) is not None or _as_trow(evaled[2]) is not None
+                                 or isinstance(evaled[1], _TJsonMixed) or isinstance(evaled[2], _TJsonMixed)):
             cond = evaled[0]
             if not isinstance(cond, _TScalar):
                 raise NoSQL("either expects scalar condition in %s" % program)
             tr, fr = _as_trow(evaled[1]), _as_trow(evaled[2])
             if tr is not None and fr is not None:
                 return _TRowVal("either", cond=cond, if_true=tr, if_false=fr)
-            t_sc = self._trow_serialize_json(tr, program, allow_missing_cols_hold=True) if tr is not None else evaled[1]
-            f_sc = self._trow_serialize_json(fr, program, allow_missing_cols_hold=True) if fr is not None else evaled[2]
-            if not (isinstance(t_sc, _TScalar) and isinstance(f_sc, _TScalar)):
+            t_arm = tr if tr is not None else evaled[1]
+            f_arm = fr if fr is not None else evaled[2]
+            if not (isinstance(t_arm, (_TRowVal, _TJsonMixed, _TScalar)) and isinstance(f_arm, (_TRowVal, _TJsonMixed, _TScalar))):
                 raise NoSQL("either branches have incompatible SQL kinds in %s" % program)
-            val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
-                "either", self.tpl, self.reasons,
-                [cond.val, t_sc.val, f_sc.val], [cond.held, t_sc.held, f_sc.held],
-                [cond.reason, t_sc.reason, f_sc.reason], [cond.eager, t_sc.eager, f_sc.eager],
-            )
-            return self._bind_scalar(val, h_col, r_col, e_col, nmh)
+            return _TJsonMixed(cond, t_arm, f_arm)
 
         if word == "held when" and isinstance(evaled[1], _TRel):
             cond, v_rel, note = evaled
@@ -3091,8 +3444,11 @@ class _TableSQL:
                 r_col = _sql_coalesce([a_rel.reason, b_rel.reason])
                 e_col = _sql_coalesce([a_rel.eager, b_rel.eager])
                 if hp:
-                    return self._bind_scalar("(CASE WHEN %s THEN NULL ELSE 1 END)" % hp, None, r_col, e_col, True)
-                return self._bind_scalar("1", None, None, None, False)
+                    got = self._bind_scalar("(CASE WHEN %s THEN NULL ELSE 1 END)" % hp, None, r_col, e_col, True)
+                else:
+                    got = self._bind_scalar("1", None, None, None, False)
+                got.boolean = "1"
+                return got
             raise NoSQL("comparing two distinct lists with 'is' has no SQL yet (%s)" % program)
 
         if not all(isinstance(x, _TScalar) for x in evaled):
@@ -3121,8 +3477,11 @@ class _TableSQL:
         hpreds = [x.held for x in evaled]
         notes = [x.reason for x in evaled]
         eagers = [x.eager for x in evaled]
+        flags = [x.boolean for x in evaled]
         val, h_col, r_col, e_col, nmh = _sql_apply_scalar(word, self.tpl, self.reasons, parts, hpreds, notes, eagers)
-        return self._bind_scalar(val, h_col, r_col, e_col, nmh)
+        out = self._bind_scalar(val, h_col, r_col, e_col, nmh)
+        out.boolean = _sql_bool_for_step(self.T, word, parts, flags)
+        return out
 
     def compile_with_fields(self, program):
         sql, kind = self._compile_with_kind(program)

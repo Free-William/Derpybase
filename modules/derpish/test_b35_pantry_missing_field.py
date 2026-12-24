@@ -470,11 +470,178 @@ class TestB35PantryMissingField(unittest.TestCase):
             cp.to_sql(self.fs, "check box", FS_SCOPE, "boxes", cols=["warmth", "days left"]),
             cp.to_sql(self.fs, "check box", FS_SCOPE, "boxes", cols=["days left"]),
             cp.to_sql(self.fs, "check box", FS_SCOPE, "boxes", cols=["c%02d" % i for i in range(65)]),
+            cp.to_sql(self.fs, "check box", FS_SCOPE, "boxes", cols=["f%d" % i for i in range(300)]),
         ]
         for sql in cases:
             max_p, max_sel = _max_nesting(sql)
             self.assertLessEqual(max_p, 12, (max_p, max_sel, sql[:200]))
             self.assertLessEqual(max_sel, 4, (max_p, max_sel, sql[:200]))
+
+    def _exact_json_equal(self, a, b):
+        if isinstance(a, bool) or isinstance(b, bool):
+            return type(a) is type(b) and a == b
+        if isinstance(a, dict) and isinstance(b, dict):
+            return a.keys() == b.keys() and all(self._exact_json_equal(a[k], b[k]) for k in a)
+        if isinstance(a, list) and isinstance(b, list):
+            return len(a) == len(b) and all(self._exact_json_equal(x, y) for x, y in zip(a, b))
+        return type(a) is type(b) and a == b
+
+    def test_json_real_fidelity_and_non_finite_holds_preserve_adjacent_rows(self):
+        """Silent REAL rounding and +/-inf are held before JSON nesting while adjacent valid rows survive."""
+        T = dl.Language(packs=["food-safety"])
+        T.programs[("check all boxes", FS_SCOPE)] = dict(
+            program="check all boxes", scope=FS_SCOPE, takes="boxes", gives="answer",
+            says="check all boxes of {1}", about="check every box", source="B35",
+        )
+        T.steps[("check all boxes", FS_SCOPE)] = [
+            dict(program="check all boxes", scope=FS_SCOPE, step="1", name="answer", word="each", args="boxes|check box"),
+        ]
+        rows = [
+            {"days left": 3, "extra": 0.1},
+            {"days left": 3, "extra": 1.0000000000000002},
+            {"days left": 3, "extra": 1.2345678901234567},
+            {"days left": 3, "extra": float("inf")},
+            {"days left": 3, "extra": float("-inf")},
+            {"days left": 3, "extra": 1.7976931348623157e+308},
+            {"days left": 3, "extra": 2.5},
+        ]
+        for prog in ("check box", "check all boxes"):
+            got = _run_sql(T, prog, FS_SCOPE, ["days left", "extra"], rows)
+            self.assertEqual(len(got), len(rows))
+            # Valid adjacent rows at indices 0 and 6 survive intact with exact float values.
+            for idx in (0, 6):
+                val, reason = got[idx]
+                self.assertIsNone(reason, (prog, idx, got[idx]))
+                want = dl.run(T, "check box", FS_SCOPE, {"box": rows[idx]})
+                self.assertTrue(self._exact_json_equal(json.loads(val), want), (prog, idx, val, want))
+            # Inexact / non-finite REAL rows at indices 1..5 are held cleanly instead of rounding or crashing.
+            for idx in (1, 2, 3, 4, 5):
+                val, reason = got[idx]
+                self.assertIsNone(val, (prog, idx, got[idx]))
+                self.assertIn("real", reason.lower(), (prog, idx, reason))
+
+    def test_mixed_either_preserves_nested_objects_and_json_strings(self):
+        """Mixed row/scalar `either` preserves nested objects vs JSON-looking strings in both row and table SQL."""
+        T = dl.Language(packs=["food-safety"])
+        def add(name, takes, steps):
+            T.programs[(name, FS_SCOPE)] = dict(
+                program=name, scope=FS_SCOPE, takes=takes, gives="answer",
+                says=name, about=name, source="B35",
+            )
+            T.steps[(name, FS_SCOPE)] = [
+                dict(program=name, scope=FS_SCOPE, step=str(i), name=n, word=w, args=a)
+                for i, (n, w, a) in enumerate(steps, 1)
+            ]
+        base = [("x", "field", 'box|"x"'), ("y", "field", 'box|"y"'), ("b", "is", "x|1"), ("inner", "new row", '"z"|42')]
+        add("mixed_lit", "box", base + [("m", "either", 'b|inner|"text"'), ("answer", "new row", '"value"|m')])
+        add("mixed_col", "box", base + [("m", "either", 'b|inner|y'), ("answer", "new row", '"value"|m')])
+        add("each_mixed_col", "boxes", [("answer", "each", "boxes|mixed_col")])
+
+        got_lit = _run_sql(T, "mixed_lit", FS_SCOPE, ["x", "y"], [{"x": 1, "y": 0}, {"x": 0, "y": 0}])
+        self.assertTrue(self._exact_json_equal(json.loads(got_lit[0][0]), {"value": {"z": 42}}))
+        self.assertTrue(self._exact_json_equal(json.loads(got_lit[1][0]), {"value": "text"}))
+
+        rows = [
+            {"x": 1, "y": b"untaken_blob"},
+            {"x": 0, "y": '{"z":42}'},
+            {"x": 0, "y": "text"},
+            {"x": 0, "y": b"taken_blob"},
+            {"x": 0, "y": 1.0000000000000002},
+            {"x": 0, "y": float("inf")},
+            {"x": 0, "y": None},
+        ]
+        for prog in ("mixed_col", "each_mixed_col"):
+            got = _run_sql(T, prog, FS_SCOPE, ["x", "y"], rows)
+            self.assertEqual(len(got), len(rows))
+            self.assertTrue(self._exact_json_equal(json.loads(got[0][0]), {"value": {"z": 42}}))
+            self.assertIsNone(got[0][1])
+            self.assertTrue(self._exact_json_equal(json.loads(got[1][0]), {"value": '{"z":42}'}))
+            self.assertIsNone(got[1][1])
+            self.assertTrue(self._exact_json_equal(json.loads(got[2][0]), {"value": "text"}))
+            self.assertIsNone(got[2][1])
+            self.assertIsNone(got[3][0]); self.assertIn("blob", got[3][1].lower())
+            self.assertIsNone(got[4][0]); self.assertIn("real", got[4][1].lower())
+            self.assertIsNone(got[5][0]); self.assertIn("real", got[5][1].lower())
+            self.assertTrue(self._exact_json_equal(json.loads(got[6][0]), {"value": None}))
+            self.assertIsNone(got[6][1])
+
+        # Unsupported scalar/field/held uses of mixed either refuse with NoSQL instead of corrupting values.
+        add("bad_is", "box", base + [("m", "either", 'b|inner|"text"'), ("answer", "is", 'm|"text"')])
+        add("bad_field", "box", base + [("m", "either", 'b|inner|"text"'), ("answer", "field", 'm|"z"')])
+        add("bad_held", "box", base + [("m", "either", 'b|inner|"text"'), ("hm", "held when", 'b|m|"stop"'), ("answer", "new row", '"v"|hm')])
+        for bad_prog in ("bad_is", "bad_field", "bad_held"):
+            with self.assertRaises(cp.NoSQL, msg=bad_prog):
+                cp.to_sql(T, bad_prog, FS_SCOPE, "t", cols=["x", "y"])
+
+    def test_wide_300_column_direct_and_each_with_guards(self):
+        """300-column wide rows compile with bounded tree depth and round-trip or hold cleanly on both paths."""
+        T = dl.Language(packs=["food-safety"])
+        T.programs[("check all boxes", FS_SCOPE)] = dict(
+            program="check all boxes", scope=FS_SCOPE, takes="boxes", gives="answer",
+            says="check all boxes of {1}", about="check every box", source="B35",
+        )
+        T.steps[("check all boxes", FS_SCOPE)] = [
+            dict(program="check all boxes", scope=FS_SCOPE, step="1", name="answer", word="each", args="boxes|check box"),
+        ]
+        cols = ["f%d" % i for i in range(300)]
+        row_ok = {c: i for i, c in enumerate(cols)}
+        row_blob = dict(row_ok); row_blob["f299"] = b"bad"
+        row_inf = dict(row_ok); row_inf["f299"] = float("inf")
+        row_rnd = dict(row_ok); row_rnd["f299"] = 1.0000000000000002
+        for prog in ("check box", "check all boxes"):
+            got = _run_sql(T, prog, FS_SCOPE, cols, [row_ok, row_blob, row_inf, row_rnd])
+            self.assertEqual(len(got), 4)
+            self.assertIsNone(got[0][1])
+            self.assertTrue(self._exact_json_equal(json.loads(got[0][0])["box"], row_ok))
+            self.assertIsNone(got[1][0]); self.assertIn("blob", got[1][1].lower())
+            self.assertIsNone(got[2][0]); self.assertIn("real", got[2][1].lower())
+            self.assertIsNone(got[3][0]); self.assertIn("real", got[3][1].lower())
+
+    def test_json_boolean_type_fidelity_and_pantry_numeric_matrix(self):
+        """Computed booleans emit JSON true/false (not 1/0) and complete pantry boxes never falsely approve."""
+        import itertools
+        T = dl.Language(packs=["food-safety"])
+        def add(name, takes, steps):
+            T.programs[(name, FS_SCOPE)] = dict(
+                program=name, scope=FS_SCOPE, takes=takes, gives="answer",
+                says=name, about=name, source="B35",
+            )
+            T.steps[(name, FS_SCOPE)] = [
+                dict(program=name, scope=FS_SCOPE, step=str(i), name=n, word=w, args=a)
+                for i, (n, w, a) in enumerate(steps, 1)
+            ]
+        add("flag_row", "box", [
+            ("x", "field", 'box|"x"'), ("b", "is", "x|1"), ("m", "either", "b|b|1"),
+            ("r1", "new row", '"flag"|b'), ("answer", "with", 'r1|"mixed"|m'),
+        ])
+        add("each_flag_row", "boxes", [("answer", "each", "boxes|flag_row")])
+        for prog in ("flag_row", "each_flag_row"):
+            got = _run_sql(T, prog, FS_SCOPE, ["x"], [{"x": 1}, {"x": 0}])
+            p0, p1 = json.loads(got[0][0]), json.loads(got[1][0])
+            self.assertTrue(self._exact_json_equal(p0, {"flag": True, "mixed": True}), (prog, p0))
+            self.assertTrue(self._exact_json_equal(p1, {"flag": False, "mixed": 1}), (prog, p1))
+
+        add("check all boxes", "boxes", [("answer", "each", "boxes|check box")])
+        for prog in ("check box", "check all boxes"):
+            rows = [
+                {"warmth": w, "days left": d}
+                for w, d in itertools.product([4, 5, 5.5, None, "4", b"4"], [1, 2, 2.5, None, "1", "", "bad", b"2"])
+            ]
+            got = _run_sql(T, prog, FS_SCOPE, ["warmth", "days left"], rows)
+            self.assertEqual(len(got), 48)
+            for row, tup in zip(rows, got):
+                a, r = (tup + (None,))[:2]
+                w, d = row["warmth"], row["days left"]
+                bad_field = "warmth" if type(w) not in (int, float) else (
+                    "days left" if w <= 5 and type(d) not in (int, float) else None
+                )
+                if bad_field:
+                    self.assertIsNone(a, (prog, row, a, r))
+                    self.assertIsNotNone(r, (prog, row, a, r))
+                    self.assertIn(bad_field, r, (prog, row, a, r))
+                else:
+                    self.assertIsNone(r, (prog, row, a, r))
+                    self.assertEqual(bool(a), (w <= 5 and d >= 2), (prog, row, a, r))
 
 
 if __name__ == "__main__":

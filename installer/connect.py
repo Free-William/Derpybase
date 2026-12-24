@@ -993,11 +993,77 @@ def _out_dir_part(rel, rows):
     return "team-out"
 
 
+def _is_link_or_junction(path):
+    """True if path is a symlink or (on Windows) an NTFS directory junction."""
+    p = Path(path)
+    if p.is_symlink():
+        return True
+    isj = getattr(os.path, "isjunction", None)
+    if isj is not None:
+        try:
+            if isj(p):
+                return True
+        except OSError:
+            pass
+    return False
+
+
+def _has_symlink_component(path, root):
+    """True if path, root, or any directory component between them is a symlink/junction."""
+    cur = Path(path)
+    r = Path(root)
+    r_norm = os.path.normcase(str(r))
+    while True:
+        if _is_link_or_junction(cur):
+            return True
+        if cur == r or os.path.normcase(str(cur)) == r_norm:
+            return False
+        parent = cur.parent
+        if parent == cur:
+            return True
+        cur = parent
+
+
+_REAL_PATH_READ_BYTES = Path.read_bytes
+
+
+def _read_nosymlink_bytes(path, root):
+    """Read regular file bytes without following symlinks and verify containment within root."""
+    p = Path(path)
+    r = Path(root)
+    if _has_symlink_component(p, r):
+        raise OSError("refused symlink: %s" % p)
+    root_real = r.resolve()
+    if not p.resolve().is_relative_to(root_real):
+        raise OSError("path escapes root: %s" % p)
+    if not stat.S_ISREG(p.lstat().st_mode):
+        raise OSError("refused non-regular file: %s" % p)
+    if hasattr(os, "O_NOFOLLOW") and type(p).read_bytes is _REAL_PATH_READ_BYTES:
+        flags = os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_BINARY", 0)
+        fd = os.open(str(p), flags)
+        try:
+            st = os.fstat(fd)
+            if not stat.S_ISREG(st.st_mode):
+                raise OSError("refused non-regular file: %s" % p)
+            with os.fdopen(fd, "rb") as fh:
+                fd = -1
+                return fh.read()
+        finally:
+            if fd >= 0:
+                os.close(fd)
+    return p.read_bytes()
+
+
 def _team_out_candidates(src, rows, on_skip=None):
     """Walk team-out/ recursively, isolating per-directory and per-entry OSErrors so one unreadable
-    folder or single file-metadata error never drops other outgoing posts or fails silently."""
+    folder or single file-metadata error never drops other outgoing posts or fails silently.
+    Refuses all file and directory symlinks/junctions."""
     candidates = []
     try:
+        if _is_link_or_junction(src):
+            if on_skip is not None:
+                on_skip("team-out", "team-out", "refused symlink")
+            return candidates
         if not src.exists() or not src.is_dir():
             return candidates
     except OSError as e:
@@ -1021,17 +1087,22 @@ def _team_out_candidates(src, rows, on_skip=None):
         for p in entries:
             rel = p.relative_to(src)
             try:
+                if _is_link_or_junction(p):
+                    if on_skip is not None:
+                        r = _part_for(rel, rows)
+                        part = ("team-out:" + r["part"]) if r else _out_dir_part(rel, rows)
+                        on_skip(part, rel.as_posix(), "refused symlink")
+                    continue
                 p.stat()
                 is_dir = p.is_dir()
                 is_file = False if is_dir else p.is_file()
-                is_link = p.is_symlink() if is_dir else False
             except OSError as e:
                 if on_skip is not None:
                     r = _part_for(rel, rows)
                     part = ("team-out:" + r["part"]) if r else _out_dir_part(rel, rows)
                     on_skip(part, rel.as_posix(), "%s: %s" % (type(e).__name__, e))
                 continue
-            if is_dir and not is_link:
+            if is_dir:
                 subdirs.append(p)
             elif is_file:
                 candidates.append(p)
@@ -1051,6 +1122,7 @@ def _team_out(cfg, rows, src, root, local, on_skip=None):
         if not place or _ext(f) not in allowed_exts(r):
             continue                                      # only what the rows name (kinds of file too), where it lives
         try:
+            data = _read_nosymlink_bytes(f, src)
             base = root if place == "shared" else local
             dest = base / r["folder"] / rel.name if r["folder"] else base / rel.name
             if dest.exists() and r["part"] != "status":
@@ -1059,7 +1131,6 @@ def _team_out(cfg, rows, src, root, local, on_skip=None):
                     dest = dest.with_name("%s-%d%s" % (stem, n, dest.suffix))
                     n += 1
             dest.parent.mkdir(parents=True, exist_ok=True)
-            data = f.read_bytes()
             if place == "shared" and file_kind(f).get("check") == "hash":   # the receipt goes first, then the file
                 write_receipt(cfg, rows, root, dest.relative_to(base).as_posix(), hashlib.sha256(data).hexdigest(),
                               len(data), "sent")
@@ -3023,8 +3094,14 @@ def _open_pr(repo, branch, base, title, body):
 
 
 def _handoff_pair(request, hand, stem, note):
-    """Stage both files outside team-out. Only announce a complete, byte-checked pair."""
-    patch = (request / "changes.patch").read_bytes()
+    """Stage both files outside team-out. Only announce a complete, byte-checked pair. Refuses symlinks."""
+    request = Path(request)
+    hand = Path(hand)
+    if _is_link_or_junction(request):
+        raise OSError("refused symlink request directory: %s" % request)
+    if any(_is_link_or_junction(p) for p in (hand, hand.parent, hand.parent.parent)):
+        raise OSError("refused symlink handoff destination: %s" % hand)
+    patch = _read_nosymlink_bytes(request / "changes.patch", request)
     if not patch.strip():
         raise OSError("empty changes.patch")
     hand.mkdir(parents=True, exist_ok=True)
@@ -3057,21 +3134,36 @@ def publish_queue(cfg, derpy_home, work, now=None, open_pr=None, url_for=None):
     is checked first, so a retry never pushes twice. With no rule or a failed push (no sign-in), the patch goes
     to Process/handoffs with a "needs a pusher" line. Returns [(name, result)]."""
     out = Path(work) / "publish-outbox"
-    if not out.is_dir():
+    if _is_link_or_junction(out) or not out.is_dir():
         return []
+    out_real = out.resolve()
     open_pr = open_pr or _open_pr
     t = now if now is not None else time.time()
     stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
     done = []
-    for d in sorted(p for p in out.iterdir() if p.is_dir() and not p.name.startswith(".")):
+    for d in sorted(p for p in out.iterdir() if not p.name.startswith(".")):
+        if _is_link_or_junction(d):
+            done.append((d.name, "queued: refused symlink"))
+            continue
+        if not d.is_dir():
+            continue
+        if any(_is_link_or_junction(d / fn) or ((d / fn).exists() and not (d / fn).resolve().is_relative_to(out_real))
+               for fn in ("request.csv", "body.md", "changes.bundle", "changes.patch")):
+            done.append((d.name, "queued: refused symlink"))
+            continue
         try:
-            with open(d / "request.csv", newline="", encoding="utf-8") as fh:
-                req = {r["key"]: r["value"] or "" for r in csv.DictReader(fh)}
-        except (OSError, KeyError):
+            req_text = _read_nosymlink_bytes(d / "request.csv", out).decode("utf-8")
+            req = {r["key"]: r["value"] or "" for r in csv.DictReader(io.StringIO(req_text))}
+        except (OSError, KeyError, UnicodeDecodeError):
             continue
         agent, name, base, sha = (req.get(k, "") for k in ("agent", "name", "base", "sha"))
         title = req.get("title") or name
-        body = (d / "body.md").read_text("utf-8", "replace") if (d / "body.md").exists() else ""
+        body_p = d / "body.md"
+        try:
+            body = _read_nosymlink_bytes(body_p, out).decode("utf-8", "replace") if body_p.exists() else ""
+        except OSError:
+            done.append((d.name, "queued: refused symlink"))
+            continue
         rule = push_rule(cfg, agent)
         bad = not (NAME_OK.fullmatch(agent) and NAME_OK.fullmatch(name) and name == d.name
                    and re.fullmatch(r"[0-9a-f]{40}", sha) and re.fullmatch(r"[A-Za-z0-9._/-]+", base or "x"))

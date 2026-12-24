@@ -1,0 +1,935 @@
+{
+  "meta": {
+    "suite_html": "semantic-layer/ux/suite/suite.html",
+    "browser": "chrome.exe",
+    "node": "v26.14.0",
+    "run_at": "2026-12-18T06:27:21.789Z"
+  },
+  "predictions": {
+    "P1_P2_P3_P4_1280": {
+      "specific": {
+        "lip": {
+          "w": 120,
+          "h": 6,
+          "x": 580,
+          "y": 0
+        },
+        "fx_filter": {
+          "w": 20,
+          "h": 20,
+          "x": 236.9,
+          "y": 81.9
+        },
+        "chipfilt": {
+          "w": 22,
+          "h": 22,
+          "x": 1222,
+          "y": 234.7
+        },
+        "rail_toggle": {
+          "w": 32,
+          "h": 32,
+          "x": 989,
+          "y": 8
+        },
+        "tabs": [
+          {
+            "tab": "fields",
+            "w": 39.2,
+            "h": 30.2,
+            "labelVisible": true
+          },
+          {
+            "tab": "views",
+            "w": 39.2,
+            "h": 30.2,
+            "labelVisible": false
+          },
+          {
+            "tab": "source",
+            "w": 39.2,
+            "h": 30.2,
+            "labelVisible": false
+          },
+          {
+            "tab": "query",
+            "w": 39.2,
+            "h": 30.2,
+            "labelVisible": false
+          },
+          {
+            "tab": "format",
+            "w": 39.2,
+            "h": 30.2,
+            "labelVisible": false
+          },
+          {
+            "tab": "detail",
+            "w": 39.2,
+            "h": 30.2,
+            "labelVisible": false
+          }
+        ],
+        "qbar_buttons": [
+          {
+            "label": "Chart type: Bubbles",
+            "w": 27,
+            "h": 26
+          },
+          {
+            "label": "Chart type: Scatter",
+            "w": 23.7,
+            "h": 26
+          },
+          {
+            "label": "Chart type: Lines",
+            "w": 28.5,
+            "h": 26
+          },
+          {
+            "label": "Chart type: Dot strip",
+            "w": 28.5,
+            "h": 26
+          },
+          {
+            "label": "Chart type: Bars",
+            "w": 29,
+            "h": 26
+          },
+          {
+            "label": "Chart type: Stacked area",
+            "w": 27,
+            "h": 26
+          },
+          {
+            "label": "Chart type: Small multiples",
+            "w": 27,
+            "h": 26
+          },
+          {
+            "label": "Chart type: Heat grid",
+            "w": 27,
+            "h": 26
+          },
+          {
+            "label": "Chart type: Flow",
+            "w": 27,
+            "h": 26
+          },
+          {
+            "label": "Chart type: Table",
+            "w": 27,
+            "h": 26
+          },
+          {
+            "label": "Chart type: Combined",
+            "w": 27,
+            "h": 26
+          },
+          {
+            "label": "Chart type: Crosstab",
+            "w": 27,
+            "h": 26
+          },
+          {
+            "label": "⇅Sort",
+            "w": 57.5,
+            "h": 26
+          },
+          {
+            "label": "#Labels",
+            "w": 66.9,
+            "h": 26
+          },
+          {
+            "label": "―Average",
+            "w": 82.5,
+            "h": 26
+          },
+          {
+            "label": "ΣAdd up by",
+            "w": 88.9,
+            "h": 26
+          },
+          {
+            "label": "ƒCalculation",
+            "w": 92.8,
+            "h": 26
+          },
+          {
+            "label": "✎Tooltip",
+            "w": 75.1,
+            "h": 26
+          },
+          {
+            "label": "⤓Save",
+            "w": 56.5,
+            "h": 26
+          }
+        ],
+        "sheettabs": [
+          {
+            "label": "1 · Bars",
+            "w": 65.1,
+            "h": 26.5
+          },
+          {
+            "label": "+",
+            "w": 34.8,
+            "h": 26.5
+          }
+        ]
+      },
+      "sub24_count": 30,
+      "sub24_sample": [
+        {
+          "tag": "button",
+          "id": "dsbtn",
+          "cls": "dsbtn",
+          "text": "World health and wealth ▾",
+          "w": 160.8,
+          "h": 20.8
+        },
+        {
+          "tag": "span",
+          "id": "",
+          "cls": "vname",
+          "text": "› Bars",
+          "w": 32.6,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "fx",
+          "text": "Remove this filter",
+          "w": 20,
+          "h": 20
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "qb qv",
+          "text": "Chart type: Scatter",
+          "w": 23.7,
+          "h": 26
+        },
+        {
+          "tag": "input",
+          "id": "yr",
+          "cls": "",
+          "text": "Year",
+          "w": 832,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by Region",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by Country",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by Decade",
+          "w": 13,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by Year",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by Life expectancy",
+          "w": 13,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by Babies per woman",
+          "w": 21.3,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by Child deaths",
+          "w": 15,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by Years above the region",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by Side of the life expec",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by Population",
+          "w": 13,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by Share of the world's p",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by CO2 per person (Our Wo",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by Income per person",
+          "w": 15.5,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by GDP (whole country)",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by Income band",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by Life expectancy (bins ",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by Old and New World",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by Era",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by Most populous",
+          "w": 22,
+          "h": 22
+        },
+        {
+          "tag": "button",
+          "id": "",
+          "cls": "chipfilt",
+          "text": "Filter by Long-lived",
+          "w": 22,
+          "h": 22
+        }
+      ],
+      "cleanMetrics": {
+        "view_h_pct": 66.1,
+        "shelves_plus_qbar_pct": 12.8,
+        "non_canvas_vert_pct": 33.9
+      },
+      "withFilterMetrics": {
+        "stage_w_pct": 76.6,
+        "view_h_pct": 62.3,
+        "view_area_pct": 46,
+        "shelves_plus_qbar_pct": 12.8,
+        "non_canvas_vert_pct": 37.7,
+        "vhead_h": 90.9,
+        "shelves_h": 72,
+        "qbar_h": 30,
+        "sheettabs_h": 30.5
+      },
+      "focusOverlap": {
+        "about_display": "block",
+        "about_rect": {
+          "w": 242,
+          "h": 62.4,
+          "top": 262.7,
+          "bottom": 325.1
+        },
+        "next_chip_rect": {
+          "w": 260,
+          "h": 36,
+          "top": 270.7,
+          "bottom": 306.7
+        },
+        "overlap_px": 8712,
+        "overlap_pct_of_next_chip": 93.1
+      },
+      "deskMenu": {
+        "classes": "ctx list grouped ranked in",
+        "dom_citems": 119,
+        "visible_citems": 46,
+        "big_items": 3,
+        "has_more_fold": true,
+        "more_text": "… 73 more ▾"
+      }
+    },
+    "P2_1440": {
+      "stage_w_pct": 79.2,
+      "view_h_pct": 74.3,
+      "shelves_plus_qbar_pct": 6.9,
+      "non_canvas_vert_pct": 25.7
+    },
+    "P3_scale320": {
+      "total_fields": 320,
+      "fgroup_count": 18,
+      "closed_groups": 15,
+      "visible_chips_before": 41,
+      "search_ms": 1.4,
+      "visible_after_search": 1,
+      "has_more_btn": false
+    },
+    "P3_P7_arcade": {
+      "contrast": {
+        "total": 93,
+        "fails": [
+          {
+            "sel": ".badge",
+            "text": "real",
+            "fontSize": 10.5,
+            "ratio": 4.36,
+            "min": 4.5,
+            "pass": false,
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(15,138,95)"
+          },
+          {
+            "sel": ".sbadge",
+            "text": "✓",
+            "fontSize": 10,
+            "ratio": 3.36,
+            "min": 4.5,
+            "pass": false,
+            "fg": "rgb(10, 125, 67)",
+            "bg": "rgb(21,24,46)"
+          }
+        ],
+        "lowest": [
+          {
+            "sel": ".sbadge",
+            "text": "✓",
+            "fontSize": 10,
+            "ratio": 3.36,
+            "min": 4.5,
+            "pass": false,
+            "fg": "rgb(10, 125, 67)",
+            "bg": "rgb(21,24,46)"
+          },
+          {
+            "sel": ".badge",
+            "text": "real",
+            "fontSize": 10.5,
+            "ratio": 4.36,
+            "min": 4.5,
+            "pass": false,
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(15,138,95)"
+          },
+          {
+            "sel": ".sname",
+            "text": "Columns",
+            "fontSize": 11,
+            "ratio": 7.49,
+            "min": 4.5,
+            "pass": true,
+            "fg": "rgb(164, 169, 214)",
+            "bg": "rgb(23,26,51)"
+          },
+          {
+            "sel": ".sname",
+            "text": "Rows",
+            "fontSize": 11,
+            "ratio": 7.49,
+            "min": 4.5,
+            "pass": true,
+            "fg": "rgb(164, 169, 214)",
+            "bg": "rgb(23,26,51)"
+          },
+          {
+            "sel": ".sname",
+            "text": "Colour",
+            "fontSize": 11,
+            "ratio": 7.49,
+            "min": 4.5,
+            "pass": true,
+            "fg": "rgb(164, 169, 214)",
+            "bg": "rgb(23,26,51)"
+          },
+          {
+            "sel": ".sname",
+            "text": "Filters",
+            "fontSize": 11,
+            "ratio": 7.49,
+            "min": 4.5,
+            "pass": true,
+            "fg": "rgb(164, 169, 214)",
+            "bg": "rgb(23,26,51)"
+          },
+          {
+            "sel": ".sname",
+            "text": "Pages",
+            "fontSize": 11,
+            "ratio": 7.49,
+            "min": 4.5,
+            "pass": true,
+            "fg": "rgb(164, 169, 214)",
+            "bg": "rgb(23,26,51)"
+          },
+          {
+            "sel": ".empty",
+            "text": "drop to filter",
+            "fontSize": 12,
+            "ratio": 7.49,
+            "min": 4.5,
+            "pass": true,
+            "fg": "rgb(164, 169, 214)",
+            "bg": "rgb(23,26,51)"
+          }
+        ]
+      },
+      "radial": {
+        "count": 17,
+        "clipped_count": 0,
+        "clipped_items": [],
+        "sample": [
+          {
+            "text": "Drill down to CountryThe",
+            "left": 175,
+            "top": 161.6,
+            "right": 325,
+            "bottom": 200.4,
+            "w": 150,
+            "h": 38.9,
+            "clipped": false
+          },
+          {
+            "text": "Break Europe down by cou",
+            "left": 254.7,
+            "top": 299.6,
+            "right": 404.7,
+            "bottom": 338.4,
+            "w": 150,
+            "h": 38.9,
+            "clipped": false
+          },
+          {
+            "text": "Keep only EuropeFilter e",
+            "left": 99.7,
+            "top": 299.6,
+            "right": 241,
+            "bottom": 338.4,
+            "w": 141.3,
+            "h": 38.9,
+            "clipped": false
+          },
+          {
+            "text": "Compare ▸",
+            "left": 203.1,
+            "top": 79.3,
+            "right": 296.9,
+            "bottom": 110.8,
+            "w": 93.7,
+            "h": 31.5,
+            "clipped": false
+          },
+          {
+            "text": "Explain ▸",
+            "left": 285,
+            "top": 96.9,
+            "right": 369.5,
+            "bottom": 128.4,
+            "w": 84.5,
+            "h": 31.5,
+            "clipped": false
+          },
+          {
+            "text": "Filter ▸",
+            "left": 352.2,
+            "top": 146.3,
+            "right": 426.2,
+            "bottom": 177.8,
+            "w": 74,
+            "h": 31.5,
+            "clipped": false
+          }
+        ]
+      }
+    },
+    "P7_desk_contrast": {
+      "total": 93,
+      "fails": [
+        {
+          "sel": ".badge",
+          "text": "real",
+          "fontSize": 10.5,
+          "ratio": 4.36,
+          "min": 4.5,
+          "pass": false,
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(15,138,95)"
+        }
+      ],
+      "lowest": [
+        {
+          "sel": ".badge",
+          "text": "real",
+          "fontSize": 10.5,
+          "ratio": 4.36,
+          "min": 4.5,
+          "pass": false,
+          "fg": "rgb(255, 255, 255)",
+          "bg": "rgb(15,138,95)"
+        },
+        {
+          "sel": ".sbadge",
+          "text": "✓",
+          "fontSize": 10,
+          "ratio": 5.21,
+          "min": 4.5,
+          "pass": true,
+          "fg": "rgb(10, 125, 67)",
+          "bg": "rgb(255,255,255)"
+        },
+        {
+          "sel": ".qb",
+          "text": "▮",
+          "fontSize": 12.5,
+          "ratio": 5.38,
+          "min": 4.5,
+          "pass": true,
+          "fg": "rgb(246, 245, 241)",
+          "bg": "rgb(42,91,215)"
+        },
+        {
+          "sel": "#tabs button",
+          "text": "▦Fields",
+          "fontSize": 13,
+          "ratio": 5.38,
+          "min": 4.5,
+          "pass": true,
+          "fg": "rgb(246, 245, 241)",
+          "bg": "rgb(42,91,215)"
+        },
+        {
+          "sel": "#sub",
+          "text": "World health and wealth · Bars",
+          "fontSize": 12.5,
+          "ratio": 5.47,
+          "min": 4.5,
+          "pass": true,
+          "fg": "rgb(91, 100, 116)",
+          "bg": "rgb(246,245,241)"
+        },
+        {
+          "sel": ".sbadge",
+          "text": "ƒx",
+          "fontSize": 10,
+          "ratio": 5.87,
+          "min": 4.5,
+          "pass": true,
+          "fg": "rgb(42, 91, 215)",
+          "bg": "rgb(255,255,255)"
+        },
+        {
+          "sel": ".sbadge",
+          "text": "▥",
+          "fontSize": 10,
+          "ratio": 5.87,
+          "min": 4.5,
+          "pass": true,
+          "fg": "rgb(42, 91, 215)",
+          "bg": "rgb(255,255,255)"
+        },
+        {
+          "sel": ".sbadge",
+          "text": "⊞",
+          "fontSize": 10,
+          "ratio": 5.87,
+          "min": 4.5,
+          "pass": true,
+          "fg": "rgb(42, 91, 215)",
+          "bg": "rgb(255,255,255)"
+        }
+      ]
+    },
+    "P5_forms": {
+      "filter_dialog": {
+        "ok_cta_text": "OK",
+        "general_non_checkbox_ctrls": [
+          {
+            "tag": "select",
+            "type": "select-one",
+            "cls": "",
+            "placeholder": "",
+            "has_visible_label": false,
+            "has_aria_label": false,
+            "aria_invalid": null,
+            "aria_describedby": null
+          },
+          {
+            "tag": "input",
+            "type": "search",
+            "cls": "qtext",
+            "placeholder": "or match: Ch*",
+            "has_visible_label": false,
+            "has_aria_label": false,
+            "aria_invalid": null,
+            "aria_describedby": null
+          }
+        ],
+        "condition_ctrls": [
+          {
+            "tag": "select",
+            "type": "select-one",
+            "cls": "",
+            "placeholder": "",
+            "has_visible_label": false,
+            "has_aria_label": false,
+            "aria_invalid": null,
+            "aria_describedby": null
+          },
+          {
+            "tag": "select",
+            "type": "select-one",
+            "cls": "",
+            "placeholder": "",
+            "has_visible_label": false,
+            "has_aria_label": false,
+            "aria_invalid": null,
+            "aria_describedby": null
+          },
+          {
+            "tag": "input",
+            "type": "number",
+            "cls": "",
+            "placeholder": "value",
+            "has_visible_label": false,
+            "has_aria_label": false,
+            "aria_invalid": null,
+            "aria_describedby": null
+          }
+        ],
+        "top_ctrls": [
+          {
+            "tag": "select",
+            "type": "select-one",
+            "cls": "",
+            "placeholder": "",
+            "has_visible_label": false,
+            "has_aria_label": false,
+            "aria_invalid": null,
+            "aria_describedby": null
+          },
+          {
+            "tag": "input",
+            "type": "number",
+            "cls": "",
+            "placeholder": "",
+            "has_visible_label": false,
+            "has_aria_label": false,
+            "aria_invalid": null,
+            "aria_describedby": null
+          },
+          {
+            "tag": "select",
+            "type": "select-one",
+            "cls": "",
+            "placeholder": "",
+            "has_visible_label": false,
+            "has_aria_label": false,
+            "aria_invalid": null,
+            "aria_describedby": null
+          },
+          {
+            "tag": "select",
+            "type": "select-one",
+            "cls": "tper",
+            "placeholder": "",
+            "has_visible_label": false,
+            "has_aria_label": true,
+            "aria_invalid": null,
+            "aria_describedby": null
+          }
+        ],
+        "unlabelled_total": 9,
+        "no_label_and_no_aria_total": 8,
+        "wildOverride": {
+          "prev_text": "Region matches Eur* · 611 rows, 1 Region value",
+          "checkboxes_disabled": false,
+          "checkboxes_still_enabled_count": 4
+        },
+        "dlgStillOpen": false,
+        "focusReturnedToTrigger": false,
+        "activeAfterClose": "BODY#"
+      },
+      "formula_editor": {
+        "init_stat_class": "sstat bad",
+        "init_stat_text": "✗ The formula is empty ",
+        "controls": [
+          {
+            "tag": "input",
+            "type": "text",
+            "cls": "dinput",
+            "placeholder": "",
+            "has_visible_label": true,
+            "has_aria_label": false,
+            "aria_invalid": null,
+            "aria_describedby": null
+          },
+          {
+            "tag": "textarea",
+            "type": "textarea",
+            "cls": "sfx",
+            "placeholder": "",
+            "has_visible_label": false,
+            "has_aria_label": true,
+            "aria_invalid": null,
+            "aria_describedby": null
+          },
+          {
+            "tag": "select",
+            "type": "select-one",
+            "cls": "dinput",
+            "placeholder": "",
+            "has_visible_label": true,
+            "has_aria_label": false,
+            "aria_invalid": null,
+            "aria_describedby": null
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "cls": "dinput",
+            "placeholder": "",
+            "has_visible_label": true,
+            "has_aria_label": false,
+            "aria_invalid": null,
+            "aria_describedby": null
+          },
+          {
+            "tag": "input",
+            "type": "text",
+            "cls": "dinput",
+            "placeholder": "",
+            "has_visible_label": true,
+            "has_aria_label": false,
+            "aria_invalid": null,
+            "aria_describedby": null
+          }
+        ],
+        "textarea_has_visible_label": false,
+        "errCheck": {
+          "stat_text": "✗ There is no field or parameter called [Populatn]. Did you mean [Population]?SUM([Populatn])",
+          "has_one_click_fix_btn": false,
+          "ta_aria_invalid": null,
+          "ta_aria_describedby": null
+        }
+      }
+    },
+    "P6_source_owndata": {
+      "source_svg": {
+        "line_count": 3,
+        "table_count": 3,
+        "direct_svg_title_count": 3,
+        "line_nested_title_count": 0,
+        "line_stroke_widths": [
+          "2.5px",
+          "2.5px",
+          "2.5px"
+        ],
+        "lineEnterOpensMenu": true,
+        "lineClickOpensMenu": true,
+        "tableEnterSwitches": false,
+        "loopHeading": "A loop: Grand Bend attendance by day – Grand Bend grades by six weeks – Grand Bend students and home internet – Grand Bend attendance by day",
+        "loopHint": "These relationships go round in a circle, so a question across them could travel either way. One query joining all 3 tables around the loop would make 2,416,086 rows out of 722 + 1",
+        "ctxCount": 3
+      },
+      "owndata": {
+        "own_visible_label_count": 0,
+        "badJsonInlineErr": false,
+        "badJsonToastText": "Could not read Pasted table: there is a header but no rows",
+        "loadedOwnDs": "own-pasted-table",
+        "forgetCheck": {
+          "tag": "span",
+          "role": "button",
+          "insideCardButton": true,
+          "w": 83.3,
+          "h": 16.8,
+          "deletedImmediatelyWithoutConfirm": true,
+          "toastBtns": [
+            "Undo"
+          ],
+          "toastHasUndo": true
+        }
+      }
+    },
+    "dogfood_viewer": {
+      "nodes": 25,
+      "catalogue_rows": 48,
+      "sub24_controls": 0,
+      "search_has_visible_label": true,
+      "fitts_filter_matches": 5
+    }
+  }
+}

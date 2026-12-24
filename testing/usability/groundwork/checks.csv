@@ -1,0 +1,11 @@
+id,severity,says,why
+T1,error,"Every expanded node in trees_nodes.csv has at least two children.","Terrain, not a single path: every lookahead branch explores at least two alternatives."
+T2,error,"No node in walks.csv was tested before its row was sealed in seals.csv.","A prediction of the winning branch only counts as a blind forecast if sealed before testing."
+T3,warn,"Every walked node in walks.csv has at least one row in finds.csv.","Every test produces data, even when the sealed expectation held exactly."
+T4,error,"Every row in walks.csv, finds.csv, and decisions.csv names a node that exists in trees_nodes.csv.","All findings and P51 follows/bends decisions hang cleanly off the exploratory tree."
+T5,error,"Sibling probabilities p under any parent sum to <= 1.0001.","Branch weights are a coherent distribution over competing options."
+U1,error,"principles.csv covers all seven P51 families (Nielsen 10, Fitts, Hick, Gestalt, WCAG 2.2 AA, Plain Language, Form Design) with non-empty required columns.","The P51 groundwork catalogue must cover every required source family and remain actionable."
+U2,error,"Every decisions.csv row cites a valid principle id from principles.csv, uses follows or bends, and states a non-empty why.","P51 requires naming real principles and explicit reasons so a third-family judge can audit them."
+U3,error,"Every tree names at least one expected_winner=yes branch and at least one deliberate_bend option.","B41 requires sealing an expected winner before testing, and team ground rules require going beyond conventional options."
+U4,error,"Every bends row in decisions.csv explains its trade-off or compensating guardrail (why length >= 25 chars).","Bending a proven usability principle is only deliberate when the trade-off is stated plainly."
+U5,error,"Every seal row in seals.csv matches the SHA-256 of the exact CSV prefix it claims to seal.","Append-only integrity: modifying sealed predictions after testing must break the seal loudly."

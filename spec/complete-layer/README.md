@@ -53,7 +53,7 @@ The capability test asks for basically any question that can be turned into math
 
 <!-- complete-layer:math:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
-22 kinds of question: 10 built, 12 gaps.
+23 kinds of question: 10 built, 13 gaps.
 
 | | Question kind | Example | Status | How as rows | Known-bad case | Shown by |
 |---|---|---|---|---|---|---|
@@ -79,6 +79,7 @@ The capability test asks for basically any question that can be turned into math
 | C78-1 | Nested averages with a period offset | monthly mean of form totals | gap | Refuse by name until both periods are independently grouped and joined. | February 50 must never silently omit January 20. | [`t78_nested_offset`](../../kernel/test_semantic_layer.py) |
 | M-C78-F4 | Composing M9 nested aggregates with M6 running or moving windows | running total of average per-form paid by month | gap | Refuse nested + window at Q8 nested until outer post-nesting windowing is built, never forward window into the inner grain | Forwarding window into inner plan() averages per-form running totals and drops gap-month forms from the denominator ([20, 70, 75] instead of refusing or outer [20, 60, 95]) | [`t36_c78_f4_nested_window`](../../kernel/test_semantic_layer.py) |
 | M-C78-F5 | M10 aggregate locality sliced by Type-2 dated dimensions | average member age (locality=member) by provider specialty effective on the claim service date | gap | Anchor downstream Type-2 dimension hops across a one-to-many join to the joined intermediate kind's date anchor instead of dropping covers_day into '(conflict)' | Suppressing covers_day on provider.specialty turns Cardiology (2045-01..06) and Surgery (2045-07..12) on a 2045-02-01 claim into '(conflict)' | [`t36_c78_f5_locality_dated_dim`](../../kernel/test_semantic_layer.py) |
+| M-C78-F2 | M4 fact statistics (min/max/avg) alongside M5 percentile, M8 semi-additive, or M10 locality | median paid alongside min, max and average paid per claim | gap | Dispatch every co-measure explicitly by its aggregation row (sum, count_distinct, min, max, avg) in Decimal; never fall through to count_distinct | On {10, 10, 100}, pairing p50_paid, bal_last, or avg_age_loc with min/max/avg must return min=10, max=100, avg=40.0, never count_distinct=2 | [`t36_c78_f2_nonadditive_co_measures`](../../kernel/test_semantic_layer.py) |
 <!-- complete-layer:math:end -->
 
 ## Every architecture, and how far it's built

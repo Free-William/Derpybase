@@ -2435,6 +2435,440 @@ def t36_c08_mart_audience_boundary_hardening():
           r_4_unreadable["status"] == r_4_unknown["status"] and r_4_unreadable["status"].startswith("refused"))
 
 
+def t36_c78_f2_nonadditive_co_measures():
+    """C78 F2: M4 stats (min/max/avg) paired with M5 percentile, M8 semi-additive, or M10 locality compute exact stats, never count_distinct."""
+    at = "2099-01-01T00:00:00Z"
+    # F2a: M5 percentile + M4 min/max/avg on {10, 10, 100}
+    conn, _ = fresh()
+    sl.admit_rows(conn, "f2a-defs", [
+        ("term:p50_paid", "meaning", "median paid"), ("term:p50_paid", "type", "decimal"), ("term:p50_paid", "unit", "USD"),
+        ("term:p50_paid", "grain", "claim version"), ("term:p50_paid", "period_anchor", "service_from"), ("term:p50_paid", "owner", "c78"),
+        ("field:p50_paid", "label", "Median paid"), ("field:p50_paid", "role", "measure"), ("field:p50_paid", "entity_kind", "hwclm"),
+        ("field:p50_paid", "source_attr", "paid_delta"), ("field:p50_paid", "transform", "none"), ("field:p50_paid", "aggregation", "percentile"),
+        ("field:p50_paid", "percentile_of", "50"), ("field:p50_paid", "additivity", "non_additive"), ("field:p50_paid", "sensitivity", "internal"),
+        ("term:min_paid", "meaning", "min paid"), ("term:min_paid", "type", "decimal"), ("term:min_paid", "unit", "USD"),
+        ("term:min_paid", "grain", "claim version"), ("term:min_paid", "period_anchor", "service_from"), ("term:min_paid", "owner", "c78"),
+        ("field:min_paid", "label", "Min paid"), ("field:min_paid", "role", "measure"), ("field:min_paid", "entity_kind", "hwclm"),
+        ("field:min_paid", "source_attr", "paid_delta"), ("field:min_paid", "transform", "none"), ("field:min_paid", "aggregation", "min"),
+        ("field:min_paid", "additivity", "non_additive"), ("field:min_paid", "sensitivity", "internal"),
+        ("term:max_paid", "meaning", "max paid"), ("term:max_paid", "type", "decimal"), ("term:max_paid", "unit", "USD"),
+        ("term:max_paid", "grain", "claim version"), ("term:max_paid", "period_anchor", "service_from"), ("term:max_paid", "owner", "c78"),
+        ("field:max_paid", "label", "Max paid"), ("field:max_paid", "role", "measure"), ("field:max_paid", "entity_kind", "hwclm"),
+        ("field:max_paid", "source_attr", "paid_delta"), ("field:max_paid", "transform", "none"), ("field:max_paid", "aggregation", "max"),
+        ("field:max_paid", "additivity", "non_additive"), ("field:max_paid", "sensitivity", "internal"),
+        ("term:avg_paid", "meaning", "avg paid"), ("term:avg_paid", "type", "decimal"), ("term:avg_paid", "unit", "USD"),
+        ("term:avg_paid", "grain", "claim version"), ("term:avg_paid", "period_anchor", "service_from"), ("term:avg_paid", "owner", "c78"),
+        ("field:avg_paid", "label", "Avg paid"), ("field:avg_paid", "role", "measure"), ("field:avg_paid", "entity_kind", "hwclm"),
+        ("field:avg_paid", "source_attr", "paid_delta"), ("field:avg_paid", "transform", "none"), ("field:avg_paid", "aggregation", "avg"),
+        ("field:avg_paid", "additivity", "non_additive"), ("field:avg_paid", "sensitivity", "internal"),
+    ], at)
+    sl.admit_rows(conn, "f2a-data", [
+        ("hwclm:M4A#1", "hw_claim_id", "M4A"), ("hwclm:M4A#1", "claim_form", "PROF"), ("hwclm:M4A#1", "service_from", "2046-01-01"), ("hwclm:M4A#1", "paid_delta", "10"),
+        ("hwclm:M4B#1", "hw_claim_id", "M4B"), ("hwclm:M4B#1", "claim_form", "PROF"), ("hwclm:M4B#1", "service_from", "2046-01-02"), ("hwclm:M4B#1", "paid_delta", "10"),
+        ("hwclm:M4C#1", "hw_claim_id", "M4C"), ("hwclm:M4C#1", "claim_form", "PROF"), ("hwclm:M4C#1", "service_from", "2046-01-03"), ("hwclm:M4C#1", "paid_delta", "100"),
+    ], "2099-01-02T00:00:00Z", origin="observed")
+    r_m5 = sl.plan(conn, {"measures": ["p50_paid", "min_paid", "max_paid", "avg_paid"],
+                          "dimensions": ["claim_form"], "filters": {"service_year": "2046"}}, record=False)
+    check("C78 F2a: M5 percentile + M4 min/max/avg returns exact values",
+          r_m5["status"] == "answered" and len(r_m5["rows"]) == 1
+          and r_m5["rows"][0]["p50_paid"] == 10.0 and r_m5["rows"][0]["min_paid"] == 10.0
+          and r_m5["rows"][0]["max_paid"] == 100.0 and r_m5["rows"][0]["avg_paid"] == 40.0)
+
+    # F2b: M8 semi-additive + M4 max/avg on {80, 100, 100}
+    conn, _ = fresh()
+    sl.admit_rows(conn, "f2b-defs", [
+        ("term:snap_date", "meaning", "day"), ("term:snap_date", "type", "date"), ("term:snap_date", "owner", "c78"),
+        ("term:snap_balance", "meaning", "bal"), ("term:snap_balance", "type", "decimal"), ("term:snap_balance", "unit", "USD"), ("term:snap_balance", "owner", "c78"),
+        ("term:snap_month", "meaning", "mo"), ("term:snap_month", "type", "text"), ("term:snap_month", "owner", "c78"),
+        ("term:bal_last", "meaning", "end bal"), ("term:bal_last", "type", "decimal"), ("term:bal_last", "unit", "USD"), ("term:bal_last", "grain", "plan-day"), ("term:bal_last", "period_anchor", "snap_date"), ("term:bal_last", "owner", "c78"),
+        ("term:max_bal", "meaning", "max bal"), ("term:max_bal", "type", "decimal"), ("term:max_bal", "unit", "USD"), ("term:max_bal", "grain", "plan-day"), ("term:max_bal", "period_anchor", "snap_date"), ("term:max_bal", "owner", "c78"),
+        ("term:avg_bal", "meaning", "avg bal"), ("term:avg_bal", "type", "decimal"), ("term:avg_bal", "unit", "USD"), ("term:avg_bal", "grain", "plan-day"), ("term:avg_bal", "period_anchor", "snap_date"), ("term:avg_bal", "owner", "c78"),
+        ("field:snap_month", "label", "SM"), ("field:snap_month", "role", "dimension"), ("field:snap_month", "entity_kind", "bal"), ("field:snap_month", "source_attr", "snap_date"), ("field:snap_month", "transform", "month"), ("field:snap_month", "sensitivity", "internal"),
+        ("field:bal_last", "label", "BL"), ("field:bal_last", "role", "measure"), ("field:bal_last", "entity_kind", "bal"), ("field:bal_last", "source_attr", "snap_balance"), ("field:bal_last", "transform", "none"), ("field:bal_last", "aggregation", "sum"), ("field:bal_last", "additivity", "semi_additive"), ("field:bal_last", "period_rule", "last"), ("field:bal_last", "sensitivity", "internal"),
+        ("field:max_bal", "label", "MB"), ("field:max_bal", "role", "measure"), ("field:max_bal", "entity_kind", "bal"), ("field:max_bal", "source_attr", "snap_balance"), ("field:max_bal", "transform", "none"), ("field:max_bal", "aggregation", "max"), ("field:max_bal", "additivity", "non_additive"), ("field:max_bal", "sensitivity", "internal"),
+        ("field:avg_bal", "label", "AB"), ("field:avg_bal", "role", "measure"), ("field:avg_bal", "entity_kind", "bal"), ("field:avg_bal", "source_attr", "snap_balance"), ("field:avg_bal", "transform", "none"), ("field:avg_bal", "aggregation", "avg"), ("field:avg_bal", "additivity", "non_additive"), ("field:avg_bal", "sensitivity", "internal"),
+    ], at)
+    sl.admit_rows(conn, "f2b-data", [
+        ("bal:1", "snap_date", "2024-01-15"), ("bal:1", "snap_balance", "80"),
+        ("bal:2", "snap_date", "2024-01-31"), ("bal:2", "snap_balance", "100"),
+        ("bal:3", "snap_date", "2024-01-31"), ("bal:3", "snap_balance", "100"),
+    ], "2099-01-02T00:00:00Z", origin="observed")
+    r_m8 = sl.plan(conn, {"measures": ["bal_last", "max_bal", "avg_bal"], "dimensions": ["snap_month"]}, record=False)
+    r_m8_avg_solo = sl.plan(conn, {"measures": ["avg_bal"], "dimensions": ["snap_month"]}, record=False)
+    check("C78 F2b: M8 semi-additive + M4 max/avg returns exact values matching standalone",
+          r_m8["status"] == "answered" and len(r_m8["rows"]) == 1
+          and r_m8["rows"][0]["bal_last"] == 200.0 and r_m8["rows"][0]["max_bal"] == 100
+          and r_m8["rows"][0]["avg_bal"] == r_m8_avg_solo["rows"][0]["avg_bal"]
+          and abs(r_m8["rows"][0]["avg_bal"] - (280.0 / 3.0)) < 1e-12)
+
+    # F2c: M10 locality + M4 min/max on {70, 30, 30}
+    conn, _ = fresh()
+    sl.admit_rows(conn, "f2c-defs", [
+        ("term:member_age", "meaning", "age"), ("term:member_age", "type", "integer"), ("term:member_age", "unit", "years"), ("term:member_age", "owner", "c78"),
+        ("term:avg_age_loc", "meaning", "avg age"), ("term:avg_age_loc", "type", "decimal"), ("term:avg_age_loc", "unit", "years"), ("term:avg_age_loc", "grain", "member"), ("term:avg_age_loc", "period_anchor", "member_age"), ("term:avg_age_loc", "owner", "c78"),
+        ("term:min_age", "meaning", "min age"), ("term:min_age", "type", "integer"), ("term:min_age", "unit", "years"), ("term:min_age", "grain", "member"), ("term:min_age", "period_anchor", "member_age"), ("term:min_age", "owner", "c78"),
+        ("term:max_age", "meaning", "max age"), ("term:max_age", "type", "integer"), ("term:max_age", "unit", "years"), ("term:max_age", "grain", "member"), ("term:max_age", "period_anchor", "member_age"), ("term:max_age", "owner", "c78"),
+        ("field:avg_age_loc", "label", "AL"), ("field:avg_age_loc", "role", "measure"), ("field:avg_age_loc", "entity_kind", "member"), ("field:avg_age_loc", "source_attr", "member_age"), ("field:avg_age_loc", "transform", "none"), ("field:avg_age_loc", "aggregation", "avg"), ("field:avg_age_loc", "locality", "member"), ("field:avg_age_loc", "additivity", "non_additive"), ("field:avg_age_loc", "sensitivity", "internal"),
+        ("field:min_age", "label", "MI"), ("field:min_age", "role", "measure"), ("field:min_age", "entity_kind", "member"), ("field:min_age", "source_attr", "member_age"), ("field:min_age", "transform", "none"), ("field:min_age", "aggregation", "min"), ("field:min_age", "additivity", "non_additive"), ("field:min_age", "sensitivity", "internal"),
+        ("field:max_age", "label", "MA"), ("field:max_age", "role", "measure"), ("field:max_age", "entity_kind", "member"), ("field:max_age", "source_attr", "member_age"), ("field:max_age", "transform", "none"), ("field:max_age", "aggregation", "max"), ("field:max_age", "additivity", "non_additive"), ("field:max_age", "sensitivity", "internal"),
+    ], at)
+    sl.admit_rows(conn, "f2c-data", [("member:LA", "member_age", "70"), ("member:LB", "member_age", "30"), ("member:LC", "member_age", "30")],
+                  "2099-01-02T00:00:00Z", origin="observed")
+    r_m10 = sl.plan(conn, {"measures": ["avg_age_loc", "min_age", "max_age"], "dimensions": []}, record=False)
+    check("C78 F2c: M10 locality + M4 min/max returns exact values",
+          r_m10["status"] == "answered" and len(r_m10["rows"]) == 1
+          and abs(r_m10["rows"][0]["avg_age_loc"] - (130.0 / 3.0)) < 1e-12
+          and r_m10["rows"][0]["min_age"] == 30 and r_m10["rows"][0]["max_age"] == 70)
+
+    # F2d: exact Decimal sum rounded ONCE at the end (ROUND_HALF_EVEN) matches standalone SQL across co-measure paths
+    for raw, want in (("0.005", 0.0), ("-0.005", 0.0), ("0.015", 0.02), ("-0.015", -0.02),
+                      ("0.025", 0.02), ("-0.025", -0.02), ("2.675", 2.68), ("-2.675", -2.68),
+                      ("1.005", 1.0), ("-1.005", -1.0)):
+        check("C78 F2d: _money(_agg_co_measure sum %s) rounds once (ties to even) to %s" % (raw, want),
+              sl._money(sl._agg_co_measure("sum", [raw])) == want)
+    f2d_cases = [
+        ("subcent-with-100", "2046", ("0.004", "0.004", "100"), 100.01),
+        ("subcent-all", "2047", ("0.004", "0.004", "0.004"), 0.01),
+        ("half-even-pos", "2048", ("0.005", "0", "0"), 0.0),
+        ("half-even-neg", "2049", ("-0.005", "0", "0"), 0.0),
+        ("half-even-3x-pos", "2056", ("0.005", "0.005", "0.005"), 0.02),
+        ("half-even-3x-neg", "2057", ("-0.005", "-0.005", "-0.005"), -0.02),
+        ("half-025-pos", "2050", ("0.025", "0", "0"), 0.02),
+        ("half-025-neg", "2051", ("-0.025", "0", "0"), -0.02),
+        ("half-odd-2675-pos", "2052", ("2.675", "0", "0"), 2.68),
+        ("half-odd-2675-neg", "2053", ("-2.675", "0", "0"), -2.68),
+        ("half-float-1005-pos", "2054", ("1.005", "0", "0"), 1.0),
+        ("half-float-1005-neg", "2055", ("-1.005", "0", "0"), -1.0),
+    ]
+    conn, _ = fresh()
+    sl.admit_rows(conn, "f2d-defs", [
+        ("term:p50_paid", "meaning", "median paid"), ("term:p50_paid", "type", "decimal"), ("term:p50_paid", "unit", "USD"),
+        ("term:p50_paid", "grain", "claim version"), ("term:p50_paid", "period_anchor", "service_from"), ("term:p50_paid", "owner", "c78"),
+        ("field:p50_paid", "label", "Median paid"), ("field:p50_paid", "role", "measure"), ("field:p50_paid", "entity_kind", "hwclm"),
+        ("field:p50_paid", "source_attr", "paid_delta"), ("field:p50_paid", "transform", "none"), ("field:p50_paid", "aggregation", "percentile"),
+        ("field:p50_paid", "percentile_of", "50"), ("field:p50_paid", "additivity", "non_additive"), ("field:p50_paid", "sensitivity", "internal"),
+    ], at)
+    f2d_rows = []
+    for idx, (_label, yr, vals, _want) in enumerate(f2d_cases):
+        for j, v in enumerate(vals):
+            cid = "S%d_%d" % (idx, j)
+            ent = "hwclm:%s#1" % cid
+            f2d_rows.extend([
+                (ent, "hw_claim_id", cid), (ent, "claim_form", "PROF"),
+                (ent, "service_from", "%s-01-0%d" % (yr, j + 1)), (ent, "paid_delta", v),
+            ])
+    sl.admit_rows(conn, "f2d-data", f2d_rows, "2099-01-02T00:00:00Z", origin="observed")
+    for label, yr, _vals, want in f2d_cases:
+        r_solo = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"],
+                                "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
+        for order in (["paid_amount", "p50_paid"], ["p50_paid", "paid_amount"]):
+            r_pair = sl.plan(conn, {"measures": order, "dimensions": ["claim_form"],
+                                    "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
+            check("C78 F2d (%s): %s paid_amount matches standalone (%s)" % (label, order, want),
+                  r_solo["status"] == "answered" and r_pair["status"] == "answered"
+                  and r_solo["rows"][0]["paid_amount"] == want
+                  and r_pair["rows"][0]["paid_amount"] == r_solo["rows"][0]["paid_amount"])
+
+    # F2e: exact integer extrema > 2^53 (9007199254740993) match standalone SQLite without float precision loss
+    big = "9007199254740993"
+    conn, _ = fresh()
+    sl.admit_rows(conn, "f2e-defs", [
+        ("term:p50_paid", "meaning", "median paid"), ("term:p50_paid", "type", "decimal"), ("term:p50_paid", "unit", "USD"),
+        ("term:p50_paid", "grain", "claim version"), ("term:p50_paid", "period_anchor", "service_from"), ("term:p50_paid", "owner", "c78"),
+        ("field:p50_paid", "label", "Median paid"), ("field:p50_paid", "role", "measure"), ("field:p50_paid", "entity_kind", "hwclm"),
+        ("field:p50_paid", "source_attr", "paid_delta"), ("field:p50_paid", "transform", "none"), ("field:p50_paid", "aggregation", "percentile"),
+        ("field:p50_paid", "percentile_of", "50"), ("field:p50_paid", "additivity", "non_additive"), ("field:p50_paid", "sensitivity", "internal"),
+        ("term:max_paid", "meaning", "max paid"), ("term:max_paid", "type", "decimal"), ("term:max_paid", "unit", "USD"),
+        ("term:max_paid", "grain", "claim version"), ("term:max_paid", "period_anchor", "service_from"), ("term:max_paid", "owner", "c78"),
+        ("field:max_paid", "label", "Max paid"), ("field:max_paid", "role", "measure"), ("field:max_paid", "entity_kind", "hwclm"),
+        ("field:max_paid", "source_attr", "paid_delta"), ("field:max_paid", "transform", "none"), ("field:max_paid", "aggregation", "max"),
+        ("field:max_paid", "additivity", "non_additive"), ("field:max_paid", "sensitivity", "internal"),
+        ("term:min_paid", "meaning", "min paid"), ("term:min_paid", "type", "decimal"), ("term:min_paid", "unit", "USD"),
+        ("term:min_paid", "grain", "claim version"), ("term:min_paid", "period_anchor", "service_from"), ("term:min_paid", "owner", "c78"),
+        ("field:min_paid", "label", "Min paid"), ("field:min_paid", "role", "measure"), ("field:min_paid", "entity_kind", "hwclm"),
+        ("field:min_paid", "source_attr", "paid_delta"), ("field:min_paid", "transform", "none"), ("field:min_paid", "aggregation", "min"),
+        ("field:min_paid", "additivity", "non_additive"), ("field:min_paid", "sensitivity", "internal"),
+    ], at)
+    sl.admit_rows(conn, "f2e-data", [
+        ("hwclm:B1#1", "hw_claim_id", "B1"), ("hwclm:B1#1", "claim_form", "PROF"), ("hwclm:B1#1", "service_from", "2046-01-01"), ("hwclm:B1#1", "paid_delta", "10"),
+        ("hwclm:B2#1", "hw_claim_id", "B2"), ("hwclm:B2#1", "claim_form", "PROF"), ("hwclm:B2#1", "service_from", "2046-01-02"), ("hwclm:B2#1", "paid_delta", "10"),
+        ("hwclm:B3#1", "hw_claim_id", "B3"), ("hwclm:B3#1", "claim_form", "PROF"), ("hwclm:B3#1", "service_from", "2046-01-03"), ("hwclm:B3#1", "paid_delta", big),
+    ], "2099-01-02T00:00:00Z", origin="observed")
+    r_max_solo = sl.plan(conn, {"measures": ["max_paid"], "dimensions": [], "filters": {"service_year": "2046"}}, record=False)
+    for order in (["max_paid", "p50_paid"], ["p50_paid", "max_paid"]):
+        r_max_pair = sl.plan(conn, {"measures": order, "dimensions": [], "filters": {"service_year": "2046"}}, record=False)
+        got = r_max_pair["rows"][0]["max_paid"]
+        check("C78 F2e: %s preserves exact integer max 9007199254740993" % (order,),
+              r_max_solo["status"] == "answered" and r_max_pair["status"] == "answered"
+              and got == 9007199254740993 and isinstance(got, int)
+              and got == r_max_solo["rows"][0]["max_paid"])
+
+    # F2f: AVG parity (no 4dp truncation, no float accumulation drift), JSON-safe MIN/MAX types, and out-of-range refusals
+    import json
+    from decimal import Decimal, localcontext
+    from fractions import Fraction
+    big_int = "1" + "0" * 310
+    big_frac = big_int + ".5"
+    f2f_avg_cases = [
+        ("whole-cents-repeating", "2060", ("10", "10", "100.01"), float(Fraction(12001, 300))),
+        ("five-decimal-exact", "2061", ("1.23445", "1.23445", "1.23445"), 1.23445),
+        ("cancellation-immune", "2062", ("100000000000000000000", "1", "-100000000000000000000"), float(Fraction(1, 3))),
+    ]
+    f2f_extrema_cases = [
+        ("high-prec-decimal-max", "2063", ("12.123456789012345678", "12.123456789012345678", "12.123456789012345678"),
+         "max_paid", 12.123456789012346, float),
+        ("high-prec-decimal-min", "2063", ("12.123456789012345678", "12.123456789012345678", "12.123456789012345678"),
+         "min_paid", 12.123456789012346, float),
+        ("int-gt-int64-max", "2064", ("10", "10", "100000000000000000001"),
+         "max_paid", 100000000000000000001, int),
+        ("311-digit-int-max", "2065", ("10", "10", big_int),
+         "max_paid", int(big_int), int),
+    ]
+    f2f_range_refusals = [
+        ("311-digit-int-avg", "2065", ("10", "10", big_int), "avg_paid"),
+        ("311-digit-frac-avg", "2066", ("10", "10", big_frac), "avg_paid"),
+        ("311-digit-frac-max", "2066", ("10", "10", big_frac), "max_paid"),
+        ("neg-311-digit-frac-min", "2067", ("10", "10", "-" + big_frac), "min_paid"),
+    ]
+    conn, _ = fresh()
+    sl.admit_rows(conn, "f2f-defs", [
+        ("term:p50_paid", "meaning", "median paid"), ("term:p50_paid", "type", "decimal"), ("term:p50_paid", "unit", "USD"),
+        ("term:p50_paid", "grain", "claim version"), ("term:p50_paid", "period_anchor", "service_from"), ("term:p50_paid", "owner", "c78"),
+        ("field:p50_paid", "label", "Median paid"), ("field:p50_paid", "role", "measure"), ("field:p50_paid", "entity_kind", "hwclm"),
+        ("field:p50_paid", "source_attr", "paid_delta"), ("field:p50_paid", "transform", "none"), ("field:p50_paid", "aggregation", "percentile"),
+        ("field:p50_paid", "percentile_of", "50"), ("field:p50_paid", "additivity", "non_additive"), ("field:p50_paid", "sensitivity", "internal"),
+        ("term:avg_paid", "meaning", "avg paid"), ("term:avg_paid", "type", "decimal"), ("term:avg_paid", "unit", "USD"),
+        ("term:avg_paid", "grain", "claim version"), ("term:avg_paid", "period_anchor", "service_from"), ("term:avg_paid", "owner", "c78"),
+        ("field:avg_paid", "label", "Avg paid"), ("field:avg_paid", "role", "measure"), ("field:avg_paid", "entity_kind", "hwclm"),
+        ("field:avg_paid", "source_attr", "paid_delta"), ("field:avg_paid", "transform", "none"), ("field:avg_paid", "aggregation", "avg"),
+        ("field:avg_paid", "additivity", "non_additive"), ("field:avg_paid", "sensitivity", "internal"),
+        ("term:min_paid", "meaning", "min paid"), ("term:min_paid", "type", "decimal"), ("term:min_paid", "unit", "USD"),
+        ("term:min_paid", "grain", "claim version"), ("term:min_paid", "period_anchor", "service_from"), ("term:min_paid", "owner", "c78"),
+        ("field:min_paid", "label", "Min paid"), ("field:min_paid", "role", "measure"), ("field:min_paid", "entity_kind", "hwclm"),
+        ("field:min_paid", "source_attr", "paid_delta"), ("field:min_paid", "transform", "none"), ("field:min_paid", "aggregation", "min"),
+        ("field:min_paid", "additivity", "non_additive"), ("field:min_paid", "sensitivity", "internal"),
+        ("term:max_paid", "meaning", "max paid"), ("term:max_paid", "type", "decimal"), ("term:max_paid", "unit", "USD"),
+        ("term:max_paid", "grain", "claim version"), ("term:max_paid", "period_anchor", "service_from"), ("term:max_paid", "owner", "c78"),
+        ("field:max_paid", "label", "Max paid"), ("field:max_paid", "role", "measure"), ("field:max_paid", "entity_kind", "hwclm"),
+        ("field:max_paid", "source_attr", "paid_delta"), ("field:max_paid", "transform", "none"), ("field:max_paid", "aggregation", "max"),
+        ("field:max_paid", "additivity", "non_additive"), ("field:max_paid", "sensitivity", "internal"),
+    ], at)
+    # Exercise the JSON integer boundary without changing the process-wide limit.
+    limit = getattr(sys, "get_int_max_str_digits", lambda: 0)()
+    if 0 < limit <= 10000:
+        edge = "1" + "0" * (limit - 1)
+        f2f_extrema_cases.extend([
+            ("at-json-limit", "2068", ("10", "10", edge), "max_paid", int(edge), int),
+            ("neg-at-json-limit", "2071", ("10", "10", "-" + edge + ".0"), "min_paid", -int(edge), int),
+        ])
+        f2f_range_refusals.extend([
+            ("above-json-limit", "2069", ("10", "10", edge + "0"), "max_paid"),
+            ("negative-above-json-limit", "2070", ("10", "10", "-" + edge + "0.0"), "min_paid"),
+        ])
+    f2f_rows, seen_yrs = [], set()
+    for _lbl, yr, vals, *_rest in list(f2f_avg_cases) + list(f2f_extrema_cases) + list(f2f_range_refusals):
+        if yr in seen_yrs:
+            continue
+        seen_yrs.add(yr)
+        for j, v in enumerate(vals):
+            cid = "F2F_%s_%d" % (yr, j)
+            ent = "hwclm:%s#1" % cid
+            f2f_rows.extend([
+                (ent, "hw_claim_id", cid), (ent, "claim_form", "PROF"),
+                (ent, "service_from", "%s-01-0%d" % (yr, j + 1)), (ent, "paid_delta", v),
+            ])
+    sl.admit_rows(conn, "f2f-data", f2f_rows, "2099-01-02T00:00:00Z", origin="observed")
+    for prec in (28, 6):
+        with localcontext() as ctx:
+            ctx.prec = prec
+            for label, yr, _vals, want in f2f_avg_cases:
+                r_solo = sl.plan(conn, {"measures": ["avg_paid"], "dimensions": ["claim_form"],
+                                        "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
+                for order in (["avg_paid", "p50_paid"], ["p50_paid", "avg_paid"]):
+                    r_pair = sl.plan(conn, {"measures": order, "dimensions": ["claim_form"],
+                                            "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
+                    v_solo, v_pair = r_solo["rows"][0]["avg_paid"], r_pair["rows"][0]["avg_paid"]
+                    check("C78 F2f (%s, prec=%d): %s avg_paid matches standalone (%r) and is JSON-safe" % (label, prec, order, want),
+                          r_solo["status"] == "answered" and r_pair["status"] == "answered"
+                          and v_solo == want and v_pair == v_solo and type(v_pair) is type(v_solo) is float
+                          and bool(json.dumps(r_pair["rows"])))
+            for label, yr, _vals, meas, want, want_type in f2f_extrema_cases:
+                r_solo = sl.plan(conn, {"measures": [meas], "dimensions": ["claim_form"],
+                                        "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
+                for order in ([meas, "p50_paid"], ["p50_paid", meas]):
+                    r_pair = sl.plan(conn, {"measures": order, "dimensions": ["claim_form"],
+                                            "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
+                    v_solo, v_pair = r_solo["rows"][0][meas], r_pair["rows"][0][meas]
+                    check("C78 F2f (%s, prec=%d): %s %s matches standalone (%s) and is JSON-safe" % (label, prec, order, meas, want_type.__name__),
+                          r_solo["status"] == "answered" and r_pair["status"] == "answered"
+                          and v_solo == want and v_pair == v_solo
+                          and type(v_solo) is want_type and type(v_pair) is want_type
+                          and bool(json.dumps(r_solo["rows"])) and bool(json.dumps(r_pair["rows"])))
+            for label, yr, _vals, meas in f2f_range_refusals:
+                r_solo = sl.plan(conn, {"measures": [meas], "dimensions": ["claim_form"],
+                                        "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
+                for order in ([meas, "p50_paid"], ["p50_paid", meas]):
+                    r_pair = sl.plan(conn, {"measures": order, "dimensions": ["claim_form"],
+                                            "filters": {"service_year": yr}, "force_surface": "surface:tall"}, record=False)
+                    check("C78 F2f (%s, prec=%d): %s %s returns structured range refusal" % (label, prec, order, meas),
+                          r_solo["status"] == "refused: numeric result out of range"
+                          and r_pair["status"] == "refused: numeric result out of range")
+
+    # F2g: tree and flow graph accumulation on mixed exact-Decimal + float money values (both orders, shared edges, prec 6 & 28)
+    want_total = Decimal("90071992547412.93")
+    conn, _ = fresh()
+    sl.admit_rows(conn, "f2g-data", [
+        ("hwclm:G1#1", "hw_claim_id", "G1"), ("hwclm:G1#1", "claim_form", "PROF"), ("hwclm:G1#1", "service_from", "2046-01-01"), ("hwclm:G1#1", "paid_delta", "90071992547409.93"),
+        ("hwclm:G2#1", "hw_claim_id", "G2"), ("hwclm:G2#1", "claim_form", "PROF"), ("hwclm:G2#1", "service_from", "2046-01-02"), ("hwclm:G2#1", "paid_delta", "1"),
+        ("hwclm:G3#1", "hw_claim_id", "G3"), ("hwclm:G3#1", "claim_form", "PROF"), ("hwclm:G3#1", "service_from", "2046-01-03"), ("hwclm:G3#1", "paid_delta", "2"),
+        ("hwclm:G4#1", "hw_claim_id", "G4"), ("hwclm:G4#1", "claim_form", "PROF"), ("hwclm:G4#1", "service_from", "2047-01-01"), ("hwclm:G4#1", "paid_delta", "1"),
+        ("hwclm:G5#1", "hw_claim_id", "G5"), ("hwclm:G5#1", "claim_form", "PROF"), ("hwclm:G5#1", "service_from", "2047-01-02"), ("hwclm:G5#1", "paid_delta", "2"),
+        ("hwclm:G6#1", "hw_claim_id", "G6"), ("hwclm:G6#1", "claim_form", "PROF"), ("hwclm:G6#1", "service_from", "2047-01-03"), ("hwclm:G6#1", "paid_delta", "90071992547409.93"),
+    ], "2099-01-02T00:00:00Z", origin="observed")
+    for prec in (28, 6):
+        with localcontext() as ctx:
+            ctx.prec = prec
+            for yr in ("2046", "2047"):
+                r_tbl = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_month", "service_day"],
+                                       "filters": {"service_year": yr}, "force_surface": "surface:tall", "shape": "table"}, record=False)
+                vals_tbl = sorted((r["paid_amount"] for r in r_tbl["rows"]), key=Decimal)
+                check("C78 F2g (yr=%s, prec=%d): table preserves exact Decimal and floats" % (yr, prec),
+                      r_tbl["status"] == "answered" and vals_tbl == [1.0, 2.0, Decimal("90071992547409.93")]
+                      and isinstance(vals_tbl[2], Decimal))
+                for shape in ("flow", "tree"):
+                    r_g2 = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_month", "service_day"],
+                                          "filters": {"service_year": yr}, "force_surface": "surface:tall", "shape": shape}, record=False)
+                    n_mo2 = next(n for n in r_g2["graph"]["nodes"] if n["id"] == "service_month=%s-01" % yr)
+                    check("C78 F2g (yr=%s, 2-lvl %s, prec=%d): month node equals exact %s" % (yr, shape, prec, want_total),
+                          r_g2["status"] == "answered" and n_mo2["weight"] == want_total and isinstance(n_mo2["weight"], Decimal))
+                    r_g3 = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_quarter", "service_month", "service_day"],
+                                          "filters": {"service_year": yr}, "force_surface": "surface:tall", "shape": shape}, record=False)
+                    n_mo3 = next(n for n in r_g3["graph"]["nodes"] if n["id"] == "service_month=%s-01" % yr)
+                    e_qm = next(e for e in r_g3["graph"]["edges"]
+                                if e["source"] == "service_quarter=%s-Q1" % yr and e["target"] == "service_month=%s-01" % yr)
+                    check("C78 F2g (yr=%s, 3-lvl %s, prec=%d): node and shared edge weights equal exact %s" % (yr, shape, prec, want_total),
+                          r_g3["status"] == "answered" and n_mo3["weight"] == want_total and isinstance(n_mo3["weight"], Decimal)
+                          and e_qm["weight"] == want_total and isinstance(e_qm["weight"], Decimal))
+    # Direct _graph check: mixed Decimal+float on nodes and shared edges
+    g_direct = sl._graph([{"q": "Q1", "m": "01", "d": "01", "v": Decimal("90071992547409.93")},
+                          {"q": "Q1", "m": "01", "d": "02", "v": 1.0},
+                          {"q": "Q1", "m": "01", "d": "03", "v": 2.0}], ["q", "m", "d"], "v", "tree")
+    check("C78 F2g: direct _graph handles mixed Decimal+float on nodes and shared edges",
+          next(n for n in g_direct["nodes"] if n["id"] == "m=01")["weight"] == want_total
+          and next(e for e in g_direct["edges"] if e["source"] == "q=Q1" and e["target"] == "m=01")["weight"] == want_total)
+    # All-float cancellation planner regression: (8e13, 0.01, -8e13) across all 6 orders in tree and flow
+    from itertools import permutations
+    cancel_orders = list(permutations(("80000000000000", "0.01", "-80000000000000")))
+    cancel_rows = []
+    for idx, vals in enumerate(cancel_orders):
+        yr = str(2048 + idx)
+        for j, v in enumerate(vals):
+            cid = "CANC_%s_%d" % (yr, j)
+            ent = "hwclm:%s#1" % cid
+            cancel_rows.extend([
+                (ent, "hw_claim_id", cid), (ent, "claim_form", "PROF"),
+                (ent, "service_from", "%s-01-0%d" % (yr, j + 1)), (ent, "paid_delta", v),
+            ])
+    sl.admit_rows(conn, "f2g-cancel", cancel_rows, "2099-01-03T00:00:00Z", origin="observed")
+    for idx in range(len(cancel_orders)):
+        yr = str(2048 + idx)
+        for shape in ("tree", "flow"):
+            r_c = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_quarter", "service_month", "service_day"],
+                                 "filters": {"service_year": yr}, "force_surface": "surface:tall", "shape": shape}, record=False)
+            n_q = next(n for n in r_c["graph"]["nodes"] if n["id"] == "service_quarter=%s-Q1" % yr)
+            n_m = next(n for n in r_c["graph"]["nodes"] if n["id"] == "service_month=%s-01" % yr)
+            e_qm = next(e for e in r_c["graph"]["edges"]
+                        if e["source"] == "service_quarter=%s-Q1" % yr and e["target"] == "service_month=%s-01" % yr)
+            check("C78 F2g (cancel order %d, %s): all-float money graph keeps exact 0.01 on nodes and edge" % (idx, shape),
+                  r_c["status"] == "answered" and n_q["weight"] == 0.01 and n_m["weight"] == 0.01 and e_qm["weight"] == 0.01)
+
+    # F2h: caller Decimal context isolation across every Decimal division / quantize path
+    import decimal
+    hostile_contexts = [
+        ("hostile-prec2-down-traps", decimal.Context(
+            prec=2, rounding=decimal.ROUND_DOWN, Emax=4, Emin=-4, clamp=1,
+            traps=[decimal.InvalidOperation, decimal.DivisionByZero, decimal.Overflow,
+                   decimal.Inexact, decimal.Rounded, decimal.Subnormal, decimal.Underflow, decimal.Clamped])),
+        ("prec6-ceiling", decimal.Context(prec=6, rounding=decimal.ROUND_CEILING)),
+        ("prec6-floor", decimal.Context(prec=6, rounding=decimal.ROUND_FLOOR)),
+    ]
+    # Direct _money and _decimal_ratio_money checks
+    base_big_money = sl._money(Decimal("90071992547412.93"))
+    check("C78 F2h: _money quantizes large exact sums to 2 decimal places (no scientific notation)",
+          base_big_money == Decimal("90071992547412.93") and str(base_big_money) == "90071992547412.93")
+    check("C78 F2h: _decimal_ratio_money handles large Decimal numerator and ROUND_HALF_EVEN half-cent ties",
+          sl._decimal_ratio_money(Decimal("90071992547412.93"), 3) == 30023997515804.31
+          and sl._decimal_ratio_money(Decimal("90071992547412.93"), 1) == Decimal("90071992547412.93")
+          and sl._decimal_ratio_money(1, 200) == 0.0 and sl._decimal_ratio_money(3, 200) == 0.02 and sl._decimal_ratio_money(5, 200) == 0.02)
+    # Build fixtures for semi-additive avg, nested, stitched ratio, and paired percentile+avg/sum/max under hostile contexts
+    conn_h, _ = fresh()
+    sl.admit_rows(conn_h, "f2h-defs", [
+        ("term:p50_paid", "meaning", "median paid"), ("term:p50_paid", "type", "decimal"), ("term:p50_paid", "unit", "USD"),
+        ("term:p50_paid", "grain", "claim version"), ("term:p50_paid", "period_anchor", "service_from"), ("term:p50_paid", "owner", "c78"),
+        ("field:p50_paid", "label", "Median paid"), ("field:p50_paid", "role", "measure"), ("field:p50_paid", "entity_kind", "hwclm"),
+        ("field:p50_paid", "source_attr", "paid_delta"), ("field:p50_paid", "transform", "none"), ("field:p50_paid", "aggregation", "percentile"),
+        ("field:p50_paid", "percentile_of", "50"), ("field:p50_paid", "additivity", "non_additive"), ("field:p50_paid", "sensitivity", "internal"),
+        ("term:avg_paid", "meaning", "avg paid"), ("term:avg_paid", "type", "decimal"), ("term:avg_paid", "unit", "USD"),
+        ("term:avg_paid", "grain", "claim version"), ("term:avg_paid", "period_anchor", "service_from"), ("term:avg_paid", "owner", "c78"),
+        ("field:avg_paid", "label", "Avg paid"), ("field:avg_paid", "role", "measure"), ("field:avg_paid", "entity_kind", "hwclm"),
+        ("field:avg_paid", "source_attr", "paid_delta"), ("field:avg_paid", "transform", "none"), ("field:avg_paid", "aggregation", "avg"),
+        ("field:avg_paid", "additivity", "non_additive"), ("field:avg_paid", "sensitivity", "internal"),
+        ("term:max_paid", "meaning", "max paid"), ("term:max_paid", "type", "decimal"), ("term:max_paid", "unit", "USD"),
+        ("term:max_paid", "grain", "claim version"), ("term:max_paid", "period_anchor", "service_from"), ("term:max_paid", "owner", "c78"),
+        ("field:max_paid", "label", "Max paid"), ("field:max_paid", "role", "measure"), ("field:max_paid", "entity_kind", "hwclm"),
+        ("field:max_paid", "source_attr", "paid_delta"), ("field:max_paid", "transform", "none"), ("field:max_paid", "aggregation", "max"),
+        ("field:max_paid", "additivity", "non_additive"), ("field:max_paid", "sensitivity", "internal"),
+        ("term:snap_date", "meaning", "day"), ("term:snap_date", "type", "date"), ("term:snap_date", "owner", "c78"),
+        ("term:snap_balance", "meaning", "bal"), ("term:snap_balance", "type", "decimal"), ("term:snap_balance", "unit", "USD"), ("term:snap_balance", "owner", "c78"),
+        ("term:snap_month", "meaning", "mo"), ("term:snap_month", "type", "text"), ("term:snap_month", "owner", "c78"),
+        ("term:bal_avg", "meaning", "avg bal"), ("term:bal_avg", "type", "decimal"), ("term:bal_avg", "unit", "USD"),
+        ("term:bal_avg", "grain", "plan-day"), ("term:bal_avg", "period_anchor", "snap_date"), ("term:bal_avg", "owner", "c78"),
+        ("field:snap_month", "label", "SM"), ("field:snap_month", "role", "dimension"), ("field:snap_month", "entity_kind", "bal"),
+        ("field:snap_month", "source_attr", "snap_date"), ("field:snap_month", "transform", "month"), ("field:snap_month", "sensitivity", "internal"),
+        ("field:bal_avg", "label", "BA"), ("field:bal_avg", "role", "measure"), ("field:bal_avg", "entity_kind", "bal"),
+        ("field:bal_avg", "source_attr", "snap_balance"), ("field:bal_avg", "transform", "none"), ("field:bal_avg", "aggregation", "sum"),
+        ("field:bal_avg", "additivity", "semi_additive"), ("field:bal_avg", "period_rule", "avg"), ("field:bal_avg", "sensitivity", "internal"),
+    ], at)
+    sl.admit_rows(conn_h, "f2h-data", [
+        ("hwclm:H1#1", "hw_claim_id", "H1"), ("hwclm:H1#1", "claim_form", "PROF"), ("hwclm:H1#1", "service_from", "2070-01-01"), ("hwclm:H1#1", "paid_delta", "10"),
+        ("hwclm:H2#1", "hw_claim_id", "H2"), ("hwclm:H2#1", "claim_form", "PROF"), ("hwclm:H2#1", "service_from", "2070-01-02"), ("hwclm:H2#1", "paid_delta", "10"),
+        ("hwclm:H3#1", "hw_claim_id", "H3"), ("hwclm:H3#1", "claim_form", "PROF"), ("hwclm:H3#1", "service_from", "2070-01-03"), ("hwclm:H3#1", "paid_delta", "100.01"),
+        ("bal:H1", "snap_date", "2070-01-01"), ("bal:H1", "snap_balance", "10"),
+        ("bal:H2", "snap_date", "2070-01-02"), ("bal:H2", "snap_balance", "10"),
+        ("bal:H3", "snap_date", "2070-01-03"), ("bal:H3", "snap_balance", "100.01"),
+    ], "2099-01-02T00:00:00Z", origin="observed")
+    h_queries = [
+        ("paired-m5-m4", {"measures": ["p50_paid", "paid_amount", "avg_paid", "max_paid"], "dimensions": ["claim_form"],
+                          "filters": {"service_year": "2070"}, "force_surface": "surface:tall"}),
+        ("standalone-avg", {"measures": ["avg_paid"], "dimensions": ["claim_form"],
+                            "filters": {"service_year": "2070"}, "force_surface": "surface:tall"}),
+        ("semi-avg", {"measures": ["bal_avg"], "dimensions": ["snap_month"]}),
+        ("nested-avg", {"measures": ["paid_amount"], "dimensions": ["claim_form"], "filters": {"service_year": "2024"},
+                        "nested": {"grain": ["bill_kind"], "aggregation": "avg"}}),
+        ("stitched-pmpm", {"measures": ["pmpm"], "dimensions": ["month", "plan_code"]}),
+        ("tree-money", {"measures": ["paid_amount"], "dimensions": ["service_quarter", "service_month", "service_day"],
+                        "filters": {"service_year": "2070"}, "force_surface": "surface:tall", "shape": "tree"}),
+    ]
+    baseline_h = {name: sl.plan(conn_h, q, record=False) for name, q in h_queries}
+    for ctx_name, hctx in hostile_contexts:
+        with localcontext(hctx) as active:
+            orig_prec, orig_round, orig_emax = active.prec, active.rounding, active.Emax
+            check("C78 F2h (%s): _money and _decimal_ratio_money ignore caller context" % ctx_name,
+                  sl._money(Decimal("90071992547412.93")) == base_big_money
+                  and sl._decimal_ratio_money(Decimal("90071992547412.93"), 3) == 30023997515804.31
+                  and sl._decimal_ratio_money(1, 200) == 0.0 and sl._decimal_ratio_money(3, 200) == 0.02)
+            for q_name, q in h_queries:
+                got = sl.plan(conn_h, q, record=False)
+                ref = baseline_h[q_name]
+                check("C78 F2h (%s, %s): matches default Decimal context exactly" % (ctx_name, q_name),
+                      got["status"] == ref["status"] == "answered"
+                      and got["rows"] == ref["rows"]
+                      and got.get("graph") == ref.get("graph"))
+            cur_ctx = decimal.getcontext()
+            check("C78 F2h (%s): caller Decimal context restored unchanged" % ctx_name,
+                  cur_ctx.prec == orig_prec and cur_ctx.rounding == orig_round and cur_ctx.Emax == orig_emax)
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

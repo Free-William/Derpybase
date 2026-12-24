@@ -29,7 +29,9 @@ chains, and a second route is refused; operator filters on S0; generated tables 
 no small-count suppression; integrity level 'exact' only; SQLite only.
 """
 import json
+import math
 import re
+import sys
 
 from decimal import Decimal, ROUND_HALF_EVEN, localcontext
 
@@ -803,11 +805,35 @@ def _source_type(conn, attr):
     return r[0]["type"] if r and r[0]["approval"] == "approved" else None
 
 
+class _NumericRangeError(ValueError):
+    """Raised when a valid numeric aggregate result cannot be represented as a finite float."""
+
+
+def _decimal_ctx(prec=28, max_exp=999999):
+    """Fixed local Decimal context (explicit precision, ROUND_HALF_EVEN, standard traps), immune to caller context."""
+    from decimal import Context, DivisionByZero, InvalidOperation, MAX_EMAX, MIN_EMIN, Overflow
+    emax = min(MAX_EMAX, max(999999, int(max_exp)))
+    emin = max(MIN_EMIN, -emax)
+    return localcontext(Context(prec=max(28, int(prec)), rounding=ROUND_HALF_EVEN, Emax=emax, Emin=emin,
+                                clamp=0, traps=[InvalidOperation, DivisionByZero, Overflow]))
+
+
+def _parse_decimal(val):
+    """Parse one finite numeric observation as exact Decimal, immune to ambient Decimal precision."""
+    from decimal import InvalidOperation
+    d = val if isinstance(val, Decimal) else Decimal(str(val))
+    if not d.is_finite():
+        raise InvalidOperation("non-finite numeric value %r" % (val,))
+    return d
+
+
 def _decimal_add(a, b):
-    # Allow every significant place plus a carry even under a small caller context.
-    a, b = Decimal(str(a)), Decimal(str(b))
-    with localcontext() as ctx:
-        ctx.prec = max(a.adjusted(), b.adjusted()) - min(a.as_tuple().exponent, b.as_tuple().exponent) + 2
+    # Allow every significant place plus a carry even under a small or hostile caller context.
+    a, b = _parse_decimal(a), _parse_decimal(b)
+    max_adj = max(a.adjusted(), b.adjusted())
+    min_exp = min(a.as_tuple().exponent, b.as_tuple().exponent)
+    with _decimal_ctx(prec=max(28, max_adj - min_exp + 4),
+                      max_exp=max(abs(a.adjusted()), abs(b.adjusted()), abs(min_exp)) + 10):
         return a + b
 
 
@@ -818,7 +844,7 @@ class _DecimalSum:
 
     def step(self, value):
         if value is not None:
-            self.total = _decimal_add(self.total or 0, value)
+            self.total = _parse_decimal(value) if self.total is None else _decimal_add(self.total, value)
 
     def finalize(self):
         return str(self.total) if self.total is not None else None
@@ -832,27 +858,170 @@ def _decimal_sum(values):
 
 
 def _money(value):
-    # Convert only the finished answer to the existing numeric wire format.
-    with localcontext() as ctx:
-        ctx.prec = max(28, value.adjusted() + 4)
-        rounded = value.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
-    number = float(rounded)
-    return number if Decimal(str(number)) == rounded else rounded
+    # Convert only the finished answer to the existing numeric wire format, immune to caller Decimal context.
+    d = _parse_decimal(value)
+    with _decimal_ctx(prec=max(28, len(d.as_tuple().digits) + 4, abs(d.adjusted()) + 4),
+                      max_exp=max(abs(d.adjusted()), abs(d.as_tuple().exponent)) + 10):
+        rounded = d.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
+    try:
+        number = float(rounded)
+    except OverflowError:
+        return rounded
+    return number if math.isfinite(number) and Decimal(str(number)) == rounded else rounded
+
+
+def _decimal_ratio_money(num_val, den_val):
+    """Divide two numeric values inside a fixed local Decimal context and round once via _money."""
+    n_dec, d_dec = _parse_decimal(num_val), _parse_decimal(den_val)
+    max_digits = max(len(n_dec.as_tuple().digits), len(d_dec.as_tuple().digits))
+    diff_adj = abs(n_dec.adjusted() - d_dec.adjusted())
+    max_exp = max(abs(n_dec.adjusted()), abs(d_dec.adjusted()),
+                  abs(n_dec.as_tuple().exponent), abs(d_dec.as_tuple().exponent), diff_adj) + 20
+    prec = max(40, max_digits + 20, diff_adj + 20)
+    with _decimal_ctx(prec=prec, max_exp=max_exp):
+        return _money(n_dec / d_dec)
+
+
+def _exact_number(val):
+    """Convert a finite Decimal to one JSON-ready numeric type: exact int for integral values (including > 2^53), float otherwise."""
+    d = _parse_decimal(val)
+    limit = getattr(sys, "get_int_max_str_digits", lambda: 0)()
+    if limit and d and d.adjusted() >= limit:
+        raise _NumericRangeError("numeric result exceeds JSON integer digit limit (%d)" % limit)
+    if d.as_tuple().exponent >= 0:
+        return int(d)
+    with _decimal_ctx(prec=max(28, len(d.as_tuple().digits) + 4, abs(d.adjusted()) + 4),
+                      max_exp=max(abs(d.adjusted()), abs(d.as_tuple().exponent)) + 10):
+        is_int = (d == d.to_integral_value(rounding=ROUND_HALF_EVEN))
+    if is_int:
+        return int(d)
+    try:
+        num = float(d)
+    except OverflowError as exc:
+        raise _NumericRangeError("numeric result out of float range (%r)" % (d,)) from exc
+    if not math.isfinite(num):
+        raise _NumericRangeError("numeric result out of float range (%r)" % (d,))
+    return num
+
+
+def _exact_avg_from_total(total, count):
+    """Convert an exact Decimal sum and positive count to a JSON-ready float with no intermediate rounding or float drift."""
+    from fractions import Fraction
+    if not count:
+        return None
+    if total == 0:
+        return 0.0
+    exp = total.as_tuple().exponent
+    try:
+        if abs(total.adjusted()) <= 400 and abs(exp) <= 400:
+            num = float(Fraction(total) / count)
+        else:
+            with _decimal_ctx(prec=max(60, len(total.as_tuple().digits) + 20),
+                              max_exp=max(abs(total.adjusted()), abs(exp)) + 20):
+                num = float(total / Decimal(count))
+    except OverflowError as exc:
+        raise _NumericRangeError("avg result out of float range (%r / %d)" % (total, count)) from exc
+    if not math.isfinite(num):
+        raise _NumericRangeError("avg result out of float range (%r / %d)" % (total, count))
+    return num
+
+
+class _ExactMin:
+    """SQLite aggregate sharing exact Decimal ordering and _exact_number output with _agg_co_measure."""
+    def __init__(self):
+        self.best = None
+
+    def step(self, value):
+        if value is not None:
+            d = _parse_decimal(value)
+            if self.best is None or d < self.best:
+                self.best = d
+
+    def finalize(self):
+        return str(self.best) if self.best is not None else None
+
+
+class _ExactMax:
+    """SQLite aggregate sharing exact Decimal ordering and _exact_number output with _agg_co_measure."""
+    def __init__(self):
+        self.best = None
+
+    def step(self, value):
+        if value is not None:
+            d = _parse_decimal(value)
+            if self.best is None or d > self.best:
+                self.best = d
+
+    def finalize(self):
+        return str(self.best) if self.best is not None else None
+
+
+class _ExactAvg:
+    """SQLite aggregate passing exact Decimal total and count to the planner for shared range/float conversion."""
+    def __init__(self):
+        self.total = None
+        self.count = 0
+
+    def step(self, value):
+        if value is not None:
+            d = _parse_decimal(value)
+            self.total = d if self.total is None else _decimal_add(self.total, d)
+            self.count += 1
+
+    def finalize(self):
+        return "%s/%d" % (self.total, self.count) if self.count else None
+
+
+def _agg_co_measure(agg, vals):
+    """Explicit aggregation dispatch for non-primary co-measures (never fall through to count_distinct)."""
+    if agg == "count_distinct":
+        return len(set(vals))
+    if not vals:
+        return None
+    if agg == "sum":
+        return _decimal_sum(vals)
+    nums = [_parse_decimal(v) for v in vals]
+    if agg == "min":
+        return _exact_number(min(nums))
+    if agg == "max":
+        return _exact_number(max(nums))
+    if agg == "avg":
+        return _exact_avg_from_total(_decimal_sum(nums), len(nums))
+    raise ValueError("unsupported co-measure aggregation %r" % (agg,))
 
 
 def _percentile_val(values, pct):
     """Continuous linear-interpolated percentile (R-7 / PERCENTILE_CONT) in exact Decimal arithmetic."""
-    from decimal import Decimal
-    nums = sorted(Decimal(str(v)) for v in values if v is not None)
+    nums = sorted(_parse_decimal(v) for v in values if v is not None)
     if not nums:
         return None
     if len(nums) == 1:
-        return float(round(nums[0], 4))
-    pos = (Decimal(str(pct)) / Decimal(100)) * Decimal(len(nums) - 1)
-    lo = int(pos)
-    hi = min(lo + 1, len(nums) - 1)
-    frac = pos - lo
-    return float(round(nums[lo] + frac * (nums[hi] - nums[lo]), 4))
+        val = nums[0]
+    else:
+        p_dec = _parse_decimal(pct)
+        max_adj = max(max(x.adjusted() for x in nums), p_dec.adjusted())
+        min_exp = min(min(x.as_tuple().exponent for x in nums), p_dec.as_tuple().exponent)
+        max_digits = max(max(len(x.as_tuple().digits) for x in nums), len(p_dec.as_tuple().digits))
+        prec = max(40, max_digits + 16, max_adj - min_exp + 16, len(str(len(nums))) + 16)
+        max_exp = max(abs(max_adj), abs(min_exp)) + 20
+        with _decimal_ctx(prec=prec, max_exp=max_exp):
+            pos = (p_dec / Decimal(100)) * Decimal(len(nums) - 1)
+            lo = int(pos)
+            hi = min(lo + 1, len(nums) - 1)
+            frac = pos - lo
+            val = nums[lo] + frac * (nums[hi] - nums[lo])
+    if val.adjusted() > 309:
+        raise _NumericRangeError("percentile result out of float range (%r)" % (val,))
+    with _decimal_ctx(prec=max(40, len(val.as_tuple().digits) + 8, abs(val.adjusted()) + 8),
+                      max_exp=max(abs(val.adjusted()), abs(val.as_tuple().exponent)) + 10):
+        rounded = val.quantize(Decimal("0.0001"), rounding=ROUND_HALF_EVEN)
+    try:
+        num = float(rounded)
+    except OverflowError as exc:
+        raise _NumericRangeError("percentile result out of float range (%r)" % (val,)) from exc
+    if not math.isfinite(num):
+        raise _NumericRangeError("percentile result out of float range (%r)" % (val,))
+    return num
 
 
 def _compute_percentiles(raw_rows, dims, meas, fields):
@@ -871,10 +1040,8 @@ def _compute_percentiles(raw_rows, dims, meas, fields):
             vals = [r[m] for r in grp if r[m] is not None]
             if agg == "percentile":
                 row[m] = _percentile_val(vals, fields[m]["percentile_of"])
-            elif agg == "sum":
-                row[m] = _decimal_sum(vals) if vals else None
             else:
-                row[m] = len(set(vals))
+                row[m] = _agg_co_measure(agg, vals)
         out.append(row)
     return out
 
@@ -966,7 +1133,7 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
             agg = f["aggregation"]
             if f["additivity"] != "semi_additive":
                 vals = [r[m] for r in grp if r[m] is not None]
-                row[m] = (_decimal_sum(vals) if vals else None) if agg == "sum" else len(set(vals))
+                row[m] = _agg_co_measure(agg, vals)
                 continue
             by_day = {}
             for r in grp:
@@ -995,9 +1162,27 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
                 if not daily:
                     row[m] = 0 if agg == "count_distinct" else None
                 elif agg == "sum":
-                    row[m] = _decimal_sum(daily) / len(daily)
+                    total = _decimal_sum(daily)
+                    with _decimal_ctx(prec=max(40, len(total.as_tuple().digits) + 20, abs(total.adjusted()) + 20),
+                                      max_exp=max(abs(total.adjusted()), abs(total.as_tuple().exponent)) + 20):
+                        row[m] = total / Decimal(len(daily))
                 else:
-                    row[m] = round(float(sum(Decimal(x) for x in daily) / Decimal(len(daily))), 4)
+                    total = _decimal_sum(daily)
+                    with _decimal_ctx(prec=max(40, len(total.as_tuple().digits) + 20, abs(total.adjusted()) + 20),
+                                      max_exp=max(abs(total.adjusted()), abs(total.as_tuple().exponent)) + 20):
+                        q = total / Decimal(len(daily))
+                    if q.adjusted() > 309:
+                        raise _NumericRangeError("semi-additive avg result out of float range")
+                    with _decimal_ctx(prec=max(40, len(q.as_tuple().digits) + 8, abs(q.adjusted()) + 8),
+                                      max_exp=max(abs(q.adjusted()), abs(q.as_tuple().exponent)) + 10):
+                        rounded = q.quantize(Decimal("0.0001"), rounding=ROUND_HALF_EVEN)
+                    try:
+                        num = float(rounded)
+                    except OverflowError as exc:
+                        raise _NumericRangeError("semi-additive avg result out of float range") from exc
+                    if not math.isfinite(num):
+                        raise _NumericRangeError("semi-additive avg result out of float range")
+                    row[m] = num
         out.append(row)
     return out
 
@@ -1038,20 +1223,22 @@ def _nested(conn, req, record):
     for row in inner["rows"]:
         values = groups.setdefault(tuple(row[d] for d in dims), [])
         if row[measure] is not None:
-            values.append(Decimal(str(row[measure])))
+            values.append(_parse_decimal(row[measure]))
     if not dims:
         groups.setdefault((), [])
     out["rows"] = []
-    for key, values in groups.items():
-        row = dict(zip(dims, key))
-        row[measure] = float(_decimal_sum(values) / len(values)) if values else None
-        out["rows"].append(row)
+    try:
+        for key, values in groups.items():
+            row = dict(zip(dims, key))
+            row[measure] = _exact_avg_from_total(_decimal_sum(values), len(values)) if values else None
+            out["rows"].append(row)
+    except _NumericRangeError as exc:
+        return finish("refused: numeric result out of range", "numeric result out of float range: %s" % exc)
     return finish("answered", detail)
 
 
 def _compute_locality(raw_rows, dims, meas, fields):
     """Aggregate measures over distinct locality entities per output group, preventing fan-out across one-to-many joins."""
-    from decimal import Decimal
     groups = {}
     for row in raw_rows:
         groups.setdefault(tuple(row[d] for d in dims), []).append(row)
@@ -1073,14 +1260,7 @@ def _compute_locality(raw_rows, dims, meas, fields):
                     raise ValueError("multiple %s values for %s in one group" % (m, lk))
                 by_loc[lk] = val
             vals = [v for v in by_loc.values() if v is not None]
-            if not vals:
-                row[m] = 0 if agg == "count_distinct" else None
-            elif agg == "avg":
-                row[m] = float(round(_decimal_sum(vals) / len(vals), 4))
-            elif agg == "sum":
-                row[m] = _decimal_sum(vals)
-            else:
-                row[m] = len(set(vals))
+            row[m] = _agg_co_measure(agg, vals)
         out.append(row)
     return out
 
@@ -1591,6 +1771,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         step("Q8 compile and run", "refused", str(exc), "sem_fields", "unambiguous intermediate date anchor")
         return stop("refused: ambiguous date anchor")
     conn.create_aggregate("decimal_sum", 1, _DecimalSum)
+    conn.create_aggregate("sem_min", 1, _ExactMin)
+    conn.create_aggregate("sem_max", 1, _ExactMax)
+    conn.create_aggregate("sem_avg", 1, _ExactAvg)
     cur = conn.execute(sql, args)
     names_out = [d[0] for d in cur.description]
     raw_rows = [dict(zip(names_out, r)) for r in cur.fetchall()]
@@ -1601,6 +1784,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         from decimal import InvalidOperation
         try:
             rows = _compute_percentiles(raw_rows, req["dimensions"], req["measures"], fields)
+        except _NumericRangeError as exc:
+            step("Q8 percentile", "refused", "numeric result out of float range: %s" % exc, s["sql_object"], "finite numeric range")
+            return stop("refused: numeric result out of range")
         except (ValueError, InvalidOperation) as exc:
             step("Q8 percentile", "refused", "non-numeric source value in percentile: %s" % exc, s["sql_object"], "numeric values")
             return stop("refused: non-numeric value")
@@ -1613,6 +1799,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         except _BadAnchorDate as exc:
             step("Q8 semi-additive", "refused", str(exc), s["sql_object"], "recorded period_anchor dates")
             return stop("refused: invalid period_anchor date")
+        except _NumericRangeError as exc:
+            step("Q8 semi-additive", "refused", "numeric result out of float range: %s" % exc, s["sql_object"], "finite numeric range")
+            return stop("refused: numeric result out of range")
         except (ValueError, ArithmeticError) as exc:
             step("Q8 semi-additive", "refused", "non-numeric source value in semi-additive sum: %s" % exc, s["sql_object"], "numeric values")
             return stop("refused: non-numeric value")
@@ -1622,6 +1811,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         from decimal import InvalidOperation
         try:
             rows = _compute_locality(raw_rows, req["dimensions"], req["measures"], fields)
+        except _NumericRangeError as exc:
+            step("Q8 locality", "refused", "numeric result out of float range: %s" % exc, s["sql_object"], "finite numeric range")
+            return stop("refused: numeric result out of range")
         except InvalidOperation as exc:
             step("Q8 locality", "refused", "non-numeric source value in locality: %s" % exc, s["sql_object"], "numeric values")
             return stop("refused: non-numeric value")
@@ -1632,10 +1824,22 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
              s["sql_object"], "aggregate locality")
     else:
         rows = raw_rows
-        for row in rows:
-            for m in req["measures"]:
-                if fields[m]["aggregation"] == "sum" and row[m] is not None:
-                    row[m] = Decimal(row[m])
+        try:
+            for row in rows:
+                for m in req["measures"]:
+                    if row[m] is None:
+                        continue
+                    agg = fields[m]["aggregation"]
+                    if agg == "sum":
+                        row[m] = _parse_decimal(row[m])
+                    elif agg in ("min", "max"):
+                        row[m] = _exact_number(row[m])
+                    elif agg == "avg":
+                        total_s, count_s = row[m].split("/", 1)
+                        row[m] = _exact_avg_from_total(_parse_decimal(total_s), int(count_s))
+        except _NumericRangeError as exc:
+            step("Q8 compile and run", "refused", "numeric result out of float range: %s" % exc, s["sql_object"], "finite numeric range")
+            return stop("refused: numeric result out of range")
     if "window" in req:
         try:
             rows = _monthly_window(rows, req["window"], req["measures"])
@@ -2038,8 +2242,8 @@ def _compile(conn, s, req, fields, joins, known_at):
     for m in meas:
         agg = fields[m]["aggregation"]
         if agg in FACT_STATS:
-            # SQLite AVG divides the total by the number of non-NULL inputs.
-            outer.append('%s(CAST("_m_%s" AS NUMERIC)) AS "%s"' % (agg.upper(), m, m))
+            # Share exact Decimal min/max/avg policy with Python co-measure paths.
+            outer.append('sem_%s("_m_%s") AS "%s"' % (agg, m, m))
             continue
         outer.append('decimal_sum("_m_%s") AS "%s"' % (m, m) if agg == "sum"
                      else 'COUNT(DISTINCT "_m_%s") AS "%s"' % (m, m))
@@ -3147,7 +3351,7 @@ def stitch(conn, req, record=True):
         row = dict(zip(req["dimensions"], key))
         row[num] = _money(n_) if isinstance(n_, Decimal) else n_
         row[den] = _money(d_) if isinstance(d_, Decimal) else d_
-        row[ratio["field"]] = _money(Decimal(str(n_)) / Decimal(str(d_))) if n_ is not None and d_ else None
+        row[ratio["field"]] = _decimal_ratio_money(n_, d_) if n_ is not None and d_ else None
         rows.append(row)
     step("S3 stitch", "pass", "%d rows; the ratio is blank, not zero, in %d with no %s rows as of the cutoff (they may not have arrived)"
          " and %d with no %s" % (len(rows), zeroed, num, unmatched - zeroed, den),

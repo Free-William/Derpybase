@@ -16,3 +16,374 @@ odalys,stress_max,9,rules,no
 odalys,trauma_max,4,rules,no
 odalys,removes,"Wet paperwork on Desk 7",premise,no
 odalys,introduces,"Everyone wants their desk moved into the patch, and the Archive below gets the rain",premise,no
+codex-orchard-hearth,signature,Wait for the Answering Call,free,no
+codex-orchard-hearth,ancestry,Dwarf,free,no
+codex-orchard-hearth,community,Wanderborne,free,no
+codex-orchard-hearth,level,1,class,no
+codex-orchard-hearth,evasion,10,class,no
+codex-orchard-hearth,hp,5,class,no
+codex-orchard-hearth,stress,6,class,no
+codex-orchard-hearth,armor,Leather,free,no
+codex-orchard-hearth,weapon,Scepter,free,no
+codex-orchard-hearth,hope,2,class,no
+codex-orchard-hearth,proficiency,1,class,no
+codex-orchard-hearth,armor_score,3,free,no
+codex-orchard-hearth,thresholds,7/14,free,no
+codex-orchard-hearth,consumable,Minor Stamina Potion,free,no
+codex-orchard-hearth,trait:agility,0,free,no
+codex-orchard-hearth,trait:strength,0,free,no
+codex-orchard-hearth,trait:finesse,1,free,no
+codex-orchard-hearth,trait:instinct,1,free,no
+codex-orchard-hearth,trait:presence,2,free,no
+codex-orchard-hearth,trait:knowledge,-1,free,no
+codex-orchard-hearth,card:Inspirational Words,1,class,no
+codex-orchard-hearth,card:Book of Illiat,1,class,no
+codex-orchard-hearth,experience:Wait for the Answering Call,2,background,no
+codex-orchard-hearth,experience:Empty-Bench Host,2,background,no
+codex-orchard-mend,signature,Ferry-Sign Restorer,free,no
+codex-orchard-mend,ancestry,Ribbet,free,no
+codex-orchard-mend,community,Underborne,free,no
+codex-orchard-mend,level,1,class,no
+codex-orchard-mend,evasion,10,class,no
+codex-orchard-mend,hp,6,class,no
+codex-orchard-mend,stress,6,class,no
+codex-orchard-mend,armor,Leather,free,no
+codex-orchard-mend,weapon,Quarterstaff,free,no
+codex-orchard-mend,hope,2,class,no
+codex-orchard-mend,proficiency,1,class,no
+codex-orchard-mend,armor_score,3,free,no
+codex-orchard-mend,thresholds,7/14,free,no
+codex-orchard-mend,consumable,Minor Health Potion,free,no
+codex-orchard-mend,trait:agility,0,free,no
+codex-orchard-mend,trait:strength,1,free,no
+codex-orchard-mend,trait:finesse,1,free,no
+codex-orchard-mend,trait:instinct,2,free,no
+codex-orchard-mend,trait:presence,-1,free,no
+codex-orchard-mend,trait:knowledge,0,free,no
+codex-orchard-mend,card:Nature’s Tongue,1,class,no
+codex-orchard-mend,card:Wall Walk,1,class,no
+codex-orchard-mend,experience:Ferry-Sign Restorer,2,background,no
+codex-orchard-mend,experience:Read a Waterline,2,background,no
+codex-orchard-workshop,signature,Catch the Missing Beat,free,no
+codex-orchard-workshop,ancestry,Dwarf,free,no
+codex-orchard-workshop,community,Ridgeborne,free,no
+codex-orchard-workshop,level,1,class,no
+codex-orchard-workshop,evasion,8,class,no
+codex-orchard-workshop,hp,7,class,no
+codex-orchard-workshop,stress,6,class,no
+codex-orchard-workshop,armor,Chainmail,free,no
+codex-orchard-workshop,weapon,Battleaxe,free,no
+codex-orchard-workshop,hope,2,class,no
+codex-orchard-workshop,proficiency,1,class,no
+codex-orchard-workshop,armor_score,4,free,no
+codex-orchard-workshop,thresholds,9/17,free,no
+codex-orchard-workshop,consumable,Minor Health Potion,free,no
+codex-orchard-workshop,trait:agility,0,free,no
+codex-orchard-workshop,trait:strength,2,free,no
+codex-orchard-workshop,trait:finesse,1,free,no
+codex-orchard-workshop,trait:instinct,1,free,no
+codex-orchard-workshop,trait:presence,-1,free,no
+codex-orchard-workshop,trait:knowledge,0,free,no
+codex-orchard-workshop,card:Get Back Up,1,class,no
+codex-orchard-workshop,card:I Am Your Shield,1,class,no
+codex-orchard-workshop,experience:Catch the Missing Beat,2,background,no
+codex-orchard-workshop,experience:Shore a Kiln Arch,2,background,no
+codex-orchard-orchard,signature,Windfall Cartographer,free,no
+codex-orchard-orchard,ancestry,Goblin,free,no
+codex-orchard-orchard,community,Wildborne,free,no
+codex-orchard-orchard,level,1,class,no
+codex-orchard-orchard,evasion,13,class,no
+codex-orchard-orchard,hp,6,class,no
+codex-orchard-orchard,stress,6,class,no
+codex-orchard-orchard,armor,Gambeson,free,no
+codex-orchard-orchard,weapon,Shortbow,free,no
+codex-orchard-orchard,hope,2,class,no
+codex-orchard-orchard,proficiency,1,class,no
+codex-orchard-orchard,armor_score,3,free,no
+codex-orchard-orchard,thresholds,6/12,free,no
+codex-orchard-orchard,consumable,Minor Stamina Potion,free,no
+codex-orchard-orchard,trait:agility,2,free,no
+codex-orchard-orchard,trait:strength,0,free,no
+codex-orchard-orchard,trait:finesse,1,free,no
+codex-orchard-orchard,trait:instinct,1,free,no
+codex-orchard-orchard,trait:presence,-1,free,no
+codex-orchard-orchard,trait:knowledge,0,free,no
+codex-orchard-orchard,card:Deft Maneuvers,1,class,no
+codex-orchard-orchard,card:Gifted Tracker,1,class,no
+codex-orchard-orchard,experience:Windfall Cartographer,2,background,no
+codex-orchard-orchard,experience:Sheep-Fair Runner,2,background,no
+codex-orchard-kite,signature,Read a Watermark,free,no
+codex-orchard-kite,ancestry,Elf,free,no
+codex-orchard-kite,community,Loreborne,free,no
+codex-orchard-kite,level,1,class,no
+codex-orchard-kite,evasion,11,class,no
+codex-orchard-kite,hp,6,class,no
+codex-orchard-kite,stress,6,class,no
+codex-orchard-kite,armor,Gambeson,free,no
+codex-orchard-kite,weapon,Dualstaff,free,no
+codex-orchard-kite,hope,2,class,no
+codex-orchard-kite,proficiency,1,class,no
+codex-orchard-kite,armor_score,3,free,no
+codex-orchard-kite,thresholds,6/12,free,no
+codex-orchard-kite,consumable,Minor Health Potion,free,no
+codex-orchard-kite,trait:agility,1,free,no
+codex-orchard-kite,trait:strength,-1,free,no
+codex-orchard-kite,trait:finesse,1,free,no
+codex-orchard-kite,trait:instinct,2,free,no
+codex-orchard-kite,trait:presence,0,free,no
+codex-orchard-kite,trait:knowledge,0,free,no
+codex-orchard-kite,card:Rune Ward,1,class,no
+codex-orchard-kite,card:Uncanny Disguise,1,class,no
+codex-orchard-kite,experience:Read a Watermark,2,background,no
+codex-orchard-kite,experience:Stitch in a Crosswind,2,background,no
+codex-orchard-lantern,signature,The Buried Bell’s Chime,free,no
+codex-orchard-lantern,ancestry,Katari,free,no
+codex-orchard-lantern,community,Loreborne,free,no
+codex-orchard-lantern,level,1,class,no
+codex-orchard-lantern,evasion,11,class,no
+codex-orchard-lantern,hp,5,class,no
+codex-orchard-lantern,stress,6,class,no
+codex-orchard-lantern,armor,Leather,free,no
+codex-orchard-lantern,weapon,Greatstaff,free,no
+codex-orchard-lantern,hope,2,class,no
+codex-orchard-lantern,proficiency,1,class,no
+codex-orchard-lantern,armor_score,3,free,no
+codex-orchard-lantern,thresholds,7/14,free,no
+codex-orchard-lantern,consumable,Minor Stamina Potion,free,no
+codex-orchard-lantern,trait:agility,0,free,no
+codex-orchard-lantern,trait:strength,-1,free,no
+codex-orchard-lantern,trait:finesse,1,free,no
+codex-orchard-lantern,trait:instinct,1,free,no
+codex-orchard-lantern,trait:presence,0,free,no
+codex-orchard-lantern,trait:knowledge,2,free,no
+codex-orchard-lantern,card:Book of Ava,1,class,no
+codex-orchard-lantern,card:Mending Touch,1,class,no
+codex-orchard-lantern,card:Bolt Beacon,1,class,no
+codex-orchard-lantern,experience:The Buried Bell’s Chime,2,background,no
+codex-orchard-lantern,experience:Read a Clockmaker’s Margins,2,background,no
+codex-orchard-green,signature,Read the Back Row,free,no
+codex-orchard-green,ancestry,Firbolg,free,no
+codex-orchard-green,community,Hearthborne,free,no
+codex-orchard-green,level,1,class,no
+codex-orchard-green,evasion,9,class,no
+codex-orchard-green,hp,7,class,no
+codex-orchard-green,stress,6,class,no
+codex-orchard-green,armor,Leather,free,no
+codex-orchard-green,weapon,Brightsword,free,no
+codex-orchard-green,hope,2,class,no
+codex-orchard-green,proficiency,1,class,no
+codex-orchard-green,armor_score,3,free,no
+codex-orchard-green,thresholds,7/14,free,no
+codex-orchard-green,consumable,Minor Health Potion,free,no
+codex-orchard-green,trait:agility,0,free,no
+codex-orchard-green,trait:strength,2,free,no
+codex-orchard-green,trait:finesse,-1,free,no
+codex-orchard-green,trait:instinct,1,free,no
+codex-orchard-green,trait:presence,1,free,no
+codex-orchard-green,trait:knowledge,0,free,no
+codex-orchard-green,card:Reassurance,1,class,no
+codex-orchard-green,card:Forceful Push,1,class,no
+codex-orchard-green,experience:Read the Back Row,2,background,no
+codex-orchard-green,experience:Last-Ferry Steward,2,background,no
+codex-memory-exchange-hearth,signature,Queue Triage,free,no
+codex-memory-exchange-hearth,skill:Queue Triage,d10,house,yes
+codex-memory-exchange-hearth,skill:Radio Etiquette,d8,house,yes
+codex-memory-exchange-hearth,untrained,d6,house,yes
+codex-memory-exchange-hearth,gear,Paper callback ledger,background,no
+codex-memory-exchange-hearth,gear:common,"Shift badge, flashlight, blank claim stubs",house,yes
+codex-memory-exchange-mend,signature,Codec Recovery,free,no
+codex-memory-exchange-mend,skill:Codec Recovery,d10,house,yes
+codex-memory-exchange-mend,skill:Chain of Custody,d8,house,yes
+codex-memory-exchange-mend,untrained,d6,house,yes
+codex-memory-exchange-mend,gear,Write-blocked reader,background,no
+codex-memory-exchange-mend,gear:common,"Shift badge, flashlight, blank claim stubs",house,yes
+codex-memory-exchange-workshop,signature,Relay Repair,free,no
+codex-memory-exchange-workshop,skill:Relay Repair,d10,house,yes
+codex-memory-exchange-workshop,skill:Load Testing,d8,house,yes
+codex-memory-exchange-workshop,untrained,d6,house,yes
+codex-memory-exchange-workshop,gear,Spare relay and meter,background,no
+codex-memory-exchange-workshop,gear:common,"Shift badge, flashlight, blank claim stubs",house,yes
+codex-memory-exchange-orchard,signature,Counterfactual Replay,free,no
+codex-memory-exchange-orchard,skill:Counterfactual Replay,d10,house,yes
+codex-memory-exchange-orchard,skill:Street Mapping,d8,house,yes
+codex-memory-exchange-orchard,untrained,d6,house,yes
+codex-memory-exchange-orchard,gear,Blank training cartridges,background,no
+codex-memory-exchange-orchard,gear:common,"Shift badge, flashlight, blank claim stubs",house,yes
+codex-memory-exchange-kite,signature,Projection Layout,free,no
+codex-memory-exchange-kite,skill:Projection Layout,d10,house,yes
+codex-memory-exchange-kite,skill:Public Signage,d8,house,yes
+codex-memory-exchange-kite,untrained,d6,house,yes
+codex-memory-exchange-kite,gear,Pocket projector,background,no
+codex-memory-exchange-kite,gear:common,"Shift badge, flashlight, blank claim stubs",house,yes
+codex-memory-exchange-lantern,signature,Clock Alignment,free,no
+codex-memory-exchange-lantern,skill:Clock Alignment,d10,house,yes
+codex-memory-exchange-lantern,skill:Frame Counting,d8,house,yes
+codex-memory-exchange-lantern,untrained,d6,house,yes
+codex-memory-exchange-lantern,gear,Reference oscillator,background,no
+codex-memory-exchange-lantern,gear:common,"Shift badge, flashlight, blank claim stubs",house,yes
+codex-memory-exchange-green,signature,Joint Account,free,no
+codex-memory-exchange-green,skill:Joint Account,d10,house,yes
+codex-memory-exchange-green,skill:Quiet Interview,d8,house,yes
+codex-memory-exchange-green,untrained,d6,house,yes
+codex-memory-exchange-green,gear,Two-track recorder,background,no
+codex-memory-exchange-green,gear:common,"Shift badge, flashlight, blank claim stubs",house,yes
+codex-alibi-bureau-hearth,signature,Preparedness,free,no
+codex-alibi-bureau-hearth,investigative:Reassurance,3,house,yes
+codex-alibi-bureau-hearth,investigative:Public Contact,2,house,yes
+codex-alibi-bureau-hearth,investigative:Bureau Records,1,house,yes
+codex-alibi-bureau-hearth,general:Preparedness,12,house,yes
+codex-alibi-bureau-hearth,general:Athletics,8,house,yes
+codex-alibi-bureau-hearth,general:Driving,7,house,yes
+codex-alibi-bureau-hearth,general:Health,9,house,yes
+codex-alibi-bureau-hearth,general:Scuffling,6,house,yes
+codex-alibi-bureau-hearth,general:Stealth,5,house,yes
+codex-alibi-bureau-hearth,general:Digital Forensics,4,house,yes
+codex-alibi-bureau-hearth,general:Mechanics,3,house,yes
+codex-alibi-bureau-hearth,general:Shadowing,3,house,yes
+codex-alibi-bureau-hearth,general:Disguise,2,house,yes
+codex-alibi-bureau-hearth,general:Sense Trouble,1,house,yes
+codex-alibi-bureau-hearth,general:First Aid,1,house,yes
+codex-alibi-bureau-mend,signature,Digital Forensics,free,no
+codex-alibi-bureau-mend,investigative:Document Analysis,3,house,yes
+codex-alibi-bureau-mend,investigative:Linguistics,2,house,yes
+codex-alibi-bureau-mend,investigative:Bureau Records,1,house,yes
+codex-alibi-bureau-mend,general:Digital Forensics,12,house,yes
+codex-alibi-bureau-mend,general:Athletics,8,house,yes
+codex-alibi-bureau-mend,general:Driving,7,house,yes
+codex-alibi-bureau-mend,general:Health,9,house,yes
+codex-alibi-bureau-mend,general:Scuffling,6,house,yes
+codex-alibi-bureau-mend,general:Stealth,5,house,yes
+codex-alibi-bureau-mend,general:Preparedness,4,house,yes
+codex-alibi-bureau-mend,general:Mechanics,3,house,yes
+codex-alibi-bureau-mend,general:Shadowing,3,house,yes
+codex-alibi-bureau-mend,general:Disguise,2,house,yes
+codex-alibi-bureau-mend,general:Sense Trouble,1,house,yes
+codex-alibi-bureau-mend,general:First Aid,1,house,yes
+codex-alibi-bureau-workshop,signature,Mechanics,free,no
+codex-alibi-bureau-workshop,investigative:Evidence Collection,3,house,yes
+codex-alibi-bureau-workshop,investigative:Architecture,2,house,yes
+codex-alibi-bureau-workshop,investigative:Bureau Records,1,house,yes
+codex-alibi-bureau-workshop,general:Mechanics,12,house,yes
+codex-alibi-bureau-workshop,general:Athletics,8,house,yes
+codex-alibi-bureau-workshop,general:Driving,7,house,yes
+codex-alibi-bureau-workshop,general:Health,9,house,yes
+codex-alibi-bureau-workshop,general:Scuffling,6,house,yes
+codex-alibi-bureau-workshop,general:Stealth,5,house,yes
+codex-alibi-bureau-workshop,general:Preparedness,4,house,yes
+codex-alibi-bureau-workshop,general:Digital Forensics,3,house,yes
+codex-alibi-bureau-workshop,general:Shadowing,3,house,yes
+codex-alibi-bureau-workshop,general:Disguise,2,house,yes
+codex-alibi-bureau-workshop,general:Sense Trouble,1,house,yes
+codex-alibi-bureau-workshop,general:First Aid,1,house,yes
+codex-alibi-bureau-orchard,signature,Shadowing,free,no
+codex-alibi-bureau-orchard,investigative:Research,3,house,yes
+codex-alibi-bureau-orchard,investigative:Local Knowledge,2,house,yes
+codex-alibi-bureau-orchard,investigative:Bureau Records,1,house,yes
+codex-alibi-bureau-orchard,general:Shadowing,12,house,yes
+codex-alibi-bureau-orchard,general:Athletics,8,house,yes
+codex-alibi-bureau-orchard,general:Driving,7,house,yes
+codex-alibi-bureau-orchard,general:Health,9,house,yes
+codex-alibi-bureau-orchard,general:Scuffling,6,house,yes
+codex-alibi-bureau-orchard,general:Stealth,5,house,yes
+codex-alibi-bureau-orchard,general:Preparedness,4,house,yes
+codex-alibi-bureau-orchard,general:Digital Forensics,3,house,yes
+codex-alibi-bureau-orchard,general:Mechanics,3,house,yes
+codex-alibi-bureau-orchard,general:Disguise,2,house,yes
+codex-alibi-bureau-orchard,general:Sense Trouble,1,house,yes
+codex-alibi-bureau-orchard,general:First Aid,1,house,yes
+codex-alibi-bureau-kite,signature,Disguise,free,no
+codex-alibi-bureau-kite,investigative:Photography,3,house,yes
+codex-alibi-bureau-kite,investigative:Architecture,2,house,yes
+codex-alibi-bureau-kite,investigative:Bureau Records,1,house,yes
+codex-alibi-bureau-kite,general:Disguise,12,house,yes
+codex-alibi-bureau-kite,general:Athletics,8,house,yes
+codex-alibi-bureau-kite,general:Driving,7,house,yes
+codex-alibi-bureau-kite,general:Health,9,house,yes
+codex-alibi-bureau-kite,general:Scuffling,6,house,yes
+codex-alibi-bureau-kite,general:Stealth,5,house,yes
+codex-alibi-bureau-kite,general:Preparedness,4,house,yes
+codex-alibi-bureau-kite,general:Digital Forensics,3,house,yes
+codex-alibi-bureau-kite,general:Mechanics,3,house,yes
+codex-alibi-bureau-kite,general:Shadowing,2,house,yes
+codex-alibi-bureau-kite,general:Sense Trouble,1,house,yes
+codex-alibi-bureau-kite,general:First Aid,1,house,yes
+codex-alibi-bureau-lantern,signature,Sense Trouble,free,no
+codex-alibi-bureau-lantern,investigative:Accounting,3,house,yes
+codex-alibi-bureau-lantern,investigative:Law,2,house,yes
+codex-alibi-bureau-lantern,investigative:Bureau Records,1,house,yes
+codex-alibi-bureau-lantern,general:Sense Trouble,12,house,yes
+codex-alibi-bureau-lantern,general:Athletics,8,house,yes
+codex-alibi-bureau-lantern,general:Driving,7,house,yes
+codex-alibi-bureau-lantern,general:Health,9,house,yes
+codex-alibi-bureau-lantern,general:Scuffling,6,house,yes
+codex-alibi-bureau-lantern,general:Stealth,5,house,yes
+codex-alibi-bureau-lantern,general:Preparedness,4,house,yes
+codex-alibi-bureau-lantern,general:Digital Forensics,3,house,yes
+codex-alibi-bureau-lantern,general:Mechanics,3,house,yes
+codex-alibi-bureau-lantern,general:Shadowing,2,house,yes
+codex-alibi-bureau-lantern,general:Disguise,1,house,yes
+codex-alibi-bureau-lantern,general:First Aid,1,house,yes
+codex-alibi-bureau-green,signature,First Aid,free,no
+codex-alibi-bureau-green,investigative:Interviews,3,house,yes
+codex-alibi-bureau-green,investigative:Assess Honesty,2,house,yes
+codex-alibi-bureau-green,investigative:Bureau Records,1,house,yes
+codex-alibi-bureau-green,general:First Aid,12,house,yes
+codex-alibi-bureau-green,general:Athletics,8,house,yes
+codex-alibi-bureau-green,general:Driving,7,house,yes
+codex-alibi-bureau-green,general:Health,9,house,yes
+codex-alibi-bureau-green,general:Scuffling,6,house,yes
+codex-alibi-bureau-green,general:Stealth,5,house,yes
+codex-alibi-bureau-green,general:Preparedness,4,house,yes
+codex-alibi-bureau-green,general:Digital Forensics,3,house,yes
+codex-alibi-bureau-green,general:Mechanics,3,house,yes
+codex-alibi-bureau-green,general:Shadowing,2,house,yes
+codex-alibi-bureau-green,general:Disguise,1,house,yes
+codex-alibi-bureau-green,general:Sense Trouble,1,house,yes
+codex-orchard-hearth,weapon_profile,Presence / Far / d6 magic; alternate Presence / Melee / d8 magic,free,no
+codex-orchard-hearth,class_features,Rally d6 | Make a Scene | Gifted Performer,class,no
+codex-orchard-hearth,class_item,Unopened letter,class,no
+codex-orchard-hearth,gear:common,"Torch, 50 feet of rope, basic supplies, one handful of gold",class,no
+codex-orchard-hearth,spellcast,Presence,class,no
+codex-orchard-mend,weapon_profile,Instinct / Melee / d10+3 physical,free,no
+codex-orchard-mend,class_features,Evolution | Beastform | Wildtouch | Clarity of Nature | Regeneration,class,no
+codex-orchard-mend,class_item,Bag of rocks and bones,class,no
+codex-orchard-mend,gear:common,"Torch, 50 feet of rope, basic supplies, one handful of gold",class,no
+codex-orchard-mend,spellcast,Instinct,class,no
+codex-orchard-workshop,weapon_profile,Strength / Melee / d10+3 physical,free,no
+codex-orchard-workshop,class_features,Frontline Tank | Unstoppable d4 | Unwavering | Iron Will,class,no
+codex-orchard-workshop,class_item,Secret key,class,no
+codex-orchard-workshop,gear:common,"Torch, 50 feet of rope, basic supplies, one handful of gold",class,no
+codex-orchard-orchard,weapon_profile,Agility / Far / d6+3 physical,free,no
+codex-orchard-orchard,class_features,Hold Them Off | Ranger’s Focus | Ruthless Predator | Path Forward,class,no
+codex-orchard-orchard,class_item,Apparently broken compass,class,no
+codex-orchard-orchard,gear:common,"Torch, 50 feet of rope, basic supplies, one handful of gold",class,no
+codex-orchard-orchard,spellcast,Agility,class,no
+codex-orchard-kite,weapon_profile,Instinct / Far / d6+3 magic,free,no
+codex-orchard-kite,class_features,Volatile Magic | Arcane Sense | Minor Illusion | Channel Raw Power | Elementalist: water,class,no
+codex-orchard-kite,class_item,Brass thimble heirloom,class,no
+codex-orchard-kite,gear:common,"Torch, 50 feet of rope, basic supplies, one handful of gold",class,no
+codex-orchard-kite,spellcast,Instinct,class,no
+codex-orchard-lantern,weapon_profile,Knowledge / Very Far / d6 magic / Powerful,free,no
+codex-orchard-lantern,class_features,Not This Time | Prestidigitation | Strange Patterns: 7 | Prepared | Adept,class,no
+codex-orchard-lantern,class_item,Book of clockmaker’s shorthand,class,no
+codex-orchard-lantern,gear:common,"Torch, 50 feet of rope, basic supplies, one handful of gold",class,no
+codex-orchard-lantern,spellcast,Knowledge,class,no
+codex-orchard-green,weapon_profile,Strength / Melee / d10+3 magic,free,no
+codex-orchard-green,class_features,Life Support | Prayer Dice | Spirit Weapon | Sparing Touch,class,no
+codex-orchard-green,class_item,Pierced copper sigil,class,no
+codex-orchard-green,gear:common,"Torch, 50 feet of rope, basic supplies, one handful of gold",class,no
+codex-orchard-green,spellcast,Strength,class,no
+codex-memory-exchange-hearth,origin,Human,free,no
+codex-memory-exchange-hearth,credits,1,house,yes
+codex-memory-exchange-mend,origin,Human,free,no
+codex-memory-exchange-mend,credits,1,house,yes
+codex-memory-exchange-workshop,origin,Human,free,no
+codex-memory-exchange-workshop,credits,1,house,yes
+codex-memory-exchange-orchard,origin,Human,free,no
+codex-memory-exchange-orchard,credits,1,house,yes
+codex-memory-exchange-kite,origin,Human,free,no
+codex-memory-exchange-kite,credits,1,house,yes
+codex-memory-exchange-lantern,origin,Human,free,no
+codex-memory-exchange-lantern,credits,1,house,yes
+codex-memory-exchange-green,origin,Human,free,no
+codex-memory-exchange-green,credits,1,house,yes

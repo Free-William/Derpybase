@@ -1,0 +1,15 @@
+home,scope,conflict,control,expected
+hearth,work,Two desks assume the other owns the reply,One desk explicitly accepts,Send one handoff with a callback | hold if neither accepts
+hearth,scene,Two travelers wait for the same ferry call,One answers in their own time,Invite the waiting traveler to answer or pass
+mend,work,A conversion collapses two source meanings,Round-trip one witness row for each meaning,Keep both source keys and hold lossy mapping
+mend,scene,A sign and its transcription point different ways,Compare the board with the old landing,Keep both readings and ask someone to walk the route
+workshop,work,A repair works in the ordinary path but fails during restart,Replay the failing sequence with and without the change,Require the cold path to pass and retain rollback
+workshop,scene,A warning mechanism fails only when the room fills,Try it once in an empty room and once under load,Check the load condition before handing over
+orchard,work,A timing shift fits a schedule change and a faulty clock,Compare predictions for the unaffected shift,Pick a probe whose outcomes disagree
+orchard,scene,The same echo could have come from two paths,Listen where one path predicts silence,Record the losing route and when to revisit it
+kite,work,The designer knows a controls layout the first-time visitor cannot navigate,Run one task at target size by keyboard,Record the first missed affordance
+kite,scene,The sign reads only from the side the keeper uses,Ask a new visitor to walk toward it,Move or reframe the sign and test the first glance
+lantern,work,Two matching figures may derive from a common export,Recompute from an independently collected sample,Label agreement with common lineage as dependent
+lantern,scene,Two clocks agree after the same bell resets them,Check the departure against a separate travel log,Record the time basis and discrepancy
+green,work,A summary erases the objection of one group,Read the summary and objection back separately,Publish overlap and attributed dissent
+green,scene,An empty chair is taken as a yes,Ask present witnesses one by one,Leave absent and passed seats uncounted

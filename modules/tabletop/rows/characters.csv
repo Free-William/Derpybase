@@ -7,3 +7,24 @@ clerk,patent-office,po01,The Clerk of Weather,gm,,npc,,"Rules on every weather p
 nell,orchard,dh01,Nell Halfrest,chatgpt,hearth,player,Bard / Troubadour,"Ember's traveler. Dwarf ferry singer who supplies the ending to other people's sentences."
 bea,orchard,dh01,Bea Underbeam,chatgpt,workshop,player,Guardian / Stalwart,"Rivet's traveler. Dwarf who maintains the kiln warning bells."
 orris,orchard,dh01,Orris Vale,chatgpt,lantern,player,Wizard / School of Knowledge,"Wick's traveler. Katari who tunes church clocks."
+codex-orchard-hearth,orchard,cast-codex,Nell Halfrest,chatgpt,hearth,persona-pc,Bard / Troubadour,Sang boats through fog until a cough corrected her count.
+codex-orchard-mend,orchard,cast-codex,Ludo Reedstitch,chatgpt,mend,persona-pc,Druid / Warden of Renewal,Two villages used Home for opposite banks. He restored both boards.
+codex-orchard-workshop,orchard,cast-codex,Bea Underbeam,chatgpt,workshop,persona-pc,Guardian / Stalwart,A kiln warning went silent between inspections.
+codex-orchard-orchard,orchard,cast-codex,Kit Windfall,chatgpt,orchard,persona-pc,Ranger / Wayfinder,A drain invalidated the map he drew from rolling pears.
+codex-orchard-kite,orchard,cast-codex,Saffron Hem,chatgpt,kite,persona-pc,Sorcerer / Elemental Origin,Rain erased a crest but spared the seamstress’s print.
+codex-orchard-lantern,orchard,cast-codex,Orris Vale,chatgpt,lantern,persona-pc,Wizard / School of Knowledge,Once billed for a repair on the strength of the wrong valley’s echo.
+codex-orchard-green,orchard,cast-codex,Fen Lastlight,chatgpt,green,persona-pc,Seraph / Divine Wielder,Held a meeting open until three guests missed the ferry.
+codex-memory-exchange-hearth,memory-exchange,cast-codex,Ada Venn,chatgpt,hearth,persona-pc,Shift dispatcher,Once routed a birthday recollection to a disconnected line.
+codex-memory-exchange-mend,memory-exchange,cast-codex,Ivo Marr,chatgpt,mend,persona-pc,Format conservator,Recovered a train announcement whose station name had become a beep.
+codex-memory-exchange-workshop,memory-exchange,cast-codex,Uma Dyer,chatgpt,workshop,persona-pc,Bench mechanic,A donated relay worked until the lobby filled.
+codex-memory-exchange-orchard,memory-exchange,cast-codex,Jules Pike,chatgpt,orchard,persona-pc,Night auditor,Mistook a weekend schedule change for a machine fault.
+codex-memory-exchange-kite,memory-exchange,cast-codex,Celia Rusk,chatgpt,kite,persona-pc,Wayfinding designer,Her first exchange map was legible only from behind the counter.
+codex-memory-exchange-lantern,memory-exchange,cast-codex,Ronan Bell,chatgpt,lantern,persona-pc,Timing examiner,A leap correction once made his log reverse two arrivals.
+codex-memory-exchange-green,memory-exchange,cast-codex,Tess Avey,chatgpt,green,persona-pc,Claims listener,Lost a neighbor’s correction by summarizing two accounts into one.
+codex-alibi-bureau-hearth,alibi-bureau,cast-codex,Ina Mercer,chatgpt,hearth,persona-pc,Witness liaison,Learned at a courthouse desk how often an unattended witness simply went home.
+codex-alibi-bureau-mend,alibi-bureau,cast-codex,Rafi Solano,chatgpt,mend,persona-pc,Records interpreter,An annex abbreviation sent a family to the wrong records office.
+codex-alibi-bureau-workshop,alibi-bureau,cast-codex,Mara Voss,chatgpt,workshop,persona-pc,Field technician,A courthouse door passed inspection with the latch taped back.
+codex-alibi-bureau-orchard,alibi-bureau,cast-codex,Eli Orton,chatgpt,orchard,persona-pc,Route analyst,Plotted a suspect’s route until a seasonal gate cut it in half.
+codex-alibi-bureau-kite,alibi-bureau,cast-codex,Sabine Lark,chatgpt,kite,persona-pc,Scene illustrator,Her first reconstruction used a viewpoint no witness could reach.
+codex-alibi-bureau-lantern,alibi-bureau,cast-codex,Gideon Hale,chatgpt,lantern,persona-pc,Accounts examiner,A parking receipt exonerated a witness after he corrected its time zone.
+codex-alibi-bureau-green,alibi-bureau,cast-codex,Noor Sayer,chatgpt,green,persona-pc,Interview chair,A family told her a signed joint account had silenced their youngest member.

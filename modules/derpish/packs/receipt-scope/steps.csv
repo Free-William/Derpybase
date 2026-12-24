@@ -8,10 +8,17 @@ latest row,business/receipt scope,2,answer,is,revision|newest
 latest units,business/receipt scope,1,versions,each,rows|read revision
 latest units,business/receipt scope,2,newest,largest of,versions
 latest units,business/receipt scope,3,winners,keep,rows|latest row
-latest units,business/receipt scope,4,winner,first of,winners
-latest units,business/receipt scope,5,result,read units,winner
-latest units,business/receipt scope,6,revision valid,is,newest|newest
-latest units,business/receipt scope,7,answer,either,revision valid|result|newest
+latest units,business/receipt scope,4,amounts,each,winners|read units
+latest units,business/receipt scope,5,number,count different,amounts
+latest units,business/receipt scope,6,agree,is,number|1
+latest units,business/receipt scope,7,amount,first of,amounts
+latest units,business/receipt scope,8,issue,unsure as,"""disagree""|""receipt quantities differ"""
+latest units,business/receipt scope,9,value,either,agree|amount|issue
+latest units,business/receipt scope,10,amount high,largest of,amounts
+latest units,business/receipt scope,11,amount valid,is,amount high|amount high
+latest units,business/receipt scope,12,checked,either,amount valid|value|amount high
+latest units,business/receipt scope,13,revision known,is,newest|newest
+latest units,business/receipt scope,14,answer,either,revision known|checked|newest
 one order,business/receipt scope,1,groups,group,rows|read receipt
 one order,business/receipt scope,2,result,each pile,groups|latest units
 one order,business/receipt scope,3,keys,each,rows|read receipt

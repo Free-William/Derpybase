@@ -232,6 +232,9 @@ class Run:
                 for i, cols in enumerate(c for c in t["index"].split("|") if c):
                     self.db.execute("CREATE INDEX ix_%s_%d ON %s (%s)" % (t["table"], i, t["table"], cols))
             self.db.execute("CREATE TABLE months (ym PRIMARY KEY, first, last)")
+        else:       # a saved load from before a table was added (c_px, r_flag) gets it empty
+            for t in rows("tables.csv"):
+                self.db.execute("CREATE TABLE IF NOT EXISTS %s (%s)" % (t["table"], t["columns"]))
         self.checks = defaultdict(list)
         for c in rows("checks.csv"):
             self.checks[c["feed"]].append(c)
@@ -411,7 +414,8 @@ class Run:
     def ensure_raw(self):
         """A feed that has not arrived yet still needs an empty raw table for conform's SQL to read."""
         need = {"CCLF1": "cur_clm_uniq_id,prvdr_oscar_num,bene_mbi_id,clm_type_cd,clm_from_dt,clm_thru_dt,clm_bill_fac_type_cd,clm_bill_clsfctn_cd,clm_bill_freq_cd,bene_ptnt_stus_cd,prncpl_dgns_cd,clm_pmt_amt,clm_adjsmt_type_cd,clm_cntl_num,clm_org_cntl_num,clm_admsn_type_cd,clm_nch_prmry_pyr_cd",
-                "CCLF2": "cur_clm_uniq_id,clm_line_prod_rev_ctr_cd", "CCLF4": "cur_clm_uniq_id,clm_dgns_cd",
+                "CCLF2": "cur_clm_uniq_id,clm_line_prod_rev_ctr_cd",
+                "CCLF3": "cur_clm_uniq_id,clm_val_sqnc_num,clm_prcdr_cd,clm_prcdr_prfrm_dt", "CCLF4": "cur_clm_uniq_id,clm_dgns_cd",
                 "CCLF5": "cur_clm_uniq_id,bene_mbi_id,clm_type_cd,clm_from_dt,clm_thru_dt,rndrg_prvdr_npi_num,clm_line_hcpcs_cd,clm_adjsmt_type_cd,clm_line_cvrd_pd_amt,clm_fed_type_srvc_cd,clm_dgns_1_cd,clm_dgns_2_cd,clm_dgns_3_cd,clm_dgns_4_cd",
                 "CCLF6": "cur_clm_uniq_id,bene_mbi_id,clm_type_cd,clm_from_dt,clm_thru_dt,payto_prvdr_npi_num,clm_line_hcpcs_cd,clm_adjsmt_type_cd,clm_line_cvrd_pd_amt",
                 "CCLF8": "bene_mbi_id", "CCLF9": "crnt_num,prvs_num",
@@ -703,6 +707,7 @@ class Run:
             for t in ("k_member_month", "k_discharges", "k_episodes", "k_ed_visits", "k_member_year", "k_members",
                       "k_claims", "k_measure_events"):
                 self.db.execute("DROP TABLE IF EXISTS " + t)
+            self.reality("end")
             self.dump(self.witnesses())
             return
         drops = sorted(d for d in os.listdir(self.a.staging) if re.fullmatch(r"\d{4}-\d{2}", d))
@@ -731,8 +736,17 @@ class Run:
             self.layer(d)
             if not self.a.quiet:
                 print("%s  %6.1f s" % (d, time.time() - t0), file=sys.stderr, flush=True)
+        self.reality("end")
         wit = self.witnesses()
         self.dump(wit)
+
+    def reality(self, drop):
+        """9 reality: contradictions no single row can show, flagged beside the data (reality/rows)."""
+        t0 = time.time()
+        sys.path.insert(0, os.path.join(HERE, "reality"))
+        import reality
+        n = reality.run(self.db)
+        self.time(drop, "reality", t0, sum(n.values()))
 
     def dump(self, wit):
         w = self.a.work

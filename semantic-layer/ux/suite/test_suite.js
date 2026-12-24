@@ -719,6 +719,23 @@ async function drag(p, from, to) {
     ok(await p.evaluate(() => SUITE_APP.st.ds === 'own-cities' && SUITE.fieldOf('own-cities', 'pop').kind === 'measure'), 'OWN07 a dropped .json file opens');
     await p.evaluate(() => { let c = 'a,b,c,d\n'; for (let i = 0; i < 70000; i++) c += 'name' + i + ',' + (i % 17) + ',' + i * 3 + ',some text here\n'; SUITE_OWN.adoptText(c, 'huge.csv'); }); await settle(800);
     ok(await p.evaluate(() => SUITE_APP.st.ds === 'own-huge' && !(localStorage.getItem('suite.own') || '').includes('own-huge') && (localStorage.getItem('suite.own') || '').length <= +SUITE.R.rules.filter(r => r.rule === 'own_store_max')[0].value), 'OWN08 a set over the size cap opens but is not kept (own_store_max)');
+    {   // a Studio extract (.dsx): every part checked, the extract's own kinds and labels win over guessing
+      const { execFileSync } = require('child_process'), os = require('os'), fs = require('fs');
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsx-')), good = path.join(dir, 'tiny.dsx');
+      const py = "import sys; sys.path.insert(0, sys.argv[1]); import export; export.extract(sys.argv[2], {" +
+        "'semantic/rows/datasets.csv': 'id,title,blurb,grain,licence,credit,source_url,best_for,file,kind,holds\\nx-robots,Robots,b,one row per robot,CC0,us,,,data/x.csv,synthetic,0\\n'," +
+        "'semantic/rows/fields.csv': 'dataset,field,kind,label,unit,about,source_field,synthetic,agg\\nx-robots,robot,label,Robot,,the robot id,robot,1,\\nx-robots,paid,measure,Paid,USD,what was paid,paid,1,sum\\n'," +
+        "'semantic/data/x.csv': 'robot,paid\\n101,5\\n102,7\\n103,9\\n'}, 'tiny')";
+      execFileSync('python3', ['-c', py, path.resolve(__dirname, '../../../data/examples/gearwell/pipeline/reality'), good]);
+      const buf = fs.readFileSync(good);
+      await p.evaluate(b => SUITE_OWN.adoptFile(new File([new Uint8Array(b)], 'tiny.dsx')), [...buf]); await settle(500);
+      ok(await p.evaluate(() => SUITE_APP.st.ds === 'x-robots' && SUITE.fieldOf('x-robots', 'robot').kind === 'label' && SUITE.fieldOf('x-robots', 'paid').label === 'Paid' && SUITE.fieldOf('x-robots', 'paid').unit === 'USD'), 'OWN10 a Studio extract opens with its own kinds, labels and units (a numeric id stays a label)');
+      const bad = Buffer.from(buf), at = bad.indexOf('103,9'); bad[at + 4] = '8'.charCodeAt(0);
+      await go('?ds=own-pets');
+      await p.evaluate(b => SUITE_OWN.adoptFile(new File([new Uint8Array(b)], 'bad.dsx')).catch(() => 0), [...bad]); await settle(400);
+      ok(await p.evaluate(() => SUITE_APP.st.ds === 'own-pets'), 'OWN10 an extract with one changed byte is refused (checksum)');
+    }
+    ok(await p.evaluate(() => ['own-pets', 'x-robots'].every(id => (localStorage.getItem('suite.own') || '').includes('"' + id + '"'))), 'OWN08 a set too big to keep does not push your other sets out of this browser');
     ok(outside.length === nReq0, 'OWN09 nothing leaves the browser: no network request while opening data (' + outside.slice(nReq0).join(',') + ')');
     await p.evaluate(() => SUITE_OWN.forget('own-huge')); await go('?ds=own-pets');
     await p.evaluate(() => SUITE_APP.chooser(true)); await p.locator('#dsgrid .dscard[data-ds="own-pets"] .ownforget').click(); await settle(300);

@@ -1,0 +1,330 @@
+character,stat,value,source,house
+orbit-hearth,number,2,rules,no
+orbit-hearth,style,Heroic,playbook,no
+orbit-hearth,role,Envoy,playbook,no
+orbit-hearth,lean,Feelings (roll over 2),rules,no
+orbit-hearth,skill:top,envoy_briefing,playbook,no
+orbit-hearth,top_roll,Feelings + expert die when routing urgent shift changes without losing the quiet crew,playbook,no
+orbit-hearth,goal,Keep the night-shift contractors in the loop before corporate cuts the tether,background,no
+orbit-hearth,gear,Clip-on mess-radio handset; color-coded bunk roster; spare thermos of chicory,rules,no
+orbit-hearth,rule_ref,Lasers & Feelings (John Harper): Style + Role + Number 2-5 + Goal,rules,no
+orbit-mend,number,3,rules,no
+orbit-mend,style,Alien,playbook,no
+orbit-mend,role,Doctor,playbook,no
+orbit-mend,lean,Feelings (roll over 3) / Laser-Feelings on 3,rules,no
+orbit-mend,skill:top,translation_integrity,playbook,no
+orbit-mend,top_roll,Feelings + expert die when preserving exact clinical or manifest meaning across relay drops,playbook,no
+orbit-mend,goal,Ensure medical and cargo records survive every orbital relay without silent field loss,background,no
+orbit-mend,gear,Dual-dialect med-slate; pressure-cuff; sealed sample vials with original paper tags,rules,no
+orbit-mend,rule_ref,Lasers & Feelings (John Harper): Style + Role + Number 2-5 + Goal,rules,no
+orbit-workshop,number,5,rules,no
+orbit-workshop,style,Savvy,playbook,no
+orbit-workshop,role,Engineer,playbook,no
+orbit-workshop,lean,Lasers (roll under 5),rules,no
+orbit-workshop,skill:top,fault_isolation,playbook,no
+orbit-workshop,top_roll,Lasers + expert die when stripping a failing valve or circuit down to one repeatable fault,playbook,no
+orbit-workshop,goal,Replace fragile black-box relays with parts any apprentice can swap in five minutes,background,no
+orbit-workshop,gear,Brass torque wrench; five-step lockout card; jumper wire roll; pressure-seal putty,rules,no
+orbit-workshop,rule_ref,Lasers & Feelings (John Harper): Style + Role + Number 2-5 + Goal,rules,no
+orbit-orchard,number,3,rules,no
+orbit-orchard,style,Intrepid,playbook,no
+orbit-orchard,role,Explorer,playbook,no
+orbit-orchard,lean,Feelings (roll over 3),rules,no
+orbit-orchard,skill:top,anomaly_hypotheses,playbook,no
+orbit-orchard,top_roll,Feelings + expert die when framing rival explanations for a sensor ghost and designing a cheap probe,playbook,no
+orbit-orchard,goal,Map an uncharted debris current before management condemns the whole sector,background,no
+orbit-orchard,gear,Tethered micro-probe; magnetic chalk slate; pocket odds notebook with dated margins,rules,no
+orbit-orchard,rule_ref,Lasers & Feelings (John Harper): Style + Role + Number 2-5 + Goal,rules,no
+orbit-kite,number,4,rules,no
+orbit-kite,style,Hot-Shot,playbook,no
+orbit-kite,role,Pilot,playbook,no
+orbit-kite,lean,Lasers (roll under 4),rules,no
+orbit-kite,skill:top,spatial_hud_readability,playbook,no
+orbit-kite,top_roll,Lasers + expert die when turning cluttered orbital vectors into an unmistakable visual line,playbook,no
+orbit-kite,goal,Redesign the docking bay's approach lights so zero-visibility burns feel effortless,background,no
+orbit-kite,gear,Polarized visor; high-contrast paint pen; silent haptic beacon; docking vector cards,rules,no
+orbit-kite,rule_ref,Lasers & Feelings (John Harper): Style + Role + Number 2-5 + Goal,rules,no
+orbit-lantern,number,5,rules,no
+orbit-lantern,style,Android,playbook,no
+orbit-lantern,role,Scientist,playbook,no
+orbit-lantern,lean,Lasers (roll under 5),rules,no
+orbit-lantern,skill:top,telemetry_reconciliation,playbook,no
+orbit-lantern,top_roll,Lasers + expert die when auditing raw sensor dumps against claimed fuel burn and catching rounding drift,playbook,no
+orbit-lantern,goal,Close the quarterly propellant audit without a single unreceipted kilogram,background,no
+orbit-lantern,gear,Write-once raw logger; calibration mass set; optical hash stamp,rules,no
+orbit-lantern,rule_ref,Lasers & Feelings (John Harper): Style + Role + Number 2-5 + Goal,rules,no
+orbit-green,number,2,rules,no
+orbit-green,style,Dangerous,playbook,no
+orbit-green,role,Soldier,playbook,no
+orbit-green,lean,Feelings (roll over 2),rules,no
+orbit-green,skill:top,deck_arbitration,playbook,no
+orbit-green,top_roll,Feelings + expert die when holding a tense standoff open until the quietest shift's objection is logged,playbook,no
+orbit-green,goal,Keep the night shift's minority safety report on the mess radio beside management's press release,background,no
+orbit-green,gear,Uncharged stun baton; dual-channel mess-radio mic; brass pocket bell,rules,no
+orbit-green,rule_ref,Lasers & Feelings (John Harper): Style + Role + Number 2-5 + Goal,rules,no
+countertop-hearth,ability:brute,1,background,no
+countertop-hearth,ability:skulker,1,background,no
+countertop-hearth,ability:erudite,1,background,no
+countertop-hearth,hp,10,rules,no
+countertop-hearth,inventory_score,8,rules,no
+countertop-hearth,trait,Shift-Bell Ear (+1 routing countertop alerts to cut-off crews),background,no
+countertop-hearth,item:1,Tin-Foil Signal Mirror (+1 flashing watch updates across the sink),playbook,no
+countertop-hearth,item:2,Waxed Bread-Tie Satchel,free,no
+countertop-hearth,item:3,Sugar-Cube Ration Tin,free,no
+countertop-hearth,skill:top,kitchen_dispatch,playbook,no
+countertop-hearth,rule_ref,"Tunnel Goons (Nate Treme): Brute/Skulker/Erudite (+3 total), 10 HP, 8 Inventory, 2d6+ability+item vs DS",rules,no
+countertop-mend,ability:brute,0,background,no
+countertop-mend,ability:skulker,1,background,no
+countertop-mend,ability:erudite,2,background,no
+countertop-mend,hp,10,rules,no
+countertop-mend,inventory_score,8,rules,no
+countertop-mend,trait,Margin Restorer (+1 tracing smudged ink and torn jar labels),background,no
+countertop-mend,item:1,Waxed-Paper Tracing Strip (+1 reversible label transfers),playbook,no
+countertop-mend,item:2,Toothpick Stylus & Coffee Ink,free,no
+countertop-mend,item:3,Folded Canister Glossary,free,no
+countertop-mend,skill:top,label_provenance,playbook,no
+countertop-mend,rule_ref,"Tunnel Goons (Nate Treme): Brute/Skulker/Erudite (+3 total), 10 HP, 8 Inventory, 2d6+ability+item vs DS",rules,no
+countertop-workshop,ability:brute,2,background,no
+countertop-workshop,ability:skulker,1,background,no
+countertop-workshop,ability:erudite,0,background,no
+countertop-workshop,hp,10,rules,no
+countertop-workshop,inventory_score,8,rules,no
+countertop-workshop,trait,Load-Bearing Eye (+1 stress-testing makeshift struts and knots),background,no
+countertop-workshop,item:1,Spring-Steel Clothespin Lever (+1 bracing or prying jammed rigs),playbook,no
+countertop-workshop,item:2,Bundle of Six Rubber-Band Lashings,free,no
+countertop-workshop,item:3,Test-Weight Kidney Bean Pouch,free,no
+countertop-workshop,skill:top,rigging_stress_test,playbook,no
+countertop-workshop,rule_ref,"Tunnel Goons (Nate Treme): Brute/Skulker/Erudite (+3 total), 10 HP, 8 Inventory, 2d6+ability+item vs DS",rules,no
+countertop-orchard,ability:brute,1,background,no
+countertop-orchard,ability:skulker,2,background,no
+countertop-orchard,ability:erudite,0,background,no
+countertop-orchard,hp,10,rules,no
+countertop-orchard,inventory_score,8,rules,no
+countertop-orchard,trait,Second-Path Nose (+1 spotting alternative routes and rival causes),background,no
+countertop-orchard,item:1,Butcher-Twine Grapple Hook (+1 reaching untested ledges),playbook,no
+countertop-orchard,item:2,Chalk-Marked Crumb Markers,free,no
+countertop-orchard,item:3,Bent Paperclip Probe,free,no
+countertop-orchard,skill:top,detour_scouting,playbook,no
+countertop-orchard,rule_ref,"Tunnel Goons (Nate Treme): Brute/Skulker/Erudite (+3 total), 10 HP, 8 Inventory, 2d6+ability+item vs DS",rules,no
+countertop-kite,ability:brute,0,background,no
+countertop-kite,ability:skulker,2,background,no
+countertop-kite,ability:erudite,1,background,no
+countertop-kite,hp,10,rules,no
+countertop-kite,inventory_score,8,rules,no
+countertop-kite,trait,Forced-Perspective Eye (+1 clear scale sketches and sightlines),background,no
+countertop-kite,item:1,Charcoal Stub & Thimble Rule (+1 drawing legible vantage maps),playbook,no
+countertop-kite,item:2,Foil-Backed Drawing Board,free,no
+countertop-kite,item:3,Three-Tone Wax Crayon Set,free,no
+countertop-kite,skill:top,vantage_sketching,playbook,no
+countertop-kite,rule_ref,"Tunnel Goons (Nate Treme): Brute/Skulker/Erudite (+3 total), 10 HP, 8 Inventory, 2d6+ability+item vs DS",rules,no
+countertop-lantern,ability:brute,1,background,no
+countertop-lantern,ability:skulker,0,background,no
+countertop-lantern,ability:erudite,2,background,no
+countertop-lantern,hp,10,rules,no
+countertop-lantern,inventory_score,8,rules,no
+countertop-lantern,trait,"Exact Measure (+1 verifying dimensions, tallies, and physical receipts)",background,no
+countertop-lantern,item:1,Brass Quarter-Teaspoon Caliper (+1 reproducible measurements),playbook,no
+countertop-lantern,item:2,Notched Matchstick Tally Ledger,free,no
+countertop-lantern,item:3,Dry-Lentil Counterweight Set,free,no
+countertop-lantern,skill:top,pea_measurement,playbook,no
+countertop-lantern,rule_ref,"Tunnel Goons (Nate Treme): Brute/Skulker/Erudite (+3 total), 10 HP, 8 Inventory, 2d6+ability+item vs DS",rules,no
+countertop-green,ability:brute,1,background,no
+countertop-green,ability:skulker,0,background,no
+countertop-green,ability:erudite,2,background,no
+countertop-green,hp,10,rules,no
+countertop-green,inventory_score,8,rules,no
+countertop-green,trait,Floor-Keeper (+1 holding rival testimonies side by side without flattening),background,no
+countertop-green,item:1,Porcelain Egg-Cup Sounding Board (+1 amplifying quiet testimonies),playbook,no
+countertop-green,item:2,Double-Clip Broadsheet Pin,free,no
+countertop-green,item:3,Blank Margin Slip for Dissenters,free,no
+countertop-green,skill:top,account_comparison,playbook,no
+countertop-green,rule_ref,"Tunnel Goons (Nate Treme): Brute/Skulker/Erudite (+3 total), 10 HP, 8 Inventory, 2d6+ability+item vs DS",rules,no
+bramblewick-hearth,attr:str,9,rules,no
+bramblewick-hearth,attr:dex,14,rules,no
+bramblewick-hearth,attr:wil,12,rules,no
+bramblewick-hearth,hp,5,rules,no
+bramblewick-hearth,pips,6,rules,no
+bramblewick-hearth,background,Message runner,background,no
+bramblewick-hearth,birthsign,Mother,rules,no
+bramblewick-hearth,coat,Cream banded,rules,no
+bramblewick-hearth,detail,Warm wool scarf knotted around one ear,rules,no
+bramblewick-hearth,gear,Lantern oil flask; Wax-sealed route satchel; Torches; Rations (10-slot pack),background,no
+bramblewick-hearth,skill:top,warm_window_relay,background,no
+bramblewick-hearth,rule_ref,"Mausritter SRD (Isaac Williams / Losing Games): STR/DEX/WIL 3d6k2, HP d6, Pips d6, Background, Birthsign, 10-slot inventory",rules,no
+bramblewick-mend,attr:str,7,rules,no
+bramblewick-mend,attr:dex,11,rules,no
+bramblewick-mend,attr:wil,15,rules,no
+bramblewick-mend,hp,6,rules,no
+bramblewick-mend,pips,5,rules,no
+bramblewick-mend,background,Librarian,background,no
+bramblewick-mend,birthsign,Acorn,rules,no
+bramblewick-mend,coat,Grey ticked,rules,no
+bramblewick-mend,detail,Walnut-ink smudge across left whiskers,rules,no
+bramblewick-mend,gear,Scrap of old windowsill ledger; Quill and walnut ink; Torches; Rations (10-slot pack),background,no
+bramblewick-mend,skill:top,lineage_restoration,background,no
+bramblewick-mend,rule_ref,"Mausritter SRD (Isaac Williams / Losing Games): STR/DEX/WIL 3d6k2, HP d6, Pips d6, Background, Birthsign, 10-slot inventory",rules,no
+bramblewick-workshop,attr:str,15,rules,no
+bramblewick-workshop,attr:dex,11,rules,no
+bramblewick-workshop,attr:wil,8,rules,no
+bramblewick-workshop,hp,3,rules,no
+bramblewick-workshop,pips,4,rules,no
+bramblewick-workshop,background,Tin miner,background,no
+bramblewick-workshop,birthsign,Wheel,rules,no
+bramblewick-workshop,coat,Black solid,rules,no
+bramblewick-workshop,detail,Notched right ear from a snapping sash-weight,rules,no
+bramblewick-workshop,gear,Pickaxe (light d6); Tin-shim lantern shutter; Torches; Rations (10-slot pack),background,no
+bramblewick-workshop,skill:top,sill_shoring,background,no
+bramblewick-workshop,rule_ref,"Mausritter SRD (Isaac Williams / Losing Games): STR/DEX/WIL 3d6k2, HP d6, Pips d6, Background, Birthsign, 10-slot inventory",rules,no
+bramblewick-orchard,attr:str,10,rules,no
+bramblewick-orchard,attr:dex,15,rules,no
+bramblewick-orchard,attr:wil,11,rules,no
+bramblewick-orchard,hp,3,rules,no
+bramblewick-orchard,pips,5,rules,no
+bramblewick-orchard,background,Wall rover,background,no
+bramblewick-orchard,birthsign,Storm,rules,no
+bramblewick-orchard,coat,Tan marbled,rules,no
+bramblewick-orchard,detail,Shortened tail tip dusted with plaster,rules,no
+bramblewick-orchard,gear,Fishhook grappling line; Spool of linen thread; Torches; Rations (10-slot pack),background,no
+bramblewick-orchard,skill:top,wall_route_foraging,background,no
+bramblewick-orchard,rule_ref,"Mausritter SRD (Isaac Williams / Losing Games): STR/DEX/WIL 3d6k2, HP d6, Pips d6, Background, Birthsign, 10-slot inventory",rules,no
+bramblewick-kite,attr:str,8,rules,no
+bramblewick-kite,attr:dex,13,rules,no
+bramblewick-kite,attr:wil,13,rules,no
+bramblewick-kite,hp,5,rules,no
+bramblewick-kite,pips,2,rules,no
+bramblewick-kite,background,Cartographer,background,no
+bramblewick-kite,birthsign,Star,rules,no
+bramblewick-kite,coat,White patchy,rules,no
+bramblewick-kite,detail,Bright copper pin fastening her cloak at the throat,rules,no
+bramblewick-kite,gear,Charcoal map-case; Polished mica lens; Torches; Rations (10-slot pack),background,no
+bramblewick-kite,skill:top,sightline_mapping,background,no
+bramblewick-kite,rule_ref,"Mausritter SRD (Isaac Williams / Losing Games): STR/DEX/WIL 3d6k2, HP d6, Pips d6, Background, Birthsign, 10-slot inventory",rules,no
+bramblewick-lantern,attr:str,11,rules,no
+bramblewick-lantern,attr:dex,9,rules,no
+bramblewick-lantern,attr:wil,14,rules,no
+bramblewick-lantern,hp,5,rules,no
+bramblewick-lantern,pips,5,rules,no
+bramblewick-lantern,background,Grain farmer,background,no
+bramblewick-lantern,birthsign,Moon,rules,no
+bramblewick-lantern,coat,Chocolate solid,rules,no
+bramblewick-lantern,detail,Neat brass tally-ring clipped to his belt,rules,no
+bramblewick-lantern,gear,Notched measuring scoop; Seed-tally string; Torches; Rations (10-slot pack),background,no
+bramblewick-lantern,skill:top,ration_tally,background,no
+bramblewick-lantern,rule_ref,"Mausritter SRD (Isaac Williams / Losing Games): STR/DEX/WIL 3d6k2, HP d6, Pips d6, Background, Birthsign, 10-slot inventory",rules,no
+bramblewick-green,attr:str,9,rules,no
+bramblewick-green,attr:dex,12,rules,no
+bramblewick-green,attr:wil,14,rules,no
+bramblewick-green,hp,6,rules,no
+bramblewick-green,pips,1,rules,no
+bramblewick-green,background,Troubadour,background,no
+bramblewick-green,birthsign,Moon,rules,no
+bramblewick-green,coat,Grey brindle,rules,no
+bramblewick-green,detail,Tiny silver bell muted with a scrap of felt until council opens,rules,no
+bramblewick-green,gear,Walnut-shell lute; Chalked soup-list slate; Torches; Rations (10-slot pack),background,no
+bramblewick-green,skill:top,burrow_caucus,background,no
+bramblewick-green,rule_ref,"Mausritter SRD (Isaac Williams / Losing Games): STR/DEX/WIL 3d6k2, HP d6, Pips d6, Background, Birthsign, 10-slot inventory",rules,no
+fountain-hearth,stat:edge,2,rules,no
+fountain-hearth,stat:heart,3,rules,no
+fountain-hearth,stat:iron,1,rules,no
+fountain-hearth,stat:shadow,1,rules,no
+fountain-hearth,stat:wits,2,rules,no
+fountain-hearth,health,5,rules,no
+fountain-hearth,spirit,5,rules,no
+fountain-hearth,supply,5,rules,no
+fountain-hearth,momentum,2,rules,no
+fountain-hearth,asset:1,Bonded (Path),playbook,no
+fountain-hearth,asset:2,Banner-Sworn (Path),playbook,no
+fountain-hearth,asset:3,Raven (Companion),playbook,no
+fountain-hearth,vow,"Keep every steading along the aqueduct told before the sluice opens, so no downstream family wakes to a dry ditch.",background,no
+fountain-hearth,skill:top,compel_and_sojourn,playbook,no
+fountain-hearth,rule_ref,"Ironsworn SRD (Shawn Tomkin / Tomkin Press): stats 3,2,2,1,1; Health/Spirit/Supply 5; Momentum +2; 3 Assets; Background Vow",rules,no
+fountain-mend,stat:edge,1,rules,no
+fountain-mend,stat:heart,2,rules,no
+fountain-mend,stat:iron,1,rules,no
+fountain-mend,stat:shadow,2,rules,no
+fountain-mend,stat:wits,3,rules,no
+fountain-mend,health,5,rules,no
+fountain-mend,spirit,5,rules,no
+fountain-mend,supply,5,rules,no
+fountain-mend,momentum,2,rules,no
+fountain-mend,asset:1,Storyweaver (Path),playbook,no
+fountain-mend,asset:2,Herbalist (Path),playbook,no
+fountain-mend,asset:3,Tether (Ritual),playbook,no
+fountain-mend,vow,Trace the spring's old names back through three burned ledgers so the fountain honors who dug the well.,background,no
+fountain-mend,skill:top,gather_lineage,playbook,no
+fountain-mend,rule_ref,"Ironsworn SRD (Shawn Tomkin / Tomkin Press): stats 3,2,2,1,1; Health/Spirit/Supply 5; Momentum +2; 3 Assets; Background Vow",rules,no
+fountain-workshop,stat:edge,2,rules,no
+fountain-workshop,stat:heart,1,rules,no
+fountain-workshop,stat:iron,3,rules,no
+fountain-workshop,stat:shadow,1,rules,no
+fountain-workshop,stat:wits,2,rules,no
+fountain-workshop,health,5,rules,no
+fountain-workshop,spirit,5,rules,no
+fountain-workshop,supply,5,rules,no
+fountain-workshop,momentum,2,rules,no
+fountain-workshop,asset:1,Wright (Path),playbook,no
+fountain-workshop,asset:2,Improviser (Path),playbook,no
+fountain-workshop,asset:3,Shield-Bearer (Combat Talent),playbook,no
+fountain-workshop,vow,Build the stone spillway so a single apprentice with a cold chisel can clear winter ice in one watch.,background,no
+fountain-workshop,skill:top,craft_and_endure,playbook,no
+fountain-workshop,rule_ref,"Ironsworn SRD (Shawn Tomkin / Tomkin Press): stats 3,2,2,1,1; Health/Spirit/Supply 5; Momentum +2; 3 Assets; Background Vow",rules,no
+fountain-orchard,stat:edge,3,rules,no
+fountain-orchard,stat:heart,1,rules,no
+fountain-orchard,stat:iron,1,rules,no
+fountain-orchard,stat:shadow,2,rules,no
+fountain-orchard,stat:wits,2,rules,no
+fountain-orchard,health,5,rules,no
+fountain-orchard,spirit,5,rules,no
+fountain-orchard,supply,5,rules,no
+fountain-orchard,momentum,2,rules,no
+fountain-orchard,asset:1,Wayfinder (Path),playbook,no
+fountain-orchard,asset:2,Outcast (Path),playbook,no
+fountain-orchard,asset:3,Hawk (Companion),playbook,no
+fountain-orchard,vow,Find the second underground vein feeding the basin before the village stakes its whole harvest on one bore.,background,no
+fountain-orchard,skill:top,undertake_journey,playbook,no
+fountain-orchard,rule_ref,"Ironsworn SRD (Shawn Tomkin / Tomkin Press): stats 3,2,2,1,1; Health/Spirit/Supply 5; Momentum +2; 3 Assets; Background Vow",rules,no
+fountain-kite,stat:edge,2,rules,no
+fountain-kite,stat:heart,1,rules,no
+fountain-kite,stat:iron,1,rules,no
+fountain-kite,stat:shadow,3,rules,no
+fountain-kite,stat:wits,2,rules,no
+fountain-kite,health,5,rules,no
+fountain-kite,spirit,5,rules,no
+fountain-kite,supply,5,rules,no
+fountain-kite,momentum,2,rules,no
+fountain-kite,asset:1,Sighted (Path),playbook,no
+fountain-kite,asset:2,Lightbearer (Ritual),playbook,no
+fountain-kite,asset:3,Owl (Companion),playbook,no
+fountain-kite,vow,Carve flow-markers and lantern sightlines along the cistern wall so any villager can read water level at dusk from the ridge.,background,no
+fountain-kite,skill:top,visual_waymarking,playbook,no
+fountain-kite,rule_ref,"Ironsworn SRD (Shawn Tomkin / Tomkin Press): stats 3,2,2,1,1; Health/Spirit/Supply 5; Momentum +2; 3 Assets; Background Vow",rules,no
+fountain-lantern,stat:edge,2,rules,no
+fountain-lantern,stat:heart,1,rules,no
+fountain-lantern,stat:iron,2,rules,no
+fountain-lantern,stat:shadow,1,rules,no
+fountain-lantern,stat:wits,3,rules,no
+fountain-lantern,health,5,rules,no
+fountain-lantern,spirit,5,rules,no
+fountain-lantern,supply,5,rules,no
+fountain-lantern,momentum,2,rules,no
+fountain-lantern,asset:1,Alchemist (Path),playbook,no
+fountain-lantern,asset:2,Divination (Ritual),playbook,no
+fountain-lantern,asset:3,Ward (Ritual),playbook,no
+fountain-lantern,vow,Weigh every first bucket drawn from the fountain and tally seepage against intake until the ledger closes to the drop.,background,no
+fountain-lantern,skill:top,secure_assay,playbook,no
+fountain-lantern,rule_ref,"Ironsworn SRD (Shawn Tomkin / Tomkin Press): stats 3,2,2,1,1; Health/Spirit/Supply 5; Momentum +2; 3 Assets; Background Vow",rules,no
+fountain-green,stat:edge,1,rules,no
+fountain-green,stat:heart,3,rules,no
+fountain-green,stat:iron,1,rules,no
+fountain-green,stat:shadow,2,rules,no
+fountain-green,stat:wits,2,rules,no
+fountain-green,health,5,rules,no
+fountain-green,spirit,5,rules,no
+fountain-green,supply,5,rules,no
+fountain-green,momentum,2,rules,no
+fountain-green,asset:1,Loyalist (Path),playbook,no
+fountain-green,asset:2,Honorbound (Path),playbook,no
+fountain-green,asset:3,Kindred (Companion),playbook,no
+fountain-green,vow,Hold the fountain's first-bucket council open until the upland herders and lowland weavers sign the same water ledger.,background,no
+fountain-green,skill:top,forge_council_bond,playbook,no
+fountain-green,rule_ref,"Ironsworn SRD (Shawn Tomkin / Tomkin Press): stats 3,2,2,1,1; Health/Spirit/Supply 5; Momentum +2; 3 Assets; Background Vow",rules,no

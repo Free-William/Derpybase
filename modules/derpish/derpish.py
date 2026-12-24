@@ -1819,6 +1819,22 @@ def skin_rows(T, name):
     return own
 
 
+def most_round_trip(T):
+    """Every program at every scope reads back through every Most Derpish skin. Kept out of T8, which runs on each
+    check: Most skins are many (every home, both families) and only cosmetic, so they are checked once, here."""
+    bad = []
+    for v in sorted({v for v, _ in T.voices}):
+        skins = sorted({r["skin"] for r in T.most if r["voice"] == v})
+        for (n, s) in T.programs:
+            for scope in [s] + [x for x in T.scopes if x.startswith(s + "/") or (s == "" and x)]:
+                if T.program(n, scope) is not T.programs[(n, s)]:
+                    continue
+                for sk in skins:
+                    bad += ["%s at %s in %s+%s: %r reads back as %r" % (n, scope, v, sk, line, got)
+                            for line, got, want in round_trip(T, n, scope, v, sk)]
+    return bad
+
+
 def most_misses(T, name, line):
     """Words in a Most Derpish line that no row maps (Will, 2026-12-22): unskin it, and if it doesn't read back as a
     step, return the words that neither the voice's own sentences, the skin's rows nor the lexicon know. Each one is a
@@ -2205,7 +2221,7 @@ def check(T):
                         pats[key] = w
                 if missing:
                     continue
-                skins = [None] + sorted({r["skin"] for r in T.skins + T.most if r["voice"] == v})
+                skins = [None] + sorted({r["skin"] for r in T.skins if r["voice"] == v})   # Most skins: most_round_trip, run once
                 for (n, s) in T.programs:
                     for scope in [s] + [x for x in T.scopes if x.startswith(s + "/") or (s == "" and x)]:
                         if T.program(n, scope) is not T.programs[(n, s)]:

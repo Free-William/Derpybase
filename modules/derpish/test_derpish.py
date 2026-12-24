@@ -2544,8 +2544,8 @@ def t59_python_works_out_both_sides():
 def t63_most_derpish():
     """Will (2026-12-22): Most Derpish is a cosmetic register over Derpish or High Derpish that brings back tiny-kaiju
     energy. Its swaps may use any word, but must lose nothing: every line reads back as exactly the same step rows."""
-    res = dict((c, g) for c, g, _ in lang.check(T))
-    ok(res.get("T8"), "T8: every program reads back through each Most Derpish skin (rows/most.csv)")
+    bad = lang.most_round_trip(T)
+    ok(not bad, "every program reads back through each Most Derpish skin (rows/most.csv): %s" % bad[:3])
     skins = {(r["skin"], r["voice"]) for r in T.most}
     ok({v for _, v in skins} == {"little", "butler"}, "Most Derpish sits over both registers: %s" % sorted(skins))
     lines = lang.render_steps(T, "days in each month", "calendar", "little")

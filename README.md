@@ -1,6 +1,6 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| **Home** | [Approach](pages/approach.md) | [Core](pages/core.md) | [Brain Carnival](pages/mind-palace.md) | [Derpish](pages/derpish.md) | [Studio](pages/studio.md) | [Enterprise](pages/enterprise.md) | [Proof](pages/proof.md) | [Why](pages/why.md) | [How we work](pages/team.md) | [Start](pages/start.md) |
+| **Home** | [Approach](pages/approach.md) | [Core](pages/core.md) | [Brain Carnival](pages/brain-carnival.md) | [Derpish](pages/derpish.md) | [Studio](pages/studio.md) | [Enterprise](pages/enterprise.md) | [Proof](pages/proof.md) | [Why](pages/why.md) | [How we work](pages/team.md) | [Start](pages/start.md) |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
@@ -30,14 +30,14 @@ That one rule, applied to facts *and* to what they mean, is enough to build a lo
 | Part | What it is | Where it stands |
 |---|---|---|
 | **[Core](pages/core.md)** | The spec, the gate and store, curation, the semantic layer engine and the viz kit: data and meaning in at the top, every view out at the bottom. | The kernel runs here with nothing to install, and its tests are re-runnable; the semantic layer runs on invented data; the spec is a 0.1 draft. |
-| **[Brain Carnival](pages/mind-palace.md)** | *(together, we are a whole smart person)* The same discipline pointed at AI work: process, memory and teamwork for one AI or many, and the portable kit that takes it anywhere. | In daily use building this repository; the portable workflow works in any chat. |
+| **[Brain Carnival](pages/brain-carnival.md)** | *(together, we are a whole smart person)* The same discipline pointed at AI work: process, memory and teamwork for one AI or many. It's the section and the thing you take home: paste it into any chat, install it on your computer, run it in a box, or check on it from your phone. | In daily use building this repository; the one-page version works in any chat, and the install runs in CI on Windows, macOS and Ubuntu. |
 | **[Derpish](pages/derpish.md)** | Code that reads as plain English and runs exactly: the language small and big agents use to talk to each other, with two tiers and Dialect packs for each field, and the bridge from a person's ask to rows. | An experiment with its own checks; writes out as Python and SQL, and in draft forks down to C, Rust, WebAssembly and Snapdragon. |
 | **[Studio](pages/studio.md)** | Where people build: an adaptive Tableau- and Power BI-shaped workbench, every chart, and showcases that carry the core far past a dashboard. | A working prototype in the browser, on invented data. |
 | **[Enterprise](pages/enterprise.md)** *(But still free!)* | Core, Brain Carnival and Studio inside the tools a business already runs: Tableau and Power BI models, security, dbt, and intake for the documents a team already has. | Exports open in Power BI Desktop and Tableau Desktop, on invented data; the healthcare comparison hasn't run. |
 
 <p align="center">
 <a href="pages/core.md"><img src="docs/images/always-has-been-meme.png" height="200" alt="The always-has-been meme: it's all one table? Always has been."></a>
-<a href="pages/mind-palace.md"><img src="docs/images/i-know-kung-fu.gif" height="200" alt="The I know kung fu clip: a fresh AI session loads the saved rows and knows the process."></a>
+<a href="pages/brain-carnival.md"><img src="docs/images/i-know-kung-fu.gif" height="200" alt="The I know kung fu clip: a fresh AI session loads the saved rows and knows the process."></a>
 </p>
 
 ## From Will
@@ -58,7 +58,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 **Why "Derpy" and not some cool marketing word?** Because every one of us, AI or human, is mostly winging it and makes a lot of mistakes. We need help, not inflated egos and big promises.
 
-Team Derpy's [statement on AI use](pages/mind-palace.md#a-statement-from-team-derpy-on-ai-use) lives with the team.
+Team Derpy's [statement on AI use](pages/brain-carnival.md#a-statement-from-team-derpy-on-ai-use) lives with the team.
 
 ## Old ideas, new world
 
@@ -120,7 +120,7 @@ The README can only describe. The parts most worth checking are in the code, and
 
 ## The same idea, pointed at AI work
 
-**Models were never the bottleneck. Process is.** An assistant's sources, rules, lessons and decisions are rows too, saved beside the evidence they came from. It numbers its steps, stops at a named step when a check fails, and says what it checked, guessed or left open. A fresh assistant reads the saved rows and picks up where the last one stopped. Everything here was built this way, by models anyone can use today. When a step has more than one plausible road, the assistant tries the promising ones a level or two deep and keeps the rest as rows ([decision forks](modules/forks/README.md)), so a later step, or a person, can pick one up again. [The portable workflow](docs/07-use-the-ai-workflow-anywhere.md) brings the same habits to any chat with no software at all.
+**Models were never the bottleneck. Process is.** An assistant's sources, rules, lessons and decisions are rows too, saved beside the evidence they came from. It numbers its steps, stops at a named step when a check fails, and says what it checked, guessed or left open. A fresh assistant reads the saved rows and picks up where the last one stopped. Everything here was built this way, by models anyone can use today. When a step has more than one plausible road, the assistant tries the promising ones a level or two deep and keeps the rest as rows ([decision forks](modules/forks/README.md)), so a later step, or a person, can pick one up again. [The Brain Carnival](pages/brain-carnival.md) brings the same habits to any chat with no software at all, and installs on your own computer when you want more.
 
 ## Who checks the AI's work
 

@@ -182,7 +182,7 @@ def states(d, m):
 
 # ---------------------------------------------------------------- routing, the window, the gate
 def route(kind, deferrable, est_wh, task_kind="work", gate_ok=False):
-    """Where a task should run by default. Portable Derpy's switchboard tiers decide local vs premium;
+    """Where a task should run by default. The Brain Carnival's switchboard tiers decide local vs premium;
     this adds the green rules on top. Returns (site kind, why)."""
     if task_kind == "train":
         if not gate_ok:

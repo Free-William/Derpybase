@@ -1,6 +1,6 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Brain Carnival](mind-palace.md) | [Derpish](derpish.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | **Start** |
+| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Brain Carnival](brain-carnival.md) | [Derpish](derpish.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | **Start** |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
@@ -51,8 +51,8 @@ project/                   the project itself as rows: a generated status page, 
 | Part | What it does | Also in |
 |---|---|---|
 | [Starters](../starters/README.md) | Eleven small doorways, each with a sample, a first result and one refusal | [Studio](studio.md) |
-| [The portable workflow](../docs/07-use-the-ai-workflow-anywhere.md) | The same habits in any chat, with no software at all | [Brain Carnival](mind-palace.md) |
-| [Installer and Derpy Home](../installer/README.md) | No account, no cloud: drop a file, approve what it means, see it in Studio | [Brain Carnival](mind-palace.md) |
+| [The Brain Carnival in any chat](../docs/07-use-the-ai-workflow-anywhere.md) | The same habits in any chat, with no software at all | [Brain Carnival](brain-carnival.md) |
+| [The Brain Carnival on your computer (installer and Derpy Home)](../installer/README.md) | No account, no cloud: drop a file, approve what it means, see it in Studio | [Brain Carnival](brain-carnival.md) |
 | [The reference kernel](../kernel/README.md) | The gate and the store in about 850 lines of Python and SQLite, 188 witness checks, 66 deliberate breaks all caught | [Core](core.md) |
 | [Report Workshop](../starters/report-workshop.md) | Requirements, SQL and mockups to a semantic layer and dashboards | [Enterprise](enterprise.md) |
 <!-- parts:end -->

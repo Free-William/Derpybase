@@ -1,12 +1,12 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Approach](approach.md) | **Core** | [Brain Carnival](mind-palace.md) | [Derpish](derpish.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
+| [Home](../README.md) | [Approach](approach.md) | **Core** | [Brain Carnival](brain-carnival.md) | [Derpish](derpish.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
 # DERPYBase Core
 
-**The whole hourglass: data and meaning come in at the top, one curated store sits at the waist, and every view anyone needs comes out at the bottom.** The spec says what a row must carry. The kernel's gate decides what gets in. Curation (a person approving, a rule clearing routine cases, a small model like the savant filling the gaps the rules leave) settles what the gate holds. The semantic layer engine plans every answer from the rows and generates the stars, wide tables, rollups and BI models people read, and the viz kit draws them. It is a [complete semantic layer](../spec/complete-layer/README.md): a star, a data mart and key-set filters answer together, with no fan or chasm traps, and the whole middle can be explored. The [Brain Carnival](mind-palace.md), [Studio](studio.md) and [Enterprise](enterprise.md) are all built on this.
+**The whole hourglass: data and meaning come in at the top, one curated store sits at the waist, and every view anyone needs comes out at the bottom.** The spec says what a row must carry. The kernel's gate decides what gets in. Curation (a person approving, a rule clearing routine cases, a small model like the savant filling the gaps the rules leave) settles what the gate holds. The semantic layer engine plans every answer from the rows and generates the stars, wide tables, rollups and BI models people read, and the viz kit draws them. It is a [complete semantic layer](../spec/complete-layer/README.md): a star, a data mart and key-set filters answer together, with no fan or chasm traps, and the whole middle can be explored. The [Brain Carnival](brain-carnival.md), [Studio](studio.md) and [Enterprise](enterprise.md) are all built on this.
 
 **Small on purpose.** Everything is a row in one tall table: each fact, definition, rule, link and decision says where it came from, when it was true, when it was learned, and who or what approved it. A gate admits a batch, holds what it can't place, or refuses it whole; nothing is edited in place, and every view is rebuilt from the rows.
 

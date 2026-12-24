@@ -3,7 +3,7 @@ id,pocket
 version,0.1.0
 kind,pack
 title,"Derpy Pocket: your phone and your PC's Derpy, through a postbox that can't read the mail"
-for,"A phone app (installable web page) for Personal DERPYBase: glance, what needs you, approvals with a PIN, team talk, notes and small files, the little door's Stop. The PC only calls out to a postbox of sealed envelopes; every verb, tier and limit is a row."
+for,"A phone app (installable web page) for the Brain Carnival on your computer (once Personal DERPYBase): glance, what needs you, approvals with a PIN, team talk, notes and small files, the little door's Stop. The PC only calls out to a postbox of sealed envelopes; every verb, tier and limit is a row."
 needs,
 python,
 depends,

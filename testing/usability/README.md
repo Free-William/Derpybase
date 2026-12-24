@@ -1,6 +1,6 @@
 # The usability floor
 
-Before any authoring UX is called done (Studio, its modules, the plugins, portable Derpy), it passes two checks:
+Before any authoring UX is called done (Studio, its modules, the plugins, the Brain Carnival), it passes two checks:
 
 - **The gamer check** (feel): feedback, sound with captions, flow, state at a glance, motion, accessibility. See
   `semantic-layer/ux/feel/README.md`.

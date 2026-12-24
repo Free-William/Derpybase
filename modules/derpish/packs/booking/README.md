@@ -1,6 +1,6 @@
 # Finding a visit that stays in one room
 
-Use `book one room` at `calendar/booking` with two people's free diaries, a list of rooms and a positive whole-minute duration. Supply one entry per room with a unique text name and its complete diary. Put every diary on the same timeline first. The end minute is exclusive.
+Use `book one room` at `calendar/booking` with two people's free diaries, a list of rooms and a positive whole-minute duration. Supply one entry per room with a unique text name and its complete diary. A missing, non-text or whitespace-only name holds the request before sorting. Duplicate names return an `ask` action for the requester to distinguish the rooms, even if their diaries differ. Names are compared exactly. An empty list means unavailable, while a missing or malformed diary holds the request. Put every diary on the same timeline first. The end minute is exclusive.
 
 ```json
 {

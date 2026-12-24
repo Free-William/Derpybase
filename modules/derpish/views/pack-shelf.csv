@@ -267,6 +267,7 @@ robot,healthcare,1,healthcare/gearwell,term
 roll,tabletop,1,games/tabletop/rules,term
 room diary valid,booking,1,calendar/booking,verb
 room name,booking,1,calendar/booking,verb
+room name valid,booking,1,calendar/booking,verb
 room offer,booking,1,calendar/booking,verb
 roster,healthcare,1,healthcare/gearwell,term
 running balances,ledger,1,business/ledger,verb

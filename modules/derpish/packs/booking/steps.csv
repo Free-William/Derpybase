@@ -112,7 +112,7 @@ check passed,calendar/booking,1,answer,field,"finding|""result"""
 everyone free,calendar/booking,1,checks,try each,@tests|candidate|always
 everyone free,calendar/booking,2,results,values of,checks
 everyone free,calendar/booking,3,answer,every where,results|check passed
-room name,calendar/booking,1,answer,field,"room|""name"""
+room name,calendar/booking,1,answer,look up,"room|""name"""
 room offer,calendar/booking,1,room diary,field,"room|""diary"""
 room offer,calendar/booking,2,room spans,merge free intervals,room diary
 room offer,calendar/booking,3,room starts,each,room spans|free start
@@ -127,7 +127,10 @@ room offer,calendar/booking,11,two fields,with,"one field|""start""|chosen"
 room offer,calendar/booking,12,answer,with,"two fields|""end""|last"
 has offer,calendar/booking,1,start,field,"offer|""start"""
 has offer,calendar/booking,2,answer,is whole number,start
-room diary valid,calendar/booking,1,spans,field,"room|""diary"""
+room name valid,calendar/booking,1,label,room name,room
+room name valid,calendar/booking,2,empty,is empty,label
+room name valid,calendar/booking,3,answer,not,empty
+room diary valid,calendar/booking,1,spans,look up,"room|""diary"""
 room diary valid,calendar/booking,2,answer,every where,spans|positive free span
 book one room,calendar/booking,1,first ok,every where,first|positive free span
 book one room,calendar/booking,2,second ok,every where,second|positive free span
@@ -153,4 +156,14 @@ book one room,calendar/booking,21,found,count,ordered
 book one room,calendar/booking,22,none,is,found|0
 book one room,calendar/booking,23,best,first of,ordered
 book one room,calendar/booking,24,slot,held when,"none|best|""no room free for full visit"""
-book one room,calendar/booking,25,answer,held when,"invalid|slot|""check duration and free intervals"""
+book one room,calendar/booking,25,names,each,rooms|room name
+book one room,calendar/booking,26,unique names,without repeats,names
+book one room,calendar/booking,27,room count,count,rooms
+book one room,calendar/booking,28,name count,count,unique names
+book one room,calendar/booking,29,unique,is,room count|name count
+book one room,calendar/booking,30,question,ask,"""requester""|""Which room do you mean? Please give each room a unique name."""
+book one room,calendar/booking,31,offer,either,unique|slot|question
+book one room,calendar/booking,32,checked,held when,"invalid|offer|""check duration and free intervals"""
+book one room,calendar/booking,33,names ok,every where,rooms|room name valid
+book one room,calendar/booking,34,bad name,not,names ok
+book one room,calendar/booking,35,answer,held when,"bad name|checked|""room name needs nonblank text"""

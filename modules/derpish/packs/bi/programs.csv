@@ -12,6 +12,7 @@ sample size,business/reporting,row,answer,the sample size of {1},Read the sample
 sample total,business/reporting,row,answer,the sample total of {1},Find a sample row total by count times mean.,B35 pooled mean
 pooled mean,business/reporting,pile,answer,the pooled mean of {1},Find an exact fraction pooled mean and hold negative sample counts.,B35 pooled mean
 site pooled means,business/reporting,rows,answer,the site pooled means of {1},Exact pooled mean per site as a fraction so rounding cannot move over a cutoff.,B35 pooled mean
+paired sample size,business/reporting,row,answer,the paired sample size of {1},Use the count only when the sample total is present.,B35 counted totals
 site approximate means,business/reporting,rows,answer,the site approximate means of {1},Approximate grouped mean by divide each; use site pooled means for exact cutoff checks.,B35 pooled mean
 has period,business/reporting,line,answer,whether {1} has a period field,Check whether a visit row has a period key.,B35 sparse retention
 missing period,business/reporting,line,answer,whether {1} lacks a period field,Check whether a visit row lacks the period key.,B35 sparse retention

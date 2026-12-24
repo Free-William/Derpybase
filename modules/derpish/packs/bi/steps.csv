@@ -164,3 +164,9 @@ sample middle,business/reporting,2,values,each,valid|exact sample
 sample middle,business/reporting,3,answer,median of,values
 site medians,business/reporting,1,sites,group,rows|site name
 site medians,business/reporting,2,answer,each pile,sites|sample middle
+reading present,business/reporting,1,answer,field,"row|""present"""
+decimal middle,business/reporting,1,valid,keep,pile|reading present
+decimal middle,business/reporting,2,values,each,valid|exact sample
+decimal middle,business/reporting,3,answer,median of,values
+site decimal medians,business/reporting,1,sites,group,rows|site name
+site decimal medians,business/reporting,2,answer,each pile,sites|decimal middle

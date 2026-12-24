@@ -1,6 +1,6 @@
 # BI pack
 
-Load the bi pack in the business/reporting scope. Use whole numbers throughout.
+Load the bi pack in the business/reporting scope. Use whole numbers unless a program specifies otherwise.
 
 * **score order** takes rows with wins and points. It lists complete rows by descending wins and then descending points. Ties keep their input order. If either field is null or held, the row stays in the pending group at the end, unchanged. If all rows are pending there is no winner. Each key subtracts its own score from a zero formed by subtracting the other score from itself. That makes both keys depend on both scores. Sort points first, then wins, using stable sorts. The list program runs in the interpreter and generated Python.
 * **checked rate order** takes one line with first_count, first_total, next_count and next_total. The interpreter and generated Python hold invalid or missing inputs. Each total must be positive and each count between zero and its total. The result says whether the first completion rate meets or exceeds the next. Compare the missed shares in reverse order, multiplying each missed count by the opposite total. For example, 100000008 of 100000009 falls short of 100000009 of 100000010 even when the displayed rates agree. SQLite needs INTEGER inputs and can still return NULL for an overflowing product. Treat that as undecided.
@@ -13,3 +13,5 @@ For SQLite, run **rate check** on the same row first. Only a result of 1 permits
 For SQLite, keep score rows in an untyped or STRICT ANY table. Pass complete integer rows only. Rows with NULL or non-integer scores hold.
 
 Run the replay with `python3 modules/derpish/test_b35_derpish_packs_sql.py` from the repository root.
+
+* **site decimal medians** takes rows from `measurements.measurement(site, reading)`. Supply decimal text, finite Decimal values, integers or null. Report a validation error before running the report. Only null sets `present` to false. Keep one measurement unit per report. The stored Decimal retains its scale, and the existing `exact sample` step converts it to a fraction for arithmetic. Readings 3 and 0.10 give 31/20. A site with only nulls stays visible with a missing hold. Run `python3 -m unittest test_decimal_medians` here for 2,800 samples across three Python paths.

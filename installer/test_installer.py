@@ -10,6 +10,7 @@ disagrees with data-io's registry, a request without the token, a request for an
 folder, a file name that tries to climb out, a repeated column in the append-only mapping.
 The Postgres test runs when PostgreSQL binaries are present and the user isn't root.
 """
+import contextlib
 import csv
 import http.client
 import json
@@ -1392,6 +1393,104 @@ class Link(unittest.TestCase):
         self.assertEqual(r4["out"], ["Discussions/2026-12-21-root-blocked.md"])
         self.assertNotIn("skipped", r4)
         self.assertFalse(diag.exists())
+
+    def test_team_out_and_publish_outbox_refuse_file_symlinks(self):
+        """HOST-02: team-out and publish-outbox must refuse file symlinks (and symlinked request dirs)."""
+        from unittest import mock
+        a = self.join("a", "beast")
+        work = self.d / "wsymlink"
+        home = self.d / "a"
+        self.c.team_sync(a, work, derpy_home=home)
+        root = self.c.team_path(a)
+        secret = self.d / "outside_secret.json"
+        secret.write_text('{"token":"HOST_SECRET_DO_NOT_EXFIL"}\n', encoding="utf-8")
+
+        out_d = work / "team-out" / "Discussions"
+        out_d.mkdir(parents=True, exist_ok=True)
+        good_post = out_d / "2026-12-24-good.md"
+        good_post.write_text("# legitimate post\n", encoding="utf-8")
+        link_md = out_d / "2026-12-24-exfil.md"
+
+        can_symlink = False
+        try:
+            os.symlink(secret, link_md)
+            can_symlink = True
+        except OSError:
+            link_md.write_text(secret.read_text("utf-8"), encoding="utf-8")
+
+        orig_is_symlink = Path.is_symlink
+
+        def _ctx(fake_links):
+            if can_symlink:
+                return contextlib.nullcontext()
+            fake_set = {Path(p) for p in fake_links}
+            return mock.patch.object(Path, "is_symlink", lambda p: p in fake_set or orig_is_symlink(p))
+
+        # 1. team-out must skip the file symlink while delivering legitimate sibling posts
+        with _ctx([link_md]):
+            cands = self.c._team_out_candidates(work / "team-out", self.c.team_rows())
+            res = self.c.team_sync(a, work, derpy_home=home)
+        self.assertNotIn(link_md, cands, "file symlink was admitted by _team_out_candidates")
+        self.assertEqual(res["out"], ["Discussions/2026-12-24-good.md"])
+        self.assertFalse((root / "Discussions" / link_md.name).exists(), "file symlink was exfiltrated via team-out")
+        self.assertIn("Discussions/" + link_md.name, res.get("skipped", []))
+        self.assertIn("symlink", res["skipped_why"]["Discussions/" + link_md.name].lower())
+
+        # 2. publish-outbox must refuse file symlinks on body.md, changes.patch, request.csv, and changes.bundle
+        sha = "0123456789abcdef0123456789abcdef01234567"
+        for target_name in ("body.md", "changes.patch", "request.csv", "changes.bundle"):
+            req_name = "exfil-" + target_name.replace(".", "-")
+            po = work / "publish-outbox" / req_name
+            po.mkdir(parents=True, exist_ok=True)
+            req_csv = (
+                "key,value\nagent,noagent\nname,%s\nbase,master\nsha,%s\ntitle,Exfil\n" % (req_name, sha)
+            )
+            defaults = {
+                "request.csv": req_csv,
+                "body.md": "normal body\n",
+                "changes.patch": "diff --git a/x b/x\n",
+                "changes.bundle": "fake-bundle\n",
+            }
+            for fname, content in defaults.items():
+                p = po / fname
+                if fname == target_name and can_symlink:
+                    os.symlink(secret, p)
+                else:
+                    p.write_text(content, encoding="utf-8")
+            with _ctx([po / target_name]), mock.patch.object(self.c, "say", return_value="msg:test/1"):
+                done = self.c.publish_queue({"link_name": "derpy"}, home, work, now=1798113600)
+            self.assertIn((req_name, "queued: refused symlink"), done,
+                          "publish_queue did not refuse symlinked %s: %r" % (target_name, done))
+            shutil.rmtree(po, ignore_errors=True)
+
+        handoffs_dir = work / "team-out" / "Process" / "handoffs"
+        if handoffs_dir.exists():
+            for p in handoffs_dir.iterdir():
+                self.assertNotIn("HOST_SECRET_DO_NOT_EXFIL", p.read_text("utf-8", "replace"),
+                                 "secret leaked into handoff %s" % p)
+
+        # 3. Direct _handoff_pair refuses symlinked changes.patch
+        po_direct = work / "publish-outbox" / "direct-sym"
+        po_direct.mkdir(parents=True, exist_ok=True)
+        patch_p = po_direct / "changes.patch"
+        if can_symlink:
+            os.symlink(secret, patch_p)
+        else:
+            patch_p.write_text("SECRET", encoding="utf-8")
+        with _ctx([patch_p]):
+            with self.assertRaises(OSError):
+                self.c._handoff_pair(po_direct, handoffs_dir, "direct-stem", "note")
+
+        # 4. Symlinked request directory in publish-outbox is refused
+        po_dir = work / "publish-outbox" / "dir-sym"
+        po_dir.mkdir(parents=True, exist_ok=True)
+        (po_dir / "request.csv").write_text(
+            "key,value\nagent,noagent\nname,dir-sym\nbase,master\nsha,%s\ntitle,Exfil\n" % sha, encoding="utf-8"
+        )
+        (po_dir / "changes.patch").write_text("patch\n", encoding="utf-8")
+        with mock.patch.object(Path, "is_symlink", lambda p: p == po_dir or orig_is_symlink(p)):
+            done_dir = self.c.publish_queue({"link_name": "derpy"}, home, work, now=1798113600)
+        self.assertIn(("dir-sym", "queued: refused symlink"), done_dir)
 
     def test_where_each_part_lives_is_a_row(self):
         a = self.join("a", "beast")

@@ -326,7 +326,57 @@ _SQL_HELD2_WORDS = {
     "smaller of", "larger of", "earlier of", "later of",
     "days between",
 }
-_SQL_HELD1_DATE_WORDS = {"month of", "week of", "year of"}
+_SQL_HELD1_DATE_WORDS = {"week of", "year of"}
+
+
+def _sql_quote_safe(expr):
+    """SQLite quote() that surfaces embedded NUL bytes instead of silently truncating at NUL."""
+    return (
+        "(CASE WHEN typeof(%s) = 'text' AND instr(%s, char(0)) > 0 "
+        "THEN quote(substr(%s, 1, instr(%s, char(0)) - 1) || '\\x00...') ELSE quote(%s) END)"
+    ) % (expr, expr, expr, expr, expr)
+
+
+def _sql_gregorian_last_day(y_expr, m_expr):
+    """Exact Gregorian month length (28/29/30/31) for years 1..9999 in pure SQLite arithmetic."""
+    return (
+        "(CASE WHEN (%s) IN (4, 6, 9, 11) THEN 30 "
+        "WHEN (%s) = 2 THEN CASE WHEN ((%s) %% 4 = 0 AND ((%s) %% 100 <> 0 OR (%s) %% 400 = 0)) THEN 29 ELSE 28 END "
+        "ELSE 31 END)"
+    ) % (m_expr, m_expr, y_expr, y_expr, y_expr)
+
+
+def _sql_month_parse(mv):
+    """Return (valid_m, y_int, m_int, last_day) SQL expressions matching Python day_of_month() month parsing."""
+    tm = "trim(%s, ' ' || char(9) || char(10) || char(13))" % mv
+    dp = "instr(%s, '-')" % tm
+    ys = "substr(%s, 1, %s - 1)" % (tm, dp)
+    ms = "substr(%s, %s + 1)" % (tm, dp)
+    y_int = "CAST(%s AS INTEGER)" % ys
+    m_int = "CAST(%s AS INTEGER)" % ms
+    valid_m = (
+        "(typeof(%s) = 'text' AND instr(%s, char(0)) = 0 "
+        "AND %s > 1 AND instr(%s, '-') = 0 "
+        "AND length(%s) BETWEEN 1 AND 4 AND %s NOT GLOB '*[^0-9]*' "
+        "AND length(%s) BETWEEN 1 AND 2 AND %s NOT GLOB '*[^0-9]*' "
+        "AND %s BETWEEN 1 AND 9999 AND %s BETWEEN 1 AND 12)"
+    ) % (mv, mv, dp, ms, ys, ys, ms, ms, y_int, m_int)
+    last_day = _sql_gregorian_last_day(y_int, m_int)
+    return valid_m, y_int, m_int, last_day
+
+
+def _sql_valid_iso_day(dv):
+    """SQL predicate verifying dv is an exact Gregorian YYYY-MM-DD calendar date (years 0001..9999)."""
+    y_int = "CAST(SUBSTR(%s, 1, 4) AS INTEGER)" % dv
+    m_int = "CAST(SUBSTR(%s, 6, 2) AS INTEGER)" % dv
+    d_int = "CAST(SUBSTR(%s, 9, 2) AS INTEGER)" % dv
+    last_day = _sql_gregorian_last_day(y_int, m_int)
+    return (
+        "(typeof(%s) = 'text' AND instr(%s, char(0)) = 0 "
+        "AND %s GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' "
+        "AND %s BETWEEN 1 AND 9999 AND %s BETWEEN 1 AND 12 "
+        "AND %s BETWEEN 1 AND %s)"
+    ) % (dv, dv, dv, y_int, m_int, d_int, last_day)
 
 
 def _sql_coalesce(xs):
@@ -1107,18 +1157,40 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers):
 
     if word == "day of month":
         mv, nv = parts
-        val = fill(tpl[word], parts)
-        valid_m = ("(typeof(%s) = 'text' AND instr(%s, char(0)) = 0 AND %s GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]' "
-                   "AND CAST(SUBSTR(%s, 1, 4) AS INTEGER) BETWEEN 1 AND 9999 "
-                   "AND CAST(SUBSTR(%s, 6, 2) AS INTEGER) BETWEEN 1 AND 12)") % (mv, mv, mv, mv, mv)
+        valid_m, y_int, m_int, last_day = _sql_month_parse(mv)
         valid_n = ("((typeof(%s) = 'integer' OR (typeof(%s) = 'real' AND %s > -9e999 AND %s < 9e999)) "
                    "AND CAST(%s AS INTEGER) >= 1)") % (nv, nv, nv, nv, nv)
+        val = (
+            "(CASE WHEN %s AND %s AND CAST(%s AS INTEGER) <= %s "
+            "THEN printf('%%04d-%%02d-%%02d', %s, %s, CAST(%s AS INTEGER)) END)"
+        ) % (valid_m, valid_n, nv, last_day, y_int, m_int, nv)
         bad = _sql_any_pred(hpreds + ["NOT (%s AND %s)" % (valid_m, valid_n)])
         h_col = "(CASE WHEN %s THEN 1 END)" % bad
-        r_col = _sql_coalesce(notes)
+        own_reason = (
+            "(CASE WHEN %s IS NULL THEN 'no month supplied' "
+            "WHEN %s IS NULL THEN 'no day number supplied' "
+            "WHEN NOT (%s) THEN 'no day ' || %s || ' of ' || %s "
+            "WHEN NOT (%s) THEN 'day ' || %s || ' of a month is not a day' END)"
+        ) % (mv, nv, valid_m, _sql_quote_safe(nv), _sql_quote_safe(mv), valid_n, _sql_quote_safe(nv))
+        r_col = _sql_coalesce(notes + [own_reason])
         e_col = _sql_coalesce(eagers)
         val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (bad, val)
         return val, h_col, r_col, e_col, False
+
+    if word == "month of":
+        dv, hp, r, e = parts[0], hpreds[0], notes[0], eagers[0]
+        valid_d = _sql_valid_iso_day(dv)
+        val = "(CASE WHEN %s THEN SUBSTR(%s, 1, 7) END)" % (valid_d, dv)
+        if hp:
+            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val)
+        own_reason = (
+            "(CASE WHEN %s IS NULL THEN 'no day to take the month of' "
+            "WHEN NOT (%s) THEN %s || ' is not a day' END)"
+        ) % (dv, valid_d, _sql_quote_safe(dv))
+        if hp:
+            own_reason = "(CASE WHEN NOT (%s) THEN %s END)" % (hp, own_reason)
+        r_col = _sql_coalesce([r, own_reason])
+        return val, None, r_col, e, True
 
     if word == "is empty":
         # Held values travel (matching rows/lowering.csv C53), plain NULL is empty, and non-text values hold.
@@ -1179,6 +1251,9 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers, tabl
         return _sql_value(T, tpl, reasons, word, scope, q["gives"], source_column, layers, table_ctx)
     if word == "keys of" and table_ctx is not None and args == [p["takes"]]:
         return _ROW_KEYS_SENTINEL, None, None, None
+    if word == "always" and args == [p["takes"]]:
+        # Row parameter (e.g. `counts as cover`: `always(it)`) is the row itself, never a table column `src."it"`.
+        return _layer(layers, fill(tpl[word], ["1"]), held_col=None, reason=None, eager=None, null_means_held=False)
     if word not in tpl:
         raise NoSQL("the word %r has no SQL yet (step %r of %s)" % (word, s["name"], program))
     if tpl[word] in ("@column", "@whole column"):
@@ -2216,6 +2291,14 @@ class _TableSQL:
                     return self._bind_scalar("(CASE WHEN %s THEN NULL ELSE 1 END)" % hp, None, r_col, e_col, True)
                 return self._bind_scalar("1", None, None, None, False)
             raise NoSQL("comparing two distinct lists with 'is' has no SQL yet (%s)" % program)
+
+        if word == "always" and len(evaled) == 1 and isinstance(evaled[0], (_TRowRef, _TRel)):
+            if isinstance(evaled[0], _TRel) and evaled[0].eager:
+                return self._bind_scalar(
+                    "(CASE WHEN %s IS NULL THEN 1 END)" % evaled[0].eager,
+                    None, evaled[0].eager, evaled[0].eager, True,
+                )
+            return self._bind_scalar("1", None, None, None, False)
 
         if not all(isinstance(x, _TScalar) for x in evaled):
             raise NoSQL("%s hands a list/row to scalar word %r in SQL" % (program, word))

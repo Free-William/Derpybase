@@ -1,9 +1,15 @@
-scenario,group,first_dx,first_px,status,offset,second_dx,second_px,label
-CB01,old,O80,,01,35,O80,,Two term deliveries 35 days apart after age 80
-CB02,any,J189,,01,2,I509,,Concurrent acute beds at different hospitals for two nights
-CB03,any,I509,,20,42,J189,,Fresh admission 38 days after expired discharge
-CB04,any,K8000,0FT44ZZ,01,90,K8000,0FT44ZZ,Second total gallbladder resection
-CB05,any,C641,0TT00ZZ,01,70,C641,0TT00ZZ,Right kidney removal after earlier right kidney removal
-CB06,any,I739,0Y6D0Z1,01,60,S82002A,,Left patella fracture after left above-knee amputation
-CB07,young,O4703 Z3A34,,01,14,O26891 Z3A12,,Gestational age drops 22 weeks over 14 days
-CB08,any,J189 Z89512,,01,45,S92002A,,Left heel fracture after documented absence below left knee
+scenario,group,first_dx,first_px,status,offset,second_dx,second_px,label,family
+CB01,old,O80,,01,35,O80,,Two term deliveries 35 days apart after age 80,CB
+CB02,any,J189,,01,2,I509,,Concurrent acute beds at different hospitals for two nights,CB
+CB03,any,I509,,20,42,J189,,Fresh admission 38 days after expired discharge,CB
+CB04,any,K8000,0FT44ZZ,01,90,K8000,0FT44ZZ,Second total gallbladder resection,CB
+CB05,any,C641,0TT00ZZ,01,70,C641,0TT00ZZ,Right kidney removal after earlier right kidney removal,CB
+CB06,any,I739,0Y6D0Z1,01,60,S82002A,,Left patella fracture after left above-knee amputation,CB
+CB07,young,O4703 Z3A34,,01,14,O26891 Z3A12,,Gestational age drops 22 weeks over 14 days,CB
+CB08,any,J189 Z89512,,01,45,S92002A,,Left heel fracture after documented absence below left knee,CB
+CD01,any,I739 Z89431,,01,30,S92351A,,Right fifth metatarsal fracture after documented absence of the right foot,
+CD02,any,I739 Z89512,,01,30,S92512A,,Left toe fracture after documented absence below the left knee,
+CD03,female,N390 Z90710,,01,40,D250,,Uterine fibroid after documented absence of uterus and cervix,
+CD04,any,J189 Z9081,,01,30,D735,,Spleen abscess after documented absence of the spleen,
+CD05,female,N390 Z90722,,01,30,N8311,,Right ovarian cyst after documented absence of both ovaries,
+CD06,any,I739 Z89431,,01,30,S92512A,,"Control: right foot absent, then a LEFT toe fracture (should not flag)",

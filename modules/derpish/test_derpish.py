@@ -2693,6 +2693,7 @@ def t_b34_sql_held_predicates():
     (`either`, `not`, `both`, `any of`, `is`, `is one of`, `day of month`, `is empty`, `always`)."""
     import compile as cp
     import itertools
+    import json
 
     def norm_py(v):
         if isinstance(v, lang.Held):
@@ -2701,6 +2702,8 @@ def t_b34_sql_held_predicates():
             return ("val", v.isoformat())
         if isinstance(v, bool):
             return ("val", int(v))
+        if isinstance(v, dict):
+            return ("val", {k: (val.isoformat() if isinstance(val, dt.date) else val) for k, val in v.items()})
         return ("val", v)
 
     def norm_sql(row, has_reason):
@@ -2719,6 +2722,11 @@ def t_b34_sql_held_predicates():
         if pk == "val" and pv is None:
             return sk == "null"
         if pk == "val" and sk == "val":
+            if isinstance(pv, dict) and isinstance(sv, str):
+                try:
+                    return json.loads(sv) == pv
+                except Exception:
+                    return False
             if isinstance(pv, float) or isinstance(sv, float):
                 return abs(float(pv) - float(sv)) < 1e-9
             return pv == sv

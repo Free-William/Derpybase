@@ -167,3 +167,31 @@ book one room,calendar/booking,32,checked,held when,"invalid|offer|""check durat
 book one room,calendar/booking,33,names ok,every where,rooms|room name valid
 book one room,calendar/booking,34,bad name,not,names ok
 book one room,calendar/booking,35,answer,held when,"bad name|checked|""room name needs nonblank text"""
+trim room span,calendar/booking,1,left,free start,span
+trim room span,calendar/booking,2,right,free end,span
+trim room span,calendar/booking,3,start,plus,left|before
+trim room span,calendar/booking,4,end,minus,right|after
+trim room diary,calendar/booking,1,diary,field,"room|""diary"""
+trim room diary,calendar/booking,2,ok,room diary valid,room
+trim room diary,calendar/booking,3,valid only,keep,diary|positive free span
+trim room diary,calendar/booking,4,safe diary,either,ok|diary|valid only
+trim room diary,calendar/booking,5,merged,merge free intervals,safe diary
+trim room diary,calendar/booking,6,trimmed,each,merged|trim room span
+trim room diary,calendar/booking,7,kept spans,keep,trimmed|positive free span
+trim room diary,calendar/booking,8,trimmed room,with,"room|""diary""|kept spans"
+trim room diary,calendar/booking,9,answer,either,ok|trimmed room|room
+book with buffers,calendar/booking,1,whole before,is whole number,setup
+book with buffers,calendar/booking,2,whole after,is whole number,cleanup
+book with buffers,calendar/booking,3,before,either,whole before|setup|0
+book with buffers,calendar/booking,4,after,either,whole after|cleanup|0
+book with buffers,calendar/booking,5,early,less than,before|0
+book with buffers,calendar/booking,6,late,less than,after|0
+book with buffers,calendar/booking,7,before ok,not,early
+book with buffers,calendar/booking,8,after ok,not,late
+book with buffers,calendar/booking,9,whole,both,whole before|whole after
+book with buffers,calendar/booking,10,bounds ok,both,before ok|after ok
+book with buffers,calendar/booking,11,valid,both,whole|bounds ok
+book with buffers,calendar/booking,12,invalid,not,valid
+book with buffers,calendar/booking,13,ready,each,rooms|trim room diary
+book with buffers,calendar/booking,14,visit,book one room,first|second|ready|duration
+book with buffers,calendar/booking,15,answer,held when,"invalid|visit|""need nonnegative whole minute buffers"""

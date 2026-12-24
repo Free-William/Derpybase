@@ -524,6 +524,43 @@ class Link(unittest.TestCase):
         st = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))
         self.assertEqual(len(st["codex"]["woke"]), 2)            # the hourly cap holds
 
+    def test_a_spent_allowance_holds_wakes_until_the_runner_says(self):
+        # the real Codex CLI line from BEAST, 12-24: every wake ended in 6 s with it and woke nothing useful
+        line = ("ERROR: You've hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit "
+                "https://chatgpt.com/codex/settings/usage to purchase more credits or try again at "
+                "Dec 26th, 2026 9:53 PM.\n")
+        reset = time.mktime(time.strptime("Dec 26, 2026 9:53 PM", "%b %d, %Y %I:%M %p"))
+        self.assertEqual(self.c.limit_until("codex", "tokens used: 5\n" + line, 0), reset)
+        self.assertIsNone(self.c.limit_until("codex", "tokens used: 5\n", 0))
+        self.assertIsNone(self.c.limit_until("claude", line, 0))      # only the runner that has a row
+        self.assertEqual(self.c.limit_until("codex", "usage limit, try again at Feb 30th, 2026 1:00 PM", 100),
+                         100 + 3600)                                    # unreadable time: the fallback wait
+        a = self.join("a", "beast")
+        a["wake_apps"] = ["codex"]
+        rows = [{"app": "codex", "find": sys.executable, "args": "-c|pass|{prompt}", "max_wakes_per_hour": "4"}]
+        work = self.d / "wl"
+        work.mkdir()
+        self.c.say(a, self.d / "a", "old news", sender="antigravity", work=work)
+        t0 = reset - 2 * 86400
+        self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=t0)
+        st = {"codex": {"open": True, "pid": 4242, "reply_of": int(t0), "started": t0, "log_at": 0}}
+        (self.d / "a" / "wake-codex.log").write_text(line, "utf-8")
+        self.c.close_wakes(a, self.d / "a", st, rows, now=t0 + 6, alive=lambda p: False)
+        self.assertEqual(st["codex"]["limit_until"], reset)
+        saved = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))
+        saved["codex"].update(limit_until=reset)
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps(saved), "utf-8")
+        self.c.say(a, self.d / "a", "codex, please review PR 1090", sender="claude", work=work)
+        for k in range(3):                                              # held, logged once an hour, nothing seen
+            self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False,
+                                         now=t0 + 60 + k * 300), [])
+        with open(self.d / "a" / "wake-log.csv", newline="", encoding="utf-8") as fh:
+            skips = [r for r in csv.DictReader(fh) if r["reason"].startswith("usage limit until")]
+        self.assertEqual(len(skips), 1)
+        woke = self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=reset + 60)
+        self.assertEqual(woke, ["codex"])                               # after the reset the held news goes out
+        self.assertIn("please review PR 1090", (work / "WAKE-codex.md").read_text("utf-8"))
+
     def test_a_job_posted_just_before_setup_still_wakes(self):
         a = self.join("a", "beast")
         a["wake_apps"] = ["codex"]

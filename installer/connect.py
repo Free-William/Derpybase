@@ -2068,6 +2068,24 @@ def log_wake(derpy_home, row):
         w.writerow({k: row.get(k, "") for k in WAKE_LOG})
 
 
+def limit_until(app, text, now):
+    """When a run's log says the runner's own allowance is spent (wake-limits.csv), the epoch time it says to try
+    again, read in this box's clock; fallback_minutes from now when the time can't be read. None when no row
+    matches."""
+    for r in _rows("wake-limits.csv"):
+        if r["app"] != app:
+            continue
+        m = re.findall(r["pattern"], text, re.I | re.S | re.M)
+        if not m:
+            continue
+        when = re.sub(r"(\d)(st|nd|rd|th)\b", r"\1", m[-1] if isinstance(m[-1], str) else m[-1][0]).strip()
+        try:
+            return time.mktime(time.strptime(when, r["until_format"]))
+        except ValueError:
+            return now + 60 * int(r.get("fallback_minutes") or 60)
+    return None
+
+
 def close_wakes(cfg, derpy_home, state, rows, now=None, alive=None):
     """A run that has ended gets its done row: seconds from launch to its log's last write, and usage where
     the runner prints it (usage_pattern in agent-runners.csv), read from the part of its log this run wrote."""
@@ -2089,6 +2107,9 @@ def close_wakes(cfg, derpy_home, state, rows, now=None, alive=None):
             m = re.findall(pats.get(app), text, re.I) if pats.get(app) else []
             if m:
                 usage = m[-1].replace(",", "")
+            until = limit_until(app, text, t)
+            if until:
+                st["limit_until"] = until
         log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
                               "box": cfg.get("link_name", ""), "app": app, "tier": st.get("tier", ""),
                               "event": "done", "seconds": int(max(0, end - start)),
@@ -2140,6 +2161,18 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
         if len(new) < before:
             state_p.write_text(json.dumps(state), "utf-8")
         if not new:
+            continue
+        if st.get("limit_until", 0) > t:
+            # the runner said its allowance is spent until a set time: keep the news unseen for then, say so once
+            # an hour, and start nothing (a container a few minutes to hit the same error helps nobody)
+            if st.get("limited_at", 0) < t - 3600:
+                st["limited_at"] = t
+                state_p.write_text(json.dumps(state), "utf-8")
+                log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
+                                      "box": cfg.get("link_name", ""), "app": app, "event": "skip",
+                                      "reason": "usage limit until %s" % time.strftime(
+                                          "%Y-%m-%dT%H:%M:%SZ", time.gmtime(st["limit_until"])),
+                                      "messages": len(new)})
             continue
         pid = st.get("pid")
         if pid and _alive(pid):

@@ -1,0 +1,14 @@
+param,meaning,unit,example (Claude's placeholder; entrants replace),source or label
+world,one-line setup of the outbreak world,text,"misinformation wins; the public fears 'big science'",fiction
+idea_model,SIR or DK rumour or complex contagion,enum,DK,T02
+idea_R0,new believers per spreader in an untouched town,number,HELD,needs a real prior (T14) or labelled synthetic
+idea_latent_days,days from first hearing to forwarding,days,HELD,synthetic
+recovery_flow,share of hosts per week that reach R (recovered / prebunked),share/week,>0 always,G01
+amplifier_nodes,nodes with outsized reach and their authority (separate columns),rows,"reach and authority kept apart",T08 + Astra
+coupling,how idea-layer prevalence lowers vaccination uptake,function,linear placeholder,T10; must cite or HOLD
+disease,the real disease the coupling hits,enum,measles,T03-T06
+disease_R0,measles R0 used,number,15 (range 12-18),T03 verify
+serial_interval_days,measles serial interval,days,11.7,T05 verify
+start_coverage,starting immunisation share,share,0.927,CDC SchoolVaxView 2023-24 (Antigravity R25) verify
+interventions,which levers and when,rows,"prebunk week 2; clinics reopen week 6",T12
+last_word,whose documented words close the run,text,people who bore the costs,G04

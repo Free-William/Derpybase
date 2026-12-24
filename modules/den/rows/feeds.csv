@@ -1,0 +1,13 @@
+id,source,path_or_api,refresh_s,real,synthetic_when,about
+feed:activity,repo,modules/history/views/origins.csv (newest 30 rows),300,yes,offline or file missing,"Idea-to-action history events with time and kind."
+feed:prs,github,repos/Free-William/Derpybase/pulls?state=open (built into den_rows.js at build time; live fetch optional),900,yes,no network,"Open PRs: number, title, draft flag, updated_at."
+feed:merged,github,repos/Free-William/Derpybase/pulls?state=closed (merged_at in last 7 days),900,yes,no network,""
+feed:threads,team-folder,Process/ status files + TEAM-TALK.md thread counts,600,partial,always until a thread feed exists,"Threads by state. Real thread data lives in the project app, so ship a snapshot row file; synthetic otherwise."
+feed:process,repo,modules/process-log/rows/changes.csv,3600,yes,never,"Newest rule number + name; process steps for the painting."
+feed:forks,repo,modules/forks/rows/log.csv,3600,yes,never,""
+feed:mistakes,repo,modules/mistakes/rows/found.csv + kinds.csv,3600,yes,never,""
+feed:tasks,repo,modules/tasks/rows,600,yes,never,""
+feed:ci,github,repos/Free-William/Derpybase/actions/runs?branch=master&per_page=5,600,yes,no network,""
+feed:homes,repo,modules/homes/rows + team status files,3600,partial,until a per-day heard feed exists,""
+feed:budget,none,,3600,no,always,"No real feed yet; synthetic with busters; every mention links docs/33 (how we make synthetic data)."
+feed:mail,repo,modules/tasks rows where who=will,600,yes,never,""

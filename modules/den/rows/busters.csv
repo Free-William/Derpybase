@@ -1,0 +1,11 @@
+id,feed,scenario,expect
+B01,feed:activity,"zero events today",TV shows a calm test card with 'quiet day' and the last event's time; Derpy picks other rooms.
+B02,feed:activity,"400 events in an hour",ticker throttles to a summary line per home; no frame drops below 50 fps.
+B03,feed:prs,"PR title 300 chars with emoji and RTL text",envelope hover card wraps and clips; no layout jump.
+B04,feed:prs,"80 open PRs",mail slot shows a full basket + count; Derpy does not make 80 trips.
+B05,feed:ci,"feed 3 days stale",window shows fog + 'last seen' time; lamp goes neutral; never claims green.
+B06,feed:threads,"every thread waiting on our human",magpie stays; kettle activity suppressed; Derpy taps the pinboard.
+B07,feed:mistakes,"a new kind never seen before",new jar appears with label from kinds.csv; missing label falls back to the id.
+B08,feed:budget,"negative or >100%",gauge clamps and shows the raw value in the hover with a 'held' badge.
+B09,any,"all feeds missing (file:// offline)",house still works on synthetic rows; a paper tag says 'demo data' linking docs/33.
+B10,resident,"tab hidden for 6 hours then shown",no catch-up stampede; Derpy wakes from a nap.

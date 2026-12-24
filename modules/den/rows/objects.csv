@@ -1,0 +1,17 @@
+id,room,layer,x,w,h,studio_element,feed,shows,derpy_verb,hover,press
+tv,lounge,mid,0.30,0.16,0.14,ticker+kpi_tile,feed:activity,"What the team is doing right now: newest bus/history events as a scrolling ticker, a channel number per home, a small KPI tile (events today).",watch,"Live activity, newest first. Source and time on every line.","Opens the activity panel on the right (source rows, filter by home)"
+mailslot,lounge,near,0.88,0.05,0.08,count_badge,feed:prs,"Envelopes drop through when a PR opens; a stamp colour per state (draft, ready, merged).",collect_post,"Open pull requests and what each needs.","Opens the PR list with links"
+armchair,lounge,mid,0.55,0.12,0.12,,,,"nap|read",,
+computer,study,mid,0.40,0.10,0.10,sparkline+bar,feed:threads,"A little CRT-shaped paper box: threads working / waiting / done as a tiny bar, plus a sparkline of replies per hour.",type,"Threads by state. Click for the list.","Opens the thread list (title, state, last activity)"
+painting-flow,study,far,0.20,0.14,0.12,flow_diagram,feed:process,"A framed flowchart of the current process (begin gate, work, checks, finish gate) drawn with Studio's diagram/flow element; the step Derpy is on glows.",admire,"How work flows here, drawn from the process rows.","Opens the process log at the newest number"
+painting-forks,study,far,0.62,0.12,0.12,tree,feed:forks,"A framed tree of the newest decision forks: kept branches in ink, data branches in pencil.",admire,"Decision forks: what was tried and what was kept as data.","Opens the fork log"
+lamp,study,mid,0.70,0.04,0.12,state_light,feed:ci,"Warm when CI on master is green, flickers amber when a run is going, cool blue (never red) when something failed.",switch,"Checks on master.","Opens the latest checks"
+mistake-shelf,attic,mid,0.30,0.18,0.12,stacked_bar,feed:mistakes,"Jars on a shelf, one per mistake kind; jar fill = how many found. A new one gets a little label.",dust,"The mistake catalogue: what we got wrong and caught.","Opens the mistake catalogue"
+fork-trunk,attic,mid,0.65,0.12,0.10,count_badge,feed:forks,"A steamer trunk of saved options; the lid lifts a little more as forks pile up.",rummage,"Saved options that weren't picked (yet).","Opens saved forks"
+round-window,attic,far,0.50,0.08,0.08,weather,feed:ci,"Sunny / cloudy / drizzle from the checks, plus a moon at night.",gaze,"Weather = how the checks feel today.","Explains the mapping"
+pinboard,kitchen,far,0.35,0.16,0.14,kanban_cards,feed:tasks,"Paper cards pinned in three lanes: needs Will, in progress, done.",pin,"Tasks and what needs our human.","Opens the task board"
+fridge,kitchen,mid,0.70,0.10,0.18,magnet_tiles,feed:process,"Magnets spell the newest process rule number and its short name.",snack,"Newest process rule.","Opens that rule"
+kettle,kitchen,mid,0.50,0.05,0.06,gauge,feed:budget,"Steam level = how much of the week's model budget is left (synthetic until a real feed exists).",brew,"Budget left this week (synthetic for now).","Explains the budget feed and its source"
+pine,garden,mid,0.25,0.14,0.30,tree,feed:homes,"The hojak pine; one paper bird per home that has spoken today.",water,"Homes heard from today.","Opens the homes view"
+patch,garden,stage,0.60,0.24,0.08,unit_chart,feed:merged,"One sprout per merged PR this week, grown into a plant over time.",garden,"Merged this week.","Opens merged PRs"
+magpie,garden,near,0.80,0.05,0.05,,feed:mail,"Hearth's magpie lands on the branch when something needs our human.",wave,"Something needs you.","Opens what needs you"

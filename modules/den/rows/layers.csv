@@ -1,0 +1,6 @@
+id,depth,parallax,shadow_px,grain,about
+sky,0,0.05,0,paper-fibre,"Sky card behind the windows; day/night and weather come from rows."
+far,1,0.18,2,paper-fibre,"Back wall cards: wallpaper, paintings, window frames."
+mid,2,0.45,4,card-stock,"Furniture: desk, TV stand, shelves, kettle, armchair."
+stage,3,0.70,6,card-stock,"Walk line: Derpy and anything Derpy carries."
+near,4,1.00,10,cut-edge,"Foreground cut-outs: door frames, a plant, a cat's tail, string lights."

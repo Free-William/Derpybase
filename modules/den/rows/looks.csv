@@ -1,0 +1,3 @@
+id,title,about,camera,parallax_gain,ease,press,menu,sound_set
+diorama,Paper diorama (day),"Warm cut-paper shoebox, soft drop shadows, deckled edges, visible split-pin joints, gentle camera drift between rooms, hover lifts a card 3px with a longer shadow.",side-scroll drift,1.0,"cubic-bezier(.2,.7,.2,1)",card squash 0.97 + paper crinkle,right-edge paper tab drawer,paper
+shadowbox,Lantern shadow-box (night),"Layered silhouettes lit from behind like a paper lantern theatre; objects glow in hojak cinnabar/gold, flow lines are light leaking through cuts, hover pulls a layer forward with a 3-D tilt, press pops a spring.",fixed stage + mouse tilt,1.6,"cubic-bezier(.34,1.56,.64,1)",spring pop + glow ring,radial ring menu near the pointer,lantern

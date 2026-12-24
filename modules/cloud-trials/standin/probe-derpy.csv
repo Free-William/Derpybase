@@ -1,0 +1,19 @@
+model,fits,wall_s,tok_s,prompt_tok_s,size_gb,vram_gb,think_chars,error
+qwen3.5:122b-a10b,False,5.4,,,,,,"HTTP Error 500: Internal Server Error {""error"":""llama-server startup failed after projector CPU offload retry: llama-server process has terminated: exit statu"
+gpt-oss:120b,True,88.2,27.9,128.9,59.91,59.91,36,
+nemotron-3.5-super:120b,False,14.6,,,,,,"HTTP Error 500: Internal Server Error {""error"":""llama-server startup failed after projector CPU offload retry: llama-server process has terminated: exit statu"
+qwen3-next:80b,True,52.6,35.6,97.1,47.26,47.26,253,
+llama3.3:70b,True,59.5,5.0,53.6,42.01,42.01,0,
+deepseek-r1:70b,True,67.6,4.7,37.5,42.01,42.01,254,
+gemma4:31b-it-q8_0,True,47.5,6.4,52.9,32.44,32.44,0,
+gemma4:31b,True,39.2,22.0,75.7,2.52,2.52,0,
+qwen3.6:35b-a3b,True,25.6,86.0,84.3,20.61,20.61,0,
+qwen3.8:27b,True,24.0,25.1,76.3,16.28,16.28,0,
+gemma4:26b,True,24.1,90.2,156.1,1.25,1.25,0,
+flint:40b,True,29.1,58.9,106.4,21.01,21.01,252,
+olmo-3:32b,True,36.0,10.2,90.6,19.23,19.23,292,
+d3:27b,False,2.1,,,,,,"HTTP Error 400: Bad Request {""error"":""\""d3:27b\"" does not support chat""}"
+granite4.2:30b,True,36.5,10.8,124.1,18.74,18.74,233,
+mistral-small:24b,True,24.3,14.9,302.5,14.71,14.71,0,
+gpt-oss:20b,True,19.6,41.5,246.4,11.98,11.98,22,
+qwen3.5:9b,True,11.1,36.3,231.6,5.46,5.46,0,

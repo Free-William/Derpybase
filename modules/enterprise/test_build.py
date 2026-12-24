@@ -56,16 +56,41 @@ class Ledger(unittest.TestCase):
             self.assertTrue(any("E9" in p for p in probs), probs)
 
     def test_non_stands_claim_requires_why_and_markdown_escapes_pipes(self):
-        # LEDGER-01: non-stands claims must give a non-empty why, and table cells must escape '|' and newlines.
+        # LEDGER-01: non-stands claims must give a non-empty why, and table cells must escape '|', CR and LF.
         real = b.read
         empty_why = [dict(r, why="") if r["ruling"] == "on hold" else r for r in real("claims.csv")]
         with mock.patch.object(b, "read", lambda n, root=b.HERE: empty_why if n == "claims.csv" else real(n, root)):
             self.assertTrue(any("why" in p for p in b.problems()))
-        pipe_claims = [dict(real("claims.csv")[0], claim="A | B\nbreaks columns")] + real("claims.csv")[1:]
+        pipe_claims = [dict(real("claims.csv")[0], claim="A | B\none\rtwo")] + real("claims.csv")[1:]
         with mock.patch.object(b, "read", lambda n, root=b.HERE: pipe_claims if n == "claims.csv" else real(n, root)):
             row = b.ledger_table().splitlines()[2]
-            self.assertIn(r"A \| B breaks columns", row)
+            self.assertIn(r"A \| B one two", row)
             self.assertEqual(row.replace(r"\|", "").count("|"), 7)
+        self.assertEqual(b._cell("one\rtwo").splitlines(), ["one two"])
+
+    def test_evidence_links_and_local_directories(self):
+        # LEDGER-01: PR, commit, blob URLs keep absolute destinations; local files use ../; directories are refused.
+        real = b.read
+        commit_url = "https://github.com/Free-William/Derpybase/commit/1234567"
+        blob_url = "https://github.com/Free-William/Derpybase/blob/master/README.md"
+        pr_url = "https://github.com/Free-William/Derpybase/pull/927"
+        local_ev = "modules/accounts/test_accounts.py"
+        for ev, want in (
+            (pr_url, "(https://github.com/Free-William/Derpybase/pull/927)"),
+            (commit_url, "(https://github.com/Free-William/Derpybase/commit/1234567)"),
+            (blob_url, "(https://github.com/Free-William/Derpybase/blob/master/README.md)"),
+            (local_ev, "(../modules/accounts/test_accounts.py)"),
+        ):
+            rows = [dict(real("claims.csv")[0], evidence=ev)] + real("claims.csv")[1:]
+            with mock.patch.object(b, "read", lambda n, root=b.HERE: rows if n == "claims.csv" else real(n, root)):
+                self.assertEqual(b.problems(), [], ev)
+                row = b.ledger_table().splitlines()[2]
+                self.assertIn(want, row)
+                self.assertNotIn("../https://", row)
+        for bad_dir in (".", "modules"):
+            rows = [dict(real("claims.csv")[0], evidence=bad_dir)] + real("claims.csv")[1:]
+            with mock.patch.object(b, "read", lambda n, root=b.HERE: rows if n == "claims.csv" else real(n, root)):
+                self.assertTrue(any("evidence" in p for p in b.problems()), bad_dir)
 
 
 if __name__ == "__main__":

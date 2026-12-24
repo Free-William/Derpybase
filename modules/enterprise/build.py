@@ -20,7 +20,7 @@ JOB_EV_RE = re.compile(r"^job [A-Za-z0-9._:/-]+$")
 
 
 def _cell(value):
-    return str(value or "").replace("\r\n", " ").replace("\n", " ").replace("|", r"\|")
+    return str(value or "").replace("\r\n", " ").replace("\r", " ").replace("\n", " ").replace("|", r"\|")
 
 
 def read(name, root=HERE):
@@ -60,7 +60,7 @@ def problems(root=ROOT):
                     inside = not os.path.isabs(ev) and os.path.commonpath([root_real, target]) == root_real
                 except ValueError:
                     inside = False
-                if not inside or not os.path.exists(target):
+                if not inside or not os.path.isfile(target):
                     out.append("%s: evidence path not found: %s" % (c["id"], ev))
     for s in stages:
         for p in s["parts"].split():
@@ -73,8 +73,14 @@ def problems(root=ROOT):
 
 
 def _link(ev):
-    if ev.startswith("https://github.com/") and "/pull/" in ev:
-        return "[PR %s](%s)" % (ev.rsplit("/", 1)[1], ev)
+    if ev.startswith("https://github.com/"):
+        if "/pull/" in ev:
+            return "[PR %s](%s)" % (ev.rsplit("/", 1)[1], ev)
+        if "/commit/" in ev:
+            return "[commit %s](%s)" % (ev.rsplit("/", 1)[1][:7], ev)
+        return "[%s](%s)" % (ev.rsplit("/", 1)[1] or ev, ev)
+    if ev.startswith("https://"):
+        return "[%s](%s)" % (ev, ev)
     if ev.startswith("job "):
         return ev
     return "[%s](../%s)" % (os.path.basename(ev), ev)

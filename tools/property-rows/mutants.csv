@@ -1,5 +1,6 @@
 file,old,new,why
 properties.py,"        if got != baseline:","        if False:",permutation_invariant stops checking order invariance
+properties.py,"    perms = _sample_permutations(items, max_perms)","    perms = list(itertools.islice(itertools.permutations(items), max_perms))",permutation_invariant leaves first element fixed on 6-item 24-perm slice
 properties.py,"            if not _is_held(got):","            if False:",boundary_matrix ignores held expectation
 properties.py,"            if _is_held(got) or type(got) is not type(want) or got != want:","            if _is_held(got) or got != want:",boundary_matrix ignores type mismatch
 properties.py,"    if bool(spec.get(""expect_denied_error_handled"", True)):","    if False:",lifecycle_permission_pair skips permission half

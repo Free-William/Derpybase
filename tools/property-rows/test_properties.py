@@ -136,6 +136,17 @@ class TestPropertyRows(unittest.TestCase):
             self.assertFalse(ok)
             self.assertIn("diverged", msg)
 
+            # 1b. PR 1088 review fold: first-element-fixed, tail-sorted mutant on P01's 6 items with max_perms=24
+            mod_fe = os.path.join(tmp, "bad_first_elem.py")
+            with open(mod_fe, "w", encoding="utf-8", newline="") as fh:
+                fh.write("def keep_first_sort_tail(xs):\n    return [xs[0]] + sorted(xs[1:], key=repr)\n")
+            ok_fe, msg_fe = prop._run_permutation_invariant(
+                tmp, {"target_module": "bad_first_elem.py"},
+                {"func": "keep_first_sort_tail", "items": [None, -2, 1, 1.5, "02", "1"], "max_perms": 24},
+            )
+            self.assertFalse(ok_fe)
+            self.assertIn("diverged", msg_fe)
+
             # 2. boundary_matrix catches missing Held and bool-vs-int type mismatch
             mod_b = os.path.join(tmp, "bad_bound.py")
             with open(mod_b, "w", encoding="utf-8", newline="") as fh:
@@ -214,6 +225,56 @@ class TestPropertyRows(unittest.TestCase):
             sys.stdout = buf2
             rc_fail = prop.main(["run", "--id", "P999", "--rows", prop.DEFAULT_ROWS, "--root", REPO])
             self.assertEqual(rc_fail, 1)
+        finally:
+            sys.stdout = old_out
+
+    def test_verify_mutants_distinguishes_harness_self_test_from_product_property(self):
+        """PR 1088 review fold: harness self-tests vs product-property evidence are explicitly distinguished."""
+        tables = prop.load_all_rows(prop.DEFAULT_ROWS)
+        by_id = {r["id"]: r for r in tables["properties.csv"][1]}
+        self.assertEqual(prop._mutant_evidence_kind(by_id["P01"]), "harness-self-test")
+        self.assertEqual(prop._mutant_evidence_kind(by_id["P03"]), "product-property")
+        self.assertEqual(prop._mutant_evidence_kind(by_id["P09"]), "product-property")
+
+        # Verify verify_mutants passes --suite running the selected property itself for product-property rows
+        # and does not pass --suite (uses harness suite) for harness-self-test rows.
+        calls = []
+        orig_run = prop.subprocess.run
+
+        class _FakeProc:
+            returncode = 0
+            stdout = "CAUGHT"
+            stderr = ""
+
+        def _fake_run(cmd, **kwargs):
+            calls.append(cmd)
+            return _FakeProc()
+
+        try:
+            prop.subprocess.run = _fake_run
+            ok1, notes1 = prop.verify_mutants(prop.DEFAULT_ROWS, REPO, prop_id="P01")
+            self.assertTrue(ok1, notes1)
+            self.assertTrue(notes1[0].startswith("PASS [harness-self-test] P01 "), notes1)
+            self.assertNotIn("--suite", calls[-1])
+
+            ok2, notes2 = prop.verify_mutants(prop.DEFAULT_ROWS, REPO, prop_id="P09")
+            self.assertTrue(ok2, notes2)
+            self.assertTrue(notes2[0].startswith("PASS [product-property] P09 "), notes2)
+            self.assertIn("--suite", calls[-1])
+            suite_arg = calls[-1][calls[-1].index("--suite") + 1]
+            self.assertIn("run --id P09", suite_arg)
+            self.assertIn("--format check", suite_arg)
+        finally:
+            prop.subprocess.run = orig_run
+
+        # Also check --format check outputs PASS / FAIL lines compatible with tools/mutate/run.py
+        buf = io.StringIO()
+        old_out = sys.stdout
+        try:
+            sys.stdout = buf
+            rc_ok = prop.main(["run", "--id", "P09", "--format", "check", "--rows", prop.DEFAULT_ROWS, "--root", REPO])
+            self.assertEqual(rc_ok, 0)
+            self.assertIn("PASS P09:", buf.getvalue())
         finally:
             sys.stdout = old_out
 

@@ -30,6 +30,7 @@ import importlib.util
 import io
 import itertools
 import json
+import math
 import os
 import re
 import subprocess
@@ -305,12 +306,56 @@ def _is_held(val):
     return type(val).__name__ == "Held" and hasattr(val, "note")
 
 
+def _sample_permutations(items, max_perms):
+    """Return deterministic permutations covering every element in first place before drawing remaining examples."""
+    n = len(items)
+    if n <= 1:
+        return [tuple(items)]
+    if math.factorial(n) <= max_perms:
+        return list(itertools.permutations(items))
+    seen = set()
+    out = []
+
+    def add(seq):
+        t = tuple(seq)
+        if t not in seen:
+            seen.add(t)
+            out.append(t)
+
+    # Rotate every element into index 0 (forward and reversed) so first-element-fixed mutants always fail.
+    for i in range(n):
+        add(items[i:] + items[:i])
+        if len(out) >= max_perms:
+            return out
+    for i in range(n):
+        rot = items[i:] + items[:i]
+        add(list(reversed(rot)))
+        if len(out) >= max_perms:
+            return out
+    # Fill remaining budget round-robin across every starting element.
+    iters = [itertools.permutations(items[:i] + items[i + 1:]) for i in range(n)]
+    while len(out) < max_perms:
+        progressed = False
+        for i, it in enumerate(iters):
+            try:
+                tail = next(it)
+            except StopIteration:
+                continue
+            progressed = True
+            add((items[i],) + tail)
+            if len(out) >= max_perms:
+                break
+        if not progressed:
+            break
+    return out
+
+
 def _run_permutation_invariant(repo_root, prow, spec):
     mod = _load_python_module(repo_root, prow["target_module"])
     fn = getattr(mod, spec["func"])
     items = list(spec["items"])
     max_perms = int(spec.get("max_perms", 24))
-    perms = list(itertools.islice(itertools.permutations(items), max_perms))
+    perms = _sample_permutations(items, max_perms)
     if not perms:
         return False, "no permutations generated"
     baseline = _canonical(fn(list(perms[0])))
@@ -705,7 +750,15 @@ def render_finding_template(rows_dir, class_id, pr_ref, finder, fixer, title="",
     ])
 
 
+def _mutant_evidence_kind(prow):
+    """Distinguish a harness self-test (mutates tools/property-rows) from product-regression evidence."""
+    norm_dir = prow["mutant_dir"].replace("\\", "/").strip("/")
+    return "harness-self-test" if norm_dir == "tools/property-rows" else "product-property"
+
+
 def verify_mutants(rows_dir=DEFAULT_ROWS, repo_root=DEFAULT_ROOT, prop_id=None):
+    repo_root = os.path.abspath(repo_root)
+    rows_dir = os.path.abspath(rows_dir)
     val_errors = validate_rows(rows_dir=rows_dir, repo_root=repo_root)
     if val_errors:
         return False, ["%s: %s" % (r, d) for r, d in val_errors]
@@ -718,21 +771,30 @@ def verify_mutants(rows_dir=DEFAULT_ROWS, repo_root=DEFAULT_ROOT, prop_id=None):
     all_ok = True
     seen = set()
     for prow in selected:
-        key = (prow["mutant_dir"], prow["mutant_pattern"])
+        kind = _mutant_evidence_kind(prow)
+        key = (prow["id"], prow["mutant_dir"], prow["mutant_pattern"])
         if key in seen:
             continue
         seen.add(key)
-        cmd = [sys.executable, mutate_script, os.path.join(repo_root, prow["mutant_dir"]),
-               "--only", prow["mutant_pattern"]]
+        mut_folder = os.path.join(repo_root, prow["mutant_dir"])
+        cmd = [sys.executable, mutate_script, mut_folder, "--only", prow["mutant_pattern"]]
+        if kind == "product-property":
+            # Run the selected property itself against the mutated product mirror so evidence proves
+            # this property (not an unrelated module test) catches the product regression.
+            rel_root = os.path.relpath(repo_root, mut_folder).replace("\\", "/")
+            rel_prop = os.path.relpath(os.path.join(repo_root, "tools", "property-rows", "properties.py"),
+                                       mut_folder).replace("\\", "/")
+            suite_cmd = "python %s run --id %s --root %s --format check" % (rel_prop, prow["id"], rel_root)
+            cmd.extend(["--suite", suite_cmd])
         proc = subprocess.run(
             cmd, cwd=repo_root, capture_output=True, text=True,
             encoding="utf-8", errors="replace", timeout=300, creationflags=NO_WINDOW,
         )
         if proc.returncode != 0:
             all_ok = False
-            notes.append("FAIL %s (%s): %s" % (prow["id"], prow["mutant_dir"], (proc.stdout + proc.stderr).strip()))
+            notes.append("FAIL [%s] %s (%s): %s" % (kind, prow["id"], prow["mutant_dir"], (proc.stdout + proc.stderr).strip()))
         else:
-            notes.append("PASS %s (%s :: %s)" % (prow["id"], prow["mutant_dir"], prow["mutant_pattern"]))
+            notes.append("PASS [%s] %s (%s :: %s)" % (kind, prow["id"], prow["mutant_dir"], prow["mutant_pattern"]))
     return all_ok, notes
 
 
@@ -748,7 +810,7 @@ def main(argv=None):
     p_run.add_argument("--class", dest="class_id", default=None)
     p_run.add_argument("--id", dest="prop_id", default=None)
     p_run.add_argument("--paths", default=None, help="Comma-separated changed repo paths to filter by class when_paths")
-    p_run.add_argument("--format", choices=("md", "json"), default="md")
+    p_run.add_argument("--format", choices=("md", "json", "check"), default="md")
     p_run.add_argument("--rows", default=DEFAULT_ROWS)
     p_run.add_argument("--root", default=DEFAULT_ROOT)
 
@@ -810,8 +872,17 @@ def main(argv=None):
         prop_id=getattr(args, "prop_id", None),
         paths=paths,
     )
-    if getattr(args, "format", "md") == "json":
+    fmt = getattr(args, "format", "md")
+    if fmt == "json":
         print(json.dumps(report, indent=2, sort_keys=True))
+    elif fmt == "check":
+        if report["validation_errors"]:
+            for err in report["validation_errors"]:
+                print("FAIL %s: %s" % (err["rule"], err["detail"]))
+        for r in report["results"]:
+            print("%s %s: %s" % ("PASS" if r["status"] == "PASS" else "FAIL", r["id"], r["detail"]))
+        if not report["results"] and not report["validation_errors"]:
+            print("FAIL EMPTY: no properties ran")
     else:
         print(render_markdown(report), end="")
     return 0 if report["ok"] else 1

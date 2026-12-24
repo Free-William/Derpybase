@@ -1,0 +1,13 @@
+Manual traces only. Examples below show the immediate output of each rule unless stated otherwise. R11 can capitalize the first letter later.
+R1 PASS. A stripped fence toggles copying. "  ```py  \n  a , b\n\n\n ```" retains every character. Without the closer, "  a , b" still passes through. The no-trailing-newline instruction takes precedence at EOF.
+R2 PASS. "  a \t b  " strips to "a \t b" then folds to "a b". "\tx\t\t y\tz " gives "x y z". Paired code is protected.
+R3 PASS. "\nA\n \n\nB\n" sets one pending blank after A, emits it before B and drops the last, yielding "A\n\nB". Whitespace alone yields "".
+R4 PASS. In "X `i  ,a` i `b,c" the first pair stays literal and the last tick stays ordinary, yielding "X `i  ,a` I `b, c". "X--`a`b" keeps the hyphens because the first piece ends there.
+R5 PASS. "wait , what ?" loses both spaces to give "wait, what?". "A ! ? ; :" becomes "A!?;:".
+R6 FAIL then corrected. "a,b" gives "a, b". "3:30" and "1,000" retain digits. The initial regex would space "X:²". The revised letter check leaves it alone and spaces "X:é" to "X: é".
+R7 PASS. "wait ..." first becomes "wait..." then "wait…". "X.. Y.... Z....." retains every run because a neighboring dot precludes the match.
+R8 PASS. "a--b", "a -- b" and "a --b" each match with two flanking characters and give "a — b". "a--b--c---d" gives "a — b — c---d" since the checks do not consume b.
+R9 PASS. "i'm" has an apostrophe boundary and gives "I'm". "i.e." and "pi" fail a boundary. "X i! (i) 'i'" gives "X I! (i) 'I'".
+R10 PASS. "the the cat" keeps "the cat", "The the" keeps "The", and "the the the" consumes both repetitions, leaving "the". "that that's" fails the apostrophe check. "X don't t t" keeps the contraction and collapses only the separate pair to "X don't t".
+R11 PASS. "hello. what! yes? ok\nmore.\nnext" gives "Hello. What! Yes? Ok\nmore.\nNext". Each of e.g. i.e. etc. vs. Dr. Mr. Ms. suppresses the following capital by suffix match. "Dr.\nsmith? `abc` next\n\nend" gives "Dr.\nsmith? `abc` next\n\nEnd". The start at the code does not move to next.
+R12 PASS. In '"hi" ("a") ["b"]' the initial, parenthesized and bracketed openings become “ and the remaining quotes become ”. In 'X`q`"z"' the new piece starts with a quote, yielding 'X`q`“z”'.

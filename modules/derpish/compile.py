@@ -956,6 +956,13 @@ def _sql_value(T, tpl, reasons, program, scope, name, source_column, layers=None
     return got
 
 
+def _group_reasons(expr, source, alias, condition):
+    # Order the distinct inputs before aggregation for SQLite before 3.44.
+    return ("(SELECT group_concat(issue, '; ') FROM "
+            "(SELECT DISTINCT (%s) COLLATE BINARY AS issue FROM %s AS %s "
+            "WHERE %s ORDER BY issue))" % (expr, source, alias, condition))
+
+
 def _sql_col_expr(kind, col, c):
     # quote() drops everything after a text NUL, making distinct rejects look identical.
     shown = (f"(CASE WHEN typeof({c}) = 'text' AND instr({c}, char(0)) > 0 "
@@ -1056,6 +1063,10 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers):
         bf = ("(NOT %s AND (CASE WHEN %s THEN 0 ELSE 1 END))" % (bh, bv)) if bh else ("(CASE WHEN %s THEN 0 ELSE 1 END)" % bv)
         any_h = _sql_any_pred([ah, bh])
         any_r = _sql_coalesce([ar, br])
+        if ar and br and ar != br:
+            # Bind each input once, even in a chain of validation steps.
+            any_r = _group_reasons("issues.note", f"(SELECT {ar} AS note UNION ALL SELECT {br})",
+                                   "issues", "issues.note IS NOT NULL")
         if any_e:
             val = "(CASE WHEN %s IS NOT NULL THEN NULL WHEN %s OR %s THEN 0 WHEN %s THEN NULL ELSE 1 END)" % (
                 any_e, af, bf, any_h or "0")
@@ -1119,6 +1130,10 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers):
         type_reason = "(CASE WHEN %s THEN quote(%s) || ' is not text' END)" % (bad_type, v)
         r_col = _sql_coalesce([r, type_reason])
         return val, None, r_col, e, True
+
+    if word == "is whole number":
+        # A held whole-number reader has a NULL value and fails the test.
+        return fill(tpl[word], parts), None, None, _sql_coalesce(eagers), False
 
     if word == "always":
         val = fill(tpl[word], parts)
@@ -1953,8 +1968,8 @@ class _TableSQL:
             bad_where = "(%s.h IS NOT NULL OR %s.v IS NULL)" % (alias, alias)
             bad_cond = self._rel_cond(rel, alias, bad_where)
             has_bad = "EXISTS (SELECT 1 FROM %s AS %s WHERE %s)" % (_q(rel.cte), alias, bad_cond)
-            bad_r = ("(SELECT CASE WHEN %s.h IS NOT NULL THEN %s.r ELSE %s END FROM %s AS %s "
-                     "WHERE %s ORDER BY %s.ord ASC LIMIT 1)" % (alias, alias, miss_msg, _q(rel.cte), alias, bad_cond, alias))
+            reason = "CASE WHEN %s.h IS NOT NULL THEN %s.r ELSE %s END" % (alias, alias, miss_msg)
+            bad_r = _group_reasons(reason, _q(rel.cte), alias, bad_cond)
             bad_e = ("(SELECT %s.e FROM %s AS %s WHERE %s ORDER BY %s.ord ASC LIMIT 1)"
                      % (alias, _q(rel.cte), alias, bad_cond, alias))
             val = "(CASE WHEN %s AND NOT %s THEN (SELECT %s((+%s.v) COLLATE BINARY) FROM %s) END)" % (
@@ -1988,8 +2003,7 @@ class _TableSQL:
             )
             bad_cond = self._rel_cond(rel, alias, is_bad)
             has_bad = "EXISTS (SELECT 1 FROM %s AS %s WHERE %s)" % (_q(rel.cte), alias, bad_cond)
-            bad_r = ("(SELECT %s FROM %s AS %s WHERE %s ORDER BY %s.ord ASC LIMIT 1)"
-                     % (bad_reason, _q(rel.cte), alias, bad_cond, alias))
+            bad_r = _group_reasons(bad_reason, _q(rel.cte), alias, bad_cond)
             bad_e = ("(SELECT %s.e FROM %s AS %s WHERE %s ORDER BY %s.ord ASC LIMIT 1)"
                      % (alias, _q(rel.cte), alias, bad_cond, alias))
             fits_i64 = (

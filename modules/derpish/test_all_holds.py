@@ -1,0 +1,145 @@
+"""B35 paired-holds and cross-field probes, including correction boundaries."""
+from itertools import permutations, product
+import sqlite3
+import unittest
+
+import compile as cp
+import derpish as dl
+from test_counted_totals import paths
+
+
+PACKS = [
+    ('bi', 'site pooled means', 'business/reporting', 'site', 'n', 'mean'),
+    ('receipt-replay', 'receipt report', 'tables/replay', 'id', 'rev', 'units'),
+    ('order-disputes', 'invoice batch', 'business/order disputes', 'order', 'revision', 'units'),
+]
+
+
+class AllHolds(unittest.TestCase):
+    def test_python(self):
+        for pack, name, scope, key, first, second in PACKS:
+            lang = dl.Language(packs=[pack])
+            clean = {key: 1, first: 2, second: 7}
+            invoice = pack == 'order-disputes'
+            if invoice:
+                clean['receipt'] = 8
+            neighbor = dict(clean, **{key: 3})
+
+            def bad(field, value):
+                row = clean.copy()
+                if value is None:
+                    del row[field]
+                else:
+                    row[field] = value
+                return row
+
+            def read(result, group):
+                value = result[group]
+                if invoice:
+                    self.assertEqual(value['total'], value['receipts'][8])
+                    return value['total']
+                return value
+
+            for mode, call, held in paths(lang, (name, scope)):
+                def check(batch, errors):
+                    for order in permutations(batch + [neighbor]):
+                        result = call(rows=list(order))
+                        self.assertEqual(read(result, 3), 7)
+                        got = read(result, 1)
+                        if not errors:
+                            self.assertEqual(got, 7)
+                        else:
+                            self.assertIsInstance(got, held)
+                            self.assertEqual(got.note, '; '.join(sorted(errors)))
+
+                with self.subTest(pack=pack, mode=mode):
+                    for field in (first, second):
+                        a, b = bad(field, None), bad(field, True)
+                        check([a, b], [field + ' is blank', field + ' True is not a whole number'])
+                        check([a, a], [field + ' is blank'])
+                    for left, right in product((None, True), repeat=2):
+                        a, b = bad(first, left), bad(second, right)
+                        x = read(call(rows=[a]), 1)
+                        y = read(call(rows=[b]), 1)
+                        check([a, b], [x.note, y.note])
+                        single = {key: 1, first: left, second: right, 'receipt': 8}
+                        check([single], [x.note, y.note])
+                        for order in permutations([a, dict(b, **{key: 2}), neighbor]):
+                            result = call(rows=list(order))
+                            self.assertEqual((read(result, 1), read(result, 2), read(result, 3)), (x, y, 7))
+                        if pack != 'bi':
+                            newer = dict(clean, **{first: 3})
+                            check([b, newer], [])
+                            check([a, b, newer], [x.note])
+
+    def test_add_up(self):
+        lang = dl.Language(packs=['receipt-replay'])
+        key = 'sum units', 'tables/replay'
+        lang.programs[key] = dict(program=key[0], scope=key[1], takes='rows', gives='answer',
+                                  says='sum {1}', about='test', source='B35')
+        lang.steps[key] = [
+            dict(program=key[0], scope=key[1], step='1', name='amounts', word='each',
+                 args='rows|receipt units'),
+            dict(program=key[0], scope=key[1], step='2', name='answer', word='add up', args='amounts')]
+        sql = cp.to_sql(lang, *key, 'cases', order_col='ord')
+        db = sqlite3.connect(':memory:')
+        db.execute('CREATE TABLE cases(ord, units)')
+        expected = "units 'a; b' is not a whole number; units is blank"
+        engines = list(paths(lang, key))
+        for order in permutations([None, 'a; b', None]):
+            db.execute('DELETE FROM cases')
+            db.executemany('INSERT INTO cases VALUES (?, ?)', enumerate(order))
+            self.assertEqual(db.execute(sql).fetchone(), (None, expected))
+            for mode, call, held in engines:
+                got = call(rows=[dict(units=value) for value in order])
+                self.assertEqual(got, held(expected, 'cannot judge'), mode)
+        db.close()
+
+    def test_sql_sample_validation(self):
+        # Exercise the pooled-mean guard independently of exact fraction SQL.
+        lang = dl.Language(packs=['bi'])
+        key = 'pooled mean', 'business/reporting'
+        lang.programs[key]['gives'] = 'ready'
+        db = sqlite3.connect(':memory:')
+        db.execute('CREATE TABLE cases(ord, n, mean)')
+        sql = cp.to_sql(lang, *key, 'cases', order_col='ord')
+        for order in permutations([(None, 'bad'), ('bad', None), (3, 7)]):
+            db.execute('DELETE FROM cases')
+            db.executemany('INSERT INTO cases VALUES (?, ?, ?)',
+                           [(i, n, m) for i, (n, m) in enumerate(order)])
+            rows = [dict(n=n, mean=m) for n, m in order]
+            expected = dl.run(lang, *key, {'pile': rows})
+            self.assertEqual(db.execute(sql).fetchone(), (None, expected.note))
+        db.close()
+
+    def test_sql(self):
+        # SQLite stores Python booleans as integers. Use text as the second
+        # invalid type. Test the invoice's scalar resolver below its row wrapper.
+        for pack, name, scope, key, first, second in PACKS[1:]:
+            grouped = pack == 'receipt-replay'
+            lang = dl.Language(packs=[pack])
+            program = name if grouped else 'agreed units'
+            sql = cp.to_sql(lang, program, scope, 'cases', order_col='ord')
+            db = sqlite3.connect(':memory:')
+            db.execute(f'CREATE TABLE cases(ord, id, {first}, units)')
+            for batch in [[(None, 7), ('bad', 7)], [(2, None), (2, 'bad')],
+                          [(None, 'bad')], [('bad', 7), (2, None)],
+                          [(2, None), (3, 7)], [(None, 7), (2, None), (3, 7)]]:
+                for order in permutations(batch):
+                    rows = [{first: r, second: u} for r, u in order]
+                    expected = dl.run(lang, 'resolve receipt' if grouped else program, scope, {'rows': rows})
+                    db.execute('DELETE FROM cases')
+                    db.executemany('INSERT INTO cases VALUES (?, 1, ?, ?)',
+                                   [(i, r, u) for i, (r, u) in enumerate(order)])
+                    if grouped:
+                        db.execute('INSERT INTO cases VALUES (99, 2, 1, 7)')
+                    results = db.execute(sql).fetchall()
+                    if grouped:
+                        self.assertEqual(results[1], (2, None, 7, None))
+                    pair = (None, expected.note) if isinstance(expected, dl.Held) else (expected, None)
+                    self.assertEqual(results[0][-2:], pair, (pack, order))
+            db.close()
+
+
+if __name__ == '__main__':
+    unittest.main()

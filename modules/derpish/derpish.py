@@ -253,6 +253,15 @@ class Held:
     def __init__(self, note, kind=None):
         self.note, self.kind = note, kind   # kind: one of rows/unsure.csv (missing, cannot judge, ...) when said
 
+    @staticmethod
+    def join(errors):
+        """Join distinct diagnostics without parsing punctuation in user data."""
+        by_note = {str(error.note): error for error in errors}
+        if len(by_note) == 1:
+            return next(iter(by_note.values()))
+        kinds = {error.kind for error in errors}
+        return Held("; ".join(sorted(by_note)), kinds.pop() if len(kinds) == 1 else "cannot judge")
+
     def __eq__(self, other):
         return isinstance(other, Held) and other.note == self.note and other.kind == self.kind
 
@@ -287,11 +296,10 @@ def days_after(d, n):
 def _ends(xs, what, pick):
     if not xs:
         return Held("nothing to take the %s of" % what)
-    for x in xs:
-        if x is None:
-            return Held("a missing one, so the %s is not known" % what, "missing")
-        if isinstance(x, Held):
-            return x
+    errors = [Held("a missing one, so the %s is not known" % what, "missing")
+              if x is None else x for x in xs if x is None or isinstance(x, Held)]
+    if errors:
+        return Held.join(errors)
     return pick(xs)
 
 
@@ -713,6 +721,8 @@ def _held2(f, what):
 def _both(a, b):
     if (a is False or (not isinstance(a, Held) and not a)) or (b is False or (not isinstance(b, Held) and not b)):
         return False
+    if isinstance(a, Held) and isinstance(b, Held):
+        return Held.join([a, b])
     return a if isinstance(a, Held) else b if isinstance(b, Held) else True
 
 
@@ -917,19 +927,21 @@ def divide_each(totals, sizes):
 
 
 def add_up(xs):
-    """Sum a list of numbers, propagating the first Held or missing item cleanly."""
+    """Sum numbers or report every distinct missing or held input."""
     if isinstance(xs, Held):
         return xs
     if xs is None:
         return Held("nothing to add up", "missing")
     total = 0
+    errors = []
     for x in xs:
         if isinstance(x, Held):
-            return x
-        if x is None:
-            return Held("a missing value in add up", "missing")
-        total = total + x
-    return total
+            errors.append(x)
+        elif x is None:
+            errors.append(Held("a missing value in add up", "missing"))
+        elif not errors:
+            total += x
+    return Held.join(errors) if errors else total
 
 
 def _groups(xs, key):

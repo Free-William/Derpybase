@@ -1,0 +1,12 @@
+task_kind,model,backend,profile,why,evidence
+claims report,claims,code,D2,Newest eligible lines can be computed from source,D2 T06
+identity over steps,identity,code,D2,Use the crosswalk and keep enrollment unknown,D2 T09
+uncertain count with a consequence,visits,code,D2,Compute both readings and preserve the decision,D2 T03
+scope over steps,tickets,code,D2,Reuse one filtered set across steps,D2 D06
+"fix, then use",haiku,cloud,D2,Local dev accuracy 0.3125 on D1,runs/gap/gemini/summary.csv
+notes to actions to email,haiku,cloud,D2,No paired local d-series replies for this drafting task,runs/D2/replies
+*,haiku,cloud,D2,Retry failed deterministic routes with archived answer,runs/D2/scores.csv
+*,codex,cloud,D2,Independent family after gate rejection,runs/D2/replies/codex
+High to plain,open_steps,code,translation,Exact expansion on 1790 cases,determinism measure
+synthetic phrasing,did_you_mean,rows,translation,Only exact covered templates qualify,derpish/rows/phrasings.csv
+common-ai,qwen3.5-4b,local,D1,Local first for matched common tasks only,runs/gap/gemini/summary.csv g13b-fam

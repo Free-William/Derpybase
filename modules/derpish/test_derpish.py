@@ -2763,12 +2763,21 @@ def t_b34_sql_held_predicates():
         cols = set()
         def walk(pname):
             pr = L.program(pname, sc)
+            key_vars = set()
             for st in L.steps.get((pr["program"], pr["scope"]), []):
                 w = st["word"]
                 args = st["args"].split("|") if st["args"] else []
                 if w in ("field", "whole number field") and len(args) == 2 and args[0] == pr["takes"]:
                     a = args[1]
                     cols.add(a[1:-1] if lang.arg_kind(a) == "text" else str(lang.ctx_value(L.ctx(a[1:], sc))))
+                elif w == "keys of" and args == [pr["takes"]]:
+                    key_vars.add(st["name"])
+                elif w == "is one of" and len(args) == 2 and args[1] in key_vars:
+                    a = args[0]
+                    if lang.arg_kind(a) == "text":
+                        cols.add(a[1:-1])
+                    elif lang.arg_kind(a) == "ctx":
+                        cols.add(str(lang.ctx_value(L.ctx(a[1:], sc))))
                 if L.word(w, sc)[0] == "program":
                     walk(w)
         walk(prog)

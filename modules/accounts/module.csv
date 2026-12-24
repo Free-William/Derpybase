@@ -1,0 +1,17 @@
+key,value
+id,accounts
+version,0.1.0
+kind,pack
+title,"Accounts, sign-in, role admin and people's rights over their own data, as rows"
+for,"Who can sign in, who changed which right, what a change would do before anyone makes it, and a person's see, export, correct and forget requests run as step rows that a tool or a person can take"
+needs,
+python,
+depends,rights
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,python modules/accounts/accounts.py
+tests,python -m unittest modules/accounts/test_accounts.py
+status_design,proposed
+status_source,first pass
+status_run,38 tests and 21 of 21 deliberate breaks (mutants.csv) caught in a cloud container; HUD 8 tests (approved by Codex BEAST); not attacked by a second family

@@ -1684,6 +1684,10 @@ def inbox(cfg, last=10):
     """The newest messages on the link, oldest first: [(when, id, body)]."""
     S = sb()
     f = S.fold_bus(link_bus(cfg))
+    return folded_inbox(S, f, last)
+
+
+def folded_inbox(S, f, last):
     place = {}                                   # the bus's own order, which every computer folds the same way
     for i, r in enumerate(f.ledger):
         m = S.NAME_RE.fullmatch(r["name"])
@@ -3150,6 +3154,10 @@ def _mirror_mod():
 def _git_safe(*a, cwd=None, stdin_text=None):
     """Run git with hooks disabled and safe.directory=* so cross-user sandboxes never trip dubious ownership."""
     return _mirror_mod().git_safe(*a, cwd=cwd, stdin_text=stdin_text)
+
+
+def mirror_seal(work, argv):
+    return _mirror_mod().seal(work, argv)
 
 
 def mirror_path(work):

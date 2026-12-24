@@ -199,7 +199,8 @@ class Licences(unittest.TestCase):
         import ast
         std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
         # derpy.py may use its sibling extras.py, which may use data-io's io_core; mirror.py is stdlib-only
-        for f, local in (("derpy.py", {"extras", "connect", "door", "share"}), ("extras.py", {"io_core"}),
+        for f, local in (("derpy.py", {"extras", "connect", "door", "share", "bus_digest"}),
+                         ("bus_digest.py", set()), ("extras.py", {"io_core"}),
                          ("connect.py", {"switchboard", "voices", "majordomo", "mirror", "share"}),
                          ("mirror.py", set()), ("share.py", set())):
             tree = ast.parse((HERE / f).read_text("utf-8"))
@@ -2717,6 +2718,32 @@ class RepoMirror(unittest.TestCase):
         g("init", "-q", "--bare", str(bare), cwd=self.d)
         g("fetch", "-q", str(bundle), "+refs/heads/*:refs/heads/*", cwd=bare)
         return bare, {"master": master_sha, "claude/adaptive-all-the-way": arm_sha}
+
+    def test_blind_round_blocks_staged_bridge_and_limits_master_clone(self):
+        import mirror
+        upstream, heads = self._make_upstream(1700000000)
+        work = self.d / "blind"
+        repo = work / ".derpy/repo-mirror.git"
+        repo.parent.mkdir(parents=True)
+        upstream.rename(repo)
+        branch = "claude/adaptive-all-the-way"
+        (work / "blind-jobs.csv").write_text("job,participant,branch\nr,a,claude/ancient-arm\nr,b," + branch + "\n")
+        bridge = repo.parent / "mirror.py"
+        shutil.copyfile(mirror.__file__, bridge)
+        dest = work / "allowed"
+        self.c.mirror_clone(work, dest, branch="master")
+        self.assertNotEqual(mirror.git_safe("cat-file", "-e", heads[branch], cwd=dest)[0], 0)
+        cmd = [sys.executable, str(bridge), "fetch", branch, "--clone", str(dest)]
+        held = subprocess.run(cmd, capture_output=True, text=True)
+        self.assertIn("held until reveal", held.stderr)
+        self.assertNotEqual(held.returncode, 0)
+        for who in ("a", "b"):
+            args = ["r", str(work / "blind-jobs.csv"), "--from", who]
+            mirror.seal(work, args)
+        (work / "team-out").rename(work / "team")
+        mirror.seal(work, args + ["--reveal"])
+        subprocess.run(cmd, check=True, capture_output=True)
+        self.assertEqual(mirror.git_safe("cat-file", "-e", heads[branch], cwd=dest)[0], 0)
 
     def test_mirror_refs_rows_are_valid_and_match_expected_branches(self):
         rows = self.c.mirror_rows()

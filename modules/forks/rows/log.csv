@@ -2730,3 +2730,24 @@ at,by,item,attr,value
 2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish,why,"Will's card pick; blind judges: 0 kindness flags, curious kid 28/30, homes 7/7 (PR 973)"
 2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish,status,chosen
 2026-12-23T16:52:46Z,claude/most-derpish,fork:tongue-most-derpish/gentle-default-kid-switch,verdict,chosen
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close,ask,How does the Gearwell monthly close (process doc to tracker app of rows with rights) get built?
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close,where,pr:1027
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close,stakes,reversible
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close,status,open
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close/antigravity,label,"Antigravity's blind take: seven steps, own tracker pack and Close Brief, kernel waiting rows, PMPM by rate cell"
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close/antigravity,depth,tried
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close/antigravity,evidence,pr:1031
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close/codex,label,"Codex's blind take: five steps on the service-desk pack, sign-off bound to a digest of the replayed run, decimal PMPM witness"
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close/codex,depth,tried
+2026-12-24T00:37:17Z,claude/enterprise-finish,fork:enterprise-close/codex,evidence,pr:1038
+2026-12-24T00:37:18Z,claude/enterprise-finish,fork:enterprise-close/synthesis,label,"Codex's core and signed run, plus Antigravity's rate-cell PMPM (witnessed per cell), a one-row handoff file, and the signed-run idea carried into the accounts erase approval"
+2026-12-24T00:37:18Z,claude/enterprise-finish,fork:enterprise-close/synthesis,depth,tried
+2026-12-24T00:37:18Z,claude/enterprise-finish,fork:enterprise-close/synthesis,evidence,pr:1027
+2026-12-24T00:37:18Z,claude/enterprise-finish,fork:enterprise-close,chose,synthesis
+2026-12-24T00:37:18Z,claude/enterprise-finish,fork:enterprise-close,why,Each blind take had something the other lacked; the coordinator chose best of both after the two were shown side by side (Will gives the merge go)
+2026-12-24T00:37:18Z,claude/enterprise-finish,fork:enterprise-close,status,chosen
+2026-12-24T00:37:18Z,claude/enterprise-finish,fork:enterprise-close/synthesis,verdict,chosen
+2026-12-24T00:37:18Z,claude/enterprise-finish,fork:enterprise-close/antigravity,verdict,saved
+2026-12-24T00:37:19Z,claude/enterprise-finish,fork:enterprise-close/antigravity,revisit_if,"Taken: PMPM by rate cell. Saved: the Close Brief (dossier docs), waiting rows stored in the kernel, the conformed rate-cell dimension, and its complete-layer spec edit (out of scope here; offer it to the complete-layer thread)"
+2026-12-24T00:37:19Z,claude/enterprise-finish,fork:enterprise-close/codex,verdict,saved
+2026-12-24T00:37:19Z,claude/enterprise-finish,fork:enterprise-close/codex,revisit_if,"Taken as the core: close.py, access and measure rows, the digest-signed person steps and the tests"

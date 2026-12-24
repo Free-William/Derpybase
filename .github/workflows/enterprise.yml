@@ -1,0 +1,36 @@
+# Enterprise: the accounts pack's tests and the proof ledger's rules and page.
+name: enterprise
+
+on:
+  pull_request:
+    paths: ["modules/accounts/**", "modules/enterprise/**", "modules/rights/**", "pages/enterprise.md",
+            "kernel/derpybase_mini.py", ".github/workflows/enterprise.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/accounts/**", "modules/enterprise/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  enterprise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Accounts
+        run: python -m unittest modules/accounts/test_accounts.py
+      - name: Accounts deliberate breaks
+        run: python tools/mutate/run.py modules/accounts
+      - name: Accounts HUD
+        run: python -m unittest modules/accounts/test_hud.py
+      - name: Proof ledger rules
+        run: python -m unittest modules/enterprise/test_build.py
+      - name: Gearwell monthly close
+        run: python -m unittest modules/enterprise/test_close.py
+      - name: Enterprise page is current
+        run: python modules/enterprise/build.py --check

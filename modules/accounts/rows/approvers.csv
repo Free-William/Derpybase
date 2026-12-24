@@ -1,0 +1,9 @@
+prefix,capability,object,why
+acct:,set_accounts,accounts,"Accounts decide who can sign in at all, so a second person with set_accounts approves each change"
+signin:,set_accounts,accounts,A new way to sign in is as strong as a new account
+link:,set_accounts,accounts,Linking a person to their records decides what a see or forget request will find
+edge:,set_rights,rights,Group membership is a rights change (the rights module's own rule)
+ent:,set_rights,rights,Entitlements are rights
+rule:,set_rights,rights,Row rules are rights
+col:,set_rights,rights,Column rules are rights
+grant:,set_rights,rights,Capabilities are rights

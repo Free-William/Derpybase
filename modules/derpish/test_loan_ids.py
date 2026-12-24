@@ -1,6 +1,7 @@
 """Keep loan identifiers exact across plain CSV and JSONL intake."""
 import csv
 import json
+import sqlite3
 from pathlib import Path
 import sys
 import tempfile
@@ -23,6 +24,18 @@ class Loans(unittest.TestCase):
         exec(compiler.to_python(lang, *key), ns)
         cls.engines = (lambda rows: derpish.run(lang, *key, {"rows": rows}),
                        compiler.load_python(lang, *key), ns["answer"])
+
+    def test_scan_loan_sql_preserves_spelling(self):
+        lang = derpish.Language(packs=["library-circulation"])
+        sql = compiler.to_sql(lang, "scan loan", "business/library circulation", "scans")
+        keys = [("01",), ("1",), ("1.0",), ("A ",)]
+        db = sqlite3.connect(":memory:")
+        try:
+            db.execute("CREATE TABLE scans (loan TEXT)")
+            db.executemany("INSERT INTO scans VALUES (?)", keys)
+            self.assertCountEqual(db.execute(sql).fetchall(), keys)
+        finally:
+            db.close()
 
     def test_bad_keys_hold_before_grouping(self):
         for value in (Decimal("1.0"), 1, True, None, " ", ""):

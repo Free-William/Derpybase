@@ -323,6 +323,7 @@ tier field,population-health,1,healthcare/population health,setting
 to field,healthcare,1,healthcare/gearwell/stays,setting
 valid bar hits,electronic-music,1,music/electronic,verb
 valid sample,bi,3,business/reporting,verb
+valid scan loan,library-circulation,1,business/library circulation,verb
 venue,booking,1,calendar/booking,verb
 visitor,booking,1,calendar/booking,verb
 vow,ironsworn,1,games/ironsworn,term

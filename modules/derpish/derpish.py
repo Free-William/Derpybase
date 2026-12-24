@@ -211,8 +211,26 @@ def day_of_month(month, n):
         return month if isinstance(month, Held) else n
     if month is None or n is None:
         return Held("no month supplied" if month is None else "no day number supplied", "missing")
+    m_match = re.fullmatch(r"[ \t\n\r]*(\d{1,4})-(\d{1,2})[ \t\n\r]*", month, re.ASCII) if isinstance(month, str) else None
+    if m_match is None or isinstance(n, (bool, bytes, bytearray)):
+        return Held("no day %r of %r" % (n, month), "cannot judge")
+    if isinstance(n, str):
+        n_match = re.fullmatch(r"[ \t\n\r]*([+-]?)(\d+)[ \t\n\r]*", n, re.ASCII)
+        if n_match is None:
+            return Held("no day %r of %r" % (n, month), "cannot judge")
+        sign, digits = n_match.group(1), n_match.group(2).lstrip("0")
+        if not digits:
+            n = 0
+        elif len(digits) > 18:
+            # Classify oversized digit strings before int() to avoid Python's 4,300-digit conversion limit
+            # while matching SQLite's positive (> last day -> None) and negative (< 1 -> Held) behavior.
+            n = -10**18 if sign == "-" else 10**18
+        else:
+            n = int(sign + digits)
     try:
-        y, m = (int(x) for x in str(month).split("-"))
+        y, m = int(m_match.group(1)), int(m_match.group(2))
+        if isinstance(n, float) and (n != n or n == float("inf") or n == float("-inf")):
+            return Held("no day %r of %r" % (n, month), "cannot judge")
         n = int(n)
         # monthrange accepts years outside the range of datetime.date.
         if not dt.MINYEAR <= y <= dt.MAXYEAR:
@@ -270,8 +288,12 @@ class Held:
 
 def _day(d, what):
     """A day to work on, or a hold saying which one is missing (date words used to raise on a missing day)."""
-    if d is None or isinstance(d, Held):
-        return d if isinstance(d, Held) else Held("no day to take the %s of" % what, "missing")
+    if isinstance(d, Held):
+        return d
+    if d is None:
+        return Held("no day to take the %s of" % what, "missing")
+    if not isinstance(d, dt.date) or isinstance(d, dt.datetime):
+        return Held("%r is not a day" % (d,), "cannot judge")
     return d
 
 

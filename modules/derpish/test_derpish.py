@@ -610,7 +610,7 @@ def t_month_boundaries():
                "day of row in interpreted and generated Python for " + month)
             db.execute("DELETE FROM cases")
             db.execute("INSERT INTO cases VALUES (?)", (month,))
-            ok(db.execute(sql).fetchall() == [(day.isoformat() if day else None,)],
+            ok(db.execute(sql).fetchall() == [(day.isoformat(), None) if day else (None, expected.note)],
                "SQL day of row for " + month)
 
 
@@ -3088,15 +3088,17 @@ def t_b34_sql_held_predicates():
         sql = cp.to_sql(L, "in the range", scope, "rows")
         fn = cp.load_python(L, "in the range", scope)
         sql_out, _ = run_sql(sql, ["month"], [{"month": m} for m, _ in mw_all])
-        for (m, expected), (got,) in zip(mw_all, sql_out):
+        for (m, expected), srow in zip(mw_all, sql_out):
+            got = srow[0]
+            reason = srow[1] if len(srow) > 1 else None
             iv = lang.run(L, "in the range", scope, {"row": {"month": m}})
             pv = fn({"month": m})
             if expected is None:
-                if not (isinstance(iv, lang.Held) and isinstance(pv, lang.Held) and got is None):
-                    mw_fails.append((scope, m, iv, pv, got))
+                if not (isinstance(iv, lang.Held) and isinstance(pv, lang.Held) and got is None and reason):
+                    mw_fails.append((scope, m, iv, pv, srow))
             else:
-                if not (iv is bool(expected) and pv is bool(expected) and got == expected):
-                    mw_fails.append((scope, m, iv, pv, got))
+                if not (iv is bool(expected) and pv is bool(expected) and got == expected and reason is None):
+                    mw_fails.append((scope, m, iv, pv, srow))
     ok(not mw_fails,
        "months-written and gearwell member months hold blank/malformed months (never true) across all three engines (%s)"
        % mw_fails[:2])

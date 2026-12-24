@@ -29,7 +29,7 @@ for bundle in ['DERPYBASE-ALL-IN-ONE.md','DERPYBASE-ESSENTIALS.md']:
     text=re.sub(r'Generated \S+ from commit `[0-9a-f]+`', f'Generated {now} from commit `{head}`', text, count=1)
     open(bundle,'w',encoding='utf-8').write(text)
     print(bundle, len(text))
-files=sorted((f for f in subprocess.run(['git','ls-files'],capture_output=True,text=True).stdout.splitlines() if f!='PUBLISHED-FILES.sha256' and os.path.exists(f)), key=lambda s:s.encode())
+files=sorted((f for f in subprocess.run(['git','ls-files','--deduplicate'],capture_output=True,text=True).stdout.splitlines() if f!='PUBLISHED-FILES.sha256' and os.path.exists(f)), key=lambda s:s.encode())
 with open('PUBLISHED-FILES.sha256','w',newline='\n') as o:
     for f in files: o.write(hashlib.sha256(open(f,'rb').read()).hexdigest()+' *'+f+'\n')
 print('manifest', len(files))

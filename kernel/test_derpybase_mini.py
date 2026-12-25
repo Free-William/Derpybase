@@ -1763,6 +1763,19 @@ def test_rereview2_0381_upgrade_keeps_carried_hold_time():
     check("after the upgrade, the carried PAUSED doesn't replace the later CLOSED", _status_rows(conn) == [("CLOSED", "approved")],
           str((_status_rows(conn), res)))
     conn.close()
+    conn, path = _file_store()   # same minute: the hold's batch stored a row, so the later CLOSED is known to be later
+    db.stage(conn, "h", [row("r0", "cust:birch", "status", "OPEN"), row("r1", "cust:aster", "status", "PAUSED")])
+    db.admit(conn, "h", "2026-02-01T00:00Z")
+    db.stage(conn, "c", [row("r1", "cust:aster", "status", "CLOSED")])
+    db.admit(conn, "c", "2026-02-01T00:00Z")
+    conn = _legacy_reopen(conn, path)
+    db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "owner", "supplied")])
+    db.admit(conn, "d", "2026-02-01T00:01Z")
+    db.decide(conn, "D", "term:status", "add PAUSED", "confirmed", "owner", "2026-02-01T00:01Z", effect="release")
+    res = db.retry_holds(conn, "retry", "2026-02-01T00:02Z", "D")
+    check("...and a CLOSED written later in the hold's own minute stays current", _status_rows(conn) == [("CLOSED", "approved")],
+          str((_status_rows(conn), res)))
+    conn.close()
 
 
 # 31.2 Second cross-family re-review of v0.3.8 (Codex on derpy): after the upgrade, two words from different batches that

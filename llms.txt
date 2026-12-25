@@ -25,7 +25,7 @@ If your tool reads only a few files, use DERPYBASE-ALL-IN-ONE.md (everything) or
 - [Invent your own](starters/invent-your-own.md)
 - [Bring your own AI](docs/32-bring-your-own-ai.md): any chat, a coding agent, a local model (Ollama, LM Studio) or a cloud key in Studio's ask box, with the gates every plan passes
 - [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): the portable method, with no store needed
-- [Reference kernel](kernel/README.md): the core rules in about 1,250 lines of Python and SQLite plus its own rules as rows, with 62 tests (311 witness checks) and 124 scripted mutations that each must fail them (source-reviewed by Codex; Web ChatGPT reports running an earlier suite with no failures)
+- [Reference kernel](kernel/README.md): the core rules in about 1,290 lines of Python and SQLite plus its own rules as rows, with 67 tests (318 witness checks) and 130 scripted mutations that each must fail them (source-reviewed by Codex; Web ChatGPT reports running an earlier suite with no failures)
 - [Cool Critters](starters/cool-critters.md)
 - [Deck-tuning workbench](starters/deck-workbench.md)
 - [Campaign Wiki](starters/campaign-wiki.md)

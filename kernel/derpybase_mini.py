@@ -256,6 +256,7 @@ def _open(path):
             for col in ("after_stmt INTEGER", "origin_batch TEXT", "origin_hold INTEGER"):   # v3 (v0.3.7) had none
                 if col.split()[0] not in [c[1] for c in conn.execute("PRAGMA table_info(holds)")]:
                     conn.execute("ALTER TABLE holds ADD COLUMN " + col)
+            _backfill_hold_order(conn)
             conn.execute("CREATE TABLE IF NOT EXISTS store_rules (name TEXT PRIMARY KEY, value TEXT NOT NULL)")
             for v in reversed(VIEWS):
                 conn.execute("DROP VIEW IF EXISTS %s" % v)
@@ -284,6 +285,28 @@ def _open(path):
         conn.close()
         raise
     return conn
+
+
+def _backfill_hold_order(conn):
+    """Give holds from an older store the order a v4 store records as it goes (second cross-family re-review of v0.3.8:
+    after an upgrade, a hold a retry had carried forward took the retry's time and batch). Walk each carry chain back
+    to its first hold: every hold in the chain gets that hold's batch, ID and watermark. The watermark is the statement
+    just before the first hold's batch stored anything, or, if that batch stored nothing, the last statement learned
+    no later than the hold (old stores kept only minutes, so a same-minute tie stays a guess, as it was)."""
+    parent = dict(conn.execute("SELECT carried_to, hold_id FROM holds WHERE carried_to IS NOT NULL").fetchall())
+    for (hid, bid, at, after, obatch, ohold) in conn.execute(
+            "SELECT hold_id, batch_id, held_at, after_stmt, origin_batch, origin_hold FROM holds ORDER BY hold_id").fetchall():
+        if after is not None and obatch is not None:
+            continue
+        if hid in parent:   # carried here from an older hold, already filled in (hold IDs only grow along a chain)
+            after, obatch, ohold = conn.execute("SELECT after_stmt, origin_batch, origin_hold FROM holds WHERE hold_id=?",
+                                                (parent[hid],)).fetchone()
+        else:
+            first = conn.execute("SELECT MIN(stmt_id) FROM store WHERE admitted_in=?", (bid,)).fetchone()[0]
+            after = first - 1 if first is not None else conn.execute(
+                "SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE learned_at <= ?", (at,)).fetchone()[0]
+            obatch, ohold = bid, hid
+        conn.execute("UPDATE holds SET after_stmt=?, origin_batch=?, origin_hold=? WHERE hold_id=?", (after, obatch, ohold, hid))
 
 
 @contextlib.contextmanager
@@ -324,20 +347,30 @@ def _commit(conn):
         raise
 
 
+RETRY_ROW = "retry-of-hold-"   # source rows only retry_holds() stages: _word_pos trusts them to name a hold
+
+
 def stage(conn, batch_id, rows):
     """Put rows into intake (unvalidated: shape is not trust). Re-staging an identical row is a no-op; staging
     DIFFERENT content under an existing (batch, source_row, entity, attr) key is refused, so a retry can't quietly
     change its input. rows: dicts with source_row, entity, attr, value, source, origin, valid_from, valid_to.
     All rows of one call are staged together or not at all."""
+    posing = [r["source_row"] for r in rows if str(r["source_row"]).startswith(RETRY_ROW)]
+    if posing:   # second cross-family re-review of v0.3.8: a caller's row could pose as a retried hold's
+        raise Refusal(["%s: source rows named %s* are kept for retry_holds(); use another name" % (posing[0], RETRY_ROW)])
     with _writer(conn):
-        conn.execute("SAVEPOINT staging")
-        try:
-            _stage_rows(conn, batch_id, rows)
-            conn.execute("RELEASE staging")
-        except Exception:
-            conn.execute("ROLLBACK TO staging")
-            conn.execute("RELEASE staging")
-            raise
+        _stage_all(conn, batch_id, rows)
+
+
+def _stage_all(conn, batch_id, rows):
+    conn.execute("SAVEPOINT staging")
+    try:
+        _stage_rows(conn, batch_id, rows)
+        conn.execute("RELEASE staging")
+    except Exception:
+        conn.execute("ROLLBACK TO staging")
+        conn.execute("RELEASE staging")
+        raise
 
 
 def _stage_rows(conn, batch_id, rows):
@@ -987,6 +1020,9 @@ def _unreviewed(rows, reviewed):
             continue
         want = reviewed[a]
         want = tuple(want) if isinstance(want, (tuple, list)) else (want, None, None)   # one value: no period
+        if len(want) != 3:
+            out.append("%s: reviewed %r isn't a value or (value, valid_from, valid_to)" % (a, reviewed[a]))
+            continue
         if want != (v, vf, vt):
             out.append("%s=%r from %s to %s (reviewed %r from %s to %s)" % (a, v, vf, vt, want[0], want[1], want[2]))
     return out
@@ -1098,9 +1134,10 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
     ids = {h[0] for h in eligible}
     for h in eligible:
         if h[13] == "HOLD-CONFLICT":
-            others = [o for (o,) in conn.execute(
-                "SELECT hold_id FROM holds WHERE released_by IS NULL AND carried_to IS NULL AND code='HOLD-CONFLICT'"
-                " AND IFNULL(origin_batch, batch_id)=? AND entity=? AND attr=?", (h[11], h[2], h[3])) if o not in ids]
+            others = [o for (o, vf, vt) in conn.execute(
+                "SELECT hold_id, valid_from, valid_to FROM holds WHERE released_by IS NULL AND carried_to IS NULL"
+                " AND code='HOLD-CONFLICT' AND IFNULL(origin_batch, batch_id)=? AND entity=? AND attr=?", (h[11], h[2], h[3]))
+                if o not in ids and (vf or "") <= (h[8] or "9999-12-31") and (h[7] or "") <= (vt or "9999-12-31")]
             if others:
                 raise Refusal(["hold %d disagreed with hold(s) %s when first held; retry them together, or record which"
                                " source wins" % (h[0], ", ".join(map(str, others)))])
@@ -1108,7 +1145,7 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
     for h in sorted(eligible, key=lambda h: h[12]):
         order.setdefault(h[11], len(order) + 1)
     retry_of = {"retry-of-hold-%d" % h[0]: (order[h[11]], (h[10] + 0.5, h[12])) for h in eligible}
-    stage(conn, new_batch_id, [{"source_row": "retry-of-hold-%d" % h[0], "entity": h[2], "attr": h[3], "value": h[4],
+    _stage_all(conn, new_batch_id, [{"source_row": "retry-of-hold-%d" % h[0], "entity": h[2], "attr": h[3], "value": h[4],
                                 "source": h[5], "origin": h[6], "valid_from": h[7], "valid_to": h[8]} for h in eligible])
     counts = {"released": 0, "carried": 0, "overtaken": 0}
 

@@ -46,7 +46,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 cd kernel
 python3 test_derpybase_mini.py    # 42 tests, 261 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
-python3 mutations.py              # 124 deliberate breaks (117 in code, 7 in rows); each must make the tests fail (several minutes)
+python3 mutations.py              # 130 deliberate breaks (123 in code, 7 in rows); each must make the tests fail (several minutes)
 python3 bench_single_row.py       # one-row load time as the store grows to 260k rows (about a minute)
 python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
 python3 derpybase_cli.py --help   # the command line on a store file
@@ -135,6 +135,15 @@ The same reviewers re-checked these fixes and found five more gaps, each reprodu
 | Retrying holds one decision at a time could leave the older word current, because the first retry's row looked new | A row a retry stored sits in write order where the word it held sits, not where the retry wrote it | 30.4 |
 | Retrying one side of a HOLD-CONFLICT alone settled the conflict | Refused: the holds that disagreed when first held are retried together, or a decision records which source wins | 30.5 |
 | A store made by v0.3.7 (same version number, fewer hold columns) crashed on its first hold | The store version is now 4; versions 1 to 3 are upgraded in place | 30.6 |
+
+A second re-review approved v0.3.7's fixes and found the upgrade still short (tests 31.1 to 31.5):
+
+| Finding | Change | Witness |
+|---|---|---|
+| After upgrading a v0.3.7 store, a hold a retry had carried forward took the retry's time and batch, so a carried PAUSED replaced a later CLOSED, and two carried words met as a conflict | The upgrade walks each carry chain back to its first hold and gives every hold in it that hold's batch, ID and watermark (the statement before its batch stored anything, or, if it stored nothing, the last one learned by the hold's minute) | 31.1, 31.2 |
+| A caller could stage a source row named `retry-of-hold-N`, which the write-order lookup trusts | Refused at staging; only `retry_holds()` stages those | 31.3 |
+| A `reviewed` entry of the wrong shape crashed | Refused, naming the entry | 31.4 |
+| Two conflicts over separate periods of one key blocked each other's retry | Only holds whose periods overlap must be retried together | 31.5 |
 
 ## What changed in v0.3.7: the cold read (2026-12-25)
 

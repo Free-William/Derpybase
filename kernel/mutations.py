@@ -280,6 +280,19 @@ MUTATIONS = [
      'and _word_pos(conn, r[0], r[5]) > after]', 'and (r[0], 0) > after]'),
     ("re-review: a v0.3.7 store isn't upgraded",
      'if version in (1, 2, 3):', 'if version in (1, 2):'),
+    # v0.3.8, after the second cross-family re-review
+    ("re-review 2: an upgraded store's holds get no order",
+     '            _backfill_hold_order(conn)', '            pass'),
+    ("re-review 2: a carried hold in an upgraded store takes the retry's order",
+     '        if hid in parent:   # carried', '        if False:   # carried'),
+    ("re-review 2: an upgraded hold's watermark is taken from minutes only",
+     'after = first - 1 if first is not None else', 'after = first - 1 if False else'),
+    ("re-review 2: a caller's row may pose as a retry's",
+     '    if posing:   # second', '    if False:   # second'),
+    ("re-review 2: a malformed reviewed entry crashes",
+     '        if len(want) != 3:', '        if False:'),
+    ("re-review 2: conflicts over separate periods block each other",
+     'if o not in ids and (vf or "") <= (h[8] or "9999-12-31") and (h[7] or "") <= (vt or "9999-12-31")]', 'if o not in ids]'),
 ]
 
 # v0.3.7: the kernel's rules kept as rows (kernel/rows/*.csv) get breaks of their own: one edit to one row, and the

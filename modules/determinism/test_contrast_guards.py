@@ -169,6 +169,68 @@ class ContrastAndGuards(unittest.TestCase):
             _, empty_e_fails = CG.check_rule(rule, repo=tmp)
             self.assertTrue(any("effects table is empty" in x["detail"] for x in empty_e_fails))
 
+    def test_engine_guards_reject_column_substitution_reordering_and_kind_drift(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows_dir = os.path.join(tmp, "rows")
+            shutil.copytree(os.path.join(REPO, "semantic-layer", "ux", "engines", "rows"), rows_dir)
+            guards_path = os.path.join(rows_dir, "guards.csv")
+            eff_path = os.path.join(rows_dir, "effects.csv")
+            with open(guards_path, newline="", encoding="utf-8") as f:
+                g_rows = list(csv.DictReader(f))
+                g_head = list(g_rows[0].keys())
+            with open(eff_path, newline="", encoding="utf-8") as f:
+                e_rows = list(csv.DictReader(f))
+                e_head = list(e_rows[0].keys())
+
+            # 5 Hz pulse with calm_mode=off on desk/bar: fails with shipped guards (G01 over 3).
+            e_rows[0]["pulse_hz"] = "5.0"
+            e_rows[0]["calm_mode"] = "off"
+            with open(eff_path, "w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=e_head, lineterminator="\n")
+                w.writeheader()
+                w.writerows(e_rows)
+            gg01 = next(r for r in CG.load_rules() if r["id"] == "GG01")
+            rule = dict(gg01, source=f"{guards_path}|{eff_path}")
+            _, shipped_fails = CG.check_rule(rule, repo=tmp)
+            self.assertTrue(any("G01" in x["detail"] and "over 3" in x["detail"] for x in shipped_fails), shipped_fails)
+
+            # Exact review repro: redirect G01.columns from pulse_hz to trail_speed while keeping 5 Hz pulse.
+            # G02 still mentions pulse_hz, so set-union coverage alone missed this; binding check must catch it.
+            redirected = [dict(r, columns="trail_speed") if r["id"] == "G01" else dict(r) for r in g_rows]
+            with open(guards_path, "w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=g_head, lineterminator="\n")
+                w.writeheader()
+                w.writerows(redirected)
+            _, sub_fails = CG.check_rule(rule, repo=tmp)
+            self.assertTrue(
+                any(x["look"] == "G01" and "pulse_hz" in x["detail"] and "trail_speed" in x["detail"] for x in sub_fails),
+                sub_fails,
+            )
+
+            # Ordered column swap on G06 (rebound_damp|rebound_stiff|rebound_kick) must fail binding check.
+            reordered = [
+                dict(r, columns="rebound_damp|rebound_stiff|rebound_kick") if r["id"] == "G06" else dict(r)
+                for r in g_rows
+            ]
+            with open(guards_path, "w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=g_head, lineterminator="\n")
+                w.writeheader()
+                w.writerows(reordered)
+            _, order_fails = CG.check_rule(rule, repo=tmp)
+            self.assertTrue(any(x["look"] == "G06" and "guard_binding" == x["pair"] for x in order_fails), order_fails)
+
+            # Changing G01.kind from max to not_between must also fail binding check.
+            wrong_kind = [dict(r, kind="not_between", limit="0.15-0.3") if r["id"] == "G01" else dict(r) for r in g_rows]
+            with open(guards_path, "w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=g_head, lineterminator="\n")
+                w.writeheader()
+                w.writerows(wrong_kind)
+            _, kind_fails = CG.check_rule(rule, repo=tmp)
+            self.assertTrue(
+                any(x["look"] == "G01" and "kind max" in x["detail"] and "not_between" in x["detail"] for x in kind_fails),
+                kind_fails,
+            )
+
     def test_feel_library_guards_catch_label_glow_and_moving_reduced_form(self):
         with tempfile.TemporaryDirectory() as tmp:
             lib_rows = os.path.join(tmp, "rows")

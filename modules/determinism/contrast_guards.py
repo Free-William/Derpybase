@@ -214,7 +214,38 @@ def _check_wide_table(rule, repo, swatch):
     return checks, fails
 
 
-REQUIRED_ENGINE_GUARDS = ("G01", "G02", "G01trail", "G02trail", "G06", "G09a", "G09b", "G09c")
+REQUIRED_ENGINE_GUARDS = (
+    ("G01", "max", ("pulse_hz",)),
+    ("G02", "not_between", ("pulse_hz",)),
+    ("G01trail", "max", ("trail_speed",)),
+    ("G02trail", "not_between", ("trail_speed",)),
+    ("G06", "settle_ms", ("rebound_stiff", "rebound_damp", "rebound_kick")),
+    ("G09a", "max", ("bloom",)),
+    ("G09b", "between", ("hover_swell",)),
+    ("G09c", "between", ("press_dip",)),
+)
+_DEFAULT_ENGINE_GUARD_MAP = {gid: (kind, cols) for gid, kind, cols in REQUIRED_ENGINE_GUARDS}
+
+
+def _parse_engine_guard_specs(spec):
+    items = [x.strip() for x in (spec or "").split("|") if x.strip()]
+    if not items:
+        return list(REQUIRED_ENGINE_GUARDS)
+    out = []
+    for item in items:
+        if ":" in item:
+            parts = [p.strip() for p in item.split(":")]
+            if len(parts) != 3 or not all(parts):
+                raise ValueError("invalid engine guard binding %r (expected id:kind:col1+col2)" % item)
+            gid, kind, cols_raw = parts
+            cols = tuple(c.strip() for c in cols_raw.split("+") if c.strip())
+            if not cols:
+                raise ValueError("invalid engine guard binding %r (no columns)" % item)
+            out.append((gid, kind, cols))
+        else:
+            kind, cols = _DEFAULT_ENGINE_GUARD_MAP.get(item, (None, None))
+            out.append((item, kind, cols))
+    return out
 
 
 def _check_engines_guards(rule, repo):
@@ -233,21 +264,49 @@ def _check_engines_guards(rule, repo):
         fails.append(_fail(rule, "engines", "effects", 0.0, 0.0, "effects table is empty in %s" % parts[1]))
     have_guards = {}
     covered_cols = set()
+    effect_cols = set(effects[0].keys()) if effects else set()
+    valid_guards = []
     for g in guards:
         gid = (g.get("id") or "").strip()
+        g_cols = tuple(col.strip() for col in (g.get("columns") or "").split("|") if col.strip())
         if gid:
-            have_guards[gid] = g
-        for col in (g.get("columns") or "").split("|"):
-            col = col.strip()
-            if col:
-                covered_cols.add(col)
-    req_guards = [x.strip() for x in (rule.get("bg") or "").split("|") if x.strip()] or list(REQUIRED_ENGINE_GUARDS)
-    for gid in req_guards:
+            if gid in have_guards:
+                checks += 1
+                fails.append(_fail(rule, gid, "guard_row", 0.0, 0.0,
+                                   "duplicate guard id %s in %s" % (gid, parts[0])))
+            else:
+                have_guards[gid] = g
+        for col in g_cols:
+            covered_cols.add(col)
+        if effects and g_cols and all(c in effect_cols for c in g_cols):
+            valid_guards.append(g)
+        elif effects and g_cols:
+            checks += 1
+            missing = [c for c in g_cols if c not in effect_cols]
+            fails.append(_fail(rule, gid or "guard", "guard_columns", 0.0, 0.0,
+                               "%s references unknown effect column(s) %s in %s"
+                               % (gid or "guard", ",".join(missing), parts[0])))
+    req_guards = _parse_engine_guard_specs(rule.get("bg"))
+    for gid, exp_kind, exp_cols in req_guards:
         checks += 1
         g = have_guards.get(gid)
         if not g or not all((g.get(k) or "").strip() for k in ("kind", "columns", "limit", "why")):
             fails.append(_fail(rule, gid, "guard_row", 0.0, 0.0,
                                "%s missing or incomplete in %s" % (gid, parts[0])))
+            continue
+        got_kind = (g.get("kind") or "").strip()
+        got_cols = tuple(col.strip() for col in (g.get("columns") or "").split("|") if col.strip())
+        if exp_kind is not None:
+            checks += 1
+            if got_kind != exp_kind:
+                fails.append(_fail(rule, gid, "guard_binding", 0.0, 0.0,
+                                   "%s must have kind %s (got %s) in %s" % (gid, exp_kind, got_kind, parts[0])))
+        if exp_cols is not None:
+            checks += 1
+            if got_cols != exp_cols:
+                fails.append(_fail(rule, gid, "guard_binding", 0.0, 0.0,
+                                   "%s must bind columns %s (got %s) in %s"
+                                   % (gid, "|".join(exp_cols), "|".join(got_cols), parts[0])))
     req_cols = [x.strip() for x in (rule.get("fg") or "").split("|") if x.strip() and x.strip() != "calm_mode"]
     for col in req_cols:
         checks += 1
@@ -255,8 +314,8 @@ def _check_engines_guards(rule, repo):
             fails.append(_fail(rule, col, "guard_coverage", 0.0, 0.0,
                                "column %s has no guard row in %s" % (col, parts[0])))
     build = _engines_build(repo)
-    bad = build.check_guards({"guards": guards, "effects": effects})
-    checks += len(guards) * len(effects) + len(effects)
+    bad = build.check_guards({"guards": valid_guards, "effects": effects})
+    checks += len(valid_guards) * len(effects) + len(effects)
     fails.extend(_fail(rule, "engines", "guard", 0.0, 0.0, msg) for msg in bad)
     # Reduced-motion / calm safety: any looping pulse must stop under Calm (calm_mode == off).
     for fx in effects:

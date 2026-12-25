@@ -1,0 +1,9 @@
+id,says,why
+EF1,the kind is not in kinds.csv,"Code serves only the kinds the rows name, so a new kind is a row first"
+EF2,"replay was asked something the log did not record at this step","The script changed or an effect slipped past the log: the run is no longer the one recorded"
+EF3,a logged answer does not match its sha256,"An edited value or a swapped body must never be re-admitted as if the world had said it"
+EF4,the log's chain is broken,"The log is append-only: an edited, dropped or reordered row is caught before replay starts"
+EF5,replay asked for more effects than the log holds,"The run did more than the recorded one, so it read something the log cannot vouch for"
+EF6,replay finished with effects left in the log,"The run did less than the recorded one, so its outputs cannot be the same run's"
+EF7,replay needs a root folder,"A replay must not touch the world, and writing over the real files would"
+EF8,a replayed output differs from the logged one,"Byte-identical outputs are the point of a replay; a different hash says the run is not reproducible"

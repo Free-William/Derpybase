@@ -60,6 +60,7 @@ Every part as a row, and the core and the four parts built on it (Brain Carnival
 | [Row-app engine](../apps/rowapp/README.md) | One shared engine that turns a folder of CSV into a working app | [Studio](studio.md) |
 | [The semantic layer savant](../modules/savant/README.md) | A small model stored as rows that works beside the rules: it fills the gaps they leave in a warehouse's semantic layer and proposes rows for a person or a rule to approve | [Enterprise](enterprise.md) |
 | [The complete semantic layer](../spec/complete-layer/README.md) | A star, data marts and key-set filters in one layer, with no fan or chasm traps and the whole middle explorable | [Enterprise](enterprise.md) |
+| [Effects as intake](../modules/effects/README.md) | Files, the clock and chance come in as logged rows, so a run replays exactly from its log, byte for byte |  |
 <!-- parts:end -->
 
 **Try it:** `cd kernel && python3 test_derpybase_mini.py` runs 25 tests and 193 checks in a few seconds. Then the CLI quick start in [the kernel README](../kernel/README.md) shows a hold, a refusal and an approval.

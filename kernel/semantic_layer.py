@@ -28,6 +28,9 @@ Limits (stated, not hidden): one fact kind per aggregate (ratios stitch two); jo
 chains, and a second route is refused; operator filters on S0; generated tables are rebuilt whole, for one audience;
 no small-count suppression; integrity level 'exact' only; SQLite only.
 """
+import hashlib
+import uuid
+from copy import deepcopy
 import json
 import re
 
@@ -684,11 +687,11 @@ def join_paths(conn, start, goal, max_hops=4):
 
 def _resolve(conn, name):
     """Q1: a name, label or role-playing group to one field; several matches are held, never guessed."""
-    if field(conn, name):
-        return [name]
-    hits = [r["field"] for r in _rows(conn, "SELECT field FROM sem_fields WHERE lower(label) = lower(?) OR lower(role_play) = lower(?)",
-                                      (name, name))]
-    return hits
+    if isinstance(name, str) and name.startswith("field:"):
+        return [name[6:]] if field(conn, name[6:]) else []
+    return [r[0] for r in conn.execute(
+        "SELECT DISTINCT field FROM sem_fields WHERE field = ? OR lower(label) = lower(?)"
+        " OR lower(role_play) = lower(?) ORDER BY field", (name, name, name))]
 
 
 def _duplicate_alias(names, mapping):
@@ -1026,6 +1029,7 @@ def _nested(conn, req, record):
     del child["nested"]
     inner = plan(conn, child, record=record, _inner=True)
     out["inner_receipt"] = inner["receipt"]
+    out["part_hashes"] = [inner["versions"]["receipt_hash"]]
     for key in ("served_by", "alternatives", "fields", "holds", "holds_scope", "caveats", "mart", "keyset"):
         if key in inner:
             out[key] = inner[key]
@@ -1121,7 +1125,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
                                                     "detail": "a stitched ratio is answered live only, never previewed or witnessed"}]}
             out["status"] = "refused: stitched ratios are answered live only"
             return _finish(conn, out, record)
-        return stitch(conn, dict(req, measures=[hits[0]] + req["measures"][1:]), record)
+        return stitch(conn, req, record, _ratio_id=hits[0])
     if _witness:
         req["_witness"] = True   # internal only: set by the witness runner, never read from a caller's request
     out = {"request": {k2: v for k2, v in req.items() if not k2.startswith("_")}, "steps": steps}
@@ -1144,6 +1148,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     for name in req["measures"] + req["dimensions"] + list(req["filters"]):
         allh = _resolve(conn, name)
         hits = [h for h in allh if readable(h)]   # Codex 928: never describe a field the audience can't read
+        if len(allh) > 1:
+            hits = [h for h in hits if (_allow_proposed or field(conn, h)["approval"] == "approved")
+                    and _readable_field(conn, h, req["audience"])]
         if allh and not hits:
             step("Q1 resolve", "refused", "'%s' is not readable by '%s'" % (name, req["audience"]), "sem_fields", "audience before diagnostics")
             return stop("refused: audience")
@@ -1476,6 +1483,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         subjects.update("term:" + f["source_attr"] for f in fields.values() if f["source_attr"])
         changed = any(conn.execute("SELECT 1 FROM store WHERE entity=? AND superseded_at >= ? LIMIT 1",
                                    (subject, prior + "-01")).fetchone() for subject in subjects)
+        out["part_hashes"] = [part["versions"]["receipt_hash"] for part in parts]
         out.update(rows=rows, parts=parts, prior_period=prior, definition_changed=changed,
                    served_by=parts[0]["served_by"])
         for key in ("holds", "caveats"):   # reviewer note: a part's holds and caveats belong to the whole answer
@@ -1546,11 +1554,14 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             return stop("refused: key set is exploration only")
         req["_keyset"] = {"kind": kind, "table": ks["table"], "via": None if kind == fact else joins[kind]}
         out["keyset"] = {k2: ks[k2] for k2 in ("kind", "expr", "count", "of", "atoms", "attrs", "flags")}
+        out["keyset"]["keys_hash"] = _keys_hash(conn, ks["table"])
+        out["keyset"]["valid_on"] = req["keyset"].get("valid_on")
         out["keyset"]["applied_as"] = "keyset semi-join on %s" % ("the fact key" if kind == fact else joins[kind])
         step("Q5b key set", "pass", "%d %s keys match %s" % (ks["count"], kind, ks["expr"]), "store (tall)", "Boolean key filter")
     # Q6 filter: settled at Q1b, before any field was described, path drawn or key counted
     step("Q6 filter", "pass", "every field readable by '%s' (checked at Q1b)" % req["audience"], "sem_fields", "audience before surface")
     if _gate_only:
+        out["resolved"] = resolved
         return stop("gate passed (no surface chosen, nothing read)")
     # Q7 choose surface
     need_attrs = ({f["source_attr"] for f in fields.values()} | {h["join_from"] for pth in paths.values() for h in pth}
@@ -1739,7 +1750,9 @@ class Joints:
         return result not in ("refused", "held")
 
     def finish(self, out, status, versions):
-        run_id = _next(self.prefix)
+        # A process counter starts over after reopening a saved store. Nor should
+        # an internal result ever name a stored run, even after receipt deletion.
+        run_id = "%s%s-%s" % ("" if self.record else "internal-", self.prefix, uuid.uuid4().hex)
         out.update(status=status, receipt=run_id, versions=versions, steps=self.steps)
         if self.record:
             k._receipts(self.conn, run_id, [(st["joint"], st["read"], "", st["check"], st["result"], st["detail"]) for st in self.steps] +
@@ -1759,13 +1772,33 @@ def definition_revision(conn):
     """The newest dictionary or semantic-model row (definitions are read as current: a stated draft limit)."""
     return conn.execute("SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE entity LIKE 'term:%' OR entity LIKE 'field:%'"
                         " OR entity LIKE 'edge:%' OR entity LIKE 'note:%' OR entity LIKE 'surface:%'"
-                        " OR entity LIKE 'kind:%'").fetchone()[0]
+                        " OR entity LIKE 'kind:%' OR entity LIKE 'dimval:%' OR entity LIKE 'mart:%'"
+                        " OR entity LIKE 'flag:%'").fetchone()[0]
+
+
+def _receipt_hash(payload):
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _keys_hash(conn, table):
+    # JSON strings escape newlines. Stream in key order, independent of the query plan.
+    digest = hashlib.sha256()
+    for entity, in conn.execute("SELECT entity FROM %s ORDER BY entity" % table):
+        digest.update((json.dumps(entity) + "\n").encode("utf-8"))
+    return digest.hexdigest()
 
 
 def _finish(conn, out, record):
     j = Joints(conn, "query", record)
     j.steps = out["steps"]
-    j.finish(out, out["status"], _versions(conn, out["request"].get("known_at"), out["request"].get("audience", "internal")))
+    req = out["request"] = deepcopy(out["request"])
+    versions = _versions(conn, req.get("known_at"), req.get("audience", "internal"))
+    versions["receipt_hash"] = _receipt_hash({
+        "request": req, "versions": versions, "mart": out.get("mart"), "keys": out.get("keyset"),
+        "fields": out.get("fields"), "surface": out.get("served_by"),
+        "parts": out.get("part_hashes"), "status": out["status"]})
+    j.finish(out, out["status"], versions)
     if record:
         conn.executemany("INSERT INTO sem_usage VALUES (?,?)", [(out["receipt"], f) for f in out.get("fields", [])])
     return out
@@ -2472,7 +2505,12 @@ def key_filter(conn, entity_kind, expr, cutoff=None, audience="internal", valid_
         if ok:
             j.step("K3 evaluate", "pass", "%s of %s keys%s" % (ks["count"], ks["of"], " (exploration)" if ks["exploration"] else ""),
                    "store (approved, as of cutoff)", "set operations")
-    out = j.finish({"kind": entity_kind, "expr": expr, "cutoff": cutoff}, ks["status"], _versions(conn, cutoff, audience))
+    request = {"kind": entity_kind, "expr": expr, "cutoff": cutoff, "valid_on": valid_on}
+    versions = _versions(conn, cutoff, audience)
+    versions["receipt_hash"] = _receipt_hash({
+        "request": request, "versions": versions, "status": ks["status"],
+        "keys": _keys_hash(conn, ks["table"]) if ks["status"] == "ok" else None})
+    out = j.finish(request, ks["status"], versions)
     if ks["status"] == "ok":
         out.update(keys=[r[0] for r in conn.execute("SELECT entity FROM %s ORDER BY entity" % ks["table"])],
                    count=ks["count"], of=ks["of"], atoms=ks["atoms"], attrs=ks["attrs"], flags=ks.get("flags", []),
@@ -2983,7 +3021,7 @@ def _mart_attrs(conn, mart_rows, audience):
     return pub_pairs, hop_pairs, mart_kinds
 
 
-def stitch(conn, req, record=True):
+def stitch(conn, req, record=True, _ratio_id=None):
     """A ratio of two measures that live on different kinds (PMPM: paid amount over member months). Each part is
     answered by the planner on its own cheapest surface; the parts are joined on conformed dimensions. A requested
     dimension conforms to a part when it reads that part's kind (or a kind it reaches by one path), or when a field of
@@ -3008,7 +3046,7 @@ def stitch(conn, req, record=True):
     if len(req["measures"]) != 1:
         step("Q1 resolve", "refused", "a ratio is asked on its own", "sem_fields", "one stitched measure")
         return stop("refused: a ratio is asked on its own")
-    ratio = field(conn, req["measures"][0])
+    ratio = field(conn, _ratio_id or req["measures"][0])
     if not ratio:
         step("Q1 resolve", "refused", "'%s' matches no field" % req["measures"][0], "sem_fields", "one name, one field (C8)")
         return stop("refused: unknown name")
@@ -3126,8 +3164,9 @@ def stitch(conn, req, record=True):
             out["parts"] = {p: {"status": r["status"]}}   # the part's own steps stay inside: they may describe other fields
             return stop("refused: part %s (%s)" % (p, r["status"]))
         answers[p] = r
-    if req.get("keyset"):
+    if any(r.get("keyset") for r in answers.values()):
         out["keyset"] = {p: r.get("keyset") for p, r in answers.items()}
+    out["part_hashes"] = {p: r["versions"]["receipt_hash"] for p, r in answers.items()}
     out["parts"] = {p: {"served_by": r["served_by"], "receipt_steps": len(r["steps"]), "rows": len(r["rows"])} for p, r in answers.items()}
     step("S2 parts", "pass", "; ".join("%s on %s (%s)" % (p, r["served_by"]["surface"], r["served_by"]["form"]) for p, r in answers.items()),
          "planner", "each part through the output gate")
@@ -3227,8 +3266,8 @@ def synthetic_preview(conn, req, effort=1, prof=None, seed=7):
     if refused:
         return {"status": "synthetic preview refused: " + refused[0]["detail"], "synthetic": True, "rows": []}
     prof = prof or profile(conn, req.get("audience", "internal"))
-    dims, meas = gate["fields"] and [d for d in req.get("dimensions", [])], req["measures"]
-    dims = [_resolve(conn, d)[0] for d in dims]
+    dims = [gate["resolved"][d] for d in req.get("dimensions", [])]
+    meas = [gate["resolved"][m] for m in req["measures"]]
     vals = {d: prof["fields"].get(d, {}).get("values", []) for d in dims}
     total = max([prof["fields"].get(m, {}).get("rows", 0) for m in meas] + [1])
     combos, pair = [{"_w": total}], None

@@ -170,6 +170,73 @@ def t11_trees_and_flows():
           and any(e["kind"] == "joins" for e in g["edges"]))
 
 
+def t12_c78_receipts():
+    conn, _ = fresh()
+    def digest(r):
+        return r["versions"].get("receipt_hash")
+
+    q = dict(measures=["paid_amount"], dimensions=["specialty_group"], force_surface="surface:tall",
+             known_at="2098-01-01T00:00:00Z")
+    initial_sequence = sl._seq["n"]
+    first = sl.plan(conn, q)
+    check("stable request hash independent of dictionary order and run id",
+          digest(first) and digest(first) == digest(sl.plan(conn, dict(reversed(list(q.items()))))))
+    # Simulate a new process reusing the same store with its sequence reset.
+    sequence = sl._seq["n"]
+    try:
+        sl._seq["n"] = initial_sequence
+        again = sl.plan(conn, q)
+        check("a reset process cannot reuse a saved query ID", again["receipt"] != first["receipt"])
+    finally:
+        sl._seq["n"] = sequence
+    explicit, plain = [sl.plan(conn, {"measures": [name]}) for name in ("field:pmpm", "pmpm")]
+    check("explicit ratio ID is preserved in the request hash",
+          explicit["status"] == plain["status"] == "answered" and explicit["rows"] == plain["rows"]
+          and digest(explicit) != digest(plain))
+    check("a request change changes the receipt", digest(first) != digest(sl.plan(conn, dict(q, limit=1))))
+    sl.admit_rows(conn, "move-parent", [("dimval:specialty_subgroup/primary-care", "parent_value", "Facilities")],
+                  "2099-01-01T00:00:00Z")
+    moved = sl.plan(conn, q)
+    check("replay at a fixed cutoff records a changed mapping",
+          first["rows"] != moved["rows"] and digest(first) != digest(moved)
+          and first["versions"]["data_revision"] == moved["versions"]["data_revision"])
+    sl.admit_rows(conn, "collision", [("field:specialty_group", "label", "specialty")], "2099-01-02T00:00:00Z")
+    ambiguous = sl.plan(conn, dict(q, dimensions=["specialty"]))
+    check("a shared label cannot silently select the leaf", ambiguous["status"] == "held: ambiguous name"
+          and set(ambiguous["choices"]) == {"specialty", "specialty_group"})
+    check("explicit field IDs still select both grains",
+          [len(sl.plan(conn, dict(q, dimensions=["field:" + name])).get("rows", []))
+           for name in ("specialty", "specialty_group")] == [8, 3])
+
+    keys = sl.key_filter(conn, "member", "sex = F")["keys"]
+    defs = dict(mart_subject="Monthly", mart_fields="pmpm|paid_amount|member_months|service_month|coverage_month|sex",
+                mart_surfaces="surface:tall", mart_scope_kind="member", mart_scope="flag:cohort")
+    sl.admit_rows(conn, "monthly", [("mart:monthly", a, v) for a, v in defs.items()] +
+                  [("flag:cohort", "flag_kind", "member"), ("flag:cohort", "flag_sensitivity", "internal"),
+                   ("flag:cohort", "flag_keys", "|".join(keys[:5]))], "2099-01-03T00:00:00Z")
+    rate = dict(measures=["pmpm"], mart="monthly", force_surface="surface:tall")
+    a = sl.plan(conn, rate)
+    sl.admit_rows(conn, "swap", [("flag:cohort", "flag_keys", "|".join(keys[5:10]))], "2099-01-04T00:00:00Z")
+    b = sl.plan(conn, rate)
+    check("implicit mart cohorts bind both stitched parts by content",
+          a["status"] == b["status"] == "answered" and digest(a) != digest(b)
+          and all(a["keyset"][m]["count"] == b["keyset"][m]["count"] == 5
+                  and a["keyset"][m]["keys_hash"] != b["keyset"][m]["keys_hash"]
+                  for m in ("paid_amount", "member_months")))
+    # Changing the predicate while keeping the cohort is a different scope.
+    sl.admit_rows(conn, "scope-change", [("mart:monthly", "mart_scope", "flag:cohort and sex = F")],
+                  "2099-01-05T00:00:00Z")
+    same = sl.plan(conn, rate)
+    check("scope change with identical members changes the stored hash",
+          same["status"] == "answered" and same["rows"] == b["rows"] and digest(same) != digest(b)
+          and digest(same) in str(k.receipts(conn, same["receipt"])))
+    check("stored Q9 contains digest without raw keys", digest(b) and digest(b) in str(k.receipts(conn, b["receipt"]))
+          and keys[5] not in str(k.receipts(conn, b["receipt"])))
+    dates = [sl.key_filter(conn, "member", "sex = F", valid_on=d) for d in ("2025-01-01", "2025-01-02")]
+    check("same membership on different valid days gives different K4 hashes",
+          dates[0]["keys"] == dates[1]["keys"] and digest(dates[0]) != digest(dates[1]))
+
+
 def t12_boolean_key_sets():
     conn, _ = fresh()
     ks = sl.keyset(conn, "zip3 = 022 and sex = F", "member")

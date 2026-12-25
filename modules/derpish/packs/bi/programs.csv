@@ -45,3 +45,4 @@ site checked retention by subtraction,business/reporting,rows,answer,the site ch
 reading present,business/reporting,row,answer,whether {1} has a reading,Check the validated presence flag.,B35 decimal medians
 decimal middle,business/reporting,pile,answer,the decimal middle of {1},Find the exact median of present decimal readings.,B35 decimal medians
 site decimal medians,business/reporting,rows,answer,the site decimal medians of {1},Keep every site and find its median reading.,B35 decimal medians
+sample mean,business/reporting,row,answer,the sample mean of {1},Read the mean of one sample row.,B35

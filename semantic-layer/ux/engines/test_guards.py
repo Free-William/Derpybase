@@ -50,5 +50,24 @@ class Guards(unittest.TestCase):
         self.assertAlmostEqual(build.settle_ms(100, 20, 0.0, 0.0), 389, delta=3)
 
 
+class ThemeContrast(unittest.TestCase):
+    """W08 / T20: deterministic WCAG contrast ratios over theme and palette rows."""
+
+    def test_theme_and_palette_contrast_rows_pass(self):
+        repo = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+        det_dir = os.path.join(repo, "modules", "determinism")
+        if det_dir not in sys.path:
+            sys.path.insert(0, det_dir)
+        import contrast_guards as CG  # noqa: E402
+
+        rules = [r for r in CG.load_rules() if r["kind"] == "contrast"]
+        self.assertGreaterEqual(len(rules), 5)
+        for rule in rules:
+            with self.subTest(rule["id"]):
+                checks, fails = CG.check_rule(rule, repo=repo)
+                self.assertGreater(checks, 0)
+                self.assertEqual(fails, [], fails)
+
+
 if __name__ == "__main__":
     unittest.main()

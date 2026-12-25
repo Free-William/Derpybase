@@ -29,7 +29,7 @@ Derpish (PRs 514, 518), the pruned-fork hunt (PR 510), the architecture walk's h
 
 ## What the walk found
 
-**Three roots hold 96% of the code that can't be rows yet, and each has an old answer that worked where it was tried.**
+**Three roots hold 96.6% of the code that can't be rows yet (world 56.2%, screen and speaker 35.5%, text formats 4.9%), and each has an old answer that worked where it was tried.**
 
 | Root | Host lines | Share | The old answer | Where it worked |
 |---|---:|---:|---|---|
@@ -40,9 +40,10 @@ Derpish (PRs 514, 518), the pruned-fork hunt (PR 510), the architecture walk's h
 
 **Late finds (only visible by joining steps):**
 
-- **Chips already treat code as a cache.** Today's CPUs decode machine code into micro-operations, cache them and run
-  dataflow inside the chip. "Never code alone" asks nothing new of the hardware. What our timeline lacks is the
-  row-level source above the code, not a different chip.
+- **Chips already keep a derived copy and run from it.** Today's CPUs decode machine code into micro-operations,
+  cache those and run dataflow inside the chip. There the machine code is the source and the micro-ops are the cache.
+  The parallel is the shape, not the layer: keeping a derived copy checked against its source is something hardware
+  already does, so "never code alone" needs no new chip. What we lack is a curated source above the code.
 - **Effects as rows would make every run replayable.** That is the same thing the determinism ledger (P65) keeps
   asking for, so the biggest root and an existing need meet in one change.
 - **Decision tables, truth tables, FPGA lookup tables and bitmap indexes are one object.** The 1962 decision table
@@ -112,10 +113,11 @@ control, catalogs, temporal databases, Wikipedia, git, provenance standards, git
 
 **What it shows:**
 
-- **Curation explains why, data explains what.** At 9 steps a data-first idea stalled in our timeline (decision tables,
-  Lisp, catalogs without meaning, spreadsheets without history, rule engines, objects, temporal databases), and every
-  time it stalled for lack of curation: nobody could keep the meaning, origin or history up. The data lens names those
-  branches but can't say why they died.
+- **Curation offers a why where data only names a what.** At 9 steps a data-first idea stalled in our timeline
+  (decision tables, Lisp, catalogs without meaning, spreadsheets without history, rule engines, objects, temporal
+  databases). At each one, a lack of curation (nobody could keep the meaning, origin or history up) is a plausible
+  contributing cause, alongside others such as cost, tooling and timing. This is our reading, not a proven cause. The
+  data lens names those branches but offers no reason they stalled.
 - **Code got curated first.** Version control gave code history, authors and review in 1972; data kept being
   overwritten. That is why code became "the truth". Curation-first, data gets that first, and code is the
   derived copy, which is the twin rule: not replacing code, but curating the building blocks every piece of code is

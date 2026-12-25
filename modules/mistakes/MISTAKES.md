@@ -4,7 +4,7 @@
 
 *A Brain Carnival ride: every kind of mistake we have made, planted, fenced or been dared into.*
 
-314 sightings from 9 sources, filed under 52 kinds in 9 booths; 395 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 158, openai 112, google 54, human 24, tool 4.
+319 sightings from 9 sources, filed under 52 kinds in 9 booths; 399 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 163, openai 112, google 54, human 24, tool 4.
 
 Open the ride: [index.html](index.html) (two looks: the Midway and the Ledger). Dare the team: see [README.md](README.md#dare-the-team).
 
@@ -150,7 +150,7 @@ A limit kept after its reason left, or a fence torn down that was there for a go
 
 | Kind | Seen | Made | Planted | Fenced | Suspected | Families | Where caught |
 |---|--:|--:|--:|--:|--:|---|---|
-| K60 A fence kept after its reason left | 77 | 50 | 0 | 0 | 27 | anthropic:13, google:16, human:22, openai:26 | pruned |
+| K60 A fence kept after its reason left | 82 | 53 | 0 | 0 | 29 | anthropic:18, google:16, human:22, openai:26 | pruned |
 | K61 A good fence torn down | 22 | 0 | 0 | 22 | 0 | anthropic:8, google:4, human:2, openai:8 | pruned |
 
 - **K60 A fence kept after its reason left.** A limit is kept because it was always there, though the cost or limit that made it is gone. *Example:* Sprints boxed work for a human team's planning rhythm; agents re-plan in seconds. *Caught by:* The pruned-fork hunt asks whether the constraint changed. *Instead:* Name the reason; measure whether it still binds.
@@ -240,6 +240,8 @@ Source rows nobody has filed yet (check MK3). Tag each in rows/tags.csv or set i
 - forks timelines-engine/t1999-vectors-2
 - forks timelines-engine/t2019-incremental-2
 - forks account-free-share/local-smb
+- forks w13-heldout/derpy
+- forks w13-heldout/beast
 
 ## Standing dares
 

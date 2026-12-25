@@ -681,4 +681,11 @@ at,kind,ref,title
 2026-12-21T01:47:06Z,fork,fork:english-rules-beast,How far can train-only English phrase rows go on BEAST?
 2026-12-21T03:27:08Z,fork,fork:mistakes-merges,Which kinds does the blind round merge?
 2026-12-21T06:28:59Z,fork,fork:part-name-ai-work,What do we call the part that points the discipline at AI work?
+2026-12-21T19:37:58Z,fork,fork:geometry-reactive-ink,"Should geometry layers.csv support a conditional when-guard on deco layers, or keep state/conditional visuals centralized in states.csv and channel formulas?"
 2026-12-21T20:23:06Z,fork,fork:timelines-engine,"Which road (or roads) should DERPYBase's own query engine take, rebuilt from scratch?"
+2026-12-22,rule,process:56 P63,"Agents clean up what they created inside the install (pushed clones, pulled models, rebuildable outputs, crash dumps, temp files), one receipt row per delete; c"
+2026-12-22T05:50:51Z,fork,fork:account-free-share,"How can Derpy boxes share files with no account, no admin and no person clicking anything?"
+2026-12-23,rule,process:58 P65,"New rule: when an AI does the same shape of task a third time, settle it: a verdict row in modules/determinism (rows, core with a named AI edge, or ai), a win r"
+2026-12-24,rule,process:59 P66,"New rule: follow the person's pace both ways. Gentler (safe stopping points, asks batched into one card or digest, pausing free, no engagement hooks) or faster "
+2026-12-24T00:37:17Z,fork,fork:enterprise-close,How does the Gearwell monthly close (process doc to tracker app of rows with rights) get built?
+2026-12-24T19:25:55Z,fork,fork:carnival-is-the-download,What do we call the thing people use or download from the Brain Carnival section?

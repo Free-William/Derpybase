@@ -101,6 +101,12 @@ def measures(db, answer):
                 n = (d - e) & num
                 out.append({**head, "side": side, "year": y, "denominator": len(d - e),
                             "excluded": len(e), "numerator": len(n), "rate": round(len(n) / len(d - e), 4) if d - e else ""})
+    # the yearly results as a table too, so evidence can see configured years with nobody in the denominator
+    db.execute("DROP TABLE IF EXISTS a_measure_year")
+    db.execute("CREATE TABLE a_measure_year (measure, variant, side, year TEXT, denominator, excluded, numerator)")
+    db.executemany("INSERT INTO a_measure_year VALUES (?,?,?,?,?,?,?)", [
+        (r["measure"], r["variant"], r["side"], str(r["year"]), r["denominator"], r["excluded"], r["numerator"])
+        for r in out])
     return out
 
 

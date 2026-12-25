@@ -108,6 +108,34 @@ def main():
     ok(any("takes 3 parts" in b for b in bad), "an either with two parts is not complete")
     _, bad = planted([("answer", "either", 'nowhere|"x"|"y"')])
     ok(any("'nowhere'" in b for b in bad), "a test naming nothing known is not complete")
+    _, bad = planted([("p", "field", 'row|"p"'), ("answer", "held when", 'p|"v"|nots')])
+    ok(any("'nots'" in b for b in bad), "a held when whose note names nothing known (a typo) is not complete (%s)" % bad)
+    _, bad = planted([("p", "field", 'row|"p"'), ("note", "field", 'row|"n"'), ("answer", "held when", 'p|"v"|note')])
+    ok(bad == [], "a held when whose note is a step is complete (%s)" % bad)
+
+    # 7b. mutants: take each logic word out of rules()['logic'] and a planted chain that needs it must change
+    needs = {
+        "not": [("p", "field", 'row|"p"'), ("np", "not", "p"), ("inner", "either", 'np|"y"|"z"'),
+                ("answer", "either", 'p|inner|"x"')],
+        "both": [("p", "field", 'row|"p"'), ("q", "field", 'row|"q"'), ("pq", "both", "p|q"),
+                 ("inner", "either", 'p|"y"|"z"'), ("answer", "either", 'pq|inner|"x"')],
+        "any of": [("p", "field", 'row|"p"'), ("q", "field", 'row|"q"'), ("pq", "any of", "p|q"),
+                   ("inner", "either", 'p|"y"|"z"'), ("answer", "either", 'pq|"x"|inner')],
+        "either": [("p", "field", 'row|"p"'), ("q", "field", 'row|"q"'), ("e", "either", 'p|q|""'),
+                   ("inner", "either", 'p|"y"|"z"'), ("answer", "either", 'e|inner|"x"')],
+    }
+    dead = {"not": ["inner.then"], "both": ["inner.else"], "any of": ["inner.then"], "either": ["inner.else"]}
+    real = C.rules
+    ok(set(needs) == real()["logic"], "every logic word in rules.csv has a mutant here (%s)" % sorted(real()["logic"]))
+    for word, steps in needs.items():
+        res = [r for r in planted(steps)[0] if r["chain"] == "answer"]
+        ok(res and res[0]["dead"] == dead[word], "%s is opened up: %s is dead (%s)" % (word, dead[word], res and res[0]["dead"]))
+        C.rules = lambda w=word: dict(real(), logic=real()["logic"] - {w})
+        try:
+            res = [r for r in planted(steps)[0] if r["chain"] == "answer"]
+        finally:
+            C.rules = real
+        ok(res and res[0]["dead"] == [], "mutant without %r is caught: the dead arm comes alive (%s)" % (word, res and res[0]["dead"]))
 
     # 8. the cap: over it, the chain needs a stops row; a stale stops or known row fails
     n = C.rules()["cap"] + 1

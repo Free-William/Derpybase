@@ -184,6 +184,8 @@ class Chain:
                 continue
             sides = [("then", a[1]), ("else", a[2])] if s["word"] == "either" else [("held", None), ("else", a[1])]
             nodes.append((n, self.formula(a[0]), sides))
+            if s["word"] != "either":
+                self.key(a[2])   # held when's note is no branch, but a typo'd name in it is still unknown
             for _, b in sides:
                 if b is not None and self.is_node(b):
                     stack.append(b)

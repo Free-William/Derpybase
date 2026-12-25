@@ -227,9 +227,9 @@ class Layer:
         attrs = sl._kind_attrs(self.conn, kind)
         span = ", valid_from, valid_to" if self.kinds[kind]["dated"] == "yes" else ""
         self.conn.execute("DROP TABLE IF EXISTS w_" + kind)
-        self.conn.execute("CREATE TEMP TABLE w_%s AS SELECT entity%s, %s FROM current WHERE entity LIKE '%s:%%' AND approval = 'approved'"
+        self.conn.execute("CREATE TEMP TABLE w_%s AS SELECT entity%s, %s FROM current WHERE entity GLOB '%s' AND approval = 'approved'"
                           " GROUP BY entity%s" % (kind, span, ", ".join("MAX(CASE WHEN attr='%s' THEN value END) AS \"%s\"" % (a, a) for a in attrs),
-                                                   kind, span))
+                                                   sl.kind_glob(kind), span))
         self.conn.execute("CREATE INDEX w_%s_e ON w_%s (entity)" % (kind, kind))
         mk = [a["attr"] for a in self.attrs if a["kind"] == kind and a["key_of"] == "member"]
         if mk:   # the derived rules read every kind's member key as member_key

@@ -3849,12 +3849,38 @@ def t79_nb64_kind_matching_is_exact():
     sl.admit_rows(conn, "upper", [("Surface:x", "amt", "2")], "2099-01-03T00:00:00Z", origin="observed")
     check("NB64: NON_DATA prefixes match case-exactly", sl.data_revision(conn) > before)
     # and the rule can't come back: no LIKE for kind matching anywhere in semantic_layer.py
+    # (nor in the modules that read kinds off the same store: Ossie's bridge and Cedar Valley's layer loader)
     import inspect
+    import os
     import re as _re
-    src = inspect.getsource(sl)
-    bad = [ln.strip() for ln in src.splitlines() if _re.search(r"\bLIKE\b", ln) and "NOT LIKE '(%%'" not in ln]
-    bad += [ln.strip() for ln in src.splitlines() if '":%"' in ln or ":%%'" in ln]
-    check("NB64: semantic_layer.py matches kinds with kind_glob, never LIKE (%s)" % (bad[:2],), not bad)
+    root = os.path.join(os.path.dirname(os.path.abspath(sl.__file__)), "..")
+    for name, src in [("semantic_layer.py", inspect.getsource(sl))] + [
+            (rel, open(os.path.join(root, rel), encoding="utf-8").read())
+            for rel in ("modules/ossie/ossie_bridge.py", "data/examples/cedar-valley/layer/load.py")]:
+        bad = [ln.strip() for ln in src.splitlines() if _re.search(r"\bLIKE\b", ln) and "NOT LIKE '(%%'" not in ln]
+        bad += [ln.strip() for ln in src.splitlines() if '":%"' in ln or ":%%'" in ln]
+        check("NB64: %s matches kinds with kind_glob, never LIKE (%s)" % (name, bad[:2]), not bad)
+
+
+def t79_nb63b_trace_gates_metadata_entities():
+    """NB63 follow-up (lens R2): trace() on a note, mart, dimval or proposal passes the same approved-rows entity gate
+    as object_page(); a restricted note's text never reaches the public audience through trace."""
+    conn, _ = fresh()
+    N, A = "note:birth_year-8", sl.P + "note_text"
+    for aud in ("public", "internal"):
+        r = sl.trace(conn, N, A, audience=aud)
+        check("NB63b: restricted note text hidden from %s via trace" % aud,
+              r["status"] == "refused: audience" and not r["versions"] and not r["found"])
+    r = sl.trace(conn, N, A, audience="restricted")
+    check("NB63b: the restricted audience still traces it", r["status"] == "ok" and r["found"])
+    r = sl.trace(conn, "note:paid_amount-0", A, audience="internal")
+    check("NB63b: a readable note is still traceable", r["status"] == "ok" and r["found"] and r["versions"])
+    D, M = "dimval:nb63b-by", "mart:nb63b"
+    sl.admit_rows(conn, "dv", [(D, "dim_field", "birth_year"), (D, "dim_value", "1950"), (D, "value_meaning", "born 1950"),
+                               (M, "mart_subject", "members"), (M, "mart_fields", "birth_year|plan_code"),
+                               (M, "mart_surfaces", "surface:tall")], "2099-01-06T00:00:00Z")
+    check("NB63b: restricted dimval refused in trace", sl.trace(conn, D, sl.P + "value_meaning", audience="internal")["status"] == "refused: audience")
+    check("NB63b: restricted mart refused in trace", sl.trace(conn, M, sl.P + "mart_fields", audience="internal")["status"] == "refused: audience")
 
 
 def t79_nb69_proposal_acceptance_is_bound():

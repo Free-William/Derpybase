@@ -94,8 +94,8 @@ def install(conn, learned_at):
 def semantic_rows(conn):
     """The semantic model as rows: fields, notes, value pages, edges, kinds, folders, proposals, imported-model rows, and
     the dictionary entries for data and field names. Kernel and module meta-keys are left out: install() recreates them."""
-    q = ("SELECT %s FROM current WHERE (" % ", ".join(ROW) + " OR ".join("entity LIKE '%s%%'" % p for p in SEM_PREFIXES) +
-         " OR (entity LIKE 'term:%' AND entity NOT LIKE 'term:local.sem.%' AND entity NOT LIKE 'term:local.ossie.%'))"
+    q = ("SELECT %s FROM current WHERE (" % ", ".join(ROW) + " OR ".join("entity GLOB '%s'" % sl.kind_glob(p[:-1]) for p in SEM_PREFIXES) +
+         " OR (entity GLOB 'term:*' AND entity NOT GLOB 'term:local.sem.*' AND entity NOT GLOB 'term:local.ossie.*'))"
          " ORDER BY stmt_id")
     return [tuple(r) for r in conn.execute(q).fetchall()]
 
@@ -211,8 +211,8 @@ def _usable_surfaces(conn, known_at, audience, rc=None):
 
 
 def _dated(conn, kind):
-    return conn.execute("SELECT 1 FROM current WHERE entity LIKE ? AND approval = 'approved' AND "
-                        "(valid_from IS NOT NULL OR valid_to IS NOT NULL) LIMIT 1", (kind + ":%",)).fetchone() is not None
+    return conn.execute("SELECT 1 FROM current WHERE entity GLOB ? AND approval = 'approved' AND "
+                        "(valid_from IS NOT NULL OR valid_to IS NOT NULL) LIMIT 1", (sl.kind_glob(kind),)).fetchone() is not None
 
 
 def _pairs_sql(pairs):
@@ -396,12 +396,12 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
             add_dataset(kind, snow_tables[kind], ["entity"], "a snowflake table generated from the tall table (witnessed, "
                         "built at revision %s)" % snow["built_at"], "snowflake")
             key_of_kind[kind] = "entity"
-        elif not _dated(conn, kind) and conn.execute("SELECT 1 FROM store WHERE entity LIKE ? AND learned_at <= ? LIMIT 1",
-                                                     (kind + ":%", known_at)).fetchone():
+        elif not _dated(conn, kind) and conn.execute("SELECT 1 FROM store WHERE entity GLOB ? AND learned_at <= ? LIMIT 1",
+                                                     (sl.kind_glob(kind), known_at)).fetchone():
             attrs = [a for a in sl._kind_attrs(conn, kind) if (kind, a) in readable]
             cols = "".join(", MAX(CASE WHEN attr=%s THEN value END) AS %s" % (_q(a), a) for a in attrs)
-            add_dataset(kind, "SELECT entity%s FROM store WHERE entity LIKE %s AND approval = 'approved' AND learned_at <= %s AND "
-                        "(superseded_at IS NULL OR superseded_at > %s) GROUP BY entity" % (cols, _q(kind + ":%"), _q(known_at), _q(known_at)),
+            add_dataset(kind, "SELECT entity%s FROM store WHERE entity GLOB %s AND approval = 'approved' AND learned_at <= %s AND "
+                        "(superseded_at IS NULL OR superseded_at > %s) GROUP BY entity" % (cols, _q(sl.kind_glob(kind)), _q(known_at), _q(known_at)),
                         ["entity"], "a view generated from the tall table as known at the cutoff (undated kind; witnessed "
                         "by this export's witness)", "generated_view")
             key_of_kind[kind] = "entity"

@@ -569,5 +569,20 @@ class CommandLine(unittest.TestCase):   # BEAST 540: the roundtrip command, thro
             self.assertFalse(os.path.exists(out))
 
 
+
+class KindsMatchExactly(unittest.TestCase):   # NB64 (lens R2): kind hw_x never reads hwax: or HW_X: rows
+    def test_kind_hw_x_does_not_match_hwax_or_HW_X(self):
+        c = fresh()
+        sl.admit_rows(c, "dict", [("term:amt", a, v) for a, v in (("meaning", "amount"), ("type", "decimal"), ("unit", "USD"),
+                                  ("owner", "t"), ("grain", "row"), ("period_anchor", "amt"))], T0)
+        dated = lambda e: (e, "amt", "1", "2024-01-01", "2024-12-31")  # noqa: E731
+        sl.admit_rows(c, "data", [dated("hwax:1"), dated("HW_X:1"), ("Field:x", "amt", "2")], "2024-01-02T00:00:00Z",
+                      origin="observed")
+        self.assertFalse(ob._dated(c, "hw_x"))   # only hwax:/HW_X: rows are dated
+        self.assertNotIn("Field:x", [r[0] for r in ob.semantic_rows(c)])   # a data row, not a field: prefixes match case-exactly
+        sl.admit_rows(c, "data2", [dated("hw_x:1")], "2024-01-03T00:00:00Z", origin="observed")
+        self.assertTrue(ob._dated(c, "hw_x"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

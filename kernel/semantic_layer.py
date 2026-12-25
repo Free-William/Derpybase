@@ -4015,8 +4015,11 @@ def to_json(obj):
 def _attr_readable(conn, entity, attr, audience, known_at=None):
     """Self-explanation passes the same gate as an answer (Round A, Antigravity): a data attribute of a declared kind
     shows only when every approved field reading it is readable by the audience (deny by default). Governed key flags (flag:)
-    follow their approved flag_sensitivity and declared flag_fields (deny by default). Model rows (surfaces, marts,
-    notes, terms) carry no data value and stay readable."""
+    follow their approved flag_sensitivity and declared flag_fields (deny by default). Notes, marts, value pages and
+    proposals pass _entity_readable, the same approved-rows gate as their page (NB63). Other model rows (surfaces,
+    terms) carry no data value and stay readable."""
+    if entity.startswith(("note:", "mart:", "dimval:", "proposal:")):
+        return _entity_readable(conn, entity, audience)
     if entity.startswith("flag:"):
         _e, frows = _flag_store_rows(conn, entity, known_at)
         sens = frows.get(P + "flag_sensitivity")

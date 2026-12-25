@@ -160,7 +160,9 @@ def lanes(prog, cols):
 
 
 def interpret(T, fact_rows):
-    return [dl.run(T, PROGRAM, SCOPE, {"row": f}) for f in fact_rows]
+    # The rows at the gate are staged, not yet approved; the gate program is itself approved (programs.csv), so
+    # rows/program-gate.csv lets it run on them (R8: programs wait at a gate too).
+    return [dl.run(T, PROGRAM, SCOPE, {"row": f}, data="proposed") for f in fact_rows]
 
 
 def program(T):

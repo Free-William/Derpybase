@@ -89,6 +89,10 @@ class Language:
         # any word (charm over core words), but every line must still read back as exactly the same step rows.
         self.most = load("most.csv")
         self.overreg = load("overreg.csv")
+        # Programs wait at a gate like rows do (R8, the timeline where curation won): which approval state may run
+        # on which data, from rows/program-gate.csv. Core rows only: a pack can't loosen the gate.
+        self.program_states = {(r["field"], r["value"]): r for r in _csv("program-states.csv", rows)}
+        self.program_gate = {(r["approval"], r["data"]): r for r in _csv("program-gate.csv", rows)}
 
     # ---- lookup from a scope upward
     def chain(self, scope):
@@ -108,6 +112,17 @@ class Language:
             if (name, s) in self.programs:
                 return self.programs[(name, s)]
         return None
+
+    def gate(self, p, data):
+        """None when program row `p` may run on `data` rows (rows/program-states.csv data values), else a Held
+        with the gate row's reason. A pair with no gate row waits too: nothing runs on a missing yes."""
+        approval = p.get("approval") or "unstated"
+        g = self.program_gate.get((approval, data))
+        if g is not None and g["runs"] == "yes":
+            return None
+        why = g["why"] if g is not None else "no row in program-gate.csv says a %s program may run on %s rows" % (approval, data)
+        return Held("program %r at %s waits at the gate (%s program, %s rows): %s"
+                    % (p["program"], p["scope"] or "everywhere", approval, data, why), "cannot judge")
 
     def ctx(self, key, scope):
         for s in self.chain(scope):
@@ -1199,8 +1214,11 @@ class Env:
 
 
 class Run:
-    def __init__(self, T, scope, trace=None):
-        self.T, self.scope, self.trace, self.cur = T, scope, trace, None
+    def __init__(self, T, scope, trace=None, data="unstated"):
+        # data: the state of the rows this run reads (rows/program-states.csv). A caller reading approved rows must
+        # say so; rows/program-gate.csv decides what may run when it does not (only approved programs and programs
+        # built in memory that say nothing, never a proposed or rejected one).
+        self.T, self.scope, self.trace, self.cur, self.data = T, scope, trace, None, data
 
     def value(self, env, a, slot):
         k = arg_kind(a)
@@ -1251,6 +1269,9 @@ class Run:
         p = self.T.program(name, self.scope)
         if p is None:   # a core word handed on by name, such as 'month of' to group
             return OPS[self.T.words[name]["op"]](self, *vals)
+        waits = self.T.gate(p, self.data)
+        if waits is not None:   # every program a run reaches waits at the gate, not just the first
+            return waits
         takes = p["takes"].split("|")
         env = Env(self, p, self.scope, dict(zip(takes, vals)), parent)
         gives = p["gives"].split("|")
@@ -1270,9 +1291,11 @@ def branch_rows(tried, decision, by, evidence):
              "label": "how it went: %s" % (v["how it went"],)} for o, v in sorted(tried.items())]
 
 
-def run(T, program, scope, inputs, trace=None):
+def run(T, program, scope, inputs, trace=None, data="unstated"):
+    """Run a program on inputs. `data` says what state the rows are in (sandbox, proposed or approved); a program
+    the gate does not let run on that state gives a Held with the gate's reason instead of an answer."""
     p = T.program(program, scope)
-    return Run(T, scope, trace).call(program, [inputs[t] for t in p["takes"].split("|")])
+    return Run(T, scope, trace, data).call(program, [inputs[t] for t in p["takes"].split("|")])
 
 
 # ---------------------------------------------------------------------------------------------------- words
@@ -2257,10 +2280,12 @@ def registers():
         return list(csv.DictReader(f))
 
 
-def check(T):
-    """[(id, ok, detail)] for every row in rows/checks.csv."""
+def check(T, only=None):
+    """[(id, ok, detail)] for every row in rows/checks.csv (or only the ids in `only`)."""
     res = []
     for c in T.checks:
+        if only is not None and c["id"] not in only:
+            continue
         cid, kind = c["id"], c["kind"]
         bad = []
         if kind == "lexicon":
@@ -2383,6 +2408,24 @@ def check(T):
                         for sc in [x for x in r["scopes"].split("|") if x and T.program(p, x) is T.programs[(p, s)]]:
                             lines = render_steps(T, p, sc, "little", k)
                             bad += ["expansion %s can't say %s at %s by itself: %r" % (n, p, sc, l) for l in lines if "Big one" in l]
+        elif kind == "approved_programs":
+            states = {f: {v for (ff, v) in T.program_states if ff == f} for f in ("approval", "origin", "data")}
+            for a in states["approval"]:
+                for d in states["data"]:
+                    if (a, d) not in T.program_gate:
+                        bad.append("program-gate.csv says nothing for a %s program on %s rows" % (a, d))
+            for (a, d), g in T.program_gate.items():
+                if a not in states["approval"] or d not in states["data"] or g["runs"] not in ("yes", "no") or not g["why"]:
+                    bad.append("program-gate.csv row %s on %s is not a known state with yes or no and a why" % (a, d))
+            shelf = [("rows", r) for r in _csv("programs.csv", T.rows)]
+            shelf += [(pk, r) for pk in sorted(os.listdir(PACKS)) for r in _csv("programs.csv", os.path.join(PACKS, pk))]
+            for where, r in shelf:
+                if r.get("approval") not in states["approval"] - {"unstated"}:
+                    bad.append("%s: program %r at %s has approval %r" % (where, r["program"], r["scope"], r.get("approval")))
+                if r.get("origin") not in states["origin"]:
+                    bad.append("%s: program %r at %s has origin %r" % (where, r["program"], r["scope"], r.get("origin")))
+                if r.get("approval") == "approved" and not r.get("approved_by"):
+                    bad.append("%s: program %r at %s is approved but names no approved_by" % (where, r["program"], r["scope"]))
         res.append((cid, not bad, bad))
     return res
 

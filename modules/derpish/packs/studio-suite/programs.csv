@@ -1,11 +1,11 @@
-program,scope,takes,gives,says,about,source
-is the picked one,studio/suite,row,answer,whether {1} is the picked one,"Yes when the row has the value you picked, in the field you picked.",suite actions.js keep test
-is not the picked one,studio/suite,row,answer,whether {1} is not the picked one,Yes when the row has some other value there.,suite actions.js leave test
-next level of,studio/suite,row,answer,the next level of {1},"The value one level down, such as the town in a county.",suite actions.js nextDim
-keep only,studio/suite/answers,rows,kept,only the picked one of {1},Keep the rows with the value you picked; every chart shows only those.,actions.csv keep
-leave out,studio/suite/answers,rows,kept,all but the picked one of {1},Keep every row but the ones with the value you picked.,actions.csv leave
-look one level down,studio/suite/answers,rows,sizes,one level down from the picked one in {1},"Keep the picked rows, then put them in piles by the next level and count each pile.",actions.csv drill
-how many are like it,studio/suite/answers,rows,how many,how many of {1} are like the picked one,"Count the rows with the value you picked, and count them all, so you can see the part next to the whole.",actions.csv rows
-missing picked field,studio/suite,row,answer,whether {1} lacks the picked field,Yes when a mark row does not carry the picked field.,B35 pack gaps
-checked keep only,studio/suite/answers,rows,kept|unresolved,the checked keep only of {1},Set aside marks missing the picked field before keeping only the picked value.,B35 pack gaps
-checked leave out,studio/suite/answers,rows,kept|unresolved,the checked leave out of {1},Set aside marks missing the picked field before leaving out the picked value.,B35 pack gaps
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+is the picked one,studio/suite,row,answer,whether {1} is the picked one,"Yes when the row has the value you picked, in the field you picked.",suite actions.js keep test,approved,reconstructed,merged to master
+is not the picked one,studio/suite,row,answer,whether {1} is not the picked one,Yes when the row has some other value there.,suite actions.js leave test,approved,reconstructed,merged to master
+next level of,studio/suite,row,answer,the next level of {1},"The value one level down, such as the town in a county.",suite actions.js nextDim,approved,reconstructed,merged to master
+keep only,studio/suite/answers,rows,kept,only the picked one of {1},Keep the rows with the value you picked; every chart shows only those.,actions.csv keep,approved,reconstructed,merged to master
+leave out,studio/suite/answers,rows,kept,all but the picked one of {1},Keep every row but the ones with the value you picked.,actions.csv leave,approved,reconstructed,merged to master
+look one level down,studio/suite/answers,rows,sizes,one level down from the picked one in {1},"Keep the picked rows, then put them in piles by the next level and count each pile.",actions.csv drill,approved,reconstructed,merged to master
+how many are like it,studio/suite/answers,rows,how many,how many of {1} are like the picked one,"Count the rows with the value you picked, and count them all, so you can see the part next to the whole.",actions.csv rows,approved,reconstructed,merged to master
+missing picked field,studio/suite,row,answer,whether {1} lacks the picked field,Yes when a mark row does not carry the picked field.,B35 pack gaps,approved,reconstructed,merged to master
+checked keep only,studio/suite/answers,rows,kept|unresolved,the checked keep only of {1},Set aside marks missing the picked field before keeping only the picked value.,B35 pack gaps,approved,reconstructed,merged to master
+checked leave out,studio/suite/answers,rows,kept|unresolved,the checked leave out of {1},Set aside marks missing the picked field before leaving out the picked value.,B35 pack gaps,approved,reconstructed,merged to master

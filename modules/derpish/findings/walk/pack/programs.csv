@@ -1,18 +1,18 @@
-program,scope,takes,gives,says,about,source
-may see,code/walk,problems|viewer|with rumours,answer,the problems {2} may see in {1},"Problems the viewer may see: the game master sees all, a player sees party rows and their own; rumours only when asked.",semantic-layer/campaign/campaign.py visible
-seen by,code/walk,it,answer,whether {1} is seen,One problem: may the viewer see it.,semantic-layer/campaign/campaign.py visible
-headroom,code/walk,window used|week used,answer,the headroom left by {1} and {2},"How much an agent could take on now: weekly only counts at half.",modules/handover/handover.py headroom
-ink for,code/walk,lightness,answer,the ink for a lightness of {1},Which ink reads on a fill of this lightness.,semantic-layer/ux/feel/skin.py fg_var
-find measure,code/walk,tables|name,answer,the measure named {2} in {1},"The first table and measure whose name or caption is the name; held when none.",modules/bi-blend/blend.py _measure
-measures named,code/walk,table,answer,the measures named in {1},One table's measures that carry the name.,modules/bi-blend/blend.py _measure
-pair up,code/walk,it,answer,{1} with its table,A measure with the table it is in.,modules/bi-blend/blend.py _measure
-named,code/walk,it,answer,whether {1} is named so,A measure's name or caption is the name.,modules/bi-blend/blend.py _measure
-has any,code/walk,it,answer,whether {1} has any,At least one.,modules/bi-blend/blend.py _measure
-helper row,code/walk,runners|app,answer,the row for {2} in {1},The first runner or helper row for an app.,installer/connect.py helper_row
-for app,code/walk,it,answer,whether {1} is for the app,A row whose app is the app asked for.,installer/connect.py helper_row
-headroom with is missing,code/walk,window used|week used,answer,the headroom left by {1} and {2},"The same, with the proposed word 'is missing' (any value: nothing, or held) in place of 'is empty' (text only).",modules/handover/handover.py headroom
-find table,code/walk,ir|name,answer,the table named {2} in {1},"The table with this name; held, saying which, when there is none.",kernel/bi_roundtrip.py table
-find column,code/walk,table|name,answer,the column named {2} in {1},"The column with this name; held, saying which and where, when there is none.",kernel/bi_roundtrip.py column
-find suite,code/walk,suites|suite,answer,the suite row for {2} in {1},"The suite's row; held, saying which, when there is none.",modules/cloud-trials/trials.py suite_row
-has name,code/walk,it,answer,whether {1} has the name,A row whose name is the name asked for.,kernel/bi_roundtrip.py table
-has suite,code/walk,it,answer,whether {1} is the suite,A row whose suite is the suite asked for.,modules/cloud-trials/trials.py suite_row
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+may see,code/walk,problems|viewer|with rumours,answer,the problems {2} may see in {1},"Problems the viewer may see: the game master sees all, a player sees party rows and their own; rumours only when asked.",semantic-layer/campaign/campaign.py visible,approved,reconstructed,merged to master
+seen by,code/walk,it,answer,whether {1} is seen,One problem: may the viewer see it.,semantic-layer/campaign/campaign.py visible,approved,reconstructed,merged to master
+headroom,code/walk,window used|week used,answer,the headroom left by {1} and {2},"How much an agent could take on now: weekly only counts at half.",modules/handover/handover.py headroom,approved,reconstructed,merged to master
+ink for,code/walk,lightness,answer,the ink for a lightness of {1},Which ink reads on a fill of this lightness.,semantic-layer/ux/feel/skin.py fg_var,approved,reconstructed,merged to master
+find measure,code/walk,tables|name,answer,the measure named {2} in {1},"The first table and measure whose name or caption is the name; held when none.",modules/bi-blend/blend.py _measure,approved,reconstructed,merged to master
+measures named,code/walk,table,answer,the measures named in {1},One table's measures that carry the name.,modules/bi-blend/blend.py _measure,approved,reconstructed,merged to master
+pair up,code/walk,it,answer,{1} with its table,A measure with the table it is in.,modules/bi-blend/blend.py _measure,approved,reconstructed,merged to master
+named,code/walk,it,answer,whether {1} is named so,A measure's name or caption is the name.,modules/bi-blend/blend.py _measure,approved,reconstructed,merged to master
+has any,code/walk,it,answer,whether {1} has any,At least one.,modules/bi-blend/blend.py _measure,approved,reconstructed,merged to master
+helper row,code/walk,runners|app,answer,the row for {2} in {1},The first runner or helper row for an app.,installer/connect.py helper_row,approved,reconstructed,merged to master
+for app,code/walk,it,answer,whether {1} is for the app,A row whose app is the app asked for.,installer/connect.py helper_row,approved,reconstructed,merged to master
+headroom with is missing,code/walk,window used|week used,answer,the headroom left by {1} and {2},"The same, with the proposed word 'is missing' (any value: nothing, or held) in place of 'is empty' (text only).",modules/handover/handover.py headroom,approved,reconstructed,merged to master
+find table,code/walk,ir|name,answer,the table named {2} in {1},"The table with this name; held, saying which, when there is none.",kernel/bi_roundtrip.py table,approved,reconstructed,merged to master
+find column,code/walk,table|name,answer,the column named {2} in {1},"The column with this name; held, saying which and where, when there is none.",kernel/bi_roundtrip.py column,approved,reconstructed,merged to master
+find suite,code/walk,suites|suite,answer,the suite row for {2} in {1},"The suite's row; held, saying which, when there is none.",modules/cloud-trials/trials.py suite_row,approved,reconstructed,merged to master
+has name,code/walk,it,answer,whether {1} has the name,A row whose name is the name asked for.,kernel/bi_roundtrip.py table,approved,reconstructed,merged to master
+has suite,code/walk,it,answer,whether {1} is the suite,A row whose suite is the suite asked for.,modules/cloud-trials/trials.py suite_row,approved,reconstructed,merged to master

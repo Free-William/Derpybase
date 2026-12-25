@@ -25,7 +25,7 @@ date, not by who it came from. One page draws it all (`views/history.html`).
 | `sources.csv` | where each kind of row comes from, who proposed it and its model family |
 | `fields.csv` | the register's columns mapped to attrs, and which travel publicly (who-it-came-from columns and team-folder links don't) |
 | `names.csv` | names of people, models and credited characters: a public value naming one is withheld for a neutral rewrite |
-| `screen.csv` | the public-safety screen: text that matches holds the whole record in the team's private copy. Private names are written as hex |
+| `screen.csv` | the public-safety screen: text that matches holds the whole record in the team's private copy. Terms that must never be published are not written here at all: a team box adds them from a private file named by `DERPY_PRIVATE_SCREEN` (same columns) |
 | `states.csv` | proposed, checked, disputed, approved, held: what each means and how it's reached |
 | `guide.csv` | the reader's own caveats, verbatim ("these are not authorship percentages", "a date means documented by that point") |
 | `families.csv`, `links.csv`, `refs.csv` | the reader's ranked idea families (13 public) with a next demonstration each, the 41 connections, and 88 outside references the team's notes cite |

@@ -127,6 +127,7 @@ fact_mobility,M023699,age,936,HOLD-RANGE,participant age outside 5 to 90
 fact_mobility,M024390,age,0,HOLD-RANGE,participant age outside 5 to 90
 fact_mobility,M024652,age,0,HOLD-RANGE,participant age outside 5 to 90
 fact_mobility,M024884,age,1040,HOLD-RANGE,participant age outside 5 to 90
+dim_organisation,O22dbf9a483,city,"(email address, not copied)",HOLD-PERSONAL,the source's city field held a person's email address
 fact_mobility,M060065,age,98,HOLD-RANGE,participant age outside 5 to 90
 fact_mobility,M072845,age,96,HOLD-RANGE,participant age outside 5 to 90
 fact_mobility,M072854,age,96,HOLD-RANGE,participant age outside 5 to 90

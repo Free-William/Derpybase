@@ -1,0 +1,16 @@
+kind,root,missing,path,status
+io,world,"Words for asking the outside world (reads, writes, shows) as request rows, and one runner that answers them and logs both",P1,open
+net,world,"Fetch and answer as request and response rows through the same runner",P1,open
+clock,world,"Already a context row; the runner should fill and log it so a replay gets the same time",P1,open
+random,world,"Already a context row; the runner should log each draw so a replay gets the same values",P1,open
+process,world,"Run and wait as request rows; the runner owns the operating system's scheduler",P1,open
+db,world,"An adapter row naming the engine; the store is rows already",P1,open
+dom,device,"Scene rows (what is on the page) and one painter that reports clicks back as rows",P2,open
+draw,device,"Shape and colour rows for canvas and GPU drawing, through the same painter",P2,open
+sound,device,"Groovy's note rows generalised; one player",P2,open
+format,grammar,"Grammar rows per format (dates, CSV, JSON) read by one table-driven driver",P3,open
+bits,speed,"Bit words exist (primitives.csv); hashes and checksums need rows that lower to the host's fast path",P4,open
+lib,speed,"A row per library call saying what it promises, checked against the library",P7,open
+sys,meaning,"Find each use; most go away once rows don't run inside an interpreter; name the rest",P8,open
+cli,harness,"Option tables are rows already; check none are left as calls",,open
+test,harness,"Checks are rows already (checks.csv, probes); check the harness calls only run them",,open

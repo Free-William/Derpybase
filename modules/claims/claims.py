@@ -12,8 +12,10 @@ recipes and counts what is still unchecked.
                                                 the threshold that has none yet (append only)
   python modules/claims/claims.py reproduce     rerun rows/reproduce.csv; fill pending reproduction checks
   python modules/claims/claims.py sign CLAIM NEED FAMILY VERDICT EVIDENCE
-                                                record an independent check; refuses the maker's own family
-  python modules/claims/claims.py check         CL1-CL10; exit 1 on an error or on any unchecked claim
+                                                record an independent check (stands, wrong or refused, with the
+                                                evidence or reason); refuses the maker's own family; append only:
+                                                it fills a pending row or adds a new one, never overwrites a verdict
+  python modules/claims/claims.py check         CL1-CL11; exit 1 on an error or on any unchecked claim
   python modules/claims/claims.py check --stops pass only if the unchecked claims are exactly rows/stops.csv
 
 Stdlib only.
@@ -25,8 +27,12 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-CHECK_COLS = ["claim", "need", "refuse_family", "checked_by", "verdict", "evidence", "date"]
+CHECK_COLS = ["check", "claim", "need", "refuse_family", "checked_by", "verdict", "evidence", "date"]
 DONE = ("stands", "wrong")
+VERDICTS = DONE + ("refused",)
+KEYS = (("policy", ("key",)), ("stakes", ("kind",)), ("families", ("family",)), ("needs", ("need",)),
+        ("ops", ("op",)), ("claims", ("claim",)), ("checks", ("check",)), ("reproduce", ("claim",)),
+        ("stops", ("claim", "need")))
 
 
 def read(path):
@@ -66,6 +72,12 @@ def needs_for(claim, d):
     return kind["needs"].split("|")
 
 
+def next_id(d):
+    """The next check id: K plus one more than the highest number used so far."""
+    nums = [int(c["check"][1:]) for c in d["checks"] if c.get("check", "")[1:].isdigit()]
+    return "K%d" % (max(nums, default=0) + 1)
+
+
 def plan(d, today=None):
     """Add a pending check row for every need without one. Returns the new rows (also appended to d['checks'])."""
     today = today or datetime.date.today().isoformat()
@@ -74,10 +86,10 @@ def plan(d, today=None):
     for cl in d["claims"]:
         for need in needs_for(cl, d):
             if (cl["claim"], need) not in have:
-                new.append({"claim": cl["claim"], "need": need, "refuse_family": cl["made_by"], "checked_by": "",
+                new.append({"check": next_id(d), "claim": cl["claim"], "need": need, "refuse_family": cl["made_by"], "checked_by": "",
                             "verdict": "pending", "evidence": "", "date": today})
                 have.add((cl["claim"], need))
-    d["checks"].extend(new)
+                d["checks"].append(new[-1])
     return new
 
 
@@ -113,31 +125,46 @@ def reproduce(d, today=None, root=ROOT):
 
 
 def sign(d, claim, need, family, verdict, evidence, today=None):
-    """Record an independent check on a pending row. Raises ValueError when the rules refuse it."""
+    """Record an independent check. Append only: it fills the pending row the plan made, or adds a new row when that
+    check already has a verdict; it never overwrites a verdict. Raises ValueError when the rules refuse it."""
     fams = {f["family"]: f for f in d["families"]}
     kinds = {n["need"]: n["checker_kinds"].split("|") for n in d["needs"]}
     if family not in fams:
         raise ValueError("unknown family %s" % family)
-    if verdict not in DONE:
-        raise ValueError("verdict must be stands or wrong")
+    if verdict not in VERDICTS:
+        raise ValueError("verdict must be stands, wrong or refused")
     if not evidence:
-        raise ValueError("a check needs evidence")
-    row = next((c for c in d["checks"] if c["claim"] == claim and c["need"] == need), None)
-    if row is None:
+        raise ValueError("a check needs evidence (for a refusal, the reason)")
+    rows = [c for c in d["checks"] if c["claim"] == claim and c["need"] == need]
+    if not rows:
         raise ValueError("no check row for %s %s (run plan first)" % (claim, need))
-    if family == row["refuse_family"]:
+    row = next((c for c in rows if c["verdict"] == "pending"), None)
+    if family == rows[0]["refuse_family"]:
         raise ValueError("refused: %s made %s, so %s cannot check it" % (family, claim, family))
     if fams[family]["kind"] not in kinds.get(need, []):
         raise ValueError("refused: %s needs a checker of kind %s, %s is a %s" % (
             need, "|".join(kinds.get(need, [])), family, fams[family]["kind"]))
+    if row is None:
+        row = {"check": next_id(d), "claim": claim, "need": need, "refuse_family": rows[0]["refuse_family"]}
+        d["checks"].append(row)
     row.update(checked_by=family, verdict=verdict, evidence=evidence,
                date=today or datetime.date.today().isoformat())
     return row
 
 
+def verdicts(d):
+    """{(claim, need): [verdict, ...]} over every row of every check, pending rows left out."""
+    out = {}
+    for c in d["checks"]:
+        if c["verdict"] != "pending":
+            out.setdefault((c["claim"], c["need"]), []).append(c["verdict"])
+    return out
+
+
 def unchecked(d):
-    """(claim, need) pairs at or above the threshold without a finished check row."""
-    done = {(c["claim"], c["need"]) for c in d["checks"] if c["verdict"] in DONE}
+    """(claim, need) pairs at or above the threshold not yet settled: settled means at least one verdict and every
+    verdict row agrees on stands or on wrong. A refusal or a disagreement keeps the check open."""
+    done = {k for k, v in verdicts(d).items() if len(set(v)) == 1 and v[0] in DONE}
     return sorted((cl["claim"], n) for cl in d["claims"] for n in needs_for(cl, d) if (cl["claim"], n) not in done)
 
 
@@ -152,6 +179,13 @@ def check(d, root=ROOT, stops=False):
         for r in d[name]:
             if not (r.get("why") or "").strip():
                 e.append(("CL2", name, "%s has no why" % r[key]))
+    for name, cols in KEYS:
+        seen = set()
+        for r in d[name]:
+            k = tuple(r.get(c, "") for c in cols)
+            if k in seen:
+                e.append(("CL11", name, "duplicate %s %s: an id must name one row" % ("/".join(cols), "/".join(k))))
+            seen.add(k)
     kinds = {r["kind"]: r for r in d["stakes"]}
     fams = {f["family"]: f for f in d["families"]}
     need_kinds = {n["need"]: n["checker_kinds"].split("|") for n in d["needs"]}
@@ -184,22 +218,34 @@ def check(d, root=ROOT, stops=False):
             continue
         if c["refuse_family"] != cl["made_by"]:
             e.append(("CL5", c["claim"], "refuse_family %s is not the maker %s" % (c["refuse_family"], cl["made_by"])))
-        if c["verdict"] in DONE:
+        if c["verdict"] not in VERDICTS + ("pending",):
+            e.append(("CL6", c["claim"], "unknown verdict %s" % c["verdict"]))
+        if c["verdict"] in VERDICTS:
             if c["checked_by"] == cl["made_by"]:
                 e.append(("CL6", c["claim"], "checked by the maker's own family %s" % cl["made_by"]))
             elif fams.get(c["checked_by"], {}).get("kind") not in need_kinds.get(c["need"], []):
                 e.append(("CL6", c["claim"], "%s check by %s, a checker kind it does not accept" % (
                     c["need"], c["checked_by"] or "nobody")))
             if not c["evidence"]:
-                e.append(("CL6", c["claim"], "a finished check has no evidence"))
+                e.append(("CL6", c["claim"], "a %s check has no evidence or reason" % c["verdict"]))
         if c["verdict"] == "wrong":
             e.append(("CL7", c["claim"], "the check found the claim wrong: fix the doc, then the claim row"))
+    recipes = {r["claim"] for r in d["reproduce"]}
+    for cl in d["claims"]:
+        if cl["stakes_kind"] == "number-in-docs" and cl["claim"] not in recipes:
+            e.append(("CL8", cl["claim"], "a number in docs with no recipe in rows/reproduce.csv: it cannot be rerun"))
+    for c in d["checks"]:
+        if c["need"] == "reproduction" and c["checked_by"] == "tool" and c["verdict"] in VERDICTS \
+                and c["claim"] not in recipes and c["claim"] in claims:
+            e.append(("CL8", c["claim"], "signed by tool with no recipe to rerun"))
     for r in d["reproduce"]:
+        if r["claim"] not in claims:
+            e.append(("CL8", r["claim"], "recipe for a claim that is not in rows/claims.csv"))
         if r["op"] not in {o["op"] for o in d["ops"]}:
             e.append(("CL8", r["claim"], "unknown op %s" % r["op"]))
             continue
-        c = next((x for x in d["checks"] if x["claim"] == r["claim"] and x["need"] == "reproduction"), None)
-        if c and c["verdict"] == "stands" and c["checked_by"] == "tool":
+        if any(x["claim"] == r["claim"] and x["need"] == "reproduction" and x["verdict"] == "stands"
+               and x["checked_by"] == "tool" for x in d["checks"]):
             got = run_recipe(r, root)
             if got != r["expect"]:
                 e.append(("CL8", r["claim"], "no longer reproduces: got %s, claim says %s" % (got, r["expect"])))
@@ -255,6 +301,10 @@ def main(argv):
         left = unchecked(d)
         print("claims: %d, at or above threshold %s: %d, check rows: %d, unchecked: %d (%d claims)" % (
             len(d["claims"]), threshold(d), len(above), len(d["checks"]), len(left), len({c for c, _ in left})))
+        for c in d["checks"]:
+            if c["verdict"] == "refused":
+                print("refused %s %s by %s (%s): %s" % (c["claim"], c["need"], c["checked_by"], c["date"],
+                                                        c["evidence"]))
         for code, where, msg in errs:
             print("%s %s: %s" % (code, where, msg))
         return 1 if errs else 0

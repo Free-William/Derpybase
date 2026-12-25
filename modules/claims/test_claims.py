@@ -6,6 +6,7 @@ import copy
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import claims  # noqa: E402
@@ -49,6 +50,13 @@ class RealSet(unittest.TestCase):
     def test_plan_on_the_real_set_adds_nothing(self):
         self.assertEqual(claims.plan(copy.deepcopy(DATA)), [])
 
+    def test_the_three_refusals_are_verdict_rows_with_reasons(self):
+        rows = [c for c in DATA["checks"] if c["verdict"] == "refused"]
+        self.assertEqual([(c["claim"], c["checked_by"]) for c in rows],
+                         [("WH17", "openai"), ("WH18", "openai"), ("WH19", "openai")])
+        self.assertTrue(all("Codex" in c["evidence"] for c in rows))
+        self.assertTrue(all("refused" in s["why"].lower() for s in DATA["stops"]))
+
     def test_the_aside_needs_no_check(self):
         wh20 = next(c for c in DATA["claims"] if c["claim"] == "WH20")
         self.assertEqual(claims.needs_for(wh20, DATA), [])
@@ -83,6 +91,39 @@ class Rules(unittest.TestCase):
         claims.sign(d, "T1", "other-family", "openai", "stands", "Codex review, link")
         self.assertNotIn(("T1", "other-family"), claims.unchecked(d))
         self.assertEqual(codes(d), set())
+
+    def test_a_second_verdict_is_a_new_row_and_a_disagreement_stays_open(self):
+        d = fresh(claim())
+        claims.plan(d)
+        first = claims.sign(d, "T1", "other-family", "openai", "stands", "Codex review")
+        n = len(d["checks"])
+        second = claims.sign(d, "T1", "other-family", "google", "wrong", "Gemini review")
+        self.assertEqual(len(d["checks"]), n + 1)
+        self.assertEqual((first["checked_by"], first["verdict"]), ("openai", "stands"))
+        self.assertNotEqual(first["check"], second["check"])
+        self.assertIn(("T1", "other-family"), claims.unchecked(d))
+
+    def test_a_refusal_keeps_the_claim_unchecked_and_a_later_stands_does_not_erase_it(self):
+        d = copy.deepcopy(DATA)
+        n = len(d["checks"])
+        claims.sign(d, "WH17", "other-family", "google", "stands", "Gemini review")
+        self.assertEqual(len(d["checks"]), n + 1)
+        k17 = next(c for c in d["checks"] if c["check"] == "K17")
+        self.assertEqual(k17["verdict"], "refused")
+        self.assertIn(("WH17", "other-family"), claims.unchecked(d))
+
+    def test_a_number_without_a_recipe_fails(self):
+        d = fresh(claim(claim="T5", stakes_kind="number-in-docs", quote="21,073 host lines"))
+        claims.plan(d)
+        self.assertIn("CL8", codes(d))
+
+    def test_duplicate_ids_fail(self):
+        d = copy.deepcopy(DATA)
+        d["claims"].append(dict(d["claims"][0]))
+        self.assertIn("CL11", codes(d))
+        d = copy.deepcopy(DATA)
+        d["checks"].append(dict(d["checks"][0], verdict="pending", checked_by="", evidence=""))
+        self.assertIn("CL11", codes(d))
 
     def test_low_stakes_claims_need_none(self):
         d = fresh(claim(claim="T2", stakes_kind="label"), claim(claim="T3", stakes_kind="aside"))
@@ -140,8 +181,49 @@ class Mutants(unittest.TestCase):
 
     def test_stop_for_a_closed_check(self):
         d = copy.deepcopy(DATA)
-        claims.sign(d, "WH17", "other-family", "openai", "stands", "review")
+        d["stops"].append({"claim": "WH01", "need": "reproduction", "left": "x", "why": "x"})
         self.assertIn("CL9", codes(d))
+
+    def test_overwriting_sign_is_killed(self):
+        """Mutant: sign writes over the check's existing row (the old behaviour). The refusal K17 vanishes and WH17
+        reads as checked, so the append-only test fails under it."""
+        def overwrite(d, claim, need, family, verdict, evidence, today=None):
+            row = next(c for c in d["checks"] if c["claim"] == claim and c["need"] == need)
+            row.update(checked_by=family, verdict=verdict, evidence=evidence, date=today or "2026-12-25")
+            return row
+        with mock.patch.object(claims, "sign", overwrite):
+            with self.assertRaises(AssertionError):
+                Rules("test_a_refusal_keeps_the_claim_unchecked_and_a_later_stands_does_not_erase_it") \
+                    .test_a_refusal_keeps_the_claim_unchecked_and_a_later_stands_does_not_erase_it()
+
+    def test_stands_added_beside_a_refusal(self):
+        """Mutant: a stands row hand-added beside a refusal. The refusal still holds the claim open."""
+        d = copy.deepcopy(DATA)
+        d["checks"].append(dict(next(c for c in d["checks"] if c["check"] == "K17"), check="K99", verdict="stands",
+                                checked_by="google", evidence="x"))
+        self.assertIn(("WH17", "other-family"), claims.unchecked(d))
+        self.assertEqual(codes(d), set())
+
+    def test_recipe_deleted(self):
+        d = copy.deepcopy(DATA)
+        d["reproduce"] = [r for r in d["reproduce"] if r["claim"] != "WH05"]
+        self.assertIn("CL8", codes(d))
+
+    def test_tool_signed_without_a_recipe(self):
+        d = fresh(claim(claim="T6", stakes_kind="number-in-docs", quote="21,073 host lines"))
+        claims.plan(d)
+        d["checks"][-1].update(checked_by="tool", verdict="stands", evidence="trust me")
+        self.assertIn("CL8", codes(d))
+
+    def test_duplicate_claim_id(self):
+        d = copy.deepcopy(DATA)
+        d["claims"].append(dict(d["claims"][5], text="a second claim under the same id"))
+        self.assertIn("CL11", codes(d))
+
+    def test_duplicate_check_id(self):
+        d = copy.deepcopy(DATA)
+        d["checks"][1]["check"] = d["checks"][0]["check"]
+        self.assertIn("CL11", codes(d))
 
     def test_unlisted_unchecked_claim(self):
         d = fresh(claim())

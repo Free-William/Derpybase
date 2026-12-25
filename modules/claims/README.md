@@ -31,9 +31,13 @@ to label a claim observed, inferred or unverified; this module says which claims
    above the threshold, naming the maker's family as the one that may not check it. It only appends.
 4. **`claims.py reproduce`** reruns the recipe rows in [`rows/reproduce.csv`](rows/reproduce.csv) (count, sum or read a
    value from the rows a number came from) and fills the pending reproduction checks, signed `tool`.
-5. **`claims.py sign CLAIM NEED FAMILY VERDICT EVIDENCE`** records a check by another family or a person. It refuses
-   the maker's own family, and it refuses a tool for a judgement check.
-6. **`claims.py check`** counts unchecked claims at or above the threshold and fails on any. `check --stops` passes only
+5. **`claims.py sign CLAIM NEED FAMILY VERDICT EVIDENCE`** records a check by another family or a person: `stands`,
+   `wrong`, or `refused` with the reason as evidence. It refuses the maker's own family, and it refuses a tool for a
+   judgement check. It is append only: the first verdict fills the pending row, and any later verdict for the same
+   check is a new row with its own id. A verdict is never overwritten.
+6. **`claims.py check`** reads every verdict row of every check. A check is settled only when all its verdicts agree
+   (all `stands`, or all `wrong`, which fails CL7); a refusal or a disagreement keeps the claim unchecked, and check
+   prints each refusal with its reason. It counts unchecked claims at or above the threshold and fails on any. `check --stops` passes only
    if the unchecked claims are exactly the rows in [`rows/stops.csv`](rows/stops.csv), each with what is left and why.
 
 ## The checks
@@ -45,11 +49,12 @@ to label a claim observed, inferred or unverified; this module says which claims
 | CL3 | A claim's stakes kind or family is unknown, or a stakes kind names an unknown need |
 | CL4 | A claim at or above the threshold is missing a check row |
 | CL5 | A check row is for an unknown claim, or names the wrong family to refuse |
-| CL6 | A finished check was done by the maker's own family, by a checker kind the need does not accept, or has no evidence |
+| CL6 | A verdict (stands, wrong or refused) was given by the maker's own family, by a checker kind the need does not accept, or has no evidence or reason; or a verdict is unknown |
 | CL7 | A check found the claim wrong |
-| CL8 | A number signed by its recipe no longer reproduces |
+| CL8 | A number signed by its recipe no longer reproduces; a number-in-docs claim has no recipe; a tool signed a check with no recipe; a recipe names an unknown claim or op |
 | CL9 | An unchecked claim (without `--stops`: any; with it: any not listed, or a stop that is no longer needed) |
 | CL10 | The claim's quote is no longer in its file (the doc changed, so the claim needs a fresh look) |
+| CL11 | Two rows share an id: a claim id, a check id, a recipe's claim, a stop's claim and need, or a rule key |
 
 ## The first real set
 
@@ -57,18 +62,23 @@ to label a claim observed, inferred or unverified; this module says which claims
 
 - 16 numbers (host lines, shares, era, gap, standard and change counts, lookup sizes) are reproduced by recipe from
   the rows and views they came from. All 16 match.
-- 3 headline findings need another family's reading. They are open, listed in `rows/stops.csv`.
+- 3 headline findings need another family's reading. Codex (openai) read them on PR 1203 and refused to sign all
+  three, each with a reason recorded as a `refused` verdict row (K17 to K19): WH17's top three roots total 96.574%,
+  not 97%; WH18's "every data-first stall" is an overclaim from nine proposed explanations; WH19's hardware example
+  caches decoded micro-ops, with machine code as the source. They stay unchecked, listed in `rows/stops.csv`, until the
+  why-hard README's wording is corrected (a separate pull request) and the claim rows are updated and signed again.
 - 1 timing, which the README itself calls "a note, not a claim", is an aside and needs none.
 
 ```
 python modules/claims/claims.py check            # claims: 20, at or above threshold 2: 19, check rows: 19, unchecked: 3
 python modules/claims/claims.py check --stops    # passes: the 3 unchecked are exactly the stops
-python -m unittest modules/claims/test_claims.py # 21 tests
+python -m unittest modules/claims/test_claims.py # 32 tests
 ```
 
 ## What is still open
 
-- The three findings wait for Codex, Gemini or a person to sign them.
+- The three findings were refused by Codex with reasons; they wait on the why-hard README correction, then fresh claim
+  rows and a new verdict.
 - The recipes were written by Claude, the same family that wrote the README. A tool recompute is independent of the
   writer's memory, but another family should read the recipes once.
 - Claims are added by hand. Nothing yet turns a pull request's numbers or a merge into claim rows by itself, so

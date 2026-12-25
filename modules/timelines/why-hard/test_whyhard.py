@@ -31,7 +31,7 @@ def broken(name, change):
 
 
 def test_clean():
-    check(W.check() == [], "rows pass W1-W6")
+    check(W.check() == [], "rows pass W1-W7")
     out, total = W.roots_view()
     check(sum(r["host lines"] for r in out) == total, "every measured host line lands in exactly one root")
 
@@ -48,6 +48,7 @@ def test_breaks():
          "a root whose first try is not a path"),
         ("steps", lambda r: [dict(x, hardware_change="") if x["id"] == "w.3" else x for x in r], "W6",
          "a step with no hardware side"),
+        ("gaps", lambda r: [x for x in r if x["kind"] != "dom"], "W7", "a host reason with no gap row"),
     ]
     for name, change, code, what in cases:
         with broken(name, change):

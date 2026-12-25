@@ -5,10 +5,11 @@
   rows/steps.csv   the journey, one row per step (ids match the why-hard tree in modules/terrain/rows/nodes.csv)
   rows/roots.csv   the handful of root reasons code was forced, each owning host-reason kinds and one old answer
   rows/paths.csv   the paths the walk turned up, with a first try, a verdict and whether it was late
+  rows/gaps.csv    one row per host reason: what Derpish, architecture or data still lacks to take it over
 The code only joins those rows to the architecture walk's measured host lines and checks them.
 
   python3 whyhard.py build   writes views/roots.csv (host lines per root)
-  python3 whyhard.py check   W1-W6 below; exit 1 on any failure"""
+  python3 whyhard.py check   W1-W7 below; exit 1 on any failure"""
 import csv
 import os
 import sys
@@ -90,6 +91,15 @@ def check():
         for col in ("language_change", "hardware_change", "our_timeline"):
             if not s[col].strip():
                 fails.append("W6 step %s has no %s" % (s["id"], col))
+    # W7: Will (12-25): anything that can't yet be Derpish, architecture and data is a gap for us to close, never a
+    # resting place. Every host-reason kind has an open or closed gap row saying what is missing and which path closes it
+    gaps = {g["kind"]: g for g in rows("gaps")}
+    for k in (h["kind"] for h in rd(os.path.join(WALK, "rows", "host_reasons.csv"))):
+        g = gaps.get(k)
+        if not g or not g["missing"].strip() or g["status"] not in ("open", "closed"):
+            fails.append("W7 host reason %r has no gap row saying what is missing" % k)
+        elif g["path"] and g["path"] not in path_ids:
+            fails.append("W7 gap %r names unknown path %r" % (k, g["path"]))
     return fails
 
 
@@ -113,5 +123,5 @@ if __name__ == "__main__":
     for x in f:
         print("FAIL", x)
     print("why-hard: %d steps, %d roots, %d paths, %s" % (len(rows("steps")), len(rows("roots")), len(rows("paths")),
-                                                          "W1-W6 pass" if not f else "%d failures" % len(f)))
+                                                          "W1-W7 pass" if not f else "%d failures" % len(f)))
     sys.exit(1 if f else 0)

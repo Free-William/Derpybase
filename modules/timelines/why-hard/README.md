@@ -71,6 +71,13 @@ new row type, [`implied.csv`](tries/lut/implied.csv), for what facts guarantee a
 `hw.py` needs Yosys (`pip install yowasp-yosys`); CI runs `test_whyhard.py` (rows checks, planted breaks, and the
 lookup against the interpreter) without it.
 
+## Every untranslatable piece is a gap
+
+Will (12-25): *"if anything can't be translated into Derpish, architecture, and data then we need to up our game!"*
+So nothing rests as code: [`rows/gaps.csv`](rows/gaps.csv) has one row per host reason saying what Derpish, the
+architecture or the data still lacks to take it over, and which path closes it. Check W7 fails if a host reason has
+no gap row. All 15 are open today.
+
 ## Paths worth trying next
 
 | Path | Verdict | First try |
@@ -88,8 +95,8 @@ lookup against the interpreter) without it.
 
 | File | What it is |
 |---|---|
-| `rows/steps.csv`, `rows/roots.csv`, `rows/paths.csv` | The walk, the roots, the paths |
-| `whyhard.py` | `build` writes `views/roots.csv`; `check` runs W1-W6 (every host reason has one root; steps are tree nodes; late paths cite two or more steps; tried paths cite evidence; roots point at steps and paths; every step names both sides) |
+| `rows/steps.csv`, `rows/roots.csv`, `rows/paths.csv`, `rows/gaps.csv` | The walk, the roots, the paths, the open gaps |
+| `whyhard.py` | `build` writes `views/roots.csv`; `check` runs W1-W7 (every host reason has one root; steps are tree nodes; late paths cite two or more steps; tried paths cite evidence; roots point at steps and paths; every step names both sides; every host reason has a gap row) |
 | `test_whyhard.py` | The checks, one planted break per check, and the lookup try |
 | `tries/lut/` | `lut.py` (lookup, fold, batches), `hw.py` (C, Verilog, Yosys), their outputs |
 

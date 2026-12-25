@@ -167,3 +167,14 @@ book one room,calendar/booking,32,checked,held when,"invalid|offer|""check durat
 book one room,calendar/booking,33,names ok,every where,rooms|room name valid
 book one room,calendar/booking,34,bad name,not,names ok
 book one room,calendar/booking,35,answer,held when,"bad name|checked|""room name needs nonblank text"""
+stay room,calendar/booking,1,answer,field,"stay|""room"""
+stay nights,calendar/booking,1,arrival,field,"stay|""arrival"""
+stay nights,calendar/booking,2,departure,field,"stay|""departure"""
+stay nights,calendar/booking,3,last night,day before,departure
+stay nights,calendar/booking,4,answer,days from,arrival|last night
+nights in one room,calendar/booking,1,spans,each,stays|stay nights
+nights in one room,calendar/booking,2,nights,put together,spans
+nights in one room,calendar/booking,3,answer,count,nights
+occupied room nights,calendar/booking,1,rooms,group,stays|stay room
+occupied room nights,calendar/booking,2,counts,each pile,rooms|nights in one room
+occupied room nights,calendar/booking,3,answer,total of,counts

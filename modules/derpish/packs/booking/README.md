@@ -21,3 +21,9 @@ The answer is `{"room":"A","start":1,"end":3}`. Choosing minute zero before chec
 For each room the earliest feasible start must be a start in one of the three merged diaries. The program visits those candidates in order and uses `try each` for the three availability checks at the same minute. All three must cover the full duration. Equal starts break ties by ascending room name. Invalid intervals, invalid durations and unavailable appointments are held. The program makes no reservation.
 
 Run `python3 test_booking_merge.py` from modules/derpish to check the two engines on merge cases and the generated Python against all 12,288 three-minute availability cases.
+
+## Counting occupied room nights
+
+Run `occupied room nights` with a list of `stays`. Each stay has a stable `room` identifier and validated local dates named `arrival` and `departure`. Departure is exclusive. A same-day stay contributes zero nights.
+
+For example, A has stays from February 28 to March 2 and March 1 to March 3 in 2024. B has a stay from February 29 to March 2. A contributes four nights and B contributes two. Grouping by room before combining dates keeps both rooms on shared nights and counts A's overlap once. The result measures occupancy and does not resolve booking conflicts.

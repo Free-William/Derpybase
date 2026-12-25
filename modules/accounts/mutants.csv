@@ -27,7 +27,7 @@ accounts.py,"for (e, a, v, appr, _o, _vf, _vt, _l) in rt.believed_in_order(conn,
 accounts.py,"if accts.accounts().get(subject, {}).get(""acct.status"") != ""closed"":",if False:,a forgotten account stays open
 steps.py,"checked, why = fn(state[""ctx""])","checked, why = True, ""skipped""",a handed-over step skips its check
 accounts.py,"if by in (ctx[""req""].get(""req.asked_by""), ctx.get(""subject_principal"")):",if False:,the subject does their own handed-over step
-accounts.py,"    if problem:\n        raise k.Refusal([problem])\n    s = state[""steps""][state[""next""]]","    s = state[""steps""][state[""next""]]",a stale resume time is let through
-accounts.py,"ctx[""on""] = max(ctx.get(""on"") or """", _iso_date(at))","ctx[""on""] = ctx.get(""on"")","rights read on the request's day, not the day of acting"
+accounts.py,    if problem:\n        raise k.Refusal([problem])\n    before =,    before =,a stale resume time is let through
+accounts.py,"ctx[""at""], ctx[""on""] = at, max(ctx.get(""on"") or """", _iso_date(at))","ctx[""at""], ctx[""on""] = at, ctx.get(""on"")","rights read on the request's day, not the day of acting"
 accounts.py,"if not problem and at < ctx[""at""]:",if False:,a person acts before the request was handled
 accounts.py,"        ctx[""at""], ctx[""on""] = before   # a refused",        pass   # a refused,a refused attempt moves the request's day

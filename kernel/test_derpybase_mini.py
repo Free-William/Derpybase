@@ -972,6 +972,15 @@ def test_cold_read_02_person_definition_after_ai_draft():
     db.stage(conn, "ai-again", [row("p3", "term:region", "meaning", "sales territory", "ai", "inferred")])
     err = refused(db.admit, conn, "ai-again", "2026-02-03T00:00Z")
     check("an AI meaning that differs from an approved one is still refused (C8)", err and "C8" in err, str(err))
+    db.stage(conn, "ai-tier", [row("p1", "term:tier", "meaning", "price tier", "ai", "inferred"),
+                               row("p2", "term:tier", "type", "code", "ai", "inferred"),
+                               row("p3", "term:tier", "unit", "level", "ai", "inferred")])
+    db.admit(conn, "ai-tier", "2026-02-04T00:00Z")
+    check("a draft term shows its draft settings", db._term(conn, "tier")["unit"] == "level"
+          and conn.execute("SELECT unit, approval FROM dictionary WHERE attr='tier'").fetchone() == ("level", "proposed"))
+    db.stage(conn, "ai-tier2", [row("p4", "term:tier", "meaning", "support tier", "bot", "inferred")])
+    err = refused(db.admit, conn, "ai-tier2", "2026-02-05T00:00Z")
+    check("a second draft meaning that differs from the first is refused (C8)", err and "proposed meaning" in err, str(err))
 
 
 # 26.3 Cold read, break 3: retry_holds() reads the decision's effect. A decision that says not to release (or says
@@ -987,8 +996,17 @@ def test_cold_read_03_decision_choice_is_read():
     check("a decision whose choice is DO NOT RELEASE releases nothing", err is not None, str(err))
     check("...and the hold stays open", conn.execute("SELECT COUNT(*) FROM holds WHERE released_by IS NULL"
                                                      " AND carried_to IS NULL").fetchone()[0] == 1)
+    db.decide(conn, "D-KEEP", "term:status", "keep them held", "wait for the audit", "owner", "2026-02-04T00:00Z", effect="keep")
+    err = refused(db.retry_holds, conn, "retry-keep", "2026-02-04T00:00Z", "D-KEEP")
+    check("a decision recorded with effect 'keep' releases nothing", err and "keep" in err, str(err))
     err = refused(db.decide, conn, "D-BAD", "term:status", "release", "why", "owner", "2026-02-05T00:00Z", effect="maybe")
     check("an effect outside the declared list is refused", err and "effect" in err, str(err))
+    db.stage(conn, "ai-allowed", [row("p1", "term:status", "allowed", "OPEN|CLOSED|SUSPENDED|PAUSED", "ai", "inferred")])
+    db.admit(conn, "ai-allowed", "2026-02-04T00:01Z")
+    db.reject(conn, "term:status", "owner", "D-REJ", "2026-02-04T00:02Z", attr="allowed")
+    err = refused(db.retry_holds, conn, "retry-rej", "2026-02-04T00:03Z", "D-REJ")
+    check("a reject() decision on the term releases nothing either (a second path to the same break)",
+          err and "reject" in err, str(err))
     db.decide(conn, "D-YES", "term:status", "add SUSPENDED", "confirmed", "owner", "2026-02-05T00:00Z", effect="release")
     res = db.retry_holds(conn, "retry-yes", "2026-02-06T00:00Z", "D-YES")
     check("positive control: a decision with effect 'release' releases the hold", res["released"] == 1, str(res))

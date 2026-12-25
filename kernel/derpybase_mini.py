@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""derpybase_mini v0.3.6: a small reference kernel for the DERPYBase pattern.
+"""derpybase_mini v0.3.7: a small reference kernel for the DERPYBase pattern.
 
 What it is: a readable, dependency-free illustration of the core rules (spec section 2), small enough to read in
 one sitting. It is NOT the flagship test's build. It has no ETL view chain, no BI emitters, no access control or
@@ -8,14 +8,18 @@ audience filtering, and no performance work. Status: owner-run in the team's san
 (v0.1 in commons 890, v0.2 in 894, v0.3 in 927); v0.3.1 answers 927's three edges; v0.3.2 closes three stated limits
 (a file store, a calendar date check, no backdated admissions); v0.3.3 makes the file store durable under real
 kills and concurrent writers (D1: one write lock per operation, synchronous=FULL, all-or-nothing staging; see
-durability.py). v0.3.5 answers the 2026-12-12 blind reviews and v0.3.6 the 2026-12-13 hostile hunt
-(kernel/README.md). v0.3.1 to v0.3.6 await review.
+durability.py). v0.3.5 answers the 2026-12-12 blind reviews, v0.3.6 the 2026-12-13 hostile hunt and v0.3.7 the
+2026-12-25 cold read's ten breaks (kernel/README.md). v0.3.1 to v0.3.7 await review. Since v0.3.7 the kernel's own
+rules live as rows in kernel/rows/*.csv (dictionary roles, decision effects, name checks, clock settings), read at
+import: data first, code last, never code alone.
 
 What it implements (spec references in brackets), and the limits of each claim:
   C1  One door: values reach the store only through admit(); approvals go through approve(), which records a
       decision first. Both run as one atomic unit each.
-  C3  The dictionary is the gate: a value enters only if its attribute has an approved term with a meaning and a
-      supported type. The dictionary is itself data ('term:<attr>' rows) admitted through the same gate.
+  C3  The dictionary is the gate: a value enters only if its attribute has a term whose meaning and type are approved
+      (a proposed owner, unit or domain waits beside it and changes nothing), in force on the day the value holds. The
+      dictionary is itself data ('term:<attr>' rows) admitted through the same gate; what each term attribute does is
+      a row in rows/term-attrs.csv.
   C5  Relationships are things: a link is an 'edge:' entity with from, kind, to and rule rows; why() lists them.
   C6  Replace and archive: a new value, or the same value with a changed interval or provenance, supersedes the
       current row, which is kept. Within one admission unit, rows of a key are taken in a declared authority order
@@ -23,15 +27,19 @@ What it implements (spec references in brackets), and the limits of each claim:
       evidence, and never changes the stored row's approval.
   C7  All or nothing: one admit() call is one admission unit (a SQLite savepoint). A refusal rolls back every
       write of that unit (store rows, dictionary rows, holds, outcomes, the batch marker); its receipt survives.
-  C8  One meaning per key: a different meaning under an existing key is refused; a new key is accepted.
+  C8  One meaning per key: a meaning that differs from the key's approved meaning is refused; a new key is accepted.
+      An AI's draft meaning doesn't claim the key: a person's (policy-approved) definition replaces it.
   Origin and approval on every row; approved_by names the policy or decision. The DEFAULT policy approves
       observed and supplied rows and leaves inferred rows proposed; a named policy may differ, and says so.
   Holds: undecidable values are held with a named code and their full evidence (source, origin, interval).
-      retry_holds() needs a recorded decision whose subject names a scope; it retries only open holds in that
+      retry_holds() needs a recorded decision whose effect releases holds (rows/decision-effects.csv; the free-text
+      choice is never read) and whose subject names a scope; it retries only open holds in that
       scope held no later than the decision, and releases a hold only if that hold's own retried row was admitted.
       Releases and carries run inside the admission unit, before its commit receipt.
   Clocks: recorded time (learned_at) and valid time (valid_from/valid_to). believed() answers "what did we know
-      at recorded time T about valid date D?". admit() refuses a recorded time earlier than the latest admission.
+      at recorded time T about valid date D?". admit() refuses a recorded time earlier than the latest admission, or
+      more than a day ahead of the machine's clock (connect(real_clock=False) for simulations). A read at a time that
+      is still open says so (Belief.final); connect(same_time='closed') refuses a second store write at one time.
   Storage: connect() opens a store in memory or in a SQLite file; each operation is one transaction under SQLite's
       write lock (BEGIN IMMEDIATE, synchronous=FULL), so a file store keeps every committed unit across a restart or a
       killed process and nothing from an interrupted one, and several processes can write one file in turn.
@@ -128,20 +136,25 @@ CREATE VIEW authoritative AS
 
 def _dictionary_view():
     """The dictionary view, written from term-attrs.csv: one column per dictionary attribute. A 'required' attribute
-    shows its authoritative row; a 'gate' or 'describes' attribute shows only an approved value, so a proposal waits
-    beside the term instead of standing in for it. A term is approved when every required attribute has an approved
+    shows its authoritative row; on an approved term, a 'gate' or 'describes' attribute shows only an approved value,
+    so a proposal waits beside the term instead of standing in for it (a draft term shows its draft settings). A term is approved when every required attribute has an approved
     row (cold read 2026-12-25, break 1). Same answer as _term(), which also lists what is pending."""
-    cols = []
-    for r in TERM_ATTRS:
-        cond = "attr='%s'" % r["attr"] + ("" if r["role"] == "required" else " AND approval='approved'")
-        cols.append("    MAX(CASE WHEN %s THEN value END) AS %s," % (cond, r["attr"]))
     req = ",".join("'%s'" % a for a in REQUIRED_TERM_ATTRS)
     seed = ",".join("'%s'" % a for a in SEED_TERM_ATTRS)
+    approved = ("COUNT(DISTINCT CASE WHEN attr IN (%s) AND approval='approved' THEN attr END) = %d"
+                % (req, len(REQUIRED_TERM_ATTRS)))
+    cols = []
+    for r in TERM_ATTRS:
+        a = r["attr"]
+        if r["role"] == "required":
+            cols.append("    MAX(CASE WHEN attr='%s' THEN value END) AS %s," % (a, a))
+        else:   # an approved term shows only approved settings; a draft term shows its draft
+            cols.append("    CASE WHEN %s THEN MAX(CASE WHEN attr='%s' AND approval='approved' THEN value END)"
+                        " ELSE MAX(CASE WHEN attr='%s' THEN value END) END AS %s," % (approved, a, a, a))
     return ("CREATE VIEW dictionary AS\n  SELECT substr(entity, 6) AS attr,\n" + "\n".join(cols) + "\n"
-            "    CASE WHEN COUNT(DISTINCT CASE WHEN attr IN (%s) AND approval='approved' THEN attr END) = %d THEN 'approved'"
-            " ELSE 'proposed' END AS approval\n"
+            "    CASE WHEN %s THEN 'approved' ELSE 'proposed' END AS approval\n"
             "  FROM authoritative WHERE entity GLOB 'term:*' AND attr IN (%s) GROUP BY entity;\n"
-            % (req, len(REQUIRED_TERM_ATTRS), seed))
+            % (approved, seed))
 
 
 SCHEMA = SCHEMA % {"dictionary_view": _dictionary_view()}
@@ -303,9 +316,9 @@ def _term(conn, attr, on=None):
     """One dictionary entry, read through the index (the dictionary view groups every term, so filtering it is a
     scan). Per term attribute, the authoritative row: approved first, then the latest valid_from, then the newest row.
 
-    A proposal waits beside the term (cold read 2026-12-25, break 1): an attribute whose role is 'gate' or 'describes'
-    (term-attrs.csv) takes only an approved value, and the term is approved once every 'required' attribute (meaning,
-    type) has an approved row, whatever else is proposed. 'pending' lists the attributes with a proposal waiting, and
+    A proposal waits beside the term (cold read 2026-12-25, break 1): the term is approved once every 'required'
+    attribute (meaning, type; term-attrs.csv) has an approved row, whatever else is proposed, and then an attribute
+    whose role is 'gate' or 'describes' takes only an approved value. A draft term shows its draft settings. 'pending' lists the attributes with a proposal waiting, and
     'proposed' holds those proposals' values. on: a calendar date; only term rows in force that day count, so a change
     dated 2099 governs data valid in 2099, not today's (break 8). Without it, every current row counts (the dictionary
     view's answer)."""
@@ -317,19 +330,18 @@ def _term(conn, attr, on=None):
         return None
     best, proposed = {}, {}
     for a, value, approval, vf, _vt, sid in rows:
-        if approval != "approved":
-            if a not in proposed or sid > proposed[a][0]:
-                proposed[a] = (sid, value)
-            if TERM_ROLES[a] != "required":
-                continue   # a proposed domain, blank meaning, owner... waits; it never stands in for the term's value
+        if approval != "approved" and (a not in proposed or sid > proposed[a][0]):
+            proposed[a] = (sid, value)
         rank = (approval == "approved", vf or "", sid)
         if a not in best or rank > best[a][0]:
             best[a] = (rank, value, approval)
+    term_approved = all(a in best and best[a][2] == "approved" for a in REQUIRED_TERM_ATTRS)
+    if term_approved:   # a proposed domain, blank meaning, owner... waits; it never stands in for the term's value
+        best = {a: v for a, v in best.items() if v[2] == "approved" or TERM_ROLES[a] == "required"}
     out = {a: None for a in SEED_TERM_ATTRS}
     out.update({a: v[1] for a, v in best.items()})
     out["attr"] = attr
-    out["approval"] = ("approved" if all(a in best and best[a][2] == "approved" for a in REQUIRED_TERM_ATTRS)
-                       else "proposed")
+    out["approval"] = "approved" if term_approved else "proposed"
     out["pending"] = "|".join(sorted(proposed)) or None
     out["approved"] = {a: v[1] for a, v in best.items() if v[2] == "approved"}
     out["proposed"] = {a: v[1] for a, v in proposed.items()}

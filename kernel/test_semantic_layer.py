@@ -3878,6 +3878,39 @@ def t79_nb68_fact_value_conflicts():
     check("NB68 a measure with two values on its anchor day is refused: %s" % r["status"], r["status"] == "refused: conflicting measure values")
 
 
+def t80_nb67_open_holds_on_a_bare_store():
+    # NB67 follow-up: the open-holds rule is one SQL helper that reads only the kernel's holds table, so stores without
+    # the semantic layer (send_out, store_studio, the OSI export) count a carried hold once and drop it on release
+    conn = k.connect()
+    term = [("meaning", "colour"), ("type", "code"), ("allowed", "red|blue")]
+    k.stage(conn, "dict", [{"source_row": a, "entity": "term:colour", "attr": a, "value": v, "source": "t", "origin": "supplied"}
+                           for a, v in term])
+    k.admit(conn, "dict", "2026-01-01T00:00:00Z")
+    k.stage(conn, "b1", [{"source_row": "r1", "entity": "thing:A", "attr": "colour", "value": "green", "source": "t", "origin": "observed"}])
+    k.admit(conn, "b1", "2026-01-02T00:00:00Z")
+    k.decide(conn, "D-BARE1", "term:colour", "retry", "recheck", "steward", "2026-01-03T00:00:00Z")
+    k.retry_holds(conn, "b1-retry", "2026-01-03T00:00:00Z", "D-BARE1")
+
+    def n_open(at=None):
+        if at is None:
+            return conn.execute("SELECT COUNT(*) FROM holds h WHERE " + sl.hold_open("h")).fetchone()[0]
+        return conn.execute("SELECT COUNT(*) FROM holds h WHERE " + sl.hold_open("h", "?"), (at, at)).fetchone()[0]
+    check("NB67 bare store: a carried hold counts once while open (%s)" % n_open(), n_open() == 1)
+    check("NB67 bare store: as of between hold and carry, one open hold", n_open("2026-01-02T12:00:00Z") == 1)
+    check("NB67 bare store: as of the carry, one open hold", n_open("2026-01-03T00:00:00Z") == 1)
+    k.stage(conn, "dict2", [{"source_row": "allowed2", "entity": "term:colour", "attr": "allowed", "value": "red|blue|green",
+                             "source": "t", "origin": "supplied"}])
+    k.admit(conn, "dict2", "2026-01-04T00:00:00Z")
+    k.decide(conn, "D-BARE2", "term:colour", "add green", "green is real", "steward", "2026-01-04T00:00:00Z")
+    k.retry_holds(conn, "b1-retry2", "2026-01-04T00:00:00Z", "D-BARE2")
+    check("NB67 bare store: no phantom open hold after release (%s)" % n_open(), n_open() == 0)
+    check("NB67 bare store: as of after release, none open", n_open("2026-01-05T00:00:00Z") == 0)
+    check("NB67 bare store: as of before release, still one", n_open("2026-01-03T12:00:00Z") == 1)
+    sl.install(conn, "2026-01-06T00:00:00Z")
+    check("NB67 sem_holds uses the same rule", conn.execute("SELECT COUNT(*) FROM sem_holds WHERE closed_at IS NULL").fetchone()[0] == 0
+          and [r[0] for r in conn.execute("SELECT closed_at FROM sem_holds ORDER BY hold_id")] == ["2026-01-03T00:00:00Z", "2026-01-04T00:00:00Z"])
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

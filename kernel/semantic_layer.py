@@ -178,6 +178,22 @@ def _pivot(prefix, attrs, extra=""):
             "SELECT 1 FROM current c WHERE c.entity = a.entity AND c.approval = 'approved')) GROUP BY entity" % (cols, extra, prefix))
 
 
+def hold_closed_at(h="h"):
+    """SQL: when hold `h` (a row of the kernel's holds table) closed: its release, or, when retry_holds carried it
+    forward, the moment its successor opened (NB67). The one rule for open holds: sem_holds is built from it, and it
+    reads only the kernel's holds table, so a store without the semantic layer uses it too (hold_open)."""
+    return "COALESCE(%s.released_at, (SELECT n.held_at FROM holds n WHERE n.hold_id = %s.carried_to))" % (h, h)
+
+
+def hold_open(h="h", known_at=None):
+    """SQL: hold `h` is open now or, given `known_at` (SQL: a placeholder or a quoted time; it appears twice), as known
+    then. A carried hold is one hold, not two, and a released one is not open (NB67)."""
+    closed = hold_closed_at(h)
+    if known_at is None:
+        return "%s IS NULL" % closed
+    return "(%s.held_at <= %s AND (%s IS NULL OR %s > %s))" % (h, known_at, closed, closed, known_at)
+
+
 VIEWS = """
 CREATE VIEW sem_field_rows AS %s;
 CREATE VIEW sem_notes AS %s;
@@ -190,7 +206,7 @@ CREATE VIEW sem_edges AS
     MAX(CASE WHEN c.attr='%scardinality' THEN c.value END) AS cardinality
   FROM relationships r LEFT JOIN current c ON c.entity = r.edge GROUP BY r.edge;
 CREATE VIEW sem_holds AS
-  SELECT h.*, COALESCE(h.released_at, (SELECT n.held_at FROM holds n WHERE n.hold_id = h.carried_to)) AS closed_at
+  SELECT h.*, %s AS closed_at
   FROM holds h;
 CREATE VIEW sem_fields AS
   SELECT substr(f.entity, 7) AS field, f.entity AS field_entity, f.label, f.role, f.entity_kind, f.source_attr, f.transform, f.aggregation,
@@ -231,7 +247,7 @@ CREATE VIEW sem_relationships AS
        _pivot("surface:", ("tier", "form", "sql_object", "covers", "covers_kinds", "built_at", "clocks",
                            "approval_filter", "keeps_holds", "audience", "assumes", "witness", "star_anchor", "comparison_days", "witness_of")),
        _pivot("proposal:", ("subject", "proposed_attr", "proposed_value", "proposed_by")),
-       P, P, P, P, P, P, len(P) + 1, P, P, P, P)
+       P, P, hold_closed_at("h"), P, P, P, P, len(P) + 1, P, P, P, P)
 
 
 # ---------------------------------------------------------------- reading

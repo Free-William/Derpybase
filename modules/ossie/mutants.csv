@@ -25,7 +25,7 @@ ossie_bridge.py,"elif not _dated(conn, kind) and",elif True and,treat a dated ki
 ossie_bridge.py,            if listed.get(key) != digest(rs):,            if False:,skip the object digest check
 ossie_bridge.py,"        proposals = _edits(doc, rows, at)\n",        proposals = []\n,overwrite instead of proposing
 ossie_bridge.py,"policy = {""name"": ""ossie-import-v1 (nothing auto-approved)"", ""auto_approve"": ()}","policy = {""name"": ""ossie-import-v1 (nothing auto-approved)"", ""auto_approve"": (""supplied"", ""observed"", ""inferred"")}",approve what's imported
-ossie_bridge.py,"FROM holds WHERE held_at <= %s AND (released_at IS NULL OR released_at > %s)) ""","FROM holds WHERE released_at IS NULL OR %s = %s) """,holds read with no cutoff
+ossie_bridge.py,"sl.hold_open(""h"", _q(known_at))","sl.hold_open(""h"")",holds read with no cutoff
 ossie_bridge.py,"        hs = held_by_attr.get(a.get(""source_attr""), [])",        hs = [],lose the held note
 ossie_bridge.py,"        if a.get(""hierarchy_parent""):\n            lines.append(",        if False:\n            lines.append(,lose hierarchies
 ossie_bridge.py,"        if paths:\n            em[""group_labels""] = paths","        if paths:\n            em[""group_labels""] = [p.split(""/"")[0] for p in paths]",lose nested folder paths

@@ -2138,6 +2138,41 @@ class BringIn(Base):
 
 # ------------------------------------------------------------------------------------------------ send out
 
+def carried_hold_store(conn):
+    """A store whose one held value was carried by a retry (NB67): returns a function that releases it."""
+    k.stage(conn, "dict", [{"source_row": a, "entity": "term:colour", "attr": a, "value": v, "source": "t", "origin": "supplied"}
+                           for a, v in (("meaning", "colour"), ("type", "code"), ("allowed", "red|blue"))])
+    k.admit(conn, "dict", "2026-01-01T00:00:00Z")
+    k.stage(conn, "b1", [{"source_row": "r1", "entity": "thing:A", "attr": "colour", "value": "green", "source": "t",
+                          "origin": "observed"}])
+    k.admit(conn, "b1", "2026-01-02T00:00:00Z")
+    k.decide(conn, "D1", "term:colour", "retry", "recheck", "steward", "2026-01-03T00:00:00Z")
+    k.retry_holds(conn, "b1-retry", "2026-01-03T00:00:00Z", "D1")   # green is held again: the hold is carried
+
+    def release():
+        k.stage(conn, "dict2", [{"source_row": "allowed2", "entity": "term:colour", "attr": "allowed", "value": "red|blue|green",
+                                 "source": "t", "origin": "supplied"}])
+        k.admit(conn, "dict2", "2026-01-04T00:00:00Z")
+        k.decide(conn, "D2", "term:colour", "add green", "green is real", "steward", "2026-01-04T00:00:00Z")
+        k.retry_holds(conn, "b1-retry2", "2026-01-04T00:00:00Z", "D2")
+    return release
+
+
+class SendOutCarriedHolds(unittest.TestCase):   # NB67 follow-up: a carried hold is one open hold, and none once released
+    def test_carried_hold_counts_once_and_closes_on_release(self):
+        conn = k.connect()
+        release = carried_hold_store(conn)
+
+        def held(as_of=None):
+            return sum(r["approval"] == "held" for r in send_out.tall_table(conn, as_of=as_of).rows)
+        self.assertEqual(held(), 1)
+        self.assertEqual(held("2026-01-03T00:00:00Z"), 1)
+        release()
+        self.assertEqual(held(), 0)
+        self.assertEqual(held("2026-01-05T00:00:00Z"), 0)
+        self.assertEqual(held("2026-01-03T12:00:00Z"), 1)   # as of between carry and release, still one
+
+
 class SendOut(Base):
     def loaded(self):
         src = self.csv_source()

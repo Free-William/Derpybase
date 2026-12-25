@@ -607,8 +607,8 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
 
     # Holds, at the knowledge cutoff.
     hsrc = ("SELECT hold_id, entity, kind, attr, value, code, reason, source AS source_name, origin, held_at FROM (SELECT *, "
-            "substr(entity, 1, instr(entity, ':') - 1) AS kind FROM holds WHERE held_at <= %s AND (released_at IS NULL OR released_at > %s)) "
-            "AS h WHERE %s" % (_q(known_at), _q(known_at), _pairs_sql(readable)))
+            "substr(entity, 1, instr(entity, ':') - 1) AS kind FROM holds h WHERE %s) "
+            "AS h WHERE %s" % (sl.hold_open("h", _q(known_at)), _pairs_sql(readable)))   # a carried hold is one hold (NB67)
     hds = {"name": "holds", "source": hsrc, "primary_key": ["hold_id"], "description":
            "Values held, not guessed, as of %s: each with its code, reason and evidence. A field with held values says so; "
            "DERPYBase marks its answers partial." % known_at, "fields": [], "metrics": [

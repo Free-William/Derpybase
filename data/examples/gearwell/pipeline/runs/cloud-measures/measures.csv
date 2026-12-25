@@ -67,10 +67,10 @@ GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,pipelin
 GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,pipeline,2023,3533,0,771,0.2182
 GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,pipeline,2024,3433,0,704,0.2051
 GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,pipeline,2025,3395,0,700,0.2062
-GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,answer,2022,3614,0,850,0.2352
+GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,answer,2022,3614,0,852,0.2357
 GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,answer,2023,3539,0,777,0.2196
 GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,answer,2024,3437,0,708,0.206
-GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,answer,2025,3429,0,716,0.2088
+GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,answer,2025,3429,0,717,0.2091
 GW-PQI08,claims,claims,"Heart failure admissions per 100,000 member-years",lower,rate,100000,pipeline,2022,5015.3,0,289,5762.3
 GW-PQI08,claims,claims,"Heart failure admissions per 100,000 member-years",lower,rate,100000,pipeline,2023,5018.1,0,263,5241.0
 GW-PQI08,claims,claims,"Heart failure admissions per 100,000 member-years",lower,rate,100000,pipeline,2024,5020.2,0,255,5079.5

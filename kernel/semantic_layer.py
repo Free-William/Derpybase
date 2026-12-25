@@ -1243,13 +1243,31 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             return stop("refused: stitched ratios are answered live only")
         return stitch(conn, req, record, _ratio_id=resolved_measures[0])
 
-    for name in req["dimensions"] + list(req["filters"]):
+    extra_names = []
+    if isinstance(req.get("window"), dict):
+        win = req["window"] = dict(req["window"])
+        if isinstance(win.get("order"), str):
+            extra_names.append(win["order"])
+        if isinstance(win.get("partition"), list):
+            extra_names += [d for d in win["partition"] if isinstance(d, str)]
+    if isinstance(req.get("offset"), dict) and isinstance(req["offset"].get("field"), str):
+        req["offset"] = dict(req["offset"])
+        extra_names.append(req["offset"]["field"])
+    for name in req["dimensions"] + list(req["filters"]) + extra_names:
         if name in resolved:
             continue
         hit, err = _resolve_one(name)
         if err:
             return stop(err)
         resolved[name] = hit
+    if isinstance(req.get("window"), dict):
+        win = req["window"]
+        if isinstance(win.get("order"), str):
+            win["order"] = resolved[win["order"]]
+        if isinstance(win.get("partition"), list):
+            win["partition"] = [resolved[d] if isinstance(d, str) else d for d in win["partition"]]
+    if isinstance(req.get("offset"), dict) and isinstance(req["offset"].get("field"), str):
+        req["offset"]["field"] = resolved[req["offset"]["field"]]
     # Duplicate resolved measures otherwise re-run cents->money scaling per entry (100x under-reporting);
     # duplicate resolved dimensions bypass multi-dimension shape checks and emit duplicate SQL aliases.
     dup = _duplicate_alias(req["measures"], resolved)
@@ -1423,12 +1441,6 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
                     return stop("refused: percentile needs numeric type")
         step("Q2 percentile", "pass", ", ".join("%s (p%s)" % (n, fields[n]["percentile_of"]) for n in pct_measures),
              "sem_fields", "non-additive fact-grain percentile")
-    if isinstance(req.get("window"), dict):
-        win = req["window"] = dict(req["window"])
-        if "order" in win:
-            win["order"] = _field_id(win["order"])
-        if isinstance(win.get("partition"), list):
-            win["partition"] = [_field_id(d) for d in win["partition"]]
     if "window" in req and not _window_ok(req, fields):
         step("Q2 window", "refused", "need monthly order, exact partitions and additive sums", "window", "frame")
         return stop("refused: invalid window")

@@ -10,6 +10,8 @@ kernel/test_derpybase_mini.py,kernel,core,,
 kernel/test_semantic_layer.py,kernel,core,,
 kernel/examples/,kernel,core,,
 kernel/runs/,kernel,core,,
+kernel/rows/,kernel,core,,"The kernel's own rules as rows: dictionary roles, decision effects, name checks, clock settings"
+kernel/bench_single_row.py,kernel,core,,
 kernel/fixtures/bi/,bi-roundtrip,adapter,power-bi tableau,Power BI and Tableau fixtures; live under kernel/ today
 kernel/fixtures/,kernel,core,,
 kernel/bi_roundtrip.py,bi-roundtrip,adapter,power-bi tableau,Writes .pbip and .twb; lives under kernel/ today

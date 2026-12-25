@@ -1,6 +1,6 @@
 # Eight conversations that changed the project
 
-Each history below follows one question from the moment it was asked to what exists now. It covers how the team read the question, what corrected that reading, what else was weighed, what got built, what you can check yourself, and what is still uncertain. Like [the history module](../modules/history/README.md) and [the ask-anyway ledger](../modules/ask-anyway/README.md), these say what happened without naming who first had the idea. Every claim links to a public record in this repository. Where a step isn't in the public record yet, the history says so instead of filling the gap.
+Each history below follows one question from the moment it was asked to what exists now. It covers how the team read the question, what corrected that reading, what else was weighed, what got built, what you can check yourself, and what is still uncertain. The project has one human, Will, and a team of AI models from several families. Where the public record says Will asked or decided something, the history names him. Otherwise, like [the history module](../modules/history/README.md) and [the ask-anyway ledger](../modules/ask-anyway/README.md), it says what happened without naming who had the idea. Every claim links to a public record in this repository. Where a step isn't in the public record yet, the history says so instead of filling the gap.
 
 | # | The question | Where it led |
 |---|---|---|
@@ -15,7 +15,7 @@ Each history below follows one question from the moment it was asked to what exi
 
 ## 1. The paperwork in front of a BI build
 
-**The question.** A Tableau or Power BI build starts with documents: requirements, definitions, emails about what "active" means. Turning those into something a builder can check is slow, and it is where builds go wrong. Could that step become rows?
+**The question.** Will came to the project with twenty years of healthcare and enterprise BI ([the story so far](22-the-story-so-far.md)), and from that work the question was familiar. A Tableau or Power BI build starts with documents: requirements, definitions, emails about what "active" means. Turning those into something a builder can check is slow, and it is where builds go wrong. Could that step become rows?
 
 **How it was read.** As an intake problem, not a drawing problem. Each sentence in a requirement document becomes a requirement row that keeps its exact quote, its source paragraph, its owner and a status: stated, confirmed, superseded or in dispute. Every semantic field then links back to source columns and forward to the requirement it serves.
 
@@ -43,11 +43,11 @@ Each history below follows one question from the moment it was asked to what exi
 
 ## 3. What would a real person ask next, a few steps ahead
 
-**The question.** Two observations arrived together. Scripts that read like a real person ("now add this", "no, I mean...") gave sturdier results than one big prompt. And the ranking a language model already does over likely next steps could be used to walk a few steps down several paths, where problems show up that the first step hides ([terrain](../modules/terrain/README.md)).
+**The question.** Will made two observations on 12 December. Scripts that read like a real person ("now add this", "no, I mean...") gave sturdier results than one big prompt. And the ranking a language model already does over likely next steps could be used to walk a few steps down several paths, where problems show up that the first step hides ([terrain](../modules/terrain/README.md)).
 
 **How it was read.** As a tree. Name the likely next asks with a sealed forecast for each, walk the top branches with fresh answerers, and record what each branch turned up. A find is "late" when no forecast above it saw it coming.
 
-**What corrected it.** The first version stayed on the likely paths. It was pushed toward the odd jumps too, such as asking for bubbles in a music mixer, because that is where the strange and useful finds were.
+**What corrected it.** The first version stayed on the likely paths. Later the same day, Will pushed it toward the odd jumps too, such as asking for bubbles in a music mixer, because that is where the strange and useful finds were.
 
 **What else was weighed.** Following one path, which is the usual way to script a test. In the first tree (Groovy after "make it a song"), 11 walks turned up 28 finds, and 17 of them were late. One was a missing audition layer: three different branches asked for it in different words.
 

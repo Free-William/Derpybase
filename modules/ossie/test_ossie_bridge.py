@@ -181,12 +181,12 @@ class Export(unittest.TestCase):
         def n_open(at):
             doc, _ = ob.export(conn, at)
             return conn.execute(ob.ossie_query(doc, "open_holds", dataset="holds")).fetchone()[0]
-        k.decide(conn, "D-OB1", "term:bill_kind", "retry", "recheck TELE", "steward", "2025-11-02T00:00:00Z")
+        k.decide(conn, "D-OB1", "term:bill_kind", "retry", "recheck TELE", "steward", "2025-11-02T00:00:00Z", effect="release")
         k.retry_holds(conn, "ob-retry1", "2025-11-02T00:00:00Z", "D-OB1")   # TELE is held again: the hold is carried
         self.assertEqual(n_open("2025-11-02T00:00:00Z"), 1)
         sl.admit_rows(conn, "ob-dom", [("term:bill_kind", "allowed", "OFFICE|ED|ED-PROF|OUTPT|OBS|INPT|INPT-PROF|SNF|SNF-PROF|TELE")],
                       "2025-11-03T00:00:00Z")
-        k.decide(conn, "D-OB2", "term:bill_kind", "add TELE", "telehealth bills are real", "steward", "2025-11-03T00:00:00Z")
+        k.decide(conn, "D-OB2", "term:bill_kind", "add TELE", "telehealth bills are real", "steward", "2025-11-03T00:00:00Z", effect="release")
         k.retry_holds(conn, "ob-retry2", "2025-11-03T00:00:00Z", "D-OB2")
         self.assertEqual(n_open("2025-11-03T00:00:00Z"), 0)
         self.assertEqual(n_open("2025-11-02T12:00:00Z"), 1)   # as of between carry and release, still one

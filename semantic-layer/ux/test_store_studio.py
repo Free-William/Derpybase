@@ -109,7 +109,7 @@ class StoreStudio(unittest.TestCase):
         k.stage(conn, "b1", [{"source_row": "r1.%s" % a, "entity": "thing:A", "attr": a, "value": v, "source": "t", "origin": "observed"}
                              for a, v in (("thing_name", "Anvil"), ("thing_colour", "green"))])
         k.admit(conn, "b1", "2026-01-02T00:00:00Z")
-        k.decide(conn, "D1", "term:thing_colour", "retry", "recheck", "steward", "2026-01-03T00:00:00Z")
+        k.decide(conn, "D1", "term:thing_colour", "retry", "recheck", "steward", "2026-01-03T00:00:00Z", effect="release")
         k.retry_holds(conn, "b1-retry", "2026-01-03T00:00:00Z", "D1")   # green is held again: the hold is carried
 
         def held():
@@ -119,7 +119,7 @@ class StoreStudio(unittest.TestCase):
             return [len(t["holds"]) for t in self.page_data(html)["tables"] if t["name"] == "thing"]
         self.assertEqual(held(), [1])
         terms("dict2", "2026-01-04T00:00:00Z", [("term:thing_colour", "allowed", "red|blue|green")])
-        k.decide(conn, "D2", "term:thing_colour", "add green", "green is real", "steward", "2026-01-04T00:00:00Z")
+        k.decide(conn, "D2", "term:thing_colour", "add green", "green is real", "steward", "2026-01-04T00:00:00Z", effect="release")
         k.retry_holds(conn, "b1-retry2", "2026-01-04T00:00:00Z", "D2")
         conn.close()
         self.assertEqual(held(), [0])

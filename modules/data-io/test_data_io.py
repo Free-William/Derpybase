@@ -2146,14 +2146,14 @@ def carried_hold_store(conn):
     k.stage(conn, "b1", [{"source_row": "r1", "entity": "thing:A", "attr": "colour", "value": "green", "source": "t",
                           "origin": "observed"}])
     k.admit(conn, "b1", "2026-01-02T00:00:00Z")
-    k.decide(conn, "D1", "term:colour", "retry", "recheck", "steward", "2026-01-03T00:00:00Z")
+    k.decide(conn, "D1", "term:colour", "retry", "recheck", "steward", "2026-01-03T00:00:00Z", effect="release")
     k.retry_holds(conn, "b1-retry", "2026-01-03T00:00:00Z", "D1")   # green is held again: the hold is carried
 
     def release():
         k.stage(conn, "dict2", [{"source_row": "allowed2", "entity": "term:colour", "attr": "allowed", "value": "red|blue|green",
                                  "source": "t", "origin": "supplied"}])
         k.admit(conn, "dict2", "2026-01-04T00:00:00Z")
-        k.decide(conn, "D2", "term:colour", "add green", "green is real", "steward", "2026-01-04T00:00:00Z")
+        k.decide(conn, "D2", "term:colour", "add green", "green is real", "steward", "2026-01-04T00:00:00Z", effect="release")
         k.retry_holds(conn, "b1-retry2", "2026-01-04T00:00:00Z", "D2")
     return release
 

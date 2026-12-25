@@ -11,7 +11,7 @@ core_contract,merge-5
 licence,Apache-2.0
 panel,
 command,python modules/process-log/process.py build
-tests,python -m unittest modules/process-log/test_process.py modules/process-log/test_gates.py
+tests,python -m unittest modules/process-log/test_process.py modules/process-log/test_gates.py modules/process-log/test_recheck.py
 status_design,proposed
 status_source,first pass
-status_run,"26 tests and 20/20 deliberate breaks caught in a cloud container; behaviour probes written, not yet run against any agent; gates (P58): 21 tests, blind A/B round 3 (6 tasks, Opus judge) in findings/2026-12-19-gates.md"
+status_run,"26 tests and 20/20 deliberate breaks caught in a cloud container; behaviour probes written, not yet run against any agent; gates (P58): 21 tests, blind A/B round 3 (6 tasks, Opus judge) in findings/2026-12-19-gates.md; recheck (Q4): 10 tests, 8/8 deliberate breaks caught, run in a cloud container on 2026-12-25"

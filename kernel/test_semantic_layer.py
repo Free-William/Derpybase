@@ -3733,6 +3733,200 @@ def t36_c78_ratios():
           and r_sc2_feb["status"] == "refused: conflicting single-owner reverse link")
 
 
+def t79_nb62_unapproved_cardinality():
+    """NB62 (lens R2): edge attributes the planner reads (join_from, cardinality) come from approved rows; a pending
+    AI row on an approved edge shows as a proposal and never steers the fan-out check."""
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    T = lambda a, m: [("term:" + a, "meaning", m), ("term:" + a, "type", "integer"), ("term:" + a, "unit", "years"),
+                      ("term:" + a, "owner", "t"), ("term:" + a, "grain", "member"), ("term:" + a, "period_anchor", "member_age")]
+    sl.admit_rows(conn, "d", T("member_age", "member age") + T("sum_age", "sum of member ages"), at)
+    E, F = "edge:join-member-hwclm", "field:sum_age"
+    sl.admit_rows(conn, "m", [(E, "from", "kind:member"), (E, "kind", sl.P + "joins"), (E, "to", "kind:hwclm"), (E, "rule", "1:N"),
+        (E, "join_from", "member_key"), (E, "cardinality", "one_to_many"),
+        (F, "label", "Sum age"), (F, "role", "measure"), (F, "entity_kind", "member"), (F, "source_attr", "member_age"),
+        (F, "transform", "none"), (F, "aggregation", "sum"), (F, "additivity", "additive"), (F, "sensitivity", "internal")], at)
+    syn = [("member:LOC1", "member_age", "70"), ("member:LOC2", "member_age", "30")]
+    for i in range(4):
+        e = "hwclm:LOCA%d#1" % i
+        syn += [(e, "hw_claim_id", "LOCA%d" % i), (e, "member_key", "member:LOC1"), (e, "claim_form", "PROF"),
+                (e, "service_from", "2045-01-0%d" % (i + 1))]
+    sl.admit_rows(conn, "data", syn, "2099-01-02T00:00:00Z", origin="observed")
+    req = {"measures": ["sum_age"], "dimensions": ["claim_form"], "filters": {"service_year": "2045"}}
+    check("NB62: approved one_to_many refuses fan-out", sl.plan(conn, req, record=False)["status"] == "refused: fan-out")
+    sl.admit_rows(conn, "ai-card", [(E, "cardinality", "one_to_one")], "2099-01-03T00:00:00Z", origin="inferred", source="ai")
+    check("NB62: the AI row is pending beside the approved one",
+          sorted(conn.execute("SELECT value, approval FROM current WHERE entity=? AND attr=?", (E, sl.P + "cardinality")).fetchall())
+          == [("one_to_many", "approved"), ("one_to_one", "proposed")])
+    check("NB62: sem_edges reads the approved cardinality",
+          conn.execute("SELECT cardinality FROM sem_edges WHERE edge=?", (E,)).fetchone()[0] == "one_to_many")
+    check("NB62: a pending one_to_one never lifts the fan-out refusal",
+          sl.plan(conn, req, record=False)["status"] == "refused: fan-out")
+    # and the reverse: a pending row never refuses an approved many_to_one (MAX picked the alphabetical larger value)
+    E2 = "edge:join-hwclm-member"
+    sl.admit_rows(conn, "m2", [(E2, "from", "kind:hwclm"), (E2, "kind", sl.P + "joins"), (E2, "to", "kind:member"), (E2, "rule", "N:1"),
+                               (E2, "join_from", "member_key"), (E2, "cardinality", "many_to_one")], "2099-01-04T00:00:00Z")
+    sl.admit_rows(conn, "ai-card2", [(E2, "cardinality", "one_to_many"), (E2, "join_from", "zzz_key")], "2099-01-05T00:00:00Z",
+                  origin="inferred", source="ai")
+    hop = sl.join_paths(conn, "hwclm", "member")
+    check("NB62: join_paths reads approved join_from and cardinality",
+          [[(h["join_from"], h["cardinality"]) for h in p] for p in hop] == [[("member_key", "many_to_one")]])
+    # a pending attribute with no approved row on an approved edge reads as missing (refused), never as the pending value
+    E3 = "edge:join-member-plan"
+    sl.admit_rows(conn, "m3", [(E3, "from", "kind:member"), (E3, "kind", sl.P + "joins"), (E3, "to", "kind:plan"), (E3, "rule", "N:1"),
+                               (E3, "join_from", "plan_key")], "2099-01-06T00:00:00Z")
+    sl.admit_rows(conn, "ai-card3", [(E3, "cardinality", "many_to_one")], "2099-01-07T00:00:00Z", origin="inferred", source="ai")
+    check("NB62: a pending-only cardinality on an approved edge isn't read",
+          conn.execute("SELECT cardinality FROM sem_edges WHERE edge=?", (E3,)).fetchone()[0] is None)
+
+
+def t79_nb63_gates_read_approved_rows():
+    """NB63 (lens R2): object_page's audience gate reads approved rows only (one helper); pending rows may show on a
+    page the gate already opened, labelled proposed, but never open one."""
+    conn, _ = fresh()
+    AI = dict(origin="inferred", source="ai")
+    M = "mart:demo"
+    sl.admit_rows(conn, "mart", [(M, "mart_subject", "members"), (M, "mart_fields", "birth_year|plan_code"),
+                                 (M, "mart_surfaces", "surface:tall")], "2099-01-02T00:00:00Z")
+    check("NB63: restricted mart page closed to internal", "not readable" in sl.object_page(conn, M, "internal"))
+    sl.admit_rows(conn, "ai-mart", [(M, "mart_fields", "plan_code")], "2099-01-03T00:00:00Z", **AI)
+    check("NB63: a pending mart_fields row doesn't open the mart page", "not readable" in sl.object_page(conn, M, "internal"))
+    check("NB63: the restricted audience still sees the pending row, labelled proposed",
+          any("plan_code" in l and "proposed" in l for l in sl.object_page(conn, M, "restricted").splitlines()))
+    N = "note:birth_year-8"
+    check("NB63: restricted note closed to internal", "not readable" in sl.object_page(conn, N, "internal"))
+    sl.admit_rows(conn, "ai-note", [(N, "subject", "field:plan_code")], "2099-01-04T00:00:00Z", **AI)
+    check("NB63: a pending subject doesn't open the note", "not readable" in sl.object_page(conn, N, "internal"))
+    # a note about the restricted mart: the gate re-reads the mart's approved rows, not its pending ones
+    N2 = "note:about-mart"
+    sl.admit_rows(conn, "note2", [(N2, "subject", M), (N2, "note_kind", "caveat"), (N2, "note_text", "mart caveat")], "2099-01-05T00:00:00Z")
+    check("NB63: a note on a restricted mart stays closed despite the mart's pending row",
+          "not readable" in sl.object_page(conn, N2, "internal"))
+    # dimval: a pending dim_field never re-points a restricted value page
+    D = "dimval:nb63-by"
+    sl.admit_rows(conn, "dv", [(D, "dim_field", "birth_year"), (D, "dim_value", "1950"), (D, "value_meaning", "born 1950")],
+                  "2099-01-06T00:00:00Z")
+    check("NB63: restricted dimval closed to internal", "not readable" in sl.object_page(conn, D, "internal"))
+    sl.admit_rows(conn, "ai-dv", [(D, "dim_field", "plan_code")], "2099-01-07T00:00:00Z", **AI)
+    check("NB63: a pending dim_field doesn't open the dimval page", "not readable" in sl.object_page(conn, D, "internal"))
+    # the reverse: a pending row never closes an approved, readable page
+    M2 = "mart:open"
+    sl.admit_rows(conn, "mart2", [(M2, "mart_subject", "plans"), (M2, "mart_fields", "plan_code"), (M2, "mart_surfaces", "surface:tall")],
+                  "2099-01-08T00:00:00Z")
+    sl.admit_rows(conn, "ai-mart2", [(M2, "mart_fields", "plan_code|birth_year")], "2099-01-09T00:00:00Z", **AI)
+    pg = sl.object_page(conn, M2, "internal")
+    check("NB63: an internal mart stays open and shows the pending row as proposed",
+          "not readable" not in pg and any("birth_year" in l and "proposed" in l for l in pg.splitlines()))
+
+
+def t79_nb64_kind_matching_is_exact():
+    """NB64 (lens R2): an entity kind matches exactly (case-sensitive, '_' is no wildcard), so kind hw_x never reads
+    hwax: or HW_X: rows or holds."""
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    sl.admit_rows(conn, "dict", [("term:amt", "meaning", "amount"), ("term:amt", "type", "decimal"), ("term:amt", "unit", "USD"),
+        ("term:amt", "owner", "t"), ("term:amt", "grain", "row"), ("term:amt", "period_anchor", "amt")] +
+        [("term:" + f, a, v) for f in ("hw_x_amt", "hwax_amt", "HW_X_amt") for a, v in (("meaning", "amount on " + f), ("type", "decimal"),
+         ("unit", "USD"), ("owner", "t"), ("grain", "row"), ("period_anchor", "amt"))], at)
+
+    def fld(name, kind, sens):
+        e = "field:" + name
+        return [(e, "label", name), (e, "role", "measure"), (e, "entity_kind", kind), (e, "source_attr", "amt"), (e, "transform", "none"),
+                (e, "aggregation", "sum"), (e, "additivity", "additive"), (e, "sensitivity", sens)]
+    sl.admit_rows(conn, "model", fld("hw_x_amt", "hw_x", "internal") + fld("hwax_amt", "hwax", "restricted")
+                  + fld("HW_X_amt", "HW_X", "restricted"), at)
+    sl.admit_rows(conn, "data", [("hw_x:1", "amt", "1"), ("hwax:1", "amt", "1000"), ("HW_X:1", "amt", "50000"),
+                                 ("hwax:1", "claim_form", "ZZZ"), ("hwax:2", "claim_form", "PROF")], "2099-01-02T00:00:00Z",
+                  origin="observed")
+    r = sl.plan(conn, {"measures": ["hw_x_amt"], "audience": "internal"}, record=False)
+    check("NB64: kind hw_x sums only hw_x rows", r.get("rows") == [{"hw_x_amt": 1.0}])
+    check("NB64: hold_counts for hw_x doesn't count hwax's hold", sl.hold_counts(conn, "9999-12-31T23:59:59Z", kinds=["hw_x"]) == [])
+    ks = sl.keyset(conn, "amt > 0", "hw_x", audience="internal")
+    check("NB64: keyset on hw_x holds hw_x keys only", ks.get("status") == "ok" and ks.get("count") == 1 and ks.get("sample") == ["hw_x:1"])
+    check("NB64: kind attributes are exact", sl._kind_attrs(conn, "hw_x") == ["amt"])
+    # data_revision: a Note:/SURFACE: row is data (case-exact), so it moves the revision like any other row
+    before = sl.data_revision(conn)
+    sl.admit_rows(conn, "upper", [("Surface:x", "amt", "2")], "2099-01-03T00:00:00Z", origin="observed")
+    check("NB64: NON_DATA prefixes match case-exactly", sl.data_revision(conn) > before)
+    # and the rule can't come back: no LIKE for kind matching anywhere in semantic_layer.py
+    import inspect
+    import re as _re
+    src = inspect.getsource(sl)
+    bad = [ln.strip() for ln in src.splitlines() if _re.search(r"\bLIKE\b", ln) and "NOT LIKE '(%%'" not in ln]
+    bad += [ln.strip() for ln in src.splitlines() if '":%"' in ln or ":%%'" in ln]
+    check("NB64: semantic_layer.py matches kinds with kind_glob, never LIKE (%s)" % (bad[:2],), not bad)
+
+
+def t79_nb69_proposal_acceptance_is_bound():
+    """NB69 (lens R2): accepting a proposal accepts what was proposed and reviewed (a later write onto its payload
+    refuses), applies and approves as one unit (a refused or held change leaves it pending, with no decision), and the
+    applied row names the decision in approved_by."""
+    conn, _ = fresh()
+    pid = sl.propose(conn, "field:paid_amount", "label", "Paid (net)", "ui:alice", "2099-01-01T00:00:00Z")
+    sl.admit_rows(conn, "ai-overwrite", [(pid, "subject", "field:birth_year"), (pid, "proposed_attr", "sensitivity"),
+                                         (pid, "proposed_value", "public")], "2099-01-02T00:00:00Z", origin="inferred", source="ai")
+    try:
+        sl.accept_proposal(conn, pid, "alice", "2099-01-03T00:00:00Z")
+        refused = False
+    except k.Refusal:
+        refused = True
+    check("NB69a: accepting a proposal whose payload was rewritten after it was proposed is refused", refused)
+    check("NB69a: birth_year stays restricted", sl.field(conn, "birth_year")["sensitivity"] == "restricted")
+    check("NB69a: the rewritten proposal stays pending with no decision",
+          sl._rows(conn, "SELECT approval FROM sem_proposals WHERE entity=?", (pid,))[0]["approval"] == "proposed"
+          and not conn.execute("SELECT 1 FROM decisions WHERE subject=?", (pid,)).fetchone())
+    # a dated payload row (different valid_from) doesn't supersede, yet it would win authoritative: refused too
+    pid2 = sl.propose(conn, "field:paid_amount", "label", "Paid (net)", "ui:alice", "2099-01-04T00:00:00Z")
+    sl.admit_rows(conn, "ai-dated", [(pid2, "proposed_value", "x", "2000-01-01")], "2099-01-05T00:00:00Z", origin="inferred", source="ai")
+    try:
+        sl.accept_proposal(conn, pid2, "alice", "2099-01-06T00:00:00Z")
+        refused = False
+    except k.Refusal:
+        refused = True
+    check("NB69a: a payload row added from another batch refuses acceptance", refused)
+    # content hash: the desk shows it; accept with a stale hash refuses, with the shown hash applies
+    pid4 = sl.propose(conn, "field:paid_amount", "label", "Paid (gross)", "ui:alice", "2099-01-07T00:00:00Z")
+    desk = [p for p in sl.export_model(conn, "9999-12-31T23:59:59Z")["proposals"] if p["entity"] == pid4][0]
+    try:
+        sl.accept_proposal(conn, pid4, "alice", "2099-01-08T00:00:00Z", expected="0" * 16)
+        refused = False
+    except k.Refusal:
+        refused = True
+    check("NB69a: a stale expected content hash refuses", refused and desk.get("content_hash"))
+    d = sl.accept_proposal(conn, pid4, "alice", "2099-01-09T00:00:00Z", expected=desk["content_hash"])
+    row = conn.execute("SELECT value, approved_by, source FROM current WHERE entity='field:paid_amount' AND attr=?", (sl.P + "label",)).fetchall()
+    check("NB69a: the reviewed proposal applies", sl.field(conn, "paid_amount")["label"] == "Paid (gross)")
+    check("NB69c: the applied row's approved_by names the decision", row == [("Paid (gross)", d, d)])
+    check("NB69c: the decision approved the proposal",
+          conn.execute("SELECT choice, decided_by FROM decisions WHERE decision_id=?", (d,)).fetchone() == ("approve", "alice"))
+    # (b) refused change: proposal stays pending, no decision
+    pid3 = "proposal:manual"
+    sl.admit_rows(conn, "p3", [(pid3, "subject", "field:paid_amount"), (pid3, "proposed_attr", "no_such_attr"), (pid3, "proposed_value", "x"),
+                               (pid3, "proposed_by", "ui:bob")], "2099-01-10T00:00:00Z", policy={"name": "proposals-v1", "auto_approve": ()})
+    try:
+        sl.accept_proposal(conn, pid3, "carol", "2099-01-11T00:00:00Z")
+        refused = False
+    except k.Refusal:
+        refused = True
+    check("NB69b: a refused change refuses the acceptance", refused)
+    check("NB69b: ... and leaves the proposal pending with no decision",
+          sl._rows(conn, "SELECT approval FROM sem_proposals WHERE entity=?", (pid3,))[0]["approval"] == "proposed"
+          and not conn.execute("SELECT 1 FROM decisions WHERE subject=?", (pid3,)).fetchone() and not conn.in_transaction)
+    # (b) held change (a code outside its domain): proposal stays pending, no decision, no hold left behind
+    pid5 = sl.propose(conn, "field:paid_amount", "aggregation", "median", "ui:bob", "2099-01-12T00:00:00Z")
+    holds0 = conn.execute("SELECT COUNT(*) FROM holds").fetchone()[0]
+    try:
+        sl.accept_proposal(conn, pid5, "carol", "2099-01-13T00:00:00Z")
+        refused = False
+    except k.Refusal:
+        refused = True
+    check("NB69b: a held change refuses the acceptance, leaving it pending with no decision and no hold",
+          refused and sl.field(conn, "paid_amount")["aggregation"] == "sum"
+          and sl._rows(conn, "SELECT approval FROM sem_proposals WHERE entity=?", (pid5,))[0]["approval"] == "proposed"
+          and not conn.execute("SELECT 1 FROM decisions WHERE subject=?", (pid5,)).fetchone()
+          and conn.execute("SELECT COUNT(*) FROM holds").fetchone()[0] == holds0)
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

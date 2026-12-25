@@ -126,3 +126,4 @@ P,esc-helper::data/examples/gearwell/pipeline/dashboard/page.html,1,Gearwell mea
 P,esc-helper::data/examples/gearwell/pipeline/reality/page.html,1,Gearwell reality viewer: self-contained page (also hosted alone); escapes all five characters; no shared ui_core.js on master yet
 P,audio-engine::data/examples/gearwell/pipeline/reality/page.html,1,"Gearwell reality viewer: self-contained page hosted alone, so feel.js can't load; sound off by default and remembered, like feel.js"
 P,accent-token::data/examples/gearwell/pipeline/reality/page.html,2,Gearwell reality viewer: its two looks (Ledger and Night shift) set their own accents; no generated tokens.css on master yet
+P,esc-helper::semantic-layer/ux/relationships/page.html,1,Round F relationships page: escapes all five characters; no shared ui_core.js on master yet

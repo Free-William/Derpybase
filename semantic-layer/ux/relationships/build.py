@@ -11,6 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "kernel"))
 import semantic_layer as sl  # noqa: E402
 import test_relationships as t  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "pagekit"))
+import pagekit  # noqa: E402
 
 
 def keys(conn, ks):
@@ -59,9 +61,7 @@ def main():
             "flips": [{"shape": "Tall key set", "count": len(final)},
                       {"shape": "Network (matched nodes)", "count": sum(1 for n in flip["nodes"] if n["matched"])},
                       {"shape": "Receipt, last hop", "count": funnel[-1]["count"]}]}
-    page = open(os.path.join(HERE, "page.html"), encoding="utf-8").read()
-    out = page.replace("__DATA__", json.dumps(data).replace("</", "<\\/"))
-    open(os.path.join(HERE, "relationships.html"), "w", encoding="utf-8").write(out)
+    pagekit.write_data(os.path.join(HERE, "page.html"), os.path.join(HERE, "relationships.html"), data)
     json.dump(data, open(os.path.join(HERE, "data.json"), "w"), indent=1)
     print("funnel", [f["count"] for f in funnel], "edges", len(data["edges"]), "final", final)
 

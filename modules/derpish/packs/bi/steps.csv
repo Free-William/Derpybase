@@ -49,6 +49,7 @@ sample size,business/reporting,1,answer,whole number field,"row|""n"""
 sample total,business/reporting,1,size,sample size,row
 sample total,business/reporting,2,mean,whole number field,"row|""mean"""
 sample total,business/reporting,3,answer,times,size|mean
+sample mean,business/reporting,1,answer,whole number field,"row|""mean"""
 pooled mean,business/reporting,1,sizes,each,pile|sample size
 pooled mean,business/reporting,2,least,smallest of,sizes
 pooled mean,business/reporting,3,good,at least,least|0
@@ -57,7 +58,12 @@ pooled mean,business/reporting,5,totals,each,pile|sample total
 pooled mean,business/reporting,6,amount,add up,totals
 pooled mean,business/reporting,7,size,add up,sizes
 pooled mean,business/reporting,8,rate,out of,amount|size
-pooled mean,business/reporting,9,answer,held when,"bad|rate|""negative sample size"""
+pooled mean,business/reporting,9,means,each,pile|sample mean
+pooled mean,business/reporting,10,least mean,smallest of,means
+pooled mean,business/reporting,11,mean valid,is,least mean|least mean
+pooled mean,business/reporting,12,checked,held when,"bad|good|""negative sample size"""
+pooled mean,business/reporting,13,ready,both,checked|mean valid
+pooled mean,business/reporting,14,answer,either,ready|rate|checked
 site pooled means,business/reporting,1,sites,group,rows|site name
 site pooled means,business/reporting,2,answer,each pile,sites|pooled mean
 paired sample size,business/reporting,1,total,sample total,row

@@ -1,16 +1,21 @@
 evidence,buster,what,value
-E01,B46,telehealth lines under the new code GWEM214,9127
-E02,B46,follow-up visits the 2023 code list misses (GW-FUP30),49
-E03,B47,immunization registry records landed,9186
-E04,B47,registry records matched by Medicaid id,8671
-E05,B47,registry records matched by MBI only,211
-E06,B47,registry records matched by name and birth date only,303
+E01,B46,telehealth lines under the new code GWEM214,9114
+E02,B46,follow-up visits the 2023 code list misses (GW-FUP30),51
+E03,B47,immunization registry records landed,9069
+E04,B47,registry records matched by Medicaid id,8565
+E05,B47,registry records matched by MBI only,190
+E06,B47,registry records matched by name and birth date only,314
 E07,B47,registry records that match nobody,0
-E08,B47,registry records for a shot the plan already had a claim for,7595
-E09,B47,registry records sent twice (same member and day),176
-E10,B47,registry records reported more than 200 days after the shot,345
+E08,B47,registry records for a shot the plan already had a claim for,7624
+E09,B47,registry records sent twice (same member and a known administration day),170
+E10,B47,registry records reported more than 200 days after the shot,341
 E11,B49,chart review members sampled (all years),1728
 E12,B49,sampled members who fail the measure's enrollment rule or exclusions,56
-E13,B49,measure-years where the oversample ran out before 411,0
-E14,B48,screenings the chart review found that no claim shows,124
-E15,B47,registry records held for ambiguous name and birth date,1
+E13,B49,measure-years with chart results where fewer than 411 sampled members passed the enrollment rule (so far: a sample can arrive in parts),0
+E14,B48,screenings the chart review found that no claim shows,123
+E15,B47,registry records held for ambiguous name and birth date,0
+E16,B49,chart results held because two files in the same drop disagree,0
+E17,B47,matched registry records with no usable administration date (not counted as repeats),0
+E18,B12,home discharges held because the death date we were told comes before the discharge,0
+E19,B49,chart screenings held because their evidence date is not a real day in the measure year,0
+E20,B11,Medicare ids held because the roster and crosswalk point them at more than one member,23

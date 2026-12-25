@@ -16,6 +16,6 @@ E14,B48,screenings the chart review found that no claim shows,"SELECT count(*) F
 E15,B47,registry records held for ambiguous name and birth date,SELECT count(*) FROM m_imm_match WHERE match_via = 'ambiguous'
 E16,B49,chart results held because two files in the same drop disagree,SELECT count(*) FROM m_chart WHERE measure = 'GW-DEP' AND finding = 'conflicting findings'
 E17,B47,matched registry records with no usable administration date (not counted as repeats),SELECT count(*) FROM m_imm_match WHERE member IS NOT NULL AND nd(day) IS NULL
-E18,B41,home discharges held because the death date we were told comes before the discharge,"SELECT count(*) FROM m_disch s JOIN m_member m ON m.member = s.member WHERE s.status IN ('01','06') AND m.death <> '' AND m.death IS NOT NULL AND m.death < s.discharge"
+E18,B12,home discharges held because the death date we were told comes before the discharge,"SELECT count(*) FROM m_disch s JOIN m_member m ON m.member = s.member WHERE s.status IN ('01','06') AND m.death <> '' AND m.death IS NOT NULL AND m.death < s.discharge"
 E19,B49,chart screenings held because their evidence date is not a real day in the measure year,SELECT count(*) FROM m_chart WHERE finding = 'screening not dated in the year'
 E20,B11,Medicare ids held because the roster and crosswalk point them at more than one member,SELECT count(*) FROM c_mbi_held

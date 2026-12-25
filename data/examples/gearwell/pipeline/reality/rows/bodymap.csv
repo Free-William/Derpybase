@@ -93,3 +93,15 @@ dx,Z9081,spleen,removes,status: spleen absent,ICD-10-CM Z90.81
 dx,D73[1-9],spleen,needs,a disease of the spleen,"ICD-10-CM D73.1-D73.9 (D73.0, hyposplenism, is left out: it is what a missing spleen is coded as)"
 dx,Z90711,uterus,removes,status: uterus absent (cervical stump left),ICD-10-CM Z90.711
 dx,D25,uterus,needs,fibroid of the uterus,ICD-10-CM D25 (leiomyoma of uterus)
+px,0X690Z,l_arm,needs,amputation of the left upper arm,a part can only be taken once
+px,0X680Z,r_arm,needs,amputation of the right upper arm,a part can only be taken once
+px,0X6K0Z0,l_hand,needs,complete amputation of the left hand,a part can only be taken once
+px,0X6J0Z0,r_hand,needs,complete amputation of the right hand,a part can only be taken once
+px,0Y6D0Z,l_leg,needs,amputation of the left upper leg,a part can only be taken once
+px,0Y6C0Z,r_leg,needs,amputation of the right upper leg,a part can only be taken once
+px,0TT2,kidneys,needs,removal of both kidneys,a part can only be taken once
+px,0UT2,ovaries,needs,removal of both ovaries,a part can only be taken once
+dx,O80,uterus,needs,a full-term delivery,ICD-10-CM O80
+px,10E0XZZ,uterus,needs,a delivery,ICD-10-PCS 10E0XZZ
+px,10D00Z,uterus,needs,a caesarean delivery,ICD-10-PCS 10D00Z
+dx,Z3A,uterus,needs,weeks of pregnancy,ICD-10-CM Z3A (weeks of gestation)

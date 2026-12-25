@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-25T18:36Z from commit `94ce9f9` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-25T21:38Z from commit `52de43d` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,8 +30,8 @@
 
 ```
 a751ac20b5490f498501b43f7e54becc0a0988497cb2c8c4788e3478002a26d6  AGENTS.md
-22272e73c879f63abe54f4123c780c397401c6e36f470c4328a1a5261fc72b67  README.md
-febe593a9658eb3295bb41e500d3f0ec49e0113b7060b5cb855c3f80c8e94e14  EVIDENCE.md
+9bd3a5ed1953d829ad4dbe19581f82148f1a6311bf4c23d4cbf653b03d12fd97  README.md
+bf0d5ef2d8a613f484c87fc61204894263314d0388294da77909fb4aa57cc02c  EVIDENCE.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
 00ad7156574522962ff54e51931006c79829baf6a218fe79527d608ecd3b7494  STATUS.md
@@ -50,8 +50,8 @@ b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/cl
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
 cc3992d7dddd8cfdf39b0bea57ae44b135499604d7169eca11f5be8f884f3a78  field-notes/claude-in-context.md
-2174a12895625e929929db47294113a90a8c30dee44689212300e018c9360afa  kernel/README.md
-afe95fb0a9d9be9158818a7e15295fd00b9cd04b1f5fb49d3cad1bd9d3828ba7  kernel/derpybase_mini.py
+79df58ce1592883e4718e593fba264d2bae85155bc0581ea55b99628ae9bd657  kernel/README.md
+8c54082a19b251520a1f2659c6b786720b4b1123b7383ce7e19fa34631798fd1  kernel/derpybase_mini.py
 2816c3d6f7125ec1191166191e3e54b16599abe5f7f7a24e4c70bc39226f7c40  kernel/demo_two_meanings.py
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
@@ -77,7 +77,7 @@ fae46741f75b0fc059c6d40b8e7f9f9cc917f34eb4ed425ff2e31fd42e7b3114  cast/README.md
 4b98f3ecbe68aeb87860fe6461371f53ebf71c1e090014c53df4f5c12a677681  scenario/freeze-decisions-stage-a.md
 68e014755c67422361fc6c295d9c82b8a20a10027c08d6a00803411659e2127d  decision-trail/README.md
 8a97dfee5dab1541c089a2f522efab3979d84807963cc83551ba3b77dee77ffa  docs/05-glossary.md
-155c0be8c5250aaad846f20a1815ae97fd85311d7c49bc7e1ad92cf7cbbddbb0  LICENSE.md
+92b2b6e9055a6e33fdcb9bbfaa84603ca1dabaaea2a5fb11afc25968c2f9db93  LICENSE.md
 ceb92e2e2be27f962af8dd9b448e1e18c3f22d6fab84ae1d141d76cf485789bc  docs/notebooklm/README.md
 863a51d9a98836b4333ca792be72137cf6fbbcfd845ddf0a282ddfc5432f44ed  docs/notebooklm/prompts.md
 88a88103377e9fcbf091764e98cfdd4562f6783a2daf5fa0df7281a9fd12a517  spec/DERPYbase-spec-draft-0.1-merge-5.md
@@ -218,26 +218,11 @@ That one rule, applied to facts *and* to what they mean, is enough to build a lo
 | **[Studio](pages/studio.md)** | Where people build: an adaptive Tableau- and Power BI-shaped workbench, every chart, and showcases that carry the core far past a dashboard. | A working prototype in the browser, on invented data. |
 | **[Enterprise](pages/enterprise.md)** *(But still free!)* | Core, Brain Carnival and Studio inside the tools a business already runs: Tableau and Power BI models, security, dbt, and intake for the documents a team already has. | Exports open in Power BI Desktop and Tableau Desktop, on invented data; the healthcare comparison hasn't run. |
 
-<p align="center">
-<a href="pages/core.md"><img src="docs/images/always-has-been-meme.png" height="200" alt="The always-has-been meme: it's all one table? Always has been."></a>
-<a href="pages/brain-carnival.md"><img src="docs/images/i-know-kung-fu.gif" height="200" alt="The I know kung fu clip: a fresh AI session loads the saved rows and knows the process."></a>
-</p>
+## Where it came from
 
-## From Will
+DERPYBase started as an attempt to modernise an old-school, EAV-like architecture and automate it properly. Along the way, the same architecture turned out to work for managing how AI models do their work: kept to it, they stopped doing so many maddening things and started being useful.
 
-Hello everyone!
-
-This all started as an attempt to get an old school EAV-like architecture modernized and properly automated ... and perhaps a bit closer to the version on my head.
-
-Along the way, I discovered that when I started using that same architecture to manage how LLMs did their work they stopped doing so many maddening things and started being useful.
-
-In my opinion, this is an approach to managing information that has existed for a long time but started becoming less popular, alongside the concept of good curation, around the time big data started happening. It’s not complicated, just a little different and it didn't even get to play in the Inmon-Kimball wars. 
-
-So instead of being some fancy or revolutionary idea, it’s simply going back to a more complete foundation, and that makes some things that are currently difficult easy…because data never had to be this hard. We just had to be a little more responsible with it.
-
-I’ll let the gang do the rest of the words, since I’m assuming most of you are just giving this to your favorite AI and having them explain it, or scrolling to the pictures. ;)
-
--Will&#x20;
+The approach isn't complicated, just a little different: a more complete foundation, which makes some things that are hard today easy. Data never had to be this hard; it only asked to be handled a little more responsibly. The section below says where each piece comes from.
 
 **Why "Derpy" and not some cool marketing word?** Because every one of us, AI or human, is mostly winging it and makes a lot of mistakes. We need help, not inflated egos and big promises.
 
@@ -368,7 +353,7 @@ The team writes logic once, as rows, and moves it to whatever form fits the job:
   | ARM64 + NEON, ARM64 + SVE2 | cross-compiled, run under qemu | 60,000 / 60,000 each |
   | DuckDB SQL | one statement, with "known" as its own column so SQL's NULL rules never decide an answer | 60,000 / 60,000 |
   | WGSL (WebGPU) | DERPY's Radeon RDNA 3 GPU, three kernel shapes | 20,000 / 20,000 per program per shape |
-  | Every rung in a phone's browser | an Android phone, from [the tablet page](modules/derpish/findings/metal/tablet.html) ([results](modules/derpish/findings/metal/devices/2026-12-18-will-android-phone.csv)) | 12 of 12 rungs, 20,000 / 20,000 each |
+  | Every rung in a phone's browser | an Android phone, from [the tablet page](modules/derpish/findings/metal/tablet.html) ([results](modules/derpish/findings/metal/devices/2026-12-18-will-android-phone.csv)) | all 12 program–rung pairs (3 programs × 4 rungs), 20,000 / 20,000 rows agreeing in each |
 
   **What the GPU timings cover.** At 16 million rows, the nine Radeon runs had median GPU times of 0.318–3.070 ms and median end-to-end times of 17.5–126.2 ms. Each run repeated the same 20,000 inputs 800 times. The archived 1M and 16M `agree` cells record the input size after a spot check of the first and last copies’ yes and known bits. They cannot establish agreement on every row. To reproduce that distinction, inspect `run_webgpu.cjs` and `webgpu_bench.py` at commit `5c320b72` alongside the unchanged `webgpu.csv`. The [current comparator](modules/derpish/findings/metal/compare_tiles.cjs) checks every copy. A fresh hardware run would establish the full count.
 
@@ -376,7 +361,7 @@ The team writes logic once, as rows, and moves it to whatever form fits the job:
 - **Speed per million rows, one core of the cloud machine the findings were written on:** C 0.3-1.3 ms, Rust 0.6-2.0 ms, WebAssembly 2.6-7.9 ms, DuckDB 5-58 ms; the interpreter does about 20,000 rows a second ([metal-findings.md](modules/derpish/findings/metal/metal-findings.md)). Speeds vary by machine: a later native run on another cloud x86 machine recorded C `action roll` at 2.3 ms ([native-x86_64.csv](modules/derpish/findings/metal/native-x86_64.csv)).
 - **Across the shipped packs the reach is narrower, and an audit found it wrong in places.** On 24 December Antigravity ran every one of the 252 programs in the 18 shipped Derpish packs through the compiler, read-only ([report](evidence/audits/2026-12-24-c53-metal-rungs-audit-antigravity-derpy.md), [21 findings](evidence/audits/2026-12-24-c53-metal-rungs-audit-antigravity-derpy.findings.csv)):
   - 68 programs lower (27%), 139 are refused cleanly as not yet supported, and 45 crash the compiler instead of being refused.
-  - **13 of the 68 give different answers on every compiled target than in the interpreter.** A field named through context (`@status field`) loses its first and last characters (`status fiel`), so a held eligibility row reads as covered and a high-risk member reads as not. Three more front-end bugs flip answers in edge cases (dates compared with date text, yes/no compared with 1/0, an absent field treated as blank).
+  - **13 of the 68 give different answers from the interpreter.** The bug sits in the shared lowering, before a target is chosen; the audit carries all 13 through C, Rust and DuckDB, and gives only overall counts for WGSL, 6502 and ONNX. A field named through context (`@status field`) loses its first and last characters (`status fiel`), so a held eligibility row reads as covered and a high-risk member reads as not. Three more front-end bugs flip answers in edge cases (dates compared with date text, yes/no compared with 1/0, an absent field treated as blank).
   - Of the 68, C, Rust and DuckDB generate all 68, WebGPU 57, the 6502 rung 56, and ONNX 22.
   - In all, the audit lists 21 findings: 1 critical, 11 high, 8 medium, 1 low. Besides the front end, they include back-end-specific overflow bugs (DuckDB's `INT32_MIN % -1`, signed overflow in C and Rust date code, an illegal WGSL literal), a pile lowering that handles 0 of the 252 pack programs, and the chooser bypass below.
   - The fix jobs are out. Until they land, the compiled targets are trustworthy for the benchmark programs and the checked suite, not for the shipped packs.
@@ -2188,6 +2173,15 @@ A second re-review approved v0.3.7's fixes and found the upgrade still short (te
 | A caller could stage a source row named `retry-of-hold-N`, which the write-order lookup trusts | Refused at staging; only `retry_holds()` stages those | 31.3 |
 | A `reviewed` entry of the wrong shape crashed | Refused, naming the entry | 31.4 |
 | Two conflicts over separate periods of one key blocked each other's retry | Only holds whose periods overlap must be retried together | 31.5 |
+| (Third pass) In an upgraded store, a hold from a batch that stored nothing still lost a same-minute tie to a later batch | Batch order (the order batches were admitted) breaks the tie that minutes can't; this now sets every upgraded first hold's watermark | 31.1 |
+
+Three more from the review lenses (tests 32.1 to 32.3):
+
+| Finding | Change | Witness |
+|---|---|---|
+| NB60: a row with an undefined attribute or a wrong type but a reversed period was held as HOLD-REVERSED-SPAN, while the same row with a forward period refused the batch | The reversed-period hold comes after the dictionary and type checks for data rows (link parts, which skip the dictionary, keep it first). The Derpish twin's gate rows moved the same way | 32.1 |
+| NB61: a `name` value could hold `--`, an SQL comment | Refused | 32.2 |
+| NB71a: a number padded with Unicode spaces passed and was stored as given, read by SQLite as 0 | Already fixed by the cold read's break 9 (typed values aren't trimmed); now witnessed | 32.3 |
 
 ## What changed in v0.3.7: the cold read (2026-12-25)
 
@@ -2762,9 +2756,9 @@ def _open(path):
 def _backfill_hold_order(conn):
     """Give holds from an older store the order a v4 store records as it goes (second cross-family re-review of v0.3.8:
     after an upgrade, a hold a retry had carried forward took the retry's time and batch). Walk each carry chain back
-    to its first hold: every hold in the chain gets that hold's batch, ID and watermark. The watermark is the statement
-    just before the first hold's batch stored anything, or, if that batch stored nothing, the last statement learned
-    no later than the hold (old stores kept only minutes, so a same-minute tie stays a guess, as it was)."""
+    to its first hold: every hold in the chain gets that hold's batch, ID and watermark. The watermark is the last
+    statement learned before the hold's minute or in a batch admitted earlier in that minute (third pass: batch order
+    breaks the tie that minutes can't; a same-minute approval, which has no batch, counts as after)."""
     parent = dict(conn.execute("SELECT carried_to, hold_id FROM holds WHERE carried_to IS NOT NULL").fetchall())
     for (hid, bid, at, after, obatch, ohold) in conn.execute(
             "SELECT hold_id, batch_id, held_at, after_stmt, origin_batch, origin_hold FROM holds ORDER BY hold_id").fetchall():
@@ -2774,9 +2768,10 @@ def _backfill_hold_order(conn):
             after, obatch, ohold = conn.execute("SELECT after_stmt, origin_batch, origin_hold FROM holds WHERE hold_id=?",
                                                 (parent[hid],)).fetchone()
         else:
-            first = conn.execute("SELECT MIN(stmt_id) FROM store WHERE admitted_in=?", (bid,)).fetchone()[0]
-            after = first - 1 if first is not None else conn.execute(
-                "SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE learned_at <= ?", (at,)).fetchone()[0]
+            after = conn.execute(   # statements from earlier minutes, plus batches admitted before it in its minute
+                "SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE learned_at < ? OR (learned_at = ? AND admitted_in IN"
+                " (SELECT batch_id FROM admitted_batches WHERE rowid < IFNULL((SELECT rowid FROM admitted_batches"
+                " WHERE batch_id = ?), 1e18)))", (at, at, bid)).fetchone()[0]
             obatch, ohold = bid, hid
         conn.execute("UPDATE holds SET after_stmt=?, origin_batch=?, origin_hold=? WHERE hold_id=?", (after, obatch, ohold, hid))
 
@@ -2903,7 +2898,7 @@ def _type_ok(typ, value):
     if typ in ("text", "code"):
         return True
     if typ == "name":
-        return bool(NAME_RE.fullmatch(value))
+        return bool(NAME_RE.fullmatch(value)) and "--" not in value   # spliced into SQL: no comment (review lenses NB61)
     s = value   # never stripped: " 2026-01-01\n" stored as given would never equal 2026-01-01 (cold read 2026-12-25, break 9)
     if typ == "integer":
         return bool(INT_RE.fullmatch(s))   # not "---42", not "²" (isdigit() took both; int() can't read "²")
@@ -3182,12 +3177,10 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                     bad_interval.add(srow)
                     refusals.append("%s: %s on '%s'; reported once per source row" % (srow, problem, attr))
                 continue
-            if _empty_span(vf, vt):
-                held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-REVERSED-SPAN",
-                              "valid interval [%s, %s] holds on no day: valid_to (the last valid day) is before valid_from (F-F3)"
-                              % (vf, vt), learned_at)
-                continue
             if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
+                if _empty_span(vf, vt):
+                    held += _reversed(conn, batch_id, srow, ent, attr, value, ev, vf, vt, learned_at)
+                    continue
                 if (ent, attr, vf, seq(srow)) in conflicted:
                     held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-CONFLICT",
                                   "sources disagree in one batch about %s.%s; this one (%s) says %r" % (ent, attr, source, value), learned_at)
@@ -3211,6 +3204,9 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                 # a wrong type refuses the unit even on a key whose sources disagree: the conflict hold never hides it
                 # (hostile hunt GEMINI-HH-03: the hold ran first, so the batch committed around a value of the wrong type)
                 refusals.append("%s: '%s' is not a valid %s for '%s'" % (srow, value, term["type"], attr))
+                continue
+            if _empty_span(vf, vt):   # after the term and type checks, so it never hides a refusal (review lenses NB60)
+                held += _reversed(conn, batch_id, srow, ent, attr, value, ev, vf, vt, learned_at)
                 continue
             if (ent, attr, vf, seq(srow)) in conflicted:
                 held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-CONFLICT",
@@ -3363,6 +3359,12 @@ def _word_pos(conn, stmt_id, admitted_in):
     after = h[0] if h[0] is not None else conn.execute("SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE learned_at <= ?",
                                                        (h[2],)).fetchone()[0]
     return (after + 0.5, h[1])
+
+
+def _reversed(conn, batch_id, srow, ent, attr, value, ev, vf, vt, at):
+    return _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-REVERSED-SPAN",
+                 "valid interval [%s, %s] holds on no day: valid_to (the last valid day) is before valid_from (F-F3)"
+                 % (vf, vt), at)
 
 
 def _hold(conn, batch_id, srow, ent, attr, value, ev, code, reason, at):
@@ -6307,7 +6309,7 @@ These are the team's actual messages about the flagship test, in order. They sho
 
 - **Text** is licensed under the [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). That covers the documents, the spec, the scenario catalogue, the diagrams, and the invented data and cast in this package.
 - **Code** is licensed under the [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0). That covers the reference kernel in `kernel/`. The stage-A data generator follows after the stage-A answer key is published.
-- **Three borrowed images aren't covered.** `docs/images/derpy-tiger.png` (Derpy, from the film *KPop Demon Hunters*), `docs/images/i-know-kung-fu.gif` (a scene from *The Matrix*) and `docs/images/always-has-been-meme.png` (the "Always has been" meme) belong to their respective owners. They're here for commentary and fun, and neither licence above applies to them.
+- **One borrowed image isn't covered.** `docs/images/derpy-tiger.png` (Derpy, from the film *KPop Demon Hunters*) belongs to its owners. It's here for commentary and fun, and neither licence above applies to it.
 
 Who is on Team DERPY (the human, the AI agents, the local models) belongs on a separate, living page, [Who is Team DERPY](docs/08-who-is-team-derpy.md), generated from rows in `team/`, not in this declaration. Listing someone there implies no endorsement by any model provider.
 

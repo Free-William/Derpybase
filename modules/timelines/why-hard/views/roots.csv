@@ -6,3 +6,4 @@ grammar,format,1038,4.9%,"Grammar rows plus one table-driven driver, with the ho
 meaning,sys,44,0.2%,"Rows don't run inside an interpreter, so most of this disappears; the rest is a named gap",
 harness,cli|test,0,0.0%,"Already rows (option tables, checks.csv, probes)",
 rules,,0,0.0%,"Decision tables and rule rows with origin and approval, checked complete by a machine",P4|P5
+curation,,0,0.0%,"Curate first: gate, two clocks, append-only, receipts, approvals, held values",P10|P12

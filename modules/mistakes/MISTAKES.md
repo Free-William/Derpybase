@@ -4,7 +4,7 @@
 
 *A Brain Carnival ride: every kind of mistake we have made, planted, fenced or been dared into.*
 
-314 sightings from 9 sources, filed under 50 kinds in 9 booths; 395 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 158, openai 112, google 54, human 24, tool 4.
+314 sightings from 9 sources, filed under 52 kinds in 9 booths; 395 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 158, openai 112, google 54, human 24, tool 4.
 
 Open the ride: [index.html](index.html) (two looks: the Midway and the Ledger). Dare the team: see [README.md](README.md#dare-the-team).
 
@@ -46,6 +46,8 @@ The arithmetic is right and the answer is wrong: the same thing counted twice, t
 | K13 Joined at the wrong grain | 8 | 0 | 8 | 0 | 0 | anthropic:1, openai:7 | blind, busters |
 | K14 One thing as two or two as one | 18 | 0 | 18 | 0 | 0 | anthropic:6, openai:12 | blind, busters |
 | K15 An episode misread | 17 | 0 | 17 | 0 | 0 | anthropic:8, openai:9 | blind, busters |
+| K83 Right day for the wrong event *(empty booth: dare us)* | 0 | 0 | 0 | 0 | 0 |  |  |
+| K84 The batch became the bill *(empty booth: dare us)* | 0 | 0 | 0 | 0 | 0 |  |  |
 
 - **K10 Duplicates handled wrong.** The same thing is counted twice, or two real things are collapsed into one. *Example:* A resent month appended blindly; two real remittances deduplicated into one. *Caught by:* Planted busters with a known right answer. *Instead:* Fold by the key that makes it one thing before counting.
 - **K11 Wrong version kept.** Of several versions, the first (or the newest received, not the newest effective) wins. *Example:* A cancel-and-replace chain summed, or its first version kept. *Caught by:* Busters with chains and restated reports. *Instead:* Fold each chain by its original key and keep the last effective version.
@@ -53,6 +55,8 @@ The arithmetic is right and the answer is wrong: the same thing counted twice, t
 - **K13 Joined at the wrong grain.** A join fans out or drops rows because the two sides are at different levels. *Example:* Header, lines and diagnoses joined to each other, then header payments summed. *Caught by:* A row-count check before and after every join. *Instead:* Join at one grain; aggregate before joining across grains.
 - **K14 One thing as two or two as one.** Identity goes wrong: one member under two ids, two people under one id, a facility split by an owner change. *Example:* MRN reused across hospitals counted as one person. *Caught by:* Identity busters with crosswalks and name variants. *Instead:* Identity is its own row with its own evidence; never infer it from a convenient key.
 - **K15 An episode misread.** One episode across many records read as many, or many read as one. *Example:* A transfer A to B to A read as three admissions. *Caught by:* Stay and event busters. *Instead:* Stitch episodes by rule rows and keep the pieces readable.
+- **K83 Right day for the wrong event.** A lookup uses a valid date for a different event from the one the question names. *Example:* Two members switch plans in opposite directions. Looking up coverage on payment day swaps their $12 claims while both plan totals still balance. *Caught by:* Move only the payment date across a plan change. Check service coverage by claim ID. *Instead:* Name the event in the question and keep the date field used for every match.
+- **K84 The batch became the bill.** A file split resets a rule that applies once to the whole invoice. *Example:* A 10% fee on lines of 4, 4, 6 and 6 cents is 2 cents. Rounding by batch can charge 1 or 3 cents. *Caught by:* Keep the invoice fixed and try every split, including uneven batches. Repeat with a cap to isolate the error from rounding. *Instead:* Combine batches by invoice ID before applying the fee or cap.
 
 ## The Fortune Teller: Guessed instead of held
 
@@ -266,3 +270,5 @@ Booths no model family has fallen into yet, or only one has. Trip the team into 
 - K71 Fights the person (The Funhouse Mirror): only anthropic:3
 - K81 A tool's own rule we didn't know (The Closed Ride): only anthropic:6, tool:1
 - K82 Only breaks at scale (The Closed Ride): only anthropic:1, tool:1
+- K83 Right day for the wrong event (Double Ring Toss): nobody yet
+- K84 The batch became the bill (Double Ring Toss): nobody yet

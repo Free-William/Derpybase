@@ -4,7 +4,7 @@ properties.py,"    perms = _sample_permutations(items, max_perms)","    perms = 
 properties.py,"            if not _is_held(got):","            if False:",boundary_matrix ignores held expectation
 properties.py,"            if _is_held(got) or type(got) is not type(want) or got != want:","            if _is_held(got) or got != want:",boundary_matrix ignores type mismatch
 properties.py,"    if bool(spec.get(""expect_denied_error_handled"", True)):","    if False:",lifecycle_permission_pair skips permission half
-properties.py,"    if before_teardown < 1 or residual > max_res or poller.handles:","    if False:",lifecycle_permission_pair ignores polling teardown leak
+properties.py,"    if result[""before""] < 1 or result[""residual""] > spec[""max_residual_ticks""] or result[""handles""]:","    if False:",lifecycle_permission_pair ignores polling teardown leak
 properties.py,"            if not (spec.get(""lifecycle_probe"") and spec.get(""permission_probe"")):","            if not (spec.get(""lifecycle_probe"") or spec.get(""permission_probe"")):",PR6 G17 dual-probe check disabled
 properties.py,"        if count != 1:","        if count < 0:",PR5 stale mutant check disabled
 properties.py,"    hits = [m for m in mutants if pattern in m[""why""]]\n    if not hits:","    hits = [m for m in mutants if pattern in m[""why""]]\n    if False:",PR5 missing mutant pattern match ignored

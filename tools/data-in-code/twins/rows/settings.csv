@@ -1,0 +1,2 @@
+setting,value,why
+header_lines,15,"A generated-file marker only counts near the top, so a file that merely mentions generation is not counted"

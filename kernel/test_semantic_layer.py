@@ -2622,6 +2622,18 @@ def t36_c08_mart_audience_boundary_hardening():
           r_4_unreadable["status"] == r_4_unknown["status"] and r_4_unreadable["status"].startswith("refused"))
 
 
+def t78_holdfilters():
+    conn, _ = fresh()
+    rows = []
+    for i, day in enumerate(("2046-05-31", "2046-06-01", "2046-06-30", "2046-07-01")):
+        e = "hwclm:BOUNDARY%d#1" % i
+        rows.extend([(e, "service_from", day), (e, "paid_delta", str(2 ** i)),
+                     (e, "bill_kind", "TELE", "2046-06-01", "2046-06-30")])
+    sl.admit_rows(conn, "boundaries", rows, "2099-01-01T00:00:00Z", origin="observed")
+    for label, expected in (("(held)", 6), ("(not recorded)", 9)):
+        q = dict(measures=["paid_amount"], dimensions=[],
+                 filters={"service_year": "2046", "bill_kind": label})
+        check("filter partitions hold dates " + label, sl.plan(conn, q)["rows"] == [{"paid_amount": expected}])
 def t78_history():
     conn, _ = fresh()
     e = "hwclm:EXPIRE#1"

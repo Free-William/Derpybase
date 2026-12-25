@@ -62,7 +62,7 @@ MUTATIONS = [
     ("Retry ignores the decision's scope",
      'eligible = [h for h in held if _in_scope(scope, h[0], h[3])]', 'eligible = list(held)'),
     ("Retry ignores the decision's time",
-     'held_at <= ? AND code IN', '? IS NOT NULL AND code IN'),
+     'held_at <= ? AND hold_id', '? IS NOT NULL AND hold_id'),
     ("Run releases and carries after the commit receipt",
      'result = admit(conn, new_batch_id, learned_at, policy, finalize=finalize)',
      'result = admit(conn, new_batch_id, learned_at, policy)\n    finalize(conn)'),
@@ -201,9 +201,9 @@ MUTATIONS = [
     ("cold 9: typed values are stripped again",
      '    s = value   # never stripped', '    s = value.strip()   # never stripped'),
     ("cold 9: names aren't checked",
-     '            problem = _name_problem("entity ID", r[2]) or _name_problem("attribute name", r[3])', '            problem = None'),
+     '            problem = (_name_problem("entity ID", r[2]) or _name_problem("attribute name", r[3])', '            problem = (None'),
     ("cold 9: a whitespace-only meaning is a meaning",
-     '            if attr == "meaning" and (value is None or not value.strip()):', '            if False:'),
+     '            if attr in ("meaning", "blank_meaning") and _says_nothing(value):', '            if False:'),
     ("cold 10: no index on supersession times",
      'CREATE INDEX IF NOT EXISTS store_superseded ON store (superseded_at) WHERE superseded_at IS NOT NULL;', ''),
     ("cold 10: no index on batch times",
@@ -227,6 +227,22 @@ MUTATIONS = [
      '        if key in newest:\n            older.append', '        if False:\n            older.append'),
     ("lens 7: new rows may be staged into an admitted batch",
      '        if old is None and admitted:', '        if False:'),
+    # v0.3.7, after the cross-family review (Codex on two boxes, Antigravity), one or more breaks per finding
+    ("review: approve() may give a key a second meaning (C8)",
+     '                if other:   # cross-family review', '                if False:   # cross-family review'),
+    ("review: a decision covers holds made after it in the same minute",
+     '(SELECT IFNULL(MAX(hold_id), 0) FROM holds))', 'NULL)'),
+    ("review: a read takes rows and finality in separate snapshots",
+     '    if conn.in_transaction:   # the caller', '    if True:   # the caller'),
+    ("review: the name inside a term: or edge: ID isn't checked",
+     '                       or (r[2][:5] in ("term:", "edge:")', '                       or (False'),
+    ("review: invisible characters make a meaning",
+     'c.isspace() or unicodedata.category(c) in ("Cf", "Cc", "Zl", "Zp", "Zs")', 'c.isspace()'),
+    ("review: a blank meaning may say nothing",
+     'if attr in ("meaning", "blank_meaning") and _says_nothing(value):', 'if attr == "meaning" and _says_nothing(value):'),
+    ("review: a reopened store forgets its same-time rule",
+     "        conn.same_time = conn.execute(\"SELECT value FROM store_rules WHERE name='same_time'\").fetchone()[0]",
+     '        conn.same_time = same_time or SETTINGS["same_time_rule"]'),
 ]
 
 # v0.3.7: the kernel's rules kept as rows (kernel/rows/*.csv) get breaks of their own: one edit to one row, and the
@@ -254,8 +270,8 @@ EXTRA = {"v0.3.2: the backdating check reads admissions only": [
 
 def run_suite(folder):
     env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
-    p = subprocess.run([sys.executable, "-E", "-s", "test_derpybase_mini.py"], cwd=folder, env=env,
-                       capture_output=True, text=True, timeout=120)
+    p = subprocess.run([sys.executable, "-E", "-s", "-X", "utf8", "test_derpybase_mini.py"], cwd=folder, env=env,
+                       capture_output=True, text=True, encoding="utf-8", timeout=120)   # -E drops PYTHONUTF8 (Windows)
     m = re.search(r"(\d+) tests, (\d+) checks, (\d+) failed", p.stdout)
     crashed = p.stdout.count(" crashed")
     if not m:   # the suite didn't finish (a syntax or import error): never counted as a kill

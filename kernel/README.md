@@ -6,7 +6,7 @@ A small, readable, dependency-free implementation of DERPYBase's core rules, in 
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 35 tests, 234 checks, about 5 seconds (Windows: py instead of python3)
+python3 test_derpybase_mini.py    # 41 tests, 258 checks, about 5 seconds (Windows: py instead of python3)
 python3 derpybase_cli.py --store my.sqlite stage dict-1 examples/dictionary.csv
 python3 derpybase_cli.py --store my.sqlite admit dict-1 2026-01-01T00:00Z
 python3 derpybase_cli.py --store my.sqlite stage b1 examples/customers.csv
@@ -44,7 +44,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 35 tests, 234 checks; exits non-zero on any failure, or if no checks run
+python3 test_derpybase_mini.py    # 41 tests, 258 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
 python3 mutations.py              # 99 deliberate breaks (92 in code, 7 in rows); each must make the tests fail (several minutes)
 python3 bench_single_row.py       # one-row load time as the store grows to 260k rows (about a minute)
@@ -334,6 +334,25 @@ python semantic_demo.py --json model.json    # the generated model for an interf
 **Multi-level dimensions are dictionary rows (2026-12-13).** A field names its level with `transform` (the date dimension's `day`, `week` starting Monday, `month`, `quarter`, `year`; `left3`; or `parent` for a code's group), says how levels nest with `hierarchy_parent` (pipe-separated when a level rolls up two ways: a day rolls up to its week and to its month), and a code level names the field below it with `group_of`. Each code's parent is a `parent_value` row on its `dimval:` entity, so specialty -> subgroup -> group is three rows per code, not code. The planner refuses a tree whose levels don't really nest (a week inside a month: a week can straddle two months) and a `group_of` chain that loops or switches attribute; a code with no parent row shows as `(ungrouped)`. Ossie exports `day` and `quarter` as portable SQL and reports `week` and `parent` as blocked rather than exporting the raw column.
 
 **Status:** written by the steward and run by it on 2026-11-30 in a Claude Code cloud container, **not in the team's WebAssembly sandbox**. It hasn't been reviewed or run by anyone else. `semantic_model_demo.json` is one generated copy of the model. Never edit it by hand.
+
+### After the cross-family review (2026-12-25)
+
+Codex (on two machines) and Antigravity reviewed v0.3.7 and asked for changes. Each finding they reproduced became a
+failing test first (tests 28.1 to 28.6), then a fix:
+
+| Finding | Change | Witness |
+|---|---|---|
+| `approve()` could give a key a second meaning: an AI's dated draft waited beside the person's undated definition, and approving the term installed both (C8) | Approval checks C8 across every start date and refuses a meaning that differs from the approved one | 28.1 |
+| A release decision covered a hold made later in the same minute | A decision records the holds that existed when it was written (a watermark, under its write lock); a retry takes only those | 28.2 |
+| Two reads of one time could both say final with different answers: another process corrected T and moved on between the read's two queries | A read takes its rows and its finality from one snapshot (one read transaction, or the caller's) | 28.3 |
+| `term:`, `term: x` and `edge:` were keys | The name checks also apply to the name after `term:` or `edge:` | 28.4 |
+| A meaning of only zero-width characters, and a blank meaning of only spaces, were admitted | A meaning or blank meaning with nothing visible in it is refused | 28.5 |
+| Reopening a closed store with the defaults made it open | A store keeps its same-time rule in its `store_rules` table; opening it as the other rule is refused | 28.6 |
+
+The command line's `show --at` now says when its answer isn't final, and `mutations.py` runs its child suite in UTF-8
+(on Windows, `-E` dropped `PYTHONUTF8`). The reviewers split on the default: Codex preferred closed by default,
+Antigravity found open with a final flag acceptable. Open stays the default; the choice, with closed saved and when to
+revisit it, is a decision fork (`fork:kernel-same-time-default` in `modules/forks`).
 
 ## Known limits (stated, not hidden)
 

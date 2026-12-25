@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-25T10:47Z from commit `ddffece` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-25T12:59Z from commit `d1a630e` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -50,8 +50,8 @@ b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/cl
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
 cc3992d7dddd8cfdf39b0bea57ae44b135499604d7169eca11f5be8f884f3a78  field-notes/claude-in-context.md
-f5ae8d0a4c36336c2dc4b5fbb6599dc01bbe5d9e0560852252ab03a37da43949  kernel/README.md
-70be30eaf4bcaec5d6810f5af98e13c6654323a86135ff301d39454eef93d29a  kernel/derpybase_mini.py
+70374fee91560a5b3d1e720c3353eb389ea7f005a82b7a2c09f2960f37b8a218  kernel/README.md
+4ae2bda06648effc89e48e3ea5f6f5049f225de37b055c7a36c6b273d34e688f  kernel/derpybase_mini.py
 2816c3d6f7125ec1191166191e3e54b16599abe5f7f7a24e4c70bc39226f7c40  kernel/demo_two_meanings.py
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
@@ -2050,7 +2050,7 @@ A small, readable, dependency-free implementation of DERPYBase's core rules, in 
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 35 tests, 234 checks, about 5 seconds (Windows: py instead of python3)
+python3 test_derpybase_mini.py    # 41 tests, 258 checks, about 5 seconds (Windows: py instead of python3)
 python3 derpybase_cli.py --store my.sqlite stage dict-1 examples/dictionary.csv
 python3 derpybase_cli.py --store my.sqlite admit dict-1 2026-01-01T00:00Z
 python3 derpybase_cli.py --store my.sqlite stage b1 examples/customers.csv
@@ -2088,7 +2088,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 35 tests, 234 checks; exits non-zero on any failure, or if no checks run
+python3 test_derpybase_mini.py    # 41 tests, 258 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
 python3 mutations.py              # 99 deliberate breaks (92 in code, 7 in rows); each must make the tests fail (several minutes)
 python3 bench_single_row.py       # one-row load time as the store grows to 260k rows (about a minute)
@@ -2379,6 +2379,25 @@ python semantic_demo.py --json model.json    # the generated model for an interf
 
 **Status:** written by the steward and run by it on 2026-11-30 in a Claude Code cloud container, **not in the team's WebAssembly sandbox**. It hasn't been reviewed or run by anyone else. `semantic_model_demo.json` is one generated copy of the model. Never edit it by hand.
 
+### After the cross-family review (2026-12-25)
+
+Codex (on two machines) and Antigravity reviewed v0.3.7 and asked for changes. Each finding they reproduced became a
+failing test first (tests 28.1 to 28.6), then a fix:
+
+| Finding | Change | Witness |
+|---|---|---|
+| `approve()` could give a key a second meaning: an AI's dated draft waited beside the person's undated definition, and approving the term installed both (C8) | Approval checks C8 across every start date and refuses a meaning that differs from the approved one | 28.1 |
+| A release decision covered a hold made later in the same minute | A decision records the holds that existed when it was written (a watermark, under its write lock); a retry takes only those | 28.2 |
+| Two reads of one time could both say final with different answers: another process corrected T and moved on between the read's two queries | A read takes its rows and its finality from one snapshot (one read transaction, or the caller's) | 28.3 |
+| `term:`, `term: x` and `edge:` were keys | The name checks also apply to the name after `term:` or `edge:` | 28.4 |
+| A meaning of only zero-width characters, and a blank meaning of only spaces, were admitted | A meaning or blank meaning with nothing visible in it is refused | 28.5 |
+| Reopening a closed store with the defaults made it open | A store keeps its same-time rule in its `store_rules` table; opening it as the other rule is refused | 28.6 |
+
+The command line's `show --at` now says when its answer isn't final, and `mutations.py` runs its child suite in UTF-8
+(on Windows, `-E` dropped `PYTHONUTF8`). The reviewers split on the default: Codex preferred closed by default,
+Antigravity found open with a final flag acceptable. Open stays the default; the choice, with closed saved and when to
+revisit it, is a decision fork (`fork:kernel-same-time-default` in `modules/forks`).
+
 ## Known limits (stated, not hidden)
 
 **Where the kernel falls short of the spec** (found by a blind review on 2026-11-30, and confirmed against the source by the steward, who wrote it):
@@ -2523,7 +2542,8 @@ CREATE TABLE outcomes (batch_id TEXT NOT NULL, source_row TEXT NOT NULL, entity 
   outcome TEXT NOT NULL, ref INTEGER, value TEXT, source TEXT, origin TEXT,
   PRIMARY KEY (batch_id, source_row, entity, attr));
 CREATE TABLE decisions (decision_id TEXT PRIMARY KEY, subject TEXT NOT NULL, choice TEXT NOT NULL,
-  reason TEXT NOT NULL, decided_by TEXT NOT NULL, decided_at TEXT NOT NULL, effect TEXT);
+  reason TEXT NOT NULL, decided_by TEXT NOT NULL, decided_at TEXT NOT NULL, effect TEXT, seen_hold INTEGER);
+CREATE TABLE store_rules (name TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE receipts (run_id TEXT NOT NULL, attempt INTEGER NOT NULL, step INTEGER NOT NULL, name TEXT NOT NULL,
   read TEXT, wrote TEXT, check_name TEXT, result TEXT NOT NULL, detail TEXT, PRIMARY KEY (run_id, attempt, step));
 CREATE TABLE admitted_batches (batch_id TEXT PRIMARY KEY, run_id TEXT NOT NULL, learned_at TEXT NOT NULL,
@@ -2622,12 +2642,33 @@ def connect(path=":memory:", real_clock=True, same_time=None):
     """Open a store: a new, empty one in memory by default, or a SQLite file at `path`, created if it's new and
     reopened as it was if not. Each admission unit and approval is one SQLite transaction, so after a crash or
     restart a file store holds every committed unit and nothing from an interrupted one. real_clock and same_time are
-    the clock settings described in Store."""
+    the clock settings described in Store. A store keeps its same-time rule in its own store_rules table, set the
+    first time it is opened: opening it again with no same_time uses that rule, and asking for the other one is
+    refused (cross-family review of v0.3.7: reopening with the defaults changed what its reads meant)."""
     if same_time not in (None, "open", "closed"):
         raise Refusal(["same_time must be 'open' or 'closed', not %r" % (same_time,)])
-    conn = sqlite3.connect(path, isolation_level=None, timeout=BUSY_MS / 1000, factory=Store)
+    conn = _open(path)
     conn.real_clock = real_clock
-    conn.same_time = same_time or SETTINGS["same_time_rule"]
+    try:
+        kept = conn.execute("SELECT value FROM store_rules WHERE name='same_time'").fetchone()
+        if kept is not None and same_time is not None and same_time != kept[0]:
+            raise Refusal(["%s keeps the same-time rule %r; it can't be opened as %r" % (path, kept[0], same_time)])
+        with (_writer(conn) if kept is None else contextlib.nullcontext()):   # write only the first time
+            kept = conn.execute("SELECT value FROM store_rules WHERE name='same_time'").fetchone()
+            if kept is None:
+                conn.execute("INSERT INTO store_rules VALUES ('same_time', ?)", (same_time or SETTINGS["same_time_rule"],))
+            elif same_time is not None and same_time != kept[0]:
+                raise Refusal(["%s keeps the same-time rule %r; it can't be opened as %r" % (path, kept[0], same_time)])
+        conn.same_time = conn.execute("SELECT value FROM store_rules WHERE name='same_time'").fetchone()[0]
+    except BaseException:
+        conn.close()
+        raise
+    return conn
+
+
+def _open(path):
+    conn = sqlite3.connect(path, isolation_level=None, timeout=BUSY_MS / 1000, factory=Store)
+    conn.real_clock, conn.same_time = True, SETTINGS["same_time_rule"]
     conn.execute("PRAGMA busy_timeout = %d" % BUSY_MS)
     conn.execute("PRAGMA synchronous = FULL")   # a committed unit is on disk before commit returns (D1)
     if conn.execute("PRAGMA user_version").fetchone()[0] == STORE_VERSION:
@@ -2639,8 +2680,10 @@ def connect(path=":memory:", real_clock=True, same_time=None):
         return conn
     if version in (1, 2):   # an older store: same tables plus decisions.effect; new views and indexes, all or nothing
         try:
-            if "effect" not in [c[1] for c in conn.execute("PRAGMA table_info(decisions)")]:
-                conn.execute("ALTER TABLE decisions ADD COLUMN effect TEXT")
+            for col in ("effect TEXT", "seen_hold INTEGER"):
+                if col.split()[0] not in [c[1] for c in conn.execute("PRAGMA table_info(decisions)")]:
+                    conn.execute("ALTER TABLE decisions ADD COLUMN " + col)
+            conn.execute("CREATE TABLE IF NOT EXISTS store_rules (name TEXT PRIMARY KEY, value TEXT NOT NULL)")
             for v in reversed(VIEWS):
                 conn.execute("DROP VIEW IF EXISTS %s" % v)
             for statement in (SCHEMA[SCHEMA.index("CREATE VIEW current"):] + INDEXES).split(";"):
@@ -2819,6 +2862,12 @@ def _name_problem(what, name):
     return None
 
 
+def _says_nothing(value):
+    """True if a text has nothing visible in it: empty, or only whitespace and invisible characters (format, control
+    and separator categories). Cross-family review of v0.3.7: a zero-width meaning was admitted."""
+    return value is None or all(c.isspace() or unicodedata.category(c) in ("Cf", "Cc", "Zl", "Zp", "Zs") for c in value)
+
+
 def _interval_problem(vf, vt):
     """Why a valid interval can't be stored, or None: both ends are calendar dates when given (run 2, finding 4)."""
     # Bounds are stored as supplied and compared lexically, so they must already be canonical: no padding (challenge C30).
@@ -2961,7 +3010,8 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
         refusals, admitted, held = [], 0, 0
         ordered = []
         for r in sorted(rows, key=_authority(policy)):   # names first: a bad entity or attribute name refuses the unit
-            problem = _name_problem("entity ID", r[2]) or _name_problem("attribute name", r[3])
+            problem = (_name_problem("entity ID", r[2]) or _name_problem("attribute name", r[3])
+                       or (r[2][:5] in ("term:", "edge:") and _name_problem("name after %r" % r[2][:5], r[2][5:])))
             if problem:
                 refusals.append("%s: %s" % (r[1], problem))
             else:
@@ -3007,9 +3057,9 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                         refusals.append("%s: '%s' can't become %s: %d stored value(s) don't fit, such as %r"
                                         % (srow, ent[5:], value, len(misfits), misfits[0]))
                         continue
-            if attr == "meaning" and (value is None or not value.strip()):
-                refusals.append("%s: '%s' has an empty meaning; a meaning must say something (cold read 2026-12-25, break 9)"
-                                % (srow, ent[5:]))
+            if attr in ("meaning", "blank_meaning") and _says_nothing(value):
+                refusals.append("%s: '%s' has an empty %s; it must say something (cold read 2026-12-25, break 9; spaces"
+                                " and invisible characters alone say nothing)" % (srow, ent[5:], attr))
                 continue
             if attr == "meaning":   # C8 binds the approved meaning; a proposal doesn't claim the key (cold read, break 2)
                 existing = _term(conn, ent[5:])
@@ -3131,7 +3181,8 @@ def _overlaps(data_rows):
     for (ent, attr), rows in spans.items():
         rows.sort(key=lambda r: (r[0], r[1]))
         for i, (a_from, a_to, a_val, a_vf) in enumerate(rows):
-            for (b_from, b_to, b_val, b_vf) in rows[i + 1:]:
+            for j in range(i + 1, len(rows)):   # by index: no copy of the tail per row (review of v0.3.7)
+                b_from, b_to, b_val, b_vf = rows[j]
                 if b_from > a_to:
                     break   # sorted by start: nothing later can overlap this one
                 if b_from != a_from and b_val != a_val:
@@ -3214,7 +3265,9 @@ def decide(conn, decision_id, subject, choice, reason, decided_by, decided_at, e
         problem = _time_problem(conn, decided_at, writes_store=False)
         if problem:
             raise Refusal([problem])
-        conn.execute("INSERT INTO decisions VALUES (?,?,?,?,?,?,?)",
+        # the holds that exist now, under this write lock: a minute can't order a decision and a hold, a watermark can
+        # (cross-family review of v0.3.7: a release covered a hold made later in the same minute)
+        conn.execute("INSERT INTO decisions VALUES (?,?,?,?,?,?,?,(SELECT IFNULL(MAX(hold_id), 0) FROM holds))",
                      (decision_id, subject, choice, reason, decided_by, decided_at, effect))
 
 
@@ -3257,6 +3310,12 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
                 raise Refusal(["the proposal for %s.%s (%r, learned %s) is older than the approved value learned %s;"
                                " reject it, or propose again" % (entity, a, value, learned, newer[0])])
         for (_sid, a, value, _s, _o, _vf, _vt, _l) in rows:
+            if entity.startswith("term:") and a == "meaning":   # C8 holds at approval too, across every start date
+                other = conn.execute("SELECT value FROM current WHERE entity=? AND attr='meaning' AND approval='approved'"
+                                     " AND value <> ?", (entity, value)).fetchone()
+                if other:   # cross-family review of v0.3.7: a dated AI draft was approved beside the person's meaning
+                    raise Refusal(["key '%s' already means %r; approving the proposed meaning %r would give it two (C8)."
+                                   " Reject the proposal, or use a different key" % (entity[5:], other[0], value)])
             if entity.startswith("term:") and a == "type":   # values admitted while the type waited must fit it now
                 misfits = [v for (v,) in conn.execute("SELECT value FROM current WHERE attr = ? AND value IS NOT NULL"
                                                      " AND NOT (entity GLOB 'term:*' AND attr IN (%s))"
@@ -3357,7 +3416,8 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
     unit, before its commit receipt, so a failure there refuses the whole retry and its receipt says so. The kernel
     checks the decision's scope and time, not whether its reasoning justifies the release: that is the gate's job, and
     a released row has passed it. Conflicts (HOLD-CONFLICT) need a decision about which source wins, not a retry."""
-    dec = conn.execute("SELECT subject, decided_at, effect, choice FROM decisions WHERE decision_id=?", (decision_id,)).fetchone()
+    dec = conn.execute("SELECT subject, decided_at, effect, choice, seen_hold FROM decisions WHERE decision_id=?",
+                       (decision_id,)).fetchone()
     if not dec:
         raise Refusal(["decision %s is not recorded; record it before retrying holds" % decision_id])
     if not DECISION_EFFECTS.get(dec[2]):   # the kernel reads the effect, never the free-text choice (cold read, break 3)
@@ -3379,8 +3439,8 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
                        % (decision_id, dec[0])])
     marks = ",".join("?" * len(codes))
     held = conn.execute("SELECT hold_id, source_row, entity, attr, value, source, origin, valid_from, valid_to, held_at"
-                        " FROM holds WHERE released_by IS NULL AND carried_to IS NULL AND held_at <= ? AND code IN (%s)"
-                        % marks, (dec[1],) + tuple(codes)).fetchall()
+                        " FROM holds WHERE released_by IS NULL AND carried_to IS NULL AND held_at <= ? AND hold_id <= ? AND code IN (%s)"
+                        % marks, (dec[1], dec[4] if dec[4] is not None else 2 ** 62) + tuple(codes)).fetchall()
     eligible = [h for h in held if _in_scope(scope, h[0], h[3])]
     if not eligible:
         raise Refusal(["decision %s (%s) covers no open holds of %s held by %s" % (decision_id, dec[0], "/".join(codes), dec[1])])
@@ -3450,6 +3510,16 @@ def believed(conn, recorded_at, valid_on=None, require_approved=False):
     Intervals are closed calendar spans, valid_from <= D <= valid_to, as everywhere else (see _empty_span).
     require_approved: the approved view at that time, as values() gives it now: a proposal waiting beside an approved
     value is left out, and a proposal with no approved value beside it refuses (hostile hunt GEMINI-HH-01)."""
+    if conn.in_transaction:   # the caller's transaction is already one snapshot
+        return _believed(conn, recorded_at, valid_on, require_approved)
+    conn.execute("BEGIN")   # rows and finality from one snapshot: another process can't land between them (cross-family
+    try:                    # review of v0.3.7: two reads of T both said final with different answers)
+        return _believed(conn, recorded_at, valid_on, require_approved)
+    finally:
+        conn.execute("COMMIT")
+
+
+def _believed(conn, recorded_at, valid_on, require_approved):
     recorded_at = _read_time(conn, recorded_at)
     if valid_on is not None and not _type_ok("date", valid_on):
         raise Refusal(["valid date %r isn't a calendar date (YYYY-MM-DD)" % (valid_on,)])

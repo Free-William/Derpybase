@@ -51,7 +51,7 @@ Each commitment is a row in [`commitments.csv`](../modules/green/rows/commitment
 | G5 | No model trained without a passed gate | 0 exceptions | always |
 | G6 | Every estimate shown as a range with its method | 100% | always |
 
-The targets are first guesses for the project owner to confirm (GD-1). The demo week deliberately misses G4 so the page shows what a miss looks like. Its 61% for G2 counts six scripts; model tasks alone are 52%.
+The targets are first guesses for Will to confirm (GD-1). The demo week deliberately misses G4 so the page shows what a miss looks like. Its 61% for G2 counts six scripts; model tasks alone are 52%.
 
 ## How the Brain Carnival enforces it by default
 
@@ -72,7 +72,7 @@ Today we rent no data center. We run the Derpy box and BEAST, plus premium cloud
 3. Cooling is air or free cooling where water is scarce, with a published water figure.
 4. The host publishes per-site data we can put in the row.
 
-The two candidate rows (a high-CFE cloud region and a Nordic hydro or geothermal GPU host) are kinds of site, not endorsements. Their numbers are assumptions until a booking replaces them. The first booking waits for real deferrable batch work and the project owner's go, because it spends money (GD-5).
+The two candidate rows (a high-CFE cloud region and a Nordic hydro or geothermal GPU host) are kinds of site, not endorsements. Their numbers are assumptions until a booking replaces them. The first booking waits for real deferrable batch work and Will's go, because it spends money (GD-5).
 
 ## An occasional new model: the gate
 
@@ -85,14 +85,14 @@ We make a model only when we know what to make. [`gate.csv`](../modules/green/ro
 - **M5, a clean site.**
 - **M6, payback within 12 months:** the inference energy it saves must exceed its training energy.
 - **M7, shared and scored:** a model card with energy, carbon and water ranges, an SCI for AI provider score (S18), and an AI Energy Score entry (S19).
-- **M8, the project owner signs.**
+- **M8, Will signs.**
 
 This is how "highly custom models that fill gaps" gets made without joining the race for slightly better coders.
 
 ## Leaving it shinier
 
 - **Open by default.** The estimator, factors, sources and ledger are in a public repository, so anyone can reuse or correct them.
-- **Publish measurements.** Wall-meter readings of local runs go out as open data. That needs a cheap plug meter on each box, which is a job for the project owner's hands (GD-2).
+- **Publish measurements.** Wall-meter readings of local runs go out as open data. That needs a cheap plug meter on each box, which is a job for Will's hands (GD-2).
 - **Useful play for the commons.** The December play menu gets items like cleaning an open energy or climate table, or writing a starter that teaches energy-aware AI use.
 - **Give back, in proportion.** Once real rows exist, fund durable carbon removal or community solar at twice the high estimate, every quarter. It's reported as giving back, never as offsetting or "neutral" (GD-3).
 - **One shinier thing a quarter.** An upstream fix, a public dataset cleaned, or a measurement published. Each one gets a row with a link.
@@ -124,7 +124,7 @@ Following the explore-forks rule, each fork is recorded as kept or as data:
 - **One number per task.** Not kept. Ranges with a method replaced it, and the page draws them as core, ring and halo.
 - **A carbon-aware hour picker.** Kept as `green.py window`, with tests.
 
-## Decisions for the project owner
+## Decisions for Will
 
 - **GD-1:** confirm or change the targets G2 to G4.
 - **GD-2:** set each box's grid zone, and put a plug meter on the Derpy box and BEAST.

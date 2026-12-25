@@ -1,0 +1,17 @@
+change,what,data_lens,curation_lens,fits,note
+twin rule,"Code never alone: a rows or Derpish twin, checked equal (U6, PR 1157)","Explains rows existing","Explains why the twin must be checked equal and why code alone is a curation loss: logic with no source, history or meaning",curation,"Curation is the reason, data is the form"
+gate,"Gate with holds and approvals; dictionary is the gate","Partly: rules as rows","Fully: nothing enters without meaning, unknowns held, AI drafts wait for approval",curation,"The data lens alone gives EAV, which stalled exactly here"
+two clocks,"Every fact keeps when it was true and when it was learned","Silent","Central",curation,"Data lens has nothing to say about time"
+append-only,"Never edit, only append and correct","Silent","Central",curation,
+decision forks,"Options weighed, tried and saved as sealed rows","Partly: decisions as rows","Fully: decisions kept true over time, with who picked and why",curation,
+process docs as rows,"Playbook, process log, consult rules as rows reproducing the documents","Fully: documents become rows","Adds that rows must reproduce the document without loss and carry why (P36)",both,
+memory and Selves,"Agent memory as Self rows with shared flags, community cores","Partly","Fully: memory with origin, what is shared, what is stale (P22 label every claim)",curation,
+derpish,"Plain-English programs as rows, compiled to many back ends","Fully","Partly: meaning kept with logic (context rows)",both,
+metal ladder,"Rows lowered to C, Rust, WASM, ARM, GPU, checked against the interpreter","Fully","Only the check-against-source part",data,"Speed work is where the curation lens says least"
+studio and viz,"Every element drawn from rows; semantic sources visible","Fully","Partly: sources and metadata shown",both,
+engines and scale,"Our engines vs DuckDB; tipping-point rows","Partly","Little",data,
+complete semantic layer,"Star + mart + key set together, explorable middle","Partly","Fully: the middle is the audit trail; lineage back to origin for any row",curation,
+blind takes and challenge rounds,"Every family's take side by side before synthesis (P35, P39)","Silent","Fully: independent checks are curation of claims",curation,
+footprint,"A DERPYBase = inputs, ETL both ways, store, semantic layers, outputs and trail, all as rows (PR 847)","Partly","Fully: the trail ties every part together",curation,
+tasks and gates,"Work as a log of rows through a gate of moves; begin and finish gates (PR 176, P56)","Partly","Fully: work kept true and checkable over time",curation,
+process log,"Numbered, append-only process changes with read receipts (PR 195)","Partly","Fully",curation,

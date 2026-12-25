@@ -2450,6 +2450,63 @@ def _first_window(name, valid_on):
     return start.isoformat(), end.isoformat()
 
 
+class _HopRefused(ValueError):
+    """A hop filter's own key set was refused (audience, unknown name...): the whole key set is refused with it."""
+
+
+def _lift_hop_filters(expr):
+    """Round F: lift each {...} hop filter out of an expression before it is tokenised, so a filter may hold its own
+    parentheses, quotes and nested filters. Returns the expression with {#n} placeholders and the lifted texts."""
+    out, lifted, depth, start, quote = [], [], 0, None, False
+    i = 0
+    while i < len(expr):
+        ch = expr[i]
+        if ch == '"' and (i == 0 or expr[i - 1] != "\\"):
+            quote = not quote
+        if not quote and ch == "{":
+            if depth == 0:
+                start = i
+            depth += 1
+        elif not quote and ch == "}":
+            depth -= 1
+            if depth < 0:
+                raise ValueError("a } without its {")
+            if depth == 0:
+                out.append("{#%d}" % len(lifted))
+                lifted.append(expr[start + 1:i])
+                i += 1
+                continue
+        elif depth == 0:
+            out.append(ch)
+        i += 1
+    if depth:
+        raise ValueError("a { without its }")
+    return "".join(out), lifted
+
+
+def _as_of_day(known_at, valid_on):
+    """The day a relative window is measured back from: the question's valid_on, else its known_at; never today."""
+    day = valid_on or (known_at[:10] if known_at and not known_at.startswith("9999") else None)
+    if not day:
+        raise ValueError("'within' needs the question's as-of date (valid_on or known_at); it never reads today's clock")
+    return datetime.date.fromisoformat(day[:10])
+
+
+def _window_start(end, n, unit):
+    """First day of a window of n units ending on `end` (both ends included)."""
+    if n < 1:
+        raise ValueError("a window needs a positive length")
+    unit = unit.lower().rstrip("s")
+    if unit == "day":
+        return end - datetime.timedelta(days=n - 1)
+    if unit in ("month", "year"):
+        months = n * (12 if unit == "year" else 1)
+        year, month = divmod(end.year * 12 + end.month - 1 - months, 12)
+        last = calendar.monthrange(year, month + 1)[1]
+        return datetime.date(year, month + 1, min(last, end.day)) + datetime.timedelta(days=1)
+    raise ValueError("a window is counted in days, months or years, not %r" % unit)
+
+
 def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, _use=None):
     """A Boolean key filter on the tall side: which `kind` keys have, or lack, values or metadata. Atoms:
         first_seen(key_attribute,window)  first approved appearance of the named key attribute through valid_on
@@ -2460,6 +2517,12 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         via(step/step/attr) = v   (or != < <= > >=) a path through relationships: 'a' follows this kind's key attribute a forwards, '~a'
             follows another kind's key attribute a backwards to here; the last part is compared. Without '= v', every
             part is a step and the atom keeps keys that reach anything, e.g. via(~prior_version): later adjusted.
+            Round F: a step may carry a hop filter in braces, a key set on the kind that step reaches, e.g.
+            via(~member_key{relation in (sibling|parent)}/relative_key{via(~member_key{admit_date within 30 days})}).
+            A path that ends on the kind it started from never reaches the starting key itself (no self-relatives).
+        attr within N days|months|years   a date in the window that ends on the question's as-of date (valid_on or known_at)
+        attr in valueset(name) or valueset(name, date_attr)   membership in a value set (vsm: rows), on the fact's own date if named
+        under(attr, tree:node)   the value is that node or below it in a tree of `parent` rows (cycles and two parents refused)
     combined with and, or, not and parentheses. Evaluated as of `known_at` (and on `valid_on`, if given) with set
     operations (INTERSECT, UNION, EXCEPT), so 'lacks' and 'not' are exact on a tall store. Every attribute an atom
     reads must be readable by the audience (deny by default). Returns the key set as a temp table, its count and the
@@ -2482,10 +2545,12 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
     if valid_on:
         graph = index = False   # the generated graph and index hold every validity span
     try:
-        toks = _tokens(expr)
+        lifted_expr, hop_texts = _lift_hop_filters(expr)
+        toks = _tokens(lifted_expr)
     except ValueError as e:
         return {"status": str(e), "kind": kind, "expr": expr}
     pos = {"i": 0}
+    hop_sets = []   # Round F: the nested key set of each hop filter, for the receipt and the mart check
 
     def peek():
         return toks[pos["i"]].lower() if pos["i"] < len(toks) else None
@@ -2537,7 +2602,7 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
 
     def atom():
         tok = take()
-        m = re.match(r"^(first_seen|has|lacks|held|origin|approval|anyattr|via|flag)\s*\((.*)\)$", tok, re.I)
+        m = re.match(r"^(first_seen|has|lacks|held|origin|approval|anyattr|via|flag|under)\s*\((.*)\)$", tok, re.I)
         if m:
             fn, arg = m.group(1).lower(), m.group(2).strip()
             if fn == "first_seen":
@@ -2558,6 +2623,8 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
                 return sql
             if fn == "via":
                 return via(tok, arg)
+            if fn == "under":
+                return under(tok, arg)
             if fn == "flag":
                 return key_flag_atom(tok, arg)
             if fn == "anyattr":
@@ -2605,6 +2672,41 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         attr = tok
         attrs.add(attr)
         op = take().lower()
+        if op == "within":
+            n_raw, unit = take(), take()
+            if not re.fullmatch(r"[0-9]{1,5}", str(n_raw)):
+                raise ValueError("within needs a whole number of days, months or years")
+            end = _as_of_day(known_at, valid_on)
+            start = _window_start(end, int(n_raw), str(unit))
+            sql = ("SELECT DISTINCT entity FROM %s WHERE attr = %s AND value GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*'"
+                   " AND substr(value, 1, 10) BETWEEN %s AND %s" % (base, param(attr), param(start.isoformat()), param(end.isoformat())))
+            atoms.append(("%s within %s %s [%s..%s]" % (attr, n_raw, unit, start, end), sql))
+            return sql
+        if op == "in" and re.match(r"^valueset\s*\(", str(peek() or "")):
+            vm = re.match(r"^valueset\s*\((.*)\)$", str(take()), re.I)
+            vparts = [x.strip() for x in vm.group(1).split(",")] if vm else []
+            if not vparts or not vparts[0] or len(vparts) > 2:
+                raise ValueError("valueset(name) or valueset(name, date_attr)")
+            vname = vparts[0]
+            members = ("SELECT c.value AS code, c.valid_from, c.valid_to FROM store c WHERE c.entity GLOB 'vsm:*' AND c.attr = 'code'"
+                       " AND c.approval = 'approved' AND c.learned_at <= :k AND (c.superseded_at IS NULL OR c.superseded_at > :k)"
+                       " AND c.entity IN (SELECT entity FROM store WHERE entity GLOB 'vsm:*' AND attr = 'valueset' AND value = %s"
+                       " AND approval = 'approved' AND learned_at <= :k AND (superseded_at IS NULL OR superseded_at > :k))" % param(vname))
+            if len(vparts) == 2:   # membership on the fact's own date: a code added to the set later never reaches back
+                dattr = vparts[1]
+                attrs.add(dattr)
+                sql = ("SELECT DISTINCT b.entity FROM %s b JOIN %s d ON d.entity = b.entity AND d.attr = %s JOIN (%s) m"
+                       " ON m.code = b.value AND (m.valid_from IS NULL OR m.valid_from <= substr(d.value, 1, 10))"
+                       " AND (m.valid_to IS NULL OR substr(d.value, 1, 10) <= m.valid_to) WHERE b.attr = %s"
+                       % (base, base, param(dattr), members, param(attr)))
+            else:
+                day = valid_on or (known_at[:10] if not known_at.startswith("9999") else None)
+                span = (" WHERE (m.valid_from IS NULL OR m.valid_from <= %s) AND (m.valid_to IS NULL OR %s <= m.valid_to)"
+                        % (param(day), param(day))) if day else ""
+                sql = ("SELECT DISTINCT entity FROM %s WHERE attr = %s AND value IN (SELECT m.code FROM (%s) m%s)"
+                       % (base, param(attr), members, span))
+            atoms.append(("%s in valueset(%s)" % (attr, ", ".join(vparts)), sql))
+            return sql
         if op == "in":
             if take() != "(":
                 raise ValueError("in needs (a|b|c)")
@@ -2637,6 +2739,41 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
 
     paths = {}
 
+    def under(tok, arg):
+        uparts = [x.strip() for x in arg.split(",")]
+        if len(uparts) != 2 or ":" not in uparts[1]:
+            raise ValueError("under(attr, tree:node)")
+        attr, root = uparts
+        tree = root.split(":", 1)[0]
+        attrs.add(attr)
+        parents = ("SELECT entity, value FROM store WHERE entity GLOB %s AND attr = 'parent' AND approval = 'approved'"
+                   " AND %s" % (param(tree + ":*"), asof))
+        two = conn.execute("SELECT entity FROM (%s) GROUP BY entity HAVING COUNT(DISTINCT value) > 1 LIMIT 1" % parents, args).fetchone()
+        if two:
+            raise ValueError("tree %s: %s has two parents on this date" % (tree, two[0]))
+        walk = ("WITH RECURSIVE d(n, depth) AS (SELECT %s, 0 UNION ALL SELECT p.entity, d.depth + 1 FROM (%s) p JOIN d ON p.value = d.n"
+                " WHERE d.depth < 64) " % (param(root), parents))
+        if conn.execute(walk + "SELECT MAX(depth) FROM d", args).fetchone()[0] >= 64:
+            raise ValueError("tree %s: a cycle below %s" % (tree, root))
+        sql = ("SELECT DISTINCT entity FROM %s WHERE attr = %s AND %s || value IN (%s SELECT DISTINCT n FROM d)"
+               % (base, param(attr), param(tree + ":"), walk))
+        atoms.append((tok, sql))
+        return sql
+
+    def hop_filter(text, on_kind, label):
+        sub = keyset(conn, text, on_kind, known_at=known_at, audience=audience, valid_on=valid_on, _use="tall")
+        if sub["status"] != "ok":
+            raise _HopRefused("hop %s: %s" % (label, sub["status"]))
+        for kk, a in sub.get("data_pairs") or []:   # read like data: the audience gate and the mart boundary see them
+            if (a, kk) not in path_attrs:
+                path_attrs.append((a, kk))
+            leaf_attrs.append((kk, a))
+        for kk, a in sub.get("hop_pairs") or []:
+            hop_attrs.append((kk, a))
+        hop_sets.append({"hop": label, "kind": on_kind, "filter": text, "count": sub["count"], "of": sub["of"]})
+        hop_sets.extend(dict(h, within=label) for h in sub.get("hop_filters") or [])   # nested hops keep their place
+        return "SELECT entity FROM %s" % sub["table"]
+
     def via(tok, arg):
         parts = [x.strip() for x in arg.split("/") if x.strip()]
         final = want = None
@@ -2649,8 +2786,13 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         if not parts:
             raise ValueError("via() needs at least one step")
         edges = _rows(conn, "SELECT from_entity, to_entity, join_from FROM sem_edges WHERE kind = ? AND approval = 'approved'", (P + "joins",))
-        cur, hops = kind, []
+        cur, hops, filters = kind, [], {}
         for st in parts:
+            fm = re.fullmatch(r"(~?[A-Za-z_][\w.:-]*)\{#([0-9]+)\}", st)
+            if fm:
+                st, filt = fm.group(1), hop_texts[int(fm.group(2))]
+            else:
+                filt = None
             back, a = st.startswith("~"), st.lstrip("~")
             hit = [e for e in edges if e["join_from"] == a and (e["to_entity"] if back else e["from_entity"]) == "kind:" + cur]
             if len(hit) != 1:
@@ -2660,6 +2802,8 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
             path_attrs.append((a, hop_kind))   # the kind that holds the key attribute
             hop_attrs.append((hop_kind, a))
             hops.append((back, a, cur, nxt))
+            if filt is not None:
+                filters[len(hops) - 1] = hop_filter(filt, nxt, st)
             cur = nxt
         tall = "(SELECT * FROM store WHERE %s AND approval = 'approved')" % asof
         if final:
@@ -2676,7 +2820,12 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         edge_src = "g_edges" if graph else "(SELECT entity AS src, attr, value AS dst FROM %s WHERE value IS NOT NULL)" % tall
         def roots(prefix, target=None):
             # Every prefix projects to the original subject grain, even on reverse edges.
-            for back, a, frm, to in reversed(prefix):   # walk back from the target to this kind's keys
+            if prefix and prefix[-1][3] == kind:
+                return pairs(prefix, target)
+            for i in range(len(prefix) - 1, -1, -1):   # walk back from the target to this kind's keys
+                back, a, frm, to = prefix[i]
+                if i in filters:   # Round F: a hop filter narrows the keys this step reaches
+                    target = filters[i] if not target else "SELECT * FROM (%s) INTERSECT %s" % (target, filters[i])
                 if back:   # to.a names a frm entity
                     target = "SELECT DISTINCT dst AS entity FROM %s WHERE attr = %s AND src LIKE %s%s" % (
                         edge_src, param(a), param(to + ":%"), " AND src IN (%s)" % target if target else "")
@@ -2684,6 +2833,23 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
                     target = "SELECT DISTINCT src AS entity FROM %s WHERE attr = %s AND src LIKE %s%s" % (
                         edge_src, param(a), param(frm + ":%"), " AND dst IN (%s)" % target if target else "")
             return "SELECT * FROM (%s) INTERSECT %s" % (target, every)
+
+        def pairs(prefix, target=None):
+            # Round F: a path back to the starting kind keeps (start, reached) pairs, so the starting key never
+            # counts as its own relative, even when bad data links it to itself
+            walk = "SELECT entity AS s, entity AS c FROM (%s)" % every
+            for i, (back, a, frm, to) in enumerate(prefix):
+                if back:
+                    walk = ("SELECT DISTINCT w.s, e.src AS c FROM (%s) w JOIN %s e ON e.dst = w.c AND e.attr = %s AND e.src LIKE %s"
+                            % (walk, edge_src, param(a), param(to + ":%")))
+                else:
+                    walk = ("SELECT DISTINCT w.s, e.dst AS c FROM (%s) w JOIN %s e ON e.src = w.c AND e.attr = %s"
+                            % (walk, edge_src, param(a)))
+                if i in filters:
+                    walk = "SELECT * FROM (%s) WHERE c IN (%s)" % (walk, filters[i])
+            if target and len(prefix) == len(hops):
+                walk = "SELECT * FROM (%s) WHERE c IN (%s)" % (walk, target)
+            return "SELECT DISTINCT s AS entity FROM (%s) WHERE s <> c" % walk
         sql = roots(hops, target)
         steps = [(part, roots(hops[:i])) for i, part in enumerate(parts, 1)]
         if final:
@@ -2722,6 +2888,8 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         sql = expression()
         if pos["i"] != len(toks):
             raise ValueError("unexpected %r" % toks[pos["i"]])
+    except _HopRefused as e:
+        return {"status": str(e), "kind": kind, "expr": expr}
     except (ValueError, IndexError, OverflowError, OSError) as e:
         return {"status": "can't read the expression: %s" % e, "kind": kind, "expr": expr}
     if not attrs and not path_attrs and not flag_refs:
@@ -2843,7 +3011,7 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
     return {"status": "ok", "kind": kind, "expr": expr, "count": n, "of": total, "atoms": counts,
             "attrs": sorted(attrs | {a for a, _ in path_attrs}), "flags": sorted(resolved_flags), "flag_versions": versions,
             "data_pairs": sorted({(kind, a) for a in attrs} | set(leaf_attrs)),
-            "hop_pairs": sorted(set(hop_attrs)), "via_targets": sorted(via_targets),
+            "hop_pairs": sorted(set(hop_attrs)), "via_targets": sorted(via_targets), "hop_filters": hop_sets,
             "served_by": " + ".join(sorted(served)),
             "sample": sample, "table": table, "sql": exec_sql, "exploration": bool(flags.get("exploration")),
             "label": "exploration key set (reads proposed provenance)" if flags.get("exploration") else "governed key set (tall side)",
@@ -4164,3 +4332,49 @@ def object_page(conn, entity, audience="internal"):
                         if pat.search(v or "")})
         lines += ["", "**Marts scoped by it:** " + (", ".join(marts) or "none")]
     return "\n".join(lines) + "\n"
+
+
+def network(conn, expr, kind, link_kind, from_attr, to_attr, label_attr=None, known_at=None, valid_on=None, audience="internal"):
+    """Round F: a key set read as a network. Nodes are the keys the expression keeps plus the keys they are linked to
+    through `link_kind` rows (from_attr and to_attr each name a `kind` key); edges are those link rows, as of the same
+    known_at and valid_on, labelled by label_attr when the audience may read it. A link the audience can't read is
+    never drawn (CL-F7), a self-link is reported, never drawn, and the node count of matched keys equals the key set's
+    count, so flipping between the network and any other shape keeps the same total (CL-F8)."""
+    ks = keyset(conn, expr, kind, known_at=known_at, audience=audience, valid_on=valid_on, _use="tall")
+    out = {"status": ks["status"], "kind": kind, "expr": expr, "nodes": [], "edges": [], "self_links": [], "hidden": 0}
+    if ks["status"] != "ok":
+        return out
+    out.update(count=ks["count"], of=ks["of"], atoms=ks["atoms"], hop_filters=ks.get("hop_filters", []))
+    matched = [r[0] for r in conn.execute("SELECT entity FROM %s ORDER BY entity" % ks["table"])]
+    probe = link_kind + ":x"
+    if not (_attr_readable(conn, probe, from_attr, audience) and _attr_readable(conn, probe, to_attr, audience)):
+        out["hidden"] = None   # the links themselves are not readable: draw the matched keys alone
+        out["nodes"] = [{"id": m, "matched": True} for m in matched]
+        return out
+    show_label = bool(label_attr) and _attr_readable(conn, probe, label_attr, audience)
+    k_at = known_at or "9999-12-31T23:59:59Z"
+    asof = "learned_at <= :k AND (superseded_at IS NULL OR superseded_at > :k) AND approval = 'approved'"
+    if valid_on:
+        asof += " AND " + covers_day("", ":v")
+    rows = conn.execute("SELECT entity, attr, value FROM store WHERE %s AND entity GLOB :g AND attr IN (:a, :b, :c)" % asof,
+                        {"k": k_at, "v": valid_on, "g": link_kind + ":*", "a": from_attr, "b": to_attr, "c": label_attr or from_attr})
+    links = {}
+    for ent, attr, value in rows:
+        links.setdefault(ent, {})[attr] = value
+    mset, reached = set(matched), set()
+    for ent, l in sorted(links.items()):
+        a, b = l.get(from_attr), l.get(to_attr)
+        if not a or not b or not (a in mset or b in mset):
+            continue
+        if a == b:
+            out["self_links"].append(ent)
+            continue
+        edge = {"id": ent, "source": a, "target": b}
+        if show_label and l.get(label_attr):
+            edge["label"] = l[label_attr]
+        out["edges"].append(edge)
+        reached |= {a, b} - mset
+    out["nodes"] = [{"id": m, "matched": True} for m in matched] + [{"id": r, "matched": False} for r in sorted(reached)]
+    if label_attr and not show_label:
+        out["label_hidden"] = label_attr
+    return out

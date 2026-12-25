@@ -43,5 +43,8 @@ jobs:
       - name: Round F path receipts against the tall store
         working-directory: kernel
         run: python -m unittest test_path_receipt
+      - name: Round F relationships, trees and networks (first-seen windows, hop filters, value sets, under(), network())
+        working-directory: kernel
+        run: python -m unittest test_first_seen && python test_relationships.py
       - name: Project rows (briefs, leak check)
         run: python project/test_project.py && python project/build_project.py --check

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Following relatives through the layer</title>
+<meta name="claude:search" content="An interactive explainer of a multi-hop semantic-layer question: recently added people whose relative was recently hospitalized and who qualify for a care measure. It shows the question as a path of hops with counts, the people and their relative links as a network, a code tree, and the same total in every shape. Two layouts: a light newspaper path and a dark board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f4ece8);--soft:light-dark(#5b4f4a,#c9bab3);--teal:light-dark(#0d7680,#4fc3cc);--claret:light-dark(#990f3d,#ff7aa5);--card:light-dark(#fff3ef,#261d19);--line:light-dark(#e3bfb5,#4a3a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 10px;max-width:22ch}
+h2{font-size:22px;line-height:1.15;margin:0 0 8px}
+p{margin:0 0 10px;max-width:68ch}
+.lede{color:var(--soft);font-size:17px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+button{font:600 15px/1 inherit;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,.hop:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;margin-top:18px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.hops{display:flex;flex-direction:column;gap:8px}
+.hop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);cursor:pointer;text-align:left;color:inherit;font:inherit}
+.hop[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal) inset;background:var(--card);color:var(--ink)}
+.hop b{font-size:16px}.hop .n{font:800 26px/1 "Libre Franklin",sans-serif;color:var(--teal);grid-row:span 2;align-self:center}
+.hop .bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.hop .bar i{display:block;height:100%;background:var(--teal);transition:width .5s ease}
+.hop small{color:var(--soft);font-size:13px}
+.drop{font-size:13px;color:var(--claret);grid-column:1/-1}
+figure{align-self:start;margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+svg{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:var(--soft);padding:4px 4px 0}
+.row3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
+.flip{display:flex;flex-direction:column;gap:8px}
+.flip div{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--card);border-radius:10px;border:1px solid var(--line)}
+.flip strong{font-size:22px;color:var(--teal)}
+.tree{font-size:15px}.tree li{list-style:none;margin:2px 0}.tree ul{padding-left:18px;margin:0;border-left:2px solid var(--line)}
+.tree span{color:var(--teal);font-weight:600;margin-left:6px}
+code{font-size:13px;overflow-wrap:anywhere;background:var(--card);padding:2px 5px;border-radius:4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);padding:12px;border-radius:10px;font-size:13px;border:1px solid var(--line)}
+.note{font-size:13px;color:var(--soft)}
+/* Take B: the night board. Same data, a different idea: a vertical ladder, a radial network, everything on one dark slab. */
+body.b{--bg:#0e1a1f;--ink:#e8f4f2;--soft:#9fb9b5;--teal:#5eead4;--claret:#fda4af;--card:#14262c;--line:#24424a;font-family:"Space Grotesk",system-ui,sans-serif}
+body.b h1{font-family:"Space Grotesk",sans-serif;font-weight:700}
+body.b .grid{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}
+@media(max-width:820px){body.b .grid{grid-template-columns:minmax(0,1fr)}}
+body.b .hops{gap:0;border-left:3px solid var(--line);padding-left:14px}
+body.b .hop{border:0;border-radius:0;background:transparent;position:relative;padding:10px 6px}
+body.b .hop::before{content:"";position:absolute;left:-23px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--teal)}
+body.b .hop[aria-pressed=true]{box-shadow:none;background:var(--card)}
+body.b .hop .bar{height:4px}
+body.b figure{border-radius:20px}
+@media(prefers-reduced-motion:reduce){.hop .bar i{transition:none}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<h1>Two people out of twelve, and every hop that got there</h1>
+<p class="lede">Will's question: who was recently added, has a relative recently hospitalized, and qualifies for a diabetes-care measure on their own claims? The semantic layer answers it on the tall side, as of <b id="asof"></b>, and shows each hop it took.</p>
+<div class="tabs" role="group" aria-label="Layout">
+<button id="takeA" aria-pressed="true">Path on paper</button>
+<button id="takeB" aria-pressed="false">Night board</button>
+</div>
+<div class="grid">
+<div><h2>The path</h2><p class="note">Pick a hop to see who it kept in the network and who it dropped, and why.</p><div class="hops" id="hops"></div></div>
+<figure><svg id="net" viewBox="0 0 640 420" role="img" aria-label="People and their relative links"></svg>
+<figcaption id="cap"></figcaption></figure>
+</div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap row3">
+<div><h2>Same total in every shape</h2><p class="note">Flip the answer between shapes and it keeps its key set and as-of date, so the count can't drift.</p><div class="flip" id="flip"></div></div>
+<div><h2>The code tree</h2><p class="note">A tree is a layer element too: <code>under(dx_code, icd10:E08-E13)</code> keeps every claim at or below a node. Counts are claims.</p><ul class="tree" id="tree" style="padding:0"></ul></div>
+<div><h2>The question, as written</h2><p class="note">Braces are filters on a hop. Windows count back from the question's own date, never from today.</p><pre id="q"></pre></div>
+</div>
+<div class="wrap"><p class="note">Invented test world from <code>kernel/test_relationships.py</code>; every number on this page is computed by the layer and checked against a plain-Python reading of the same rows. Round F takes: hop receipts and the Gearwell relatives register by Codex on DERPY, first-seen windows by Codex on BEAST, synthesis by Claude.</p></div>
+</section>
+<script>
+{
+const D=__DATA__;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const short=k=>k.replace("member:","");
+$("asof").textContent=D.as_of;
+$("q").textContent=D.question.replace(/ and /g,"\n and ");
+let pick=D.funnel.length-1, take="a";
+const total=D.funnel[0].count;
+function hops(){
+  $("hops").innerHTML=D.funnel.map((f,i)=>`<button class="hop" data-i="${i}" aria-pressed="${i===pick}">
+   <b>${esc(f.label)}</b><span class="n">${f.count}</span><small>${esc(f.why)}</small>
+   <span class="bar"><i style="width:${(100*f.count/total).toFixed(1)}%"></i></span>
+   ${f.dropped.length?`<span class="drop">Dropped: ${f.dropped.map(d=>esc(short(d.key))+(d.why?" ("+esc(d.why)+")":"")).join(", ")}</span>`:""}</button>`).join("");
+  for(const b of document.querySelectorAll(".hop"))b.addEventListener("click",()=>{pick=+b.dataset.i;hops();net()});
+}
+function layout(){
+  const ids=D.nodes.map(n=>n.id), pos={};
+  if(take==="a"){ // pairs side by side, in reading order
+    const seen=new Set(), groups=[];
+    for(const e of D.edges){if(!seen.has(e.source)&&!seen.has(e.target)){groups.push([e.source,e.target]);seen.add(e.source);seen.add(e.target)}}
+    for(const e of D.edges){for(const k of [e.source,e.target])if(!seen.has(k)){groups.push([k]);seen.add(k)}}
+    for(const k of ids)if(!seen.has(k)){groups.push([k]);seen.add(k)}
+    groups.forEach((g,i)=>{const col=i%3,row=Math.floor(i/3);g.forEach((k,j)=>pos[k]=[70+col*205+j*95,60+row*100])});
+  }else{ // radial: the final answer in the middle ring, everyone else on the rim
+    const fin=new Set(D.funnel[D.funnel.length-1].keys), inner=ids.filter(k=>fin.has(k)), outer=ids.filter(k=>!fin.has(k));
+    inner.forEach((k,i)=>{const a=Math.PI*2*i/inner.length-Math.PI/2;pos[k]=[320+70*Math.cos(a),210+70*Math.sin(a)]});
+    outer.forEach((k,i)=>{const a=Math.PI*2*i/outer.length-Math.PI/2;pos[k]=[320+180*Math.cos(a),210+170*Math.sin(a)]});
+  }
+  return pos;
+}
+function net(){
+  const pos=layout(), keep=new Set(D.funnel[pick].keys), fin=new Set(D.funnel[D.funnel.length-1].keys);
+  const css=getComputedStyle(document.body), teal=css.getPropertyValue("--teal"), cl=css.getPropertyValue("--claret"), line=css.getPropertyValue("--line"), ink=css.getPropertyValue("--ink"), card=css.getPropertyValue("--card");
+  const edges=D.edges.map(e=>{const a=pos[e.source],b=pos[e.target];if(!a||!b)return"";const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-(take==="b"?0:14);
+    const on=keep.has(e.source)||keep.has(e.target);
+    return `<path d="M${a[0]},${a[1]} Q${mx},${my-10} ${b[0]},${b[1]}" fill="none" stroke="${on?teal:line}" stroke-width="${on?3:2}"/><text x="${mx}" y="${my-12}" text-anchor="middle" font-size="12" fill="${ink}">${esc(e.label)}</text>`}).join("");
+  const nodes=D.nodes.map(n=>{const [x,y]=pos[n.id];const on=keep.has(n.id);
+    return `<g><circle cx="${x}" cy="${y}" r="${fin.has(n.id)?20:15}" fill="${on?teal:card}" stroke="${on?teal:line}" stroke-width="2"/>
+     <text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="${on?card:ink}">${esc(short(n.id))}</text>
+     ${n.stay?`<rect x="${x+12}" y="${y-26}" width="38" height="16" rx="8" fill="${cl}"/><text x="${x+31}" y="${y-14}" text-anchor="middle" font-size="10" fill="${card}">stay</text>`:""}</g>`}).join("");
+  $("net").innerHTML=edges+nodes;
+  $("cap").textContent=`${D.funnel[pick].label}: ${D.funnel[pick].count} kept (filled). Red badges are hospital stays. A self-link (${D.self_links.map(short).join(", ")||"none"}) is reported, never drawn; ended links aren't drawn on this date.`;
+}
+function tree(){
+  const kids={};for(const t of D.tree)(kids[t.parent]=kids[t.parent]||[]).push(t.node);
+  const roots=[...new Set(D.tree.map(t=>t.parent))].filter(p=>!D.tree.some(t=>t.node===p));
+  const li=n=>`<li>${esc(n)}<span>${D.tree_counts[n]??0}</span>${kids[n]?`<ul>${kids[n].map(li).join("")}</ul>`:""}</li>`;
+  $("tree").innerHTML=roots.map(li).join("");
+}
+$("flip").innerHTML=D.flips.map(f=>`<div><span>${esc(f.shape)}</span><strong>${f.count}</strong></div>`).join("");
+function setTake(t){take=t;document.body.classList.toggle("b",t==="b");$("takeA").setAttribute("aria-pressed",t==="a");$("takeB").setAttribute("aria-pressed",t==="b");net()}
+$("takeA").addEventListener("click",()=>setTake("a"));$("takeB").addEventListener("click",()=>setTake("b"));
+hops();tree();net();
+}
+</script>
+</body>
+</html>

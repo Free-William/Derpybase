@@ -113,6 +113,17 @@ with tempfile.TemporaryDirectory() as tmp:
         ok(False, "an extra file in the zip is refused")
     except SystemExit:
         ok(True, "an extra file in the zip is refused")
+    export.extract(path, {"semantic/rows/datasets.csv": "id\nx\n", "semantic/data/x.csv": "a,b\n1,2\n"}, "test")
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        with zipfile.ZipFile(path, "a") as z:
+            z.writestr("semantic/data/x.csv", "a,b\n9,9\n")
+    try:
+        export.open_extract(path)
+        ok(False, "a part written twice is refused")
+    except SystemExit:
+        ok(True, "a part written twice is refused")
 
 # Independent round. Match both sides and reject plausible neighbouring cases.
 probe = load()
@@ -248,6 +259,92 @@ ok(c2.get("R11") == 1 and db2.execute("SELECT a_chain, b_chain FROM r_flag WHERE
    "R11: flags repeated initial-encounter S72001A at routine office visit 180d after IP")
 ok(c2.get("R12") == 1 and db2.execute("SELECT member, b_chain FROM r_flag WHERE rule='R12'").fetchone() == ("G9", "E12"),
    "R12: flags dialysis after kidney transplant without rejection and suppresses when T8611 is present")
+
+# C84 review (Antigravity on DERPY, Codex on DERPY): false flags on clean rows, and contradictions that slipped past
+c84 = load()
+
+
+def claim(chain, member, src, typ, f, t, st="01", ccn="", dx=(), px=(), ver=None, adj="0"):
+    ver = ver or chain + "v"
+    c84.execute("INSERT INTO c_claim (chain, src, ver, medicaid_id, mbi, type_cd, from_dt, thru_dt, status, paid, ccn, drop_month) "
+                "VALUES (?,?,?,?,'',?,?,?,?,100,?,'2025-08')", (chain, src, ver, member, typ, f, t, st, ccn))
+    c84.execute("INSERT INTO c_ver (chain, ver, src, adj, from_dt, drop_month) VALUES (?,?,?,?,?,'2025-08')", (chain, ver, src, adj, f))
+    c84.executemany("INSERT INTO c_dx VALUES (?,?)", [(ver, d) for d in dx])
+    c84.executemany("INSERT INTO c_px VALUES (?,?,?)", [(ver, x, f) for x in px])
+
+
+people = [("N0", "2025-01-01", "2"), ("N1", "1980-01-01", "2"), ("T10", "2012-06-01", "2"), ("T9", "2012-06-02", "2"),
+          ("PB", "2025-03-01", "1"), ("HD", "1950-01-01", "1"), ("HS", "1950-01-01", "1"), ("MD", "1960-01-01", "2"),
+          ("BT", "1960-01-01", "2"), ("BL", "1960-01-01", "2"), ("ED", "1950-01-01", "1"), ("WK", "1990-01-01", "2"),
+          ("WC", "1990-01-01", "2"), ("KK", "1960-01-01", "1"), ("MM", "1990-01-01", "1"), ("SN", "1950-01-01", "1"),
+          ("EX", "1940-01-01", "1")]
+c84.executemany("INSERT INTO c_member (medicaid_id, dob, sex) VALUES (?,?,?)", people)
+c84.executemany("INSERT INTO raw_MCD_ROSTER (medicaid_id, sex, _drop, _file, _line) VALUES (?,?,'2025-01','r.csv',1)",
+                [(m, "M" if sx == "1" else "F") for m, _d, sx in people])
+claim("n0", "N0", "A", "60", "2025-01-01", "2025-01-03", dx=("Z3800",))          # a newborn's own birth: clean
+claim("n1", "N1", "B", "71", "2025-03-01", "2025-03-01", dx=("P0739",))          # perinatal code on an adult: a question
+claim("t10", "T10", "A", "60", "2022-06-01", "2022-06-03", dx=("O80",))          # delivery on the 10th birthday: clean
+claim("t9", "T9", "A", "60", "2022-06-01", "2022-06-03", dx=("O80",))            # the day before the 10th birthday
+claim("pb", "PB", "B", "71", "2020-01-01", "2020-01-01", dx=("I10",))            # care before birth
+# HD: a held roster row says the robot died; HS: a held roster row says female (both must be ignored)
+c84.execute("INSERT INTO raw_MCD_ROSTER (medicaid_id, sex, death_date, _drop, _file, _line, _held) VALUES ('HS','F','','2025-02','r.csv',2,'HOLD-BAD-DATE')")
+claim("hs", "HS", "A", "60", "2025-04-01", "2025-04-03", px=("0UT94ZZ",))       # hysterectomy, recorded male
+# MD: the contradiction sits only on the Medicaid claim's second code
+claim("md", "MD", "M", "IP", "2025-02-01", "2025-02-03", ver="MCD1")
+c84.execute("INSERT INTO raw_MCD_CLAIMS (claim_id, dx1, dx2, _drop, _file, _line) VALUES ('MCD1','I10','Z3800','2025-08','m.csv',1)")
+# BT: a typo corrected by adjustment (now Z6710 everywhere): clean. BL: a conflict that arrives on an adjustment
+claim("bt1", "BT", "B", "71", "2025-01-01", "2025-01-01", dx=("Z6741",), ver="bt1a")
+claim("bt2", "BT", "B", "71", "2025-03-01", "2025-03-01", dx=("Z6710",))
+c84.execute("DELETE FROM c_claim WHERE chain = 'bt1'")
+claim("bt1", "BT", "B", "71", "2025-01-01", "2025-01-01", dx=("Z6710",), ver="bt1b", adj="2")
+claim("bl1", "BL", "B", "71", "2025-01-01", "2025-01-01", dx=("Z6741",))
+claim("bl2", "BL", "B", "71", "2025-03-01", "2025-03-01", dx=("Z6741",), ver="bl2a")
+c84.execute("DELETE FROM c_claim WHERE chain = 'bl2'")
+claim("bl2", "BL", "B", "71", "2025-03-01", "2025-03-01", dx=("Z6730",), ver="bl2b", adj="2")
+# ED: an emergency visit (revenue 0451) 120 days after a hip fracture admission: not a stale initial encounter
+claim("ed1", "ED", "A", "60", "2025-01-01", "2025-01-05", dx=("S72001A",))
+claim("ed2", "ED", "A", "40", "2025-05-01", "2025-05-01", dx=("S72001A",))
+c84.execute("INSERT INTO raw_CCLF2 (cur_clm_uniq_id, clm_line_prod_rev_ctr_cd, _drop, _file, _line) VALUES ('ed2v','0451','2025-08','c2.csv',1)")
+claim("wk1", "WK", "B", "71", "2025-01-01", "2025-01-01", dx=("Z3A12",))        # 22 weeks in one day
+claim("wk2", "WK", "B", "71", "2025-01-02", "2025-01-02", dx=("Z3A34",))
+claim("wc1", "WC", "B", "71", "2025-01-01", "2025-01-01", dx=("Z3A30",))        # four weeks in 28 days: clean
+claim("wc2", "WC", "B", "71", "2025-01-29", "2025-01-29", dx=("Z3A34",))
+claim("kk1", "KK", "A", "60", "2025-01-01", "2025-01-05", px=("0TT20ZZ",))     # both kidneys out, twice
+claim("kk2", "KK", "A", "60", "2025-04-01", "2025-04-05", px=("0TT20ZZ",))
+claim("mm", "MM", "A", "60", "2025-04-01", "2025-04-03", dx=("O80",))           # a delivery, recorded male
+claim("sn1", "SN", "A", "60", "2025-03-01", "2025-03-10", ccn="360001")          # hospital and nursing facility at once
+claim("sn2", "SN", "A", "20", "2025-03-03", "2025-03-20", ccn="365001")
+claim("ex1", "EX", "A", "60", "2025-06-01", "2025-06-05", st="20", ccn="360001")  # expired, while a SNF claim runs on
+claim("ex2", "EX", "A", "20", "2025-05-20", "2025-06-15", ccn="365001")
+reality.run(c84)
+got = {}
+for rule, member, kind in c84.execute("SELECT rule, member, kind FROM r_flag"):
+    got.setdefault(member, set()).add((rule, kind))
+ok("N0" not in got and "T10" not in got, "R06: a newborn's own birth code and a delivery on the 10th birthday are clean (%s)" % got.get("N0", got.get("T10")))
+ok(got.get("N1") == {("R06", "question")}, "R06: a perinatal code on an adult is a question, not a verdict (%s)" % got.get("N1"))
+ok(got.get("T9") == {("R06", "impossible")}, "R06: a delivery the day before the 10th birthday (%s)" % got.get("T9"))
+ok(got.get("PB") == {("R14", "impossible")}, "R14: care before birth (%s)" % got.get("PB"))
+ok(got.get("HS") == {("R02", "question")}, "R02: a held roster row does not hide the question (%s)" % got.get("HS"))
+ok(("R06", "impossible") in got.get("MD", set()), "the Medicaid claim's second code is read (%s)" % got.get("MD"))
+ok("BT" not in got, "R13: a blood type corrected by adjustment is clean (%s)" % got.get("BT"))
+ok(got.get("BL") == {("R13", "question")}, "R13: a blood type conflict that arrives on an adjustment (%s)" % got.get("BL"))
+ok("ED" not in got, "R11: an emergency visit (0451) is not a stale initial encounter (%s)" % got.get("ED"))
+ok(got.get("WK") == {("R10", "question")} and "WC" not in got, "R10: 22 weeks in one day, not 4 weeks in 28 days (%s, %s)" % (got.get("WK"), got.get("WC")))
+ok(("R01", "impossible") in got.get("KK", set()), "R01: both kidneys removed twice (%s)" % got.get("KK"))
+ok(got.get("MM") == {("R02", "question")}, "R02: a delivery recorded male (%s)" % got.get("MM"))
+ok(got.get("SN") == {("R08", "impossible")}, "R08: a hospital and a nursing facility at once (%s)" % got.get("SN"))
+ok(("R04", "impossible") in got.get("EX", set()), "R04: a claim that runs on past an expired discharge (R08 too: the two stays overlap) (%s)" % got.get("EX"))
+
+# A load without the Medicaid claims feed, and a Part B table made from fewer columns, still runs (antigravity re-run)
+thin = load()
+thin.execute("DROP TABLE raw_MCD_CLAIMS")
+thin.execute("DROP TABLE raw_CCLF5")
+thin.execute("CREATE TABLE raw_CCLF5 (cur_clm_uniq_id, clm_dgns_1_cd, _drop, _file, _line INTEGER, _held)")
+try:
+    reality.run(thin)
+    ok(True, "a load missing a feed or columns still runs the checks")
+except sqlite3.OperationalError as e:
+    ok(False, "a load missing a feed or columns still runs the checks: %s" % e)
 
 print("%d failed" % bad)
 sys.exit(1 if bad else 0)

@@ -139,6 +139,19 @@ class WhatIf(unittest.TestCase):
     def setUp(self):
         self.c = ac.demo()
 
+    def test_preview_respects_suspension(self):
+        w = ac.what_if(self.c, "user:dana", "user:frank", NOW, TODAY, join=["grp:east-analysts"])
+        self.assertEqual(w["can_read"], [False, False])
+        self.assertEqual(w["readable_rows_gained"], [])
+
+    def test_preview_requires_known_principal_approved_group_and_direct_leave(self):
+        rt.propose(self.c, "new-group", [{"entity": "grp:new", "attr": "rights.kind", "value": "group"}],
+                   NOW, "user:sam")
+        for p, change in [("user:unknown", {"join": ["grp:analysts"]}),
+                          ("user:alice", {"join": ["grp:new"]}), ("user:alice", {"leave": ["grp:analysts"]})]:
+            with self.subTest(p=p, change=change), self.assertRaises(k.Refusal):
+                ac.what_if(self.c, "user:dana", p, NOW, TODAY, **change)
+
     def test_what_if_matches_doing_it_and_writes_nothing(self):
         before = self.c.execute("SELECT COUNT(*) FROM store").fetchone()[0]
         w = ac.what_if(self.c, "user:dana", "user:bob", NOW, TODAY, join=["grp:east-analysts"])

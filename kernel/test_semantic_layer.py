@@ -3,6 +3,7 @@
 """Witness checks for semantic_layer v0.1 (draft), on the stage-A Heronwood demo store. Each test has a known-bad case
 it must catch (the pilot rule). Run: python test_semantic_layer.py   (exits non-zero on any failure or if none ran)."""
 import json
+import sqlite3
 import sys
 
 import derpybase_mini as k
@@ -910,6 +911,8 @@ def t30_m3_filters():
     check("held date visible", sl.plan(conn, dict(Q, filters={"service_month": "(held)"},
           force_surface="surface:tall"))["rows"] == [{"service_month": "(held)", "claim_form": "PROF", "paid_amount": 777.0}])
     check("held date excluded from total", ask("service_month", "<=", months[1], dimensions=[])["rows"] == before)
+
+
 def t33_fact_statistics():
     """A rollup of sums cannot answer a fact mean, even at its own grain."""
     conn, _ = fresh()
@@ -929,6 +932,8 @@ def t33_fact_statistics():
           ["rows"] == [{"paid_amount": None}])
     sl.admit_rows(conn, "bad-stat", [("field:paid_amount", "source_attr", "claim_form")], "2099-02-01T00:00:00Z")
     check("text refused", sl.plan(conn, Q)["status"] == "refused: invalid fact statistic")
+
+
 def t33_m5_percentiles():
     """Round D M5: median and percentiles as rows (aggregation=percentile, percentile_of in (0, 100), non-additive).
     Known-bad: a rollup or a star of pre-summed rows steps aside and says why; additive or out-of-range definitions
@@ -1092,6 +1097,8 @@ def t31_m6_windows():
     check("distinct counts cannot be summed", sl.plan(conn, dict(q, measures=["claim_count"]))["status"].startswith("refused"))
     check("ordinary witness insufficient", sl.plan(conn, dict(Q, window=win,
           force_surface="surface:paid_by_service_month_form"))["status"].startswith("refused"))
+
+
 def t34_period_offset():
     """Calendar offsets compare independently gated months, including missing and revised periods."""
     conn, _ = fresh()
@@ -2351,6 +2358,8 @@ def t36_empty_distinct():
             for order in (["ids", "amount"], ["amount", "ids"]):
                 check("no observations %s %s" % (compute.__name__, order),
                       compute(items, [], order, fields) == [{"ids": 0, "amount": None}])
+
+
 def t36_c08_mart_audience_boundary_hardening():
     """C08 / PR 950 second-round boundary hardening (antigravity-derpy):
       1A. Kind-scoped _mart_attrs: publishing hwclm.status_flag must not allow filtering unpublished member.status_flag.
@@ -2436,8 +2445,7 @@ def t36_c08_mart_audience_boundary_hardening():
         ("field:secret_field", "transform", "none"), ("field:secret_field", "sensitivity", "restricted"),
     ], "2099-01-01T00:00:00Z")
     sl.admit_rows(conn, "c08-2-data", [("member:P008", "secret_dt", "2024-01-01")], "2099-02-01T00:00:00Z", origin="observed")
-    # Retract/supersede secret_dt at 2099-03-01 so it disappears from current while remaining in store at 2099-02-15
-    conn.execute("UPDATE store SET superseded_at = '2099-03-01T00:00:00Z' WHERE entity = 'member:P008' AND attr = 'secret_dt'")
+    # The mart must already exist at the February audience check.
     sl.admit_rows(conn, "c08-2-marts", [
         ("mart:m_hist_unpub", "mart_subject", "no secret field"),
         ("mart:m_hist_unpub", "mart_fields", "claim_count|plan_code|sex"),
@@ -2447,7 +2455,9 @@ def t36_c08_mart_audience_boundary_hardening():
         ("mart:m_hist_pub", "mart_fields", "claim_count|plan_code|sex|secret_field"),
         ("mart:m_hist_pub", "mart_surfaces", "surface:tall"),
         ("mart:m_hist_pub", "mart_scope_kind", "member"), ("mart:m_hist_pub", "mart_scope", "sex = M"),
-    ], "2099-03-02T00:00:00Z")
+    ], "2099-02-02T00:00:00Z")
+    # Retract/supersede secret_dt at 2099-03-01 so it disappears from current while remaining in store at 2099-02-15
+    conn.execute("UPDATE store SET superseded_at = '2099-03-01T00:00:00Z' WHERE entity = 'member:P008' AND attr = 'secret_dt'")
     ks_hist_int = sl.keyset(conn, "sex = M and anyattr(unit=SECRET_TAG)", "member",
                             known_at="2099-02-15T00:00:00Z", audience="internal")
     check("2: historical anyattr() refuses retracted restricted attr for internal audience",
@@ -2508,7 +2518,7 @@ def t36_c08_mart_audience_boundary_hardening():
         ("field:secret_field", "transform", "none"), ("field:secret_field", "sensitivity", "restricted"),
     ], "2099-01-01T00:00:00Z")
     sl.admit_rows(conn, "c08-2c-data", [("member:P008", "secret_dt", "2024-01-01")], "2099-02-01T00:00:00Z", origin="observed")
-    sl.admit_rows(conn, "c08-2c-edit", [("term:secret_dt", "unit", "CUR_TAG")], "2099-03-01T00:00:00Z")
+    # The mart must already exist at the February audience check.
     sl.admit_rows(conn, "c08-2c-marts", [
         ("mart:m_2c_unpub", "mart_subject", "no secret field"),
         ("mart:m_2c_unpub", "mart_fields", "claim_count|plan_code|sex"),
@@ -2518,7 +2528,8 @@ def t36_c08_mart_audience_boundary_hardening():
         ("mart:m_2c_pub", "mart_fields", "claim_count|plan_code|sex|secret_field"),
         ("mart:m_2c_pub", "mart_surfaces", "surface:tall"),
         ("mart:m_2c_pub", "mart_scope_kind", "member"), ("mart:m_2c_pub", "mart_scope", "sex = M"),
-    ], "2099-03-02T00:00:00Z")
+    ], "2099-02-02T00:00:00Z")
+    sl.admit_rows(conn, "c08-2c-edit", [("term:secret_dt", "unit", "CUR_TAG")], "2099-03-01T00:00:00Z")
     ks_2c_feb_old = sl.keyset(conn, "sex = M and anyattr(unit=HIST_TAG)", "member",
                               known_at="2099-02-15T00:00:00Z", audience="internal")
     check("2C: historical anyattr(HIST_TAG) refuses restricted attr for internal even after March edit to CUR_TAG",
@@ -2730,6 +2741,86 @@ def t78_labels():
           and sp_win_aud["rows"] == [] and "birth_year" not in sp_win_aud["status"])
 
 
+def t78_calendar():
+    import sqlite3
+    source, _ = fresh()
+    e = "flag:calendar"
+    spans = [(e, "flag_keys", "member:P008", "2025-01-01", "2025-06-01"),
+             (e, "flag_keys", "member:P012", "2025-07-01", "2026-01-01")]
+    may = []
+    for order in (spans, spans[::-1]):
+        conn = sqlite3.connect(":memory:")
+        source.backup(conn)
+        for i, span in enumerate(order):
+            base = [] if i else [(e, "flag_kind", "member"), (e, "flag_sensitivity", "internal")]
+            sl.admit_rows(conn, "calendar%d" % i, base + [span], "2099-01-0%dT00:00:00Z" % (i + 1))
+        for day, amount in (("2025-05-15", 45002.87), ("2025-06-01", 45002.87), ("2025-07-01", 558.40)):
+            q = dict(measures=["paid_amount"], dimensions=[], force_surface="surface:tall",
+                     keyset=dict(kind="member", expr="flag(calendar)", valid_on=day))
+            r = sl.plan(conn, q)
+            check("dated total " + day, r.get("rows") == [{"paid_amount": amount}])
+            if day == "2025-05-15":
+                may.append(k.receipts(conn, r["receipt"]))
+                check("version in receipt", "2025-06-01" in str(may[-1]) and day in str(may[-1]))
+        for day in ("2025-06-15", None):
+            check("no unique list " + str(day), sl.keyset(conn, "flag(calendar)", "member", valid_on=day)["status"] != "ok")
+    check("same May receipt", may[0] == may[1])
+
+    for i, (month, value) in enumerate((("07", 60), ("07", -60), ("10", 80), ("11", -80)), 1):
+        ent = "hwclm:NET%d#1" % i
+        sl.admit_rows(source, "net%d" % i, [(ent, "service_from", "2025-" + month + "-15"),
+                      (ent, "paid_delta", str(value)), (ent, "member_key", "member:P008")],
+                      "2026-01-0%dT00:00:00Z" % i, origin="observed")
+    for at, gross in ((None, (80, -80, 2)), ("2026-01-02T12:00:00Z", (0, 0, 0))):
+        r = sl.plan(source, dict(measures=["pmpm"], dimensions=[], known_at=at,
+                    filters={"month": {"op": ">=", "value": "2025-07"}}))
+        info = r.get("coverage", {}).get("month", {})
+        check("gross unmatched months " + str(at), tuple(info.get("uncovered_numerator_" + key)
+              for key in ("positive", "negative", "groups")) == gross)
+        check("same governed result", r["rows"] == [{"paid_amount": 0, "member_months": 150, "pmpm": 0}])
+        if not at:
+            check("gross receipt", "+80" in str(k.receipts(source, r["receipt"])) and "-80" in str(k.receipts(source, r["receipt"])))
+
+
+def t78_holdfilters():
+    conn, _ = fresh()
+    rows = []
+    for i, day in enumerate(("2046-05-31", "2046-06-01", "2046-06-30", "2046-07-01")):
+        e = "hwclm:BOUNDARY%d#1" % i
+        rows.extend([(e, "service_from", day), (e, "paid_delta", str(2 ** i)),
+                     (e, "bill_kind", "TELE", "2046-06-01", "2046-06-30")])
+    sl.admit_rows(conn, "boundaries", rows, "2099-01-01T00:00:00Z", origin="observed")
+    for label, expected in (("(held)", 6), ("(not recorded)", 9)):
+        q = dict(measures=["paid_amount"], dimensions=[],
+                 filters={"service_year": "2046", "bill_kind": label})
+        check("filter partitions hold dates " + label, sl.plan(conn, q)["rows"] == [{"paid_amount": expected}])
+
+
+def t78_history():
+    conn, _ = fresh()
+    e = "hwclm:EXPIRE#1"
+    sl.admit_rows(conn, "expire", [(e, "hw_claim_id", "EXPIRE"),
+                  (e, "paid_delta", "42.00", "2040-01-01", "2040-01-31")],
+                  "2098-01-01T00:00:00Z", origin="observed")
+    for day, value in (("2040-01-31", 42), ("2040-02-01", None)):
+        q = dict(measures=["paid_amount"], dimensions=[],
+                 keyset=dict(kind="hwclm", expr="hw_claim_id = EXPIRE", valid_on=day))
+        r = sl.plan(conn, q)
+        check("same key, fact valid on " + day, r["keyset"]["count"] == 1 and r["rows"] == [{"paid_amount": value}])
+    m = "mart:history"
+    at = "2099-01-01T00:00:00Z"
+    sl.admit_rows(conn, "scope", [(m, "mart_fields", "paid_amount|member_months|pmpm|service_month|coverage_month"),
+                  (m, "mart_surfaces", "surface:tall"),
+                  (m, "mart_scope_kind", "member"), (m, "mart_scope", "sex = F")], at)
+    sl.admit_rows(conn, "edit", [(m, "mart_scope", "sex = M")], "2099-02-01T00:00:00Z")
+    for measure, month, expected in (("paid_amount", "service_month", 25960.20), ("pmpm", "month", 1180.01)):
+        q = dict(measures=[measure], dimensions=[], filters={month: "2025-01"}, mart=m)
+        old = sl.plan(conn, dict(q, known_at=at))
+        check("historical " + measure, old["rows"][0][measure] == expected and old["mart"]["scope"] == "sex = F")
+        check("latest " + measure, sl.plan(conn, q)["mart"]["scope"] == "sex = M")
+        check("before mart " + measure, sl.plan(conn, dict(q, known_at=demo.SURFACES_AT))["status"].startswith("refused"))
+
+
 def t36_c78_fields():
     """CL-C78-FIELDS: unapproved and no-sensitivity fields never resolve in governed queries, never leak names in
     choices or previews or receipts, and never leak ratio existence before the audience check."""
@@ -2932,6 +3023,497 @@ def t36_c78_fields():
           and "birth_date" not in str(r_m_plan["steps"]) and "birth_date" not in str(rcpt_m_plan)
           and r_m_stitch["status"].startswith("refused") and "birth_date" not in str(r_m_stitch.get("mart", ""))
           and "birth_date" not in str(r_m_stitch["steps"]) and "birth_date" not in str(rcpt_m_stitch))
+
+
+def t36_c78_ratios():
+    """CL-C78-RATIOS: truthful blank/zero-denominator stitched ratio receipts, non-currency precision/reciprocal,
+    stock PMPM uncovered mass coverage diagnostics, stitch hardening (11 defects), and dated forward/reverse links."""
+    def _term(name, typ="decimal", unit=None, grain=None, anchor=None):
+        rows = [("term:" + name, "meaning", name), ("term:" + name, "type", typ), ("term:" + name, "owner", "test")]
+        if unit:
+            rows.append(("term:" + name, "unit", unit))
+        if grain:
+            rows.append(("term:" + name, "grain", grain))
+        if anchor:
+            rows.append(("term:" + name, "period_anchor", anchor))
+        return rows
+
+    # 1. Missing-ratio receipts (CPMM + non-sum numerator), zero denominator, overlap, grouped vs ungrouped CPMM
+    conn, _ = fresh()
+    sl.admit_rows(conn, "c78-r-defs",
+                  _term("cpmm", "decimal", "claims per member-month", "month", "service_from")
+                  + _term("avg_paid_m", "decimal", "USD", "claim", "service_from")
+                  + _term("avg_paid_pm", "decimal", "USD per member-month", "month", "service_from")
+                  + _term("allowed_amt", "decimal", "USD", "claim", "service_from")
+                  + _term("allowed_sum", "decimal", "USD", "claim", "service_from")
+                  + _term("paid_to_allowed", "decimal", "ratio", "claim", "service_from")
+                  + _term("mm_per_usd", "decimal", "member months per USD", "month", "service_from")
+                  + _term("missing_part_ratio", "decimal", "ratio", "month", "service_from")
+                  + _term("nested_ratio", "decimal", "ratio", "month", "service_from")
+                  + _term("ratio_non_at", "decimal", "ratio", "claim", "service_from")
+                  + _term("secret_mm", "integer", "member-month", "member-month", "coverage_month")
+                  + _term("pub_ratio_sec", "decimal", "USD per member-month", "month", "service_from")
+                  + [
+        ("field:cpmm", "label", "Claims per member-month"), ("field:cpmm", "role", "measure"),
+        ("field:cpmm", "aggregation", "ratio"), ("field:cpmm", "ratio_of", "claim_count|member_months"),
+        ("field:cpmm", "additivity", "non_additive"), ("field:cpmm", "sensitivity", "internal"),
+        ("field:avg_paid_m", "label", "Avg paid"), ("field:avg_paid_m", "role", "measure"),
+        ("field:avg_paid_m", "entity_kind", "hwclm"), ("field:avg_paid_m", "source_attr", "paid_delta"),
+        ("field:avg_paid_m", "aggregation", "avg"), ("field:avg_paid_m", "additivity", "non_additive"),
+        ("field:avg_paid_m", "sensitivity", "internal"),
+        ("field:avg_paid_pm", "label", "Avg paid per MM"), ("field:avg_paid_pm", "role", "measure"),
+        ("field:avg_paid_pm", "aggregation", "ratio"), ("field:avg_paid_pm", "ratio_of", "avg_paid_m|member_months"),
+        ("field:avg_paid_pm", "additivity", "non_additive"), ("field:avg_paid_pm", "sensitivity", "internal"),
+        ("field:allowed_sum", "label", "Allowed sum"), ("field:allowed_sum", "role", "measure"),
+        ("field:allowed_sum", "entity_kind", "hwclm"), ("field:allowed_sum", "source_attr", "allowed_amt"),
+        ("field:allowed_sum", "aggregation", "sum"), ("field:allowed_sum", "additivity", "additive"),
+        ("field:allowed_sum", "sensitivity", "internal"),
+        ("field:paid_to_allowed", "label", "Paid to allowed"), ("field:paid_to_allowed", "role", "measure"),
+        ("field:paid_to_allowed", "aggregation", "ratio"), ("field:paid_to_allowed", "ratio_of", "paid_amount|allowed_sum"),
+        ("field:paid_to_allowed", "additivity", "non_additive"), ("field:paid_to_allowed", "sensitivity", "internal"),
+        ("field:mm_per_usd", "label", "Member months per USD"), ("field:mm_per_usd", "role", "measure"),
+        ("field:mm_per_usd", "aggregation", "ratio"), ("field:mm_per_usd", "ratio_of", "member_months|paid_amount"),
+        ("field:mm_per_usd", "additivity", "non_additive"), ("field:mm_per_usd", "sensitivity", "internal"),
+        ("field:missing_part_ratio", "label", "Missing part ratio"), ("field:missing_part_ratio", "role", "measure"),
+        ("field:missing_part_ratio", "aggregation", "ratio"), ("field:missing_part_ratio", "ratio_of", "no_such_num|member_months"),
+        ("field:missing_part_ratio", "additivity", "non_additive"), ("field:missing_part_ratio", "sensitivity", "internal"),
+        ("field:nested_ratio", "label", "Nested ratio"), ("field:nested_ratio", "role", "measure"),
+        ("field:nested_ratio", "aggregation", "ratio"), ("field:nested_ratio", "ratio_of", "pmpm|member_months"),
+        ("field:nested_ratio", "additivity", "non_additive"), ("field:nested_ratio", "sensitivity", "internal"),
+        ("field:ratio_non_at", "label", "Ratio non at"), ("field:ratio_non_at", "role", "measure"),
+        ("field:ratio_non_at", "entity_kind", "hwclm"), ("field:ratio_non_at", "source_attr", "paid_delta"),
+        ("field:ratio_non_at", "aggregation", "ratio"), ("field:ratio_non_at", "ratio_of", "paid_amount|allowed_sum"),
+        ("field:ratio_non_at", "additivity", "non_additive"), ("field:ratio_non_at", "sensitivity", "internal"),
+        ("field:secret_mm", "label", "Secret MM"), ("field:secret_mm", "role", "measure"),
+        ("field:secret_mm", "entity_kind", "member"), ("field:secret_mm", "source_attr", "@month"),
+        ("field:secret_mm", "aggregation", "count"), ("field:secret_mm", "additivity", "semi_additive"),
+        ("field:secret_mm", "sensitivity", "restricted"),
+        ("field:pub_ratio_sec", "label", "Public over secret"), ("field:pub_ratio_sec", "role", "measure"),
+        ("field:pub_ratio_sec", "aggregation", "ratio"), ("field:pub_ratio_sec", "ratio_of", "paid_amount|secret_mm"),
+        ("field:pub_ratio_sec", "additivity", "non_additive"), ("field:pub_ratio_sec", "sensitivity", "public"),
+        ("field:paid_amount", "sensitivity", "public"),
+        # Zero-denominator claim (2035-01) and null-numerator + zero-denominator claim (2035-02)
+        ("hwclm:ZDEN1#1", "hw_claim_id", "ZDEN1"), ("hwclm:ZDEN1#1", "service_from", "2035-01-15"),
+        ("hwclm:ZDEN1#1", "paid_delta", "100.00"), ("hwclm:ZDEN1#1", "allowed_amt", "0.00"),
+        ("hwclm:ZDEN2#1", "hw_claim_id", "ZDEN2"), ("hwclm:ZDEN2#1", "service_from", "2035-02-15"),
+        ("hwclm:ZDEN2#1", "allowed_amt", "0.00"),
+    ], "2099-01-01T00:00:00Z")
+
+    # Missing-ratio: CPMM in 2025-08 (0 claims, 50 MM) must blame claim_count, not member_months
+    r_cpmm_aug = sl.plan(conn, {"measures": ["cpmm"], "dimensions": ["month"], "filters": {"month": "2025-08"}})
+    s3_cpmm = [s["detail"] for s in r_cpmm_aug["steps"] if s["joint"] == "S3 stitch"][0]
+    rcpt_cpmm = [r[4] for r in k.receipts(conn, r_cpmm_aug["receipt"]) if r[1] == "S3 stitch"][0]
+    check("CPMM Aug 2025 blames claim_count, not member_months, in steps and persisted receipt",
+          r_cpmm_aug["rows"] == [{"month": "2025-08", "claim_count": None, "member_months": 50, "cpmm": None}]
+          and "1 with no claim_count" in s3_cpmm and "0 with no member_months" in s3_cpmm and s3_cpmm == rcpt_cpmm)
+
+    # P08: non-sum numerator (avg) also blames numerator, not denominator
+    r_avg_aug = sl.plan(conn, {"measures": ["avg_paid_pm"], "dimensions": ["month"], "filters": {"month": "2025-08"}})
+    s3_avg = [s["detail"] for s in r_avg_aug["steps"] if s["joint"] == "S3 stitch"][0]
+    check("non-sum numerator (avg) blames numerator, not denominator",
+          "1 with no avg_paid_m" in s3_avg and "0 with no member_months" in s3_avg)
+
+    # P09 & P10: zero denominator returns "undefined (denominator 0)", never blank, and preserves numerator gap
+    r_zden = sl.plan(conn, {"measures": ["paid_to_allowed"], "dimensions": ["service_month"],
+                            "filters": {"service_month": "2035-01"}})
+    s3_zden = [s["detail"] for s in r_zden["steps"] if s["joint"] == "S3 stitch"][0]
+    check("zero denominator returns 'undefined (denominator 0)' instead of blank",
+          r_zden["rows"] and r_zden["rows"][0]["paid_to_allowed"] == "undefined (denominator 0)"
+          and "1 undefined (denominator 0)" in s3_zden and "0 with no allowed_sum" in s3_zden)
+
+    r_zboth = sl.plan(conn, {"measures": ["paid_to_allowed"], "dimensions": ["service_month"],
+                             "filters": {"service_month": "2035-02"}})
+    s3_zboth = [s["detail"] for s in r_zboth["steps"] if s["joint"] == "S3 stitch"][0]
+    check("null numerator + zero denominator preserves both causes in S3",
+          r_zboth["rows"] and r_zboth["rows"][0]["paid_to_allowed"] == "undefined (denominator 0)"
+          and "1 with no paid_amount" in s3_zboth and "1 undefined (denominator 0)" in s3_zboth)
+
+    # P11: grouped vs ungrouped count_distinct ratio consistency on empty claim slice (2025-08)
+    r_cpmm_u = sl.plan(conn, {"measures": ["cpmm"], "dimensions": [], "filters": {"month": "2025-08"}}, record=False)
+    check("ungrouped CPMM on empty claim slice matches grouped blank semantics",
+          r_cpmm_u["rows"] and r_cpmm_u["rows"][0]["cpmm"] is None)
+
+    # Reciprocal & P12: non-currency ratios preserve precision while USD PMPM stays 2dp cents
+    r_inv = sl.plan(conn, {"measures": ["mm_per_usd"], "dimensions": ["month"]}, record=False)
+    r_pmpm_mo = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month"]}, record=False)
+    inv_2501 = [x for x in r_inv["rows"] if x["month"] == "2025-01"][0]["mm_per_usd"]
+    pmpm_2501 = [x for x in r_pmpm_mo["rows"] if x["month"] == "2025-01"][0]["pmpm"]
+    nonzero_inv = sum(1 for x in r_inv["rows"] if isinstance(x["mm_per_usd"], (int, float)) and x["mm_per_usd"] > 0)
+    check("reciprocal mm_per_usd preserves all 18 positive rates and scales Jan 2025 to 1.26 while PMPM stays 790.90",
+          nonzero_inv == 18 and inv_2501 is not None and round(inv_2501 * 1000, 2) == 1.26 and pmpm_2501 == 790.90)
+
+    # Stock PMPM coverage beside rate (150 uncovered MM + $108 uncovered paid) vs 3 explicit $0 claims control
+    conn_tot, _ = fresh()
+    r_tot = sl.plan(conn_tot, {"measures": ["pmpm"], "dimensions": []})
+    rcpt_tot = [r[4] for r in k.receipts(conn_tot, r_tot["receipt"]) if r[1] == "S3 stitch"][0]
+    cov = r_tot.get("coverage") or {}
+    check("stock ungrouped PMPM keeps 312.94 and reports 150 uncovered member-months and $108 uncovered paid",
+          r_tot["rows"] and r_tot["rows"][0]["pmpm"] == 312.94
+          and cov.get("month", {}).get("uncovered_denominator") == 150
+          and cov.get("plan_code", {}).get("uncovered_numerator") == 108.0
+          and "150" in rcpt_tot and "108.0" in rcpt_tot)
+
+    # Control: 3 explicit $0 claims in Jul-Sep 2025 turn month uncovered MM from 150 -> 0 and change S3 receipt
+    conn_z, _ = fresh()
+    sl.admit_rows(conn_z, "c78-r-zero-claims", [
+        (f"hwclm:Z{i}#1", a, v) for i, dt in [(7, "2025-07-01"), (8, "2025-08-01"), (9, "2025-09-01")]
+        for a, v in [("hw_claim_id", f"Z{i}"), ("service_from", dt), ("paid_delta", "0.00"), ("claim_form", "PROF")]
+    ], "2099-01-01T00:00:00Z")
+    r_tot_z = sl.plan(conn_z, {"measures": ["pmpm"], "dimensions": []})
+    rcpt_tot_z = [r[4] for r in k.receipts(conn_z, r_tot_z["receipt"]) if r[1] == "S3 stitch"][0]
+    check("3 explicit $0 claims reduce month uncovered member-months to 0 and distinguish persisted S3 receipt",
+          r_tot_z["rows"][0]["pmpm"] == 312.94
+          and (r_tot_z.get("coverage") or {}).get("month", {}).get("uncovered_denominator") == 0
+          and rcpt_tot_z != rcpt_tot)
+
+    # Alias and qualified-ID dimension spellings preserve PMPM coverage diagnostics
+    plan_res = {d: sl.plan(conn_tot, {"measures": ["pmpm"], "dimensions": [d]}, record=False)
+                for d in ("plan_code", "field:plan_code", "Plan")}
+    plan_vals = {d: [(row[d], row["paid_amount"], row["member_months"], row["pmpm"]) for row in r["rows"]]
+                 for d, r in plan_res.items()}
+    base_plan_cov = plan_res["plan_code"].get("coverage") or {}
+    check("PMPM coverage matches across plan_code, field:plan_code, and Plan spellings",
+          all(r["status"] == "answered" for r in plan_res.values())
+          and plan_vals["field:plan_code"] == plan_vals["plan_code"]
+          and plan_vals["Plan"] == plan_vals["plan_code"]
+          and "plan_code" not in base_plan_cov
+          and base_plan_cov.get("month_x_plan_code", {}).get("status") == "checked"
+          and base_plan_cov.get("month_x_plan_code", {}).get("uncovered_denominator") == 150
+          and base_plan_cov.get("month_x_plan_code", {}).get("uncovered_numerator") == 108.0
+          and plan_res["field:plan_code"].get("coverage") == base_plan_cov
+          and plan_res["Plan"].get("coverage") == base_plan_cov)
+
+    month_res = {d: sl.plan(conn_tot, {"measures": ["pmpm"], "dimensions": [d]}, record=False)
+                 for d in ("month", "Month")}
+    month_vals = {d: [(row[d], row["paid_amount"], row["member_months"], row["pmpm"]) for row in r["rows"]]
+                  for d, r in month_res.items()}
+    base_month_cov = month_res["month"].get("coverage") or {}
+    check("PMPM coverage matches across month and Month role-play spellings",
+          all(r["status"] == "answered" for r in month_res.values())
+          and month_vals["Month"] == month_vals["month"]
+          and "month" not in base_month_cov
+          and base_month_cov.get("month_x_plan_code", {}).get("status") == "checked"
+          and base_month_cov.get("month_x_plan_code", {}).get("uncovered_denominator") == 150
+          and base_month_cov.get("month_x_plan_code", {}).get("uncovered_numerator") == 108.0
+          and month_res["Month"].get("coverage") == base_month_cov)
+
+    # P15, P16b, P17, P18, P19: stitch hardening
+    check("direct stitch refuses window and offset",
+          sl.stitch(conn, {"measures": ["pmpm"], "dimensions": ["month"],
+                           "window": {"order": "month", "op": "running_sum"}}, record=False)["status"].startswith("refused")
+          and sl.stitch(conn, {"measures": ["pmpm"], "dimensions": ["month"],
+                               "offset": {"field": "month", "lag_months": 1}}, record=False)["status"].startswith("refused"))
+    check("ratio at measures[1] routes to stitch refusal instead of bogus COUNT(DISTINCT)",
+          sl.plan(conn, {"measures": ["paid_amount", "ratio_non_at"], "dimensions": ["service_month"],
+                         "filters": {"service_month": "2024-01"}}, record=False)["status"] == "refused: a ratio is asked on its own")
+    check("missing field in ratio_of refuses cleanly instead of TypeError",
+          sl.plan(conn, {"measures": ["missing_part_ratio"], "dimensions": []}, record=False)["status"] == "refused: incomplete measure")
+    r_p18 = sl.plan(conn, {"measures": ["pub_ratio_sec"], "dimensions": [], "audience": "public"})
+    rcpt_p18 = list(k.receipts(conn, r_p18["receipt"])) if r_p18.get("receipt") else []
+    check("public ratio over restricted part refuses before leaking component names",
+          r_p18["status"] == "refused: audience" and "secret_mm" not in str(r_p18["steps"]) and "secret_mm" not in str(rcpt_p18))
+    check("ungrouped ratio-of-ratio refuses cleanly",
+          sl.plan(conn, {"measures": ["nested_ratio"], "dimensions": []}, record=False)["status"].startswith("refused"))
+
+    # Sentinel-bucket cross-join guard: unrelated members in '(conflict)' never emit a governed ratio
+    conn_s, _ = fresh()
+    sl.admit_rows(conn_s, "c78-r-sentinel", [
+        ("member:S1", "sex", "F", "2025-06-01", "2025-06-30"),
+        ("member:S1", "sex", "M", "2025-06-02", "2025-06-30"),
+        ("member:S2", "sex", "F", "2025-06-01", "2025-06-30"),
+        ("member:S2", "sex", "M", "2025-06-02", "2025-06-30"),
+        ("member:S2", "plan_code", "HMO-ADV", "2025-06-01", "2025-06-30"),
+        ("hwclm:SC1#1", "hw_claim_id", "SC1"), ("hwclm:SC1#1", "member_key", "member:S1"),
+        ("hwclm:SC1#1", "service_from", "2025-06-15"), ("hwclm:SC1#1", "paid_delta", "900.00"),
+    ], "2099-01-01T00:00:00Z")
+    r_sent = sl.plan(conn_s, {"measures": ["pmpm"], "dimensions": ["sex"], "filters": {"month": "2025-06"},
+                              "force_surface": "surface:tall"}, record=False)
+    conf_rows = [x for x in r_sent["rows"] if x.get("sex") == "(conflict)"]
+    check("sentinel '(conflict)' bucket does not silently compute a ratio across unrelated members",
+          bool(conf_rows) and conf_rows[0]["paid_amount"] == 900.0 and conf_rows[0]["member_months"] == 1
+          and conf_rows[0]["pmpm"] is None)
+
+    # 2. Dated links (reverse 1:N, forward N:1 first hop, downstream N:1 after 1:N, N:1->1:N KeyError, overlap & anchor)
+    conn_d, _ = fresh()
+    sl.admit_rows(conn_d, "c78-r-dated-setup",
+                  _term("member_age", "integer", "years", "member", "service_from")
+                  + _term("avg_age_loc", "decimal", "years", "member", "service_from")
+                  + _term("sum_age_loc", "decimal", "years", "member", "service_from")
+                  + _term("paid_by_pay_date", "decimal", "USD", "claim", "paid_date") + [
+        ("edge:join-member-hwclm", "from", "kind:member"), ("edge:join-member-hwclm", "kind", sl.P + "joins"),
+        ("edge:join-member-hwclm", "to", "kind:hwclm"), ("edge:join-member-hwclm", "rule", "one member has many claims"),
+        ("edge:join-member-hwclm", "join_from", "member_key"), ("edge:join-member-hwclm", "cardinality", "one_to_many"),
+        ("field:paid_by_pay_date", "label", "Paid by pay date"), ("field:paid_by_pay_date", "role", "measure"),
+        ("field:paid_by_pay_date", "entity_kind", "hwclm"), ("field:paid_by_pay_date", "source_attr", "paid_delta"),
+        ("field:paid_by_pay_date", "aggregation", "sum"), ("field:paid_by_pay_date", "additivity", "additive"),
+        ("field:paid_by_pay_date", "sensitivity", "internal"),
+        ("field:avg_age_loc", "label", "Avg age at locality"), ("field:avg_age_loc", "role", "measure"),
+        ("field:avg_age_loc", "entity_kind", "member"), ("field:avg_age_loc", "source_attr", "member_age"),
+        ("field:avg_age_loc", "aggregation", "avg"), ("field:avg_age_loc", "additivity", "non_additive"),
+        ("field:avg_age_loc", "locality", "member"), ("field:avg_age_loc", "sensitivity", "internal"),
+        ("field:sum_age_loc", "label", "Sum age at locality"), ("field:sum_age_loc", "role", "measure"),
+        ("field:sum_age_loc", "entity_kind", "member"), ("field:sum_age_loc", "source_attr", "member_age"),
+        ("field:sum_age_loc", "aggregation", "sum"), ("field:sum_age_loc", "additivity", "non_additive"),
+        ("field:sum_age_loc", "locality", "member"), ("field:sum_age_loc", "sensitivity", "internal"),
+        ("member:LOC1", "member_age", "70"), ("member:LOC2", "member_age", "30"), ("member:LOC3", "member_age", "50"),
+        ("provider:P_CARD", "specialty", "Cardiology"), ("provider:P_SURG", "specialty", "Surgery"),
+        # Reverse dated links (D0 / D5c / D5d)
+        ("hwclm:DL1#1", "hw_claim_id", "DL1"), ("hwclm:DL1#1", "service_from", "2046-06-30"),
+        ("hwclm:DL1#1", "paid_date", "2046-07-05"), ("hwclm:DL1#1", "paid_delta", "100.00"),
+        ("hwclm:DL1#1", "member_key", "member:LOC1", "2046-01-01", "2046-06-30"),
+        ("hwclm:DL1#1", "member_key", "member:LOC2", "2046-07-01", "2046-12-31"),
+        ("hwclm:DL2#1", "hw_claim_id", "DL2"), ("hwclm:DL2#1", "service_from", "2046-07-01"),
+        ("hwclm:DL2#1", "paid_delta", "100.00"),
+        ("hwclm:DL2#1", "member_key", "member:LOC1", "2046-01-01", "2046-06-30"),
+        ("hwclm:DL2#1", "member_key", "member:LOC2", "2046-07-01", "2046-12-31"),
+        ("hwclm:DL3#1", "hw_claim_id", "DL3"), ("hwclm:DL3#1", "service_from", "2046-08-01"),
+        ("hwclm:DL3#1", "paid_delta", "100.00"), ("hwclm:DL3#1", "member_key", "member:LOC1"),
+        ("hwclm:DL4#1", "hw_claim_id", "DL4"), ("hwclm:DL4#1", "service_from", "2046-09-01"),
+        ("hwclm:DL4#1", "paid_delta", "100.00"), ("hwclm:DL4#1", "member_key", "member:LOC2"),
+        ("hwclm:DL5#1", "hw_claim_id", "DL5"), ("hwclm:DL5#1", "service_from", "2046-10-01"),
+        ("hwclm:DL5#1", "paid_delta", "100.00"),
+        ("hwclm:DL5#1", "member_key", "member:LOC1", "2046-01-01", "2046-09-30"),
+        # Forward N:1 first hop & downstream N:1 after 1:N (D1a, D1b, D1c, D2a, D2b)
+        ("hwclm:DL2#1", "provider_key", "provider:P_CARD", "2046-01-01", "2046-06-30"),
+        ("hwclm:DL2#1", "provider_key", "provider:P_SURG", "2046-07-01", "2046-12-31"),
+        ("hwclm:DL5#1", "provider_key", "provider:P_CARD", "2046-01-01", "2046-09-30"),
+        ("hwclm:DL6#1", "hw_claim_id", "DL6"), ("hwclm:DL6#1", "service_from", "2046-11-01"),
+        ("hwclm:DL6#1", "paid_delta", "300.00"),
+        ("hwclm:DL6#1", "provider_key", "provider:P_CARD", "2046-01-01", "2046-12-31"),
+        ("hwclm:DL6#1", "provider_key", "provider:P_SURG", "2046-06-01", "2046-12-31"),
+    ], "2099-01-01T00:00:00Z")
+
+    r_dl = sl.plan(conn_d, {"measures": ["avg_age_loc", "sum_age_loc"], "dimensions": ["service_month"],
+                            "filters": {"service_month": {"op": ">=", "value": "2046-06"}},
+                            "anchor": "service_from", "force_surface": "surface:tall"}, record=False)
+    by_mo = {x["service_month"]: (x["avg_age_loc"], x["sum_age_loc"]) for x in r_dl["rows"]}
+    check("dated reverse 1:N links match all 5 months (Jun=70, Jul=30, Aug=70, Sep=30, Oct absent)",
+          by_mo.get("2046-06") == (70.0, 70.0) and by_mo.get("2046-07") == (30.0, 30.0)
+          and by_mo.get("2046-08") == (70.0, 70.0) and by_mo.get("2046-09") == (30.0, 30.0)
+          and "2046-10" not in by_mo)
+
+    # Anchor switch on DL1 (service_from=06-30 -> 70 vs paid_date=07-05 -> 30) and ambiguous anchor refusal
+    r_pay = sl.plan(conn_d, {"measures": ["avg_age_loc"], "dimensions": ["paid_month"],
+                             "filters": {"paid_month": "2046-07"}, "anchor": "paid_date",
+                             "force_surface": "surface:tall"}, record=False)
+    r_amb_a = sl.plan(conn_d, {"measures": ["avg_age_loc"], "dimensions": ["service_month"],
+                               "filters": {"service_month": "2046-06"},
+                               "force_surface": "surface:tall"}, record=False)
+    check("dated reverse link switches owner by anchor and refuses ambiguous anchor without anchor=",
+          r_pay["status"] == "answered" and r_pay["rows"] == [{"paid_month": "2046-07", "avg_age_loc": 30.0}]
+          and r_amb_a["status"] == "refused: ambiguous date anchor")
+
+    # Forward N:1 first hop (D1a disjoint -> Surgery, D1b expired -> not Cardiology, D1c overlap -> conflict)
+    r_f_dis = sl.plan(conn_d, {"measures": ["paid_amount"], "dimensions": ["specialty"],
+                               "filters": {"service_month": "2046-07"}, "force_surface": "surface:tall"}, record=False)
+    r_f_exp = sl.plan(conn_d, {"measures": ["paid_amount"], "dimensions": ["specialty"],
+                               "filters": {"service_month": "2046-10"}, "force_surface": "surface:tall"}, record=False)
+    r_f_ovl = sl.plan(conn_d, {"measures": ["paid_amount"], "dimensions": ["specialty"],
+                               "filters": {"service_month": "2046-11"}, "force_surface": "surface:tall"}, record=False)
+    check("forward N:1 first hop enforces covers_day on disjoint, expired, and overlapping links",
+          r_f_dis["rows"] == [{"specialty": "Surgery", "paid_amount": 100.0}]
+          and all(x["specialty"] != "Cardiology" for x in r_f_exp["rows"])
+          and r_f_ovl["rows"] == [{"specialty": "(conflict)", "paid_amount": 300.0}])
+
+    # Downstream N:1 after 1:N (D2a disjoint -> Surgery)
+    r_dn = sl.plan(conn_d, {"measures": ["avg_age_loc"], "dimensions": ["specialty"],
+                            "filters": {"service_month": "2046-07"}, "anchor": "service_from",
+                            "force_surface": "surface:tall"}, record=False)
+    check("downstream N:1 after 1:N enforces covers_day on dated provider_key",
+          r_dn["status"] == "answered" and r_dn["rows"] == [{"specialty": "Surgery", "avg_age_loc": 30.0}])
+
+    # D5a: overlapping single-owner reverse links refuse
+    sl.admit_rows(conn_d, "c78-r-ovl-rev", [
+        ("hwclm:DL7#1", "hw_claim_id", "DL7"), ("hwclm:DL7#1", "service_from", "2046-12-15"),
+        ("hwclm:DL7#1", "paid_delta", "100.00"),
+        ("hwclm:DL7#1", "member_key", "member:LOC1", "2046-11-01", "2046-12-31"),
+        ("hwclm:DL7#1", "member_key", "member:LOC2", "2046-12-01", "2046-12-31"),
+    ], "2099-01-02T00:00:00Z")
+    r_ovl_rev = sl.plan(conn_d, {"measures": ["avg_age_loc"], "dimensions": ["service_month"],
+                                 "filters": {"service_month": "2046-12"}, "anchor": "service_from",
+                                 "force_surface": "surface:tall"}, record=False)
+    r_ovl_other_month = sl.plan(conn_d, {"measures": ["avg_age_loc"], "dimensions": ["service_month"],
+                                         "filters": {"service_month": "2046-07"}, "anchor": "service_from",
+                                         "force_surface": "surface:tall"}, record=False)
+    check("overlapping single-owner reverse links refuse selected conflicting month without blocking clean months",
+          r_ovl_rev["status"] == "refused: conflicting single-owner reverse link"
+          and r_ovl_other_month["status"] == "answered"
+          and r_ovl_other_month["rows"] == [{"service_month": "2046-07", "avg_age_loc": 30.0}])
+
+    # D3: many_to_one -> one_to_many locality path (control + dated forward hops before 1:N expansion)
+    _d3_template, _ = fresh()
+
+    def _d3_base(extra_facts, tag):
+        cm = sqlite3.connect(":memory:")
+        _d3_template.backup(cm)
+        sl.admit_rows(cm, "c78-r-m2o-o2m-" + tag, _term("site_code", "text") + _term("site_key", "text") + [
+            ("kind:site", "label", "Site"),
+            ("edge:join-practice-site", "from", "kind:practice"), ("edge:join-practice-site", "kind", sl.P + "joins"),
+            ("edge:join-practice-site", "to", "kind:site"), ("edge:join-practice-site", "rule", "one practice has many sites"),
+            ("edge:join-practice-site", "join_from", "site_key"), ("edge:join-practice-site", "cardinality", "one_to_many"),
+            ("field:site_code", "label", "Site code"), ("field:site_code", "role", "dimension"),
+            ("field:site_code", "entity_kind", "site"), ("field:site_code", "source_attr", "site_code"),
+            ("field:site_code", "transform", "none"), ("field:site_code", "sensitivity", "internal"),
+            ("field:paid_loc_m2o", "label", "Paid loc"), ("field:paid_loc_m2o", "role", "measure"),
+            ("field:paid_loc_m2o", "entity_kind", "hwclm"), ("field:paid_loc_m2o", "source_attr", "paid_delta"),
+            ("field:paid_loc_m2o", "aggregation", "sum"), ("field:paid_loc_m2o", "additivity", "non_additive"),
+            ("field:paid_loc_m2o", "locality", "hwclm"), ("field:paid_loc_m2o", "sensitivity", "internal"),
+            ("hwclm:M2O1#1", "hw_claim_id", "M2O1"), ("hwclm:M2O1#1", "service_from", "2047-01-15"),
+            ("hwclm:M2O1#1", "paid_delta", "50.00"),
+        ] + _term("paid_loc_m2o", "decimal", "USD", "claim", "service_from") + extra_facts, "2099-01-01T00:00:00Z")
+        return cm
+
+    d3_req = {"measures": ["paid_loc_m2o"], "dimensions": ["site_code"],
+              "filters": {"service_month": "2047-01"}, "force_surface": "surface:tall"}
+
+    # Control: one practice with two sites fans out legitimately to NORTH and SOUTH
+    conn_m = _d3_base([
+        ("site:S1", "site_key", "practice:PR1"), ("site:S1", "site_code", "NORTH"),
+        ("site:S2", "site_key", "practice:PR1"), ("site:S2", "site_code", "SOUTH"),
+        ("provider:PRV1", "practice_key", "practice:PR1"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV1"),
+    ], "ctrl")
+    r_d3 = sl.plan(conn_m, d3_req, record=False)
+    check("many_to_one -> one_to_many locality path preserves legitimate two-site fanout",
+          r_d3["status"] == "answered"
+          and r_d3["rows"] == [{"site_code": "NORTH", "paid_loc_m2o": 50.0},
+                               {"site_code": "SOUTH", "paid_loc_m2o": 50.0}])
+
+    # D3a: disjoint dated provider_key before 1:N reaches only PRV1's site NORTH, never future PRV2's SOUTH
+    conn_d3a = _d3_base([
+        ("site:S1", "site_key", "practice:PR1"), ("site:S1", "site_code", "NORTH"),
+        ("site:S2", "site_key", "practice:PR2"), ("site:S2", "site_code", "SOUTH"),
+        ("provider:PRV1", "practice_key", "practice:PR1"),
+        ("provider:PRV2", "practice_key", "practice:PR2"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV1", "2047-01-01", "2047-01-31"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV2", "2047-02-01", "2047-12-31"),
+    ], "prov-disjoint")
+    r_d3a = sl.plan(conn_d3a, d3_req, record=False)
+    check("dated provider_key before 1:N selects only active provider site (NORTH, never future SOUTH)",
+          r_d3a["status"] == "answered" and r_d3a["rows"] == [{"site_code": "NORTH", "paid_loc_m2o": 50.0}])
+
+    # D3b: gap on provider_key (PRV1 ends Jan 14, PRV2 starts Feb 1) reaches neither named site
+    conn_d3b = _d3_base([
+        ("site:S1", "site_key", "practice:PR1"), ("site:S1", "site_code", "NORTH"),
+        ("site:S2", "site_key", "practice:PR2"), ("site:S2", "site_code", "SOUTH"),
+        ("provider:PRV1", "practice_key", "practice:PR1"),
+        ("provider:PRV2", "practice_key", "practice:PR2"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV1", "2047-01-01", "2047-01-14"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV2", "2047-02-01", "2047-12-31"),
+    ], "prov-gap")
+    r_d3b = sl.plan(conn_d3b, d3_req, record=False)
+    check("gap on dated provider_key before 1:N reaches neither named site and labels none on anchor date",
+          r_d3b["status"] == "answered"
+          and r_d3b["rows"] == [{"site_code": "(none on anchor date)", "paid_loc_m2o": 50.0}])
+
+    # D3c: overlapping owners on provider_key do not silently fan out; they report '(conflict)'
+    conn_d3c = _d3_base([
+        ("site:S1", "site_key", "practice:PR1"), ("site:S1", "site_code", "NORTH"),
+        ("site:S2", "site_key", "practice:PR2"), ("site:S2", "site_code", "SOUTH"),
+        ("provider:PRV1", "practice_key", "practice:PR1"),
+        ("provider:PRV2", "practice_key", "practice:PR2"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV1", "2047-01-01", "2047-01-31"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV2", "2047-01-10", "2047-12-31"),
+    ], "prov-ovl")
+    r_d3c = sl.plan(conn_d3c, d3_req, record=False)
+    check("overlapping dated provider_key before 1:N reports '(conflict)' instead of fanning out",
+          r_d3c["status"] == "answered" and r_d3c["rows"] == [{"site_code": "(conflict)", "paid_loc_m2o": 50.0}])
+
+    # D3d: intermediate practice_key dated (disjoint -> NORTH, gap -> none on anchor date, overlap -> conflict)
+    conn_d3d_dis = _d3_base([
+        ("site:S1", "site_key", "practice:PR1"), ("site:S1", "site_code", "NORTH"),
+        ("site:S2", "site_key", "practice:PR2"), ("site:S2", "site_code", "SOUTH"),
+        ("provider:PRV1", "specialty", "Cardiology"),
+        ("provider:PRV1", "practice_key", "practice:PR1", "2047-01-01", "2047-01-31"),
+        ("provider:PRV1", "practice_key", "practice:PR2", "2047-02-01", "2047-12-31"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV1"),
+    ], "prac-disjoint")
+    r_d3d_dis = sl.plan(conn_d3d_dis, d3_req, record=False)
+    conn_d3d_gap = _d3_base([
+        ("site:S1", "site_key", "practice:PR1"), ("site:S1", "site_code", "NORTH"),
+        ("site:S2", "site_key", "practice:PR2"), ("site:S2", "site_code", "SOUTH"),
+        ("provider:PRV1", "specialty", "Cardiology"),
+        ("provider:PRV1", "practice_key", "practice:PR1", "2047-01-01", "2047-01-14"),
+        ("provider:PRV1", "practice_key", "practice:PR2", "2047-02-01", "2047-12-31"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV1"),
+    ], "prac-gap")
+    r_d3d_gap = sl.plan(conn_d3d_gap, {"measures": ["paid_loc_m2o"], "dimensions": ["specialty", "site_code"],
+                                       "filters": {"service_month": "2047-01"}, "force_surface": "surface:tall"}, record=False)
+    conn_d3d_ovl = _d3_base([
+        ("site:S1", "site_key", "practice:PR1"), ("site:S1", "site_code", "NORTH"),
+        ("site:S2", "site_key", "practice:PR2"), ("site:S2", "site_code", "SOUTH"),
+        ("provider:PRV1", "specialty", "Cardiology"),
+        ("provider:PRV1", "practice_key", "practice:PR1", "2047-01-01", "2047-01-31"),
+        ("provider:PRV1", "practice_key", "practice:PR2", "2047-01-10", "2047-12-31"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV1"),
+    ], "prac-ovl")
+    r_d3d_ovl = sl.plan(conn_d3d_ovl, {"measures": ["paid_loc_m2o"], "dimensions": ["specialty", "site_code"],
+                                       "filters": {"service_month": "2047-01"}, "force_surface": "surface:tall"}, record=False)
+    check("dated intermediate practice_key before 1:N enforces covers_day on disjoint, gap, and overlap",
+          r_d3d_dis["status"] == "answered" and r_d3d_dis["rows"] == [{"site_code": "NORTH", "paid_loc_m2o": 50.0}]
+          and r_d3d_gap["status"] == "answered"
+          and r_d3d_gap["rows"] == [{"specialty": "Cardiology", "site_code": "(none on anchor date)", "paid_loc_m2o": 50.0}]
+          and r_d3d_ovl["status"] == "answered"
+          and r_d3d_ovl["rows"] == [{"specialty": "Cardiology", "site_code": "(conflict)", "paid_loc_m2o": 50.0}])
+
+    # D3e: dated reverse link on site_key uses upstream claim service_from anchor when site has no anchor of its own
+    conn_d3e = _d3_base([
+        ("site:S1", "site_key", "practice:PR1", "2047-01-01", "2047-01-31"), ("site:S1", "site_code", "NORTH"),
+        ("site:S2", "site_key", "practice:PR1", "2047-02-01", "2047-12-31"), ("site:S2", "site_code", "SOUTH"),
+        ("provider:PRV1", "practice_key", "practice:PR1"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV1"),
+    ], "site-dated")
+    r_d3e = sl.plan(conn_d3e, d3_req, record=False)
+    check("dated downstream 1:N site_key falls back to upstream claim anchor date",
+          r_d3e["status"] == "answered" and r_d3e["rows"] == [{"site_code": "NORTH", "paid_loc_m2o": 50.0}])
+
+    # D3e-scope: reverse-link conflict detection is scoped to reachable sites and selected upstream anchor dates
+    d3e_results = []
+    for tag, end_d, start_d in [
+        ("disjoint", "2047-01-31", "2047-02-01"),
+        ("feb-only-ovl", "2047-02-28", "2047-02-01"),
+        ("jan15-ovl", "2047-02-28", "2047-01-15"),
+    ]:
+        conn_sc = _d3_base([
+            ("site:S1", "site_key", "practice:PR1", "2047-01-01", end_d),
+            ("site:S1", "site_key", "practice:PR2", start_d, "2047-12-31"),
+            ("site:S1", "site_code", "NORTH"),
+            ("site:S2", "site_key", "practice:PR2"), ("site:S2", "site_code", "SOUTH"),
+            ("provider:PRV1", "practice_key", "practice:PR1"),
+            ("provider:PRV2", "practice_key", "practice:PR2"),
+            ("hwclm:M2O1#1", "provider_key", "provider:PRV1", "2047-01-01", "2047-01-31"),
+            ("hwclm:M2O1#1", "provider_key", "provider:PRV2", "2047-02-01", "2047-12-31"),
+        ], "site-scope-" + tag)
+        d3e_results.append(sl.plan(conn_sc, d3_req, record=False))
+    check("upstream-anchor reverse-link conflict check allows disjoint and Feb-only overlap on Jan 15, refuses Jan 15 overlap",
+          d3e_results[0]["status"] == "answered"
+          and d3e_results[0]["rows"] == [{"site_code": "NORTH", "paid_loc_m2o": 50.0}]
+          and d3e_results[1]["status"] == "answered"
+          and d3e_results[1]["rows"] == [{"site_code": "NORTH", "paid_loc_m2o": 50.0}]
+          and d3e_results[2]["status"] == "refused: conflicting single-owner reverse link")
+
+    # D3e-scope2: selected February claim hits the Feb overlap while filtered January stays clean,
+    # and an unreachable site's same-day Jan 15 conflict does not block the reachable NORTH site.
+    conn_sc2 = _d3_base([
+        ("site:S1", "site_key", "practice:PR1", "2047-01-01", "2047-02-28"),
+        ("site:S1", "site_key", "practice:PR2", "2047-02-01", "2047-12-31"),
+        ("site:S1", "site_code", "NORTH"),
+        ("site:S9", "site_key", "practice:PR2", "2047-01-01", "2047-02-28"),
+        ("site:S9", "site_key", "practice:PR3", "2047-01-15", "2047-12-31"),
+        ("site:S9", "site_code", "WEST"),
+        ("provider:PRV1", "practice_key", "practice:PR1"),
+        ("provider:PRV2", "practice_key", "practice:PR2"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV1", "2047-01-01", "2047-01-31"),
+        ("hwclm:M2O2#1", "hw_claim_id", "M2O2"), ("hwclm:M2O2#1", "service_from", "2047-02-15"),
+        ("hwclm:M2O2#1", "provider_key", "provider:PRV2"), ("hwclm:M2O2#1", "paid_delta", "75.00"),
+    ], "site-scope-reach")
+    r_sc2_jan = sl.plan(conn_sc2, d3_req, record=False)
+    r_sc2_feb = sl.plan(conn_sc2, {"measures": ["paid_loc_m2o"], "dimensions": ["site_code"],
+                                   "filters": {"service_month": "2047-02"}, "force_surface": "surface:tall"}, record=False)
+    check("reverse-link conflict check ignores unreachable sites and unselected dates, refuses selected overlapping date",
+          r_sc2_jan["status"] == "answered"
+          and r_sc2_jan["rows"] == [{"site_code": "NORTH", "paid_loc_m2o": 50.0}]
+          and r_sc2_feb["status"] == "refused: conflicting single-owner reverse link")
 
 
 if __name__ == "__main__":

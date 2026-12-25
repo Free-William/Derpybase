@@ -630,7 +630,7 @@ def _render_blind(state, rd, brief_id, outputs):
 
 
 SPANS = [  # (file, span id, renderer): a span is the text between <!--gen:ID--> and <!--/gen:ID--> in a hand-written file.
-    # README.md, AGENTS.md and kernel/README.md are hand-kept (Will's letter and its links); the generator doesn't write into them.
+    # README.md, AGENTS.md and kernel/README.md are hand-kept (their prose and links); the generator doesn't write into them.
     ("decision-trail/README.md", "stage-a-decisions", render_decision_table),
 ]
 SPAN_RE = "<!--gen:%s-->(.*?)<!--/gen:%s-->"

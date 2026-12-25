@@ -1,0 +1,79 @@
+07:18:59  Running with dbt=1.12.8
+07:18:59  Registered adapter: duckdb=1.12.0
+07:19:07  Found 9 models, 9 data tests, 530 macros
+07:19:07  
+07:19:07  Concurrency: 1 threads (target='local')
+07:19:07  
+07:19:10  1 of 9 START test check_K01 .................................................... [RUN]
+07:19:10  1 of 9 FAIL 1 check_K01 ........................................................ [FAIL 1 in 0.06s]
+07:19:10  2 of 9 START test check_K02 .................................................... [RUN]
+07:19:10  2 of 9 FAIL 1 check_K02 ........................................................ [FAIL 1 in 0.03s]
+07:19:10  3 of 9 START test check_K03 .................................................... [RUN]
+07:19:10  3 of 9 FAIL 1 check_K03 ........................................................ [FAIL 1 in 0.10s]
+07:19:10  4 of 9 START test check_K04 .................................................... [RUN]
+07:19:10  4 of 9 FAIL 1 check_K04 ........................................................ [FAIL 1 in 0.03s]
+07:19:10  5 of 9 START test check_K05 .................................................... [RUN]
+07:19:10  5 of 9 FAIL 1 check_K05 ........................................................ [FAIL 1 in 0.03s]
+07:19:10  6 of 9 START test check_K06 .................................................... [RUN]
+07:19:10  6 of 9 FAIL 1 check_K06 ........................................................ [FAIL 1 in 0.03s]
+07:19:10  7 of 9 START test check_K07 .................................................... [RUN]
+07:19:10  7 of 9 ERROR check_K07 ......................................................... [ERROR in 0.09s]
+07:19:10  8 of 9 START test check_K08 .................................................... [RUN]
+07:19:10  8 of 9 FAIL 1 check_K08 ........................................................ [FAIL 1 in 0.03s]
+07:19:10  9 of 9 START test check_K09 .................................................... [RUN]
+07:19:10  9 of 9 FAIL 1 check_K09 ........................................................ [FAIL 1 in 0.03s]
+07:19:10  
+07:19:10  Finished running 9 data tests in 0 hours 0 minutes and 2.87 seconds (2.87s).
+07:19:10  
+07:19:10  Completed with 9 errors, 0 partial successes, and 0 warnings:
+07:19:10  
+07:19:10  [ERROR]: in test check_K01 (tests/check_K01.sql)
+07:19:10    Got 1 result, configured to fail if != 0
+07:19:10  
+07:19:10    compiled code at target/compiled/planted/tests/check_K01.sql
+07:19:10  
+07:19:10  [ERROR]: in test check_K02 (tests/check_K02.sql)
+07:19:10    Got 1 result, configured to fail if != 0
+07:19:10  
+07:19:10    compiled code at target/compiled/planted/tests/check_K02.sql
+07:19:10  
+07:19:10  [ERROR]: in test check_K03 (tests/check_K03.sql)
+07:19:10    Got 1 result, configured to fail if != 0
+07:19:10  
+07:19:10    compiled code at target/compiled/planted/tests/check_K03.sql
+07:19:10  
+07:19:10  [ERROR]: in test check_K04 (tests/check_K04.sql)
+07:19:10    Got 1 result, configured to fail if != 0
+07:19:10  
+07:19:10    compiled code at target/compiled/planted/tests/check_K04.sql
+07:19:10  
+07:19:10  [ERROR]: in test check_K05 (tests/check_K05.sql)
+07:19:10    Got 1 result, configured to fail if != 0
+07:19:10  
+07:19:10    compiled code at target/compiled/planted/tests/check_K05.sql
+07:19:10  
+07:19:10  [ERROR]: in test check_K06 (tests/check_K06.sql)
+07:19:10    Got 1 result, configured to fail if != 0
+07:19:10  
+07:19:10    compiled code at target/compiled/planted/tests/check_K06.sql
+07:19:10  
+07:19:10  [ERROR]: in test check_K07 (tests/check_K07.sql)
+07:19:10    Runtime Error in test check_K07 (tests/check_K07.sql)
+  Conversion Error: timestamp field value out of range: "2026-99-99T99:99Z"
+  
+  LINE 6:       count(*) != 0 as should_warn,
+                                            ^
+07:19:10  
+07:19:10    compiled code at target/compiled/planted/tests/check_K07.sql
+07:19:10  
+07:19:10  [ERROR]: in test check_K08 (tests/check_K08.sql)
+07:19:10    Got 1 result, configured to fail if != 0
+07:19:10  
+07:19:10    compiled code at target/compiled/planted/tests/check_K08.sql
+07:19:10  
+07:19:10  [ERROR]: in test check_K09 (tests/check_K09.sql)
+07:19:10    Got 1 result, configured to fail if != 0
+07:19:10  
+07:19:10    compiled code at target/compiled/planted/tests/check_K09.sql
+07:19:10  
+07:19:10  Done. PASS=0 WARN=0 ERROR=9 SKIP=0 NO-OP=0 REUSED=0 TOTAL=9

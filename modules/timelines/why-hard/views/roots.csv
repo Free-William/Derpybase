@@ -1,0 +1,8 @@
+root,kinds,host lines,share,answer,first try
+world,io|net|clock|random|process|db,11840,56.2%,"Effects as rows: the program writes request rows and reads response rows; one runner does the effects and logs every one, so a run can be replayed",P1
+device,dom|draw|sound,7473,35.5%,"Scene rows and one painter: rows say what is on the page, one shared host piece paints it and reports clicks back as rows",P2
+speed,bits|lib,678,3.2%,"Lower rows to code and keep the code as a cache, checked equal",P4
+grammar,format,1038,4.9%,"Grammar rows plus one table-driven driver, with the host parser as a fast path",P3
+meaning,sys,44,0.2%,"Rows don't run inside an interpreter, so most of this disappears; the rest is a named gap",
+harness,cli|test,0,0.0%,"Already rows (option tables, checks.csv, probes)",
+rules,,0,0.0%,"Decision tables and rule rows with origin and approval, checked complete by a machine",P4|P5

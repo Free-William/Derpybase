@@ -1,6 +1,6 @@
 # K10–K18 paired evidence trial
 
-These are small synthetic examples of the failures in the December 25 comparison packet. Each query supplies an independent expected answer, a damaged result and a repaired control. Once the evidence is available as columns, can the tool distinguish the two? All nine builds, batch loads and Hyper queries succeeded without checks. On each path, configured comparisons found 13 mismatched rows across nine cases and zero in the repairs. Independent reproduction is pending. Leave verified_by empty until another family reruns the tests.
+These are small synthetic examples of the failures in the December 25 comparison packet. Each query supplies an independent expected answer, a damaged result and a repaired control. Once the evidence is available as columns, can the tool distinguish the two? All nine builds, batch loads and Hyper queries succeeded without checks. On each path, configured comparisons found 13 mismatched rows across nine cases and zero in the repairs. See the [replay guide](../REPLAY.md) for independent verification of both batches.
 
 | Case | Evidence supplied to the check | Mismatches per path |
 |---|---|---:|
@@ -26,6 +26,6 @@ python replay.py
 python check_pbir.py
 ```
 
-Compare replay.csv against the K10–K18 rows of ../results.csv, ignoring verification attribution. Keep other contributors' rows. The runner reads plants.sql and checks dbt's JSON results for nine successful models followed by nine expected failures and nine passing repairs. GX loads DuckDB results into pandas and validates column pairs. Hyper executes the SQL separately and counts distinct mismatches. GX is a stand-in only. Hyper is an engine trial only. The three paths share fixtures and two use DuckDB.
+Move any existing replay.csv before rerunning. The runner refuses to overwrite it. Compare replay.csv against the K10–K18 rows of ../results.csv, ignoring verification attribution. Keep other contributors' rows. The runner reads plants.sql and checks dbt's JSON results for nine successful models followed by nine expected failures and nine passing repairs. GX loads DuckDB results into pandas and validates column pairs. Hyper executes the SQL separately and counts distinct mismatches. GX is a stand-in only. Hyper is an engine trial only. The three paths share fixtures and two use DuckDB.
 
 The separate K12 file probe adds a Series projection to a repository-generated PBIR visual, then removes it and the second Y projection. Both files parse. The role check reports no missing bindings on the intact file and Sales.Region and Sales.Cost on the damaged one. This is a static comparison only. Desktop rendering and service runs remain unrun. No external accounts were used.

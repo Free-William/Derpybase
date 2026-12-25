@@ -1,4 +1,7 @@
 """Rebuild the K10–K18 trial in an isolated temporary project."""
+if not __debug__:
+    raise SystemExit("Run without Python optimization")
+
 import csv
 import json
 import os
@@ -8,13 +11,17 @@ import tempfile
 from importlib.metadata import version
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent
+if __name__ == "__main__":
+    if (ROOT / "replay.csv").exists():
+        raise SystemExit("Move the existing replay.csv before running again")
+
 os.environ.update(DBT_SEND_ANONYMOUS_USAGE_STATS="false", GX_ANALYTICS_ENABLED="false",
                   GE_USAGE_STATS="false", TQDM_DISABLE="1")
 import duckdb
 import great_expectations as gx
 from tableauhyperapi import Connection, HyperProcess, Telemetry
 
-ROOT = Path(__file__).resolve().parent
 parts = re.split(r"^-- (K\d+) .*\n", (ROOT / "plants.sql").read_text(), flags=re.M)
 cases = dict(zip(parts[1::2], parts[2::2]))
 assert list(cases) == [f"K{i}" for i in range(10, 19)]
@@ -100,7 +107,7 @@ if __name__ == "__main__":
             reason = "needs desktop GUI" if name in ("Power BI/Fabric", "Tableau Desktop") else "no provisioned service"
             rows.append([k, name, "", "unrun: " + reason, "unrun: " + reason,
                          "evidence/compare/derpy/README.md", ""])
-    with (ROOT / "replay.csv").open("w", newline="") as out:
+    with (ROOT / "replay.csv").open("x", newline="") as out:
         writer = csv.writer(out, lineterminator="\n")
         writer.writerow("catch tool version default_result with_check_result evidence_path verified_by".split())
         writer.writerows(sorted(rows))

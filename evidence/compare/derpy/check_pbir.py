@@ -1,4 +1,7 @@
 """K12 static negative control, without running Power BI."""
+if not __debug__:
+    raise SystemExit("Run without Python optimization")
+
 import json
 from pathlib import Path
 import sys

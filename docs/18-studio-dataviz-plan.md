@@ -247,7 +247,7 @@ A claim moves from "target" to "shown" only with evidence, under AGENTS.md's rul
 | **V3 usability** | Doc 13 follow-up 9: time on task and errors on named flagship questions, Studio against both tools, with people who know them. Sample size and tasks fixed in advance; a handful of people is a pilot, not a result |
 | **V4 survival** | Every chart has a SURVIVAL entry and a native open in each tool |
 | **V5 accessibility** | WCAG 2.2 AA on every view, automated plus one manual screen-reader pass |
-| **V6 independence** | Two fresh-context reviews per wave, one from another model family where possible (Will's independence policy) |
+| **V6 independence** | Two fresh-context reviews per wave, one from another model family where possible (the team's independence policy) |
 
 ## 9. What we won't do
 
@@ -272,7 +272,7 @@ A claim moves from "target" to "shown" only with evidence, under AGENTS.md's rul
 
 ## 12. What the two fresh-context reviews changed
 
-Two reviewers read this plan cold, without our notes (Will's independence policy): one as a Tableau and Power BI practitioner, one checking every claim against the code. Both are Claude models, so a cross-family read is still owed.
+Two reviewers read this plan cold, without our notes (the team's independence policy): one as a Tableau and Power BI practitioner, one checking every claim against the code. Both are Claude models, so a cross-family read is still owed.
 
 - **Framing.** "Ahead" and "can't" became "could" and "don't enforce by default"; the title no longer says "pass".
 - **The gap table** gained rows analysts rely on (LOD, user calculations, sets and bins, Excel and CSV export, subscriptions, explain-a-change, security, embedding, certification), split Tableau's and Power BI's chart lists where they differ, and stopped understating Copilot and both tools' accessibility.
@@ -283,7 +283,7 @@ Two reviewers read this plan cold, without our notes (Will's independence policy
 
 Our human, starting the build: "Be sure not to lock it into their approach too much, we're going to want to add the ability to use tall tables and nested dimensions on the attributes incorporated with regular stars and DMs and we'll also want to add all the node/vector type vizzes they can't do. We're just making sure we have everything they do to establish that bar." And later: "I think we can also just include Gephi or Cytoscape."
 
-**The engine.** `semantic-layer/ux/viz/viz.js` (model and tests in `viz/README.md`). A chart reads a frame of cells that carry values and states, built from a star, from tall rows (with nested attribute paths and multi-valued attributes), or from nodes and edges. That's the shape Will asked to keep open: section 5's viz spec is in place, but browser-checked, not yet compiled through `plan()` (K1).
+**The engine.** `semantic-layer/ux/viz/viz.js` (model and tests in `viz/README.md`). A chart reads a frame of cells that carry values and states, built from a star, from tall rows (with nested attribute paths and multi-valued attributes), or from nodes and edges. That's the shape the project owner asked to keep open: section 5's viz spec is in place, but browser-checked, not yet compiled through `plan()` (K1).
 
 | Plan item | State |
 |---|---|
@@ -298,7 +298,7 @@ Our human, starting the build: "Be sure not to lock it into their approach too m
 | 2.1 to 2.9 | Scatter and bubble, heatmap with a small-cell guard, small multiples, KPI cards, top N with ties, sort, box and strip, histogram, combo. Also treemap, waterfall and nested axes. 2.6 (fixed-grain calculations in the formula studio) and 2.8's drill paths across views are not done; highlight from the legend is |
 | 2.10 / K2 | Not done: Studio's browser planner still checks every chart |
 | Network | Cytoscape.js 3.35.0 (MIT, vendored) lays out the network view; Gephi by GEXF |
-| Target setting | Advanced, Tableau native, Power BI native (Will, 2026-12-03). `DViz.NATIVE` grades every view, calculation and feature native, extension or drawn per tool, with what data it needs. Native modes grey and refuse what the tool lacks and keep result states. The in-tool plugin reads the same table |
+| Target setting | Advanced, Tableau native, Power BI native (project owner, 2026-12-03). `DViz.NATIVE` grades every view, calculation and feature native, extension or drawn per tool, with what data it needs. Native modes grey and refuse what the tool lacks and keep result states. The in-tool plugin reads the same table |
 
 **Evidence.** 124 engine checks; 58 of 58 deliberate mutations caught; 222 checks in Chromium on the real draft store (every view draws or refuses on eight questions, chart and table agree on result states, belief matches the kernel, exports and keyboard work); kernel semantic-layer tests 20 of 20 (140 checks). Two fresh-context reviews (a code review and a BI practitioner's read) found 9 confirmed bugs and a list of chrome problems; each fix has a new witness check, and the pull request lists them. A cross-family review is still owed.
 

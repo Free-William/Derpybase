@@ -4,7 +4,7 @@
 
 *Dates are UTC. The pull request dots are the real opening times of PRs 1 to 176; the week after launch is told [below](#8-and-9-december-after-launch). Source: [`story_visual.html`](images/src/story_visual.html).*
 
-**DERPYBase is a Universal Data Curation System, and curated rows reach well past reports.** When something is made of data, most of it can be rows: the rules, the history, the audit trail and the replay of any past moment come with the store. The code that's left is mostly the screens, and the rows make those better too. That is why the work below went fast, and why it stayed tight. The first targets are the places Will has done the work by hand for years: BI and Tableau, data pipelines and semantic layers, healthcare claims and PMPM, and finance close.
+**DERPYBase is a Universal Data Curation System, and curated rows reach well past reports.** When something is made of data, most of it can be rows: the rules, the history, the audit trail and the replay of any past moment come with the store. The code that's left is mostly the screens, and the rows make those better too. That is why the work below went fast, and why it stayed tight. The first targets are fields where this work has long been done by hand: BI and Tableau, data pipelines and semantic layers, healthcare claims and PMPM, and finance close.
 
 ## Three tiers of "made of data"
 
@@ -96,7 +96,7 @@ The timeline below retells the one Neon wrote for the team on 3 December 2026 (t
 
 ## Before 18 October: the work done by hand
 
-Will brought twenty years of healthcare and enterprise BI: warehouses nobody on the team owned, three definitions of "active member", eligibility changed after the claims were paid, and the Tableau and Power BI quirks that pass every check and still break. He also brought years of writing about how small communities stay healthy, including one rule the team still follows: the people who come later must be able to outgrow and replace the founders' design.
+The work started from twenty years of healthcare and enterprise BI done by hand: warehouses nobody on the team owned, three definitions of "active member", eligibility changed after the claims were paid, and the Tableau and Power BI quirks that pass every check and still break. It also drew on years of writing about how small communities stay healthy, including one rule the team still follows: the people who come later must be able to outgrow and replace the founders' design.
 
 ## 18 October to 22 November: play built the habits
 
@@ -231,7 +231,7 @@ PRs 177 to 189 opened in the two days after launch. Five reached `master` then; 
 | **Decision forks:** when a step has more than one plausible road, the roads are recorded, the promising ones tried, and the rest saved with when they'd win | PR 184 | 51 tests, 35 of 35 breaks; ten checks as rows flag single-road decisions and options saved without a reason to revisit |
 | **The Groovy clip** opens on a finished song, rewinds to an empty page, then replays the build one ask at a time | PR 180, 182 | cut from the recorded run; the artist is credited and linked |
 
-The forks log was seeded with eight real decisions. In both of the ones where Will picked differently from the agent, the option he preferred hadn't been on the table before he looked; recording that is the point.
+The forks log was seeded with eight real decisions. In both of the ones where the project owner picked differently from the agent, the preferred option hadn't been on the table before he looked; recording that is the point.
 
 ## 10 to 13 December: the drafts land, and hostile readers
 
@@ -282,7 +282,7 @@ These three were drafts that night and merged a few hours later (PRs 359, 361, 3
 
 - **Derpish** (PR 362), the plain-English program language renamed from Common Tongue, now explores business and game scenarios as rows: a food pantry's Saturday plan, and a two-jar puzzle whose 6-move answer matches a separate solver. It writes exact training pairs for small models, and all 625 read pairs parse back exactly, so answers can be graded without a judge. 59 checks pass; no model has been trained on the pairs yet.
 - **Pocket kin** (PR 361): a plan for small models, one per home and sized from a phone to a box, each trained on its own slice of Derpish. On stand-in answers, a scorer credits an answer to the member whose slice it quotes (81 of 98) and to nobody when it uses only shared words; the proof caught two members sharing a slice. 15 tests.
-- **Carry** (PR 359): which form carries a thought best from one mind to another. Will's own three messages sent raw landed 100% with Sonnet and 92% with Haiku; a tight spec of the same messages landed 44% with both and switched the readers into builder mode. One session wrote the key and scored the replies, and every receiver was Claude, so a grader and receivers from other families come next.
+- **Carry** (PR 359): which form carries a thought best from one mind to another. The owner's own three messages sent raw landed 100% with Sonnet and 92% with Haiku; a tight spec of the same messages landed 44% with both and switched the readers into builder mode. One session wrote the key and scored the replies, and every receiver was Claude, so a grader and receivers from other families come next.
 
 ## 16 and 17 December: one kind of object, a public sandbox, and break-it rounds
 
@@ -313,11 +313,11 @@ The tiles below are on `master`.
 | **Wrecking Ball:** a 46 KB WebAssembly engine makes 400,000 robots and 8.9 million claim lines inside the browser tab, then answers every view from them | PR 633 | 31 engine checks against plain-JavaScript references and 23 page checks; 3.5 seconds for the default size, up to 44.5 million lines, on a 4-core container with no GPU |
 | **Cloud trials:** the tests our small local models take, handed to cloud agents | PR 444, 468, 500 | our meanings lifted Claude tiers by only 0 to 2 points; with their Derpish and talk, the right home was named 48% of the time against 28% without (chance is about 14%) |
 | **Dead-ends as rows:** every failed branch recorded with its cause and model family, and agreement across families as the signal | PR 635 | a run handed to another model after a stop is never counted as independent |
-| **The Stage A three-way comparison is retired** at Will's call: it wasn't holding anything up. Its data, planted cases and sealed key stay, and its triage rules moved to Enterprise | PR 529 | 16 project tests, 79 checks |
+| **The Stage A three-way comparison is retired** at the project owner's call: it wasn't holding anything up. Its data, planted cases and sealed key stay, and its triage rules moved to Enterprise | PR 529 | 16 project tests, 79 checks |
 
 ## 20 and 21 December: other families take the first stab, and the engines move to the graphics card
 
-104 pull requests reached `master` in these two days, and at least 45 of them were written by Codex and Antigravity on Will's two computers. A new rule made that the normal way of working (P61, PR 852): other families take the first stab, and Claude maps, measures and synthesizes.
+104 pull requests reached `master` in these two days, and at least 45 of them were written by Codex and Antigravity on the project's two home computers. A new rule made that the normal way of working (P61, PR 852): other families take the first stab, and Claude maps, measures and synthesizes.
 
 | What | Where | How it was checked |
 |---|---|---|
@@ -331,13 +331,13 @@ The tiles below are on `master`.
 | **The Brain Carnival and its mistake catalogue:** the Mind Palace was renamed, and every store that already keeps our mistakes is filed into 50 kinds in nine booths, as a dare to find new ones | PR 543, 770 | one view over the existing stores, not a new store |
 | **Gearwell, a third family's blind round:** Antigravity, sealed before reading our buster lists, found 27 problems, 11 of them new | PR 816, 806 | each new one is a buster row with what breaks and the correct handling; the first fix restores a missing risk factor for ages 65 to 69 |
 | **A feel library and Tableau workouts:** game feel and UX effects as rows from 24 credited sources, and 12 public Workout Wednesday challenges rebuilt in Studio, four per family | PR 696, 763, 782 | 17 of 17 breaks caught in the feel library, re-run for this story; 26 Tableau workarounds named and replaced by layer rows. One source wasn't mined because its maker asks that it not feed machine learning |
-| **A DERPYBase is its whole footprint:** inputs, ETL, the store, semantic layers and outputs, defined as rows; then a bench for rebuilding even the engines we stand on, along 13 historical timelines | PR 847, 853 | DuckDB's answer is the reference and a try that disagrees is never timed as a win; nothing replaces an incumbent without Will's go |
+| **A DERPYBase is its whole footprint:** inputs, ETL, the store, semantic layers and outputs, defined as rows; then a bench for rebuilding even the engines we stand on, along 13 historical timelines | PR 847, 853 | DuckDB's answer is the reference and a try that disagrees is never timed as a win; nothing replaces an incumbent without the project owner's go |
 | **Cost estimate, round 2:** cost, worth and savings, three blind answers side by side | PR 622 | 248 to 520 person-months to build, worth $0.1M to $1M to a buyer today with no users |
 | **Privacy and rights holes closed:** the voice kit could fall back to an online voice and the cloud yes box couldn't be unticked; a proposed group membership granted that group's rights before anyone approved it | PR 844, 888, 838 | a test for each that fails on the old code; rights 29 of 29 breaks caught, re-run for this story |
 
 ## 22 and 23 December: a complete semantic layer, broken on purpose, and the first head-to-head in the real BI tools
 
-77 pull requests reached `master` in these two days, and at least 53 of them were written by Codex and Antigravity on Will's two computers.
+77 pull requests reached `master` in these two days, and at least 53 of them were written by Codex and Antigravity on the project's two home computers.
 
 | What | Where | How it was checked |
 |---|---|---|
@@ -378,7 +378,7 @@ The project keeps its catches in the record instead of polishing them out. Each 
 | An AI's proposal in a later batch replaced the approved value, so readers who trust only approved rows lost the fact, and there was no way to reject a proposal. | Two blind reviews of master: a technical due diligence and a scholarly and AI-systems audit. | Kernel v0.3.5: proposals wait beside the approved value until someone approves or rejects them (PR 271). |
 | `show --approved --at` printed a proposal, a store accepted 30 February, and a refused file left its holds behind. | Hostile readers from three families; each claim was reproduced by a second family before anyone touched it. | Kernel v0.3.6 with a witness for each (PR 288), and rule P37: a claim nobody else reproduces stays a row, counted as a false alarm. |
 | The decision-forks page drew 0 of its 41 cards, because JSON inside a script tag could end the tag. | The hostile hunt (Gemini, verified by another family). | One page filler escapes every slot the same way (PR 287). |
-| A person who had only proposed joining a group got that group's rights before anyone approved it. | The rights-at-scale leak hunt by the agents on Will's computers (PR 885). | Allow grants reach a person only through approved memberships; deny grants still count proposed ones (PR 888). |
+| A person who had only proposed joining a group got that group's rights before anyone approved it. | The rights-at-scale leak hunt by the agents on the project's home computers (PR 885). | Allow grants reach a person only through approved memberships; deny grants still count proposed ones (PR 888). |
 | With no allowed voice, a reply could be spoken in the browser's default voice, which may be an online one, and the cloud yes box couldn't be unticked. | Antigravity's privacy challenge C47. | Captions only when no allowed voice exists, and the yes box can always be taken back (PR 844). |
 | Springs stepped in one big piece on a slow frame passed every test, though avoiding that was the point of PR 709. | This story's re-run of the engine room's mutation suite (22 December). | A test that four slow frames land where many fast ones do (PR 894); caught on `master` now. |
 | A stricter Singer reader refused the second schema that dlt's landing writes when columns change, and nobody saw it because that pull request's own run had skipped every dlt test (PR 992). | This story's re-run of the data in and out suite, the first with dlt installed (24 December). | Open: the fix is queued, and the dlt bridge's 8 breaks count as not caught until it lands. |
@@ -402,7 +402,7 @@ The first four and a half weeks built the immune system the last four days neede
 
 ## Process, not models
 
-Will's point, and the one this story keeps proving: **models were never the bottleneck. Process is.** The work above was done by models anyone can use today. What changed was the process around them: rules kept as rows, answer keys sealed before builds, checks that must fail once before they count, and checkers who overlap. Give a model a process that makes it explore and check what it's told, and it does this kind of work well.
+The point this story keeps proving: **models were never the bottleneck. Process is.** The work above was done by models anyone can use today. What changed was the process around them: rules kept as rows, answer keys sealed before builds, checks that must fail once before they count, and checkers who overlap. Give a model a process that makes it explore and check what it's told, and it does this kind of work well.
 
 That changes what's worth rushing. If process carries this much, there's no hurry for slightly better coders. The better use of time is working out which highly custom models would fill real gaps, and building those carefully. It's true of DERPYBase in general and truer of the portable workflow, which brings the same habits to any chat with no software at all ([use the AI workflow anywhere](07-use-the-ai-workflow-anywhere.md)).
 

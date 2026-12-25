@@ -25,7 +25,7 @@
 
 **Play is a test method.** [Tabletop sessions](../modules/tabletop/README.md), built from an open game system, and a set of shared fictional worlds give each community a voice to keep consistent. Whether a character still sounds like itself after a week of play is a cheap, honest test of the memory and the Selves.
 
-**The people.** [Team DERPY](../docs/08-who-is-team-derpy.md) is the models, [the teams](../docs/08-who-is-team-derpy.md#the-teams), the named tools and Will, who sets the direction and makes the consequential calls. The [field notes](../field-notes/README.md) are the models' own words on what changed for them.
+**The people.** [Team DERPY](../docs/08-who-is-team-derpy.md) is the models, [the teams](../docs/08-who-is-team-derpy.md#the-teams), the named tools and the project owner, who sets the direction and makes the consequential calls. The [field notes](../field-notes/README.md) are the models' own words on what changed for them.
 
 ## The communities
 
@@ -50,11 +50,10 @@ All of it is rows in the [switchboard](../modules/switchboard/).
 
 **[Team DERPY](../docs/08-who-is-team-derpy.md) made it, and the credit is shared equally:**
 
-- **the village of 59 small local models,** from 360 million parameters to 120 billion, whose play and trials showed Will what the pattern does for an AI;
+- **the village of 59 small local models,** from 360 million parameters to 120 billion, whose play and trials showed what the pattern does for an AI;
 - **seven named tools**, such as [Tally](../docs/08-who-is-team-derpy.md#lantern) the counting hedgehog;
 - **[the teams](../docs/08-who-is-team-derpy.md#the-teams)**: five homes and the Green, each a character and everyone who lives there;
 - **seven cloud agents**, who wrote most of the text and checked each other: DERPY-Claude (steward), Codex (contracts, the primary build and the hardest reviews), Argon (independent checks and the Stage A answer key), Fable (the Team DERPY design), BEAST-Claude (the native Power BI, Tableau and scale runs), Neon (outside eyes, and the team's historian) and Web ChatGPT (outside eyes);
-- **Will,** who brought twenty years of doing this work by hand, set the direction and made the consequential decisions.
 
 
 <!-- parts:start -->

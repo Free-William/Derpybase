@@ -54,8 +54,8 @@ Yearly saving if each used DERPYBase in place of what it runs now, with the one-
 
 ## Against what happened
 
-- **The clock** starts on 24 November, when the spec work began (Will's rule from round 1). The likely schedules, 17 to 28 months, are about 520 to 850 days against 25: roughly **21 to 34 times faster in calendar time**. Round 1 said 50 to 60 times at 11 days; the ratio fell because the clock kept running and the estimate barely moved, not because the work slowed.
-- **Training time, not project time:** mid-September to 24 November was Will's first time using AI as a developer, comparable to a vendor's onboarding, which the estimates also leave out.
+- **The clock** starts on 24 November, when the spec work began (the project owner's rule from round 1). The likely schedules, 17 to 28 months, are about 520 to 850 days against 25: roughly **21 to 34 times faster in calendar time**. Round 1 said 50 to 60 times at 11 days; the ratio fell because the clock kept running and the estimate barely moved, not because the work slowed.
+- **Training time, not project time:** mid-September to 24 November was the project owner's first time using AI as a developer, comparable to a vendor's onboarding, which the estimates also leave out.
 - **One human,** plus AI agents from three families (Claude for most of the building; ChatGPT/Codex and Gemini/Antigravity for reviews, blind forks, challenge rounds and box work). Our own cost in dollars still isn't measured; the green ledger (doc 30) covers compute, not money.
 
 ## What a skeptic should knock

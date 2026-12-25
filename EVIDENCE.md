@@ -16,7 +16,7 @@ Counts in the tables are as of master `ad6b9482` (24 December 2026). Records add
 
 | A reader's worry | What the records show | Where to check |
 |---|---|---|
-| "It's one AI grading its own homework." | Three model families (Claude, OpenAI's Codex and ChatGPT, Google's Gemini through Antigravity) plus local models build and review each other's work. Of 607 merged pull requests, 208 came from Codex and Antigravity branches (`box/...`), and Claude-built work is reviewed by them in turn. Reviews regularly say **changes requested** even when every test passes, and the author answers with a fix and regression tests. Reviews feed the work rather than hold it (rule P34); what holds a merge is Will's go. | [Worked examples](#six-worked-examples), [`evidence/reviews/`](evidence/reviews/) |
+| "It's one AI grading its own homework." | Three model families (Claude, OpenAI's Codex and ChatGPT, Google's Gemini through Antigravity) plus local models build and review each other's work. Of 607 merged pull requests, 208 came from Codex and Antigravity branches (`box/...`), and Claude-built work is reviewed by them in turn. Reviews regularly say **changes requested** even when every test passes, and the author answers with a fix and regression tests. Reviews feed the work rather than hold it (rule P34); what holds a merge is the project owner's go. | [Worked examples](#six-worked-examples), [`evidence/reviews/`](evidence/reviews/) |
 | "The '26 bugs, zero false alarms' line can't be checked." | The claim sheets and the verification sheets are here, except three OpenAI claim sheets (BEAST-DEC13-01..03) that exist only in the private folder; the ledger lists them. 26 claims: 14 from Claude hunters, 8 from Gemini, 4 from OpenAI. Every one was reproduced by at least one *other* family before any fix. No claim that was assessed failed to reproduce. Some second checks were left "unassessed" (see the exact counts below), so "zero false alarms" means zero among those assessed. | [`evidence/hostile-2026-12-13/`](evidence/hostile-2026-12-13/) |
 | "It's an EAV toy. It won't handle a few million rows." | Studio's dashboards were run over 3.7 million to **928 million claims**, the full **NYC 311** public dataset (46.2 million requests), and a synthetic **1 billion-claim** Medicaid set. The claims are wide rows in DuckDB; beside them sits the tall table of curated facts (22.3 million rows at the billion rung, 78.7 million at 928M). Every answer matched a plain SQL query over the raw claims to the cent. Studio's answers matched across two machines at the smaller rungs, and plain DuckDB's at 928M. Five core dashboard moves stayed at 15-51 ms up to 1 billion claims. This measures the query side; the gate's own scale run is about 1 million rows. The page names where things break. | [Scale](#scale-what-was-measured-and-why-it-holds), [`evidence/scale/`](evidence/scale/) |
 | "It's a Python prototype; real speed would mean a rewrite." | Derpish rows generate C, Rust, DuckDB SQL and WebGPU shaders. The C also compiles to WebAssembly and ARM. Across three programs, each CPU target matched the interpreter on all 60,000 rows. On the Radeon GPU, each of three layouts matched all 20,000 rows per program. Larger runs timed repeated inputs up to 16 million rows, with only a spot check at scale. Across the 252 programs in the shipped packs, the reach is narrower and has a known bug: 68 lower today, and an audit on 24 December found 13 of those 68 give different answers on the compiled targets because of a field-name bug, now being fixed. | [Any language, one answer](#any-language-one-answer), [the audit](evidence/audits/2026-12-24-c53-metal-rungs-audit-antigravity-derpy.md) |
@@ -57,17 +57,17 @@ The team writes logic once, as rows, and moves it to whatever form fits the job:
 
 ## How work moves
 
-Every change goes through the same loop. The person who started the project, Will, decides direction and gives the go for merges. Agents do everything else, and no agent's work is accepted on its own word.
+Every change goes through the same loop. The project owner decides direction and gives the go for merges. Agents do everything else, and no agent's work is accepted on its own word.
 
 ```mermaid
 flowchart TD
-    A[Will's ask, kept word for word] --> B[Interpretation written apart from the words<br/>Q / I / D / A, rule P25]
+    A[The owner's ask, kept word for word] --> B[Interpretation written apart from the words<br/>Q / I / D / A, rule P25]
     B --> C[Predictions and answer keys sealed by hash<br/>before anyone builds]
     C --> D[Build on a branch<br/>rows first, code only where rows can't]
     D --> E[Tests, each proven able to fail<br/>deliberate breaks must be caught]
     E --> F[Review by a different model family]
     F -->|changes requested| D
-    F -->|approved| G[Will's go, then merge]
+    F -->|approved| G[The owner's go, then merge]
     G --> H[Later re-runs and hostile readers<br/>try to break master again]
     H -->|a claim| I[Another family must reproduce it<br/>before any fix, rule P37]
     I --> D
@@ -181,8 +181,8 @@ As of master `ad6b9482` (24 December 2026). Only the merged count and the change
 ## What this evidence does not show
 
 - **The private folder is only sampled here.** It has several thousand files. The copies in `evidence/` were picked to show typical work, including failures, not the best moments only.
-- **Claude built most of the work that other families challenge.** 83 of the 85 challenge targets were Claude's. Other families review, fix and take bounties. By rule (P34) they don't block a Claude thread. Merges wait for Will's go.
-- **Readers of this repository are mostly AIs, and so are the checkers.** People have tested the product (Will found five Build-tab gaps in his first minute, [what went wrong](testing/usability/what-went-wrong.md)). There are no outside users or production deployments yet.
+- **Claude built most of the work that other families challenge.** 83 of the 85 challenge targets were Claude's. Other families review, fix and take bounties. By rule (P34) they don't block a Claude thread. Merges wait for the owner's go.
+- **Readers of this repository are mostly AIs, and so are the checkers.** People have tested the product (the project owner found five Build-tab gaps in the first minute, [what went wrong](testing/usability/what-went-wrong.md)). There are no outside users or production deployments yet.
 - **All data is synthetic or public.** Nothing here has run on a real client's records.
 
 ## Where to go next

@@ -109,7 +109,7 @@ We move to Power BI when every line below has its named evidence:
 | 4 | A Tableau user doesn't miss a chart | The V1 coverage list (doc 18 section 8) is agreed in the team, and every chart on it is in Studio with DERPY's cues (T3, T4) |
 | 5 | The honest-chart comparison is recorded | V2 run natively, with tool versions, as observed behaviour, not "they can't" |
 | 6 | The sources Tableau teams use are covered | T5's tests pass against SQL Server, Snowflake, Postgres and files |
-| 7 | Every module was checked independently | Two fresh-context reviews each, one from another model family where possible (Will's independence policy), linked from the PR |
+| 7 | Every module was checked independently | Two fresh-context reviews each, one from another model family where possible (the team's independence policy), linked from the PR |
 
 Not on the list: scale (the steward's), and adoption by real teams (presence).
 

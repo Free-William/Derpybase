@@ -13,7 +13,7 @@
 
 **Incomplete semantic layer.** Any semantic layer that can't hold a star, a data mart and a key-set filter at the same time, or can't explain what is going on inside it. Typical signs: a fan trap or chasm trap that inflates totals or forces a refusal, a number nobody can trace back to its source, and a middle you can't explore without a separate load.
 
-**Key set.** A Boolean filter over the tall side: has, lacks, held, comparisons, in, origin, approval, anyattr and via, combined with and, or and not, evaluated at a knowledge cutoff and semi-joined onto the key of whichever surface answers (spec 19). It decides which rows count without changing how the surface answers, so it never multiplies a measure. Will's description: a robust asynchronous attribute filter.
+**Key set.** A Boolean filter over the tall side: has, lacks, held, comparisons, in, origin, approval, anyattr and via, combined with and, or and not, evaluated at a knowledge cutoff and semi-joined onto the key of whichever surface answers (spec 19). It decides which rows count without changing how the surface answers, so it never multiplies a measure. In short: a robust asynchronous attribute filter.
 
 **Key flag.** A key set with a name, saved as rows so it can be reused: a dimension on a star, a filter on a dashboard, or the scope of a data mart (Cedar Valley's complex eligibility and retro period are key flags).
 

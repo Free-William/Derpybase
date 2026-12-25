@@ -87,6 +87,11 @@ and advanced."* And (12:13Z): it covers the whole universal architecture and the
 *"as if we had visited that world, and now we're just filling in the gaps and exploring it more thoroughly."*
 
 So this part reads everything we've built as a **field report from that world**, and lists what we haven't mapped yet.
+
+**We're not replacing code.** Will (12:25Z): *"we're curating the building blocks so that any code we need always has
+what it needs and newer code concepts aren't held back by older requirements."* That is why the twin rule keeps code
+beside its rows rather than banning it: the curated rows are the building blocks, and any code (today's Python, next
+decade's language, a chip back end) is built from them and checked against them.
 It's a second terrain tree, `curation-won` (the same 17 eras plus 7 where curation won or lost without code: version
 control, catalogs, temporal databases, Wikipedia, git, provenance standards, git for data), sealed before the walk.
 
@@ -105,7 +110,8 @@ control, catalogs, temporal databases, Wikipedia, git, provenance standards, git
   branches but can't say why they died.
 - **Code got curated first.** Version control gave code history, authors and review in 1972; data kept being
   overwritten. That is why code became "the truth". In the curation world data gets that first, and code is the
-  derived copy, which is the twin rule.
+  derived copy, which is the twin rule: not replacing code, but curating the building blocks every piece of code is
+  made from.
 - **Most of what we're changing is curation.** Of 16 changes, curation explains 11 better (the gate, two clocks,
   append-only, decision forks, the twin rule's *checked equal*, memory and Selves, the complete layer's explorable
   middle, blind takes, the footprint, tasks, the process log), 3 fit both, and 2 are data and speed (the metal ladder,
@@ -124,7 +130,8 @@ hardware (3), architecture (4) and processes (4). The biggest language differenc
 *inside every value* (R1-R3), with lineage per value (R2) the first thing to measure. Programs under the same gate as
 facts (R8) and staleness (R11) are the cheapest new ones.
 
-**The goal (Will, 12:15Z): bring our whole architecture up to that world's standards, as a team task.** The gaps are a
+**The goal (Will, 12:15Z): bring our whole architecture up to that world's standards, as a team task.** Each standard
+curates a building block, so code that needs it (old or new) finds it there. The gaps are a
 measurable to-do list, like the twin check: each row in `responsible.csv` says how we'll know it's met (`measure`),
 who takes the first step (`owner`), and the evidence once it's done; W11 refuses "met" without evidence.
 `whyhard.py build` writes [`views/standards.csv`](views/standards.csv), the 24 standards plus the 15 host-code gaps,

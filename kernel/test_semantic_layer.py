@@ -2789,6 +2789,18 @@ def t36_c78_fields():
           and "birth_date" not in str(r_m_stitch["steps"]) and "birth_date" not in str(rcpt_m_stitch))
 
 
+def t78_keyset_followup():
+    conn, _ = fresh()
+    sl.admit_rows(conn, "numeric-control", [("hwclm:decimal", "paid_delta", "64.00")],
+                  "2099-01-01T00:00:00Z")
+    for expr in ("paid_delta in (64)", "paid_delta = 64", "not not paid_delta in (64)"):
+        r = sl.key_filter(conn, "hwclm", expr)
+        check("decimal spelling matches " + expr, "hwclm:decimal" in r["keys"])
+    for value in ("abc", ["64", "abc"], {"cmp": "<", "value": "abc"}):
+        r = sl.key_filter(conn, "hwclm", [{"attribute": "paid_delta", "value": value}])
+        check("form refuses nonnumeric literal", "numeric" in r["status"] and "count" not in r)
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

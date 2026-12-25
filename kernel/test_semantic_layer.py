@@ -207,6 +207,33 @@ def t6_refusals():
           sl.plan(conn, {"measures": ["claim_form"]})["status"] == "refused: not a measure")
 
 
+def t78_safety():
+    conn, _ = fresh()
+    for value in ("New Town", 'A "quoted" place', "A|B", ")", "and"):
+        for form in (value, [value], {"cmp": "=", "value": value}):
+            r = sl.key_filter(conn, "member", [{"attribute": "zip3", "value": form}])
+            check("literal round trip " + repr(form), r["status"] == "ok" and r["count"] == 0
+                  and sl.keyset(conn, r["plan_keyset"]["expr"], "member")["count"] == 0)
+    for form in ("Family medicine", ["Family medicine", "No such specialty"], {"cmp": "=", "value": "Family medicine"}):
+        result = sl.key_filter(conn, "provider", [{"attribute": "specialty", "value": form}])
+        check("spaced specialty selects eight providers", result.get("count") == 8)
+    check("Boolean words remain data", sl.key_filter(conn, "member", [
+          {"attribute": "sex", "value": "F or sex = M"}]).get("count") == 0)
+    before = sl.plan(conn, Q)["rows"]
+    for entity, attr in (("dimval:specialty_subgroup/primary-care", "parent_value"),
+                         ("field:paid_amount", "label"), ("surface:tall", "sql_object")):
+        view = {"dimval": "sem_dimvals", "field": "sem_field_rows", "surface": "sem_surfaces"}[entity.split(":")[0]]
+        def snapshot():
+            return conn.execute("SELECT * FROM " + view + " WHERE entity=?", (entity,)).fetchall()
+        old = snapshot()
+        sl.admit_rows(conn, "pending-" + attr, [(entity, attr, "Pending")], "2099-01-01T00:00:00Z",
+                      origin="inferred", policy={"name": "pending", "auto_approve": ()})
+        check("pending row present " + entity, conn.execute(
+            "SELECT 1 FROM current WHERE entity=? AND attr=? AND approval='proposed'", (entity, sl.P + attr)).fetchone())
+        check("approved pivot survives proposal " + entity, old and snapshot() == old)
+    check("proposal leaves governed rows intact", sl.plan(conn, Q).get("rows") == before)
+
+
 def t7_proposed_never_leaks():
     conn, _ = fresh()
     sl.admit_rows(conn, "new-measure", [("term:avg_paid", "meaning", "proposed average"), ("term:avg_paid", "type", "decimal"),
@@ -757,8 +784,9 @@ def t23_multi_level_dimensions_are_rows():
           all(demo.SPECIALTY_SUBGROUP[r["specialty"]] == r["specialty_subgroup"]
               and demo.SUBGROUP_GROUP[r["specialty_subgroup"]] == r["specialty_group"] for r in groups["rows"]))
     up = lambda code: conn.execute("SELECT " + sl.transform_sql(sl.field(conn, "specialty_group"), ":c"), {"c": code}).fetchone()[0]
-    check("a code with no parent row shows as (ungrouped), not as missing", up("Dermatology") == "(ungrouped)" and up("Cardiology")
-          == "Clinicians")
+    check("a code with no parent row shows as (ungrouped), not as missing",
+          sl._dimension_label(up("Dermatology")) == "(ungrouped)" and up("Dermatology") == sl._dimension_key("(ungrouped)")
+          and up("Cardiology") == "Clinicians")
     check("a missing code stays missing", up(None) is None)
     sl.admit_rows(conn, "loop", [("field:specialty_subgroup", "group_of", "specialty_group")], "2099-01-01T00:00:00Z")
     check("a group_of loop is refused, not followed", sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["specialty_group"]})[
@@ -2672,6 +2700,166 @@ def t36_c08_mart_audience_boundary_hardening():
           r_4_unreadable["status"] == r_4_unknown["status"] and r_4_unreadable["status"].startswith("refused"))
 
 
+def t78_states():
+    """CL-C78-STATES: literal '(ungrouped)', '(conflict)', and '(held)' stay data (escaped once at the API edge),
+    typed state blobs pass through every transform untouched, and two approved dimval parents produce '(conflict)'."""
+    import sqlite3
+    base, _ = fresh()
+    base.commit()
+    at = "2099-01-01T00:00:00Z"
+
+    # Helper: add a left3 field on specialty and date-level fields on a dated provider attr for P5
+    c = sqlite3.connect(":memory:")
+    base.backup(c)
+    sl.admit_rows(c, "st-model", [
+        ("term:eff_date", "meaning", "Effective date"), ("term:eff_date", "type", "date"),
+        ("term:eff_date", "owner", "test"),
+        ("term:specialty_left3", "meaning", "Specialty 3-char prefix"), ("term:specialty_left3", "type", "text"),
+        ("term:specialty_left3", "owner", "test"),
+        ("field:specialty_left3", "label", "Specialty left3"), ("field:specialty_left3", "role", "dimension"),
+        ("field:specialty_left3", "entity_kind", "provider"), ("field:specialty_left3", "source_attr", "specialty"),
+        ("field:specialty_left3", "transform", "left3"), ("field:specialty_left3", "sensitivity", "internal"),
+    ] + [
+        row for lv in ("day", "week", "month", "quarter", "year") for row in (
+            ("term:eff_" + lv, "meaning", "Effective " + lv), ("term:eff_" + lv, "type", "text"),
+            ("term:eff_" + lv, "owner", "test"),
+            ("field:eff_" + lv, "label", "Effective " + lv), ("field:eff_" + lv, "role", "dimension"),
+            ("field:eff_" + lv, "entity_kind", "provider"), ("field:eff_" + lv, "source_attr", "eff_date"),
+            ("field:eff_" + lv, "transform", lv), ("field:eff_" + lv, "sensitivity", "internal"),
+        )
+    ], at)
+
+    # P1/P2/P8: literal '(ungrouped)' mapped to 'Named group' beside unmapped leaf 'Dermatology' and 'Cardiology'
+    sl.admit_rows(c, "st-ungrouped", [
+        ("dimval:specialty/literal-spec", "dim_field", "specialty"),
+        ("dimval:specialty/literal-spec", "dim_value", "LiteralSpec"),
+        ("dimval:specialty/literal-spec", "parent_value", "(ungrouped)"),
+        ("dimval:specialty_subgroup/literal-ungrouped", "dim_field", "specialty_subgroup"),
+        ("dimval:specialty_subgroup/literal-ungrouped", "dim_value", "(ungrouped)"),
+        ("dimval:specialty_subgroup/literal-ungrouped", "parent_value", "Named group"),
+        ("provider:P_LIT", "specialty", "LiteralSpec"),
+        ("provider:P_UNM", "specialty", "Dermatology"),
+        ("provider:P_CRD", "specialty", "Cardiology"),
+        ("hwclm:ST1#1", "service_from", "2040-01-15"), ("hwclm:ST1#1", "paid_delta", "3"), ("hwclm:ST1#1", "provider_key", "provider:P_LIT"),
+        ("hwclm:ST2#1", "service_from", "2040-01-15"), ("hwclm:ST2#1", "paid_delta", "17"), ("hwclm:ST2#1", "provider_key", "provider:P_UNM"),
+        ("hwclm:ST3#1", "service_from", "2040-01-15"), ("hwclm:ST3#1", "paid_delta", "5"), ("hwclm:ST3#1", "provider_key", "provider:P_CRD"),
+    ], at, origin="observed")
+    f_jan = {"service_month": "2040-01"}
+    r_sub = sl.plan(c, dict(measures=["paid_amount"], dimensions=["specialty_subgroup"], filters=f_jan), record=False)
+    by_sub = {r["specialty_subgroup"]: r["paid_amount"] for r in r_sub["rows"]}
+    check("P2: 1-hop literal '(ungrouped)' stays separate from unmapped state",
+          by_sub == {"\\(ungrouped)": 3.0, "(ungrouped)": 17.0, "Medical specialties": 5.0})
+    r_sub_lit = sl.plan(c, dict(measures=["paid_amount"], dimensions=[],
+                                filters={**f_jan, "specialty_subgroup": "\\(ungrouped)"}), record=False)
+    r_sub_st = sl.plan(c, dict(measures=["paid_amount"], dimensions=[],
+                               filters={**f_jan, "specialty_subgroup": "(ungrouped)"}), record=False)
+    check("P2: escaped filter selects literal '(ungrouped)' ($3) and state filter selects unmapped ($17)",
+          r_sub_lit["rows"] == [{"paid_amount": 3.0}] and r_sub_st["rows"] == [{"paid_amount": 17.0}])
+
+    r_grp = sl.plan(c, dict(measures=["paid_amount"], dimensions=["specialty_group"], filters=f_jan), record=False)
+    by_grp = {r["specialty_group"]: r["paid_amount"] for r in r_grp["rows"]}
+    check("P1: unmapped leaf never inherits literal '(ungrouped)' grandparent",
+          by_grp == {"Named group": 3.0, "(ungrouped)": 17.0, "Clinicians": 5.0})
+    r_tree = sl.plan(c, dict(measures=["paid_amount"], dimensions=["specialty_group", "specialty_subgroup"],
+                             filters=f_jan, shape="tree"), record=False)
+    check("P8: shape='tree' has no spurious conflict between literal and state '(ungrouped)'",
+          r_tree["status"] == "answered" and not r_tree.get("graph", {}).get("conflicts"))
+
+    # P5 & P7: overlapping-span '(conflict)' untouched by every transform, and literal '(conflict)' stays data
+    sl.admit_rows(c, "st-conflict", [
+        ("provider:P_CONF", "specialty", "Cardiology", "2040-01-01", "2040-12-31"),
+        ("provider:P_CONF", "specialty", "Dermatology", "2040-02-01", "2040-12-31"),
+        ("provider:P_CONF", "eff_date", "2040-02-10", "2040-01-01", "2040-12-31"),
+        ("provider:P_CONF", "eff_date", "2040-02-20", "2040-02-01", "2040-12-31"),
+        ("provider:P_LITCONF", "specialty", "(conflict)"),
+        ("hwclm:ST4#1", "service_from", "2040-02-15"), ("hwclm:ST4#1", "paid_delta", "13"), ("hwclm:ST4#1", "provider_key", "provider:P_CONF"),
+        ("hwclm:ST5#1", "service_from", "2040-02-15"), ("hwclm:ST5#1", "paid_delta", "7"), ("hwclm:ST5#1", "provider_key", "provider:P_LITCONF"),
+    ], at, origin="observed")
+    f_feb = {"service_month": "2040-02"}
+    r_c7 = sl.plan(c, dict(measures=["paid_amount"], dimensions=["specialty"], filters=f_feb), record=False)
+    check("P7: literal '(conflict)' ($7) stays distinct from overlapping-span '(conflict)' ($13)",
+          {r["specialty"]: r["paid_amount"] for r in r_c7["rows"]} == {"\\(conflict)": 7.0, "(conflict)": 13.0})
+    r_c7_lit = sl.plan(c, dict(measures=["paid_amount"], dimensions=[], filters={**f_feb, "specialty": "\\(conflict)"}), record=False)
+    r_c7_st = sl.plan(c, dict(measures=["paid_amount"], dimensions=[], filters={**f_feb, "specialty": "(conflict)"}), record=False)
+    check("P7: escaped filter selects literal '(conflict)' ($7) and state filter selects conflict ($13)",
+          r_c7_lit["rows"] == [{"paid_amount": 7.0}] and r_c7_st["rows"] == [{"paid_amount": 13.0}])
+    r_l3 = sl.plan(c, dict(measures=["paid_amount"], dimensions=["specialty_left3"], filters=f_feb), record=False)
+    check("P5: left3 transforms literal '(conflict)' to '(co' ($7) while genuine conflict stays '(conflict)' ($13)",
+          {r["specialty_left3"]: r["paid_amount"] for r in r_l3["rows"]} == {"(co": 7.0, "(conflict)": 13.0})
+    for dim in ("specialty_subgroup", "specialty_group"):
+        r_p = sl.plan(c, dict(measures=["paid_amount"], dimensions=[dim],
+                              filters={**f_feb, dim: "(conflict)"}), record=False)
+        check("P5: parent transform %s preserves '(conflict)' ($13)" % dim,
+              r_p["rows"] == [{dim: "(conflict)", "paid_amount": 13.0}])
+    for lv in ("day", "week", "month", "quarter", "year"):
+        dim = "eff_" + lv
+        r_d = sl.plan(c, dict(measures=["paid_amount"], dimensions=[dim],
+                              filters={**f_feb, dim: "(conflict)"}), record=False)
+        check("P5: calendar transform %s preserves '(conflict)' ($13)" % dim,
+              r_d["rows"] == [{dim: "(conflict)", "paid_amount": 13.0}])
+
+    # P6: two approved dimval parents for one (dim_field, dim_value) produce '(conflict)', never a silent pick
+    sl.admit_rows(c, "st-dup-parent", [
+        ("dimval:specialty/dual-a", "dim_field", "specialty"),
+        ("dimval:specialty/dual-a", "dim_value", "DualCode"),
+        ("dimval:specialty/dual-a", "parent_value", "Primary care"),
+        ("dimval:specialty/dual-b", "dim_field", "specialty"),
+        ("dimval:specialty/dual-b", "dim_value", "DualCode"),
+        ("dimval:specialty/dual-b", "parent_value", "Surgical specialties"),
+        ("provider:P_DUAL", "specialty", "DualCode"),
+        ("hwclm:ST6#1", "service_from", "2040-03-15"), ("hwclm:ST6#1", "paid_delta", "50"), ("hwclm:ST6#1", "provider_key", "provider:P_DUAL"),
+    ], at, origin="observed")
+    f_mar = {"service_month": "2040-03"}
+    for dim in ("specialty_subgroup", "specialty_group"):
+        r_dup = sl.plan(c, dict(measures=["paid_amount"], dimensions=[dim], filters=f_mar), record=False)
+        check("P6: two approved dimval parents yield '(conflict)' on " + dim,
+              r_dup["rows"] == [{dim: "(conflict)", "paid_amount": 50.0}])
+
+    # Literal '(held)' stays data and transforms normally while genuinely held stays '(held)'
+    sl.admit_rows(c, "st-held-lit", [
+        ("provider:P_LITHELD", "specialty", "(held)"),
+        ("hwclm:ST7#1", "service_from", "2040-04-15"), ("hwclm:ST7#1", "paid_delta", "11"), ("hwclm:ST7#1", "provider_key", "provider:P_LITHELD"),
+        ("hwclm:ST8#1", "service_from", "2040-04-15"), ("hwclm:ST8#1", "paid_delta", "19"), ("hwclm:ST8#1", "provider_key", "provider:P_REALHELD"),
+    ], at, origin="observed")
+    c.execute("INSERT INTO holds (batch_id, source_row, entity, attr, value, code, reason, held_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+              ("st-held-lit", "r1", "provider:P_REALHELD", "specialty", "Cardiology", "C4", "test hold", at))
+    f_apr = {"service_month": "2040-04"}
+    r_h = sl.plan(c, dict(measures=["paid_amount"], dimensions=["specialty"], filters=f_apr), record=False)
+    check("literal '(held)' ($11) stays separate from held state ($19)",
+          {r["specialty"]: r["paid_amount"] for r in r_h["rows"]} == {"\\(held)": 11.0, "(held)": 19.0})
+    r_hl3 = sl.plan(c, dict(measures=["paid_amount"], dimensions=["specialty_left3"], filters=f_apr), record=False)
+    check("left3 transforms literal '(held)' to '(he' ($11) while held state stays '(held)' ($19)",
+          {r["specialty_left3"]: r["paid_amount"] for r in r_hl3["rows"]} == {"(he": 11.0, "(held)": 19.0})
+
+    # Literal backslash-prefixed value escapes once on output and unescapes once on filter
+    sl.admit_rows(c, "st-bs", [
+        ("provider:P_BS", "specialty", "\\(ungrouped)"),
+        ("hwclm:ST9#1", "service_from", "2040-05-15"), ("hwclm:ST9#1", "paid_delta", "23"), ("hwclm:ST9#1", "provider_key", "provider:P_BS"),
+    ], at, origin="observed")
+    f_may = {"service_month": "2040-05"}
+    r_bs = sl.plan(c, dict(measures=["paid_amount"], dimensions=["specialty"], filters=f_may), record=False)
+    check("literal '\\(ungrouped)' escapes once on output",
+          r_bs["rows"] == [{"specialty": "\\\\(ungrouped)", "paid_amount": 23.0}])
+    r_bsf = sl.plan(c, dict(measures=["paid_amount"], dimensions=[], filters={**f_may, "specialty": "\\\\(ungrouped)"}), record=False)
+    check("escaped filter selects literal '\\(ungrouped)'", r_bsf["rows"] == [{"paid_amount": 23.0}])
+
+    # OBT agrees with S0 on overlapping-span '(conflict)' vs literal '(conflict)' across transforms
+    sl.build_obt(c, "hwclm", demo.OBT_COLUMNS, "service_from", "2099-01-02T00:00:00Z")
+    r_obt_s = sl.plan(c, dict(measures=["paid_amount"], dimensions=["specialty"], filters=f_feb, force_surface="surface:obt"),
+                      record=False, _witness=True)
+    r_obt_l3 = sl.plan(c, dict(measures=["paid_amount"], dimensions=["specialty_left3"], filters=f_feb, force_surface="surface:obt"),
+                       record=False, _witness=True)
+    check("OBT keeps literal '(conflict)' separate from conflict state on specialty and left3",
+          {r["specialty"]: r["paid_amount"] for r in r_obt_s["rows"]} == {"\\(conflict)": 7.0, "(conflict)": 13.0}
+          and {r["specialty_left3"]: r["paid_amount"] for r in r_obt_l3["rows"]} == {"(co": 7.0, "(conflict)": 13.0})
+
+    # profile() decodes blob states cleanly without leaking raw bytes
+    prof = sl.profile(c)
+    for fname in ("specialty_subgroup", "specialty_group"):
+        vals = [v["value"] for v in prof["fields"][fname]["values"]]
+        check("profile %s emits string labels only (no bytes)" % fname, all(isinstance(v, str) for v in vals))
+
+
 def t78_labels():
     """CL-C78-LABELS: synthetic_preview, window.order/partition, and offset.field all resolve labels through Q1,
     enforcing the same ambiguity, approval, and audience rules."""
@@ -3065,6 +3253,35 @@ def t36_c78_fields():
           and "birth_date" not in str(r_m_plan["steps"]) and "birth_date" not in str(rcpt_m_plan)
           and r_m_stitch["status"].startswith("refused") and "birth_date" not in str(r_m_stitch.get("mart", ""))
           and "birth_date" not in str(r_m_stitch["steps"]) and "birth_date" not in str(rcpt_m_stitch))
+
+
+def t78_keyset_followup():
+    conn, _ = fresh()
+    sl.admit_rows(conn, "numeric-control", [("hwclm:decimal", "paid_delta", "64.00")],
+                  "2099-01-01T00:00:00Z")
+    for expr in ("paid_delta in (64)", "paid_delta = 64", "not not paid_delta in (64)"):
+        r = sl.key_filter(conn, "hwclm", expr)
+        check("decimal spelling matches " + expr, "hwclm:decimal" in r["keys"])
+    for value in ("abc", ["64", "abc"], {"cmp": "<", "value": "abc"}):
+        r = sl.key_filter(conn, "hwclm", [{"attribute": "paid_delta", "value": value}])
+        check("form refuses nonnumeric literal", "numeric" in r["status"] and "count" not in r)
+
+
+def t78_fields_followup():
+    conn, _ = fresh()
+    q = dict(measures=["pmpm"], dimensions=["month"])
+    baseline = sl.plan(conn, q)["rows"]
+    sl.admit_rows(conn, "hidden-month", [("field:month", "sensitivity", "restricted"),
+                  ("field:month", "role", "dimension"), ("field:month", "label", "month")],
+                  "2099-01-01T00:00:00Z")
+    check("hidden month leaves ratio unchanged", sl.plan(conn, q).get("rows") == baseline)
+    sl.admit_rows(conn, "hidden-ratio", [("field:pmpm", "sensitivity", "restricted")],
+                  "2099-01-02T00:00:00Z")
+    for extra in ({"window": {"frame": "running"}}, {"measures": ["pmpm", "paid_amount"]}):
+        req = dict(q, **extra)
+        r = sl.plan(conn, req)
+        check("ratio denied before shape diagnostic", r["status"] == "refused: audience"
+              and "ratio" not in str(r["steps"]).lower())
 
 
 def t36_c78_ratios():

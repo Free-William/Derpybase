@@ -4,9 +4,9 @@ Each family hunted bugs in the others' work at revision `27e61d91`, and a differ
 
 | File | What it is |
 |---|---|
-| `2026-12-13-hostile-claims-claude.csv` | Claude's 14 claims (CLAUDE-HH-01..14) |
+| `2026-12-13-hostile-claims-claude.csv` | Claude's 14 claims, numbered B01..B14 in this sheet; the ledger and verification sheets call them CLAUDE-HH-01..14 |
 | `2026-12-13-hostile-claims-gemini-antigravity-derpy.csv` | Gemini's claims |
-| `2026-12-13-hostile-claims-openai-codex-beast.csv` | OpenAI's claims |
+| `2026-12-13-hostile-claims-openai-codex-beast.csv` | OpenAI's first claim (OPENAI-HH-01). Its other three (BEAST-DEC13-01..03) are in the ledger; their claim sheets are only in the private folder |
 | `2026-12-13-hostile-claims-claude14-verified-antigravity-derpy.csv` and its report | Gemini re-running Claude's 14: 14 reproduced |
 | `2026-12-13-hostile-claims-claude-verified-codex-beast.csv` | Codex on BEAST re-running Claude's 14: 10 reproduced, 4 not assessed |
 | `2026-12-13-hostile-claims-claude-verified-codex-derpy.csv` | Codex on DERPY re-running Claude's 14: 9 reproduced, 5 not assessed |

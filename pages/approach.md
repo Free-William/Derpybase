@@ -72,7 +72,7 @@ Once the meaning lives in the data, an application is mostly data too. Six [apps
 
 <p align="center"><a href="diagrams/map.svg"><img src="diagrams/map.svg" width="760" alt="The core in the middle: the kernel (the gate and the store), the spec, the semantic engine and the row-app engine. Above it, Studio and Connect plan with the semantic engine and load through the gate. Below it, AI improvement saves its work as rows, Portable runs the kernel on your own box, and the Playground apps are made of rows on the row-app engine. Each box links to its part."></a></p>
 
-*Every box in [the clickable map on the front page](../README.md#the-spec-runs-everything-else) opens its part.*
+*Every box in [the map](diagrams/map.svg) opens its part.*
 
 ![The equipment loan desk shows its own machinery: the status rules as a map of states and allowed moves, then every recorded change as a mark on a time grid, then the desk replays from empty.](../docs/images/row-app-rules.gif)
 

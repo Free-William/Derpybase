@@ -15,7 +15,7 @@ permissions:
 jobs:
   pocket-kin:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40   # the tests take 17-22 min on a hosted runner (12-24 and 12-25 runs); 25 cut two runs off mid-test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -89,3 +89,31 @@ w.14.a,none,Echoes the scene-rows path,no,
 w.15.a,none,The metal ladder already covers it,no,
 w.16.a,none,Models proposing rows is already our rule,no,
 w.17.a,none,Matches PR 1157,no,
+c,capability,"The curation lens explains why data-first ideas stalled at 9 steps (decision tables, Lisp, catalogs, spreadsheets, rule engines, objects, code-only version control, catalogs without meaning, temporal databases); the data lens explains none, it only says they could have existed",no,modules/timelines/why-hard/rows/curation_steps.csv
+c.7.a,enhancement,"Effects as rows (P1) need no new runner: an outside input is intake, staged with its source and learned-at and passed through the gate we already have; a replay is a re-admission",yes,"rows/lens.csv io, P1"
+c.18.a,capability,"Code got curation first (SCCS 1972, then git): history, authors, review. Data kept being updated in place. That is why code became 'the truth' and documents and data drifted",no,rows/curation_steps.csv c.18
+c.21.a,enhancement,"One history-and-talk view per row (sources, holds, approvals, forks, corrections) is missing though every piece is kept (P10)",no,rows/paths.csv P10
+c.25.a,enhancement,"The always-responsible Derpish keeps provenance and held state inside every value and puts programs under the same gate as facts; 24 gap rows across language, kernel, hardware, architecture and process, 19 partly done and 5 not started",no,rows/responsible.csv
+c.25.a,quirk,"Staleness is missing everywhere: neither facts nor memory know when to be rechecked (R11, Q4). Keeping things true over time needs re-checking, not only recording",yes,"rows/responsible.csv R11, Q4"
+c.25.a,enhancement,"Will's point (12:12Z): in a world that always did the curation work, it would have compounded, so tags, lineage and history would be cheap in hardware. The speed side is not outside the curation lens; it is where the compounding shows",yes,rows/responsible.csv R14-R16
+c.1.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.2.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.3.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.4.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.5.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.6.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.8.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.9.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.10.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.11.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.12.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.13.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.14.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.15.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.16.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.17.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.19.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.20.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.22.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.23.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.24.a,none,Recorded in curation_steps.csv; no separate find,no,

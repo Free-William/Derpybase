@@ -68,6 +68,32 @@ def t3_two_clocks():
     check("S1 agrees with S0 at the earlier cutoff", s0["rows"] == then["rows"])
 
 
+def t3_c78_surface_cutoff():
+    conn, _ = fresh()
+    for form, req in (("rollup", Q), ("materialized", Q), ("star", demo.WITNESS_REQUESTS[3]),
+                      ("obt", demo.WITNESS_REQUESTS[7]), ("timeseries", demo.WITNESS_REQUESTS[13])):
+        for cutoff, expected in ((demo.MODEL_AT, False), (demo.SURFACES_AT, True)):
+            r = sl.plan(conn, dict(req, known_at=cutoff), record=False)
+            eligible = r["served_by"]["form"] == form or any(
+                a["form"] == form and a["eligible"] for a in r["alternatives"])
+            check("%s respects build time at %s" % (form, cutoff), eligible == expected)
+            ref = sl.plan(conn, dict(req, known_at=cutoff, force_surface="surface:tall"), record=False)
+            check("%s cutoff agrees with S0" % form, r["rows"] == ref["rows"])
+
+    demo.later_batch(conn)
+    past = dict(Q, known_at=demo.SURFACES_AT)
+    check("later facts preserve historical rollup reuse",
+          sl.plan(conn, past, record=False)["served_by"]["form"] == "rollup")
+    before = sl.definition_revision(conn)
+    sl.admit_rows(conn, "remap", [("dimval:specialty/primary-care", "parent_value", "Facilities")],
+                  "2099-01-01T00:00:00Z")
+    check("parent remap advances definition revision", sl.definition_revision(conn) > before)
+    r = sl.plan(conn, past, record=False)
+    check("a current parent edit invalidates historical materializations",
+          not any(a["eligible"] and a["form"] in ("rollup", "materialized", "star", "obt")
+                  for a in r["alternatives"]) and r["served_by"]["form"] in ("tall", "tall_partitioned"))
+
+
 def t4_shape_change_drops_surface():
     conn, _ = fresh()
     demo.later_batch(conn)
@@ -168,6 +194,130 @@ def t11_trees_and_flows():
     g = sl.model_graph(conn)
     check("model graph has folders, kinds and the join", {"folder", "entity_kind", "field"} <= {n["type"] for n in g["nodes"]}
           and any(e["kind"] == "joins" for e in g["edges"]))
+
+
+def t12_c78_keyset():
+    conn, _ = fresh()
+    key = "hwclm:SPAN#1"
+    sl.admit_rows(conn, "SPAN", [(key, "paid_delta", "42.00", "2039-12-01", "2040-01-31"),
+                                 (key, "bill_kind", "TELE", "2040-01-01", "2040-02-29")],
+                  "2099-01-01T00:00:00Z", origin="observed")
+    for day, expected in [("2040-01-31", [key]), ("2040-02-01", [])]:
+        a, b, c = [sl.key_filter(conn, "hwclm", prefix + "held(bill_kind)", valid_on=day, record=False)
+                   for prefix in ("", "not ", "not not ")]
+        check("held atom stays in the approved universe on " + day,
+              a["keys"] == c["keys"] == expected and a["atoms"][0]["count"] == len(expected)
+              and a["count"] + b["count"] == a["of"])
+    sl.admit_rows(conn, "new-only", [("member:PROPOSED", "zip3", "022")], "2099-01-02T00:00:00Z", origin="inferred", policy={"name": "prop-only", "auto_approve": ()})
+    check("fixture has a proposed-only member", conn.execute(
+        "SELECT approval FROM store WHERE entity='member:PROPOSED'").fetchall() == [("proposed",)])
+    for prefix in ("", "not not "):
+        r = sl.keyset(conn, prefix + "approval(zip3) = proposed", "member")
+        check("proposed-only key excluded from " + prefix + "exploration", r["exploration"] and r["count"] == 0)
+    for expr in ("paid_delta < abc", "paid_delta = 42x", "paid_delta in (42|bad)", "paid_delta = NaN",
+                 "via(~member_key/paid_delta) > bad"):
+        kind, hidden = ("member", "member_key") if expr.startswith("via") else ("hwclm", "paid_delta")
+        r = sl.keyset(conn, expr, kind)
+        check("refuse invalid numeric comparison " + expr, "numeric" in r["status"])
+        denied = sl.keyset(conn, expr, kind, audience="public")
+        check("audience precedes numeric validation " + expr,
+              denied["status"] == "'%s' is internal; audience is public" % hidden)
+    check("numeric IN and equality agree", sl.keyset(conn, "paid_delta in (42)", "hwclm")["count"] ==
+          sl.keyset(conn, "paid_delta = 42", "hwclm")["count"] > 0)
+
+
+def t12_c78_explicit_ids():
+    conn, _ = fresh()
+    q = {"measures": ["pmpm"]}
+    original = sl.plan(conn, q)["rows"]
+    sl.admit_rows(conn, "hidden", [("field:member_id", "label", "pmpm")], "2099-01-01T00:00:00Z")
+    check("hidden label cannot divert a ratio", sl.plan(conn, q).get("rows") == original)
+    sl.admit_rows(conn, "draft", [("field:draft", "label", "pmpm"), ("field:draft", "role", "measure"),
+                  ("field:draft", "sensitivity", "internal")], "2099-01-02T00:00:00Z", origin="inferred")
+    check("draft label cannot divert a ratio", "draft" in sl._resolve(conn, "pmpm")
+          and sl.plan(conn, q).get("rows") == original)
+    check("direct stitch accepts an explicit ratio", sl.stitch(conn, {"measures": ["field:pmpm"]}).get("rows") == original)
+    ratio = dict(q, dimensions=["field:sex"], filters={"field:sex": "F"})
+    base = dict(measures=["field:paid_amount"], dimensions=["field:claim_form"])
+    offset = dict(base, filters={"field:service_month": "2024-03"},
+                  offset={"field": "field:service_month", "lag_months": 12})
+    window = dict(base, dimensions=["field:claim_form", "field:service_month"],
+                  window={"order": "field:service_month", "partition": ["field:claim_form"], "frame": "running"})
+    cases = [ratio, offset, window]
+    expected = [sl.plan(conn, r)["rows"] for r in cases]
+    sl.admit_rows(conn, "shared", [("field:zip3", "label", "sex"), ("field:specialty", "label", "paid_amount"),
+                  ("field:specialty_group", "label", "service_month")], "2099-01-03T00:00:00Z")
+    for r, rows in zip(cases, expected):
+        answer = sl.plan(conn, r)
+        check("explicit IDs survive shared labels " + str(r), answer.get("rows") == rows
+              and all(answer["request"][k] == v for k, v in r.items()))
+
+
+def t12_c78_receipts():
+    conn, _ = fresh()
+    def digest(r):
+        return r["versions"].get("receipt_hash")
+
+    q = dict(measures=["paid_amount"], dimensions=["specialty_group"], force_surface="surface:tall",
+             known_at="2098-01-01T00:00:00Z")
+    initial_sequence = sl._seq["n"]
+    first = sl.plan(conn, q)
+    check("stable request hash independent of dictionary order and run id",
+          digest(first) and digest(first) == digest(sl.plan(conn, dict(reversed(list(q.items()))))))
+    # Simulate a new process reusing the same store with its sequence reset.
+    sequence = sl._seq["n"]
+    try:
+        sl._seq["n"] = initial_sequence
+        again = sl.plan(conn, q)
+        check("a reset process cannot reuse a saved query ID", again["receipt"] != first["receipt"])
+    finally:
+        sl._seq["n"] = sequence
+    explicit, plain = [sl.plan(conn, {"measures": [name]}) for name in ("field:pmpm", "pmpm")]
+    check("explicit ratio ID is preserved in the request hash",
+          explicit["status"] == plain["status"] == "answered" and explicit["rows"] == plain["rows"]
+          and digest(explicit) != digest(plain))
+    check("a request change changes the receipt", digest(first) != digest(sl.plan(conn, dict(q, limit=1))))
+    sl.admit_rows(conn, "move-parent", [("dimval:specialty_subgroup/primary-care", "parent_value", "Facilities")],
+                  "2099-01-01T00:00:00Z")
+    moved = sl.plan(conn, q)
+    check("replay at a fixed cutoff records a changed mapping",
+          first["rows"] != moved["rows"] and digest(first) != digest(moved)
+          and first["versions"]["data_revision"] == moved["versions"]["data_revision"])
+    sl.admit_rows(conn, "collision", [("field:specialty_group", "label", "specialty")], "2099-01-02T00:00:00Z")
+    ambiguous = sl.plan(conn, dict(q, dimensions=["specialty"]))
+    check("a shared label cannot silently select the leaf", ambiguous["status"] == "held: ambiguous name"
+          and set(ambiguous["choices"]) == {"specialty", "specialty_group"})
+    check("explicit field IDs still select both grains",
+          [len(sl.plan(conn, dict(q, dimensions=["field:" + name])).get("rows", []))
+           for name in ("specialty", "specialty_group")] == [8, 3])
+
+    keys = sl.key_filter(conn, "member", "sex = F")["keys"]
+    defs = dict(mart_subject="Monthly", mart_fields="pmpm|paid_amount|member_months|service_month|coverage_month|sex",
+                mart_surfaces="surface:tall", mart_scope_kind="member", mart_scope="flag:cohort")
+    sl.admit_rows(conn, "monthly", [("mart:monthly", a, v) for a, v in defs.items()] +
+                  [("flag:cohort", "flag_kind", "member"), ("flag:cohort", "flag_sensitivity", "internal"),
+                   ("flag:cohort", "flag_keys", "|".join(keys[:5]))], "2099-01-03T00:00:00Z")
+    rate = dict(measures=["pmpm"], mart="monthly", force_surface="surface:tall")
+    a = sl.plan(conn, rate)
+    sl.admit_rows(conn, "swap", [("flag:cohort", "flag_keys", "|".join(keys[5:10]))], "2099-01-04T00:00:00Z")
+    b = sl.plan(conn, rate)
+    check("implicit mart cohorts bind both stitched parts by content",
+          a["status"] == b["status"] == "answered" and digest(a) != digest(b)
+          and all(a["keyset"][m]["count"] == b["keyset"][m]["count"] == 5
+                  and a["keyset"][m]["keys_hash"] != b["keyset"][m]["keys_hash"]
+                  for m in ("paid_amount", "member_months")))
+    # Changing the predicate while keeping the cohort is a different scope.
+    sl.admit_rows(conn, "scope-change", [("mart:monthly", "mart_scope", "flag:cohort and sex = F")],
+                  "2099-01-05T00:00:00Z")
+    same = sl.plan(conn, rate)
+    check("scope change with identical members changes the stored hash",
+          same["status"] == "answered" and same["rows"] == b["rows"] and digest(same) != digest(b)
+          and digest(same) in str(k.receipts(conn, same["receipt"])))
+    check("stored Q9 contains digest without raw keys", digest(b) and digest(b) in str(k.receipts(conn, b["receipt"]))
+          and keys[5] not in str(k.receipts(conn, b["receipt"])))
+    dates = [sl.key_filter(conn, "member", "sex = F", valid_on=d) for d in ("2025-01-01", "2025-01-02")]
+    check("same membership on different valid days gives different K4 hashes",
+          dates[0]["keys"] == dates[1]["keys"] and digest(dates[0]) != digest(dates[1]))
 
 
 def t12_boolean_key_sets():
@@ -2433,6 +2583,210 @@ def t36_c08_mart_audience_boundary_hardening():
                                  "audience": "internal"}, record=False)
     check("4: stitch() in a mart does not leak restricted field existence vs unknown name",
           r_4_unreadable["status"] == r_4_unknown["status"] and r_4_unreadable["status"].startswith("refused"))
+
+
+def t36_c78_fields():
+    """CL-C78-FIELDS: unapproved and no-sensitivity fields never resolve in governed queries, never leak names in
+    choices or previews or receipts, and never leak ratio existence before the audience check."""
+    def _term(name, typ="text", unit=None, grain=None, anchor=None):
+        rows = [("term:" + name, "meaning", name), ("term:" + name, "type", typ), ("term:" + name, "owner", "test")]
+        if unit:
+            rows.append(("term:" + name, "unit", unit))
+        if grain:
+            rows.append(("term:" + name, "grain", grain))
+        if anchor:
+            rows.append(("term:" + name, "period_anchor", anchor))
+        return rows
+
+    # 1. Proposed field sharing label 'Specialty' must not hijack governed queries or leak in choices (L1a)
+    conn, _ = fresh()
+    sl.admit_rows(conn, "c78-f-prop-spec", [
+        ("field:draft_spec", "label", "Specialty"), ("field:draft_spec", "role", "dimension"),
+        ("field:draft_spec", "entity_kind", "provider"), ("field:draft_spec", "source_attr", "specialty"),
+        ("field:draft_spec", "transform", "none"), ("field:draft_spec", "sensitivity", "internal"),
+    ], "2099-01-01T00:00:00Z", origin="inferred", policy={"name": "prop", "auto_approve": ()})
+    r = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["Specialty"]}, record=False)
+    check("proposed field sharing label does not hijack governed query",
+          r["status"] == "answered" and len(r["rows"]) > 0 and "draft_spec" not in str(r.get("choices", "")))
+
+    # 2. Proposed no-sensitivity and approved no-sensitivity fields must not hijack public queries or leak (L1b, L2)
+    sl.admit_rows(conn, "c78-f-pub-paid", _term("paid_pub", "decimal", "USD", "claim", "service_from")
+                  + _term("unclassified_form") + [
+        ("field:paid_pub", "label", "Public Paid"), ("field:paid_pub", "role", "measure"),
+        ("field:paid_pub", "entity_kind", "hwclm"), ("field:paid_pub", "source_attr", "paid_delta"),
+        ("field:paid_pub", "aggregation", "sum"), ("field:paid_pub", "additivity", "additive"),
+        ("field:paid_pub", "sensitivity", "public"),
+        ("field:claim_form", "sensitivity", "public"),
+        ("field:unclassified_form", "label", "Claim form"), ("field:unclassified_form", "role", "dimension"),
+        ("field:unclassified_form", "entity_kind", "hwclm"), ("field:unclassified_form", "source_attr", "claim_form"),
+        ("field:unclassified_form", "transform", "none"),
+    ], "2099-01-02T00:00:00Z")
+    sl.admit_rows(conn, "c78-f-prop-nosens", [
+        ("field:secret_draft_form", "label", "Claim form"), ("field:secret_draft_form", "role", "dimension"),
+        ("field:secret_draft_form", "entity_kind", "hwclm"), ("field:secret_draft_form", "source_attr", "claim_form"),
+        ("field:secret_draft_form", "transform", "none"),
+    ], "2099-01-03T00:00:00Z", origin="inferred", policy={"name": "prop", "auto_approve": ()})
+    r_pub = sl.plan(conn, {"measures": ["paid_pub"], "dimensions": ["Claim form"], "audience": "public"}, record=False)
+    check("no-sensitivity approved and proposed fields do not hijack public query or leak in choices",
+          r_pub["status"] == "answered" and len(r_pub["rows"]) == 2
+          and "unclassified_form" not in str(r_pub) and "secret_draft_form" not in str(r_pub))
+    r_uncl = sl.plan(conn, {"measures": ["paid_pub"], "dimensions": ["unclassified_form"], "audience": "public"}, record=False)
+    check("direct query on approved no-sensitivity field refuses deny-by-default without choices leak",
+          r_uncl["status"] == "refused: unresolved sensitivity" and not r_uncl.get("choices"))
+    r_prop_ns = sl.plan(conn, {"measures": ["paid_pub"], "dimensions": ["secret_draft_form"], "audience": "public"}, record=False)
+    check("direct query on proposed no-sensitivity field refuses deny-by-default without choices leak",
+          r_prop_ns["status"] in ("refused: unresolved sensitivity", "refused: audience") and not r_prop_ns.get("choices"))
+
+    # 3. Ambiguous label holds ONLY approved readable fields in choices (zero leaks of restricted/no-sens/proposed)
+    sl.admit_rows(conn, "c78-f-ambig", _term("pub_a") + _term("pub_b") + _term("sec_c") + _term("nosens_d") + [
+        ("field:pub_a", "label", "Shared Dim"), ("field:pub_a", "role", "dimension"),
+        ("field:pub_a", "entity_kind", "hwclm"), ("field:pub_a", "source_attr", "claim_form"),
+        ("field:pub_a", "transform", "none"), ("field:pub_a", "sensitivity", "public"),
+        ("field:pub_b", "label", "Shared Dim"), ("field:pub_b", "role", "dimension"),
+        ("field:pub_b", "entity_kind", "hwclm"), ("field:pub_b", "source_attr", "bill_kind"),
+        ("field:pub_b", "transform", "none"), ("field:pub_b", "sensitivity", "public"),
+        ("field:sec_c", "label", "Shared Dim"), ("field:sec_c", "role", "dimension"),
+        ("field:sec_c", "entity_kind", "hwclm"), ("field:sec_c", "source_attr", "claim_form"),
+        ("field:sec_c", "transform", "none"), ("field:sec_c", "sensitivity", "restricted"),
+        ("field:nosens_d", "label", "Shared Dim"), ("field:nosens_d", "role", "dimension"),
+        ("field:nosens_d", "entity_kind", "hwclm"), ("field:nosens_d", "source_attr", "claim_form"),
+        ("field:nosens_d", "transform", "none"),
+    ], "2099-01-04T00:00:00Z")
+    sl.admit_rows(conn, "c78-f-ambig-prop", [
+        ("field:prop_e", "label", "Shared Dim"), ("field:prop_e", "role", "dimension"),
+        ("field:prop_e", "entity_kind", "hwclm"), ("field:prop_e", "source_attr", "claim_form"),
+        ("field:prop_e", "transform", "none"), ("field:prop_e", "sensitivity", "public"),
+        ("field:prop_sec", "label", "Prop Secret"), ("field:prop_sec", "role", "dimension"),
+        ("field:prop_sec", "entity_kind", "hwclm"), ("field:prop_sec", "source_attr", "claim_form"),
+        ("field:prop_sec", "transform", "none"), ("field:prop_sec", "sensitivity", "restricted"),
+        ("field:pub_id_collide", "label", "Hidden ID"), ("field:pub_id_collide", "role", "dimension"),
+        ("field:pub_id_collide", "entity_kind", "hwclm"), ("field:pub_id_collide", "source_attr", "claim_form"),
+        ("field:pub_id_collide", "transform", "none"), ("field:pub_id_collide", "sensitivity", "restricted"),
+    ], "2099-01-05T00:00:00Z", origin="inferred", policy={"name": "prop", "auto_approve": ()})
+    sl.admit_rows(conn, "c78-f-id-lbl", _term("pub_lbl_ok") + [
+        ("field:pub_lbl_ok", "label", "pub_id_collide"), ("field:pub_lbl_ok", "role", "dimension"),
+        ("field:pub_lbl_ok", "entity_kind", "hwclm"), ("field:pub_lbl_ok", "source_attr", "claim_form"),
+        ("field:pub_lbl_ok", "transform", "none"), ("field:pub_lbl_ok", "sensitivity", "public"),
+    ], "2099-01-06T00:00:00Z")
+    r_amb = sl.plan(conn, {"measures": ["paid_pub"], "dimensions": ["Shared Dim"], "audience": "public"}, record=False)
+    check("ambiguous choices list only approved readable fields",
+          r_amb["status"] == "held: ambiguous name" and sorted(r_amb.get("choices", [])) == ["pub_a", "pub_b"]
+          and all(x not in str(r_amb["steps"]) for x in ("sec_c", "nosens_d", "prop_e")))
+    r_psec = sl.plan(conn, {"measures": ["paid_pub"], "dimensions": ["Prop Secret"], "audience": "public"}, record=False)
+    check("proposed restricted field asked by public refuses audience before unapproved definition",
+          r_psec["status"] == "refused: audience")
+    r_idcol = sl.plan(conn, {"measures": ["paid_pub"], "dimensions": ["pub_id_collide"], "audience": "public"}, record=False)
+    check("proposed/restricted exact field ID does not shadow approved public label match",
+          r_idcol["status"] == "answered" and r_idcol["fields"] == ["paid_pub", "pub_lbl_ok"])
+
+    # 4. Pre-Q1 ratio dispatch: restricted non-ratio sharing label with public ratio + no ratio existence leak (L3a, L3b)
+    conn2, _ = fresh()
+    sl.admit_rows(conn2, "c78-f-ratio-lbl", _term("secret_cost", "decimal", "USD", "claim", "service_from")
+                  + _term("pmpm_sec", "decimal", "USD per member-month", "month", "service_from") + [
+        ("field:pmpm", "sensitivity", "public"), ("field:pmpm", "label", "Health Cost"),
+        ("field:paid_amount", "sensitivity", "public"), ("field:member_months", "sensitivity", "public"),
+        ("field:secret_cost", "label", "Health Cost"), ("field:secret_cost", "role", "measure"),
+        ("field:secret_cost", "entity_kind", "hwclm"), ("field:secret_cost", "source_attr", "paid_delta"),
+        ("field:secret_cost", "aggregation", "sum"), ("field:secret_cost", "additivity", "additive"),
+        ("field:secret_cost", "sensitivity", "restricted"),
+        ("field:pmpm_sec", "label", "Secret PMPM"), ("field:pmpm_sec", "role", "measure"),
+        ("field:pmpm_sec", "aggregation", "ratio"), ("field:pmpm_sec", "ratio_of", "paid_amount|member_months"),
+        ("field:pmpm_sec", "additivity", "non_additive"), ("field:pmpm_sec", "sensitivity", "restricted"),
+    ], "2099-01-01T00:00:00Z")
+    r_l3a = sl.plan(conn2, {"measures": ["Health Cost"], "dimensions": [], "audience": "public"}, record=False)
+    check("restricted non-ratio sharing label with public ratio still stitches public ratio",
+          r_l3a["status"] == "answered" and r_l3a["rows"] and r_l3a["rows"][0]["pmpm"] == 312.94)
+    r_l3b_win = sl.plan(conn2, {"measures": ["pmpm_sec"], "dimensions": ["month"], "audience": "public",
+                                "window": {"order": "month", "op": "running_sum"}}, record=False)
+    r_l3b_two = sl.plan(conn2, {"measures": ["pmpm_sec", "paid_amount"], "dimensions": [], "audience": "public"}, record=False)
+    r_l3b_two2 = sl.plan(conn2, {"measures": ["paid_amount", "pmpm_sec"], "dimensions": [], "audience": "public"}, record=False)
+    check("restricted ratio refuses audience before window or multi-measure ratio checks",
+          r_l3b_win["status"] == "refused: audience"
+          and r_l3b_two["status"] == "refused: audience"
+          and r_l3b_two2["status"] == "refused: audience")
+
+    # 5. stitch(): restricted/proposed field:month must not brick role_play='month' (L4a); hidden ratio parts never leak in Q1 (P18)
+    conn3, _ = fresh()
+    sl.admit_rows(conn3, "c78-f-stitch", _term("month")
+                  + _term("secret_mm", "integer", "member-month", "member-month", "coverage_month")
+                  + _term("pub_ratio_sec", "decimal", "USD per member-month", "month", "service_from") + [
+        ("field:month", "label", "Secret Month"), ("field:month", "role", "dimension"),
+        ("field:month", "entity_kind", "hwclm"), ("field:month", "source_attr", "service_from"),
+        ("field:month", "transform", "month"), ("field:month", "sensitivity", "restricted"),
+        ("field:secret_mm", "label", "Secret MM"), ("field:secret_mm", "role", "measure"),
+        ("field:secret_mm", "entity_kind", "member"), ("field:secret_mm", "source_attr", "@month"),
+        ("field:secret_mm", "aggregation", "count"), ("field:secret_mm", "additivity", "semi_additive"),
+        ("field:secret_mm", "sensitivity", "restricted"),
+        ("field:pub_ratio_sec", "label", "Public Ratio Over Secret"), ("field:pub_ratio_sec", "role", "measure"),
+        ("field:pub_ratio_sec", "aggregation", "ratio"), ("field:pub_ratio_sec", "ratio_of", "paid_amount|secret_mm"),
+        ("field:pub_ratio_sec", "additivity", "non_additive"), ("field:pub_ratio_sec", "sensitivity", "public"),
+        ("field:paid_amount", "sensitivity", "public"),
+    ], "2099-01-01T00:00:00Z")
+    r_l4a = sl.plan(conn3, {"measures": ["pmpm"], "dimensions": ["month"], "audience": "internal"}, record=False)
+    check("restricted field:month does not brick pmpm by role_play 'month' for internal",
+          r_l4a["status"] == "answered" and len(r_l4a["rows"]) > 0)
+    r_p18 = sl.plan(conn3, {"measures": ["pub_ratio_sec"], "dimensions": [], "audience": "public"})
+    rcpt_p18 = list(k.receipts(conn3, r_p18["receipt"])) if r_p18.get("receipt") else []
+    check("public ratio over restricted part refuses before leaking component names in Q1 or receipts",
+          r_p18["status"] == "refused: audience"
+          and "secret_mm" not in str(r_p18["steps"]) and "secret_mm" not in str(rcpt_p18))
+
+    # 6. synthetic_preview() resolves audience-filtered dimensions and measure labels without leaks (L5a, L5b)
+    conn4, _ = fresh()
+    sl.admit_rows(conn4, "c78-f-prev", _term("a_secret_form") + [
+        ("field:claim_form", "sensitivity", "public"), ("field:claim_form", "label", "Form Shared"),
+        ("field:paid_amount", "sensitivity", "public"),
+        ("field:a_secret_form", "label", "Form Shared"), ("field:a_secret_form", "role", "dimension"),
+        ("field:a_secret_form", "entity_kind", "hwclm"), ("field:a_secret_form", "source_attr", "claim_form"),
+        ("field:a_secret_form", "transform", "none"), ("field:a_secret_form", "sensitivity", "restricted"),
+    ], "2099-01-01T00:00:00Z")
+    sp = sl.synthetic_preview(conn4, {"measures": ["Paid amount (settled)"], "dimensions": ["Form Shared"], "audience": "public"})
+    check("synthetic_preview does not leak restricted field name and resolves measure label",
+          sp["status"] == "synthetic preview" and len(sp["rows"]) > 0
+          and "a_secret_form" not in str(sp) and "claim_form" in sp["built_from"]["fields"])
+
+    # 7. keyset() flag: vis_attrs ignores unapproved proposed sem_fields (P20)
+    conn5, _ = fresh()
+    sl.admit_rows(conn5, "c78-f-flag-setup", [
+        ("kind:widget", "label", "Widget"),
+        ("term:w_int", "meaning", "internal tag"), ("term:w_int", "type", "text"), ("term:w_int", "owner", "test"),
+        ("term:w_pub", "meaning", "public tag"), ("term:w_pub", "type", "text"), ("term:w_pub", "owner", "test"),
+        ("field:w_int", "label", "W Int"), ("field:w_int", "role", "dimension"),
+        ("field:w_int", "entity_kind", "widget"), ("field:w_int", "source_attr", "w_int"),
+        ("field:w_int", "transform", "none"), ("field:w_int", "sensitivity", "internal"),
+        ("widget:1", "w_int", "alpha"), ("widget:1", "w_pub", "beta"),
+        ("flag:w1", "flag_label", "W1"), ("flag:w1", "flag_kind", "widget"),
+        ("flag:w1", "flag_sensitivity", "public"), ("flag:w1", "flag_keys", "widget:1"),
+    ], "2099-01-01T00:00:00Z")
+    sl.admit_rows(conn5, "c78-f-flag-prop", [
+        ("field:w_pub_prop", "label", "W Pub"), ("field:w_pub_prop", "role", "dimension"),
+        ("field:w_pub_prop", "entity_kind", "widget"), ("field:w_pub_prop", "source_attr", "w_pub"),
+        ("field:w_pub_prop", "transform", "none"), ("field:w_pub_prop", "sensitivity", "public"),
+    ], "2099-01-02T00:00:00Z", origin="inferred", policy={"name": "prop", "auto_approve": ()})
+    r_p20 = sl.keyset(conn5, "flag(w1)", "widget", audience="public")
+    check("flag visibility validation ignores unapproved proposed sem_fields",
+          r_p20["status"] != "ok")
+
+    # 8. Q1c mart never leaks restricted mart_scope expression in out['mart'] or receipts before refusal (P30)
+    conn6, _ = fresh()
+    sl.admit_rows(conn6, "c78-f-mart-scope", [
+        ("field:paid_amount", "sensitivity", "public"), ("field:member_months", "sensitivity", "public"),
+        ("field:pmpm", "sensitivity", "public"),
+        ("mart:pub_scoped", "mart_subject", "Public view"),
+        ("mart:pub_scoped", "mart_fields", "paid_amount|member_months|pmpm"),
+        ("mart:pub_scoped", "mart_surfaces", "surface:tall|surface:timeseries_member"),
+        ("mart:pub_scoped", "mart_scope_kind", "member"),
+        ("mart:pub_scoped", "mart_scope", "birth_date < 1960-01-01"),
+    ], "2099-01-01T00:00:00Z")
+    r_m_plan = sl.plan(conn6, {"measures": ["paid_amount"], "dimensions": [], "mart": "pub_scoped", "audience": "public"})
+    rcpt_m_plan = list(k.receipts(conn6, r_m_plan["receipt"])) if r_m_plan.get("receipt") else []
+    r_m_stitch = sl.plan(conn6, {"measures": ["pmpm"], "dimensions": [], "mart": "pub_scoped", "audience": "public"})
+    rcpt_m_stitch = list(k.receipts(conn6, r_m_stitch["receipt"])) if r_m_stitch.get("receipt") else []
+    check("Q1c mart refuses before leaking restricted mart_scope in plan() and stitch()",
+          r_m_plan["status"].startswith("refused") and "birth_date" not in str(r_m_plan.get("mart", ""))
+          and "birth_date" not in str(r_m_plan["steps"]) and "birth_date" not in str(rcpt_m_plan)
+          and r_m_stitch["status"].startswith("refused") and "birth_date" not in str(r_m_stitch.get("mart", ""))
+          and "birth_date" not in str(r_m_stitch["steps"]) and "birth_date" not in str(rcpt_m_stitch))
 
 
 if __name__ == "__main__":

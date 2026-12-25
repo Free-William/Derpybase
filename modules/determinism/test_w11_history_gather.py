@@ -465,6 +465,63 @@ class TestW11HistoryGather(unittest.TestCase):
         status_refs = [r["ref"] for r in rows_sorted if r["kind"] == "status"]
         self.assertEqual(status_refs, ["status:alpha", "status:beta"])
 
+    def test_mixed_precision_utc_instant_cases_from_b35_latest(self):
+        # Codex-derpy's 4 mixed-precision UTC timestamp pairs (2026-12-25-b35-latest):
+        # whole vs tenth, tenth vs hundredth, equal instant (.1Z == .10Z), and equal-width control (.1Z < .9Z).
+        day = "2026-12-25"
+        mini_changes = os.path.join(self.tmp, "mini_changes_b35.csv")
+        _write(mini_changes, "n,date,rule,change\n1,2026-12-24,A,one\n2,2026-12-25,B,two\n")
+        obs_csv = os.path.join(self.tmp, "status_b35_mixed.csv")
+
+        pairs = [
+            ("", ".1", False),
+            (".1", ".11", False),
+            (".1", ".10", True),
+            (".1", ".9", False),
+        ]
+        for fa, fb, is_equal in pairs:
+            ta = H._iso_to_utc(f"{day}T12:00:00{fa}Z")
+            tb = H._iso_to_utc(f"{day}T12:00:00{fb}Z")
+            ka, kb = H._utc_sort_key(ta), H._utc_sort_key(tb)
+            if is_equal:
+                self.assertEqual(ka, kb, f"expected equal instant for {ta} and {tb}")
+            else:
+                self.assertLess(ka, kb, f"expected {ta} < {tb}")
+
+            # Grouping by _utc_sort_key picks the latest instant in both input orders (keeping ties together).
+            for seq in (
+                [("first", ta), ("second", tb)],
+                [("second", tb), ("first", ta)],
+            ):
+                rows = [{"ref": "writer", "summary": lbl, "at": at} for lbl, at in seq]
+                H._flag_time_ties(rows)
+                self.assertEqual(
+                    [r["time_tie"] for r in rows],
+                    ["yes", "yes"] if is_equal else ["no", "no"],
+                    f"time_tie mismatch for {ta} vs {tb}",
+                )
+                by_key = {}
+                for r in rows:
+                    by_key.setdefault(H._utc_sort_key(r["at"]), []).append(r["summary"])
+                latest = sorted(by_key[max(by_key)])
+                want = ["first", "second"] if is_equal else ["second"]
+                self.assertEqual(latest, want, f"latest instant mismatch for {seq}")
+
+            # End-to-end through gather_day for the 3 strict pairs in both CSV orders.
+            if not is_equal:
+                for rec_pair in (
+                    (("ana", ta, "1"), ("ana", tb, "2")),
+                    (("ana", tb, "2"), ("ana", ta, "1")),
+                ):
+                    _write(
+                        obs_csv,
+                        "who,observed_at,seen\n" + "".join(f"{w},{t},{s}\n" for w, t, s in rec_pair),
+                    )
+                    rows = H.gather_day(day, process_changes=mini_changes, status_observations=obs_csv)
+                    ana = next(r for r in rows if r["kind"] == "status" and r["ref"] == "status:ana")
+                    self.assertEqual(ana["state"], "current", f"wrong state for {rec_pair}")
+                    self.assertEqual(ana["observed_at"], tb, f"wrong observed_at for {rec_pair}")
+
     def test_existing_history_and_determinism_checks_stay_green(self):
         self.assertEqual(H.run_checks(), [])
         self.assertEqual(D.problems(D.load()), [])

@@ -34,7 +34,8 @@ LANE_LO, LANE_HI = -2**31, 2**31 - 1     # an open start / open end, in day numb
 
 
 def rows(name):
-    return list(csv.DictReader(open(os.path.join(HERE, name), encoding="utf-8")))
+    with open(os.path.join(HERE, name), encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
 
 
 def chain_rows(start):
@@ -125,6 +126,149 @@ def facts(conn, data):
             "value": value,
             "blank ok": [int(term[a][3]) for a in attr],
             "in domain": [dom[k] for k in zip(attr, value)]}
+
+
+# ---------------------------------------------------------------- fact guarantees: declared in facts.csv (std-R10)
+
+_CONSTS = {"LANE_LO": LANE_LO, "LANE_HI": LANE_HI}
+
+
+def _parse_atom(text):
+    t = text.strip()
+    if t in _CONSTS:
+        return _CONSTS[t]
+    if t.lstrip("-").isdigit():
+        return int(t)
+    return t
+
+
+def _is_int(v):
+    return type(v) is int
+
+
+def _is_blank(v):
+    return v is None or (isinstance(v, str) and v.strip() == "")
+
+
+def _parse_cond(text, known_facts):
+    text = text.strip()
+    for suffix, want_blank in ((" is blank", True), (" is nonblank", False)):
+        if text.endswith(suffix):
+            col = text[:-len(suffix)].strip()
+            if col not in known_facts:
+                raise ValueError("unknown fact %r in condition %r" % (col, text))
+            return ("blank", col, want_blank)
+    for op in ("!=", "="):
+        if op in text:
+            col, val = text.split(op, 1)
+            col = col.strip()
+            if col not in known_facts:
+                raise ValueError("unknown fact %r in condition %r" % (col, text))
+            return (op, col, _parse_atom(val))
+    raise ValueError("unsupported guarantee condition: %r" % (text,))
+
+
+def parse_guarantees(fact_rows=None):
+    """Parse the `guarantees` column of every row in facts.csv. Fails closed if any fact lacks a guarantee or uses
+    unknown syntax or references an undeclared fact column."""
+    fact_rows = rows("facts.csv") if fact_rows is None else fact_rows
+    if not fact_rows:
+        raise ValueError("facts.csv has no rows")
+    known = [r["fact"].strip() for r in fact_rows]
+    if len(set(known)) != len(known) or any(not k for k in known):
+        raise ValueError("facts.csv has blank or duplicate fact names")
+    known_set = set(known)
+    parsed = {}
+    for r in fact_rows:
+        fact = r["fact"].strip()
+        raw = (r.get("guarantees") or "").strip()
+        if not raw:
+            raise ValueError("fact %r declares no guarantees in facts.csv" % (fact,))
+        clauses = []
+        for part in (c.strip() for c in raw.split(";")):
+            if not part:
+                raise ValueError("empty guarantee clause on fact %r" % (fact,))
+            if part == "int":
+                clauses.append(("int", part))
+            elif part == "text_or_none":
+                clauses.append(("text_or_none", part))
+            elif part.startswith("in "):
+                vals = [_parse_atom(x) for x in part[3:].split("|") if x.strip() != ""]
+                if not vals:
+                    raise ValueError("empty 'in' list on fact %r" % (fact,))
+                clauses.append(("in", part, tuple(vals)))
+            elif part.startswith("min "):
+                clauses.append(("min", part, _parse_atom(part[4:])))
+            elif part.startswith("range ") and ".." in part[6:]:
+                lo, hi = part[6:].split("..", 1)
+                clauses.append(("range", part, _parse_atom(lo), _parse_atom(hi)))
+            elif part.startswith("when ") and " then " in part:
+                cond_s, then_s = part[5:].split(" then ", 1)
+                conds = [_parse_cond(c, known_set) for c in cond_s.split(" and ")]
+                then_s = then_s.strip()
+                if not then_s.startswith("="):
+                    raise ValueError("unsupported guarantee target %r on fact %r" % (then_s, fact))
+                clauses.append(("when", part, tuple(conds), _parse_atom(then_s[1:])))
+            else:
+                raise ValueError("unsupported guarantee clause %r on fact %r" % (part, fact))
+        parsed[fact] = clauses
+    return parsed
+
+
+def _cond_holds(cond, cols, i):
+    kind, col, val = cond
+    cur = cols[col][i]
+    if kind == "blank":
+        return _is_blank(cur) is val
+    if kind == "=":
+        return type(cur) is type(val) and cur == val
+    return not (type(cur) is type(val) and cur == val)
+
+
+def check_guarantees(cols, fact_rows=None):
+    """Check every fact column in `cols` against the guarantees declared in facts.csv.
+    Returns a list of (fact, clause, row_index, detail) violations (empty when all hold)."""
+    parsed = parse_guarantees(fact_rows)
+    violations = []
+    missing = sorted(set(parsed) - set(cols))
+    extra = sorted(set(cols) - set(parsed))
+    if missing:
+        violations.append(("<table>", "schema", -1, "missing fact columns: %s" % ", ".join(missing)))
+    if extra:
+        violations.append(("<table>", "schema", -1, "undeclared fact columns: %s" % ", ".join(extra)))
+    if violations:
+        return violations
+    lengths = {k: len(v) for k, v in cols.items()}
+    if len(set(lengths.values())) > 1:
+        return [("<table>", "length", -1, "mismatched column lengths: %r" % (lengths,))]
+    n = next(iter(lengths.values()), 0)
+    for fact, clauses in parsed.items():
+        col = cols[fact]
+        for cl in clauses:
+            kind, raw = cl[0], cl[1]
+            for i in range(n):
+                v = col[i]
+                if kind == "int":
+                    if not _is_int(v):
+                        violations.append((fact, raw, i, "got %r (%s)" % (v, type(v).__name__)))
+                elif kind == "text_or_none":
+                    if v is not None and not isinstance(v, str):
+                        violations.append((fact, raw, i, "got %r (%s)" % (v, type(v).__name__)))
+                elif kind == "in":
+                    if not any(type(v) is type(a) and v == a for a in cl[2]):
+                        violations.append((fact, raw, i, "got %r not in %r" % (v, cl[2])))
+                elif kind == "min":
+                    if not _is_int(v) or v < cl[2]:
+                        violations.append((fact, raw, i, "got %r < %r" % (v, cl[2])))
+                elif kind == "range":
+                    if not _is_int(v) or not (cl[2] <= v <= cl[3]):
+                        violations.append((fact, raw, i, "got %r outside %r..%r" % (v, cl[2], cl[3])))
+                elif kind == "when":
+                    if all(_cond_holds(c, cols, i) for c in cl[2]):
+                        want = cl[3]
+                        if not (type(v) is type(want) and v == want):
+                            violations.append((fact, raw, i, "expected %r, got %r" % (want, v)))
+    return violations
 
 
 def as_rows(cols):

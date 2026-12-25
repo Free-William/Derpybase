@@ -30,6 +30,8 @@ jobs:
         run: python modules/derpish/test_ticketing.py
       - name: B35 differential corpus
         run: python modules/derpish/test_b35_probes.py
+      - name: Fact guarantees (std-R10, facts.csv checked on generated data)
+        run: python modules/derpish/findings/kernel/test_fact_guarantees.py
       - name: Views are current
         run: |
           python modules/derpish/derpish.py build

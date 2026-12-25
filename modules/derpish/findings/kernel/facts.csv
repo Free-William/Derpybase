@@ -1,12 +1,12 @@
-fact,lane,made by,how,code or rows,why
-bad bound,yes/no,parse,"1 when valid_from or valid_to is given but is not a YYYY-MM-DD calendar day; worked out once per distinct date text",code (a parse),"Reading text into a day is below the primitive line, like Words turning text into codes; done per distinct text, not per row."
-from,day,parse,"valid_from as a day number; a missing start is the earliest day the lane holds",rows (facts.csv says the open end),An open span starts at the beginning of time: that is a rule worth stating as data.
-to,day,parse,"valid_to as a day number; a missing end is the latest day the lane holds",rows (facts.csv says the open end),
-link part,yes/no,lookup,"1 when the entity starts edge: and the attribute is from, kind, to or rule",rows (link-parts.csv),C5's edge parts are a list.
-term,text,join,"missing, proposed, rejected or approved: the dictionary's authoritative row per term attribute (approved first, then latest valid_from, then newest), one join per distinct attribute",SQL join (window rank),"The kernel looked the term up once per row (36% of admit's time); a join does it once per attribute."
-known type,yes/no,lookup,"1 when the term's type is one of text, integer, decimal, date, code, name",rows (types.csv),
-fits type,yes/no,parse,"1 when the value is blank, or parses as the term's type (integer, decimal, calendar date, name pattern); once per distinct (type, value)",code (a parse),"Same parse rules as the kernel (INT_RE, DEC_RE, DATE_RE + calendar, NAME_RE)."
-versions,number,group,"how many different (value, valid_to) pairs the batch gives one (entity, attr, valid_from) key",group_count primitive (SQL COUNT DISTINCT),Two or more is a disagreement.
-value,text,load,"the value as a text code; blank and spaces-only share one code",Words,
-blank ok,yes/no,join,1 when the term declares what a blank means,SQL join,
-in domain,yes/no,join,"1 unless the term is a code with an allowed list and the (non-blank) value is not on it; once per distinct (attr, value)",SQL join on the allowed list,
+fact,lane,made by,how,code or rows,why,guarantees
+bad bound,yes/no,parse,"1 when valid_from or valid_to is given but is not a YYYY-MM-DD calendar day; worked out once per distinct date text",code (a parse),"Reading text into a day is below the primitive line, like Words turning text into codes; done per distinct text, not per row.",in 0|1
+from,day,parse,"valid_from as a day number; a missing start is the earliest day the lane holds",rows (facts.csv says the open end),An open span starts at the beginning of time: that is a rule worth stating as data.,int; range LANE_LO..LANE_HI; when bad bound=1 then =LANE_LO
+to,day,parse,"valid_to as a day number; a missing end is the latest day the lane holds",rows (facts.csv says the open end),,int; range LANE_LO..LANE_HI; when bad bound=1 then =LANE_HI
+link part,yes/no,lookup,"1 when the entity starts edge: and the attribute is from, kind, to or rule",rows (link-parts.csv),C5's edge parts are a list.,in 0|1
+term,text,join,"missing, proposed, rejected or approved: the dictionary's authoritative row per term attribute (approved first, then latest valid_from, then newest), one join per distinct attribute",SQL join (window rank),"The kernel looked the term up once per row (36% of admit's time); a join does it once per attribute.",in missing|proposed|rejected|approved
+known type,yes/no,lookup,"1 when the term's type is one of text, integer, decimal, date, code, name",rows (types.csv),,in 0|1; when term!=missing then =1
+fits type,yes/no,parse,"1 when the value is blank, or parses as the term's type (integer, decimal, calendar date, name pattern); once per distinct (type, value)",code (a parse),"Same parse rules as the kernel (INT_RE, DEC_RE, DATE_RE + calendar, NAME_RE).",in 0|1; when value is blank then =1; when known type=0 and value is nonblank then =0
+versions,number,group,"how many different (value, valid_to) pairs the batch gives one (entity, attr, valid_from) key",group_count primitive (SQL COUNT DISTINCT),Two or more is a disagreement.,int; min 1
+value,text,load,"the value as a text code; blank and spaces-only share one code",Words,,text_or_none
+blank ok,yes/no,join,1 when the term declares what a blank means,SQL join,,in 0|1
+in domain,yes/no,join,"1 unless the term is a code with an allowed list and the (non-blank) value is not on it; once per distinct (attr, value)",SQL join on the allowed list,,in 0|1; when value is blank then =1; when known type=0 then =1

@@ -129,6 +129,48 @@ def t3_c78_surface_cutoff():
                   for a in r["alternatives"]) and r["served_by"]["form"] in ("tall", "tall_partitioned"))
 
 
+def t78_builds():
+    import sqlite3
+    base, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    later = "2099-01-02T00:00:00Z"
+    roll = "surface:paid_by_service_month_form"
+    for entity, attr, value, surface, req in (
+            ("kind:member", "series_window", "2024-01|2024-06", "surface:timeseries_member", demo.WITNESS_REQUESTS[13]),
+            ("edge:join-hwclm-provider", "join_from", "member_key", "surface:obt", demo.WITNESS_REQUESTS[7]),
+            ("edge:join-hwclm-provider", "join_from", "member_key", "surface:star", demo.WITNESS_REQUESTS[3]),
+            ("field:paid_amount", "source_attr", "hw_claim_id", roll, Q),
+            ("dimval:specialty/primary-care", "parent_value", "Facilities", roll, Q)):
+        c = sqlite3.connect(":memory:")
+        base.backup(c)
+        q = dict(req, known_at=demo.SURFACES_AT, force_surface=surface)
+        check("baseline " + surface, sl.plan(c, q)["status"] == "answered")
+        sl.admit_rows(c, "change", [(entity, attr, value)], at)
+        check("model invalidates " + surface, sl.plan(c, q)["status"] == "refused: no eligible surface")
+    rev = sl.data_revision(c)
+    rebuild = sqlite3.connect(":memory:")
+    c.commit()
+    c.backup(rebuild)
+    sl.admit_rows(c, "rewrite", [(roll, "built_at", str(rev))], later, source="contract-sync")
+    check("metadata cannot refresh a build", sl.plan(c, Q)["served_by"]["form"] != "rollup")
+    c = rebuild  # no metadata rewrite on the genuine same-revision rebuild path
+    sl.admit_rows(c, "proposal", [("dimval:pending", "parent_value", "Facilities")], later, origin="inferred")
+    sl.build_surfaces(c, "hwclm", ["member", "provider", "practice"],
+                      (roll.split(":")[1], "paid_amount", Q["dimensions"]), later)
+    sl.witness(c, roll, demo.WITNESS_REQUESTS[:3], later)
+    check("real rebuild restores eligibility", sl.plan(c, Q)["served_by"]["form"] == "rollup")
+    k.approve(c, "dimval:pending", "test", "approve-parent", "2099-01-03T00:00:00Z")
+    check("later approval invalidates", sl.plan(c, dict(Q, known_at=later))["served_by"]["form"] != "rollup")
+
+    e = "hwclm:EXPIRED#1"
+    sl.admit_rows(base, "expired", [(e, "service_from", "2040-05-01"), (e, "paid_delta", "200"),
+                  (e, "provider_key", "provider:9000104037", None, "2040-04-30")], at, origin="observed")
+    sl.build_obt(base, "hwclm", demo.OBT_COLUMNS, "service_from", later)
+    r = sl.plan(base, dict(measures=["paid_amount"], dimensions=["specialty"], force_surface="surface:obt"),
+                record=False, _witness=True)
+    check("expired first hop cannot earn a witness", r["status"] == "refused: no eligible surface")
+
+
 def t4_shape_change_drops_surface():
     conn, _ = fresh()
     demo.later_batch(conn)
@@ -313,6 +355,27 @@ def t12_c78_explicit_ids():
         answer = sl.plan(conn, r)
         check("explicit IDs survive shared labels " + str(r), answer.get("rows") == rows
               and all(answer["request"][k] == v for k, v in r.items()))
+
+
+def t78_receipt_followup():
+    conn, _ = fresh()
+    q = dict(measures=["pmpm"], dimensions=["month"])
+    check("unfiltered stitch has no keyset", sl.plan(conn, q)["served_by"]["keyset"] is None)
+    r = sl.plan(conn, dict(q, keyset={"kind": "member", "expr": "sex = F", "valid_on": "2025-01-01"}))
+    check("stitched receipt identifies both semi-joins", r["served_by"]["keyset"] ==
+          {p: x["applied_as"] for p, x in r["keyset"].items()})
+    check("both parts preserve effective date", all(x["valid_on"] == "2025-01-01" for x in r["keyset"].values()))
+    day = "2025-01-01"
+    keys = sl.key_filter(conn, "member", "sex = F", valid_on=day)
+    simple = sl.plan(conn, dict(measures=["paid_amount"], keyset=keys["plan_keyset"]))
+    for answer in (keys, simple, r):
+        check("stored receipt spells out the effective day", day in str(k.receipts(conn, answer["receipt"])))
+    sl.admit_rows(conn, "role-label", [("field:sex", "label", "month")], "2099-01-01T00:00:00Z")
+    for use in (q, dict(measures=["pmpm"], filters={"month": "2025-01"})):
+        held = sl.plan(conn, use)
+        check("visible label cannot disappear behind a role", held["status"] == "held: ambiguous name"
+              and "sex" in held.get("choices", []))
+    check("explicit field bypasses role", sl.plan(conn, dict(q, dimensions=["field:sex"]))["status"] == "answered")
 
 
 def t12_c78_receipts():

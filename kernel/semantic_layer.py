@@ -840,6 +840,14 @@ def _money(value):
     return number if Decimal(str(number)) == rounded else rounded
 
 
+def _is_currency_unit(unit):
+    u = (unit or "").strip().upper()
+    return u == "USD" or u.startswith(("USD ", "USD/", "$"))
+
+
+_SENTINEL_LABELS = frozenset({"(conflict)", "(held)", "(not recorded)", "(none on anchor date)", "(ungrouped)"})
+
+
 def _percentile_val(values, pct):
     """Continuous linear-interpolated percentile (R-7 / PERCENTILE_CONT) in exact Decimal arithmetic."""
     from decimal import Decimal
@@ -937,6 +945,10 @@ class _BadAnchorDate(ValueError):
 
 class _AmbiguousAnchor(ValueError):
     """Raised when an intermediate kind under locality has multiple declared date period_anchors."""
+
+
+class _ConflictingLink(ValueError):
+    """Raised when a single-owner reverse link has overlapping approved targets on the anchor date."""
 
 
 def _compute_semi_additive(raw_rows, dims, meas, fields):
@@ -1114,14 +1126,21 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         return _nested(conn, req, record)
     if _inner:
         req["_inner"] = True
-    hits = _resolve(conn, req["measures"][0]) if req.get("measures") else []
-    if "offset" not in req and len(hits) == 1 and (field(conn, hits[0]) or {}).get("aggregation") == "ratio":   # a ratio across kinds: stitch its parts
+    resolved_m0, has_ratio = [], False
+    for m in (req.get("measures") or []):
+        mh = _resolve(conn, m)
+        if len(mh) == 1 and (field(conn, mh[0]) or {}).get("aggregation") == "ratio":
+            has_ratio = True
+            resolved_m0.append(mh[0])
+        else:
+            resolved_m0.append(m)
+    if "offset" not in req and has_ratio:   # a ratio across kinds: stitch its parts
         if _gate_only or _allow_proposed or _witness or _inner or "window" in req:
             out = {"request": dict(req), "steps": [{"joint": "Q2 admit", "result": "refused", "read": "", "check": "stitched ratios",
                                                     "detail": "a stitched ratio is answered live only, never previewed or witnessed"}]}
             out["status"] = "refused: stitched ratios are answered live only"
             return _finish(conn, out, record)
-        return stitch(conn, dict(req, measures=[hits[0]] + req["measures"][1:]), record)
+        return stitch(conn, dict(req, measures=resolved_m0), record)
     if _witness:
         req["_witness"] = True   # internal only: set by the witness runner, never read from a caller's request
     out = {"request": {k2: v for k2, v in req.items() if not k2.startswith("_")}, "steps": steps}
@@ -1590,6 +1609,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     except _AmbiguousAnchor as exc:
         step("Q8 compile and run", "refused", str(exc), "sem_fields", "unambiguous intermediate date anchor")
         return stop("refused: ambiguous date anchor")
+    except _ConflictingLink as exc:
+        step("Q8 compile and run", "refused", str(exc), "store", "single-owner reverse link")
+        return stop("refused: conflicting single-owner reverse link")
     conn.create_aggregate("decimal_sum", 1, _DecimalSum)
     cur = conn.execute(sql, args)
     names_out = [d[0] for d in cur.description]
@@ -1845,6 +1867,28 @@ def _compile(conn, s, req, fields, joins, known_at):
                 msrc = "(%s)" % " UNION ALL ".join("SELECT * FROM %s" % t for kk, t in sorted(by_kind.items()) if kk != fact)
             fbase = "(SELECT * FROM %s WHERE %s)" % (fsrc, asof)
             mbase = "(SELECT * FROM %s WHERE %s)" % (msrc, asof)
+        def _kind_date_anchor(base_kind):
+            mod_anchors = sorted({r[0] for r in conn.execute(
+                "SELECT DISTINCT period_anchor FROM sem_fields WHERE entity_kind = ? AND approval = 'approved'"
+                " AND period_anchor IS NOT NULL", (base_kind,)) if r[0] and _source_type(conn, r[0]) == "date"})
+            chosen = req.get("anchor")
+            if chosen and _source_type(conn, chosen) == "date" and conn.execute(
+                    "SELECT 1 FROM sem_fields WHERE entity_kind = ? AND approval = 'approved'"
+                    " AND (source_attr = ? OR period_anchor = ?) LIMIT 1", (base_kind, chosen, chosen)).fetchone():
+                return chosen
+            if len(mod_anchors) == 1:
+                return mod_anchors[0]
+            if len(mod_anchors) > 1:
+                raise _AmbiguousAnchor("ambiguous date anchor on %s (%s); specify anchor"
+                                       % (base_kind, ", ".join(mod_anchors)))
+            return None
+
+        def _attr_has_dated(kind_name, attr_name):
+            return bool(conn.execute(
+                "SELECT 1 FROM store WHERE " + asof + " AND entity LIKE :pat AND attr = :a"
+                " AND (valid_from IS NOT NULL OR valid_to IS NOT NULL) LIMIT 1",
+                {"k": known_at, "pat": kind_name + ":%", "a": attr_name}).fetchone())
+
         if series:
             # A time-series fact: one row per entity and calendar month in which it holds the series attribute.
             cal = ("(WITH RECURSIVE cal(m) AS (SELECT '%s-01' UNION ALL SELECT date(m, '+1 month') FROM cal WHERE m < '%s-01')"
@@ -1861,16 +1905,42 @@ def _compile(conn, s, req, fields, joins, known_at):
             frm = "(SELECT DISTINCT entity FROM %s WHERE entity LIKE '%s:%%') f" % (fbase, fact)
             joined = {fact: "f"}
             for pth in paths.values():
-                for h in pth:
-                    if h["cardinality"] == "one_to_many" and h["to"] not in joined:
-                        al = "j_" + h["to"]
-                        frm += (" JOIN (SELECT DISTINCT entity, value AS _fk FROM %s WHERE entity LIKE '%s:%%' AND attr = '%s') %s"
-                                " ON %s._fk = %s.entity" % (mbase, h["to"], h["join_from"], al, al, joined[h["from"]]))
-                        joined[h["to"]] = al
-                    elif h["cardinality"] != "one_to_many" and h["to"] not in joined and any(
-                            x["cardinality"] == "one_to_many" for x in pth):
-                        # Only join on demand for one_to_many; downstream many_to_one hops walk from the last joined alias
-                        pass
+                last_o2m = max((i for i, hh in enumerate(pth) if hh["cardinality"] == "one_to_many"), default=-1)
+                if last_o2m < 0:
+                    continue
+                for h in pth[:last_o2m + 1]:
+                    if h["to"] in joined:
+                        continue
+                    al = "j_" + h["to"]
+                    if h["cardinality"] == "one_to_many":
+                        if _attr_has_dated(h["to"], h["join_from"]):
+                            child_anchor = _kind_date_anchor(h["to"])
+                            if not child_anchor:
+                                raise _AmbiguousAnchor("dated reverse link %s.%s has no date anchor" % (h["to"], h["join_from"]))
+                            if not k.NAME_RE.fullmatch(str(child_anchor)):
+                                raise ValueError("unsafe anchor %r" % (child_anchor,))
+                            ovl = conn.execute(
+                                "SELECT 1 FROM %s l JOIN %s ad ON ad.entity = l.entity AND ad.attr = :anc"
+                                " WHERE l.entity LIKE :pat AND l.attr = :jf AND %s"
+                                " GROUP BY l.entity, ad.value HAVING COUNT(DISTINCT l.value) > 1 LIMIT 1"
+                                % (mbase, mbase, covers_day("l.", "ad.value")),
+                                {"k": known_at, "anc": child_anchor, "pat": h["to"] + ":%", "jf": h["join_from"]}).fetchone()
+                            if ovl:
+                                raise _ConflictingLink("conflicting single-owner reverse link on %s.%s" % (h["to"], h["join_from"]))
+                            frm += (" JOIN (SELECT DISTINCT l.entity, l.value AS _fk FROM %s l"
+                                    " JOIN %s ad ON ad.entity = l.entity AND ad.attr = '%s'"
+                                    " WHERE l.entity LIKE '%s:%%' AND l.attr = '%s' AND %s) %s"
+                                    " ON %s._fk = %s.entity"
+                                    % (mbase, mbase, child_anchor, h["to"], h["join_from"],
+                                       covers_day("l.", "ad.value"), al, al, joined[h["from"]]))
+                        else:
+                            frm += (" JOIN (SELECT DISTINCT entity, value AS _fk FROM %s WHERE entity LIKE '%s:%%' AND attr = '%s') %s"
+                                    " ON %s._fk = %s.entity" % (mbase, h["to"], h["join_from"], al, al, joined[h["from"]]))
+                    else:
+                        src_tbl = fbase if h["from"] == fact else mbase
+                        frm += (" JOIN (SELECT DISTINCT entity AS _src, value AS entity FROM %s WHERE entity LIKE '%s:%%' AND attr = '%s') %s"
+                                " ON %s._src = %s.entity" % (src_tbl, h["from"], h["join_from"], al, al, joined[h["from"]]))
+                    joined[h["to"]] = al
 
             def fcol(a):
                 cond = "FROM %s x WHERE x.entity = f.entity AND x.attr = '%s'" % (fbase, a)
@@ -1878,33 +1948,25 @@ def _compile(conn, s, req, fields, joins, known_at):
                     return "(CASE WHEN (SELECT COUNT(*) %s) > 1 THEN '(conflict)' ELSE (SELECT value %s) END)" % (cond, cond)
                 return "(SELECT value %s)" % cond
 
-        def _kind_date_anchor(base_kind):
-            mod_anchors = sorted({r[0] for r in conn.execute(
-                "SELECT DISTINCT period_anchor FROM sem_fields WHERE entity_kind = ? AND approval = 'approved'"
-                " AND period_anchor IS NOT NULL", (base_kind,)) if r[0] and _source_type(conn, r[0]) == "date"})
-            if len(mod_anchors) == 1:
-                return mod_anchors[0]
-            if len(mod_anchors) > 1:
-                chosen = req.get("anchor")
-                if chosen in mod_anchors:
-                    return chosen
-                raise _AmbiguousAnchor("ambiguous date anchor on %s (%s); specify anchor"
-                                       % (base_kind, ", ".join(mod_anchors)))
-            return None
-
         has_loc = any(fields[m].get("locality") for m in meas)
         fact_date_anchor = anchor_attr if (anchor_attr and not series and (not has_loc or _source_type(conn, anchor_attr) == "date")) else None
 
-        def hop(key, a, at_expr=None):   # one step along a relationship, valid on the anchor date; two answers are a conflict
+        def hop(key, a, at_expr=None, src=None):   # one step along a relationship, valid on the anchor date; two answers are a conflict
             at = at_expr if at_expr is not None else (fcol(fact_date_anchor) if fact_date_anchor else None)
             when = (" AND " + covers_day("y.", at)) if at else ""
-            cond = "FROM %s y WHERE y.entity = %s AND y.attr = '%s'%s" % (mbase, key, a, when)
+            cond = "FROM %s y WHERE y.entity = %s AND y.attr = '%s'%s" % (src or mbase, key, a, when)
             return "(SELECT value %s)" % cond, "(SELECT COUNT(*) %s) > 1" % cond
 
         def key_expr(kind):
             pth = paths[kind]
             if not series and kind in joined:
-                return joined[kind] + ".entity", [], None
+                at_child = None
+                if has_loc and _attr_has_dated(kind, next((f["source_attr"] for f in fields.values() if f["entity_kind"] == kind), "")):
+                    ca = _kind_date_anchor(kind)
+                    if ca and k.NAME_RE.fullmatch(str(ca)):
+                        at_child = "(SELECT value FROM %s x WHERE x.entity = %s.entity AND x.attr = '%s')" % (
+                            mbase, joined[kind], ca)
+                return joined[kind] + ".entity", [], at_child
             start = 0
             if not series:
                 for idx, h in enumerate(pth):
@@ -1921,11 +1983,16 @@ def _compile(conn, s, req, fields, joins, known_at):
                             raise ValueError("unsafe anchor %r" % (inter_anchor,))
                         at_expr = "(SELECT value FROM %s x WHERE x.entity = %s.entity AND x.attr = '%s')" % (
                             mbase, base_al, inter_anchor)
-                key, conflicts = "(SELECT value FROM %s y WHERE y.entity = %s.entity AND y.attr = '%s')" % (
-                    mbase, base_al, pth[start]["join_from"]), []
+                key, c0 = hop(base_al + ".entity", pth[start]["join_from"], at_expr=at_expr,
+                              src=fbase if base_kind == fact else mbase)
+                conflicts = [c0]
                 rest = pth[start + 1:]
             else:
-                key, conflicts = fcol(pth[0]["join_from"]), []
+                if not series and fact_date_anchor:
+                    key, c0 = hop("f.entity", pth[0]["join_from"], src=fbase)
+                    conflicts = [c0]
+                else:
+                    key, conflicts = fcol(pth[0]["join_from"]), []
                 rest = pth[1:]
             for h in rest:
                 key, c = hop(key, h["join_from"], at_expr=at_expr)
@@ -2983,7 +3050,7 @@ def _mart_attrs(conn, mart_rows, audience):
     return pub_pairs, hop_pairs, mart_kinds
 
 
-def stitch(conn, req, record=True):
+def stitch(conn, req, record=True, _coverage=True):
     """A ratio of two measures that live on different kinds (PMPM: paid amount over member months). Each part is
     answered by the planner on its own cheapest surface; the parts are joined on conformed dimensions. A requested
     dimension conforms to a part when it reads that part's kind (or a kind it reaches by one path), or when a field of
@@ -3001,7 +3068,7 @@ def stitch(conn, req, record=True):
     def stop(status):
         out["status"] = status
         return _finish(conn, out, record)
-    for unsupported in ("shape", "explore"):
+    for unsupported in ("shape", "explore", "window", "offset", "nested"):
         if req.get(unsupported):
             step("Q2 admit", "refused", "a stitched ratio has no %s" % unsupported, "", "stitched ratios")
             return stop("refused: %s on a stitched ratio" % unsupported)
@@ -3023,6 +3090,24 @@ def stitch(conn, req, record=True):
     if len(of) != 2:
         step("Q2 admit", "refused", "%s has no numerator|denominator (ratio_of)" % ratio["field"], "sem_fields", "spec 5")
         return stop("refused: incomplete measure")
+    part_fields = {}
+    for p in of:
+        pf = field(conn, p)
+        if not pf:
+            step("Q2 admit", "refused", "a component of %s is missing" % ratio["field"], "sem_fields", "spec 5")
+            return stop("refused: incomplete measure")
+        if pf["sensitivity"] is None or AUDIENCE[pf["sensitivity"]] > AUDIENCE[req["audience"]]:
+            step("Q1b audience", "refused", "a component of %s is not readable by '%s'" % (ratio["field"], req["audience"]),
+                 "sem_fields", "deny by default")
+            return stop("refused: audience")
+        if pf["approval"] != "approved":
+            step("Q2 admit", "refused", "a component of %s is not approved" % ratio["field"], "sem_fields", "approved meaning")
+            return stop("refused: unapproved definition")
+        if pf.get("aggregation") == "ratio":
+            step("Q2 admit", "refused", "%s references another ratio; ratio of ratio is not supported" % ratio["field"],
+                 "sem_fields", "stitched ratios")
+            return stop("refused: ratio of ratio is not supported")
+        part_fields[p] = pf
     step("Q1 resolve", "pass", "%s = %s / %s" % (ratio["field"], of[0], of[1]), "sem_fields", "one name, one field (C8)")
     mart_rows = None
     if req.get("mart"):   # Round A (Antigravity) + C08: a ratio asked in a mart obeys the mart, including role-played dims
@@ -3111,6 +3196,8 @@ def stitch(conn, req, record=True):
                "filters": {mp[f]: v for f, v in req["filters"].items()}, "known_at": req.get("known_at"), "audience": req["audience"]}
         if req.get("force_surface"):
             sub["force_surface"] = req["force_surface"]
+        if req.get("anchor"):
+            sub["anchor"] = req["anchor"]
         if req.get("mart"):
             sub["mart"] = req["mart"]
         if req.get("keyset"):   # the same key set narrows each part, through that part's own single path to its kind
@@ -3132,26 +3219,112 @@ def stitch(conn, req, record=True):
     step("S2 parts", "pass", "; ".join("%s on %s (%s)" % (p, r["served_by"]["surface"], r["served_by"]["form"]) for p, r in answers.items()),
          "planner", "each part through the output gate")
     num, den = of
+    num_f, den_f = part_fields[num], part_fields[den]
+    num_curr, den_curr = _is_currency_unit(num_f.get("unit")), _is_currency_unit(den_f.get("unit"))
+    ratio_curr = _is_currency_unit(ratio.get("unit"))
 
     def keyed(p):
-        return {tuple(r[parts[p][d]] for d in req["dimensions"]): r[p] for r in answers[p]["rows"]}
+        mp = {tuple(r[parts[p][d]] for d in req["dimensions"]): r[p] for r in answers[p]["rows"]}
+        if not req["dimensions"] and part_fields[p].get("aggregation") in ("count", "count_distinct") and mp.get(()) == 0:
+            return {}
+        return mp
+
+    def _fmt_part(v, is_curr):
+        if isinstance(v, Decimal):
+            return _money(v) if is_curr else float(v)
+        return v
+
     a, b = keyed(num), keyed(den)
-    rows, unmatched, zeroed = [], 0, 0
-    sum_num = field(conn, num)["aggregation"] == "sum"
+    rows = []
+    missing_num = missing_den = zero_den = overlap_both = sentinel_unjoined = 0
     for key in sorted(set(a) | set(b), key=lambda t: tuple(str(x) for x in t)):
         n_, d_ = a.get(key), b.get(key)
-        if n_ is None and d_ and sum_num:   # no claims known yet is not a known zero: recent months may still be arriving
-            zeroed += 1
-        if n_ is None or not d_:
-            unmatched += 1
+        n_missing = (key not in a) or (n_ is None)
+        d_missing = (key not in b) or (d_ is None)
+        d_zero = (not d_missing) and (Decimal(str(d_)) == 0)
+        if n_missing:
+            missing_num += 1
+        if d_missing:
+            missing_den += 1
+        if d_zero:
+            zero_den += 1
+        if n_missing and (d_missing or d_zero):
+            overlap_both += 1
+        has_sentinel = any(v in _SENTINEL_LABELS for v in key)
         row = dict(zip(req["dimensions"], key))
-        row[num] = _money(n_) if isinstance(n_, Decimal) else n_
-        row[den] = _money(d_) if isinstance(d_, Decimal) else d_
-        row[ratio["field"]] = _money(Decimal(str(n_)) / Decimal(str(d_))) if n_ is not None and d_ else None
+        row[num] = _fmt_part(n_, num_curr)
+        row[den] = _fmt_part(d_, den_curr)
+        if d_zero:
+            row[ratio["field"]] = "undefined (denominator 0)"
+        elif n_missing or d_missing:
+            row[ratio["field"]] = None
+        elif has_sentinel:
+            sentinel_unjoined += 1
+            row[ratio["field"]] = None
+        else:
+            q = Decimal(str(n_)) / Decimal(str(d_))
+            row[ratio["field"]] = _money(q) if ratio_curr else float(q)
         rows.append(row)
-    step("S3 stitch", "pass", "%d rows; the ratio is blank, not zero, in %d with no %s rows as of the cutoff (they may not have arrived)"
-         " and %d with no %s" % (len(rows), zeroed, num, unmatched - zeroed, den),
-         "", "join on conformed dimension values")
+
+    coverage = {}
+    if _coverage and len(req["dimensions"]) < 2:
+        dim_set = set(req["dimensions"])
+        probe_grains = []
+        if "month" not in dim_set:
+            probe_grains.append(("month", ("month",)))
+        if "plan_code" not in dim_set:
+            probe_grains.append(("plan_code", ("plan_code",)))
+        if not ({"month", "plan_code"} <= dim_set):
+            probe_grains.append(("month_x_plan_code", tuple(d for d in ("month", "plan_code") if d not in dim_set)))
+        for gname, extra_dims in probe_grains:
+            if not extra_dims:
+                continue
+            pr = stitch(conn, dict(req, dimensions=list(req["dimensions"]) + list(extra_dims)), record=False, _coverage=False)
+            if pr["status"] != "answered":
+                coverage[gname] = {"status": "unchecked"}
+                continue
+            unc_den_sum, unc_den_g = Decimal("0"), 0
+            unc_num_sum, unc_num_g = Decimal("0"), 0
+            for prow in pr["rows"]:
+                pn, pd = prow.get(num), prow.get(den)
+                if pn is None and pd is not None:
+                    unc_den_sum += Decimal(str(pd))
+                    unc_den_g += 1
+                if pd is None and pn is not None:
+                    unc_num_sum += Decimal(str(pn))
+                    unc_num_g += 1
+            coverage[gname] = {
+                "status": "checked",
+                "uncovered_denominator": _money(unc_den_sum) if den_curr else (int(unc_den_sum) if unc_den_sum == int(unc_den_sum) else float(unc_den_sum)),
+                "uncovered_denominator_groups": unc_den_g,
+                "uncovered_numerator": _money(unc_num_sum) if num_curr else (int(unc_num_sum) if unc_num_sum == int(unc_num_sum) else float(unc_num_sum)),
+                "uncovered_numerator_groups": unc_num_g,
+            }
+
+    s3_parts = [
+        "%d rows; the ratio is blank, not zero, in %d with no %s rows as of the cutoff (they may not have arrived) and %d with no %s"
+        % (len(rows), missing_num, num, missing_den, den),
+        "%d undefined (denominator 0)" % zero_den,
+    ]
+    if overlap_both:
+        s3_parts.append("%d overlapping missing/zero" % overlap_both)
+    if sentinel_unjoined:
+        s3_parts.append("%d sentinel-unjoined" % sentinel_unjoined)
+    if coverage:
+        cov_bits = []
+        for gname, info in coverage.items():
+            if info.get("status") != "checked":
+                cov_bits.append("%s=unchecked" % gname)
+            else:
+                cov_bits.append("%s uncovered %s=%s (%d groups), %s=%s (%d groups)" % (
+                    gname, den, info["uncovered_denominator"], info["uncovered_denominator_groups"],
+                    num, info["uncovered_numerator"], info["uncovered_numerator_groups"]))
+        s3_parts.append("coverage: " + "; ".join(cov_bits))
+    step("S3 stitch", "pass", "; ".join(s3_parts), "", "join on conformed dimension values")
+    out["blank_reasons"] = {"missing_numerator": missing_num, "missing_denominator": missing_den,
+                            "zero_denominator": zero_den, "overlap": overlap_both, "sentinel_unjoined": sentinel_unjoined}
+    if coverage:
+        out["coverage"] = coverage
     ratio_caveats = _rows(conn, "SELECT subject, kind, text FROM sem_context WHERE approval='approved'"
                                 " AND kind IN ('caveat','breaks') AND subject = ?", ("field:" + ratio["field"],))
     all_caveats = sorted({json.dumps(c, sort_keys=True) for c in ratio_caveats + [

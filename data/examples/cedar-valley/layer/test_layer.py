@@ -291,12 +291,12 @@ def t_kind_exact():
     """NB64 (lens R2): w_<kind> reads that kind's rows only; kind hw_x never reads hwax: or HW_X: rows."""
     import semantic_layer as sl
     L = load.Layer(quiet=True)
-    at = "2099-01-01T00:00:00Z"
+    at = "2026-12-20T00:00:00Z"
     sl.install(L.conn, at)
     sl.admit_rows(L.conn, "dict", [("term:amt", a, v) for a, v in (("meaning", "amount"), ("type", "decimal"), ("unit", "USD"),
                                    ("owner", "t"), ("grain", "row"), ("period_anchor", "amt"))], at)
     sl.admit_rows(L.conn, "data", [("hw_x:1", "amt", "1"), ("hwax:1", "amt", "1000"), ("HW_X:1", "amt", "50000")],
-                  "2099-01-02T00:00:00Z", origin="observed")
+                  "2026-12-20T00:01:00Z", origin="observed")
     L.kinds["hw_x"] = {"kind": "hw_x", "dated": "no"}
     L.wide("hw_x")
     check("known-bad: w_hw_x holds hw_x rows only, never hwax: or HW_X:",

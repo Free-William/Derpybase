@@ -336,6 +336,15 @@ def _subject_names(rows):
     return out
 
 
+def _qualified_subject_spans(text, rows):
+    """Spans of known qualified subject identifiers that contain clause-delimiter punctuation."""
+    subj_parts = [re.escape(s) for s in _subject_names(rows) if _COLON_SEG_SPLIT_RE.search(s)]
+    if not subj_parts:
+        return []
+    pat = re.compile(r"(?<![a-z0-9_])(?:" + "|".join(subj_parts) + r")(?![a-z0-9_])", re.I)
+    return [(m.start(), m.end()) for m in pat.finditer(text)]
+
+
 def _last_clause_segment(text, delim_re, rows=()):
     """Return text after the last delimiter outside known qualified subject identifiers."""
     masked = text
@@ -394,12 +403,22 @@ def _is_passive_display_label_context(before, after, rows):
     if subj_parts:
         subj_choices.append(r"(?:%s)(?![a-z0-9_.'\u2019\u02bc])" % "|".join(subj_parts))
     field_or_label = r"(?:%s)" % "|".join(subj_choices)
-    if re.search(
-        _CLAUSE_START_BEFORE_SUBJ + field_or_label + r"(?:\s*\([^)]*\))?\s+" + _DISPLAY_COPULA + r"$",
+    m_direct = re.search(
+        _CLAUSE_START_BEFORE_SUBJ + r"(" + field_or_label + r")(?:\s*\([^)]*\))?\s+" + _DISPLAY_COPULA + r"$",
         prefix,
         re.I,
-    ):
-        return True
+    )
+    if m_direct:
+        subj_start = m_direct.start(1)
+        spans = _qualified_subject_spans(prefix, rows)
+        in_qualified_id = any(s < subj_start < e for s, e in spans)
+        attached_punct = (
+            subj_start >= 2
+            and prefix[subj_start - 1] in ".:"
+            and re.match(r"[a-z0-9_]", prefix[subj_start - 2], re.I) is not None
+        )
+        if not in_qualified_id and not attached_punct:
+            return True
     clause = _last_clause_segment(prefix, _SENT_SPLIT_RE, rows).lstrip()
     m_head = re.match(
         r"^" + field_or_label + r"(?:\s*\([^)]*\))?\s+"

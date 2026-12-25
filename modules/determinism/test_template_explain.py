@@ -499,6 +499,8 @@ class TemplateExplain(unittest.TestCase):
                 f"The default aggregation for {subj} is called distinct count.",
                 f"The default aggregation for {subj} is labeled as distinct count.",
                 f"The default aggregation for {subj} caption: distinct count.",
+                f"The default aggregation for {subj} is shown as distinct count.",
+                f"The default aggregation for {subj} is displayed as distinct count.",
             ])
         for bad in bad_templates:
             with self.subTest(bad=bad):
@@ -531,8 +533,12 @@ class TemplateExplain(unittest.TestCase):
         for subj in ("paid_amt", "fct_claim.paid_amt", "column:fct_claim.paid_amt"):
             good_templates.extend([
                 f"{subj} is called Distinct count.",
+                f"{subj} is shown as Distinct count.",
+                f"{subj} is displayed as Distinct count.",
                 f"The default aggregation for {subj} is called sum.",
                 f"The default aggregation for {subj} is sum. {subj} is called Distinct count.",
+                f"The default aggregation for {subj} is sum. {subj} is shown as Distinct count.",
+                f"The default aggregation for {subj} is sum; {subj} is displayed as Distinct count.",
                 f"The default aggregation for {subj} is sum; caption: Distinct count.",
                 f"{subj} is a measure summed by default and is shown as Distinct count.",
             ])

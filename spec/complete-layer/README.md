@@ -50,6 +50,7 @@ The words are in the [glossary](../../docs/05-glossary.md): complete and incompl
 | CL-C78-KEYSET | All key atoms and complements stay within approved keys on the effective day. Numeric predicates refuse invalid operands. | built | [`t12_c78_keyset`](../../kernel/test_semantic_layer.py) |  |
 | CL-C78-FIELDS | Unapproved fields and fields with no sensitivity never resolve in governed queries (deny by default, preview only); choices, previews, ratios and mart scopes leak no hidden field names or ratio existence before the audience check | built | [`t36_c78_fields`](../../kernel/test_semantic_layer.py) |  |
 | CL-C78-RECEIPTS | Query and key-filter receipts bind requests, effective dates, mart scope, expanded membership and definition revisions. Explicit field IDs disambiguate labels. | built | [`t12_c78_receipts`](../../kernel/test_semantic_layer.py) |  |
+| CL-C78-STATES | Typed state blobs keep literal '(ungrouped)', '(conflict)', and '(held)' as data (escaped once at the API edge), pass states untouched through every transform, and turn duplicate approved dimval parents into '(conflict)' | built | [`t78_states`](../../kernel/test_semantic_layer.py) | Covers H-P1/P2/P5/P6/P7/P8 across S0 and S3; codex beast review requested. |
 <!-- complete-layer:requirements:end -->
 
 ## Any question that can be turned into math

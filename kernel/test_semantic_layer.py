@@ -2714,30 +2714,129 @@ def t36_c78_ratios():
     check("overlapping single-owner reverse links refuse cleanly",
           r_ovl_rev["status"] == "refused: conflicting single-owner reverse link")
 
-    # D3: many_to_one -> one_to_many locality path does not crash with KeyError
-    conn_m, _ = fresh()
-    sl.admit_rows(conn_m, "c78-r-m2o-o2m", _term("site_code", "text") + _term("site_key", "text") + [
-        ("kind:site", "label", "Site"),
-        ("edge:join-practice-site", "from", "kind:practice"), ("edge:join-practice-site", "kind", sl.P + "joins"),
-        ("edge:join-practice-site", "to", "kind:site"), ("edge:join-practice-site", "rule", "one practice has many sites"),
-        ("edge:join-practice-site", "join_from", "site_key"), ("edge:join-practice-site", "cardinality", "one_to_many"),
-        ("field:site_code", "label", "Site code"), ("field:site_code", "role", "dimension"),
-        ("field:site_code", "entity_kind", "site"), ("field:site_code", "source_attr", "site_code"),
-        ("field:site_code", "transform", "none"), ("field:site_code", "sensitivity", "internal"),
-        ("field:paid_loc_m2o", "label", "Paid loc"), ("field:paid_loc_m2o", "role", "measure"),
-        ("field:paid_loc_m2o", "entity_kind", "hwclm"), ("field:paid_loc_m2o", "source_attr", "paid_delta"),
-        ("field:paid_loc_m2o", "aggregation", "sum"), ("field:paid_loc_m2o", "additivity", "non_additive"),
-        ("field:paid_loc_m2o", "locality", "hwclm"), ("field:paid_loc_m2o", "sensitivity", "internal"),
+    # D3: many_to_one -> one_to_many locality path (control + dated forward hops before 1:N expansion)
+    def _d3_base(extra_facts, tag):
+        cm, _ = fresh()
+        sl.admit_rows(cm, "c78-r-m2o-o2m-" + tag, _term("site_code", "text") + _term("site_key", "text") + [
+            ("kind:site", "label", "Site"),
+            ("edge:join-practice-site", "from", "kind:practice"), ("edge:join-practice-site", "kind", sl.P + "joins"),
+            ("edge:join-practice-site", "to", "kind:site"), ("edge:join-practice-site", "rule", "one practice has many sites"),
+            ("edge:join-practice-site", "join_from", "site_key"), ("edge:join-practice-site", "cardinality", "one_to_many"),
+            ("field:site_code", "label", "Site code"), ("field:site_code", "role", "dimension"),
+            ("field:site_code", "entity_kind", "site"), ("field:site_code", "source_attr", "site_code"),
+            ("field:site_code", "transform", "none"), ("field:site_code", "sensitivity", "internal"),
+            ("field:paid_loc_m2o", "label", "Paid loc"), ("field:paid_loc_m2o", "role", "measure"),
+            ("field:paid_loc_m2o", "entity_kind", "hwclm"), ("field:paid_loc_m2o", "source_attr", "paid_delta"),
+            ("field:paid_loc_m2o", "aggregation", "sum"), ("field:paid_loc_m2o", "additivity", "non_additive"),
+            ("field:paid_loc_m2o", "locality", "hwclm"), ("field:paid_loc_m2o", "sensitivity", "internal"),
+            ("hwclm:M2O1#1", "hw_claim_id", "M2O1"), ("hwclm:M2O1#1", "service_from", "2047-01-15"),
+            ("hwclm:M2O1#1", "paid_delta", "50.00"),
+        ] + _term("paid_loc_m2o", "decimal", "USD", "claim", "service_from") + extra_facts, "2099-01-01T00:00:00Z")
+        return cm
+
+    d3_req = {"measures": ["paid_loc_m2o"], "dimensions": ["site_code"],
+              "filters": {"service_month": "2047-01"}, "force_surface": "surface:tall"}
+
+    # Control: one practice with two sites fans out legitimately to NORTH and SOUTH
+    conn_m = _d3_base([
         ("site:S1", "site_key", "practice:PR1"), ("site:S1", "site_code", "NORTH"),
         ("site:S2", "site_key", "practice:PR1"), ("site:S2", "site_code", "SOUTH"),
         ("provider:PRV1", "practice_key", "practice:PR1"),
-        ("hwclm:M2O1#1", "hw_claim_id", "M2O1"), ("hwclm:M2O1#1", "service_from", "2047-01-15"),
-        ("hwclm:M2O1#1", "provider_key", "provider:PRV1"), ("hwclm:M2O1#1", "paid_delta", "50.00"),
-    ] + _term("paid_loc_m2o", "decimal", "USD", "claim", "service_from"), "2099-01-01T00:00:00Z")
-    r_d3 = sl.plan(conn_m, {"measures": ["paid_loc_m2o"], "dimensions": ["site_code"],
-                            "filters": {"service_month": "2047-01"}, "force_surface": "surface:tall"}, record=False)
-    check("many_to_one -> one_to_many locality path answers cleanly without KeyError",
-          r_d3["status"] == "answered" and sorted(x["site_code"] for x in r_d3["rows"]) == ["NORTH", "SOUTH"])
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV1"),
+    ], "ctrl")
+    r_d3 = sl.plan(conn_m, d3_req, record=False)
+    check("many_to_one -> one_to_many locality path preserves legitimate two-site fanout",
+          r_d3["status"] == "answered"
+          and r_d3["rows"] == [{"site_code": "NORTH", "paid_loc_m2o": 50.0},
+                               {"site_code": "SOUTH", "paid_loc_m2o": 50.0}])
+
+    # D3a: disjoint dated provider_key before 1:N reaches only PRV1's site NORTH, never future PRV2's SOUTH
+    conn_d3a = _d3_base([
+        ("site:S1", "site_key", "practice:PR1"), ("site:S1", "site_code", "NORTH"),
+        ("site:S2", "site_key", "practice:PR2"), ("site:S2", "site_code", "SOUTH"),
+        ("provider:PRV1", "practice_key", "practice:PR1"),
+        ("provider:PRV2", "practice_key", "practice:PR2"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV1", "2047-01-01", "2047-01-31"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV2", "2047-02-01", "2047-12-31"),
+    ], "prov-disjoint")
+    r_d3a = sl.plan(conn_d3a, d3_req, record=False)
+    check("dated provider_key before 1:N selects only active provider site (NORTH, never future SOUTH)",
+          r_d3a["status"] == "answered" and r_d3a["rows"] == [{"site_code": "NORTH", "paid_loc_m2o": 50.0}])
+
+    # D3b: gap on provider_key (PRV1 ends Jan 14, PRV2 starts Feb 1) reaches neither named site
+    conn_d3b = _d3_base([
+        ("site:S1", "site_key", "practice:PR1"), ("site:S1", "site_code", "NORTH"),
+        ("site:S2", "site_key", "practice:PR2"), ("site:S2", "site_code", "SOUTH"),
+        ("provider:PRV1", "practice_key", "practice:PR1"),
+        ("provider:PRV2", "practice_key", "practice:PR2"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV1", "2047-01-01", "2047-01-14"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV2", "2047-02-01", "2047-12-31"),
+    ], "prov-gap")
+    r_d3b = sl.plan(conn_d3b, d3_req, record=False)
+    check("gap on dated provider_key before 1:N reaches neither named site and labels none on anchor date",
+          r_d3b["status"] == "answered"
+          and r_d3b["rows"] == [{"site_code": "(none on anchor date)", "paid_loc_m2o": 50.0}])
+
+    # D3c: overlapping owners on provider_key do not silently fan out; they report '(conflict)'
+    conn_d3c = _d3_base([
+        ("site:S1", "site_key", "practice:PR1"), ("site:S1", "site_code", "NORTH"),
+        ("site:S2", "site_key", "practice:PR2"), ("site:S2", "site_code", "SOUTH"),
+        ("provider:PRV1", "practice_key", "practice:PR1"),
+        ("provider:PRV2", "practice_key", "practice:PR2"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV1", "2047-01-01", "2047-01-31"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV2", "2047-01-10", "2047-12-31"),
+    ], "prov-ovl")
+    r_d3c = sl.plan(conn_d3c, d3_req, record=False)
+    check("overlapping dated provider_key before 1:N reports '(conflict)' instead of fanning out",
+          r_d3c["status"] == "answered" and r_d3c["rows"] == [{"site_code": "(conflict)", "paid_loc_m2o": 50.0}])
+
+    # D3d: intermediate practice_key dated (disjoint -> NORTH, gap -> none on anchor date, overlap -> conflict)
+    conn_d3d_dis = _d3_base([
+        ("site:S1", "site_key", "practice:PR1"), ("site:S1", "site_code", "NORTH"),
+        ("site:S2", "site_key", "practice:PR2"), ("site:S2", "site_code", "SOUTH"),
+        ("provider:PRV1", "specialty", "Cardiology"),
+        ("provider:PRV1", "practice_key", "practice:PR1", "2047-01-01", "2047-01-31"),
+        ("provider:PRV1", "practice_key", "practice:PR2", "2047-02-01", "2047-12-31"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV1"),
+    ], "prac-disjoint")
+    r_d3d_dis = sl.plan(conn_d3d_dis, d3_req, record=False)
+    conn_d3d_gap = _d3_base([
+        ("site:S1", "site_key", "practice:PR1"), ("site:S1", "site_code", "NORTH"),
+        ("site:S2", "site_key", "practice:PR2"), ("site:S2", "site_code", "SOUTH"),
+        ("provider:PRV1", "specialty", "Cardiology"),
+        ("provider:PRV1", "practice_key", "practice:PR1", "2047-01-01", "2047-01-14"),
+        ("provider:PRV1", "practice_key", "practice:PR2", "2047-02-01", "2047-12-31"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV1"),
+    ], "prac-gap")
+    r_d3d_gap = sl.plan(conn_d3d_gap, {"measures": ["paid_loc_m2o"], "dimensions": ["specialty", "site_code"],
+                                       "filters": {"service_month": "2047-01"}, "force_surface": "surface:tall"}, record=False)
+    conn_d3d_ovl = _d3_base([
+        ("site:S1", "site_key", "practice:PR1"), ("site:S1", "site_code", "NORTH"),
+        ("site:S2", "site_key", "practice:PR2"), ("site:S2", "site_code", "SOUTH"),
+        ("provider:PRV1", "specialty", "Cardiology"),
+        ("provider:PRV1", "practice_key", "practice:PR1", "2047-01-01", "2047-01-31"),
+        ("provider:PRV1", "practice_key", "practice:PR2", "2047-01-10", "2047-12-31"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV1"),
+    ], "prac-ovl")
+    r_d3d_ovl = sl.plan(conn_d3d_ovl, {"measures": ["paid_loc_m2o"], "dimensions": ["specialty", "site_code"],
+                                       "filters": {"service_month": "2047-01"}, "force_surface": "surface:tall"}, record=False)
+    check("dated intermediate practice_key before 1:N enforces covers_day on disjoint, gap, and overlap",
+          r_d3d_dis["status"] == "answered" and r_d3d_dis["rows"] == [{"site_code": "NORTH", "paid_loc_m2o": 50.0}]
+          and r_d3d_gap["status"] == "answered"
+          and r_d3d_gap["rows"] == [{"specialty": "Cardiology", "site_code": "(none on anchor date)", "paid_loc_m2o": 50.0}]
+          and r_d3d_ovl["status"] == "answered"
+          and r_d3d_ovl["rows"] == [{"specialty": "Cardiology", "site_code": "(conflict)", "paid_loc_m2o": 50.0}])
+
+    # D3e: dated reverse link on site_key uses upstream claim service_from anchor when site has no anchor of its own
+    conn_d3e = _d3_base([
+        ("site:S1", "site_key", "practice:PR1", "2047-01-01", "2047-01-31"), ("site:S1", "site_code", "NORTH"),
+        ("site:S2", "site_key", "practice:PR1", "2047-02-01", "2047-12-31"), ("site:S2", "site_code", "SOUTH"),
+        ("provider:PRV1", "practice_key", "practice:PR1"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV1"),
+    ], "site-dated")
+    r_d3e = sl.plan(conn_d3e, d3_req, record=False)
+    check("dated downstream 1:N site_key falls back to upstream claim anchor date",
+          r_d3e["status"] == "answered" and r_d3e["rows"] == [{"site_code": "NORTH", "paid_loc_m2o": 50.0}])
 
 
 if __name__ == "__main__":

@@ -1884,10 +1884,18 @@ def _compile(conn, s, req, fields, joins, known_at):
             return None
 
         def _attr_has_dated(kind_name, attr_name):
+            src = fbase if kind_name == fact else mbase
             return bool(conn.execute(
-                "SELECT 1 FROM store WHERE " + asof + " AND entity LIKE :pat AND attr = :a"
-                " AND (valid_from IS NOT NULL OR valid_to IS NOT NULL) LIMIT 1",
+                "SELECT 1 FROM %s WHERE entity LIKE :pat AND attr = :a"
+                " AND (valid_from IS NOT NULL OR valid_to IS NOT NULL) LIMIT 1" % src,
                 {"k": known_at, "pat": kind_name + ":%", "a": attr_name}).fetchone())
+
+        has_loc = any(fields[m].get("locality") for m in meas)
+        fact_date_anchor = anchor_attr if (anchor_attr and not series and (not has_loc or _source_type(conn, anchor_attr) == "date")) else None
+        joined = {fact: "f"}
+        joined_at = {}
+        joined_conflicts = {fact: []}
+        joined_elsewhere = {fact: []}
 
         if series:
             # A time-series fact: one row per entity and calendar month in which it holds the series attribute.
@@ -1902,8 +1910,18 @@ def _compile(conn, s, req, fields, joins, known_at):
                 return "(CASE WHEN (SELECT COUNT(*) %s) > 1 THEN '(conflict)' ELSE (SELECT value %s) END)" % (cond, cond)
             special = {"@month": "substr(c.m, 1, 7)", "@entity_month": "f.entity || '|' || substr(c.m, 1, 7)"}
         else:
+            def fcol(a):
+                cond = "FROM %s x WHERE x.entity = f.entity AND x.attr = '%s'" % (fbase, a)
+                if has_loc:
+                    return "(CASE WHEN (SELECT COUNT(*) %s) > 1 THEN '(conflict)' ELSE (SELECT value %s) END)" % (cond, cond)
+                return "(SELECT value %s)" % cond
+
+            def _single_attr(tbl, ent_sql, attr_name):
+                cond = "FROM %s x WHERE x.entity = %s AND x.attr = '%s'" % (tbl, ent_sql, attr_name)
+                return "(CASE WHEN (SELECT COUNT(*) %s) = 1 THEN (SELECT value %s) END)" % (cond, cond)
+
             frm = "(SELECT DISTINCT entity FROM %s WHERE entity LIKE '%s:%%') f" % (fbase, fact)
-            joined = {fact: "f"}
+            joined_at[fact] = _single_attr(fbase, "f.entity", fact_date_anchor) if fact_date_anchor else None
             for pth in paths.values():
                 last_o2m = max((i for i, hh in enumerate(pth) if hh["cardinality"] == "one_to_many"), default=-1)
                 if last_o2m < 0:
@@ -1912,44 +1930,79 @@ def _compile(conn, s, req, fields, joins, known_at):
                     if h["to"] in joined:
                         continue
                     al = "j_" + h["to"]
+                    prev_al = joined[h["from"]]
+                    prev_at = joined_at.get(h["from"])
                     if h["cardinality"] == "one_to_many":
+                        child_at = prev_at
                         if _attr_has_dated(h["to"], h["join_from"]):
                             child_anchor = _kind_date_anchor(h["to"])
-                            if not child_anchor:
+                            if child_anchor:
+                                if not k.NAME_RE.fullmatch(str(child_anchor)):
+                                    raise ValueError("unsafe anchor %r" % (child_anchor,))
+                                ovl = conn.execute(
+                                    "SELECT 1 FROM %s l JOIN %s ad ON ad.entity = l.entity AND ad.attr = :anc"
+                                    " WHERE l.entity LIKE :pat AND l.attr = :jf AND %s"
+                                    " GROUP BY l.entity, ad.value HAVING COUNT(DISTINCT l.value) > 1 LIMIT 1"
+                                    % (mbase, mbase, covers_day("l.", "ad.value")),
+                                    {"k": known_at, "anc": child_anchor, "pat": h["to"] + ":%", "jf": h["join_from"]}).fetchone()
+                                if ovl:
+                                    raise _ConflictingLink("conflicting single-owner reverse link on %s.%s" % (h["to"], h["join_from"]))
+                                frm += (" LEFT JOIN (SELECT DISTINCT l.entity, l.value AS _fk FROM %s l"
+                                        " JOIN %s ad ON ad.entity = l.entity AND ad.attr = '%s'"
+                                        " WHERE l.entity LIKE '%s:%%' AND l.attr = '%s' AND %s) %s"
+                                        " ON %s._fk = %s.entity"
+                                        % (mbase, mbase, child_anchor, h["to"], h["join_from"],
+                                           covers_day("l.", "ad.value"), al, al, prev_al))
+                                child_at = _single_attr(mbase, al + ".entity", child_anchor)
+                            elif prev_at:
+                                ovl = conn.execute(
+                                    "SELECT 1 FROM %s l1 JOIN %s l2 ON l2.entity = l1.entity AND l2.attr = l1.attr"
+                                    " AND l2.value <> l1.value"
+                                    " WHERE l1.entity LIKE :pat AND l1.attr = :jf"
+                                    " AND (l1.valid_from IS NULL OR l2.valid_to IS NULL OR l1.valid_from <= l2.valid_to)"
+                                    " AND (l2.valid_from IS NULL OR l1.valid_to IS NULL OR l2.valid_from <= l1.valid_to)"
+                                    " LIMIT 1" % (mbase, mbase),
+                                    {"k": known_at, "pat": h["to"] + ":%", "jf": h["join_from"]}).fetchone()
+                                if ovl:
+                                    raise _ConflictingLink("conflicting single-owner reverse link on %s.%s" % (h["to"], h["join_from"]))
+                                frm += (" LEFT JOIN (SELECT DISTINCT entity, value AS _fk, valid_from, valid_to FROM %s"
+                                        " WHERE entity LIKE '%s:%%' AND attr = '%s') %s"
+                                        " ON %s._fk = %s.entity AND %s"
+                                        % (mbase, h["to"], h["join_from"], al, al, prev_al,
+                                           covers_day(al + ".", prev_at)))
+                            else:
                                 raise _AmbiguousAnchor("dated reverse link %s.%s has no date anchor" % (h["to"], h["join_from"]))
-                            if not k.NAME_RE.fullmatch(str(child_anchor)):
-                                raise ValueError("unsafe anchor %r" % (child_anchor,))
-                            ovl = conn.execute(
-                                "SELECT 1 FROM %s l JOIN %s ad ON ad.entity = l.entity AND ad.attr = :anc"
-                                " WHERE l.entity LIKE :pat AND l.attr = :jf AND %s"
-                                " GROUP BY l.entity, ad.value HAVING COUNT(DISTINCT l.value) > 1 LIMIT 1"
-                                % (mbase, mbase, covers_day("l.", "ad.value")),
-                                {"k": known_at, "anc": child_anchor, "pat": h["to"] + ":%", "jf": h["join_from"]}).fetchone()
-                            if ovl:
-                                raise _ConflictingLink("conflicting single-owner reverse link on %s.%s" % (h["to"], h["join_from"]))
-                            frm += (" JOIN (SELECT DISTINCT l.entity, l.value AS _fk FROM %s l"
-                                    " JOIN %s ad ON ad.entity = l.entity AND ad.attr = '%s'"
-                                    " WHERE l.entity LIKE '%s:%%' AND l.attr = '%s' AND %s) %s"
-                                    " ON %s._fk = %s.entity"
-                                    % (mbase, mbase, child_anchor, h["to"], h["join_from"],
-                                       covers_day("l.", "ad.value"), al, al, joined[h["from"]]))
                         else:
-                            frm += (" JOIN (SELECT DISTINCT entity, value AS _fk FROM %s WHERE entity LIKE '%s:%%' AND attr = '%s') %s"
-                                    " ON %s._fk = %s.entity" % (mbase, h["to"], h["join_from"], al, al, joined[h["from"]]))
+                            frm += (" LEFT JOIN (SELECT DISTINCT entity, value AS _fk FROM %s WHERE entity LIKE '%s:%%' AND attr = '%s') %s"
+                                    " ON %s._fk = %s.entity" % (mbase, h["to"], h["join_from"], al, al, prev_al))
+                        joined[h["to"]] = al
+                        joined_at[h["to"]] = child_at
+                        joined_conflicts[h["to"]] = list(joined_conflicts[h["from"]])
+                        joined_elsewhere[h["to"]] = list(joined_elsewhere[h["from"]])
                     else:
                         src_tbl = fbase if h["from"] == fact else mbase
-                        frm += (" JOIN (SELECT DISTINCT entity AS _src, value AS entity FROM %s WHERE entity LIKE '%s:%%' AND attr = '%s') %s"
-                                " ON %s._src = %s.entity" % (src_tbl, h["from"], h["join_from"], al, al, joined[h["from"]]))
-                    joined[h["to"]] = al
-
-            def fcol(a):
-                cond = "FROM %s x WHERE x.entity = f.entity AND x.attr = '%s'" % (fbase, a)
-                if any(fields[m].get("locality") for m in meas):
-                    return "(CASE WHEN (SELECT COUNT(*) %s) > 1 THEN '(conflict)' ELSE (SELECT value %s) END)" % (cond, cond)
-                return "(SELECT value %s)" % cond
-
-        has_loc = any(fields[m].get("locality") for m in meas)
-        fact_date_anchor = anchor_attr if (anchor_attr and not series and (not has_loc or _source_type(conn, anchor_attr) == "date")) else None
+                        hop_at = prev_at
+                        if has_loc and h["from"] != fact:
+                            inter_anchor = _kind_date_anchor(h["from"])
+                            if inter_anchor:
+                                if not k.NAME_RE.fullmatch(str(inter_anchor)):
+                                    raise ValueError("unsafe anchor %r" % (inter_anchor,))
+                                hop_at = _single_attr(mbase, prev_al + ".entity", inter_anchor)
+                        when_on = (" AND " + covers_day(al + ".", hop_at)) if hop_at else ""
+                        when_cnt = (" AND " + covers_day("c.", hop_at)) if hop_at else ""
+                        cnt_sub = ("(SELECT COUNT(*) FROM %s c WHERE c.entity = %s.entity AND c.attr = '%s'%s)"
+                                   % (src_tbl, prev_al, h["join_from"], when_cnt))
+                        frm += (" LEFT JOIN (SELECT entity AS _src, value AS entity, valid_from, valid_to FROM %s"
+                                " WHERE entity LIKE '%s:%%' AND attr = '%s') %s"
+                                " ON %s._src = %s.entity%s AND %s = 1"
+                                % (src_tbl, h["from"], h["join_from"], al, al, prev_al, when_on, cnt_sub))
+                        joined[h["to"]] = al
+                        joined_at[h["to"]] = hop_at
+                        joined_conflicts[h["to"]] = list(joined_conflicts[h["from"]]) + ["%s > 1" % cnt_sub]
+                        joined_elsewhere[h["to"]] = list(joined_elsewhere[h["from"]]) + [
+                            "SELECT 1 FROM %s z WHERE z.entity = %s.entity AND z.attr = '%s' AND %s.entity IS NULL"
+                            % (src_tbl, prev_al, h["join_from"], al)
+                        ]
 
         def hop(key, a, at_expr=None, src=None):   # one step along a relationship, valid on the anchor date; two answers are a conflict
             at = at_expr if at_expr is not None else (fcol(fact_date_anchor) if fact_date_anchor else None)
@@ -1960,32 +2013,37 @@ def _compile(conn, s, req, fields, joins, known_at):
         def key_expr(kind):
             pth = paths[kind]
             if not series and kind in joined:
-                at_child = None
-                if has_loc and _attr_has_dated(kind, next((f["source_attr"] for f in fields.values() if f["entity_kind"] == kind), "")):
+                at_child = joined_at.get(kind)
+                if at_child is None and has_loc and _attr_has_dated(
+                        kind, next((f["source_attr"] for f in fields.values() if f["entity_kind"] == kind), "")):
                     ca = _kind_date_anchor(kind)
                     if ca and k.NAME_RE.fullmatch(str(ca)):
-                        at_child = "(SELECT value FROM %s x WHERE x.entity = %s.entity AND x.attr = '%s')" % (
-                            mbase, joined[kind], ca)
-                return joined[kind] + ".entity", [], at_child
+                        at_child = _single_attr(mbase, joined[kind] + ".entity", ca)
+                return (joined[kind] + ".entity", list(joined_conflicts.get(kind, [])),
+                        at_child, list(joined_elsewhere.get(kind, [])))
             start = 0
             if not series:
                 for idx, h in enumerate(pth):
                     if h["to"] in joined:
                         start = idx + 1
             at_expr = None
+            conflicts = []
+            extra_elsewhere = []
             if start > 0:
                 base_kind = pth[start - 1]["to"]
                 base_al = joined[base_kind]
+                at_expr = joined_at.get(base_kind)
+                conflicts = list(joined_conflicts.get(base_kind, []))
+                extra_elsewhere = list(joined_elsewhere.get(base_kind, []))
                 if has_loc:
                     inter_anchor = _kind_date_anchor(base_kind)
                     if inter_anchor:
                         if not k.NAME_RE.fullmatch(str(inter_anchor)):
                             raise ValueError("unsafe anchor %r" % (inter_anchor,))
-                        at_expr = "(SELECT value FROM %s x WHERE x.entity = %s.entity AND x.attr = '%s')" % (
-                            mbase, base_al, inter_anchor)
+                        at_expr = _single_attr(mbase, base_al + ".entity", inter_anchor)
                 key, c0 = hop(base_al + ".entity", pth[start]["join_from"], at_expr=at_expr,
                               src=fbase if base_kind == fact else mbase)
-                conflicts = [c0]
+                conflicts.append(c0)
                 rest = pth[start + 1:]
             else:
                 if not series and fact_date_anchor:
@@ -1997,13 +2055,14 @@ def _compile(conn, s, req, fields, joins, known_at):
             for h in rest:
                 key, c = hop(key, h["join_from"], at_expr=at_expr)
                 conflicts.append(c)
-            return key, conflicts, at_expr
+            return key, conflicts, at_expr, extra_elsewhere
 
         def kcol(kind, a):
-            key, conflicts, at_expr = key_expr(kind)
+            key, conflicts, at_expr, extra_elsewhere = key_expr(kind)
             val, c = hop(key, a, at_expr=at_expr)
+            elsewhere_parts = ["SELECT 1 FROM %s z WHERE z.entity = %s AND z.attr = '%s'" % (mbase, key, a)] + extra_elsewhere
             return ("(CASE WHEN %s THEN '(conflict)' ELSE %s END)" % (" OR ".join(conflicts + [c]), val),
-                    "SELECT 1 FROM %s z WHERE z.entity = %s AND z.attr = '%s'" % (mbase, key, a))
+                    " UNION ALL ".join(elsewhere_parts))
         ent_f = "f.entity"
     elif s["form"] == "timeseries":
         frm = "%s f" % s["sql_object"]

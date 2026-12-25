@@ -10,7 +10,7 @@
 
 ![Derpy the tiger from KPop Demon Hunters peeks over a ledge.](docs/images/derpy-tiger.png)
 
-## What if curation had won?
+## A curation-first perspective
 
 In our timeline, the good ideas about information kept stalling. Decision tables, data catalogs, temporal databases, rule engines, spreadsheets that remember: each one worked wherever someone could afford to keep its meaning, origin and history up, and faded wherever nobody could. What people need to look up later got scattered across documents: a policy here, a procedure there, a spreadsheet with the real numbers, a spec, meeting notes with the decision in them, and code. Code is just one more kind of documentation, the one that happened to get curated first: version control gave it authors, history and review in 1972. So code became "the truth", and the rest drifted out of step with it and with each other, rewritten for every new tool, team and audit.
 

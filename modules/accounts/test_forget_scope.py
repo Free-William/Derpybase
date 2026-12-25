@@ -1,5 +1,5 @@
 """C86 F3. Forget includes old identities and binds approval to current data."""
-from test_accounts import NOW, TODAY, ac, k, rt, unittest
+from test_accounts import m06_claims, NOW, TODAY, ac, k, rt, unittest
 
 
 class ForgetScope(unittest.TestCase):
@@ -59,7 +59,26 @@ class ForgetScope(unittest.TestCase):
     def test_short_and_numeric_tokens(self):
         self.identity("signin:x", "XY")
         self.identity("signin:y", "123456789")
-        k._receipts(self.c, "note", [("note", "", "", "", "pass", "XY 123456789 XYZ")])
+        k._receipts(self.c, "request:req:erase:note", [("note", "", "", "", "pass", "XY 123456789 XYZ")])
         self.approve(self.start())
-        self.assertEqual(self.c.execute("SELECT detail FROM receipts WHERE run_id='note'").fetchone()[0],
+        self.assertEqual(self.c.execute("SELECT detail FROM receipts WHERE run_id='request:req:erase:note'").fetchone()[0],
                          "[erased] [erased] XYZ")
+
+    def test_correction_receipt_omits_value(self):
+        ac.ask(self.c, "req:edit", "acct:m06", "correct", "user:member-m06", NOW,
+               target=sorted(m06_claims())[0] + ".claim.dx", value="private-note")
+        ac.handle(self.c, "req:edit", "user:pat", NOW, on=TODAY)
+        detail, = self.c.execute("SELECT detail FROM receipts WHERE run_id='request:req:edit:propose'").fetchone()
+        self.assertIn("proposed", detail)
+        self.assertNotIn("private-note", detail)
+
+    def test_legacy_escaped_proposal_and_similar_request_id(self):
+        secret = "line one\nline two"
+        ac.ask(self.c, "req:old", "acct:m06", "correct", "user:member-m06", NOW, value=secret)
+        detail = "claim:c01.claim.dx proposed as %r beside the original (tool)" % secret
+        for req in ("req:old", "req:old:other"):
+            k._receipts(self.c, "request:%s:propose" % req, [("propose", "", "", "", "pass", detail)])
+        self.approve(self.start())
+        notes = dict(self.c.execute("SELECT run_id, detail FROM receipts WHERE run_id GLOB 'request:*:propose'"))
+        self.assertEqual(notes["request:req:old:propose"], detail.replace(repr(secret), ac.ERASED))
+        self.assertEqual(notes["request:req:old:other:propose"], detail)

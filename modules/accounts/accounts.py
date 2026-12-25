@@ -428,7 +428,7 @@ def gather_records(ctx):
     version the store believed by now, expired ones too, plus their held rows. Only links count. A staff member who
     appears in other people's rows (Frank as care manager) is not what those rows are about (break-it DSAR-01/03)."""
     conn, accts, req = ctx["conn"], ctx["accounts"], ctx["req"]
-    if req["req.kind"] == "forget":
+    if req.get("req.kind") == "forget":
         # Include expired identity rows only for erasure. Proposed links never confer ownership.
         accts = Accounts(conn, known_at=ctx["at"])
         ctx["erase_accounts"] = accts
@@ -547,7 +547,7 @@ def propose_correction(ctx):
     st = conn.execute("SELECT approval FROM current WHERE entity=? AND attr=? ORDER BY stmt_id", (ent, attr)).fetchall()
     if ("approved",) not in st or ("proposed",) not in st:
         return False, "the correction didn't land as a proposal beside the original"
-    return True, "%s.%s proposed as %r beside the original" % (ent, attr, value)
+    return True, "%s.%s proposed beside the original" % (ent, attr)
 
 
 def decide_correction(ctx, by, approve_it, decision_id):
@@ -649,22 +649,38 @@ def erase(ctx):
             for table in ("store", "intake", "holds", "outcomes"):
                 n += conn.execute("UPDATE %s SET value=? WHERE entity=? AND attr=? AND IFNULL(value,'')<>?" % table,
                                   (ERASED, e, a, ERASED)).rowcount
-        # receipts are free text: a value written into one is erased there too, whole words only
-        # only values that are the person's alone: a care manager's name or a code shared with other people's rows
-        # stays in everyone else's receipts (break-it C86 F2)
-        mine = set(targets)
-        shared = {v for v in values
-                  if any(ea not in mine for ea in conn.execute("SELECT entity, attr FROM store WHERE value=?", (v,)))}
-        scrub = sorted((v for v in values if v and v not in shared), key=len, reverse=True)
-        for rid, att, step, cols in conn.execute("SELECT run_id, attempt, step, read || char(31) || IFNULL(wrote,'') || "
-                                                 "char(31) || IFNULL(detail,'') FROM receipts").fetchall():
-            new = cols
-            for v in scrub:
-                new = re.sub(r"(?<![\w.@-])%s(?![\w@-])" % re.escape(v), ERASED, new)
+        # Ownership comes from the request id or the account slot in a sign-in,
+        # never from finding a matching value in arbitrary audit text (C86 F2).
+        requests = {e for e, a in targets if a == "req.why" and e.startswith("req:")}
+        signins = {e for e, a in targets if a == "acct.subject" and e.startswith("signin:")}
+        scrub = [re.compile(r"(?<![\w.@-])%s(?![\w@-])" % re.escape(v))
+                 for v in sorted(filter(None, values), key=len, reverse=True)]
+        for rid, att, step, read, wrote, detail in conn.execute(
+                "SELECT run_id, attempt, step, read, wrote, detail FROM receipts "
+                "WHERE run_id GLOB 'request:*' OR run_id GLOB 'retain:*' OR run_id GLOB 'signin:*'").fetchall():
+            kind, _, key = rid.partition(":")
+            if kind == "request":
+                owned = key.rpartition(":")[0] in requests
+            elif kind == "retain":
+                owned = any(key == f"{req}:{e}.{a}" for req in requests for e, a in ctx["retained"])
+            else:
+                owned = ((detail or "").startswith((subject + " as ", "the account " + subject + " "))
+                         or key in signins or rid in signins)
+            if not owned:
+                continue
+            cols = (read, wrote, detail)
+            # Legacy proposals rendered the value with %r, including escaped newlines.
+            if kind == "request" and key.endswith(":propose") and detail:
+                head, marker, rest = detail.partition(" proposed as ")
+                _, suffix, tail = rest.rpartition(" beside the original")
+                if marker and suffix:
+                    detail = head + marker + ERASED + suffix + tail
+            new = (read, wrote, detail)
+            for pattern in scrub:
+                new = tuple(pattern.sub(ERASED, col) if col else col for col in new)
             if new != cols:
-                r_, w_, d_ = new.split(chr(31))
                 conn.execute("UPDATE receipts SET read=?, wrote=?, detail=? WHERE run_id=? AND attempt=? AND step=?",
-                             (r_, w_, d_, rid, att, step))
+                             (*new, rid, att, step))
     left = [t for t in ("store", "intake", "holds", "outcomes")
             for (e, a) in targets if conn.execute("SELECT 1 FROM %s WHERE entity=? AND attr=? AND IFNULL(value,'')<>?"
                                                          % t, (e, a, ERASED)).fetchone()]

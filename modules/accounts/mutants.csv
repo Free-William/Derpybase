@@ -32,5 +32,5 @@ accounts.py,"ctx[""at""], ctx[""on""] = at, max(ctx.get(""on"") or """", _iso_da
 accounts.py,"if not problem and at < ctx[""at""]:",if False:,a person acts before the request was handled
 accounts.py,"        ctx[""at""], ctx[""on""] = before\n        raise",        raise,a refused attempt moves the request's day
 accounts.py,"(a, v) in keys and e not in vetted}\n    ents |= {e for e, a, v in held","(a, v) in keys}\n    ents |= {e for e, a, v in held",a proposed link value steers a request
-accounts.py,if v and v not in shared),if v),forget scrubs shared values from others' receipts
+accounts.py,if not owned:,if False:,forget rewrites unrelated sign-in receipts
 accounts.py,"if not _rights_on(ctx[""conn""], ctx[""at""], ctx.get(""on"")).can(by, ""set_accounts"", ""accounts"")[""allowed""]:",if False:,anyone decides a closing

@@ -480,6 +480,10 @@ def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
     """Why a surface can or can't answer this request, from its coverage contract alone (computed, never declared)."""
     if req.get("_typed_filters") and s["entity"] != "surface:tall":
         return "answer filters require a matching S0 witness"
+    keys = req.get("keyset") or {}
+    if (keys.get("valid_on") and keys["kind"] == fields[req["measures"][0]]["entity_kind"]
+            and s["form"] not in ("tall", "tall_partitioned", "intake")):
+        return "dated fact selection requires validity spans"
     if req.get("_stats") and s["entity"] != "surface:tall":
         return "M4 needs individual facts until this surface has a statistic witness"
     if any(fields[m]["aggregation"] == "percentile" for m in req["measures"]):
@@ -632,10 +636,13 @@ def key_flag(conn, name, known_at=None):
             "from_view": rows.get(P + "flag_from_view"), "made_by": rows.get(P + "flag_made_by")}
 
 
-def mart(conn, name):
+def mart(conn, name, known_at=None):
     """A data mart from its rows: subject, published fields, the surfaces it answers from and its scope key set."""
     ent = name if name.startswith("mart:") else "mart:" + name
-    rows = dict(conn.execute("SELECT attr, value FROM current WHERE entity = ? AND approval = 'approved'", (ent,)).fetchall())
+    cutoff = known_at or "9999-12-31T23:59:59Z"
+    rows = dict(conn.execute("SELECT attr, value FROM store WHERE entity = ? AND approval = 'approved'"
+                             " AND learned_at <= ? AND (superseded_at IS NULL OR superseded_at > ?)"
+                             " ORDER BY stmt_id", (ent, cutoff, cutoff)))
     if not rows.get(P + "mart_fields"):
         return None
     split = lambda v: [x for x in (v or "").split("|") if x]
@@ -1183,7 +1190,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     # mart stays inside it: a field it doesn't publish is refused, never answered from the wider layer
     mart_rows = None
     if req.get("mart"):
-        mart_rows = mart(conn, req["mart"])
+        mart_rows = mart(conn, req["mart"], req.get("known_at"))
         if not mart_rows:
             step("Q1c mart", "refused", "no approved mart named %s" % req["mart"], "mart rows", "a mart is approved rows")
             return stop("refused: unknown mart")
@@ -1845,6 +1852,10 @@ def _compile(conn, s, req, fields, joins, known_at):
                 msrc = "(%s)" % " UNION ALL ".join("SELECT * FROM %s" % t for kk, t in sorted(by_kind.items()) if kk != fact)
             fbase = "(SELECT * FROM %s WHERE %s)" % (fsrc, asof)
             mbase = "(SELECT * FROM %s WHERE %s)" % (msrc, asof)
+        keys = req.get("keyset") or {}
+        if keys.get("valid_on") and keys["kind"] == fact:
+            args["fact_day"] = keys["valid_on"]
+            fbase = "(SELECT * FROM %s WHERE %s)" % (fbase, covers_day("", ":fact_day"))
         if series:
             # A time-series fact: one row per entity and calendar month in which it holds the series attribute.
             cal = ("(WITH RECURSIVE cal(m) AS (SELECT '%s-01' UNION ALL SELECT date(m, '+1 month') FROM cal WHERE m < '%s-01')"
@@ -3026,7 +3037,7 @@ def stitch(conn, req, record=True):
     step("Q1 resolve", "pass", "%s = %s / %s" % (ratio["field"], of[0], of[1]), "sem_fields", "one name, one field (C8)")
     mart_rows = None
     if req.get("mart"):   # Round A (Antigravity) + C08: a ratio asked in a mart obeys the mart, including role-played dims
-        mart_rows = mart(conn, req["mart"])
+        mart_rows = mart(conn, req["mart"], req.get("known_at"))
         if not mart_rows:
             step("Q1c mart", "refused", "no approved mart named %s" % req["mart"], "mart rows", "a mart is approved rows")
             return stop("refused: unknown mart")

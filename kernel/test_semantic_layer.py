@@ -2435,6 +2435,31 @@ def t36_c08_mart_audience_boundary_hardening():
           r_4_unreadable["status"] == r_4_unknown["status"] and r_4_unreadable["status"].startswith("refused"))
 
 
+def t78_history():
+    conn, _ = fresh()
+    e = "hwclm:EXPIRE#1"
+    sl.admit_rows(conn, "expire", [(e, "hw_claim_id", "EXPIRE"),
+                  (e, "paid_delta", "42.00", "2040-01-01", "2040-01-31")],
+                  "2098-01-01T00:00:00Z", origin="observed")
+    for day, value in (("2040-01-31", 42), ("2040-02-01", None)):
+        q = dict(measures=["paid_amount"], dimensions=[],
+                 keyset=dict(kind="hwclm", expr="hw_claim_id = EXPIRE", valid_on=day))
+        r = sl.plan(conn, q)
+        check("same key, fact valid on " + day, r["keyset"]["count"] == 1 and r["rows"] == [{"paid_amount": value}])
+    m = "mart:history"
+    at = "2099-01-01T00:00:00Z"
+    sl.admit_rows(conn, "scope", [(m, "mart_fields", "paid_amount|member_months|pmpm|service_month|coverage_month"),
+                  (m, "mart_surfaces", "surface:tall"),
+                  (m, "mart_scope_kind", "member"), (m, "mart_scope", "sex = F")], at)
+    sl.admit_rows(conn, "edit", [(m, "mart_scope", "sex = M")], "2099-02-01T00:00:00Z")
+    for measure, month, expected in (("paid_amount", "service_month", 25960.20), ("pmpm", "month", 1180.01)):
+        q = dict(measures=[measure], dimensions=[], filters={month: "2025-01"}, mart=m)
+        old = sl.plan(conn, dict(q, known_at=at))
+        check("historical " + measure, old["rows"][0][measure] == expected and old["mart"]["scope"] == "sex = F")
+        check("latest " + measure, sl.plan(conn, q)["mart"]["scope"] == "sex = M")
+        check("before mart " + measure, sl.plan(conn, dict(q, known_at=demo.SURFACES_AT))["status"].startswith("refused"))
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

@@ -1866,7 +1866,7 @@ def t52_compiled_share():
 
 
 def t49_compiled_held_logic():
-    """C55: a decisive boolean wins, otherwise keep the first hold and its reason."""
+    """C55: a decisive boolean wins, both joins undecided holds and any of keeps the first."""
     import compile as cp
     t = lang.Language()
     key = ("check answers", "tables")

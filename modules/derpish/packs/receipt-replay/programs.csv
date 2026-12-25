@@ -5,3 +5,4 @@ receipt units,tables/replay,rows,answer,the receipt units of {1},Require a whole
 at newest,tables/replay,rows,answer,whether {1} has the newest revision,Keep rows at the highest revision in this pile.,B35 receipt replay
 resolve receipt,tables/replay,rows,answer,the quantity after replay of {1},Hold unreadable revisions before checking the current quantities. Report a conflict only for distinct valid winners.,B35 receipt replay
 receipt report,tables/replay,rows,answer,the receipt report of {1},"Return one quantity, conflict or hold per receipt in this order.",B35 receipt replay
+known revision,tables/replay,rows,answer,known revision for {1},Check for a whole revision number.,B35

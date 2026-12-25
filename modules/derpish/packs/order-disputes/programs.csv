@@ -8,3 +8,4 @@ agreed units,business/order disputes,rows,answer,agreed units for {1},Agreed uni
 known units,business/order disputes,rows,answer,known units for {1},Known units.,B35 order-disputes
 one invoice,business/order disputes,rows,answer,one invoice for {1},One invoice.,B35 order-disputes
 invoice batch,business/order disputes,rows,answer,invoice batch for {1},Hold the total if the newest units disagree. Use whole number keys and amounts.,B35 order-disputes
+known revision,business/order disputes,rows,answer,known revision for {1},Check for a whole revision number.,B35

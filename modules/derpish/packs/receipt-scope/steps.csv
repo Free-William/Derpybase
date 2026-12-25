@@ -3,22 +3,30 @@ read order,business/receipt scope,1,answer,whole number field,"rows|""order"""
 read receipt,business/receipt scope,1,answer,whole number field,"rows|""receipt"""
 read revision,business/receipt scope,1,answer,whole number field,"rows|""revision"""
 read units,business/receipt scope,1,answer,whole number field,"rows|""units"""
+known revision,business/receipt scope,1,revision,read revision,rows
+known revision,business/receipt scope,2,answer,is whole number,revision
 latest row,business/receipt scope,1,revision,read revision,rows
-latest row,business/receipt scope,2,answer,is,revision|newest
+latest row,business/receipt scope,2,known,is whole number,revision
+latest row,business/receipt scope,3,latest,is,revision|latest known
+latest row,business/receipt scope,4,answer,either,known|latest|1
 latest units,business/receipt scope,1,versions,each,rows|read revision
 latest units,business/receipt scope,2,newest,largest of,versions
-latest units,business/receipt scope,3,winners,keep,rows|latest row
-latest units,business/receipt scope,4,amounts,each,winners|read units
-latest units,business/receipt scope,5,number,count different,amounts
-latest units,business/receipt scope,6,agree,is,number|1
-latest units,business/receipt scope,7,amount,first of,amounts
-latest units,business/receipt scope,8,issue,unsure as,"""disagree""|""receipt quantities differ"""
-latest units,business/receipt scope,9,value,either,agree|amount|issue
-latest units,business/receipt scope,10,amount high,largest of,amounts
-latest units,business/receipt scope,11,amount valid,is,amount high|amount high
-latest units,business/receipt scope,12,checked,either,amount valid|value|amount high
-latest units,business/receipt scope,13,revision known,is,newest|newest
-latest units,business/receipt scope,14,answer,either,revision known|checked|newest
+latest units,business/receipt scope,3,dated,keep,rows|known revision
+latest units,business/receipt scope,4,dates,each,dated|read revision
+latest units,business/receipt scope,5,latest known,largest of,dates
+latest units,business/receipt scope,6,winners,keep,rows|latest row
+latest units,business/receipt scope,7,amounts,each,winners|read units
+latest units,business/receipt scope,8,number,count different,amounts
+latest units,business/receipt scope,9,agree,is,number|1
+latest units,business/receipt scope,10,amount,first of,amounts
+latest units,business/receipt scope,11,issue,unsure as,"""disagree""|""receipt quantities differ"""
+latest units,business/receipt scope,12,value,either,agree|amount|issue
+latest units,business/receipt scope,13,amount high,largest of,amounts
+latest units,business/receipt scope,14,amount valid,is,amount high|amount high
+latest units,business/receipt scope,15,checked,either,amount valid|value|amount high
+latest units,business/receipt scope,16,revision known,is,newest|latest known
+latest units,business/receipt scope,17,ready,both,revision known|amount valid
+latest units,business/receipt scope,18,answer,either,ready|checked|newest
 one order,business/receipt scope,1,groups,group,rows|read receipt
 one order,business/receipt scope,2,result,each pile,groups|latest units
 one order,business/receipt scope,3,keys,each,rows|read receipt

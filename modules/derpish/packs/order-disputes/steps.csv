@@ -3,22 +3,30 @@ read order,business/order disputes,1,answer,whole number field,"rows|""order"""
 read receipt,business/order disputes,1,answer,whole number field,"rows|""receipt"""
 read revision,business/order disputes,1,answer,whole number field,"rows|""revision"""
 read units,business/order disputes,1,answer,whole number field,"rows|""units"""
+known revision,business/order disputes,1,revision,read revision,rows
+known revision,business/order disputes,2,answer,is whole number,revision
 latest row,business/order disputes,1,revision,read revision,rows
-latest row,business/order disputes,2,answer,is,revision|newest
+latest row,business/order disputes,2,known,is whole number,revision
+latest row,business/order disputes,3,latest,is,revision|latest known
+latest row,business/order disputes,4,answer,either,known|latest|1
 agreed units,business/order disputes,1,versions,each,rows|read revision
 agreed units,business/order disputes,2,newest,largest of,versions
-agreed units,business/order disputes,3,winners,keep,rows|latest row
-agreed units,business/order disputes,4,amounts,each,winners|read units
-agreed units,business/order disputes,5,number,count different,amounts
-agreed units,business/order disputes,6,agree,is,number|1
-agreed units,business/order disputes,7,amount,first of,amounts
-agreed units,business/order disputes,8,issue,unsure as,"""disagree""|""receipt quantities differ"""
-agreed units,business/order disputes,9,value,either,agree|amount|issue
-agreed units,business/order disputes,10,amount high,largest of,amounts
-agreed units,business/order disputes,11,amount valid,is,amount high|amount high
-agreed units,business/order disputes,12,checked,either,amount valid|value|amount high
-agreed units,business/order disputes,13,revision known,is,newest|newest
-agreed units,business/order disputes,14,answer,either,revision known|checked|newest
+agreed units,business/order disputes,3,dated,keep,rows|known revision
+agreed units,business/order disputes,4,dates,each,dated|read revision
+agreed units,business/order disputes,5,latest known,largest of,dates
+agreed units,business/order disputes,6,winners,keep,rows|latest row
+agreed units,business/order disputes,7,amounts,each,winners|read units
+agreed units,business/order disputes,8,number,count different,amounts
+agreed units,business/order disputes,9,agree,is,number|1
+agreed units,business/order disputes,10,amount,first of,amounts
+agreed units,business/order disputes,11,issue,unsure as,"""disagree""|""receipt quantities differ"""
+agreed units,business/order disputes,12,value,either,agree|amount|issue
+agreed units,business/order disputes,13,amount high,largest of,amounts
+agreed units,business/order disputes,14,amount valid,is,amount high|amount high
+agreed units,business/order disputes,15,checked,either,amount valid|value|amount high
+agreed units,business/order disputes,16,revision known,is,newest|latest known
+agreed units,business/order disputes,17,ready,both,revision known|amount valid
+agreed units,business/order disputes,18,answer,either,ready|checked|newest
 known units,business/order disputes,1,answer,is,rows|rows
 one invoice,business/order disputes,1,groups,group,rows|read receipt
 one invoice,business/order disputes,2,detail,each pile,groups|agreed units

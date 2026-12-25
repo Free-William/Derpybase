@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-25T21:04Z from commit `3e14832` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-25T21:05Z from commit `b4cbf80` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 754e6c3f926cd1b3774dc50acf506d27dcbe8c612b536a58707f2833cee9e6f6  AGENTS.md
-645deaab51f68f7455962f6f44b3e2e688e367952aca30d454f4c01e56721280  README.md
+f5c7abcbe637edaf7fcd75b6044c4aa921e4751aa70c9e21bf555fd6108fd588  README.md
 29382010d1f53adad285f8d511d69ae54009697546b98e7c7bbc27f9711783a0  EVIDENCE.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
@@ -176,17 +176,17 @@ Say so plainly. The team would rather hear it. A starter that needs something DE
 
 ## A curation-first perspective
 
-In our timeline, the good ideas about information kept stalling. Decision tables, data catalogs, temporal databases, rule engines, spreadsheets that remember: each one worked wherever someone could afford to keep its meaning, origin and history up, and faded wherever nobody could. What people need to look up later got scattered across documents: a policy here, a procedure there, a spreadsheet with the real numbers, a spec, meeting notes with the decision in them, and code. Code is just one more kind of documentation, the one that happened to get curated first: version control gave it authors, history and review in 1972. So code became "the truth", and the rest drifted out of step with it and with each other, rewritten for every new tool, team and audit.
+Most information work is document-first. What people need to look up later is written wherever it's needed: a policy here, a procedure there, a spreadsheet with the real numbers, a spec, meeting notes with the decision in them, and code. Code is just one more form of documentation, the one that happened to get curated first: version control gave it authors, history and review in 1972. So code became "the truth", and everything else drifted out of step with it and with each other, rewritten for every new tool, team and audit. Many good ideas about information (decision tables, data catalogs, temporal databases, rule engines, spreadsheets that remember) worked wherever someone could afford to keep their meaning, origin and history up, and faded wherever nobody could.
 
-Picture the timeline where people did the extra work at the beginning. Facts, what they mean, the rules and processes that use them, and the decisions behind them were kept true from the start, each with where it came from and who approved it. Every document there is a view of that record, the procedure manual, the report, the training guide and the code alike: drawn from the same curated building blocks and checked against them, so none of them can quietly disagree. Everything we keep in step by hand today (a schema per use, a semantic layer per tool, an SOP nobody updated, a different story for every AI prompt) was done, and done well, years ago, and AI assistants arrived in a world that already told them what every number and every step means.
+Curation-first turns that around. Facts, what they mean, the rules and processes that use them, and the decisions behind them are kept true first, each with where it came from and who approved it. Every document is then a view of that record, the procedure manual, the report, the training guide and the code alike: drawn from the same curated building blocks and checked against them, so none of them can quietly disagree. What we keep in step by hand today (a schema per use, a semantic layer per tool, an SOP nobody updated, a different story for every AI prompt) becomes something generated, and AI assistants get a record that already tells them what every number and every step means.
 
-**DERPYBase is a field report from that world, and the work of catching up to it.** It isn't replacing code or documents. It curates the building blocks they're made of, so any document we need, today's runbook or Python or next decade's format, always has what it needs, and newer ideas aren't held back by older requirements. That world's standards are written down as a to-do list with a measure for each: 24 standards, 19 of them partly met, plus 15 places where we still lean on host code, each with a row saying what would take it over. [The timeline walk, the standards and how each is measured](modules/timelines/why-hard/README.md#a-second-lens-the-timeline-where-curation-won).
+**DERPYBase is that perspective put to work.** It isn't replacing code or documents. It curates the building blocks they're made of, so any document we need, today's runbook or Python or next decade's format, always has what it needs, and newer ideas aren't held back by older requirements. Its standards are written down as a to-do list with a measure for each: 24 standards, 19 of them partly met, plus 15 places where we still lean on host code, each with a row saying what would take it over. [How the curation-first view reads the history, the standards and how each is measured](modules/timelines/why-hard/README.md#a-second-lens-the-timeline-where-curation-won).
 
 **Free, and free to leave.** Open source (code Apache-2.0, text CC BY 4.0), with no account and no licence fee. It's meant for schools, nonprofits, small teams and everyone else, and what you build exports to native Tableau and Power BI files, so nobody is locked in.
 
 Somewhere in your numbers, something is wrong right now. A code nobody recognises. A definition two teams use differently. A blank that a dashboard quietly turned into a zero. A figure an AI assistant added up because nothing told it not to.
 
-Most tools find out later, if at all. **DERPYBase finds out at the door**, the way the timeline where curation won always has. Every value that comes in is admitted, held with its evidence, or refused whole, and the reason is kept either way. Nothing is guessed, nothing is edited in place, and nothing is lost.
+Most tools find out later, if at all. **DERPYBase finds out at the door**, because curation comes first. Every value that comes in is admitted, held with its evidence, or refused whole, and the reason is kept either way. Nothing is guessed, nothing is edited in place, and nothing is lost.
 
 **DERPYBase goes back to what data actually is: facts, what they mean, and how they relate, each carrying where it came from and who approved it.** With today's tools that can finally be kept whole in one place, and the abstractions we built to cope with losing it are generated from it instead of maintained by hand.
 
@@ -219,7 +219,7 @@ Team Derpy's [statement on AI use](pages/brain-carnival.md#a-statement-from-team
 
 ## Why curation lost the first time
 
-**Almost nothing here is new. Each idea below is a piece of the curation-won world that ours tried and dropped.** Each worked where people could afford the upkeep, and was dropped where they couldn't. Two costs changed: AI can now draft the curation a person used to type, and modern engines turn tall rows into the tables people read in seconds.
+**Almost nothing here is new. Each idea below is a piece of the curation-first approach that was tried and dropped.** Each worked where people could afford the upkeep, and was dropped where they couldn't. Two costs changed: AI can now draft the curation a person used to type, and modern engines turn tall rows into the tables people read in seconds.
 
 | The idea | Where it comes from | Why it stalled | What changed |
 |---|---|---|---|

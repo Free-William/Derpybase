@@ -682,13 +682,14 @@ def join_paths(conn, start, goal, max_hops=4):
     return sorted(found, key=len)
 
 
-def _resolve(conn, name):
+def _resolve(conn, name, audience=None, approved_only=False):
     """Q1: a name, label or role-playing group to one field; several matches are held, never guessed."""
-    if field(conn, name):
+    exact_f = field(conn, name)
+    if exact_f and (audience is None or _readable_field(conn, name, audience, approved_only=approved_only)):
         return [name]
     hits = [r["field"] for r in _rows(conn, "SELECT field FROM sem_fields WHERE lower(label) = lower(?) OR lower(role_play) = lower(?)",
                                       (name, name))]
-    return hits
+    return list(dict.fromkeys(([name] if exact_f else []) + hits))
 
 
 def _duplicate_alias(names, mapping):
@@ -1114,14 +1115,6 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         return _nested(conn, req, record)
     if _inner:
         req["_inner"] = True
-    hits = _resolve(conn, req["measures"][0]) if req.get("measures") else []
-    if "offset" not in req and len(hits) == 1 and (field(conn, hits[0]) or {}).get("aggregation") == "ratio":   # a ratio across kinds: stitch its parts
-        if _gate_only or _allow_proposed or _witness or _inner or "window" in req:
-            out = {"request": dict(req), "steps": [{"joint": "Q2 admit", "result": "refused", "read": "", "check": "stitched ratios",
-                                                    "detail": "a stitched ratio is answered live only, never previewed or witnessed"}]}
-            out["status"] = "refused: stitched ratios are answered live only"
-            return _finish(conn, out, record)
-        return stitch(conn, dict(req, measures=[hits[0]] + req["measures"][1:]), record)
     if _witness:
         req["_witness"] = True   # internal only: set by the witness runner, never read from a caller's request
     out = {"request": {k2: v for k2, v in req.items() if not k2.startswith("_")}, "steps": steps}
@@ -1135,24 +1128,62 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         out["status"] = status
         return _finish(conn, out, record)
 
-    # Q1 resolve
+    # Q1 resolve: unapproved fields and fields with no sensitivity never resolve in governed queries (deny by default).
+    # Measures resolve and pass audience/approval first so ratio existence never leaks before the audience check.
     resolved, notes = {}, []
-    def readable(n):
-        sens = (field(conn, n) or {}).get("sensitivity")
-        return sens is None or AUDIENCE[sens] <= AUDIENCE[req["audience"]]   # None is refused at Q1b, by name
 
-    for name in req["measures"] + req["dimensions"] + list(req["filters"]):
-        allh = _resolve(conn, name)
-        hits = [h for h in allh if readable(h)]   # Codex 928: never describe a field the audience can't read
+    def _sens_ok(f):
+        sens = (f or {}).get("sensitivity")
+        return sens is not None and AUDIENCE[sens] <= AUDIENCE[req["audience"]]
+
+    def _resolve_one(name):
+        allh = _resolve(conn, name, audience=req["audience"], approved_only=True)
+        infos = {h: field(conn, h) for h in allh}
+        hits = [h for h in allh if infos[h] and infos[h]["approval"] == "approved" and _sens_ok(infos[h])]
+        if not hits and _allow_proposed:
+            hits = [h for h in allh if infos[h] and _sens_ok(infos[h])]
         if allh and not hits:
+            appr_any = [h for h in allh if infos[h] and infos[h]["approval"] == "approved"]
+            prop_ok = [h for h in allh if infos[h] and infos[h]["approval"] != "approved" and _sens_ok(infos[h])]
+            pool = appr_any or allh
+            has_over_aud = any(infos[h] and infos[h].get("sensitivity") is not None
+                               and AUDIENCE[infos[h]["sensitivity"]] > AUDIENCE[req["audience"]] for h in pool)
+            has_no_sens = any(infos[h] and infos[h].get("sensitivity") is None for h in pool)
+            if prop_ok and not appr_any:
+                step("Q2 admit", "refused", "'%s' is %s; only a labelled synthetic preview may use it"
+                     % (name, infos[prop_ok[0]]["approval"]), "sem_fields", "approved meaning")
+                return None, "refused: unapproved definition"
+            if has_no_sens and not has_over_aud:
+                step("Q1b audience", "refused", "'%s' has no sensitivity: deny by default" % name, "sem_fields", "spec 4.3")
+                return None, "refused: unresolved sensitivity"
             step("Q1 resolve", "refused", "'%s' is not readable by '%s'" % (name, req["audience"]), "sem_fields", "audience before diagnostics")
-            return stop("refused: audience")
+            return None, "refused: audience"
         if len(hits) != 1:
             step("Q1 resolve", "held" if hits else "refused",
                  "'%s' matches %s" % (name, " and ".join(hits) if hits else "no field"), "sem_fields", "one name, one field (C8)")
             out["choices"] = hits
-            return stop("held: ambiguous name" if hits else "refused: unknown name")
-        resolved[name] = hits[0]
+            return None, ("held: ambiguous name" if hits else "refused: unknown name")
+        return hits[0], None
+
+    for name in req["measures"]:
+        hit, err = _resolve_one(name)
+        if err:
+            return stop(err)
+        resolved[name] = hit
+    resolved_measures = [resolved[m] for m in req["measures"]]
+    if "offset" not in req and any((field(conn, m) or {}).get("aggregation") == "ratio" for m in resolved_measures):
+        if _gate_only or _allow_proposed or _witness or _inner or "window" in req:
+            step("Q2 admit", "refused", "a stitched ratio is answered live only, never previewed or witnessed", "", "stitched ratios")
+            return stop("refused: stitched ratios are answered live only")
+        return stitch(conn, dict(req, measures=resolved_measures), record)
+
+    for name in req["dimensions"] + list(req["filters"]):
+        if name in resolved:
+            continue
+        hit, err = _resolve_one(name)
+        if err:
+            return stop(err)
+        resolved[name] = hit
     # Duplicate resolved measures otherwise re-run cents->money scaling per entry (100x under-reporting);
     # duplicate resolved dimensions bypass multi-dimension shape checks and emit duplicate SQL aliases.
     dup = _duplicate_alias(req["measures"], resolved)
@@ -1164,8 +1195,11 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         if dup:
             step("Q1 resolve", "held", _dup_detail(dup, "dimension"), "sem_fields", "one dimension per field")
             return stop("held: duplicate dimension")
-    req["measures"] = [resolved[m] for m in req["measures"]]
+    req["measures"] = resolved_measures
     req["dimensions"] = [resolved[d] for d in req["dimensions"]]
+    if _gate_only:
+        out["_resolved_measures"] = list(req["measures"])
+        out["_resolved_dimensions"] = list(req["dimensions"])
     # A field key and its display label can otherwise overwrite each other before Q2 validation.
     filter_names = {}
     for name in req["filters"]:
@@ -1220,6 +1254,12 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
                      "mart rows", "a mart's key sets stay inside its subject")
                 return stop("refused: outside the mart")
         if mart_rows["scope"]:
+            scope_ks = keyset(conn, mart_rows["scope"], mart_rows["scope_kind"], known_at=known_at, audience=req["audience"])
+            if scope_ks["status"] != "ok":
+                step("Q1c mart", "refused", "%s scope is not readable by '%s'" % (mart_rows["entity"], req["audience"]),
+                     "mart rows", "audience before diagnostics")
+                return stop("refused: audience" if ("audience is" in scope_ks["status"] or "deny by default" in scope_ks["status"])
+                            else "refused: key set (%s)" % scope_ks["status"])
             mine = req.get("keyset") or {}
             req["keyset"] = dict(mine, kind=mart_rows["scope_kind"], expr="(%s) and (%s)" % (mart_rows["scope"], mine["expr"])
                                  if mine.get("expr") else mart_rows["scope"])
@@ -2378,7 +2418,7 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         if resolved_flags:
             served.add("key_flag")
             by_attr = {}
-            for r in _rows(conn, "SELECT source_attr, sensitivity FROM sem_fields WHERE entity_kind = ?", (kind,)):
+            for r in _rows(conn, "SELECT source_attr, sensitivity FROM sem_fields WHERE entity_kind = ? AND approval = 'approved'", (kind,)):
                 if r["source_attr"] and not r["source_attr"].startswith("@"):
                     by_attr.setdefault(r["source_attr"], []).append(r["sensitivity"])
             vis_attrs = sorted(a for a, ss in by_attr.items()
@@ -3023,6 +3063,18 @@ def stitch(conn, req, record=True):
     if len(of) != 2:
         step("Q2 admit", "refused", "%s has no numerator|denominator (ratio_of)" % ratio["field"], "sem_fields", "spec 5")
         return stop("refused: incomplete measure")
+    for p in of:
+        pf = field(conn, p)
+        if not pf:
+            step("Q2 admit", "refused", "a component of %s is missing" % ratio["field"], "sem_fields", "spec 5")
+            return stop("refused: incomplete measure")
+        if pf["sensitivity"] is None or AUDIENCE[pf["sensitivity"]] > AUDIENCE[req["audience"]]:
+            step("Q1b audience", "refused", "a component of %s is not readable by '%s'" % (ratio["field"], req["audience"]),
+                 "sem_fields", "deny by default")
+            return stop("refused: audience")
+        if pf["approval"] != "approved":
+            step("Q2 admit", "refused", "a component of %s is not approved" % ratio["field"], "sem_fields", "approved meaning")
+            return stop("refused: unapproved definition")
     step("Q1 resolve", "pass", "%s = %s / %s" % (ratio["field"], of[0], of[1]), "sem_fields", "one name, one field (C8)")
     mart_rows = None
     if req.get("mart"):   # Round A (Antigravity) + C08: a ratio asked in a mart obeys the mart, including role-played dims
@@ -3033,13 +3085,15 @@ def stitch(conn, req, record=True):
         mart_set = set(mart_rows["fields"])
         outside = {ratio["field"], *of} - mart_set
         for d in req["dimensions"] + list(req["filters"]):
-            if field(conn, d) and _readable_field(conn, d, req["audience"]):
+            if _readable_field(conn, d, req["audience"], approved_only=True):
                 if d not in mart_set:
                     outside.add(d)
-            elif not field(conn, d):
-                groups = {r["role_play"] for r in _rows(conn, "SELECT DISTINCT role_play FROM sem_fields WHERE lower(role_play) = lower(?)", (d,))}
+            else:
+                groups = {r["role_play"] for r in _rows(conn, "SELECT field, role_play FROM sem_fields WHERE lower(role_play) = lower(?) AND approval = 'approved'", (d,))
+                          if _readable_field(conn, r["field"], req["audience"], approved_only=True)}
                 if not groups:
-                    hits = [h for h in _resolve(conn, d) if _readable_field(conn, h, req["audience"])]
+                    hits = [h for h in _resolve(conn, d, audience=req["audience"], approved_only=True)
+                            if _readable_field(conn, h, req["audience"], approved_only=True)]
                     if hits and all(h not in mart_set for h in hits):
                         outside.add(d)
         if outside:
@@ -3053,12 +3107,14 @@ def stitch(conn, req, record=True):
         for d in req["dimensions"] + list(req["filters"]):
             # A name that is a role-playing group ("month") conforms per part on that part's own date; a named field
             # (service_month, paid_month) stays itself and must fit each part as it is.
-            groups = {r["role_play"] for r in _rows(conn, "SELECT DISTINCT role_play FROM sem_fields WHERE lower(role_play) = lower(?)", (d,))}
-            if field(conn, d):
+            groups = {r["role_play"] for r in _rows(conn, "SELECT field, role_play FROM sem_fields WHERE lower(role_play) = lower(?) AND approval = 'approved'", (d,))
+                      if _readable_field(conn, r["field"], req["audience"], approved_only=True)}
+            if _readable_field(conn, d, req["audience"], approved_only=True):
                 groups = set()
-            cand = [] if groups else [h for h in _resolve(conn, d) if _readable_field(conn, h, req["audience"])]
-            pool = cand + [r["field"] for g in groups for r in _rows(conn, "SELECT field FROM sem_fields WHERE role_play = ?", (g,))
-                           if _readable_field(conn, r["field"], req["audience"])]
+            cand = [] if groups else [h for h in _resolve(conn, d, audience=req["audience"], approved_only=True)
+                                      if _readable_field(conn, h, req["audience"], approved_only=True)]
+            pool = cand + [r["field"] for g in groups for r in _rows(conn, "SELECT field FROM sem_fields WHERE role_play = ? AND approval = 'approved'", (g,))
+                           if _readable_field(conn, r["field"], req["audience"], approved_only=True)]
             fits = []
             for h in dict.fromkeys(pool):
                 hf = field(conn, h)
@@ -3094,6 +3150,17 @@ def stitch(conn, req, record=True):
             step("Q1c mart", "refused", "%s publishes %s; not %s" % (req["mart"], ", ".join(mart_rows["fields"]), ", ".join(outside)),
                  "mart rows", "a mart answers inside its subject")
             return stop("refused: outside the mart")
+        if mart_rows["scope"] and not mart_rows["scope_kind"]:
+            step("Q1c mart", "refused", "%s has a scope without mart_scope_kind" % mart_rows["entity"],
+                 "mart rows", "a mart scope names its entity kind")
+            return stop("refused: mart scope missing kind")
+        if mart_rows["scope"]:
+            scope_ks = keyset(conn, mart_rows["scope"], mart_rows["scope_kind"], known_at=req.get("known_at"), audience=req["audience"])
+            if scope_ks["status"] != "ok":
+                step("Q1c mart", "refused", "%s scope is not readable by '%s'" % (mart_rows["entity"], req["audience"]),
+                     "mart rows", "audience before diagnostics")
+                return stop("refused: audience" if ("audience is" in scope_ks["status"] or "deny by default" in scope_ks["status"])
+                            else "refused: key set (%s)" % scope_ks["status"])
         out["mart"] = {"mart": mart_rows["entity"], "subject": mart_rows["subject"], "scope": mart_rows["scope"]}
         step("Q1c mart", "pass", "%s: each part is asked in the mart, under its scope and surfaces" % mart_rows["entity"],
              "mart rows", "a mart answers inside its subject")
@@ -3166,8 +3233,11 @@ def stitch(conn, req, record=True):
     return stop("answered")
 
 
-def _readable_field(conn, name, audience):
-    sens = (field(conn, name) or {}).get("sensitivity")
+def _readable_field(conn, name, audience, approved_only=False):
+    f = field(conn, name)
+    if not f or (approved_only and f["approval"] != "approved"):
+        return False
+    sens = f.get("sensitivity")
     return sens is not None and AUDIENCE[sens] <= AUDIENCE[audience]
 
 
@@ -3227,8 +3297,8 @@ def synthetic_preview(conn, req, effort=1, prof=None, seed=7):
     if refused:
         return {"status": "synthetic preview refused: " + refused[0]["detail"], "synthetic": True, "rows": []}
     prof = prof or profile(conn, req.get("audience", "internal"))
-    dims, meas = gate["fields"] and [d for d in req.get("dimensions", [])], req["measures"]
-    dims = [_resolve(conn, d)[0] for d in dims]
+    dims = list(gate.get("_resolved_dimensions") or [])
+    meas = list(gate.get("_resolved_measures") or req["measures"])
     vals = {d: prof["fields"].get(d, {}).get("values", []) for d in dims}
     total = max([prof["fields"].get(m, {}).get("rows", 0) for m in meas] + [1])
     combos, pair = [{"_w": total}], None

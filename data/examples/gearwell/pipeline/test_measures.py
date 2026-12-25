@@ -321,6 +321,30 @@ def edge_cases():
     ]
     db.close()
 
+    # 10. Two files in one drop disagree on a member's finding: held as conflicting in either manifest order, not
+    # counted as met (codex beast chart-ties)
+    for order in (("a.csv", "b.csv"), ("b.csv", "a.csv")):
+        db = build()
+        for f, finding in zip(order, ("screening found", "no screening found")):
+            db.execute("INSERT INTO raw_CHART_REVIEW (measure, measure_year, sample_seq, member_medicaid_id, "
+                       "chart_finding, _drop, _file, _line) VALUES ('GW-DEP', '2023', '3', 'C', ?, '2023-05', ?, 4)",
+                       (finding, f))
+        res = {(r["measure"], r["variant"], r["year"]): r for r in measures(db, False)}
+        ev = {r["evidence"]: r["value"] for r in measure_evidence(db)}
+        out += [("conflicting findings held, files listed %s then %s" % order,
+                 (res[("GW-DEP", "hybrid", "2023")]["numerator"], ev["E14"], ev["E16"]), (1, 2, 1))]
+        db.close()
+
+    # 11. E13 counts every configured year with chart results and fewer than 411 eligible, including a year where
+    # nobody passed; a malformed year and a year with no chart feed are not counted (codex derpy and beast E13)
+    db = build()
+    db.execute("INSERT INTO raw_CHART_REVIEW (measure, measure_year, sample_seq, member_medicaid_id, chart_finding) "
+               "VALUES ('GW-DEP', '2022', '1', 'A', 'screening found'), ('GW-DEP', '2024Q1', '1', 'A', 'screening found')")
+    measures(db, False)
+    ev = {r["evidence"]: r["value"] for r in measure_evidence(db)}
+    out += [("E13 counts 2022 (nobody eligible) and 2023 (2 eligible), not 2024Q1 or the absent 2024-2025", ev["E13"], 2)]
+    db.close()
+
     return out
 
 

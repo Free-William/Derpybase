@@ -1,0 +1,8 @@
+author_family,reviewer_family,same_family,reviews,reviews_with_hold_or_changes,prs,prs_with_hold_or_changes,method
+claude,claude,yes,13,0,11,0,GitHub PR reviews on PRs 1-1112; author family from head branch (non-box branches counted as Claude); reviewer family from the first family word in the review; hold/changes by keyword; mined 2026-12-24
+claude,gemini,no,4,3,4,3,GitHub PR reviews on PRs 1-1112; author family from head branch (non-box branches counted as Claude); reviewer family from the first family word in the review; hold/changes by keyword; mined 2026-12-24
+claude,openai,no,23,16,13,10,GitHub PR reviews on PRs 1-1112; author family from head branch (non-box branches counted as Claude); reviewer family from the first family word in the review; hold/changes by keyword; mined 2026-12-24
+gemini,gemini,yes,1,0,1,0,GitHub PR reviews on PRs 1-1112; author family from head branch (non-box branches counted as Claude); reviewer family from the first family word in the review; hold/changes by keyword; mined 2026-12-24
+gemini,openai,no,91,55,39,26,GitHub PR reviews on PRs 1-1112; author family from head branch (non-box branches counted as Claude); reviewer family from the first family word in the review; hold/changes by keyword; mined 2026-12-24
+openai,gemini,no,98,34,75,29,GitHub PR reviews on PRs 1-1112; author family from head branch (non-box branches counted as Claude); reviewer family from the first family word in the review; hold/changes by keyword; mined 2026-12-24
+openai,openai,yes,22,9,17,6,GitHub PR reviews on PRs 1-1112; author family from head branch (non-box branches counted as Claude); reviewer family from the first family word in the review; hold/changes by keyword; mined 2026-12-24

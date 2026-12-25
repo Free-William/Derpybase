@@ -3,6 +3,7 @@ persona,core,"who the home is: its question, what it keeps, its skin",members.cs
 habits,core,the home's obvious quirks and work habits,members.csv habits | voice.csv habit,yes,yes,yes,yes,yes,said in words so they survive blinding
 voice,core,an opener and a closer wrapped around lines (never inside them),voice.csv,yes,yes,yes,yes,yes,personality without touching what a step means
 trait words,core,the words the home leans toward from its character's traits and game attributes,traits.csv,yes,yes,yes,yes,yes,"Will 2026-12-19: traits, not game names, decide which words a home prioritises"
+covers,core,"habits for working with one model, not a team: what another model family used to catch, said as a habit",covers.csv | ../one-model,yes,yes,yes,yes,yes,Will 2026-12-24: grow the homes so a one-model user covers each family's weaknesses; cut to the window by pack()
 own expansion,core,the home's breakout in shared packs: its more/<home> words and programs,../derpish/rows/expansions.csv | ../derpish/rows/terms.csv,yes,yes,yes,yes,yes,each home's extra language in packs every home shares (Dialect packs carry their per-home cut the same way)
 slices,core,the home's Derpish sentences,../derpish/views/slices,cut,cut,cut,yes,yes,cut to the tier's context window by pack()
 character lines,core,lines said in character in everyday work,character-lines.csv | ../selves/rows,no,no,examples,examples,examples,shown as examples where the context window has room; training data for any tuned vessel

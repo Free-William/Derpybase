@@ -1,0 +1,14 @@
+setup,label,cloud,local,usd_month_low,usd_month_high,price_source,price_checked,notes
+S01,Claude alone (Pro),claude,none,20,20,https://www.morphllm.com/claude-code-pro,2026-12-24,Claude Code included; 5-hour and weekly limits shared with the apps; no Fable on Pro
+S02,Claude alone (Max 5x or Ultra),claude,none,100,200,https://www.morphllm.com/claude-code-pro,2026-12-24,"Ultra: no 5-hour limit for verified accounts, 10x Pro weekly"
+S03,ChatGPT and Codex alone (Plus),openai,none,20,20,https://learn.chatgpt.com/docs/pricing,2026-12-24,Codex local messages per 5 hours estimated by model; weekly limits may apply
+S04,ChatGPT and Codex alone (Pro),openai,none,100,500,https://learn.chatgpt.com/docs/pricing,2026-12-24,No 5-hour limit; our Codex hit 210% of its weekly meter on 12-24 before Will upgraded
+S05,Gemini and Antigravity alone (AI Pro),gemini,none,19.99,19.99,https://techcabal.com/2026/06/05/google-ai-subscription-plans-explained/,2026-12-24,Compute-based limits refresh every 5 hours up to a weekly cap; Antigravity limits on Pro not stated there
+S06,Gemini and Antigravity alone (AI Ultra),gemini,none,99.99,200,https://techcabal.com/2026/06/05/google-ai-subscription-plans-explained/,2026-12-24,Priority Antigravity access; Will's account shows Gemini app and Antigravity as separate limits (team-ledger limits.csv)
+S07,Local models only on a DERPY-like box,none,"big (120 GB RAM, Ollama: gpt-oss:120b, llama3.3:70b, qwen3.5)",0,0,modules/get-derpy/rows/hardware.csv,2026-12-24,Electricity and the box itself; nothing leaves the computer
+S08,Free tiers only,"claude (chat only), openai (Free), gemini (free)",small local optional,0,0,https://learn.chatgpt.com/docs/pricing,2026-12-24,Claude Free has no Claude Code; ChatGPT Free lists no Codex numbers; Gemini CLI moved unpaid users to Antigravity CLI on 2026-06-18 (geminicli.com/plans)
+S12,Low-cost plans ($8 ChatGPT Go or $7.99 Google AI Plus),openai or gemini,small local optional,7.99,8,https://learn.chatgpt.com/docs/pricing; https://techcabal.com/2026/06/05/google-ai-subscription-plans-explained/,2026-12-24,ChatGPT Go lists the same model access as Free with no Codex numbers; Google AI Plus has lower limits than Pro
+S09,One favourite at about $20 plus a local box,one family,big or box,20,20,see S01 S03 S05,2026-12-24,"Local model takes routine and sweep work; the cloud agent plans, writes and breaks"
+S10,One favourite at $100-200 plus a second family at about $20 as breaker,two families,optional,120,220,see S02 S04 S06,2026-12-24,The second family only reviews and takes break-it rounds
+S11,Two families at about $20 each,two families,optional,40,40,see S01 S03 S05,2026-12-24,Each builds and breaks the other's work in turn
+S00,Our team (reference),"claude, openai, gemini",two boxes (BEAST and DERPY) with resident local models,,,,2026-12-24,Three families on high tiers plus two boxes running all day; the month this table is measured against

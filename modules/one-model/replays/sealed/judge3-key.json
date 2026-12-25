@@ -1,0 +1,18 @@
+{
+ "R1-P": "codex-B",
+ "R1-Q": "codex-A",
+ "R1-R": "antigravity-A",
+ "R1-S": "antigravity-B",
+ "R2-P": "antigravity-B",
+ "R2-Q": "codex-B",
+ "R2-R": "codex-A",
+ "R2-S": "antigravity-A",
+ "R3-P": "antigravity-B",
+ "R3-Q": "codex-B",
+ "R3-R": "codex-A",
+ "R3-S": "antigravity-A",
+ "R5-P": "codex-A",
+ "R5-Q": "antigravity-A",
+ "R5-R": "codex-B",
+ "R5-S": "antigravity-B"
+}

@@ -1,0 +1,10 @@
+work,kind,what_we_did,volume,receipt
+W1,build,"Write code and rows and open PRs",about 1110 PRs from 2026-11-24 to 12-24: Codex 406; Claude about 490; Antigravity 215,GitHub PR list (head branch names) mined 2026-12-24
+W2,break,"Review and break-it rounds on another family's PRs",252 GitHub reviews with a named reviewer family (rows/review-mining.csv) plus 334 review or audit files in Discussions (Antigravity 213; Codex 116; Claude 5),"replays/../rows/review-mining.csv; team Discussions file names"
+W3,coordinate,"Route jobs, keep memory, merge, ask Will only for what needs him","bus jobs cloud.000001 to 000426; daily Habitat histories; merge sweeps","team folder Process/ and box-merges memory"
+W4,write,"README, docs, field notes, histories and syntheses with credit",field-notes/ (6); docs/; P35 syntheses,field-notes/README.md
+W5,look and feel,"Studio rooms, HUD looks, clips, the gamer check",twelve HUD looks from three families (PR 890); clip batches,modules/accounts/rows/hud-looks.csv
+W6,blind takes,"Sealed predictions and blind forks before comparing (P35, P39)",HUD blind round; dlt forks 1057/1058; Derpish gap speedrun seals,modules/terrain/derpish-gaps seals.csv
+W7,sweeps,"Exhaustive probes across programs, backends and edge families","Antigravity: 252 programs across 18 packs (68 lowered), eight emitters audited separately; 41- and 43-probe break rounds; Codex DERPY 57-probe round",Discussions 2026-12-24 audits (field notes)
+W8,local runs,"Local models and Savant on the boxes: benches, residents, voices",minion bench; pocket kin; residents roster,modules/savant; modules/pocket-kin
+W9,always on,"Wake cycles every few minutes on two boxes, overnight and unattended",Codex and Antigravity wake logs; RC sessions,installer/wake-note-lines.csv

@@ -77,3 +77,4 @@ accounts,"Accounts and people's rights",modules/accounts/README.md,"Sign-in thro
 enterprise-ledger,The Enterprise proof ledger,modules/enterprise/README.md,"Every Enterprise claim as a row with its result, reference, machine, evidence and ruling"
 complete-layer,The complete semantic layer,spec/complete-layer/README.md,"A star, data marts and key-set filters in one layer, with no fan or chasm traps and the whole middle explorable"
 gearwell,Gearwell robot health plan,data/examples/gearwell/README.md,"An invented Medicaid plan's sixty monthly drops of 24 feeds, with planted busters and an answer key"
+one-model,"One model, not a team",modules/one-model/README.md,"What one favourite AI, a local box or free tiers alone could have managed of the team's month, what each model family caught for the others, and the habits that cover for the missing ones, with replays of real past changes"

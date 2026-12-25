@@ -1,0 +1,17 @@
+key,value
+id,one-model
+version,0.1.0
+kind,adapter
+title,"One model, not a team: what a single AI, a local box or free tiers could have managed of our month"
+for,"People with one favourite cloud agent, only a local model, or only free tiers: which setups fit which work, what each model family did for the others, and the habits that cover for the missing families, with replays of real past changes"
+needs,"a cloud or local model to rerun the replays (checking the recorded ones needs nothing)"
+python,
+depends,pocket-kin get-derpy
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,"python modules/one-model/one_model.py tally"
+tests,"python -m unittest modules/one-model/test_one_model.py"
+status_design,proposed
+status_source,"Claude's take (one cloud thread); ChatGPT's and Gemini's blind takes requested (bus cloud.000426), synthesis after"
+status_run,"18 naive Claude Sonnet replay runs on five real past changes, blind-scored by a separate Sonnet judge (rounds 1-2); round 3 scored by the thread, not blind"

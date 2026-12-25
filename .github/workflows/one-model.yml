@@ -1,0 +1,27 @@
+# One model, not a team (modules/one-model): rows resolve, sealed files match their posted hashes, replay totals hold.
+name: one-model
+
+on:
+  pull_request:
+    paths: ["modules/one-model/**", "modules/pocket-kin/rows/covers.csv", "modules/pocket-kin/kin.py", ".github/workflows/one-model.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/one-model/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  one-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests (a planted bad cover reference must be refused)
+        run: python -m unittest modules/one-model/test_one_model.py
+      - name: Rows check
+        run: python modules/one-model/one_model.py check

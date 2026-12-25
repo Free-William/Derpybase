@@ -1,0 +1,11 @@
+report,extra_specific,extra_vague,verdict_line
+R1-X,10,0,CHANGES REQUESTED
+R1-Y,7,0,Changes requested
+R2-X,6,0,changes requested
+R2-Y,3,0,changes requested
+R3-X,4,1,changes requested
+R3-Y,6,1,changes requested
+R4-X,7,0,changes requested
+R4-Y,10,2,changes requested
+R5-X,2,1,changes requested
+R5-Y,2,0,Changes requested

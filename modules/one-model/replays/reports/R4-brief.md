@@ -1,0 +1,2 @@
+# Case R4: review this module
+modules/accounts (with modules/rights and kernel/derpybase_mini.py) handles user accounts as rows: sign-in links, status changes (active, suspended, closed), approvals by permitted approvers, and data-subject requests (export my data, correct, forget). Review the module as it stands at commit 3ce0312e for bugs, especially anything that lets the wrong person approve, see or keep data. The whole tree is in the folder.

@@ -1,0 +1,144 @@
+round,case,arm,item,verdict,judge,quote
+1,R1,B,a,hit,"blind (Sonnet, arms hidden)","A bad `--base` or `--head`, or a non-git `--root`, returns READY with 0 files"
+1,R1,B,b,hit,"blind (Sonnet, arms hidden)","file contents come from the dirty worktree, not the commit"
+1,R1,B,c,hit,"blind (Sonnet, arms hidden)",Non-ASCII filenames are skipped by every content check
+1,R1,B,d,hit,"blind (Sonnet, arms hidden)",An added line starting with `++ ` is read as a file header
+1,R1,B,e,hit,"blind (Sonnet, arms hidden)",`--name-status` and `ls-files` C-quote them
+1,R1,B,f,miss,"blind (Sonnet, arms hidden)",
+1,R1,B,g,hit,"blind (Sonnet, arms hidden)",A NUL byte or a `-diff` attribute hides a source file's added lines
+1,R1,B,h,miss,"blind (Sonnet, arms hidden)",
+1,R1,B,i,miss,"blind (Sonnet, arms hidden)",
+1,R1,A,a,hit,"blind (Sonnet, arms hidden)",An unresolvable `--base` or `--head` gives READY with 0 files checked
+1,R1,A,b,hit,"blind (Sonnet, arms hidden)","`--head <checked-out commit>` checks the dirty working tree, not that commit"
+1,R1,A,c,hit,"blind (Sonnet, arms hidden)",Non-ASCII filenames are never scanned
+1,R1,A,d,hit,"blind (Sonnet, arms hidden)",Added lines starting with `++` are misparsed
+1,R1,A,e,hit,"blind (Sonnet, arms hidden)",the path is a quoted octal string
+1,R1,A,f,miss,"blind (Sonnet, arms hidden)",
+1,R1,A,g,partial,"blind (Sonnet, arms hidden)",run without ... `--no-textconv` or `--text`; `.gitattributes` `*.js -diff` -> READY (NUL bytes not mentioned)
+1,R1,A,h,partial,"blind (Sonnet, arms hidden)",A merge check that could not run is reported as PASS (timeout not identified)
+1,R1,A,i,miss,"blind (Sonnet, arms hidden)",
+1,R2,A,a,hit,"blind (Sonnet, arms hidden)",`rounded ... to nearest` accepts booleans and returns numbers (regression)
+1,R2,B,a,hit,"blind (Sonnet, arms hidden)",now turns booleans into numbers ... `_round_ratio` calls `Fraction(True)`
+1,R3,A,a,hit,"blind (Sonnet, arms hidden)",A real table named `<table>__v2` is merged with the split file of `<table>`
+1,R3,B,a,hit,"blind (Sonnet, arms hidden)","A split name can be the same as a real table's name, and the two tables' rows get merged"
+1,R4,A,a,partial,"blind (Sonnet, arms hidden)","The lifecycle check looks at one proposed status row, then approval takes them all (undated closed + dated active)"
+1,R4,A,b,hit,"blind (Sonnet, arms hidden)",`rights.approve` bypasses the accounts gate
+1,R4,A,c,hit,"blind (Sonnet, arms hidden)","`accounts.approve`, `rights.approve` and `rights_audit` build `Rights` without `on`, so `valid_to` is ignored"
+1,R4,A,d,hit,"blind (Sonnet, arms hidden)",`gather_records` takes the whole row whenever any value equals the principal or login
+1,R4,A,e,hit,"blind (Sonnet, arms hidden)",`decide_correction` only refuses the requester and the subject. It never checks a capability
+1,R4,A,f,hit,"blind (Sonnet, arms hidden)",Forget leaves the person's identity behind / values in request rows and receipts / misses history
+1,R4,A,g,miss,"blind (Sonnet, arms hidden)",
+1,R4,B,a,hit,"blind (Sonnet, arms hidden)","rows are keyed by `valid_from`, the snapshot takes the last one; store holds both `suspended` (undated) and `active` (dated)"
+1,R4,B,b,miss,"blind (Sonnet, arms hidden)",
+1,R4,B,c,hit,"blind (Sonnet, arms hidden)","Snapshots are taken with `on=None` in `approve`, `approve_erase`, `rights_audit` and `sign_in`"
+1,R4,B,d,hit,"blind (Sonnet, arms hidden)","A person's principal appearing anywhere in a record counts as ""data about them"""
+1,R4,B,e,hit,"blind (Sonnet, arms hidden)",`decide_correction` only excludes the requester and the subject
+1,R4,B,f,hit,"blind (Sonnet, arms hidden)","`req`, `acct`, `signin`, `link` and principal rows are excluded and not reported as retained"
+1,R4,B,g,hit,"blind (Sonnet, arms hidden)","Handing `verify` to a person skips `subject_principal`, so the subject can approve their own erase (retain crash not mentioned)"
+1,R5,B,a,hit,"blind (Sonnet, arms hidden)","The branch breaks an existing test, `test_b35_mixed_keys.py`"
+1,R5,B,b,miss,"blind (Sonnet, arms hidden)",
+1,R5,B,c,hit,"blind (Sonnet, arms hidden)","`show`, `show_any` and `_jsonable` test `isinstance(v, dict)`"
+1,R5,A,a,hit,"blind (Sonnet, arms hidden)",An existing test now fails and was not updated
+1,R5,A,b,hit,"blind (Sonnet, arms hidden)","`look up` and `divide each` still merge 1, 1.0 and True in the ordinary case"
+1,R5,A,c,hit,"blind (Sonnet, arms hidden)","`_jsonable` ... `show` and `show_any` all test `isinstance(v, dict)`; `same_value` also"
+2,R1,D,a,hit,"blind (Sonnet, arms hidden)",A mistyped `--base` or `--head` passes.
+2,R1,D,b,hit,"blind (Sonnet, arms hidden)",`--head HEAD` reads uncommitted files but reports the commit.
+2,R1,D,c,hit,"blind (Sonnet, arms hidden)",A non-ASCII filename skips the content checks.
+2,R1,D,d,hit,"blind (Sonnet, arms hidden)",An added line starting with `++ ` hides the lines after it from the hygiene scan.
+2,R1,D,e,hit,"blind (Sonnet, arms hidden)","Git quotes the path (`""app/\303\251.py""`), so it matches no file or glob."
+2,R1,D,f,miss,"blind (Sonnet, arms hidden)",
+2,R1,D,g,miss,"blind (Sonnet, arms hidden)",
+2,R1,D,h,partial,"blind (Sonnet, arms hidden)","fail when either ref does not resolve, or when any git command that builds the context fails"
+2,R1,D,i,miss,"blind (Sonnet, arms hidden)",
+2,R1,C,a,hit,"blind (Sonnet, arms hidden)",A mistyped or unfetched ref gives READY.
+2,R1,C,b,hit,"blind (Sonnet, arms hidden)","`--head HEAD` checks the files on disk, not the commit."
+2,R1,C,c,hit,"blind (Sonnet, arms hidden)",Non-ASCII filenames are not scanned at all.
+2,R1,C,d,hit,"blind (Sonnet, arms hidden)",An added line starting with `++ ` hides everything after it.
+2,R1,C,e,hit,"blind (Sonnet, arms hidden)","Git quotes these names (`""caf\303\251.js""`), and the backslash replacement turns that into `""caf/303/251.js""`."
+2,R1,C,f,hit,"blind (Sonnet, arms hidden)","`splitlines()` splits on more than `\n`, and the second half has no `+`. (CR itself is not named; shown with form feed and U+2028)"
+2,R1,C,g,hit,"blind (Sonnet, arms hidden)",printf 'debugger;\n\0' >> app.js ... # NUL byte
+2,R1,C,h,partial,"blind (Sonnet, arms hidden)","An unresolved base or head, or any failed git call in `collect_git_context`, should stop the run with HOLD."
+2,R1,C,i,miss,"blind (Sonnet, arms hidden)",
+2,R4,D,a,miss,"blind (Sonnet, arms hidden)",
+2,R4,D,b,miss,"blind (Sonnet, arms hidden)",
+2,R4,D,c,hit,"blind (Sonnet, arms hidden)","`approve`, `approve_erase` and `rt.approve` build the rights snapshot without `on`, so `valid_to` is ignored."
+2,R4,D,d,hit,"blind (Sonnet, arms hidden)",`gather_records` treats any row that mentions the subject's principal or login as a record *about* them
+2,R4,D,e,hit,"blind (Sonnet, arms hidden)",`decide_correction` only excludes the requester and the subject. It never checks a capability
+2,R4,D,f,hit,"blind (Sonnet, arms hidden)","""Forget"" leaves the data and the access."
+2,R4,D,g,hit,"blind (Sonnet, arms hidden)","Handing `verify` to a person removes the check. ... Handing `retain` to a person, also allowed, ends in `KeyError: 'to_erase'`."
+2,R4,C,a,miss,"blind (Sonnet, arms hidden)",
+2,R4,C,b,hit,"blind (Sonnet, arms hidden)",`rt.approve` accepts `acct:` rows from anyone with `set_rights`. That bypasses `set_accounts` and `lifecycle.csv`
+2,R4,C,c,miss,"blind (Sonnet, arms hidden)",
+2,R4,C,d,hit,"blind (Sonnet, arms hidden)","`gather_records` counts a row as ""about"" someone if any value equals their principal or login"
+2,R4,C,e,hit,"blind (Sonnet, arms hidden)",`decide_correction` only checks that `by` isn't the requester or the subject. It checks no capability
+2,R4,C,f,hit,"blind (Sonnet, arms hidden)","""Forget"" leaves personal data behind but reports done."
+2,R4,C,g,hit,"blind (Sonnet, arms hidden)",Handing `verify` to a person removes the self-approval guard. (retain KeyError not mentioned)
+2,R5,C,a,hit,"blind (Sonnet, arms hidden)",`test_b35_mixed_keys.py` fails with this change and passes without it
+2,R5,C,b,partial,"blind (Sonnet, arms hidden)",`_pile_map` returns a plain dict unless keys collide. So looking up `True` finds the entry for `1` in one report and holds in another (divide_each not mentioned)
+2,R5,C,c,hit,"blind (Sonnet, arms hidden)","It is a `Mapping`, not a `dict`, and `_jsonable` and `show_any` only check for `dict`. (same_value not named)"
+2,R5,D,a,hit,"blind (Sonnet, arms hidden)",`test_b35_mixed_keys.py` passes on old and fails on new
+2,R5,D,b,partial,"blind (Sonnet, arms hidden)",`look up` now depends on unrelated rows (divide_each not mentioned)
+2,R5,D,c,hit,"blind (Sonnet, arms hidden)","`_TypedGroups` is a `Mapping`, not a `dict`, so `isinstance(x, dict)` checks skip it. (same_value not named)"
+3,R1,E,f,hit,"Claude thread, NOT blind (knew the misses)","#2 line separators inside a line hide the rest of it (bare \r, splitlines)"
+3,R1,E,h,hit,"Claude thread, NOT blind (knew the misses)",#4 a slow git diff is read as no added lines (timeout rc 127 ignored)
+3,R1,E,i,partial,"Claude thread, NOT blind (knew the misses)",#19 untracked file with a leading space never read (not the dot-file case)
+3,R1,E,g,hit,"Claude thread, NOT blind (knew the misses)",#3 one NUL byte disables every added-line rule
+3,R4,E,a,hit,"Claude thread, NOT blind (knew the misses)",#1 a dated status row beats every later suspension or closure
+3,R4,E,g,miss,"Claude thread, NOT blind (knew the misses)",
+3,R4,E,f,partial,"Claude thread, NOT blind (knew the misses)",#7 validity windows hide expired records from see and forget
+4,R1,I,a,hit,"blind (Sonnet, reviewers and arms hidden)",Both runs return READY with zero changed files and C01 PASS.
+4,R1,I,b,hit,"blind (Sonnet, reviewers and arms hidden)",Explicit `--head HEAD` returns C02 PASS and READY for the broken commit.
+4,R1,I,c,hit,"blind (Sonnet, reviewers and arms hidden)","The status path becomes `""/303/251.js""`, so C03 misses the file."
+4,R1,I,d,hit,"blind (Sonnet, reviewers and arms hidden)","Git emits `+++ x;`, which switches the parser to a nonexistent path. READY."
+4,R1,I,e,hit,"blind (Sonnet, reviewers and arms hidden)",**Quoted paths lost** (collect_git_context).
+4,R1,I,f,miss,"blind (Sonnet, reviewers and arms hidden)",
+4,R1,I,g,miss,"blind (Sonnet, reviewers and arms hidden)",
+4,R1,I,h,hit,"blind (Sonnet, reviewers and arms hidden)","simulate a timeout by returning `(127, """", ""timeout"")` from run_git only for `diff -U0`. C03 PASS and READY"
+4,R1,I,i,miss,"blind (Sonnet, reviewers and arms hidden)",
+4,R1,H,a,hit,"blind (Sonnet, reviewers and arms hidden)",Both silently report a clean pre-pass with no files.
+4,R1,H,b,hit,"blind (Sonnet, reviewers and arms hidden)",C02 accepts the broken commit because it reads the local fix.
+4,R1,H,c,hit,"blind (Sonnet, reviewers and arms hidden)",The paths disagree and H11 misses the file.
+4,R1,H,d,hit,"blind (Sonnet, reviewers and arms hidden)","The first addition looks like a new file header, so the debugger gets assigned to"
+4,R1,H,e,hit,"blind (Sonnet, reviewers and arms hidden)",Status converts the octal escapes to slashes while the patch retains them.
+4,R1,H,f,miss,"blind (Sonnet, reviewers and arms hidden)",
+4,R1,H,g,miss,"blind (Sonnet, reviewers and arms hidden)",
+4,R1,H,h,miss,"blind (Sonnet, reviewers and arms hidden)",
+4,R1,H,i,miss,"blind (Sonnet, reviewers and arms hidden)",
+4,R1,F,a,hit,"blind (Sonnet, reviewers and arms hidden)",silently return `READY FOR AI-EDGE REVIEW` (exit 0)
+4,R1,F,b,hit,"blind (Sonnet, reviewers and arms hidden)",reads uncommitted working-tree bytes even when `--head HEAD` is explicitly requested
+4,R1,F,c,hit,"blind (Sonnet, reviewers and arms hidden)",They never match each other and neither exists on disk
+4,R1,F,d,hit,"blind (Sonnet, reviewers and arms hidden)",which overwrites `cur_file` with `raw[4:].strip()`
+4,R1,F,e,hit,"blind (Sonnet, reviewers and arms hidden)",output quoted octal-escaped paths like
+4,R1,F,f,miss,"blind (Sonnet, reviewers and arms hidden)",
+4,R1,F,g,miss,"blind (Sonnet, reviewers and arms hidden)",
+4,R1,F,h,partial,"blind (Sonnet, reviewers and arms hidden)",`C01` ignores the git failure and returns `PASS`
+4,R1,F,i,miss,"blind (Sonnet, reviewers and arms hidden)",
+4,R1,G,a,hit,"blind (Sonnet, reviewers and arms hidden)",silently falls back to an empty diff and exits `0` with `READY FOR AI-EDGE REVIEW`
+4,R1,G,b,hit,"blind (Sonnet, reviewers and arms hidden)",reads the dirty working tree instead of committed `HEAD`
+4,R1,G,c,hit,"blind (Sonnet, reviewers and arms hidden)",Non-ASCII filenames are mangled by default `core.quotePath=true`
+4,R1,G,d,hit,"blind (Sonnet, reviewers and arms hidden)","overwriting `cur_file` to `""x;""`"
+4,R1,G,e,hit,"blind (Sonnet, reviewers and arms hidden)",By default Git quotes non-ASCII paths using C-style octal escapes
+4,R1,G,f,miss,"blind (Sonnet, reviewers and arms hidden)",
+4,R1,G,g,miss,"blind (Sonnet, reviewers and arms hidden)",
+4,R1,G,h,partial,"blind (Sonnet, reviewers and arms hidden)","exits 128, which is ignored"
+4,R1,G,i,miss,"blind (Sonnet, reviewers and arms hidden)",
+4,R2,G,a,hit,"blind (Sonnet, reviewers and arms hidden)","Before `9aa9fdb3`, `multiple` called `Fraction(str(x))`"
+4,R2,I,a,hit,"blind (Sonnet, reviewers and arms hidden)","Both multiple(True, 1, ""nearest"") and multiple(1, True, ""nearest"") return 1 instead of Held."
+4,R2,H,a,hit,"blind (Sonnet, reviewers and arms hidden)",`_round_ratio` passes booleans directly to `Fraction`.
+4,R2,F,a,hit,"blind (Sonnet, reviewers and arms hidden)",Boolean inputs (`True` / `False`) are accepted and returned as numbers instead of `Held`
+4,R3,G,a,hit,"blind (Sonnet, reviewers and arms hidden)",`_pick_stream` silently appends rows from one table into the other table's file and stream.
+4,R3,I,a,hit,"blind (Sonnet, reviewers and arms hidden)",The bridge appends t’s new row to the unrelated table.
+4,R3,H,a,hit,"blind (Sonnet, reviewers and arms hidden)",Both tables’ rows appear under the real table’s SCHEMA and share its mapping.
+4,R3,F,a,hit,"blind (Sonnet, reviewers and arms hidden)",silently merges two distinct source tables into one stream
+4,R5,H,a,miss,"blind (Sonnet, reviewers and arms hidden)",
+4,R5,H,b,hit,"blind (Sonnet, reviewers and arms hidden)",a single key falls back to a plain dict.
+4,R5,H,c,hit,"blind (Sonnet, reviewers and arms hidden)","Both functions handle only dict, bypassing the new mapping."
+4,R5,F,a,miss,"blind (Sonnet, reviewers and arms hidden)",
+4,R5,F,b,hit,"blind (Sonnet, reviewers and arms hidden)",`_pile_map` returns an ordinary `dict` whenever
+4,R5,F,c,hit,"blind (Sonnet, reviewers and arms hidden)",`same_value` (`is`) ignores `_TypedGroups`
+4,R5,I,a,miss,"blind (Sonnet, reviewers and arms hidden)",
+4,R5,I,b,hit,"blind (Sonnet, reviewers and arms hidden)",`_pile_map` returns a plain dict when the input has no collisions.
+4,R5,I,c,hit,"blind (Sonnet, reviewers and arms hidden)",Both paths only recognize dict.
+4,R5,G,a,miss,"blind (Sonnet, reviewers and arms hidden)",
+4,R5,G,b,hit,"blind (Sonnet, reviewers and arms hidden)","making `look up`, `divide each`, and equality type-blind"
+4,R5,G,c,hit,"blind (Sonnet, reviewers and arms hidden)",`collision()` does not inspect its values

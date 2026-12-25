@@ -38,6 +38,23 @@ class Rights(unittest.TestCase):
     def setUp(self):
         self.c = r.demo()
 
+    def test_a_later_undated_row_beats_an_earlier_dated_one_in_the_same_minute(self):
+        # break-it ACCT-01 at the rights level: fold rows in recorded order, statement id breaking a same-minute tie
+        at = "2026-12-30T00:00Z"
+        r._stage_admit(self.c, "s1", [{"entity": "setting:tie", "attr": "rights.setting", "value": "old", "valid_from": "2026-01-01"}],
+                       at, "user:pat", r.STRICT)
+        r.approve(self.c, "setting:tie", "user:sam", "t1", at)
+        r._stage_admit(self.c, "s2", [{"entity": "setting:tie", "attr": "rights.setting", "value": "new"}], at, "user:pat", r.STRICT)
+        r.approve(self.c, "setting:tie", "user:sam", "t2", at)
+        self.assertEqual(r.Rights(self.c, known_at=at, on="2026-12-30").setting("tie"), "new")
+
+    def test_set_rights_approves_only_rights_entities(self):
+        # break-it ACCT-05: an account or any other module's entity has its own approver
+        r._stage_admit(self.c, "acct", [{"entity": "acct:x", "attr": "rights.label", "value": "x"}], "2026-12-30T00:00Z",
+                       "user:pat", r.STRICT)
+        with self.assertRaises(r.k.Refusal):
+            r.approve(self.c, "acct:x", "user:sam", "a", "2026-12-30T00:01Z")
+
     # ---------------------------------------------------------------- rows
     def test_group_entitlement_through_nested_groups(self):
         self.assertEqual(visible(self.c, "user:alice"), claims(lambda d: d["claim.region"] == "East" and d["claim.vip"] == "no"))
@@ -520,7 +537,7 @@ class Rights(unittest.TestCase):
             self.assertIn("\n\t\tcolumnPermission dx\n\t\t\tmetadataPermission: none", text)
 
     def test_tableau_export_matches_ours_exactly(self):
-        snap = r.Rights(self.c)
+        snap = r.Rights(self.c, on=TODAY)
         with tempfile.TemporaryDirectory() as out:
             rec = r.write_tableau(self.c, "claim", "claim.id", out, NOW)
             with open(os.path.join(out, "Entitlements (exact).csv"), encoding="utf-8") as f:

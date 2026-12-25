@@ -13,5 +13,5 @@ req.kind,what the person asks to do with their own data,code,see|export|correct|
 req.asked_by,who sent the request (the person or someone acting for them),text,,
 req.asked_on,the date the request arrived; the deadline counts from it,date,,
 req.target,for correct and forget: the entity.attr the person means,text,,
-req.value,for correct: the value the person says is right,text,,
-req.why,the person's own words about the request,text,,
+req.value,for correct: the value the person says is right,text,,the person asks for the value to be blank
+req.why,the person's own words about the request,text,,the person gave no reason

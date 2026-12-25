@@ -86,6 +86,8 @@ def collect_hud_data(conn, asker, at, on, kind="claim", rows_dir=None):
     principals = []
     groups = []
     for e, d in sorted(snap.ents.items()):
+        if not d.get("_approved"):
+            continue
         knd = snap.kind(e)
         if knd in ("user", "agent", "service"):
             vis_rows = sorted(row_id for row_id, vd in snap.visible(e, kind).items() if vd["visible"])
@@ -167,15 +169,14 @@ def collect_hud_data(conn, asker, at, on, kind="claim", rows_dir=None):
         p_map = {}
         for gid in group_ids:
             if gid in direct_groups:
-                w = ac.what_if(conn, asker, pid, at, on, leave=[gid], kind=kind)
+                w = ac.what_if(conn, asker, pid, at, on, leave=[gid], kind=kind, record=False)
                 p_map["leave:" + gid] = w
             else:
-                w = ac.what_if(conn, asker, pid, at, on, join=[gid], kind=kind)
+                w = ac.what_if(conn, asker, pid, at, on, join=[gid], kind=kind, record=False)
                 p_map["join:" + gid] = w
         what_if_matrix[pid] = p_map
 
-    # Re-fetch audit AFTER what_if? No — what_if writes only whatif:* receipts and never mutates store rows,
-    # keeping audit['changes'] clean and matching the pre-simulation snapshot.
+    # Matrix previews leave the caller's transaction and audit unchanged.
     all_caps = sorted({c for p in principals for c in p["capabilities"]})
     total_data_rows = len(snap.data.get(kind, {}))
 

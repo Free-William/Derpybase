@@ -1,22 +1,23 @@
 task_kind,order,step,does,can_do,done_by,tool,check,known_bad
 see,1,verify,Confirm the request comes from the person or someone they named,person|tool,tool,accounts:verify_requester,requester is the subject's principal or holds handle_requests,a request asked by someone else with no handle_requests
-see,2,gather,Find every row about the person through their subject links and their own principal,tool,tool,accounts:gather_records,every linked entity is found and nothing unlinked is,a link to a value nobody has returns no rows rather than a guess
-see,3,others,Mask values in those rows that name other people,tool|agent|person,tool,accounts:mask_others,no other principal or login is shown in clear,a care manager's name shown in clear
-see,4,who,List who could see each row and by which rule,tool,tool,accounts:who_could_see,each row lists its viewers from rights.who_can_see,a viewer the evaluator doesn't name
+see,2,gather,"Find every row about the person through their subject links, expired and held rows too",tool,tool,accounts:gather_records,every linked entity is found and nothing unlinked is,a staff member's see request returning the patients they handle
+see,3,others,Mask values in those rows that name other people,tool|agent|person,tool,accounts:mask_others,mask other principals and logins and link values including expired ones,a care manager's name shown in clear
+see,4,who,List who could see each row and by which rule,tool,tool,accounts:who_could_see,current readers pass capability and column and gathered-row rules,a viewer the evaluator doesn't name
 see,5,deliver,Give the answer to the person with a receipt,tool,tool,accounts:deliver,the answer carries a receipt id,an answer with no receipt
 export,1,verify,Confirm the request comes from the person or someone they named,person|tool,tool,accounts:verify_requester,requester is the subject's principal or holds handle_requests,a request asked by someone else with no handle_requests
-export,2,gather,Find every row about the person,tool,tool,accounts:gather_records,every linked entity is found and nothing unlinked is,a link to a value nobody has returns no rows rather than a guess
+export,2,gather,"Find every row about the person through their subject links, expired and held rows too",tool,tool,accounts:gather_records,every linked entity is found and nothing unlinked is,a staff member's see request returning the patients they handle
 export,3,others,Mask values that name other people,tool|agent|person,tool,accounts:mask_others,no other principal or login is shown in clear,a care manager's name shown in clear
 export,4,files,Write CSV and JSON with a sha256 each,tool,tool,accounts:write_files,both files read back to the same rows and their digests match,a file whose digest doesn't match
 export,5,deliver,Give the files to the person with a receipt,tool,tool,accounts:deliver,the answer carries a receipt id,an answer with no receipt
 correct,1,verify,Confirm the request comes from the person or someone they named,person|tool,tool,accounts:verify_requester,requester is the subject's principal or holds handle_requests,a request asked by someone else with no handle_requests
-correct,2,gather,Find every row about the person,tool,tool,accounts:gather_records,every linked entity is found and nothing unlinked is,a link to a value nobody has returns no rows rather than a guess
-correct,3,scope,Check the target row is about the person,tool,tool,accounts:check_target,the target entity is one of the person's records,a correction to someone else's claim
+correct,2,gather,"Find every row about the person through their subject links, expired and held rows too",tool,tool,accounts:gather_records,every linked entity is found and nothing unlinked is,a staff member's see request returning the patients they handle
+correct,3,scope,Check the target row is about the person,tool,tool,accounts:check_target,the target belongs to the person and is neither retained nor a subject key,a correction to someone else's claim
 correct,4,propose,Propose the correction beside the original through the gate,tool,tool,accounts:propose_correction,the correction is proposed and the original still stands,a correction that replaces the original before approval
-correct,5,decide,A data owner approves or rejects the correction,person,person,,a person other than the requester decides,the requester approving their own correction
+correct,5,decide,A data owner approves or rejects the correction,person,person,,an independent owner decides the unchanged statement including value and proposer,the requester approving their own correction
 forget,1,verify,Confirm the request comes from the person or someone they named,person|tool,tool,accounts:verify_requester,requester is the subject's principal or holds handle_requests,a request asked by someone else with no handle_requests
-forget,2,gather,Find every value about the person,tool,tool,accounts:gather_records,every linked entity is found and nothing unlinked is,a link to a value nobody has returns no rows rather than a guess
+forget,2,gather,"Find every row about the person through their subject links, expired and held rows too",tool,tool,accounts:gather_records,every linked entity is found and nothing unlinked is,a staff member's see request returning the patients they handle
 forget,3,retain,Hold anything a retention row says must be kept and say which law,tool|person,tool,accounts:check_retention,each kept value names its retention row,claim.amount erased while its retention row stands
 forget,4,approve,Someone with erase_data who didn't ask approves the erase,person,person,,approver holds erase_data and is not the requester,the requester approving their own erase
-forget,5,erase,Erase the values in every version and write the receipt,tool,tool,accounts:erase,no erased value survives in store intake holds or outcomes,a superseded version still holding the value
-forget,6,chase,List the outside copies to chase,tool|agent,tool,accounts:list_copies,every row of copies.csv is listed with how to chase it,a copy left off the list
+forget,5,erase,"Erase the values in every version, the person's old requests, sign-in subject and receipts, and propose closing the account",tool,tool,accounts:erase,no erased value survives in store intake holds or outcomes,a superseded version still holding the value
+forget,6,close,A second person with set_accounts approves closing the account,person,person,,approver holds set_accounts and did not propose the closing,a forgotten person who can still sign in
+forget,7,chase,List the outside copies to chase,tool|agent,tool,accounts:list_copies,every row of copies.csv is listed with how to chase it,a copy left off the list

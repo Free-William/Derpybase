@@ -35,7 +35,7 @@ M = [
   'if e in approved_ents and e not in pending_ents:\n                        out.append((e, approved_ents[e]))'),
  ('for depth in range(len(parts), 0, -1):', 'for depth in range(1, len(parts) + 1):'),
  ('if len(small) == 1 and len(cells) > 1:', 'if False:'),
- ('small = sorted(g for g, v in cells.items() if v["rows"] < n)', 'small = []'),
+ ('small = sorted((g for g, v in cells.items() if v["rows"] < n), key=group_key)', 'small = []'),
  ('out["columns"][a] = max(ts, key=lambda t: RESTRICT[t["treatment"]])', 'out["columns"][a] = ts[0]'),
  ('if all(d[ent]["visible"] for d in decisions):', 'if decisions[0][ent]["visible"]:'),
  ('return "ai_read" if snap.kind(p) == "agent" else "view"', 'return "view"'),
@@ -51,7 +51,9 @@ M = [
   'lines.append("%s by %s%s: %s" % (verb, rid, tag, self.rules[rid].get("why") or self.rules[rid].get("op")))'),
  ('tag = "" if r["_approved"] else " (proposed)"', 'tag = ""'),
  ('if not any(t["treatment"] in ("show", "mask") for t in out["columns"].values()):', 'if False:'),
- ('for (e, a, v, appr, _o, vf, vt, _l) in k.believed(conn, known_at, valid_on=on):', 'for (e, a, v, appr, _o, vf, vt, _l) in k.believed(conn, known_at):'),
+ ('rows = k.believed(conn, known_at, valid_on=on)', 'rows = k.believed(conn, known_at)'),
+    ('return sorted(rows, key=lambda r: (r[7], order.get((r[0], r[1], r[2], r[3], r[5], r[6], r[7]), 0)))', 'return rows'),
+ ('if not entity.startswith(OWN_PREFIXES):', 'if False:'),
 ]
 caught = 0
 for old, new in M:

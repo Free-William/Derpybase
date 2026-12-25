@@ -734,6 +734,17 @@ async function drag(p, from, to) {
       await go('?ds=own-pets');
       await p.evaluate(b => SUITE_OWN.adoptFile(new File([new Uint8Array(b)], 'bad.dsx')).catch(() => 0), [...bad]); await settle(400);
       ok(await p.evaluate(() => SUITE_APP.st.ds === 'own-pets'), 'OWN10 an extract with one changed byte is refused (checksum)');
+      const tamper = (name, how) => { const f = path.join(dir, name); fs.copyFileSync(good, f); execFileSync('python3', ['-c', "import sys, zipfile, warnings; warnings.simplefilter('ignore'); z = zipfile.ZipFile(sys.argv[1], 'a'); z.writestr(sys.argv[2], 'poisoned,999\\n'); z.close()", f, how]); return fs.readFileSync(f); };
+      for (const [name, how, what] of [['stray.dsx', 'semantic/data/unhashed.csv', 'a file extract.json does not list'], ['twice.dsx', 'semantic/data/x.csv', 'a part written twice']]) {
+        await go('?ds=own-pets'); const b = tamper(name, how);
+        await p.evaluate(b => SUITE_OWN.adoptFile(new File([new Uint8Array(b)], 'bad.dsx')).catch(() => 0), [...b]); await settle(400);
+        ok(await p.evaluate(() => SUITE_APP.st.ds === 'own-pets' && !SUITE.byId('datasets', 'unhashed')), 'OWN10 an extract with ' + what + ' is refused');
+      }
+      const emptyOne = path.join(dir, 'empty.dsx'), py2 = py.replace("x-robots,Robots,b,one row per robot,CC0,us,,,data/x.csv,synthetic,0\\n'", "x-robots,Robots,b,one row per robot,CC0,us,,,data/x.csv,synthetic,0\\nx-flags,Flags,b,one row per flag,CC0,us,,,data/f.csv,synthetic,0\\n'").replace("'semantic/data/x.csv'", "'semantic/data/f.csv': 'flag,rule\\n', 'semantic/data/x.csv'");
+      execFileSync('python3', ['-c', py2, path.resolve(__dirname, '../../../data/examples/gearwell/pipeline/reality'), emptyOne]);
+      await go('?ds=own-pets'); await p.evaluate(() => SUITE_OWN.forget('x-robots'));
+      await p.evaluate(b => SUITE_OWN.adoptFile(new File([new Uint8Array(b)], 'empty.dsx')), [...fs.readFileSync(emptyOne)]); await settle(500);
+      ok(await p.evaluate(() => SUITE_APP.st.ds === 'x-robots' && !SUITE.byId('datasets', 'x-flags')), 'OWN10 an extract with one empty dataset (no flags yet) still opens the rest');
     }
     ok(await p.evaluate(() => ['own-pets', 'x-robots'].every(id => (localStorage.getItem('suite.own') || '').includes('"' + id + '"'))), 'OWN08 a set too big to keep does not push your other sets out of this browser');
     ok(outside.length === nReq0, 'OWN09 nothing leaves the browser: no network request while opening data (' + outside.slice(nReq0).join(',') + ')');

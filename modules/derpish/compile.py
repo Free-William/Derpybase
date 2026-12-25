@@ -1279,7 +1279,10 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers, tabl
         q = T.program(word, scope)
         if args != [p["takes"]]:
             raise NoSQL("%s hands %s something other than its row" % (program, word))
-        return _sql_value(T, tpl, reasons, word, scope, q["gives"], source_column, layers, table_ctx)
+        try:
+            return _sql_value(T, tpl, reasons, word, scope, q["gives"], source_column, layers, table_ctx)
+        except NoSQL as exc:
+            raise NoSQL("%s: %s" % (program, exc)) from exc
     if word == "keys of" and table_ctx is not None and args == [p["takes"]]:
         return _ROW_KEYS_SENTINEL, None, None, None, None
     if word not in tpl:

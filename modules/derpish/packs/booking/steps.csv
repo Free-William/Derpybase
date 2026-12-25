@@ -167,3 +167,39 @@ book one room,calendar/booking,32,checked,held when,"invalid|offer|""check durat
 book one room,calendar/booking,33,names ok,every where,rooms|room name valid
 book one room,calendar/booking,34,bad name,not,names ok
 book one room,calendar/booking,35,answer,held when,"bad name|checked|""room name needs nonblank text"""
+checked slot start,calendar/booking,1,first start,whole number field,"pair|""first start"""
+checked slot start,calendar/booking,2,first end,whole number field,"pair|""first end"""
+checked slot start,calendar/booking,3,second start,whole number field,"pair|""second start"""
+checked slot start,calendar/booking,4,second end,whole number field,"pair|""second end"""
+checked slot start,calendar/booking,5,duration,whole number field,"pair|""duration"""
+checked slot start,calendar/booking,6,start,larger of,first start|second start
+checked slot start,calendar/booking,7,stop,smaller of,first end|second end
+checked slot start,calendar/booking,8,positive,at least,duration|1
+checked slot start,calendar/booking,9,span,larger of,duration|0
+checked slot start,calendar/booking,10,latest,minus,9223372036854775807|span
+checked slot start,calendar/booking,11,possible,at least,latest|start
+checked slot start,calendar/booking,12,safe start,smaller of,start|latest
+checked slot start,calendar/booking,13,end,plus,safe start|span
+checked slot start,calendar/booking,14,ready,both,positive|possible
+checked slot start,calendar/booking,15,within,at least,stop|end
+checked slot start,calendar/booking,16,ok,both,ready|within
+checked slot start,calendar/booking,17,bad,not,ok
+checked slot start,calendar/booking,18,answer,held when,"bad|start|""no shared slot long enough"""
+checked slot end,calendar/booking,1,first start,whole number field,"pair|""first start"""
+checked slot end,calendar/booking,2,first end,whole number field,"pair|""first end"""
+checked slot end,calendar/booking,3,second start,whole number field,"pair|""second start"""
+checked slot end,calendar/booking,4,second end,whole number field,"pair|""second end"""
+checked slot end,calendar/booking,5,duration,whole number field,"pair|""duration"""
+checked slot end,calendar/booking,6,start,larger of,first start|second start
+checked slot end,calendar/booking,7,stop,smaller of,first end|second end
+checked slot end,calendar/booking,8,positive,at least,duration|1
+checked slot end,calendar/booking,9,span,larger of,duration|0
+checked slot end,calendar/booking,10,latest,minus,9223372036854775807|span
+checked slot end,calendar/booking,11,possible,at least,latest|start
+checked slot end,calendar/booking,12,safe start,smaller of,start|latest
+checked slot end,calendar/booking,13,end,plus,safe start|span
+checked slot end,calendar/booking,14,ready,both,positive|possible
+checked slot end,calendar/booking,15,within,at least,stop|end
+checked slot end,calendar/booking,16,ok,both,ready|within
+checked slot end,calendar/booking,17,bad,not,ok
+checked slot end,calendar/booking,18,answer,held when,"bad|end|""no shared slot long enough"""

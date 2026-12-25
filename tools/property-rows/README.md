@@ -2,6 +2,8 @@
 
 Turns every discovered bug class (`T40`, `G21`, `G17`) into a permanent, executable deterministic property row paired with a live planted mutant that proves the check fails before the fix.
 
+P10 requires Node 18 or newer. It runs the Tasks playback and export handlers from the declared JavaScript file against a controlled clock and a denied clipboard. It covers those handlers only.
+
 ## Commands
 
 ```bash

@@ -370,6 +370,8 @@ def _run_permutation_invariant(repo_root, prow, spec):
     if not perms:
         return False, "no permutations generated"
     baseline = _canonical(fn(list(perms[0])))
+    if "expected" in spec and baseline != _canonical(spec["expected"]):
+        return False, "canonical order differs from expected values: %r" % (baseline,)
     for idx, perm in enumerate(perms[1:], start=1):
         got = _canonical(fn(list(perm)))
         if got != baseline:
@@ -529,68 +531,24 @@ def _run_byte_fuzz(repo_root, prow, spec):
     return False, "unknown byte_fuzz mode: %r" % mode
 
 
-class _MockClockPoller:
-    """Deterministic lifecycle harness for G17: tracks scheduled interval handles and teardown cleanup."""
-
-    def __init__(self):
-        self.active = False
-        self.ticks = 0
-        self.handles = set()
-
-    def start(self):
-        self.active = True
-        self.handles.add("poll-1")
-
-    def tick(self):
-        if self.active and self.handles:
-            self.ticks += 1
-
-    def teardown(self):
-        self.active = False
-        self.handles.clear()
-
-
-class _DeniedClipboardHost:
-    """Deterministic denied-permission browser mock for G17: simulates NotAllowedError on write."""
-
-    def write_text(self, _text):
-        raise PermissionError("NotAllowedError: clipboard write denied")
-
-
-def _safe_copy_with_permission_guard(host, text):
-    try:
-        host.write_text(text)
-        return {"ok": True, "state": "copied", "handled": True}
-    except PermissionError as exc:
-        return {"ok": False, "state": "denied", "handled": True, "reason": str(exc)}
-
-
-def _run_lifecycle_permission_pair(_repo_root, _prow, spec):
-    """Run BOTH lifecycle teardown and denied-permission probes in one combined harness (G17)."""
-    if not (spec.get("lifecycle_probe") and spec.get("permission_probe")):
-        return False, "G17 requires both lifecycle_probe and permission_probe"
-
-    # Half 1: lifecycle teardown stops polling with zero residual ticks
-    poller = _MockClockPoller()
-    poller.start()
-    poller.tick()
-    poller.tick()
-    before_teardown = poller.ticks
-    poller.teardown()
-    poller.tick()
-    poller.tick()
-    residual = poller.ticks - before_teardown
-    max_res = int(spec.get("max_residual_ticks", 0))
-    if before_teardown < 1 or residual > max_res or poller.handles:
-        return False, "lifecycle leak: before=%d residual=%d handles=%r" % (before_teardown, residual, poller.handles)
-
-    # Half 2: denied browser permission surfaces clean handled state without uncaught throw
-    outcome = _safe_copy_with_permission_guard(_DeniedClipboardHost(), "payload")
+def _run_lifecycle_permission_pair(repo_root, prow, spec):
+    """Probe actual Tasks playback and clipboard handlers in one Node process."""
+    if (spec.get("lifecycle_probe"), spec.get("permission_probe")) != (
+            "teardown_clears_polling", "clipboard_denied_handled"):
+        return False, "unknown G17 probes"
+    target = os.path.abspath(os.path.join(repo_root, prow["target_module"]))
+    probe = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lifecycle.js")
+    proc = subprocess.run(["node", "--unhandled-rejections=strict", probe, target],
+                          capture_output=True, text=True, timeout=10, creationflags=NO_WINDOW)
+    if proc.returncode:
+        return False, "G17 probe failed: " + proc.stderr[:300]
+    result = json.loads(proc.stdout)
+    if result["before"] < 1 or result["residual"] > spec["max_residual_ticks"] or result["handles"]:
+        return False, "lifecycle leak: %r" % result
     if bool(spec.get("expect_denied_error_handled", True)):
-        if outcome["ok"] or not outcome["handled"] or outcome["state"] != "denied":
-            return False, "permission denial not cleanly handled: %r" % (outcome,)
-
-    return True, "lifecycle teardown (0 residual ticks) + denied permission (handled) both passed"
+        if not result["denied"]:
+            return False, "permission denial not handled"
+    return True, "Tasks playback stopped and clipboard denial handled"
 
 
 def _run_command_check(repo_root, _prow, spec):

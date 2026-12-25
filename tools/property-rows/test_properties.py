@@ -166,30 +166,35 @@ class TestPropertyRows(unittest.TestCase):
             self.assertFalse(ok_t)
             self.assertIn("expected 1 (int)", msg_t)
 
-    def test_g17_lifecycle_and_permission_probes_catch_both_halves(self):
-        # Verify polling leak detection by monkeypatching _MockClockPoller.teardown
-        orig_teardown = prop._MockClockPoller.teardown
-        try:
-            prop._MockClockPoller.teardown = lambda self: None
-            ok, msg = prop._run_lifecycle_permission_pair(
-                REPO, {}, {"lifecycle_probe": "a", "permission_probe": "b", "max_residual_ticks": 0},
-            )
-            self.assertFalse(ok)
-            self.assertIn("lifecycle leak", msg)
-        finally:
-            prop._MockClockPoller.teardown = orig_teardown
+    def test_constant_empty_sort_is_not_invariant_success(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "empty.py"), "w") as f:
+                f.write("def group_keys(xs): return []\ndef held_last(xs): return []\n")
+            for row in prop.load_all_rows()["properties.csv"][1]:
+                if row["id"] in ("P01", "P02"):
+                    with self.subTest(pid=row["id"]):
+                        ok, _ = prop._run_permutation_invariant(
+                            tmp, {"target_module": "empty.py"}, json.loads(row["spec_json"]))
+                        self.assertFalse(ok)
 
-        # Verify permission-denial handling detection by monkeypatching guard
-        orig_guard = prop._safe_copy_with_permission_guard
-        try:
-            prop._safe_copy_with_permission_guard = lambda _h, _t: {"ok": True, "state": "copied", "handled": True}
-            ok2, msg2 = prop._run_lifecycle_permission_pair(
-                REPO, {}, {"lifecycle_probe": "a", "permission_probe": "b", "expect_denied_error_handled": True},
-            )
-            self.assertFalse(ok2)
-            self.assertIn("permission denial", msg2)
-        finally:
-            prop._safe_copy_with_permission_guard = orig_guard
+    def test_g17_uses_declared_target_and_catches_both_halves(self):
+        row = next(r for r in prop.load_all_rows()["properties.csv"][1] if r["id"] == "P10")
+        spec = json.loads(row["spec_json"])
+        with open(os.path.join(REPO, "modules/tasks/tasks.js"), encoding="utf-8") as f:
+            src = f.read()
+        with tempfile.TemporaryDirectory() as tmp:
+            target = {"target_module": "changed.js"}
+            for old, new, why in [
+                ("clearInterval(S.playing)", "void 0", "lifecycle leak"),
+                ("Copy was refused here", "Copied", "permission denial"),
+            ]:
+                with self.subTest(why=why):
+                    self.assertIn(old, src)
+                    with open(os.path.join(tmp, "changed.js"), "w", encoding="utf-8") as f:
+                        f.write(src.replace(old, new))
+                    ok, msg = prop._run_lifecycle_permission_pair(tmp, target, spec)
+                    self.assertFalse(ok, msg)
+                    self.assertIn(why, msg)
 
     def test_pr7_command_check_refuses_skips_as_pass(self):
         ok, msg = prop._run_command_check(

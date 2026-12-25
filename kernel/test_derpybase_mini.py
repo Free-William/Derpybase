@@ -8,7 +8,10 @@ guarded action doesn't happen (spec 8.5, witness 4). The runner fails if it disc
 records none. Labels say what is checked and no more; the README's mutation table says which checks can fail.
 """
 import inspect
+import os
+import sqlite3
 import sys
+import tempfile
 import derpybase_mini as db
 
 RESULTS = []
@@ -1134,6 +1137,121 @@ def test_cold_read_10_time_check_uses_indexes():
         tables = [p for p in plan if p.startswith(("SCAN ", "SEARCH ")) and "subquery" not in p]
         check("%s reads every table through an index" % name, len(tables) >= 3 and all("INDEX" in p for p in tables),
               " | ".join(plan))
+
+
+# 28.1 Cross-family review of v0.3.7 (Codex on both boxes, Antigravity): approve() keeps C8. An AI's dated draft meaning
+# that waited beside a person's undated definition can't be approved into a second, different meaning for the key.
+def test_review_0371_approve_keeps_c8():
+    conn = db.connect()
+    db.stage(conn, "a", [row("1", "term:x", "meaning", "draft", "ai", "inferred", "2026-01-01")])
+    db.admit(conn, "a", "2026-02-01T00:00Z")
+    db.stage(conn, "b", [row("2", "term:x", "meaning", "human", "owner", "supplied"), row("3", "term:x", "type", "text", "owner", "supplied")])
+    db.admit(conn, "b", "2026-02-01T00:01Z")
+    err = refused(db.approve, conn, "term:x", "owner", "D", "2026-02-01T00:02Z")
+    check("approving a draft meaning that differs from the approved one is refused (C8)", err and "C8" in err, str(err))
+    meanings = conn.execute("SELECT value FROM current WHERE entity='term:x' AND attr='meaning' AND approval='approved'").fetchall()
+    check("...one approved meaning remains, the person's, and _term() reads it",
+          meanings == [("human",)] and db._term(conn, "x")["meaning"] == "human", str(meanings))
+    db.stage(conn, "c", [row("4", "term:y", "meaning", "same words", "ai", "inferred")])
+    db.admit(conn, "c", "2026-02-01T00:03Z")
+    err = refused(db.approve, conn, "term:y", "owner", "D2", "2026-02-01T00:04Z")
+    check("positive control: a draft meaning with no approved meaning beside it is approved", err is None, str(err))
+
+
+# 28.2 Cross-family review of v0.3.7: a release decision covers only holds that existed when it was recorded, even
+# within one minute (a matching minute can't establish order; the decision keeps a watermark of the holds it saw).
+def test_review_0372_decision_sees_only_earlier_holds():
+    conn = fresh()
+    db.decide(conn, "D", "term:status", "release", "confirmed", "owner", "2026-02-01T00:00Z", effect="release")
+    db.stage(conn, "late", [row("1", "cust:aster", "status", "PAUSED")])
+    db.admit(conn, "late", "2026-02-01T00:00Z")
+    db.stage(conn, "dom", [row("2", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "owner", "supplied")])
+    db.admit(conn, "dom", "2026-02-01T00:01Z")
+    err = refused(db.retry_holds, conn, "r", "2026-02-01T00:02Z", "D")
+    check("a decision recorded before a same-minute hold doesn't release it", err and "covers no open holds" in err, str(err))
+    db.decide(conn, "D2", "term:status", "release", "confirmed", "owner", "2026-02-01T00:02Z", effect="release")
+    res = db.retry_holds(conn, "r2", "2026-02-01T00:03Z", "D2")
+    check("positive control: a decision recorded after the hold releases it", res["released"] == 1, str(res))
+
+
+# 28.3 Cross-family review of v0.3.7: a read takes its rows and its finality from one snapshot, so a second process
+# correcting T and moving on between the two can't make two reads of T both final with different answers.
+def test_review_0373_read_is_one_snapshot():
+    d = tempfile.mkdtemp()
+    path = os.path.join(d, "s.db")
+    a = db.connect(path)
+    dictionary_batch(a)
+    db.stage(a, "old", [row("1", "cust:aster", "amount", "1")])
+    db.admit(a, "old", "2026-02-01T00:00Z")
+    b = db.connect(path)
+    b.execute("PRAGMA busy_timeout = 50")
+    state = {"done": False}
+
+    def between(sql):
+        if sql == db.LATEST_STORE_TIME_SQL and not state["done"]:
+            state["done"] = True
+            try:
+                db.stage(b, "fix", [row("1", "cust:aster", "amount", "2")])
+                db.admit(b, "fix", "2026-02-01T00:00Z")
+                db.stage(b, "tick", [row("2", "cust:birch", "amount", "3")])
+                db.admit(b, "tick", "2026-02-01T00:01Z")
+            except sqlite3.OperationalError:
+                pass   # the reader's snapshot holds the file: the writer waits, then gives up
+    a.set_trace_callback(between)
+    reads = []
+    for _ in range(2):
+        out = db.believed(a, "2026-02-01T00:00Z")
+        reads.append((out.final, [r[2] for r in out if r[0] == "cust:aster"]))
+    a.set_trace_callback(None)
+    finals = [v for f, v in reads if f]
+    check("two reads of one time that both say final give the same answer", len({tuple(v) for v in finals}) <= 1, str(reads))
+    check("...and a read never says final for a time a write can still change", not (reads[0][0] and reads[0][1] == ["1"]
+          and reads[1][1] == ["2"]), str(reads))
+    a.close()
+    b.close()
+
+
+# 28.4 Cross-family review of v0.3.7: the name checks apply to the attribute inside a term: or edge: ID too, so
+# "term:", "term: x" and "edge:" aren't keys.
+def test_review_0374_prefixed_names_checked():
+    for ent in ("term:", "term: x", "edge:", "term:x\u200b"):
+        conn = db.connect()
+        db.stage(conn, "n", [row("1", ent, "meaning", "a", "owner", "supplied"), row("2", ent, "type", "text", "owner", "supplied")])
+        err = refused(db.admit, conn, "n", "2026-02-01T00:00Z")
+        check("%r is refused as an entity ID" % ent, err is not None, str(err))
+    conn = db.connect()
+    db.stage(conn, "n", [row("1", "term:x", "meaning", "a", "owner", "supplied"), row("2", "term:x", "type", "text", "owner", "supplied")])
+    check("positive control: term:x is a key", refused(db.admit, conn, "n", "2026-02-01T00:00Z") is None)
+
+
+# 28.5 Cross-family review of v0.3.7: a meaning or blank meaning with nothing visible in it (only spaces or zero-width
+# characters) says nothing, so it is refused.
+def test_review_0375_invisible_meanings_refused():
+    for attr, value in (("meaning", "\u200b"), ("meaning", " \u2060 "), ("blank_meaning", "   ")):
+        conn = fresh()
+        db.stage(conn, "m", [row("1", "term:status", attr, value, "owner", "supplied")])
+        err = refused(db.admit, conn, "m", "2026-02-01T00:00Z")
+        check("a %s of %r is refused" % (attr, value), err is not None, str(err))
+    conn = fresh()
+    db.stage(conn, "m", [row("1", "term:status", "blank_meaning", "not recorded", "owner", "supplied")])
+    check("positive control: a blank meaning with words is admitted", refused(db.admit, conn, "m", "2026-02-01T00:00Z") is None)
+
+
+# 28.6 Cross-family review of v0.3.7: a file store keeps its same-time rule, so reopening it with the defaults can't
+# quietly change what its reads mean.
+def test_review_0376_same_time_rule_persists():
+    d = tempfile.mkdtemp()
+    path = os.path.join(d, "s.db")
+    c = db.connect(path, same_time="closed")
+    c.close()
+    again = db.connect(path)
+    check("reopened with the defaults, a closed store stays closed", again.same_time == "closed", again.same_time)
+    again.close()
+    err = refused(db.connect, path, same_time="open")
+    check("...and opening it as open is refused", err and "closed" in err, str(err))
+    path2 = os.path.join(d, "t.db")
+    db.connect(path2).close()
+    check("positive control: a store opened with the defaults stays open", db.connect(path2).same_time == "open")
 
 
 def main():

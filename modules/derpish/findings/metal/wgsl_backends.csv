@@ -15,7 +15,7 @@ fn main(@builtin(workgroup_id) wg_id: vec3<u32>, @builtin(num_workgroups) num_wg
     if (gid >= params.n) { return; }
     let word_idx: u32 = gid >> 5u;
     let bit_idx: u32 = gid & 31u;
-    let ALL: u32 = 1u;",Conventional GPU layout: 1 thread = 1 row, coalesced loads, 5 storage buffers (fits Adreno/WebGPU min 8), P54 never-wraps helpers.
+    let ALL: u32 = 1u;","Conventional GPU layout: 1 thread = 1 row, coalesced loads, 5 storage buffers (fits Adreno/WebGPU min 8), P54 never-wraps helpers."
 wgsl-1row,comment,// $text,
 wgsl-1row,field,"let ${v}_k: u32 = (in_valid[${j}u * params.wstride + word_idx] >> bit_idx) & 1u;
 let ${v}_v: i32 = in_vals[${j}u * params.stride + gid];",
@@ -66,7 +66,7 @@ fn main(@builtin(workgroup_id) wg_id: vec3<u32>, @builtin(num_workgroups) num_wg
     let safe_gid: u32 = min(gid, select(0u, params.n - 1u, params.n > 0u));
     let word_idx: u32 = safe_gid >> 5u;
     let bit_idx: u32 = safe_gid & 31u;
-    let ALL: u32 = in_bounds;",Unconventional fork: 1-thread-per-row coalesced reads + lock-free workgroup ballot packing into 32-bit Arrow bit-planes (zero atomics, portable across Adreno/RDNA/Apple).
+    let ALL: u32 = in_bounds;","Unconventional fork: 1-thread-per-row coalesced reads + lock-free workgroup ballot packing into 32-bit Arrow bit-planes (zero atomics, portable across Adreno/RDNA/Apple)."
 wgsl-coop32,comment,// $text,
 wgsl-coop32,field,"let ${v}_k: u32 = ((in_valid[${j}u * params.wstride + word_idx] >> bit_idx) & 1u) & in_bounds;
 let ${v}_v: i32 = in_vals[${j}u * params.stride + safe_gid];",
@@ -132,7 +132,7 @@ fn main(@builtin(workgroup_id) wg_id: vec3<u32>, @builtin(num_workgroups) num_wg
     if (w >= params.wstride) { return; }
     let base: u32 = w * 32u;
     let rem: u32 = params.n - base;
-    let ALL: u32 = select((1u << (rem & 31u)) - 1u, 0xffffffffu, rem >= 32u);",Bit-plane packed GPU baseline: 1 thread = 32 rows in one u32 word (mirrors C/Rust 64-bit word loop, tests coalescing penalty vs wgsl-1row and wgsl-coop32).
+    let ALL: u32 = select((1u << (rem & 31u)) - 1u, 0xffffffffu, rem >= 32u);","Bit-plane packed GPU baseline: 1 thread = 32 rows in one u32 word (mirrors C/Rust 64-bit word loop, tests coalescing penalty vs wgsl-1row and wgsl-coop32)."
 wgsl-word32,comment,// $text,
 wgsl-word32,field,"let ${v}_k: u32 = in_valid[${j}u * params.wstride + w] & ALL;
 var ${v}_v: array<i32, 32>;

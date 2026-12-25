@@ -239,6 +239,99 @@ class TemplateExplain(unittest.TestCase):
                 self.assertEqual(res["source"], "template")
                 self.assertIn(f"{name} looks like a measure", res["text"])
 
+    def test_number_and_confidence_labels_pass_while_outside_numbers_still_fail(self):
+        F = TE._faithful(REPO)
+        for name in ("Top Ten", "Two Year Total", "Confidence 95", "Thousands Sold", "95% Confident"):
+            with self.subTest(label=name):
+                rows = [
+                    {"subject": f"column:{name}", "attr": "role", "value": "measure",
+                     "origin": "savant", "note": "confidence 0.9; numeric"},
+                    {"subject": f"column:{name}", "attr": "caption", "value": name,
+                     "origin": "savant", "note": "confidence 1.0; word table"},
+                    {"subject": f"column:{name}", "attr": "folder", "value": name,
+                     "origin": "savant", "note": "confidence 1.0; rule"},
+                ]
+                res = TE.serve_explain(rows)
+                self.assertTrue(res["ok"], res)
+                self.assertEqual(res["source"], "template")
+                self.assertIn(f"{name} looks like a measure", res["text"])
+                self.assertTrue(F.check(res["text"], rows)[0])
+
+        # Exact single-row review repros (Top Ten, Two Year Total, Confidence 95).
+        for name in ("Top Ten", "Two Year Total", "Confidence 95"):
+            with self.subTest(single_row=name):
+                row = {"subject": f"column:{name}", "attr": "role", "value": "measure",
+                       "origin": "savant", "note": "confidence 0.9; numeric"}
+                res = TE.serve_explain([row])
+                self.assertTrue(res["ok"], res)
+                self.assertEqual(res["source"], "template")
+                self.assertIn(f"{name} looks like a measure", res["text"])
+
+        # Unsupported numbers or confidences OUTSIDE the label span must still fail.
+        top_ten = [{"subject": "column:Top Ten", "attr": "role", "value": "measure",
+                    "origin": "savant", "note": "confidence 0.9; numeric"}]
+        ok_num, bad_num = F.check("Top Ten is a measure (0.9 sure), with 42 rows.", top_ten, label_spans=[(0, 7)])
+        self.assertFalse(ok_num)
+        self.assertIn(("number", "42"), bad_num)
+
+        ok_spelled, bad_spelled = F.check(
+            "Top Ten is a measure (0.9 sure), ten times bigger.", top_ten, label_spans=[(0, 7)]
+        )
+        self.assertFalse(ok_spelled)
+        self.assertIn(("number", "10"), bad_spelled)
+
+        conf95 = [{"subject": "column:Confidence 95", "attr": "role", "value": "measure",
+                   "origin": "savant", "note": "confidence 0.9; numeric"}]
+        ok_conf, bad_conf = F.check(
+            "Confidence 95 is a measure (95% sure).", conf95, label_spans=[(0, 13)]
+        )
+        self.assertFalse(ok_conf)
+        self.assertIn(("confidence", "95%"), bad_conf)
+
+        # Rewrite path without trusted spans also rejects unsupported numbers outside the label.
+        rej = TE.serve_explain(top_ten, rewrite="Top Ten is a measure (0.9 sure) across 42 claims.")
+        self.assertFalse(rej["rewrite_kept"])
+        self.assertEqual(rej["source"], "template")
+
+    def test_note_word_exemption_scoped_to_copied_rationale_spans(self):
+        rows = [{
+            "subject": "column:amount", "attr": "role", "value": "measure",
+            "origin": "savant", "note": "confidence 0.9; dimension candidate",
+        }]
+        tpl = TE.serve_explain(rows)
+        self.assertTrue(tpl["ok"], tpl)
+        self.assertEqual(tpl["source"], "template")
+
+        # Exact review repro: note mentioning "dimension" must NOT admit a contradictory role rewrite.
+        bad = TE.serve_explain(rows, rewrite="amount is a dimension.")
+        self.assertFalse(bad["rewrite_kept"])
+        self.assertEqual(bad["source"], "template")
+        self.assertEqual(bad["text"], tpl["text"])
+        self.assertTrue(any("dimension" in msg for _, msg in bad["rejected"]), bad["rejected"])
+
+        # Copying the rationale phrase while also asserting a contradictory role must STILL fail.
+        both = TE.serve_explain(rows, rewrite="amount is a dimension, because of dimension candidate.")
+        self.assertFalse(both["rewrite_kept"])
+        self.assertEqual(both["source"], "template")
+        self.assertTrue(any("dimension" in msg for _, msg in both["rejected"]), both["rejected"])
+
+        # Copying the exact multi-word rationale phrase with the true role passes.
+        good = TE.serve_explain(rows, rewrite="amount is a measure (0.9 sure), because of dimension candidate.")
+        self.assertTrue(good["rewrite_kept"], good)
+        self.assertEqual(good["source"], "rewrite")
+
+        # A single-word note rationale passes in the exact template slot, never in free prose.
+        one_word_note = [{
+            "subject": "column:amount", "attr": "role", "value": "measure",
+            "origin": "savant", "note": "confidence 0.9; dimension",
+        }]
+        tpl_one = TE.serve_explain(one_word_note)
+        self.assertTrue(tpl_one["ok"])
+        self.assertEqual(tpl_one["source"], "template")
+        bad_one = TE.serve_explain(one_word_note, rewrite="amount is a dimension.")
+        self.assertFalse(bad_one["rewrite_kept"])
+        self.assertEqual(bad_one["source"], "template")
+
 
 if __name__ == "__main__":
     unittest.main()

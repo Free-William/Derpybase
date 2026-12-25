@@ -147,10 +147,11 @@ _TEMPLATE_LABEL_FIELDS = {
     "levels": ("value",),
     "hunch": ("subject",),
 }
+_TEMPLATE_WHY_FIELDS = ("why",)
 
 
-def _format_with_spans(pattern, values, protected_keys):
-    out, spans, pos = [], [], 0
+def _format_with_spans(pattern, values, protected_keys, rationale_keys=()):
+    out, label_spans, why_spans, pos = [], [], [], 0
     for literal, field_name, format_spec, conversion in string.Formatter().parse(pattern):
         if literal:
             out.append(literal)
@@ -167,42 +168,102 @@ def _format_with_spans(pattern, values, protected_keys):
             start = pos
             out.append(piece)
             pos += len(piece)
-            if field_name in protected_keys and piece:
-                spans.append((start, pos))
-    return "".join(out), spans
+            if piece:
+                if field_name in protected_keys:
+                    label_spans.append((start, pos))
+                if field_name in rationale_keys:
+                    why_spans.append((start, pos))
+    text = "".join(out)
+    # Include enclosing template quotes (e.g. caption 'Show it as "{value}".') so masking leaves no stray quotes.
+    expanded = []
+    for s, e in label_spans:
+        if s > 0 and e < len(text) and text[s - 1] == '"' and text[e] == '"':
+            expanded.append((s - 1, e + 1))
+        else:
+            expanded.append((s, e))
+    return text, expanded, why_spans
 
 
 def _mask_spans(text, spans):
     if not spans:
         return text
-    chars = list(text)
-    n = len(chars)
+    n = len(text)
+    norm = []
     for start, end in spans:
-        for i in range(max(0, start), min(n, end)):
-            chars[i] = " "
-    return "".join(chars)
+        s, e = max(0, start), min(n, end)
+        if s < e:
+            norm.append((s, e))
+    if not norm:
+        return text
+    norm.sort()
+    merged = [norm[0]]
+    for s, e in norm[1:]:
+        ps, pe = merged[-1]
+        if s <= pe:
+            merged[-1] = (ps, max(pe, e))
+        else:
+            merged.append((s, e))
+    out, cur = [], 0
+    for s, e in merged:
+        out.append(text[cur:s])
+        out.append(" ")
+        cur = e
+    out.append(text[cur:])
+    return "".join(out)
+
+
+def _template_spans(text, rows):
+    """If text is the exact template rendering for single-subject rows, return (label_spans, rationale_spans)."""
+    if not rows:
+        return (), ()
+    subjects = {r.get("subject") for r in rows}
+    if len(subjects) != 1 or None in subjects:
+        return (), ()
+    if not all("attr" in r and "value" in r for r in rows):
+        return (), ()
+    tpl_text, tpl_labels, tpl_whys = _explain_with_spans(rows)
+    if not tpl_text or text.strip() != tpl_text:
+        return (), ()
+    lead = len(text) - len(text.lstrip())
+    return (
+        [(lead + s, lead + e) for s, e in tpl_labels],
+        [(lead + s, lead + e) for s, e in tpl_whys],
+    )
 
 
 def _template_label_spans(text, rows):
     """If text is the exact template rendering for single-subject rows, return its inserted label spans."""
-    if not rows:
-        return ()
-    subjects = {r.get("subject") for r in rows}
-    if len(subjects) != 1 or None in subjects:
-        return ()
-    if not all("attr" in r and "value" in r for r in rows):
-        return ()
-    tpl_text, tpl_spans = _explain_with_spans(rows)
-    if not tpl_text or text.strip() != tpl_text:
-        return ()
-    lead = len(text) - len(text.lstrip())
-    return [(lead + s, lead + e) for s, e in tpl_spans]
+    return _template_spans(text, rows)[0]
 
 
-def check(text, rows, label_spans=None):
+def _rationale_phrases(rows):
+    """Multi-word rationale phrases copied from row notes (single words are never exempted in free prose)."""
+    seen, out = set(), []
+    for r in rows:
+        note = (r.get("note") or "").strip()
+        if not note:
+            continue
+        m = re.match(r"(?:confidence|p)\s+[\d.]+;\s*(.*)", note)
+        why = (m.group(1) if m else note).strip().lower()
+        if len(re.findall(r"[a-z]+", why)) >= 2 and why not in seen:
+            seen.add(why)
+            out.append(why)
+    out.sort(key=len, reverse=True)
+    return out
+
+
+def check(text, rows, label_spans=None, rationale_spans=None):
     nums, low, raw = facts(rows)
     bad = []
-    for kind, c in claims(text):
+    if label_spans is None or rationale_spans is None:
+        tpl_labels, tpl_whys = _template_spans(text, rows)
+        if label_spans is None:
+            label_spans = tpl_labels
+        if rationale_spans is None:
+            rationale_spans = tpl_whys
+    # Mask trusted template label spans before claims, confidence, and value-word checks.
+    masked = _mask_spans(text, label_spans)
+    for kind, c in claims(masked):
         if kind == "number":
             n = norm_num(c)
             if n is not None and n not in (nums[1] if c.endswith("%") else nums[0]):
@@ -214,7 +275,7 @@ def check(text, rows, label_spans=None):
             bad.append((kind, c))
     # a number said to be the confidence must be a confidence the rows give, not just any number in them
     conf = confidences(rows)
-    for m in CONF_NUM.finditer(percent_symbols(text)):
+    for m in CONF_NUM.finditer(percent_symbols(masked)):
         c = m.group(1) or m.group(2)
         n = norm_num(c)
         if n is None or not conf:
@@ -223,17 +284,18 @@ def check(text, rows, label_spans=None):
         if "%.6g" % x not in conf:
             bad.append(("confidence", c))
     # a word that names a value of an attribute the rows set ("dimension" for role) must name THAT value;
-    # only explicitly identified label spans (template slots, quoted spans, qualified ids) are masked here
-    spans = _template_label_spans(text, rows) if label_spans is None else label_spans
-    plain = _mask_spans(text, spans).lower()
+    # only explicitly identified label spans, copied rationale spans, quoted spans, and qualified ids are masked here
+    plain = _mask_spans(text, list(label_spans) + list(rationale_spans)).lower()
+    if not rationale_spans:
+        for phrase in _rationale_phrases(rows):
+            plain = re.sub(r"(?<![a-z0-9])" + re.escape(phrase) + r"(?![a-z0-9])", " ", plain)
     plain = QUOTED.sub(" ", plain)                                           # a quoted caption/label is checked above
     plain = re.sub(r"\S*[a-z0-9][:_=.>#][^\s,()]+", " ", plain)           # names and feature ids copied from rows
     said = set(re.findall(r"[a-z]+", plain))
     have = {r.get("attr"): r["value"] for r in rows}
-    notes = " ".join(r.get("note", "") for r in rows).lower()
     for attr, dom in DOMAINS.items():
         for w, v in dom.items():
-            if w not in said or re.search(r"\b%s\b" % w, notes):   # copied from rows
+            if w not in said:
                 continue
             if attr not in have:
                 if attr in UNSET_STRICT:                     # e.g. "sum it" when nothing was proposed for summarize
@@ -249,9 +311,9 @@ def load_templates():
 
 
 def _explain_with_spans(rows):
-    """Render one subject's template explanation and return (text, label_spans) for every inserted label slot."""
+    """Render one subject's template explanation and return (text, label_spans, rationale_spans)."""
     if not rows:
-        return "", []
+        return "", [], []
     subjects = {r["subject"] for r in rows}
     if len(subjects) > 1:
         raise ValueError("explain expects one subject's rows, got %d: %s" % (len(subjects), ", ".join(sorted(subjects))))
@@ -259,7 +321,7 @@ def _explain_with_spans(rows):
     by = {r["attr"]: r for r in rows}
     subj = rows[0]["subject"]
     short_subj = subj.split(":", 1)[1] if ":" in subj else subj
-    parts, spans, offset = [], [], 0
+    parts, label_spans, why_spans, offset = [], [], [], 0
     for attr in ("role", "summarize", "caption", "folder", "hidden", "active", "levels", "hunch"):
         r = by.get(attr)
         if not r:
@@ -276,14 +338,16 @@ def _explain_with_spans(rows):
             "origin": r.get("origin", "savant"),
             "attr": attr,
         }
-        piece, piece_spans = _format_with_spans(
-            tpl.get(attr, "{attr}: {value}."), values, _TEMPLATE_LABEL_FIELDS.get(attr, ())
+        piece, piece_labels, piece_whys = _format_with_spans(
+            tpl.get(attr, "{attr}: {value}."), values, _TEMPLATE_LABEL_FIELDS.get(attr, ()), _TEMPLATE_WHY_FIELDS
         )
         parts.append(piece)
-        for s, e in piece_spans:
-            spans.append((offset + s, offset + e))
+        for s, e in piece_labels:
+            label_spans.append((offset + s, offset + e))
+        for s, e in piece_whys:
+            why_spans.append((offset + s, offset + e))
         offset += len(piece)
-    return " ".join(parts), spans
+    return " ".join(parts), label_spans, why_spans
 
 
 def explain(rows):
@@ -297,7 +361,7 @@ def explain_default(rows, rewrite=None):
     `rewrite` may be None (default: zero model calls), a candidate string, or a callable `rewrite(rows, template)`.
     Any blank, non-string, crashing, or unfaithful rewrite falls back to the verified template answer.
     """
-    template, tpl_spans = _explain_with_spans(rows)
+    template, tpl_spans, tpl_whys = _explain_with_spans(rows)
     if not rows or not template:
         return {
             "text": "",
@@ -307,7 +371,7 @@ def explain_default(rows, rewrite=None):
             "rewrite_kept": False,
             "rejected": [("empty", "no rows to explain")],
         }
-    tpl_ok, tpl_bad = check(template, rows, label_spans=tpl_spans)
+    tpl_ok, tpl_bad = check(template, rows, label_spans=tpl_spans, rationale_spans=tpl_whys)
     if not tpl_ok:
         raise ValueError("template explanation failed faithfulness check: %r" % (tpl_bad,))
     if rewrite is None:

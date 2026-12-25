@@ -10,13 +10,21 @@
 
 ![Derpy the tiger from KPop Demon Hunters peeks over a ledge.](docs/images/derpy-tiger.png)
 
+## What if curation had won?
+
+In our timeline, the good ideas about information kept stalling. Decision tables, data catalogs, temporal databases, rule engines, spreadsheets that remember: each one worked wherever someone could afford to keep its meaning, origin and history up, and faded wherever nobody could. Code got that care first. Version control gave it authors, history and review in 1972, while data kept being overwritten in place. So code became "the truth", and the rules, definitions and decisions an organisation runs on ended up buried inside it, rewritten for every new tool.
+
+Picture the timeline where people did the extra work at the beginning. Facts, what they mean and the rules that use them were kept true from the start, each with where it came from and who approved it. Code there is the derived copy: built from those curated building blocks and checked against them. Everything we keep in step by hand today (a schema per use, a semantic layer per tool, a different story for every AI prompt) was done, and done well, years ago, and AI assistants arrived in a world that already told them what every number means.
+
+**DERPYBase is a field report from that world, and the work of catching up to it.** It isn't replacing code. It curates the building blocks, so any code we need, today's Python or next decade's language, always has what it needs, and newer ideas aren't held back by older requirements. That world's standards are written down as a to-do list with a measure for each: 24 standards, 19 of them partly met, plus 15 places where we still lean on host code, each with a row saying what would take it over. [The timeline walk, the standards and how each is measured](modules/timelines/why-hard/README.md#a-second-lens-the-timeline-where-curation-won).
+
 **Free, and free to leave.** Open source (code Apache-2.0, text CC BY 4.0), with no account and no licence fee. It's meant for schools, nonprofits, small teams and everyone else, and what you build exports to native Tableau and Power BI files, so nobody is locked in.
 
 Somewhere in your numbers, something is wrong right now. A code nobody recognises. A definition two teams use differently. A blank that a dashboard quietly turned into a zero. A figure an AI assistant added up because nothing told it not to.
 
-Most tools find out later, if at all. **DERPYBase finds out at the door.** Every value that comes in is admitted, held with its evidence, or refused whole, and the reason is kept either way. Nothing is guessed, nothing is edited in place, and nothing is lost.
+Most tools find out later, if at all. **DERPYBase finds out at the door**, the way the timeline where curation won always has. Every value that comes in is admitted, held with its evidence, or refused whole, and the reason is kept either way. Nothing is guessed, nothing is edited in place, and nothing is lost.
 
-**DERPYBase goes back to what data actually is: facts, what they mean, and how they relate, each carrying where it came from and who approved it.** With today's tools that can finally be kept whole in one place, so the abstractions we built to cope with losing it (a schema per use, a semantic layer per tool, rules buried in app code, a different story for every AI prompt) don't have to be maintained by hand any more. They're generated from it.
+**DERPYBase goes back to what data actually is: facts, what they mean, and how they relate, each carrying where it came from and who approved it.** With today's tools that can finally be kept whole in one place, and the abstractions we built to cope with losing it are generated from it instead of maintained by hand.
 
 That one rule, applied to facts *and* to what they mean, is enough to build a lot on: semantic layers for Tableau and Power BI, briefs for AI assistants, a BI studio, whole apps. They're all drawn from the same record, so they stop drifting apart.
 
@@ -45,9 +53,9 @@ The approach isn't complicated, just a little different: a more complete foundat
 
 Team Derpy's [statement on AI use](pages/brain-carnival.md#a-statement-from-team-derpy-on-ai-use) lives with the team.
 
-## Old ideas, new world
+## Why curation lost the first time
 
-**Almost nothing here is new. Most of it waited for tools cheap enough to keep it up.** Each idea below worked where people could afford the upkeep, and was dropped where they couldn't. Two costs changed: AI can now draft the curation a person used to type, and modern engines turn tall rows into the tables people read in seconds.
+**Almost nothing here is new. Each idea below is a piece of the curation-won world that ours tried and dropped.** Each worked where people could afford the upkeep, and was dropped where they couldn't. Two costs changed: AI can now draft the curation a person used to type, and modern engines turn tall rows into the tables people read in seconds.
 
 | The idea | Where it comes from | Why it stalled | What changed |
 |---|---|---|---|

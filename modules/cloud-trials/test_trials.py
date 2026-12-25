@@ -67,6 +67,21 @@ class Trials(unittest.TestCase):
         self.assertEqual(why[cs[2]["id"]], "no reply")
         self.assertEqual(sum(s["invented"] for s in sets.values()), 1)
 
+    def test_pip_input_identity(self):
+        for file, channel, expected in [
+            ("cat-on-keyboard.png", {"channel": "snare", "kind": "drum"}, [1, 1]),
+            ({}, {"channel": "kick", "kind": "drum"}, [0, 0]),
+            ({"file": "dog.txt"}, {"kind": "drum"}, [0, 0]),
+            ("dog.txt", {"channel": "snare", "kind": "synth"}, [0, 0]),
+        ]:
+            with self.subTest(file=file, channel=channel):
+                _, items = T.score("derpish-pip", "", {
+                    "case1-up": "what *folder for* says for *file*\n" + json.dumps({"file": file}),
+                    "case2-up": "what *goes to* says for *channel*\n" + json.dumps({"channel": channel}),
+                })
+                up = {i["id"]: i["ok"] for i in items if i["set"] == "up"}
+                self.assertEqual([up["case1"], up["case2"]], expected)
+
     def test_explain_catches_invented_number(self):
         c = T.explain_cases()[0]
         sets, _ = T.score("savant-explain", "", {c["id"]: "This is proposed with 97 percent confidence by 12 stewards."})
@@ -86,11 +101,18 @@ class Trials(unittest.TestCase):
         self.assertEqual(T.current_results(rows[:2]), [rows[1]])
         self.assertIn("| R1 | codex | savant-explain |  | 29/30 |", T.table())
 
+    def test_w09_rescore_preserves_original_and_counts_once(self):
+        rows = [r for r in T.rows("results.csv") if
+                (r["round"], r["agent"], r["suite"]) == ("R1", "opus", "savant-explain")]
+        self.assertEqual([r["right"] for r in rows[:2]], ["26", "25"])
+        self.assertEqual(T.current_results(rows[:2]), [rows[1]])
+        self.assertIn("| R1 | opus | savant-explain |  | 25/30 |", T.table())
+
     def test_recorded_rounds_rescore(self):
         """Every stored reply file of a packet suite scores to the totals recorded in results.csv."""
         rec = {}
         for r in T.current_results(T.rows("results.csv")):
-            if r["suite"] in ("savant-tiles", "savant-explain"):
+            if r["suite"] in ("savant-tiles", "savant-explain", "derpish-pip"):
                 k = (r["round"], r["agent"], r["suite"], r["level"])
                 rec[k] = rec.get(k, 0) + int(r["right"])
         self.assertTrue(rec)

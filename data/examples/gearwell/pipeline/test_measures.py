@@ -305,6 +305,59 @@ def edge_cases():
     ]
     db.close()
 
+    # 9. A chart-review member sent again (a replayed rejected member, then a resent row) counts once: E11/E12 are
+    # distinct member-years and the hybrid sample keeps its slots (C80 codex beast replay finding)
+    db = build()
+    db.execute("INSERT INTO raw_CHART_REVIEW (measure, measure_year, sample_seq, member_medicaid_id, chart_finding, "
+               "_drop) VALUES ('GW-DEP', '2023', '4', 'B', 'screening found', '2023-06')")
+    db.execute("INSERT INTO raw_CHART_REVIEW (measure, measure_year, sample_seq, member_medicaid_id, chart_finding, "
+               "_drop) VALUES ('GW-DEP', '2023', '2', 'A', 'screening found', '2023-06')")
+    res = {(r["measure"], r["variant"], r["year"]): r for r in measures(db, False)}
+    ev = {r["evidence"]: r["value"] for r in measure_evidence(db)}
+    out += [
+        ("E11 counts each sampled member-year once despite a replay and a resend", ev["E11"], 3),
+        ("E12 counts the rejected member once (1 of 3, not 2 of 5)", ev["E12"], 1),
+        ("hybrid denominator unchanged by the replay", res[("GW-DEP", "hybrid", "2023")]["denominator"], 2),
+    ]
+    db.close()
+
+    # 10. Two files in one drop disagree on a member's finding: held as conflicting in either manifest order, not
+    # counted as met (codex beast chart-ties)
+    for order in (("a.csv", "b.csv"), ("b.csv", "a.csv")):
+        db = build()
+        for f, finding in zip(order, ("screening found", "no screening found")):
+            db.execute("INSERT INTO raw_CHART_REVIEW (measure, measure_year, sample_seq, member_medicaid_id, "
+                       "chart_finding, _drop, _file, _line) VALUES ('GW-DEP', '2023', '3', 'C', ?, '2023-05', ?, 4)",
+                       (finding, f))
+        res = {(r["measure"], r["variant"], r["year"]): r for r in measures(db, False)}
+        ev = {r["evidence"]: r["value"] for r in measure_evidence(db)}
+        out += [("conflicting findings held, files listed %s then %s" % order,
+                 (res[("GW-DEP", "hybrid", "2023")]["numerator"], ev["E14"], ev["E16"]), (1, 1, 1))]   # E14 counts eligible sampled members only (PR 1013)
+        db.close()
+
+    # 11. E13 counts every configured year with chart results and fewer than 411 eligible, including a year where
+    # nobody passed; a malformed year and a year with no chart feed are not counted (codex derpy and beast E13)
+    db = build()
+    db.execute("INSERT INTO raw_CHART_REVIEW (measure, measure_year, sample_seq, member_medicaid_id, chart_finding) "
+               "VALUES ('GW-DEP', '2022', '1', 'A', 'screening found'), ('GW-DEP', '2024Q1', '1', 'A', 'screening found')")
+    measures(db, False)
+    ev = {r["evidence"]: r["value"] for r in measure_evidence(db)}
+    out += [("E13 counts 2022 (nobody eligible) and 2023 (2 eligible), not 2024Q1 or the absent 2024-2025", ev["E13"], 2)]
+    db.close()
+
+    # 12. E09 counts a repeat only on a known administration day: two copies on one day are one repeat, while NULL,
+    # blank and impossible dates are not repeats and are counted apart (codex beast E09)
+    db = db_with_tables()
+    measures(db, False)
+    db.execute("INSERT INTO c_member (medicaid_id, dob, death) VALUES ('A', '1950-01-01', '')")
+    for i, day in enumerate(["2023-12-05", "12/5/2023", None, None, "", "", "2023-02-29", "2023-02-29"]):
+        db.execute("INSERT INTO raw_IMMUNIZ (registry_record_id, member_medicaid_id, admin_date) VALUES (?, 'A', ?)",
+                   ("Q%d" % i, day))
+    measures(db, False)
+    ev = {r["evidence"]: r["value"] for r in measure_evidence(db)}
+    out += [("E09 counts one repeat on a known day; E17 counts 6 records with no usable date", (ev["E09"], ev["E17"]), (1, 6))]
+    db.close()
+
     return out
 
 

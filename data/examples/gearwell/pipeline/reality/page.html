@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gearwell reality checks: flagged, traced, never deleted</title>
+<meta name="claude:search" content="A viewer for data-quality flags on an invented robot health plan: records that each pass every load check but contradict each other, such as surgery on a hand after the arm was amputated. Pick a flag to walk it back step by step from the source file line to the flag, with a body diagram, a timeline and what each possible fix would change. Like a lineage explorer or audit trail dashboard, with a light ledger look and a dark night-shift look.">
+<style>
+:root{
+  --bg:#f6f3ec;--panel:#fffdf8;--ink:#1d1b16;--soft:#5d574b;--line:#d8d0bf;--accent:#1f5f8b;--bad:#b3261e;--ask:#8a5a00;
+  --good:#2e6b30;--chip:#ece6d8;--glow:none;--radius:3px;--font:Georgia,'Iowan Old Style',serif;--ui:system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ease:cubic-bezier(.2,.0,.2,1);--dur:160ms;--mark:#3d6f99;--a:#6d4fa3;--b:#b3261e;
+}
+body.night{
+  --bg:#0c0f1d;--panel:rgba(22,27,52,.82);--ink:#eef1ff;--soft:#a9b1d6;--line:#2d3566;--accent:#5ee1ff;--bad:#ff5d73;--ask:#ffc65c;
+  --good:#7dffa8;--chip:#1b2147;--glow:0 0 14px rgba(94,225,255,.35);--radius:14px;--font:var(--ui);
+  --ease:cubic-bezier(.34,1.56,.64,1);--dur:260ms;--mark:#5ee1ff;--a:#b58cff;--b:#ff5d73;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--ui);transition:background var(--dur) var(--ease),color var(--dur)}
+body.night{background:radial-gradient(1200px 600px at 20% -10%,#1d2a6b 0,transparent 60%),radial-gradient(900px 500px at 110% 10%,#3a1450 0,transparent 55%),#0c0f1d}
+h1,h2,h3{font-family:var(--font);font-weight:600;margin:0}
+button{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:14px;padding:8px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+body.night .top{background:rgba(12,15,29,.85);backdrop-filter:blur(8px)}
+.top h1{font-size:18px}
+.top .sub{color:var(--soft);font-size:13px}
+.top .sp{flex:1}
+.tb{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:4px 10px;cursor:pointer;transition:transform var(--dur) var(--ease),box-shadow var(--dur)}
+.tb:hover{box-shadow:var(--glow);transform:translateY(-1px)}
+.tb:active{transform:translateY(1px) scale(.98)}
+.tb[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0;min-height:calc(100% - 50px)}
+body.fold .wrap{grid-template-columns:minmax(0,1fr) 44px}
+main{padding:14px 18px 40px;min-width:0}
+aside{border-left:1px solid var(--line);background:var(--panel);padding:12px;overflow:auto;max-height:calc(100vh - 50px);position:sticky;top:50px;transition:width var(--dur)}
+body.night aside{backdrop-filter:blur(10px)}
+body.fold aside>*:not(.fold){display:none}
+.fold{float:right}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.rule{border:1px solid var(--line);border-radius:var(--radius);padding:6px 10px;background:var(--panel);cursor:pointer;text-align:left;
+  transition:transform var(--dur) var(--ease),box-shadow var(--dur),opacity var(--dur);max-width:250px}
+.rule:hover{transform:translateY(-2px);box-shadow:var(--glow)}
+.rule .n{font:600 20px/1 var(--font)}
+.rule .k{font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.rule.impossible .k{color:var(--bad)} .rule.question .k{color:var(--ask)}
+.rule.off{opacity:.35}
+.rule .t{font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin:10px 0}
+body.night .card{box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.note{color:var(--soft);font-size:13px}
+svg text{fill:var(--ink);font:11px var(--ui)}
+svg .axis line,svg .axis path{stroke:var(--line)}
+.dot{cursor:pointer;transition:r var(--dur) var(--ease)}
+.dot:hover{r:7}
+.dot.sel{stroke:var(--ink);stroke-width:2}
+.lane{fill:var(--chip)}
+.tip{position:fixed;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px;max-width:340px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:20;display:none}
+.list{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.fl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;text-align:left;border:1px solid transparent;border-radius:var(--radius);padding:6px;background:none;cursor:pointer}
+.fl:hover{border-color:var(--line);background:var(--chip)}
+.fl.sel{border-color:var(--accent);box-shadow:var(--glow)}
+.fl .id{font:12px ui-monospace,monospace;color:var(--soft)}
+.fl .d{grid-column:1/3;font-size:13px}
+.badge{display:inline-block;font-size:10px;padding:1px 6px;border-radius:9px;background:var(--chip);color:var(--soft);margin-left:4px;vertical-align:1px}
+.badge.p{background:var(--accent);color:var(--bg)}
+.badge.imp{color:var(--bad)} .badge.q{color:var(--ask)}
+input[type=search]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink)}
+.flow{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;position:relative}
+.flow .lanehead{font:600 13px var(--font);color:var(--soft)}
+.node{border:1px solid var(--line);border-radius:var(--radius);padding:7px 10px;background:var(--panel);cursor:pointer;text-align:left;position:relative;
+  transition:transform var(--dur) var(--ease),box-shadow var(--dur),border-color var(--dur)}
+.node:hover{transform:translateX(3px);box-shadow:var(--glow)}
+.node.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.node .st{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--soft)}
+.node .cnt{float:right;font-size:12px;color:var(--soft)}
+.node.empty{opacity:.75;border-style:dashed}
+.node.a{border-left:4px solid var(--a)} .node.b{border-left:4px solid var(--b)}
+.merge{grid-column:1/3}
+.merge .node{width:100%}
+.flowsvg{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.flowsvg path{fill:none;stroke:var(--accent);stroke-width:1.6;opacity:.55;stroke-dasharray:5 6;animation:flowmove 1.6s linear infinite}
+@keyframes flowmove{to{stroke-dashoffset:-22}}
+table{border-collapse:collapse;font-size:12px;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top;white-space:nowrap}
+th{color:var(--soft);font-weight:600;position:sticky;top:0;background:var(--panel)}
+td.hl{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.tablebox{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:var(--radius)}
+.grid2{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:start}
+.grid2>.hidden+.card{grid-column:1/-1}
+.part{transition:fill var(--dur),opacity var(--dur)}
+.part.gone{fill:transparent;stroke-dasharray:3 3;opacity:.6}
+.part.need{fill:var(--b);animation:pulse 1.2s ease-in-out infinite}
+.part.ask{fill:var(--ask);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.fix{border:1px solid var(--line);border-radius:var(--radius);padding:8px;margin:6px 0;background:var(--bg)}
+.fix h4{margin:0 0 4px;font:600 13px var(--font)}
+.fix .m{display:flex;justify-content:space-between;font-size:12px;border-top:1px dotted var(--line);padding-top:2px}
+.why{border-left:3px solid var(--accent);padding:4px 10px;margin:8px 0;font-size:13px}
+code,pre{font:12px ui-monospace,monospace}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:8px;max-height:200px;overflow:auto}
+.back{margin-bottom:8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin:4px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.hidden{display:none!important}
+.kbd{font:11px ui-monospace,monospace;border:1px solid var(--line);border-radius:3px;padding:0 4px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+body.still *{animation:none!important;transition:none!important}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}aside{position:static;max-height:none;border-left:0;border-top:1px solid var(--line)}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Reality checks</h1>
+  <span class="sub" id="sub"></span>
+  <span class="sp"></span>
+  <button class="tb" id="look" title="Switch between the calm Ledger look and the Night shift look (L)">Look: Ledger</button>
+  <button class="tb" id="sound" aria-pressed="false" title="Quiet clicks and chimes, off until you turn them on (S)">Sound off</button>
+  <button class="tb" id="still" aria-pressed="false" title="Stop every animation (the system's reduce-motion setting also does)">Motion on</button>
+  <button class="tb" id="dl" title="Download the flag list, or the open trace, as CSV and JSON">Download</button>
+</div>
+<div class="wrap">
+<main id="main">
+  <section id="overview">
+    <p class="note" id="lead"></p>
+    <div class="rules" id="rules" role="group" aria-label="Checks: click to show or hide"></div>
+    <div class="card">
+      <h3>Every flag, by check and day</h3>
+      <div class="legend"><span><i style="background:var(--bad)"></i>impossible</span><span><i style="background:var(--ask)"></i>a question for a person</span><span>&#9733; planted on purpose (B50-B54 by Claude; CB, CD and AG blind by Codex on BEAST, Codex on DERPY and Antigravity); the rest were already in the data</span><span>click a mark to trace it</span></div>
+      <svg id="map" width="100%" height="300" role="img" aria-label="Flags on a timeline, one lane per check"></svg>
+    </div>
+    <div class="card"><h3>How a flag is made</h3>
+      <p class="note">Every file is landed, staged, gated and conformed as usual: no row here fails a check on its own, so nothing is held. After the last drop the reality stage reads the whole history of each robot with rows that say what each code takes away, needs, or which age it belongs to. A hit becomes a flag <b>beside</b> the data. Nothing is changed or dropped; the trace walks from each file and line to the flag, and the fix cards show what each possible answer would move.</p>
+    </div>
+  </section>
+  <section id="trace" class="hidden">
+    <button class="tb back" id="back" title="Back to every flag (Esc)">&larr; Every flag</button>
+    <h2 id="th"></h2>
+    <p id="td" class="note"></p>
+    <div class="grid2">
+      <div class="card" id="bodycard"><h3>The robot</h3><svg id="body" viewBox="0 0 200 300" width="220" role="img" aria-label="Robot body: parts taken away are dashed, the part a later claim needs pulses"></svg><p class="note" id="bodynote"></p></div>
+      <div class="card"><h3>Around the flagged day</h3><svg id="tl" width="100%" height="190" role="img" aria-label="Timeline of the robot's claims around both records"></svg>
+        <div class="legend"><span><i style="background:var(--a)"></i>first record (A)</span><span><i style="background:var(--b)"></i>later record (B)</span><span><i style="background:var(--mark)"></i>other claims</span><span>bands: stays</span><span>&#9888; death</span></div></div>
+    </div>
+    <div class="card">
+      <h3>From file and line to flag</h3>
+      <p class="note">Two records come in on their own tracks, each valid alone. They meet at the robot's history, the rows that know what a code means, and the flag. Pick a step to see exactly what that stage held.</p>
+      <div class="flow" id="flow"></div>
+    </div>
+    <div class="card" id="stepcard"><h3 id="sth">Pick a step</h3><p class="note" id="stn"></p><div class="tablebox" id="stt"></div></div>
+  </section>
+</main>
+<aside id="side" aria-label="Flags and what a fix would change">
+  <button class="tb fold" id="fold" title="Fold the panel to a rail (\)">&#8250;</button>
+  <div id="sideov">
+    <h3>Flags</h3>
+    <input type="search" id="q" placeholder="Find a robot, code or word" aria-label="Find a flag">
+    <div class="list" id="list"></div>
+  </div>
+  <div id="sidetr" class="hidden">
+    <h3>Why the load can't catch it</h3>
+    <div class="why" id="why"></div>
+    <p class="note" id="credit"></p>
+    <details><summary>The check, in plain words and as SQL</summary><p id="plain" class="note"></p><pre id="sql"></pre></details>
+    <h3 style="margin-top:12px">If you decide the answer</h3>
+    <p class="note">Each possible fix, with what it would change for this robot and for every flag like it. Nothing is applied here.</p>
+    <div id="fixes"></div>
+    <h3 style="margin-top:12px">Planted?</h3>
+    <p class="note" id="planted"></p>
+  </div>
+</aside>
+</div>
+<div class="tip" id="tip"></div>
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RULE = Object.fromEntries(D.rules.map(r => [r.rule, r]));
+const off = new Set();
+let cur = null, stepOn = null;
+const store = {get:k => { try { return localStorage.getItem('reality.' + k) } catch (e) { return null } },
+               set:(k, v) => { try { localStorage.setItem('reality.' + k, v) } catch (e) {} }};
+
+// ---------- sound: small original tones, off until asked, remembered
+let actx = null, soundOn = store.get('sound') === '1';
+function tone(f, d, type, vol) {
+  if (!soundOn) return;
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || .05, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + .02);
+}
+const sfx = {hover:() => tone(1320, .05, 'sine', .015), pick:() => { tone(660, .09, 'triangle', .05); setTimeout(() => tone(990, .12, 'triangle', .04), 70) },
+             step:() => tone(880, .07, 'sine', .035), back:() => tone(440, .1, 'triangle', .04), bad:() => { tone(220, .16, 'sawtooth', .025) }};
+
+function setLook(night) { document.body.classList.toggle('night', night); $('look').textContent = 'Look: ' + (night ? 'Night shift' : 'Ledger'); store.set('look', night ? 'night' : 'ledger'); drawMap(); if (cur) openTrace(cur, true) }
+function setSound(on) { soundOn = on; $('sound').setAttribute('aria-pressed', on); $('sound').textContent = on ? 'Sound on' : 'Sound off'; store.set('sound', on ? '1' : '0'); if (on) sfx.pick() }
+function setStill(on) { document.body.classList.toggle('still', on); $('still').setAttribute('aria-pressed', on); $('still').textContent = on ? 'Motion off' : 'Motion on'; store.set('still', on ? '1' : '0') }
+$('look').onclick = () => setLook(!document.body.classList.contains('night'));
+$('sound').onclick = () => setSound(!soundOn);
+$('still').onclick = () => setStill(!document.body.classList.contains('still'));
+$('fold').onclick = () => { document.body.classList.toggle('fold'); $('fold').innerHTML = document.body.classList.contains('fold') ? '&#8249;' : '&#8250;' };
+
+// ---------- overview
+const T = D.totals;
+$('sub').textContent = `Gearwell (invented plan, robot members) · ${T.robots.toLocaleString()} robots · ${T.claims.toLocaleString()} current claims · loaded through ${T.last_drop}`;
+const nPlanted = D.flags.filter(f => f.planted).length;
+$('lead').innerHTML = `<b>${T.flags}</b> flags from <b>${D.rules.length}</b> checks. ${nPlanted} come from the ${D.planted.length} cases we planted on purpose; the other ${T.flags - nPlanted} were already in the data and nobody had noticed. Every one passed the load: each row is valid on its own, and only the robot's history shows the contradiction.`;
+function drawRules() {
+  $('rules').innerHTML = D.rules.map(r => `<button class="rule ${r.kind} ${off.has(r.rule) ? 'off' : ''}" data-r="${r.rule}" aria-pressed="${!off.has(r.rule)}" title="${esc(r.plain)}">
+    <div class="k">${r.rule} · ${r.kind === 'question' ? 'a question' : 'impossible'}</div><div class="n">${r.flags}</div><div class="t">${esc(r.label)}</div></button>`).join('');
+  document.querySelectorAll('.rule').forEach(b => { b.onclick = () => { const r = b.dataset.r; off.has(r) ? off.delete(r) : off.add(r); sfx.step(); drawRules(); drawMap(); drawList() }; b.onmouseenter = sfx.hover });
+}
+const visible = () => D.flags.filter(f => !off.has(f.rule));
+function color(f) { return f.kind === 'question' ? 'var(--ask)' : 'var(--bad)' }
+function x0x1() { return [new Date('2022-01-01'), new Date('2027-01-01')] }
+function drawMap() {
+  const svg = $('map'), W = svg.clientWidth || 800, rs = D.rules, H = 30 + rs.length * 36; svg.setAttribute('height', H);
+  const [a, b] = x0x1(), L = 210, R = W - 14, sx = d => L + (new Date(d) - a) / (b - a) * (R - L);
+  let s = '';
+  rs.forEach((r, i) => { const y = 18 + i * 36; s += `<rect class="lane" x="${L}" y="${y}" width="${R - L}" height="28" rx="4" opacity="${off.has(r.rule) ? .3 : .7}"/><text x="${L - 8}" y="${y + 18}" text-anchor="end">${r.rule} ${esc(r.label.length > 26 ? r.label.slice(0, 25) + '…' : r.label)}</text>` });
+  for (let y = 2022; y <= 2027; y++) { const x = sx(y + '-01-01'); s += `<line x1="${x}" x2="${x}" y1="14" y2="${H - 14}" stroke="var(--line)"/><text x="${x + 3}" y="${H - 2}">${y}</text>` }
+  const lane = Object.fromEntries(rs.map((r, i) => [r.rule, i]));
+  const jit = id => (parseInt(id.slice(-4), 16) % 17) - 8;
+  visible().forEach(f => {
+    const y = 18 + lane[f.rule] * 36 + 14 + jit(f.flag) * .9, x = sx(f.day);
+    if (f.planted) s += `<text x="${x}" y="${y + 4}" text-anchor="middle" style="font-size:15px;fill:${color(f)}" class="dot" data-f="${f.flag}">&#9733;</text>`;
+    else s += `<circle class="dot ${cur === f.flag ? 'sel' : ''}" data-f="${f.flag}" cx="${x}" cy="${y}" r="4.5" fill="${color(f)}" opacity="${f.traced ? .95 : .5}"/>`;
+  });
+  svg.innerHTML = s;
+  svg.querySelectorAll('.dot').forEach(el => {
+    const f = D.flags.find(z => z.flag === el.dataset.f);
+    el.onmouseenter = ev => { tip(ev, `<b>${f.flag}</b> · robot ${esc(f.member)}<br>${esc(f.detail)}<br><span class="note">${f.traced ? 'click to trace' : 'listed; run reality.py trace for its full trace'}</span>`); sfx.hover() };
+    el.onmousemove = ev => tip(ev); el.onmouseleave = () => tip();
+    el.onclick = () => f.traced && openTrace(f.flag);
+  });
+}
+function tip(ev, html) { const t = $('tip'); if (!ev) { t.style.display = 'none'; return } if (html) t.innerHTML = html; t.style.display = 'block'; t.style.left = Math.min(ev.clientX + 14, innerWidth - 360) + 'px'; t.style.top = (ev.clientY + 14) + 'px' }
+function drawList() {
+  const q = $('q').value.toLowerCase();
+  const fs = visible().filter(f => !q || JSON.stringify(f).toLowerCase().includes(q)).sort((x, y) => (y.planted ? 1 : 0) - (x.planted ? 1 : 0) || (x.rule < y.rule ? -1 : 1));
+  $('list').innerHTML = fs.slice(0, 300).map(f => `<button class="fl ${cur === f.flag ? 'sel' : ''}" data-f="${f.flag}" ${f.traced ? '' : 'title="listed only; run reality.py trace --per-rule N for more traces"'}>
+    <span class="id">${f.flag}</span><span>${f.day} <span class="badge ${f.kind === 'question' ? 'q' : 'imp'}">${f.kind}</span>${f.planted ? '<span class="badge p">planted</span>' : ''}${f.status !== 'open' ? `<span class="badge">${esc(f.status)}</span>` : ''}</span>
+    <span class="d">${esc(f.detail)}</span></button>`).join('') + (fs.length > 300 ? `<p class="note">${fs.length - 300} more: narrow with the search box.</p>` : '');
+  $('list').querySelectorAll('.fl').forEach(b => { b.onclick = () => { const f = D.flags.find(z => z.flag === b.dataset.f); if (f.traced) openTrace(f.flag); else sfx.bad() }; b.onmouseenter = sfx.hover });
+}
+$('q').oninput = drawList;
+
+// ---------- trace
+function stepTitle(s) { return {stage:'As sent', gate:'Gate', conform:'Conform', reality:'Reality rows', analytic:'Analytic'}[s.stage] || s.stage }
+function openTrace(id, quiet) {
+  cur = id; stepOn = null; const t = D.traces[id], f = t.flag, r = RULE[f.rule];
+  if (!quiet) sfx.pick();
+  $('overview').classList.add('hidden'); $('trace').classList.remove('hidden'); $('sideov').classList.add('hidden'); $('sidetr').classList.remove('hidden');
+  $('th').innerHTML = `${esc(r.label)} <span class="badge ${f.kind === 'question' ? 'q' : 'imp'}">${f.kind}</span> <span class="badge">${f.flag}</span>`;
+  $('td').innerHTML = `Robot <b>${esc(f.member)}</b> · ${esc(f.detail)} · found once drop <b>${esc(f.found_drop)}</b> had both records · status <b>${esc(f.status)}</b>`;
+  $('why').textContent = r.why_not_etl; $('credit').textContent = r.credit ? 'Found by ' + r.credit : ''; $('plain').textContent = r.plain; $('sql').textContent = r.sql;
+  const pc = D.planted.filter(c => (c.flags || []).includes(id));
+  $('planted').innerHTML = pc.length ? pc.map(c => `Yes: scenario <b>${c.scenario}</b> (${c.buster}), ${esc(c.label)}. The answer key lists its claims ${esc(c.claims)}.`).join('<br>') : 'No: this one was already in the data. The checks found it without being told where to look.';
+  $('fixes').innerHTML = t.fixes.map(x => `<div class="fix"><h4>${esc(x.label)} <span class="badge">${x.scope === 'all' ? 'every flag like it' : 'this flag'}</span></h4><div class="note">${esc(x.what_changes)}</div>${x.rows.map(rw => `<div class="m"><span>${esc(rw[0])}</span><b>${esc(typeof rw[1] === 'number' ? rw[1].toLocaleString() : rw[1])}</b></div>`).join('')}</div>`).join('') || '<p class="note">No fix rows for this check yet.</p>';
+  drawBody(t); drawTimeline(t); drawFlow(t);
+  pick(t.steps.findIndex(s => s.side === 'flag'));
+  drawList(); scrollTo({top:0, behavior:document.body.classList.contains('still') ? 'auto' : 'smooth'});
+  history.replaceState(null, '', '#' + id);
+}
+function back() { cur = null; sfx.back(); $('overview').classList.remove('hidden'); $('trace').classList.add('hidden'); $('sideov').classList.remove('hidden'); $('sidetr').classList.add('hidden'); history.replaceState(null, '', '#'); drawMap(); drawList() }
+$('back').onclick = back;
+
+const PARTS = {
+  body:'<rect class="part" id="p-body" x="62" y="70" width="76" height="96" rx="10"/><rect class="part" id="p-head" x="72" y="22" width="56" height="42" rx="8"/><circle cx="88" cy="42" r="5" fill="var(--accent)"/><circle cx="112" cy="42" r="5" fill="var(--accent)"/><line x1="100" y1="10" x2="100" y2="22" stroke="var(--ink)"/><circle cx="100" cy="9" r="3" fill="var(--b)"/>',
+  r_arm:'<rect class="part" id="p-r_arm" x="38" y="74" width="20" height="44" rx="6"/>', r_forearm:'<rect class="part" id="p-r_forearm" x="34" y="120" width="20" height="40" rx="6"/>', r_hand:'<rect class="part" id="p-r_hand" x="30" y="162" width="24" height="18" rx="7"/>',
+  l_arm:'<rect class="part" id="p-l_arm" x="142" y="74" width="20" height="44" rx="6"/>', l_forearm:'<rect class="part" id="p-l_forearm" x="146" y="120" width="20" height="40" rx="6"/>', l_hand:'<rect class="part" id="p-l_hand" x="146" y="162" width="24" height="18" rx="7"/>',
+  r_leg:'<rect class="part" id="p-r_leg" x="68" y="170" width="24" height="50" rx="6"/>', r_lowerleg:'<rect class="part" id="p-r_lowerleg" x="68" y="222" width="24" height="46" rx="6"/>', r_foot:'<rect class="part" id="p-r_foot" x="58" y="270" width="34" height="14" rx="6"/>',
+  l_leg:'<rect class="part" id="p-l_leg" x="108" y="170" width="24" height="50" rx="6"/>', l_lowerleg:'<rect class="part" id="p-l_lowerleg" x="108" y="222" width="24" height="46" rx="6"/>', l_foot:'<rect class="part" id="p-l_foot" x="108" y="270" width="34" height="14" rx="6"/>',
+  appendix:'<circle class="part" id="p-appendix" cx="84" cy="150" r="6"/>', gallbladder:'<circle class="part" id="p-gallbladder" cx="84" cy="112" r="6"/>',
+  uterus:'<path class="part" id="p-uterus" d="M104 140 q12 -10 24 0 l-6 16 h-12z"/>', prostate:'<circle class="part" id="p-prostate" cx="116" cy="156" r="6"/>'};
+function kids(p) { const out = [p]; D.parts.filter(x => x.parent === p).forEach(x => out.push(...kids(x.part))); return out }
+function drawBody(t) {
+  const f = t.flag, svg = $('body');
+  svg.innerHTML = `<g fill="var(--chip)" stroke="var(--ink)" stroke-width="1.2">${Object.values(PARTS).join('')}</g><text x="10" y="296">robot's right</text><text x="190" y="296" text-anchor="end">robot's left</text>`;
+  const rows = s => (t.steps.find(z => z.side === s && z.stage === 'reality' && z.caption.startsWith('The codes')) || {rows:[], columns:[]});
+  const ra = rows('a'), rb = rows('b'), gone = new Set(), need = new Set();
+  const ci = (x, n) => x.columns.indexOf(n);
+  ra.rows.forEach(r => { if (r[ci(ra, 'effect')] === 'removes') kids(r[ci(ra, 'part')]).forEach(p => gone.add(p)) });
+  rb.rows.forEach(r => { if (r[ci(rb, 'effect')] === 'needs') need.add(r[ci(rb, 'part')]) });
+  gone.forEach(p => { const el = svg.querySelector('#p-' + p); if (el) el.classList.add('gone') });
+  need.forEach(p => { const el = svg.querySelector('#p-' + p); if (el) el.classList.add(f.kind === 'question' ? 'ask' : 'need') });
+  const lbl = p => (D.parts.find(x => x.part === p) || {label:p}).label;
+  $('bodycard').classList.toggle('hidden', !gone.size && !need.size);
+  $('bodynote').innerHTML = (gone.size ? `Dashed: taken away by record A (${[...gone].map(lbl).join(', ')}). ` : '') + (need.size ? `Pulsing: what record B needs (${[...need].map(lbl).join(', ')}).` : '') + (f.kind === 'question' ? ' A question: the answer may be that both are true.' : '');
+}
+function drawTimeline(t) {
+  const svg = $('tl'), W = svg.clientWidth || 600, f = t.flag;
+  const s10 = t.steps.find(s => s.side === 'member' && s.caption.startsWith("The robot's timeline")), s9 = t.steps.find(s => s.side === 'member' && s.caption.startsWith("The robot's stays")), s7 = t.steps.find(s => s.side === 'member' && s.caption.startsWith('Who'));
+  const day = new Date(f.day), ad = f.a_day ? new Date(f.a_day) : day, a = new Date(Math.min(+day - 95 * 864e5, +ad - 15 * 864e5)), b = new Date(Math.max(+day + 95 * 864e5, +ad + 15 * 864e5)), L = 40, R = W - 10;
+  const sx = d => L + Math.max(0, Math.min(1, (new Date(d) - a) / (b - a))) * (R - L);
+  let s = `<line x1="${L}" x2="${R}" y1="150" y2="150" stroke="var(--line)"/>`;
+  const every = (R - L) / 6 >= 78 ? 1 : (R - L) / 3 >= 78 ? 2 : 3;
+  for (let k = 0; k <= 6; k++) { const d = new Date(+a + (b - a) * (k + .5) / 7), x = sx(d); s += `<line x1="${x}" x2="${x}" y1="146" y2="154" stroke="var(--line)"/>` + (k % every ? '' : `<text x="${x}" y="168" text-anchor="middle">${d.toISOString().slice(0, 10)}</text>`) }
+  if (s9) { const c = s9.columns; s9.rows.forEach(r => { const x1 = sx(r[c.indexOf('admit')]), x2 = sx(r[c.indexOf('discharge')]); s += `<rect x="${x1}" y="20" width="${Math.max(2, x2 - x1)}" height="122" fill="var(--chip)" opacity=".8"/><text x="${x1 + 2}" y="32">${esc(r[c.indexOf('kind')])} stay</text>` }) }
+  if (s7 && s7.rows[0]) { const dd = s7.rows[0][s7.columns.indexOf('death')]; if (dd && new Date(dd) >= a && new Date(dd) <= b) { const x = sx(dd); s += `<line x1="${x}" x2="${x}" y1="14" y2="150" stroke="var(--ink)" stroke-dasharray="2 3"/><text x="${x + 3}" y="14">&#9888; death ${dd}</text>` } }
+  const x = sx(f.day); s += `<line x1="${x}" x2="${x}" y1="18" y2="150" stroke="var(--b)" stroke-width="1.5"/>`;
+  if (s10) { const c = s10.columns, rows = s10.rows; const lanes = {A:60, B:95, M:125, D:125};
+    rows.forEach((r, i) => { const ch = r[c.indexOf('chain')], src = r[c.indexOf('src')], x1 = sx(r[c.indexOf('from_dt')]), x2 = sx(r[c.indexOf('thru_dt')]);
+      const who = ch === f.a_chain ? 'var(--a)' : ch === f.b_chain ? 'var(--b)' : 'var(--mark)', y = (lanes[src] || 125) + (i % 3) * 4, big = ch === f.a_chain || ch === f.b_chain;
+      s += x2 - x1 > 3 ? `<rect x="${x1}" y="${y - 4}" width="${x2 - x1}" height="${big ? 9 : 6}" rx="3" fill="${who}" opacity="${big ? 1 : .55}"><title>${esc(r.join(' · '))}</title></rect>` : `<circle cx="${x1}" cy="${y}" r="${big ? 6 : 3.2}" fill="${who}" opacity="${big ? 1 : .55}"><title>${esc(r.join(' · '))}</title></circle>`;
+      if (big) s += `<text x="${x1}" y="${y - 9}" text-anchor="middle" style="font-weight:600">${ch === f.a_chain ? 'A' : 'B'}</text>`;
+    });
+    s += `<text x="4" y="64">hospital</text><text x="4" y="99">doctors</text><text x="4" y="129">Medicaid</text>`;
+  }
+  svg.innerHTML = s;
+}
+function drawFlow(t) {
+  const fl = $('flow'), st = t.steps;
+  const node = (s, i, cls) => `<button class="node ${cls || ''} ${s.rows.length ? '' : 'empty'}" data-i="${i}" title="${esc(s.caption)}"><span class="cnt">${s.rows.length ? s.rows.length + (s.rows.length === 60 ? '+' : '') + ' row' + (s.rows.length === 1 ? '' : 's') : 'nothing'}</span><div class="st">${esc(stepTitle(s))}</div>${esc(s.caption)}</button>`;
+  const A = st.map((s, i) => [s, i]).filter(([s]) => s.side === 'a'), B = st.map((s, i) => [s, i]).filter(([s]) => s.side === 'b'), rest = st.map((s, i) => [s, i]).filter(([s]) => !['a', 'b'].includes(s.side));
+  let h = `<div class="lanehead">Record A: ${esc(t.flag.a_what || '(none)')}${t.flag.a_day ? ' · ' + esc(t.flag.a_day) : ''}</div><div class="lanehead">Record B: ${esc(t.flag.b_what)} · ${esc(t.flag.day)}</div>`;
+  const n = Math.max(A.length, B.length);
+  for (let k = 0; k < n; k++) { h += A[k] ? node(A[k][0], A[k][1], 'a') : (k === 0 ? `<div class="node empty a"><div class="st">no record</div>${esc(t.flag.a_what || 'this check compares one record with the robot itself')}</div>` : '<div></div>'); h += B[k] ? node(B[k][0], B[k][1], 'b') : '<div></div>' }
+  rest.forEach(([s, i]) => { h += `<div class="merge">${node(s, i)}</div>` });
+  fl.innerHTML = h + '<svg class="flowsvg" id="fsvg"></svg>';
+  fl.querySelectorAll('button.node').forEach(b => { b.onclick = () => { pick(+b.dataset.i); sfx.step(); $('stepcard').scrollIntoView({block:'nearest', behavior:document.body.classList.contains('still') ? 'auto' : 'smooth'}) }; b.onmouseenter = sfx.hover });
+  requestAnimationFrame(() => { // flow lines: each lane down, then both into the merged steps
+    const box = fl.getBoundingClientRect(), nodes = [...fl.querySelectorAll('.node')]; let p = '';
+    const c = el => { const r = el.getBoundingClientRect(); return {x:r.left - box.left + r.width / 2, t:r.top - box.top, b:r.bottom - box.top} };
+    const an = nodes.filter(e => e.classList.contains('a')), bn = nodes.filter(e => e.classList.contains('b')), mn = nodes.filter(e => e.parentElement.classList.contains('merge'));
+    [an, bn].forEach(ln => { for (let k = 1; k < ln.length; k++) { const u = c(ln[k - 1]), v = c(ln[k]); p += `M${u.x},${u.b} L${v.x},${v.t} ` } });
+    if (mn.length) { const m = c(mn[0]); [an[an.length - 1], bn[bn.length - 1]].filter(Boolean).forEach(e => { const u = c(e); p += `M${u.x},${u.b} C${u.x},${(u.b + m.t) / 2} ${m.x},${(u.b + m.t) / 2} ${m.x},${m.t} ` });
+      for (let k = 1; k < mn.length; k++) { const u = c(mn[k - 1]), v = c(mn[k]); p += `M${u.x},${u.b} L${v.x},${v.t} ` } }
+    $('fsvg').innerHTML = `<path d="${p}"/>`;
+  });
+}
+function pick(i) {
+  if (i < 0 || !cur) return; stepOn = i; const s = D.traces[cur].steps[i], f = D.traces[cur].flag;
+  document.querySelectorAll('.node').forEach(n => n.classList.toggle('on', +n.dataset.i === i));
+  $('sth').textContent = (s.side === 'a' ? 'Record A · ' : s.side === 'b' ? 'Record B · ' : '') + stepTitle(s) + ': ' + s.caption;
+  $('stn').textContent = s.rows.length ? (s.rows.length >= 60 ? 'First 60 rows. ' : '') + 'Highlighted cells are the two records and the codes the check used.' : (s.empty || 'Nothing here.');
+  const hot = new Set([f.a_chain, f.b_chain, f.b_what, (f.a_what || '').split(' ')[0]].filter(Boolean));
+  $('stt').innerHTML = s.rows.length ? `<table><thead><tr>${s.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${s.rows.map(r => `<tr>${r.map(v => `<td class="${hot.has(String(v)) ? 'hl' : ''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '';
+}
+
+// ---------- downloads (in the browser, nothing leaves the page)
+function csv(cols, rows) { const q = v => { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v }; return [cols.map(q).join(',')].concat(rows.map(r => r.map(q).join(','))).join('\n') + '\n' }
+let host = null; try { window.claude?.use?.('downloads').then(d => { host = d }, () => {}) } catch (e) {}   // inside a hosted viewer, saves go through its downloads capability
+function save(name, text, type) {
+  if (host) { host.save({filename: name, data: text}).catch(() => {}); return }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+}
+$('dl').onclick = () => {
+  sfx.pick();
+  if (cur) { const t = D.traces[cur]; save(cur + '-trace.json', JSON.stringify(t, null, 1), 'application/json');
+    save(cur + '-trace.csv', t.steps.map(s => '# ' + s.side + ' · ' + s.stage + ' · ' + s.caption + '\n' + csv(s.columns, s.rows)).join('\n'), 'text/csv') }
+  else { const cols = Object.keys(D.flags[0] || {}); save('reality-flags.csv', csv(cols, D.flags.map(f => cols.map(c => f[c]))), 'text/csv') }
+};
+
+// ---------- keys
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'Escape' && cur) back();
+  else if (e.key === 'l' || e.key === 'L') $('look').click();
+  else if (e.key === 's' || e.key === 'S') $('sound').click();
+  else if (e.key === '\\') $('fold').click();
+  else if (cur && (e.key === 'ArrowDown' || e.key === 'ArrowRight')) { pick(Math.min((stepOn ?? -1) + 1, D.traces[cur].steps.length - 1)); sfx.step(); e.preventDefault() }
+  else if (cur && (e.key === 'ArrowUp' || e.key === 'ArrowLeft')) { pick(Math.max((stepOn ?? 1) - 1, 0)); sfx.step(); e.preventDefault() }
+});
+addEventListener('resize', () => { cur ? openTrace(cur, true) : drawMap() });
+
+setStill(store.get('still') === '1'); setSound(soundOn && false); soundOn = store.get('sound') === '1'; if (soundOn) { $('sound').setAttribute('aria-pressed', true); $('sound').textContent = 'Sound on' }
+document.body.classList.toggle('night', store.get('look') === 'night'); $('look').textContent = 'Look: ' + (store.get('look') === 'night' ? 'Night shift' : 'Ledger');
+drawRules(); drawMap(); drawList();
+const h = location.hash.slice(1); if (h && D.traces[h]) openTrace(h, true);
+</script>
+</body>
+</html>

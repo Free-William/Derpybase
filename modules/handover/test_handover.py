@@ -3,6 +3,7 @@
 import csv
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -11,6 +12,15 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import handover as ho  # noqa: E402
+
+
+def _private_terms():
+    """Patterns from the private screen file (DERPY_PRIVATE_SCREEN, columns id,pattern,reason), if this box has one."""
+    p = os.environ.get("DERPY_PRIVATE_SCREEN", "")
+    if not p or not os.path.exists(p):
+        return []
+    with open(p, newline="", encoding="utf-8") as f:
+        return [re.compile(r["pattern"], re.I) for r in csv.DictReader(f)]
 sb = ho.sb
 
 T0 = sb.parse_time("2026-12-04T20:00:00Z")
@@ -388,8 +398,10 @@ class Kit(unittest.TestCase):
     def test_public_rows_hold_no_private_details(self):
         for name in ("playbook.csv", "agents.csv", "essentials.csv"):
             text = ho.read_bytes(os.path.join(ho.ROWS, name)).decode("utf-8")
-            for bad in ("@gmail", "learsfool", "Fable credits"):
-                self.assertNotIn(bad, text)
+            # No email addresses; terms that must never be published come from a private file on team boxes.
+            self.assertIsNone(re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", text), name)
+            for rx in _private_terms():
+                self.assertIsNone(rx.search(text), name)
 
     def test_rows_are_well_formed(self):
         for name, n in (("playbook.csv", 5), ("agents.csv", 12), ("essentials.csv", 3)):

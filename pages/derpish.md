@@ -1,6 +1,6 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Brain Carnival](mind-palace.md) | **Derpish** | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
+| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Brain Carnival](brain-carnival.md) | **Derpish** | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
@@ -41,7 +41,7 @@ Every Derpish conversation should look right spoken by tiny kaiju. A voice is ro
 The same rows that read as English also write out as Python and SQL today: 430 of 430 answers match the interpreter. Three forks take them further, each held to the interpreter's answers, and all three are merged:
 
 - [Binary](https://github.com/Free-William/Derpybase/pull/511) (merged): every word a fixed code, with a *yes* plane and a *known* plane, so a held value stays held all the way down. 60,000 of 60,000 rows agree.
-- [Today's languages and chips](https://github.com/Free-William/Derpybase/pull/514) (merged): C, Rust, WebAssembly, ARM NEON and SVE2 (Snapdragon) and DuckDB SQL, all from template rows, all agreeing row for row. Vectorised C runs about a billion rows a second on one laptop core.
+- [Today's languages and chips](https://github.com/Free-William/Derpybase/pull/514) (merged): C, Rust, WebAssembly, ARM NEON and SVE2 (the instruction sets Snapdragon uses, run under qemu; no real Snapdragon run yet) and DuckDB SQL, all from template rows, all agreeing row for row on the benchmark programs (a [24 December audit](../evidence/audits/2026-12-24-c53-metal-rungs-audit-antigravity-derpy.md) found wrong answers on 13 of the 68 shipped-pack programs that compile). Vectorised C runs about a billion rows a second on one laptop core.
 - [Built from both ends](https://github.com/Free-William/Derpybase/pull/518) (merged): a fresh agent designed the language chips-first without seeing Derpish. Comparing the two found sums that silently wrapped on every back end; the fix is rows, and "build from both ends" became a process rule.
 
 ## Where it stands
@@ -52,6 +52,6 @@ An experiment, built as a pack: nothing in the kernel changes. 241 checks pass i
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |
 |---|---|---|
-| [Derpish](../modules/derpish/README.md) | Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up | [Brain Carnival](mind-palace.md) |
-| [Pocket kin](../modules/pocket-kin/README.md) | One small model per home, sized from a web page to a box, each speaking from its own slice of Derpish and all talking with Hearth the same way | [Brain Carnival](mind-palace.md) |
+| [Derpish](../modules/derpish/README.md) | Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up | [Brain Carnival](brain-carnival.md) |
+| [Pocket kin](../modules/pocket-kin/README.md) | One small model per home, sized from a web page to a box, each speaking from its own slice of Derpish and all talking with Hearth the same way | [Brain Carnival](brain-carnival.md) |
 <!-- parts:end -->

@@ -1,12 +1,12 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Approach](approach.md) | **Core** | [Brain Carnival](mind-palace.md) | [Derpish](derpish.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
+| [Home](../README.md) | [Approach](approach.md) | **Core** | [Brain Carnival](brain-carnival.md) | [Derpish](derpish.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
 # DERPYBase Core
 
-**The whole hourglass: data and meaning come in at the top, one curated store sits at the waist, and every view anyone needs comes out at the bottom.** The spec says what a row must carry. The kernel's gate decides what gets in. Curation (a person approving, a rule clearing routine cases, a small model like the savant filling the gaps the rules leave) settles what the gate holds. The semantic layer engine plans every answer from the rows and generates the stars, wide tables, rollups and BI models people read, and the viz kit draws them. It is a [complete semantic layer](../spec/complete-layer/README.md): a star, a data mart and key-set filters answer together, with no fan or chasm traps, and the whole middle can be explored. The [Brain Carnival](mind-palace.md), [Studio](studio.md) and [Enterprise](enterprise.md) are all built on this.
+**The whole hourglass: data and meaning come in at the top, one curated store sits at the waist, and every view anyone needs comes out at the bottom.** The spec says what a row must carry. The kernel's gate decides what gets in. Curation (a person approving, a rule clearing routine cases, a small model like the savant filling the gaps the rules leave) settles what the gate holds. The semantic layer engine plans every answer from the rows and generates the stars, wide tables, rollups and BI models people read, and the viz kit draws them. It is a [complete semantic layer](../spec/complete-layer/README.md): a star, a data mart and key-set filters answer together, with no fan or chasm traps, and the whole middle can be explored. The [Brain Carnival](brain-carnival.md), [Studio](studio.md) and [Enterprise](enterprise.md) are all built on this.
 
 **Small on purpose.** Everything is a row in one tall table: each fact, definition, rule, link and decision says where it came from, when it was true, when it was learned, and who or what approved it. A gate admits a batch, holds what it can't place, or refuses it whole; nothing is edited in place, and every view is rebuilt from the rows.
 
@@ -52,13 +52,14 @@ Every part as a row, and the core and the four parts built on it (Brain Carnival
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |
 |---|---|---|
-| [The reference kernel](../kernel/README.md) | The gate and the store in about 850 lines of Python and SQLite, 188 witness checks, 66 deliberate breaks all caught |  |
+| [The reference kernel](../kernel/README.md) | The gate and the store in about 860 lines of Python and SQLite, 193 witness checks, 66 deliberate breaks all caught |  |
 | [The spec](../spec/DERPYbase-spec-draft-0.1-merge-5.md) | The whole design, draft 0.1 merge 5; Part 0.1 says which sections a goal needs |  |
 | [Semantic layer engine](../docs/12-the-semantic-layer.md) | Planner, relationships, transposing and result states: every architecture joined by keys, no cubes | [Studio](studio.md), [Enterprise](enterprise.md) |
 | [The viz kit](../semantic-layer/ux/viz/) | The default viewer's charts: every semantic-layer element is itself a viz, and Studio, Selves and team views draw with it | [Studio](studio.md) |
 | [CSV, JSON lines and SQLite loaders](../modules/data-io/io_core.py) | The standard-library loaders the core needs and nothing more |  |
 | [Row-app engine](../apps/rowapp/README.md) | One shared engine that turns a folder of CSV into a working app | [Studio](studio.md) |
 | [The semantic layer savant](../modules/savant/README.md) | A small model stored as rows that works beside the rules: it fills the gaps they leave in a warehouse's semantic layer and proposes rows for a person or a rule to approve | [Enterprise](enterprise.md) |
+| [The complete semantic layer](../spec/complete-layer/README.md) | A star, data marts and key-set filters in one layer, with no fan or chasm traps and the whole middle explorable | [Enterprise](enterprise.md) |
 <!-- parts:end -->
 
-**Try it:** `cd kernel && python3 test_derpybase_mini.py` runs 21 tests and 146 checks in about two seconds. Then the CLI quick start in [the kernel README](../kernel/README.md) shows a hold, a refusal and an approval.
+**Try it:** `cd kernel && python3 test_derpybase_mini.py` runs 25 tests and 193 checks in a few seconds. Then the CLI quick start in [the kernel README](../kernel/README.md) shows a hold, a refusal and an approval.

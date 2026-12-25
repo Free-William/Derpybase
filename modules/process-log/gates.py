@@ -42,7 +42,9 @@ import datetime as dt
 import fnmatch
 import hashlib
 import json
+import math
 import os
+import shlex
 import subprocess
 import sys
 
@@ -53,30 +55,96 @@ import process as pl  # noqa: E402
 ROWS = pl.ROWS
 REPO = pl.REPO
 RECEIPT_HEAD = ["at", "gate", "state", "situations", "item", "result", "task"]
+DEFAULT_GIT_TIMEOUT = 120.0
+BASE_REFS = ("mirror/master", "origin/master", "master", "mirror/main", "origin/main", "main")
+
+
+class GitError(RuntimeError):
+    """Raised when a required git query times out, exits nonzero, or cannot run."""
+
+    def __init__(self, args, reason):
+        self.args_cmd = list(args)
+        self.reason = reason
+        super().__init__("git %s: %s" % (" ".join(self.args_cmd), reason))
 
 
 def gate_rows():
     return pl.read_csv(os.path.join(ROWS, "gates.csv"))
 
 
-def git(*args, cwd=REPO):
+def git_timeout(override=None):
+    raw = override if override is not None else os.environ.get("DERPY_GATES_GIT_TIMEOUT", "").strip()
+    if raw == "":
+        return DEFAULT_GIT_TIMEOUT
     try:
-        r = subprocess.run(["git"] + list(args), cwd=cwd, capture_output=True, text=True, timeout=30)
-        return r.stdout if r.returncode == 0 else ""
-    except (OSError, subprocess.SubprocessError):
-        return ""
+        val = float(raw)
+    except (TypeError, ValueError):
+        raise ValueError("invalid git timeout %r: must be a positive number of seconds" % (raw,))
+    if not math.isfinite(val) or val <= 0:
+        raise ValueError("invalid git timeout %r: must be a positive number of seconds" % (raw,))
+    return val
 
 
-def changed_files(cwd=REPO):
+def _run_git(args, cwd=REPO, timeout=None, binary=False):
+    cmd = ["git"] + list(args)
+    secs = git_timeout(timeout)
+    kw = {"cwd": cwd, "capture_output": True, "timeout": secs}
+    if not binary:
+        kw.update(text=True, encoding="utf-8", errors="replace")
+    try:
+        return subprocess.run(cmd, **kw)
+    except subprocess.TimeoutExpired:
+        raise GitError(args, "timed out after %gs" % secs)
+    except (OSError, subprocess.SubprocessError) as e:
+        raise GitError(args, str(e))
+
+
+def _git_detail(r):
+    raw = r.stderr or r.stdout or ""
+    text = raw.decode("utf-8", "replace") if isinstance(raw, bytes) else raw
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    return lines[-1] if lines else ""
+
+
+def git(*args, cwd=REPO, timeout=None, binary=False):
+    r = _run_git(args, cwd=cwd, timeout=timeout, binary=binary)
+    if r.returncode != 0:
+        detail = _git_detail(r)
+        msg = "exit %d: %s" % (r.returncode, detail) if detail else "exit %d" % r.returncode
+        raise GitError(args, msg)
+    return r.stdout
+
+
+def _optional_merge_base(cwd=REPO, timeout=None):
+    for ref in BASE_REFS:
+        probe_args = ["rev-parse", "--verify", "--quiet", ref + "^{commit}"]
+        probe = _run_git(probe_args, cwd=cwd, timeout=timeout)
+        if probe.returncode == 1:
+            continue
+        if probe.returncode != 0:
+            detail = _git_detail(probe)
+            raise GitError(probe_args, "exit %d: %s" % (probe.returncode, detail) if detail else "exit %d" % probe.returncode)
+        mb_args = ["merge-base", "HEAD", ref]
+        mb = _run_git(mb_args, cwd=cwd, timeout=timeout)
+        if mb.returncode == 0 and mb.stdout.strip():
+            return mb.stdout.strip()
+        if mb.returncode == 1:
+            continue
+        detail = _git_detail(mb)
+        raise GitError(mb_args, "exit %d: %s" % (mb.returncode, detail) if detail else "exit %d" % mb.returncode)
+    return ""
+
+
+def changed_files(cwd=REPO, timeout=None):
     """Files this branch changed against master (committed, staged, unstaged or untracked)."""
-    base = ""
-    for ref in ("origin/master", "master", "origin/main", "main"):
-        base = git("merge-base", "HEAD", ref, cwd=cwd).strip()
-        if base:
-            break
-    files = set(git("diff", "--name-only", base or "HEAD", cwd=cwd).split())
-    files |= set(git("ls-files", "--others", "--exclude-standard", cwd=cwd).split())
-    return sorted(f for f in files if f)
+    base = _optional_merge_base(cwd=cwd, timeout=timeout)
+    ref = base or "HEAD"
+    work = git("-c", "core.quotePath=false", "diff", "--name-only", "-z", ref, cwd=cwd, timeout=timeout)
+    staged = git("-c", "core.quotePath=false", "diff", "--cached", "--name-only", "-z", ref, cwd=cwd, timeout=timeout)
+    other = git("-c", "core.quotePath=false", "ls-files", "--others", "--exclude-standard", "-z",
+                cwd=cwd, timeout=timeout)
+    files = {f for chunk in (work, staged, other) for f in chunk.split("\0") if f}
+    return sorted(files)
 
 
 def path_situations(files, tree):
@@ -164,20 +232,20 @@ def render(p, short_rules=False):
     return "\n".join(out).rstrip() + "\n"
 
 
-def test_commands(files):
+def test_commands(files, cwd=REPO):
     """run:tests -> the unittest files of every module or folder the change touched."""
     cmds, dirs = [], []
     for f in files:
         d = os.path.dirname(f)
         while d and d not in dirs:
-            if any(n.startswith("test_") and n.endswith(".py") for n in _ls(os.path.join(REPO, d))):
+            if any(n.startswith("test_") and n.endswith(".py") for n in _ls(os.path.join(cwd, d))):
                 dirs.append(d)
                 break
             d = os.path.dirname(d)
     for d in dirs:
-        for n in sorted(_ls(os.path.join(REPO, d))):
+        for n in sorted(_ls(os.path.join(cwd, d))):
             if n.startswith("test_") and n.endswith(".py"):
-                cmds.append("python -m unittest %s/%s" % (d, n))
+                cmds.append("python -m unittest %s" % shlex.quote("%s/%s" % (d, n)))
     return cmds
 
 
@@ -188,19 +256,20 @@ def _ls(d):
         return []
 
 
-def run_check(chk, files):
+def run_check(chk, files, cwd=REPO):
     """('ok'|'fail'|'ask', detail) for one check. ask: checks are listed for the agent, never faked."""
     if chk.startswith("ask:"):
         return "ask", chk[4:]
-    cmds = test_commands(files) if chk == "run:tests" else [chk[4:]]
+    cmds = test_commands(files, cwd=cwd) if chk == "run:tests" else [chk[4:]]
     if not cmds:
         return "ok", "no tests near the changed files"
     for cmd in cmds:
-        parts = cmd.split()
+        parts = shlex.split(cmd)
         if parts and parts[0] == "python":
             parts[0] = sys.executable
         try:
-            r = subprocess.run(parts, cwd=REPO, capture_output=True, text=True, timeout=600)
+            r = subprocess.run(parts, cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=600)
         except (OSError, subprocess.SubprocessError) as e:
             return "fail", "%s: %s" % (cmd, e)
         if r.returncode != 0:
@@ -209,23 +278,56 @@ def run_check(chk, files):
     return "ok", "; ".join(cmds)
 
 
-def state(cwd=REPO):
-    """A fingerprint of the work as it stands: HEAD plus every uncommitted change."""
+def _hash_part(h, tag, data):
+    h.update(tag)
+    h.update(b":")
+    h.update(str(len(data)).encode("ascii"))
+    h.update(b"\0")
+    h.update(data)
+    h.update(b"\0")
+
+
+def state(cwd=REPO, timeout=None):
+    """A fingerprint of the work as it stands: HEAD plus every staged, unstaged, and untracked change."""
     h = hashlib.sha256()
-    for part in (git("rev-parse", "HEAD", cwd=cwd), git("diff", "HEAD", cwd=cwd),
-                 git("ls-files", "--others", "--exclude-standard", cwd=cwd)):
-        h.update(part.encode("utf-8", "replace"))
+    head = git("rev-parse", "HEAD", cwd=cwd, timeout=timeout).strip().encode("utf-8")
+    staged = git("diff", "--cached", "--binary", "HEAD", cwd=cwd, timeout=timeout, binary=True)
+    work = git("diff", "--binary", "HEAD", cwd=cwd, timeout=timeout, binary=True)
+    other = git("-c", "core.quotePath=false", "ls-files", "--others", "--exclude-standard", "-z",
+                cwd=cwd, timeout=timeout)
+    _hash_part(h, b"HEAD", head)
+    _hash_part(h, b"STAGED", staged)
+    _hash_part(h, b"WORK", work)
+    for rel in sorted(f for f in other.split("\0") if f):
+        _hash_part(h, b"UNTRACKED_PATH", rel.encode("utf-8", "surrogateescape"))
+        full = os.path.join(cwd, *rel.split("/"))
+        try:
+            if os.path.islink(full):
+                _hash_part(h, b"UNTRACKED_LINK", os.readlink(full).encode("utf-8", "surrogateescape"))
+            elif os.path.isdir(full):
+                _hash_part(h, b"UNTRACKED_DIR", b"")
+            else:
+                with open(full, "rb") as fh:
+                    _hash_part(h, b"UNTRACKED_FILE", fh.read())
+        except OSError as e:
+            raise GitError(["untracked-read", rel], str(e))
     return h.hexdigest()[:16]
 
 
-def receipts_path(cwd=REPO):
-    gd = git("rev-parse", "--absolute-git-dir", cwd=cwd).strip()
-    return os.path.join(gd, "derpy-gates.csv") if gd else os.path.join(os.path.expanduser("~"), ".derpybase",
-                                                                         "gates.csv")
+def receipts_path(cwd=REPO, timeout=None):
+    args = ["rev-parse", "--absolute-git-dir"]
+    r = _run_git(args, cwd=cwd, timeout=timeout)
+    if r.returncode == 0 and r.stdout.strip():
+        return os.path.join(r.stdout.strip(), "derpy-gates.csv")
+    err = (r.stderr or r.stdout or "").strip()
+    if r.returncode == 128 and "not a git repository" in err.lower():
+        return os.path.join(os.path.expanduser("~"), ".derpybase", "gates.csv")
+    detail = _git_detail(r)
+    raise GitError(args, "exit %d: %s" % (r.returncode, detail) if detail else "exit %d" % r.returncode)
 
 
-def record(rows, path=None):
-    path = path or receipts_path()
+def record(rows, path=None, cwd=REPO, timeout=None):
+    path = path or receipts_path(cwd=cwd, timeout=timeout)
     new = not os.path.exists(path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "a", encoding="utf-8", newline="") as fh:
@@ -235,18 +337,23 @@ def record(rows, path=None):
         w.writerows(rows)
 
 
-def has_receipt(st, path=None):
-    path = path or receipts_path()
+def has_receipt(st, path=None, cwd=REPO, timeout=None):
+    path = path or receipts_path(cwd=cwd, timeout=timeout)
     if not os.path.exists(path):
         return False
     return any(r["gate"] == "finish" and r["state"] == st and r["item"] == "gate" and r["result"] == "pass"
                for r in pl.read_csv(path))
 
 
-def run_gate(gate, task="", for_ids=(), do_run=False, out=sys.stdout):
+def run_gate(gate, task="", for_ids=(), do_run=False, out=sys.stdout, cwd=REPO, git_timeout_s=None):
     # Nothing is touched yet at the start of a task, so a task in words decides the begin gate alone; an old
     # branch's diff would drag in situations the task doesn't have (round 3 of the A/B caught exactly that).
-    files = changed_files() if (gate == "finish" or not task.strip()) else []
+    try:
+        files = changed_files(cwd=cwd, timeout=git_timeout_s) if (gate == "finish" or not task.strip()) else []
+    except GitError as e:
+        out.write("%s gate held: git query failed (%s). Receipt withheld; fix the cause and run it again.\n"
+                  % (gate, e))
+        return 1
     live = live_situations(for_ids, task, files)
     p = plan(gate, live)
     out.write(render(p))
@@ -259,32 +366,42 @@ def run_gate(gate, task="", for_ids=(), do_run=False, out=sys.stdout):
     rows, failed = [], []
     out.write("\nRunning checks:\n")
     for rid, chk in p["checks"]:
-        res, detail = run_check(chk, files)
+        res, detail = run_check(chk, files, cwd=cwd)
         out.write("- %-4s %s %s  %s\n" % (res, rid, chk, detail))
         rows.append({"item": rid, "result": res, "detail": detail})
         if res == "fail" and (rid in blocking or rid.startswith(("U", "P"))):
             failed.append(rid)
-    st = state()
+    try:
+        st = state(cwd=cwd, timeout=git_timeout_s)
+        rpath = receipts_path(cwd=cwd, timeout=git_timeout_s)
+    except GitError as e:
+        out.write("\n%s gate held: git query failed (%s). Receipt withheld; fix the cause and run it again.\n"
+                  % (gate, e))
+        return 1
     sits = "|".join(sorted(p["situations"])) or "any"
     receipts = [{"at": now, "gate": gate, "state": st, "situations": sits, "item": r["item"], "result": r["result"],
                  "task": task[:200]} for r in rows]
     receipts.append({"at": now, "gate": gate, "state": st, "situations": sits, "item": "gate",
                      "result": "fail" if failed else "pass", "task": task[:200]})
-    record(receipts)
+    record(receipts, path=rpath)
     if failed:
         out.write("\n%s gate held: %s failed. Fix the cause and run it again.\n" % (gate, ", ".join(failed)))
         return 1
     if gate == "finish":
-        out.write("\nFinish gate passed its run checks (receipt %s). The look, tree and ask items above are yours "
-                  "to answer in your reply.\n" % st)
+        out.write("\nFinish gate passed its run checks across %d changed file(s) (receipt %s). The look, tree and "
+                  "ask items above are yours to answer in your reply.\n" % (len(files), st))
     return 0
 
 
-def hook(which, stdin_text=""):
+def hook(which, stdin_text="", cwd=REPO, git_timeout_s=None):
     if os.environ.get("DERPY_GATES", "").lower() in ("off", "0", "no"):
         return 0
     if which == "start":
-        files = changed_files()
+        try:
+            files = changed_files(cwd=cwd, timeout=git_timeout_s)
+        except GitError as e:
+            sys.stderr.write("gates start hook: git query failed (%s); showing base gate.\n" % e)
+            files = []
         live = live_situations((), "", files)
         sys.stdout.write(render(plan("begin", live), short_rules=True))
         sys.stdout.write("\n" + render(plan("carry", live), short_rules=True))
@@ -297,8 +414,15 @@ def hook(which, stdin_text=""):
         data = {}
     if data.get("stop_hook_active"):
         return 0  # we already held this stop once; never loop
-    if not changed_files() or has_receipt(state()):
-        return 0
+    try:
+        if not changed_files(cwd=cwd, timeout=git_timeout_s) or has_receipt(
+                state(cwd=cwd, timeout=git_timeout_s), cwd=cwd, timeout=git_timeout_s):
+            return 0
+    except GitError as e:
+        sys.stderr.write("Before you finish: git query failed (%s), so changed files and finish receipt could not "
+                         "be verified. Run `python modules/process-log/gates.py finish --task \"<what you did>\" "
+                         "--run` once git is healthy. (Silence with DERPY_GATES=off.)\n" % e)
+        return 2
     sys.stderr.write("Before you finish: this branch has changes with no finish-gate receipt. Run "
                      "`python modules/process-log/gates.py finish --task \"<what you did>\" --run`, fix anything it "
                      "holds, and answer its look/tree/ask items in your reply. (Silence with DERPY_GATES=off.)\n")
@@ -385,9 +509,11 @@ def main(argv=None):
         s = sub.add_parser(name)
         s.add_argument("--task", default="")
         s.add_argument("--for", dest="sits", default="")
+        s.add_argument("--git-timeout", dest="git_timeout", default=None)
         if name != "carry":
             s.add_argument("--run", action="store_true")
-    sub.add_parser("status")
+    s = sub.add_parser("status")
+    s.add_argument("--git-timeout", dest="git_timeout", default=None)
     sub.add_parser("check")
     sub.add_parser("anyone")
     s = sub.add_parser("packet")
@@ -395,17 +521,34 @@ def main(argv=None):
     s.add_argument("--team", action="store_true")
     s = sub.add_parser("hook")
     s.add_argument("which", choices=("start", "stop"))
+    s.add_argument("--git-timeout", dest="git_timeout", default=None)
     s = sub.add_parser("measure")
     s.add_argument("tasks")
     a = ap.parse_args(argv)
+    gt = getattr(a, "git_timeout", None)
+    if a.cmd in ("begin", "carry", "finish", "status", "hook"):
+        try:
+            gt = git_timeout(gt)
+        except ValueError as e:
+            sys.stderr.write("error: %s\n" % e)
+            return 1
     if a.cmd in ("begin", "finish"):
-        return run_gate(a.cmd, a.task, a.sits.split(","), a.run)
+        return run_gate(a.cmd, a.task, a.sits.split(","), a.run, git_timeout_s=gt)
     if a.cmd == "carry":
-        print(render(plan("carry", live_situations(a.sits.split(","), a.task, changed_files()))), end="")
+        try:
+            files = changed_files(timeout=gt)
+        except GitError as e:
+            sys.stderr.write("error: git query failed (%s)\n" % e)
+            return 1
+        print(render(plan("carry", live_situations(a.sits.split(","), a.task, files))), end="")
         return 0
     if a.cmd == "status":
-        files = changed_files()
-        ok = not files or has_receipt(state())
+        try:
+            files = changed_files(timeout=gt)
+            ok = not files or has_receipt(state(timeout=gt), timeout=gt)
+        except GitError as e:
+            print("error: git query failed (%s)" % e)
+            return 1
         print("clean: nothing changed" if not files else ("finish receipt found" if ok else "no finish receipt"))
         return 0 if ok else 1
     if a.cmd == "anyone":
@@ -424,7 +567,7 @@ def main(argv=None):
         print("\n".join(bad) or "ok: %d gate rows, phases placed" % len(gate_rows()))
         return 1 if bad else 0
     if a.cmd == "hook":
-        return hook(a.which, sys.stdin.read() if a.which == "stop" else "")
+        return hook(a.which, sys.stdin.read() if a.which == "stop" else "", git_timeout_s=gt)
     if a.cmd == "measure":
         with open(a.tasks, encoding="utf-8") as fh:
             tasks = [t.strip() for t in fh if t.strip() and not t.startswith("#")]

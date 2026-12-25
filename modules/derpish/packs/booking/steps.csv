@@ -66,3 +66,104 @@ common free slot,calendar/booking,4,none,is,found|0
 common free slot,calendar/booking,5,chosen,first of,ordered
 common free slot,calendar/booking,6,slot,pair slot,chosen
 common free slot,calendar/booking,7,answer,held when,"none|slot|""no shared slot long enough"""
+free start,calendar/booking,1,answer,whole number field,"span|""start"""
+free end,calendar/booking,1,answer,whole number field,"span|""end"""
+positive free span,calendar/booking,1,left,free start,span
+positive free span,calendar/booking,2,right,free end,span
+positive free span,calendar/booking,3,answer,less than,left|right
+extends left,calendar/booking,1,near,free start,span
+extends left,calendar/booking,2,far,free end,span
+extends left,calendar/booking,3,past,less than,near|point
+extends left,calendar/booking,4,touches,at least,far|point
+extends left,calendar/booking,5,answer,both,past|touches
+open left boundary,calendar/booking,1,inside,any where,diary|extends left
+open left boundary,calendar/booking,2,answer,not,inside
+extends right,calendar/booking,1,near,free end,span
+extends right,calendar/booking,2,far,free start,span
+extends right,calendar/booking,3,past,more than,near|point
+extends right,calendar/booking,4,touches,at least,point|far
+extends right,calendar/booking,5,answer,both,past|touches
+open right boundary,calendar/booking,1,inside,any where,diary|extends right
+open right boundary,calendar/booking,2,answer,not,inside
+after free start,calendar/booking,1,answer,more than,minute|begin
+maximal free span,calendar/booking,1,start,plus,begin|0
+maximal free span,calendar/booking,2,later,keep,finishes|after free start
+maximal free span,calendar/booking,3,end,smallest of,later
+merge free intervals,calendar/booking,1,valid,every where,diary|positive free span
+merge free intervals,calendar/booking,2,invalid,not,valid
+merge free intervals,calendar/booking,3,starts,each,diary|free start
+merge free intervals,calendar/booking,4,ends,each,diary|free end
+merge free intervals,calendar/booking,5,unique starts,without repeats,starts
+merge free intervals,calendar/booking,6,unique ends,without repeats,ends
+merge free intervals,calendar/booking,7,begins,keep,unique starts|open left boundary
+merge free intervals,calendar/booking,8,finishes,keep,unique ends|open right boundary
+merge free intervals,calendar/booking,9,merged,each,begins|maximal free span
+merge free intervals,calendar/booking,10,answer,held when,"invalid|merged|""need increasing whole minute bounds"""
+covers visit,calendar/booking,1,left,free start,span
+covers visit,calendar/booking,2,right,free end,span
+covers visit,calendar/booking,3,early,at least,trial|left
+covers visit,calendar/booking,4,until,plus,trial|duration
+covers visit,calendar/booking,5,late,at least,right|until
+covers visit,calendar/booking,6,answer,both,early|late
+visitor,calendar/booking,1,answer,any where,person spans|covers visit
+clinician,calendar/booking,1,answer,any where,other spans|covers visit
+venue,calendar/booking,1,answer,any where,room spans|covers visit
+check passed,calendar/booking,1,answer,field,"finding|""result"""
+everyone free,calendar/booking,1,checks,try each,@tests|candidate|always
+everyone free,calendar/booking,2,results,values of,checks
+everyone free,calendar/booking,3,answer,every where,results|check passed
+room name,calendar/booking,1,answer,look up,"room|""name"""
+room offer,calendar/booking,1,room diary,field,"room|""diary"""
+room offer,calendar/booking,2,room spans,merge free intervals,room diary
+room offer,calendar/booking,3,room starts,each,room spans|free start
+room offer,calendar/booking,4,three,with,"two|""room""|room starts"
+room offer,calendar/booking,5,lists,values of,three
+room offer,calendar/booking,6,candidates,put together,lists
+room offer,calendar/booking,7,chosen,first where,candidates|everyone free
+room offer,calendar/booking,8,last,plus,chosen|duration
+room offer,calendar/booking,9,label,room name,room
+room offer,calendar/booking,10,one field,new row,"""room""|label"
+room offer,calendar/booking,11,two fields,with,"one field|""start""|chosen"
+room offer,calendar/booking,12,answer,with,"two fields|""end""|last"
+has offer,calendar/booking,1,start,field,"offer|""start"""
+has offer,calendar/booking,2,answer,is whole number,start
+room name valid,calendar/booking,1,label,room name,room
+room name valid,calendar/booking,2,empty,is empty,label
+room name valid,calendar/booking,3,answer,not,empty
+room diary valid,calendar/booking,1,spans,look up,"room|""diary"""
+room diary valid,calendar/booking,2,answer,every where,spans|positive free span
+book one room,calendar/booking,1,first ok,every where,first|positive free span
+book one room,calendar/booking,2,second ok,every where,second|positive free span
+book one room,calendar/booking,3,rooms ok,every where,rooms|room diary valid
+book one room,calendar/booking,4,people ok,both,first ok|second ok
+book one room,calendar/booking,5,all ok,both,people ok|rooms ok
+book one room,calendar/booking,6,whole,is whole number,duration
+book one room,calendar/booking,7,safe,either,whole|duration|0
+book one room,calendar/booking,8,positive,more than,safe|0
+book one room,calendar/booking,9,valid,both,positive|all ok
+book one room,calendar/booking,10,invalid,not,valid
+book one room,calendar/booking,11,person spans,merge free intervals,first
+book one room,calendar/booking,12,other spans,merge free intervals,second
+book one room,calendar/booking,13,person starts,each,person spans|free start
+book one room,calendar/booking,14,other starts,each,other spans|free start
+book one room,calendar/booking,15,one,new row,"""first""|person starts"
+book one room,calendar/booking,16,two,with,"one|""second""|other starts"
+book one room,calendar/booking,17,by name,in order of,rooms|room name
+book one room,calendar/booking,18,offers,each,by name|room offer
+book one room,calendar/booking,19,possible,keep,offers|has offer
+book one room,calendar/booking,20,ordered,in order of,possible|free start
+book one room,calendar/booking,21,found,count,ordered
+book one room,calendar/booking,22,none,is,found|0
+book one room,calendar/booking,23,best,first of,ordered
+book one room,calendar/booking,24,slot,held when,"none|best|""no room free for full visit"""
+book one room,calendar/booking,25,names,each,rooms|room name
+book one room,calendar/booking,26,unique names,without repeats,names
+book one room,calendar/booking,27,room count,count,rooms
+book one room,calendar/booking,28,name count,count,unique names
+book one room,calendar/booking,29,unique,is,room count|name count
+book one room,calendar/booking,30,question,ask,"""requester""|""Which room do you mean? Please give each room a unique name."""
+book one room,calendar/booking,31,offer,either,unique|slot|question
+book one room,calendar/booking,32,checked,held when,"invalid|offer|""check duration and free intervals"""
+book one room,calendar/booking,33,names ok,every where,rooms|room name valid
+book one room,calendar/booking,34,bad name,not,names ok
+book one room,calendar/booking,35,answer,held when,"bad name|checked|""room name needs nonblank text"""

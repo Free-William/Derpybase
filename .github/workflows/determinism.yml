@@ -1,0 +1,27 @@
+# What AI work can be made deterministic (modules/determinism): checks, tests, and the ledger must match its rows.
+name: determinism
+
+on:
+  pull_request:
+    paths: ["modules/determinism/**", ".github/workflows/determinism.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/determinism/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  determinism:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests (a planted bad row for every check; the ledger is fresh)
+        run: python -m unittest modules/determinism/test_determinism.py modules/determinism/test_phrase_first.py
+      - name: DT1-DT8
+        run: python modules/determinism/determinism.py check

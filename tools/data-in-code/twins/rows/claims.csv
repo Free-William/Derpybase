@@ -1,0 +1,4 @@
+unit,symbol,whole,twin,check,covers,note
+kernel/semantic_layer.py,TRANSFORMS,no,modules/derpish/rows/programs.csv,modules/derpish/test_derpish.py::t2_calendar_matches_kernel,calendar levels (day/week/month/quarter/year),Derpish programs 'day level'..'year level' give the kernel SQL's answer on every day tested
+kernel/bi_roundtrip.py,,no,semantic-layer/rowkit/typemaps.csv,semantic-layer/rowkit/test_rowkit.py::test_kernel_maps_agree_with_the_rows,Power BI and Tableau type maps,The kernel keeps its own literals; the test fails if they drift from the rows
+kernel/derpybase_mini.py,admit,no,modules/derpish/findings/kernel/gate.csv,modules/derpish/findings/kernel/test_dkernel.py,the data gate (refuse/hold/admit per row),"Fork tongue-kernel: same store, holds and receipts on 300 messy batches; dictionary rows, engine holds and retries are not covered"

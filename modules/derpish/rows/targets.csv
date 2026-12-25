@@ -1,5 +1,5 @@
 word,lang,template,shape,note
-field,python,"({1} if isinstance({1}, Held) else {1}[{2}])",,Python: a held row passes through as the interpreter does (B35)
+field,python,"_field({1}, {2})",,Python: a held row passes through as the interpreter does (B35)
 read date,python,"read_date({1}, {2})",,
 day before,python,day_before({1}),,Python: a missing day or the first day holds
 later of,python,"___held2(max, 'later of')(None, {1}, {2})",,Python: preserve the first missing or held side
@@ -17,16 +17,16 @@ without repeats,python,held_last(list(dict.fromkeys({1}))),,Python: holds sort a
 count,python,len({1}),,
 group,python,"groups_by({1}, {2})",,
 count each,python,"{k: len(v) for k, v in {1}.items()}",,
-keys of,python,held_last({1}),,
+keys of,python,group_keys({1}),,Python: scalar group keys follow numeric-before-text order with holds last
 is one of,python,"one_of_values({1}, {2})",,Python: preserve holds and flag boolean/integer identity collisions (B35)
-is empty,python,"(not ({1} or """").strip())",,
+is empty,python,is_empty({1}),,"Python: None and whitespace-only text are empty, Held travels (matching rows/lowering.csv C53), and non-text holds consistently (B35 sparse retention)"
 is,python,"same_value({1}, {2})",,Python: preserve holds and flag boolean/integer identity collisions (B35)
 not,python,"(({1}) if isinstance(({1}), Held) else (not ({1})))",,Python: a held answer travels on as the interpreter does
 either,python,"(({1}) if isinstance(({1}), Held) else ({2}) if ({1}) else ({3}))",,Python: a held test travels on as the interpreter does
 share out,python,"share_out({1}, {2})",,
-first group,python,({held_last({1})[0]: {2}} if {1} else {}),,
-last group,python,({held_last({1})[-1]: {2}} if {1} else {}),,
-always,python,True,,
+first group,python,({group_keys({1})[0]: {2}} if {1} else {}),,"Python: scalar group keys follow numeric-before-text order with holds last"
+last group,python,({group_keys({1})[-1]: {2}} if {1} else {}),,"Python: scalar group keys follow numeric-before-text order with holds last"
+always,python,"({1}, True)[1]",,Evaluate the argument even though the result is constant.
 read cents,python,read_cents({1}),,
 is before,python,"___held2(lambda a, b: a < b, 'is before')(None, {1}, {2})",,Python: preserve the first missing or held side
 held when,python,"(({1}) if isinstance(({1}), Held) else Held({3}) if ({1}) else ({2}))",,Python: a held test travels on as the interpreter does
@@ -37,65 +37,66 @@ smaller of,python,"___held2(min, 'smaller of')(None, {1}, {2})",,Python: preserv
 at least,python,"___held2(lambda a, b: a >= b, 'at least')(None, {1}, {2})",,Python: preserve the first missing or held side
 with,python,"dict({1}, **{{2}: {3}})",,
 new row,python,{{1}: {2}},,
-ending of,python,"({1}.rsplit(""."", 1)[1].lower() if ""."" in {1} else """")",,
-total of,python,"({1} if isinstance({1}, Held) else sum({1}.values()))",,
+ending of,python,ending_of({1}),,
+total of,python,total_of({1}),,
 field,sql,@column,,SQL: a field of the row being read is its column; a field of anything else has no SQL yet
 read date,sql,"(CASE WHEN {2} = 'iso' AND TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)) BETWEEN '0001-01-01' AND '9999-12-31' AND REPLACE(DATE(TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)), '+0 days'), '0300-02-29', '0300-03-01') = TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)) THEN TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)) END)",,"SQL: trim Python whitespace and normalize with +0 days for older SQLite. Only days written iso; anything else, a day that doesn't exist (2024-02-30) or a form other than iso is NULL, which stands for held (B34 review, 2026-12-18)"
 day before,sql,"NULLIF(REPLACE(DATE({1}, '-1 day'), '0300-02-29', '0300-03-01'), '0000-12-31')",,SQL: hold underflow and correct SQLite 3.40.1 rendering March 1 of year 300 as February 29
-later of,sql,"MAX({1}, {2})",,
-earlier of,sql,"MIN({1}, {2})",,
+later of,sql,"MAX(+({1}) COLLATE BINARY, +({2}) COLLATE BINARY)",,SQL: pin BINARY so NOCASE/RTRIM columns match Python text order
+earlier of,sql,"(CASE WHEN +({1}) COLLATE BINARY <= +({2}) COLLATE BINARY THEN {1} WHEN {1} IS NOT NULL THEN {2} END)",,SQL: pin BINARY so NOCASE/RTRIM columns match Python text order
 is one of,sql,"COALESCE(+({1}) COLLATE BINARY IN {2}, 0)",,"SQL: a plain missing value is not one of them as in Python; a held input stays NULL (B34)"
-is empty,sql,"(TRIM(COALESCE({1}, ''), char(9, 10, 11, 12, 13, 28, 29, 30, 31, 32, 133, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288)) = '')",,SQL: trim every whitespace character recognized by Python str.strip (C55)
-is,sql,(+({1}) COLLATE BINARY IS +({2})),,"SQL: IS compares plain missing inputs (including computed blanks) as values; a held side stays NULL (B34)"
-not,sql,(CASE WHEN {1} THEN 0 ELSE 1 END),,"SQL: a plain missing value counts as no as in Python; a held input stays NULL (B34)"
-either,sql,(CASE WHEN {1} THEN {2} ELSE {3} END),,"SQL: a plain missing condition takes the else branch as in Python; a held condition stays NULL without forcing either branch (B34/CK1)"
+is empty,sql,"(CASE WHEN {1} IS NULL THEN 1 WHEN typeof({1}) = 'text' THEN (instr({1}, char(0)) = 0 AND TRIM({1}, char(9, 10, 11, 12, 13, 28, 29, 30, 31, 32, 133, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288)) = '') END)",,"SQL: NULL is empty, text trims every Python whitespace char while keeping NUL non-empty, and non-text/held inputs yield NULL (held)"
+is,sql,(+({1}) COLLATE BINARY IS +({2}) COLLATE BINARY),,"SQL: IS compares plain missing inputs (including computed blanks) as values with explicit BINARY collation on both sides; a held side stays NULL (B34/B35)"
+not,sql,"(CASE WHEN COALESCE((+({1})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0) THEN 0 ELSE 1 END)",,"SQL: match Python truthiness on non-empty text/blob and plain missing values; a held input stays NULL (B34/C55)"
+either,sql,"(CASE WHEN COALESCE((+({1})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0) THEN {2} ELSE {3} END)",,"SQL: match Python truthiness on non-empty text/blob and plain missing conditions; a held condition stays NULL without forcing either branch (B34/CK1/C55)"
 always,sql,1,,
-is before,sql,({1} < {2}),,
-plus,sql,(CASE WHEN typeof({1}) = 'integer' AND typeof({2}) = 'integer' AND abs(CAST({1} AS REAL) + {2}) >= 9.2e18 THEN NULL ELSE ({1} + {2}) END),,"SQL: NULL (held) when whole numbers would pass 64 bits, where SQLite turns them into inexact decimals (C55 numbers, codex/beast)"
-minus,sql,(CASE WHEN typeof({1}) = 'integer' AND typeof({2}) = 'integer' AND abs(CAST({1} AS REAL) - {2}) >= 9.2e18 THEN NULL ELSE ({1} - {2}) END),,"SQL: NULL (held) when whole numbers would pass 64 bits, where SQLite turns them into inexact decimals (C55 numbers, codex/beast)"
-times,sql,(CASE WHEN typeof({1}) = 'integer' AND typeof({2}) = 'integer' AND abs(CAST({1} AS REAL) * {2}) >= 9.2e18 THEN NULL ELSE ({1} * {2}) END),,"SQL: NULL (held) when whole numbers would pass 64 bits, where SQLite turns them into inexact decimals (C55 numbers, codex/beast)"
-smaller of,sql,"MIN({1}, {2})",,
-at least,sql,({1} >= {2}),,
-ending of,sql,"(CASE WHEN INSTR({1}, '.') = 0 THEN '' ELSE LOWER(REPLACE({1}, RTRIM({1}, REPLACE({1}, '.', '')), '')) END)",,
+is before,sql,((+({1}) COLLATE BINARY) < (+({2}) COLLATE BINARY)),,SQL: pin BINARY on both sides so NOCASE/RTRIM columns match Python order
+plus,sql,(CASE WHEN typeof({1}) = 'integer' AND typeof({2}) = 'integer' AND (typeof(({1} + {2})) <> 'integer' OR ({1} + {2}) < -9223372036854775807) THEN NULL ELSE ({1} + {2}) END),,"SQL: NULL (held) when exact whole-number result leaves symmetric 64-bit integer range -(2^63 - 1)..(2^63 - 1) where SQLite promotes to inexact real (C55 numbers / B35)"
+minus,sql,(CASE WHEN typeof({1}) = 'integer' AND typeof({2}) = 'integer' AND (typeof(({1} - {2})) <> 'integer' OR ({1} - {2}) < -9223372036854775807) THEN NULL ELSE ({1} - {2}) END),,"SQL: NULL (held) when exact whole-number result leaves symmetric 64-bit integer range -(2^63 - 1)..(2^63 - 1) where SQLite promotes to inexact real (C55 numbers / B35)"
+times,sql,(CASE WHEN typeof({1}) = 'integer' AND typeof({2}) = 'integer' AND (typeof(({1} * {2})) <> 'integer' OR ({1} * {2}) < -9223372036854775807) THEN NULL ELSE ({1} * {2}) END),,"SQL: NULL (held) when exact whole-number result leaves symmetric 64-bit integer range -(2^63 - 1)..(2^63 - 1) where SQLite promotes to inexact real (C55 numbers / B35)"
+smaller of,sql,"(CASE WHEN +({1}) COLLATE BINARY <= +({2}) COLLATE BINARY THEN {1} WHEN {1} IS NOT NULL THEN {2} END)",,SQL: pin BINARY on both sides so NOCASE/RTRIM columns match Python order
+at least,sql,((+({1}) COLLATE BINARY) >= (+({2}) COLLATE BINARY)),,SQL: pin BINARY on both sides so NOCASE/RTRIM columns match Python order
+ending of,sql,"(CASE WHEN {1} IS NULL THEN NULL WHEN instr({1},char(0)) OR {1} GLOB ('*[' || char(1) || '-' || char(31) || char(127) || ']*') THEN NULL WHEN INSTR({1}, '.') = 0 THEN '' ELSE LOWER(REPLACE({1}, RTRIM({1}, REPLACE({1}, '.', '')), '')) END)",,
+ending of,sql reason,"(CASE WHEN {1} IS NULL THEN NULL WHEN {2} IS NULL THEN 'control character in file name' WHEN {2} GLOB ('*[^' || char(1) || '-' || char(127) || ']*') THEN 'needs Unicode case folding' END)",,SQLite lower only handles ASCII. Check the ending alone.
 month of,sql,"SUBSTR({1}, 1, 7)",,
 year of,sql,"SUBSTR({1}, 1, 4)",,
 rows of file,python,"list(csv.DictReader(open(os.path.join({1}, {2}), newline="""", encoding=""utf-8"")))",py-367fa9b38584,code-as-layer P002 (PR 408): the same read; its encoding and newline are slots there
 divided by,python,"divided_by({1}, {2})",,
 divided by,sql,(CASE WHEN {2} = 0 THEN NULL WHEN (typeof({1}) = 'integer' AND ({1} > 9007199254740992 OR {1} < -9007199254740992)) OR (typeof({2}) = 'integer' AND ({2} > 9007199254740992 OR {2} < -9007199254740992)) THEN NULL ELSE CAST({1} AS REAL) / {2} END),,"SQL: NULL stands for held (divided by zero, or a whole number past 2^53 that SQLite would round before dividing; C55 numbers)"
-add up each,python,"{k: sum({2}(x) for x in v) for k, v in {1}.items()}",,
-divide each,python,"{___key: (divided_by(___amount, {2}[___key]) if ___key in {2} else Held('no %s to divide by' % ___key)) for ___key, ___amount in {1}.items()}",,
+add up each,python,"add_up_each({1}, {2})",,
+divide each,python,"divide_each({1}, {2})",,
 each pile,python,"{k: {2}(v) for k, v in {1}.items()}",,
-values of,python,[{1}[___key] for ___key in held_last({1})],,
-add up,python,sum({1}),,
+values of,python,[{1}[___key] for ___key in group_keys({1})],,"Python: scalar group keys follow numeric-before-text order with holds last"
+add up,python,add_up({1}),,
 try each,python,"{___option: (lambda ___result: {'result': ___result, 'how it went': ___result if isinstance(___result, Held) else {3}(___result)})((___apply(___option, {2}) if isinstance(___option, str) else ___option({2}))) for ___option in {1}}",,"Python: runs each way and judges it, as the interpreter does (B34 review)"
-unsure as,python,"Held({2}, {1})",,
+unsure as,python,"unsure_as({1}, {2})",,
 your way,python,"(lambda intent, item: Held('your way: %s' % intent, 'cannot judge'))({1}, {2})",,"Python: the thing handed over is worked out too, as the interpreter does (C55 eager is)"
 in order of,python,"held_last({1}, {2})",,Python: held keys sort after every value in input order
 first of,python,(({1})[0] if ({1}) else Held('nothing to take the first of')),,Python: an empty list holds as the interpreter does (B35 diaries)
 last of,python,(({1})[-1] if ({1}) else Held('nothing to take the last of')),,Python: an empty list holds as the interpreter does
 newest of,python,"(held_last({1}, {2})[-1] if ({1}) else Held('nothing to take the newest of'))",,
 larger of,python,"___held2(max, 'larger of')(None, {1}, {2})",,Python: preserve the first missing or held side
-larger of,sql,"MAX({1}, {2})",,
-both,python,"__both({1}, {2})",,Python: a known no decides it otherwise keep the first hold
-both,sql,({1} AND {2}),,"SQL: plain missing counts as no; a known no decides over a held side while eager parse errors stay held (B34)"
+larger of,sql,"MAX(+({1}) COLLATE BINARY, +({2}) COLLATE BINARY)",,SQL: pin BINARY on both sides so NOCASE/RTRIM columns match Python order
+both,python,"__both({1}, {2})",,Python: a known no decides it otherwise join holds
+both,sql,"(COALESCE((+({1})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0) AND COALESCE((+({2})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0))",,"SQL: match Python truthiness on non-empty text/blob and plain missing; a known no decides over a held side while eager parse errors stay held (B34/C55)"
 any of,python,"__any_of({1}, {2})",,Python: a known yes decides it otherwise keep the first hold
-any of,sql,({1} OR {2}),,"SQL: plain missing counts as no; a known yes decides over a held side while eager parse errors stay held (B34)"
-out of,python,"(({1}) if isinstance(({1}), Held) else Held('nothing on one side of out of', 'missing') if ({1}) is None else ({2}) if isinstance(({2}), Held) else Held('nothing on one side of out of', 'missing') if ({2}) is None else Held('out of nothing', 'cannot judge') if ({2}) == 0 else __import__('fractions').Fraction({1}) / __import__('fractions').Fraction({2}))",,Python: keep the first hold or missing side before checking for zero
-look up,python,"({1}[{2}] if {2} in {1} else Held('nothing kept under %r' % ({2},), 'missing'))",,Python: an absent key holds without creating a pile
+any of,sql,"(COALESCE((+({1})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0) OR COALESCE((+({2})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0))",,"SQL: match Python truthiness on non-empty text/blob and plain missing; a known yes decides over a held side while eager parse errors stay held (B34/C55)"
+out of,python,"___held2(lambda a, b: Held('out of nothing', 'cannot judge') if b == 0 else fractions.Fraction(a) / fractions.Fraction(b), 'out of')(None, {1}, {2})",,Python: bind both operands before testing for missing values so literal denominators work
+look up,python,"({1}[{2}] if isinstance({1}, dict) and {2} in {1} else Held('nothing kept under %r' % ({2},), 'missing'))",,Python: an absent key holds without creating a pile
 oldest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the oldest of'))",,
 count where,python,len([x for x in {1} if {2}(x)]),,
 any where,python,(len([x for x in {1} if {2}(x)]) >= 1),,"Python: held answers count as no, as keep does"
-every where,python,(len([x for x in {1} if {2}(x)]) == len({1})),,"Python: held answers count as no, as keep does"
+every where,python,"(isinstance({1}, list) and len([x for x in {1} if {2}(x)]) == len({1}))",,"Python: held answers count as no, as keep does"
 share where,python,"(Held('out of nothing', 'cannot judge') if not {1} else __import__('fractions').Fraction(len([x for x in {1} if {2}(x)]), len({1})))",,
-average of,python,"divided_by(sum({1}), len({1}))",,
+average of,python,"counted_total({1}, average=True)",,
 count by,python,"{k: len(v) for k, v in groups_by({1}, {2}).items()}",,
 read date,sql reason,(CASE WHEN {2} <> 'iso' THEN 'SQL cannot read date form ' || {2} WHEN {3} IS NULL THEN (CASE WHEN {1} IS NULL THEN 'None' ELSE quote({1}) END) || ' is not a day written ' || {2} END),,Use the untrimmed input and distinguish unsupported forms from invalid days.
 day before,sql reason,(CASE WHEN {1} IS NULL THEN 'no day to take the day before of' WHEN {2} IS NULL THEN 'no day before the first day' END),,An earlier parse failure takes precedence over a missing day.
 count different,python,len(set({1})),,
 more than,python,"___held2(lambda a, b: a > b, 'more than')(None, {1}, {2})",,Python: preserve the first missing or held side
-more than,sql,({1} > {2}),,
+more than,sql,((+({1}) COLLATE BINARY) > (+({2}) COLLATE BINARY)),,SQL: pin BINARY on both sides so NOCASE/RTRIM columns match Python order
 less than,python,"___held2(lambda a, b: a < b, 'less than')(None, {1}, {2})",,Python: preserve the first missing or held side
-less than,sql,({1} < {2}),,
+less than,sql,((+({1}) COLLATE BINARY) < (+({2}) COLLATE BINARY)),,SQL: pin BINARY on both sides so NOCASE/RTRIM columns match Python order
 days between,python,"___held2(lambda a, b: (b - a).days, 'days between')(None, {1}, {2})",,
 days between,sql,CAST(julianday({2}) - julianday({1}) AS INTEGER),,
 days after,python,"___held2(days_after, 'days after')(None, {1}, {2})",,
@@ -144,6 +145,7 @@ rounded to nearest,python,"___held2(lambda x, n: multiple(x, n, 'nearest'), 'rou
 local time,python,"local_time({1}, {2}, {3}, {4})",,
 every day at,python,"every_day_at({1}, {2}, {3}, {4})",,
 day each month,python,"day_each_month({1}, {2}, {3})",,
+is whole number,sql,(typeof({1}) = 'integer'),,SQLite tests the stored type of a value.
 is whole number,python,(type({1}) is int),,
 allowed only for,python,"dict({1}, only={2})",,
 is allowed,python,"is_allowed({1}, {2})",,
@@ -163,3 +165,5 @@ is between,python,"___held3(lambda x, lo, hi: lo <= x <= hi, 'is between')({1}, 
 distance between,python,"___held2(lambda a, b: abs(a - b), 'distance between')(None, {1}, {2})",,
 whole number field,python,"whole_field({1}, {2})",,
 whole number field,sql,@whole column,,"SQL: only stored integers strictly between -2^63 and 2^63 pass; rejected text containing NUL is shown in hex (keep typed inputs in an untyped or STRICT ANY table: INTEGER affinity turns '01' into 1)"
+held when,sql,"(CASE WHEN COALESCE((+({1})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0) THEN NULL ELSE {2} END)",,"SQL: lazy hold guard handled by compile.py with Python text/blob truthiness (propagates condition holds and attaches hold_reason when condition holds, C55)"
+unsure as,sql,NULL,,"SQL: explicit hold handled by compile.py (attaches note as hold_reason without leaking across untaken either branches)"

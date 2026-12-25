@@ -42,7 +42,6 @@ ENTITY_ID_MARK = "[derpybase entity_id]"
 _KEY_ORDER = re.compile(r"[1-9][0-9]*$", re.ASCII)
 # interchange types (the same names bi_roundtrip and dbconnect use) -> kernel types
 KERNEL_TYPE = type_map("interchange.to.kernel")
-CODE_MAX = 12            # a text column with at most this many distinct values (and repeats) is proposed as a code
 NOW = "2026-12-03T00:00:00Z"
 
 
@@ -151,17 +150,17 @@ def kernel_value(v, itype):
             return "true"
         if low in ("false", "f", "0", "no", "n"):
             return "false"
-    if itype in ("decimal", "double") and re.fullmatch(r"\s*-?\d+(\.\d+)?[eE][-+]?\d+\s*", s):
+    if itype in ("decimal", "double") and re.fullmatch(r"\s*-?[0-9]+(\.[0-9]+)?[eE][-+]?[0-9]+\s*", s):
         return format(decimal.Decimal(s.strip()), "f")
-    if itype == "date" and re.fullmatch(r"\d{4}-\d{2}-\d{2}[T ].*", s):
+    if itype == "date" and re.fullmatch(r"\d{4}-\d{2}-\d{2}[T ].*", s, re.ASCII):
         return s[:10]
     return s
 
 
-_INT = re.compile(r"-?\d+$")
-_DEC = re.compile(r"-?\d+\.\d+$")
-_DATE = re.compile(r"\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
-_TS = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$")
+_INT = re.compile(r"-?\d+$", re.ASCII)
+_DEC = re.compile(r"-?\d+\.\d+$", re.ASCII)
+_DATE = re.compile(r"\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$", re.ASCII)
+_TS = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$", re.ASCII)
 _ASCII_TS = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?(Z|[+-][0-9]{2}:?[0-9]{2})?$", re.ASCII)
 _FRAC_OR_EXP = re.compile(r"-?[0-9]+(?:\.[0-9]+(?:[eE][+-]?[0-9]+)?|[eE][+-]?[0-9]+)$", re.ASCII)
 INT64_MIN = -(1 << 63)
@@ -293,7 +292,7 @@ def infer_type(values):
     if all(_INT.match(v) and not (len(v) > 1 and v.lstrip("-").startswith("0")) for v in vals):
         if all(_fits_int64_str(v) for v in vals):
             return "int64"
-    if all(_INT.match(v) or _DEC.match(v) for v in vals) and not any(len(v) > 1 and v.startswith("0") and v[1] != "." for v in vals):
+    if all(_INT.match(v) or _DEC.match(v) for v in vals) and not any(re.match(r"-?0\d", v, re.ASCII) for v in vals):
         return "decimal"
     if all(_DATE.match(v) for v in vals):
         return "date"
@@ -438,6 +437,9 @@ def check_mapping_row(r):
         elif req_eid != "yes":
             bad.append("requires_entity_id %r must be 'yes' or blank" % req_eid)
     if r["role"] == "value":
+        if r["type"] == "code" and r["status"] == "approved":
+            if any(not v or v != v.strip() for v in (r.get("allowed") or "").split("|")):
+                bad.append("code list requires explicit nonempty codes without surrounding whitespace")
         if r["type"] not in k.TYPES:
             bad.append("type %r is not a kernel type %s" % (r["type"], k.TYPES))
         if not r["attr"]:

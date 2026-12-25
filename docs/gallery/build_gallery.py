@@ -358,8 +358,8 @@ def check_front_fits(rows):
     return [f'the README grid would be {h} px tall, over half a screen ({HALF_SCREEN_PX} px): mark fewer rows best'] if h > HALF_SCREEN_PX else []
 
 
-def check_no_stills(readme_text, keep=('derpy-tiger.png', 'always-has-been-meme.png', 'i-know-kung-fu.gif')):
-    """Every image on the front page moves, except the memes."""
+def check_no_stills(readme_text, keep=('derpy-tiger.png',)):
+    """Every image on the front page moves, except the Derpy Tiger header."""
     out = []
     for src in re.findall(r'!\[[^\]]*\]\(([^)\s]+)\)|<img[^>]*\ssrc="([^"]+)"', readme_text):
         src = src[0] or src[1]

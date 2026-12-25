@@ -315,7 +315,7 @@ def test_cases():
 
     db = new_db()
     _, evm = score(db)
-    check('F9b_e13_zero_row_year_collapse', '4', str(evm['E13']))
+    check('F9b_e13_zero_row_year_collapse', '0', str(evm['E13']))   # E13 counts only years whose chart sample arrived (PR 1131); a year with no sample is not short
     db.close()
 
     db = new_db()

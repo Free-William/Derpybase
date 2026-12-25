@@ -17,3 +17,4 @@ flu_clinic_share,0.16,"share of members with no billed October or November flu s
 flu_registry_copy,0.55,"share of billed flu shots that the registry also reports (duplicates of claims, B47)"
 depscr_chart_only,0.5,"share of unbilled depression screenings at a wellness visit that are still written in the chart (found only by chart review, B48)"
 chart_sample,411,"members sampled per measure-year for chart review, plus a 5 percent oversample for replacements (B49)"
+visits_not_during_stays,OFFICE HOMEV NFVISIT TELE TELE2 AWV DEPSCR FLU PT,"services a member can only get outside the hospital: none is dated strictly inside an inpatient, rehab or long-term acute stay (the admit and discharge days themselves are allowed)"

@@ -85,6 +85,10 @@ class Language:
         self.checks = _csv("checks.csv", rows)
         self.voices = {(r["voice"], r["word"]): r for r in load("voices.csv")}
         self.skins = load("skins.csv")
+        # Most Derpish (Will, 2026-12-22): a cosmetic register over the little or the butler voice. Its swaps may use
+        # any word (charm over core words), but every line must still read back as exactly the same step rows.
+        self.most = load("most.csv")
+        self.overreg = load("overreg.csv")
 
     # ---- lookup from a scope upward
     def chain(self, scope):
@@ -222,7 +226,7 @@ def day_of_month(month, n):
 
 
 def share_out(amount, groups):
-    keys = held_last(groups)
+    keys = group_keys(groups)
     total = sum(groups[k] for k in keys)
     if not keys or total == 0:
         return {}
@@ -248,6 +252,16 @@ class Held:
 
     def __init__(self, note, kind=None):
         self.note, self.kind = note, kind   # kind: one of rows/unsure.csv (missing, cannot judge, ...) when said
+
+    @staticmethod
+    def join(errors):
+        """Join distinct diagnostics without parsing punctuation in user data."""
+        errors = list(errors)
+        by_note = {str(error.note): error for error in errors}
+        kinds = {error.kind for error in errors}
+        if len(by_note) == len(kinds) == 1:
+            return next(iter(by_note.values()))
+        return Held("; ".join(sorted(by_note)), kinds.pop() if len(kinds) == 1 else "cannot judge")
 
     def __eq__(self, other):
         return isinstance(other, Held) and other.note == self.note and other.kind == self.kind
@@ -283,11 +297,10 @@ def days_after(d, n):
 def _ends(xs, what, pick):
     if not xs:
         return Held("nothing to take the %s of" % what)
-    for x in xs:
-        if x is None:
-            return Held("a missing one, so the %s is not known" % what, "missing")
-        if isinstance(x, Held):
-            return x
+    errors = [Held("a missing one, so the %s is not known" % what, "missing")
+              if x is None else x for x in xs if x is None or isinstance(x, Held)]
+    if errors:
+        return Held.join(errors)
     return pick(xs)
 
 
@@ -709,6 +722,8 @@ def _held2(f, what):
 def _both(a, b):
     if (a is False or (not isinstance(a, Held) and not a)) or (b is False or (not isinstance(b, Held) and not b)):
         return False
+    if isinstance(a, Held) and isinstance(b, Held):
+        return Held.join([a, b])
     return a if isinstance(a, Held) else b if isinstance(b, Held) else True
 
 
@@ -719,7 +734,8 @@ def _any_of(a, b):
 
 
 def unsure_kinds():
-    return [r["kind"] for r in csv.DictReader(open(os.path.join(ROWS, "unsure.csv"), encoding="utf-8"))]
+    with open(os.path.join(ROWS, "unsure.csv"), encoding="utf-8") as source:
+        return [r["kind"] for r in csv.DictReader(source)]
 
 
 def unsure_as(kind, note):
@@ -737,10 +753,21 @@ def your_way(intent, x):
     return Held("your way: %s" % intent, "cannot judge")
 
 
+def field_spelling(names, name):
+    if name not in names and isinstance(name, str):
+        for actual in names:
+            if isinstance(actual, str) and actual.casefold() == name.casefold():
+                return Held("field %r is spelled %r in the source" % (name, actual), "cannot judge")
+    return None
+
+
 def _field(x, name):
     if isinstance(x, Held):  # B35 parcel: a held row passes through with its own reason and kind, as other words do
         return x
     if name not in x:
+        mismatch = field_spelling(x, name)
+        if mismatch is not None:
+            return mismatch
         raise KeyError("no %r in this row" % name)
     return x[name]
 
@@ -778,6 +805,14 @@ def same_value(a, b):
     return True if problem is None else problem
 
 
+def ending_of(t):
+    if isinstance(t, Held):
+        return t
+    if any(ord(c) < 32 or ord(c) == 127 for c in t):
+        return Held("control character in file name")
+    return t.rsplit(".", 1)[1].lower() if "." in t else ""
+
+
 def one_of_values(value, choices):
     """An exact match settles membership. Otherwise retain an ambiguous match."""
     if isinstance(value, Held):
@@ -804,6 +839,10 @@ def whole_field(x, name):
     before any sum can quietly use it."""
     if isinstance(x, Held):
         return x
+    if isinstance(x, dict) and name not in x:
+        mismatch = field_spelling(x, name)
+        if mismatch is not None:
+            return mismatch
     if not isinstance(x, dict) or name not in x or x[name] is None:
         return Held("%s is blank" % name, "missing")
     v = x[name]
@@ -812,11 +851,156 @@ def whole_field(x, name):
     return v
 
 
+def is_empty(t):
+    """Whether text is blank or missing: None and whitespace-only text are empty, a Held value travels
+    (matching rows/lowering.csv C53), and non-text inputs (0, 1, yes/no, ...) hold consistently with their value
+    instead of silently dropping 0 while raising AttributeError on 1 (B35 sparse retention)."""
+    if isinstance(t, Held):
+        return t
+    if t is None:
+        return True
+    if not isinstance(t, str):
+        return Held("%r is not text" % (t,), "cannot judge")
+    return not t.strip()
+
+
+class Counted(dict):
+    """A partial result. Complete results keep their original scalar shape."""
+
+    # Preserve the two-key public result while distinguishing a real zero from
+    # the additive identity of a pile containing only missing members.
+    empty = False
+
+
+def counted_total(xs, average=False):
+    if isinstance(xs, Held):
+        return xs
+    if xs is None:
+        return Held("nothing to total", "missing")
+    present = missing = 0
+
+    def values():
+        nonlocal present, missing
+        for x in xs:
+            if isinstance(x, Counted):
+                missing += x["held"]
+                if x.empty:
+                    continue
+                x = x["value"]
+                if isinstance(x, Held):
+                    continue
+            if isinstance(x, Held) or x is None:
+                missing += 1
+            else:
+                present += 1
+                yield x
+
+    total = sum(values())
+    value = divided_by(total, present) if average else total
+    if not missing:
+        return value
+    result = Counted(value=value, held=missing)
+    result.empty = not present
+    return result
+
+
+def total_of(groups):
+    return counted_total(groups if groups is None or isinstance(groups, Held) else groups.values())
+
+
+def add_up_each(groups, read):
+    if isinstance(groups, Held) or groups is None:
+        return counted_total(groups)
+
+    def members(rows):
+        for row in rows:
+            yield row if row is None or isinstance(row, Held) else read(row)
+
+    return {key: counted_total(rows if rows is None or isinstance(rows, Held) else members(rows))
+            for key, rows in groups.items()}
+
+
+def divide_each(totals, sizes):
+    for side in (totals, sizes):
+        if isinstance(side, Held):
+            return side
+    if totals is None or sizes is None:
+        return Held("nothing on one side of divide each", "missing")
+    # The site program validates the same sample for both sums. Count that sample once.
+    out = {}
+    for key, total in totals.items():
+        if key not in sizes:
+            out[key] = Held("no %s to divide by" % (key,))
+            continue
+        size = sizes[key]
+        if isinstance(total, Counted) or isinstance(size, Counted):
+            if not (isinstance(total, Counted) and isinstance(size, Counted) and total["held"] == size["held"]):
+                out[key] = Held("different missing counts in divide each", "cannot judge")
+            else:
+                out[key] = Counted(value=divided_by(total["value"], size["value"]), held=total["held"])
+        else:
+            out[key] = divided_by(total, size)
+    return out
+
+
+def add_up(xs):
+    """Sum numbers or report every distinct missing or held input."""
+    if isinstance(xs, Held):
+        return xs
+    if xs is None:
+        return Held("nothing to add up", "missing")
+    total = 0
+    errors = []
+    for x in xs:
+        if isinstance(x, Held):
+            errors.append(x)
+        elif x is None:
+            errors.append(Held("a missing value in add up", "missing"))
+        elif not errors:
+            total += x
+    return Held.join(errors) if errors else total
+
+
 def _groups(xs, key):
     out = {}
     for x in xs:
         out.setdefault(key(x), []).append(x)
-    return {k: out[k] for k in held_last(out)}
+    return {k: out[k] for k in group_keys(out)}
+
+
+def group_keys(xs):
+    """Order group keys with SQLite's scalar class order (None, numbers, text, bytes), then dates/datetimes/tuples,
+    preserving original keys and keeping held keys last in first-seen input order (B35)."""
+    def rank(k):
+        if k is None:
+            return (0,)
+        if isinstance(k, (int, float)):
+            if isinstance(k, float) and k != k:
+                return (1, 1, 0)
+            return (1, 0, k)
+        if isinstance(k, str):
+            return (2, k)
+        if isinstance(k, (bytes, bytearray)):
+            return (3, bytes(k))
+        if isinstance(k, dt.datetime):
+            aware = 0 if (k.tzinfo is None or k.tzinfo.utcoffset(k) is None) else 1
+            return (5, aware, k)
+        if isinstance(k, dt.date):
+            return (4, k)
+        if isinstance(k, tuple):
+            return (6, tuple(rank(e) for e in k))
+        if isinstance(k, Held):
+            return (9,)
+        dec = __import__("decimal").Decimal
+        if isinstance(k, dec):
+            return (1, 1, 0) if k.is_nan() else (1, 0, k)
+        frac = __import__("fractions").Fraction
+        if isinstance(k, frac):
+            return (1, 0, k)
+        return (7, type(k).__qualname__, k)
+    items = list(xs)
+    return (sorted([k for k in items if not isinstance(k, Held)], key=rank)
+            + [k for k in items if isinstance(k, Held)])
 
 
 def held_last(xs, key=None):
@@ -862,11 +1046,11 @@ OPS = {
     "count": lambda r, xs: len(xs),
     "group": lambda r, xs, p: _groups(xs, lambda x: r.one(p, x)),
     "count_each": lambda r, g: {k: len(v) for k, v in g.items()},
-    "keys_of": lambda r, g: held_last(g),
+    "keys_of": lambda r, g: group_keys(g),
     # core building blocks (Will, 2026-12-17: core is feature complete; High only makes it shorter)
     "each_pile": lambda r, g, p: {k: r.one(p, v) for k, v in g.items()},
-    "values_of": lambda r, g: [g[k] for k in held_last(g)],
-    "add_up": lambda r, xs: sum(xs),
+    "values_of": lambda r, g: [g[k] for k in group_keys(g)],
+    "add_up": lambda r, xs: add_up(xs),
     "in_order_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x)),
     "first_of": lambda r, xs: xs[0] if xs else Held("nothing to take the first of"),
     "last_of": lambda r, xs: xs[-1] if xs else Held("nothing to take the last of"),
@@ -875,9 +1059,9 @@ OPS = {
     "oldest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[0] if xs else Held("nothing to take the oldest of"),
     "count_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]),
     "any_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]) >= 1,
-    "every_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]) == len(xs),
+    "every_where": lambda r, xs, p: isinstance(xs, list) and len([x for x in xs if r.one(p, x)]) == len(xs),
     "share_where": lambda r, xs, p: Held("out of nothing", "cannot judge") if not xs else fractions.Fraction(len([x for x in xs if r.one(p, x)]), len(xs)),
-    "average_of": lambda r, xs: divided_by(sum(xs), len(xs)),
+    "average_of": lambda r, xs: counted_total(xs, average=True),
     "count_different": lambda r, xs: len(set(xs)),
     # Gap speedrun core words (PR 613, 2026-12-19)
     "more_than": _held2(lambda a, b: a > b, "more than"),
@@ -951,7 +1135,7 @@ OPS = {
     "unsure_as": lambda r, kind, note: unsure_as(kind, note),
     "your_way": lambda r, intent, x: your_way(intent, x),
     "is_one_of": lambda r, x, xs: one_of_values(x, xs),
-    "is_empty": lambda r, t: not (t or "").strip(),
+    "is_empty": lambda r, t: is_empty(t),
     "is_same": lambda r, a, b: same_value(a, b),
     "not_": lambda r, a: a if isinstance(a, Held) else not a,   # a held answer travels; plain missing still counts as no
     "always": lambda r, x: True,
@@ -963,21 +1147,20 @@ OPS = {
     "both": lambda r, a, b: _both(a, b),
     "any_of": lambda r, a, b: _any_of(a, b),
     "out_of": _held2(lambda a, b: Held("out of nothing", "cannot judge") if b == 0 else fractions.Fraction(a) / fractions.Fraction(b), "out of"),
-    "look_up": lambda r, g, k: g[k] if k in g else Held("nothing kept under %r" % (k,), "missing"),
+    "look_up": lambda r, g, k: g[k] if isinstance(g, dict) and k in g else Held("nothing kept under %r" % (k,), "missing"),
     "at_least": _held2(lambda a, b: a >= b, "at least"),
     "with_": lambda r, x, k, v: dict(x, **{k: v}),
     "new_row": lambda r, k, v: {k: v},
-    "total_of": lambda r, g: g if isinstance(g, Held) else sum(g.values()),
+    "total_of": lambda r, g: total_of(g),
     "divided_by": lambda r, a, b: divided_by(a, b),
-    "add_up_each": lambda r, g, p: {k: sum(r.one(p, x) for x in v) for k, v in g.items()},
-    "divide_each": lambda r, a, b: {k: divided_by(v, b[k]) if k in b else Held("no %s to divide by" % k)
-                                    for k, v in a.items()},
-    "ending_of": lambda r, t: t.rsplit(".", 1)[1].lower() if "." in t else "",
+    "add_up_each": lambda r, g, p: add_up_each(g, lambda x: r.one(p, x)),
+    "divide_each": lambda r, a, b: divide_each(a, b),
+    "ending_of": lambda r, t: ending_of(t),
     "rows_of_file": lambda r, d, n: list(csv.DictReader(open(os.path.join(d, n), newline="", encoding="utf-8"))),
     "is_before": _held2(lambda a, b: a < b, "is before"),
     "share_out": lambda r, a, g: share_out(a, g),
-    "first_group": lambda r, g, a: {held_last(g)[0]: a} if g else {},
-    "last_group": lambda r, g, a: {held_last(g)[-1]: a} if g else {},
+    "first_group": lambda r, g, a: {group_keys(g)[0]: a} if g else {},
+    "last_group": lambda r, g, a: {group_keys(g)[-1]: a} if g else {},
 }
 LAZY = {"either", "held_when"}   # only the branch chosen is worked out
 
@@ -1719,26 +1902,103 @@ def _swap_outside(line, a, b):
 def skin(T, name, lines):
     """A skin is a thin flavour over a voice: whole-phrase swaps and a line ending, from rows/skins.csv.
     It never touches names or quoted text, and never changes the rows; the voices check reads skinned lines back."""
-    rows = [r for r in T.skins if r["skin"] == name]
+    rows = skin_rows(T, name)
+    kid_off = any(r["from"] == "@kidwords" and r["to"] == "off" for r in rows)   # the gentle layer turns kid words off
     out = []
     for line in lines:
         for r in rows:
-            if r["from"] != "@end":
+            if r["from"].startswith("^"):          # only at the start of a line, such as a step number
+                if line.startswith(r["from"][1:]):
+                    line = r["to"] + line[len(r["from"]) - 1:]
+            elif r["from"] == "@overreg":
+                if not kid_off:
+                    line = _overreg(T, r["to"].split("|"), line)
+            elif r["from"] not in ("@end", "@kidwords"):
                 line = _swap_outside(line, r["from"], r["to"])
         end = [r["to"] for r in rows if r["from"] == "@end"]
-        out.append(line + (" " + end[0] if end else ""))
+        out.append(line + (" " + end[-1] if end else ""))
+    return out
+
+
+def _overreg(T, kinds, line, back=False):
+    """Overregularizing, from rows/overreg.csv (Will, 2026-12-22): the regular rule on an irregular word, the way a
+    child says bringed for brought. Whole words only, outside names and quoted text; a capital stays a capital."""
+    rows = [r for r in T.overreg if r["kind"] in kinds]
+    pairs = [(r["kid"], r["word"]) for r in rows] if back else [(r["word"], r["kid"]) for r in rows]
+    table = {a.lower(): b for a, b in pairs}
+    pat = re.compile(r"\b(%s)\b" % "|".join(re.escape(a) for a, _ in pairs), re.I) if pairs else None
+
+    def swap(m):
+        w, b = m.group(0), table[m.group(0).lower()]
+        return b[0].upper() + b[1:] if w[0].isupper() else b
+    parts = _PROTECT.split(line)
+    return "".join(p if i % 2 or pat is None else pat.sub(swap, p) for i, p in enumerate(parts))
+
+
+def skin_rows(T, name):
+    """A skin's rows, in order. A Most Derpish skin named <base>-<home> stacks on <base> when <base> is a skin of the
+    same voice: the base's rows come first, then the home's own few rows (Will, 2026-12-22)."""
+    all_rows = T.skins + T.most
+    own = [r for r in all_rows if r["skin"] == name]
+    base = name.rsplit("-", 1)[0]
+    if own and base != name and any(r["skin"] == base and r["voice"] == own[0]["voice"] for r in T.most):
+        return skin_rows(T, base) + own
+    return own
+
+
+def most_round_trip(T):
+    """Every program at every scope reads back through every Most Derpish skin. Kept out of T8, which runs on each
+    check: Most skins are many (every home, both families) and only cosmetic, so they are checked once, here."""
+    bad = []
+    for v in sorted({v for v, _ in T.voices}):
+        skins = sorted({r["skin"] for r in T.most if r["voice"] == v})
+        for (n, s) in T.programs:
+            for scope in [s] + [x for x in T.scopes if x.startswith(s + "/") or (s == "" and x)]:
+                if T.program(n, scope) is not T.programs[(n, s)]:
+                    continue
+                for sk in skins:
+                    bad += ["%s at %s in %s+%s: %r reads back as %r" % (n, scope, v, sk, line, got)
+                            for line, got, want in round_trip(T, n, scope, v, sk)]
+    return bad
+
+
+def most_misses(T, name, line):
+    """Words in a Most Derpish line that no row maps (Will, 2026-12-22): unskin it, and if it doesn't read back as a
+    step, return the words that neither the voice's own sentences, the skin's rows nor the lexicon know. Each one is a
+    hint of where Derpish may need to grow; log it in rows/most-misses.csv."""
+    rows = skin_rows(T, name)
+    voice = rows[0]["voice"] if rows else "little"
+    plain = unskin(T, name, [line])[0]
+    known = set(T.lexicon)
+    for (v, _), r in T.voices.items():
+        if v == voice:
+            known |= {w.lower() for w in TOKEN.findall(r["says"])}
+    for r in rows:
+        known |= {w.lower() for w in TOKEN.findall(r["from"] + " " + r["to"])}
+    text = re.sub(r'\*[^*]*\*|"[^"]*"|\[[^\]]*\]', " ", plain)
+    out = []
+    for w in TOKEN.findall(text):
+        if not (stems(w) & known) and w not in out:
+            out.append(w)
     return out
 
 
 def unskin(T, name, lines):
-    rows = [r for r in T.skins if r["skin"] == name]
+    rows = skin_rows(T, name)
+    kid_off = any(r["from"] == "@kidwords" and r["to"] == "off" for r in rows)
     out = []
     for line in lines:
         end = [r["to"] for r in rows if r["from"] == "@end"]
-        if end and line.endswith(" " + end[0]):
-            line = line[:-len(end[0]) - 1]
+        if end and line.endswith(" " + end[-1]):
+            line = line[:-len(end[-1]) - 1]
         for r in reversed(rows):
-            if r["from"] != "@end":
+            if r["from"].startswith("^"):
+                if line.startswith(r["to"]):
+                    line = r["from"][1:] + line[len(r["to"]):]
+            elif r["from"] == "@overreg":
+                if not kid_off:
+                    line = _overreg(T, r["to"].split("|"), line, back=True)
+            elif r["from"] not in ("@end", "@kidwords"):
                 line = _swap_outside(line, r["to"], r["from"])
         out.append(line)
     return out
@@ -2088,7 +2348,7 @@ def check(T):
                         pats[key] = w
                 if missing:
                     continue
-                skins = [None] + sorted({r["skin"] for r in T.skins if r["voice"] == v})
+                skins = [None] + sorted({r["skin"] for r in T.skins if r["voice"] == v})   # Most skins: most_round_trip, run once
                 for (n, s) in T.programs:
                     for scope in [s] + [x for x in T.scopes if x.startswith(s + "/") or (s == "" and x)]:
                         if T.program(n, scope) is not T.programs[(n, s)]:

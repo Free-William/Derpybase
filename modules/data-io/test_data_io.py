@@ -157,6 +157,84 @@ class Licences(unittest.TestCase):
 # ------------------------------------------------------------------------------------------------ readers
 
 class Readers(Base):
+    def test_exponent_ascii_digits_with_unicode_spacing(self):
+        for kind in ("decimal", "double"):
+            for token in (" 1e2 ", "\u00a01e2\u00a0", "\u202f1e2\u202f"):
+                self.assertEqual(ioc.kernel_value(token, kind), "100")
+            for token in ("１e2", "１e２", "1e２", "1.２e3"):
+                self.assertEqual(ioc.kernel_value(token, kind), token)
+        # End-to-end SQLite declared DECIMAL column with Unicode spacing vs non-ASCII digits
+        db_path = os.path.join(self.tmp, "exp_space.db")
+        con = sqlite3.connect(db_path)
+        try:
+            con.execute("CREATE TABLE amounts (v DECIMAL)")
+            con.executemany("INSERT INTO amounts VALUES (?)",
+                            [(s,) for s in ("\u00a01e2\u00a0", "\u202f1e2\u202f", "１e2", "1e２")])
+            con.commit()
+        finally:
+            con.close()
+        _, (stream,), holds = readers.open_typed("sqlite:///" + db_path)
+        self.assertEqual([r["v"] for r in stream.rows[:2]], [decimal.Decimal("100"), decimal.Decimal("100")])
+        self.assertEqual([r["v"] for r in stream.rows[2:]], ["１e2", "1e２"])
+        self.assertEqual(len(holds), 2)
+        self.assertTrue(all("not a plain decimal" in h["reason"] for h in holds))
+
+    def test_unicode_digit_codes(self):
+        cases = [
+            ("-００１", "-１"),
+            ("٠٠١", "١"),
+            ("1.２", "1.2"),
+            ("２０２６-01-15", "2026-01-16"),
+            ("２０２６-01-15T12:00:00Z", "2026-01-16T12:00:00Z"),
+        ]
+        for pair in cases:
+            with self.subTest(pair=pair):
+                path = os.path.join(self.tmp, "digit_codes.csv")
+                with open(path, "w", encoding="utf-8", newline="") as f:
+                    csv.writer(f).writerows([("code",), (pair[0],), (pair[1],)])
+                _, (stream,), holds = readers.open_typed(path)
+                self.assertEqual(holds, [])
+                self.assertEqual(stream.columns[0]["type"], "string")
+                self.assertEqual([r["code"] for r in stream.rows], list(pair))
+                # Round-trip through write_csv (with CSVW sidecar and plain CSV)
+                out_dir = os.path.join(self.tmp, "rt")
+                os.makedirs(out_dir, exist_ok=True)
+                table = send_out.Table("out", [("code", "string")], [{"code": v} for v in pair])
+                out_csv, meta = send_out.write_csv([table], out_dir)
+                _, (s_meta,), h_meta = readers.open_typed(out_csv)
+                self.assertEqual(h_meta, [])
+                self.assertEqual(s_meta.columns[0]["type"], "string")
+                self.assertEqual([r["code"] for r in s_meta.rows], list(pair))
+                os.remove(meta)
+                _, (s_plain,), h_plain = readers.open_typed(out_csv)
+                self.assertEqual(h_plain, [])
+                self.assertEqual(s_plain.columns[0]["type"], "string")
+                self.assertEqual([r["code"] for r in s_plain.rows], list(pair))
+        # Explicit typed columns still keep non-ASCII digits intact (no silent normalization)
+        self.assertEqual(ioc.kernel_value("１e2", "decimal"), "１e2")
+        self.assertEqual(ioc.kernel_value("２０２６-01-15T12:00:00Z", "date"), "２０２６-01-15T12:00:00Z")
+
+    def test_signed_padded_codes(self):
+        for left, right in [("-001", "-1"), ("-00.50", "-0.50"), ("001", "1")]:
+            self.assertEqual(ioc.infer_type([left, right]), "string")
+        self.assertEqual(ioc.infer_type(["-0.50", "-1.50"]), "decimal")
+        self.assertEqual(ioc.infer_type(["-12", "0"]), "int64")
+        self.assertEqual(ioc.infer_type(["0.50", "1.50"]), "decimal")
+        # End-to-end open_typed check on CSV: signed padded codes keep distinct raw spellings with zero holds
+        for a, b, want in [
+            ("001", "1", "string"), ("-001", "-1", "string"), ("-00.50", "-0.50", "string"),
+            ("-0.50", "-1.50", "decimal"), ("-12", "0", "int64"), ("0.50", "1.50", "decimal"),
+        ]:
+            path = os.path.join(self.tmp, "signed_pad.csv")
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                csv.writer(f).writerows([("code",), (a,), (b,)])
+            _, (s,), holds = readers.open_typed(path)
+            self.assertEqual(s.columns[0]["type"], want)
+            vals = [r["code"] for r in s.rows]
+            self.assertEqual([str(v) for v in vals], [a, b])
+            self.assertEqual(len(set(vals)), 2)
+            self.assertEqual(holds, [])
+
     def test_airbyte_catalog_consistency(self):
         path = os.path.join(self.tmp, "orders.jsonl")
         side = os.path.join(self.tmp, "catalog.json")
@@ -479,7 +557,11 @@ class Readers(Base):
         one = [("orders", ["id"], [r["record"]])]
         path = os.path.join(self.tmp, "singer_schema.jsonl")
 
+        qty = {"type": ["integer", "null"]}
+        plus = schema({"sku": txt, "id": txt, "qty": qty}, ["id"])
         accepted = (
+            ("nullable_growth", [a, r, plus, rec(id="B", sku="C", qty=3), plus],
+             [("orders", ["id"], [dict(r["record"], qty=None), {"id": "B", "sku": "C", "qty": 3}])]),
             ("single", [a, r], one),
             ("repeat", [a, r, a, r], [("orders", ["id"], [r["record"], r["record"]])]),
             ("reordered", [a, r, schema({"sku": txt, "id": txt}, ["id"])], one),
@@ -500,6 +582,18 @@ class Readers(Base):
                 self.assertEqual([(s.name, s.key, s.rows) for s in ss], expected)
 
         refused = (
+            ("rename", [a, r, schema({"id": txt, "code": txt}, ["id"])], "dropped or renamed.*sku"),
+            ("drop_added", [a, r, plus, a], "dropped or renamed.*qty"),
+            ("required", [a, r, dict(plus, schema=dict(plus["schema"], required=["qty"]))], "required.*qty"),
+            ("used", [a, rec(id="B", qty="007"), plus], "earlier RECORD.*qty"),
+            ("new_identity", [schema({"id": txt}), rec(id="0012"),
+                              schema({"id": txt, "eid": dict(qty, **{"x-derpybase-entity-id": True})})],
+             "new identity.*eid"),
+            ("nested_required", [a, r, schema({"id": txt, "sku": txt, "detail": {
+                "type": "object", "properties": {"qty": qty}, "required": ["qty"]}}, ["id"])],
+             "required.*detail__qty"),
+            ("nullable_change", [a, r, schema({"id": txt, "sku": {"type": ["string", "null"]}}, ["id"])], "type.*sku"),
+            ("nonnullable", [a, r, schema({"id": txt, "sku": txt, "qty": num}, ["id"])], "non-nullable.*qty"),
             ("leading_zeros", [a, r, b], "line 3 stream 'orders' changes SCHEMA.*first declared at line 1"),
             ("integer_to_text", [b, rec(id=12, sku="A"), a], "line 3 stream 'orders' changes SCHEMA.*first declared at line 1"),
             ("replace_key", [a, r, dict(a, key_properties=["sku"])], "changes SCHEMA.*first declared at line 1"),
@@ -733,13 +827,34 @@ class Readers(Base):
 # ------------------------------------------------------------------------------------------------ plan, approve, load
 
 class BringIn(Base):
+    def test_code_lists_are_decisions_not_observations(self):
+        src = self.csv_source("id,person\n1,A\n2,A\n3,Z\n4,Z\n", "visits.csv")
+        rows = bring_in.plan(readers.open_source(src)[1])
+        person = next(r for r in rows if r["column"] == "person")
+        self.assertEqual((person["type"], person["allowed"]), ("text", ""))
+        path = os.path.join(self.tmp, "mapping.csv")
+        ioc.append_mapping(path, rows)
+        bring_in.approve(path, "visits.id")
+        for code in ("A|B", " A", "A\t", "A\u00a0", ""):
+            with self.assertRaisesRegex(ioc.IORefused, "code"):
+                bring_in.approve_codes(path, "visits.person", [{"code": code}])
+        for allowed in ("", "A||Z", " A|Z", "A|Z "):
+            with self.assertRaisesRegex(ioc.IORefused, "code"):
+                bring_in.approve(path, "visits.person", type="code", allowed=allowed)
+        bring_in.approve_codes(path, "visits.person", [{"code": "A"}, {"code": "Z"}])
+        self.assertEqual(bring_in.load(src, path, self.store_path)[0]["held"], 0)
+        later = self.csv_source("id,person\n5,B\n6,A|Z\n7, A\n8,A \n9,a\n10,Z\n", "visits.csv")
+        rec = bring_in.load(later, path, self.store_path, "2026-12-04T00:00:00Z")[0]
+        self.assertEqual(rec["holds_by_code"], {"HOLD-UNKNOWN-CODE": 5})
+        self.assertEqual(rec["admitted"], 1)
+
     def test_declared_key_approved_inferred_meaning_proposed_and_not_loaded(self):
         src = self.csv_source()
         _u, streams = readers.open_source(src)
         rows = {r["column"]: r for r in bring_in.plan(streams)}
         self.assertEqual((rows["fill_id"]["role"], rows["fill_id"]["status"]), ("key", "proposed"))   # inferred key
         self.assertEqual(rows["paid_amt"]["status"], "proposed")
-        self.assertEqual(rows["drug_class"]["type"], "code")
+        self.assertEqual(rows["drug_class"]["type"], "text")
         mpath, rec = self.bring(src, approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
         self.assertEqual(sorted(rec[0]["left_out"]), ["days_supply", "drug_class", "fill_date", "member_id"])
         attrs = {r[0] for r in ioc.open_store(self.store_path).execute("SELECT DISTINCT attr FROM current WHERE entity LIKE 'fills:%'")}
@@ -1026,7 +1141,8 @@ class BringIn(Base):
 
     def test_new_code_and_blank_are_held_not_dropped(self):
         src = self.csv_source()
-        mpath, _ = self.bring(src)
+        mpath, _ = self.bring(src, approvals=[("fills", {}),
+                                              ("fills.drug_class", {"type": "code", "allowed": "statin|ssri"})])
         later = self.csv_source(FILLS + "RX6,M4,GLP-1 agonist,2026-03-04,40.00,30\nRX7,M5,,2026-03-05,9.00,30\n")
         rec = bring_in.load(later, mpath, self.store_path, "2026-12-02T00:00:00Z")[0]
         self.assertEqual(rec["holds_by_code"], {"HOLD-UNKNOWN-CODE": 1, "HOLD-BLANK": 1})
@@ -2025,7 +2141,9 @@ class BringIn(Base):
 class SendOut(Base):
     def loaded(self):
         src = self.csv_source()
-        mpath, _ = self.bring(src, approvals=[("fills", {}), ("fills.paid_amt", {"meaning": "Amount the plan paid (USD)"})])
+        mpath, _ = self.bring(src, approvals=[("fills", {}),
+                                              ("fills.drug_class", {"type": "code", "allowed": "statin|ssri"}),
+                                              ("fills.paid_amt", {"meaning": "Amount the plan paid (USD)"})])
         later = self.csv_source(FILLS.replace("RX2,M2,ssri,2026-01-03,7.25,90", "RX2,M2,ssri,2026-01-03,8.00,90") +
                                 "RX6,M4,GLP-1 agonist,2026-03-04,40.00,30\n")
         bring_in.load(later, mpath, self.store_path, "2026-12-02T00:00:00Z")
@@ -3087,7 +3205,8 @@ class Exactness(Base):
 
     def test_a_load_never_changes_a_terms_type_or_narrows_its_codes(self):
         src = self.csv_source()
-        mpath, _ = self.bring(src)
+        mpath, _ = self.bring(src, approvals=[("fills", {}),
+                                              ("fills.drug_class", {"type": "code", "allowed": "statin|ssri"})])
         self.assertIn("ssri", ioc.dictionary(ioc.open_store(self.store_path))["drug_class"]["allowed"])
         bring_in.approve(mpath, "fills.paid_amt", type="text")
         with self.assertRaises(ioc.IORefused):
@@ -3146,16 +3265,63 @@ class Exactness(Base):
         land = os.path.join(self.tmp, "land")
         for i, extra in enumerate(({}, {"days_supply": 30})):
             @dlt.resource(primary_key="fill_id", name="fills")
-            def gen(extra=extra, i=i):
+            def gen():  # consumed below, before the loop advances (no mutable dlt config defaults)
                 yield dict({"fill_id": "RX%d" % i, "paid_amt": decimal.Decimal("1.5")}, **extra)
             dlt.pipeline("t_land", destination=dlt_bridge.landing(land), pipelines_dir=os.path.join(self.tmp, ".dlt%d" % i)).run(gen())
         lines = [json.loads(x) for x in open(os.path.join(land, "fills.singer.jsonl"))]
         self.assertEqual(sum(1 for m in lines if m["type"] == "SCHEMA"), 2)
         s = readers.open_source(land)[1][0]
         self.assertIn("days_supply", [c["name"] for c in s.columns])
+        self.assertEqual(s.key, ["fill_id"])
+        self.assertEqual([(r["fill_id"], r["days_supply"]) for r in s.rows], [("RX0", None), ("RX1", "30")])
 
 
 # ------------------------------------------------------------------------------------------------ dlt
+
+class Landing(Base):
+    def sink(self, directory):
+        import dlt_bridge
+        fake = mock.Mock()
+        fake.destination.side_effect = lambda fn, **kw: lambda: fn
+        with mock.patch.dict(sys.modules, {"dlt": fake}):
+            return dlt_bridge.landing(directory)
+
+    def test_same_names_cannot_hide_a_changed_declaration(self):
+        for change in ({"data_type": "bigint"}, {"primary_key": True}, {"description": "new"},
+                       {"data_type": "date"}):
+            for restart in (False, True):
+                with self.subTest(change=change, restart=restart), tempfile.TemporaryDirectory(dir=self.tmp) as d:
+                    sink = self.sink(d)
+                    spec = {"data_type": "text"}
+                    sink([{"v": "old"}], {"name": "t", "columns": {"v": spec}})
+                    if restart:
+                        sink = self.sink(d)
+                    sink([{"v": None}], {"name": "t", "columns": {"v": {**spec, **change}}})
+                    path = os.path.join(d, "t.singer.jsonl")
+                    with open(path, encoding="utf-8") as f:
+                        self.assertEqual([json.loads(line)["type"] for line in f],
+                                         ["SCHEMA", "RECORD", "SCHEMA", "RECORD"])
+                    with self.assertRaisesRegex(ioc.IORefused, "changes SCHEMA"):
+                        readers.read_singer(path)
+
+    def test_growth_and_reordered_restart(self):
+        path = os.path.join(self.tmp, "t.singer.jsonl")
+        sink = self.sink(self.tmp)
+        cols = {"id": {"data_type": "bigint", "primary_key": True}}
+        sink([{"id": 1}], {"name": "t", "columns": cols})
+        cols["note"] = {"data_type": "text", "description": "都市"}
+        sink([{"id": 2, "note": "ok"}], {"name": "t", "columns": cols})
+        with open(path, encoding="utf-8") as f:
+            lines = [json.loads(line) for line in f]
+        with open(path, "w", encoding="utf-8") as f:
+            for msg in lines:
+                f.write("  " + json.dumps(msg, sort_keys=True) + "\n")
+        self.sink(self.tmp)([{"id": 3}], {"name": "t", "columns": dict(reversed(cols.items()))})
+        with open(path, encoding="utf-8") as f:
+            self.assertEqual(sum(json.loads(line)["type"] == "SCHEMA" for line in f), 2)
+        stream, = readers.read_singer(path)
+        self.assertEqual([row.get("note") for row in stream.rows], [None, "ok", None])
+
 
 @unittest.skipUnless(have("dlt"), "needs dlt")
 class Dlt(Base):
@@ -3417,7 +3583,7 @@ assert all(t["read_back_matches"] for t in r_sg["tables"]), r_sg
 jp_singer = os.path.join(tmp, "jp.singer.jsonl")
 with open(jp_singer, "w", encoding="utf-8") as f:
     f.write(json.dumps({"type": "SCHEMA", "stream": "jp", "schema": {"properties": {"都市": {"type": "string", "description": "都市名"}}}}, ensure_ascii=False) + "\n")
-assert dlt_bridge._last_schema(jp_singer) == ("都市",)
+assert dlt_bridge._last_schema(jp_singer)["schema"]["properties"]["都市"]["description"] == "都市名"
 
 # 5. Airbyte catalog JSON with non-ASCII description
 cat_p = os.path.join(tmp, "catalog.json")

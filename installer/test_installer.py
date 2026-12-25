@@ -199,7 +199,8 @@ class Licences(unittest.TestCase):
         import ast
         std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
         # derpy.py may use its sibling extras.py, which may use data-io's io_core; mirror.py is stdlib-only
-        for f, local in (("derpy.py", {"extras", "connect", "door", "share"}), ("extras.py", {"io_core"}),
+        for f, local in (("derpy.py", {"extras", "connect", "door", "share", "bus_digest"}),
+                         ("bus_digest.py", set()), ("extras.py", {"io_core"}),
                          ("connect.py", {"switchboard", "voices", "majordomo", "mirror", "share"}),
                          ("mirror.py", set()), ("share.py", set())):
             tree = ast.parse((HERE / f).read_text("utf-8"))
@@ -1851,6 +1852,83 @@ class Link(unittest.TestCase):
                                               open_pr=lambda *x: self.fail("opened twice")),
                          [("add-b", "already published")])
 
+    @unittest.skipUnless(shutil.which("git"), "no git")
+    def test_failed_or_empty_format_patch_preserves_previous_request(self):
+        from unittest import mock
+        work = self.d / "wa"
+        clone, _ = self._clone_with_work(self.d / "origin.git")
+        req = self.c.make_publish(clone, work, "antigravity", "alpha")
+        original = (req / "changes.patch").read_bytes()
+        run = subprocess.run
+
+        def git(cmd, **kw):
+            if "format-patch" in cmd:
+                return subprocess.CompletedProcess(cmd, rc, output, b"")
+            return run(cmd, **kw)
+
+        for rc, output in [(1, b"partial"), (0, b"")]:
+            with mock.patch.object(subprocess, "run", git), self.assertRaisesRegex(RuntimeError, "format-patch"):
+                self.c.make_publish(clone, work, "antigravity", "alpha")
+            self.assertEqual((req / "changes.patch").read_bytes(), original)
+
+    def test_failed_second_move_rolls_back_only_our_patch(self):
+        from unittest import mock
+        hand = self.d / "handoffs"
+        hand.mkdir()
+        old = hand / "old.patch"
+        old.write_bytes(b"old")
+        (self.d / "changes.patch").write_bytes(b"new")
+        rename = Path.rename
+
+        def interrupt(path, dest):
+            if dest.suffix == ".md":
+                raise OSError("interrupted")
+            return rename(path, dest)
+
+        with mock.patch.object(Path, "rename", interrupt), self.assertRaisesRegex(OSError, "interrupted"):
+            self.c._handoff_pair(self.d, hand, "new", "complete note")
+        self.assertEqual(list(hand.iterdir()), [old])
+        self.assertEqual(old.read_bytes(), b"old")
+
+    @unittest.skipUnless(shutil.which("git"), "no git")
+    def test_incomplete_handoffs_keep_the_bundle_and_retry_cleanly(self):
+        from unittest import mock
+        cfg = self.join("a", "beast")
+        home, work = self.d / "a", self.d / "wa"
+        clone, _ = self._clone_with_work(self.d / "origin.git")
+        hand = work / "team-out" / "Process" / "handoffs"
+        requests = [self.c.make_publish(clone, work, "antigravity", name, body="complete body")
+                    for name in ("absent", "empty", "short", "valid")]
+        patch = (requests[0] / "changes.patch").read_bytes()
+        (requests[0] / "changes.patch").unlink()
+        (requests[1] / "changes.patch").write_bytes(b"")
+        write = Path.write_bytes
+        failed = []
+
+        def short(path, data):
+            if path.suffix == ".md" and not failed:
+                failed.append(path)
+                return write(path, data[:8])
+            return write(path, data)
+
+        with mock.patch.object(Path, "write_bytes", short), mock.patch.object(self.c, "say") as say:
+            result = self.c.publish_queue(cfg, home, work)
+            self.assertEqual(say.call_count, 1)
+        self.assertEqual(len(self.c._receipts(home)), 1)
+        self.assertEqual(result[-1], ("valid", "handed off"))
+        self.assertEqual(len(list(hand.iterdir())), 2)
+        for req, (name, status) in zip(requests[:3], result):
+            self.assertEqual(req.name, name)
+            self.assertIn("queued", status)
+            self.assertTrue((req / "changes.bundle").stat().st_size)
+            (req / "changes.patch").write_bytes(patch)
+        self.assertEqual(len(self.c.publish_queue(cfg, home, work)), 3)
+        self.assertEqual(len(list(hand.iterdir())), 8)
+        for note in hand.glob("*.md"):
+            self.assertIn("complete body", note.read_text("utf-8"))
+            self.assertIn(note.stem + ".patch", note.read_text("utf-8"))
+            self.assertEqual(note.with_suffix(".patch").read_bytes(), patch)
+
     def test_an_agent_with_no_push_rule_hands_its_patch_over(self):
         if not shutil.which("git"):
             self.skipTest("no git")
@@ -1862,11 +1940,43 @@ class Link(unittest.TestCase):
         res = self.c.publish_queue(a, self.d / "a", work, url_for=lambda repo: str(origin),
                                    open_pr=lambda *x: self.fail("no rule, no PR"))
         self.assertEqual(res, [("add-b", "handed off")])
-        hand = list((work / "team-out" / "Process" / "handoffs").glob("*antigravity-to-anyone-add-b.patch"))
+        hand = list((work / "team-out" / "Process" / "handoffs").glob("*antigravity-to-anyone-add-b*.patch"))
         self.assertEqual(len(hand), 1)
         self.assertIn("codex: add b", hand[0].read_text("utf-8"))
         self.assertNotIn("box/", subprocess.run(["git", "ls-remote", str(origin)], capture_output=True, text=True).stdout)
         self.assertTrue(any("needs a pusher: add-b" in m[2] for m in self.c.inbox(a)))
+
+        # A revised submission before team sync must leave both pairs intact.
+        first = hand[0].read_bytes()
+        (clone / "b.txt").write_text("revised\n")
+        g("commit", "-qam", "revise b", cwd=clone)
+        self.c.make_publish(clone, work, "antigravity", "add-b", title="Revise b")
+        self.assertEqual(self.c.publish_queue(a, self.d / "a", work, url_for=lambda repo: str(origin)),
+                         [("add-b", "handed off")])
+        patches = list(hand[0].parent.glob("*.patch"))
+        self.assertEqual(len(patches), 2)
+        self.assertEqual(hand[0].read_bytes(), first)
+        for patch in patches:
+            commit = re.findall(r"^From ([0-9a-f]{40}) ", patch.read_text("utf-8"), re.M)[-1]
+            note = patch.with_suffix(".md").read_text("utf-8")
+            self.assertIn("commit %s." % commit, note)
+            self.assertIn("git am " + patch.name, note)
+            self.assertTrue(any("Process/handoffs/" + patch.name in m[2] for m in self.c.inbox(a)))
+
+        # Same tip, different base. Only the second commit belongs on staging.
+        g("branch", "staging", "HEAD~1", cwd=clone)
+        g("fetch", "-q", str(clone), "refs/heads/staging:refs/heads/staging", cwd=origin)
+        self.c.make_publish(clone, work, "antigravity", "add-b", base="staging")
+        self.assertEqual(self.c.publish_queue(a, self.d / "a", work, url_for=lambda repo: str(origin)),
+                         [("add-b", "handed off")])
+        all_patches = list(hand[0].parent.glob("*.patch"))
+        self.assertEqual(len(all_patches), 3)
+        for patch in all_patches:
+            note = patch.with_suffix(".md").read_text("utf-8")
+            self.assertIn("git am " + patch.name, note)
+            self.assertTrue(any("Process/handoffs/" + patch.name in m[2] for m in self.c.inbox(a)))
+            self.assertEqual("codex: add b" in patch.read_text("utf-8"), "Base master," in note)
+            self.assertEqual("Base staging," in note, patch not in patches)
 
     def test_only_rows_say_who_may_push_and_never_to_master(self):
         with open(HERE / "push-rules.csv", newline="", encoding="utf-8") as fh:
@@ -2609,6 +2719,32 @@ class RepoMirror(unittest.TestCase):
         g("fetch", "-q", str(bundle), "+refs/heads/*:refs/heads/*", cwd=bare)
         return bare, {"master": master_sha, "claude/adaptive-all-the-way": arm_sha}
 
+    def test_blind_round_blocks_staged_bridge_and_limits_master_clone(self):
+        import mirror
+        upstream, heads = self._make_upstream(1700000000)
+        work = self.d / "blind"
+        repo = work / ".derpy/repo-mirror.git"
+        repo.parent.mkdir(parents=True)
+        upstream.rename(repo)
+        branch = "claude/adaptive-all-the-way"
+        (work / "blind-jobs.csv").write_text("job,participant,branch\nr,a,claude/ancient-arm\nr,b," + branch + "\n")
+        bridge = repo.parent / "mirror.py"
+        shutil.copyfile(mirror.__file__, bridge)
+        dest = work / "allowed"
+        self.c.mirror_clone(work, dest, branch="master")
+        self.assertNotEqual(mirror.git_safe("cat-file", "-e", heads[branch], cwd=dest)[0], 0)
+        cmd = [sys.executable, str(bridge), "fetch", branch, "--clone", str(dest)]
+        held = subprocess.run(cmd, capture_output=True, text=True)
+        self.assertIn("held until reveal", held.stderr)
+        self.assertNotEqual(held.returncode, 0)
+        for who in ("a", "b"):
+            args = ["r", str(work / "blind-jobs.csv"), "--from", who]
+            mirror.seal(work, args)
+        (work / "team-out").rename(work / "team")
+        mirror.seal(work, args + ["--reveal"])
+        subprocess.run(cmd, check=True, capture_output=True)
+        self.assertEqual(mirror.git_safe("cat-file", "-e", heads[branch], cwd=dest)[0], 0)
+
     def test_mirror_refs_rows_are_valid_and_match_expected_branches(self):
         rows = self.c.mirror_rows()
         self.assertEqual(self.c._match_mirror_ref("master", rows), 0)
@@ -2739,6 +2875,207 @@ class RepoMirror(unittest.TestCase):
         self.assertEqual((fresh2 / "readme.txt").read_text("utf-8"), "base\n")
         self.assertEqual(fetched["via"], "bundle-bridge")
         self.assertEqual(fetched["sha"], shas["claude/adaptive-all-the-way"])
+
+class CloneRules(unittest.TestCase):
+    """One working clone per task (disk-caps.csv clone rows), told to every woken agent through wake-note-lines.csv:
+    36 one-round clones filled BEAST's C: during one review loop on 2026-12-23."""
+
+    def setUp(self):
+        import connect
+        self.c = connect
+        self.d = Path(tempfile.mkdtemp(dir=TMP))
+
+    def test_disk_caps_has_the_clone_rows_for_every_profile(self):
+        with open(HERE / "rows" / "disk-caps.csv", newline="", encoding="utf-8") as fh:
+            rows = list(csv.DictReader(fh))
+        for profile in sorted({r["profile"] for r in rows}):
+            items = {r["item"] for r in rows if r["profile"] == profile}
+            for item in ("clone_per_task", "clone_bench_drive_under", "clone_delete_when"):
+                self.assertIn(item, items, (profile, item))
+
+    def test_wake_note_lines_rows_are_well_formed(self):
+        rows = self.c._rows("wake-note-lines.csv")
+        ids = {r["id"] for r in rows}
+        self.assertTrue({"clone-reuse", "clone-shallow", "clone-bench-drive", "clone-delete"} <= ids, ids)
+        for r in rows:
+            self.assertIn(r["applies"], ("any", "sandbox", "host"), r)
+            self.assertTrue(r["when"] == "always" or r["when"].startswith("below:"), r)
+            if r["when"].startswith("below:"):                  # every profile has the disk-caps row it names
+                for p in {x["profile"] for x in self.c._rows("rows/box-disk-profiles.csv")}:
+                    self.assertTrue(self.c.disk_cap(p, r["when"][6:]), (p, r["when"]))
+            self.assertTrue(r["line"].strip() and r["why"].strip(), r)
+
+    def test_every_woken_agent_is_told_the_clone_rule(self):
+        cfg = {"link_name": "beast"}
+        new = [("t", "m", "hi")]
+        boxed = self.c.wake_note("codex", cfg, self.d, new, REPO, {"launch": "sandbox:--net"}, disk=(500, 1000))
+        host = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(500, 1000))
+        for note in (boxed, host):
+            self.assertIn("## Clones and disk", note)
+            self.assertIn("One working clone per task", note)
+            self.assertIn("cleanup-receipts.csv", note)
+        self.assertIn("mirror.py clone --depth 1 /work/.sandbox/repos/codex-<task>", boxed)
+        self.assertNotIn("under this box's line", boxed + host)   # plenty of disk: no low-disk line
+
+    def test_low_disk_on_beast_uses_its_gb_line_and_bench_drive(self):
+        cfg = {"link_name": "beast"}
+        new = [("t", "m", "hi")]
+        host = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(80.4, 1000))
+        boxed = self.c.wake_note("codex", cfg, self.d, new, REPO, {"launch": "sandbox:--net"}, disk=(80.4, 1000))
+        self.assertIn("80 GB free (8% of it), under this box's line of 120 GB", host)
+        self.assertIn("profile everyday-pc", host)
+        self.assertIn("D:\\Derp", host)
+        self.assertIn("reuse it", boxed)
+        self.assertNotIn("D:\\Derp", boxed)                   # a container can't reach it
+        ok = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(130, 1000))
+        self.assertNotIn("under this box's line", ok)        # 130 GB is over BEAST's 120 GB line
+
+    def test_low_disk_on_derpy_uses_its_absolute_100_gb_floor_not_beasts_120(self):
+        cfg = {"link_name": "derpy"}
+        new = [("t", "m", "hi")]
+        fine = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(178, 2000))
+        self.assertNotIn("under this box's line", fine)      # DERPY on 2026-12-23: 178 GB free is fine
+        mid = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(110, 2000))
+        self.assertNotIn("under this box's line", mid)       # under BEAST's 120 GB, but over DERPY's 100 GB
+        low = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(90, 2000))
+        self.assertIn("90 GB free (4% of it), under this box's line of 100 GB", low)
+        self.assertIn("profile unified-enthusiast", low)
+        self.assertIn("the box's shared drive", low)
+        self.assertNotIn("D:\\Derp", low)                     # BEAST's drive is never named on DERPY
+        boxed = self.c.wake_note("codex", cfg, self.d, new, REPO, {"launch": "sandbox:--net"}, disk=(90, 2000))
+        self.assertIn("under this box's line of 100 GB", boxed)
+        self.assertIn("reuse it", boxed)
+
+    def test_a_percent_cap_row_is_read_as_a_share_of_the_disk(self):
+        from unittest import mock
+        cfg = {"link_name": "derpy"}
+        new = [("t", "m", "hi")]
+        with mock.patch.object(self.c, "disk_cap", return_value=(15.0, "percent")):
+            low = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(130, 1000))
+            roomy = self.c.wake_note("claude", cfg, self.d, new, REPO, {"launch": ""}, disk=(80, 500))
+        self.assertIn("130 GB free (13% of it), under this box's line of 15% of the disk", low)
+        self.assertNotIn("under this box's line", roomy)     # 16% free
+    def test_a_box_without_a_row_gets_the_stricter_profile(self):
+        p = self.c.disk_profile({"link_name": "newpc"})
+        self.assertEqual(p["profile"], "everyday-pc")
+        self.assertEqual(self.c.disk_profile({"link_name": "newpc", "disk_profile": "unified-enthusiast"})["profile"],
+                         "unified-enthusiast")
+
+    def test_publish_from_a_shallow_clone_of_an_existing_branch_applies_on_the_base(self):
+        """PR 997 review (codex on beast): a --depth 1 clone of a feature branch made a patch that re-added the
+        base's files, and git am failed on clean master. publish.sh now deepens until the two share history."""
+        sh = shutil.which("sh") or next((str(p) for p in (Path(os.environ.get("ProgramFiles", "C:/Program Files"))
+                                         / "Git" / "bin" / "sh.exe",) if p.is_file()), None)
+        if not shutil.which("git") or not sh:
+            self.skipTest("no git or sh")
+        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
+                   GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
+
+        def g(*a, cwd):
+            return subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull] + list(a), cwd=cwd, env=env,
+                                  check=True, capture_output=True, text=True).stdout.strip()
+
+        seed, work = self.d / "seed", self.d / "work"
+        dot = work / ".derpy"
+        dot.mkdir(parents=True)
+        shutil.copy(HERE / "publish.sh", dot / "publish.sh")
+        g("init", "-q", "-b", "master", str(seed), cwd=self.d)
+        for name in ("old", "base"):
+            (seed / name).write_text(name + "\n", encoding="utf-8")
+            g("add", ".", cwd=seed)
+            g("commit", "-qm", name, cwd=seed)
+        g("checkout", "-qb", "feature", cwd=seed)
+        (seed / "feat").write_text("feat\n", encoding="utf-8")
+        g("add", ".", cwd=seed)
+        g("commit", "-qm", "feat", cwd=seed)
+        g("clone", "-q", "--bare", str(seed), str(dot / "repo-mirror.git"), cwd=self.d)
+        import mirror as mirror_mod
+        clone = work / ".sandbox" / "repos" / "codex-task"
+        mirror_mod.clone_repo(dot / "repo-mirror.git", clone, branch="feature", depth=1)
+        self.assertEqual(g("rev-parse", "--is-shallow-repository", cwd=clone), "true")
+        (clone / "new").write_text("new\n", encoding="utf-8")
+        g("add", ".", cwd=clone)
+        g("commit", "-qm", "new", cwd=clone)
+        want = g("rev-parse", "HEAD^{tree}", cwd=clone)
+        r = subprocess.run([sh, str(dot / "publish.sh"), "--from", "codex", "task"], cwd=str(clone), env=env,
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        patch = work / "publish-outbox" / "task" / "changes.patch"
+        clean = self.d / "clean"
+        g("clone", "-q", "--branch", "master", str(dot / "repo-mirror.git"), str(clean), cwd=self.d)
+        g("am", "-q", str(patch), cwd=clean)                  # failed with "base: already exists in index" before
+        self.assertEqual(g("rev-parse", "HEAD^{tree}", cwd=clean), want)
+        self.assertEqual(g("rev-list", "--count", "origin/master..HEAD", cwd=clean), "2")   # feat and new, nothing more
+    def test_shallow_publish_with_no_reachable_base_queues_nothing(self):
+        """PR 997 review (codex on derpy): a depth-1 clone whose base can't be fetched fell back to a root patch that
+        re-added the base's files. Now publish.sh queues nothing, keeps the commits and says how to recover."""
+        sh = shutil.which("sh") or next((str(p) for p in (Path(os.environ.get("ProgramFiles", "C:/Program Files"))
+                                         / "Git" / "bin" / "sh.exe",) if p.is_file()), None)
+        if not shutil.which("git") or not sh:
+            self.skipTest("no git or sh")
+        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
+                   GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
+
+        def g(*a, cwd):
+            return subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull] + list(a), cwd=cwd, env=env,
+                                  check=True, capture_output=True, text=True).stdout.strip()
+
+        seed, work = self.d / "seed", self.d / "work"
+        dot = work / ".derpy"
+        dot.mkdir(parents=True)
+        shutil.copy(HERE / "publish.sh", dot / "publish.sh")
+        g("init", "-q", "-b", "master", str(seed), cwd=self.d)
+        (seed / "base").write_text("base\n", encoding="utf-8")
+        g("add", ".", cwd=seed)
+        g("commit", "-qm", "base", cwd=seed)
+        g("checkout", "-qb", "topic", cwd=seed)
+        (seed / "topic").write_text("topic\n", encoding="utf-8")
+        g("add", ".", cwd=seed)
+        g("commit", "-qm", "topic", cwd=seed)
+        g("clone", "-q", "--bare", str(seed), str(dot / "repo-mirror.git"), cwd=self.d)
+        import mirror as mirror_mod
+        clone = work / ".sandbox" / "repos" / "codex-topic"
+        mirror_mod.clone_repo(dot / "repo-mirror.git", clone, branch="topic", depth=1)
+        for p in (dot / "repo-mirror.git").rglob("*"):         # git makes its objects read-only on Windows
+            os.chmod(p, 0o700)
+        shutil.rmtree(dot / "repo-mirror.git")                   # the mirror is gone and origin can't supply master
+        (clone / "mine").write_text("mine\n", encoding="utf-8")
+        g("add", ".", cwd=clone)
+        g("commit", "-qm", "mine", cwd=clone)
+        head = g("rev-parse", "HEAD", cwd=clone)
+        self.assertEqual(g("rev-parse", "--is-shallow-repository", cwd=clone), "true")
+        r = subprocess.run([sh, str(dot / "publish.sh"), "--from", "codex", "topic"], cwd=str(clone), env=env,
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+        self.assertIn("not queued", r.stderr)
+        self.assertFalse((work / "publish-outbox" / "topic").exists())          # no root patch, no request
+        self.assertFalse((work / "publish-outbox" / ".topic.tmp").exists())
+        self.assertEqual(g("rev-parse", "HEAD", cwd=clone), head)              # the commits are kept
+    def test_mirror_clone_depth_makes_a_shallow_clone(self):
+        if not shutil.which("git"):
+            self.skipTest("no git")
+        env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
+                   GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
+
+        def g(*a, cwd):
+            return subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull] + list(a), cwd=cwd, env=env,
+                                  check=True, capture_output=True, text=True).stdout.strip()
+
+        seed, bare = self.d / "seed", self.d / "mirror.git"
+        g("init", "-q", "-b", "master", str(seed), cwd=self.d)
+        for i in range(3):
+            (seed / "f.txt").write_text("v%d\n" % i, encoding="utf-8")
+            g("add", ".", cwd=seed)
+            g("commit", "-qm", "c%d" % i, cwd=seed)
+        g("clone", "-q", "--bare", str(seed), str(bare), cwd=self.d)
+        import mirror as mirror_mod
+        res = mirror_mod.clone_repo(bare, self.d / "work-task", depth=1)
+        self.assertEqual(res["via"], "direct")
+        self.assertEqual(g("rev-parse", "--is-shallow-repository", cwd=self.d / "work-task"), "true")
+        self.assertEqual(g("rev-list", "--count", "HEAD", cwd=self.d / "work-task"), "1")
+        full = mirror_mod.clone_repo(bare, self.d / "work-full")
+        self.assertEqual(g("rev-list", "--count", "HEAD", cwd=self.d / "work-full"), "3")
+
 
 class QuietChildren(unittest.TestCase):
     """The five-minute check runs under pythonw. A child whose output is captured must not open a console window:

@@ -14,17 +14,17 @@ K12,P2,Totals hide a move,4,0,4,0,0,openai:4,1,blind,one-family
 K13,P2,Joined at the wrong grain,8,0,8,0,0,anthropic:1|openai:7,2,blind|busters,many
 K14,P2,One thing as two or two as one,18,0,18,0,0,anthropic:6|openai:12,2,blind|busters,many
 K15,P2,An episode misread,17,0,17,0,0,anthropic:8|openai:9,2,blind|busters,many
-K20,P3,Missing read as no,2,1,1,0,0,anthropic:2,1,breaks|busters,one-family
-K21,P3,Odd values let through,8,4,4,0,0,anthropic:6|google:2|openai:2,3,breaks|busters|forks,many
+K20,P3,Missing read as no,4,1,3,0,0,anthropic:4,1,breaks|busters,one-family
+K21,P3,Odd values let through,9,4,5,0,0,anthropic:7|google:2|openai:2,3,breaks|busters|forks,many
 K22,P3,A hold leaked out,1,1,0,0,0,anthropic:1,1,breaks,one-family
 K23,P3,Read as finished too soon,12,0,12,0,0,anthropic:10|openai:2,2,blind|busters,many
-K24,P3,A format changed under us,6,0,6,0,0,anthropic:6,1,busters,one-family
-K25,P3,Assumed nothing changed between check and act,1,1,0,0,0,anthropic:1,1,forks,one-family
+K24,P3,A format changed under us,7,0,7,0,0,anthropic:7,1,busters,one-family
+K25,P3,Assumed nothing changed between check and act,2,1,1,0,0,anthropic:2,1,busters|forks,one-family
 K26,P3,Announced before it arrived,0,0,0,0,0,,0,,empty
-K27,P3,Guessed which rule wins,6,4,2,0,0,anthropic:5|google:1|openai:2,3,busters|deadends|forks|gaps,many
+K27,P3,Guessed which rule wins,7,4,3,0,0,anthropic:6|google:1|openai:2,3,busters|deadends|forks|gaps,many
 K29,P3,Wrong scale or precision,1,0,1,0,0,anthropic:1,1,busters,one-family
 K30,P4,Our harness was wrong,5,5,0,0,0,anthropic:2|google:2|openai:2,3,breaks|deadends,many
-K32,P4,The check couldn't see the break,5,5,0,0,0,anthropic:3|google:1|openai:2,3,breaks|deadends,many
+K32,P4,The check couldn't see the break,8,5,3,0,0,anthropic:6|google:1|openai:2,3,breaks|busters|deadends,many
 K33,P4,A judge too kind,1,1,0,0,0,google:1,1,found,one-family
 K34,P4,The test had seen the answers,1,1,0,0,0,openai:1,1,found,one-family
 K35,P4,A race in the test,2,2,0,0,0,anthropic:1|openai:1,2,deadends,many
@@ -41,7 +41,7 @@ K51,P6,Someone else's file reformatted,3,3,0,0,0,anthropic:2|openai:1,2,deadends
 K52,P6,A fix in one copy only,3,3,0,0,0,anthropic:3,1,breaks|forks,one-family
 K53,P6,A rule hidden in code,3,3,0,0,0,anthropic:3,1,forks,one-family
 K54,P6,Stale context outlived the rule,0,0,0,0,0,,0,,empty
-K60,P7,A fence kept after its reason left,77,50,0,0,27,anthropic:13|google:16|human:22|openai:26,3,pruned,many
+K60,P7,A fence kept after its reason left,82,53,0,0,29,anthropic:18|google:16|human:22|openai:26,3,pruned,many
 K61,P7,A good fence torn down,22,0,0,22,0,anthropic:8|google:4|human:2|openai:8,3,pruned,many
 K70,P8,Invisible in the room,5,5,0,0,0,anthropic:5,1,deadends|forks,one-family
 K71,P8,Fights the person,3,3,0,0,0,anthropic:3,1,deadends|forks,one-family
@@ -49,3 +49,5 @@ K72,P8,A missing piece,18,18,0,0,0,anthropic:13|google:4|openai:3,3,breaks|deade
 K80,P9,Not installed here,7,7,0,0,0,anthropic:3|google:2|tool:2,2,breaks|deadends,many
 K81,P9,A tool's own rule we didn't know,7,7,0,0,0,anthropic:6|tool:1,1,breaks|deadends|forks,one-family
 K82,P9,Only breaks at scale,2,2,0,0,0,anthropic:1|tool:1,1,deadends,one-family
+K83,P2,Right day for the wrong event,0,0,0,0,0,,0,,empty
+K84,P2,The batch became the bill,0,0,0,0,0,,0,,empty

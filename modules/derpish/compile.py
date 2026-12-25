@@ -1442,6 +1442,8 @@ def _wrap_row_hold(val, r_held, r_reason, r_eager, layers):
 
 
 def _row_get_field(row, col, tpl, reasons, layers, table_ctx, program):
+    if row.kind in ("new", "overlay"):
+        row = _projection_row(row, col)
     if row.kind == "source":
         got = (_column(col, layers), None, None, None)
         return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
@@ -2160,11 +2162,18 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
 
 
 def _row_argument_error(item):
-    """A row passed to always has already evaluated its fields, even unread ones."""
-    if not isinstance(item, (_SqlRow, _SqlJsonMixed)):
+    """Collect eager errors from evaluated fields in either SQL compiler."""
+    if isinstance(item, _TRowRef):
+        return None
+    if isinstance(item, _TScalar):
+        return item.eager
+    if not isinstance(item, (_SqlRow, _SqlJsonMixed, _TRowVal, _TJsonMixed)):
         return item[3]
     if item.cond is not None:
-        value, held, _, error = item.cond
+        if isinstance(item.cond, _TScalar):
+            value, held, error = item.cond.val, item.cond.held, item.cond.eager
+        else:
+            value, held, _, error = item.cond
         yes = _row_argument_error(item.if_true)
         no = _row_argument_error(item.if_false)
         if yes or no:
@@ -2180,6 +2189,31 @@ def _row_argument_error(item):
     if error and item.held:
         error = "(CASE WHEN NOT %s THEN %s END)" % (item.held, error)
     return _sql_coalesce([item.eager, error])
+
+
+def _updated_row(base, col, val):
+    """A replacement cannot undo evaluation of the previous value."""
+    make = type(base)
+    if base.kind not in ("new", "overlay"):
+        return make("overlay", base=base, overrides={col: val})
+    fields = dict(base.fields if base.kind == "new" else base.overrides)
+    eager = base.eager
+    if col in fields:
+        eager = _sql_coalesce([eager, _row_argument_error(fields[col])])
+    fields[col] = val
+    if base.kind == "new":
+        return make("new", fields=fields, reason=eager, eager=eager)
+    return make("overlay", base=base.base, overrides=fields, reason=eager, eager=eager)
+
+
+def _projection_row(row, col):
+    """Keep failures from unread siblings, leaving ordinary holds local."""
+    fields = row.fields if row.kind == "new" else row.overrides
+    errors = [_row_argument_error(v) for k, v in fields.items() if k != col]
+    if row.kind == "overlay" and col in fields:
+        errors.insert(0, _row_argument_error(row.base))
+    error = _sql_coalesce(errors)
+    return row.with_hold(None, error, error) if error else row
 
 
 def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx=None, call_stack=()):
@@ -2241,17 +2275,7 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
         val = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[2], "thing", bindings, layers, table_ctx, call_stack)
         if isinstance(val, _SqlRowKeys):
             raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
-        if base.kind in ("new", "overlay"):
-            fields = dict(base.fields if base.kind == "new" else base.overrides)
-            # Replacing a field cannot undo evaluation of its old value.
-            eager = base.eager
-            if col in fields:
-                eager = _sql_coalesce([eager, _row_argument_error(fields[col])])
-            fields[col] = val
-            if base.kind == "new":
-                return _SqlRow("new", fields=fields, reason=eager, eager=eager)
-            return _SqlRow("overlay", base=base.base, overrides=fields, reason=eager, eager=eager)
-        return _SqlRow("overlay", base=base, overrides={col: val})
+        return _updated_row(base, col, val)
     if word not in tpl:
         raise NoSQL("the word %r has no SQL yet (step %r of %s)" % (word, s["name"], program))
     if tpl[word] in ("@column", "@whole column"):
@@ -2815,6 +2839,8 @@ class _TableSQL:
         return got
 
     def _trow_get_field(self, row, col, program):
+        if row.kind in ("new", "overlay"):
+            row = _projection_row(row, col)
         if row.kind == "source":
             got = _TScalar(self.col_ref(row.row_ref, col), None, None, None)
             return self._wrap_trow_hold(got, row.held, row.reason, row.eager)
@@ -3212,15 +3238,7 @@ class _TableSQL:
             val = self._eval_arg(args[2], "thing", frames)
             if isinstance(val, (_TRel, _TGroups, _TGroupResult, _TRowKeys)):
                 raise NoSQL("with field value not supported in SQL (step %r of %s)" % (s["name"], program))
-            if base.kind == "new":
-                nf = dict(base.fields)
-                nf[col] = val
-                return _TRowVal("new", fields=nf)
-            if base.kind == "overlay":
-                ov = dict(base.overrides)
-                ov[col] = val
-                return _TRowVal("overlay", base=base.base, overrides=ov)
-            return _TRowVal("overlay", base=base, overrides={col: val})
+            return _updated_row(base, col, val)
 
         # Row-key and group-key inspection
         if word == "keys of":

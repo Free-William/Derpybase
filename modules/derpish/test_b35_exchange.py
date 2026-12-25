@@ -114,7 +114,9 @@ class Exchange(unittest.TestCase):
         key = program(lang, 'sum probe', 'xs', [('answer', 'total of', 'xs')])
         ns = {}
         exec(cp.to_python(lang, *key), ns)
-        for producer, reader in [(ns, vars(dl)), (vars(dl), ns)]:
+        other = {}
+        exec(cp.to_python(lang, *key), other)
+        for producer, reader in [(ns, vars(dl)), (vars(dl), ns), (ns, other)]:
             part = producer['Counted'](value=40, held=1)
             size = reader['Counted'](value=8, held=1)
             self.assertEqual(reader['counted_total']([part, 5]), dict(value=45, held=1))
@@ -143,3 +145,33 @@ class Exchange(unittest.TestCase):
                     self.assertEqual(db.execute(cp.to_sql(lang, *key, 'cases')).fetchall(),
                                      [(None, 'SQL cannot read date form us'),
                                       ('{"day":1,"k":2}' if end == 'with' else 1, None)])
+
+    def test_projection(self):
+        lang = dl.Language()
+        db = sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.execute('CREATE TABLE cases(ord, x)')
+        for op, args in [('new row', '"day"|day'), ('with', 'row|"day"|day')]:
+            for field in ['day', 'other']:
+                pred = program(lang, 'day probe', 'row', [
+                    ('x', 'field', 'row|"x"'), *eager_date(),
+                    ('old', op, args), ('updated', 'with', f'old|"{field}"|1'),
+                    ('obj', 'with', 'updated|"extra"|2'),
+                    ('v', 'field', f'obj|"{field}"'), ('answer', 'is whole number', 'v')])
+                for mode in ['direct', 'count where']:
+                    key = pred if mode == 'direct' else program(
+                        lang, 'batch probe', 'rows', [('answer', mode, 'rows|day probe')])
+                    engines = _three_engines(lang, *key)
+                    sql = cp.to_sql(lang, *key, 'cases', order_col='ord')
+                    for x in ['2026-01-01', 'bad']:
+                        with self.subTest(op=op, field=field, mode=mode, x=x):
+                            db.execute('DELETE FROM cases')
+                            db.execute('INSERT INTO cases VALUES (1, ?)', (x,))
+                            arg = {'x': x} if mode == 'direct' else [{'x': x}]
+                            for _, run, _ in engines:
+                                if x == 'bad':
+                                    self.assertRaises(ValueError, run, arg)
+                                else:
+                                    self.assertEqual(run(arg), 1)
+                            expected = (None, 'SQL cannot read date form us') if x == 'bad' else (1, None)
+                            self.assertEqual(db.execute(sql).fetchone(), expected)

@@ -494,6 +494,12 @@ class TemplateExplain(unittest.TestCase):
                 f"The field{mark}s default aggregation is called distinct count.",
                 f"paid_amt{mark}s aggregation is labeled as distinct count.",
             ])
+        for subj in ("paid_amt", "fct_claim.paid_amt", "column:fct_claim.paid_amt"):
+            bad_templates.extend([
+                f"The default aggregation for {subj} is called distinct count.",
+                f"The default aggregation for {subj} is labeled as distinct count.",
+                f"The default aggregation for {subj} caption: distinct count.",
+            ])
         for bad in bad_templates:
             with self.subTest(bad=bad):
                 res = TE.serve_explain(rows, rewrite=bad)
@@ -502,7 +508,7 @@ class TemplateExplain(unittest.TestCase):
                 self.assertTrue(any("count" in msg for _, msg in res["rejected"]), res["rejected"])
 
         # Positive controls: subject position, explicit label-reference cues, and field/label display wording pass.
-        for good in (
+        good_templates = [
             "Distinct count is a measure summed by default in Claims.",
             "Distinct count (paid_amt) is a measure (99% sure), summed by default.",
             "paid_amt is a measure summed by default. Caption: Distinct count.",
@@ -521,7 +527,16 @@ class TemplateExplain(unittest.TestCase):
             "paid_amt is a measure summed by default and shown as Distinct count.",
             "The proposal would show Distinct count as a measure summed by default.",
             "The proposal shows Distinct count as the label.",
-        ):
+        ]
+        for subj in ("paid_amt", "fct_claim.paid_amt", "column:fct_claim.paid_amt"):
+            good_templates.extend([
+                f"{subj} is called Distinct count.",
+                f"The default aggregation for {subj} is called sum.",
+                f"The default aggregation for {subj} is sum. {subj} is called Distinct count.",
+                f"The default aggregation for {subj} is sum; caption: Distinct count.",
+                f"{subj} is a measure summed by default and is shown as Distinct count.",
+            ])
+        for good in good_templates:
             with self.subTest(good=good):
                 res = TE.serve_explain(rows, rewrite=good)
                 self.assertTrue(res["rewrite_kept"], res)

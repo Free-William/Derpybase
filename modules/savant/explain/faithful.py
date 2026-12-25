@@ -315,6 +315,10 @@ _PASSIVE_AGG_AFTER = re.compile(
 )
 
 
+_SENT_SPLIT_RE = re.compile(r"[.!?;:\n]")
+_COLON_SEG_SPLIT_RE = re.compile(r"[.!?;:(\n,]")
+
+
 def _subject_names(rows):
     """Normalized subject identifiers from rows (e.g. 'fct_claim.paid_amt', 'paid_amt')."""
     seen, out = set(), []
@@ -332,19 +336,32 @@ def _subject_names(rows):
     return out
 
 
-def _is_label_ref_context(before, after):
+def _last_clause_segment(text, delim_re, rows=()):
+    """Return text after the last delimiter outside known qualified subject identifiers."""
+    masked = text
+    subj_parts = [re.escape(s) for s in _subject_names(rows) if delim_re.search(s)]
+    if subj_parts:
+        pat = re.compile(r"(?<![a-z0-9_])(?:" + "|".join(subj_parts) + r")(?![a-z0-9_])", re.I)
+        masked = pat.sub(lambda m: "x" * len(m.group(0)), masked)
+    last_end = 0
+    for m in delim_re.finditer(masked):
+        last_end = m.end()
+    return text[last_end:]
+
+
+def _is_label_ref_context(before, after, rows=()):
     """True for explicit naming/label cues unless the subject or complement is an aggregation."""
     if _PASSIVE_AGG_AFTER.search(after):
         return False
     m_colon = _LABEL_REF_COLON_SUFFIX.search(before)
     if m_colon:
-        seg = re.split(r"[.!?;:(\n,]", before[:m_colon.start()])[-1]
+        seg = _last_clause_segment(before[:m_colon.start()], _COLON_SEG_SPLIT_RE, rows)
         return not _AGG_SUBJECT_WORD.search(seg)
     m_verb = _LABEL_REF_VERB_SUFFIX.search(before)
     if not m_verb:
         return False
     prefix = before[:m_verb.start()]
-    sent = re.split(r"[.!?;:\n]", prefix)[-1]
+    sent = _last_clause_segment(prefix, _SENT_SPLIT_RE, rows)
     clauses = re.split(
         r"(?:,\s*(?:and|but|while|so)\b|,\s+|\b(?:and|but|while|so|whose|where|that)\b)",
         sent,
@@ -383,7 +400,7 @@ def _is_passive_display_label_context(before, after, rows):
         re.I,
     ):
         return True
-    clause = re.split(r"[.!?;:\n]", prefix)[-1].lstrip()
+    clause = _last_clause_segment(prefix, _SENT_SPLIT_RE, rows).lstrip()
     m_head = re.match(
         r"^" + field_or_label + r"(?:\s*\([^)]*\))?\s+"
         r"(?:is|was|looks\s+like|appears\s+to\s+be|should\s+be|would\s+be)\b",
@@ -400,7 +417,7 @@ def _is_passive_display_label_context(before, after, rows):
 
 
 def _is_multiword_label_context(before, after, rows=()):
-    if _is_label_ref_context(before, after):
+    if _is_label_ref_context(before, after, rows):
         return True
     if _is_passive_display_label_context(before, after, rows):
         return True

@@ -2768,3 +2768,28 @@ at,by,item,attr,value
 2026-12-24T19:25:56Z,claude/brain-carnival-download,fork:carnival-is-the-download,pick_receipt,chat:2026-12-24T19:21:44Z
 2026-12-24T19:25:56Z,claude/brain-carnival-download,fork:carnival-is-the-download,human_pick,one-name
 2026-12-24T19:25:56Z,claude/brain-carnival-download,fork:carnival-is-the-download,human_why,Will: let the Brain Carnival be both the section and the thing you can use or download
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout,ask,Can either W13 routing table handle unseen tasks with its existing checks?
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout,where,pr:1119
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout,where,pr:1121
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout,where,msg:cloud/442
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout,area,W13 routing
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout,stakes,reversible
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout,origin,reconstructed
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout,status,open
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout,note,"Cloud recorded the round verdict at this time. Keep both drafts. Seal 7226f93b09e5cab1c2d606982972112933f092326b75f542de10feead171f877. No matched model replies, so savings are unmeasured."
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/derpy,label,W13 derpy routing table
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/derpy,depth,built
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/derpy,evidence,pr:1119
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/derpy,evidence,commit:b55ca256
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/derpy,evidence,team/Discussions/2026-12-25-w13-heldout-codex-derpy.md
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/derpy,evidence,team/Discussions/2026-12-25-w13-heldout-tasks-antigravity-derpy.md
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/derpy,result,All 120 held across HO01–HO10. 12 code catches. The gate rejected all ten gold answers. An undeclared kind should reach the model without unrelated checks.
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/derpy,verdict,data
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/beast,label,W13 beast routing table
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/beast,depth,built
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/beast,evidence,pr:1121
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/beast,evidence,commit:75392827
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/beast,evidence,team/Discussions/2026-12-25-w13-heldout-codex-beast.md
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/beast,evidence,team/Discussions/2026-12-25-w13-heldout-tasks-antigravity-derpy.md
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/beast,result,All 120 held across HO01–HO10. 24 code catches. The gate rejected all ten gold answers. An undeclared kind should reach the model without unrelated checks.
+2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/beast,verdict,data

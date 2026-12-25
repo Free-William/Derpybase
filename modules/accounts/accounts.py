@@ -79,13 +79,13 @@ def approver_for(entity):
     return None
 
 
-def approve(conn, entity, by, decision_id, at):
+def approve(conn, entity, by, decision_id, at, on=None):
     """Four-eyes approval for any accounts or rights entity: `by` must hold the capability approvers.csv names for its
     prefix and must not have proposed it. An entity no approvers row covers is refused, never waved through."""
     a = approver_for(entity)
     if a is None:
         raise k.Refusal(["no approvers row covers %s, so nobody may approve it here" % entity])
-    snap = _rights_on(conn, at)
+    snap = _rights_on(conn, at, on)
     proposers = _proposers(conn, entity)
     problems = []
     if by in proposers:
@@ -432,8 +432,15 @@ def gather_records(ctx):
     keys = {(l.get("acct.kind"), l.get("acct.value")) for l in links}
     rows = [r for r in rt.believed_in_order(conn, ctx["at"])
             if r[3] != "rejected" and not r[0].startswith(NOT_DATA)]
-    held = conn.execute("SELECT entity, attr, value FROM holds WHERE entity IS NOT NULL ORDER BY hold_id").fetchall()
-    ents = {e for e, a, v, *_ in rows if (a, v) in keys} | {e for e, a, v in held if (a, v) in keys}
+    held = conn.execute("SELECT entity, attr, value FROM holds WHERE entity IS NOT NULL AND held_at <= ? ORDER BY hold_id",
+                        (k._read_time(conn, ctx["at"]),)).fetchall()
+    # Only approved rows can tie an existing record to the person. A proposal or a held row that says "this is m06's"
+    # counts only for an entity with no approved rows at all, so nobody can steer a see or a forget onto someone
+    # else's record by proposing a link value (break-it C86 F1).
+    vetted = {e for e, a, v, appr, *_ in rows if appr == "approved"}
+    ents = {e for e, a, v, appr, *_ in rows if appr == "approved" and (a, v) in keys}
+    ents |= {e for e, a, v, appr, *_ in rows if appr != "approved" and (a, v) in keys and e not in vetted}
+    ents |= {e for e, a, v in held if (a, v) in keys and e not in vetted}
     found = {}
     for e, a, v, *_ in rows + [tuple(h) for h in held]:
         if e in ents and v is not None and v != ERASED:
@@ -610,7 +617,12 @@ def erase(ctx):
                 n += conn.execute("UPDATE %s SET value=? WHERE entity=? AND attr=? AND IFNULL(value,'')<>?" % table,
                                   (ERASED, e, a, ERASED)).rowcount
         # receipts are free text: a value written into one is erased there too, whole words only
-        scrub = sorted((v for v in values if len(v) >= 3 and not _is_number(v)), key=len, reverse=True)
+        # only values that are the person's alone: a care manager's name or a code shared with other people's rows
+        # stays in everyone else's receipts (break-it C86 F2)
+        mine = set(targets)
+        shared = {v for v in values
+                  if any(ea not in mine for ea in conn.execute("SELECT entity, attr FROM store WHERE value=?", (v,)))}
+        scrub = sorted((v for v in values if len(v) >= 3 and not _is_number(v) and v not in shared), key=len, reverse=True)
         for rid, att, step, cols in conn.execute("SELECT run_id, attempt, step, read || char(31) || IFNULL(wrote,'') || "
                                                  "char(31) || IFNULL(detail,'') FROM receipts").fetchall():
             new = cols
@@ -639,9 +651,14 @@ def close_account(ctx, by, approve_it, decision_id):
                                   "AND approval='proposed'", (subject,)).fetchone()
     if not pending:
         return True, "%s was already closed" % subject
+    # deciding either way takes set_accounts and someone other than who proposed the closing (break-it C86 F5)
+    if not _rights_on(ctx["conn"], ctx["at"], ctx.get("on")).can(by, "set_accounts", "accounts")["allowed"]:
+        raise k.Refusal(["%s doesn't hold set_accounts, so can't decide closing %s" % (by, subject)])
+    if by in _proposers(ctx["conn"], subject):
+        raise k.Refusal(["%s proposed closing %s and can't also decide it" % (by, subject)])
     if not approve_it:
         return False, "%s refused closing %s" % (by, subject)
-    approve(ctx["conn"], subject, by, decision_id, ctx["at"])
+    approve(ctx["conn"], subject, by, decision_id, ctx["at"], on=ctx.get("on"))
     return True, "%s approved closing %s" % (by, subject)
 
 

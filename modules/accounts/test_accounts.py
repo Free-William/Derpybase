@@ -744,5 +744,44 @@ class FourthRecheck(unittest.TestCase):
                               digest=s["ctx"]["erase_digest"])
         self.assertEqual(s["waiting_on"], "close")
 
+
+class DeeperBreakIt(unittest.TestCase):
+    """Antigravity's deeper break-it round on PR 1096 (C86, 2026-12-25): the parts this PR introduced or widened."""
+
+    def setUp(self):
+        self.c = ac.demo()
+
+    def poison(self):
+        ac.propose(self.c, "poison", [{"entity": "claim:c04", "attr": "claim.member", "value": "m06"}], NOW, "user:bob")
+
+    def test_f1_a_proposed_link_value_cannot_steer_a_see_or_a_forget(self):
+        self.poison()
+        ac.ask(self.c, "req:s1", "acct:m06", "see", "user:member-m06", "2026-12-12T06:01Z")
+        s = ac.handle(self.c, "req:s1", "user:pat", "2026-12-12T06:01Z", on=TODAY)
+        self.assertNotIn("claim:c04", s["ctx"]["records"])
+        ac.ask(self.c, "req:f1", "acct:m06", "forget", "user:member-m06", "2026-12-12T06:02Z")
+        s = ac.handle(self.c, "req:f1", "user:pat", "2026-12-12T06:02Z", on=TODAY)
+        self.assertFalse([e for e, a in s["ctx"]["to_erase"] if e == "claim:c04"])
+
+    def test_f2_forget_leaves_shared_values_in_other_peoples_receipts(self):
+        k._receipts(self.c, "elsewhere", [("note", "", "", "", "pass", "care manager user:frank reviewed claim:c02")])
+        ac.ask(self.c, "req:f1", "acct:m06", "forget", "user:member-m06", NOW)
+        s = ac.handle(self.c, "req:f1", "user:pat", NOW, on=TODAY)
+        ac.resume_request(self.c, s, "user:dana", at=latest(self.c), approve_it=True, decision_id="f",
+                          digest=s["ctx"]["erase_digest"])
+        detail = self.c.execute("SELECT detail FROM receipts WHERE run_id='elsewhere'").fetchone()[0]
+        self.assertIn("user:frank", detail)
+
+    def test_f5_refusing_a_closing_takes_set_accounts(self):
+        ac.ask(self.c, "req:f1", "acct:m06", "forget", "user:member-m06", NOW)
+        s = ac.handle(self.c, "req:f1", "user:pat", NOW, on=TODAY)
+        s = ac.resume_request(self.c, s, "user:dana", at=latest(self.c), approve_it=True, decision_id="f",
+                              digest=s["ctx"]["erase_digest"])
+        self.assertEqual(s["waiting_on"], "close")
+        with self.assertRaises(k.Refusal):
+            ac.resume_request(self.c, s, "user:alice", at=latest(self.c), approve_it=False, decision_id="no")
+        s = ac.resume_request(self.c, s, "user:carol", at=latest(self.c), approve_it=True, decision_id="fc")
+        self.assertEqual(s["status"], "done", s.get("why"))
+
 if __name__ == "__main__":
     unittest.main()

@@ -174,7 +174,8 @@ def install(conn, learned_at):
 def _pivot(prefix, attrs, extra=""):
     cols = ",\n    ".join("MAX(CASE WHEN attr='%s%s' THEN value END) AS %s" % (P, a, a) for a in attrs)
     return ("SELECT entity,\n    %s,\n    CASE WHEN SUM(approval <> 'approved') = 0 THEN 'approved' ELSE 'proposed' END AS approval%s\n"
-            "  FROM current WHERE entity GLOB '%s*' GROUP BY entity" % (cols, extra, prefix))
+            "  FROM authoritative a WHERE entity GLOB '%s*' AND (approval = 'approved' OR NOT EXISTS ("
+            "SELECT 1 FROM current c WHERE c.entity = a.entity AND c.approval = 'approved')) GROUP BY entity" % (cols, extra, prefix))
 
 
 VIEWS = """
@@ -2192,8 +2193,12 @@ def _compile(conn, s, req, fields, joins, known_at):
 
 # ---------------------------------------------------------------- the hybrid: Boolean key sets and a star
 
-_TOK = re.compile(r'\s*("[^"]*"|\(|\)|!=|<=|>=|=|<|>|\band\b|\bor\b|\bnot\b|\bin\b|[A-Za-z_][\w.:-]*\s*\((?:[^()]*)\)|[^\s()=<>!]+)')
+_TOK = re.compile(r'\s*("(?:[^"\\]|\\.)*"|\(|\)|!=|<=|>=|=|<|>|\band\b|\bor\b|\bnot\b|\bin\b|[A-Za-z_][\w.:-]*\s*\((?:[^()]*)\)|[^\s()=<>!]+)')
 _ks_seq = {"n": 0}
+
+
+class _Literal(str):
+    """A quoted operand remains one value even inside an IN list."""
 
 
 def _tokens(expr):
@@ -2203,7 +2208,7 @@ def _tokens(expr):
         if not m or m.end() == pos:
             raise ValueError("can't read the expression at: %r" % expr[pos:pos + 20])
         t = m.group(1).strip()
-        out.append(t[1:-1] if len(t) > 1 and t[0] == t[-1] == '"' else t)   # a quoted value may hold spaces
+        out.append(_Literal(json.loads(t)) if len(t) > 1 and t[0] == t[-1] == '"' else t)   # a quoted value may hold spaces
         pos = m.end()
         while pos < len(expr) and expr[pos].isspace():
             pos += 1
@@ -2350,8 +2355,9 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
             if take() != "(":
                 raise ValueError("in needs (a|b|c)")
             vals = []
-            while peek() != ")":
-                vals += [v for v in take().split("|") if v]
+            while peek() != ")" or isinstance(toks[pos["i"]], _Literal):
+                item = take()
+                vals.extend([str(item)] if isinstance(item, _Literal) else [v for v in item.split("|") if v])
             take()
             if numeric(attr, kind):
                 sql = "SELECT DISTINCT entity FROM %s WHERE attr = %s AND CAST(value AS REAL) IN (%s)" % (
@@ -2579,8 +2585,21 @@ def key_filter(conn, entity_kind, expr, cutoff=None, audience="internal", valid_
     attribute), or a dict {"lacks": True}, {"held": True}, {"origin": o}, {"approval": p}, {"cmp": "<", "value": v}.
     Returns {keys, count, of, atoms, expr, receipt}; the receipt is written like a query's."""
     if isinstance(expr, list):
+        # Serialize operands separately from grammar for replay. keyset binds each decoded
+        # literal through param(), including list items containing whitespace or pipes.
+        def literal(value):
+            return json.dumps(str(value), ensure_ascii=False)
+
         text = ""
         for i, st in enumerate(expr):
+            name = st.get("flag") or st.get("attribute")
+            value = st.get("value")
+            if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_][\w.:-]*", name)
+                    or (st.get("op") or "AND").upper() not in ("AND", "OR", "AND NOT")
+                    or (isinstance(value, dict) and "cmp" in value
+                        and value["cmp"] not in ("=", "!=", "<", "<=", ">", ">="))):
+                text = ""
+                break
             if st.get("flag"):
                 atom_s = "flag(%s)" % st["flag"]
             else:
@@ -2591,15 +2610,15 @@ def key_filter(conn, entity_kind, expr, cutoff=None, audience="internal", valid_
                     atom_s = "held(%s)" % a
                 elif isinstance(v, dict) and ("origin" in v or "approval" in v):
                     kk = "origin" if "origin" in v else "approval"
-                    atom_s = "%s(%s) = %s" % (kk, a, v[kk])
+                    atom_s = "%s(%s) = %s" % (kk, a, literal(v[kk]))
                 elif isinstance(v, dict) and "cmp" in v:
-                    atom_s = "%s %s %s" % (a, v["cmp"], v["value"])
+                    atom_s = "%s %s %s" % (a, v["cmp"], literal(v["value"]))
                 elif isinstance(v, list):
-                    atom_s = "%s in (%s)" % (a, "|".join(str(x) for x in v))
+                    atom_s = "%s in (%s)" % (a, " ".join(literal(x) for x in v))
                 elif v is None:
                     atom_s = "has(%s)" % a
                 else:
-                    atom_s = "%s = %s" % (a, v)
+                    atom_s = "%s = %s" % (a, literal(v))
             op = (st.get("op") or "AND").upper()
             if i == 0:
                 text = ("not " if op == "AND NOT" else "") + atom_s

@@ -130,6 +130,33 @@ def t6_refusals():
           sl.plan(conn, {"measures": ["claim_form"]})["status"] == "refused: not a measure")
 
 
+def t78_safety():
+    conn, _ = fresh()
+    for value in ("New Town", 'A "quoted" place', "A|B", ")", "and"):
+        for form in (value, [value], {"cmp": "=", "value": value}):
+            r = sl.key_filter(conn, "member", [{"attribute": "zip3", "value": form}])
+            check("literal round trip " + repr(form), r["status"] == "ok" and r["count"] == 0
+                  and sl.keyset(conn, r["plan_keyset"]["expr"], "member")["count"] == 0)
+    for form in ("Family medicine", ["Family medicine", "No such specialty"], {"cmp": "=", "value": "Family medicine"}):
+        result = sl.key_filter(conn, "provider", [{"attribute": "specialty", "value": form}])
+        check("spaced specialty selects eight providers", result.get("count") == 8)
+    check("Boolean words remain data", sl.key_filter(conn, "member", [
+          {"attribute": "sex", "value": "F or sex = M"}]).get("count") == 0)
+    before = sl.plan(conn, Q)["rows"]
+    for entity, attr in (("dimval:specialty_subgroup/primary-care", "parent_value"),
+                         ("field:paid_amount", "label"), ("surface:tall", "sql_object")):
+        view = {"dimval": "sem_dimvals", "field": "sem_field_rows", "surface": "sem_surfaces"}[entity.split(":")[0]]
+        def snapshot():
+            return conn.execute("SELECT * FROM " + view + " WHERE entity=?", (entity,)).fetchall()
+        old = snapshot()
+        sl.admit_rows(conn, "pending-" + attr, [(entity, attr, "Pending")], "2099-01-01T00:00:00Z",
+                      origin="inferred", policy={"name": "pending", "auto_approve": ()})
+        check("pending row present " + entity, conn.execute(
+            "SELECT 1 FROM current WHERE entity=? AND attr=? AND approval='proposed'", (entity, sl.P + attr)).fetchone())
+        check("approved pivot survives proposal " + entity, old and snapshot() == old)
+    check("proposal leaves governed rows intact", sl.plan(conn, Q).get("rows") == before)
+
+
 def t7_proposed_never_leaks():
     conn, _ = fresh()
     sl.admit_rows(conn, "new-measure", [("term:avg_paid", "meaning", "proposed average"), ("term:avg_paid", "type", "decimal"),

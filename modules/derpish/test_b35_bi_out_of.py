@@ -121,7 +121,7 @@ class TestB35BiOutOfSQL(unittest.TestCase):
             ("all_zero_n", [{"mean": 10, "n": 0}, {"mean": 20, "n": 0}], ("held", "out of nothing")),
             ("negative_n", [{"mean": 10, "n": -1}], ("held", "negative sample size")),
             ("negative_n_cancels_zero_den", [{"mean": 10, "n": -1}, {"mean": 10, "n": 1}], ("held", "negative sample size")),
-            ("negative_n_beats_blank_mean", [{"mean": None, "n": -1}], ("held", "negative sample size")),
+            ("blank_mean_and_negative_n", [{"mean": None, "n": -1}], ("held", "mean is blank; negative sample size")),
             ("blank_mean_n_pos", [{"mean": 5, "n": 1}, {"mean": None, "n": 1}], ("held", "mean is blank")),
             ("blank_mean_n_zero", [{"mean": 5, "n": 1}, {"mean": None, "n": 0}], ("held", "mean is blank")),
             ("text_mean", [{"mean": "3", "n": 2}], ("held", "mean '3' is not a whole number")),

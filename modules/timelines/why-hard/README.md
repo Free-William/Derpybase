@@ -48,8 +48,9 @@ Derpish (PRs 514, 518), the pruned-fork hunt (PR 510), the architecture walk's h
   asking for, so the biggest root and an existing need meet in one change.
 - **Decision tables, truth tables, FPGA lookup tables and bitmap indexes are one object.** The 1962 decision table
   faded because nobody could check a big table by hand; a machine now checks every combination in a second.
-- **Hidden guarantees between facts.** Folding the gate back into a decision table only gave its 13 rows once one
-  guarantee was written down: a blank value counts as fitting its type and as being on the list. That rule lived
+- **Hidden guarantees between facts.** Folding the gate back into a decision table only gave its shortest form (one
+  rule per gate row, two for a row that means either of two facts) once one guarantee was written down: a blank value
+  counts as fitting its type and as being on the list. That rule lived
   only inside the facts code. It's exactly the kind of dependency a later fix trips over.
 
 ## The try: one table, four machines (path P4, two levels)
@@ -59,15 +60,15 @@ match wins) on four machines, every one generated from the rows.
 
 | Machine | Result |
 |---|---|
-| Derpish interpreter (the spec) | Every one of the 2,048 combinations of the gate's 11 yes/no inputs, written to `lut.csv` |
-| Lookup in numpy | 16,000 messy invented rows: 0 differ from the interpreter (under 10 ms against about 2 s for the interpreter and 23 ms for the C chain with its lane packing; a note, not a claim) |
-| Decision table (Y / N / -) | Folding the lookup back gives exactly 13 rules, one per gate row, in gate order (`table.csv`); it expands back to the lookup exactly |
-| C | A 2,048-byte table; all keys agree |
-| Verilog | The folded table as one `casez` and the raw lookup as a `case`; Yosys proves them equal on every key (a planted wrong outcome is caught). 21 four-input FPGA lookup tables from the folded form, 52 from the raw lookup |
+| Derpish interpreter (the spec) | Every one of the 4,096 combinations of the gate's 12 yes/no inputs, written to `lut.csv` (2,176 of them can't come from the facts) |
+| Lookup in numpy | 4,801 messy invented rows: 0 differ from the interpreter (under 5 ms against about 0.75 s for the interpreter and 8 ms for the C chain with its lane packing; a note, not a claim) |
+| Decision table (Y / N / -) | Folding the lookup back gives 15 rules covering the 13 gate rows in gate order (`table.csv`); it expands back to the lookup exactly. Rows 3 and 9 take two rules each: since kernel v0.3.7, "disagree" means two versions of one key *or* an overlapping period, and a Y/N/- line can only say *and* |
+| C | A 4,096-byte table; all keys agree |
+| Verilog | The folded table as one `casez` and the raw lookup as a `case`; Yosys proves them equal on every key (a planted wrong outcome is caught). 23 four-input FPGA lookup tables from the folded form, 50 from the raw lookup |
 
 What it adds: a readable decision-table view of any first-match chain, a lookup back end that needs no chain, and a
 new row type, [`implied.csv`](tries/lut/implied.csv), for what facts guarantee about each other (checked on the data:
-70 distinct input combinations seen, none breaks it). The Verilog is proved, not simulated on a board.
+92 distinct input combinations seen, none breaks it). The Verilog is proved, not simulated on a board.
 
 `hw.py` needs Yosys (`pip install yowasp-yosys`); CI runs `test_whyhard.py` (rows checks, planted breaks, and the
 lookup against the interpreter) without it.

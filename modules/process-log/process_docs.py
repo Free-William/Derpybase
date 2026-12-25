@@ -24,6 +24,7 @@ import csv
 import importlib.util
 import os
 import pathlib
+import re
 import sys
 import tempfile
 
@@ -32,6 +33,9 @@ ROWS = os.path.join(HERE, "rows")
 REPO = os.path.dirname(os.path.dirname(HERE))
 DOCS_CSV = os.path.join(ROWS, "process-docs.csv")
 STOPS_CSV = os.path.join(ROWS, "process-doc-stops.csv")
+WORKFLOWS_DIR = os.path.join(REPO, ".github", "workflows")
+CENTRAL_WORKFLOW = "process-log.yml"
+REQUIRED_EVENTS = ("pull_request", "push")
 
 DOC_HEADER = ["id", "path", "status", "rows_source", "verifier", "ci_workflow", "note"]
 STOP_HEADER = ["id", "path", "category", "why_not_rows_yet", "partial_checks", "next_step"]
@@ -354,11 +358,289 @@ def render_document(row, cache=None):
     return VERIFIERS[v](row, cache)
 
 
-def check_all(docs_csv=DOCS_CSV, stops_csv=None, doc_rows=None, stop_rows=None, overrides=None):
-    """Validate the registry and verify every checked_equal process doc matches its rows byte-for-byte.
+def _strip_yaml_comment(line):
+    """Strip an unquoted `# ...` comment from a YAML line."""
+    quote = None
+    i = 0
+    while i < len(line):
+        ch = line[i]
+        if quote is None:
+            if ch in ("'", '"'):
+                quote = ch
+            elif ch == "#" and (i == 0 or line[i - 1].isspace()):
+                return line[:i]
+        elif ch == "\\" and quote == '"':
+            i += 1
+        elif ch == quote:
+            if quote == "'" and i + 1 < len(line) and line[i + 1] == "'":
+                i += 1
+            else:
+                quote = None
+        i += 1
+    return line
+
+
+def _unquote_yaml(raw):
+    s = raw.strip()
+    if len(s) >= 2 and s[0] == s[-1] and s[0] in ("'", '"'):
+        inner = s[1:-1]
+        if s[0] == "'":
+            return inner.replace("''", "'")
+        return inner.replace('\\"', '"').replace("\\\\", "\\")
+    return s
+
+
+def _parse_flow_list(raw):
+    s = raw.strip()
+    if not (s.startswith("[") and s.endswith("]")):
+        raise ValueError("malformed inline YAML list: %r" % raw)
+    inner = s[1:-1].strip()
+    if not inner:
+        return []
+    items = []
+    buf = []
+    quote = None
+    i = 0
+    while i < len(inner):
+        ch = inner[i]
+        if quote is None:
+            if ch in ("'", '"'):
+                quote = ch
+                buf.append(ch)
+            elif ch == ",":
+                items.append(_unquote_yaml("".join(buf)))
+                buf = []
+            else:
+                buf.append(ch)
+        else:
+            buf.append(ch)
+            if ch == "\\" and quote == '"' and i + 1 < len(inner):
+                i += 1
+                buf.append(inner[i])
+            elif ch == quote:
+                if quote == "'" and i + 1 < len(inner) and inner[i + 1] == "'":
+                    i += 1
+                    buf.append(inner[i])
+                else:
+                    quote = None
+        i += 1
+    if buf:
+        items.append(_unquote_yaml("".join(buf)))
+    return items
+
+
+def parse_workflow_triggers(yaml_text):
+    """Parse GitHub Actions `on:` event path/branch filters (stdlib only).
+
+    Returns {event_name: {"paths": list|None, "paths-ignore": list|None, "branches": list|None}}.
+    """
+    events = {}
+    lines = yaml_text.replace("\r\n", "\n").split("\n")
+    in_on = False
+    event_indent = None
+    cur_event = None
+    active_key = None
+    active_indent = None
+
+    for raw_line in lines:
+        cleaned = _strip_yaml_comment(raw_line).rstrip()
+        if not cleaned.strip():
+            continue
+        indent = len(cleaned) - len(cleaned.lstrip(" "))
+        stripped = cleaned.lstrip(" ")
+
+        if indent == 0:
+            if stripped.startswith("on:"):
+                rest = stripped[3:].strip()
+                if rest.startswith("["):
+                    for ev in _parse_flow_list(rest):
+                        events[ev] = {"paths": None, "paths-ignore": None, "branches": None}
+                    return events
+                in_on = True
+                event_indent = None
+                cur_event = None
+                active_key = None
+                active_indent = None
+                continue
+            if in_on:
+                break
+            continue
+
+        if not in_on:
+            continue
+
+        if event_indent is None:
+            event_indent = indent
+
+        if indent == event_indent and not stripped.startswith("- "):
+            ev_name = stripped.split(":", 1)[0].strip()
+            ev_name = _unquote_yaml(ev_name)
+            cur_event = ev_name
+            events.setdefault(cur_event, {"paths": None, "paths-ignore": None, "branches": None})
+            active_key = None
+            active_indent = None
+            continue
+
+        if cur_event is None:
+            continue
+
+        if stripped.startswith("- "):
+            if active_key is not None and indent >= active_indent:
+                events[cur_event][active_key].append(_unquote_yaml(stripped[2:]))
+            continue
+
+        if ":" in stripped:
+            key, rest = stripped.split(":", 1)
+            key = _unquote_yaml(key)
+            rest = rest.strip()
+            if key in ("paths", "paths-ignore", "branches"):
+                if rest.startswith("["):
+                    events[cur_event][key] = _parse_flow_list(rest)
+                    active_key = None
+                    active_indent = None
+                elif rest == "":
+                    events[cur_event][key] = []
+                    active_key = key
+                    active_indent = indent
+                else:
+                    events[cur_event][key] = [_unquote_yaml(rest)]
+                    active_key = None
+                    active_indent = None
+            else:
+                active_key = None
+                active_indent = None
+
+    return events
+
+
+def _glob_to_regex(pattern):
+    """Translate a GitHub Actions path/branch glob into an anchored regex."""
+    out = [r"\A"]
+    i = 0
+    n = len(pattern)
+    while i < n:
+        if pattern[i:i + 3] == "**/":
+            out.append("(?:.*/)?")
+            i += 3
+        elif pattern[i:i + 2] == "**":
+            out.append(".*")
+            i += 2
+        elif pattern[i] == "*":
+            out.append("[^/]*")
+            i += 1
+        elif pattern[i] == "?":
+            out.append("[^/]")
+            i += 1
+        else:
+            out.append(re.escape(pattern[i]))
+            i += 1
+    out.append(r"\Z")
+    return re.compile("".join(out))
+
+
+def match_github_paths(rel_path, patterns):
+    """Evaluate GitHub Actions ordered path patterns (including `!` negations)."""
+    matched = False
+    for raw in patterns:
+        if not raw:
+            continue
+        if raw.startswith("!"):
+            if _glob_to_regex(raw[1:]).match(rel_path):
+                matched = False
+        else:
+            if _glob_to_regex(raw).match(rel_path):
+                matched = True
+    return matched
+
+
+def _source_probe_paths(rel_src):
+    """Return concrete file paths to test workflow trigger coverage for a rows_source entry."""
+    full = os.path.join(REPO, *rel_src.split("/"))
+    if os.path.isdir(full):
+        probes = []
+        for root, dirs, files in os.walk(full):
+            dirs.sort()
+            for fn in sorted(files):
+                abs_f = os.path.join(root, fn)
+                probes.append(os.path.relpath(abs_f, REPO).replace("\\", "/"))
+        probes.append(rel_src.rstrip("/") + "/__probe__.csv")
+        return probes
+    return [rel_src]
+
+
+def check_ci_triggers(doc_rows=None, docs_csv=DOCS_CSV, workflows_dir=WORKFLOWS_DIR, workflow_overrides=None):
+    """Verify every checked_equal doc and its rows_source trigger every declared CI workflow on PR and push."""
+    workflow_overrides = workflow_overrides or {}
+    if doc_rows is None:
+        doc_rows, _ = load_registry(docs_csv)
+    errors = []
+    parsed_cache = {}
+
+    def _load_wf(wf_name):
+        if wf_name in parsed_cache:
+            return parsed_cache[wf_name]
+        if wf_name in workflow_overrides:
+            text = workflow_overrides[wf_name]
+        else:
+            if "/" in wf_name or "\\" in wf_name or ".." in wf_name or not wf_name.endswith((".yml", ".yaml")):
+                raise ValueError("unsafe workflow name %r" % wf_name)
+            wf_path = os.path.join(workflows_dir, wf_name)
+            if not os.path.isfile(wf_path):
+                raise FileNotFoundError("workflow missing: .github/workflows/%s" % wf_name)
+            with open(wf_path, encoding="utf-8", newline="") as fh:
+                text = fh.read()
+        parsed_cache[wf_name] = parse_workflow_triggers(text)
+        return parsed_cache[wf_name]
+
+    for r in doc_rows:
+        if r.get("status") != "checked_equal":
+            continue
+        did = r["id"]
+        rel = r["path"]
+        wfs = [w.strip() for w in (r.get("ci_workflow") or "").split("|") if w.strip()]
+        if not wfs or "none" in wfs:
+            errors.append("%s (%s): checked_equal row missing ci_workflow" % (did, rel))
+            continue
+        if CENTRAL_WORKFLOW not in wfs:
+            errors.append("%s (%s): ci_workflow %r must include %s" % (did, rel, r.get("ci_workflow"), CENTRAL_WORKFLOW))
+        sources = [s.strip() for s in (r.get("rows_source") or "").split("|") if s.strip()]
+        watch_targets = [("doc", rel)]
+        for src in sources:
+            for probe in _source_probe_paths(src):
+                watch_targets.append(("rows_source", probe))
+
+        for wf in wfs:
+            try:
+                events = _load_wf(wf)
+            except (OSError, ValueError) as exc:
+                errors.append("%s (%s): workflow %s load failed: %s" % (did, rel, wf, exc))
+                continue
+            for ev in REQUIRED_EVENTS:
+                if ev not in events:
+                    errors.append("%s (%s): workflow %s missing on.%s trigger" % (did, rel, wf, ev))
+                    continue
+                cfg = events[ev]
+                if ev == "push" and cfg["branches"] is not None:
+                    if not match_github_paths("master", cfg["branches"]):
+                        errors.append("%s (%s): workflow %s on.push.branches %r excludes master" % (
+                            did, rel, wf, cfg["branches"]))
+                for kind, target in watch_targets:
+                    if cfg["paths"] is not None and not match_github_paths(target, cfg["paths"]):
+                        errors.append("%s (%s): workflow %s on.%s.paths does not trigger on %s %s" % (
+                            did, rel, wf, ev, kind, target))
+                    if cfg["paths-ignore"] is not None and match_github_paths(target, cfg["paths-ignore"]):
+                        errors.append("%s (%s): workflow %s on.%s.paths-ignore excludes %s %s" % (
+                            did, rel, wf, ev, kind, target))
+    return errors
+
+
+def check_all(docs_csv=DOCS_CSV, stops_csv=None, doc_rows=None, stop_rows=None,
+              overrides=None, workflow_overrides=None):
+    """Validate the registry, CI workflow trigger coverage, and byte-for-byte row equality.
 
     overrides: optional dict {repo_relative_path: text_or_None} for deterministic drift testing
     without touching disk (None simulates a missing file).
+    workflow_overrides: optional dict {workflow_filename: yaml_text} for deterministic trigger testing.
     Returns a list of error strings (empty list means all checks passed).
     """
     overrides = overrides or {}
@@ -372,6 +654,7 @@ def check_all(docs_csv=DOCS_CSV, stops_csv=None, doc_rows=None, stop_rows=None, 
     errors = validate_registry(doc_rows=doc_rows, stop_rows=stop_rows)
     if errors:
         return errors
+    errors.extend(check_ci_triggers(doc_rows=doc_rows, workflow_overrides=workflow_overrides))
 
     cache = {}
     for r in doc_rows:

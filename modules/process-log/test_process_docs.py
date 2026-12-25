@@ -219,5 +219,99 @@ class TestDocRowsRenderer(unittest.TestCase):
             pd.render_doc_rows(p_code)
 
 
+class TestProcessDocsWorkflowTriggers(unittest.TestCase):
+    def _read_workflow(self, name="process-log.yml"):
+        with open(os.path.join(pd.WORKFLOWS_DIR, name), encoding="utf-8", newline="") as fh:
+            return fh.read()
+
+    def test_all_registered_targets_and_sources_trigger_ci_on_pr_and_push(self):
+        doc_rows, _ = pd.load_registry()
+        errs = pd.check_ci_triggers(doc_rows=doc_rows)
+        self.assertEqual(errs, [], "CI workflow trigger gaps: %r" % (errs,))
+
+    def test_decision_trail_readme_triggers_process_log_on_pr_and_push(self):
+        events = pd.parse_workflow_triggers(self._read_workflow("process-log.yml"))
+        for ev in ("pull_request", "push"):
+            self.assertIn(ev, events)
+            self.assertTrue(
+                pd.match_github_paths("decision-trail/README.md", events[ev]["paths"]),
+                "process-log.yml on.%s.paths must match decision-trail/README.md" % ev,
+            )
+
+    def test_missing_decision_trail_in_pr_or_push_trigger_fails_closed(self):
+        doc_rows, stop_rows = pd.load_registry()
+        wf_text = self._read_workflow("process-log.yml")
+        needle = '      - "decision-trail/README.md"\n'
+        self.assertEqual(wf_text.count(needle), 2)
+
+        # Drop from pull_request only
+        no_pr = wf_text.replace(needle, "", 1)
+        errs_pr = pd.check_ci_triggers(doc_rows=doc_rows, workflow_overrides={"process-log.yml": no_pr})
+        self.assertTrue(any("PD21" in e and "on.pull_request.paths" in e and "decision-trail/README.md" in e for e in errs_pr), errs_pr)
+
+        # Drop from push only
+        first_idx = wf_text.index(needle)
+        second_idx = wf_text.index(needle, first_idx + len(needle))
+        no_push = wf_text[:second_idx] + wf_text[second_idx + len(needle):]
+        errs_push = pd.check_ci_triggers(doc_rows=doc_rows, workflow_overrides={"process-log.yml": no_push})
+        self.assertTrue(any("PD21" in e and "on.push.paths" in e and "decision-trail/README.md" in e for e in errs_push), errs_push)
+
+        # check_all also fails closed when trigger is missing
+        errs_all = pd.check_all(doc_rows=doc_rows, stop_rows=stop_rows, workflow_overrides={"process-log.yml": no_pr})
+        self.assertTrue(any("PD21" in e and "on.pull_request.paths" in e for e in errs_all), errs_all)
+
+    def test_trigger_checks_catch_negation_single_star_missing_source_and_wrong_workflow(self):
+        doc_rows, _ = pd.load_registry()
+        wf_text = self._read_workflow("process-log.yml")
+
+        # 1. Negated path exclusion
+        negated = wf_text.replace(
+            '      - "decision-trail/README.md"\n',
+            '      - "decision-trail/README.md"\n      - "!decision-trail/README.md"\n',
+            1,
+        )
+        errs = pd.check_ci_triggers(doc_rows=doc_rows, workflow_overrides={"process-log.yml": negated})
+        self.assertTrue(any("PD21" in e and "on.pull_request.paths" in e for e in errs), errs)
+
+        # 2. Single `*` does not cross `/` (coordination/* misses coordination/views/duties.md)
+        single_star = wf_text.replace('      - "coordination/**"\n', '      - "coordination/*"\n', 1)
+        errs = pd.check_ci_triggers(doc_rows=doc_rows, workflow_overrides={"process-log.yml": single_star})
+        self.assertTrue(any("PD09" in e and "coordination/views/duties.md" in e for e in errs), errs)
+
+        # 3. Missing rows_source (drop project/batches/**)
+        no_batches = wf_text.replace('      - "project/batches/**"\n', "", 1)
+        errs = pd.check_ci_triggers(doc_rows=doc_rows, workflow_overrides={"process-log.yml": no_batches})
+        self.assertTrue(any("PD21" in e and "rows_source" in e and "project/batches" in e for e in errs), errs)
+
+        # 4. Declaring kernel.yml on PD21 fails because kernel.yml does not watch decision-trail/README.md
+        bad_wf = copy.deepcopy(doc_rows)
+        for r in bad_wf:
+            if r["id"] == "PD21":
+                r["ci_workflow"] = "kernel.yml|process-log.yml"
+        errs = pd.check_ci_triggers(doc_rows=bad_wf)
+        self.assertTrue(any("PD21" in e and "kernel.yml" in e and "decision-trail/README.md" in e for e in errs), errs)
+
+        # 5. Dropping process-log.yml from a checked_equal row fails closed
+        no_central = copy.deepcopy(doc_rows)
+        for r in no_central:
+            if r["id"] == "PD07":
+                r["ci_workflow"] = "get-derpy.yml"
+        errs = pd.check_ci_triggers(doc_rows=no_central)
+        self.assertTrue(any("PD07" in e and "must include process-log.yml" in e for e in errs), errs)
+
+        # 6. Push branch filter excluding master fails closed
+        wrong_branch = wf_text.replace("branches: [master]", "branches: [release]")
+        errs = pd.check_ci_triggers(doc_rows=doc_rows, workflow_overrides={"process-log.yml": wrong_branch})
+        self.assertTrue(any("excludes master" in e for e in errs), errs)
+
+        # 7. paths-ignore excluding a registered target fails closed
+        ignored = wf_text.replace(
+            '  workflow_dispatch:',
+            '    paths-ignore:\n      - "decision-trail/**"\n  workflow_dispatch:',
+        )
+        errs = pd.check_ci_triggers(doc_rows=doc_rows, workflow_overrides={"process-log.yml": ignored})
+        self.assertTrue(any("PD21" in e and "paths-ignore" in e for e in errs), errs)
+
+
 if __name__ == "__main__":
     unittest.main()

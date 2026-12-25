@@ -19,7 +19,7 @@ PD17,project/views/decisions.md,checked_equal,project/batches,project_view,kerne
 PD18,project/briefs/argon.md,checked_equal,project/batches,project_view,kernel.yml|process-log.yml,"Role brief for Argon generated from kernel batches"
 PD19,project/briefs/blind-reviewer.md,checked_equal,project/batches,project_view,kernel.yml|process-log.yml,"Role brief for blind reviewers generated from kernel batches"
 PD20,project/briefs/codex.md,checked_equal,project/batches,project_view,kernel.yml|process-log.yml,"Role brief for Codex generated from kernel batches"
-PD21,decision-trail/README.md,checked_equal,project/batches,project_view,kernel.yml|process-log.yml,"Decision trail index generated from kernel batches"
+PD21,decision-trail/README.md,checked_equal,project/batches,project_view,process-log.yml,"Decision trail index generated from kernel batches (process-log.yml triggers on standalone edits; kernel.yml also checks on project/**)"
 PD22,installer/FOR-CHATGPT.md,checked_equal,installer/rows/for-chatgpt.csv,doc_rows,process-log.yml,"ChatGPT no-shell publishing process (newly backed by rows)"
 PD23,installer/BOX-DOCTOR.md,checked_equal,installer/rows/box-doctor-doc.csv,doc_rows,process-log.yml,"Box Doctor health and P63 stewardship process (newly backed by rows)"
 PD24,installer/DIGEST.md,checked_equal,installer/rows/digest-doc.csv,doc_rows,process-log.yml,"Bus digest routing and draft process (newly backed by rows)"

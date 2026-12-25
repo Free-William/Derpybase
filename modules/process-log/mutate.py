@@ -5,6 +5,7 @@ import os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "process.py")
 GATES_SRC = os.path.join(HERE, "gates.py")
+DOCS_SRC = os.path.join(HERE, "process_docs.py")
 MUTATIONS = [
     ("since is strictly after", 'int(r["n"]) > n and', 'int(r["n"]) >= n and'),
     ("audience filter drops 'all'", '"all" in aff or ', ''),
@@ -85,6 +86,20 @@ GATES_MUTATIONS = [
      'parts = shlex.split(cmd)',
      'parts = cmd.split()'),
 ]
+PROCESS_DOCS_MUTATIONS = [
+    ("process_docs: check_all skips trigger check",
+     '    errors.extend(check_ci_triggers(doc_rows=doc_rows, workflow_overrides=workflow_overrides))',
+     '    pass'),
+    ("process_docs: single * crosses slash",
+     '        elif pattern[i] == "*":\n            out.append("[^/]*")',
+     '        elif pattern[i] == "*":\n            out.append(".*")'),
+    ("process_docs: ! negation ignored",
+     '        if raw.startswith("!"):\n            if _glob_to_regex(raw[1:]).match(rel_path):\n                matched = False',
+     '        if raw.startswith("!"):\n            pass'),
+    ("process_docs: push trigger skipped",
+     'REQUIRED_EVENTS = ("pull_request", "push")',
+     'REQUIRED_EVENTS = ("pull_request",)'),
+]
 
 
 def run(test_file="test_process.py"):
@@ -121,6 +136,7 @@ def main():
     for src_path, test_file, mutations in (
         (SRC, "test_process.py", MUTATIONS),
         (GATES_SRC, "test_gates.py", GATES_MUTATIONS),
+        (DOCS_SRC, "test_process_docs.TestProcessDocsWorkflowTriggers", PROCESS_DOCS_MUTATIONS),
     ):
         res = mutate_target(src_path, test_file, mutations)
         if res is None:

@@ -64,12 +64,34 @@ def descendants(parts):
 NUMERIC = {"min_years": " INTEGER", "max_years": " INTEGER", "min_days": " INTEGER"}
 
 
+RAW_FEEDS = ("CCLF1", "CCLF2", "CCLF3", "CCLF4", "CCLF5", "MCD_CLAIMS", "MCD_ROSTER")
+
+
+def ensure_raw(db):
+    """The raw tables the checks read, with every column the layout names: a load may lack a feed, or have made its
+    table from fewer columns. A missing column is only ever empty, never invented."""
+    cols = {}
+    with open(os.path.join(PIPE, "..", "spec", "layouts.csv"), newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            if r["feed"] in RAW_FEEDS:
+                cols.setdefault(r["feed"], []).append(r["column"])
+    for feed, want in cols.items():
+        have = [r[1] for r in db.execute("PRAGMA table_info(raw_%s)" % feed)]
+        if not have:
+            db.execute("CREATE TABLE raw_%s (%s, _drop, _file, _line INTEGER, _held)" % (feed, ", ".join('"%s"' % c for c in want)))
+            continue
+        for c in want + ["_held"]:
+            if c not in have:
+                db.execute('ALTER TABLE raw_%s ADD COLUMN "%s"' % (feed, c))
+
+
 def install(db):
     """The knowledge rows as tables beside the load, and the flag tables if a saved load predates them."""
     db.execute("CREATE TABLE IF NOT EXISTS c_px (ver, px, day)")
     db.execute("CREATE TABLE IF NOT EXISTS r_flag (flag PRIMARY KEY, rule, kind, member, day, a_chain, a_what, a_day, "
                "b_chain, b_what, detail, found_drop, status, first_run, last_run)")
     db.execute("CREATE TABLE IF NOT EXISTS r_flag_log (run, flag, status, note)")
+    ensure_raw(db)
     parts, body, ages = rows("parts.csv"), rows("bodymap.csv"), rows("ages.csv")
     for t, cols, data in (("r_part", ["part", "parent", "label", "sex_expected"], parts),
                           ("r_bodymap", ["system", "prefix", "part", "effect", "label", "source"], body),

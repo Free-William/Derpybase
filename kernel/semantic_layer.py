@@ -1850,6 +1850,7 @@ def _compile(conn, s, req, fields, joins, known_at):
     paths = req.get("_paths") or {kk: [{"from": fact, "to": kk, "join_from": v, "cardinality": "many_to_one"}] for kk, v in joins.items()}
     series = _series(conn, fact) if any((fields[m]["source_attr"] or "").startswith("@") for m in meas) else None
     special = {}   # '@' sources: the calendar month and the entity-month key of a time-series fact
+    rev_conflict_checks = []
     if s["form"] in ("tall", "tall_partitioned", "intake"):
         if s["form"] == "intake":
             # Round A (Antigravity): exploring the raw middle keeps the knowledge clock. Intake rows carry no time of
@@ -1935,41 +1936,41 @@ def _compile(conn, s, req, fields, joins, known_at):
                     if h["cardinality"] == "one_to_many":
                         child_at = prev_at
                         if _attr_has_dated(h["to"], h["join_from"]):
+                            by_ent = {}
+                            for ent, val, vf, vt in conn.execute(
+                                    "SELECT entity, value, valid_from, valid_to FROM %s"
+                                    " WHERE entity LIKE :pat AND attr = :jf" % mbase,
+                                    {"k": known_at, "pat": h["to"] + ":%", "jf": h["join_from"]}):
+                                by_ent.setdefault(ent, []).append((val, vf, vt))
+                            conflict_by_ent = {
+                                ent: spans for ent, spans in by_ent.items()
+                                if any(v1 != v2
+                                       and (vf1 is None or vt2 is None or vf1 <= vt2)
+                                       and (vf2 is None or vt1 is None or vf2 <= vt1)
+                                       for i, (v1, vf1, vt1) in enumerate(spans)
+                                       for v2, vf2, vt2 in spans[i + 1:])
+                            }
                             child_anchor = _kind_date_anchor(h["to"])
                             if child_anchor:
                                 if not k.NAME_RE.fullmatch(str(child_anchor)):
                                     raise ValueError("unsafe anchor %r" % (child_anchor,))
-                                ovl = conn.execute(
-                                    "SELECT 1 FROM %s l JOIN %s ad ON ad.entity = l.entity AND ad.attr = :anc"
-                                    " WHERE l.entity LIKE :pat AND l.attr = :jf AND %s"
-                                    " GROUP BY l.entity, ad.value HAVING COUNT(DISTINCT l.value) > 1 LIMIT 1"
-                                    % (mbase, mbase, covers_day("l.", "ad.value")),
-                                    {"k": known_at, "anc": child_anchor, "pat": h["to"] + ":%", "jf": h["join_from"]}).fetchone()
-                                if ovl:
-                                    raise _ConflictingLink("conflicting single-owner reverse link on %s.%s" % (h["to"], h["join_from"]))
                                 frm += (" LEFT JOIN (SELECT DISTINCT l.entity, l.value AS _fk FROM %s l"
                                         " JOIN %s ad ON ad.entity = l.entity AND ad.attr = '%s'"
                                         " WHERE l.entity LIKE '%s:%%' AND l.attr = '%s' AND %s) %s"
                                         " ON %s._fk = %s.entity"
                                         % (mbase, mbase, child_anchor, h["to"], h["join_from"],
                                            covers_day("l.", "ad.value"), al, al, prev_al))
+                                if conflict_by_ent:
+                                    rev_conflict_checks.append((h["to"], h["join_from"], al, child_anchor, None, conflict_by_ent))
                                 child_at = _single_attr(mbase, al + ".entity", child_anchor)
                             elif prev_at:
-                                ovl = conn.execute(
-                                    "SELECT 1 FROM %s l1 JOIN %s l2 ON l2.entity = l1.entity AND l2.attr = l1.attr"
-                                    " AND l2.value <> l1.value"
-                                    " WHERE l1.entity LIKE :pat AND l1.attr = :jf"
-                                    " AND (l1.valid_from IS NULL OR l2.valid_to IS NULL OR l1.valid_from <= l2.valid_to)"
-                                    " AND (l2.valid_from IS NULL OR l1.valid_to IS NULL OR l2.valid_from <= l1.valid_to)"
-                                    " LIMIT 1" % (mbase, mbase),
-                                    {"k": known_at, "pat": h["to"] + ":%", "jf": h["join_from"]}).fetchone()
-                                if ovl:
-                                    raise _ConflictingLink("conflicting single-owner reverse link on %s.%s" % (h["to"], h["join_from"]))
                                 frm += (" LEFT JOIN (SELECT DISTINCT entity, value AS _fk, valid_from, valid_to FROM %s"
                                         " WHERE entity LIKE '%s:%%' AND attr = '%s') %s"
                                         " ON %s._fk = %s.entity AND %s"
                                         % (mbase, h["to"], h["join_from"], al, al, prev_al,
                                            covers_day(al + ".", prev_at)))
+                                if conflict_by_ent:
+                                    rev_conflict_checks.append((h["to"], h["join_from"], al, None, prev_at, conflict_by_ent))
                             else:
                                 raise _AmbiguousAnchor("dated reverse link %s.%s has no date anchor" % (h["to"], h["join_from"]))
                         else:
@@ -2151,12 +2152,15 @@ def _compile(conn, s, req, fields, joins, known_at):
         return val, key_expr(f["entity_kind"])[0], elsewhere
 
     inner = []
+    filter_inner = []
     for d in dims:
         raw, ent, other = col(d)
         inner.append('%s AS "%s"' % (_dim_expr(fields[d], raw, ent, other), d))
     for i, (fn, v) in enumerate(req["filters"].items()):
         raw, ent, other = col(fn)
-        inner.append('%s AS "_f%d"' % (_dim_expr(fields[fn], raw, ent, other), i))
+        fexpr = '%s AS "_f%d"' % (_dim_expr(fields[fn], raw, ent, other), i)
+        inner.append(fexpr)
+        filter_inner.append(fexpr)
     for m in meas:
         raw = col(m)[0]
         inner.append('%s AS "_m_%s"' % (raw, m))
@@ -2172,8 +2176,37 @@ def _compile(conn, s, req, fields, joins, known_at):
     where = [_predicate('"_f%d"' % i, i, pred, args) for i, pred in enumerate(req["_predicates"])]
     if req.get("_keyset"):
         kk = req["_keyset"]
-        inner.append('%s AS "_key"' % (ent_f if kk["kind"] == fact else key_expr(kk["kind"])[0]))
+        kexpr = '%s AS "_key"' % (ent_f if kk["kind"] == fact else key_expr(kk["kind"])[0])
+        inner.append(kexpr)
+        filter_inner.append(kexpr)
         where.append('"_key" IN (SELECT entity FROM %s)' % kk["table"])
+    for to_kind, jf, al, child_anchor, up_at, conflict_by_ent in rev_conflict_checks:
+        chk_where = " WHERE " + " AND ".join(where + ["_re IS NOT NULL"])
+        if child_anchor:
+            chk_cols = list(filter_inner) + ["%s.entity AS _re" % al, "%s._fk AS _rf" % al]
+            reached = conn.execute(
+                "SELECT DISTINCT _re, _rf FROM (SELECT %s FROM %s) q%s" % (", ".join(chk_cols), frm, chk_where),
+                args).fetchall()
+            for ent, fk in reached:
+                spans = conflict_by_ent.get(ent)
+                if not spans:
+                    continue
+                days = [r[0] for r in conn.execute(
+                    "SELECT DISTINCT value FROM %s WHERE entity = :e AND attr = :a" % mbase,
+                    {"k": known_at, "e": ent, "a": child_anchor}).fetchall()]
+                if any(any(v1 == fk and _valid_on(vf1, vt1, day) for v1, vf1, vt1 in spans)
+                       and any(v2 != fk and _valid_on(vf2, vt2, day) for v2, vf2, vt2 in spans)
+                       for day in days):
+                    raise _ConflictingLink("conflicting single-owner reverse link on %s.%s" % (to_kind, jf))
+        else:
+            chk_cols = list(filter_inner) + ["%s.entity AS _re" % al, "%s._fk AS _rf" % al, "(%s) AS _ra" % up_at]
+            reached = conn.execute(
+                "SELECT DISTINCT _re, _rf, _ra FROM (SELECT %s FROM %s) q%s" % (", ".join(chk_cols), frm, chk_where),
+                args).fetchall()
+            for ent, fk, day in reached:
+                spans = conflict_by_ent.get(ent)
+                if spans and any(v2 != fk and _valid_on(vf2, vt2, day) for v2, vf2, vt2 in spans):
+                    raise _ConflictingLink("conflicting single-owner reverse link on %s.%s" % (to_kind, jf))
     if any(fields[m].get("locality") for m in meas):
         inner.append('%s AS "_loc_key"' % ent_f)
         fact_outer = ['"%s"' % d for d in dims] + ['"_loc_key"'] + ['"_m_%s" AS "%s"' % (m, m) for m in meas]

@@ -3,6 +3,7 @@
 """Witness checks for semantic_layer v0.1 (draft), on the stage-A Heronwood demo store. Each test has a known-bad case
 it must catch (the pilot rule). Run: python test_semantic_layer.py   (exits non-zero on any failure or if none ran)."""
 import json
+import sqlite3
 import sys
 
 import derpybase_mini as k
@@ -2711,12 +2712,20 @@ def t36_c78_ratios():
     r_ovl_rev = sl.plan(conn_d, {"measures": ["avg_age_loc"], "dimensions": ["service_month"],
                                  "filters": {"service_month": "2046-12"}, "anchor": "service_from",
                                  "force_surface": "surface:tall"}, record=False)
-    check("overlapping single-owner reverse links refuse cleanly",
-          r_ovl_rev["status"] == "refused: conflicting single-owner reverse link")
+    r_ovl_other_month = sl.plan(conn_d, {"measures": ["avg_age_loc"], "dimensions": ["service_month"],
+                                         "filters": {"service_month": "2046-07"}, "anchor": "service_from",
+                                         "force_surface": "surface:tall"}, record=False)
+    check("overlapping single-owner reverse links refuse selected conflicting month without blocking clean months",
+          r_ovl_rev["status"] == "refused: conflicting single-owner reverse link"
+          and r_ovl_other_month["status"] == "answered"
+          and r_ovl_other_month["rows"] == [{"service_month": "2046-07", "avg_age_loc": 30.0}])
 
     # D3: many_to_one -> one_to_many locality path (control + dated forward hops before 1:N expansion)
+    _d3_template, _ = fresh()
+
     def _d3_base(extra_facts, tag):
-        cm, _ = fresh()
+        cm = sqlite3.connect(":memory:")
+        _d3_template.backup(cm)
         sl.admit_rows(cm, "c78-r-m2o-o2m-" + tag, _term("site_code", "text") + _term("site_key", "text") + [
             ("kind:site", "label", "Site"),
             ("edge:join-practice-site", "from", "kind:practice"), ("edge:join-practice-site", "kind", sl.P + "joins"),
@@ -2837,6 +2846,54 @@ def t36_c78_ratios():
     r_d3e = sl.plan(conn_d3e, d3_req, record=False)
     check("dated downstream 1:N site_key falls back to upstream claim anchor date",
           r_d3e["status"] == "answered" and r_d3e["rows"] == [{"site_code": "NORTH", "paid_loc_m2o": 50.0}])
+
+    # D3e-scope: reverse-link conflict detection is scoped to reachable sites and selected upstream anchor dates
+    d3e_results = []
+    for tag, end_d, start_d in [
+        ("disjoint", "2047-01-31", "2047-02-01"),
+        ("feb-only-ovl", "2047-02-28", "2047-02-01"),
+        ("jan15-ovl", "2047-02-28", "2047-01-15"),
+    ]:
+        conn_sc = _d3_base([
+            ("site:S1", "site_key", "practice:PR1", "2047-01-01", end_d),
+            ("site:S1", "site_key", "practice:PR2", start_d, "2047-12-31"),
+            ("site:S1", "site_code", "NORTH"),
+            ("site:S2", "site_key", "practice:PR2"), ("site:S2", "site_code", "SOUTH"),
+            ("provider:PRV1", "practice_key", "practice:PR1"),
+            ("provider:PRV2", "practice_key", "practice:PR2"),
+            ("hwclm:M2O1#1", "provider_key", "provider:PRV1", "2047-01-01", "2047-01-31"),
+            ("hwclm:M2O1#1", "provider_key", "provider:PRV2", "2047-02-01", "2047-12-31"),
+        ], "site-scope-" + tag)
+        d3e_results.append(sl.plan(conn_sc, d3_req, record=False))
+    check("upstream-anchor reverse-link conflict check allows disjoint and Feb-only overlap on Jan 15, refuses Jan 15 overlap",
+          d3e_results[0]["status"] == "answered"
+          and d3e_results[0]["rows"] == [{"site_code": "NORTH", "paid_loc_m2o": 50.0}]
+          and d3e_results[1]["status"] == "answered"
+          and d3e_results[1]["rows"] == [{"site_code": "NORTH", "paid_loc_m2o": 50.0}]
+          and d3e_results[2]["status"] == "refused: conflicting single-owner reverse link")
+
+    # D3e-scope2: selected February claim hits the Feb overlap while filtered January stays clean,
+    # and an unreachable site's same-day Jan 15 conflict does not block the reachable NORTH site.
+    conn_sc2 = _d3_base([
+        ("site:S1", "site_key", "practice:PR1", "2047-01-01", "2047-02-28"),
+        ("site:S1", "site_key", "practice:PR2", "2047-02-01", "2047-12-31"),
+        ("site:S1", "site_code", "NORTH"),
+        ("site:S9", "site_key", "practice:PR2", "2047-01-01", "2047-02-28"),
+        ("site:S9", "site_key", "practice:PR3", "2047-01-15", "2047-12-31"),
+        ("site:S9", "site_code", "WEST"),
+        ("provider:PRV1", "practice_key", "practice:PR1"),
+        ("provider:PRV2", "practice_key", "practice:PR2"),
+        ("hwclm:M2O1#1", "provider_key", "provider:PRV1", "2047-01-01", "2047-01-31"),
+        ("hwclm:M2O2#1", "hw_claim_id", "M2O2"), ("hwclm:M2O2#1", "service_from", "2047-02-15"),
+        ("hwclm:M2O2#1", "provider_key", "provider:PRV2"), ("hwclm:M2O2#1", "paid_delta", "75.00"),
+    ], "site-scope-reach")
+    r_sc2_jan = sl.plan(conn_sc2, d3_req, record=False)
+    r_sc2_feb = sl.plan(conn_sc2, {"measures": ["paid_loc_m2o"], "dimensions": ["site_code"],
+                                   "filters": {"service_month": "2047-02"}, "force_surface": "surface:tall"}, record=False)
+    check("reverse-link conflict check ignores unreachable sites and unselected dates, refuses selected overlapping date",
+          r_sc2_jan["status"] == "answered"
+          and r_sc2_jan["rows"] == [{"site_code": "NORTH", "paid_loc_m2o": 50.0}]
+          and r_sc2_feb["status"] == "refused: conflicting single-owner reverse link")
 
 
 if __name__ == "__main__":

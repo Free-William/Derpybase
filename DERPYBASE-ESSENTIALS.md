@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-25T18:23Z from commit `5186c959` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-25T19:16Z from commit `a627bc56` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -28,7 +28,7 @@
 ```
 26a908902d68768d7fb153181a6461de5363301b2d2c27b6be6658ebdedcb779  AGENTS.md
 5cb5bc60ad92e8e161172a680bc9383da00c7af803f661a3e42a91368bd97288  README.md
-9edbcc7e13d8271c753b265610ab5930cb864afeb9a0fec42b0f8271500c8d66  EVIDENCE.md
+19be7c684452b7c15bd728658c3edad1411c0271b9d5fa25768a5ec23136d224  EVIDENCE.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
 62bf38500cf73afb54481715fc5345d5a8f05f7b9eed546958ac3502d360e292  STATUS.md
@@ -334,7 +334,7 @@ The team writes logic once, as rows, and moves it to whatever form fits the job:
   | ARM64 + NEON, ARM64 + SVE2 | cross-compiled, run under qemu | 60,000 / 60,000 each |
   | DuckDB SQL | one statement, with "known" as its own column so SQL's NULL rules never decide an answer | 60,000 / 60,000 |
   | WGSL (WebGPU) | DERPY's Radeon RDNA 3 GPU, three kernel shapes | 20,000 / 20,000 per program per shape |
-  | Every rung in a phone's browser | an Android phone, from [the tablet page](modules/derpish/findings/metal/tablet.html) ([results](modules/derpish/findings/metal/devices/2026-12-18-will-android-phone.csv)) | 12 of 12 rungs, 20,000 / 20,000 each |
+  | Every rung in a phone's browser | an Android phone, from [the tablet page](modules/derpish/findings/metal/tablet.html) ([results](modules/derpish/findings/metal/devices/2026-12-18-will-android-phone.csv)) | all 12 program–rung pairs (3 programs × 4 rungs), 20,000 / 20,000 rows agreeing in each |
 
   **What the GPU timings cover.** At 16 million rows, the nine Radeon runs had median GPU times of 0.318–3.070 ms and median end-to-end times of 17.5–126.2 ms. Each run repeated the same 20,000 inputs 800 times. The archived 1M and 16M `agree` cells record the input size after a spot check of the first and last copies’ yes and known bits. They cannot establish agreement on every row. To reproduce that distinction, inspect `run_webgpu.cjs` and `webgpu_bench.py` at commit `5c320b72` alongside the unchanged `webgpu.csv`. The [current comparator](modules/derpish/findings/metal/compare_tiles.cjs) checks every copy. A fresh hardware run would establish the full count.
 
@@ -342,7 +342,7 @@ The team writes logic once, as rows, and moves it to whatever form fits the job:
 - **Speed per million rows, one core of the cloud machine the findings were written on:** C 0.3-1.3 ms, Rust 0.6-2.0 ms, WebAssembly 2.6-7.9 ms, DuckDB 5-58 ms; the interpreter does about 20,000 rows a second ([metal-findings.md](modules/derpish/findings/metal/metal-findings.md)). Speeds vary by machine: a later native run on another cloud x86 machine recorded C `action roll` at 2.3 ms ([native-x86_64.csv](modules/derpish/findings/metal/native-x86_64.csv)).
 - **Across the shipped packs the reach is narrower, and an audit found it wrong in places.** On 24 December Antigravity ran every one of the 252 programs in the 18 shipped Derpish packs through the compiler, read-only ([report](evidence/audits/2026-12-24-c53-metal-rungs-audit-antigravity-derpy.md), [21 findings](evidence/audits/2026-12-24-c53-metal-rungs-audit-antigravity-derpy.findings.csv)):
   - 68 programs lower (27%), 139 are refused cleanly as not yet supported, and 45 crash the compiler instead of being refused.
-  - **13 of the 68 give different answers on every compiled target than in the interpreter.** A field named through context (`@status field`) loses its first and last characters (`status fiel`), so a held eligibility row reads as covered and a high-risk member reads as not. Three more front-end bugs flip answers in edge cases (dates compared with date text, yes/no compared with 1/0, an absent field treated as blank).
+  - **13 of the 68 give different answers from the interpreter.** The bug sits in the shared lowering, before a target is chosen; the audit carries all 13 through C, Rust and DuckDB, and gives only overall counts for WGSL, 6502 and ONNX. A field named through context (`@status field`) loses its first and last characters (`status fiel`), so a held eligibility row reads as covered and a high-risk member reads as not. Three more front-end bugs flip answers in edge cases (dates compared with date text, yes/no compared with 1/0, an absent field treated as blank).
   - Of the 68, C, Rust and DuckDB generate all 68, WebGPU 57, the 6502 rung 56, and ONNX 22.
   - In all, the audit lists 21 findings: 1 critical, 11 high, 8 medium, 1 low. Besides the front end, they include back-end-specific overflow bugs (DuckDB's `INT32_MIN % -1`, signed overflow in C and Rust date code, an illegal WGSL literal), a pile lowering that handles 0 of the 252 pack programs, and the chooser bypass below.
   - The fix jobs are out. Until they land, the compiled targets are trustworthy for the benchmark programs and the checked suite, not for the shipped packs.

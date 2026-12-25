@@ -74,10 +74,13 @@ def believed_in_order(conn, known_at, on=None):
     """k.believed, in the order the rows were recorded (learned_at, then statement id), so folding them lets the later
     decision win: a dated "active" and a later undated "closed" are both valid on a day, even in one minute (ACCT-01)."""
     rows = k.believed(conn, known_at, valid_on=on)
+    # keyed on everything believed() returns that tells rows apart (approval and both dates too), so an unapproved
+    # proposal that repeats an approved value can't lift that value's place in the order (recheck of PR 1096)
     order = {}
-    for sid, e, a, v, vf, learned in conn.execute("SELECT stmt_id, entity, attr, value, valid_from, learned_at FROM store"):
-        order[(e, a, v, vf, learned)] = max(sid, order.get((e, a, v, vf, learned), 0))
-    return sorted(rows, key=lambda r: (r[7], order.get((r[0], r[1], r[2], r[5], r[7]), 0)))
+    q = ("SELECT stmt_id, entity, attr, value, approval, valid_from, valid_to, learned_at FROM store WHERE learned_at <= ?")
+    for sid, *key in conn.execute(q, (k._read_time(conn, known_at),)):
+        order[tuple(key)] = max(sid, order.get(tuple(key), 0))
+    return sorted(rows, key=lambda r: (r[7], order.get((r[0], r[1], r[2], r[3], r[5], r[6], r[7]), 0)))
 
 
 def proposers_since_decision(conn, entity):

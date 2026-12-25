@@ -52,7 +52,7 @@ M = [
  ('tag = "" if r["_approved"] else " (proposed)"', 'tag = ""'),
  ('if not any(t["treatment"] in ("show", "mask") for t in out["columns"].values()):', 'if False:'),
  ('rows = k.believed(conn, known_at, valid_on=on)', 'rows = k.believed(conn, known_at)'),
-    ('return sorted(rows, key=lambda r: (r[7], order.get((r[0], r[1], r[2], r[5], r[7]), 0)))', 'return rows'),
+    ('return sorted(rows, key=lambda r: (r[7], order.get((r[0], r[1], r[2], r[3], r[5], r[6], r[7]), 0)))', 'return rows'),
  ('if not entity.startswith(OWN_PREFIXES):', 'if False:'),
 ]
 caught = 0

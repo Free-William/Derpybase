@@ -544,7 +544,7 @@ def decide_correction(ctx, by, approve_it, decision_id):
     ent, attr = ctx["target"]
     if by in (ctx["req"]["req.asked_by"], ctx.get("subject_principal")):
         raise k.Refusal(["%s asked for this correction and can't also decide it" % by])
-    if not _rights_on(ctx["conn"], ctx["at"]).can(by, "correct_data", "requests")["allowed"]:   # break-it DSAR-02
+    if not _rights_on(ctx["conn"], ctx["at"], ctx.get("on")).can(by, "correct_data", "requests")["allowed"]:   # break-it DSAR-02
         raise k.Refusal(["%s doesn't hold correct_data, so can't decide a correction" % by])
     (k.approve if approve_it else k.reject)(ctx["conn"], ent, by, decision_id, ctx["at"], attr=attr)
     return True, "%s %s the correction" % (by, "approved" if approve_it else "rejected")
@@ -571,7 +571,7 @@ def _erase_digest(ctx):
 def approve_erase(ctx, by, approve_it, decision_id, digest=None):
     """The person step for forget: someone holding erase_data, who didn't ask, approves the exact list they reviewed
     (its digest, from check_retention). A no ends the request."""
-    snap = _rights_on(ctx["conn"], ctx["at"])
+    snap = _rights_on(ctx["conn"], ctx["at"], ctx.get("on"))
     if by in (ctx["req"]["req.asked_by"], ctx.get("subject_principal")):
         raise k.Refusal(["%s asked for this erase and can't also approve it" % by])
     if not snap.can(by, "erase_data", "requests")["allowed"]:
@@ -684,10 +684,14 @@ def handle(conn, req_id, by, at, on=None, out_dir=None, handoffs=None):
     return _record_end(conn, st.run(state, TOOLS, _receipt(conn, req_id)), at)
 
 
-def resume_request(conn, state, by, **decision):
+def resume_request(conn, state, by, at=None, **decision):
+    """Finish the person step the run waits on, as `by`, at `at` (the time the person acted; by default the latest
+    time the store has recorded). The rest of the run happens then too, so nothing it writes is backdated (DSAR-05)."""
     import steps as st
     s = state["steps"][state["next"]]
     ctx = state["ctx"]
+    latest = k._latest_time(conn)
+    ctx["at"] = at or max(ctx["at"], latest or ctx["at"])
     fn = PERSON_STEPS.get((ctx["req"]["req.kind"], s["step"]))
     if fn:
         decision["by"] = by
@@ -695,7 +699,7 @@ def resume_request(conn, state, by, **decision):
         # any other step a person does: someone who may handle requests, and neither the asker nor the person (DSAR-04)
         if by in (ctx["req"].get("req.asked_by"), ctx.get("subject_principal")):
             raise k.Refusal(["%s asked for this request or is its subject, so can't do its %s step" % (by, s["step"])])
-        _require(_rights_on(conn, ctx["at"]), by, ("handle_requests",), "requests")
+        _require(_rights_on(conn, ctx["at"], ctx.get("on")), by, ("handle_requests",), "requests")
         decision.setdefault("detail", "done by %s" % by)
     return _record_end(conn, st.resume(state, TOOLS, _receipt(conn, state["ctx"]["req_id"]), fn, **decision), ctx["at"])
 

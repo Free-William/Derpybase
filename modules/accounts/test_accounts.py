@@ -626,5 +626,50 @@ class Recheck(unittest.TestCase):
                                              "AND attr IN ('rights.label', 'rights.login')")}
         self.assertEqual(vals, {ac.ERASED})
 
+
+class SecondRecheck(unittest.TestCase):
+    """Antigravity's and Codex's recheck at 0e26eb05 (2026-12-25)."""
+
+    def setUp(self):
+        self.c = ac.demo()
+
+    def test_an_unapproved_repeat_cannot_reopen_a_closed_account(self):
+        rt.propose_and_approve(self.c, "zed-user", [{"entity": "user:zed", "attr": "rights.kind", "value": "user"}],
+                               "2026-12-12T06:00Z", "user:pat", "user:sam", "2026-12-12T06:00Z")
+        rows = [{"entity": "acct:zed", "attr": a, "value": v, "valid_from": "2026-12-01"}
+                for a, v in (("acct.principal", "user:zed"), ("acct.status", "active"))]
+        rows += [{"entity": "signin:zed", "attr": a, "value": v} for a, v in
+                 (("acct.account", "acct:zed"), ("acct.method", "oidc"), ("acct.issuer", "i"), ("acct.subject", "z"))]
+        ac.propose(self.c, "zed", rows, "2026-12-12T06:00Z", "user:sam")
+        ac.approve(self.c, "acct:zed", "user:carol", "z1", "2026-12-12T06:00Z")
+        ac.approve(self.c, "signin:zed", "user:carol", "z2", "2026-12-12T06:00Z")
+        ac.change_status(self.c, "acct:zed", "closed", "user:sam", "2026-12-12T06:00Z")
+        ac.approve(self.c, "acct:zed", "user:carol", "z3", "2026-12-12T06:00Z")
+        ac.propose(self.c, "evil", [{"entity": "acct:zed", "attr": "acct.status", "value": "active", "valid_from": "2026-12-01",
+                                     "valid_to": "2026-12-31"}], "2026-12-12T06:00Z", "user:bob")
+        self.assertEqual(ac.sign_in(self.c, "i", "z", "2026-12-12T06:00Z")["refused"], "the account acct:zed is closed")
+
+    def test_resuming_later_closes_the_request_then_not_before(self):
+        ac.ask(self.c, "req:r1", "acct:m06", "forget", "user:member-m06", NOW)
+        s = ac.handle(self.c, "req:r1", "user:pat", NOW, on=TODAY)
+        k.decide(self.c, "unrelated", "x", "note", "something else happened", "user:sam", "2026-12-12T08:00Z")
+        report = ac.due(self.c, "2026-12-12T07:00Z", TODAY)
+        s = ac.resume_request(self.c, s, "user:dana", approve_it=True, decision_id="f", digest=s["ctx"]["erase_digest"])
+        s = ac.resume_request(self.c, s, "user:carol", at="2026-12-12T09:00Z", approve_it=True, decision_id="fc")
+        self.assertEqual(s["status"], "done", s.get("why"))
+        self.assertEqual(ac.due(self.c, "2026-12-12T07:00Z", TODAY), report)   # the past report is unchanged
+        self.assertEqual(ac.due(self.c, "2026-12-12T09:00Z", TODAY), [])
+
+    def test_a_handler_whose_grant_ended_before_the_day_cannot_do_a_handed_step(self):
+        rt.propose_and_approve(self.c, "g", [{"entity": "grant:bob-handle", "attr": "rights." + a, "value": v, "valid_to": "2026-12-10"}
+                                             for a, v in (("principal", "user:bob"), ("object", "requests"),
+                                                          ("capability", "handle_requests"), ("effect", "allow"))],
+                               "2026-12-08T00:00Z", "user:pat", "user:sam", "2026-12-08T00:00Z")
+        ac.ask(self.c, "req:h1", "acct:m06", "see", "user:member-m06", "2026-12-09T00:00Z")
+        s = ac.handle(self.c, "req:h1", "user:pat", "2026-12-09T00:00Z", on="2026-12-12",
+                      handoffs=[{"task_kind": "see", "step": "verify", "done_by": "person"}])
+        with self.assertRaises(k.Refusal):
+            ac.resume_request(self.c, s, "user:bob", ok=True)
+
 if __name__ == "__main__":
     unittest.main()

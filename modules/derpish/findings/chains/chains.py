@@ -26,6 +26,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+from derpish import arg_kind as kind  # noqa: E402  one shared copy of how an argument is read
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 HEAD = ["program", "scope", "step", "name", "word", "args"]
@@ -80,16 +83,6 @@ def takes_of(path):
     if not os.path.exists(p):
         return {}
     return {(r["program"], r["scope"]): set(r.get("takes", "").split("|")) - {""} for r in rows(p)}
-
-
-def kind(a):
-    if a.startswith("@"):
-        return "ctx"
-    if len(a) >= 2 and a[0] == a[-1] == '"':
-        return "text"
-    if re.fullmatch(r"-?\d+", a):
-        return "number"
-    return "name"
 
 
 class Chain:

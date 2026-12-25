@@ -56,6 +56,40 @@ def t2_planner_prefers_cheapest_and_explains():
     check("receipt written", len(k.receipts(conn, r["receipt"])) >= 9)
 
 
+def t3_c78_hold_span():
+    conn, _ = fresh()
+    days = ("2046-05-31", "2046-06-01", "2046-06-30", "2046-07-01")
+    rows = []
+    for i, day in enumerate(days):
+        entity = "hwclm:DAY%d#1" % i
+        rows.extend([(entity, "hw_claim_id", "DAY%d" % i), (entity, "service_from", day),
+                     (entity, "paid_delta", "64.00"), (entity, "claim_form", "PROF"),
+                     (entity, "bill_kind", "TELE", days[1], days[2])])
+    sl.admit_rows(conn, "day-holds", rows, "2099-02-01T00:00:00Z", origin="observed")
+    for day, count in zip((*days, None), (0, 4, 4, 0, 4)):
+        pos = sl.keyset(conn, "held(bill_kind)", "hwclm", valid_on=day)
+        neg = sl.keyset(conn, "not held(bill_kind)", "hwclm", valid_on=day)
+        check("held keys and complement on %s" % day, pos["count"] == neg["of"] - neg["count"] == count)
+    check("valid days cannot reveal future holds", sl.keyset(conn, "held(bill_kind)", "hwclm",
+          valid_on=days[1], known_at=demo.SURFACES_AT)["count"] == 0)
+    for month, label, amount in (("05", "(not recorded)", 64), ("06", "(held)", 128), ("07", "(not recorded)", 64)):
+        req = dict(measures=["paid_amount"], dimensions=["bill_kind"], filters={"service_month": "2046-" + month})
+        r = sl.plan(conn, req, record=False)
+        check("hold label on service month " + month, r["rows"] == [{"bill_kind": label, "paid_amount": amount}])
+
+    sl.admit_rows(conn, "month-hold", [
+        ("member:H", "plan_code", "SPAN", "2024-05-01", "2024-07-31"),
+        ("member:H", "sex", "X", "2024-06-30", "2024-06-30")], "2099-03-01T00:00:00Z", origin="observed")
+    sl.build_timeseries(conn, "member", "2099-03-02T00:00:00Z")
+    for surface in ("surface:tall", "surface:timeseries_member"):
+        req = dict(measures=["member_months"], dimensions=["coverage_month", "sex"],
+                   filters={"plan_code": "SPAN"}, force_surface=surface)
+        r = sl.plan(conn, req, record=False, _witness=True)
+        check("one held day affects only its month on " + surface, r.get("rows") == [
+            {"coverage_month": "2024-" + month, "sex": label, "member_months": 1}
+            for month, label in (("05", "(not recorded)"), ("06", "(held)"), ("07", "(not recorded)"))])
+
+
 def t3_two_clocks():
     conn, _ = fresh()
     req = {"measures": ["paid_amount"], "dimensions": ["claim_form"], "filters": {"service_month": "2024-01"}}
@@ -194,6 +228,36 @@ def t11_trees_and_flows():
     g = sl.model_graph(conn)
     check("model graph has folders, kinds and the join", {"folder", "entity_kind", "field"} <= {n["type"] for n in g["nodes"]}
           and any(e["kind"] == "joins" for e in g["edges"]))
+
+
+def t12_c78_keyset():
+    conn, _ = fresh()
+    key = "hwclm:SPAN#1"
+    sl.admit_rows(conn, "SPAN", [(key, "paid_delta", "42.00", "2039-12-01", "2040-01-31"),
+                                 (key, "bill_kind", "TELE", "2040-01-01", "2040-02-29")],
+                  "2099-01-01T00:00:00Z", origin="observed")
+    for day, expected in [("2040-01-31", [key]), ("2040-02-01", [])]:
+        a, b, c = [sl.key_filter(conn, "hwclm", prefix + "held(bill_kind)", valid_on=day, record=False)
+                   for prefix in ("", "not ", "not not ")]
+        check("held atom stays in the approved universe on " + day,
+              a["keys"] == c["keys"] == expected and a["atoms"][0]["count"] == len(expected)
+              and a["count"] + b["count"] == a["of"])
+    sl.admit_rows(conn, "new-only", [("member:PROPOSED", "zip3", "022")], "2099-01-02T00:00:00Z", origin="inferred", policy={"name": "prop-only", "auto_approve": ()})
+    check("fixture has a proposed-only member", conn.execute(
+        "SELECT approval FROM store WHERE entity='member:PROPOSED'").fetchall() == [("proposed",)])
+    for prefix in ("", "not not "):
+        r = sl.keyset(conn, prefix + "approval(zip3) = proposed", "member")
+        check("proposed-only key excluded from " + prefix + "exploration", r["exploration"] and r["count"] == 0)
+    for expr in ("paid_delta < abc", "paid_delta = 42x", "paid_delta in (42|bad)", "paid_delta = NaN",
+                 "via(~member_key/paid_delta) > bad"):
+        kind, hidden = ("member", "member_key") if expr.startswith("via") else ("hwclm", "paid_delta")
+        r = sl.keyset(conn, expr, kind)
+        check("refuse invalid numeric comparison " + expr, "numeric" in r["status"])
+        denied = sl.keyset(conn, expr, kind, audience="public")
+        check("audience precedes numeric validation " + expr,
+              denied["status"] == "'%s' is internal; audience is public" % hidden)
+    check("numeric IN and equality agree", sl.keyset(conn, "paid_delta in (42)", "hwclm")["count"] ==
+          sl.keyset(conn, "paid_delta = 42", "hwclm")["count"] > 0)
 
 
 def t12_c78_explicit_ids():

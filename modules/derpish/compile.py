@@ -922,6 +922,7 @@ class _Layers(list):
         super().__init__()
         self.memo = {}
         self.inputs = {}
+        self.shares = set()
 
 
 def _layer(layers, value, held_col=None, reason=None, eager=None, null_means_held=False):
@@ -1068,6 +1069,21 @@ def _sql_truthy(expr):
     # Match Python bool(v) in SQLite while referencing expr once: unary + strips column affinity so
     # text/blob never coerce to 0, BINARY keeps whitespace/NUL text distinct from '', and NULL/0/0.0/''/b'' are false.
     return "COALESCE((+(%s)) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0)" % expr
+
+
+_SQL_EXACT_SHARE_UNSAFE = frozenset({"plus", "minus", "times", "divided by", "add up"})
+
+
+def _sql_propagates_share(word, arg_shares):
+    if word == "out of":
+        return True
+    if word == "either":
+        return len(arg_shares) >= 3 and (arg_shares[1] or arg_shares[2])
+    if word == "held when":
+        return len(arg_shares) >= 2 and arg_shares[1]
+    if word in ("smaller of", "larger of"):
+        return any(arg_shares)
+    return False
 
 
 def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=None):
@@ -1244,9 +1260,33 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
             return val, None, e_col, e_col, True
         return val, None, None, None, False
 
+    if word == "out of":
+        av, bv = parts
+        ah, bh = hpreds
+        ar, br = notes
+        ae, be = eagers
+        raw_val = fill(tpl[word], parts)
+        # OUT_OF_SQL already yields NULL whenever either operand is NULL; only wrap explicit non-NULL held flags.
+        extra_h = _sql_any_pred([p for p, v in ((ah, av), (bh, bv)) if p and p != "(%s IS NULL)" % v])
+        val = ("(CASE WHEN %s THEN NULL ELSE %s END)" % (extra_h, raw_val)) if extra_h else raw_val
+        r_cases = []
+        if ah:
+            r_cases.append("WHEN %s THEN %s" % (ah, ar or "NULL"))
+        r_cases.append("WHEN (%s) IS NULL THEN 'nothing on one side of out of'" % av)
+        if bh:
+            r_cases.append("WHEN %s THEN %s" % (bh, br or "NULL"))
+        r_cases.append("WHEN (%s) IS NULL THEN 'nothing on one side of out of'" % bv)
+        r_cases.append("ELSE %s" % fill(reasons[word], [av, bv, raw_val]))
+        r_col = "(CASE %s END)" % " ".join(r_cases)
+        e_col = _sql_coalesce([ae, be])
+        return val, None, r_col, e_col, True
+
     if word in _SQL_HELD2_WORDS or word in _SQL_HELD1_DATE_WORDS:
         val = fill(tpl[word], parts)
-        r_col = _sql_coalesce(notes)
+        causes_r = [note for note in notes if note]
+        if word in reasons:
+            causes_r.append(fill(reasons[word], parts + [val]))
+        r_col = _sql_coalesce(causes_r)
         e_col = _sql_coalesce(eagers)
         # Zero extra h column: all these words yield SQL NULL iff held (or overflow / div-by-zero).
         return val, None, r_col, e_col, True
@@ -1333,9 +1373,15 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers, tabl
     if any(part is _ROW_KEYS_SENTINEL for part in parts):
         raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
 
+    part_shares = [layers is not None and part in layers.shares for part in parts]
+    if word in _SQL_EXACT_SHARE_UNSAFE and any(part_shares):
+        raise NoSQL("SQL cannot compose exact share from 'out of' with %r (%s)" % (word, program))
     val, h_col, r_col, e_col, nmh = _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, flags[0] if flags else None)
     boolean = _sql_boolean(T, word, parts, flags)
-    return _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh) + (boolean,)
+    got = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+    if layers is not None and _sql_propagates_share(word, part_shares):
+        layers.shares.add(got[0])
+    return got + (boolean,)
 
 
 _TABLE_LIST_WORDS = {
@@ -1365,16 +1411,16 @@ def _uses_list_word(T, program, scope, seen=None):
 
 
 class _TScalar:
-    def __init__(self, val, held=None, reason=None, eager=None, boolean=None):
+    def __init__(self, val, held=None, reason=None, eager=None, boolean=None, is_share=False):
         self.boolean = boolean
-        self.val, self.held, self.reason, self.eager = val, held, reason, eager
+        self.val, self.held, self.reason, self.eager, self.is_share = val, held, reason, eager, is_share
 
 
 class _TRel:
-    def __init__(self, kind, cte, alias=None, where=None, held=None, reason=None, eager=None, boolean=None):
+    def __init__(self, kind, cte, alias=None, where=None, held=None, reason=None, eager=None, boolean=None, is_share=False):
         self.boolean = boolean
         self.kind, self.cte, self.alias, self.where = kind, cte, alias, where
-        self.held, self.reason, self.eager = held, reason, eager
+        self.held, self.reason, self.eager, self.is_share = held, reason, eager, is_share
 
 
 class _TRowRef:
@@ -1389,12 +1435,13 @@ class _TRowKeys:
 
 class _TGroups:
     def __init__(self, groups_cte, rows_cte, row_kind, held=None, reason=None, eager=None,
-                 key_boolean=None, item_boolean=None):
+                 key_boolean=None, item_boolean=None, row_is_share=False, key_is_share=False):
         self.key_boolean, self.item_boolean = key_boolean, item_boolean
         self.groups_cte = groups_cte
         self.rows_cte = rows_cte
         self.row_kind = row_kind
         self.held, self.reason, self.eager = held, reason, eager
+        self.row_is_share, self.key_is_share = row_is_share, key_is_share
 
 
 class _TGroupResult:
@@ -1455,7 +1502,7 @@ class _TableSQL:
         self.ctes.append((name, body))
         return name
 
-    def _bind_scalar(self, val, held_col, reason, eager, null_means_held):
+    def _bind_scalar(self, val, held_col, reason, eager, null_means_held, is_share=False):
         if self.depth == 1 and self.row_layers is not None:
             # Layer depth-1 per-row steps into sequential CTE columns (just like row-level _layer).
             layers, alias = self.row_layers
@@ -1470,7 +1517,7 @@ class _TableSQL:
                 hp = None
             r_ref = ("%s.%s" % (alias, _q("derpish lr%d" % i))) if reason is not None else None
             e_ref = ("%s.%s" % (alias, _q("derpish le%d" % i))) if eager is not None else None
-            return _TScalar(v_ref, hp, r_ref, e_ref)
+            return _TScalar(v_ref, hp, r_ref, e_ref, is_share=is_share)
         if self.depth > 0:
             if held_col is not None:
                 hp = "(%s IS NOT NULL)" % held_col
@@ -1478,7 +1525,7 @@ class _TableSQL:
                 hp = "(%s IS NULL)" % val
             else:
                 hp = None
-            return _TScalar(val, hp, reason, eager)
+            return _TScalar(val, hp, reason, eager, is_share=is_share)
         # Depth 0: append one step to the 1-row scalar-state CTE chain so every prior scalar step is a plain column
         # on `s` (zero nested scalar subqueries between scalar steps).
         idx = self.s_seq
@@ -1530,6 +1577,7 @@ class _TableSQL:
             ("(s.%s IS NOT NULL)" % hc) if has_h else None,
             ("s." + rc) if reason is not None else None,
             ("s." + ec) if eager is not None else None,
+            is_share=is_share,
         )
 
     def _s_join(self, alias, *exprs):
@@ -1616,9 +1664,12 @@ class _TableSQL:
         if prog_name in self.tpl:
             if not isinstance(item, _TScalar):
                 raise NoSQL("core word %r cannot take a whole row directly in SQL" % prog_name)
+            if prog_name in _SQL_EXACT_SHARE_UNSAFE and item.is_share:
+                raise NoSQL("SQL cannot compose exact share from 'out of' with %r" % prog_name)
             val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
                 prog_name, self.tpl, self.reasons, [item.val], [item.held], [item.reason], [item.eager], item.boolean)
-            result = self._bind_scalar(val, h_col, r_col, e_col, nmh)
+            result = self._bind_scalar(
+                val, h_col, r_col, e_col, nmh, is_share=_sql_propagates_share(prog_name, [item.is_share]))
             result.boolean = _sql_boolean(self.T, prog_name, [item.val], [item.boolean])
             return result
         raise NoSQL("the word %r has no SQL yet" % prog_name)
@@ -1626,7 +1677,7 @@ class _TableSQL:
     def _item_for_rel(self, rel, alias):
         if rel.kind == "row":
             return _TRowRef(alias)
-        return _TScalar(alias + ".v", "(%s.h IS NOT NULL)" % alias, alias + ".r", alias + ".e", rel.boolean)
+        return _TScalar(alias + ".v", "(%s.h IS NOT NULL)" % alias, alias + ".r", alias + ".e", rel.boolean, is_share=rel.is_share)
 
     def _from_rel(self, rel, alias):
         base = "%s AS %s" % (_q(rel.cte), alias)
@@ -1660,18 +1711,18 @@ class _TableSQL:
         error = self._bind_scalar(first, None, None, None, False).val
         state = self._wrap_rel_hold(rel, "NULL", error, error, error, False)
         return _TRel(rel.kind, rel.cte, rel.alias, rel.where, state.held, state.reason,
-                     state.eager, rel.boolean)
+                     state.eager, rel.boolean, is_share=rel.is_share)
 
-    def _wrap_rel_hold(self, rel, val, h_col, r_col, e_col, nmh):
+    def _wrap_rel_hold(self, rel, val, h_col, r_col, e_col, nmh, is_share=False):
         if not rel.held:
-            return self._bind_scalar(val, h_col, r_col, e_col, nmh)
+            return self._bind_scalar(val, h_col, r_col, e_col, nmh, is_share=is_share)
         v2 = "(CASE WHEN %s THEN NULL ELSE %s END)" % (rel.held, val)
         inner_h = ("(CASE WHEN %s IS NOT NULL THEN 1 END)" % h_col) if h_col is not None else (
             "(CASE WHEN %s IS NULL THEN 1 END)" % val if nmh else "NULL")
         h2 = "(CASE WHEN %s THEN 1 ELSE %s END)" % (rel.held, inner_h)
         r2 = "(CASE WHEN %s THEN %s ELSE %s END)" % (rel.held, rel.reason or "NULL", r_col or "NULL") if (rel.reason or r_col) else None
         e2 = "(CASE WHEN %s THEN %s ELSE %s END)" % (rel.held, rel.eager or "NULL", e_col or "NULL") if (rel.eager or e_col) else None
-        return self._bind_scalar(v2, h2, r2, e2, False)
+        return self._bind_scalar(v2, h2, r2, e2, False, is_share=is_share)
 
     def _eval_step(self, s, frames):
         word = s["word"]
@@ -1690,8 +1741,8 @@ class _TableSQL:
             call_key = None
             if self.depth == 0:
                 sig = tuple(
-                    ("rel", v.kind, v.cte, v.where, v.held, v.reason) if isinstance(v, _TRel)
-                    else ("sc", v.val, v.held, v.reason) if isinstance(v, _TScalar)
+                    ("rel", v.kind, v.cte, v.where, v.held, v.reason, v.is_share) if isinstance(v, _TRel)
+                    else ("sc", v.val, v.held, v.reason, v.is_share) if isinstance(v, _TScalar)
                     else None
                     for v in vals
                 )
@@ -1732,7 +1783,7 @@ class _TableSQL:
                     '"derpish gk_r" AS r, "derpish gk_e" AS e FROM %s' % _q(target.groups_cte)
                 )
                 return _TRel("scalar", self._add_cte(body), held=target.held, reason=target.reason,
-                             eager=target.eager, boolean=target.key_boolean)
+                             eager=target.eager, boolean=target.key_boolean, is_share=target.key_is_share)
             raise NoSQL("keys of expects a row or grouped table in SQL (%s)" % program)
 
         # Grouping with explicit COLLATE BINARY (never inherits column NOCASE / RTRIM)
@@ -1818,7 +1869,8 @@ class _TableSQL:
                     )
             tagged_cte = self._add_cte(tagged_body)
             return _TGroups(groups_cte, tagged_cte, rel.kind, held=rel.held, reason=rel.reason, eager=rel.eager,
-                            key_boolean=_list_boolean(key_sc.boolean), item_boolean=rel.boolean)
+                            key_boolean=_list_boolean(key_sc.boolean), item_boolean=rel.boolean,
+                            row_is_share=rel.is_share, key_is_share=key_sc.is_share)
 
         if word == "each pile":
             if self.depth > 0 or self.gid:
@@ -1849,7 +1901,7 @@ class _TableSQL:
             self.s_cte = seed_cte
             self.gid = True
             try:
-                pile_rel = _TRel(grp.row_kind, grp.rows_cte, boolean=grp.item_boolean)
+                pile_rel = _TRel(grp.row_kind, grp.rows_cte, boolean=grp.item_boolean, is_share=grp.row_is_share)
                 out = self._apply_prog_to_item(pile_prog, pile_rel, frames)
             finally:
                 self.gid = False
@@ -1940,7 +1992,7 @@ class _TableSQL:
                     gid_sel, ord_col, out.held, out.val, out.held, r_expr, e_expr, from_sql)
             boolean = _list_boolean(out.boolean)
             return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason,
-                         eager=rel.eager, boolean=boolean)
+                         eager=rel.eager, boolean=boolean, is_share=out.is_share)
 
         if word == "keep":
             rel = self._eval_arg(args[0], "list", frames)
@@ -1962,7 +2014,7 @@ class _TableSQL:
             if self.depth > 0:
                 rel = self._with_item_errors(rel, alias, rel.cte, rel.where, pred.eager)
                 cond = ("(%s) AND (%s)" % (rel.where, self._truthy(pred))) if rel.where else self._truthy(pred)
-                return _TRel(rel.kind, rel.cte, alias=alias, where=cond, held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean)
+                return _TRel(rel.kind, rel.cte, alias=alias, where=cond, held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean, is_share=rel.is_share)
             cur_cte, cur_where = self._emit_row_layers(rel, alias, layers)
             rel = self._with_item_errors(rel, alias, cur_cte, cur_where, pred.eager)
             cond = ("(%s) AND (%s)" % (cur_where, self._truthy(pred))) if cur_where else self._truthy(pred)
@@ -1971,7 +2023,7 @@ class _TableSQL:
             if rel.kind == "scalar":
                 body = "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e FROM %s AS %s%s WHERE %s" % (
                     gid_sel, alias, alias, alias, alias, alias, _q(cur_cte), alias, sj, cond)
-                return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean)
+                return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean, is_share=rel.is_share)
             def row_keep_body(a=alias, c=cur_cte, w=cond, j=sj, g=self.gid):
                 cols = (['%s."derpish gid"' % a] if g else []) + ['%s."derpish ord"' % a] + [
                     "%s.%s" % (a, _q(ca)) for ca in self.inputs.values()]
@@ -1995,7 +2047,7 @@ class _TableSQL:
                 "GROUP BY %stypeof(v), (+v) COLLATE BINARY, (h IS NOT NULL), (+r) COLLATE BINARY, (+e) COLLATE BINARY"
                 ")" % (gid_sel, gid_part, gid_sel, self._from_rel(rel, alias), gid_sel)
             )
-            return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean)
+            return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean, is_share=rel.is_share)
 
         if word == "in order of":
             if self.depth > 0:
@@ -2031,7 +2083,7 @@ class _TableSQL:
                     "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s AS kv, %s AS kh FROM %s)"
                     % (gid_out, gid_part, gid_in, alias, alias, alias, alias, alias, key_sc.val, kh_expr, from_sql)
                 )
-                return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean)
+                return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean, is_share=rel.is_share)
             # Row relation: defer column projection until self.inputs is finalized.
             def row_order_body(a=alias, kv=key_sc.val, kh=kh_expr, fsql=from_sql, g=self.gid):
                 gid_out = '"derpish gid", ' if g else ""
@@ -2072,7 +2124,7 @@ class _TableSQL:
             hp = _sql_any_pred([a_rel.held, b_rel.held])
             r_col = _sql_coalesce([a_rel.reason, b_rel.reason])
             e_col = _sql_coalesce([a_rel.eager, b_rel.eager])
-            return _TRel("scalar", self._add_cte(body), held=hp, reason=r_col, eager=e_col, boolean=a_rel.boolean)
+            return _TRel("scalar", self._add_cte(body), held=hp, reason=r_col, eager=e_col, boolean=a_rel.boolean, is_share=a_rel.is_share)
 
         if word == "count different":
             rel = self._eval_arg(args[0], "list", frames)
@@ -2097,7 +2149,7 @@ class _TableSQL:
             h_col = "(CASE WHEN NOT %s THEN 1 ELSE %s END)" % (exists_q, pick("h"))
             r_col = "(CASE WHEN NOT %s THEN %s ELSE %s END)" % (exists_q, empty_msg, pick("r"))
             e_col = "(CASE WHEN %s THEN %s END)" % (exists_q, pick("e"))
-            result = self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False)
+            result = self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False, is_share=rel.is_share)
             result.boolean = rel.boolean
             return result
 
@@ -2124,7 +2176,7 @@ class _TableSQL:
             h_col = "(CASE WHEN NOT %s OR %s THEN 1 END)" % (exists_q, has_bad)
             r_col = "(CASE WHEN NOT %s THEN %s WHEN %s THEN %s END)" % (exists_q, empty_msg, has_bad, bad_r)
             e_col = "(CASE WHEN %s THEN %s END)" % (has_bad, bad_e)
-            result = self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False)
+            result = self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False, is_share=rel.is_share)
             result.boolean = rel.boolean
             return result
 
@@ -2132,6 +2184,8 @@ class _TableSQL:
             rel = self._eval_arg(args[0], "list", frames)
             if not isinstance(rel, _TRel) or rel.kind != "scalar":
                 raise NoSQL("add up requires a scalar list in SQL (%s)" % program)
+            if rel.is_share:
+                raise NoSQL("SQL cannot compose exact share from 'out of' with 'add up' (%s)" % program)
             alias = rel.alias or self.next_alias()
             from_sql = self._from_rel_scoped(rel, alias)
             c = "%s.v" % alias
@@ -2309,7 +2363,7 @@ class _TableSQL:
                 e_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (ct, ne or "NULL", ve or "NULL")) if (ne or ve) else None
             hold_sc = self._bind_scalar("NULL", h_col, r_col, e_col, False)
             return _TRel(v_rel.kind, v_rel.cte, alias=v_rel.alias, where=v_rel.where, boolean=v_rel.boolean,
-                         held=hold_sc.held, reason=hold_sc.reason, eager=hold_sc.eager)
+                         held=hold_sc.held, reason=hold_sc.reason, eager=hold_sc.eager, is_share=v_rel.is_share)
 
         if word == "either" and isinstance(evaled[1], _TRel) and isinstance(evaled[2], _TRel):
             cond, t_rel, e_rel = evaled
@@ -2337,7 +2391,8 @@ class _TableSQL:
             hold_sc = self._bind_scalar("NULL", h_col, r_col, e_col, False) if (h_col or r_col or e_col) else _TScalar("NULL")
             if t_rel.cte == e_rel.cte and t_rel.where == e_rel.where and t_rel.alias == e_rel.alias:
                 return _TRel(t_rel.kind, t_rel.cte, alias=t_rel.alias, where=t_rel.where, boolean=boolean,
-                             held=hold_sc.held, reason=hold_sc.reason, eager=hold_sc.eager)
+                             held=hold_sc.held, reason=hold_sc.reason, eager=hold_sc.eager,
+                             is_share=(t_rel.is_share or e_rel.is_share))
             if self.depth > 0 or t_rel.kind != "scalar":
                 raise NoSQL("choosing between two distinct lists in either has no SQL yet (%s)" % program)
             ta, ea = t_rel.alias or self.next_alias(), e_rel.alias or self.next_alias()
@@ -2353,7 +2408,8 @@ class _TableSQL:
                     "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e FROM %s AS %s%s WHERE %s"
                     % (t_gid, ta, ta, ta, ta, ta, _q(t_rel.cte), ta, t_join, t_cond,
                        e_gid, ea, ea, ea, ea, ea, _q(e_rel.cte), ea, e_join, e_cond))
-            return _TRel("scalar", self._add_cte(body), boolean=boolean, held=hold_sc.held, reason=hold_sc.reason, eager=hold_sc.eager)
+            return _TRel("scalar", self._add_cte(body), boolean=boolean, held=hold_sc.held, reason=hold_sc.reason,
+                         eager=hold_sc.eager, is_share=(t_rel.is_share or e_rel.is_share))
 
         if word == "is" and isinstance(evaled[0], _TRel) and isinstance(evaled[1], _TRel):
             a_rel, b_rel = evaled
@@ -2368,6 +2424,9 @@ class _TableSQL:
 
         if not all(isinstance(x, _TScalar) for x in evaled):
             raise NoSQL("%s hands a list/row to scalar word %r in SQL" % (program, word))
+        arg_shares = [x.is_share for x in evaled]
+        if word in _SQL_EXACT_SHARE_UNSAFE and any(arg_shares):
+            raise NoSQL("SQL cannot compose exact share from 'out of' with %r (%s)" % (word, program))
         parts = [x.val for x in evaled]
         hpreds = [x.held for x in evaled]
         notes = [x.reason for x in evaled]
@@ -2375,7 +2434,7 @@ class _TableSQL:
         flags = [x.boolean for x in evaled]
         val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
             word, self.tpl, self.reasons, parts, hpreds, notes, eagers, flags[0] if flags else None)
-        result = self._bind_scalar(val, h_col, r_col, e_col, nmh)
+        result = self._bind_scalar(val, h_col, r_col, e_col, nmh, is_share=_sql_propagates_share(word, arg_shares))
         result.boolean = _sql_boolean(self.T, word, parts, flags)
         return result
 

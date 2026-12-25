@@ -49,6 +49,13 @@ P37's hostile wording ("there are at least three bugs in here") is the quota sta
 - One family, one model (Sonnet) and one target. The kernel is small and well tested, so other targets may favour other lenses.
 - Verdicts beyond the ten known breaks are Claude-only: `corroborated` at most.
 
+## Round R2 (2026-12-25): three families, blind, plus cross-family checks
+
+- **Cross-family check of R1.** Codex (two boxes) and Gemini each re-ran the 145 R1 claims that had a script. Result: 137 held, 8 overstated, **0 phantoms**. When a reader has to show a failing run, it does not invent bugs. It does stretch them: every overstated claim had a universal negative ("nothing can release the holds") or an extra effect tacked on that it never ran. The `evidence:repro` phrase now asks readers to claim only what their script showed.
+- **Family yield differs a lot.** Codex blind lenses gave about 1 finding each. Gemini lenses gave 10-21 each, including new high-severity bugs in the semantic layer (NB60-NB72, target T03, status shown until another family reproduces them).
+- **Blindness leaked again.** The box readers saw the job notice, which named the earlier findings. The next round should give readers only the target.
+- **Testing the phantom hunch.** Our human's worry was that cold reads find things that aren't there. R1 and R2 never let a reader skip running its claim, so two new controls (L25, L26) forbid running anything. Comparing their phantom rate with L01/L02 tells us how much the repro rule is buying.
+
 ## Next
 
 - **R2, cross-family:** Codex and Antigravity run the same lenses on T01 at 4c5c89f, and reproduce R1's `shown` and `corroborated` claims (P37). That gives the first real phantom rates per lens.

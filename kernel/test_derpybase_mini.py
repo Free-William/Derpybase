@@ -1725,6 +1725,105 @@ def test_review_0377_commit_blocked_by_reader():
     again.close()
 
 
+def _legacy_reopen(conn, path):
+    """Make a file store look like one v0.3.7 wrote (store version 3, holds without the v0.3.8 columns), then reopen it."""
+    keep = ("hold_id", "batch_id", "source_row", "entity", "attr", "value", "source", "origin", "valid_from", "valid_to",
+            "code", "reason", "held_at", "released_by", "released_at", "carried_to")
+    for col in [r[1] for r in conn.execute("PRAGMA table_info(holds)")]:
+        if col not in keep:
+            conn.execute("ALTER TABLE holds DROP COLUMN %s" % col)
+    conn.execute("PRAGMA user_version = 3")
+    conn.close()
+    return db.connect(path)
+
+
+def _file_store():
+    d = tempfile.mkdtemp()
+    path = os.path.join(d, "s.db")
+    conn = db.connect(path)
+    dictionary_batch(conn)
+    return conn, path
+
+
+# 31.1 Second cross-family re-review of v0.3.8 (Codex on both boxes): upgrading a v0.3.7 store keeps the order of the
+# holds it had, including one a retry carried forward: a carried PAUSED never replaces a CLOSED learned after it.
+def test_rereview2_0381_upgrade_keeps_carried_hold_time():
+    conn, path = _file_store()
+    db.stage(conn, "h", [row("r1", "cust:aster", "status", "PAUSED")])
+    db.admit(conn, "h", "2026-02-01T00:00Z")
+    db.stage(conn, "c", [row("r1", "cust:aster", "status", "CLOSED")])
+    db.admit(conn, "c", "2026-02-02T00:00Z")
+    db.decide(conn, "D1", "term:status", "try", "confirmed", "owner", "2026-02-03T00:00Z", effect="release")
+    db.retry_holds(conn, "retry1", "2026-02-03T00:01Z", "D1")
+    conn = _legacy_reopen(conn, path)
+    db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "owner", "supplied")])
+    db.admit(conn, "d", "2026-02-04T00:00Z")
+    db.decide(conn, "D2", "term:status", "add PAUSED", "confirmed", "owner", "2026-02-04T00:01Z", effect="release")
+    res = db.retry_holds(conn, "retry2", "2026-02-05T00:00Z", "D2")
+    check("after the upgrade, the carried PAUSED doesn't replace the later CLOSED", _status_rows(conn) == [("CLOSED", "approved")],
+          str((_status_rows(conn), res)))
+    conn.close()
+
+
+# 31.2 Second cross-family re-review of v0.3.8 (Codex on derpy): after the upgrade, two words from different batches that
+# a retry carried together keep their batches and order, retried together or one at a time.
+def test_rereview2_0382_upgrade_keeps_batch_order():
+    for split in (False, True):
+        conn, path = _file_store()
+        _two_holds(conn, None)
+        db.decide(conn, "D1", "term:status", "try", "confirmed", "owner", "2026-02-03T00:00Z", effect="release")
+        db.retry_holds(conn, "retry1", "2026-02-03T00:01Z", "D1")
+        conn = _legacy_reopen(conn, path)
+        db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|PAUSED|FROZEN", "owner", "supplied")])
+        db.admit(conn, "d", "2026-02-04T00:00Z")
+        open_ids = {v: h for (h, v) in conn.execute("SELECT hold_id, value FROM holds WHERE released_by IS NULL"
+                                                    " AND carried_to IS NULL")}
+        if split:
+            for n, v in enumerate(("FROZEN", "PAUSED")):
+                db.decide(conn, "S%d" % n, "holds:%d" % open_ids[v], "release", "confirmed", "owner",
+                          "2026-02-0%dT00:00Z" % (5 + 2 * n), effect="release")
+                db.retry_holds(conn, "rs%d" % n, "2026-02-0%dT00:00Z" % (6 + 2 * n), "S%d" % n)
+        else:
+            db.decide(conn, "D2", "term:status", "add both", "confirmed", "owner", "2026-02-05T00:00Z", effect="release")
+            db.retry_holds(conn, "retry2", "2026-02-06T00:00Z", "D2")
+        check("after the upgrade, retried %s, the later FROZEN is current with no hold left open"
+              % ("one at a time" if split else "together"),
+              _status_rows(conn) == [("FROZEN", "approved")] and _open_holds(conn) == 0, str(_status_rows(conn)))
+        conn.close()
+
+
+# 31.3 Second cross-family re-review of v0.3.8 (Antigravity): a caller can't stage a row that poses as a retry's.
+def test_rereview2_0383_no_posing_as_a_retry():
+    conn = fresh()
+    err = refused(db.stage, conn, "b", [row("retry-of-hold-1", "cust:aster", "status", "OPEN")])
+    check("a source row named like a retry's is refused at staging", err and "retry" in err, str(err))
+
+
+# 31.4 Second cross-family re-review of v0.3.8 (Antigravity): a malformed reviewed entry is refused, not a crash.
+def test_rereview2_0384_malformed_reviewed():
+    conn = fresh()
+    db.stage(conn, "p", [row("r1", "cust:aster", "status", "CLOSED", "ai", "inferred")])
+    db.admit(conn, "p", "2026-02-01T00:00Z")
+    err = refused(db.approve, conn, "cust:aster", "owner", "D", "2026-02-02T00:00Z", attr="status",
+                  reviewed={"status": ("CLOSED", None)})
+    check("a reviewed entry that isn't (value, valid_from, valid_to) is refused", err and "reviewed" in err, str(err))
+
+
+# 31.5 Second cross-family re-review of v0.3.8 (Antigravity): conflicts over separate periods are separate conflicts,
+# so retrying both sides of one doesn't wait on the other.
+def test_rereview2_0385_separate_period_conflicts():
+    conn = fresh()
+    db.stage(conn, "c", [row("j1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-01-31"),
+                         row("j2", "cust:aster", "status", "CLOSED", "billing", "observed", "2026-01-01", "2026-01-31"),
+                         row("m1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-03-01", "2026-03-31"),
+                         row("m2", "cust:aster", "status", "CLOSED", "billing", "observed", "2026-03-01", "2026-03-31")])
+    db.admit(conn, "c", "2026-02-01T00:00Z")
+    jan = [h for (h,) in conn.execute("SELECT hold_id FROM holds WHERE valid_from='2026-01-01' ORDER BY hold_id")]
+    db.decide(conn, "D", "holds:%d,%d" % tuple(jan), "retry January", "confirmed", "owner", "2026-02-01T00:01Z", effect="release")
+    err = refused(db.retry_holds, conn, "retry", "2026-02-02T00:00Z", "D", codes=("HOLD-CONFLICT",))
+    check("both sides of the January conflict retry without the March one", err is None, str(err))
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for t in tests:

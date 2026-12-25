@@ -20,6 +20,7 @@ MUTATIONS = [
     ("rules_exist always ok", 'ok, detail = not missing,', 'ok, detail = True,'),
     ("contains always ok", 'ok = c["expect"].lower() in fh.read().lower()', 'ok = True'),
     ("fresh always ok", 'ok = fh.read() == render(rows, rt)', 'ok = True'),
+    ("process_docs always ok", 'bad_docs = _pd.check_all(path)', 'bad_docs = []'),
     ("fail pattern ignored", 'if p["fail_if"] and re.search', 'if False and re.search'),
     ("no reader fallback", 'result = "look"', 'result = "pass"'),
     ("add skips rule check", 'if bad:\n        raise', 'if False:\n        raise'),

@@ -1,0 +1,4 @@
+if,then,why
+no term,not approved,"The term fact has three states (missing, approved, other), so these two bits are never both set"
+empty,fits,"facts.csv: a blank value counts as fitting its type (fits type is 1 when the value is blank)"
+empty,listed,"facts.csv: a blank value counts as in the domain (in domain is 1 unless a non-blank value is off the list)"

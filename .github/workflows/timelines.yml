@@ -16,3 +16,5 @@ jobs:
       - run: python modules/timelines/test_timelines.py
       - run: python modules/timelines/test_codex_plans.py
       - run: python modules/timelines/test_nyc_311.py
+      - run: python modules/timelines/why-hard/whyhard.py check
+      - run: python modules/timelines/why-hard/test_whyhard.py

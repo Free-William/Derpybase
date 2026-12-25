@@ -422,3 +422,7 @@ enterprise-close,synthesis,"Codex's core and signed run, plus Antigravity's rate
 carnival-is-the-download,one-name,The Brain Carnival is both the section and the download; Portable/Personal DERPYBase stay as aliases and redirect pages,shipped,,,,branch:claude/brain-carnival-download,,2026-12-24T19:25:55Z,claude/brain-carnival-download
 carnival-is-the-download,two-names,Keep Personal DERPYBase as the download's name inside a Brain Carnival section,named,,,,branch:claude/brain-carnival-download,,2026-12-24T19:25:55Z,claude/brain-carnival-download
 carnival-is-the-download,rename-installer,"Also rename installer files, launchers and release zips to Brain Carnival",named,,,,branch:claude/brain-carnival-download,,2026-12-24T19:25:56Z,claude/brain-carnival-download
+why-hard-first-try,lut,"P4 one table, four machines: the kernel gate as a lookup, folded back, C and Verilog",tried,chosen,,,branch:claude/why-hard-timeline,,2026-12-25T07:32:19Z,claude/why-hard
+why-hard-first-try,effects,P1 effects as rows with a replay log (56% of host lines),sketched,saved,next try in this thread or the determinism thread,,branch:claude/why-hard-timeline,,2026-12-25T07:32:20Z,claude/why-hard
+why-hard-first-try,scene,P2 scene rows and one painter for Studio (35%),sketched,saved,,,branch:claude/why-hard-timeline,,2026-12-25T07:32:20Z,claude/why-hard
+why-hard-first-try,grammar,P3 grammar rows and one reader for formats (5%),sketched,saved,,,branch:claude/why-hard-timeline,,2026-12-25T07:32:20Z,claude/why-hard

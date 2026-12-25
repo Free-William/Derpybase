@@ -2634,11 +2634,6 @@ def t36_c08_mart_audience_boundary_hardening():
 def t78_states():
     """CL-C78-STATES: literal '(ungrouped)', '(conflict)', and '(held)' stay data (escaped once at the API edge),
     typed state blobs pass through every transform untouched, and two approved dimval parents produce '(conflict)'."""
-
-
-def t78_labels():
-    """CL-C78-LABELS: synthetic_preview, window.order/partition, and offset.field all resolve labels through Q1,
-    enforcing the same ambiguity, approval, and audience rules."""
     import sqlite3
     base, _ = fresh()
     base.commit()
@@ -2794,6 +2789,16 @@ def t78_labels():
     for fname in ("specialty_subgroup", "specialty_group"):
         vals = [v["value"] for v in prof["fields"][fname]["values"]]
         check("profile %s emits string labels only (no bytes)" % fname, all(isinstance(v, str) for v in vals))
+
+
+def t78_labels():
+    """CL-C78-LABELS: synthetic_preview, window.order/partition, and offset.field all resolve labels through Q1,
+    enforcing the same ambiguity, approval, and audience rules."""
+    import sqlite3
+    base, _ = fresh()
+    base.commit()
+    at = "2099-01-01T00:00:00Z"
+
     # 1. RD-L6: window.order and window.partition resolve display labels and preserve caller's request dict
     c = sqlite3.connect(":memory:")
     base.backup(c)

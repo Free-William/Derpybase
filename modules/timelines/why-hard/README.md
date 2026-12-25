@@ -92,6 +92,14 @@ So this part reads everything we've built as a **field report from that world**,
 what it needs and newer code concepts aren't held back by older requirements."* That is why the twin rule keeps code
 beside its rows rather than banning it: the curated rows are the building blocks, and any code (today's Python, next
 decade's language, a chip back end) is built from them and checked against them.
+**Not just code: every document.** Will (21:02Z): *"it's not JUST code, it's any sort of document that contains
+process or data that someone might need to look up or reference later. Code is just a form of documentation."* So
+the curation-won world curates documents, and code is one kind among them: process docs, READMEs and specs, evidence
+and claims, decisions made in chat or review, memory notes, data files, spreadsheets and dashboards, tickets and PRs,
+and the team folder. [`rows/documents.csv`](rows/documents.csv) lists each kind with what that world keeps for it and
+which standards cover it, and six document standards (D1-D6) join the list. Today the twin check covers 124 process
+docs out of 1,404 tracked markdown files, and nothing outside the repo is registered or rechecked.
+
 It's a second terrain tree, `curation-won` (the same 17 eras plus 7 where curation won or lost without code: version
 control, catalogs, temporal databases, Wikipedia, git, provenance standards, git for data), sealed before the walk.
 
@@ -100,7 +108,8 @@ control, catalogs, temporal databases, Wikipedia, git, provenance standards, git
 | [`rows/curation_steps.csv`](rows/curation_steps.csv) | At each of 24 steps, what a field that put curation first (meaning, provenance and correctness kept true over time) would have chosen, and whether that differs from "make it data" |
 | [`rows/lens.csv`](rows/lens.csv) | The 15 gap rows and the paths, explained by each lens, with both rankings |
 | [`rows/ours.csv`](rows/ours.csv) | What we're actually changing, and which lens explains each change |
-| [`rows/responsible.csv`](rows/responsible.csv) | What the always-responsible world's Derpish, kernel, hardware, architecture and processes have that ours doesn't yet: each one is a gap with a first step |
+| [`rows/responsible.csv`](rows/responsible.csv) | What the always-responsible world's Derpish, kernel, hardware, architecture, processes and documents have that ours doesn't yet: each one is a gap with a first step |
+| [`rows/documents.csv`](rows/documents.csv) | Every kind of document that holds process or data (code is one), what the curation-won world keeps for it, and the standards that cover it |
 
 **What it shows:**
 
@@ -125,8 +134,8 @@ control, catalogs, temporal databases, Wikipedia, git, provenance standards, git
 - **Staleness is the gap nobody forecast.** Neither our facts nor our memory know when to be rechecked (R11, Q4).
   Keeping things true over time needs re-checking, not only recording.
 
-**The always-responsible gaps:** 24 rows. 19 are partly done and 5 not started, across the language (11), kernel (2),
-hardware (3), architecture (4) and processes (4). The biggest language difference is provenance and held state
+**The always-responsible gaps:** 30 rows. 23 are partly done and 7 not started, across the language (11), kernel (2),
+hardware (3), architecture (4), processes (4) and documents (6). The biggest language difference is provenance and held state
 *inside every value* (R1-R3), with lineage per value (R2) the first thing to measure. Programs under the same gate as
 facts (R8) and staleness (R11) are the cheapest new ones.
 
@@ -134,8 +143,8 @@ facts (R8) and staleness (R11) are the cheapest new ones.
 curates a building block, so code that needs it (old or new) finds it there. The gaps are a
 measurable to-do list, like the twin check: each row in `responsible.csv` says how we'll know it's met (`measure`),
 who takes the first step (`owner`), and the evidence once it's done; W11 refuses "met" without evidence.
-`whyhard.py build` writes [`views/standards.csv`](views/standards.csv), the 24 standards plus the 15 host-code gaps,
-and prints how many are met (0 of 39 today).
+`whyhard.py build` writes [`views/standards.csv`](views/standards.csv), the 30 standards plus the 15 host-code gaps,
+and prints how many are met (0 of 45 today; seven draft PRs are in review).
 
 Blind takes from Codex and Antigravity are asked for (bus cloud.000458) and go beside ours when they land.
 
@@ -160,8 +169,8 @@ Blind takes from Codex and Antigravity are asked for (bus cloud.000458) and go b
 | File | What it is |
 |---|---|
 | `rows/steps.csv`, `rows/roots.csv`, `rows/paths.csv`, `rows/gaps.csv` | The walk, the roots, the paths, the open gaps |
-| `rows/curation_steps.csv`, `rows/lens.csv`, `rows/ours.csv`, `rows/responsible.csv` | The curation-won re-walk, the lenses compared, our changes mapped, the always-responsible gaps |
-| `whyhard.py` | `build` writes `views/roots.csv`; `check` runs W1-W11 (every host reason has one root; steps are tree nodes; late paths cite two or more steps; tried paths cite evidence; roots point at steps and paths; every step names both sides; every host reason has a gap row; the curation rows hang off their tree, name real gaps and paths, and every always-responsible gap has a first step, a measure and an owner, and nothing is met without evidence); `build` also writes `views/standards.csv` |
+| `rows/curation_steps.csv`, `rows/lens.csv`, `rows/ours.csv`, `rows/responsible.csv`, `rows/documents.csv` | The curation-won re-walk, the lenses compared, our changes mapped, the always-responsible gaps, the document kinds |
+| `whyhard.py` | `build` writes `views/roots.csv`; `check` runs W1-W12 (every host reason has one root; steps are tree nodes; late paths cite two or more steps; tried paths cite evidence; roots point at steps and paths; every step names both sides; every host reason has a gap row; the curation rows hang off their tree, name real gaps and paths, and every always-responsible gap has a first step, a measure and an owner, and nothing is met without evidence; every document kind names known standards and every document standard is named by a kind); `build` also writes `views/standards.csv` |
 | `test_whyhard.py` | The checks, one planted break per check, and the lookup try |
 | `tries/lut/` | `lut.py` (lookup, fold, batches), `hw.py` (C, Verilog, Yosys), their outputs |
 

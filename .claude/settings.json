@@ -28,7 +28,7 @@
           {
             "type": "command",
             "command": "P=$(for c in python3 python py; do \"$c\" -c \"import sys\" >/dev/null 2>&1 && { echo \"$c\"; break; }; done); [ -z \"$P\" ] || \"$P\" \"$CLAUDE_PROJECT_DIR/modules/process-log/receipts.py\" hook",
-            "timeout": 30
+            "timeout": 5
           }
         ]
       }

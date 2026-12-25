@@ -53,9 +53,11 @@ class PlantedTask(unittest.TestCase):
     def test_two_steps_with_receipts_pass(self):
         r1 = self.agent_step("a.txt")
         r2 = self.agent_step("b.txt", check="python gates.py check")
+        L = receipts.label
         self.assertEqual([(x["read"], x["wrote"], x["checked"]) for x in r1 + r2],
-                         [("README.md", "a.txt", "python -m unittest test_x.py"),
-                          ("README.md", "b.txt", "python gates.py check")])
+                         [("README.md", "a.txt", L("python -m unittest test_x.py")),
+                          ("README.md", "b.txt", L("python gates.py check"))])
+        self.assertRegex(r1[0]["checked"], r"^python sha:[0-9a-f]{10}$")
         note, fails = receipts.finish_failures(cwd=self.repo)
         self.assertEqual(fails, [])
         self.assertIn("2 step(s) since the begin mark, 0 without", note)
@@ -95,7 +97,8 @@ class PlantedTask(unittest.TestCase):
         _tool(self.repo, "Bash", command="cd sub && python -m unittest t.py")
         _commit(self.repo, "b.txt", "b\n")
         (row,) = _tool(self.repo, "Bash", command="git log")
-        self.assertEqual(row["checked"], "cd sub && python -m unittest t.py")
+        self.assertEqual(row["checked"], receipts.label("cd sub && python -m unittest t.py"))
+        self.assertTrue(row["checked"].startswith("python sha:"))
 
     def test_no_begin_mark_means_not_gated(self):
         os.remove(receipts.files(self.repo)[0])
@@ -111,6 +114,72 @@ class PlantedTask(unittest.TestCase):
         self.agent_step("a.txt")  # the first tool call marks it, so old.txt is not a step of this task
         self.assertEqual(receipts.finish_failures(cwd=self.repo)[1], [])
         self.assertEqual(len(receipts.steps(cwd=self.repo)), 1)
+
+    def test_pending_check_does_not_cross_branches(self):
+        """The reviewer's case: a check run on branch A, then a switch to branch B and a commit with no check.
+        B's step must fail R14, not borrow A's check."""
+        _git(self.repo, "checkout", "-q", "-b", "task-a")
+        _tool(self.repo, "Bash", command="python -m unittest test_x.py")  # pending on A, no commit yet
+        _git(self.repo, "checkout", "-q", "-b", "task-b")
+        _tool(self.repo, "Read", file_path="README.md")  # marks B
+        _commit(self.repo, "b.txt", "b\n")
+        (row,) = _tool(self.repo, "Bash", command="git commit -m b")
+        self.assertEqual((row["task"], row["checked"]), ("task-b", ""))
+        fails = receipts.finish_failures(cwd=self.repo)[1]
+        self.assertEqual([f[0] for f in fails], ["R14"])
+        self.assertIn("no checked", fails[0][1])
+        _git(self.repo, "checkout", "-q", "task-a")  # A's pending check is still A's
+        _commit(self.repo, "a.txt", "a\n")
+        (row,) = _tool(self.repo, "Bash", command="git commit -m a")
+        self.assertEqual(row["checked"], receipts.label("python -m unittest test_x.py"))
+        self.assertEqual(receipts.finish_failures(cwd=self.repo)[1], [])
+
+    def test_new_begin_mark_drops_pending_calls(self):
+        _tool(self.repo, "Bash", command="python -m unittest test_x.py")
+        receipts.begin(cwd=self.repo, force=True)
+        _commit(self.repo, "a.txt", "a\n")
+        (row,) = _tool(self.repo, "Bash", command="git commit -m a")
+        self.assertEqual(row["checked"], "")
+        self.assertEqual([f[0] for f in receipts.finish_failures(cwd=self.repo)[1]], ["R14"])
+
+    def test_receipt_from_another_task_does_not_count(self):
+        _git(self.repo, "checkout", "-q", "-b", "task-a")
+        self.agent_step("a.txt")  # receipt for this commit, written under task-a
+        _git(self.repo, "checkout", "-q", "-b", "task-b", "HEAD~1")
+        receipts.begin(cwd=self.repo)
+        _git(self.repo, "merge", "-q", "--ff-only", "task-a")  # task-a's commit is now a step of task-b
+        fails = receipts.finish_failures(cwd=self.repo)[1]
+        self.assertEqual(len(fails), 1)
+        self.assertIn("no receipt", fails[0][1])
+
+    def test_secret_arguments_never_land_on_disk(self):
+        secret = "sk-live-9f8e7d6c5b4a"
+        _tool(self.repo, "Bash", command="API_TOKEN=%s python deploy.py --password hunter2-%s" % (secret, secret))
+        _tool(self.repo, "Grep", pattern="password=%s" % secret)
+        _tool(self.repo, "Read", file_path="README.md")
+        pending = open(receipts.files(self.repo)[1], encoding="utf-8").read()
+        self.assertNotIn(secret, pending)
+        _commit(self.repo, "a.txt", "a\n")
+        (row,) = _tool(self.repo, "Bash", command="git commit -m a")
+        self.assertRegex(row["checked"], r"^python sha:[0-9a-f]{10}$")
+        self.assertRegex(row["read"], r"^search sha:[0-9a-f]{10}\|README.md$")
+        for path in receipts.files(self.repo):
+            self.assertNotIn(secret, open(path, encoding="utf-8").read())
+            self.assertNotIn("API_TOKEN", open(path, encoding="utf-8").read())
+
+    def test_hook_fast_path_and_fails_open(self):
+        _tool(self.repo, "WebFetch", url="https://example.com")
+        self.assertFalse(os.path.exists(receipts.files(self.repo)[1]))  # unlisted tool: nothing written
+        _tool(self.repo, "Bash", command="python t.py")
+        with mock.patch.object(receipts, "settle", side_effect=AssertionError("settled")):
+            self.assertEqual(_tool(self.repo, "Bash", command="python t.py"), [])  # HEAD unchanged: no settle
+        err = io.StringIO()
+        with mock.patch.object(receipts, "note", side_effect=RuntimeError("boom secret-arg")), \
+                mock.patch.object(sys, "stdin", io.StringIO("{}")), mock.patch.object(sys, "stderr", err), \
+                mock.patch.dict(os.environ, {"DERPY_GATES": "on"}):
+            self.assertEqual(receipts.main(["hook"]), 0)
+        self.assertIn("receipts hook: skipped this call (RuntimeError)", err.getvalue())
+        self.assertNotIn("secret-arg", err.getvalue())
 
     def test_rule_row_removed_is_caught(self):
         """The mutant: without the missing-step row the gate goes blind, and the row check says so."""

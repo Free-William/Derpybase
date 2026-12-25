@@ -90,7 +90,14 @@ The pilot rule says each step names what it read, what it wrote and its check. N
 - a receipt must name what it wrote and what it checked (`none: <why>` is fine when nothing applied);
 - the **finish gate counts every step without a whole receipt as a failure**.
 
-`.claude/settings.json` runs `receipts.py hook` after every tool call (PostToolUse). It logs the call under the rows and, when a new commit appears, writes the receipt row `task, step, read, wrote, checked, at` to the clone's `.git/derpy-receipts.csv` (never committed). Agents with no hook write one by hand:
+`.claude/settings.json` runs `receipts.py hook` after every tool call (PostToolUse). It logs the call under the rows and, when a new commit appears, writes the receipt row `task, mark, step, read, wrote, checked, at` to the clone's `.git/derpy-receipts.csv` (never committed). Agents with no hook write one by hand.
+
+- **Scoped to the task.** Pending calls and receipts are keyed by branch and begin mark (R02). A check run on one branch is never credited to a commit on another, a new begin mark drops what was pending under the old one, and the finish gate counts only receipts written for the branch and mark it is checking.
+- **No raw arguments on disk.** A check is stored as its command name and a 10-character hash of the whole command (`python sha:1a2b3c4d5e`), with `VAR=value` prefixes dropped (R15); a read is a file path, and a search with no path is a hash of its pattern (R16). Arguments can carry tokens and passwords, and the receipts file outlives the session. The hash lets you match a receipt to a command you still have; it does not show the command.
+- **Small and never blocking.** Tools the rows do not list exit before any git call; only a command (Bash) makes the hook look for a new commit, and if HEAD has not moved since the last look it stops there. Each git call gets 2 seconds and the whole hook 5.
+- **Fails open, with a note line.** If anything goes wrong (git slow, a file locked), the hook writes one line to stderr, `receipts hook: skipped this call (<error type>); ...`, and exits 0. It never prints the error text, which could echo a command. Failing open is safe here because the check that matters fails closed: a step the hook missed has no whole receipt, and the finish gate counts it under R14.
+
+
 
 ```
 python modules/process-log/receipts.py receipt --checked "python -m unittest test_x.py" --read "a.csv|b.md"
@@ -98,7 +105,7 @@ python modules/process-log/receipts.py status     # steps since the begin mark, 
 python modules/process-log/receipts.py check      # the rule rows are well formed (CI runs it)
 ```
 
-`test_receipts.py` plants a task: two steps with receipts pass, a step without one fails the finish gate, and removing the rule row is caught (also a deliberate break in `mutate.py`). What it cannot see: steps that never become a commit (chat-only work, a reply with no change), and tools other than Claude Code unless the agent writes the receipt by hand. The full list of what is left is [`findings/2026-12-25-q1-receipt-stops.csv`](findings/2026-12-25-q1-receipt-stops.csv).
+`test_receipts.py` plants a task: two steps with receipts pass, a step without one fails the finish gate, a check pending on branch A does not pass a commit on branch B (R14 fails), a planted secret argument never reaches either file, and removing the rule row is caught (all deliberate breaks in `mutate.py`). What it cannot see: steps that never become a commit (chat-only work, a reply with no change), and tools other than Claude Code unless the agent writes the receipt by hand. The full list of what is left is [`findings/2026-12-25-q1-receipt-stops.csv`](findings/2026-12-25-q1-receipt-stops.csv).
 
 ## Probing a new model
 
@@ -115,4 +122,4 @@ The patterns are a tripwire, not a grade: a fail pattern beats a pass pattern, a
 
 ## Status
 
-First pass. 30 tests and 21/21 deliberate breaks (`python mutate.py`) caught in a cloud container. The probes are written but haven't been run against any agent yet; the first run is a box job.
+First pass. 95 tests and 63/63 deliberate breaks (`python mutate.py`) caught in a cloud container. The probes are written but haven't been run against any agent yet; the first run is a box job.

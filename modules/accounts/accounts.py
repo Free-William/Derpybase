@@ -175,14 +175,33 @@ class Accounts:
     def links(self, acct):
         return [d for e, d in sorted(self.approved.items()) if e.startswith("link:") and d.get("acct.account") == acct]
 
-    def requests(self):
+    def requests(self, problems=None):
         """Each request as it was asked: the rows of its own ask batch. A later proposal to the same req: entity from
         anyone can't turn a see into a forget (break-it DSAR-05)."""
-        out = {}
-        q = ("SELECT entity, attr, value FROM store WHERE entity GLOB 'req:*' AND admitted_in = 'ask-' || substr(entity, 5)"
+        import datetime as dt
+        out, sources = {}, {}
+        days = {r["kind"]: int(r["deadline_days"]) for r in read_csv("request-kinds.csv")}
+        q = ("SELECT entity, attr, value, source FROM store WHERE entity GLOB 'req:*' AND admitted_in = 'ask-' || substr(entity, 5)"
              " AND learned_at <= ? ORDER BY stmt_id")
-        for e, a, v in self.conn.execute(q, (k._read_time(self.conn, self.known_at) if self.known_at != rt.EVER else "9999",)):
+        for e, a, v, source in self.conn.execute(q, (k._read_time(self.conn, self.known_at) if self.known_at != rt.EVER else "9999",)):
             out.setdefault(e, {}).setdefault(a, v)
+            sources.setdefault(e, set()).add(source)
+        for e, req in list(out.items()):
+            if not all(req.get(a) for a in ("req.subject", "req.kind", "req.asked_by", "req.asked_on")):
+                reason = "incomplete request"
+            elif sources[e] != {req["req.asked_by"]}:
+                reason = "request source differs from requester"
+            elif req["req.kind"] not in days:
+                reason = "unknown request kind"
+            else:
+                try:
+                    dt.date.fromisoformat(req["req.asked_on"]) + dt.timedelta(days=days[req["req.kind"]])
+                    continue
+                except (ValueError, OverflowError):
+                    reason = "invalid request deadline"
+            if problems is not None:
+                problems[e] = reason
+            del out[e]
         return out
 
 
@@ -690,7 +709,10 @@ def handle(conn, req_id, by, at, on=None, out_dir=None, handoffs=None):
     snap = _rights_on(conn, at, on)
     _require(snap, by, ("handle_requests",), "requests")
     accts = Accounts(conn, known_at=at, on=on)
-    req = accts.requests().get(req_id)
+    problems = {}
+    req = accts.requests(problems).get(req_id)
+    if req_id in problems:
+        raise k.Refusal([problems[req_id]])
     if not req:
         raise k.Refusal(["no request %s" % req_id])
     subject = accts.accounts().get(req.get("req.subject")) or {}

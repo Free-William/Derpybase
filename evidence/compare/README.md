@@ -62,6 +62,14 @@ Notes on each row are in the `notes` column of [`catches.csv`](catches.csv). Two
 - **K09, a permission that works before it is approved.** These tools have no pending state for a grant: a grant is live once saved. Power BI's documentation also says row-level security [does not apply](https://learn.microsoft.com/en-us/power-bi/service-admin-rls) to workspace Admins, Members or Contributors.
 - **K11, a chart that shows something other than the data.** No tool checks drawn marks against the data under them. Power BI [documents](https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-data-points) reducing many visuals to 3,500 points by default, and in the team's zoom test it showed 3,500 of 12,669 points *(private log)*.
 
+## What the real runs showed
+
+On 25 December, Codex on the team's two machines built a small planted case for each of the 18 catches. It ran each case through the tools the team could get: dbt Core 1.12 with DuckDB, Great Expectations 1.25 (an open-source data quality tool, standing in for the rule-and-monitor lane) and Tableau's Hyper engine. Antigravity then reproduced all 54 runs in fresh containers. The rows are in [`results.csv`](results.csv), and [the replay guide](REPLAY.md) says how to run them yourself.
+
+- **Out of the box, all three accepted 17 of the 18 planted cases without a word.** The 18th was the impossible date. dbt with DuckDB and Hyper refused it when it was read as a typed timestamp. Great Expectations accepted it as text until a format expectation was added.
+- **With a check written by hand for the exact problem, each tool caught its case.** That includes rows marked "no built-in way" above. A hand-written comparison against a known answer catches anything, once someone already knows the answer. The verdicts above are about whether the tool would tell a team that doesn't know yet.
+- **108 rows are unrun, each with its reason.** Informatica, Monte Carlo, BusinessObjects and Looker need a licence or a provisioned service the team doesn't have. Tableau Desktop and Power BI Desktop need a person-driven desktop session. None of these rows is guessed.
+
 ## Where the best of them are ahead
 
 A fair comparison has to say where these tools beat this project. Each of these is a real lead, not a courtesy.
@@ -78,4 +86,4 @@ A fair comparison has to say where these tools beat this project. Each of these 
 - Most of these catches came from reviews by another AI model family, under the team's rules, not from a product feature. The fair reading is "a team using tool X would not have been told", not "tool X is broken".
 - Many of the catches are bugs in this project's own young code. Mature products have already shed bugs like them, and their own test suites aren't visible here.
 - "If someone writes it" is generous. In practice, a check gets written after the problem has hurt someone once.
-- The verdicts were made by reading each tool's documentation, not by running the tools on these 18 cases. A row can be moved by anyone who shows a built-in feature that catches it.
+- Most verdicts were made by reading each tool's documentation. Only dbt, Great Expectations and Hyper were run on the 18 cases. A row can be moved by anyone who shows a built-in feature that catches it.

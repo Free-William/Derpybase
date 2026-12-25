@@ -45,3 +45,7 @@ jobs:
           python tools/data-in-code/walk/boundary/test_boundary.py
       - name: Fork walk-to-rows (sampled functions said in Derpish agree with the Python)
         run: python modules/derpish/findings/walk/fork.py
+      - name: Twin check (U6 never code alone: every twin claim resolves; code and docs with no rows twin are counted)
+        run: |
+          python tools/data-in-code/twins/test_twins.py
+          python tools/data-in-code/twins/twins.py --check

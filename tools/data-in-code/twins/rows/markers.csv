@@ -1,0 +1,5 @@
+marker,means,why
+"(?i)change the rows,? not this file",generated,"The file tells readers to edit the rows instead of it, so it is drawn from them and the rows are its twin by construction"
+"(?m)^\W{0,6}(?i:generated) (?i:by|from) [^\n]*rows",generated,"A header line that starts by saying the file is generated from rows; a sentence that only mentions generation does not count"
+"(?i)change the rows and (rerun|regenerate); don.t edit this file",generated,"The house header for files a module builds from its rows"
+"(?i)change the rows and (rerun|regenerate); don.t edit this block",block,"Only one block of the file is drawn from rows; the rest is hand-written, so the file counts as partial"

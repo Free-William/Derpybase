@@ -1,0 +1,18 @@
+kind,layer,units,lines,generated units,generated lines,twin units,twin lines,partial units,partial lines,alone units,alone lines,alone share
+code,all,667,136416,5,185,0,0,3,5204,659,131027,96.0%
+code,bi and data in/out,67,16036,0,0,0,0,0,0,67,16036,100.0%
+code,kernel,10,7264,0,0,0,0,3,5204,7,2060,28.4%
+code,language,40,7904,1,18,0,0,0,0,39,7886,99.8%
+code,portable and install,22,9379,0,0,0,0,0,0,22,9379,100.0%
+code,row apps,17,6516,0,0,0,0,0,0,17,6516,100.0%
+code,semantic engine,44,6517,0,0,0,0,0,0,44,6517,100.0%
+code,studio and viz,340,53229,3,14,0,0,0,0,337,53215,100.0%
+code,team and process,49,13443,1,153,0,0,0,0,48,13290,98.9%
+code,tools and site,78,16128,0,0,0,0,0,0,78,16128,100.0%
+doc,all,124,10322,13,1308,0,0,2,170,109,8844,85.7%
+doc,coordination,4,223,3,174,0,0,0,0,1,49,22.0%
+doc,docs,35,3482,0,0,0,0,1,89,34,3393,97.4%
+doc,modules,72,4749,8,864,0,0,0,0,64,3885,81.8%
+doc,root,3,298,1,172,0,0,0,0,2,126,42.3%
+doc,spec,8,1457,0,0,0,0,1,81,7,1376,94.4%
+doc,team,2,113,1,98,0,0,0,0,1,15,13.3%

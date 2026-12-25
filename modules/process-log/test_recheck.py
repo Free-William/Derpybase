@@ -57,7 +57,7 @@ class Planted(unittest.TestCase):
         self.assertEqual(self.held_names(dt.date(2027, 3, 2))["kite/fresh"], recheck.STALE)
 
     def test_stale_alone_is_not_malformed(self):
-        self.assertEqual(recheck.problems(), [])
+        self.assertEqual(recheck.problems(today=TODAY), [])
 
     def test_begin_gate_and_start_hook_flag_the_stale_note(self):
         with mock.patch.object(recheck, "_today", return_value=TODAY):
@@ -90,6 +90,28 @@ class Planted(unittest.TestCase):
         self.assertEqual(held["a/nosource"], "no origin")
         self.assertIn("later than its kind allows", held["a/overlong"])
         self.assertEqual(len(recheck.problems()), 3)
+
+    def test_future_learned_at_is_held_and_malformed(self):
+        self.write("notes.csv", "who,key,kind,body,origin,learned_at,recheck_by\n"
+                   "a,future,memory,x,PR #5,2027-01-10,2027-03-01\n"
+                   "a,today,memory,x,PR #6,2026-12-25,2027-03-01\n")
+        held = self.held_names()
+        self.assertIn("in the future", held["a/future"])
+        self.assertNotIn("a/today", held)
+        bad = recheck.problems(today=TODAY)
+        self.assertEqual(len(bad), 1)
+        self.assertIn("a/future", bad[0])
+        self.assertNotIn("a/future", self.held_names(dt.date(2027, 1, 10)))
+
+    def test_recheck_by_before_learned_at_is_held_and_malformed(self):
+        self.write("notes.csv", "who,key,kind,body,origin,learned_at,recheck_by\n"
+                   "a,inverted,memory,x,PR #7,2026-12-01,2026-11-01\n"
+                   "a,sameday,memory,x,PR #8,2026-12-01,2026-12-01\n")
+        self.assertIn("before learned_at", self.held_names()["a/inverted"])
+        self.assertNotIn("a/sameday", self.held_names(dt.date(2026, 12, 1)))
+        bad = recheck.problems(today=TODAY)
+        self.assertEqual(len(bad), 1)
+        self.assertIn("before learned_at", bad[0])
 
     def test_store_missing_note_columns_is_malformed(self):
         self.write("notes.csv", "who,key,kind,body\nkite,x,memory,y\n")

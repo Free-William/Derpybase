@@ -9,8 +9,9 @@ The rows (all data; this file only reads them and checks):
 
 Every note in a listed store carries three columns: origin (where it was learned), learned_at and recheck_by
 (dates, YYYY-MM-DD). recheck_by may be no later than learned_at plus its kind's days. A note is held, with a reason,
-when it is past recheck_by (stale), has no dates or origin, has a kind with no recheck row, or names a recheck_by
-later than its kind allows. The begin gate prints held notes as "stale: recheck before use".
+when it is past recheck_by (stale), has no dates or origin, has a kind with no recheck row, names a recheck_by
+later than its kind allows, names a recheck_by before its learned_at, or names a learned_at after today (nothing is
+learned in the future; a future date would also push recheck_by out and keep a note fresh it should not be). The begin gate prints held notes as "stale: recheck before use".
 
   python recheck.py check [--today YYYY-MM-DD]   exit 1 if a store or note is malformed (stale alone is not malformed:
                                                  time passing is expected, so it is held at session start, never a
@@ -74,8 +75,12 @@ def judge(note, rule_rows, today):
         return "no origin"
     if learned is None or by is None:
         return "undated: needs learned_at and recheck_by"
+    if by < learned:
+        return "recheck_by %s is before learned_at %s" % (note["recheck_by"], note["learned_at"])
     if by > learned + dt.timedelta(days=int(rule["recheck_after_days"])):
         return "recheck_by later than its kind allows (%s days)" % rule["recheck_after_days"]
+    if learned > today:
+        return "learned_at %s is in the future (today is %s)" % (note["learned_at"], today.isoformat())
     if today > by:
         return STALE
     return None
@@ -97,10 +102,10 @@ def held(today=None, note_rows=None, rule_rows=None):
     return out
 
 
-def problems(store_rows=None, rule_rows=None, note_rows=None, repo=None):
+def problems(store_rows=None, rule_rows=None, note_rows=None, repo=None, today=None):
     """Malformed rows: every store readable with the note columns, every rule with days and a why, every note
-    judged on something other than time alone."""
-    repo = repo or REPO
+    judged on something other than time alone (stale is expected; a learned_at after today is not)."""
+    repo, today = repo or REPO, today or _today()
     store_rows = store_rows if store_rows is not None else stores()
     rule_rows = rule_rows if rule_rows is not None else rules()
     bad = []
@@ -122,10 +127,9 @@ def problems(store_rows=None, rule_rows=None, note_rows=None, repo=None):
             bad.append("store %s needs a why of at least six words" % s["store"])
     if bad:
         return bad
-    far = dt.date(1, 1, 1)   # judged on a day before every note: anything held then is malformed, not stale
     for n in note_rows if note_rows is not None else notes(store_rows, repo):
-        why = judge(n, rule_rows, far)
-        if why:
+        why = judge(n, rule_rows, today)
+        if why and why != STALE:   # stale alone is time passing, held at session start, never malformed
             bad.append("%s %s: %s" % (n["store"], n["name"], why))
     return bad
 
@@ -161,7 +165,7 @@ def main(argv=None):
         sys.stderr.write("error: --today must be YYYY-MM-DD\n")
         return 1
     if a.cmd == "check":
-        bad = problems()
+        bad = problems(today=today)
         print("\n".join(bad) or "ok: %d notes in %d store(s), %d recheck rules" % (
             len(notes()), len(stores()), len(rules())))
         return 1 if bad else 0

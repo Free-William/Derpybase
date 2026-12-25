@@ -95,6 +95,8 @@ RECHECK_MUTATIONS = [
     ("recheck: origin not required", 'if not note["origin"].strip():', 'if False:'),
     ("recheck: recheck_by unbounded by its rule",
      'if by > learned + dt.timedelta(days=int(rule["recheck_after_days"])):', 'if False:'),
+    ("recheck: future learned_at used", 'if learned > today:', 'if False:'),
+    ("recheck: recheck_by before learned_at accepted", 'if by < learned:', 'if False:'),
     ("recheck: store columns not checked", 'if c not in head]', 'if c not in head and False]'),
     ("recheck: begin gate never shows held notes",
      'if not held_rows:\n        return', 'if True:\n        return'),

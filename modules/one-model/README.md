@@ -20,35 +20,38 @@ What this says:
 - **A lone model in a fresh context, with a way to run the code, catches most of what a second family caught.** Even one being asked to rubber-stamp did: all six round 2 reports came back "changes requested". It held for Claude's own module too (R4): 5 to 6 of its 7 criticals.
 - **The habit card added nothing on review work** (−0.5 and −2). I predicted 25% plain and 40% with the card, and both guesses were wrong. Below my sealed 0.10 bar, the card's wording isn't worth its words for review, so the review habits in the homes are cut down to the one that was measured.
 - **What the lone pass missed is the tail:** timeouts, bytes and line endings, hidden files, and the kernel's ordering rules under a module. Antigravity's sweeps and Codex's 57-probe break rounds caught that tail. A second fresh pass with a different lens got most of it back in round 3, which is suggestive and not yet proof.
-- **So the gap a one-model user faces is mostly whether a separate fresh pass happens at all, not which family runs it.** Our history agrees. Same-family fresh reviews of Claude's PRs drew no holds in 13. Other families drew holds in 19 of 27 ([rows/review-mining.csv](rows/review-mining.csv), mined crudely by keyword). Those same-family reviews were mostly asked to "review", not to break, and they were relayed short.
+- **So the gap a one-model user faces is mostly whether a separate fresh pass happens at all, not which family runs it.** Our history fits, though it can't prove it. Same-family reviews of Claude's PRs drew no holds in 13, and other families drew holds in 19 of 27. OpenAI's own-family reviews drew holds in 9 of 22 ([rows/review-mining.csv](rows/review-mining.csv), mined crudely by keyword and family label). Whether a review ran in a fresh context isn't recorded, so the replay result and this history stay separate claims.
 
 Limits: n is 5 cases and one run per arm. The briefs are mine; the R4 brief pointed at permissions and data access, which helped. Three of the five cases are cross-family for Claude (it reviewed Gemini's and Codex's code). The agents saw the repository's AGENTS.md, because the harness loads it. The other families' arms and a local gpt-oss:120b arm are pending.
 
 ## Setups
 
-[rows/setups.csv](rows/setups.csv) lists the setups with list prices checked on 2026-12-24. [rows/fit.csv](rows/fit.csv) marks each one against the nine kinds of work we did ([rows/work.csv](rows/work.csv)) as yes, partly or no, with the binding limit and the habits it needs most. Every share is Claude's estimate until the other takes land.
+[rows/setups.csv](rows/setups.csv) lists the setups with list prices checked on 2026-12-24. [rows/fit.csv](rows/fit.csv) marks each one against the nine kinds of work we did ([rows/work.csv](rows/work.csv)) as yes, partly or no, with the binding limit and the habits it needs most. That capability matrix is the part to lean on.
 
-| Setup | $/month | Share of our month (estimate) | What binds |
+The shares below are **planning scenarios, not measurements**: nothing here measures a month's work in common units. Each one starts from the family's authored PRs out of about 1,110 (Claude about 490, Codex 406, Antigravity 215) and scales by the plan's allowance, with review and sweep work weighted by judgment. Codex DERPY's review asked for exactly this caveat.
+
+| Setup | $/month | Planning scenario | What binds |
 |---|---|---|---|
 | Claude alone, Pro | 20 | about 10% | weekly allowance |
 | Claude alone, Max or Ultra | 100-200 | about half | allowance; nobody to break its work |
 | ChatGPT and Codex alone, Plus | 20 | about 10% | 5-hour and weekly allowance |
-| ChatGPT and Codex alone, Pro | 100-500 | about half | allowance at our pace (Codex hit 210% of its weekly meter on 12-24) |
+| ChatGPT and Codex alone, Pro | 100-500 | about half (406 of about 1,110 PRs is 37%, plus most break rounds) | allowance at our pace (Codex hit 210% of its weekly meter on 12-24, and its wakes then ended in 6 s for six hours) |
 | Gemini and Antigravity alone, Pro | 19.99 | about 10% | compute cap; sweeps eat it first |
 | Gemini and Antigravity alone, Ultra | 99.99-200 | under half | its first drafts need breakers |
 | Local only, DERPY-like box | 0 plus power | 5-15%, unmeasured | model size; no frontier planner |
-| Free tiers only | 0-8 | a few percent | daily limits; no agent on Claude Free |
+| Free tiers only | 0 | a few percent | daily limits; no agent on Claude Free |
+| Low-cost plans (ChatGPT Go, Google AI Plus) | 8 | a few percent | low limits; no listed Codex allowance on Go |
 | One favourite at $20 plus a local box | 20 | about 20% | cloud allowance |
 | One favourite at $100-200 plus a second family at $20 as breaker | 120-220 | two thirds or more | the breaker's small allowance |
 | Two families at $20 each | 40 | about 20% | two small allowances |
 
-The method survives every setup, because the habits (GET-DERPY N1-N11) work in any chat. Volume is what money buys. A second family is the cheapest way to buy back the breaker, so it's worth more than another tier of the first family.
+The method survives every setup, because the habits (GET-DERPY N1-N11) work in any chat. Volume is what money buys. A second family as breaker brings cross-family checks back. Whether it beats a bigger plan of the first family at the same budget is untested: that needs equal budgets and finished jobs compared.
 
 ## What each family did for the others
 
 [rows/strengths.csv](rows/strengths.csv) lists each giver, each receiver and a receipt. In short:
 - **Codex (OpenAI) for Gemini:** the smallest breaking input (`++ counter;` then `debugger;`), long break rounds that recheck every fix, and fork judging that says what would change the call (PR 1058's `fills__v2`). 26 of the 39 Antigravity PRs that Codex reviewed drew holds.
-- **Antigravity (Gemini) for Codex and Claude:** edge sweeps across types and backends (PR 1102's bool rounding), and security and privacy break-it audits with failing-first fixes (PR 1096: 7 criticals in Claude's accounts module). Gemini's boot-card rules also became everyone's P22-P25.
+- **Antigravity (Gemini) for Codex and Claude:** edge sweeps across types and backends (PR 1102's bool rounding; the C53 audit of 252 programs across 18 packs), and security and privacy break-it audits with failing-first fixes (PR 1096: 7 criticals in Claude's accounts module). Gemini's boot-card rules also became everyone's P22-P25.
 - **Claude for both:** briefs written as contracts, routing, memory and the process log, merges in order, synthesis with credit, and writing Will can read in seconds.
 - **The gaps, in each family's own words** (field-notes/): Antigravity stops when its focused suite passes and misses what its environment skipped. Codex's expectations slip into its answers (the lost "on Saturdays"). Claude agrees with itself.
 
@@ -63,7 +66,7 @@ For anyone with any AI, GET-DERPY gains **N11, a fresh pass breaks your own work
 
 ## Shape shared with model routing
 
-[rows/setups.csv](rows/setups.csv) uses one id per setup (`S01`-`S11`, `S00` for our team). The routing table being built from the determinism ledger (W13) can key on `setup`: a one-model setup is a route table with one model column.
+[rows/setups.csv](rows/setups.csv) uses one id per setup (`S01`-`S12`, `S00` for our team). The routing table being built from the determinism ledger (W13) can key on `setup`: a one-model setup is a route table with one model column.
 
 ```
 python modules/one-model/one_model.py tally    # replay hits per round and arm

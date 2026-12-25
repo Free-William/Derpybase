@@ -1798,7 +1798,7 @@ def nest_problem(child, parent):
     return None
 
 
-def _dim_expr(f, raw, entity_expr, elsewhere=None):
+def _dim_expr(f, raw, entity_expr, elsewhere=None, hold_span=""):
     """A dimension's value with the same labels on every surface: '(conflict)' when two values are valid on the anchor
     date, '(held)' when the value is held, '(none on anchor date)' when the entity has the attribute only at other
     times, and '(not recorded)' otherwise. Nothing is guessed."""
@@ -1808,7 +1808,8 @@ def _dim_expr(f, raw, entity_expr, elsewhere=None):
         e = raw if t == "none" else e
     other = " WHEN EXISTS (%s) THEN X'03'" % elsewhere if elsewhere else ""
     return ("COALESCE(%s, CASE WHEN EXISTS (SELECT 1 FROM holds h WHERE h.entity = %s AND h.attr = '%s' AND h.held_at <= :k"
-            " AND (h.released_at IS NULL OR h.released_at > :k)) THEN X'01'%s ELSE X'02' END)" % (e, entity_expr, f["source_attr"], other))
+            " AND (h.released_at IS NULL OR h.released_at > :k)%s) THEN X'01'%s ELSE X'02' END)"
+            % (e, entity_expr, f["source_attr"], hold_span, other))
 
 
 def _compile(conn, s, req, fields, joins, known_at):
@@ -2024,13 +2025,20 @@ def _compile(conn, s, req, fields, joins, known_at):
         val, elsewhere = kcol(f["entity_kind"], f["source_attr"])
         return val, key_expr(f["entity_kind"])[0], elsewhere
 
+    # A missing dimension can be held only on the fact day or during the entity-month being read.
+    hold_span = ""
+    if series:
+        hold_span = " AND " + covers_month("h.", special["@month"] + " || '-01'")
+    elif anchor_attr and _source_type(conn, anchor_attr) == "date":
+        hold_span = " AND " + covers_day("h.", fcol(anchor_attr))
+
     inner = []
     for d in dims:
         raw, ent, other = col(d)
-        inner.append('%s AS "%s"' % (_dim_expr(fields[d], raw, ent, other), d))
+        inner.append('%s AS "%s"' % (_dim_expr(fields[d], raw, ent, other, hold_span), d))
     for i, (fn, v) in enumerate(req["filters"].items()):
         raw, ent, other = col(fn)
-        inner.append('%s AS "_f%d"' % (_dim_expr(fields[fn], raw, ent, other), i))
+        inner.append('%s AS "_f%d"' % (_dim_expr(fields[fn], raw, ent, other, hold_span), i))
     for m in meas:
         raw = col(m)[0]
         inner.append('%s AS "_m_%s"' % (raw, m))
@@ -2191,7 +2199,9 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
             elif fn == "lacks":
                 sql = "%s EXCEPT SELECT DISTINCT entity FROM %s WHERE attr = %s AND value IS NOT NULL" % (every, base, param(arg))
             elif fn == "held":
-                sql = ("SELECT DISTINCT entity FROM holds WHERE attr = %s AND entity LIKE '%s:%%' AND held_at <= :k"
+                span = covers_day("", ":v") + " AND " if valid_on else ""
+                sql = ("SELECT DISTINCT entity FROM holds WHERE " + span +
+                       "attr = %s AND entity LIKE '%s:%%' AND held_at <= :k"
                        " AND (released_at IS NULL OR released_at > :k)" % (param(arg), kind))
             else:
                 if take() != "=":

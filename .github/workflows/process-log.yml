@@ -25,9 +25,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Tests
-        run: python -m unittest modules/process-log/test_process.py modules/process-log/test_gates.py
+        run: python -m unittest modules/process-log/test_process.py modules/process-log/test_gates.py modules/process-log/test_receipts.py
       - name: Gate rows are well formed (begin and finish gates, every rule's phase)
         run: python modules/process-log/gates.py check
+      - name: Step receipt rules are well formed (Q1, rows/receipt-rules.csv)
+        run: python modules/process-log/receipts.py check
       - name: Deliberate breaks (baseline first)
         run: python modules/process-log/mutate.py
       - name: Every boot card points at the log; every rule exists; the digest is fresh

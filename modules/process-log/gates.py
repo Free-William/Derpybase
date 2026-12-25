@@ -371,6 +371,17 @@ def run_gate(gate, task="", for_ids=(), do_run=False, out=sys.stdout, cwd=REPO, 
         rows.append({"item": rid, "result": res, "detail": detail})
         if res == "fail" and (rid in blocking or rid.startswith(("U", "P"))):
             failed.append(rid)
+    if gate == "finish":  # Q1: every step since the begin mark needs a receipt (rows/receipt-rules.csv)
+        try:
+            import receipts
+            rnote, rfails = receipts.finish_failures(cwd=cwd, timeout=git_timeout_s)
+        except Exception as e:  # fail closed; run as a script, receipts sees a second copy of GitError
+            rnote, rfails = "receipts: could not be counted", [("R14", str(e))]
+        out.write("- %s\n" % rnote)
+        for rid, detail in rfails:
+            out.write("- fail %s %s\n" % (rid, detail))
+            rows.append({"item": rid, "result": "fail", "detail": detail})
+            failed.append(rid)
     try:
         st = state(cwd=cwd, timeout=git_timeout_s)
         rpath = receipts_path(cwd=cwd, timeout=git_timeout_s)

@@ -80,6 +80,26 @@ python modules/process-log/gates.py finish --task "..." --run    # validation, t
 
 `gates.py check` keeps every gate row well formed and every rule's phase placed (CI runs it).
 
+## A receipt for every step (Q1)
+
+The pilot rule says each step names what it read, what it wrote and its check. Now that happens without anyone asking. The rules are rows in `rows/receipt-rules.csv`, each with a why:
+
+- a **step** is each commit on the branch after its begin mark; the mark is set by the first tool call the hook sees on that branch (or `receipts.py begin`);
+- which tool calls count as **reading** (Read, Grep, Glob), **writing** (Edit, Write, NotebookEdit) or **checking** (Bash), and which commands check nothing (`git`, `cd`, `ls`, `echo`...);
+- a receipt's **wrote** comes from git (the files the commit changed), never from the agent's say-so;
+- a receipt must name what it wrote and what it checked (`none: <why>` is fine when nothing applied);
+- the **finish gate counts every step without a whole receipt as a failure**.
+
+`.claude/settings.json` runs `receipts.py hook` after every tool call (PostToolUse). It logs the call under the rows and, when a new commit appears, writes the receipt row `task, step, read, wrote, checked, at` to the clone's `.git/derpy-receipts.csv` (never committed). Agents with no hook write one by hand:
+
+```
+python modules/process-log/receipts.py receipt --checked "python -m unittest test_x.py" --read "a.csv|b.md"
+python modules/process-log/receipts.py status     # steps since the begin mark, and which lack a whole receipt
+python modules/process-log/receipts.py check      # the rule rows are well formed (CI runs it)
+```
+
+`test_receipts.py` plants a task: two steps with receipts pass, a step without one fails the finish gate, and removing the rule row is caught (also a deliberate break in `mutate.py`). What it cannot see: steps that never become a commit (chat-only work, a reply with no change), and tools other than Claude Code unless the agent writes the receipt by hand. The full list of what is left is [`findings/2026-12-25-q1-receipt-stops.csv`](findings/2026-12-25-q1-receipt-stops.csv).
+
 ## Probing a new model
 
 A rule that can be tested gets a probe, so a new model that quietly breaks one fails where people can see it.

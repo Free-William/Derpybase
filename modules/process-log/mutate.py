@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Deliberate breaks: each mutation of process.py or gates.py must make its unit tests fail. Baseline first."""
+"""Deliberate breaks: each mutation of process.py, gates.py, receipts.py or the receipt rule rows must make its unit
+tests fail. Baseline first."""
 import os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "process.py")
 GATES_SRC = os.path.join(HERE, "gates.py")
+RECEIPTS_SRC = os.path.join(HERE, "receipts.py")
+RECEIPT_ROWS = os.path.join(HERE, "rows", "receipt-rules.csv")
 MUTATIONS = [
     ("since is strictly after", 'int(r["n"]) > n and', 'int(r["n"]) >= n and'),
     ("audience filter drops 'all'", '"all" in aff or ', ''),
@@ -85,6 +88,29 @@ GATES_MUTATIONS = [
      'parts = cmd.split()'),
 ]
 
+# Q1 receipts: the rule rows are load-bearing (a removed row is a break too), and so is the code that reads them.
+RECEIPT_ROW_MUTATIONS = [
+    ("receipt rows: missing-step rule removed", "R14,missing,step,fail,", "R14,missing,step,ignore,"),
+    ("receipt rows: Bash no longer counts as checking", "R09,tool,Bash,checked,", "R09,tool,Bash,read,"),
+    ("receipt rows: git commands count as checks", "R10,skip,checked,", "R10,never,checked,"),
+]
+RECEIPT_MUTATIONS = [
+    ("receipts: missing receipts never fail", 'if not r["missing_fails"]:', "if True:"),
+    ("receipts: empty checked accepted", 'empty = [f for f in FIELDS if f in r["need"]', 'empty = [f for f in () if f in r["need"]'),
+    ("receipts: skip patterns ignored", 'if all(any(p.search(x) for p in r["skip"]) for x in parts):', "if False:"),
+    ("receipts: one skipped part hides the whole command", 'if all(any(p.search(x) for p in r["skip"]) for x in parts):',
+     'if any(any(p.search(x) for p in r["skip"]) for x in parts):'),
+    ("receipts: begin mark shared across branches", 'and r["task"] == task]', "]"),
+    ("receipts: step log never cleared", 'with open(lpath, "w", encoding="utf-8", newline="") as fh:',
+     'with open(lpath, "a", encoding="utf-8", newline="") as fh:'),
+    ("receipts: steps counted from the start of history", 'mark + "..HEAD"', '"HEAD"'),
+    ("receipts: wrote left empty", '"wrote": "|".join(wrote(s, cwd, timeout))', '"wrote": ""'),
+]
+RECEIPT_GATE_MUTATIONS = [
+    ("gates: finish gate ignores receipts", "rnote, rfails = receipts.finish_failures(cwd=cwd, timeout=git_timeout_s)",
+     'rnote, rfails = "", []'),
+]
+
 
 def run(test_file="test_process.py"):
     return subprocess.run([sys.executable, "-m", "unittest", "-q", test_file], cwd=HERE,
@@ -120,6 +146,9 @@ def main():
     for src_path, test_file, mutations in (
         (SRC, "test_process.py", MUTATIONS),
         (GATES_SRC, "test_gates.py", GATES_MUTATIONS),
+        (RECEIPT_ROWS, "test_receipts.py", RECEIPT_ROW_MUTATIONS),
+        (RECEIPTS_SRC, "test_receipts.py", RECEIPT_MUTATIONS),
+        (GATES_SRC, "test_receipts.py", RECEIPT_GATE_MUTATIONS),
     ):
         res = mutate_target(src_path, test_file, mutations)
         if res is None:

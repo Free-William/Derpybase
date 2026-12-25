@@ -2789,6 +2789,23 @@ def t36_c78_fields():
           and "birth_date" not in str(r_m_stitch["steps"]) and "birth_date" not in str(rcpt_m_stitch))
 
 
+def t78_fields_followup():
+    conn, _ = fresh()
+    q = dict(measures=["pmpm"], dimensions=["month"])
+    baseline = sl.plan(conn, q)["rows"]
+    sl.admit_rows(conn, "hidden-month", [("field:month", "sensitivity", "restricted"),
+                  ("field:month", "role", "dimension"), ("field:month", "label", "month")],
+                  "2099-01-01T00:00:00Z")
+    check("hidden month leaves ratio unchanged", sl.plan(conn, q).get("rows") == baseline)
+    sl.admit_rows(conn, "hidden-ratio", [("field:pmpm", "sensitivity", "restricted")],
+                  "2099-01-02T00:00:00Z")
+    for extra in ({"window": {"frame": "running"}}, {"measures": ["pmpm", "paid_amount"]}):
+        req = dict(q, **extra)
+        r = sl.plan(conn, req)
+        check("ratio denied before shape diagnostic", r["status"] == "refused: audience"
+              and "ratio" not in str(r["steps"]).lower())
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

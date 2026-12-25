@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-25T06:42Z from commit `0c6cb211` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-25T07:04Z from commit `ce29864d` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -28,7 +28,7 @@
 ```
 26a908902d68768d7fb153181a6461de5363301b2d2c27b6be6658ebdedcb779  AGENTS.md
 ce910ba4b4ea307b8c25f1c821596ebcaee53f597f092959b55e0f120803484e  README.md
-db8d87ef2e8850251cb67aa13110118c5d8678a003161ea999d79910606f62f6  EVIDENCE.md
+0fb5d64f6445c5442ca1758f460b3ef931313aaa4c6782a455c31e738cff380b  EVIDENCE.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
 918cd20e9aee7fdf45678f9d446ee538c0863390c020e5572a472291e193999e  STATUS.md
@@ -498,6 +498,7 @@ As of master `ad6b9482` (24 December 2026). Only the merged count and the change
 ## Where to go next
 
 - How each family describes working here, in its own words: [field notes](field-notes/README.md). The "In context" notes from Claude, Codex on two machines and Antigravity were each written alone on 24 December, and each point has a receipt.
+- Would the leading tools have caught the same problems? [Eighteen catches against dbt, Informatica, Monte Carlo, Power BI, Tableau, BusinessObjects and Looker](evidence/compare/README.md), with each verdict tied to the tool's own documentation and a section on where those tools are ahead.
 - Why the project carries communities, play and the Mister Rogers rule beside a data kernel: [why the odd parts are there](docs/35-why-the-odd-parts-are-there.md).
 - Re-run the core yourself: `python3 kernel/demo_two_meanings.py`, then `cd kernel && python3 test_derpybase_mini.py && python3 mutations.py`.
 

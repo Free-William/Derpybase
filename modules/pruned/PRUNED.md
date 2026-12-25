@@ -6,7 +6,7 @@ Every layer we lean on (a way of managing work, a rule or law, a method, a langu
 
 **See it:** [`index.html`](index.html), the map (open it in a browser). **Run it:** `python modules/pruned/pruned.py build`.
 
-**So far:** 15 reopened, 18 worth a try, 27 hunt further, 17 reopen inside, fence at the edge, 22 closed for a good reason.
+**So far:** 16 reopened, 20 worth a try, 29 hunt further, 17 reopen inside, fence at the edge, 22 closed for a good reason.
 
 ## How to hunt
 
@@ -80,6 +80,7 @@ _policies, statutes, contracts, our own playbook._
 | L5 | Eating uranium (the canonical fence) | Eating uranium | Uranium is a toxic heavy metal and radioactive | Biology and physics → Unchanged | physics | Closed for a good reason | Breaks: Illness and death |
 | AG20 | Blanket confirmation dialogs and click-through consent walls (1980s-2000s) | Instant reversible local edits with reliable undo paired with rare plain-language consequence receipts strictly for irreversible or external actions | Early software lacked reliable undo stacks and legal teams pushed blanket click-through disclaimers to shift liability | RAM-constrained undo buffers and boilerplate legal risk transfer led designers to put Are-you-sure modals everywhere → Cheap snapshot undo makes almost all local actions safely reversible while alert fatigue makes users click past rare dangerous warnings | attention | Reopen inside, fence at the edge | Calm fast local workflows and restored human vigilance at genuine irreversible boundaries (publishing spending deleting or granting access) |
 | CXB17 | Review thresholds (cloud/180) | Keep a short high-yield hunt visible | A target count can become an informal exclusion rule | A shared target encourages breadth → One direct counterexample can already justify a repair | attention | Hunt further | Measure verified repairs alongside volume |
+| WH1 | Decision tables gave way to nested IF code (1962) | Logic written once as a table a machine checks complete and non-overlapping | CODASYL decision tables (1962) and DETAB-65 made business logic tables; they faded as tables grew past what a person could check and no tool checked them | Checking every combination by hand was impossible → A machine enumerates 2,048 combinations in a second and folds them back to the table | human-limit | Reopened | Rules a person can read in one screen that compile to one lookup |
 
 ## Methods
 
@@ -122,6 +123,9 @@ _programming languages, notations, plain language, line-based text tools._
 | CXB08 | Prompt plus CSV (PR510) | Read a worksheet directly with a CSV parser | Human prompts precede the header as comment lines | One stream was easy to paste → A separate packet already carries prompts | coordination | Hunt further | Offer a clean CSV stream alongside the annotated sheet |
 | CXD08 | SQLite comparison (Typed SQLite columns) | Express literal storage-class comparison independently of column defaults | Column affinity saves query authors repeated casts | Authors expected column conventions to propagate → Explicit binary comparison and unary plus can isolate a comparison | tool-then | Reopen inside, fence at the edge | Test interpretation without a schema migration |
 | CXD09 | CSV reader (DictReader projection) | Preserve both columns with the same heading | Mapping a row by heading simplifies lookups | Callers want one value per key → Ordinal plus original heading can address each cell | tool-then | Hunt further | Review duplicate source headings before mapping |
+| WH2 | Memory words carry no tag saying what they are (1961) | Every value carrying its kind, including held, down to the hardware | Burroughs B5000 (1961) and B6500 (1969) tagged words; C on untagged chips won on price; NaN (IEEE 754) survives for floats only | Tag bits cost memory and chip area → Memory is abundant; CHERI tags returned (Arm Morello 2022); our lanes already carry a held plane | cost-then | Hunt further | A held tag the arithmetic respects, like NaN for every type |
+| WH3 | Instruction sets are fixed by the chip (1972) | Each program or language loading its own instruction table | Microcode tables (Wilkes 1951) were writable on some machines (Burroughs B1700, 1972); RISC and good compilers pruned them in the 1980s | Writable control stores were slow and costly → Bytecode VMs and verifiers (WASM, eBPF) give the same freedom in software | tool-then | Hunt further | Change a lowering row and the VM follows without a rebuild |
+| WH5 | Each program does its own input and output (1971) | Every effect as a request row and a response row in a log | Unix files and pipes (1971) and Plan 9 (1992) pushed devices toward data; mainstream languages kept effects as calls | Logging every effect was costly; each device wanted its own code → Storage is cheap; replayable runs are what our determinism checks need | cost-then | Worth a try | 56% of host lines behind one runner; every run replayable |
 
 ## Rulebooks and standards
 
@@ -165,6 +169,7 @@ _desktops, files and folders, menus, keyboards, dashboards, motion and colour._
 | CXB14 | Packet prompts (PR510) | Cite a prompt by stable ID from the packet | The renderer prints only question text | Short prompts reduce visual clutter → The steps already refer to Q numbers and the sheet prints them | human-limit | Hunt further | Keep citations stable when prompts move |
 | CXD16 | Field palette (Large authoring palettes) | Find inputs by tracing backward from a wrong mark | Flat lists mirror table schemas for implementers | A full dependency graph was hard to scan → A selected mark can bound the trace to contributing fields | human-limit | Hunt further | Inspect a calculation across two layers |
 | CXD17 | Action feedback (Toast feedback) | Replay a missed confirmation without repeating its action | Transient notices free screen space for authors | Persistent notices competed with the canvas → A local action history could retain a short receipt | attention | Hunt further | Check success after attention returns |
+| WH4 | Screens drawn by drawing code (1963) | Scenes as rows, painted by one shared painter | Sketchpad (1963) kept pictures as structured data; immediate-mode drawing won for speed; the DOM and virtual DOMs rebuilt scene data, generated by code | Small machines could not afford a retained scene → Browsers keep a retained scene anyway; rows can say what is on it | cost-then | Worth a try | Studio readable and changeable from rows; 35% of host lines |
 
 ## Data and storage
 

@@ -49,6 +49,7 @@ installer/,installer,core,,"Derpy Home and the install scripts: standard-library
 project/,project,workshop,,The team's own status and briefs from rows; built with the core but never installed for a user
 coordination/,coordination,workshop,,The team's ledger as rows; never installed for a user
 team/,team,workshop,,
+evidence/compare/,compare,workshop,dbt-core dbt-duckdb great-expectations tableauhyperapi duckdb,Replays of the competitor comparison (see evidence/compare/REPLAY.md)
 bench/,bench,workshop,,Pinwheel Bench
 tools/bi-check/,bi-check,workshop,jsonschema lxml,Validators for the BI modules' files
 tools/core-line/,core-line,workshop,,This checker

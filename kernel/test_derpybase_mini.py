@@ -924,6 +924,181 @@ def test_term_extended_metadata_gate():
 
 
 
+# 26.1 Cold read (2026-12-25), break 1: an AI proposing an optional setting (an owner) on an approved term waits beside
+# it; the term still admits data, and a proposed domain or blank meaning changes nothing until approved.
+def test_cold_read_01_optional_proposal_waits_beside():
+    conn = fresh()
+    db.stage(conn, "ai-owner", [row("p1", "term:status", "owner", "billing team", "ai", "inferred"),
+                                row("p2", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "ai", "inferred"),
+                                row("p3", "term:customer_name", "blank_meaning", "name not collected", "ai", "inferred")])
+    db.admit(conn, "ai-owner", "2026-02-01T00:00Z")
+    check("the AI's owner is stored as a proposal", conn.execute(
+        "SELECT approval FROM current WHERE entity='term:status' AND attr='owner'").fetchone() == ("proposed",))
+    db.stage(conn, "after-owner", [row("r1", "cust:aster", "status", "OPEN")])
+    err = refused(db.admit, conn, "after-owner", "2026-02-02T00:00Z")
+    check("data under the approved term is still admitted while the owner proposal waits", err is None, str(err))
+    check("the dictionary still calls the term approved, and names what is pending",
+          conn.execute("SELECT approval, pending FROM dictionary WHERE attr='status'").fetchone() == ("approved", "allowed|owner"),
+          str(conn.execute("SELECT * FROM dictionary WHERE attr='status'").fetchall()))
+    db.stage(conn, "paused", [row("r1", "cust:birch", "status", "PAUSED"), row("r2", "cust:birch", "customer_name", "")])
+    res = db.admit(conn, "paused", "2026-02-03T00:00Z")
+    check("a proposed domain doesn't widen the gate, and a proposed blank meaning doesn't admit a blank",
+          res.get("held") == 2 and res.get("admitted") == 0, str(res))
+    db.approve(conn, "term:status", "owner", "D-OWN", "2026-02-04T00:00Z", attr="owner")
+    check("positive control: once approved, the owner is the term's owner", db._term(conn, "status")["owner"] == "billing team")
+
+
+# 26.2 Cold read, break 2: an AI proposing a field's meaning first doesn't block the person's own definition, which
+# replaces the draft (kept in history); an AI meaning that differs from an approved one is still refused (C8).
+def test_cold_read_02_person_definition_after_ai_draft():
+    conn = fresh()
+    db.stage(conn, "ai-region", [row("p1", "term:region", "meaning", "sales region of the account", "ai", "inferred"),
+                                 row("p2", "term:region", "type", "text", "ai", "inferred")])
+    db.admit(conn, "ai-region", "2026-02-01T00:00Z")
+    db.stage(conn, "me-region", [row("m1", "term:region", "meaning", "region the customer is billed in", "steward", "supplied"),
+                                 row("m2", "term:region", "type", "text", "steward", "supplied")])
+    err = refused(db.admit, conn, "me-region", "2026-02-02T00:00Z")
+    check("the person's definition is admitted although an AI drafted a different one first", err is None, str(err))
+    term = db._term(conn, "region")
+    check("the person's meaning is the approved one", term and term["meaning"] == "region the customer is billed in"
+          and term["approval"] == "approved", str(term))
+    kept = conn.execute("SELECT approval, superseded_at IS NOT NULL FROM store WHERE entity='term:region' AND attr='meaning'"
+                        " AND origin='inferred'").fetchall()
+    check("the AI's draft stays in history, superseded", kept == [("proposed", 1)], str(kept))
+    db.stage(conn, "ai-again", [row("p3", "term:region", "meaning", "sales territory", "ai", "inferred")])
+    err = refused(db.admit, conn, "ai-again", "2026-02-03T00:00Z")
+    check("an AI meaning that differs from an approved one is still refused (C8)", err and "C8" in err, str(err))
+
+
+# 26.3 Cold read, break 3: retry_holds() reads the decision's effect. A decision that says not to release (or says
+# nothing about releasing) releases nothing; a decision recorded with effect 'release' does.
+def test_cold_read_03_decision_choice_is_read():
+    conn = fresh()
+    db.stage(conn, "b", [row("r1", "cust:aster", "status", "SUSPENDED")])
+    db.admit(conn, "b", "2026-02-01T00:00Z")
+    db.stage(conn, "dict-2", [row("t10b", "term:status", "allowed", "OPEN|CLOSED|SUSPENDED", "owner", "supplied")])
+    db.admit(conn, "dict-2", "2026-02-02T00:00Z")
+    db.decide(conn, "D-NO", "term:status", "DO NOT RELEASE", "wait for the audit", "owner", "2026-02-03T00:00Z")
+    err = refused(db.retry_holds, conn, "retry-no", "2026-02-04T00:00Z", "D-NO")
+    check("a decision whose choice is DO NOT RELEASE releases nothing", err is not None, str(err))
+    check("...and the hold stays open", conn.execute("SELECT COUNT(*) FROM holds WHERE released_by IS NULL"
+                                                     " AND carried_to IS NULL").fetchone()[0] == 1)
+    err = refused(db.decide, conn, "D-BAD", "term:status", "release", "why", "owner", "2026-02-05T00:00Z", effect="maybe")
+    check("an effect outside the declared list is refused", err and "effect" in err, str(err))
+    db.decide(conn, "D-YES", "term:status", "add SUSPENDED", "confirmed", "owner", "2026-02-05T00:00Z", effect="release")
+    res = db.retry_holds(conn, "retry-yes", "2026-02-06T00:00Z", "D-YES")
+    check("positive control: a decision with effect 'release' releases the hold", res["released"] == 1, str(res))
+
+
+# 26.4 Cold read, break 4: a recorded time far ahead of the real clock is refused, so one bad load can't lock the store.
+def test_cold_read_04_far_future_time_refused():
+    conn = fresh()
+    db.stage(conn, "far", [row("r1", "cust:aster", "status", "OPEN")])
+    err = refused(db.admit, conn, "far", "9999-12-31T00:00Z")
+    check("a load dated 9999-12-31 is refused (ahead of the real clock)", err and "ahead" in err, str(err))
+    db.stage(conn, "next", [row("r1", "cust:birch", "status", "OPEN")])
+    err = refused(db.admit, conn, "next", "2026-02-01T00:00Z")
+    check("...so later writes still work", err is None, str(err))
+    sim = db.connect(real_clock=False)
+    dictionary_batch(sim, at="2099-01-01T00:00Z")
+    check("a store opened with real_clock=False (a simulation) may use future times",
+          sim.execute("SELECT COUNT(*) FROM store").fetchone()[0] == 13)
+
+
+# 26.5 Cold read, break 5: what we believed at T can't change after T has been written: a second load with the same
+# recorded minute is refused.
+def test_cold_read_05_same_minute_closed():
+    conn = fresh()
+    db.stage(conn, "m1", [row("r%d" % i, "cust:c%d" % i, "status", "OPEN") for i in range(5)])
+    db.admit(conn, "m1", "2026-02-01T00:00Z")
+    before = len([r for r in db.believed(conn, "2026-02-01T00:00Z") if r[1] == "status"])
+    db.stage(conn, "m2", [row("r9", "cust:c9", "status", "OPEN")])
+    err = refused(db.admit, conn, "m2", "2026-02-01T00:00Z")
+    after = len([r for r in db.believed(conn, "2026-02-01T00:00Z") if r[1] == "status"])
+    check("a second load at the same recorded minute is refused", err and "already" in err, str(err))
+    check("...so what we believed at T stays 5", before == after == 5, "%s -> %s" % (before, after))
+    err = refused(db.admit, conn, "m2", "2026-02-01T00:01Z")
+    check("positive control: the next minute is accepted", err is None, str(err))
+
+
+# 26.6 Cold read, break 6: values() and believed() read approved values by one rule: a pending proposal for another
+# period, with nothing approved beside it, refuses in both.
+def test_cold_read_06_one_approved_rule():
+    conn = fresh()
+    db.stage(conn, "a", [row("r1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-05-31")])
+    db.admit(conn, "a", "2026-02-01T00:00Z")
+    db.stage(conn, "p", [row("r1", "cust:aster", "status", "CLOSED", "ai", "inferred", "2026-06-01", None)])
+    db.admit(conn, "p", "2026-02-02T00:00Z")
+    e1 = refused(db.values, conn, require_approved=True)
+    e2 = refused(db.believed, conn, "2026-02-02T00:00Z", require_approved=True)
+    check("values(approved) refuses the pending proposal for another period, as believed(approved) does",
+          bool(e1) and bool(e2), "values: %s | believed: %s" % (e1, e2))
+    db.approve(conn, "cust:aster", "owner", "D-P", "2026-02-03T00:00Z")
+    check("positive control: after approval both read the same two rows",
+          [r[2] for r in db.values(conn, True) if r[1] == "status"]
+          == [r[2] for r in db.believed(conn, "2026-02-03T00:00Z", require_approved=True) if r[1] == "status"]
+          == ["OPEN", "CLOSED"])
+
+
+# 26.7 Cold read, break 7: two sources in one batch whose periods overlap but start a day apart, with different
+# values, are a conflict: both held. Consecutive periods that don't overlap are both admitted.
+def test_cold_read_07_overlapping_periods_conflict():
+    conn = fresh()
+    db.stage(conn, "o", [row("r1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-01-01", None),
+                         row("r2", "cust:aster", "status", "CLOSED", "billing", "observed", "2026-01-02", None)])
+    res = db.admit(conn, "o", "2026-02-01T00:00Z")
+    check("overlapping periods with different values are both held as a conflict", res["held"] == 2 and res["admitted"] == 0
+          and conn.execute("SELECT COUNT(*) FROM holds WHERE code='HOLD-CONFLICT'").fetchone()[0] == 2, str(res))
+    db.stage(conn, "c", [row("r1", "cust:birch", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-01-31"),
+                         row("r2", "cust:birch", "status", "CLOSED", "billing", "observed", "2026-02-01", None)])
+    res = db.admit(conn, "c", "2026-02-02T00:00Z")
+    check("positive control: consecutive periods are both admitted", res["admitted"] == 2 and res["held"] == 0, str(res))
+
+
+# 26.8 Cold read, break 8: a dictionary change dated 2099 governs data valid from 2099, not data valid today.
+def test_cold_read_08_future_dictionary_change():
+    conn = fresh()
+    db.stage(conn, "d2099", [row("t1", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "steward", "supplied", "2099-01-01", None)])
+    db.admit(conn, "d2099", "2026-02-01T00:00Z")
+    db.stage(conn, "now", [row("r1", "cust:aster", "status", "PAUSED", "crm", "observed", "2026-03-01", None),
+                           row("r1", "cust:birch", "status", "PAUSED")])
+    res = db.admit(conn, "now", "2026-02-02T00:00Z")
+    check("a domain change dated 2099 doesn't widen the gate for today's data", res["held"] == 2 and res["admitted"] == 0, str(res))
+    db.stage(conn, "later", [row("r1", "cust:cobalt", "status", "PAUSED", "crm", "observed", "2099-02-01", None)])
+    res = db.admit(conn, "later", "2026-02-03T00:00Z")
+    check("positive control: data valid from 2099 uses the 2099 domain", res["admitted"] == 1, str(res))
+
+
+# 26.9 Cold read, break 9: zero-width or empty names, padded dates and whitespace-only meanings are refused.
+def test_cold_read_09_input_hygiene():
+    for label, rows_ in (
+            ("a zero-width character in an attribute name", [row("1", "term:status\u200b", "meaning", "x", "steward", "supplied")]),
+            ("a zero-width character in an entity ID", [row("1", "cust:\u200baster", "status", "OPEN")]),
+            ("an empty entity ID", [row("1", "", "status", "OPEN")]),
+            ("a whitespace-only entity ID", [row("1", "   ", "status", "OPEN")]),
+            ("a padded date ' 2026-01-01\\n'", [row("1", "cust:aster", "last_order", " 2026-01-01\n")]),
+            ("a whitespace-only meaning", [row("1", "term:region", "meaning", "   ", "steward", "supplied"),
+                                           row("2", "term:region", "type", "text", "steward", "supplied")])):
+        conn = fresh()
+        db.stage(conn, "h", rows_)
+        err = refused(db.admit, conn, "h", "2026-02-01T00:00Z")
+        check("refused: " + label, err is not None, str(err))
+    conn = fresh()
+    db.stage(conn, "ok", [row("1", "cust:aster", "last_order", "2026-01-01"), row("2", "cust:aster", "customer_name", "Aster Bakery")])
+    check("positive control: a clean date and a name with an inner space are admitted",
+          db.admit(conn, "ok", "2026-02-01T00:00Z")["admitted"] == 2)
+
+
+# 26.10 Cold read, break 10: the recorded-time check reads indexes, never a whole table, so a one-row load doesn't slow
+# down as the store grows.
+def test_cold_read_10_time_check_uses_indexes():
+    conn = fresh()
+    sql = db.LATEST_TIME_SQL
+    plan = " | ".join(r[-1] for r in conn.execute("EXPLAIN QUERY PLAN " + sql).fetchall())
+    check("the latest-time query scans no table", "SCAN" not in plan.replace("COVERING INDEX", "").upper()
+          or all("USING COVERING INDEX" in p or "USING INDEX" in p for p in plan.split(" | ") if "SCAN" in p), plan)
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for t in tests:

@@ -82,7 +82,7 @@ both,sql,"(COALESCE((+({1})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0) AND COA
 any of,python,"__any_of({1}, {2})",,Python: a known yes decides it otherwise keep the first hold
 any of,sql,"(COALESCE((+({1})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0) OR COALESCE((+({2})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0))",,"SQL: match Python truthiness on non-empty text/blob and plain missing; a known yes decides over a held side while eager parse errors stay held (B34/C55)"
 out of,python,"___held2(lambda a, b: Held('out of nothing', 'cannot judge') if b == 0 else fractions.Fraction(a) / fractions.Fraction(b), 'out of')(None, {1}, {2})",,Python: bind both operands before testing for missing values so literal denominators work
-look up,python,"({1}[{2}] if isinstance({1}, (dict, _TypedGroups)) and {2} in {1} else Held('nothing kept under %r' % ({2},), 'missing'))",,Python: an absent key holds without creating a pile
+look up,python,"({1}[{2}] if isinstance({1}, collections.abc.Mapping) and {2} in {1} else Held('nothing kept under %r' % ({2},), 'missing'))",,Python: an absent key holds without creating a pile
 oldest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the oldest of'))",,
 count where,python,len([x for x in {1} if {2}(x)]),,
 any where,python,(len([x for x in {1} if {2}(x)]) >= 1),,"Python: held answers count as no, as keep does"

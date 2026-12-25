@@ -838,7 +838,7 @@ def same_value(a, b):
             return Held("%s compares a yes/no flag with a whole number" % path, "cannot judge")
         if isinstance(x, collections.abc.Mapping) and isinstance(y, collections.abc.Mapping):
             # Equal maps may also have distinct keys (a pile keyed by True vs 1).
-            keys = _pile_map((key, key) for key in y) if isinstance(y, _TypedGroups) else {key: key for key in y}
+            keys = _pile_map((key, key) for key in y) if getattr(y, "_typed_groups", False) else {key: key for key in y}
             for key in x:
                 problem = collision(key, keys[key], "%s key %r" % (path, key))
                 if problem is not None:
@@ -1026,6 +1026,9 @@ def _checked_date(text, form):
 
 class _TypedGroups(collections.abc.Mapping):
     """Retain raw keys on iteration even when ordinary dict equality would merge them."""
+    # Standalone Python exports define their own class in each namespace.
+    _typed_groups = True
+
     def __init__(self, pairs):
         self.data = {(type(k), k): v for k, v in pairs}
 
@@ -1275,7 +1278,7 @@ OPS = {
     "both": lambda r, a, b: _both(a, b),
     "any_of": lambda r, a, b: _any_of(a, b),
     "out_of": _held2(lambda a, b: Held("out of nothing", "cannot judge") if b == 0 else fractions.Fraction(a) / fractions.Fraction(b), "out of"),
-    "look_up": lambda r, g, k: g[k] if isinstance(g, (dict, _TypedGroups)) and k in g else Held("nothing kept under %r" % (k,), "missing"),
+    "look_up": lambda r, g, k: g[k] if isinstance(g, collections.abc.Mapping) and k in g else Held("nothing kept under %r" % (k,), "missing"),
     "at_least": _held2(lambda a, b: a >= b, "at least"),
     "with_": lambda r, x, k, v: dict(x, **{k: v}),
     "new_row": lambda r, k, v: {k: v},
@@ -2611,7 +2614,7 @@ def write_learn_js(T, path):
 
 # ---------------------------------------------------------------------------------------------------- command line
 def _jsonable(v):
-    if isinstance(v, _TypedGroups):
+    if isinstance(v, collections.abc.Mapping) and getattr(v, "_typed_groups", False):
         # JSON object keys are strings. Ordered pairs preserve key types and ties.
         return [[_jsonable(k), _jsonable(x)] for k, x in v.items()]
     if isinstance(v, Held):

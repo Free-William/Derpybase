@@ -322,6 +322,7 @@ def load_python(T, program, scope):
     # Their helpers resolve Held at call time. Standalone exports keep their own class.
     ns["Held"] = dl.Held
     ns["Counted"] = dl.Counted
+    ns["_TypedGroups"] = dl._TypedGroups
     return ns["answer"]
 
 
@@ -1706,6 +1707,10 @@ def _serialize_row_json(row, tpl, reasons, layers, table_ctx, program, *, allow_
                 if hp is not None:
                     nested_hs.append(hp)
                     nested_rs.append(r or _sql_lit("SQL JSON row output cannot carry held field %r" % k))
+                else:
+                    issue = _sql_coalesce([r, e])
+                    nested_hs.append("(%s IS NOT NULL)" % issue)
+                    nested_rs.append(issue)
                 if e is not None:
                     nested_es.append(e)
             if not _sql_is_plain_literal(v):
@@ -2154,6 +2159,29 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
     return val, None, r_col, e_col, (word in reasons or hp is not None)
 
 
+def _row_argument_error(item):
+    """A row passed to always has already evaluated its fields, even unread ones."""
+    if not isinstance(item, (_SqlRow, _SqlJsonMixed)):
+        return item[3]
+    if item.cond is not None:
+        value, held, _, error = item.cond
+        yes = _row_argument_error(item.if_true)
+        no = _row_argument_error(item.if_false)
+        if yes or no:
+            branch = "(CASE WHEN %s THEN %s ELSE %s END)" % (
+                _sql_truthy(value), yes or "NULL", no or "NULL")
+            if held:
+                branch = "(CASE WHEN NOT %s THEN %s END)" % (held, branch)
+            error = _sql_coalesce([error, branch])
+    else:
+        errors = [_row_argument_error(item.base)] if item.base is not None else []
+        errors.extend(_row_argument_error(v) for v in (item.fields or item.overrides or {}).values())
+        error = _sql_coalesce(errors)
+    if error and item.held:
+        error = "(CASE WHEN NOT %s THEN %s END)" % (item.held, error)
+    return _sql_coalesce([item.eager, error])
+
+
 def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx=None, call_stack=()):
     slots, _ = T.slots(s["word"], scope)
     args = s["args"].split("|") if s["args"] else []
@@ -2180,7 +2208,14 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
         )
     if word == "always" and len(args) == 1 and isinstance(bindings.get(args[0]), _SqlRow):
         row = bindings[args[0]]
-        return _StaticBool("1"), None, None, row.eager
+        error = _row_argument_error(row)
+        if error is None:
+            return _StaticBool("1"), None, None, None
+        out = _layer(layers, "(CASE WHEN %s IS NULL THEN 1 END)" % error,
+                     reason=error, eager=error, null_means_held=True)
+        if layers is not None:
+            layers.bool_flags[out[0]] = "1"
+        return out
     if word == "keys of" and table_ctx is not None and len(args) == 1:
         target = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[0], "thing", bindings, layers, table_ctx, call_stack)
         if isinstance(target, _SqlRow):
@@ -3029,6 +3064,10 @@ class _TableSQL:
                     if item.held is not None:
                         nested_hs.append(item.held)
                         nested_rs.append(item.reason or _sql_lit("SQL JSON row output cannot carry held field %r" % k))
+                    else:
+                        issue = _sql_coalesce([item.reason, item.eager])
+                        nested_hs.append("(%s IS NOT NULL)" % issue)
+                        nested_rs.append(issue)
                     if item.eager is not None:
                         nested_es.append(item.eager)
                 if not _sql_is_plain_literal(item.val):

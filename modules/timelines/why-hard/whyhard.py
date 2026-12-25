@@ -11,7 +11,7 @@
 The code only joins those rows to the architecture walk's measured host lines and checks them.
 
   python3 whyhard.py build   writes views/roots.csv (host lines per root)
-  python3 whyhard.py check   W1-W10 below; exit 1 on any failure"""
+  python3 whyhard.py check   W1-W11 below; exit 1 on any failure"""
 import csv
 import os
 import sys
@@ -122,10 +122,33 @@ def check():
             fails.append("W10 %s: ours_today must be none, partly or yes" % r["id"])
         if r["ours_today"] != "yes" and not r["first_step"].strip():
             fails.append("W10 %s is a gap with no first step" % r["id"])
+        # W11: the to-do list is measurable: each standard says how we'll know it's met, and 'yes' needs evidence
+        if not r["measure"].strip() or not r["owner"].strip():
+            fails.append("W11 %s has no measure or owner" % r["id"])
+        if r["ours_today"] == "yes" and not r["evidence"].strip():
+            fails.append("W11 %s is marked met with no evidence" % r["id"])
     return fails
 
 
+def standards_view():
+    """The curation-won standards as one to-do list: the always-responsible gaps and the host-reason gaps."""
+    out = [{"id": r["id"], "layer": r["layer"], "standard": r["has"], "status": r["ours_today"],
+            "measure": r["measure"], "owner": r["owner"], "evidence": r["evidence"]} for r in rows("responsible")]
+    out += [{"id": "H-" + g["kind"], "layer": "host code", "standard": g["missing"], "status": g["status"],
+             "measure": "the walk counts no host lines of kind %s, or each has a rows twin checked equal" % g["kind"],
+             "owner": "any", "evidence": ""} for g in rows("gaps")]
+    return out
+
+
 def build():
+    st = standards_view()
+    os.makedirs(os.path.join(HERE, "views"), exist_ok=True)
+    with open(os.path.join(HERE, "views", "standards.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(st[0]), lineterminator="\n")
+        w.writeheader()
+        w.writerows(st)
+    met = sum(r["status"] in ("yes", "closed") for r in st)
+    print("  curation-won standards: %d of %d met" % (met, len(st)))
     out, total = roots_view()
     os.makedirs(os.path.join(HERE, "views"), exist_ok=True)
     with open(os.path.join(HERE, "views", "roots.csv"), "w", newline="", encoding="utf-8") as f:
@@ -145,5 +168,5 @@ if __name__ == "__main__":
     for x in f:
         print("FAIL", x)
     print("why-hard: %d steps, %d roots, %d paths, %s" % (len(rows("steps")), len(rows("roots")), len(rows("paths")),
-                                                          "W1-W10 pass" if not f else "%d failures" % len(f)))
+                                                          "W1-W11 pass" if not f else "%d failures" % len(f)))
     sys.exit(1 if f else 0)

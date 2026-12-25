@@ -31,7 +31,7 @@ def broken(name, change):
 
 
 def test_clean():
-    check(W.check() == [], "rows pass W1-W10")
+    check(W.check() == [], "rows pass W1-W11")
     out, total = W.roots_view()
     check(sum(r["host lines"] for r in out) == total, "every measured host line lands in exactly one root")
 
@@ -53,6 +53,8 @@ def test_breaks():
         ("lens", lambda r: r + [dict(r[0], item="P99", kind="path")], "W9", "a lens row naming no path"),
         ("responsible", lambda r: [dict(x, first_step="") if x["id"] == "R2" else x for x in r], "W10",
          "a responsible-Derpish gap with no first step"),
+        ("responsible", lambda r: [dict(x, ours_today="yes", evidence="") if x["id"] == "R3" else x for x in r], "W11",
+         "a standard marked met with no evidence"),
     ]
     for name, change, code, what in cases:
         with broken(name, change):

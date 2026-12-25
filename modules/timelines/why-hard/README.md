@@ -124,6 +124,12 @@ hardware (3), architecture (4) and processes (4). The biggest language differenc
 *inside every value* (R1-R3), with lineage per value (R2) the first thing to measure. Programs under the same gate as
 facts (R8) and staleness (R11) are the cheapest new ones.
 
+**The goal (Will, 12:15Z): bring our whole architecture up to that world's standards, as a team task.** The gaps are a
+measurable to-do list, like the twin check: each row in `responsible.csv` says how we'll know it's met (`measure`),
+who takes the first step (`owner`), and the evidence once it's done; W11 refuses "met" without evidence.
+`whyhard.py build` writes [`views/standards.csv`](views/standards.csv), the 24 standards plus the 15 host-code gaps,
+and prints how many are met (0 of 39 today).
+
 Blind takes from Codex and Antigravity are asked for (bus cloud.000458) and go beside ours when they land.
 
 ## Paths worth trying next
@@ -148,7 +154,7 @@ Blind takes from Codex and Antigravity are asked for (bus cloud.000458) and go b
 |---|---|
 | `rows/steps.csv`, `rows/roots.csv`, `rows/paths.csv`, `rows/gaps.csv` | The walk, the roots, the paths, the open gaps |
 | `rows/curation_steps.csv`, `rows/lens.csv`, `rows/ours.csv`, `rows/responsible.csv` | The curation-won re-walk, the lenses compared, our changes mapped, the always-responsible gaps |
-| `whyhard.py` | `build` writes `views/roots.csv`; `check` runs W1-W10 (every host reason has one root; steps are tree nodes; late paths cite two or more steps; tried paths cite evidence; roots point at steps and paths; every step names both sides; every host reason has a gap row; the curation rows hang off their tree, name real gaps and paths, and every always-responsible gap has a first step) |
+| `whyhard.py` | `build` writes `views/roots.csv`; `check` runs W1-W11 (every host reason has one root; steps are tree nodes; late paths cite two or more steps; tried paths cite evidence; roots point at steps and paths; every step names both sides; every host reason has a gap row; the curation rows hang off their tree, name real gaps and paths, and every always-responsible gap has a first step, a measure and an owner, and nothing is met without evidence); `build` also writes `views/standards.csv` |
 | `test_whyhard.py` | The checks, one planted break per check, and the lookup try |
 | `tries/lut/` | `lut.py` (lookup, fold, batches), `hw.py` (C, Verilog, Yosys), their outputs |
 

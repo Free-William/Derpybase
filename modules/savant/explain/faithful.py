@@ -16,6 +16,7 @@ is 3"). That needs the explanation as rows, not words.
 import csv
 import os
 import re
+import string
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -136,28 +137,69 @@ def claims(text):
     return out
 
 
-def _copied_field_names(rows):
-    """Exact field names (and unquoted folder labels) copied from rows that may match a domain value word."""
-    names = set()
-    for r in rows:
-        subj = str(r.get("subject", "")).strip()
-        if subj:
-            names.add(subj.lower())
-            short = subj.split(":", 1)[1] if ":" in subj else subj
-            if short:
-                names.add(short.lower())
-                if "." in short:
-                    leaf = short.rsplit(".", 1)[-1]
-                    if leaf:
-                        names.add(leaf.lower())
-        if r.get("attr") == "folder":
-            val = str(r.get("value", "")).strip().lower()
-            if val:
-                names.add(val)
-    return names
+_TEMPLATE_LABEL_FIELDS = {
+    "role": ("subject",),
+    "summarize": (),
+    "caption": ("value",),
+    "folder": ("value",),
+    "hidden": (),
+    "active": ("subject",),
+    "levels": ("value",),
+    "hunch": ("subject",),
+}
 
 
-def check(text, rows):
+def _format_with_spans(pattern, values, protected_keys):
+    out, spans, pos = [], [], 0
+    for literal, field_name, format_spec, conversion in string.Formatter().parse(pattern):
+        if literal:
+            out.append(literal)
+            pos += len(literal)
+        if field_name is not None:
+            val = values[field_name]
+            if conversion == "r":
+                val = repr(val)
+            elif conversion == "s":
+                val = str(val)
+            elif conversion == "a":
+                val = ascii(val)
+            piece = format(val, format_spec or "")
+            start = pos
+            out.append(piece)
+            pos += len(piece)
+            if field_name in protected_keys and piece:
+                spans.append((start, pos))
+    return "".join(out), spans
+
+
+def _mask_spans(text, spans):
+    if not spans:
+        return text
+    chars = list(text)
+    n = len(chars)
+    for start, end in spans:
+        for i in range(max(0, start), min(n, end)):
+            chars[i] = " "
+    return "".join(chars)
+
+
+def _template_label_spans(text, rows):
+    """If text is the exact template rendering for single-subject rows, return its inserted label spans."""
+    if not rows:
+        return ()
+    subjects = {r.get("subject") for r in rows}
+    if len(subjects) != 1 or None in subjects:
+        return ()
+    if not all("attr" in r and "value" in r for r in rows):
+        return ()
+    tpl_text, tpl_spans = _explain_with_spans(rows)
+    if not tpl_text or text.strip() != tpl_text:
+        return ()
+    lead = len(text) - len(text.lstrip())
+    return [(lead + s, lead + e) for s, e in tpl_spans]
+
+
+def check(text, rows, label_spans=None):
     nums, low, raw = facts(rows)
     bad = []
     for kind, c in claims(text):
@@ -180,16 +222,18 @@ def check(text, rows):
         x = float(n) / 100 if c.endswith("%") else float(n)
         if "%.6g" % x not in conf:
             bad.append(("confidence", c))
-    # a word that names a value of an attribute the rows set ("dimension" for role) must name THAT value
-    plain = QUOTED.sub(" ", text.lower())                                    # a quoted caption is checked above
+    # a word that names a value of an attribute the rows set ("dimension" for role) must name THAT value;
+    # only explicitly identified label spans (template slots, quoted spans, qualified ids) are masked here
+    spans = _template_label_spans(text, rows) if label_spans is None else label_spans
+    plain = _mask_spans(text, spans).lower()
+    plain = QUOTED.sub(" ", plain)                                           # a quoted caption/label is checked above
     plain = re.sub(r"\S*[a-z0-9][:_=.>#][^\s,()]+", " ", plain)           # names and feature ids copied from rows
     said = set(re.findall(r"[a-z]+", plain))
     have = {r.get("attr"): r["value"] for r in rows}
     notes = " ".join(r.get("note", "") for r in rows).lower()
-    copied_names = _copied_field_names(rows)
     for attr, dom in DOMAINS.items():
         for w, v in dom.items():
-            if w not in said or w in copied_names or re.search(r"\b%s\b" % w, notes):   # copied from rows
+            if w not in said or re.search(r"\b%s\b" % w, notes):   # copied from rows
                 continue
             if attr not in have:
                 if attr in UNSET_STRICT:                     # e.g. "sum it" when nothing was proposed for summarize
@@ -204,10 +248,10 @@ def load_templates():
         return {(r["attr"]): r["template"] for r in csv.DictReader(f)}
 
 
-def explain(rows):
-    """One subject's proposals, in plain words. Templates are rows; values are pasted, never computed."""
+def _explain_with_spans(rows):
+    """Render one subject's template explanation and return (text, label_spans) for every inserted label slot."""
     if not rows:
-        return ""
+        return "", []
     subjects = {r["subject"] for r in rows}
     if len(subjects) > 1:
         raise ValueError("explain expects one subject's rows, got %d: %s" % (len(subjects), ", ".join(sorted(subjects))))
@@ -215,16 +259,36 @@ def explain(rows):
     by = {r["attr"]: r for r in rows}
     subj = rows[0]["subject"]
     short_subj = subj.split(":", 1)[1] if ":" in subj else subj
-    parts = []
+    parts, spans, offset = [], [], 0
     for attr in ("role", "summarize", "caption", "folder", "hidden", "active", "levels", "hunch"):
         r = by.get(attr)
         if not r:
             continue
+        if parts:
+            offset += 1
         m = re.match(r"(?:confidence|p) ([\d.]+); (.*)", r.get("note", ""))
         conf, why = (m.group(1), m.group(2)) if m else ("", r.get("note", ""))
-        parts.append(tpl.get(attr, "{attr}: {value}.").format(
-            subject=short_subj, value=r["value"], conf=conf, why=why, origin=r.get("origin", "savant"), attr=attr))
-    return " ".join(parts)
+        values = {
+            "subject": short_subj,
+            "value": r["value"],
+            "conf": conf,
+            "why": why,
+            "origin": r.get("origin", "savant"),
+            "attr": attr,
+        }
+        piece, piece_spans = _format_with_spans(
+            tpl.get(attr, "{attr}: {value}."), values, _TEMPLATE_LABEL_FIELDS.get(attr, ())
+        )
+        parts.append(piece)
+        for s, e in piece_spans:
+            spans.append((offset + s, offset + e))
+        offset += len(piece)
+    return " ".join(parts), spans
+
+
+def explain(rows):
+    """One subject's proposals, in plain words. Templates are rows; values are pasted, never computed."""
+    return _explain_with_spans(rows)[0]
 
 
 def explain_default(rows, rewrite=None):
@@ -233,7 +297,7 @@ def explain_default(rows, rewrite=None):
     `rewrite` may be None (default: zero model calls), a candidate string, or a callable `rewrite(rows, template)`.
     Any blank, non-string, crashing, or unfaithful rewrite falls back to the verified template answer.
     """
-    template = explain(rows)
+    template, tpl_spans = _explain_with_spans(rows)
     if not rows or not template:
         return {
             "text": "",
@@ -243,7 +307,7 @@ def explain_default(rows, rewrite=None):
             "rewrite_kept": False,
             "rejected": [("empty", "no rows to explain")],
         }
-    tpl_ok, tpl_bad = check(template, rows)
+    tpl_ok, tpl_bad = check(template, rows, label_spans=tpl_spans)
     if not tpl_ok:
         raise ValueError("template explanation failed faithfulness check: %r" % (tpl_bad,))
     if rewrite is None:

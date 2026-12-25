@@ -174,8 +174,8 @@ class TemplateExplain(unittest.TestCase):
         })
         self.assertIn("count looks like a measure", resp["choices"][0]["message"]["content"])
 
-        # Other domain-colliding bare field names (sum, date, key, avg) and folder names also pass.
-        for field in ("sum", "date", "key", "avg", "scale"):
+        # Other domain-colliding bare field names (sum, date, key, avg) and multiword labels also pass default path.
+        for field in ("sum", "dimension", "date", "key", "avg", "scale", "Unit Cost", "Total Count", "Order Date"):
             with self.subTest(field=field):
                 rows = [
                     {"subject": f"column:{field}", "attr": "role", "value": "measure", "origin": "savant",
@@ -186,6 +186,58 @@ class TemplateExplain(unittest.TestCase):
                 out = TE.serve_explain(rows)
                 self.assertTrue(out["ok"], out)
                 self.assertEqual(out["source"], "template")
+                self.assertIn(f"{field} looks like a measure", out["text"])
+                # Direct check(template, rows) also recognizes the exact template label spans.
+                self.assertTrue(TE._faithful(REPO).check(out["text"], rows)[0])
+
+    def test_copied_names_cannot_conceal_invented_ops_or_contradictory_roles(self):
+        def one_row(name):
+            return [{
+                "subject": f"column:{name}", "attr": "role", "value": "measure",
+                "origin": "savant", "note": "confidence 0.9; numeric",
+            }]
+
+        # Exact review regressions: copied field name must NOT exempt second occurrence or ambiguous prose.
+        for name, rewrite, expect_word in (
+            ("amount", "amount is a measure. Sum it.", "sum"),
+            ("sum", "sum is a measure. Sum it.", "sum"),
+            ("dimension", "dimension is a dimension.", "dimension"),
+            ("sum", '"sum" is a measure. Sum it.', "sum"),
+            ("dimension", '"dimension" is a dimension.', "dimension"),
+            ("Total Count", '"Total Count" is a measure. Count it.', "count"),
+            ("Order Date", '"Order Date" is a date.', "date"),
+        ):
+            with self.subTest(name=name, rewrite=rewrite):
+                rows = one_row(name)
+                tpl = TE.serve_explain(rows)["text"]
+                res = TE.serve_explain(rows, rewrite=rewrite)
+                self.assertTrue(res["ok"])
+                self.assertEqual(res["source"], "template")
+                self.assertFalse(res["rewrite_kept"])
+                self.assertEqual(res["text"], tpl)
+                self.assertTrue(any(expect_word in msg for _, msg in res["rejected"]), res["rejected"])
+
+        # Identified quoted label spans without conflicting claim words are kept cleanly.
+        for name, rewrite in (
+            ("sum", '"sum" is a measure (90% sure).'),
+            ("dimension", '"dimension" is a measure (90% sure).'),
+            ("Total Count", '"Total Count" is a measure (90% sure).'),
+            ("Order Date", '"Order Date" is a measure (90% sure).'),
+        ):
+            with self.subTest(kept=name):
+                res = TE.serve_explain(one_row(name), rewrite=rewrite)
+                self.assertTrue(res["ok"])
+                self.assertEqual(res["source"], "rewrite")
+                self.assertTrue(res["rewrite_kept"])
+                self.assertEqual(res["text"], rewrite)
+
+        # Multiword default-path regression (Total Count, Order Date, Unit Cost) with single role row.
+        for name in ("count", "Unit Cost", "Total Count", "Order Date"):
+            with self.subTest(default_name=name):
+                res = TE.serve_explain(one_row(name))
+                self.assertTrue(res["ok"])
+                self.assertEqual(res["source"], "template")
+                self.assertIn(f"{name} looks like a measure", res["text"])
 
 
 if __name__ == "__main__":

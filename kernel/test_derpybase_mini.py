@@ -81,41 +81,41 @@ def test_undefined_attribute_refuses_whole_unit():
 def test_types():
     conn = fresh()
     db.stage(conn, "b2", [row("r1", "cust:aster", "last_order", "June-ish")])
-    check("a malformed date refuses", refused(db.admit, conn, "b2", "2026-02-01T00:00Z"))
+    check("a malformed date refuses", refused(db.admit, conn, "b2", "2026-02-01T00:01Z"))
     db.stage(conn, "b2b", [row("r1", "cust:aster", "amount", "$1,20.00")])
-    check("a malformed decimal refuses", refused(db.admit, conn, "b2b", "2026-02-01T00:00Z"))
+    check("a malformed decimal refuses", refused(db.admit, conn, "b2b", "2026-02-01T00:02Z"))
     db.stage(conn, "b2c", [row("r1", "cust:aster", "last_order", "2026-06-12")])
-    check("positive control: a well-formed date is admitted", db.admit(conn, "b2c", "2026-02-01T00:00Z")["admitted"] == 1)
+    check("positive control: a well-formed date is admitted", db.admit(conn, "b2c", "2026-02-01T00:03Z")["admitted"] == 1)
     db.stage(conn, "b2e", [row("r1", "cust:birch", "last_order", "2026-02-31")])
-    check("a date that isn't on the calendar refuses (31 February)", refused(db.admit, conn, "b2e", "2026-02-01T00:00Z"))
+    check("a date that isn't on the calendar refuses (31 February)", refused(db.admit, conn, "b2e", "2026-02-01T00:04Z"))
     db.stage(conn, "b2g", [row("r1", "cust:birch", "last_order", "\uff12\uff10\uff12\uff16-02-28")])
-    check("a date in non-ASCII digits refuses", refused(db.admit, conn, "b2g", "2026-02-01T00:00Z"))
+    check("a date in non-ASCII digits refuses", refused(db.admit, conn, "b2g", "2026-02-01T00:05Z"))
     db.stage(conn, "b2h", [row("r1", "cust:birch", "status", "OPEN", vf="2026-02-31", vt="banana")])
-    check("a valid interval that isn't a calendar date refuses", refused(db.admit, conn, "b2h", "2026-02-01T00:00Z"))
+    check("a valid interval that isn't a calendar date refuses", refused(db.admit, conn, "b2h", "2026-02-01T00:06Z"))
     db.stage(conn, "b2i", [row("r1", "cust:birch", "status", "OPEN", vf="2026-02-31"),
                            row("r1", "cust:birch", "customer_name", "Birch", vf="2026-02-31")])
-    err = refused(db.admit, conn, "b2i", "2026-02-01T00:00Z") or ""
+    err = refused(db.admit, conn, "b2i", "2026-02-01T00:07Z") or ""
     check("a bad interval on a row with two attributes gives one reason, naming an attribute",
           err.count("valid interval") == 1 and ("'status'" in err or "'customer_name'" in err), err)
     db.stage(conn, "b2f", [row("r1", "cust:birch", "last_order", "2024-02-29")])
-    check("positive control: a leap day is admitted", db.admit(conn, "b2f", "2026-02-01T00:00Z")["admitted"] == 1)
+    check("positive control: a leap day is admitted", db.admit(conn, "b2f", "2026-02-01T00:08Z")["admitted"] == 1)
     # numbers: one optional minus and ASCII digits (isdigit() took "---42" and "\u00b2", and int("\u00b2") fails)
     db.stage(conn, "d-qty", [row("t1", "term:qty", "meaning", "units ordered", "steward", "supplied"),
                              row("t2", "term:qty", "type", "integer", "steward", "supplied")])
-    db.admit(conn, "d-qty", "2026-02-01T00:00Z")
+    db.admit(conn, "d-qty", "2026-02-01T00:09Z")
     for i, (attr, bad) in enumerate((("qty", "---42"), ("qty", "\u00b2"), ("qty", "\u0663"), ("qty", "4-2"),
                                      ("amount", "---3.14"), ("amount", ".-14"), ("amount", "\u00b2.5"), ("amount", "1.2.3"))):
         db.stage(conn, "bn%d" % i, [row("r1", "cust:fig", attr, bad)])
-        check("a malformed %s %r refuses" % (attr, bad), refused(db.admit, conn, "bn%d" % i, "2026-02-01T00:00Z"))
+        check("a malformed %s %r refuses" % (attr, bad), refused(db.admit, conn, "bn%d" % i, "2026-02-01T00:10Z"))
     db.stage(conn, "bn-ok", [row("r1", "cust:fig", "qty", "-42"), row("r2", "cust:fig", "amount", "-.5"),
                              row("r3", "cust:gum", "amount", "3."), row("r4", "cust:gum", "qty", "0")])
-    check("positive control: -42, -.5, 3. and 0 are admitted", db.admit(conn, "bn-ok", "2026-02-01T00:00Z")["admitted"] == 4)
+    check("positive control: -42, -.5, 3. and 0 are admitted", db.admit(conn, "bn-ok", "2026-02-01T00:11Z")["admitted"] == 4)
     db.stage(conn, "d-bad", [row("t1", "term:weight", "meaning", "parcel weight", "steward", "supplied"),
                              row("t2", "term:weight", "type", "kilograms", "steward", "supplied")])
-    err = refused(db.admit, conn, "d-bad", "2026-02-01T00:00Z")
+    err = refused(db.admit, conn, "d-bad", "2026-02-01T00:12Z")
     check("a dictionary row naming an unsupported type is refused", err and "supported type" in err, str(err))
     db.stage(conn, "d-half", [row("t1", "term:colour", "meaning", "brand colour", "steward", "supplied")])
-    db.admit(conn, "d-half", "2026-02-01T00:00Z")
+    db.admit(conn, "d-half", "2026-02-01T00:13Z")
     db.stage(conn, "b2d", [row("r1", "cust:aster", "colour", "teal")])
     err = refused(db.admit, conn, "b2d", "2026-02-02T00:00Z")
     check("a term with a meaning but no type can't admit values", err and "meaning and type" in err, str(err))
@@ -142,21 +142,21 @@ def test_unknown_code_hold_and_release():
     res = db.admit(conn, "b4", "2026-02-01T00:00Z")
     check("unknown codes held, known code admitted", res["admitted"] == 1 and res["held"] == 2, str(res))
     db.stage(conn, "dict-2", [row("t10b", "term:status", "allowed", "OPEN|CLOSED|SUSPENDED", "owner", "supplied")])
-    db.admit(conn, "dict-2", "2026-02-02T00:00Z")
+    db.admit(conn, "dict-2", "2026-02-01T12:00Z")
 
     def released_count():
         return conn.execute("SELECT COUNT(*) FROM holds WHERE released_by IS NOT NULL").fetchone()[0]
     err = refused(db.retry_holds, conn, "retry-0", "2026-02-02T00:00Z", "D-1")
     check("a retry citing an unrecorded decision is refused", err and "not recorded" in err, str(err))
     check("...and releases nothing", released_count() == 0)
-    db.decide(conn, "D-0", "term:amount", "allow negative amounts", "finance confirmed refunds", "owner", "2026-02-02T00:00Z")
+    db.decide(conn, "D-0", "term:amount", "allow negative amounts", "finance confirmed refunds", "owner", "2026-02-02T00:00Z", effect="release")
     err = refused(db.retry_holds, conn, "retry-0b", "2026-02-02T00:00Z", "D-0")
     check("a recorded decision about an unrelated term covers no holds and is refused", err and "covers no open holds" in err, str(err))
     check("...and releases zero", released_count() == 0)
-    db.decide(conn, "D-00", "status domain", "add SUSPENDED", "vague subject", "owner", "2026-02-02T00:00Z")
+    db.decide(conn, "D-00", "status domain", "add SUSPENDED", "vague subject", "owner", "2026-02-02T00:00Z", effect="release")
     err = refused(db.retry_holds, conn, "retry-0c", "2026-02-02T00:00Z", "D-00")
     check("a decision whose subject names no hold scope is refused", err and "names no hold scope" in err, str(err))
-    db.decide(conn, "D-1", "term:status", "add SUSPENDED", "the account team confirmed the code", "owner", "2026-02-02T00:00Z")
+    db.decide(conn, "D-1", "term:status", "add SUSPENDED", "the account team confirmed the code", "owner", "2026-02-02T00:00Z", effect="release")
     db.stage(conn, "b4b", [row("r1", "cust:dune", "status", "PAUSED")])
     db.admit(conn, "b4b", "2026-02-05T00:00Z")   # held after D-1 was decided, so D-1 can't cover it
     res = db.retry_holds(conn, "retry-1", "2026-02-06T00:00Z", "D-1")
@@ -292,7 +292,7 @@ def test_origin_and_approval():
     check("after approval the spin-off renders", len(db.values(conn, require_approved=True)) == 2)
     check("the proposed row stays in history", conn.execute("SELECT COUNT(*) FROM store WHERE entity='cust:aster'").fetchone()[0] == 2)
     db.stage(conn, "b9", [{"source_row": "r1", "entity": "cust:cobalt", "attr": "customer_name", "value": "Cobalt", "source": "legacy sheet"}])
-    db.admit(conn, "b9", "2026-02-03T00:00Z")
+    db.admit(conn, "b9", "2026-02-03T00:01Z")
     check("a missing origin is labelled 'origin not recorded'",
           conn.execute("SELECT origin FROM current WHERE entity='cust:cobalt'").fetchone()[0] == "origin not recorded")
     loose = {"name": "trusted-drafts-v1", "auto_approve": ("observed", "supplied", "inferred")}
@@ -373,7 +373,7 @@ def test_batch_identity():
     db.stage(conn, "b11", [row("r2", "cust:aster", "last_order", "2026-06-12")])
     err = refused(db.admit, conn, "b11", "2026-02-01T00:00Z")
     check("the same batch with an added row is refused", err and "different input or policy" in err and snapshot(conn) == before, str(err))
-    err = refused(db.admit, conn, "empty", "2026-02-01T00:00Z")
+    err = refused(db.admit, conn, "empty", "2026-02-01T00:01Z")
     check("an empty batch is refused", err and "no rows" in err, str(err))
     check("...and still leaves a receipt", db.receipts(conn, "run:empty"))
 
@@ -430,8 +430,8 @@ def test_retry_finalize_is_atomic():
     db.stage(conn, "h1", [row("r1", "cust:aster", "status", "SUSPENDED"), row("r2", "cust:cobalt", "status", "FROZEN")])
     db.admit(conn, "h1", "2026-02-01T00:00Z")
     db.stage(conn, "dict-2", [row("t10b", "term:status", "allowed", "OPEN|CLOSED|SUSPENDED", "owner", "supplied")])
-    db.admit(conn, "dict-2", "2026-02-02T00:00Z")
-    db.decide(conn, "D-7", "term:status", "add SUSPENDED", "confirmed", "owner", "2026-02-02T00:00Z")
+    db.admit(conn, "dict-2", "2026-02-01T06:00Z")
+    db.decide(conn, "D-7", "term:status", "add SUSPENDED", "confirmed", "owner", "2026-02-02T00:00Z", effect="release")
     before = snapshot(conn)
     conn.execute("CREATE TEMP TRIGGER boom BEFORE UPDATE ON holds BEGIN SELECT RAISE(ABORT, 'forced finalize failure'); END")
     try:
@@ -507,7 +507,9 @@ def test_recorded_time_moves_forward():
     check("...and changes nothing", snapshot(conn) == before)
     check("...and keeps its receipt", any(r[1] == "check recorded time" and r[3] == "fail" for r in db.receipts(conn, "run:t0")), str(db.receipts(conn, "run:t0")))
     db.stage(conn, "t2", [row("r1", "cust:aster", "status", "CLOSED")])
-    check("positive control: the same recorded time is accepted", db.admit(conn, "t2", "2026-03-01T00:00Z")["admitted"] == 1)
+    err = refused(db.admit, conn, "t2", "2026-03-01T00:00Z")
+    check("the same recorded time is refused once it has rows (cold read, break 5)", err and "already has rows" in err, str(err))
+    check("positive control: the next minute is accepted", db.admit(conn, "t2", "2026-03-01T00:01Z")["admitted"] == 1)
     db.stage(conn, "t3", [row("r1", "cust:birch", "customer_name", "Birch", "ai-draft", "inferred")])
     db.admit(conn, "t3", "2026-03-02T00:00Z")
     db.approve(conn, "cust:birch", "owner", "D-T", "2026-06-01T00:00Z")
@@ -532,8 +534,8 @@ def test_recorded_time_moves_forward():
         check("an impossible recorded time %s is refused by admit" % bad, err and "isn't a real calendar" in err, str(err))
         check("...and admit changes nothing", snapshot(conn) == before)
     db.stage(conn, "t6-proposed", [row("r1", "cust:fir", "customer_name", "Fir", "ai-draft", "inferred")])
-    db.admit(conn, "t6-proposed", "2026-07-01T00:00Z")
-    db.decide(conn, "D-RETRY", "term:status", "note", "why", "owner", "2026-07-01T00:00Z")
+    db.admit(conn, "t6-proposed", "2026-07-01T00:01Z")
+    db.decide(conn, "D-RETRY", "term:status", "note", "why", "owner", "2026-07-01T00:01Z", effect="release")
     for name, call in (("decide", lambda at: db.decide(conn, "D-BAD", "term:status", "note", "why", "owner", at)),
                        ("approve", lambda at: db.approve(conn, "cust:fir", "owner", "D-BAD2", at)),
                        ("retry_holds", lambda at: db.retry_holds(conn, "t6-retry", at, "D-RETRY"))):
@@ -541,8 +543,10 @@ def test_recorded_time_moves_forward():
         err = refused(call, "2026-99-99T99:99Z")
         check("an impossible recorded time is refused by %s" % name, err and "isn't a real calendar" in err, str(err))
         check("...and %s changes nothing" % name, snapshot(conn) == before)
-    db.stage(conn, "t7", [row("r1", "cust:elm", "status", "CLOSED")])
-    check("positive control: a real leap day is accepted", db.admit(conn, "t7", "2028-02-29T23:59Z")["admitted"] == 1)
+    sim = db.connect(real_clock=False)   # 2028 is ahead of the real clock: a simulation's store
+    dictionary_batch(sim)
+    db.stage(sim, "t7", [row("r1", "cust:elm", "status", "CLOSED")])
+    check("positive control: a real leap day is accepted", db.admit(sim, "t7", "2028-02-29T23:59Z")["admitted"] == 1)
     secs = db.connect()
     dictionary_batch(secs, at="2026-01-01T00:00:00Z")
     db.stage(secs, "s1", [row("r1", "cust:elm", "status", "OPEN")])
@@ -833,7 +837,7 @@ def test_hostile_hunt_findings():
     conn = fresh()
     db.stage(conn, "h5", [row("1", "acct:1", "status", "PENDING")])
     db.admit(conn, "h5", "2026-01-02T00:00Z")
-    db.decide(conn, "D-5", "term:status", "add PENDING", "pending is real", "owner", "2026-01-03T00:00Z")
+    db.decide(conn, "D-5", "term:status", "add PENDING", "pending is real", "owner", "2026-01-03T00:00Z", effect="release")
     intake = conn.execute("SELECT COUNT(*) FROM intake WHERE batch_id='h5'").fetchone()[0]
     err = refused(db.retry_holds, conn, "h5", "2026-01-03T00:00Z", "D-5")
     check("GEMINI-HH-05: a retry naming a used batch is refused and stages nothing", err and "already used" in err and
@@ -1093,10 +1097,11 @@ def test_cold_read_09_input_hygiene():
 # down as the store grows.
 def test_cold_read_10_time_check_uses_indexes():
     conn = fresh()
-    sql = db.LATEST_TIME_SQL
-    plan = " | ".join(r[-1] for r in conn.execute("EXPLAIN QUERY PLAN " + sql).fetchall())
-    check("the latest-time query scans no table", "SCAN" not in plan.replace("COVERING INDEX", "").upper()
-          or all("USING COVERING INDEX" in p or "USING INDEX" in p for p in plan.split(" | ") if "SCAN" in p), plan)
+    for name in ("LATEST_TIME_SQL", "LATEST_STORE_TIME_SQL"):
+        plan = [r[-1] for r in conn.execute("EXPLAIN QUERY PLAN " + getattr(db, name)).fetchall()]
+        tables = [p for p in plan if p.startswith(("SCAN ", "SEARCH ")) and "subquery" not in p]
+        check("%s reads every table through an index" % name, len(tables) >= 3 and all("INDEX" in p for p in tables),
+              " | ".join(plan))
 
 
 def main():

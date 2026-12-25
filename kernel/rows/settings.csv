@@ -1,0 +1,3 @@
+setting,value,why
+future_allowance_minutes,1440,"A recorded time more than a day ahead of the machine's clock is refused, because times only move forward and one far-future load (9999-12-31) would refuse every later write (cold read 2026-12-25, break 4). A day covers time zones and clock drift; a simulation opens its store with connect(real_clock=False)"
+same_time_rule,closed,"Once rows are written at a recorded time, that time is closed: a later write that changes the store must carry a later time, so 'what did we believe at T?' never changes after it is answered (cold read 2026-12-25, break 5). Decisions alone, which change no stored value, may share the time"

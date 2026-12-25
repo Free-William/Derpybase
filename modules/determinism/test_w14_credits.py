@@ -190,6 +190,42 @@ class TestW14CreditLines(unittest.TestCase):
         )
         self.assertEqual(C.audit_reply(res, reply), [])
 
+    def test_nested_tool_calls_check_child_ok_error_and_status_independently(self):
+        C = self._import_credits()
+        # Exact review repro: single failed nested read must produce empty output.
+        fail_only = os.path.join(self.tmp, "nested_fail.jsonl")
+        _write(
+            fail_only,
+            json.dumps({
+                "tool_calls": [{
+                    "status": "error",
+                    "function": {"name": "read_file", "arguments": json.dumps({"path": "team/status-skye.md"})},
+                }]
+            }) + "\n",
+        )
+        res_fail = C.compute_credits(log_paths=[fail_only])
+        self.assertEqual(res_fail["consulted"], [])
+        self.assertEqual(C.render_credits(res_fail), "")
+
+        # Mixed success and failure siblings in the same tool_calls list:
+        # failed siblings (status=error, ok=false, error=...) earn no credit and never suppress valid siblings.
+        mixed = os.path.join(self.tmp, "nested_mixed.jsonl")
+        _write(
+            mixed,
+            json.dumps({
+                "tool_calls": [
+                    {"status": "error", "function": {"name": "read_file", "arguments": json.dumps({"path": "team/status-skye.md"})}},
+                    {"ok": False, "function": {"name": "read_file", "arguments": json.dumps({"path": "team/status-rivet.md"})}},
+                    {"error": "permission denied", "function": {"name": "read_file", "arguments": json.dumps({"path": "team/status-bramble.md"})}},
+                    {"status": "ok", "function": {"name": "read_file", "arguments": json.dumps({"path": "team/Shared/selves/self-lantern.csv"})}},
+                    {"ok": True, "function": {"name": "read_file", "arguments": json.dumps({"path": "team/Shared/selves/self-hearth.csv"})}},
+                ]
+            }) + "\n",
+        )
+        res_mixed = C.compute_credits(log_paths=[mixed])
+        self.assertEqual(res_mixed["consulted"], ["Hearth (Ember)", "Lantern (Wick)"])
+        self.assertEqual(C.render_credits(res_mixed), "Consulted: Hearth (Ember), Lantern (Wick)\n")
+
     def test_audit_reply_catches_missed_invented_empty_and_false_live_credits(self):
         C = self._import_credits()
         log = os.path.join(self.tmp, "reads.txt")

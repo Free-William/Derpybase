@@ -149,6 +149,23 @@ def _tool_name(obj):
     return ""
 
 
+def _call_succeeded(obj):
+    if not isinstance(obj, dict):
+        return False
+    if not _truthy_ok(obj.get("ok")) or obj.get("error"):
+        return False
+    if str(obj.get("status") or "").strip().lower() in FAIL_STATUSES:
+        return False
+    for sub_key in ("result", "function"):
+        sub = obj.get(sub_key)
+        if isinstance(sub, dict):
+            if not _truthy_ok(sub.get("ok")) or sub.get("error"):
+                return False
+            if str(sub.get("status") or "").strip().lower() in FAIL_STATUSES:
+                return False
+    return True
+
+
 def parse_read_log(path):
     """Parse plain-text, CSV, or JSONL read logs into {'reads': [...], 'live': [...], 'creations': [...]}."""
     if not os.path.isfile(path):
@@ -190,11 +207,7 @@ def parse_read_log(path):
                     obj = json.loads(s)
                 except ValueError:
                     continue
-                if not isinstance(obj, dict):
-                    continue
-                if not _truthy_ok(obj.get("ok")) or obj.get("error"):
-                    continue
-                if str(obj.get("status") or "").strip().lower() in FAIL_STATUSES:
+                if not _call_succeeded(obj):
                     continue
                 ev = str(obj.get("event") or obj.get("type") or "").strip().lower()
                 tool = _tool_name(obj)
@@ -214,7 +227,7 @@ def parse_read_log(path):
                     if p:
                         reads.append(p)
                 for call in obj.get("tool_calls") or []:
-                    if isinstance(call, dict) and _tool_name(call) in READ_TOOLS:
+                    if _call_succeeded(call) and _tool_name(call) in READ_TOOLS:
                         p = _extract_path_from_obj(call)
                         if p:
                             reads.append(p)

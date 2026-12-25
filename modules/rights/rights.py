@@ -84,13 +84,15 @@ def believed_in_order(conn, known_at, on=None):
 
 
 def proposers_since_decision(conn, entity):
-    """Everyone who proposed a row of the entity after its last decision, superseded proposals too: re-proposing the
-    same value under another name doesn't wash out who started it (ACCT-08). Counted by statement id, so a decision
-    in the same minute as the proposal still ends that proposal's round."""
-    last = conn.execute("SELECT MAX(stmt_id) FROM store WHERE entity=? AND approval IN ('approved', 'rejected')",
-                        (entity,)).fetchone()[0] or 0
-    return {r[0] for r in conn.execute("SELECT DISTINCT source FROM store WHERE entity=? AND approval='proposed' AND stmt_id > ?",
-                                       (entity, last))}
+    """Follow each pending row back through its proposals. A decision on another
+    attribute cannot end this chain, even when every change has the same timestamp."""
+    return {r[0] for r in conn.execute("""
+        WITH RECURSIVE pending(id, source) AS (
+            SELECT stmt_id, source FROM current WHERE entity=? AND approval='proposed'
+            UNION
+            SELECT s.stmt_id, s.source FROM store s JOIN pending p ON s.superseded_by=p.id
+            WHERE s.entity=? AND s.approval='proposed'
+        ) SELECT DISTINCT source FROM pending""", (entity, entity))}
 
 
 def propose(conn, batch, rows, at, by):

@@ -112,11 +112,13 @@ def _principal_problems(conn, entity, at):
                         (entity,)).fetchall()
     if not rows:
         return []
-    p = rows[-1][0] or ""
-    if not p.startswith(PRINCIPAL_KINDS):
-        return ["%s names %s, which isn't a user, agent or service" % (entity, p)]
-    if p not in _rights_on(conn, at).ents:
-        return ["%s names %s, which the rights rows don't know" % (entity, p)]
+    known = _rights_on(conn, at).ents
+    for (value,) in rows:
+        p = value or ""
+        if not p.startswith(PRINCIPAL_KINDS):
+            return ["%s names %s, which isn't a user, agent or service" % (entity, p)]
+        if not known.get(p, {}).get("_approved"):
+            return ["%s names %s, which the rights rows don't know" % (entity, p)]
     return []
 
 
@@ -127,6 +129,9 @@ def _lifecycle_problems(conn, entity, at, snap=None, by=None):
     proposed = [v for v, a in rows if a == "proposed"]
     if not proposed:
         return []
+    if conn.execute("SELECT 1 FROM current WHERE entity=? AND attr='acct.status' AND approval='proposed'"
+                    " AND value='closed' AND NULLIF(valid_to,'') IS NOT NULL", (entity,)).fetchone():
+        return ["a closed account cannot expire and reopen"]
     allowed = {(r["from_status"], r["to_status"]) for r in read_csv("lifecycle.csv")}
     statuses = {r["to_status"] for r in read_csv("lifecycle.csv")} | {r["from_status"] for r in read_csv("lifecycle.csv")}
     if len(set(proposed)) > 1:
@@ -731,7 +736,8 @@ def resume_request(conn, state, by, at, **decision):
     import steps as st
     ctx = state["ctx"]
     problem = k._time_problem(conn, at)
-    if not problem and at < ctx["at"]:   # receipts carry no time, so the store alone can't see this backdate
+    from datetime import datetime
+    if not problem and datetime.fromisoformat(at[:-1]) < datetime.fromisoformat(ctx["at"][:-1]):   # receipts carry no time, so the store alone can't see this backdate
         problem = "the person can't act at %s, before the request was handled at %s" % (at, ctx["at"])
     if problem:
         raise k.Refusal([problem])

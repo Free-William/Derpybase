@@ -1,0 +1,11 @@
+kind,label,side,meaning
+priority,Priorities and the bar,human,"What matters first, and how good is good enough"
+architecture,Architectural intent,human,"The shape the system should have, and what is open to change"
+domain,Domain rules,human,"How the real work behaves: what a BI build, a health plan or a reviewer actually needs"
+question,Experimental questions,human,A question to test rather than an answer to build
+correction,Corrections,human,"Noticing that something passing every check was still wrong, or that wording said the wrong thing"
+rule,Process rules,human,A numbered rule every agent now follows
+decision,Decisions,human,"A fork that needed a person's judgement, picked by Will"
+build,Building,agents,"Writing the code, rows, tests and documents"
+discovery,Independent discoveries,agents,A problem or idea an agent found that nobody had asked about
+check,Checking each other,agents,"One model family reproducing, reviewing or auditing another's work"

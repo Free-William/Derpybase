@@ -14,7 +14,7 @@ PATH = '~kin_member/relative_key/~guest/link_stay{admit_date within 30 days}'
 class PathAmounts(unittest.TestCase):
     def setUp(self):
         extra = [('guest', 'visit', 'text', 'internal'), ('link_stay', 'visit', 'text', 'internal'),
-                 ('paid', 'stay', 'integer', 'internal')]
+                 ('paid', 'stay', 'decimal', 'internal')]
         kin = [k for k in r.KIN if k[0] != 'K5'] + [('K8', 'M1', 'M4', 'sibling', '2020-01-01', None),
                        ('K9', 'M3', 'M2', 'sibling', '2020-01-01', None)]
         # M1 and M3 both reach S1 twice. Only M1 reaches S2 via M8.
@@ -39,6 +39,13 @@ class PathAmounts(unittest.TestCase):
                 with self.subTest(expr=expr):
                     result = sl.keyset(self.db, expr, 'member', valid_on=r.AS_OF)
                     self.assertEqual(r.keys(self.db, result), expected.split('|') if expected else [])
+
+    def test_exact_money(self):
+        # Claude, review of PR 1204: amounts add exactly, as every money answer does (C78), never as SQLite REAL
+        sl.admit_rows(self.db, 'cents', [('stay:S1', 'paid', '0.1'), ('stay:S2', 'paid', '0.2')],
+                      '2026-06-03T00:00:00Z', origin='observed')
+        result = sl.keyset(self.db, 'sum_via(' + PATH + '/paid) = 0.3', 'member', valid_on=r.AS_OF)
+        self.assertEqual(r.keys(self.db, result), ['member:M1'])
 
     def test_intermediate_self(self):
         with Path(__file__).with_name('path_self.csv').open() as f:

@@ -207,6 +207,73 @@ def t5_network_and_flip():
           and not any("label" in e for e in net_hidden["edges"]) and net_hidden["edges"])
 
 
+def t6_break_it():
+    """Antigravity's break-it pass on PR 1113 (F01-F07, Discussions 2026-12-25-pr1113-round-f-breakit-antigravity-derpy)
+    and Codex on BEAST's self-link and false-cycle finds (PR 1204): each case failed before its fix."""
+    net = lambda c, lk, **kw: sl.network(c, "plan_code = A", "member", lk, "kin_member", "relative_key", "relation", valid_on=AS_OF, **kw)
+    conn = world()
+    check("F01 a wildcard or undeclared link kind is refused, never read", all(
+        net(conn, lk)["status"] != "ok" and not net(conn, lk)["edges"] for lk in ("*", "ki*", "nope", "kin:K1")))
+    sl.admit_rows(conn, "secret", [("member:MS", "birth_year", "1940"), ("kin:K8", "kin_member", "member:M1", "2020-01-01", None),
+                                   ("kin:K8", "relative_key", "member:MS", "2020-01-01", None),
+                                   ("kin:K8", "relation", "sibling", "2020-01-01", None)], T_LATER, origin="observed")
+    n = net(conn, "kin")
+    check("F06 a neighbour the viewer can read nothing about is neither drawn nor linked, only counted", n["status"] == "ok"
+          and "member:MS" not in {x["id"] for x in n["nodes"]} and not any("member:MS" in (e["source"], e["target"]) for e in n["edges"])
+          and n["hidden"] >= 1 and "table" not in n)
+    n_r = net(conn, "kin", audience="restricted")
+    check("F06 ...and the audience that may read it sees it", "member:MS" in {x["id"] for x in n_r["nodes"]})
+
+    conn = world()
+    temp = lambda: conn.execute("SELECT COUNT(*) FROM sqlite_temp_master WHERE type = 'table'").fetchone()[0]
+    before = temp()
+    r = sl.keyset(conn, "via(~stay_member{admit_date within 30 days}) and birth_year > 1900", "member", valid_on=AS_OF)
+    check("F02 a refused question leaves no hop tables behind", r["status"] != "ok" and temp() == before)
+    r = sl.keyset(conn, "via(~stay_member{approval(admit_date) = proposed})", "member", valid_on=AS_OF)
+    check("F02 a hop that reads proposed rows makes the whole answer exploration", r["status"] == "ok" and r["exploration"]
+          and r["label"].startswith("exploration"))
+
+    conn = world()
+    r = sl.keyset(conn, "via(~kin_member/relative_key/~stay_member{admit_date within 30 days})", "member", valid_on=AS_OF)
+    check("F03 a path that passes back through the starting kind never reaches the start's own facts",
+          r["status"] == "ok" and "member:M5" not in keys(conn, r))
+    r = sl.keyset(conn, "via(~kin_member/relative_key/~stay_member/admit_date) >= 2026-06-01", "member", valid_on=AS_OF)
+    check("F03 ...also with a comparison on the leaf", r["status"] == "ok" and "member:M5" not in keys(conn, r))
+
+    check("F04 a wildcard tree is refused", sl.keyset(conn, "under(dx_code, *:x)", "clm", valid_on=AS_OF)["status"] != "ok"
+          and sl.keyset(conn, "under(dx_code, icd*:E11)", "clm", valid_on=AS_OF)["status"] != "ok")
+    sl.admit_rows(conn, "dict2", [("term:clinic", "meaning", "the clinic a member is attributed to"), ("term:clinic", "type", "text"),
+                                  ("term:clinic", "owner", "round F test")], T_LATER)
+    sl.admit_rows(conn, "model2", [("field:clinic", a, v) for a, v in (("label", "clinic"), ("role", "dimension"), ("entity_kind", "member"),
+                  ("source_attr", "clinic"), ("transform", "none"), ("sensitivity", "internal"))], T_LATER)
+    sl.admit_rows(conn, "orgs", [("member:M1", "clinic", "org:clinic1"), ("org:clinic1", "parent", "org:net")], T_LATER, origin="observed")
+    r = sl.keyset(conn, "under(clinic, org:net)", "member", valid_on=AS_OF)
+    check("F04 a value that is already a tree key is not prefixed twice", keys(conn, r) == ["member:M1"])
+    sl.admit_rows(conn, "cycle", [("icd10:E08-E13", "parent", "icd10:E11")], T_LATER2, origin="observed")
+    r = sl.keyset(conn, "under(birth_year, icd10:E08-E13)", "member", valid_on=AS_OF)
+    check("F04 a refused attribute is refused for the audience before the tree is checked (no shape oracle)",
+          r["status"] != "ok" and "cycle" not in r["status"] and "parent" not in r["status"])
+
+    conn = world()
+    r = sl.keyset(conn, "dx_code in valueset(diabetes_care, dx_code)", "clm", valid_on=AS_OF)
+    check("F05 a text attribute is not a fact date", r["status"] == "ok" and keys(conn, r) == [])
+    sl.admit_rows(conn, "vs-old", [("vsm:DM3", "valueset", "diabetes_care", "2019-01-01", "2025-12-31"),
+                                   ("vsm:DM3", "code", "J45.0", "2019-01-01", None)], T_LATER, origin="observed")
+    r = sl.keyset(conn, "dx_code in valueset(diabetes_care, service_date)", "clm", valid_on=AS_OF)
+    check("F05 a member whose valueset row ended doesn't qualify a later claim", r["status"] == "ok" and "clm:C12" not in keys(conn, r))
+    r = sl.keyset(conn, "dx_code in valueset(diabetes_care)", "clm")
+    check("F05 valueset with no fact date and no as-of date refuses instead of using every span", r["status"] != "ok")
+
+    conn = world()
+    check("F07 'daysss' is not a unit", sl.keyset(conn, "admit_date within 3 daysss", "stay", valid_on=AS_OF)["status"] != "ok")
+    r = sl.keyset(conn, FORWARD, "member", valid_on=AS_OF)
+    rules = [h["rule"] for a in r["atoms"] for h in a.get("hops", [])] + [a["atom"] for a in r["atoms"]]
+    check("F07 the receipt shows each hop filter, not a placeholder", rules and not any("{#" in x for x in rules)
+          and any("admit_date within 30 days" in x for x in rules))
+    r = sl.keyset(conn, NEW, "member", known_at=AS_OF + "T23:59:59Z")
+    check("F07 first_seen accepts known_at alone as the as-of date", r["status"] == "ok" and r["count"] == 6)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("t") and name[1:2].isdigit() and callable(fn):

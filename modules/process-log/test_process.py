@@ -129,8 +129,12 @@ class Digest(unittest.TestCase):
 
     def test_digest_is_public_safe(self):
         text = pl.render().lower()
-        for word in (bytes.fromhex("6e656d70"), bytes.fromhex("6e6f6e6576696c"), b"@gmail"):
-            self.assertNotIn(word.decode(), text)
+        self.assertIsNone(re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", text))   # no email addresses
+        p = os.environ.get("DERPY_PRIVATE_SCREEN", "")              # private terms live outside the repo
+        if p and os.path.exists(p):
+            with open(p, newline="", encoding="utf-8") as f:
+                for r in csv.DictReader(f):
+                    self.assertIsNone(re.search(r["pattern"], text, re.I), r["id"])
 
     def test_baton_is_one_line_with_number_and_handback(self):
         b = pl.baton(7)

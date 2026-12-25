@@ -734,7 +734,8 @@ def _any_of(a, b):
 
 
 def unsure_kinds():
-    return [r["kind"] for r in csv.DictReader(open(os.path.join(ROWS, "unsure.csv"), encoding="utf-8"))]
+    with open(os.path.join(ROWS, "unsure.csv"), encoding="utf-8") as source:
+        return [r["kind"] for r in csv.DictReader(source)]
 
 
 def unsure_as(kind, note):

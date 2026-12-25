@@ -108,7 +108,7 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
+HELPERS = [dl.unsure_as, dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
            dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.whole_field, dl.is_empty, dl.add_up, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
 
 
@@ -125,7 +125,7 @@ _PY_IMPORTS = (("calendar", "calendar"), ("csv", "csv"), ("datetime", "dt"), ("d
 
 
 def _uses_global(symbol):
-    return (hasattr(builtins, symbol) or symbol == "groups_by" or any(symbol == alias for _, alias in _PY_IMPORTS)
+    return (hasattr(builtins, symbol) or symbol in ("groups_by", "unsure_kinds") or any(symbol == alias for _, alias in _PY_IMPORTS)
             or any(symbol == h.__name__ for h in HELPERS))
 
 
@@ -155,6 +155,8 @@ def to_python(T, program, scope):
     out = [_docstring(title % (program, scope)), "",
            *["import " + mod + (" as " + alias if mod != alias else "") for mod, alias in _PY_IMPORTS], "",
            "D = dt.date", "", ""]
+    # Standalone exports carry the allowed kinds without needing the source CSV at runtime.
+    out += ["def unsure_kinds():", "    return %r" % dl.unsure_kinds(), "", ""]
     for h in HELPERS:
         out += [inspect.getsource(h).rstrip(), "", ""]
     # Step functions start with one underscore. Keep logic helpers outside that namespace.

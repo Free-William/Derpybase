@@ -68,6 +68,32 @@ def t3_two_clocks():
     check("S1 agrees with S0 at the earlier cutoff", s0["rows"] == then["rows"])
 
 
+def t3_c78_surface_cutoff():
+    conn, _ = fresh()
+    for form, req in (("rollup", Q), ("materialized", Q), ("star", demo.WITNESS_REQUESTS[3]),
+                      ("obt", demo.WITNESS_REQUESTS[7]), ("timeseries", demo.WITNESS_REQUESTS[13])):
+        for cutoff, expected in ((demo.MODEL_AT, False), (demo.SURFACES_AT, True)):
+            r = sl.plan(conn, dict(req, known_at=cutoff), record=False)
+            eligible = r["served_by"]["form"] == form or any(
+                a["form"] == form and a["eligible"] for a in r["alternatives"])
+            check("%s respects build time at %s" % (form, cutoff), eligible == expected)
+            ref = sl.plan(conn, dict(req, known_at=cutoff, force_surface="surface:tall"), record=False)
+            check("%s cutoff agrees with S0" % form, r["rows"] == ref["rows"])
+
+    demo.later_batch(conn)
+    past = dict(Q, known_at=demo.SURFACES_AT)
+    check("later facts preserve historical rollup reuse",
+          sl.plan(conn, past, record=False)["served_by"]["form"] == "rollup")
+    before = sl.definition_revision(conn)
+    sl.admit_rows(conn, "remap", [("dimval:specialty/primary-care", "parent_value", "Facilities")],
+                  "2099-01-01T00:00:00Z")
+    check("parent remap advances definition revision", sl.definition_revision(conn) > before)
+    r = sl.plan(conn, past, record=False)
+    check("a current parent edit invalidates historical materializations",
+          not any(a["eligible"] and a["form"] in ("rollup", "materialized", "star", "obt")
+                  for a in r["alternatives"]) and r["served_by"]["form"] in ("tall", "tall_partitioned"))
+
+
 def t4_shape_change_drops_surface():
     conn, _ = fresh()
     demo.later_batch(conn)

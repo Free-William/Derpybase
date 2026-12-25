@@ -446,6 +446,7 @@ at,kind,ref,title
 2026-12-12,terrain,terrain:groovy,33 next asks named in the groovy tree
 2026-12-12,terrain,terrain:meta,2 next asks named in the meta tree
 2026-12-12,terrain,terrain:studio,37 next asks named in the studio tree
+2026-12-12,terrain,terrain:why-hard,35 next asks named in the why-hard tree
 2026-12-12T00:19:41Z,pr,pr:198,(title awaits a neutral rewrite)
 2026-12-12T00:28:01Z,merge,pr:198,(title awaits a neutral rewrite)
 2026-12-12T03:05:39Z,ask,thread:Wo5qtMSDfHxrK2F54Tr7B2,Build the tabletop campaign module
@@ -689,3 +690,5 @@ at,kind,ref,title
 2026-12-24,rule,process:59 P66,"New rule: follow the person's pace both ways. Gentler (safe stopping points, asks batched into one card or digest, pausing free, no engagement hooks) or faster "
 2026-12-24T00:37:17Z,fork,fork:enterprise-close,How does the Gearwell monthly close (process doc to tracker app of rows with rights) get built?
 2026-12-24T19:25:55Z,fork,fork:carnival-is-the-download,What do we call the thing people use or download from the Brain Carnival section?
+2026-12-25,rule,process:60 P67,"New rule: review lenses. Cold and blind reviews draw from rows of varied perspectives (modules/lenses); every run, claim and verdict is a row; lenses are scored"
+2026-12-25T07:32:19Z,fork,fork:why-hard-first-try,Which path from the why-hard walk gets the first quick try?

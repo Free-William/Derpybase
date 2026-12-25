@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-25T20:39Z from commit `c3ec4c5` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-25T21:03Z from commit `757d7cd` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 754e6c3f926cd1b3774dc50acf506d27dcbe8c612b536a58707f2833cee9e6f6  AGENTS.md
-71d89d8b3bce53e7edfb127376c2f207b744e41cc0f6b2eef51325aac0acbeed  README.md
+605c2bb65233a2b1c47710b70cb26c8d36a1a629492ef1aed7ab5d3003762452  README.md
 29382010d1f53adad285f8d511d69ae54009697546b98e7c7bbc27f9711783a0  EVIDENCE.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
@@ -176,11 +176,11 @@ Say so plainly. The team would rather hear it. A starter that needs something DE
 
 ## What if curation had won?
 
-In our timeline, the good ideas about information kept stalling. Decision tables, data catalogs, temporal databases, rule engines, spreadsheets that remember: each one worked wherever someone could afford to keep its meaning, origin and history up, and faded wherever nobody could. Code got that care first. Version control gave it authors, history and review in 1972, while data kept being overwritten in place. So code became "the truth", and the rules, definitions and decisions an organisation runs on ended up buried inside it, rewritten for every new tool.
+In our timeline, the good ideas about information kept stalling. Decision tables, data catalogs, temporal databases, rule engines, spreadsheets that remember: each one worked wherever someone could afford to keep its meaning, origin and history up, and faded wherever nobody could. What people need to look up later got scattered across documents: a policy here, a procedure there, a spreadsheet with the real numbers, a spec, meeting notes with the decision in them, and code. Code is just one more kind of documentation, the one that happened to get curated first: version control gave it authors, history and review in 1972. So code became "the truth", and the rest drifted out of step with it and with each other, rewritten for every new tool, team and audit.
 
-Picture the timeline where people did the extra work at the beginning. Facts, what they mean and the rules that use them were kept true from the start, each with where it came from and who approved it. Code there is the derived copy: built from those curated building blocks and checked against them. Everything we keep in step by hand today (a schema per use, a semantic layer per tool, a different story for every AI prompt) was done, and done well, years ago, and AI assistants arrived in a world that already told them what every number means.
+Picture the timeline where people did the extra work at the beginning. Facts, what they mean, the rules and processes that use them, and the decisions behind them were kept true from the start, each with where it came from and who approved it. Every document there is a view of that record, the procedure manual, the report, the training guide and the code alike: drawn from the same curated building blocks and checked against them, so none of them can quietly disagree. Everything we keep in step by hand today (a schema per use, a semantic layer per tool, an SOP nobody updated, a different story for every AI prompt) was done, and done well, years ago, and AI assistants arrived in a world that already told them what every number and every step means.
 
-**DERPYBase is a field report from that world, and the work of catching up to it.** It isn't replacing code. It curates the building blocks, so any code we need, today's Python or next decade's language, always has what it needs, and newer ideas aren't held back by older requirements. That world's standards are written down as a to-do list with a measure for each: 24 standards, 19 of them partly met, plus 15 places where we still lean on host code, each with a row saying what would take it over. [The timeline walk, the standards and how each is measured](modules/timelines/why-hard/README.md#a-second-lens-the-timeline-where-curation-won).
+**DERPYBase is a field report from that world, and the work of catching up to it.** It isn't replacing code or documents. It curates the building blocks they're made of, so any document we need, today's runbook or Python or next decade's format, always has what it needs, and newer ideas aren't held back by older requirements. That world's standards are written down as a to-do list with a measure for each: 24 standards, 19 of them partly met, plus 15 places where we still lean on host code, each with a row saying what would take it over. [The timeline walk, the standards and how each is measured](modules/timelines/why-hard/README.md#a-second-lens-the-timeline-where-curation-won).
 
 **Free, and free to leave.** Open source (code Apache-2.0, text CC BY 4.0), with no account and no licence fee. It's meant for schools, nonprofits, small teams and everyone else, and what you build exports to native Tableau and Power BI files, so nobody is locked in.
 

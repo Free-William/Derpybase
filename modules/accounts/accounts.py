@@ -452,6 +452,10 @@ def gather_records(ctx):
     version the store believed by now, expired ones too, plus their held rows. Only links count. A staff member who
     appears in other people's rows (Frank as care manager) is not what those rows are about (break-it DSAR-01/03)."""
     conn, accts, req = ctx["conn"], ctx["accounts"], ctx["req"]
+    if req.get("req.kind") == "forget":
+        # Include expired identity rows only for erasure. Proposed links never confer ownership.
+        accts = Accounts(conn, known_at=ctx["at"])
+        ctx["erase_accounts"] = accts
     links = [l for l in accts.links(req["req.subject"]) if l.get("acct.value") not in (None, "", ERASED)]
     keys = {(l.get("acct.kind"), l.get("acct.value")) for l in links}
     rows = [r for r in rt.believed_in_order(conn, ctx["at"])
@@ -599,7 +603,7 @@ def propose_correction(ctx):
     if len(pending) != 1 or pending[0][1:] != (value, ctx["req"]["req.asked_by"], "correct-" + ctx["req_id"][4:]):
         return False, "the correction needs one matching proposal"
     ctx["correction"] = (ent, attr, *pending[0])
-    return True, "%s.%s proposed as %r beside the original" % (ent, attr, value)
+    return True, "%s.%s proposed beside the original" % (ent, attr)
 
 
 def decide_correction(ctx, by, approve_it, decision_id):
@@ -625,10 +629,15 @@ def _decide_correction_locked(ctx, by, approve_it, decision_id):
     return True, "%s %s the correction" % (by, "approved" if approve_it else "rejected")
 
 
-def check_retention(ctx):
+def _plan_erasure(ctx):
     keep = {r["attr"]: r for r in read_csv("retention.csv")}
     ctx["retained"] = {(e, a): keep[a] for e, r in ctx["records"].items() for a in r if a in keep}
     ctx["to_erase"] = sorted((e, a) for e, r in ctx["records"].items() for a in r if (e, a) not in ctx["retained"])
+    ctx["erase_targets"] = _erase_targets(ctx)
+
+
+def check_retention(ctx):
+    _plan_erasure(ctx)
     for (e, a), why in sorted(ctx["retained"].items()):
         k._receipts(ctx["conn"], "retain:%s:%s.%s" % (ctx["req_id"], e, a),
                     [("retain", "retention.csv", "", "kept by a retention row", "held", "%s: %s" % (why["law"], why["why"]))])
@@ -637,10 +646,40 @@ def check_retention(ctx):
         len(ctx["to_erase"]), len(ctx["retained"]), ctx["erase_digest"][:12])
 
 
+def _erase_targets(ctx):
+    accts, subject = ctx["erase_accounts"], ctx["req"]["req.subject"]
+    targets = list(ctx["to_erase"])
+    # A pending change of owner cannot redirect erasure onto another account.
+    for e, d in {**accts.proposed, **accts.approved}.items():
+        if d.get("acct.account") == subject:
+            if e.startswith("link:"):
+                targets.append((e, "acct.value"))
+            elif e.startswith("signin:"):
+                targets.append((e, "acct.subject"))
+    targets += [(subject, "acct.label")]
+    p = (accts.accounts().get(subject) or {}).get("acct.principal")
+    if p:
+        targets += [(p, "rights.label"), (p, "rights.login")]   # the id stays as the audit key; the name and login go
+    targets += [(e, a) for e, d in accts.requests().items() if d.get("req.subject") == subject for a in ("req.value", "req.why")]
+    return sorted(set(targets))
+
+
 def _erase_digest(ctx):
-    """What the approver reviews, as one digest: the exact values to erase and the ones kept (Codex's signed-run idea
-    from the Gearwell close). If the list changes after review, the approval no longer matches."""
-    return hashlib.sha256(json.dumps([ctx["req_id"], ctx["to_erase"], sorted(ctx["retained"])]).encode()).hexdigest()
+    """Bind the review to every target and its versions, including held values."""
+    rows = []
+    for e, a in ctx["erase_targets"]:
+        for table in ("store", "holds", "intake", "outcomes"):
+            rows.extend((e, a, table, v) for v, in ctx["conn"].execute(
+                "SELECT value FROM %s WHERE entity=? AND attr=? ORDER BY value" % table, (e, a)))
+    review = [ctx["req_id"], ctx["to_erase"], sorted(ctx["retained"]), ctx["erase_targets"], rows]
+    return hashlib.sha256(json.dumps(review).encode()).hexdigest()
+
+
+def _review_matches(ctx, digest):
+    fresh = dict(ctx)
+    gather_records(fresh)
+    _plan_erasure(fresh)
+    return digest == ctx["erase_digest"] == _erase_digest(ctx) == _erase_digest(fresh)
 
 
 def approve_erase(ctx, by, approve_it, decision_id, digest=None):
@@ -651,9 +690,8 @@ def approve_erase(ctx, by, approve_it, decision_id, digest=None):
         raise k.Refusal(["%s asked for this erase and can't also approve it" % by])
     if not snap.can(by, "erase_data", "requests")["allowed"]:
         raise k.Refusal(["%s doesn't hold erase_data" % by])
-    if approve_it and digest != _erase_digest(ctx):
-        raise k.Refusal(["the approval names digest %s, but the list to erase is %s: review it again"
-                         % ((digest or "none")[:12], _erase_digest(ctx)[:12])])
+    if approve_it and not _review_matches(ctx, digest):
+        raise k.Refusal(["the erase scope changed or digest differs: review it again"])
     k.decide(ctx["conn"], decision_id, ctx["req_id"], "approve" if approve_it else "reject",
              "erase %s by %s" % ("approved" if approve_it else "refused", by), by, ctx["at"])
     ctx["erase_decision"] = decision_id if approve_it else None
@@ -668,38 +706,49 @@ def erase(ctx):
     conn, n = ctx["conn"], 0
     subject = ctx["req"]["req.subject"]
     accts = ctx["accounts"]
-    targets = list(ctx["to_erase"])
-    targets += [(e, "acct.value") for e, d in accts.approved.items() if e.startswith("link:") and d.get("acct.account") == subject]
-    targets += [(e, "acct.subject") for e, d in accts.approved.items() if e.startswith("signin:") and d.get("acct.account") == subject]
-    targets += [(subject, "acct.label")]
-    p = (accts.accounts().get(subject) or {}).get("acct.principal")
-    if p:
-        targets += [(p, "rights.label"), (p, "rights.login")]   # the id stays as the audit key; the name and login go
-    targets += [(e, a) for e, d in accts.requests().items() if d.get("req.subject") == subject for a in ("req.value", "req.why")]
+    targets = ctx["erase_targets"]
     values = {r[0] for (e, a) in targets for r in conn.execute(
         "SELECT value FROM store WHERE entity=? AND attr=? AND value IS NOT NULL AND value<>? UNION "
         "SELECT value FROM holds WHERE entity=? AND attr=? AND value IS NOT NULL AND value<>?", (e, a, ERASED, e, a, ERASED))}
     with k._writer(conn):
+        if not _review_matches(ctx, ctx["erase_digest"]):
+            return False, "the erase scope changed after approval: review it again"
         for (e, a) in targets:
             for table in ("store", "intake", "holds", "outcomes"):
                 n += conn.execute("UPDATE %s SET value=? WHERE entity=? AND attr=? AND IFNULL(value,'')<>?" % table,
                                   (ERASED, e, a, ERASED)).rowcount
-        # receipts are free text: a value written into one is erased there too, whole words only
-        # only values that are the person's alone: a care manager's name or a code shared with other people's rows
-        # stays in everyone else's receipts (break-it C86 F2)
-        mine = set(targets)
-        shared = {v for v in values
-                  if any(ea not in mine for ea in conn.execute("SELECT entity, attr FROM store WHERE value=?", (v,)))}
-        scrub = sorted((v for v in values if len(v) >= 3 and not _is_number(v) and v not in shared), key=len, reverse=True)
-        for rid, att, step, cols in conn.execute("SELECT run_id, attempt, step, read || char(31) || IFNULL(wrote,'') || "
-                                                 "char(31) || IFNULL(detail,'') FROM receipts").fetchall():
-            new = cols
-            for v in scrub:
-                new = re.sub(r"(?<![\w.@-])%s(?![\w@-])" % re.escape(v), ERASED, new)
+        # Ownership comes from the request id or the account slot in a sign-in,
+        # never from finding a matching value in arbitrary audit text (C86 F2).
+        requests = {e for e, a in targets if a == "req.why" and e.startswith("req:")}
+        signins = {e for e, a in targets if a == "acct.subject" and e.startswith("signin:")}
+        scrub = [re.compile(r"(?<![\w.@-])%s(?![\w@-])" % re.escape(v))
+                 for v in sorted(filter(None, values), key=len, reverse=True)]
+        for rid, att, step, read, wrote, detail in conn.execute(
+                "SELECT run_id, attempt, step, read, wrote, detail FROM receipts "
+                "WHERE run_id GLOB 'request:*' OR run_id GLOB 'retain:*' OR run_id GLOB 'signin:*'").fetchall():
+            kind, _, key = rid.partition(":")
+            if kind == "request":
+                owned = key.rpartition(":")[0] in requests
+            elif kind == "retain":
+                owned = any(key == f"{req}:{e}.{a}" for req in requests for e, a in ctx["retained"])
+            else:
+                owned = ((detail or "").startswith((subject + " as ", "the account " + subject + " "))
+                         or key in signins or rid in signins)
+            if not owned:
+                continue
+            cols = (read, wrote, detail)
+            # Legacy proposals rendered the value with %r, including escaped newlines.
+            if kind == "request" and key.endswith(":propose") and detail:
+                head, marker, rest = detail.partition(" proposed as ")
+                _, suffix, tail = rest.rpartition(" beside the original")
+                if marker and suffix:
+                    detail = head + marker + ERASED + suffix + tail
+            new = (read, wrote, detail)
+            for pattern in scrub:
+                new = tuple(pattern.sub(ERASED, col) if col else col for col in new)
             if new != cols:
-                r_, w_, d_ = new.split(chr(31))
                 conn.execute("UPDATE receipts SET read=?, wrote=?, detail=? WHERE run_id=? AND attempt=? AND step=?",
-                             (r_, w_, d_, rid, att, step))
+                             (*new, rid, att, step))
     left = [t for t in ("store", "intake", "holds", "outcomes")
             for (e, a) in targets if conn.execute("SELECT 1 FROM %s WHERE entity=? AND attr=? AND IFNULL(value,'')<>?"
                                                          % t, (e, a, ERASED)).fetchone()]
@@ -728,14 +777,6 @@ def close_account(ctx, by, approve_it, decision_id):
         return False, "%s refused closing %s" % (by, subject)
     approve(ctx["conn"], subject, by, decision_id, ctx["at"], on=ctx.get("on"))
     return True, "%s approved closing %s" % (by, subject)
-
-
-def _is_number(v):
-    try:
-        float(v)
-        return True
-    except ValueError:
-        return False
 
 
 def list_copies(ctx):

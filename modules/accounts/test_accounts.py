@@ -810,6 +810,22 @@ class DeeperBreakIt(unittest.TestCase):
         s = ac.handle(self.c, "req:f1", "user:pat", "2026-12-12T06:02Z", on=TODAY)
         self.assertFalse([e for e, a in s["ctx"]["to_erase"] if e == "claim:c04"])
 
+    def test_forget_preserves_unrelated_audit_text(self):
+        bob = ac.sign_in(self.c, IDP, "77c1-bob", NOW)
+        self.assertEqual(bob["principal"], "user:bob")
+        ac.ask(self.c, "req:prior", "acct:m06", "correct", "user:member-m06", NOW,
+               target=sorted(m06_claims())[0] + ".claim.dx", value="as", why="1")
+        def audit():
+            return self.c.execute("SELECT * FROM receipts WHERE run_id=? OR run_id GLOB 'run:status-frank-*' "
+                                  "ORDER BY run_id, attempt, step", (bob["receipt"],)).fetchall()
+        before = audit()
+        self.assertGreater(len(before), 1)
+        ac.ask(self.c, "req:forget", "acct:m06", "forget", "user:member-m06", NOW)
+        s = ac.handle(self.c, "req:forget", "user:pat", NOW, on=TODAY)
+        ac.resume_request(self.c, s, "user:dana", NOW, approve_it=True, decision_id="forget",
+                          digest=s["ctx"]["erase_digest"])
+        self.assertEqual(audit(), before)
+
     def test_f2_forget_leaves_shared_values_in_other_peoples_receipts(self):
         k._receipts(self.c, "elsewhere", [("note", "", "", "", "pass", "care manager user:frank reviewed claim:c02")])
         ac.ask(self.c, "req:f1", "acct:m06", "forget", "user:member-m06", NOW)

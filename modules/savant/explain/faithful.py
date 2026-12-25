@@ -260,11 +260,38 @@ _NON_MODIFIER_WORDS = frozenset({
     "it", "its", "this", "that", "these", "those", "or", "and", "not", "no",
 })
 _ALL_DOMAIN_WORDS = frozenset(w for dom in DOMAINS.values() for w in dom)
-_LABEL_PREDICATE_PREFIX = re.compile(
-    r"(?:(?<![a-z0-9])(?:is|are|was|were|be|as|like|by|with|using|role|summarize|summarized|aggregate|aggregated|per)"
-    r"(?:\s+(?:a|an|the))?\s+)$",
+_LABEL_REF_PREFIX = re.compile(
+    r"(?:(?<![a-z0-9])(?:captioned|labeled|labelled|named|titled|called|"
+    r"(?:shown|displayed|labeled|labelled|named|titled|called)\s+as)\s+|"
+    r"(?<![a-z0-9])(?:caption|label|title|name|folder)\s*:\s*)$",
     re.I,
 )
+_LABEL_SHOW_PREFIX = re.compile(r"(?:(?<![a-z0-9])(?:show|shows|display|displays)\s+)$", re.I)
+_LABEL_AS_SUFFIX = re.compile(r"^\s+as\b", re.I)
+_FOLDER_PREP_PREFIX = re.compile(r"(?:(?<![a-z0-9])(?:in|under|into)\s+(?:the\s+)?)$", re.I)
+_FOLDER_SUFFIX = re.compile(r"^\s+folder\b", re.I)
+_SENTENCE_START_PREFIX = re.compile(r"(?:^|[.!?\n]\s+)$")
+_LABEL_SUBJECT_SUFFIX = re.compile(
+    r"^(?:\s*\([^)]*\))?"
+    r"(?:\s+(?:is|was|looks\s+like|appears\s+to\s+be|should\s+be|would\s+be)\s+"
+    r"(?:(?:a|an)\s+)?(?:measure|dimension|date|key|column|field|shown|hidden|proposed|"
+    r"summarized|summed|averaged|counted|aggregated|captioned|labeled|labelled|in\s+the\b)|"
+    r"\s+(?:is|was)\s+the\s+(?:column|field|caption|label)\b|"
+    r"\s+(?:belongs|lives|sits|appears)\s+in\b)",
+    re.I,
+)
+
+
+def _is_multiword_label_context(before, after):
+    if _LABEL_REF_PREFIX.search(before):
+        return True
+    if _LABEL_SHOW_PREFIX.search(before) and _LABEL_AS_SUFFIX.search(after):
+        return True
+    if _FOLDER_PREP_PREFIX.search(before) and _FOLDER_SUFFIX.search(after):
+        return True
+    if _SENTENCE_START_PREFIX.search(before) and _LABEL_SUBJECT_SUFFIX.search(after):
+        return True
+    return False
 
 
 def _multiword_labels(rows):
@@ -284,17 +311,17 @@ def _multiword_labels(rows):
 
 
 def _mask_multiword_labels(plain, rows):
-    """Mask exact multi-word copied captions/folders in non-predicative positions."""
+    """Mask exact multi-word copied captions/folders only in explicit label-reference or field-subject contexts."""
     for label in _multiword_labels(rows):
         words = r"\s+".join(re.escape(tok) for tok in label.split())
         pat = re.compile(r"(?<![a-z0-9])" + words + r"(?![a-z0-9])", re.I)
         out, pos = [], 0
         for m in pat.finditer(plain):
             out.append(plain[pos:m.start()])
-            if _LABEL_PREDICATE_PREFIX.search(plain[:m.start()]):
-                out.append(m.group(0))
-            else:
+            if _is_multiword_label_context(plain[:m.start()], plain[m.end():]):
                 out.append(" ")
+            else:
+                out.append(m.group(0))
             pos = m.end()
         out.append(plain[pos:])
         plain = "".join(out)
@@ -390,9 +417,9 @@ def check(text, rows, label_spans=None, rationale_spans=None):
     if not rationale_spans:
         plain = _mask_rationale_contexts(plain, rows)
     plain = QUOTED.sub(" ", plain)                                           # a quoted caption/label is checked above
-    plain = re.sub(r"\S*[a-z0-9][:_=.>#][^\s,()]+", " ", plain)           # names and feature ids copied from rows
     if not label_spans:
         plain = _mask_multiword_labels(plain, rows)
+    plain = re.sub(r"\S*[a-z0-9][:_=.>#][^\s,()]+", " ", plain)           # names and feature ids copied from rows
     said = set(re.findall(r"[a-z]+", plain))
     have = {r.get("attr"): r["value"] for r in rows}
     for attr, dom in DOMAINS.items():

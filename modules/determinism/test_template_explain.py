@@ -448,6 +448,37 @@ class TemplateExplain(unittest.TestCase):
                 self.assertFalse(res["rewrite_kept"], res)
                 self.assertTrue(any("key" in msg for _, msg in res["rejected"]), res["rejected"])
 
+    def test_distinct_count_caption_rejects_false_aggregation_claims_but_keeps_label_and_subject_refs(self):
+        # Exact review repro from PR 1126 recheck: caption "Distinct count" while summarize=sum.
+        rows = [dict(r) for r in SAMPLE_ROWS]
+        next(r for r in rows if r["attr"] == "caption")["value"] = "Distinct count"
+        for bad in (
+            "The measure uses distinct count.",
+            "Default aggregation: distinct count.",
+            "Summarized by distinct count.",
+            "Distinct count is the default aggregation.",
+            "Distinct count is used.",
+            "The chart shows distinct count.",
+        ):
+            with self.subTest(bad=bad):
+                res = TE.serve_explain(rows, rewrite=bad)
+                self.assertFalse(res["rewrite_kept"], res)
+                self.assertEqual(res["source"], "template")
+                self.assertTrue(any("count" in msg for _, msg in res["rejected"]), res["rejected"])
+
+        # Positive controls: subject position and explicit label-reference cues pass.
+        for good in (
+            "Distinct count is a measure summed by default in Claims.",
+            "Distinct count (paid_amt) is a measure (99% sure), summed by default.",
+            "paid_amt is a measure summed by default. Caption: Distinct count.",
+            "paid_amt is a measure captioned Distinct count and summed by default.",
+            "The proposal would show Distinct count as a measure summed by default.",
+        ):
+            with self.subTest(good=good):
+                res = TE.serve_explain(rows, rewrite=good)
+                self.assertTrue(res["rewrite_kept"], res)
+                self.assertEqual(res["source"], "rewrite")
+
 
 if __name__ == "__main__":
     unittest.main()

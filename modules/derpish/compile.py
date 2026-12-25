@@ -2274,6 +2274,19 @@ class _TableSQL:
             kind_val = args[0][1:-1]
             if kind_val not in dl.unsure_kinds():
                 raise ValueError("%r is not a kind of unsure (rows/unsure.csv: %s)" % (kind_val, ", ".join(dl.unsure_kinds())))
+        # A repeated each-pile branch still has to evaluate its condition.
+        # Keep the pre-group scalar row for a report-wide hold, even on
+        # empty input. The group seed carries the same columns into each pile.
+        if (word == "either" and args[1] == args[2] and
+                frames[-1]["steps"].get(args[1], {}).get("word") == "each pile"):
+            condition = self._eval_arg(args[0], slots[0], frames)
+            if not (isinstance(condition, _TScalar) and self.s_cte and condition.held and condition.reason):
+                raise NoSQL("unsupported grouped guard in %s" % program)
+            branch = self._eval_arg(args[1], slots[1], frames)
+            if not isinstance(branch, _TGroupResult) or branch.held or not branch.source_cte:
+                raise NoSQL("unsupported grouped branch in %s" % program)
+            return _TGroupResult(branch.s_cte, branch.scalar, branch.source_cte,
+                                 held="(%s) IS TRUE" % condition.held, reason=condition.reason)
         evaled = [self._eval_arg(a, sl, frames) for a, sl in zip(args, slots)]
 
         if word == "is one of" and len(evaled) == 2 and isinstance(evaled[1], _TRowKeys):

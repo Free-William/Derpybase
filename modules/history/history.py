@@ -26,7 +26,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, 'semantic-layer', 'ux', 'pagekit'))
 import pagekit  # noqa: E402  the one way to fill a page
 LOG_HEAD = ['at', 'by', 'item', 'attr', 'value']
-GATHER_HEAD = ['date', 'kind', 'at', 'ref', 'state', 'observed_at', 'summary', 'detail']
+GATHER_HEAD = ['date', 'kind', 'at', 'ref', 'state', 'observed_at', 'source_ordinal', 'source_direction', 'time_tie', 'summary', 'detail']
 GATHER_CFG = os.path.join(REPO, 'modules', 'determinism', 'rows', 'w11_gather.csv')
 PROCESS_CHANGES = os.path.join(REPO, 'modules', 'process-log', 'rows', 'changes.csv')
 SEEN_RE = re.compile(r'^\W*process-seen\W*(\d+)', re.I | re.M)
@@ -36,6 +36,8 @@ OBSERVED_RE = re.compile(
     re.I | re.M,
 )
 BUS_LINE_RE = re.compile(r'^-\s+(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})\s+([^:]+):\s*(.*)$')
+BUS_DIR_NEWEST_RE = re.compile(r'\bnewest[- ]first\b', re.I)
+BUS_DIR_OLDEST_RE = re.compile(r'\boldest[- ]first\b', re.I)
 WITHHELD = '(title awaits a neutral rewrite)'
 THREAD_RE = re.compile(r'thread=cmsg_016xNmGAQMb4prbZVRNVYvsL(\w+)')
 
@@ -878,6 +880,25 @@ def _require_path(label, path, want_dir=False):
         raise Refused(f'{label} not found: {path}')
 
 
+def _source_order_key(r):
+    ord_s = r.get('source_ordinal', '')
+    if not ord_s:
+        return (1, 0)
+    n = int(ord_s)
+    if r.get('source_direction') == 'newest_first':
+        return (0, -n)
+    return (0, n)
+
+
+def _flag_time_ties(rows):
+    counts = {}
+    for r in rows:
+        counts[r['at']] = counts.get(r['at'], 0) + 1
+    for r in rows:
+        r['time_tie'] = 'yes' if counts[r['at']] > 1 else 'no'
+    return rows
+
+
 def _gather_bus(day, bus_path):
     rows = []
     if not bus_path:
@@ -898,9 +919,12 @@ def _gather_bus(day, bus_path):
             body = ' '.join((e.get('body') or '').split())
             who = e.get('from') or e.get('writer') or e.get('id', '')
             rows.append({'date': day, 'kind': 'bus', 'at': at, 'ref': 'bus:' + who,
+                         'source_ordinal': '', 'source_direction': 'folder_bus', 'time_tie': 'no',
                          'summary': body[:240], 'detail': body[240:] if len(body) > 240 else ''})
-        return sorted(rows, key=lambda r: (r['at'], r['ref'], r['summary']))
+        _flag_time_ties(rows)
+        return sorted(rows, key=lambda r: (r['at'], _source_order_key(r), r['ref'], r['summary']))
 
+    header_lines = []
     entries = []
     cur = None
     with open(bus_path, encoding='utf-8', errors='replace') as f:
@@ -918,10 +942,22 @@ def _gather_bus(day, bus_path):
                     cur = None
                 elif line.strip():
                     cur['rest'].append(line.strip())
+            elif not entries:
+                header_lines.append(line)
     if cur is not None:
         entries.append(cur)
 
-    for e in entries:
+    header_text = '\n'.join(header_lines)
+    has_newest = bool(BUS_DIR_NEWEST_RE.search(header_text))
+    has_oldest = bool(BUS_DIR_OLDEST_RE.search(header_text))
+    if has_newest and not has_oldest:
+        direction = 'newest_first'
+    elif has_oldest and not has_newest:
+        direction = 'oldest_first'
+    else:
+        direction = 'unknown'
+
+    for ordinal, e in enumerate(entries, start=1):
         if e['day'] != day:
             continue
         at = f"{e['day']}T{e['hhmm']}:00Z"
@@ -930,10 +966,14 @@ def _gather_bus(day, bus_path):
             'kind': 'bus',
             'at': at,
             'ref': 'bus:' + e['who'],
+            'source_ordinal': str(ordinal),
+            'source_direction': direction,
+            'time_tie': 'no',
             'summary': e['first'],
             'detail': ' '.join(e['rest']),
         })
-    return sorted(rows, key=lambda r: (r['at'], r['ref'], r['summary']))
+    _flag_time_ties(rows)
+    return sorted(rows, key=lambda r: (r['at'], _source_order_key(r), r['ref'], r['summary']))
 
 
 def _gather_prs(day, prs_path, public=False, rows_dir=ROWS):
@@ -1233,6 +1273,9 @@ def gather_day(day, bus=None, prs=None, repo=None, commits=None, process_changes
     for r in collected:
         r.setdefault('state', '')
         r.setdefault('observed_at', '')
+        r.setdefault('source_ordinal', '')
+        r.setdefault('source_direction', '')
+        r.setdefault('time_tie', '')
 
     if public:
         rules, names = rd('screen', rows_dir), rd('names', rows_dir)
@@ -1246,7 +1289,7 @@ def gather_day(day, bus=None, prs=None, repo=None, commits=None, process_changes
     for entry in sorted(cfg.values(), key=lambda x: x['order']):
         for k in entry['kind'].split('|'):
             kind_rank[k] = entry['order']
-    collected.sort(key=lambda r: (kind_rank.get(r['kind'], 99), r['at'], r['ref'], r['summary']))
+    collected.sort(key=lambda r: (kind_rank.get(r['kind'], 99), r['at'], _source_order_key(r), r['ref'], r['summary']))
     return collected
 
 
@@ -1353,6 +1396,10 @@ def render_gather_md(day, rows, narrative=None, max_sentences=None, public=False
             md += [f'## {title}', '', '| Observed at | Kind | Ref | State | Summary | Detail |', '|---|---|---|---|---|---|']
             for r in sec_rows:
                 md.append(f"| {cell(r.get('observed_at') or r['at'])} | {cell(r['kind'])} | {cell(r['ref'])} | {cell(r.get('state', ''))} | {cell(r['summary'])} | {cell(r['detail'])} |")
+        elif title == 'Bus lines':
+            md += [f'## {title}', '', '| At | Kind | Ref | Ordinal | Direction | Tie | Summary | Detail |', '|---|---|---|---|---|---|---|---|']
+            for r in sec_rows:
+                md.append(f"| {cell(r['at'])} | {cell(r['kind'])} | {cell(r['ref'])} | {cell(r.get('source_ordinal', ''))} | {cell(r.get('source_direction', ''))} | {cell(r.get('time_tie', ''))} | {cell(r['summary'])} | {cell(r['detail'])} |")
         else:
             md += [f'## {title}', '', '| At | Kind | Ref | Summary | Detail |', '|---|---|---|---|---|']
             for r in sec_rows:

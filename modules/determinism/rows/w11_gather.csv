@@ -1,5 +1,5 @@
 source,kind,order,enabled,limit,owner,says
-bus,bus,1,yes,0,history,Collect bus lines matching the target UTC date from BUS.md or a Switchboard bus folder
+bus,bus,1,yes,0,history,Collect bus lines matching the target UTC date from BUS.md or a Switchboard bus folder preserving source_ordinal source_direction and same-minute time_tie flags
 prs,pr_merged,2,yes,0,history,Collect pull requests merged on the target UTC date from prs.csv or GitHub JSON
 commits,commit,3,yes,0,history,Collect git commits on the target UTC date using exact UTC committer timestamps
 process,process_tip|process_change,4,yes,0,process-log,Emit the process log tip as of the target date plus every process change logged that day

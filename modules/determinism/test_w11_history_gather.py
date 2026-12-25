@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Failing-first tests for W11: history.py gather as rows (T11)."""
 import csv
+import itertools
 import json
 import os
 import shutil
@@ -334,6 +335,64 @@ class TestW11HistoryGather(unittest.TestCase):
         with self.assertRaises(H.Refused):
             H.gather_day("2026-12-24", status_dir=os.path.join(self.tmp, "missing-team"))
         self.assertTrue(H.check_narrative("1. Numbered list item."))
+
+    def test_bus_same_minute_preserves_source_order_and_flags_ties(self):
+        # B35 regression (2026-12-25-b35-bus-order-codex-derpy.md):
+        # 1) All 24 permutations of 4 same-minute updates in a newest-first BUS.md must preserve
+        #    oldest-first source order without alphabetical scrambling, retain source_ordinal and
+        #    source_direction, and mark time_tie='yes'.
+        subjects = ("start", "pause", "resume", "finish")
+        bus_tied = os.path.join(self.tmp, "BUS_TIED.md")
+        for order in itertools.permutations(subjects):
+            lines = [f"- 2026-12-24 12:00  agent-a on derpy: {s}\n" for s in order]
+            _write(bus_tied, "# The bus, newest first\n\n" + "".join(reversed(lines)))
+            rows = H.gather_day("2026-12-24", bus=bus_tied)
+            self.assertEqual([r["summary"] for r in rows], list(order))
+            self.assertEqual([r["source_ordinal"] for r in rows], ["4", "3", "2", "1"])
+            self.assertTrue(all(r["source_direction"] == "newest_first" for r in rows))
+            self.assertTrue(all(r["time_tie"] == "yes" for r in rows))
+
+        # 2) Reversing two tied messages in oldest-first and unknown-direction files keeps both
+        #    candidates visible, updates source_ordinal/order, and marks time_tie='yes' (while a
+        #    distinct-minute message in the same file has time_tie='no').
+        bus_oldest = os.path.join(self.tmp, "BUS_OLDEST.md")
+        _write(
+            bus_oldest,
+            "# The bus, oldest first\n\n"
+            "- 2026-12-24 12:00  agent-a: zebra\n"
+            "- 2026-12-24 12:00  agent-a: alpha\n"
+            "- 2026-12-24 12:05  agent-a: solo\n",
+        )
+        rows_ab = H.gather_day("2026-12-24", bus=bus_oldest)
+        self.assertEqual([r["summary"] for r in rows_ab], ["zebra", "alpha", "solo"])
+        self.assertEqual([r["source_ordinal"] for r in rows_ab], ["1", "2", "3"])
+        self.assertEqual([r["source_direction"] for r in rows_ab], ["oldest_first"] * 3)
+        self.assertEqual([r["time_tie"] for r in rows_ab], ["yes", "yes", "no"])
+
+        _write(
+            bus_oldest,
+            "# The bus, oldest first\n\n"
+            "- 2026-12-24 12:00  agent-a: alpha\n"
+            "- 2026-12-24 12:00  agent-a: zebra\n"
+            "- 2026-12-24 12:05  agent-a: solo\n",
+        )
+        rows_ba = H.gather_day("2026-12-24", bus=bus_oldest)
+        self.assertEqual([r["summary"] for r in rows_ba], ["alpha", "zebra", "solo"])
+        self.assertNotEqual(rows_ab, rows_ba)
+
+        # 3) Without a direction header, source_direction is 'unknown', file order is still
+        #    preserved via source_ordinal, and both tied candidates carry time_tie='yes'.
+        bus_undir = os.path.join(self.tmp, "BUS_UNDIR.md")
+        _write(
+            bus_undir,
+            "# Bus dump\n\n"
+            "- 2026-12-24 12:00  agent-a: zebra\n"
+            "- 2026-12-24 12:00  agent-a: alpha\n",
+        )
+        rows_u = H.gather_day("2026-12-24", bus=bus_undir)
+        self.assertEqual([r["summary"] for r in rows_u], ["zebra", "alpha"])
+        self.assertEqual([r["source_direction"] for r in rows_u], ["unknown", "unknown"])
+        self.assertEqual([r["time_tie"] for r in rows_u], ["yes", "yes"])
 
     def test_existing_history_and_determinism_checks_stay_green(self):
         self.assertEqual(H.run_checks(), [])

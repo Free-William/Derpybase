@@ -264,8 +264,17 @@ def divided_by(a, b):
     return Held("divided by zero") if b == 0 else a / b
 
 
-class Held:
+class _HeldType(type):
+    """Independently exported Python programs each define their own Held."""
+    def __instancecheck__(cls, value):
+        return (super().__instancecheck__(value) or
+                (cls is Held and getattr(type(value), '_derpish_held_v1', False) is True))
+
+
+class Held(metaclass=_HeldType):
     """An answer that could not be worked out, kept with its note (spec: held, not guessed)."""
+
+    _derpish_held_v1 = True
 
     def __init__(self, note, kind=None):
         self.note, self.kind = note, kind   # kind: one of rows/unsure.csv (missing, cannot judge, ...) when said

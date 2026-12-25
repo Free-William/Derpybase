@@ -10,6 +10,28 @@ from test_b35_mixed_keys import _three_engines
 
 
 class Exchange(unittest.TestCase):
+    def test_disputed_arithmetic(self):
+        rows = [dict(order=k, receipt=1, revision=1, units=n)
+                for k, n in [(7, 10), (7, 11), (8, 20)]]
+        for pack, task, scope, op, args in [
+            ('receipt-scope', 'group receipts', 'business/receipt scope', 'look up', 'group|1'),
+            ('order-disputes', 'invoice batch', 'business/order disputes', 'field', 'group|"total"'),
+        ]:
+            lang = dl.Language(packs=[pack])
+            key = program(lang, 'increment probe', 'm|k', [
+                ('group', 'look up', 'm|k'), ('qty', op, args), ('answer', 'plus', 'qty|1')])
+            readers = _three_engines(lang, *key)
+            for source, make, _ in _three_engines(lang, task, scope):
+                for batch in (rows, rows[::-1]):
+                    groups = make(batch)
+                    for target, read, held in readers:
+                        with self.subTest(pack=pack, source=source, target=target):
+                            self.assertEqual(read(groups, 8), 21)
+                            result = read(groups, 7)
+                            self.assertIsInstance(result, held)
+                            self.assertEqual((result.kind, result.note),
+                                             ('disagree', 'receipt quantities differ'))
+
     def test_raw_maps(self):
         lang = dl.Language(packs=['receipt-replay'])
         lookup = program(lang, 'lookup probe', 'm|k', [('answer', 'look up', 'm|k')])

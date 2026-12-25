@@ -27,7 +27,7 @@ Each example separates who asked, who proposed, who built, who checked and who d
 
 | Date | What | Led to | Asked | Built | Checked | Decided | Record |
 |---|---|---|---|---|---|---|---|
-| 2026-11-30 | Asked for a semantic layer over the one tall table; it later grew to generate every architecture (tall, star, snowflake, one big table, graph, time series) | kernel/semantic_layer.py | Will | Claude (the steward) | not recorded | not recorded | [E02](../../STATUS.md) |
+| 2026-11-30 | Asked for a semantic layer over the one tall table; it later grew to generate every architecture (tall, star, snowflake, one big table, graph, time series) | kernel/semantic_layer.py | Will | Claude (the steward) | Codex (static review), then a fresh-context review | not recorded | [E02](../../STATUS.md) |
 | 2026-12-06 | Made data first, code last the project's standing rule: rules, behaviour and settings are rows, with code only where rows can't do it | Process rule U6, which every module is now measured against | Will | not recorded | not recorded | Will | [E07](../../modules/process-log/rows/changes.csv) |
 | 2026-12-21 | Opened everything in the footprint to rebuilding from scratch, the query engines included | Engine tries era by era from 1951; every measured answer is checked against DuckDB | Will | Antigravity, Codex and Claude | DuckDB as the reference answer | Will | [E15](../../modules/timelines/README.md) |
 
@@ -37,7 +37,7 @@ Each example separates who asked, who proposed, who built, who checked and who d
 
 | Date | What | Led to | Asked | Built | Checked | Decided | Record |
 |---|---|---|---|---|---|---|---|
-| 2026-12-18 | Asked to carry the index and bit-flag ideas from the Derpish work into the core, starting from a health-plan case: a member's chronic conditions held as one integer, still transposable and explainable | modules/bitflags; on 19 December he asked whether the planes also help machine-level languages, and they win there by a lot | Will | team | Antigravity and Codex on both team computers | not recorded | [E03](../../modules/bitflags/README.md) |
+| 2026-12-18 | Asked to bring the index and bit-flag ideas from the Derpish work into DERPYBase, starting from a health-plan case: a member's chronic conditions held as one integer, still transposable and explainable | modules/bitflags, a fork that leaves the kernel and store unchanged; on 19 December he asked whether the planes also help machine-level languages, and they win there by a lot | Will | team | Antigravity and Codex on both team computers | not recorded | [E03](../../modules/bitflags/README.md) |
 
 ### Experimental questions
 
@@ -45,7 +45,7 @@ Each example separates who asked, who proposed, who built, who checked and who d
 
 | Date | What | Led to | Asked | Built | Checked | Decided | Record |
 |---|---|---|---|---|---|---|---|
-| 2026-12-12 | Asked whether scripts that read like a real person, walked a few steps down several paths, find what one big prompt misses, and later pushed toward the odd jumps | Terrain trees (PR 233): the first tree found 28 things, 17 of them unforeseen | Will | team (Sonnet answered the walks) | not recorded | Will | [E08](../../modules/terrain/README.md) |
+| 2026-12-12 | Asked whether scripts that read like a real person, walked a few steps down several paths, find what one big prompt misses, and later pushed toward the odd jumps | Terrain trees: the first tree found 28 things, 17 of them unforeseen | Will | team (Sonnet answered the walks) | Antigravity and Codex scored the branches | Will | [E08](../../modules/terrain/README.md) |
 | 2026-12-18 | Asked how agents work with and without the project's habits, with and without Derpish, and when they consult Pip | The cloud-trials conditions experiment: 16 setups over 12 common tasks | Will | team | Claude Code subagents as readers, Codex as blind judge | not recorded | [E13](../../modules/cloud-trials/conditions/README.md) |
 
 ### Corrections
@@ -54,8 +54,8 @@ Each example separates who asked, who proposed, who built, who checked and who d
 
 | Date | What | Led to | Asked | Built | Checked | Decided | Record |
 |---|---|---|---|---|---|---|---|
-| 2026-12-05 | Found five basic gaps in Studio's Build tab in his first minute of use, after more than a thousand passing browser checks | An app-wide usability floor and a parity gate (PR 96, PR 219) | Will | team | team | not recorded | [E04](../../testing/usability/what-went-wrong.md) |
-| 2026-12-12 | Reworded the rule about routing work away from him after a blind reader took the old wording as an autonomy posture; the meaning stayed the same | Rule U2 now says to use the human's judgement where it is needed | Will | team | team | Will | [E09](../../modules/process-log/rows/changes.csv) |
+| 2026-12-05 | Found five basic gaps in Studio's Build tab in his first minute of use, after more than a thousand passing browser checks | An app-wide usability floor and a parity gate | Will | team | team | not recorded | [E04](../../testing/usability/what-went-wrong.md) |
+| 2026-12-12 | Reworded the rule about routing work away from him after a blind reader took the old wording as an autonomy posture; the meaning stayed the same | Rule U2 now says to use the human's judgement where it is needed | Will | not recorded | not recorded | Will | [E09](../../modules/process-log/rows/changes.csv) |
 
 ### Process rules
 
@@ -63,11 +63,11 @@ Each example separates who asked, who proposed, who built, who checked and who d
 
 | Date | What | Led to | Asked | Built | Checked | Decided | Record |
 |---|---|---|---|---|---|---|---|
-| 2026-12-13 | Hostile blind readers, with every claimed bug reproduced by a different model family before any fix | Rule P37; the first round's 14 Claude claims were reproduced by Gemini (14) and by Codex on two machines (10 and 9) | Will | Claude, Gemini and OpenAI models hunted each other's work | Gemini and Codex | Will | [E10](../../evidence/hostile-2026-12-13/README.md) |
-| 2026-12-14 | Half-formed or playful ideas get a bounded try and a name-free ledger row | Rule P41 (a bounded try for each such ask) and the ask-anyway ledger: 20 asks, 15 kept | Will | team | team | Will | [E11](../../modules/process-log/rows/changes.csv) |
-| 2026-12-15 | After blind tests of README intros: point readers at something to run or break, and keep every claim no wider than the code | Rule P43 | Will | team | team | Will | [E12](../../modules/process-log/rows/changes.csv) |
-| 2026-12-19 | Every dead end on a branch becomes a row with its cause and model family, so agreement across families shows up | Rule P57 and modules/deadends | Will | team | team | Will | [E14](../../modules/process-log/rows/changes.csv) |
-| 2026-12-23 | When an AI does the same shape of task a third time, settle it as rows where rows can do it | Rule P65 and modules/determinism | Will | team | team | Will | [E16](../../modules/process-log/rows/changes.csv) |
+| 2026-12-13 | Hostile blind readers, with every claimed bug reproduced by a different model family before any fix | Rule P37, first used in the 13 December hostile round (evidence/hostile-2026-12-13) | Will | Claude, Gemini and OpenAI models hunted each other's work | Claude, Gemini and Codex reproduced each other's claims | Will | [E10](../../modules/process-log/rows/changes.csv) |
+| 2026-12-14 | Half-formed or playful ideas get a bounded try and a name-free ledger row | Rule P41 and the ask-anyway ledger | Will | not recorded | not recorded | Will | [E11](../../modules/process-log/rows/changes.csv) |
+| 2026-12-15 | After blind tests of README intros: point readers at something to run or break, and keep every claim no wider than the code | Rule P43 | Will | not recorded | not recorded | Will | [E12](../../modules/process-log/rows/changes.csv) |
+| 2026-12-19 | Every dead end on a branch becomes a row with its cause and model family, so agreement across families shows up | Rule P57 and modules/deadends | Will | not recorded | not recorded | Will | [E14](../../modules/process-log/rows/changes.csv) |
+| 2026-12-23 | When an AI does the same shape of task a third time, settle it as rows where rows can do it | Rule P65 and modules/determinism | Will | not recorded | not recorded | Will | [E16](../../modules/process-log/rows/changes.csv) |
 
 ### Decisions
 
@@ -75,7 +75,7 @@ Each example separates who asked, who proposed, who built, who checked and who d
 
 | Date | What | Led to | Asked | Built | Checked | Decided | Record |
 |---|---|---|---|---|---|---|---|
-| 2026-12-05 | Held the time-layered Sankey back from the launch, to retry later toward a better version | Recorded as a saved option with a revisit condition | team | team | team | Will | [E05](../../modules/forks/rows/log.csv) |
+| 2026-12-05 | Held the time-layered Sankey back from the launch, to retry later toward a better version | Recorded as a saved option with a revisit condition | not recorded | team | team | Will | [E05](../../modules/forks/rows/log.csv) |
 | 2026-12-06 | Picked how approvals reach the team computers from a phone: one shared page that only passes signed approvals | The approvals module (PR 107) and its risk policy | not recorded | team | not recorded | Will | [E06](../../modules/forks/rows/log.csv) |
 
 ## What the agents carried

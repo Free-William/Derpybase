@@ -188,46 +188,26 @@ def kill_trials(trials, seed, folder, max_delay=0.25):
 
 # ---- concurrent writers ------------------------------------------------------------------------------------------
 
-def _wall():
+def _now():
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def _now(conn):
-    """The writer's clock reading: one second after the latest time it can see, read outside the write lock, so
-    writers race for it exactly as they would for a wall clock, without waiting a real second per write (each recorded
-    time takes one store write: settings.csv, same_time_rule)."""
-    latest = db._latest_time(conn)
-    t = datetime.datetime.strptime(latest, "%Y-%m-%dT%H:%M:%SZ") + datetime.timedelta(seconds=1)
-    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _concurrent_worker(path, name, batches, out):
     conn = db.connect(path)
-    res = {"committed": 0, "approved": 0, "backdated": 0, "approve_backdated": 0, "same_time_retries": 0,
-           "other_refusals": [], "errors": []}
+    res = {"committed": 0, "approved": 0, "backdated": 0, "approve_backdated": 0, "other_refusals": [], "errors": []}
     for i in range(batches):
         tag = "%s-%d" % (name, i)
         for step in ("admit", "approve"):
             try:
-                for _try in range(200):   # a second already holding rows is closed: read the clock again, as a client would
-                    try:
-                        if step == "admit":
-                            db.stage(conn, tag, batch_rows(tag, 6))
-                            at = _now(conn)      # the caller's clock reading, taken before it gets the lock
-                            time.sleep(0.001)
-                            db.admit(conn, tag, at)
-                            res["committed"] += 1
-                        else:
-                            db.approve(conn, "cust:%s-0" % tag, name, "D-" + tag, _now(conn))
-                            res["approved"] += 1
-                        break
-                    except db.Refusal as e:
-                        if "already has rows" not in str(e):
-                            raise
-                        res["same_time_retries"] += 1
-                        time.sleep(0.001)
+                if step == "admit":
+                    db.stage(conn, tag, batch_rows(tag, 6))
+                    at = _now()          # the caller's clock reading, taken before it gets the lock
+                    time.sleep(0.001)
+                    db.admit(conn, tag, at)
+                    res["committed"] += 1
                 else:
-                    raise db.Refusal(["no free recorded time after 200 tries"])
+                    db.approve(conn, "cust:%s-0" % tag, name, "D-" + tag, _now())
+                    res["approved"] += 1
             except db.Refusal as e:
                 if "earlier than the latest" in str(e):
                     res["backdated" if step == "admit" else "approve_backdated"] += 1
@@ -264,7 +244,6 @@ def concurrent_writers(writers, batches, folder):
         procs.append((out, subprocess.Popen([sys.executable, os.path.abspath(__file__), "_concurrent_worker", path,
                                              "w%d" % w, str(batches), out], stderr=subprocess.PIPE)))
     stats = {"writers": writers, "batches_each": batches, "committed": 0, "approved": 0, "backdated": 0, "approve_backdated": 0,
-             "same_time_retries": 0,
              "other_refusals": [], "errors": [], "failures": []}
     for out, p in procs:
         _, err = p.communicate()
@@ -272,7 +251,7 @@ def concurrent_writers(writers, batches, folder):
             stats["errors"].append("writer exited %d: %s" % (p.returncode, err.decode()[-300:]))
             continue
         r = json.load(open(out))
-        for k in ("committed", "approved", "backdated", "approve_backdated", "same_time_retries"):
+        for k in ("committed", "approved", "backdated", "approve_backdated"):
             stats[k] += r[k]
         stats["other_refusals"] += r["other_refusals"]
         stats["errors"] += r["errors"]
@@ -340,11 +319,11 @@ def main(argv):
     ap.add_argument("--seed", type=int, default=20261203)
     ap.add_argument("--receipt", help="write the result as JSON here")
     a = ap.parse_args(argv)
-    started = _wall()
+    started = _now()
     with tempfile.TemporaryDirectory() as tmp:
         kills = kill_trials(a.trials, a.seed, tmp)
         conc = concurrent_writers(a.writers, a.batches, tmp)
-    result = {"run": "D1 durability", "started_utc": started, "finished_utc": _wall(), "environment": environment(),
+    result = {"run": "D1 durability", "started_utc": started, "finished_utc": _now(), "environment": environment(),
               "kill_trials": kills, "concurrent_writers": conc}
     failures = kills["failures"] + conc["failures"]
     print("Environment: " + ", ".join("%s %s" % kv for kv in result["environment"].items()))

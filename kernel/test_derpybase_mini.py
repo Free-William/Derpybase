@@ -507,9 +507,8 @@ def test_recorded_time_moves_forward():
     check("...and changes nothing", snapshot(conn) == before)
     check("...and keeps its receipt", any(r[1] == "check recorded time" and r[3] == "fail" for r in db.receipts(conn, "run:t0")), str(db.receipts(conn, "run:t0")))
     db.stage(conn, "t2", [row("r1", "cust:aster", "status", "CLOSED")])
-    err = refused(db.admit, conn, "t2", "2026-03-01T00:00Z")
-    check("the same recorded time is refused once it has rows (cold read, break 5)", err and "already has rows" in err, str(err))
-    check("positive control: the next minute is accepted", db.admit(conn, "t2", "2026-03-01T00:01Z")["admitted"] == 1)
+    check("positive control: the same recorded time is accepted (an open moment; see 26.5)",
+          db.admit(conn, "t2", "2026-03-01T00:00Z")["admitted"] == 1)
     db.stage(conn, "t3", [row("r1", "cust:birch", "customer_name", "Birch", "ai-draft", "inferred")])
     db.admit(conn, "t3", "2026-03-02T00:00Z")
     db.approve(conn, "cust:birch", "owner", "D-T", "2026-06-01T00:00Z")
@@ -941,9 +940,10 @@ def test_cold_read_01_optional_proposal_waits_beside():
     db.stage(conn, "after-owner", [row("r1", "cust:aster", "status", "OPEN")])
     err = refused(db.admit, conn, "after-owner", "2026-02-02T00:00Z")
     check("data under the approved term is still admitted while the owner proposal waits", err is None, str(err))
-    check("the dictionary still calls the term approved, and names what is pending",
-          conn.execute("SELECT approval, pending FROM dictionary WHERE attr='status'").fetchone() == ("approved", "allowed|owner"),
-          str(conn.execute("SELECT * FROM dictionary WHERE attr='status'").fetchall()))
+    check("the dictionary still calls the term approved, and _term() names what is pending",
+          conn.execute("SELECT approval, owner FROM dictionary WHERE attr='status'").fetchone() == ("approved", None)
+          and db._term(conn, "status")["pending"] == "allowed|owner",
+          str((conn.execute("SELECT * FROM dictionary WHERE attr='status'").fetchall(), db._term(conn, "status"))))
     db.stage(conn, "paused", [row("r1", "cust:birch", "status", "PAUSED"), row("r2", "cust:birch", "customer_name", "")])
     res = db.admit(conn, "paused", "2026-02-03T00:00Z")
     check("a proposed domain doesn't widen the gate, and a proposed blank meaning doesn't admit a blank",
@@ -1009,20 +1009,34 @@ def test_cold_read_04_far_future_time_refused():
           sim.execute("SELECT COUNT(*) FROM store").fetchone()[0] == 13)
 
 
-# 26.5 Cold read, break 5: what we believed at T can't change after T has been written: a second load with the same
-# recorded minute is refused.
-def test_cold_read_05_same_minute_closed():
-    conn = fresh()
-    db.stage(conn, "m1", [row("r%d" % i, "cust:c%d" % i, "status", "OPEN") for i in range(5)])
-    db.admit(conn, "m1", "2026-02-01T00:00Z")
-    before = len([r for r in db.believed(conn, "2026-02-01T00:00Z") if r[1] == "status"])
-    db.stage(conn, "m2", [row("r9", "cust:c9", "status", "OPEN")])
-    err = refused(db.admit, conn, "m2", "2026-02-01T00:00Z")
-    after = len([r for r in db.believed(conn, "2026-02-01T00:00Z") if r[1] == "status"])
-    check("a second load at the same recorded minute is refused", err and "already" in err, str(err))
-    check("...so what we believed at T stays 5", before == after == 5, "%s -> %s" % (before, after))
-    err = refused(db.admit, conn, "m2", "2026-02-01T00:01Z")
-    check("positive control: the next minute is accepted", err is None, str(err))
+# 26.5 Cold read, break 5: what we believed at T never changes without a word. A read at a time that is still open
+# (nothing recorded after it) says so, and becomes final once something is; a store opened with same_time='closed'
+# refuses a second load at the same recorded minute, so its answer at T stays 5.
+def test_cold_read_05_same_minute_disclosed_or_closed():
+    for mode in ("open", "closed"):
+        conn = db.connect(same_time=mode)
+        dictionary_batch(conn)
+        db.stage(conn, "m1", [row("r%d" % i, "cust:c%d" % i, "status", "OPEN") for i in range(5)])
+        db.admit(conn, "m1", "2026-02-01T00:00Z")
+        first = db.believed(conn, "2026-02-01T00:00Z")
+        check("%s: a read at the latest recorded time says it is still open" % mode, first.final is False)
+        db.stage(conn, "m2", [row("r9", "cust:c9", "status", "OPEN")])
+        err = refused(db.admit, conn, "m2", "2026-02-01T00:00Z")
+        n = len([r for r in db.believed(conn, "2026-02-01T00:00Z") if r[1] == "status"])
+        if mode == "closed":
+            check("closed: a second load at the same recorded minute is refused", err and "already has rows" in err, str(err))
+            check("closed: ...so what we believed at T stays 5", n == 5, str(n))
+            err = refused(db.admit, conn, "m2", "2026-02-01T00:01Z")
+            check("closed: positive control, the next minute is accepted", err is None, str(err))
+        else:
+            check("open: a second load at the same minute joins the open moment (6), as the first read warned", err is None
+                  and n == 6, "%s %s" % (err, n))
+            db.stage(conn, "m3", [row("r1", "cust:c10", "status", "OPEN")])
+            db.admit(conn, "m3", "2026-02-01T00:01Z")
+        later = db.believed(conn, "2026-02-01T00:00Z")
+        check("%s: once something is recorded later, the answer at T is final" % mode, later.final is True
+              and db.as_of(conn, "2026-02-01T00:00Z").final is True)
+    check("a same_time setting other than open or closed is refused", refused(db.connect, same_time="maybe"))
 
 
 # 26.6 Cold read, break 6: values() and believed() read approved values by one rule: a pending proposal for another

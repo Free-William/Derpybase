@@ -43,6 +43,7 @@ What it implements (spec references in brackets), and the limits of each claim:
 import contextlib
 import csv
 import datetime
+import functools
 import hashlib
 import json
 import os
@@ -69,6 +70,7 @@ ORIGINS = ("observed", "inferred", "inherited", "supplied", "origin not recorded
 TYPES = ("text", "integer", "decimal", "date", "code", "name")
 SEED_TERM_ATTRS = tuple(r["attr"] for r in TERM_ATTRS)   # same order as before, so SEED_HASH is unchanged
 REQUIRED_TERM_ATTRS = tuple(r["attr"] for r in TERM_ATTRS if r["role"] == "required")
+TERM_ROLES = {r["attr"]: r["role"] for r in TERM_ATTRS}
 FUTURE_ALLOWANCE = datetime.timedelta(minutes=int(SETTINGS["future_allowance_minutes"]))
 SEED_HASH = hashlib.sha256(json.dumps(SEED_TERM_ATTRS).encode()).hexdigest()
 DEFAULT_POLICY = {"name": "default-casual-v1", "auto_approve": ("observed", "supplied")}
@@ -128,20 +130,18 @@ def _dictionary_view():
     """The dictionary view, written from term-attrs.csv: one column per dictionary attribute. A 'required' attribute
     shows its authoritative row; a 'gate' or 'describes' attribute shows only an approved value, so a proposal waits
     beside the term instead of standing in for it. A term is approved when every required attribute has an approved
-    row; 'pending' lists the attributes with a proposal waiting (cold read 2026-12-25, break 1). Same answer as _term()."""
+    row (cold read 2026-12-25, break 1). Same answer as _term(), which also lists what is pending."""
     cols = []
     for r in TERM_ATTRS:
         cond = "attr='%s'" % r["attr"] + ("" if r["role"] == "required" else " AND approval='approved'")
         cols.append("    MAX(CASE WHEN %s THEN value END) AS %s," % (cond, r["attr"]))
     req = ",".join("'%s'" % a for a in REQUIRED_TERM_ATTRS)
     seed = ",".join("'%s'" % a for a in SEED_TERM_ATTRS)
-    return ("CREATE VIEW dictionary AS\n  SELECT substr(a.entity, 6) AS attr,\n" + "\n".join(cols) + "\n"
+    return ("CREATE VIEW dictionary AS\n  SELECT substr(entity, 6) AS attr,\n" + "\n".join(cols) + "\n"
             "    CASE WHEN COUNT(DISTINCT CASE WHEN attr IN (%s) AND approval='approved' THEN attr END) = %d THEN 'approved'"
-            " ELSE 'proposed' END AS approval,\n"
-            "    (SELECT group_concat(attr, '|') FROM (SELECT DISTINCT p.attr FROM current p WHERE p.entity = a.entity"
-            " AND p.approval = 'proposed' AND p.attr IN (%s) ORDER BY p.attr)) AS pending\n"
-            "  FROM authoritative a WHERE entity GLOB 'term:*' AND attr IN (%s) GROUP BY entity;\n"
-            % (req, len(REQUIRED_TERM_ATTRS), seed, seed))
+            " ELSE 'proposed' END AS approval\n"
+            "  FROM authoritative WHERE entity GLOB 'term:*' AND attr IN (%s) GROUP BY entity;\n"
+            % (req, len(REQUIRED_TERM_ATTRS), seed))
 
 
 SCHEMA = SCHEMA % {"dictionary_view": _dictionary_view()}
@@ -175,18 +175,33 @@ class Refusal(Exception):
 
 
 class Store(sqlite3.Connection):
-    """A store connection. real_clock: refuse recorded times more than a day ahead of this machine's clock
-    (settings.csv). A simulation with invented future times turns it off with connect(real_clock=False)."""
+    """A store connection, with two clock settings (defaults in settings.csv).
+    real_clock: refuse recorded times more than future_allowance_minutes ahead of this machine's clock. A simulation
+      with invented future times turns it off with connect(real_clock=False).
+    same_time: 'open' lets several writes share one recorded time (one moment, such as a semantic layer built in several
+      batches); a read at a time that is still open says so (Belief.final). 'closed' refuses a second write that changes
+      the store at a time that already has rows, so "what did we believe at T?" can never change once T has rows."""
     real_clock = True
+    same_time = SETTINGS["same_time_rule"]
 
 
-def connect(path=":memory:", real_clock=True):
+class Belief(list):
+    """Rows the store believed at a recorded time. final is False while that time is still open: nothing has been
+    recorded after it yet, so a later write at the same time could still add to the answer (cold read 2026-12-25,
+    break 5: the answer changed from 5 to 6 without a word). Once anything is recorded later, the answer is final."""
+    final = True
+
+
+def connect(path=":memory:", real_clock=True, same_time=None):
     """Open a store: a new, empty one in memory by default, or a SQLite file at `path`, created if it's new and
     reopened as it was if not. Each admission unit and approval is one SQLite transaction, so after a crash or
-    restart a file store holds every committed unit and nothing from an interrupted one. real_clock=False is for
-    simulations that record invented future times (see Store)."""
+    restart a file store holds every committed unit and nothing from an interrupted one. real_clock and same_time are
+    the clock settings described in Store."""
+    if same_time not in (None, "open", "closed"):
+        raise Refusal(["same_time must be 'open' or 'closed', not %r" % (same_time,)])
     conn = sqlite3.connect(path, isolation_level=None, timeout=BUSY_MS / 1000, factory=Store)
     conn.real_clock = real_clock
+    conn.same_time = same_time or SETTINGS["same_time_rule"]
     conn.execute("PRAGMA busy_timeout = %d" % BUSY_MS)
     conn.execute("PRAGMA synchronous = FULL")   # a committed unit is on disk before commit returns (D1)
     if conn.execute("PRAGMA user_version").fetchone()[0] == STORE_VERSION:
@@ -300,13 +315,12 @@ def _term(conn, attr, on=None):
         rows = [r for r in rows if (r[3] is None or r[3] <= on) and (r[4] is None or r[4] >= on)]
     if not rows:
         return None
-    roles = {r["attr"]: r["role"] for r in TERM_ATTRS}
     best, proposed = {}, {}
     for a, value, approval, vf, _vt, sid in rows:
         if approval != "approved":
             if a not in proposed or sid > proposed[a][0]:
                 proposed[a] = (sid, value)
-            if roles[a] != "required":
+            if TERM_ROLES[a] != "required":
                 continue   # a proposed domain, blank meaning, owner... waits; it never stands in for the term's value
         rank = (approval == "approved", vf or "", sid)
         if a not in best or rank > best[a][0]:
@@ -346,6 +360,7 @@ def _type_ok(typ, value):
     return False
 
 
+@functools.lru_cache(maxsize=65536)   # names repeat across rows and batches; the answer depends only on the name
 def _name_problem(what, name):
     """Why an entity ID or attribute name can't be a key, or None, by the checks in name-checks.csv (cold read
     2026-12-25, break 9: a zero-width name, an empty entity ID were admitted)."""
@@ -406,8 +421,8 @@ def _time_problem(conn, at, writes_store=True):
     (YYYY-MM-DDTHH:MMZ, or with seconds), and a new time may not be earlier than anything already recorded.
     On a store with real_clock on, it may not be more than future_allowance_minutes ahead of this machine's clock
     (settings.csv; cold read 2026-12-25, break 4). writes_store: the write changes stored rows (an admission, an
-    approval, a rejection, a retry), so under same_time_rule 'closed' it must be later than every stored write, and
-    "what did we believe at T?" never changes once T has rows (break 5). A decision alone may share the time."""
+    approval, a rejection, a retry), so on a store whose same_time is 'closed' it must be later than every stored write,
+    and "what did we believe at T?" never changes once T has rows (break 5). A decision alone may share the time."""
     if not isinstance(at, str) or not TIME_RE.fullmatch(at):
         return "recorded time %r isn't a UTC time of the form YYYY-MM-DDTHH:MMZ (or with seconds)" % (at,)
     if not _real_time(at):
@@ -426,7 +441,7 @@ def _time_problem(conn, at, writes_store=True):
     if at < latest:
         return ("recorded time %s is earlier than the latest recorded time (%s); a backdated write would rewrite what"
                 " we believed" % (at, latest))
-    if writes_store and SETTINGS["same_time_rule"] == "closed" and at == conn.execute(LATEST_STORE_TIME_SQL).fetchone()[0]:
+    if writes_store and getattr(conn, "same_time", "open") == "closed" and at == conn.execute(LATEST_STORE_TIME_SQL).fetchone()[0]:
         return ("recorded time %s already has rows in the store; a second write at the same time would change what we"
                 " believed at %s, so it needs a later time" % (at, at))
     return None
@@ -949,12 +964,18 @@ def believed(conn, recorded_at, valid_on=None, require_approved=False):
     rows = conn.execute(q + " ORDER BY entity, attr, valid_from, stmt_id", args).fetchall()
     if require_approved:
         rows = _approved_only(rows, lambda r: (r[0], r[1], r[5]), lambda r: r[3], " (as of %s)" % recorded_at)
-    return rows
+    out = Belief(rows)
+    latest = conn.execute(LATEST_STORE_TIME_SQL).fetchone()[0]
+    out.final = latest is not None and latest > recorded_at   # see Belief
+    return out
 
 
 def as_of(conn, recorded_at):
     """A recorded-time view only (what we knew at `recorded_at`, across all valid times). See believed()."""
-    return [r[:5] + (r[7],) for r in believed(conn, recorded_at)]
+    rows = believed(conn, recorded_at)
+    out = Belief(r[:5] + (r[7],) for r in rows)
+    out.final = rows.final
+    return out
 
 
 def values(conn, require_approved=False):

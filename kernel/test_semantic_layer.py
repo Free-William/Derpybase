@@ -1591,9 +1591,12 @@ def t29_type3_dimension():
     sl.admit_rows(conn, "T3", [(e, "plan_code", "OLD", "2024-01-01", args[2]),
                                 (e, "plan_code", "NEW", args[3], None),
                                 ("member:OVER", "plan_code", "A", "2024-01-01", args[2]),
-                                ("member:OVER", "plan_code", "B", args[2], None),
                                 ("member:GAP", "plan_code", "NEW", args[3], None)],
                   at, origin="observed", source="test: type 3")
+    # a second batch: the kernel holds overlapping, disagreeing periods that arrive in ONE batch (cold read 2026-12-25,
+    # break 7), so the overlap this test needs downstream arrives the way it still can, from a later source
+    sl.admit_rows(conn, "T3-over", [("member:OVER", "plan_code", "B", args[2], None)],
+                  at, origin="observed", source="test: type 3, second source")
     sl.build_type3(conn, *args, at)
 
     def refused(audience):

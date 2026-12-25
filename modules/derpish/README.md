@@ -235,7 +235,12 @@ python modules/derpish/derpish.py nests
 python modules/derpish/unsure.py returns
 python modules/derpish/derpish.py check
 python modules/derpish/test_derpish.py
+python modules/derpish/test_held_rules.py
 ```
+
+### Held rules per core word (curation standard R3)
+
+Every word in [`rows/words.csv`](rows/words.csv) declares its `held` rule (`propagate`, `known_decides`, `chosen_branch`, `creates_hold`, `in_place`, `always_yes`, or `type_guard`), checked by `T11` (`rows/checks.csv`) and enforced from the rows across both the interpreter (`derpish.py`) and compiled Python (`compile.py`). [`test_held_rules.py`](test_held_rules.py) verifies all 132 words on held inputs and checks `rows/held-stops.csv`, which records the remaining stops (`Held.__bool__`, `is whole number` type-guard, `always`/`compare`/`with`/`new row` containers, and SQL lowering).
 
 ## Decision forks
 

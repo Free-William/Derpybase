@@ -108,7 +108,7 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl.unsure_as, dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
+HELPERS = [dl.unsure_as, dl.your_way, dl._held_call, dl.with_row, dl.new_row, dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
            dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.whole_field, dl.is_empty, dl.add_up, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
 
 
@@ -190,7 +190,11 @@ def _option_dispatch(T, tpl, scope):
                 lines.extend(body)
                 lines.append("        return %s(___value)" % _inner_name(name))
         elif name in tpl:
-            lines.append("        return " + fill(tpl[name], ["___value"]))
+            wrow = T.words.get(name, {})
+            if wrow.get("held") == "propagate":
+                lines.append("        return _held_call(lambda ___a0: %s, ___value)" % fill(tpl[name], ["___a0"]))
+            else:
+                lines.append("        return " + fill(tpl[name], ["___value"]))
         else:
             lines.append("        raise KeyError(___name)")
     return lines + ["    raise KeyError(___name)"]
@@ -301,11 +305,28 @@ def _py_expr(T, tpl, s, scope, frames):
             if T.program(a, scope):
                 parts.append(_inner_name(a))
             else:   # a core word handed on by name, such as 'month of' to group
-                parts.append("(lambda x: %s)" % fill(tpl[a], ["x"]))
+                wrow = T.words.get(a, {})
+                if wrow.get("held") == "propagate":
+                    parts.append("(lambda ___x: _held_call(lambda ___a0: %s, ___x))" % fill(tpl[a], ["___a0"]))
+                else:
+                    parts.append("(lambda x: %s)" % fill(tpl[a], ["x"]))
         else:
             parts.append(_py_ref(a, frames))
-    if T.word(s["word"], scope)[0] == "program":
+    kind, row = T.word(s["word"], scope)
+    if kind == "program":
         return "%s(%s)" % (_inner_name(s["word"]), ", ".join(parts))
+    if row.get("held") == "propagate":
+        v_params, v_exprs, bound = [], [], []
+        for p, sl in zip(parts, slots):
+            if sl == "program":
+                bound.append(p)
+            else:
+                vn = "___a%d" % len(v_params)
+                v_params.append(vn)
+                v_exprs.append(p)
+                bound.append(vn)
+        if v_params:
+            return "_held_call(lambda %s: %s, %s)" % (", ".join(v_params), fill(tpl[s["word"]], bound), ", ".join(v_exprs))
     return fill(tpl[s["word"]], parts)
 
 

@@ -2619,6 +2619,117 @@ def t36_c08_mart_audience_boundary_hardening():
           r_4_unreadable["status"] == r_4_unknown["status"] and r_4_unreadable["status"].startswith("refused"))
 
 
+def t78_labels():
+    """CL-C78-LABELS: synthetic_preview, window.order/partition, and offset.field all resolve labels through Q1,
+    enforcing the same ambiguity, approval, and audience rules."""
+    import sqlite3
+    base, _ = fresh()
+    base.commit()
+    at = "2099-01-01T00:00:00Z"
+
+    # 1. RD-L6: window.order and window.partition resolve display labels and preserve caller's request dict
+    c = sqlite3.connect(":memory:")
+    base.backup(c)
+    sm_lbl = sl.field(c, "service_month")["label"]
+    cf_lbl = sl.field(c, "claim_form")["label"]
+    pa_lbl = sl.field(c, "paid_amount")["label"]
+    win_canon = dict(measures=["paid_amount"], dimensions=["claim_form", "service_month"],
+                     filters={"service_year": "2024"},
+                     window={"order": "service_month", "partition": ["claim_form"], "frame": "running"})
+    win_lbl_req = dict(measures=[pa_lbl], dimensions=[cf_lbl, sm_lbl],
+                       filters={"service_year": "2024"},
+                       window={"order": sm_lbl, "partition": [cf_lbl], "frame": "running"})
+    win_snap = json.dumps(win_lbl_req, sort_keys=True)
+    r_wc = sl.plan(c, win_canon, record=False)
+    r_wl = sl.plan(c, win_lbl_req, record=False)
+    check("L6 window: display labels match canonical rows",
+          r_wl["status"] == "answered" and r_wl["rows"] == r_wc["rows"] and len(r_wl["rows"]) > 0)
+    check("L6 window: caller request dict is not mutated",
+          json.dumps(win_lbl_req, sort_keys=True) == win_snap)
+
+    # 2. RD-L6: offset.field resolves display labels and preserves caller's request dict
+    off_canon = dict(measures=["paid_amount"], dimensions=["claim_form"],
+                     filters={"service_month": "2024-03"},
+                     offset={"field": "service_month", "lag_months": 1})
+    off_lbl_req = dict(measures=[pa_lbl], dimensions=[cf_lbl],
+                       filters={sm_lbl: "2024-03"},
+                       offset={"field": sm_lbl, "lag_months": 1})
+    off_snap = json.dumps(off_lbl_req, sort_keys=True)
+    r_oc = sl.plan(c, off_canon, record=False)
+    r_ol = sl.plan(c, off_lbl_req, record=False)
+    check("L6 offset: display label matches canonical rows and prior",
+          r_ol["status"] == "answered" and r_ol["rows"] == r_oc["rows"]
+          and r_ol.get("prior_period") == "2024-02")
+    check("L6 offset: caller request dict is not mutated",
+          json.dumps(off_lbl_req, sort_keys=True) == off_snap)
+
+    # 3. RD-L6: Q1 audience and ambiguity rules apply to window.order/partition and offset.field
+    # Restricted field (birth_year) referenced in window.order, window.partition, and offset.field by internal audience
+    # (where paid_amount, claim_form, and service_month ARE readable, so only window/offset triggers audience refusal)
+    by_lbl = sl.field(c, "birth_year")["label"]
+    r_wa = sl.plan(c, dict(measures=["paid_amount"], dimensions=["service_month"], audience="internal",
+                           window={"order": by_lbl, "frame": "running"}), record=False)
+    r_wp = sl.plan(c, dict(measures=["paid_amount"], dimensions=["service_month"], audience="internal",
+                           window={"order": sm_lbl, "partition": [by_lbl], "frame": "running"}), record=False)
+    r_oa = sl.plan(c, dict(measures=["paid_amount"], dimensions=[], audience="internal",
+                           filters={"service_month": "2024-03"},
+                           offset={"field": by_lbl, "lag_months": 1}), record=False)
+    check("L6 audience: restricted window.order refused at Q1 audience", r_wa["status"] == "refused: audience")
+    check("L6 audience: restricted window.partition refused at Q1 audience", r_wp["status"] == "refused: audience")
+    check("L6 audience: restricted offset.field refused at Q1 audience", r_oa["status"] == "refused: audience")
+
+    # Ambiguous label shared by two approved public fields in window.order, window.partition, and offset.field
+    sl.admit_rows(c, "l6-ambig", [
+        ("term:dup_month", "meaning", "Duplicate month label"), ("term:dup_month", "type", "date"), ("term:dup_month", "owner", "test"),
+        ("field:dup_month", "label", sm_lbl), ("field:dup_month", "role", "dimension"),
+        ("field:dup_month", "entity_kind", "hwclm"), ("field:dup_month", "source_attr", "service_from"),
+        ("field:dup_month", "transform", "month"), ("field:dup_month", "sensitivity", "public"),
+        ("term:dup_form", "meaning", "Duplicate form label"), ("term:dup_form", "type", "text"), ("term:dup_form", "owner", "test"),
+        ("field:dup_form", "label", cf_lbl), ("field:dup_form", "role", "dimension"),
+        ("field:dup_form", "entity_kind", "hwclm"), ("field:dup_form", "source_attr", "claim_form"),
+        ("field:dup_form", "transform", "none"), ("field:dup_form", "sensitivity", "public"),
+    ], at)
+    r_wamb_o = sl.plan(c, dict(measures=["paid_amount"], dimensions=["field:service_month"],
+                               window={"order": sm_lbl, "frame": "running"}), record=False)
+    r_wamb_p = sl.plan(c, dict(measures=["paid_amount"], dimensions=["field:service_month", "field:claim_form"],
+                               window={"order": "field:service_month", "partition": [cf_lbl], "frame": "running"}), record=False)
+    r_oamb = sl.plan(c, dict(measures=["paid_amount"], dimensions=[], filters={"field:service_month": "2024-03"},
+                             offset={"field": sm_lbl, "lag_months": 1}), record=False)
+    check("L6 ambiguity: window.order holds with choices",
+          r_wamb_o["status"] == "held: ambiguous name" and set(r_wamb_o.get("choices", [])) == {"dup_month", "service_month"})
+    check("L6 ambiguity: window.partition holds with choices",
+          r_wamb_p["status"] == "held: ambiguous name" and set(r_wamb_p.get("choices", [])) == {"claim_form", "dup_form"})
+    check("L6 ambiguity: offset.field holds with choices",
+          r_oamb["status"] == "held: ambiguous name" and set(r_oamb.get("choices", [])) == {"dup_month", "service_month"})
+
+    # Explicit field: IDs still disambiguate window and offset cleanly
+    r_wexp = sl.plan(c, dict(measures=["paid_amount"], dimensions=["field:claim_form", "field:service_month"],
+                             filters={"service_year": "2024"},
+                             window={"order": "field:service_month", "partition": ["field:claim_form"], "frame": "running"}), record=False)
+    r_oexp = sl.plan(c, dict(measures=["paid_amount"], dimensions=["field:claim_form"],
+                             filters={"field:service_month": "2024-03"},
+                             offset={"field": "field:service_month", "lag_months": 1}), record=False)
+    check("L6 explicit field: IDs disambiguate window and offset",
+          r_wexp["status"] == "answered" and r_wexp["rows"] == r_wc["rows"]
+          and r_oexp["status"] == "answered" and r_oexp["rows"] == r_oc["rows"])
+
+    # 4. RD-L5b: synthetic_preview resolves measure and dimension display labels through Q1 (not collapsing to 1)
+    c2 = sqlite3.connect(":memory:")
+    base.backup(c2)
+    sp = sl.synthetic_preview(c2, {"measures": [pa_lbl], "dimensions": [cf_lbl], "audience": "internal"})
+    check("L5b preview: resolves measure and dimension labels with scaled amounts (> 100, not 1)",
+          sp["status"] == "synthetic preview"
+          and sp["built_from"]["fields"] == ["claim_form", "paid_amount"]
+          and len(sp["rows"]) > 0
+          and all("paid_amount" in row and row["paid_amount"] > 100 for row in sp["rows"]))
+    sp_win_aud = sl.synthetic_preview(c2, {"measures": [pa_lbl], "dimensions": [sm_lbl], "audience": "internal",
+                                           "window": {"order": by_lbl, "frame": "running"}})
+    check("L5b/L6 preview: restricted window.order refused at Q1 audience without leaking field id",
+          sp_win_aud["status"].startswith("synthetic preview refused:")
+          and "not readable by 'internal'" in sp_win_aud["status"]
+          and sp_win_aud["rows"] == [] and "birth_year" not in sp_win_aud["status"])
+
+
 def t36_c78_fields():
     """CL-C78-FIELDS: unapproved and no-sensitivity fields never resolve in governed queries, never leak names in
     choices or previews or receipts, and never leak ratio existence before the audience check."""

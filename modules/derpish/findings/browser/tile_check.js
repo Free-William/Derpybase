@@ -23,6 +23,21 @@ const server = http.createServer((q, r) => {
   await page.goto(`http://127.0.0.1:${server.address().port}/?take=A&draw=canvas`);
   await page.waitForFunction(() => document.querySelector("#check.ok, #check.bad"), null, { timeout: 60000 }).catch(async e => { console.log(errors, await page.evaluate(() => [document.querySelector("#status").textContent, __bench.error])); throw e; });
   const out = {}, fail = [];
+  // A lost known bit on a settled answer must turn the check red, even if the counts still sum.
+  out.forced_hold = await page.evaluate(async () => {
+    const name = "on time or noted", at = prog[name].known >> 2, words = u32();
+    const saved = words[at];
+    if (!saved || M.check < 32) throw new Error("need a known answer in the first checked word");
+    words[at] = saved & (saved - 1);
+    try {
+      await check();
+      return { wrong: __bench.check[name].wrong, red: document.querySelector("#check").classList.contains("bad") };
+    } finally {
+      words[at] = saved;
+      await check();
+    }
+  });
+  if (out.forced_hold.wrong !== 1 || !out.forced_hold.red) fail.push("unexpected hold counted as lane edge");
   const grid = () => page.evaluate(() => { const el = document.querySelector("#c-bigline"); return { native: +el.value, rule: M.scenario["big line"] }; });
   out.slider_load = await grid(); await page.focus("#c-bigline"); await page.keyboard.press("ArrowRight"); await page.waitForTimeout(200); out.slider_key = await grid();
   for (const k of ["slider_load", "slider_key"]) if (out[k].native !== out[k].rule) fail.push(k);

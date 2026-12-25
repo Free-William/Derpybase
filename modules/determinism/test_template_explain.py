@@ -495,13 +495,26 @@ class TemplateExplain(unittest.TestCase):
                 f"paid_amt{mark}s aggregation is labeled as distinct count.",
             ])
         for subj in ("paid_amt", "fct_claim.paid_amt", "column:fct_claim.paid_amt"):
+            for sep in (" ", "\n", "\r\n", "\n  ", "\n\n"):
+                bad_templates.extend([
+                    f"The default aggregation for{sep}{subj} is called distinct count.",
+                    f"The default aggregation for{sep}{subj} is labeled as distinct count.",
+                    f"The default aggregation for{sep}{subj} caption: distinct count.",
+                    f"The default aggregation for{sep}{subj} is shown as distinct count.",
+                    f"The default aggregation for{sep}{subj} is displayed as distinct count.",
+                ])
             bad_templates.extend([
-                f"The default aggregation for {subj} is called distinct count.",
-                f"The default aggregation for {subj} is labeled as distinct count.",
-                f"The default aggregation for {subj} caption: distinct count.",
-                f"The default aggregation for {subj} is shown as distinct count.",
-                f"The default aggregation for {subj} is displayed as distinct count.",
+                f"The default aggregation\nfor {subj} is shown as distinct count.",
+                f"The default aggregation for {subj}\nis called distinct count.",
+                f"The default aggregation for {subj}\n\nis called distinct count.",
+                f"The default aggregation for {subj}\nis shown as distinct count.",
+                f"The default aggregation for {subj}\ncaption: distinct count.",
             ])
+        bad_templates.extend([
+            "The default aggregation\ncaption: distinct count.",
+            "Default aggregation\nname: distinct count.",
+            "paid_amt is a measure, its default\nis sum, and is shown as distinct count.",
+        ])
         for bad in bad_templates:
             with self.subTest(bad=bad):
                 res = TE.serve_explain(rows, rewrite=bad)
@@ -529,6 +542,11 @@ class TemplateExplain(unittest.TestCase):
             "paid_amt is a measure summed by default and shown as Distinct count.",
             "The proposal would show Distinct count as a measure summed by default.",
             "The proposal shows Distinct count as the label.",
+            "Default aggregation: sum\nCaption: Distinct count.",
+            "The default aggregation is sum.\nCaption: Distinct count.",
+            "The default aggregation is sum.\nDistinct count is a measure summed by default.",
+            "The default aggregation is sum\n\npaid_amt is shown as Distinct count.",
+            "The default aggregation is sum\n\nCaption: Distinct count.",
         ]
         for subj in ("paid_amt", "fct_claim.paid_amt", "column:fct_claim.paid_amt"):
             good_templates.extend([
@@ -540,6 +558,10 @@ class TemplateExplain(unittest.TestCase):
                 f"The default aggregation for {subj} is sum. {subj} is shown as Distinct count.",
                 f"The default aggregation for {subj} is sum; {subj} is displayed as Distinct count.",
                 f"The default aggregation for {subj} is sum; caption: Distinct count.",
+                f"The default aggregation is sum.\n{subj} is called Distinct count.",
+                f"The default aggregation is sum.\n{subj} is shown as Distinct count.",
+                f"The default aggregation is sum;\n{subj} is displayed as Distinct count.",
+                f"The default aggregation for\n{subj} is called sum.",
                 f"{subj} is a measure summed by default and is shown as Distinct count.",
             ])
         for good in good_templates:

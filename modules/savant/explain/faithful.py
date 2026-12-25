@@ -277,11 +277,26 @@ _AGG_SUBJECT_WORD = re.compile(
     re.I,
 )
 _PASSIVE_DISPLAY_AS_SUFFIX = re.compile(r"(?<![a-z0-9])(?:shown|displayed)\s+as\s+$", re.I)
-_CLAUSE_START_BEFORE_SUBJ = r"(?:^|[.!?;:(\n]\s*|,\s*|\b(?:that|where|and|but|while|so)\s+)"
+_PARA_BREAK = r"\r?\n[ \t]*\r?\n"
+_CLAUSE_START_BEFORE_SUBJ = r"(?:^|(?:[.!?;:(]|" + _PARA_BREAK + r")\s*|,\s*|\b(?:that|where|and|but|while|so)\s+)"
 _DISPLAY_COPULA = r"(?:(?:is|was|will\s+be|would\s+be|should\s+be|to\s+be|can\s+be|may\s+be)\s+)?"
 _STANDALONE_DEFAULT_SUBJ = re.compile(
-    r"(?:^|[.!?;:(\n,]\s*|\b(?:and|but|while|so|where|that|whose)\s+)"
+    r"(?:^|(?:[.!?;:(,]|" + _PARA_BREAK + r")\s*|\b(?:and|but|while|so|where|that|whose)\s+)"
     r"(?:the|its|this|that)\s+default\s+" + _DISPLAY_COPULA + r"$",
+    re.I,
+)
+_UNFINISHED_TAIL_RE = re.compile(
+    r"(?:\b(?:for|of|on|in|to|by|from|at|as|with|into|onto|over|under|about|per|via|"
+    r"using|regarding|between|among|through|across|without|within|"
+    r"the|a|an|this|that|these|those|its|their|our|my|your|his|her|whose|which|"
+    r"is|are|was|were|be|been|being|will|would|should|shall|can|could|may|might|must|"
+    r"has|have|had|do|does|did|and|or|but|while|so|where)|[,(\-])\s*$",
+    re.I,
+)
+_CONTINUATION_HEAD_RE = re.compile(
+    r"^\s*(?:is|are|was|were|be|been|being|will|would|should|shall|can|could|may|might|must|"
+    r"has|have|had|for|of|on|to|in|by|as|with|from|captioned|labeled|labelled|named|titled|called|"
+    r"shown|displayed)\b",
     re.I,
 )
 _NOUN_HEAD_END = r"(?![a-z0-9_'\u2019\u02bc]|\s+(?:default\s+)?(?:aggregation|summarization|summary|calculation|rollup)\b)"
@@ -296,7 +311,7 @@ _LABEL_SHOW_PREFIX = re.compile(r"(?:(?<![a-z0-9])(?:show|shows|display|displays
 _LABEL_SHOW_AS_SUFFIX = re.compile(r"^" + _LABEL_AS_COMPLEMENT, re.I)
 _FOLDER_PREP_PREFIX = re.compile(r"(?:(?<![a-z0-9])(?:in|under|into)\s+(?:the\s+)?)$", re.I)
 _FOLDER_SUFFIX = re.compile(r"^\s+folder\b", re.I)
-_SENTENCE_START_PREFIX = re.compile(r"(?:^|[.!?\n]\s+)$")
+_SENTENCE_START_PREFIX = re.compile(r"(?:^|[.!?]\s+|" + _PARA_BREAK + r"\s*)$")
 _LABEL_SUBJECT_SUFFIX = re.compile(
     r"^(?:\s*\([^)]*\))?"
     r"(?:\s+(?:is|was|looks\s+like|appears\s+to\s+be|should\s+be|would\s+be)\s+"
@@ -315,8 +330,8 @@ _PASSIVE_AGG_AFTER = re.compile(
 )
 
 
-_SENT_SPLIT_RE = re.compile(r"[.!?;:\n]")
-_COLON_SEG_SPLIT_RE = re.compile(r"[.!?;:(\n,]")
+_SENT_SPLIT_RE = re.compile(r"[.!?;:]|" + _PARA_BREAK)
+_COLON_SEG_SPLIT_RE = re.compile(r"[.!?;:(,]|" + _PARA_BREAK)
 
 
 def _subject_names(rows):
@@ -354,8 +369,24 @@ def _last_clause_segment(text, delim_re, rows=()):
         masked = pat.sub(lambda m: "x" * len(m.group(0)), masked)
     last_end = 0
     for m in delim_re.finditer(masked):
+        if "\n" in m.group(0) and (
+            _UNFINISHED_TAIL_RE.search(text[:m.start()])
+            or _CONTINUATION_HEAD_RE.search(text[m.end():])
+        ):
+            continue
         last_end = m.end()
     return text[last_end:]
+
+
+def _is_sentence_start(before):
+    """True at string start, after sentence punctuation, or after a blank line following a finished clause."""
+    m = _SENTENCE_START_PREFIX.search(before)
+    if not m:
+        return False
+    boundary = m.group(0)
+    if "\n" in boundary and not re.search(r"[.!?]", boundary):
+        return _UNFINISHED_TAIL_RE.search(before[:m.start()]) is None
+    return True
 
 
 def _is_label_ref_context(before, after, rows=()):
@@ -404,12 +435,13 @@ def _is_passive_display_label_context(before, after, rows):
         subj_choices.append(r"(?:%s)(?![a-z0-9_.'\u2019\u02bc])" % "|".join(subj_parts))
     field_or_label = r"(?:%s)" % "|".join(subj_choices)
     m_direct = re.search(
-        _CLAUSE_START_BEFORE_SUBJ + r"(" + field_or_label + r")(?:\s*\([^)]*\))?\s+" + _DISPLAY_COPULA + r"$",
+        r"(" + _CLAUSE_START_BEFORE_SUBJ + r")(" + field_or_label + r")(?:\s*\([^)]*\))?\s+" + _DISPLAY_COPULA + r"$",
         prefix,
         re.I,
     )
     if m_direct:
-        subj_start = m_direct.start(1)
+        boundary = m_direct.group(1)
+        subj_start = m_direct.start(2)
         spans = _qualified_subject_spans(prefix, rows)
         in_qualified_id = any(s < subj_start < e for s, e in spans)
         attached_punct = (
@@ -417,7 +449,12 @@ def _is_passive_display_label_context(before, after, rows):
             and prefix[subj_start - 1] in ".:"
             and re.match(r"[a-z0-9_]", prefix[subj_start - 2], re.I) is not None
         )
-        if not in_qualified_id and not attached_punct:
+        unfinished_para = (
+            "\n" in boundary
+            and not re.search(r"[.!?;:(,]", boundary)
+            and _UNFINISHED_TAIL_RE.search(prefix[:m_direct.start(1)]) is not None
+        )
+        if not in_qualified_id and not attached_punct and not unfinished_para:
             return True
     clause = _last_clause_segment(prefix, _SENT_SPLIT_RE, rows).lstrip()
     m_head = re.match(
@@ -430,7 +467,7 @@ def _is_passive_display_label_context(before, after, rows):
     if m_head and m_tail and m_head.end() <= m_tail.start():
         middle = clause[m_head.end():m_tail.start()]
         if (not re.search(r"\b(?:aggregation|summarization|summary|calculation|chart|visual|report)\b", middle, re.I)
-                and not re.search(r"(?:,|\band\b|\bbut\b|\bwhile\b)[^.!?;:\n]*\b(?:is|are|was|were)\b", middle, re.I)):
+                and not re.search(r"(?:,|\band\b|\bbut\b|\bwhile\b)[^.!?;:]*\b(?:is|are|was|were)\b", middle, re.I)):
             return True
     return False
 
@@ -444,7 +481,7 @@ def _is_multiword_label_context(before, after, rows=()):
         return True
     if _FOLDER_PREP_PREFIX.search(before) and _FOLDER_SUFFIX.search(after):
         return True
-    if _SENTENCE_START_PREFIX.search(before) and _LABEL_SUBJECT_SUFFIX.search(after):
+    if _is_sentence_start(before) and _LABEL_SUBJECT_SUFFIX.search(after):
         return True
     return False
 

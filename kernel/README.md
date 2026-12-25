@@ -144,6 +144,15 @@ A second re-review approved v0.3.7's fixes and found the upgrade still short (te
 | A caller could stage a source row named `retry-of-hold-N`, which the write-order lookup trusts | Refused at staging; only `retry_holds()` stages those | 31.3 |
 | A `reviewed` entry of the wrong shape crashed | Refused, naming the entry | 31.4 |
 | Two conflicts over separate periods of one key blocked each other's retry | Only holds whose periods overlap must be retried together | 31.5 |
+| (Third pass) In an upgraded store, a hold from a batch that stored nothing still lost a same-minute tie to a later batch | Batch order (the order batches were admitted) breaks the tie that minutes can't; this now sets every upgraded first hold's watermark | 31.1 |
+
+Three more from the review lenses (tests 32.1 to 32.3):
+
+| Finding | Change | Witness |
+|---|---|---|
+| NB60: a row with an undefined attribute or a wrong type but a reversed period was held as HOLD-REVERSED-SPAN, while the same row with a forward period refused the batch | The reversed-period hold comes after the dictionary and type checks for data rows (link parts, which skip the dictionary, keep it first). The Derpish twin's gate rows moved the same way | 32.1 |
+| NB61: a `name` value could hold `--`, an SQL comment | Refused | 32.2 |
+| NB71a: a number padded with Unicode spaces passed and was stored as given, read by SQLite as 0 | Already fixed by the cold read's break 9 (typed values aren't trimmed); now witnessed | 32.3 |
 
 ## What changed in v0.3.7: the cold read (2026-12-25)
 

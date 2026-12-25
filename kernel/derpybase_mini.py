@@ -290,9 +290,9 @@ def _open(path):
 def _backfill_hold_order(conn):
     """Give holds from an older store the order a v4 store records as it goes (second cross-family re-review of v0.3.8:
     after an upgrade, a hold a retry had carried forward took the retry's time and batch). Walk each carry chain back
-    to its first hold: every hold in the chain gets that hold's batch, ID and watermark. The watermark is the statement
-    just before the first hold's batch stored anything, or, if that batch stored nothing, the last statement learned
-    no later than the hold (old stores kept only minutes, so a same-minute tie stays a guess, as it was)."""
+    to its first hold: every hold in the chain gets that hold's batch, ID and watermark. The watermark is the last
+    statement learned before the hold's minute or in a batch admitted earlier in that minute (third pass: batch order
+    breaks the tie that minutes can't; a same-minute approval, which has no batch, counts as after)."""
     parent = dict(conn.execute("SELECT carried_to, hold_id FROM holds WHERE carried_to IS NOT NULL").fetchall())
     for (hid, bid, at, after, obatch, ohold) in conn.execute(
             "SELECT hold_id, batch_id, held_at, after_stmt, origin_batch, origin_hold FROM holds ORDER BY hold_id").fetchall():
@@ -302,9 +302,10 @@ def _backfill_hold_order(conn):
             after, obatch, ohold = conn.execute("SELECT after_stmt, origin_batch, origin_hold FROM holds WHERE hold_id=?",
                                                 (parent[hid],)).fetchone()
         else:
-            first = conn.execute("SELECT MIN(stmt_id) FROM store WHERE admitted_in=?", (bid,)).fetchone()[0]
-            after = first - 1 if first is not None else conn.execute(
-                "SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE learned_at <= ?", (at,)).fetchone()[0]
+            after = conn.execute(   # statements from earlier minutes, plus batches admitted before it in its minute
+                "SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE learned_at < ? OR (learned_at = ? AND admitted_in IN"
+                " (SELECT batch_id FROM admitted_batches WHERE rowid < IFNULL((SELECT rowid FROM admitted_batches"
+                " WHERE batch_id = ?), 1e18)))", (at, at, bid)).fetchone()[0]
             obatch, ohold = bid, hid
         conn.execute("UPDATE holds SET after_stmt=?, origin_batch=?, origin_hold=? WHERE hold_id=?", (after, obatch, ohold, hid))
 
@@ -431,7 +432,7 @@ def _type_ok(typ, value):
     if typ in ("text", "code"):
         return True
     if typ == "name":
-        return bool(NAME_RE.fullmatch(value))
+        return bool(NAME_RE.fullmatch(value)) and "--" not in value   # spliced into SQL: no comment (review lenses NB61)
     s = value   # never stripped: " 2026-01-01\n" stored as given would never equal 2026-01-01 (cold read 2026-12-25, break 9)
     if typ == "integer":
         return bool(INT_RE.fullmatch(s))   # not "---42", not "²" (isdigit() took both; int() can't read "²")
@@ -710,12 +711,10 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                     bad_interval.add(srow)
                     refusals.append("%s: %s on '%s'; reported once per source row" % (srow, problem, attr))
                 continue
-            if _empty_span(vf, vt):
-                held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-REVERSED-SPAN",
-                              "valid interval [%s, %s] holds on no day: valid_to (the last valid day) is before valid_from (F-F3)"
-                              % (vf, vt), learned_at)
-                continue
             if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
+                if _empty_span(vf, vt):
+                    held += _reversed(conn, batch_id, srow, ent, attr, value, ev, vf, vt, learned_at)
+                    continue
                 if (ent, attr, vf, seq(srow)) in conflicted:
                     held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-CONFLICT",
                                   "sources disagree in one batch about %s.%s; this one (%s) says %r" % (ent, attr, source, value), learned_at)
@@ -739,6 +738,9 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                 # a wrong type refuses the unit even on a key whose sources disagree: the conflict hold never hides it
                 # (hostile hunt GEMINI-HH-03: the hold ran first, so the batch committed around a value of the wrong type)
                 refusals.append("%s: '%s' is not a valid %s for '%s'" % (srow, value, term["type"], attr))
+                continue
+            if _empty_span(vf, vt):   # after the term and type checks, so it never hides a refusal (review lenses NB60)
+                held += _reversed(conn, batch_id, srow, ent, attr, value, ev, vf, vt, learned_at)
                 continue
             if (ent, attr, vf, seq(srow)) in conflicted:
                 held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-CONFLICT",
@@ -891,6 +893,12 @@ def _word_pos(conn, stmt_id, admitted_in):
     after = h[0] if h[0] is not None else conn.execute("SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE learned_at <= ?",
                                                        (h[2],)).fetchone()[0]
     return (after + 0.5, h[1])
+
+
+def _reversed(conn, batch_id, srow, ent, attr, value, ev, vf, vt, at):
+    return _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-REVERSED-SPAN",
+                 "valid interval [%s, %s] holds on no day: valid_to (the last valid day) is before valid_from (F-F3)"
+                 % (vf, vt), at)
 
 
 def _hold(conn, batch_id, srow, ent, attr, value, ev, code, reason, at):

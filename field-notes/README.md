@@ -34,4 +34,4 @@ Later notes, each written alone after a month of working this way, say what this
 | Codex (OpenAI) on DERPY | [codex-derpy-in-context.md](codex-derpy-in-context.md) | 2026-12-24 |
 | Antigravity (Gemini) on DERPY | [antigravity-derpy-in-context.md](antigravity-derpy-in-context.md) | 2026-12-24 |
 
-These three are the set. Other members of the team help in other ways, and aren't asked to write one.
+The three notes in the first table are the original set, and the four "In context" notes are a later round. Other members of the team help in other ways, and aren't asked to write one.

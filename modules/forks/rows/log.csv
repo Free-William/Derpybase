@@ -2768,3 +2768,27 @@ at,by,item,attr,value
 2026-12-24T19:25:56Z,claude/brain-carnival-download,fork:carnival-is-the-download,pick_receipt,chat:2026-12-24T19:21:44Z
 2026-12-24T19:25:56Z,claude/brain-carnival-download,fork:carnival-is-the-download,human_pick,one-name
 2026-12-24T19:25:56Z,claude/brain-carnival-download,fork:carnival-is-the-download,human_why,Will: let the Brain Carnival be both the section and the thing you can use or download
+2026-12-25T07:32:19Z,claude/why-hard,fork:why-hard-first-try,ask,Which path from the why-hard walk gets the first quick try?
+2026-12-25T07:32:19Z,claude/why-hard,fork:why-hard-first-try,where,branch:claude/why-hard-timeline
+2026-12-25T07:32:19Z,claude/why-hard,fork:why-hard-first-try,stakes,reversible
+2026-12-25T07:32:19Z,claude/why-hard,fork:why-hard-first-try,status,open
+2026-12-25T07:32:19Z,claude/why-hard,fork:why-hard-first-try/lut,label,"P4 one table, four machines: the kernel gate as a lookup, folded back, C and Verilog"
+2026-12-25T07:32:19Z,claude/why-hard,fork:why-hard-first-try/lut,depth,tried
+2026-12-25T07:32:19Z,claude/why-hard,fork:why-hard-first-try/lut,evidence,branch:claude/why-hard-timeline
+2026-12-25T07:32:20Z,claude/why-hard,fork:why-hard-first-try/effects,label,P1 effects as rows with a replay log (56% of host lines)
+2026-12-25T07:32:20Z,claude/why-hard,fork:why-hard-first-try/effects,depth,sketched
+2026-12-25T07:32:20Z,claude/why-hard,fork:why-hard-first-try/effects,evidence,branch:claude/why-hard-timeline
+2026-12-25T07:32:20Z,claude/why-hard,fork:why-hard-first-try/scene,label,P2 scene rows and one painter for Studio (35%)
+2026-12-25T07:32:20Z,claude/why-hard,fork:why-hard-first-try/scene,depth,sketched
+2026-12-25T07:32:20Z,claude/why-hard,fork:why-hard-first-try/scene,evidence,branch:claude/why-hard-timeline
+2026-12-25T07:32:20Z,claude/why-hard,fork:why-hard-first-try/grammar,label,P3 grammar rows and one reader for formats (5%)
+2026-12-25T07:32:20Z,claude/why-hard,fork:why-hard-first-try/grammar,depth,sketched
+2026-12-25T07:32:20Z,claude/why-hard,fork:why-hard-first-try/grammar,evidence,branch:claude/why-hard-timeline
+2026-12-25T07:32:21Z,claude/why-hard,fork:why-hard-first-try,chose,lut
+2026-12-25T07:32:21Z,claude/why-hard,fork:why-hard-first-try,why,"Cheapest to try end to end on rows we already trust (gate.csv, K1), and it tests the walk's own claim that decision tables, truth tables and FPGA lookups are one object. P1 is the bigger payoff and goes next"
+2026-12-25T07:32:21Z,claude/why-hard,fork:why-hard-first-try,status,chosen
+2026-12-25T07:32:21Z,claude/why-hard,fork:why-hard-first-try/lut,verdict,chosen
+2026-12-25T07:32:21Z,claude/why-hard,fork:why-hard-first-try/effects,verdict,saved
+2026-12-25T07:32:22Z,claude/why-hard,fork:why-hard-first-try/scene,verdict,saved
+2026-12-25T07:32:22Z,claude/why-hard,fork:why-hard-first-try/grammar,verdict,saved
+2026-12-25T07:32:23Z,claude/why-hard,fork:why-hard-first-try/effects,revisit_if,next try in this thread or the determinism thread

@@ -684,14 +684,19 @@ def handle(conn, req_id, by, at, on=None, out_dir=None, handoffs=None):
     return _record_end(conn, st.run(state, TOOLS, _receipt(conn, req_id)), at)
 
 
-def resume_request(conn, state, by, at=None, **decision):
-    """Finish the person step the run waits on, as `by`, at `at` (the time the person acted; by default the latest
-    time the store has recorded). The rest of the run happens then too, so nothing it writes is backdated (DSAR-05)."""
+def resume_request(conn, state, by, at, **decision):
+    """Finish the person step the run waits on, as `by`, at `at`: the time the person acted, which the caller must
+    give. It is checked before anything happens, so a stale time refuses cleanly instead of failing half way, and the
+    rest of the run (decisions, the closing record) happens at it too: nothing is backdated (DSAR-05). Rights are
+    read on the later of the request's day and the day of acting, so a grant that ended in between grants nothing."""
     import steps as st
+    problem = k._time_problem(conn, at)
+    if problem:
+        raise k.Refusal([problem])
     s = state["steps"][state["next"]]
     ctx = state["ctx"]
-    latest = k._latest_time(conn)
-    ctx["at"] = at or max(ctx["at"], latest or ctx["at"])
+    ctx["at"] = at
+    ctx["on"] = max(ctx.get("on") or "", _iso_date(at))
     fn = PERSON_STEPS.get((ctx["req"]["req.kind"], s["step"]))
     if fn:
         decision["by"] = by

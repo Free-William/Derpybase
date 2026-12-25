@@ -12,6 +12,11 @@ import accounts as ac  # noqa: E402
 import steps as st  # noqa: E402
 
 rt, k = ac.rt, ac.k
+
+
+def latest(c):
+    """The time a person acts in these tests: the latest the store has recorded."""
+    return k._latest_time(c)
 NOW, TODAY = "2026-12-12T06:00Z", "2026-12-12"
 IDP = "https://login.heronwood.example"
 
@@ -237,12 +242,12 @@ class Requests(unittest.TestCase):
         self.assertIn(("asthma", "proposed"), cur)
         self.assertEqual(len([x for x in cur if x[1] == "approved"]), 1)
         with self.assertRaises(k.Refusal):
-            ac.resume_request(self.c, s, "user:member-m06", approve_it=True, decision_id="c-self")
+            ac.resume_request(self.c, s, "user:member-m06", at=latest(self.c), approve_it=True, decision_id="c-self")
         with self.assertRaises(k.Refusal):   # break-it DSAR-02: handling requests isn't deciding them
-            ac.resume_request(self.c, s, "user:pat", approve_it=True, decision_id="c-pat")
+            ac.resume_request(self.c, s, "user:pat", at=latest(self.c), approve_it=True, decision_id="c-pat")
         with self.assertRaises(k.Refusal):
-            ac.resume_request(self.c, s, "user:bob", approve_it=True, decision_id="c-bob")
-        s = ac.resume_request(self.c, s, "user:carol", approve_it=True, decision_id="c-carol")
+            ac.resume_request(self.c, s, "user:bob", at=latest(self.c), approve_it=True, decision_id="c-bob")
+        s = ac.resume_request(self.c, s, "user:carol", at=latest(self.c), approve_it=True, decision_id="c-carol")
         self.assertEqual(s["status"], "done")
         self.assertEqual(self.c.execute("SELECT value FROM current WHERE entity=? AND attr='claim.dx' AND approval='approved'",
                                         (target,)).fetchone()[0], "asthma")
@@ -259,18 +264,18 @@ class Requests(unittest.TestCase):
         s = self.run_req("forget")
         self.assertEqual((s["status"], s["waiting_on"]), ("waiting", "approve"))
         with self.assertRaises(k.Refusal):
-            ac.resume_request(self.c, s, "user:member-m06", approve_it=True, decision_id="f-self",
+            ac.resume_request(self.c, s, "user:member-m06", at=latest(self.c), approve_it=True, decision_id="f-self",
                               digest=s["ctx"]["erase_digest"])
         with self.assertRaises(k.Refusal):
-            ac.resume_request(self.c, s, "user:bob", approve_it=True, decision_id="f-bob", digest=s["ctx"]["erase_digest"])
+            ac.resume_request(self.c, s, "user:bob", at=latest(self.c), approve_it=True, decision_id="f-bob", digest=s["ctx"]["erase_digest"])
         with self.assertRaises(k.Refusal):   # an approval of a list nobody reviewed
-            ac.resume_request(self.c, s, "user:dana", approve_it=True, decision_id="f-stale", digest="0" * 64)
-        s = ac.resume_request(self.c, s, "user:dana", approve_it=True, decision_id="f-dana",
+            ac.resume_request(self.c, s, "user:dana", at=latest(self.c), approve_it=True, decision_id="f-stale", digest="0" * 64)
+        s = ac.resume_request(self.c, s, "user:dana", at=latest(self.c), approve_it=True, decision_id="f-dana",
                               digest=s["ctx"]["erase_digest"])
         self.assertEqual((s["status"], s["waiting_on"]), ("waiting", "close"), s.get("why"))
         with self.assertRaises(k.Refusal):   # the handler proposed the closing, so can't approve it
-            ac.resume_request(self.c, s, "user:pat", approve_it=True, decision_id="f-close-pat")
-        s = ac.resume_request(self.c, s, "user:carol", approve_it=True, decision_id="f-close")
+            ac.resume_request(self.c, s, "user:pat", at=latest(self.c), approve_it=True, decision_id="f-close-pat")
+        s = ac.resume_request(self.c, s, "user:carol", at=latest(self.c), approve_it=True, decision_id="f-close")
         self.assertEqual(s["status"], "done", s.get("why"))
         self.assertEqual(ac.sign_in(self.c, "https://members.heronwood.example", "member-m06", "2026-12-12T07:00Z")["refused"],
                          "no approved sign-in method matches that issuer and subject")
@@ -288,7 +293,7 @@ class Requests(unittest.TestCase):
 
     def test_refused_erase_ends_the_request_and_erases_nothing(self):
         s = self.run_req("forget")
-        s = ac.resume_request(self.c, s, "user:dana", approve_it=False, decision_id="f-no")
+        s = ac.resume_request(self.c, s, "user:dana", at=latest(self.c), approve_it=False, decision_id="f-no")
         self.assertEqual((s["status"], s["failed_at"]), ("failed", "approve"))
         self.assertFalse(self.c.execute("SELECT 1 FROM store WHERE value=?", (ac.ERASED,)).fetchone())
 
@@ -313,7 +318,7 @@ class Handoffs(unittest.TestCase):
                          handoffs=[{"task_kind": "see", "step": "others", "done_by": "person", "why": "privacy wants to look"}])
         self.assertEqual((hand["status"], hand["waiting_on"]), ("waiting", "others"))
         hand["ctx"]["shown"] = auto["ctx"]["shown"]   # the person masks by hand and gets what the tool got
-        hand = ac.resume_request(self.c, hand, "user:pat", ok=True)
+        hand = ac.resume_request(self.c, hand, "user:pat", at=latest(self.c), ok=True)
         self.assertEqual(hand["status"], "done")
         self.assertEqual(hand["ctx"]["answer"]["records"], auto["ctx"]["answer"]["records"])
 
@@ -365,8 +370,8 @@ class BreakIt(unittest.TestCase):
         s = self.ask("req:r1", "acct:m06", "forget", "user:member-m06")
         self.assertIn("claim:old-m06", s["ctx"]["records"])
         self.assertIn("claim:held-m06", s["ctx"]["records"])
-        s = ac.resume_request(self.c, s, "user:dana", approve_it=True, decision_id="f", digest=s["ctx"]["erase_digest"])
-        s = ac.resume_request(self.c, s, "user:carol", approve_it=True, decision_id="fc")
+        s = ac.resume_request(self.c, s, "user:dana", at=latest(self.c), approve_it=True, decision_id="f", digest=s["ctx"]["erase_digest"])
+        s = ac.resume_request(self.c, s, "user:carol", at=latest(self.c), approve_it=True, decision_id="fc")
         self.assertEqual(s["status"], "done", s.get("why"))
         for secret in ("gout", "migraine", "my-secret-dx"):
             for table, col in (("store", "value"), ("holds", "value"), ("intake", "value"), ("receipts", "detail")):
@@ -420,7 +425,7 @@ class BreakIt(unittest.TestCase):
         target = sorted(m06_claims())[0]
         s = self.ask("req:c1", "acct:m06", "correct", "user:member-m06", target=target + ".claim.dx", value="asthma")
         with self.assertRaises(k.Refusal):
-            ac.resume_request(self.c, s, "user:member-m06", approve_it=True, decision_id="self")
+            ac.resume_request(self.c, s, "user:member-m06", at=latest(self.c), approve_it=True, decision_id="self")
 
     def test_acct06_an_expired_grant_grants_nothing(self):
         rt.propose_and_approve(self.c, "g", [{"entity": "grant:dana-acc", "attr": "rights." + a, "value": v, "valid_to": "2026-12-07"}
@@ -510,7 +515,7 @@ class BreakItRest(unittest.TestCase):
         k.admit(self.c, "dated", "2026-12-11T00:00Z")
         ac.ask(self.c, "req:c1", "acct:m06", "correct", "user:member-m06", NOW, target="claim:dated-m06.claim.dx", value="asthma")
         s = ac.handle(self.c, "req:c1", "user:pat", NOW, on=TODAY)
-        s = ac.resume_request(self.c, s, "user:carol", approve_it=True, decision_id="c")
+        s = ac.resume_request(self.c, s, "user:carol", at=latest(self.c), approve_it=True, decision_id="c")
         self.assertEqual(s["status"], "done", s.get("why"))
         vals = {v for (e, a, v, appr, *_r) in k.believed(self.c, "2026-12-12T07:00Z", valid_on=TODAY)
                 if e == "claim:dated-m06" and a == "claim.dx" and appr == "approved"}
@@ -567,27 +572,27 @@ class Recheck(unittest.TestCase):
         self.assertEqual(s["waiting_on"], "verify")
         for who in ("user:frank", "user:member-m06"):
             with self.assertRaises(k.Refusal):
-                ac.resume_request(self.c, s, who, ok=True)
-        s = ac.resume_request(self.c, s, "user:pat", ok=True)
+                ac.resume_request(self.c, s, who, at=latest(self.c), ok=True)
+        s = ac.resume_request(self.c, s, "user:pat", at=latest(self.c), ok=True)
         self.assertEqual(s["waiting_on"], "approve")
         with self.assertRaises(k.Refusal):   # the subject can't approve their own erase, even with erase_data
-            ac.resume_request(self.c, s, "user:member-m06", approve_it=True, decision_id="x", digest=s["ctx"]["erase_digest"])
+            ac.resume_request(self.c, s, "user:member-m06", at=latest(self.c), approve_it=True, decision_id="x", digest=s["ctx"]["erase_digest"])
 
     def test_dsar04_a_handed_correct_verify_keeps_the_subject_from_deciding(self):
         self.grant("user:member-m06", "correct_data")
         target = sorted(m06_claims())[0]
         s = self.handed("correct", "verify", target=target + ".claim.dx", value="asthma")
-        s = ac.resume_request(self.c, s, "user:pat", ok=True)
+        s = ac.resume_request(self.c, s, "user:pat", at=latest(self.c), ok=True)
         self.assertEqual(s["waiting_on"], "decide")
         with self.assertRaises(k.Refusal):
-            ac.resume_request(self.c, s, "user:member-m06", approve_it=True, decision_id="x")
+            ac.resume_request(self.c, s, "user:member-m06", at=latest(self.c), approve_it=True, decision_id="x")
 
     def test_dsar04_handed_retain_and_others_fill_what_later_steps_need(self):
-        s = ac.resume_request(self.c, self.handed("forget", "retain"), "user:pat", ok=True)
+        s = ac.resume_request(self.c, self.handed("forget", "retain"), "user:pat", at=latest(self.c), ok=True)
         self.assertEqual(s["waiting_on"], "approve")
         self.assertIn("to_erase", s["ctx"])
         self.c = ac.demo()
-        s = ac.resume_request(self.c, self.handed("export", "others"), "user:pat", ok=True)
+        s = ac.resume_request(self.c, self.handed("export", "others"), "user:pat", at=latest(self.c), ok=True)
         self.assertEqual(s["status"], "done", s.get("why"))
 
     def test_acct01_a_close_in_the_same_minute_still_wins(self):
@@ -621,7 +626,7 @@ class Recheck(unittest.TestCase):
     def test_dsar03_forget_takes_the_principals_label_and_login(self):
         ac.ask(self.c, "req:r1", "acct:m06", "forget", "user:member-m06", NOW)
         s = ac.handle(self.c, "req:r1", "user:pat", NOW, on=TODAY)
-        s = ac.resume_request(self.c, s, "user:dana", approve_it=True, decision_id="f", digest=s["ctx"]["erase_digest"])
+        s = ac.resume_request(self.c, s, "user:dana", at=latest(self.c), approve_it=True, decision_id="f", digest=s["ctx"]["erase_digest"])
         vals = {v for (v,) in self.c.execute("SELECT value FROM store WHERE entity='user:member-m06' "
                                              "AND attr IN ('rights.label', 'rights.login')")}
         self.assertEqual(vals, {ac.ERASED})
@@ -654,7 +659,7 @@ class SecondRecheck(unittest.TestCase):
         s = ac.handle(self.c, "req:r1", "user:pat", NOW, on=TODAY)
         k.decide(self.c, "unrelated", "x", "note", "something else happened", "user:sam", "2026-12-12T08:00Z")
         report = ac.due(self.c, "2026-12-12T07:00Z", TODAY)
-        s = ac.resume_request(self.c, s, "user:dana", approve_it=True, decision_id="f", digest=s["ctx"]["erase_digest"])
+        s = ac.resume_request(self.c, s, "user:dana", at=latest(self.c), approve_it=True, decision_id="f", digest=s["ctx"]["erase_digest"])
         s = ac.resume_request(self.c, s, "user:carol", at="2026-12-12T09:00Z", approve_it=True, decision_id="fc")
         self.assertEqual(s["status"], "done", s.get("why"))
         self.assertEqual(ac.due(self.c, "2026-12-12T07:00Z", TODAY), report)   # the past report is unchanged
@@ -669,7 +674,46 @@ class SecondRecheck(unittest.TestCase):
         s = ac.handle(self.c, "req:h1", "user:pat", "2026-12-09T00:00Z", on="2026-12-12",
                       handoffs=[{"task_kind": "see", "step": "verify", "done_by": "person"}])
         with self.assertRaises(k.Refusal):
-            ac.resume_request(self.c, s, "user:bob", ok=True)
+            ac.resume_request(self.c, s, "user:bob", at=latest(self.c), ok=True)
+
+
+class ThirdRecheck(unittest.TestCase):
+    """Codex's and Antigravity's recheck at 80d00ca6 (2026-12-25): the time and day a person acts."""
+
+    def setUp(self):
+        self.c = ac.demo()
+
+    def forget(self):
+        ac.ask(self.c, "req:r1", "acct:m06", "forget", "user:member-m06", NOW)
+        return ac.handle(self.c, "req:r1", "user:pat", NOW, on=TODAY)
+
+    def test_a_stale_time_refuses_before_anything_happens(self):
+        s = self.forget()
+        k.decide(self.c, "later", "x", "note", "something else", "user:sam", "2026-12-12T08:00Z")
+        with self.assertRaises(k.Refusal):
+            ac.resume_request(self.c, s, "user:dana", at="2026-12-12T07:00Z", approve_it=True, decision_id="f",
+                              digest=s["ctx"]["erase_digest"])
+        self.assertFalse(self.c.execute("SELECT 1 FROM store WHERE value=?", (ac.ERASED,)).fetchone())
+        self.assertFalse(self.c.execute("SELECT 1 FROM decisions WHERE decision_id='f'").fetchone())
+
+    def test_a_stale_time_on_a_handed_step_refuses_before_delivering(self):
+        ac.ask(self.c, "req:h1", "acct:m06", "see", "user:member-m06", NOW)
+        s = ac.handle(self.c, "req:h1", "user:pat", NOW, on=TODAY,
+                      handoffs=[{"task_kind": "see", "step": "verify", "done_by": "person"}])
+        k.decide(self.c, "later", "x", "note", "something else", "user:sam", "2026-12-12T08:00Z")
+        with self.assertRaises(k.Refusal):
+            ac.resume_request(self.c, s, "user:pat", at="2026-12-12T07:00Z", ok=True)
+        self.assertFalse(self.c.execute("SELECT 1 FROM receipts WHERE run_id='request:req:h1:deliver'").fetchone())
+
+    def test_a_grant_that_ended_before_the_person_acts_grants_nothing(self):
+        rt.propose_and_approve(self.c, "g", [{"entity": "grant:bob-erase", "attr": "rights." + a, "value": v, "valid_to": "2026-12-15"}
+                                             for a, v in (("principal", "user:bob"), ("object", "requests"),
+                                                          ("capability", "erase_data"), ("effect", "allow"))],
+                               "2026-12-12T05:00Z", "user:pat", "user:sam", "2026-12-12T05:00Z")
+        s = self.forget()
+        with self.assertRaises(k.Refusal):
+            ac.resume_request(self.c, s, "user:bob", at="2026-12-20T06:00Z", approve_it=True, decision_id="f",
+                              digest=s["ctx"]["erase_digest"])
 
 if __name__ == "__main__":
     unittest.main()

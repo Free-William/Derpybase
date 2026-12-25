@@ -1,0 +1,85 @@
+file,program,scope,chain,nodes,arms,tests,tries,complete,dead,status
+modules/derpish/findings/kernel/steps.csv,gate,kernel/gate,outcome,12,13,11,960,yes,,ok
+modules/derpish/findings/walk/pack/steps.csv,headroom,code/walk,week factor,1,2,1,2,yes,,ok
+modules/derpish/findings/walk/pack/steps.csv,headroom,code/walk,answer,2,3,2,4,yes,,ok
+modules/derpish/findings/walk/pack/steps.csv,ink for,code/walk,answer,4,5,4,16,yes,,ok
+modules/derpish/findings/walk/pack/steps.csv,headroom with is missing,code/walk,week factor,1,2,1,2,yes,,ok
+modules/derpish/findings/walk/pack/steps.csv,headroom with is missing,code/walk,answer,2,3,2,4,yes,,ok
+modules/derpish/findings/walk/pack/steps.csv,find table,code/walk,answer,1,2,1,2,yes,,ok
+modules/derpish/findings/walk/pack/steps.csv,find column,code/walk,answer,1,2,1,2,yes,,ok
+modules/derpish/findings/walk/pack/steps.csv,find suite,code/walk,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/bi/steps.csv,checked rate order,business/reporting,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/bi/steps.csv,pooled mean,business/reporting,answer,2,3,3,8,yes,,ok
+modules/derpish/packs/bi/steps.csv,paired sample size,business/reporting,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/bi/steps.csv,tagged period,business/reporting,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/bi/steps.csv,tagged person,business/reporting,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/bi/steps.csv,checked periods ready,business/reporting,probe,1,2,1,2,yes,,ok
+modules/derpish/packs/bi/steps.csv,checked periods ready,business/reporting,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/bi/steps.csv,checked people,business/reporting,probe,1,2,1,2,yes,,ok
+modules/derpish/packs/bi/steps.csv,checked people,business/reporting,answer,2,3,2,4,yes,,ok
+modules/derpish/packs/bi/steps.csv,checked before people,business/reporting,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/bi/steps.csv,checked now people,business/reporting,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/bi/steps.csv,checked people in both,business/reporting,answer,1,2,2,4,yes,,ok
+modules/derpish/packs/bi/steps.csv,checked people only before,business/reporting,answer,1,2,2,4,yes,,ok
+modules/derpish/packs/bi/steps.csv,checked people only now,business/reporting,answer,1,2,2,4,yes,,ok
+modules/derpish/packs/bi/steps.csv,checked retention by subtraction,business/reporting,answer,1,2,2,4,yes,,ok
+modules/derpish/packs/booking/steps.csv,overlap window,calendar/booking,length,1,2,1,2,yes,,ok
+modules/derpish/packs/booking/steps.csv,pair fits,calendar/booking,ready first start,1,2,1,2,yes,,ok
+modules/derpish/packs/booking/steps.csv,pair fits,calendar/booking,ready first end,1,2,1,2,yes,,ok
+modules/derpish/packs/booking/steps.csv,pair fits,calendar/booking,ready second start,1,2,1,2,yes,,ok
+modules/derpish/packs/booking/steps.csv,pair fits,calendar/booking,ready second end,1,2,1,2,yes,,ok
+modules/derpish/packs/booking/steps.csv,pair fits,calendar/booking,ready duration,1,2,1,2,yes,,ok
+modules/derpish/packs/booking/steps.csv,pair fits,calendar/booking,answer,1,2,8,256,yes,,ok
+modules/derpish/packs/booking/steps.csv,pair slot,calendar/booking,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/booking/steps.csv,common free slot,calendar/booking,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/booking/steps.csv,merge free intervals,calendar/booking,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/booking/steps.csv,book one room,calendar/booking,safe,1,2,1,2,yes,,ok
+modules/derpish/packs/booking/steps.csv,book one room,calendar/booking,answer,4,5,7,128,yes,,ok
+modules/derpish/packs/electronic-music/steps.csv,four on the floor,music/electronic,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/electronic-music/steps.csv,in bar,music/electronic,ready step,1,2,1,2,yes,,ok
+modules/derpish/packs/food-safety/steps.csv,safe to give,business/food pantry/food safety,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/food-safety/steps.csv,check box,business/food pantry/food safety,full box,2,3,2,4,yes,,ok
+modules/derpish/packs/food-safety/steps.csv,check box,business/food pantry/food safety,missing field,1,2,1,2,yes,,ok
+modules/derpish/packs/food-safety/steps.csv,check box,business/food pantry/food safety,answer,1,2,2,4,yes,,ok
+modules/derpish/packs/healthcare/steps.csv,last covered day,healthcare/gearwell/roster,answer,2,3,2,4,yes,,ok
+modules/derpish/packs/healthcare/steps.csv,missing stay kind,healthcare/gearwell/stays,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/ironsworn/steps.csv,action roll,games/ironsworn,answer,3,4,2,4,yes,,ok
+modules/derpish/packs/ironsworn/steps.csv,face danger,games/ironsworn,answer,2,3,2,4,yes,,ok
+modules/derpish/packs/ironsworn/steps.csv,is a fair roll,games/ironsworn/workshop,answer,5,6,5,32,yes,,ok
+modules/derpish/packs/ledger/steps.csv,running balances,business/ledger,answer,3,4,3,8,yes,,ok
+modules/derpish/packs/ledger/steps.csv,ever overdrawn,business/ledger,answer,2,3,2,4,yes,,ok
+modules/derpish/packs/ledger/steps.csv,closing balance,business/ledger,answer,3,4,3,8,yes,,ok
+modules/derpish/packs/library-circulation/steps.csv,valid scan loan,business/library circulation,answer,2,3,2,4,yes,,ok
+modules/derpish/packs/library-circulation/steps.csv,loan status,business/library circulation,answer,15,16,15,0,yes,,stop
+modules/derpish/packs/library-circulation/steps.csv,circulation report,business/library circulation,probe,1,2,1,2,yes,,ok
+modules/derpish/packs/library-circulation/steps.csv,circulation report,business/library circulation,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/order-disputes/steps.csv,latest row,business/order disputes,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/order-disputes/steps.csv,agreed units,business/order disputes,answer,3,4,3,8,yes,checked.else,dead
+modules/derpish/packs/order-disputes/steps.csv,one invoice,business/order disputes,total,1,2,1,2,yes,,ok
+modules/derpish/packs/order-disputes/steps.csv,one invoice,business/order disputes,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/order-disputes/steps.csv,invoice batch,business/order disputes,answer,2,3,2,4,yes,,ok
+modules/derpish/packs/population-health/steps.csv,is unclassified year,healthcare/population health,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/receipt-replay/steps.csv,at newest,tables/replay,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/receipt-replay/steps.csv,resolve receipt,tables/replay,answer,3,4,3,8,yes,checked.else,dead
+modules/derpish/packs/receipt-scope/steps.csv,latest row,business/receipt scope,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/receipt-scope/steps.csv,latest units,business/receipt scope,answer,3,4,3,8,yes,checked.else,dead
+modules/derpish/packs/receipt-scope/steps.csv,one order,business/receipt scope,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/receipt-scope/steps.csv,group receipts,business/receipt scope,answer,2,3,2,4,yes,,ok
+modules/derpish/packs/service-hours/steps.csv,meter hour,business/service hours,answer,2,3,2,4,yes,,ok
+modules/derpish/packs/service-hours/steps.csv,service verdict,business/service hours,answer,2,3,2,4,yes,,ok
+modules/derpish/packs/service-hours/steps.csv,service status,business/service hours,answer,8,9,8,256,yes,,ok
+modules/derpish/packs/tabletop/steps.csv,action roll,games/tabletop/rules,answer,4,5,4,16,yes,,ok
+modules/derpish/packs/tabletop/steps.csv,is a valid die,games/tabletop/rules,ready die,1,2,1,2,yes,,ok
+modules/derpish/packs/ticketing/steps.csv,seats free,business/ticketing,answer,1,2,3,8,yes,,ok
+modules/derpish/packs/ticketing/steps.csv,offer seats,business/ticketing,ready free,1,2,1,2,yes,,ok
+modules/derpish/packs/ticketing/steps.csv,offer seats,business/ticketing,fits,1,2,4,16,yes,,ok
+modules/derpish/packs/ticketing/steps.csv,offer seats,business/ticketing,taken,2,3,2,4,yes,,ok
+modules/derpish/packs/willows/steps.csv,place status,games/river bank,answer,2,3,2,4,yes,,ok
+modules/derpish/rows/steps.csv,last covered day,calendar,answer,1,2,1,2,yes,,ok
+modules/derpish/rows/steps.csv,last covered day,healthcare/heronwood/eligibility,answer,1,2,1,2,yes,,ok
+modules/derpish/rows/steps.csv,amount by month by its days,calendar,answer,1,2,1,2,yes,,ok
+modules/derpish/rows/steps.csv,came by ambulance,healthcare/returns/any leg,answer,1,2,1,2,yes,,ok
+modules/derpish/rows/steps.csv,goes to,music/groovy,answer,1,2,1,2,yes,,ok
+modules/derpish/rows/steps.csv,folder for,door,answer,2,3,2,3,yes,,ok
+modules/derpish/rows/steps.csv,in the range,tables,answer,1,2,1,2,yes,,ok
+modules/derpish/rows/steps.csv,within days,calendar,answer,1,2,1,2,yes,,ok

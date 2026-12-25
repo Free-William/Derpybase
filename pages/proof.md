@@ -43,7 +43,7 @@ With those checks in place, the pattern took six days at Thanksgiving, Studio re
 | [STATUS.md](../STATUS.md) | What exists, what has run and who checked it |  |
 | [What went wrong](../testing/usability/what-went-wrong.md) | Five Build-tab gaps found in a minute after 1,502 passing checks, and how the process changed |  |
 | [The usability floor](../testing/usability/README.md) | Never less than Tableau or Power BI, never more clicks; measured by a probe, not a screenshot | [Studio](studio.md) |
-| [The reference kernel](../kernel/README.md) | The gate and the store in about 1,220 lines of Python and SQLite plus its rules as rows, 299 witness checks, 116 deliberate breaks all caught | [Core](core.md) |
+| [The reference kernel](../kernel/README.md) | The gate and the store in about 1,250 lines of Python and SQLite plus its rules as rows, 311 witness checks, 124 deliberate breaks all caught | [Core](core.md) |
 | [Healthcare flagship test](../starters/healthcare-flagship.md) | Pinwheel's claims and three payers, Stage A frozen, over a hundred planted cases | [Enterprise](enterprise.md) |
 | [Pinwheel Bench](../docs/15-pinwheel-bench.md) | The flagship as a benchmark for AI data agents | [Enterprise](enterprise.md) |
 | [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved | [Brain Carnival](brain-carnival.md) |

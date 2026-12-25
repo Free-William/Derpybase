@@ -3733,6 +3733,151 @@ def t36_c78_ratios():
           and r_sc2_feb["status"] == "refused: conflicting single-owner reverse link")
 
 
+def _refuses(fn):
+    try:
+        fn()
+    except k.Refusal:
+        return True
+    return False
+
+
+def t79_nb65_series_window_months():
+    # NB65 (lens review): a series window is read as real calendar months, first <= last, and months count as numbers
+    import signal
+
+    class _Hang(Exception):
+        pass
+
+    def _alarm(*_):
+        raise _Hang()
+    old = signal.signal(signal.SIGALRM, _alarm)
+    conn, _ = fresh()
+    at = ["2099-01-01T00:00:00Z"]
+
+    def nxt():
+        at[0] = "2099-01-01T%02d:00:00Z" % (int(at[0][11:13]) + 1)
+        return at[0]
+    for kind, win in (("zmax", "9999-12|9999-12"), ("zbad", "2026-13|2027-01"), ("zzero", "2024-00|2024-02"),
+                      ("zrev", "2024-03|2024-01")):
+        sl.admit_rows(conn, "win-" + kind, [("kind:" + kind, "series_on", "plan_code"), ("kind:" + kind, "series_window", win),
+                                            (kind + ":A", "plan_code", "P1")], nxt())
+    check("NB65 a real 9999-12 window is read", sl._series(conn, "zmax") == {"on": "plan_code", "first": "9999-12", "last": "9999-12"})
+    for kind in ("zbad", "zzero", "zrev"):
+        check("NB65 series window of kind:%s (not real months in order) is refused" % kind, _refuses(lambda: sl._series(conn, kind)))
+    try:
+        signal.alarm(20)
+        hung = False
+        try:
+            refused = _refuses(lambda: sl.build_timeseries(conn, "zbad", nxt()))
+        except _Hang:
+            hung, refused = True, False
+        check("NB65 build_timeseries on 2026-13|2027-01 refuses instead of looping forever", refused and not hung)
+        sl.build_timeseries(conn, "zmax", nxt())
+        n = conn.execute("SELECT COUNT(*), MIN(month), MAX(month) FROM ts_zmax").fetchone()
+        check("NB65 window 9999-12|9999-12 builds one month, no 10000-01: %s" % (n,), n == (1, "9999-12", "9999-12"))
+        check("NB65 _months stops at its last month", sl._months("9999-12", "9999-12") == ["9999-12"]
+              and sl._months("2024-11", "2025-02") == ["2024-11", "2024-12", "2025-01", "2025-02"] and sl._months("2024-02", "2024-01") == [])
+        check("NB65 _months refuses a month that isn't one", _refuses(lambda: sl._months("2024-00", "2024-02")))
+        sl.admit_rows(conn, "win-zempty", [("kind:zempty", "series_on", "plan_code"), ("kind:zempty", "series_window", "2024-01|2024-02")], nxt())
+        try:
+            sl.build_timeseries(conn, "zempty", nxt())
+            empty = conn.execute("SELECT COUNT(*) FROM ts_zempty").fetchone()[0] == 0
+        except sqlite3.OperationalError:
+            empty = False
+        check("NB65 build_timeseries on a kind with no entities builds an empty series", empty)
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, old)
+
+
+def t79_nb66_known_at_store_shape():
+    # NB66 (lens review): one cutoff read the kernel's way (k._read_time); 'now' is the end of time in the store's shape
+    conn, _ = fresh()
+    e = "hwclm:LATE#1"
+    sl.admit_rows(conn, "late", [(e, "hw_claim_id", "LATE"), (e, "service_from", "2024-01-15"), (e, "paid_delta", "1000.00"),
+                                 (e, "claim_form", "PROF")], "2099-01-01T00:00:30Z", origin="observed")
+    ka = "2099-01-01T00:00Z"
+    check("NB66 kernel does not believe the 00:00:30Z row at 00:00Z", not any(r[0] == e for r in k.believed(conn, ka)))
+    check("NB66 keyset at a minutes cutoff on a seconds store doesn't see a later row",
+          sl.keyset(conn, "hw_claim_id = LATE", "hwclm", known_at=ka)["count"] == 0)
+    check("NB66 trace at a minutes cutoff doesn't see a later row", not sl.trace(conn, e, "hw_claim_id", known_at=ka)["versions"])
+    req = {"measures": ["paid_amount"], "dimensions": [], "filters": {"service_month": "2024-01"}}
+    check("NB66 plan reads 00:00Z as 00:00:00Z", sl.plan(conn, dict(req, known_at=ka), record=False)["rows"]
+          == sl.plan(conn, dict(req, known_at="2099-01-01T00:00:00Z"), record=False)["rows"])
+    check("NB66 an impossible known_at is refused, not answered",
+          _refuses(lambda: sl.plan(conn, dict(req, known_at="2099-99-99T99:99Z"), record=False)))
+    check("NB66 keyset refuses an impossible known_at", _refuses(lambda: sl.keyset(conn, "has(claim_form)", "hwclm", known_at="2099-02-30T00:00Z")))
+    c2 = k.connect()
+    sl.install(c2, "2024-01-01T00:00Z")
+    sl.admit_rows(c2, "t", [("term:colour", "meaning", "a colour"), ("term:colour", "type", "text"), ("term:colour", "owner", "x")],
+                  "2024-01-01T00:00Z")
+    sl.admit_rows(c2, "mid", [("thing:B", "colour", "blue")], "2030-01-01T00:00Z")
+    check("NB66 a seconds cutoff on a minutes store keeps the row of its minute",
+          len(sl.trace(c2, "thing:B", "colour", known_at="2030-01-01T00:00:30Z")["versions"]) == 1)
+    sl.admit_rows(c2, "eot", [("thing:A", "colour", "red")], "9999-12-31T23:59Z")
+    check("NB66 a row learned 9999-12-31T23:59Z is seen by the default 'now'", len(sl.trace(c2, "thing:A", "colour")["versions"]) == 1)
+    check("NB66 data_revision now equals data_revision at the last time", sl.data_revision(c2) == sl.data_revision(c2, "9999-12-31T23:59Z"))
+
+
+def t79_nb67_carried_holds():
+    # NB67 (lens review): a carried hold closes when its successor opens (sem_holds.closed_at); readers use it as of the cutoff
+    conn, _ = fresh()
+    e = "hwclm:CF#1"
+    sl.admit_rows(conn, "cf", [(e, "hw_claim_id", "CF"), (e, "service_from", "2024-01-15"), (e, "paid_delta", "5.00"),
+                               (e, "claim_form", "DENT")], "2099-01-01T00:00:00Z", origin="observed")
+
+    def seen(at):
+        hc = sum(r["n"] for r in sl.hold_counts(conn, at) if r["attr"] == "claim_form")
+        ks = sl.keyset(conn, "held(claim_form)", "hwclm", known_at=at)["count"]
+        tr = [h for h in sl.trace(conn, e, "claim_form", known_at=at)["holds"] if not (h.get("closed_at") or h["released_at"] or h["carried_to"])]
+        return hc, ks, len(tr)
+    base = sl.field(conn, "claim_form")["hold_count"]
+    k.decide(conn, "D-CF1", "term:claim_form", "retry", "recheck", "steward", "2099-01-02T00:00:00Z")
+    k.retry_holds(conn, "cf-retry1", "2099-01-02T00:00:00Z", "D-CF1")
+    check("NB67 a carried hold counts once while open: %s" % (seen("2099-01-02T00:00:00Z"),), seen("2099-01-02T00:00:00Z") == (1, 1, 1))
+    check("NB67 sem_fields hold_count counts the carried hold once", sl.field(conn, "claim_form")["hold_count"] == base)
+    check("NB67 as of before the carry, the first hold is open: %s" % (seen("2099-01-01T12:00:00Z"),), seen("2099-01-01T12:00:00Z") == (1, 1, 1))
+    sl.admit_rows(conn, "dom", [("term:claim_form", "allowed", "PROF|INST|DENT")], "2099-01-03T00:00:00Z")
+    k.decide(conn, "D-CF2", "term:claim_form", "add DENT", "dental claims are real", "steward", "2099-01-03T00:00:00Z")
+    k.retry_holds(conn, "cf-retry2", "2099-01-03T00:00:00Z", "D-CF2")
+    check("NB67 no phantom open hold after release: %s" % (seen("2099-01-03T00:00:00Z"),), seen("2099-01-03T00:00:00Z") == (0, 0, 0))
+    check("NB67 sem_fields hold_count drops after release", sl.field(conn, "claim_form")["hold_count"] == base - 1)
+    check("NB67 profile counts no phantom hold", sl.profile(conn)["fields"].get("claim_form", {}).get("held", 0) == base - 1)
+    check("NB67 as of between carry and release, still one open hold", seen("2099-01-02T12:00:00Z") == (1, 1, 1))
+
+
+def t79_nb68_fact_value_conflicts():
+    # NB68 (lens review): a fact attribute with two values valid on its anchor day is a conflict on tall and in documents
+    conn, _ = fresh()
+    e = "hwclm:TWO#1"
+    sl.admit_rows(conn, "two", [(e, "hw_claim_id", "TWO"), (e, "service_from", "2024-01-15"), (e, "paid_delta", "100.00"),
+                                (e, "claim_form", "PROF"), (e, "claim_form", "INST", "2024-01-01", "2024-12-31")],
+                  "2099-01-01T00:00:00Z", origin="observed")
+    req = {"measures": ["paid_amount"], "dimensions": ["claim_form"], "keyset": {"kind": "hwclm", "expr": "hw_claim_id = TWO"}}
+    r = sl.plan(conn, dict(req, force_surface="surface:tall"), record=False)
+    check("NB68 tall marks two valid claim_form values as (conflict): %s" % r.get("rows"),
+          r["rows"] == [{"claim_form": "(conflict)", "paid_amount": 100.0}])
+    r = sl.plan(conn, req, record=False)
+    check("NB68 the chosen surface agrees: %s" % r.get("rows"), r["rows"] == [{"claim_form": "(conflict)", "paid_amount": 100.0}])
+    d = sl.document(conn, "TWO", record=False)
+    check("NB68 document marks the conflict", d["doc"]["versions"][0]["attrs"].get("claim_form") == "(conflict)")
+    e2 = "hwclm:OUT#1"   # a dated value that doesn't cover the anchor day is not the claim's value that day
+    sl.admit_rows(conn, "out", [(e2, "hw_claim_id", "OUT"), (e2, "service_from", "2024-01-15"), (e2, "paid_delta", "10.00"),
+                                (e2, "claim_form", "PROF"), (e2, "claim_form", "INST", "2025-01-01", "2025-12-31")],
+                  "2099-01-02T00:00:00Z", origin="observed")
+    r = sl.plan(conn, dict(req, keyset={"kind": "hwclm", "expr": "hw_claim_id = OUT"}, force_surface="surface:tall"), record=False)
+    check("NB68 tall reads the value valid on the anchor day: %s" % r.get("rows"), r["rows"] == [{"claim_form": "PROF", "paid_amount": 10.0}])
+    check("NB68 document reads the value valid on the anchor day",
+          sl.document(conn, "OUT", record=False)["doc"]["versions"][0]["attrs"].get("claim_form") == "PROF")
+    e3 = "hwclm:TWOM#1"   # two measure values on the anchor day: refused, never one summed
+    sl.admit_rows(conn, "twom", [(e3, "hw_claim_id", "TWOM"), (e3, "service_from", "2024-01-15"), (e3, "paid_delta", "100.00"),
+                                 (e3, "claim_form", "PROF"), (e3, "paid_delta", "7.00", "2024-01-01", "2024-12-31")],
+                  "2099-01-03T00:00:00Z", origin="observed")
+    r = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": [], "keyset": {"kind": "hwclm", "expr": "hw_claim_id = TWOM"},
+                       "force_surface": "surface:tall"}, record=False)
+    check("NB68 a measure with two values on its anchor day is refused: %s" % r["status"], r["status"] == "refused: conflicting measure values")
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

@@ -2437,8 +2437,7 @@ def t36_c08_mart_audience_boundary_hardening():
         ("field:secret_field", "transform", "none"), ("field:secret_field", "sensitivity", "restricted"),
     ], "2099-01-01T00:00:00Z")
     sl.admit_rows(conn, "c08-2-data", [("member:P008", "secret_dt", "2024-01-01")], "2099-02-01T00:00:00Z", origin="observed")
-    # Retract/supersede secret_dt at 2099-03-01 so it disappears from current while remaining in store at 2099-02-15
-    conn.execute("UPDATE store SET superseded_at = '2099-03-01T00:00:00Z' WHERE entity = 'member:P008' AND attr = 'secret_dt'")
+    # The mart must already exist at the February audience check.
     sl.admit_rows(conn, "c08-2-marts", [
         ("mart:m_hist_unpub", "mart_subject", "no secret field"),
         ("mart:m_hist_unpub", "mart_fields", "claim_count|plan_code|sex"),
@@ -2448,7 +2447,9 @@ def t36_c08_mart_audience_boundary_hardening():
         ("mart:m_hist_pub", "mart_fields", "claim_count|plan_code|sex|secret_field"),
         ("mart:m_hist_pub", "mart_surfaces", "surface:tall"),
         ("mart:m_hist_pub", "mart_scope_kind", "member"), ("mart:m_hist_pub", "mart_scope", "sex = M"),
-    ], "2099-03-02T00:00:00Z")
+    ], "2099-02-02T00:00:00Z")
+    # Retract/supersede secret_dt at 2099-03-01 so it disappears from current while remaining in store at 2099-02-15
+    conn.execute("UPDATE store SET superseded_at = '2099-03-01T00:00:00Z' WHERE entity = 'member:P008' AND attr = 'secret_dt'")
     ks_hist_int = sl.keyset(conn, "sex = M and anyattr(unit=SECRET_TAG)", "member",
                             known_at="2099-02-15T00:00:00Z", audience="internal")
     check("2: historical anyattr() refuses retracted restricted attr for internal audience",
@@ -2509,7 +2510,7 @@ def t36_c08_mart_audience_boundary_hardening():
         ("field:secret_field", "transform", "none"), ("field:secret_field", "sensitivity", "restricted"),
     ], "2099-01-01T00:00:00Z")
     sl.admit_rows(conn, "c08-2c-data", [("member:P008", "secret_dt", "2024-01-01")], "2099-02-01T00:00:00Z", origin="observed")
-    sl.admit_rows(conn, "c08-2c-edit", [("term:secret_dt", "unit", "CUR_TAG")], "2099-03-01T00:00:00Z")
+    # The mart must already exist at the February audience check.
     sl.admit_rows(conn, "c08-2c-marts", [
         ("mart:m_2c_unpub", "mart_subject", "no secret field"),
         ("mart:m_2c_unpub", "mart_fields", "claim_count|plan_code|sex"),
@@ -2519,7 +2520,8 @@ def t36_c08_mart_audience_boundary_hardening():
         ("mart:m_2c_pub", "mart_fields", "claim_count|plan_code|sex|secret_field"),
         ("mart:m_2c_pub", "mart_surfaces", "surface:tall"),
         ("mart:m_2c_pub", "mart_scope_kind", "member"), ("mart:m_2c_pub", "mart_scope", "sex = M"),
-    ], "2099-03-02T00:00:00Z")
+    ], "2099-02-02T00:00:00Z")
+    sl.admit_rows(conn, "c08-2c-edit", [("term:secret_dt", "unit", "CUR_TAG")], "2099-03-01T00:00:00Z")
     ks_2c_feb_old = sl.keyset(conn, "sex = M and anyattr(unit=HIST_TAG)", "member",
                               known_at="2099-02-15T00:00:00Z", audience="internal")
     check("2C: historical anyattr(HIST_TAG) refuses restricted attr for internal even after March edit to CUR_TAG",
@@ -2632,6 +2634,29 @@ def t78_holdfilters():
         q = dict(measures=["paid_amount"], dimensions=[],
                  filters={"service_year": "2046", "bill_kind": label})
         check("filter partitions hold dates " + label, sl.plan(conn, q)["rows"] == [{"paid_amount": expected}])
+def t78_history():
+    conn, _ = fresh()
+    e = "hwclm:EXPIRE#1"
+    sl.admit_rows(conn, "expire", [(e, "hw_claim_id", "EXPIRE"),
+                  (e, "paid_delta", "42.00", "2040-01-01", "2040-01-31")],
+                  "2098-01-01T00:00:00Z", origin="observed")
+    for day, value in (("2040-01-31", 42), ("2040-02-01", None)):
+        q = dict(measures=["paid_amount"], dimensions=[],
+                 keyset=dict(kind="hwclm", expr="hw_claim_id = EXPIRE", valid_on=day))
+        r = sl.plan(conn, q)
+        check("same key, fact valid on " + day, r["keyset"]["count"] == 1 and r["rows"] == [{"paid_amount": value}])
+    m = "mart:history"
+    at = "2099-01-01T00:00:00Z"
+    sl.admit_rows(conn, "scope", [(m, "mart_fields", "paid_amount|member_months|pmpm|service_month|coverage_month"),
+                  (m, "mart_surfaces", "surface:tall"),
+                  (m, "mart_scope_kind", "member"), (m, "mart_scope", "sex = F")], at)
+    sl.admit_rows(conn, "edit", [(m, "mart_scope", "sex = M")], "2099-02-01T00:00:00Z")
+    for measure, month, expected in (("paid_amount", "service_month", 25960.20), ("pmpm", "month", 1180.01)):
+        q = dict(measures=[measure], dimensions=[], filters={month: "2025-01"}, mart=m)
+        old = sl.plan(conn, dict(q, known_at=at))
+        check("historical " + measure, old["rows"][0][measure] == expected and old["mart"]["scope"] == "sex = F")
+        check("latest " + measure, sl.plan(conn, q)["mart"]["scope"] == "sex = M")
+        check("before mart " + measure, sl.plan(conn, dict(q, known_at=demo.SURFACES_AT))["status"].startswith("refused"))
 
 
 def t36_c78_fields():

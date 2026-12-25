@@ -177,38 +177,55 @@ def choose(rows, attempt):
     return 'held', calls, caught
 
 
-def route_all(setup='S00'):
+def dispatch(task, setup='S00'):
+    """D2 handlers and checks are bound to a specific input contract, not a display label."""
+    declared = next((d for d in read('../rows/d2/tasks.csv')
+                     if all(d[k] == task.get(k) for k in ('task', 'kind', 'data', 'ask', 'reply_shape'))), None)
+    if declared:
+        return options_for(task['kind'], setup), declared['task']
+    return options_for('*', setup), None
+
+
+def route_all(setup='S00', tasks=None, model_reply=None):
     decisions = []
     if not options_for('claims report', setup):
         raise ValueError('unknown setup: ' + setup)
-    tasks = read('../rows/d2/tasks.csv')
+    if tasks is None:
+        tasks = read('../rows/d2/tasks.csv')
     for condition in read('../rows/d2/conditions.csv'):
         name = condition['condition']
         for task in tasks:
             key = task['task']
+            options, check = dispatch(task, setup)
             selected = {}
             missing = []
 
             def attempt(row):
                 if row['backend'] == 'code':
                     answer = {'claims': claims, 'identity': identity, 'tickets': tickets}[row['profile']]()
+                elif model_reply is not None:
+                    answer = model_reply(task, name, row)
                 else:
                     agent = row['model'] + ('-g2' if row['profile'] == 'g2' else '')
                     path = TRIAL / 'runs/D2/replies' / agent / (name + '.jsonl')
                     if not path.exists():
                         missing.append(row['step'])
                         raise FileNotFoundError(path)
-                    answer, = [j['answer'] for j in map(json.loads, path.read_text(encoding='utf8').splitlines())
+                    replies = [j['answer'] for j in map(json.loads, path.read_text(encoding='utf8').splitlines())
                                if j['task'] == key]
+                    if not replies:
+                        missing.append(row['step'])
+                        raise FileNotFoundError(key)
+                    answer, = replies
                     if isinstance(answer, str):
                         answer = json.loads(answer[answer.index('{'):answer.rindex('}')+1])
-                if gate(key, answer):
+                if check is None or gate(check, answer):
                     selected['answer'] = answer
                     return True
                 return False
 
-            step, calls, catches = choose(options_for(task['kind'], setup), attempt)
-            decisions.append(dict(setup=setup, condition=name, task=key, step=step, cloud=len(calls),
+            step, calls, catches = choose(options, attempt)
+            decisions.append(dict(setup=setup, condition=name, task=key, step=step, check=check, cloud=len(calls),
                                   missing='|'.join(missing), **{s+'_caught': int(s in catches)
                                   for s in ('code','first','fresh','other')}, answer=selected.get('answer')))
     return decisions
@@ -224,6 +241,7 @@ def replay(setup='S00'):
     for d in decisions:
         key = d['task']
         answer = d.pop('answer')
+        d.pop('check')
         task = next(t for t in trial.TASKS if t['task'] == key)
         checks = [k for k in trial.KEYS if k['task'] == key]
         d['always_cloud'] = control[d['condition'], key]

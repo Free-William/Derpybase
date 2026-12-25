@@ -69,3 +69,31 @@ class Routes(unittest.TestCase):
                 raise ValueError('malformed reply')
             return True
         self.assertEqual(routes.choose(rows, attempt), ('other', ['first', 'other'], ['first']))
+
+    def test_round2(self):
+        import csv
+        with (routes.HERE / 'rows/w13-round2.csv').open(encoding='utf8') as f:
+            tasks = list(csv.DictReader(f))
+        self.assertEqual([t['task'] for t in tasks], ['HO%02d' % i for i in range(1, 11)])
+        calls = []
+        def model(task, name, row):
+            calls.append((task['task'], name, row['backend']))
+            return {'stub': True}
+        with patch.object(routes, 'gate', side_effect=AssertionError('unrelated gate')), \
+             patch.object(routes, 'tickets', side_effect=AssertionError('ticket handler')):
+            results = routes.route_all(tasks=tasks, model_reply=model)
+        self.assertEqual(len(results), 120)
+        self.assertEqual(len(set(calls)), 120)
+        self.assertTrue(all(b == 'cloud' for _, _, b in calls))
+        self.assertTrue(all(d['step'] == 'first' and d['check'] is None and not d['first_caught']
+                            for d in results))
+
+    def test_contract_boundaries(self):
+        task = routes.read('../rows/d2/tasks.csv')[-1]
+        self.assertEqual(routes.dispatch(task)[1], 'D06')
+        for field in ('task', 'kind', 'data', 'ask', 'reply_shape'):
+            changed = dict(task, **{field: 'different'})
+            rows, check = routes.dispatch(changed)
+            self.assertIsNone(check)
+            self.assertEqual([r['step'] for r in rows], ['first', 'fresh', 'other'])
+            self.assertEqual(routes.dispatch(changed, 'S07'), ([], None))

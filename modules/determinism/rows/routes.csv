@@ -197,3 +197,26 @@ uncertain count with a consequence,S11,codex,cloud,d2,other,Preserve both readin
 notes to actions to email,S11,haiku,cloud,d2,first,Check the external email and the ambiguous date,D2 replies
 notes to actions to email,S11,haiku,cloud,g2,fresh,Check the external email and the ambiguous date,Changed prompt proxy where archived
 notes to actions to email,S11,codex,cloud,d2,other,Check the external email and the ambiguous date,D2 replies
+*,S00,haiku,cloud,d2,first,Undeclared input contract goes directly to model,W13 round 2
+*,S00,haiku,cloud,g2,fresh,Undeclared input contract goes directly to model,W13 round 2
+*,S00,codex,cloud,d2,other,Undeclared input contract goes directly to model,W13 round 2
+*,S01,haiku,cloud,d2,first,Undeclared input contract goes directly to model,W13 round 2
+*,S01,haiku,cloud,g2,fresh,Undeclared input contract goes directly to model,W13 round 2
+*,S02,haiku,cloud,d2,first,Undeclared input contract goes directly to model,W13 round 2
+*,S02,haiku,cloud,g2,fresh,Undeclared input contract goes directly to model,W13 round 2
+*,S03,codex,cloud,d2,first,Undeclared input contract goes directly to model,W13 round 2
+*,S03,codex,cloud,g2,fresh,Undeclared input contract goes directly to model,W13 round 2
+*,S04,codex,cloud,d2,first,Undeclared input contract goes directly to model,W13 round 2
+*,S04,codex,cloud,g2,fresh,Undeclared input contract goes directly to model,W13 round 2
+*,S05,gemini,cloud,d2,first,Undeclared input contract goes directly to model,W13 round 2
+*,S05,gemini,cloud,g2,fresh,Undeclared input contract goes directly to model,W13 round 2
+*,S06,gemini,cloud,d2,first,Undeclared input contract goes directly to model,W13 round 2
+*,S06,gemini,cloud,g2,fresh,Undeclared input contract goes directly to model,W13 round 2
+*,S09,haiku,cloud,d2,first,Undeclared input contract goes directly to model,W13 round 2
+*,S09,haiku,cloud,g2,fresh,Undeclared input contract goes directly to model,W13 round 2
+*,S10,haiku,cloud,d2,first,Undeclared input contract goes directly to model,W13 round 2
+*,S10,haiku,cloud,g2,fresh,Undeclared input contract goes directly to model,W13 round 2
+*,S10,codex,cloud,d2,other,Undeclared input contract goes directly to model,W13 round 2
+*,S11,haiku,cloud,d2,first,Undeclared input contract goes directly to model,W13 round 2
+*,S11,haiku,cloud,g2,fresh,Undeclared input contract goes directly to model,W13 round 2
+*,S11,codex,cloud,d2,other,Undeclared input contract goes directly to model,W13 round 2

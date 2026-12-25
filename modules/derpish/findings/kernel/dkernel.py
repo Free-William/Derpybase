@@ -96,7 +96,7 @@ def facts(conn, data, learned_at=None):
     day = [f or (learned_at[:10] if learned_at else None) for f in vf]
     tk = list(zip(attr, day))
     T = {k: term_facts(conn, *k) for k in set(tk)}
-    over = K._overlaps(data)
+    over = {k[:3] for k in K._overlaps(data)}   # the kernel keys overlaps by retry sequence too; outside a retry it is 0
     groups = {}
     for k, v in zip(zip(ent, attr, vf), zip(value, vt)):
         groups.setdefault(k, set()).add(v)

@@ -106,7 +106,7 @@ CREATE TABLE store (stmt_id INTEGER PRIMARY KEY, entity TEXT NOT NULL, attr TEXT
   came_from TEXT NOT NULL, admitted_in TEXT NOT NULL);
 CREATE TABLE holds (hold_id INTEGER PRIMARY KEY, batch_id TEXT NOT NULL, source_row TEXT NOT NULL, entity TEXT,
   attr TEXT, value TEXT, source TEXT, origin TEXT, valid_from TEXT, valid_to TEXT, code TEXT NOT NULL,
-  reason TEXT NOT NULL, held_at TEXT NOT NULL, released_by TEXT, released_at TEXT, carried_to INTEGER);
+  reason TEXT NOT NULL, held_at TEXT NOT NULL, released_by TEXT, released_at TEXT, carried_to INTEGER, after_stmt INTEGER);
 CREATE TABLE outcomes (batch_id TEXT NOT NULL, source_row TEXT NOT NULL, entity TEXT NOT NULL, attr TEXT NOT NULL,
   outcome TEXT NOT NULL, ref INTEGER, value TEXT, source TEXT, origin TEXT,
   PRIMARY KEY (batch_id, source_row, entity, attr));
@@ -252,6 +252,8 @@ def _open(path):
             for col in ("effect TEXT", "seen_hold INTEGER"):
                 if col.split()[0] not in [c[1] for c in conn.execute("PRAGMA table_info(decisions)")]:
                     conn.execute("ALTER TABLE decisions ADD COLUMN " + col)
+            if "after_stmt" not in [c[1] for c in conn.execute("PRAGMA table_info(holds)")]:
+                conn.execute("ALTER TABLE holds ADD COLUMN after_stmt INTEGER")
             conn.execute("CREATE TABLE IF NOT EXISTS store_rules (name TEXT PRIMARY KEY, value TEXT NOT NULL)")
             for v in reversed(VIEWS):
                 conn.execute("DROP VIEW IF EXISTS %s" % v)
@@ -522,13 +524,13 @@ def _input_hash(rows, policy, engine_holds=()):
     return hashlib.sha256(json.dumps(body, default=str).encode()).hexdigest()
 
 
-def admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, engine_holds=()):
+def admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, engine_holds=(), retry_of=None):
     """The gate: admit one batch as one admission unit, under one write lock (see _admit and _writer)."""
     with _writer(conn):
-        return _admit(conn, batch_id, learned_at, policy, run_id, finalize, engine_holds)
+        return _admit(conn, batch_id, learned_at, policy, run_id, finalize, engine_holds, retry_of)
 
 
-def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, engine_holds=()):
+def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, engine_holds=(), retry_of=None):
     """The gate: admit one batch from intake as ONE admission unit (C1, C3, C7).
 
     Refuses the whole unit (raising Refusal; nothing from the unit remains except its receipt) on: an empty batch,
@@ -543,8 +545,16 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
     `engine_holds`: rows an engine above the kernel held before staging (a row app's transition gate), as dicts with
     source_row, entity, attr, value, source, origin, valid_from, valid_to, code and reason. They are written inside the
     unit, so a refused unit leaves none behind, and a batch may consist of them alone (blind review run 2, finding 8:
-    holds written outside the unit survived a refusal, and a held-only batch wrote no receipt)."""
+    holds written outside the unit survived a refusal, and a held-only batch wrote no receipt).
+    `retry_of`: for a retry, {source_row: (sequence, after_stmt)}. Rows of one key with different sequences came from
+    different batches, so they aren't a disagreement: they are written in sequence order. A row is never written over
+    a word stored after after_stmt (the last statement when it was first held): it goes into history behind that word
+    (cross-family review of v0.3.8: a retry picked one hold per key, and compared minutes, not write order)."""
     policy = policy or DEFAULT_POLICY
+    retry_of = retry_of or {}
+
+    def seq(srow):
+        return retry_of.get(srow, (0, None))[0]
     run_id = run_id or "run:" + batch_id
     rows = conn.execute("SELECT row_id, source_row, entity, attr, value, source, origin, valid_from, valid_to FROM intake"
                         " WHERE batch_id = ? ORDER BY row_id", (batch_id,)).fetchall()
@@ -578,7 +588,7 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
     try:
         refusals, admitted, held = [], 0, 0
         ordered = []
-        for r in sorted(rows, key=_authority(policy)):   # names first: a bad entity or attribute name refuses the unit
+        for r in sorted(rows, key=_authority(policy, seq)):   # names first: a bad entity or attribute name refuses the unit
             problem = (_name_problem("entity ID", r[2]) or _name_problem("attribute name", r[3])
                        or (r[2][:5] in ("term:", "edge:") and _name_problem("name after %r" % r[2][:5], r[2][5:])))
             if problem:
@@ -598,6 +608,11 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
         for (ent, attr, vf, _standing), vals in claims.items():
             if len(vals) > 1:
                 disputed.setdefault((ent, attr, vf), []).extend(sorted(vals.items(), key=lambda x: x[1]))
+        for standing in (True, False):   # periods that overlap with different values, starting on different days
+            same = [r for r in term_rows if (r[6] in policy["auto_approve"]) == standing]
+            for (ent, attr, vf, _sq) in _overlaps(same):
+                disputed.setdefault((ent, attr, vf or ""), []).extend(
+                    ((r[4], r[8]), r[1]) for r in same if (r[2], r[3], r[7]) == (ent, attr, vf))
         for (ent, attr, vf), vals in sorted(disputed.items()):
             refusals.append("%s: sources disagree in one batch about %s.%s (%s); the dictionary takes one answer per batch"
                             % ("/".join(r for _v, r in vals), ent, attr, " vs ".join(repr(v[0]) for v, _r in vals)))
@@ -648,9 +663,9 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
         # 2. Data rows. Keys on which sources disagree in this batch are held in full: no winner by arrival order.
         by_key = {}
         for r in data_rows:   # value AND end date: same value, different valid_to is a disagreement (run 2, finding 1)
-            by_key.setdefault((r[2], r[3], r[7]), set()).add((r[4], r[8]))
+            by_key.setdefault((r[2], r[3], r[7], seq(r[1])), set()).add((r[4], r[8]))
         conflicted = {k for k, vals in by_key.items() if len(vals) > 1}
-        conflicted |= _overlaps(data_rows)
+        conflicted |= _overlaps(data_rows, seq)
         bad_interval = set()
         for (_rid, srow, ent, attr, value, source, origin, vf, vt) in data_rows:
             ev = (source, origin, vf, vt)
@@ -666,11 +681,12 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                               % (vf, vt), learned_at)
                 continue
             if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
-                if (ent, attr, vf) in conflicted:
+                if (ent, attr, vf, seq(srow)) in conflicted:
                     held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-CONFLICT",
                                   "sources disagree in one batch about %s.%s; this one (%s) says %r" % (ent, attr, source, value), learned_at)
                     continue
-                admitted += _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id)
+                admitted += _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id,
+                                   retry_of.get(srow, (0, None))[1])
                 continue
             day = vf or learned_at[:10]   # the dictionary in force on the day the value holds (cold read 2026-12-25, break 8)
             term = _term(conn, attr, on=day)
@@ -689,7 +705,7 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                 # (hostile hunt GEMINI-HH-03: the hold ran first, so the batch committed around a value of the wrong type)
                 refusals.append("%s: '%s' is not a valid %s for '%s'" % (srow, value, term["type"], attr))
                 continue
-            if (ent, attr, vf) in conflicted:
+            if (ent, attr, vf, seq(srow)) in conflicted:
                 held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-CONFLICT",
                               "sources disagree in one batch about %s.%s; this one (%s) says %r" % (ent, attr, source, value), learned_at)
                 continue
@@ -705,7 +721,8 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                     held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-UNKNOWN-CODE",
                                   "'%s' is outside the declared domain of '%s'" % (value, attr), learned_at)
                     continue
-            admitted += _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id)
+            admitted += _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id,
+                               retry_of.get(srow, (0, None))[1])
         for h in engine_holds:
             held += _hold(conn, batch_id, h["source_row"], h["entity"], h["attr"], h.get("value"),
                           (h.get("source"), h.get("origin"), h.get("valid_from"), h.get("valid_to")), h["code"], h["reason"],
@@ -736,18 +753,18 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
     return {"run_id": run_id, "admitted": admitted, "held": held}
 
 
-def _overlaps(data_rows):
+def _overlaps(data_rows, seq=lambda srow: 0):
     """Keys (entity, attr, valid_from) whose rows in this batch claim different values for periods that overlap but
     start on different days (cold read 2026-12-25, break 7: two sources a day apart were both stored as true). Spans
     are closed, [valid_from, valid_to], with a missing end open; rows with a bad or reversed interval are left to their
     own checks. Consecutive periods don't overlap, so a history in one batch still loads."""
     spans = {}
-    for (_rid, _srow, ent, attr, value, _source, _origin, vf, vt) in data_rows:
+    for (_rid, srow, ent, attr, value, _source, _origin, vf, vt) in data_rows:
         if _interval_problem(vf, vt) or _empty_span(vf, vt):
             continue
-        spans.setdefault((ent, attr), []).append((vf or "", vt or "9999-12-31", value, vf))
+        spans.setdefault((ent, attr, seq(srow)), []).append((vf or "", vt or "9999-12-31", value, vf))
     out = set()
-    for (ent, attr), rows in spans.items():
+    for (ent, attr, sq), rows in spans.items():
         rows.sort(key=lambda r: (r[0], r[1]))
         for i, (a_from, a_to, a_val, a_vf) in enumerate(rows):
             for j in range(i + 1, len(rows)):   # by index: no copy of the tail per row (review of v0.3.7)
@@ -755,7 +772,7 @@ def _overlaps(data_rows):
                 if b_from > a_to:
                     break   # sorted by start: nothing later can overlap this one
                 if b_from != a_from and b_val != a_val:
-                    out |= {(ent, attr, a_vf), (ent, attr, b_vf)}
+                    out |= {(ent, attr, a_vf, sq), (ent, attr, b_vf, sq)}
     return out
 
 
@@ -764,20 +781,22 @@ def _outcome(conn, batch_id, srow, ent, attr, outcome, ref, value, source, origi
     conn.execute("INSERT INTO outcomes VALUES (?,?,?,?,?,?,?,?,?)", (batch_id, srow, ent, attr, outcome, ref, value, source, origin))
 
 
-def _authority(policy):
+def _authority(policy, seq=lambda srow: 0):
     """The declared authority order for rows of one key within one unit: rows the policy approves come before rows it
     leaves proposed, then by source, origin and source row. The first is stored; agreeing rows after it corroborate.
     Input order never decides which source is stored, and corroboration never changes anyone's approval."""
     def key(r):
         _rid, srow, ent, attr, value, source, origin, vf, vt = r
-        return (ent, attr, vf or "", 0 if origin in policy["auto_approve"] else 1, source, origin, srow)
+        return (ent, attr, vf or "", seq(srow), 0 if origin in policy["auto_approve"] else 1, source, origin, srow)
     return key
 
 
-def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, came_from):
+def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, came_from, after=None):
     """Store one gated row (C6). A row the policy leaves proposed never replaces an approved one: it waits beside it
     until approve() or reject() decides (blind review run 2, finding 2: an AI proposal used to archive the approved
-    value it disagreed with, so approved-only readers lost the fact). A newer proposal replaces an older one."""
+    value it disagreed with, so approved-only readers lost the fact). A newer proposal replaces an older one.
+    after: for a retried hold, the last statement when the word was first held. A word stored since (outside this
+    unit) is newer, so the retried row goes into history behind it instead of replacing it or waiting beside it."""
     approved = origin in policy["auto_approve"]
     cur_rows = conn.execute("SELECT stmt_id, value, valid_to, source, origin, admitted_in, approval FROM current"
                             " WHERE entity=? AND attr=? AND IFNULL(valid_from,'')=IFNULL(?,'') ORDER BY stmt_id",
@@ -797,6 +816,17 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
     if old and (old[1], old[2], old[3], old[4]) == (value, vt, source, origin):
         _outcome(conn, batch_id, srow, ent, attr, "unchanged", old[0], value, source, origin)
         return 0   # nothing material changed
+    if after is not None:
+        later = [r for r in cur_rows if r[0] > after and r[5] != batch_id and (r is old or r[6] == "approved")]
+        if later:   # the held word is older than this one: history, never current
+            cur = conn.execute("INSERT INTO store (entity, attr, value, source, origin, approval, approved_by, valid_from,"
+                               " valid_to, learned_at, superseded_at, superseded_by, came_from, admitted_in)"
+                               " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                               (ent, attr, value, source, origin, "approved" if approved else "proposed",
+                                policy["name"] if approved else None, vf, vt, learned_at, learned_at, later[-1][0],
+                                came_from, batch_id))
+            _outcome(conn, batch_id, srow, ent, attr, "overtaken", cur.lastrowid, value, source, origin)
+            return 1
     restated = old and conn.execute("SELECT 1 FROM outcomes WHERE batch_id=? AND ref=? AND outcome='unchanged'",
                                     (batch_id, old[0])).fetchone()
     if old and (old[5] == batch_id or restated) and (old[1], old[2]) == (value, vt):
@@ -816,8 +846,9 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
 def _hold(conn, batch_id, srow, ent, attr, value, ev, code, reason, at):
     source, origin, vf, vt = ev
     cur = conn.execute("INSERT INTO holds (batch_id, source_row, entity, attr, value, source, origin, valid_from, valid_to,"
-                       " code, reason, held_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-                       (batch_id, srow, ent, attr, value, source, origin, vf, vt, code, reason, at))
+                       " code, reason, held_at, after_stmt) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,"
+                       " (SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE admitted_in <> ?))",   # write order, not minutes
+                       (batch_id, srow, ent, attr, value, source, origin, vf, vt, code, reason, at, batch_id))
     _outcome(conn, batch_id, srow, ent, attr, "held", cur.lastrowid, value, source, origin)
     return 1
 
@@ -850,10 +881,11 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
     """Approve proposed rows (all of an entity's, or one attribute's) as ONE atomic unit: record the decision, then
     replace each proposed row with an approved copy bound to that decision (C6). Refuses if nothing is proposed or
     the decision ID is already used. The proposed rows stay in history.
-    reviewed: {attr: value} the person looked at. If given, every proposal being approved must match it, so a proposal
-    swapped in after the review is refused, not approved unseen (review lenses R1, finding 3). The decision row names
-    the values it approved either way. A proposal older than the approved value it waited beside is refused: it is a
-    stale word, and approving it would replace newer approved knowledge (review lenses R1, finding 2)."""
+    reviewed: what the person looked at, as statement IDs or a dict (see _unreviewed). If given, what is proposed now
+    must be exactly that, so a proposal swapped in after the review is refused, not approved unseen (review lenses R1,
+    finding 3). The decision row names the values and statement IDs it approved either way. A proposal written before
+    the approved value it waits beside is refused: it is a stale word, and approving it would replace newer approved
+    knowledge (review lenses R1, finding 2; by write order since the cross-family review)."""
     q = ("SELECT stmt_id, attr, value, source, origin, valid_from, valid_to, learned_at FROM current WHERE entity=?"
          " AND approval='proposed'")
     args = (entity,) if not attr else (entity, attr)
@@ -867,17 +899,16 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
         if conn.execute("SELECT 1 FROM decisions WHERE decision_id=?", (decision_id,)).fetchone():
             raise Refusal(["decision %s already exists" % decision_id])
         if reviewed is not None:
-            unseen = ["%s=%r (reviewed %r)" % (a, v, reviewed.get(a, "nothing")) for (_i, a, v, *_r) in rows
-                      if a not in reviewed or reviewed[a] != v]
+            unseen = _unreviewed(rows, reviewed)
             if unseen:
                 raise Refusal(["what is proposed now isn't what was reviewed: %s; review again" % "; ".join(unseen)])
         for (_sid, a, value, _s, _o, vf, _vt, learned) in rows:
             newer = conn.execute("SELECT learned_at FROM current WHERE entity=? AND attr=? AND approval='approved'"
-                                 " AND IFNULL(valid_from,'')=IFNULL(?,'') AND learned_at > ?",
-                                 (entity, a, vf, learned)).fetchone()
+                                 " AND IFNULL(valid_from,'')=IFNULL(?,'') AND stmt_id > ?",   # write order, not the minute
+                                 (entity, a, vf, _sid)).fetchone()
             if newer:
-                raise Refusal(["the proposal for %s.%s (%r, learned %s) is older than the approved value learned %s;"
-                               " reject it, or propose again" % (entity, a, value, learned, newer[0])])
+                raise Refusal(["the proposal for %s.%s (%r, learned %s) is older than the approved value written after it"
+                               " (learned %s); reject it, or propose again" % (entity, a, value, learned, newer[0])])
         for (_sid, a, value, _s, _o, _vf, _vt, _l) in rows:
             if entity.startswith("term:") and a == "meaning":   # C8 holds at approval too, across every start date
                 other = conn.execute("SELECT value FROM current WHERE entity=? AND attr='meaning' AND approval='approved'"
@@ -896,7 +927,7 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
         problem = _time_problem(conn, at)   # approval writes stored rows: the stricter rule, before its decision
         if problem:
             raise Refusal([problem])
-        named = ", ".join("%s=%r" % (a, v) for (_i, a, v, *_r) in rows)
+        named = ", ".join("%s=%r (#%d)" % (a, v, i) for (i, a, v, *_r) in rows)
         decide(conn, decision_id, entity + ("." + attr if attr else ""), "approve", "approved by %s: %s" % (decided_by, named),
                decided_by, at, "approve")
         for (sid, a, value, source, origin, vf, vt, _l) in rows:
@@ -913,6 +944,31 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
         conn.execute("ROLLBACK TO approval")
         conn.execute("RELEASE approval")
         raise
+
+
+def _unreviewed(rows, reviewed):
+    """What is proposed now but wasn't reviewed. reviewed is either statement IDs (an exact set: any row added, swapped
+    or gone since is named), or {attr: value} or {attr: (value, valid_from, valid_to)}. A dict names one row per
+    attribute, so it is refused when an attribute has several proposals (cross-family review of v0.3.8: a dict bound
+    the words only, so a swapped end date or a second dated proposal was approved unseen)."""
+    if not isinstance(reviewed, dict):
+        want, have = set(reviewed), {r[0] for r in rows}
+        return ["statement #%d (%s=%r)" % (r[0], r[1], r[2]) for r in rows if r[0] not in want] + \
+               ["statement #%d is no longer proposed" % i for i in sorted(want - have)]
+    per_attr = {}
+    for r in rows:
+        per_attr.setdefault(r[1], []).append(r)
+    out = []
+    for a, rs in sorted(per_attr.items()):
+        if len(rs) > 1:
+            out.append("%s has %d proposals; review them by statement IDs" % (a, len(rs)))
+            continue
+        (_i, _a, v, _s, _o, vf, vt, _l) = rs[0]
+        want = reviewed.get(a, "nothing")
+        got = (v, vf, vt) if isinstance(want, (tuple, list)) else v
+        if tuple(want) != got if isinstance(want, (tuple, list)) else want != got:
+            out.append("%s=%r (reviewed %r)" % (a, got, want))
+    return out
 
 
 def reject(conn, entity, decided_by, decision_id, at, attr=None):
@@ -1007,53 +1063,40 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
         raise Refusal(["decision %s has subject %r, which names no hold scope ('term:<attr>' or 'holds:<id>,...')"
                        % (decision_id, dec[0])])
     marks = ",".join("?" * len(codes))
-    held = conn.execute("SELECT hold_id, source_row, entity, attr, value, source, origin, valid_from, valid_to, held_at"
-                        " FROM holds WHERE released_by IS NULL AND carried_to IS NULL AND held_at <= ? AND hold_id <= ? AND code IN (%s)"
+    held = conn.execute("SELECT hold_id, source_row, entity, attr, value, source, origin, valid_from, valid_to, held_at,"
+                        " IFNULL(after_stmt, (SELECT IFNULL(MAX(s.stmt_id), 0) FROM store s WHERE s.learned_at <= holds.held_at)),"
+                        " batch_id FROM holds WHERE released_by IS NULL AND carried_to IS NULL AND held_at <= ? AND hold_id <= ? AND code IN (%s)"
                         % marks, (dec[1], dec[4] if dec[4] is not None else 2 ** 62) + tuple(codes)).fetchall()
     eligible = [h for h in held if _in_scope(scope, h[0], h[3])]
     if not eligible:
         raise Refusal(["decision %s (%s) covers no open holds of %s held by %s" % (decision_id, dec[0], "/".join(codes), dec[1])])
-    # One key, one retry: when a key has several open holds, the newest speaks for it and the older ones are carried
-    # to it, so two held words never meet as a conflict that nothing could release (review lenses R1, finding 6).
-    newest, older = {}, []
-    for h in sorted(eligible, key=lambda h: (h[9], h[0])):
-        key = (h[2], h[3], h[7] or "")
-        if key in newest:
-            older.append((newest[key][0], h[0]))
-        newest[key] = h
-    eligible = sorted(newest.values(), key=lambda h: h[0])
-    stage(conn, new_batch_id, [{"source_row": "retry-of-hold-%d" % h, "entity": e, "attr": a, "value": v, "source": s,
-                                "origin": o, "valid_from": vf, "valid_to": vt} for (h, sr, e, a, v, s, o, vf, vt, _t) in eligible])
+    # Every hold is retried; none picks a winner. Holds from one original batch share a sequence (so rows that
+    # disagreed there still disagree); later batches come later, and each row knows the last statement before it was
+    # first held (cross-family review of v0.3.8, replacing v0.3.8's newest-per-key choice).
+    order = {}
+    for h in sorted(eligible, key=lambda h: h[0]):
+        order.setdefault(h[11], len(order) + 1)
+    retry_of = {"retry-of-hold-%d" % h[0]: (order[h[11]], h[10]) for h in eligible}
+    stage(conn, new_batch_id, [{"source_row": "retry-of-hold-%d" % h[0], "entity": h[2], "attr": h[3], "value": h[4],
+                                "source": h[5], "origin": h[6], "valid_from": h[7], "valid_to": h[8]} for h in eligible])
     counts = {"released": 0, "carried": 0, "overtaken": 0}
 
     def finalize(c):
-        for (old_hold, new_hold) in older:
-            c.execute("UPDATE holds SET carried_to=? WHERE hold_id=?", (new_hold, old_hold))
-            counts["carried"] += 1
-        for (h, sr, e, a, v, s, o, vf, vt, held_at) in eligible:
+        for h in eligible:
             out = c.execute("SELECT outcome, ref FROM outcomes WHERE batch_id=? AND source_row=? AND entity=? AND attr=?",
-                            (new_batch_id, "retry-of-hold-%d" % h, e, a)).fetchone()
-            if out and out[0] in ("admitted", "corroborated"):
-                c.execute("UPDATE holds SET released_by=?, released_at=? WHERE hold_id=?", (decision_id, learned_at, h))
+                            (new_batch_id, "retry-of-hold-%d" % h[0], h[2], h[3])).fetchone()
+            if out and out[0] in ("admitted", "corroborated", "overtaken"):
+                c.execute("UPDATE holds SET released_by=?, released_at=? WHERE hold_id=?", (decision_id, learned_at, h[0]))
                 counts["released"] += 1
-                # The held word is older than any word recorded after it was held: if this retry replaced such a word,
-                # the newer one stays current and the retried row goes into history beside it (review lenses R1,
-                # finding 1: a retried PAUSED used to replace a CLOSED learned after PAUSED was held).
-                newer = c.execute("SELECT stmt_id FROM store WHERE superseded_by=? AND learned_at > ?",
-                                  (out[1], held_at)).fetchone() if out[0] == "admitted" else None
-                if newer:
-                    c.execute("UPDATE store SET superseded_at=NULL, superseded_by=NULL WHERE stmt_id=?", (newer[0],))
-                    c.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (learned_at, newer[0], out[1]))
-                    c.execute("UPDATE outcomes SET outcome='overtaken' WHERE batch_id=? AND source_row=? AND entity=? AND attr=?",
-                              (new_batch_id, "retry-of-hold-%d" % h, e, a))
-                    counts["overtaken"] += 1
-            elif out and out[0] == "held":
-                c.execute("UPDATE holds SET carried_to=? WHERE hold_id=?", (out[1], h))
+                counts["overtaken"] += out[0] == "overtaken"
+            elif out and out[0] == "held":   # carried forward, keeping the time of the word it holds
+                c.execute("UPDATE holds SET carried_to=? WHERE hold_id=?", (out[1], h[0]))
+                c.execute("UPDATE holds SET after_stmt=? WHERE hold_id=?", (h[10], out[1]))
                 counts["carried"] += 1
         return "%d released by %s (%d into history behind a newer word), %d carried forward" % (
             counts["released"], decision_id, counts["overtaken"], counts["carried"])
 
-    result = admit(conn, new_batch_id, learned_at, policy, finalize=finalize)
+    result = admit(conn, new_batch_id, learned_at, policy, finalize=finalize, retry_of=retry_of)
     result["released"] = counts["released"]
     result["overtaken"] = counts["overtaken"]
     return result

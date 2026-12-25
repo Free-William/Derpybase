@@ -52,7 +52,7 @@ Every part as a row, and the core and the four parts built on it (Brain Carnival
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |
 |---|---|---|
-| [The reference kernel](../kernel/README.md) | The gate and the store in about 1,130 lines of Python and SQLite plus its rules as rows, 257 witness checks, 99 deliberate breaks all caught |  |
+| [The reference kernel](../kernel/README.md) | The gate and the store in about 1,220 lines of Python and SQLite plus its rules as rows, 299 witness checks, 116 deliberate breaks all caught |  |
 | [The spec](../spec/DERPYbase-spec-draft-0.1-merge-5.md) | The whole design, draft 0.1 merge 5; Part 0.1 says which sections a goal needs |  |
 | [Semantic layer engine](../docs/12-the-semantic-layer.md) | Planner, relationships, transposing and result states: every architecture joined by keys, no cubes | [Studio](studio.md), [Enterprise](enterprise.md) |
 | [The viz kit](../semantic-layer/ux/viz/) | The default viewer's charts: every semantic-layer element is itself a viz, and Studio, Selves and team views draw with it | [Studio](studio.md) |

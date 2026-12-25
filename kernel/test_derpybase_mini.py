@@ -1539,8 +1539,15 @@ def test_review_0386_reviewed_binds_rows():
     now = [i for (i,) in conn.execute("SELECT stmt_id FROM current WHERE entity='cust:aster' AND approval='proposed'")]
     err = refused(db.approve, conn, "cust:aster", "owner", "D3", "2026-02-03T00:00Z", attr="status", reviewed=now)
     check("positive control: the statement IDs on screen now are approved", err is None, str(err))
+    db.stage(conn, "p3", [row("r1", "cust:aster", "status", "OPEN", "ai", "inferred")])
+    db.admit(conn, "p3", "2026-02-04T00:00Z")
+    seen = [i for (i,) in conn.execute("SELECT stmt_id FROM current WHERE entity='cust:aster' AND approval='proposed'")]
+    db.stage(conn, "extra", [row("r1", "cust:aster", "amount", "12.50", "ai", "inferred")])
+    db.admit(conn, "extra", "2026-02-04T00:01Z")
+    err = refused(db.approve, conn, "cust:aster", "owner", "D5", "2026-02-04T00:02Z", reviewed=seen)
+    check("a proposal added since the review (another attribute) is refused by statement IDs", err and "#" in err, str(err))
     conn = fresh()
-    db.stage(conn, "p", [row("r1", "cust:aster", "status", "CLOSED", "ai", "inferred", "2026-01-01"),
+    db.stage(conn, "p", [row("r1", "cust:aster", "status", "CLOSED", "ai", "inferred", "2026-01-01", "2026-05-31"),
                          row("r2", "cust:aster", "status", "OPEN", "ai", "inferred", "2026-06-01")])
     db.admit(conn, "p", "2026-02-01T00:00Z")
     err = refused(db.approve, conn, "cust:aster", "owner", "D4", "2026-02-03T00:00Z", attr="status",

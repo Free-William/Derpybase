@@ -23,7 +23,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 **What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work (in a real deployment the speed comes from the host database; see [what about size?](../docs/10-where-it-sits.md#what-about-size)), and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate; see STATUS.md for where they stand.
 
-**Status in one line:** the steward wrote it; Codex (another AI model) has reviewed its source in four rounds and accepted v0.3.1; BEAST-Claude ran v0.3.1's suite on Windows; v0.3.2 to v0.3.8 await review.
+**Status in one line:** the steward wrote it; Codex (another AI model) has reviewed its source in four rounds and accepted v0.3.1; BEAST-Claude ran v0.3.1's suite on Windows; v0.3.7 and v0.3.8 had a cross-family review; its fixes await re-review.
 
 **Its rules are rows too.** Since v0.3.7 the kernel reads its own rules from [`rows/`](rows/) at import: what each dictionary attribute does (`term-attrs.csv`), which decision effects release holds (`decision-effects.csv`), what a name may not contain (`name-checks.csv`) and the two clock settings (`settings.csv`). Each row says why, and `mutations.py` breaks rows as well as code. The history below is the team's own record; skip it unless you want the detail.
 
@@ -46,7 +46,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 cd kernel
 python3 test_derpybase_mini.py    # 41 tests, 258 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
-python3 mutations.py              # 99 deliberate breaks (92 in code, 7 in rows); each must make the tests fail (several minutes)
+python3 mutations.py              # 116 deliberate breaks (109 in code, 7 in rows); each must make the tests fail (several minutes)
 python3 bench_single_row.py       # one-row load time as the store grows to 260k rows (about a minute)
 python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
 python3 derpybase_cli.py --help   # the command line on a store file
@@ -102,8 +102,28 @@ another way: v0.3.7 already closed it, and test 26.3 now checks that path too.
 | 3 | `approve()` approved whatever was proposed at that moment, not what the person reviewed, and the decision named no value | `approve(..., reviewed={attr: value})` refuses if what is proposed now differs from what was reviewed. Every approval decision names the values it approved | 27.3 |
 | 4 | A COMMIT that failed (another process holding the file past the busy timeout) left the transaction open; later writes reported success and were lost on reopen (3 of 14) | A failed COMMIT rolls back before the error reaches the caller | 27.4 |
 | 5 | Two sources disagreeing about a dictionary setting in one batch: the one that sorted last won `allowed` or `type` (7 of 14) | Two sources of the same standing that disagree about one dictionary setting refuse the batch; a proposal beside an approved value still waits beside it | 27.5 |
-| 6 | Two holds on one key, held at different times, became HOLD-CONFLICT on retry, and nothing could release them | A retry takes the newest hold of each key; older holds of that key are carried to it | 27.6 |
+| 6 | Two holds on one key, held at different times, became HOLD-CONFLICT on retry, and nothing could release them | Holds from different batches are retried in the order they were held, so the later word replaces the earlier one (first fixed by keeping only the newest hold per key; the review below replaced that) | 27.6 |
 | 7 | `stage()` accepted new rows into an already admitted batch, and the identical replay was then refused (9 of 14) | Staging a new row into an admitted batch is refused; re-staging an identical row is still a no-op | 27.7 |
+
+### After the cross-family review (2026-12-25)
+
+Codex (on two machines) and Antigravity reviewed v0.3.8 and asked for changes. Each finding became a failing test first
+(tests 29.1 to 29.8), then a fix. The thread through most of them: a minute can't order two writes, so order now comes
+from the write sequence (statement and hold IDs), never from comparing times.
+
+| Finding | Change | Witness |
+|---|---|---|
+| A stale proposal written in the same minute as the newer approved value was approved over it | A proposal is stale if an approved value for its key was written after it (by statement ID) | 29.1 |
+| A retried hold replaced a word written after it was held in the same minute | Each hold keeps the last statement ID when it was made (`holds.after_stmt`); a retried row never replaces a word written after that | 29.2 |
+| A hold carried forward by a retry took the retry's time, so a later retry replaced words learned after the original hold | A carried hold keeps the original word's watermark | 29.3 |
+| A retried proposal waited beside an approved value written after it was held, so approving it later brought back the older word | It goes into history behind the newer approved value, counted as overtaken | 29.4 |
+| Keeping only the newest hold per key picked winners: a newer hold that still couldn't pass swallowed an older one that could; an inferred hold displaced an observed one; retrying HOLD-CONFLICT chose a side | Every hold is retried. Holds from one original batch share a sequence, so rows that disagreed there still disagree; later batches are written after earlier ones | 29.5 |
+| `reviewed={attr: value}` bound the words only: a swapped end date, or a second dated proposal, was approved unseen | `reviewed` takes the statement IDs the person saw (an exact set), or `{attr: (value, valid_from, valid_to)}`; a dict is refused when an attribute has several proposals. The decision names each statement ID | 29.6 |
+| Dictionary rows that disagreed over overlapping periods starting on different days were both admitted | The overlap check that data rows get also runs on dictionary rows of one standing | 29.7 |
+| The failed-COMMIT fix was witnessed only by a simulated error | A second connection's reader really blocks the COMMIT; the write rolls back and the next one persists | 29.8 |
+
+Holds written before this version have no watermark: a retry falls back to the last statement learned at or before
+their hold time. Store upgrades add the column.
 
 ## What changed in v0.3.7: the cold read (2026-12-25)
 
@@ -130,6 +150,25 @@ The Derpish kernel fork (`modules/derpish/findings/kernel`) gives the same answe
 fact is the kernel's own `_term` per (attribute, day), overlaps are a new fact with three new rows in `steps.csv`, and
 a batch with a bad name goes to the kernel. Not changed here: overlapping periods that arrive in *different* batches
 still both stay current (the C6 limit above), and decision effects aren't signed.
+
+### After the cross-family review (2026-12-25)
+
+Codex (on two machines) and Antigravity reviewed v0.3.7 and asked for changes. Each finding they reproduced became a
+failing test first (tests 28.1 to 28.6), then a fix:
+
+| Finding | Change | Witness |
+|---|---|---|
+| `approve()` could give a key a second meaning: an AI's dated draft waited beside the person's undated definition, and approving the term installed both (C8) | Approval checks C8 across every start date and refuses a meaning that differs from the approved one | 28.1 |
+| A release decision covered a hold made later in the same minute | A decision records the holds that existed when it was written (a watermark, under its write lock); a retry takes only those | 28.2 |
+| Two reads of one time could both say final with different answers: another process corrected T and moved on between the read's two queries | A read takes its rows and its finality from one snapshot (one read transaction, or the caller's) | 28.3 |
+| `term:`, `term: x` and `edge:` were keys | The name checks also apply to the name after `term:` or `edge:` | 28.4 |
+| A meaning of only zero-width characters, and a blank meaning of only spaces, were admitted | A meaning or blank meaning with nothing visible in it is refused | 28.5 |
+| Reopening a closed store with the defaults made it open | A store keeps its same-time rule in its `store_rules` table; opening it as the other rule is refused | 28.6 |
+
+The command line's `show --at` now says when its answer isn't final, and `mutations.py` runs its child suite in UTF-8
+(on Windows, `-E` dropped `PYTHONUTF8`). The reviewers split on the default: Codex preferred closed by default,
+Antigravity found open with a final flag acceptable. Open stays the default; the choice, with closed saved and when to
+revisit it, is a decision fork (`fork:kernel-same-time-default` in `modules/forks`).
 
 ## What changed in v0.3.6: the hostile hunt (2026-12-13)
 
@@ -334,25 +373,6 @@ python semantic_demo.py --json model.json    # the generated model for an interf
 **Multi-level dimensions are dictionary rows (2026-12-13).** A field names its level with `transform` (the date dimension's `day`, `week` starting Monday, `month`, `quarter`, `year`; `left3`; or `parent` for a code's group), says how levels nest with `hierarchy_parent` (pipe-separated when a level rolls up two ways: a day rolls up to its week and to its month), and a code level names the field below it with `group_of`. Each code's parent is a `parent_value` row on its `dimval:` entity, so specialty -> subgroup -> group is three rows per code, not code. The planner refuses a tree whose levels don't really nest (a week inside a month: a week can straddle two months) and a `group_of` chain that loops or switches attribute; a code with no parent row shows as `(ungrouped)`. Ossie exports `day` and `quarter` as portable SQL and reports `week` and `parent` as blocked rather than exporting the raw column.
 
 **Status:** written by the steward and run by it on 2026-11-30 in a Claude Code cloud container, **not in the team's WebAssembly sandbox**. It hasn't been reviewed or run by anyone else. `semantic_model_demo.json` is one generated copy of the model. Never edit it by hand.
-
-### After the cross-family review (2026-12-25)
-
-Codex (on two machines) and Antigravity reviewed v0.3.7 and asked for changes. Each finding they reproduced became a
-failing test first (tests 28.1 to 28.6), then a fix:
-
-| Finding | Change | Witness |
-|---|---|---|
-| `approve()` could give a key a second meaning: an AI's dated draft waited beside the person's undated definition, and approving the term installed both (C8) | Approval checks C8 across every start date and refuses a meaning that differs from the approved one | 28.1 |
-| A release decision covered a hold made later in the same minute | A decision records the holds that existed when it was written (a watermark, under its write lock); a retry takes only those | 28.2 |
-| Two reads of one time could both say final with different answers: another process corrected T and moved on between the read's two queries | A read takes its rows and its finality from one snapshot (one read transaction, or the caller's) | 28.3 |
-| `term:`, `term: x` and `edge:` were keys | The name checks also apply to the name after `term:` or `edge:` | 28.4 |
-| A meaning of only zero-width characters, and a blank meaning of only spaces, were admitted | A meaning or blank meaning with nothing visible in it is refused | 28.5 |
-| Reopening a closed store with the defaults made it open | A store keeps its same-time rule in its `store_rules` table; opening it as the other rule is refused | 28.6 |
-
-The command line's `show --at` now says when its answer isn't final, and `mutations.py` runs its child suite in UTF-8
-(on Windows, `-E` dropped `PYTHONUTF8`). The reviewers split on the default: Codex preferred closed by default,
-Antigravity found open with a final flag acceptable. Open stays the default; the choice, with closed saved and when to
-revisit it, is a decision fork (`fork:kernel-same-time-default` in `modules/forks`).
 
 ## Known limits (stated, not hidden)
 

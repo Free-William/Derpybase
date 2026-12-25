@@ -25,6 +25,7 @@ SQLite parity boundary (B35):
     coerce values on insert (`0 -> "0"`, `"01" -> 1`) before Derpish runs. When rebuilding or copying a `STRICT ANY`
     table, preserve `STRICT` (`PRAGMA table_list.strict`) and compare `typeof(col)` and exact `COLLATE BINARY` values
     against the source before counting; casting coerced values back to `TEXT` cannot recover them.
+    Checked views require allow_raw_view=True and an unchanged projection from one raw base table.
   - Source order contract: table-level operations that depend on input order (`in order of` ties, `first of`,
     `last of`, `without repeats`, first-hold selection) and row-level queries use `src.rowid` by default. That
     matches input order only on plain rowid tables loaded sequentially without explicit `rowid` overrides. An unread
@@ -597,7 +598,46 @@ def _rowid_alias_pk_status(con, schema, table, obj_type, is_without_rowid, pk_co
     return True, True
 
 
-def _sql_table_check(con, table, T, program, scope, *, require_raw=True, order_col=None, verify_order=True, schema=None):
+def _raw_view_problem(con, schema, view, fields, view_columns):
+    """Prove a direct projection. A cast back to TEXT cannot restore a lost leading zero."""
+    sql = con.execute("SELECT sql FROM %s.sqlite_master WHERE type='view' AND name=?" % _q(schema),
+                      (view,)).fetchone()[0]
+    # Accept only unchanged names from one table. TEMP views can rebind across schemas.
+    ident = r'(?:"(?:[^"]|"")+"|[a-zA-Z_][a-zA-Z_0-9]*)'
+    projection = rf'(?:\*|{ident}(?:\s*,\s*{ident})*)'
+    match = re.fullmatch(rf'CREATE\s+VIEW\s+{ident}\s+AS\s+SELECT\s+({projection})\s+FROM\s+({ident})\s*',
+                         sql, re.I | re.ASCII)
+    if not match or schema == "temp":
+        return ("view %r cannot prove raw keys survive casts or expressions unchanged. "
+                "Use a direct projection of a raw table in the same persistent schema" % view)
+    def unquote(token):
+        return token[1:-1].replace('""', '"') if token.startswith('"') else token
+
+    selected, source = match.groups()
+    source = unquote(source)
+    if selected != "*":
+        # SQLite can silently rename repeated columns and TRUE/FALSE. A raw
+        # source column with the resulting name need not be the one read.
+        tokens = re.findall(ident, selected, re.ASCII)
+        names = [unquote(token) for token in tokens]
+        expressions = {"null", "true", "false", "current_date", "current_time", "current_timestamp"}
+        if (any(_sqlite_fold(token) in expressions for token in tokens)
+                or len({_sqlite_fold(name) for name in names}) != len(names)
+                or names != list(view_columns)):
+            return "view %r needs unique raw columns with unchanged names and no expressions" % view
+    _, _, kind, _, strict = _sql_table_meta(con, source, schema=schema)
+    if kind != "table":
+        return "view %r needs a direct raw base table, found %r" % (view, source)
+    columns = {r[1]: r for r in con.execute("PRAGMA %s.table_xinfo(%s)" % (_q(schema), _q(source)))}
+    for field in fields:
+        col = columns.get(field)
+        if col is None or col[6] or _sqlite_fold((col[2] or "").strip()) != ("any" if strict else ""):
+            return ("view %r cannot verify raw column %r on %r. Affinity or a generated value "
+                    "can change keys such as 007 to 7" % (view, field, source))
+    return None
+
+
+def _sql_table_check(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None):
     """Run SQLite preflight checks and return `(problems, resolved_schema, resolved_name, fields)`."""
     _sql, fields, _kind = _compile_sql_with_fields(T, program, scope, table, order_col=order_col)
     if schema is not None and (not isinstance(schema, str) or not schema):
@@ -641,8 +681,19 @@ def _sql_table_check(con, table, T, program, scope, *, require_raw=True, order_c
         con, resolved_schema, resolved_name or table, obj_type, is_without_rowid, pk_cols,
     )
 
+    if require_raw and obj_type == "view":
+        problem = (_raw_view_problem(con, resolved_schema, resolved_name, fields, declared) if allow_raw_view else
+                   "view %r can hide casts or affinity changes to raw keys. Pass allow_raw_view=True "
+                   "for a direct projection of raw columns" % table)
+        if problem:
+            return problems + [problem], resolved_schema, resolved_name, fields
+
     if require_raw and obj_type == "table":
+        generated = {row[1] for row in xinfo if row[6] in (2, 3)}
         for col in fields:
+            if col in generated:
+                problems.append("generated column %r on table %s cannot verify raw input" % (col, table))
+                continue
             if col not in declared:
                 continue
             ctype = declared[col]
@@ -721,7 +772,7 @@ def _sql_table_check(con, table, T, program, scope, *, require_raw=True, order_c
     return problems, resolved_schema, resolved_name, fields
 
 
-def sql_table_problems(con, table, T, program, scope, *, require_raw=True, order_col=None, verify_order=True, schema=None):
+def sql_table_problems(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None):
     """Check `table` on SQLite connection `con` against the Derpish SQL parity boundary for `(program, scope)`.
 
     Resolves unqualified `table` in SQLite's exact schema lookup order (`temp`, `main`, attached schemas in
@@ -732,7 +783,8 @@ def sql_table_problems(con, table, T, program, scope, *, require_raw=True, order
       1. `table` exists as a table or view.
       2. Every column in `sql_fields(T, program, scope)` is declared with an exact case-sensitive name (catching
          SQLite's case-insensitive binding, e.g. `Person` silently binding `person`).
-      3. When `require_raw=True` and `table` is a real table (not a view), every referenced column uses raw staging:
+      3. With `require_raw=True`, views require `allow_raw_view=True` and a direct SELECT * or unchanged
+         column list from one raw table in the same persistent schema. Every referenced column must be non-generated and use raw staging:
          either an untyped column (`""`) on a non-STRICT table or `ANY` on a `STRICT` table (catching `TEXT`,
          `NUMERIC`, `INTEGER`, `REAL`, and non-STRICT `ANY` which has `NUMERIC` affinity).
       4. Source-order contract across the ENTIRE declared schema (including columns the recipe never reads):
@@ -745,35 +797,35 @@ def sql_table_problems(con, table, T, program, scope, *, require_raw=True, order
     """
     return _sql_table_check(
         con, table, T, program, scope,
-        require_raw=require_raw, order_col=order_col, verify_order=verify_order, schema=schema,
+        require_raw=require_raw, allow_raw_view=allow_raw_view, order_col=order_col, verify_order=verify_order, schema=schema,
     )[0]
 
 
-def check_sql_table(con, table, T, program, scope, *, require_raw=True, order_col=None, verify_order=True, schema=None):
+def check_sql_table(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None):
     """Validate `table` via `sql_table_problems`, raising `SQLTableError` if any boundary check fails."""
     problems, _resolved_schema, _resolved_name, fields = _sql_table_check(
         con, table, T, program, scope,
-        require_raw=require_raw, order_col=order_col, verify_order=verify_order, schema=schema,
+        require_raw=require_raw, allow_raw_view=allow_raw_view, order_col=order_col, verify_order=verify_order, schema=schema,
     )
     if problems:
         raise SQLTableError("; ".join(problems))
     return fields
 
 
-def checked_sql(con, table, T, program, scope, *, require_raw=True, order_col=None, verify_order=True, schema=None):
+def checked_sql(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None):
     """Validate `table` on `con` and return SQL whose source FROM binds the resolved schema and table as separately
     quoted identifiers (`"schema"."table"`), preventing stale statement-cache hits when schemas change on `con`.
     """
     problems, resolved_schema, resolved_name, _fields = _sql_table_check(
         con, table, T, program, scope,
-        require_raw=require_raw, order_col=order_col, verify_order=verify_order, schema=schema,
+        require_raw=require_raw, allow_raw_view=allow_raw_view, order_col=order_col, verify_order=verify_order, schema=schema,
     )
     if problems:
         raise SQLTableError("; ".join(problems))
     return to_sql(T, program, scope, resolved_name or table, order_col=order_col, schema=resolved_schema)
 
 
-def run_sql_table(con, table, T, program, scope, *, require_raw=True, order_col=None, verify_order=True, schema=None):
+def run_sql_table(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None):
     """Validate `table` on `con`, bind the resolved `"schema"."table"` in the source FROM, and execute the query.
 
     Keeps preflight and execution together so connections with `cached_statements > 0` always read the exact table
@@ -781,7 +833,7 @@ def run_sql_table(con, table, T, program, scope, *, require_raw=True, order_col=
     """
     sql = checked_sql(
         con, table, T, program, scope,
-        require_raw=require_raw, order_col=order_col, verify_order=verify_order, schema=schema,
+        require_raw=require_raw, allow_raw_view=allow_raw_view, order_col=order_col, verify_order=verify_order, schema=schema,
     )
     return con.execute(sql).fetchall()
 

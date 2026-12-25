@@ -56,6 +56,40 @@ def t2_planner_prefers_cheapest_and_explains():
     check("receipt written", len(k.receipts(conn, r["receipt"])) >= 9)
 
 
+def t3_c78_hold_span():
+    conn, _ = fresh()
+    days = ("2046-05-31", "2046-06-01", "2046-06-30", "2046-07-01")
+    rows = []
+    for i, day in enumerate(days):
+        entity = "hwclm:DAY%d#1" % i
+        rows.extend([(entity, "hw_claim_id", "DAY%d" % i), (entity, "service_from", day),
+                     (entity, "paid_delta", "64.00"), (entity, "claim_form", "PROF"),
+                     (entity, "bill_kind", "TELE", days[1], days[2])])
+    sl.admit_rows(conn, "day-holds", rows, "2099-02-01T00:00:00Z", origin="observed")
+    for day, count in zip((*days, None), (0, 4, 4, 0, 4)):
+        pos = sl.keyset(conn, "held(bill_kind)", "hwclm", valid_on=day)
+        neg = sl.keyset(conn, "not held(bill_kind)", "hwclm", valid_on=day)
+        check("held keys and complement on %s" % day, pos["count"] == neg["of"] - neg["count"] == count)
+    check("valid days cannot reveal future holds", sl.keyset(conn, "held(bill_kind)", "hwclm",
+          valid_on=days[1], known_at=demo.SURFACES_AT)["count"] == 0)
+    for month, label, amount in (("05", "(not recorded)", 64), ("06", "(held)", 128), ("07", "(not recorded)", 64)):
+        req = dict(measures=["paid_amount"], dimensions=["bill_kind"], filters={"service_month": "2046-" + month})
+        r = sl.plan(conn, req, record=False)
+        check("hold label on service month " + month, r["rows"] == [{"bill_kind": label, "paid_amount": amount}])
+
+    sl.admit_rows(conn, "month-hold", [
+        ("member:H", "plan_code", "SPAN", "2024-05-01", "2024-07-31"),
+        ("member:H", "sex", "X", "2024-06-30", "2024-06-30")], "2099-03-01T00:00:00Z", origin="observed")
+    sl.build_timeseries(conn, "member", "2099-03-02T00:00:00Z")
+    for surface in ("surface:tall", "surface:timeseries_member"):
+        req = dict(measures=["member_months"], dimensions=["coverage_month", "sex"],
+                   filters={"plan_code": "SPAN"}, force_surface=surface)
+        r = sl.plan(conn, req, record=False, _witness=True)
+        check("one held day affects only its month on " + surface, r.get("rows") == [
+            {"coverage_month": "2024-" + month, "sex": label, "member_months": 1}
+            for month, label in (("05", "(not recorded)"), ("06", "(held)"), ("07", "(not recorded)"))])
+
+
 def t3_two_clocks():
     conn, _ = fresh()
     req = {"measures": ["paid_amount"], "dimensions": ["claim_form"], "filters": {"service_month": "2024-01"}}

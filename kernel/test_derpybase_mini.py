@@ -1837,6 +1837,34 @@ def test_rereview2_0385_separate_period_conflicts():
     check("both sides of the January conflict retry without the March one", err is None, str(err))
 
 
+# 32.1 Review lenses NB60: a reversed period never hides an undefined attribute or a wrong type. The batch is refused,
+# as it is with a forward period; a well-formed reversed period is still held.
+def test_lens_nb60_reversed_span_after_term_checks():
+    for r, why in ((row("1", "cust:aster", "no_such_attr", "x", "crm", "observed", "2026-03-01", "2026-02-01"), "undefined attribute"),
+                   (row("1", "cust:aster", "amount", "lots", "crm", "observed", "2026-03-01", "2026-02-01"), "wrong type")):
+        conn = fresh()
+        db.stage(conn, "b", [r])
+        err = refused(db.admit, conn, "b", "2026-02-02T00:00Z")
+        check("a row with an %s and a reversed period is refused, not held" % why, err is not None, str(err))
+    conn = fresh()
+    db.stage(conn, "b", [row("1", "cust:aster", "amount", "5", "crm", "observed", "2026-03-01", "2026-02-01")])
+    res = db.admit(conn, "b", "2026-02-02T00:00Z")
+    check("positive control: a well-formed row with a reversed period is held", res["held"] == 1, str(res))
+
+
+# 32.2 Review lenses NB61: a 'name' value can't hold an SQL comment ("--").
+def test_lens_nb61_name_refuses_comment():
+    check("'a--b' isn't a name", not db._type_ok("name", "a--b"))
+    check("positive control: 'a-b' is a name", db._type_ok("name", "a-b"))
+
+
+# 32.3 Review lenses NB71a: a number padded with Unicode spaces isn't a number (it would be stored as given, and SQLite
+# reads it as 0). Witnesses the cold read's break 9 fix, which stopped trimming typed values.
+def test_lens_nb71a_unicode_padding_not_a_number():
+    check("an ideographic space before 500.00 isn't a decimal", not db._type_ok("decimal", "\u3000500.00"))
+    check("...nor before an integer", not db._type_ok("integer", "\u30005"))
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for t in tests:

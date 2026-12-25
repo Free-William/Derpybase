@@ -345,6 +345,19 @@ def edge_cases():
     out += [("E13 counts 2022 (nobody eligible) and 2023 (2 eligible), not 2024Q1 or the absent 2024-2025", ev["E13"], 2)]
     db.close()
 
+    # 12. E09 counts a repeat only on a known administration day: two copies on one day are one repeat, while NULL,
+    # blank and impossible dates are not repeats and are counted apart (codex beast E09)
+    db = db_with_tables()
+    measures(db, False)
+    db.execute("INSERT INTO c_member (medicaid_id, dob, death) VALUES ('A', '1950-01-01', '')")
+    for i, day in enumerate(["2023-12-05", "12/5/2023", None, None, "", "", "2023-02-29", "2023-02-29"]):
+        db.execute("INSERT INTO raw_IMMUNIZ (registry_record_id, member_medicaid_id, admin_date) VALUES (?, 'A', ?)",
+                   ("Q%d" % i, day))
+    measures(db, False)
+    ev = {r["evidence"]: r["value"] for r in measure_evidence(db)}
+    out += [("E09 counts one repeat on a known day; E17 counts 6 records with no usable date", (ev["E09"], ev["E17"]), (1, 6))]
+    db.close()
+
     return out
 
 

@@ -212,7 +212,7 @@ async function check() {
       const want = st[i];
       if (want === 2 || want >= 4) held++;
       if (want >= 4) { (known && yes === want - 4) ? own++ : wrong++; continue; }
-      if (!known) { if (want === 2) agree++; else edge++; continue; }
+      if (!known) { if (want === 2) agree++; else if (p.allow_lane_edge) edge++; else wrong++; continue; }
       if (p.kind === "bits") { (want === yes) ? agree++ : wrong++; }
       else { (want === 3 && val[i] === V[(o.val >> 2) + i]) ? agree++ : wrong++; }
     }
@@ -222,8 +222,8 @@ async function check() {
   const R = Object.values(res).filter(r => !r.skipped), skipped = Object.keys(res).filter(k => res[k].skipped);
   const bad = R.reduce((s, r) => s + r.wrong, 0), edges = R.reduce((s, r) => s + r.lane_edge_holds, 0), owns = R.reduce((s, r) => s + r.own_rule, 0);
   const el = $("#check"); el.className = bad ? "bad" : "ok";
-  el.textContent = bad ? `${fmt(bad)} answers differ from the Derpish interpreter.` :
-    `Checked in this tab: the first ${fmt(S)} rows of ${skipped.length ? R.length + " of " + M.programs.length : "all " + M.programs.length} programs give the interpreter's answers` + (edges ? `; ${fmt(edges)} more are held at a lane edge where the interpreter answers` : "") + (owns ? `; ${fmt(owns)} are decided by "any of"'s own rule where today's interpreter gives up (its fix is PR 525)` : "") + ". Never a different answer." + (skipped.length ? ` Not rechecked: ${skipped.join(", ")} (a slider has moved; the interpreter's answers are for the starting values).` : "");
+  el.textContent = bad ? `${fmt(bad)} ${bad === 1 ? "answer differs" : "answers differ"} from the Derpish interpreter.` :
+    `Checked in this tab: the first ${fmt(S)} rows of ${skipped.length ? R.length + " of " + M.programs.length : "all " + M.programs.length} programs give the interpreter's answers` + (edges ? `; ${fmt(edges)} more are held at a lane edge where the interpreter answers` : "") + (owns ? `; ${fmt(owns)} are decided by "any of"'s own rule where the interpreter held` : "") + ". Never a different answer." + (skipped.length ? ` Not rechecked: ${skipped.join(", ")} (a slider has moved; the interpreter's answers are for the starting values).` : "");
   mark("checked");
 }
 
@@ -297,7 +297,7 @@ function buildTiles() {
   const bg = tileEl("big", "Share of big bills", "is big");
   bg.innerHTML = `<div class="ctl"></div><div class="big" id="btotal">-</div><div class="small" id="bnote"></div><svg id="bchart" width="100%" height="60"></svg>`;
   addControl(bg.querySelector(".ctl"), "big line", "big-bill line", 10000, 2000000, 10000, v => "$" + fmt(Math.round(v / 100)));
-  tileEl("notes", "On time, or has a note", "on time or noted").innerHTML = `<div id="nchips" class="legend"></div><div class="small">Any of: a known yes on either side decides, even when the other side is held. Today&rsquo;s interpreter holds those instead (its fix is PR 525), so they are counted apart.</div>`;
+  tileEl("notes", "On time, or has a note", "on time or noted").innerHTML = `<div id="nchips" class="legend"></div><div class="small">Any of: a known yes on either side decides, even when the other side is held. A missing or blank note counts as no note.</div>`;
   tileEl("cost", "Cost per member", "cost per member").innerHTML = `<div id="cchips" class="legend"></div><div class="small">Divided by holds fractions and zero members; the lane has no fractions yet (open fork option: fraction-lane).</div>`;
   tileEl("timing", "Speed, this tab").innerHTML = `<div class="timing" id="tm"></div><p><button id="runbench">Run the speed test (about 20 s)</button> <button id="copybench" hidden>Copy results</button></p><div class="timing" id="bsum"></div>`;
   $("#runbench").addEventListener("click", async () => { $("#runbench").disabled = true; $("#runbench").textContent = "Running..."; bench.steps = []; await runBench();

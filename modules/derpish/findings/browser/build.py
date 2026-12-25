@@ -102,6 +102,7 @@ def bills(n, seed=18):
     cents[t(9)] = -cents[t(9)]                          # B9 refunds as negative cents
     note[t(10)] = 1                                     # B10 spaces-only note (blank code) ...
     known["note"][t(11)] = False                        # B11 ... and no note at all
+    note[t(11)] = 0   # D07: invalid + nonzero means held, not missing. Copy both lanes into B13 below.
     paid[t(12)] = due[t(12)]                            # B12 paid on the due day itself
     cols = {"due": due, "paid": paid, "visits": visits, "cents a visit": cents, "members": members, "note": note}
     dup = np.flatnonzero(t(13))                         # B13 exact duplicate of the row before (no identity key)
@@ -217,7 +218,7 @@ def expect(T, progs, data, tag, s):
 
 def own_rule(T, program, r):
     """'any of' by its own rule (PR 524): a known yes on either side decides even when the other side is held.
-    The interpreter can't apply it yet, because its compare words raise on a missing day (PR 525 is the fix)."""
+    Keep the separate count for older interpreters that raised on a missing day before PR 525."""
     if program != "on time or noted":
         return None
     on_time = bits.interpreter(T, "paid on time", SCOPE, "bill", r)
@@ -278,6 +279,7 @@ def main():
         "first_month": FIRST_DAY.year * 12 + FIRST_DAY.month - 1, "months": 48,
         "programs": [{"program": p, "export": slug(p), "inputs": prog.inputs, "gives": prog.answer,
                       "kind": [x for x in prog.steps if x["name"] == prog.answer][0]["kind"],
+                      "allow_lane_edge": T.programs[(p, SCOPE)]["allow_lane_edge"] == "yes",
                       "says": T.programs[(p, SCOPE)]["says"], "about": T.programs[(p, SCOPE)]["about"],
                       "steps": [{"name": r["name"], "word": r["word"], "args": r["args"]}
                                 for r in T.steps[(p, SCOPE)]]}

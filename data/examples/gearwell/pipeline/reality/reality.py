@@ -60,6 +60,10 @@ def descendants(parts):
     return out
 
 
+# numbers in the rows are compared as numbers, never as text
+NUMERIC = {"min_years": " INTEGER", "max_years": " INTEGER", "min_days": " INTEGER"}
+
+
 def install(db):
     """The knowledge rows as tables beside the load, and the flag tables if a saved load predates them."""
     db.execute("CREATE TABLE IF NOT EXISTS c_px (ver, px, day)")
@@ -75,7 +79,7 @@ def install(db):
                           ("r_repeat", ["grp", "system", "prefix", "min_days", "label", "source"], rows("repeats.csv")),
                           ("r_trait", ["grp", "prefix", "value", "label", "source"], rows("traits.csv"))):
         db.execute("DROP TABLE IF EXISTS %s" % t)
-        db.execute("CREATE TABLE %s (%s)" % (t, ", ".join(cols)))
+        db.execute("CREATE TABLE %s (%s)" % (t, ", ".join(c + NUMERIC.get(c, "") for c in cols)))
         db.executemany("INSERT INTO %s VALUES (%s)" % (t, ",".join("?" * len(cols))), [[r[c] for c in cols] for r in data])
     db.execute("DROP TABLE IF EXISTS r_desc")
     db.execute("CREATE TABLE r_desc (anc, des)")
@@ -103,7 +107,10 @@ def run(db, label=None):
     for r in rows("rules.csv"):
         hits = db.execute(r["sql"]).fetchall()
         counts[r["rule"]] = len(hits)
-        for member, day, a_chain, a_what, a_day, b_chain, b_what, detail in hits:
+        for hit in hits:
+            # a rule may return a ninth column: this flag's own kind (R06 makes questions and verdicts)
+            member, day, a_chain, a_what, a_day, b_chain, b_what, detail = hit[:8]
+            kind = hit[8] if len(hit) > 8 and hit[8] else kinds[r["rule"]]
             f = flag_id(r["rule"], member, a_chain, b_chain)
             if f in seen:
                 continue
@@ -112,7 +119,7 @@ def run(db, label=None):
             old = db.execute("SELECT status FROM r_flag WHERE flag = ?", (f,)).fetchone()
             if old is None:
                 db.execute("INSERT INTO r_flag VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                           (f, r["rule"], kinds[r["rule"]], member, day, a_chain, a_what, a_day, b_chain, b_what, detail,
+                           (f, r["rule"], kind, member, day, a_chain, a_what, a_day, b_chain, b_what, detail,
                             found, "open", label, label))
                 db.execute("INSERT INTO r_flag_log VALUES (?,?,?,?)", (label, f, "open", "first seen"))
             else:
@@ -120,7 +127,7 @@ def run(db, label=None):
                 if old[0] != status:
                     db.execute("INSERT INTO r_flag_log VALUES (?,?,?,?)", (label, f, status, "evidence is back"))
                 db.execute("UPDATE r_flag SET day = ?, a_what = ?, a_day = ?, b_what = ?, detail = ?, found_drop = ?, "
-                           "status = ?, last_run = ? WHERE flag = ?", (day, a_what, a_day, b_what, detail, found, status, label, f))
+                           "status = ?, last_run = ?, kind = ? WHERE flag = ?", (day, a_what, a_day, b_what, detail, found, status, label, kind, f))
     for (f,) in db.execute("SELECT flag FROM r_flag WHERE status = 'open'").fetchall():
         if f not in seen:
             db.execute("UPDATE r_flag SET status = 'evidence changed', last_run = ? WHERE flag = ?", (label, f))

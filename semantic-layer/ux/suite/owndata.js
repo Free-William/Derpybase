@@ -174,6 +174,8 @@
       var name = dec.decode(u8.subarray(at + 46, at + 46 + nl));
       if (method !== 0) throw new Error(name + ' is compressed; a Studio extract stores every part as is');
       var lnl = v.getUint16(off + 26, true), lxl = v.getUint16(off + 28, true), start = off + 30 + lnl + lxl;
+      if (Object.prototype.hasOwnProperty.call(out, name)) throw new Error(name + ' appears twice in the zip');
+      if (k === 0 && name !== 'extract.json') throw new Error('extract.json must come first');
       out[name] = u8.subarray(start, start + size); at += 46 + nl + xl + cl;
     }
     return out;
@@ -184,12 +186,16 @@
     return file.arrayBuffer().then(function (buf) {
       var parts = unzipStored(buf), head = JSON.parse(dec.decode(parts['extract.json'] || new Uint8Array()));
       if (head.format !== 'derpybase-studio-extract') throw new Error('extract.json does not name the Studio extract format');
+      var listed = {'extract.json': 1}; head.parts.forEach(function (p) { listed[p.path] = 1; });   /* every file in the zip is listed and checked, nothing more */
+      var stray = Object.keys(parts).filter(function (n) { return !listed[n]; }); if (stray.length) throw new Error('extract.json does not list ' + stray.join(', '));
       return Promise.all(head.parts.map(function (p) {
         var b = parts[p.path]; if (!b || b.length !== p.bytes) return Promise.reject(new Error(p.path + ' is missing or the wrong size'));
         return crypto.subtle.digest('SHA-256', b).then(function (d) { if (hex(d) !== p.sha256) throw new Error(p.path + ' does not match its checksum'); });
       })).then(function () {
         var csvOf = function (path) { var g = parseDelimited(dec.decode(parts[path]), ','), hd = g[0]; return g.slice(1).filter(function (r) { return r.length > 1; }).map(function (r) { var o = {}; hd.forEach(function (c, i) { o[c] = r[i]; }); return o; }); };
-        var dss = csvOf('semantic/rows/datasets.csv'), fds = csvOf('semantic/rows/fields.csv'), first = null;
+        var dss = csvOf('semantic/rows/datasets.csv'), fds = csvOf('semantic/rows/fields.csv'), first = null, empty = [];
+        dss = dss.filter(function (d) { var g = parts['semantic/' + d.file] ? parseDelimited(dec.decode(parts['semantic/' + d.file]), ',') : []; if (g.length > 1) return true; empty.push(d.title); return false; });   /* a dataset with a header and no rows (no flags yet) is noted, not a failure */
+        if (!dss.length) throw new Error('every dataset in it is empty');
         dss.forEach(function (d) {
           var said = {}; fds.forEach(function (f) { if (f.dataset === d.id) said[f.field] = { dimension: 'dim', label: 'label', time: 'time' }[f.kind] || ''; });
           var t = build(parseDelimited(dec.decode(parts['semantic/' + d.file]), ','), d.title, said);
@@ -204,7 +210,7 @@
           first = first || id;
         });
         keep(); A().pickDataset(first);
-        A().toast('Opened ' + head.title + ': ' + dss.length + ' dataset' + (dss.length === 1 ? '' : 's') + ', ' + head.parts.length + ' parts, every checksum matched.');
+        A().toast('Opened ' + head.title + ': ' + dss.length + ' dataset' + (dss.length === 1 ? '' : 's') + ', ' + head.parts.length + ' parts, every checksum matched.' + (empty.length ? ' Empty, so not opened: ' + empty.join(', ') + '.' : ''));
         var dl = document.getElementById('owndlg'); if (dl) dl.remove();
         return first;
       });

@@ -260,16 +260,31 @@ _NON_MODIFIER_WORDS = frozenset({
     "it", "its", "this", "that", "these", "those", "or", "and", "not", "no",
 })
 _ALL_DOMAIN_WORDS = frozenset(w for dom in DOMAINS.values() for w in dom)
-_LABEL_REF_PREFIX = re.compile(
-    r"(?:(?<![a-z0-9])(?:captioned|labeled|labelled|named|titled|called|"
-    r"(?:labeled|labelled|named|titled|called)\s+as)\s+|"
-    r"(?<![a-z0-9])(?:caption|label|title|name|folder)\s*:\s*)$",
+_APOS = r"['\u2019\u02bc]"
+_LABEL_REF_VERB_SUFFIX = re.compile(
+    r"(?<![a-z0-9])(?:captioned|labeled|labelled|named|titled|called|"
+    r"(?:captioned|labeled|labelled|named|titled|called)\s+as)\s+$",
+    re.I,
+)
+_LABEL_REF_COLON_SUFFIX = re.compile(
+    r"(?<![a-z0-9])(?:caption|label|title|name|folder)\s*:\s*$",
+    re.I,
+)
+_AGG_SUBJECT_WORD = re.compile(
+    r"\b(?:aggregation|aggregations|summarization|summarizations|summary|summaries|"
+    r"calculation|calculations|rollup|rollups|summarize|summarizing|"
+    r"operation|method|function)\b",
     re.I,
 )
 _PASSIVE_DISPLAY_AS_SUFFIX = re.compile(r"(?<![a-z0-9])(?:shown|displayed)\s+as\s+$", re.I)
 _CLAUSE_START_BEFORE_SUBJ = r"(?:^|[.!?;:(\n]\s*|,\s*|\b(?:that|where|and|but|while|so)\s+)"
 _DISPLAY_COPULA = r"(?:(?:is|was|will\s+be|would\s+be|should\s+be|to\s+be|can\s+be|may\s+be)\s+)?"
-_NOUN_HEAD_END = r"(?![a-z0-9_']|\s+(?:aggregation|summarization|summary|calculation|rollup)\b)"
+_STANDALONE_DEFAULT_SUBJ = re.compile(
+    r"(?:^|[.!?;:(\n,]\s*|\b(?:and|but|while|so|where|that|whose)\s+)"
+    r"(?:the|its|this|that)\s+default\s+" + _DISPLAY_COPULA + r"$",
+    re.I,
+)
+_NOUN_HEAD_END = r"(?![a-z0-9_'\u2019\u02bc]|\s+(?:default\s+)?(?:aggregation|summarization|summary|calculation|rollup)\b)"
 _LABEL_AS_COMPLEMENT = (
     r"\s+as\s+(?:"
     r"(?:(?:a|an|the)\s+)?(?:(?:foreign|primary|surrogate|technical|hidden|visible)\s+)?"
@@ -317,6 +332,32 @@ def _subject_names(rows):
     return out
 
 
+def _is_label_ref_context(before, after):
+    """True for explicit naming/label cues unless the subject or complement is an aggregation."""
+    if _PASSIVE_AGG_AFTER.search(after):
+        return False
+    m_colon = _LABEL_REF_COLON_SUFFIX.search(before)
+    if m_colon:
+        seg = re.split(r"[.!?;:(\n,]", before[:m_colon.start()])[-1]
+        return not _AGG_SUBJECT_WORD.search(seg)
+    m_verb = _LABEL_REF_VERB_SUFFIX.search(before)
+    if not m_verb:
+        return False
+    prefix = before[:m_verb.start()]
+    sent = re.split(r"[.!?;:\n]", prefix)[-1]
+    clauses = re.split(
+        r"(?:,\s*(?:and|but|while|so)\b|,\s+|\b(?:and|but|while|so|whose|where|that)\b)",
+        sent,
+        flags=re.I,
+    )
+    tail = clauses[-1]
+    tail_head = re.sub(r"^\s*(?:(?:which|that|it)\s+)?" + _DISPLAY_COPULA + r"$", "", tail, flags=re.I).strip()
+    scope = tail if tail_head else sent
+    if _AGG_SUBJECT_WORD.search(scope) or _STANDALONE_DEFAULT_SUBJ.search(scope):
+        return False
+    return True
+
+
 def _is_passive_display_label_context(before, after, rows):
     """True only when passive 'shown/displayed as' clearly refers to the field or its label."""
     if not _PASSIVE_DISPLAY_AS_SUFFIX.search(before):
@@ -326,15 +367,15 @@ def _is_passive_display_label_context(before, after, rows):
     prefix = _PASSIVE_DISPLAY_AS_SUFFIX.sub("", before)
     subj_parts = [re.escape(s) for s in _subject_names(rows)]
     label_noun = r"(?:(?:column|field)\s+)?(?:caption|label|display\s+name|title|name)" + _NOUN_HEAD_END
-    owners = [r"(?:the|its|this|that|(?:the\s+)?(?:column|field)(?:'s)?)"]
+    owners = [r"(?:the|its|this|that|(?:the\s+)?(?:column|field)(?:" + _APOS + r"s)?)"]
     if subj_parts:
-        owners.append(r"(?:%s)'s" % "|".join(subj_parts))
+        owners.append(r"(?:%s)%ss" % ("|".join(subj_parts), _APOS))
     subj_choices = [
         r"(?:the|this|that)\s+(?:column|field)" + _NOUN_HEAD_END,
         r"(?:%s)\s+%s" % ("|".join(owners), label_noun),
     ]
     if subj_parts:
-        subj_choices.append(r"(?:%s)(?![a-z0-9_.'])" % "|".join(subj_parts))
+        subj_choices.append(r"(?:%s)(?![a-z0-9_.'\u2019\u02bc])" % "|".join(subj_parts))
     field_or_label = r"(?:%s)" % "|".join(subj_choices)
     if re.search(
         _CLAUSE_START_BEFORE_SUBJ + field_or_label + r"(?:\s*\([^)]*\))?\s+" + _DISPLAY_COPULA + r"$",
@@ -359,7 +400,7 @@ def _is_passive_display_label_context(before, after, rows):
 
 
 def _is_multiword_label_context(before, after, rows=()):
-    if _LABEL_REF_PREFIX.search(before):
+    if _is_label_ref_context(before, after):
         return True
     if _is_passive_display_label_context(before, after, rows):
         return True

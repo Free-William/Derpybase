@@ -452,7 +452,7 @@ class TemplateExplain(unittest.TestCase):
         # Exact review repros from PR 1126 rechecks: caption "Distinct count" while summarize=sum.
         rows = [dict(r) for r in SAMPLE_ROWS]
         next(r for r in rows if r["attr"] == "caption")["value"] = "Distinct count"
-        for bad in (
+        bad_templates = [
             "The measure uses distinct count.",
             "Default aggregation: distinct count.",
             "Summarized by distinct count.",
@@ -463,15 +463,38 @@ class TemplateExplain(unittest.TestCase):
             "The aggregation is displayed as distinct count.",
             "The chart shows distinct count as the default aggregation.",
             "The proposal shows distinct count as the default aggregation.",
-            "The chart displays distinct count as the measure's default aggregation.",
             "The aggregation of the column is shown as distinct count.",
             "It is shown as distinct count.",
             "Distinct count is shown as the default aggregation.",
             "Distinct count is shown in the chart as the default aggregation.",
-            "Distinct count is the field's default aggregation.",
             "The column is shown as distinct count by default.",
             "paid_amt is shown as distinct count by default.",
-        ):
+            "The default aggregation is called distinct count.",
+            "The default aggregation is labeled as distinct count.",
+            "The default aggregation is named distinct count.",
+            "The default aggregation is labelled distinct count.",
+            "The aggregation is titled distinct count.",
+            "The summarization is called distinct count.",
+            "The default is called distinct count.",
+            "The default is labeled as distinct count.",
+            "The default aggregation is sum, and it is called distinct count.",
+            "paid_amt is a measure whose default aggregation is labeled as distinct count.",
+            "The measure uses an aggregation called distinct count.",
+            "paid_amt is called distinct count by default.",
+            "paid_amt is labeled as distinct count as the default aggregation.",
+            "Aggregation label: distinct count.",
+            "Default aggregation name: distinct count.",
+        ]
+        for mark in ("'", "\u2019"):
+            bad_templates.extend([
+                f"The chart displays distinct count as the measure{mark}s default aggregation.",
+                f"Distinct count is the field{mark}s default aggregation.",
+                f"The field{mark}s default aggregation is shown as distinct count.",
+                f"paid_amt{mark}s default aggregation is shown as distinct count.",
+                f"The field{mark}s default aggregation is called distinct count.",
+                f"paid_amt{mark}s aggregation is labeled as distinct count.",
+            ])
+        for bad in bad_templates:
             with self.subTest(bad=bad):
                 res = TE.serve_explain(rows, rewrite=bad)
                 self.assertFalse(res["rewrite_kept"], res)
@@ -484,9 +507,17 @@ class TemplateExplain(unittest.TestCase):
             "Distinct count (paid_amt) is a measure (99% sure), summed by default.",
             "paid_amt is a measure summed by default. Caption: Distinct count.",
             "paid_amt is a measure captioned Distinct count and summed by default.",
+            "paid_amt is called Distinct count.",
+            "The column is labeled as Distinct count.",
+            "paid_amt is summed by default and labeled as Distinct count.",
+            "The default aggregation is sum, and paid_amt is labeled as Distinct count.",
+            "The proposal would show paid_amt as a measure called Distinct count.",
             "paid_amt is shown as Distinct count.",
             "The column is displayed as Distinct count.",
             "Its caption is shown as Distinct count.",
+            "The field's caption is shown as Distinct count.",
+            "The field\u2019s caption is shown as Distinct count.",
+            "paid_amt\u2019s label is displayed as Distinct count.",
             "paid_amt is a measure summed by default and shown as Distinct count.",
             "The proposal would show Distinct count as a measure summed by default.",
             "The proposal shows Distinct count as the label.",

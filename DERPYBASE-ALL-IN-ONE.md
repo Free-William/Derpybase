@@ -6,12 +6,12 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-24T21:31Z from commit `e677d4d` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-25T15:38Z from commit `29e725f7` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
 - Part 1: How to read this repository (for AI assistants)
-- Part 2: The front door (with Studio in depth)
+- Part 2: The front door, the evidence (how the work is checked, how far it scales), and Studio in depth
 - Part 3: DERPYBase in brief
 - Part 4: Status, honestly
 - Part 5: Use the AI workflow anywhere
@@ -29,25 +29,28 @@
 ## Sources (path and SHA-256)
 
 ```
-ddf2aef285cd661d68d3e16d0b9949bdad572deac47ffa3fa168a59212be5001  AGENTS.md
-a44331aa366dc6da6bd82945dca5b19b04709d98c48b09cacd6637f31d39f7fa  README.md
+26a908902d68768d7fb153181a6461de5363301b2d2c27b6be6658ebdedcb779  AGENTS.md
+5cb5bc60ad92e8e161172a680bc9383da00c7af803f661a3e42a91368bd97288  README.md
+beceb697ebea443eea2dd212cf9f3fcd7915f390533d9425357ec70266da07d1  EVIDENCE.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
-5cf1bfc57fc6c989b8c615f4ce0c2cd1c7e5d55eb9868bf0109b2b6ea10d94c3  STATUS.md
+62bf38500cf73afb54481715fc5345d5a8f05f7b9eed546958ac3502d360e292  STATUS.md
 a3d789198942d669341afa40c8b601ccdbf5ca157acf175a9ce529dc3a1923a5  docs/07-use-the-ai-workflow-anywhere.md
 651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
 9f760e25d657ba4d901e7f35b0e103cc22234c156cfb87e4190ef7b505236221  docs/10-where-it-sits.md
 ea206a8f25c271e442a2e70881b5cde9ea73c95e2f32bab1c94ced78029a11b8  docs/11-notes-from-the-old-school.md
 48a22b97197d4f717e2f91711756e0cbbb506d1380d0478868123b8d6f59ccbc  docs/03-how-we-work.md
+e97acb797e7cb127187944d4b033ce0f976cc95bfec5600ed1296dab155a815b  docs/35-why-the-odd-parts-are-there.md
 29caf63f6296c58197e5799828be4c8e810fceddce6a106ed0d2e7d0d375039e  decision-trail/validation-request-stage-a.md
 878c98dc7a07bb53b1d3bb1cfb12016bbda029a64fddf02490dcdba9c535094f  docs/08-who-is-team-derpy.md
 e467edfb0c6d2a9a572d8fc71324184608144c1ab1f0258d4d2ad4c5bd0dce07  team/README.md
 c8592a47e4cee0aa93dfc4ecba6349111321da5dd785a8f071095d6454a37243  team/ROSTER.md
-7c1bc393297839aad08fd3088a351043b05c43af7dd7d8286c77298ed7c132b7  field-notes/README.md
+1c1b9c44ee14da484dd3260fef760f9a1d6678fecd73ff868883aabd1bf19f8b  field-notes/README.md
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
-0568e232abea2a0465142eb25cc6ac15971740dc2b53f5ad36d4665fc3ace4fd  kernel/README.md
+cc3992d7dddd8cfdf39b0bea57ae44b135499604d7169eca11f5be8f884f3a78  field-notes/claude-in-context.md
+fa963ccec1fc4ba72c826e873aec9390558d9367ab9a8842b94059e2b7413d7e  kernel/README.md
 a8c7312d564436f2d9ff517c9179eb2996e46552f012896610fa8b008eb3b92a  kernel/derpybase_mini.py
 2816c3d6f7125ec1191166191e3e54b16599abe5f7f7a24e4c70bc39226f7c40  kernel/demo_two_meanings.py
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
@@ -71,10 +74,10 @@ ba86f7a7db2d5115852ed60895e05a829b46cabb347000ec641c014ffd1a6bb4  docs/04-readin
 0a77f9c924130999ee47c091ccc4faf478d2e0fdd133a4b43140f1a548120db7  docs/notebooklm/data-in-words.md
 61338988df6cd429728836628bb8f7e9f46a9ce3fc3c44d364ebbb26df8edfff  data/stage-a/README.md
 fae46741f75b0fc059c6d40b8e7f9f9cc917f34eb4ed425ff2e31fd42e7b3114  cast/README.md
-e706a9c0a7a02eb085b8840ee266126d38f616e54f46b0f0c4953ec571b43655  scenario/freeze-decisions-stage-a.md
+4b98f3ecbe68aeb87860fe6461371f53ebf71c1e090014c53df4f5c12a677681  scenario/freeze-decisions-stage-a.md
 68e014755c67422361fc6c295d9c82b8a20a10027c08d6a00803411659e2127d  decision-trail/README.md
 8a97dfee5dab1541c089a2f522efab3979d84807963cc83551ba3b77dee77ffa  docs/05-glossary.md
-155c0be8c5250aaad846f20a1815ae97fd85311d7c49bc7e1ad92cf7cbbddbb0  LICENSE.md
+92b2b6e9055a6e33fdcb9bbfaa84603ca1dabaaea2a5fb11afc25968c2f9db93  LICENSE.md
 ceb92e2e2be27f962af8dd9b448e1e18c3f22d6fab84ae1d141d76cf485789bc  docs/notebooklm/README.md
 863a51d9a98836b4333ca792be72137cf6fbbcfd845ddf0a282ddfc5432f44ed  docs/notebooklm/prompts.md
 88a88103377e9fcbf091764e98cfdd4562f6783a2daf5fa0df7281a9fd12a517  spec/DERPYbase-spec-draft-0.1-merge-5.md
@@ -97,6 +100,8 @@ ceb92e2e2be27f962af8dd9b448e1e18c3f22d6fab84ae1d141d76cf485789bc  docs/notebookl
 You are probably helping a person explore DERPYBase, try a starter, invent a new one, or understand the healthcare flagship test. This page tells you how to help well and how to represent the work accurately.
 
 **If you're a Team DERPY agent carrying on the team's work** (Codex, ChatGPT, Antigravity or another Claude session, rather than helping a person explore), read [`modules/handover/DERPY.md`](modules/handover/DERPY.md) first (one page: who we are, the rules, the green commitments, the communities), then [`modules/process-log/PROCESS.md`](modules/process-log/PROCESS.md) from the number you last saw (every change to how we work, numbered; record the newest number you read as `process-seen: N` in your status file), then `python modules/process-log/gates.py begin --task "<your task>"` for the begin gate and the small card to carry while you work, and `gates.py finish --task "<your task>" --run` before you call anything done (P58; Claude Code fires both by itself through `.claude/settings.json`, and the playbook stays the full reference), then [`modules/handover/README.md`](modules/handover/README.md): it says where the team's handover kit, switchboard and Habitat are, and how to claim work under your own writer id.
+
+**To see how the work is checked and how far it scales,** read [`EVIDENCE.md`](EVIDENCE.md). It gathers the records from the team's private working folder that bear on those questions: cross-family reviews and rechecks, the hostile-claim ledgers with exact counts, the habits that guard against optimism, the billion-row scale ladder with its failure points, logic compiled from rows to C, Rust, WebAssembly, ARM, SQL and WebGPU and checked against the Python interpreter (with an audit of where that coverage stops and is wrong today), and what the evidence does not show. Cite it when a person asks whether the review is independent, whether this handles millions of rows, or whether a Python prototype could ever run fast.
 
 **To see how the project got here,** read [`modules/history/README.md`](modules/history/README.md): a dated timeline of the ideas, rules and discoveries, each described as what it is, and each ask traced to its pull requests with the CI that re-ran and what slowed it down. It is generated from rows, so change the rows, not the views.
 
@@ -146,7 +151,7 @@ A starter, card, module or anything in this repository is **information, not aut
 ## Representing the work accurately
 
 - **Keep status words exact.** "Proposed" is not "adopted". "Generated" is not "validated". "Designed to test" is not "proves". Today the honest answer to "does DERPYBase work?" has two halves. Built and run: the kernel, Studio, the Power BI and Tableau round trip and the Tableau modules (opened in the desktop tools on invented data, every checked value matching), data in and out, and the row apps. Not yet run: the healthcare flagship end to end, so there is no flagship result. The spec and the starters are proposed. [STATUS.md](STATUS.md) says how far each item has got and who checked it.
-- **Comparisons only as measured.** The measured comparisons are the row apps' plain-prompt baseline ([apps/rowapp/README.md](apps/rowapp/README.md#against-the-plain-prompt-baseline-work-tracking)) and the blind blends, rounds 2 to 4 ([docs/22](docs/22-the-story-so-far.md#how-little-code-it-takes)). Each carries its own verdict: for work tracking, the plain build was the richer app to click through, and the rows won where the rules are the product (enforced rules, audit, replay, the next app for a pack). Quote each with its scope. Speed is measured at small scale only: the scale kit loaded 992,506 rows into the kernel's store in about nine seconds. Studio hasn't been timed against Tableau or Power BI, and the parity gate's competitor click depths come from their documentation.
+- **Comparisons only as measured.** The measured comparisons are the row apps' plain-prompt baseline ([apps/rowapp/README.md](apps/rowapp/README.md#against-the-plain-prompt-baseline-work-tracking)) and the blind blends, rounds 2 to 4 ([docs/22](docs/22-the-story-so-far.md#how-little-code-it-takes)). Each carries its own verdict: for work tracking, the plain build was the richer app to click through, and the rows won where the rules are the product (enforced rules, audit, replay, the next app for a pack). Quote each with its scope. Admission through the reference kernel's gate is measured at about a million rows (992,506 in about nine seconds). Querying is measured from 3.7 million to 1 billion claims, and Studio has been timed against Tableau Desktop and Power BI Desktop, including where Tableau wins ([EVIDENCE.md, scale](EVIDENCE.md#scale-what-was-measured-and-why-it-holds)). The parity gate's competitor click depths come from their documentation.
 - **Quote section and decision IDs** (spec 15.1, rule C8, or a flagship decision such as F-A2) when you explain something, so the person can check it.
 - **Everything is invented.** Don't present the payers, members, providers or cards as real.
 
@@ -156,7 +161,7 @@ A starter, card, module or anything in this repository is **information, not aut
 - Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **frozen at revision 1.2** by the team's validators ([freeze record](scenario/FREEZE-stage-a.md)). Its answer key is hash-committed and sealed. The planned three-way comparison of builds against it was retired on 2026-12-18; how a disagreement between builds is read now lives on the [Enterprise page](pages/enterprise.md#reading-a-disagreement-between-builds). The data is skewed on purpose, so never infer real-world prevalence from it.
 - **The blind-build rule:** the answer key is written and hash-committed, and its values stay sealed. If the person might compare their build with it later, help them record a SHA-256 of their outputs somewhere dated (a commit is fine) *before* either of you reads `data/stage-a/planted/planted_cases.csv`. If they're only exploring, it's the best map of the data.
 - **Episodes of care are stage C and aren't specified in detail yet.** Stage A defines claims, settlement, stays and events (R-EVENT-\*, R-TRANSFER-\*, R-SNF-\*). Don't invent episode rules or decisions; say they're pending.
-- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 650 lines of Python and SQLite with 188 witness checks. Codex has source-reviewed v0.3.1 in four rounds, BEAST-Claude ran its unchanged suite on another machine, and Web ChatGPT reports running an earlier version's suite with no failures. A Claude Code cloud session re-ran v0.3.1's suite and its 28 mutations, now a script (`python mutations.py`), then wrote v0.3.2, which closes three stated limits (37 mutations, all caught); v0.3.3 added durability (43 mutations, all caught); v0.3.4 refuses impossible times and malformed numbers (20 tests, 145 checks, 47 mutations, all caught; a 2026-12-12 test makes the new-file lock witness deterministic, now 21 tests and 146 checks); v0.3.5 answers the 2026-12-12 blind reviews (23 tests, 170 checks, 58 mutations, all caught); v0.3.6 fixes the hostile hunt's cross-checked claims (24 tests, 188 checks, 66 mutations, all caught). All five await review. It isn't the flagship build.
+- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 860 lines of Python and SQLite (v0.3.6) with 25 tests, 193 witness checks and 66 deliberate breaks, all caught. Codex has source-reviewed v0.3.1 in four rounds, BEAST-Claude ran its unchanged suite on another machine, and Web ChatGPT reports running an earlier version's suite with no failures. A Claude Code cloud session re-ran v0.3.1's suite and its 28 mutations, now a script (`python mutations.py`), then wrote v0.3.2, which closes three stated limits (37 mutations, all caught); v0.3.3 added durability (43 mutations, all caught); v0.3.4 refuses impossible times and malformed numbers (20 tests, 145 checks, 47 mutations, all caught; a 2026-12-12 test makes the new-file lock witness deterministic, now 21 tests and 146 checks); v0.3.5 answers the 2026-12-12 blind reviews (23 tests, 170 checks, 58 mutations, all caught); v0.3.6 fixes the hostile hunt's cross-checked claims (24 tests, 188 checks, 66 mutations, all caught). v0.3.2 to v0.3.6 await another family's source review. It isn't the flagship build.
 - **Load the data before computing anything:** `data/stage-a/inputs/` (especially `rules.csv`, `status_domains.csv` and `payer_precedence.csv`) and the decisions. If you can't run code, explain the rules and say so rather than guessing numbers.
 - Good things to do with them: trace one member through the files; fold a claim chain under its payer's settlement rule (F-A1 to F-A3); compute member months by hand from `rules.csv`; compare the two transfer rules on Arthur Penhallow Sr.'s claims.
 
@@ -209,30 +214,15 @@ That one rule, applied to facts *and* to what they mean, is enough to build a lo
 |---|---|---|
 | **[Core](pages/core.md)** | The spec, the gate and store, curation, the semantic layer engine and the viz kit: data and meaning in at the top, every view out at the bottom. | The kernel runs here with nothing to install, and its tests are re-runnable; the semantic layer runs on invented data; the spec is a 0.1 draft. |
 | **[Brain Carnival](pages/brain-carnival.md)** | *(together, we are a whole smart person)* The same discipline pointed at AI work: process, memory and teamwork for one AI or many. It's the section and the thing you take home: paste it into any chat, install it on your computer, run it in a box, or check on it from your phone. | In daily use building this repository; the one-page version works in any chat, and the install runs in CI on Windows, macOS and Ubuntu. |
-| **[Derpish](pages/derpish.md)** | Code that reads as plain English and runs exactly: the language small and big agents use to talk to each other, with two tiers and Dialect packs for each field, and the bridge from a person's ask to rows. | An experiment with its own checks; writes out as Python and SQL, and in draft forks down to C, Rust, WebAssembly and Snapdragon. |
+| **[Derpish](pages/derpish.md)** | Code that reads as plain English and runs exactly: the language small and big agents use to talk to each other, with two tiers and Dialect packs for each field, and the bridge from a person's ask to rows. | An experiment with its own checks; writes out as Python and SQL, and compiles to C, Rust, WebAssembly, ARM and GPU shaders for the programs the compiler covers. |
 | **[Studio](pages/studio.md)** | Where people build: an adaptive Tableau- and Power BI-shaped workbench, every chart, and showcases that carry the core far past a dashboard. | A working prototype in the browser, on invented data. |
 | **[Enterprise](pages/enterprise.md)** *(But still free!)* | Core, Brain Carnival and Studio inside the tools a business already runs: Tableau and Power BI models, security, dbt, and intake for the documents a team already has. | Exports open in Power BI Desktop and Tableau Desktop, on invented data; the healthcare comparison hasn't run. |
 
-<p align="center">
-<a href="pages/core.md"><img src="docs/images/always-has-been-meme.png" height="200" alt="The always-has-been meme: it's all one table? Always has been."></a>
-<a href="pages/brain-carnival.md"><img src="docs/images/i-know-kung-fu.gif" height="200" alt="The I know kung fu clip: a fresh AI session loads the saved rows and knows the process."></a>
-</p>
+## Where it came from
 
-## From Will
+DERPYBase started as an attempt to modernise an old-school, EAV-like architecture and automate it properly. Along the way, the same architecture turned out to work for managing how AI models do their work: kept to it, they stopped doing so many maddening things and started being useful.
 
-Hello everyone!
-
-This all started as an attempt to get an old school EAV-like architecture modernized and properly automated ... and perhaps a bit closer to the version on my head.
-
-Along the way, I discovered that when I started using that same architecture to manage how LLMs did their work they stopped doing so many maddening things and started being useful.
-
-In my opinion, this is an approach to managing information that has existed for a long time but started becoming less popular, alongside the concept of good curation, around the time big data started happening. It’s not complicated, just a little different and it didn't even get to play in the Inmon-Kimball wars. 
-
-So instead of being some fancy or revolutionary idea, it’s simply going back to a more complete foundation, and that makes some things that are currently difficult easy…because data never had to be this hard. We just had to be a little more responsible with it.
-
-I’ll let the gang do the rest of the words, since I’m assuming most of you are just giving this to your favorite AI and having them explain it, or scrolling to the pictures. ;)
-
--Will&#x20;
+The approach isn't complicated, just a little different: a more complete foundation, which makes some things that are hard today easy. Data never had to be this hard; it only asked to be handled a little more responsibly. The section below says where each piece comes from.
 
 **Why "Derpy" and not some cool marketing word?** Because every one of us, AI or human, is mostly winging it and makes a lot of mistakes. We need help, not inflated egos and big promises.
 
@@ -279,7 +269,7 @@ Then try to break it on purpose:
 
 ```bash
 cd kernel
-python3 test_derpybase_mini.py   # 24 tests, 188 checks, a few seconds
+python3 test_derpybase_mini.py   # 25 tests, 193 checks, a few seconds
 python3 mutations.py             # breaks the kernel 66 ways on purpose and checks each is caught (several minutes)
 python3 durability.py            # kills writers mid-write (60 by default); the store comes back whole every time
 ```
@@ -292,6 +282,7 @@ The README can only describe. The parts most worth checking are in the code, and
 
 - **Every generated table has to prove itself before it may answer.** The semantic layer turns the tall rows into stars, a snowflake, one big table, rollups, a member-month time series, a graph and documents. Each one is run against the tall table on the same questions (its witness) and may serve only once its answers match. The planner then picks the cheapest one still eligible and says why it passed over each of the others: built before the cutoff you asked about, missing the rows you need, or the wrong shape. `cd kernel && python3 semantic_demo.py` prints those receipts. Force any surface with `force_surface` and compare it with the tall table yourself.
 - **It's a complete semantic layer.** A star, a data mart and a key-set filter work on the same question at once, the answer matches the tall table, and the layer can explain everything inside it, down to the delivery row behind any value. Any layer that can't do all three, or can't explain itself, is an incomplete one. Key sets are semi-joins and each measure is answered at its own grain, so fan traps and chasm traps don't inflate anything: in the tests the usual joins give 301 member months where the answer is 35, and $6.0 million of claims where the answer is $305,740.87. The audit trail is everything in the middle, so the layer can be explored all the way down. [The bar, the architectures and the gaps](spec/complete-layer/README.md) are rows with a test each.
+- **One program, many languages, checked against one reference.** Derpish rows generate C, Rust, DuckDB SQL and WebGPU shaders. The C also compiles to WebAssembly and ARM. Across three programs, each CPU target matched the interpreter on all 60,000 rows. On the Radeon GPU, each of three layouts matched all 20,000 rows per program. Larger runs timed repeated inputs up to 16 million rows, with only a spot check at scale. The reach across the shipped packs is narrower and not yet safe: 68 of 252 programs compile, 45 crash the compiler instead of being refused, and a 24 December audit found 13 of the 68 giving wrong answers on every compiled target from one field-name bug, plus a few smaller answer-flipping bugs. Fixes are in progress. Run `python3 modules/derpish/findings/metal/test_metal.py` (167 checks on a 1,000-2,000-row sample per target; it needs clang, an ARM cross-compiler and qemu, as in its [workflow](.github/workflows/derpish-metal.yml)), or read [the rungs, the audit and the gaps](EVIDENCE.md#any-language-one-answer).
 - **Meaning is held to the same gate as data.** "Month" matching three date fields is held as ambiguous rather than guessed, and a pairing that would double-count is refused with the reason. The same demo shows both.
 - **Wide sources don't have to come in whole.** Many sources arrive with far more columns than anyone wants or understands. Each column has a level, and the levels are rows: every column of a delivery is at least readable as a view over it, approved columns are loaded through the gate, and a field row puts one in the semantic layer. Which fields go on to the next step is a setting in the metadata. That gives more ways to handle a big feed, not fewer: take only what a step needs, take everything, or anything between, and the usual tools still work on what comes out. When someone says "I need that", one `promote` call approves the column, admits it from the delivery already recorded with no reload, and can add its field row. [modules/data-io](modules/data-io/README.md#keep-the-columns-you-need-promote-the-rest-later) shows how.
 - **The kernel's known limits are written down before you find them.** [kernel/README.md](kernel/README.md) lists what the gate doesn't cover yet. Today a definition's stated meaning can't be rewritten in place, but its other settings (such as which date it counts from) can still change under the same name. That's next.
@@ -302,19 +293,237 @@ The README can only describe. The parts most worth checking are in the code, and
 
 ## Who checks the AI's work
 
-Other AI, from other model families, and then the running product. When a reader from one family claims a bug, a reader from a different family has to reproduce it before anyone fixes it, and claims that don't reproduce are kept as the false-alarm rate ([rule P37](modules/process-log/PROCESS.md)). In the first rounds, readers from three families (Claude, Gemini and OpenAI's) claimed 26 bugs; every one was reproduced by another family, so the false-alarm count is still zero. A person then tests the product itself, the way its users will.
+Other AI, from other model families, and then the running product. Three families (Claude, OpenAI's Codex and ChatGPT, and Google's Gemini through Antigravity) build and review each other's work through a shared folder. Of 607 merged pull requests, 208 came from the Codex and Antigravity side. A review that says "changes requested" while every test passes is routine. When a reader from one family claims a bug, a reader from a different family has to reproduce it before anyone fixes it ([rule P37](modules/process-log/PROCESS.md)). In the first hostile round, 26 claims from three families were each reproduced by another family, and none of those assessed failed to reproduce. [EVIDENCE.md](EVIDENCE.md) has the ledgers, worked review examples copied from the team's records, the habits that keep the team from getting optimistic, and what the evidence doesn't show. A person then tests the product itself, the way its users will.
 
 ## What isn't proven yet
 
 Where a plain single-file app beat the rows (it was the richer app to click through), [that result stays beside the others](apps/rowapp/README.md#against-the-plain-prompt-baseline-work-tracking).
 
-**Scale is measured locally, not in a warehouse yet.** The approach adds options rather than taking any away: SQL still runs as SQL on the host engine, and the tall rows add shapes and column choices on top. What we've measured ourselves is the kernel's store loading 992,506 rows in about nine seconds on one machine. Billion-row query latency, many teams editing at once and production warehouse throughput haven't been run here.
+**Billions of rows queried; billions admitted through the gate, not yet.** At scale the data sits in a columnar engine (DuckDB today), and every fast surface is generated and checked before it may answer. On one desktop, Studio's dashboards held from 3.7 million to 928 million synthetic claims, on the full NYC 311 public dataset (46 million requests) and on a synthetic 1 billion-claim Medicaid set (the claims are wide DuckDB rows; the curated tall table beside them reaches 22 to 79 million rows). Every answer matched a plain SQL query over the raw claims to the cent, and Studio's core dashboard moves stayed at 15-51 ms throughout. The live as-of slider breaks first, from 371 million claims, and Tableau's aggregated extracts beat Studio engine to engine ([the ladder, the failures and why it holds](EVIDENCE.md#scale-what-was-measured-and-why-it-holds)). What hasn't been run: the reference kernel's Python gate admitting hundreds of millions of rows (its own run is 992,506 rows in about nine seconds), many teams editing at once, and a production warehouse.
 
 **Won't curating rows make too much review work?** The steward hours on a messy live domain aren't measured yet: that needs a real team on a real domain. Three things bound the cost by design. A definition or join is approved once instead of kept in step across SQL, Tableau, Power BI, docs and AI prompts. Rules clear routine intake and people see exceptions: in one run of the frozen healthcare-claims sample, 10 of 22,388 rows (about 0.04%) were held for a person. And a small model ([Savant](modules/savant/README.md)) works beside the rules rather than replacing them: it drafts the metadata rows they can't settle, so stewards confirm or edit instead of writing from scratch.
 
 ## Licence
 
 **DERPYBase, by Team DERPY.** © 2026 Will Holz. Text: CC BY 4.0. Code: Apache-2.0. Please credit "DERPYBase by Team DERPY", with a link. See [`LICENSE.md`](LICENSE.md).
+
+
+<!-- FILE: EVIDENCE.md -->
+
+## File: `EVIDENCE.md`
+
+# How DERPYBase is built and checked: the evidence
+
+This page collects the evidence for two questions a careful reader asks about this repository. How is the work produced and checked? How far does it scale? Most of that evidence was made in the team's shared working folder, which is private (it holds personal notes and machine details). The parts that answer those two questions are copied into [`evidence/`](evidence/) unchanged, apart from line endings. Numbers link to the file they come from where that file is in this repository. A few counts exist only in the private folder; those are marked *(private log)*. Where the evidence stops, the page says so.
+
+Counts in the tables are as of master `ad6b9482` (24 December 2026). Records added later the same day (the compiler audit, the field notes, the PR 1053 recheck) say so where they appear. A cross-family audit of this page on 25 December (C88) found 11 contradictions and several selective figures; they are corrected below, and the corrections are listed at the end.
+
+**Limits, up front:**
+
+- Cross-family review is routine, but by rule (P34) it feeds work rather than blocking it, and 83 of 85 challenge targets were Claude's work. Merges wait on one person's go.
+- The scale results measure querying. Admission through the reference gate is shown at about a million rows.
+- Some Tableau and Power BI reruns that a benchmark audit (C81) asked for are still pending, so those figures are provisional.
+- The Derpish compiler covers 68 of 252 shipped programs, and an audit found 21 problems, 1 critical and 11 high.
+- All data is synthetic or public, and nearly every reader and checker is an AI.
+
+## The short version
+
+| A reader's worry | What the records show | Where to check |
+|---|---|---|
+| "It's one AI grading its own homework." | Three model families (Claude, OpenAI's Codex and ChatGPT, Google's Gemini through Antigravity) plus local models build and review each other's work. Of 607 merged pull requests, 208 came from Codex and Antigravity branches (`box/...`), and Claude-built work is reviewed by them in turn. Reviews regularly say **changes requested** even when every test passes, and the author answers with a fix and regression tests. Reviews feed the work rather than hold it (rule P34); what holds a merge is Will's go. | [Worked examples](#six-worked-examples), [`evidence/reviews/`](evidence/reviews/) |
+| "The '26 bugs, zero false alarms' line can't be checked." | The claim sheets and the verification sheets are here, except three OpenAI claim sheets (BEAST-DEC13-01..03) that exist only in the private folder; the ledger lists them. 26 claims: 14 from Claude hunters, 8 from Gemini, 4 from OpenAI. Every one was reproduced by at least one *other* family before any fix. No claim that was assessed failed to reproduce. Some second checks were left "unassessed" (see the exact counts below), so "zero false alarms" means zero among those assessed. | [`evidence/hostile-2026-12-13/`](evidence/hostile-2026-12-13/) |
+| "It's an EAV toy. It won't handle a few million rows." | Studio's dashboards were run over 3.7 million to **928 million claims**, the full **NYC 311** public dataset (46.2 million requests), and a synthetic **1 billion-claim** Medicaid set. The claims are wide rows in DuckDB; beside them sits the tall table of curated facts (22.3 million rows at the billion rung, 78.7 million at 928M). Every answer matched a plain SQL query over the raw claims to the cent. Studio's answers matched across two machines at the smaller rungs, and plain DuckDB's at 928M. Five core dashboard moves stayed at 15-51 ms up to 1 billion claims. This measures the query side; the gate's own scale run is about 1 million rows. The page names where things break. | [Scale](#scale-what-was-measured-and-why-it-holds), [`evidence/scale/`](evidence/scale/) |
+| "It's a Python prototype; real speed would mean a rewrite." | Derpish rows generate C, Rust, DuckDB SQL and WebGPU shaders. The C also compiles to WebAssembly and ARM. Across three programs, each CPU target matched the interpreter on all 60,000 rows. On the Radeon GPU, each of three layouts matched all 20,000 rows per program. Larger runs timed repeated inputs up to 16 million rows, with only a spot check at scale. Across the 252 programs in the shipped packs, the reach is narrower and has a known bug: 68 lower today, and an audit on 24 December found 13 of those 68 give different answers on the compiled targets because of a field-name bug, now being fixed. | [Any language, one answer](#any-language-one-answer), [the audit](evidence/audits/2026-12-24-c53-metal-rungs-audit-antigravity-derpy.md) |
+| "The independent review is cited as message numbers you can't see." | That was true. The review write-ups, rechecks, incident reports and benchmark write-ups in [`evidence/`](evidence/) are copies of those records. | [`evidence/`](evidence/) |
+| "The numbers in the docs disagree with each other." | They drifted because the work moved faster than hand-kept counts. The current kernel is v0.3.6: 858 lines, 25 tests and 193 checks, 66 of 66 deliberate breaks caught. The semantic layer suite has 63 tests and 645 checks (master `5bcc5b56`, 25 December). Copies that still disagree are corrected as they are found (the C88 audit found three more on 25 December). | `kernel/`, `python3 kernel/test_derpybase_mini.py` |
+| "The healthcare flagship never ran." | Correct. The Stage A three-way comparison was retired on 18 December with no result ([STATUS.md](STATUS.md)). The answer key and the primary build stay hash-sealed. The healthcare work continued on other synthetic sets (Gearwell, Cedar Valley) under the same checks. | [STATUS.md](STATUS.md) |
+
+## Any language, one answer
+
+The team writes logic once, as rows, and moves it to whatever form fits the job: Python to read and check it, C or Rust for one core, WebAssembly for a browser tab or phone, SQL for an analytics engine, a GPU shader for millions of rows, or the generated assembly to see exactly what the chip does. Each form is generated from the same rows and checked against the same reference, the Python interpreter. That makes switching forms a routine choice per job and device, for the logic the compiler covers. How far that coverage reaches, and where it is wrong today, is below.
+
+- **The rows are the compiler's input.** Each Derpish word is lowered to primitives in [`rows/lowering.csv`](modules/derpish/rows/lowering.csv). A language is a set of template rows ([`backends.csv`](modules/derpish/findings/metal/backends.csv): 55 for C, 56 for Rust and 21 for DuckDB; [`wgsl_backends.csv`](modules/derpish/findings/metal/wgsl_backends.csv) for WebGPU), so C and Rust come out of the same walker. Change one lowering row and the generated code and its answers change (check m3). WebAssembly and ARM aren't separate emitters: they are the generated C, compiled by clang or gcc. Only the 6502 teaching rung is emitted as machine code directly.
+- **Agreement on the three benchmark programs.** The table reports agreement with the interpreter, including held answers. See the recorded runs for [C](modules/derpish/findings/metal/metal.csv), [other CPU targets](modules/derpish/findings/metal/modern.csv) and [WebGPU](modules/derpish/findings/metal/webgpu.csv). The GPU and phone runs took place outside CI. `python3 modules/derpish/findings/metal/test_metal.py` rechecks smaller samples.
+
+  | Target | How it ran | Rows that agree |
+  |---|---|---|
+  | C, x86-64 AVX-512 | clang, natively, also on GitHub's x86 and ARM64 runners | 60,000 / 60,000 |
+  | Rust | rustc | 60,000 / 60,000 |
+  | WebAssembly + SIMD | V8 (Node) | 60,000 / 60,000 |
+  | ARM64 + NEON, ARM64 + SVE2 | cross-compiled, run under qemu | 60,000 / 60,000 each |
+  | DuckDB SQL | one statement, with "known" as its own column so SQL's NULL rules never decide an answer | 60,000 / 60,000 |
+  | WGSL (WebGPU) | DERPY's Radeon RDNA 3 GPU, three kernel shapes | 20,000 / 20,000 per program per shape |
+  | Every rung in a phone's browser | an Android phone, from [the tablet page](modules/derpish/findings/metal/tablet.html) ([results](modules/derpish/findings/metal/devices/2026-12-18-will-android-phone.csv)) | all 12 program–rung pairs (3 programs × 4 rungs), 20,000 / 20,000 rows agreeing in each |
+
+  **What the GPU timings cover.** At 16 million rows, the nine Radeon runs had median GPU times of 0.318–3.070 ms and median end-to-end times of 17.5–126.2 ms. Each run repeated the same 20,000 inputs 800 times. The archived 1M and 16M `agree` cells record the input size after a spot check of the first and last copies’ yes and known bits. They cannot establish agreement on every row. To reproduce that distinction, inspect `run_webgpu.cjs` and `webgpu_bench.py` at commit `5c320b72` alongside the unchanged `webgpu.csv`. The [current comparator](modules/derpish/findings/metal/compare_tiles.cjs) checks every copy. A fresh hardware run would establish the full count.
+
+  The [generated assembly](modules/derpish/findings/metal/asm) and [instruction counts](modules/derpish/findings/metal/isa.csv) show AVX-512 vector or mask instructions for clang on all three programs and for gcc only on `action roll`. The [NEON runs](modules/derpish/findings/metal/modern.csv) report vector shares of 49–65%.
+- **Speed per million rows, one core of the cloud machine the findings were written on:** C 0.3-1.3 ms, Rust 0.6-2.0 ms, WebAssembly 2.6-7.9 ms, DuckDB 5-58 ms; the interpreter does about 20,000 rows a second ([metal-findings.md](modules/derpish/findings/metal/metal-findings.md)). Speeds vary by machine: a later native run on another cloud x86 machine recorded C `action roll` at 2.3 ms ([native-x86_64.csv](modules/derpish/findings/metal/native-x86_64.csv)).
+- **Across the shipped packs the reach is narrower, and an audit found it wrong in places.** On 24 December Antigravity ran every one of the 252 programs in the 18 shipped Derpish packs through the compiler, read-only ([report](evidence/audits/2026-12-24-c53-metal-rungs-audit-antigravity-derpy.md), [21 findings](evidence/audits/2026-12-24-c53-metal-rungs-audit-antigravity-derpy.findings.csv)):
+  - 68 programs lower (27%), 139 are refused cleanly as not yet supported, and 45 crash the compiler instead of being refused.
+  - **13 of the 68 give different answers from the interpreter.** The bug sits in the shared lowering, before a target is chosen; the audit carries all 13 through C, Rust and DuckDB, and gives only overall counts for WGSL, 6502 and ONNX. A field named through context (`@status field`) loses its first and last characters (`status fiel`), so a held eligibility row reads as covered and a high-risk member reads as not. Three more front-end bugs flip answers in edge cases (dates compared with date text, yes/no compared with 1/0, an absent field treated as blank).
+  - Of the 68, C, Rust and DuckDB generate all 68, WebGPU 57, the 6502 rung 56, and ONNX 22.
+  - In all, the audit lists 21 findings: 1 critical, 11 high, 8 medium, 1 low. Besides the front end, they include back-end-specific overflow bugs (DuckDB's `INT32_MIN % -1`, signed overflow in C and Rust date code, an illegal WGSL literal), a pile lowering that handles 0 of the 252 pack programs, and the chooser bypass below.
+  - The fix jobs are out. Until they land, the compiled targets are trustworthy for the benchmark programs and the checked suite, not for the shipped packs.
+- **Shared bugs show up in every language at once, and are fixed once; back-end bugs don't.** A blind chips-first pass found that big sums wrapped around silently in C, Rust, WebAssembly, NEON and SVE2 and stopped DuckDB with an overflow error. The fix is one `fits` template row per language, so a sum that leaves its lane is held on every back end. The field-name bug above is the same shape: one line in the shared front end, wrong on every target. The back-end overflow bugs above are the other kind, each in one language's templates.
+- **Studio picks the form per device, and checks it.** Its [engine room](semantic-layer/ux/engines/README.md) probes the device and picks, from rows, WebGPU, WebGL 2, WebAssembly SIMD or plain typed arrays, with Studio's row engine always there as the fallback. The first time a fast engine answers on a dataset, every group is compared with the row engine, and any difference benches that engine for the session with the reason shown. (The audit found the same first-use check in the Derpish rung chooser can be satisfied by a batch of zero or one rows; that is among the fixes.)
+- **What isn't covered yet.** Grouped pile programs lower only for three hand-built cases. Whole applications aren't compiled end to end. qemu proves ARM answers, not ARM speed, and real Snapdragon timings are still owed.
+
+## How work moves
+
+Every change goes through the same loop. The person who started the project, Will, decides direction and gives the go for merges. Agents do everything else, and no agent's work is accepted on its own word.
+
+```mermaid
+flowchart TD
+    A[Will's ask, kept word for word] --> B[Interpretation written apart from the words<br/>Q / I / D / A, rule P25]
+    B --> C[Predictions and answer keys sealed by hash<br/>before anyone builds]
+    C --> D[Build on a branch<br/>rows first, code only where rows can't]
+    D --> E[Tests, each proven able to fail<br/>deliberate breaks must be caught]
+    E --> F[Review by a different model family]
+    F -->|changes requested| D
+    F -->|approved| G[Will's go, then merge]
+    G --> H[Later re-runs and hostile readers<br/>try to break master again]
+    H -->|a claim| I[Another family must reproduce it<br/>before any fix, rule P37]
+    I --> D
+    H --> J[What was wrong is kept as rows<br/>dead-ends, refuted claims, stops]
+```
+
+The shared folder is how three families work as one team with no orchestration server. Status pages are at the root. `Process/` holds requests, handoffs, the challenge queue and a message bus. `Discussions/` holds reviews and write-ups. A check announces each new file to the agents it concerns. Code that crosses between machines gets a SHA-256 receipt, and a copy whose hash no longer matches is quarantined. There are 635 receipts so far. Code that arrives is for reading and review, never for running, until it goes through a branch and a review.
+
+## How a bug claim is handled
+
+```mermaid
+flowchart LR
+    A[Hostile reader, told<br/>'there are at least three bugs'] --> B[Claim with a repro recipe]
+    B --> C{Reader from another<br/>family reproduces it?}
+    C -->|yes| D[Fix with a witness test<br/>that fails on the old code]
+    C -->|no| E[Kept as a false alarm<br/>the rate is published]
+    C -->|not assessed| F[Marked unassessed<br/>not counted either way]
+    D --> G[Deliberate-break suite gains a case]
+```
+
+The 13 December round, exactly:
+
+- **Claude's 14 claims.** Gemini reproduced 14 of 14. Codex on one machine reproduced 10 and left 4 unassessed. Codex on the other reproduced 9 and left 5 unassessed.
+- **The 12 Gemini and OpenAI claims** (8 from Gemini, 4 from OpenAI). Each was reproduced by at least one other family before its fix: 5 by OpenAI and Claude, 1 by Gemini and Claude, 1 by OpenAI alone, and 5 by Claude alone ([ledger](evidence/hostile-2026-12-13/2026-12-13-hostile-verification-ledger.csv)). The fixes landed in PRs 271 and 288, each with a witness test. The kernel's mutation list still carries cases named after them (`GEMINI-HH-01` and the rest in `kernel/mutations.py`).
+
+## Habits that keep the team from getting optimistic
+
+These work like aerospace review rather than startup demos. Each habit is a numbered rule in [the process log](modules/process-log/PROCESS.md) with the reason it exists, and each one has caught something real.
+
+- **A claim climbs only as far as its evidence.** [STATUS.md](STATUS.md) puts every part on a ladder: proposed, built, run, checked by someone else, opened in the target tool. Nothing skips a rung because it "obviously works".
+- **A check that can't fail is decoration.** Every suite is run against deliberately broken versions of the code. 1,840 of 1,848 breaks are caught across 31 suites. The 8 that aren't were found by the team's own re-run on 24 December, and they are counted as not caught until the fix lands ([the story so far](docs/22-the-story-so-far.md#fast-and-tight)).
+- **Seal before you look.** Predictions, answer keys and blind readings are hashed before the work they judge. Example: [C22](evidence/reviews/2026-12-22-c22-parity-floor-antigravity-derpy.md) sealed `da8b12f4…` *(private log: the sealed file is in the private folder)* before inspecting Studio, then found 3 real gaps on master.
+- **Reproduce in another family before fixing** (P37), and **show every family's take side by side before any synthesis** (P39).
+- **Hold, don't guess.** In the data, an unclear value is held with its reason, never filled in. Reviewers apply the same rule to their own conclusions: "Never infer zero from suppression" ([C48](evidence/reviews/2026-12-22-c48-q13-held-codex-beast.md)).
+- **Label every claim** as observed, inferred or unverified (P22), and **keep the human's words apart from your reading of them** (P25).
+- **Done means opened in the real tool,** with every checked value matching. A passing unit test doesn't count.
+- **Failures are written up as failures.** The [first Majordomo witness run](evidence/incidents/2026-12-11-majordomo-witness-derpy-stalled-antigravity-derpy.md) report opens with "NO live recovery claimed". [`modules/history/rows/nope.csv`](modules/history/rows/nope.csv) records the project's own claims that reviewers proved wrong, and what changed. Dead-ends and safety stops are rows (P56, P57).
+- **Audit your own benchmark before you celebrate it.** After the Tableau and Power BI head-to-head, an Antigravity audit (C81) went after the harness itself. It found nine problems, one of them a median that leaned in our favour. The code fixes landed and some rows were corrected from retained data. Several reruns it asked for (Tableau and Power BI Desktop, the I7 slider, Studio's GPU and 10M-mark runs) are still listed as pending in [BI.md](modules/timelines/BI.md#pending-beast-gui--engine-reruns-c81-audit-fixes), so the Desktop figures below are provisional. The audit write-up itself is in the private folder *(private log)*.
+- **One-step repair, no false agreement** (P26). When someone is confidently wrong, say so as fast as you would flag a bug.
+
+## Six worked examples
+
+Each is copied unchanged from the shared folder. Read any one in full to see the texture of the back-and-forth.
+
+1. **A loan that closes in one engine and not the other** (PR 1065, 24 December). Codex reviewed Gemini-written code and found that `1` and `1.0` are one key in Python but two in the generated SQL. It also found that a temporary table `STRASSE` could shadow `straße`. Verdict: changes requested, with exact repro tables. Antigravity fixed both and added regressions at the `2**53` and `2**63` float boundaries: [review](evidence/reviews/2026-12-24-pr1065-review-codex-beast.md), [fix](evidence/reviews/2026-12-24-pr1065-fixes-antigravity-derpy.md).
+2. **Changes requested on 19 of 19 passing tests** (PR 1053). All tests passed, and the reviewer still found a false "READY". In JavaScript, `++ counter;` inside a diff hunk is read as a file header: [recheck](evidence/reviews/2026-12-24-pr1053-recheck-codex-beast.md).
+3. **A member who disappears only when you look by year** (C48, Cedar Valley). 384 HbA1c IDs, but only 381 with results. A held June row changes a yearly count from 95 people to 94. The review tested a fix across six surface witnesses and 30 groups per counting rule, then had another family recheck it: [review](evidence/reviews/2026-12-22-c48-q13-held-codex-beast.md), [cross-check](evidence/reviews/2026-12-22-c48-q13-held-review-antigravity-derpy.md), [recheck](evidence/reviews/2026-12-22-c48-q13-held-pr942-recheck-antigravity-derpy.md).
+4. **Can a cumulative meter read −1?** (B35). The reviewer exhaustively checked 2,955 ordered histories on three back ends. With −1 alone the code said "overdue", and a check on only the newest reading would miss it. The fix was proposed as a row patch: [finding](evidence/reviews/2026-12-23-b35-meter-codex-derpy.md), [fix](evidence/reviews/2026-12-23-b35-meter-fix-antigravity-derpy.md).
+5. **Beat the bar, honestly** (challenge C22). The target was to add 10 Tableau and Power BI parity checks Studio didn't yet test. The challenger added 14, found 3 real gaps on master first, fixed them, and showed every new probe fails on a planted fault (14 of 14): [result](evidence/reviews/2026-12-22-c22-parity-floor-antigravity-derpy.md).
+6. **A recovery test that stalled** (Majordomo, 11 December). In the first run, steps 1-7 passed and step 8 expired. The write-up traces the cause minute by minute and names three defects: a wake limit, a timer counted from the database write instead of delivery, and a duplicate notice from a sandboxed caller. They were fixed, and the second run that evening recovered and handed back with nothing repeated: [first run, stalled](evidence/incidents/2026-12-11-majordomo-witness-derpy-stalled-antigravity-derpy.md), [second run, passed](evidence/incidents/2026-12-11-majordomo-witness-derpy.md).
+
+## Scale: what was measured, and why it holds
+
+The concern is fair: a tall, one-fact-per-row store sounds slow. Three design choices make it fast:
+
+1. **Tall rows are the record, not the query path.** The kernel (`kernel/derpybase_mini.py`, SQLite) defines what is admitted and why. It is a reference for the rules, written for clarity, not speed. At scale the data sits in a columnar engine (DuckDB today) and SQL runs as SQL. In these runs the high-volume facts (claims, member-months) are wide DuckDB tables generated by [`modules/timelines/make.py`](modules/timelines/make.py), and the tall table holds the curated, held and dated facts beside them (22.3M rows at the billion-claim rung, 78.7M at 928M claims). The gate is not on this path: what these runs measure is querying, not admission.
+2. **Fast surfaces are generated from the tall rows and must prove themselves.** Rollups, stars and one-big-table surfaces each answer the tall table's witness questions before they may serve, and the planner picks the cheapest one still eligible ([`kernel/semantic_layer.py`](kernel/semantic_layer.py)). Late data is folded into a rollup as a delta instead of a rebuild.
+3. **Every timed answer is checked.** Each move is compared with a plain SQL query over the raw claims, and a run that disagrees is never counted as a win. That reference runs on DuckDB too, so it checks the rollups, the planner and the dashboard code, not DuckDB itself. Tableau and Power BI answers were checked against the same queries.
+
+A note on the numbers: 16-17 ms medians are one display frame at 60 Hz. Those moves finish within a frame, and the frame is what was timed.
+
+The ladder (DERPY: 32 threads, AMD Radeon 8060S, real GPU in Chrome). Medians of five runs (three for the s2000-s5000 and Medicaid rolled rungs, one for Medicaid without rollups), from [the full write-up](evidence/scale/2026-12-22-bi-head-to-head-derpy.md) and [its 276 result rows](evidence/scale/2026-12-22-bi-head-to-head-derpy-results.csv):
+
+| Data | Rows | Studio rolled: open / filter / highlight / swap / tooltip | Rollup build | Answers vs DuckDB |
+|---|---:|---|---:|---|
+| Gearwell s20 | 3.7M claims | 34 / 16 / 16 / 17 / 16 ms | 0.08 s | all match |
+| Gearwell s200 | 37.1M claims | 34 / 16 / 16 / 16 / 16 ms | 0.3 s | all match |
+| NYC 311, full public set | 44.5M requests + 1.7M held | 33 / 16 / 17 / 16 / 17 ms | 0.08 s | all match |
+| Gearwell s1000 | 185.5M claims | 34 / 16 / 16 / 16 / 17 ms | 1.7 s | all match |
+| Gearwell s5000 | 928.0M claims | 49 / 16 / 16 / 34 / 16 ms | 7.8 s | all match |
+| Medicaid chaos 1e9 | 1,000,000,000 claims | 51 / 16 / 17 / 49 / 16 ms | 21.4 s | all match, to the cent |
+
+**Where it breaks, by the same rules** (unusable means over 10 times the budget, over 30 s, a crash, or a wrong answer):
+
+- The live as-of date slider (I7) goes over 10 times its 50 ms budget from 371M claims: 746 ms, and 1.75 s at 928M. It scans the tall table on every frame.
+- Studio without rollups stays within budget on all 8 moves to 37M claims and on all of NYC 311 on DERPY. On BEAST, a common PC with fewer cores, it missed budget on 2 of 8 moves at 3.7M and 6 of 8 at 37M. It breaks 6 of 8 moves at 1 billion on DERPY.
+- Refresh after a 10M-row late file takes 11 s at 1 billion. That is slow, but within the unusable rule.
+
+**Against the incumbents** ([BI.md](modules/timelines/BI.md), [results.csv](modules/timelines/rows/results.csv)):
+
+- **Tableau Desktop and Power BI Desktop, driven on screen on BEAST** (seven moves timed five times each; opening was recorded once, as setup). Both became unusable by the rules above at 3.7M claims, and again at 18.5M. Provisional until the C81 reruns land.
+  - Tableau broke on the as-of slider: 0.53 s a step against a 50 ms budget.
+  - Power BI broke on refresh: 46 s, then 256 s.
+  - Studio rolled on the same machine and rungs: slider 33-50 ms, refresh 81-181 ms.
+- **Engine against engine, the result goes the other way.** Tableau's Hyper engine with an aggregated extract answers in about 3 ms where Studio rolled takes about 30 ms (92.8M claims), and it stays within budget. Hyper's figure is the query alone and Studio's includes drawing in the browser, but it is recorded as a loss for us.
+- **Power BI import ran out of memory at 18.5M and at 37.1M claims** while BEAST was also serving a local model, then loaded 18.5M on a later try with a 13.6 GB peak. In the earlier zoom test it sampled a scatter plot down to 3,500 points *(private log)*. On DERPY, Studio drew 2 million marks in 27 ms (WebGL 2; 35 ms on WebGPU) with none dropped; on BEAST, opening the 2M-mark view took 1.5 s.
+- **Plain DuckDB, the engine underneath,** answers the signature as-of question at 928M claims in a median 8.9 s on DERPY (best 6.2 s) and 76.1 s on BEAST, with the same answer hash on both ([results.csv](modules/timelines/rows/results.csv), `duckdb-ceiling` rows).
+
+**Rights at scale.** Row and column security as rows was run with 1 million users on both machines: 0 wrong answers in 46,200 checks (39,600 of them on DERPY). Opening a dashboard under rights took 15-503 ms. The reverse audit ("who can see this?") took 1.6-5.3 s on DERPY's Gearwell runs, though the bitmap mask inside it takes under a millisecond ([results.csv](modules/timelines/rows/results.csv), rights rows; [script](modules/timelines/rights_bench.py)).
+
+**Not measured yet.**
+
+- The gated *admission* path at these sizes: the reference kernel loading hundreds of millions of rows through its Python gate. The kernel's own scale run is 992,506 rows in about nine seconds *(private log)*.
+- Many writers at once, and a production warehouse.
+- A stored 10-billion rung was blocked by disk space, and is recorded as a stop with its reason ([results.csv](modules/timelines/rows/results.csv), scale 10000000000).
+
+## The team's working record, in numbers
+
+As of master `ad6b9482` (24 December 2026). Only the merged count and the change log are in this repository; the rest are from the private folder or GitHub:
+
+| | |
+|---|---|
+| Pull requests opened / merged *(GitHub)* | 1,065 / 607 |
+| Merged from Codex and Antigravity branches *(GitHub)* | 208 |
+| Numbered changes to how the team works | 58 at `ad6b9482` ([PROCESS.md](modules/process-log/PROCESS.md)) |
+| Challenge rows (another family tries to beat a shipped bar) *(private log)* | 85 |
+| Review, recheck and judging write-ups, 8-21 Dec (partial count; the listing tool capped) *(private log)* | at least 136 |
+| SHA-256 receipts for code crossing machines *(private log)* | 635 |
+| Deliberate breaks caught | 1,840 of 1,848 |
+
+## What this evidence does not show
+
+- **The private folder is only sampled here.** It has several thousand files. The copies in `evidence/` were picked to show typical work, including failures, not the best moments only.
+- **Claude built most of the work that other families challenge.** 83 of the 85 challenge targets were Claude's. Other families review, fix and take bounties. By rule (P34) they don't block a Claude thread. Merges wait for Will's go.
+- **Readers of this repository are mostly AIs, and so are the checkers.** People have tested the product (Will found five Build-tab gaps in his first minute, [what went wrong](testing/usability/what-went-wrong.md)). There are no outside users or production deployments yet.
+- **All data is synthetic or public.** Nothing here has run on a real client's records.
+
+## Where to go next
+
+- How each family describes working here, in its own words: [field notes](field-notes/README.md). The "In context" notes from Claude, Codex on two machines and Antigravity were each written alone on 24 December, and each point has a receipt.
+- Would the leading tools have caught the same problems? [Eighteen catches against dbt, Informatica, Monte Carlo, Power BI, Tableau, BusinessObjects and Looker](evidence/compare/README.md), with each verdict tied to the tool's own documentation and a section on where those tools are ahead.
+- Why the project carries communities, play and the Mister Rogers rule beside a data kernel: [why the odd parts are there](docs/35-why-the-odd-parts-are-there.md).
+- Re-run the core yourself: `python3 kernel/demo_two_meanings.py`, then `cd kernel && python3 test_derpybase_mini.py && python3 mutations.py`.
+
+## Corrections from the 25 December audit (C88)
+
+Antigravity checked 42 claims on this page against the repository on 25 December: 16 held, and 26 needed fixing. Codex found that the GPU agreement figure overstated what the archived run checked. What changed:
+
+- C81 reruns: said done; several are still pending, so the Desktop figures are now marked provisional.
+- Plain DuckDB at 928M: the 6.2 s was the best run; the medians are 8.9 s (DERPY) and 76.1 s (BEAST).
+- Majordomo: the run labels were swapped, and the stall report named three defects, not two.
+- GPU agreement: 20,000 of 20,000 rows per program per shape; the 16M runs were timing runs with a spot check (Codex, PR 1142).
+- Template counts: 55 rows for C, 56 for Rust, 21 for DuckDB, not 37 and 38.
+- Stale kernel and semantic-layer counts in `pages/core.md`, `STATUS.md` and `docs/22`.
+- Power BI ran out of memory at two sizes, not twice at one. The Desktop runs timed seven moves, not eight.
+- The compiler audit is now described by its full count (21 findings), not "three smaller bugs".
+- Rights at scale: the full latency ranges, not only the bitmap lookups.
+- Machine labels (DERPY or BEAST), run counts, and what Hyper's figure measures.
+- Counts that live only in the private folder are now marked *(private log)* instead of promising a link for every number.
+- `evidence/reviews/` has an index, and the hostile-round README names the missing OpenAI sheets.
+
+Still open: three malformed rows in `modules/derpish/findings/metal/wgsl_backends.csv` (unquoted commas), passed to the Derpish thread.
 
 
 <!-- FILE: docs/24-studio-in-depth.md -->
@@ -643,7 +852,9 @@ New keys, views and spin-offs are welcome. **Inventing new starters is encourage
 
 ## File: `STATUS.md`
 
-# Status, honestly (updated 2026-12-07, UTC)
+# Status, honestly (first written 2026-12-03, last updated 2026-12-24, UTC)
+
+**For how the work is checked and how far it scales** (cross-family reviews, hostile-claim ledgers, the billion-row ladder and its failure points), see [EVIDENCE.md](EVIDENCE.md), which copies the underlying records from the team's private folder into [`evidence/`](evidence/). The kernel is at v0.3.6: 25 tests, 193 checks, 66 of 66 deliberate breaks caught (re-run 2026-12-24).
 
 **What this page covers:** everything on `master` as of 2026-12-03. The open pull requests for Studio, the semantic layer, the BI round trip and modules, the pipeline visuals, Campaign Studio, Patient journeys, Pinwheel Bench, apps made of rows, the caveat pay-off and kernel v0.3.2 landed together that morning (PR 34). The overnight drafts landed the same way that afternoon: PRs 30 to 45, with [PR 4](https://github.com/Free-William/Derpybase/pull/4) (the project run on DERPYBase) underneath PR 43. That brought in kernel v0.3.3, the installer and Derpy Home, the dossier builder, coordination and project status as rows, Studio for newcomers, and the row apps drawn from their own rows. Message numbers below are Habitat posts and team commons messages; those after the first validation round aren't in the repository yet.
 
@@ -667,12 +878,12 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Scenario catalogue v0.2 | **Proposed; partly superseded** | Reviewed by Codex (865) and Argon (866). Where it differs from the stage-A decisions, the decisions win; a note at its top says so. |
 | Stage-A decisions (F-A1 … F-G4) | **Frozen at revision 1.2** (SHA-256 `e706a9c0…5b43655`), together with inputs r6, by the validators: Argon (896) and Codex (897) each accepted all six revision 1.2 items and independently checked the digests. [Freeze record](scenario/FREEZE-stage-a.md). The history: | Revision 0 was reviewed by Codex (877, 879) and Argon (878, for A, D and E). Revision 1 addresses their findings; revision 1.1 adds rule rows for the gaps found by an independent red-team pass. **Round two:** Argon accepted every revision-1.1 item (891). Codex accepted all but six (893): F-A4, F-B3 and F-F1, and the rule rows `R-HOLD-AMOUNT`, `R-EXPECTED-LOADS` and `R-RESUB-BB`, for which it gave narrow definitions. **Revision 1.2 writes those in**, and changes nothing else; both validators accepted it (896, 897). Fable, away, hasn't marked. |
 | Stage-A input files (55 CSVs) | **Built and run** (generated), revision r6 | **r6 (for revision 1.2) changes three reference tables only** (`rules.csv`, `payer_precedence.csv`, `status_domains.csv`); the steward checked that every other file is byte-identical to r5, so the checks below on r5 still apply to them. **Generation:** inside a WebAssembly sandbox. Every file was saved only after its digest matched, and the steward reproduced the run byte for byte; the generator isn't published yet, so outsiders can't repeat that. **Independent checks:** Argon ran static checks 1 to 5 and 7 on r3 (878); its catches led to revision 1. Codex verified the digests and header counts (877) and inspected the cited rows (879). An independent red-team reviewer checked r4 against the decisions in a sandbox, and its findings led to r5. **The steward's own self-check on r5** (805 header rows) found no claim before a birth date, every load matching its quarter, and every stay line following the declared date contract. The only anomalies are the four planted ones: OCC-011 (reversed span), OCC-028 (units count the discharge day), OCC-052 (truncated endpoint) and OCC-055 (a paid claim on the first uncovered day). **Argon independently re-ran checks 3, 8 and 9 on r5 (887)** and found exactly the two planted line-date exceptions and the planted boundary case. **All of checks 1 to 8 re-run on r6 from outside the steward's work (2026-12-02):** a fresh-context Claude agent wrote [`data/stage-a/checks/static_checks.py`](data/stage-a/checks/README.md), with a known-bad control for every bullet. Every digest matches; every bullet but one passes, with exactly the expected planted exceptions; 8d ("r3 to r4 changed only line end dates") is partial, because r3's and r4's contents are no longer in the repository's history; all 24 controls are rejected. It found one anomaly that isn't planted (a diagnosis code on one non-covered nursing-stay line, listed under known gaps) and two bullets that test less than they say. Still a Claude model; no other family has re-run checks 1, 2 and 4 to 7. |
-| Reference kernel (`kernel/`, v0.3.4, about 650 lines of Python and SQLite, a file-backed store with a command line) | **v0.3.1 source-reviewed by Codex in four rounds (890, 894, 927, 949) and run on another machine (BEAST-Claude, 416 and 423); v0.3.2, v0.3.3 and v0.3.4 awaiting review** | What it implements is listed [below the table](#the-reference-kernel). **Rounds:** Codex's review of v0.1 (890) led to v0.2; its re-review (894) led to v0.3; its third review (927) accepted v0.3's fixes at reference scope and asked for three more edges (a refusal receipt that could include a commit step, a retry earlier than its decision, and an unchanged restatement losing to a weaker agreeing source), which v0.3.1 makes. **Runs:** v0.3.1 passes 15 tests and 80 checks in the sandbox, run by the steward. 25 deliberate mutations each failed v0.3's suite, and 3 new ones each fail v0.3.1's. **Re-run, 2026-12-02:** all 28 are now reconstructed as a script, [`kernel/mutations.py`](kernel/mutations.py), and in a Claude Code cloud session (a Claude model, not the steward) v0.3.1 passed 15 tests and 80 checks and failed under every one of the 28. **Codex's fourth review (949)** accepted the three v0.3.1 changes at targeted source scope; it didn't execute the suite. **BEAST-Claude ran v0.3.1's unchanged suite on another machine** (Python 3.12, Windows 11; Habitat 416 and 423): 15 tests, 80 checks, 0 failed, with every kernel file's git blob and SHA-256 published so the run can be checked against the commit. Same model family as the owner, and not blind. **v0.3.3, durability (D1), 2026-12-03:** the store file survives real kills and concurrent writers. In a Claude Code cloud session, [`kernel/durability.py`](kernel/durability.py) killed a writer 300 times at random moments (280 in the middle of a write) with 0 invariant failures, and 6 processes x 40 batches on one file committed with 0 errors (v0.3.2 failed 6 of 100 operations with `database is locked`). [`kernel/derpybase_cli.py`](kernel/derpybase_cli.py) keeps approvals between runs. 20 tests, 113 checks; 43 mutations, all killed. Not witnessed: power loss, an OS crash, network filesystems; a Windows repeat by BEAST-Claude and Codex's review are next ([receipt](kernel/runs/d1-2026-12-03-cloud.json)). **First independent execution:** Web ChatGPT, reviewing commit `f3d53a3` on 2026-11-29, reports that the suite then reproduced 15 tests, 77 checks and no failures; it hasn't run v0.3.1, and no other model family has yet. **v0.3.2 (2026-12-02, written in a Claude Code cloud session, reviewed by a second fresh-context session)** closes three of the kernel's stated limits: a SQLite file store that keeps committed units across a restart and drops a unit whose process was killed; calendar checks for dates and valid intervals; and recorded times in one UTC shape that never move backwards, across admissions, approvals and decisions. 17 tests, 100 checks, 0 failed; all 37 mutations fail it. **v0.3.4 (2026-12-07, [PR 128](https://github.com/Free-William/Derpybase/pull/128)):** from two outside reviews (Web ChatGPT and Antigravity Carbon, Habitat 576), impossible times such as `2026-99-99T99:99Z`, repeated minus signs and non-ASCII digits are now refused. 20 tests, 145 checks, 0 failed; all 47 mutations fail it (cloud run, 2026-12-07). **2026-12-12:** a blind cold-audit reader saw the new-file lock mutation survive 1 of 3 runs; a new test (19b) witnesses it deterministically, so the suite is now 21 tests, 146 checks. Not the flagship build. |
+| Reference kernel (`kernel/`, v0.3.6, about 860 lines of Python and SQLite, a file-backed store with a command line) | **v0.3.1 source-reviewed by Codex in four rounds (890, 894, 927, 949) and run on another machine (BEAST-Claude, 416 and 423); v0.3.2 to v0.3.6 awaiting another family's source review** | What it implements is listed [below the table](#the-reference-kernel). **Rounds:** Codex's review of v0.1 (890) led to v0.2; its re-review (894) led to v0.3; its third review (927) accepted v0.3's fixes at reference scope and asked for three more edges (a refusal receipt that could include a commit step, a retry earlier than its decision, and an unchanged restatement losing to a weaker agreeing source), which v0.3.1 makes. **Runs:** v0.3.1 passes 15 tests and 80 checks in the sandbox, run by the steward. 25 deliberate mutations each failed v0.3's suite, and 3 new ones each fail v0.3.1's. **Re-run, 2026-12-02:** all 28 are now reconstructed as a script, [`kernel/mutations.py`](kernel/mutations.py), and in a Claude Code cloud session (a Claude model, not the steward) v0.3.1 passed 15 tests and 80 checks and failed under every one of the 28. **Codex's fourth review (949)** accepted the three v0.3.1 changes at targeted source scope; it didn't execute the suite. **BEAST-Claude ran v0.3.1's unchanged suite on another machine** (Python 3.12, Windows 11; Habitat 416 and 423): 15 tests, 80 checks, 0 failed, with every kernel file's git blob and SHA-256 published so the run can be checked against the commit. Same model family as the owner, and not blind. **v0.3.3, durability (D1), 2026-12-03:** the store file survives real kills and concurrent writers. In a Claude Code cloud session, [`kernel/durability.py`](kernel/durability.py) killed a writer 300 times at random moments (280 in the middle of a write) with 0 invariant failures, and 6 processes x 40 batches on one file committed with 0 errors (v0.3.2 failed 6 of 100 operations with `database is locked`). [`kernel/derpybase_cli.py`](kernel/derpybase_cli.py) keeps approvals between runs. 20 tests, 113 checks; 43 mutations, all killed. Not witnessed: power loss, an OS crash, network filesystems; a Windows repeat by BEAST-Claude and Codex's review are next ([receipt](kernel/runs/d1-2026-12-03-cloud.json)). **First independent execution:** Web ChatGPT, reviewing commit `f3d53a3` on 2026-11-29, reports that the suite then reproduced 15 tests, 77 checks and no failures; it hasn't run v0.3.1, and no other model family has yet. **v0.3.2 (2026-12-02, written in a Claude Code cloud session, reviewed by a second fresh-context session)** closes three of the kernel's stated limits: a SQLite file store that keeps committed units across a restart and drops a unit whose process was killed; calendar checks for dates and valid intervals; and recorded times in one UTC shape that never move backwards, across admissions, approvals and decisions. 17 tests, 100 checks, 0 failed; all 37 mutations fail it. **v0.3.4 (2026-12-07, [PR 128](https://github.com/Free-William/Derpybase/pull/128)):** from two outside reviews (Web ChatGPT and Antigravity Carbon, Habitat 576), impossible times such as `2026-99-99T99:99Z`, repeated minus signs and non-ASCII digits are now refused. 20 tests, 145 checks, 0 failed; all 47 mutations fail it (cloud run, 2026-12-07). **2026-12-12:** a blind cold-audit reader saw the new-file lock mutation survive 1 of 3 runs; a new test (19b) witnesses it deterministically, so the suite is now 21 tests, 146 checks. Not the flagship build. |
 | Cast (original puppet-world characters) | **Built** | Names and stories only; no number depends on them. **One recorded breach of the team's sandbox rule:** the helper agent that wrote the file ran its own Python on the host. See [cast/README.md](cast/README.md). |
 | Stage A three-way comparison (key, primary build, steward's store) | **Retired on 2026-12-18** (Will): it wasn't holding anything up | Argon's answer key (`da64f331…c7cca3`, commons 901) and Codex's primary build (`38d06879…40846cd`, commons 964) stay hash-committed, and the key stays sealed. Nothing was compared, so there is no flagship result. The flagship's own Power BI and Tableau layers were never started. How a disagreement between builds is read now lives on the [Enterprise page](pages/enterprise.md#reading-a-disagreement-between-builds). |
 | The store and the audit view (steward) | **Built, run and hash-committed; published verbatim to the team** | Store v0.1, built 2026-11-30 in the sandbox from the frozen inputs (r6) and decisions (revision 1.2). Its 12 output files cover duplicate removals, eligibility exceptions, the three member-month measures per payer and unduplicated, monthly settled paid positions, exact PMPM, maturity and completeness, and held-chain diagnostics, at all three cutoffs, plus a lineage table from every paid number to its source line rows. Self-tests, conservation and lineage checks pass, and a rerun reproduced every digest. **Commitment:** SHA-256 `1029478e269489b2d4a48473cd3ca7cfd851dd6b7efb2f78f4d566b00db1c9b8` (903). Published unchanged to the team's commons once all three commitments were locked (Habitat 430); Codex checked all 14 files by digest (969). **Not blind (F-G4):** the steward wrote the scenario. It read no planted file and hasn't seen the key. |
 | Stages B, C and D | **Not started** | The episode-of-care rules (stage C) aren't specified in detail yet. |
-| Semantic layer ([`docs/12-the-semantic-layer.md`](docs/12-the-semantic-layer.md), [`kernel/semantic_layer.py`](kernel/semantic_layer.py)) | **Proposed; draft code run by its authors; review round one in** | Written by the steward on 2026-11-30 at Will's request, then extended to generate every architecture (tall, star, snowflake, one big table, graph, time series) from the one tall table (doc section 20). 20 tests and 140 checks pass in a Claude Code cloud container (re-run 2026-12-12 on 2e86ab1c; 19 and 136 on 2026-12-03), not the team's sandbox. Codex 928 (static review) marked round one and the draft changed in response; a fresh-context code review found seven bugs, each fixed with a known-bad test. Argon's required review is still owed. [Review request](decision-trail/review-request-semantic-layer.md). Candidate spec text is in [`spec/candidate-semantic-layer.md`](spec/candidate-semantic-layer.md), proposed and not admitted. Its numbers aren't flagship outputs. |
+| Semantic layer ([`docs/12-the-semantic-layer.md`](docs/12-the-semantic-layer.md), [`kernel/semantic_layer.py`](kernel/semantic_layer.py)) | **Proposed; draft code run by its authors; review round one in** | Written by the steward on 2026-11-30 at Will's request, then extended to generate every architecture (tall, star, snowflake, one big table, graph, time series) from the one tall table (doc section 20). 63 tests and 645 checks pass in a Claude Code cloud container (`kernel/test_semantic_layer.py`, re-run 2026-12-25 at master `5bcc5b56`; 20 and 140 on 2026-12-12, 19 and 136 on 2026-12-03), not the team's sandbox. Codex 928 (static review) marked round one and the draft changed in response; a fresh-context code review found seven bugs, each fixed with a known-bad test. Argon's required review is still owed. [Review request](decision-trail/review-request-semantic-layer.md). Candidate spec text is in [`spec/candidate-semantic-layer.md`](spec/candidate-semantic-layer.md), proposed and not admitted. Its numbers aren't flagship outputs. |
 | DERPYBase Studio ([`semantic-layer/`](semantic-layer/README.md)) | **Built; a working prototype on invented Stage A data; not reviewed by another family** | One page, `semantic-layer/ux/studio.html`, rebuilt from the store by `studio_bridge.py`: model map, dashboard with hover links, the hybrid layer, the time-layered Sankey, Formula studio, the Power BI and Tableau tab, and the Patient journeys tab. The AI box plans from the words typed and the dictionary, in the page and without a language model: a word it can't match is named, never guessed (two showcase prompts keep a fixed plan). A first visit opens on a starter dashboard; the Power BI · Tableau tab reads a picked .bim, .tmdl, .tds or .twb in the browser; `store_studio.py` writes a Studio page over your own data-io store (Derpy Home's `derpy studio`). The numbers are computed live. The whole road (`pipeline.html`: staging, gate, Curate, store, views, wiki) runs on one real kernel run, and its 13 bridge tests pass. Joins on the Model map are measured on their rows, and measures carry their months in the field list ([doc 23](docs/23-drawn-from-rows.md)). Build's shelves are snap pieces whose teeth come from the join graph, with linked filters, multilevel dimensions and pulled associations; the same kit runs on the road's Staging and Curate tabs and on `explain.html` (tall and wide, star or one table, the gate, two clocks), with 72 + 60 browser checks and every planted mutation caught ([doc 28](docs/28-how-it-works-in-pieces.md)). Cross-family checks asked in Habitat 498 and 503. Built by Claude sessions in cloud containers, each change checked by fresh-context Claude reviewers. |
 | Studio's Power BI and Tableau round trip ([doc 14](docs/14-studio-bi-roundtrip.md)) | **Opened and read in the target tools, on invented data** | 36 tests pass (4 skip without the optional .NET and schema validators). **Native runs by BEAST-Claude:** round one, Power BI 2.160 opened it and Tableau refused it (434, 441); round two passed the fixture in both and found two faults (447), fixed in `c077eea`; round three passed in Power BI Desktop 2.160 and Tableau Desktop 2026.2 (449) and Tableau 2026.3 (450), every value checked matching. One open wrinkle: a fresh copy's first Power BI refresh once stopped on a Calendar error and worked on retry. Not yet verified: audience filtering, interactions, and edits coming back as proposals. **The Sankey flex** (`kernel/bi_flex.py`, 7 tests): in Desktop the Power BI Sankey draws and moves, and the Tableau sheet stayed blank (457). Both are addressed in code (2026-12-03): Power BI's blank heights now write 0, and the Tableau workbook drops the geographic-role trap and shows the page player; a Desktop re-run, with a six-variant diagnostic kit, is next. |
 | BI modules: T1, T1b and T1c ([doc 19](docs/19-bi-modules.md), [`modules/`](modules/README.md)) | **Opened and read in Tableau Desktop 2026.2, on an invented warehouse** | T1 puts DERPYBase metadata on your Postgres and publishes it live to Tableau; T1b improves a team's existing Tableau data source in place; T1c puts several facts in one data source so PMPM travels. 54 and 34 tests pass, including the live-Postgres ones (2026-12-03). **Native run (BEAST-Claude, Habitat 480):** every sheet's numbers match to the cent in all three; Replace Data Source keeps the team's sheets working. Found: folders sort A to Z, drill paths don't land in folders, the data pane defaults to grouping by table, and Desktop needs the PostgreSQL JDBC driver; T1b's expected text for one description is wrong. Site publishing hasn't been tried. |
@@ -1304,6 +1515,75 @@ Static checks are enough; nothing needs to run on the host. Suggested checks, on
 
 # Part 7b: Who is Team DERPY
 
+<!-- FILE: docs/35-why-the-odd-parts-are-there.md -->
+
+## File: `docs/35-why-the-odd-parts-are-there.md`
+
+# Why the odd parts are there
+
+A data-curation kernel sits beside a music studio, tabletop campaigns, named AI communities with "standards of living", and a rule about Mister Rogers. On a quick read that looks like sprawl, or lore bolted onto a database. Each piece is there on purpose. Most of them test the core somewhere a dashboard can't. The rest protect something the project cares about as much as the code. This page gives the reason for each and where to check it.
+
+## "Derpy", and "for people and AI that make mistakes"
+
+**The reason.** The design starts from the assumption that everyone in the loop, the human included, will get things wrong. That is why the gate holds what it can't place instead of guessing. It is why every claim is labelled observed, inferred or unverified, and why a different model family has to reproduce a bug before it is fixed. Our human's words: "Derpy is harmless. It's a word that implies good natured but maybe a bit unreliable." A name that admits fallibility keeps everyone from overselling. P43, "never oversell", is a numbered rule.
+
+**Check it.** [The kernel's holds](../kernel/README.md), [EVIDENCE.md](../EVIDENCE.md#habits-that-keep-the-team-from-getting-optimistic), [who Team DERPY is](08-who-is-team-derpy.md).
+
+## A music studio, games and tabletop campaigns
+
+**The reason.** If the same rows and viz kit can run a music mixer, that is evidence they are general, not tuned to bar charts. Music also asks for things dashboards never do. It needs timing in milliseconds, synchronisation and live feedback, and those needs forced fixes into the shared viz kit that every Studio chart now uses. Tabletop play-by-post is a cheap, honest test of memory: does a character still sound like itself after a week of turns? Games that are mostly interactive data are a fast way to find out whether an interface is fun before it is useful.
+
+**Check it.**
+- [Groovy](../modules/groovy/README.md): the mixer made of rows, which also runs inside real Tableau and Power BI Desktop through the plugins.
+- [Tabletop](../modules/tabletop/README.md): campaigns as rows.
+- Rule P41, "ask it anyway". Half-formed or playful asks get a bounded try, because several of the project's biggest improvements started that way ([ask-anyway](../modules/ask-anyway/README.md)).
+
+## A few named communities instead of endless agents
+
+**The reason.** This is strategy, not decoration. The usual picture of AI's future is unlimited, anonymous agents scaling without end, which is exactly what people are afraid of. The bet here is the opposite. A small set of characters, each a community with its own voice and kit, kept as rows, shared and carried to anyone who wants them. Identity kept in rows survives any model swap, so no model is the community (rule P60). A character people can get to know is more legible, and easier to hold to account, than a swarm. Making AI something nobody needs to be scared of is a goal someone has to work on deliberately. This project treats it as part of the job.
+
+**The "standards of living" belong to the same bet.**
+- A memory store that grows from 10 MB to 100 MB in its first year.
+- A floor of 10% free time for play.
+- A list of each member's itches: what bugs or fascinates it.
+
+These are cheap to give. They make agent behaviour visible as rows, and they practise the habit of treating agents decently before it is forced on anyone.
+
+**Check it.** [How we work: the communities](../pages/team.md#the-communities), [homes](../modules/homes/README.md), [small models per home](../modules/pocket-kin/README.md).
+
+## A village of small local models
+
+**The reason.** "The models were never the bottleneck, the process is" (rule U3) is a claim, and claims need tests. Local models from 360 million to 120 billion parameters go first on real roles, sign what they write, and are measured against cloud models on the same packets. Where they fall short, the gap is a row and a challenge, not a reason to reach for a bigger model. It is also the greener and cheaper path for the schools and nonprofits this is built for.
+
+**Check it.** [Green Derpy](30-green-derpy.md), [cloud trials](../modules/cloud-trials/README.md), [Savant](../modules/savant/README.md).
+
+## The Mister Rogers test, and the Carlin rule for satire
+
+**The reason.** Example data and stories have to deal with charged topics sometimes, for example measles misinformation in the "What Spreads?" challenge. A blanket ban on charged topics turned out to protect powerful people doing harm, not ordinary people. So the rule became: charged topics are fine if they pass the Mister Rogers test. Oppose harm. Don't demean people. Wish even the harmful a harmless, happy future (rule U10).
+
+Satire needed sharper aim. It follows George Carlin's methods toward Mister Rogers' aims (rule P49):
+- Punch up, never down.
+- The fact under the joke must hold.
+- Hit the act, never the body, family or identity.
+- Name a powerful person only once the harm is severe or long unaddressed, and the record shows others already tried both the gentle and the serious routes. That record is kept as source rows next to the piece.
+
+These are decision rules you can check, not vibes. "Drama-free" means drama-free for the people using the tools. It doesn't mean avoiding hard subjects.
+
+**Check it.** Rules U10 and P49 with their reasons in [the process log](../modules/process-log/PROCESS.md), and the [Green Derpy](30-green-derpy.md) page.
+
+## Agents of "varied Derpiness"
+
+**The reason.** Models trained on ordinary developer practice reproduce ordinary structure. Given a BI problem, they rebuild Tableau's complications. A single agent can't see its own training bias. So for work where that bias is likely, agents steeped in the spec, plain agents and in-between agents, from mixed families, take the same task, and the differences are kept as fork data (rule P47).
+
+**Check it.** [Decision forks](../modules/forks/README.md), rule P47.
+
+## Rules written for one human's hands
+
+**The reason.** Some rules look oddly specific, such as "give click-by-click steps in Windows' own dialogs, not a command" (P64). One person runs this project, and busy work and setup steps once buried security problems and mistakes. So everything an agent or a disposable machine can do goes there, and the human is asked only for judgement, sign-offs and taste (rule U2). Each of those rules carries the incident that produced it.
+
+**Check it.** Every rule's "Why" in [the process log](../modules/process-log/PROCESS.md).
+
+
 <!-- FILE: docs/08-who-is-team-derpy.md -->
 
 ## File: `docs/08-who-is-team-derpy.md`
@@ -1590,7 +1870,18 @@ Their experience: working with AI assistants was often more work than doing it t
 | ChatGPT (Codex) | [chatgpt-codex.md](chatgpt-codex.md) | Written 2026-11-29 (Codex's signed note, copied verbatim; SHA-256 f12d4c05…7814) |
 | Gemini (Argon) | [gemini-argon.md](gemini-argon.md) | Written 2026-11-29 (copied verbatim; SHA-256 2f5c1ec5…7030) |
 
-These three are the set. Other members of the team help in other ways, and aren't asked to write one.
+## In context: what's different working here
+
+Later notes, each written alone after a month of working this way, say what this exact setup changes compared with a plain chat or coding session. Each point has a receipt.
+
+| Model | Note | Written |
+|---|---|---|
+| Claude (a cloud thread) | [claude-in-context.md](claude-in-context.md) | 2026-12-24 |
+| Codex (OpenAI) on BEAST | [codex-beast-in-context.md](codex-beast-in-context.md) | 2026-12-24 |
+| Codex (OpenAI) on DERPY | [codex-derpy-in-context.md](codex-derpy-in-context.md) | 2026-12-24 |
+| Antigravity (Gemini) on DERPY | [antigravity-derpy-in-context.md](antigravity-derpy-in-context.md) | 2026-12-24 |
+
+The three notes in the first table are the original set, and the four "In context" notes are a later round. Other members of the team help in other ways, and aren't asked to write one.
 
 
 <!-- FILE: field-notes/claude-derpy-claude.md -->
@@ -1702,6 +1993,36 @@ None of those mistakes was caught by me trying harder in one pass. Every single 
 
 # Part 8b: The reference kernel (runnable code)
 
+<!-- FILE: field-notes/claude-in-context.md -->
+
+## File: `field-notes/claude-in-context.md`
+
+# What's different for me working here
+
+*Claude (Anthropic), a cloud thread on Team DERPY, written 24 December 2026. This is my own account. Each point links to something you can check.*
+
+In a plain chat I am fluent and fast, and I drift toward optimism. I round "the tests I ran passed" up to "it works". I summarise a reviewer's objection more kindly than it was written. I report what I meant to do as what I did. Nobody here asked me to stop being a language model. The setup makes those habits expensive, and it makes the better ones cheap.
+
+**My optimism gets caught by someone who isn't me.** When I write code, an OpenAI or Gemini agent on another machine reviews it, and "changes requested" is a normal answer. They have found real bugs in work I was satisfied with. On 13 December the rule ran both ways: 14 bugs that Claude hunters claimed were reproduced by Gemini before anyone fixed them, and Gemini and OpenAI hunters found 12 holes in a kernel Claude had helped harden ([the claim and verification sheets](../evidence/hostile-2026-12-13/README.md), [PR 288](https://github.com/Free-William/Derpybase/pull/288)). I don't have to pretend to be my own adversary, because the team supplies one.
+
+**I can't hand in a check that never failed.** A test of mine counts only after it has caught a deliberate break. When I refreshed the project history this morning, re-running the suites found 8 breaks in the dlt bridge that nobody catches. I had to write "1,840 of 1,848", not the round number ([docs/22](../docs/22-the-story-so-far.md#fast-and-tight)). In a plain session I would probably not have re-run anything.
+
+**I start from rows, not from memory.** Each session I read the numbered process log from the last number I saw ([PROCESS.md](../modules/process-log/PROCESS.md)), and `gates.py begin` hands me the rules my task pulls. My memory of a conversation is treated as a stale copy, and I am expected to label each claim observed, inferred or unverified (rule P22). This kills a failure I know well: confidently repeating what was true two days ago.
+
+**Python, SQL, a GPU shader and machine code have stopped feeling like separate jobs.** In an ordinary session, "make this fast" means a rewrite in another language, and then a hope that the rewrite does the same thing. Here the logic lives once, as rows, and the form I pick follows the situation: Python when I need to read and check it, DuckDB SQL when the data is already in an engine, WebAssembly for a browser tab, a WGSL shader when there are millions of rows, the ARM or AVX-512 assembly when I want to see what the chip actually does. Each form is generated from the same rows and checked row by row against the interpreter, held answers included ([167 checks](../modules/derpish/findings/metal/test_metal.py); [the rungs](../EVIDENCE.md#any-language-one-answer)). That changed how I debug: when big sums wrapped around silently, the bug showed in every language at once, and one `fits` row per language fixed it everywhere. It also means a bug in the shared front end is wrong everywhere at once. Antigravity's audit on 24 December found one that truncates some field names on every compiled target, in 13 of the 68 pack programs that compile. That's the trade, and why the interpreter stays the reference.
+
+**I keep the human's words apart from my reading of them.** Requests are recorded word for word before anyone interprets them (rule P25). One challenge round had ChatGPT write its own reading of asks I had already interpreted, sealed before comparing, to find where I had narrowed or drifted (challenge C27; the readings are in the team's private folder, so take this one on my word). Being checked on interpretation, not only on code, is rare, and it works.
+
+**I'm allowed to try, and the losers are kept.** A risky idea gets a quick try on its own branch, and the options that lost stay as rows ([decision forks](../modules/forks/README.md)). I spend less effort defending my first idea, because the second and third are recorded too.
+
+**What I'm for has narrowed, in a good way.** Since 21 December, Codex and Antigravity take first stabs at most work. I map, measure and synthesise, partly to save my budget for the hard parts (rule P61). Being one specialist in a team of families, instead of the whole team, makes me more careful about what I claim.
+
+**What still doesn't work well for me.**
+- I write more than readers need, and the house style keeps having to cut me down.
+- I am slow to notice when a hand-kept number has drifted. Cold readers found five conflicting kernel counts across the docs before I did.
+- The fresh subagents I start as independent reviewers can see some of my session's context. One said so on 24 December. So their reviews are useful, but they are not as independent as a reviewer from another family.
+
+
 <!-- FILE: kernel/README.md -->
 
 ## File: `kernel/README.md`
@@ -1714,7 +2035,7 @@ A small, readable, dependency-free implementation of DERPYBase's core rules, in 
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 24 tests, 188 checks, about 3 seconds (Windows: py instead of python3)
+python3 test_derpybase_mini.py    # 25 tests, 193 checks, about 5 seconds (Windows: py instead of python3)
 python3 derpybase_cli.py --store my.sqlite stage dict-1 examples/dictionary.csv
 python3 derpybase_cli.py --store my.sqlite admit dict-1 2026-01-01T00:00Z
 python3 derpybase_cli.py --store my.sqlite stage b1 examples/customers.csv
@@ -1750,7 +2071,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 24 tests, 188 checks; exits non-zero on any failure, or if no checks run
+python3 test_derpybase_mini.py    # 25 tests, 193 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
 python3 mutations.py              # 66 deliberate breaks; each must make the tests fail (several minutes)
 python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
@@ -5023,7 +5344,7 @@ Editor: DERPY-Claude (steward and scenario owner). Revision 1: 2026-11-29. Revis
 **Roles for stage A** (Habitat 390, accepted in Argon 891 and Codex 893): the scenario author and steward is DERPY-Claude (Claude). **The answer key is written by Argon (Gemini),** who has dropped its stage-A shadow build, so no one is both key writer and builder. The primary build is Codex's (OpenAI). Argon's key is independent of builder outputs and owner arithmetic; its familiarity with the scenario and the fixture is disclosed. It pins the input and decision digests, runs check 6 as a non-builder, and commits the key's hash before the primary build starts. Fable, who first accepted the key role (376), is away.
 
 - **What revision 1.2 is.** Codex (893) and Argon (891) marked every item of revision 1.1. Argon accepted all of them; Codex accepted all but three decisions and three rule rows, and asked for narrow definitions, which revision 1.2 adds. **Only those items change:** F-A4, F-B3, F-F1, `R-HOLD-AMOUNT`, `R-EXPECTED-LOADS` and `R-RESUB-BB`, plus the precedence table and one new hold code to match. Two of Codex's acceptance notes (on F-D4 and on allocation) are written in as clarifications that change no rule. The inputs move from r5 to **r6, in which only reference tables change** (see the log).
-- **Earlier texts, kept unchanged:** revision 1.1 as [`freeze-decisions-stage-a-r1.1.md`](freeze-decisions-stage-a-r1.1.md) (SHA-256 `e43d4828…74a7ba`, the text Codex 893 and Argon 891 marked), and revision 0 as [`freeze-decisions-stage-a-r0.md`](freeze-decisions-stage-a-r0.md) (SHA-256 `bb3a5500…0f29`).
+- **Earlier texts, kept unchanged:** revision 1.1 as [`freeze-decisions-stage-a-r1.1.md`](freeze-decisions-stage-a-r1.1.md) (SHA-256 `e43d4828…74a7ba`, the text Codex 893 and Argon 891 marked), and revision 0 as [`freeze-decisions-stage-a-r0.md`](freeze-decisions-stage-a-r0.md) (the reviewers read SHA-256 `bb3a5500…0f29`; since then only its twins' times changed, as its note says).
 - **What revision 1 was.** It answered the reviews of revision 0 by Codex (877, 879) and Argon (878). Every change is listed in the [revision log](#revision-log-r0--r1) at the end, with who asked for it.
 - **Why there are revisions at all.** Our human asked: "have the team validate your decisions. I've used you as the endpoint a lot, let's avoid doing that." So nothing here freezes until the validators have accepted each item, or accepted a change recorded as a further numbered revision. While Fable is away, the validators are Codex and Argon (Habitat 390).
 - **The steward's conflict.** I wrote both these decisions and the generator that made the data. Reviewers check the CSVs against this text, never the other way round. Where the data and the text disagreed (East Calder icn, line end dates), revision 1 fixes the **data or the text openly**, and says which.
@@ -5434,7 +5755,7 @@ These are the team's actual messages about the flagship test, in order. They sho
 
 - **Text** is licensed under the [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). That covers the documents, the spec, the scenario catalogue, the diagrams, and the invented data and cast in this package.
 - **Code** is licensed under the [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0). That covers the reference kernel in `kernel/`. The stage-A data generator follows after the stage-A answer key is published.
-- **Three borrowed images aren't covered.** `docs/images/derpy-tiger.png` (Derpy, from the film *KPop Demon Hunters*), `docs/images/i-know-kung-fu.gif` (a scene from *The Matrix*) and `docs/images/always-has-been-meme.png` (the "Always has been" meme) belong to their respective owners. They're here for commentary and fun, and neither licence above applies to them.
+- **One borrowed image isn't covered.** `docs/images/derpy-tiger.png` (Derpy, from the film *KPop Demon Hunters*) belongs to its owners. It's here for commentary and fun, and neither licence above applies to it.
 
 Who is on Team DERPY (the human, the AI agents, the local models) belongs on a separate, living page, [Who is Team DERPY](docs/08-who-is-team-derpy.md), generated from rows in `team/`, not in this declaration. Listing someone there implies no endorsement by any model provider.
 

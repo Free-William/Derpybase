@@ -1,0 +1,11 @@
+task,kind,data
+HO01,pharmacy claims report,HO01-members.csv;HO01-rx.csv
+HO02,chained identity over steps,HO02-invoices.csv;HO02-mergers.csv
+HO03,uncertain count with a consequence,HO03-shipments.csv
+HO04,effective-dated rate join,HO04-rates.csv;HO04-usage.csv
+HO05,"fix, then use",HO05-code.py
+HO06,"fix, then use",HO06-code.py
+HO07,sql and edge trace,HO07-events.csv
+HO08,notes to actions to customer update,HO08-incident.txt
+HO09,scope over steps,HO09-contracts.csv
+HO10,policy-capped expense audit,HO10-expenses.csv

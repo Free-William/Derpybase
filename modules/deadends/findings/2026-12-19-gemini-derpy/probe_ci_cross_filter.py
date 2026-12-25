@@ -12,8 +12,10 @@ import time
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
 TEST_JS = os.path.join(REPO, "semantic-layer", "ux", "dash", "test_dash.js")
 STUDIO_HTML = os.path.join(REPO, "semantic-layer", "ux", "studio.html")
-NODE_MODULES = r"C:\Users\lears\DERPYBase\.sandbox\site-deps\node_modules"
-PRELOAD = r"C:\Users\lears\.gemini\antigravity-cli\brain\875dd02f-c7bb-4528-a2e4-8dc58ae1c162\scratch\pw_chrome_preload.cjs"
+HOME = os.path.expanduser("~")
+# Local tool paths: set DERPY_NODE_MODULES / DERPY_PW_PRELOAD, or keep the layout under your home folder.
+NODE_MODULES = os.environ.get("DERPY_NODE_MODULES", os.path.join(HOME, "DERPYBase", ".sandbox", "site-deps", "node_modules"))
+PRELOAD = os.environ.get("DERPY_PW_PRELOAD", os.path.join(HOME, ".gemini", "antigravity-cli", "brain", "875dd02f-c7bb-4528-a2e4-8dc58ae1c162", "scratch", "pw_chrome_preload.cjs"))
 
 
 def run_one(label):

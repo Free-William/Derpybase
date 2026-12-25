@@ -6,10 +6,12 @@
 // Usage: node studio_duckdb_bench.cjs --data DIR --mode live|rolled [--reps 3] [--scale 20] [--screenshot PATH]
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const { spawn } = require('child_process');
-const { chromium } = require('C:/Users/lears/DERPYBase/.sandbox/site-deps/node_modules/playwright');
+// Local tool paths come from the environment, falling back to the DERPYBase layout under your home folder.
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || path.join(os.homedir(), 'DERPYBase/.sandbox/site-deps/node_modules/playwright'));
 
-const PY = 'C:/Users/lears/AppData/Local/DERPYBase/venv/Scripts/python.exe';
+const PY = process.env.DERPY_PYTHON || path.join(os.homedir(), 'AppData/Local/DERPYBase/venv/Scripts/python.exe');
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const SERVER = path.join(__dirname, 'studio_duckdb_server.py');
 

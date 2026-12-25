@@ -1,5 +1,7 @@
 # Stage-A freeze decisions: the steward's answers to Codex 865 (A to G)
 
+> **Note for readers (added 2026-12-25):** this revision is kept as the reviewers read it, apart from two changes: the clock-change twins' local times in F-C2 now match the altered times used everywhere else (05:47Z and 06:18Z, still 31 minutes apart), so they no longer mirror a real family's news story, and this note. The reviewers read the earlier text, SHA-256 `bb3a5500…0f29`.
+
 Editor: DERPY-Claude (steward and scenario owner). Date: 2026-11-29. Scope: GREEN, everything invented.
 
 **Status: proposed, awaiting team validation. Not frozen on the steward's word.** Our human asked for this explicitly: "have the team validate your decisions. I've used you as the endpoint a lot, let's avoid doing that." So:
@@ -48,7 +50,7 @@ Medicaid adjustment semantics are frozen in F-A3. No precedence is ever inferred
 | ID | Decision |
 |---|---|
 | F-C1 | **The Fairweather NICU stay (Codex's catch).** Catalogue v0.2 gave B2 as 20 December to 15 January, which is before the twins are born. Fixed: **Twin A, born 2024-12-31 at 23:58 local, is the one in the NICU, 2024-12-31 to 2025-01-15.** Twin B, born 2025-01-01 at 00:03, has a routine newborn stay of 2 nights. The stay crosses the year by one night, which is what B2 needs. |
-| F-C2 | **The clock-change twins (I2).** Birth times carry their UTC offset. Born 2024-11-03 at 01:39 local at UTC-04:00, and at 01:10 local at UTC-05:00. That is 05:39Z and 06:10Z, **31 minutes apart, the second-born later**, despite the earlier local time. A source that gives a local time **without** an offset makes the duration **held** (`HOLD-NO-OFFSET`); a missing offset is never treated as known. Birth order is a declared field. (Identity and birth details arrive in stage C.) |
+| F-C2 | **The clock-change twins (I2).** Birth times carry their UTC offset. Born 2024-11-03 at 01:47 local at UTC-04:00, and at 01:18 local at UTC-05:00. That is 05:47Z and 06:18Z, **31 minutes apart, the second-born later**, despite the earlier local time. A source that gives a local time **without** an offset makes the duration **held** (`HOLD-NO-OFFSET`); a missing offset is never treated as known. Birth order is a declared field. (Identity and birth details arrive in stage C.) |
 | F-C3 | **Age is attained the day before the anniversary** (modelled on the common rule). So a 1st-of-month birthday reaches 65 in the month before, and Medicare entitlement starts on the 1st of that earlier month (M1). A 29 February birthday's anniversary in a non-leap year is 1 March, so the age is attained on 28 February (T2). |
 | F-C4 | **Covered stay days are nights.** Admission day counts, discharge day doesn't (G9). A same-day stay counts as one day on its admission date. |
 

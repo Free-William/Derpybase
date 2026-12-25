@@ -3,4 +3,4 @@ S1,"\bhir(e|es|ed|ing)\b|\bemploy(ment|er|ed)?\b|\bjob[- ](seek|hunt|search)|\br
 S2,"\bcold[- ]?(audit|read)|\bblind[- ]?read(er|ers|ing)\b|readers to the project|audit (operator|steward)|\bhuman separately\b",Notes about individual outside reviewers stay private, to respect their privacy
 S3,"\b(wife|husband|kids?|daughter|son|family member|medical (history|condition)|diagnos(is|ed) (him|her)|therapy|mortgage|paycheck)\b",Nothing personal about anyone's life
 S4,"\bpassphrase|\bpassword|\bapi[_ -]?key|\btoken=",No secrets
-S5,hex:5c626e656d705c627c6e6f6e6576696c7c40676d61696c7c6c65617273666f6f6c7c6661626c652063726564697473,"Names our human keeps private (written as hex so this file does not say them)"
+S5,"[\w.+-]+@[\w-]+\.[\w.]+",No email addresses

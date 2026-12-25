@@ -8,6 +8,7 @@ from the European Commission's open data portal by way of TidyTuesday 2022-03-08
 participants travelling from a sending organisation to a receiving one."""
 import hashlib
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,6 +30,9 @@ EU28 = set("AT BE BG CY CZ DE DK EE EL ES FI FR HR HU IE IT LT LU LV MT NL PL PT
 REGION = {**{c: "EU member (then)" for c in EU28}, **{c: "Programme country outside the EU" for c in ("IS", "LI", "NO", "MK", "TR", "RS")}}
 
 
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+
+
 def org_id(country, city, name):
     return "O" + hashlib.sha1(("%s|%s|%s" % (country, city.strip().upper(), name.strip().upper())).encode()).hexdigest()[:10]
 
@@ -45,6 +49,9 @@ def main():
             oid = org_id(cc, city, name)
             code = r["%s_organisation_erasmus_code" % side]
             if oid not in orgs:
+                if EMAIL.search(city):  # a source row put a person's email address in the city field
+                    city = H.hold("dim_organisation", oid, "city", "(email address, not copied)", "HOLD-PERSONAL",
+                                  "the source's city field held a person's email address")
                 orgs[oid] = {"org_id": oid, "name": name, "erasmus_code": "" if code in ("-", "") else code, "city": city,
                              "country_code": cc, "sent": 0, "received": 0}
             orgs[oid]["sent" if side == "sending" else "received"] += int(r["participants"])

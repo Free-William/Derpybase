@@ -216,5 +216,111 @@ class ProgramGate(unittest.TestCase):
         print("%d mutants, all caught" % (len(mutants) + 1))
 
 
+# ---------------------------------------------------------------------------------------------------- a held test row
+# Antigravity on PR 1202: keep and the every, any, count and first where words asked `if r.one(p, x)`, and a hold is
+# falsy, so a per-row test that waits at the gate dropped the row instead of holding the answer. Reproduced on
+# bluebonnet 'months covered': with 'counts as cover' only proposed, every row dropped and the months came back empty.
+BLUEBONNET = "healthcare/bluebonnet/eligibility"
+SPAN = [{"span_start": "2024-01-03", "span_end": "2024-03-20", "status": "A", "span_end_exclusive": "2024-03-21"}]
+PER_ROW = {   # core word: its values (the per-row program is 'counts as cover' wherever it says program)
+    "keep": [SPAN, "counts as cover"], "count where": [SPAN, "counts as cover"], "any where": [SPAN, "counts as cover"],
+    "every where": [SPAN, "counts as cover"], "share where": [SPAN, "counts as cover"],
+    "first where": [SPAN, "counts as cover"], "set aside": [SPAN, "counts as cover"],
+    "split at": [SPAN, "counts as cover", True], "pair up": [SPAN + SPAN, "counts as cover"],
+    "each": [SPAN, "counts as cover"], "group": [SPAN, "counts as cover"], "count by": [SPAN, "counts as cover"],
+    "in order of": [SPAN, "counts as cover"], "nearest of": [SPAN, "counts as cover"],
+    "oldest of": [SPAN, "counts as cover"], "newest of": [SPAN, "counts as cover"],
+    "each pile": [{"a": SPAN[0]}, "counts as cover"], "add up each": [{"a": SPAN}, "counts as cover"],
+    "up to n tries": ["counts as cover", SPAN[0], 2], "try each": [["counts as cover"], SPAN[0], "counts as cover"],
+}
+
+
+def held_test_verdicts(make):
+    """What a run gives when a per-row test is proposed and the rows are approved: the bluebonnet months, and each
+    core word that is handed a program, called on its own."""
+    def proposed():
+        return with_approval(make(), ("counts as cover", "calendar"), "proposed")
+    out = {}
+    for data in ("approved", "proposed"):
+        for prog in ("months covered", "member months"):
+            try:
+                got = derpish.run(proposed(), prog, BLUEBONNET, {"rows": SPAN}, data=data)
+            except Exception as e:   # what reading a hold as a list does
+                out[(prog, data)] = "raised %s" % type(e).__name__
+                continue
+            out[(prog, data)] = {k: ("held", v.note) if isinstance(v, derpish.Held) else ("runs", v) for k, v in got.items()} \
+                if isinstance(got, dict) else got
+    T = proposed()
+    for w, vals in PER_ROW.items():
+        r = derpish.Run(T, BLUEBONNET, data="approved")
+        try:
+            v = r.op(T.words[w]["op"], list(vals), T.slots(w, BLUEBONNET)[0])
+        except Exception as e:   # what reading a hold as a list does
+            v = "raised %s" % type(e).__name__
+        out[("word", w)] = ("held", v.note) if isinstance(v, derpish.Held) else ("runs", repr(v))
+    return out
+
+
+class HeldPerRowTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = held_test_verdicts(derpish.Language)
+        cls.why = gate_why("proposed", "approved")
+
+    def test_bluebonnet_months_covered_waits_instead_of_coming_back_empty(self):
+        for prog in ("months covered", "member months"):
+            got = self.v[(prog, "approved")]
+            for k in ("months touched", "middle months", "days per month"):
+                self.assertEqual(got[k][0], "held", (prog, k, got[k]))
+                self.assertIn("counts as cover", got[k][1])
+                self.assertIn(self.why, got[k][1], "the hold carries the gate row's why")
+        # where the gate lets a proposed program run, the months are the real ones
+        self.assertEqual(self.v[("months covered", "proposed")]["months touched"], ("runs", ["2024-01", "2024-02", "2024-03"]))
+
+    def test_every_word_handed_a_program_holds_with_the_gates_reason(self):
+        for w in PER_ROW:
+            got = self.v[("word", w)]
+            self.assertEqual(got[0], "held", (w, got))
+            self.assertIn(self.why, got[1], w)
+
+    def test_a_data_hold_still_counts_as_no(self):
+        """Only a gate hold travels: a per-row test that holds on the data is still a no (PR 493)."""
+        r = derpish.Run(derpish.Language(), BLUEBONNET, data="approved")
+        r.call = lambda name, vals, parent=None: derpish.Held("no status", "missing")   # every row's test holds on data
+        for op, want in (("count_where", 0), ("keep", []), ("any_where", False), ("every_where", False)):
+            self.assertEqual(r.op(op, [SPAN, "counts as cover"], ["list", "program"]), want, op)
+
+    def test_mutants_are_caught(self):
+        real_op = derpish.Run.op
+
+        def coercing(self, op, vals, slots):   # the old runner: a held test is a no, and the row drops
+            return derpish.OPS[op](self, *vals)
+
+        def per_row_only(self, op, vals, slots):   # catches the per-row hold but reads a held list as a list
+            self.waiting.append([])
+            try:
+                out = derpish.OPS[op](self, *vals)
+            finally:
+                waits = self.waiting.pop()
+            return waits[0] if waits and "program" in slots else out
+
+        def plain_gate_hold():   # the gate's hold is a plain Held, so nothing tells it from a data hold
+            T = derpish.Language()
+            gate = T.gate
+            T.gate = lambda p, data: (lambda w: w if w is None else derpish.Held(w.note, w.kind))(gate(p, data))
+            return T
+
+        caught = []
+        for name, op in (("coercing runner", coercing), ("per-row hold only", per_row_only)):
+            derpish.Run.op = op
+            try:
+                caught.append((name, held_test_verdicts(derpish.Language) != self.v))
+            finally:
+                derpish.Run.op = real_op
+        caught.append(("gate hold is a plain hold", held_test_verdicts(plain_gate_hold) != self.v))
+        self.assertEqual([n for n, c in caught if not c], [], "every mutant changes a verdict")
+        print("%d held-test mutants, all caught" % len(caught))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

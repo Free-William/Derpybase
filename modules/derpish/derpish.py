@@ -135,18 +135,18 @@ class Language:
         approval = p.get("approval") or "unstated"
         key = (p["program"], p["scope"])
         if key in self.program_conflicts:
-            return Held("program %r at %s waits at the gate: its rows disagree on approval (%s), and the gate does "
+            return Waits("program %r at %s waits at the gate: its rows disagree on approval (%s), and the gate does "
                         "not pick one by row order" % (p["program"], p["scope"] or "everywhere", " vs ".join(
                             sorted({r.get("approval") or "unstated" for r in self.program_conflicts[key]}))), "cannot judge")
         if (approval, data) in self.program_gate_conflicts:
-            return Held("program %r at %s waits at the gate: program-gate.csv says %s programs on %s rows more than "
+            return Waits("program %r at %s waits at the gate: program-gate.csv says %s programs on %s rows more than "
                         "once, and the gate does not pick one by row order" % (p["program"], p["scope"] or "everywhere",
                                                                                approval, data), "cannot judge")
         g = self.program_gate.get((approval, data))
         if g is not None and g["runs"] == "yes":
             return None
         why = g["why"] if g is not None else "no row in program-gate.csv says a %s program may run on %s rows" % (approval, data)
-        return Held("program %r at %s waits at the gate (%s program, %s rows): %s"
+        return Waits("program %r at %s waits at the gate (%s program, %s rows): %s"
                     % (p["program"], p["scope"] or "everywhere", approval, data, why), "cannot judge")
 
     def ctx(self, key, scope):
@@ -301,7 +301,9 @@ class Held:
         kinds = {error.kind for error in errors}
         if len(by_note) == len(kinds) == 1:
             return next(iter(by_note.values()))
-        return Held("; ".join(sorted(by_note)), kinds.pop() if len(kinds) == 1 else "cannot judge")
+        # a gate hold (Waits, a kind of Held) stays one when joined; type() keeps compiled exports free of the name
+        joined = next((type(e) for e in errors if type(e) is not Held), Held)
+        return joined("; ".join(sorted(by_note)), kinds.pop() if len(kinds) == 1 else "cannot judge")
 
     def __eq__(self, other):
         return isinstance(other, Held) and other.note == self.note and other.kind == self.kind
@@ -316,6 +318,12 @@ class Held:
         """A held answer is not a yes: keep, either and not treat it as no (policy: missing counts as no, PR 493),
         and the hold itself is still there to be read (the metal thread's finding, 2026-12-18)."""
         return False
+
+
+class Waits(Held):
+    """A hold from the program gate (rows/program-gate.csv): the program was not let run on these rows. Unlike a data
+    hold, which a per-row test may count as no, it is never a no: an answer that leans on a program that waits, waits
+    too (Antigravity review of PR 1202: keep and the count, every, any and first where words used to drop the row)."""
 
 
 def _day(d, what):
@@ -1244,6 +1252,7 @@ class Run:
         # say so; rows/program-gate.csv decides what may run when it does not (only approved programs and programs
         # built in memory that say nothing, never a proposed or rejected one).
         self.T, self.scope, self.trace, self.cur, self.data = T, scope, trace, None, data
+        self.waiting = []   # one list per core word now running a handed program: the gate holds its runs met
 
     def value(self, env, a, slot):
         k = arg_kind(a)
@@ -1285,7 +1294,7 @@ class Run:
         else:
             vals = [self.value(env, a, sl) for a, sl in zip(args, slots)]
             if kind == "core":
-                out = OPS[row["op"]](self, *vals)
+                out = self.op(row["op"], vals, slots)
             else:
                 out = self.call(w, vals, env)
         return out
@@ -1293,7 +1302,7 @@ class Run:
     def call(self, name, vals, parent=None):
         p = self.T.program(name, self.scope)
         if p is None:   # a core word handed on by name, such as 'month of' to group
-            return OPS[self.T.words[name]["op"]](self, *vals)
+            return self.op(self.T.words[name]["op"], vals, self.T.slots(name, self.scope)[0])
         waits = self.T.gate(p, self.data)
         if waits is not None:   # every program a run reaches waits at the gate, not just the first
             return waits
@@ -1304,9 +1313,29 @@ class Run:
             return env.get(gives[0])
         return {g: env.get(g) for g in gives}
 
+    def op(self, op, vals, slots):
+        """A core word. One that is handed a program (keep, every where, first where, group, ...) runs it per row; if
+        any of those runs waits at the program gate, the whole answer waits with the gate's reason. A per-row test
+        may count a data hold as no (PR 493), but a gate hold is not an answer at all, so it is never dropped. A core
+        word handed a value that waits at the gate waits too, before it can read the hold as a list or a no."""
+        waits = [v for v in vals if isinstance(v, Waits)]
+        if waits:
+            return waits[0]
+        if "program" not in slots:
+            return OPS[op](self, *vals)
+        self.waiting.append([])
+        try:
+            out = OPS[op](self, *vals)
+        finally:
+            waits = self.waiting.pop()
+        return waits[0] if waits else out
+
     def one(self, prog, x):
         # a program handed to each/keep/group also sees the names of the program that handed it on
-        return self.call(prog, [x], self.cur)
+        v = self.call(prog, [x], self.cur)
+        if isinstance(v, Waits) and self.waiting:
+            self.waiting[-1].append(v)
+        return v
 
 
 def branch_rows(tried, decision, by, evidence):

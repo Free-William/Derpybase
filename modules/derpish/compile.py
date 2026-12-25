@@ -41,7 +41,13 @@ SQLite parity boundary (B35):
     schema and table as separately quoted identifiers (`"schema"."table"`).
   - Per-row missing keys: sources where key absence differs from explicit `NULL` must check key presence before
     projecting into a fixed nullable SQL column.
-  - Comparisons and set ops pin `COLLATE BINARY` on both sides so `NOCASE`/`RTRIM` columns never merge distinct text.
+  - Comparisons, ordering, and set ops pin `COLLATE BINARY` on both sides so `NOCASE`/`RTRIM` columns never merge
+    distinct text, and normalize text sort/order keys to exact Unicode code-point order (fast-pathed on UTF-8,
+    NUL-safe UTF-16 decoding on UTF-16le/UTF-16be) so SQLite exports match Python across all database encodings.
+  - Explicit result ordering: `checked_sql()` and `run_sql_table()` always emit explicit `ORDER BY` (by `order_col`,
+    verified `src.rowid`, list ordinal, or group key order), and `load_sql()` orders by primary key (in Unicode
+    code-point order) or an unshadowed implicit `rowid` alias (`rowid`, `_rowid_`, `oid`) rather than relying on
+    SQLite scan or covering-index order.
   - Compare hold status (`answer IS NULL` / `hold_reason IS NOT NULL`) separately from diagnostic text formatting,
     since SQLite `quote()` formats blobs (`X'41'`) and floats (`1.0e+20`) differently from Python `repr()`.
 
@@ -108,24 +114,21 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl.unsure_as, dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
+HELPERS = [dl.unsure_as, dl._sort, dl._TypedGroups, dl._pile_map, dl._groups, dl._checked_date, dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl._round_units, dl._round_ratio, dl._scaled_decimal, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
            dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.whole_field, dl.is_empty, dl.add_up, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
 
 
 def _groups_by(xs, key):
-    out = {}
-    for x in xs:
-        out.setdefault(key(x), []).append(x)
-    return {k: out[k] for k in group_keys(out)}
+    return _groups(xs, key)
 
 
 # Emit imports and reserve their bindings from the same rows.
-_PY_IMPORTS = (("calendar", "calendar"), ("csv", "csv"), ("datetime", "dt"), ("decimal", "decimal"),
+_PY_IMPORTS = (("collections.abc", "collections.abc"), ("calendar", "calendar"), ("csv", "csv"), ("datetime", "dt"), ("decimal", "decimal"),
                ("fractions", "fractions"), ("functools", "functools"), ("os", "os"), ("re", "re"))
 
 
 def _uses_global(symbol):
-    return (hasattr(builtins, symbol) or symbol in ("groups_by", "unsure_kinds") or any(symbol == alias for _, alias in _PY_IMPORTS)
+    return (hasattr(builtins, symbol) or symbol in ("groups_by", "collections", "unsure_kinds") or any(symbol == alias for _, alias in _PY_IMPORTS)
             or any(symbol == h.__name__ for h in HELPERS))
 
 
@@ -154,7 +157,7 @@ def to_python(T, program, scope):
     title = "%s at %s: written from Derpish rows by modules/derpish/compile.py. Change the rows, not this file."
     out = [_docstring(title % (program, scope)), "",
            *["import " + mod + (" as " + alias if mod != alias else "") for mod, alias in _PY_IMPORTS], "",
-           "D = dt.date", "", ""]
+           "D = dt.date", "ROUND_MODE = %r" % dl.ROUND_MODE, "", ""]
     # Standalone exports carry the allowed kinds without needing the source CSV at runtime.
     out += ["def unsure_kinds():", "    return %r" % dl.unsure_kinds(), "", ""]
     for h in HELPERS:
@@ -329,7 +332,57 @@ _SQL_HELD2_WORDS = {
     "smaller of", "larger of", "earlier of", "later of",
     "days between",
 }
-_SQL_HELD1_DATE_WORDS = {"month of", "week of", "year of"}
+_SQL_HELD1_DATE_WORDS = {"week of", "year of"}
+
+
+def _sql_quote_safe(expr):
+    """SQLite quote() that surfaces embedded NUL bytes instead of silently truncating at NUL."""
+    return (
+        "(CASE WHEN typeof(%s) = 'text' AND instr(%s, char(0)) > 0 "
+        "THEN quote(substr(%s, 1, instr(%s, char(0)) - 1) || '\\x00...') ELSE quote(%s) END)"
+    ) % (expr, expr, expr, expr, expr)
+
+
+def _sql_gregorian_last_day(y_expr, m_expr):
+    """Exact Gregorian month length (28/29/30/31) for years 1..9999 in pure SQLite arithmetic."""
+    return (
+        "(CASE WHEN (%s) IN (4, 6, 9, 11) THEN 30 "
+        "WHEN (%s) = 2 THEN CASE WHEN ((%s) %% 4 = 0 AND ((%s) %% 100 <> 0 OR (%s) %% 400 = 0)) THEN 29 ELSE 28 END "
+        "ELSE 31 END)"
+    ) % (m_expr, m_expr, y_expr, y_expr, y_expr)
+
+
+def _sql_month_parse(mv):
+    """Return (valid_m, y_int, m_int, last_day) SQL expressions matching Python day_of_month() month parsing."""
+    tm = "trim(%s, ' ' || char(9) || char(10) || char(13))" % mv
+    dp = "instr(%s, '-')" % tm
+    ys = "substr(%s, 1, %s - 1)" % (tm, dp)
+    ms = "substr(%s, %s + 1)" % (tm, dp)
+    y_int = "CAST(%s AS INTEGER)" % ys
+    m_int = "CAST(%s AS INTEGER)" % ms
+    valid_m = (
+        "(typeof(%s) = 'text' AND instr(%s, char(0)) = 0 "
+        "AND %s > 1 AND instr(%s, '-') = 0 "
+        "AND length(%s) BETWEEN 1 AND 4 AND %s NOT GLOB '*[^0-9]*' "
+        "AND length(%s) BETWEEN 1 AND 2 AND %s NOT GLOB '*[^0-9]*' "
+        "AND %s BETWEEN 1 AND 9999 AND %s BETWEEN 1 AND 12)"
+    ) % (mv, mv, dp, ms, ys, ys, ms, ms, y_int, m_int)
+    last_day = _sql_gregorian_last_day(y_int, m_int)
+    return valid_m, y_int, m_int, last_day
+
+
+def _sql_valid_iso_day(dv):
+    """SQL predicate verifying dv is an exact Gregorian YYYY-MM-DD calendar date (years 0001..9999)."""
+    y_int = "CAST(SUBSTR(%s, 1, 4) AS INTEGER)" % dv
+    m_int = "CAST(SUBSTR(%s, 6, 2) AS INTEGER)" % dv
+    d_int = "CAST(SUBSTR(%s, 9, 2) AS INTEGER)" % dv
+    last_day = _sql_gregorian_last_day(y_int, m_int)
+    return (
+        "(typeof(%s) = 'text' AND instr(%s, char(0)) = 0 "
+        "AND %s GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' "
+        "AND %s BETWEEN 1 AND 9999 AND %s BETWEEN 1 AND 12 "
+        "AND %s BETWEEN 1 AND %s)"
+    ) % (dv, dv, dv, y_int, m_int, d_int, last_day)
 
 
 def _sql_coalesce(xs):
@@ -343,7 +396,31 @@ def _sql_any_pred(ps):
     ps = [x for x in ps if x]
     if not ps:
         return None
-    return ps[0] if len(ps) == 1 else "(%s)" % " OR ".join(ps)
+    cur = list(ps)
+    while len(cur) > 1:
+        nxt = []
+        for i in range(0, len(cur), 2):
+            if i + 1 < len(cur):
+                nxt.append("(%s OR %s)" % (cur[i], cur[i + 1]))
+            else:
+                nxt.append(cur[i])
+        cur = nxt
+    return cur[0]
+
+
+def _sql_concat(parts, sep):
+    if not parts:
+        return "''"
+    cur = list(parts)
+    while len(cur) > 1:
+        nxt = []
+        for i in range(0, len(cur), 2):
+            if i + 1 < len(cur):
+                nxt.append("(%s || %s || %s)" % (cur[i], sep, cur[i + 1]))
+            else:
+                nxt.append(cur[i])
+        cur = nxt
+    return cur[0]
 
 
 def _sql_table_ref(table, schema=None):
@@ -355,13 +432,75 @@ def _sql_table_ref(table, schema=None):
     return "%s.%s" % (_q(schema), _q(table))
 
 
-def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=None):
+_SQL_ORDER_CMP_OPS = {
+    "is before": "<",
+    "less than": "<",
+    "more than": ">",
+    "at least": ">=",
+}
+_SQL_ORDER_PICK_OPS = {
+    "smaller of": "<=",
+    "earlier of": "<=",
+    "larger of": ">=",
+    "later of": ">=",
+}
+_SQL_SIMPLE_REF_RE = re.compile(
+    r"""^(?:(?:[A-Za-z_][A-Za-z0-9_]*\.)?(?:"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_]*)|-?\d+(?:\.\d+)?|'(?:[^']|'')*')$"""
+)
+
+
+def _sql_unicode_key(expr):
+    """Return a SQLite expression that orders values in exact Unicode code-point order across UTF-8, UTF-16le, and
+    UTF-16be while preserving SQLite storage-class ordering (`NULL < numeric < text < blob`) and embedded NUL bytes.
+
+    On UTF-8 databases (`hex('A') = '41'`), `COLLATE BINARY` already matches Unicode code-point order so simple
+    references short-circuit with zero recursion. On UTF-16le/UTF-16be, `hex()` preserves NUL bytes and each BMP code
+    unit encodes as `'0' || u_be` while each supplementary surrogate pair encodes as `'1' || high_be || low_be`
+    (pure ASCII hex, strictly monotonic in Unicode scalar value). Compound expressions use a single-reference CTE to
+    prevent exponential SQL growth.
+    """
+    u1 = "(CASE WHEN le THEN substr(h, p + 2, 2) || substr(h, p, 2) ELSE substr(h, p, 4) END)"
+    u2 = "(CASE WHEN le THEN substr(h, p + 6, 2) || substr(h, p + 4, 2) ELSE substr(h, p + 4, 4) END)"
+    is_sur = "(%s BETWEEN 'D800' AND 'DBFF' AND p + 7 <= n AND %s BETWEEN 'DC00' AND 'DFFF')" % (u1, u2)
+    if _SQL_SIMPLE_REF_RE.match(expr):
+        return (
+            "(CASE WHEN typeof(%s) <> 'text' OR hex('A') = '41' THEN (+(%s)) COLLATE BINARY "
+            "ELSE (WITH RECURSIVE _derpish_uk(h, p, n, le, k) AS ("
+            "SELECT hex(%s), 1, length(hex(%s)), (hex('A') = '4100'), '' "
+            "UNION ALL "
+            "SELECT h, CASE WHEN %s THEN p + 8 ELSE p + 4 END, n, le, "
+            "k || CASE WHEN %s THEN '1' || %s || %s ELSE '0' || %s END "
+            "FROM _derpish_uk WHERE p <= n"
+            ") SELECT k FROM _derpish_uk WHERE p > n) END) COLLATE BINARY"
+            % (expr, expr, expr, expr, is_sur, is_sur, u1, u2, u1)
+        )
+    return (
+        "(WITH RECURSIVE _derpish_uk(x, h, p, n, le, k) AS ("
+        "SELECT (%s), NULL, 0, -1, 0, NULL "
+        "UNION ALL "
+        "SELECT x, CASE WHEN p = 0 THEN hex(x) ELSE h END, "
+        "CASE WHEN p = 0 THEN 1 WHEN %s THEN p + 8 ELSE p + 4 END, "
+        "CASE WHEN p = 0 THEN length(hex(x)) ELSE n END, "
+        "CASE WHEN p = 0 THEN (hex('A') = '4100') ELSE le END, "
+        "CASE WHEN p = 0 THEN '' ELSE k || CASE WHEN %s THEN '1' || %s || %s ELSE '0' || %s END END "
+        "FROM _derpish_uk WHERE (p = 0 AND typeof(x) = 'text' AND hex('A') <> '41') OR (p > 0 AND p <= n)"
+        ") SELECT CASE WHEN typeof(x) <> 'text' OR hex('A') = '41' THEN (+x) COLLATE BINARY ELSE k COLLATE BINARY END "
+        "FROM _derpish_uk WHERE (p = 0 AND (typeof(x) <> 'text' OR hex('A') = '41')) OR (p > 0 AND p > n)) COLLATE BINARY"
+        % (expr, is_sur, is_sur, u1, u2, u1)
+    )
+
+
+def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=None, *, table_cols=None, explicit_order=False):
     try:
-        sql, fields = _compile_row_sql(T, program, scope, table, order_col=order_col, schema=schema)
+        sql, fields = _compile_row_sql(
+            T, program, scope, table, order_col=order_col, schema=schema, table_cols=table_cols, explicit_order=explicit_order,
+        )
         return sql, fields, "row"
     except NoSQL as row_err:
         try:
-            sql, fields, kind = _TableSQL(T, scope, table, order_col=order_col, schema=schema).compile_with_fields(program)
+            sql, fields, kind = _TableSQL(
+                T, scope, table, order_col=order_col, schema=schema, table_cols=table_cols,
+            ).compile_with_fields(program)
             return sql, fields, kind
         except NoSQL as tbl_err:
             if _uses_list_word(T, program, scope):
@@ -370,24 +509,69 @@ def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=No
 
 
 def load_sql(conn, T, program, scope, table):
-    """Bind a row recipe to declared names and order the scan by its primary key."""
-    resolved_schema, _resolved_name, _obj_type, _is_wr, _is_strict = _sql_table_meta(conn, table)
+    """Bind a row recipe to declared names and order the scan explicitly by its primary key (in Unicode code-point
+    order) or an unshadowed implicit `rowid` alias (`rowid`, `_rowid_`, or `oid`)."""
+    resolved_schema, _resolved_name, obj_type, is_wr, _is_strict = _sql_table_meta(conn, table)
     if resolved_schema is None:
         _mm_sc, mm_name = _sql_table_case_mismatch(conn, table)
         if mm_name is not None:
             return dl.Held("table %r is spelled %r in the source" % (table, mm_name), "cannot judge")
     columns = conn.execute("PRAGMA table_xinfo(%s)" % _q(table)).fetchall()
-    keys = [r[1] for r in sorted(columns, key=lambda r: r[5]) if r[5]]
-    sql, fields = _compile_row_sql(T, program, scope, table, keys=keys)
+    pk_cols = [r for r in sorted(columns, key=lambda r: r[5]) if r[5]]
+    keys = [r[1] for r in pk_cols]
+    table_cols = tuple(r[1] for r in columns if r[6] != 1) if columns else None
     names = [r[1] for r in columns]
+    folded = {_sqlite_fold(n) for n in names}
+    rowid_alias = next((a for a in ("rowid", "_rowid_", "oid") if a not in folded), None)
+    confirmed_rowid_pk, _ = _rowid_alias_pk_status(
+        conn, resolved_schema, _resolved_name or table, obj_type, is_wr, pk_cols
+    )
+    order_hold = None
+    pk_tie_rowid = None
+    if not keys and obj_type == "table" and not is_wr:
+        if rowid_alias is None:
+            order_hold = dl.Held(
+                "table %r shadows every implicit rowid alias and has no primary key" % (table,),
+                "cannot judge",
+            )
+            explicit_order = False
+        else:
+            explicit_order = True
+    elif not keys and obj_type == "view":
+        order_hold = dl.Held(
+            "view %r has no primary key or implicit rowid for stable source order" % (table,),
+            "cannot judge",
+        )
+        explicit_order = False
+    elif keys and obj_type == "table" and not is_wr and not confirmed_rowid_pk and any(r[3] == 0 for r in pk_cols):
+        # Ordinary SQLite tables allow NULL in non-NOT-NULL primary keys (and INTEGER PRIMARY KEY DESC, which
+        # creates a `pk`-origin index rather than aliasing rowid); break NULL ties with an unshadowed implicit
+        # rowid alias so covering indexes cannot flip order. True INTEGER PRIMARY KEY rowid aliases are non-null.
+        if rowid_alias is None:
+            order_hold = dl.Held(
+                "table %r has a nullable primary key and shadows every implicit rowid alias" % (table,),
+                "cannot judge",
+            )
+        else:
+            pk_tie_rowid = rowid_alias
+        explicit_order = False
+    else:
+        explicit_order = False
+    sql, fields = _compile_row_sql(
+        T, program, scope, table,
+        keys=keys, table_cols=table_cols, explicit_order=explicit_order, rowid_alias=rowid_alias or "rowid",
+        pk_tie_rowid=pk_tie_rowid,
+    )
     for name in fields:
         mismatch = dl.field_spelling(names, name)
         if mismatch is not None:
             return mismatch
+    if order_hold is not None:
+        return order_hold
     return sql
 
 
-def to_sql(T, program, scope, table, *, order_col=None, schema=None):
+def to_sql(T, program, scope, table, *, order_col=None, schema=None, cols=None):
     """One SELECT that works out `program` for `table` (one row per input row for row-level programs, one summary
     row for scalar table-level list programs, or one ordered row per item for scalar-list programs), or NoSQL saying
     why not.
@@ -395,8 +579,13 @@ def to_sql(T, program, scope, table, *, order_col=None, schema=None):
     Pass `order_col` to use an explicit verified source-order column (`src."<order_col>"`) instead of `src.rowid`
     (emitting explicit `ORDER BY` on both direct and layered row-level queries while keeping default SQL unchanged
     when `order_col` is omitted). Pass `schema` to qualify the source table as separately quoted `"schema"."table"`.
+    Pass `cols` (exact declared column names of `table`) to enable compile-time schema inspection (`keys of`) and
+    whole-row JSON serialization (`new row` / `with` embedding the input row).
     """
-    return _compile_sql_with_fields(T, program, scope, table, order_col=order_col, schema=schema)[0]
+    table_cols = tuple(cols) if cols is not None else None
+    return _compile_sql_with_fields(
+        T, program, scope, table, order_col=order_col, schema=schema, table_cols=table_cols,
+    )[0]
 
 
 def sql_kind(T, program, scope):
@@ -409,9 +598,10 @@ def sql_kind(T, program, scope):
         return None
 
 
-def sql_fields(T, program, scope):
+def sql_fields(T, program, scope, *, cols=None):
     """Return the exact ordered source column names read by `to_sql(T, program, scope, ...)`, or raise NoSQL."""
-    return _compile_sql_with_fields(T, program, scope, "rows")[1]
+    table_cols = tuple(cols) if cols is not None else None
+    return _compile_sql_with_fields(T, program, scope, "rows", table_cols=table_cols)[1]
 
 
 _SQLITE_ASCII_FOLD = str.maketrans(
@@ -640,27 +830,33 @@ def _raw_view_problem(con, schema, view, fields, view_columns):
 
 
 def _sql_table_check(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None):
-    """Run SQLite preflight checks and return `(problems, resolved_schema, resolved_name, fields)`."""
-    _sql, fields, _kind = _compile_sql_with_fields(T, program, scope, table, order_col=order_col)
+    """Run SQLite preflight checks and return `(problems, resolved_schema, resolved_name, fields, table_cols)`."""
     if schema is not None and (not isinstance(schema, str) or not schema):
-        return ["schema must be a non-empty schema name"], None, None, fields
+        _sql, fields, _kind = _compile_sql_with_fields(T, program, scope, table, order_col=order_col)
+        return ["schema must be a non-empty schema name"], None, None, fields, None
     resolved_schema, resolved_name, obj_type, is_without_rowid, is_strict = _sql_table_meta(con, table, schema=schema)
     if resolved_schema is not None:
         xinfo = con.execute("PRAGMA %s.table_xinfo(%s)" % (_q(resolved_schema), _q(resolved_name))).fetchall()
         q_target = _sql_table_ref(resolved_name, resolved_schema)
+        table_cols = tuple(row[1] for row in xinfo if row[6] != 1) if xinfo else None
+        _sql, fields, _kind = _compile_sql_with_fields(
+            T, program, scope, resolved_name or table,
+            order_col=order_col, schema=resolved_schema, table_cols=table_cols,
+        )
     else:
+        _sql, fields, _kind = _compile_sql_with_fields(T, program, scope, table, order_col=order_col)
         _mm_sc, mm_name = _sql_table_case_mismatch(con, table, schema=schema)
         if mm_name is not None:
             return [
                 "table or view %r missing (declared as %r; SQLite binds names case-insensitively)"
                 % (table, mm_name)
-            ], None, None, fields
+            ], None, None, fields, None
         if schema is not None:
-            return ["table or view %r not found in schema %r" % (table, schema)], None, None, fields
-        return ["table or view %r not found" % table], None, None, fields
+            return ["table or view %r not found in schema %r" % (table, schema)], None, None, fields, None
+        return ["table or view %r not found" % table], None, None, fields, None
     if not xinfo:
         msg = "table or view %r not found in schema %r" % (table, schema) if schema is not None else "table or view %r not found" % table
-        return [msg], resolved_schema, resolved_name, fields
+        return [msg], resolved_schema, resolved_name, fields, None
     declared = {row[1]: (row[2] or "").strip() for row in xinfo}
     pk_cols = [row for row in xinfo if row[5]]
     fold_map = {}
@@ -688,7 +884,7 @@ def _sql_table_check(con, table, T, program, scope, *, require_raw=True, allow_r
                    "view %r can hide casts or affinity changes to raw keys. Pass allow_raw_view=True "
                    "for a direct projection of raw columns" % table)
         if problem:
-            return problems + [problem], resolved_schema, resolved_name, fields
+            return problems + [problem], resolved_schema, resolved_name, fields, table_cols
 
     if require_raw and obj_type == "table":
         generated = {row[1] for row in xinfo if row[6] in (2, 3)}
@@ -771,7 +967,7 @@ def _sql_table_check(con, table, T, program, scope, *, require_raw=True, allow_r
                     problems.append(
                         "order_col %r on %s contains duplicate ordinal values" % (order_col, table)
                     )
-    return problems, resolved_schema, resolved_name, fields
+    return problems, resolved_schema, resolved_name, fields, table_cols
 
 
 def sql_table_problems(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None):
@@ -805,7 +1001,7 @@ def sql_table_problems(con, table, T, program, scope, *, require_raw=True, allow
 
 def check_sql_table(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None):
     """Validate `table` via `sql_table_problems`, raising `SQLTableError` if any boundary check fails."""
-    problems, _resolved_schema, _resolved_name, fields = _sql_table_check(
+    problems, _resolved_schema, _resolved_name, fields, _table_cols = _sql_table_check(
         con, table, T, program, scope,
         require_raw=require_raw, allow_raw_view=allow_raw_view, order_col=order_col, verify_order=verify_order, schema=schema,
     )
@@ -816,15 +1012,55 @@ def check_sql_table(con, table, T, program, scope, *, require_raw=True, allow_ra
 
 def checked_sql(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None):
     """Validate `table` on `con` and return SQL whose source FROM binds the resolved schema and table as separately
-    quoted identifiers (`"schema"."table"`), preventing stale statement-cache hits when schemas change on `con`.
+    quoted identifiers (`"schema"."table"`), preventing stale statement-cache hits when schemas change on `con`,
+    with explicit `ORDER BY` at every result exit.
     """
-    problems, resolved_schema, resolved_name, _fields = _sql_table_check(
+    problems, resolved_schema, resolved_name, _fields, table_cols = _sql_table_check(
         con, table, T, program, scope,
         require_raw=require_raw, allow_raw_view=allow_raw_view, order_col=order_col, verify_order=verify_order, schema=schema,
     )
     if problems:
         raise SQLTableError("; ".join(problems))
-    return to_sql(T, program, scope, resolved_name or table, order_col=order_col, schema=resolved_schema)
+    return _compile_sql_with_fields(
+        T, program, scope, resolved_name or table,
+        order_col=order_col, schema=resolved_schema, table_cols=table_cols, explicit_order=True,
+    )[0]
+
+
+def run_sql_rows(T, program, scope, rows):
+    """Run from Python records before SQLite adapters can erase type information.
+
+    Only bind fields used by this program. Reject the batch on lossy bindings,
+    including bool (would become 0/1), Held and NaN (would become NULL).
+    """
+    import sqlite3
+    from contextlib import closing
+
+    fields = sql_fields(T, program, scope)
+    if not fields:
+        raise NoSQL("%s needs no source fields, use run_sql_table" % program)
+
+    def bindings():
+        for index, row in enumerate(rows, 1):
+            values = []
+            for field in fields:
+                label = "row %d field %r" % (index, field)
+                if field not in row:
+                    raise SQLTableError(label + " is missing")
+                value = row[field]
+                if isinstance(value, dl.Held):
+                    raise SQLTableError("%s held: %s" % (label, value.note))
+                if (type(value) not in (type(None), int, float, str, bytes)
+                        or value != value
+                        or type(value) is int and not -2**63 <= value < 2**63):
+                    raise SQLTableError("%s cannot bind %r without loss" % (label, value))
+                values.append(value)
+            yield values
+
+    with closing(sqlite3.connect(":memory:")) as con:
+        con.execute("CREATE TABLE staged (%s)" % ", ".join(map(_q, fields)))
+        con.executemany("INSERT INTO staged VALUES (%s)" % ",".join("?" for _ in fields), bindings())
+        return run_sql_table(con, "staged", T, program, scope, schema="main")
 
 
 def run_sql_table(con, table, T, program, scope, *, require_raw=True, allow_raw_view=False, order_col=None, verify_order=True, schema=None):
@@ -844,7 +1080,8 @@ def _to_row_sql(T, program, scope, table, order_col=None, schema=None):
     return _compile_row_sql(T, program, scope, table, order_col=order_col, schema=schema)[0]
 
 
-def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, keys=None):
+def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, keys=None, table_cols=None, explicit_order=False,
+                     rowid_alias="rowid", pk_tie_rowid=None):
     """One SELECT that works out `program` for every row of `table`, plus exact source field names, or NoSQL."""
     p = T.program(program, scope)
     takes = p["takes"].split("|")
@@ -853,10 +1090,16 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
     tpl = templates(T, "sql")
     reasons = templates(T, "sql reason")
     layers = _Layers()
-    table_ctx = (table, schema)
-    expr, _held, reason, _eager, _boolean = _sql_value(T, tpl, reasons, program, scope, p["gives"], takes[0], layers, table_ctx)
-    if expr is _ROW_KEYS_SENTINEL:
+    table_ctx = (table, schema, table_cols)
+    root_row = _SqlRow("source", scalar_col=takes[0])
+    got = _sql_value(T, tpl, reasons, program, scope, p["gives"], {takes[0]: root_row}, layers, table_ctx, (program,))
+    if isinstance(got, _SqlRowKeys):
         raise NoSQL("the word 'keys of' has no standalone SQL yet (%s)" % program)
+    if isinstance(got, _SqlRow):
+        got = _serialize_row_json(got, tpl, reasons, layers, table_ctx, program, allow_missing_cols_hold=False)
+    elif isinstance(got, _SqlJsonMixed):
+        got = _resolve_mixed_top_level(got, tpl, reasons, layers, table_ctx, program)
+    expr, _held, reason, _eager = got
     fields = list(layers.inputs.keys())
     tref = _sql_table_ref(table, schema)
     source = tref + " AS src"
@@ -872,7 +1115,8 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
             tref, check, ", ".join(aliases))
     if not layers and layers.inputs and keys is None:
         # A direct field read has no intermediate SELECT to bind an input alias.
-        expr, _held, reason, _eager, _boolean = _sql_value(T, tpl, reasons, program, scope, p["gives"], takes[0], None, table_ctx)
+        got = _sql_value(T, tpl, reasons, program, scope, p["gives"], {takes[0]: root_row}, None, table_ctx, (program,))
+        expr, _held, reason, _eager = _row_as_scalar(got, None, program, p["gives"])
     # A consumer such as NOT can turn a rejected date into a real answer.
     if reason:
         expr = "(CASE WHEN %s IS NULL THEN %s END)" % (reason, expr)
@@ -883,22 +1127,47 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
     # repeats its inputs (the overflow guards) repeats a column name, not the whole expression under it. Inlining
     # grew the SQL about 6x per doubling of a program (B35 BP1: 871 bytes to 2.5 MB at k=16).
     if not layers and keys is None:
-        order_by = (" ORDER BY src.%s" % _q(order_col)) if order_col is not None else ""
+        if order_col is not None:
+            order_by = " ORDER BY src.%s ASC" % _q(order_col)
+        elif explicit_order:
+            order_by = " ORDER BY src.%s ASC" % rowid_alias
+        else:
+            order_by = ""
         return "SELECT %s FROM %s%s" % (columns, source, order_by), fields
     # MATERIALIZED keeps SQLite from folding the layers back into one expression, which would work each step out
     # again wherever it is read (the same exponential cost, moved from the text to the run).
     # SQLite silently renames duplicate output columns. Project only the inputs we read,
     # under private aliases, so even a source field called "derpish v0" cannot shadow a step.
     # A scan ordinal is local to this query, even on a view or WITHOUT ROWID table.
-    order = "ORDER BY " + ", ".join("src." + _q(k) for k in keys) if keys else ""
-    ord_expr = ("src.%s" % _q(order_col)) if order_col is not None else "ROW_NUMBER() OVER (%s)" % order
-    inputs = ["%s AS rowid" % ord_expr] + [
-        "src.%s AS %s" % (_q(name), _q(alias)) for name, alias in layers.inputs.items()]
     prefix = "derpish l" if not table.lower().startswith("derpish l") else "_derpish l"
     def layer(i):
         return _q(prefix + str(i))
 
-    ctes = ['%s AS MATERIALIZED (SELECT %s FROM %s)' % (layer(0), ", ".join(inputs), source)]
+    if keys:
+        pk_proj = [
+            "%s AS %s" % (_sql_unicode_key("src." + _q(k)), _q("_derpish pk%d" % idx))
+            for idx, k in enumerate(keys)
+        ]
+        in_proj = ["src.%s AS %s" % (_q(name), _q(alias)) for name, alias in layers.inputs.items()]
+        pk_ord = ", ".join("%s COLLATE BINARY ASC" % _q("_derpish pk%d" % idx) for idx in range(len(keys)))
+        if pk_tie_rowid is not None:
+            pk_proj.append("src.%s AS %s" % (pk_tie_rowid, _q("_derpish pk_rowid")))
+            pk_ord += ", %s ASC" % _q("_derpish pk_rowid")
+        in_keep = ", ".join(_q(alias) for alias in layers.inputs.values())
+        outer_cols = "ROW_NUMBER() OVER (ORDER BY %s) AS rowid%s" % (pk_ord, (", " + in_keep) if in_keep else "")
+        ctes = ['%s AS MATERIALIZED (SELECT %s FROM (SELECT %s FROM %s))' % (
+            layer(0), outer_cols, ", ".join(pk_proj + in_proj), source,
+        )]
+    else:
+        if order_col is not None:
+            ord_expr = "src.%s" % _q(order_col)
+        elif explicit_order:
+            ord_expr = "src.%s" % rowid_alias
+        else:
+            ord_expr = "ROW_NUMBER() OVER ()"
+        inputs = ["%s AS rowid" % ord_expr] + [
+            "src.%s AS %s" % (_q(name), _q(alias)) for name, alias in layers.inputs.items()]
+        ctes = ['%s AS MATERIALIZED (SELECT %s FROM %s)' % (layer(0), ", ".join(inputs), source)]
     for i, (value, held_col, why, eager) in enumerate(layers):
         extra = ""
         if held_col is not None:
@@ -909,7 +1178,7 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
             extra += ", %s AS %s" % (eager, _q(_STEP % ("e", i)))
         ctes.append('%s AS MATERIALIZED (SELECT src.*, %s AS %s%s FROM %s AS src)'
                     % (layer(i + 1), value, _q(_STEP % ("v", i)), extra, layer(i)))
-    order_by = " ORDER BY src.rowid" if order_col is not None or keys is not None else ""
+    order_by = " ORDER BY src.rowid ASC" if (order_col is not None or keys is not None or explicit_order) else ""
     return 'WITH %s SELECT %s FROM %s AS src%s' % (", ".join(ctes), columns, layer(len(layers)), order_by), fields
 
 
@@ -922,6 +1191,7 @@ class _Layers(list):
         super().__init__()
         self.memo = {}
         self.inputs = {}
+        self.bool_flags = {}
 
 
 def _layer(layers, value, held_col=None, reason=None, eager=None, null_means_held=False):
@@ -977,7 +1247,149 @@ def _sql_lit(v):
     return quoted
 
 
-_ROW_KEYS_SENTINEL = object()
+class _StaticBool(str):
+    """A compile-time-known SQL boolean ('0' or '1') resolved from schema/constructed-row keys."""
+
+
+def _static_bool_of(sc):
+    if isinstance(sc, tuple) and len(sc) == 4:
+        v, hp, r, e = sc
+        if isinstance(v, _StaticBool) and hp is None and r is None and e is None:
+            return v == "1"
+    return None
+
+
+class _SqlRow:
+    """Compile-time representation of a row (dict) value during SQL compilation."""
+    _next_id = 0
+
+    def __init__(self, kind, *, scalar_col=None, fields=None, base=None, overrides=None,
+                 cond=None, if_true=None, if_false=None, held=None, reason=None, eager=None):
+        _SqlRow._next_id += 1
+        self.uid = _SqlRow._next_id
+        self.kind = kind
+        self.scalar_col = scalar_col
+        self.fields = fields
+        self.base = base
+        self.overrides = overrides
+        self.cond = cond
+        self.if_true = if_true
+        self.if_false = if_false
+        self.held = held
+        self.reason = reason
+        self.eager = eager
+
+    def with_hold(self, held, reason, eager):
+        return _SqlRow(
+            self.kind, scalar_col=self.scalar_col, fields=self.fields, base=self.base,
+            overrides=self.overrides, cond=self.cond, if_true=self.if_true, if_false=self.if_false,
+            held=_sql_any_pred([held, self.held]),
+            reason=_sql_coalesce([reason, self.reason]),
+            eager=_sql_coalesce([eager, self.eager]),
+        )
+
+
+class _SqlRowKeys:
+    """Compile-time representation of `keys of(row)` during SQL compilation."""
+    def __init__(self, row):
+        self.row = row
+
+
+class _SqlJsonMixed:
+    """Runtime `either` (optionally wrapped in `held when`) mixing a row arm and a scalar arm."""
+    _next_id = 0
+
+    def __init__(self, cond, if_true, if_false, *, held=None, reason=None, eager=None):
+        _SqlJsonMixed._next_id += 1
+        self.uid = _SqlJsonMixed._next_id
+        self.cond = cond
+        self.if_true = if_true
+        self.if_false = if_false
+        self.held = held
+        self.reason = reason
+        self.eager = eager
+
+    def with_hold(self, held, reason, eager):
+        return _SqlJsonMixed(
+            self.cond, self.if_true, self.if_false,
+            held=_sql_any_pred([held, self.held]),
+            reason=_sql_coalesce([reason, self.reason]),
+            eager=_sql_coalesce([eager, self.eager]),
+        )
+
+
+_MISSING_COLS_HOLD = "source table columns required to serialize whole row in SQL (use checked_sql or pass cols=...)"
+_BLOB_JSON_HOLD = "SQL JSON cannot represent blob value"
+_REAL_JSON_HOLD = "SQL JSON cannot represent non-finite or inexact real value"
+_JSON_CHUNK_SIZE = 40
+
+
+def _sql_is_plain_literal(expr):
+    if not isinstance(expr, str) or not expr:
+        return False
+    if re.fullmatch(r"-?\d+", expr):
+        return True
+    if expr[0] == "'" and expr[-1] == "'" and "'" not in expr[1:-1].replace("''", ""):
+        return True
+    return False
+
+
+def _sql_json_bad_real(v):
+    # Catch non-finite REALs (+inf/-inf -> v - v IS NULL) and any REAL that SQLite JSON1
+    # would silently round on serialization (e.g. 1.0000000000000002 -> 1.0).
+    return (
+        "(CASE WHEN typeof(%s) = 'real' THEN "
+        "(CASE WHEN (%s - %s) IS NULL THEN 1 "
+        "WHEN CAST(json_quote(%s) AS REAL) <> %s THEN 1 "
+        "WHEN json_valid(json_quote(%s)) = 0 THEN 1 "
+        "ELSE 0 END) ELSE 0 END)" % (v, v, v, v, v, v)
+    )
+
+
+def _row_bool_flag(layers, expr):
+    if isinstance(expr, _StaticBool):
+        return "1"
+    if layers is not None:
+        return layers.bool_flags.get(expr)
+    return None
+
+
+def _sql_bool_either(cond_val, t_flag, f_flag):
+    if t_flag == f_flag:
+        return t_flag
+    return "(CASE WHEN %s THEN %s ELSE %s END)" % (_sql_truthy(cond_val), t_flag or "0", f_flag or "0")
+
+
+def _sql_json_value_expr(v, bool_flag):
+    if bool_flag is None:
+        return v
+    if bool_flag == "1":
+        return "json(CASE WHEN %s IS NULL THEN 'null' WHEN %s THEN 'true' ELSE 'false' END)" % (v, v)
+    return ("json(CASE WHEN %s THEN (CASE WHEN %s IS NULL THEN 'null' WHEN %s THEN 'true' ELSE 'false' END) "
+            "ELSE json_quote(%s) END)" % (bool_flag, v, v, v))
+
+
+def _sql_json_text_expr(v, bool_flag):
+    if bool_flag is None:
+        return "json_quote(%s)" % v
+    if bool_flag == "1":
+        return "(CASE WHEN %s IS NULL THEN 'null' WHEN %s THEN 'true' ELSE 'false' END)" % (v, v)
+    return ("(CASE WHEN %s THEN (CASE WHEN %s IS NULL THEN 'null' WHEN %s THEN 'true' ELSE 'false' END) "
+            "ELSE json_quote(%s) END)" % (bool_flag, v, v, v))
+
+
+def _sql_chunk_any_pred(checks, materialize_fn):
+    """Build a bounded-depth OR predicate over `checks`, materializing chunks when wide."""
+    checks = [c for c in checks if c]
+    if not checks:
+        return None
+    if len(checks) <= _JSON_CHUNK_SIZE:
+        return _sql_any_pred(checks)
+    refs = []
+    for idx in range(0, len(checks), _JSON_CHUNK_SIZE):
+        pred = _sql_any_pred(checks[idx:idx + _JSON_CHUNK_SIZE])
+        refs.append(materialize_fn("(CASE WHEN %s THEN 1 ELSE 0 END)" % pred))
+    return _sql_any_pred(refs)
 
 
 def _sql_has_column(table, schema, needle_sql):
@@ -992,19 +1404,384 @@ def _sql_has_column(table, schema, needle_sql):
     )
 
 
-def _sql_value(T, tpl, reasons, program, scope, name, source_column, layers=None, table_ctx=None):
-    # Scalar calls rename their parameter locally but still read the outer SELECT column.
+def _row_as_scalar(val, layers, program, word):
+    if isinstance(val, _SqlRow):
+        if val.kind == "source" and val.scalar_col is not None and val.held is None:
+            return _column(val.scalar_col, layers), None, None, None
+        raise NoSQL("%s hands a row to scalar word %r in SQL" % (program, word))
+    if isinstance(val, _SqlJsonMixed):
+        raise NoSQL("%s hands a mixed row/scalar value to scalar word %r in SQL" % (program, word))
+    if isinstance(val, _SqlRowKeys):
+        raise NoSQL("the word 'keys of' has no SQL yet (%s)" % program)
+    return val
+
+
+def _wrap_row_hold(val, r_held, r_reason, r_eager, layers):
+    if r_held is None and r_reason is None and r_eager is None:
+        return val
+    if isinstance(val, (_SqlRow, _SqlJsonMixed)):
+        return val.with_hold(r_held, r_reason, r_eager)
+    v, hp, r, e = val
+    bf = _row_bool_flag(layers, v)
+    v2 = "(CASE WHEN %s THEN NULL ELSE %s END)" % (r_held, v) if r_held else v
+    if r_held and hp:
+        h_col = "(CASE WHEN %s OR %s THEN 1 END)" % (r_held, hp)
+    elif r_held:
+        h_col = "(CASE WHEN %s THEN 1 END)" % r_held
+    elif hp:
+        h_col = "(CASE WHEN %s THEN 1 END)" % hp
+    else:
+        h_col = None
+    r2 = _sql_coalesce([r_reason, r])
+    e2 = _sql_coalesce([r_eager, e])
+    out = _layer(layers, v2, held_col=h_col, reason=r2, eager=e2, null_means_held=False)
+    if bf and layers is not None:
+        layers.bool_flags[out[0]] = bf
+    return out
+
+
+def _row_get_field(row, col, tpl, reasons, layers, table_ctx, program):
+    if row.kind == "source":
+        got = (_column(col, layers), None, None, None)
+        return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
+    if row.kind == "new":
+        if col in row.fields:
+            return _wrap_row_hold(row.fields[col], row.held, row.reason, row.eager, layers)
+        mismatch = dl.field_spelling(row.fields, col)
+        if mismatch is not None:
+            got = _layer(layers, "NULL", held_col="1", reason=_sql_lit(mismatch.note), null_means_held=False)
+            return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
+        raise NoSQL("field %r is not in constructed row (%s)" % (col, program))
+    if row.kind == "overlay":
+        got = row.overrides[col] if col in row.overrides else _row_get_field(
+            row.base, col, tpl, reasons, layers, table_ctx, program,
+        )
+        return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
+    if row.kind == "either":
+        tv = _row_get_field(row.if_true, col, tpl, reasons, layers, table_ctx, program)
+        fv = _row_get_field(row.if_false, col, tpl, reasons, layers, table_ctx, program)
+        cv, ch, cr, ce = row.cond
+        same = (tv is fv) or (
+            not isinstance(tv, (_SqlRow, _SqlJsonMixed)) and not isinstance(fv, (_SqlRow, _SqlJsonMixed)) and tv == fv
+        )
+        if same and ch is None and cr is None and ce is None:
+            return _wrap_row_hold(tv, row.held, row.reason, row.eager, layers)
+        if isinstance(tv, _SqlRow) and isinstance(fv, _SqlRow):
+            got = _SqlRow("either", cond=row.cond, if_true=tv, if_false=fv)
+            return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
+        if isinstance(tv, (_SqlRow, _SqlJsonMixed)) or isinstance(fv, (_SqlRow, _SqlJsonMixed)):
+            got = _SqlJsonMixed(row.cond, tv, fv)
+            return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
+        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+            "either", tpl, reasons, [cv, tv[0], fv[0]], [ch, tv[1], fv[1]], [cr, tv[2], fv[2]], [ce, tv[3], fv[3]],
+        )
+        got = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+        bf = _sql_bool_either(cv, _row_bool_flag(layers, tv[0]), _row_bool_flag(layers, fv[0]))
+        if bf and layers is not None:
+            layers.bool_flags[got[0]] = bf
+        return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
+    raise NoSQL("unsupported row shape %r in SQL (%s)" % (row.kind, program))
+
+
+def _row_has_key(row, needle_const, needle_sc, tpl, reasons, layers, table_ctx, program):
+    nv, nh, nr, ne = needle_sc
+    no_hold = (row.held is None and nh is None and nr is None and ne is None)
+    if row.kind == "source":
+        table, schema, table_cols = table_ctx
+        if table_cols is not None:
+            if needle_const is not None and no_hold:
+                return _StaticBool("1" if needle_const in table_cols else "0"), None, None, None
+            val = "0" if not table_cols else "COALESCE((+(%s)) COLLATE BINARY IN (%s), 0)" % (
+                nv, ", ".join(_sql_lit(c) for c in table_cols),
+            )
+        else:
+            val = _sql_has_column(table, schema, nv)
+        hp = _sql_any_pred([row.held, nh])
+        if hp:
+            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val)
+            h_col = "(CASE WHEN %s THEN 1 END)" % hp
+        else:
+            h_col = None
+        return _layer(layers, val, held_col=h_col, reason=_sql_coalesce([row.reason, nr]),
+                      eager=_sql_coalesce([row.eager, ne]), null_means_held=False)
+    if row.kind == "new":
+        if needle_const is not None and no_hold:
+            return _StaticBool("1" if needle_const in row.fields else "0"), None, None, None
+        val = "0" if not row.fields else "COALESCE((+(%s)) COLLATE BINARY IN (%s), 0)" % (
+            nv, ", ".join(_sql_lit(c) for c in row.fields),
+        )
+        hp = _sql_any_pred([row.held, nh])
+        if hp:
+            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val)
+            h_col = "(CASE WHEN %s THEN 1 END)" % hp
+        else:
+            h_col = None
+        return _layer(layers, val, held_col=h_col, reason=_sql_coalesce([row.reason, nr]),
+                      eager=_sql_coalesce([row.eager, ne]), null_means_held=False)
+    if row.kind == "overlay":
+        if needle_const is not None:
+            if needle_const in row.overrides:
+                if no_hold:
+                    return _StaticBool("1"), None, None, None
+                hp = _sql_any_pred([row.held, nh])
+                val = "(CASE WHEN %s THEN NULL ELSE 1 END)" % hp if hp else "1"
+                h_col = "(CASE WHEN %s THEN 1 END)" % hp if hp else None
+                return _layer(layers, val, held_col=h_col, reason=_sql_coalesce([row.reason, nr]),
+                              eager=_sql_coalesce([row.eager, ne]), null_means_held=False)
+            got = _row_has_key(row.base, needle_const, needle_sc, tpl, reasons, layers, table_ctx, program)
+            return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
+        base_sc = _row_has_key(row.base, None, needle_sc, tpl, reasons, layers, table_ctx, program)
+        ov_val = "0" if not row.overrides else "COALESCE((+(%s)) COLLATE BINARY IN (%s), 0)" % (
+            nv, ", ".join(_sql_lit(c) for c in row.overrides),
+        )
+        ov_sc = (ov_val, nh, nr, ne)
+        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+            "any of", tpl, reasons, [ov_sc[0], base_sc[0]], [ov_sc[1], base_sc[1]],
+            [ov_sc[2], base_sc[2]], [ov_sc[3], base_sc[3]],
+        )
+        got = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+        return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
+    if row.kind == "either":
+        ts = _row_has_key(row.if_true, needle_const, needle_sc, tpl, reasons, layers, table_ctx, program)
+        fs = _row_has_key(row.if_false, needle_const, needle_sc, tpl, reasons, layers, table_ctx, program)
+        cv, ch, cr, ce = row.cond
+        if ts == fs and ch is None and cr is None and ce is None:
+            return _wrap_row_hold(ts, row.held, row.reason, row.eager, layers)
+        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+            "either", tpl, reasons, [cv, ts[0], fs[0]], [ch, ts[1], fs[1]], [cr, ts[2], fs[2]], [ce, ts[3], fs[3]],
+        )
+        got = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+        return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
+    raise NoSQL("unsupported row shape %r in SQL (%s)" % (row.kind, program))
+
+
+_SOURCE_COL_MARKER = object()
+
+
+def _row_flatten_fields(row, table_cols, program):
+    """Flatten a non-'either' row into an ordered dict of field_name -> value, or None if source cols are unknown."""
+    if row.kind == "source":
+        if table_cols is None:
+            return None
+        return {c: (_SOURCE_COL_MARKER, c) for c in table_cols}
+    if row.kind == "new":
+        return dict(row.fields)
+    if row.kind == "overlay":
+        base_map = _row_flatten_fields(row.base, table_cols, program)
+        if base_map is None:
+            return None
+        base_map.update(row.overrides)
+        return base_map
+    return None
+
+
+def _row_push_overrides(row, overrides):
+    if row.kind == "either":
+        return _SqlRow(
+            "either", cond=row.cond,
+            if_true=_row_push_overrides(row.if_true, overrides),
+            if_false=_row_push_overrides(row.if_false, overrides),
+            held=row.held, reason=row.reason, eager=row.eager,
+        )
+    return _SqlRow("overlay", base=row, overrides=dict(overrides))
+
+
+def _resolve_mixed_top_level(mixed, tpl, reasons, layers, table_ctx, program):
+    """Resolve a top-level mixed row/scalar `either` to a SQL scalar/JSON column."""
+    def to_top(arm):
+        if isinstance(arm, _SqlRow):
+            return _serialize_row_json(arm, tpl, reasons, layers, table_ctx, program, allow_missing_cols_hold=True)
+        if isinstance(arm, _SqlJsonMixed):
+            return _resolve_mixed_top_level(arm, tpl, reasons, layers, table_ctx, program)
+        return arm
+    ts = to_top(mixed.if_true)
+    fs = to_top(mixed.if_false)
+    cv, ch, cr, ce = mixed.cond
+    val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+        "either", tpl, reasons, [cv, ts[0], fs[0]], [ch, ts[1], fs[1]], [cr, ts[2], fs[2]], [ce, ts[3], fs[3]],
+    )
+    got = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+    return _wrap_row_hold(got, mixed.held, mixed.reason, mixed.eager, layers)
+
+
+def _serialize_scalar_json_text(sc, layers, program, field_name):
+    """Serialize a scalar arm of a mixed `either` into valid JSON text (with BLOB & REAL fidelity guards)."""
+    v, hp, r, e = sc
+    if hp is not None or r is not None or e is not None:
+        raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (field_name, program))
+    bf = _row_bool_flag(layers, v)
+    b_check = None if _sql_is_plain_literal(v) else ("typeof(%s) = 'blob'" % v)
+    r_check = None if _sql_is_plain_literal(v) else _sql_json_bad_real(v)
+    bad = _sql_any_pred([b_check, r_check])
+    if bad:
+        reason = "(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (
+            b_check, _sql_lit(_BLOB_JSON_HOLD), r_check, _sql_lit(_REAL_JSON_HOLD),
+        )
+        jtext = "(CASE WHEN %s THEN NULL ELSE %s END)" % (bad, _sql_json_text_expr(v, bf))
+        return _layer(layers, jtext, held_col="(CASE WHEN %s THEN 1 END)" % bad, reason=reason, null_means_held=False)
+    return _layer(layers, _sql_json_text_expr(v, bf), null_means_held=False)
+
+
+def _serialize_mixed_json(mixed, tpl, reasons, layers, table_ctx, program, field_name, *, allow_missing_cols_hold=False):
+    """Serialize a `_SqlJsonMixed` into valid JSON text for embedding via `json(...)` inside an outer row."""
+    if mixed.held is not None or mixed.reason is not None or mixed.eager is not None:
+        raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (field_name, program))
+    cv, ch, cr, ce = mixed.cond
+    if ch is not None or cr is not None or ce is not None:
+        raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (field_name, program))
+    def to_json_text(arm):
+        if isinstance(arm, _SqlRow):
+            return _serialize_row_json(arm, tpl, reasons, layers, table_ctx, program, allow_missing_cols_hold=allow_missing_cols_hold)
+        if isinstance(arm, _SqlJsonMixed):
+            return _serialize_mixed_json(arm, tpl, reasons, layers, table_ctx, program, field_name, allow_missing_cols_hold=allow_missing_cols_hold)
+        return _serialize_scalar_json_text(arm, layers, program, field_name)
+    ts = to_json_text(mixed.if_true)
+    fs = to_json_text(mixed.if_false)
+    val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+        "either", tpl, reasons, [cv, ts[0], fs[0]], [None, ts[1], fs[1]], [None, ts[2], fs[2]], [None, ts[3], fs[3]],
+    )
+    return _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+
+
+def _serialize_row_json(row, tpl, reasons, layers, table_ctx, program, *, allow_missing_cols_hold=False):
+    """Serialize a `_SqlRow` to a SQLite JSON object expression (with blob/REAL guards and CTE-safe nesting)."""
+    if row.kind == "either":
+        ts = _serialize_row_json(row.if_true, tpl, reasons, layers, table_ctx, program,
+                                 allow_missing_cols_hold=allow_missing_cols_hold)
+        fs = _serialize_row_json(row.if_false, tpl, reasons, layers, table_ctx, program,
+                                 allow_missing_cols_hold=allow_missing_cols_hold)
+        cv, ch, cr, ce = row.cond
+        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+            "either", tpl, reasons, [cv, ts[0], fs[0]], [ch, ts[1], fs[1]], [cr, ts[2], fs[2]], [ce, ts[3], fs[3]],
+        )
+        got = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+        return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
+    if row.kind == "overlay" and row.base.kind == "either":
+        pushed = _row_push_overrides(row.base, row.overrides)
+        if row.held is not None or row.reason is not None or row.eager is not None:
+            pushed = pushed.with_hold(row.held, row.reason, row.eager)
+        return _serialize_row_json(pushed, tpl, reasons, layers, table_ctx, program,
+                                   allow_missing_cols_hold=allow_missing_cols_hold)
+    _table, _schema, table_cols = table_ctx
+    flat = _row_flatten_fields(row, table_cols, program)
+    if flat is None:
+        if allow_missing_cols_hold:
+            return _layer(layers, "NULL", held_col="1", reason=_sql_lit(_MISSING_COLS_HOLD), null_means_held=False)
+        raise NoSQL("%s (%s)" % (_MISSING_COLS_HOLD, program))
+
+    json_pairs = []
+    blob_checks = []
+    real_checks = []
+    nested_hs, nested_rs, nested_es = [], [], []
+    for k, item in flat.items():
+        if isinstance(item, tuple) and len(item) == 2 and item[0] is _SOURCE_COL_MARKER:
+            item = (_column(item[1], layers), None, None, None)
+        if isinstance(item, _SqlRow):
+            nv, nh, nr, ne = _serialize_row_json(
+                item, tpl, reasons, layers, table_ctx, program, allow_missing_cols_hold=allow_missing_cols_hold,
+            )
+            if nh is not None:
+                nested_hs.append(nh)
+            if nr is not None:
+                nested_rs.append(nr)
+            if ne is not None:
+                nested_es.append(ne)
+            json_pairs.append((_sql_lit(k), "json(%s)" % nv))
+        elif isinstance(item, _SqlJsonMixed):
+            nv, nh, nr, ne = _serialize_mixed_json(
+                item, tpl, reasons, layers, table_ctx, program, k, allow_missing_cols_hold=allow_missing_cols_hold,
+            )
+            if nh is not None:
+                nested_hs.append(nh)
+            if nr is not None:
+                nested_rs.append(nr)
+            if ne is not None:
+                nested_es.append(ne)
+            json_pairs.append((_sql_lit(k), "json(%s)" % nv))
+        else:
+            v, hp, r, e = item
+            if hp is not None or r is not None or e is not None:
+                if row.held is None:
+                    raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (k, program))
+                if hp is not None:
+                    nested_hs.append(hp)
+                    nested_rs.append(r or _sql_lit("SQL JSON row output cannot carry held field %r" % k))
+                if e is not None:
+                    nested_es.append(e)
+            if not _sql_is_plain_literal(v):
+                blob_checks.append("typeof(%s) = 'blob'" % v)
+                real_checks.append(_sql_json_bad_real(v))
+            bf = _row_bool_flag(layers, v)
+            json_pairs.append((_sql_lit(k), _sql_json_value_expr(v, bf)))
+
+    def mat_flag(expr):
+        ref, _, _, _ = _layer(layers, expr, null_means_held=False)
+        return ref
+
+    blob_pred = _sql_chunk_any_pred(blob_checks, mat_flag)
+    real_pred = _sql_chunk_any_pred(real_checks, mat_flag)
+    blob_reason = ("(CASE WHEN %s THEN %s END)" % (blob_pred, _sql_lit(_BLOB_JSON_HOLD))) if blob_pred else None
+    real_reason = ("(CASE WHEN %s THEN %s END)" % (real_pred, _sql_lit(_REAL_JSON_HOLD))) if real_pred else None
+    all_h_raw = _sql_any_pred([row.held] + nested_hs + [blob_pred, real_pred])
+    all_r_raw = _sql_coalesce([row.reason] + nested_rs + [blob_reason, real_reason])
+    all_e_raw = _sql_coalesce([row.eager] + nested_es)
+
+    # Materialize combined guard once so wide chunked objects never repeat the predicate tree.
+    if all_h_raw:
+        _, all_h, all_r, all_e = _layer(
+            layers, "NULL", held_col="(CASE WHEN %s THEN 1 END)" % all_h_raw,
+            reason=all_r_raw, eager=all_e_raw, null_means_held=False,
+        )
+    else:
+        all_h, all_r, all_e = None, all_r_raw, all_e_raw
+
+    if not json_pairs:
+        json_expr = "json_object()"
+    elif len(json_pairs) <= _JSON_CHUNK_SIZE:
+        json_expr = "json_object(%s)" % ", ".join("%s, %s" % pair for pair in json_pairs)
+    else:
+        chunk_refs = []
+        for idx in range(0, len(json_pairs), _JSON_CHUNK_SIZE):
+            chunk = json_pairs[idx:idx + _JSON_CHUNK_SIZE]
+            c_expr = "json_object(%s)" % ", ".join("%s, %s" % pair for pair in chunk)
+            if all_h:
+                c_expr = "(CASE WHEN %s THEN NULL ELSE %s END)" % (all_h, c_expr)
+            c_ref, _, _, _ = _layer(layers, c_expr, null_means_held=False)
+            chunk_refs.append(c_ref)
+        slices = _sql_concat(["SUBSTR(%s, 2, LENGTH(%s) - 2)" % (c, c) for c in chunk_refs], "','")
+        json_expr = "json('{' || %s || '}')" % slices
+
+    if all_h:
+        val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (all_h, json_expr)
+        h_col = "(CASE WHEN %s THEN 1 END)" % all_h
+    else:
+        val = json_expr
+        h_col = None
+    return _layer(layers, val, held_col=h_col, reason=all_r, eager=all_e, null_means_held=False)
+
+
+def _bind_memo_key(bindings):
+    return tuple(
+        (k, ("row", v.uid) if isinstance(v, _SqlRow)
+            else ("mix", v.uid) if isinstance(v, _SqlJsonMixed)
+            else ("keys", v.row.uid) if isinstance(v, _SqlRowKeys)
+            else ("sc", v))
+        for k, v in sorted(bindings.items())
+    )
+
+
+def _sql_value(T, tpl, reasons, program, scope, name, bindings, layers=None, table_ctx=None, call_stack=()):
     p = T.program(program, scope)
     steps = {s["name"]: s for s in T.steps.get((p["program"], p["scope"]), [])}
-    if name == p["takes"]:
-        return _column(source_column, layers), None, None, None, None
+    if name in bindings:
+        return bindings[name]
     s = steps.get(name)
     if s is None:
         raise NoSQL("%s needs %r from the program that calls it" % (program, name))
-    key = (program, scope, name, source_column)
+    key = (program, scope, name, _bind_memo_key(bindings))
     if layers is not None and key in layers.memo:
         return layers.memo[key]
-    got = _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers, table_ctx)
+    got = _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx, call_stack)
     if layers is not None:
         layers.memo[key] = got
     return got
@@ -1017,10 +1794,58 @@ def _group_reasons(expr, source, alias, condition):
             "WHERE %s ORDER BY issue))" % (expr, source, alias, condition))
 
 
+def _sql_eval_arg(T, tpl, reasons, program, scope, p, a, sl, bindings, layers, table_ctx, call_stack):
+    k = dl.arg_kind(a)
+    if sl == "program":
+        raise NoSQL("%s hands a program to %r; SQL here has no lists" % (program, p["program"]))
+    if k == "ctx":
+        return _sql_lit(dl.ctx_value(_ctx(T, a[1:], scope))), None, None, None
+    if k == "text":
+        return _sql_lit(a[1:-1]), None, None, None
+    if k == "number":
+        return number(a), None, None, None
+    return _sql_value(T, tpl, reasons, program, scope, a, bindings, layers, table_ctx, call_stack)
+
+
+def _sql_const_text(T, scope, a):
+    k = dl.arg_kind(a)
+    if k == "text":
+        return a[1:-1]
+    if k == "ctx":
+        val = dl.ctx_value(_ctx(T, a[1:], scope))
+        return val if isinstance(val, str) else None
+    return None
+
+
+def _sql_checked_field_from_scalar(kind, col, sc, layers):
+    v, hp, r, e = sc
+    val, _hc, wf_r, _ec, _nmh = _sql_col_expr(kind, col, v)
+    if hp is None and r is None and e is None:
+        return _layer(layers, val, held_col=None, reason=wf_r, eager=None, null_means_held=True)
+    val2 = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val) if hp else val
+    r2 = ("(CASE WHEN %s THEN %s ELSE %s END)" % (hp, r or "NULL", wf_r)) if hp else _sql_coalesce([r, wf_r])
+    return _layer(layers, val2, held_col=None, reason=r2, eager=e, null_means_held=True)
+
+
+def _sql_numeric_field(T, program, scope, col):
+    # Pack declarations apply only to the defining scope. Keep ordinary text comparisons intact.
+    if not T.packs:
+        return False
+    defined = T.program(program, scope)["scope"]
+    return any(info["scope"] == defined and col in info.get("sql numeric fields", "").split("|")
+               for info in T.packs.values() if "sql numeric fields" in info)
+
+
 def _sql_col_expr(kind, col, c):
     # quote() drops everything after a text NUL, making distinct rejects look identical.
     shown = (f"(CASE WHEN typeof({c}) = 'text' AND instr({c}, char(0)) > 0 "
              f"THEN 'text hex ' || hex({c}) ELSE quote({c}) END)")
+    if kind == "@numeric column":
+        # SQLite ranks text and blobs above numbers. Never use that order for measurements.
+        valid = f"typeof({c}) IN ('integer','real')"
+        reason = (f"CASE WHEN {c} IS NULL THEN {_sql_lit(col + ' is blank')} "
+                  f"WHEN NOT {valid} THEN {_sql_lit(col + ' ')} || {shown} || ' is not a number' END")
+        return f"(CASE WHEN {valid} THEN {c} END)", None, reason, None, True
     # B35 input gate: only a stored whole number passes; SQL sees what the table stored (an INTEGER column has
     # already turned '01' into 1), so keep typed inputs in an untyped or STRICT ANY table.
     within = "typeof(%s) = 'integer'" % c
@@ -1205,18 +2030,48 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
 
     if word == "day of month":
         mv, nv = parts
-        val = fill(tpl[word], parts)
-        valid_m = ("(typeof(%s) = 'text' AND instr(%s, char(0)) = 0 AND %s GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]' "
-                   "AND CAST(SUBSTR(%s, 1, 4) AS INTEGER) BETWEEN 1 AND 9999 "
-                   "AND CAST(SUBSTR(%s, 6, 2) AS INTEGER) BETWEEN 1 AND 12)") % (mv, mv, mv, mv, mv)
-        valid_n = ("((typeof(%s) = 'integer' OR (typeof(%s) = 'real' AND %s > -9e999 AND %s < 9e999)) "
-                   "AND CAST(%s AS INTEGER) >= 1)") % (nv, nv, nv, nv, nv)
+        valid_m, y_int, m_int, last_day = _sql_month_parse(mv)
+        tn = "trim(%s, ' ' || char(9) || char(10) || char(13))" % nv
+        tn_digits = "(CASE WHEN substr(%s, 1, 1) IN ('+', '-') THEN substr(%s, 2) ELSE %s END)" % (tn, tn, tn)
+        is_num_text = "(typeof(%s) = 'text' AND instr(%s, char(0)) = 0 AND length(%s) > 0 AND %s NOT GLOB '*[^0-9]*')" % (
+            nv, nv, tn_digits, tn_digits
+        )
+        n_parseable = "(typeof(%s) = 'integer' OR (typeof(%s) = 'real' AND %s > -9e999 AND %s < 9e999) OR %s)" % (
+            nv, nv, nv, nv, is_num_text
+        )
+        n_int = "(CASE WHEN typeof(%s) = 'text' THEN CAST(%s AS INTEGER) ELSE CAST(%s AS INTEGER) END)" % (nv, tn, nv)
+        valid_n = "(%s AND %s >= 1)" % (n_parseable, n_int)
+        val = (
+            "(CASE WHEN %s AND %s AND %s <= %s "
+            "THEN printf('%%04d-%%02d-%%02d', %s, %s, %s) END)"
+        ) % (valid_m, valid_n, n_int, last_day, y_int, m_int, n_int)
         bad = _sql_any_pred(hpreds + ["NOT (%s AND %s)" % (valid_m, valid_n)])
         h_col = "(CASE WHEN %s THEN 1 END)" % bad
-        r_col = _sql_coalesce(notes)
+        own_reason = (
+            "(CASE WHEN %s IS NULL THEN 'no month supplied' "
+            "WHEN %s IS NULL THEN 'no day number supplied' "
+            "WHEN NOT (%s AND %s) THEN 'no day ' || %s || ' of ' || %s "
+            "WHEN NOT (%s) THEN 'day ' || %s || ' of a month is not a day' END)"
+        ) % (mv, nv, valid_m, n_parseable, _sql_quote_safe(nv), _sql_quote_safe(mv), valid_n, n_int)
+        r_col = _sql_coalesce(notes + [own_reason])
         e_col = _sql_coalesce(eagers)
         val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (bad, val)
         return val, h_col, r_col, e_col, False
+
+    if word == "month of":
+        dv, hp, r, e = parts[0], hpreds[0], notes[0], eagers[0]
+        valid_d = _sql_valid_iso_day(dv)
+        val = "(CASE WHEN %s THEN SUBSTR(%s, 1, 7) END)" % (valid_d, dv)
+        if hp:
+            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val)
+        own_reason = (
+            "(CASE WHEN %s IS NULL THEN 'no day to take the month of' "
+            "WHEN NOT (%s) THEN %s || ' is not a day' END)"
+        ) % (dv, valid_d, _sql_quote_safe(dv))
+        if hp:
+            own_reason = "(CASE WHEN NOT (%s) THEN %s END)" % (hp, own_reason)
+        r_col = _sql_coalesce([r, own_reason])
+        return val, None, r_col, e, True
 
     if word == "is empty":
         # Held values travel (matching rows/lowering.csv C53), plain NULL is empty, and non-text values hold.
@@ -1244,6 +2099,32 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
             return val, None, e_col, e_col, True
         return val, None, None, None, False
 
+    if word in _SQL_ORDER_CMP_OPS:
+        op = _SQL_ORDER_CMP_OPS[word]
+        a, b = parts
+        val = "((%s) %s (%s))" % (_sql_unicode_key(a), op, _sql_unicode_key(b))
+        r_col = _sql_coalesce(notes)
+        e_col = _sql_coalesce(eagers)
+        return val, None, r_col, e_col, True
+
+    if word in _SQL_ORDER_PICK_OPS:
+        op = _SQL_ORDER_PICK_OPS[word]
+        a, b = parts
+        if _SQL_SIMPLE_REF_RE.match(a) and _SQL_SIMPLE_REF_RE.match(b):
+            val = "(CASE WHEN (%s) IS NULL OR (%s) IS NULL THEN NULL WHEN (%s) %s (%s) THEN (%s) ELSE (%s) END)" % (
+                a, b, _sql_unicode_key(a), op, _sql_unicode_key(b), a, b,
+            )
+        else:
+            val = (
+                "(WITH _derpish_pk(_a, _b) AS (SELECT (%s), (%s)) "
+                "SELECT CASE WHEN _a IS NULL OR _b IS NULL THEN NULL "
+                "WHEN (%s) %s (%s) THEN _a ELSE _b END FROM _derpish_pk)"
+                % (a, b, _sql_unicode_key("_a"), op, _sql_unicode_key("_b"))
+            )
+        r_col = _sql_coalesce(notes)
+        e_col = _sql_coalesce(eagers)
+        return val, None, r_col, e_col, True
+
     if word in _SQL_HELD2_WORDS or word in _SQL_HELD1_DATE_WORDS:
         val = fill(tpl[word], parts)
         r_col = _sql_coalesce(notes)
@@ -1259,10 +2140,12 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
         # The last slot is the computed value. Reuse its calendar check.
         r_expr = fill(reasons[word], parts + [val])
         causes_r.append(r_expr)
-        if word in ("read date", "ending of"):
-            if word == "ending of":
-                val = "(CASE WHEN %s IS NULL THEN %s END)" % (r_expr, val)
+        if word == "ending of":
+            val = "(CASE WHEN %s IS NULL THEN %s END)" % (r_expr, val)
             causes_e.append(r_expr)
+        elif word == "read date" and parts[1] != "'iso'":
+            # ISO parsing returns a normal hold. A decisive boolean can resolve it.
+            causes_e.append("(CASE WHEN %s IS NOT 'iso' THEN %s END)" % (parts[1], r_expr))
     r_col = _sql_coalesce(causes_r)
     e_col = _sql_coalesce(causes_e)
     hp = _sql_any_pred(hpreds)
@@ -1271,71 +2154,204 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
     return val, None, r_col, e_col, (word in reasons or hp is not None)
 
 
-def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers, table_ctx=None):
+def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx=None, call_stack=()):
     slots, _ = T.slots(s["word"], scope)
     args = s["args"].split("|") if s["args"] else []
     word = s["word"]
     if T.word(word, scope)[0] == "program":
         q = T.program(word, scope)
-        if args != [p["takes"]]:
-            raise NoSQL("%s hands %s something other than its row" % (program, word))
-        return _sql_value(T, tpl, reasons, word, scope, q["gives"], source_column, layers, table_ctx)
-    if word == "keys of" and table_ctx is not None and args == [p["takes"]]:
-        return _ROW_KEYS_SENTINEL, None, None, None, None
+        qtakes = q["takes"].split("|")
+        if len(qtakes) != len(args):
+            raise NoSQL("%s calls %s with shape not supported in SQL" % (program, word))
+        if word in call_stack:
+            raise NoSQL("%s calls itself; Derpish programs don't" % word)
+        call_vals = [
+            _sql_eval_arg(T, tpl, reasons, program, scope, p, a, "thing", bindings, layers, table_ctx, call_stack)
+            for a in args
+        ]
+        if "|" in q["gives"]:
+            return _SqlRow("new", fields={
+                g: _sql_value(T, tpl, reasons, word, scope, g, dict(zip(qtakes, call_vals)),
+                              layers, table_ctx, call_stack + (word,))
+                for g in q["gives"].split("|")})
+        return _sql_value(
+            T, tpl, reasons, word, scope, q["gives"], dict(zip(qtakes, call_vals)), layers, table_ctx,
+            call_stack + (word,),
+        )
+    if word == "always" and len(args) == 1 and isinstance(bindings.get(args[0]), _SqlRow):
+        row = bindings[args[0]]
+        return _StaticBool("1"), None, None, row.eager
+    if word == "keys of" and table_ctx is not None and len(args) == 1:
+        target = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[0], "thing", bindings, layers, table_ctx, call_stack)
+        if isinstance(target, _SqlRow):
+            return _SqlRowKeys(target)
+        raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
+    if word == "new row" and len(args) == 2:
+        col = _sql_const_text(T, scope, args[0])
+        if col is None:
+            raise NoSQL("new row requires a constant field name in SQL (step %r of %s)" % (s["name"], program))
+        val = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[1], "thing", bindings, layers, table_ctx, call_stack)
+        if isinstance(val, _SqlRowKeys):
+            raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
+        return _SqlRow("new", fields={col: val})
+    if word == "with" and len(args) == 3:
+        base = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[0], "thing", bindings, layers, table_ctx, call_stack)
+        if not isinstance(base, _SqlRow):
+            raise NoSQL("with expects a row in SQL (step %r of %s)" % (s["name"], program))
+        if base.held is not None:
+            raise NoSQL("with cannot modify a potentially held row in SQL (step %r of %s)" % (s["name"], program))
+        col = _sql_const_text(T, scope, args[1])
+        if col is None:
+            raise NoSQL("with requires a constant field name in SQL (step %r of %s)" % (s["name"], program))
+        val = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[2], "thing", bindings, layers, table_ctx, call_stack)
+        if isinstance(val, _SqlRowKeys):
+            raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
+        if base.kind == "new":
+            nf = dict(base.fields)
+            nf[col] = val
+            return _SqlRow("new", fields=nf)
+        if base.kind == "overlay":
+            ov = dict(base.overrides)
+            ov[col] = val
+            return _SqlRow("overlay", base=base.base, overrides=ov)
+        return _SqlRow("overlay", base=base, overrides={col: val})
     if word not in tpl:
         raise NoSQL("the word %r has no SQL yet (step %r of %s)" % (word, s["name"], program))
     if tpl[word] in ("@column", "@whole column"):
-        if args[0] != p["takes"] or dl.arg_kind(args[1]) not in ("text", "ctx"):
-            raise NoSQL("%s takes a field of something other than its row" % program)
+        if dl.arg_kind(args[1]) not in ("text", "ctx"):
+            raise NoSQL("%s takes a field with a non-constant name" % program)
+        target = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[0], "thing", bindings, layers, table_ctx, call_stack)
+        if not isinstance(target, _SqlRow):
+            raise NoSQL("%s takes a field of something other than a row" % program)
         col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(T, args[1][1:], scope)))
-        if tpl[word] == "@column":
-            return _column(col, layers), None, None, None, None
-        c = _column(col, layers)
-        val, h_col, r_col, e_col, nmh = _sql_col_expr(tpl[word], col, c)
-        return _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh) + (None,)
+        got = _row_get_field(target, col, tpl, reasons, layers, table_ctx, program)
+        kind = tpl[word]
+        if kind == "@column":
+            if not _sql_numeric_field(T, program, scope, col):
+                return got
+            kind = "@numeric column"
+        got_sc = _row_as_scalar(got, layers, program, word)
+        return _sql_checked_field_from_scalar(kind, col, got_sc, layers)
+
+    if word == "either" and len(args) == 3:
+        cond_raw = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[0], "thing", bindings, layers, table_ctx, call_stack)
+        cond_sc = _row_as_scalar(cond_raw, layers, program, word)
+        st = _static_bool_of(cond_sc)
+        if st is True:
+            return _sql_eval_arg(T, tpl, reasons, program, scope, p, args[1], "thing", bindings, layers, table_ctx, call_stack)
+        if st is False:
+            return _sql_eval_arg(T, tpl, reasons, program, scope, p, args[2], "thing", bindings, layers, table_ctx, call_stack)
+        t_val = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[1], "thing", bindings, layers, table_ctx, call_stack)
+        f_val = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[2], "thing", bindings, layers, table_ctx, call_stack)
+        if isinstance(t_val, _SqlRowKeys) or isinstance(f_val, _SqlRowKeys):
+            raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
+        if isinstance(t_val, _SqlRow) and isinstance(f_val, _SqlRow):
+            return _SqlRow("either", cond=cond_sc, if_true=t_val, if_false=f_val)
+        if isinstance(t_val, (_SqlRow, _SqlJsonMixed)) or isinstance(f_val, (_SqlRow, _SqlJsonMixed)):
+            return _SqlJsonMixed(cond_sc, t_val, f_val)
+        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+            "either", tpl, reasons, [cond_sc[0], t_val[0], f_val[0]],
+            [cond_sc[1], t_val[1], f_val[1]], [cond_sc[2], t_val[2], f_val[2]], [cond_sc[3], t_val[3], f_val[3]],
+        )
+        out = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+        bf = _sql_bool_either(cond_sc[0], _row_bool_flag(layers, t_val[0]), _row_bool_flag(layers, f_val[0]))
+        if bf and layers is not None:
+            layers.bool_flags[out[0]] = bf
+        return out
+
+    if word == "held when" and len(args) == 3:
+        cond_raw = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[0], "thing", bindings, layers, table_ctx, call_stack)
+        cond_sc = _row_as_scalar(cond_raw, layers, program, word)
+        st = _static_bool_of(cond_sc)
+        if st is False:
+            return _sql_eval_arg(T, tpl, reasons, program, scope, p, args[1], "thing", bindings, layers, table_ctx, call_stack)
+        if st is True:
+            note_raw = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[2], "thing", bindings, layers, table_ctx, call_stack)
+            nv, nh, nr, ne = _row_as_scalar(note_raw, layers, program, word)
+            r_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (nh, nr or "NULL", nv)) if nh else nv
+            return _layer(layers, "NULL", held_col="1", reason=r_col, eager=ne, null_means_held=False)
+        v_val = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[1], "thing", bindings, layers, table_ctx, call_stack)
+        n_raw = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[2], "thing", bindings, layers, table_ctx, call_stack)
+        if isinstance(v_val, _SqlRowKeys) or isinstance(n_raw, _SqlRowKeys):
+            raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
+        n_sc = _row_as_scalar(n_raw, layers, program, word)
+        if isinstance(v_val, (_SqlRow, _SqlJsonMixed)):
+            cv, ch, cr, ce = cond_sc
+            nv, nh, nr, ne = n_sc
+            ct = _sql_truthy(cv)
+            note_r = ("(CASE WHEN %s THEN %s ELSE %s END)" % (nh, nr or "NULL", nv)) if nh else nv
+            if ch:
+                h_col = "(CASE WHEN %s THEN 1 WHEN %s THEN 1 END)" % (ch, ct)
+                r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (ch, cr or "NULL", ct, note_r)
+                e_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (ch, ce or "NULL", ct, ne or "NULL")) if (ce or ne) else None
+            else:
+                h_col = "(CASE WHEN %s THEN 1 END)" % ct
+                r_col = "(CASE WHEN %s THEN %s END)" % (ct, note_r)
+                e_col = ("(CASE WHEN %s THEN %s END)" % (ct, ne or "NULL")) if ne else None
+            _, hp_ref, r_ref, e_ref = _layer(layers, "NULL", held_col=h_col, reason=r_col, eager=e_col, null_means_held=False)
+            return v_val.with_hold(hp_ref, r_ref, e_ref)
+        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+            "held when", tpl, reasons, [cond_sc[0], v_val[0], n_sc[0]],
+            [cond_sc[1], v_val[1], n_sc[1]], [cond_sc[2], v_val[2], n_sc[2]], [cond_sc[3], v_val[3], n_sc[3]],
+        )
+        out = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+        bf = _row_bool_flag(layers, v_val[0])
+        if bf and layers is not None:
+            layers.bool_flags[out[0]] = bf
+        return out
 
     if word == "unsure as" and args and dl.arg_kind(args[0]) == "text":
         kind_val = args[0][1:-1]
         if kind_val not in dl.unsure_kinds():
             raise ValueError("%r is not a kind of unsure (rows/unsure.csv: %s)" % (kind_val, ", ".join(dl.unsure_kinds())))
-    parts, hpreds, notes, eagers = [], [], [], []
-    flags = []
+
+    evaled = []
     for a, sl in zip(args, slots):
-        hp, note, egr, flag = None, None, None, None
-        k = dl.arg_kind(a)
         if sl == "program":
             raise NoSQL("%s hands a program to %r; SQL here has no lists" % (program, word))
-        if k == "ctx":
-            parts.append(_sql_lit(dl.ctx_value(_ctx(T, a[1:], scope))))
-        elif k == "text":
-            parts.append(_sql_lit(a[1:-1]))
-        elif k == "number":
-            parts.append(number(a))
-        else:
-            value, hp, note, egr, flag = _sql_value(T, tpl, reasons, program, scope, a, source_column, layers, table_ctx)
-            parts.append(value)
-        flags.append(flag)
-        hpreds.append(hp)
-        notes.append(note)
-        eagers.append(egr)
+        evaled.append(_sql_eval_arg(T, tpl, reasons, program, scope, p, a, sl, bindings, layers, table_ctx, call_stack))
 
-    if word == "is one of" and len(parts) == 2 and parts[1] is _ROW_KEYS_SENTINEL and table_ctx is not None:
-        if parts[0] is _ROW_KEYS_SENTINEL:
-            raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
-        val = _sql_has_column(table_ctx[0], table_ctx[1], parts[0])
-        hp = hpreds[0]
-        if hp:
-            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val)
-            h_col = "(CASE WHEN %s THEN 1 END)" % hp
-        else:
-            h_col = None
-        return _layer(layers, val, held_col=h_col, reason=notes[0], eager=eagers[0], null_means_held=False) + ("1",)
-    if any(part is _ROW_KEYS_SENTINEL for part in parts):
-        raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
+    if word == "is one of" and len(evaled) == 2 and isinstance(evaled[1], _SqlRowKeys) and table_ctx is not None:
+        needle_sc = _row_as_scalar(evaled[0], layers, program, word)
+        needle_const = _sql_const_text(T, scope, args[0])
+        out = _row_has_key(evaled[1].row, needle_const, needle_sc, tpl, reasons, layers, table_ctx, program)
+        if layers is not None and not isinstance(out[0], _StaticBool):
+            layers.bool_flags[out[0]] = "1"
+        return out
 
+    scs = [_row_as_scalar(ev, layers, program, word) for ev in evaled]
+    if word == "not":
+        st = _static_bool_of(scs[0])
+        if st is not None:
+            return _StaticBool("0" if st else "1"), None, None, None
+    elif word == "both":
+        sa, sb = _static_bool_of(scs[0]), _static_bool_of(scs[1])
+        if sa is not None and sb is not None:
+            return _StaticBool("1" if (sa and sb) else "0"), None, None, None
+        if sa is False and scs[1][3] is None:
+            return _StaticBool("0"), None, None, None
+        if sb is False and scs[0][3] is None:
+            return _StaticBool("0"), None, None, None
+    elif word == "any of":
+        sa, sb = _static_bool_of(scs[0]), _static_bool_of(scs[1])
+        if sa is not None and sb is not None:
+            return _StaticBool("1" if (sa or sb) else "0"), None, None, None
+        if sa is True and scs[1][3] is None:
+            return _StaticBool("1"), None, None, None
+        if sb is True and scs[0][3] is None:
+            return _StaticBool("1"), None, None, None
+
+    parts = [x[0] for x in scs]
+    hpreds = [x[1] for x in scs]
+    notes = [x[2] for x in scs]
+    eagers = [x[3] for x in scs]
+    flags = [_row_bool_flag(layers, x[0]) for x in scs]
     val, h_col, r_col, e_col, nmh = _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, flags[0] if flags else None)
-    boolean = _sql_boolean(T, word, parts, flags)
-    return _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh) + (boolean,)
+    out = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+    bf = _sql_boolean(T, word, parts, flags)
+    if bf and layers is not None:
+        layers.bool_flags[out[0]] = bf
+    return out
 
 
 _TABLE_LIST_WORDS = {
@@ -1366,8 +2382,35 @@ def _uses_list_word(T, program, scope, seen=None):
 
 class _TScalar:
     def __init__(self, val, held=None, reason=None, eager=None, boolean=None):
-        self.boolean = boolean
         self.val, self.held, self.reason, self.eager = val, held, reason, eager
+        self.boolean = "1" if isinstance(val, _StaticBool) else boolean
+
+
+class _TJsonMixed:
+    """Runtime `either` (optionally wrapped in `held when`) mixing a row arm and a scalar arm in `_TableSQL`."""
+    def __init__(self, cond, if_true, if_false, *, held=None, reason=None, eager=None):
+        self.cond = cond
+        self.if_true = if_true
+        self.if_false = if_false
+        self.held = held
+        self.reason = reason
+        self.eager = eager
+
+    def with_hold(self, held, reason, eager):
+        return _TJsonMixed(
+            self.cond, self.if_true, self.if_false,
+            held=_sql_any_pred([held, self.held]),
+            reason=_sql_coalesce([reason, self.reason]),
+            eager=_sql_coalesce([eager, self.eager]),
+        )
+
+
+class _TSelectedRow:
+    """Single selected row from `first of`/`last of` on a row relation (0 or 1 rows in `cte`)."""
+    def __init__(self, cte, held=None, reason=None, eager=None):
+        self.cte, self.held, self.reason, self.eager = cte, held, reason, eager
+
+
 
 
 class _TRel:
@@ -1380,6 +2423,46 @@ class _TRel:
 class _TRowRef:
     def __init__(self, alias):
         self.alias = alias
+
+
+class _TRowVal:
+    """Compile-time representation of a constructed/conditional row inside `_TableSQL`."""
+    def __init__(self, kind, *, row_ref=None, fields=None, base=None, overrides=None,
+                 cond=None, if_true=None, if_false=None, held=None, reason=None, eager=None):
+        self.kind = kind
+        self.row_ref = row_ref
+        self.fields = fields
+        self.base = base
+        self.overrides = overrides
+        self.cond = cond
+        self.if_true = if_true
+        self.if_false = if_false
+        self.held = held
+        self.reason = reason
+        self.eager = eager
+
+    def with_hold(self, held, reason, eager):
+        return _TRowVal(
+            self.kind, row_ref=self.row_ref, fields=self.fields, base=self.base,
+            overrides=self.overrides, cond=self.cond, if_true=self.if_true, if_false=self.if_false,
+            held=_sql_any_pred([held, self.held]),
+            reason=_sql_coalesce([reason, self.reason]),
+            eager=_sql_coalesce([eager, self.eager]),
+        )
+
+
+def _as_trow(x):
+    if isinstance(x, _TRowVal):
+        return x
+    if isinstance(x, _TRowRef):
+        return _TRowVal("source", row_ref=x)
+    return None
+
+
+def _tstatic_bool(sc):
+    if isinstance(sc, _TScalar) and isinstance(sc.val, _StaticBool) and sc.held is None and sc.reason is None and sc.eager is None:
+        return sc.val == "1"
+    return None
 
 
 class _TRowKeys:
@@ -1411,12 +2494,13 @@ _GID_COLS = ('"derpish gid"', '"derpish gk_v"', '"derpish gk_h"', '"derpish gk_r
 class _TableSQL:
     """Compile a table-level (list-taking, scalar/list/group-returning) Derpish program into one SQLite SELECT."""
 
-    def __init__(self, T, scope, table, order_col=None, schema=None):
+    def __init__(self, T, scope, table, order_col=None, schema=None, table_cols=None):
         self.T = T
         self.scope = scope
         self.table = table
         self.order_col = order_col
         self.schema = schema
+        self.table_cols = tuple(table_cols) if table_cols is not None else None
         self.tpl = templates(T, "sql")
         self.reasons = templates(T, "sql reason")
         self.prefix = "derpish t" if not table.lower().startswith("derpish t") else "_derpish t"
@@ -1673,6 +2757,330 @@ class _TableSQL:
         e2 = "(CASE WHEN %s THEN %s ELSE %s END)" % (rel.held, rel.eager or "NULL", e_col or "NULL") if (rel.eager or e_col) else None
         return self._bind_scalar(v2, h2, r2, e2, False)
 
+    def _wrap_trow_hold(self, val, r_held, r_reason, r_eager):
+        if r_held is None and r_reason is None and r_eager is None:
+            return val
+        if isinstance(val, (_TRowVal, _TJsonMixed)):
+            return val.with_hold(r_held, r_reason, r_eager)
+        if isinstance(val, _TRowRef):
+            return _TRowVal("source", row_ref=val, held=r_held, reason=r_reason, eager=r_eager)
+        v2 = "(CASE WHEN %s THEN NULL ELSE %s END)" % (r_held, val.val) if r_held else val.val
+        if r_held and val.held:
+            h_col = "(CASE WHEN %s OR %s THEN 1 END)" % (r_held, val.held)
+        elif r_held:
+            h_col = "(CASE WHEN %s THEN 1 END)" % r_held
+        elif val.held:
+            h_col = "(CASE WHEN %s THEN 1 END)" % val.held
+        else:
+            h_col = None
+        got = self._bind_scalar(v2, h_col, _sql_coalesce([r_reason, val.reason]), _sql_coalesce([r_eager, val.eager]), False)
+        got.boolean = val.boolean
+        return got
+
+    def _trow_get_field(self, row, col, program):
+        if row.kind == "source":
+            got = _TScalar(self.col_ref(row.row_ref, col), None, None, None)
+            return self._wrap_trow_hold(got, row.held, row.reason, row.eager)
+        if row.kind == "new":
+            if col in row.fields:
+                return self._wrap_trow_hold(row.fields[col], row.held, row.reason, row.eager)
+            mismatch = dl.field_spelling(row.fields, col)
+            if mismatch is not None:
+                got = self._bind_scalar("NULL", "1", _sql_lit(mismatch.note), None, False)
+                return self._wrap_trow_hold(got, row.held, row.reason, row.eager)
+            raise NoSQL("field %r is not in constructed row (%s)" % (col, program))
+        if row.kind == "overlay":
+            got = row.overrides[col] if col in row.overrides else self._trow_get_field(row.base, col, program)
+            return self._wrap_trow_hold(got, row.held, row.reason, row.eager)
+        if row.kind == "either":
+            tv = self._trow_get_field(row.if_true, col, program)
+            fv = self._trow_get_field(row.if_false, col, program)
+            c = row.cond
+            same = (tv is fv) or (
+                isinstance(tv, _TScalar) and isinstance(fv, _TScalar)
+                and (tv.val, tv.held, tv.reason, tv.eager) == (fv.val, fv.held, fv.reason, fv.eager)
+            )
+            if same and c.held is None and c.reason is None and c.eager is None:
+                return self._wrap_trow_hold(tv, row.held, row.reason, row.eager)
+            tr, fr = _as_trow(tv), _as_trow(fv)
+            if tr is not None and fr is not None:
+                return self._wrap_trow_hold(_TRowVal("either", cond=c, if_true=tr, if_false=fr), row.held, row.reason, row.eager)
+            if tr is not None or fr is not None or isinstance(tv, _TJsonMixed) or isinstance(fv, _TJsonMixed):
+                return self._wrap_trow_hold(_TJsonMixed(c, tr if tr is not None else tv, fr if fr is not None else fv),
+                                            row.held, row.reason, row.eager)
+            val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+                "either", self.tpl, self.reasons,
+                [c.val, tv.val, fv.val], [c.held, tv.held, fv.held],
+                [c.reason, tv.reason, fv.reason], [c.eager, tv.eager, fv.eager],
+            )
+            got = self._bind_scalar(val, h_col, r_col, e_col, nmh)
+            got.boolean = _sql_bool_either(c.val, tv.boolean, fv.boolean)
+            return self._wrap_trow_hold(got, row.held, row.reason, row.eager)
+        raise NoSQL("unsupported row shape %r in SQL (%s)" % (row.kind, program))
+
+    def _trow_has_key(self, row, needle_const, needle_sc, program):
+        no_hold = (row.held is None and needle_sc.held is None and needle_sc.reason is None and needle_sc.eager is None)
+        if row.kind == "source":
+            if self.table_cols is not None:
+                if needle_const is not None and no_hold:
+                    return _TScalar(_StaticBool("1" if needle_const in self.table_cols else "0"))
+                val = "0" if not self.table_cols else "COALESCE((+(%s)) COLLATE BINARY IN (%s), 0)" % (
+                    needle_sc.val, ", ".join(_sql_lit(c) for c in self.table_cols),
+                )
+            else:
+                val = _sql_has_column(self.table, self.schema, needle_sc.val)
+            hp = _sql_any_pred([row.held, needle_sc.held])
+            if hp:
+                val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val)
+                h_col = "(CASE WHEN %s THEN 1 END)" % hp
+            else:
+                h_col = None
+            return self._bind_scalar(val, h_col, _sql_coalesce([row.reason, needle_sc.reason]),
+                                     _sql_coalesce([row.eager, needle_sc.eager]), False)
+        if row.kind == "new":
+            if needle_const is not None and no_hold:
+                return _TScalar(_StaticBool("1" if needle_const in row.fields else "0"))
+            val = "0" if not row.fields else "COALESCE((+(%s)) COLLATE BINARY IN (%s), 0)" % (
+                needle_sc.val, ", ".join(_sql_lit(c) for c in row.fields),
+            )
+            hp = _sql_any_pred([row.held, needle_sc.held])
+            if hp:
+                val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val)
+                h_col = "(CASE WHEN %s THEN 1 END)" % hp
+            else:
+                h_col = None
+            return self._bind_scalar(val, h_col, _sql_coalesce([row.reason, needle_sc.reason]),
+                                     _sql_coalesce([row.eager, needle_sc.eager]), False)
+        if row.kind == "overlay":
+            if needle_const is not None:
+                if needle_const in row.overrides:
+                    if no_hold:
+                        return _TScalar(_StaticBool("1"))
+                    hp = _sql_any_pred([row.held, needle_sc.held])
+                    val = "(CASE WHEN %s THEN NULL ELSE 1 END)" % hp if hp else "1"
+                    h_col = "(CASE WHEN %s THEN 1 END)" % hp if hp else None
+                    return self._bind_scalar(val, h_col, _sql_coalesce([row.reason, needle_sc.reason]),
+                                             _sql_coalesce([row.eager, needle_sc.eager]), False)
+                got = self._trow_has_key(row.base, needle_const, needle_sc, program)
+                return self._wrap_trow_hold(got, row.held, row.reason, row.eager)
+            base_sc = self._trow_has_key(row.base, None, needle_sc, program)
+            ov_val = "0" if not row.overrides else "COALESCE((+(%s)) COLLATE BINARY IN (%s), 0)" % (
+                needle_sc.val, ", ".join(_sql_lit(c) for c in row.overrides),
+            )
+            val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+                "any of", self.tpl, self.reasons, [ov_val, base_sc.val], [needle_sc.held, base_sc.held],
+                [needle_sc.reason, base_sc.reason], [needle_sc.eager, base_sc.eager],
+            )
+            got = self._bind_scalar(val, h_col, r_col, e_col, nmh)
+            return self._wrap_trow_hold(got, row.held, row.reason, row.eager)
+        if row.kind == "either":
+            ts = self._trow_has_key(row.if_true, needle_const, needle_sc, program)
+            fs = self._trow_has_key(row.if_false, needle_const, needle_sc, program)
+            c = row.cond
+            if (ts.val, ts.held, ts.reason, ts.eager) == (fs.val, fs.held, fs.reason, fs.eager) and c.held is None and c.reason is None and c.eager is None:
+                return self._wrap_trow_hold(ts, row.held, row.reason, row.eager)
+            val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+                "either", self.tpl, self.reasons,
+                [c.val, ts.val, fs.val], [c.held, ts.held, fs.held],
+                [c.reason, ts.reason, fs.reason], [c.eager, ts.eager, fs.eager],
+            )
+            got = self._bind_scalar(val, h_col, r_col, e_col, nmh)
+            return self._wrap_trow_hold(got, row.held, row.reason, row.eager)
+        raise NoSQL("unsupported row shape %r in SQL (%s)" % (row.kind, program))
+
+    def _trow_flatten(self, row):
+        if row.kind == "source":
+            if self.table_cols is None:
+                return None
+            return {c: (_SOURCE_COL_MARKER, row.row_ref, c) for c in self.table_cols}
+        if row.kind == "new":
+            return dict(row.fields)
+        if row.kind == "overlay":
+            base_map = self._trow_flatten(row.base)
+            if base_map is None:
+                return None
+            base_map.update(row.overrides)
+            return base_map
+        return None
+
+    def _trow_push_overrides(self, row, overrides):
+        if row.kind == "either":
+            return _TRowVal(
+                "either", cond=row.cond,
+                if_true=self._trow_push_overrides(row.if_true, overrides),
+                if_false=self._trow_push_overrides(row.if_false, overrides),
+                held=row.held, reason=row.reason, eager=row.eager,
+            )
+        return _TRowVal("overlay", base=row, overrides=dict(overrides))
+
+    def _resolve_tmixed_top_level(self, mixed, program):
+        def to_top(arm):
+            sub_row = _as_trow(arm)
+            if sub_row is not None:
+                return self._trow_serialize_json(sub_row, program, allow_missing_cols_hold=True)
+            if isinstance(arm, _TJsonMixed):
+                return self._resolve_tmixed_top_level(arm, program)
+            if isinstance(arm, _TScalar):
+                return arm
+            raise NoSQL("either branches have incompatible SQL kinds in %s" % program)
+        ts = to_top(mixed.if_true)
+        fs = to_top(mixed.if_false)
+        c = mixed.cond
+        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+            "either", self.tpl, self.reasons,
+            [c.val, ts.val, fs.val], [c.held, ts.held, fs.held],
+            [c.reason, ts.reason, fs.reason], [c.eager, ts.eager, fs.eager],
+        )
+        got = self._bind_scalar(val, h_col, r_col, e_col, nmh)
+        return self._wrap_trow_hold(got, mixed.held, mixed.reason, mixed.eager)
+
+    def _tscalar_serialize_json_text(self, sc, program, field_name):
+        if sc.held is not None or sc.reason is not None or sc.eager is not None:
+            raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (field_name, program))
+        v = sc.val
+        b_check = None if _sql_is_plain_literal(v) else ("typeof(%s) = 'blob'" % v)
+        r_check = None if _sql_is_plain_literal(v) else _sql_json_bad_real(v)
+        bad = _sql_any_pred([b_check, r_check])
+        if bad:
+            reason = "(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (
+                b_check, _sql_lit(_BLOB_JSON_HOLD), r_check, _sql_lit(_REAL_JSON_HOLD),
+            )
+            jtext = "(CASE WHEN %s THEN NULL ELSE %s END)" % (bad, _sql_json_text_expr(v, sc.boolean))
+            return self._bind_scalar(jtext, "(CASE WHEN %s THEN 1 END)" % bad, reason, None, False)
+        return self._bind_scalar(_sql_json_text_expr(v, sc.boolean), None, None, None, False)
+
+    def _tmixed_serialize_json(self, mixed, program, field_name, *, allow_missing_cols_hold=False):
+        if mixed.held is not None or mixed.reason is not None or mixed.eager is not None:
+            raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (field_name, program))
+        c = mixed.cond
+        if c.held is not None or c.reason is not None or c.eager is not None:
+            raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (field_name, program))
+        def to_json_text(arm):
+            sub_row = _as_trow(arm)
+            if sub_row is not None:
+                return self._trow_serialize_json(sub_row, program, allow_missing_cols_hold=allow_missing_cols_hold)
+            if isinstance(arm, _TJsonMixed):
+                return self._tmixed_serialize_json(arm, program, field_name, allow_missing_cols_hold=allow_missing_cols_hold)
+            if isinstance(arm, _TScalar):
+                return self._tscalar_serialize_json_text(arm, program, field_name)
+            raise NoSQL("SQL JSON row output cannot serialize field %r (%s)" % (field_name, program))
+        ts = to_json_text(mixed.if_true)
+        fs = to_json_text(mixed.if_false)
+        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+            "either", self.tpl, self.reasons,
+            [c.val, ts.val, fs.val], [None, ts.held, fs.held],
+            [None, ts.reason, fs.reason], [None, ts.eager, fs.eager],
+        )
+        return self._bind_scalar(val, h_col, r_col, e_col, nmh)
+
+    def _trow_serialize_json(self, row, program, *, allow_missing_cols_hold=False):
+        if row.kind == "either":
+            ts = self._trow_serialize_json(row.if_true, program, allow_missing_cols_hold=allow_missing_cols_hold)
+            fs = self._trow_serialize_json(row.if_false, program, allow_missing_cols_hold=allow_missing_cols_hold)
+            c = row.cond
+            val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+                "either", self.tpl, self.reasons,
+                [c.val, ts.val, fs.val], [c.held, ts.held, fs.held],
+                [c.reason, ts.reason, fs.reason], [c.eager, ts.eager, fs.eager],
+            )
+            got = self._bind_scalar(val, h_col, r_col, e_col, nmh)
+            return self._wrap_trow_hold(got, row.held, row.reason, row.eager)
+        if row.kind == "overlay" and row.base.kind == "either":
+            pushed = self._trow_push_overrides(row.base, row.overrides)
+            if row.held is not None or row.reason is not None or row.eager is not None:
+                pushed = pushed.with_hold(row.held, row.reason, row.eager)
+            return self._trow_serialize_json(pushed, program, allow_missing_cols_hold=allow_missing_cols_hold)
+        flat = self._trow_flatten(row)
+        if flat is None:
+            if allow_missing_cols_hold:
+                return self._bind_scalar("NULL", "1", _sql_lit(_MISSING_COLS_HOLD), None, False)
+            raise NoSQL("%s (%s)" % (_MISSING_COLS_HOLD, program))
+
+        json_pairs = []
+        blob_checks = []
+        real_checks = []
+        nested_hs, nested_rs, nested_es = [], [], []
+        for k, item in flat.items():
+            if isinstance(item, tuple) and len(item) == 3 and item[0] is _SOURCE_COL_MARKER:
+                item = _TScalar(self.col_ref(item[1], item[2]))
+            sub_row = _as_trow(item)
+            if sub_row is not None:
+                nsc = self._trow_serialize_json(sub_row, program, allow_missing_cols_hold=allow_missing_cols_hold)
+                if nsc.held is not None:
+                    nested_hs.append(nsc.held)
+                if nsc.reason is not None:
+                    nested_rs.append(nsc.reason)
+                if nsc.eager is not None:
+                    nested_es.append(nsc.eager)
+                json_pairs.append((_sql_lit(k), "json(%s)" % nsc.val))
+            elif isinstance(item, _TJsonMixed):
+                nsc = self._tmixed_serialize_json(item, program, k, allow_missing_cols_hold=allow_missing_cols_hold)
+                if nsc.held is not None:
+                    nested_hs.append(nsc.held)
+                if nsc.reason is not None:
+                    nested_rs.append(nsc.reason)
+                if nsc.eager is not None:
+                    nested_es.append(nsc.eager)
+                json_pairs.append((_sql_lit(k), "json(%s)" % nsc.val))
+            elif isinstance(item, _TScalar):
+                if item.held is not None or item.reason is not None or item.eager is not None:
+                    if row.held is None:
+                        raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (k, program))
+                    if item.held is not None:
+                        nested_hs.append(item.held)
+                        nested_rs.append(item.reason or _sql_lit("SQL JSON row output cannot carry held field %r" % k))
+                    if item.eager is not None:
+                        nested_es.append(item.eager)
+                if not _sql_is_plain_literal(item.val):
+                    blob_checks.append("typeof(%s) = 'blob'" % item.val)
+                    real_checks.append(_sql_json_bad_real(item.val))
+                json_pairs.append((_sql_lit(k), _sql_json_value_expr(item.val, item.boolean)))
+            else:
+                raise NoSQL("SQL JSON row output cannot serialize field %r (%s)" % (k, program))
+
+        def mat_flag(expr):
+            return self._bind_scalar(expr, None, None, None, False).val
+
+        blob_pred = _sql_chunk_any_pred(blob_checks, mat_flag)
+        real_pred = _sql_chunk_any_pred(real_checks, mat_flag)
+        blob_reason = ("(CASE WHEN %s THEN %s END)" % (blob_pred, _sql_lit(_BLOB_JSON_HOLD))) if blob_pred else None
+        real_reason = ("(CASE WHEN %s THEN %s END)" % (real_pred, _sql_lit(_REAL_JSON_HOLD))) if real_pred else None
+        all_h_raw = _sql_any_pred([row.held] + nested_hs + [blob_pred, real_pred])
+        all_r_raw = _sql_coalesce([row.reason] + nested_rs + [blob_reason, real_reason])
+        all_e_raw = _sql_coalesce([row.eager] + nested_es)
+
+        if all_h_raw:
+            guard = self._bind_scalar(
+                "NULL", "(CASE WHEN %s THEN 1 END)" % all_h_raw, all_r_raw, all_e_raw, False,
+            )
+            all_h, all_r, all_e = guard.held, guard.reason, guard.eager
+        else:
+            all_h, all_r, all_e = None, all_r_raw, all_e_raw
+
+        if not json_pairs:
+            json_expr = "json_object()"
+        elif len(json_pairs) <= _JSON_CHUNK_SIZE:
+            json_expr = "json_object(%s)" % ", ".join("%s, %s" % pair for pair in json_pairs)
+        else:
+            chunk_refs = []
+            for idx in range(0, len(json_pairs), _JSON_CHUNK_SIZE):
+                chunk = json_pairs[idx:idx + _JSON_CHUNK_SIZE]
+                c_expr = "json_object(%s)" % ", ".join("%s, %s" % pair for pair in chunk)
+                if all_h:
+                    c_expr = "(CASE WHEN %s THEN NULL ELSE %s END)" % (all_h, c_expr)
+                c_sc = self._bind_scalar(c_expr, None, None, None, False)
+                chunk_refs.append(c_sc.val)
+            slices = _sql_concat(["SUBSTR(%s, 2, LENGTH(%s) - 2)" % (c, c) for c in chunk_refs], "','")
+            json_expr = "json('{' || %s || '}')" % slices
+
+        if all_h:
+            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (all_h, json_expr)
+            h_col = "(CASE WHEN %s THEN 1 END)" % all_h
+        else:
+            val = json_expr
+            h_col = None
+        return self._bind_scalar(val, h_col, all_r, all_e, False)
+
     def _eval_step(self, s, frames):
         word = s["word"]
         program = frames[-1]["program"]
@@ -1683,7 +3091,7 @@ class _TableSQL:
         if self.T.word(word, self.scope)[0] == "program":
             q = self.T.program(word, self.scope)
             qtakes = q["takes"].split("|")
-            if "|" in q["gives"] or len(qtakes) != len(args):
+            if len(qtakes) != len(args):
                 raise NoSQL("%s calls %s with shape not supported in SQL" % (program, word))
             vals = [self._eval_arg(a, "thing", frames) for a in args]
             # Reuse top-level calls to the same program on the same relation/scalar arguments.
@@ -1700,30 +3108,85 @@ class _TableSQL:
                     if call_key in self.memo:
                         return self.memo[call_key]
             sub_frames = self._push_frame(word, dict(zip(qtakes, vals)), frames)
+            if "|" in q["gives"]:
+                return _TRowVal("new", fields={g: self._eval_ref(g, sub_frames) for g in q["gives"].split("|")})
             got = self._eval_ref(q["gives"], sub_frames)
             if call_key is not None:
                 self.memo[call_key] = got
             return got
 
-        # Field readers on row references
+        # Field readers on row references and constructed rows
         if word in self.tpl and self.tpl[word] in ("@column", "@whole column"):
             target = self._eval_ref(args[0], frames)
-            if not isinstance(target, _TRowRef):
+            trow = _as_trow(target)
+            if trow is None and not isinstance(target, _TSelectedRow):
                 raise NoSQL("%s takes a field of something other than a table row" % program)
             if dl.arg_kind(args[1]) not in ("text", "ctx"):
                 raise NoSQL("%s takes a non-constant field name" % program)
             col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(self.T, args[1][1:], self.scope)))
-            c = self.col_ref(target, col)
-            if self.tpl[word] == "@column":
-                return _TScalar(c, None, None, None)
-            val, h_col, r_col, e_col, nmh = _sql_col_expr(self.tpl[word], col, c)
-            return self._bind_scalar(val, h_col, r_col, e_col, nmh)
+            if isinstance(target, _TSelectedRow):
+                col_alias = self.inputs.setdefault(col, _STEP % ("i", len(self.inputs)))
+                sel_q = "(SELECT %s FROM %s)" % (_q(col_alias), _q(target.cte))
+                if target.held:
+                    v_expr = "(CASE WHEN %s THEN NULL ELSE %s END)" % (target.held, sel_q)
+                    h_col = "(CASE WHEN %s THEN 1 END)" % target.held
+                    got = self._bind_scalar(v_expr, h_col, target.reason, target.eager, False)
+                else:
+                    got = self._bind_scalar(sel_q, None, None, None, False)
+            else:
+                got = self._trow_get_field(trow, col, program)
+            kind = self.tpl[word]
+            if kind == "@column":
+                if not _sql_numeric_field(self.T, program, self.scope, col):
+                    return got
+                kind = "@numeric column"
+            if not isinstance(got, _TScalar):
+                raise NoSQL("%s %s expects a scalar value" % (program, word))
+            val, _hc, wf_r, _ec, _nmh = _sql_col_expr(kind, col, got.val)
+            if got.held is None and got.reason is None and got.eager is None:
+                return self._bind_scalar(val, None, wf_r, None, True)
+            val2 = "(CASE WHEN %s THEN NULL ELSE %s END)" % (got.held, val) if got.held else val
+            r2 = ("(CASE WHEN %s THEN %s ELSE %s END)" % (got.held, got.reason or "NULL", wf_r)) if got.held else _sql_coalesce([got.reason, wf_r])
+            return self._bind_scalar(val2, None, r2, got.eager, True)
+
+        # Row construction (`new row`, `with`)
+        if word == "new row" and len(args) == 2:
+            col = _sql_const_text(self.T, self.scope, args[0])
+            if col is None:
+                raise NoSQL("new row requires a constant field name in SQL (step %r of %s)" % (s["name"], program))
+            val = self._eval_arg(args[1], "thing", frames)
+            if isinstance(val, (_TRel, _TGroups, _TGroupResult, _TRowKeys)):
+                raise NoSQL("new row field value not supported in SQL (step %r of %s)" % (s["name"], program))
+            return _TRowVal("new", fields={col: val})
+
+        if word == "with" and len(args) == 3:
+            base = _as_trow(self._eval_arg(args[0], "thing", frames))
+            if base is None:
+                raise NoSQL("with expects a row in SQL (step %r of %s)" % (s["name"], program))
+            if base.held is not None:
+                raise NoSQL("with cannot modify a potentially held row in SQL (step %r of %s)" % (s["name"], program))
+            col = _sql_const_text(self.T, self.scope, args[1])
+            if col is None:
+                raise NoSQL("with requires a constant field name in SQL (step %r of %s)" % (s["name"], program))
+            val = self._eval_arg(args[2], "thing", frames)
+            if isinstance(val, (_TRel, _TGroups, _TGroupResult, _TRowKeys)):
+                raise NoSQL("with field value not supported in SQL (step %r of %s)" % (s["name"], program))
+            if base.kind == "new":
+                nf = dict(base.fields)
+                nf[col] = val
+                return _TRowVal("new", fields=nf)
+            if base.kind == "overlay":
+                ov = dict(base.overrides)
+                ov[col] = val
+                return _TRowVal("overlay", base=base.base, overrides=ov)
+            return _TRowVal("overlay", base=base, overrides={col: val})
 
         # Row-key and group-key inspection
         if word == "keys of":
             target = self._eval_ref(args[0], frames)
-            if isinstance(target, _TRowRef):
-                return _TRowKeys(target)
+            trow = _as_trow(target)
+            if trow is not None:
+                return _TRowKeys(trow)
             if isinstance(target, _TGroups):
                 if self.gid:
                     raise NoSQL("keys of inside each pile has no SQL yet (%s)" % program)
@@ -1778,24 +3241,28 @@ class _TableSQL:
                         % (a, proj, kv, kh, kr, ke, fsql)
                     )
             keyed_cte = self._add_cte(keyed_body)
-            gk_bucket = "(CASE WHEN typeof(\"derpish gk_v\") IN ('integer', 'real') THEN 'num' ELSE typeof(\"derpish gk_v\") END)"
+            gk_bucket = 'typeof("derpish gk_v")'
+            gk_ord_expr = _sql_unicode_key('"derpish gk_v"')
             groups_body = (
                 'SELECT ROW_NUMBER() OVER ('
                 'ORDER BY ("derpish gk_h" IS NOT NULL) ASC, '
-                'CASE WHEN "derpish gk_h" IS NULL THEN (+"derpish gk_v") COLLATE BINARY END ASC, '
+                '_gk_ord COLLATE BINARY ASC, '
                 '_first_ord ASC'
                 ') AS "derpish gid", '
                 '"derpish gk_v", "derpish gk_h", "derpish gk_r", "derpish gk_e", _gk_t '
+                'FROM ('
+                'SELECT _first_ord, "derpish gk_v", "derpish gk_h", "derpish gk_r", "derpish gk_e", _gk_t, '
+                'CASE WHEN "derpish gk_h" IS NULL THEN %s END AS _gk_ord '
                 'FROM ('
                 'SELECT MIN("derpish ord") AS _first_ord, '
                 '"derpish gk_v", "derpish gk_h", "derpish gk_r", "derpish gk_e", %s AS _gk_t '
                 'FROM %s '
                 'GROUP BY %s, (+"derpish gk_v") COLLATE BINARY, '
                 '("derpish gk_h" IS NOT NULL), (+"derpish gk_r") COLLATE BINARY'
-                ')' % (gk_bucket, _q(keyed_cte), gk_bucket)
+                '))' % (gk_ord_expr, gk_bucket, _q(keyed_cte), gk_bucket)
             )
             groups_cte = self._add_cte(groups_body)
-            k_bucket = "(CASE WHEN typeof(k.\"derpish gk_v\") IN ('integer', 'real') THEN 'num' ELSE typeof(k.\"derpish gk_v\") END)"
+            k_bucket = 'typeof(k."derpish gk_v")'
             join_on = (
                 '(k."derpish gk_h" IS NOT NULL AND g."derpish gk_h" IS NOT NULL '
                 'AND (+k."derpish gk_r") COLLATE BINARY IS (+g."derpish gk_r") COLLATE BINARY) '
@@ -1865,7 +3332,10 @@ class _TableSQL:
                 raise NoSQL("count expects a table/list in %s" % program)
             alias = rel.alias or self.next_alias()
             q = "(SELECT COUNT(*) FROM %s)" % self._from_rel_scoped(rel, alias)
-            return self._wrap_rel_hold(rel, q, None, None, None, False)
+            got = self._wrap_rel_hold(rel, q, None, None, None, False)
+            if word in ("any where", "every where"):
+                got.boolean = "1"
+            return got
 
         if word in ("count where", "any where", "every where"):
             rel = self._eval_arg(args[0], "list", frames)
@@ -1884,27 +3354,34 @@ class _TableSQL:
                 self.row_layers = prev_rl
             if not isinstance(pred, _TScalar):
                 raise NoSQL("%s predicate %s must return a scalar" % (word, prog_name))
-            cur_cte, cur_where = self._emit_row_layers(rel, alias, layers) if layers else (rel.cte, rel.where)
-            cur_rel = _TRel(rel.kind, cur_cte, alias=rel.alias, where=cur_where, held=rel.held, reason=rel.reason, eager=rel.eager)
+            if layers:
+                cur_cte, cur_where = self._emit_row_layers(rel, alias, layers)
+                cur_rel = _TRel(rel.kind, cur_cte, alias=alias, where=cur_where,
+                                held=rel.held, reason=rel.reason, eager=rel.eager)
+            else:
+                cur_rel = rel
             ok_cond = self._truthy(pred)
             if word == "count where":
                 cond = self._rel_cond(cur_rel, alias, ok_cond)
                 sj = self._s_join(alias, cond) if self.depth > 0 else ""
-                q = "(SELECT COUNT(*) FROM %s AS %s%s WHERE %s)" % (_q(cur_cte), alias, sj, cond)
+                q = "(SELECT COUNT(*) FROM %s AS %s%s WHERE %s)" % (_q(cur_rel.cte), alias, sj, cond)
             elif word == "any where":
                 cond = self._rel_cond(cur_rel, alias, ok_cond)
                 sj = self._s_join(alias, cond) if self.depth > 0 else ""
-                q = "(EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s))" % (_q(cur_cte), alias, sj, cond)
+                q = "(EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s))" % (_q(cur_rel.cte), alias, sj, cond)
             else:
                 bad = "(NOT (%s))" % ok_cond
                 cond = self._rel_cond(cur_rel, alias, bad)
                 sj = self._s_join(alias, cond) if self.depth > 0 else ""
-                q = "(NOT EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s))" % (_q(cur_cte), alias, sj, cond)
+                q = "(NOT EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s))" % (_q(cur_rel.cte), alias, sj, cond)
             # All three predicates visit every item, even after EXISTS is
             # settled. Ordinary holds count as false. The first eager error
             # in list order invalidates the entire answer.
-            rel = self._with_item_errors(rel, alias, cur_cte, cur_where, pred.eager)
-            return self._wrap_rel_hold(rel, q, None, None, None, False)
+            cur_rel = self._with_item_errors(cur_rel, alias, cur_rel.cte, cur_rel.where, pred.eager)
+            got = self._wrap_rel_hold(cur_rel, q, None, None, None, False)
+            if word in ("any where", "every where"):
+                got.boolean = "1"
+            return got
 
         if word == "each":
             if self.depth > 0:
@@ -1919,6 +3396,11 @@ class _TableSQL:
             self.depth += 1
             try:
                 out = self._apply_prog_to_item(prog_name, self._item_for_rel(rel, alias), frames)
+                out_row = _as_trow(out)
+                if out_row is not None:
+                    out = self._trow_serialize_json(out_row, program, allow_missing_cols_hold=False)
+                elif isinstance(out, _TJsonMixed):
+                    out = self._resolve_tmixed_top_level(out, program)
             finally:
                 self.depth -= 1
                 self.row_layers = None
@@ -1987,13 +3469,15 @@ class _TableSQL:
             alias = rel.alias or self.next_alias()
             gid_sel = '"derpish gid", ' if self.gid else ""
             gid_part = 'PARTITION BY "derpish gid" ' if self.gid else ""
+            v_ord_expr = _sql_unicode_key("v")
             body = (
                 "SELECT %sROW_NUMBER() OVER ("
-                "%sORDER BY (h IS NOT NULL) ASC, CASE WHEN h IS NULL THEN (+v) COLLATE BINARY END ASC, first_ord ASC"
+                "%sORDER BY (h IS NOT NULL) ASC, _v_ord COLLATE BINARY ASC, first_ord ASC"
                 ") AS ord, v, h, r, e FROM ("
+                "SELECT %sfirst_ord, v, h, r, e, CASE WHEN h IS NULL THEN %s END AS _v_ord FROM ("
                 "SELECT %sMIN(ord) AS first_ord, v, h, r, e FROM %s "
                 "GROUP BY %stypeof(v), (+v) COLLATE BINARY, (h IS NOT NULL), (+r) COLLATE BINARY, (+e) COLLATE BINARY"
-                ")" % (gid_sel, gid_part, gid_sel, self._from_rel(rel, alias), gid_sel)
+                "))" % (gid_sel, gid_part, gid_sel, v_ord_expr, gid_sel, self._from_rel(rel, alias), gid_sel)
             )
             return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean)
 
@@ -2021,19 +3505,21 @@ class _TableSQL:
             sj = self._s_join(alias, key_sc.val, kh_expr, cur_where)
             from_sql = ("%s AS %s%s WHERE %s" % (_q(cur_cte), alias, sj, cur_where)) if cur_where else ("%s AS %s%s" % (_q(cur_cte), alias, sj))
             gid_part = 'PARTITION BY "derpish gid" ' if self.gid else ""
+            kv_ord_expr = _sql_unicode_key("kv")
             if rel.kind == "scalar":
                 gid_out = '"derpish gid", ' if self.gid else ""
                 gid_in = ('%s."derpish gid", ' % alias) if self.gid else ""
                 body = (
                     "SELECT %sROW_NUMBER() OVER ("
-                    "%sORDER BY (kh IS NOT NULL) ASC, CASE WHEN kh IS NULL THEN (+kv) COLLATE BINARY END ASC, ord ASC"
+                    "%sORDER BY (kh IS NOT NULL) ASC, _kv_ord COLLATE BINARY ASC, ord ASC"
                     ") AS ord, v, h, r, e FROM ("
-                    "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s AS kv, %s AS kh FROM %s)"
-                    % (gid_out, gid_part, gid_in, alias, alias, alias, alias, alias, key_sc.val, kh_expr, from_sql)
+                    "SELECT %sord, v, h, r, e, kh, CASE WHEN kh IS NULL THEN %s END AS _kv_ord FROM ("
+                    "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s AS kv, %s AS kh FROM %s))"
+                    % (gid_out, gid_part, gid_out, kv_ord_expr, gid_in, alias, alias, alias, alias, alias, key_sc.val, kh_expr, from_sql)
                 )
                 return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean)
             # Row relation: defer column projection until self.inputs is finalized.
-            def row_order_body(a=alias, kv=key_sc.val, kh=kh_expr, fsql=from_sql, g=self.gid):
+            def row_order_body(a=alias, kv=key_sc.val, kh=kh_expr, fsql=from_sql, g=self.gid, kvo=kv_ord_expr):
                 gid_out = '"derpish gid", ' if g else ""
                 gid_in = ('%s."derpish gid", ' % a) if g else ""
                 gid_p = 'PARTITION BY "derpish gid" ' if g else ""
@@ -2042,10 +3528,11 @@ class _TableSQL:
                 proj_inner = (", " + ", ".join("%s.%s" % (a, c) for c in cols)) if cols else ""
                 return (
                     'SELECT %sROW_NUMBER() OVER ('
-                    '%sORDER BY (kh IS NOT NULL) ASC, CASE WHEN kh IS NULL THEN (+kv) COLLATE BINARY END ASC, "derpish ord" ASC'
+                    '%sORDER BY (kh IS NOT NULL) ASC, _kv_ord COLLATE BINARY ASC, "derpish ord" ASC'
                     ') AS "derpish ord"%s FROM ('
-                    'SELECT %s%s."derpish ord"%s, %s AS kv, %s AS kh FROM %s)'
-                    % (gid_out, gid_p, proj_outer, gid_in, a, proj_inner, kv, kh, fsql)
+                    'SELECT %s"derpish ord"%s, kh, CASE WHEN kh IS NULL THEN %s END AS _kv_ord FROM ('
+                    'SELECT %s%s."derpish ord"%s, %s AS kv, %s AS kh FROM %s))'
+                    % (gid_out, gid_p, proj_outer, gid_out, proj_outer, kvo, gid_in, a, proj_inner, kv, kh, fsql)
                 )
             return _TRel("row", self._add_cte(row_order_body), held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean)
 
@@ -2081,11 +3568,38 @@ class _TableSQL:
             alias = rel.alias or self.next_alias()
             q = "(SELECT COUNT(*) FROM (SELECT 1 FROM %s GROUP BY typeof(v), (+v) COLLATE BINARY, (h IS NOT NULL), (+r) COLLATE BINARY))" % (
                 self._from_rel_scoped(rel, alias))
-            return self._wrap_rel_hold(rel, q, None, None, None, False)
+            got = self._wrap_rel_hold(rel, q, None, None, None, False)
+            if word in ("any where", "every where"):
+                got.boolean = "1"
+            return got
 
         if word in ("first of", "last of"):
             rel = self._eval_arg(args[0], "list", frames)
-            if not isinstance(rel, _TRel) or rel.kind != "scalar":
+            if not isinstance(rel, _TRel):
+                raise NoSQL("%s requires a list in SQL (%s)" % (word, program))
+            if rel.kind == "row":
+                if self.depth > 0 or self.gid:
+                    raise NoSQL("%s on rows inside a loop or group has no SQL yet (%s)" % (word, program))
+                alias = rel.alias or self.next_alias()
+                direction = "ASC" if word == "first of" else "DESC"
+                empty_msg = _sql_lit("nothing to take the %s of" % ("first" if word == "first of" else "last"))
+                from_sql = self._from_rel(rel, alias)
+                def pick_row_body(a=alias, fsql=from_sql, d=direction):
+                    cols = ['%s."derpish ord"' % a] + ["%s.%s" % (a, _q(ca)) for ca in self.inputs.values()]
+                    return 'SELECT %s FROM %s ORDER BY %s."derpish ord" %s LIMIT 1' % (", ".join(cols), fsql, a, d)
+                row_cte = self._add_cte(pick_row_body)
+                not_exists = "(NOT EXISTS (SELECT 1 FROM %s))" % _q(row_cte)
+                if rel.held:
+                    h_col = "(CASE WHEN %s OR %s THEN 1 END)" % (rel.held, not_exists)
+                    r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (rel.held, rel.reason or "NULL", not_exists, empty_msg)
+                    e_col = rel.eager
+                else:
+                    h_col = "(CASE WHEN %s THEN 1 END)" % not_exists
+                    r_col = "(CASE WHEN %s THEN %s END)" % (not_exists, empty_msg)
+                    e_col = None
+                hold_sc = self._bind_scalar("NULL", h_col, r_col, e_col, False)
+                return _TSelectedRow(row_cte, held=hold_sc.held, reason=hold_sc.reason, eager=hold_sc.eager)
+            if rel.kind != "scalar":
                 raise NoSQL("%s requires a scalar list in SQL (%s)" % (word, program))
             alias = rel.alias or self.next_alias()
             from_sql = self._from_rel_scoped(rel, alias)
@@ -2108,7 +3622,7 @@ class _TableSQL:
             alias = rel.alias or self.next_alias()
             from_sql = self._from_rel_scoped(rel, alias)
             what = "smallest" if word == "smallest of" else "largest"
-            agg = "MIN" if word == "smallest of" else "MAX"
+            direction = "ASC" if word == "smallest of" else "DESC"
             empty_msg = _sql_lit("nothing to take the %s of" % what)
             miss_msg = _sql_lit("a missing one, so the %s is not known" % what)
             exists_q = "EXISTS (SELECT 1 FROM %s)" % from_sql
@@ -2119,8 +3633,8 @@ class _TableSQL:
             bad_r = _group_reasons(reason, _q(rel.cte), alias, bad_cond)
             bad_e = ("(SELECT %s.e FROM %s AS %s WHERE %s ORDER BY %s.ord ASC LIMIT 1)"
                      % (alias, _q(rel.cte), alias, bad_cond, alias))
-            val = "(CASE WHEN %s AND NOT %s THEN (SELECT %s((+%s.v) COLLATE BINARY) FROM %s) END)" % (
-                exists_q, has_bad, agg, alias, from_sql)
+            val = "(CASE WHEN %s AND NOT %s THEN (SELECT %s.v FROM %s ORDER BY %s %s, %s.ord ASC LIMIT 1) END)" % (
+                exists_q, has_bad, alias, from_sql, _sql_unicode_key(alias + ".v"), direction, alias)
             h_col = "(CASE WHEN NOT %s OR %s THEN 1 END)" % (exists_q, has_bad)
             r_col = "(CASE WHEN NOT %s THEN %s WHEN %s THEN %s END)" % (exists_q, empty_msg, has_bad, bad_r)
             e_col = "(CASE WHEN %s THEN %s END)" % (has_bad, bad_e)
@@ -2274,19 +3788,81 @@ class _TableSQL:
             kind_val = args[0][1:-1]
             if kind_val not in dl.unsure_kinds():
                 raise ValueError("%r is not a kind of unsure (rows/unsure.csv: %s)" % (kind_val, ", ".join(dl.unsure_kinds())))
-        evaled = [self._eval_arg(a, sl, frames) for a, sl in zip(args, slots)]
+        # A repeated each-pile branch still has to evaluate its condition.
+        # Keep the pre-group scalar row for a report-wide hold, even on
+        # empty input. The group seed carries the same columns into each pile.
+        if (word == "either" and args[1] == args[2] and
+                frames[-1]["steps"].get(args[1], {}).get("word") == "each pile"):
+            condition = self._eval_arg(args[0], slots[0], frames)
+            if not (isinstance(condition, _TScalar) and self.s_cte and condition.held and condition.reason):
+                raise NoSQL("unsupported grouped guard in %s" % program)
+            branch = self._eval_arg(args[1], slots[1], frames)
+            if not isinstance(branch, _TGroupResult) or branch.held or not branch.source_cte:
+                raise NoSQL("unsupported grouped branch in %s" % program)
+            return _TGroupResult(branch.s_cte, branch.scalar, branch.source_cte,
+                                 held="(%s) IS TRUE" % condition.held, reason=condition.reason)
+        if word == "either" and len(args) == 3:
+            cond = self._eval_arg(args[0], slots[0], frames)
+            st = _tstatic_bool(cond)
+            if st is True:
+                return self._eval_arg(args[1], slots[1], frames)
+            if st is False:
+                return self._eval_arg(args[2], slots[2], frames)
+            evaled = [cond, self._eval_arg(args[1], slots[1], frames), self._eval_arg(args[2], slots[2], frames)]
+        elif word == "held when" and len(args) == 3:
+            cond = self._eval_arg(args[0], slots[0], frames)
+            st = _tstatic_bool(cond)
+            if st is False:
+                return self._eval_arg(args[1], slots[1], frames)
+            if st is True:
+                note = self._eval_arg(args[2], slots[2], frames)
+                if not isinstance(note, _TScalar):
+                    raise NoSQL("held when expects scalar note in %s" % program)
+                r_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (note.held, note.reason or "NULL", note.val)) if note.held else note.val
+                return self._bind_scalar("NULL", "1", r_col, note.eager, False)
+            evaled = [cond, self._eval_arg(args[1], slots[1], frames), self._eval_arg(args[2], slots[2], frames)]
+        else:
+            evaled = [self._eval_arg(a, sl, frames) for a, sl in zip(args, slots)]
 
         if word == "is one of" and len(evaled) == 2 and isinstance(evaled[1], _TRowKeys):
             needle = evaled[0]
             if not isinstance(needle, _TScalar):
                 raise NoSQL("is one of expects a scalar field name in SQL (%s)" % program)
-            val = _sql_has_column(self.table, self.schema, needle.val)
-            if needle.held:
-                val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (needle.held, val)
-                h_col = "(CASE WHEN %s THEN 1 END)" % needle.held
+            needle_const = _sql_const_text(self.T, self.scope, args[0])
+            got = self._trow_has_key(evaled[1].row_ref, needle_const, needle, program)
+            got.boolean = "1"
+            return got
+
+        if word == "held when" and (_as_trow(evaled[1]) is not None or isinstance(evaled[1], _TJsonMixed)):
+            cond, v_row, note = evaled[0], (_as_trow(evaled[1]) if _as_trow(evaled[1]) is not None else evaled[1]), evaled[2]
+            if not (isinstance(cond, _TScalar) and isinstance(note, _TScalar)):
+                raise NoSQL("held when expects scalar condition and note in %s" % program)
+            ct = self._truthy(cond)
+            note_r = ("(CASE WHEN %s THEN %s ELSE %s END)" % (note.held, note.reason or "NULL", note.val)) if note.held else note.val
+            if cond.held:
+                h_col = "(CASE WHEN %s THEN 1 WHEN %s THEN 1 END)" % (cond.held, ct)
+                r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (cond.held, cond.reason or "NULL", ct, note_r)
+                e_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (cond.held, cond.eager or "NULL", ct, note.eager or "NULL")) if (cond.eager or note.eager) else None
             else:
-                h_col = None
-            return self._bind_scalar(val, h_col, needle.reason, needle.eager, False)
+                h_col = "(CASE WHEN %s THEN 1 END)" % ct
+                r_col = "(CASE WHEN %s THEN %s END)" % (ct, note_r)
+                e_col = ("(CASE WHEN %s THEN %s END)" % (ct, note.eager or "NULL")) if note.eager else None
+            hold_sc = self._bind_scalar("NULL", h_col, r_col, e_col, False)
+            return v_row.with_hold(hold_sc.held, hold_sc.reason, hold_sc.eager)
+
+        if word == "either" and (_as_trow(evaled[1]) is not None or _as_trow(evaled[2]) is not None
+                                 or isinstance(evaled[1], _TJsonMixed) or isinstance(evaled[2], _TJsonMixed)):
+            cond = evaled[0]
+            if not isinstance(cond, _TScalar):
+                raise NoSQL("either expects scalar condition in %s" % program)
+            tr, fr = _as_trow(evaled[1]), _as_trow(evaled[2])
+            if tr is not None and fr is not None:
+                return _TRowVal("either", cond=cond, if_true=tr, if_false=fr)
+            t_arm = tr if tr is not None else evaled[1]
+            f_arm = fr if fr is not None else evaled[2]
+            if not (isinstance(t_arm, (_TRowVal, _TJsonMixed, _TScalar)) and isinstance(f_arm, (_TRowVal, _TJsonMixed, _TScalar))):
+                raise NoSQL("either branches have incompatible SQL kinds in %s" % program)
+            return _TJsonMixed(cond, t_arm, f_arm)
 
         if word == "held when" and isinstance(evaled[1], _TRel):
             cond, v_rel, note = evaled
@@ -2362,22 +3938,52 @@ class _TableSQL:
                 r_col = _sql_coalesce([a_rel.reason, b_rel.reason])
                 e_col = _sql_coalesce([a_rel.eager, b_rel.eager])
                 if hp:
-                    return self._bind_scalar("(CASE WHEN %s THEN NULL ELSE 1 END)" % hp, None, r_col, e_col, True)
-                return self._bind_scalar("1", None, None, None, False)
+                    got = self._bind_scalar("(CASE WHEN %s THEN NULL ELSE 1 END)" % hp, None, r_col, e_col, True)
+                else:
+                    got = self._bind_scalar("1", None, None, None, False)
+                got.boolean = "1"
+                return got
             raise NoSQL("comparing two distinct lists with 'is' has no SQL yet (%s)" % program)
+
+        if word == "always" and len(evaled) == 1 and isinstance(evaled[0], (_TRowRef, _TRel)):
+            if isinstance(evaled[0], _TRel) and evaled[0].eager:
+                return self._bind_scalar(
+                    "(CASE WHEN %s IS NULL THEN 1 END)" % evaled[0].eager,
+                    None, evaled[0].eager, evaled[0].eager, True,
+                )
+            return self._bind_scalar("1", None, None, None, False)
 
         if not all(isinstance(x, _TScalar) for x in evaled):
             raise NoSQL("%s hands a list/row to scalar word %r in SQL" % (program, word))
+        if word == "not":
+            st = _tstatic_bool(evaled[0])
+            if st is not None:
+                return _TScalar(_StaticBool("0" if st else "1"))
+        elif word == "both":
+            sa, sb = _tstatic_bool(evaled[0]), _tstatic_bool(evaled[1])
+            if sa is not None and sb is not None:
+                return _TScalar(_StaticBool("1" if (sa and sb) else "0"))
+            if sa is False and evaled[1].eager is None:
+                return _TScalar(_StaticBool("0"))
+            if sb is False and evaled[0].eager is None:
+                return _TScalar(_StaticBool("0"))
+        elif word == "any of":
+            sa, sb = _tstatic_bool(evaled[0]), _tstatic_bool(evaled[1])
+            if sa is not None and sb is not None:
+                return _TScalar(_StaticBool("1" if (sa or sb) else "0"))
+            if sa is True and evaled[1].eager is None:
+                return _TScalar(_StaticBool("1"))
+            if sb is True and evaled[0].eager is None:
+                return _TScalar(_StaticBool("1"))
         parts = [x.val for x in evaled]
         hpreds = [x.held for x in evaled]
         notes = [x.reason for x in evaled]
         eagers = [x.eager for x in evaled]
         flags = [x.boolean for x in evaled]
-        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
-            word, self.tpl, self.reasons, parts, hpreds, notes, eagers, flags[0] if flags else None)
-        result = self._bind_scalar(val, h_col, r_col, e_col, nmh)
-        result.boolean = _sql_boolean(self.T, word, parts, flags)
-        return result
+        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(word, self.tpl, self.reasons, parts, hpreds, notes, eagers, flags[0] if flags else None)
+        out = self._bind_scalar(val, h_col, r_col, e_col, nmh)
+        out.boolean = _sql_boolean(self.T, word, parts, flags)
+        return out
 
     def compile_with_fields(self, program):
         sql, kind = self._compile_with_kind(program)
@@ -2394,6 +4000,8 @@ class _TableSQL:
         base_rel = _TRel("row", self.base_cte)
         frames = self._push_frame(program, {takes[0]: base_rel}, [])
         res = self._eval_ref(p["gives"], frames)
+        if isinstance(res, _TRowVal):
+            res = self._trow_serialize_json(res, program)
         if not (isinstance(res, (_TScalar, _TGroupResult)) or (isinstance(res, _TRel) and res.kind == "scalar")):
             raise NoSQL("%s returns rows rather than a single value, scalar list, or grouped summary; SQL here returns scalars" % program)
         tref = _sql_table_ref(self.table, self.schema)

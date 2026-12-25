@@ -1,0 +1,27 @@
+# Review lenses (modules/lenses): checks, tests, and the scoreboard must match its rows.
+name: lenses
+
+on:
+  pull_request:
+    paths: ["modules/lenses/**", ".github/workflows/lenses.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/lenses/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lenses:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests (a planted bad row for every check; the scoreboard is fresh)
+        run: python -m unittest modules/lenses/test_lenses.py
+      - name: LN1-LN10
+        run: python modules/lenses/lenses.py check

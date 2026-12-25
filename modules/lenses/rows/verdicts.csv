@@ -1,0 +1,10 @@
+verdict,meaning,counts_as_real
+real,"Reproduced by someone other than the claimant (a second family for hostile or quota stances, P37)",yes
+overstated,"Something real is there, but the claim is wider or worse than what reproduces",part
+phantom,Does not reproduce; the code or doc does not do what the claim says,no
+judgment,"A design opinion or trade-off, not a defect anyone can show failing",no
+duplicate,Same bug as another claim in the same run,no
+disclosed,Real but already stated as a known limit in the target's own docs,part
+open,Not yet checked,no
+corroborated,"Shown by two or more readers of one family working independently; counts until a second family reproduces it (P37), then becomes real",part
+shown,"Only the claimant's own script showed it; waits for someone else to reproduce",no

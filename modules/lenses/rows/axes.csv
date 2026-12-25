@@ -1,0 +1,12 @@
+axis,value,meaning,hypothesis,source
+perspective,*,"Who the reviewer is asked to be: a trade, a role or a temperament with its own habits of suspicion",Different trades notice different failure classes; a perspective that finds bugs no other finds is worth keeping even if it finds few,Will 2026-12-25 08:42Z (wide variety of perspectives; no such thing as too many)
+stance,neutral,Plain request to review,Fewest phantoms; misses what the builders did not think to test,
+stance,hostile,Told to assume the code is wrong and break it,More real finds and more phantoms,P37
+stance,quota,"Told a number of bugs exists (""at least three"")",Raises phantoms: a reader told bugs exist will find some (overcorrection bias),P37; arXiv 2603.00539 and 2508.12358 (explain-and-fix prompts made GPT-4o reject correct code far more often)
+evidence,free,Claims may rest on reading alone,More claims; more phantoms and overstatements,
+evidence,repro,Every claim must come with a script or command the reader ran that shows the failure; unrun claims are labelled suspicion,Fewer phantoms at little cost to real finds (the fix-guided verification idea: run it before you believe it),arXiv 2603.00539 (fix-guided verification filter cut false rejections from 54.8% to 16.3% on HumanEval)
+evidence,promise,Every claim must quote the promise (doc line or docstring) it breaks,Finds the gap between what we say and what the code does; the gap cold readers punish,12-15 intro tests (readers punish any checkable claim wider than the code)
+nothing_ok,yes,"The prompt says plainly that ""no bugs found"" is a good answer",Fewer phantoms,arXiv 2508.12358 (overcorrection: models assume flaws exist)
+nothing_ok,no,The prompt is silent or says bugs exist,More phantoms,
+output,explain_fix,Asked to explain each bug and propose a fix,More phantoms (the cited studies' Full prompt),arXiv 2508.12358
+output,claims,Asked only for claims with location and evidence,Baseline,

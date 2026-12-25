@@ -234,6 +234,29 @@ class Requests(unittest.TestCase):
                 with open(os.path.join(d, name), encoding="utf-8", newline="") as f:
                     self.assertEqual(hashlib.sha256(f.read().encode()).hexdigest(), digest)
 
+    def test_scope_protects_payment_and_membership(self):
+        for attr in ("claim.amount", "claim.payer", "claim.member"):
+            with self.subTest(attr=attr):
+                ctx = {"req": {"req.target": "claim:c01." + attr}, "records": {"claim:c01": {attr: "x"}},
+                       "links": [{"acct.kind": "claim.member"}]}
+                self.assertFalse(ac.check_target(ctx)[0])
+
+    def test_decision_requires_the_original_pending_statement(self):
+        s = self.run_req("correct", target="claim:c01.claim.dx", value="asthma")
+        self.assertEqual(s["status"], "waiting")
+        rt.propose(self.c, "revision", [{"entity": "claim:c01", "attr": "claim.dx", "value": "flu"}],
+                   "2026-12-12T06:01Z", "user:sam")
+        with self.assertRaises(k.Refusal):
+            ac.resume_request(self.c, s, "user:carol", at=latest(self.c), approve_it=True, decision_id="review")
+
+    def test_a_prior_proposer_cannot_decide_the_correction(self):
+        rt.propose(self.c, "prior", [{"entity": "claim:c01", "attr": "claim.dx", "value": "flu"}],
+                   "2026-12-11T06:01Z", "user:carol")
+        s = self.run_req("correct", target="claim:c01.claim.dx", value="asthma")
+        self.assertEqual(s["status"], "waiting")
+        with self.assertRaises(k.Refusal):
+            ac.resume_request(self.c, s, "user:carol", at=latest(self.c), approve_it=False, decision_id="review")
+
     def test_correction_waits_beside_the_original_and_requester_cannot_decide(self):
         target = sorted(m06_claims())[0]
         s = self.run_req("correct", target=target + ".claim.dx", value="asthma")
@@ -424,7 +447,7 @@ class BreakIt(unittest.TestCase):
                                "2026-12-12T05:00Z", "user:pat", "user:sam", "2026-12-12T05:01Z")
         target = sorted(m06_claims())[0]
         s = self.ask("req:c1", "acct:m06", "correct", "user:member-m06", target=target + ".claim.dx", value="asthma")
-        with self.assertRaises(k.Refusal):
+        with self.assertRaisesRegex(k.Refusal, "asked for this correction"):
             ac.resume_request(self.c, s, "user:member-m06", at=latest(self.c), approve_it=True, decision_id="self")
 
     def test_acct06_an_expired_grant_grants_nothing(self):

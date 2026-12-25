@@ -525,8 +525,17 @@ def check_target(ctx):
     ent, attr = (target[:cut], target[cut + 1:]) if cut > 0 else ("", "")
     if ent not in ctx["records"] or attr not in ctx["records"][ent]:
         return False, "%s isn't one of this person's records" % (target or "(no target)")
+    if attr in {r["attr"] for r in read_csv("retention.csv")}:
+        return False, "%s is protected by retention" % attr
+    if any(link.get("acct.kind") == attr for link in ctx["links"]):
+        return False, "%s identifies the subject" % attr
     ctx["target"] = (ent, attr)
     return True, "%s.%s is theirs" % (ent, attr)
+
+
+def _pending_correction(conn, ent, attr):
+    return conn.execute("SELECT stmt_id, value, source, admitted_in FROM current "
+                        "WHERE entity=? AND attr=? AND approval='proposed'", (ent, attr)).fetchall()
 
 
 def propose_correction(ctx):
@@ -543,16 +552,32 @@ def propose_correction(ctx):
     st = conn.execute("SELECT approval FROM current WHERE entity=? AND attr=? ORDER BY stmt_id", (ent, attr)).fetchall()
     if ("approved",) not in st or ("proposed",) not in st:
         return False, "the correction didn't land as a proposal beside the original"
+    pending = _pending_correction(conn, ent, attr)
+    if len(pending) != 1 or pending[0][1:] != (value, ctx["req"]["req.asked_by"], "correct-" + ctx["req_id"][4:]):
+        return False, "the correction needs one matching proposal"
+    ctx["correction"] = (ent, attr, *pending[0])
     return True, "%s.%s proposed as %r beside the original" % (ent, attr, value)
 
 
 def decide_correction(ctx, by, approve_it, decision_id):
     """The person step for a correction: a data owner other than the requester approves or rejects it."""
+    # Hold the kernel write lock from the statement check through the decision.
+    with k._writer(ctx["conn"]):
+        return _decide_correction_locked(ctx, by, approve_it, decision_id)
+
+
+def _decide_correction_locked(ctx, by, approve_it, decision_id):
     ent, attr = ctx["target"]
     if by in (ctx["req"]["req.asked_by"], ctx.get("subject_principal")):
         raise k.Refusal(["%s asked for this correction and can't also decide it" % by])
     if not _rights_on(ctx["conn"], ctx["at"], ctx.get("on")).can(by, "correct_data", "requests")["allowed"]:   # break-it DSAR-02
         raise k.Refusal(["%s doesn't hold correct_data, so can't decide a correction" % by])
+    pending = _pending_correction(ctx["conn"], ent, attr)
+    if (len(pending) != 1 or (ent, attr, *pending[0]) != ctx.get("correction")
+            or pending[0][1] != ctx["req"].get("req.value") or pending[0][2] != ctx["req"]["req.asked_by"]):
+        raise k.Refusal(["the correction changed since review began"])
+    if by in _proposers(ctx["conn"], ent):
+        raise k.Refusal(["a proposer cannot decide this correction"])
     (k.approve if approve_it else k.reject)(ctx["conn"], ent, by, decision_id, ctx["at"], attr=attr)
     return True, "%s %s the correction" % (by, "approved" if approve_it else "rejected")
 

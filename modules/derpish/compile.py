@@ -115,7 +115,7 @@ def literal(row, key="", scope=""):
 
 # ---------------------------------------------------------------------------------------------------- Python
 HELPERS = [dl.unsure_as, dl._sort, dl._TypedGroups, dl._pile_map, dl._groups, dl._checked_date, dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl._HeldType, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl._round_units, dl._round_ratio, dl._scaled_decimal, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
-           dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.whole_field, dl.is_empty, dl.add_up, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
+           dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.whole_field, dl.is_empty, dl.add_up, dl._CountedType, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
 
 
 def _groups_by(xs, key):
@@ -2241,14 +2241,16 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
         val = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[2], "thing", bindings, layers, table_ctx, call_stack)
         if isinstance(val, _SqlRowKeys):
             raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
-        if base.kind == "new":
-            nf = dict(base.fields)
-            nf[col] = val
-            return _SqlRow("new", fields=nf)
-        if base.kind == "overlay":
-            ov = dict(base.overrides)
-            ov[col] = val
-            return _SqlRow("overlay", base=base.base, overrides=ov)
+        if base.kind in ("new", "overlay"):
+            fields = dict(base.fields if base.kind == "new" else base.overrides)
+            # Replacing a field cannot undo evaluation of its old value.
+            eager = base.eager
+            if col in fields:
+                eager = _sql_coalesce([eager, _row_argument_error(fields[col])])
+            fields[col] = val
+            if base.kind == "new":
+                return _SqlRow("new", fields=fields, reason=eager, eager=eager)
+            return _SqlRow("overlay", base=base.base, overrides=fields, reason=eager, eager=eager)
         return _SqlRow("overlay", base=base, overrides={col: val})
     if word not in tpl:
         raise NoSQL("the word %r has no SQL yet (step %r of %s)" % (word, s["name"], program))

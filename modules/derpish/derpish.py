@@ -927,8 +927,17 @@ def is_empty(t):
     return not t.strip()
 
 
-class Counted(dict):
+class _CountedType(type):
+    """A partial total may come from a separately exported Python program."""
+    def __instancecheck__(cls, value):
+        return (super().__instancecheck__(value) or
+                (cls is Counted and getattr(type(value), '_derpish_counted_v1', False) is True))
+
+
+class Counted(dict, metaclass=_CountedType):
     """A partial result. Complete results keep their original scalar shape."""
+
+    _derpish_counted_v1 = True
 
     # Preserve the two-key public result while distinguishing a real zero from
     # the additive identity of a pile containing only missing members.

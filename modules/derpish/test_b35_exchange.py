@@ -108,3 +108,38 @@ class Exchange(unittest.TestCase):
         self.assertIs(dl.run(lang, *key, {'row': {'x': 'skip'}}), True)
         self.assertEqual(db.execute(cp.to_sql(lang, *key, 'cases')).fetchall(),
                          [(1, None), (None, 'SQL cannot read date form us')])
+
+    def test_partial_export(self):
+        lang = dl.Language()
+        key = program(lang, 'sum probe', 'xs', [('answer', 'total of', 'xs')])
+        ns = {}
+        exec(cp.to_python(lang, *key), ns)
+        for producer, reader in [(ns, vars(dl)), (vars(dl), ns)]:
+            part = producer['Counted'](value=40, held=1)
+            size = reader['Counted'](value=8, held=1)
+            self.assertEqual(reader['counted_total']([part, 5]), dict(value=45, held=1))
+            self.assertEqual(reader['divide_each']({'k': part}, {'k': size})['k'],
+                             dict(value=5, held=1))
+            self.assertNotIsInstance(dict(part), reader['Counted'])
+
+    def test_overwritten_date(self):
+        lang = dl.Language()
+        db = sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.execute('CREATE TABLE cases(x)')
+        db.executemany('INSERT INTO cases VALUES (?)', [('bad',), ('2026-01-01',)])
+        program(lang, 'row probe', 'r', [('answer', 'always', 'r')])
+        for op, args in [('new row', '"day"|day'), ('with', 'row|"day"|day')]:
+            for end, arg in [('row probe', 'obj'), ('field', 'obj|"day"'), ('with', 'obj|"k"|2')]:
+                if op == end == 'with':
+                    continue  # the input table has no declared JSON shape
+                with self.subTest(op=op, end=end):
+                    key = program(lang, 'overwrite probe', 'row', [
+                        ('x', 'field', 'row|"x"')] + eager_date() + [
+                        ('old', op, args), ('updated', 'with', 'old|"day"|1'),
+                        ('obj', 'with', 'updated|"k"|2'), ('answer', end, arg)])
+                    with self.assertRaises(ValueError):
+                        dl.run(lang, *key, {'row': {'x': 'bad'}})
+                    self.assertEqual(db.execute(cp.to_sql(lang, *key, 'cases')).fetchall(),
+                                     [(None, 'SQL cannot read date form us'),
+                                      ('{"day":1,"k":2}' if end == 'with' else 1, None)])

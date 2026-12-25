@@ -147,7 +147,7 @@ def check():
 
 
 def standards_view():
-    """The curation-won standards as one to-do list: the always-responsible gaps and the host-reason gaps."""
+    """The curation-first standards as one to-do list: the always-responsible gaps and the host-reason gaps."""
     out = [{"id": r["id"], "layer": r["layer"], "standard": r["has"], "status": r["ours_today"],
             "measure": r["measure"], "owner": r["owner"], "evidence": r["evidence"]} for r in rows("responsible")]
     out += [{"id": "H-" + g["kind"], "layer": "host code", "standard": g["missing"], "status": g["status"],
@@ -164,7 +164,7 @@ def build():
         w.writeheader()
         w.writerows(st)
     met = sum(r["status"] in ("yes", "closed") for r in st)
-    print("  curation-won standards: %d of %d met" % (met, len(st)))
+    print("  curation-first standards: %d of %d met" % (met, len(st)))
     out, total = roots_view()
     os.makedirs(os.path.join(HERE, "views"), exist_ok=True)
     with open(os.path.join(HERE, "views", "roots.csv"), "w", newline="", encoding="utf-8") as f:

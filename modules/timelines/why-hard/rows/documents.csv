@@ -1,5 +1,5 @@
-kind,examples,holds,curation_world_keeps,ours_today,standards,note
-code,"Python, JavaScript, SQL, workflow YAML",both,"Code is a document of the rules it carries: built from rows, checked against them, comments checked as claims",partly,D5|R8|Q3,"Will 21:02Z: code is just a form of documentation. The twin check finds 96.0% of code lines alone (no rows twin)"
+kind,examples,holds,curation_first_keeps,ours_today,standards,note
+code,"Python, JavaScript, SQL, workflow YAML",both,"Code is a document of the rules it carries: built from rows, checked against them, comments checked as claims",partly,D5|R8|Q3,"Will 12-25 21:02Z: code is just a form of documentation. The twin check finds 96.0% of code lines alone (no rows twin)"
 process docs,"AGENTS.md, GET-DERPY.md, PROCESS.md, playbooks, runbooks",process,"Rows reproduce every salient point; the document is a view of them",partly,Q3|D1,"The twin check finds 85.7% of 124 scoped process-doc lines alone"
 module and design docs,"READMEs, docs/*.md, specs",both,"Registered with owner and recheck date; every number and rule they state points at rows",partly,D1|D2,"1,404 tracked markdown files; 124 are in the twin check's scope"
 evidence and claims,"EVIDENCE.md, results tables, story-so-far, release notes",data,"Each claim is a row with a reproduction or another family's check",partly,D2|Q2,"Draft PR 1203 for 20 why-hard claims"

@@ -6,11 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-<<<<<<< HEAD
-> Generated 2026-12-25T15:23Z from commit `93cef3b3` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
-=======
-> Generated 2026-12-25T12:53Z from commit `128fb162` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
->>>>>>> origin/master
+> Generated 2026-12-25T15:23Z from commit `6c3439ea` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -34,13 +30,8 @@
 
 ```
 26a908902d68768d7fb153181a6461de5363301b2d2c27b6be6658ebdedcb779  AGENTS.md
-<<<<<<< HEAD
 5cb5bc60ad92e8e161172a680bc9383da00c7af803f661a3e42a91368bd97288  README.md
 9edbcc7e13d8271c753b265610ab5930cb864afeb9a0fec42b0f8271500c8d66  EVIDENCE.md
-=======
-5cb5bc60ad92e8e161172a680bc9383da00c7af803f661a3e42a91368bd97288  README.md
-9edbcc7e13d8271c753b265610ab5930cb864afeb9a0fec42b0f8271500c8d66  EVIDENCE.md
->>>>>>> origin/master
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
 62bf38500cf73afb54481715fc5345d5a8f05f7b9eed546958ac3502d360e292  STATUS.md

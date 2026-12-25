@@ -33,6 +33,19 @@ class Rounding(unittest.TestCase):
                         ctx.prec = 3
                         self.assertEqual(fn(a, b), expected)
 
+    def test_k29_nearest_around_half_step(self):
+        # C69 batches, codex-derpy. Construct exact inputs before any context rounding.
+        for precision in (28, 40):
+            for step in (1, 3):
+                half = step * 10**29 // 2
+                for sign in (1, -1):
+                    for delta in (-1, 0, 1):
+                        x = D(f"{sign * (half + delta)}e-29")
+                        with self.subTest(precision=precision, step=step, x=x), localcontext() as ctx:
+                            ctx.prec = precision
+                            expected = 0 if delta < 0 else sign * step
+                            self.assertEqual(dl.multiple(x, step, "nearest"), expected)
+
     def test_boolean_value_or_step_is_held(self):
         for way in ("up", "down", "nearest"):
             for x, step in ((True, 1), (False, 1), (1.5, True), (1.5, False)):

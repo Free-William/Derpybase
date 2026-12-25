@@ -104,9 +104,9 @@ Each example separates who asked, who proposed, who built, who checked and who d
 | Date | What | Led to | Asked | Built | Checked | Decided | Record |
 |---|---|---|---|---|---|---|---|
 | 2026-12-22 | Beat a bar of 10 new Tableau and Power BI parity probes with 14, after finding 3 real gaps on master first | Each probe shown to fail on a planted fault | team | Antigravity | not recorded | not recorded | [A05](../../evidence/reviews/2026-12-22-c22-parity-floor-antigravity-derpy.md) |
-| 2026-12-23 | Audited the team's own Tableau and Power BI benchmark harness and found nine problems, one a median leaning in DERPYBase's favour | Code fixes, corrected rows, and reruns listed as pending | none | team | Antigravity | not recorded | [A02](../../modules/timelines/BI.md) |
+| 2026-12-23 | Audited the team's own Tableau and Power BI benchmark harness and found nine problems, one a median leaning in DERPYBase's favour | Code fixes and rows corrected from retained data; several reruns still pending, so the Desktop figures are marked provisional | none | not recorded | not recorded | not recorded | [A02](../../EVIDENCE.md) |
 | 2026-12-24 | Audited the compiled back ends: of 252 programs in 18 packs, 68 lower, and 13 of those give wrong answers from one front-end bug | Each failure traced to a line, with the lower-severity findings listed beside it | not recorded | Antigravity | not recorded | not recorded | [A07](../../evidence/audits/2026-12-24-c53-metal-rungs-audit-antigravity-derpy.md) |
-| 2026-12-25 | Audited the evidence page against the repository's records and found 26 defects | All fixed; the re-read confirmed each | team | Claude (fixes) | Antigravity (re-read) | not recorded | [A04](../../EVIDENCE.md) |
+| 2026-12-25 | Checked 42 claims on the evidence page against the repository: 16 held, 26 needed fixing | Every correction listed at the end of the evidence page | not recorded | not recorded | Codex (the GPU figure) | not recorded | [A04](../../EVIDENCE.md) |
 
 ## Limits
 

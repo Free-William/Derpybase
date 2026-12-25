@@ -30,3 +30,45 @@ s.3.5,claude/terrain,"claude-sonnet (Agent tool, fresh, sees only the screen)",7
 s.3.7,claude/terrain,"claude-sonnet (Agent tool, fresh, sees only the screen)",72
 s.1.6,claude/terrain,"claude-sonnet (Agent tool, fresh, sees only the screen)",72
 g.4.6,claude/terrain,"claude-sonnet (Agent tool, fresh, blind to other steps)",72
+w.1.a,claude/why-hard,"claude-opus (this thread; not blind: the same session wrote the forecasts, so blind family takes are asked separately)",107
+w.2.a,claude/why-hard,"claude-opus (this thread; not blind: the same session wrote the forecasts, so blind family takes are asked separately)",107
+w.3.a,claude/why-hard,"claude-opus (this thread; not blind: the same session wrote the forecasts, so blind family takes are asked separately)",107
+w.4.a,claude/why-hard,"claude-opus (this thread; not blind: the same session wrote the forecasts, so blind family takes are asked separately)",107
+w.5.a,claude/why-hard,"claude-opus (this thread; not blind: the same session wrote the forecasts, so blind family takes are asked separately)",107
+w.6.a,claude/why-hard,"claude-opus (this thread; not blind: the same session wrote the forecasts, so blind family takes are asked separately)",107
+w.7.a,claude/why-hard,"claude-opus (this thread; not blind: the same session wrote the forecasts, so blind family takes are asked separately)",107
+w.8.a,claude/why-hard,"claude-opus (this thread; not blind: the same session wrote the forecasts, so blind family takes are asked separately)",107
+w.9.a,claude/why-hard,"claude-opus (this thread; not blind: the same session wrote the forecasts, so blind family takes are asked separately)",107
+w.10.a,claude/why-hard,"claude-opus (this thread; not blind: the same session wrote the forecasts, so blind family takes are asked separately)",107
+w.11.a,claude/why-hard,"claude-opus (this thread; not blind: the same session wrote the forecasts, so blind family takes are asked separately)",107
+w.12.a,claude/why-hard,"claude-opus (this thread; not blind: the same session wrote the forecasts, so blind family takes are asked separately)",107
+w.13.a,claude/why-hard,"claude-opus (this thread; not blind: the same session wrote the forecasts, so blind family takes are asked separately)",107
+w.14.a,claude/why-hard,"claude-opus (this thread; not blind: the same session wrote the forecasts, so blind family takes are asked separately)",107
+w.15.a,claude/why-hard,"claude-opus (this thread; not blind: the same session wrote the forecasts, so blind family takes are asked separately)",107
+w.16.a,claude/why-hard,"claude-opus (this thread; not blind: the same session wrote the forecasts, so blind family takes are asked separately)",107
+w.17.a,claude/why-hard,"claude-opus (this thread; not blind: the same session wrote the forecasts, so blind family takes are asked separately)",107
+c.1.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.2.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.3.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.4.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.5.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.6.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.7.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.8.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.9.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.10.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.11.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.12.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.13.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.14.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.15.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.16.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.17.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.18.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.19.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.20.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.21.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.22.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.23.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.24.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158
+c.25.a,claude/curation-won,claude-opus (this thread; not blind: same session wrote the forecasts; blind family takes asked as cloud.000458),158

@@ -16,6 +16,7 @@ is 3"). That needs the explanation as rows, not words.
 import csv
 import os
 import re
+import string
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -136,10 +137,453 @@ def claims(text):
     return out
 
 
-def check(text, rows):
+_TEMPLATE_LABEL_FIELDS = {
+    "role": ("subject",),
+    "summarize": (),
+    "caption": ("value",),
+    "folder": ("value",),
+    "hidden": (),
+    "active": ("subject",),
+    "levels": ("value",),
+    "hunch": ("subject",),
+}
+_TEMPLATE_WHY_FIELDS = ("why",)
+
+
+def _format_with_spans(pattern, values, protected_keys, rationale_keys=()):
+    out, label_spans, why_spans, pos = [], [], [], 0
+    for literal, field_name, format_spec, conversion in string.Formatter().parse(pattern):
+        if literal:
+            out.append(literal)
+            pos += len(literal)
+        if field_name is not None:
+            val = values[field_name]
+            if conversion == "r":
+                val = repr(val)
+            elif conversion == "s":
+                val = str(val)
+            elif conversion == "a":
+                val = ascii(val)
+            piece = format(val, format_spec or "")
+            start = pos
+            out.append(piece)
+            pos += len(piece)
+            if piece:
+                if field_name in protected_keys:
+                    label_spans.append((start, pos))
+                if field_name in rationale_keys:
+                    why_spans.append((start, pos))
+    text = "".join(out)
+    # Include enclosing template quotes (e.g. caption 'Show it as "{value}".') so masking leaves no stray quotes.
+    expanded = []
+    for s, e in label_spans:
+        if s > 0 and e < len(text) and text[s - 1] == '"' and text[e] == '"':
+            expanded.append((s - 1, e + 1))
+        else:
+            expanded.append((s, e))
+    return text, expanded, why_spans
+
+
+def _mask_spans(text, spans):
+    if not spans:
+        return text
+    n = len(text)
+    norm = []
+    for start, end in spans:
+        s, e = max(0, start), min(n, end)
+        if s < e:
+            norm.append((s, e))
+    if not norm:
+        return text
+    norm.sort()
+    merged = [norm[0]]
+    for s, e in norm[1:]:
+        ps, pe = merged[-1]
+        if s <= pe:
+            merged[-1] = (ps, max(pe, e))
+        else:
+            merged.append((s, e))
+    out, cur = [], 0
+    for s, e in merged:
+        out.append(text[cur:s])
+        out.append(" ")
+        cur = e
+    out.append(text[cur:])
+    return "".join(out)
+
+
+def _template_spans(text, rows):
+    """If text is the exact template rendering for single-subject rows, return (label_spans, rationale_spans)."""
+    if not rows:
+        return (), ()
+    subjects = {r.get("subject") for r in rows}
+    if len(subjects) != 1 or None in subjects:
+        return (), ()
+    if not all("attr" in r and "value" in r for r in rows):
+        return (), ()
+    tpl_text, tpl_labels, tpl_whys = _explain_with_spans(rows)
+    if not tpl_text or text.strip() != tpl_text:
+        return (), ()
+    lead = len(text) - len(text.lstrip())
+    return (
+        [(lead + s, lead + e) for s, e in tpl_labels],
+        [(lead + s, lead + e) for s, e in tpl_whys],
+    )
+
+
+def _template_label_spans(text, rows):
+    """If text is the exact template rendering for single-subject rows, return its inserted label spans."""
+    return _template_spans(text, rows)[0]
+
+
+def _rationale_phrases(rows, attrs=None):
+    """Multi-word rationale phrases copied from row notes (single words are never exempted in free prose)."""
+    seen, out = set(), []
+    for r in rows:
+        if attrs is not None and r.get("attr") not in attrs:
+            continue
+        note = (r.get("note") or "").strip()
+        if not note:
+            continue
+        m = re.match(r"(?:confidence|p)\s+[\d.]+;\s*(.*)", note)
+        why = (m.group(1) if m else note).strip().lower()
+        if len(re.findall(r"[a-z]+", why)) >= 2 and why not in seen:
+            seen.add(why)
+            out.append(why)
+    out.sort(key=len, reverse=True)
+    return out
+
+
+_NON_MODIFIER_WORDS = frozenset({
+    "a", "an", "the", "is", "are", "was", "were", "be", "been", "being",
+    "as", "like", "by", "of", "to", "in", "for", "from", "on", "at", "with",
+    "it", "its", "this", "that", "these", "those", "or", "and", "not", "no",
+})
+_ALL_DOMAIN_WORDS = frozenset(w for dom in DOMAINS.values() for w in dom)
+_APOS = r"['\u2019\u02bc]"
+_LABEL_REF_VERB_SUFFIX = re.compile(
+    r"(?<![a-z0-9])(?:captioned|labeled|labelled|named|titled|called|"
+    r"(?:captioned|labeled|labelled|named|titled|called)\s+as)\s+$",
+    re.I,
+)
+_LABEL_REF_COLON_SUFFIX = re.compile(
+    r"(?<![a-z0-9])(?:caption|label|title|name|folder)\s*:\s*$",
+    re.I,
+)
+_AGG_SUBJECT_WORD = re.compile(
+    r"\b(?:aggregation|aggregations|summarization|summarizations|summary|summaries|"
+    r"calculation|calculations|rollup|rollups|summarize|summarizing|"
+    r"operation|method|function)\b",
+    re.I,
+)
+_PASSIVE_DISPLAY_AS_SUFFIX = re.compile(r"(?<![a-z0-9])(?:shown|displayed)\s+as\s+$", re.I)
+_PARA_BREAK = r"\r?\n[ \t]*\r?\n"
+_CLAUSE_START_BEFORE_SUBJ = r"(?:^|(?:[.!?;:(]|" + _PARA_BREAK + r")\s*|,\s*|\b(?:that|where|and|but|while|so)\s+)"
+_DISPLAY_COPULA = r"(?:(?:is|was|will\s+be|would\s+be|should\s+be|to\s+be|can\s+be|may\s+be)\s+)?"
+_STANDALONE_DEFAULT_SUBJ = re.compile(
+    r"(?:^|(?:[.!?;:(,]|" + _PARA_BREAK + r")\s*|\b(?:and|but|while|so|where|that|whose)\s+)"
+    r"(?:the|its|this|that)\s+default\s+" + _DISPLAY_COPULA + r"$",
+    re.I,
+)
+_UNFINISHED_TAIL_RE = re.compile(
+    r"(?:\b(?:for|of|on|in|to|by|from|at|as|with|into|onto|over|under|about|per|via|"
+    r"using|regarding|between|among|through|across|without|within|"
+    r"the|a|an|this|that|these|those|its|their|our|my|your|his|her|whose|which|"
+    r"is|are|was|were|be|been|being|will|would|should|shall|can|could|may|might|must|"
+    r"has|have|had|do|does|did|and|or|but|while|so|where)|[,(\-])\s*$",
+    re.I,
+)
+_CONTINUATION_HEAD_RE = re.compile(
+    r"^\s*(?:is|are|was|were|be|been|being|will|would|should|shall|can|could|may|might|must|"
+    r"has|have|had|for|of|on|to|in|by|as|with|from|captioned|labeled|labelled|named|titled|called|"
+    r"shown|displayed)\b",
+    re.I,
+)
+_NOUN_HEAD_END = r"(?![a-z0-9_'\u2019\u02bc]|\s+(?:default\s+)?(?:aggregation|summarization|summary|calculation|rollup)\b)"
+_LABEL_AS_COMPLEMENT = (
+    r"\s+as\s+(?:"
+    r"(?:(?:a|an|the)\s+)?(?:(?:foreign|primary|surrogate|technical|hidden|visible)\s+)?"
+    r"(?:measure|dimension|date|key|column|field)" + _NOUN_HEAD_END + r"|"
+    r"(?:(?:a|an|the|its)\s+)?(?:caption|label|display\s+name|title|name)" + _NOUN_HEAD_END +
+    r")"
+)
+_LABEL_SHOW_PREFIX = re.compile(r"(?:(?<![a-z0-9])(?:show|shows|display|displays)\s+)$", re.I)
+_LABEL_SHOW_AS_SUFFIX = re.compile(r"^" + _LABEL_AS_COMPLEMENT, re.I)
+_FOLDER_PREP_PREFIX = re.compile(r"(?:(?<![a-z0-9])(?:in|under|into)\s+(?:the\s+)?)$", re.I)
+_FOLDER_SUFFIX = re.compile(r"^\s+folder\b", re.I)
+_SENTENCE_START_PREFIX = re.compile(r"(?:^|[.!?]\s+|" + _PARA_BREAK + r"\s*)$")
+_LABEL_SUBJECT_SUFFIX = re.compile(
+    r"^(?:\s*\([^)]*\))?"
+    r"(?:\s+(?:is|was|looks\s+like|appears\s+to\s+be|should\s+be|would\s+be)\s+"
+    r"(?:(?:a|an)\s+)?(?:(?:measure|dimension|date|key|column|field)" + _NOUN_HEAD_END +
+    r"|shown(?=$|[.,;!]|\s+(?:rather\s+than|instead\s+of|not\s+hidden|and\b|in\s+the\s+[a-z0-9_ -]+\s+folder\b))"
+    r"|proposed(?!\s+as\b)"
+    r"|hidden|summarized|summed|averaged|counted|aggregated|captioned|labeled|labelled|in\s+the\b)|"
+    r"\s+(?:is|was|should\s+be|would\s+be)\s+(?:shown|proposed)" + _LABEL_AS_COMPLEMENT + r"|"
+    r"\s+(?:is|was)\s+the\s+(?:column|field|caption|label)" + _NOUN_HEAD_END + r"|"
+    r"\s+(?:belongs|lives|sits|appears)\s+in\b)",
+    re.I,
+)
+_PASSIVE_AGG_AFTER = re.compile(
+    r"^\s+(?:by\s+default\b|as\s+(?:(?:a|an|the|its)\s+)?(?:default\s+)?(?:aggregation|summarization|summary|calculation|rollup)\b)",
+    re.I,
+)
+
+
+_SENT_SPLIT_RE = re.compile(r"[.!?;:]|" + _PARA_BREAK)
+_COLON_SEG_SPLIT_RE = re.compile(r"[.!?;:(,]|" + _PARA_BREAK)
+
+
+def _subject_names(rows):
+    """Normalized subject identifiers from rows (e.g. 'fct_claim.paid_amt', 'paid_amt')."""
+    seen, out = set(), []
+    for r in rows:
+        subj = (r.get("subject") or "").strip().lower()
+        if not subj:
+            continue
+        short = subj.split(":", 1)[1] if ":" in subj else subj
+        for cand in (subj, short, short.rsplit(".", 1)[-1]):
+            cand = cand.strip()
+            if cand and cand not in seen:
+                seen.add(cand)
+                out.append(cand)
+    out.sort(key=len, reverse=True)
+    return out
+
+
+def _qualified_subject_spans(text, rows):
+    """Spans of known qualified subject identifiers that contain clause-delimiter punctuation."""
+    subj_parts = [re.escape(s) for s in _subject_names(rows) if _COLON_SEG_SPLIT_RE.search(s)]
+    if not subj_parts:
+        return []
+    pat = re.compile(r"(?<![a-z0-9_])(?:" + "|".join(subj_parts) + r")(?![a-z0-9_])", re.I)
+    return [(m.start(), m.end()) for m in pat.finditer(text)]
+
+
+def _last_clause_segment(text, delim_re, rows=()):
+    """Return text after the last delimiter outside known qualified subject identifiers."""
+    masked = text
+    subj_parts = [re.escape(s) for s in _subject_names(rows) if delim_re.search(s)]
+    if subj_parts:
+        pat = re.compile(r"(?<![a-z0-9_])(?:" + "|".join(subj_parts) + r")(?![a-z0-9_])", re.I)
+        masked = pat.sub(lambda m: "x" * len(m.group(0)), masked)
+    last_end = 0
+    for m in delim_re.finditer(masked):
+        if "\n" in m.group(0) and (
+            _UNFINISHED_TAIL_RE.search(text[:m.start()])
+            or _CONTINUATION_HEAD_RE.search(text[m.end():])
+        ):
+            continue
+        last_end = m.end()
+    return text[last_end:]
+
+
+def _is_sentence_start(before):
+    """True at string start, after sentence punctuation, or after a blank line following a finished clause."""
+    m = _SENTENCE_START_PREFIX.search(before)
+    if not m:
+        return False
+    boundary = m.group(0)
+    if "\n" in boundary and not re.search(r"[.!?]", boundary):
+        return _UNFINISHED_TAIL_RE.search(before[:m.start()]) is None
+    return True
+
+
+def _is_label_ref_context(before, after, rows=()):
+    """True for explicit naming/label cues unless the subject or complement is an aggregation."""
+    if _PASSIVE_AGG_AFTER.search(after):
+        return False
+    m_colon = _LABEL_REF_COLON_SUFFIX.search(before)
+    if m_colon:
+        seg = _last_clause_segment(before[:m_colon.start()], _COLON_SEG_SPLIT_RE, rows)
+        return not _AGG_SUBJECT_WORD.search(seg)
+    m_verb = _LABEL_REF_VERB_SUFFIX.search(before)
+    if not m_verb:
+        return False
+    prefix = before[:m_verb.start()]
+    sent = _last_clause_segment(prefix, _SENT_SPLIT_RE, rows)
+    clauses = re.split(
+        r"(?:,\s*(?:and|but|while|so)\b|,\s+|\b(?:and|but|while|so|whose|where|that)\b)",
+        sent,
+        flags=re.I,
+    )
+    tail = clauses[-1]
+    tail_head = re.sub(r"^\s*(?:(?:which|that|it)\s+)?" + _DISPLAY_COPULA + r"$", "", tail, flags=re.I).strip()
+    scope = tail if tail_head else sent
+    if _AGG_SUBJECT_WORD.search(scope) or _STANDALONE_DEFAULT_SUBJ.search(scope):
+        return False
+    return True
+
+
+def _is_passive_display_label_context(before, after, rows):
+    """True only when passive 'shown/displayed as' clearly refers to the field or its label."""
+    if not _PASSIVE_DISPLAY_AS_SUFFIX.search(before):
+        return False
+    if _PASSIVE_AGG_AFTER.search(after):
+        return False
+    prefix = _PASSIVE_DISPLAY_AS_SUFFIX.sub("", before)
+    subj_parts = [re.escape(s) for s in _subject_names(rows)]
+    label_noun = r"(?:(?:column|field)\s+)?(?:caption|label|display\s+name|title|name)" + _NOUN_HEAD_END
+    owners = [r"(?:the|its|this|that|(?:the\s+)?(?:column|field)(?:" + _APOS + r"s)?)"]
+    if subj_parts:
+        owners.append(r"(?:%s)%ss" % ("|".join(subj_parts), _APOS))
+    subj_choices = [
+        r"(?:the|this|that)\s+(?:column|field)" + _NOUN_HEAD_END,
+        r"(?:%s)\s+%s" % ("|".join(owners), label_noun),
+    ]
+    if subj_parts:
+        subj_choices.append(r"(?:%s)(?![a-z0-9_.'\u2019\u02bc])" % "|".join(subj_parts))
+    field_or_label = r"(?:%s)" % "|".join(subj_choices)
+    m_direct = re.search(
+        r"(" + _CLAUSE_START_BEFORE_SUBJ + r")(" + field_or_label + r")(?:\s*\([^)]*\))?\s+" + _DISPLAY_COPULA + r"$",
+        prefix,
+        re.I,
+    )
+    if m_direct:
+        boundary = m_direct.group(1)
+        subj_start = m_direct.start(2)
+        spans = _qualified_subject_spans(prefix, rows)
+        in_qualified_id = any(s < subj_start < e for s, e in spans)
+        attached_punct = (
+            subj_start >= 2
+            and prefix[subj_start - 1] in ".:"
+            and re.match(r"[a-z0-9_]", prefix[subj_start - 2], re.I) is not None
+        )
+        unfinished_para = (
+            "\n" in boundary
+            and not re.search(r"[.!?;:(,]", boundary)
+            and _UNFINISHED_TAIL_RE.search(prefix[:m_direct.start(1)]) is not None
+        )
+        if not in_qualified_id and not attached_punct and not unfinished_para:
+            return True
+    clause = _last_clause_segment(prefix, _SENT_SPLIT_RE, rows).lstrip()
+    m_head = re.match(
+        r"^" + field_or_label + r"(?:\s*\([^)]*\))?\s+"
+        r"(?:is|was|looks\s+like|appears\s+to\s+be|should\s+be|would\s+be)\b",
+        clause,
+        re.I,
+    )
+    m_tail = re.search(r"\band\s+" + _DISPLAY_COPULA + r"$", clause, re.I)
+    if m_head and m_tail and m_head.end() <= m_tail.start():
+        middle = clause[m_head.end():m_tail.start()]
+        if (not re.search(r"\b(?:aggregation|summarization|summary|calculation|chart|visual|report)\b", middle, re.I)
+                and not re.search(r"(?:,|\band\b|\bbut\b|\bwhile\b)[^.!?;:]*\b(?:is|are|was|were)\b", middle, re.I)):
+            return True
+    return False
+
+
+def _is_multiword_label_context(before, after, rows=()):
+    if _is_label_ref_context(before, after, rows):
+        return True
+    if _is_passive_display_label_context(before, after, rows):
+        return True
+    if _LABEL_SHOW_PREFIX.search(before) and _LABEL_SHOW_AS_SUFFIX.search(after):
+        return True
+    if _FOLDER_PREP_PREFIX.search(before) and _FOLDER_SUFFIX.search(after):
+        return True
+    if _is_sentence_start(before) and _LABEL_SUBJECT_SUFFIX.search(after):
+        return True
+    return False
+
+
+def _multiword_labels(rows):
+    """Multi-word caption/folder values with at least two non-article words."""
+    seen, out = set(), []
+    for r in rows:
+        if r.get("attr") not in ("caption", "folder"):
+            continue
+        val = (r.get("value") or "").strip().lower()
+        toks = re.findall(r"[a-z]+", val)
+        content = [t for t in toks if t not in ("a", "an", "the")]
+        if len(content) >= 2 and val not in seen:
+            seen.add(val)
+            out.append(val)
+    out.sort(key=len, reverse=True)
+    return out
+
+
+def _mask_multiword_labels(plain, rows):
+    """Mask exact multi-word copied captions/folders only in explicit label-reference or field-subject contexts."""
+    for label in _multiword_labels(rows):
+        words = r"\s+".join(re.escape(tok) for tok in label.split())
+        pat = re.compile(r"(?<![a-z0-9])" + words + r"(?![a-z0-9])", re.I)
+        out, pos = [], 0
+        for m in pat.finditer(plain):
+            out.append(plain[pos:m.start()])
+            if _is_multiword_label_context(plain[:m.start()], plain[m.end():], rows):
+                out.append(" ")
+            else:
+                out.append(m.group(0))
+            pos = m.end()
+        out.append(plain[pos:])
+        plain = "".join(out)
+    return plain
+
+
+def _note_modifier_domain_bigrams(rows):
+    """Contiguous modifier + domain-word bigrams copied from row notes (e.g. 'calendar key')."""
+    seen, out = set(), []
+    for phrase in _rationale_phrases(rows):
+        toks = re.findall(r"[a-z]+", phrase)
+        for a, b in zip(toks, toks[1:]):
+            if a not in _NON_MODIFIER_WORDS and b in _ALL_DOMAIN_WORDS:
+                pair = (a, b)
+                if pair not in seen:
+                    seen.add(pair)
+                    out.append(pair)
+    return out
+
+
+_RATIONALE_CUE = (
+    r"(?:(?<![a-z0-9])(?:mostly\s+)?because\s+of|"
+    r"(?<![a-z0-9])due\s+to|"
+    r"(?<![a-z0-9])based\s+on|"
+    r"(?<![a-z0-9])(?:reason|rationale|note)\s*:)\s+"
+)
+_HIDDEN_RATIONALE_CUE = r"(?:(?<![a-z0-9])(?:hidden|shown)\s+as)\s+"
+_NON_PREDICATIVE_PREP = r"(?:(?<![a-z0-9])(?:of|to|from)\s+(?:the|a|an|its|each|this|that)\s+)"
+
+
+def _mask_rationale_contexts(plain, rows):
+    """In free prose, mask copied multi-word rationales only in explicit non-predicative contexts."""
+    for phrase in _rationale_phrases(rows):
+        words = r"\s+".join(re.escape(tok) for tok in phrase.split())
+        plain = re.sub(
+            r"(" + _RATIONALE_CUE + r")" + words + r"(?![a-z0-9])",
+            r"\1 ",
+            plain,
+            flags=re.I,
+        )
+    for phrase in _rationale_phrases(rows, attrs={"hidden"}):
+        words = r"\s+".join(re.escape(tok) for tok in phrase.split())
+        plain = re.sub(
+            r"(" + _HIDDEN_RATIONALE_CUE + r")" + words + r"(?![a-z0-9])",
+            r"\1 ",
+            plain,
+            flags=re.I,
+        )
+    for mod, word in _note_modifier_domain_bigrams(rows):
+        plain = re.sub(
+            r"(" + _NON_PREDICATIVE_PREP + r")" + re.escape(mod) + r"\s+" + re.escape(word) + r"(?![a-z0-9])",
+            r"\1 ",
+            plain,
+            flags=re.I,
+        )
+    return plain
+
+
+def check(text, rows, label_spans=None, rationale_spans=None):
     nums, low, raw = facts(rows)
     bad = []
-    for kind, c in claims(text):
+    if label_spans is None or rationale_spans is None:
+        tpl_labels, tpl_whys = _template_spans(text, rows)
+        if label_spans is None:
+            label_spans = tpl_labels
+        if rationale_spans is None:
+            rationale_spans = tpl_whys
+    # Mask trusted template label spans before claims, confidence, and value-word checks.
+    masked = _mask_spans(text, label_spans)
+    for kind, c in claims(masked):
         if kind == "number":
             n = norm_num(c)
             if n is not None and n not in (nums[1] if c.endswith("%") else nums[0]):
@@ -151,7 +595,7 @@ def check(text, rows):
             bad.append((kind, c))
     # a number said to be the confidence must be a confidence the rows give, not just any number in them
     conf = confidences(rows)
-    for m in CONF_NUM.finditer(percent_symbols(text)):
+    for m in CONF_NUM.finditer(percent_symbols(masked)):
         c = m.group(1) or m.group(2)
         n = norm_num(c)
         if n is None or not conf:
@@ -159,15 +603,20 @@ def check(text, rows):
         x = float(n) / 100 if c.endswith("%") else float(n)
         if "%.6g" % x not in conf:
             bad.append(("confidence", c))
-    # a word that names a value of an attribute the rows set ("dimension" for role) must name THAT value
-    plain = QUOTED.sub(" ", text.lower())                                    # a quoted caption is checked above
+    # a word that names a value of an attribute the rows set ("dimension" for role) must name THAT value;
+    # only explicitly identified label spans, copied rationale spans, quoted spans, and qualified ids are masked here
+    plain = _mask_spans(text, list(label_spans) + list(rationale_spans)).lower()
+    if not rationale_spans:
+        plain = _mask_rationale_contexts(plain, rows)
+    plain = QUOTED.sub(" ", plain)                                           # a quoted caption/label is checked above
+    if not label_spans:
+        plain = _mask_multiword_labels(plain, rows)
     plain = re.sub(r"\S*[a-z0-9][:_=.>#][^\s,()]+", " ", plain)           # names and feature ids copied from rows
     said = set(re.findall(r"[a-z]+", plain))
     have = {r.get("attr"): r["value"] for r in rows}
-    notes = " ".join(r.get("note", "") for r in rows).lower()
     for attr, dom in DOMAINS.items():
         for w, v in dom.items():
-            if w not in said or re.search(r"\b%s\b" % w, notes):   # said in the rows' own reasons: copied
+            if w not in said:
                 continue
             if attr not in have:
                 if attr in UNSET_STRICT:                     # e.g. "sum it" when nothing was proposed for summarize
@@ -182,21 +631,118 @@ def load_templates():
         return {(r["attr"]): r["template"] for r in csv.DictReader(f)}
 
 
-def explain(rows):
-    """One subject's proposals, in plain words. Templates are rows; values are pasted, never computed."""
+def _explain_with_spans(rows):
+    """Render one subject's template explanation and return (text, label_spans, rationale_spans)."""
+    if not rows:
+        return "", [], []
+    subjects = {r["subject"] for r in rows}
+    if len(subjects) > 1:
+        raise ValueError("explain expects one subject's rows, got %d: %s" % (len(subjects), ", ".join(sorted(subjects))))
     tpl = load_templates()
     by = {r["attr"]: r for r in rows}
     subj = rows[0]["subject"]
-    parts = []
+    short_subj = subj.split(":", 1)[1] if ":" in subj else subj
+    parts, label_spans, why_spans, offset = [], [], [], 0
     for attr in ("role", "summarize", "caption", "folder", "hidden", "active", "levels", "hunch"):
         r = by.get(attr)
         if not r:
             continue
+        if parts:
+            offset += 1
         m = re.match(r"(?:confidence|p) ([\d.]+); (.*)", r.get("note", ""))
         conf, why = (m.group(1), m.group(2)) if m else ("", r.get("note", ""))
-        parts.append(tpl.get(attr, "{attr}: {value}.").format(
-            subject=subj.split(":", 1)[1], value=r["value"], conf=conf, why=why, origin=r["origin"], attr=attr))
-    return " ".join(parts)
+        values = {
+            "subject": short_subj,
+            "value": r["value"],
+            "conf": conf,
+            "why": why,
+            "origin": r.get("origin", "savant"),
+            "attr": attr,
+        }
+        piece, piece_labels, piece_whys = _format_with_spans(
+            tpl.get(attr, "{attr}: {value}."), values, _TEMPLATE_LABEL_FIELDS.get(attr, ()), _TEMPLATE_WHY_FIELDS
+        )
+        parts.append(piece)
+        for s, e in piece_labels:
+            label_spans.append((offset + s, offset + e))
+        for s, e in piece_whys:
+            why_spans.append((offset + s, offset + e))
+        offset += len(piece)
+    return " ".join(parts), label_spans, why_spans
+
+
+def explain(rows):
+    """One subject's proposals, in plain words. Templates are rows; values are pasted, never computed."""
+    return _explain_with_spans(rows)[0]
+
+
+def explain_default(rows, rewrite=None):
+    """W09 (T17): serve the row-template explanation by default; keep a model rewrite only when check() passes.
+
+    `rewrite` may be None (default: zero model calls), a candidate string, or a callable `rewrite(rows, template)`.
+    Any blank, non-string, crashing, or unfaithful rewrite falls back to the verified template answer.
+    """
+    template, tpl_spans, tpl_whys = _explain_with_spans(rows)
+    if not rows or not template:
+        return {
+            "text": "",
+            "source": "empty",
+            "ok": False,
+            "rewrite_attempted": False,
+            "rewrite_kept": False,
+            "rejected": [("empty", "no rows to explain")],
+        }
+    tpl_ok, tpl_bad = check(template, rows, label_spans=tpl_spans, rationale_spans=tpl_whys)
+    if not tpl_ok:
+        raise ValueError("template explanation failed faithfulness check: %r" % (tpl_bad,))
+    if rewrite is None:
+        return {
+            "text": template,
+            "source": "template",
+            "ok": True,
+            "rewrite_attempted": False,
+            "rewrite_kept": False,
+            "rejected": [],
+        }
+    try:
+        candidate = rewrite(rows, template) if callable(rewrite) else rewrite
+    except Exception as exc:
+        return {
+            "text": template,
+            "source": "template",
+            "ok": True,
+            "rewrite_attempted": True,
+            "rewrite_kept": False,
+            "rejected": [("error", "%s: %s" % (type(exc).__name__, exc))],
+        }
+    if not isinstance(candidate, str) or not candidate.strip():
+        return {
+            "text": template,
+            "source": "template",
+            "ok": True,
+            "rewrite_attempted": True,
+            "rewrite_kept": False,
+            "rejected": [("empty", "blank or non-string rewrite")],
+        }
+    cleaned = candidate.strip()
+    ok, bad = check(cleaned, rows)
+    if ok:
+        return {
+            "text": cleaned,
+            "source": "rewrite",
+            "ok": True,
+            "rewrite_attempted": True,
+            "rewrite_kept": True,
+            "rejected": [],
+        }
+    return {
+        "text": template,
+        "source": "template",
+        "ok": True,
+        "rewrite_attempted": True,
+        "rewrite_kept": False,
+        "rejected": bad,
+    }
 
 
 if __name__ == "__main__":

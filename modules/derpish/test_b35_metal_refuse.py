@@ -20,13 +20,7 @@ import to_onnx  # noqa: E402
 import to_wgsl  # noqa: E402
 
 
-def _all_packs():
-    packs_dir = os.path.join(HERE, "packs")
-    return sorted(
-        os.path.join(packs_dir, d)
-        for d in os.listdir(packs_dir)
-        if os.path.isdir(os.path.join(packs_dir, d))
-    )
+from testkit import all_packs as _all_packs
 
 
 def _install(T, name, steps, gives, takes="row"):

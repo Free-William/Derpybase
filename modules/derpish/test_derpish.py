@@ -2702,14 +2702,7 @@ def t_b34_sql_held_predicates():
             return [_norm_py_json(x) for x in val]
         return val
 
-    def _json_exact_equal(a, b):
-        if isinstance(a, bool) or isinstance(b, bool):
-            return type(a) is type(b) and a == b
-        if isinstance(a, dict) and isinstance(b, dict):
-            return a.keys() == b.keys() and all(_json_exact_equal(a[k], b[k]) for k in a)
-        if isinstance(a, list) and isinstance(b, list):
-            return len(a) == len(b) and all(_json_exact_equal(x, y) for x, y in zip(a, b))
-        return type(a) is type(b) and a == b
+    from testkit import json_exact_equal as _json_exact_equal
 
     def norm_py(v):
         if isinstance(v, lang.Held):

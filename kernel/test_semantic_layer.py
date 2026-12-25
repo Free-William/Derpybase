@@ -2965,6 +2965,37 @@ def t36_c78_ratios():
           and (r_tot_z.get("coverage") or {}).get("month", {}).get("uncovered_denominator") == 0
           and rcpt_tot_z != rcpt_tot)
 
+    # Alias and qualified-ID dimension spellings preserve PMPM coverage diagnostics
+    plan_res = {d: sl.plan(conn_tot, {"measures": ["pmpm"], "dimensions": [d]}, record=False)
+                for d in ("plan_code", "field:plan_code", "Plan")}
+    plan_vals = {d: [(row[d], row["paid_amount"], row["member_months"], row["pmpm"]) for row in r["rows"]]
+                 for d, r in plan_res.items()}
+    base_plan_cov = plan_res["plan_code"].get("coverage") or {}
+    check("PMPM coverage matches across plan_code, field:plan_code, and Plan spellings",
+          all(r["status"] == "answered" for r in plan_res.values())
+          and plan_vals["field:plan_code"] == plan_vals["plan_code"]
+          and plan_vals["Plan"] == plan_vals["plan_code"]
+          and "plan_code" not in base_plan_cov
+          and base_plan_cov.get("month_x_plan_code", {}).get("status") == "checked"
+          and base_plan_cov.get("month_x_plan_code", {}).get("uncovered_denominator") == 150
+          and base_plan_cov.get("month_x_plan_code", {}).get("uncovered_numerator") == 108.0
+          and plan_res["field:plan_code"].get("coverage") == base_plan_cov
+          and plan_res["Plan"].get("coverage") == base_plan_cov)
+
+    month_res = {d: sl.plan(conn_tot, {"measures": ["pmpm"], "dimensions": [d]}, record=False)
+                 for d in ("month", "Month")}
+    month_vals = {d: [(row[d], row["paid_amount"], row["member_months"], row["pmpm"]) for row in r["rows"]]
+                  for d, r in month_res.items()}
+    base_month_cov = month_res["month"].get("coverage") or {}
+    check("PMPM coverage matches across month and Month role-play spellings",
+          all(r["status"] == "answered" for r in month_res.values())
+          and month_vals["Month"] == month_vals["month"]
+          and "month" not in base_month_cov
+          and base_month_cov.get("month_x_plan_code", {}).get("status") == "checked"
+          and base_month_cov.get("month_x_plan_code", {}).get("uncovered_denominator") == 150
+          and base_month_cov.get("month_x_plan_code", {}).get("uncovered_numerator") == 108.0
+          and month_res["Month"].get("coverage") == base_month_cov)
+
     # P15, P16b, P17, P18, P19: stitch hardening
     check("direct stitch refuses window and offset",
           sl.stitch(conn, {"measures": ["pmpm"], "dimensions": ["month"],

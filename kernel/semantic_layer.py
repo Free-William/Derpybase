@@ -3537,7 +3537,13 @@ def stitch(conn, req, record=True, _coverage=True, _ratio_id=None):
 
     coverage = {}
     if _coverage and len(req["dimensions"]) < 2:
-        dim_set = set(req["dimensions"])
+        dim_set = set(req["dimensions"]) | {mp[d] for mp in parts.values() for d in req["dimensions"]}
+        for mp in parts.values():
+            for d in req["dimensions"]:
+                rp = (field(conn, mp[d]) or {}).get("role_play")
+                if rp:
+                    dim_set.add(rp)
+                    dim_set.add(rp.lower())
         probe_grains = []
         if "month" not in dim_set:
             probe_grains.append(("month", ("month",)))

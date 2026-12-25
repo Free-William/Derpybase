@@ -252,6 +252,27 @@ def _rationale_phrases(rows):
     return out
 
 
+_RATIONALE_CUE = (
+    r"(?:(?<![a-z0-9])(?:mostly\s+)?because\s+of|"
+    r"(?<![a-z0-9])due\s+to|"
+    r"(?<![a-z0-9])based\s+on|"
+    r"(?<![a-z0-9])(?:reason|rationale|note)\s*:)\s+"
+)
+
+
+def _mask_rationale_contexts(plain, rows):
+    """In free prose, mask copied multi-word rationales only after an explicit rationale cue."""
+    for phrase in _rationale_phrases(rows):
+        words = r"\s+".join(re.escape(tok) for tok in phrase.split())
+        plain = re.sub(
+            r"(" + _RATIONALE_CUE + r")" + words + r"(?![a-z0-9])",
+            r"\1 ",
+            plain,
+            flags=re.I,
+        )
+    return plain
+
+
 def check(text, rows, label_spans=None, rationale_spans=None):
     nums, low, raw = facts(rows)
     bad = []
@@ -287,8 +308,7 @@ def check(text, rows, label_spans=None, rationale_spans=None):
     # only explicitly identified label spans, copied rationale spans, quoted spans, and qualified ids are masked here
     plain = _mask_spans(text, list(label_spans) + list(rationale_spans)).lower()
     if not rationale_spans:
-        for phrase in _rationale_phrases(rows):
-            plain = re.sub(r"(?<![a-z0-9])" + re.escape(phrase) + r"(?![a-z0-9])", " ", plain)
+        plain = _mask_rationale_contexts(plain, rows)
     plain = QUOTED.sub(" ", plain)                                           # a quoted caption/label is checked above
     plain = re.sub(r"\S*[a-z0-9][:_=.>#][^\s,()]+", " ", plain)           # names and feature ids copied from rows
     said = set(re.findall(r"[a-z]+", plain))

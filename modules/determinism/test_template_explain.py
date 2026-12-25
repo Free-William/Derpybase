@@ -332,6 +332,58 @@ class TemplateExplain(unittest.TestCase):
         self.assertFalse(bad_one["rewrite_kept"])
         self.assertEqual(bad_one["source"], "template")
 
+    def test_rationale_with_article_cannot_mask_contradictory_predicate(self):
+        # Exact review repro: note supplies the article ("a dimension"), rewrite asserts contradictory role.
+        for why in ("dimension candidate", "a dimension", "is a dimension"):
+            row = {
+                "subject": "column:amount", "attr": "role", "value": "measure",
+                "origin": "savant", "note": "confidence 0.9; " + why,
+            }
+            with self.subTest(why=why):
+                tpl = TE.serve_explain([row])
+                self.assertTrue(tpl["ok"], tpl)
+                self.assertEqual(tpl["source"], "template")
+
+                for bad_rewrite in (
+                    "amount is a dimension.",
+                    "amount is a dimension candidate.",
+                    "amount looks like a dimension.",
+                    "amount is a measure because it is a dimension.",
+                    "amount is a dimension, because of " + why + ".",
+                ):
+                    res = TE.serve_explain([row], rewrite=bad_rewrite)
+                    self.assertFalse(res["rewrite_kept"], (why, bad_rewrite, res))
+                    self.assertEqual(res["source"], "template")
+                    self.assertEqual(res["text"], tpl["text"])
+                    self.assertTrue(any("dimension" in msg for _, msg in res["rejected"]), res["rejected"])
+
+        # True role preceding a copied reason in an explicit rationale context is kept.
+        for why, rewrite in (
+            ("dimension candidate", "amount is a measure (0.9 sure), because of dimension candidate."),
+            ("a dimension", "amount is a measure (0.9 sure), because of a dimension."),
+            ("a dimension", "amount is a measure (0.9 sure), due to a dimension."),
+            ("dimension candidate", "amount is a measure (reason: dimension candidate)."),
+        ):
+            row = {
+                "subject": "column:amount", "attr": "role", "value": "measure",
+                "origin": "savant", "note": "confidence 0.9; " + why,
+            }
+            with self.subTest(kept_why=why, rewrite=rewrite):
+                res = TE.serve_explain([row], rewrite=rewrite)
+                self.assertTrue(res["rewrite_kept"], res)
+                self.assertEqual(res["source"], "rewrite")
+                self.assertEqual(res["text"], rewrite)
+
+        # Unset summarize op inside a note phrase also cannot excuse an imperative outside a rationale cue.
+        sum_note = [{
+            "subject": "column:amount", "attr": "role", "value": "measure",
+            "origin": "savant", "note": "confidence 0.9; sum it",
+        }]
+        self.assertTrue(TE.serve_explain(sum_note)["ok"])
+        bad_sum = TE.serve_explain(sum_note, rewrite="amount is a measure. Sum it.")
+        self.assertFalse(bad_sum["rewrite_kept"])
+        self.assertEqual(bad_sum["source"], "template")
+
 
 if __name__ == "__main__":
     unittest.main()

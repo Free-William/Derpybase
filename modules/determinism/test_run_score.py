@@ -23,7 +23,9 @@ class Replay(unittest.TestCase):
         rows = s.replay()
         self.assertEqual(len(rows), 197 * 4)
         self.assertEqual({r['cat'] for r in rows if r['run']}, set('C04 C05 C06 C10 C11 C12 C13'.split()))
-        self.assertTrue(any(r['run'] and r['run'] != r['judge'] for r in rows))
+        disagreements = [r for r in rows if r['run'] and r['run'] != r['judge']]
+        self.assertEqual(len(disagreements), 9)
+        self.assertCountEqual(s.read(s.HERE / 'rows/w02_disagreements.csv'), disagreements)
         self.assertTrue(all(not r['run'] for r in rows if r['model'] == 'control-haiku'))
 
     def test_friday_intruder(self):

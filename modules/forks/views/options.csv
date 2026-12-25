@@ -422,3 +422,5 @@ enterprise-close,synthesis,"Codex's core and signed run, plus Antigravity's rate
 carnival-is-the-download,one-name,The Brain Carnival is both the section and the download; Portable/Personal DERPYBase stay as aliases and redirect pages,shipped,,,,branch:claude/brain-carnival-download,,2026-12-24T19:25:55Z,claude/brain-carnival-download
 carnival-is-the-download,two-names,Keep Personal DERPYBase as the download's name inside a Brain Carnival section,named,,,,branch:claude/brain-carnival-download,,2026-12-24T19:25:55Z,claude/brain-carnival-download
 carnival-is-the-download,rename-installer,"Also rename installer files, launchers and release zips to Brain Carnival",named,,,,branch:claude/brain-carnival-download,,2026-12-24T19:25:56Z,claude/brain-carnival-download
+w02-judge,judge,Keep the existing judge,tried,chosen,,,modules/determinism/out/w02.txt,,2026-12-25T00:33:51Z,codex-beast
+w02-judge,execution,Score bound elements by fixture execution,tried,saved,agreement >= 95% per category,62 of 71 agree with the judge. 717 remain unbound.,modules/determinism/rows/w02_disagreements.csv,,2026-12-25T00:33:51Z,codex-beast

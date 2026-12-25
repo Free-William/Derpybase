@@ -170,6 +170,32 @@ def t11_trees_and_flows():
           and any(e["kind"] == "joins" for e in g["edges"]))
 
 
+def t12_c78_keyset():
+    conn, _ = fresh()
+    key = "hwclm:SPAN#1"
+    sl.admit_rows(conn, "SPAN", [(key, "paid_delta", "42.00", "2039-12-01", "2040-01-31"),
+                                 (key, "bill_kind", "TELE", "2040-01-01", "2040-02-29")],
+                  "2099-01-01T00:00:00Z", origin="observed")
+    for day, expected in [("2040-01-31", [key]), ("2040-02-01", [])]:
+        a, b, c = [sl.key_filter(conn, "hwclm", prefix + "held(bill_kind)", valid_on=day, record=False)
+                   for prefix in ("", "not ", "not not ")]
+        check("held atom stays in the approved universe on " + day,
+              a["keys"] == c["keys"] == expected and a["atoms"][0]["count"] == len(expected)
+              and a["count"] + b["count"] == a["of"])
+    sl.admit_rows(conn, "new-only", [("member:PROPOSED", "zip3", "022")], "2099-01-02T00:00:00Z", origin="inferred", policy={"name": "prop-only", "auto_approve": ()})
+    check("fixture has a proposed-only member", conn.execute(
+        "SELECT approval FROM store WHERE entity='member:PROPOSED'").fetchall() == [("proposed",)])
+    for prefix in ("", "not not "):
+        r = sl.keyset(conn, prefix + "approval(zip3) = proposed", "member")
+        check("proposed-only key excluded from " + prefix + "exploration", r["exploration"] and r["count"] == 0)
+    for expr in ("paid_delta < abc", "paid_delta = 42x", "paid_delta in (42|bad)", "paid_delta = NaN",
+                 "via(~member_key/paid_delta) > bad"):
+        r = sl.keyset(conn, expr, "member" if expr.startswith("via") else "hwclm")
+        check("refuse invalid numeric comparison " + expr, "numeric" in r["status"])
+    check("numeric IN and equality agree", sl.keyset(conn, "paid_delta in (42)", "hwclm")["count"] ==
+          sl.keyset(conn, "paid_delta = 42", "hwclm")["count"] > 0)
+
+
 def t12_boolean_key_sets():
     conn, _ = fresh()
     ks = sl.keyset(conn, "zip3 = 022 and sex = F", "member")

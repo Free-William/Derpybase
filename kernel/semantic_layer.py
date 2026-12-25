@@ -2146,9 +2146,28 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         args[name] = v
         return ":" + name
 
-    def typed(attr, ph):
-        t = k._term(conn, attr) or {}
-        return ("CAST(value AS REAL)", "CAST(%s AS REAL)" % ph) if t.get("type") in ("decimal", "integer") else ("value", ph)
+    numeric_reads = set()
+
+    def numeric(attr, entity_kind):
+        if (k._term(conn, attr) or {}).get("type") in ("decimal", "integer"):
+            numeric_reads.add((entity_kind, attr))
+            return True
+        return False
+
+    def valid_number(value):
+        # SQLite accepts a numeric prefix and silently casts other text to zero.
+        return (re.fullmatch(r"[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]+)?", str(value))
+                and abs(float(value)) < float("inf"))
+
+    def number_param(value):
+        if not valid_number(value):
+            raise ValueError("expected a finite numeric value")
+        return "CAST(%s AS REAL)" % param(value)
+
+    def typed(attr, value, entity_kind):
+        if numeric(attr, entity_kind):
+            return "CAST(value AS REAL)", number_param(value)
+        return "value", param(value)
 
     def key_flag_atom(tok, raw_name):
         name = raw_name.strip()
@@ -2193,6 +2212,7 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
             elif fn == "held":
                 sql = ("SELECT DISTINCT entity FROM holds WHERE attr = %s AND entity LIKE '%s:%%' AND held_at <= :k"
                        " AND (released_at IS NULL OR released_at > :k)" % (param(arg), kind))
+                sql += " INTERSECT " + every
             else:
                 if take() != "=":
                     raise ValueError("%s(...) needs = value" % fn)
@@ -2202,6 +2222,8 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
                     flags["exploration"] = True   # Codex 928: proposed provenance is exploration, never a governed filter
                 src = base if fn == "origin" else any_base
                 sql = "SELECT DISTINCT entity FROM %s WHERE attr = %s AND %s = %s" % (src, param(arg), col, param(want))
+                if fn == "approval" and want != "approved":
+                    sql += " INTERSECT " + every
                 tok = "%s %s" % (tok, toks[pos["i"] - 1])
             atoms.append((tok, sql))
             return sql
@@ -2219,7 +2241,10 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
             while peek() != ")":
                 vals += [v for v in take().split("|") if v]
             take()
-            if index:
+            if numeric(attr, kind):
+                sql = "SELECT DISTINCT entity FROM %s WHERE attr = %s AND CAST(value AS REAL) IN (%s)" % (
+                    base, param(attr), ", ".join(number_param(v) for v in vals))
+            elif index:
                 served.add("inverted_index")
                 sql = "SELECT DISTINCT entity FROM si_values WHERE kind = %s AND attr = %s AND value IN (%s)" % (
                     param(kind), param(attr), ", ".join(param(v) for v in vals))
@@ -2229,11 +2254,10 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
             return sql
         if op not in ("=", "!=", "<", "<=", ">", ">="):
             raise ValueError("unknown operator %r" % op)
-        ph = param(take())
-        c, v = typed(attr, ph)
+        c, v = typed(attr, take(), kind)
         if index and op == "=" and c == "value":
             served.add("inverted_index")
-            sql = "SELECT DISTINCT entity FROM si_values WHERE kind = %s AND attr = %s AND value = %s" % (param(kind), param(attr), ph)
+            sql = "SELECT DISTINCT entity FROM si_values WHERE kind = %s AND attr = %s AND value = %s" % (param(kind), param(attr), v)
         else:
             sql = "SELECT DISTINCT entity FROM %s WHERE attr = %s AND %s %s %s" % (base, param(attr), c, op, v)
         atoms.append(("%s %s %s" % (attr, op, toks[pos["i"] - 1]), sql))
@@ -2267,7 +2291,7 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         if final:
             path_attrs.append((final, cur))
             leaf_attrs.append((cur, final))
-            c, v = typed(final, param(want))
+            c, v = typed(final, want, cur)
             target = "SELECT DISTINCT entity FROM %s WHERE entity LIKE %s AND attr = %s AND %s %s %s" % (
                 tall, param(cur + ":%"), param(final), c, op, v)
         else:
@@ -2371,6 +2395,13 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         sens = [f["sensitivity"] for f in fl]
         if max(AUDIENCE[x] for x in sens) > AUDIENCE[audience]:
             return {"status": "'%s' is %s; audience is %s" % (a, max(sens, key=AUDIENCE.get), audience), "kind": kind, "expr": expr}
+    # Validate stored operands only after the audience check, on the same two clocks.
+    for entity_kind, attr in sorted(numeric_reads):
+        values = conn.execute("SELECT DISTINCT value FROM store WHERE " + asof +
+                              " AND approval = 'approved' AND entity GLOB :pattern AND attr = :attr AND value IS NOT NULL",
+                              dict(args, pattern=entity_kind + ":*", attr=attr))
+        if any(not valid_number(value) for value, in values):
+            return {"status": "invalid stored numeric value", "kind": kind, "expr": expr}
     flag_tables = {}
     exec_sql = sql
     exec_atoms = list(atoms)

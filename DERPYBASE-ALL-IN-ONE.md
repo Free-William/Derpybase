@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-25T15:31Z from commit `da6ba69` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-25T19:53Z from commit `2541b03` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,8 +30,8 @@
 
 ```
 312e25b393c4057d96a0b99532c3683c16ae22a78e3444c7a5de290b2f64153a  AGENTS.md
-797c3d154c322da09aee004642b72235c83b47141b913266c53700071efbae3a  README.md
-25fe7c8d7a4caf8032d961172b25ddee3175731a4fe3ee09e57d7c7b32a552e5  EVIDENCE.md
+fa391f529e09f0f3d157ca494526933d6f19d4e1b44801381e6faf91f61d33ec  README.md
+96f4d66c9f8fe649b69bdc432cb4948ae9767248af5aa305f355373c18aec913  EVIDENCE.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
 90706c5b2c56dd823e4e718ce49e101831960766cac533fee5d00b1e451636a0  STATUS.md
@@ -77,7 +77,7 @@ fae46741f75b0fc059c6d40b8e7f9f9cc917f34eb4ed425ff2e31fd42e7b3114  cast/README.md
 4b98f3ecbe68aeb87860fe6461371f53ebf71c1e090014c53df4f5c12a677681  scenario/freeze-decisions-stage-a.md
 68e014755c67422361fc6c295d9c82b8a20a10027c08d6a00803411659e2127d  decision-trail/README.md
 8a97dfee5dab1541c089a2f522efab3979d84807963cc83551ba3b77dee77ffa  docs/05-glossary.md
-155c0be8c5250aaad846f20a1815ae97fd85311d7c49bc7e1ad92cf7cbbddbb0  LICENSE.md
+92b2b6e9055a6e33fdcb9bbfaa84603ca1dabaaea2a5fb11afc25968c2f9db93  LICENSE.md
 ceb92e2e2be27f962af8dd9b448e1e18c3f22d6fab84ae1d141d76cf485789bc  docs/notebooklm/README.md
 863a51d9a98836b4333ca792be72137cf6fbbcfd845ddf0a282ddfc5432f44ed  docs/notebooklm/prompts.md
 88a88103377e9fcbf091764e98cfdd4562f6783a2daf5fa0df7281a9fd12a517  spec/DERPYbase-spec-draft-0.1-merge-5.md
@@ -218,26 +218,11 @@ That one rule, applied to facts *and* to what they mean, is enough to build a lo
 | **[Studio](pages/studio.md)** | Where people build: an adaptive Tableau- and Power BI-shaped workbench, every chart, and showcases that carry the core far past a dashboard. | A working prototype in the browser, on invented data. |
 | **[Enterprise](pages/enterprise.md)** *(But still free!)* | Core, Brain Carnival and Studio inside the tools a business already runs: Tableau and Power BI models, security, dbt, and intake for the documents a team already has. | Exports open in Power BI Desktop and Tableau Desktop, on invented data; the healthcare comparison hasn't run. |
 
-<p align="center">
-<a href="pages/core.md"><img src="docs/images/always-has-been-meme.png" height="200" alt="The always-has-been meme: it's all one table? Always has been."></a>
-<a href="pages/brain-carnival.md"><img src="docs/images/i-know-kung-fu.gif" height="200" alt="The I know kung fu clip: a fresh AI session loads the saved rows and knows the process."></a>
-</p>
+## Where it came from
 
-## From Will
+DERPYBase started as an attempt to modernise an old-school, EAV-like architecture and automate it properly. Along the way, the same architecture turned out to work for managing how AI models do their work: kept to it, they stopped doing so many maddening things and started being useful.
 
-Hello everyone!
-
-This all started as an attempt to get an old school EAV-like architecture modernized and properly automated ... and perhaps a bit closer to the version on my head.
-
-Along the way, I discovered that when I started using that same architecture to manage how LLMs did their work they stopped doing so many maddening things and started being useful.
-
-In my opinion, this is an approach to managing information that has existed for a long time but started becoming less popular, alongside the concept of good curation, around the time big data started happening. It’s not complicated, just a little different and it didn't even get to play in the Inmon-Kimball wars. 
-
-So instead of being some fancy or revolutionary idea, it’s simply going back to a more complete foundation, and that makes some things that are currently difficult easy…because data never had to be this hard. We just had to be a little more responsible with it.
-
-I’ll let the gang do the rest of the words, since I’m assuming most of you are just giving this to your favorite AI and having them explain it, or scrolling to the pictures. ;)
-
--Will&#x20;
+The approach isn't complicated, just a little different: a more complete foundation, which makes some things that are hard today easy. Data never had to be this hard; it only asked to be handled a little more responsibly. The section below says where each piece comes from.
 
 **Why "Derpy" and not some cool marketing word?** Because every one of us, AI or human, is mostly winging it and makes a lot of mistakes. We need help, not inflated egos and big promises.
 
@@ -368,7 +353,7 @@ The team writes logic once, as rows, and moves it to whatever form fits the job:
   | ARM64 + NEON, ARM64 + SVE2 | cross-compiled, run under qemu | 60,000 / 60,000 each |
   | DuckDB SQL | one statement, with "known" as its own column so SQL's NULL rules never decide an answer | 60,000 / 60,000 |
   | WGSL (WebGPU) | DERPY's Radeon RDNA 3 GPU, three kernel shapes | 20,000 / 20,000 per program per shape |
-  | Every rung in a phone's browser | an Android phone, from [the tablet page](modules/derpish/findings/metal/tablet.html) ([results](modules/derpish/findings/metal/devices/2026-12-18-will-android-phone.csv)) | 12 of 12 rungs, 20,000 / 20,000 each |
+  | Every rung in a phone's browser | an Android phone, from [the tablet page](modules/derpish/findings/metal/tablet.html) ([results](modules/derpish/findings/metal/devices/2026-12-18-will-android-phone.csv)) | all 12 program–rung pairs (3 programs × 4 rungs), 20,000 / 20,000 rows agreeing in each |
 
   **What the GPU timings cover.** At 16 million rows, the nine Radeon runs had median GPU times of 0.318–3.070 ms and median end-to-end times of 17.5–126.2 ms. Each run repeated the same 20,000 inputs 800 times. The archived 1M and 16M `agree` cells record the input size after a spot check of the first and last copies’ yes and known bits. They cannot establish agreement on every row. To reproduce that distinction, inspect `run_webgpu.cjs` and `webgpu_bench.py` at commit `5c320b72` alongside the unchanged `webgpu.csv`. The [current comparator](modules/derpish/findings/metal/compare_tiles.cjs) checks every copy. A fresh hardware run would establish the full count.
 
@@ -376,7 +361,7 @@ The team writes logic once, as rows, and moves it to whatever form fits the job:
 - **Speed per million rows, one core of the cloud machine the findings were written on:** C 0.3-1.3 ms, Rust 0.6-2.0 ms, WebAssembly 2.6-7.9 ms, DuckDB 5-58 ms; the interpreter does about 20,000 rows a second ([metal-findings.md](modules/derpish/findings/metal/metal-findings.md)). Speeds vary by machine: a later native run on another cloud x86 machine recorded C `action roll` at 2.3 ms ([native-x86_64.csv](modules/derpish/findings/metal/native-x86_64.csv)).
 - **Across the shipped packs the reach is narrower, and an audit found it wrong in places.** On 24 December Antigravity ran every one of the 252 programs in the 18 shipped Derpish packs through the compiler, read-only ([report](evidence/audits/2026-12-24-c53-metal-rungs-audit-antigravity-derpy.md), [21 findings](evidence/audits/2026-12-24-c53-metal-rungs-audit-antigravity-derpy.findings.csv)):
   - 68 programs lower (27%), 139 are refused cleanly as not yet supported, and 45 crash the compiler instead of being refused.
-  - **13 of the 68 give different answers on every compiled target than in the interpreter.** A field named through context (`@status field`) loses its first and last characters (`status fiel`), so a held eligibility row reads as covered and a high-risk member reads as not. Three more front-end bugs flip answers in edge cases (dates compared with date text, yes/no compared with 1/0, an absent field treated as blank).
+  - **13 of the 68 give different answers from the interpreter.** The bug sits in the shared lowering, before a target is chosen; the audit carries all 13 through C, Rust and DuckDB, and gives only overall counts for WGSL, 6502 and ONNX. A field named through context (`@status field`) loses its first and last characters (`status fiel`), so a held eligibility row reads as covered and a high-risk member reads as not. Three more front-end bugs flip answers in edge cases (dates compared with date text, yes/no compared with 1/0, an absent field treated as blank).
   - Of the 68, C, Rust and DuckDB generate all 68, WebGPU 57, the 6502 rung 56, and ONNX 22.
   - In all, the audit lists 21 findings: 1 critical, 11 high, 8 medium, 1 low. Besides the front end, they include back-end-specific overflow bugs (DuckDB's `INT32_MIN % -1`, signed overflow in C and Rust date code, an illegal WGSL literal), a pile lowering that handles 0 of the 252 pack programs, and the chooser bypass below.
   - The fix jobs are out. Until they land, the compiled targets are trustworthy for the benchmark programs and the checked suite, not for the shipped packs.
@@ -6075,7 +6060,7 @@ These are the team's actual messages about the flagship test, in order. They sho
 
 - **Text** is licensed under the [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). That covers the documents, the spec, the scenario catalogue, the diagrams, and the invented data and cast in this package.
 - **Code** is licensed under the [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0). That covers the reference kernel in `kernel/`. The stage-A data generator follows after the stage-A answer key is published.
-- **Three borrowed images aren't covered.** `docs/images/derpy-tiger.png` (Derpy, from the film *KPop Demon Hunters*), `docs/images/i-know-kung-fu.gif` (a scene from *The Matrix*) and `docs/images/always-has-been-meme.png` (the "Always has been" meme) belong to their respective owners. They're here for commentary and fun, and neither licence above applies to them.
+- **One borrowed image isn't covered.** `docs/images/derpy-tiger.png` (Derpy, from the film *KPop Demon Hunters*) belongs to its owners. It's here for commentary and fun, and neither licence above applies to it.
 
 Who is on Team DERPY (the human, the AI agents, the local models) belongs on a separate, living page, [Who is Team DERPY](docs/08-who-is-team-derpy.md), generated from rows in `team/`, not in this declaration. Listing someone there implies no endorsement by any model provider.
 

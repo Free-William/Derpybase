@@ -690,13 +690,25 @@ def resume_request(conn, state, by, at, **decision):
     rest of the run (decisions, the closing record) happens at it too: nothing is backdated (DSAR-05). Rights are
     read on the later of the request's day and the day of acting, so a grant that ended in between grants nothing."""
     import steps as st
+    ctx = state["ctx"]
     problem = k._time_problem(conn, at)
+    if not problem and at < ctx["at"]:   # receipts carry no time, so the store alone can't see this backdate
+        problem = "the person can't act at %s, before the request was handled at %s" % (at, ctx["at"])
     if problem:
         raise k.Refusal([problem])
+    before = (ctx["at"], ctx.get("on"))
+    ctx["at"], ctx["on"] = at, max(ctx.get("on") or "", _iso_date(at))
+    try:
+        return _resume_at(conn, state, by, decision)
+    except k.Refusal:
+        ctx["at"], ctx["on"] = before   # a refused attempt leaves the request as it was, ready for a rightful retry
+        raise
+
+
+def _resume_at(conn, state, by, decision):
+    import steps as st
     s = state["steps"][state["next"]]
     ctx = state["ctx"]
-    ctx["at"] = at
-    ctx["on"] = max(ctx.get("on") or "", _iso_date(at))
     fn = PERSON_STEPS.get((ctx["req"]["req.kind"], s["step"]))
     if fn:
         decision["by"] = by

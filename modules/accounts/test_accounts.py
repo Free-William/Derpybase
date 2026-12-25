@@ -715,5 +715,34 @@ class ThirdRecheck(unittest.TestCase):
             ac.resume_request(self.c, s, "user:bob", at="2026-12-20T06:00Z", approve_it=True, decision_id="f",
                               digest=s["ctx"]["erase_digest"])
 
+
+class FourthRecheck(unittest.TestCase):
+    """Antigravity's recheck at 6895e59a (2026-12-25)."""
+
+    def setUp(self):
+        self.c = ac.demo()
+
+    def test_a_person_cannot_act_before_the_request_was_handled(self):
+        ac.ask(self.c, "req:h1", "acct:m06", "see", "user:member-m06", NOW)
+        s = ac.handle(self.c, "req:h1", "user:pat", "2026-12-12T06:05Z", on=TODAY,
+                      handoffs=[{"task_kind": "see", "step": "verify", "done_by": "person"}])
+        with self.assertRaises(k.Refusal):
+            ac.resume_request(self.c, s, "user:pat", at=NOW, ok=True)
+
+    def test_a_refused_attempt_leaves_the_day_for_a_rightful_retry(self):
+        rt.propose_and_approve(self.c, "g", [{"entity": "grant:bob-erase", "attr": "rights." + a, "value": v, "valid_to": "2026-12-18"}
+                                             for a, v in (("principal", "user:bob"), ("object", "requests"),
+                                                          ("capability", "erase_data"), ("effect", "allow"))],
+                               "2026-12-12T05:00Z", "user:pat", "user:sam", "2026-12-12T05:00Z")
+        ac.ask(self.c, "req:r1", "acct:m06", "forget", "user:member-m06", NOW)
+        s = ac.handle(self.c, "req:r1", "user:pat", NOW, on=TODAY)
+        with self.assertRaises(k.Refusal):   # a stranger, far in the future: refused, and the request untouched
+            ac.resume_request(self.c, s, "user:alice", at="2026-12-20T06:00Z", approve_it=True, decision_id="x",
+                              digest=s["ctx"]["erase_digest"])
+        self.assertEqual((s["ctx"]["at"], s["ctx"]["on"]), (NOW, TODAY))
+        s = ac.resume_request(self.c, s, "user:bob", at="2026-12-14T06:00Z", approve_it=True, decision_id="f",
+                              digest=s["ctx"]["erase_digest"])
+        self.assertEqual(s["waiting_on"], "close")
+
 if __name__ == "__main__":
     unittest.main()

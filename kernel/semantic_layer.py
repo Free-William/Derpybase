@@ -2147,6 +2147,7 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         return ":" + name
 
     numeric_reads = set()
+    numeric_literals = []
 
     def numeric(attr, entity_kind):
         if (k._term(conn, attr) or {}).get("type") in ("decimal", "integer"):
@@ -2160,8 +2161,7 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
                 and abs(float(value)) < float("inf"))
 
     def number_param(value):
-        if not valid_number(value):
-            raise ValueError("expected a finite numeric value")
+        numeric_literals.append(value)
         return "CAST(%s AS REAL)" % param(value)
 
     def typed(attr, value, entity_kind):
@@ -2395,7 +2395,9 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         sens = [f["sensitivity"] for f in fl]
         if max(AUDIENCE[x] for x in sens) > AUDIENCE[audience]:
             return {"status": "'%s' is %s; audience is %s" % (a, max(sens, key=AUDIENCE.get), audience), "kind": kind, "expr": expr}
-    # Validate stored operands only after the audience check, on the same two clocks.
+    # Check all permissions before reporting type errors in literals or stored values.
+    if any(not valid_number(value) for value in numeric_literals):
+        return {"status": "can't read the expression: expected a finite numeric value", "kind": kind, "expr": expr}
     for entity_kind, attr in sorted(numeric_reads):
         values = conn.execute("SELECT DISTINCT value FROM store WHERE " + asof +
                               " AND approval = 'approved' AND entity GLOB :pattern AND attr = :attr AND value IS NOT NULL",

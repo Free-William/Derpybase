@@ -190,8 +190,12 @@ def t12_c78_keyset():
         check("proposed-only key excluded from " + prefix + "exploration", r["exploration"] and r["count"] == 0)
     for expr in ("paid_delta < abc", "paid_delta = 42x", "paid_delta in (42|bad)", "paid_delta = NaN",
                  "via(~member_key/paid_delta) > bad"):
-        r = sl.keyset(conn, expr, "member" if expr.startswith("via") else "hwclm")
+        kind, hidden = ("member", "member_key") if expr.startswith("via") else ("hwclm", "paid_delta")
+        r = sl.keyset(conn, expr, kind)
         check("refuse invalid numeric comparison " + expr, "numeric" in r["status"])
+        denied = sl.keyset(conn, expr, kind, audience="public")
+        check("audience precedes numeric validation " + expr,
+              denied["status"] == "'%s' is internal; audience is public" % hidden)
     check("numeric IN and equality agree", sl.keyset(conn, "paid_delta in (42)", "hwclm")["count"] ==
           sl.keyset(conn, "paid_delta = 42", "hwclm")["count"] > 0)
 

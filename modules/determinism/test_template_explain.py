@@ -384,6 +384,70 @@ class TemplateExplain(unittest.TestCase):
         self.assertFalse(bad_sum["rewrite_kept"])
         self.assertEqual(bad_sum["source"], "template")
 
+    def test_caption_and_calendar_key_contexts_pass_while_wrong_claims_fail(self):
+        # e18-like: unquoted multi-word caption "Claim count" with summarize=sum.
+        e18_rows = [
+            {"subject": "column:fct_claim.claim_count", "attr": "role", "value": "measure", "origin": "savant",
+             "note": "confidence 0.70; val:is_num (+1.7)"},
+            {"subject": "column:fct_claim.claim_count", "attr": "summarize", "value": "sum", "origin": "savant",
+             "note": "confidence 1.00; val:int_only (+0.7)"},
+            {"subject": "column:fct_claim.claim_count", "attr": "caption", "value": "Claim count", "origin": "savant",
+             "note": "confidence 1.00; word table: claim->claim count->count"},
+            {"subject": "column:fct_claim.claim_count", "attr": "folder", "value": "Claims", "origin": "savant",
+             "note": "confidence 1.00; rule: from the table it describes"},
+            {"subject": "column:fct_claim.claim_count", "attr": "hidden", "value": "false", "origin": "savant",
+             "note": "confidence 0.70; shown"},
+        ]
+        for good in (
+            "fct_claim.claim_count is a measure captioned Claim count in the Claims folder, summed by default, and it is shown.",
+            "The proposal would show Claim count as a measure in the Claims folder and summarize its integer values by sum.",
+        ):
+            with self.subTest(e18_good=good):
+                res = TE.serve_explain(e18_rows, rewrite=good)
+                self.assertTrue(res["rewrite_kept"], res)
+
+        for bad in (
+            "Claim count is a measure. Count it.",
+            "fct_claim.claim_count is a measure captioned Claim count, summarized by count.",
+            "fct_claim.claim_count is a measure summarized by Claim count.",
+            "fct_claim.claim_count is a measure, so confirm it really is a count to add up.",
+        ):
+            with self.subTest(e18_bad=bad):
+                res = TE.serve_explain(e18_rows, rewrite=bad)
+                self.assertFalse(res["rewrite_kept"], res)
+                self.assertTrue(any("count" in msg for _, msg in res["rejected"]), res["rejected"])
+
+        # e26-like: role=date with hidden note "a fact's copy of the calendar key".
+        e26_rows = [
+            {"subject": "column:fct_claim.paid_month", "attr": "role", "value": "date", "origin": "savant",
+             "note": "confidence 0.41; links to the calendar dim_month.month_key (0.97)"},
+            {"subject": "column:fct_claim.paid_month", "attr": "caption", "value": "Paid month", "origin": "savant",
+             "note": "confidence 1.00; word table: paid->paid month->month"},
+            {"subject": "column:fct_claim.paid_month", "attr": "folder", "value": "Time", "origin": "savant",
+             "note": "confidence 1.00; rule: from the table it describes"},
+            {"subject": "column:fct_claim.paid_month", "attr": "hidden", "value": "true", "origin": "savant",
+             "note": "confidence 0.41; a fact's copy of the calendar key"},
+        ]
+        for good in (
+            "fct_claim.paid_month is a date captioned Paid month in the Time folder, and it is hidden as a copy of the calendar key.",
+            "fct_claim.paid_month is proposed as a date (confidence 0.41). It is hidden as a fact's copy of the calendar key (confidence 0.41).",
+            'The proposal is to classify "Paid month" as a date in the Time folder (confidence 0.41), based on its link to the calendar key dim_month.month_key (0.97). It would be hidden because it is the fact table\'s copy of the calendar key.',
+        ):
+            with self.subTest(e26_good=good):
+                res = TE.serve_explain(e26_rows, rewrite=good)
+                self.assertTrue(res["rewrite_kept"], res)
+
+        for bad in (
+            "fct_claim.paid_month is a key in the Time folder.",
+            "fct_claim.paid_month is a calendar key in the Time folder.",
+            "fct_claim.paid_month is proposed as a calendar key.",
+            "fct_claim.paid_month looks like the calendar key.",
+        ):
+            with self.subTest(e26_bad=bad):
+                res = TE.serve_explain(e26_rows, rewrite=bad)
+                self.assertFalse(res["rewrite_kept"], res)
+                self.assertTrue(any("key" in msg for _, msg in res["rejected"]), res["rejected"])
+
 
 if __name__ == "__main__":
     unittest.main()

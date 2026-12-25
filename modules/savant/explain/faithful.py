@@ -236,10 +236,12 @@ def _template_label_spans(text, rows):
     return _template_spans(text, rows)[0]
 
 
-def _rationale_phrases(rows):
+def _rationale_phrases(rows, attrs=None):
     """Multi-word rationale phrases copied from row notes (single words are never exempted in free prose)."""
     seen, out = set(), []
     for r in rows:
+        if attrs is not None and r.get("attr") not in attrs:
+            continue
         note = (r.get("note") or "").strip()
         if not note:
             continue
@@ -252,20 +254,98 @@ def _rationale_phrases(rows):
     return out
 
 
+_NON_MODIFIER_WORDS = frozenset({
+    "a", "an", "the", "is", "are", "was", "were", "be", "been", "being",
+    "as", "like", "by", "of", "to", "in", "for", "from", "on", "at", "with",
+    "it", "its", "this", "that", "these", "those", "or", "and", "not", "no",
+})
+_ALL_DOMAIN_WORDS = frozenset(w for dom in DOMAINS.values() for w in dom)
+_LABEL_PREDICATE_PREFIX = re.compile(
+    r"(?:(?<![a-z0-9])(?:is|are|was|were|be|as|like|by|with|using|role|summarize|summarized|aggregate|aggregated|per)"
+    r"(?:\s+(?:a|an|the))?\s+)$",
+    re.I,
+)
+
+
+def _multiword_labels(rows):
+    """Multi-word caption/folder values with at least two non-article words."""
+    seen, out = set(), []
+    for r in rows:
+        if r.get("attr") not in ("caption", "folder"):
+            continue
+        val = (r.get("value") or "").strip().lower()
+        toks = re.findall(r"[a-z]+", val)
+        content = [t for t in toks if t not in ("a", "an", "the")]
+        if len(content) >= 2 and val not in seen:
+            seen.add(val)
+            out.append(val)
+    out.sort(key=len, reverse=True)
+    return out
+
+
+def _mask_multiword_labels(plain, rows):
+    """Mask exact multi-word copied captions/folders in non-predicative positions."""
+    for label in _multiword_labels(rows):
+        words = r"\s+".join(re.escape(tok) for tok in label.split())
+        pat = re.compile(r"(?<![a-z0-9])" + words + r"(?![a-z0-9])", re.I)
+        out, pos = [], 0
+        for m in pat.finditer(plain):
+            out.append(plain[pos:m.start()])
+            if _LABEL_PREDICATE_PREFIX.search(plain[:m.start()]):
+                out.append(m.group(0))
+            else:
+                out.append(" ")
+            pos = m.end()
+        out.append(plain[pos:])
+        plain = "".join(out)
+    return plain
+
+
+def _note_modifier_domain_bigrams(rows):
+    """Contiguous modifier + domain-word bigrams copied from row notes (e.g. 'calendar key')."""
+    seen, out = set(), []
+    for phrase in _rationale_phrases(rows):
+        toks = re.findall(r"[a-z]+", phrase)
+        for a, b in zip(toks, toks[1:]):
+            if a not in _NON_MODIFIER_WORDS and b in _ALL_DOMAIN_WORDS:
+                pair = (a, b)
+                if pair not in seen:
+                    seen.add(pair)
+                    out.append(pair)
+    return out
+
+
 _RATIONALE_CUE = (
     r"(?:(?<![a-z0-9])(?:mostly\s+)?because\s+of|"
     r"(?<![a-z0-9])due\s+to|"
     r"(?<![a-z0-9])based\s+on|"
     r"(?<![a-z0-9])(?:reason|rationale|note)\s*:)\s+"
 )
+_HIDDEN_RATIONALE_CUE = r"(?:(?<![a-z0-9])(?:hidden|shown)\s+as)\s+"
+_NON_PREDICATIVE_PREP = r"(?:(?<![a-z0-9])(?:of|to|from)\s+(?:the|a|an|its|each|this|that)\s+)"
 
 
 def _mask_rationale_contexts(plain, rows):
-    """In free prose, mask copied multi-word rationales only after an explicit rationale cue."""
+    """In free prose, mask copied multi-word rationales only in explicit non-predicative contexts."""
     for phrase in _rationale_phrases(rows):
         words = r"\s+".join(re.escape(tok) for tok in phrase.split())
         plain = re.sub(
             r"(" + _RATIONALE_CUE + r")" + words + r"(?![a-z0-9])",
+            r"\1 ",
+            plain,
+            flags=re.I,
+        )
+    for phrase in _rationale_phrases(rows, attrs={"hidden"}):
+        words = r"\s+".join(re.escape(tok) for tok in phrase.split())
+        plain = re.sub(
+            r"(" + _HIDDEN_RATIONALE_CUE + r")" + words + r"(?![a-z0-9])",
+            r"\1 ",
+            plain,
+            flags=re.I,
+        )
+    for mod, word in _note_modifier_domain_bigrams(rows):
+        plain = re.sub(
+            r"(" + _NON_PREDICATIVE_PREP + r")" + re.escape(mod) + r"\s+" + re.escape(word) + r"(?![a-z0-9])",
             r"\1 ",
             plain,
             flags=re.I,
@@ -311,6 +391,8 @@ def check(text, rows, label_spans=None, rationale_spans=None):
         plain = _mask_rationale_contexts(plain, rows)
     plain = QUOTED.sub(" ", plain)                                           # a quoted caption/label is checked above
     plain = re.sub(r"\S*[a-z0-9][:_=.>#][^\s,()]+", " ", plain)           # names and feature ids copied from rows
+    if not label_spans:
+        plain = _mask_multiword_labels(plain, rows)
     said = set(re.findall(r"[a-z]+", plain))
     have = {r.get("attr"): r["value"] for r in rows}
     for attr, dom in DOMAINS.items():

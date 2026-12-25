@@ -8,6 +8,7 @@ the table or runs dry mid-task.
     python modules/handover/handover.py allowance --bus BUS --as codex --window-used 40 --window-resets 2026-12-04T23:10Z ...
     python modules/handover/handover.py budget --bus BUS [--listing L]
     python modules/handover/handover.py inbox --bus BUS --as gemini
+    python modules/handover/handover.py credits --log READS.txt [--handoffs-dir DIR] [--check-reply REPLY.md]
 
 Inputs are rows: memory.csv (the project memory, one row per memory file), the switchboard bus (work, claims,
 messages, time, allowances), rows/playbook.csv and rows/agents.csv in this folder, and optionally a GitHub pull
@@ -637,6 +638,12 @@ def main(argv=None):
     s = sub.add_parser("snapshot", help="memory files (markdown with front matter) -> memory.csv")
     s.add_argument("--memory-dir", required=True)
     s.add_argument("--out", required=True)
+    cr = sub.add_parser("credits", help="compute or check P28/P29 credit lines from a read log (W14)")
+    cr.add_argument("--log", dest="logs", action="append", default=[], help="read log file (.txt, .csv, .jsonl)")
+    cr.add_argument("--handoffs-dir", dest="handoffs_dir")
+    cr.add_argument("--scope", choices=("all", "record"), default="all")
+    cr.add_argument("--check-reply", dest="check_reply", help="audit a reply file against the read log")
+    cr.add_argument("--json", action="store_true")
     for name in ("build", "budget", "inbox", "allowance"):
         p = sub.add_parser(name)
         p.add_argument("--bus", required=(name != "build"), help="the Switchboard Bus folder")
@@ -672,6 +679,26 @@ def main(argv=None):
         rows = snapshot(a.memory_dir)
         write_rows(rows, MEM_FIELDS, a.out)
         print("%d memories -> %s" % (len(rows), a.out))
+        return
+    if a.cmd == "credits":
+        det_dir = os.path.join(ROOT, "modules", "determinism")
+        if det_dir not in sys.path:
+            sys.path.insert(0, det_dir)
+        import credits as cr_mod  # noqa: E402
+        res = cr_mod.compute_credits(log_paths=a.logs, handoffs_dir=a.handoffs_dir, scope=a.scope)
+        if a.check_reply:
+            with open(a.check_reply, encoding="utf-8", errors="replace") as fh:
+                errs = cr_mod.audit_reply(res, fh.read())
+            if errs:
+                for err in errs:
+                    sys.stderr.write("FAIL: %s\n" % err)
+                sys.exit(1)
+            print("ok: credit lines match read log")
+            return
+        if a.json:
+            print(json.dumps(res, indent=2, ensure_ascii=False))
+        else:
+            sys.stdout.write(cr_mod.render_credits(res))
         return
     if a.cmd == "build":
         files = build(a.memory, a.bus, a.out, a.listing, a.prs)

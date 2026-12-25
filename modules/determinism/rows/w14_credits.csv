@@ -1,0 +1,55 @@
+id,order,community,label,scope,pattern,source,notes
+C01,1,hearth,Hearth (Ember),record,**/self-hearth.csv,homes.csv,Hearth Self rows
+C02,1,hearth,Hearth (Ember),record,**/status-ember.md,homes.csv,Ember community status
+C03,1,hearth,Hearth (Ember),record,**/status-hearth.md,homes.csv,Hearth community status
+C04,1,hearth,Hearth (Ember),record,modules/derpish/rows/more/hearth/**,homes.csv,Hearth Derpish breakout pack
+C05,1,hearth,Hearth (Ember),record,modules/pocket-kin/packs/hearth/**,homes.csv,Hearth pocket-kin pack
+C06,1,hearth,Hearth (Ember),holding,modules/handover/**,self-hearth.csv,Relay Ashby handover module held by Hearth
+C07,1,hearth,Hearth (Ember),holding,modules/dossier/**,self-hearth.csv,Biddy Dossett dossier module held by Hearth
+C08,2,mend,Mend (Patch),record,**/self-mend.csv,homes.csv,Mend Self rows
+C09,2,mend,Mend (Patch),record,**/status-patch.md,homes.csv,Patch community status
+C10,2,mend,Mend (Patch),record,**/status-mend.md,homes.csv,Mend community status
+C11,2,mend,Mend (Patch),record,modules/derpish/rows/more/mend/**,homes.csv,Mend Derpish breakout pack
+C12,2,mend,Mend (Patch),record,modules/pocket-kin/packs/mend/**,homes.csv,Mend pocket-kin pack
+C13,2,mend,Mend (Patch),holding,modules/savant/**,homes.csv,Architect-curators working with Savant
+C14,3,workshop,Workshop (Rivet),record,**/self-workshop.csv,homes.csv,Workshop Self rows
+C15,3,workshop,Workshop (Rivet),record,**/status-rivet.md,homes.csv,Rivet community status
+C16,3,workshop,Workshop (Rivet),record,**/status-workshop.md,homes.csv,Workshop community status
+C17,3,workshop,Workshop (Rivet),record,modules/derpish/rows/more/workshop/**,homes.csv,Workshop Derpish breakout pack
+C18,3,workshop,Workshop (Rivet),record,modules/pocket-kin/packs/workshop/**,homes.csv,Workshop pocket-kin pack
+C19,3,workshop,Workshop (Rivet),holding,modules/fleet/**,self-workshop.csv,Hammer Boxley fleet module held by Workshop
+C20,3,workshop,Workshop (Rivet),holding,testing/usability/**,homes.csv,Ratchet Floorwalker usability floor held by Workshop
+C21,3,workshop,Workshop (Rivet),holding,tools/mutate/**,self-workshop.csv,Mutation harness held by Workshop
+C22,3,workshop,Workshop (Rivet),holding,tools/property-rows/**,homes.csv,Property-row break checks held by Workshop
+C23,4,orchard,Orchard (Bramble),record,**/self-orchard.csv,homes.csv,Orchard Self rows
+C24,4,orchard,Orchard (Bramble),record,**/status-bramble.md,homes.csv,Bramble community status
+C25,4,orchard,Orchard (Bramble),record,**/status-orchard.md,homes.csv,Orchard community status
+C26,4,orchard,Orchard (Bramble),record,modules/derpish/rows/more/orchard/**,homes.csv,Orchard Derpish breakout pack
+C27,4,orchard,Orchard (Bramble),record,modules/pocket-kin/packs/orchard/**,homes.csv,Orchard pocket-kin pack
+C28,4,orchard,Orchard (Bramble),holding,modules/almanac/**,self-orchard.csv,Almanac Sprout forecast ledger held by Orchard
+C29,4,orchard,Orchard (Bramble),holding,modules/bi-blend/**,self-orchard.csv,Grafton Blend module held by Orchard
+C30,4,orchard,Orchard (Bramble),holding,modules/forks/**,homes.csv,Decision forks and exploration trees held by Orchard
+C31,4,orchard,Orchard (Bramble),holding,modules/terrain/**,homes.csv,Terrain exploration trees held by Orchard
+C32,5,kite,Kite (Skye),record,**/self-kite.csv,homes.csv,Kite Self rows
+C33,5,kite,Kite (Skye),record,**/status-skye.md,homes.csv,Skye community status
+C34,5,kite,Kite (Skye),record,**/status-kite.md,homes.csv,Kite community status
+C35,5,kite,Kite (Skye),record,modules/derpish/rows/more/kite/**,homes.csv,Kite Derpish breakout pack
+C36,5,kite,Kite (Skye),record,modules/pocket-kin/packs/kite/**,homes.csv,Kite pocket-kin pack
+C37,5,kite,Kite (Skye),holding,modules/swatch/**,self-kite.csv,Swatch Hartley colour check held by Kite
+C38,5,kite,Kite (Skye),holding,modules/pinboard/**,self-kite.csv,Pinny Corkwell portfolio held by Kite
+C39,5,kite,Kite (Skye),holding,semantic-layer/ux/feel/**,homes.csv,Feel library held by Kite
+C40,5,kite,Kite (Skye),holding,semantic-layer/ux/engines/**,homes.csv,Visual engines held by Kite
+C41,6,lantern,Lantern (Wick),record,**/self-lantern.csv,homes.csv,Lantern Self rows
+C42,6,lantern,Lantern (Wick),record,**/status-wick.md,homes.csv,Wick community status
+C43,6,lantern,Lantern (Wick),record,**/status-lantern.md,homes.csv,Lantern community status
+C44,6,lantern,Lantern (Wick),record,modules/derpish/rows/more/lantern/**,homes.csv,Lantern Derpish breakout pack
+C45,6,lantern,Lantern (Wick),record,modules/pocket-kin/packs/lantern/**,homes.csv,Lantern pocket-kin pack
+C46,6,lantern,Lantern (Wick),holding,modules/bi-improve/**,self-lantern.csv,Primm Labelwright BI audit held by Lantern
+C47,6,lantern,Lantern (Wick),holding,modules/data-io/**,self-lantern.csv,Ferry Inwick data-io held by Lantern
+C48,7,green,The Green (Chorus),record,**/self-green.csv,homes.csv,The Green Self rows
+C49,7,green,The Green (Chorus),record,**/status-chorus.md,homes.csv,Chorus community status
+C50,7,green,The Green (Chorus),record,**/status-green.md,homes.csv,The Green community status
+C51,7,green,The Green (Chorus),record,modules/derpish/rows/more/green/**,homes.csv,The Green Derpish breakout pack
+C52,7,green,The Green (Chorus),record,modules/pocket-kin/packs/green/**,homes.csv,The Green pocket-kin pack
+C53,7,green,The Green (Chorus),holding,modules/green/**,self-green.csv,Moss Ledgerleaf green ledger held by The Green
+C54,7,green,The Green (Chorus),holding,modules/switchboard/communities/**,homes.csv,Cross-community board held by The Green

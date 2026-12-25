@@ -16,6 +16,12 @@ So each **timeline** is one road database history took (or could have), rebuilt 
 | `bench.py` | Runs every workload on DuckDB (1 thread and all), SQLite and every try with a command. DuckDB's answer is the reference: a try that disagrees is never timed as a win. |
 | [`tries/example/run.py`](tries/example/run.py) | The try contract in 30 lines. Copy it. |
 
+## Why-hard (Will, 12-25)
+
+[`why-hard/`](why-hard/README.md) walks the same eras asking, at every piece of forced code, "why can't this be data?":
+17 steps, the roots of today's host code weighed by measured lines, nine paths, and a first try (the kernel gate as one
+lookup table, folded back to its 13 rows, proved equal in Verilog).
+
 ## The workloads
 
 | | Question | Stands for |

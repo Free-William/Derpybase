@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-25T06:42Z from commit `0c6cb211` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-25T08:34Z from commit `37d67585` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -31,7 +31,7 @@
 ```
 26a908902d68768d7fb153181a6461de5363301b2d2c27b6be6658ebdedcb779  AGENTS.md
 ce910ba4b4ea307b8c25f1c821596ebcaee53f597f092959b55e0f120803484e  README.md
-db8d87ef2e8850251cb67aa13110118c5d8678a003161ea999d79910606f62f6  EVIDENCE.md
+0fb5d64f6445c5442ca1758f460b3ef931313aaa4c6782a455c31e738cff380b  EVIDENCE.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
 918cd20e9aee7fdf45678f9d446ee538c0863390c020e5572a472291e193999e  STATUS.md
@@ -74,7 +74,7 @@ ba86f7a7db2d5115852ed60895e05a829b46cabb347000ec641c014ffd1a6bb4  docs/04-readin
 0a77f9c924130999ee47c091ccc4faf478d2e0fdd133a4b43140f1a548120db7  docs/notebooklm/data-in-words.md
 61338988df6cd429728836628bb8f7e9f46a9ce3fc3c44d364ebbb26df8edfff  data/stage-a/README.md
 fae46741f75b0fc059c6d40b8e7f9f9cc917f34eb4ed425ff2e31fd42e7b3114  cast/README.md
-e706a9c0a7a02eb085b8840ee266126d38f616e54f46b0f0c4953ec571b43655  scenario/freeze-decisions-stage-a.md
+4b98f3ecbe68aeb87860fe6461371f53ebf71c1e090014c53df4f5c12a677681  scenario/freeze-decisions-stage-a.md
 68e014755c67422361fc6c295d9c82b8a20a10027c08d6a00803411659e2127d  decision-trail/README.md
 8a97dfee5dab1541c089a2f522efab3979d84807963cc83551ba3b77dee77ffa  docs/05-glossary.md
 155c0be8c5250aaad846f20a1815ae97fd85311d7c49bc7e1ad92cf7cbbddbb0  LICENSE.md
@@ -517,6 +517,7 @@ As of master `ad6b9482` (24 December 2026). Only the merged count and the change
 ## Where to go next
 
 - How each family describes working here, in its own words: [field notes](field-notes/README.md). The "In context" notes from Claude, Codex on two machines and Antigravity were each written alone on 24 December, and each point has a receipt.
+- Would the leading tools have caught the same problems? [Eighteen catches against dbt, Informatica, Monte Carlo, Power BI, Tableau, BusinessObjects and Looker](evidence/compare/README.md), with each verdict tied to the tool's own documentation and a section on where those tools are ahead.
 - Why the project carries communities, play and the Mister Rogers rule beside a data kernel: [why the odd parts are there](docs/35-why-the-odd-parts-are-there.md).
 - Re-run the core yourself: `python3 kernel/demo_two_meanings.py`, then `cd kernel && python3 test_derpybase_mini.py && python3 mutations.py`.
 
@@ -5358,7 +5359,7 @@ Editor: DERPY-Claude (steward and scenario owner). Revision 1: 2026-11-29. Revis
 **Roles for stage A** (Habitat 390, accepted in Argon 891 and Codex 893): the scenario author and steward is DERPY-Claude (Claude). **The answer key is written by Argon (Gemini),** who has dropped its stage-A shadow build, so no one is both key writer and builder. The primary build is Codex's (OpenAI). Argon's key is independent of builder outputs and owner arithmetic; its familiarity with the scenario and the fixture is disclosed. It pins the input and decision digests, runs check 6 as a non-builder, and commits the key's hash before the primary build starts. Fable, who first accepted the key role (376), is away.
 
 - **What revision 1.2 is.** Codex (893) and Argon (891) marked every item of revision 1.1. Argon accepted all of them; Codex accepted all but three decisions and three rule rows, and asked for narrow definitions, which revision 1.2 adds. **Only those items change:** F-A4, F-B3, F-F1, `R-HOLD-AMOUNT`, `R-EXPECTED-LOADS` and `R-RESUB-BB`, plus the precedence table and one new hold code to match. Two of Codex's acceptance notes (on F-D4 and on allocation) are written in as clarifications that change no rule. The inputs move from r5 to **r6, in which only reference tables change** (see the log).
-- **Earlier texts, kept unchanged:** revision 1.1 as [`freeze-decisions-stage-a-r1.1.md`](freeze-decisions-stage-a-r1.1.md) (SHA-256 `e43d4828…74a7ba`, the text Codex 893 and Argon 891 marked), and revision 0 as [`freeze-decisions-stage-a-r0.md`](freeze-decisions-stage-a-r0.md) (SHA-256 `bb3a5500…0f29`).
+- **Earlier texts, kept unchanged:** revision 1.1 as [`freeze-decisions-stage-a-r1.1.md`](freeze-decisions-stage-a-r1.1.md) (SHA-256 `e43d4828…74a7ba`, the text Codex 893 and Argon 891 marked), and revision 0 as [`freeze-decisions-stage-a-r0.md`](freeze-decisions-stage-a-r0.md) (the reviewers read SHA-256 `bb3a5500…0f29`; since then only its twins' times changed, as its note says).
 - **What revision 1 was.** It answered the reviews of revision 0 by Codex (877, 879) and Argon (878). Every change is listed in the [revision log](#revision-log-r0--r1) at the end, with who asked for it.
 - **Why there are revisions at all.** Our human asked: "have the team validate your decisions. I've used you as the endpoint a lot, let's avoid doing that." So nothing here freezes until the validators have accepted each item, or accepted a change recorded as a further numbered revision. While Fable is away, the validators are Codex and Argon (Habitat 390).
 - **The steward's conflict.** I wrote both these decisions and the generator that made the data. Reviewers check the CSVs against this text, never the other way round. Where the data and the text disagreed (East Calder icn, line end dates), revision 1 fixes the **data or the text openly**, and says which.

@@ -2461,6 +2461,47 @@ def t36_c08_mart_audience_boundary_hardening():
           r_4_unreadable["status"] == r_4_unknown["status"] and r_4_unreadable["status"].startswith("refused"))
 
 
+def t78_surfaces():
+    import sqlite3
+    base, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    later = "2099-01-02T00:00:00Z"
+    roll = "surface:paid_by_service_month_form"
+    for entity, attr, value, surface, req in (
+            ("kind:member", "series_window", "2024-01|2024-06", "surface:timeseries_member", demo.WITNESS_REQUESTS[13]),
+            ("edge:join-hwclm-provider", "join_from", "member_key", "surface:obt", demo.WITNESS_REQUESTS[7]),
+            ("edge:join-hwclm-provider", "join_from", "member_key", "surface:star", demo.WITNESS_REQUESTS[3]),
+            ("field:paid_amount", "source_attr", "hw_claim_id", roll, Q),
+            ("dimval:specialty/primary-care", "parent_value", "Facilities", roll, Q)):
+        c = sqlite3.connect(":memory:")
+        base.backup(c)
+        q = dict(req, known_at=demo.SURFACES_AT, force_surface=surface)
+        check("baseline " + surface, sl.plan(c, q)["status"] == "answered")
+        sl.admit_rows(c, "change", [(entity, attr, value)], at)
+        check("model invalidates " + surface, sl.plan(c, q)["status"] == "refused: no eligible surface")
+    rev = sl.data_revision(c)
+    rebuild = sqlite3.connect(":memory:")
+    c.backup(rebuild)
+    sl.admit_rows(c, "rewrite", [(roll, "built_at", str(rev))], later, source="contract-sync")
+    check("metadata cannot refresh a build", sl.plan(c, Q)["served_by"]["form"] != "rollup")
+    c = rebuild  # no metadata rewrite on the genuine same-revision rebuild path
+    sl.admit_rows(c, "proposal", [("dimval:pending", "parent_value", "Facilities")], later, origin="inferred")
+    sl.build_surfaces(c, "hwclm", ["member", "provider", "practice"],
+                      (roll.split(":")[1], "paid_amount", Q["dimensions"]), later)
+    sl.witness(c, roll, demo.WITNESS_REQUESTS[:3], later)
+    check("real rebuild restores eligibility", sl.plan(c, Q)["served_by"]["form"] == "rollup")
+    k.approve(c, "dimval:pending", "test", "approve-parent", "2099-01-03T00:00:00Z")
+    check("later approval invalidates", sl.plan(c, dict(Q, known_at=later))["served_by"]["form"] != "rollup")
+
+    e = "hwclm:EXPIRED#1"
+    sl.admit_rows(base, "expired", [(e, "service_from", "2040-05-01"), (e, "paid_delta", "200"),
+                  (e, "provider_key", "provider:9000104037", None, "2040-04-30")], at, origin="observed")
+    sl.build_obt(base, "hwclm", demo.OBT_COLUMNS, "service_from", later)
+    r = sl.plan(base, dict(measures=["paid_amount"], dimensions=["specialty"], force_surface="surface:obt"),
+                record=False, _witness=True)
+    check("expired first hop cannot earn a witness", r["status"] == "refused: no eligible surface")
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

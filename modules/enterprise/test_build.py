@@ -10,6 +10,15 @@ import build as b  # noqa: E402
 
 
 class Ledger(unittest.TestCase):
+    def test_accounts_claims_count_the_mutant_rows(self):
+        import csv
+        path = os.path.join(os.path.dirname(__file__), "..", "accounts", "mutants.csv")
+        with open(path, encoding="utf-8", newline="") as fh:
+            count = len(list(csv.DictReader(fh)))
+        refs = {r["id"]: r["reference"] for r in b.read("claims.csv")}
+        for key in ("E14", "E15"):
+            self.assertIn("%d deliberate breaks" % count, refs[key])
+
     def test_rows_are_clean_and_page_is_current(self):
         self.assertEqual(b.problems(), [])
         self.assertEqual(b.main(["--check"]), 0)

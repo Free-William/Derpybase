@@ -28,6 +28,13 @@ class TestAccountsHud(unittest.TestCase):
     def tearDown(self):
         self.conn.close()
 
+    def test_preview_preserves_transaction_and_receipts(self):
+        before = self.conn.execute("SELECT count(*) FROM receipts").fetchone()
+        self.conn.execute("BEGIN")
+        hud.collect_hud_data(self.conn, self.asker, self.at, self.on)
+        self.assertTrue(self.conn.in_transaction)
+        self.assertEqual(before, self.conn.execute("SELECT count(*) FROM receipts").fetchone())
+
     def test_hud_data_matches_accounts_rows_and_leaks_zero_values(self):
         data = hud.collect_hud_data(self.conn, self.asker, self.at, self.on)
         live_roles = ac.role_admin(self.conn, self.at, self.on)
@@ -45,10 +52,10 @@ class TestAccountsHud(unittest.TestCase):
         si_results = {s["result"] for s in data["rights_audit"]["sign_ins"]}
         self.assertEqual(si_results, {"pass", "refused"})
 
-        # Every What-If result matches accounts.what_if contract: written=False, receipt present, no claim values
+        # Every What-If result matches accounts.what_if contract: written=False, no receipt, no claim values
         bob_east = data["what_if"]["user:bob"]["join:grp:east-analysts"]
         self.assertFalse(bob_east["written"])
-        self.assertTrue(bob_east["receipt"].startswith("whatif:"))
+        self.assertNotIn("receipt", bob_east)
         self.assertGreater(len(bob_east["rows_gained"]), 0)
         # Ensure zero claim diagnosis / amount values leaked into what_if payload
         whatif_blob = json.dumps(data["what_if"])
@@ -76,6 +83,9 @@ class TestAccountsHud(unittest.TestCase):
         # Inject an adversarial XSS probe into a principal label to verify safe JSON escaping
         data["principals"][0]["label"] = "</script><script>alert('xss')</script>"
         html_text = hud.build_hud_html(data, default_look="tactical-command")
+        self.assertIn("sim.readable_rows_gained", html_text)
+        self.assertNotIn("sim.rows_gained", html_text)
+        self.assertNotIn("sim.receipt", html_text)
 
         # Embedded script JSON must never contain raw </script>
         m_json = re.search(r'<script id="hud-data" type="application/json">(.*?)</script>', html_text, re.S)

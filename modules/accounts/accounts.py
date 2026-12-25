@@ -287,9 +287,20 @@ def what_if(conn, asker, p, at, on, join=(), leave=(), kind="claim", obj=None, r
     set rights can ask."""
     snap = _rights_on(conn, at, on)
     _require(snap, asker, ("audit_rights", "set_rights"), "rights")
-    for g in list(join) + list(leave):
-        if g not in snap.ents or snap.kind(g) != "group":
+    if p not in snap.principals() or not snap.ents[p]["_approved"]:
+        raise k.Refusal(["%s isn't an approved principal" % p])
+    accounts = Accounts(conn, known_at=at, on=on or _iso_date(at)).accounts()
+    active = all(a.get("acct.status") == "active" for a in accounts.values() if a.get("acct.principal") == p)
+    join, leave = list(join), list(leave)
+    for g in join + leave:
+        if g not in snap.ents or snap.kind(g) != "group" or not snap.ents[g]["_approved"]:
             raise k.Refusal(["%s isn't a group in the rights rows" % g])
+
+    for g in leave:
+        if g in snap.groups(p) and not any(
+                e.get("kind") == "member_of" and e.get("from") == p and e.get("to") == g and e["_approved"]
+                for e in snap.edges):
+            raise k.Refusal(["%s is inherited, leave a direct group instead" % g])
 
     def picture(s):
         rows = {e for e, d in s.visible(p, kind).items() if d["visible"]}
@@ -298,7 +309,7 @@ def what_if(conn, asker, p, at, on, join=(), leave=(), kind="claim", obj=None, r
         pairs = sorted({(g.get("capability"), g.get("object")) for _, g in s._grant_items})
         caps = {"%s on %s" % cp for cp in pairs if s.can(p, cp[0], cp[1])["allowed"]}
         # what a read would really return (break-it WHATIF-01): the read capability and a readable column too
-        can_read = s.can(p, rt._read_cap(s, p), target)["allowed"] and any(t in ("show", "mask") for t in cols.values())
+        can_read = active and s.can(p, rt._read_cap(s, p), target)["allowed"] and any(t in ("show", "mask") for t in cols.values())
         return rows, cols, caps, sorted(s.groups(p)), can_read
 
     target = obj or "project:%ss" % kind

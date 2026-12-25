@@ -12,7 +12,7 @@ Every big choice here was made on purpose, and most of them go against what's us
 
 **Hold, don't guess.** The gate admits a batch, refuses it whole, or holds what it can't place for a person. *Why:* a confident wrong answer costs more than a visible open question, for people and for AIs. [The kernel](../kernel/README.md).
 
-**Data first, code last.** Rules, behaviour and settings are rows wherever rows can do the job, even at a small cost in speed. *Why:* rows explain themselves, read the same in every tool, and can be checked from the database, while code can hide a problem the data never shows. This site's own menu, parts lists and map are rows ([pages/rows](rows/)).
+**Data first, code last, never code alone.** Rules, behaviour and settings are rows wherever rows can do the job, even at a small cost in speed. When code really is needed, the same logic is kept as rows too, with a check that the two agree. *Why:* rows explain themselves, read the same in every tool, and can be checked from the database, while logic that lives only in code goes opaque to every later fix and analysis. This site's own menu, parts lists and map are rows ([pages/rows](rows/)).
 
 **The core line falls on dependency, not fanciness.** Anything that needs only the rows, the spec, the standard library and a browser is core. Anything that reaches an outside tool or account is an adapter. *Why:* the core can't break when Tableau or a cloud service changes, and it stays small enough to read. [The core line](../spec/candidate-core-and-modules.md), checked in CI.
 
@@ -36,7 +36,7 @@ Every big choice here was made on purpose, and most of them go against what's us
 
 **One kind of tool at a time.** BI comes first, Tableau and then Power BI: match what they do to set the bar, then go where they don't, into tall tables, flows and networks. Every module either blends with what you already run or fills a gap. Analytics and data mining are next.
 
-**Data first, code last.** Rules, behaviour and settings are rows wherever rows can do the job, and code is for what's left. Rows explain themselves, read the same in every tool and can be checked from the database. Code can hide a problem that the data never shows. When the two are close we take rows, even at a small cost in speed.
+**Data first, code last, never code alone.** Rules, behaviour and settings are rows wherever rows can do the job, and code is the last resort for what's left. Even then the code is never the only copy: the same logic sits beside it as rows (Derpish next to the Python), held equal by a check, so it can still be explained, queried and replaced like data. Rows explain themselves, read the same in every tool and can be checked from the database. Code alone can hide a problem that the data never shows, and the worst case is ad-hoc code quietly standing in for an architectural answer. When the two are close we take rows, even at a small cost in speed.
 
 <!-- parts:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->

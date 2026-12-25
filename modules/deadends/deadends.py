@@ -386,4 +386,4 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    sys.exit(FX.finish(main(sys.argv)))  # a replay that left logged effects unused is refused here (EF6)

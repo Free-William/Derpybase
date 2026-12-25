@@ -42,12 +42,22 @@ MODES = {r["mode"]: r for r in _rows("modes.csv")}
 SETTINGS = {r["name"]: r for r in _rows("settings.csv")}
 COLUMNS = [r["column"] for r in _rows("log-columns.csv")]
 CHECKS = {r["id"]: r["says"] for r in _rows("checks.csv")}
+FATAL = {r["id"]: r["fatal"] == "yes" for r in _rows("checks.csv")}  # a refusal ends the run unless its row says no
 
 
 class EffectError(Exception):
     def __init__(self, cid, detail=""):
         self.id = cid
         super().__init__("%s %s%s" % (cid, CHECKS[cid], ": " + detail if detail else ""))
+
+
+def refuse(cid, detail=""):
+    """A refusal from checks.csv. Fatal (the row says fatal=yes): raise, so the run stops with a non-zero exit.
+    Otherwise it is said on stderr and the run goes on; no row says that today."""
+    err = EffectError(cid, detail)
+    if FATAL[cid]:
+        raise err
+    sys.stderr.write("effects: warning: %s\n" % err)
 
 
 def _sha(b):
@@ -69,7 +79,7 @@ def read_log(path):
     prev = ""
     for i, r in enumerate(rows, 2):
         if _chain(prev, r) != r["chain"]:
-            raise EffectError("EF4", "%s line %d" % (os.path.basename(path), i))
+            refuse("EF4", "%s line %d" % (os.path.basename(path), i))
         prev = r["chain"]
     return rows
 
@@ -85,7 +95,7 @@ class Effects:
             raise ValueError("mode %s needs a log (DERPY_EFFECTS_LOG)" % mode)
         if mode == "replay":
             if not root:
-                raise EffectError("EF7")
+                refuse("EF7")
             self.logged = read_log(log)
             self.at = 0
         elif mode == "live":
@@ -132,7 +142,7 @@ class Effects:
         """One effect. `live` serves it from the world and returns (bytes, value, source); `out` is the bytes an
         output carries. Returns the answer's bytes (input kinds) or None (output kinds)."""
         if kind not in KINDS:
-            raise EffectError("EF1", kind)
+            refuse("EF1", kind)
         inward = KINDS[kind]["direction"] == "in"
         if self.mode == "off":
             return live()[0]
@@ -149,11 +159,11 @@ class Effects:
             return b if inward else None
         # replay: answer from the log, in order, never from the world
         if self.at + 2 > len(self.logged):
-            raise EffectError("EF5", "step %d, %s %s" % (self.seq, kind, ask))
+            refuse("EF5", "step %d, %s %s" % (self.seq, kind, ask))
         q, a = self.logged[self.at], self.logged[self.at + 1]
         self.at += 2
         if (q["role"], q["kind"], q["ask"], a["role"], a["seq"]) != ("request", kind, ask, "response", q["seq"]):
-            raise EffectError("EF2", "step %s logged %s %s, asked %s %s" % (q["seq"], q["kind"], q["ask"], kind, ask))
+            refuse("EF2", "step %s logged %s %s, asked %s %s" % (q["seq"], q["kind"], q["ask"], kind, ask))
         if inward:
             if KINDS[kind]["kept"] == "inline":
                 b = a["value"].encode("utf-8")
@@ -164,12 +174,18 @@ class Effects:
                     with open(p, "rb") as fh:
                         b = fh.read()
             if _sha(b) != a["sha256"] or len(b) != int(a["size"]):
-                raise EffectError("EF3", "step %s, %s %s" % (q["seq"], kind, ask))
+                refuse("EF3", "step %s, %s %s" % (q["seq"], kind, ask))
             return b
         if _sha(out) != a["sha256"]:
-            raise EffectError("EF8", "step %s, %s %s" % (q["seq"], kind, ask))
+            refuse("EF8", "step %s, %s %s" % (q["seq"], kind, ask))
         live()
         return None
+
+    def finish(self, code=0):
+        """End of run, for a script's last line: sys.exit(FX.finish(main(sys.argv))). Closes (EF6 raises, so the exit is
+        non-zero) and returns the script's own exit code otherwise."""
+        self.close()
+        return code
 
     def close(self):
         """End of run: a replay must have used every logged effect (EF6)."""
@@ -178,7 +194,7 @@ class Effects:
         self.done = True
         if self.mode == "replay" and self.at < len(self.logged):
             r = self.logged[self.at]
-            raise EffectError("EF6", "next logged step %s, %s %s" % (r["seq"], r["kind"], r["ask"]))
+            refuse("EF6", "next logged step %s, %s %s" % (r["seq"], r["kind"], r["ask"]))
 
     # ---- the kinds
     def read_bytes(self, path):
@@ -244,8 +260,21 @@ def from_env(env=None):
     fx = Effects(get("DERPY_EFFECTS") or "off", get("DERPY_EFFECTS_LOG"), get("DERPY_EFFECTS_ROOT"),
                  get("DERPY_EFFECTS_CLOCK"), int(seed) if seed is not None else None)
     if fx.mode == "replay":
-        atexit.register(fx.close)
+        atexit.register(_close_at_exit, fx)
     return fx
+
+
+def _close_at_exit(fx):
+    """The backstop for a script that never calls close() or finish(). Python prints an exception raised in an atexit
+    handler and still exits 0, so a refusal here (EF6) ends the process with exit 1 itself, as any other refusal does.
+    Later atexit handlers are skipped then; the run is refused anyway."""
+    try:
+        fx.close()
+    except EffectError as e:
+        sys.stdout.flush()
+        sys.stderr.write("effects: refused: %s\n" % e)
+        sys.stderr.flush()
+        os._exit(1)
 
 
 def main(argv):

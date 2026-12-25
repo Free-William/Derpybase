@@ -175,6 +175,75 @@ class Adapter(unittest.TestCase):
             self.live()
 
 
+# A tiny script on the adapter that relies on the atexit backstop (no close or finish): live it reads a file and says
+# a line; with STOP_EARLY set it stops after the read, leaving the logged say unused.
+TINY = """import os, sys
+sys.path.insert(0, sys.argv[1])
+import effects
+FX = effects.from_env()
+FX.read_text(sys.argv[2])
+if not os.environ.get("STOP_EARLY"):
+    FX.say("done")
+"""
+
+
+def tiny_stops_early(effects_dir, tmp):
+    """Live run of the tiny script, then a replay that stops early. Returns the replay (refused means non-zero, EF6)."""
+    script, data, log = (os.path.join(tmp, n) for n in ("tiny.py", "in.txt", "tiny-run.csv"))
+    spit(script, TINY)
+    spit(data, "x\n")
+    base = {k: v for k, v in os.environ.items() if not k.startswith("DERPY_EFFECTS") and k != "STOP_EARLY"}
+    go = lambda env: subprocess.run([sys.executable, script, effects_dir, data], env=dict(base, **env),  # noqa: E731
+                                    capture_output=True, text=True)
+    live = go({"DERPY_EFFECTS": "live", "DERPY_EFFECTS_LOG": log})
+    assert live.returncode == 0, live.stderr
+    return go({"DERPY_EFFECTS": "replay", "DERPY_EFFECTS_LOG": log, "DERPY_EFFECTS_ROOT": os.path.join(tmp, "again"),
+               "STOP_EARLY": "1"})
+
+
+def refused(proc, cid):
+    return proc.returncode != 0 and cid in proc.stderr
+
+
+class Refusals(unittest.TestCase):
+    """Every refusal in checks.csv ends a replay with a non-zero exit, EF6 included (it is found only at the end)."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def test_every_refusal_is_fatal_and_raised_through_its_row(self):
+        src = slurp(os.path.join(HERE, "effects.py"))
+        self.assertNotIn("raise EffectError(", src)
+        for r in rows("checks.csv"):
+            self.assertEqual(r["fatal"], "yes", "%s: a run must not go on past a refusal" % r["id"])
+            self.assertTrue(r["why"].strip(), r["id"])
+            self.assertIn('refuse("%s"' % r["id"], src, r["id"])
+
+    def test_a_script_that_stops_early_in_replay_fails(self):
+        rep = tiny_stops_early(HERE, self.tmp)
+        self.assertTrue(refused(rep, "EF6"), (rep.returncode, rep.stderr))
+
+    def test_mutants_that_make_ef6_non_fatal_are_caught(self):
+        """Mutant 1: checks.csv says EF6 is not fatal. Mutant 2: the old wiring, atexit.register(fx.close), where
+        Python prints the refusal and exits 0. Either way the stopped-early replay exits 0, which the check catches."""
+        for name, path, old, new in (
+                ("row", "rows/checks.csv", "EF6,replay finished with effects left in the log,yes,",
+                 "EF6,replay finished with effects left in the log,no,"),
+                ("atexit", "effects.py", "atexit.register(_close_at_exit, fx)", "atexit.register(fx.close)")):
+            copy = os.path.join(self.tmp, name, "effects")
+            shutil.copytree(HERE, copy, ignore=shutil.ignore_patterns("__pycache__"))
+            p = os.path.join(copy, path)
+            text = slurp(p)
+            self.assertIn(old, text, name)
+            spit(p, text.replace(old, new))
+            rep = tiny_stops_early(copy, os.path.join(self.tmp, name))
+            self.assertFalse(refused(rep, "EF6"), "mutant %s was not caught: %s" % (name, rep.stderr))
+            self.assertEqual(rep.returncode, 0, name)
+
+
 class ConvertedScripts(unittest.TestCase):
     def test_no_effect_bypasses_the_adapter(self):
         """Every converted script reaches files, the clock, chance and the console only through the adapter."""
@@ -272,6 +341,29 @@ class DeadendsReplay(unittest.TestCase):
             all(os.path.exists(os.path.join(again, q)) and read(again, q) == b for q, b in zip(OUTPUTS, before))
         self.assertFalse(same, "a read past the adapter replayed as if it were intake")
         self.assertIn("EF8", rep.stderr)
+
+    def stop_early(self, name, checks=None):
+        """A replay of the live log by a copy of deadends.py that stops before its last line (one logged say unused)."""
+        box = sandbox(os.path.join(self.tmp, name))
+        p = os.path.join(box, "modules", "deadends", "deadends.py")
+        last = "        FX.say(f\"deadends: {len(data['deadends'])} rows, {len(calls(data))} branches drawn.\")\n"
+        src = slurp(p)
+        self.assertIn(last, src)
+        spit(p, src.replace(last, ""))
+        if checks:
+            c = os.path.join(box, "modules", "effects", "rows", "checks.csv")
+            spit(c, checks(slurp(c)))
+        return run(box, {"DERPY_EFFECTS": "replay", "DERPY_EFFECTS_LOG": self.log,
+                         "DERPY_EFFECTS_ROOT": os.path.join(self.tmp, name + "-again")})
+
+    def test_a_replay_that_stops_early_fails(self):
+        rep = self.stop_early("short")
+        self.assertTrue(refused(rep, "EF6"), (rep.returncode, rep.stderr))
+
+    def test_a_non_fatal_ef6_mutant_is_caught(self):
+        rep = self.stop_early("short-mutant", lambda t: t.replace("left in the log,yes,", "left in the log,no,"))
+        self.assertFalse(refused(rep, "EF6"), "EF6 made non-fatal still failed the run")
+        self.assertEqual(rep.returncode, 0, rep.stderr)
 
 
 if __name__ == "__main__":

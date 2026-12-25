@@ -18,18 +18,38 @@ class Screen(unittest.TestCase):
     def test_holds_what_must_not_go_public(self):
         self.assertIn('S1', h.screen(['salary bands by region']))
         self.assertIn('S2', h.screen(['What the cold audit found']))
-        self.assertIn('S5', h.screen([bytes.fromhex('6e656d70').decode() + ' revisited']))
+        self.assertIn('S5', h.screen(['write to someone@example.org']))
         self.assertEqual(h.screen(['Agent contribution']), [])
         self.assertEqual(h.screen(['Universal Curation System and curation debt', 'medical claims feed']), [])
 
-    def test_hex_rows_keep_private_names_out_of_the_repo(self):
+    def test_private_terms_come_from_outside_the_repo(self):
+        d = tempfile.mkdtemp()
+        p = os.path.join(d, 'private-screen.csv')
+        with open(p, 'w', newline='', encoding='utf-8') as f:
+            f.write('id,pattern,reason\nP1,\\bzzquux\\b,kept private\n')
+        old = os.environ.get('DERPY_PRIVATE_SCREEN')
+        os.environ['DERPY_PRIVATE_SCREEN'] = p
+        try:
+            self.assertIn('P1', h.screen(['the zzquux plan']))
+        finally:
+            if old is None:
+                os.environ.pop('DERPY_PRIVATE_SCREEN')
+            else:
+                os.environ['DERPY_PRIVATE_SCREEN'] = old
+        self.assertNotIn('P1', h.screen(['the zzquux plan']))
+
+    def test_private_terms_never_appear_in_the_module(self):
+        """Runs where DERPY_PRIVATE_SCREEN is set (a team box): no private term is written in these files."""
+        priv = h.private_screen()
+        if not priv:
+            self.skipTest('DERPY_PRIVATE_SCREEN not set')
+        rxs = [re.compile(r['pattern'], re.I) for r in priv]
         for root, _dirs, files in os.walk(HERE):
             for f in files:
                 if f.endswith(('.csv', '.md', '.html', '.py')):
                     with open(os.path.join(root, f), encoding='utf-8') as fh:
-                        text = fh.read().lower()
-                    for word in (bytes.fromhex('6e656d70'), bytes.fromhex('6e6f6e6576696c'), bytes.fromhex('6c65617273666f6f6c')):
-                        self.assertFalse(word.decode() in text, f)
+                        text = fh.read()
+                    self.assertFalse(any(rx.search(text) for rx in rxs), f)
 
     def test_held_items_carry_no_text(self):
         items = h.fold(h.rd('log'))

@@ -1,0 +1,14 @@
+rule,outcome,gate row,bad,reversed,link,no term,approved,typed,fits,disagree,empty,blank meant,listed,combinations
+1,bad bound,1,Y,-,-,-,-,-,-,-,-,-,-,1024
+2,reversed,2,N,Y,-,-,-,-,-,-,-,-,-,512
+3,link disagree,3,N,N,Y,-,-,-,-,Y,-,-,-,128
+4,link part,4,N,N,Y,-,-,-,-,N,-,-,-,128
+5,no term,5,N,N,N,Y,-,-,-,-,-,-,-,128
+6,unapproved,6,N,N,N,N,N,-,-,-,-,-,-,64
+7,odd type,7,N,N,N,-,Y,N,-,-,-,-,-,64
+8,misfit,8,N,N,N,-,Y,Y,N,-,-,-,-,32
+9,disagree,9,N,N,N,-,Y,Y,Y,Y,-,-,-,16
+10,blank unexplained,10,N,N,N,-,Y,Y,-,N,Y,N,-,8
+11,off list,11,N,N,N,-,Y,Y,Y,N,-,-,N,8
+12,blank explained,12,N,N,N,-,Y,Y,-,N,Y,Y,-,8
+13,always,13,N,N,N,-,Y,Y,Y,N,N,-,Y,4

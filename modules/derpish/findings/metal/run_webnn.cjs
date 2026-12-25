@@ -7,14 +7,15 @@
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
+const os = require('os');
 
 function loadPlaywright() {
   const candidates = [
     process.env.PLAYWRIGHT_PATH,
     'playwright',
     'playwright-core',
-    'C:/Users/lears/DERPYBase/.sandbox/suite-tools/node_modules/playwright-core',
-    'C:/Users/lears/DERPYBase/.sandbox/b41-tools/node_modules/playwright-core',
+    path.join(os.homedir(), 'DERPYBase/.sandbox/suite-tools/node_modules/playwright-core'),
+    path.join(os.homedir(), 'DERPYBase/.sandbox/b41-tools/node_modules/playwright-core'),
   ].filter(Boolean);
   for (const c of candidates) {
     try { return require(c); } catch (_) {}

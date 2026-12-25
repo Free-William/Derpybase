@@ -41,7 +41,7 @@ K51,P6,Someone else's file reformatted,3,3,0,0,0,anthropic:2|openai:1,2,deadends
 K52,P6,A fix in one copy only,3,3,0,0,0,anthropic:3,1,breaks|forks,one-family
 K53,P6,A rule hidden in code,3,3,0,0,0,anthropic:3,1,forks,one-family
 K54,P6,Stale context outlived the rule,0,0,0,0,0,,0,,empty
-K60,P7,A fence kept after its reason left,77,50,0,0,27,anthropic:13|google:16|human:22|openai:26,3,pruned,many
+K60,P7,A fence kept after its reason left,82,53,0,0,29,anthropic:18|google:16|human:22|openai:26,3,pruned,many
 K61,P7,A good fence torn down,22,0,0,22,0,anthropic:8|google:4|human:2|openai:8,3,pruned,many
 K70,P8,Invisible in the room,5,5,0,0,0,anthropic:5,1,deadends|forks,one-family
 K71,P8,Fights the person,3,3,0,0,0,anthropic:3,1,deadends|forks,one-family

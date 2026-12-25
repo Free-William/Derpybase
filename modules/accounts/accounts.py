@@ -528,7 +528,7 @@ def who_could_see(ctx):
         target = "project:%ss" % kind
         ctx["viewers"][ent] = [
             p for p in snap.principals()
-            if snap.can(p, rt._read_cap(snap, p), target)["allowed"]
+            if rt._access(snap, p, target)["allowed"]   # an inactive account reads nothing, so it can't see either
             and snap.row_decision(p, kind, ent, row)["visible"]
             and any(snap.column(p, kind, a)["treatment"] in ("show", "mask") for a in row)
         ]

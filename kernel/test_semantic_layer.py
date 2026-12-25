@@ -3932,13 +3932,33 @@ def t79_nb67_carried_holds():
     check("NB67 as of between carry and release, still one open hold", seen("2099-01-02T12:00:00Z") == (1, 1, 1))
 
 
+def _nb68_admit(conn, batch, rows, later, at):
+    """Admit rows, then the overlapping dated value(s) in `later` as a second batch one second on. Kernel v0.3.7 holds
+    two values for overlapping periods that arrive in one batch (cold read break 7, HOLD-CONFLICT), but a later source
+    still adds its own dated value beside an approved one: the store then holds two approved values valid on the same
+    day, which is the state the semantic layer's NB68 conflict handling must catch."""
+    sl.admit_rows(conn, batch, rows, at, origin="observed")
+    sl.admit_rows(conn, batch + "-later", later, at[:-3] + "01Z", origin="observed")
+
+
 def t79_nb68_fact_value_conflicts():
     # NB68 (lens review): a fact attribute with two values valid on its anchor day is a conflict on tall and in documents
     conn, _ = fresh()
-    e = "hwclm:TWO#1"
-    sl.admit_rows(conn, "two", [(e, "hw_claim_id", "TWO"), (e, "service_from", "2024-01-15"), (e, "paid_delta", "100.00"),
-                                (e, "claim_form", "PROF"), (e, "claim_form", "INST", "2024-01-01", "2024-12-31")],
+    e0 = "hwclm:ONEB#1"   # kernel v0.3.7: both values in one batch are held, and the semantic layer shows the hold
+    sl.admit_rows(conn, "oneb", [(e0, "hw_claim_id", "ONEB"), (e0, "service_from", "2024-01-15"), (e0, "paid_delta", "100.00"),
+                                 (e0, "claim_form", "PROF"), (e0, "claim_form", "INST", "2024-01-01", "2024-12-31")],
                   "2099-01-01T00:00:00Z", origin="observed")
+    held = sorted(conn.execute("SELECT code, value FROM holds WHERE entity = ? AND attr = 'claim_form'", (e0,)).fetchall())
+    check("NB68 the kernel holds overlapping values that arrive in one batch: %s" % held,
+          held == [("HOLD-CONFLICT", "INST"), ("HOLD-CONFLICT", "PROF")])
+    r = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"], "force_surface": "surface:tall",
+                       "keyset": {"kind": "hwclm", "expr": "hw_claim_id = ONEB"}}, record=False)
+    check("NB68 tall reports the one-batch pair as (held): %s" % r.get("rows"), r["rows"] == [{"claim_form": "(held)", "paid_amount": 100.0}])
+    e = "hwclm:TWO#1"
+    _nb68_admit(conn, "two", [(e, "hw_claim_id", "TWO"), (e, "service_from", "2024-01-15"), (e, "paid_delta", "100.00"),
+                              (e, "claim_form", "PROF")], [(e, "claim_form", "INST", "2024-01-01", "2024-12-31")], "2099-01-01T00:00:00Z")
+    both = conn.execute("SELECT COUNT(*) FROM current WHERE entity = ? AND attr = 'claim_form' AND approval = 'approved'", (e,)).fetchone()[0]
+    check("NB68 a later source still leaves two approved claim_form values: %d" % both, both == 2)
     req = {"measures": ["paid_amount"], "dimensions": ["claim_form"], "keyset": {"kind": "hwclm", "expr": "hw_claim_id = TWO"}}
     r = sl.plan(conn, dict(req, force_surface="surface:tall"), record=False)
     check("NB68 tall marks two valid claim_form values as (conflict): %s" % r.get("rows"),
@@ -3948,17 +3968,15 @@ def t79_nb68_fact_value_conflicts():
     d = sl.document(conn, "TWO", record=False)
     check("NB68 document marks the conflict", d["doc"]["versions"][0]["attrs"].get("claim_form") == "(conflict)")
     e2 = "hwclm:OUT#1"   # a dated value that doesn't cover the anchor day is not the claim's value that day
-    sl.admit_rows(conn, "out", [(e2, "hw_claim_id", "OUT"), (e2, "service_from", "2024-01-15"), (e2, "paid_delta", "10.00"),
-                                (e2, "claim_form", "PROF"), (e2, "claim_form", "INST", "2025-01-01", "2025-12-31")],
-                  "2099-01-02T00:00:00Z", origin="observed")
+    _nb68_admit(conn, "out", [(e2, "hw_claim_id", "OUT"), (e2, "service_from", "2024-01-15"), (e2, "paid_delta", "10.00"),
+                              (e2, "claim_form", "PROF")], [(e2, "claim_form", "INST", "2025-01-01", "2025-12-31")], "2099-01-02T00:00:00Z")
     r = sl.plan(conn, dict(req, keyset={"kind": "hwclm", "expr": "hw_claim_id = OUT"}, force_surface="surface:tall"), record=False)
     check("NB68 tall reads the value valid on the anchor day: %s" % r.get("rows"), r["rows"] == [{"claim_form": "PROF", "paid_amount": 10.0}])
     check("NB68 document reads the value valid on the anchor day",
           sl.document(conn, "OUT", record=False)["doc"]["versions"][0]["attrs"].get("claim_form") == "PROF")
     e3 = "hwclm:TWOM#1"   # two measure values on the anchor day: refused, never one summed
-    sl.admit_rows(conn, "twom", [(e3, "hw_claim_id", "TWOM"), (e3, "service_from", "2024-01-15"), (e3, "paid_delta", "100.00"),
-                                 (e3, "claim_form", "PROF"), (e3, "paid_delta", "7.00", "2024-01-01", "2024-12-31")],
-                  "2099-01-03T00:00:00Z", origin="observed")
+    _nb68_admit(conn, "twom", [(e3, "hw_claim_id", "TWOM"), (e3, "service_from", "2024-01-15"), (e3, "paid_delta", "100.00"),
+                               (e3, "claim_form", "PROF")], [(e3, "paid_delta", "7.00", "2024-01-01", "2024-12-31")], "2099-01-03T00:00:00Z")
     r = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": [], "keyset": {"kind": "hwclm", "expr": "hw_claim_id = TWOM"},
                        "force_surface": "surface:tall"}, record=False)
     check("NB68 a measure with two values on its anchor day is refused: %s" % r["status"], r["status"] == "refused: conflicting measure values")
@@ -4015,13 +4033,11 @@ def t81_nb68_conflict_before_every_aggregation():
     _nb68_measure(conn, "paid_loc", at, aggregation="sum", additivity="non_additive", locality="hwclm")
     _nb68_measure(conn, "paid_semi", at, aggregation="sum", additivity="semi_additive", period_rule="last")
     e = "hwclm:DOUBLE#1"
-    sl.admit_rows(conn, "twoids", [(e, "hw_claim_id", "DOUBLE"), (e, "hw_claim_id", "OTHER", "2024-01-01", "2024-12-31"),
-                                   (e, "service_from", "2024-01-15"), (e, "paid_delta", "100.00"), (e, "claim_form", "PROF")],
-                  "2099-01-02T00:00:00Z", origin="observed")
+    _nb68_admit(conn, "twoids", [(e, "hw_claim_id", "DOUBLE"), (e, "service_from", "2024-01-15"), (e, "paid_delta", "100.00"),
+                                 (e, "claim_form", "PROF")], [(e, "hw_claim_id", "OTHER", "2024-01-01", "2024-12-31")], "2099-01-02T00:00:00Z")
     e2 = "hwclm:CLEAN#1"
-    sl.admit_rows(conn, "clean", [(e2, "hw_claim_id", "CLEAN"), (e2, "hw_claim_id", "LATER", "2025-01-01", "2025-12-31"),
-                                  (e2, "service_from", "2024-01-15"), (e2, "paid_delta", "100.00"), (e2, "claim_form", "PROF")],
-                  "2099-01-03T00:00:00Z", origin="observed")
+    _nb68_admit(conn, "clean", [(e2, "hw_claim_id", "CLEAN"), (e2, "service_from", "2024-01-15"), (e2, "paid_delta", "100.00"),
+                                (e2, "claim_form", "PROF")], [(e2, "hw_claim_id", "LATER", "2025-01-01", "2025-12-31")], "2099-01-03T00:00:00Z")
 
     def ask(ms, grp):
         return sl.plan(conn, {"measures": ms, "dimensions": [], "force_surface": "surface:tall",
@@ -4045,13 +4061,11 @@ def t81_nb68_document_membership_on_anchor_day():
     # never by any span it ever had; two group values valid that day are refused, never a pick
     conn, _ = fresh()
     e = "hwclm:LIVE#1"
-    sl.admit_rows(conn, "probe", [(e, "hw_claim_id", "LIVE"), (e, "hw_claim_id", "FUTURE", "2025-01-01", "2025-12-31"),
-                                  (e, "service_from", "2024-01-15"), (e, "paid_delta", "100.00"), (e, "claim_form", "PROF")],
-                  "2099-01-02T00:00:00Z", origin="observed")
+    _nb68_admit(conn, "probe", [(e, "hw_claim_id", "LIVE"), (e, "service_from", "2024-01-15"), (e, "paid_delta", "100.00"),
+                                (e, "claim_form", "PROF")], [(e, "hw_claim_id", "FUTURE", "2025-01-01", "2025-12-31")], "2099-01-02T00:00:00Z")
     e2 = "hwclm:DOUBLE#1"
-    sl.admit_rows(conn, "twoids", [(e2, "hw_claim_id", "DOUBLE"), (e2, "hw_claim_id", "OTHER", "2024-01-01", "2024-12-31"),
-                                   (e2, "service_from", "2024-01-15"), (e2, "paid_delta", "100.00"), (e2, "claim_form", "PROF")],
-                  "2099-01-03T00:00:00Z", origin="observed")
+    _nb68_admit(conn, "twoids", [(e2, "hw_claim_id", "DOUBLE"), (e2, "service_from", "2024-01-15"), (e2, "paid_delta", "100.00"),
+                                 (e2, "claim_form", "PROF")], [(e2, "hw_claim_id", "OTHER", "2024-01-01", "2024-12-31")], "2099-01-03T00:00:00Z")
     for use in ("tall", "document"):
         if use == "document":
             sl.build_documents(conn, "hwclm", "hw_claim_id", "prior_version", "service_from", "2099-01-04T00:00:00Z")

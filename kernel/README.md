@@ -123,7 +123,18 @@ from the write sequence (statement and hold IDs), never from comparing times.
 | The failed-COMMIT fix was witnessed only by a simulated error | A second connection's reader really blocks the COMMIT; the write rolls back and the next one persists | 29.8 |
 
 Holds written before this version have no watermark: a retry falls back to the last statement learned at or before
-their hold time. Store upgrades add the column.
+their hold time. Store upgrades add the columns.
+
+The same reviewers re-checked these fixes and found five more gaps, each reproduced first (tests 30.1 to 30.6):
+
+| Finding | Change | Witness |
+|---|---|---|
+| `reviewed={attr: value}` still passed a proposal whose end date had changed; a proposed attribute missing from the dict read as the word "nothing"; a reviewed attribute with nothing proposed was ignored | A single value covers only a proposal with no period; every proposed attribute must be named; a reviewed attribute with nothing proposed is refused | 30.1 |
+| A retried row that was already stored as it is (outcome `unchanged`) kept its hold open forever | It releases its hold: its word is already there | 30.2 |
+| A hold carried by a retry took the retry's batch as its own, so two words from different batches, held again together, met as a conflict next time | A carried hold keeps its first batch and first hold (`holds.origin_batch`, `holds.origin_hold`) as well as its watermark | 30.3 |
+| Retrying holds one decision at a time could leave the older word current, because the first retry's row looked new | A row a retry stored sits in write order where the word it held sits, not where the retry wrote it | 30.4 |
+| Retrying one side of a HOLD-CONFLICT alone settled the conflict | Refused: the holds that disagreed when first held are retried together, or a decision records which source wins | 30.5 |
+| A store made by v0.3.7 (same version number, fewer hold columns) crashed on its first hold | The store version is now 4; versions 1 to 3 are upgraded in place | 30.6 |
 
 ## What changed in v0.3.7: the cold read (2026-12-25)
 

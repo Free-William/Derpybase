@@ -476,6 +476,21 @@ def _assumption_broken(conn, assumes):
 FACT_STATS = ("min", "max", "avg")
 
 
+def _snapshot_issue(conn, surface, known_at):
+    """The contract row records build time and order independently of the fact revision.
+    Historical facts can be reused, but definitions are always interpreted as current.
+    Witnesses, notes and other surface builds do not change those definitions.
+    """
+    marker = conn.execute("SELECT stmt_id, learned_at FROM current WHERE entity=? AND attr=? AND value=?",
+                          (surface["entity"], P + "built_at", surface["built_at"])).fetchone()
+    if not marker or (known_at and marker[1] > known_at):
+        return "no matching build at or before the knowledge cutoff"
+    if conn.execute("SELECT 1 FROM store WHERE stmt_id > ? AND (" + MODEL_ROWS + ") LIMIT 1",
+                    (marker[0],)).fetchone():
+        return "model definitions changed since this build"
+    return None
+
+
 def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
     """Why a surface can or can't answer this request, from its coverage contract alone (computed, never declared)."""
     if req.get("_typed_filters") and s["entity"] != "surface:tall":
@@ -529,7 +544,11 @@ def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
         built = int(s["built_at"])
         if s["clocks"] == "both" and rev_k > built:
             return "built at revision %d; the request needs revision %d" % (built, rev_k)
-        if s["clocks"] == "current" and rev_k != built:
+        if s["tier"] in ("S3", "S4"):
+            issue = _snapshot_issue(conn, s, req.get("known_at"))
+            if issue:
+                return issue
+        if (s["clocks"] == "current" or s["tier"] in ("S3", "S4")) and rev_k != built:
             return "built at revision %d; the request needs revision %d (stale for this cutoff)" % (built, rev_k)
     snapshot_of_cutoff = s["built_at"] != "live" and rev_k == int(s["built_at"])
     broken = None if snapshot_of_cutoff else _assumption_broken(conn, s["assumes"])
@@ -1755,11 +1774,13 @@ def _versions(conn, known_at, audience):
             "definitions_read": "current (draft limit)", "holds_as_of": known_at or "now", "audience": audience}
 
 
+MODEL_ROWS = " OR ".join("entity LIKE '%s:%%'" % kind for kind in ("term", "field", "edge", "kind", "dimval"))
+
+
 def definition_revision(conn):
-    """The newest dictionary or semantic-model row (definitions are read as current: a stated draft limit)."""
-    return conn.execute("SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE entity LIKE 'term:%' OR entity LIKE 'field:%'"
-                        " OR entity LIKE 'edge:%' OR entity LIKE 'note:%' OR entity LIKE 'surface:%'"
-                        " OR entity LIKE 'kind:%'").fetchone()[0]
+    """Current dictionary, model, annotations and surface contracts for receipts."""
+    return conn.execute("SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE " + MODEL_ROWS +
+                        " OR entity LIKE 'note:%' OR entity LIKE 'surface:%'").fetchone()[0]
 
 
 def _finish(conn, out, record):
@@ -2804,7 +2825,8 @@ def _aux(conn, form, known_at, audience, valid_on, kind=None):
     for s in _rows(conn, "SELECT * FROM sem_surfaces WHERE form = ? AND approval = 'approved'", (form,)):
         of = (s.get("witness_of") or "|0").split("|")
         if (s["witness"] == "passed" and of[0] == s["built_at"] and int(of[1]) >= MIN_WITNESS and s["built_at"] == str(rev_now)
-                and rev_k == rev_now and AUDIENCE[audience] <= AUDIENCE[s["audience"]]
+                and rev_k == rev_now and not _snapshot_issue(conn, s, known_at)
+                and AUDIENCE[audience] <= AUDIENCE[s["audience"]]
                 and (kind is None or kind in (s["covers_kinds"] or "").split("|"))):
             return s
     return None

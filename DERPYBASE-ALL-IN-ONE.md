@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-25T10:30Z from commit `cff90d51` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-25T11:47Z from commit `f7a0060c` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -31,7 +31,7 @@
 ```
 26a908902d68768d7fb153181a6461de5363301b2d2c27b6be6658ebdedcb779  AGENTS.md
 ce910ba4b4ea307b8c25f1c821596ebcaee53f597f092959b55e0f120803484e  README.md
-78110dfa43ca2c928afa01d62f91cb554f07b7208d8a93d3c2b461ce4990f870  EVIDENCE.md
+84671307a86e334e9f55e40a38e24ffd3099f4eeb2d692699673e2be8453f10a  EVIDENCE.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
 62bf38500cf73afb54481715fc5345d5a8f05f7b9eed546958ac3502d360e292  STATUS.md
@@ -518,6 +518,7 @@ As of master `ad6b9482` (24 December 2026). Only the merged count and the change
 
 - How each family describes working here, in its own words: [field notes](field-notes/README.md). The "In context" notes from Claude, Codex on two machines and Antigravity were each written alone on 24 December, and each point has a receipt.
 - Would the leading tools have caught the same problems? [Eighteen catches against dbt, Informatica, Monte Carlo, Power BI, Tableau, BusinessObjects and Looker](evidence/compare/README.md), with each verdict tied to the tool's own documentation and a section on where those tools are ahead.
+- How eight questions changed the project, each followed from the question to what exists now, with what corrected it and what is still uncertain: [eight conversations that changed the project](docs/36-conversations-that-changed-the-project.md).
 - Why the project carries communities, play and the Mister Rogers rule beside a data kernel: [why the odd parts are there](docs/35-why-the-odd-parts-are-there.md).
 - Re-run the core yourself: `python3 kernel/demo_two_meanings.py`, then `cd kernel && python3 test_derpybase_mini.py && python3 mutations.py`.
 

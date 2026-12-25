@@ -1873,6 +1873,8 @@ def _finish(conn, out, record):
     j.steps = out["steps"]
     req = out["request"] = deepcopy(out["request"])
     versions = _versions(conn, req.get("known_at"), req.get("audience", "internal"))
+    if (req.get("keyset") or {}).get("valid_on"):
+        versions["valid_on"] = req["keyset"]["valid_on"]
     versions["receipt_hash"] = _receipt_hash({
         "request": req, "versions": versions, "mart": out.get("mart"), "keys": out.get("keyset"),
         "fields": out.get("fields"), "surface": out.get("served_by"),
@@ -2619,6 +2621,8 @@ def key_filter(conn, entity_kind, expr, cutoff=None, audience="internal", valid_
                    "store (approved, as of cutoff)", "set operations")
     request = {"kind": entity_kind, "expr": expr, "cutoff": cutoff, "valid_on": valid_on}
     versions = _versions(conn, cutoff, audience)
+    if valid_on:
+        versions["valid_on"] = valid_on
     versions["receipt_hash"] = _receipt_hash({
         "request": request, "versions": versions, "status": ks["status"],
         "keys": _keys_hash(conn, ks["table"]) if ks["status"] == "ok" else None})
@@ -3194,6 +3198,16 @@ def stitch(conn, req, record=True, _ratio_id=None):
             step("Q2 admit", "refused", "a component of %s is not approved" % ratio["field"], "sem_fields", "approved meaning")
             return stop("refused: unapproved definition")
     step("Q1 resolve", "pass", "%s = %s / %s" % (ratio["field"], of[0], of[1]), "sem_fields", "one name, one field (C8)")
+    # A shared role conforms per part, but a visible unrelated label is a second meaning.
+    for name in req["dimensions"] + list(req["filters"]):
+        hits = [h for h in _resolve(conn, name)
+                if _readable_field(conn, h, req["audience"], approved_only=True)]
+        roles = [h for h in hits if (field(conn, h)["role_play"] or "").lower() == name.lower()]
+        if roles and len(roles) < len(hits):
+            out["choices"] = hits
+            step("Q1 resolve", "held", "'%s' matches %s" % (name, " and ".join(hits)),
+                 "sem_fields", "a role and another visible field share this name")
+            return stop("held: ambiguous name")
     mart_rows = None
     if req.get("mart"):   # Round A (Antigravity) + C08: a ratio asked in a mart obeys the mart, including role-played dims
         mart_rows = mart(conn, req["mart"])
@@ -3342,11 +3356,13 @@ def stitch(conn, req, record=True, _ratio_id=None):
                                 " AND kind IN ('caveat','breaks') AND subject = ?", ("field:" + ratio["field"],))
     all_caveats = sorted({json.dumps(c, sort_keys=True) for c in ratio_caveats + [
         c for r in answers.values() for c in r.get("caveats", [])]})
+    key_joins = {p: x["applied_as"] for p, x in out.get("keyset", {}).items() if x}
     out.update(rows=rows, fields=sorted({ratio["field"]} | set(of)),
                holds=sorted({json.dumps(h, sort_keys=True) for r in answers.values() for h in r["holds"]}),
                caveats=[json.loads(c) for c in all_caveats],
                alternatives=[], served_by={"surface": "stitched", "form": "stitch", "tier": "+".join(r["served_by"]["tier"] for r in answers.values()),
-                          "built_at": "+".join(r["served_by"]["built_at"] for r in answers.values()), "keyset": None, "parts": {p: r["served_by"]["surface"] for p, r in answers.items()},
+                          "built_at": "+".join(r["served_by"]["built_at"] for r in answers.values()), "keyset": key_joins or None,
+                          "parts": {p: r["served_by"]["surface"] for p, r in answers.items()},
                           "why": "a ratio across kinds: each part on its own cheapest eligible surface", "label": "governed"})
     out["holds"] = [json.loads(h) for h in out["holds"]]
     return stop("answered")

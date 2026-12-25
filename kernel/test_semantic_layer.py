@@ -253,6 +253,27 @@ def t12_c78_explicit_ids():
               and all(answer["request"][k] == v for k, v in r.items()))
 
 
+def t78_receipt_followup():
+    conn, _ = fresh()
+    q = dict(measures=["pmpm"], dimensions=["month"])
+    check("unfiltered stitch has no keyset", sl.plan(conn, q)["served_by"]["keyset"] is None)
+    r = sl.plan(conn, dict(q, keyset={"kind": "member", "expr": "sex = F", "valid_on": "2025-01-01"}))
+    check("stitched receipt identifies both semi-joins", r["served_by"]["keyset"] ==
+          {p: x["applied_as"] for p, x in r["keyset"].items()})
+    check("both parts preserve effective date", all(x["valid_on"] == "2025-01-01" for x in r["keyset"].values()))
+    day = "2025-01-01"
+    keys = sl.key_filter(conn, "member", "sex = F", valid_on=day)
+    simple = sl.plan(conn, dict(measures=["paid_amount"], keyset=keys["plan_keyset"]))
+    for answer in (keys, simple, r):
+        check("stored receipt spells out the effective day", day in str(k.receipts(conn, answer["receipt"])))
+    sl.admit_rows(conn, "role-label", [("field:sex", "label", "month")], "2099-01-01T00:00:00Z")
+    for use in (q, dict(measures=["pmpm"], filters={"month": "2025-01"})):
+        held = sl.plan(conn, use)
+        check("visible label cannot disappear behind a role", held["status"] == "held: ambiguous name"
+              and "sex" in held.get("choices", []))
+    check("explicit field bypasses role", sl.plan(conn, dict(q, dimensions=["field:sex"]))["status"] == "answered")
+
+
 def t12_c78_receipts():
     conn, _ = fresh()
     def digest(r):

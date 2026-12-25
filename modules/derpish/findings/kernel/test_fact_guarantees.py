@@ -183,21 +183,82 @@ class TestFactGuarantees(unittest.TestCase):
         extra = dict(cols, stray=[])
         self.assertTrue(D.check_guarantees(extra))
 
+    def _verify_implied_rows(self, rows, parsed):
+        """Verify every (if, then) pair in implied.csv matches facts.csv guarantees, including polarity."""
+        supported = {
+            ("no term", "not approved"): lambda p: any(
+                cl[0] == "in" and "missing" in cl[2] and "approved" in cl[2] for cl in p.get("term", ())
+            ),
+            ("empty", "fits"): lambda p: any(
+                cl[1] == "when value is blank then =1" for cl in p.get("fits type", ())
+            ),
+            ("empty", "listed"): lambda p: any(
+                cl[1] == "when value is blank then =1" for cl in p.get("in domain", ())
+            ),
+        }
+        seen = set()
+        for row in rows:
+            pair = ((row.get("if") or "").strip(), (row.get("then") or "").strip())
+            if not pair[0] or not pair[1]:
+                raise AssertionError("Blank if/then cell in implied.csv: %r" % (row,))
+            if pair in seen:
+                raise AssertionError("Duplicate implication in implied.csv: %r" % (pair,))
+            seen.add(pair)
+            if pair not in supported:
+                raise AssertionError("Unsupported or contradicted LUT implication: %r" % (pair,))
+            if not supported[pair](parsed):
+                raise AssertionError("facts.csv guarantees do not entail LUT implication: %r" % (pair,))
+        missing = set(supported) - seen
+        if missing:
+            raise AssertionError("Expected LUT implications missing from implied.csv: %r" % (sorted(missing),))
+
     def test_implied_csv_matches_facts_csv_guarantees(self):
         implied_path = os.path.join(D.ROOT, "modules", "timelines", "why-hard", "tries", "lut", "implied.csv")
         if not os.path.exists(implied_path):
             self.skipTest("implied.csv not present")
-        with open(implied_path, encoding="utf-8") as fh:
+        with open(implied_path, encoding="utf-8", newline="") as fh:
             rows = list(csv.DictReader(fh))
-        self.assertEqual(len(rows), 3)
         parsed = D.parse_guarantees()
-        # Each of the 3 LUT implications is directly entailed by facts.csv guarantees:
-        # 1. no term -> not approved: term takes one value from {missing, proposed, rejected, approved}
-        self.assertTrue(any(cl[0] == "in" and "missing" in cl[2] and "approved" in cl[2] for cl in parsed["term"]))
-        # 2. empty -> fits: fits type has when value is blank then =1
-        self.assertTrue(any(cl[1] == "when value is blank then =1" for cl in parsed["fits type"]))
-        # 3. empty -> listed: in domain has when value is blank then =1
-        self.assertTrue(any(cl[1] == "when value is blank then =1" for cl in parsed["in domain"]))
+        self._verify_implied_rows(rows, parsed)
+
+    def test_reversed_or_unknown_implied_row_fails_consistency_check(self):
+        implied_path = os.path.join(D.ROOT, "modules", "timelines", "why-hard", "tries", "lut", "implied.csv")
+        if not os.path.exists(implied_path):
+            self.skipTest("implied.csv not present")
+        with open(implied_path, encoding="utf-8", newline="") as fh:
+            base_rows = list(csv.DictReader(fh))
+        parsed = D.parse_guarantees()
+        self._verify_implied_rows(base_rows, parsed)
+
+        # Reversing any LUT implication (including polarity flip empty -> not fits) must fail
+        reversals = [
+            ("empty", "fits", "not fits"),
+            ("empty", "listed", "not listed"),
+            ("no term", "not approved", "approved"),
+        ]
+        for lhs, orig_rhs, rev_rhs in reversals:
+            with self.subTest(reversal=(lhs, rev_rhs)):
+                mutated = copy.deepcopy(base_rows)
+                changed = False
+                for r in mutated:
+                    if r["if"].strip() == lhs and r["then"].strip() == orig_rhs:
+                        r["then"] = rev_rhs
+                        changed = True
+                self.assertTrue(changed)
+                with self.assertRaises(AssertionError):
+                    self._verify_implied_rows(mutated, parsed)
+
+        # Unknown or missing implication must fail
+        with self.assertRaises(AssertionError):
+            self._verify_implied_rows(base_rows + [{"if": "empty", "then": "approved", "why": "bogus"}], parsed)
+        with self.assertRaises(AssertionError):
+            self._verify_implied_rows(base_rows[:-1], parsed)
+
+        # Dropping a required guarantee clause from parsed facts must fail
+        dropped_clause = copy.deepcopy(parsed)
+        dropped_clause["fits type"] = [cl for cl in dropped_clause["fits type"] if cl[1] != "when value is blank then =1"]
+        with self.assertRaises(AssertionError):
+            self._verify_implied_rows(base_rows, dropped_clause)
 
 
 if __name__ == "__main__":

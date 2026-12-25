@@ -694,6 +694,19 @@ def _resolve(conn, name):
         " OR lower(role_play) = lower(?) ORDER BY field", (name, name, name))]
 
 
+def _candidates(conn, name, audience, allow_proposed=False):
+    """Keep singleton diagnostics, but never let hidden alternatives change dispatch."""
+    allh = _resolve(conn, name)
+    if len(allh) < 2:
+        return allh
+    return [h for h in allh if _readable_field(conn, h, audience)
+            and (allow_proposed or field(conn, h)["approval"] == "approved")]
+
+
+def _field_id(name):
+    return name[6:] if isinstance(name, str) and name.startswith("field:") else name
+
+
 def _duplicate_alias(names, mapping):
     """First target (in sorted target order) named more than once -> sorted input names, else None."""
     by_target = {}
@@ -1118,7 +1131,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         return _nested(conn, req, record)
     if _inner:
         req["_inner"] = True
-    hits = _resolve(conn, req["measures"][0]) if req.get("measures") else []
+    hits = _candidates(conn, req["measures"][0], req["audience"], _allow_proposed) if req.get("measures") else []
     if "offset" not in req and len(hits) == 1 and (field(conn, hits[0]) or {}).get("aggregation") == "ratio":   # a ratio across kinds: stitch its parts
         if _gate_only or _allow_proposed or _witness or _inner or "window" in req:
             out = {"request": dict(req), "steps": [{"joint": "Q2 admit", "result": "refused", "read": "", "check": "stitched ratios",
@@ -1146,12 +1159,8 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         return sens is None or AUDIENCE[sens] <= AUDIENCE[req["audience"]]   # None is refused at Q1b, by name
 
     for name in req["measures"] + req["dimensions"] + list(req["filters"]):
-        allh = _resolve(conn, name)
-        hits = [h for h in allh if readable(h)]   # Codex 928: never describe a field the audience can't read
-        if len(allh) > 1:
-            hits = [h for h in hits if (_allow_proposed or field(conn, h)["approval"] == "approved")
-                    and _readable_field(conn, h, req["audience"])]
-        if allh and not hits:
+        hits = [h for h in _candidates(conn, name, req["audience"], _allow_proposed) if readable(h)]
+        if not hits and _resolve(conn, name):
             step("Q1 resolve", "refused", "'%s' is not readable by '%s'" % (name, req["audience"]), "sem_fields", "audience before diagnostics")
             return stop("refused: audience")
         if len(hits) != 1:
@@ -1324,6 +1333,12 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
                     return stop("refused: percentile needs numeric type")
         step("Q2 percentile", "pass", ", ".join("%s (p%s)" % (n, fields[n]["percentile_of"]) for n in pct_measures),
              "sem_fields", "non-additive fact-grain percentile")
+    if isinstance(req.get("window"), dict):
+        win = req["window"] = dict(req["window"])
+        if "order" in win:
+            win["order"] = _field_id(win["order"])
+        if isinstance(win.get("partition"), list):
+            win["partition"] = [_field_id(d) for d in win["partition"]]
     if "window" in req and not _window_ok(req, fields):
         step("Q2 window", "refused", "need monthly order, exact partitions and additive sums", "window", "frame")
         return stop("refused: invalid window")
@@ -1442,7 +1457,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
          ("approved" if not _allow_proposed else "possibly proposed (synthetic preview only)"), "sem_fields, dictionary", "C3, spec 4.3")
     if "offset" in req:
         offset = req["offset"]
-        cal = offset.get("field") if isinstance(offset, dict) else None
+        cal = _field_id(offset.get("field")) if isinstance(offset, dict) else None
         lag = offset.get("lag_months") if isinstance(offset, dict) else None
         month = req["filters"].get(cal) if isinstance(cal, str) else None
         if (not isinstance(month, str) or not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", month)
@@ -1463,11 +1478,14 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             step("Q7 M7", "refused", "no offset witness for this surface")
             return stop("refused: no eligible surface")
         # Restart before mart expansion so each child applies the original scope exactly once.
-        child = dict(out["request"], measures=req["measures"], dimensions=req["dimensions"] + [cal], force_surface="surface:tall")
+        child = dict(out["request"], measures=["field:" + m for m in req["measures"]],
+                     dimensions=["field:" + d for d in req["dimensions"] + [cal]], force_surface="surface:tall")
         del child["offset"]
         parts = []
         for period in (month, prior):
-            part = plan(conn, dict(child, filters={**req["filters"], cal: period}), record=record)
+            filters = {"field:" + f: v for f, v in req["filters"].items()}
+            filters["field:" + cal] = period
+            part = plan(conn, dict(child, filters=filters), record=record)
             step("M7 period", "pass" if part["status"] == "answered" else "refused",
                  "%s via %s: %s" % (period, part["receipt"], part["status"]))
             if part["status"] != "answered":
@@ -3046,7 +3064,14 @@ def stitch(conn, req, record=True, _ratio_id=None):
     if len(req["measures"]) != 1:
         step("Q1 resolve", "refused", "a ratio is asked on its own", "sem_fields", "one stitched measure")
         return stop("refused: a ratio is asked on its own")
-    ratio = field(conn, _ratio_id or req["measures"][0])
+    if _ratio_id is None:
+        hits = _candidates(conn, req["measures"][0], req["audience"])
+        if len(hits) > 1:
+            out["choices"] = hits
+            step("Q1 resolve", "held", " and ".join(hits), "sem_fields", "one stitched measure")
+            return stop("held: ambiguous name")
+        _ratio_id = hits[0] if hits else None
+    ratio = field(conn, _ratio_id) if _ratio_id else None
     if not ratio:
         step("Q1 resolve", "refused", "'%s' matches no field" % req["measures"][0], "sem_fields", "one name, one field (C8)")
         return stop("refused: unknown name")
@@ -3077,7 +3102,7 @@ def stitch(conn, req, record=True, _ratio_id=None):
             elif not field(conn, d):
                 groups = {r["role_play"] for r in _rows(conn, "SELECT DISTINCT role_play FROM sem_fields WHERE lower(role_play) = lower(?)", (d,))}
                 if not groups:
-                    hits = [h for h in _resolve(conn, d) if _readable_field(conn, h, req["audience"])]
+                    hits = [h for h in _candidates(conn, d, req["audience"]) if _readable_field(conn, h, req["audience"])]
                     if hits and all(h not in mart_set for h in hits):
                         outside.add(d)
         if outside:
@@ -3094,7 +3119,7 @@ def stitch(conn, req, record=True, _ratio_id=None):
             groups = {r["role_play"] for r in _rows(conn, "SELECT DISTINCT role_play FROM sem_fields WHERE lower(role_play) = lower(?)", (d,))}
             if field(conn, d):
                 groups = set()
-            cand = [] if groups else [h for h in _resolve(conn, d) if _readable_field(conn, h, req["audience"])]
+            cand = [] if groups else [h for h in _candidates(conn, d, req["audience"]) if _readable_field(conn, h, req["audience"])]
             pool = cand + [r["field"] for g in groups for r in _rows(conn, "SELECT field FROM sem_fields WHERE role_play = ?", (g,))
                            if _readable_field(conn, r["field"], req["audience"])]
             fits = []
@@ -3145,8 +3170,8 @@ def stitch(conn, req, record=True, _ratio_id=None):
             return stop("refused: outside the mart")
     answers = {}
     for p, mp in parts.items():
-        sub = {"measures": [p], "dimensions": [mp[d] for d in req["dimensions"]],
-               "filters": {mp[f]: v for f, v in req["filters"].items()}, "known_at": req.get("known_at"), "audience": req["audience"]}
+        sub = {"measures": ["field:" + p], "dimensions": ["field:" + mp[d] for d in req["dimensions"]],
+               "filters": {"field:" + mp[f]: v for f, v in req["filters"].items()}, "known_at": req.get("known_at"), "audience": req["audience"]}
         if req.get("force_surface"):
             sub["force_surface"] = req["force_surface"]
         if req.get("mart"):

@@ -170,6 +170,33 @@ def t11_trees_and_flows():
           and any(e["kind"] == "joins" for e in g["edges"]))
 
 
+def t12_c78_explicit_ids():
+    conn, _ = fresh()
+    q = {"measures": ["pmpm"]}
+    original = sl.plan(conn, q)["rows"]
+    sl.admit_rows(conn, "hidden", [("field:member_id", "label", "pmpm")], "2099-01-01T00:00:00Z")
+    check("hidden label cannot divert a ratio", sl.plan(conn, q).get("rows") == original)
+    sl.admit_rows(conn, "draft", [("field:draft", "label", "pmpm"), ("field:draft", "role", "measure"),
+                  ("field:draft", "sensitivity", "internal")], "2099-01-02T00:00:00Z", origin="inferred")
+    check("draft label cannot divert a ratio", "draft" in sl._resolve(conn, "pmpm")
+          and sl.plan(conn, q).get("rows") == original)
+    check("direct stitch accepts an explicit ratio", sl.stitch(conn, {"measures": ["field:pmpm"]}).get("rows") == original)
+    ratio = dict(q, dimensions=["field:sex"], filters={"field:sex": "F"})
+    base = dict(measures=["field:paid_amount"], dimensions=["field:claim_form"])
+    offset = dict(base, filters={"field:service_month": "2024-03"},
+                  offset={"field": "field:service_month", "lag_months": 12})
+    window = dict(base, dimensions=["field:claim_form", "field:service_month"],
+                  window={"order": "field:service_month", "partition": ["field:claim_form"], "frame": "running"})
+    cases = [ratio, offset, window]
+    expected = [sl.plan(conn, r)["rows"] for r in cases]
+    sl.admit_rows(conn, "shared", [("field:zip3", "label", "sex"), ("field:specialty", "label", "paid_amount"),
+                  ("field:specialty_group", "label", "service_month")], "2099-01-03T00:00:00Z")
+    for r, rows in zip(cases, expected):
+        answer = sl.plan(conn, r)
+        check("explicit IDs survive shared labels " + str(r), answer.get("rows") == rows
+              and all(answer["request"][k] == v for k, v in r.items()))
+
+
 def t12_c78_receipts():
     conn, _ = fresh()
     def digest(r):

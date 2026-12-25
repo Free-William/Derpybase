@@ -401,7 +401,7 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
     conn.execute("DROP TABLE IF EXISTS sm_wide_" + dim_kind)
     conn.execute("CREATE TABLE sm_wide_%s AS SELECT * FROM sv_wide_%s" % (dim_kind, dim_kind))
     conn.execute("CREATE INDEX sm_wide_%s_e ON sm_wide_%s (entity)" % (dim_kind, dim_kind))
-    single = "%s.*|%s.~spans" % (fact_kind, dim_kind)
+    single = "%s.*|%s.~spans|%s.undated" % (fact_kind, dim_kind, fact_kind)
     both = "%s|%s" % (fact_kind, dim_kind)
     surf = [
         ("surface:tall", "S0", "tall", "store", "*", "*", "live", "both", "approved", "yes", "restricted", "", "passed"),
@@ -431,6 +431,8 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
     conn.execute("CREATE TABLE sr_%s (%s, m_decimal TEXT)" % (name, ", ".join('"%s"' % d for d in dims)))
     conn.executemany("INSERT INTO sr_%s VALUES (%s)" % (name, ",".join("?" * (len(dims) + 1))),
                      [tuple(_dimension_key(r[d]) for d in dims) + (str(r[measure]) if r[measure] is not None else None,) for r in res["rows"]])
+    _record_build(conn, "surface:wide_table", rev, learned_at, fact_kind)
+    _record_build(conn, "surface:" + name, rev, learned_at, fact_kind)
     return rev
 
 
@@ -497,15 +499,25 @@ def _assumption_broken(conn, assumes):
 FACT_STATS = ("min", "max", "avg")
 
 
+def _record_build(conn, entity, revision, learned_at, fact=None):
+    """Only the physical builders advance this marker, even on a same-revision rebuild."""
+    conn.execute("CREATE TABLE IF NOT EXISTS sem_builds (entity TEXT PRIMARY KEY, revision TEXT,"
+                 " built_on TEXT, through_stmt INTEGER, shape_issue TEXT)")
+    issue = _assumption_broken(conn, fact + ".undated") if fact else None
+    conn.execute("INSERT OR REPLACE INTO sem_builds SELECT ?, ?, ?, MAX(stmt_id), ? FROM store",
+                 (entity, str(revision), learned_at, issue))
+
+
 def _snapshot_issue(conn, surface, known_at):
-    """The contract row records build time and order independently of the fact revision.
-    Historical facts can be reused, but definitions are always interpreted as current.
-    Witnesses, notes and other surface builds do not change those definitions.
-    """
-    marker = conn.execute("SELECT stmt_id, learned_at FROM current WHERE entity=? AND attr=? AND value=?",
-                          (surface["entity"], P + "built_at", surface["built_at"])).fetchone()
+    """Compare the physical build to the requested cutoff and the current model."""
+    if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sem_builds'").fetchone():
+        return "no physical build record"
+    marker = conn.execute("SELECT through_stmt, built_on, shape_issue FROM sem_builds WHERE entity=? AND revision=?",
+                          (surface["entity"], surface["built_at"])).fetchone()
     if not marker or (known_at and marker[1] > known_at):
         return "no matching build at or before the knowledge cutoff"
+    if marker[2]:
+        return "shape changed: " + marker[2]
     if conn.execute("SELECT 1 FROM store WHERE stmt_id > ? AND (" + MODEL_ROWS + ") LIMIT 1",
                     (marker[0],)).fetchone():
         return "model definitions changed since this build"
@@ -3117,6 +3129,7 @@ def build_star(conn, fact_kind, dim_kind, anchor_attr, join_attr, learned_at, au
         ("approval_filter", "approved"), ("keeps_holds", "yes"), ("audience", audience),
         ("assumes", "%s.*|%s.~spans" % (fact_kind, dim_kind)), ("star_anchor", anchor_attr), ("witness", "proposed"))]
     admit_rows(conn, _next("star"), rows, learned_at, origin="observed", source="star-generator")
+    _record_build(conn, "surface:star", rev, learned_at, fact_kind)
     return rev
 
 
@@ -3151,6 +3164,10 @@ def _valid_on(vf, vt, at):
 def _register(conn, name, contract, learned_at, source):
     rows = [("surface:" + name, kk, v) for kk, v in contract.items()]
     admit_rows(conn, _next(name), rows + [("surface:" + name, "witness", "proposed")], learned_at, origin="observed", source=source)
+    fact = None
+    if contract["form"] in ("obt", "snowflake"):
+        fact = contract["assumes"].split(".")[0]
+    _record_build(conn, "surface:" + name, contract["built_at"], learned_at, fact)
 
 
 def build_type3(conn, kind, attr, prior_day, current_day, learned_at):

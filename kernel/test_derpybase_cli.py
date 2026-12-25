@@ -85,6 +85,10 @@ class DerpybaseCliTests(unittest.TestCase):
         rc_in, out_feb, _ = self.invoke("show", "--at", "2026-01-02T00:00Z", "--valid-on", "2026-02-15")
         self.assertEqual(rc_in, 0)
         self.assertIn("cust:a\tstatus\tOPEN", out_feb)
+        # the latest recorded time is still open, and the CLI says so (cross-family review of v0.3.7)
+        self.assertIn("not final", out_feb)
+        _, out_jan, _ = self.invoke("show", "--at", "2026-01-01T00:00Z")
+        self.assertNotIn("not final", out_jan)
 
     def test_gemini_hh_01_show_approved_with_at_refuses_proposed_rows(self):
         self.assertEqual(self.invoke("stage", "d1", os.path.join(EXAMPLES, "dictionary.csv"))[0], 0)

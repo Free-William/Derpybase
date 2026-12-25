@@ -5,7 +5,7 @@ name: space-deploy
 on:
   push:
     branches: [master]
-    paths: ["modules/sandbox-mcp/**", "kernel/derpybase_mini.py", "kernel/examples/**", "semantic-layer/ux/studio.html", "semantic-layer/ux/pipeline.html", "semantic-layer/ux/explain.html", "semantic-layer/ux/architecture.html", "semantic-layer/ux/tall_table.html", "semantic-layer/ux/suite/**", "semantic-layer/ux/journeys/**", "semantic-layer/ux/voice/**", "semantic-layer/ux/feel/**", "semantic-layer/ux/snap/**", "semantic-layer/ux/engines/**", "semantic-layer/ux/bonkers/**", "semantic-layer/ux/wreck/**", "semantic-layer/ux/pagekit/**", "modules/workouts/**", "modules/mistakes/**", "modules/pocket/app/**", "modules/derpish/**", "site/apps.csv", "site/build_site.py", ".github/workflows/space-deploy.yml"]
+    paths: ["modules/sandbox-mcp/**", "kernel/derpybase_mini.py", "kernel/rows/**", "kernel/examples/**", "semantic-layer/ux/studio.html", "semantic-layer/ux/pipeline.html", "semantic-layer/ux/explain.html", "semantic-layer/ux/architecture.html", "semantic-layer/ux/tall_table.html", "semantic-layer/ux/suite/**", "semantic-layer/ux/journeys/**", "semantic-layer/ux/voice/**", "semantic-layer/ux/feel/**", "semantic-layer/ux/snap/**", "semantic-layer/ux/engines/**", "semantic-layer/ux/bonkers/**", "semantic-layer/ux/wreck/**", "semantic-layer/ux/pagekit/**", "modules/workouts/**", "modules/mistakes/**", "modules/pocket/app/**", "modules/derpish/**", "site/apps.csv", "site/build_site.py", ".github/workflows/space-deploy.yml"]
   workflow_dispatch:
 concurrency: space-deploy
 jobs:

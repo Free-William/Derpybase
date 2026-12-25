@@ -101,8 +101,11 @@ def run(argv):
             if a.valid_on and not a.at:   # hostile hunt OPENAI-HH-01: a lone --valid-on was ignored and showed expired rows
                 raise db.Refusal(["--valid-on requires --at (the recorded time to read at)"])
             if a.at:   # --approved holds at a recorded time too (hostile hunt GEMINI-HH-01; kernel believed())
-                _table(db.believed(conn, a.at, a.valid_on, require_approved=a.approved),
-                       ("entity", "attr", "value", "approval", "origin", "valid_from", "valid_to", "learned_at"))
+                rows = db.believed(conn, a.at, a.valid_on, require_approved=a.approved)
+                _table(rows, ("entity", "attr", "value", "approval", "origin", "valid_from", "valid_to", "learned_at"))
+                if not rows.final:   # cross-family review of v0.3.7: the CLI dropped the flag
+                    print("(not final: nothing is recorded after %s yet, so a write at that time could still change"
+                          " this answer)" % a.at)
             else:
                 _table(db.values(conn, require_approved=a.approved), ("entity", "attr", "value", "approval", "origin"))
         elif a.cmd == "holds":

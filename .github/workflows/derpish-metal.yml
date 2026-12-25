@@ -5,7 +5,7 @@ name: derpish-metal
 
 on:
   pull_request:
-    paths: ["modules/derpish/**", "kernel/derpybase_mini.py", ".github/workflows/derpish-metal.yml"]
+    paths: ["modules/derpish/**", "kernel/derpybase_mini.py", "kernel/rows/**", ".github/workflows/derpish-metal.yml"]
   workflow_dispatch:
 
 permissions:

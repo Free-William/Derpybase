@@ -6,6 +6,7 @@ Every check is paired with a known-bad input it must reject or a positive contro
 check guards an output, it's forced to fail once (a mutation) to show the guard can fire. The runner fails if it
 discovers no checks, or if any test records none. Nothing here writes to the repository.
 """
+import datetime
 import json
 import os
 import shutil
@@ -19,7 +20,10 @@ import demo_propagation as demo   # noqa: E402
 
 RESULTS = []
 T_BEFORE_416, T_AFTER_416 = "2026-11-30T19:40:00Z", "2026-11-30T19:50:00Z"
-T_LATER = "2026-12-31T00:00:00Z"   # after every real batch: a synthetic batch here is the latest word
+# after every real batch, so a synthetic batch here is the latest word; one minute after the last real one,
+# because the kernel refuses a recorded time far ahead of this machine's clock
+T_LATER = (datetime.datetime.strptime(max(b["learned_at"] for b in bp.read_batches()), "%Y-%m-%dT%H:%M:%SZ")
+           + datetime.timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def check(name, ok, detail=""):

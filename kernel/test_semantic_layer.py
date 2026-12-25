@@ -141,14 +141,14 @@ def t78_builds():
             ("edge:join-hwclm-provider", "join_from", "member_key", "surface:star", demo.WITNESS_REQUESTS[3]),
             ("field:paid_amount", "source_attr", "hw_claim_id", roll, Q),
             ("dimval:specialty/primary-care", "parent_value", "Facilities", roll, Q)):
-        c = sqlite3.connect(":memory:")
+        c = k.connect(real_clock=False)   # the demo store's simulated 2099 clock comes too
         base.backup(c)
         q = dict(req, known_at=demo.SURFACES_AT, force_surface=surface)
         check("baseline " + surface, sl.plan(c, q)["status"] == "answered")
         sl.admit_rows(c, "change", [(entity, attr, value)], at)
         check("model invalidates " + surface, sl.plan(c, q)["status"] == "refused: no eligible surface")
     rev = sl.data_revision(c)
-    rebuild = sqlite3.connect(":memory:")
+    rebuild = k.connect(real_clock=False)
     c.commit()
     c.backup(rebuild)
     sl.admit_rows(c, "rewrite", [(roll, "built_at", str(rev))], later, source="contract-sync")
@@ -1689,9 +1689,12 @@ def t29_type3_dimension():
     sl.admit_rows(conn, "T3", [(e, "plan_code", "OLD", "2024-01-01", args[2]),
                                 (e, "plan_code", "NEW", args[3], None),
                                 ("member:OVER", "plan_code", "A", "2024-01-01", args[2]),
-                                ("member:OVER", "plan_code", "B", args[2], None),
                                 ("member:GAP", "plan_code", "NEW", args[3], None)],
                   at, origin="observed", source="test: type 3")
+    # a second batch: the kernel holds overlapping, disagreeing periods that arrive in ONE batch (cold read 2026-12-25,
+    # break 7), so the overlap this test needs downstream arrives the way it still can, from a later source
+    sl.admit_rows(conn, "T3-over", [("member:OVER", "plan_code", "B", args[2], None)],
+                  at, origin="observed", source="test: type 3, second source")
     sl.build_type3(conn, *args, at)
 
     def refused(audience):
@@ -2730,7 +2733,7 @@ def t78_states():
     at = "2099-01-01T00:00:00Z"
 
     # Helper: add a left3 field on specialty and date-level fields on a dated provider attr for P5
-    c = sqlite3.connect(":memory:")
+    c = k.connect(real_clock=False)
     base.backup(c)
     sl.admit_rows(c, "st-model", [
         ("term:eff_date", "meaning", "Effective date"), ("term:eff_date", "type", "date"),
@@ -2787,7 +2790,7 @@ def t78_states():
           r_tree["status"] == "answered" and not r_tree.get("graph", {}).get("conflicts"))
 
     # P5 & P7: overlapping-span '(conflict)' untouched by every transform, and literal '(conflict)' stays data
-    sl.admit_rows(c, "st-conflict", [
+    at = _admit_layered(c, "st-conflict", [
         ("provider:P_CONF", "specialty", "Cardiology", "2040-01-01", "2040-12-31"),
         ("provider:P_CONF", "specialty", "Dermatology", "2040-02-01", "2040-12-31"),
         ("provider:P_CONF", "eff_date", "2040-02-10", "2040-01-01", "2040-12-31"),
@@ -2795,7 +2798,7 @@ def t78_states():
         ("provider:P_LITCONF", "specialty", "(conflict)"),
         ("hwclm:ST4#1", "service_from", "2040-02-15"), ("hwclm:ST4#1", "paid_delta", "13"), ("hwclm:ST4#1", "provider_key", "provider:P_CONF"),
         ("hwclm:ST5#1", "service_from", "2040-02-15"), ("hwclm:ST5#1", "paid_delta", "7"), ("hwclm:ST5#1", "provider_key", "provider:P_LITCONF"),
-    ], at, origin="observed")
+    ], at, origin="observed")   # overlapping spans arrive in successive batches (kernel v0.3.7, break 7)
     f_feb = {"service_month": "2040-02"}
     r_c7 = sl.plan(c, dict(measures=["paid_amount"], dimensions=["specialty"], filters=f_feb), record=False)
     check("P7: literal '(conflict)' ($7) stays distinct from overlapping-span '(conflict)' ($13)",
@@ -2890,7 +2893,7 @@ def t78_labels():
     at = "2099-01-01T00:00:00Z"
 
     # 1. RD-L6: window.order and window.partition resolve display labels and preserve caller's request dict
-    c = sqlite3.connect(":memory:")
+    c = k.connect(real_clock=False)
     base.backup(c)
     sm_lbl = sl.field(c, "service_month")["label"]
     cf_lbl = sl.field(c, "claim_form")["label"]
@@ -2976,7 +2979,7 @@ def t78_labels():
           and r_oexp["status"] == "answered" and r_oexp["rows"] == r_oc["rows"])
 
     # 4. RD-L5b: synthetic_preview resolves measure and dimension display labels through Q1 (not collapsing to 1)
-    c2 = sqlite3.connect(":memory:")
+    c2 = k.connect(real_clock=False)
     base.backup(c2)
     sp = sl.synthetic_preview(c2, {"measures": [pa_lbl], "dimensions": [cf_lbl], "audience": "internal"})
     check("L5b preview: resolves measure and dimension labels with scaled amounts (> 100, not 1)",
@@ -3000,7 +3003,7 @@ def t78_calendar():
              (e, "flag_keys", "member:P012", "2025-07-01", "2026-01-01")]
     may = []
     for order in (spans, spans[::-1]):
-        conn = sqlite3.connect(":memory:")
+        conn = k.connect(real_clock=False)
         source.backup(conn)
         for i, span in enumerate(order):
             base = [] if i else [(e, "flag_kind", "member"), (e, "flag_sensitivity", "internal")]
@@ -3276,6 +3279,30 @@ def t36_c78_fields():
           and "birth_date" not in str(r_m_stitch["steps"]) and "birth_date" not in str(rcpt_m_stitch))
 
 
+def _admit_layered(conn, batch, rows, learned_at, origin="supplied"):
+    """Admit rows whose dated values overlap on purpose. Since kernel v0.3.7 one batch holds overlapping periods with
+    different values as a conflict (cold read, break 7), so the overlaps these tests probe arrive the way they do in
+    practice: in successive batches, one second apart. Each batch keeps every row that doesn't overlap another of
+    its own; the semantic layer's own conflict checks see the same store as before."""
+    layers = []
+    for r in rows:
+        ent, attr, value = r[0], r[1], r[2]
+        a_from, a_to = (r[3] if len(r) > 3 else None) or "", (r[4] if len(r) > 4 else None) or "9999-12-31"
+        for layer in layers:
+            if not any(o[0] == ent and o[1] == attr and o[2] != value
+                       and (o[3] if len(o) > 3 and o[3] else "") <= a_to
+                       and a_from <= ((o[4] if len(o) > 4 else None) or "9999-12-31") for o in layer):
+                layer.append(r)
+                break
+        else:
+            layers.append([r])
+    base = learned_at[:-3]
+    for i, layer in enumerate(layers):
+        sl.admit_rows(conn, batch if i == 0 else "%s-layer%d" % (batch, i), layer, "%s%02dZ" % (base, int(learned_at[-3:-1]) + i),
+                      origin=origin)
+    return "%s%02dZ" % (base, int(learned_at[-3:-1]) + len(layers) - 1)   # the last batch's time
+
+
 def t78_keyset_followup():
     conn, _ = fresh()
     sl.admit_rows(conn, "numeric-control", [("hwclm:decimal", "paid_delta", "64.00")],
@@ -3497,7 +3524,7 @@ def t36_c78_ratios():
 
     # Sentinel-bucket cross-join guard: unrelated members in '(conflict)' never emit a governed ratio
     conn_s, _ = fresh()
-    sl.admit_rows(conn_s, "c78-r-sentinel", [
+    _admit_layered(conn_s, "c78-r-sentinel", [
         ("member:S1", "sex", "F", "2025-06-01", "2025-06-30"),
         ("member:S1", "sex", "M", "2025-06-02", "2025-06-30"),
         ("member:S2", "sex", "F", "2025-06-01", "2025-06-30"),
@@ -3515,7 +3542,7 @@ def t36_c78_ratios():
 
     # 2. Dated links (reverse 1:N, forward N:1 first hop, downstream N:1 after 1:N, N:1->1:N KeyError, overlap & anchor)
     conn_d, _ = fresh()
-    sl.admit_rows(conn_d, "c78-r-dated-setup",
+    _admit_layered(conn_d, "c78-r-dated-setup",
                   _term("member_age", "integer", "years", "member", "service_from")
                   + _term("avg_age_loc", "decimal", "years", "member", "service_from")
                   + _term("sum_age_loc", "decimal", "years", "member", "service_from")
@@ -3603,7 +3630,7 @@ def t36_c78_ratios():
           r_dn["status"] == "answered" and r_dn["rows"] == [{"specialty": "Surgery", "avg_age_loc": 30.0}])
 
     # D5a: overlapping single-owner reverse links refuse
-    sl.admit_rows(conn_d, "c78-r-ovl-rev", [
+    _admit_layered(conn_d, "c78-r-ovl-rev", [
         ("hwclm:DL7#1", "hw_claim_id", "DL7"), ("hwclm:DL7#1", "service_from", "2046-12-15"),
         ("hwclm:DL7#1", "paid_delta", "100.00"),
         ("hwclm:DL7#1", "member_key", "member:LOC1", "2046-11-01", "2046-12-31"),
@@ -3624,9 +3651,9 @@ def t36_c78_ratios():
     _d3_template, _ = fresh()
 
     def _d3_base(extra_facts, tag):
-        cm = sqlite3.connect(":memory:")
+        cm = k.connect(real_clock=False)   # a copy of the demo store: its simulated 2099 clock comes too
         _d3_template.backup(cm)
-        sl.admit_rows(cm, "c78-r-m2o-o2m-" + tag, _term("site_code", "text") + _term("site_key", "text") + [
+        _admit_layered(cm, "c78-r-m2o-o2m-" + tag, _term("site_code", "text") + _term("site_key", "text") + [
             ("kind:site", "label", "Site"),
             ("edge:join-practice-site", "from", "kind:practice"), ("edge:join-practice-site", "kind", sl.P + "joins"),
             ("edge:join-practice-site", "to", "kind:site"), ("edge:join-practice-site", "rule", "one practice has many sites"),

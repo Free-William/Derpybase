@@ -7,25 +7,31 @@ gate,kernel/gate,5,term,field,"row|""term""",hand
 gate,kernel/gate,6,typed,field,"row|""known type""",hand
 gate,kernel/gate,7,fits,field,"row|""fits type""",hand
 gate,kernel/gate,8,versions,field,"row|""versions""",hand
-gate,kernel/gate,9,value,field,"row|""value""",hand
-gate,kernel/gate,10,blank meant,field,"row|""blank ok""",hand
-gate,kernel/gate,11,listed,field,"row|""in domain""",hand
-gate,kernel/gate,12,bad bound,is,bad|1,hand
-gate,kernel/gate,13,reversed,is before,to|from,hand
-gate,kernel/gate,14,link part,is,link|1,hand
-gate,kernel/gate,15,no term,is,"term|""missing""",hand
-gate,kernel/gate,16,approved,is,"term|""approved""",hand
-gate,kernel/gate,17,unapproved,not,approved,hand
-gate,kernel/gate,18,typed ok,is,typed|1,hand
-gate,kernel/gate,19,odd type,not,typed ok,hand
-gate,kernel/gate,20,fits ok,is,fits|1,hand
-gate,kernel/gate,21,misfit,not,fits ok,hand
-gate,kernel/gate,22,disagree,at least,versions|2,hand
-gate,kernel/gate,23,empty,is empty,value,hand
-gate,kernel/gate,24,blank has meaning,is,blank meant|1,hand
-gate,kernel/gate,25,unexplained,not,blank has meaning,hand
-gate,kernel/gate,26,blank unexplained,both,empty|unexplained,hand
-gate,kernel/gate,27,on list,is,listed|1,hand
-gate,kernel/gate,28,off list,not,on list,hand
-gate,kernel/gate,29,link disagree,both,link part|disagree,hand
-gate,kernel/gate,30,blank explained,both,empty|blank has meaning,hand
+gate,kernel/gate,9,overlap,field,"row|""overlaps""",hand
+gate,kernel/gate,10,value,field,"row|""value""",hand
+gate,kernel/gate,11,blank meant,field,"row|""blank ok""",hand
+gate,kernel/gate,12,listed,field,"row|""in domain""",hand
+gate,kernel/gate,13,bad bound,is,bad|1,hand
+gate,kernel/gate,14,reversed,is before,to|from,hand
+gate,kernel/gate,15,link part,is,link|1,hand
+gate,kernel/gate,16,no term,is,"term|""missing""",hand
+gate,kernel/gate,17,approved,is,"term|""approved""",hand
+gate,kernel/gate,18,unapproved,not,approved,hand
+gate,kernel/gate,19,typed ok,is,typed|1,hand
+gate,kernel/gate,20,odd type,not,typed ok,hand
+gate,kernel/gate,21,fits ok,is,fits|1,hand
+gate,kernel/gate,22,misfit,not,fits ok,hand
+gate,kernel/gate,23,two versions,at least,versions|2,hand
+gate,kernel/gate,24,overlapping,is,overlap|1,hand
+gate,kernel/gate,25,one version,not,two versions,hand
+gate,kernel/gate,26,no overlap,not,overlapping,hand
+gate,kernel/gate,27,agree,both,one version|no overlap,hand
+gate,kernel/gate,28,disagree,not,agree,hand
+gate,kernel/gate,29,empty,is empty,value,hand
+gate,kernel/gate,30,blank has meaning,is,blank meant|1,hand
+gate,kernel/gate,31,unexplained,not,blank has meaning,hand
+gate,kernel/gate,32,blank unexplained,both,empty|unexplained,hand
+gate,kernel/gate,33,on list,is,listed|1,hand
+gate,kernel/gate,34,off list,not,on list,hand
+gate,kernel/gate,35,link disagree,both,link part|disagree,hand
+gate,kernel/gate,36,blank explained,both,empty|blank has meaning,hand

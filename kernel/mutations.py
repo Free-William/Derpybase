@@ -46,7 +46,7 @@ MUTATIONS = [
      '        dec = ("holds:" + ",".join(str(r[0]) for r in conn.execute("SELECT hold_id FROM holds")), learned_at)\n'
      '    if False:'),
     ("Skip the C8 check",
-     'if existing and existing["meaning"] and existing["meaning"] != value:', 'if False:'),
+     'if settled and settled != value:', 'if False:'),
     ("Ignore interval and provenance when deciding what changed",
      'if old and (old[1], old[2], old[3], old[4]) == (value, vt, source, origin):', 'if old and old[1] == value:'),
     ("Ignore the batch input digest",
@@ -62,14 +62,14 @@ MUTATIONS = [
     ("Retry ignores the decision's scope",
      'eligible = [h for h in held if _in_scope(scope, h[0], h[3])]', 'eligible = list(held)'),
     ("Retry ignores the decision's time",
-     'held_at <= ? AND code IN', '? IS NOT NULL AND code IN'),
+     'held_at <= ? AND hold_id', '? IS NOT NULL AND hold_id'),
     ("Run releases and carries after the commit receipt",
      'result = admit(conn, new_batch_id, learned_at, policy, finalize=finalize)',
      'result = admit(conn, new_batch_id, learned_at, policy)\n    finalize(conn)'),
     ("Corroborate by a shared run label",
      'if old and (old[5] == batch_id or restated)', 'if old and (old[5] == batch_id or restated or old[7] == came_from)'),
     ("No authority order (input order decides)",
-     'ordered = sorted(rows, key=_authority(policy))', 'ordered = list(rows)'),
+     'for r in sorted(rows, key=_authority(policy)):', 'for r in list(rows):'),
     ("Policy listing order changes the digest",
      'sorted(policy["auto_approve"])', 'list(policy["auto_approve"])'),
     ("Corroboration drops its evidence",
@@ -88,13 +88,13 @@ MUTATIONS = [
     ("v0.3.2: the calendar check is skipped",
      'datetime.date(int(parts[0]), int(parts[1]), int(parts[2]))', 'None'),
     ("v0.3.2: connect() ignores its path (memory only)",
-     'conn = sqlite3.connect(path, isolation_level=None, timeout=BUSY_MS / 1000)',
-     'conn = sqlite3.connect(":memory:", isolation_level=None, timeout=BUSY_MS / 1000)'),
+     'conn = sqlite3.connect(path, isolation_level=None, timeout=BUSY_MS / 1000, factory=Store)',
+     'conn = sqlite3.connect(":memory:", isolation_level=None, timeout=BUSY_MS / 1000, factory=Store)'),
     ("v0.3.2: a backdated write is let through",
      '    if at < latest:', '    if False:'),
     ("v0.3.2: the backdating check reads admissions only",
-     '"SELECT MAX(t) FROM (SELECT MAX(learned_at) AS t FROM store UNION ALL SELECT MAX(superseded_at)"',
-     '"SELECT MAX(t) FROM (SELECT NULL AS t FROM store UNION ALL SELECT NULL"'),
+     'LATEST_TIME_SQL = ("SELECT MAX(t) FROM (SELECT MAX(learned_at) AS t FROM store UNION ALL SELECT MAX(superseded_at)"',
+     'LATEST_TIME_SQL = ("SELECT MAX(t) FROM (SELECT NULL AS t FROM store UNION ALL SELECT NULL"'),
     ("v0.3.2: a malformed recorded time is let through",
      'if not isinstance(at, str) or not TIME_RE.fullmatch(at):', 'if False:'),
     ("v0.5: an impossible calendar time is let through",
@@ -118,7 +118,7 @@ MUTATIONS = [
     ("D1: no lock around an operation (the time check races its unit)",
      '    if conn.in_transaction:\n        yield\n        return\n', '    if True:\n        yield\n        return\n'),
     ("D1: a refused operation is rolled back whole (its receipt is lost)",
-     '    except Exception:\n        if conn.in_transaction:\n            conn.execute("COMMIT")',
+     '    except Exception:\n        if conn.in_transaction:\n            _commit(conn)',
      '    except Exception:\n        if conn.in_transaction:\n            conn.execute("ROLLBACK")'),
     ("D1: a file store doesn't wait for the disk",
      'conn.execute("PRAGMA synchronous = FULL")', 'conn.execute("PRAGMA synchronous = OFF")'),
@@ -135,7 +135,7 @@ MUTATIONS = [
      "\" AND superseded_at IS NULL AND IFNULL(valid_from,'')=IFNULL(?,'') AND stmt_id<>?\"",
      "\" AND superseded_at IS NULL AND IFNULL(valid_from,'')=IFNULL(?,'') AND stmt_id<>? AND 0\""),
     ("run 2.2: approved-only readers drop a key with a pending proposal",
-     'rows = [r for r in rows if r[3] == "approved" or (r[0], r[1]) not in have]', 'pass'),
+     'have = {key(r) for r in rows if approval(r) == "approved"}', 'have = set()'),
     ("run 2.3: believed() reads valid_to as exclusive",
      '(valid_to IS NULL OR valid_to >= ?)"', '(valid_to IS NULL OR valid_to > ?)"'),
     ("run 2.3: empty or reversed spans are stored",
@@ -167,13 +167,86 @@ MUTATIONS = [
     ("hostile GEMINI-HH-04: impossible valid dates are read as text",
      '    if valid_on is not None and not _type_ok("date", valid_on):', '    if False:'),
     ("hostile GEMINI-HH-01: the approved view at a past time keeps proposals",
-     '    if require_approved:\n        have', '    if False:\n        have'),
+     '    if require_approved:\n        rows = _approved_only(rows, lambda r: (r[0], r[1], r[5]), lambda r: r[3], " (as of',
+     '    if False:\n        rows = _approved_only(rows, lambda r: (r[0], r[1], r[5]), lambda r: r[3], " (as of'),
+    # v0.3.7: the cold read (2026-12-25), one or more breaks per fix
+    ("cold 1: a proposed gate or describing attribute stands in for the term's value",
+     '    if term_approved:   # a proposed domain', '    if False:   # a proposed domain'),
+    ("cold 1: any proposal makes the whole term proposed",
+     'term_approved = all(a in best and best[a][2] == "approved" for a in REQUIRED_TERM_ATTRS)',
+     'term_approved = all(a in best and best[a][2] == "approved" for a in REQUIRED_TERM_ATTRS) and not proposed'),
+    ("cold 2: an AI's draft meaning claims the key",
+     'settled = existing and existing["approved"].get("meaning")', 'settled = existing and existing["meaning"]'),
+    ("cold 2: a second draft meaning replaces the first",
+     'if not settled and draft and draft != value and origin not in policy["auto_approve"]:', 'if False:'),
+    ("cold 3: retry_holds() ignores the decision's effect",
+     '    if not DECISION_EFFECTS.get(dec[2]):', '    if False:'),
+    ("cold 3: decide() takes any effect",
+     '        if effect is not None and effect not in DECISION_EFFECTS:', '        if False:'),
+    ("cold 4: no real-clock check",
+     '        if _parse_time(at) > limit:', '        if False:'),
+    ("cold 5: every read calls itself final",
+     '    out.final = latest is not None and latest > recorded_at', '    out.final = True'),
+    ("cold 5: a closed store takes a second write at the same time",
+     'if writes_store and getattr(conn, "same_time", "open") == "closed" and', 'if False and'),
+    ("cold 6: values() keys proposals without their period",
+     'rows = _approved_only(rows, lambda r: (r[0], r[1], r[5]), lambda r: r[3], "")',
+     'rows = _approved_only(rows, lambda r: (r[0], r[1]), lambda r: r[3], "")'),
+    ("cold 7: overlapping periods in one batch aren't a conflict",
+     '        conflicted |= _overlaps(data_rows)', '        pass'),
+    ("cold 7: periods a day apart never overlap",
+     '                if b_from != a_from and b_val != a_val:', '                if False:'),
+    ("cold 8: the dictionary in force today gates every date",
+     '            term = _term(conn, attr, on=day)', '            term = _term(conn, attr)'),
+    ("cold 9: typed values are stripped again",
+     '    s = value   # never stripped', '    s = value.strip()   # never stripped'),
+    ("cold 9: names aren't checked",
+     '            problem = (_name_problem("entity ID", r[2]) or _name_problem("attribute name", r[3])', '            problem = (None'),
+    ("cold 9: a whitespace-only meaning is a meaning",
+     '            if attr in ("meaning", "blank_meaning") and _says_nothing(value):', '            if False:'),
+    ("cold 10: no index on supersession times",
+     'CREATE INDEX IF NOT EXISTS store_superseded ON store (superseded_at) WHERE superseded_at IS NOT NULL;', ''),
+    ("cold 10: no index on batch times",
+     'CREATE INDEX IF NOT EXISTS batches_learned ON admitted_batches (learned_at);', ''),
+    # v0.3.7, after the cross-family review (Codex on two boxes, Antigravity), one or more breaks per finding
+    ("review: approve() may give a key a second meaning (C8)",
+     '                if other:   # cross-family review', '                if False:   # cross-family review'),
+    ("review: a decision covers holds made after it in the same minute",
+     '(SELECT IFNULL(MAX(hold_id), 0) FROM holds))', 'NULL)'),
+    ("review: a read takes rows and finality in separate snapshots",
+     '    if conn.in_transaction:   # the caller', '    if True:   # the caller'),
+    ("review: the name inside a term: or edge: ID isn't checked",
+     '                       or (r[2][:5] in ("term:", "edge:")', '                       or (False'),
+    ("review: invisible characters make a meaning",
+     'c.isspace() or unicodedata.category(c) in ("Cf", "Cc", "Zl", "Zp", "Zs")', 'c.isspace()'),
+    ("review: a blank meaning may say nothing",
+     'if attr in ("meaning", "blank_meaning") and _says_nothing(value):', 'if attr == "meaning" and _says_nothing(value):'),
+    ("review: a reopened store forgets its same-time rule",
+     "        conn.same_time = conn.execute(\"SELECT value FROM store_rules WHERE name='same_time'\").fetchone()[0]",
+     '        conn.same_time = same_time or SETTINGS["same_time_rule"]'),
+    ("review: a failed COMMIT leaves the transaction open",
+     '        conn.execute("COMMIT")\n    except BaseException:\n        if conn.in_transaction:',
+     '        conn.execute("COMMIT")\n    except BaseException:\n        if False:'),
 ]
+
+# v0.3.7: the kernel's rules kept as rows (kernel/rows/*.csv) get breaks of their own: one edit to one row, and the
+# suite must fail, so a row is checked like code (data first, code last, never code alone).
+ROW_MUTATIONS = [
+    ("rows: owner becomes required", "term-attrs.csv", "\nowner,describes,", "\nowner,required,"),
+    ("rows: a proposed domain counts", "term-attrs.csv", "\nallowed,gate,", "\nallowed,required,"),
+    ("rows: 'keep' releases holds", "decision-effects.csv", "\nkeep,no,", "\nkeep,yes,"),
+    ("rows: zero-width characters allowed in names", "name-checks.csv", "\ncategory Cf,", "\nnot a check Cf,"),
+    ("rows: empty names allowed", "name-checks.csv", "\nnot empty,", "\nnot a check,"),
+    ("rows: no real-clock limit to speak of", "settings.csv", "\nfuture_allowance_minutes,1440,", "\nfuture_allowance_minutes,5000000000,"),
+    ("rows: stores default to closed times", "settings.csv", "\nsame_time_rule,open,", "\nsame_time_rule,closed,"),
+]
+
 
 
 # Second replacements for mutations that need two edits.
 EXTRA = {"v0.3.2: the backdating check reads admissions only": [
-    ('" FROM store UNION ALL SELECT MAX(decided_at) FROM decisions UNION ALL', '" FROM store UNION ALL SELECT NULL FROM decisions UNION ALL')],
+    ('" FROM store WHERE superseded_at IS NOT NULL UNION ALL SELECT MAX(decided_at) FROM decisions"',
+     '" FROM store WHERE superseded_at IS NOT NULL UNION ALL SELECT NULL FROM decisions"')],
     "Corroborate by a shared run label": [
     ('"SELECT stmt_id, value, valid_to, source, origin, admitted_in, approval FROM current"',
      '"SELECT stmt_id, value, valid_to, source, origin, admitted_in, approval, came_from FROM current"')]}
@@ -181,8 +254,8 @@ EXTRA = {"v0.3.2: the backdating check reads admissions only": [
 
 def run_suite(folder):
     env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
-    p = subprocess.run([sys.executable, "-E", "-s", "test_derpybase_mini.py"], cwd=folder, env=env,
-                       capture_output=True, text=True, timeout=120)
+    p = subprocess.run([sys.executable, "-E", "-s", "-X", "utf8", "test_derpybase_mini.py"], cwd=folder, env=env,
+                       capture_output=True, text=True, encoding="utf-8", timeout=120)   # -E drops PYTHONUTF8 (Windows)
     m = re.search(r"(\d+) tests, (\d+) checks, (\d+) failed", p.stdout)
     crashed = p.stdout.count(" crashed")
     if not m:   # the suite didn't finish (a syntax or import error): never counted as a kill
@@ -197,6 +270,7 @@ def main():
         for name in ("test_derpybase_mini.py", "durability.py", "derpybase_cli.py"):   # the suite runs all three
             shutil.copy(os.path.join(HERE, name), tmp)
         shutil.copytree(os.path.join(HERE, "examples"), os.path.join(tmp, "examples"))
+        shutil.copytree(os.path.join(HERE, "rows"), os.path.join(tmp, "rows"))
         open(os.path.join(tmp, "derpybase_mini.py"), "w", encoding="utf-8").write(src)
         tests, checks, failed, _, code = run_suite(tmp)
         print("Unmutated: %d tests, %d checks, %d failed" % (tests, checks, failed))
@@ -217,6 +291,21 @@ def main():
                     problems.append("%s: the suite didn't finish, so this isn't a kill" % name)
                 elif mfailed == 0 or code == 0:
                     problems.append("%s: survived (no check failed, or the suite exited 0)" % name)
+        open(os.path.join(tmp, "derpybase_mini.py"), "w", encoding="utf-8").write(src)
+        for name, fname, old, new in ROW_MUTATIONS:
+            path = os.path.join(tmp, "rows", fname)
+            original = open(os.path.join(HERE, "rows", fname), encoding="utf-8").read()
+            if original.count(old) != 1:
+                problems.append("%s: its text matches %d times, not once" % (name, original.count(old)))
+                continue
+            open(path, "w", encoding="utf-8").write(original.replace(old, new))
+            _, _, mfailed, crashed, code = run_suite(tmp)
+            open(path, "w", encoding="utf-8").write(original)
+            rows.append((name, mfailed, crashed))
+            if mfailed < 0:
+                problems.append("%s: the suite didn't finish, so this isn't a kill" % name)
+            elif mfailed == 0 or code == 0:
+                problems.append("%s: survived (no check failed, or the suite exited 0)" % name)
     print()
     print("| Mutation | Checks that failed |")
     print("|---|---|")
@@ -224,7 +313,8 @@ def main():
         note = "" if not crashed else " (%d test%s crashed)" % (crashed, "" if crashed == 1 else "s")
         print("| %s | %s%s |" % (name, mfailed if mfailed >= 0 else "suite did not finish", note))
     print()
-    print("%d mutations, %d killed, %d problems" % (len(MUTATIONS), sum(1 for r in rows if r[1] > 0), len(problems)))
+    print("%d mutations (%d in code, %d in rows), %d killed, %d problems" % (
+        len(MUTATIONS) + len(ROW_MUTATIONS), len(MUTATIONS), len(ROW_MUTATIONS), sum(1 for r in rows if r[1] > 0), len(problems)))
     for p in problems:
         print("PROBLEM " + p)
     return 1 if problems else 0

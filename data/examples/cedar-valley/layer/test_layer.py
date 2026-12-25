@@ -364,7 +364,7 @@ def t_layer(full):
           and pmpm["served_by"]["form"] == "stitch" and pmpm["served_by"]["parts"]["allowed_amount"] == "surface:star")
     # known-bad: a segment attribute changing on its own date breaks the star's shape, so it leaves routing
     m = c.execute("SELECT entity, valid_from FROM current WHERE attr = 'product' AND entity LIKE 'member:%' LIMIT 1").fetchone()
-    sl.admit_rows(c, "bad-shape", [(m[0], "hospice", "elected", m[1], m[1])], "2099-01-01T00:00:00Z", origin="observed", source="test")
+    sl.admit_rows(c, "bad-shape", [(m[0], "hospice", "elected", m[1], m[1])], "2026-06-01T00:00:00Z", origin="observed", source="test")
     after = sl.plan(c, q, record=False)
     check("known-bad: a status changing on its own date retires the star", after["served_by"]["surface"] != "surface:star")
 

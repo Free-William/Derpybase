@@ -1,0 +1,7 @@
+check,applies_to,why
+not empty,entity and attribute names,"An empty or whitespace-only ID names nothing, yet it was admitted and could gather facts nobody can find (cold read 2026-12-25, break 9)"
+no surrounding whitespace,entity and attribute names,"'cust:aster ' and 'cust:aster' would be two entities that print the same"
+category Cc,entity and attribute names,"Control characters (tab, newline, NUL) are invisible and break keys, files and SQLite's substr"
+category Cf,entity and attribute names,"Format characters (zero-width space, joiners, direction marks) are invisible, so two names that look the same would be different keys (cold read 2026-12-25, break 9)"
+category Zl,entity and attribute names,"A line separator inside a name splits it on screen and in files"
+category Zp,entity and attribute names,"A paragraph separator inside a name splits it on screen and in files"

@@ -712,12 +712,12 @@ def fold(entries, pack=PACK, upto=None, resume=None, snapshot=None):
         entries = [e for e in entries if e["name"] not in resume["names"]]
     entries.sort(key=order_key)
     if resume:
-        conn = k.connect()
+        conn = k.connect(real_clock=False)   # a fold replays bus time, the same on every box
         with sqlite3.connect(resume["db"]) as src:
             src.backup(conn)
         first = resume["first"]
     else:
-        conn = k.connect()
+        conn = k.connect(real_clock=False)   # a fold replays bus time, the same on every box
         stamps = [m.group(1).decode() for m in (re.search(rb"\n#batch,written_at,(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ),",
                                                           e["data"] or b"") for e in entries) if m]
         stamps = [s for s in stamps if _real_stamp(s)]   # an impossible date in one raw file never stops the fold

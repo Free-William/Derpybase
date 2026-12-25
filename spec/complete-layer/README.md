@@ -52,6 +52,10 @@ The words are in the [glossary](../../docs/05-glossary.md): complete and incompl
 | CL-C78-KEYSET | All key atoms and complements stay within approved keys on the effective day. Numeric predicates refuse invalid operands. | built | [`t12_c78_keyset`](../../kernel/test_semantic_layer.py) |  |
 | CL-C78-FIELDS | Unapproved fields and fields with no sensitivity never resolve in governed queries (deny by default, preview only); choices, previews, ratios and mart scopes leak no hidden field names or ratio existence before the audience check | built | [`t36_c78_fields`](../../kernel/test_semantic_layer.py) |  |
 | CL-C78-RECEIPTS | Query and key-filter receipts bind requests, effective dates, mart scope, expanded membership and definition revisions. Explicit field IDs disambiguate labels. | built | [`t12_c78_receipts`](../../kernel/test_semantic_layer.py) |  |
+| CL-C78-LABELS | synthetic_preview, window.order/partition, and offset.field all resolve display labels through Q1 under the same ambiguity, approval, and audience rules | built | [`t78_labels`](../../kernel/test_semantic_layer.py) | Covers RD-L5b and RD-L6; codex derpy review requested. |
+| CL-C78-CALENDAR | Resolve dated flags by validity and report gross uncovered months | gap | [`t78_calendar`](../../kernel/test_semantic_layer.py) | Use the content digest and applicable interval as the version. Reconcile coverage with PR 1140. Antigravity review requested. |
+| CL-C78-HOLDFILTERS | Verify held and missing filters on both sides of a dated hold | gap | [`t78_holdfilters`](../../kernel/test_semantic_layer.py) | Cause 4 HP-P19. Includes PR 1138. Both filter assertions fail on master and pass on 1138. Codex Derpy review requested. |
+| CL-C78-HISTORY | Apply valid_on to facts of the selected kind and read mart scope at known_at | gap | [`t78_history`](../../kernel/test_semantic_layer.py) | HP-P18 and P29. Codex Derpy review requested. |
 <!-- complete-layer:requirements:end -->
 
 ## Any question that can be turned into math

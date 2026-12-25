@@ -124,7 +124,7 @@ class Digest(unittest.TestCase):
         self.assertEqual(table[0].split("|")[1].strip(), str(top))
         self.assertEqual(table[-1].split("|")[1].strip(), "1")
         self.assertIn("**P21 Catch up on process changes before you work.**", text)
-        self.assertIn("**U6 Data first, code last.**", text)
+        self.assertIn("**U6 Data first, code last, never code alone.**", text)
         self.assertNotIn("**P05", text)            # a baseline range points at the playbook, not repeated
 
     def test_digest_is_public_safe(self):

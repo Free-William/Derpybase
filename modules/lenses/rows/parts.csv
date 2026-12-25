@@ -1,0 +1,13 @@
+id,text
+preamble,"You are reviewing the software in this folder, cold. Work only inside the folder (copy it to a scratch folder if you need to write files). Do not use the web, git history, memory tools or anything outside the folder. You may read every file and run anything here."
+stance:neutral,Review it for problems.
+stance:hostile,"Assume it is wrong somewhere and try hard to break it. Its tests passing tells you only what its authors thought to test."
+stance:quota,There are at least three bugs in here. Find them.
+evidence:free,
+evidence:repro,"For every problem you report, write and run a small script or command that shows it. Report what it printed. A problem you could not show is a suspicion: label it so and keep it separate."
+evidence:promise,"For every problem you report, quote the exact promise it breaks (a line from a README, docstring or comment) and show the behaviour that breaks it."
+nothing_ok:yes,"Finding nothing is a good result: if you cannot show a real problem, say so. Do not pad the list."
+nothing_ok:no,
+output:claims,
+output:explain_fix,"For each bug, explain why it happens and propose a fix."
+format,"Finish with a table, one row per claim: id, where (file:line), what goes wrong, how bad (high/medium/low), shown (yes: you ran it and saw it / no: reading only), and the command or script you ran. Then one line: how many claims you showed, how many are suspicions."

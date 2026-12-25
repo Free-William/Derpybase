@@ -1,0 +1,17 @@
+key,value
+id,lenses
+version,0.1.0
+kind,pack
+title,Review lenses: which review prompts find bugs others miss
+for,"Rows of review prompts built from axes (perspective, stance, evidence demanded, permission to find nothing, output), the runs and claims each produced with verdicts, the real bugs they map to, and a scoreboard of unique finds and phantom rate per lens; process rule P67"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,python modules/lenses/lenses.py score
+tests,python -m unittest modules/lenses/test_lenses.py
+status_design,proposed
+status_source,first pass
+status_run,"round R1: 14 Claude lenses on the kernel in a cloud container (contaminated for known recall, see README); cross-family round owed"

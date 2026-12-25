@@ -1,0 +1,10 @@
+id,name,count,over,meaning
+M1,claims,run_claims,,How many claims the lens made
+M2,real,verdict=real,,Claims reproduced by someone else (another family or another session's failing test)
+M3,phantom rate,verdict=phantom,verdict!=open|shown,Share of checked claims that did not reproduce
+M4,overstated rate,verdict=overstated,verdict!=open|shown,Share of checked claims wider than what reproduces
+M5,known recall,verdict=real|overstated|disclosed|corroborated,known_bugs,Share of the target's known bugs this lens found
+M6,unique,unique:verdict=real|overstated|disclosed|corroborated|shown,,"Bugs in the round that no other lens named (including ones only this reader has shown so far): the reason to keep a lens"
+M7,new,new:verdict=real|overstated|disclosed|corroborated,,Checked bugs beyond the target's known list
+M8,shown share,shown=yes,,Claims the reader itself ran and showed
+M9,waiting,verdict=shown|open,,Claims nobody else has reproduced yet

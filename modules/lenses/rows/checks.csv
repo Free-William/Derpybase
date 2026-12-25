@@ -1,0 +1,11 @@
+id,check,why
+LN1,Every lens uses axis values that axes.csv defines,An undefined value would make a prompt nobody can compare with the others
+LN2,Every axis value a lens uses has its words in parts.csv,Prompts are assembled from rows; a missing part would silently drop an instruction
+LN3,Every lens says why it exists,"A lens is kept or retired by what it was meant to catch, so the intent has to be written down"
+LN4,Every run names a lens in lenses.csv (or unrecorded),A result with no prompt behind it can't be repeated or compared
+LN5,Every run names a target in targets.csv,Claims only count against a pinned target with its known bugs
+LN6,Every claim names a run in runs.csv,Orphan claims can't be credited to a lens
+LN7,Every claim's verdict is in verdicts.csv,The scoreboard counts verdicts by name
+LN8,"Every real, corroborated, overstated or disclosed claim names a bug row","Overlap between lenses is counted by bug, so a real claim needs one"
+LN9,"Every checked claim names who checked it (not needed while shown or open)",A verdict with no checker is the claimant grading itself
+LN10,A run's claim count matches its claim rows,Catches claims lost or double-entered on import

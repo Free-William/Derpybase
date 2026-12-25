@@ -231,6 +231,100 @@ class ContrastAndGuards(unittest.TestCase):
                 kind_fails,
             )
 
+    def test_engine_guards_reject_nonfinite_and_weakened_limits_while_allowing_tighter_bounds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows_dir = os.path.join(tmp, "rows")
+            shutil.copytree(os.path.join(REPO, "semantic-layer", "ux", "engines", "rows"), rows_dir)
+            guards_path = os.path.join(rows_dir, "guards.csv")
+            eff_path = os.path.join(rows_dir, "effects.csv")
+            with open(guards_path, newline="", encoding="utf-8") as f:
+                g_rows = list(csv.DictReader(f))
+                g_head = list(g_rows[0].keys())
+            with open(eff_path, newline="", encoding="utf-8") as f:
+                e_rows = list(csv.DictReader(f))
+                e_head = list(e_rows[0].keys())
+
+            gg01 = next(r for r in CG.load_rules() if r["id"] == "GG01")
+            rule = dict(gg01, source=f"{guards_path}|{eff_path}")
+
+            def write_csv(path, head, rows):
+                with open(path, "w", newline="", encoding="utf-8") as f:
+                    w = csv.DictWriter(f, fieldnames=head, lineterminator="\n")
+                    w.writeheader()
+                    w.writerows(rows)
+
+            # Tighter valid bounds remain accepted on shipped effects.csv.
+            tighter = []
+            for r in g_rows:
+                rr = dict(r)
+                if rr["id"] == "G01":
+                    rr["limit"] = "2.5"
+                elif rr["id"] == "G02":
+                    rr["limit"] = "0.1-0.32"
+                elif rr["id"] == "G09b":
+                    rr["limit"] = "1-1.24"
+                elif rr["id"] == "G09c":
+                    rr["limit"] = "0.9-1"
+                tighter.append(rr)
+            write_csv(guards_path, g_head, tighter)
+            _, tight_fails = CG.check_rule(rule, repo=tmp)
+            self.assertEqual(tight_fails, [], tight_fails)
+
+            # 5 Hz pulse with calm_mode=off: every mutation (3, NaN, inf, -inf, 30, 3.1, bad text) must fail.
+            bad_eff = [dict(r) for r in e_rows]
+            bad_eff[0]["pulse_hz"] = "5"
+            bad_eff[0]["calm_mode"] = "off"
+            write_csv(eff_path, e_head, bad_eff)
+            for limit, expect_substr in (
+                ("3", "over 3"),
+                ("2.5", "over 2.5"),
+                ("NaN", "not a finite number"),
+                ("inf", "not a finite number"),
+                ("-inf", "not a finite number"),
+                ("30", "exceeds maximum permitted ceiling 3"),
+                ("3.1", "exceeds maximum permitted ceiling 3"),
+                ("bad", "not a finite number"),
+            ):
+                with self.subTest(g01_limit=limit):
+                    mutated = [dict(r, limit=limit) if r["id"] == "G01" else dict(r) for r in g_rows]
+                    write_csv(guards_path, g_head, mutated)
+                    _, fails = CG.check_rule(rule, repo=tmp)
+                    self.assertTrue(
+                        any("G01" in (x["look"] + " " + x["detail"]) and expect_substr in x["detail"] for x in fails),
+                        (limit, fails),
+                    )
+
+            # Restore shipped effects and verify weakened/nonfinite bounds on range/other guards also fail.
+            write_csv(eff_path, e_head, e_rows)
+            for gid, bad_limit, expect_substr in (
+                ("G02", "0.2-0.25", "does not cover required 0.15-0.3"),
+                ("G02", "0.3-0.15", "inverted bounds"),
+                ("G02", "0.15-NaN", "nonfinite bound"),
+                ("G06", "500", "exceeds maximum permitted ceiling 250"),
+                ("G06", "inf", "not a finite number"),
+                ("G09a", "0.9", "exceeds maximum permitted ceiling 0.6"),
+                ("G09b", "1-1.5", "widens permitted 1-1.25"),
+                ("G09c", "0.5-1", "widens permitted 0.85-1"),
+            ):
+                with self.subTest(gid=gid, bad_limit=bad_limit):
+                    mutated = [dict(r, limit=bad_limit) if r["id"] == gid else dict(r) for r in g_rows]
+                    write_csv(guards_path, g_head, mutated)
+                    _, fails = CG.check_rule(rule, repo=tmp)
+                    self.assertTrue(
+                        any(x["look"] == gid and x["pair"] == "guard_limit" and expect_substr in x["detail"] for x in fails),
+                        (gid, bad_limit, fails),
+                    )
+
+            # Nonfinite effect values (NaN / inf) must also fail rather than silently bypassing float comparisons.
+            write_csv(guards_path, g_head, g_rows)
+            for bad_val in ("NaN", "inf"):
+                with self.subTest(effect_pulse_hz=bad_val):
+                    nan_eff = [dict(r) for r in e_rows]
+                    nan_eff[0]["pulse_hz"] = bad_val
+                    write_csv(eff_path, e_head, nan_eff)
+                    _, fails = CG.check_rule(rule, repo=tmp)
+                    self.assertTrue(any(x["pair"] == "effect_value" and "pulse_hz" in x["detail"] for x in fails), fails)
+
     def test_feel_library_guards_catch_label_glow_and_moving_reduced_form(self):
         with tempfile.TemporaryDirectory() as tmp:
             lib_rows = os.path.join(tmp, "rows")

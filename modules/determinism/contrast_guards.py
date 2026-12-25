@@ -16,6 +16,7 @@ import argparse
 import csv
 import importlib.util
 import json
+import math
 import os
 import re
 import shutil
@@ -215,16 +216,70 @@ def _check_wide_table(rule, repo, swatch):
 
 
 REQUIRED_ENGINE_GUARDS = (
-    ("G01", "max", ("pulse_hz",)),
-    ("G02", "not_between", ("pulse_hz",)),
-    ("G01trail", "max", ("trail_speed",)),
-    ("G02trail", "not_between", ("trail_speed",)),
-    ("G06", "settle_ms", ("rebound_stiff", "rebound_damp", "rebound_kick")),
-    ("G09a", "max", ("bloom",)),
-    ("G09b", "between", ("hover_swell",)),
-    ("G09c", "between", ("press_dip",)),
+    ("G01", "max", ("pulse_hz",), "3"),
+    ("G02", "not_between", ("pulse_hz",), "0.15-0.3"),
+    ("G01trail", "max", ("trail_speed",), "3"),
+    ("G02trail", "not_between", ("trail_speed",), "0.15-0.3"),
+    ("G06", "settle_ms", ("rebound_stiff", "rebound_damp", "rebound_kick"), "250"),
+    ("G09a", "max", ("bloom",), "0.6"),
+    ("G09b", "between", ("hover_swell",), "1-1.25"),
+    ("G09c", "between", ("press_dip",), "0.85-1"),
 )
-_DEFAULT_ENGINE_GUARD_MAP = {gid: (kind, cols) for gid, kind, cols in REQUIRED_ENGINE_GUARDS}
+_DEFAULT_ENGINE_GUARD_MAP = {gid: (kind, cols, bound) for gid, kind, cols, bound in REQUIRED_ENGINE_GUARDS}
+
+
+def _parse_finite_float(raw):
+    text = ("" if raw is None else str(raw)).strip()
+    if not text:
+        return None
+    try:
+        val = float(text)
+    except ValueError:
+        return None
+    return val if math.isfinite(val) else None
+
+
+def _parse_guard_limit(kind, raw):
+    text = ("" if raw is None else str(raw)).strip()
+    if kind in ("max", "settle_ms"):
+        val = _parse_finite_float(text)
+        if val is None:
+            return None, "limit %r is not a finite number" % raw
+        return val, None
+    if kind in ("between", "not_between"):
+        parts = [p.strip() for p in text.split("-")]
+        if len(parts) != 2:
+            return None, "limit %r must be a finite 'lo-hi' range" % raw
+        lo = _parse_finite_float(parts[0])
+        hi = _parse_finite_float(parts[1])
+        if lo is None or hi is None:
+            return None, "limit %r contains a nonfinite bound" % raw
+        if lo > hi:
+            return None, "limit %r has inverted bounds (%s > %s)" % (raw, lo, hi)
+        return (lo, hi), None
+    if kind == "loops_calm_off":
+        return text, None
+    return None, "unknown guard kind %r" % kind
+
+
+def _check_guard_limit_bound(gid, kind, got_raw, got_parsed, bound_raw, source_path):
+    bound_parsed, err = _parse_guard_limit(kind, bound_raw)
+    if err:
+        raise ValueError("invalid audit bound %r for %s (%s): %s" % (bound_raw, gid, kind, err))
+    if kind in ("max", "settle_ms"):
+        if got_parsed > bound_parsed:
+            return "%s limit %s exceeds maximum permitted ceiling %s in %s" % (gid, got_raw, bound_raw, source_path)
+    elif kind == "not_between":
+        got_lo, got_hi = got_parsed
+        req_lo, req_hi = bound_parsed
+        if got_lo > req_lo or got_hi < req_hi:
+            return "%s forbidden band %s does not cover required %s in %s" % (gid, got_raw, bound_raw, source_path)
+    elif kind == "between":
+        got_lo, got_hi = got_parsed
+        req_lo, req_hi = bound_parsed
+        if got_lo < req_lo or got_hi > req_hi:
+            return "%s allowed band %s widens permitted %s in %s" % (gid, got_raw, bound_raw, source_path)
+    return None
 
 
 def _parse_engine_guard_specs(spec):
@@ -235,16 +290,17 @@ def _parse_engine_guard_specs(spec):
     for item in items:
         if ":" in item:
             parts = [p.strip() for p in item.split(":")]
-            if len(parts) != 3 or not all(parts):
-                raise ValueError("invalid engine guard binding %r (expected id:kind:col1+col2)" % item)
-            gid, kind, cols_raw = parts
+            if len(parts) not in (3, 4) or not all(parts):
+                raise ValueError("invalid engine guard binding %r (expected id:kind:col1+col2[:bound])" % item)
+            gid, kind, cols_raw = parts[0], parts[1], parts[2]
+            bound = parts[3] if len(parts) == 4 else None
             cols = tuple(c.strip() for c in cols_raw.split("+") if c.strip())
             if not cols:
                 raise ValueError("invalid engine guard binding %r (no columns)" % item)
-            out.append((gid, kind, cols))
+            out.append((gid, kind, cols, bound))
         else:
-            kind, cols = _DEFAULT_ENGINE_GUARD_MAP.get(item, (None, None))
-            out.append((item, kind, cols))
+            kind, cols, bound = _DEFAULT_ENGINE_GUARD_MAP.get(item, (None, None, None))
+            out.append((item, kind, cols, bound))
     return out
 
 
@@ -263,11 +319,14 @@ def _check_engines_guards(rule, repo):
         checks += 1
         fails.append(_fail(rule, "engines", "effects", 0.0, 0.0, "effects table is empty in %s" % parts[1]))
     have_guards = {}
+    parsed_limits = {}
     covered_cols = set()
     effect_cols = set(effects[0].keys()) if effects else set()
     valid_guards = []
     for g in guards:
         gid = (g.get("id") or "").strip()
+        g_kind = (g.get("kind") or "").strip()
+        g_lim = (g.get("limit") or "").strip()
         g_cols = tuple(col.strip() for col in (g.get("columns") or "").split("|") if col.strip())
         if gid:
             if gid in have_guards:
@@ -278,16 +337,24 @@ def _check_engines_guards(rule, repo):
                 have_guards[gid] = g
         for col in g_cols:
             covered_cols.add(col)
-        if effects and g_cols and all(c in effect_cols for c in g_cols):
-            valid_guards.append(g)
-        elif effects and g_cols:
+        checks += 1
+        lim_parsed, lim_err = _parse_guard_limit(g_kind, g_lim)
+        if lim_err:
+            fails.append(_fail(rule, gid or "guard", "guard_limit", 0.0, 0.0,
+                               "%s %s in %s" % (gid or "guard", lim_err, parts[0])))
+        elif gid and gid not in parsed_limits:
+            parsed_limits[gid] = lim_parsed
+        cols_ok = bool(effects and g_cols and all(c in effect_cols for c in g_cols))
+        if effects and g_cols and not cols_ok:
             checks += 1
             missing = [c for c in g_cols if c not in effect_cols]
             fails.append(_fail(rule, gid or "guard", "guard_columns", 0.0, 0.0,
                                "%s references unknown effect column(s) %s in %s"
                                % (gid or "guard", ",".join(missing), parts[0])))
+        if cols_ok and not lim_err:
+            valid_guards.append(g)
     req_guards = _parse_engine_guard_specs(rule.get("bg"))
-    for gid, exp_kind, exp_cols in req_guards:
+    for gid, exp_kind, exp_cols, exp_bound in req_guards:
         checks += 1
         g = have_guards.get(gid)
         if not g or not all((g.get(k) or "").strip() for k in ("kind", "columns", "limit", "why")):
@@ -307,18 +374,41 @@ def _check_engines_guards(rule, repo):
                 fails.append(_fail(rule, gid, "guard_binding", 0.0, 0.0,
                                    "%s must bind columns %s (got %s) in %s"
                                    % (gid, "|".join(exp_cols), "|".join(got_cols), parts[0])))
+        if exp_bound is not None and (exp_kind is None or got_kind == exp_kind) and gid in parsed_limits:
+            checks += 1
+            bound_err = _check_guard_limit_bound(
+                gid, got_kind, (g.get("limit") or "").strip(), parsed_limits[gid], exp_bound, parts[0]
+            )
+            if bound_err:
+                fails.append(_fail(rule, gid, "guard_limit", 0.0, 0.0, bound_err))
     req_cols = [x.strip() for x in (rule.get("fg") or "").split("|") if x.strip() and x.strip() != "calm_mode"]
     for col in req_cols:
         checks += 1
         if col not in covered_cols:
             fails.append(_fail(rule, col, "guard_coverage", 0.0, 0.0,
                                "column %s has no guard row in %s" % (col, parts[0])))
+    numeric_cols = sorted((covered_cols | set(req_cols) | {"pulse_hz"}) & effect_cols - {"calm_mode"})
+    valid_effects = []
+    for fx in effects:
+        where = "%s:%s" % (fx.get("look", ""), fx.get("mark", ""))
+        row_ok = True
+        for col in numeric_cols:
+            raw_val = fx.get(col)
+            if (raw_val or "").strip() == "":
+                continue
+            checks += 1
+            if _parse_finite_float(raw_val) is None:
+                row_ok = False
+                fails.append(_fail(rule, where, "effect_value", 0.0, 0.0,
+                                   "%s %s=%r is not a finite number in %s" % (where, col, raw_val, parts[1])))
+        if row_ok:
+            valid_effects.append(fx)
     build = _engines_build(repo)
-    bad = build.check_guards({"guards": valid_guards, "effects": effects})
-    checks += len(valid_guards) * len(effects) + len(effects)
+    bad = build.check_guards({"guards": valid_guards, "effects": valid_effects})
+    checks += len(valid_guards) * len(valid_effects) + len(valid_effects)
     fails.extend(_fail(rule, "engines", "guard", 0.0, 0.0, msg) for msg in bad)
     # Reduced-motion / calm safety: any looping pulse must stop under Calm (calm_mode == off).
-    for fx in effects:
+    for fx in valid_effects:
         calm = (fx.get("calm_mode") or "").strip()
         where = "%s:%s" % (fx.get("look", ""), fx.get("mark", ""))
         if calm not in ("static", "off"):

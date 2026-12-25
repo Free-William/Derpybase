@@ -1,0 +1,10 @@
+# R3-A findings
+
+Exercised the landing callback with a fake dlt destination, the exported schema type function and standard JSON serialization. The export lacks rowkit, so I traced downstream reader behavior in source.
+
+- **Unrelated tables merge silently** (`_pick_stream`, line 137). Land `orders(id)`, then a real table `orders__v2(id,x)`, then `orders(id,x)`. Both tables’ rows appear under the real table’s SCHEMA and share its mapping. Matching signatures do not establish ownership.
+- **Foreign filenames can duplicate a stream** (`landing`, line 174). Land `orders(id)` and put a valid stream named `orders__v2` in `other.singer.jsonl`. Add `x` to orders. The bridge creates a second `orders__v2` with a different schema. The directory reader returns both, and `bring_in._open_recorded` selects the first by name.
+- **A valid final record can be corrupted** (line 201). Remove only the last newline from a valid landing file, reopen the destination and append a matching batch. The two records become one line containing `}{`, which fails JSON parsing with “Extra data”.
+- **Malformed RECORDs pass the occupancy check** (`_file_schema`, line 86). Append `{"type":"RECORD","stream":"orders"}` on its own line after a valid orders schema. Reopen and send a matching batch. It appends to this file even though `read_singer` requires `m["record"]` and cannot read the batch.
+- **Schema reuse loses arrival order** (`_pick_stream` and `readers.open_source`). Send the same ID with amount 1, then 2 with an extra column, then 3 without it. The files contain [1,3] and [2]. Directory iteration returns 1,3,2, so applying updates in that order leaves the stale amount 2. Even monotonic changes put v10 before v2 under filename sorting.
+- **Nested and literal column paths compare equal** (`_flat_schema_props`). Seed a valid Singer schema with object `a` containing text property `b`. Land a literal text column `a__b` for that stream. The bridge reuses the file, but `readers._flat` rejects the new row because its source path differs from the schema’s nested path.

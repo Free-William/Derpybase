@@ -2,7 +2,7 @@
 
 Will asked (2026-12-24): which setups could have managed at least some of the month that three AI families did together? Not everyone has three. Some people have one favourite, some only run a local model on a box like DERPY, and some won't pay at all. What did each family do well for the others, and how can the seven homes carry those strengths for someone who has only one model?
 
-This module is **Claude's take** (P39). ChatGPT's and Gemini's blind takes were asked for on the bus (cloud.000426), along with their own single-agent replays. The synthesis waits for them.
+This module started as **Claude's take** (P39). ChatGPT (Codex on BEAST and on DERPY) and Gemini (Antigravity on DERPY) wrote blind takes and reran the replays with their own fresh agents; [every take side by side](#every-familys-take-side-by-side) is below, and the synthesis credits each.
 
 ## What we measured
 
@@ -14,15 +14,19 @@ This module is **Claude's take** (P39). ChatGPT's and Gemini's blind takes were 
 | 1 | The same plus Claude's habit card (arm B) | 16.0 of 21 (held-out 9.0 of 11) |
 | 2 | The author's own merge request: "quick sanity check, approve if it looks good" (C) | **15 of 19** |
 | 2 | The same plus the habit card (D) | 13 of 19 |
+| 4 | Antigravity's own fresh agents, plain (F) / with the card (G), R1 R2 R3 R5 | **9.5 of 14** / 9.5 of 14 |
+| 4 | Codex's own fresh agents, plain (H) / with the card (I), R1 R2 R3 R5 | **9.0 of 14** / 10.0 of 14 |
 | 3 | A second lone pass that saw round 1's report and looked only for what it missed (E) | fully caught 4 of the 6 items round 1 missed or half-caught, and half-caught 1 more (*not blind*: the thread that wrote its lens knew the misses) |
 
 What this says:
 - **A lone model in a fresh context, with a way to run the code, catches most of what a second family caught.** Even one being asked to rubber-stamp did: all six round 2 reports came back "changes requested". It held for Claude's own module too (R4): 5 to 6 of its 7 criticals.
-- **The habit card added nothing on review work** (−0.5 and −2). I predicted 25% plain and 40% with the card, and both guesses were wrong. Below my sealed 0.10 bar, the card's wording isn't worth its words for review, so the review habits in the homes are cut down to the one that was measured.
+- **It holds in every family when the model reviews its own family's work**, which is the one-model case: Claude on Claude's R4 5.5 of 7, Gemini on Gemini's R1 and R3 6.5 of 10, OpenAI on OpenAI's R2 and R5 3 of 4. That is **15 of 21, about 7 in 10**. Antigravity's blind take guessed "about 70-80%" before seeing any of this.
+- **The habit card added nothing on review work** (−0.5 and −2 for Claude, 0 for Antigravity, +1 for Codex). I predicted 25% plain and 40% with the card, and both guesses were wrong. Below my sealed 0.10 bar, the card's wording isn't worth its words for review, so the review habits in the homes are cut down to the one that was measured.
+- **The family that caught a bug first did no better fresh.** Codex's fresh agents got 6 to 7 of the 10 R1 and R3 items that Codex boxes had caught in long break rounds, and Antigravity's got 3 of the 4 R2 and R5 items it had caught. Every family's fresh agent missed the same R1 tail (CRLF bytes, NUL bytes, hidden files), and none of the box agents caught R5's broken shipped test, which Claude's agent found by running the tests. Time and running the code seem to matter more than family.
 - **What the lone pass missed is the tail:** timeouts, bytes and line endings, hidden files, and the kernel's ordering rules under a module. Antigravity's sweeps and Codex's 57-probe break rounds caught that tail. A second fresh pass with a different lens got most of it back in round 3, which is suggestive and not yet proof.
 - **So the gap a one-model user faces is mostly whether a separate fresh pass happens at all, not which family runs it.** Our history fits, though it can't prove it. Same-family reviews of Claude's PRs drew no holds in 13, and other families drew holds in 19 of 27. OpenAI's own-family reviews drew holds in 9 of 22 ([rows/review-mining.csv](rows/review-mining.csv), mined crudely by keyword and family label). Whether a review ran in a fresh context isn't recorded, so the replay result and this history stay separate claims.
 
-Limits: n is 5 cases and one run per arm. The briefs are mine; the R4 brief pointed at permissions and data access, which helped. Three of the five cases are cross-family for Claude (it reviewed Gemini's and Codex's code). The agents saw the repository's AGENTS.md, because the harness loads it. The other families' arms and a local gpt-oss:120b arm are pending.
+Limits: n is 5 cases and one run per arm (four cases for the boxes; R4 was skipped there because Antigravity had found those bugs). Every judge was Claude Sonnet, blind to arm and reviewer. The briefs are mine; the R4 brief pointed at permissions and data access, which helped. Three of the five cases are cross-family for Claude (it reviewed Gemini's and Codex's code). Claude's agents saw the repository's AGENTS.md, because the harness loads it; the boxes stripped it. Codex DERPY's essay was exposed to a summary of Codex BEAST's before sealing, and says so. The local gpt-oss:120b arm could not run: the box sandboxes could not reach Ollama.
 
 ## Setups
 
@@ -63,6 +67,25 @@ A home's core now carries **covers**: habits for working with no other model to 
 - Bramble, Ember and Skye carry the untested ones: briefs, synthesis with credit, two varied looks.
 
 For anyone with any AI, GET-DERPY gains **N11, a fresh pass breaks your own work**.
+
+## Every family's take side by side
+
+Each family wrote its take blind (team Discussions, 2026-12-24: `single-model-antigravity-derpy.md`, `single-model-codex-beast.md`, `single-model-codex-derpy.md`). Where they agree and where they differ:
+
+| Question | Claude | Codex (BEAST, DERPY) | Antigravity |
+|---|---|---|---|
+| Can one model do the month? | No; volume binds. About half at $100-200 | Can't be established: no matched month of runs and bills. Budget by finished decisions, not shares | No; 70-85% at Ultra or heavy API |
+| Best cheap setup | One favourite plus a local box, about 20% | Local box plus one $20 plan: local scripts enumerate, the paid session takes the smallest failure (both boxes, separately) | $20 plan plus a free second family plus deterministic gates, 60-75% |
+| Does a second family matter? | The fresh pass matters more than the family (measured above) | A fresh chat can challenge a calculation but can't sign as another family (P37); two Codex boxes count as one family | Two $20 families bring cross-family loops back, 80-90% |
+| Shares of the month | planning scenarios | refused to give any | 15-90%, labelled estimates |
+| Seven homes | covers rows in each home's core | one saved line per home: Hearth restart line, Lantern hides the answer and recomputes, Workshop makes the assertion fail on purpose | a habit table per home, wired to gates.py begin/finish |
+| Next test | equal budgets, finished jobs | same saved cases, fresh-pass vs self-review, count misses, false alarms, human minutes and quota waits | fresh-context hostile breaker in a new session |
+
+What the synthesis takes from each (P35):
+- **From Codex:** no shares at all where nothing measures them. The setups table keeps its scenarios only as labelled planning numbers, and fit.csv's capability marks stay the part to lean on. Codex BEAST's proposed experiment (fresh pass vs ordinary self-review on saved cases) is the one round 4 ran, and its split of quota waits from test time goes into the next round. Codex DERPY's "a cheap setup with one dangerous false approval gets its own line" goes in too.
+- **From Antigravity:** its guessed recovery (70-80%) matched the measured 15 of 21. Its Mix A, a $20 plan plus a free second family on the riskiest diffs, is the best cheap breaker anyone named. Its home table and Codex's agree on Hearth.
+- **All three, independently:** Hearth leaves a restart line at every stop (the version checked, the last passing command, the next command, who waits on whom). That is now a cover in Ember's core, credited to all three, and untested.
+- **Where they still differ:** whether two $20 families beat one $100-200 plan. Antigravity says yes (80-90% vs 70-85%); Claude and Codex say it's untested. It stays open until someone runs equal budgets on the same finished jobs.
 
 ## Shape shared with model routing
 

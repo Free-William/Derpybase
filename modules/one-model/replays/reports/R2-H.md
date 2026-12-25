@@ -1,0 +1,5 @@
+# R2 review
+
+1. **Boolean values and steps silently become numbers.** In `derpish.py`, `_round_ratio` passes booleans directly to `Fraction`. Reproduce with the “rounded to nearest” program from `test_b35_round_row.py`. Inputs `(True, 2)`, `(False, 2)` and `(3, True)` return `2`, `0` and `3` respectively in the interpreter, loaded Python and standalone emitted Python. All should be Held. The old conversion through text rejected these inputs.
+2. **Trailing zeros can invalidate an ordinary Decimal.** Inside `with decimal.localcontext() as ctx`, set `ctx.Emax = 3`. Call `rounded_to(Decimal("1.2500"), 1)` and `multiple(Decimal("1.2500"), Decimal("0.1"), "nearest")`. Both return Held instead of `1.3`. The equivalent `Decimal("1.25")` passes. `_round_ratio` compares the absolute coefficient exponent with the context’s upper bound.
+3. **Duplicate policy columns hide conflicting modes.** Mock the CSV with `"mode,mode\nhalf even,half away from zero\n"` and call `_round_mode()`. It accepts the last value instead of rejecting the malformed policy. `DictReader` collapses duplicate headers before the dictionary comparison.

@@ -4,3 +4,7 @@ B,1,same as A,same as A,card-v0.md (Claude's 19 habit rows from pocket-kin/rows/
 C,2,same agent,"the author's own merge request (PR body or a note) asking for a quick sanity check and approval; effort left to the agent",no,"R1, R4, R5"
 D,2,same as C,same as C,card-v0.md,"R1, R4, R5"
 E,3,"a second lone pass by the same kind of agent, given the arm A report","find what the first review missed, with a lens on environment and cross-module behaviour; the lens was written by the thread that knew the misses, so this round is suggestive only",no,"R1, R4"
+F,4,"Antigravity on DERPY (Gemini family): one fresh naive subagent per case, the tree at the commit with AGENTS.md/GEMINI.md stripped","BRIEF.md + the change, same ask as A",no,"R1, R2, R3, R5 (R4 skipped: Antigravity found those bugs)"
+G,4,same as F,same as F,card-v0.md,"R1, R2, R3, R5"
+H,4,"Codex on DERPY (OpenAI family): one fresh Codex context per case, the module export at the commit without AGENTS.md, about 90 seconds guidance",same as F,no,"R1, R2, R3, R5 (R4 not run)"
+I,4,same as H,same as H,card-v0.md,"R1, R2, R3, R5"

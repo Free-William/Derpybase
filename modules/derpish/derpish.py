@@ -152,6 +152,10 @@ def ctx_value(row):
 
 # ---------------------------------------------------------------------------------------------------- core ops
 def read_date(text, form):
+    if isinstance(text, Held):
+        return text
+    if isinstance(form, Held):
+        return form
     t = (text or "").strip()
     forms = form.split(" or ")
     for f in forms:
@@ -167,6 +171,8 @@ def read_date(text, form):
 
 
 def read_cents(text):
+    if isinstance(text, Held):
+        return text
     t = (text or "").strip()
     m = re.fullmatch(r"(-?)(\d+)(?:\.(\d{1,2}))?", t)
     if not m:
@@ -226,6 +232,10 @@ def day_of_month(month, n):
 
 
 def share_out(amount, groups):
+    if isinstance(amount, Held):
+        return amount
+    if isinstance(groups, Held):
+        return groups
     keys = group_keys(groups)
     total = sum(groups[k] for k in keys)
     if not keys or total == 0:
@@ -304,14 +314,40 @@ def _ends(xs, what, pick):
     return pick(xs)
 
 
+def _held_call(fn, *vals):
+    """Run fn(*vals), or return the first Held argument unchanged (curation standard R3)."""
+    for v in vals:
+        if isinstance(v, Held):
+            return v
+    return fn(*vals)
+
+
+def with_row(x, k, v):
+    """Copy row x with key k set to v; a held row or key propagates, while a held value stays in place."""
+    if isinstance(x, Held):
+        return x
+    if isinstance(k, Held):
+        return k
+    out = dict(x)
+    out[k] = v
+    return out
+
+
+def new_row(k, v):
+    """Build a one-field row; a held key propagates, while a held value stays in place."""
+    if isinstance(k, Held):
+        return k
+    return {k: v}
+
+
 def smallest_of(xs):
     """The smallest in a list (G6). A hold or a missing one travels: then nobody knows which is smallest."""
-    return _ends(list(xs), "smallest", min)
+    return xs if isinstance(xs, Held) else _ends(list(xs), "smallest", min)
 
 
 def largest_of(xs):
     """The largest in a list (G6), holding as smallest of does."""
-    return _ends(list(xs), "largest", max)
+    return xs if isinstance(xs, Held) else _ends(list(xs), "largest", max)
 
 
 def _count(n, word):
@@ -344,6 +380,8 @@ def from_place(xs, n):
 
 def first_n_of(xs, n):
     """The first n of a list (G6); a held count travels, and fewer than n gives what there is."""
+    if isinstance(xs, Held):
+        return xs
     n = _count(n, "first n of")
     if isinstance(n, Held):
         return n
@@ -352,6 +390,8 @@ def first_n_of(xs, n):
 
 def last_n_of(xs, n):
     """The last n of a list (G6)."""
+    if isinstance(xs, Held):
+        return xs
     n = _count(n, "last n of")
     if isinstance(n, Held):
         return n
@@ -377,12 +417,18 @@ def rounded_to(x, places):
 
 def next_after(xs, x):
     """The one after x, going round (G9: taking turns). Not in the list: held, since nobody knows whose turn it is."""
+    if isinstance(xs, Held):
+        return xs
+    if isinstance(x, Held):
+        return x
     xs = list(xs)
     return xs[(xs.index(x) + 1) % len(xs)] if x in xs else Held("%s is not in the turn order" % (x,), "missing")
 
 
 def every_nth(xs, n):
     """Every nth one (G9: every fourth time); places count from 1."""
+    if isinstance(xs, Held):
+        return xs
     n = _count(n, "every nth")
     if isinstance(n, Held):
         return n
@@ -391,12 +437,18 @@ def every_nth(xs, n):
 
 def as_it_was_at(versions, at):
     """What a thing held at a version or time (G7): the latest key not after it. Nothing is deleted, so undo is a read."""
-    keys = held_last([k for k in versions if not isinstance(k, Held) and k <= at]) if not isinstance(at, Held) else []
-    return versions[keys[-1]] if keys else (at if isinstance(at, Held) else Held("nothing as early as %s" % (at,), "missing"))
+    if isinstance(versions, Held):
+        return versions
+    if isinstance(at, Held):
+        return at
+    keys = held_last([k for k in versions if not isinstance(k, Held) and k <= at])
+    return versions[keys[-1]] if keys else Held("nothing as early as %s" % (at,), "missing")
 
 
 def up_to_n_tries(f, x, n):
     """f on x, again while held, at most n times (G9): the bound is said out loud, so it cannot loop."""
+    if isinstance(x, Held):
+        return x
     n = _count(n, "up to n tries")
     if isinstance(n, Held):
         return n
@@ -423,6 +475,10 @@ def _held3(f, what):
 def then_(a, b):
     """Two acts in order (G4/R3): the second carries an after field naming the first, so the order is in the data and
     not only in list position, which models lost silently."""
+    if isinstance(a, Held):
+        return a
+    if isinstance(b, Held):
+        return b
     if isinstance(b, dict) and "act" in b:
         b = dict(b, after=a.get("what", a.get("act")) if isinstance(a, dict) else a)
     return [a, b]
@@ -431,6 +487,8 @@ def then_(a, b):
 def came_in_time(wait, days):
     """What a wait for row waited for, or held when it took longer than the wait allows (R3): a wait that runs out
     holds, never guesses. The host says how many days it took."""
+    if isinstance(wait, Held):
+        return wait
     if isinstance(days, Held) or days is None:
         return days if isinstance(days, Held) else Held("no time given for %s" % wait.get("what"), "missing")
     if days <= wait.get("within", 0):
@@ -504,6 +562,10 @@ def who_can(rows, what):
     """Those of the rows who can do what (R31, held-out f3: skill was the worst-kept meaning). A row says what someone
     can do in its can field: one skill, a list, or skills split by ';' (a can() row is the plain way to write one).
     A row with no can field holds: nobody said, so leaving them out would be a guess."""
+    if isinstance(rows, Held):
+        return rows
+    if isinstance(what, Held):
+        return what
     out = []
     for row in rows:
         if isinstance(row, Held):
@@ -521,6 +583,9 @@ def local_time(day, clock, zone, offset=None):
     """The one instant a wall clock names (B35 fold, Codex on BEAST): day, clock "HH:MM" and zone give a UTC time.
     A time the clocks skip holds; when the clocks fall back and two instants fit, the offset (minutes east of UTC)
     picks one, and without it the ask holds with both readings; an offset that fits neither holds as a disagreement."""
+    for v in (day, clock, zone, offset):
+        if isinstance(v, Held):
+            return v
     import zoneinfo
     try:
         tz = zoneinfo.ZoneInfo(str(zone))
@@ -553,6 +618,9 @@ def local_time(day, clock, zone, offset=None):
 def every_day_at(first, days, clock, zone):
     """The same wall-clock time on each of so many days (B35 recur): step the date, then read the clock in its zone each
     day, so a clock change never moves the booking. A day whose time is skipped or doubled holds, naming its date."""
+    for v in (first, days, clock, zone):
+        if isinstance(v, Held):
+            return v
     days = _count(days, "every day at")
     if isinstance(days, Held):
         return days
@@ -562,6 +630,9 @@ def every_day_at(first, days, clock, zone):
 def day_each_month(n, first, last):
     """Day n of every month that touches first..last, the last day of a short month standing in (B35 anchor: whole
     months are worked out before the window is applied, so a one-day view of a booked day still shows it)."""
+    for v in (n, first, last):
+        if isinstance(v, Held):
+            return v
     day = _count(n, "day each month")
     if isinstance(day, Held):
         return day
@@ -578,6 +649,8 @@ def day_each_month(n, first, last):
 
 def median_of(xs):
     """The middle value (f6: median per supplier was lost); holds on an empty list or a hold inside, like smallest of."""
+    if isinstance(xs, Held):
+        return xs
     xs = list(xs)
     if not xs:
         return Held("no middle of nothing", "missing")
@@ -591,6 +664,8 @@ def median_of(xs):
 def is_allowed(who, act):
     """Whether who may do act (R35, held-out f4: "only the duty manager may change it" was the biggest loss). An act
     with no only field is anyone's; one with only names who may (one or a list)."""
+    if isinstance(who, Held):
+        return who
     if isinstance(act, Held):
         return act
     only = act.get("only") if isinstance(act, dict) else None
@@ -602,6 +677,9 @@ def is_allowed(who, act):
 def match_by(xs, ys, key):
     """Each row of xs beside the row of ys with the same key (R36: gate tickets against the release list by bill of
     lading). No partner holds as missing and two partners hold as readings, in place, so nothing drops silently."""
+    for v in (xs, ys, key):
+        if isinstance(v, Held):
+            return v
     out = []
     for x in xs:
         if isinstance(x, Held):
@@ -618,6 +696,9 @@ def match_by(xs, ys, key):
 def match_all_by(xs, ys, key):
     """match by that keeps every row of both lists (f6: "retain unmatched recordings", "even if one file is missing"):
     a row with no partner gets None beside it, which the ask said is fine. Two partners still hold as readings."""
+    for v in (xs, ys, key):
+        if isinstance(v, Held):
+            return v
     out, used = [], set()
     for x in xs:
         if isinstance(x, Held):
@@ -651,6 +732,10 @@ def compare(a, b):
 def split_at(xs, moment, at):
     """Rows put into two piles, before a moment and from it on (f6: "before and after switching to synthetic towlines").
     A row whose own moment is held or blank holds in place, in a pile of its own, so nothing drops silently."""
+    if isinstance(xs, Held):
+        return xs
+    if isinstance(at, Held):
+        return at
     out = {"before": [], "from then on": []}
     for x in xs:
         m = moment(x)
@@ -664,6 +749,8 @@ def split_at(xs, moment, at):
 def set_aside(xs, test):
     """Rows the test picks are set apart from the rest, before any other rule sees them (f6: "keep fuel boats on their
     own even if they fit"). The exception is a step of its own, so it wins over what comes after."""
+    if isinstance(xs, Held):
+        return xs
     out = {"set aside": [], "rest": []}
     for x in xs:
         out["set aside" if test(x) is True else "rest"].append(x)
@@ -673,6 +760,8 @@ def set_aside(xs, test):
 def first_where(xs, test):
     """The first row in order that the test says yes to (f6: "the first time the bird comes within six metres"); held as
     missing when none does."""
+    if isinstance(xs, Held):
+        return xs
     for x in xs:
         if test(x) is True:
             return x
@@ -682,6 +771,8 @@ def first_where(xs, test):
 def pair_up(xs, ok, limit=20000):
     """Pairs, in input order where it can, that ok says yes to (ok sees the pair as a two-item list); one left alone
     when the count is odd. Held when no pairing fits, or when the search passes its bound (R23: never force one)."""
+    if isinstance(xs, Held):
+        return xs
     xs, tries = list(xs), [0]
     def go(rest):
         tries[0] += 1
@@ -730,6 +821,8 @@ def _both(a, b):
 def _any_of(a, b):
     if (a and not isinstance(a, Held)) or (b and not isinstance(b, Held)):
         return True
+    if isinstance(a, Held) and isinstance(b, Held):
+        return Held.join([a, b])
     return a if isinstance(a, Held) else b if isinstance(b, Held) else False
 
 
@@ -741,6 +834,10 @@ def unsure_kinds():
 def unsure_as(kind, note):
     """Uncertainty said out loud, as a core idea (Will, 2026-12-17: agents need the full ability to turn uncertainty
     into concepts they can pass on). The kind is one of rows/unsure.csv, so every agent means the same thing by it."""
+    if isinstance(kind, Held):
+        return kind
+    if isinstance(note, Held):
+        return note
     if kind not in unsure_kinds():
         raise ValueError("%r is not a kind of unsure (rows/unsure.csv: %s)" % (kind, ", ".join(unsure_kinds())))
     return Held(note, kind)
@@ -750,6 +847,10 @@ def your_way(intent, x):
     """A step said as what is wanted, not how (Will, 2026-12-17: workflow rows clarify the person's intent, they are
     not commands; nobody tells a picture model how pictures work). The rows stop here and hand over, held with the
     intent, until an agent's own skill fills it in and says what it did."""
+    if isinstance(intent, Held):
+        return intent
+    if isinstance(x, Held):
+        return x
     return Held("your way: %s" % intent, "cannot judge")
 
 
@@ -764,6 +865,8 @@ def field_spelling(names, name):
 def _field(x, name):
     if isinstance(x, Held):  # B35 parcel: a held row passes through with its own reason and kind, as other words do
         return x
+    if isinstance(name, Held):
+        return name
     if name not in x:
         mismatch = field_spelling(x, name)
         if mismatch is not None:
@@ -814,23 +917,24 @@ def ending_of(t):
 
 
 def one_of_values(value, choices):
-    """An exact match settles membership. Otherwise retain an ambiguous match."""
+    """An exact match settles membership. Otherwise retain any held choice or ambiguous match."""
     if isinstance(value, Held):
         return value
     if isinstance(choices, Held):
         return choices
     if isinstance(choices, str):
         return value in choices
-    pending = False
+    holds = []
     for choice in choices:
         if isinstance(choice, Held):
+            holds.append(choice)
             continue
         match = same_value(value, choice)
         if match is True:
             return True
         if isinstance(match, Held):
-            pending = match
-    return pending
+            holds.append(match)
+    return Held.join(holds) if holds else False
 
 
 def whole_field(x, name):
@@ -839,6 +943,8 @@ def whole_field(x, name):
     before any sum can quietly use it."""
     if isinstance(x, Held):
         return x
+    if isinstance(name, Held):
+        return name
     if isinstance(x, dict) and name not in x:
         mismatch = field_spelling(x, name)
         if mismatch is not None:
@@ -1149,8 +1255,8 @@ OPS = {
     "out_of": _held2(lambda a, b: Held("out of nothing", "cannot judge") if b == 0 else fractions.Fraction(a) / fractions.Fraction(b), "out of"),
     "look_up": lambda r, g, k: g[k] if isinstance(g, dict) and k in g else Held("nothing kept under %r" % (k,), "missing"),
     "at_least": _held2(lambda a, b: a >= b, "at least"),
-    "with_": lambda r, x, k, v: dict(x, **{k: v}),
-    "new_row": lambda r, k, v: {k: v},
+    "with_": lambda r, x, k, v: with_row(x, k, v),
+    "new_row": lambda r, k, v: new_row(k, v),
     "total_of": lambda r, g: total_of(g),
     "divided_by": lambda r, a, b: divided_by(a, b),
     "add_up_each": lambda r, g, p: add_up_each(g, lambda x: r.one(p, x)),
@@ -1163,6 +1269,30 @@ OPS = {
     "last_group": lambda r, g, a: {group_keys(g)[-1]: a} if g else {},
 }
 LAZY = {"either", "held_when"}   # only the branch chosen is worked out
+HELD_RULES = ("propagate", "known_decides", "chosen_branch", "creates_hold", "in_place", "always_yes", "type_guard")
+
+
+def _apply_held_rules():
+    """Enforce rows/words.csv held rules on OPS: every 'propagate' word returns a Held value input unchanged."""
+    for row in _csv("words.csv"):
+        if row.get("held") != "propagate":
+            continue
+        op = row["op"]
+        if op not in OPS:
+            continue
+        value_idx = tuple(i for i, sl in enumerate(row["takes"].split("|")) if sl != "program")
+        fn = OPS[op]
+
+        def wrapped(r, *args, _fn=fn, _idx=value_idx):
+            for i in _idx:
+                if i < len(args) and isinstance(args[i], Held):
+                    return args[i]
+            return _fn(r, *args)
+
+        OPS[op] = wrapped
+
+
+_apply_held_rules()
 
 
 # ---------------------------------------------------------------------------------------------------- running
@@ -1238,7 +1368,13 @@ class Run:
             out = test if isinstance(test, Held) else self.value(env, args[1] if test else args[2], slots[1])
         elif kind == "core" and row["op"] == "held_when":
             test = self.value(env, args[0], slots[0])
-            out = test if isinstance(test, Held) else Held(self.value(env, args[2], slots[2])) if test else self.value(env, args[1], slots[1])
+            if isinstance(test, Held):
+                out = test
+            elif test:
+                note = self.value(env, args[2], slots[2])
+                out = note if isinstance(note, Held) else Held(note)
+            else:
+                out = self.value(env, args[1], slots[1])
         else:
             vals = [self.value(env, a, sl) for a, sl in zip(args, slots)]
             if kind == "core":
@@ -2383,6 +2519,11 @@ def check(T):
                         for sc in [x for x in r["scopes"].split("|") if x and T.program(p, x) is T.programs[(p, s)]]:
                             lines = render_steps(T, p, sc, "little", k)
                             bad += ["expansion %s can't say %s at %s by itself: %r" % (n, p, sc, l) for l in lines if "Big one" in l]
+        elif kind == "held_rules":
+            for w, r in T.words.items():
+                hr = (r.get("held") or "").strip()
+                if hr not in HELD_RULES:
+                    bad.append("word %r has invalid or missing held rule %r (expected one of %s)" % (w, hr, ", ".join(HELD_RULES)))
         res.append((cid, not bad, bad))
     return res
 

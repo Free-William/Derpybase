@@ -29,14 +29,14 @@ last group,python,({group_keys({1})[-1]: {2}} if {1} else {}),,"Python: scalar g
 always,python,"({1}, True)[1]",,Evaluate the argument even though the result is constant.
 read cents,python,read_cents({1}),,
 is before,python,"___held2(lambda a, b: a < b, 'is before')(None, {1}, {2})",,Python: preserve the first missing or held side
-held when,python,"(({1}) if isinstance(({1}), Held) else Held({3}) if ({1}) else ({2}))",,Python: a held test travels on as the interpreter does
+held when,python,"(({1}) if isinstance(({1}), Held) else ((lambda ___n: ___n if isinstance(___n, Held) else Held(___n))({3})) if ({1}) else ({2}))",,Python: a held test or held note travels on as the interpreter does
 plus,python,"___held2(lambda a, b: a + b, 'plus')(None, {1}, {2})",,Python: preserve the first missing or held side
 minus,python,"___held2(lambda a, b: a - b, 'minus')(None, {1}, {2})",,Python: preserve the first missing or held side
 times,python,"___held2(lambda a, b: a * b, 'times')(None, {1}, {2})",,Python: preserve the first missing or held side
 smaller of,python,"___held2(min, 'smaller of')(None, {1}, {2})",,Python: preserve the first missing or held side
 at least,python,"___held2(lambda a, b: a >= b, 'at least')(None, {1}, {2})",,Python: preserve the first missing or held side
-with,python,"dict({1}, **{{2}: {3}})",,
-new row,python,{{1}: {2}},,
+with,python,"with_row({1}, {2}, {3})",,Python: propagates a held row or key and keeps a held value in place
+new row,python,"new_row({1}, {2})",,Python: propagates a held key and keeps a held value in place
 ending of,python,ending_of({1}),,
 total of,python,total_of({1}),,
 field,sql,@column,,SQL: a field of the row being read is its column; a field of anything else has no SQL yet
@@ -70,7 +70,7 @@ values of,python,[{1}[___key] for ___key in group_keys({1})],,"Python: scalar gr
 add up,python,add_up({1}),,
 try each,python,"{___option: (lambda ___result: {'result': ___result, 'how it went': ___result if isinstance(___result, Held) else {3}(___result)})((___apply(___option, {2}) if isinstance(___option, str) else ___option({2}))) for ___option in {1}}",,"Python: runs each way and judges it, as the interpreter does (B34 review)"
 unsure as,python,"unsure_as({1}, {2})",,
-your way,python,"(lambda intent, item: Held('your way: %s' % intent, 'cannot judge'))({1}, {2})",,"Python: the thing handed over is worked out too, as the interpreter does (C55 eager is)"
+your way,python,"your_way({1}, {2})",,"Python: propagates a held intent or input, otherwise hands over held with the intent"
 in order of,python,"held_last({1}, {2})",,Python: held keys sort after every value in input order
 first of,python,(({1})[0] if ({1}) else Held('nothing to take the first of')),,Python: an empty list holds as the interpreter does (B35 diaries)
 last of,python,(({1})[-1] if ({1}) else Held('nothing to take the last of')),,Python: an empty list holds as the interpreter does

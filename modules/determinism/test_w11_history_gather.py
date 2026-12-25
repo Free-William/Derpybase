@@ -394,6 +394,77 @@ class TestW11HistoryGather(unittest.TestCase):
         self.assertEqual([r["source_direction"] for r in rows_u], ["unknown", "unknown"])
         self.assertEqual([r["time_tie"] for r in rows_u], ["yes", "yes"])
 
+    def test_fractional_second_status_observations_compare_at_full_precision_in_both_orders(self):
+        # PR 1127 review regression (2026-12-25-rechecks-codex-derpy.md):
+        # Same-second fractional timestamps, whole-second vs fractional-second, timezone offsets,
+        # and nanosecond precision must pick the later UTC instant regardless of CSV input order
+        # and preserve the winning observation time verbatim in UTC.
+        mini_changes = os.path.join(self.tmp, "mini_changes_frac.csv")
+        _write(mini_changes, "n,date,rule,change\n1,2026-12-23,A,one\n2,2026-12-24,B,two\n")
+        obs_csv = os.path.join(self.tmp, "status_frac.csv")
+
+        cases = [
+            # Exact Codex-derpy repro (.900Z vs .100Z)
+            (
+                ("ana", "2026-12-24T06:00:00.900Z", "2"),
+                ("ana", "2026-12-24T06:00:00.100Z", "1"),
+                "current",
+                "2026-12-24T06:00:00.900Z",
+            ),
+            # Whole second vs fractional second (lexical '.' < 'Z' trap)
+            (
+                ("ana", "2026-12-24T06:00:00.100Z", "2"),
+                ("ana", "2026-12-24T06:00:00Z", "1"),
+                "current",
+                "2026-12-24T06:00:00.100Z",
+            ),
+            # Different fractional digit lengths (.9Z > .100Z)
+            (
+                ("ana", "2026-12-24T06:00:00.9Z", "2"),
+                ("ana", "2026-12-24T06:00:00.100Z", "1"),
+                "current",
+                "2026-12-24T06:00:00.9Z",
+            ),
+            # Timezone offset converted to UTC with fractional precision preserved
+            (
+                ("ana", "2026-12-24T01:00:00.900-05:00", "2"),
+                ("ana", "2026-12-24T06:00:00.100Z", "1"),
+                "current",
+                "2026-12-24T06:00:00.900Z",
+            ),
+            # Nanosecond precision (>6 digits)
+            (
+                ("ana", "2026-12-24T06:00:00.000000009Z", "2"),
+                ("ana", "2026-12-24T06:00:00.000000001Z", "1"),
+                "current",
+                "2026-12-24T06:00:00.000000009Z",
+            ),
+        ]
+
+        for rec_a, rec_b, want_state, want_obs in cases:
+            for pair in ((rec_a, rec_b), (rec_b, rec_a)):
+                _write(
+                    obs_csv,
+                    "who,observed_at,seen\n"
+                    + "".join(f"{w},{t},{s}\n" for w, t, s in pair),
+                )
+                rows = H.gather_day("2026-12-24", process_changes=mini_changes, status_observations=obs_csv)
+                ana = next(r for r in rows if r["kind"] == "status" and r["ref"] == "status:ana")
+                self.assertEqual(ana["state"], want_state, f"failed for pair {pair}")
+                self.assertEqual(ana["observed_at"], want_obs, f"failed for pair {pair}")
+                self.assertEqual(ana["at"], want_obs, f"failed for pair {pair}")
+
+        # Also verify cross-signer sorting orders whole seconds before fractional seconds in the same second.
+        _write(
+            obs_csv,
+            "who,observed_at,seen\n"
+            "beta,2026-12-24T06:00:00.100Z,2\n"
+            "alpha,2026-12-24T06:00:00Z,2\n",
+        )
+        rows_sorted = H.gather_day("2026-12-24", process_changes=mini_changes, status_observations=obs_csv)
+        status_refs = [r["ref"] for r in rows_sorted if r["kind"] == "status"]
+        self.assertEqual(status_refs, ["status:alpha", "status:beta"])
+
     def test_existing_history_and_determinism_checks_stay_green(self):
         self.assertEqual(H.run_checks(), [])
         self.assertEqual(D.problems(D.load()), [])

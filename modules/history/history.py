@@ -18,7 +18,7 @@ writes a retrospective by hand again. Code only does what rows can't: read the s
   python3 modules/history/history.py append-only BASE_LOG              H1 against the base branch's log
 Stdlib only, except import, which needs openpyxl.
 """
-import argparse, csv, datetime, glob, html, io, json, os, re, statistics, subprocess, sys
+import argparse, csv, datetime, decimal, glob, html, io, json, os, re, statistics, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROWS, VIEWS = os.path.join(HERE, 'rows'), os.path.join(HERE, 'views')
@@ -32,8 +32,13 @@ PROCESS_CHANGES = os.path.join(REPO, 'modules', 'process-log', 'rows', 'changes.
 SEEN_RE = re.compile(r'^\W*process-seen\W*(\d+)', re.I | re.M)
 OBSERVED_RE = re.compile(
     r'^\W*(?:observed[-_ ]at|as[-_ ]of|updated[-_ ]at|date)\W*:\s*'
-    r'(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?)',
+    r'(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?)',
     re.I | re.M,
+)
+ISO_TS_RE = re.compile(
+    r'^(\d{4}-\d{2}-\d{2})'
+    r'(?:[T ](\d{2}:\d{2}(?::\d{2})?)(?:(?<=:\d\d)[.,](\d+))?(Z|[+-]\d{2}:?\d{2})?)?$',
+    re.I,
 )
 BUS_LINE_RE = re.compile(r'^-\s+(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})\s+([^:]+):\s*(.*)$')
 BUS_DIR_NEWEST_RE = re.compile(r'\bnewest[- ]first\b', re.I)
@@ -857,19 +862,50 @@ def _parse_iso_day(day):
         raise Refused(f'invalid calendar date {day!r}: {e}')
 
 
-def _iso_to_utc(ts):
+def _parse_utc_instant(ts):
+    """Parse an ISO-8601 date or timestamp into (canonical_utc_str, sort_key) at full fractional-second precision."""
     ts = (ts or '').strip()
     if not ts:
-        return ''
-    if re.fullmatch(r'\d{4}-\d{2}-\d{2}', ts):
-        return ts
+        return '', (1, '')
+    m = ISO_TS_RE.match(ts)
+    if not m:
+        return ts, (1, ts)
+    date_part, time_part, frac_part, tz_part = m.groups()
+    if not time_part:
+        try:
+            d = datetime.date.fromisoformat(date_part)
+        except ValueError:
+            return ts, (1, ts)
+        dt_utc = datetime.datetime(d.year, d.month, d.day, tzinfo=datetime.timezone.utc)
+        return date_part, (0, dt_utc, decimal.Decimal(0), 0)
+    if tz_part:
+        tz_norm = '+00:00' if tz_part.upper() == 'Z' else (
+            f'{tz_part[:3]}:{tz_part[3:]}' if len(tz_part) == 5 else tz_part
+        )
+    else:
+        tz_norm = '+00:00'
     try:
-        dt_obj = datetime.datetime.fromisoformat(ts.replace('Z', '+00:00'))
+        dt_obj = datetime.datetime.fromisoformat(f'{date_part}T{time_part}{tz_norm}')
     except ValueError:
-        return ts
-    if dt_obj.tzinfo is None:
-        dt_obj = dt_obj.replace(tzinfo=datetime.timezone.utc)
-    return dt_obj.astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        return ts, (1, ts)
+    dt_utc = dt_obj.astimezone(datetime.timezone.utc)
+    if frac_part:
+        canon = f"{dt_utc.strftime('%Y-%m-%dT%H:%M:%S')}.{frac_part}Z"
+        frac_val = decimal.Decimal(f'0.{frac_part}')
+    else:
+        canon = dt_utc.strftime('%Y-%m-%dT%H:%M:%SZ')
+        frac_val = decimal.Decimal(0)
+    return canon, (0, dt_utc, frac_val, 1)
+
+
+def _iso_to_utc(ts):
+    canon, _ = _parse_utc_instant(ts)
+    return canon
+
+
+def _utc_sort_key(ts):
+    _, key = _parse_utc_instant(ts)
+    return key
 
 
 def _require_path(label, path, want_dir=False):
@@ -892,10 +928,11 @@ def _source_order_key(r):
 
 def _flag_time_ties(rows):
     counts = {}
-    for r in rows:
-        counts[r['at']] = counts.get(r['at'], 0) + 1
-    for r in rows:
-        r['time_tie'] = 'yes' if counts[r['at']] > 1 else 'no'
+    keys = [_utc_sort_key(r['at']) for r in rows]
+    for k in keys:
+        counts[k] = counts.get(k, 0) + 1
+    for r, k in zip(rows, keys):
+        r['time_tie'] = 'yes' if counts[k] > 1 else 'no'
     return rows
 
 
@@ -922,7 +959,7 @@ def _gather_bus(day, bus_path):
                          'source_ordinal': '', 'source_direction': 'folder_bus', 'time_tie': 'no',
                          'summary': body[:240], 'detail': body[240:] if len(body) > 240 else ''})
         _flag_time_ties(rows)
-        return sorted(rows, key=lambda r: (r['at'], _source_order_key(r), r['ref'], r['summary']))
+        return sorted(rows, key=lambda r: (_utc_sort_key(r['at']), _source_order_key(r), r['ref'], r['summary']))
 
     header_lines = []
     entries = []
@@ -973,7 +1010,7 @@ def _gather_bus(day, bus_path):
             'detail': ' '.join(e['rest']),
         })
     _flag_time_ties(rows)
-    return sorted(rows, key=lambda r: (r['at'], _source_order_key(r), r['ref'], r['summary']))
+    return sorted(rows, key=lambda r: (_utc_sort_key(r['at']), _source_order_key(r), r['ref'], r['summary']))
 
 
 def _gather_prs(day, prs_path, public=False, rows_dir=ROWS):
@@ -1010,7 +1047,7 @@ def _gather_prs(day, prs_path, public=False, rows_dir=ROWS):
                     branch = clean_branch(branch, rules, names)
                 out.append({'date': day, 'kind': 'pr_merged', 'at': merged, 'ref': f'pr:{num}',
                             'summary': title, 'detail': branch})
-    return sorted(out, key=lambda r: (r['at'], int(r['ref'].split(':')[1]) if r['ref'].split(':')[1].isdigit() else 0, r['ref']))
+    return sorted(out, key=lambda r: (_utc_sort_key(r['at']), int(r['ref'].split(':')[1]) if r['ref'].split(':')[1].isdigit() else 0, r['ref']))
 
 
 def _gather_commits(day, repo_path=None, commits_path=None):
@@ -1031,7 +1068,7 @@ def _gather_commits(day, repo_path=None, commits_path=None):
             subj = (c.get('subject') or c.get('summary') or '').strip()
             out.append({'date': day, 'kind': 'commit', 'at': at, 'ref': f'commit:{sha[:10]}',
                         'summary': subj, 'detail': sha})
-        return sorted(out, key=lambda r: (r['at'], r['ref']))
+        return sorted(out, key=lambda r: (_utc_sort_key(r['at']), r['ref']))
     if not repo_path:
         return out
     _require_path('git repo', repo_path, want_dir=True)
@@ -1056,7 +1093,7 @@ def _gather_commits(day, repo_path=None, commits_path=None):
             continue
         out.append({'date': day, 'kind': 'commit', 'at': at, 'ref': f'commit:{sha[:10]}',
                     'summary': subj.strip(), 'detail': sha.strip()})
-    return sorted(out, key=lambda r: (r['at'], r['ref']))
+    return sorted(out, key=lambda r: (_utc_sort_key(r['at']), r['ref']))
 
 
 def _gather_process(day, changes_path):
@@ -1144,11 +1181,12 @@ def _gather_behind(day, status_dir, up_to_rows, status_observations=None):
         for rec in _read_status_observations(status_observations):
             who, obs_utc, seen = rec['who'], rec['observed_at'], rec['seen']
             signers.add(who)
-            if obs_utc and obs_utc[:10] <= day:
+            obs_key = _utc_sort_key(obs_utc)
+            if obs_utc and obs_key[0] == 0 and obs_utc[:10] <= day:
                 idx += 1
-                dated_obs.setdefault(who, []).append((obs_utc, idx, seen))
-            elif obs_utc and obs_utc[:10] > day:
-                if who not in future_only or obs_utc < future_only[who]:
+                dated_obs.setdefault(who, []).append((obs_key, idx, obs_utc, seen))
+            elif obs_utc and obs_key[0] == 0 and obs_utc[:10] > day:
+                if who not in future_only or obs_key < _utc_sort_key(future_only[who]):
                     future_only[who] = obs_utc
 
     if status_dir:
@@ -1162,14 +1200,17 @@ def _gather_behind(day, status_dir, up_to_rows, status_observations=None):
             if not m_obs:
                 undated_files.add(who)
                 continue
-            obs_utc = _iso_to_utc(m_obs.group(1))
+            obs_utc, obs_key = _parse_utc_instant(m_obs.group(1))
+            if obs_key[0] != 0:
+                undated_files.add(who)
+                continue
             m_seen = SEEN_RE.search(text)
             seen = int(m_seen.group(1)) if m_seen else None
             if obs_utc[:10] <= day:
                 idx += 1
-                dated_obs.setdefault(who, []).append((obs_utc, idx, seen))
+                dated_obs.setdefault(who, []).append((obs_key, idx, obs_utc, seen))
             else:
-                if who not in future_only or obs_utc < future_only[who]:
+                if who not in future_only or obs_key < _utc_sort_key(future_only[who]):
                     future_only[who] = obs_utc
 
     if not signers:
@@ -1182,7 +1223,7 @@ def _gather_behind(day, status_dir, up_to_rows, status_observations=None):
     for who in sorted(signers):
         obs_list = dated_obs.get(who) or []
         if obs_list:
-            obs_utc, _i, seen = max(obs_list, key=lambda x: (x[0], x[1]))
+            _key, _i, obs_utc, seen = max(obs_list, key=lambda x: (x[0], x[1]))
             state = 'unsigned' if seen is None else ('current' if seen >= top else 'behind')
             behind_n = None if seen is None else max(0, top - seen)
             report.append({'who': who, 'seen': seen, 'latest': top, 'behind': behind_n,
@@ -1289,7 +1330,7 @@ def gather_day(day, bus=None, prs=None, repo=None, commits=None, process_changes
     for entry in sorted(cfg.values(), key=lambda x: x['order']):
         for k in entry['kind'].split('|'):
             kind_rank[k] = entry['order']
-    collected.sort(key=lambda r: (kind_rank.get(r['kind'], 99), r['at'], _source_order_key(r), r['ref'], r['summary']))
+    collected.sort(key=lambda r: (kind_rank.get(r['kind'], 99), _utc_sort_key(r['at']), _source_order_key(r), r['ref'], r['summary']))
     return collected
 
 

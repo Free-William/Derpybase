@@ -2435,6 +2435,47 @@ def t36_c08_mart_audience_boundary_hardening():
           r_4_unreadable["status"] == r_4_unknown["status"] and r_4_unreadable["status"].startswith("refused"))
 
 
+def t78_calendar():
+    import sqlite3
+    source, _ = fresh()
+    e = "flag:calendar"
+    spans = [(e, "flag_keys", "member:P008", "2025-01-01", "2025-06-01"),
+             (e, "flag_keys", "member:P012", "2025-07-01", "2026-01-01")]
+    may = []
+    for order in (spans, spans[::-1]):
+        conn = sqlite3.connect(":memory:")
+        source.backup(conn)
+        for i, span in enumerate(order):
+            base = [] if i else [(e, "flag_kind", "member"), (e, "flag_sensitivity", "internal")]
+            sl.admit_rows(conn, "calendar%d" % i, base + [span], "2099-01-0%dT00:00:00Z" % (i + 1))
+        for day, amount in (("2025-05-15", 45002.87), ("2025-06-01", 45002.87), ("2025-07-01", 558.40)):
+            q = dict(measures=["paid_amount"], dimensions=[], force_surface="surface:tall",
+                     keyset=dict(kind="member", expr="flag(calendar)", valid_on=day))
+            r = sl.plan(conn, q)
+            check("dated total " + day, r.get("rows") == [{"paid_amount": amount}])
+            if day == "2025-05-15":
+                may.append(k.receipts(conn, r["receipt"]))
+                check("version in receipt", "2025-06-01" in str(may[-1]) and day in str(may[-1]))
+        for day in ("2025-06-15", None):
+            check("no unique list " + str(day), sl.keyset(conn, "flag(calendar)", "member", valid_on=day)["status"] != "ok")
+    check("same May receipt", may[0] == may[1])
+
+    for i, (month, value) in enumerate((("07", 60), ("07", -60), ("10", 80), ("11", -80)), 1):
+        ent = "hwclm:NET%d#1" % i
+        sl.admit_rows(source, "net%d" % i, [(ent, "service_from", "2025-" + month + "-15"),
+                      (ent, "paid_delta", str(value)), (ent, "member_key", "member:P008")],
+                      "2026-01-0%dT00:00:00Z" % i, origin="observed")
+    for at, gross in ((None, (80, -80, 2)), ("2026-01-02T12:00:00Z", (0, 0, 0))):
+        r = sl.plan(source, dict(measures=["pmpm"], dimensions=[], known_at=at,
+                    filters={"month": {"op": ">=", "value": "2025-07"}}))
+        info = r.get("coverage", {}).get("month", {})
+        check("gross unmatched months " + str(at), tuple(info.get("uncovered_numerator_" + key)
+              for key in ("positive", "negative", "groups")) == gross)
+        check("same governed result", r["rows"] == [{"paid_amount": 0, "member_months": 150, "pmpm": 0}])
+        if not at:
+            check("gross receipt", "+80" in str(k.receipts(source, r["receipt"])) and "-80" in str(k.receipts(source, r["receipt"])))
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

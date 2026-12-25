@@ -28,6 +28,7 @@ Limits (stated, not hidden): one fact kind per aggregate (ratios stitch two); jo
 chains, and a second route is refused; operator filters on S0; generated tables are rebuilt whole, for one audience;
 no small-count suppression; integrity level 'exact' only; SQLite only.
 """
+import hashlib
 import json
 import re
 
@@ -595,23 +596,35 @@ def _parse_flag_keys(raw, kind):
     return out
 
 
-def _flag_store_rows(conn, name, known_at=None):
-    """Approved rows on a flag: entity as of known_at (latest approved version per attribute)."""
+def _flag_store_rows(conn, name, known_at=None, valid_on=None, versions=None):
+    """Read one applicable approved version per attribute. Ambiguity fails closed."""
     ent = name if name.startswith("flag:") else "flag:" + name
-    k_ = known_at or "9999-12-31T23:59:59Z"
-    rows = {}
-    for attr, val in conn.execute(
-            "SELECT attr, value FROM store WHERE entity = ? AND approval = 'approved'"
-            " AND learned_at <= ? AND (superseded_at IS NULL OR superseded_at > ?)"
-            " ORDER BY stmt_id", (ent, k_, k_)):
+    args = {"e": ent, "k": known_at or "9999-12-31T23:59:59Z", "v": valid_on}
+    span = " AND " + covers_day("", ":v") if valid_on else ""
+    rows, periods = {}, {}
+    for attr, val, start, end in conn.execute(
+            "SELECT attr, value, valid_from, valid_to FROM store WHERE entity = :e AND approval = 'approved'"
+            " AND learned_at <= :k AND (superseded_at IS NULL OR superseded_at > :k)" + span, args):
+        if attr in rows:
+            return ent, {}
         rows[attr] = val
+        periods[attr] = (start, end)
+    if versions is not None and P + "flag_keys" in rows:
+        # Content and validity identify the same version across independently ordered admissions.
+        content = json.dumps([rows, periods], sort_keys=True).encode()
+        versions[ent] = {"valid_on": valid_on, "period": periods[P + "flag_keys"],
+                         "sha256": hashlib.sha256(content).hexdigest()}
     return ent, rows
 
 
-def key_flag(conn, name, known_at=None):
-    """A governed key-list flag from its approved store rows as of known_at: kind, label, sensitivity, keys, optional
-    revision, source fields and provenance. Returns None if no complete approved key-list flag exists as of known_at."""
-    ent, rows = _flag_store_rows(conn, name, known_at)
+def _flag_detail(ks):
+    versions = ks.get("flag_versions")
+    return " flags " + json.dumps(versions, sort_keys=True) if versions else ""
+
+
+def key_flag(conn, name, known_at=None, valid_on=None):
+    """Return the unique approved flag at the requested knowledge and validity cutoffs."""
+    ent, rows = _flag_store_rows(conn, name, known_at, valid_on)
     kind = rows.get(P + "flag_kind")
     sens = rows.get(P + "flag_sensitivity")
     if not kind or kind not in _kinds_declared(conn) or sens not in AUDIENCE:
@@ -1545,9 +1558,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             step("Q5b key set", "refused", "the key set reads proposed provenance: exploration only", "store", "governed universe")
             return stop("refused: key set is exploration only")
         req["_keyset"] = {"kind": kind, "table": ks["table"], "via": None if kind == fact else joins[kind]}
-        out["keyset"] = {k2: ks[k2] for k2 in ("kind", "expr", "count", "of", "atoms", "attrs", "flags")}
+        out["keyset"] = {k2: ks[k2] for k2 in ("kind", "expr", "count", "of", "atoms", "attrs", "flags", "flag_versions")}
         out["keyset"]["applied_as"] = "keyset semi-join on %s" % ("the fact key" if kind == fact else joins[kind])
-        step("Q5b key set", "pass", "%d %s keys match %s" % (ks["count"], kind, ks["expr"]), "store (tall)", "Boolean key filter")
+        step("Q5b key set", "pass", "%d %s keys match %s" % (ks["count"], kind, ks["expr"]) + _flag_detail(ks), "store (tall)", "Boolean key filter")
     # Q6 filter: settled at Q1b, before any field was described, path drawn or key counted
     step("Q6 filter", "pass", "every field readable by '%s' (checked at Q1b)" % req["audience"], "sem_fields", "audience before surface")
     if _gate_only:
@@ -2321,12 +2334,12 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         return {"status": "can't read the expression: %s" % e, "kind": kind, "expr": expr}
     if not attrs and not path_attrs and not flag_refs:
         return {"status": "the expression reads no attribute: nothing for the audience check to clear", "kind": kind, "expr": expr}
-    resolved_flags = {}
+    resolved_flags, versions = {}, {}
     rev_k = data_revision(conn, known_at) if flag_refs else None
     for _tok, ent, _placeholder in flag_refs:
         if ent in resolved_flags:
             continue
-        _e, frows = _flag_store_rows(conn, ent, known_at)
+        _e, frows = _flag_store_rows(conn, ent, known_at, valid_on, versions)
         if not frows:
             return {"status": "no approved key flag named '%s'" % ent, "kind": kind, "expr": expr}
         sens = frows.get(P + "flag_sensitivity")
@@ -2418,7 +2431,7 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         for ftbl in flag_tables.values():
             conn.execute("DROP TABLE IF EXISTS %s" % ftbl)
     return {"status": "ok", "kind": kind, "expr": expr, "count": n, "of": total, "atoms": counts,
-            "attrs": sorted(attrs | {a for a, _ in path_attrs}), "flags": sorted(resolved_flags),
+            "attrs": sorted(attrs | {a for a, _ in path_attrs}), "flags": sorted(resolved_flags), "flag_versions": versions,
             "data_pairs": sorted({(kind, a) for a in attrs} | set(leaf_attrs)),
             "hop_pairs": sorted(set(hop_attrs)), "via_targets": sorted(via_targets),
             "served_by": " + ".join(sorted(served)),
@@ -2470,7 +2483,7 @@ def key_filter(conn, entity_kind, expr, cutoff=None, audience="internal", valid_
         ok = j.step("K2 audience", "pass" if ks["status"] == "ok" else "refused", ks["status"] if ks["status"] != "ok" else
                     "readable: %s" % ", ".join(cleared), "sem_fields", "every attribute and flag readable, before any count")
         if ok:
-            j.step("K3 evaluate", "pass", "%s of %s keys%s" % (ks["count"], ks["of"], " (exploration)" if ks["exploration"] else ""),
+            j.step("K3 evaluate", "pass", "%s of %s keys%s" % (ks["count"], ks["of"], " (exploration)" if ks["exploration"] else "") + _flag_detail(ks),
                    "store (approved, as of cutoff)", "set operations")
     out = j.finish({"kind": entity_kind, "expr": expr, "cutoff": cutoff}, ks["status"], _versions(conn, cutoff, audience))
     if ks["status"] == "ok":
@@ -3129,7 +3142,9 @@ def stitch(conn, req, record=True):
     if req.get("keyset"):
         out["keyset"] = {p: r.get("keyset") for p, r in answers.items()}
     out["parts"] = {p: {"served_by": r["served_by"], "receipt_steps": len(r["steps"]), "rows": len(r["rows"])} for p, r in answers.items()}
-    step("S2 parts", "pass", "; ".join("%s on %s (%s)" % (p, r["served_by"]["surface"], r["served_by"]["form"]) for p, r in answers.items()),
+    part_detail = "; ".join("%s on %s (%s)" % (p, r["served_by"]["surface"], r["served_by"]["form"])
+                            for p, r in answers.items())
+    step("S2 parts", "pass", part_detail + _flag_detail(answers[of[0]].get("keyset") or {}),
          "planner", "each part through the output gate")
     num, den = of
 
@@ -3149,8 +3164,38 @@ def stitch(conn, req, record=True):
         row[den] = _money(d_) if isinstance(d_, Decimal) else d_
         row[ratio["field"]] = _money(Decimal(str(n_)) / Decimal(str(d_))) if n_ is not None and d_ else None
         rows.append(row)
+    # Compare at month grain even for a total. Never sum opposite signs into one coverage figure.
+    coverage_detail = ""
+    if "month" in req["dimensions"]:
+        idx = req["dimensions"].index("month")
+        monthly = {}
+        for key in set(a) | set(b):
+            pair = monthly.setdefault(key[idx], [None, None])
+            for i, value in enumerate((a.get(key), b.get(key))):
+                if value is not None:
+                    pair[i] = _decimal_add(pair[i] or 0, value)
+        info = {"status": "checked"}
+        for i, side in enumerate(("numerator", "denominator")):
+            values = [v[i] for v in monthly.values() if v[i] is not None and v[1-i] is None]
+            prefix = "uncovered_" + side
+            info[prefix + "_groups"] = len(values)
+            for sign, direction in (("positive", 1), ("negative", -1)):
+                total = _decimal_sum(v for v in values if v * direction > 0) or Decimal(0)
+                info[prefix + "_" + sign] = _money(total) if field(conn, of[i])["unit"] == "USD" else (
+                    int(total) if total == int(total) else float(total))
+    else:
+        probe = stitch(conn, dict(req, dimensions=["month"]), record=False)
+        info = probe.get("coverage", {}).get("month", {"status": "unchecked"})
+    out["coverage"] = {"month": info}
+    if info["status"] == "checked":
+        for side, name in zip(("numerator", "denominator"), of):
+            prefix = "uncovered_" + side
+            coverage_detail += "; uncovered %s +%s, %s (%d months)" % (
+                name, info[prefix + "_positive"], info[prefix + "_negative"], info[prefix + "_groups"])
+    else:
+        coverage_detail = "; month coverage unchecked"
     step("S3 stitch", "pass", "%d rows; the ratio is blank, not zero, in %d with no %s rows as of the cutoff (they may not have arrived)"
-         " and %d with no %s" % (len(rows), zeroed, num, unmatched - zeroed, den),
+         " and %d with no %s" % (len(rows), zeroed, num, unmatched - zeroed, den) + coverage_detail,
          "", "join on conformed dimension values")
     ratio_caveats = _rows(conn, "SELECT subject, kind, text FROM sem_context WHERE approval='approved'"
                                 " AND kind IN ('caveat','breaks') AND subject = ?", ("field:" + ratio["field"],))

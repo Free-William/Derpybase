@@ -2252,8 +2252,7 @@ def t36_c08_mart_audience_boundary_hardening():
         ("field:secret_field", "transform", "none"), ("field:secret_field", "sensitivity", "restricted"),
     ], "2099-01-01T00:00:00Z")
     sl.admit_rows(conn, "c08-2-data", [("member:P008", "secret_dt", "2024-01-01")], "2099-02-01T00:00:00Z", origin="observed")
-    # Retract/supersede secret_dt at 2099-03-01 so it disappears from current while remaining in store at 2099-02-15
-    conn.execute("UPDATE store SET superseded_at = '2099-03-01T00:00:00Z' WHERE entity = 'member:P008' AND attr = 'secret_dt'")
+    # The mart must already exist at the February audience check.
     sl.admit_rows(conn, "c08-2-marts", [
         ("mart:m_hist_unpub", "mart_subject", "no secret field"),
         ("mart:m_hist_unpub", "mart_fields", "claim_count|plan_code|sex"),
@@ -2263,7 +2262,9 @@ def t36_c08_mart_audience_boundary_hardening():
         ("mart:m_hist_pub", "mart_fields", "claim_count|plan_code|sex|secret_field"),
         ("mart:m_hist_pub", "mart_surfaces", "surface:tall"),
         ("mart:m_hist_pub", "mart_scope_kind", "member"), ("mart:m_hist_pub", "mart_scope", "sex = M"),
-    ], "2099-03-02T00:00:00Z")
+    ], "2099-02-02T00:00:00Z")
+    # Retract/supersede secret_dt at 2099-03-01 so it disappears from current while remaining in store at 2099-02-15
+    conn.execute("UPDATE store SET superseded_at = '2099-03-01T00:00:00Z' WHERE entity = 'member:P008' AND attr = 'secret_dt'")
     ks_hist_int = sl.keyset(conn, "sex = M and anyattr(unit=SECRET_TAG)", "member",
                             known_at="2099-02-15T00:00:00Z", audience="internal")
     check("2: historical anyattr() refuses retracted restricted attr for internal audience",
@@ -2324,7 +2325,7 @@ def t36_c08_mart_audience_boundary_hardening():
         ("field:secret_field", "transform", "none"), ("field:secret_field", "sensitivity", "restricted"),
     ], "2099-01-01T00:00:00Z")
     sl.admit_rows(conn, "c08-2c-data", [("member:P008", "secret_dt", "2024-01-01")], "2099-02-01T00:00:00Z", origin="observed")
-    sl.admit_rows(conn, "c08-2c-edit", [("term:secret_dt", "unit", "CUR_TAG")], "2099-03-01T00:00:00Z")
+    # The mart must already exist at the February audience check.
     sl.admit_rows(conn, "c08-2c-marts", [
         ("mart:m_2c_unpub", "mart_subject", "no secret field"),
         ("mart:m_2c_unpub", "mart_fields", "claim_count|plan_code|sex"),
@@ -2334,7 +2335,8 @@ def t36_c08_mart_audience_boundary_hardening():
         ("mart:m_2c_pub", "mart_fields", "claim_count|plan_code|sex|secret_field"),
         ("mart:m_2c_pub", "mart_surfaces", "surface:tall"),
         ("mart:m_2c_pub", "mart_scope_kind", "member"), ("mart:m_2c_pub", "mart_scope", "sex = M"),
-    ], "2099-03-02T00:00:00Z")
+    ], "2099-02-02T00:00:00Z")
+    sl.admit_rows(conn, "c08-2c-edit", [("term:secret_dt", "unit", "CUR_TAG")], "2099-03-01T00:00:00Z")
     ks_2c_feb_old = sl.keyset(conn, "sex = M and anyattr(unit=HIST_TAG)", "member",
                               known_at="2099-02-15T00:00:00Z", audience="internal")
     check("2C: historical anyattr(HIST_TAG) refuses restricted attr for internal even after March edit to CUR_TAG",

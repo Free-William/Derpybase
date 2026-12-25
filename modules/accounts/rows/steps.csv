@@ -1,8 +1,8 @@
 task_kind,order,step,does,can_do,done_by,tool,check,known_bad
 see,1,verify,Confirm the request comes from the person or someone they named,person|tool,tool,accounts:verify_requester,requester is the subject's principal or holds handle_requests,a request asked by someone else with no handle_requests
 see,2,gather,"Find every row about the person through their subject links, expired and held rows too",tool,tool,accounts:gather_records,every linked entity is found and nothing unlinked is,a staff member's see request returning the patients they handle
-see,3,others,Mask values in those rows that name other people,tool|agent|person,tool,accounts:mask_others,no other principal or login is shown in clear,a care manager's name shown in clear
-see,4,who,List who could see each row and by which rule,tool,tool,accounts:who_could_see,each row lists its viewers from rights.who_can_see,a viewer the evaluator doesn't name
+see,3,others,Mask values in those rows that name other people,tool|agent|person,tool,accounts:mask_others,mask other principals and logins and link values including expired ones,a care manager's name shown in clear
+see,4,who,List who could see each row and by which rule,tool,tool,accounts:who_could_see,current readers pass capability and column and gathered-row rules,a viewer the evaluator doesn't name
 see,5,deliver,Give the answer to the person with a receipt,tool,tool,accounts:deliver,the answer carries a receipt id,an answer with no receipt
 export,1,verify,Confirm the request comes from the person or someone they named,person|tool,tool,accounts:verify_requester,requester is the subject's principal or holds handle_requests,a request asked by someone else with no handle_requests
 export,2,gather,"Find every row about the person through their subject links, expired and held rows too",tool,tool,accounts:gather_records,every linked entity is found and nothing unlinked is,a staff member's see request returning the patients they handle

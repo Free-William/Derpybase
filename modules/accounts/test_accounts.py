@@ -206,11 +206,35 @@ class Requests(unittest.TestCase):
         self.assertNotIn("user:erin", flat)
         self.assertIn("[another person]", flat)
 
+    def test_expired_record_keeps_its_region_and_masks_former_staff(self):
+        rows = [("user:former", "rights.kind", "user"), ("claim:past", "claim.member", "m06"),
+                ("claim:past", "claim.region", "East"), ("claim:past", "claim.vip", "no"),
+                ("claim:past", "claim.care_manager", "user:former")]
+        k.stage(self.c, "past", [{"source_row": str(i), "entity": e, "attr": a, "value": v,
+                                  "valid_to": "2026-11-30", "source": "warehouse", "origin": "supplied"}
+                                 for i, (e, a, v) in enumerate(rows)])
+        k.admit(self.c, "past", "2026-12-11T00:00Z")
+        ans = self.run_req("see")["ctx"]["answer"]
+        self.assertEqual(ans["records"]["claim:past"]["claim.care_manager"], "[another person]")
+        self.assertIn("user:alice", ans["viewers"]["claim:past"])
+
+    def test_row_visibility_alone_does_not_make_a_reader(self):
+        from unittest.mock import patch
+        ctx = self.run_req("see")["ctx"]
+        snap = ctx["rights"]
+        with patch.object(snap, "can", return_value={"allowed": False}):
+            ac.who_could_see(ctx)
+        self.assertTrue(ctx["viewers"])
+        self.assertFalse(any(ctx["viewers"].values()))
+
     def test_see_lists_who_could_see_each_record(self):
         s = self.run_req("see")
         snap = rt.Rights(self.c, NOW, TODAY)
+        reads = {p: rt.read(self.c, p, "claim", "project:claims", NOW, on=TODAY, record=False)
+                 for p in snap.principals()}
         for ent, viewers in s["ctx"]["answer"]["viewers"].items():
-            self.assertEqual(viewers, sorted(snap.who_can_see("claim", ent)))
+            expected = sorted(p for p, result in reads.items() if any(r["entity"] == ent for r in result["rows"]))
+            self.assertEqual(viewers, expected)
 
     def test_someone_else_asking_fails_at_verify(self):
         s = self.run_req("see", asked_by="user:bob")

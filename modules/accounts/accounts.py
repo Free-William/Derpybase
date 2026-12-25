@@ -451,12 +451,21 @@ def gather_records(ctx):
 
 
 def mask_others(ctx):
-    snap = ctx["rights"]
+    # The record search includes expired values. Use the same knowledge cutoff here.
+    snap = rt.Rights(ctx["conn"], known_at=ctx["at"], on=None)
     me = {ctx.get("subject_principal"), (snap.ents.get(ctx.get("subject_principal")) or {}).get("login")}
     others = set()
     for e, d in snap.ents.items():
         if snap.kind(e) in ("user", "agent", "service"):
             others |= {e, d.get("login")}
+    for e, a, v, approval, *_ in rt.believed_in_order(ctx["conn"], ctx["at"]):
+        if approval == "rejected":
+            continue
+        if e.startswith(PRINCIPAL_KINDS) and a == "rights.login" and e != ctx.get("subject_principal"):
+            others.add(v)
+        if e.startswith("link:") and a == "acct.value":
+            others.add(v)
+    me.update(link.get("acct.value") for link in ctx["links"])
     others -= me | {None}
     shown, masked = {}, 0
     for ent, row in ctx["records"].items():
@@ -473,7 +482,17 @@ def mask_others(ctx):
 
 def who_could_see(ctx):
     snap = ctx["rights"]
-    ctx["viewers"] = {ent: sorted(snap.who_can_see(ent.split(":")[0], ent)) for ent in ctx["records"]}
+    # Evaluate current permissions against the gathered values, even for expired rows.
+    ctx["viewers"] = {}
+    for ent, row in ctx["records"].items():
+        kind = ent.split(":")[0]
+        target = "project:%ss" % kind
+        ctx["viewers"][ent] = [
+            p for p in snap.principals()
+            if snap.can(p, rt._read_cap(snap, p), target)["allowed"]
+            and snap.row_decision(p, kind, ent, row)["visible"]
+            and any(snap.column(p, kind, a)["treatment"] in ("show", "mask") for a in row)
+        ]
     return True, "viewers listed for %d records" % len(ctx["viewers"])
 
 

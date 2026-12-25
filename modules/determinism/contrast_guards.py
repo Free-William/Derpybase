@@ -214,16 +214,50 @@ def _check_wide_table(rule, repo, swatch):
     return checks, fails
 
 
+REQUIRED_ENGINE_GUARDS = ("G01", "G02", "G01trail", "G02trail", "G06", "G09a", "G09b", "G09c")
+
+
 def _check_engines_guards(rule, repo):
     parts = [p.strip() for p in rule["source"].split("|") if p.strip()]
     if len(parts) != 2:
         raise ValueError("engines_guards requires 'guards.csv|effects.csv'")
     guards = _read_csv(_resolve(parts[0], repo))
     effects = _read_csv(_resolve(parts[1], repo))
+    fails = []
+    checks = 0
+    if not guards:
+        checks += 1
+        fails.append(_fail(rule, "engines", "guards", 0.0, 0.0, "guards table is empty in %s" % parts[0]))
+    if not effects:
+        checks += 1
+        fails.append(_fail(rule, "engines", "effects", 0.0, 0.0, "effects table is empty in %s" % parts[1]))
+    have_guards = {}
+    covered_cols = set()
+    for g in guards:
+        gid = (g.get("id") or "").strip()
+        if gid:
+            have_guards[gid] = g
+        for col in (g.get("columns") or "").split("|"):
+            col = col.strip()
+            if col:
+                covered_cols.add(col)
+    req_guards = [x.strip() for x in (rule.get("bg") or "").split("|") if x.strip()] or list(REQUIRED_ENGINE_GUARDS)
+    for gid in req_guards:
+        checks += 1
+        g = have_guards.get(gid)
+        if not g or not all((g.get(k) or "").strip() for k in ("kind", "columns", "limit", "why")):
+            fails.append(_fail(rule, gid, "guard_row", 0.0, 0.0,
+                               "%s missing or incomplete in %s" % (gid, parts[0])))
+    req_cols = [x.strip() for x in (rule.get("fg") or "").split("|") if x.strip() and x.strip() != "calm_mode"]
+    for col in req_cols:
+        checks += 1
+        if col not in covered_cols:
+            fails.append(_fail(rule, col, "guard_coverage", 0.0, 0.0,
+                               "column %s has no guard row in %s" % (col, parts[0])))
     build = _engines_build(repo)
     bad = build.check_guards({"guards": guards, "effects": effects})
-    checks = len(guards) * len(effects) + len(effects)
-    fails = [_fail(rule, "engines", "guard", 0.0, 0.0, msg) for msg in bad]
+    checks += len(guards) * len(effects) + len(effects)
+    fails.extend(_fail(rule, "engines", "guard", 0.0, 0.0, msg) for msg in bad)
     # Reduced-motion / calm safety: any looping pulse must stop under Calm (calm_mode == off).
     for fx in effects:
         calm = (fx.get("calm_mode") or "").strip()

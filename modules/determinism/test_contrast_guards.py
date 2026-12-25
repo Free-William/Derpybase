@@ -123,6 +123,52 @@ class ContrastAndGuards(unittest.TestCase):
             self.assertIn("G01", details)
             self.assertIn("G03-calm", details)
 
+    def test_engine_guards_reject_missing_g01_and_empty_tables(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows_dir = os.path.join(tmp, "rows")
+            shutil.copytree(os.path.join(REPO, "semantic-layer", "ux", "engines", "rows"), rows_dir)
+            guards_path = os.path.join(rows_dir, "guards.csv")
+            eff_path = os.path.join(rows_dir, "effects.csv")
+            # Remove G01 and plant a 5 Hz pulse: GG01 must still fail on missing G01 guard coverage.
+            with open(guards_path, newline="", encoding="utf-8") as f:
+                g_rows = list(csv.DictReader(f))
+                g_head = list(g_rows[0].keys())
+            with open(guards_path, "w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=g_head, lineterminator="\n")
+                w.writeheader()
+                w.writerows([r for r in g_rows if r["id"] != "G01"])
+            with open(eff_path, newline="", encoding="utf-8") as f:
+                e_rows = list(csv.DictReader(f))
+                e_head = list(e_rows[0].keys())
+            e_rows[0]["pulse_hz"] = "5.0"
+            e_rows[0]["calm_mode"] = "off"
+            with open(eff_path, "w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=e_head, lineterminator="\n")
+                w.writeheader()
+                w.writerows(e_rows)
+            gg01 = next(r for r in CG.load_rules() if r["id"] == "GG01")
+            rule = dict(gg01, source=f"{guards_path}|{eff_path}")
+            checks, fails = CG.check_rule(rule, repo=tmp)
+            self.assertGreater(checks, 0)
+            details = " ".join(x["detail"] for x in fails)
+            self.assertIn("G01", details)
+
+            # Empty guards table must be rejected outright.
+            with open(guards_path, "w", newline="", encoding="utf-8") as f:
+                csv.DictWriter(f, fieldnames=g_head, lineterminator="\n").writeheader()
+            _, empty_g_fails = CG.check_rule(rule, repo=tmp)
+            self.assertTrue(any("guards table is empty" in x["detail"] for x in empty_g_fails))
+
+            # Empty effects table must also be rejected.
+            with open(guards_path, "w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=g_head, lineterminator="\n")
+                w.writeheader()
+                w.writerows(g_rows)
+            with open(eff_path, "w", newline="", encoding="utf-8") as f:
+                csv.DictWriter(f, fieldnames=e_head, lineterminator="\n").writeheader()
+            _, empty_e_fails = CG.check_rule(rule, repo=tmp)
+            self.assertTrue(any("effects table is empty" in x["detail"] for x in empty_e_fails))
+
     def test_feel_library_guards_catch_label_glow_and_moving_reduced_form(self):
         with tempfile.TemporaryDirectory() as tmp:
             lib_rows = os.path.join(tmp, "rows")

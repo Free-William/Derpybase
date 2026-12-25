@@ -1,4 +1,5 @@
 import itertools
+import json
 import sqlite3
 import unittest
 
@@ -14,8 +15,7 @@ class Slots(unittest.TestCase):
         con = sqlite3.connect(":memory:")
         self.addCleanup(con.close)
         con.execute('CREATE TABLE pairs("first start","first end","second start","second end",duration)')
-        with self.assertRaisesRegex(compiler.NoSQL, "pair slot"):
-            compiler.checked_sql(con, "pairs", lang, "pair slot", scope)
+        slot_sql = compiler.checked_sql(con, "pairs", lang, "pair slot", scope)
         names = ["checked slot start", "checked slot end"]
         sql = [compiler.checked_sql(con, "pairs", lang, name, scope) for name in names]
         loaded = [compiler.load_python(lang, name, scope) for name in names]
@@ -33,6 +33,12 @@ class Slots(unittest.TestCase):
             fits = duration > 0 and finish <= min(b, end)
             con.execute("DELETE FROM pairs")
             con.execute("INSERT INTO pairs VALUES (?,?,?,?,?)", row)
+            value, reason = con.execute(slot_sql).fetchone()
+            if fits:
+                self.assertIsNone(reason, row)
+                self.assertEqual(json.loads(value), {"start": start, "end": finish}, row)
+            else:
+                self.assertEqual((value, reason), (None, "no shared slot long enough"), row)
             pair = dict(zip(fields, row))
             for name, query, run, expected in zip(names, sql, loaded, (start, finish)):
                 want = (expected, None) if fits else (None, "no shared slot long enough")
@@ -44,6 +50,9 @@ class Slots(unittest.TestCase):
             row[i] = bad
             con.execute("DELETE FROM pairs")
             con.execute("INSERT INTO pairs VALUES (?,?,?,?,?)", row)
+            held = d.run(lang, "pair slot", scope, {"pair": dict(zip(fields, row))})
+            self.assertIsInstance(held, d.Held, row)
+            self.assertEqual(con.execute(slot_sql).fetchone(), (None, held.note), row)
             for query in sql:
                 value, reason = con.execute(query).fetchone()
                 self.assertIsNone(value)

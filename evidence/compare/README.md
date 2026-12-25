@@ -2,6 +2,8 @@
 
 This page takes 18 problems the team caught in its own work and asks a narrow question about each: if a team had the same problem in its own data stack, would one of the leading tools tell them? Each catch links to its record in this repository. Each verdict about another tool rests on that tool's own documentation, linked in [`tools.csv`](tools.csv). The rows are in [`catches.csv`](catches.csv).
 
+See [the replay guide](REPLAY.md) for the separate synthetic trials and their limits.
+
 ## The tools, and why these seven
 
 The aim was to pick the strongest tool in each lane, not the easiest to beat.

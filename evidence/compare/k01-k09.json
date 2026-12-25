@@ -1,0 +1,146 @@
+{
+  "K01": {
+    "sql": "select 1 as expected, cast('1'='1.0' as int) as actual",
+    "dbt": "success",
+    "message": "OK",
+    "dbt_failed_rows": 1,
+    "duckdb": [
+      1,
+      0
+    ],
+    "gx_equal": false,
+    "hyper": [
+      [
+        1,
+        0
+      ]
+    ]
+  },
+  "K02": {
+    "sql": "select 1 as expected, count(distinct name) as actual from (values ('straße'),('STRASSE')) as names(name)",
+    "dbt": "success",
+    "message": "OK",
+    "dbt_failed_rows": 1,
+    "duckdb": [
+      1,
+      2
+    ],
+    "gx_equal": false,
+    "hyper": [
+      [
+        1,
+        2
+      ]
+    ]
+  },
+  "K03": {
+    "sql": "select 1 as expected, cast(date '2026-06-30' < date '2026-06-30' as int) as actual",
+    "dbt": "success",
+    "message": "OK",
+    "dbt_failed_rows": 1,
+    "duckdb": [
+      1,
+      0
+    ],
+    "gx_equal": false,
+    "hyper": [
+      [
+        1,
+        0
+      ]
+    ]
+  },
+  "K04": {
+    "sql": "select 2 as expected, count(person) as actual from (select 1 as person union all select cast(null as int)) as june",
+    "dbt": "success",
+    "message": "OK",
+    "dbt_failed_rows": 1,
+    "duckdb": [
+      2,
+      1
+    ],
+    "gx_equal": false,
+    "hyper": [
+      [
+        2,
+        1
+      ]
+    ]
+  },
+  "K05": {
+    "sql": "select 0 as expected, case when reading < 0 then 1 else 0 end as actual from (select -1 as reading) as meter",
+    "dbt": "success",
+    "message": "OK",
+    "dbt_failed_rows": 1,
+    "duckdb": [
+      0,
+      1
+    ],
+    "gx_equal": false,
+    "hyper": [
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  "K06": {
+    "sql": "select 0 as expected, cast(date '2026-03-01' < date '2026-03-02' as int) as actual",
+    "dbt": "success",
+    "message": "OK",
+    "dbt_failed_rows": 1,
+    "duckdb": [
+      0,
+      1
+    ],
+    "gx_equal": false,
+    "hyper": [
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  "K07": {
+    "sql": "select NULL as expected, cast('2026-99-99T99:99Z' as timestamp) as actual",
+    "dbt": "success",
+    "message": "OK",
+    "dbt_check": "Runtime Error in test check_K07 (tests/check_K07.sql)\n  Conversion Error: timestamp field value out of range: \"2026-99-99T99:99Z\"\n  \n  LINE 6:       count(*) != 0 as should_warn,\n                                            ^",
+    "hyper": "date field value in timestamp literal '2026-99-99T99:99Z' is out of range for strict date style MDY\nContext: 0xfa6b0e2f",
+    "gx_timestamp": false
+  },
+  "K08": {
+    "sql": "select 345587684 as expected, 345101658 as actual",
+    "dbt": "success",
+    "message": "OK",
+    "dbt_failed_rows": 1,
+    "duckdb": [
+      345587684,
+      345101658
+    ],
+    "gx_equal": false,
+    "hyper": [
+      [
+        345587684,
+        345101658
+      ]
+    ]
+  },
+  "K09": {
+    "sql": "select 0 as expected, count(*) as actual from (values ('pending',1,1),('approved',1,1)) as grants(state,capability,column_access) where state <> 'approved' and (capability=1 or column_access=1)",
+    "dbt": "success",
+    "message": "OK",
+    "dbt_failed_rows": 1,
+    "duckdb": [
+      0,
+      1
+    ],
+    "gx_equal": false,
+    "hyper": [
+      [
+        0,
+        1
+      ]
+    ]
+  }
+}

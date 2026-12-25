@@ -47,7 +47,7 @@ groovy,Groovy,modules/groovy/loft/README.md,"A full music studio made of rows: a
 rowapp-packs,Six apps made of rows,apps/rowapp/packs/,"CRM, data catalog, equipment loans, finance close, service desk and work tracking, about 50 lines of CSV each"
 campaign,Campaign Studio,docs/25-studio-campaign.md,"A tabletop campaign as a semantic layer"
 starters,Starters,starters/README.md,"Eleven small doorways, each with a sample, a first result and one refusal"
-flagship,Healthcare flagship test,starters/healthcare-flagship.md,"Pinwheel's claims and three payers, Stage A frozen, over a hundred planted cases"
+flagship,Healthcare flagship test,starters/healthcare-flagship.md,"Pinwheel's claims and three payers, Stage A frozen with 64 planted occurrences of 42 case types on 36 members; retired 18 December, succeeded by Gearwell and Enterprise"
 bench,Pinwheel Bench,docs/15-pinwheel-bench.md,"The flagship as a benchmark for AI data agents"
 status,STATUS.md,STATUS.md,"What exists, what has run and who checked it"
 what-went-wrong,What went wrong,testing/usability/what-went-wrong.md,"Five Build-tab gaps found in a minute after 1,502 passing checks, and how the process changed"

@@ -34,5 +34,41 @@ class Ledger(unittest.TestCase):
             self.assertTrue(any("isn't one of" in p for p in b.problems()))
 
 
+class Succession(unittest.TestCase):
+    def _with(self, rows):
+        real = b.read
+        return mock.patch.object(b, "read", lambda n, root=b.HERE: rows if n == "succession.csv" else real(n, root))
+
+    def test_planted_counts_come_from_the_flagship_rows(self):
+        self.assertEqual(b.planted_counts(), (64, 42, 36))
+        self.assertIn(b.planted_phrase(), open(b.PAGE, encoding="utf-8").read())
+
+    def test_an_aim_without_what_is_still_open_is_refused(self):
+        rows = [dict(r, still_open="") for r in b.read("succession.csv")][:1]
+        with self._with(rows):
+            self.assertTrue(any("has no still_open" in p for p in b.problems()))
+
+    def test_a_cited_claim_must_exist(self):
+        rows = [dict(r, claims="E99") for r in b.read("succession.csv")][:1]
+        with self._with(rows):
+            self.assertTrue(any("cites E99" in p for p in b.problems()))
+
+    def test_a_missing_evidence_file_is_refused(self):
+        rows = [dict(r, evidence="data/nowhere.csv") for r in b.read("succession.csv")][:1]
+        with self._with(rows):
+            self.assertTrue(any("evidence path not found" in p for p in b.problems()))
+
+    def test_an_overclaimed_flagship_line_is_refused(self):
+        real = open
+        def fake(path, *a, **k):
+            f = real(path, *a, **k)
+            if str(path).endswith("things.csv"):
+                import io
+                return io.StringIO(f.read().replace(b.planted_phrase(), "over a hundred planted cases"))
+            return f
+        with mock.patch("builtins.open", fake):
+            self.assertTrue(any("the flagship row must say" in p for p in b.problems()))
+
+
 if __name__ == "__main__":
     unittest.main()

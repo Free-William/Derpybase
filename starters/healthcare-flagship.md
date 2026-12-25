@@ -1,6 +1,6 @@
 # Starter: the healthcare flagship test (the hard road)
 
-**Status:** the deepest worked example in this repository. The inputs are generated (revision r6). The decisions are frozen at revision 1.2, accepted by Codex and Argon ([freeze record](../scenario/FREEZE-stage-a.md)). Nothing has been built end to end yet (see [STATUS.md](../STATUS.md)).
+**Status:** the deepest worked example in this repository. The inputs are generated (revision r6). The decisions are frozen at revision 1.2, accepted by Codex and Argon ([freeze record](../scenario/FREEZE-stage-a.md)). Its sealed three-way comparison was retired unrun on 18 December, so nothing here was built end to end. Its aims are tested now on [Gearwell](../data/examples/gearwell/README.md) and in Enterprise; the [Enterprise page](../pages/enterprise.md#what-tests-the-flagships-aims-now) maps each one to its test, result and gaps (see also [STATUS.md](../STATUS.md)).
 
 **This starter is shaped differently from the others, on purpose.** Its "sample" is a full invented dataset in [`data/stage-a/`](../data/stage-a/README.md), not a few pasted lines. Its ladder is the four build stages (A to D) in [the Pinwheel world](../docs/02-the-pinwheel-world.md). It isn't one of the spec's section 17 modules; it's the spec's own flagship test (Part 0).
 

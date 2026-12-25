@@ -1,0 +1,58 @@
+name: data-io
+
+on:
+  pull_request:
+    paths:
+      - "modules/data-io/**"
+      - "modules/bi-blend/dbconnect.py"
+      - "semantic-layer/rowkit/**"
+      - "kernel/derpybase_mini.py"
+      - "kernel/semantic_layer.py"
+      - "kernel/bi_roundtrip.py"
+      - "tools/mutate/**"
+      - ".github/workflows/data-io.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  data-io:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: derpy
+          POSTGRES_PASSWORD: disposable_io_fixture_16
+          POSTGRES_DB: data_io
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U derpy -d data_io"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DERPY_PG_URL: postgresql://derpy:disposable_io_fixture_16@127.0.0.1:5432/data_io
+      RUNTIME__DLTHUB_TELEMETRY: "false"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install all data-io integrations
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+          python -m pip install 'dlt[duckdb,postgres]' singer-sdk pyarrow openpyxl
+          python -m pip check
+          psql "$DERPY_PG_URL" -X -v ON_ERROR_STOP=1 -c 'SELECT 1'
+      # The shared runner rejects a failing or skipped baseline before
+      # applying every row in mutants.csv. Tests reuse fixed schema names.
+      - name: Run the full suite and all deliberate breaks serially
+        run: python modules/data-io/mutate.py

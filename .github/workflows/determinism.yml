@@ -22,6 +22,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Tests (a planted bad row for every check; the ledger is fresh)
-        run: python -m unittest modules/determinism/test_determinism.py
+        run: python -m unittest modules/determinism/test_determinism.py modules/determinism/test_phrase_first.py
       - name: DT1-DT8
         run: python modules/determinism/determinism.py check

@@ -268,11 +268,26 @@ def covers_day(alias, day, day2=None):
             " <= %svalid_to)" % (alias, alias, day, alias, day2 or day, alias))
 
 
+def month_end(month_start):
+    """SQL: the last calendar day of the month starting on `month_start`, included. December ends on the 31st without
+    date arithmetic, so 9999-12 ends on 9999-12-31: date('9999-12-01', '+1 month') is NULL in SQLite (NB65)."""
+    return ("(CASE WHEN substr(%s, 6, 2) = '12' THEN substr(%s, 1, 4) || '-12-31' ELSE date(%s, '+1 month', '-1 day') END)"
+            % (month_start, month_start, month_start))
+
+
+def _month_end(month):
+    """month_end in Python, for a calendar month YYYY-MM: its last day, included (never the next month's first day,
+    which for 9999-12 is 10000-01-01 and sorts before 9999 as text: NB65)."""
+    import calendar
+    y, m = int(month[:4]), int(month[5:7])
+    return "%04d-%02d-%02d" % (y, m, calendar.monthrange(y, m)[1])
+
+
 def covers_month(alias, month_start):
     """SQL: the span on `alias` covers at least one day of the calendar month starting on `month_start` (a month
-    dimension row): it starts on or before the month's last day and ends on or after its first day."""
-    return ("(%svalid_from IS NULL OR %svalid_from <= date(%s, '+1 month', '-1 day')) AND (%svalid_to IS NULL OR"
-            " %svalid_to >= %s)" % (alias, alias, month_start, alias, alias, month_start))
+    dimension row): it starts on or before the month's last day (month_end) and ends on or after its first day."""
+    return ("(%svalid_from IS NULL OR %svalid_from <= %s) AND (%svalid_to IS NULL OR"
+            " %svalid_to >= %s)" % (alias, alias, month_end(month_start), alias, alias, month_start))
 
 
 def _cutoff(conn, known_at=None):
@@ -280,7 +295,7 @@ def _cutoff(conn, known_at=None):
     (k._read_time): brought to the store's shape, and refused when it isn't a real UTC time. No time means now: the
     end of time in the store's own shape, so nothing recorded, even at 9999-12-31T23:59Z, sorts after it. Times compare
     as text, so a cutoff of the wrong shape leaked a row learned 00:00:30Z into 00:00Z, or lost one (NB66). Idempotent."""
-    if not known_at:
+    if known_at is None:   # only None: "" or False is not a time, and is refused below, never read as now
         latest = k._latest_time(conn)
         return "9999-12-31T23:59Z" if latest and len(latest) == 17 else "9999-12-31T23:59:59Z"
     return k._read_time(conn, known_at)
@@ -531,7 +546,7 @@ def _snapshot_issue(conn, surface, known_at):
     """
     marker = conn.execute("SELECT stmt_id, learned_at FROM current WHERE entity=? AND attr=? AND value=?",
                           (surface["entity"], P + "built_at", surface["built_at"])).fetchone()
-    if not marker or (known_at and marker[1] > _cutoff(conn, known_at)):
+    if not marker or (known_at is not None and marker[1] > _cutoff(conn, known_at)):
         return "no matching build at or before the knowledge cutoff"
     if conn.execute("SELECT 1 FROM store WHERE stmt_id > ? AND (" + MODEL_ROWS + ") LIMIT 1",
                     (marker[0],)).fetchone():
@@ -2415,9 +2430,15 @@ def _compile(conn, s, req, fields, joins, known_at):
                 spans = conflict_by_ent.get(ent)
                 if spans and any(v2 != fk and _valid_on(vf2, vt2, day) for v2, vf2, vt2 in spans):
                     raise _ConflictingLink("conflicting single-owner reverse link on %s.%s" % (to_kind, jf))
+    # a fact measure with two values valid on its anchor day is a conflict (fcol), never a pick: one flag per fact row,
+    # computed on the raw measures before any path aggregates them (percentile, locality, semi-additive or SQL), so the
+    # planner refuses whichever path answers (NB68)
+    conflict = (" OR ".join('"_m_%s" IS X\'05\'' % m for m in meas)
+                if s["form"] in ("tall", "tall_partitioned", "intake") and meas else "0")
     if any(fields[m].get("locality") for m in meas):
         inner.append('%s AS "_loc_key"' % ent_f)
-        fact_outer = ['"%s"' % d for d in dims] + ['"_loc_key"'] + ['"_m_%s" AS "%s"' % (m, m) for m in meas]
+        fact_outer = ['"%s"' % d for d in dims] + ['"_loc_key"'] + ['"_m_%s" AS "%s"' % (m, m) for m in meas] + [
+            '(%s) AS "_conflict"' % conflict]
         sql = "SELECT %s FROM (SELECT %s FROM %s) q%s ORDER BY %s" % (
             ", ".join(fact_outer), ", ".join(inner), frm, " WHERE " + " AND ".join(where) if where else "",
             ", ".join('"%s"' % d for d in dims) or "1")
@@ -2428,20 +2449,20 @@ def _compile(conn, s, req, fields, joins, known_at):
             if fields[m]["additivity"] == "semi_additive":
                 inner.append('%s AS "_anchor_%s"' % (fcol(fields[m]["period_anchor"]), m))
                 semi_cols.append('"_anchor_%s"' % m)
-        fact_outer = ['"%s"' % d for d in dims] + ['"_m_%s" AS "%s"' % (m, m) for m in meas] + semi_cols
+        fact_outer = ['"%s"' % d for d in dims] + ['"_m_%s" AS "%s"' % (m, m) for m in meas] + semi_cols + [
+            '(%s) AS "_conflict"' % conflict]
         sql = "SELECT %s FROM (SELECT %s FROM %s) q%s ORDER BY %s" % (
             ", ".join(fact_outer), ", ".join(inner), frm, " WHERE " + " AND ".join(where) if where else "",
             ", ".join('"%s"' % d for d in dims) or "1")
         return sql, args
     if any(fields[m]["aggregation"] == "percentile" for m in meas):
-        fact_outer = ['"%s"' % d for d in dims] + ['"_m_%s" AS "%s"' % (m, m) for m in meas]
+        fact_outer = ['"%s"' % d for d in dims] + ['"_m_%s" AS "%s"' % (m, m) for m in meas] + ['(%s) AS "_conflict"' % conflict]
         sql = "SELECT %s FROM (SELECT %s FROM %s) q%s ORDER BY %s" % (
             ", ".join(fact_outer), ", ".join(inner), frm, " WHERE " + " AND ".join(where) if where else "",
             ", ".join('"%s"' % d for d in dims) or "1")
         return sql, args
-    if s["form"] in ("tall", "tall_partitioned", "intake") and meas:
-        # a fact measure with two values valid on its anchor day is a conflict (fcol), never a pick: flag it for the planner
-        outer.append('MAX(%s) AS "_conflict"' % " OR ".join('"_m_%s" IS X\'05\'' % m for m in meas))
+    if conflict != "0":
+        outer.append('MAX(%s) AS "_conflict"' % conflict)
     sql = "SELECT %s FROM (SELECT %s FROM %s) q%s%s ORDER BY %s" % (
         ", ".join(outer), ", ".join(inner), frm, " WHERE " + " AND ".join(where) if where else "",
         " GROUP BY " + ", ".join('"%s"' % d for d in dims) if dims else "", ", ".join('"%s"' % d for d in dims) or "1")
@@ -3164,12 +3185,10 @@ def build_timeseries(conn, kind, learned_at, audience="internal"):
     out = []
     months = _months(ser["first"], ser["last"])
     for i, m in enumerate(months):
-        start = m + "-01"
-        y, mo = int(m[:4]), int(m[5:7])
-        end = "%04d-%02d-01" % ((y + 1, 1) if mo == 12 else (y, mo + 1))
+        start, end = m + "-01", _month_end(m)   # both days included, as in covers_month
 
         def over(spans):
-            return [v for v, vf, vt in spans if (vf is None or vf < end) and (vt is None or vt >= start)]
+            return [v for v, vf, vt in spans if (vf is None or vf <= end) and (vt is None or vt >= start)]
         for e, by in sorted(rows.items()):
             if not over(by.get(ser["on"], [])):
                 continue
@@ -3271,8 +3290,21 @@ def _assemble(conn, kind, group_attr, group, chain_attr, anchor_attr, known_at=N
         return by
     ents = [r[0] for r in conn.execute("SELECT DISTINCT entity FROM store WHERE entity LIKE ? AND attr = ? AND value = ? AND %s"
                                        % asof, (kind + ":%", group_attr, group, kat, kat))]
-    if not ents:
+    members, ambiguous = [], []
+    for e in ents:   # membership is read on the version's anchor day, the tall rule below: a group value valid only in
+        by = rows_of(e)   # another year names another claim that day, and two valid that day are ambiguous (NB68)
+        anchors = by.get(anchor_attr, [])
+        at = anchors[0][0] if len(anchors) == 1 else None
+        vals = {x for x, vf, vt in by.get(group_attr, []) if at is None or _valid_on(vf, vt, at)}
+        if group in vals:
+            members.append(e)
+            if len(vals) > 1:
+                ambiguous.append(e)
+    if not members:
         return None
+    if ambiguous:
+        return {"group": group, "kind": kind, "group_attr": group_attr, "ambiguous": ambiguous}
+    ents = members
     reach = {}
     for e in _rows(conn, "SELECT DISTINCT substr(to_entity, 6) AS kk FROM sem_edges WHERE kind = ? AND approval = 'approved'", (P + "joins",)):
         found = join_paths(conn, kind, e["kk"])
@@ -3328,8 +3360,9 @@ def build_documents(conn, kind, group_attr, chain_attr, anchor_attr, learned_at,
     conn.execute("CREATE TABLE %s (grp TEXT PRIMARY KEY, doc TEXT)" % t)
     groups = [r[0] for r in conn.execute("SELECT DISTINCT value FROM current WHERE entity LIKE ? AND attr = ? AND approval = 'approved'"
                                          " ORDER BY value", (kind + ":%", group_attr))]
-    conn.executemany("INSERT INTO %s VALUES (?, ?)" % t,
-                     [(g, json.dumps(_assemble(conn, kind, group_attr, g, chain_attr, anchor_attr), sort_keys=True)) for g in groups])
+    docs = [(g, _assemble(conn, kind, group_attr, g, chain_attr, anchor_attr)) for g in groups]
+    conn.executemany("INSERT INTO %s VALUES (?, ?)" % t,   # a group with no version on its anchor day has no document (NB68)
+                     [(g, json.dumps(d, sort_keys=True)) for g, d in docs if d is not None])
     _register(conn, "documents", {
         "tier": "A", "form": "document", "sql_object": "%s|%s|%s|%s|%s" % (t, kind, group_attr, chain_attr, anchor_attr),
         "covers": "*", "covers_kinds": kind, "built_at": str(rev), "clocks": "current", "approval_filter": "approved",
@@ -3361,6 +3394,10 @@ def document(conn, group, audience="internal", known_at=None, record=True, _use=
     if doc is None:
         j.step("D2 find", "refused", "no %s with %s = %s" % (kind, group_attr, group), "", "exists")
         return j.finish({"group": group}, "refused: not found", _versions(conn, known_at, audience))
+    if doc.get("ambiguous"):
+        j.step("D2 find", "refused", "%s valid in two groups on the anchor day: %s" % (group_attr, ", ".join(doc["ambiguous"][:3])),
+               "store", "one group per version on its anchor day")
+        return j.finish({"group": group}, "refused: ambiguous group membership", _versions(conn, known_at, audience))
     withheld = 0
     for v in doc["versions"]:
         keep = {a: x for a, x in v["attrs"].items() if _readable(conn, a, kind, audience)}

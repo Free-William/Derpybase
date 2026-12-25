@@ -3743,14 +3743,8 @@ def _refuses(fn):
 
 def t79_nb65_series_window_months():
     # NB65 (lens review): a series window is read as real calendar months, first <= last, and months count as numbers
-    import signal
-
-    class _Hang(Exception):
-        pass
-
-    def _alarm(*_):
-        raise _Hang()
-    old = signal.signal(signal.SIGALRM, _alarm)
+    import os
+    import subprocess
     conn, _ = fresh()
     at = ["2099-01-01T00:00:00Z"]
 
@@ -3764,30 +3758,32 @@ def t79_nb65_series_window_months():
     check("NB65 a real 9999-12 window is read", sl._series(conn, "zmax") == {"on": "plan_code", "first": "9999-12", "last": "9999-12"})
     for kind in ("zbad", "zzero", "zrev"):
         check("NB65 series window of kind:%s (not real months in order) is refused" % kind, _refuses(lambda: sl._series(conn, kind)))
+    # the loop check runs in a child process with a timeout, so a hang fails the check on every platform (no SIGALRM)
+    child = ("import derpybase_mini as k, semantic_layer as sl, test_semantic_layer as T\n"
+             "conn, _ = T.fresh()\n"
+             "sl.admit_rows(conn, 'win-zbad', [('kind:zbad', 'series_on', 'plan_code'), ('kind:zbad', 'series_window', '2026-13|2027-01'),"
+             " ('zbad:A', 'plan_code', 'P1')], '2099-01-01T01:00:00Z')\n"
+             "try:\n    sl.build_timeseries(conn, 'zbad', '2099-01-01T02:00:00Z')\n    print('built')\n"
+             "except k.Refusal:\n    print('refused')\n")
     try:
-        signal.alarm(20)
-        hung = False
-        try:
-            refused = _refuses(lambda: sl.build_timeseries(conn, "zbad", nxt()))
-        except _Hang:
-            hung, refused = True, False
-        check("NB65 build_timeseries on 2026-13|2027-01 refuses instead of looping forever", refused and not hung)
-        sl.build_timeseries(conn, "zmax", nxt())
-        n = conn.execute("SELECT COUNT(*), MIN(month), MAX(month) FROM ts_zmax").fetchone()
-        check("NB65 window 9999-12|9999-12 builds one month, no 10000-01: %s" % (n,), n == (1, "9999-12", "9999-12"))
-        check("NB65 _months stops at its last month", sl._months("9999-12", "9999-12") == ["9999-12"]
-              and sl._months("2024-11", "2025-02") == ["2024-11", "2024-12", "2025-01", "2025-02"] and sl._months("2024-02", "2024-01") == [])
-        check("NB65 _months refuses a month that isn't one", _refuses(lambda: sl._months("2024-00", "2024-02")))
-        sl.admit_rows(conn, "win-zempty", [("kind:zempty", "series_on", "plan_code"), ("kind:zempty", "series_window", "2024-01|2024-02")], nxt())
-        try:
-            sl.build_timeseries(conn, "zempty", nxt())
-            empty = conn.execute("SELECT COUNT(*) FROM ts_zempty").fetchone()[0] == 0
-        except sqlite3.OperationalError:
-            empty = False
-        check("NB65 build_timeseries on a kind with no entities builds an empty series", empty)
-    finally:
-        signal.alarm(0)
-        signal.signal(signal.SIGALRM, old)
+        out = subprocess.run([sys.executable, "-c", child], cwd=os.path.dirname(os.path.abspath(__file__)),
+                             capture_output=True, text=True, timeout=120).stdout.strip()
+    except subprocess.TimeoutExpired:
+        out = "hung"
+    check("NB65 build_timeseries on 2026-13|2027-01 refuses instead of looping forever: %s" % out, out == "refused")
+    sl.build_timeseries(conn, "zmax", nxt())
+    n = conn.execute("SELECT COUNT(*), MIN(month), MAX(month) FROM ts_zmax").fetchone()
+    check("NB65 window 9999-12|9999-12 builds one month, no 10000-01: %s" % (n,), n == (1, "9999-12", "9999-12"))
+    check("NB65 _months stops at its last month", sl._months("9999-12", "9999-12") == ["9999-12"]
+          and sl._months("2024-11", "2025-02") == ["2024-11", "2024-12", "2025-01", "2025-02"] and sl._months("2024-02", "2024-01") == [])
+    check("NB65 _months refuses a month that isn't one", _refuses(lambda: sl._months("2024-00", "2024-02")))
+    sl.admit_rows(conn, "win-zempty", [("kind:zempty", "series_on", "plan_code"), ("kind:zempty", "series_window", "2024-01|2024-02")], nxt())
+    try:
+        sl.build_timeseries(conn, "zempty", nxt())
+        empty = conn.execute("SELECT COUNT(*) FROM ts_zempty").fetchone()[0] == 0
+    except sqlite3.OperationalError:
+        empty = False
+    check("NB65 build_timeseries on a kind with no entities builds an empty series", empty)
 
 
 def t79_nb66_known_at_store_shape():
@@ -3909,6 +3905,106 @@ def t80_nb67_open_holds_on_a_bare_store():
     sl.install(conn, "2026-01-06T00:00:00Z")
     check("NB67 sem_holds uses the same rule", conn.execute("SELECT COUNT(*) FROM sem_holds WHERE closed_at IS NULL").fetchone()[0] == 0
           and [r[0] for r in conn.execute("SELECT closed_at FROM sem_holds ORDER BY hold_id")] == ["2026-01-03T00:00:00Z", "2026-01-04T00:00:00Z"])
+
+
+def _nb68_measure(conn, name, at, **extra):
+    """A hwclm measure on paid_delta for the NB68 follow-ups: one row per field attribute, extra rows as keywords."""
+    rows = [("term:" + name, "meaning", "%s of paid_delta" % name), ("term:" + name, "type", "decimal"), ("term:" + name, "unit", "USD"),
+            ("term:" + name, "grain", "claim version"), ("term:" + name, "period_anchor", "service_from"), ("term:" + name, "owner", "test"),
+            ("field:" + name, "label", name), ("field:" + name, "role", "measure"), ("field:" + name, "entity_kind", "hwclm"),
+            ("field:" + name, "source_attr", "paid_delta"), ("field:" + name, "transform", "none"), ("field:" + name, "sensitivity", "internal")]
+    sl.admit_rows(conn, "m-" + name, rows + [("field:" + name, a, v) for a, v in sorted(extra.items())], at)
+
+
+def t81_nb68_conflict_before_every_aggregation():
+    # NB68 follow-up (Codex review of PR 1209): the conflict marker is checked on every raw measure before any aggregation
+    # path (plain, percentile, locality, semi-additive), so adding a percentile measure can't turn a refusal into an answer
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    _nb68_measure(conn, "p50_paid", at, aggregation="percentile", additivity="non_additive", percentile_of="50")
+    _nb68_measure(conn, "paid_loc", at, aggregation="sum", additivity="non_additive", locality="hwclm")
+    _nb68_measure(conn, "paid_semi", at, aggregation="sum", additivity="semi_additive", period_rule="last")
+    e = "hwclm:DOUBLE#1"
+    sl.admit_rows(conn, "twoids", [(e, "hw_claim_id", "DOUBLE"), (e, "hw_claim_id", "OTHER", "2024-01-01", "2024-12-31"),
+                                   (e, "service_from", "2024-01-15"), (e, "paid_delta", "100.00"), (e, "claim_form", "PROF")],
+                  "2099-01-02T00:00:00Z", origin="observed")
+    e2 = "hwclm:CLEAN#1"
+    sl.admit_rows(conn, "clean", [(e2, "hw_claim_id", "CLEAN"), (e2, "hw_claim_id", "LATER", "2025-01-01", "2025-12-31"),
+                                  (e2, "service_from", "2024-01-15"), (e2, "paid_delta", "100.00"), (e2, "claim_form", "PROF")],
+                  "2099-01-03T00:00:00Z", origin="observed")
+
+    def ask(ms, grp):
+        return sl.plan(conn, {"measures": ms, "dimensions": [], "force_surface": "surface:tall",
+                              "keyset": {"kind": "hwclm", "expr": "hw_claim_id = %s" % grp}}, record=False)
+    for ms in (["claim_count"], ["claim_count", "p50_paid"], ["claim_count", "paid_loc"], ["claim_count", "paid_semi"],
+               ["claim_count", "paid_amount"]):
+        r = ask(ms, "DOUBLE")
+        check("NB68 %s on a fact with two claim IDs valid on its anchor day is refused: %s %s" % (ms, r["status"], r.get("rows")),
+              r["status"] == "refused: conflicting measure values")
+    for ms, want in ((["claim_count", "p50_paid"], {"claim_count": 1, "p50_paid": 100.0}),
+                     (["claim_count", "paid_loc"], {"claim_count": 1, "paid_loc": 100.0}),
+                     (["claim_count", "paid_semi"], {"claim_count": 1, "paid_semi": 100.0})):
+        r = ask(ms, "CLEAN")   # mixed measures on a fact whose second ID isn't valid on its anchor day still answer
+        check("NB68 mixed %s on a clean fact answers: %s %s" % (ms, r["status"], r.get("rows")),
+              r["status"] == "answered" and [{m: (float(v) if v is not None and m != "claim_count" else v) for m, v in row.items()}
+                                             for row in r["rows"]] == [want])
+
+
+def t81_nb68_document_membership_on_anchor_day():
+    # NB68 follow-up (Codex review of PR 1209): a version belongs to a group by the group value valid on its anchor day,
+    # never by any span it ever had; two group values valid that day are refused, never a pick
+    conn, _ = fresh()
+    e = "hwclm:LIVE#1"
+    sl.admit_rows(conn, "probe", [(e, "hw_claim_id", "LIVE"), (e, "hw_claim_id", "FUTURE", "2025-01-01", "2025-12-31"),
+                                  (e, "service_from", "2024-01-15"), (e, "paid_delta", "100.00"), (e, "claim_form", "PROF")],
+                  "2099-01-02T00:00:00Z", origin="observed")
+    e2 = "hwclm:DOUBLE#1"
+    sl.admit_rows(conn, "twoids", [(e2, "hw_claim_id", "DOUBLE"), (e2, "hw_claim_id", "OTHER", "2024-01-01", "2024-12-31"),
+                                   (e2, "service_from", "2024-01-15"), (e2, "paid_delta", "100.00"), (e2, "claim_form", "PROF")],
+                  "2099-01-03T00:00:00Z", origin="observed")
+    for use in ("tall", "document"):
+        if use == "document":
+            sl.build_documents(conn, "hwclm", "hw_claim_id", "prior_version", "service_from", "2099-01-04T00:00:00Z")
+        live = sl.document(conn, "LIVE", record=False, _use=use)
+        check("NB68 %s: LIVE holds its version: %s" % (use, live["status"]), live["status"] == "answered"
+              and [v["entity"] for v in live["doc"]["versions"]] == [e])
+        fut = sl.document(conn, "FUTURE", record=False, _use=use)
+        check("NB68 %s: FUTURE (valid only in 2025) finds no Jan-2024 version: %s %s" % (use, fut["status"], fut.get("doc")),
+              fut["status"] == "refused: not found" and fut.get("doc") is None)
+        for g in ("DOUBLE", "OTHER"):
+            d = sl.document(conn, g, record=False, _use=use)
+            check("NB68 %s: %s, a version in two groups on its anchor day, is refused: %s" % (use, g, d["status"]),
+                  d["status"] == "refused: ambiguous group membership" and d.get("doc") is None)
+    check("NB68 build_documents stores no empty group", conn.execute("SELECT COUNT(*) FROM sd_hwclm WHERE grp = 'FUTURE' OR doc = 'null'").fetchone()[0] == 0)
+
+
+def t81_nb65_last_month_of_time():
+    # NB65 follow-up (Codex review of PR 1209): a value valid 9999-12-01..9999-12-31 covers 9999-12 in the series and on
+    # tall; the month end is the inclusive last calendar day, never 10000-01-01 (text before 9999, NULL in SQLite)
+    conn, _ = fresh()
+    sl.admit_rows(conn, "end", [("kind:member", "series_window", "9999-12|9999-12"),
+                                ("member:LAST", "plan_code", "P1", "9999-12-01", "9999-12-31")], "2099-01-04T00:00:00Z", origin="observed")
+    sl.build_timeseries(conn, "member", "2099-01-05T00:00:00Z")
+    got = conn.execute("SELECT month, plan_code FROM ts_member WHERE entity = 'member:LAST'").fetchall()
+    check("NB65 ts_member holds member:LAST in 9999-12: %s" % got, got == [("9999-12", "P1")])
+    r = sl.plan(conn, {"measures": ["member_months"], "dimensions": [], "force_surface": "surface:tall",
+                       "keyset": {"kind": "member", "expr": "plan_code = P1"}}, record=False)
+    check("NB65 tall member_months counts 9999-12: %s %s" % (r["status"], r.get("rows")), r.get("rows") == [{"member_months": 1}])
+    check("NB65 _month_end is the inclusive last day", (sl._month_end("9999-12"), sl._month_end("2024-02"), sl._month_end("2023-02"))
+          == ("9999-12-31", "2024-02-29", "2023-02-28"))
+    q = "SELECT " + sl.month_end(":m")
+    check("NB65 month_end in SQL agrees", [conn.execute(q, {"m": m}).fetchone()[0] for m in ("9999-12-01", "2024-02-01", "2023-11-01")]
+          == ["9999-12-31", "2024-02-29", "2023-11-30"])
+
+
+def t81_cutoff_only_none_is_now():
+    # Codex review of PR 1209: only None means now; "" and False are refused as cutoffs, never read as current data
+    conn, _ = fresh()
+    check("None reads now", sl._cutoff(conn, None).startswith("9999-12-31T23:59"))
+    for bad in ("", False):
+        check("cutoff %r refused" % (bad,), _refuses(lambda: sl._cutoff(conn, bad)))
+        check("plan with known_at %r refused" % (bad,), _refuses(lambda: sl.plan(conn, dict(Q, known_at=bad), record=False)))
+        check("data_revision with known_at %r refused" % (bad,), _refuses(lambda: sl.data_revision(conn, bad)))
 
 
 if __name__ == "__main__":

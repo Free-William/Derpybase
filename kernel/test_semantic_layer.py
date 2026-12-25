@@ -3733,6 +3733,121 @@ def t36_c78_ratios():
           and r_sc2_feb["status"] == "refused: conflicting single-owner reverse link")
 
 
+
+def t79_nb61_kind_names_quoted_in_ddl():
+    """NB61 (review lenses R2): kind names were spliced into DDL unquoted. A kind 'pay--x' made
+    'DROP TABLE IF EXISTS sx_tall_pay--x' drop an unrelated table sx_tall_pay (the rest was a comment), then crash.
+    Every generated table name now goes through one quoting helper, so safety doesn't depend on the name regex."""
+    check("identifier helper doubles a double quote", sl._qi('a"b') == '"a""b"' and sl._qi("sx_tall_pay--x") == '"sx_tall_pay--x"')
+    check("literal helper doubles a single quote", sl._qs("o'k") == "'o''k'")
+    conn, _ = fresh()
+    sl.admit_rows(conn, "dash", [("pay--x:1", "paid_delta", "5.00"), ("pay--x:1", "member_key", "member:M001"),
+                                 ("pay--x:1", "service_from", "2024-01-15"),
+                                 ("field:dash_amt", "label", "Dash"), ("field:dash_amt", "role", "measure"),
+                                 ("field:dash_amt", "entity_kind", "pay--x"), ("field:dash_amt", "source_attr", "paid_delta"),
+                                 ("field:dash_amt", "transform", "none"), ("field:dash_amt", "aggregation", "sum")],
+                  "2099-01-01T00:00:00Z", origin="observed")
+    canaries = ("sx_tall_pay", "sv_wide_pay", "sm_wide_pay", "star_fact_pay", "star_dim_pay", "sf_pay", "sd_pay")
+    for c in canaries:
+        conn.execute("CREATE TABLE %s (canary INT)" % c)
+    errors = []
+    for name, build in (
+            ("surfaces", lambda: sl.build_surfaces(conn, "hwclm", ["member", "pay--x"], ("r_dash", "paid_amount", ["claim_form"]),
+                                                   "2099-01-02T00:00:00Z")),
+            ("star (dim)", lambda: sl.build_star(conn, "hwclm", "pay--x", "service_from", "member_key", "2099-01-02T00:00:00Z")),
+            ("star (fact)", lambda: sl.build_star(conn, "pay--x", "member", "service_from", "member_key", "2099-01-02T00:00:00Z")),
+            ("snowflake", lambda: sl.build_snowflake(conn, "pay--x", [], "2099-01-02T00:00:00Z")),
+            ("documents", lambda: sl.build_documents(conn, "pay--x", "paid_delta", "prior_version", "service_from", "2099-01-02T00:00:00Z"))):
+        try:
+            build()
+        except k.Refusal:
+            pass   # a clean refusal is fine; an SQL error or a dropped table isn't
+        except sqlite3.Error as e:
+            errors.append("%s: %s" % (name, e))
+    check("no builder fails with an SQL error on a kind named 'pay--x' (%s)" % errors, not errors)
+    left = [c for c in canaries if conn.execute("SELECT 1 FROM sqlite_master WHERE name = ?", (c,)).fetchone()]
+    check("every unrelated table named like the prefix before '--' survives (%s)" % sorted(set(canaries) - set(left)),
+          len(left) == len(canaries))
+    check("the dash kind got its own tall partition, with the right rows",
+          conn.execute('SELECT COUNT(*) FROM "sx_tall_pay--x"').fetchone()[0]
+          == conn.execute("SELECT COUNT(*) FROM store WHERE entity GLOB 'pay--x:*'").fetchone()[0] == 3)
+    check("the planner reads the partitioned surface whose list names it", sl.witness(
+        conn, "surface:tall_by_kind", demo.WITNESS_REQUESTS, "2099-01-03T00:00:00Z") == [])
+    check("the star's fact table for the dash kind exists and holds its row",
+          conn.execute('SELECT COUNT(*) FROM "star_fact_pay--x"').fetchone()[0] == 1)
+    try:
+        sl.build_star(conn, "pay--x", "member", "no_such_date", "member_key", "2099-01-04T00:00:00Z")
+        refused = False
+    except k.Refusal:
+        refused = True
+    check("a star whose fact lacks its anchor refuses before dropping the last good build",
+          refused and conn.execute('SELECT COUNT(*) FROM "star_fact_pay--x"').fetchone()[0] == 1)
+
+
+def t79_nb70_builders_set_based_and_indexed():
+    """NB70 (review lenses R2): build_star updated each fact row with a scan of an unindexed table (O(N^2)),
+    build_documents re-read the group attribute once per group (O(G x N)), and sem_usage had no index. Checked by
+    plan shape and statement counts, not timing, and by the same results as the per-row derivations."""
+    conn, _ = fresh()
+    stmts = []
+    conn.set_trace_callback(stmts.append)
+    sl.build_star(conn, "hwclm", "member", "service_from", "member_key", demo.SURFACES_AT)
+    sl.build_documents(conn, "hwclm", "hw_claim_id", "prior_version", "service_from", demo.SURFACES_AT)
+    conn.set_trace_callback(None)
+    upd = [x for x in stmts if x.lstrip().upper().startswith("UPDATE") and "star_fact_" in x]
+    check("build_star fills surrogate keys in one set-based UPDATE, not one per fact row (%d)" % len(upd), len(upd) == 1)
+    grp = [x for x in stmts if "SELECT DISTINCT entity FROM store" in x]
+    check("build_documents reads the group attribute once, not once per group (%d)" % len(grp), len(grp) <= 1)
+    # the same surrogate keys and states as the per-row derivation the star used to run
+    expected = {}
+    for ent, key, at in conn.execute('SELECT entity, "member_key", "service_from" FROM star_fact_hwclm').fetchall():
+        hits = conn.execute("SELECT dim_sk FROM star_dim_member WHERE entity = ? AND %s" % sl.covers_day("", "?", "?"),
+                            (key, at, at)).fetchall()
+        expected[ent] = (hits[0][0] if len(hits) == 1 else None, "ok" if len(hits) == 1 else ("conflict" if hits else "none"))
+    got = {e: (sk, st) for e, sk, st in conn.execute("SELECT entity, dim_sk, _dim_state FROM star_fact_hwclm")}
+    check("set-based star keys equal the per-row derivation", got == expected and len(got) > 0
+          and {v[1] for v in got.values()} >= {"ok", "none"})
+    # documents: the same document per group as assembling each group alone from the tall table
+    docs = dict(conn.execute("SELECT grp, doc FROM sd_hwclm"))
+    alone = {g: json.dumps(sl._assemble(conn, "hwclm", "hw_claim_id", g, "prior_version", "service_from"), sort_keys=True)
+             for g in docs}
+    check("bucketed documents equal per-group assembly", docs == alone and len(docs) > 0)
+    plan = " ".join(str(r) for r in conn.execute("EXPLAIN QUERY PLAN SELECT d.\"plan_code\" FROM star_dim_member d WHERE d.dim_sk = 1"))
+    check("the star's reader finds a dimension row by dim_sk through an index (%s)" % plan, "USING" in plan and "INDEX" in plan)
+    plan = " ".join(str(r) for r in conn.execute("EXPLAIN QUERY PLAN SELECT dim_sk FROM star_dim_member WHERE entity = 'member:M001'"))
+    check("and by entity", "INDEX" in plan)
+    plan = " ".join(str(r) for r in conn.execute("EXPLAIN QUERY PLAN SELECT COUNT(*) FROM sem_usage u WHERE u.field = 'paid_amount'"))
+    check("sem_fields' usage_count reads sem_usage through an index (%s)" % plan, "INDEX" in plan)
+    # a store installed before the index gets it on its next recorded plan (install isn't re-run on a store)
+    conn.execute("DROP INDEX sem_usage_field")
+    sl.plan(conn, dict(Q), record=True)
+    check("a recorded plan adds the sem_usage index to an older store",
+          conn.execute("SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = 'sem_usage_field'").fetchone() is not None)
+
+
+def _doc_counts():
+    """The semantic suite's test count as STATUS.md and kernel/README.md state it."""
+    import os
+    import re
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    out = {}
+    status = open(os.path.join(root, "STATUS.md"), encoding="utf-8").read()
+    row = [ln for ln in status.splitlines() if ln.startswith("| Semantic layer (")]
+    out["STATUS.md"] = int(re.search(r"(\d+) tests", row[0]).group(1)) if row else None
+    readme = open(os.path.join(root, "kernel", "README.md"), encoding="utf-8").read()
+    line = [ln for ln in readme.splitlines() if ln.startswith("python test_semantic_layer.py")]
+    out["kernel/README.md"] = int(re.search(r"(\d+) tests", line[0]).group(1)) if line else None
+    return out
+
+
+def t79_nb72_doc_counts_match_collected():
+    """NB72 (review lenses R2): STATUS.md said 63 tests and kernel/README.md said 24 while the runner collected 71.
+    The live counts must equal what this runner collects (the same rule as __main__ below)."""
+    n = len([v for kk, v in globals().items() if kk.startswith("t") and kk[1:2].isdigit() and callable(v)])
+    got = _doc_counts()
+    check("STATUS.md and kernel/README.md state %d tests for test_semantic_layer.py (%s)" % (n, got),
+          all(v == n for v in got.values()))
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

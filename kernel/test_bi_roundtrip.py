@@ -1303,5 +1303,92 @@ class External(unittest.TestCase):
         self.assertEqual([(p, e) for p, _u, e in res if e], [])
 
 
+
+class _CountingRows(list):
+    """A table's rows that count how often they're walked (NB70: evaluate walked them once per group and fact row)."""
+    walks = 0
+
+    def __iter__(self):
+        type(self).walks += 1
+        return super().__iter__()
+
+
+class LensEscapingAndScale(unittest.TestCase):
+    """Review lenses R2 (NB70, NB71): names that need escaping or encoding, file-name collisions, evaluate's scale."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def roundtrip(self, ir):
+        d = tempfile.mkdtemp(dir=self.tmp)
+        b.write_tmdl(ir, d)
+        return b.import_tmdl(d)
+
+    def test_nb71b_dax_column_refs_escape_and_read_back_brackets(self):
+        ir = mf.three_state()
+        b.column(b.table(ir, "Region"), "region")["caption"] = "Region [code]"   # it has value labels
+        lab = [x for x in b.tmdl_files(ir)["tables/Region.tmdl"].split("\n") if "SWITCH" in x][0]
+        self.assertIn("'Region'[Region [code]]]", lab)
+        self.assertNotIn("[Region [code]],", lab)
+        self.assertEqual(b._dax_col("a]b"), "[a]]b]")
+        ir = mf.three_state()
+        rc = b.table(ir, "Repair cost")
+        rc["measures"][0]["caption"] = "Approved cost [net]"
+        b.column(rc, "cost_cents")["caption"] = "Cost [cents]"
+        # the importer reads ']]' back as ']' instead of calling the measure opaque
+        self.assertEqual(b.dax_to_formula(ir, b.measure_dax(ir, rc["measures"][2])),
+                         ("ratio([approved_cost], [facts])", "recognized"))
+        self.assertEqual(b.dax_to_formula(ir, b.measure_dax(ir, rc["measures"][0])),
+                         ("sum(Repair cost.cost_cents)", "recognized"))
+
+    def test_nb71c_control_characters_in_names_are_refused_clearly(self):
+        ir = mf.three_state()
+        b.table(ir, "Region")["name"] = "Region\nEast"
+        ir["relationships"][0]["to_table"] = "Region\nEast"
+        with self.assertRaises(ValueError) as cm:
+            b.tmdl_files(ir)
+        self.assertIn("control character", str(cm.exception))
+        self.assertIn(repr("Region\nEast"), str(cm.exception))
+        ir = mf.three_state()
+        b.table(ir, "Repair cost")["measures"][0]["caption"] = "Approved\tcost"
+        with self.assertRaises(ValueError):
+            b.tmdl_files(ir)
+
+    def test_nb71d_file_name_collisions_keep_both_tables(self):
+        ir = mf.three_state()
+        ir["tables"].append(dict(mf.three_state()["tables"][0], name="Region/1"))
+        ir["tables"].append(dict(mf.three_state()["tables"][0], name="Region_1"))
+        files = [x for x in b.tmdl_files(ir) if x.startswith("tables/")]
+        self.assertEqual(len(files), len(ir["tables"]) + 1, files)   # every table plus the holds table
+        self.assertEqual(sorted(t["name"] for t in self.roundtrip(ir)["tables"]),
+                         sorted(["Region", "Region/1", "Region_1", "Repair cost"]))
+        self.assertEqual(b._file_names(["Region/1", "Region_1"]), b._file_names(["Region/1", "Region_1"]))   # deterministic
+        names = b._file_names(["Region/1", "Region_1", "Region", "region"])
+        self.assertEqual(len({v.lower() for v in names.values()}), 4, names)
+        self.assertEqual(b._file_names(["Region", "Repair cost"]), {"Region": "Region", "Repair cost": "Repair cost"})
+
+    def test_nb70_evaluate_walks_rows_a_bounded_number_of_times(self):
+        def ir_of(n):
+            ir = mf.three_state()
+            g = n // 4
+            b.table(ir, "Region")["rows"] = _CountingRows({"region": "R%d" % j, "region_order": j} for j in range(g))
+            b.table(ir, "Repair cost")["rows"] = _CountingRows(
+                {"fact_id": "F%d" % i, "region": "R%d" % (i % g), "work_date": "2024-03-04", "cost_cents": 1} for i in range(n))
+            return ir
+        walks = []
+        for n in (40, 400):
+            ir = ir_of(n)
+            _CountingRows.walks = 0
+            r = b.evaluate(ir, "avg_cost", "Region.region")
+            walks.append(_CountingRows.walks)
+            self.assertEqual(len(r), n // 4)
+            self.assertTrue(all(v["value"] == 1 and v["state"] == "confirmed" for v in r.values()), r)
+            r = b.evaluate(ir, "approved_cost", "Region.region")
+            self.assertTrue(all(v["value"] == 4 for v in r.values()))
+        self.assertEqual(walks[0], walks[1], "row walks grow with the number of groups: %s" % walks)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

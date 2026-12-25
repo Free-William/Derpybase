@@ -231,7 +231,8 @@ def tmdl_files(ir, dbfacts, mode, server=None, cat=None, dims="dual"):
     files = b.tmdl_files(ir)
     pmode = MODES[mode]
     dual = dimension_tables(ir) if (mode == "directquery" and dims == "dual") else set()
-    by_file = {"tables/%s.tmdl" % b._safe_file(t["name"]): t for t in ir["tables"]}
+    fname = b._table_files(ir)   # the same file names b.tmdl_files wrote (a clash gets a hash suffix)
+    by_file = {"tables/%s.tmdl" % fname[t["name"]]: t for t in ir["tables"]}
     for k, text in list(files.items()):
         if k.startswith("tables/"):
             t = by_file.get(k)

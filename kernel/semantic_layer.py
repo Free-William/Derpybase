@@ -169,6 +169,11 @@ def install(conn, learned_at):
     conn.execute("CREATE INDEX IF NOT EXISTS sem_store_ae ON store (attr, entity)")
     conn.execute("CREATE INDEX IF NOT EXISTS sem_intake_ea ON intake (entity, attr)")
     conn.execute("CREATE TABLE IF NOT EXISTS sem_usage (run_id TEXT NOT NULL, field TEXT NOT NULL)")
+    conn.execute(USAGE_INDEX)
+
+
+# sem_fields counts each field's uses per row it reads; without this every plan scanned the whole history (NB70)
+USAGE_INDEX = "CREATE INDEX IF NOT EXISTS sem_usage_field ON sem_usage (field)"
 
 
 def _pivot(prefix, attrs, extra=""):
@@ -232,6 +237,23 @@ CREATE VIEW sem_relationships AS
 
 
 # ---------------------------------------------------------------- reading
+
+def _qi(name):
+    """A generated identifier (a table, view or index name built from a kind) as SQL text: always double-quoted, with
+    '"' doubled. One rule for every builder and reader, so a kind like 'pay--x' stays one name whatever the 'name'
+    type admits (NB61: unquoted, 'DROP TABLE IF EXISTS sx_tall_pay--x' dropped sx_tall_pay and commented out the rest)."""
+    return '"' + str(name).replace('"', '""') + '"'
+
+
+def _qs(text):
+    """A value spliced into SQL text as a string literal (a kind inside a LIKE pattern): single-quoted, with "'" doubled."""
+    return "'" + str(text).replace("'", "''") + "'"
+
+
+def _kind_like(kind):
+    """The LIKE pattern for every entity of a kind, as a quoted literal."""
+    return _qs(kind + ":%")
+
 
 def _rows(conn, sql, args=()):
     cur = conn.execute(sql, args)
@@ -380,23 +402,22 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
     other = [a for kk in all_dims[1:] for a in _kind_attrs(conn, kk)]
     for kind in [fact_kind] + all_dims:
         t = "sx_tall_" + kind
-        conn.execute("DROP TABLE IF EXISTS " + t)
-        conn.execute("CREATE TABLE %s AS SELECT * FROM store WHERE entity LIKE '%s:%%'" % (t, kind))
-        conn.execute("CREATE INDEX %s_ae ON %s (attr, entity)" % (t, t))
-        conn.execute("CREATE INDEX %s_ea ON %s (entity, attr)" % (t, t))
+        conn.execute("DROP TABLE IF EXISTS " + _qi(t))
+        conn.execute("CREATE TABLE %s AS SELECT * FROM store WHERE entity LIKE %s" % (_qi(t), _kind_like(kind)))
+        conn.execute("CREATE INDEX %s ON %s (attr, entity)" % (_qi(t + "_ae"), _qi(t)))
+        conn.execute("CREATE INDEX %s ON %s (entity, attr)" % (_qi(t + "_ea"), _qi(t)))
     for kind, attrs, dated in ((fact_kind, fa, False), (dim_kind, da, True)):
         # The fact kind pivots to one row per entity; the dimension kind to one row per entity and validity span
         # (a dated, "type 2" shape), which is only right while every attribute of an entity shares its spans.
         cols = ", ".join("MAX(CASE WHEN attr='%s' THEN value END) AS \"%s\"" % (a, a) for a in attrs)
         span = ", valid_from, valid_to" if dated else ""
-        conn.execute("DROP VIEW IF EXISTS sv_wide_" + kind)
-        conn.execute("CREATE VIEW sv_wide_%s AS SELECT entity%s, %s FROM current WHERE entity LIKE '%s:%%' AND approval='approved'"
-                     " GROUP BY entity%s" % (kind, span, cols, kind, span))
-    conn.execute("DROP TABLE IF EXISTS sm_wide_" + fact_kind)
-    conn.execute("CREATE TABLE sm_wide_%s AS SELECT * FROM sv_wide_%s" % (fact_kind, fact_kind))
-    conn.execute("DROP TABLE IF EXISTS sm_wide_" + dim_kind)
-    conn.execute("CREATE TABLE sm_wide_%s AS SELECT * FROM sv_wide_%s" % (dim_kind, dim_kind))
-    conn.execute("CREATE INDEX sm_wide_%s_e ON sm_wide_%s (entity)" % (dim_kind, dim_kind))
+        conn.execute("DROP VIEW IF EXISTS " + _qi("sv_wide_" + kind))
+        conn.execute("CREATE VIEW %s AS SELECT entity%s, %s FROM current WHERE entity LIKE %s AND approval='approved'"
+                     " GROUP BY entity%s" % (_qi("sv_wide_" + kind), span, cols, _kind_like(kind), span))
+    for kind in (fact_kind, dim_kind):
+        conn.execute("DROP TABLE IF EXISTS " + _qi("sm_wide_" + kind))
+        conn.execute("CREATE TABLE %s AS SELECT * FROM %s" % (_qi("sm_wide_" + kind), _qi("sv_wide_" + kind)))
+    conn.execute("CREATE INDEX %s ON %s (entity)" % (_qi("sm_wide_%s_e" % dim_kind), _qi("sm_wide_" + dim_kind)))
     single = "%s.*|%s.~spans" % (fact_kind, dim_kind)
     both = "%s|%s" % (fact_kind, dim_kind)
     surf = [
@@ -423,9 +444,9 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
                       "force_surface": "surface:tall"}, record=False, _unrounded=True)
     if res["status"] != "answered":
         raise k.Refusal(["rollup %s could not be built: %s" % (name, res["status"])])
-    conn.execute("DROP TABLE IF EXISTS sr_" + name)
-    conn.execute("CREATE TABLE sr_%s (%s, m_decimal TEXT)" % (name, ", ".join('"%s"' % d for d in dims)))
-    conn.executemany("INSERT INTO sr_%s VALUES (%s)" % (name, ",".join("?" * (len(dims) + 1))),
+    conn.execute("DROP TABLE IF EXISTS " + _qi("sr_" + name))
+    conn.execute("CREATE TABLE %s (%s, m_decimal TEXT)" % (_qi("sr_" + name), ", ".join('"%s"' % d for d in dims)))
+    conn.executemany("INSERT INTO %s VALUES (%s)" % (_qi("sr_" + name), ",".join("?" * (len(dims) + 1))),
                      [tuple(_dimension_key(r[d]) for d in dims) + (str(r[measure]) if r[measure] is not None else None,) for r in res["rows"]])
     return rev
 
@@ -1939,6 +1960,7 @@ def _finish(conn, out, record):
         "parts": out.get("part_hashes"), "status": out["status"]})
     j.finish(out, out["status"], versions)
     if record:
+        conn.execute(USAGE_INDEX)   # a store installed before the index gets it on its next recorded plan
         conn.executemany("INSERT INTO sem_usage VALUES (?,?)", [(out["receipt"], f) for f in out.get("fields", [])])
     return out
 
@@ -1992,7 +2014,7 @@ def _compile(conn, s, req, fields, joins, known_at):
         sel = ['"%s" AS "%s"' % (d, d) for d in dims] + ['decimal_sum(m_decimal) AS "%s"' % meas[0]]
         where = [_predicate('"%s"' % f, i, req["_predicates"][i], args)
                  for i, f in enumerate(req["filters"])]
-        sql = "SELECT %s FROM %s%s%s ORDER BY %s" % (", ".join(sel), s["sql_object"], " WHERE " + " AND ".join(where) if where else "",
+        sql = "SELECT %s FROM %s%s%s ORDER BY %s" % (", ".join(sel), _qi(s["sql_object"]), " WHERE " + " AND ".join(where) if where else "",
                                                     " GROUP BY " + ", ".join('"%s"' % d for d in dims) if dims else "",
                                                     ", ".join('"%s"' % d for d in dims) or "1")
         return sql, args
@@ -2015,8 +2037,8 @@ def _compile(conn, s, req, fields, joins, known_at):
                 fsrc = msrc = "store"
             else:   # one table per kind, named sx_tall_<kind>: the fact's own, and the rest unioned for hops
                 by_kind = {t[len("sx_tall_"):]: t for t in s["sql_object"].split("|")}
-                fsrc = by_kind[fact]
-                msrc = "(%s)" % " UNION ALL ".join("SELECT * FROM %s" % t for kk, t in sorted(by_kind.items()) if kk != fact)
+                fsrc = _qi(by_kind[fact])
+                msrc = "(%s)" % " UNION ALL ".join("SELECT * FROM %s" % _qi(t) for kk, t in sorted(by_kind.items()) if kk != fact)
             fbase = "(SELECT * FROM %s WHERE %s)" % (fsrc, asof)
             mbase = "(SELECT * FROM %s WHERE %s)" % (msrc, asof)
         keys = req.get("keyset") or {}
@@ -2059,8 +2081,8 @@ def _compile(conn, s, req, fields, joins, known_at):
             cal = ("(WITH RECURSIVE cal(m) AS (SELECT '%s-01' UNION ALL SELECT date(m, '+1 month') FROM cal WHERE m < '%s-01')"
                    " SELECT m FROM cal)" % (series["first"], series["last"]))
             over = covers_month("x.", "c.m")
-            frm = ("(SELECT DISTINCT entity FROM %s WHERE entity LIKE '%s:%%') f JOIN %s c ON EXISTS (SELECT 1 FROM %s x WHERE"
-                   " x.entity = f.entity AND x.attr = '%s' AND %s)" % (fbase, fact, cal, fbase, series["on"], over))
+            frm = ("(SELECT DISTINCT entity FROM %s WHERE entity LIKE %s) f JOIN %s c ON EXISTS (SELECT 1 FROM %s x WHERE"
+                   " x.entity = f.entity AND x.attr = '%s' AND %s)" % (fbase, _kind_like(fact), cal, fbase, series["on"], over))
 
             def fcol(a):
                 cond = "FROM %s x WHERE x.entity = f.entity AND x.attr = '%s' AND %s" % (fbase, a, over)
@@ -2077,7 +2099,7 @@ def _compile(conn, s, req, fields, joins, known_at):
                 cond = "FROM %s x WHERE x.entity = %s AND x.attr = '%s'" % (tbl, ent_sql, attr_name)
                 return "(CASE WHEN (SELECT COUNT(*) %s) = 1 THEN (SELECT value %s) END)" % (cond, cond)
 
-            frm = "(SELECT DISTINCT entity FROM %s WHERE entity LIKE '%s:%%') f" % (fbase, fact)
+            frm = "(SELECT DISTINCT entity FROM %s WHERE entity LIKE %s) f" % (fbase, _kind_like(fact))
             joined_at[fact] = _single_attr(fbase, "f.entity", fact_date_anchor) if fact_date_anchor else None
             for pth in paths.values():
                 last_o2m = max((i for i, hh in enumerate(pth) if hh["cardinality"] == "one_to_many"), default=-1)
@@ -2112,26 +2134,26 @@ def _compile(conn, s, req, fields, joins, known_at):
                                     raise ValueError("unsafe anchor %r" % (child_anchor,))
                                 frm += (" LEFT JOIN (SELECT DISTINCT l.entity, l.value AS _fk FROM %s l"
                                         " JOIN %s ad ON ad.entity = l.entity AND ad.attr = '%s'"
-                                        " WHERE l.entity LIKE '%s:%%' AND l.attr = '%s' AND %s) %s"
+                                        " WHERE l.entity LIKE %s AND l.attr = '%s' AND %s) %s"
                                         " ON %s._fk = %s.entity"
-                                        % (mbase, mbase, child_anchor, h["to"], h["join_from"],
+                                        % (mbase, mbase, child_anchor, _kind_like(h["to"]), h["join_from"],
                                            covers_day("l.", "ad.value"), al, al, prev_al))
                                 if conflict_by_ent:
                                     rev_conflict_checks.append((h["to"], h["join_from"], al, child_anchor, None, conflict_by_ent))
                                 child_at = _single_attr(mbase, al + ".entity", child_anchor)
                             elif prev_at:
                                 frm += (" LEFT JOIN (SELECT DISTINCT entity, value AS _fk, valid_from, valid_to FROM %s"
-                                        " WHERE entity LIKE '%s:%%' AND attr = '%s') %s"
+                                        " WHERE entity LIKE %s AND attr = '%s') %s"
                                         " ON %s._fk = %s.entity AND %s"
-                                        % (mbase, h["to"], h["join_from"], al, al, prev_al,
+                                        % (mbase, _kind_like(h["to"]), h["join_from"], al, al, prev_al,
                                            covers_day(al + ".", prev_at)))
                                 if conflict_by_ent:
                                     rev_conflict_checks.append((h["to"], h["join_from"], al, None, prev_at, conflict_by_ent))
                             else:
                                 raise _AmbiguousAnchor("dated reverse link %s.%s has no date anchor" % (h["to"], h["join_from"]))
                         else:
-                            frm += (" LEFT JOIN (SELECT DISTINCT entity, value AS _fk FROM %s WHERE entity LIKE '%s:%%' AND attr = '%s') %s"
-                                    " ON %s._fk = %s.entity" % (mbase, h["to"], h["join_from"], al, al, prev_al))
+                            frm += (" LEFT JOIN (SELECT DISTINCT entity, value AS _fk FROM %s WHERE entity LIKE %s AND attr = '%s') %s"
+                                    " ON %s._fk = %s.entity" % (mbase, _kind_like(h["to"]), h["join_from"], al, al, prev_al))
                         joined[h["to"]] = al
                         joined_at[h["to"]] = child_at
                         joined_conflicts[h["to"]] = list(joined_conflicts[h["from"]])
@@ -2150,9 +2172,9 @@ def _compile(conn, s, req, fields, joins, known_at):
                         cnt_sub = ("(SELECT COUNT(*) FROM %s c WHERE c.entity = %s.entity AND c.attr = '%s'%s)"
                                    % (src_tbl, prev_al, h["join_from"], when_cnt))
                         frm += (" LEFT JOIN (SELECT entity AS _src, value AS entity, valid_from, valid_to FROM %s"
-                                " WHERE entity LIKE '%s:%%' AND attr = '%s') %s"
+                                " WHERE entity LIKE %s AND attr = '%s') %s"
                                 " ON %s._src = %s.entity%s AND %s = 1"
-                                % (src_tbl, h["from"], h["join_from"], al, al, prev_al, when_on, cnt_sub))
+                                % (src_tbl, _kind_like(h["from"]), h["join_from"], al, al, prev_al, when_on, cnt_sub))
                         joined[h["to"]] = al
                         joined_at[h["to"]] = hop_at
                         joined_conflicts[h["to"]] = list(joined_conflicts[h["from"]]) + ["%s > 1" % cnt_sub]
@@ -2222,7 +2244,7 @@ def _compile(conn, s, req, fields, joins, known_at):
                     " UNION ALL ".join(elsewhere_parts))
         ent_f = "f.entity"
     elif s["form"] == "timeseries":
-        frm = "%s f" % s["sql_object"]
+        frm = "%s f" % _qi(s["sql_object"])
 
         def fcol(a):
             return 'f."%s"' % a
@@ -2235,7 +2257,7 @@ def _compile(conn, s, req, fields, joins, known_at):
             raise ValueError("a time-series surface carries no joins")
         ent_f = "f.entity"
     elif s["form"] == "snowflake":
-        tables = dict(t.split("=") for t in s["sql_object"].split("|"))   # kind=table, the fact first
+        tables = {kk: _qi(t) for kk, t in (x.split("=") for x in s["sql_object"].split("|"))}   # kind=table, the fact first
         frm = "%s f" % tables[fact]
 
         def fcol(a):
@@ -2254,7 +2276,7 @@ def _compile(conn, s, req, fields, joins, known_at):
                     'SELECT 1 FROM %s z WHERE z.entity = %s AND z."%s" IS NOT NULL' % (tables[kind], key, a))
         ent_f = "f.entity"
     elif s["form"] == "obt":
-        frm = "%s f" % s["sql_object"]
+        frm = "%s f" % _qi(s["sql_object"])
 
         def fcol(a):
             return 'f."%s"' % a
@@ -2266,7 +2288,7 @@ def _compile(conn, s, req, fields, joins, known_at):
             return 'f."%s.%s"' % (kind, a), 'SELECT 1 WHERE f."_has_%s.%s" = 1' % (kind, a)
         ent_f = "f.entity"
     elif s["form"] == "star":
-        ft, mt = s["sql_object"].split("|")
+        ft, mt = (_qi(x) for x in s["sql_object"].split("|"))
         frm = "%s f" % ft
 
         def fcol(a):
@@ -2281,7 +2303,7 @@ def _compile(conn, s, req, fields, joins, known_at):
             return val, "SELECT 1 FROM %s z WHERE z.entity = f.\"%s\" AND z.\"%s\" IS NOT NULL" % (mt, joins[kind], a)
         ent_f = "f.entity"
     else:
-        ft, mt = s["sql_object"].split("|")
+        ft, mt = (_qi(x) for x in s["sql_object"].split("|"))
         frm = "%s f" % ft
 
         def fcol(a):
@@ -2444,8 +2466,8 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
     asof = "learned_at <= :k AND (superseded_at IS NULL OR superseded_at > :k)"
     if valid_on:
         asof += " AND " + covers_day("", ":v")
-    base = "(SELECT * FROM store WHERE %s AND approval = 'approved' AND entity LIKE '%s:%%')" % (asof, kind)
-    any_base = "(SELECT * FROM store WHERE %s AND entity LIKE '%s:%%')" % (asof, kind)
+    base = "(SELECT * FROM store WHERE %s AND approval = 'approved' AND entity LIKE %s)" % (asof, _kind_like(kind))
+    any_base = "(SELECT * FROM store WHERE %s AND entity LIKE %s)" % (asof, _kind_like(kind))
     term_base = "(SELECT * FROM store WHERE %s AND approval = 'approved' AND entity GLOB 'term:*')" % asof
     every = "SELECT DISTINCT entity FROM %s" % base
     args = {"k": known_at, "v": valid_on}
@@ -2538,8 +2560,8 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
             elif fn == "held":
                 span = covers_day("", ":v") + " AND " if valid_on else ""
                 sql = ("SELECT DISTINCT entity FROM holds WHERE " + span +
-                       "attr = %s AND entity LIKE '%s:%%' AND held_at <= :k"
-                       " AND (released_at IS NULL OR released_at > :k)" % (param(arg), kind))
+                       "attr = %s AND entity LIKE %s AND held_at <= :k"
+                       " AND (released_at IS NULL OR released_at > :k)" % (param(arg), _kind_like(kind)))
                 sql += " INTERSECT " + every
             else:
                 if take() != "=":
@@ -2868,20 +2890,25 @@ def build_star(conn, fact_kind, dim_kind, anchor_attr, join_attr, learned_at, au
     rev = data_revision(conn)
     fa, da = _kind_attrs(conn, fact_kind), _kind_attrs(conn, dim_kind)
     ft, dt = "star_fact_" + fact_kind, "star_dim_" + dim_kind
+    missing = [a for a in (join_attr, anchor_attr) if a not in fa]
+    if missing:   # before anything is dropped: a star needs its key and its anchor date on the fact
+        raise k.Refusal(["star: %s has no %s" % (fact_kind, " or ".join(missing))])
     for t in (ft, dt):
-        conn.execute("DROP TABLE IF EXISTS " + t)
+        conn.execute("DROP TABLE IF EXISTS " + _qi(t))
     cols = ", ".join("MAX(CASE WHEN attr='%s' THEN value END) AS \"%s\"" % (a, a) for a in da)
     conn.execute("CREATE TABLE %s AS SELECT ROW_NUMBER() OVER (ORDER BY entity, valid_from) AS dim_sk, entity, valid_from, valid_to, %s"
-                 " FROM current WHERE entity LIKE '%s:%%' AND approval='approved' GROUP BY entity, valid_from, valid_to" % (dt, cols, dim_kind))
-    conn.execute("CREATE INDEX %s_e ON %s (entity)" % (dt, dt))
+                 " FROM current WHERE entity LIKE %s AND approval='approved' GROUP BY entity, valid_from, valid_to"
+                 % (_qi(dt), cols, _kind_like(dim_kind)))
+    conn.execute("CREATE INDEX %s ON %s (entity)" % (_qi(dt + "_e"), _qi(dt)))
+    conn.execute("CREATE INDEX %s ON %s (dim_sk)" % (_qi(dt + "_sk"), _qi(dt)))   # the reader's d.dim_sk = f.dim_sk
     fcols = ", ".join("MAX(CASE WHEN attr='%s' THEN value END) AS \"%s\"" % (a, a) for a in fa)
-    conn.execute("CREATE TABLE %s AS SELECT entity, %s, NULL AS dim_sk, NULL AS _dim_state FROM current WHERE entity LIKE '%s:%%'"
-                 " AND approval='approved' GROUP BY entity" % (ft, fcols, fact_kind))
-    for ent, key, at in conn.execute('SELECT entity, "%s", "%s" FROM %s' % (join_attr, anchor_attr, ft)).fetchall():
-        hits = conn.execute("SELECT dim_sk FROM %s WHERE entity = ? AND %s" % (dt, covers_day("", "?", "?")),
-                            (key, at, at)).fetchall()
-        state = "ok" if len(hits) == 1 else ("conflict" if hits else "none")
-        conn.execute("UPDATE %s SET dim_sk = ?, _dim_state = ? WHERE entity = ?" % ft, (hits[0][0] if len(hits) == 1 else None, state, ent))
+    conn.execute("CREATE TABLE %s AS SELECT entity, %s, NULL AS dim_sk, NULL AS _dim_state FROM current WHERE entity LIKE %s"
+                 " AND approval='approved' GROUP BY entity" % (_qi(ft), fcols, _kind_like(fact_kind)))
+    # Every fact row's dimension rows valid on its anchor date, in one set-based pass over the indexed dimension
+    # (a per-row UPDATE scanned the whole fact table for each row: O(N^2), NB70). One hit: its key; none or two: a state.
+    hits = "FROM %s d WHERE d.entity = f.\"%s\" AND %s" % (_qi(dt), join_attr, covers_day("d.", 'f."%s"' % anchor_attr))
+    conn.execute("UPDATE %s AS f SET (dim_sk, _dim_state) = (SELECT CASE WHEN COUNT(*) = 1 THEN MAX(d.dim_sk) END,"
+                 " CASE COUNT(*) WHEN 0 THEN 'none' WHEN 1 THEN 'ok' ELSE 'conflict' END %s)" % (_qi(ft), hits))
     rows = [("surface:star", kk, v) for kk, v in (
         ("tier", "S3"), ("form", "star"), ("sql_object", "%s|%s" % (ft, dt)), ("covers", "|".join(fa + da)),
         ("covers_kinds", "%s|%s" % (fact_kind, dim_kind)), ("built_at", str(rev)), ("clocks", "current"),
@@ -3001,10 +3028,10 @@ def type3_keys(conn, kind, attr, prior_day, current_day, slot, value, audience):
 def _pivot_table(conn, table, kind):
     attrs = _kind_attrs(conn, kind)
     cols = ", ".join("MAX(CASE WHEN attr='%s' THEN value END) AS \"%s\"" % (a, a) for a in attrs)
-    conn.execute("DROP TABLE IF EXISTS " + table)
-    conn.execute("CREATE TABLE %s AS SELECT entity, %s FROM current WHERE entity LIKE '%s:%%' AND approval='approved' GROUP BY entity"
-                 % (table, cols, kind))
-    conn.execute("CREATE INDEX %s_e ON %s (entity)" % (table, table))
+    conn.execute("DROP TABLE IF EXISTS " + _qi(table))
+    conn.execute("CREATE TABLE %s AS SELECT entity, %s FROM current WHERE entity LIKE %s AND approval='approved' GROUP BY entity"
+                 % (_qi(table), cols, _kind_like(kind)))
+    conn.execute("CREATE INDEX %s ON %s (entity)" % (_qi(table + "_e"), _qi(table)))
     return attrs
 
 
@@ -3051,8 +3078,8 @@ def build_obt(conn, fact_kind, columns, anchor_attr, learned_at, audience="inter
             data.setdefault(h["to"], _approved(conn, h["to"]))
     cols = list(fa) + [c for kind, attrs in columns.items() for a in attrs for c in ("%s.%s" % (kind, a), "_has_%s.%s" % (kind, a))]
     cols += ["%s._key" % kind for kind in columns]
-    conn.execute("DROP TABLE IF EXISTS " + name)
-    conn.execute("CREATE TABLE %s (entity TEXT, %s)" % (name, ", ".join('"%s"' % c for c in cols)))
+    conn.execute("DROP TABLE IF EXISTS " + _qi(name))
+    conn.execute("CREATE TABLE %s (entity TEXT, %s)" % (_qi(name), ", ".join('"%s"' % c for c in cols)))
     out = []
     for e, by_attr in sorted(facts.items()):
         row = {a: by_attr[a][0][0] if a in by_attr else None for a in fa}
@@ -3071,7 +3098,7 @@ def build_obt(conn, fact_kind, columns, anchor_attr, learned_at, audience="inter
                 row["%s.%s" % (kind, a)] = b"\x05" if conflict or len(vals) > 1 else (vals[0] if vals else None)
                 row["_has_%s.%s" % (kind, a)] = 1 if have.get(a) else 0
         out.append((e,) + tuple(row[c] for c in cols))
-    conn.executemany("INSERT INTO %s VALUES (%s)" % (name, ",".join("?" * (len(cols) + 1))), out)
+    conn.executemany("INSERT INTO %s VALUES (%s)" % (_qi(name), ",".join("?" * (len(cols) + 1))), out)
     covers = list(fa) + [a for attrs in columns.values() for a in attrs]   # exactly what was materialised
     _register(conn, name, {
         "tier": "S3", "form": "obt", "sql_object": name, "covers": "|".join(sorted(set(covers))),
@@ -3102,8 +3129,8 @@ def build_timeseries(conn, kind, learned_at, audience="internal"):
     rows = _approved(conn, kind)
     attrs = sorted({a for by in rows.values() for a in by})
     t = "ts_" + kind
-    conn.execute("DROP TABLE IF EXISTS " + t)
-    conn.execute("CREATE TABLE %s (entity TEXT, month TEXT, %s)" % (t, ", ".join('"%s"' % a for a in attrs)))
+    conn.execute("DROP TABLE IF EXISTS " + _qi(t))
+    conn.execute("CREATE TABLE %s (entity TEXT, month TEXT, %s)" % (_qi(t), ", ".join('"%s"' % a for a in attrs)))
     out = []
     months = _months(ser["first"], ser["last"])
     for i, m in enumerate(months):
@@ -3118,8 +3145,8 @@ def build_timeseries(conn, kind, learned_at, audience="internal"):
                 continue
             vals = [over(by.get(a, [])) for a in attrs]
             out.append((e, m) + tuple(b"\x05" if len(v) > 1 else (v[0] if v else None) for v in vals))
-    conn.executemany("INSERT INTO %s VALUES (%s)" % (t, ",".join("?" * (len(attrs) + 2))), out)
-    conn.execute("CREATE INDEX %s_m ON %s (month)" % (t, t))
+    conn.executemany("INSERT INTO %s VALUES (%s)" % (_qi(t), ",".join("?" * (len(attrs) + 2))), out)
+    conn.execute("CREATE INDEX %s ON %s (month)" % (_qi(t + "_m"), _qi(t)))
     _register(conn, "timeseries_" + kind, {
         "tier": "S3", "form": "timeseries", "sql_object": t, "covers": "|".join(attrs), "covers_kinds": kind, "built_at": str(rev),
         "clocks": "current", "approval_filter": "approved", "keeps_holds": "yes", "audience": audience, "assumes": ""},
@@ -3200,10 +3227,36 @@ def _readable(conn, attr, kind, audience):
     return bool(sens) and None not in sens and max(AUDIENCE[x] for x in sens) <= AUDIENCE[audience]
 
 
-def _assemble(conn, kind, group_attr, group, chain_attr, anchor_attr, known_at=None):
+_DOC_ASOF = "learned_at <= ? AND (superseded_at IS NULL OR superseded_at > ?) AND approval = 'approved'"
+
+
+def _group_entities(conn, kind, group_attr, known_at=None, group=None):
+    """{group value: [entities]} for a kind's group attribute as of known_at: one group, or every group in one read
+    (build_documents read the attribute once per group, O(groups x rows), NB70)."""
+    kat = known_at or "9999-12-31T23:59:59Z"
+    one = " AND value = ?" if group is not None else ""
+    out = {}
+    for v, e in conn.execute("SELECT DISTINCT value, entity FROM store WHERE entity LIKE ? AND attr = ?%s AND %s"
+                             % (one, _DOC_ASOF), (kind + ":%", group_attr) + ((group,) if one else ()) + (kat, kat)):
+        out.setdefault(v, []).append(e)
+    return out
+
+
+def _doc_reach(conn, kind):
+    """Every kind reachable from `kind` by a single approved join path."""
+    reach = {}
+    for e in _rows(conn, "SELECT DISTINCT substr(to_entity, 6) AS kk FROM sem_edges WHERE kind = ? AND approval = 'approved'", (P + "joins",)):
+        found = join_paths(conn, kind, e["kk"])
+        if len(found) == 1:
+            reach[e["kk"]] = found[0]
+    return reach
+
+
+def _assemble(conn, kind, group_attr, group, chain_attr, anchor_attr, known_at=None, _ents=None, _reach=None):
     """One nested document from the tall table as of known_at: the group's versions in chain order, each with its own
-    attributes and, for every kind reachable by a single path, that entity's attributes valid on the anchor date."""
-    asof = ("learned_at <= ? AND (superseded_at IS NULL OR superseded_at > ?) AND approval = 'approved'")
+    attributes and, for every kind reachable by a single path, that entity's attributes valid on the anchor date.
+    _ents and _reach let a builder pass what it read once for every group."""
+    asof = _DOC_ASOF
     kat = known_at or "9999-12-31T23:59:59Z"
 
     def rows_of(entity):
@@ -3212,15 +3265,10 @@ def _assemble(conn, kind, group_attr, group, chain_attr, anchor_attr, known_at=N
                                          (entity, kat, kat)):
             by.setdefault(a, []).append((v, vf, vt))
         return by
-    ents = [r[0] for r in conn.execute("SELECT DISTINCT entity FROM store WHERE entity LIKE ? AND attr = ? AND value = ? AND %s"
-                                       % asof, (kind + ":%", group_attr, group, kat, kat))]
+    ents = _ents if _ents is not None else _group_entities(conn, kind, group_attr, known_at, group).get(group, [])
     if not ents:
         return None
-    reach = {}
-    for e in _rows(conn, "SELECT DISTINCT substr(to_entity, 6) AS kk FROM sem_edges WHERE kind = ? AND approval = 'approved'", (P + "joins",)):
-        found = join_paths(conn, kind, e["kk"])
-        if len(found) == 1:
-            reach[e["kk"]] = found[0]
+    reach = _reach if _reach is not None else _doc_reach(conn, kind)
     versions = {}
     for e in ents:
         by = rows_of(e)
@@ -3259,12 +3307,14 @@ def build_documents(conn, kind, group_attr, chain_attr, anchor_attr, learned_at,
     nesting its member, provider and practice as valid on its anchor date. For drill-down, not aggregates."""
     rev = data_revision(conn)
     t = "sd_" + kind
-    conn.execute("DROP TABLE IF EXISTS " + t)
-    conn.execute("CREATE TABLE %s (grp TEXT PRIMARY KEY, doc TEXT)" % t)
+    conn.execute("DROP TABLE IF EXISTS " + _qi(t))
+    conn.execute("CREATE TABLE %s (grp TEXT PRIMARY KEY, doc TEXT)" % _qi(t))
     groups = [r[0] for r in conn.execute("SELECT DISTINCT value FROM current WHERE entity LIKE ? AND attr = ? AND approval = 'approved'"
                                          " ORDER BY value", (kind + ":%", group_attr))]
-    conn.executemany("INSERT INTO %s VALUES (?, ?)" % t,
-                     [(g, json.dumps(_assemble(conn, kind, group_attr, g, chain_attr, anchor_attr), sort_keys=True)) for g in groups])
+    ents, reach = _group_entities(conn, kind, group_attr), _doc_reach(conn, kind)   # read once, bucketed by group
+    conn.executemany("INSERT INTO %s VALUES (?, ?)" % _qi(t),
+                     [(g, json.dumps(_assemble(conn, kind, group_attr, g, chain_attr, anchor_attr, _ents=ents.get(g, []), _reach=reach),
+                                     sort_keys=True)) for g in groups])
     _register(conn, "documents", {
         "tier": "A", "form": "document", "sql_object": "%s|%s|%s|%s|%s" % (t, kind, group_attr, chain_attr, anchor_attr),
         "covers": "*", "covers_kinds": kind, "built_at": str(rev), "clocks": "current", "approval_filter": "approved",
@@ -3287,7 +3337,7 @@ def document(conn, group, audience="internal", known_at=None, record=True, _use=
         return j.finish({"group": group}, "refused: audience", _versions(conn, known_at, audience))
     use = _use or ("document" if _aux(conn, "document", known_at, audience, None) else "tall")
     if use == "document":
-        r = conn.execute("SELECT doc FROM %s WHERE grp = ?" % t, (group,)).fetchone()
+        r = conn.execute("SELECT doc FROM %s WHERE grp = ?" % _qi(t), (group,)).fetchone()
         doc = json.loads(r[0]) if r else None
     else:
         doc = _assemble(conn, kind, group_attr, group, chain_attr, anchor_attr, known_at)
@@ -3715,7 +3765,7 @@ def profile(conn, audience="internal", top=12):
     full = {f["field"]: (field(conn, f["field"]) if f["transform"] == "parent" else f) for f in fields}
     tf = lambda f, col="value": transform_sql(full.get(f["field"], f), col)
     for f in fields:
-        base = "FROM current WHERE entity LIKE '%s:%%' AND attr = '%s' AND approval = 'approved'" % (f["entity_kind"], f["source_attr"])
+        base = "FROM current WHERE entity LIKE %s AND attr = '%s' AND approval = 'approved'" % (_kind_like(f["entity_kind"]), f["source_attr"])
         n, nd = conn.execute("SELECT COUNT(*), COUNT(DISTINCT %s) %s" % (tf(f), base)).fetchone()
         held = conn.execute("SELECT COUNT(*) FROM holds WHERE attr = ? AND released_at IS NULL", (f["source_attr"],)).fetchone()[0]
         p = {"role": f["role"], "entity_kind": f["entity_kind"], "rows": n, "distinct": nd, "held": held}
@@ -3737,9 +3787,9 @@ def profile(conn, audience="internal", top=12):
                 continue
             rows = conn.execute(
                 "SELECT %s, %s, COUNT(*) FROM current x JOIN current y ON y.entity = x.entity AND y.attr = '%s' AND y.approval='approved'"
-                " WHERE x.entity LIKE '%s:%%' AND x.attr = '%s' AND x.approval='approved' GROUP BY 1, 2 ORDER BY 3 DESC LIMIT %d"
+                " WHERE x.entity LIKE %s AND x.attr = '%s' AND x.approval='approved' GROUP BY 1, 2 ORDER BY 3 DESC LIMIT %d"
                 % (tf(a, "x.value"), tf(b, "y.value"),
-                   b["source_attr"], a["entity_kind"], a["source_attr"], top * 3)).fetchall()
+                   b["source_attr"], _kind_like(a["entity_kind"]), a["source_attr"], top * 3)).fetchall()
             out["pairs"]["%s|%s" % (a["field"], b["field"])] = [{"a": _dimension_label(r[0]), "b": _dimension_label(r[1]), "count": r[2]} for r in rows]
     return out
 

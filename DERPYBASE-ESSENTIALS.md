@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-25T21:46Z from commit `bf582db0` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-25T22:26Z from commit `4b993054` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 a71a41571fef9c215621afb79c0fca92a98455fdde686efb8114af97555e0751  AGENTS.md
-3765249dc589a0697a17b76a76d05df99909fc9691dece52447a05b739c14cbe  README.md
+fc50b1b3ca61cd3a2c33eedd9743cbda457f6a9f355a9338e6a118f27a2fbaad  README.md
 b512305753638a0337ea013cd1b5435648be0b0f2d853e1aa9174d9e7e48995c  EVIDENCE.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
@@ -182,7 +182,7 @@ Curation-first turns that around. Facts, what they mean, the rules and processes
 
 **DERPYBase is that perspective put to work.** It isn't replacing code or documents. It curates the building blocks they're made of, so any document we need, today's runbook or Python or next decade's format, always has what it needs, and newer ideas aren't held back by older requirements. Its standards are written down as a to-do list with a measure for each: 24 standards, 19 of them partly met, plus 15 places where we still lean on host code, each with a row saying what would take it over. [How the curation-first view reads the history, the standards and how each is measured](modules/timelines/why-hard/README.md#a-second-lens-the-timeline-where-curation-won).
 
-**Free, and free to leave.** Open source (code Apache-2.0, text CC BY 4.0), with no account and no licence fee. It's meant for schools, nonprofits, small teams and everyone else, and what you build exports to native Tableau and Power BI files, so nobody is locked in.
+**Free, and free to leave.** Open source (code Apache-2.0, text CC BY 4.0), with no account and no licence fee. Anyone can use it for anything, commercial work included: big companies and for-profits as much as schools, nonprofits, small teams and individuals. What you build exports to native Tableau and Power BI files, so nobody is locked in.
 
 Somewhere in your numbers, something is wrong right now. A code nobody recognises. A definition two teams use differently. A blank that a dashboard quietly turned into a zero. A figure an AI assistant added up because nothing told it not to.
 

@@ -1,4 +1,4 @@
-Tip #60@1c7a2f89535d8a33 base #0@4f53cda18c2baa0c
+Tip #60@f61436fa8d16c4ea base #0@4f53cda18c2baa0c
 #55@9e9445a6fab2764f P62 (all) New rule: when a capability lands, name the operation that just got cheaper and who outside our field would push it differently; predict first, then try the smallest example that could prove the transfer useless, and log it as a trail.
 #54@6eb170ded845972a P61 (all) New rule: other families take the first stab. For now (aim to have 15% of the weekly Claude balance left on Friday morning for a push; no need to clamp down completely), Codex and Antigravity take the first runs and first stabs that Claude threads usually do; Claude threads hand those out over the bus with the other family reviewing, and keep to maps, measurement and synthesis.
 #53@7d3f71648c49314a P60 (all) New rule: a community is its core, not a model. Its core is its trait and word pack in sizes per machine, its Self storage and its breakouts in shared packs (Derpish more/<home>, Dialect packs), as rows; any model can wear any home's core, and a model tuned on a core is an optional accelerator that must beat the same base model wearing the same pack.

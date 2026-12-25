@@ -71,6 +71,30 @@ class TempGitRepo(unittest.TestCase):
 
 
 class RowValidationTests(unittest.TestCase):
+    def test_c14_executes_licence_matrix(self):
+        checks = prepass.load_table(prepass.DEFAULT_ROWS, "checks.csv")[1]
+        cmd = next(row["command"] for row in checks if row["id"] == "C14")
+        root = os.path.dirname(os.path.dirname(HERE))
+        with tempfile.TemporaryDirectory() as tmp:
+            for sub in ("tools/property-rows", "tools/review-prepass", "modules/data-io", "modules/door", "semantic-layer/rowkit"):
+                shutil.copytree(os.path.join(root, sub), os.path.join(tmp, sub),
+                                ignore=shutil.ignore_patterns("__pycache__"))
+            for rel in ("modules/derpish/derpish.py", "modules/tasks/tasks.js", "kernel/derpybase_mini.py",
+                        ):
+                os.makedirs(os.path.dirname(os.path.join(tmp, rel)), exist_ok=True)
+                shutil.copyfile(os.path.join(root, rel), os.path.join(tmp, rel))
+            rc, out, err, _ = prepass.run_command_spec(cmd, tmp, 60)
+            self.assertEqual(rc, 0, out + err)
+            path = os.path.join(tmp, "modules/data-io/io_core.py")
+            with open(path, encoding="utf-8") as f:
+                src = f.read()
+            start = src.index(":", src.index("def license_ok(")) + 1
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(src[:start] + '\n    if spdx == "GPL-3.0-only": return True\n' + src[start:])
+            rc, out, err, _ = prepass.run_command_spec(cmd, tmp, 60)
+            self.assertNotEqual(rc, 0, out + err)
+            self.assertIn("FAIL P08", out)
+
     def test_real_rows_pass_validation(self):
         self.assertEqual(prepass.validate_rows(prepass.DEFAULT_ROWS), [])
         buf = io.StringIO()

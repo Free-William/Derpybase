@@ -537,7 +537,7 @@ class Rights(unittest.TestCase):
             self.assertIn("\n\t\tcolumnPermission dx\n\t\t\tmetadataPermission: none", text)
 
     def test_tableau_export_matches_ours_exactly(self):
-        snap = r.Rights(self.c)
+        snap = r.Rights(self.c, on=TODAY)
         with tempfile.TemporaryDirectory() as out:
             rec = r.write_tableau(self.c, "claim", "claim.id", out, NOW)
             with open(os.path.join(out, "Entitlements (exact).csv"), encoding="utf-8") as f:

@@ -8,7 +8,10 @@ guarded action doesn't happen (spec 8.5, witness 4). The runner fails if it disc
 records none. Labels say what is checked and no more; the README's mutation table says which checks can fail.
 """
 import inspect
+import os
+import sqlite3
 import sys
+import tempfile
 import derpybase_mini as db
 
 RESULTS = []
@@ -1134,6 +1137,150 @@ def test_cold_read_10_time_check_uses_indexes():
         tables = [p for p in plan if p.startswith(("SCAN ", "SEARCH ")) and "subquery" not in p]
         check("%s reads every table through an index" % name, len(tables) >= 3 and all("INDEX" in p for p in tables),
               " | ".join(plan))
+
+
+# 27.1 Review lenses R1, finding 1: a retried hold never replays an older word over a newer one. PAUSED is held, CLOSED is
+# admitted later, then PAUSED is allowed and retried: it goes into history as the older word, and CLOSED stays current.
+def test_lens_r1_01_retry_never_replays_older_word():
+    conn = fresh()
+    db.stage(conn, "b", [row("r1", "cust:aster", "status", "PAUSED")])
+    db.admit(conn, "b", "2026-02-01T00:00Z")
+    db.stage(conn, "b2", [row("r1", "cust:aster", "status", "CLOSED")])
+    db.admit(conn, "b2", "2026-02-02T00:00Z")
+    db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "owner", "supplied")])
+    db.admit(conn, "d", "2026-02-03T00:00Z")
+    db.decide(conn, "D", "term:status", "add PAUSED", "confirmed", "owner", "2026-02-03T00:01Z", effect="release")
+    res = db.retry_holds(conn, "retry", "2026-02-04T00:00Z", "D")
+    cur = conn.execute("SELECT value FROM current WHERE entity='cust:aster' AND attr='status'").fetchall()
+    check("CLOSED, learned after PAUSED was held, stays the current word", cur == [("CLOSED",)], str(cur))
+    hist = conn.execute("SELECT superseded_by IS NOT NULL FROM store WHERE entity='cust:aster' AND value='PAUSED'").fetchall()
+    check("...PAUSED is kept, as history the newer word already replaced", hist == [(1,)], str(hist))
+    check("...the hold is released (its row passed the gate) and the result counts it as overtaken",
+          res["released"] == 1 and res.get("overtaken") == 1, str(res))
+
+
+# 27.2 Review lenses R1, finding 2: approve() never installs a proposal that is older than the approved value it waited
+# beside. A newer approved value came in after the proposal; approving the stale proposal is refused.
+def test_lens_r1_02_stale_proposal_not_approved():
+    conn = fresh()
+    db.stage(conn, "a1", [row("r1", "cust:aster", "status", "OPEN")])
+    db.admit(conn, "a1", "2026-02-01T00:00Z")
+    db.stage(conn, "p", [row("r1", "cust:aster", "status", "CLOSED", "ai", "inferred")])
+    db.admit(conn, "p", "2026-02-02T00:00Z")
+    db.stage(conn, "a3", [row("r1", "cust:aster", "status", "CLOSED", "billing")])
+    db.admit(conn, "a3", "2026-02-03T00:00Z")
+    db.stage(conn, "a4", [row("r1", "cust:aster", "status", "OPEN", "billing")])
+    db.admit(conn, "a4", "2026-02-04T00:00Z")
+    err = refused(db.approve, conn, "cust:aster", "owner", "D-STALE", "2026-02-05T00:00Z", attr="status")
+    check("a proposal older than the approved value it waited beside isn't approved over it", err and "older" in err, str(err))
+    cur = conn.execute("SELECT value FROM current WHERE entity='cust:aster' AND attr='status' AND approval='approved'").fetchall()
+    check("...the newer approved OPEN stays", cur == [("OPEN",)], str(cur))
+    db.stage(conn, "p2", [row("r1", "cust:aster", "status", "CLOSED", "ai-2", "inferred")])
+    db.admit(conn, "p2", "2026-02-06T00:00Z")
+    err = refused(db.approve, conn, "cust:aster", "owner", "D-FRESH", "2026-02-07T00:00Z", attr="status")
+    check("positive control: a proposal newer than the approved value is approved", err is None, str(err))
+
+
+# 27.3 Review lenses R1, finding 3: approve() can be bound to what the person reviewed. With reviewed={attr: value}, a
+# proposal swapped in between is refused; the decision row names the values it approved.
+def test_lens_r1_03_approve_what_was_reviewed():
+    conn = fresh()
+    db.stage(conn, "p", [row("r1", "cust:aster", "status", "OPEN", "ai", "inferred")])
+    db.admit(conn, "p", "2026-02-01T00:00Z")
+    db.stage(conn, "swap", [row("r1", "cust:aster", "status", "CLOSED", "ai", "inferred")])
+    db.admit(conn, "swap", "2026-02-02T00:00Z")
+    err = refused(db.approve, conn, "cust:aster", "owner", "D-SEEN", "2026-02-03T00:00Z", attr="status",
+                  reviewed={"status": "OPEN"})
+    check("approve(reviewed=...) refuses when what is proposed now differs from what was reviewed",
+          err and "reviewed" in err, str(err))
+    err = refused(db.approve, conn, "cust:aster", "owner", "D-OK", "2026-02-03T00:00Z", attr="status",
+                  reviewed={"status": "CLOSED"})
+    check("positive control: it approves when they match", err is None, str(err))
+    reason = conn.execute("SELECT reason FROM decisions WHERE decision_id='D-OK'").fetchone()[0]
+    check("the decision row names the value it approved", "status='CLOSED'" in reason, reason)
+
+
+# 27.4 Review lenses R1, finding 4: a COMMIT that fails (another process holding the file) never leaves the transaction
+# open, so later writes aren't silently lost on reopen.
+def test_lens_r1_04_failed_commit_rolls_back():
+    d = tempfile.mkdtemp()
+    path = os.path.join(d, "s.db")
+    conn = db.connect(path)
+    dictionary_batch(conn)
+    real = conn.execute
+    state = {"fail": True}
+
+    def flaky(sql, *a):
+        if sql == "COMMIT" and state["fail"]:
+            state["fail"] = False
+            raise sqlite3.OperationalError("database is locked")
+        return real(sql, *a)
+    db.stage(conn, "b", [row("r1", "cust:aster", "status", "OPEN")])
+    conn.execute = flaky
+    err = None
+    try:
+        db.admit(conn, "b", "2026-02-01T00:00Z")
+    except sqlite3.OperationalError as e:
+        err = str(e)
+    check("a failed COMMIT is reported", err is not None, str(err))
+    check("...and leaves no transaction open", not conn.in_transaction)
+    db.stage(conn, "b2", [row("r1", "cust:birch", "status", "OPEN")])
+    db.admit(conn, "b2", "2026-02-02T00:00Z")
+    conn.close()
+    again = db.connect(path)
+    n = again.execute("SELECT COUNT(*) FROM current WHERE entity='cust:birch'").fetchone()[0]
+    check("a later admit that reported success is still there after reopening", n == 1, str(n))
+
+
+# 27.5 Review lenses R1, finding 5: two sources that disagree about a dictionary setting in one batch refuse the batch,
+# so sort order never decides a term's allowed codes or type.
+def test_lens_r1_05_dictionary_disagreement_in_batch():
+    conn = fresh()
+    db.stage(conn, "dd", [row("a", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "steward", "supplied"),
+                          row("b", "term:status", "allowed", "OPEN|CLOSED|FROZEN", "owner", "supplied")])
+    err = refused(db.admit, conn, "dd", "2026-02-01T00:00Z")
+    check("two supplied rows disagreeing about term:status.allowed in one batch refuse it", err and "disagree" in err, str(err))
+    db.stage(conn, "dd2", [row("a", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "steward", "supplied"),
+                           row("b", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "owner", "supplied")])
+    err = refused(db.admit, conn, "dd2", "2026-02-02T00:00Z")
+    check("positive control: two rows that agree are admitted", err is None, str(err))
+    db.stage(conn, "dd3", [row("a", "term:status", "allowed", "OPEN|CLOSED|PAUSED|GONE", "steward", "supplied"),
+                           row("b", "term:status", "allowed", "OPEN|CLOSED|PAUSED|LOST", "ai", "inferred")])
+    err = refused(db.admit, conn, "dd3", "2026-02-03T00:00Z")
+    check("positive control: an AI proposal beside a supplied value still waits beside it", err is None, str(err))
+
+
+# 27.6 Review lenses R1, finding 6: two open holds on one key, held at different times, don't turn into a conflict on
+# retry. The newer one is retried; the older one is carried to it.
+def test_lens_r1_06_two_holds_one_key():
+    conn = fresh()
+    db.stage(conn, "h1", [row("r1", "cust:aster", "status", "PAUSED")])
+    db.admit(conn, "h1", "2026-02-01T00:00Z")
+    db.stage(conn, "h2", [row("r1", "cust:aster", "status", "FROZEN")])
+    db.admit(conn, "h2", "2026-02-02T00:00Z")
+    db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|PAUSED|FROZEN", "owner", "supplied")])
+    db.admit(conn, "d", "2026-02-03T00:00Z")
+    db.decide(conn, "D", "term:status", "add both", "confirmed", "owner", "2026-02-03T00:01Z", effect="release")
+    res = db.retry_holds(conn, "retry", "2026-02-04T00:00Z", "D")
+    cur = conn.execute("SELECT value FROM current WHERE entity='cust:aster' AND attr='status'").fetchall()
+    check("the newer held value becomes current, with no HOLD-CONFLICT", cur == [("FROZEN",)] and res["held"] == 0,
+          str((cur, res)))
+    open_ = conn.execute("SELECT COUNT(*) FROM holds WHERE released_by IS NULL AND carried_to IS NULL").fetchone()[0]
+    check("...and no hold is left open that nothing could release", open_ == 0, str(open_))
+
+
+# 27.7 Review lenses R1, finding 7: stage() refuses new rows for a batch that is already admitted, so the identical
+# replay of that batch still works.
+def test_lens_r1_07_no_staging_into_admitted_batch():
+    conn = fresh()
+    db.stage(conn, "b", [row("r1", "cust:aster", "status", "OPEN")])
+    db.admit(conn, "b", "2026-02-01T00:00Z")
+    err = refused(db.stage, conn, "b", [row("r2", "cust:birch", "status", "OPEN")])
+    check("a new row for an admitted batch is refused at staging", err and "already admitted" in err, str(err))
+    err = refused(db.stage, conn, "b", [row("r1", "cust:aster", "status", "OPEN")])
+    check("positive control: re-staging an identical row is still a no-op", err is None, str(err))
+    res = db.admit(conn, "b", "2026-02-02T00:00Z")
+    check("...and the identical replay is accepted", "identical" in res.get("note", ""), str(res))
 
 
 def main():

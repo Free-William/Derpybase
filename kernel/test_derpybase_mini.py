@@ -1262,6 +1262,38 @@ def test_review_0376_same_time_rule_persists():
     check("positive control: a store opened with the defaults stays open", db.connect(path2).same_time == "open")
 
 
+# 28.7 Cross-family re-review of v0.3.7 (Codex on both boxes, Antigravity): a COMMIT that a real second connection
+# blocks rolls back, so the next write that reports success (a decision, an admission) is still there after reopening.
+def test_review_0377_commit_blocked_by_reader():
+    d = tempfile.mkdtemp()
+    path = os.path.join(d, "s.db")
+    a = db.connect(path)
+    dictionary_batch(a)
+    reader = sqlite3.connect(path, isolation_level=None)
+    reader.execute("BEGIN")
+    reader.execute("SELECT COUNT(*) FROM store").fetchone()   # a shared lock: a writer can't finish its COMMIT
+    a.execute("PRAGMA busy_timeout = 50")
+    err = None
+    try:
+        db.stage(a, "b", [row("r1", "cust:aster", "status", "OPEN")])
+        db.admit(a, "b", "2026-02-01T00:00Z")
+    except sqlite3.OperationalError as e:
+        err = str(e)
+    check("a COMMIT blocked by another connection's reader is reported", err is not None and "locked" in err, str(err))
+    check("...and leaves no transaction open", not a.in_transaction)
+    reader.execute("COMMIT")
+    reader.close()
+    db.decide(a, "D", "term:status", "note", "noted", "owner", "2026-02-02T00:00Z", effect="note")
+    db.stage(a, "b2", [row("r1", "cust:birch", "status", "OPEN")])
+    db.admit(a, "b2", "2026-02-02T00:00Z")
+    a.close()
+    again = db.connect(path)
+    n = again.execute("SELECT COUNT(*) FROM current WHERE entity='cust:birch'").fetchone()[0]
+    dec = again.execute("SELECT COUNT(*) FROM decisions WHERE decision_id='D'").fetchone()[0]
+    check("the next decision and admit that reported success are there after reopening", (n, dec) == (1, 1), str((n, dec)))
+    again.close()
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for t in tests:

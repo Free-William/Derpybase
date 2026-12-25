@@ -118,7 +118,7 @@ MUTATIONS = [
     ("D1: no lock around an operation (the time check races its unit)",
      '    if conn.in_transaction:\n        yield\n        return\n', '    if True:\n        yield\n        return\n'),
     ("D1: a refused operation is rolled back whole (its receipt is lost)",
-     '    except Exception:\n        if conn.in_transaction:\n            conn.execute("COMMIT")',
+     '    except Exception:\n        if conn.in_transaction:\n            _commit(conn)',
      '    except Exception:\n        if conn.in_transaction:\n            conn.execute("ROLLBACK")'),
     ("D1: a file store doesn't wait for the disk",
      'conn.execute("PRAGMA synchronous = FULL")', 'conn.execute("PRAGMA synchronous = OFF")'),
@@ -224,6 +224,9 @@ MUTATIONS = [
     ("review: a reopened store forgets its same-time rule",
      "        conn.same_time = conn.execute(\"SELECT value FROM store_rules WHERE name='same_time'\").fetchone()[0]",
      '        conn.same_time = same_time or SETTINGS["same_time_rule"]'),
+    ("review: a failed COMMIT leaves the transaction open",
+     '        conn.execute("COMMIT")\n    except BaseException:\n        if conn.in_transaction:',
+     '        conn.execute("COMMIT")\n    except BaseException:\n        if False:'),
 ]
 
 # v0.3.7: the kernel's rules kept as rows (kernel/rows/*.csv) get breaks of their own: one edit to one row, and the

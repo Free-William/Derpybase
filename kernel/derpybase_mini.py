@@ -297,14 +297,26 @@ def _writer(conn):
         yield
     except Exception:
         if conn.in_transaction:
-            conn.execute("COMMIT")
+            _commit(conn)
         raise
     except BaseException:
         if conn.in_transaction:
             conn.execute("ROLLBACK")
         raise
     if conn.in_transaction:
+        _commit(conn)
+
+
+def _commit(conn):
+    """COMMIT, or roll back if the COMMIT itself fails (another process holding the file past the busy timeout), so a
+    failed commit never leaves the transaction open for later writes to join and lose on reopen (review lenses R1,
+    finding 4). The error still reaches the caller: the operation did not happen."""
+    try:
         conn.execute("COMMIT")
+    except BaseException:
+        if conn.in_transaction:
+            conn.execute("ROLLBACK")
+        raise
 
 
 def stage(conn, batch_id, rows):

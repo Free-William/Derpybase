@@ -735,7 +735,7 @@ async function drag(p, from, to) {
       await p.evaluate(b => SUITE_OWN.adoptFile(new File([new Uint8Array(b)], 'bad.dsx')).catch(() => 0), [...bad]); await settle(400);
       ok(await p.evaluate(() => SUITE_APP.st.ds === 'own-pets'), 'OWN10 an extract with one changed byte is refused (checksum)');
       const tamper = (name, how) => { const f = path.join(dir, name); fs.copyFileSync(good, f); execFileSync('python3', ['-c', "import sys, zipfile, warnings; warnings.simplefilter('ignore'); z = zipfile.ZipFile(sys.argv[1], 'a'); z.writestr(sys.argv[2], 'poisoned,999\\n'); z.close()", f, how]); return fs.readFileSync(f); };
-      for (const [name, how, what] of [['stray.dsx', 'semantic/data/unhashed.csv', 'a file extract.json does not list'], ['twice.dsx', 'semantic/data/x.csv', 'a part written twice']]) {
+      for (const [name, how, what] of [['stray.dsx', 'semantic/data/unhashed.csv', 'a file extract.json does not list'], ['twice.dsx', 'semantic/data/x.csv', 'a part written twice'], ['inherit.dsx', 'toString', 'an unlisted entry named toString']]) {
         await go('?ds=own-pets'); const b = tamper(name, how);
         await p.evaluate(b => SUITE_OWN.adoptFile(new File([new Uint8Array(b)], 'bad.dsx')).catch(() => 0), [...b]); await settle(400);
         ok(await p.evaluate(() => SUITE_APP.st.ds === 'own-pets' && !SUITE.byId('datasets', 'unhashed')), 'OWN10 an extract with ' + what + ' is refused');

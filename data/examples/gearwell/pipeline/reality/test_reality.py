@@ -335,5 +335,16 @@ ok(got.get("MM") == {("R02", "question")}, "R02: a delivery recorded male (%s)" 
 ok(got.get("SN") == {("R08", "impossible")}, "R08: a hospital and a nursing facility at once (%s)" % got.get("SN"))
 ok(("R04", "impossible") in got.get("EX", set()), "R04: a claim that runs on past an expired discharge (R08 too: the two stays overlap) (%s)" % got.get("EX"))
 
+# A load without the Medicaid claims feed, and a Part B table made from fewer columns, still runs (antigravity re-run)
+thin = load()
+thin.execute("DROP TABLE raw_MCD_CLAIMS")
+thin.execute("DROP TABLE raw_CCLF5")
+thin.execute("CREATE TABLE raw_CCLF5 (cur_clm_uniq_id, clm_dgns_1_cd, _drop, _file, _line INTEGER, _held)")
+try:
+    reality.run(thin)
+    ok(True, "a load missing a feed or columns still runs the checks")
+except sqlite3.OperationalError as e:
+    ok(False, "a load missing a feed or columns still runs the checks: %s" % e)
+
 print("%d failed" % bad)
 sys.exit(1 if bad else 0)

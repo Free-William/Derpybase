@@ -167,7 +167,7 @@
     var v = new DataView(buf), u8 = new Uint8Array(buf), eocd = -1, dec = new TextDecoder();
     for (var i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) { if (v.getUint32(i, true) === 0x06054b50) { eocd = i; break; } }
     if (eocd < 0) throw new Error('not a zip file');
-    var n = v.getUint16(eocd + 10, true), at = v.getUint32(eocd + 16, true), out = {};
+    var n = v.getUint16(eocd + 10, true), at = v.getUint32(eocd + 16, true), out = Object.create(null);   /* no inherited names: an entry called toString or __proto__ is just an entry */
     for (var k = 0; k < n; k++) {
       if (v.getUint32(at, true) !== 0x02014b50) throw new Error('damaged zip directory');
       var method = v.getUint16(at + 10, true), size = v.getUint32(at + 20, true), nl = v.getUint16(at + 28, true), xl = v.getUint16(at + 30, true), cl = v.getUint16(at + 32, true), off = v.getUint32(at + 42, true);
@@ -186,8 +186,8 @@
     return file.arrayBuffer().then(function (buf) {
       var parts = unzipStored(buf), head = JSON.parse(dec.decode(parts['extract.json'] || new Uint8Array()));
       if (head.format !== 'derpybase-studio-extract') throw new Error('extract.json does not name the Studio extract format');
-      var listed = {'extract.json': 1}; head.parts.forEach(function (p) { listed[p.path] = 1; });   /* every file in the zip is listed and checked, nothing more */
-      var stray = Object.keys(parts).filter(function (n) { return !listed[n]; }); if (stray.length) throw new Error('extract.json does not list ' + stray.join(', '));
+      var listed = Object.create(null); listed['extract.json'] = 1; head.parts.forEach(function (p) { listed[p.path] = 1; });   /* every file in the zip is listed and checked, nothing more */
+      var stray = Object.keys(parts).filter(function (n) { return listed[n] !== 1; }); if (stray.length) throw new Error('extract.json does not list ' + stray.join(', '));
       return Promise.all(head.parts.map(function (p) {
         var b = parts[p.path]; if (!b || b.length !== p.bytes) return Promise.reject(new Error(p.path + ' is missing or the wrong size'));
         return crypto.subtle.digest('SHA-256', b).then(function (d) { if (hex(d) !== p.sha256) throw new Error(p.path + ' does not match its checksum'); });

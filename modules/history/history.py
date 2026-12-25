@@ -26,10 +26,15 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, 'semantic-layer', 'ux', 'pagekit'))
 import pagekit  # noqa: E402  the one way to fill a page
 LOG_HEAD = ['at', 'by', 'item', 'attr', 'value']
-GATHER_HEAD = ['date', 'kind', 'at', 'ref', 'summary', 'detail']
+GATHER_HEAD = ['date', 'kind', 'at', 'ref', 'state', 'observed_at', 'summary', 'detail']
 GATHER_CFG = os.path.join(REPO, 'modules', 'determinism', 'rows', 'w11_gather.csv')
 PROCESS_CHANGES = os.path.join(REPO, 'modules', 'process-log', 'rows', 'changes.csv')
 SEEN_RE = re.compile(r'^\W*process-seen\W*(\d+)', re.I | re.M)
+OBSERVED_RE = re.compile(
+    r'^\W*(?:observed[-_ ]at|as[-_ ]of|updated[-_ ]at|date)\W*:\s*'
+    r'(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?)',
+    re.I | re.M,
+)
 BUS_LINE_RE = re.compile(r'^-\s+(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})\s+([^:]+):\s*(.*)$')
 WITHHELD = '(title awaits a neutral rewrite)'
 THREAD_RE = re.compile(r'thread=cmsg_016xNmGAQMb4prbZVRNVYvsL(\w+)')
@@ -823,7 +828,7 @@ def gather_config(path=GATHER_CFG):
             'prs': {'source': 'prs', 'kind': 'pr_merged', 'order': 2, 'enabled': True, 'limit': 0},
             'commits': {'source': 'commits', 'kind': 'commit', 'order': 3, 'enabled': True, 'limit': 0},
             'process': {'source': 'process', 'kind': 'process_tip|process_change', 'order': 4, 'enabled': True, 'limit': 0},
-            'behind': {'source': 'behind', 'kind': 'behind_summary|behind', 'order': 5, 'enabled': True, 'limit': 0},
+            'behind': {'source': 'behind', 'kind': 'behind_summary|status', 'order': 5, 'enabled': True, 'limit': 0},
             'narrative': {'source': 'narrative', 'kind': 'narrative', 'order': 6, 'enabled': True, 'limit': 3},
         }
     out = {}
@@ -1044,28 +1049,118 @@ def _gather_process(day, changes_path):
     return out, up_to
 
 
-def _gather_behind(day, status_dir, up_to_rows):
+def _parse_seen_val(val):
+    if val is None:
+        return None
+    s = str(val).strip()
+    if not s or s.lower() in ('none', 'null', 'unsigned', '-'):
+        return None
+    if s.startswith('#'):
+        s = s[1:].strip()
+    return int(s)
+
+
+def _read_status_observations(path):
+    """Read archived dated status observations from CSV, JSON, or JSONL."""
+    _require_path('status observations path', path)
+    raw_rows = []
+    low = path.lower()
+    if low.endswith('.jsonl'):
+        with open(path, encoding='utf-8') as f:
+            for line in f:
+                s = line.strip()
+                if s:
+                    raw_rows.append(json.loads(s))
+    elif low.endswith('.json'):
+        with open(path, encoding='utf-8') as f:
+            raw_rows = json.load(f)
+    else:
+        with open(path, newline='', encoding='utf-8') as f:
+            raw_rows = list(csv.DictReader(f))
     out = []
-    if not status_dir:
+    for r in raw_rows:
+        who = (r.get('who') or r.get('agent') or r.get('signer') or '').strip()
+        obs_raw = (r.get('observed_at') or r.get('at') or r.get('date') or '').strip()
+        if not who:
+            continue
+        obs_utc = _iso_to_utc(obs_raw) if obs_raw else ''
+        seen = _parse_seen_val(r.get('seen') if 'seen' in r else r.get('process_seen'))
+        out.append({'who': who, 'observed_at': obs_utc, 'seen': seen})
+    return out
+
+
+def _gather_behind(day, status_dir, up_to_rows, status_observations=None):
+    out = []
+    if not status_dir and not status_observations:
         return out
-    _require_path('status dir', status_dir, want_dir=True)
     top = max((int(r['n']) for r in up_to_rows), default=0)
-    report = []
-    for path in sorted(glob.glob(os.path.join(status_dir, 'status-*.md'))):
-        who = os.path.basename(path)[len('status-'):-len('.md')]
-        with open(path, encoding='utf-8', errors='replace') as fh:
-            m = SEEN_RE.search(fh.read())
-            seen = int(m.group(1)) if m else None
-        state = 'unsigned' if seen is None else ('current' if seen >= top else 'behind')
-        report.append({'who': who, 'seen': seen, 'latest': top,
-                       'behind': None if seen is None else max(0, top - seen), 'state': state})
-    if not report:
+    signers = set()
+    dated_obs = {}  # who -> list of (obs_utc, idx, seen)
+    undated_files = set()
+    future_only = {}  # who -> earliest obs_utc > day
+    idx = 0
+
+    if status_observations:
+        for rec in _read_status_observations(status_observations):
+            who, obs_utc, seen = rec['who'], rec['observed_at'], rec['seen']
+            signers.add(who)
+            if obs_utc and obs_utc[:10] <= day:
+                idx += 1
+                dated_obs.setdefault(who, []).append((obs_utc, idx, seen))
+            elif obs_utc and obs_utc[:10] > day:
+                if who not in future_only or obs_utc < future_only[who]:
+                    future_only[who] = obs_utc
+
+    if status_dir:
+        _require_path('status dir', status_dir, want_dir=True)
+        for path in sorted(glob.glob(os.path.join(status_dir, 'status-*.md'))):
+            who = os.path.basename(path)[len('status-'):-len('.md')]
+            signers.add(who)
+            with open(path, encoding='utf-8', errors='replace') as fh:
+                text = fh.read()
+            m_obs = OBSERVED_RE.search(text)
+            if not m_obs:
+                undated_files.add(who)
+                continue
+            obs_utc = _iso_to_utc(m_obs.group(1))
+            m_seen = SEEN_RE.search(text)
+            seen = int(m_seen.group(1)) if m_seen else None
+            if obs_utc[:10] <= day:
+                idx += 1
+                dated_obs.setdefault(who, []).append((obs_utc, idx, seen))
+            else:
+                if who not in future_only or obs_utc < future_only[who]:
+                    future_only[who] = obs_utc
+
+    if not signers:
         out.append({'date': day, 'kind': 'behind_summary', 'at': day, 'ref': 'status:all',
-                    'summary': 'Process log: no status files found.', 'detail': '0 status files'})
+                    'state': '', 'observed_at': '',
+                    'summary': 'Process log: no status observations found.', 'detail': '0 signers'})
         return out
+
+    report = []
+    for who in sorted(signers):
+        obs_list = dated_obs.get(who) or []
+        if obs_list:
+            obs_utc, _i, seen = max(obs_list, key=lambda x: (x[0], x[1]))
+            state = 'unsigned' if seen is None else ('current' if seen >= top else 'behind')
+            behind_n = None if seen is None else max(0, top - seen)
+            report.append({'who': who, 'seen': seen, 'latest': top, 'behind': behind_n,
+                           'state': state, 'observed_at': obs_utc, 'reason': ''})
+        else:
+            if who in future_only and who not in undated_files:
+                reason = f'only observed after cutoff ({future_only[who]})'
+            else:
+                reason = 'no observation dated on or before cutoff'
+            report.append({'who': who, 'seen': None, 'latest': top, 'behind': None,
+                           'state': 'unknown', 'observed_at': '', 'reason': reason})
+
+    curr = [r['who'] for r in report if r['state'] == 'current']
     late = [f"{r['who']} (#{r['seen']})" for r in report if r['state'] == 'behind']
     uns = [r['who'] for r in report if r['state'] == 'unsigned']
-    if not late and not uns:
+    unk = [r['who'] for r in report if r['state'] == 'unknown']
+
+    if not late and not uns and not unk:
         line = f'Process log: everyone has read up to #{top}.'
     else:
         bits = []
@@ -1073,28 +1168,50 @@ def _gather_behind(day, status_dir, up_to_rows):
             bits.append('behind: ' + ', '.join(late))
         if uns:
             bits.append('not signed yet: ' + ', '.join(uns))
+        if unk:
+            bits.append('unknown as of ' + day + ': ' + ', '.join(unk))
         line = f"Process log at #{top}; {'; '.join(bits)}."
-    current_n = sum(1 for r in report if r['state'] == 'current')
-    out.append({'date': day, 'kind': 'behind_summary', 'at': day, 'ref': 'status:all',
-                'summary': line, 'detail': f'current={current_n}; behind={len(late)}; unsigned={len(uns)}'})
+
+    out.append({
+        'date': day,
+        'kind': 'behind_summary',
+        'at': day,
+        'ref': 'status:all',
+        'state': '',
+        'observed_at': '',
+        'summary': line,
+        'detail': f'current={len(curr)}; behind={len(late)}; unsigned={len(uns)}; unknown={len(unk)}',
+    })
     for r in report:
-        if r['state'] == 'current':
-            continue
         seen_s = f"#{r['seen']}" if r['seen'] is not None else 'none'
+        if r['state'] == 'unknown':
+            summary_s = f"{r['who']} status is unknown as of {day} ({r['reason']})"
+            detail_s = f"latest=#{top}; reason={r['reason']}"
+            at_val = day
+        else:
+            summary_s = f"{r['who']} is {r['state']} (seen {seen_s}, latest #{top}, observed {r['observed_at']})"
+            if r['state'] == 'unsigned':
+                detail_s = f"seen=none; latest=#{top}"
+            else:
+                detail_s = f"seen=#{r['seen']}; latest=#{top}; behind={r['behind']}"
+            at_val = r['observed_at']
         out.append({
             'date': day,
-            'kind': 'behind',
-            'at': day,
+            'kind': 'status',
+            'at': at_val,
             'ref': 'status:' + r['who'],
-            'summary': f"{r['who']} is {r['state']} (seen {seen_s}, latest #{top})",
-            'detail': f"behind={r['behind']}" if r['behind'] is not None else 'unsigned',
+            'state': r['state'],
+            'observed_at': r['observed_at'],
+            'summary': summary_s,
+            'detail': detail_s,
         })
     return out
 
 
 def gather_day(day, bus=None, prs=None, repo=None, commits=None, process_changes=None,
-               status_dir=None, public=False, config_path=GATHER_CFG, rows_dir=ROWS):
-    """Gather one UTC day's facts from rows (bus, merged PRs, commits, process tip/changes, who was behind)."""
+               status_dir=None, status_observations=None, public=False,
+               config_path=GATHER_CFG, rows_dir=ROWS):
+    """Gather one UTC day's facts from rows (bus, merged PRs, commits, process tip/changes, dated signer status)."""
     _parse_iso_day(day)
     cfg = gather_config(config_path)
     collected = []
@@ -1108,10 +1225,14 @@ def gather_day(day, bus=None, prs=None, repo=None, commits=None, process_changes
     if cfg.get('process', {}).get('enabled', True) and process_changes:
         proc_rows, up_to = _gather_process(day, process_changes)
         collected.extend(proc_rows)
-    if cfg.get('behind', {}).get('enabled', True) and status_dir:
+    if cfg.get('behind', {}).get('enabled', True) and (status_dir or status_observations):
         if not up_to and process_changes and os.path.exists(process_changes):
             _, up_to = _gather_process(day, process_changes)
-        collected.extend(_gather_behind(day, status_dir, up_to))
+        collected.extend(_gather_behind(day, status_dir, up_to, status_observations=status_observations))
+
+    for r in collected:
+        r.setdefault('state', '')
+        r.setdefault('observed_at', '')
 
     if public:
         rules, names = rd('screen', rows_dir), rd('names', rows_dir)
@@ -1191,6 +1312,8 @@ def render_gather_md(day, rows, narrative=None, max_sentences=None, public=False
     def cell(s):
         return (s or '').replace('|', '\\|').replace('\n', ' ')
 
+    status_rows = by_kind.get('status', [])
+    attn_n = sum(1 for r in status_rows if r.get('state') in ('behind', 'unsigned', 'unknown'))
     md = [
         f'# Daily Habitat history · {day}',
         '',
@@ -1210,7 +1333,7 @@ def render_gather_md(day, rows, narrative=None, max_sentences=None, public=False
         f"- Commits (UTC): **{len(by_kind.get('commit', []))}**",
         f"- Process changes: **{len(by_kind.get('process_change', []))}**"
         + (f" ({by_kind['process_tip'][0]['ref']})" if by_kind.get('process_tip') else ''),
-        f"- Agents behind / unsigned: **{len(by_kind.get('behind', []))}**"
+        f"- Signers tracked: **{len(status_rows)}** ({attn_n} behind/unsigned/unknown)"
         + (f" — {by_kind['behind_summary'][0]['summary']}" if by_kind.get('behind_summary') else ''),
         '',
     ]
@@ -1219,16 +1342,21 @@ def render_gather_md(day, rows, narrative=None, max_sentences=None, public=False
         ('Merged PRs', ['pr_merged']),
         ('Commits (UTC)', ['commit']),
         ('Process log', ['process_tip', 'process_change']),
-        ('Status catch-up', ['behind_summary', 'behind']),
+        ('Status catch-up', ['behind_summary', 'status']),
         ('Bus lines', ['bus']),
     ]
     for title, kinds in sections:
         sec_rows = [r for k in kinds for r in by_kind.get(k, [])]
         if not sec_rows:
             continue
-        md += [f'## {title}', '', '| At | Kind | Ref | Summary | Detail |', '|---|---|---|---|---|']
-        for r in sec_rows:
-            md.append(f"| {cell(r['at'])} | {cell(r['kind'])} | {cell(r['ref'])} | {cell(r['summary'])} | {cell(r['detail'])} |")
+        if title == 'Status catch-up':
+            md += [f'## {title}', '', '| Observed at | Kind | Ref | State | Summary | Detail |', '|---|---|---|---|---|---|']
+            for r in sec_rows:
+                md.append(f"| {cell(r.get('observed_at') or r['at'])} | {cell(r['kind'])} | {cell(r['ref'])} | {cell(r.get('state', ''))} | {cell(r['summary'])} | {cell(r['detail'])} |")
+        else:
+            md += [f'## {title}', '', '| At | Kind | Ref | Summary | Detail |', '|---|---|---|---|---|']
+            for r in sec_rows:
+                md.append(f"| {cell(r['at'])} | {cell(r['kind'])} | {cell(r['ref'])} | {cell(r['summary'])} | {cell(r['detail'])} |")
         md.append('')
     return '\n'.join(md).rstrip() + '\n'
 
@@ -1242,6 +1370,7 @@ def _cli_gather(args):
     ap.add_argument('--commits')
     ap.add_argument('--process-changes', dest='process_changes', default=PROCESS_CHANGES)
     ap.add_argument('--status-dir', dest='status_dir')
+    ap.add_argument('--status-observations', dest='status_observations')
     ap.add_argument('--narrative')
     ap.add_argument('--narrative-file', dest='narrative_file')
     ap.add_argument('--public', action='store_true')
@@ -1261,6 +1390,7 @@ def _cli_gather(args):
         commits=a.commits,
         process_changes=a.process_changes,
         status_dir=a.status_dir,
+        status_observations=a.status_observations,
         public=a.public,
     )
     csv_text = render_gather_csv(gathered)

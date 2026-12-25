@@ -87,9 +87,9 @@ class TestW11HistoryGather(unittest.TestCase):
         )
 
         self.status_dir = os.path.join(self.tmp, "team")
-        _write(os.path.join(self.status_dir, "status-alpha.md"), "# alpha\n- process-seen: 5\n")
-        _write(os.path.join(self.status_dir, "status-beta.md"), "# beta\n- process-seen: 3\n")
-        _write(os.path.join(self.status_dir, "status-gamma.md"), "# gamma\nno seen line yet\n")
+        _write(os.path.join(self.status_dir, "status-alpha.md"), "# alpha\n- observed-at: 2026-12-24T22:00:00Z\n- process-seen: 5\n")
+        _write(os.path.join(self.status_dir, "status-beta.md"), "# beta\n- observed-at: 2026-12-24T21:00:00Z\n- process-seen: 3\n")
+        _write(os.path.join(self.status_dir, "status-gamma.md"), "# gamma\n- observed-at: 2026-12-24T20:00:00Z\nno seen line yet\n")
 
         self.git_repo = os.path.join(self.tmp, "repo")
         os.makedirs(self.git_repo)
@@ -127,7 +127,10 @@ class TestW11HistoryGather(unittest.TestCase):
         def _rm_ro(func, path, _exc):
             os.chmod(path, stat.S_IWRITE)
             func(path)
-        shutil.rmtree(self.tmp, onexc=_rm_ro)
+        if sys.version_info >= (3, 12):
+            shutil.rmtree(self.tmp, onexc=_rm_ro)
+        else:
+            shutil.rmtree(self.tmp, onerror=_rm_ro)
 
     def test_w11_gather_rows_config_exists_and_valid(self):
         cfg_path = os.path.join(HERE, "rows", "w11_gather.csv")
@@ -169,10 +172,72 @@ class TestW11HistoryGather(unittest.TestCase):
         self.assertEqual(by_kind["process_tip"][0]["ref"], "process:#5")
         self.assertEqual([r["ref"] for r in by_kind["process_change"]], ["process:#4", "process:#5"])
 
-        # Behind: evaluated against tip #5; beta is behind (seen 3), gamma is unsigned, alpha is current.
+        # Status: evaluated against tip #5; every signer emitted with explicit state & observed_at (including current alpha).
         self.assertEqual(len(by_kind["behind_summary"]), 1)
         self.assertIn("#5", by_kind["behind_summary"][0]["summary"])
-        self.assertEqual({r["ref"] for r in by_kind["behind"]}, {"status:beta", "status:gamma"})
+        by_signer = {r["ref"]: r for r in by_kind["status"]}
+        self.assertEqual(set(by_signer.keys()), {"status:alpha", "status:beta", "status:gamma"})
+        self.assertEqual(by_signer["status:alpha"]["state"], "current")
+        self.assertEqual(by_signer["status:alpha"]["observed_at"], "2026-12-24T22:00:00Z")
+        self.assertEqual(by_signer["status:beta"]["state"], "behind")
+        self.assertEqual(by_signer["status:beta"]["observed_at"], "2026-12-24T21:00:00Z")
+        self.assertEqual(by_signer["status:gamma"]["state"], "unsigned")
+        self.assertEqual(by_signer["status:gamma"]["observed_at"], "2026-12-24T20:00:00Z")
+
+    def test_undated_status_is_unknown_and_later_signing_leaves_historical_report_unchanged(self):
+        # Exact Codex-derpy repro: undated status-ana.md must report unknown regardless of live edits.
+        mini_changes = os.path.join(self.tmp, "mini_changes.csv")
+        _write(mini_changes, "n,date,rule,change\n1,2026-12-23,A,one\n2,2026-12-24,B,two\n")
+        ana_dir = os.path.join(self.tmp, "ana_team")
+        ana_file = os.path.join(ana_dir, "status-ana.md")
+        _write(ana_file, "# ana\n- process-seen: 1\n")
+        r1 = H.gather_day("2026-12-24", process_changes=mini_changes, status_dir=ana_dir)
+        _write(ana_file, "# ana\n- process-seen: 2\n")
+        r2 = H.gather_day("2026-12-24", process_changes=mini_changes, status_dir=ana_dir)
+        self.assertEqual(r1, r2)
+        ana_rows = [r for r in r1 if r["kind"] == "status"]
+        self.assertEqual(len(ana_rows), 1)
+        self.assertEqual(ana_rows[0]["ref"], "status:ana")
+        self.assertEqual(ana_rows[0]["state"], "unknown")
+        self.assertEqual(ana_rows[0]["observed_at"], "")
+        summary_row = next(r for r in r1 if r["kind"] == "behind_summary")
+        self.assertIn("unknown", summary_row["summary"])
+
+        # Archived dated observations: adding a Dec 25 signing leaves the Dec 24 report byte-for-byte unchanged,
+        # and current signers remain visible by name.
+        obs_csv = os.path.join(self.tmp, "status_obs.csv")
+        _write(
+            obs_csv,
+            "who,observed_at,seen\n"
+            "alpha,2026-12-24T22:00:00Z,2\n"
+            "ana,2026-12-24T21:00:00Z,1\n",
+        )
+        day24_before = H.render_gather_csv(H.gather_day("2026-12-24", process_changes=mini_changes, status_observations=obs_csv))
+        _write(
+            obs_csv,
+            "who,observed_at,seen\n"
+            "alpha,2026-12-24T22:00:00Z,2\n"
+            "ana,2026-12-24T21:00:00Z,1\n"
+            "ana,2026-12-25T09:00:00Z,2\n",
+        )
+        day24_after = H.render_gather_csv(H.gather_day("2026-12-24", process_changes=mini_changes, status_observations=obs_csv))
+        self.assertEqual(day24_before, day24_after)
+        rows24 = H.gather_day("2026-12-24", process_changes=mini_changes, status_observations=obs_csv)
+        by_ref = {r["ref"]: r for r in rows24 if r["kind"] == "status"}
+        self.assertEqual(by_ref["status:alpha"]["state"], "current")
+        self.assertEqual(by_ref["status:ana"]["state"], "behind")
+        self.assertEqual(by_ref["status:ana"]["observed_at"], "2026-12-24T21:00:00Z")
+
+        # Renaming current signer alpha -> delta visibly changes the emitted status rows.
+        _write(
+            obs_csv,
+            "who,observed_at,seen\n"
+            "delta,2026-12-24T22:00:00Z,2\n"
+            "ana,2026-12-24T21:00:00Z,1\n",
+        )
+        rows24_renamed = H.gather_day("2026-12-24", process_changes=mini_changes, status_observations=obs_csv)
+        self.assertIn("status:delta", {r["ref"] for r in rows24_renamed if r["kind"] == "status"})
+        self.assertNotIn("status:alpha", {r["ref"] for r in rows24_renamed if r["kind"] == "status"})
 
     def test_gather_supports_json_pr_input(self):
         rows = H.gather_day("2026-12-24", prs=self.prs_json, process_changes=self.changes_csv)

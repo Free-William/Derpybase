@@ -305,6 +305,22 @@ def edge_cases():
     ]
     db.close()
 
+    # 9. A chart-review member sent again (a replayed rejected member, then a resent row) counts once: E11/E12 are
+    # distinct member-years and the hybrid sample keeps its slots (C80 codex beast replay finding)
+    db = build()
+    db.execute("INSERT INTO raw_CHART_REVIEW (measure, measure_year, sample_seq, member_medicaid_id, chart_finding, "
+               "_drop) VALUES ('GW-DEP', '2023', '4', 'B', 'screening found', '2023-06')")
+    db.execute("INSERT INTO raw_CHART_REVIEW (measure, measure_year, sample_seq, member_medicaid_id, chart_finding, "
+               "_drop) VALUES ('GW-DEP', '2023', '2', 'A', 'screening found', '2023-06')")
+    res = {(r["measure"], r["variant"], r["year"]): r for r in measures(db, False)}
+    ev = {r["evidence"]: r["value"] for r in measure_evidence(db)}
+    out += [
+        ("E11 counts each sampled member-year once despite a replay and a resend", ev["E11"], 3),
+        ("E12 counts the rejected member once (1 of 3, not 2 of 5)", ev["E12"], 1),
+        ("hybrid denominator unchanged by the replay", res[("GW-DEP", "hybrid", "2023")]["denominator"], 2),
+    ]
+    db.close()
+
     return out
 
 

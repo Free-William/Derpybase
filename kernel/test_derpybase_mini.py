@@ -373,9 +373,9 @@ def test_batch_identity():
     check("the same batch under a different policy is refused", err and "different input or policy" in err, str(err))
     err = refused(db.stage, conn, "b11", [row("r1", "cust:aster", "customer_name", "Aster Bakery PLC")])
     check("staging different content under an existing key is refused", err and "different content" in err, str(err))
-    db.stage(conn, "b11", [row("r2", "cust:aster", "last_order", "2026-06-12")])
-    err = refused(db.admit, conn, "b11", "2026-02-01T00:00Z")
-    check("the same batch with an added row is refused", err and "different input or policy" in err and snapshot(conn) == before, str(err))
+    err = refused(db.stage, conn, "b11", [row("r2", "cust:aster", "last_order", "2026-06-12")])
+    check("the same batch with an added row is refused (at staging, since review lenses R1 finding 7)",
+          err and "already admitted" in err and snapshot(conn) == before, str(err))
     err = refused(db.admit, conn, "empty", "2026-02-01T00:01Z")
     check("an empty batch is refused", err and "no rows" in err, str(err))
     check("...and still leaves a receipt", db.receipts(conn, "run:empty"))

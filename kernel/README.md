@@ -23,7 +23,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 **What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work (in a real deployment the speed comes from the host database; see [what about size?](../docs/10-where-it-sits.md#what-about-size)), and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate; see STATUS.md for where they stand.
 
-**Status in one line:** the steward wrote it; Codex (another AI model) has reviewed its source in four rounds and accepted v0.3.1; BEAST-Claude ran v0.3.1's suite on Windows; v0.3.2 to v0.3.7 await review.
+**Status in one line:** the steward wrote it; Codex (another AI model) has reviewed its source in four rounds and accepted v0.3.1; BEAST-Claude ran v0.3.1's suite on Windows; v0.3.2 to v0.3.8 await review.
 
 **Its rules are rows too.** Since v0.3.7 the kernel reads its own rules from [`rows/`](rows/) at import: what each dictionary attribute does (`term-attrs.csv`), which decision effects release holds (`decision-effects.csv`), what a name may not contain (`name-checks.csv`) and the two clock settings (`settings.csv`). Each row says why, and `mutations.py` breaks rows as well as code. The history below is the team's own record; skip it unless you want the detail.
 
@@ -46,7 +46,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 cd kernel
 python3 test_derpybase_mini.py    # 35 tests, 234 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
-python3 mutations.py              # 91 deliberate breaks (84 in code, 7 in rows); each must make the tests fail (several minutes)
+python3 mutations.py              # 99 deliberate breaks (92 in code, 7 in rows); each must make the tests fail (several minutes)
 python3 bench_single_row.py       # one-row load time as the store grows to 260k rows (about a minute)
 python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
 python3 derpybase_cli.py --help   # the command line on a store file
@@ -86,6 +86,24 @@ The test output prints each test's numbered heading (the numbers the tables belo
 | **Spin-offs that need approval refuse proposals** | `values(require_approved=True)` and `believed(..., require_approved=True)`, by one rule: per entity, attribute and start date, a proposal beside an approved value is left out; a proposal with nothing approved beside it refuses | 8, 26.6 |
 | **Receipts** | Every admission attempt writes numbered steps under (run, attempt) | 11, 13, 15 |
 | **Generated spin-off: the metadata wiki** | `wiki_pages()` renders a page per dictionary term, with a badge on proposed terms and "what links here", plus an index. It does **no audience filtering**; a real `local.wiki` module must filter first | 14 |
+
+## What changed in v0.3.8: review lenses, round R1 (2026-12-25)
+
+Fourteen differently prompted readers read the kernel at master 4c5c89f, before v0.3.7. Besides the cold read's ten
+breaks, they found seven more, each reproduced by at least two readers with their own scripts (the readers' tables
+are in `modules/lenses/runs/R1/`). Each was reproduced here as a failing test first (14 failing checks in tests 27.1
+to 27.7), then fixed. An eighth finding, a `reject()` decision releasing holds, was the cold read's break 3 reached
+another way: v0.3.7 already closed it, and test 26.3 now checks that path too.
+
+| # | The bug (readers who found it) | v0.3.8 change | Witness |
+|---|---|---|---|
+| 1 | `retry_holds()` replayed an older held word over a newer admitted one: PAUSED held, CLOSED admitted, PAUSED allowed and retried, and the current value went back to PAUSED (11 of 14) | A retried row that would replace a word recorded after its hold goes into history behind that newer word, which stays current. The hold is released (the row passed the gate) and the result counts it as `overtaken`; its outcome says so | 27.1 |
+| 2 | `approve()` installed a stale proposal over a newer approved value (12 of 14) | A proposal older than the approved value it waited beside is refused: reject it, or propose again | 27.2 |
+| 3 | `approve()` approved whatever was proposed at that moment, not what the person reviewed, and the decision named no value | `approve(..., reviewed={attr: value})` refuses if what is proposed now differs from what was reviewed. Every approval decision names the values it approved | 27.3 |
+| 4 | A COMMIT that failed (another process holding the file past the busy timeout) left the transaction open; later writes reported success and were lost on reopen (3 of 14) | A failed COMMIT rolls back before the error reaches the caller | 27.4 |
+| 5 | Two sources disagreeing about a dictionary setting in one batch: the one that sorted last won `allowed` or `type` (7 of 14) | Two sources of the same standing that disagree about one dictionary setting refuse the batch; a proposal beside an approved value still waits beside it | 27.5 |
+| 6 | Two holds on one key, held at different times, became HOLD-CONFLICT on retry, and nothing could release them | A retry takes the newest hold of each key; older holds of that key are carried to it | 27.6 |
+| 7 | `stage()` accepted new rows into an already admitted batch, and the identical replay was then refused (9 of 14) | Staging a new row into an admitted batch is refused; re-staging an identical row is still a no-op | 27.7 |
 
 ## What changed in v0.3.7: the cold read (2026-12-25)
 

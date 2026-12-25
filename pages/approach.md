@@ -90,7 +90,7 @@ A field's `hierarchy_parent` names one parent today, so several named hierarchie
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |
 |---|---|---|
-| [The reference kernel](../kernel/README.md) | The gate and the store in about 1,040 lines of Python and SQLite plus its rules as rows, 237 witness checks, 91 deliberate breaks all caught | [Core](core.md) |
+| [The reference kernel](../kernel/README.md) | The gate and the store in about 1,130 lines of Python and SQLite plus its rules as rows, 257 witness checks, 99 deliberate breaks all caught | [Core](core.md) |
 | [The spec](../spec/DERPYbase-spec-draft-0.1-merge-5.md) | The whole design, draft 0.1 merge 5; Part 0.1 says which sections a goal needs | [Core](core.md) |
 | [Semantic layer engine](../docs/12-the-semantic-layer.md) | Planner, relationships, transposing and result states: every architecture joined by keys, no cubes | [Core](core.md), [Studio](studio.md), [Enterprise](enterprise.md) |
 | [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder | [Brain Carnival](brain-carnival.md) |

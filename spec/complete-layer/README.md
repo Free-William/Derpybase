@@ -46,6 +46,7 @@ The words are in the [glossary](../../docs/05-glossary.md): complete and incompl
 | CL-C78-F7 | Q2 refuses measure-role fields in dimensions and rollups step aside when a measure appears in filters so pre-summed rollups never crash SQLite or diverge from S0 | gap | [`t36_c78_f7_measure_role_gate`](../../kernel/test_semantic_layer.py) | Gap until PR merges: refuse role=measure in dimensions at Q2 and exclude rollups from measure filters in _eligible() |
 | CL-C78-F8 | Stitched ratios carry ratio and part caveats into out['caveats'] and resolve role-playing dimensions before validating conformed targets against mart_fields | gap | [`t36_c78_f8_stitch_caveats_roleplay`](../../kernel/test_semantic_layer.py) | Gap until PR merges: collect caveats in stitch() and validate conformed per-part dimensions against mart_fields |
 | CL-C78-SURFACES | S3 and S4 require a build by the knowledge cutoff at the requested data revision and unchanged model definitions including dimension parents | gap | [`t3_c78_surface_cutoff`](../../kernel/test_semantic_layer.py) | Keep historical snapshots usable after later fact-only changes |
+| CL-C78-BUILDS | Tie surface eligibility to physical rebuilds and reject dated fact pivots | gap | [`t78_builds`](../../kernel/test_semantic_layer.py) | Cause 1 follow-up includes PR 1136. Covers H-P4, N1–4, G1/G2/G4 and D1d. Antigravity review requested. |
 <!-- complete-layer:requirements:end -->
 
 ## Any question that can be turned into math

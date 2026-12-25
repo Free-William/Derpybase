@@ -2461,7 +2461,7 @@ def t36_c08_mart_audience_boundary_hardening():
           r_4_unreadable["status"] == r_4_unknown["status"] and r_4_unreadable["status"].startswith("refused"))
 
 
-def t78_surfaces():
+def t78_builds():
     import sqlite3
     base, _ = fresh()
     at = "2099-01-01T00:00:00Z"
@@ -2481,6 +2481,7 @@ def t78_surfaces():
         check("model invalidates " + surface, sl.plan(c, q)["status"] == "refused: no eligible surface")
     rev = sl.data_revision(c)
     rebuild = sqlite3.connect(":memory:")
+    c.commit()
     c.backup(rebuild)
     sl.admit_rows(c, "rewrite", [(roll, "built_at", str(rev))], later, source="contract-sync")
     check("metadata cannot refresh a build", sl.plan(c, Q)["served_by"]["form"] != "rollup")

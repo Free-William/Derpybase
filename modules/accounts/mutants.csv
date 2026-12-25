@@ -16,7 +16,7 @@ accounts.py,"if not snap.can(by, ""erase_data"", ""requests"")[""allowed""]:",if
 accounts.py,"for a in r if (e, a) not in ctx[""retained""])",for a in r),retained values erased
 accounts.py,"for table in (""store"", ""intake"", ""holds"", ""outcomes""):\n                n +=","for table in (""store"",):\n                n +=",intake keeps erased values
 accounts.py,"if not ctx.get(""erase_decision""):",if False:,erase without a decision
-accounts.py,if approve_it and digest != _erase_digest(ctx):,if False:,erase approved without review
+accounts.py,"if approve_it and not _review_matches(ctx, digest):",if False:,erase approved without review
 steps.py,"if h[""done_by""] not in s[""can_do""].split(""|""):",if False:,handoff outside can_do
 steps.py,"if s[""done_by""] == ""person"":",if False:,person step skipped
 steps.py,"if not ok:\n            state.update(status=""failed"", failed_at=s[""step""], why=detail)\n            return state\n        state[""next""] += 1","state[""next""] += 1",failed step ignored
@@ -32,5 +32,5 @@ accounts.py,"ctx[""at""], ctx[""on""] = at, max(ctx.get(""on"") or """", _iso_da
 accounts.py,"if not problem and at < ctx[""at""]:",if False:,a person acts before the request was handled
 accounts.py,"        ctx[""at""], ctx[""on""] = before\n        raise",        raise,a refused attempt moves the request's day
 accounts.py,"(a, v) in keys and e not in vetted}\n    ents |= {e for e, a, v in held","(a, v) in keys}\n    ents |= {e for e, a, v in held",a proposed link value steers a request
-accounts.py,and not _is_number(v) and v not in shared),and not _is_number(v)),forget scrubs shared values from others' receipts
+accounts.py,if v and v not in shared),if v),forget scrubs shared values from others' receipts
 accounts.py,"if not _rights_on(ctx[""conn""], ctx[""at""], ctx.get(""on"")).can(by, ""set_accounts"", ""accounts"")[""allowed""]:",if False:,anyone decides a closing

@@ -429,8 +429,45 @@ class TestB35IdBinary(unittest.TestCase):
         con.execute("""INSERT INTO "no'day" VALUES ('L1', 'out', '2024-02-23', '2024-02-27')""")
         self.assertEqual(cp.run_sql_table(con, "no'day", self.lib, "has day field", LIB_SCOPE), [(1,)])
 
+    def test_report_guard_precedes_groups_even_with_reversed_scan(self):
+        con = sqlite3.connect(":memory:")
+        self.addCleanup(con.close)
+        con.execute("CREATE TABLE scans(seq INTEGER PRIMARY KEY, loan ANY, kind ANY, day ANY, due ANY) STRICT")
+        sql = cp.checked_sql(con, "scans", self.lib, "circulation report", LIB_SCOPE, order_col="seq")
+        for reverse in (0, 1):
+            con.execute("PRAGMA reverse_unordered_selects=%d" % reverse)
+            con.execute("DELETE FROM scans")
+            self.assertEqual(con.execute(sql).fetchall(), [])
+            con.executemany("INSERT INTO scans VALUES (?, ?, 'out', '2024-02-23', ?)",
+                            [(2, "B", "2024-02-27"), (1, "A", "")])
+            local = con.execute(sql).fetchall()
+            self.assertEqual(len(local), 2)
+            self.assertEqual(local[0][:3], ("A", None, None))
+            self.assertTrue(local[0][3])
+            self.assertEqual(local[1], ("B", None, "late", None))
+            for bad in (1, 1.0, 9007199254740993, "", None, " ", "\u2003", b"A"):
+                con.execute("DELETE FROM scans WHERE seq > 2")
+                con.executemany("INSERT INTO scans VALUES (?, ?, 'out', '2024-02-23', '2024-02-27')",
+                                [(4, 23), (3, bad)])
+                rows = [dict(loan=loan, kind="out", day="2024-02-23", due="2024-02-27")
+                        for loan in ("A", "B", bad, 23)]
+                expected = dl.run(self.lib, "circulation report", LIB_SCOPE, {"rows": rows})
+                self.assertIsInstance(expected, dl.Held)
+                # SQLite spells the offending blob as a hex literal.
+                note = expected.note.replace("b'A'", "X'41'")
+                self.assertEqual(con.execute(sql).fetchall(), [(None, None, None, note)])
+
     def test_numeric_group_and_join_parity_int_real_and_float_boundary(self):
-        py_loaded = cp.load_python(self.lib, "circulation report", LIB_SCOPE)
+        # Exercise the same group/join with numeric keys on a separate
+        # fixture. The public circulation report requires text loan IDs.
+        numeric = dl.Language(packs=["library-circulation"])
+        source = ("circulation report", LIB_SCOPE)
+        target = ("numeric report", LIB_SCOPE)
+        numeric.programs[target] = dict(numeric.programs[source], program=target[0], gives="report")
+        numeric.steps[target] = [dict(step, program=target[0], step=str(i))
+                                 for i, step in enumerate(
+                                     (s for s in numeric.steps[source] if s["name"] in ("groups", "report")), 1)]
+        py_loaded = cp.load_python(numeric, "numeric report", LIB_SCOPE)
         cases = [
             # int checkout + real return -> single closed loan, first key int(1) preserved
             (
@@ -482,7 +519,7 @@ class TestB35IdBinary(unittest.TestCase):
             ),
         ]
         for label, rows, expected_keys in cases:
-            py_interp = dl.run(self.lib, "circulation report", LIB_SCOPE, {"rows": rows})
+            py_interp = dl.run(numeric, "numeric report", LIB_SCOPE, {"rows": rows})
             py_comp = py_loaded(rows)
             self.assertEqual(py_interp, py_comp, label)
             con = sqlite3.connect(":memory:")
@@ -491,7 +528,7 @@ class TestB35IdBinary(unittest.TestCase):
                 "INSERT INTO scans VALUES (?, ?, ?, ?)",
                 [(r["loan"], r["kind"], r["day"], r["due"]) for r in rows],
             )
-            got = cp.run_sql_table(con, "scans", self.lib, "circulation report", LIB_SCOPE)
+            got = cp.run_sql_table(con, "scans", numeric, "numeric report", LIB_SCOPE)
             con.close()
             self.assertEqual(_encode_sql_groups(got), _encode_py_groups(py_interp), (label, got, py_interp))
             self.assertEqual([(type(r[0]), r[0]) for r in got], expected_keys, (label, got))
@@ -508,7 +545,7 @@ class TestB35IdBinary(unittest.TestCase):
                 ("1", "out", "2024-02-20", "2024-02-27"),
             ],
         )
-        got_mix = cp.run_sql_table(con_mix, "scans", self.lib, "circulation report", LIB_SCOPE)
+        got_mix = cp.run_sql_table(con_mix, "scans", numeric, "numeric report", LIB_SCOPE)
         self.assertEqual(len(got_mix), 2, got_mix)
         self.assertEqual([(type(r[0]), r[0], r[2], r[3]) for r in got_mix], [
             (int, 1, "closed", None),

@@ -20,7 +20,7 @@ accounts.py,if approve_it and digest != _erase_digest(ctx):,if False:,erase appr
 steps.py,"if h[""done_by""] not in s[""can_do""].split(""|""):",if False:,handoff outside can_do
 steps.py,"if s[""done_by""] == ""person"":",if False:,person step skipped
 steps.py,"if not ok:\n            state.update(status=""failed"", failed_at=s[""step""], why=detail)\n            return state\n        state[""next""] += 1","state[""next""] += 1",failed step ignored
-accounts.py,"ents = {e for e, a, v, *_ in rows if (a, v) in keys}","ents = {e for e, a, v, *_ in rows if (a, v) in keys or v == ctx.get(""subject_principal"")}",staff rows count as the person's again
+accounts.py,"ents = {e for e, a, v, appr, *_ in rows if appr == ""approved"" and (a, v) in keys}","ents = {e for e, a, v, appr, *_ in rows if appr == ""approved"" and ((a, v) in keys or v == ctx.get(""subject_principal""))}",staff rows count as the person's again
 accounts.py,"return rt.Rights(conn, known_at=at, on=on or _iso_date(at))","return rt.Rights(conn, known_at=at, on=on)",expired grants count
 accounts.py,"if not _rights_on(ctx[""conn""], ctx[""at""], ctx.get(""on"")).can(by, ""correct_data"", ""requests"")[""allowed""]:",if False:,anyone decides a correction
 accounts.py,"for (e, a, v, appr, _o, _vf, _vt, _l) in rt.believed_in_order(conn, known_at, on):","for (e, a, v, appr, _o, _vf, _vt, _l) in k.believed(conn, known_at, valid_on=on):",an earlier dated status beats a later close

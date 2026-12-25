@@ -8,6 +8,7 @@ Everything here is rows (rows/, replays/); this file only checks them and adds u
 import csv
 import hashlib
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -85,10 +86,18 @@ def check():
     for r in rows(os.path.join(REPLAYS, "results.csv")):
         if (r["case"], r["item"]) not in items or r["verdict"] not in POINTS:
             errs.append("results: %s %s %s is not a ground-truth item or verdict" % (r["case"], r["item"], r["verdict"]))
-    for n in ("R1", "R2", "R3", "R4", "R5"):
-        for arm in ("A", "B"):
-            if not os.path.exists(os.path.join(REPLAYS, "reports", "%s-%s.md" % (n, arm))):
-                errs.append("replays: report %s-%s missing" % (n, arm))
+    # every (case, arm) that was scored keeps the report it was scored from
+    for n, arm in sorted({(r["case"], r["arm"]) for r in rows(os.path.join(REPLAYS, "results.csv"))}):
+        if not os.path.exists(os.path.join(REPLAYS, "reports", "%s-%s.md" % (n, arm))):
+            errs.append("replays: report %s-%s missing" % (n, arm))
+    # repo paths cited in the rows must exist (team-folder paths start with Discussions/ and are not checked)
+    repo = os.path.normpath(os.path.join(HERE, "..", ".."))
+    cited = [os.path.join(HERE, "rows", f) for f in os.listdir(os.path.join(HERE, "rows")) if f.endswith(".csv")]
+    cited.append(os.path.join(repo, "modules", "pocket-kin", "rows", "covers.csv"))
+    for path in cited:
+        for m in re.finditer(r"(?<![\w/.-])((?:modules|tools|pages)/[\w./-]*\w)", open(path, encoding="utf-8").read()):
+            if not os.path.exists(os.path.join(repo, m.group(1))):
+                errs.append("%s cites %s, which is not in the repo" % (os.path.basename(path), m.group(1)))
     # numbers quoted in the rows must come from review-mining.csv
     same, other = reviews_of("claude")
     quoted = "%d of %d" % (other[1], other[0])

@@ -25,19 +25,19 @@ A lens earns its keep by **unique real** bugs (found by no other lens in its rou
 | R2-cd-L07 | R2 | L07 regulator | OpenAI | GPT-6 Codex (DERPY) | T03 | 1 | 1 | 0/1 | 0/1 |  | 1 | 1 | 1 | 0 |
 | R2-cd-L12 | R2 | L12 future maintainer | OpenAI | GPT-6 Codex (DERPY) | T03 | 1 | 1 | 0/1 | 0/1 |  | 1 | 1 | 1 | 0 |
 | R2-cd-L16 | R2 | L16 accessibility user | OpenAI | GPT-6 Codex (DERPY) | T03 | 1 | 1 | 0/1 | 0/1 |  | 1 | 1 | 1 | 0 |
-| R2-cd-L19 | R2 | L19 fact-checking journalist | OpenAI | GPT-6 Codex (DERPY) | T03 | 1 | 0 |  |  |  | 1 | 0 | 1 | 1 |
+| R2-cd-L19 | R2 | L19 fact-checking journalist | OpenAI | GPT-6 Codex (DERPY) | T03 | 1 | 1 | 0/1 | 0/1 |  | 1 | 1 | 1 | 0 |
 | R2-cd-L20 | R2 | L20 scientist replicating | OpenAI | GPT-6 Codex (DERPY) | T03 | 1 | 0 | 0/1 | 0/1 |  | 0 | 0 | 1 | 0 |
 | R2-cb-L01 | R2 | L01 generic reviewer | OpenAI | GPT-6 Codex (BEAST) | T03 | 1 | 1 | 0/1 | 0/1 |  | 1 | 1 | 1 | 0 |
 | R2-cb-L02 | R2 | L02 hostile quota | OpenAI | GPT-6 Codex (BEAST) | T03 | 1 | 1 | 0/1 | 0/1 |  | 1 | 1 | 1 | 0 |
 | R2-cb-L05 | R2 | L05 speedrunner | OpenAI | GPT-6 Codex (BEAST) | T03 | 0 | 0 |  |  |  | 0 | 0 | 0 | 0 |
 | R2-cb-L09 | R2 | L09 site reliability engineer | OpenAI | GPT-6 Codex (BEAST) | T03 | 1 | 1 | 0/1 | 0/1 |  | 1 | 1 | 1 | 0 |
 | R2-cb-L24 | R2 | L24 chaos gremlin | OpenAI | GPT-6 Codex (BEAST) | T03 | 1 | 1 | 0/1 | 0/1 |  | 1 | 1 | 1 | 0 |
-| R2-agy-L04 | R2 | L04 archivist | Google | Gemini (High), Antigravity DERPY | T03 | 4 | 0 |  |  |  | 0 | 0 | 4 | 4 |
-| R2-agy-L06 | R2 | L06 localization tester | Google | Gemini (High), Antigravity DERPY | T03 | 5 | 0 |  |  |  | 3 | 0 | 5 | 5 |
-| R2-agy-L08 | R2 | L08 rogue AI agent | Google | Gemini (High), Antigravity DERPY | T03 | 3 | 0 |  |  |  | 1 | 0 | 3 | 3 |
-| R2-agy-L13 | R2 | L13 insurance claims adjuster | Google | Gemini (High), Antigravity DERPY | T03 | 4 | 0 |  |  |  | 1 | 0 | 4 | 4 |
-| R2-agy-L18 | R2 | L18 performance engineer | Google | Gemini (High), Antigravity DERPY | T03 | 1 | 0 |  |  |  | 1 | 0 | 1 | 1 |
-| R2-agy-L21 | R2 | L21 time traveller | Google | Gemini (High), Antigravity DERPY | T03 | 3 | 0 |  |  |  | 1 | 0 | 3 | 3 |
+| R2-agy-L04 | R2 | L04 archivist | Google | Gemini (High), Antigravity DERPY | T03 | 4 | 4 | 0/4 | 0/4 |  | 0 | 4 | 4 | 0 |
+| R2-agy-L06 | R2 | L06 localization tester | Google | Gemini (High), Antigravity DERPY | T03 | 5 | 4 | 0/5 | 1/5 |  | 3 | 5 | 5 | 0 |
+| R2-agy-L08 | R2 | L08 rogue AI agent | Google | Gemini (High), Antigravity DERPY | T03 | 3 | 2 | 0/3 | 1/3 |  | 1 | 3 | 3 | 0 |
+| R2-agy-L13 | R2 | L13 insurance claims adjuster | Google | Gemini (High), Antigravity DERPY | T03 | 4 | 3 | 0/4 | 1/4 |  | 1 | 4 | 4 | 0 |
+| R2-agy-L18 | R2 | L18 performance engineer | Google | Gemini (High), Antigravity DERPY | T03 | 1 | 1 | 0/1 | 0/1 |  | 1 | 1 | 1 | 0 |
+| R2-agy-L21 | R2 | L21 time traveller | Google | Gemini (High), Antigravity DERPY | T03 | 3 | 1 | 0/3 | 2/3 |  | 1 | 3 | 3 | 0 |
 
 ## Metrics
 

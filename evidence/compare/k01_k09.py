@@ -1,6 +1,12 @@
 """Run in an empty scratch directory. Synthetic fixtures only."""
 import os, csv, json, subprocess, importlib.metadata as meta
 from pathlib import Path
+if not __debug__:
+ raise SystemExit("Run without Python optimization")
+if any(Path(name).exists() for name in (
+    "models", "tests", "target", "logs", "profiles.yml", "dbt_project.yml",
+    "planted.duckdb", "run.log", "test.log", "results.csv", "k01-k09.json")):
+ raise SystemExit("Use a fresh scratch directory to avoid overwriting evidence")
 os.environ.update(DBT_SEND_ANONYMOUS_USAGE_STATS='false',GX_ANALYTICS_ENABLED='false',GREAT_EXPECTATIONS__ANONYMOUS_USAGE_STATISTICS__ENABLED='false')
 import duckdb
 c=duckdb.connect()

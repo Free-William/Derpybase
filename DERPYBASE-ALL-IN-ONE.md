@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-25T21:03Z from commit `757d7cd` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-25T21:04Z from commit `3e14832` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 754e6c3f926cd1b3774dc50acf506d27dcbe8c612b536a58707f2833cee9e6f6  AGENTS.md
-605c2bb65233a2b1c47710b70cb26c8d36a1a629492ef1aed7ab5d3003762452  README.md
+645deaab51f68f7455962f6f44b3e2e688e367952aca30d454f4c01e56721280  README.md
 29382010d1f53adad285f8d511d69ae54009697546b98e7c7bbc27f9711783a0  EVIDENCE.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
@@ -193,7 +193,7 @@ Say so plainly. The team would rather hear it. A starter that needs something DE
 
 ![Derpy the tiger from KPop Demon Hunters peeks over a ledge.](docs/images/derpy-tiger.png)
 
-## What if curation had won?
+## A curation-first perspective
 
 In our timeline, the good ideas about information kept stalling. Decision tables, data catalogs, temporal databases, rule engines, spreadsheets that remember: each one worked wherever someone could afford to keep its meaning, origin and history up, and faded wherever nobody could. What people need to look up later got scattered across documents: a policy here, a procedure there, a spreadsheet with the real numbers, a spec, meeting notes with the decision in them, and code. Code is just one more kind of documentation, the one that happened to get curated first: version control gave it authors, history and review in 1972. So code became "the truth", and the rest drifted out of step with it and with each other, rewritten for every new tool, team and audit.
 

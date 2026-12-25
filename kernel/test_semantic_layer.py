@@ -2827,6 +2827,28 @@ def t36_c78_fields():
           and "birth_date" not in str(r_m_stitch["steps"]) and "birth_date" not in str(rcpt_m_stitch))
 
 
+def _admit_layered(conn, batch, rows, learned_at):
+    """Admit rows whose dated values overlap on purpose. Since kernel v0.3.7 one batch holds overlapping periods with
+    different values as a conflict (cold read, break 7), so the overlaps these tests probe arrive the way they do in
+    practice: in successive batches, one second apart. Each batch keeps every row that doesn't overlap another of
+    its own; the semantic layer's own conflict checks see the same store as before."""
+    layers = []
+    for r in rows:
+        ent, attr, value = r[0], r[1], r[2]
+        a_from, a_to = (r[3] if len(r) > 3 else None) or "", (r[4] if len(r) > 4 else None) or "9999-12-31"
+        for layer in layers:
+            if not any(o[0] == ent and o[1] == attr and o[2] != value
+                       and (o[3] if len(o) > 3 and o[3] else "") <= a_to
+                       and a_from <= ((o[4] if len(o) > 4 else None) or "9999-12-31") for o in layer):
+                layer.append(r)
+                break
+        else:
+            layers.append([r])
+    base = learned_at[:-3]
+    for i, layer in enumerate(layers):
+        sl.admit_rows(conn, batch if i == 0 else "%s-layer%d" % (batch, i), layer, "%s%02dZ" % (base, int(learned_at[-3:-1]) + i))
+
+
 def t36_c78_ratios():
     """CL-C78-RATIOS: truthful blank/zero-denominator stitched ratio receipts, non-currency precision/reciprocal,
     stock PMPM uncovered mass coverage diagnostics, stitch hardening (11 defects), and dated forward/reverse links."""
@@ -3019,7 +3041,7 @@ def t36_c78_ratios():
 
     # Sentinel-bucket cross-join guard: unrelated members in '(conflict)' never emit a governed ratio
     conn_s, _ = fresh()
-    sl.admit_rows(conn_s, "c78-r-sentinel", [
+    _admit_layered(conn_s, "c78-r-sentinel", [
         ("member:S1", "sex", "F", "2025-06-01", "2025-06-30"),
         ("member:S1", "sex", "M", "2025-06-02", "2025-06-30"),
         ("member:S2", "sex", "F", "2025-06-01", "2025-06-30"),
@@ -3037,7 +3059,7 @@ def t36_c78_ratios():
 
     # 2. Dated links (reverse 1:N, forward N:1 first hop, downstream N:1 after 1:N, N:1->1:N KeyError, overlap & anchor)
     conn_d, _ = fresh()
-    sl.admit_rows(conn_d, "c78-r-dated-setup",
+    _admit_layered(conn_d, "c78-r-dated-setup",
                   _term("member_age", "integer", "years", "member", "service_from")
                   + _term("avg_age_loc", "decimal", "years", "member", "service_from")
                   + _term("sum_age_loc", "decimal", "years", "member", "service_from")
@@ -3125,7 +3147,7 @@ def t36_c78_ratios():
           r_dn["status"] == "answered" and r_dn["rows"] == [{"specialty": "Surgery", "avg_age_loc": 30.0}])
 
     # D5a: overlapping single-owner reverse links refuse
-    sl.admit_rows(conn_d, "c78-r-ovl-rev", [
+    _admit_layered(conn_d, "c78-r-ovl-rev", [
         ("hwclm:DL7#1", "hw_claim_id", "DL7"), ("hwclm:DL7#1", "service_from", "2046-12-15"),
         ("hwclm:DL7#1", "paid_delta", "100.00"),
         ("hwclm:DL7#1", "member_key", "member:LOC1", "2046-11-01", "2046-12-31"),
@@ -3146,9 +3168,9 @@ def t36_c78_ratios():
     _d3_template, _ = fresh()
 
     def _d3_base(extra_facts, tag):
-        cm = sqlite3.connect(":memory:")
+        cm = k.connect(real_clock=False)   # a copy of the demo store: its simulated 2099 clock comes too
         _d3_template.backup(cm)
-        sl.admit_rows(cm, "c78-r-m2o-o2m-" + tag, _term("site_code", "text") + _term("site_key", "text") + [
+        _admit_layered(cm, "c78-r-m2o-o2m-" + tag, _term("site_code", "text") + _term("site_key", "text") + [
             ("kind:site", "label", "Site"),
             ("edge:join-practice-site", "from", "kind:practice"), ("edge:join-practice-site", "kind", sl.P + "joins"),
             ("edge:join-practice-site", "to", "kind:site"), ("edge:join-practice-site", "rule", "one practice has many sites"),

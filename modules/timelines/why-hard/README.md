@@ -78,6 +78,54 @@ So nothing rests as code: [`rows/gaps.csv`](rows/gaps.csv) has one row per host 
 architecture or the data still lacks to take it over, and which path closes it. Check W7 fails if a host reason has
 no gap row. All 15 are open today.
 
+## A second lens: the timeline where curation won
+
+Will (2026-12-25 12:10Z): *"What if we looked at the Timeline we're trying to catch up to as 'the timeline where
+curation won'?"* Then (12:12Z): *"If we had done the extra work on the beginning then this all would've been done and
+done well years ago... the Derpish for a world that always handled information responsibly might be even more robust
+and advanced."* And (12:13Z): it covers the whole universal architecture and the information-management processes,
+*"as if we had visited that world, and now we're just filling in the gaps and exploring it more thoroughly."*
+
+So this part reads everything we've built as a **field report from that world**, and lists what we haven't mapped yet.
+It's a second terrain tree, `curation-won` (the same 17 eras plus 7 where curation won or lost without code: version
+control, catalogs, temporal databases, Wikipedia, git, provenance standards, git for data), sealed before the walk.
+
+| File | What it is |
+|---|---|
+| [`rows/curation_steps.csv`](rows/curation_steps.csv) | At each of 24 steps, what a field that put curation first (meaning, provenance and correctness kept true over time) would have chosen, and whether that differs from "make it data" |
+| [`rows/lens.csv`](rows/lens.csv) | The 15 gap rows and the paths, explained by each lens, with both rankings |
+| [`rows/ours.csv`](rows/ours.csv) | What we're actually changing, and which lens explains each change |
+| [`rows/responsible.csv`](rows/responsible.csv) | What the always-responsible world's Derpish, kernel, hardware, architecture and processes have that ours doesn't yet: each one is a gap with a first step |
+
+**What it shows:**
+
+- **Curation explains why, data explains what.** At 9 steps a data-first idea stalled in our timeline (decision tables,
+  Lisp, catalogs without meaning, spreadsheets without history, rule engines, objects, temporal databases), and every
+  time it stalled for lack of curation: nobody could keep the meaning, origin or history up. The data lens names those
+  branches but can't say why they died.
+- **Code got curated first.** Version control gave code history, authors and review in 1972; data kept being
+  overwritten. That is why code became "the truth". In the curation world data gets that first, and code is the
+  derived copy, which is the twin rule.
+- **Most of what we're changing is curation.** Of 16 changes, curation explains 11 better (the gate, two clocks,
+  append-only, decision forks, the twin rule's *checked equal*, memory and Selves, the complete layer's explorable
+  middle, blind takes, the footprint, tasks, the process log), 3 fit both, and 2 are data and speed (the metal ladder,
+  the engines).
+- **It reranks a little.** Effects as rows stays first, but now as *intake through the gate we already have* rather
+  than a new runner; a replay is a re-admission. Grammar rows move up (readers should hold what doesn't parse instead
+  of coercing it), and so does held everywhere. Three paths are new: a history-and-talk view per row (P10, from
+  Wikipedia), a provenance export (P11), and provenance inside every value (P12).
+- **The speed side isn't outside it.** Will's point: in a world that always did the work, it compounds, so tags,
+  lineage and history would be cheap in silicon. The hardware rows (R14-R16) are where that shows.
+- **Staleness is the gap nobody forecast.** Neither our facts nor our memory know when to be rechecked (R11, Q4).
+  Keeping things true over time needs re-checking, not only recording.
+
+**The always-responsible gaps:** 24 rows. 19 are partly done and 5 not started, across the language (11), kernel (2),
+hardware (3), architecture (4) and processes (4). The biggest language difference is provenance and held state
+*inside every value* (R1-R3), with lineage per value (R2) the first thing to measure. Programs under the same gate as
+facts (R8) and staleness (R11) are the cheapest new ones.
+
+Blind takes from Codex and Antigravity are asked for (bus cloud.000458) and go beside ours when they land.
+
 ## Paths worth trying next
 
 | Path | Verdict | First try |
@@ -90,13 +138,17 @@ no gap row. All 15 are open today.
 | P7 A loadable instruction table | hunt | Can the bytecode VM read lowering.csv at run time? |
 | P8 Code is already a cache | framing | None: it supports U6 |
 | P9 Compute next to the rows | parked | Cost model only |
+| P10 A history-and-talk view per row (curation lens) | try (small) | One view per row from receipts, holds, approvals, forks and corrections |
+| P11 Provenance export (curation lens) | try (small) | Receipts out as W3C PROV or OpenLineage rows |
+| P12 Provenance inside every value (curation lens) | try | Carry origin and a row-id set through the interpreter for one program; measure the cost |
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `rows/steps.csv`, `rows/roots.csv`, `rows/paths.csv`, `rows/gaps.csv` | The walk, the roots, the paths, the open gaps |
-| `whyhard.py` | `build` writes `views/roots.csv`; `check` runs W1-W7 (every host reason has one root; steps are tree nodes; late paths cite two or more steps; tried paths cite evidence; roots point at steps and paths; every step names both sides; every host reason has a gap row) |
+| `rows/curation_steps.csv`, `rows/lens.csv`, `rows/ours.csv`, `rows/responsible.csv` | The curation-won re-walk, the lenses compared, our changes mapped, the always-responsible gaps |
+| `whyhard.py` | `build` writes `views/roots.csv`; `check` runs W1-W10 (every host reason has one root; steps are tree nodes; late paths cite two or more steps; tried paths cite evidence; roots point at steps and paths; every step names both sides; every host reason has a gap row; the curation rows hang off their tree, name real gaps and paths, and every always-responsible gap has a first step) |
 | `test_whyhard.py` | The checks, one planted break per check, and the lookup try |
 | `tries/lut/` | `lut.py` (lookup, fold, batches), `hw.py` (C, Verilog, Yosys), their outputs |
 

@@ -33,6 +33,10 @@ import uuid
 from copy import deepcopy
 import json
 import re
+import calendar
+import csv
+import datetime
+from pathlib import Path
 
 from decimal import Decimal, ROUND_HALF_EVEN, localcontext
 
@@ -2424,8 +2428,31 @@ def _tokens(expr):
     return out
 
 
+def _first_window(name, valid_on):
+    """Resolve (previous anniversary, as-of day] without reading the wall clock."""
+    if not valid_on:
+        raise ValueError("first_seen needs valid_on")
+    end = datetime.date.fromisoformat(valid_on)
+    with Path(__file__).with_name("first_seen.csv").open(encoding="utf-8") as f:
+        matches = [r for r in csv.DictReader(f) if r["window"] == name]
+    if len(matches) != 1 or matches[0]["anchor"] != "learned_at":
+        raise ValueError("unknown or ambiguous first_seen window")
+    row = matches[0]
+    n = int(row["length"])
+    if n < 1 or row["unit"] not in ("day", "month"):
+        raise ValueError("invalid first_seen interval")
+    if row["unit"] == "day":
+        start = end - datetime.timedelta(days=n-1)
+    else:
+        year, month = divmod(end.year * 12 + end.month - 1 - n, 12)
+        last = calendar.monthrange(year, month+1)[1]
+        start = datetime.date(year, month+1, min(last, end.day)) + datetime.timedelta(days=1)
+    return start.isoformat(), end.isoformat()
+
+
 def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, _use=None):
     """A Boolean key filter on the tall side: which `kind` keys have, or lack, values or metadata. Atoms:
+        first_seen(key_attribute,window)  first approved appearance of the named key attribute through valid_on
         has(attr)  lacks(attr)  held(attr)  attr = v  attr != v  attr < v (also <=, >, >=)  attr in (a|b|c)
         origin(attr) = observed|inferred|inherited|supplied   approval(attr) = approved|proposed
         anyattr(metakey=value)   e.g. anyattr(unit=USD): keys with any attribute whose dictionary entry says so
@@ -2510,9 +2537,25 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
 
     def atom():
         tok = take()
-        m = re.match(r"^(has|lacks|held|origin|approval|anyattr|via|flag)\s*\((.*)\)$", tok, re.I)
+        m = re.match(r"^(first_seen|has|lacks|held|origin|approval|anyattr|via|flag)\s*\((.*)\)$", tok, re.I)
         if m:
             fn, arg = m.group(1).lower(), m.group(2).strip()
+            if fn == "first_seen":
+                attr, window = (part.strip() for part in arg.split(","))
+                if not re.fullmatch(r"[a-zA-Z_][\w.:-]*", attr):
+                    raise ValueError("expected a key attribute")
+                start, end = _first_window(window, valid_on)
+                attrs.add(attr)
+                field_param = param(attr)
+                # Current membership respects both clocks. History includes replaced versions
+                # of this same permitted attribute, never attributes outside the mart.
+                sql = ("SELECT DISTINCT entity FROM %s WHERE attr = %s INTERSECT "
+                       "SELECT entity FROM store WHERE entity GLOB %s AND attr = %s "
+                       "AND approval = 'approved' AND learned_at <= :k GROUP BY entity "
+                       "HAVING substr(min(learned_at),1,10) BETWEEN %s AND %s"
+                       % (base, field_param, param(kind + ":*"), field_param, param(start), param(end)))
+                atoms.append(("%s [%s..%s]" % (tok, start, end), sql))
+                return sql
             if fn == "via":
                 return via(tok, arg)
             if fn == "flag":
@@ -2679,7 +2722,7 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         sql = expression()
         if pos["i"] != len(toks):
             raise ValueError("unexpected %r" % toks[pos["i"]])
-    except (ValueError, IndexError) as e:
+    except (ValueError, IndexError, OverflowError, OSError) as e:
         return {"status": "can't read the expression: %s" % e, "kind": kind, "expr": expr}
     if not attrs and not path_attrs and not flag_refs:
         return {"status": "the expression reads no attribute: nothing for the audience check to clear", "kind": kind, "expr": expr}

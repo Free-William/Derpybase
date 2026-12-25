@@ -700,8 +700,8 @@ def resume_request(conn, state, by, at, **decision):
     ctx["at"], ctx["on"] = at, max(ctx.get("on") or "", _iso_date(at))
     try:
         return _resume_at(conn, state, by, decision)
-    except k.Refusal:
-        ctx["at"], ctx["on"] = before   # a refused attempt leaves the request as it was, ready for a rightful retry
+    except Exception:   # a refusal or a bad call (Antigravity's note): either way the request stays as it was
+        ctx["at"], ctx["on"] = before
         raise
 
 

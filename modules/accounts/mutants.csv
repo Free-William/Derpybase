@@ -30,4 +30,4 @@ accounts.py,"if by in (ctx[""req""].get(""req.asked_by""), ctx.get(""subject_pri
 accounts.py,    if problem:\n        raise k.Refusal([problem])\n    before =,    before =,a stale resume time is let through
 accounts.py,"ctx[""at""], ctx[""on""] = at, max(ctx.get(""on"") or """", _iso_date(at))","ctx[""at""], ctx[""on""] = at, ctx.get(""on"")","rights read on the request's day, not the day of acting"
 accounts.py,"if not problem and at < ctx[""at""]:",if False:,a person acts before the request was handled
-accounts.py,"        ctx[""at""], ctx[""on""] = before   # a refused",        pass   # a refused,a refused attempt moves the request's day
+accounts.py,"        ctx[""at""], ctx[""on""] = before\n        raise",        raise,a refused attempt moves the request's day

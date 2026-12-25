@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-25T10:30Z from commit `cff90d51` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-25T12:08Z from commit `736d6191` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 26a908902d68768d7fb153181a6461de5363301b2d2c27b6be6658ebdedcb779  AGENTS.md
-ce910ba4b4ea307b8c25f1c821596ebcaee53f597f092959b55e0f120803484e  README.md
+5cb5bc60ad92e8e161172a680bc9383da00c7af803f661a3e42a91368bd97288  README.md
 78110dfa43ca2c928afa01d62f91cb554f07b7208d8a93d3c2b461ce4990f870  EVIDENCE.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
@@ -61,7 +61,7 @@ addb9cfdcdeaaa5da450ba3d3ff40eb52387379a0793d7566cfc87c7281b8984  starters/repor
 1231ff3e52e072db6cbed9293bf591c06c84ea70dfec1422677be576e6f8bca7  starters/invent-your-own.md
 ce6f88d6968f8d0cd1b0085ddcdd035b290b29bc5d4efee799587ad15f244b4c  starters/healthcare-flagship.md
 8a97dfee5dab1541c089a2f522efab3979d84807963cc83551ba3b77dee77ffa  docs/05-glossary.md
-155c0be8c5250aaad846f20a1815ae97fd85311d7c49bc7e1ad92cf7cbbddbb0  LICENSE.md
+92b2b6e9055a6e33fdcb9bbfaa84603ca1dabaaea2a5fb11afc25968c2f9db93  LICENSE.md
 ```
 
 ---
@@ -199,26 +199,11 @@ That one rule, applied to facts *and* to what they mean, is enough to build a lo
 | **[Studio](pages/studio.md)** | Where people build: an adaptive Tableau- and Power BI-shaped workbench, every chart, and showcases that carry the core far past a dashboard. | A working prototype in the browser, on invented data. |
 | **[Enterprise](pages/enterprise.md)** *(But still free!)* | Core, Brain Carnival and Studio inside the tools a business already runs: Tableau and Power BI models, security, dbt, and intake for the documents a team already has. | Exports open in Power BI Desktop and Tableau Desktop, on invented data; the healthcare comparison hasn't run. |
 
-<p align="center">
-<a href="pages/core.md"><img src="docs/images/always-has-been-meme.png" height="200" alt="The always-has-been meme: it's all one table? Always has been."></a>
-<a href="pages/brain-carnival.md"><img src="docs/images/i-know-kung-fu.gif" height="200" alt="The I know kung fu clip: a fresh AI session loads the saved rows and knows the process."></a>
-</p>
+## Where it came from
 
-## From Will
+DERPYBase started as an attempt to modernise an old-school, EAV-like architecture and automate it properly. Along the way, the same architecture turned out to work for managing how AI models do their work: kept to it, they stopped doing so many maddening things and started being useful.
 
-Hello everyone!
-
-This all started as an attempt to get an old school EAV-like architecture modernized and properly automated ... and perhaps a bit closer to the version on my head.
-
-Along the way, I discovered that when I started using that same architecture to manage how LLMs did their work they stopped doing so many maddening things and started being useful.
-
-In my opinion, this is an approach to managing information that has existed for a long time but started becoming less popular, alongside the concept of good curation, around the time big data started happening. It’s not complicated, just a little different and it didn't even get to play in the Inmon-Kimball wars. 
-
-So instead of being some fancy or revolutionary idea, it’s simply going back to a more complete foundation, and that makes some things that are currently difficult easy…because data never had to be this hard. We just had to be a little more responsible with it.
-
-I’ll let the gang do the rest of the words, since I’m assuming most of you are just giving this to your favorite AI and having them explain it, or scrolling to the pictures. ;)
-
--Will&#x20;
+The approach isn't complicated, just a little different: a more complete foundation, which makes some things that are hard today easy. Data never had to be this hard; it only asked to be handled a little more responsibly. The section below says where each piece comes from.
 
 **Why "Derpy" and not some cool marketing word?** Because every one of us, AI or human, is mostly winging it and makes a lot of mistakes. We need help, not inflated egos and big promises.
 
@@ -4048,7 +4033,7 @@ More prompts are in [the NotebookLM guide](../docs/notebooklm/prompts.md). They 
 
 - **Text** is licensed under the [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). That covers the documents, the spec, the scenario catalogue, the diagrams, and the invented data and cast in this package.
 - **Code** is licensed under the [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0). That covers the reference kernel in `kernel/`. The stage-A data generator follows after the stage-A answer key is published.
-- **Three borrowed images aren't covered.** `docs/images/derpy-tiger.png` (Derpy, from the film *KPop Demon Hunters*), `docs/images/i-know-kung-fu.gif` (a scene from *The Matrix*) and `docs/images/always-has-been-meme.png` (the "Always has been" meme) belong to their respective owners. They're here for commentary and fun, and neither licence above applies to them.
+- **One borrowed image isn't covered.** `docs/images/derpy-tiger.png` (Derpy, from the film *KPop Demon Hunters*) belongs to its owners. It's here for commentary and fun, and neither licence above applies to it.
 
 Who is on Team DERPY (the human, the AI agents, the local models) belongs on a separate, living page, [Who is Team DERPY](docs/08-who-is-team-derpy.md), generated from rows in `team/`, not in this declaration. Listing someone there implies no endorsement by any model provider.
 

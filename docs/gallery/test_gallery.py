@@ -150,7 +150,7 @@ class FrontPage(unittest.TestCase):
         finally:
             g.README_MAX = old
 
-    def test_every_front_page_image_moves_except_the_memes(self):
+    def test_every_front_page_image_moves_except_the_header(self):
         self.assertEqual(g.check_no_stills(FRONT), [])
         bad = FRONT + '\n![A chart](docs/images/some-chart.png)\n<img align="right" src="docs/images/shot.svg">\n'
         probs = ' | '.join(g.check_no_stills(bad))

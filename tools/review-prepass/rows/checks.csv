@@ -1,0 +1,15 @@
+id,order,category,kind,title,command,when_paths,blocks,timeout,why
+C01,10,git,git_meta,Git diff scope and merge-tree check,,*,yes,60,Verifies exact base/head SHAs and merge cleanliness so old verdicts never stick to stale trees
+C02,20,syntax,syntax_warn,Python syntax and SyntaxWarning strict compile,,*.py,yes,60,Catches syntax errors and invalid escape sequences under -Werror::SyntaxWarning on touched Python files
+C03,30,hygiene,diff_hygiene,Diff-scoped security and portability hygiene,,*,yes,60,Scans added lines and touched file encodings against rows/hygiene.csv without legacy repo noise
+C04,40,data,csv_integrity,CSV structure and primary-key integrity,,*.csv,yes,60,Catches ragged CSV rows duplicate columns non-UTF-8 bytes and duplicate primary keys on touched CSVs
+C05,50,tests,path_tests,Path-routed unit and integration suites,,*,yes,600,Runs every suite routed by rows/suites.csv plus auto-discovered test_*.py in touched folders
+C06,60,mutants,path_mutants,Path-routed mutation suites,,*,yes,600,Runs tools/mutate/run.py for touched folders with mutants.csv to prove tests kill planted breaks
+C07,70,ratchet,repo_tool,Copy ratchet (dup-scan),python tools/dup-scan/check.py --root {root},*.py|*.js|*.mjs|*.html|*.css,yes,300,Prevents hand-copied runners helpers and vendored dependencies across the repository
+C08,80,ratchet,repo_tool,Core-line boundary check,python tools/core-line/check.py --root {root},*.py|*.js|*.html|*/module.csv|tools/core-line/*,yes,180,Enforces core/adapter/pack/workshop boundaries and module manifest contracts
+C09,90,domain,repo_tool,Process-log rules check,python modules/process-log/process.py check,modules/process-log/*,yes,60,Verifies process-log rows consult placement and digest integrity when process files change
+C10,91,domain,repo_tool,Process-log gates check,python modules/process-log/gates.py check,modules/process-log/*,yes,60,Verifies gates.csv and consult.csv phase integrity when gate files change
+C11,92,domain,repo_tool,Determinism ledger check,python modules/determinism/determinism.py check,modules/determinism/*,yes,60,Verifies DT1-DT8 ledger invariants when determinism rows or scripts change
+C12,93,domain,repo_tool,Forks ledger check,python modules/forks/forks.py check,modules/forks/*,yes,60,Verifies decision fork rows and receipts when modules/forks files change
+C13,94,domain,repo_tool,Derpish core and pack check,python modules/derpish/derpish.py check,modules/derpish/*,yes,180,Verifies Derpish T1-T10 pack checks and frozen core word invariants when Derpish files change
+C14,95,domain,repo_tool,Bug-class property rows check (W15),python tools/property-rows/properties.py check,tools/property-rows/*|tools/review-prepass/*|modules/derpish/*|modules/data-io/*|modules/door/*,yes,60,Verifies PR1-PR6 bug-class property rows and live non-stale mutant links when guarded subsystems change

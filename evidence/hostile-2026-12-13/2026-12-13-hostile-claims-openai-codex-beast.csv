@@ -1,0 +1,2 @@
+id,claim_family,revision,claim,verify_family,verified,notes
+OPENAI-HH-01,OpenAI,27e61d91,Kernel CLI silently ignores show --valid-on when --at is omitted.,,,"kernel/derpybase_cli.py:83. Admitted a synthetic OPEN status valid February 1–28, 2026. show --valid-on 2026-03-01 exited 0 and printed the February row. Adding --at 2026-01-02T00:00Z exited 0 and omitted it. The help text states that --valid-on goes with --at. An incomplete date query should produce a usage error. Independently reproduce before fixing. Local column names are provisional pending the source CSV."

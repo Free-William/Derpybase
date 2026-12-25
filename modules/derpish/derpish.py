@@ -226,7 +226,7 @@ def day_of_month(month, n):
 
 
 def share_out(amount, groups):
-    keys = held_last(groups)
+    keys = group_keys(groups)
     total = sum(groups[k] for k in keys)
     if not keys or total == 0:
         return {}
@@ -252,6 +252,16 @@ class Held:
 
     def __init__(self, note, kind=None):
         self.note, self.kind = note, kind   # kind: one of rows/unsure.csv (missing, cannot judge, ...) when said
+
+    @staticmethod
+    def join(errors):
+        """Join distinct diagnostics without parsing punctuation in user data."""
+        errors = list(errors)
+        by_note = {str(error.note): error for error in errors}
+        kinds = {error.kind for error in errors}
+        if len(by_note) == len(kinds) == 1:
+            return next(iter(by_note.values()))
+        return Held("; ".join(sorted(by_note)), kinds.pop() if len(kinds) == 1 else "cannot judge")
 
     def __eq__(self, other):
         return isinstance(other, Held) and other.note == self.note and other.kind == self.kind
@@ -287,11 +297,10 @@ def days_after(d, n):
 def _ends(xs, what, pick):
     if not xs:
         return Held("nothing to take the %s of" % what)
-    for x in xs:
-        if x is None:
-            return Held("a missing one, so the %s is not known" % what, "missing")
-        if isinstance(x, Held):
-            return x
+    errors = [Held("a missing one, so the %s is not known" % what, "missing")
+              if x is None else x for x in xs if x is None or isinstance(x, Held)]
+    if errors:
+        return Held.join(errors)
     return pick(xs)
 
 
@@ -713,6 +722,8 @@ def _held2(f, what):
 def _both(a, b):
     if (a is False or (not isinstance(a, Held) and not a)) or (b is False or (not isinstance(b, Held) and not b)):
         return False
+    if isinstance(a, Held) and isinstance(b, Held):
+        return Held.join([a, b])
     return a if isinstance(a, Held) else b if isinstance(b, Held) else True
 
 
@@ -723,7 +734,8 @@ def _any_of(a, b):
 
 
 def unsure_kinds():
-    return [r["kind"] for r in csv.DictReader(open(os.path.join(ROWS, "unsure.csv"), encoding="utf-8"))]
+    with open(os.path.join(ROWS, "unsure.csv"), encoding="utf-8") as source:
+        return [r["kind"] for r in csv.DictReader(source)]
 
 
 def unsure_as(kind, note):
@@ -855,6 +867,10 @@ def is_empty(t):
 class Counted(dict):
     """A partial result. Complete results keep their original scalar shape."""
 
+    # Preserve the two-key public result while distinguishing a real zero from
+    # the additive identity of a pile containing only missing members.
+    empty = False
+
 
 def counted_total(xs, average=False):
     if isinstance(xs, Held):
@@ -868,6 +884,8 @@ def counted_total(xs, average=False):
         for x in xs:
             if isinstance(x, Counted):
                 missing += x["held"]
+                if x.empty:
+                    continue
                 x = x["value"]
                 if isinstance(x, Held):
                     continue
@@ -879,7 +897,11 @@ def counted_total(xs, average=False):
 
     total = sum(values())
     value = divided_by(total, present) if average else total
-    return Counted(value=value, held=missing) if missing else value
+    if not missing:
+        return value
+    result = Counted(value=value, held=missing)
+    result.empty = not present
+    return result
 
 
 def total_of(groups):
@@ -899,6 +921,11 @@ def add_up_each(groups, read):
 
 
 def divide_each(totals, sizes):
+    for side in (totals, sizes):
+        if isinstance(side, Held):
+            return side
+    if totals is None or sizes is None:
+        return Held("nothing on one side of divide each", "missing")
     # The site program validates the same sample for both sums. Count that sample once.
     out = {}
     for key, total in totals.items():
@@ -917,26 +944,63 @@ def divide_each(totals, sizes):
 
 
 def add_up(xs):
-    """Sum a list of numbers, propagating the first Held or missing item cleanly."""
+    """Sum numbers or report every distinct missing or held input."""
     if isinstance(xs, Held):
         return xs
     if xs is None:
         return Held("nothing to add up", "missing")
     total = 0
+    errors = []
     for x in xs:
         if isinstance(x, Held):
-            return x
-        if x is None:
-            return Held("a missing value in add up", "missing")
-        total = total + x
-    return total
+            errors.append(x)
+        elif x is None:
+            errors.append(Held("a missing value in add up", "missing"))
+        elif not errors:
+            total += x
+    return Held.join(errors) if errors else total
 
 
 def _groups(xs, key):
     out = {}
     for x in xs:
         out.setdefault(key(x), []).append(x)
-    return {k: out[k] for k in held_last(out)}
+    return {k: out[k] for k in group_keys(out)}
+
+
+def group_keys(xs):
+    """Order group keys with SQLite's scalar class order (None, numbers, text, bytes), then dates/datetimes/tuples,
+    preserving original keys and keeping held keys last in first-seen input order (B35)."""
+    def rank(k):
+        if k is None:
+            return (0,)
+        if isinstance(k, (int, float)):
+            if isinstance(k, float) and k != k:
+                return (1, 1, 0)
+            return (1, 0, k)
+        if isinstance(k, str):
+            return (2, k)
+        if isinstance(k, (bytes, bytearray)):
+            return (3, bytes(k))
+        if isinstance(k, dt.datetime):
+            aware = 0 if (k.tzinfo is None or k.tzinfo.utcoffset(k) is None) else 1
+            return (5, aware, k)
+        if isinstance(k, dt.date):
+            return (4, k)
+        if isinstance(k, tuple):
+            return (6, tuple(rank(e) for e in k))
+        if isinstance(k, Held):
+            return (9,)
+        dec = __import__("decimal").Decimal
+        if isinstance(k, dec):
+            return (1, 1, 0) if k.is_nan() else (1, 0, k)
+        frac = __import__("fractions").Fraction
+        if isinstance(k, frac):
+            return (1, 0, k)
+        return (7, type(k).__qualname__, k)
+    items = list(xs)
+    return (sorted([k for k in items if not isinstance(k, Held)], key=rank)
+            + [k for k in items if isinstance(k, Held)])
 
 
 def held_last(xs, key=None):
@@ -982,10 +1046,10 @@ OPS = {
     "count": lambda r, xs: len(xs),
     "group": lambda r, xs, p: _groups(xs, lambda x: r.one(p, x)),
     "count_each": lambda r, g: {k: len(v) for k, v in g.items()},
-    "keys_of": lambda r, g: held_last(g),
+    "keys_of": lambda r, g: group_keys(g),
     # core building blocks (Will, 2026-12-17: core is feature complete; High only makes it shorter)
     "each_pile": lambda r, g, p: {k: r.one(p, v) for k, v in g.items()},
-    "values_of": lambda r, g: [g[k] for k in held_last(g)],
+    "values_of": lambda r, g: [g[k] for k in group_keys(g)],
     "add_up": lambda r, xs: add_up(xs),
     "in_order_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x)),
     "first_of": lambda r, xs: xs[0] if xs else Held("nothing to take the first of"),
@@ -1095,8 +1159,8 @@ OPS = {
     "rows_of_file": lambda r, d, n: list(csv.DictReader(open(os.path.join(d, n), newline="", encoding="utf-8"))),
     "is_before": _held2(lambda a, b: a < b, "is before"),
     "share_out": lambda r, a, g: share_out(a, g),
-    "first_group": lambda r, g, a: {held_last(g)[0]: a} if g else {},
-    "last_group": lambda r, g, a: {held_last(g)[-1]: a} if g else {},
+    "first_group": lambda r, g, a: {group_keys(g)[0]: a} if g else {},
+    "last_group": lambda r, g, a: {group_keys(g)[-1]: a} if g else {},
 }
 LAZY = {"either", "held_when"}   # only the branch chosen is worked out
 

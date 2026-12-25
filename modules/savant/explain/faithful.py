@@ -262,30 +262,108 @@ _NON_MODIFIER_WORDS = frozenset({
 _ALL_DOMAIN_WORDS = frozenset(w for dom in DOMAINS.values() for w in dom)
 _LABEL_REF_PREFIX = re.compile(
     r"(?:(?<![a-z0-9])(?:captioned|labeled|labelled|named|titled|called|"
-    r"(?:shown|displayed|labeled|labelled|named|titled|called)\s+as)\s+|"
+    r"(?:labeled|labelled|named|titled|called)\s+as)\s+|"
     r"(?<![a-z0-9])(?:caption|label|title|name|folder)\s*:\s*)$",
     re.I,
 )
+_PASSIVE_DISPLAY_AS_SUFFIX = re.compile(r"(?<![a-z0-9])(?:shown|displayed)\s+as\s+$", re.I)
+_CLAUSE_START_BEFORE_SUBJ = r"(?:^|[.!?;:(\n]\s*|,\s*|\b(?:that|where|and|but|while|so)\s+)"
+_DISPLAY_COPULA = r"(?:(?:is|was|will\s+be|would\s+be|should\s+be|to\s+be|can\s+be|may\s+be)\s+)?"
+_NOUN_HEAD_END = r"(?![a-z0-9_']|\s+(?:aggregation|summarization|summary|calculation|rollup)\b)"
+_LABEL_AS_COMPLEMENT = (
+    r"\s+as\s+(?:"
+    r"(?:(?:a|an|the)\s+)?(?:(?:foreign|primary|surrogate|technical|hidden|visible)\s+)?"
+    r"(?:measure|dimension|date|key|column|field)" + _NOUN_HEAD_END + r"|"
+    r"(?:(?:a|an|the|its)\s+)?(?:caption|label|display\s+name|title|name)" + _NOUN_HEAD_END +
+    r")"
+)
 _LABEL_SHOW_PREFIX = re.compile(r"(?:(?<![a-z0-9])(?:show|shows|display|displays)\s+)$", re.I)
-_LABEL_AS_SUFFIX = re.compile(r"^\s+as\b", re.I)
+_LABEL_SHOW_AS_SUFFIX = re.compile(r"^" + _LABEL_AS_COMPLEMENT, re.I)
 _FOLDER_PREP_PREFIX = re.compile(r"(?:(?<![a-z0-9])(?:in|under|into)\s+(?:the\s+)?)$", re.I)
 _FOLDER_SUFFIX = re.compile(r"^\s+folder\b", re.I)
 _SENTENCE_START_PREFIX = re.compile(r"(?:^|[.!?\n]\s+)$")
 _LABEL_SUBJECT_SUFFIX = re.compile(
     r"^(?:\s*\([^)]*\))?"
     r"(?:\s+(?:is|was|looks\s+like|appears\s+to\s+be|should\s+be|would\s+be)\s+"
-    r"(?:(?:a|an)\s+)?(?:measure|dimension|date|key|column|field|shown|hidden|proposed|"
-    r"summarized|summed|averaged|counted|aggregated|captioned|labeled|labelled|in\s+the\b)|"
-    r"\s+(?:is|was)\s+the\s+(?:column|field|caption|label)\b|"
+    r"(?:(?:a|an)\s+)?(?:(?:measure|dimension|date|key|column|field)" + _NOUN_HEAD_END +
+    r"|shown(?=$|[.,;!]|\s+(?:rather\s+than|instead\s+of|not\s+hidden|and\b|in\s+the\s+[a-z0-9_ -]+\s+folder\b))"
+    r"|proposed(?!\s+as\b)"
+    r"|hidden|summarized|summed|averaged|counted|aggregated|captioned|labeled|labelled|in\s+the\b)|"
+    r"\s+(?:is|was|should\s+be|would\s+be)\s+(?:shown|proposed)" + _LABEL_AS_COMPLEMENT + r"|"
+    r"\s+(?:is|was)\s+the\s+(?:column|field|caption|label)" + _NOUN_HEAD_END + r"|"
     r"\s+(?:belongs|lives|sits|appears)\s+in\b)",
+    re.I,
+)
+_PASSIVE_AGG_AFTER = re.compile(
+    r"^\s+(?:by\s+default\b|as\s+(?:(?:a|an|the|its)\s+)?(?:default\s+)?(?:aggregation|summarization|summary|calculation|rollup)\b)",
     re.I,
 )
 
 
-def _is_multiword_label_context(before, after):
+def _subject_names(rows):
+    """Normalized subject identifiers from rows (e.g. 'fct_claim.paid_amt', 'paid_amt')."""
+    seen, out = set(), []
+    for r in rows:
+        subj = (r.get("subject") or "").strip().lower()
+        if not subj:
+            continue
+        short = subj.split(":", 1)[1] if ":" in subj else subj
+        for cand in (subj, short, short.rsplit(".", 1)[-1]):
+            cand = cand.strip()
+            if cand and cand not in seen:
+                seen.add(cand)
+                out.append(cand)
+    out.sort(key=len, reverse=True)
+    return out
+
+
+def _is_passive_display_label_context(before, after, rows):
+    """True only when passive 'shown/displayed as' clearly refers to the field or its label."""
+    if not _PASSIVE_DISPLAY_AS_SUFFIX.search(before):
+        return False
+    if _PASSIVE_AGG_AFTER.search(after):
+        return False
+    prefix = _PASSIVE_DISPLAY_AS_SUFFIX.sub("", before)
+    subj_parts = [re.escape(s) for s in _subject_names(rows)]
+    label_noun = r"(?:(?:column|field)\s+)?(?:caption|label|display\s+name|title|name)" + _NOUN_HEAD_END
+    owners = [r"(?:the|its|this|that|(?:the\s+)?(?:column|field)(?:'s)?)"]
+    if subj_parts:
+        owners.append(r"(?:%s)'s" % "|".join(subj_parts))
+    subj_choices = [
+        r"(?:the|this|that)\s+(?:column|field)" + _NOUN_HEAD_END,
+        r"(?:%s)\s+%s" % ("|".join(owners), label_noun),
+    ]
+    if subj_parts:
+        subj_choices.append(r"(?:%s)(?![a-z0-9_.'])" % "|".join(subj_parts))
+    field_or_label = r"(?:%s)" % "|".join(subj_choices)
+    if re.search(
+        _CLAUSE_START_BEFORE_SUBJ + field_or_label + r"(?:\s*\([^)]*\))?\s+" + _DISPLAY_COPULA + r"$",
+        prefix,
+        re.I,
+    ):
+        return True
+    clause = re.split(r"[.!?;:\n]", prefix)[-1].lstrip()
+    m_head = re.match(
+        r"^" + field_or_label + r"(?:\s*\([^)]*\))?\s+"
+        r"(?:is|was|looks\s+like|appears\s+to\s+be|should\s+be|would\s+be)\b",
+        clause,
+        re.I,
+    )
+    m_tail = re.search(r"\band\s+" + _DISPLAY_COPULA + r"$", clause, re.I)
+    if m_head and m_tail and m_head.end() <= m_tail.start():
+        middle = clause[m_head.end():m_tail.start()]
+        if (not re.search(r"\b(?:aggregation|summarization|summary|calculation|chart|visual|report)\b", middle, re.I)
+                and not re.search(r"(?:,|\band\b|\bbut\b|\bwhile\b)[^.!?;:\n]*\b(?:is|are|was|were)\b", middle, re.I)):
+            return True
+    return False
+
+
+def _is_multiword_label_context(before, after, rows=()):
     if _LABEL_REF_PREFIX.search(before):
         return True
-    if _LABEL_SHOW_PREFIX.search(before) and _LABEL_AS_SUFFIX.search(after):
+    if _is_passive_display_label_context(before, after, rows):
+        return True
+    if _LABEL_SHOW_PREFIX.search(before) and _LABEL_SHOW_AS_SUFFIX.search(after):
         return True
     if _FOLDER_PREP_PREFIX.search(before) and _FOLDER_SUFFIX.search(after):
         return True
@@ -318,7 +396,7 @@ def _mask_multiword_labels(plain, rows):
         out, pos = [], 0
         for m in pat.finditer(plain):
             out.append(plain[pos:m.start()])
-            if _is_multiword_label_context(plain[:m.start()], plain[m.end():]):
+            if _is_multiword_label_context(plain[:m.start()], plain[m.end():], rows):
                 out.append(" ")
             else:
                 out.append(m.group(0))

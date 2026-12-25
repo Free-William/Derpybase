@@ -449,7 +449,7 @@ class TemplateExplain(unittest.TestCase):
                 self.assertTrue(any("key" in msg for _, msg in res["rejected"]), res["rejected"])
 
     def test_distinct_count_caption_rejects_false_aggregation_claims_but_keeps_label_and_subject_refs(self):
-        # Exact review repro from PR 1126 recheck: caption "Distinct count" while summarize=sum.
+        # Exact review repros from PR 1126 rechecks: caption "Distinct count" while summarize=sum.
         rows = [dict(r) for r in SAMPLE_ROWS]
         next(r for r in rows if r["attr"] == "caption")["value"] = "Distinct count"
         for bad in (
@@ -459,6 +459,18 @@ class TemplateExplain(unittest.TestCase):
             "Distinct count is the default aggregation.",
             "Distinct count is used.",
             "The chart shows distinct count.",
+            "The default aggregation is shown as distinct count.",
+            "The aggregation is displayed as distinct count.",
+            "The chart shows distinct count as the default aggregation.",
+            "The proposal shows distinct count as the default aggregation.",
+            "The chart displays distinct count as the measure's default aggregation.",
+            "The aggregation of the column is shown as distinct count.",
+            "It is shown as distinct count.",
+            "Distinct count is shown as the default aggregation.",
+            "Distinct count is shown in the chart as the default aggregation.",
+            "Distinct count is the field's default aggregation.",
+            "The column is shown as distinct count by default.",
+            "paid_amt is shown as distinct count by default.",
         ):
             with self.subTest(bad=bad):
                 res = TE.serve_explain(rows, rewrite=bad)
@@ -466,13 +478,18 @@ class TemplateExplain(unittest.TestCase):
                 self.assertEqual(res["source"], "template")
                 self.assertTrue(any("count" in msg for _, msg in res["rejected"]), res["rejected"])
 
-        # Positive controls: subject position and explicit label-reference cues pass.
+        # Positive controls: subject position, explicit label-reference cues, and field/label display wording pass.
         for good in (
             "Distinct count is a measure summed by default in Claims.",
             "Distinct count (paid_amt) is a measure (99% sure), summed by default.",
             "paid_amt is a measure summed by default. Caption: Distinct count.",
             "paid_amt is a measure captioned Distinct count and summed by default.",
+            "paid_amt is shown as Distinct count.",
+            "The column is displayed as Distinct count.",
+            "Its caption is shown as Distinct count.",
+            "paid_amt is a measure summed by default and shown as Distinct count.",
             "The proposal would show Distinct count as a measure summed by default.",
+            "The proposal shows Distinct count as the label.",
         ):
             with self.subTest(good=good):
                 res = TE.serve_explain(rows, rewrite=good)

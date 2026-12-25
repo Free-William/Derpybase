@@ -1,0 +1,17 @@
+key,value
+id,claims
+version,0.1.0
+kind,pack
+title,Claims
+for,"Independent checks by default, scaled to stakes (standard Q2): claims as rows with their maker's family, stakes rules that say which claims need a check from another family or a reproduction, check rows added automatically, the maker's own family refused, and a check that counts what is still unchecked"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,python modules/claims/claims.py check --stops
+tests,python -m unittest modules/claims/test_claims.py
+status_design,proposed
+status_source,first pass
+status_run,"21 tests in a cloud container; 20 real claims from the why-hard README: 16 numbers reproduced from their rows by recipe, 3 findings waiting on another family (rows/stops.csv), 1 aside needs none"

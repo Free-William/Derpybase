@@ -1,0 +1,153 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Tests for claims.py: the real why-hard claims pass with their stops, the rules make check rows, and planted bad
+rows and mutants are caught."""
+import copy
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import claims  # noqa: E402
+
+DATA = claims.load()
+README = "modules/timelines/why-hard/README.md"
+
+
+def claim(**kw):
+    base = {"claim": "T1", "set": "test", "text": "planted", "where": README,
+            "quote": "Three roots hold 96%", "stakes_kind": "finding", "made_by": "anthropic"}
+    base.update(kw)
+    return base
+
+
+def fresh(*planted):
+    d = copy.deepcopy(DATA)
+    d["claims"].extend(planted)
+    return d
+
+
+def codes(d, stops=True):
+    return {c for c, _, _ in claims.check(d, stops=stops)}
+
+
+class RealSet(unittest.TestCase):
+    def test_real_set_passes_with_its_stops(self):
+        self.assertEqual(claims.check(copy.deepcopy(DATA), stops=True), [])
+
+    def test_check_counts_the_unchecked_and_fails_on_any(self):
+        d = copy.deepcopy(DATA)
+        self.assertEqual(claims.unchecked(d), [("WH17", "other-family"), ("WH18", "other-family"),
+                                               ("WH19", "other-family")])
+        self.assertEqual(codes(d, stops=False), {"CL9"})
+
+    def test_every_number_reproduces_from_its_rows(self):
+        out = claims.reproduce(copy.deepcopy(DATA))
+        self.assertEqual(len(out), 16)
+        self.assertEqual([o for o in out if o[1] != o[2]], [])
+
+    def test_plan_on_the_real_set_adds_nothing(self):
+        self.assertEqual(claims.plan(copy.deepcopy(DATA)), [])
+
+    def test_the_aside_needs_no_check(self):
+        wh20 = next(c for c in DATA["claims"] if c["claim"] == "WH20")
+        self.assertEqual(claims.needs_for(wh20, DATA), [])
+
+
+class Rules(unittest.TestCase):
+    def test_planted_high_stakes_claim_gets_a_pending_other_family_row(self):
+        d = fresh(claim())
+        self.assertIn("CL4", codes(d))
+        new = claims.plan(d, today="2026-12-25")
+        self.assertEqual([(r["claim"], r["need"], r["refuse_family"], r["verdict"]) for r in new],
+                         [("T1", "other-family", "anthropic", "pending")])
+        self.assertIn(("T1", "other-family"), claims.unchecked(d))
+        self.assertEqual(codes(d), {"CL9"})
+
+    def test_same_family_check_is_refused(self):
+        d = fresh(claim())
+        claims.plan(d)
+        with self.assertRaisesRegex(ValueError, "refused: anthropic made T1"):
+            claims.sign(d, "T1", "other-family", "anthropic", "stands", "read it")
+        self.assertIn(("T1", "other-family"), claims.unchecked(d))
+
+    def test_a_tool_cannot_sign_a_judgement(self):
+        d = fresh(claim())
+        claims.plan(d)
+        with self.assertRaisesRegex(ValueError, "checker of kind"):
+            claims.sign(d, "T1", "other-family", "tool", "stands", "ran")
+
+    def test_another_family_closes_it(self):
+        d = fresh(claim())
+        claims.plan(d)
+        claims.sign(d, "T1", "other-family", "openai", "stands", "Codex review, link")
+        self.assertNotIn(("T1", "other-family"), claims.unchecked(d))
+        self.assertEqual(codes(d), set())
+
+    def test_low_stakes_claims_need_none(self):
+        d = fresh(claim(claim="T2", stakes_kind="label"), claim(claim="T3", stakes_kind="aside"))
+        self.assertEqual(claims.plan(d), [])
+        self.assertEqual(codes(d), set())
+
+    def test_security_needs_two_checks(self):
+        d = fresh(claim(stakes_kind="security"))
+        self.assertEqual(sorted(r["need"] for r in claims.plan(d)), ["other-family", "reproduction"])
+
+    def test_a_wrong_number_is_caught_by_its_recipe(self):
+        d = fresh(claim(claim="T4", stakes_kind="number-in-docs", quote="21,073 host lines"))
+        d["reproduce"].append({"claim": "T4", "op": "count", "file": "modules/timelines/why-hard/rows/gaps.csv",
+                               "column": "", "where_column": "", "where_value": "", "expect": "16", "why": "x"})
+        claims.plan(d)
+        claims.reproduce(d)
+        self.assertIn("CL7", codes(d))
+
+
+class Mutants(unittest.TestCase):
+    def test_threshold_row_removed(self):
+        d = fresh(claim())
+        d["policy"] = [r for r in d["policy"] if r["key"] != "threshold"]
+        self.assertEqual(claims.plan(d), [])
+        self.assertIn("CL1", codes(d))
+
+    def test_same_family_written_straight_into_checks(self):
+        d = fresh(claim())
+        claims.plan(d)
+        d["checks"][-1].update(checked_by="anthropic", verdict="stands", evidence="self")
+        self.assertIn("CL6", codes(d))
+
+    def test_check_row_deleted(self):
+        d = copy.deepcopy(DATA)
+        d["checks"] = [c for c in d["checks"] if c["claim"] != "WH01"]
+        self.assertIn("CL4", codes(d))
+
+    def test_stale_number_no_longer_reproduces(self):
+        d = copy.deepcopy(DATA)
+        next(r for r in d["reproduce"] if r["claim"] == "WH05")["expect"] = "18"
+        self.assertIn("CL8", codes(d))
+
+    def test_doc_changed_under_the_claim(self):
+        d = copy.deepcopy(DATA)
+        d["claims"][0]["quote"] = "21,074 host lines"
+        self.assertIn("CL10", codes(d))
+
+    def test_rule_without_why(self):
+        d = copy.deepcopy(DATA)
+        d["stakes"][0]["why"] = ""
+        self.assertIn("CL2", codes(d))
+
+    def test_unknown_stakes_kind(self):
+        self.assertIn("CL3", codes(fresh(claim(stakes_kind="vibes"))))
+
+    def test_stop_for_a_closed_check(self):
+        d = copy.deepcopy(DATA)
+        claims.sign(d, "WH17", "other-family", "openai", "stands", "review")
+        self.assertIn("CL9", codes(d))
+
+    def test_unlisted_unchecked_claim(self):
+        d = fresh(claim())
+        claims.plan(d)
+        self.assertIn("CL9", codes(d))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,75 @@
+# Claims
+
+Independent checks are the default for any claim, scaled to its stakes. This is standard Q2 in
+[`../timelines/why-hard/rows/responsible.csv`](../timelines/why-hard/rows/responsible.csv). Its measure: claims above a
+stakes threshold get an independent check row automatically, and a check counts unchecked claims.
+
+Before this, independent checks happened by habit: challenge rounds (P35), side-by-side takes (P39) and cross-family
+pull request reviews. A small number in a README got no second look unless someone thought of it. P22 asks every agent
+to label a claim observed, inferred or unverified; this module says which claims need more than a label.
+
+## How it works
+
+1. **A claim is a row** in [`rows/claims.csv`](rows/claims.csv): an id, the text, the file it is in, an exact quote
+   from that file, its stakes kind and the model family that made it.
+2. **The rules are rows.** [`rules/stakes.csv`](rules/stakes.csv) gives each stakes kind a number and the checks it
+   needs. [`rules/policy.csv`](rules/policy.csv) holds the threshold (2 today). [`rules/families.csv`](rules/families.csv)
+   says which family is an agent, a person or a tool. [`rules/needs.csv`](rules/needs.csv) says which checkers each
+   need accepts. Every rule row has a why.
+
+   | Stakes kind | Stakes | Needs |
+   |---|---:|---|
+   | aside | 0 | none |
+   | label (a P22-labelled chat claim) | 1 | none |
+   | number-in-docs | 2 | reproduction |
+   | finding | 3 | other family |
+   | release-note | 3 | reproduction and other family |
+   | merge | 3 | other family |
+   | security | 4 | other family and reproduction |
+
+3. **`claims.py plan`** adds a pending row to [`rows/checks.csv`](rows/checks.csv) for every need of every claim at or
+   above the threshold, naming the maker's family as the one that may not check it. It only appends.
+4. **`claims.py reproduce`** reruns the recipe rows in [`rows/reproduce.csv`](rows/reproduce.csv) (count, sum or read a
+   value from the rows a number came from) and fills the pending reproduction checks, signed `tool`.
+5. **`claims.py sign CLAIM NEED FAMILY VERDICT EVIDENCE`** records a check by another family or a person. It refuses
+   the maker's own family, and it refuses a tool for a judgement check.
+6. **`claims.py check`** counts unchecked claims at or above the threshold and fails on any. `check --stops` passes only
+   if the unchecked claims are exactly the rows in [`rows/stops.csv`](rows/stops.csv), each with what is left and why.
+
+## The checks
+
+| Code | What fails |
+|---|---|
+| CL1 | No threshold row (every claim would slip through) |
+| CL2 | A rule, recipe or stop row has no why |
+| CL3 | A claim's stakes kind or family is unknown, or a stakes kind names an unknown need |
+| CL4 | A claim at or above the threshold is missing a check row |
+| CL5 | A check row is for an unknown claim, or names the wrong family to refuse |
+| CL6 | A finished check was done by the maker's own family, by a checker kind the need does not accept, or has no evidence |
+| CL7 | A check found the claim wrong |
+| CL8 | A number signed by its recipe no longer reproduces |
+| CL9 | An unchecked claim (without `--stops`: any; with it: any not listed, or a stop that is no longer needed) |
+| CL10 | The claim's quote is no longer in its file (the doc changed, so the claim needs a fresh look) |
+
+## The first real set
+
+20 claims from the why-hard README (read only, not edited), all made by Claude:
+
+- 16 numbers (host lines, shares, era, gap, standard and change counts, lookup sizes) are reproduced by recipe from
+  the rows and views they came from. All 16 match.
+- 3 headline findings need another family's reading. They are open, listed in `rows/stops.csv`.
+- 1 timing, which the README itself calls "a note, not a claim", is an aside and needs none.
+
+```
+python modules/claims/claims.py check            # claims: 20, at or above threshold 2: 19, check rows: 19, unchecked: 3
+python modules/claims/claims.py check --stops    # passes: the 3 unchecked are exactly the stops
+python -m unittest modules/claims/test_claims.py # 21 tests
+```
+
+## What is still open
+
+- The three findings wait for Codex, Gemini or a person to sign them.
+- The recipes were written by Claude, the same family that wrote the README. A tool recompute is independent of the
+  writer's memory, but another family should read the recipes once.
+- Claims are added by hand. Nothing yet turns a pull request's numbers or a merge into claim rows by itself, so
+  "automatically" today means: once a claim is a row, its check rows follow from the rules without anyone deciding.

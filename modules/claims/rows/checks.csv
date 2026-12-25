@@ -1,0 +1,20 @@
+claim,need,refuse_family,checked_by,verdict,evidence,date
+WH01,reproduction,anthropic,tool,stands,"rows/reproduce.csv sum modules/timelines/why-hard/views/roots.csv: got 21073, claim says 21073",2026-12-25
+WH02,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/views/roots.csv: got 11840, claim says 11840",2026-12-25
+WH03,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/views/roots.csv: got 56.2%, claim says 56.2%",2026-12-25
+WH04,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/views/roots.csv: got 7473, claim says 7473",2026-12-25
+WH05,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/steps.csv: got 17, claim says 17",2026-12-25
+WH06,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/gaps.csv: got 15, claim says 15",2026-12-25
+WH07,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/gaps.csv: got 15, claim says 15",2026-12-25
+WH08,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 24, claim says 24",2026-12-25
+WH09,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 19, claim says 19",2026-12-25
+WH10,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 5, claim says 5",2026-12-25
+WH11,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 11, claim says 11",2026-12-25
+WH12,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/ours.csv: got 16, claim says 16",2026-12-25
+WH13,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/ours.csv: got 11, claim says 11",2026-12-25
+WH14,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/tries/lut/lut.csv: got 2048, claim says 2048",2026-12-25
+WH15,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/tries/lut/table.csv: got 13, claim says 13",2026-12-25
+WH16,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/views/standards.csv: got 0, claim says 0",2026-12-25
+WH17,other-family,anthropic,,pending,,2026-12-25
+WH18,other-family,anthropic,,pending,,2026-12-25
+WH19,other-family,anthropic,,pending,,2026-12-25

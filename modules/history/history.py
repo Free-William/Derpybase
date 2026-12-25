@@ -35,7 +35,20 @@ class Refused(Exception):
 
 def rd(name, rows=ROWS):
     p = os.path.join(rows, name + '.csv')
-    if not os.path.exists(p):
+    out = []
+    if os.path.exists(p):
+        with open(p, newline='', encoding='utf-8') as f:
+            out = list(csv.DictReader(f))
+    if name == 'screen':
+        out += private_screen()
+    return out
+
+
+def private_screen():
+    """Extra screen rows kept outside the repo (same columns as rows/screen.csv), from the file that
+    DERPY_PRIVATE_SCREEN names. Terms that must never be published live there, not here."""
+    p = os.environ.get('DERPY_PRIVATE_SCREEN', '')
+    if not p or not os.path.exists(p):
         return []
     with open(p, newline='', encoding='utf-8') as f:
         return list(csv.DictReader(f))
@@ -69,10 +82,7 @@ def screen(texts, rules=None):
     rules = rules if rules is not None else rd('screen')
     hit = []
     for r in rules:
-        pat = r['pattern']
-        if pat.startswith('hex:'):  # a term that must not appear in the public repo, even in the screen itself
-            pat = bytes.fromhex(pat[4:]).decode('utf-8')
-        rx = re.compile(pat, re.I)
+        rx = re.compile(r['pattern'], re.I)
         if any(rx.search(t or '') for t in texts):
             hit.append(r['id'])
     return hit

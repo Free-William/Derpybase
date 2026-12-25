@@ -1,5 +1,5 @@
 file,program,scope,chain,nodes,arms,tests,tries,complete,dead,status
-modules/derpish/findings/kernel/steps.csv,gate,kernel/gate,outcome,12,13,11,960,yes,,ok
+modules/derpish/findings/kernel/steps.csv,gate,kernel/gate,outcome,12,13,12,1920,yes,,ok
 modules/derpish/findings/walk/pack/steps.csv,headroom,code/walk,week factor,1,2,1,2,yes,,ok
 modules/derpish/findings/walk/pack/steps.csv,headroom,code/walk,answer,2,3,2,4,yes,,ok
 modules/derpish/findings/walk/pack/steps.csv,ink for,code/walk,answer,4,5,4,16,yes,,ok

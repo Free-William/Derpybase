@@ -168,6 +168,8 @@ def main():
     possible = sum(1 for b in itertools.product((0, 1), repeat=11)
                    if not any(b[x] and b[y] == (1 if neg else 0) for x, y, neg in rules))
     gate = next(r for r in rows if r["program"] == "gate")
+    # tests the lut try doesn't list yet (kernel v0.3.7 added 'overlaps') have no guarantee rows, so each doubles it
+    possible *= 2 ** max(0, int(gate["tests"]) - len(names))
     ok(int(gate["tries"]) == possible, "the gate's possible combinations match lut/implied.csv (%s vs %d)" % (gate["tries"], possible))
 
     print("%d checks, %d failed" % tuple(RUN))

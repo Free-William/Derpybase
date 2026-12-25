@@ -35,7 +35,7 @@ M = [
   'if e in approved_ents and e not in pending_ents:\n                        out.append((e, approved_ents[e]))'),
  ('for depth in range(len(parts), 0, -1):', 'for depth in range(1, len(parts) + 1):'),
  ('if len(small) == 1 and len(cells) > 1:', 'if False:'),
- ('small = sorted(g for g, v in cells.items() if v["rows"] < n)', 'small = []'),
+ ('small = sorted((g for g, v in cells.items() if v["rows"] < n), key=group_key)', 'small = []'),
  ('out["columns"][a] = max(ts, key=lambda t: RESTRICT[t["treatment"]])', 'out["columns"][a] = ts[0]'),
  ('if all(d[ent]["visible"] for d in decisions):', 'if decisions[0][ent]["visible"]:'),
  ('return "ai_read" if snap.kind(p) == "agent" else "view"', 'return "view"'),

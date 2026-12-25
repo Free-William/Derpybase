@@ -2521,6 +2521,60 @@ def _window_start(end, n, unit):
     raise ValueError("a window is counted in days, months or years, not %r" % unit)
 
 
+def _tree_parents(conn, tree, known_at, valid_on):
+    if not re.fullmatch(r"[a-zA-Z_][\w.-]*", tree):
+        raise ValueError("invalid tree name")
+    query = ("SELECT DISTINCT entity, value FROM store WHERE entity GLOB :tree AND attr='parent' "
+             "AND approval='approved' AND learned_at <= :k AND (superseded_at IS NULL OR superseded_at > :k)")
+    if valid_on:
+        query += " AND " + covers_day("", ":v")
+    parents = {}
+    for child, parent in conn.execute(query, dict(tree=tree + ":*", k=known_at, v=valid_on)):
+        if not parent or not parent.startswith(tree + ":"):
+            raise ValueError("tree %s: parent outside tree" % tree)
+        if child in parents:
+            raise ValueError("tree %s: %s has two parents on this date" % (tree, child))
+        parents[child] = parent
+    checked = set()
+    for node in parents:
+        seen = set()
+        while node in parents and node not in checked:
+            if node in seen:
+                raise ValueError("tree %s: a cycle at %s" % (tree, node))
+            seen.add(node)
+            node = parents[node]
+        checked.update(seen)
+    return parents
+
+
+def tree_closure(conn, tree, known_at=None, valid_on=None):
+    """Build a connection-local snapshot of approved parent edges, including depth zero.
+    Internal metadata surface. The caller owns the returned temp table and drops it after use.
+    """
+    parents = _tree_parents(conn, tree, known_at or "9999-12-31T23:59:59Z", valid_on)
+
+    def rows():
+        for child in sorted(set(parents) | set(parents.values())):
+            node, depth = child, 0
+            while node:
+                yield node, child, depth
+                node, depth = parents.get(node), depth + 1
+
+    _ks_seq["n"] += 1
+    table = "temp.tree_%d" % _ks_seq["n"]
+    conn.execute("SAVEPOINT build_tree")
+    try:
+        conn.execute("CREATE TEMP TABLE %s(ancestor TEXT, descendant TEXT, depth INTEGER, "
+                     "PRIMARY KEY(ancestor, descendant)) WITHOUT ROWID" % table)
+        conn.executemany("INSERT INTO %s VALUES(?,?,?)" % table, rows())
+    except Exception:
+        conn.execute("ROLLBACK TO build_tree")
+        raise
+    finally:
+        conn.execute("RELEASE build_tree")
+    return table
+
+
 def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, _use=None):
     """A Boolean key filter on the tall side: which `kind` keys have, or lack, values or metadata. Atoms:
         first_seen(key_attribute,window)  first approved appearance of the named key attribute through valid_on
@@ -2534,6 +2588,8 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
             Round F: a step may carry a hop filter in braces, a key set on the kind that step reaches, e.g.
             via(~member_key{relation in (sibling|parent)}/relative_key{via(~member_key{admit_date within 30 days})}).
             A path that ends on the kind it started from never reaches the starting key itself (no self-relatives).
+        count_via(steps) >= 2 or sum_via(steps/paid) > 100 (also min_via, max_via).
+            Each subject counts a reached fact once. Amounts require one approved numeric value per reached fact.
         attr within N days|months|years   a date in the window that ends on the question's as-of date (valid_on or known_at)
         attr in valueset(name) or valueset(name, date_attr)   membership in a value set (vsm: rows), on the fact's own date if named
         under(attr, tree:node)   the value is that node or below it in a tree of `parent` rows (cycles and two parents refused)
@@ -2616,7 +2672,7 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
 
     def atom():
         tok = take()
-        m = re.match(r"^(first_seen|has|lacks|held|origin|approval|anyattr|via|flag|under)\s*\((.*)\)$", tok, re.I)
+        m = re.match(r"^(first_seen|has|lacks|held|origin|approval|anyattr|via|[a-z]+_via|flag|under)\s*\((.*)\)$", tok, re.I)
         if m:
             fn, arg = m.group(1).lower(), m.group(2).strip()
             if fn == "first_seen":
@@ -2635,8 +2691,8 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
                        % (base, field_param, param(kind + ":*"), field_param, param(start), param(end)))
                 atoms.append(("%s [%s..%s]" % (tok, start, end), sql))
                 return sql
-            if fn == "via":
-                return via(tok, arg)
+            if fn == "via" or fn.endswith("_via"):
+                return via(tok, arg, fn)
             if fn == "under":
                 return under(tok, arg)
             if fn == "flag":
@@ -2762,13 +2818,9 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         attrs.add(attr)
         parents = ("SELECT entity, value FROM store WHERE entity GLOB %s AND attr = 'parent' AND approval = 'approved'"
                    " AND %s" % (param(tree + ":*"), asof))
-        two = conn.execute("SELECT entity FROM (%s) GROUP BY entity HAVING COUNT(DISTINCT value) > 1 LIMIT 1" % parents, args).fetchone()
-        if two:
-            raise ValueError("tree %s: %s has two parents on this date" % (tree, two[0]))
-        walk = ("WITH RECURSIVE d(n, depth) AS (SELECT %s, 0 UNION ALL SELECT p.entity, d.depth + 1 FROM (%s) p JOIN d ON p.value = d.n"
-                " WHERE d.depth < 64) " % (param(root), parents))
-        if conn.execute(walk + "SELECT MAX(depth) FROM d", args).fetchone()[0] >= 64:
-            raise ValueError("tree %s: a cycle below %s" % (tree, root))
+        _tree_parents(conn, tree, known_at, valid_on)
+        walk = ("WITH RECURSIVE d(n) AS (SELECT %s UNION SELECT p.entity FROM (%s) p JOIN d ON p.value = d.n) "
+                % (param(root), parents))
         sql = ("SELECT DISTINCT entity FROM %s WHERE attr = %s AND %s || value IN (%s SELECT DISTINCT n FROM d)"
                % (base, param(attr), param(tree + ":"), walk))
         atoms.append((tok, sql))
@@ -2788,14 +2840,25 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         hop_sets.extend(dict(h, within=label) for h in sub.get("hop_filters") or [])   # nested hops keep their place
         return "SELECT entity FROM %s" % sub["table"]
 
-    def via(tok, arg):
+    def via(tok, arg, fn):
         parts = [x.strip() for x in arg.split("/") if x.strip()]
-        final = want = None
+        final = want = aggregate = measure = None
+        if fn != "via":
+            with Path(__file__).with_name("path_aggregates.csv").open(encoding="utf-8") as f:
+                rule, = [r for r in csv.DictReader(f) if r["atom"] == fn]
+            aggregate = rule["operation"]
+            if aggregate not in ("count", "sum", "min", "max"):
+                raise ValueError("unknown path operation")
+            if rule["measure"] == "yes":
+                measure = parts.pop()
+            if peek() not in ("=", "!=", "<", "<=", ">", ">="):
+                raise ValueError("a path aggregate needs a comparison")
         op = "="
         if peek() in ("=", "!=", "<", "<=", ">", ">="):
             op = take()
             want = take()
-            final = parts.pop()
+            if not aggregate:
+                final = parts.pop()
             tok = "%s %s %s" % (tok, op, want)
         if not parts:
             raise ValueError("via() needs at least one step")
@@ -2834,7 +2897,7 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         edge_src = "g_edges" if graph else "(SELECT entity AS src, attr, value AS dst FROM %s WHERE value IS NOT NULL)" % tall
         def roots(prefix, target=None):
             # Every prefix projects to the original subject grain, even on reverse edges.
-            if prefix and prefix[-1][3] == kind:
+            if aggregate or any(step[3] == kind for step in prefix):
                 return pairs(prefix, target)
             for i in range(len(prefix) - 1, -1, -1):   # walk back from the target to this kind's keys
                 back, a, frm, to = prefix[i]
@@ -2848,7 +2911,7 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
                         edge_src, param(a), param(frm + ":%"), " AND dst IN (%s)" % target if target else "")
             return "SELECT * FROM (%s) INTERSECT %s" % (target, every)
 
-        def pairs(prefix, target=None):
+        def pairs(prefix, target=None, raw=False):
             # Round F: a path back to the starting kind keeps (start, reached) pairs, so the starting key never
             # counts as its own relative, even when bad data links it to itself
             walk = "SELECT entity AS s, entity AS c FROM (%s)" % every
@@ -2859,13 +2922,40 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
                 else:
                     walk = ("SELECT DISTINCT w.s, e.dst AS c FROM (%s) w JOIN %s e ON e.src = w.c AND e.attr = %s"
                             % (walk, edge_src, param(a)))
+                reached_key = "e.src" if back else "e.dst"
+                if aggregate:
+                    walk += " AND %s GLOB %s" % (reached_key, param(to + ":*"))
+                if to == kind:
+                    walk += " AND w.s <> " + reached_key
                 if i in filters:
-                    walk = "SELECT * FROM (%s) WHERE c IN (%s)" % (walk, filters[i])
+                    walk += " AND %s IN (%s)" % (reached_key, filters[i])
             if target and len(prefix) == len(hops):
                 walk = "SELECT * FROM (%s) WHERE c IN (%s)" % (walk, target)
+            if raw:
+                return walk
             return "SELECT DISTINCT s AS entity FROM (%s) WHERE s <> c" % walk
         sql = roots(hops, target)
         steps = [(part, roots(hops[:i])) for i, part in enumerate(parts, 1)]
+        if aggregate:
+            reached = pairs(hops, raw=True)
+            threshold = number_param(want)
+            if measure:
+                path_attrs.append((measure, cur))
+                leaf_attrs.append((cur, measure))
+                if not numeric(measure, cur):
+                    raise ValueError("a path measure must be numeric")
+                # Collapse duplicate statements before joining. A missing or ambiguous amount
+                # disqualifies the subject instead of silently shrinking the denominator.
+                amounts = ("SELECT entity, MIN(CAST(value AS REAL)) AS amount FROM %s WHERE attr = %s "
+                           "GROUP BY entity HAVING COUNT(DISTINCT value) = 1 AND COUNT(value) = COUNT(*)"
+                           % (tall, param(measure)))
+                sql = ("SELECT s AS entity FROM (%s) LEFT JOIN (%s) ON c = entity GROUP BY s "
+                       "HAVING COUNT(amount) = COUNT(*) AND %s(amount) %s %s"
+                       % (reached, amounts, aggregate, op, threshold))
+            else:
+                sql = ("SELECT entity FROM (%s) LEFT JOIN (%s) ON s = entity GROUP BY entity HAVING COUNT(c) %s %s"
+                       % (every, reached, op, threshold))
+            steps.append((tok, sql))
         if final:
             steps.append(("%s %s %s" % (final, op, want), sql))
         paths[len(atoms)] = steps

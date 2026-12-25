@@ -212,5 +212,8 @@ if __name__ == "__main__":
         if name.startswith("t") and name[1:2].isdigit() and callable(fn):
             print(name)
             fn()
+    import unittest
+    suite = unittest.defaultTestLoader.loadTestsFromNames(["test_path_aggregates", "test_tree_closure"])
+    check("fact grain and dated closure", unittest.TextTestRunner().run(suite).wasSuccessful())
     print("%d failed" % len(FAILED))
     sys.exit(1 if FAILED else 0)

@@ -53,6 +53,28 @@ def verdicts(make):
     return out
 
 
+def duplicating_gate(extra, make=derpish.Language):
+    """A Language maker whose program-gate.csv has `extra` appended (a second row for a pair already said)."""
+    def made():
+        T = make()
+        rows = list(derpish._csv("program-gate.csv")) + [extra]
+        T.program_gate = {(r["approval"], r["data"]): r for r in rows}   # what a dict alone would do: last row wins
+        T.program_gate_conflicts = derpish._conflicts(rows, ("approval", "data"), None)
+        return T
+    return made
+
+
+def conflicting_program(make=derpish.Language, key=("families served", PANTRY)):
+    """A Language maker where `key` is written twice in programs.csv, once approved and once proposed."""
+    def made():
+        T = make()
+        approved = T.programs[key]
+        proposed = dict(approved, approval="proposed", origin="inferred", approved_by="")
+        T.program_conflicts = derpish._conflicts([proposed, approved], ("program", "scope"), ("approval",))
+        return T   # T.programs still holds the approved row, as if it came last
+    return made
+
+
 def gate_why(approval, data):
     for r in derpish._csv("program-gate.csv"):
         if (r["approval"], r["data"]) == (approval, data):
@@ -103,6 +125,43 @@ class ProgramGate(unittest.TestCase):
                 self.assertEqual(len(want), 1, (approval, data))
                 self.assertEqual(self.v[("direct", approval, data)][0], "runs" if want[0] == "yes" else "held", (approval, data))
 
+    def test_conflicting_gate_rows_fail_T11_and_never_run(self):
+        flip = dict(next(r for r in derpish._csv("program-gate.csv") if (r["approval"], r["data"]) == ("proposed", "approved")),
+                    runs="yes")
+        T = duplicating_gate(flip)()
+        ok, bad = derpish.check(T, only={"T11"})[0][1:]
+        self.assertFalse(ok)
+        self.assertTrue(any("2 rows for a proposed program on approved rows" in x for x in bad), bad)
+        with_approval(T, ("families served", PANTRY), "proposed")
+        got = outcome(T, "families served", "approved")
+        self.assertEqual(got[0], "held", "a last row saying yes does not win")
+        self.assertIn("more than once", got[1])
+        # an exact duplicate is caught too: one row per pair
+        same = next(r for r in derpish._csv("program-gate.csv") if (r["approval"], r["data"]) == ("approved", "approved"))
+        self.assertFalse(derpish.check(duplicating_gate(dict(same))(), only={"T11"})[0][1])
+
+    def test_conflicting_program_approval_fails_T11_and_never_runs(self):
+        T = conflicting_program()()
+        ok, bad = derpish.check(T, only={"T11"})[0][1:]
+        self.assertFalse(ok)
+        self.assertTrue(any("disagree on approval" in x for x in bad), bad)
+        for data in DATA:
+            got = outcome(T, "families served", data)
+            self.assertEqual(got[0], "held", data)
+            self.assertIn("disagree on approval", got[1])
+        # and on the shelf: the same program written twice in programs.csv with different approval
+        with tempfile.TemporaryDirectory() as d:
+            src = list(derpish._csv("programs.csv"))
+            src.append(dict(src[0], approval="proposed", origin="inferred", approved_by=""))
+            with open(os.path.join(d, "programs.csv"), "w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=list(src[0]))
+                w.writeheader()
+                w.writerows(src)
+            T = derpish.Language()
+            T.rows = d
+            bad = derpish.check(T, only={"T11"})[0][2]
+            self.assertTrue(any("written more than once with different approval" in x for x in bad), bad)
+
     def test_mutants_are_caught(self):
         real = derpish.Language
         gate_rows = list(derpish._csv("program-gate.csv"))
@@ -132,8 +191,15 @@ class ProgramGate(unittest.TestCase):
         mutants["proposed may run on approved rows"] = flipping(("proposed", "approved"), "yes")
         mutants["approved may not run on approved rows"] = flipping(("approved", "approved"), "no")
         mutants["runner skips the gate"] = no_gate
+        mutants["second gate row lets proposed run on approved rows"] = duplicating_gate(
+            dict(gate_rows[[(r["approval"], r["data"]) for r in gate_rows].index(("proposed", "approved"))], runs="yes"))
+        mutants["gate row said twice the same way"] = duplicating_gate(dict(gate_rows[0]))
+        mutants["program written twice, approved and proposed"] = conflicting_program()
         caught = {name: verdicts(make) != self.v for name, make in mutants.items()}
         self.assertEqual([n for n, c in caught.items() if not c], [], "every mutant changes a verdict")
+        for name in ("second gate row lets proposed run on approved rows", "gate row said twice the same way",
+                     "program written twice, approved and proposed"):
+            self.assertFalse(verdicts(mutants[name])["T11"], "check T11 itself fails on: " + name)
 
         # a program row on the shelf that drops its approval is caught by check T11
         with tempfile.TemporaryDirectory() as d:

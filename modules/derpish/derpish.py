@@ -54,6 +54,16 @@ def _csv(name, rows=ROWS):
 PACKS = os.path.join(HERE, "packs")
 
 
+def _conflicts(rows, key, fields):
+    """{key: [rows]} for keys said more than once: when `fields` is None any repeat counts, else only rows that
+    differ in one of `fields`. Used where a dict built from rows would otherwise keep whichever row came last."""
+    seen = {}
+    for r in rows:
+        seen.setdefault(tuple(r[k] for k in key), []).append(r)
+    return {k: v for k, v in seen.items() if len(v) > 1 and (
+        fields is None or len({tuple(r.get(f) or "" for f in fields) for r in v}) > 1)}
+
+
 def pack_info(name):
     """A Dialect pack (Will, 2026-12-18; was "Context Download"): packs/<name>/pack.csv (name, version, scope, needs, says) plus any of the usual
     row files. It carries a field's words (terms, with the senses they have there), its processes and verbs
@@ -73,6 +83,9 @@ class Language:
             return [r for d in dirs for r in _csv(name, d)]
         self.words = {r["word"]: r for r in load("words.csv")}
         self.programs = {(r["program"], r["scope"]): r for r in load("programs.csv")}
+        # Two program rows for one program and scope that disagree on approval: the dict above keeps whichever came
+        # last, so the gate refuses these rather than let row order decide (check T11 names them).
+        self.program_conflicts = _conflicts(load("programs.csv"), ("program", "scope"), ("approval",))
         self.steps = {}
         for r in load("steps.csv"):
             self.steps.setdefault((r["program"], r["scope"]), []).append(r)
@@ -93,6 +106,9 @@ class Language:
         # on which data, from rows/program-gate.csv. Core rows only: a pack can't loosen the gate.
         self.program_states = {(r["field"], r["value"]): r for r in _csv("program-states.csv", rows)}
         self.program_gate = {(r["approval"], r["data"]): r for r in _csv("program-gate.csv", rows)}
+        # Any pair said twice, even the same way, is a conflict: one gate row per pair, never pick by order.
+        self.program_state_conflicts = _conflicts(_csv("program-states.csv", rows), ("field", "value"), None)
+        self.program_gate_conflicts = _conflicts(_csv("program-gate.csv", rows), ("approval", "data"), None)
 
     # ---- lookup from a scope upward
     def chain(self, scope):
@@ -117,6 +133,15 @@ class Language:
         """None when program row `p` may run on `data` rows (rows/program-states.csv data values), else a Held
         with the gate row's reason. A pair with no gate row waits too: nothing runs on a missing yes."""
         approval = p.get("approval") or "unstated"
+        key = (p["program"], p["scope"])
+        if key in self.program_conflicts:
+            return Held("program %r at %s waits at the gate: its rows disagree on approval (%s), and the gate does "
+                        "not pick one by row order" % (p["program"], p["scope"] or "everywhere", " vs ".join(
+                            sorted({r.get("approval") or "unstated" for r in self.program_conflicts[key]}))), "cannot judge")
+        if (approval, data) in self.program_gate_conflicts:
+            return Held("program %r at %s waits at the gate: program-gate.csv says %s programs on %s rows more than "
+                        "once, and the gate does not pick one by row order" % (p["program"], p["scope"] or "everywhere",
+                                                                               approval, data), "cannot judge")
         g = self.program_gate.get((approval, data))
         if g is not None and g["runs"] == "yes":
             return None
@@ -2414,11 +2439,22 @@ def check(T, only=None):
                 for d in states["data"]:
                     if (a, d) not in T.program_gate:
                         bad.append("program-gate.csv says nothing for a %s program on %s rows" % (a, d))
+            for (a, d), rs in sorted(T.program_gate_conflicts.items()):
+                bad.append("program-gate.csv has %d rows for a %s program on %s rows (%s): one row per pair, the gate "
+                           "never picks by order" % (len(rs), a, d, "|".join(r["runs"] for r in rs)))
+            for (f, v), rs in sorted(T.program_state_conflicts.items()):
+                bad.append("program-states.csv names %s %s %d times: one row per state" % (f, v, len(rs)))
+            for (n, sc), rs in sorted(T.program_conflicts.items()):
+                bad.append("program %r at %s has rows that disagree on approval (%s)"
+                           % (n, sc, "|".join(r.get("approval") or "unstated" for r in rs)))
             for (a, d), g in T.program_gate.items():
                 if a not in states["approval"] or d not in states["data"] or g["runs"] not in ("yes", "no") or not g["why"]:
                     bad.append("program-gate.csv row %s on %s is not a known state with yes or no and a why" % (a, d))
             shelf = [("rows", r) for r in _csv("programs.csv", T.rows)]
             shelf += [(pk, r) for pk in sorted(os.listdir(PACKS)) for r in _csv("programs.csv", os.path.join(PACKS, pk))]
+            for (n, sc), rs in sorted(_conflicts([r for _w, r in shelf], ("program", "scope"), ("approval",)).items()):
+                bad.append("programs.csv: program %r at %s is written more than once with different approval (%s)"
+                           % (n, sc, "|".join(r.get("approval") or "unstated" for r in rs)))
             for where, r in shelf:
                 if r.get("approval") not in states["approval"] - {"unstated"}:
                     bad.append("%s: program %r at %s has approval %r" % (where, r["program"], r["scope"], r.get("approval")))

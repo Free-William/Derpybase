@@ -72,7 +72,7 @@ def render(kinds, examples, n_rules, will_rules, n_forks, will_forks):
          "## Two tallies from the project's own rows", "",
          f"- **Process rules.** {len(will_rules)} of the {n_rules} numbered rules in [the process log](../process-log/PROCESS.md) trace to Will in the log's own source column. "
          f"The other {n_rules - len(will_rules)} came from the starter handover playbook, other models' boot cards, team habits and follow-up sweeps.",
-         f"- **Decisions.** {len(will_forks)} of the {n_forks} recorded [decision forks](../forks/README.md) were picked by Will. Agents pick the rest, with the options and the reasons written down. "
+         f"- **Decisions.** {len(will_forks)} of the {n_forks} recorded [decision forks](../forks/README.md) were picked by Will, as the log's picked-by column records. The other {n_forks - len(will_forks)} don't record who picked. "
          "By rule U2, agents route anything another agent or tool can do, and bring Will the judgement calls.", ""]
     by = {}
     for e in examples:

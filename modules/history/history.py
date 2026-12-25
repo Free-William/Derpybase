@@ -14,10 +14,11 @@ writes a retrospective by hand again. Code only does what rows can't: read the s
   python3 modules/history/history.py approve ITEM --by WHO --receipt KIND:REF
   python3 modules/history/history.py correct ITEM --by WHO --source "..." --date D --claim "..." --changes origin|trigger|outcome
   python3 modules/history/history.py build                             checks, then views/*.csv, HISTORY.md, history.html
+  python3 modules/history/history.py gather --date YYYY-MM-DD [opts]   gather one day's rows (bus, PRs, commits, process, behind)
   python3 modules/history/history.py append-only BASE_LOG              H1 against the base branch's log
 Stdlib only, except import, which needs openpyxl.
 """
-import csv, datetime, html, json, os, re, statistics, subprocess, sys
+import argparse, csv, datetime, glob, html, io, json, os, re, statistics, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROWS, VIEWS = os.path.join(HERE, 'rows'), os.path.join(HERE, 'views')
@@ -25,6 +26,11 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, 'semantic-layer', 'ux', 'pagekit'))
 import pagekit  # noqa: E402  the one way to fill a page
 LOG_HEAD = ['at', 'by', 'item', 'attr', 'value']
+GATHER_HEAD = ['date', 'kind', 'at', 'ref', 'summary', 'detail']
+GATHER_CFG = os.path.join(REPO, 'modules', 'determinism', 'rows', 'w11_gather.csv')
+PROCESS_CHANGES = os.path.join(REPO, 'modules', 'process-log', 'rows', 'changes.csv')
+SEEN_RE = re.compile(r'^\W*process-seen\W*(\d+)', re.I | re.M)
+BUS_LINE_RE = re.compile(r'^-\s+(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})\s+([^:]+):\s*(.*)$')
 WITHHELD = '(title awaits a neutral rewrite)'
 THREAD_RE = re.compile(r'thread=cmsg_016xNmGAQMb4prbZVRNVYvsL(\w+)')
 
@@ -800,11 +806,476 @@ def build(rows=ROWS, views=VIEWS):
     wr(os.path.join(views, 'ideas.csv'), IDEA_HEAD, ideas)
     wr(os.path.join(views, 'action.csv'), ACTION_HEAD, acts)
     wr(os.path.join(views, 'origins.csv'), ['at', 'kind', 'ref', 'title'], origins)
-    with open(os.path.join(views, 'history.html'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(views, 'history.html'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(page)
-    with open(os.path.join(views, 'HISTORY.md'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(views, 'HISTORY.md'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(md) + '\n')
     print(f'{len(ideas)} ideas, {len(acts)} asks, {len(origins)} origin rows -> views/')
+
+
+# ---- daily Habitat history gather as rows (W11 / T11) ----
+
+def gather_config(path=GATHER_CFG):
+    """Read the W11 declarative source/limit rows from modules/determinism/rows/w11_gather.csv."""
+    if not os.path.exists(path):
+        return {
+            'bus': {'source': 'bus', 'kind': 'bus', 'order': 1, 'enabled': True, 'limit': 0},
+            'prs': {'source': 'prs', 'kind': 'pr_merged', 'order': 2, 'enabled': True, 'limit': 0},
+            'commits': {'source': 'commits', 'kind': 'commit', 'order': 3, 'enabled': True, 'limit': 0},
+            'process': {'source': 'process', 'kind': 'process_tip|process_change', 'order': 4, 'enabled': True, 'limit': 0},
+            'behind': {'source': 'behind', 'kind': 'behind_summary|behind', 'order': 5, 'enabled': True, 'limit': 0},
+            'narrative': {'source': 'narrative', 'kind': 'narrative', 'order': 6, 'enabled': True, 'limit': 3},
+        }
+    out = {}
+    with open(path, newline='', encoding='utf-8') as f:
+        for r in csv.DictReader(f):
+            out[r['source']] = {
+                'source': r['source'],
+                'kind': r['kind'],
+                'order': int(r['order']),
+                'enabled': r['enabled'].strip().lower() in ('yes', 'true', '1'),
+                'limit': int(r['limit'] or 0),
+                'owner': r.get('owner', ''),
+                'says': r.get('says', ''),
+            }
+    return out
+
+
+def _parse_iso_day(day):
+    if not isinstance(day, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', day):
+        raise Refused(f'invalid date {day!r}; expected YYYY-MM-DD')
+    try:
+        return datetime.date.fromisoformat(day)
+    except ValueError as e:
+        raise Refused(f'invalid calendar date {day!r}: {e}')
+
+
+def _iso_to_utc(ts):
+    ts = (ts or '').strip()
+    if not ts:
+        return ''
+    if re.fullmatch(r'\d{4}-\d{2}-\d{2}', ts):
+        return ts
+    try:
+        dt_obj = datetime.datetime.fromisoformat(ts.replace('Z', '+00:00'))
+    except ValueError:
+        return ts
+    if dt_obj.tzinfo is None:
+        dt_obj = dt_obj.replace(tzinfo=datetime.timezone.utc)
+    return dt_obj.astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def _require_path(label, path, want_dir=False):
+    if not path:
+        return
+    ok = os.path.isdir(path) if want_dir else os.path.exists(path)
+    if not ok:
+        raise Refused(f'{label} not found: {path}')
+
+
+def _gather_bus(day, bus_path):
+    rows = []
+    if not bus_path:
+        return rows
+    _require_path('bus path', bus_path)
+    if os.path.isdir(bus_path):
+        sb_dir = os.path.join(REPO, 'modules', 'switchboard')
+        if sb_dir not in sys.path:
+            sys.path.insert(0, sb_dir)
+        import switchboard as sb  # noqa: E402
+        ents = sb.current(sb.fold_bus(sb.FolderBus(bus_path)))
+        for e in ents.values():
+            if e.get('kind') != 'message':
+                continue
+            at = _iso_to_utc((e.get('_since') or {}).get('body', ''))
+            if at[:10] != day:
+                continue
+            body = ' '.join((e.get('body') or '').split())
+            who = e.get('from') or e.get('writer') or e.get('id', '')
+            rows.append({'date': day, 'kind': 'bus', 'at': at, 'ref': 'bus:' + who,
+                         'summary': body[:240], 'detail': body[240:] if len(body) > 240 else ''})
+        return sorted(rows, key=lambda r: (r['at'], r['ref'], r['summary']))
+
+    entries = []
+    cur = None
+    with open(bus_path, encoding='utf-8', errors='replace') as f:
+        for raw in f:
+            line = raw.rstrip('\r\n')
+            m = BUS_LINE_RE.match(line)
+            if m:
+                if cur is not None:
+                    entries.append(cur)
+                cur = {'day': m.group(1), 'hhmm': m.group(2), 'who': m.group(3).strip(),
+                       'first': m.group(4).strip(), 'rest': []}
+            elif cur is not None:
+                if line.startswith('#') or line.startswith('More:'):
+                    entries.append(cur)
+                    cur = None
+                elif line.strip():
+                    cur['rest'].append(line.strip())
+    if cur is not None:
+        entries.append(cur)
+
+    for e in entries:
+        if e['day'] != day:
+            continue
+        at = f"{e['day']}T{e['hhmm']}:00Z"
+        rows.append({
+            'date': day,
+            'kind': 'bus',
+            'at': at,
+            'ref': 'bus:' + e['who'],
+            'summary': e['first'],
+            'detail': ' '.join(e['rest']),
+        })
+    return sorted(rows, key=lambda r: (r['at'], r['ref'], r['summary']))
+
+
+def _gather_prs(day, prs_path, public=False, rows_dir=ROWS):
+    out = []
+    if not prs_path:
+        return out
+    _require_path('prs path', prs_path)
+    rules = rd('screen', rows_dir) if public else []
+    names = rd('names', rows_dir) if public else []
+    if prs_path.lower().endswith('.json'):
+        with open(prs_path, encoding='utf-8') as f:
+            items = json.load(f)
+        for p in items:
+            merged = _iso_to_utc(p.get('merged_at') or p.get('merged') or '')
+            if merged[:10] != day:
+                continue
+            num = p.get('number') or p.get('pr')
+            title = (p.get('title') or '').strip()
+            branch = ((p.get('head') or {}).get('ref') if isinstance(p.get('head'), dict) else p.get('branch')) or ''
+            if public:
+                branch = clean_branch(branch, rules, names)
+            out.append({'date': day, 'kind': 'pr_merged', 'at': merged, 'ref': f'pr:{num}',
+                        'summary': title, 'detail': branch})
+    else:
+        with open(prs_path, newline='', encoding='utf-8') as f:
+            for r in csv.DictReader(f):
+                merged = _iso_to_utc(r.get('merged') or r.get('merged_at') or '')
+                if merged[:10] != day:
+                    continue
+                num = r.get('pr') or r.get('number')
+                title = (r.get('title') or '').strip()
+                branch = (r.get('branch') or '').strip()
+                if public:
+                    branch = clean_branch(branch, rules, names)
+                out.append({'date': day, 'kind': 'pr_merged', 'at': merged, 'ref': f'pr:{num}',
+                            'summary': title, 'detail': branch})
+    return sorted(out, key=lambda r: (r['at'], int(r['ref'].split(':')[1]) if r['ref'].split(':')[1].isdigit() else 0, r['ref']))
+
+
+def _gather_commits(day, repo_path=None, commits_path=None):
+    out = []
+    if commits_path:
+        _require_path('commits path', commits_path)
+        if commits_path.lower().endswith('.json'):
+            with open(commits_path, encoding='utf-8') as f:
+                items = json.load(f)
+        else:
+            with open(commits_path, newline='', encoding='utf-8') as f:
+                items = list(csv.DictReader(f))
+        for c in items:
+            at = _iso_to_utc(c.get('at') or c.get('date') or '')
+            if at[:10] != day:
+                continue
+            sha = (c.get('sha') or c.get('hash') or '').strip()
+            subj = (c.get('subject') or c.get('summary') or '').strip()
+            out.append({'date': day, 'kind': 'commit', 'at': at, 'ref': f'commit:{sha[:10]}',
+                        'summary': subj, 'detail': sha})
+        return sorted(out, key=lambda r: (r['at'], r['ref']))
+    if not repo_path:
+        return out
+    _require_path('git repo', repo_path, want_dir=True)
+    d = _parse_iso_day(day)
+    since = (d - datetime.timedelta(days=1)).isoformat() + 'T00:00:00Z'
+    until = (d + datetime.timedelta(days=1)).isoformat() + 'T23:59:59Z'
+    r = subprocess.run(
+        ['git', 'log', '--format=%H\x1f%cI\x1f%s', f'--since={since}', f'--until={until}'],
+        cwd=repo_path, capture_output=True, text=True, encoding='utf-8', errors='replace',
+    )
+    if r.returncode != 0:
+        raise Refused(f'git log failed in {repo_path}: {(r.stderr or r.stdout).strip()}')
+    for line in r.stdout.splitlines():
+        if not line.strip():
+            continue
+        parts = line.split('\x1f', 2)
+        if len(parts) != 3:
+            continue
+        sha, raw_at, subj = parts
+        at = _iso_to_utc(raw_at)
+        if at[:10] != day:
+            continue
+        out.append({'date': day, 'kind': 'commit', 'at': at, 'ref': f'commit:{sha[:10]}',
+                    'summary': subj.strip(), 'detail': sha.strip()})
+    return sorted(out, key=lambda r: (r['at'], r['ref']))
+
+
+def _gather_process(day, changes_path):
+    out = []
+    if not changes_path:
+        return out, []
+    _require_path('process changes path', changes_path)
+    with open(changes_path, newline='', encoding='utf-8') as f:
+        rows = list(csv.DictReader(f))
+    up_to = [r for r in rows if (r.get('date') or '') <= day]
+    on_day = [r for r in rows if (r.get('date') or '') == day]
+    tip = max((int(r['n']) for r in up_to), default=0)
+    out.append({
+        'date': day,
+        'kind': 'process_tip',
+        'at': day,
+        'ref': f'process:#{tip}',
+        'summary': f'Process log tip #{tip} as of {day}',
+        'detail': f'{len(on_day)} change(s) on {day}; {len(rows)} total in log',
+    })
+    for r in on_day:
+        out.append({
+            'date': day,
+            'kind': 'process_change',
+            'at': day,
+            'ref': f"process:#{r['n']}",
+            'summary': f"[{r['rule']}] {r['change']}",
+            'detail': f"affects={r.get('affects', '')}; source={r.get('source', '')}",
+        })
+    return out, up_to
+
+
+def _gather_behind(day, status_dir, up_to_rows):
+    out = []
+    if not status_dir:
+        return out
+    _require_path('status dir', status_dir, want_dir=True)
+    top = max((int(r['n']) for r in up_to_rows), default=0)
+    report = []
+    for path in sorted(glob.glob(os.path.join(status_dir, 'status-*.md'))):
+        who = os.path.basename(path)[len('status-'):-len('.md')]
+        with open(path, encoding='utf-8', errors='replace') as fh:
+            m = SEEN_RE.search(fh.read())
+            seen = int(m.group(1)) if m else None
+        state = 'unsigned' if seen is None else ('current' if seen >= top else 'behind')
+        report.append({'who': who, 'seen': seen, 'latest': top,
+                       'behind': None if seen is None else max(0, top - seen), 'state': state})
+    if not report:
+        out.append({'date': day, 'kind': 'behind_summary', 'at': day, 'ref': 'status:all',
+                    'summary': 'Process log: no status files found.', 'detail': '0 status files'})
+        return out
+    late = [f"{r['who']} (#{r['seen']})" for r in report if r['state'] == 'behind']
+    uns = [r['who'] for r in report if r['state'] == 'unsigned']
+    if not late and not uns:
+        line = f'Process log: everyone has read up to #{top}.'
+    else:
+        bits = []
+        if late:
+            bits.append('behind: ' + ', '.join(late))
+        if uns:
+            bits.append('not signed yet: ' + ', '.join(uns))
+        line = f"Process log at #{top}; {'; '.join(bits)}."
+    current_n = sum(1 for r in report if r['state'] == 'current')
+    out.append({'date': day, 'kind': 'behind_summary', 'at': day, 'ref': 'status:all',
+                'summary': line, 'detail': f'current={current_n}; behind={len(late)}; unsigned={len(uns)}'})
+    for r in report:
+        if r['state'] == 'current':
+            continue
+        seen_s = f"#{r['seen']}" if r['seen'] is not None else 'none'
+        out.append({
+            'date': day,
+            'kind': 'behind',
+            'at': day,
+            'ref': 'status:' + r['who'],
+            'summary': f"{r['who']} is {r['state']} (seen {seen_s}, latest #{top})",
+            'detail': f"behind={r['behind']}" if r['behind'] is not None else 'unsigned',
+        })
+    return out
+
+
+def gather_day(day, bus=None, prs=None, repo=None, commits=None, process_changes=None,
+               status_dir=None, public=False, config_path=GATHER_CFG, rows_dir=ROWS):
+    """Gather one UTC day's facts from rows (bus, merged PRs, commits, process tip/changes, who was behind)."""
+    _parse_iso_day(day)
+    cfg = gather_config(config_path)
+    collected = []
+    up_to = []
+    if cfg.get('bus', {}).get('enabled', True) and bus:
+        collected.extend(_gather_bus(day, bus))
+    if cfg.get('prs', {}).get('enabled', True) and prs:
+        collected.extend(_gather_prs(day, prs, public=public, rows_dir=rows_dir))
+    if cfg.get('commits', {}).get('enabled', True) and (repo or commits):
+        collected.extend(_gather_commits(day, repo_path=repo, commits_path=commits))
+    if cfg.get('process', {}).get('enabled', True) and process_changes:
+        proc_rows, up_to = _gather_process(day, process_changes)
+        collected.extend(proc_rows)
+    if cfg.get('behind', {}).get('enabled', True) and status_dir:
+        if not up_to and process_changes and os.path.exists(process_changes):
+            _, up_to = _gather_process(day, process_changes)
+        collected.extend(_gather_behind(day, status_dir, up_to))
+
+    if public:
+        rules, names = rd('screen', rows_dir), rd('names', rows_dir)
+        collected = [
+            r for r in collected
+            if not screen([r['ref'], r['summary'], r['detail']], rules)
+            and not named([r['ref'], r['summary'], r['detail']], names)
+        ]
+
+    kind_rank = {}
+    for entry in sorted(cfg.values(), key=lambda x: x['order']):
+        for k in entry['kind'].split('|'):
+            kind_rank[k] = entry['order']
+    collected.sort(key=lambda r: (kind_rank.get(r['kind'], 99), r['at'], r['ref'], r['summary']))
+    return collected
+
+
+def _count_sentences(text):
+    clean = ' '.join((text or '').split())
+    if not clean:
+        return 0
+    # Mask decimals (0.9861, v0.3.4) and common abbreviations so dots inside them don't split sentences.
+    masked = re.sub(r'(?<=\d)\.(?=\d)', '_', clean)
+    masked = re.sub(r'\b(?:e\.g|i\.e|vs|etc|Dr|Mr|Ms|Mrs|No|Fig|St)\.', lambda m: m.group(0).replace('.', '_'), masked)
+    parts = [p.strip() for p in re.split(r'[.!?]+(?:\s+|$)', masked) if p.strip()]
+    return len(parts)
+
+
+def check_narrative(text, max_sentences=None, public=False, config_path=GATHER_CFG, rows_dir=ROWS):
+    """Validate the short narrative AI edge (T11): non-empty, plain prose, at most max_sentences (default 3)."""
+    if max_sentences is None:
+        max_sentences = gather_config(config_path).get('narrative', {}).get('limit', 3) or 3
+    problems = []
+    raw = (text or '').strip()
+    if not raw:
+        return ['narrative is empty']
+    for line in raw.splitlines():
+        s = line.strip()
+        if re.match(r'^#{1,6}\s', s):
+            problems.append('narrative must be plain sentences, not markdown headings')
+            break
+        if s.startswith('|') or re.match(r'^(?:[-*]|\d+\.)\s+', s):
+            problems.append('narrative must be plain sentences, not lists or tables')
+            break
+    n = _count_sentences(raw)
+    if n > max_sentences:
+        problems.append(f'narrative has {n} sentences; max allowed is {max_sentences}')
+    if public:
+        hits = screen([raw], rd('screen', rows_dir)) + named([raw], rd('names', rows_dir))
+        if hits:
+            problems.append('public narrative failed screen/names: ' + ' '.join(hits))
+    return problems
+
+
+def render_gather_csv(rows):
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, GATHER_HEAD, lineterminator='\n', extrasaction='ignore')
+    w.writeheader()
+    w.writerows(rows)
+    return buf.getvalue()
+
+
+def render_gather_md(day, rows, narrative=None, max_sentences=None, public=False,
+                     config_path=GATHER_CFG, rows_dir=ROWS):
+    """Render gathered rows as deterministic Markdown with the bounded 3-sentence narrative slot on top."""
+    _parse_iso_day(day)
+    limit = max_sentences if max_sentences is not None else (gather_config(config_path).get('narrative', {}).get('limit', 3) or 3)
+    if narrative is not None:
+        errs = check_narrative(narrative, max_sentences=limit, public=public, config_path=config_path, rows_dir=rows_dir)
+        if errs:
+            raise Refused('; '.join(errs))
+
+    by_kind = {}
+    for r in rows:
+        by_kind.setdefault(r['kind'], []).append(r)
+
+    def cell(s):
+        return (s or '').replace('|', '\\|').replace('\n', ' ')
+
+    md = [
+        f'# Daily Habitat history · {day}',
+        '',
+        '_Gathered from rows by `history.py gather`. Change the rows, not the tables; AI writes at most '
+        f'{limit} sentences in the narrative slot._',
+        '',
+        '## Narrative',
+        '',
+        f'<!-- narrative:start (max {limit} sentences) -->',
+        narrative.strip() if narrative is not None else f'_Write at most {limit} plain sentences over the gathered rows below._',
+        '<!-- narrative:end -->',
+        '',
+        '## Counts',
+        '',
+        f"- Bus lines: **{len(by_kind.get('bus', []))}**",
+        f"- Merged PRs: **{len(by_kind.get('pr_merged', []))}**",
+        f"- Commits (UTC): **{len(by_kind.get('commit', []))}**",
+        f"- Process changes: **{len(by_kind.get('process_change', []))}**"
+        + (f" ({by_kind['process_tip'][0]['ref']})" if by_kind.get('process_tip') else ''),
+        f"- Agents behind / unsigned: **{len(by_kind.get('behind', []))}**"
+        + (f" — {by_kind['behind_summary'][0]['summary']}" if by_kind.get('behind_summary') else ''),
+        '',
+    ]
+
+    sections = [
+        ('Merged PRs', ['pr_merged']),
+        ('Commits (UTC)', ['commit']),
+        ('Process log', ['process_tip', 'process_change']),
+        ('Status catch-up', ['behind_summary', 'behind']),
+        ('Bus lines', ['bus']),
+    ]
+    for title, kinds in sections:
+        sec_rows = [r for k in kinds for r in by_kind.get(k, [])]
+        if not sec_rows:
+            continue
+        md += [f'## {title}', '', '| At | Kind | Ref | Summary | Detail |', '|---|---|---|---|---|']
+        for r in sec_rows:
+            md.append(f"| {cell(r['at'])} | {cell(r['kind'])} | {cell(r['ref'])} | {cell(r['summary'])} | {cell(r['detail'])} |")
+        md.append('')
+    return '\n'.join(md).rstrip() + '\n'
+
+
+def _cli_gather(args):
+    ap = argparse.ArgumentParser(prog='history.py gather')
+    ap.add_argument('--date', default=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d'))
+    ap.add_argument('--bus')
+    ap.add_argument('--prs')
+    ap.add_argument('--repo')
+    ap.add_argument('--commits')
+    ap.add_argument('--process-changes', dest='process_changes', default=PROCESS_CHANGES)
+    ap.add_argument('--status-dir', dest='status_dir')
+    ap.add_argument('--narrative')
+    ap.add_argument('--narrative-file', dest='narrative_file')
+    ap.add_argument('--public', action='store_true')
+    ap.add_argument('--out-csv', dest='out_csv')
+    ap.add_argument('--out-md', dest='out_md')
+    ap.add_argument('--format', choices=('csv', 'md'), default='csv')
+    a = ap.parse_args(args)
+    narrative = a.narrative
+    if a.narrative_file:
+        with open(a.narrative_file, encoding='utf-8') as f:
+            narrative = f.read()
+    gathered = gather_day(
+        a.date,
+        bus=a.bus,
+        prs=a.prs,
+        repo=a.repo,
+        commits=a.commits,
+        process_changes=a.process_changes,
+        status_dir=a.status_dir,
+        public=a.public,
+    )
+    csv_text = render_gather_csv(gathered)
+    md_text = render_gather_md(a.date, gathered, narrative=narrative, public=a.public)
+    if a.out_csv:
+        os.makedirs(os.path.dirname(os.path.abspath(a.out_csv)), exist_ok=True)
+        with open(a.out_csv, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(csv_text)
+    if a.out_md:
+        os.makedirs(os.path.dirname(os.path.abspath(a.out_md)), exist_ok=True)
+        with open(a.out_md, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(md_text)
+    if not a.out_csv and not a.out_md:
+        sys.stdout.write(csv_text if a.format == 'csv' else md_text)
+    return 0
 
 
 def main(argv):
@@ -833,6 +1304,8 @@ def main(argv):
                     opt('--changes', ''), attr=opt('--attr'), to=opt('--to'))
         elif cmd == 'build':
             build()
+        elif cmd == 'gather':
+            return _cli_gather(args)
         elif cmd == 'append-only':
             with open(args[0], newline='', encoding='utf-8') as f:
                 base = list(csv.DictReader(f))

@@ -1,0 +1,279 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Failing-first tests for W11: history.py gather as rows (T11)."""
+import csv
+import json
+import os
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+HISTORY_DIR = os.path.join(REPO, "modules", "history")
+sys.path.insert(0, HERE)
+sys.path.insert(0, HISTORY_DIR)
+
+import determinism as D  # noqa: E402
+import history as H  # noqa: E402
+
+
+def _write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+
+
+def _git(repo, *args, env_extra=None):
+    env = dict(os.environ)
+    env.update(
+        GIT_AUTHOR_NAME="Test Author",
+        GIT_AUTHOR_EMAIL="test@example.invalid",
+        GIT_COMMITTER_NAME="Test Author",
+        GIT_COMMITTER_EMAIL="test@example.invalid",
+    )
+    if env_extra:
+        env.update(env_extra)
+    r = subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, env=env, check=True)
+    return r.stdout
+
+
+class TestW11HistoryGather(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="w11_gather_")
+        self.bus_md = os.path.join(self.tmp, "BUS.md")
+        _write(
+            self.bus_md,
+            "# The bus, newest first\n\n"
+            "- 2026-12-25 00:05  beast: next day item should be excluded\n"
+            "- 2026-12-24 23:43  agent-a on derpy: published: W08 PR 1125\n"
+            "  continuation line for W08 details\n"
+            "- 2026-12-24 21:29  cloud: posted W11 pool item\n"
+            "- 2026-12-23 19:00  agent-b on beast: yesterday item excluded\n",
+        )
+
+        self.prs_csv = os.path.join(self.tmp, "prs.csv")
+        _write(
+            self.prs_csv,
+            "pr,title,opened,merged,closed,branch,thread,tests_cited,breaks_caught,breaks_planted,ci_passed,ci_failed,reviews,commits_after_review\n"
+            "1088,W15 property rows,2026-12-24T10:00:00Z,2026-12-24T21:10:00Z,2026-12-24T21:10:00Z,w15,,15,18,18,4,0,2,1\n"
+            "1089,W18 box doctor,2026-12-24T11:00:00Z,2026-12-24T21:20:00Z,2026-12-24T21:20:00Z,w18,,12,0,0,4,0,2,1\n"
+            "1090,Open draft PR,2026-12-24T12:00:00Z,,,open-draft,,5,0,0,2,0,0,0\n"
+            "1080,Yesterday merge,2026-12-23T08:00:00Z,2026-12-23T18:00:00Z,2026-12-23T18:00:00Z,old,,10,0,0,4,0,1,0\n",
+        )
+
+        self.prs_json = os.path.join(self.tmp, "prs.json")
+        _write(
+            self.prs_json,
+            json.dumps([
+                {"number": 1088, "title": "W15 property rows", "merged_at": "2026-12-24T21:10:00Z", "head": {"ref": "w15"}},
+                {"number": 1091, "title": "Unmerged PR", "merged_at": None, "head": {"ref": "open"}},
+                {"number": 1092, "title": "Next day merge", "merged_at": "2026-12-25T00:01:00Z", "head": {"ref": "next"}},
+            ]),
+        )
+
+        self.changes_csv = os.path.join(self.tmp, "changes.csv")
+        _write(
+            self.changes_csv,
+            "n,date,rule,change,affects,source,checks\n"
+            "1,2026-12-22,P01,Initial rule,all,seed,C01\n"
+            "2,2026-12-23,P02,Second rule,all,seed,C01\n"
+            "3,2026-12-23,P03,Third rule,all,seed,C01\n"
+            "4,2026-12-24,P65,First Dec 24 rule,all,seed,C01\n"
+            "5,2026-12-24,P66,Second Dec 24 rule,all,seed,C01\n"
+            "6,2026-12-25,P67,Future Dec 25 rule,all,seed,C01\n",
+        )
+
+        self.status_dir = os.path.join(self.tmp, "team")
+        _write(os.path.join(self.status_dir, "status-alpha.md"), "# alpha\n- process-seen: 5\n")
+        _write(os.path.join(self.status_dir, "status-beta.md"), "# beta\n- process-seen: 3\n")
+        _write(os.path.join(self.status_dir, "status-gamma.md"), "# gamma\nno seen line yet\n")
+
+        self.git_repo = os.path.join(self.tmp, "repo")
+        os.makedirs(self.git_repo)
+        _git(self.git_repo, "init")
+        _write(os.path.join(self.git_repo, "f.txt"), "1\n")
+        _git(self.git_repo, "add", "f.txt")
+        _git(
+            self.git_repo,
+            "commit",
+            "-m",
+            "Yesterday commit",
+            env_extra={"GIT_AUTHOR_DATE": "2026-12-23T23:59:59Z", "GIT_COMMITTER_DATE": "2026-12-23T23:59:59Z"},
+        )
+        _write(os.path.join(self.git_repo, "f.txt"), "2\n")
+        _git(self.git_repo, "add", "f.txt")
+        _git(
+            self.git_repo,
+            "commit",
+            "-m",
+            "Target day UTC commit",
+            env_extra={"GIT_AUTHOR_DATE": "2026-12-24T14:30:00Z", "GIT_COMMITTER_DATE": "2026-12-24T14:30:00Z"},
+        )
+        _write(os.path.join(self.git_repo, "f.txt"), "3\n")
+        _git(self.git_repo, "add", "f.txt")
+        # 2026-12-24T20:00:00-05:00 == 2026-12-25T01:00:00Z -> must NOT land on 2026-12-24 UTC!
+        _git(
+            self.git_repo,
+            "commit",
+            "-m",
+            "Offset next-day UTC commit",
+            env_extra={"GIT_AUTHOR_DATE": "2026-12-24T20:00:00-05:00", "GIT_COMMITTER_DATE": "2026-12-24T20:00:00-05:00"},
+        )
+
+    def tearDown(self):
+        def _rm_ro(func, path, _exc):
+            os.chmod(path, stat.S_IWRITE)
+            func(path)
+        shutil.rmtree(self.tmp, onexc=_rm_ro)
+
+    def test_w11_gather_rows_config_exists_and_valid(self):
+        cfg_path = os.path.join(HERE, "rows", "w11_gather.csv")
+        self.assertTrue(os.path.isfile(cfg_path), "missing modules/determinism/rows/w11_gather.csv")
+        with open(cfg_path, encoding="utf-8", newline="") as fh:
+            rows = list(csv.DictReader(fh))
+        sources = {r["source"] for r in rows}
+        self.assertTrue({"bus", "prs", "commits", "process", "behind", "narrative"}.issubset(sources))
+        narr = next(r for r in rows if r["source"] == "narrative")
+        self.assertEqual(int(narr["limit"]), 3)
+
+    def test_gather_collects_all_five_sources_for_day(self):
+        rows = H.gather_day(
+            "2026-12-24",
+            bus=self.bus_md,
+            prs=self.prs_csv,
+            repo=self.git_repo,
+            process_changes=self.changes_csv,
+            status_dir=self.status_dir,
+        )
+        by_kind = {}
+        for r in rows:
+            by_kind.setdefault(r["kind"], []).append(r)
+
+        # Bus: 2 entries on 2026-12-24, continuation preserved, Dec 23/25 excluded.
+        self.assertEqual(len(by_kind["bus"]), 2)
+        self.assertTrue(any("continuation line for W08 details" in r["summary"] + " " + r["detail"] for r in by_kind["bus"]))
+
+        # Merged PRs: 1088 and 1089 only (not open 1090, not Dec 23 1080).
+        self.assertEqual([r["ref"] for r in by_kind["pr_merged"]], ["pr:1088", "pr:1089"])
+
+        # Commits: only exact UTC 2026-12-24 commit (timezone-shifted Dec 25 UTC excluded).
+        self.assertEqual(len(by_kind["commit"]), 1)
+        self.assertEqual(by_kind["commit"][0]["summary"], "Target day UTC commit")
+        self.assertTrue(by_kind["commit"][0]["at"].startswith("2026-12-24T"))
+
+        # Process: tip as of 2026-12-24 is #5 (not #6 from Dec 25), plus 2 changes on Dec 24.
+        self.assertEqual(len(by_kind["process_tip"]), 1)
+        self.assertEqual(by_kind["process_tip"][0]["ref"], "process:#5")
+        self.assertEqual([r["ref"] for r in by_kind["process_change"]], ["process:#4", "process:#5"])
+
+        # Behind: evaluated against tip #5; beta is behind (seen 3), gamma is unsigned, alpha is current.
+        self.assertEqual(len(by_kind["behind_summary"]), 1)
+        self.assertIn("#5", by_kind["behind_summary"][0]["summary"])
+        self.assertEqual({r["ref"] for r in by_kind["behind"]}, {"status:beta", "status:gamma"})
+
+    def test_gather_supports_json_pr_input(self):
+        rows = H.gather_day("2026-12-24", prs=self.prs_json, process_changes=self.changes_csv)
+        merged = [r for r in rows if r["kind"] == "pr_merged"]
+        self.assertEqual([r["ref"] for r in merged], ["pr:1088"])
+
+    def test_gather_rejects_invalid_calendar_date(self):
+        for bad in ("2026-02-30", "2026-13-01", "not-a-date", ""):
+            with self.assertRaises(H.Refused):
+                H.gather_day(bad, bus=self.bus_md)
+
+    def test_narrative_validation_enforces_three_sentence_edge(self):
+        ok_three = (
+            "Two pull requests merged on 2026-12-24, including PR #1088 at v0.3.4 accuracy 0.9861. "
+            "Process log advanced to #5 with two new rules. "
+            "One agent is behind and one is unsigned."
+        )
+        self.assertEqual(H.check_narrative(ok_three), [])
+
+        too_many = "First sentence. Second sentence. Third sentence. Fourth sentence."
+        errs = H.check_narrative(too_many)
+        self.assertTrue(errs, "4 sentences must be rejected")
+
+        self.assertTrue(H.check_narrative(""), "empty narrative must be rejected when checked")
+        self.assertTrue(H.check_narrative("# Heading\nOne sentence."), "heading smuggling must be rejected")
+
+    def test_render_gathered_markdown_without_narrative_leaves_slot(self):
+        rows = H.gather_day(
+            "2026-12-24",
+            bus=self.bus_md,
+            prs=self.prs_csv,
+            repo=self.git_repo,
+            process_changes=self.changes_csv,
+            status_dir=self.status_dir,
+        )
+        md1 = H.render_gather_md("2026-12-24", rows)
+        md2 = H.render_gather_md("2026-12-24", rows)
+        self.assertEqual(md1, md2)
+        self.assertIn("<!-- narrative:start (max 3 sentences) -->", md1)
+        self.assertIn("pr:1088", md1)
+        self.assertIn("process:#5", md1)
+
+    def test_public_screen_filters_names_and_screened_terms(self):
+        leaky_bus = os.path.join(self.tmp, "LEAKY_BUS.md")
+        _write(
+            leaky_bus,
+            "- 2026-12-24 10:00  codex on derpy: checked salary bands and cold audit notes\n"
+            "- 2026-12-24 11:00  agent-a: Claude reviewed PR 1088\n"
+            "- 2026-12-24 12:00  system: Neutral test suite passed 42 checks\n",
+        )
+        rows = H.gather_day("2026-12-24", bus=leaky_bus, process_changes=self.changes_csv, public=True)
+        bus_rows = [r for r in rows if r["kind"] == "bus"]
+        self.assertEqual(len(bus_rows), 1)
+        self.assertIn("Neutral test suite passed 42 checks", bus_rows[0]["summary"])
+        self.assertTrue(H.check_narrative("Claude merged PR 1088.", public=True))
+        self.assertTrue(H.check_narrative("Updated salary bands.", public=True))
+
+    def test_cli_gather_writes_lf_csv_and_md_and_enforces_narrative(self):
+        out_csv = os.path.join(self.tmp, "out", "2026-12-24.csv")
+        out_md = os.path.join(self.tmp, "out", "2026-12-24.md")
+        cmd = [
+            sys.executable,
+            os.path.join(HISTORY_DIR, "history.py"),
+            "gather",
+            "--date", "2026-12-24",
+            "--bus", self.bus_md,
+            "--prs", self.prs_csv,
+            "--repo", self.git_repo,
+            "--process-changes", self.changes_csv,
+            "--status-dir", self.status_dir,
+            "--narrative", "Two PRs merged. Process reached #5. Two status files need attention.",
+            "--out-csv", out_csv,
+            "--out-md", out_md,
+        ]
+        r = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        with open(out_csv, "rb") as fh:
+            raw_csv = fh.read()
+        with open(out_md, "rb") as fh:
+            raw_md = fh.read()
+        self.assertNotIn(b"\r\n", raw_csv)
+        self.assertNotIn(b"\r\n", raw_md)
+        self.assertIn(b"Two PRs merged.", raw_md)
+
+        bad_cmd = cmd[:-4] + ["--narrative", "One. Two. Three. Four.", "--out-csv", out_csv, "--out-md", out_md]
+        r_bad = subprocess.run(bad_cmd, cwd=REPO, capture_output=True, text=True)
+        self.assertNotEqual(r_bad.returncode, 0)
+
+    def test_gather_refuses_missing_explicit_paths(self):
+        with self.assertRaises(H.Refused):
+            H.gather_day("2026-12-24", bus=os.path.join(self.tmp, "missing-bus.md"))
+        with self.assertRaises(H.Refused):
+            H.gather_day("2026-12-24", prs=os.path.join(self.tmp, "missing-prs.csv"))
+        with self.assertRaises(H.Refused):
+            H.gather_day("2026-12-24", status_dir=os.path.join(self.tmp, "missing-team"))
+        self.assertTrue(H.check_narrative("1. Numbered list item."))
+
+    def test_existing_history_and_determinism_checks_stay_green(self):
+        self.assertEqual(H.run_checks(), [])
+        self.assertEqual(D.problems(D.load()), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

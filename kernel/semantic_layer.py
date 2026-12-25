@@ -408,7 +408,7 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
     conn.execute("DROP TABLE IF EXISTS sm_wide_" + dim_kind)
     conn.execute("CREATE TABLE sm_wide_%s AS SELECT * FROM sv_wide_%s" % (dim_kind, dim_kind))
     conn.execute("CREATE INDEX sm_wide_%s_e ON sm_wide_%s (entity)" % (dim_kind, dim_kind))
-    single = "%s.*|%s.~spans" % (fact_kind, dim_kind)
+    single = "%s.*|%s.~spans|%s.undated" % (fact_kind, dim_kind, fact_kind)
     both = "%s|%s" % (fact_kind, dim_kind)
     surf = [
         ("surface:tall", "S0", "tall", "store", "*", "*", "live", "both", "approved", "yes", "restricted", "", "passed"),
@@ -438,6 +438,8 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
     conn.execute("CREATE TABLE sr_%s (%s, m_decimal TEXT)" % (name, ", ".join('"%s"' % d for d in dims)))
     conn.executemany("INSERT INTO sr_%s VALUES (%s)" % (name, ",".join("?" * (len(dims) + 1))),
                      [tuple(_dimension_key(r[d]) for d in dims) + (str(r[measure]) if r[measure] is not None else None,) for r in res["rows"]])
+    _record_build(conn, "surface:wide_table", rev, learned_at, fact_kind)
+    _record_build(conn, "surface:" + name, rev, learned_at, fact_kind)
     return rev
 
 
@@ -504,15 +506,25 @@ def _assumption_broken(conn, assumes):
 FACT_STATS = ("min", "max", "avg")
 
 
+def _record_build(conn, entity, revision, learned_at, fact=None):
+    """Only the physical builders advance this marker, even on a same-revision rebuild."""
+    conn.execute("CREATE TABLE IF NOT EXISTS sem_builds (entity TEXT PRIMARY KEY, revision TEXT,"
+                 " built_on TEXT, through_stmt INTEGER, shape_issue TEXT)")
+    issue = _assumption_broken(conn, fact + ".undated") if fact else None
+    conn.execute("INSERT OR REPLACE INTO sem_builds SELECT ?, ?, ?, MAX(stmt_id), ? FROM store",
+                 (entity, str(revision), learned_at, issue))
+
+
 def _snapshot_issue(conn, surface, known_at):
-    """The contract row records build time and order independently of the fact revision.
-    Historical facts can be reused, but definitions are always interpreted as current.
-    Witnesses, notes and other surface builds do not change those definitions.
-    """
-    marker = conn.execute("SELECT stmt_id, learned_at FROM current WHERE entity=? AND attr=? AND value=?",
-                          (surface["entity"], P + "built_at", surface["built_at"])).fetchone()
+    """Compare the physical build to the requested cutoff and the current model."""
+    if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sem_builds'").fetchone():
+        return "no physical build record"
+    marker = conn.execute("SELECT through_stmt, built_on, shape_issue FROM sem_builds WHERE entity=? AND revision=?",
+                          (surface["entity"], surface["built_at"])).fetchone()
     if not marker or (known_at and marker[1] > known_at):
         return "no matching build at or before the knowledge cutoff"
+    if marker[2]:
+        return "shape changed: " + marker[2]
     if conn.execute("SELECT 1 FROM store WHERE stmt_id > ? AND (" + MODEL_ROWS + ") LIMIT 1",
                     (marker[0],)).fetchone():
         return "model definitions changed since this build"
@@ -1943,6 +1955,8 @@ def _finish(conn, out, record):
     j.steps = out["steps"]
     req = out["request"] = deepcopy(out["request"])
     versions = _versions(conn, req.get("known_at"), req.get("audience", "internal"))
+    if (req.get("keyset") or {}).get("valid_on"):
+        versions["valid_on"] = req["keyset"]["valid_on"]
     versions["receipt_hash"] = _receipt_hash({
         "request": req, "versions": versions, "mart": out.get("mart"), "keys": out.get("keyset"),
         "fields": out.get("fields"), "surface": out.get("served_by"),
@@ -2859,6 +2873,8 @@ def key_filter(conn, entity_kind, expr, cutoff=None, audience="internal", valid_
                    "store (approved, as of cutoff)", "set operations")
     request = {"kind": entity_kind, "expr": expr, "cutoff": cutoff, "valid_on": valid_on}
     versions = _versions(conn, cutoff, audience)
+    if valid_on:
+        versions["valid_on"] = valid_on
     versions["receipt_hash"] = _receipt_hash({
         "request": request, "versions": versions, "status": ks["status"], "flags": ks.get("flag_versions"),
         "keys": _keys_hash(conn, ks["table"]) if ks["status"] == "ok" else None})
@@ -2898,6 +2914,7 @@ def build_star(conn, fact_kind, dim_kind, anchor_attr, join_attr, learned_at, au
         ("approval_filter", "approved"), ("keeps_holds", "yes"), ("audience", audience),
         ("assumes", "%s.*|%s.~spans" % (fact_kind, dim_kind)), ("star_anchor", anchor_attr), ("witness", "proposed"))]
     admit_rows(conn, _next("star"), rows, learned_at, origin="observed", source="star-generator")
+    _record_build(conn, "surface:star", rev, learned_at, fact_kind)
     return rev
 
 
@@ -2932,6 +2949,10 @@ def _valid_on(vf, vt, at):
 def _register(conn, name, contract, learned_at, source):
     rows = [("surface:" + name, kk, v) for kk, v in contract.items()]
     admit_rows(conn, _next(name), rows + [("surface:" + name, "witness", "proposed")], learned_at, origin="observed", source=source)
+    fact = None
+    if contract["form"] in ("obt", "snowflake"):
+        fact = contract["assumes"].split(".")[0]
+    _record_build(conn, "surface:" + name, contract["built_at"], learned_at, fact)
 
 
 def build_type3(conn, kind, attr, prior_day, current_day, learned_at):
@@ -3440,6 +3461,16 @@ def stitch(conn, req, record=True, _coverage=True, _ratio_id=None):
             return stop("refused: ratio of ratio is not supported")
         part_fields[p] = pf
     step("Q1 resolve", "pass", "%s = %s / %s" % (ratio["field"], of[0], of[1]), "sem_fields", "one name, one field (C8)")
+    # A shared role conforms per part, but a visible unrelated label is a second meaning.
+    for name in req["dimensions"] + list(req["filters"]):
+        hits = [h for h in _resolve(conn, name)
+                if _readable_field(conn, h, req["audience"], approved_only=True)]
+        roles = [h for h in hits if (field(conn, h)["role_play"] or "").lower() == name.lower()]
+        if roles and len(roles) < len(hits):
+            out["choices"] = hits
+            step("Q1 resolve", "held", "'%s' matches %s" % (name, " and ".join(hits)),
+                 "sem_fields", "a role and another visible field share this name")
+            return stop("held: ambiguous name")
     mart_rows = None
     if req.get("mart"):   # Round A (Antigravity) + C08: a ratio asked in a mart obeys the mart, including role-played dims
         mart_rows = mart(conn, req["mart"], req.get("known_at"))
@@ -3694,11 +3725,13 @@ def stitch(conn, req, record=True, _coverage=True, _ratio_id=None):
                                 " AND kind IN ('caveat','breaks') AND subject = ?", ("field:" + ratio["field"],))
     all_caveats = sorted({json.dumps(c, sort_keys=True) for c in ratio_caveats + [
         c for r in answers.values() for c in r.get("caveats", [])]})
+    key_joins = {p: x["applied_as"] for p, x in out.get("keyset", {}).items() if x}
     out.update(rows=rows, fields=sorted({ratio["field"]} | set(of)),
                holds=sorted({json.dumps(h, sort_keys=True) for r in answers.values() for h in r["holds"]}),
                caveats=[json.loads(c) for c in all_caveats],
                alternatives=[], served_by={"surface": "stitched", "form": "stitch", "tier": "+".join(r["served_by"]["tier"] for r in answers.values()),
-                          "built_at": "+".join(r["served_by"]["built_at"] for r in answers.values()), "keyset": None, "parts": {p: r["served_by"]["surface"] for p, r in answers.items()},
+                          "built_at": "+".join(r["served_by"]["built_at"] for r in answers.values()), "keyset": key_joins or None,
+                          "parts": {p: r["served_by"]["surface"] for p, r in answers.items()},
                           "why": "a ratio across kinds: each part on its own cheapest eligible surface", "label": "governed"})
     out["holds"] = [json.loads(h) for h in out["holds"]]
     return stop("answered")

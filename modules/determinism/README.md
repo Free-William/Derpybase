@@ -50,5 +50,8 @@ The kernel workflow captures successful witness, mutation and semantic-layer sum
 From the repository root, run `python3 modules/determinism/counts.py SUITE_LOG MUTATION_LOG SEMANTIC_LOG`
 with those three logs to refresh `rows/counts.csv` and the command examples in the kernel README.
 Running without arguments renders the document from the checked-in CSV alone.
+Whenever the kernel README changes, run `python3 project/build_project.py` and then
+`python3 project/build_project.py --check`. Include the regenerated blind reviewer brief
+and project manifest so readers can verify the new README against its recorded digest.
 The workflow fails on a changed CSV or README. Failed, missing or duplicate summaries and
 surviving mutations cannot refresh the counts. Dated release reports remain historical.

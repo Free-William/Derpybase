@@ -40,6 +40,7 @@ def _make_git_clone(parent, name, dirty=False, extra_commit=False):
         fh.write("hello\n")
     subprocess.run(["git", "-C", repo, "add", "a.txt"], check=True, capture_output=True, env=env)
     subprocess.run(["git", "-C", repo, "commit", "-m", "base"], check=True, capture_output=True, env=env)
+    subprocess.run(["git", "-C", repo, "update-ref", "refs/remotes/mirror/master", "HEAD"], check=True)
     if extra_commit:
         subprocess.run(["git", "-C", repo, "checkout", "-b", "feat"], check=True, capture_output=True, env=env)
         with open(os.path.join(repo, "b.txt"), "w", encoding="utf-8", newline="") as fh:
@@ -165,6 +166,33 @@ class TestBoxDoctor(unittest.TestCase):
             )
             self.assertTrue(rep2["wake_model"])
             self.assertEqual(rep2["verdict"], "WAKE-MODEL-UNCATALOGUED")
+
+    def test_hidden_work_blocks_cleanup(self):
+        with tempfile.TemporaryDirectory() as work:
+            for name in ("branch", "master", "stash", "no_remote"):
+                repo = _make_git_clone(work, name, extra_commit=name == "branch")
+
+                def git(*args):
+                    subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True)
+
+                if name == "branch":
+                    git("checkout", "--detach", "master")
+                elif name == "no_remote":
+                    git("update-ref", "-d", "refs/remotes/mirror/master")
+                else:
+                    with open(os.path.join(repo, "a.txt"), "a") as f:
+                        f.write("work")
+                    if name == "stash":
+                        git("stash", "push")
+                    else:
+                        git("commit", "-am", "local master")
+            report = bd.diagnose(work, box_name="derpy", now_ts=time.time() + 864000, disk_free_gb=200)
+            self.assertEqual(len(report["cleanup_candidates"]), 4)
+            for row in report["cleanup_candidates"]:
+                with self.subTest(name=row["name"]):
+                    self.assertGreater(row["unique_commits"], 0)
+                    self.assertEqual(row["recommendation"], "keep_or_ask_owner")
+                    self.assertEqual(row["owner_approval_needed"], "yes")
 
     def test_clone_inventory_protects_dirty_and_unique_commit_clones_and_is_readonly(self):
         now_ts = time.time()

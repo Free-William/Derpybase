@@ -337,16 +337,29 @@ CALENDAR_NESTS = {("day", "week"), ("day", "month"), ("day", "quarter"), ("day",
                   ("none", "quarter"), ("none", "year")}
 
 
+def _guard_state(raw, expr):
+    """Leave typed state blobs untouched by any dimension transform."""
+    if raw == "?":
+        return "(SELECT CASE WHEN typeof(_v) = 'blob' THEN _v ELSE %s END FROM (SELECT ? AS _v))" % expr.replace("?", "_v")
+    return "(CASE WHEN typeof(%s) = 'blob' THEN %s ELSE %s END)" % (raw, raw, expr)
+
+
 def transform_sql(f, raw):
     """SQL for a dimension's value from its raw column: the calendar or code level, or, for a parent level, the chain of
-    dimval: lookups (code -> subgroup -> group). A code with no parent row shows as '(ungrouped)', never as missing."""
+    dimval: lookups (code -> subgroup -> group). State blobs pass through every transform untouched. An unmapped code
+    emits state X'04' ('(ungrouped)'), and two distinct approved parents emit state X'05' ('(conflict)')."""
     t = f.get("transform") or "none"
     if t != "parent":
-        return TRANSFORMS[t].replace("%s", raw)
-    e = TRANSFORMS.get(f.get("_leaf_transform") or "none").replace("%s", raw)
+        return raw if t == "none" else _guard_state(raw, TRANSFORMS[t].replace("%s", raw))
+    lt = f.get("_leaf_transform") or "none"
+    e = raw if lt == "none" else _guard_state(raw, TRANSFORMS[lt].replace("%s", raw))
     for link in reversed(f.get("_chain") or []):
-        e = ("(CASE WHEN %s IS NULL THEN NULL ELSE COALESCE((SELECT dv.parent_value FROM sem_dimvals dv WHERE dv.dim_field = '%s'"
-             " AND dv.dim_value = %s AND dv.approval = 'approved'), '(ungrouped)') END)" % (e, link, e))
+        e = ("(CASE WHEN typeof(%s) IN ('null', 'blob') THEN %s ELSE"
+             " (SELECT CASE WHEN COUNT(DISTINCT dv.parent_value) > 1 THEN X'05'"
+             " WHEN COUNT(DISTINCT dv.parent_value) = 1 THEN MIN(dv.parent_value)"
+             " ELSE X'04' END FROM sem_dimvals dv"
+             " WHERE dv.dim_field = '%s' AND dv.dim_value = %s AND dv.approval = 'approved') END)"
+             % (e, e, link, e))
     return e
 
 
@@ -813,7 +826,7 @@ def _answer_filter(f, row):
 
 # Status keys are SQLite blobs. Recorded values stay text, even if spelled like
 # a status. Escape reserved labels and leading backslashes only at the API edge.
-_DIM_STATES = ("(held)", "(not recorded)", "(none on anchor date)")
+_DIM_STATES = ("(held)", "(not recorded)", "(none on anchor date)", "(ungrouped)", "(conflict)")
 
 
 def _dimension_label(value):
@@ -1135,7 +1148,7 @@ def _compute_locality(raw_rows, dims, meas, fields):
             for r in grp:
                 lk = r["_loc_key"]
                 val = r[m]
-                if val == "(conflict)":
+                if val in ("(conflict)", b"\x05"):
                     raise ValueError("conflicting %s values for %s" % (m, lk))
                 if lk in by_loc and by_loc[lk] != val:
                     raise ValueError("multiple %s values for %s in one group" % (m, lk))
@@ -2051,13 +2064,13 @@ def _compile(conn, s, req, fields, joins, known_at):
 
             def fcol(a):
                 cond = "FROM %s x WHERE x.entity = f.entity AND x.attr = '%s' AND %s" % (fbase, a, over)
-                return "(CASE WHEN (SELECT COUNT(*) %s) > 1 THEN '(conflict)' ELSE (SELECT value %s) END)" % (cond, cond)
+                return "(CASE WHEN (SELECT COUNT(*) %s) > 1 THEN X'05' ELSE (SELECT value %s) END)" % (cond, cond)
             special = {"@month": "substr(c.m, 1, 7)", "@entity_month": "f.entity || '|' || substr(c.m, 1, 7)"}
         else:
             def fcol(a):
                 cond = "FROM %s x WHERE x.entity = f.entity AND x.attr = '%s'" % (fbase, a)
                 if has_loc:
-                    return "(CASE WHEN (SELECT COUNT(*) %s) > 1 THEN '(conflict)' ELSE (SELECT value %s) END)" % (cond, cond)
+                    return "(CASE WHEN (SELECT COUNT(*) %s) > 1 THEN X'05' ELSE (SELECT value %s) END)" % (cond, cond)
                 return "(SELECT value %s)" % cond
 
             def _single_attr(tbl, ent_sql, attr_name):
@@ -2205,7 +2218,7 @@ def _compile(conn, s, req, fields, joins, known_at):
             key, conflicts, at_expr, extra_elsewhere = key_expr(kind)
             val, c = hop(key, a, at_expr=at_expr)
             elsewhere_parts = ["SELECT 1 FROM %s z WHERE z.entity = %s AND z.attr = '%s'" % (mbase, key, a)] + extra_elsewhere
-            return ("(CASE WHEN %s THEN '(conflict)' ELSE %s END)" % (" OR ".join(conflicts + [c]), val),
+            return ("(CASE WHEN %s THEN X'05' ELSE %s END)" % (" OR ".join(conflicts + [c]), val),
                     " UNION ALL ".join(elsewhere_parts))
         ent_f = "f.entity"
     elif s["form"] == "timeseries":
@@ -2263,7 +2276,7 @@ def _compile(conn, s, req, fields, joins, known_at):
             return fcol(joins[kind]), []
 
         def kcol(kind, a):
-            val = ("(CASE WHEN f._dim_state = 'conflict' THEN '(conflict)' ELSE (SELECT d.\"%s\" FROM %s d WHERE d.dim_sk = f.dim_sk) END)"
+            val = ("(CASE WHEN f._dim_state = 'conflict' THEN X'05' ELSE (SELECT d.\"%s\" FROM %s d WHERE d.dim_sk = f.dim_sk) END)"
                    % (a, mt))
             return val, "SELECT 1 FROM %s z WHERE z.entity = f.\"%s\" AND z.\"%s\" IS NOT NULL" % (mt, joins[kind], a)
         ent_f = "f.entity"
@@ -2282,7 +2295,7 @@ def _compile(conn, s, req, fields, joins, known_at):
             # the one interval contract (covers_day): the last valid day is included. An exclusive end here dropped a
             # claim on a segment's last day to '(none on anchor date)' (Cedar Valley layer witness, 2026-12-16)
             cond = "FROM %s m WHERE m.entity = %s AND %s" % (mt, key, covers_day("m.", at))
-            val = "(CASE WHEN (SELECT COUNT(*) %s) > 1 THEN '(conflict)' ELSE (SELECT m.\"%s\" %s) END)" % (cond, a, cond)
+            val = "(CASE WHEN (SELECT COUNT(*) %s) > 1 THEN X'05' ELSE (SELECT m.\"%s\" %s) END)" % (cond, a, cond)
             return val, "SELECT 1 FROM %s z WHERE z.entity = %s AND z.\"%s\" IS NOT NULL" % (mt, key, a)
         ent_f = "f.entity"
 
@@ -3055,7 +3068,7 @@ def build_obt(conn, fact_kind, columns, anchor_attr, learned_at, audience="inter
             have = data[kind].get(key, {})
             for a in attrs:
                 vals = [v for v, vf, vt in have.get(a, []) if _valid_on(vf, vt, at)]
-                row["%s.%s" % (kind, a)] = "(conflict)" if conflict or len(vals) > 1 else (vals[0] if vals else None)
+                row["%s.%s" % (kind, a)] = b"\x05" if conflict or len(vals) > 1 else (vals[0] if vals else None)
                 row["_has_%s.%s" % (kind, a)] = 1 if have.get(a) else 0
         out.append((e,) + tuple(row[c] for c in cols))
     conn.executemany("INSERT INTO %s VALUES (%s)" % (name, ",".join("?" * (len(cols) + 1))), out)
@@ -3104,7 +3117,7 @@ def build_timeseries(conn, kind, learned_at, audience="internal"):
             if not over(by.get(ser["on"], [])):
                 continue
             vals = [over(by.get(a, [])) for a in attrs]
-            out.append((e, m) + tuple("(conflict)" if len(v) > 1 else (v[0] if v else None) for v in vals))
+            out.append((e, m) + tuple(b"\x05" if len(v) > 1 else (v[0] if v else None) for v in vals))
     conn.executemany("INSERT INTO %s VALUES (%s)" % (t, ",".join("?" * (len(attrs) + 2))), out)
     conn.execute("CREATE INDEX %s_m ON %s (month)" % (t, t))
     _register(conn, "timeseries_" + kind, {
@@ -3715,7 +3728,7 @@ def profile(conn, audience="internal", top=12):
         else:
             freq = conn.execute("SELECT %s AS v, COUNT(*) AS c %s GROUP BY v ORDER BY c DESC, v LIMIT %d"
                                 % (tf(f), base, top)).fetchall()
-            p["values"] = [{"value": v, "count": c, "share": round(c / n, 3) if n else 0} for v, c in freq]
+            p["values"] = [{"value": _dimension_label(v), "count": c, "share": round(c / n, 3) if n else 0} for v, c in freq]
         out["fields"][f["field"]] = p
     dims = [f for f in fields if f["role"] == "dimension" and f["entity_kind"] == fields[0]["entity_kind"]]
     for i, a in enumerate(dims):
@@ -3727,7 +3740,7 @@ def profile(conn, audience="internal", top=12):
                 " WHERE x.entity LIKE '%s:%%' AND x.attr = '%s' AND x.approval='approved' GROUP BY 1, 2 ORDER BY 3 DESC LIMIT %d"
                 % (tf(a, "x.value"), tf(b, "y.value"),
                    b["source_attr"], a["entity_kind"], a["source_attr"], top * 3)).fetchall()
-            out["pairs"]["%s|%s" % (a["field"], b["field"])] = [{"a": r[0], "b": r[1], "count": r[2]} for r in rows]
+            out["pairs"]["%s|%s" % (a["field"], b["field"])] = [{"a": _dimension_label(r[0]), "b": _dimension_label(r[1]), "count": r[2]} for r in rows]
     return out
 
 

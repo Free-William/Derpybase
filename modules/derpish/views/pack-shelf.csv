@@ -174,6 +174,9 @@ is unclassified year,population-health,1,healthcare/population health,verb
 keep only,studio-suite,1,studio/suite/answers,verb
 kick,electronic-music,1,music/electronic,term
 kind field,healthcare,1,healthcare/gearwell/stays,setting
+known revision,order-disputes,1,business/order disputes,verb
+known revision,receipt-replay,1,tables/replay,verb
+known revision,receipt-scope,2,business/receipt scope,verb
 known units,order-disputes,1,business/order disputes,verb
 last covered day,healthcare,1,healthcare/gearwell/roster,verb
 last step,electronic-music,1,music/electronic,setting
@@ -275,6 +278,7 @@ roster,healthcare,1,healthcare/gearwell,term
 running balances,ledger,1,business/ledger,verb
 safe places,willows,1,games/river bank,setting
 safe to give,food-safety,1,business/food pantry/food safety,verb
+sample mean,bi,3,business/reporting,verb
 sample middle,bi,3,business/reporting,verb
 sample size,bi,3,business/reporting,verb
 sample total,bi,3,business/reporting,verb

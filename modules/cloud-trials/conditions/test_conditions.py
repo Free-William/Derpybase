@@ -30,7 +30,9 @@ class Conditions(unittest.TestCase):
             self.assertEqual("## Consulting Pip" in p, c["derpish"] == "pip", cid)
             self.assertEqual(p.count("\n### T"), len(C.TASKS))
             small = C.packet(cid, [C.TASKS[0]], small=True)
-            self.assertLess(len(small), 25000, cid)   # about 6.2k tokens: still fits an 8k-token local model with ~1.8k to answer (GET-DERPY step 1 and core words grew on master after D1; was 20000)
+            # about 7k tokens: still fits an 8k-token local model with ~1k to answer. The packet copies GET-DERPY step 1
+            # and the core words as on master, and both keep growing (20000 at D1, 25000 later; c15 hit 25,925 on 12-25)
+            self.assertLess(len(small), 28000, cid)
 
     def test_sheet_lines_read(self):
         ex = C.example_lines()

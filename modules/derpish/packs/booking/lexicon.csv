@@ -80,3 +80,7 @@ clinician,one full visit in a single room
 venue,one full visit in a single room
 verify,one full visit in a single room
 visitor,one full visit in a single room
+stay,room nights
+arrival,room nights
+departure,room nights
+occupied,room nights

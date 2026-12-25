@@ -27,3 +27,7 @@ has offer,calendar/booking,offer,answer,has offer of {1},The room has a whole st
 room name valid,calendar/booking,room,answer,whether {1} has a room name,Check the room name.,B35 booking
 room diary valid,calendar/booking,room,answer,room diary valid of {1},Hold a bad diary before searching.,B35 booking
 book one room,calendar/booking,first|second|rooms|duration,answer,a room for {1} and {2} from {3} for {4},Find the earliest common start and break ties by room name.,B35 booking
+stay room,calendar/booking,stay,answer,stay room of {1},The room named in this stay.,B35 room nights
+stay nights,calendar/booking,stay,answer,stay nights of {1},Dates from arrival through the night before departure.,B35 room nights
+nights in one room,calendar/booking,stays,answer,nights in one room of {1},Count each date once within a room.,B35 room nights
+occupied room nights,calendar/booking,stays,answer,occupied room nights of {1},Count each date once per room.,B35 room nights

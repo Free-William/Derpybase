@@ -136,6 +136,27 @@ def claims(text):
     return out
 
 
+def _copied_field_names(rows):
+    """Exact field names (and unquoted folder labels) copied from rows that may match a domain value word."""
+    names = set()
+    for r in rows:
+        subj = str(r.get("subject", "")).strip()
+        if subj:
+            names.add(subj.lower())
+            short = subj.split(":", 1)[1] if ":" in subj else subj
+            if short:
+                names.add(short.lower())
+                if "." in short:
+                    leaf = short.rsplit(".", 1)[-1]
+                    if leaf:
+                        names.add(leaf.lower())
+        if r.get("attr") == "folder":
+            val = str(r.get("value", "")).strip().lower()
+            if val:
+                names.add(val)
+    return names
+
+
 def check(text, rows):
     nums, low, raw = facts(rows)
     bad = []
@@ -165,9 +186,10 @@ def check(text, rows):
     said = set(re.findall(r"[a-z]+", plain))
     have = {r.get("attr"): r["value"] for r in rows}
     notes = " ".join(r.get("note", "") for r in rows).lower()
+    copied_names = _copied_field_names(rows)
     for attr, dom in DOMAINS.items():
         for w, v in dom.items():
-            if w not in said or re.search(r"\b%s\b" % w, notes):   # said in the rows' own reasons: copied
+            if w not in said or w in copied_names or re.search(r"\b%s\b" % w, notes):   # copied from rows
                 continue
             if attr not in have:
                 if attr in UNSET_STRICT:                     # e.g. "sum it" when nothing was proposed for summarize

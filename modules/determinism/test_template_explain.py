@@ -143,6 +143,50 @@ class TemplateExplain(unittest.TestCase):
         })
         self.assertEqual(resp["choices"][0]["message"]["content"], default_text)
 
+    def test_copied_field_names_matching_value_words_do_not_false_fail(self):
+        sys.path.insert(0, os.path.join(REPO, "modules", "savant", "fallback"))
+        import serve  # noqa: E402
+
+        # Exact repro from review: single-word field name 'count' with no summarize row.
+        count_rows = [
+            {"subject": "column:count", "attr": "role", "value": "measure", "origin": "savant",
+             "note": "confidence 0.9; numeric"},
+        ]
+        res = TE.serve_explain(count_rows)
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["source"], "template")
+        self.assertIn("count looks like a measure", res["text"])
+
+        # Unrelated value words (wrong role or invented summarize op) are still rejected.
+        bad_role = TE.serve_explain(count_rows, rewrite="count is a dimension (90% sure).")
+        self.assertFalse(bad_role["rewrite_kept"])
+        self.assertEqual(bad_role["source"], "template")
+        bad_sum = TE.serve_explain(count_rows, rewrite="count is a measure; sum it.")
+        self.assertFalse(bad_sum["rewrite_kept"])
+        self.assertEqual(bad_sum["source"], "template")
+
+        # HTTP completion path serves HTTP 200 / valid content instead of raising ValueError (HTTP 400).
+        resp = serve.completion({
+            "messages": [
+                {"role": "system", "content": "Explain these rows."},
+                {"role": "user", "content": "column:count | role | measure | confidence 0.9; numeric"},
+            ]
+        })
+        self.assertIn("count looks like a measure", resp["choices"][0]["message"]["content"])
+
+        # Other domain-colliding bare field names (sum, date, key, avg) and folder names also pass.
+        for field in ("sum", "date", "key", "avg", "scale"):
+            with self.subTest(field=field):
+                rows = [
+                    {"subject": f"column:{field}", "attr": "role", "value": "measure", "origin": "savant",
+                     "note": "confidence 0.9; numeric"},
+                    {"subject": f"column:{field}", "attr": "folder", "value": "Date", "origin": "savant",
+                     "note": "confidence 1.0; rule"},
+                ]
+                out = TE.serve_explain(rows)
+                self.assertTrue(out["ok"], out)
+                self.assertEqual(out["source"], "template")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1172,6 +1172,13 @@ def test_review_0372_decision_sees_only_earlier_holds():
     db.decide(conn, "D2", "term:status", "release", "confirmed", "owner", "2026-02-01T00:02Z", effect="release")
     res = db.retry_holds(conn, "r2", "2026-02-01T00:03Z", "D2")
     check("positive control: a decision recorded after the hold releases it", res["released"] == 1, str(res))
+    conn = fresh()   # a decision from before the watermark (an upgraded store) still covers only earlier minutes
+    db.decide(conn, "OLD", "term:status", "release", "confirmed", "owner", "2026-02-01T00:00Z", effect="release")
+    conn.execute("UPDATE decisions SET seen_hold = NULL WHERE decision_id = 'OLD'")
+    db.stage(conn, "later", [row("1", "cust:aster", "status", "PAUSED")])
+    db.admit(conn, "later", "2026-02-01T00:01Z")
+    err = refused(db.retry_holds, conn, "r3", "2026-02-01T00:02Z", "OLD")
+    check("a decision with no watermark doesn't release a hold from a later minute", err and "covers no open holds" in err, str(err))
 
 
 # 28.3 Cross-family review of v0.3.7: a read takes its rows and its finality from one snapshot, so a second process
@@ -1195,8 +1202,9 @@ def test_review_0373_read_is_one_snapshot():
                 db.admit(b, "fix", "2026-02-01T00:00Z")
                 db.stage(b, "tick", [row("2", "cust:birch", "amount", "3")])
                 db.admit(b, "tick", "2026-02-01T00:01Z")
-            except sqlite3.OperationalError:
-                pass   # the reader's snapshot holds the file: the writer waits, then gives up
+            except sqlite3.OperationalError:   # the reader's snapshot holds the file: the writer waits, then gives up
+                if b.in_transaction:
+                    b.execute("ROLLBACK")
     a.set_trace_callback(between)
     reads = []
     for _ in range(2):
@@ -1227,13 +1235,13 @@ def test_review_0374_prefixed_names_checked():
 # 28.5 Cross-family review of v0.3.7: a meaning or blank meaning with nothing visible in it (only spaces or zero-width
 # characters) says nothing, so it is refused.
 def test_review_0375_invisible_meanings_refused():
-    for attr, value in (("meaning", "\u200b"), ("meaning", " \u2060 "), ("blank_meaning", "   ")):
-        conn = fresh()
-        db.stage(conn, "m", [row("1", "term:status", attr, value, "owner", "supplied")])
+    for attr, value in (("meaning", "\u200b"), ("meaning", " \u2060 "), ("blank_meaning", "   "), ("blank_meaning", "\u200b")):
+        conn = fresh()   # a new key, so the refusal can only be about what the text says
+        db.stage(conn, "m", [row("1", "term:mood", attr, value, "owner", "supplied")])
         err = refused(db.admit, conn, "m", "2026-02-01T00:00Z")
         check("a %s of %r is refused" % (attr, value), err is not None, str(err))
     conn = fresh()
-    db.stage(conn, "m", [row("1", "term:status", "blank_meaning", "not recorded", "owner", "supplied")])
+    db.stage(conn, "m", [row("1", "term:mood", "blank_meaning", "not recorded", "owner", "supplied")])
     check("positive control: a blank meaning with words is admitted", refused(db.admit, conn, "m", "2026-02-01T00:00Z") is None)
 
 

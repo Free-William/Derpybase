@@ -7,11 +7,11 @@ WH05,count,modules/timelines/why-hard/rows/steps.csv,,,,17,Each era is one step 
 WH06,count,modules/timelines/why-hard/rows/gaps.csv,,,,15,Each host reason is one gap row
 WH07,count,modules/timelines/why-hard/rows/gaps.csv,,status,open,15,Open is the status column
 WH08,count,modules/timelines/why-hard/rows/responsible.csv,,,,30,Each standard is one row
-WH09,count,modules/timelines/why-hard/rows/responsible.csv,,ours_today,partly,22,Where we are today is the ours_today column
-WH10,count,modules/timelines/why-hard/rows/responsible.csv,,ours_today,none,6,Not started is written none
+WH09,count,modules/timelines/why-hard/rows/responsible.csv,,ours_today,partly,21,Where we are today is the ours_today column
+WH10,count,modules/timelines/why-hard/rows/responsible.csv,,ours_today,none,5,Not started is written none
 WH11,count,modules/timelines/why-hard/rows/responsible.csv,,layer,language,11,The layer column
 WH12,count,modules/timelines/why-hard/rows/ours.csv,,,,16,Each change is one row
 WH13,count,modules/timelines/why-hard/rows/ours.csv,,fits,curation,11,The fits column says which lens explains a change better
 WH14,count,modules/timelines/why-hard/tries/lut/lut.csv,,,,4096,One lookup row per combination
 WH15,count,modules/timelines/why-hard/tries/lut/table.csv,,,,15,One folded rule per row
-WH16,count,modules/timelines/why-hard/views/standards.csv,,status,yes,2,A met standard has status yes in the built view (no host gap is closed yet); the earlier recipe counted 'met' which never appears
+WH16,count,modules/timelines/why-hard/views/standards.csv,,status,yes,4,A met standard has status yes in the built view (no host gap is closed yet); the earlier recipe counted 'met' which never appears

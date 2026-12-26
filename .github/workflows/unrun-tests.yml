@@ -15,14 +15,21 @@ permissions:
 jobs:
   unrun-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Test-only dependencies (pytest for plain test functions; duckdb, tzdata for the suites that use them)
-        run: python -m pip install pytest duckdb tzdata
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test-only dependencies (pytest for plain test functions; what the suites import or call)
+        run: |
+          python -m pip install pytest duckdb tzdata numpy pyyaml
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
       - name: The runner's own tests
         run: python tools/unrun-tests/test_unrun.py
       - name: What runs here, and what rows/skip.csv leaves out and why

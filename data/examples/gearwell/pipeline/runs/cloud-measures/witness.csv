@@ -1,9 +1,9 @@
 witness,what,pipeline,answer_key,gap,within
-W01,member months 2022-01 to 2026-11 (the answer key ends with the last service month; the December 2026 roster is runout),296096,295043,0.0036,1
-W02,paid on Medicare A/B and Medicaid claims (no Part D),949869484.0,974673866.0,-0.0254,0
+W01,member months 2022-01 to 2026-11 (the answer key ends with the last service month; the December 2026 roster is runout),295079,295043,0.0001,1
+W02,paid on Medicare A/B and Medicaid claims (no Part D),949869355.0,974673866.0,-0.0254,0
 W03,hospital stays after merging transfers,17691,17957,-0.0148,1
 W04,SNF stays,7045,7138,-0.013,1
 W05,ED visits that didn't become admissions,38773,39326,-0.0141,1
 W06,30-day returns,3702,3803,-0.0266,1
 W07,mean recomputed risk score (payment years 2023-2026),1632.0,1675.0,-0.0257,1
-W08,members,8204,8182,0.0027,1
+W08,members,8181,8182,-0.0001,1

@@ -493,7 +493,7 @@ class Run:
                     continue
                 if self.admitted.get((ent, a["attr"])) != v:
                     staged.append((ent, a["attr"], v))
-        q = ("SELECT c.chain, c.src, CASE WHEN c.medicaid_id <> '' THEN c.medicaid_id ELSE coalesce(m.member, 'mbi:' || c.mbi) END,"
+        q = ("SELECT c.chain, c.src, " + self.MEMBER + ","
              " c.type_cd, c.from_dt, c.thru_dt, c.ccn, c.pdx, printf('%.2f', c.paid), c.ver FROM c_claim c LEFT JOIN c_mbi m ON m.mbi = c.mbi"
              " WHERE c.chain IN (SELECT chain FROM touched)")
         alive = set()
@@ -516,7 +516,8 @@ class Run:
         self.time(drop, "admit", t0, len(staged))
 
     # -------------------------------------------------- 6 analytic
-    MEMBER = "CASE WHEN c.medicaid_id <> '' THEN c.medicaid_id ELSE coalesce(m.member, 'mbi:' || c.mbi) END"
+    MEMBER = ("CASE WHEN c.medicaid_id <> '' THEN coalesce((SELECT a.member FROM c_member_alias a WHERE a.alias = c.medicaid_id), c.medicaid_id) ELSE"
+              " coalesce(m.member, 'mbi:' || c.mbi) END")   # a second Medicaid id reads as the id it folds into (B31)
 
     def analytic(self, drop):
         t0 = time.time()
@@ -526,7 +527,8 @@ class Run:
         db.execute("INSERT INTO a_cost_month SELECT %s, substr(c.from_dt, 1, 7), c.src, sum(c.paid) FROM c_claim c "
                    "LEFT JOIN c_mbi m ON m.mbi = c.mbi GROUP BY 1, 2, 3" % self.MEMBER)
         db.execute("DELETE FROM a_cap_month")
-        db.execute("INSERT INTO a_cap_month SELECT medicaid_id, coverage_month, sum(num(capitation_amount)) FROM raw_CAP_820 "
+        db.execute("INSERT INTO a_cap_month SELECT coalesce((SELECT a.member FROM c_member_alias a WHERE a.alias = medicaid_id), medicaid_id), "
+                   "coverage_month, sum(num(capitation_amount)) FROM raw_CAP_820 "
                    "WHERE _held IS NULL GROUP BY 1, 2")
         # stays and ED visits, rebuilt for every member a touched chain ever belonged to: c_ver keeps the old versions,
         # so a voided claim still names its member and a claim moved from M to N names both (B35, Codex on BEAST and DERPY)

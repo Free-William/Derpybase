@@ -1,4 +1,6 @@
 table,columns,index,about
+c_member_alias,"alias PRIMARY KEY,member,reason",,"Medicaid ids that are the same robot as another id (B31), the id they fold into, and why"
+c_roster,"medicaid_id,sent_as,mbi,dob,sex,rate_cell,eligibility_start,eligibility_end,death_date,county_fips,dual_code,ltc_flag,_drop,_held,sent_row",,unheld roster rows read through c_member_alias (sent_as keeps the id the file used; sent_row is the raw row id; the roster only grows, so each drop copies the rows past the last one copied)
 c_member_span,"medicaid_id,mbi,dob,sex,rate_cell,start,stop,death,county,dual_code,ltc_flag,drop_month",medicaid_id,coverage rows from each member's newest roster file
 c_member,"medicaid_id PRIMARY KEY,mbi,dob,sex,death,rate_cell,county",,one row per member
 c_mbi,"mbi PRIMARY KEY,member",,every Medicare id we have seen and the member it belongs to

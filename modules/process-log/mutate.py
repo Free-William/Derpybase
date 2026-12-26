@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Deliberate breaks: each mutation of process.py, gates.py or recheck.py must make its unit tests fail. Baseline first."""
+"""Deliberate breaks: each mutation of process.py, gates.py, receipts.py, recheck.py, process_docs.py or the receipt
+rule rows must make its unit tests fail. Baseline first."""
 import os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "process.py")
 GATES_SRC = os.path.join(HERE, "gates.py")
+RECEIPTS_SRC = os.path.join(HERE, "receipts.py")
+RECEIPT_ROWS = os.path.join(HERE, "rows", "receipt-rules.csv")
 DOCS_SRC = os.path.join(HERE, "process_docs.py")
 RECHECK_SRC = os.path.join(HERE, "recheck.py")
 MUTATIONS = [
@@ -102,6 +105,90 @@ PROCESS_DOCS_MUTATIONS = [
      'REQUIRED_EVENTS = ("pull_request",)'),
 ]
 
+# Q1 receipts: the rule rows are load-bearing (a removed row is a break too), and so is the code that reads them.
+RECEIPT_ROW_MUTATIONS = [
+    ("receipt rows: missing-step rule removed", "R14,missing,step,fail,", "R14,missing,step,ignore,"),
+    ("receipt rows: Bash no longer counts as checking", "R09,tool,Bash,checked,", "R09,tool,Bash,read,"),
+    ("receipt rows: git commands count as checks", "R10,skip,checked,", "R10,never,checked,"),
+    ("receipt rows: checks stored raw", "R15,field,checked,name-and-hash,", "R15,field,checked,raw,"),
+    ("receipt rows: comments not cut from commands", "R17,strip,checked,", "R17,xstrip,checked,"),
+    ("receipt rows: no begin mark passes the finish gate", "R18,begin,missing,fail,", "R18,begin,missing,pass,"),
+    ("receipt rows: non-zero exit counts as a check", "R19,fail,", "R19,xfail,"),
+    ("receipt rows: errored command counts as a check", "R20,fail,", "R20,xfail,"),
+    ("receipt rows: no-op commands count as checks", "R21,skip,", "R21,xskip,"),
+    ("receipt rows: R22 any command borrows the old HEAD", "R22,commits,git,", "R22,xcommits,git,"),
+    ("receipt rows: R23 substitutions read as checks", "R23,opaque,checked,substitution,", "R23,opaque,checked,read,"),
+    ("receipt rows: R24 || read as checks", "R24,opaque,checked,or,", "R24,opaque,checked,either,"),
+    ("receipt rows: R25 --short counts as a commit", "R25,nocommit,git,--dry-run|--short|", "R25,nocommit,git,--dry-run|"),
+]
+RECEIPT_MUTATIONS = [
+    ("receipts: missing receipts never fail", 'if not r["missing_fails"]:', "if True:"),
+    ("receipts: empty checked accepted", 'empty = [f for f in FIELDS if f in r["need"]', 'empty = [f for f in () if f in r["need"]'),
+    ("receipts: skip patterns ignored", 'if any(p.search(part) for p in r["skip"]):', "if False:"),
+    ("receipts: one skipped part hides the whole command", 'if any(p.search(part) for p in r["skip"]):',
+     'if any(p.search(command) for p in r["skip"]):'),
+    ("receipts: begin mark shared across branches", 'and r["task"] == task]', "]"),
+    ("receipts: pending calls not scoped to task and mark",
+     'mine = [e for e in log if e["task"] == task and e["mark"] == mark]', "mine = log"),
+    ("receipts: finish gate counts receipts from other tasks and marks",
+     '        if x["task"] == task and x["mark"] == mark:\n            latest[x["step"]] = x',
+     '        if True:\n            latest[x["step"]] = x'),
+    ("receipts: new mark at the same commit reuses the old one", 'mark = "%s@%s" % (head, os.urandom(4).hex())',
+     "mark = head"),
+    ("receipts: raw command stored as the check", 'return label(inp.get("command") or "", rows)',
+     'return inp.get("command") or ""'),
+    ("receipts: env-var assignment kept as the command name",
+     "while i < len(words) and (ASSIGN.match(words[i]) or words[i] in PREFIX):",
+     "while i < len(words) and words[i] in PREFIX:"),
+    ("receipts: naive whitespace split restored (quotes ignored)", "words = shlex.split(chunk)",
+     "words = chunk.split()"),
+    ("receipts: here-document body read as commands", "            pending.append((bool(m.group(1)), m.group(3)))", "            pass"),
+    ("receipts: R22 a check borrows the old HEAD with no commit in it",
+     '                and checks_then_commits((event.get("tool_input") or {}).get("command"), rows)):', "                ):"),
+    ("receipts: R17 a # inside quotes cut as a comment", "        if q == \"'\":\n            q = None if c == \"'\" else q\n", "        if False:\n            pass\n"),
+    ("receipts: a << inside quotes starts a here-document", "        elif c in \"'\\\"\":\n            q = c\n",
+     "        elif False:\n            q = c\n"),
+    ("receipts: $(...) and NAME=(...) split into commands",
+     'if q is None and c == "(" and (text[i - 1:i] in ("$", "=") or text[i:i + 2] == "(("):', "if False:"),
+    ("receipts: R23 a command substitution is read as words", "    if _opaque(text, opaque, r):  # R23, R24\n        return \"\"\n    try:\n        cmds = _commands(text)\n    except ValueError:\n        return \"\"\n    for words",
+     "    try:\n        cmds = _commands(text)\n    except ValueError:\n        return \"\"\n    for words"),
+    ("receipts: R24 || not seen", 'return "or" in r["opaque"] and any("||" in op for op, _ in _chunks(text))', "return False"),
+    ("receipts: R23 substitution in double quotes not seen", "            opaque = opaque or bool(SUBST.match(text, i))", "            pass"),
+    ("receipts: R22 a dry run counts as a commit", " or set(words) & (nocommit or {}).get(exe, set())", ""),
+    ("receipts: here-document ends on a line with trailing spaces", "if (line.lstrip(\"\\t\") if tabs else line) == word:",
+     "if (line.lstrip(\"\\t\") if tabs else line).rstrip() == word:"),
+    ("receipts: R22 a commit before the check moves it back", "            if checked:\n                return True", "            return True"),
+    ("receipts: R22 check borrows the last HEAD, not the commit's parent", "before = _parent(head, cwd, timeout) or head", "before = last.rsplit(\" \", 1)[-1]"),
+    ("receipts: ((...)) arithmetic counted as a check", 'and not words[i].startswith("((")', ""),
+    ("receipts: any executable word stored as its name", 'return base if NAME.match(base) else "cmd"',
+     "return base"),
+    ("receipts: words after a closing ) read as a command", 'cur, aside = [], rest.endswith(")")',
+     "cur, aside = [], False"),
+    ("receipts: a redirect's target read as a command", "            words = words[1:]  # the file", "            pass  # the file"),
+    ("receipts: read path stored whatever its shape", 'if PATH.match(p) and not p.startswith("-") and "://" not in p:',
+     "if p:"),
+    ("receipts: hand receipt stores checks raw", '"checked": hand_check(checked)', '"checked": checked'),
+    ("receipts: none: note stored raw", 'out.append("none sha:%s" % _hash(c))', "out.append(c)"),
+    ("receipts: search pattern stored raw", 'return "search sha:%s" % _hash(str(inp["pattern"]))',
+     'return str(inp["pattern"])'),
+    ("receipts: fast path never fires", "        if last == now:\n            return []",
+     "        if False:\n            return []"),
+    ("receipts: step log never cleared",
+     'keep = [e for e in log if e["task"] != task or (e["mark"] == mark and e["head"] == head)]', "keep = log"),
+    ("receipts: a check is back-attributed to earlier unsettled steps", ' and e["head"] == par[s]', ""),
+    ("receipts: failed command counted as a check", '"" if failed(event.get("tool_response"), rows) else ', ""),
+    ("receipts: comments not cut", 'elif cut_comments and c == "#"', 'elif False and c == "#"'),
+    ("receipts: newline does not split a command", 'OPS = ";&|()<>\\n"', 'OPS = ";&|()<>"'),
+    ("receipts: no begin mark passes the finish gate", 'if not r["begin_missing_fails"]:', "if True:"),
+    ("receipts: lock is a no-op", "os.close(os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY))\n                break",
+     "break"),
+    ("receipts: steps counted from the start of history", 'mark + "..HEAD"', '"HEAD"'),
+    ("receipts: wrote left empty", '"wrote": "|".join(wrote(s, cwd, timeout))', '"wrote": ""'),
+]
+RECEIPT_GATE_MUTATIONS = [
+    ("gates: finish gate ignores receipts", "rnote, rfails = receipts.finish_failures(cwd=cwd, timeout=git_timeout_s)",
+     'rnote, rfails = "", []'),
+]
 RECHECK_MUTATIONS = [
     ("recheck: missing rule treated as fresh",
      'return "no recheck rule for kind %r" % note["kind"]', 'return None'),
@@ -153,6 +240,9 @@ def main():
     for src_path, test_file, mutations in (
         (SRC, "test_process.py", MUTATIONS),
         (GATES_SRC, "test_gates.py", GATES_MUTATIONS),
+        (RECEIPT_ROWS, "test_receipts.py", RECEIPT_ROW_MUTATIONS),
+        (RECEIPTS_SRC, "test_receipts.py", RECEIPT_MUTATIONS),
+        (GATES_SRC, "test_receipts.py", RECEIPT_GATE_MUTATIONS),
         (DOCS_SRC, "test_process_docs.TestProcessDocsWorkflowTriggers", PROCESS_DOCS_MUTATIONS),
         (RECHECK_SRC, "test_recheck.py", RECHECK_MUTATIONS),
     ):

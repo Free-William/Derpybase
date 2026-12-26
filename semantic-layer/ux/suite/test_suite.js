@@ -740,6 +740,10 @@ async function drag(p, from, to) {
         await p.evaluate(b => SUITE_OWN.adoptFile(new File([new Uint8Array(b)], 'bad.dsx')).catch(() => 0), [...b]); await settle(400);
         ok(await p.evaluate(() => SUITE_APP.st.ds === 'own-pets' && !SUITE.byId('datasets', 'unhashed')), 'OWN10 an extract with ' + what + ' is refused');
       }
+      { const f = path.join(dir, 'v99.dsx'); execFileSync('python3', ['-c', py.replace("'tiny')", "'tiny'); import json, zipfile, hashlib; z = zipfile.ZipFile(sys.argv[2]); parts = {n: z.read(n) for n in z.namelist()}; z.close(); h = json.loads(parts['extract.json']); h['version'] = '99'; parts['extract.json'] = json.dumps(h).encode(); z = zipfile.ZipFile(sys.argv[2], 'w', zipfile.ZIP_STORED); [z.writestr(n, b) for n, b in parts.items()]; z.close()"), path.resolve(__dirname, '../../../data/examples/gearwell/pipeline/reality'), f]);
+        await go('?ds=own-pets'); await p.evaluate(() => SUITE_OWN.forget('x-robots'));
+        await p.evaluate(b => SUITE_OWN.adoptFile(new File([new Uint8Array(b)], 'v99.dsx')).catch(() => 0), [...fs.readFileSync(f)]); await settle(400);
+        ok(await p.evaluate(() => SUITE_APP.st.ds === 'own-pets' && !SUITE.byId('datasets', 'x-robots')), 'OWN10 an extract of a later format version is refused, as export.py refuses it'); }
       const emptyOne = path.join(dir, 'empty.dsx'), py2 = py.replace("x-robots,Robots,b,one row per robot,CC0,us,,,data/x.csv,synthetic,0\\n'", "x-robots,Robots,b,one row per robot,CC0,us,,,data/x.csv,synthetic,0\\nx-flags,Flags,b,one row per flag,CC0,us,,,data/f.csv,synthetic,0\\n'").replace("'semantic/data/x.csv'", "'semantic/data/f.csv': 'flag,rule\\n', 'semantic/data/x.csv'");
       execFileSync('python3', ['-c', py2, path.resolve(__dirname, '../../../data/examples/gearwell/pipeline/reality'), emptyOne]);
       await go('?ds=own-pets'); await p.evaluate(() => SUITE_OWN.forget('x-robots'));

@@ -221,6 +221,11 @@ def statements(sql):
 
 
 # ------------------------------------------------------------------ the run
+# the feeds conform reads, made empty when a load has not seen them yet
+RAW_ALWAYS = ("CCLF1", "CCLF2", "CCLF3", "CCLF4", "CCLF5", "CCLF6", "CCLF8", "CCLF9", "MCD_CLAIMS", "MCD_ROSTER", "FAC_ROSTER",
+              "CMS_RISK", "CAP_820")
+
+
 class Run:
     def __init__(self, a):
         self.a = a
@@ -433,20 +438,15 @@ class Run:
             y, m = (y + 1, 1) if m == 12 else (y, m + 1)
 
     def ensure_raw(self):
-        """A feed that has not arrived yet still needs an empty raw table for conform's SQL to read."""
-        need = {"CCLF1": "cur_clm_uniq_id,prvdr_oscar_num,bene_mbi_id,clm_type_cd,clm_from_dt,clm_thru_dt,clm_bill_fac_type_cd,clm_bill_clsfctn_cd,clm_bill_freq_cd,bene_ptnt_stus_cd,prncpl_dgns_cd,clm_pmt_amt,clm_adjsmt_type_cd,clm_cntl_num,clm_org_cntl_num,clm_admsn_type_cd,clm_nch_prmry_pyr_cd",
-                "CCLF2": "cur_clm_uniq_id,clm_line_prod_rev_ctr_cd",
-                "CCLF3": "cur_clm_uniq_id,clm_val_sqnc_num,clm_prcdr_cd,clm_prcdr_prfrm_dt", "CCLF4": "cur_clm_uniq_id,clm_dgns_cd",
-                "CCLF5": "cur_clm_uniq_id,bene_mbi_id,clm_type_cd,clm_from_dt,clm_thru_dt,rndrg_prvdr_npi_num,clm_line_hcpcs_cd,clm_adjsmt_type_cd,clm_line_cvrd_pd_amt,clm_fed_type_srvc_cd,clm_dgns_1_cd,clm_dgns_2_cd,clm_dgns_3_cd,clm_dgns_4_cd",
-                "CCLF6": "cur_clm_uniq_id,bene_mbi_id,clm_type_cd,clm_from_dt,clm_thru_dt,payto_prvdr_npi_num,clm_line_hcpcs_cd,clm_adjsmt_type_cd,clm_line_cvrd_pd_amt",
-                "CCLF8": "bene_mbi_id", "CCLF9": "crnt_num,prvs_num",
-                "MCD_CLAIMS": "claim_id,line_no,original_claim_id,claim_status,adjustment_type,medicaid_id,claim_category,service_from,service_to,facility_ccn,dx1,paid_amount,allowed_amount",
-                "MCD_ROSTER": "medicaid_id,mbi,dob,sex,rate_cell,eligibility_start,eligibility_end,death_date,county_fips,dual_code,ltc_flag",
-                "FAC_ROSTER": "ccn,facility_type", "CMS_RISK": "run_month,payment_month,mbi,sex,dob,medicaid,dual_status_code,orec,lti,raf_part_c",
-                "CAP_820": "coverage_month,medicaid_id,capitation_amount"}
-        for feed, cols in need.items():
-            if feed not in self.raw_cols:
-                head = cols.split(",")
+        """A feed that has not arrived yet still needs an empty raw table for conform's SQL to read, with every column
+        its layout names (spec/layouts.csv), so a first drop without a monthly feed loads like any other."""
+        need = {}
+        with open(os.path.join(HERE, "..", "spec", "layouts.csv"), newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                need.setdefault(r["feed"], []).append(r["column"])
+        for feed in RAW_ALWAYS:
+            if feed not in self.raw_cols and feed in need:
+                head = need[feed]
                 self.db.execute('CREATE TABLE raw_%s (%s, _drop, _file, _line INTEGER, _held)' % (feed, ", ".join('"%s"' % h for h in head)))
                 self.raw_cols[feed] = head
 

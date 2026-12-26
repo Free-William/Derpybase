@@ -346,5 +346,111 @@ try:
 except sqlite3.OperationalError as e:
     ok(False, "a load missing a feed or columns still runs the checks: %s" % e)
 
+# Antigravity's deep audit (G1-G11): each with its clean control
+dp = load()
+
+
+def put(chain, member, src, typ, f, t, st="01", ccn="", dx=(), px=(), ver=None, adj="0", paid=100, mbi=""):
+    ver = ver or chain + "v"
+    dp.execute("DELETE FROM c_claim WHERE chain = ?", (chain,))
+    dp.execute("INSERT INTO c_claim (chain, src, ver, medicaid_id, mbi, type_cd, from_dt, thru_dt, status, paid, ccn, drop_month) "
+               "VALUES (?,?,?,?,?,?,?,?,?,?,?,'2025-08')", (chain, src, ver, member, mbi, typ, f, t, st, paid, ccn))
+    dp.execute("INSERT INTO c_ver (chain, ver, src, adj, from_dt, drop_month) VALUES (?,?,?,?,?,'2025-08')", (chain, ver, src, adj, f))
+    dp.executemany("INSERT INTO c_dx VALUES (?,?)", [(ver, d) for d in dx])
+    dp.executemany("INSERT INTO c_px VALUES (?,?,?)", [(ver, x, day or f) for x, day in ((x if isinstance(x, tuple) else (x, None)) for x in px)])
+
+
+who = [("H1", "1950-01-01", "1", ""), ("H2", "1950-01-01", "1", ""), ("T1", "1960-01-01", "1", ""), ("T2", "1960-01-01", "1", ""),
+       ("D1", "1940-01-01", "1", "2025-03-01"), ("E1", "1940-01-01", "1", ""), ("S1", "1940-01-01", "1", ""),
+       ("W1", "1990-01-01", "2", ""), ("W2", "1990-01-01", "2", ""), ("W3", "1990-01-01", "2", ""), ("W4", "1990-01-01", "2", ""),
+       ("W5", "1990-01-01", "2", ""), ("C1", "1990-01-01", "1", ""), ("C2", "1990-01-01", "2", ""), ("P1", "1960-01-01", "2", ""),
+       ("P2", "1960-01-01", "2", ""), ("P3", "2025-01-01", "2", ""), ("K1", "1960-01-01", "1", ""), ("A1", "1990-01-01", "1", ""),
+       ("B1", "1960-01-01", "2", "")]
+dp.executemany("INSERT INTO c_member (medicaid_id, dob, sex, death) VALUES (?,?,?,?)", who)
+dp.executemany("INSERT INTO raw_MCD_ROSTER (medicaid_id, sex, _drop, _file, _line) VALUES (?,?,'2025-01','r.csv',1)",
+               [(m, "M" if sx == "1" else "F") for m, _d, sx, _x in who])
+# G1: an ER follow-up whose only office line was held by the gate
+put("h1a", "H1", "A", "60", "2025-01-01", "2025-01-05", dx=("S72001A",))
+put("h1b", "H1", "B", "71", "2025-05-01", "2025-05-01", dx=("S72001A",))
+dp.executemany("INSERT INTO raw_CCLF5 (cur_clm_uniq_id, clm_pos_cd, _drop, _file, _line, _held) VALUES (?,?,'2025-08','c5.csv',?,?)",
+               [("h1bv", "23", 1, None), ("h1bv", "11", 2, "HOLD-NEGATIVE-PAID")])
+# G2: a repeat transplant whose claim carries the old graft's failure, and a transplant done six weeks into a long stay
+put("t1a", "T1", "A", "60", "2025-01-01", "2025-01-10", dx=("T8612",), px=("0TY00Z0",))
+put("t1b", "T1", "A", "40", "2025-05-05", "2025-05-05", st="30", dx=("Z992",))
+put("t2a", "T2", "A", "60", "2025-01-01", "2025-03-01", px=(("0TY00Z0", "2025-02-15"),))
+put("t2b", "T2", "A", "40", "2025-03-05", "2025-03-05", st="30", dx=("Z992",))
+# G3: a claim three months after death and an expired discharge, sent with a placeholder end date; three claims after expiry
+put("d1a", "D1", "A", "60", "2025-02-20", "2025-03-01", st="20", ccn="360001")
+put("d1b", "D1", "B", "71", "2025-06-01", None)
+put("e1a", "E1", "A", "60", "2025-02-20", "2025-03-01", st="20", ccn="360001")
+for i, f in enumerate(("2025-04-01", "2025-05-01", "2025-06-01")):
+    put("e1x%d" % i, "E1", "B", "71", f, f)
+# G4: two nursing facilities at once
+put("s1a", "S1", "A", "20", "2025-03-01", "2025-03-20", ccn="365001")
+put("s1b", "S1", "A", "20", "2025-03-05", "2025-03-25", ccn="365002")
+# G5: weeks of pregnancy no pregnancy explains: same day, same claim, 39 days back, 40 days forward; control a new pregnancy 92 days on
+put("w1a", "W1", "B", "71", "2025-01-01", "2025-01-01", dx=("Z3A10",)); put("w1b", "W1", "B", "71", "2025-01-01", "2025-01-01", dx=("Z3A38",))
+put("w2a", "W2", "B", "71", "2025-01-01", "2025-01-01", dx=("Z3A10", "Z3A38"))
+put("w3a", "W3", "B", "71", "2025-01-01", "2025-01-01", dx=("Z3A34",)); put("w3b", "W3", "B", "71", "2025-02-09", "2025-02-09", dx=("Z3A22",))
+put("w4a", "W4", "B", "71", "2025-01-01", "2025-01-01", dx=("Z3A10",)); put("w4b", "W4", "B", "71", "2025-02-10", "2025-02-10", dx=("Z3A38",))
+put("w5a", "W5", "B", "71", "2025-01-01", "2025-01-01", dx=("Z3A34",)); put("w5b", "W5", "B", "71", "2025-04-03", "2025-04-03", dx=("Z3A12",))
+# G6: a caesarean recorded male; two delivery outcomes 35 days apart
+put("c1", "C1", "A", "60", "2025-01-01", "2025-01-03", dx=("O82",))
+put("c2a", "C2", "B", "71", "2025-01-01", "2025-01-01", dx=("Z370",)); put("c2b", "C2", "B", "71", "2025-02-05", "2025-02-05", dx=("Z370",))
+# G7: an uncovered month that nets to zero; a stay running into an uncovered month
+dp.executemany("INSERT INTO c_member_month (member, ym) VALUES (?,?)", [("P1", "2025-01"), ("P2", "2025-01")])
+put("p1a", "P1", "M", "PB", "2025-03-01", "2025-03-01", paid=400); put("p1b", "P1", "M", "PB", "2025-03-02", "2025-03-02", paid=-400)
+put("p2a", "P2", "M", "IP", "2025-01-25", "2025-02-20", paid=5000)
+put("p3a", "P3", "M", "PB", "2024-06-01", "2024-06-01", paid=50)      # before birth: R14 only
+# G8: a death only Medicare sent, and a Medicare-only robot; the admitting diagnosis
+dp.execute("INSERT INTO c_mbi VALUES ('1AA0AA0AA01', 'K1')")
+dp.execute("INSERT INTO raw_CCLF8 (bene_mbi_id, bene_dob, bene_sex_cd, bene_death_dt, _drop, _file, _line) VALUES ('1AA0AA0AA01','1960-01-01','1','2025-02-01','2025-03','c8.csv',1)")
+put("k1", "K1", "B", "71", "2025-04-01", "2025-04-01")
+dp.execute("INSERT INTO raw_CCLF8 (bene_mbi_id, bene_dob, bene_sex_cd, bene_death_dt, _drop, _file, _line) VALUES ('2BB0BB0BB02','1950-01-01','1','2025-02-01','2025-03','c8.csv',2)")
+put("mo", "", "B", "71", "2025-04-01", "2025-04-01", mbi="2BB0BB0BB02")
+put("a1", "A1", "A", "60", "2025-01-01", "2025-01-03")
+dp.execute("INSERT INTO raw_CCLF1 (cur_clm_uniq_id, admtg_dgns_cd, _drop, _file, _line) VALUES ('a1v','O80','2025-08','c1.csv',1)")
+# G9: two same-day originals collide on blood type, then one gets a payment update
+put("b1", "B1", "B", "71", "2025-01-01", "2025-01-01", dx=("Z6741",), ver="b1a")
+dp.execute("INSERT INTO c_ver (chain, ver, src, adj, from_dt, drop_month) VALUES ('b1','b1b','B','0','2025-01-01','2025-08')")
+dp.execute("INSERT INTO c_dx VALUES ('b1b','Z6730')")
+put("b1", "B1", "B", "71", "2025-01-01", "2025-01-01", dx=("Z6730",), ver="b1c", adj="2")
+reality.run(dp)
+hit = {}
+for rule, member in dp.execute("SELECT rule, member FROM r_flag"):
+    hit.setdefault(member, []).append(rule)
+ok("H1" not in hit, "G1 R11: a held office line doesn't make an ER follow-up stale (%s)" % hit.get("H1"))
+ok(hit.get("T1") == ["R12"], "G2 R12: a failure code on the repeat transplant's own claim explains nothing later (%s)" % hit.get("T1"))
+ok("T2" not in hit, "G2 R12: dialysis 18 days after the transplant day is not 60 days on (%s)" % hit.get("T2"))
+ok(sorted(hit.get("D1", [])) == ["R03", "R04"], "G3: a claim with a placeholder end date after death and expiry (%s)" % hit.get("D1"))
+e1 = dp.execute("SELECT detail FROM r_flag WHERE member = 'E1' AND rule = 'R04'").fetchall()
+ok(len(e1) == 1 and "3 later claims" in e1[0][0] and "paid 300.00" in e1[0][0], "G3 R04: one flag counts every claim after an expired discharge and what was paid (%s)" % e1)
+ok(hit.get("S1") == ["R08"], "G4 R08: two nursing facilities at once (%s)" % hit.get("S1"))
+ok(all(hit.get(m) == ["R10"] for m in ("W1", "W2", "W3", "W4")) and "W5" not in hit,
+   "G5 R10: same day, same claim, 39 days back, 40 days on; a new pregnancy 92 days on is clean (%s)" % {m: hit.get(m) for m in ("W1", "W2", "W3", "W4", "W5")})
+ok(hit.get("C1") == ["R02"] and hit.get("C2") == ["R09"], "G6: a caesarean recorded male (R02), two delivery outcomes 35 days apart (R09) (%s, %s)" % (hit.get("C1"), hit.get("C2")))
+ok("P1" not in hit and hit.get("P2") == ["R07"] and hit.get("P3") == ["R14"],
+   "G7 R07: a month that nets to zero is clean, a stay's uncovered tail is flagged, care before birth is R14's alone (%s, %s, %s)" % (hit.get("P1"), hit.get("P2"), hit.get("P3")))
+ok(hit.get("K1") == ["R03"] and hit.get("mbi:2BB0BB0BB02") == ["R03"], "G8: deaths only Medicare sent count, for a member and a Medicare-only robot (%s, %s)" % (hit.get("K1"), hit.get("mbi:2BB0BB0BB02")))
+ok(hit.get("A1") == ["R02"], "G8: the admitting diagnosis is read (a delivery recorded male) (%s)" % hit.get("A1"))
+ok(hit.get("B1") == ["R13"], "G9 R13: a payment update on one line doesn't hide the collision (%s)" % hit.get("B1"))
+frames = reality.rows("frames.csv")
+step = [fr for fr in frames if "r_bodymap" in fr["sql"] and "'code'" in fr["sql"]][0]
+fl = dp.execute("SELECT flag FROM r_flag WHERE member = 'C1'").fetchone()[0]
+t = reality.trace_one(dp, fl, frames, reality.rows("fixes.csv"))
+codes = [r for st in t["steps"] if st["caption"] == step["caption"] for r in st["rows"]]
+ok(any("O82" in str(r) for r in codes), "G11 the trace shows the body-map row a code matched (%s)" % codes)
+fl = dp.execute("SELECT flag FROM r_flag WHERE member = 'C2'").fetchone()[0]
+fx = reality.trace_one(dp, fl, frames, reality.rows("fixes.csv"))["fixes"]
+ok(any(r[0] == "event claims for this robot" and r[1] == 2 for x in fx for r in x["rows"]), "G11 R09's fix counts the event claims (%s)" % [x["rows"] for x in fx])
+
+# G10: a first drop without the monthly Part B file: run.py makes its empty table with every layout column
+import types
+import run as pipeline_run
+stub = types.SimpleNamespace(db=sqlite3.connect(":memory:"), raw_cols={})
+pipeline_run.Run.ensure_raw(stub)
+c5 = [r[1] for r in stub.db.execute("PRAGMA table_info(raw_CCLF5)")]
+ok("hcpcs_1_mdfr_cd" in c5 and "clm_dgns_12_cd" in c5, "G10 an empty Part B table carries every layout column (%d columns)" % len(c5))
+
 print("%d failed" % bad)
 sys.exit(1 if bad else 0)

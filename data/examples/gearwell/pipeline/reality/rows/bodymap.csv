@@ -105,3 +105,5 @@ dx,O80,uterus,needs,a full-term delivery,ICD-10-CM O80
 px,10E0XZZ,uterus,needs,a delivery,ICD-10-PCS 10E0XZZ
 px,10D00Z,uterus,needs,a caesarean delivery,ICD-10-PCS 10D00Z
 dx,Z3A,uterus,needs,weeks of pregnancy,ICD-10-CM Z3A (weeks of gestation)
+dx,O82,uterus,needs,a caesarean delivery,ICD-10-CM O82
+dx,Z37,uterus,needs,the outcome of a delivery,"ICD-10-CM Z37 (outcome of delivery, on the mother's record)"

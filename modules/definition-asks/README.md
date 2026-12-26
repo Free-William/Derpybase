@@ -8,6 +8,7 @@ Bounty **B20** (Top 15 #3, grounded in `Derpy_Ideas.xlsx` *Who counts*, `EX-132`
 
 | File | What it holds |
 |---|---|
+| `rows/witness_cases.csv` | Python replay cases for equivalent rules. A real case takes priority. Otherwise the first compatible pair with a separating example supplies `rule_a` and `rule_b` for `in_a` and `in_b`. A bounded search with no example leaves the question open. |
 | `rows/asks.csv` | The asks (`came-twice-may` from EX-132, plus `plan-gold-renewals` from EX-133 as a cross-domain transfer test) |
 | `rows/entities.csv` | Listed guests (`Ada, Bo, Cy, Dee, Eli`, plus `Fay` at Rev 2) and Plan Gold policies (`p03, p10, p18, p40, p55`, plus `p62` at Rev 2) |
 | `rows/events.csv` | Timestamped visit rows and policy layer rows (`arrived_rev` tracks when new evidence arrives) |

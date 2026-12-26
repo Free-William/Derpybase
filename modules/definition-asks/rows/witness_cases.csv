@@ -1,0 +1,6 @@
+alias,copy_rule,keep_fay,real_case,rule_a,rule_b,dates
+calendar_pair,exact_consecutive_days,0,,calendar_pair,exact_days,2026-05-01|2026-05-03
+z_pair,exact_consecutive_days,0,,exact_consecutive_days,exact_days,2026-05-01|2026-05-03
+calendar_pair,exact_consecutive_days,1,Fay,,,
+z_pair,exact_consecutive_days,1,Fay,,,
+same_days,exact_days,0,,,,

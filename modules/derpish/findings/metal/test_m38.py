@@ -102,6 +102,16 @@ def main():
     ok(len(n_20k) == 12 and all(r["agree"] == "20000" for r in n_20k),
        "npu.csv records 20,000/20,000 exact interpreter agreement across all %d 20k runs" % len(n_20k))
 
+    # 6. B35: ONNX and WGSL refuse by name any program they cannot lower exactly (never a wrong answer)
+    import unittest
+    import test_b35_metal_refuse as b35_refuse
+    suite = unittest.defaultTestLoader.loadTestsFromModule(b35_refuse)
+    res = unittest.TestResult()
+    suite.run(res)
+    ok(res.wasSuccessful() and res.testsRun >= 3,
+       "ONNX and WGSL refuse unsupported programs by name (%d tests, %d failures, %d errors)"
+       % (res.testsRun, len(res.failures), len(res.errors)))
+
     bad = sum(1 for g, _ in RESULTS if not g)
     print("%d/%d M3+M8 checks pass" % (len(RESULTS) - bad, len(RESULTS)))
     sys.exit(1 if bad else 0)

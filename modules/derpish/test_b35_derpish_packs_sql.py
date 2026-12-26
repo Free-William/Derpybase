@@ -30,14 +30,7 @@ def _exec_standalone(T, program, scope):
     return ns["answer"]
 
 
-def _norm(v):
-    if type(v).__name__ == "Held" and hasattr(v, "note") and hasattr(v, "kind"):
-        return ("Held", v.kind, v.note)
-    if isinstance(v, list):
-        return [_norm(x) for x in v]
-    if isinstance(v, dict):
-        return {_norm(k): _norm(val) for k, val in v.items()}
-    return v
+from testkit import norm_held as _norm
 
 
 def _run_py3(T, program, scope, arg_name, value):

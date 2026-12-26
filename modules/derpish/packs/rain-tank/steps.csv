@@ -1,99 +1,185 @@
 program,scope,step,name,word,args
-water over full,business/rain tank,1,room,field,"line|""capacity"""
-water over full,business/rain tank,2,opening,field,"line|""opening"""
-water over full,business/rain tank,3,new water,field,"line|""rain"""
-water over full,business/rain tank,4,storage,minus,room|opening
-water over full,business/rain tank,5,carry,smaller of,storage|new water
-water over full,business/rain tank,6,answer,minus,new water|carry
-water still short,business/rain tank,1,room,field,"line|""capacity"""
-water still short,business/rain tank,2,opening,field,"line|""opening"""
-water still short,business/rain tank,3,new water,field,"line|""rain"""
-water still short,business/rain tank,4,demand,field,"line|""demand"""
-water still short,business/rain tank,5,storage,minus,room|opening
-water still short,business/rain tank,6,carry,smaller of,storage|new water
-water still short,business/rain tank,7,left,plus,opening|carry
-water still short,business/rain tank,8,used,smaller of,left|demand
-water still short,business/rain tank,9,answer,minus,demand|used
-water left after use,business/rain tank,1,room,field,"line|""capacity"""
-water left after use,business/rain tank,2,opening,field,"line|""opening"""
-water left after use,business/rain tank,3,new water,field,"line|""rain"""
-water left after use,business/rain tank,4,demand,field,"line|""demand"""
-water left after use,business/rain tank,5,storage,minus,room|opening
-water left after use,business/rain tank,6,carry,smaller of,storage|new water
-water left after use,business/rain tank,7,left,plus,opening|carry
-water left after use,business/rain tank,8,used,smaller of,left|demand
-water left after use,business/rain tank,9,answer,minus,left|used
-three day overflow,business/rain tank,1,capacity,field,"line|""capacity"""
-three day overflow,business/rain tank,2,opening,field,"line|""opening"""
-three day overflow,business/rain tank,3,rain1,field,"line|""rain1"""
-three day overflow,business/rain tank,4,demand1,field,"line|""demand1"""
-three day overflow,business/rain tank,5,rain2,field,"line|""rain2"""
-three day overflow,business/rain tank,6,demand2,field,"line|""demand2"""
-three day overflow,business/rain tank,7,rain3,field,"line|""rain3"""
-three day overflow,business/rain tank,8,storage1,minus,capacity|opening
-three day overflow,business/rain tank,9,carry1,smaller of,storage1|rain1
-three day overflow,business/rain tank,10,full1,plus,opening|carry1
-three day overflow,business/rain tank,11,used1,smaller of,full1|demand1
-three day overflow,business/rain tank,12,overflow1,minus,rain1|carry1
-three day overflow,business/rain tank,13,left1,minus,full1|used1
-three day overflow,business/rain tank,14,storage2,minus,capacity|left1
-three day overflow,business/rain tank,15,carry2,smaller of,storage2|rain2
-three day overflow,business/rain tank,16,full2,plus,left1|carry2
-three day overflow,business/rain tank,17,used2,smaller of,full2|demand2
-three day overflow,business/rain tank,18,overflow2,minus,rain2|carry2
-three day overflow,business/rain tank,19,left2,minus,full2|used2
-three day overflow,business/rain tank,20,storage3,minus,capacity|left2
-three day overflow,business/rain tank,21,carry3,smaller of,storage3|rain3
-three day overflow,business/rain tank,22,overflow3,minus,rain3|carry3
-three day overflow,business/rain tank,23,first days,plus,overflow1|overflow2
-three day overflow,business/rain tank,24,answer,plus,first days|overflow3
-water short over three days,business/rain tank,1,capacity,field,"line|""capacity"""
-water short over three days,business/rain tank,2,opening,field,"line|""opening"""
-water short over three days,business/rain tank,3,rain1,field,"line|""rain1"""
-water short over three days,business/rain tank,4,demand1,field,"line|""demand1"""
-water short over three days,business/rain tank,5,rain2,field,"line|""rain2"""
-water short over three days,business/rain tank,6,demand2,field,"line|""demand2"""
-water short over three days,business/rain tank,7,rain3,field,"line|""rain3"""
-water short over three days,business/rain tank,8,demand3,field,"line|""demand3"""
-water short over three days,business/rain tank,9,storage1,minus,capacity|opening
-water short over three days,business/rain tank,10,carry1,smaller of,storage1|rain1
-water short over three days,business/rain tank,11,full1,plus,opening|carry1
-water short over three days,business/rain tank,12,used1,smaller of,full1|demand1
-water short over three days,business/rain tank,13,short1,minus,demand1|used1
-water short over three days,business/rain tank,14,left1,minus,full1|used1
-water short over three days,business/rain tank,15,storage2,minus,capacity|left1
-water short over three days,business/rain tank,16,carry2,smaller of,storage2|rain2
-water short over three days,business/rain tank,17,full2,plus,left1|carry2
-water short over three days,business/rain tank,18,used2,smaller of,full2|demand2
-water short over three days,business/rain tank,19,short2,minus,demand2|used2
-water short over three days,business/rain tank,20,left2,minus,full2|used2
-water short over three days,business/rain tank,21,storage3,minus,capacity|left2
-water short over three days,business/rain tank,22,carry3,smaller of,storage3|rain3
-water short over three days,business/rain tank,23,full3,plus,left2|carry3
-water short over three days,business/rain tank,24,used3,smaller of,full3|demand3
-water short over three days,business/rain tank,25,short3,minus,demand3|used3
-water short over three days,business/rain tank,26,first days,plus,short1|short2
-water short over three days,business/rain tank,27,answer,plus,first days|short3
-water left after three days,business/rain tank,1,capacity,field,"line|""capacity"""
-water left after three days,business/rain tank,2,opening,field,"line|""opening"""
-water left after three days,business/rain tank,3,rain1,field,"line|""rain1"""
-water left after three days,business/rain tank,4,demand1,field,"line|""demand1"""
-water left after three days,business/rain tank,5,rain2,field,"line|""rain2"""
-water left after three days,business/rain tank,6,demand2,field,"line|""demand2"""
-water left after three days,business/rain tank,7,rain3,field,"line|""rain3"""
-water left after three days,business/rain tank,8,demand3,field,"line|""demand3"""
-water left after three days,business/rain tank,9,storage1,minus,capacity|opening
-water left after three days,business/rain tank,10,carry1,smaller of,storage1|rain1
-water left after three days,business/rain tank,11,full1,plus,opening|carry1
-water left after three days,business/rain tank,12,used1,smaller of,full1|demand1
-water left after three days,business/rain tank,13,left1,minus,full1|used1
-water left after three days,business/rain tank,14,storage2,minus,capacity|left1
-water left after three days,business/rain tank,15,carry2,smaller of,storage2|rain2
-water left after three days,business/rain tank,16,full2,plus,left1|carry2
-water left after three days,business/rain tank,17,used2,smaller of,full2|demand2
-water left after three days,business/rain tank,18,left2,minus,full2|used2
-water left after three days,business/rain tank,19,storage3,minus,capacity|left2
-water left after three days,business/rain tank,20,carry3,smaller of,storage3|rain3
-water left after three days,business/rain tank,21,full3,plus,left2|carry3
-water left after three days,business/rain tank,22,used3,smaller of,full3|demand3
-water left after three days,business/rain tank,23,answer,minus,full3|used3
+water over full,business/rain tank,1,room,whole number field,"line|""capacity"""
+water over full,business/rain tank,2,opening,whole number field,"line|""opening"""
+water over full,business/rain tank,3,new water,whole number field,"line|""rain"""
+water over full,business/rain tank,4,demand,whole number field,"line|""demand"""
+water over full,business/rain tank,5,opening over,more than,opening|room
+water over full,business/rain tank,6,negative room,less than,room|0
+water over full,business/rain tank,7,bad room,any of,opening over|negative room
+water over full,business/rain tank,8,negative opening,less than,opening|0
+water over full,business/rain tank,9,bad opening,any of,bad room|negative opening
+water over full,business/rain tank,10,negative new water,less than,new water|0
+water over full,business/rain tank,11,bad new water,any of,bad opening|negative new water
+water over full,business/rain tank,12,negative demand,less than,demand|0
+water over full,business/rain tank,13,bad demand,any of,bad new water|negative demand
+water over full,business/rain tank,14,storage,minus,room|opening
+water over full,business/rain tank,15,carry,smaller of,storage|new water
+water over full,business/rain tank,16,value,minus,new water|carry
+water over full,business/rain tank,17,answer,held when,"bad demand|value|""invalid tank inputs"""
+water still short,business/rain tank,1,room,whole number field,"line|""capacity"""
+water still short,business/rain tank,2,opening,whole number field,"line|""opening"""
+water still short,business/rain tank,3,new water,whole number field,"line|""rain"""
+water still short,business/rain tank,4,demand,whole number field,"line|""demand"""
+water still short,business/rain tank,5,opening over,more than,opening|room
+water still short,business/rain tank,6,negative room,less than,room|0
+water still short,business/rain tank,7,bad room,any of,opening over|negative room
+water still short,business/rain tank,8,negative opening,less than,opening|0
+water still short,business/rain tank,9,bad opening,any of,bad room|negative opening
+water still short,business/rain tank,10,negative new water,less than,new water|0
+water still short,business/rain tank,11,bad new water,any of,bad opening|negative new water
+water still short,business/rain tank,12,negative demand,less than,demand|0
+water still short,business/rain tank,13,bad demand,any of,bad new water|negative demand
+water still short,business/rain tank,14,storage,minus,room|opening
+water still short,business/rain tank,15,carry,smaller of,storage|new water
+water still short,business/rain tank,16,left,plus,opening|carry
+water still short,business/rain tank,17,used,smaller of,left|demand
+water still short,business/rain tank,18,value,minus,demand|used
+water still short,business/rain tank,19,answer,held when,"bad demand|value|""invalid tank inputs"""
+water left after use,business/rain tank,1,room,whole number field,"line|""capacity"""
+water left after use,business/rain tank,2,opening,whole number field,"line|""opening"""
+water left after use,business/rain tank,3,new water,whole number field,"line|""rain"""
+water left after use,business/rain tank,4,demand,whole number field,"line|""demand"""
+water left after use,business/rain tank,5,opening over,more than,opening|room
+water left after use,business/rain tank,6,negative room,less than,room|0
+water left after use,business/rain tank,7,bad room,any of,opening over|negative room
+water left after use,business/rain tank,8,negative opening,less than,opening|0
+water left after use,business/rain tank,9,bad opening,any of,bad room|negative opening
+water left after use,business/rain tank,10,negative new water,less than,new water|0
+water left after use,business/rain tank,11,bad new water,any of,bad opening|negative new water
+water left after use,business/rain tank,12,negative demand,less than,demand|0
+water left after use,business/rain tank,13,bad demand,any of,bad new water|negative demand
+water left after use,business/rain tank,14,storage,minus,room|opening
+water left after use,business/rain tank,15,carry,smaller of,storage|new water
+water left after use,business/rain tank,16,left,plus,opening|carry
+water left after use,business/rain tank,17,used,smaller of,left|demand
+water left after use,business/rain tank,18,value,minus,left|used
+water left after use,business/rain tank,19,answer,held when,"bad demand|value|""invalid tank inputs"""
+three day overflow,business/rain tank,1,capacity,whole number field,"line|""capacity"""
+three day overflow,business/rain tank,2,opening,whole number field,"line|""opening"""
+three day overflow,business/rain tank,3,rain1,whole number field,"line|""rain1"""
+three day overflow,business/rain tank,4,demand1,whole number field,"line|""demand1"""
+three day overflow,business/rain tank,5,rain2,whole number field,"line|""rain2"""
+three day overflow,business/rain tank,6,demand2,whole number field,"line|""demand2"""
+three day overflow,business/rain tank,7,rain3,whole number field,"line|""rain3"""
+three day overflow,business/rain tank,8,demand3,whole number field,"line|""demand3"""
+three day overflow,business/rain tank,9,opening over,more than,opening|capacity
+three day overflow,business/rain tank,10,negative capacity,less than,capacity|0
+three day overflow,business/rain tank,11,bad capacity,any of,opening over|negative capacity
+three day overflow,business/rain tank,12,negative opening,less than,opening|0
+three day overflow,business/rain tank,13,bad opening,any of,bad capacity|negative opening
+three day overflow,business/rain tank,14,negative rain1,less than,rain1|0
+three day overflow,business/rain tank,15,bad rain1,any of,bad opening|negative rain1
+three day overflow,business/rain tank,16,negative demand1,less than,demand1|0
+three day overflow,business/rain tank,17,bad demand1,any of,bad rain1|negative demand1
+three day overflow,business/rain tank,18,negative rain2,less than,rain2|0
+three day overflow,business/rain tank,19,bad rain2,any of,bad demand1|negative rain2
+three day overflow,business/rain tank,20,negative demand2,less than,demand2|0
+three day overflow,business/rain tank,21,bad demand2,any of,bad rain2|negative demand2
+three day overflow,business/rain tank,22,negative rain3,less than,rain3|0
+three day overflow,business/rain tank,23,bad rain3,any of,bad demand2|negative rain3
+three day overflow,business/rain tank,24,negative demand3,less than,demand3|0
+three day overflow,business/rain tank,25,bad demand3,any of,bad rain3|negative demand3
+three day overflow,business/rain tank,26,storage1,minus,capacity|opening
+three day overflow,business/rain tank,27,carry1,smaller of,storage1|rain1
+three day overflow,business/rain tank,28,full1,plus,opening|carry1
+three day overflow,business/rain tank,29,used1,smaller of,full1|demand1
+three day overflow,business/rain tank,30,overflow1,minus,rain1|carry1
+three day overflow,business/rain tank,31,left1,minus,full1|used1
+three day overflow,business/rain tank,32,storage2,minus,capacity|left1
+three day overflow,business/rain tank,33,carry2,smaller of,storage2|rain2
+three day overflow,business/rain tank,34,full2,plus,left1|carry2
+three day overflow,business/rain tank,35,used2,smaller of,full2|demand2
+three day overflow,business/rain tank,36,overflow2,minus,rain2|carry2
+three day overflow,business/rain tank,37,left2,minus,full2|used2
+three day overflow,business/rain tank,38,storage3,minus,capacity|left2
+three day overflow,business/rain tank,39,carry3,smaller of,storage3|rain3
+three day overflow,business/rain tank,40,overflow3,minus,rain3|carry3
+three day overflow,business/rain tank,41,first days,plus,overflow1|overflow2
+three day overflow,business/rain tank,42,value,plus,first days|overflow3
+three day overflow,business/rain tank,43,answer,held when,"bad demand3|value|""invalid tank inputs"""
+water short over three days,business/rain tank,1,capacity,whole number field,"line|""capacity"""
+water short over three days,business/rain tank,2,opening,whole number field,"line|""opening"""
+water short over three days,business/rain tank,3,rain1,whole number field,"line|""rain1"""
+water short over three days,business/rain tank,4,demand1,whole number field,"line|""demand1"""
+water short over three days,business/rain tank,5,rain2,whole number field,"line|""rain2"""
+water short over three days,business/rain tank,6,demand2,whole number field,"line|""demand2"""
+water short over three days,business/rain tank,7,rain3,whole number field,"line|""rain3"""
+water short over three days,business/rain tank,8,demand3,whole number field,"line|""demand3"""
+water short over three days,business/rain tank,9,opening over,more than,opening|capacity
+water short over three days,business/rain tank,10,negative capacity,less than,capacity|0
+water short over three days,business/rain tank,11,bad capacity,any of,opening over|negative capacity
+water short over three days,business/rain tank,12,negative opening,less than,opening|0
+water short over three days,business/rain tank,13,bad opening,any of,bad capacity|negative opening
+water short over three days,business/rain tank,14,negative rain1,less than,rain1|0
+water short over three days,business/rain tank,15,bad rain1,any of,bad opening|negative rain1
+water short over three days,business/rain tank,16,negative demand1,less than,demand1|0
+water short over three days,business/rain tank,17,bad demand1,any of,bad rain1|negative demand1
+water short over three days,business/rain tank,18,negative rain2,less than,rain2|0
+water short over three days,business/rain tank,19,bad rain2,any of,bad demand1|negative rain2
+water short over three days,business/rain tank,20,negative demand2,less than,demand2|0
+water short over three days,business/rain tank,21,bad demand2,any of,bad rain2|negative demand2
+water short over three days,business/rain tank,22,negative rain3,less than,rain3|0
+water short over three days,business/rain tank,23,bad rain3,any of,bad demand2|negative rain3
+water short over three days,business/rain tank,24,negative demand3,less than,demand3|0
+water short over three days,business/rain tank,25,bad demand3,any of,bad rain3|negative demand3
+water short over three days,business/rain tank,26,storage1,minus,capacity|opening
+water short over three days,business/rain tank,27,carry1,smaller of,storage1|rain1
+water short over three days,business/rain tank,28,full1,plus,opening|carry1
+water short over three days,business/rain tank,29,used1,smaller of,full1|demand1
+water short over three days,business/rain tank,30,short1,minus,demand1|used1
+water short over three days,business/rain tank,31,left1,minus,full1|used1
+water short over three days,business/rain tank,32,storage2,minus,capacity|left1
+water short over three days,business/rain tank,33,carry2,smaller of,storage2|rain2
+water short over three days,business/rain tank,34,full2,plus,left1|carry2
+water short over three days,business/rain tank,35,used2,smaller of,full2|demand2
+water short over three days,business/rain tank,36,short2,minus,demand2|used2
+water short over three days,business/rain tank,37,left2,minus,full2|used2
+water short over three days,business/rain tank,38,storage3,minus,capacity|left2
+water short over three days,business/rain tank,39,carry3,smaller of,storage3|rain3
+water short over three days,business/rain tank,40,full3,plus,left2|carry3
+water short over three days,business/rain tank,41,used3,smaller of,full3|demand3
+water short over three days,business/rain tank,42,short3,minus,demand3|used3
+water short over three days,business/rain tank,43,first days,plus,short1|short2
+water short over three days,business/rain tank,44,value,plus,first days|short3
+water short over three days,business/rain tank,45,answer,held when,"bad demand3|value|""invalid tank inputs"""
+water left after three days,business/rain tank,1,capacity,whole number field,"line|""capacity"""
+water left after three days,business/rain tank,2,opening,whole number field,"line|""opening"""
+water left after three days,business/rain tank,3,rain1,whole number field,"line|""rain1"""
+water left after three days,business/rain tank,4,demand1,whole number field,"line|""demand1"""
+water left after three days,business/rain tank,5,rain2,whole number field,"line|""rain2"""
+water left after three days,business/rain tank,6,demand2,whole number field,"line|""demand2"""
+water left after three days,business/rain tank,7,rain3,whole number field,"line|""rain3"""
+water left after three days,business/rain tank,8,demand3,whole number field,"line|""demand3"""
+water left after three days,business/rain tank,9,opening over,more than,opening|capacity
+water left after three days,business/rain tank,10,negative capacity,less than,capacity|0
+water left after three days,business/rain tank,11,bad capacity,any of,opening over|negative capacity
+water left after three days,business/rain tank,12,negative opening,less than,opening|0
+water left after three days,business/rain tank,13,bad opening,any of,bad capacity|negative opening
+water left after three days,business/rain tank,14,negative rain1,less than,rain1|0
+water left after three days,business/rain tank,15,bad rain1,any of,bad opening|negative rain1
+water left after three days,business/rain tank,16,negative demand1,less than,demand1|0
+water left after three days,business/rain tank,17,bad demand1,any of,bad rain1|negative demand1
+water left after three days,business/rain tank,18,negative rain2,less than,rain2|0
+water left after three days,business/rain tank,19,bad rain2,any of,bad demand1|negative rain2
+water left after three days,business/rain tank,20,negative demand2,less than,demand2|0
+water left after three days,business/rain tank,21,bad demand2,any of,bad rain2|negative demand2
+water left after three days,business/rain tank,22,negative rain3,less than,rain3|0
+water left after three days,business/rain tank,23,bad rain3,any of,bad demand2|negative rain3
+water left after three days,business/rain tank,24,negative demand3,less than,demand3|0
+water left after three days,business/rain tank,25,bad demand3,any of,bad rain3|negative demand3
+water left after three days,business/rain tank,26,storage1,minus,capacity|opening
+water left after three days,business/rain tank,27,carry1,smaller of,storage1|rain1
+water left after three days,business/rain tank,28,full1,plus,opening|carry1
+water left after three days,business/rain tank,29,used1,smaller of,full1|demand1
+water left after three days,business/rain tank,30,left1,minus,full1|used1
+water left after three days,business/rain tank,31,storage2,minus,capacity|left1
+water left after three days,business/rain tank,32,carry2,smaller of,storage2|rain2
+water left after three days,business/rain tank,33,full2,plus,left1|carry2
+water left after three days,business/rain tank,34,used2,smaller of,full2|demand2
+water left after three days,business/rain tank,35,left2,minus,full2|used2
+water left after three days,business/rain tank,36,storage3,minus,capacity|left2
+water left after three days,business/rain tank,37,carry3,smaller of,storage3|rain3
+water left after three days,business/rain tank,38,full3,plus,left2|carry3
+water left after three days,business/rain tank,39,used3,smaller of,full3|demand3
+water left after three days,business/rain tank,40,value,minus,full3|used3
+water left after three days,business/rain tank,41,answer,held when,"bad demand3|value|""invalid tank inputs"""

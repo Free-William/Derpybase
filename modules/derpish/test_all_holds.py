@@ -25,6 +25,13 @@ def program(lang, name, takes, steps):
     return key
 
 
+def eager_date(name='day'):
+    # ISO errors now travel as holds. Keep an eager failure on the bad rows
+    # by selecting a non-ISO format that SQLite must reject explicitly.
+    return [('ok', 'is', 'x|"2026-01-01"'), ('fmt', 'either', 'ok|"iso"|"us"'),
+            (name, 'read date', 'x|fmt')]
+
+
 class AllHolds(unittest.TestCase):
     def test_same_note_different_kinds(self):
         for pair in permutations([dl.Held('same', 'missing'), dl.Held('same', 'cannot judge')]):
@@ -55,8 +62,8 @@ class AllHolds(unittest.TestCase):
         db.execute('DELETE FROM cases')
         db.executemany('INSERT INTO cases VALUES (?)', [('2026-01-01',), ('bad',), (None,)])
         date = [('day', 'read date', 'x|"iso"')]
-        expected = [(0, None), (None, "'bad' is not a day written iso"),
-                    (None, "None is not a day written iso")]
+        # Invalid ISO dates are ordinary holds. A type predicate can resolve them.
+        expected = [(0,)] * 3
         self.assertEqual(probe(date, 'day'), expected)
         self.assertEqual(probe(date + [('flag', 'is', 'day|day')], 'flag'), expected)
 
@@ -70,8 +77,8 @@ class AllHolds(unittest.TestCase):
         for op in ('count where', 'any where', 'every where'):
             key = program(lang, 'date batch', 'rows', [('answer', op, 'rows|date probe')])
             for reader, expected in [
-                    ([('x', 'field', 'row|"x"'), ('v', 'read date', 'x|"iso"')],
-                     (None, "'bad' is not a day written iso")),
+                    ([('x', 'field', 'row|"x"'), *eager_date('v')],
+                     (None, "SQL cannot read date form us")),
                     ([('v', 'whole number field', 'row|"x"')], (0,))]:
                 program(lang, 'date probe', 'row', reader + [('answer', 'is whole number', 'v')])
                 db.execute('DELETE FROM cases')
@@ -80,7 +87,7 @@ class AllHolds(unittest.TestCase):
                 self.assertEqual(db.execute(sql).fetchone(), expected, op)
 
             # A valid day settles any or every before the later error.
-            steps = [('x', 'field', 'row|"x"'), ('day', 'read date', 'x|"iso"'),
+            steps = [('x', 'field', 'row|"x"'), *eager_date(),
                      ('whole', 'is whole number', 'day'),
                      ('answer', 'is', 'whole|whole' if op == 'any where' else 'whole|1')]
             program(lang, 'date probe', 'row', steps)
@@ -95,7 +102,7 @@ class AllHolds(unittest.TestCase):
                         if 'bad' in values:
                             with self.assertRaisesRegex(ValueError, "'bad'"):
                                 call(rows=rows)
-                            expected = (None, "'bad' is not a day written iso")
+                            expected = (None, "SQL cannot read date form us")
                         else:
                             expected = (call(rows=rows), None)
                         self.assertEqual(db.execute(sql).fetchone(), expected)
@@ -106,7 +113,7 @@ class AllHolds(unittest.TestCase):
         self.addCleanup(db.close)
         db.execute('CREATE TABLE cases(ord, x)')
         program(lang, 'day probe', 'row', [('x', 'field', 'row|"x"'),
-                ('day', 'read date', 'x|"iso"'), ('answer', 'is whole number', 'day')])
+                *eager_date(), ('answer', 'is whole number', 'day')])
         for op, count in [('keep', 'count'), ('in order of', 'count'),
                           ('each', 'count'), ('each', 'count different')]:
             key = program(lang, 'day batch', 'rows', [('items', op, 'rows|day probe'),
@@ -121,7 +128,7 @@ class AllHolds(unittest.TestCase):
                         if 'bad' in values:
                             with self.assertRaisesRegex(ValueError, "'bad'"):
                                 call(rows=rows)
-                            expected = (None, "'bad' is not a day written iso")
+                            expected = (None, "SQL cannot read date form us")
                         else:
                             expected = (call(rows=rows), None)
                         self.assertEqual(db.execute(sql).fetchone(), expected)
@@ -135,7 +142,7 @@ class AllHolds(unittest.TestCase):
                        [(3, 'later', 1), (2, 'bad', 1), (1, '2026-01-01', 2)])
         program(lang, 'by g', 'row', [('answer', 'field', 'row|"g"')])
         program(lang, 'day probe', 'row', [('x', 'field', 'row|"x"'),
-                ('day', 'read date', 'x|"iso"'), ('answer', 'is whole number', 'day')])
+                *eager_date(), ('answer', 'is whole number', 'day')])
         key = program(lang, 'group probe', 'rows', [('parts', 'group', 'rows|by g'),
                       ('answer', 'each pile', 'parts|batch probe')])
         for op in ('each', 'keep', 'in order of', 'count where', 'any where', 'every where'):
@@ -145,7 +152,7 @@ class AllHolds(unittest.TestCase):
             sql = cp.to_sql(lang, *key, 'cases', order_col='ord')
             clean = int(op in ('each', 'in order of'))
             self.assertEqual(db.execute(sql).fetchall(), [
-                (1, None, None, "'bad' is not a day written iso"), (2, None, clean, None)], op)
+                (1, None, None, "SQL cannot read date form us"), (2, None, clean, None)], op)
 
     def test_errors_before_grouping(self):
         lang = dl.Language()
@@ -156,9 +163,9 @@ class AllHolds(unittest.TestCase):
                        [(3, 'later', 1), (2, 'bad', 1), (1, '2026-01-01', 2)])
         program(lang, 'by g', 'row', [('answer', 'field', 'row|"g"')])
         program(lang, 'day probe', 'row', [('x', 'field', 'row|"x"'),
-                ('day', 'read date', 'x|"iso"'), ('answer', 'is whole number', 'day')])
+                *eager_date(), ('answer', 'is whole number', 'day')])
         program(lang, 'size', 'rows', [('answer', 'count', 'rows')])
-        reason = "'bad' is not a day written iso"
+        reason = "SQL cannot read date form us"
         for op in ('keep', 'in order of', 'each', 'group'):
             steps = ([('parts', 'group', 'rows|day probe')] if op == 'group' else
                      [('items', op, 'rows|day probe'),

@@ -51,11 +51,12 @@ def planes(rolls):
         name, word, args = st["name"], st["word"], st["args"].split("|")
         ys, ks = [], []
         for i, roll in enumerate(rolls):
-            if word == "field":
-                v = roll[args[1].strip('"')]
-                vals.setdefault(name, []).append(int(v) if v != "" else None)
+            if word in ("field", "whole number field"):   # whole number field: same plane, anything not a whole number is unknown
+                v = roll[args[1].strip('"')].strip()
+                ok = v.lstrip("-").isdigit() if word == "whole number field" else v != ""
+                vals.setdefault(name, []).append(int(v) if ok else None)
                 ys.append(None)
-                ks.append(v != "")
+                ks.append(ok)
             elif word == "at least":
                 (a, ka), (b, kb) = arg(args[0], i), arg(args[1], i)
                 k = ka and kb

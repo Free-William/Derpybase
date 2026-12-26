@@ -16,7 +16,11 @@ has day field,business/library circulation,2,answer,is one of,"""day""|fields"
 missing day field,business/library circulation,1,present,has day field,row
 missing day field,business/library circulation,2,answer,not,present
 day is blank,business/library circulation,1,raw,field,"row|""day"""
-day is blank,business/library circulation,2,answer,is empty,raw
+day is blank,business/library circulation,2,blank,is empty,raw
+day is blank,business/library circulation,3,read day,read date,"raw|""iso"""
+day is blank,business/library circulation,4,valid,is,read day|read day
+day is blank,business/library circulation,5,valid blank,either,valid|blank|blank
+day is blank,business/library circulation,6,answer,either,blank|blank|valid blank
 day ready,business/library circulation,1,blank,day is blank,row
 day ready,business/library circulation,2,answer,not,blank
 scan day,business/library circulation,1,raw,field,"row|""day"""
@@ -26,7 +30,11 @@ has due field,business/library circulation,2,answer,is one of,"""due""|fields"
 missing due field,business/library circulation,1,present,has due field,row
 missing due field,business/library circulation,2,answer,not,present
 due is blank,business/library circulation,1,raw,field,"row|""due"""
-due is blank,business/library circulation,2,answer,is empty,raw
+due is blank,business/library circulation,2,blank,is empty,raw
+due is blank,business/library circulation,3,read day,read date,"raw|""iso"""
+due is blank,business/library circulation,4,valid,is,read day|read day
+due is blank,business/library circulation,5,valid blank,either,valid|blank|blank
+due is blank,business/library circulation,6,answer,either,blank|blank|valid blank
 due ready,business/library circulation,1,blank,due is blank,row
 due ready,business/library circulation,2,answer,not,blank
 scan due,business/library circulation,1,raw,field,"row|""due"""

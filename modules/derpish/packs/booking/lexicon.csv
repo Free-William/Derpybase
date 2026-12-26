@@ -80,3 +80,9 @@ clinician,one full visit in a single room
 venue,one full visit in a single room
 verify,one full visit in a single room
 visitor,one full visit in a single room
+buffer,room turnover buffers in book with buffers
+buffers,room turnover buffers in book with buffers
+cleanup,room turnover buffers in book with buffers
+setup,room turnover buffers in book with buffers
+trim,room turnover buffers in book with buffers
+trimmed,room turnover buffers in book with buffers

@@ -1,6 +1,6 @@
 word,lang,template,shape,note
 field,python,"_field({1}, {2})",,Python: a held row passes through as the interpreter does (B35)
-read date,python,"read_date({1}, {2})",,
+read date,python,"_checked_date({1}, {2})",,
 day before,python,day_before({1}),,Python: a missing day or the first day holds
 later of,python,"___held2(max, 'later of')(None, {1}, {2})",,Python: preserve the first missing or held side
 earlier of,python,"___held2(min, 'earlier of')(None, {1}, {2})",,Python: preserve the first missing or held side
@@ -12,11 +12,11 @@ year of,python,year_of({1}),,
 day of month,python,"day_of_month({1}, {2})",,
 each,python,[{2}(x) for x in {1}],,
 keep,python,[x for x in {1} if {2}(x)],,
-put together,python,held_last(list(dict.fromkeys(x for xs in {1} for x in xs))),,
-without repeats,python,held_last(list(dict.fromkeys({1}))),,Python: holds sort after every value
+put together,python,_sort(x for xs in {1} for x in xs),,
+without repeats,python,_sort({1}),,Python: holds sort after every value
 count,python,len({1}),,
 group,python,"groups_by({1}, {2})",,
-count each,python,"{k: len(v) for k, v in {1}.items()}",,
+count each,python,"_pile_map((___k, len({1}[___k])) for ___k in group_keys({1}))",,
 keys of,python,group_keys({1}),,Python: scalar group keys follow numeric-before-text order with holds last
 is one of,python,"one_of_values({1}, {2})",,Python: preserve holds and flag boolean/integer identity collisions (B35)
 is empty,python,is_empty({1}),,"Python: None and whitespace-only text are empty, Held travels (matching rows/lowering.csv C53), and non-text holds consistently (B35 sparse retention)"
@@ -40,7 +40,7 @@ new row,python,{{1}: {2}},,
 ending of,python,ending_of({1}),,
 total of,python,total_of({1}),,
 field,sql,@column,,SQL: a field of the row being read is its column; a field of anything else has no SQL yet
-read date,sql,"(CASE WHEN {2} = 'iso' AND TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)) BETWEEN '0001-01-01' AND '9999-12-31' AND REPLACE(DATE(TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)), '+0 days'), '0300-02-29', '0300-03-01') = TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)) THEN TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)) END)",,"SQL: trim Python whitespace and normalize with +0 days for older SQLite. Only days written iso; anything else, a day that doesn't exist (2024-02-30) or a form other than iso is NULL, which stands for held (B34 review, 2026-12-18)"
+read date,sql,"(CASE WHEN {2} = 'iso' AND typeof({1}) = 'text' AND instr({1}, char(0)) = 0 AND TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)) BETWEEN '0001-01-01' AND '9999-12-31' AND REPLACE(DATE(TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)), '+0 days'), '0300-02-29', '0300-03-01') = TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)) THEN TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)) END)",,"SQL: trim Python whitespace and normalize with +0 days for older SQLite. Only days written iso; anything else, a day that doesn't exist (2024-02-30) or a form other than iso is NULL, which stands for held (B34 review, 2026-12-18)"
 day before,sql,"NULLIF(REPLACE(DATE({1}, '-1 day'), '0300-02-29', '0300-03-01'), '0000-12-31')",,SQL: hold underflow and correct SQLite 3.40.1 rendering March 1 of year 300 as February 29
 later of,sql,"MAX(+({1}) COLLATE BINARY, +({2}) COLLATE BINARY)",,SQL: pin BINARY so NOCASE/RTRIM columns match Python text order
 earlier of,sql,"(CASE WHEN +({1}) COLLATE BINARY <= +({2}) COLLATE BINARY THEN {1} WHEN {1} IS NOT NULL THEN {2} END)",,SQL: pin BINARY so NOCASE/RTRIM columns match Python text order
@@ -58,22 +58,22 @@ smaller of,sql,"(CASE WHEN +({1}) COLLATE BINARY <= +({2}) COLLATE BINARY THEN {
 at least,sql,((+({1}) COLLATE BINARY) >= (+({2}) COLLATE BINARY)),,SQL: pin BINARY on both sides so NOCASE/RTRIM columns match Python order
 ending of,sql,"(CASE WHEN {1} IS NULL THEN NULL WHEN instr({1},char(0)) OR {1} GLOB ('*[' || char(1) || '-' || char(31) || char(127) || ']*') THEN NULL WHEN INSTR({1}, '.') = 0 THEN '' ELSE LOWER(REPLACE({1}, RTRIM({1}, REPLACE({1}, '.', '')), '')) END)",,
 ending of,sql reason,"(CASE WHEN {1} IS NULL THEN NULL WHEN {2} IS NULL THEN 'control character in file name' WHEN {2} GLOB ('*[^' || char(1) || '-' || char(127) || ']*') THEN 'needs Unicode case folding' END)",,SQLite lower only handles ASCII. Check the ending alone.
-month of,sql,"SUBSTR({1}, 1, 7)",,
+month of,sql,"(CASE WHEN typeof({1}) = 'text' AND instr({1}, char(0)) = 0 AND {1} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND CAST(SUBSTR({1}, 1, 4) AS INTEGER) BETWEEN 1 AND 9999 AND CAST(SUBSTR({1}, 6, 2) AS INTEGER) BETWEEN 1 AND 12 AND CAST(SUBSTR({1}, 9, 2) AS INTEGER) BETWEEN 1 AND CASE WHEN CAST(SUBSTR({1}, 6, 2) AS INTEGER) IN (4, 6, 9, 11) THEN 30 WHEN CAST(SUBSTR({1}, 6, 2) AS INTEGER) = 2 THEN CASE WHEN CAST(SUBSTR({1}, 1, 4) AS INTEGER) % 4 = 0 AND (CAST(SUBSTR({1}, 1, 4) AS INTEGER) % 100 <> 0 OR CAST(SUBSTR({1}, 1, 4) AS INTEGER) % 400 = 0) THEN 29 ELSE 28 END ELSE 31 END THEN SUBSTR({1}, 1, 7) END)",,"SQL: validates Gregorian YYYY-MM-DD date and returns YYYY-MM; NULL/invalid dates hold with reason via compile.py (B35)"
 year of,sql,"SUBSTR({1}, 1, 4)",,
 rows of file,python,"list(csv.DictReader(open(os.path.join({1}, {2}), newline="""", encoding=""utf-8"")))",py-367fa9b38584,code-as-layer P002 (PR 408): the same read; its encoding and newline are slots there
 divided by,python,"divided_by({1}, {2})",,
 divided by,sql,(CASE WHEN {2} = 0 THEN NULL WHEN (typeof({1}) = 'integer' AND ({1} > 9007199254740992 OR {1} < -9007199254740992)) OR (typeof({2}) = 'integer' AND ({2} > 9007199254740992 OR {2} < -9007199254740992)) THEN NULL ELSE CAST({1} AS REAL) / {2} END),,"SQL: NULL stands for held (divided by zero, or a whole number past 2^53 that SQLite would round before dividing; C55 numbers)"
 add up each,python,"add_up_each({1}, {2})",,
 divide each,python,"divide_each({1}, {2})",,
-each pile,python,"{k: {2}(v) for k, v in {1}.items()}",,
+each pile,python,"_pile_map((___k, {2}({1}[___k])) for ___k in group_keys({1}))",,
 values of,python,[{1}[___key] for ___key in group_keys({1})],,"Python: scalar group keys follow numeric-before-text order with holds last"
 add up,python,add_up({1}),,
 try each,python,"{___option: (lambda ___result: {'result': ___result, 'how it went': ___result if isinstance(___result, Held) else {3}(___result)})((___apply(___option, {2}) if isinstance(___option, str) else ___option({2}))) for ___option in {1}}",,"Python: runs each way and judges it, as the interpreter does (B34 review)"
 unsure as,python,"unsure_as({1}, {2})",,
 your way,python,"(lambda intent, item: Held('your way: %s' % intent, 'cannot judge'))({1}, {2})",,"Python: the thing handed over is worked out too, as the interpreter does (C55 eager is)"
 in order of,python,"held_last({1}, {2})",,Python: held keys sort after every value in input order
-first of,python,(({1})[0] if ({1}) else Held('nothing to take the first of')),,Python: an empty list holds as the interpreter does (B35 diaries)
-last of,python,(({1})[-1] if ({1}) else Held('nothing to take the last of')),,Python: an empty list holds as the interpreter does
+first of,python,"({1} if isinstance({1}, Held) else (({1})[0] if ({1}) else Held('nothing to take the first of')))",,Python: an empty list holds as the interpreter does (B35 diaries)
+last of,python,"({1} if isinstance({1}, Held) else (({1})[-1] if ({1}) else Held('nothing to take the last of')))",,Python: an empty list holds as the interpreter does
 newest of,python,"(held_last({1}, {2})[-1] if ({1}) else Held('nothing to take the newest of'))",,
 larger of,python,"___held2(max, 'larger of')(None, {1}, {2})",,Python: preserve the first missing or held side
 larger of,sql,"MAX(+({1}) COLLATE BINARY, +({2}) COLLATE BINARY)",,SQL: pin BINARY on both sides so NOCASE/RTRIM columns match Python order
@@ -82,17 +82,17 @@ both,sql,"(COALESCE((+({1})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0) AND COA
 any of,python,"__any_of({1}, {2})",,Python: a known yes decides it otherwise keep the first hold
 any of,sql,"(COALESCE((+({1})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0) OR COALESCE((+({2})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0))",,"SQL: match Python truthiness on non-empty text/blob and plain missing; a known yes decides over a held side while eager parse errors stay held (B34/C55)"
 out of,python,"___held2(lambda a, b: Held('out of nothing', 'cannot judge') if b == 0 else fractions.Fraction(a) / fractions.Fraction(b), 'out of')(None, {1}, {2})",,Python: bind both operands before testing for missing values so literal denominators work
-look up,python,"({1}[{2}] if isinstance({1}, dict) and {2} in {1} else Held('nothing kept under %r' % ({2},), 'missing'))",,Python: an absent key holds without creating a pile
+look up,python,"({1}[{2}] if isinstance({1}, collections.abc.Mapping) and {2} in {1} else Held('nothing kept under %r' % ({2},), 'missing'))",,Python: an absent key holds without creating a pile
 oldest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the oldest of'))",,
 count where,python,len([x for x in {1} if {2}(x)]),,
 any where,python,(len([x for x in {1} if {2}(x)]) >= 1),,"Python: held answers count as no, as keep does"
-every where,python,"(isinstance({1}, list) and len([x for x in {1} if {2}(x)]) == len({1}))",,"Python: held answers count as no, as keep does"
-share where,python,"(Held('out of nothing', 'cannot judge') if not {1} else __import__('fractions').Fraction(len([x for x in {1} if {2}(x)]), len({1})))",,
+every where,python,"({1} if isinstance({1}, Held) else (isinstance({1}, list) and len([x for x in {1} if {2}(x)]) == len({1})))",,"Python: held answers count as no, as keep does"
+share where,python,"({1} if isinstance({1}, Held) else (Held('out of nothing', 'cannot judge') if not {1} else __import__('fractions').Fraction(len([x for x in {1} if {2}(x)]), len({1}))))",,
 average of,python,"counted_total({1}, average=True)",,
-count by,python,"{k: len(v) for k, v in groups_by({1}, {2}).items()}",,
+count by,python,"_pile_map((k, len(v)) for k, v in groups_by({1}, {2}).items())",,
 read date,sql reason,(CASE WHEN {2} <> 'iso' THEN 'SQL cannot read date form ' || {2} WHEN {3} IS NULL THEN (CASE WHEN {1} IS NULL THEN 'None' ELSE quote({1}) END) || ' is not a day written ' || {2} END),,Use the untrimmed input and distinguish unsupported forms from invalid days.
 day before,sql reason,(CASE WHEN {1} IS NULL THEN 'no day to take the day before of' WHEN {2} IS NULL THEN 'no day before the first day' END),,An earlier parse failure takes precedence over a missing day.
-count different,python,len(set({1})),,
+count different,python,"len({(type(x), x) for x in {1}})",,
 more than,python,"___held2(lambda a, b: a > b, 'more than')(None, {1}, {2})",,Python: preserve the first missing or held side
 more than,sql,((+({1}) COLLATE BINARY) > (+({2}) COLLATE BINARY)),,SQL: pin BINARY on both sides so NOCASE/RTRIM columns match Python order
 less than,python,"___held2(lambda a, b: a < b, 'less than')(None, {1}, {2})",,Python: preserve the first missing or held side
@@ -129,7 +129,7 @@ days after within,python,"___held3(lambda a, b, n: 0 <= (a - b).days <= n, 'days
 not in,python,[___item for ___item in {1} if ___item not in {2}],,Python: keep the loop variable separate from inputs such as x
 nearest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the nearest of'))",,
 week of,sql,"DATE({1}, '-' || ((CAST(strftime('%w', {1}) AS INTEGER) + 6) % 7) || ' days')",,
-day of month,sql,"(CASE WHEN typeof({1}) = 'text' AND instr({1}, char(0)) = 0 AND {1} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]' AND {1} COLLATE BINARY >= '0001-01' AND (typeof({2}) = 'integer' OR (typeof({2}) = 'real' AND {2} > -9e999 AND {2} < 9e999)) AND CAST({2} AS INTEGER) BETWEEN 1 AND CASE WHEN {1} = '9999-12' THEN 31 ELSE CAST(strftime('%d', date({1} || '-01', '+1 month', '-1 day')) AS INTEGER) END THEN {1} || '-' || printf('%02d', CAST({2} AS INTEGER)) END)",,"SQL: accepts finite integer or real days (including divided by) truncated toward zero like int(n); past month-end is a plain blank; blank/malformed month or day < 1 is tracked as held by compile.py (B34)"
+day of month,sql,"(CASE WHEN typeof({1}) = 'text' AND instr({1}, char(0)) = 0 AND instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') > 1 AND instr(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') + 1), '-') = 0 AND length(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), 1, instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') - 1)) BETWEEN 1 AND 4 AND substr(trim({1}, ' ' || char(9) || char(10) || char(13)), 1, instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') - 1) NOT GLOB '*[^0-9]*' AND length(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') + 1)) BETWEEN 1 AND 2 AND substr(trim({1}, ' ' || char(9) || char(10) || char(13)), instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') + 1) NOT GLOB '*[^0-9]*' AND CAST(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), 1, instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') - 1) AS INTEGER) BETWEEN 1 AND 9999 AND CAST(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') + 1) AS INTEGER) BETWEEN 1 AND 12 AND (typeof({2}) = 'integer' OR (typeof({2}) = 'real' AND {2} > -9e999 AND {2} < 9e999)) AND CAST({2} AS INTEGER) BETWEEN 1 AND CASE WHEN CAST(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') + 1) AS INTEGER) IN (4, 6, 9, 11) THEN 30 WHEN CAST(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') + 1) AS INTEGER) = 2 THEN CASE WHEN CAST(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), 1, instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') - 1) AS INTEGER) % 4 = 0 AND (CAST(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), 1, instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') - 1) AS INTEGER) % 100 <> 0 OR CAST(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), 1, instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') - 1) AS INTEGER) % 400 = 0) THEN 29 ELSE 28 END ELSE 31 END THEN printf('%04d-%02d-%02d', CAST(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), 1, instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') - 1) AS INTEGER), CAST(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') + 1) AS INTEGER), CAST({2} AS INTEGER)) END)",,"SQL: matches Python day_of_month() whitespace trimming, single-digit months, Gregorian month-ends (28/29/30/31, leap years), and finite integer/real truncation; past month-end is plain blank; invalid/missing holds with reason via compile.py (B34/B35)"
 rounded down to places,python,"___held2(lambda x, p: rounded_dir(x, p, 'down'), 'rounded down to places')(None, {1}, {2})",,
 rounded up to places,python,"___held2(lambda x, p: rounded_dir(x, p, 'up'), 'rounded up to places')(None, {1}, {2})",,
 pair up,python,"pair_up({1}, lambda pr: {2}(pr))",,
@@ -145,8 +145,8 @@ rounded to nearest,python,"___held2(lambda x, n: multiple(x, n, 'nearest'), 'rou
 local time,python,"local_time({1}, {2}, {3}, {4})",,
 every day at,python,"every_day_at({1}, {2}, {3}, {4})",,
 day each month,python,"day_each_month({1}, {2}, {3})",,
-is whole number,sql,(typeof({1}) = 'integer'),,SQLite tests the stored type of a value.
 is whole number,python,(type({1}) is int),,
+is whole number,sql,(typeof({1}) = 'integer'),,"SQL: stored SQLite integer check (non-held; bool expressions handled in compile.py to match Python type(x) is int)"
 allowed only for,python,"dict({1}, only={2})",,
 is allowed,python,"is_allowed({1}, {2})",,
 match by,python,"match_by({1}, {2}, {3})",,
@@ -167,3 +167,4 @@ whole number field,python,"whole_field({1}, {2})",,
 whole number field,sql,@whole column,,"SQL: only stored integers strictly between -2^63 and 2^63 pass; rejected text containing NUL is shown in hex (keep typed inputs in an untyped or STRICT ANY table: INTEGER affinity turns '01' into 1)"
 held when,sql,"(CASE WHEN COALESCE((+({1})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0) THEN NULL ELSE {2} END)",,"SQL: lazy hold guard handled by compile.py with Python text/blob truthiness (propagates condition holds and attaches hold_reason when condition holds, C55)"
 unsure as,sql,NULL,,"SQL: explicit hold handled by compile.py (attaches note as hold_reason without leaking across untaken either branches)"
+times,sql reason,"(CASE WHEN typeof({1}) = 'integer' AND typeof({2}) = 'integer' AND (typeof(({1} * {2})) <> 'integer' OR ({1} * {2}) < -9223372036854775807) THEN 'times outside 64-bit integer range' END)",,"SQL: report symmetric 64-bit integer product overflow instead of silent NULL"

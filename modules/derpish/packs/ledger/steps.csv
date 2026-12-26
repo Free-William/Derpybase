@@ -4,9 +4,7 @@ posting amount,business/ledger,1,answer,whole number field,"posting|""amount"""
 prefix total,business/ledger,1,place,field,"entry|""n"""
 prefix total,business/ledger,2,prefix,first n of,amounts|place
 prefix total,business/ledger,3,answer,add up,prefix
-ordered total,business/ledger,1,ordered,in order of,postings|posting sequence
-ordered total,business/ledger,2,amounts,each,ordered|posting amount
-ordered total,business/ledger,3,answer,add up,amounts
+ordered total,business/ledger,1,answer,closing balance,postings
 running balances,business/ledger,1,total,count,postings
 running balances,business/ledger,2,empty,is,total|0
 running balances,business/ledger,3,sequences,each,postings|posting sequence

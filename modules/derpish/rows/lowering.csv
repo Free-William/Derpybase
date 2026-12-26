@@ -1,5 +1,6 @@
 word,lanes,yes,known,value,gives,why
 field,load|present,,present(load(x1; x2)),load(x1; x2),data,"Reading a column: its values, and which rows have one (Will, 2026-12-18: a ladder from Derpish down to machine-level code)."
+whole number field,load|present,,present(load(x1; x2)),load(x1; x2),number,Validate whole numbers before packing. Invalid input is held even in equality.
 plus,add,,k1 & k2 & fits_add(x1; x2),add(x1; x2),x1,"Adds lane by lane; a row is known only when both sides are and the sum fits the lane (a chip wraps silently, so a sum too big for the lane is held: fork tongue-bottom-up, 2026-12-18)."
 minus,sub,,k1 & k2 & fits_sub(x1; x2),sub(x1; x2),x1,"Takes away lane by lane; a row is known only when both sides are and the difference fits the lane (held, never wrapped: fork tongue-bottom-up)."
 smaller of,min,,k1 & k2,min(x1; x2),x1,The smaller lane by lane; a row is known only when both sides are.

@@ -5,7 +5,8 @@ is not the picked one,studio/suite,1,same,is the picked one,row
 is not the picked one,studio/suite,2,answer,not,same
 next level of,studio/suite,1,answer,field,row|@next field
 keep only,studio/suite/answers,1,kept,keep,rows|is the picked one
-leave out,studio/suite/answers,1,kept,keep,rows|is not the picked one
+leave out,studio/suite/answers,1,split,set aside,rows|is the picked one
+leave out,studio/suite/answers,2,kept,field,"split|""rest"""
 look one level down,studio/suite/answers,1,picked rows,keep,rows|is the picked one
 look one level down,studio/suite/answers,2,piles,group,picked rows|next level of
 look one level down,studio/suite/answers,3,sizes,count each,piles
@@ -17,11 +18,17 @@ how many are like it,studio/suite/answers,5,how many,with,"part|""all""|all"
 missing picked field,studio/suite,1,fields,keys of,row
 missing picked field,studio/suite,2,has picked,is one of,@picked field|fields
 missing picked field,studio/suite,3,answer,not,has picked
-checked keep only,studio/suite/answers,1,split,set aside,rows|missing picked field
-checked keep only,studio/suite/answers,2,unresolved,field,"split|""set aside"""
-checked keep only,studio/suite/answers,3,ready,field,"split|""rest"""
+checked keep only,studio/suite/answers,1,split,set aside,rows|picked value ready
+checked keep only,studio/suite/answers,2,unresolved,field,"split|""rest"""
+checked keep only,studio/suite/answers,3,ready,field,"split|""set aside"""
 checked keep only,studio/suite/answers,4,kept,keep only,ready
-checked leave out,studio/suite/answers,1,split,set aside,rows|missing picked field
-checked leave out,studio/suite/answers,2,unresolved,field,"split|""set aside"""
-checked leave out,studio/suite/answers,3,ready,field,"split|""rest"""
+checked leave out,studio/suite/answers,1,split,set aside,rows|picked value ready
+checked leave out,studio/suite/answers,2,unresolved,field,"split|""rest"""
+checked leave out,studio/suite/answers,3,ready,field,"split|""set aside"""
 checked leave out,studio/suite/answers,4,kept,leave out,ready
+picked value ready,studio/suite/answers,1,missing,missing picked field,row
+picked value ready,studio/suite/answers,2,has picked,not,missing
+picked value ready,studio/suite/answers,3,same,is the picked one,row
+picked value ready,studio/suite/answers,4,different,not,same
+picked value ready,studio/suite/answers,5,ready,any of,same|different
+picked value ready,studio/suite/answers,6,answer,either,missing|has picked|ready

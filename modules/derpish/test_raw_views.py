@@ -18,10 +18,6 @@ class RawViews(unittest.TestCase):
              [("before",), ("now",)], [(1, None)]),
         ]:
             lang = dl.Language(packs=[pack])
-            # Master 04004088 cannot compile the outer list-valued either. Exercise
-            # its actual group and each-pile steps until the library split lands.
-            if key == "loan" and lang.steps[name, scope][-1]["args"] == "ready|report|report":
-                lang.programs[name, scope]["gives"] = "report"
             for kind, projection, safe in [
                 ("", "*", True), ("", f'seq,"{key}",{extra}', True),
                 (" ANY", "*", False), (" ANY", f"seq,cast({key} as text) as {key},{extra}", False),

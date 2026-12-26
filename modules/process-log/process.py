@@ -404,6 +404,12 @@ def run_checks(rows=None, check_rows=None):
             except OSError:
                 pass
             detail = "" if ok else "rebuild it: python modules/process-log/process.py build"
+        elif c["kind"] == "process_docs":
+            if HERE not in sys.path:
+                sys.path.insert(0, HERE)
+            import process_docs as _pd
+            bad_docs = _pd.check_all(path)
+            ok, detail = not bad_docs, "; ".join(bad_docs)
         else:
             detail = "unknown check kind %r" % c["kind"]
         res.append((c["id"], ok, c["says"], detail))

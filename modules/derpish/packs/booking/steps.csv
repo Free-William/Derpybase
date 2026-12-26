@@ -238,3 +238,26 @@ book with buffers,calendar/booking,12,invalid,not,valid
 book with buffers,calendar/booking,13,ready,each,rooms|trim room diary
 book with buffers,calendar/booking,14,visit,book one room,first|second|ready|duration
 book with buffers,calendar/booking,15,answer,held when,"invalid|visit|""need nonnegative whole minute buffers"""
+rental active,calendar/booking,1,begin,field,"unit|""start"""
+rental active,calendar/booking,2,back,field,"unit|""end"""
+rental active,calendar/booking,3,delay,field,"unit|""clean"""
+rental active,calendar/booking,4,ready,plus,back|delay
+rental active,calendar/booking,5,begun,at least,tick|begin
+rental active,calendar/booking,6,busy,less than,tick|ready
+rental active,calendar/booking,7,answer,both,begun|busy
+rental units,calendar/booking,1,answer,field,"unit|""qty"""
+rental load,calendar/booking,1,tick,field,"booking|""start"""
+rental load,calendar/booking,2,active,keep,rows|rental active
+rental load,calendar/booking,3,units,each,active|rental units
+rental load,calendar/booking,4,answer,add up,units
+rental summary,calendar/booking,1,loads,each,rows|rental load
+rental summary,calendar/booking,2,size,count,rows
+rental summary,calendar/booking,3,empty,is,size|0
+rental summary,calendar/booking,4,high,largest of,loads
+rental summary,calendar/booking,5,peak,either,empty|0|high
+rental summary,calendar/booking,6,over,more than,peak|3
+rental summary,calendar/booking,7,diff,minus,peak|3
+rental summary,calendar/booking,8,short,larger of,diff|0
+rental summary,calendar/booking,9,a,new row,"""peak""|peak"
+rental summary,calendar/booking,10,b,with,"a|""short""|short"
+rental summary,calendar/booking,11,answer,with,"b|""over""|over"

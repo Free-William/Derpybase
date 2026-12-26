@@ -270,6 +270,10 @@ receipt report,receipt-replay,1,tables/replay,verb
 receipt rev,receipt-replay,1,tables/replay,verb
 receipt units,receipt-replay,1,tables/replay,verb
 rejected stay,healthcare,1,healthcare/gearwell/stays,verb
+rental active,booking,1,calendar/booking,verb
+rental load,booking,1,calendar/booking,verb
+rental summary,booking,1,calendar/booking,verb
+rental units,booking,1,calendar/booking,verb
 resolve receipt,receipt-replay,1,tables/replay,verb
 risky places,willows,1,games/river bank,setting
 robot,healthcare,1,healthcare/gearwell,term

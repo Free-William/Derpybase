@@ -2,7 +2,7 @@ id,area,verdict,where,note
 CI-01,ci,real: fixed or in flight,"PR 1233 (bridges), PR 1229 (P03/C14), PR 1239 (pantry row)","Pantry test passes on master a2db451 now (13 tests), so its known-red row is removed; bridges and P03/C14 rows go when their PRs merge"
 CI-02,ci,already fixed before the read,PR 1226 (merged 12-26),The reader says so itself; unrun-tests runs every unnamed test_*.py on every PR with no path filter
 CI-03,ci,mostly addressed,"unrun-tests (no path filter), PR 1238 sweep","Cross-module breakage of un-workflowed suites is now caught on every PR; PR 1238 adds a sweep over all 262 pack programs to derpish-metal.yml"
-CI-04,ci,real: partly fixed,PR 1239,"test_snap_kit gets its own workflow (paths + nightly) and leaves skip.csv; Studio page suites still need a build-first workflow (site/evidence.py runs them on a box)"
+CI-04,ci,real: partly fixed,PR 1239,"test_snap_kit gets its own workflow (paths + nightly) and leaves skip.csv; it is red on master today (stale explain/pipeline pages, 15 vs 13 holds) and goes green with PR 1233, which rebuilds them; Studio page suites still need a build-first workflow (site/evidence.py runs them on a box)"
 CI-05,ci,real: open (roadmap),,"test_semantic_layer takes ~9 min in the cloud, ~16 on Windows; splitting it would clash with PRs 1206/1208/1209, so after they merge"
 BUG-01,kernel-sem,real: fixed,PR 1237,"Worse than reported: proposal and decision ids collided too"
 BUG-02,kernel,real (documented limit),kernel thread (after PR 1170),"README:357 says conflicts are checked within one batch; reproduced two approved overlapping values across batches"

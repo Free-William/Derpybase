@@ -1,0 +1,2 @@
+store,path,key,kind_column,why
+self-kits,modules/switchboard/communities/rows/self.csv,community|key,holding_type,"Each community's Self kit: house memories, rubrics and bars that agents read and carry as their own, so they need dates like any memory"

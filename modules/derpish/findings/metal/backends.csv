@@ -9,10 +9,12 @@ static inline int fits_mul(i32 a, i32 b) { i32 o; return !__builtin_mul_overflow
 static inline int fits_div(i32 a, i32 b) { return b != 0 && !(a == -2147483647 - 1 && b == -1) && a % b == 0; }
 static inline i32 div_whole(i32 a, i32 b) { return fits_div(a, b) ? a / b : 0; }
 static inline i32 civil_ym(i32 z) {   /* days since 1970-01-01 -> year * 12 + month - 1 (H. Hinnant's civil_from_days) */
-    /* in 64 bits, so no lane value (even a held row's) overflows: signed overflow is undefined (C53 audit BACK-2) */
-    long long zz = (long long)z + 719468; long long era = (zz >= 0 ? zz : zz - 146096) / 146097; long long doe = zz - era * 146097;
-    long long yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; long long doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    long long mp = (5 * doy + 2) / 153; long long m = mp < 10 ? mp + 3 : mp - 9; return (i32)((yoe + era * 400 + (m <= 2)) * 12 + m - 1);
+    /* A day lane is a Python date (years 1-9999, |z| < 3 million); anything past 2^30 is a held row's stand-in. Clamped
+       first, so no step overflows (signed overflow is undefined: C53 audit BACK-2) and the lanes stay 32-bit for SIMD. */
+    z = z < -(1 << 30) ? -(1 << 30) : z > (1 << 30) ? (1 << 30) : z;
+    z += 719468; i32 era = (z >= 0 ? z : z - 146096) / 146097; i32 doe = z - era * 146097;
+    i32 yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; i32 doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    i32 mp = (5 * doy + 2) / 153; i32 m = mp < 10 ? mp + 3 : mp - 9; return (yoe + era * 400 + (m <= 2)) * 12 + m - 1;
 }
 ",Will (2026-12-18): aim Derpish at what people use today. Each language is rows: a template per piece of the kernel.
 c,fn,void $name($params) {,
@@ -83,10 +85,11 @@ const LANES: usize = 64;
 #[inline] fn fits_div(a: i32, b: i32) -> bool { b != 0 && a.checked_rem(b) == Some(0) && a.checked_div(b).is_some() }
 #[inline] fn div_whole(a: i32, b: i32) -> i32 { if fits_div(a, b) { a / b } else { 0 } }
 #[inline] fn civil_ym(z: i32) -> i32 {   // days since 1970-01-01 -> year * 12 + month - 1 (H. Hinnant's civil_from_days)
-    // in 64 bits, so no lane value (even a held row's) overflows or panics with overflow checks on (C53 audit BACK-2)
-    let z = z as i64 + 719468; let era = (if z >= 0 { z } else { z - 146096 }) / 146097; let doe = z - era * 146097;
+    // a day lane is a Python date (|z| < 3 million); past 2^30 is a held row's stand-in: clamped first, so no step
+    // overflows or panics with overflow checks on (C53 audit BACK-2) and the lanes stay 32-bit
+    let z = z.clamp(-(1 << 30), 1 << 30) + 719468; let era = (if z >= 0 { z } else { z - 146096 }) / 146097; let doe = z - era * 146097;
     let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153; let m = if mp < 10 { mp + 3 } else { mp - 9 }; ((yoe + era * 400 + (m <= 2) as i64) * 12 + m - 1) as i32
+    let mp = (5 * doy + 2) / 153; let m = if mp < 10 { mp + 3 } else { mp - 9 }; (yoe + era * 400 + (m <= 2) as i32) * 12 + m - 1
 }
 ",Will (2026-12-18): aim Derpish at what people use today. Each language is rows: a template per piece of the kernel.
 rust,fn,"#[no_mangle]

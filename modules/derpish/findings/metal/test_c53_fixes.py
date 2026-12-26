@@ -212,13 +212,14 @@ def sweep():
 
 
 # ---- BACK-1 / BACK-2: no overflow in the primitives, even on a held row's lane value ----------------------------
-EXTREMES = [-2**31, -2**31 + 1, -2**31 + 719467, -719468, -719469, -1, 0, 1, 19782, 2146764180, 2**31 - 719469,
+EXTREMES = [-719162, 2932896, -2**31, -2**31 + 1, -2**31 + 719467, -719468, -719469, -1, 0, 1, 19782, 2146764180, 2**31 - 719469,
             2**31 - 719468, 2**31 - 2, 2**31 - 1]
 
 
 def civil_ym(z):
-    """Python mirror of backends.csv civil_ym: days since 1970-01-01 -> year * 12 + month - 1, exact."""
-    z += 719468
+    """Python mirror of backends.csv civil_ym: days since 1970-01-01 -> year * 12 + month - 1. Exact for every real
+    day; a lane past 2^30 days (only ever a held row's stand-in) is clamped first, as the templates do."""
+    z = max(-2**30, min(2**30, z)) + 719468
     era = (z if z >= 0 else z - 146096) // 146097   # the C form truncates; z - 146096 makes it floor for z < 0
     doe = z - era * 146097
     yoe = (doe - doe // 1460 + doe // 36524 - doe // 146096) // 365

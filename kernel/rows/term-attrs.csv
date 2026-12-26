@@ -1,9 +1,9 @@
-attr,role,why
-meaning,required,"Data can't be checked against a field nobody has defined, so a term admits data only once a meaning is approved (C3)"
-type,required,"The gate checks every value against the type, so a term admits data only once a type is approved (C3)"
-unit,describes,"Says how to read a number; the gate never reads it, so a proposed unit waits beside the term without blocking it"
-allowed,gate,"The gate reads the code domain, so only an approved domain counts; a proposed one waits and widens nothing (cold read 2026-12-25, break 1)"
-blank_meaning,gate,"The gate admits a blank only when its meaning is declared, so only an approved blank meaning counts (cold read 2026-12-25, break 1)"
-owner,describes,"Who answers for the field; the gate never reads it, so an AI proposing an owner can't block the field (cold read 2026-12-25, break 1)"
-grain,describes,"What one value describes; the gate never reads it, so a proposal waits beside the term"
-period_anchor,describes,"Which day a period value is pinned to; the gate never reads it, so a proposal waits beside the term"
+attr,role,binds,why
+meaning,required,yes,"Data can't be checked against a field nobody has defined, so a term admits data only once a meaning is approved (C3)"
+type,required,,"The gate checks every value against the type, so a term admits data only once a type is approved (C3)"
+unit,describes,yes,"Says how to read a number; the gate never reads it, so a proposed unit waits beside the term without blocking it. Binds the key (C8): a number read in USD can't silently become EUR, so a different unit needs a different key (blind read BUG-09)"
+allowed,gate,,"The gate reads the code domain, so only an approved domain counts; a proposed one waits and widens nothing (cold read 2026-12-25, break 1)"
+blank_meaning,gate,yes,"The gate admits a blank only when its meaning is declared, so only an approved blank meaning counts (cold read 2026-12-25, break 1). Binds the key (C8): stored blanks were admitted under the old meaning, so it can't change under them (blind read BUG-09)"
+owner,describes,,"Who answers for the field; the gate never reads it, so an AI proposing an owner can't block the field (cold read 2026-12-25, break 1)"
+grain,describes,yes,"What one value describes; the gate never reads it, so a proposal waits beside the term. Binds the key (C8): stored values describe the old grain, so a different grain needs a different key (blind read BUG-09)"
+period_anchor,describes,yes,"Which day a period value is pinned to; the gate never reads it, so a proposal waits beside the term. Binds the key (C8): stored periods were pinned to the old day, so a different anchor needs a different key (blind read BUG-09)"

@@ -180,7 +180,9 @@ def t4_trees():
           == ["member:M2"])
     sl.admit_rows(conn, "bad-tree", [("bad:A", "parent", "bad:B"), ("bad:B", "parent", "bad:A"), ("bad:C", "parent", "bad:A")], T_LATER)
     check("a cycle is refused, not walked forever", "cycle" in sl.keyset(conn, "under(dx_code, bad:A)", "clm")["status"])
-    sl.admit_rows(conn, "two-parents", [("icd10:E11.9", "parent", "icd10:J45", "2026-01-01", None)], T_LATER2)
+    # a second source (since kernel v0.3.9 a source's own later period trims its earlier one; two sources disagreeing stay)
+    sl.admit_rows(conn, "two-parents", [("icd10:E11.9", "parent", "icd10:J45", "2026-01-01", None)], T_LATER2,
+                  source="second-coder")
     parents = conn.execute("SELECT COUNT(*) FROM current WHERE entity = 'icd10:E11.9' AND attr = 'parent'").fetchone()[0]
     r = sl.keyset(conn, "under(dx_code, icd10:E11)", "clm", valid_on=AS_OF)
     check("(the store now holds %d current parent rows for E11.9)" % parents, parents == 2)

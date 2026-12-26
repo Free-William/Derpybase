@@ -59,10 +59,9 @@ CODE_FILES = ["modules/switchboard/switchboard.py", "modules/switchboard/pack/ap
               "semantic-layer/rowkit/rowkit.py", "semantic-layer/rowkit/types.csv",
               "kernel/derpybase_mini.py", "kernel/test_derpybase_mini.py", "kernel/derpybase_cli.py",
               "kernel/durability.py", "kernel/examples/dictionary.csv", "kernel/examples/customers.csv",
-              "kernel/rows/term-attrs.csv", "kernel/rows/decision-effects.csv", "kernel/rows/name-checks.csv",
-              "kernel/rows/settings.csv",
               "apps/rowapp/rowapp.py",
-              "modules/fleet/agent.py"]
+              "modules/fleet/agent.py"] + sorted(   # every rule file the kernel keeps as rows, so a new one travels too
+    "kernel/rows/" + n for n in os.listdir(os.path.join(ROOT, "kernel", "rows")) if n.endswith(".csv"))
 
 
 def images():

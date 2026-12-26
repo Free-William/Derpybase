@@ -51,6 +51,7 @@ def skip_for(path, skips):
 # "tools/code-layer/test_layer.py" is not a match), resolved against that step's working-directory and any cd in it.
 TEST_TOKEN = re.compile(r"(?<![\w./-])[\w./-]*test_\w*\.py")
 WORKDIR = re.compile(r"working-directory:\s*[\"']?([\w./-]+)")
+TEST_MODULE = re.compile(r"(?<![\w./-])test_\w+(?![\w./-])")  # python -m unittest test_x
 CD = re.compile(r"(?<![\w-])cd\s+[\"']?([\w./-]+)")
 COMMENT = re.compile(r"(^|\s)#.*$")
 STEP = re.compile(r"\s*- ")
@@ -71,16 +72,20 @@ def steps(text):
 
 
 def named_in_workflows(path, text):
-    """A workflow names a test by its repo path, or by a path relative to the step's working-directory or a
-    folder the step cds into. Paths compare in git's forward-slash form on every OS."""
+    """A workflow names a test by its repo path, or by a path relative to the folder the step is in at that
+    point: its working-directory, then each cd in order. Paths compare in git's forward-slash form on every OS."""
     for step in steps(text):
-        tokens = TEST_TOKEN.findall(step)
-        if not tokens:
+        if not (TEST_TOKEN.search(step) or TEST_MODULE.search(step)):
             continue
-        wd = (WORKDIR.findall(step) or [""])[0]
-        bases = [wd] + [posixpath.join(wd, d) for d in CD.findall(step)]
-        if any(posixpath.normpath(posixpath.join(b, t)) == path for b in bases for t in tokens):
-            return True
+        here = (WORKDIR.findall(step) or [""])[0]
+        events = sorted([(m.start(), "cd", m.group(1)) for m in CD.finditer(step)] +
+                        [(m.start(), "test", m.group(0)) for m in TEST_TOKEN.finditer(step)] +
+                        [(m.start(), "test", m.group(0) + ".py") for m in TEST_MODULE.finditer(step)])
+        for _, kind, value in events:
+            if kind == "cd":
+                here = posixpath.normpath(posixpath.join(here, value))
+            elif posixpath.normpath(posixpath.join(here, value)) == path:
+                return True
     return False
 
 
@@ -95,7 +100,8 @@ def plan(tests, text, skips):
 
 
 MAIN = re.compile(r"""^if\s+__name__\s*==\s*['"]__main__['"]\s*:(.*)""", re.M | re.S)
-OWN_RUNNER = re.compile(r"unittest\.main|pytest\.main")
+UNITTEST_MAIN = re.compile(r"unittest\.main")
+PYTEST_MAIN = re.compile(r"pytest\.main")
 
 
 def commands(path, repo=REPO):
@@ -110,9 +116,10 @@ def commands(path, repo=REPO):
     if not main:
         script, pytest = not (funcs or cases), bool(funcs or cases)
     else:
-        own = OWN_RUNNER.search(main.group(1))
+        block = main.group(1)
         uncalled = [n for n in funcs if len(re.findall(r"\b%s\b" % n, body)) < 2]
-        script, pytest = True, bool(not own and (uncalled or cases))
+        runs_cases = UNITTEST_MAIN.search(block) or PYTEST_MAIN.search(block)
+        script, pytest = True, bool(not PYTEST_MAIN.search(block) and (uncalled or (cases and not runs_cases)))
     out = []
     if script:
         out.append([sys.executable, path])

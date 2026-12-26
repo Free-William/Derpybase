@@ -47,6 +47,18 @@ class UnrunTests(unittest.TestCase):
         self.assertFalse(unrun.named_in_workflows("code-layer/test_layer.py", text))
         self.assertFalse(unrun.named_in_workflows("layer/test_layer.py", text))
 
+    def test_a_cd_moves_only_what_follows_it(self):
+        text = "      - run: python test_root.py && cd sub && python test_sub.py\n"
+        self.assertTrue(unrun.named_in_workflows("test_root.py", text))
+        self.assertTrue(unrun.named_in_workflows("sub/test_sub.py", text))
+        self.assertFalse(unrun.named_in_workflows("sub/test_root.py", text))
+        self.assertFalse(unrun.named_in_workflows("test_sub.py", text))
+
+    def test_unittest_module_names_count(self):
+        text = "      - working-directory: kernel\n        run: python -m unittest test_first_seen && python test_r.py\n"
+        self.assertTrue(unrun.named_in_workflows("kernel/test_first_seen.py", text))
+        self.assertFalse(unrun.named_in_workflows("kernel/test_first.py", text))
+
     def test_comments_name_nothing(self):
         text = "      # python a/test_old.py\n      - run: python b/test_new.py  # replaces a/test_old.py\n"
         self.assertFalse(unrun.named_in_workflows("a/test_old.py", text))
@@ -64,6 +76,7 @@ class UnrunTests(unittest.TestCase):
             "test_m.py": "def test_x():\n    pass\n\ndef test_y():\n    pass\n\nif __name__ == '__main__':\n    test_x()\n",
             "test_c.py": "def test_x(tmp):\n    pass\n\nif __name__ == '__main__':\n    test_x('/tmp')\n",
             "test_u.py": "import unittest\nclass T(unittest.TestCase):\n    pass\n\nif __name__ == '__main__':\n    unittest.main()\n",
+            "test_v.py": "import unittest\ndef test_x():\n    pass\nclass T(unittest.TestCase):\n    pass\n\nif __name__ == '__main__':\n    unittest.main()\n",
             "test_d.py": '"""Run as __main__ for details."""\ndef test_x():\n    pass\n',
         }
         with tempfile.TemporaryDirectory() as d:
@@ -72,8 +85,8 @@ class UnrunTests(unittest.TestCase):
                     f.write(body)
             kinds = {n: ["pytest" if "pytest" in c else "script" for c in unrun.commands(n, d)] for n in bodies}
         self.assertEqual(kinds, {"test_s.py": ["script"], "test_p.py": ["pytest"], "test_t.py": ["script"],
-                                 "test_m.py": ["script", "pytest"], "test_c.py": ["script"], "test_u.py": ["script"],
-                                 "test_d.py": ["pytest"]})
+                                 "test_m.py": ["script", "pytest"], "test_c.py": ["script"], "test_u.py": ["script"], "test_v.py": ["script", "pytest"],
+            "test_d.py": ["pytest"]})
 
     def test_skip_rows_need_a_why(self):
         with tempfile.TemporaryDirectory() as d:

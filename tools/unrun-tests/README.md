@@ -5,13 +5,14 @@ unseen. On 2026-12-26 that was over 100 of about 180 `test_*.py` files outside s
 failing for five days, and more fail on master today (both in `rows/skip.csv` as known-red, with why).
 
 `unrun.py` finds every tracked `test_*.py` that no step in `.github/workflows/` names: by its repo path, or by a path
-relative to that step's own `working-directory` or a folder the step `cd`s into. Comments name nothing, a longer path
+(or a `python -m unittest test_x` module name) relative to the folder the step is in at that point: its own
+`working-directory`, then each `cd` in order. Comments name nothing, a longer path
 never names its own suffix, and paths compare in git's forward-slash form on every OS. It leaves out the paths in
 `rows/skip.csv` (each with its kind and why) and runs the rest from the repository root (and, if that fails, once
 more from the test's own folder, for older suites that open rows by a relative path). A file with an
 `if __name__ == "__main__":` block, or one that checks at import, runs as a script. A file of test functions or
-TestCases also goes through pytest, unless its `__main__` block hands over to `unittest.main` or `pytest.main`, so a
-test the block never calls still runs. A new test file is picked up with no edit here; naming it in its own module's
+TestCases also goes through pytest, whenever its `__main__` block would leave tests out: a test function the file never
+calls (`unittest.main` skips those too), or TestCases the block runs no runner for. A new test file is picked up with no edit here; naming it in its own module's
 workflow moves it there.
 
 ```bash

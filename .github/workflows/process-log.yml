@@ -4,10 +4,72 @@ name: process-log
 
 on:
   pull_request:
-    paths: ["modules/process-log/**", "modules/handover/**", "modules/switchboard/communities/rows/self.csv", "AGENTS.md", "llms.txt", ".claude/settings.json", ".github/workflows/process-log.yml"]
+    paths:
+      - "modules/process-log/**"
+      - "modules/handover/**"
+      - "modules/switchboard/communities/rows/self.csv"
+      - "GET-DERPY.md"
+      - "modules/get-derpy/rows/**"
+      - "team/ROSTER.md"
+      - "team/team-rows*.csv"
+      - "team/build_team_page.py"
+      - "team/coordination/**"
+      - "modules/forks/rows/**"
+      - "modules/forks/views/report.md"
+      - "modules/forks/views/built-at.txt"
+      - "modules/carry/views/CARRY.md"
+      - "modules/carry/rows/**"
+      - "modules/ask-anyway/ASK-ANYWAY.md"
+      - "modules/ask-anyway/rows/**"
+      - "modules/determinism/LEDGER.md"
+      - "modules/determinism/rows/**"
+      - "team/project/views/**"
+      - "team/project/briefs/**"
+      - "team/project/batches/**"
+      - "team/decision-trail/README.md"
+      - "installer/FOR-CHATGPT.md"
+      - "installer/BOX-DOCTOR.md"
+      - "installer/DIGEST.md"
+      - "installer/SEAL.md"
+      - "installer/rows/for-chatgpt.csv"
+      - "installer/rows/*-doc.csv"
+      - "AGENTS.md"
+      - "llms.txt"
+      - ".claude/settings.json"
+      - ".github/workflows/process-log.yml"
   push:
     branches: [master]
-    paths: ["modules/process-log/**", "modules/handover/**", "modules/switchboard/communities/rows/self.csv", "AGENTS.md", "llms.txt"]
+    paths:
+      - "modules/process-log/**"
+      - "modules/handover/**"
+      - "modules/switchboard/communities/rows/self.csv"
+      - "GET-DERPY.md"
+      - "modules/get-derpy/rows/**"
+      - "team/ROSTER.md"
+      - "team/team-rows*.csv"
+      - "team/build_team_page.py"
+      - "team/coordination/**"
+      - "modules/forks/rows/**"
+      - "modules/forks/views/report.md"
+      - "modules/forks/views/built-at.txt"
+      - "modules/carry/views/CARRY.md"
+      - "modules/carry/rows/**"
+      - "modules/ask-anyway/ASK-ANYWAY.md"
+      - "modules/ask-anyway/rows/**"
+      - "modules/determinism/LEDGER.md"
+      - "modules/determinism/rows/**"
+      - "team/project/views/**"
+      - "team/project/briefs/**"
+      - "team/project/batches/**"
+      - "team/decision-trail/README.md"
+      - "installer/FOR-CHATGPT.md"
+      - "installer/BOX-DOCTOR.md"
+      - "installer/DIGEST.md"
+      - "installer/SEAL.md"
+      - "installer/rows/for-chatgpt.csv"
+      - "installer/rows/*-doc.csv"
+      - "AGENTS.md"
+      - "llms.txt"
   workflow_dispatch:
 
 permissions:
@@ -25,14 +87,14 @@ jobs:
         with:
           python-version: "3.12"
       - name: Tests
-        run: python -m unittest modules/process-log/test_process.py modules/process-log/test_gates.py modules/process-log/test_recheck.py
+        run: python -m unittest modules/process-log/test_process.py modules/process-log/test_gates.py modules/process-log/test_process_docs.py modules/handover/test_handover.py modules/process-log/test_recheck.py
       - name: Gate rows are well formed (begin and finish gates, every rule's phase)
         run: python modules/process-log/gates.py check
       - name: Memory notes carry origin, learned_at and recheck_by; every kind has a recheck rule (Q4)
         run: python modules/process-log/recheck.py check
       - name: Deliberate breaks (baseline first)
         run: python modules/process-log/mutate.py
-      - name: Every boot card points at the log; every rule exists; the digest is fresh
+      - name: Every boot card points at the log; every rule exists; every registered process doc matches its rows
         run: python modules/process-log/process.py check
       - name: Append-only against the base branch
         if: github.event_name == 'pull_request'

@@ -1,0 +1,20 @@
+op,rule,why
+field,union,A field of a row comes from that row and nothing else
+read_date,union,Reading text as a day keeps where the text came from; the form is a setting not a data row
+read_cents,union,Reading text as cents keeps where the text came from
+month_of,union,The month of a day comes from the day
+day_of_month,union,A day built from a month comes from that month
+is_same,union,A yes or no about two things comes from both of them
+is_before,union,Comparing two days depends on both days
+at_least,union,Comparing two numbers depends on both numbers
+is_empty,union,Whether a text is empty comes from that text
+not_,union,The opposite of a yes comes from the same rows as the yes
+both,union,Both depends on both sides (an honest over-count when one side is already no; see stops.csv)
+either,pick-arm,"The answer comes from the test and the arm taken, never the arm left out; the arm taken is the rule that made it"
+held_when,pick-arm,"A hold or a pass comes from the test and the side taken, like either"
+keep,filter,"A kept item keeps its own rows plus the rows its test read; items left out drop out of every answer"
+each,map,Each item's answer comes from that item and whatever the program read for it
+group,group-map,"An item in a pile keeps its own rows plus the rows its key came from; piles never borrow from each other"
+count_each,group-union,The count of a pile comes from every item in that pile and no other pile
+add_up_each,group-union,"The sum of a pile comes from every item in it plus what was read to get each amount"
+divide_each,keywise-union,A rate for one key comes from that key's total and that key's size on the other side

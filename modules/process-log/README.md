@@ -82,6 +82,34 @@ python modules/process-log/gates.py finish --task "..." --run    # validation, t
 
 `gates.py check` keeps every gate row well formed and every rule's phase placed (CI runs it).
 
+## A receipt for every step (Q1)
+
+The pilot rule says each step names what it read, what it wrote and its check. Now that happens without anyone asking. The rules are rows in `rows/receipt-rules.csv`, each with a why:
+
+- a **step** is each commit on the branch after its begin mark; the mark is set by the first tool call the hook sees on that branch (or `receipts.py begin`);
+- which tool calls count as **reading** (Read, Grep, Glob), **writing** (Edit, Write, NotebookEdit) or **checking** (Bash), and which commands check nothing: `git`, `cd`, `ls`, `echo`..., no-ops (`:`, `true`, `exit`), shell comments (cut before the command is read), and any command that exited non-zero, errored or was interrupted;
+- a receipt's **wrote** comes from git (the files the commit changed), never from the agent's say-so;
+- a receipt must name what it wrote and what it checked (`none: <why>` is fine when nothing applied);
+- the **finish gate counts every step without a whole receipt as a failure**, and fails a branch with no begin mark (R18: run `receipts.py begin`).
+
+`.claude/settings.json` runs `receipts.py hook` after every tool call (PostToolUse). It logs the call under the rows and, when a new commit appears, writes the receipt row `task, mark, step, read, wrote, checked, at` to the clone's `.git/derpy-receipts.csv` (never committed). Agents with no hook write one by hand.
+
+- **Scoped to the task and the step.** Pending calls and receipts are keyed by branch and begin mark (R02), and each call carries the HEAD it ran from, so a check counts only for the step it ran in; an earlier step still waiting for a receipt never inherits it. A check run on one branch is never credited to a commit on another, a new begin mark drops what was pending under the old one, and the finish gate counts only receipts written for the branch and mark it is checking.
+- **No raw arguments on disk.** A check is stored as the basename of each executable and a 10-character hash of the whole command (`python sha:1a2b3c4d5e`), never any other word (R15). The command is read with shlex, so quoted words, `VAR=value` and `env` prefixes, redirect targets, pipes, subshells and here-document bodies never pass for a command name; a name is kept only in the shape letters, digits, `. _ -` (else `cmd`), and a command that cannot be read safely (an open quote, a command substitution, or `||`) is not a check at all (R23, R24). A read is a file path of the plain shape, else a hash; a search with no path is a hash of its pattern (R16). Hand receipts go through the same rules, and a `none: <why>` note is stored as a hash. Arguments can carry tokens and passwords, and the receipts file outlives the session. The hash lets you match a receipt to a command you still have; it does not show the command.
+- **One writer at a time.** Writes to the receipts and step log files hold a lock file (`derpy-receipts.lock`, O_EXCL, broken after 30 s), and the step log is rewritten through a temp file and a rename, so two hook runs at once cannot lose each other's rows.
+- **Small and never blocking.** Tools the rows do not list exit before any git call; only a command (Bash) makes the hook look for a new commit, and if HEAD has not moved since the last look it stops there. Each git call gets 2 seconds and the whole hook 5.
+- **Fails open, with a note line.** If anything goes wrong (git slow, a file locked), the hook writes one line to stderr, `receipts hook: skipped this call (<error type>); ...`, and exits 0. It never prints the error text, which could echo a command. Failing open is safe here because the check that matters fails closed: a step the hook missed has no whole receipt, and the finish gate counts it under R14.
+
+
+
+```
+python modules/process-log/receipts.py receipt --checked "python -m unittest test_x.py" --read "a.csv|b.md"
+python modules/process-log/receipts.py status     # steps since the begin mark, and which lack a whole receipt
+python modules/process-log/receipts.py check      # the rule rows are well formed (CI runs it)
+```
+
+`test_receipts.py` plants a task: two steps with receipts pass, a step without one fails the finish gate, a check pending on branch A does not pass a commit on branch B (R14 fails), a planted secret argument never reaches either file, and removing the rule row is caught (all deliberate breaks in `mutate.py`). What it cannot see: steps that never become a commit (chat-only work, a reply with no change), and tools other than Claude Code unless the agent writes the receipt by hand. The full list of what is left is [`findings/2026-12-25-q1-receipt-stops.csv`](findings/2026-12-25-q1-receipt-stops.csv).
+
 ## Probing a new model
 
 A rule that can be tested gets a probe, so a new model that quietly breaks one fails where people can see it.
@@ -97,4 +125,4 @@ The patterns are a tripwire, not a grade: a fail pattern beats a pass pattern, a
 
 ## Status
 
-First pass. 30 tests and 21/21 deliberate breaks (`python mutate.py`) caught in a cloud container. The probes are written but haven't been run against any agent yet; the first run is a box job.
+First pass. 170 tests across the process-log and handover suites and 113 deliberate breaks (`python mutate.py`); every new receipts break is caught in a cloud container, and CI runs the full set. The probes are written but haven't been run against any agent yet; the first run is a box job.

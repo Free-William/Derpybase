@@ -87,9 +87,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Tests
-        run: python -m unittest modules/process-log/test_process.py modules/process-log/test_gates.py modules/process-log/test_process_docs.py modules/handover/test_handover.py modules/process-log/test_recheck.py
+        run: python -m unittest modules/process-log/test_process.py modules/process-log/test_gates.py modules/process-log/test_process_docs.py modules/handover/test_handover.py modules/process-log/test_recheck.py modules/process-log/test_receipts.py
       - name: Gate rows are well formed (begin and finish gates, every rule's phase)
         run: python modules/process-log/gates.py check
+      - name: Step receipt rules are well formed (Q1, rows/receipt-rules.csv)
+        run: python modules/process-log/receipts.py check
       - name: Memory notes carry origin, learned_at and recheck_by; every kind has a recheck rule (Q4)
         run: python modules/process-log/recheck.py check
       - name: Deliberate breaks (baseline first)

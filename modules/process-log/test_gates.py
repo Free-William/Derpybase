@@ -209,6 +209,8 @@ def _make_template_repo():
         fh.write("hello\n")
     subprocess.run(["git", "add", ".gitignore", "README.md"], cwd=d, check=True)
     subprocess.run(["git", "commit", "-q", "-m", "init"], cwd=d, check=True)
+    import receipts  # the finish gate fails a branch with no begin mark (receipt rule R18)
+    receipts.begin(cwd=d)
     return d
 
 

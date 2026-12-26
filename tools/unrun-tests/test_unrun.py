@@ -58,6 +58,11 @@ class UnrunTests(unittest.TestCase):
         text = "      - working-directory: kernel\n        run: python -m unittest test_first_seen && python test_r.py\n"
         self.assertTrue(unrun.named_in_workflows("kernel/test_first_seen.py", text))
         self.assertFalse(unrun.named_in_workflows("kernel/test_first.py", text))
+        for filt in ("python -m pytest test_a.py -k test_other", "python -m pytest test_a.py::test_other",
+                     "python -m unittest test_a -k test_other"):
+            text = "      - run: %s\n" % filt
+            self.assertTrue(unrun.named_in_workflows("test_a.py", text), filt)
+            self.assertFalse(unrun.named_in_workflows("test_other.py", text), filt)
 
     def test_comments_name_nothing(self):
         text = "      # python a/test_old.py\n      - run: python b/test_new.py  # replaces a/test_old.py\n"
@@ -74,6 +79,7 @@ class UnrunTests(unittest.TestCase):
             "test_p.py": "def test_x():\n    pass\n",
             "test_t.py": "import sys\nok = True\nsys.exit(0 if ok else 1)\n",
             "test_m.py": "def test_x():\n    pass\n\ndef test_y():\n    pass\n\nif __name__ == '__main__':\n    test_x()\n",
+            "test_n.py": "def test_x():\n    pass\n\ndef test_y():\n    pass\n\nif __name__ == '__main__':\n    test_x()  # test_y is slow\n",
             "test_c.py": "def test_x(tmp):\n    pass\n\nif __name__ == '__main__':\n    test_x('/tmp')\n",
             "test_u.py": "import unittest\nclass T(unittest.TestCase):\n    pass\n\nif __name__ == '__main__':\n    unittest.main()\n",
             "test_v.py": "import unittest\ndef test_x():\n    pass\nclass T(unittest.TestCase):\n    pass\n\nif __name__ == '__main__':\n    unittest.main()\n",
@@ -85,7 +91,7 @@ class UnrunTests(unittest.TestCase):
                     f.write(body)
             kinds = {n: ["pytest" if "pytest" in c else "script" for c in unrun.commands(n, d)] for n in bodies}
         self.assertEqual(kinds, {"test_s.py": ["script"], "test_p.py": ["pytest"], "test_t.py": ["script"],
-                                 "test_m.py": ["script", "pytest"], "test_c.py": ["script"], "test_u.py": ["script"], "test_v.py": ["script", "pytest"],
+                                 "test_m.py": ["script", "pytest"], "test_n.py": ["script", "pytest"], "test_c.py": ["script"], "test_u.py": ["script"], "test_v.py": ["script", "pytest"],
             "test_d.py": ["pytest"]})
 
     def test_skip_rows_need_a_why(self):

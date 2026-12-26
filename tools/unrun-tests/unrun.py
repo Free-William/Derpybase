@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run every tracked test_*.py that no CI workflow names (see README.md). Skips come from rows/skip.csv."""
 import argparse
+import ast
 import csv
 import os
 import posixpath
@@ -51,7 +52,10 @@ def skip_for(path, skips):
 # "tools/code-layer/test_layer.py" is not a match), resolved against that step's working-directory and any cd in it.
 TEST_TOKEN = re.compile(r"(?<![\w./-])[\w./-]*test_\w*\.py")
 WORKDIR = re.compile(r"working-directory:\s*[\"']?([\w./-]+)")
-TEST_MODULE = re.compile(r"(?<![\w./-])test_\w+(?![\w./-])")  # python -m unittest test_x
+# python -m unittest test_x: module names count only as arguments of unittest itself (not pytest's -k or ::name,
+# not unittest's own -k pattern), up to the end of that command.
+UNITTEST_ARGS = re.compile(r"-m\s+unittest\b([^&|;\n]*)")
+TEST_MODULE = re.compile(r"(?<![\w./:-])(?<!-k )test_\w+(?![\w./:-])")
 CD = re.compile(r"(?<![\w-])cd\s+[\"']?([\w./-]+)")
 COMMENT = re.compile(r"(^|\s)#.*$")
 STEP = re.compile(r"\s*- ")
@@ -75,12 +79,14 @@ def named_in_workflows(path, text):
     """A workflow names a test by its repo path, or by a path relative to the folder the step is in at that
     point: its working-directory, then each cd in order. Paths compare in git's forward-slash form on every OS."""
     for step in steps(text):
-        if not (TEST_TOKEN.search(step) or TEST_MODULE.search(step)):
+        modules = [(u.start(1) + m.start(), m.group(0) + ".py") for u in UNITTEST_ARGS.finditer(step)
+                   for m in TEST_MODULE.finditer(u.group(1))]
+        if not (TEST_TOKEN.search(step) or modules):
             continue
         here = (WORKDIR.findall(step) or [""])[0]
         events = sorted([(m.start(), "cd", m.group(1)) for m in CD.finditer(step)] +
                         [(m.start(), "test", m.group(0)) for m in TEST_TOKEN.finditer(step)] +
-                        [(m.start(), "test", m.group(0) + ".py") for m in TEST_MODULE.finditer(step)])
+                        [(at, "test", name) for at, name in modules])
         for _, kind, value in events:
             if kind == "cd":
                 here = posixpath.normpath(posixpath.join(here, value))
@@ -104,6 +110,24 @@ UNITTEST_MAIN = re.compile(r"unittest\.main")
 PYTEST_MAIN = re.compile(r"pytest\.main")
 
 
+def referenced(body):
+    """Names the code itself uses (calls, lists of tests, getattr strings), so a comment or docstring that only
+    mentions a test does not count as running it."""
+    try:
+        tree = ast.parse(body)
+    except SyntaxError:
+        return set()
+    out = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name):
+            out.add(node.id)
+        elif isinstance(node, ast.Attribute):
+            out.add(node.attr)
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and node.value.startswith("test_"):
+            out.add(node.value)
+    return out
+
+
 def commands(path, repo=REPO):
     """How to run a file, from the repository root as the workflows do. A file with its own __main__ block, or
     one that checks at import time, runs as the script it was written as. pytest also runs it when the script
@@ -117,7 +141,7 @@ def commands(path, repo=REPO):
         script, pytest = not (funcs or cases), bool(funcs or cases)
     else:
         block = main.group(1)
-        uncalled = [n for n in funcs if len(re.findall(r"\b%s\b" % n, body)) < 2]
+        uncalled = [n for n in funcs if n not in referenced(body)]
         runs_cases = UNITTEST_MAIN.search(block) or PYTEST_MAIN.search(block)
         script, pytest = True, bool(not PYTEST_MAIN.search(block) and (uncalled or (cases and not runs_cases)))
     out = []

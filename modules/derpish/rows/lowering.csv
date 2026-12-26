@@ -9,6 +9,7 @@ is,cmp_eq,(cmp_eq(x1; x2) & k1 & k2) | (m1 & m2 & all),(k1 & k2) | ((m1 | k1) & 
 is one of,member,member(x1; x2) & k1,k1 | m1,,yes,"A missing value is not one of them (policy, PR 493), so that row is known; a held value stays held (C53: a lane that held a fraction or an overflow was called not one of them)."
 not,invert,~y1 & k1 & all,k1,,yes,Flips the yes mask where the row is known.
 either,select,(y1 & y2) | (~y1 & k1 & all & y3),(y1 & k2) | (~y1 & k1 & all & k3),select(y1; x2; x3),x2,"Lazy: only the branch chosen has to be known, as in the interpreter."
+held when,,~y1 & k1 & all & y2,~y1 & k1 & all & k2,x2,x2,"Value when the first test is no; held when the test is yes or held."
 times,mul,,k1 & k2 & fits_mul(x1; x2),mul(x1; x2),number,"Multiplies lane by lane; a product too big for the lane is held, never wrapped (primitives as Derpish's own foundation (Will 2026-12-18 19:32Z))."
 divided by,div,,k1 & k2 & fits_div(x1; x2),div(x1; x2),number,"A rate. Divided by zero is held as in the interpreter; a fraction is held too until Derpish has a fraction lane, so no chip ever cuts 2.5 down to 2."
 later of,max,,k1 & k2,max(x1; x2),x1,The later of two days is the larger day number.

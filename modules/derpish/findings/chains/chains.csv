@@ -50,9 +50,12 @@ modules/derpish/packs/food-safety/steps.csv,check box,business/food pantry/food 
 modules/derpish/packs/food-safety/steps.csv,check box,business/food pantry/food safety,answer,1,2,2,4,yes,,ok
 modules/derpish/packs/healthcare/steps.csv,last covered day,healthcare/gearwell/roster,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/healthcare/steps.csv,missing stay kind,healthcare/gearwell/stays,answer,1,2,1,2,yes,,ok
-modules/derpish/packs/ironsworn/steps.csv,action roll,games/ironsworn,answer,3,4,2,4,yes,,ok
+modules/derpish/packs/ironsworn/steps.csv,action roll,games/ironsworn,answer,4,5,8,256,yes,,ok
+modules/derpish/packs/ironsworn/steps.csv,is a match,games/ironsworn,answer,1,2,4,16,yes,,ok
 modules/derpish/packs/ironsworn/steps.csv,face danger,games/ironsworn,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/ironsworn/steps.csv,is a fair roll,games/ironsworn/workshop,answer,5,6,5,32,yes,,ok
+modules/derpish/packs/ironsworn/steps.csv,action roll with momentum,games/ironsworn,used die,1,2,2,4,yes,,ok
+modules/derpish/packs/ironsworn/steps.csv,action roll with momentum,games/ironsworn,answer,5,6,10,1024,yes,,ok
 modules/derpish/packs/ledger/steps.csv,running balances,business/ledger,answer,3,4,3,8,yes,,ok
 modules/derpish/packs/ledger/steps.csv,ever overdrawn,business/ledger,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/ledger/steps.csv,closing balance,business/ledger,answer,3,4,3,8,yes,,ok
@@ -86,6 +89,8 @@ modules/derpish/packs/service-hours/steps.csv,service status,business/service ho
 modules/derpish/packs/studio-suite/steps.csv,picked value ready,studio/suite/answers,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/tabletop/steps.csv,action roll,games/tabletop/rules,answer,4,5,4,16,yes,,ok
 modules/derpish/packs/tabletop/steps.csv,is a valid die,games/tabletop/rules,ready die,1,2,1,2,yes,,ok
+modules/derpish/packs/tabletop/steps.csv,zero die action roll,games/tabletop/rules,good pair,1,2,1,2,yes,,ok
+modules/derpish/packs/tabletop/steps.csv,zero die action roll,games/tabletop/rules,answer,3,4,4,16,yes,,ok
 modules/derpish/packs/ticketing/steps.csv,seats free,business/ticketing,answer,1,2,3,8,yes,,ok
 modules/derpish/packs/ticketing/steps.csv,offer seats,business/ticketing,ready free,1,2,1,2,yes,,ok
 modules/derpish/packs/ticketing/steps.csv,offer seats,business/ticketing,fits,1,2,4,16,yes,,ok

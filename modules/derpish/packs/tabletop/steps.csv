@@ -26,15 +26,14 @@ is a valid pool,games/tabletop/rules,3,pool size,count,dice
 is a valid pool,games/tabletop/rules,4,all valid,is,valid count|pool size
 is a valid pool,games/tabletop/rules,5,nonempty,at least,pool size|1
 is a valid pool,games/tabletop/rules,6,answer,both,nonempty|all valid
-zero die action roll,games/tabletop/rules,1,good pool,is a valid pool,dice
+zero die action roll,games/tabletop/rules,1,all valid,every where,dice|is a valid die
 zero die action roll,games/tabletop/rules,2,pool size,count,dice
 zero die action roll,games/tabletop/rules,3,two dice,is,pool size|2
-zero die action roll,games/tabletop/rules,4,good pair,both,good pool|two dice
+zero die action roll,games/tabletop/rules,4,good pair,either,all valid|two dice|all valid
 zero die action roll,games/tabletop/rules,5,bad pair,not,good pair
-zero die action roll,games/tabletop/rules,6,ready dice,either,good pair|dice|@middling faces
-zero die action roll,games/tabletop/rules,7,low die,smallest of,ready dice
-zero die action roll,games/tabletop/rules,8,full,is,low die|@best face
-zero die action roll,games/tabletop/rules,9,partial,is one of,low die|@middling faces
-zero die action roll,games/tabletop/rules,10,not full,either,"partial|""partial success""|""bad outcome"""
-zero die action roll,games/tabletop/rules,11,outcome,either,"full|""full success""|not full"
-zero die action roll,games/tabletop/rules,12,answer,held when,"bad pair|outcome|""need two valid dice"""
+zero die action roll,games/tabletop/rules,6,low die,smallest of,dice
+zero die action roll,games/tabletop/rules,7,full,is,low die|@best face
+zero die action roll,games/tabletop/rules,8,partial,is one of,low die|@middling faces
+zero die action roll,games/tabletop/rules,9,not full,either,"partial|""partial success""|""bad outcome"""
+zero die action roll,games/tabletop/rules,10,outcome,either,"full|""full success""|not full"
+zero die action roll,games/tabletop/rules,11,answer,held when,"bad pair|outcome|""need two valid dice"""

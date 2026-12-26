@@ -89,7 +89,7 @@ modules/derpish/packs/service-hours/steps.csv,service status,business/service ho
 modules/derpish/packs/studio-suite/steps.csv,picked value ready,studio/suite/answers,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/tabletop/steps.csv,action roll,games/tabletop/rules,answer,4,5,4,16,yes,,ok
 modules/derpish/packs/tabletop/steps.csv,is a valid die,games/tabletop/rules,ready die,1,2,1,2,yes,,ok
-modules/derpish/packs/tabletop/steps.csv,zero die action roll,games/tabletop/rules,ready dice,1,2,2,4,yes,,ok
+modules/derpish/packs/tabletop/steps.csv,zero die action roll,games/tabletop/rules,good pair,1,2,1,2,yes,,ok
 modules/derpish/packs/tabletop/steps.csv,zero die action roll,games/tabletop/rules,answer,3,4,4,16,yes,,ok
 modules/derpish/packs/ticketing/steps.csv,seats free,business/ticketing,answer,1,2,3,8,yes,,ok
 modules/derpish/packs/ticketing/steps.csv,offer seats,business/ticketing,ready free,1,2,1,2,yes,,ok

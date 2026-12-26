@@ -1077,6 +1077,38 @@ def run_sql_table(con, table, T, program, scope, *, require_raw=True, allow_raw_
     return con.execute(sql).fetchall()
 
 
+_SQL_REASON_PRODUCERS = {
+    "whole number field", "held when", "unsure as",
+    "read date", "day before", "day of month", "month of",
+    "ending of", "is empty",
+}
+
+
+def _row_has_reason_channel(T, program, scope, seen=None):
+    """Return True when a row-level SQL program already carries a hold_reason output column."""
+    seen = set() if seen is None else seen
+    p = T.program(program, scope)
+    if not p:
+        return False
+    key = (p["program"], p["scope"])
+    if key in seen:
+        return False
+    seen.add(key)
+    for s in T.steps.get(key, []):
+        w = s["word"]
+        if w in _SQL_REASON_PRODUCERS:
+            return True
+        if w == "field":
+            args = s["args"].split("|")
+            if len(args) >= 2:
+                col = _sql_const_text(T, scope, args[1])
+                if col is not None and _sql_numeric_field(T, program, scope, col):
+                    return True
+        if T.program(w, scope) and _row_has_reason_channel(T, w, scope, seen):
+            return True
+    return False
+
+
 def _to_row_sql(T, program, scope, table, order_col=None, schema=None):
     return _compile_row_sql(T, program, scope, table, order_col=order_col, schema=schema)[0]
 
@@ -1090,6 +1122,8 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
         raise NoSQL("%s takes %d things and gives %s; SQL here reads one row and gives one value" % (program, len(takes), p["gives"]))
     tpl = templates(T, "sql")
     reasons = templates(T, "sql reason")
+    if not _row_has_reason_channel(T, program, scope):
+        reasons = {k: v for k, v in reasons.items() if k not in _SQL_HELD2_WORDS}
     layers = _Layers()
     table_ctx = (table, schema, table_cols)
     root_row = _SqlRow("source", scalar_col=takes[0])
@@ -2134,7 +2168,14 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
 
     if word in _SQL_HELD2_WORDS or word in _SQL_HELD1_DATE_WORDS:
         val = fill(tpl[word], parts)
-        r_col = _sql_coalesce(notes)
+        causes_r = [note for note in notes if note]
+        if word in reasons:
+            r_expr = fill(reasons[word], parts + [val])
+            hp = _sql_any_pred(hpreds)
+            if hp:
+                r_expr = "(CASE WHEN NOT (%s) THEN %s END)" % (hp, r_expr)
+            causes_r.append(r_expr)
+        r_col = _sql_coalesce(causes_r)
         e_col = _sql_coalesce(eagers)
         # Zero extra h column: all these words yield SQL NULL iff held (or overflow / div-by-zero).
         return val, None, r_col, e_col, True

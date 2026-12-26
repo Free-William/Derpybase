@@ -326,6 +326,192 @@ class B35TabletopDice(unittest.TestCase):
             self._assert_same_answer(iv, pv, f"Blades 0d bad load_python {bad!r}")
             self._assert_same_answer(iv, sv, f"Blades 0d bad to_python {bad!r}")
 
+    def test_05_blades_whole_invalid_pool_types(self):
+        """PR 1248 review finding 1: non-list whole inputs (None, scalar, dict, string, tuple, set, Held)
+        must never raise TypeError or score dictionary keys in zero die action roll, while keeping existing
+        plain-tier action roll free of High-tier words (t24)."""
+        whole_bad = [
+            None,
+            5,
+            0,
+            True,
+            False,
+            3.5,
+            "66",
+            "45",
+            {6: 1, 4: 1},
+            {4: 1, 5: 1},
+            (6, 6),
+            (4, 5),
+            {4, 5},
+        ]
+        held_input = dl.Held("missing")
+
+        prog = "zero die action roll"
+        fn_load = cp.load_python(self.T, prog, S_TT)
+        fn_solo, solo_held = compile_standalone(self.T, prog, S_TT)
+
+        for bad in whole_bad:
+            iv = dl.run(self.T, prog, S_TT, {"dice": bad}, data="sandbox")
+            pv = fn_load(bad)
+            sv = norm_solo(fn_solo(bad), solo_held)
+            self.assertIsInstance(iv, dl.Held, f"{prog} must hold non-list pool {bad!r}, got {iv!r}")
+            self.assertEqual(iv.note, "need two valid dice", f"{prog} note mismatch for {bad!r}")
+            self._assert_same_answer(iv, pv, f"{prog} load_python {bad!r}")
+            self._assert_same_answer(iv, sv, f"{prog} to_python {bad!r}")
+
+        # Incoming Held pool must propagate its own reason without raising TypeError
+        iv_h = dl.run(self.T, prog, S_TT, {"dice": held_input}, data="sandbox")
+        pv_h = fn_load(held_input)
+        sv_h = norm_solo(fn_solo(solo_held("missing")), solo_held)
+        self.assertIsInstance(iv_h, dl.Held, f"{prog} must propagate Held pool")
+        self.assertEqual(iv_h.note, "missing")
+        self._assert_same_answer(iv_h, pv_h, f"{prog} load_python Held")
+        self._assert_same_answer(iv_h, sv_h, f"{prog} to_python Held")
+
+        # Existing plain-tier action roll stays free of High-tier words (test_derpish t24 contract)
+        small = {"packs": {}, "tier": "derpish", "words": set()}
+        self.assertEqual(dl.advise(self.T, "action roll", S_TT, small), [("load", "tabletop", "1")])
+
+    def test_06_sqlite_arithmetic_overflow_hold_reasons(self):
+        """PR 1248 review finding 2 + B35 judged-events minus overflow: SQLite 64-bit integer overflow in
+        plus/minus/times (and divide-by-zero/53-bit range in divided by) must propagate a non-NULL hold_reason
+        instead of returning silent (None, None), while keeping valid neighbor rows intact."""
+        i64_max = 9223372036854775807
+        i64_min_sym = -9223372036854775807
+
+        # 1. Ironsworn action roll with momentum AND action roll without momentum
+        mom_cols = ["action die", "stat", "adds", "challenge one", "challenge two", "momentum"]
+        plain_cols = ["action die", "stat", "adds", "challenge one", "challenge two"]
+        neighbor = {"action die": 4, "stat": 2, "adds": 0, "challenge one": 5, "challenge two": 8, "momentum": 0}
+        pos_ovf = {"action die": 4, "stat": i64_max, "adds": -i64_max, "challenge one": 3, "challenge two": 4, "momentum": 0}
+        neg_ovf = {"action die": 1, "stat": i64_min_sym, "adds": -2, "challenge one": 3, "challenge two": 4, "momentum": -1}
+        bad_dice_and_ovf = {"action die": 7, "stat": i64_max, "adds": -i64_max, "challenge one": 3, "challenge two": 4, "momentum": 0}
+        bad_mom_and_ovf = {"action die": 4, "stat": i64_max, "adds": -i64_max, "challenge one": 3, "challenge two": 4, "momentum": 11}
+
+        for prog, cols in (("action roll with momentum", mom_cols), ("action roll", plain_cols)):
+            batch = [neighbor, pos_ovf, neg_ovf, bad_dice_and_ovf]
+            if prog == "action roll with momentum":
+                batch.append(bad_mom_and_ovf)
+            got = run_sqlite_rows(self.T, prog, S_IS, cols, batch)
+
+            # Valid neighbor stays exact
+            self.assertEqual(got[0], ("weak hit", None), f"{prog} neighbor: {got[0]!r}")
+            # Positive intermediate overflow (4 + INT64_MAX) holds with explicit reason, never (None, None)
+            self.assertIsNone(got[1][0], f"{prog} pos overflow answer must be NULL: {got[1]!r}")
+            self.assertEqual(got[1][1], "plus outside 64-bit integer range", f"{prog} pos overflow reason: {got[1]!r}")
+            # Python arbitrary-precision still computes weak hit
+            self.assertEqual(dl.run(self.T, prog, S_IS, {"roll": pos_ovf}, data="sandbox"), "weak hit")
+            # Negative overflow: on momentum=-1, die=1 is canceled to 0 so 0 + (-INT64_MAX) fits, then + (-2) overflows;
+            # on plain action roll, 1 + (-INT64_MAX) fits, then + (-2) = -INT64_MAX - 1 = INT64_MIN (outside symmetric range)
+            self.assertIsNone(got[2][0], f"{prog} neg overflow answer must be NULL: {got[2]!r}")
+            self.assertEqual(got[2][1], "plus outside 64-bit integer range", f"{prog} neg overflow reason: {got[2]!r}")
+            # Invalid dice guard takes precedence over overflow in lazy held when
+            self.assertEqual(got[3], (None, "bad dice range"), f"{prog} bad dice precedence: {got[3]!r}")
+            if prog == "action roll with momentum":
+                self.assertEqual(got[4], (None, "bad momentum"), f"{prog} bad momentum precedence: {got[4]!r}")
+
+        # 2. Direct row-level and grouped table-level SQL for plus, minus, times, and divided by
+        T_arith = dl.Language()
+        T_arith.programs[("row minus", "everywhere")] = dict(
+            program="row minus", scope="everywhere", takes="row", gives="answer",
+            says="a minus b", about="test minus overflow", source="test",
+            approval="approved", origin="reconstructed", approved_by="test",
+        )
+        T_arith.steps[("row minus", "everywhere")] = [
+            dict(program="row minus", scope="everywhere", step="1", name="a", word="whole number field", args='row|"a"'),
+            dict(program="row minus", scope="everywhere", step="2", name="b", word="whole number field", args='row|"b"'),
+            dict(program="row minus", scope="everywhere", step="3", name="answer", word="minus", args="a|b"),
+        ]
+        T_arith.programs[("row times", "everywhere")] = dict(
+            program="row times", scope="everywhere", takes="row", gives="answer",
+            says="a times b", about="test times overflow", source="test",
+            approval="approved", origin="reconstructed", approved_by="test",
+        )
+        T_arith.steps[("row times", "everywhere")] = [
+            dict(program="row times", scope="everywhere", step="1", name="a", word="whole number field", args='row|"a"'),
+            dict(program="row times", scope="everywhere", step="2", name="b", word="whole number field", args='row|"b"'),
+            dict(program="row times", scope="everywhere", step="3", name="answer", word="times", args="a|b"),
+        ]
+        T_arith.programs[("row div", "everywhere")] = dict(
+            program="row div", scope="everywhere", takes="row", gives="answer",
+            says="a divided by b", about="test div reasons", source="test",
+            approval="approved", origin="reconstructed", approved_by="test",
+        )
+        T_arith.steps[("row div", "everywhere")] = [
+            dict(program="row div", scope="everywhere", step="1", name="a", word="whole number field", args='row|"a"'),
+            dict(program="row div", scope="everywhere", step="2", name="b", word="whole number field", args='row|"b"'),
+            dict(program="row div", scope="everywhere", step="3", name="answer", word="divided by", args="a|b"),
+        ]
+        # Grouped sum minus min minus max (same shape as judged events checked results)
+        T_arith.programs[("entry of", "everywhere")] = dict(
+            program="entry of", scope="everywhere", takes="row", gives="answer",
+            says="entry", about="entry key", source="test",
+            approval="approved", origin="reconstructed", approved_by="test",
+        )
+        T_arith.steps[("entry of", "everywhere")] = [
+            dict(program="entry of", scope="everywhere", step="1", name="answer", word="field", args='row|"entry"'),
+        ]
+        T_arith.programs[("mark of", "everywhere")] = dict(
+            program="mark of", scope="everywhere", takes="row", gives="answer",
+            says="mark", about="mark value", source="test",
+            approval="approved", origin="reconstructed", approved_by="test",
+        )
+        T_arith.steps[("mark of", "everywhere")] = [
+            dict(program="mark of", scope="everywhere", step="1", name="answer", word="whole number field", args='row|"mark"'),
+        ]
+        T_arith.programs[("trim sum", "everywhere")] = dict(
+            program="trim sum", scope="everywhere", takes="pile", gives="answer",
+            says="trimmed sum", about="sum minus low minus high", source="test",
+            approval="approved", origin="reconstructed", approved_by="test",
+        )
+        T_arith.steps[("trim sum", "everywhere")] = [
+            dict(program="trim sum", scope="everywhere", step="1", name="marks", word="each", args="pile|mark of"),
+            dict(program="trim sum", scope="everywhere", step="2", name="total", word="add up", args="marks"),
+            dict(program="trim sum", scope="everywhere", step="3", name="low", word="smallest of", args="marks"),
+            dict(program="trim sum", scope="everywhere", step="4", name="high", word="largest of", args="marks"),
+            dict(program="trim sum", scope="everywhere", step="5", name="without low", word="minus", args="total|low"),
+            dict(program="trim sum", scope="everywhere", step="6", name="answer", word="minus", args="without low|high"),
+        ]
+        T_arith.programs[("grouped trim", "everywhere")] = dict(
+            program="grouped trim", scope="everywhere", takes="rows", gives="answer",
+            says="grouped trimmed sum", about="grouped trim sum", source="test",
+            approval="approved", origin="reconstructed", approved_by="test",
+        )
+        T_arith.steps[("grouped trim", "everywhere")] = [
+            dict(program="grouped trim", scope="everywhere", step="1", name="piles", word="group", args="rows|entry of"),
+            dict(program="grouped trim", scope="everywhere", step="2", name="answer", word="each pile", args="piles|trim sum"),
+        ]
+
+        minus_rows = [{"a": 10, "b": 4}, {"a": i64_max, "b": -6}, {"a": i64_min_sym, "b": 1}]
+        self.assertEqual(
+            run_sqlite_rows(T_arith, "row minus", "everywhere", ["a", "b"], minus_rows),
+            [(6, None), (None, "minus outside 64-bit integer range"), (None, "minus outside 64-bit integer range")],
+        )
+        times_rows = [{"a": 6, "b": 7}, {"a": i64_max, "b": 2}, {"a": i64_max, "b": -1}]
+        self.assertEqual(
+            run_sqlite_rows(T_arith, "row times", "everywhere", ["a", "b"], times_rows),
+            [(42, None), (None, "times outside 64-bit integer range"), (i64_min_sym, None)],
+        )
+        div_rows = [{"a": 10, "b": 4}, {"a": 10, "b": 0}, {"a": 9007199254740993, "b": 2}]
+        self.assertEqual(
+            run_sqlite_rows(T_arith, "row div", "everywhere", ["a", "b"], div_rows),
+            [(2.5, None), (None, "divided by zero"), (None, "divided by outside 53-bit exact integer range")],
+        )
+
+        # Grouped minus overflow (Codex on Beast B35 judged-events shape): both checked_sql and to_sql
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE marks (entry ANY, mark ANY) STRICT")
+        panel_rows = [("G", m) for m in (0, 2, 2, 9, 10)] + [("X", m) for m in (-6, 1, 2, 3, i64_max)]
+        con.executemany("INSERT INTO marks VALUES (?, ?)", panel_rows)
+        con.commit()
+        for q in (cp.checked_sql(con, "marks", T_arith, "grouped trim", "everywhere"),
+                  cp.to_sql(T_arith, "grouped trim", "everywhere", "marks")):
+            res = {k: (v, r) for k, kr, v, r in con.execute(q).fetchall()}
+            self.assertEqual(res["G"], (13, None))
+            self.assertEqual(res["X"], (None, "minus outside 64-bit integer range"))
+        con.close()
+
 
 if __name__ == "__main__":
     unittest.main()

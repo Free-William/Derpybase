@@ -350,6 +350,8 @@ class TestPropertyRows(unittest.TestCase):
                 ("semantic-layer", "rowkit", "typemap_losses.csv"),
                 ("kernel", "derpybase_mini.py"),
             ]
+            # the kernel's rule rows are read when io_core imports (kernel v0.3.7, PR 1168): stage them all
+            copy_files += [("kernel", "rows", n) for n in sorted(os.listdir(os.path.join(REPO, "kernel", "rows")))]
             for parts in copy_files:
                 src = os.path.join(REPO, *parts)
                 dst = os.path.join(tmp, *parts)

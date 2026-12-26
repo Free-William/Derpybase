@@ -1,0 +1,11 @@
+kind,examples,holds,curation_first_keeps,ours_today,standards,note
+code,"Python, JavaScript, SQL, workflow YAML",both,"Code is a document of the rules it carries: built from rows, checked against them, comments checked as claims",partly,D5|R8|Q3,"Will 12-25 21:02Z: code is just a form of documentation. The twin check finds 96.0% of code lines alone (no rows twin)"
+process docs,"AGENTS.md, GET-DERPY.md, PROCESS.md, playbooks, runbooks",process,"Rows reproduce every salient point; the document is a view of them",partly,Q3|D1,"The twin check finds 85.7% of 124 scoped process-doc lines alone"
+module and design docs,"READMEs, docs/*.md, specs",both,"Registered with owner and recheck date; every number and rule they state points at rows",partly,D1|D2,"1,404 tracked markdown files; 124 are in the twin check's scope"
+evidence and claims,"EVIDENCE.md, results tables, story-so-far, release notes",data,"Each claim is a row with a reproduction or another family's check",partly,D2|Q2,"Draft PR 1203 for 20 why-hard claims"
+decisions,"chat with Will, review threads, meeting notes, WD files",process,"A decision row with source link, made where the decision is made",partly,D3|Q1,"Decision forks and memory catch many by habit"
+memory and notes,"agent memory, Self rows, status files",both,"Origin, learned_at and recheck_by on every note; stale notes held",partly,Q4|D1,"Draft PR 1197 dates 19 Self notes; claude.ai memory and Drive are outside the repo"
+data files,"CSV rows, extracts, exports",data,"Origin, learned_at and lineage per value; exports stamped back to rows",partly,R1|R2|A1,"The kernel gate does this for admitted rows; loose CSVs carry no origin"
+spreadsheets and dashboards,"Sheets, Tableau and Power BI workbooks, decks",both,"History, lineage stamp and meaning carried with the numbers",partly,A1|A3|A4,"Exports exist without a lineage stamp"
+tickets and PRs,"PR bodies, issues, commit messages, reviews",both,"Linked to the rows and decisions they change; their claims checked like any other",partly,D4|Q2,"Cross-family reviews by habit; PR numbers are not claim rows yet"
+team folder and chat,"Drive team root, bus files, Discussions, chat threads",both,"Same register, history and recheck as repo files",none,D6|D4,"No register or recheck outside the repo today"

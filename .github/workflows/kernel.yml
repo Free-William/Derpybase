@@ -35,6 +35,9 @@ jobs:
         working-directory: kernel
         shell: bash
         run: python test_semantic_layer.py | tee "$RUNNER_TEMP/semantic.log"
+      - name: Semantic layer blind-read cases (2026-12-26)
+        working-directory: kernel
+        run: python test_semantic_blind.py
       - name: Refresh measured counts and verify the checked-in rows and docs
         working-directory: modules/determinism
         run: |

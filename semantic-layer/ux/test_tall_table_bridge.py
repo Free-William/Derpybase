@@ -105,8 +105,8 @@ class TallTableBridge(unittest.TestCase):
         if not node:
             self.skipTest("node not installed")
         js = r"""
-const { chromium } = require('playwright');
 (async () => {
+  const { chromium } = require('playwright');
   // node -e: the first argument after the script is argv[1]
   const b = await chromium.launch(); const errs = [];
   const p = await b.newPage({viewport: {width: 1280, height: 720}}); p.on('pageerror', e => errs.push(e.message));

@@ -3,8 +3,8 @@
   "by": "semantic-layer/ux/pipeline_bridge.py",
   "kernel": "derpybase_mini v0.3",
   "policy": "pipeline-demo-v1 (approves supplied rows; inferred rows stay proposed)",
-  "store_rows": 21894,
-  "data_revision": 21894,
+  "store_rows": 21892,
+  "data_revision": 21892,
   "note": "Generated from a real kernel run on the frozen stage-A inputs. Never edit by hand. Not the flagship build."
  },
  "payers": {
@@ -36408,8 +36408,8 @@
    "batch": "ELIG-A-BB",
    "at": "2024-01-01T00:00:00Z",
    "ok": true,
-   "admitted": 489,
-   "held": 1,
+   "admitted": 487,
+   "held": 3,
    "note": "Bluebonnet eligibility",
    "kind": "eligibility",
    "src": "BB",
@@ -36781,7 +36781,7 @@
      "store",
      "all or nothing",
      "pass",
-     "489 admitted, 1 held"
+     "487 admitted, 3 held"
     ]
    ]
   },
@@ -41033,7 +41033,13 @@
    "ELIG-A-BB",
    "coverage",
    "admitted",
-   70
+   68
+  ],
+  [
+   "ELIG-A-BB",
+   "coverage",
+   "held",
+   2
   ],
   [
    "ELIG-A-BB",
@@ -41303,6 +41309,30 @@
   ],
   [
    2,
+   "ELIG-A-BB",
+   "BBE-00012",
+   "mbr:BB:BBM001063-01",
+   "coverage",
+   "PPO",
+   "HOLD-CONFLICT",
+   "sources disagree in one batch about mbr:BB:BBM001063-01.coverage; this one (BB ELIG-A-BB) says 'PPO'",
+   "2024-01-01T00:00:00Z",
+   null
+  ],
+  [
+   3,
+   "ELIG-A-BB",
+   "BBE-00013",
+   "mbr:BB:BBM001063-01",
+   "coverage",
+   "HMO",
+   "HOLD-CONFLICT",
+   "sources disagree in one batch about mbr:BB:BBM001063-01.coverage; this one (BB ELIG-A-BB) says 'HMO'",
+   "2024-01-01T00:00:00Z",
+   null
+  ],
+  [
+   4,
    "ELIG-A-EC.r2",
    "ECE-00007",
    "mbr:EC:EC00021539",
@@ -41314,7 +41344,7 @@
    null
   ],
   [
-   3,
+   5,
    "ELIG-A-EC.r2",
    "ECE-00008",
    "mbr:EC:EC00021539",
@@ -41326,7 +41356,7 @@
    null
   ],
   [
-   4,
+   6,
    "ELIG-A-EC.r2",
    "ECE-00009",
    "mbr:EC:EC00021539",
@@ -41338,7 +41368,7 @@
    null
   ],
   [
-   5,
+   7,
    "ELIG-A-EC.r2",
    "ECE-00010",
    "mbr:EC:EC00021616",
@@ -41350,7 +41380,7 @@
    null
   ],
   [
-   6,
+   8,
    "ELIG-A-EC.r2",
    "ECE-00010",
    "mbr:EC:EC00021616",
@@ -41362,7 +41392,7 @@
    null
   ],
   [
-   7,
+   9,
    "ELIG-A-EC.r2",
    "ECE-00010",
    "mbr:EC:EC00021616",
@@ -41374,36 +41404,12 @@
    null
   ],
   [
-   8,
-   "ELIG-A-EC.r2",
-   "ECE-00013",
-   "mbr:EC:EC00021693",
-   "coverage",
-   "",
-   "HOLD-BLANK",
-   "blank with no declared meaning for 'coverage'",
-   "2024-01-01T00:00:00Z",
-   null
-  ],
-  [
-   9,
-   "ELIG-A-EC.r2",
-   "ECE-00013",
-   "mbr:EC:EC00021693",
-   "ec_aid_category",
-   "",
-   "HOLD-BLANK",
-   "blank with no declared meaning for 'ec_aid_category'",
-   "2024-01-01T00:00:00Z",
-   null
-  ],
-  [
    10,
    "ELIG-A-EC.r2",
-   "ECE-00049",
-   "mbr:EC:EC00024465",
+   "ECE-00013",
+   "mbr:EC:EC00021693",
    "coverage",
-   " ",
+   "",
    "HOLD-BLANK",
    "blank with no declared meaning for 'coverage'",
    "2024-01-01T00:00:00Z",
@@ -41412,6 +41418,30 @@
   [
    11,
    "ELIG-A-EC.r2",
+   "ECE-00013",
+   "mbr:EC:EC00021693",
+   "ec_aid_category",
+   "",
+   "HOLD-BLANK",
+   "blank with no declared meaning for 'ec_aid_category'",
+   "2024-01-01T00:00:00Z",
+   null
+  ],
+  [
+   12,
+   "ELIG-A-EC.r2",
+   "ECE-00049",
+   "mbr:EC:EC00024465",
+   "coverage",
+   " ",
+   "HOLD-BLANK",
+   "blank with no declared meaning for 'coverage'",
+   "2024-01-01T00:00:00Z",
+   null
+  ],
+  [
+   13,
+   "ELIG-A-EC.r2",
    "ECE-00049",
    "mbr:EC:EC00024465",
    "ec_aid_category",
@@ -41422,7 +41452,7 @@
    null
   ],
   [
-   12,
+   14,
    "CLM-EC-2024Q2",
    "ECL-000047-1",
    "line:EC:4024000001243@CLM-EC-2024Q2#47:1",
@@ -41434,7 +41464,7 @@
    null
   ],
   [
-   13,
+   15,
    "CLM-BB-2025Q1",
    "BBL-000194-1",
    "line:BB:BB002400885#v1:1",
@@ -41482,7 +41512,9 @@
    "parse East Calder dates as MM/DD/YYYY; keep the raw value in intake",
    "docs/04-reading-the-data.md and F-A6: each source's declared format",
    "pipeline_bridge.py (a scripted rule, not a person)",
-   "2024-01-01T00:00:00Z"
+   "2024-01-01T00:00:00Z",
+   null,
+   3
   ]
  ],
  "terms": [
@@ -45401,8 +45433,8 @@
     ],
     "ELIG-A-BB": [
      1,
-     489,
-     1
+     487,
+     3
     ],
     "ELIG-A-HW": [
      1,
@@ -45526,9 +45558,10 @@
     ]
    },
    "holds": {
+    "HOLD-CONFLICT": 2,
     "HOLD-UNKNOWN-CODE": 2
    },
-   "approved": 16007,
+   "approved": 16005,
    "proposed": 0
   },
   "sex_u": {
@@ -45540,8 +45573,8 @@
     ],
     "ELIG-A-BB": [
      1,
-     490,
-     0
+     488,
+     2
     ],
     "ELIG-A-HW": [
      1,
@@ -45671,11 +45704,11 @@
    },
    "holds": {
     "HOLD-BLANK": 4,
-    "HOLD-CONFLICT": 3,
+    "HOLD-CONFLICT": 5,
     "HOLD-REVERSED-SPAN": 3,
     "HOLD-UNKNOWN-CODE": 2
    },
-   "approved": 21706,
+   "approved": 21704,
    "proposed": 4
   },
   "ec_status_alias": {
@@ -45687,8 +45720,8 @@
     ],
     "ELIG-A-BB": [
      1,
-     489,
-     1
+     487,
+     3
     ],
     "ELIG-A-HW": [
      1,
@@ -45818,11 +45851,11 @@
    },
    "holds": {
     "HOLD-BLANK": 4,
-    "HOLD-CONFLICT": 3,
+    "HOLD-CONFLICT": 5,
     "HOLD-REVERSED-SPAN": 3,
     "HOLD-UNKNOWN-CODE": 2
    },
-   "approved": 21706,
+   "approved": 21704,
    "proposed": 4
   },
   "aid_blank": {
@@ -45834,8 +45867,8 @@
     ],
     "ELIG-A-BB": [
      1,
-     489,
-     1
+     487,
+     3
     ],
     "ELIG-A-HW": [
      1,
@@ -45964,11 +45997,11 @@
     ]
    },
    "holds": {
-    "HOLD-CONFLICT": 3,
+    "HOLD-CONFLICT": 5,
     "HOLD-REVERSED-SPAN": 3,
     "HOLD-UNKNOWN-CODE": 3
    },
-   "approved": 21709,
+   "approved": 21707,
    "proposed": 4
   },
   "zip_pad": {
@@ -45980,8 +46013,8 @@
     ],
     "ELIG-A-BB": [
      1,
-     489,
-     1
+     487,
+     3
     ],
     "ELIG-A-HW": [
      1,
@@ -46111,10 +46144,11 @@
    },
    "holds": {
     "HOLD-BLANK": 4,
+    "HOLD-CONFLICT": 2,
     "HOLD-REVERSED-SPAN": 3,
     "HOLD-UNKNOWN-CODE": 3
    },
-   "approved": 21706,
+   "approved": 21704,
    "proposed": 4
   },
   "bb_susp": {
@@ -46126,8 +46160,8 @@
     ],
     "ELIG-A-BB": [
      1,
-     489,
-     1
+     487,
+     3
     ],
     "ELIG-A-HW": [
      1,
@@ -46257,11 +46291,11 @@
    },
    "holds": {
     "HOLD-BLANK": 4,
-    "HOLD-CONFLICT": 3,
+    "HOLD-CONFLICT": 5,
     "HOLD-REVERSED-SPAN": 3,
     "HOLD-UNKNOWN-CODE": 2
    },
-   "approved": 21706,
+   "approved": 21704,
    "proposed": 4
   },
   "strict_policy": {
@@ -46273,8 +46307,8 @@
     ],
     "ELIG-A-BB": [
      1,
-     489,
-     1
+     487,
+     3
     ],
     "ELIG-A-HW": [
      1,
@@ -46404,12 +46438,12 @@
    },
    "holds": {
     "HOLD-BLANK": 4,
-    "HOLD-CONFLICT": 3,
+    "HOLD-CONFLICT": 5,
     "HOLD-REVERSED-SPAN": 3,
     "HOLD-UNKNOWN-CODE": 3
    },
    "approved": 0,
-   "proposed": 21709
+   "proposed": 21707
   },
   "all_fixes": {
    "batches": {
@@ -46420,8 +46454,8 @@
     ],
     "ELIG-A-BB": [
      1,
-     490,
-     0
+     488,
+     2
     ],
     "ELIG-A-HW": [
      1,
@@ -46550,9 +46584,10 @@
     ]
    },
    "holds": {
+    "HOLD-CONFLICT": 2,
     "HOLD-REVERSED-SPAN": 3
    },
-   "approved": 21713,
+   "approved": 21711,
    "proposed": 4
   }
  },

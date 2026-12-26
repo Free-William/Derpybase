@@ -162,6 +162,33 @@ class Language:
                 return self.terms[(s, word)]
         return None
 
+    def review(self, names, scope, review_on):
+        """A definition may clarify a term without renewing its review date."""
+        holds = []
+        for name in names:
+            for level in self.chain(scope):
+                deadline = self.terms.get((level, name), {}).get("review_by")
+                if deadline:
+                    break
+            if not deadline:
+                continue
+            try:
+                due = D.fromisoformat(deadline)
+                if due.isoformat() != deadline:
+                    raise ValueError
+            except (TypeError, ValueError):
+                reason = "invalid review_by date"
+            else:
+                if type(review_on) is D and review_on <= due:
+                    continue
+                reason = "review overdue" if type(review_on) is D else "review date required"
+            holds.append(Waits("%s: %s (review by %s)" % (name, reason, deadline), "cannot judge"))
+        return Held.join(holds) if holds else None
+
+    def program_wait(self, p, scope, data, review_on):
+        wait = self.review(p["takes"].split("|"), scope, review_on)
+        return wait if wait is not None else self.gate(p, data)
+
     def word(self, w, scope):
         """('program', row) or ('core', row): a program at the scope wins over a core word of the same name."""
         p = self.program(w, scope)
@@ -1396,7 +1423,8 @@ class Env:
 
 
 class Run:
-    def __init__(self, T, scope, trace=None, data="unstated"):
+    def __init__(self, T, scope, trace=None, data="unstated", *, review_on=None):
+        self.review_on = review_on
         # data: the state of the rows this run reads (rows/program-states.csv). A caller reading approved rows must
         # say so; rows/program-gate.csv decides what may run when it does not (only approved programs and programs
         # built in memory that say nothing, never a proposed or rejected one).
@@ -1452,7 +1480,7 @@ class Run:
         p = self.T.program(name, self.scope)
         if p is None:   # a core word handed on by name, such as 'month of' to group
             return self.op(self.T.words[name]["op"], vals, self.T.slots(name, self.scope)[0])
-        waits = self.T.gate(p, self.data)
+        waits = self.T.program_wait(p, self.scope, self.data, self.review_on)
         if waits is not None:   # every program a run reaches waits at the gate, not just the first
             return waits
         takes = p["takes"].split("|")
@@ -1470,6 +1498,10 @@ class Run:
         waits = [v for v in vals if isinstance(v, Waits)]
         if waits:
             return waits[0]
+        if op in ("field", "whole_field"):
+            wait = self.T.review([vals[1]], self.scope, self.review_on)
+            if wait is not None:
+                return wait
         if "program" not in slots:
             return OPS[op](self, *vals)
         self.waiting.append([])
@@ -1502,26 +1534,7 @@ def run(T, program, scope, inputs, trace=None, data="unstated", *, review_on=Non
     inclusive. Never infer the clock from the host.
     """
     p = T.program(program, scope)
-    holds = []
-    for name in p["takes"].split("|"):
-        term = T.term(name, scope)
-        deadline = (term or {}).get("review_by")
-        if not deadline:
-            continue
-        try:
-            due = D.fromisoformat(deadline)
-            if due.isoformat() != deadline:
-                raise ValueError
-        except ValueError:
-            reason = "invalid review_by date"
-        else:
-            if type(review_on) is D and review_on <= due:
-                continue
-            reason = "review overdue" if type(review_on) is D else "review date required"
-        holds.append(Held("%s: %s (review by %s)" % (name, reason, deadline), "cannot judge"))
-    if holds:
-        return Held.join(holds)
-    return Run(T, scope, trace, data).call(program, [inputs[t] for t in p["takes"].split("|")])
+    return Run(T, scope, trace, data, review_on=review_on).call(program, (inputs[t] for t in p["takes"].split("|")))
 
 
 # ---------------------------------------------------------------------------------------------------- words

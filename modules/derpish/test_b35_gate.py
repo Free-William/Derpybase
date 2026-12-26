@@ -52,6 +52,23 @@ class ReviewGate(unittest.TestCase):
         self.t.programs["supply", "rx"]["approval"] = "unstated"
         self.refused("unstated", data="approved")
 
+    def test_gate_rows_control_exports(self):
+        args = self.t, "supply", SCOPE
+        self.t.programs["supply", "rx"]["approval"] = "proposed"
+        self.assertEqual(compiler.load_python(*args, data="sandbox")(ROW), 30)
+        self.assertEqual(compiler.run_sql_rows(*args, [ROW], data="sandbox")[0][0], 30)
+        self.t.program_gate.pop(("proposed", "sandbox"))
+        self.refused("no row in program-gate", data="sandbox")
+
+    def test_input_deadline(self):
+        self.deadline("fill")
+        self.deadline("fill", "", SCOPE)
+        self.refused("fill: review date required")
+        self.refused("fill: review overdue", review_on=LATE)
+        self.refused("fill: review date required", review_on=datetime.datetime(2026, 3, 1))
+        self.deadline("fill", "2026-02-29", SCOPE)
+        self.refused("invalid review_by", review_on=DUE)
+
     def test_helper(self):
         self.deadline("fill")
         self.deadline("fill", "", SCOPE)

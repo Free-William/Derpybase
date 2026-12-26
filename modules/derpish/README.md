@@ -63,7 +63,7 @@ The code ([`derpish.py`](derpish.py)) does only what rows can't: the 31 core ope
 
 In the timeline where curation won, code was always under the same gate as facts. So a program row says its `approval` (proposed, approved or rejected), its `origin` (supplied, inferred or reconstructed) and who approved it (`approved_by`), and [`rows/program-gate.csv`](rows/program-gate.csv) says which approval state may run on which rows. A run names its rows with `run(..., data="approved")` (or sandbox, proposed); a proposed or rejected program on approved rows gives a held answer carrying the gate row's reason instead of an answer, and so does any program it reaches inside another. A proposed program may still show what it does on sandbox or proposed rows. Check T11 keeps every program row on the shelf stating its approval and origin, and the gate saying yes or no for every pair. [`test_program_gate.py`](test_program_gate.py) runs a real pantry program in every state and catches 20 mutants (each gate row dropped, two rows flipped, the runner skipping the gate, a shelf row losing its approval). The Derpish Kernel fork runs its gate program on rows still waiting (`data="proposed"`).
 
-What is still open is in [`rows/program-gate-stops.csv`](rows/program-gate-stops.csv): the compiled engines don't ask the gate yet, callers don't yet name approved rows, the existing programs' approval is reconstructed, and there is no version column or approve step.
+What is still open is in [`rows/program-gate-stops.csv`](rows/program-gate-stops.csv): the metal targets still need the gate, callers don't yet name approved rows, the existing programs' approval is reconstructed, and there is no version column or approve step.
 
 ## What it was tested on
 
@@ -265,9 +265,19 @@ An optional `review_by` column on a scoped `terms.csv` row sets the last
 usable day in YYYY-MM-DD form. Pass `review_on=datetime.date(2024, 3, 1)`
 to `derpish.run` to replay a decision. A term due on February 29 then
 holds the answer with the term and deadline. A missing clock or invalid
-deadline also holds. Blank deadlines leave existing inputs unchanged.
-The nearest term definition wins. This first check covers named inputs
-at the interpreter entry point. See `rows/review-stops.csv` for gaps.
+deadline also holds. The nearest nonblank deadline wins, even when a
+child scope supplies a new definition. Each helper checks its inputs, and
+both `field` and `whole number field` check the requested term before reading.
+A failed review waits at the gate even inside a filter.
+
+Pass the same `data=` and `review_on=` arguments when exporting Python or
+SQLite. For example, `load_python(T, name, scope, data="approved", review_on=day)`
+checks the program and its static helpers before generating code. A refusal
+names the program or term in a Python `ValueError` or SQLite `NoSQL`.
+A Python option selected at runtime raises its saved refusal only if chosen.
+A computed field name must be safe for every visible term, and even unused
+static steps must pass. Recompile when the date, data state or rules change.
+See [review limits](rows/review-stops.csv).
 
 ### Checking raw records before SQL
 

@@ -6,3 +6,7 @@ ordered total,business/ledger,postings,answer,the ordered total of {1},Order pos
 running balances,business/ledger,postings,answer,the running balances of {1},"Order postings by unique sequence and give every running balance from zero; hold blank, bad, or duplicate sequences and unknown amounts.",B35 running balances and overdrafts
 ever overdrawn,business/ledger,postings,answer,whether {1} was ever overdrawn,"Check every ordered running balance from zero; zero is safe, empty is no, and unknown amounts or ambiguous sequences are held.",B35 running balances and overdrafts
 closing balance,business/ledger,postings,answer,the closing balance of {1},"Give the final ordered balance from zero; empty is zero, and unknown amounts or ambiguous sequences are held.",B35 running balances and overdrafts
+dispatch included,business/ledger,move,answer,dispatch included of {1},Include earlier movements and withdrawals today before receipts.,B35 dispatch
+dispatch delta,business/ledger,move,answer,dispatch delta of {1},Signed movement in units.,B35 dispatch
+dispatch trough,business/ledger,event,answer,dispatch trough of {1},Balance after morning dispatch with two units initially.,B35 dispatch
+dispatch risk,business/ledger,rows,answer,dispatch risk of {1},Closing balance and extra opening units needed to cover every dispatch.,B35 dispatch

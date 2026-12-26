@@ -32,6 +32,7 @@ import re
 import shlex
 import subprocess
 import sys
+import ast
 import time
 import warnings
 
@@ -983,7 +984,7 @@ def check_csv_integrity(ctx, csv_rules):
 
 
 def _suite_covers_file(suites, rel):
-    return any(rel in s["argv"] or rel in s["cmd"] for s in suites)
+    return any(rel in s["argv"] for s in suites)
 
 
 def route_suites_and_mutants(ctx, suite_rows):
@@ -1021,43 +1022,56 @@ def route_suites_and_mutants(ctx, suite_rows):
 
     # Auto-discover touched test_*.py, sibling test_<module>.py in any dir, or local test_*.py in unrouted dirs
     touched_dirs = sorted({os.path.dirname(p) for p in live})
-    for rel in live:
-        if not rel.endswith(".py"):
-            continue
-        parent = os.path.dirname(rel)
-        base = os.path.basename(rel)
-        if base.startswith("test_"):
-            already = _suite_covers_file(suites, rel) or parent in covered_dirs
-            if not already:
-                argv = ["python", "-W", "error::SyntaxWarning", rel]
-                key = (tuple(argv), ".")
-                if key not in seen_cmds:
-                    suites.append({"id": "auto", "cmd": shlex.join(argv), "argv": argv, "cwd": ".", "source": "auto-test-file"})
-                    seen_cmds.add(key)
+    def route_file(rel, source):
+        if _suite_covers_file(suites, rel):
+            return
+        parent, name = os.path.split(rel)
+        path = os.path.join(root, rel)
+        if not os.path.isfile(path):
+            return
+        try:
+            with open(path, "rb") as stream:
+                tree = ast.parse(stream.read())
+            case_names = {"TestCase", "IsolatedAsyncioTestCase"}
+            for node in tree.body:
+                if isinstance(node, ast.ImportFrom) and node.module == "unittest":
+                    case_names.update(a.asname for a in node.names if a.name in case_names and a.asname)
+            has_cases = any(isinstance(node, ast.ClassDef) and any(
+                getattr(base, "attr", getattr(base, "id", "")) in case_names
+                for base in node.bases) for node in tree.body)
+        except (SyntaxError, OSError, ValueError):
+            has_cases = False  # direct execution reports the failure
+        argv = ["python", "-W", "error::SyntaxWarning"]
+        cwd = "."
+        if has_cases:
+            if parent in covered_dirs and name[:-3].isidentifier():
+                return
+            # Running by module from its own directory also supports sibling imports.
+            cwd = parent or "."
+            argv += ["-m", "unittest", name]
         else:
-            sibling = (parent + "/" if parent else "") + "test_" + base
-            if parent not in covered_dirs and not _suite_covers_file(suites, sibling):
-                if os.path.isfile(os.path.join(root, sibling)):
-                    argv = ["python", "-W", "error::SyntaxWarning", sibling]
-                    key = (tuple(argv), ".")
-                    if key not in seen_cmds:
-                        suites.append({"id": "auto", "cmd": shlex.join(argv), "argv": argv, "cwd": ".", "source": "auto-sibling-test"})
-                        seen_cmds.add(key)
+            argv.append(rel)
+        key = (tuple(argv), cwd)
+        if key not in seen_cmds:
+            suites.append({"id": "auto", "cmd": shlex.join(argv), "argv": argv,
+                           "cwd": cwd, "source": source})
+            seen_cmds.add(key)
+
+    for rel in live:
+        if rel.endswith(".py"):
+            parent, name = os.path.split(rel)
+            if name.startswith("test_"):
+                route_file(rel, "auto-test-file")
+            else:
+                route_file((parent + "/" if parent else "") + "test_" + name, "auto-sibling-test")
     for d in touched_dirs:
-        if not d or d in covered_dirs or d in routed_dirs:
+        if not d or (d in routed_dirs and d not in covered_dirs):
             continue
         full_d = os.path.join(root, d)
-        if not os.path.isdir(full_d):
-            continue
-        local_tests = sorted(f for f in os.listdir(full_d) if f.startswith("test_") and f.endswith(".py"))
-        uncovered = [f for f in local_tests if not _suite_covers_file(suites, d + "/" + f)]
-        if uncovered:
-            argv = ["python", "-W", "error::SyntaxWarning", "-m", "unittest", "discover", "-s", d, "-p", "test_*.py"]
-            key = (tuple(argv), ".")
-            if key not in seen_cmds:
-                suites.append({"id": "auto", "cmd": shlex.join(argv), "argv": argv, "cwd": ".", "source": "auto-dir"})
-                seen_cmds.add(key)
-                covered_dirs.add(d)
+        if os.path.isdir(full_d):
+            for name in sorted(os.listdir(full_d)):
+                if name.startswith("test_") and name.endswith(".py"):
+                    route_file(d + "/" + name, "auto-dir")
 
     # Auto-discover mutants.csv in any touched folder or ancestor inside repo
     for d in touched_dirs:
@@ -1083,7 +1097,7 @@ def run_command_spec(cmd_spec, cwd, timeout, root_val=None):
     env = os.environ.copy()
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     existing_pp = env.get("PYTHONPATH", "")
-    env["PYTHONPATH"] = cwd + (os.pathsep + existing_pp if existing_pp else "")
+    env["PYTHONPATH"] = os.pathsep.join(filter(None, (cwd, root_val, existing_pp)))
     t0 = time.monotonic()
     try:
         proc = subprocess.run(
@@ -1247,7 +1261,7 @@ def run_prepass(root, base=None, head=None, rows_dir=DEFAULT_ROWS, dry_run=False
                 passed = 0
                 for s in suites:
                     cwd = os.path.join(root, s["cwd"]) if s["cwd"] != "." else root
-                    rc, out, err, _ = run_command_spec(s["argv"], cwd, timeout)
+                    rc, out, err, _ = run_command_spec(s["argv"], cwd, timeout, root_val=root)
                     combined = out + ("\n" + err if err else "")
                     m_skip = SKIP_RE.search(combined)
                     skip_note = ""
@@ -1255,6 +1269,8 @@ def run_prepass(root, base=None, head=None, rows_dir=DEFAULT_ROWS, dry_run=False
                         n_sk = int(m_skip.group(1) or m_skip.group(2))
                         if n_sk > 0:
                             skip_note = " (skipped=%d)" % n_sk
+                    if rc == 0 and "unittest" in s["argv"] and re.search(r"^Ran 0 tests? in ", combined, re.M):
+                        rc, err = 5, "unittest collected no tests"
                     if rc == 0:
                         passed += 1
                         if skip_note:

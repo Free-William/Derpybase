@@ -250,3 +250,15 @@ Eight decisions are recorded in [`modules/forks`](../forks/README.md): `tongue-f
 - Carry the kernel's measures over: the semantic layer's `transform` and `hierarchy_parent` rows could point at Derpish programs, so a measure's explanation is generated from the same rows that compute it.
 - Let a word's examples run as its tests (T6 checks that each word has one; the examples aren't executed yet).
 - Learn new words from repeated step patterns (the DreamCoder idea in the common tongue research). Each new word must earn its place on held-out programs.
+
+### Checking raw records before SQL
+
+Use `compile.run_sql_rows(language, program, scope, records)` with Python
+dictionaries. It stages referenced fields without column affinity in a private
+database. A boolean, a Held value, NaN, an oversized integer or a missing
+column refuses the batch before evaluation. A Held refusal includes its note.
+For existing tables use `run_sql_table`. Once a caller has bound True as 1
+or converted numeric text to an integer the original type is unrecoverable.
+Ironsworn now checks dice, stats, adds and health as whole numbers in every
+engine. SQLite shows rejected blobs as hex. Text codes and Studio selections
+retain their own equality rules.

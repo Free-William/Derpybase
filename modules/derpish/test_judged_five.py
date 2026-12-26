@@ -18,7 +18,7 @@ class Judging(unittest.TestCase):
     def test_panels(self):
         lang = d.Language(packs=["judged-events"])
         key = "checked results", "games/judged events"
-        for score in (lambda rows: d.run(lang, *key, dict(rows=rows)),
+        for score in (lambda rows: d.run(lang, *key, dict(rows=rows), data="sandbox"),
                       compiler.load_python(lang, *key)):
             self.assertEqual(score([]), {})
             for marks in product((0, 2, 9, 10), repeat=5):

@@ -1,7 +1,7 @@
 program,scope,takes,gives,says,about,source,approval,origin,approved_by
-panel entry,games/judged events,row,answer,panel entry of {1},Read the entry name.,B35 judged-events,approved,inferred,"Will (card 2026-12-26 03:42Z, merge go)"
-panel judge,games/judged events,row,answer,panel judge of {1},Read the judge name.,B35 judged-events,approved,inferred,"Will (card 2026-12-26 03:42Z, merge go)"
-panel mark,games/judged events,row,answer,panel mark of {1},Read the mark.,B35 judged-events,approved,inferred,"Will (card 2026-12-26 03:42Z, merge go)"
-trim panel,games/judged events,rows,answer,trim panel of {1},"Subtract one low and one high, including ties.",B35 judged-events,approved,inferred,"Will (card 2026-12-26 03:42Z, merge go)"
-verify panel,games/judged events,rows,answer,verify panel of {1},Require five rows and five different judges before taking the score.,B35 judged-events,approved,inferred,"Will (card 2026-12-26 03:42Z, merge go)"
-checked results,games/judged events,rows,answer,checked results of {1},Check each entry on its own.,B35 judged-events,approved,inferred,"Will (card 2026-12-26 03:42Z, merge go)"
+panel entry,games/judged events,row,answer,panel entry of {1},Read the entry name.,B35 judged-events,proposed,inferred,
+panel judge,games/judged events,row,answer,panel judge of {1},Read the judge name.,B35 judged-events,proposed,inferred,
+panel mark,games/judged events,row,answer,panel mark of {1},Read the mark.,B35 judged-events,proposed,inferred,
+trim panel,games/judged events,rows,answer,trim panel of {1},"Subtract one low and one high, including ties.",B35 judged-events,proposed,inferred,
+verify panel,games/judged events,rows,answer,verify panel of {1},Require five rows and five different judges before taking the score.,B35 judged-events,proposed,inferred,
+checked results,games/judged events,rows,answer,checked results of {1},Check each entry on its own.,B35 judged-events,proposed,inferred,

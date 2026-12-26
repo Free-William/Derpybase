@@ -23,3 +23,4 @@ S21,kernel/*,python -W error::SyntaxWarning kernel/test_derpybase_mini.py,.,,yes
 S22,kernel/*,python -W error::SyntaxWarning kernel/test_semantic_layer.py,.,,yes,Run semantic checks outside unittest
 S23,kernel/*,python -W error::SyntaxWarning kernel/test_valid_date_bounds.py,.,,yes,Run the date bounds script
 S24,modules/derpish/*,python -W error::SyntaxWarning modules/derpish/test_b35_probes.py,.,,yes,Exercise the B35 corpus on Derpish changes
+S25,modules/claims/*,python -W error::SyntaxWarning modules/claims/test_claims.py,.,,yes,Claims stakes rules auto check rows same-family refusal and threshold mutant

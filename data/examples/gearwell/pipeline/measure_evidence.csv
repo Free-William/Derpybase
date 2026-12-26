@@ -19,3 +19,4 @@ E17,B47,matched registry records with no usable administration date (not counted
 E18,B12,home discharges held because the death date we were told comes before the discharge,"SELECT count(*) FROM m_disch s JOIN m_member m ON m.member = s.member WHERE s.status IN ('01','06') AND m.death <> '' AND m.death IS NOT NULL AND m.death < s.discharge"
 E19,B49,chart screenings held because their evidence date is not a real day in the measure year,SELECT count(*) FROM m_chart WHERE finding = 'screening not dated in the year'
 E20,B11,Medicare ids held because the roster and crosswalk point them at more than one member,SELECT count(*) FROM c_mbi_held
+E21,B31,"Medicaid ids folded into another id for the same robot (same Medicare id, birth date, sex and name)",SELECT count(*) FROM c_member_alias

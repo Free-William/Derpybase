@@ -1014,7 +1014,7 @@ def t33_fact_statistics():
         r = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"]})
         expected = conn.execute("SELECT claim_form, %s(CAST(paid_delta AS REAL)) FROM sv_wide_hwclm GROUP BY claim_form" % op).fetchall()
         actual = {x["claim_form"]: x["paid_amount"] for x in r.get("rows", [])}
-        check(op + " over signed versions", len(actual) == len(expected) and all(abs(actual[f]-v) < 1e-7 for f, v in expected))
+        check(op + " over signed versions", len(actual) == len(expected) and all(abs(actual[f] - (round(v, 2) if op == "avg" else v)) < 1e-7 for f, v in expected))
         check(op + " uses S0", r.get("served_by", {}).get("surface") == "surface:tall")
         check(op + " in receipt", any("M4" in s[1] for s in k.receipts(conn, r["receipt"])))
     check("rollup refused", sl.plan(conn, dict(Q, force_surface="surface:paid_by_service_month_form"))["status"]
@@ -1068,7 +1068,7 @@ def t33_m5_percentiles():
         s = sorted(vals)
         pos = Decimal(p) / Decimal(100) * Decimal(len(s) - 1)
         lo, hi = int(pos), min(int(pos) + 1, len(s) - 1)
-        return round(float(s[lo] + (pos - lo) * (s[hi] - s[lo])), 4)
+        return float(round(s[lo] + (pos - lo) * (s[hi] - s[lo]), 2))
 
     expected = [{"claim_form": fm, "p50_paid": ref_pct(vs, 50), "p90_paid": ref_pct(vs, 90)}
                 for fm, vs in sorted(by_form.items())]
@@ -1433,7 +1433,7 @@ def t32_m9_nested():
     answer = sl.plan(conn, nested)
     ref = sl.plan(conn, dict(by_plan, measures=["paid_amount", "claimant_count"], force_surface="surface:tall"))
     check("mean of member totals by plan", bool(answer["rows"]) and all(
-          abs(a["paid_amount"] - b["paid_amount"] / b["claimant_count"]) < 1e-7 and a["plan_code"] == b["plan_code"]
+          abs(a["paid_amount"] - round(b["paid_amount"] / b["claimant_count"], 2)) < 1e-7 and a["plan_code"] == b["plan_code"]
           for a, b in zip(answer["rows"], ref["rows"])) and len(answer["rows"]) == len(ref["rows"]))
 
 
@@ -2724,6 +2724,28 @@ def t36_c08_mart_audience_boundary_hardening():
           r_4_unreadable["status"] == r_4_unknown["status"] and r_4_unreadable["status"].startswith("refused"))
 
 
+def t78_units():
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    rows = []
+    for i, value in enumerate(("0.001201", "0.001301", "0.001401")):
+        e = "hwclm:FTE%d#1" % i
+        rows.extend([(e, "service_from", "2040-01-01"), (e, "paid_delta", value), (e, "claim_form", "PROF")])
+    sl.admit_rows(conn, "fte-facts", rows, at, origin="observed")
+    q = dict(measures=["paid_amount"], filters={"service_month": "2040-01"}, dimensions=["claim_form", "bill_kind"])
+    check("currency rounds at output", sl.plan(conn, q)["rows"][0]["paid_amount"] == 0)
+    sl.admit_rows(conn, "fte-unit", [("term:paid_amount", "unit", "FTE")], at)
+    r = sl.plan(conn, dict(q, shape="tree"))
+    check("fractional sum", r["rows"][0]["paid_amount"] == 0.003903)
+    check("fractional graph", [n["weight"] for n in r["graph"]["nodes"]] == [0.003903] * 2)
+    for op in ("avg", "percentile"):
+        changes = [("field:paid_amount", "aggregation", op), ("field:paid_amount", "additivity", "non_additive")]
+        if op == "percentile":
+            changes.append(("field:paid_amount", "percentile_of", "50"))
+        sl.admit_rows(conn, "fte-" + op, changes, at)
+        check("fractional " + op, sl.plan(conn, q)["rows"][0]["paid_amount"] == 0.001301)
+
+
 def t78_states():
     """CL-C78-STATES: literal '(ungrouped)', '(conflict)', and '(held)' stay data (escaped once at the API edge),
     typed state blobs pass through every transform untouched, and two approved dimval parents produce '(conflict)'."""
@@ -3445,9 +3467,10 @@ def t36_c78_ratios():
     r_pmpm_mo = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month"]}, record=False)
     inv_2501 = [x for x in r_inv["rows"] if x["month"] == "2025-01"][0]["mm_per_usd"]
     pmpm_2501 = [x for x in r_pmpm_mo["rows"] if x["month"] == "2025-01"][0]["pmpm"]
-    nonzero_inv = sum(1 for x in r_inv["rows"] if isinstance(x["mm_per_usd"], (int, float)) and x["mm_per_usd"] > 0)
+    from decimal import Decimal
+    nonzero_inv = sum(1 for x in r_inv["rows"] if isinstance(x["mm_per_usd"], (int, float, Decimal)) and x["mm_per_usd"] > 0)
     check("reciprocal mm_per_usd preserves all 18 positive rates and scales Jan 2025 to 1.26 while PMPM stays 790.90",
-          nonzero_inv == 18 and inv_2501 is not None and round(inv_2501 * 1000, 2) == 1.26 and pmpm_2501 == 790.90)
+          nonzero_inv == 18 and inv_2501 is not None and round(Decimal(str(inv_2501)) * 1000, 2) == Decimal("1.26") and pmpm_2501 == 790.90)
 
     # Stock PMPM coverage beside rate (150 uncovered MM + $108 uncovered paid) vs 3 explicit $0 claims control
     conn_tot, _ = fresh()

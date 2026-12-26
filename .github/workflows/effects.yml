@@ -1,0 +1,25 @@
+# Effects as intake (modules/effects): the adapter's tests, and the converted scripts replay byte-identical.
+name: effects
+
+on:
+  pull_request:
+    paths: ["modules/effects/**", "modules/deadends/**", ".github/workflows/effects.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/effects/**", "modules/deadends/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  effects:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests (every kind from the rows; replay from the log after the world changed; edited logs and bypasses caught)
+        run: python -m unittest modules/effects/test_effects.py

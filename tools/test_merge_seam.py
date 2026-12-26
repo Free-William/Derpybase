@@ -87,7 +87,7 @@ class Merge(unittest.TestCase):
             self.assertIn('wins.csv', git('ls-files', '-u'))
 
     def test_manifest_only(self):
-        for scenario in ("sparse", "layout", "full"):
+        for scenario in ("sparse", "layout", "dirty", "full"):
             with self.subTest(scenario=scenario), tempfile.TemporaryDirectory(dir=seam.ROOT) as tmp:
                 root = Path(tmp)
 
@@ -129,6 +129,8 @@ class Merge(unittest.TestCase):
                 if scenario == "sparse":
                     git("sparse-checkout", "set", "--cone", "tools", "modules", "semantic-layer")
                 git("merge", "incoming", ok=False)
+                if scenario == "dirty":
+                    (root / "sample").write_bytes(b"unrelated edit")
                 outputs = [manifest, *bundles]
                 before = [p.read_bytes() for p in outputs]
                 for args in ([], ["--write"]):
@@ -139,7 +141,7 @@ class Merge(unittest.TestCase):
                         self.assertEqual([p.read_bytes() for p in outputs], before)
                     if scenario != "full":
                         self.assertIn(b"missing tracked input" if scenario == "sparse"
-                                      else b"bundle layout changed", r.stderr + r.stdout)
+                                      else b"unstaged edits" if scenario == "dirty" else b"bundle layout changed", r.stderr + r.stdout)
                 if scenario == "sparse":
                     r = subprocess.run([sys.executable, "tools/regen_bundles.py"], cwd=root, capture_output=True)
                     self.assertIn(b"missing tracked input", r.stderr)
@@ -149,6 +151,13 @@ class Merge(unittest.TestCase):
                     self.assertEqual([line[66:] for line in manifest.read_bytes().splitlines()], sorted(expected))
                     for bundle in bundles:
                         self.assertEqual(bundle.read_bytes(), template.replace(b"old", b"fresh"))
+
+    def test_invalid_additions_on_either_parent(self):
+        log = [seam.forks.LOG_HEAD]
+        bad = ['2026-12-24T00:00:00Z', 'test', 'fork:ghost/bad-opt', 'bogus_attr', 'nonsense']
+        for left, right in [(log + [bad], log), (log, log + [bad])]:
+            with self.assertRaisesRegex(seam.forks.Refused, 'bogus_attr'):
+                seam.history([log, left, right], [[['rows', 'sha256']]] * 3)
 
     def test_overlap(self):
         log = [seam.forks.LOG_HEAD]

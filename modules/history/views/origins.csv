@@ -446,6 +446,8 @@ at,kind,ref,title
 2026-12-12,terrain,terrain:groovy,33 next asks named in the groovy tree
 2026-12-12,terrain,terrain:meta,2 next asks named in the meta tree
 2026-12-12,terrain,terrain:studio,37 next asks named in the studio tree
+2026-12-12,terrain,terrain:why-hard,35 next asks named in the why-hard tree
+2026-12-12,terrain,terrain:curation-won,51 next asks named in the curation-won tree
 2026-12-12T00:19:41Z,pr,pr:198,(title awaits a neutral rewrite)
 2026-12-12T00:28:01Z,merge,pr:198,(title awaits a neutral rewrite)
 2026-12-12T03:05:39Z,ask,thread:Wo5qtMSDfHxrK2F54Tr7B2,Build the tabletop campaign module
@@ -688,4 +690,11 @@ at,kind,ref,title
 2026-12-23,rule,process:58 P65,"New rule: when an AI does the same shape of task a third time, settle it: a verdict row in modules/determinism (rows, core with a named AI edge, or ai), a win r"
 2026-12-24,rule,process:59 P66,"New rule: follow the person's pace both ways. Gentler (safe stopping points, asks batched into one card or digest, pausing free, no engagement hooks) or faster "
 2026-12-24T00:37:17Z,fork,fork:enterprise-close,How does the Gearwell monthly close (process doc to tracker app of rows with rights) get built?
+2026-12-24T19:01:54Z,fork,fork:b35-round-row,How should Derpish round exact values across Python paths?
+2026-12-24T19:01:54Z,fork,fork:b35-sql-holds,Where should B35 reject unreliable inputs and preserve key types?
 2026-12-24T19:25:55Z,fork,fork:carnival-is-the-download,What do we call the thing people use or download from the Brain Carnival section?
+2026-12-25,rule,process:60 U6,"Reworded and sharpened: 'Data first, code last' is now 'Data first, code last, never code alone'. Code stays the last resort for what rows truly can't do, and w"
+2026-12-25T00:33:50Z,fork,fork:w02-judge,Should fixture execution replace the W02 judge?
+2026-12-25T03:24:00Z,fork,fork:w13-heldout,Can either W13 routing table handle unseen tasks with its existing checks?
+2026-12-25T07:32:19Z,fork,fork:why-hard-first-try,Which path from the why-hard walk gets the first quick try?
+2026-12-25T12:40:00Z,fork,fork:kernel-same-time-default,"Should a kernel store refuse a second write at the same recorded minute by default (closed), or allow it and mark reads of that minute not final (open)?"

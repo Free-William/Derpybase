@@ -28,7 +28,7 @@ Every big choice here was made on purpose, and most of them go against what's us
 
 **A few characters, not endless agents.** The team is a small set of communities whose characters grow and travel, plus a village of small local models that go first. *Why:* nobody needs infinitely scaling agents, and small local models doing real work is the greener path. [Green Derpy](../docs/30-green-derpy.md).
 
-**Free, with an easy way out.** *Why:* schools, nonprofits and small teams shouldn't have to keep paying to rebuild the same tools, and nobody should be trapped in ours. Everything exports to the formats people already use.
+**Free, with an easy way out.** *Why:* nobody, from a school or nonprofit to a big company, should have to keep paying to rebuild the same tools, and nobody should be trapped in ours. Everything exports to the formats people already use.
 
 ## Where this is going
 

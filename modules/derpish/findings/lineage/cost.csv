@@ -1,0 +1,10 @@
+program,rows,answers,lineage tags,plain seconds,lineage seconds,time x,plain peak bytes,lineage peak bytes,memory x,extra bytes per row
+count by month,1000,4,803,0.1135,0.1912,1.68,19698,776947,39.44,757
+count by slice,1000,3,802,0.0881,0.0973,1.10,18113,775047,42.79,756
+amount by month,1000,4,803,0.1021,0.2093,2.05,19947,827408,41.48,807
+amount per row by month,1000,4,803,0.2488,0.3869,1.56,21581,828788,38.40,807
+count by month,5000,4,4022,0.4658,0.6338,1.36,74210,3963650,53.41,777
+count by slice,5000,3,4021,0.4884,0.8520,1.74,71025,3957454,55.72,777
+amount by month,5000,4,4022,0.7262,1.2721,1.75,74519,4451435,59.74,875
+amount per row by month,5000,4,4022,1.1903,1.5585,1.31,76161,4453074,58.47,875
+kernel gate (one run per row),5000,5000,29840,0.5975,1.3576,2.27,492954,4485886,9.10,798

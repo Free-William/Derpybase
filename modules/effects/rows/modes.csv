@@ -1,0 +1,4 @@
+mode,touches_world,log,why
+off,yes,none,"The default: the script runs as it always did and nothing is logged, so turning the adapter on is a choice"
+live,yes,writes,"Every effect is served from the world and written to the log as a request row and a response row"
+replay,no,reads,"Every effect is answered from the log, in order; outputs go under a replay folder, never over the real files"

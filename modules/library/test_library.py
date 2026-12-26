@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests for the dataset library. Every gate gets a known-bad row it must refuse (spec 15.1). The fixtures are
 invented and tiny; the real-data checks at the end run only when .cache/ holds the fetched files (library.py build)."""
-import copy, csv, io, os, shutil, subprocess, sys, tempfile, unittest
+import copy, os, shutil, subprocess, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import library as L
 HERE = os.path.dirname(os.path.abspath(__file__))

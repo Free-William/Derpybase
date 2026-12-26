@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Regressions for B35 mixed numeric/text (and broader scalar) group keys across all Python paths."""
+from collections.abc import Mapping
 import datetime as dt
 from decimal import Decimal
 from fractions import Fraction
@@ -84,7 +85,7 @@ class TestB35MixedKeys(unittest.TestCase):
                         rows.reverse()
                     for mode, fn, _H in engines:
                         got = fn(rows)
-                        self.assertIsInstance(got, dict, (pack, ids, reverse, mode))
+                        self.assertIsInstance(got, Mapping, (pack, ids, reverse, mode))
                         self.assertEqual(
                             _norm_items(got),
                             expected,
@@ -120,8 +121,8 @@ class TestB35MixedKeys(unittest.TestCase):
                 self.assertIsInstance(got, H, (reverse, mode, got))
                 self.assertEqual(_norm_val(got), ("held", "1 is not text", "cannot judge"), (reverse, mode, got))
 
-    def test_numeric_int_float_merge_and_text_separation(self):
-        """Equal numeric IDs (1 vs 1.0, 0 vs -0.0, 2**53) merge preserving first key; text stays separate after numbers."""
+    def test_numeric_int_float_and_text_separation(self):
+        """Numeric ties keep separate types in first-seen order; text stays separate after numbers."""
         T = dl.Language(packs=["receipt-replay"])
         engines = _three_engines(T, "receipt report", "tables/replay")
         cases = [
@@ -132,7 +133,7 @@ class TestB35MixedKeys(unittest.TestCase):
                     {"id": 1, "rev": 1, "units": 10},
                     {"id": 1.0, "rev": 2, "units": 20},
                 ],
-                [((int, 1), 20), ((str, "1"), 99)],
+                [((int, 1), 10), ((float, 1.0), 20), ((str, "1"), 99)],
             ),
             (
                 "real_then_int_plus_text",
@@ -141,7 +142,7 @@ class TestB35MixedKeys(unittest.TestCase):
                     {"id": 1.0, "rev": 1, "units": 10},
                     {"id": 1, "rev": 2, "units": 20},
                 ],
-                [((float, 1.0), 20), ((str, "1"), 99)],
+                [((float, 1.0), 10), ((int, 1), 20), ((str, "1"), 99)],
             ),
             (
                 "zero_neg_zero_plus_text",
@@ -150,7 +151,7 @@ class TestB35MixedKeys(unittest.TestCase):
                     {"id": -0.0, "rev": 1, "units": 10},
                     {"id": 0, "rev": 2, "units": 20},
                 ],
-                [((float, -0.0), 20), ((str, "0"), 99)],
+                [((float, -0.0), 10), ((int, 0), 20), ((str, "0"), 99)],
             ),
             (
                 "float_boundary_2p53_and_max_int64_plus_text",
@@ -163,7 +164,8 @@ class TestB35MixedKeys(unittest.TestCase):
                     {"id": float(2**53), "rev": 2, "units": 20},
                 ],
                 [
-                    ((int, 2**53), 20),
+                    ((int, 2**53), 10),
+                    ((float, float(2**53)), 20),
                     ((int, 2**53 + 1), 15),
                     ((int, 2**63 - 1), 30),
                     ((float, float(2**63 - 1)), 40),

@@ -21,7 +21,6 @@ Everything is invented. Needs pyarrow, openpyxl, dlt[duckdb] (and dlt[postgres] 
 import argparse
 import datetime as dt
 import decimal
-import json
 import os
 import shutil
 import subprocess

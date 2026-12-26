@@ -5,6 +5,7 @@
 and `days from` — verified row-for-row against the Derpish interpreter and Python target."""
 import datetime as dt
 import json
+import math
 import os
 import sqlite3
 import sys
@@ -811,8 +812,10 @@ class TestW06SQLCoverage(unittest.TestCase):
         checked_rows = [dict(zip(cols, r)) for r in cur.fetchall()]
         self.assertEqual([(r["ok"], r["keep"]) for r in checked_rows], [(1, "stay"), (0, "stay")])
 
-        # 2. BLOB, +/-infinity, and inexact REAL produce local field holds with valid JSON in patch mode,
-        #    while exact values serialize cleanly and sibling fields remain unaffected; checked_sql keeps exact values.
+        # 2. BLOB and +/-infinity always produce local field holds with valid JSON in patch mode;
+        #    a fine finite REAL (1.0000000000000002) is preserved bit-exact when SQLite's json_quote
+        #    preserves it (e.g. SQLite 3.54.1+) and locally held when SQLite rounds it (never rounded 1.0);
+        #    sibling fields remain unaffected and checked_sql keeps exact values.
         add_prog("patch copy and flag", [
             ("n", "field", 'row|"x"'),
             ("flag", "is whole number", "n"),
@@ -820,9 +823,16 @@ class TestW06SQLCoverage(unittest.TestCase):
             ("answer", "with", 'r1|"ok"|flag'),
         ])
         con.execute("DELETE FROM srcdata")
+        fine_real = 1.0000000000000002
+        preserves_fine_real = bool(
+            con.execute(
+                "SELECT CAST(json_quote(?) AS REAL) = ?",
+                (fine_real, fine_real),
+            ).fetchone()[0]
+        )
         samples = [
             b"\xff",
-            1.0000000000000002,
+            fine_real,
             float("inf"),
             float("-inf"),
             1.5,
@@ -837,8 +847,15 @@ class TestW06SQLCoverage(unittest.TestCase):
             if isinstance(v, bytes):
                 self.assertEqual(parsed["existing"], {"held": cp._BLOB_JSON_HOLD})
                 self.assertIs(parsed["ok"], False)
-            elif isinstance(v, float) and v != 1.5:
+            elif isinstance(v, float) and math.isinf(v):
                 self.assertEqual(parsed["existing"], {"held": cp._REAL_JSON_HOLD})
+                self.assertIs(parsed["ok"], False)
+            elif isinstance(v, float) and v == fine_real:
+                if preserves_fine_real:
+                    self.assertEqual(parsed["existing"], fine_real)
+                    self.assertNotEqual(parsed["existing"], 1.0)
+                else:
+                    self.assertEqual(parsed["existing"], {"held": cp._REAL_JSON_HOLD})
                 self.assertIs(parsed["ok"], False)
             elif v == 1.5:
                 self.assertEqual(parsed["existing"], 1.5)

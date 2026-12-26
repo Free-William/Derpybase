@@ -170,6 +170,26 @@ def test_cases():
           ([(1, 'A111', 'medicaid_id'), (2, 'A111', 'name_dob')], [('A111',)], 0, 0, [('A111', '2024-01', 100.0)], [('A111', 'M', 12.0)], [('A111',)], [('A111',)]), got)
     db.close()
 
+
+    # a claim sent under B222 follows each change of fold: B222 -> A111, then A111 -> B222, and it stays put when a later drop changes nothing about the fold (Antigravity, recheck 2)
+    db = new_db()
+    seed_months(db, 2023, 2024)
+    steps = CONFORM[:5] + ['versions_m', 'touched', 'claim']
+    roster(db, 'A111', 'MBIX', 'Cog', 'Pip', drops[:3])
+    roster(db, 'B222', 'MBIX', 'COG', 'PIP', drops[:2])
+    db.execute("INSERT INTO raw_MCD_CLAIMS (claim_id, line_no, original_claim_id, claim_status, adjustment_type, medicaid_id, claim_category, service_from, service_to, paid_amount, _drop) "
+               "VALUES ('MC_B', '1', '', 'P', '0', 'B222', 'PROF', '2023-11-20', '2023-11-20', '77', '2023-12')")
+    run_conform_steps(db, steps, drop='2023-12')
+    seen = [db.execute("SELECT medicaid_id FROM c_claim").fetchone()[0]]
+    roster(db, 'B222', 'MBIX', 'COG', 'PIP', drops[3:5])
+    run_conform_steps(db, steps, drop='2024-02')
+    seen.append(db.execute("SELECT medicaid_id FROM c_claim").fetchone()[0])
+    roster(db, 'B222', 'MBIX', 'COG', 'PIP', drops[5:])
+    run_conform_steps(db, steps, drop='2024-03')
+    seen.append(db.execute("SELECT medicaid_id FROM c_claim").fetchone()[0])
+    check('B31-14_claim_follows_every_change_of_fold', ['A111', 'B222', 'B222'], seen)
+    db.close()
+
     assert not failures, failures
     print("B31: all cases match the hand counts")
 

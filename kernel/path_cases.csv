@@ -1,0 +1,8 @@
+atom,comparison,expected
+count_via,>= 2,member:M1
+count_via,= 1,member:M3
+sum_via,> 100,member:M1
+sum_via,= 60,member:M3
+sum_via,> 120,
+min_via,= 60,member:M1|member:M3
+max_via,= 60,member:M1|member:M3

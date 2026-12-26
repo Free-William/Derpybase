@@ -116,7 +116,7 @@ def module_map(pages, things, members):
            '@media (prefers-reduced-motion: reduce){.col,.link{animation:none;opacity:1;stroke-dashoffset:0}}',
            '</style>',
            f'<rect class="bg" width="{w}" height="{h}" rx="10"/>',
-           f'<text class="ink" x="16" y="28" font-size="17" font-weight="600">One store, many doorways</text>',
+           '<text class="ink" x="16" y="28" font-size="17" font-weight="600">One store, many doorways</text>',
            f'<text class="ink2" x="16" y="48" font-size="12">Each part lives once. Blue: a part that sits in more than one part ({shared} of {len(order)}).</text>']
     for i, c in enumerate(cols):
         x = left + cw * i + cw / 2

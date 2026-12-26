@@ -1,0 +1,8 @@
+kind,stakes,needs,why
+aside,0,none,"Said as a note, not a claim (for example a timing marked 'a note, not a claim'); nobody acts on it"
+label,1,none,"A chat claim already labelled observed, inferred or unverified (P22); the label tells the reader how far to trust it"
+number-in-docs,2,reproduction,"A number in a README or EVIDENCE line gets copied and quoted; it must recompute from the rows it came from"
+finding,3,other-family,"A headline finding steers what the team does next; one family's reading can share that family's blind spots (P35, P39)"
+release-note,3,reproduction|other-family,"A release note is read by people outside the team; its numbers must recompute and another family must agree it says what changed"
+merge,3,other-family,"A merge puts a claim ('this works') into master; the author's own family reviewing it is not independent"
+security,4,other-family|reproduction,"A security claim that is wrong costs the most; it needs both a second family and a reproduced test"

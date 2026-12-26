@@ -15,7 +15,8 @@ The rows (all in rows/):
   situations.csv  cue words for a task description and path patterns for changed files
 
   python gates.py begin  [--task "..."] [--for ux] [--run]   the begin gate: catch-up, reading, trees, rules to
-                                                             settle before starting, then the carry card
+                                                             settle before starting, memory notes held as
+                                                             stale (recheck.py), then the carry card
   python gates.py carry  [--task "..."] [--for ux]           only the carry card: what to hold in the middle
   python gates.py finish [--task "..."] [--for ux] [--run]   the finish gate: validation items, finish-phase rules
                                                              and their checks; --run runs the run: checks and
@@ -51,6 +52,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import process as pl  # noqa: E402
+import recheck  # noqa: E402
 
 ROWS = pl.ROWS
 REPO = pl.REPO
@@ -358,6 +360,7 @@ def run_gate(gate, task="", for_ids=(), do_run=False, out=sys.stdout, cwd=REPO, 
     p = plan(gate, live)
     out.write(render(p))
     if gate == "begin":
+        out.write("\n" + recheck.gate_text())
         out.write("\n" + render(plan("carry", live)))
     if not do_run:
         return 0
@@ -415,6 +418,7 @@ def hook(which, stdin_text="", cwd=REPO, git_timeout_s=None):
             files = []
         live = live_situations((), "", files)
         sys.stdout.write(render(plan("begin", live), short_rules=True))
+        sys.stdout.write("\n" + recheck.gate_text())
         sys.stdout.write("\n" + render(plan("carry", live), short_rules=True))
         sys.stdout.write("\nWhen you have the task in words, run: python modules/process-log/gates.py begin "
                          "--task \"<task>\". Before you call it done: gates.py finish --task \"<task>\" --run.\n")

@@ -142,3 +142,14 @@ up while getting PMPM right is in
 | `render.py` | Writes each month's files, planting the busters |
 | `build.py` | Runs all three and writes the answer key |
 | `fetch_metadata.py`, `metadata/sources.csv` | The metadata shelf: where each file comes from, its licence and sha256 |
+
+### Household register
+
+Each build adds a separate `relationships/` snapshot beside staging and the answer key. Join
+`relatives.relative_id` to `households.person_id` to recover the target member ID. Source IDs
+are already member IDs. Effective dates are [valid_from, valid_to), with blank end open.
+Households describe the registry, independent of plan enrollment. Co-residence alone does
+not imply kinship. Edges are reported in one direction. The first three sampled people
+exercise the cases in `spec/relative_cases.csv`, including a bad self-link after alias resolution.
+The final month excludes the former spouse. The build writes this stream last using an
+independent generator and completes sampled households first for sample/full parity.

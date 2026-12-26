@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Deliberate breaks: each mutation of process.py, gates.py, receipts.py or the receipt rule rows must make its unit
-tests fail. Baseline first."""
+"""Deliberate breaks: each mutation of process.py, gates.py, receipts.py, recheck.py or the receipt rule rows
+must make its unit tests fail. Baseline first."""
 import os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -8,6 +8,7 @@ SRC = os.path.join(HERE, "process.py")
 GATES_SRC = os.path.join(HERE, "gates.py")
 RECEIPTS_SRC = os.path.join(HERE, "receipts.py")
 RECEIPT_ROWS = os.path.join(HERE, "rows", "receipt-rules.csv")
+RECHECK_SRC = os.path.join(HERE, "recheck.py")
 MUTATIONS = [
     ("since is strictly after", 'int(r["n"]) > n and', 'int(r["n"]) >= n and'),
     ("audience filter drops 'all'", '"all" in aff or ', ''),
@@ -99,6 +100,7 @@ RECEIPT_ROW_MUTATIONS = [
     ("receipt rows: non-zero exit counts as a check", "R19,fail,", "R19,xfail,"),
     ("receipt rows: errored command counts as a check", "R20,fail,", "R20,xfail,"),
     ("receipt rows: no-op commands count as checks", "R21,skip,", "R21,xskip,"),
+    ("receipt rows: R22 any command borrows the old HEAD", "R22,commits,git,", "R22,xcommits,git,"),
 ]
 RECEIPT_MUTATIONS = [
     ("receipts: missing receipts never fail", 'if not r["missing_fails"]:', "if True:"),
@@ -150,7 +152,7 @@ RECEIPT_MUTATIONS = [
     ("receipts: a check is back-attributed to earlier unsettled steps", ' and e["head"] == par[s]', ""),
     ("receipts: command logged under HEAD after it ran", "            before = last.rsplit(\" \", 1)[1]", "            pass"),
     ("receipts: failed command counted as a check", '"" if failed(event.get("tool_response"), rows) else ', ""),
-    ("receipts: comments not cut", 'text = p.sub("", text)', "pass"),
+    ("receipts: comments not cut", 'text = _strip_comments(text, r["strip"])', "pass"),
     ("receipts: newline does not split a command", 'OPS = ";&|()<>\\n"', 'OPS = ";&|()<>"'),
     ("receipts: no begin mark passes the finish gate", 'if not r["begin_missing_fails"]:', "if True:"),
     ("receipts: lock is a no-op", "os.close(os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY))\n                break",
@@ -161,6 +163,21 @@ RECEIPT_MUTATIONS = [
 RECEIPT_GATE_MUTATIONS = [
     ("gates: finish gate ignores receipts", "rnote, rfails = receipts.finish_failures(cwd=cwd, timeout=git_timeout_s)",
      'rnote, rfails = "", []'),
+]
+RECHECK_MUTATIONS = [
+    ("recheck: missing rule treated as fresh",
+     'return "no recheck rule for kind %r" % note["kind"]', 'return None'),
+    ("recheck: stale note used", 'if today > by:', 'if False:'),
+    ("recheck: stale a day late", 'if today > by:', 'if today > by + dt.timedelta(days=1):'),
+    ("recheck: undated note used", 'if learned is None or by is None:', 'if False:'),
+    ("recheck: origin not required", 'if not note["origin"].strip():', 'if False:'),
+    ("recheck: recheck_by unbounded by its rule",
+     'if by > learned + dt.timedelta(days=int(rule["recheck_after_days"])):', 'if False:'),
+    ("recheck: future learned_at used", 'if learned > today:', 'if False:'),
+    ("recheck: recheck_by before learned_at accepted", 'if by < learned:', 'if False:'),
+    ("recheck: store columns not checked", 'if c not in head]', 'if c not in head and False]'),
+    ("recheck: begin gate never shows held notes",
+     'if not held_rows:\n        return', 'if True:\n        return'),
 ]
 
 
@@ -201,6 +218,7 @@ def main():
         (RECEIPT_ROWS, "test_receipts.py", RECEIPT_ROW_MUTATIONS),
         (RECEIPTS_SRC, "test_receipts.py", RECEIPT_MUTATIONS),
         (GATES_SRC, "test_receipts.py", RECEIPT_GATE_MUTATIONS),
+        (RECHECK_SRC, "test_recheck.py", RECHECK_MUTATIONS),
     ):
         res = mutate_target(src_path, test_file, mutations)
         if res is None:

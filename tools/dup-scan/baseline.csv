@@ -29,7 +29,7 @@ P,accent-token::modules/pbi-blend/two_tools_page.html,1,Studio's colours pasted 
 P,accent-token::modules/switchboard/communities/board.template.html,2,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::modules/switchboard/page.html,1,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::modules/tasks/tasks.css,2,Studio's colours pasted per page; the dark accent has drifted
-P,accent-token::project/ladder_page.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::team/project/ladder_page.html,1,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::semantic-layer/campaign/app.html,1,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::semantic-layer/ux/app.html,1,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::semantic-layer/ux/architecture_app.html,1,Studio's colours pasted per page; the dark accent has drifted
@@ -77,7 +77,7 @@ P,esc-helper::modules/pbi-blend/two_tools_page.html,1,"About 100 copies in 15 va
 P,esc-helper::modules/switchboard/communities/board.template.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::modules/switchboard/page.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::modules/tasks/tasks.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
-P,esc-helper::project/ladder_page.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::team/project/ladder_page.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/campaign/app.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/adapt/adapt.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/adapt/canvas.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
@@ -110,11 +110,11 @@ P,mutation-runner-inplace::modules/bi-blend/mutate.py,2,Edits the real source fi
 P,mutation-runner-js-loose::modules/bi-plugin/mutations.js,1,Counts a crash or a timeout as a caught mutation
 P,mutation-runner-js-loose::modules/bi-plugin/mutations_flows.js,1,Counts a crash or a timeout as a caught mutation
 P,mutation-runner-js-loose::modules/bi-plugin/mutations_recipes.js,1,Counts a crash or a timeout as a caught mutation
-P,mutation-runner-py::coordination/mutations.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
+P,mutation-runner-py::team/coordination/mutations.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
 P,mutation-runner-py::modules/bi-blend/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
 P,mutation-runner-py::modules/process-log/mutate.py,1,Landed on master 12-12 while wave 2 (PR 202) was merging; move onto tools/mutate in wave 3
 P,mutation-runner-py::modules/rights/mutate.py,1,Landed on master 12-12 while wave 2 (PR 202) was merging; move onto tools/mutate in wave 3
-P,mutation-runner-py::project/mutations.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
+P,mutation-runner-py::team/project/mutations.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
 P,audio-engine::modules/door/page.html,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
 P,audio-engine::modules/pocket/app/app.js,1,"Derpy Pocket is served from its own host so it can't load feel.js; its one sound switch lives in the phone's prefs. Bake feel.js in like rows.js later"
 P,esc-helper::modules/pruned/page.html,1,"Deliberate copy until a shared ui_core.js exists: the map builds SVG and panel markup as strings from rows, so every value is escaped (all five characters)"
@@ -126,3 +126,4 @@ P,esc-helper::data/examples/gearwell/pipeline/dashboard/page.html,1,Gearwell mea
 P,esc-helper::data/examples/gearwell/pipeline/reality/page.html,1,Gearwell reality viewer: self-contained page (also hosted alone); escapes all five characters; no shared ui_core.js on master yet
 P,audio-engine::data/examples/gearwell/pipeline/reality/page.html,1,"Gearwell reality viewer: self-contained page hosted alone, so feel.js can't load; sound off by default and remembered, like feel.js"
 P,accent-token::data/examples/gearwell/pipeline/reality/page.html,2,Gearwell reality viewer: its two looks (Ledger and Night shift) set their own accents; no generated tokens.css on master yet
+P,esc-helper::semantic-layer/ux/relationships/page.html,1,Round F relationships page: escapes all five characters; no shared ui_core.js on master yet

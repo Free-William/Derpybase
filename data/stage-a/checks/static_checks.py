@@ -152,7 +152,7 @@ class Data:
             if fn.endswith(".csv"):
                 self.fieldnames[fn], self.tables[fn] = read_csv(os.path.join(INPUTS, fn))
         _, self.planted = read_csv(os.path.join(STAGE, "planted", "planted_cases.csv"))
-        _, self.cast = read_csv(os.path.join(REPO, "cast", "cast-original.csv"))
+        _, self.cast = read_csv(os.path.join(REPO, "team", "cast", "cast-original.csv"))
         self.decisions_path = os.path.join(REPO, "scenario", "freeze-decisions-stage-a.md")
         with open(self.decisions_path, encoding="utf-8") as f:
             self.decisions = f.read()
@@ -1237,7 +1237,7 @@ def c7a_names(data):
                     if pat.search(val):
                         r.exceptions.append((fn, f"{fn} line {row['_line']} col {col}", f"{k} '{t}' in {val!r}"))
     r.notes.append(f"Searched every cell of all 55 input files, case-insensitive, whole-word, for {len(full)} full names/variants, "
-                   f"{len(fam)} family names and {len(given)} given names from cast/cast-original.csv. Any hit is reported, including "
+                   f"{len(fam)} family names and {len(given)} given names from team/cast/cast-original.csv. Any hit is reported, including "
                    "given-name hits inside invented provider names (judge each)")
     return r
 

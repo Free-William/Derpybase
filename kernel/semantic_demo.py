@@ -193,7 +193,7 @@ PAIRINGS = [
 
 
 def build(conn=None):
-    conn = conn or k.connect()
+    conn = conn or k.connect(real_clock=False)   # an invented timeline: recorded times run to 2099
     sl.install(conn, T0)
     rows = []
     for attr, meaning, typ, unit, allowed, extra in DATA_TERMS:
@@ -376,7 +376,7 @@ def _q(q):
 def later_batch(conn):
     """INVENTED, for the demonstration only: member P008 moves plan mid-2025, and one new claim arrives with a bill kind
     nobody has defined yet."""
-    sl.admit_rows(conn, "DEMO-LATER-ELIG", [("member:P008", "plan_code", "HMO-ADV", "2024-08-01", "2025-09-01"),
+    sl.admit_rows(conn, "DEMO-LATER-ELIG", [("member:P008", "plan_code", "HMO-ADV", "2024-08-01", "2025-08-31"),
                                             ("member:P008", "plan_code", "HMO-ADV-PLUS", "2025-09-01", "9999-12-31")], LATER_AT,
                   origin="observed", source="invented demo batch")
     e = "hwclm:HW-DEMO-1#1"

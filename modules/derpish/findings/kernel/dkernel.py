@@ -8,7 +8,7 @@ hold the row with a code, or admit it to the store step. Here that decision is r
 
   gate.csv       the decision table (11 rows, first match wins), each outcome with its rule and why
   facts.csv      the facts the gate reads per row, and how each is made (parse, join, group, lookup)
-  steps.csv      the gate as a Derpish program: 11 fields, 17 conditions, then the chain of either that
+  steps.csv      the gate as a Derpish program: 12 fields, 24 conditions, then the chain of either that
                  chain_rows() writes from gate.csv (so the table is the source, the chain is its lowering)
 
 The facts are made set-wise (one SQL statement per batch, parsing once per distinct text), and the gate runs on
@@ -73,58 +73,51 @@ def _day(s):
     return (dt.date(int(s[:4]), int(s[5:7]), int(s[8:10])) - lower.EPOCH).days
 
 
-TERM_SQL = """
-WITH t AS (
-  SELECT entity AS a, attr, value, approval,
-         row_number() OVER (PARTITION BY entity, attr ORDER BY approval = 'approved' DESC, IFNULL(valid_from, '') DESC,
-                            stmt_id DESC) AS rk
-  FROM current WHERE entity GLOB 'term:*' AND attr IN (%s))
-SELECT a, MAX(CASE WHEN attr = 'meaning' THEN value END), MAX(CASE WHEN attr = 'type' THEN value END),
-       MAX(CASE WHEN attr = 'allowed' THEN value END), MAX(CASE WHEN attr = 'blank_meaning' THEN value END),
-       CASE WHEN SUM(approval <> 'approved') = 0 THEN 'approved' WHEN SUM(approval = 'rejected') > 0 THEN 'rejected'
-            ELSE 'proposed' END
-FROM t WHERE rk = 1 GROUP BY a""" % ",".join("'%s'" % a for a in K.SEED_TERM_ATTRS)
+def term_facts(conn, attr, day):
+    """(state, type, allowed set or None, blank ok) for one attribute on one day: the kernel's own _term, so the
+    dictionary has one rule, kept as rows (kernel/rows/term-attrs.csv). A term is approved once its meaning and type
+    are; a proposed domain or blank meaning counts for nothing; only term rows in force on `day` count (cold read
+    2026-12-25, breaks 1 and 8). Called once per distinct (attribute, day), not per row."""
+    t = K._term(conn, attr, on=day)
+    if t is None or not t["meaning"] or not t["type"]:
+        return ("missing", t and t["type"], None, False)
+    allowed = t["allowed"]
+    return (t["approval"], t["type"], None if not allowed else {x.strip() for x in allowed.split("|")},
+            bool(t["blank_meaning"]))
 
 
-def terms(conn):
-    """{attr: (state, type, allowed set or None, blank ok)}: the dictionary, once per attribute (the kernel's _term,
-    set-wise)."""
-    out = {}
-    for a, meaning, typ, allowed, blank, appr in conn.execute(TERM_SQL):
-        a = a[5:]   # strip 'term:' in Python: SQLite's substr stops at a NUL, so two keys could merge (K2, Codex)
-        state = "missing" if not meaning or not typ else appr
-        out[a] = (state, typ, None if not allowed else {x.strip() for x in allowed.split("|")}, bool(blank))
-    return out
-
-
-def facts(conn, data):
+def facts(conn, data, learned_at=None):
     """The facts facts.csv names, as columns (one list per fact, one entry per data row; data: intake tuples as the
-    kernel reads them). Parsing runs once per distinct text; the dictionary once per attribute; versions is a group
-    count. Columns, not row dicts: every rung below reads lanes."""
+    kernel reads them). Parsing runs once per distinct text; the dictionary once per (attribute, day); versions is a
+    group count, overlaps the kernel's interval sweep. Columns, not row dicts: every rung below reads lanes.
+    learned_at: the unit's recorded time, whose day stands in for a missing valid_from (as in the kernel)."""
     links = {r["attr"] for r in rows("link-parts.csv")}
-    T = terms(conn)
     _rid, _srow, ent, attr, value, _src, _org, vf, vt = (list(c) for c in zip(*data)) if data else ([],) * 9
+    day = [f or (learned_at[:10] if learned_at else None) for f in vf]
+    tk = list(zip(attr, day))
+    T = {k: term_facts(conn, *k) for k in set(tk)}
+    over = K._overlaps(data)
     groups = {}
     for k, v in zip(zip(ent, attr, vf), zip(value, vt)):
         groups.setdefault(k, set()).add(v)
     days = {d: _day(d) for d in set(vf) | set(vt) if d is not None}
     bad = [int((f is not None and days[f] is None) or (t is not None and days[t] is None)) for f, t in zip(vf, vt)]
-    term = {a: T.get(a, ("missing", None, None, False)) for a in set(attr)}
-    fits = {(term[a][1], v): int(v is None or v.strip() == "" or (term[a][1] in K.TYPES and K._type_ok(term[a][1], v)))
-            for a, v in set(zip(attr, value))}
-    dom = {(a, v): int(v is None or v.strip() == "" or term[a][1] != "code" or term[a][2] is None or v in term[a][2])
-           for a, v in set(zip(attr, value))}
+    fits = {(T[k][1], v): int(v is None or v.strip() == "" or (T[k][1] in K.TYPES and K._type_ok(T[k][1], v)))
+            for k, v in set(zip(tk, value))}
+    dom = {(k, v): int(v is None or v.strip() == "" or T[k][1] != "code" or T[k][2] is None or v in T[k][2])
+           for k, v in set(zip(tk, value))}
     return {"bad bound": bad,
             "from": [LANE_LO if f is None or b else days[f] for f, b in zip(vf, bad)],
             "to": [LANE_HI if t is None or b else days[t] for t, b in zip(vt, bad)],
             "link part": [int(a in links and e.startswith("edge:")) for e, a in zip(ent, attr)],
-            "term": [term[a][0] for a in attr],
-            "known type": [int(term[a][1] in K.TYPES) for a in attr],
-            "fits type": [fits[(term[a][1], v)] for a, v in zip(attr, value)],
+            "term": [T[k][0] for k in tk],
+            "known type": [int(T[k][1] in K.TYPES) for k in tk],
+            "fits type": [fits[(T[k][1], v)] for k, v in zip(tk, value)],
             "versions": [len(groups[k]) for k in zip(ent, attr, vf)],
+            "overlaps": [int(k in over) for k in zip(ent, attr, vf)],
             "value": value,
-            "blank ok": [int(term[a][3]) for a in attr],
-            "in domain": [dom[k] for k in zip(attr, value)]}
+            "blank ok": [int(T[k][3]) for k in tk],
+            "in domain": [dom[k] for k in zip(tk, value)]}
 
 
 def as_rows(cols):
@@ -160,7 +153,9 @@ def lanes(prog, cols):
 
 
 def interpret(T, fact_rows):
-    return [dl.run(T, PROGRAM, SCOPE, {"row": f}) for f in fact_rows]
+    # The rows at the gate are staged, not yet approved; the gate program is itself approved (programs.csv), so
+    # rows/program-gate.csv lets it run on them (R8: programs wait at a gate too).
+    return [dl.run(T, PROGRAM, SCOPE, {"row": f}, data="proposed") for f in fact_rows]
 
 
 def program(T):
@@ -272,7 +267,7 @@ def _say(g, r, f, extra):
     bad = [d for d in (vf, vt) if d is not None and _day(d) is None]
     return g["says"].format(srow=srow, entity=ent, attr=attr, value=value, value_r=repr(value), source=source,
                             vf=vf, vt=vt, bad_r=repr(bad[0]) if bad else "", state=extra.get("state"),
-                            type=extra.get("type"))
+                            type=extra.get("type"), day=extra.get("day"))
 
 
 def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
@@ -290,13 +285,13 @@ def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
                             " WHERE batch_id = ? ORDER BY row_id", (batch_id,)).fetchall()
         if not data or any(r[2].startswith("term:") and r[3] in K.SEED_TERM_ATTRS for r in data) or \
                 conn.execute("SELECT 1 FROM admitted_batches WHERE batch_id = ?", (batch_id,)).fetchone() or \
-                K._time_problem(conn, learned_at):
+                K._time_problem(conn, learned_at) or \
+                any(K._name_problem("entity ID", r[2]) or K._name_problem("attribute name", r[3]) for r in data):
             return K.admit(conn, batch_id, learned_at)   # the paths this fork doesn't lower: the kernel answers
         ihash = K._input_hash(data, policy)
         data = sorted(data, key=K._authority(policy))
-        F = facts(conn, data)
+        F = facts(conn, data, learned_at)
         out = decide(T, F, rung, built)
-        tinfo = terms(conn)
         steps = [("read intake", "intake[%s]" % batch_id, "", "batch is not empty", "pass", "%d rows" % len(data)),
                  ("admit dictionary rows", "intake term:*", "store term:*", "seed attributes; supported types; one meaning per key (C8)",
                   "pass", "")]
@@ -310,8 +305,9 @@ def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
                 if r[1] in seen_bad:
                     continue
                 seen_bad.add(r[1])
-            st = tinfo.get(r[3], ("missing", None, None, False))
-            refusals.append(_say(gate[o], r, None, {"state": st[0], "type": st[1]}))
+            day = r[7] or learned_at[:10]
+            st = term_facts(conn, r[3], day)
+            refusals.append(_say(gate[o], r, None, {"state": st[0], "type": st[1], "day": day}))
         if refusals:
             steps.append(("gate data rows", "intake data", "store, holds", "complete approved term; type; domain; conflicts held",
                           "fail", "; ".join(refusals)))

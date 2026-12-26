@@ -1,0 +1,6 @@
+key,value
+name,repair-shop
+version,1
+scope,business/repair shop
+needs,business|tables
+says,Resolve integer revisions per job and total signed part quantities at unit prices in cents.

@@ -1,0 +1,9 @@
+program,scope,takes,gives,says,about,source
+repair job,business/repair shop,row,answer,repair job of {1},Read the job name.,B35 repair-shop
+repair revision,business/repair shop,row,answer,repair revision of {1},Read the whole revision number.,B35 repair-shop
+repair state,business/repair shop,row,answer,repair state of {1},Read the state.,B35 repair-shop
+checked state,business/repair shop,rows,answer,checked state of {1},Hold only jobs with different states at the greatest revision.,B35 repair-shop
+repair line,business/repair shop,row,answer,repair line of {1},Multiply signed quantity by unit cents.,B35 repair-shop
+repair bill,business/repair shop,rows,answer,repair bill of {1},Add up the cost in cents.,B35 repair-shop
+shop checked state,business/repair shop,rows,answer,shop checked state of {1},Give the last state of each job.,B35 repair-shop
+shop repair bill,business/repair shop,rows,answer,shop repair bill of {1},Add up the cost of parts for each job.,B35 repair-shop

@@ -1,0 +1,22 @@
+program,scope,step,name,word,args
+repair job,business/repair shop,1,answer,field,"row|""job"""
+repair revision,business/repair shop,1,answer,field,"row|""revision"""
+repair state,business/repair shop,1,answer,field,"row|""state"""
+checked state,business/repair shop,1,versions,group,rows|repair revision
+checked state,business/repair shop,2,numbers,keys of,versions
+checked state,business/repair shop,3,latest,last of,numbers
+checked state,business/repair shop,4,top,look up,versions|latest
+checked state,business/repair shop,5,states,each,top|repair state
+checked state,business/repair shop,6,distinct,count different,states
+checked state,business/repair shop,7,conflict,more than,distinct|1
+checked state,business/repair shop,8,choice,last of,states
+checked state,business/repair shop,9,answer,held when,"conflict|choice|""conflicting latest states"""
+repair line,business/repair shop,1,qty,whole number field,"row|""qty"""
+repair line,business/repair shop,2,price,whole number field,"row|""cents"""
+repair line,business/repair shop,3,answer,times,qty|price
+repair bill,business/repair shop,1,amounts,each,rows|repair line
+repair bill,business/repair shop,2,answer,add up,amounts
+shop checked state,business/repair shop,1,jobs,group,rows|repair job
+shop checked state,business/repair shop,2,answer,each pile,jobs|checked state
+shop repair bill,business/repair shop,1,jobs,group,rows|repair job
+shop repair bill,business/repair shop,2,answer,each pile,jobs|repair bill

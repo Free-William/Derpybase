@@ -1,16 +1,17 @@
 rule,outcome,gate row,bad,reversed,link,no term,approved,typed,fits,disagree,overlaps,empty,blank meant,listed,combinations
 1,bad bound,1,Y,-,-,-,-,-,-,-,-,-,-,-,2048
-2,reversed,2,N,Y,-,-,-,-,-,-,-,-,-,-,1024
+2,reversed link,2,N,Y,Y,-,-,-,-,-,-,-,-,-,512
 3,link disagree,3,N,N,Y,-,-,-,-,-,Y,-,-,-,256
 4,link disagree,3,N,N,Y,-,-,-,-,Y,-,-,-,-,256
 5,link part,4,N,N,Y,-,-,-,-,N,N,-,-,-,128
-6,no term,5,N,N,N,Y,-,-,-,-,-,-,-,-,256
-7,unapproved,6,N,N,N,N,N,-,-,-,-,-,-,-,128
-8,odd type,7,N,N,N,-,Y,N,-,-,-,-,-,-,128
-9,misfit,8,N,N,N,-,Y,Y,N,-,-,-,-,-,64
-10,disagree,9,N,N,N,-,Y,Y,Y,Y,-,-,-,-,32
-11,disagree,9,N,N,N,-,Y,Y,Y,-,Y,-,-,-,32
-12,blank unexplained,10,N,N,N,-,Y,Y,-,N,N,Y,N,-,8
-13,off list,11,N,N,N,-,Y,Y,Y,N,N,-,-,N,8
-14,blank explained,12,N,N,N,-,Y,Y,-,N,N,Y,Y,-,8
-15,always,13,N,N,N,-,Y,Y,Y,N,N,N,-,Y,4
+6,no term,5,N,-,N,Y,-,-,-,-,-,-,-,-,512
+7,unapproved,6,N,-,N,N,N,-,-,-,-,-,-,-,256
+8,odd type,7,N,-,N,-,Y,N,-,-,-,-,-,-,256
+9,misfit,8,N,-,N,-,Y,Y,N,-,-,-,-,-,128
+10,reversed,9,N,Y,N,-,Y,Y,Y,-,-,-,-,-,64
+11,disagree,10,N,N,N,-,Y,Y,Y,Y,-,-,-,-,32
+12,disagree,10,N,N,N,-,Y,Y,Y,-,Y,-,-,-,32
+13,blank unexplained,11,N,N,N,-,Y,Y,-,N,N,Y,N,-,8
+14,off list,12,N,N,N,-,Y,Y,Y,N,N,-,-,N,8
+15,blank explained,13,N,N,N,-,Y,Y,-,N,N,Y,Y,-,8
+16,always,14,N,N,N,-,Y,Y,Y,N,N,N,-,Y,4

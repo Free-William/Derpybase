@@ -97,7 +97,7 @@ def facts(conn, data, learned_at=None):
     day = [f or (learned_at[:10] if learned_at else None) for f in vf]
     tk = list(zip(attr, day))
     T = {k: term_facts(conn, *k) for k in set(tk)}
-    over = K._overlaps(data)
+    over = {k[:3] for k in K._overlaps(data)}   # the kernel keys overlaps by retry sequence too; outside a retry it is 0
     groups = {}
     for k, v in zip(zip(ent, attr, vf), zip(value, vt)):
         groups.setdefault(k, set()).add(v)
@@ -430,7 +430,8 @@ def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
         if not data or any(r[2].startswith("term:") and r[3] in K.SEED_TERM_ATTRS for r in data) or \
                 conn.execute("SELECT 1 FROM admitted_batches WHERE batch_id = ?", (batch_id,)).fetchone() or \
                 K._time_problem(conn, learned_at) or \
-                any(K._name_problem("entity ID", r[2]) or K._name_problem("attribute name", r[3]) for r in data):
+                any(K._name_problem("entity ID", r[2]) or K._name_problem("attribute name", r[3])
+                    or (r[2][:5] in ("term:", "edge:") and K._name_problem("name", r[2][5:])) for r in data):
             return K.admit(conn, batch_id, learned_at)   # the paths this fork doesn't lower: the kernel answers
         ihash = K._input_hash(data, policy)
         data = sorted(data, key=K._authority(policy))
@@ -498,10 +499,14 @@ def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
             for kind, items in segments:
                 if kind == "hold":
                     base = conn.execute("SELECT IFNULL(MAX(hold_id), 0) FROM holds").fetchone()[0]
+                    # the hold's place in write order, as the kernel's _hold records it (v0.3.8: never minutes)
+                    after = conn.execute("SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE admitted_in <> ?",
+                                         (batch_id,)).fetchone()[0]
                     conn.executemany("INSERT INTO holds (hold_id, batch_id, source_row, entity, attr, value, source, origin,"
-                                     " valid_from, valid_to, code, reason, held_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                     " valid_from, valid_to, code, reason, held_at, after_stmt)"
+                                     " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                                      [(base + i + 1, batch_id, r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8],
-                                       gate[o]["outcome"], _say(gate[o], r, None, {}), learned_at)
+                                       gate[o]["outcome"], _say(gate[o], r, None, {}), learned_at, after)
                                       for i, (r, o) in enumerate(items)])
                     conn.executemany("INSERT INTO outcomes VALUES (?,?,?,?,?,?,?,?,?)",
                                      [(batch_id, r[1], r[2], r[3], "held", base + i + 1, r[4], r[5], r[6])

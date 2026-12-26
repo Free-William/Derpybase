@@ -17,7 +17,7 @@ permissions:
 jobs:
   kernel:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45   # mutations (~11 min), semantic layer (~13 min) and Cedar Valley (~6 min) outgrew 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

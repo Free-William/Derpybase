@@ -33,9 +33,9 @@ NotebookLM handles Markdown and text well, and CSV support varies by version and
 | 12 | `docs/04-reading-the-data.md` and `docs/notebooklm/data-in-words.md` | The data, in words |
 | 13 | `scenario/freeze-decisions-stage-a.md` | The decisions with IDs |
 | 14 | `scenario/flagship-test-scenarios-v0.2.md` | The whole catalogue of cases |
-| 15 | `decision-trail/README.md` | Why each decision was made, and by whom |
+| 15 | `team/decision-trail/README.md` | Why each decision was made, and by whom |
 
-Optional extras: `docs/05-glossary.md`, and the individual team messages in `decision-trail/messages/`, for "how did the team decide X?" questions.
+Optional extras: `docs/05-glossary.md`, and the individual team messages in `team/decision-trail/messages/`, for "how did the team decide X?" questions.
 
 ## 2. Set the notebook's instructions
 

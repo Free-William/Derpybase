@@ -1,5 +1,5 @@
 measure,value,note
-C table keys checked,2048,0 differ
-"Verilog rules = Verilog table, all 2,048 keys",proved,Yosys miter + SAT
-"4-input FPGA lookup tables, gate_rules",21,yosys techmap + abc -lut 4
-"4-input FPGA lookup tables, gate_lut",52,yosys techmap + abc -lut 4
+C table keys checked,4096,0 differ
+"Verilog rules = Verilog table, all 4,096 keys",proved,Yosys miter + SAT
+"4-input FPGA lookup tables, gate_rules",23,yosys techmap + abc -lut 4
+"4-input FPGA lookup tables, gate_lut",50,yosys techmap + abc -lut 4

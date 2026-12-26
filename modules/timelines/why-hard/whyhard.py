@@ -7,11 +7,12 @@
   rows/paths.csv   the paths the walk turned up, with a first try, a verdict and whether it was late
   rows/curation_steps.csv, lens.csv, responsible.csv   the curation-won re-walk, the two lenses compared, and what
                    the always-responsible Derpish has that ours doesn't
+  rows/documents.csv   every kind of document that holds process or data, and the standards that curate it
   rows/gaps.csv    one row per host reason: what Derpish, architecture or data still lacks to take it over
 The code only joins those rows to the architecture walk's measured host lines and checks them.
 
   python3 whyhard.py build   writes views/roots.csv (host lines per root)
-  python3 whyhard.py check   W1-W11 below; exit 1 on any failure"""
+  python3 whyhard.py check   W1-W12 below; exit 1 on any failure"""
 import csv
 import os
 import sys
@@ -127,11 +128,26 @@ def check():
             fails.append("W11 %s has no measure or owner" % r["id"])
         if r["ours_today"] == "yes" and not r["evidence"].strip():
             fails.append("W11 %s is marked met with no evidence" % r["id"])
+    # W12: Will (12-25 21:02Z): curation is not just code but any document that holds process or data someone may
+    # look up later; every kind of document names standards that exist, and no standard layer is left without one
+    std = {r["id"] for r in rows("responsible")}
+    for d in rows("documents"):
+        ids = [x for x in d["standards"].split("|") if x]
+        if not ids or any(x not in std for x in ids):
+            fails.append("W12 document kind %r names no known standard" % d["kind"])
+        if d["holds"] not in ("process", "data", "both"):
+            fails.append("W12 document kind %r: holds must be process, data or both" % d["kind"])
+        if d["ours_today"] not in ("none", "partly", "yes"):
+            fails.append("W12 document kind %r: ours_today must be none, partly or yes" % d["kind"])
+    named = {x for d in rows("documents") for x in d["standards"].split("|")}
+    for r in rows("responsible"):
+        if r["layer"] == "documents" and r["id"] not in named:
+            fails.append("W12 documents standard %s is named by no document kind" % r["id"])
     return fails
 
 
 def standards_view():
-    """The curation-won standards as one to-do list: the always-responsible gaps and the host-reason gaps."""
+    """The curation-first standards as one to-do list: the always-responsible gaps and the host-reason gaps."""
     out = [{"id": r["id"], "layer": r["layer"], "standard": r["has"], "status": r["ours_today"],
             "measure": r["measure"], "owner": r["owner"], "evidence": r["evidence"]} for r in rows("responsible")]
     out += [{"id": "H-" + g["kind"], "layer": "host code", "standard": g["missing"], "status": g["status"],
@@ -148,7 +164,7 @@ def build():
         w.writeheader()
         w.writerows(st)
     met = sum(r["status"] in ("yes", "closed") for r in st)
-    print("  curation-won standards: %d of %d met" % (met, len(st)))
+    print("  curation-first standards: %d of %d met" % (met, len(st)))
     out, total = roots_view()
     os.makedirs(os.path.join(HERE, "views"), exist_ok=True)
     with open(os.path.join(HERE, "views", "roots.csv"), "w", newline="", encoding="utf-8") as f:
@@ -168,5 +184,5 @@ if __name__ == "__main__":
     for x in f:
         print("FAIL", x)
     print("why-hard: %d steps, %d roots, %d paths, %s" % (len(rows("steps")), len(rows("roots")), len(rows("paths")),
-                                                          "W1-W11 pass" if not f else "%d failures" % len(f)))
+                                                          "W1-W12 pass" if not f else "%d failures" % len(f)))
     sys.exit(1 if f else 0)

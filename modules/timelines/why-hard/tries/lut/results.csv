@@ -1,13 +1,13 @@
 measure,value,note
-lookup rows,2048,2^11 combinations of the gate's yes/no inputs
-impossible rows,1088,keys implied.csv rules out
-gate rows reachable,13 of 13,bad bound|reversed|link disagree|link part|no term|unapproved|odd type|misfit|disagree|blank unexplained|off list|blank explained|always
-combinations won per gate row,,bad bound 480|reversed 240|link disagree 60|link part 60|no term 40|unapproved 40|odd type 20|misfit 8|disagree 6|blank unexplained 1|off list 2|blank explained 1|always 2
-"decision-table rules, term states only",14,folded with only the term's three states as don't-care
-decision-table rules with implied.csv,13,"Y/N/- form, expands back to the lookup exactly"
-distinct keys seen in batches,70,none breaks implied.csv
-batch rows checked,16000,outcomes seen: always 144|bad bound 2211|blank explained 24|blank unexplained 103|disagree 8538|link disagree 2695|link part 14|misfit 653|no term 1005|off list 17|reversed 138|unapproved 458
+lookup rows,4096,2^12 combinations of the gate's yes/no inputs
+impossible rows,2176,keys implied.csv rules out
+gate rows reachable,14 of 14,bad bound|reversed link|link disagree|link part|no term|unapproved|odd type|misfit|reversed|disagree|blank unexplained|off list|blank explained|always
+combinations won per gate row,,bad bound 960|reversed link 240|link disagree 180|link part 60|no term 160|unapproved 160|odd type 80|misfit 32|reversed 24|disagree 18|blank unexplained 1|off list 2|blank explained 1|always 2
+"decision-table rules, term states only",17,folded with only the term's three states as don't-care
+decision-table rules with implied.csv,16,"Y/N/- form, expands back to the lookup exactly"
+distinct keys seen in batches,92,none breaks implied.csv
+batch rows checked,4801,outcomes seen: always 2|bad bound 761|blank unexplained 4|disagree 2425|link disagree 801|misfit 241|no term 373|reversed 19|reversed link 6|unapproved 169
 rows differing from the interpreter,0,lookup vs Derpish interpreter
-interpreter s,1.824,"the spec, row by row"
-C chain s,0.0227,"metal ladder C, includes lane packing"
-lookup s,0.0075,"numpy: 11 compares to bits, one gather"
+interpreter s,0.6605,"the spec, row by row"
+C chain s,0.0063,"metal ladder C, includes lane packing"
+lookup s,0.0014,"numpy: 12 compares to bits, one gather"

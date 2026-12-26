@@ -43,6 +43,33 @@ T = lang.Language()
 
 # ---------------------------------------------------------------------------------------------------- 1 the rows' own checks
 def t1_checks():
+    import tempfile
+    with tempfile.TemporaryDirectory() as folder:
+        with open(os.path.join(folder, "terms.csv"), "w", encoding="utf-8") as f:
+            f.write("scope,term,means,source,review_by\n"
+                    "shop,price,Price in cents,fixture,2024-02-29\n"
+                    "shop/new,price,New price in cents,fixture,2024-03-31\n"
+                    "shop/bad,price,Unclear date,fixture,2024-02-30\n")
+        with open(os.path.join(folder, "programs.csv"), "w", encoding="utf-8") as f:
+            f.write("program,scope,takes,gives\nquote,,price,price\n")
+        import shutil  # the program gate (R8) is core rows: a fixture folder carries the real ones
+        shutil.copy(os.path.join(HERE, "rows", "program-gate.csv"), folder)
+        terms = lang.Language(folder)
+
+        def quote(scope, day):
+            return lang.run(terms, "quote", scope, {"price": 0}, review_on=day)
+
+        day = D(2024, 3, 1)
+        stale = quote("shop/old", day)
+        ok(isinstance(stale, lang.Held) and stale.kind == "cannot judge" and
+           "price" in stale.note and "2024-02-29" in stale.note, "R11 overdue inherited term asks for review")
+        ok(quote("shop", D(2024, 2, 29)) == 0, "R11 review day is inclusive")
+        ok(quote("shop/new", day) == 0, "R11 nearest scope has its own deadline")
+        ok(isinstance(quote("shop/bad", day), lang.Held), "R11 malformed deadline holds")
+        ok(isinstance(lang.run(terms, "quote", "shop", {"price": 0}), lang.Held),
+           "R11 missing review clock holds")
+        ok(quote("other", None) == 0, "R11 unrelated scope keeps original zero")
+
     for cid, good, bad in lang.check(T):
         ok(good, "check %s %s" % (cid, "" if good else bad[:3]))
 
@@ -1688,23 +1715,6 @@ def t47_outer_program_names():
         ok(not lang.round_trip(T, *key) and all(
             lang.run(T, *key, dict(left=a, right=b)) == b == ns["answer"](a, b) == loaded(a, b)
             for a, b in pairs), "%r picks right in both input orders" % name)
-
-
-def t_python_docstrings():
-    """C55. Row text survives both standalone export and loading, including public wrappers."""
-    import compile as cp
-    t = lang.Language()
-    key = ("day level", "calendar")
-    day = D(2026, 12, 21)
-    row = t.programs[key]
-    for about in (r"Read day\Up", r"Read day\next", 'Read "day"', "one\r\ntwo", "a\0b"):
-        row["about"] = about
-        expected = "%s (%s, set at %s)" % (about, row["says"], row["scope"])
-        ns = {}
-        exec(cp.to_python(t, *key), ns)
-        want = lang.run(t, *key, {"day": day})
-        ok(all(fn(day) == want == day and fn.__doc__ == expected
-               for fn in (ns["answer"], cp.load_python(t, *key))), "literal description " + repr(about))
 
 
 def t_python_docstrings():

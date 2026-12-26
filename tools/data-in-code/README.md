@@ -60,7 +60,7 @@ From `findings/survey-after.csv`, largest first:
 - the dossier and data-catalog sample makers (about 160 lines of invented sample rows);
 - Studio `app.html`'s planner synonyms, which should join the shared vocabulary;
 - the Flows `WORDS` and journeys `triage.js` zones;
-- `project/build_project.py`;
+- `team/project/build_project.py`;
 - the ossie bridge's remaining maps.
 
 The decision forks are rows in `modules/forks` (`fork:dic-*`).

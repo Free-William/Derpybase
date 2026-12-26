@@ -1,0 +1,10 @@
+model,node,e,cat,element,run,judge
+claude-haiku-a,cb011,1,C04,six weeks ahead,L,K
+claude-haiku-c,cb011,1,C04,six weeks ahead,L,K
+claude-haiku-c,cg010,2,C05,Each must seat six individual players,K,L
+claude-haiku-b,cb016,1,C06,replace missing forecast,L,K
+claude-haiku-c,cb016,1,C06,replace missing forecast,L,K
+claude-haiku-a,cg065,1,C11,Mark the top three bags by weight,L,K
+claude-haiku-b,cg065,1,C11,Mark the top three bags by weight,L,K
+claude-haiku-c,cg065,1,C11,Mark the top three bags by weight,L,K
+claude-haiku-c,cg104,1,C12,Flag upward moves since last week,K,L

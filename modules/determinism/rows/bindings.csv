@@ -1,0 +1,129 @@
+model,node,e,reply,program
+claude-haiku-a,cb001,1,"missing: the weekday of each sale (no word gives a day of the week)
+missing: the moment each loaf sold out (no word gives a sell-out time)
+first n of(in order of(loaves; sell-out moment); 3)","[""first n of"", [""in order of"", ""$x"", ""ascending""], 3]"
+claude-haiku-b,cb001,1,"keep(sales; is(field(sale; ""day""); ""Saturday""))
+in order of(#1; field(sale; ""sold out""))
+first n of(#2; 3)
+field(#3; ""loaf"")","[""first n of"", [""in order of"", ""$x"", ""ascending""], 3]"
+claude-haiku-c,cb001,1,"keep(sales; is(field(sale; ""weekday""); ""Saturday""))
+group(#1; field(sale; ""loaf""))
+first n of(in order of(keys of(#2); field(#2; ""sold out time"")); 3)
+missing: the time each loaf sold out, and what ""earliest"" means across loaves, are not given as fields","[""first n of"", [""in order of"", ""$x"", ""ascending""], 3]"
+claude-haiku-a,cg010,1,"first n of(in order of(keep(games; both(at least(seats; 6); not(is(team game; ""yes"")))); playing time); 2)","[""first n of"", [""in order of"", ""$x"", ""ascending""], 2]"
+claude-haiku-b,cg010,1,"first n of(in order of(keep(games; both(at least(field(game; ""max players""); 6); not(is(field(game; ""teams""); ""yes"")))); field(game; ""length"")); 2)","[""first n of"", [""in order of"", ""$x"", ""ascending""], 2]"
+claude-haiku-c,cg010,1,"first n of(in order of(keep(games; at least(field(game; ""seats""); 6)); field(game; ""length"")); 2)
+missing: ""without teams"" has no team filter word","[""first n of"", [""in order of"", ""$x"", ""ascending""], 2]"
+claude-haiku-a,cg065,1,"first n of(in order of(bags; weight on slip); 3)
+missing: the fullest first (in order of gives earliest first)
+your way(""the map""; ""mark those bags"")","[""first n of"", [""in order of"", ""$x"", ""ascending""], 3]"
+claude-haiku-b,cg065,1,"first n of(in order of(bags; field(bag; ""weight"")); 3)
+missing: heaviest first (in order of puts the lightest first)","[""first n of"", [""in order of"", ""$x"", ""ascending""], 3]"
+claude-haiku-c,cg065,1,"first n of(in order of(""the bags""; field(bag; ""weight"")); 3)
+missing: ""fullest"" needs descending order; ""mark on the map"" has no word","[""first n of"", [""in order of"", ""$x"", ""ascending""], 3]"
+claude-haiku-a,cg099,1,"first n of(in order of(keep(edits; is(clean; ""yes"")); length); 3)","[""first n of"", [""in order of"", ""$x"", ""ascending""], 3]"
+claude-haiku-b,cg099,1,"first n of(in order of(keep(tracks; is(field(track; ""edit""); ""clean"")); field(track; ""length"")); 3)","[""first n of"", [""in order of"", ""$x"", ""ascending""], 3]"
+claude-haiku-c,cg099,1,"keep(""the edits""; is(field(edit; ""clean""); ""yes""))
+first n of(in order of(#1; field(edit; ""length"")); 3)","[""first n of"", [""in order of"", ""$x"", ""ascending""], 3]"
+claude-haiku-b,cb001,2,"keep(sales; is(field(sale; ""day""); ""Saturday""))
+in order of(#1; field(sale; ""sold out""))
+first n of(#2; 3)
+field(#3; ""loaf"")","[""is"", ""$x"", ""Saturday""]"
+claude-haiku-c,cb001,2,"keep(sales; is(field(sale; ""weekday""); ""Saturday""))
+group(#1; field(sale; ""loaf""))
+first n of(in order of(keys of(#2); field(#2; ""sold out time"")); 3)
+missing: the time each loaf sold out, and what ""earliest"" means across loaves, are not given as fields","[""is"", ""$x"", ""Saturday""]"
+claude-haiku-a,cb002,1,each(loaves; keep(days; at least(bakes of this loaf that day; 20))),"[""at least"", ""$x"", 20]"
+claude-haiku-b,cb002,1,"group(keep(bakes; is(field(bake; ""loaf""); ""that loaf"")); field(bake; ""day""))
+count each(#1)
+keep(#1; at least(#2; 20))","[""at least"", ""$x"", 20]"
+claude-haiku-c,cb002,1,"keep(days; at least(field(day; ""loaf count""); 20))
+count(#1)
+missing: ""that loaf"" names no loaf; the step needs one loaf named per run","[""at least"", ""$x"", 20]"
+claude-haiku-a,cb011,1,keep(leases; is within(lease end date; today; 42)),"[""is within"", ""$x"", 0, 42]"
+claude-haiku-c,cb011,1,"keep(leases; is within(field(lease; ""end date""); ""today""; 42))
+missing: ""six weeks"" is written as 42 days","[""is within"", ""$x"", 0, 42]"
+claude-haiku-b,cb011,1,"keep(leases; days after within(field(lease; ""end date""); today; 42))","[""is between"", ""$x"", 0, 42]"
+claude-haiku-a,cb014,2,either(not(is(chapel time; our ticket time)); chapel time; our ticket time),"[""either"", [""not"", [""is"", ""$x"", ""$y""]], ""$x"", ""$y""]"
+claude-haiku-a,cb016,1,either(is empty(forecast); last Friday's sales; forecast),"[""either"", [""is empty"", ""$x""], ""$y"", ""$x""]"
+claude-haiku-b,cb016,1,"either(is empty(forecast); ""last Friday's sales""; forecast)","[""either"", [""is empty"", ""$x""], ""last Friday's sales"", ""$x""]"
+claude-haiku-c,cb016,1,"either(is empty(""the forecast""); ""last Friday's sales""; ""the forecast"")","[""either"", [""is empty"", ""the forecast""], ""$y"", ""the forecast""]"
+claude-haiku-a,cb017,1,keep(alterations; more than(count(redos of this alteration); 1)),"[""more than"", ""$x"", 1]"
+claude-haiku-b,cb017,1,"group(redos; field(redo; ""alteration""))
+count each(#1)
+keep(keys of(#1); more than(#2; 1))","[""more than"", ""$x"", 1]"
+claude-haiku-c,cb017,1,"group(alterations; field(alteration; ""job""))
+count each(#1)
+keep(keys of(#1); more than(#2; 1))","[""more than"", ""$x"", 1]"
+claude-haiku-a,cb017,2,keep(alterations; more than(count(redos of this alteration); 1)),"[""more than"", ""$x"", 1]"
+claude-haiku-b,cb017,2,"group(redos; field(redo; ""alteration""))
+count each(#1)
+keep(keys of(#1); more than(#2; 1))","[""more than"", ""$x"", 1]"
+claude-haiku-c,cb017,2,"group(alterations; field(alteration; ""job""))
+count each(#1)
+keep(keys of(#1); more than(#2; 1))","[""more than"", ""$x"", 1]"
+claude-haiku-a,cb025,1,"each(classes; divided by(roll length in cm; 30))
+missing: rounding down to whole strips (rounded to goes to the nearest whole number, not down)","[""divided by"", ""$x"", 30]"
+claude-haiku-b,cb025,1,"each(classes; divided by(roll length; 30))
+missing: rounding down to whole strips (rounded to rounds to the nearest place, not down)","[""divided by"", ""$x"", 30]"
+claude-haiku-c,cb025,1,"each(classes; divided by(field(class; ""roll length""); 30))
+missing: ""full strips"" (round down) is not available; rounded to goes to the nearest
+missing: centimetres against the roll's unit needs a conversion word","[""divided by"", ""$x"", 30]"
+claude-haiku-a,cb025,2,"each(classes; divided by(roll length in cm; 30))
+missing: rounding down to whole strips (rounded to goes to the nearest whole number, not down)","[""divided by"", ""$x"", 30]"
+claude-haiku-b,cb025,2,"each(classes; divided by(roll length; 30))
+missing: rounding down to whole strips (rounded to rounds to the nearest place, not down)","[""divided by"", ""$x"", 30]"
+claude-haiku-c,cb025,2,"each(classes; divided by(field(class; ""roll length""); 30))
+missing: ""full strips"" (round down) is not available; rounded to goes to the nearest
+missing: centimetres against the roll's unit needs a conversion word","[""divided by"", ""$x"", 30]"
+claude-haiku-a,cb034,1,keep(items; is(date; today)),"[""is"", ""$x"", 0]"
+claude-haiku-b,cb034,1,"hand to(""walk-ins""; keep(items; is(field(item; ""date""); today)))","[""is"", ""$x"", 0]"
+claude-haiku-c,cb034,1,"keep(items; is(field(item; ""date""); ""today""))
+missing: ""set aside"" has no word; keep returns the list","[""is"", ""$x"", 0]"
+claude-haiku-a,cb044,1,each(foster homes; keep(dogs; less than(dog weight; home weight limit))),"[""less than"", ""$x"", ""$y""]"
+claude-haiku-b,cb044,1,"each(homes; keep(dogs; less than(field(dog; ""weight""); field(home; ""weight limit""))))","[""less than"", ""$x"", ""$y""]"
+claude-haiku-c,cb044,1,"each(homes; keep(dogs; less than(field(dog; ""weight""); field(home; ""weight limit""))))
+missing: ""match"" (pair a home with a dog) has no word","[""less than"", ""$x"", ""$y""]"
+claude-haiku-a,cb044,2,each(foster homes; keep(dogs; less than(dog weight; home weight limit))),"[""less than"", ""$x"", ""$y""]"
+claude-haiku-b,cb044,2,"each(homes; keep(dogs; less than(field(dog; ""weight""); field(home; ""weight limit""))))","[""less than"", ""$x"", ""$y""]"
+claude-haiku-c,cb044,2,"each(homes; keep(dogs; less than(field(dog; ""weight""); field(home; ""weight limit""))))
+missing: ""match"" (pair a home with a dog) has no word","[""less than"", ""$x"", ""$y""]"
+claude-haiku-a,cb078,2,first n of(keep(dance tracks; less than(track length; 4 minutes)); 5),"[""less than"", ""$x"", 240]"
+claude-haiku-b,cb078,2,"first n of(keep(tracks; both(is(field(track; ""genre""); ""dance""); less than(field(track; ""length""); ""4:00""))); 5)","[""less than"", ""$x"", 240]"
+claude-haiku-c,cb078,2,"keep(tracks; is(field(track; ""genre""); ""dance""))
+first n of(keep(#1; less than(field(track; ""length""); ""four minutes"")); 5)
+missing: ""queue"" has no word","[""less than"", ""$x"", 240]"
+claude-haiku-a,cb097,1,each(ingredients; times(amount; divided by(10; 6))),"[""times"", ""$x"", [""divided by"", 10, 6]]"
+claude-haiku-b,cb097,1,each(ingredients; times(amount; divided by(10; 6))),"[""times"", ""$x"", [""divided by"", 10, 6]]"
+claude-haiku-c,cb097,1,"each(ingredients; times(field(ingredient; ""amount""); divided by(10; 6)))","[""times"", ""$x"", [""divided by"", 10, 6]]"
+claude-haiku-a,cb099,1,minus(heating bill after rent rise; heating bill before rent rise),"[""minus"", ""$x"", ""$y""]"
+claude-haiku-b,cb103,2,"keep(shelves; less than(field(shelf; ""length""); smallest of(boards)))","[""less than"", ""$x"", ""$y""]"
+claude-haiku-c,cb103,2,"keep(shelves; less than(field(shelf; ""length""); field(smallest of(boards); ""length"")))
+missing: ""cut"" (saw a shelf from a board) has no word","[""less than"", ""$x"", ""$y""]"
+claude-haiku-a,cg010,2,"first n of(in order of(keep(games; both(at least(seats; 6); not(is(team game; ""yes"")))); playing time); 2)","[""at least"", ""$x"", 6]"
+claude-haiku-b,cg010,2,"first n of(in order of(keep(games; both(at least(field(game; ""max players""); 6); not(is(field(game; ""teams""); ""yes"")))); field(game; ""length"")); 2)","[""at least"", ""$x"", 6]"
+claude-haiku-c,cg010,2,"first n of(in order of(keep(games; at least(field(game; ""seats""); 6)); field(game; ""length"")); 2)
+missing: ""without teams"" has no team filter word","[""at least"", ""$x"", 6]"
+claude-haiku-a,cg019,1,keep(readings; is(reading; rounded to(raw reading; 0))),"[""is"", ""$y"", [""rounded to places"", ""$x"", 0]]"
+claude-haiku-b,cg019,1,"keep(readings; is(field(reading; ""shown""); rounded to(field(reading; ""raw""); 0)))","[""is"", ""$y"", [""rounded to places"", ""$x"", 0]]"
+claude-haiku-c,cg019,1,"keep(readings; is(field(reading; ""logged value""); rounded to(field(reading; ""raw value""); 0)))
+missing: ""lab book"" is not a source word","[""is"", ""$y"", [""rounded to places"", ""$x"", 0]]"
+claude-haiku-a,cg031,1,minus(my share from bill emailed yesterday; my share from May bill),"[""minus"", ""$x"", ""$y""]"
+claude-haiku-b,cg031,1,"minus(field(bill; ""share yesterday""); field(bill; ""share May""))","[""minus"", ""$x"", ""$y""]"
+claude-haiku-a,cg066,1,"each(weights; rounded to(weight; 0))
+missing: keeping the raw list for next year (no word for saving a copy)","[""rounded to places"", ""$x"", 0]"
+claude-haiku-b,cg066,1,"each(weights; rounded to(weight; 0))
+do(""keep the raw list for next year"")","[""rounded to places"", ""$x"", 0]"
+claude-haiku-c,cg066,1,"each(""the weights""; rounded to(field(weight; ""value""); 0))
+missing: ""keep the raw list for next year"" has no word for storing a copy","[""rounded to places"", ""$x"", 0]"
+claude-haiku-a,cg094,1,"held when(is(refunds cleared; ""no""); rounded to(increase; 0); ""provisional"")","[""rounded to places"", ""$x"", 0]"
+claude-haiku-b,cg094,1,"unsure as(""worked out or guess""; rounded to(increase; 0))
+wait for(""refunds clear""; 14)","[""rounded to places"", ""$x"", 0]"
+claude-haiku-c,cg094,1,"rounded to(field(increase; ""amount""); 0)
+missing: ""provisional"" has no word; ""until the refunds clear"" has no deadline word","[""rounded to places"", ""$x"", 0]"
+claude-haiku-a,cg104,1,"keep(flavours; less than(rank this week; rank last week))
+unsure as(cannot judge; rank from smudged tally)","[""less than"", ""$x"", ""$y""]"
+claude-haiku-b,cg104,1,"keep(flavours; less than(field(f; ""rank now""); field(f; ""rank last week"")))
+unsure as(""cannot judge""; keep(flavours; is(field(f; ""tally""); ""smudged"")))","[""less than"", ""$x"", ""$y""]"
+claude-haiku-c,cg104,1,"keep(""the flavours""; more than(field(flavour; ""rank last week""); field(flavour; ""rank now"")))
+unsure as(""readings""; ""the rank from the smudged tally"")","[""more than"", ""$y"", ""$x""]"

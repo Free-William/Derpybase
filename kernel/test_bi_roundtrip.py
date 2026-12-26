@@ -1390,5 +1390,213 @@ class LensEscapingAndScale(unittest.TestCase):
             self.assertTrue(all(v["value"] == 4 for v in r.values()))
         self.assertEqual(walks[0], walks[1], "row walks grow with the number of groups: %s" % walks)
 
+
+def _two_facts(n1, n2):
+    """three_state with its fact table copied under two names and a second dimension, so the model isn't a tree for
+    Tableau and splits into one data source per fact. Each fact's rows carry their own cost (1000 vs 2000 cents)."""
+    import copy
+    ir = mf.three_state()
+    fact = b.table(ir, "Repair cost")
+    rel = [r for r in ir["relationships"] if r["from_table"] == "Repair cost"][0]
+    ir["tables"] = [t for t in ir["tables"] if t["name"] != "Repair cost"]
+    ir["relationships"] = [r for r in ir["relationships"] if r["from_table"] != "Repair cost"]
+    ir["holds"] = []
+    r2 = copy.deepcopy(b.table(ir, "Region"))
+    r2["name"] = "Region2"
+    ir["tables"].append(r2)
+    for i, n in enumerate((n1, n2)):
+        t = copy.deepcopy(fact)
+        t["name"], t["measures"] = n, []
+        for row in t.get("rows") or []:
+            row["cost_cents"] = (i + 1) * 1000
+        ir["tables"].append(t)
+        ir["relationships"] += [dict(rel, from_table=n), dict(rel, from_table=n, to_table="Region2")]
+    return ir
+
+
+def _dax_bracket_names(text):
+    """Every [name] in DAX text, read the way DAX reads it (strings "..", quoted tables '..', // comments, ']]' an
+    escaped ']'), plus any stray ']' or unterminated '[' as an error."""
+    names, errors, i, n = [], [], 0, len(text)
+    while i < n:
+        ch = text[i]
+        if text.startswith("//", i):
+            i = text.find("\n", i) % (n + 1) if "\n" in text[i:] else n
+        elif ch in "\"'":
+            j = i + 1
+            while j < n and not (text[j] == ch and text[j + 1:j + 2] != ch):
+                j += 2 if text[j] == ch else 1
+            i = j + 1
+        elif ch == "[":
+            j, buf = i + 1, []
+            while j < n and not (text[j] == "]" and text[j + 1:j + 2] != "]"):
+                buf.append(text[j])
+                j += 2 if text[j] == "]" else 1
+            if j >= n:
+                errors.append("unterminated [ at %d: %r" % (i, text[i:i + 40]))
+            names.append("".join(buf))
+            i = j + 1
+        elif ch == "]":
+            errors.append("stray ] at %d: %r" % (i, text[max(0, i - 30):i + 10]))
+            i += 1
+        else:
+            i += 1
+    return names, errors
+
+
+class LensRound2(unittest.TestCase):
+    """Review round 2 on the lens fixes (Antigravity, Codex BEAST): the sites NB71b-d missed, and one structural check
+    that every bracketed DAX name and every packaged file name goes through the shared helpers."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_nb71b_gather_pack_relationship_refs_escape_brackets(self):
+        ir = mf.three_state()
+        b.column(b.table(ir, "Region"), "region")["caption"] = "Region [key]"
+        b.gather_pack(ir, self.tmp)
+        dax = open(os.path.join(self.tmp, "derpy_gather.dax"), encoding="utf-8").read()
+        rel = dax[dax.index("// relationship"):]
+        self.assertIn("RELATED('Region'[Region [key]]])", rel)
+        self.assertIn("DISTINCTCOUNT('Region'[Region [key]]])", rel)
+        names, errors = _dax_bracket_names(dax.split("EVALUATE INFO.VIEW.RELATIONSHIPS()", 1)[1])
+        self.assertEqual(errors, [])
+        self.assertIn("Region [key]", names)
+
+    def test_nb71c_source_column_control_characters_refused(self):
+        ir = mf.three_state()
+        b.column(b.table(ir, "Region"), "region")["source_column"] = "region\n\t\tisHidden"
+        for write in (b.tmdl_files, b.to_bim):
+            with self.assertRaises(ValueError) as cm:
+                write(ir)
+            self.assertIn("control character", str(cm.exception))
+            self.assertIn(repr("region\n\t\tisHidden"), str(cm.exception))
+        # nothing reaches a TMDL line that could flip a property: the importer never sees isHidden
+        ir = mf.three_state()
+        b.column(b.table(ir, "Region"), "region")["data_category"] = "Place\n\t\tisHidden"
+        with self.assertRaises(ValueError):
+            b.tmdl_files(ir)
+
+    def test_nb71c_value_label_newline_refused_not_split(self):
+        ir = mf.three_state()
+        c = b.column(b.table(ir, "Region"), "region")
+        k0 = list(c["value_labels"])[0]
+        c["value_labels"][k0] = "East\nside"
+        with self.assertRaises(ValueError) as cm:
+            b.tmdl_files(ir)
+        self.assertIn(repr("East\nside"), str(cm.exception))
+        ir = mf.three_state()
+        c = b.column(b.table(ir, "Region"), "region")
+        c["value_labels"]["X\rY"] = "x"
+        with self.assertRaises(ValueError):
+            b.tmdl_files(ir)
+        # a held candidate's text lands in the holds table's DATATABLE: the same rule
+        ir = mf.three_state()
+        ir["holds"][0]["reason"] = "line one\nline two"
+        with self.assertRaises(ValueError):
+            b.tmdl_files(ir)
+
+    def test_nb71d_tdsx_parts_never_share_a_file(self):
+        for n1, n2 in (("Cost/1", "Cost_1"), ("North - net", "South - net"), ("Cost", "cost")):
+            ir = _two_facts(n1, n2)
+            d = tempfile.mkdtemp(dir=self.tmp)
+            paths = b.write_tdsx(ir, os.path.join(d, "m.tdsx"))
+            self.assertEqual(len(b.tableau_split(ir)), 2)
+            self.assertEqual(len({p.lower() for p in paths}), 2, paths)
+            self.assertEqual(len(os.listdir(d)), 2, os.listdir(d))
+            seen = set()
+            for p in paths:
+                with zipfile.ZipFile(p) as z:
+                    tds = [z.read(x).decode("utf-8") for x in z.namelist() if x.endswith(".tds")][0]
+                seen |= {n for n in (n1, n2) if ("[%s]" % n) in tds or ('caption="%s"' % n) in tds}
+            self.assertEqual(seen, {n1, n2}, (n1, n2))
+
+    def test_nb71d_twbx_synthetic_facts_keep_their_own_csv(self):
+        for n1, n2 in (("Cost/1", "Cost_1"), ("Cost", "cost")):
+            ir = b.synthetic_rows(_two_facts(n1, n2))
+            files = [b.table(ir, n)["source"]["file"] for n in (n1, n2)]
+            self.assertEqual(len({f.lower() for f in files}), 2, files)
+            p = b.write_twbx(ir, os.path.join(self.tmp, "w.twbx"))
+            with zipfile.ZipFile(p) as z:
+                data = [x for x in z.namelist() if x.startswith("Data/")]
+                twb = [z.read(x).decode("utf-8") for x in z.namelist() if x.endswith(".twb")][0]
+            self.assertEqual(len({x.lower() for x in data}), 4, data)   # two facts, two dimensions
+            for f in files:
+                self.assertIn("Data/derpy/" + f, data)
+                self.assertIn(f, twb)
+        # real rows (not synthetic) under names that only differ in case or by a file-unsafe character
+        for n1, n2 in (("Cost/1", "Cost_1"), ("Cost", "cost")):
+            ir = _two_facts(n1, n2)
+            data = b.tableau_data_files(ir)
+            self.assertEqual(len({x.lower() for x in data}), 4, sorted(data))
+            self.assertTrue(all(x.count("/") == 2 for x in data), sorted(data))   # Data/derpy/<file>, no subfolder
+            import csv
+            costs = sorted(tuple(sorted({r["cost_cents"] for r in csv.DictReader(io.StringIO(v))}))
+                           for k, v in data.items() if "egion" not in k)
+            self.assertEqual(costs, [("1000",), ("2000",)])   # each fact's CSV holds its own rows
+
+    def test_nb71d_pbip_folder_mode_csvs_never_share_a_file(self):
+        for n1, n2 in (("Cost/1", "Cost_1"), ("Cost", "cost")):
+            ir = dict(_two_facts(n1, n2), pbi_data_folder="C:/data")
+            out = tempfile.mkdtemp(dir=self.tmp)
+            b.write_pbip(ir, out)
+            csvs = sorted(os.listdir(os.path.join(out, "data")))
+            self.assertEqual(len({x.lower() for x in csvs}), 4, csvs)
+            tmdl = b.tmdl_files(ir)
+            for f in csvs:   # each CSV is the one a partition reads
+                self.assertEqual(sum(('"/%s"' % f) in v for v in tmdl.values()), 1, f)
+
+    def test_nb71_every_dax_name_and_file_name_goes_through_the_helpers(self):
+        """Structural: (1) no exporter source builds a DAX [name] by hand (a table reference glued to '[%s]', or a
+        bare '([%s]'), so _dax_col is the only way in; (2) a packaged data file name is spelled in one place
+        (_own_file) and side-by-side file names come from _file_names; (3) with ']' in every caption, every [name] in
+        every DAX text the Power BI writers emit reads back as a real name."""
+        root = os.path.join(HERE, "..")
+        srcs = ["kernel/bi_roundtrip.py", "kernel/bi_flex.py", "kernel/bi_demo.py", "modules/pbi-blend/pbi_blend.py",
+                "modules/bi-blend/blend.py"]
+        by_hand = re.compile(r"%s\[%s\]|[A-Z]\(\[%s\]")   # Table[%s] or FUNC([%s]: DAX shapes (Tableau [x] is fine)
+        bad = []
+        for rel in srcs:
+            for i, ln in enumerate(open(os.path.join(root, rel), encoding="utf-8").read().splitlines(), 1):
+                if by_hand.search(ln) and not ln.lstrip().startswith("#") and "\"unresolved " not in ln:   # importer messages
+                    bad.append("%s:%d: %s" % (rel, i, ln.strip()))
+        self.assertEqual(bad, [], "DAX [name] built without _dax_col")
+        src = open(os.path.join(HERE, "bi_roundtrip.py"), encoding="utf-8").read()
+        self.assertEqual(len(re.findall(r'\+ "\.csv"', src)), 1, "a data file name spelled outside _own_file")
+        self.assertEqual(re.findall(r'%s\.(?:tdsx|tds)"', src), [], "a packaged file name built outside _file_names")
+        import inspect
+        for fn in (b.tableau_split, b.tds_element, b.tmdl_files, b.to_bim, b.write_pbip):
+            self.assertIn("_with_data_files(", inspect.getsource(fn), fn.__name__)
+        for fn in (b.write_tdsx, b.write_twbx, b.tableau_data_files, b.to_twb, b.to_tableau_sources, b.to_tds):
+            self.assertTrue(re.search(r"tableau_split\(|tds_element\(|to_twb\(|to_tds\(", inspect.getsource(fn)), fn.__name__)
+        ir = mf.three_state()
+        for t in ir["tables"]:
+            for o in t["columns"] + t.get("measures", []):
+                o["caption"] = "%s [x]" % b.caption(o)
+        known = {b.caption(o) for t in ir["tables"] for o in t["columns"] + t.get("measures", [])}
+        known |= {b.caption(o) + " (label)" for t in ir["tables"] for o in t["columns"]}
+        known |= {"attr", "code", "reason", "region", "__n"} | {n + " state" for n in known}
+        bim = b.to_bim(ir)
+        texts = []
+        for t in bim["model"]["tables"]:
+            for o in t.get("measures", []) + t.get("columns", []) + [p["source"] for p in t.get("partitions", [])
+                                                                       if p["source"].get("type") == "calculated"]:
+                ex = o.get("expression")
+                if ex:
+                    texts.append(ex if isinstance(ex, str) else "\n".join(ex))
+        b.gather_pack(ir, self.tmp)
+        texts.append(open(os.path.join(self.tmp, "derpy_gather.dax"), encoding="utf-8").read().split("RELATIONSHIPS()", 1)[1])
+        self.assertGreater(len(texts), 5)
+        seen = set()
+        for text in texts:
+            names, errors = _dax_bracket_names(text)
+            self.assertEqual(errors, [], text[:400])
+            seen |= set(names)
+        self.assertEqual(sorted(seen - known), [], "a [name] in emitted DAX that isn't a real name")
+        self.assertTrue(any(n.endswith(" [x]") for n in seen))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

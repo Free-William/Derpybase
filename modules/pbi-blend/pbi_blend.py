@@ -115,9 +115,8 @@ def role_measures(ir):
             if tabs != {ft["name"]}:
                 continue          # a measure that reads two facts: the role belongs to one of them, so it's not offered
             name = "%s by %s" % (b.caption(m), role)
-            dax = "CALCULATE([%s], USERELATIONSHIP(%s[%s], %s[%s]))" % (
-                b.caption(m).replace("]", "]]"), b._qt(ft["name"]), b.caption(fc).replace("]", "]]"),
-                b._qt(tt["name"]), b.caption(tc).replace("]", "]]"))
+            dax = "CALCULATE(%s, USERELATIONSHIP(%s, %s))" % (
+                b._dax_col(b.caption(m)), b._qt(ft["name"]) + b._dax_col(b.caption(fc)), b._qt(tt["name"]) + b._dax_col(b.caption(tc)))
             nm = {"name": name, "_dax": dax, "expression": {"dax": dax}, "_role_of": m["name"], "_role_rel": r,
                   "folder": m.get("folder"), "format": m.get("format"),
                   "description": "%s, counted by %s instead of %s's active date (an inactive relationship turned on "

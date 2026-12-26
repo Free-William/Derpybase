@@ -821,9 +821,13 @@ def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answ
         # If no existing row separates the remaining rules, synthesize a witness automatically.
         if not witness and len(replay_before["compatible_rules"]) >= 2:
             rmap = {r["rule_id"]: r for r in analysis_new["rules"]}
-            ra = rmap[replay_before["compatible_rules"][0]]
-            rb = rmap[replay_before["compatible_rules"][1]]
-            synthetic_witness = distinguish_pair(ra, rb, analysis_new["ask"])
+            # Two compatible IDs can describe the same behavior. Each pair
+            # supplies its own layer filters to the bounded history search.
+            for a, b in itertools.combinations(replay_before["compatible_rules"], 2):
+                example = distinguish_pair(rmap[a], rmap[b], analysis_new["ask"])
+                if example is not None:
+                    synthetic_witness = dict(example, rule_a=a, rule_b=b)
+                    break
     elif replay_before["status"] == "settled":
         new_contacts = replay_before["contact_list"]
         if prior_status == "none_fit":

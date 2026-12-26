@@ -460,6 +460,38 @@ class TestDefinitionAsks(unittest.TestCase):
         self.assertIsNotNone(rr["synthetic_witness"])
         self.assertEqual(rr["synthetic_witness"]["dates"], ["2026-05-01", "2026-05-03"])
 
+    def test_witness_with_equivalent_candidates(self):
+        cases = asks.read_csv(os.path.join(HERE, "rows", "witness_cases.csv"))
+        self.assertEqual(len(cases), 5)
+        for case in cases:
+            with self.subTest(case=case):
+                mod = copy.deepcopy(self.store)
+                if case["keep_fay"] == "0":
+                    for table in ("entities", "events"):
+                        mod[table] = [r for r in mod[table] if r["entity_id"] != "Fay"]
+                # Start from revision one for the all-equivalent control.
+                if case["copy_rule"] == "exact_days":
+                    mod["interpretations"] = [r for r in mod["interpretations"]
+                                              if r["rule_id"] != "exact_consecutive_days"]
+                source = next(r for r in mod["interpretations"] if r["rule_id"] == case["copy_rule"])
+                alias = dict(source, rule_id=case["alias"], label="Another reading", arrived_rev="2")
+                prior = next(d for d in mod["decisions"] if d["decision_id"] == "dec-001")
+                rr = asks.rerun_decision(mod, prior, 2, extra_rules=[alias])
+                before = rr["replay_before_new_answer"]
+                self.assertEqual(before["status"], "open")
+                self.assertEqual(before["contact_list"], [])
+                self.assertEqual(rr["merged_answers"], {"Bo": "exclude", "Cy": "exclude"})
+                self.assertEqual(rr["reopen_witness"], case["real_case"])
+                example = rr["synthetic_witness"]
+                if not case["dates"]:
+                    self.assertIsNone(example)
+                    continue
+                self.assertIsNotNone(example)
+                self.assertEqual(example["dates"], case["dates"].split("|"))
+                for side in ("a", "b"):
+                    self.assertEqual(example["rule_" + side], case["rule_" + side])
+                    self.assertEqual(example["in_" + side], case["rule_" + side] == "exact_days")
+
     def test_ex133_transfer_rerun(self):
         dec3 = next(d for d in self.store["decisions"] if d["decision_id"] == "dec-003")
         rr = asks.rerun_decision(self.store, dec3, 2, new_answers={"p62": "include"})

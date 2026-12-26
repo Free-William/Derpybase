@@ -225,6 +225,7 @@ open ends,healthcare,1,healthcare/gearwell/roster,setting
 open left boundary,booking,1,calendar/booking,verb
 open right boundary,booking,1,calendar/booking,verb
 ordered total,ledger,1,business/ledger,verb
+overdue at close,library-circulation,1,business/library circulation,verb
 overlap slot,booking,1,calendar/booking,verb
 overlap window,booking,1,calendar/booking,verb
 pair,population-health,1,healthcare/population health,term

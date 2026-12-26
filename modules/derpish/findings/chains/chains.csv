@@ -62,6 +62,8 @@ modules/derpish/packs/library-circulation/steps.csv,due is blank,business/librar
 modules/derpish/packs/library-circulation/steps.csv,loan status,business/library circulation,answer,15,16,15,0,yes,,stop
 modules/derpish/packs/library-circulation/steps.csv,circulation report,business/library circulation,probe,1,2,1,2,yes,,ok
 modules/derpish/packs/library-circulation/steps.csv,circulation report,business/library circulation,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/library-circulation/steps.csv,overdue at close,business/library circulation,out then,1,2,1,2,yes,,ok
+modules/derpish/packs/library-circulation/steps.csv,overdue at close,business/library circulation,answer,1,2,2,4,yes,,ok
 modules/derpish/packs/order-disputes/steps.csv,latest row,business/order disputes,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/order-disputes/steps.csv,agreed units,business/order disputes,answer,3,4,3,8,yes,checked.else,dead
 modules/derpish/packs/order-disputes/steps.csv,one invoice,business/order disputes,total,1,2,1,2,yes,,ok

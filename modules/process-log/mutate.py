@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Deliberate breaks: each mutation of process.py, gates.py, receipts.py, recheck.py or the receipt rule rows
-must make its unit tests fail. Baseline first."""
+"""Deliberate breaks: each mutation of process.py, gates.py, receipts.py, recheck.py, process_docs.py or the receipt
+rule rows must make its unit tests fail. Baseline first."""
 import os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -8,6 +8,7 @@ SRC = os.path.join(HERE, "process.py")
 GATES_SRC = os.path.join(HERE, "gates.py")
 RECEIPTS_SRC = os.path.join(HERE, "receipts.py")
 RECEIPT_ROWS = os.path.join(HERE, "rows", "receipt-rules.csv")
+DOCS_SRC = os.path.join(HERE, "process_docs.py")
 RECHECK_SRC = os.path.join(HERE, "recheck.py")
 MUTATIONS = [
     ("since is strictly after", 'int(r["n"]) > n and', 'int(r["n"]) >= n and'),
@@ -24,6 +25,7 @@ MUTATIONS = [
     ("rules_exist always ok", 'ok, detail = not missing,', 'ok, detail = True,'),
     ("contains always ok", 'ok = c["expect"].lower() in fh.read().lower()', 'ok = True'),
     ("fresh always ok", 'ok = fh.read() == render(rows, rt)', 'ok = True'),
+    ("process_docs always ok", 'bad_docs = _pd.check_all(path)', 'bad_docs = []'),
     ("fail pattern ignored", 'if p["fail_if"] and re.search', 'if False and re.search'),
     ("no reader fallback", 'result = "look"', 'result = "pass"'),
     ("add skips rule check", 'if bad:\n        raise', 'if False:\n        raise'),
@@ -87,6 +89,20 @@ GATES_MUTATIONS = [
     ("gates: run_check splits commands without shlex",
      'parts = shlex.split(cmd)',
      'parts = cmd.split()'),
+]
+PROCESS_DOCS_MUTATIONS = [
+    ("process_docs: check_all skips trigger check",
+     '    errors.extend(check_ci_triggers(doc_rows=doc_rows, workflow_overrides=workflow_overrides))',
+     '    pass'),
+    ("process_docs: single * crosses slash",
+     '        elif pattern[i] == "*":\n            out.append("[^/]*")',
+     '        elif pattern[i] == "*":\n            out.append(".*")'),
+    ("process_docs: ! negation ignored",
+     '        if raw.startswith("!"):\n            if _glob_to_regex(raw[1:]).match(rel_path):\n                matched = False',
+     '        if raw.startswith("!"):\n            pass'),
+    ("process_docs: push trigger skipped",
+     'REQUIRED_EVENTS = ("pull_request", "push")',
+     'REQUIRED_EVENTS = ("pull_request",)'),
 ]
 
 # Q1 receipts: the rule rows are load-bearing (a removed row is a break too), and so is the code that reads them.
@@ -222,6 +238,7 @@ def main():
         (RECEIPT_ROWS, "test_receipts.py", RECEIPT_ROW_MUTATIONS),
         (RECEIPTS_SRC, "test_receipts.py", RECEIPT_MUTATIONS),
         (GATES_SRC, "test_receipts.py", RECEIPT_GATE_MUTATIONS),
+        (DOCS_SRC, "test_process_docs.TestProcessDocsWorkflowTriggers", PROCESS_DOCS_MUTATIONS),
         (RECHECK_SRC, "test_recheck.py", RECHECK_MUTATIONS),
     ):
         res = mutate_target(src_path, test_file, mutations)

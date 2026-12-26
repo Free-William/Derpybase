@@ -125,4 +125,4 @@ The patterns are a tripwire, not a grade: a fail pattern beats a pass pattern, a
 
 ## Status
 
-First pass. 119 tests across the module and 104 deliberate breaks (`python mutate.py`); every new receipts break is caught in a cloud container, and CI runs the full set. The probes are written but haven't been run against any agent yet; the first run is a box job.
+First pass. 119 tests across the receipts, gates, process and recheck suites and 109 deliberate breaks (`python mutate.py`); every new receipts break is caught in a cloud container, and CI runs the full set. The probes are written but haven't been run against any agent yet; the first run is a box job.

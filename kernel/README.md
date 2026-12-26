@@ -6,7 +6,7 @@ A small, readable, dependency-free implementation of DERPYBase's core rules, in 
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 42 tests, 261 checks, about 5 seconds (Windows: py instead of python3)
+python3 test_derpybase_mini.py    # 72 tests, 335 checks, about 5 seconds (Windows: py instead of python3)
 python3 derpybase_cli.py --store my.sqlite stage dict-1 examples/dictionary.csv
 python3 derpybase_cli.py --store my.sqlite admit dict-1 2026-01-01T00:00Z
 python3 derpybase_cli.py --store my.sqlite stage b1 examples/customers.csv
@@ -23,7 +23,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 **What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work (in a real deployment the speed comes from the host database; see [what about size?](../docs/10-where-it-sits.md#what-about-size)), and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate; see STATUS.md for where they stand.
 
-**Status in one line:** the steward wrote it; Codex (another AI model) has reviewed its source in four rounds and accepted v0.3.1; BEAST-Claude ran v0.3.1's suite on Windows; v0.3.2 to v0.3.7 await review.
+**Status in one line:** the steward wrote it; Codex (another AI model) has reviewed its source in four rounds and accepted v0.3.1; BEAST-Claude ran v0.3.1's suite on Windows; v0.3.7 and v0.3.8 had a cross-family review; its fixes await re-review.
 
 **Its rules are rows too.** Since v0.3.7 the kernel reads its own rules from [`rows/`](rows/) at import: what each dictionary attribute does (`term-attrs.csv`), which decision effects release holds (`decision-effects.csv`), what a name may not contain (`name-checks.csv`) and the two clock settings (`settings.csv`). Each row says why, and `mutations.py` breaks rows as well as code. The history below is the team's own record; skip it unless you want the detail.
 
@@ -44,9 +44,9 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 42 tests, 261 checks; exits non-zero on any failure, or if no checks run
+python3 test_derpybase_mini.py    # 72 tests, 335 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
-python3 mutations.py              # 99 deliberate breaks (92 in code, 7 in rows); each must make the tests fail (several minutes)
+python3 mutations.py              # 137 deliberate breaks (130 in code, 7 in rows); each must make the tests fail (several minutes)
 python3 bench_single_row.py       # one-row load time as the store grows to 260k rows (about a minute)
 python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
 python3 derpybase_cli.py --help   # the command line on a store file
@@ -86,6 +86,83 @@ The test output prints each test's numbered heading (the numbers the tables belo
 | **Spin-offs that need approval refuse proposals** | `values(require_approved=True)` and `believed(..., require_approved=True)`, by one rule: per entity, attribute and start date, a proposal beside an approved value is left out; a proposal with nothing approved beside it refuses | 8, 26.6 |
 | **Receipts** | Every admission attempt writes numbered steps under (run, attempt) | 11, 13, 15 |
 | **Generated spin-off: the metadata wiki** | `wiki_pages()` renders a page per dictionary term, with a badge on proposed terms and "what links here", plus an index. It does **no audience filtering**; a real `local.wiki` module must filter first | 14 |
+
+## What changed in v0.3.8: review lenses, round R1 (2026-12-25)
+
+Fourteen differently prompted readers read the kernel at master 4c5c89f, before v0.3.7. Besides the cold read's ten
+breaks, they found seven more, each reproduced by at least two readers with their own scripts (the readers' tables
+are in `modules/lenses/runs/R1/`). Each was reproduced here as a failing test first (14 failing checks in tests 27.1
+to 27.7), then fixed. An eighth finding, a `reject()` decision releasing holds, was the cold read's break 3 reached
+another way: v0.3.7 already closed it, and test 26.3 now checks that path too.
+
+| # | The bug (readers who found it) | v0.3.8 change | Witness |
+|---|---|---|---|
+| 1 | `retry_holds()` replayed an older held word over a newer admitted one: PAUSED held, CLOSED admitted, PAUSED allowed and retried, and the current value went back to PAUSED (11 of 14) | A retried row that would replace a word recorded after its hold goes into history behind that newer word, which stays current. The hold is released (the row passed the gate) and the result counts it as `overtaken`; its outcome says so | 27.1 |
+| 2 | `approve()` installed a stale proposal over a newer approved value (12 of 14) | A proposal older than the approved value it waited beside is refused: reject it, or propose again | 27.2 |
+| 3 | `approve()` approved whatever was proposed at that moment, not what the person reviewed, and the decision named no value | `approve(..., reviewed={attr: value})` refuses if what is proposed now differs from what was reviewed. Every approval decision names the values it approved | 27.3 |
+| 4 | A COMMIT that failed (another process holding the file past the busy timeout) left the transaction open; later writes reported success and were lost on reopen (3 of 14) | A failed COMMIT rolls back before the error reaches the caller | 27.4 |
+| 5 | Two sources disagreeing about a dictionary setting in one batch: the one that sorted last won `allowed` or `type` (7 of 14) | Two sources of the same standing that disagree about one dictionary setting refuse the batch; a proposal beside an approved value still waits beside it | 27.5 |
+| 6 | Two holds on one key, held at different times, became HOLD-CONFLICT on retry, and nothing could release them | Holds from different batches are retried in the order they were held, so the later word replaces the earlier one (first fixed by keeping only the newest hold per key; the review below replaced that) | 27.6 |
+| 7 | `stage()` accepted new rows into an already admitted batch, and the identical replay was then refused (9 of 14) | Staging a new row into an admitted batch is refused; re-staging an identical row is still a no-op | 27.7 |
+
+### After the cross-family review (2026-12-25)
+
+Codex (on two machines) and Antigravity reviewed v0.3.8 and asked for changes. Each finding became a failing test first
+(tests 29.1 to 29.8), then a fix. The thread through most of them: a minute can't order two writes, so order now comes
+from the write sequence (statement and hold IDs), never from comparing times.
+
+| Finding | Change | Witness |
+|---|---|---|
+| A stale proposal written in the same minute as the newer approved value was approved over it | A proposal is stale if an approved value for its key was written after it (by statement ID) | 29.1 |
+| A retried hold replaced a word written after it was held in the same minute | Each hold keeps the last statement ID when it was made (`holds.after_stmt`); a retried row never replaces a word written after that | 29.2 |
+| A hold carried forward by a retry took the retry's time, so a later retry replaced words learned after the original hold | A carried hold keeps the original word's watermark | 29.3 |
+| A retried proposal waited beside an approved value written after it was held, so approving it later brought back the older word | It goes into history behind the newer approved value, counted as overtaken | 29.4 |
+| Keeping only the newest hold per key picked winners: a newer hold that still couldn't pass swallowed an older one that could; an inferred hold displaced an observed one; retrying HOLD-CONFLICT chose a side | Every hold is retried. Holds from one original batch share a sequence, so rows that disagreed there still disagree; later batches are written after earlier ones | 29.5 |
+| `reviewed={attr: value}` bound the words only: a swapped end date, or a second dated proposal, was approved unseen | `reviewed` takes the statement IDs the person saw (an exact set), or `{attr: (value, valid_from, valid_to)}`; a dict is refused when an attribute has several proposals. The decision names each statement ID | 29.6 |
+| Dictionary rows that disagreed over overlapping periods starting on different days were both admitted | The overlap check that data rows get also runs on dictionary rows of one standing | 29.7 |
+| The failed-COMMIT fix was witnessed only by a simulated error | A second connection's reader really blocks the COMMIT; the write rolls back and the next one persists | 29.8 |
+
+Holds written before this version have no watermark: a retry falls back to the last statement learned at or before
+their hold time. Store upgrades add the columns.
+
+The same reviewers re-checked these fixes and found five more gaps, each reproduced first (tests 30.1 to 30.6):
+
+| Finding | Change | Witness |
+|---|---|---|
+| `reviewed={attr: value}` still passed a proposal whose end date had changed; a proposed attribute missing from the dict read as the word "nothing"; a reviewed attribute with nothing proposed was ignored | A single value covers only a proposal with no period; every proposed attribute must be named; a reviewed attribute with nothing proposed is refused | 30.1 |
+| A retried row that was already stored as it is (outcome `unchanged`) kept its hold open forever | It releases its hold: its word is already there | 30.2 |
+| A hold carried by a retry took the retry's batch as its own, so two words from different batches, held again together, met as a conflict next time | A carried hold keeps its first batch and first hold (`holds.origin_batch`, `holds.origin_hold`) as well as its watermark | 30.3 |
+| Retrying holds one decision at a time could leave the older word current, because the first retry's row looked new | A row a retry stored sits in write order where the word it held sits, not where the retry wrote it | 30.4 |
+| Retrying one side of a HOLD-CONFLICT alone settled the conflict | Refused: the holds that disagreed when first held are retried together, or a decision records which source wins | 30.5 |
+| A store made by v0.3.7 (same version number, fewer hold columns) crashed on its first hold | The store version is now 4; versions 1 to 3 are upgraded in place | 30.6 |
+
+A second re-review approved v0.3.7's fixes and found the upgrade still short (tests 31.1 to 31.5):
+
+| Finding | Change | Witness |
+|---|---|---|
+| After upgrading a v0.3.7 store, a hold a retry had carried forward took the retry's time and batch, so a carried PAUSED replaced a later CLOSED, and two carried words met as a conflict | The upgrade walks each carry chain back to its first hold and gives every hold in it that hold's batch, ID and watermark (the statement before its batch stored anything, or, if it stored nothing, the last one learned by the hold's minute) | 31.1, 31.2 |
+| A caller could stage a source row named `retry-of-hold-N`, which the write-order lookup trusts | Refused at staging; only `retry_holds()` stages those | 31.3 |
+| A `reviewed` entry of the wrong shape crashed | Refused, naming the entry | 31.4 |
+| Two conflicts over separate periods of one key blocked each other's retry | Only holds whose periods overlap must be retried together | 31.5 |
+| (Third pass) In an upgraded store, a hold from a batch that stored nothing still lost a same-minute tie to a later batch | Batch order (the order batches were admitted) breaks the tie that minutes can't; this now sets every upgraded first hold's watermark | 31.1 |
+
+Three more from the review lenses (tests 32.1 to 32.3):
+
+| Finding | Change | Witness |
+|---|---|---|
+| NB60: a row with an undefined attribute or a wrong type but a reversed period was held as HOLD-REVERSED-SPAN, while the same row with a forward period refused the batch | The reversed-period hold comes after the dictionary and type checks for data rows (link parts, which skip the dictionary, keep it first). The Derpish twin's gate rows moved the same way | 32.1 |
+| NB61: a `name` value could hold `--`, an SQL comment | Refused | 32.2 |
+| NB71a: a number padded with Unicode spaces passed and was stored as given, read by SQLite as 0 | Already fixed by the cold read's break 9 (typed values aren't trimmed); now witnessed | 32.3 |
+
+Fourth pass (Codex on both boxes): Codex on beast approved. Codex on derpy found that the third pass had regressed one upgrade case: an approval earlier in the same minute as a batch that stored a row and held another came after the hold once upgraded, so the retried word didn't become current. A batch that stored something now points at its own first statement again, and batch order is used only for a batch that stored nothing (31.1, fresh and upgraded). The Derpish twin's `types.csv` now says `name` refuses `--` too.
+
+Antigravity on derpy, same pass (tests 33.1, 33.2):
+
+| Finding | Change | Witness |
+|---|---|---|
+| After an upgrade, an approval earlier in the minute of a batch that stored only holds still counted as after the hold | Each decision records the last hold it saw (`seen_hold`); a decision that saw none of this hold counts as before it | 33.1 |
+| An AI proposal written after a held observed word overtook it when the hold was retried, so rejecting the proposal left no value at all | A retried approved word is overtaken only by a newer approved one. A newer proposal keeps waiting beside it, and approval's stale check compares write order (`_word_pos`), so the proposal can still be approved or rejected | 33.2 |
+| The Derpish twin admitted `edge: bad`, which the kernel refuses | The twin hands rows with a bad name after `term:` or `edge:` to the kernel | test_dkernel |
 
 ## What changed in v0.3.7: the cold read (2026-12-25)
 
@@ -253,7 +330,7 @@ Three limits the kernel used to list under "Known limits" are now fixed, each wi
 Run it yourself:
 
 ```
-python3 mutations.py    # 99 deliberate breaks, one at a time; exits non-zero if any break survives
+python3 mutations.py    # 137 deliberate breaks, one at a time; exits non-zero if any break survives
 ```
 
 [`mutations.py`](mutations.py) writes each break as an exact text replacement, applies it to a copy of the kernel in a temporary folder, and runs the witness tests there. Every one of the 43 makes the suite fail on v0.3.3. "Crashed" means a test raised an error, which the runner counts as a failure; the script never counts a suite that didn't finish as a kill. The breaks are reconstructed from the ones the steward applied by hand in the sandbox on 2026-11-30 (25 against v0.3, 3 against v0.3.1); the next 9 witness v0.3.2, and the last 6 D1. Two D1 breaks (the deferred lock and no lock) are caught by a real race between processes, so they are very likely, not certain, to be caught on any one run: each was caught in 6 of 6 runs here. Those exact edits weren't recorded, so a reconstruction can break a little more or less than the original: the counts differ in 5 rows, and both are kept below. Script output from Claude Code cloud sessions (UTC):
@@ -325,10 +402,11 @@ Refused, store untouched: x1: key 'active_customer_sales' already means 'placed 
 
 ## The semantic layer draft (`semantic_layer.py`, v0.1, DRAFT)
 
-A separate module on top of the kernel, not part of the reviewed kernel: the output side of the pattern described in [the semantic layer](../docs/12-the-semantic-layer.md). The semantic model is stored as rows that pass through the kernel's gate. Surfaces with coverage contracts and equivalence witnesses sit on top, plus a planner (joints Q1 to Q9) that may change how a question is answered but never what the answer is. It also has field pages, profiles, synthetic previews, trees and flows.
+A separate module on top of the kernel, not part of the reviewed kernel: the output side of the pattern described in [the semantic layer](../docs/12-the-semantic-layer.md). The semantic model is stored as rows that pass through the kernel's gate. Surfaces with coverage contracts and spot-check witnesses (each must match S0 on at least two requests for its build; a sample, not a proof of equivalence, and every answer's `served_by.witness` says how many it matched) sit on top, plus a planner (joints Q1 to Q9) that may change how a question is answered but never what the answer is. It also has field pages, profiles, synthetic previews, trees and flows.
 
 ```
-python test_semantic_layer.py                # 86 tests, 851 checks, on stage-A Heronwood rows
+python test_semantic_layer.py                # 74 tests, 772 checks, on stage-A Heronwood rows
+python test_semantic_blind.py                # the 2026-12-26 blind review's semantic findings (BUG-01, 04, 05, 07, 08)
 python semantic_demo.py                      # plans, refusals, a shape change and a held code
 python semantic_demo.py --json model.json    # the generated model for an interface
 ```

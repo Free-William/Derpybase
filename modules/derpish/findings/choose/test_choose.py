@@ -49,7 +49,7 @@ def make(tmp, runners, rungs=None, rules=None):
         ch = C.Chooser(runners, lambda r: True, os.path.join(d, "m.csv"))
     finally:
         C.HERE = old
-    ch._needs = {k: True for k in ("python", "cmd:clang", "py:duckdb")}
+    ch._needs = {k: True for k in ("python", "cmd:clang py:numpy", "py:duckdb py:pandas py:numpy")}
     return ch
 
 

@@ -62,7 +62,7 @@ match wins) on four machines, every one generated from the rows.
 |---|---|
 | Derpish interpreter (the spec) | Every one of the 4,096 combinations of the gate's 12 yes/no inputs, written to `lut.csv` (2,176 of them can't come from the facts) |
 | Lookup in numpy | 4,801 messy invented rows: 0 differ from the interpreter (under 5 ms against about 0.75 s for the interpreter and 8 ms for the C chain with its lane packing; a note, not a claim) |
-| Decision table (Y / N / -) | Folding the lookup back gives 15 rules covering the 13 gate rows in gate order (`table.csv`); it expands back to the lookup exactly. Rows 3 and 9 take two rules each: since kernel v0.3.7, "disagree" means two versions of one key *or* an overlapping period, and a Y/N/- line can only say *and* |
+| Decision table (Y / N / -) | Folding the lookup back gives 16 rules covering the 14 gate rows in gate order (`table.csv`); it expands back to the lookup exactly. (Kernel v0.3.8 split the reversed-period hold: link parts keep it first, data rows check it after the dictionary and type.) Rows 3 and 10 take two rules each: since kernel v0.3.7, "disagree" means two versions of one key *or* an overlapping period, and a Y/N/- line can only say *and* |
 | C | A 4,096-byte table; all keys agree |
 | Verilog | The folded table as one `casez` and the raw lookup as a `case`; Yosys proves them equal on every key (a planted wrong outcome is caught). 23 four-input FPGA lookup tables from the folded form, 50 from the raw lookup |
 

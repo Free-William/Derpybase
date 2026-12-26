@@ -1987,10 +1987,11 @@ def _spans(conn, ent="cust:aster"):
         "SELECT value, approval, valid_from, valid_to FROM current WHERE entity=? AND attr='status'", (ent,)))
 
 
-# 34.2 Blind read 2026-12-26 (Antigravity, BUG-02): an approved value from a later batch whose period overlaps a stored
-# approved value with a different start replaces it for the overlap, as a later value for the same start always did
-# (C6): the older value keeps only the days outside the newer period, and its full span stays in history. So a date
-# never reads two approved values. A proposal still waits beside, and trims only once it is approved.
+# 34.2 Blind read 2026-12-26 (Antigravity, BUG-02): an approved value from a later batch whose period overlaps an
+# approved value the same source stated earlier, with a different start, replaces it for the overlap, as a later value
+# for the same start always did (C6): the older value keeps only the days outside the newer period, and its full span
+# stays in history. A proposal waits beside and trims only once approved. Two sources disagreeing is a conflict that
+# stays visible (never won by arrival order).
 def test_blind_bug02_overlap_across_batches():
     conn = fresh()
     db.stage(conn, "b1", [row("1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-12-31")])
@@ -2037,7 +2038,17 @@ def test_blind_bug02_overlap_across_batches():
     db.admit(conn, "b1", "2026-02-01T00:00Z")
     db.stage(conn, "b2", [row("1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-06-01", "2027-06-30")])
     db.admit(conn, "b2", "2026-02-02T00:00Z")
-    check("an agreeing overlap trims nothing", len(_spans(conn)) == 2, str(_spans(conn)))
+    check("an agreeing overlap trims nothing",
+          _spans(conn) == [("2026-01-01", "2026-12-31", "OPEN", "approved"), ("2026-06-01", "2027-06-30", "OPEN", "approved")],
+          str(_spans(conn)))
+    conn = fresh()   # two sources disagreeing over overlapping days is a conflict: both stay, as the semantic layer expects
+    db.stage(conn, "b1", [row("1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-12-31")])
+    db.admit(conn, "b1", "2026-02-01T00:00Z")
+    db.stage(conn, "b2", [row("1", "cust:aster", "status", "CLOSED", "billing", "observed", "2026-06-01", "2026-12-31")])
+    db.admit(conn, "b2", "2026-02-02T00:00Z")
+    check("another source's overlapping CLOSED trims nothing: the disagreement stays visible, not won by arrival",
+          _spans(conn) == [("2026-01-01", "2026-12-31", "OPEN", "approved"), ("2026-06-01", "2026-12-31", "CLOSED", "approved")],
+          str(_spans(conn)))
     conn = fresh()   # a retried word is as old as when it was held: a newer overlapping value keeps its days
     db.stage(conn, "h", [row("1", "cust:aster", "status", "PAUSED", "crm", "observed", "2026-01-01", "2026-12-31")])
     db.admit(conn, "h", "2026-02-01T00:00Z")

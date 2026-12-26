@@ -6,7 +6,7 @@ A small, readable, dependency-free implementation of DERPYBase's core rules, in 
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 72 tests, 335 checks, about 5 seconds (Windows: py instead of python3)
+python3 test_derpybase_mini.py    # 75 tests, 359 checks, about 5 seconds (Windows: py instead of python3)
 python3 derpybase_cli.py --store my.sqlite stage dict-1 examples/dictionary.csv
 python3 derpybase_cli.py --store my.sqlite admit dict-1 2026-01-01T00:00Z
 python3 derpybase_cli.py --store my.sqlite stage b1 examples/customers.csv
@@ -44,9 +44,9 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 72 tests, 335 checks; exits non-zero on any failure, or if no checks run
+python3 test_derpybase_mini.py    # 75 tests, 359 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
-python3 mutations.py              # 137 deliberate breaks (130 in code, 7 in rows); each must make the tests fail (several minutes)
+python3 mutations.py              # 150 deliberate breaks (141 in code, 9 in rows); each must make the tests fail (several minutes)
 python3 bench_single_row.py       # one-row load time as the store grows to 260k rows (about a minute)
 python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
 python3 derpybase_cli.py --help   # the command line on a store file
@@ -86,6 +86,20 @@ The test output prints each test's numbered heading (the numbers the tables belo
 | **Spin-offs that need approval refuse proposals** | `values(require_approved=True)` and `believed(..., require_approved=True)`, by one rule: per entity, attribute and start date, a proposal beside an approved value is left out; a proposal with nothing approved beside it refuses | 8, 26.6 |
 | **Receipts** | Every admission attempt writes numbered steps under (run, attempt) | 11, 13, 15 |
 | **Generated spin-off: the metadata wiki** | `wiki_pages()` renders a page per dictionary term, with a badge on proposed terms and "what links here", plus an index. It does **no audience filtering**; a real `local.wiki` module must filter first | 14 |
+
+## What changed in v0.3.9: Antigravity's blind read (2026-12-26)
+
+A blind hiring-audit read by Antigravity (`team/Discussions/2026-12-26-blind-hiring-audit-issues-register-antigravity-blind.md`)
+raised four kernel items. Each was reproduced as a failing test first (tests 34.1 to 34.3, and the semantic layer's
+BUG-03 checks), then fixed as rows wherever the rule could be one. The calls are recorded as decision forks
+(`fork:kernel-cross-batch-overlap`, `fork:kernel-approval-by-origin` in `modules/forks`).
+
+| # | The finding | v0.3.9 change | Witness |
+|---|---|---|---|
+| BUG-09 | "One meaning per key" (C8) guarded the meaning text only: a term's unit, blank meaning, grain or period anchor could change under the same key | `kernel/rows/term-attrs.csv` gains a `binds` column; every attribute marked `yes` (meaning, unit, blank_meaning, grain, period_anchor) is refused a change once approved, at the gate and at approval alike. Owner and other settings may still change | 34.1 |
+| BUG-02 | Periods overlapping across batches were both approved, so a date could read two approved values | When a source restates a period, its later approved value replaces its earlier one **for the overlapping days only**: the earlier value keeps its other days as new pieces (outcome `trimmed`) and its full span stays in history. A retried old word that overlaps a newer one is the one trimmed. Two *different* sources disagreeing over overlapping days stay a visible conflict, never settled by arrival order (the semantic layer's `(conflict)` reads rely on this); a person's approval trims whatever the source | 34.2 |
+| SEC-03 | Origin is self-declared, so under `default-casual-v1` whatever the caller labelled "observed" or "supplied" was approved | Policies are rows (`kernel/rows/policies.csv`). A store opened with `connect(..., approval="person")` approves nothing on admission: every row waits for a person's `approve()`, and a policy that auto-approves is refused. The choice is kept in the store and can't change on reopen. The default stays `origin` (settings.csv `approval_rule`) so existing stores behave as before. The Derpish twin follows both | 34.3, twin `test_person_approved_store` |
+| BUG-03 | The semantic layer's `known_at` questions read today's definitions | Receipts now say so: `versions.definitions_after_cutoff` counts the model rows learned or superseded after `known_at` (0 for questions about now). A full definitions clock (the `sem_*` views read as of a time) is a bigger job, left open below | semantic layer, BUG-03 checks |
 
 ## What changed in v0.3.8: review lenses, round R1 (2026-12-25)
 
@@ -330,7 +344,7 @@ Three limits the kernel used to list under "Known limits" are now fixed, each wi
 Run it yourself:
 
 ```
-python3 mutations.py    # 137 deliberate breaks, one at a time; exits non-zero if any break survives
+python3 mutations.py    # 150 deliberate breaks, one at a time; exits non-zero if any break survives
 ```
 
 [`mutations.py`](mutations.py) writes each break as an exact text replacement, applies it to a copy of the kernel in a temporary folder, and runs the witness tests there. Every one of the 43 makes the suite fail on v0.3.3. "Crashed" means a test raised an error, which the runner counts as a failure; the script never counts a suite that didn't finish as a kill. The breaks are reconstructed from the ones the steward applied by hand in the sandbox on 2026-11-30 (25 against v0.3, 3 against v0.3.1); the next 9 witness v0.3.2, and the last 6 D1. Two D1 breaks (the deferred lock and no lock) are caught by a real race between processes, so they are very likely, not certain, to be caught on any one run: each was caught in 6 of 6 runs here. Those exact edits weren't recorded, so a reconstruction can break a little more or less than the original: the counts differ in 5 rows, and both are kept below. Script output from Claude Code cloud sessions (UTC):
@@ -405,7 +419,7 @@ Refused, store untouched: x1: key 'active_customer_sales' already means 'placed 
 A separate module on top of the kernel, not part of the reviewed kernel: the output side of the pattern described in [the semantic layer](../docs/12-the-semantic-layer.md). The semantic model is stored as rows that pass through the kernel's gate. Surfaces with coverage contracts and spot-check witnesses (each must match S0 on at least two requests for its build; a sample, not a proof of equivalence, and every answer's `served_by.witness` says how many it matched) sit on top, plus a planner (joints Q1 to Q9) that may change how a question is answered but never what the answer is. It also has field pages, profiles, synthetic previews, trees and flows.
 
 ```
-python test_semantic_layer.py                # 74 tests, 772 checks, on stage-A Heronwood rows
+python test_semantic_layer.py                # 74 tests, 774 checks, on stage-A Heronwood rows
 python test_semantic_blind.py                # the 2026-12-26 blind review's semantic findings (BUG-01, 04, 05, 07, 08)
 python semantic_demo.py                      # plans, refusals, a shape change and a held code
 python semantic_demo.py --json model.json    # the generated model for an interface
@@ -419,12 +433,12 @@ python semantic_demo.py --json model.json    # the generated model for an interf
 
 **Where the kernel falls short of the spec** (found by a blind review on 2026-11-30, and confirmed against the source by the steward, who wrote it):
 - **Edges skip most of the gate.** `edge:` rows (from, kind, to, rule) are admitted without a dictionary entry for their relationship kind and without a cardinality check; spec C5 asks for both. Since v0.3.5 their intervals are checked and two sources disagreeing about an edge in one batch are held.
-- **The person staging a row chooses its origin, and origin decides approval.** Under `default-casual-v1`, a row staged as "observed" or "supplied" is approved on admission, whoever staged it. An assistant that labelled its own extraction "supplied" would be auto-approved. The kernel doesn't record who staged a row separately from its origin, and it has no rule for transcribed values.
+- **The person staging a row chooses its origin, and origin decides approval.** Under `default-casual-v1`, a row staged as "observed" or "supplied" is approved on admission, whoever staged it. An assistant that labelled its own extraction "supplied" would be auto-approved. The kernel doesn't record who staged a row separately from its origin, and it has no rule for transcribed values. Since v0.3.9 a store opened with `approval="person"` approves nothing on admission (SEC-03); the default is unchanged.
 - **Recorded time is still supplied by the caller,** but since v0.3.2 it must be a UTC time in the store's one shape and can't be earlier than anything already recorded (admissions, approvals, supersessions, decisions), and since v0.3.7 it can't be more than a day ahead of the machine's clock unless the store was opened as a simulation. Since v0.3.3 the check and the write it guards hold one lock, so two processes sharing a file can't race past it. A store poisoned by a far-future time before v0.3.7 has no repair step: copy its rows forward into a new store.
-- **Supersession is keyed on (entity, attribute, valid_from).** Correcting a start date in a later batch leaves both rows current; within one batch, overlapping periods with different values are held (v0.3.7).
+- **Supersession is keyed on (entity, attribute, valid_from).** Since v0.3.9 a source's later period trims its own earlier one where they overlap; two sources disagreeing across batches both stay current, as a conflict readers show; within one batch, overlapping periods with different values are held (v0.3.7).
 - **`believed()` returns proposed rows** and doesn't filter by approval time, which F-D6 asks for.
 - **The gate checks only meaning and type.** Spec 4.3 lists more keys (unit rules, sensitivity, authority and others); "complete term" here means meaning and type only. Meta-keys outside the seed are refused, so spec 4.1's `local.` extensions can't be added.
-- **"One meaning per key" (C8) guards the `meaning` text only.** Rewording a term's meaning is refused, but its other settings (`period_anchor`, `blank_meaning`, `unit`, `owner`, and narrowing `allowed`) can still change under the same key, and narrowing `allowed` doesn't re-check values already stored. Found by blind reviewers on 2026-12-15; widening C8 is next.
+- **"One meaning per key" (C8) binds the settings marked `binds` in `rows/term-attrs.csv`** (meaning, unit, blank meaning, grain, period anchor; since v0.3.9). `owner` can still change, and narrowing `allowed` doesn't re-check values already stored.
 - **Definitions are text; the demo's counts are code.** `demo_two_meanings.py` computes each team's count in the script. The kernel stores and guards the two definitions, but nothing yet checks that a computation agrees with the definition it claims to follow.
 - **A wrong-type value refuses the whole batch.** The starters hold uncertain values and carry on, and a malformed amount such as "$1,20.00" is held there. In the kernel, a type failure is a refusal.
 
@@ -432,7 +446,8 @@ python semantic_demo.py --json model.json    # the generated model for an interf
 - **Durability is witnessed for killed processes and concurrent writers on one machine** (v0.3.3, D1: tests 16, 18 to 20 and `durability.py`). An operating-system or power failure isn't witnessed, nor a network filesystem; a unit is one transaction only when the caller has none open; and recovery after an interrupted *external* effect and exactly-once delivery to another system are still untested (Web ChatGPT's review, 2026-11-29).
 - **Intake isn't a separate physical funnel per source:** one `intake` table holds all batches. The spec allows that as a starting point.
 - **The decimal check doesn't enforce precision.** Since v0.3.2, date values and valid intervals must be zero-padded ASCII `YYYY-MM-DD` calendar days; a date that used to pass loosely, such as `2026-6-1`, now refuses its whole batch.
-- **Conflicts are detected within one batch only,** keyed on entity, attribute and valid-from (comparing value and valid-to), plus, since v0.3.7, overlapping periods with different values. A later approved batch that disagrees replaces and archives; since v0.3.5 a later *proposed* row waits beside the approved value instead. A fuller cross-batch conflict policy is a spec question.
+- **Conflicts are held within one batch only,** keyed on entity, attribute and valid-from (comparing value and valid-to), plus, since v0.3.7, overlapping periods with different values. Across batches, a later approved value from the same source replaces (and, since v0.3.9, trims overlapping periods); a different source's disagreeing period stays beside it as a visible conflict rather than a hold; since v0.3.5 a later *proposed* row waits beside the approved value instead. A fuller cross-batch conflict policy is a spec question.
+- **The semantic layer reads definitions as they are now,** even for a `known_at` question; since v0.3.9 its receipts count the definitions it couldn't have had then (`definitions_after_cutoff`), but the views aren't yet read as of a time.
 - **Held conflicts need a decision about which source wins;** the kernel records the hold but has no "choose a source" operation yet.
 - **A decision's scope is read from its subject** (`term:<attr>` or `holds:<id>,...`), its effect from its `effect` column (since v0.3.7) and its time; its reasoning isn't checked, and nothing checks that the free-text choice agrees with the effect. A retried row must still pass the gate.
 - **No view chain, adapters or emitters** (spec Part B); no access control, audience filtering or sensitivity zones.

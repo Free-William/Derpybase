@@ -2011,7 +2011,18 @@ class Joints:
 def _versions(conn, known_at, audience):
     kat = known_at or "9999-12-31T23:59:59Z"
     return {"data_cutoff": known_at or "now", "data_revision": data_revision(conn, kat), "definition_revision": definition_revision(conn),
-            "definitions_read": "current (draft limit)", "holds_as_of": known_at or "now", "audience": audience}
+            "definitions_read": "current (draft limit)", "definitions_after_cutoff": definitions_after(conn, known_at),
+            "holds_as_of": known_at or "now", "audience": audience}
+
+
+def definitions_after(conn, known_at):
+    """How many dictionary and model rows were learned or replaced after known_at. Definitions are read as they are now
+    (the draft limit), so a nonzero count says a historical answer may use definitions it couldn't have had then
+    (blind read 2026-12-26, BUG-03); 0 for a question about now."""
+    if not known_at:
+        return 0
+    return conn.execute("SELECT COUNT(*) FROM store WHERE (" + MODEL_ROWS + ") AND (learned_at > ? OR superseded_at > ?)",
+                        (known_at, known_at)).fetchone()[0]
 
 
 MODEL_ROWS = " OR ".join("entity LIKE '%s:%%'" % kind for kind in ("term", "field", "edge", "kind", "dimval"))

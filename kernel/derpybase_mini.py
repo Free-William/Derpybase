@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""derpybase_mini v0.3.8: a small reference kernel for the DERPYBase pattern.
+"""derpybase_mini v0.3.9: a small reference kernel for the DERPYBase pattern.
 
 What it is: a readable, dependency-free illustration of the core rules (spec section 2), small enough to read in
 one sitting. It is NOT the flagship test's build. It has no ETL view chain, no BI emitters, no access control or
@@ -9,8 +9,8 @@ audience filtering, and no performance work. Status: owner-run in the team's san
 (a file store, a calendar date check, no backdated admissions); v0.3.3 makes the file store durable under real
 kills and concurrent writers (D1: one write lock per operation, synchronous=FULL, all-or-nothing staging; see
 durability.py). v0.3.5 answers the 2026-12-12 blind reviews, v0.3.6 the 2026-12-13 hostile hunt and v0.3.7 the
-2026-12-25 cold read's ten breaks, and v0.3.8 seven more from review lenses round R1 (kernel/README.md). v0.3.1 to
-v0.3.8 await review. Since v0.3.7 the kernel's own
+2026-12-25 cold read's ten breaks, v0.3.8 seven more from review lenses round R1, and v0.3.9 four from a blind read
+(kernel/README.md). v0.3.1 to v0.3.9 await review. Since v0.3.7 the kernel's own
 rules live as rows in kernel/rows/*.csv (dictionary roles, decision effects, name checks, clock settings), read at
 import: data first, code last, never code alone.
 
@@ -908,7 +908,7 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
         conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (learned_at, cur.lastrowid, old[0]))
     _outcome(conn, batch_id, srow, ent, attr, "admitted", cur.lastrowid, value, source, origin)
     if approved:   # ... and over overlapping periods with other starts (BUG-02)
-        _trim_overlaps(conn, cur.lastrowid, ent, attr, value, vf, vt, learned_at, batch_id, srow, after)
+        _trim_overlaps(conn, cur.lastrowid, ent, attr, value, source, vf, vt, learned_at, batch_id, srow, after)
     return 1
 
 
@@ -916,19 +916,22 @@ def _shift(day, n):
     return (datetime.date.fromisoformat(day) + datetime.timedelta(days=n)).isoformat()
 
 
-def _trim_overlaps(conn, stmt_id, ent, attr, value, vf, vt, at, batch_id, srow, after=None):
+def _trim_overlaps(conn, stmt_id, ent, attr, value, source, vf, vt, at, batch_id, srow, after=None):
     """C6 over periods (blind read 2026-12-26, BUG-02): the approved value just written (stmt_id) replaces every older
-    approved value of the key whose period overlaps its own with a different start and a different value, for the
-    overlapping days only. The older row is archived whole; what's left of it outside the new period is written again,
+    approved value of the key from the same source whose period overlaps its own with a different start and a different
+    value, for the overlapping days only. A source's later word about its own earlier statement is a correction; two
+    sources disagreeing over overlapping days is a conflict, never won by arrival order (as in one batch, C6): both
+    stay, and readers show it (the semantic layer's '(conflict)'). source None (approve(): a person decided) trims
+    whatever the overlapped value's source. The older row is archived whole; what's left of it outside the new period is written again,
     same value and provenance, so a date never reads two approved values. For a retried word (after), an approved value
     written after the held word is the newer one: then the retried row is the one that keeps only the days outside it.
     Days are closed calendar spans; no period means always."""
     lo, hi = vf or "0000-01-01", vt or "9999-12-31"
     rows = conn.execute("SELECT stmt_id, value, source, origin, approved_by, valid_from, valid_to, came_from, admitted_in"
                         " FROM current WHERE entity=? AND attr=? AND approval='approved' AND stmt_id <> ?"
-                        " AND IFNULL(valid_from,'') <> IFNULL(?,'') AND value IS NOT ?"
+                        " AND IFNULL(valid_from,'') <> IFNULL(?,'') AND value IS NOT ? AND (? IS NULL OR source = ?)"
                         " AND IFNULL(valid_from,'0000-01-01') <= ? AND IFNULL(valid_to,'9999-12-31') >= ?",
-                        (ent, attr, stmt_id, vf, value, hi, lo)).fetchall()
+                        (ent, attr, stmt_id, vf, value, source, source, hi, lo)).fetchall()
     for r in rows:
         newer = after is not None and _word_pos(conn, r[0], r[8]) > after
         old, cut = ((stmt_id, value, None, None, None, vf, vt, None), r) if newer else (r, (None,) * 5 + (vf, vt))
@@ -1071,7 +1074,7 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
             conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE entity=? AND attr=? AND approval='approved'"
                          " AND superseded_at IS NULL AND IFNULL(valid_from,'')=IFNULL(?,'') AND stmt_id<>?",
                          (at, cur.lastrowid, entity, a, vf, cur.lastrowid))
-            _trim_overlaps(conn, cur.lastrowid, entity, a, value, vf, vt, at, decision_id, "approval")   # BUG-02
+            _trim_overlaps(conn, cur.lastrowid, entity, a, value, None, vf, vt, at, decision_id, "approval")   # a person's call
         conn.execute("RELEASE approval")
     except Exception:
         conn.execute("ROLLBACK TO approval")

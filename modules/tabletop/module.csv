@@ -14,4 +14,4 @@ command,python modules/tabletop/tabletop.py build
 tests,python -m unittest modules/tabletop/test_tabletop.py
 status_design,proposed
 status_source,first pass
-status_run,"18 check rows clean, 14/14 planted breaks caught, 11 tests and a browser load with no console errors in a cloud container; one world (Patent Office) has content; not yet played"
+status_run,"19 check rows clean, 20/20 planted data breaks caught, 12/12 code/rule mutants caught, 21 tests and a browser load with no console errors in a cloud container; one world (Patent Office) has content; not yet played"

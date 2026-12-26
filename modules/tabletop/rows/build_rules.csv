@@ -4,3 +4,6 @@ fitd,added_dots,4,https://bladesinthedark.com/character-creation
 fitd,max_rating_at_creation,2,https://bladesinthedark.com/character-creation
 fitd,needs_heritage_dot,1,https://bladesinthedark.com/character-creation
 fitd,needs_background_dot,1,https://bladesinthedark.com/character-creation
+fitd,min_dot_value,1,https://bladesinthedark.com/character-creation
+fitd,allowed_dot_sources,playbook|heritage|background|free,https://bladesinthedark.com/character-creation
+fitd,checked_roles,player,https://bladesinthedark.com/character-creation

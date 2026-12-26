@@ -80,7 +80,9 @@ class RowValidationTests(unittest.TestCase):
                 shutil.copytree(os.path.join(root, sub), os.path.join(tmp, sub),
                                 ignore=shutil.ignore_patterns("__pycache__"))
             for rel in ("modules/derpish/derpish.py", "modules/tasks/tasks.js", "kernel/derpybase_mini.py",
-                        ):
+                        # read at import: Derpish's rounding rows since PR 1195, the kernel's rule rows since v0.3.7 (PR 1168)
+                        "modules/derpish/rows/rounding.csv",
+                        *("kernel/rows/" + n for n in sorted(os.listdir(os.path.join(root, "kernel", "rows"))))):
                 os.makedirs(os.path.dirname(os.path.join(tmp, rel)), exist_ok=True)
                 shutil.copyfile(os.path.join(root, rel), os.path.join(tmp, rel))
             rc, out, err, _ = prepass.run_command_spec(cmd, tmp, 60)

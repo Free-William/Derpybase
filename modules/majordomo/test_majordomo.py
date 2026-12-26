@@ -1,6 +1,5 @@
 """Majordomo route tests. Every fault here is injected (SIMULATED); the real dispatch is the witness on a box."""
 import json
-import os
 import sys
 import tempfile
 import unittest

@@ -24,7 +24,6 @@ Power BI, the demo copy (zip): the same edits on the copy that carries the rows 
 """
 import csv
 import glob
-import io
 import json
 import os
 import re

@@ -11,7 +11,6 @@ import copy
 import re
 import xml.etree.ElementTree as ET
 import glob
-import json
 import os
 import shutil
 import sqlite3

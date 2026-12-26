@@ -13,7 +13,6 @@ because Studio hides raw measure columns behind measure objects, a convention th
 
   python heronwood.py OUT_DIR      writes OUT_DIR/heronwood.db, OUT_DIR/metadata.csv, OUT_DIR/heronwood.json
 """
-import csv
 import json
 import os
 import subprocess

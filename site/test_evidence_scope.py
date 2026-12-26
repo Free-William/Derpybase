@@ -11,7 +11,6 @@ other path under semantic-layer/ or kernel/ is, and so is evidence from a commit
 
 Run from the repository root:   python3 site/test_evidence_scope.py
 """
-import fnmatch
 import os
 import re
 import subprocess

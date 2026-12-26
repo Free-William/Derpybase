@@ -129,7 +129,7 @@ def main():
             if v.get('extract_build_ms'):
                 new.append([v['at'], 'beast', rung, 'extract-build', 'tableau-hyper' if tool == 'tableau-hyper-engine' else tool,
                             '', '', v['extract_build_ms'], v['extract_build_ms'], 'yes', '',
-                            f'gearwell-bonkers source=tableauhyperapi timer in a Linux container on BEAST, reps=1 (ladder rung)'
+                            'gearwell-bonkers source=tableauhyperapi timer in a Linux container on BEAST, reps=1 (ladder rung)'
                             + (' with the month-by-area roll stored' if 'agg' in tool else '')])
     if a.load:
         sys.path.insert(0, str(HERE.parent))

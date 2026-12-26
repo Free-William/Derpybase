@@ -40,7 +40,7 @@ def build(files, out, day):
         db.execute(f"""CREATE TABLE dict_{name} AS SELECT {name},
             (row_number() OVER (ORDER BY {name})-1)::INT AS {name}_id
             FROM (SELECT DISTINCT {name} FROM valid)""")
-    db.execute("""CREATE TABLE mapping AS SELECT complaint_type_id,
+    db.execute(r"""CREATE TABLE mapping AS SELECT complaint_type_id,
         (dense_rank() OVER (ORDER BY lower(regexp_replace(trim(complaint_type),'\s+',' ','g')))-1)::INT AS clean_id
         FROM dict_complaint_type ORDER BY complaint_type_id""")
     db.execute("""CREATE TABLE requests AS SELECT request, start_ts::DATE-DATE '1970-01-01' AS opened,

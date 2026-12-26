@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests for cloud trials: packets build from the suites' own cases, scoring uses their own scorers, known-bad
 replies are caught, and the recorded rounds still score the same from their stored replies."""
-import csv
 import json
 import os
 import sys

@@ -5,7 +5,7 @@ Inlines rows.json, kit.js, entries/*.js, and the workbench (plan.js, studio.js, 
 own card; an entry that throws shows its error in its card and the rest still draw. Each entry is its own <script>,
 so one that doesn't parse leaves the others working. The "Build one yourself" workbench at the top mounts HStudio
 with every entry, and each card's "Open in pieces" button loads its form there."""
-import csv, html, json, sys
+import csv, json, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent

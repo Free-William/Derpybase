@@ -8,7 +8,6 @@ flagged: that twin is the rule's known-bad input.
 Set DERPY_TWB_XSD to a clone of tableau/tableau-document-schemas to check the fixture's sheets against Tableau's
 2026.3 schema (advisory: the schema wants explain-data, which Desktop's own files don't carry).
 """
-import io
 import json
 import os
 import subprocess

@@ -10,7 +10,6 @@ The semantic layer we hold comes from the SQLite demo warehouse (modules/bi-blen
 """
 import csv
 import filecmp
-import glob
 import json
 import os
 import shutil

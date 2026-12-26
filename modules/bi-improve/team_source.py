@@ -18,7 +18,6 @@ to fields by name. Everything here is invented; nothing describes a real team or
 
 Run: python team_source.py OUT.tds [--server host:port]
 """
-import copy
 import os
 import sys
 import xml.etree.ElementTree as ET

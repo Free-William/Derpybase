@@ -9,7 +9,6 @@ once at c1c4248. Level two later dropped the kinds' holder tokens and objects_li
 
     python team/proposals/objects-spec/convert.py          (from the repository root)
 """
-import csv
 import os
 import sys
 

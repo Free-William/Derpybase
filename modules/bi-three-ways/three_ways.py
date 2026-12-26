@@ -18,7 +18,6 @@ the round trip's gathering pack (kernel/bi_roundtrip.py) gathers the profile, an
 """
 import csv
 import glob
-import io
 import json
 import os
 import re

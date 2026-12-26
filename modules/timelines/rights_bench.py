@@ -26,10 +26,8 @@ Usage:
 import argparse
 import csv
 import datetime
-import hashlib
 import json
 import os
-import platform
 import sqlite3
 import statistics
 import struct

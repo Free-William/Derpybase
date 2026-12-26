@@ -18,7 +18,7 @@ writes a retrospective by hand again. Code only does what rows can't: read the s
   python3 modules/history/history.py append-only BASE_LOG              H1 against the base branch's log
 Stdlib only, except import, which needs openpyxl.
 """
-import argparse, csv, datetime, decimal, glob, html, io, json, os, re, statistics, subprocess, sys
+import argparse, csv, datetime, decimal, glob, io, json, os, re, statistics, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROWS, VIEWS = os.path.join(HERE, 'rows'), os.path.join(HERE, 'views')
@@ -779,7 +779,7 @@ def build(rows=ROWS, views=VIEWS):
             return fh.read()
     page = pagekit.fill(page, {'/*FEEL_CSS*/': read('feel.css'), '/*DATA*/null': pagekit.js(data, ensure_ascii=False, separators=(',', ':')),
                                '/*FEEL_JS*/': pagekit.script(read('feel.js'))}, 'history.html')
-    md = [f'# History (generated from modules/history/rows; change the rows, not this file)', '',
+    md = ['# History (generated from modules/history/rows; change the rows, not this file)', '',
           f'{len(ideas)} register records shown ({", ".join(f"{v} {k}" for k, v in sorted(states.items()))}), '
           f'{held} held by the public-safety screen. {len(origins)} origin rows derived from asks, pull requests, '
           'the process log, decision forks and terrain.', '',

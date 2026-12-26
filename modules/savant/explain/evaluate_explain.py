@@ -11,7 +11,6 @@ quoted caption. Plus one kind the check is known not to see: two true numbers sw
 import collections
 import csv
 import random
-import re
 import sys
 import os
 

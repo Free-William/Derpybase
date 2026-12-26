@@ -18,7 +18,6 @@ Standard library only, Python 3.9 or later. Copied into the VM by its host with 
 """
 import argparse
 import base64
-import hashlib
 import json
 import os
 import platform

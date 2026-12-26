@@ -23,6 +23,7 @@ beats in a bar,electronic-music,1,music/electronic,setting
 before line,bi,3,business/reporting,verb
 best face,tabletop,1,games/tabletop/rules,setting
 book one room,booking,1,calendar/booking,verb
+book with buffers,booking,1,calendar/booking,verb
 box,food-safety,1,business/food pantry/food safety,term
 business/food pantry/food safety,food-safety,1,business/food pantry/food safety,area
 business/ledger,ledger,1,business/ledger,area
@@ -56,6 +57,8 @@ checked periods ready,bi,3,business/reporting,verb
 checked rate order,bi,3,business/reporting,verb
 checked retention by subtraction,bi,3,business/reporting,verb
 checked score order,bi,3,business/reporting,verb
+checked slot end,booking,1,calendar/booking,verb
+checked slot start,booking,1,calendar/booking,verb
 circulation report,library-circulation,1,business/library circulation,verb
 claim,tabletop,1,games/tabletop/in character,term
 clerk,tabletop,1,games/tabletop/in character,term
@@ -232,6 +235,7 @@ paired sample size,bi,3,business/reporting,verb
 picked,studio-suite,1,studio/suite,term
 picked field,studio-suite,1,studio/suite,setting
 picked value,studio-suite,1,studio/suite,setting
+picked value ready,studio-suite,1,studio/suite/answers,verb
 place,willows,1,games/river bank,term
 place status,willows,1,games/river bank,verb
 plan,tabletop,1,games/tabletop/in character,term
@@ -334,6 +338,8 @@ three day overflow,rain-tank,1,business/rain tank,verb
 tier,population-health,1,healthcare/population health,term
 tier field,population-health,1,healthcare/population health,setting
 to field,healthcare,1,healthcare/gearwell/stays,setting
+trim room diary,booking,1,calendar/booking,verb
+trim room span,booking,1,calendar/booking,verb
 valid bar hits,electronic-music,1,music/electronic,verb
 valid sample,bi,3,business/reporting,verb
 valid scan loan,library-circulation,1,business/library circulation,verb

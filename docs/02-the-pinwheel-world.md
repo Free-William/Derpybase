@@ -42,7 +42,7 @@ There are **160 members**:
 - **40** are clean controls;
 - **8 showcase stacks** pile several cases onto one family (see [the tour](01-the-tour.md)).
 
-The names and stories are in [`cast/`](../cast/README.md). The data files never contain member names, only member IDs (invented provider names do appear), so the cast can be swapped without touching a single number.
+The names and stories are in [`team/cast/`](../team/cast/README.md). The data files never contain member names, only member IDs (invented provider names do appear), so the cast can be swapped without touching a single number.
 
 ## What Pinwheel must produce, eventually
 

@@ -34,6 +34,8 @@ jobs:
         run: |
           python modules/derpish/findings/chains/chains.py
           python modules/derpish/findings/chains/test_chains.py
+      - name: Lineage per value (R2), checked against leave-one-out
+        run: python modules/derpish/findings/lineage/test_lineage.py
       - name: Views are current
         run: |
           python modules/derpish/derpish.py build

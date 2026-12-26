@@ -38,7 +38,7 @@ Run the same program at `healthcare/bluebonnet/eligibility` and step 4 disappear
 
 | File | What it holds |
 |---|---|
-| [`rows/words.csv`](rows/words.csv) | The core verbs (31): each has one exact operation, one sentence pattern, a worked example and why it exists. |
+| [`rows/words.csv`](rows/words.csv) | The words (132 as of 2026-12-26; it began with 31 core verbs): each has one exact operation, one sentence pattern, a worked example and why it exists. |
 | [`rows/lexicon.csv`](rows/lexicon.csv) | The limited plain-English core (about 400 words). Every sentence pattern, name and description must stay inside it. |
 | [`rows/terms.csv`](rows/terms.csv) | Domain words (member, payer, Heronwood, window), each set at a scope and explained in core words. A term can be used only at and below its scope. |
 | [`rows/programs.csv`](rows/programs.csv) | Named programs, each set at a scope, with what it takes, what it gives, its own sentence pattern (so it can be used as a word) and its source rule. |
@@ -49,7 +49,7 @@ Run the same program at `healthcare/bluebonnet/eligibility` and step 4 disappear
 | [`rows/program-states.csv`](rows/program-states.csv) | The states a program row can be in (approval: proposed, approved, rejected; origin: supplied, inferred, reconstructed) and the states of the rows it runs on (sandbox, proposed, approved, unstated), each with why. |
 | [`rows/program-gate.csv`](rows/program-gate.csv) | Which approval state may run on which rows, with the reason a held run carries. |
 
-The code ([`derpish.py`](derpish.py)) does only what rows can't: the 31 core operations, the lookup from a scope upward, the sentence renderer and parser, and the search behind `distinguish`.
+The code ([`derpish.py`](derpish.py)) does only what rows can't: the core operations (130 in `OPS` today; 36 words have metal lowering rows in [`rows/lowering.csv`](rows/lowering.csv)), the lookup from a scope upward, the sentence renderer and parser, and the search behind `distinguish`.
 
 ## What it can do
 

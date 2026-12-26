@@ -571,7 +571,57 @@ def kern3():
        "KERN-3 needs_met requires every need in the list")
 
 
-TESTS = [low2, low3, low5, low7, low8, sweep, back1_duckdb, back2_c, back2_rust, back5, back6, pile1, pile2, back7, kern3]
+
+# ---- KERN-4: dkernel.admit numbers store rows and writes outcomes in the kernel's own order ----------------------
+def kern4():
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), "kernel"))
+    import random
+    import dkernel as D
+    import test_dkernel as TD
+    K = D.K
+
+    def raw(conn):
+        return {"store": conn.execute("SELECT * FROM store ORDER BY stmt_id").fetchall(),
+                "holds": conn.execute("SELECT * FROM holds ORDER BY hold_id").fetchall(),
+                "outcomes": conn.execute("SELECT * FROM outcomes ORDER BY rowid").fetchall()}
+
+    def row(srow, ent, attr, value, source="crm"):
+        return dict(source_row=srow, entity=ent, attr=attr, value=value, source=source, origin="observed")
+
+    batches = [
+        [row("r1", "e_zzz", "name", "old z"), row("r2", "e_mmm", "name", "old m")],
+        # existing key (slow path) sorted before and after fresh keys, with holds in between
+        [row("r3", "e_aaa", "name", "v1"), row("r4", "e_zzz", "name", "v2"), row("r5", "e_bbb", "status", "PAUSED"),
+         row("r6", "e_ccc", "name", "v3"), row("r7", "e_mmm", "name", "v4"), row("r8", "e_ddd", "name", "")],
+    ]
+    rnd = random.Random(53)
+    for i in range(12):   # and the messy batches test_dkernel uses
+        batches.append(TD.batch(rnd, 100 + i, "messy" if i % 3 == 0 else "clean"))
+    a, b = K.connect(), K.connect()
+    for c in (a, b):
+        K.stage(c, "dict", TD.dictionary())
+        K.admit(c, "dict", "2026-01-01T00:00Z")
+    T = D.language()
+    first_bad = None
+    for i, rows in enumerate(batches):
+        at = "2026-02-%02dT00:00Z" % (i + 1)
+        for c in (a, b):
+            K.stage(c, "k4-%d" % i, rows)
+        for c, fn in ((a, lambda c: K.admit(c, "k4-%d" % i, at)), (b, lambda c: D.admit(c, "k4-%d" % i, at, "interpret", T))):
+            try:
+                with __import__("contextlib").redirect_stdout(__import__("io").StringIO()):
+                    fn(c)
+            except K.Refusal:
+                pass
+        ra, rb = raw(a), raw(b)
+        if ra != rb and first_bad is None:
+            t = next(k for k in ra if ra[k] != rb[k])
+            first_bad = (i, t, [x for x in ra[t] if x not in rb[t]][:1] or ra[t][:2], [x for x in rb[t] if x not in ra[t]][:1] or rb[t][:2])
+    ok(first_bad is None, "KERN-4 dkernel.admit matches the kernel's store, holds and outcomes row for row, ids and order"
+       " included, over %d batches%s" % (len(batches), "" if first_bad is None else ": batch %d %s kernel %r dkernel %r" % first_bad))
+
+
+TESTS = [low2, low3, low5, low7, low8, sweep, back1_duckdb, back2_c, back2_rust, back5, back6, pile1, pile2, back7, kern3, kern4]
 
 
 def main():

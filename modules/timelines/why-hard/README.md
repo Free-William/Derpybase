@@ -136,7 +136,7 @@ control, catalogs, temporal databases, Wikipedia, git, provenance standards, git
 - **Staleness is the gap nobody forecast.** Neither our facts nor our memory know when to be rechecked (R11, Q4).
   Keeping things true over time needs re-checking, not only recording.
 
-**The always-responsible gaps:** 30 rows. 2 are met, 22 are partly done and 6 not started, across the language (11), kernel (2),
+**The always-responsible gaps:** 30 rows. 4 are met, 21 are partly done and 5 not started, across the language (11), kernel (2),
 hardware (3), architecture (4), processes (4) and documents (6). The biggest language difference is provenance and held state
 *inside every value* (R1-R3), with lineage per value (R2) the first thing to measure. Programs under the same gate as
 facts (R8) and staleness (R11) are the cheapest new ones.
@@ -146,8 +146,8 @@ curates a building block, so code that needs it (old or new) finds it there. The
 measurable to-do list, like the twin check: each row in `responsible.csv` says how we'll know it's met (`measure`),
 who takes the first step (`owner`), and the evidence once it's done; W11 refuses "met" without evidence.
 `whyhard.py build` writes [`views/standards.csv`](views/standards.csv), the 30 standards plus the 15 host-code gaps,
-and prints how many are met (2 of 45 on 2026-12-26: lineage per value R2 and programs at a gate R8; R9, R13, Q2 and Q4
-moved forward but each has a stop, and receipts Q1 is still in review).
+and prints how many are met (4 of 45 on 2026-12-26: lineage per value R2, programs at a gate R8, fact guarantees R10 and
+review deadlines R11; R9, R13, Q2, Q3 and Q4 moved forward but each has a stop, and receipts Q1 is still in review).
 
 Blind takes from Codex and Antigravity are asked for (bus cloud.000458) and go beside ours when they land.
 

@@ -4,6 +4,7 @@ missing one as a failure. A planted task in a scratch git repo: two steps with r
 fails, and the rule rows are load-bearing (remove the missing-step row and the failure goes unseen)."""
 import io
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -268,6 +269,46 @@ class PlantedTask(unittest.TestCase):
         for path in receipts.files(self.repo):
             self.assertNotIn(secret, open(path, encoding="utf-8").read())
             self.assertNotIn("API_TOKEN", open(path, encoding="utf-8").read())
+
+    def test_planted_secret_in_every_shape_never_lands_on_disk(self):
+        """A secret planted inside quotes, assignments, env, bash -c, python -c, subshells, pipes, redirects,
+        here-documents, newlines, an open quote, a search pattern, an argument passed as a read path, and a hand
+        receipt's check and note: neither file holds the secret or any 4+ character piece of it. Names are kept
+        only when they are the real executable."""
+        s = "Qx7Zr-Vk9Wp"
+        shapes = [
+            '"my %s" foo' % s, "'a %s' c" % s, 'FOO="x %s z" python t.py' % s, "env API_KEY=%s python t.py" % s,
+            'bash -c "python t.py; %s --x"' % s, "python -c 'x = 1\n%s()'" % s,
+            "(cd sub && python t.py --k %s)" % s, "printf %s | python t.py" % s, "python t.py 'a||%s z'" % s,
+            "python - <<EOF\n%s = 1\nprint(%s)\nEOF\npytest -q" % (s, s), "cat <<-'END'\n\t%s\n\tEND" % s,
+            'python t.py --msg "one\n%s two"' % s, "python t.py > %s.log 2>&1" % s, "diff <(python a.py) %s" % s,
+            "find . -exec cat {} \\; %s" % s, 'python t.py "%s' % s, "cat <<<%s" % s, "`%s` t.py" % s, ">%s.log python t.py" % s,
+            "python t.py # %s\necho ok" % s, "X=$(printf %s) python t.py" % s, "python t.py\nTOKEN='%s' make" % s,
+        ]
+        for cmd in shapes:
+            _tool(self.repo, "Bash", command=cmd)
+        _tool(self.repo, "Grep", pattern="password=%s" % s, path="src")
+        _tool(self.repo, "Glob", pattern="**/*%s*" % s)
+        _tool(self.repo, "Read", file_path="--token=%s" % s)
+        _tool(self.repo, "Read", file_path="cat %s" % s)
+        _tool(self.repo, "Edit", file_path="https://example.com/?k=%s" % s)
+        _commit(self.repo, "a.txt", "a\n")
+        (row,) = _tool(self.repo, "Bash", command="git commit -m a")
+        names = set(re.sub(r" sha:[0-9a-f]{10}$", "", c) for c in row["checked"].split("|"))
+        self.assertEqual(set("+".join(names).split("+")), {"cmd", "python", "bash", "pytest", "cat", "printf",
+                                                            "diff", "find", "make"})
+        self.assertEqual(row["read"].split("|")[0], "src")
+        _commit(self.repo, "b.txt", "b\n")
+        receipts.receipt(read="README.md|--key %s" % s, checked="python t.py --token %s|none: %s" % (s, s),
+                         cwd=self.repo)
+        pieces = {s[i:j] for i in range(len(s)) for j in range(i + 4, len(s) + 1)}
+        folder = os.path.dirname(receipts.files(self.repo)[0])
+        seen = [os.path.join(folder, f) for f in os.listdir(folder) if f.startswith("derpy-")]
+        self.assertTrue(set(receipts.files(self.repo)) <= set(seen))
+        for path in seen:
+            text = open(path, encoding="utf-8").read()
+            self.assertEqual([p for p in pieces if p in text], [], path)
+        self.assertEqual(receipts.finish_failures(cwd=self.repo)[1], [])
 
     def test_hook_fast_path_and_fails_open(self):
         _tool(self.repo, "WebFetch", url="https://example.com")

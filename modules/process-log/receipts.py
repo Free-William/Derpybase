@@ -9,8 +9,9 @@ whether a missing receipt fails the finish gate. This file only reads those rows
 A receipt row: task, mark, step, read, wrote, checked, at. Receipts live in the clone's git folder
 (derpy-receipts.csv, never committed); tool calls between steps wait in derpy-steplog.csv. Both are keyed by task
 (the branch) and begin mark: pending calls never cross to another branch or a newer mark, and the finish gate counts
-only receipts written for the task and mark it is checking. A check is stored as its command name and a short hash
-(R15), never the raw command, so arguments (tokens, passwords, paths) do not land on disk.
+only receipts written for the task and mark it is checking. A check is stored as the basename of each executable
+(read with shlex; letters, digits, . _ - or else cmd) and a short hash (R15), and a read as a path of the allowed
+shape or a hash (R16), never the raw command, so arguments (tokens, passwords, paths) do not land on disk.
 
   python receipts.py hook                 Claude Code PostToolUse hook: reads the event on stdin, logs it, and
                                           writes a receipt for every new commit. Never blocks, always exits 0;
@@ -30,6 +31,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import sys
 import threading
 import time
@@ -165,23 +167,139 @@ def _read(path, head=HEAD):
     return rows if not rows or list(rows[0]) == head else []  # an older layout: nothing in it counts
 
 
+OPS = ";&|()<>\n"  # shell operators: where one command ends and the next (or a redirect) starts
+ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*\+?=")  # VAR=value before a command is an argument, not its name
+PREFIX = {"env", "if", "then", "else", "elif", "do", "while", "until", "!", "{", "time"}  # words that run the next
+NAME = re.compile(r"^[A-Za-z0-9_.][A-Za-z0-9_.-]{0,39}$")  # the only shape a stored command name may have
+PATH = re.compile(r"^[A-Za-z0-9_.~@+,:/\\-]{1,300}$")  # the only shape a stored path may have
+HEREDOC = re.compile(r"(?<!<)<<(-?)[ \t]*(['\"]?)([A-Za-z0-9_.-]+)\2")
+
+
+def _hash(text):
+    return hashlib.sha256(text.strip().encode("utf-8")).hexdigest()[:10]
+
+
+def _drop_heredocs(text):
+    """A here-document's body is data fed to a command, never a command: its lines are cut, up to and including
+    the line that ends it (to the end when none does)."""
+    pos = 0
+    while True:
+        m = HEREDOC.search(text, pos)
+        nl = text.find("\n", m.end()) if m else -1
+        if nl < 0:
+            return text
+        end = re.compile(r"^%s%s[ \t]*$" % ("\t*" if m.group(1) else "", re.escape(m.group(3))), re.M)
+        e = end.search(text, nl + 1)
+        text = text[:nl + 1] + text[e.end() if e else len(text):]
+        pos = m.end()
+
+
+def _chunks(text):
+    """Cuts a command at its unquoted shell operators, reading quotes and backslashes the way shlex does in POSIX
+    mode: [(operator before the chunk, chunk text)]. A cut misplaced inside quotes leaves a quote open in a chunk,
+    which shlex then refuses, so a misread never passes as words."""
+    out, op, buf, q, i, n = [], "", [], None, 0, len(text)
+    while i < n:
+        c = text[i]
+        if q is None and c in OPS:
+            j = i
+            while j < n and text[j] in OPS:
+                j += 1
+            out.append((op, "".join(buf)))
+            op, buf, i = text[i:j], [], j
+            continue
+        buf.append(c)
+        if c == "\\" and q != "'" and i + 1 < n:
+            buf.append(text[i + 1])
+            i += 2
+            continue
+        if q is None and c in "'\"":
+            q = c
+        elif c == q:
+            q = None
+        i += 1
+    out.append((op, "".join(buf)))
+    return out
+
+
+def _commands(text):
+    """The words of each command, from its executable on: VAR=value prefixes, env and shell keywords dropped, a
+    redirect's target dropped, a pipeline judged by its first stage, and words after a closing ) left out (they
+    are the outer command's arguments, as in `diff <(a) b`). Raises ValueError on an open quote."""
+    cmds, cur, aside = [], [], False
+    for op, chunk in _chunks(text):
+        words = shlex.split(chunk)
+        rest = re.sub(r"&?[<>]+&?", "", op)  # what is left of the operator once redirects are taken out
+        if rest in ("|", "|&"):
+            aside = True
+        elif rest:
+            cmds.append(cur)
+            cur, aside = [], rest.endswith(")")
+        if rest != op and not op.endswith("("):
+            words = words[1:]  # the file (or here-document word) a redirect names is not a command
+        if not aside:
+            cur += words
+    cmds.append(cur)
+    out = []
+    for words in cmds:
+        i = 0
+        while i < len(words) and (ASSIGN.match(words[i]) or words[i] in PREFIX):
+            i += 1
+        if i < len(words):
+            out.append(words[i:])
+    return out
+
+
+def _name(word):
+    """R15: the basename of an executable when it has the allowed shape (letters, digits, . _ -), else cmd."""
+    base = re.split(r"[\\/]", word)[-1]
+    return base if NAME.match(base) else "cmd"
+
+
 def label(command, rows=None):
-    """R15: what a check is stored as. The command name of each part that is not skipped (R10), and a short hash
-    of the whole command so it can be matched later, never the arguments. Empty when every part is skipped."""
+    """R15: what a check is stored as. The executable's name for each command that is not skipped (R10), and a
+    short hash of the whole command so it can be matched later; never an argument or any other word. The command
+    is read with shlex, here-document bodies cut; one it cannot read (an open quote) is stored as cmd and the hash.
+    Empty when every command is skipped."""
     r = rules(rows)
-    names, text = [], command or ""
+    command, names = command or "", []
+    text = command
     for p in r["strip"]:  # R17: a shell comment runs nothing, so it is cut before the parts are read
         text = p.sub("", text)
-    for part in [x for x in re.split(r"&&|\|\||;|\n", text) if x.strip()]:
+    text = _drop_heredocs(text)
+    try:
+        cmds = _commands(text)
+    except ValueError:
+        cmds, names = [], ["cmd"]
+    for words in cmds:
+        part = " ".join(words)
         if any(p.search(part) for p in r["skip"]):
             continue
-        words = [w for w in part.split() if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", w)]  # VAR=secret cmd
-        name = re.sub(r"[^\w.+-]", "", os.path.basename(words[0]))[:40] if words else ""
-        names.append(name or "cmd")
+        names.append(_name(words[0]))
     if not names:
         return ""
-    return "%s sha:%s" % ("+".join(dict.fromkeys(names)),
-                          hashlib.sha256(command.strip().encode("utf-8")).hexdigest()[:10])
+    return "%s sha:%s" % ("+".join(dict.fromkeys(names)), _hash(command))
+
+
+def path_of(path, kind="path"):
+    """R16: what a read (or write) is stored as. A path of the allowed shape as it is; anything else (spaces,
+    =, quotes, a URL, a leading -) may be an argument, so only its hash is kept."""
+    p = str(path).strip()
+    if PATH.match(p) and not p.startswith("-") and "://" not in p:
+        return p
+    return "%s sha:%s" % (kind, _hash(p))
+
+
+def hand_check(text):
+    """A check written by hand: each | part labelled like a hook's check; a `none: <why>` note is free text, so
+    only its hash is kept."""
+    out = []
+    for c in (x.strip() for x in (text or "").split("|")):
+        if c.lower().startswith("none:"):
+            out.append("none sha:%s" % _hash(c))
+        elif c:
+            out.append(label(c))
+    return "|".join(x for x in dict.fromkeys(out) if x)
 
 
 def failed(response, rows=None):
@@ -254,9 +372,9 @@ def _what(field, inp, rows=None):
         return label(inp.get("command") or "", rows)
     path = inp.get("file_path") or inp.get("notebook_path") or inp.get("path") or ""
     if path:
-        return str(path)
+        return path_of(path)
     if inp.get("pattern"):  # a search with no path: its pattern is an argument, so hash it like a command
-        return "search sha:%s" % hashlib.sha256(str(inp["pattern"]).encode("utf-8")).hexdigest()[:10]
+        return "search sha:%s" % _hash(str(inp["pattern"]))
     return ""
 
 
@@ -335,10 +453,12 @@ def settle(cwd=gates.REPO, timeout=None):
 
 
 def receipt(step=None, read="", checked="", cwd=gates.REPO, timeout=None):
-    """A receipt by hand for agents with no hook. wrote still comes from git."""
+    """A receipt by hand for agents with no hook. wrote still comes from git; read and checked are stored the way
+    the hook stores them (paths of the allowed shape, checks by name and hash, a none: note by hash)."""
     sha = gates.git("rev-parse", step or "HEAD", cwd=cwd, timeout=timeout).strip()
-    row = {"task": _task(cwd, timeout), "mark": begin_mark(cwd, timeout), "step": sha, "read": read, "wrote": "|".join(wrote(sha, cwd, timeout)),
-           "checked": checked, "at": _now()}
+    read = "|".join(dict.fromkeys(path_of(p) for p in (read or "").split("|") if p.strip()))
+    row = {"task": _task(cwd, timeout), "mark": begin_mark(cwd, timeout), "step": sha, "read": read,
+           "wrote": "|".join(wrote(sha, cwd, timeout)), "checked": hand_check(checked), "at": _now()}
     with _Lock(cwd, timeout):
         _append(files(cwd, timeout)[0], HEAD, [row])
     return row

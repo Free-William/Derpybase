@@ -10,6 +10,8 @@ kernel/test_derpybase_mini.py,kernel,core,,
 kernel/test_semantic_layer.py,kernel,core,,
 kernel/examples/,kernel,core,,
 kernel/runs/,kernel,core,,
+kernel/rows/,kernel,core,,"The kernel's own rules as rows: dictionary roles, decision effects, name checks, clock settings"
+kernel/bench_single_row.py,kernel,core,,
 kernel/fixtures/bi/,bi-roundtrip,adapter,power-bi tableau,Power BI and Tableau fixtures; live under kernel/ today
 kernel/fixtures/,kernel,core,,
 kernel/bi_roundtrip.py,bi-roundtrip,adapter,power-bi tableau,Writes .pbip and .twb; lives under kernel/ today
@@ -47,6 +49,7 @@ installer/,installer,core,,"Derpy Home and the install scripts: standard-library
 project/,project,workshop,,The team's own status and briefs from rows; built with the core but never installed for a user
 coordination/,coordination,workshop,,The team's ledger as rows; never installed for a user
 team/,team,workshop,,
+evidence/compare/,compare,workshop,dbt-core dbt-duckdb great-expectations tableauhyperapi duckdb,Replays of the competitor comparison (see evidence/compare/REPLAY.md)
 bench/,bench,workshop,,Pinwheel Bench
 tools/bi-check/,bi-check,workshop,jsonschema lxml,Validators for the BI modules' files
 tools/core-line/,core-line,workshop,,This checker

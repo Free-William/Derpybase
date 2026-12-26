@@ -12,7 +12,7 @@ Every big choice here was made on purpose, and most of them go against what's us
 
 **Hold, don't guess.** The gate admits a batch, refuses it whole, or holds what it can't place for a person. *Why:* a confident wrong answer costs more than a visible open question, for people and for AIs. [The kernel](../kernel/README.md).
 
-**Data first, code last.** Rules, behaviour and settings are rows wherever rows can do the job, even at a small cost in speed. *Why:* rows explain themselves, read the same in every tool, and can be checked from the database, while code can hide a problem the data never shows. This site's own menu, parts lists and map are rows ([pages/rows](rows/)).
+**Data first, code last, never code alone.** Rules, behaviour and settings are rows wherever rows can do the job, even at a small cost in speed. When code really is needed, the same logic is kept as rows too, with a check that the two agree, and a process document keeps its core points as rows the same way. *Why:* rows explain themselves, read the same in every tool, and can be checked from the database, while logic that lives only in code or prose goes opaque to every later fix and analysis. This site's own menu, parts lists and map are rows ([pages/rows](rows/)).
 
 **The core line falls on dependency, not fanciness.** Anything that needs only the rows, the spec, the standard library and a browser is core. Anything that reaches an outside tool or account is an adapter. *Why:* the core can't break when Tableau or a cloud service changes, and it stays small enough to read. [The core line](../spec/candidate-core-and-modules.md), checked in CI.
 
@@ -36,13 +36,13 @@ Every big choice here was made on purpose, and most of them go against what's us
 
 **One kind of tool at a time.** BI comes first, Tableau and then Power BI: match what they do to set the bar, then go where they don't, into tall tables, flows and networks. Every module either blends with what you already run or fills a gap. Analytics and data mining are next.
 
-**Data first, code last.** Rules, behaviour and settings are rows wherever rows can do the job, and code is for what's left. Rows explain themselves, read the same in every tool and can be checked from the database. Code can hide a problem that the data never shows. When the two are close we take rows, even at a small cost in speed.
+**Data first, code last, never code alone.** Rules, behaviour and settings are rows wherever rows can do the job, and code is the last resort for what's left. Even then the code is never the only copy: the same logic sits beside it as rows (Derpish next to the Python), held equal by a check, so it can still be explained, queried and replaced like data. Rows explain themselves, read the same in every tool and can be checked from the database. The same holds for complex process documents: a document is fine, as long as the same core information also lives as rows that can reproduce its salient points without loss. Code or prose alone can hide a problem that the data never shows. Needing code should be a reason to improve the architecture underneath; code with no data backend that can reproduce it is the timeline the field drifted into, and we want to catch up with the timelines that always kept code and data together. Much of the work is adding that connective tissue between code, documents and data, using the code and documents themselves as the source. We are not replacing code: we are curating the building blocks, so any code we need always has what it needs, and newer code ideas aren't held back by older requirements. When the two are close we take rows, even at a small cost in speed.
 
 <!-- parts:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |
 |---|---|---|
-| [The reference kernel](../kernel/README.md) | The gate and the store in about 850 lines of Python and SQLite, 188 witness checks, 66 deliberate breaks all caught | [Core](core.md) |
+| [The reference kernel](../kernel/README.md) | The gate and the store in about 1,100 lines of Python and SQLite plus its rules as rows, 261 witness checks, 99 deliberate breaks all caught | [Core](core.md) |
 | [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved | [Brain Carnival](brain-carnival.md) |
 | [The usability floor](../testing/usability/README.md) | Never less than Tableau or Power BI, never more clicks; measured by a probe, not a screenshot | [Studio](studio.md) |
 | [The semantic layer savant](../modules/savant/README.md) | A small model stored as rows that works beside the rules: it fills the gaps they leave in a warehouse's semantic layer and proposes rows for a person or a rule to approve | [Core](core.md), [Enterprise](enterprise.md) |

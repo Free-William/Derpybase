@@ -6,7 +6,7 @@ A small, readable, dependency-free implementation of DERPYBase's core rules, in 
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 24 tests, 188 checks, about 3 seconds (Windows: py instead of python3)
+python3 test_derpybase_mini.py    # 42 tests, 261 checks, about 5 seconds (Windows: py instead of python3)
 python3 derpybase_cli.py --store my.sqlite stage dict-1 examples/dictionary.csv
 python3 derpybase_cli.py --store my.sqlite admit dict-1 2026-01-01T00:00Z
 python3 derpybase_cli.py --store my.sqlite stage b1 examples/customers.csv
@@ -23,7 +23,9 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 **What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work (in a real deployment the speed comes from the host database; see [what about size?](../docs/10-where-it-sits.md#what-about-size)), and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate; see STATUS.md for where they stand.
 
-**Status in one line:** the steward wrote it; Codex (another AI model) has reviewed its source in four rounds and accepted v0.3.1; BEAST-Claude ran v0.3.1's suite on Windows; v0.3.2 to v0.3.6 await review. The history below is the team's own record; skip it unless you want the detail.
+**Status in one line:** the steward wrote it; Codex (another AI model) has reviewed its source in four rounds and accepted v0.3.1; BEAST-Claude ran v0.3.1's suite on Windows; v0.3.2 to v0.3.7 await review.
+
+**Its rules are rows too.** Since v0.3.7 the kernel reads its own rules from [`rows/`](rows/) at import: what each dictionary attribute does (`term-attrs.csv`), which decision effects release holds (`decision-effects.csv`), what a name may not contain (`name-checks.csv`) and the two clock settings (`settings.csv`). Each row says why, and `mutations.py` breaks rows as well as code. The history below is the team's own record; skip it unless you want the detail.
 
 **Review history** ("commons" and "Habitat" numbers are the team's message numbers; "the steward" is the Claude session that keeps the project):
 - Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex. v0.3.2 (2026-12-02) was written in a Claude Code cloud session and closes three of the kernel's own stated limits; a second fresh-context session reviewed it, and its findings are fixed. v0.3.3 (2026-12-03, also a cloud session) is D1, durability: the file store under real kills and concurrent writers, plus a command line. Two fresh-context sessions checked it (a code reviewer and a newcomer following the quick start); their findings (a race creating a new file, a rare miscount in test 19, three overclaims and an unclear first screen) are fixed.
@@ -42,9 +44,10 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 24 tests, 188 checks; exits non-zero on any failure, or if no checks run
+python3 test_derpybase_mini.py    # 42 tests, 261 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
-python3 mutations.py              # 66 deliberate breaks; each must make the tests fail (several minutes)
+python3 mutations.py              # 99 deliberate breaks (92 in code, 7 in rows); each must make the tests fail (several minutes)
+python3 bench_single_row.py       # one-row load time as the store grows to 260k rows (about a minute)
 python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
 python3 derpybase_cli.py --help   # the command line on a store file
 ```
@@ -68,21 +71,67 @@ The test output prints each test's numbered heading (the numbers the tables belo
 | Rule (spec section 2) | In the kernel | Witnessed by (test) |
 |---|---|---|
 | **C1 One door** | Rows reach `store` only through `admit()`, and approvals only through `approve()`; `stage()` puts rows in `intake`, which is unvalidated | 1, 9 |
-| **C3 The dictionary is the gate,** and the dictionary is data | Terms are `term:<attr>` rows admitted through the same gate. A value enters only if its attribute has an *approved* term with a meaning and a supported type. A dictionary row naming an unsupported type is refused | 1, 2, 10 |
+| **C3 The dictionary is the gate,** and the dictionary is data | Terms are `term:<attr>` rows admitted through the same gate. A value enters only if its attribute's meaning and type are *approved*, with a supported type, in the version of the term in force on the day the value holds. A proposed domain, blank meaning, owner or unit waits beside the term and changes nothing until approved (`rows/term-attrs.csv`). A dictionary row naming an unsupported type is refused | 1, 2, 10, 26.1, 26.8 |
 | **C5 Relationships are things** | A link is an `edge:` entity with from, kind, to and rule rows; `why()` lists the links into or out of an entity | 12 |
-| **C6 Replace and archive** | A new value, or the same value with a changed end date, source or origin, supersedes the current row, which stays. An identical restatement adds nothing. **Limit:** the current row is found by entity, attribute and the same start date, so a row with a *changed start date* doesn't supersede the old one, and both can stay current with overlapping spans (see Known limits) | 5, 7 |
+| **C6 Replace and archive** | A new value, or the same value with a changed end date, source or origin, supersedes the current row, which stays. An identical restatement adds nothing. **Limit:** the current row is found by entity, attribute and the same start date, so a row from a *later batch* with a changed start date doesn't supersede the old one, and both can stay current with overlapping spans; within one batch, overlapping periods with different values are held as a conflict (see Known limits) | 5, 7, 26.7 |
 | **Authority and corroboration** | Within one admission unit, rows of a key are taken in a declared authority order: rows the policy approves first, then by source, origin and source row. The first is stored; a later agreeing row is recorded as `corroborated`, with its own value, source and origin in `outcomes`. Corroboration is scoped to the admission unit (the batch), never to a run label, and never changes the stored row's approval. A prior value restated unchanged in the batch still wins; an agreeing source behind it corroborates. Input order never decides which source is stored | 7 |
 | **C7 Fail loudly; all or nothing** | One admission unit per batch (a SQLite savepoint). A refusal rolls back every write of the unit: store rows, dictionary rows, holds, outcomes and the batch marker. The success receipt is written inside the unit, after all its work; the refusal receipt survives | 1, 13, 15 |
-| **C8 One meaning, one key** | A different meaning under an existing key is refused; the same meaning under a new key is admitted | 10, and the demo |
+| **C8 One meaning, one key** | A meaning that differs from the key's approved meaning is refused; the same meaning under a new key is admitted. An AI's draft meaning doesn't claim the key: a person's definition replaces it, and the draft stays in history. A second draft that differs from the first is refused | 10, 26.2, and the demo |
 | **Origin and approval on every row** | `origin` (observed, inferred, inherited, supplied, or "origin not recorded"); `approval` (proposed, approved, rejected); `approved_by` names the policy or the decision. The default policy (`default-casual-v1`) approves observed and supplied rows and leaves inferred rows proposed; a named policy can differ and says so | 8 |
 | **Atomic approval** | `approve()` records its decision and the approved copies as one unit. A forced failure part-way, a reused decision ID, or nothing to approve each change nothing | 9 |
-| **Holds, not guesses** | Blanks without a declared meaning, unknown codes and every row of an in-batch conflict are held with a named code and their full evidence (source, origin, interval) | 3, 4, 7 |
-| **Releasing holds** | `retry_holds()` needs a recorded decision whose subject names a scope (`term:<attr>` or `holds:<id>,...`). It refuses a retry recorded earlier than the decision, and retries only open holds in that scope that were held no later than the decision, re-staged with their original evidence, and refuses a decision that covers none. A hold is released only if its own retried row was admitted; a row held again carries its hold forward. Releases and carries run inside the admission unit before its commit receipt, so a failure there refuses the whole retry and the receipt records it. The kernel checks the decision's scope and time, not its reasoning; the released row must still pass the gate | 4, 15 |
+| **Holds, not guesses** | Blanks without a declared meaning, unknown codes and every row of an in-batch conflict (the same key, or overlapping periods with different values) are held with a named code and their full evidence (source, origin, interval) | 3, 4, 7, 26.7 |
+| **Releasing holds** | `retry_holds()` needs a recorded decision whose *effect* releases holds (`decide(..., effect="release")`, from `rows/decision-effects.csv`; the free-text choice is never read, so a choice of "DO NOT RELEASE" releases nothing) and whose subject names a scope (`term:<attr>` or `holds:<id>,...`). It refuses a retry recorded earlier than the decision, and retries only open holds in that scope that were held no later than the decision, re-staged with their original evidence, and refuses a decision that covers none. A hold is released only if its own retried row was admitted; a row held again carries its hold forward. Releases and carries run inside the admission unit before its commit receipt, so a failure there refuses the whole retry and the receipt records it. The kernel checks the decision's scope and time, not its reasoning; the released row must still pass the gate | 4, 15 |
 | **Batch identity** | A batch ID is bound to a digest of its input and policy (the policy's approval set is sorted, so listing order doesn't matter). An identical retry is a no-op with its own receipt (a new attempt; earlier attempts are kept). Changed input or policy is refused, staging different content under an existing key is refused, and an empty batch is refused with a receipt | 11 |
-| **Two clocks** | `believed(T, D)` answers "what did we know at recorded time T about valid date D?" `as_of(T)` is the recorded-time view only | 5, 6 |
-| **Spin-offs that need approval refuse proposals** | `values(require_approved=True)` | 8 |
+| **Two clocks** | `believed(T, D)` answers "what did we know at recorded time T about valid date D?" `as_of(T)` is the recorded-time view only. Both say whether T is still open (`.final` is False until something is recorded after T), and `connect(same_time="closed")` refuses a second store write at one time. A recorded time more than a day ahead of the machine's clock is refused (`connect(real_clock=False)` for simulations) | 5, 6, 26.4, 26.5 |
+| **Spin-offs that need approval refuse proposals** | `values(require_approved=True)` and `believed(..., require_approved=True)`, by one rule: per entity, attribute and start date, a proposal beside an approved value is left out; a proposal with nothing approved beside it refuses | 8, 26.6 |
 | **Receipts** | Every admission attempt writes numbered steps under (run, attempt) | 11, 13, 15 |
 | **Generated spin-off: the metadata wiki** | `wiki_pages()` renders a page per dictionary term, with a badge on proposed terms and "what links here", plus an index. It does **no audience filtering**; a real `local.wiki` module must filter first | 14 |
+
+## What changed in v0.3.7: the cold read (2026-12-25)
+
+A cold reader ran 150 random sequences of admissions, approvals and rejections (history never changed, and no key
+ever had two current approved rows), four racing processes and the shipped durability run, then broke ten things.
+None lost data; breaks 1 and 3 undermined the approval promise. Each break was reproduced as a failing test first
+(master 2f38dab: 23 failing checks in tests 26.1 to 26.10), then fixed, rows first. Each fix has mutations in
+`mutations.py` that the suite kills, in code and in `rows/`.
+
+| # | The break | v0.3.7 change | Kept as rows | Witness |
+|---|---|---|---|---|
+| 1 | An AI proposing an optional setting (an owner) on an approved field made the whole field proposed, and every later load of it was refused | A term admits data once its meaning and type are approved; a proposed owner, unit, domain or blank meaning waits beside it and counts for nothing until approved. `_term()` lists what is pending; the dictionary view reads the same rule | `term-attrs.csv`: each attribute's role (required, gate, describes) | 26.1 |
+| 2 | An AI proposing a field's meaning first blocked the person's own definition | C8 binds the approved meaning; a person's (policy-approved) definition replaces an AI's draft, which stays in history. A second, different draft is still refused | | 26.2 |
+| 3 | A decision with the choice "DO NOT RELEASE" still released the hold: `retry_holds()` never read it | Decisions carry an `effect`; `retry_holds()` acts only on one that releases holds, never on the free-text choice. A decision with no effect, or with `keep`, releases nothing | `decision-effects.csv` | 26.3 |
+| 4 | One load dated 9999-12-31 refused every later write | A recorded time more than a day ahead of the machine's clock is refused, so the store can't be locked that way. Simulations with invented future timelines open their store with `connect(real_clock=False)` (the semantic layer's demo does) | `settings.csv`: `future_allowance_minutes` | 26.4 |
+| 5 | Two loads with the same recorded minute changed "what did we believe at T?" from 5 to 6 | A read says whether its time is still open: `believed()` and `as_of()` return a list whose `.final` is False until something is recorded after T, so the answer can no longer change without a word. A store opened with `connect(same_time="closed")` refuses a second store write at one time, so its answers never change. Open stays the default because one moment often takes several batches (a dictionary and its data; a semantic layer's surfaces); closing every time was tried first and allows only one store write per clock tick | `settings.csv`: `same_time_rule` | 26.5 |
+| 6 | A pending proposal for another period: `values(approved)` silently left it out, `believed(approved)` refused | One rule for both readers (`_approved_only`), keyed by entity, attribute and start date, the key a proposal waits beside: both refuse | | 26.6 |
+| 7 | Two sources in one batch, overlapping periods with start dates a day apart: both stored as true | Rows of one batch whose periods overlap with different values are held as a conflict, like rows of one key; consecutive periods still load. It caught a one-day overlap in the semantic layer's own demo (an end date written as if it were exclusive), now fixed | | 26.7 |
+| 8 | A dictionary change dated 2099 took effect today | The gate reads the term version in force on the day the value holds (its `valid_from`, else the recorded day) | | 26.8 |
+| 9 | A zero-width name, an empty entity ID, " 2026-01-01\n" as a date and a whitespace-only meaning were all admitted | Names are checked before anything else; typed values are never stripped; a meaning must say something | `name-checks.csv` | 26.9 |
+| 10 | One-row loads slowed as the store grew: 2 ms at 10k rows, 62 ms at about 260k | The recorded-time check read supersession and batch times with no index. They have indexes now (store v3; v1 and v2 stores upgrade in place). [`bench_single_row.py`](bench_single_row.py), this machine: master 0.55 ms at 10k rows and 23.9 ms at 260k; v0.3.7 0.14 ms at both ([`runs/single-row-2026-12-25.csv`](runs/single-row-2026-12-25.csv)) | | 26.10 |
+
+The Derpish kernel fork (`modules/derpish/findings/kernel`) gives the same answer as the kernel again: its dictionary
+fact is the kernel's own `_term` per (attribute, day), overlaps are a new fact with three new rows in `steps.csv`, and
+a batch with a bad name goes to the kernel. Not changed here: overlapping periods that arrive in *different* batches
+still both stay current (the C6 limit above), and decision effects aren't signed.
+
+### After the cross-family review (2026-12-25)
+
+Codex (on two machines) and Antigravity reviewed v0.3.7 and asked for changes. Each finding they reproduced became a
+failing test first (tests 28.1 to 28.6), then a fix:
+
+| Finding | Change | Witness |
+|---|---|---|
+| `approve()` could give a key a second meaning: an AI's dated draft waited beside the person's undated definition, and approving the term installed both (C8) | Approval checks C8 across every start date and refuses a meaning that differs from the approved one | 28.1 |
+| A release decision covered a hold made later in the same minute | A decision records the holds that existed when it was written (a watermark, under its write lock); a retry takes only those | 28.2 |
+| Two reads of one time could both say final with different answers: another process corrected T and moved on between the read's two queries | A read takes its rows and its finality from one snapshot (one read transaction, or the caller's) | 28.3 |
+| `term:`, `term: x` and `edge:` were keys | The name checks also apply to the name after `term:` or `edge:` | 28.4 |
+| A meaning of only zero-width characters, and a blank meaning of only spaces, were admitted | A meaning or blank meaning with nothing visible in it is refused | 28.5 |
+| Reopening a closed store with the defaults made it open | A store keeps its same-time rule in its `store_rules` table; opening it as the other rule is refused | 28.6 |
+| (Re-review) A COMMIT blocked by another process's reader left the transaction open, so the next decision reported success and was lost on close | A failed COMMIT rolls back before the error reaches the caller (the fix v0.3.8 made for review lenses finding 4, brought here) | 28.7 |
+
+The command line's `show --at` now says when its answer isn't final, and `mutations.py` runs its child suite in UTF-8
+(on Windows, `-E` dropped `PYTHONUTF8`). The reviewers split on the default: Codex preferred closed by default,
+Antigravity found open with a final flag acceptable. Open stays the default; the choice, with closed saved and when to
+revisit it, is a decision fork (`fork:kernel-same-time-default` in `modules/forks`).
 
 ## What changed in v0.3.6: the hostile hunt (2026-12-13)
 
@@ -293,8 +342,8 @@ python semantic_demo.py --json model.json    # the generated model for an interf
 **Where the kernel falls short of the spec** (found by a blind review on 2026-11-30, and confirmed against the source by the steward, who wrote it):
 - **Edges skip most of the gate.** `edge:` rows (from, kind, to, rule) are admitted without a dictionary entry for their relationship kind and without a cardinality check; spec C5 asks for both. Since v0.3.5 their intervals are checked and two sources disagreeing about an edge in one batch are held.
 - **The person staging a row chooses its origin, and origin decides approval.** Under `default-casual-v1`, a row staged as "observed" or "supplied" is approved on admission, whoever staged it. An assistant that labelled its own extraction "supplied" would be auto-approved. The kernel doesn't record who staged a row separately from its origin, and it has no rule for transcribed values.
-- **Recorded time is still supplied by the caller,** but since v0.3.2 it must be a UTC time in the store's one shape and can't be earlier than anything already recorded (admissions, approvals, supersessions, decisions). Nothing checks it against a real clock. Since v0.3.3 the check and the write it guards hold one lock, so two processes sharing a file can't race past it.
-- **Supersession is keyed on (entity, attribute, valid_from).** Correcting a start date leaves both rows current.
+- **Recorded time is still supplied by the caller,** but since v0.3.2 it must be a UTC time in the store's one shape and can't be earlier than anything already recorded (admissions, approvals, supersessions, decisions), and since v0.3.7 it can't be more than a day ahead of the machine's clock unless the store was opened as a simulation. Since v0.3.3 the check and the write it guards hold one lock, so two processes sharing a file can't race past it. A store poisoned by a far-future time before v0.3.7 has no repair step: copy its rows forward into a new store.
+- **Supersession is keyed on (entity, attribute, valid_from).** Correcting a start date in a later batch leaves both rows current; within one batch, overlapping periods with different values are held (v0.3.7).
 - **`believed()` returns proposed rows** and doesn't filter by approval time, which F-D6 asks for.
 - **The gate checks only meaning and type.** Spec 4.3 lists more keys (unit rules, sensitivity, authority and others); "complete term" here means meaning and type only. Meta-keys outside the seed are refused, so spec 4.1's `local.` extensions can't be added.
 - **"One meaning per key" (C8) guards the `meaning` text only.** Rewording a term's meaning is refused, but its other settings (`period_anchor`, `blank_meaning`, `unit`, `owner`, and narrowing `allowed`) can still change under the same key, and narrowing `allowed` doesn't re-check values already stored. Found by blind reviewers on 2026-12-15; widening C8 is next.
@@ -305,9 +354,9 @@ python semantic_demo.py --json model.json    # the generated model for an interf
 - **Durability is witnessed for killed processes and concurrent writers on one machine** (v0.3.3, D1: tests 16, 18 to 20 and `durability.py`). An operating-system or power failure isn't witnessed, nor a network filesystem; a unit is one transaction only when the caller has none open; and recovery after an interrupted *external* effect and exactly-once delivery to another system are still untested (Web ChatGPT's review, 2026-11-29).
 - **Intake isn't a separate physical funnel per source:** one `intake` table holds all batches. The spec allows that as a starting point.
 - **The decimal check doesn't enforce precision.** Since v0.3.2, date values and valid intervals must be zero-padded ASCII `YYYY-MM-DD` calendar days; a date that used to pass loosely, such as `2026-6-1`, now refuses its whole batch.
-- **Conflicts are detected within one batch only,** keyed on entity, attribute and valid-from (comparing value and valid-to). A later approved batch that disagrees replaces and archives; since v0.3.5 a later *proposed* row waits beside the approved value instead. A fuller cross-batch conflict policy is a spec question.
+- **Conflicts are detected within one batch only,** keyed on entity, attribute and valid-from (comparing value and valid-to), plus, since v0.3.7, overlapping periods with different values. A later approved batch that disagrees replaces and archives; since v0.3.5 a later *proposed* row waits beside the approved value instead. A fuller cross-batch conflict policy is a spec question.
 - **Held conflicts need a decision about which source wins;** the kernel records the hold but has no "choose a source" operation yet.
-- **A decision's scope is read from its subject** (`term:<attr>` or `holds:<id>,...`) and its time; its reasoning isn't checked. A retried row must still pass the gate.
+- **A decision's scope is read from its subject** (`term:<attr>` or `holds:<id>,...`), its effect from its `effect` column (since v0.3.7) and its time; its reasoning isn't checked, and nothing checks that the free-text choice agrees with the effect. A retried row must still pass the gate.
 - **No view chain, adapters or emitters** (spec Part B); no access control, audience filtering or sensitivity zones.
 - **Decisions are plain rows,** without signatures or scoped policies (spec 4.8, 11).
 - **Held amounts and measures dependent on a held value** (spec 4.3, as amended for merge 6) aren't modelled; holds here are per row.

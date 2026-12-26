@@ -70,3 +70,50 @@ s.3.7,quirk,"Bar marks carry aria-labels (role graphics-symbol) but no tabindex,
 s.1.6,failure,"No share or send of any kind; Ctrl+S saves only in this browser. Granite's forecast assumed export existed",no,agent report
 g.4.6,capability,"A thunderstorm drop from rows alone: rumble and crack samples from partials, a sampler with two zones, three clips that build, level and filter automation into the strike. phi4's leap, accepted first try",yes,runs/g.4.6/steps/06.json
 s.11,capability,"Built: Watch this number on a dashboard mark, with a corner tracker that keeps the pinned value, cutoff and filters and says what it reads now (draft PR 244, 16 browser checks). The first gem from a crossing to reach code",no,PR 244
+w,capability,"The 14 host reasons fold into 7 roots, and three of them (the outside world, the screen and speaker, text formats) hold 96% of measured host lines; each root has one old answer that worked where it was tried (files, display lists, generated grammar tables)",yes,modules/timelines/why-hard/views/roots.csv
+w.1.a,enhancement,"Today's chips already decode machine code into micro-ops and cache them, and run dataflow inside: the hardware treats our code as a source it re-lowers. 'Never code alone' asks nothing new of the chip; the missing piece is the row-level source (P8)",yes,why-hard rows/paths.csv P8
+w.2.a,none,Declarative words are what Derpish already is,no,
+w.3.a,capability,"The kernel gate (13 rows) runs as a 2,048-row lookup over 11 yes/no inputs, agrees with the interpreter on 16,000 messy rows, and folds back to exactly its 13 rows as a Y/N/- decision table",no,modules/timelines/why-hard/tries/lut/results.csv
+w.3.a,quirk,The folded table only came out as the gate's 13 rows once 'a blank value fits and is listed' was stated; that guarantee lived only in facts code (14 rules without it). Implicit guarantees between facts are a hidden dependency the rows didn't show (P5),yes,tries/lut/implied.csv
+w.4.a,none,Rows with context and scopes already answer this,no,
+w.5.a,enhancement,"NaN is the only mainstream hardware 'held' tag, floats only; a held sentinel inside the lane may halve lanes (P6, hunt)",no,
+w.6.a,enhancement,"Screen, drawing and sound are 35.5% of host lines; the old answer is a retained scene (display list) plus diffs, painted by one piece (P2)",no,views/roots.csv
+w.7.a,enhancement,"The outside world is 56.2% of host lines; effects as request and response rows behind one runner would also make every run replayable, which is what the determinism ledger keeps asking for (P1)",yes,views/roots.csv; modules/determinism
+w.8.a,none,Datalog try already exists (t1978-dataflow),no,
+w.9.a,enhancement,Formats are 4.9% of host lines; yacc's answer (grammar rows plus one driver) fits (P3),no,
+w.10.a,none,Covered by G5 and the incremental try,no,
+w.11.a,none,Rules rows with origin and approval already answer it,no,
+w.12.a,none,Out-of-order chips already run dataflow inside (folded into the w.1.a find),no,
+w.13.a,capability,"The gate synthesises to 21 four-input FPGA lookup tables from the folded table (52 from the raw lookup); Yosys proves the two Verilog forms equal on all 2,048 keys",no,tries/lut/hw.csv
+w.14.a,none,Echoes the scene-rows path,no,
+w.15.a,none,The metal ladder already covers it,no,
+w.16.a,none,Models proposing rows is already our rule,no,
+w.17.a,none,Matches PR 1157,no,
+c,capability,"The curation lens explains why data-first ideas stalled at 9 steps (decision tables, Lisp, catalogs, spreadsheets, rule engines, objects, code-only version control, catalogs without meaning, temporal databases); the data lens explains none, it only says they could have existed",no,modules/timelines/why-hard/rows/curation_steps.csv
+c.7.a,enhancement,"Effects as rows (P1) need no new runner: an outside input is intake, staged with its source and learned-at and passed through the gate we already have; a replay is a re-admission",yes,"rows/lens.csv io, P1"
+c.18.a,capability,"Code got curation first (SCCS 1972, then git): history, authors, review. Data kept being updated in place. That is why code became 'the truth' and documents and data drifted",no,rows/curation_steps.csv c.18
+c.21.a,enhancement,"One history-and-talk view per row (sources, holds, approvals, forks, corrections) is missing though every piece is kept (P10)",no,rows/paths.csv P10
+c.25.a,enhancement,"The always-responsible Derpish keeps provenance and held state inside every value and puts programs under the same gate as facts; 24 gap rows across language, kernel, hardware, architecture and process, 19 partly done and 5 not started",no,rows/responsible.csv
+c.25.a,quirk,"Staleness is missing everywhere: neither facts nor memory know when to be rechecked (R11, Q4). Keeping things true over time needs re-checking, not only recording",yes,"rows/responsible.csv R11, Q4"
+c.25.a,enhancement,"Will's point (12:12Z): in a world that always did the curation work, it would have compounded, so tags, lineage and history would be cheap in hardware. The speed side is not outside the curation lens; it is where the compounding shows",yes,rows/responsible.csv R14-R16
+c.1.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.2.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.3.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.4.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.5.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.6.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.8.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.9.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.10.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.11.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.12.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.13.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.14.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.15.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.16.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.17.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.19.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.20.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.22.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.23.a,none,Recorded in curation_steps.csv; no separate find,no,
+c.24.a,none,Recorded in curation_steps.csv; no separate find,no,

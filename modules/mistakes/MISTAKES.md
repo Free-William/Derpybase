@@ -4,7 +4,7 @@
 
 *A Brain Carnival ride: every kind of mistake we have made, planted, fenced or been dared into.*
 
-314 sightings from 9 sources, filed under 50 kinds in 9 booths; 395 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 158, openai 112, google 54, human 24, tool 4.
+319 sightings from 9 sources, filed under 52 kinds in 9 booths; 405 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 163, openai 112, google 54, human 24, tool 4.
 
 Open the ride: [index.html](index.html) (two looks: the Midway and the Ledger). Dare the team: see [README.md](README.md#dare-the-team).
 
@@ -46,6 +46,8 @@ The arithmetic is right and the answer is wrong: the same thing counted twice, t
 | K13 Joined at the wrong grain | 8 | 0 | 8 | 0 | 0 | anthropic:1, openai:7 | blind, busters |
 | K14 One thing as two or two as one | 18 | 0 | 18 | 0 | 0 | anthropic:6, openai:12 | blind, busters |
 | K15 An episode misread | 17 | 0 | 17 | 0 | 0 | anthropic:8, openai:9 | blind, busters |
+| K83 Right day for the wrong event *(empty booth: dare us)* | 0 | 0 | 0 | 0 | 0 |  |  |
+| K84 The batch became the bill *(empty booth: dare us)* | 0 | 0 | 0 | 0 | 0 |  |  |
 
 - **K10 Duplicates handled wrong.** The same thing is counted twice, or two real things are collapsed into one. *Example:* A resent month appended blindly; two real remittances deduplicated into one. *Caught by:* Planted busters with a known right answer. *Instead:* Fold by the key that makes it one thing before counting.
 - **K11 Wrong version kept.** Of several versions, the first (or the newest received, not the newest effective) wins. *Example:* A cancel-and-replace chain summed, or its first version kept. *Caught by:* Busters with chains and restated reports. *Instead:* Fold each chain by its original key and keep the last effective version.
@@ -53,6 +55,8 @@ The arithmetic is right and the answer is wrong: the same thing counted twice, t
 - **K13 Joined at the wrong grain.** A join fans out or drops rows because the two sides are at different levels. *Example:* Header, lines and diagnoses joined to each other, then header payments summed. *Caught by:* A row-count check before and after every join. *Instead:* Join at one grain; aggregate before joining across grains.
 - **K14 One thing as two or two as one.** Identity goes wrong: one member under two ids, two people under one id, a facility split by an owner change. *Example:* MRN reused across hospitals counted as one person. *Caught by:* Identity busters with crosswalks and name variants. *Instead:* Identity is its own row with its own evidence; never infer it from a convenient key.
 - **K15 An episode misread.** One episode across many records read as many, or many read as one. *Example:* A transfer A to B to A read as three admissions. *Caught by:* Stay and event busters. *Instead:* Stitch episodes by rule rows and keep the pieces readable.
+- **K83 Right day for the wrong event.** A lookup uses a valid date for a different event from the one the question names. *Example:* Two members switch plans in opposite directions. Looking up coverage on payment day swaps their $12 claims while both plan totals still balance. *Caught by:* Move only the payment date across a plan change. Check service coverage by claim ID. *Instead:* Name the event in the question and keep the date field used for every match.
+- **K84 The batch became the bill.** A file split resets a rule that applies once to the whole invoice. *Example:* A 10% fee on lines of 4, 4, 6 and 6 cents is 2 cents. Rounding by batch can charge 1 or 3 cents. *Caught by:* Keep the invoice fixed and try every split, including uneven batches. Repeat with a cap to isolate the error from rounding. *Instead:* Combine batches by invoice ID before applying the fee or cap.
 
 ## The Fortune Teller: Guessed instead of held
 
@@ -137,7 +141,7 @@ History rewritten, someone else's file reformatted, a fix made in one copy only,
 - **K50 History rewritten.** A later write silently changes what we believed at an earlier moment. *Example:* Checking today's folded state let late work erase the flags root cause needs. *Caught by:* Historical invariants probed blind. *Instead:* Append-only rows with seals; fold by order of writing.
 - **K51 Someone else's file reformatted.** A round trip through a tool rewrote what a team owns (comments, style, meaning). *Example:* PyYAML load and dump turned a one-line change into a whole-file diff. *Caught by:* Diff size against the change asked for. *Instead:* Edit in place at the smallest span; never decide meaning for them.
 - **K52 A fix in one copy only.** A fix lands in one copy, back end or word list and not the others, so they drift. *Example:* PR 518's overflow guard was not in the WGSL back end. *Caught by:* Running every back end on the same rows. *Instead:* One source of truth, or a check that every copy agrees.
-- **K53 A rule hidden in code.** A rule lives where the store can't see it (in code, in a JSON blob, in one module's own dict), so nobody can check or explain it from the rows. *Example:* Checks written only in code; literals moved to JSON files instead of rows. *Caught by:* Asking the store to explain a behaviour. *Instead:* Data first, code last: rules are rows.
+- **K53 A rule hidden in code.** A rule lives where the store can't see it (in code, in a JSON blob, in one module's own dict), so nobody can check or explain it from the rows. *Example:* Checks written only in code; literals moved to JSON files instead of rows. *Caught by:* Asking the store to explain a behaviour. *Instead:* Data first, code last, never code alone: rules are rows, and needed code keeps a rows twin.
 - **K54 Stale context outlived the rule.** A prompt, template, status file or memory keeps an old schema, name, pin or habit after the rows it came from changed. *Example:* No sighting yet: a handoff template still names a renamed column. *Caught by:* Pinning a commit or digest in every handoff and checking live rows at start. *Instead:* Generate boot text and handoffs from live rows with their pins.
 
 ## The Hedge Maze: Old fence or new hole
@@ -146,7 +150,7 @@ A limit kept after its reason left, or a fence torn down that was there for a go
 
 | Kind | Seen | Made | Planted | Fenced | Suspected | Families | Where caught |
 |---|--:|--:|--:|--:|--:|---|---|
-| K60 A fence kept after its reason left | 77 | 50 | 0 | 0 | 27 | anthropic:13, google:16, human:22, openai:26 | pruned |
+| K60 A fence kept after its reason left | 82 | 53 | 0 | 0 | 29 | anthropic:18, google:16, human:22, openai:26 | pruned |
 | K61 A good fence torn down | 22 | 0 | 0 | 22 | 0 | anthropic:8, google:4, human:2, openai:8 | pruned |
 
 - **K60 A fence kept after its reason left.** A limit is kept because it was always there, though the cost or limit that made it is gone. *Example:* Sprints boxed work for a human team's planning rhythm; agents re-plan in seconds. *Caught by:* The pruned-fork hunt asks whether the constraint changed. *Instead:* Name the reason; measure whether it still binds.
@@ -236,6 +240,10 @@ Source rows nobody has filed yet (check MK3). Tag each in rows/tags.csv or set i
 - forks timelines-engine/t1999-vectors-2
 - forks timelines-engine/t2019-incremental-2
 - forks account-free-share/local-smb
+- forks b35-round-row/baseline
+- forks b35-sql-holds/baseline
+- forks w13-heldout/derpy
+- forks w13-heldout/beast
 
 ## Standing dares
 
@@ -266,3 +274,5 @@ Booths no model family has fallen into yet, or only one has. Trip the team into 
 - K71 Fights the person (The Funhouse Mirror): only anthropic:3
 - K81 A tool's own rule we didn't know (The Closed Ride): only anthropic:6, tool:1
 - K82 Only breaks at scale (The Closed Ride): only anthropic:1, tool:1
+- K83 Right day for the wrong event (Double Ring Toss): nobody yet
+- K84 The batch became the bill (Double Ring Toss): nobody yet

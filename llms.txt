@@ -5,6 +5,7 @@
 If your tool reads only a few files, use DERPYBASE-ALL-IN-ONE.md (everything) or DERPYBASE-ESSENTIALS.md (the core). Read AGENTS.md for assistant guidance. To show the idea in one minute, work through the five invented rows in the [active-customer example](starters/two-meanings.md). Both definitions return three, with different members. Explain the rule behind each result, then offer one example suited to the person.
 
 ## Core
+- [Evidence](EVIDENCE.md): how the work is produced and checked (three model families reviewing each other, hostile-claim ledgers, worked review examples, the habits that guard against optimism), logic compiled from rows to C, Rust, WebAssembly, ARM, SQL and GPU shaders and checked against the Python interpreter, with the audit of where that coverage stops and is wrong today, and how far it scales (3.7 million to 1 billion claims queried, every answer matched to a plain SQL reference, plus where it breaks and what is not yet measured, such as gated admission at that size), with the underlying records copied into evidence/
 - [Everything in one file](DERPYBASE-ALL-IN-ONE.md): generated from the repository files, with a digest for each source
 - [The essentials in one file](DERPYBASE-ESSENTIALS.md): the core, without the healthcare detail and the full spec
 - [Get Derpy](GET-DERPY.md): if your person said "get Derpy for me", follow this page: habits on in the session now, then the options their AI plan and computer allow
@@ -24,7 +25,7 @@ If your tool reads only a few files, use DERPYBASE-ALL-IN-ONE.md (everything) or
 - [Invent your own](starters/invent-your-own.md)
 - [Bring your own AI](docs/32-bring-your-own-ai.md): any chat, a coding agent, a local model (Ollama, LM Studio) or a cloud key in Studio's ask box, with the gates every plan passes
 - [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): the portable method, with no store needed
-- [Reference kernel](kernel/README.md): the core rules in about 650 lines of Python and SQLite, with 145 witness checks and 47 scripted mutations that each must fail them (source-reviewed by Codex; Web ChatGPT reports running an earlier suite with no failures)
+- [Reference kernel](kernel/README.md): the core rules in about 1,100 lines of Python and SQLite plus its own rules as rows, with 42 tests (261 witness checks) and 99 scripted mutations that each must fail them (source-reviewed by Codex; Web ChatGPT reports running an earlier suite with no failures)
 - [Cool Critters](starters/cool-critters.md)
 - [Deck-tuning workbench](starters/deck-workbench.md)
 - [Campaign Wiki](starters/campaign-wiki.md)

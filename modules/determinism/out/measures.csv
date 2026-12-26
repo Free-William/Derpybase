@@ -6,5 +6,4 @@ gaps_points_run_checkable:partly,64,416,derpish-gaps fresh1 elements x runcheck.
 gaps_points_run_checkable:no,155,416,derpish-gaps fresh1 elements x runcheck.csv
 gaps_points_run_checkable:unknown,0,416,derpish-gaps fresh1 elements x runcheck.csv
 sql_first_blocker:share out,2,8,compile.py coverage
-sql_first_blocker:total of,1,8,compile.py coverage
-sql_first_blocker:keys of,1,8,compile.py coverage
+sql_first_blocker:put together,1,8,compile.py coverage

@@ -25,6 +25,7 @@ import re
 import sqlite3
 import sys
 import time
+import unicodedata
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -43,7 +44,7 @@ def measures(db, answer):
     Each measure's SQL returns (unit, year) for denominator, numerator and exclusions; a rate measure's denominator
     returns (year, exposure). The same measure runs on the answer key when it is loaded. Returns one row per
     measure, year and side, and keeps the units in a_measure so a dashboard can drill into them."""
-    for name, fn, n in (("nd", nd, 1), ("nx", nx, 1), ("lpad", lpad, 2), ("ulower", ulower, 1)):
+    for name, fn, n in (("nd", nd, 1), ("registry_dob", registry_dob, 1), ("nx", nx, 1), ("lpad", lpad, 2), ("ulower", ulower, 1)):
         db.create_function(name, n, fn, deterministic=True)
     db.execute("DROP TABLE IF EXISTS g_codes")
     db.execute("CREATE TABLE g_codes (code_set, code, code_system, valid_from, valid_to, about)")
@@ -63,6 +64,12 @@ def measures(db, answer):
             name = col.strip('"')
             if name not in have:
                 db.execute('ALTER TABLE raw_%s ADD COLUMN "%s"' % (feed, name))
+    db.execute("DROP TABLE IF EXISTS temp.measure_years")
+    db.execute("CREATE TEMP TABLE measure_years (measure, year, PRIMARY KEY(measure, year))")
+    for rule in rows("measures.csv"):
+        lo, hi = map(int, rule["years"].split("-"))
+        db.executemany("INSERT OR IGNORE INTO measure_years VALUES (?, ?)",
+                       [(rule["measure"], str(y)) for y in range(lo, hi + 1)])
     sides = ["pipeline"] + (["answer"] if answer else [])
     for v in rows("measure_views.csv"):
         if v["side"] in sides:
@@ -101,6 +108,12 @@ def measures(db, answer):
                 n = (d - e) & num
                 out.append({**head, "side": side, "year": y, "denominator": len(d - e),
                             "excluded": len(e), "numerator": len(n), "rate": round(len(n) / len(d - e), 4) if d - e else ""})
+    # the yearly results as a table too, so evidence can see configured years with nobody in the denominator
+    db.execute("DROP TABLE IF EXISTS a_measure_year")
+    db.execute("CREATE TABLE a_measure_year (measure, variant, side, year TEXT, denominator, excluded, numerator)")
+    db.executemany("INSERT INTO a_measure_year VALUES (?,?,?,?,?,?,?)", [
+        (r["measure"], r["variant"], r["side"], str(r["year"]), r["denominator"], r["excluded"], r["numerator"])
+        for r in out])
     return out
 
 
@@ -112,6 +125,14 @@ def measure_evidence(db):
 
 # ------------------------------------------------------------------ SQL helpers (registered as functions)
 PLACEHOLDER = {"9999-12-31", "1900-01-01", "0001-01-01"}
+
+
+def registry_dob(value):
+    """Registry name matching requires one complete date, with no time or suffix."""
+    text = str(value or "").strip()
+    if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{8}|[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}", text):
+        return nd(text)
+    return None
 
 
 def nd(x):
@@ -142,7 +163,7 @@ def nx(x):
 
 
 def ulower(x):
-    return (x or "").strip().casefold()
+    return unicodedata.normalize("NFC", (x or "").strip().casefold())
 
 
 def num(x):
@@ -212,7 +233,7 @@ class Run:
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=OFF")
         self.db.execute("PRAGMA cache_size=-400000")
-        for name, fn, n in (("nd", nd, 1), ("nx", nx, 1), ("num", num, 1), ("lpad", lpad, 2), ("npi_ok", npi_ok, 1), ("ulower", ulower, 1)):
+        for name, fn, n in (("nd", nd, 1), ("registry_dob", registry_dob, 1), ("nx", nx, 1), ("num", num, 1), ("lpad", lpad, 2), ("npi_ok", npi_ok, 1), ("ulower", ulower, 1)):
             self.db.create_function(name, n, fn, deterministic=True)
         if a.finish:
             self.checks, self.hcc, self.store = {}, None, None
@@ -539,19 +560,21 @@ class Run:
         stays, eds = [], []
         for mem, cl in claims.items():
             inst = [c for c in cl if c[1] in ("60", "20", "50") and c[2] and c[3]]
-            cur = None
+            active = {}
             for c in inst:
                 kind = {"20": "SNF", "50": "HOSPICE"}.get(c[1]) or {"IRF": "IRF", "LTCH": "LTCH"}.get(self.fac_kind.get(c[4]), "IP")
                 d0, d1 = dt.date.fromisoformat(c[2]), dt.date.fromisoformat(c[3])
-                if cur and cur["kind"] == kind and d0 <= cur["d1"] + dt.timedelta(days=1) and (
-                        c[4] == cur["fac"][-1] or (kind == "IP" and cur["status"] == "02")):
+                cur = active.get(kind)
+                if cur and d0 <= cur["d1"] + dt.timedelta(days=1) and (
+                        c[4] == cur["fac"][-1] or (kind == "IP" and (cur["status"] == "02" or d0 < cur["d1"]))):
                     if c[4] != cur["fac"][-1]:
                         cur["fac"].append(c[4])
                         cur["transfers"] += 1
                     cur["d1"] = max(cur["d1"], d1)
                     cur["claims"] += 1
                     cur["paid"] += c[6] or 0
-                    cur["status"] = c[5]
+                    if d1 == cur["d1"]:
+                        cur["status"] = c[5]
                     if c[7] and kind == "IP":
                         cur["via_ed"] = 1
                     continue
@@ -559,8 +582,8 @@ class Run:
                     stays.append(cur)
                 cur = {"member": mem, "kind": kind, "d0": d0, "d1": d1, "fac": [c[4]], "claims": 1, "transfers": 0,
                        "status": c[5], "paid": c[6] or 0, "via_ed": int(bool(c[7]) and kind == "IP")}  # ED revenue on the IP claim (B06)
-            if cur:
-                stays.append(cur)
+                active[kind] = cur
+            stays.extend(active.values())
             # an ED visit became this admission when it is on the admit day or the day before, at the first hospital or
             # sent from another hospital (status 02). Link only one-to-one: a visit that could belong to two admissions,
             # or an admission with two possible visits, stays standalone rather than guessing (B35)

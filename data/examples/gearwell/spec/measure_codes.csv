@@ -110,3 +110,5 @@ VISIT,GWEM349,local stand-in,,,home visit
 VISIT,GWEM214,local stand-in,2024-07-01,,telehealth visit (new code)
 VISIT_2023,GWEM213,local stand-in,,,"office or telehealth visit (the code list as it stood in 2023, kept to show what a frozen list misses)"
 VISIT_2023,GWEM349,local stand-in,,,"home visit (the code list as it stood in 2023, kept to show what a frozen list misses)"
+FLU_CVX,150,CVX,,,Gearwell quadrivalent influenza vaccine
+FLU_CVX,171,CVX,,,Gearwell trivalent influenza vaccine

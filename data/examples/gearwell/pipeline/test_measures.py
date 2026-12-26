@@ -332,7 +332,7 @@ def edge_cases():
         res = {(r["measure"], r["variant"], r["year"]): r for r in measures(db, False)}
         ev = {r["evidence"]: r["value"] for r in measure_evidence(db)}
         out += [("conflicting findings held, files listed %s then %s" % order,
-                 (res[("GW-DEP", "hybrid", "2023")]["numerator"], ev["E14"], ev["E16"]), (1, 2, 1))]
+                 (res[("GW-DEP", "hybrid", "2023")]["numerator"], ev["E14"], ev["E16"]), (1, 1, 1))]   # E14 counts eligible sampled members only (PR 1013)
         db.close()
 
     # 11. E13 counts every configured year with chart results and fewer than 411 eligible, including a year where

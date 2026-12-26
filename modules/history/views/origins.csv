@@ -698,3 +698,5 @@ at,kind,ref,title
 2026-12-25T03:24:00Z,fork,fork:w13-heldout,Can either W13 routing table handle unseen tasks with its existing checks?
 2026-12-25T07:32:19Z,fork,fork:why-hard-first-try,Which path from the why-hard walk gets the first quick try?
 2026-12-25T12:40:00Z,fork,fork:kernel-same-time-default,"Should a kernel store refuse a second write at the same recorded minute by default (closed), or allow it and mark reads of that minute not final (open)?"
+2026-12-26T10:30:00Z,fork,fork:kernel-cross-batch-overlap,"When an approved value from a later batch has a period that overlaps a stored approved value with a different start and a different value, what does the store keep?"
+2026-12-26T10:30:00Z,fork,fork:kernel-approval-by-origin,"Origin is declared by whoever stages a row, so the casual policy lets a caller skip approval by calling a row observed. Should stores fail closed?"

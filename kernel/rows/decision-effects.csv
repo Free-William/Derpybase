@@ -1,0 +1,6 @@
+effect,releases_holds,written_by,why
+release,yes,a person or a named policy,"The one effect retry_holds() acts on: the decision says the holds in its scope may be retried through the gate (cold read 2026-12-25, break 3: a decision whose choice said DO NOT RELEASE still released)"
+keep,no,a person or a named policy,"The holds stay held; recording this makes the choice readable instead of leaving it in free text"
+note,no,anyone,"A record with no effect on holds; the default when a decision names no effect"
+approve,no,approve(),"Written by approve(); approving proposed rows is not a release of holds"
+reject,no,reject(),"Written by reject(); rejecting proposed rows is not a release of holds"

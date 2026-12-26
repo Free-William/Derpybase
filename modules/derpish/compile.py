@@ -1151,29 +1151,42 @@ def _to_row_sql(T, program, scope, table, order_col=None, schema=None):
     return _compile_row_sql(T, program, scope, table, order_col=order_col, schema=schema)[0]
 
 
-def _json_field_expr(val, hp, r):
-    if hp is None and r is None:
-        return val
-    pred = hp if hp is not None else ("(%s IS NOT NULL)" % r)
-    why = ("COALESCE(%s, 'held')" % r) if r is not None else "'held'"
-    return "(CASE WHEN %s THEN json_object('held', %s) ELSE %s END)" % (pred, why, val)
+def _is_scalar_sql_val(v):
+    return isinstance(v, tuple) and len(v) == 4
 
 
-def _record_json_expr(entries):
+def _json_field_expr(val, hp, r, e=None, layers=None):
+    bf = _row_bool_flag(layers, val)
+    val_expr = _sql_json_value_expr(val, bf)
+    has_hold = hp is not None or r is not None or e is not None
+    pred = hp if hp is not None else ("(%s IS NOT NULL)" % _sql_coalesce([r, e])) if has_hold else None
+    why = ("COALESCE(%s, 'held')" % _sql_coalesce([r, e])) if (r is not None or e is not None) else "'held'"
+    clauses = []
+    if pred is not None:
+        clauses.append("WHEN %s THEN json_object('held', %s)" % (pred, why))
+    if not _sql_is_plain_literal(val):
+        clauses.append("WHEN typeof(%s) = 'blob' THEN json_object('held', %s)" % (val, _sql_lit(_BLOB_JSON_HOLD)))
+        clauses.append("WHEN %s THEN json_object('held', %s)" % (_sql_json_bad_real(val), _sql_lit(_REAL_JSON_HOLD)))
+    if not clauses:
+        return val_expr
+    return "(CASE %s ELSE %s END)" % (" ".join(clauses), val_expr)
+
+
+def _record_json_expr(entries, layers=None):
     args = []
-    for k, (val, hp, r, _e) in entries:
+    for k, (val, hp, r, e) in entries:
         args.append(_sql_lit(k))
-        args.append(_json_field_expr(val, hp, r))
+        args.append(_json_field_expr(val, hp, r, e, layers))
     return "json_object(%s)" % ", ".join(args)
 
 
 def _patch_hold_json_expr(entries):
     parts = []
-    for k, (_val, hp, r, _e) in entries:
-        if hp is None and r is None:
+    for k, (_val, hp, r, e) in entries:
+        if hp is None and r is None and e is None:
             continue
-        pred = hp if hp is not None else ("(%s IS NOT NULL)" % r)
-        why = ("COALESCE(%s, 'held')" % r) if r is not None else "'held'"
+        pred = hp if hp is not None else ("(%s IS NOT NULL)" % _sql_coalesce([r, e]))
+        why = ("COALESCE(%s, 'held')" % _sql_coalesce([r, e])) if (r is not None or e is not None) else "'held'"
         parts.append("(CASE WHEN %s THEN json_object(%s, %s) ELSE '{}' END)" % (pred, _sql_lit(k), why))
     if not parts:
         return None
@@ -1196,7 +1209,7 @@ def _is_flat_source_patch(row):
         and row.base.held is None
         and row.base.reason is None
         and row.base.eager is None
-        and all(not isinstance(v, (_SqlRow, _SqlJsonMixed, _SqlRowKeys)) for v in row.overrides.values())
+        and all(_is_scalar_sql_val(v) for v in row.overrides.values())
     )
 
 
@@ -1205,9 +1218,9 @@ def _is_flat_new_row(row):
     if not isinstance(row, _SqlRow) or row.held is not None or row.reason is not None or row.eager is not None:
         return False
     if row.kind == "new":
-        return all(not isinstance(v, (_SqlRow, _SqlJsonMixed, _SqlRowKeys)) for v in row.fields.values())
+        return all(_is_scalar_sql_val(v) for v in row.fields.values())
     if row.kind == "overlay" and _is_flat_new_row(row.base):
-        return all(not isinstance(v, (_SqlRow, _SqlJsonMixed, _SqlRowKeys)) for v in row.overrides.values())
+        return all(_is_scalar_sql_val(v) for v in row.overrides.values())
     return False
 
 
@@ -1255,11 +1268,11 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
         kind = "record_patch"
         entries = list(got.overrides.items())
         patch_exprs = []
-        for k, (v_sql, v_h, v_r, _v_e) in entries:
+        for k, (v_sql, v_h, v_r, v_e) in entries:
             if v_h is not None:
                 v_out = "(CASE WHEN %s THEN NULL ELSE %s END)" % (v_h, v_sql)
-            elif v_r is not None:
-                v_out = "(CASE WHEN %s IS NULL THEN %s END)" % (v_r, v_sql)
+            elif v_r is not None or v_e is not None:
+                v_out = "(CASE WHEN %s IS NULL THEN %s END)" % (_sql_coalesce([v_r, v_e]), v_sql)
             else:
                 v_out = v_sql
             patch_exprs.append((k, v_out))
@@ -1289,7 +1302,7 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
                     cols.append("%s AS %s" % (hold_json, _q(_PATCH_HOLD_COL)))
                 return ", ".join(cols)
         else:
-            patch_obj = "%s AS %s" % (_record_json_expr(entries), _q(_PATCH_OBJ_COL))
+            patch_obj = "%s AS %s" % (_record_json_expr(entries, layers if layers else None), _q(_PATCH_OBJ_COL))
 
             def _select_list(_base_alias):
                 return patch_obj
@@ -1414,7 +1427,7 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
             me,
         ])
         key_expr = "SUBSTR(%s, 1, 7)" % (av if got.which == "first" else bv)
-        val_json = _json_field_expr(mv, mh, mr)
+        val_json = _json_field_expr(mv, mh, mr, me, layers)
         expr = (
             "(CASE WHEN NOT (%s) THEN "
             "(CASE WHEN (+(%s) COLLATE BINARY) > (+(%s) COLLATE BINARY) THEN '{}' "
@@ -1982,6 +1995,8 @@ def _resolve_mixed_top_level(mixed, tpl, reasons, layers, table_ctx, program):
 
 def _serialize_scalar_json_text(sc, layers, program, field_name):
     """Serialize a scalar arm of a mixed `either` into valid JSON text (with BLOB & REAL fidelity guards)."""
+    if not _is_scalar_sql_val(sc):
+        raise NoSQL("SQL JSON row output cannot serialize %s field %r (%s)" % (type(sc).__name__, field_name, program))
     v, hp, r, e = sc
     if hp is not None or r is not None or e is not None:
         raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (field_name, program))
@@ -2039,6 +2054,10 @@ def _serialize_row_json(row, tpl, reasons, layers, table_ctx, program, *, allow_
             pushed = pushed.with_hold(row.held, row.reason, row.eager)
         return _serialize_row_json(pushed, tpl, reasons, layers, table_ctx, program,
                                    allow_missing_cols_hold=allow_missing_cols_hold)
+    if row.kind == "overlay":
+        for k, v in row.overrides.items():
+            if not isinstance(v, (_SqlRow, _SqlJsonMixed)) and not _is_scalar_sql_val(v):
+                raise NoSQL("SQL row output cannot serialize %s field %r (%s)" % (type(v).__name__, k, program))
     _table, _schema, table_cols = table_ctx
     flat = _row_flatten_fields(row, table_cols, program)
     if flat is None:
@@ -2075,6 +2094,8 @@ def _serialize_row_json(row, tpl, reasons, layers, table_ctx, program, *, allow_
             if ne is not None:
                 nested_es.append(ne)
             json_pairs.append((_sql_lit(k), "json(%s)" % nv))
+        elif not _is_scalar_sql_val(item):
+            raise NoSQL("SQL row output cannot serialize %s field %r (%s)" % (type(item).__name__, k, program))
         else:
             v, hp, r, e = item
             bf = _row_bool_flag(layers, v)

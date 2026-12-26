@@ -771,6 +771,123 @@ class TestW06SQLCoverage(unittest.TestCase):
         with self.assertRaisesRegex(cp.NoSQL, "share out"):
             cp.to_sql(self.T, "amount by month by its days", "healthcare/east calder/claim lines", "rows")
 
+    def test_record_patch_json_fidelity_booleans_blobs_reals_and_non_scalars(self):
+        """Regression tests for W06 schema-free patch JSON fidelity and non-scalar NoSQL refusal."""
+        con = sqlite3.connect(":memory:")
+        con.execute("CREATE TABLE srcdata (x, existing, keep)")
+        lang = dl.Language()
+        sc = "tables"
+
+        def add_prog(name, steps):
+            lang.programs[name, sc] = {
+                "program": name, "scope": sc, "takes": "row", "gives": "answer",
+                "says": name + " of {1}", "about": "w06 fidelity test", "source": "W06",
+            }
+            lang.steps[name, sc] = [
+                {"program": name, "scope": sc, "step": str(i), "name": n, "word": w, "args": a}
+                for i, (n, w, a) in enumerate(steps, 1)
+            ]
+
+        # 1. Computed boolean preserves JSON true/false type in schema-free patch; checked_sql keeps SQLite 1/0.
+        add_prog("patch flag", [
+            ("n", "field", 'row|"x"'),
+            ("v", "is whole number", "n"),
+            ("answer", "with", 'row|"ok"|v'),
+        ])
+        con.executemany("INSERT INTO srcdata VALUES (?, ?, ?)", [(7, "old", "stay"), ("seven", "old", "stay")])
+        patch_sql = cp.to_sql(lang, "patch flag", sc, "srcdata")
+        patch_rows = con.execute(patch_sql).fetchall()
+        for (raw_json,), want_bool in zip(patch_rows, (True, False)):
+            self.assertEqual(con.execute("SELECT json_valid(?)", (raw_json,)).fetchone()[0], 1)
+            self.assertEqual(
+                con.execute("SELECT json_type(?, '$.ok')", (raw_json,)).fetchone()[0],
+                "true" if want_bool else "false",
+            )
+            parsed = json.loads(raw_json)
+            self.assertIs(parsed["ok"], want_bool)
+        checked_sql = cp.checked_sql(con, "srcdata", lang, "patch flag", sc)
+        cur = con.execute(checked_sql)
+        cols = [d[0] for d in cur.description]
+        checked_rows = [dict(zip(cols, r)) for r in cur.fetchall()]
+        self.assertEqual([(r["ok"], r["keep"]) for r in checked_rows], [(1, "stay"), (0, "stay")])
+
+        # 2. BLOB, +/-infinity, and inexact REAL produce local field holds with valid JSON in patch mode,
+        #    while exact values serialize cleanly and sibling fields remain unaffected; checked_sql keeps exact values.
+        add_prog("patch copy and flag", [
+            ("n", "field", 'row|"x"'),
+            ("flag", "is whole number", "n"),
+            ("r1", "with", 'row|"existing"|n'),
+            ("answer", "with", 'r1|"ok"|flag'),
+        ])
+        con.execute("DELETE FROM srcdata")
+        samples = [
+            b"\xff",
+            1.0000000000000002,
+            float("inf"),
+            float("-inf"),
+            1.5,
+            17,
+            None,
+        ]
+        con.executemany("INSERT INTO srcdata VALUES (?, ?, ?)", [(v, "old", "untouched") for v in samples])
+        patch_rows = con.execute(cp.to_sql(lang, "patch copy and flag", sc, "srcdata")).fetchall()
+        for v, (raw_json,) in zip(samples, patch_rows):
+            self.assertEqual(con.execute("SELECT json_valid(?)", (raw_json,)).fetchone()[0], 1, (v, raw_json))
+            parsed = json.loads(raw_json)
+            if isinstance(v, bytes):
+                self.assertEqual(parsed["existing"], {"held": cp._BLOB_JSON_HOLD})
+                self.assertIs(parsed["ok"], False)
+            elif isinstance(v, float) and v != 1.5:
+                self.assertEqual(parsed["existing"], {"held": cp._REAL_JSON_HOLD})
+                self.assertIs(parsed["ok"], False)
+            elif v == 1.5:
+                self.assertEqual(parsed["existing"], 1.5)
+                self.assertIs(parsed["ok"], False)
+            elif v == 17:
+                self.assertEqual(parsed["existing"], 17)
+                self.assertIs(parsed["ok"], True)
+            else:
+                self.assertIsNone(parsed["existing"])
+                self.assertIs(parsed["ok"], False)
+        cur = con.execute(cp.checked_sql(con, "srcdata", lang, "patch copy and flag", sc))
+        cols = [d[0] for d in cur.description]
+        checked_rows = [dict(zip(cols, r)) for r in cur.fetchall()]
+        self.assertEqual([r["existing"] for r in checked_rows], samples)
+        self.assertTrue(all(r["keep"] == "untouched" for r in checked_rows))
+
+        # 3. Non-scalar values (days from, group, count each) inside `with` on source or new row raise NoSQL, never TypeError.
+        add_prog("patch dates", [
+            ("n", "field", 'row|"x"'),
+            ("v", "days from", "n|n"),
+            ("answer", "with", 'row|"ok"|v'),
+        ])
+        add_prog("new row dates", [
+            ("n", "field", 'row|"x"'),
+            ("v", "days from", "n|n"),
+            ("answer", "new row", '"ok"|v'),
+        ])
+        add_prog("with new row dates", [
+            ("n", "field", 'row|"x"'),
+            ("v", "days from", "n|n"),
+            ("r0", "new row", '"a"|1'),
+            ("answer", "with", 'r0|"ok"|v'),
+        ])
+        add_prog("patch groups", [
+            ("n", "field", 'row|"x"'),
+            ("d", "days from", "n|n"),
+            ("g", "group", "d|month of"),
+            ("answer", "with", 'row|"ok"|g'),
+        ])
+        for pname in ("patch dates", "new row dates", "with new row dates"):
+            with self.assertRaisesRegex(cp.NoSQL, "cannot serialize"):
+                cp.to_sql(lang, pname, sc, "srcdata")
+            with self.assertRaisesRegex(cp.NoSQL, "cannot serialize"):
+                cp.checked_sql(con, "srcdata", lang, pname, sc)
+        with self.assertRaises(cp.NoSQL):
+            cp.to_sql(lang, "patch groups", sc, "srcdata")
+        with self.assertRaises(cp.NoSQL):
+            cp.checked_sql(con, "srcdata", lang, "patch groups", sc)
+
 
 if __name__ == "__main__":
     unittest.main()

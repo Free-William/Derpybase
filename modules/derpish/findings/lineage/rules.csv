@@ -1,20 +1,133 @@
 op,rule,why
-field,union,A field of a row comes from that row and nothing else
+field,key-read,A field of a row comes from that row (or from that field alone on a built record) plus the field name
+whole_field,key-read,A checked whole-number field comes from that row (or that field on a built record) plus the field name
 read_date,union,Reading text as a day keeps where the text came from; the form is a setting not a data row
 read_cents,union,Reading text as cents keeps where the text came from
+day_before,union,The day before a day comes from that day
+later_of,union,The later of two days depends on both days
+earlier_of,union,The earlier of two days depends on both days
+days_from,union,Every day in a span comes from both endpoints of the span
 month_of,union,The month of a day comes from the day
-day_of_month,union,A day built from a month comes from that month
-is_same,union,A yes or no about two things comes from both of them
-is_before,union,Comparing two days depends on both days
-at_least,union,Comparing two numbers depends on both numbers
-is_empty,union,Whether a text is empty comes from that text
-not_,union,The opposite of a yes comes from the same rows as the yes
-both,union,Both depends on both sides (an honest over-count when one side is already no; see stops.csv)
-either,pick-arm,"The answer comes from the test and the arm taken, never the arm left out; the arm taken is the rule that made it"
-held_when,pick-arm,"A hold or a pass comes from the test and the side taken, like either"
-keep,filter,"A kept item keeps its own rows plus the rows its test read; items left out drop out of every answer"
+week_of,union,The Monday of a day's week comes from that day
+quarter_of,union,The quarter of a day comes from that day
+year_of,union,The year of a day comes from that day
+day_of_month,union,A day built from a month and day number comes from both
 each,map,Each item's answer comes from that item and whatever the program read for it
+keep,filter,"A kept item keeps its own rows plus the rows its test read; items left out drop out of every answer"
+put_together,flatten-dedupe,Each distinct value in the joined list keeps the rows of every inner-list item that produced it
+once,dedupe,Each distinct value keeps the rows of every input item that produced it
+count,union,The count of a list depends on every item in the list
 group,group-map,"An item in a pile keeps its own rows plus the rows its key came from; piles never borrow from each other"
 count_each,group-union,The count of a pile comes from every item in that pile and no other pile
+keys_of,group-keys,Each key in the list comes from its own pile and no other pile
+is_one_of,union,Whether a value is in a list depends on the value and the list
+is_empty,union,Whether a text is empty comes from that text
+is_same,union,A yes or no about two things comes from both of them
+not_,union,The opposite of a yes comes from the same rows as the yes
+either,pick-arm,"The answer comes from the test and the arm taken, never the arm left out; the arm taken is the rule that made it"
+share_out,union,Sharing whole units across piles depends on the amount and every pile's size because all piles set the denominator and remainder order
+first_group,edge-group,Allocating to the earliest group comes from that earliest pile and the amount
+last_group,edge-group,Allocating to the latest group comes from that latest pile and the amount
+always,none,Always returns yes regardless of its input
+is_before,union,Comparing two days depends on both days
+held_when,pick-arm,"A hold or a pass comes from the test and the side taken, like either"
+plus,union,A sum of two numbers depends on both numbers
+minus,union,A difference of two numbers depends on both numbers
+times,union,A product of two numbers depends on both numbers
+smaller_of,union,The smaller of two numbers depends on both numbers
+larger_of,union,The larger of two numbers depends on both numbers
+at_least,union,Comparing two numbers depends on both numbers
+more_than,union,Strict comparison of two numbers depends on both numbers
+less_than,union,Strict comparison of two numbers depends on both numbers
+with_,record-with,Setting one field on a record keeps every other field's lineage untouched and gives the updated field its value's lineage
+new_row,record-new,A new one-field record gives that field the lineage of its key and value
+ending_of,union,The file ending of a name comes from that name
+total_of,union,The grand total across piles depends on every pile
+rows_of_file,union,Rows loaded from a file come from the folder and file name inputs
+divided_by,union,A quotient depends on both numerator and denominator
 add_up_each,group-union,"The sum of a pile comes from every item in it plus what was read to get each amount"
 divide_each,keywise-union,A rate for one key comes from that key's total and that key's size on the other side
+each_pile,pile-map,Each pile's answer keeps the exact lineage returned by running the program on that pile alone
+values_of,group-values,Each pile in the values list keeps its own pile lineage
+add_up,union,Adding a list of numbers depends on every number in the list
+try_each,branch-map,"Each tried option keeps its own result and judge lineage and rule tags, isolated from every other option"
+unsure_as,union,An explicit uncertainty note comes from its kind and note inputs
+your_way,union,A handoff note comes from its intent and input item
+in_order_of,sort-map,Sorting a list keeps each item's own rows plus the rows read to compute its sort key
+first_of,first-item,Taking the first item keeps only the first item's lineage (or the list's when empty)
+last_of,last-item,Taking the last item keeps only the last item's lineage (or the list's when empty)
+newest_of,pick-one,Picking the newest item keeps the winning item's lineage plus its sort key's (matching last of in order of)
+oldest_of,pick-one,Picking the oldest item keeps the winning item's lineage plus its sort key's (matching first of in order of)
+nearest_of,pick-one,Picking the nearest item keeps the winning item's lineage plus its distance key's (matching first of in order of)
+both,union,Both depends on both sides (an honest over-count when one side is already no; see stops.csv)
+any_of,union,Either-or depends on both sides (an honest over-count when one side is already yes; see stops.csv)
+out_of,union,An exact ratio depends on both numerator and denominator
+look_up,key-read,Reading one key from a mapping keeps only that key's lineage plus the lookup key's
+count_where,filter-union,Counting matching items unions only the items whose test said yes plus their tests (matching count of keep)
+any_where,any-union,Whether any item matches comes from the matching items when yes and all tested items when no
+every_where,every-union,Whether every item matches comes from all tested items when yes and the failing items when no
+share_where,all-ones-union,The share of items matching a test depends on every item and its test because every item sets the denominator
+average_of,union,The average of a list depends on every item in the list
+count_by,group-count,Counting items by key unions each pile's items and key reads (matching count each of group)
+count_different,union,Counting distinct values depends on every item in the list
+days_between,union,Days between two dates depends on both dates
+days_after,union,Shifting a date by days depends on both the date and the day count
+days_after_within,union,Checking whether a date falls within a window after another depends on both dates and the bound
+hours_between,union,Hours between two moments depends on both moments
+smallest_of,union,The smallest value in a list depends on comparing every item in the list
+largest_of,union,The largest value in a list depends on comparing every item in the list
+first_n_of,slice-head,Taking the first n items keeps only those leading items' lineage plus the count's
+last_n_of,slice-tail,Taking the last n items keeps only those trailing items' lineage plus the count's
+from_place,slice-tail,Slicing from a starting place keeps only the trailing items' lineage plus the place's
+every_nth,slice-step,Picking every nth item keeps only the chosen items' lineage plus the step's
+numbered_from,number-map,Numbering items keeps each item's own lineage beside its index plus the starting number's
+rounded_to,union,Rounding a number depends on the number and the decimal places
+rounded_down_to,union,Rounding a number down depends on the number and the decimal places
+rounded_up_to,union,Rounding a number up depends on the number and the decimal places
+rounded_to_multiple,union,Rounding to a step size depends on the number and the step size
+rounded_down_to_multiple,union,Rounding down to a step size depends on the number and the step size
+rounded_up_to_multiple,union,Rounding up to a step size depends on the number and the step size
+is_within,union,Checking whether two numbers are within a tolerance depends on all three numbers
+is_between,union,Checking whether a value lies between two bounds depends on the value and both bounds
+distance_between,union,The distance between two numbers depends on both numbers
+next_after,next-item,Taking the next item in turn order comes from the matched item and the item after it plus the target
+as_it_was_at,as-of-read,Reading a versioned mapping as of a point in time keeps only the chosen version's lineage plus the cutoff's
+up_to_n_tries,all-ones-union,Bounded retries depend on the input item the try limit and every attempt run before stopping
+hand_to,union,A hand-off act row comes from who and what
+ask,union,An ask act row comes from who and what
+tell,union,A tell act row comes from who and what
+remind,union,A remind act row comes from who what and when
+wait_for,union,A wait-for act row comes from what and the wait limit
+then,union,Ordering two acts depends on both acts
+every,union,A recurring schedule act row comes from its cadence and task
+when,union,An event-triggered act row comes from its trigger and task
+by,union,Adding a deadline to an act depends on the act and the deadline
+because,union,Adding a reason to an act depends on the act and the reason
+until,union,A bounded-until act row comes from its stop condition and task
+came_in_time,union,Checking whether a wait finished on time depends on the wait act and the elapsed days
+together,union,Running two acts together and waiting depends on both acts
+do_,union,A do act row comes from what is to be done
+message,union,A message act row comes from recipient content and channel
+lasting,union,Adding a duration to an act depends on the act and how long it lasts
+ahead_of,union,Scheduling an act ahead of an event depends on the act the event and the lead time
+undo,union,An undo act row comes from the act it reverses
+not_in,exclude-list,Excluding items keeps each remaining item's lineage plus the exclusion list's
+pair_up,all-ones-union,Backtracking pairing depends on the input list and the pair tests that accepted or constrained the pairing
+according_to,union,Attaching a source to a value depends on the value and its source
+can,union,A skill fact row comes from who and what they can do
+who_can,filter-items,Filtering rows by skill keeps each matching row's lineage plus the skill (or the row that held)
+local_time,union,Resolving a wall-clock time depends on day clock time zone and optional offset
+every_day_at,union,Building daily instants depends on start day count clock and time zone
+day_each_month,union,Building monthly anchor dates depends on day number start date and end date
+is_whole_number,union,Whether a value is an exact whole number comes from that value
+allowed_only_for,union,Restricting an act to specific roles depends on the act and who is allowed
+is_allowed,union,Checking whether someone may perform an act depends on who and the act
+match_by,join-by,Joining two lists by key pairs each left row only with its matching right row(s) with no bleed across keys
+match_all_by,join-by,Full-outer joining two lists by key pairs each row only with its matching partner(s) with no bleed across keys
+length_of,union,The character length of text comes from that text
+lines_of,union,Splitting text into lines gives every line the lineage of that text
+median_of,union,The median of a list depends on the sorted order of all items in the list
+compare,compare-record,"Comparing two values keeps this from the first, that from the second, and change from both"
+split_at,split-map,Splitting rows at a moment keeps each item's own rows plus its moment read and the split cutoff
+set_aside,group-map,Setting aside matching rows puts each item into its pile with its own rows and its test's rows
+first_where,pick-one,Taking the first matching item keeps the winning item's rows plus its test's (or all tested items when none matches)

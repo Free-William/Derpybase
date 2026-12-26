@@ -6,9 +6,9 @@ In the timeline where curation won, every answer can say which rows and which ru
 
 | File | What it is |
 |---|---|
-| [`rules.csv`](rules.csv) | One row per core op: its lineage rule and why. 19 ops so far |
+| [`rules.csv`](rules.csv) | One row per core op: its lineage rule and why. All 132 core ops covered |
 | [`lineage.py`](lineage.py) | `LRun`, a subclass of `derpish.Run` that works out the same values and carries a set of tags beside each one. It reads `rules.csv` and nothing else decides how lineage passes on |
-| [`test_lineage.py`](test_lineage.py) | The checks below |
+| [`test_lineage.py`](test_lineage.py) | The leave-one-out, kernel-gate, mutant, and all-ops checks below (runs [`test_lineage_all_ops.py`](test_lineage_all_ops.py)) |
 | [`cost.py`](cost.py) → [`cost.csv`](cost.csv) | Plain run against lineage run, time and memory |
 | [`stops.csv`](stops.csv) | What is left, and why |
 
@@ -23,14 +23,22 @@ The rules (column `rule` in `rules.csv`):
 
 | Rule | Ops | What passes on |
 |---|---|---|
-| union | field, read date, is before, not, both, and the other scalar words | every tag of every input |
+| union | scalar math, dates, text, aggregates, acts, share out | every tag of every input |
+| none | always | nothing |
 | pick-arm | either, held when | the test's tags plus the arm taken; the arm left out adds nothing |
-| filter | keep | a kept item keeps its own tags plus its test's; items left out drop out |
+| key-read / as-of-read | field, whole number field, look up, as it was at | only the chosen key/field/version plus the lookup key |
+| record-new / record-with / compare-record | new row, with, compare | per-field lineage with no bleed across sibling fields |
+| filter / sort-map | keep, in order of | each item keeps its own tags plus its test/sort key's; dropped items drop out |
 | map | each | each answer has its item's tags plus what was read for it |
-| group-map | group | an item in a pile keeps its own tags plus its key's |
-| group-union | count each, add up each | a pile's answer has the tags of every item in it |
-| keywise-union | divide each | one key's answer has that key's tags on both sides |
-| none | (none yet) | nothing |
+| pick-one | first where, newest of, oldest of, nearest of | only the winning item's tags plus its test/key's |
+| filter-union / any-union / every-union / all-ones-union | count where, any where, every where, share where, pair up, up to n tries | exact predicate-scoped union (matching `count(keep(...))` for `count where`) |
+| group-map / split-map / group-count | group, set aside, split at, count by | per-pile item/key lineage; piles never borrow from each other |
+| group-union / pile-map / keywise-union | count each, add up each, each pile, divide each | per-pile union, exact pile output shape, or keywise union (including `_TypedGroups`) |
+| group-keys / group-values / edge-group | keys of, values of, first group, last group | per-pile key/value/edge lineage without cross-pile bleed |
+| first-item / last-item / slice-head / slice-tail / slice-step / number-map / next-item | first of, last of, first n of, last n of, from place, every nth, numbered from, next after | only the selected elements' shapes plus the index/step/target |
+| dedupe / flatten-dedupe / exclude-list / filter-items | without repeats, put together, not in, who can | per-value deduped union or per-kept-item shape |
+| join-by | match by, match all by | per-row join provenance (`this` from left, `that` from matched right(s) only) |
+| branch-map | try each | per-option `{result, how it went}` provenance and rule tags, isolated per branch |
 
 A program that uses an op with no row is refused by name, never guessed. A lazy word (either, held when) may only be pick-arm or none, because only one arm is worked out.
 
@@ -59,4 +67,4 @@ The memory multiple in the CSV looks large (9x to 60x) because the plain run's p
 
 ## Stops
 
-See [`stops.csv`](stops.csv). In short: 19 of 132 ops have a rule; lineage is why-provenance, so a zero amount is listed though it changes nothing; `both` over-counts when one side is already no; the kernel's facts are made in Python, so a conflict hold does not name the other rows behind it; interpreter only (no C or GPU yet, which is R16); R1's origin and learned-at come by lookup, not inside the value; the run lives here, not in `derpish.py`.
+See [`stops.csv`](stops.csv). In short: all 132 core ops (and all 261 shipped core + pack programs) now have lineage rules; lineage is why-provenance, so a zero amount is listed though it changes nothing; `both` and `any_of` over-count when one side already decides; the kernel's facts are made in Python, so a conflict hold does not name the other rows behind it; interpreter only (no C or GPU yet, which is R16); R1's origin and learned-at come by lookup, not inside the value; the run lives here, not in `derpish.py`.

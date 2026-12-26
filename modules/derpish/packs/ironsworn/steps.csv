@@ -2,21 +2,43 @@ program,scope,step,name,word,args
 action roll,games/ironsworn,1,die,whole number field,"roll|""action die"""
 action roll,games/ironsworn,2,stat,whole number field,"roll|""stat"""
 action roll,games/ironsworn,3,adds,whole number field,"roll|""adds"""
-action roll,games/ironsworn,4,with stat,plus,die|stat
-action roll,games/ironsworn,5,total,plus,with stat|adds
-action roll,games/ironsworn,6,score,smaller of,total|@highest score
-action roll,games/ironsworn,7,first,whole number field,"roll|""challenge one"""
-action roll,games/ironsworn,8,second,whole number field,"roll|""challenge two"""
-action roll,games/ironsworn,9,over first,plus,first|1
-action roll,games/ironsworn,10,over second,plus,second|1
-action roll,games/ironsworn,11,beats first,at least,score|over first
-action roll,games/ironsworn,12,beats second,at least,score|over second
-action roll,games/ironsworn,13,with first,either,beats second|@strong|@weak
-action roll,games/ironsworn,14,without first,either,"beats second|@weak|""miss"""
-action roll,games/ironsworn,15,answer,either,beats first|with first|without first
+action roll,games/ironsworn,4,first,whole number field,"roll|""challenge one"""
+action roll,games/ironsworn,5,second,whole number field,"roll|""challenge two"""
+action roll,games/ironsworn,6,die up,at least,die|1
+action roll,games/ironsworn,7,die down,at least,6|die
+action roll,games/ironsworn,8,die ok,both,die up|die down
+action roll,games/ironsworn,9,first up,at least,first|1
+action roll,games/ironsworn,10,first down,at least,10|first
+action roll,games/ironsworn,11,first ok,both,first up|first down
+action roll,games/ironsworn,12,second up,at least,second|1
+action roll,games/ironsworn,13,second down,at least,10|second
+action roll,games/ironsworn,14,second ok,both,second up|second down
+action roll,games/ironsworn,15,dice ok,both,first ok|second ok
+action roll,games/ironsworn,16,roll ok,both,die ok|dice ok
+action roll,games/ironsworn,17,bad roll,not,roll ok
+action roll,games/ironsworn,18,with stat,plus,die|stat
+action roll,games/ironsworn,19,total,plus,with stat|adds
+action roll,games/ironsworn,20,score,smaller of,total|@highest score
+action roll,games/ironsworn,21,over first,plus,first|1
+action roll,games/ironsworn,22,over second,plus,second|1
+action roll,games/ironsworn,23,beats first,at least,score|over first
+action roll,games/ironsworn,24,beats second,at least,score|over second
+action roll,games/ironsworn,25,with first,either,beats second|@strong|@weak
+action roll,games/ironsworn,26,without first,either,"beats second|@weak|""miss"""
+action roll,games/ironsworn,27,outcome,either,beats first|with first|without first
+action roll,games/ironsworn,28,answer,held when,"bad roll|outcome|""bad dice range"""
 is a match,games/ironsworn,1,first,whole number field,"roll|""challenge one"""
 is a match,games/ironsworn,2,second,whole number field,"roll|""challenge two"""
-is a match,games/ironsworn,3,answer,is,first|second
+is a match,games/ironsworn,3,first up,at least,first|1
+is a match,games/ironsworn,4,first down,at least,10|first
+is a match,games/ironsworn,5,first ok,both,first up|first down
+is a match,games/ironsworn,6,second up,at least,second|1
+is a match,games/ironsworn,7,second down,at least,10|second
+is a match,games/ironsworn,8,second ok,both,second up|second down
+is a match,games/ironsworn,9,dice ok,both,first ok|second ok
+is a match,games/ironsworn,10,bad dice,not,dice ok
+is a match,games/ironsworn,11,same,is,first|second
+is a match,games/ironsworn,12,answer,held when,"bad dice|same|""bad challenge dice"""
 face danger,games/ironsworn,1,outcome,action roll,roll
 face danger,games/ironsworn,2,is strong,is,outcome|@strong
 face danger,games/ironsworn,3,is weak,is,outcome|@weak
@@ -45,3 +67,42 @@ goes past the cap,games/ironsworn/lantern,4,with stat,plus,die|stat
 goes past the cap,games/ironsworn/lantern,5,total,plus,with stat|adds
 goes past the cap,games/ironsworn/lantern,6,over cap,plus,@highest score|1
 goes past the cap,games/ironsworn/lantern,7,answer,at least,total|over cap
+action roll with momentum,games/ironsworn,1,die,whole number field,"roll|""action die"""
+action roll with momentum,games/ironsworn,2,stat,whole number field,"roll|""stat"""
+action roll with momentum,games/ironsworn,3,adds,whole number field,"roll|""adds"""
+action roll with momentum,games/ironsworn,4,first,whole number field,"roll|""challenge one"""
+action roll with momentum,games/ironsworn,5,second,whole number field,"roll|""challenge two"""
+action roll with momentum,games/ironsworn,6,momentum,whole number field,"roll|""momentum"""
+action roll with momentum,games/ironsworn,7,die up,at least,die|1
+action roll with momentum,games/ironsworn,8,die down,at least,6|die
+action roll with momentum,games/ironsworn,9,die ok,both,die up|die down
+action roll with momentum,games/ironsworn,10,first up,at least,first|1
+action roll with momentum,games/ironsworn,11,first down,at least,10|first
+action roll with momentum,games/ironsworn,12,first ok,both,first up|first down
+action roll with momentum,games/ironsworn,13,second up,at least,second|1
+action roll with momentum,games/ironsworn,14,second down,at least,10|second
+action roll with momentum,games/ironsworn,15,second ok,both,second up|second down
+action roll with momentum,games/ironsworn,16,dice ok,both,first ok|second ok
+action roll with momentum,games/ironsworn,17,roll ok,both,die ok|dice ok
+action roll with momentum,games/ironsworn,18,bad roll,not,roll ok
+action roll with momentum,games/ironsworn,19,momentum up,at least,momentum|-6
+action roll with momentum,games/ironsworn,20,momentum down,at least,10|momentum
+action roll with momentum,games/ironsworn,21,momentum ok,both,momentum up|momentum down
+action roll with momentum,games/ironsworn,22,bad momentum,not,momentum ok
+action roll with momentum,games/ironsworn,23,below zero,less than,momentum|0
+action roll with momentum,games/ironsworn,24,minus die,minus,0|die
+action roll with momentum,games/ironsworn,25,matches die,is,momentum|minus die
+action roll with momentum,games/ironsworn,26,canceled,both,below zero|matches die
+action roll with momentum,games/ironsworn,27,used die,either,canceled|0|die
+action roll with momentum,games/ironsworn,28,with stat,plus,used die|stat
+action roll with momentum,games/ironsworn,29,total,plus,with stat|adds
+action roll with momentum,games/ironsworn,30,score,smaller of,total|@highest score
+action roll with momentum,games/ironsworn,31,over first,plus,first|1
+action roll with momentum,games/ironsworn,32,over second,plus,second|1
+action roll with momentum,games/ironsworn,33,beats first,at least,score|over first
+action roll with momentum,games/ironsworn,34,beats second,at least,score|over second
+action roll with momentum,games/ironsworn,35,with first,either,beats second|@strong|@weak
+action roll with momentum,games/ironsworn,36,without first,either,"beats second|@weak|""miss"""
+action roll with momentum,games/ironsworn,37,outcome,either,beats first|with first|without first
+action roll with momentum,games/ironsworn,38,checked momentum,held when,"bad momentum|outcome|""bad momentum"""
+action roll with momentum,games/ironsworn,39,answer,held when,"bad roll|checked momentum|""bad dice range"""

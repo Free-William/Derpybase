@@ -2840,6 +2840,8 @@ def t_b34_sql_held_predicates():
                 base[c], alts[c] = 5, [1, 10, 11, None]
             elif c == "health":
                 base[c], alts[c] = 2, [0, 1, -1, None]
+            elif c == "momentum":
+                base[c], alts[c] = 2, [-6, -4, -1, 0, 10, -7, 11, None]
             elif c in ("money", "boxes", "helpers", "hours", "big", "rank", "tally", "recount",
                        "capacity", "opening", "rain", "demand",
                        "rain1", "demand1", "rain2", "demand2", "rain3", "demand3"):
@@ -2907,7 +2909,7 @@ def t_b34_sql_held_predicates():
                 ("miss_c2_blank", {"action die": 1, "stat": 1, "adds": 0, "challenge one": 8, "challenge two": None}),
                 ("high_c1_blank", {"action die": 5, "stat": 3, "adds": 1, "challenge one": None, "challenge two": 10}),
             ]:
-                add(tag, r)
+                add(tag, {**base, **r})
         return cases, cols
 
     ship_total = ship_pass = 0
@@ -2918,7 +2920,7 @@ def t_b34_sql_held_predicates():
         sql_out, has_reason = run_sql(sql, sql_cols, [r for _, _, r in cases])
         for (cname, py_in, _), srow in zip(cases, sql_out):
             try:
-                iv = lang.run(L, prog, sc, {takes: py_in})
+                iv = lang.run(L, prog, sc, {takes: py_in}, data="sandbox")
             except Exception as exc:
                 iv = lang.Held("EXC:%s:%s" % (type(exc).__name__, exc))
             inorm, snorm = norm_py(iv), norm_sql(srow, has_reason)

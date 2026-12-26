@@ -9,6 +9,7 @@ a tie,ironsworn,1,games/ironsworn/mend,term
 action die,ironsworn,1,games/ironsworn,term
 action roll,ironsworn,1,games/ironsworn,verb
 action roll,tabletop,1,games/tabletop/rules,verb
+action roll with momentum,ironsworn,1,games/ironsworn,verb
 adds,ironsworn,1,games/ironsworn,term
 after free start,booking,1,calendar/booking,verb
 agreed units,order-disputes,1,business/order disputes,verb
@@ -361,3 +362,4 @@ window end,healthcare,1,healthcare/gearwell,setting
 window start,healthcare,1,healthcare/gearwell,setting
 wins key,bi,3,business/reporting,verb
 yes mark,population-health,1,healthcare/population health,setting
+zero die action roll,tabletop,1,games/tabletop/rules,verb

@@ -10,3 +10,10 @@ healthcare/population health,frail bands,list,high,"HFRS band high: a score over
 healthcare/population health,first day field,text,discharge_date,answer_key/discharges.csv header
 healthcare/population health,second day field,text,next_admit_date,answer_key/discharges.csv header
 healthcare/population health,days allowed,number,31,"CMS-style 30-day window: the day out and the next 30 days, so at most 31 days counted"
+healthcare/population health/pharmacy,window start,day,2026-01-01,Default Q1 measurement window start day for PDC
+healthcare/population health/pharmacy,window end,day,2026-03-31,Default Q1 measurement window end day for PDC (90 days inclusive)
+healthcare/population health/pharmacy,max days supply,number,100,Upper bound on a single fill's days supply
+healthcare/population health/pharmacy,adherence percent,number,80,CMS/PQA 80 percent proportion of days covered threshold
+healthcare/population health/pharmacy,allowed statuses,list,paid|reversed,Accepted prescription fill claim statuses
+healthcare/population health/pharmacy,paid status,text,paid,Status text marking a paid prescription fill
+healthcare/population health/pharmacy,reversed status,text,reversed,Status text marking a reversed prescription fill

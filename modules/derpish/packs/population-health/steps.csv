@@ -20,3 +20,105 @@ checked high risk members,healthcare/population health,1,split,set aside,years|i
 checked high risk members,healthcare/population health,2,unclassified,field,"split|""set aside"""
 checked high risk members,healthcare/population health,3,classified,field,"split|""rest"""
 checked high risk members,healthcare/population health,4,high risk,high risk members,classified
+fill supply,healthcare/population health/pharmacy,1,supply,whole number field,"fill|""days_supply"""
+fill supply,healthcare/population health/pharmacy,2,too small,less than,supply|1
+fill supply,healthcare/population health/pharmacy,3,checked,held when,"too small|supply|""days supply must be positive"""
+fill supply,healthcare/population health/pharmacy,4,too long,more than,checked|@max days supply
+fill supply,healthcare/population health/pharmacy,5,answer,held when,"too long|checked|""days supply exceeds limit"""
+fill status,healthcare/population health/pharmacy,1,fields,keys of,fill
+fill status,healthcare/population health/pharmacy,2,has status,is one of,"""status""|fields"
+fill status,healthcare/population health/pharmacy,3,no status,not,has status
+fill status,healthcare/population health/pharmacy,4,missing,unsure as,"""missing""|""unknown fill status"""
+fill status,healthcare/population health/pharmacy,5,status,field,"fill|""status"""
+fill status,healthcare/population health/pharmacy,6,allowed,is one of,status|@allowed statuses
+fill status,healthcare/population health/pharmacy,7,bad,not,allowed
+fill status,healthcare/population health/pharmacy,8,checked,held when,"bad|status|""unknown fill status"""
+fill status,healthcare/population health/pharmacy,9,answer,either,no status|missing|checked
+fill start,healthcare/population health/pharmacy,1,fields,keys of,fill
+fill start,healthcare/population health/pharmacy,2,has date,is one of,"""fill_date""|fields"
+fill start,healthcare/population health/pharmacy,3,no date,not,has date
+fill start,healthcare/population health/pharmacy,4,missing,unsure as,"""missing""|""missing fill date"""
+fill start,healthcare/population health/pharmacy,5,text,field,"fill|""fill_date"""
+fill start,healthcare/population health/pharmacy,6,empty text,is empty,text
+fill start,healthcare/population health/pharmacy,7,checked,held when,"empty text|text|""missing fill date"""
+fill start,healthcare/population health/pharmacy,8,chosen,either,no date|missing|checked
+fill start,healthcare/population health/pharmacy,9,answer,read date,"chosen|""iso"""
+fill checked,healthcare/population health/pharmacy,1,start,fill start,fill
+fill checked,healthcare/population health/pharmacy,2,supply,fill supply,fill
+fill checked,healthcare/population health/pharmacy,3,status,fill status,fill
+fill checked,healthcare/population health/pharmacy,4,offset,days between,@window start|start
+fill checked,healthcare/population health/pharmacy,5,zero offset,minus,offset|offset
+fill checked,healthcare/population health/pharmacy,6,checked,plus,supply|zero offset
+fill checked,healthcare/population health/pharmacy,7,is paid,is,status|@paid status
+fill checked,healthcare/population health/pharmacy,8,answer,either,is paid|checked|checked
+is paid fill,healthcare/population health/pharmacy,1,status,fill status,fill
+is paid fill,healthcare/population health/pharmacy,2,answer,is,status|@paid status
+fill offset,healthcare/population health/pharmacy,1,start,fill start,fill
+fill offset,healthcare/population health/pharmacy,2,answer,days between,@window start|start
+fill carry base,healthcare/population health/pharmacy,1,place,field,"entry|""n"""
+fill carry base,healthcare/population health/pharmacy,2,prior count,minus,place|1
+fill carry base,healthcare/population health/pharmacy,3,prior supplies,first n of,supplies|prior count
+fill carry base,healthcare/population health/pharmacy,4,prior total,add up,prior supplies
+fill carry base,healthcare/population health/pharmacy,5,row,field,"entry|""item"""
+fill carry base,healthcare/population health/pharmacy,6,offset,fill offset,row
+fill carry base,healthcare/population health/pharmacy,7,answer,minus,offset|prior total
+fill shifted end,healthcare/population health/pharmacy,1,place,field,"entry|""n"""
+fill shifted end,healthcare/population health/pharmacy,2,taken supplies,first n of,supplies|place
+fill shifted end,healthcare/population health/pharmacy,3,taken total,add up,taken supplies
+fill shifted end,healthcare/population health/pharmacy,4,taken bases,first n of,bases|place
+fill shifted end,healthcare/population health/pharmacy,5,best base,largest of,taken bases
+fill shifted end,healthcare/population health/pharmacy,6,end plus one,plus,taken total|best base
+fill shifted end,healthcare/population health/pharmacy,7,end offset,minus,end plus one|1
+fill shifted end,healthcare/population health/pharmacy,8,answer,days after,@window start|end offset
+fill shifted days,healthcare/population health/pharmacy,1,place,field,"entry|""n"""
+fill shifted days,healthcare/population health/pharmacy,2,prior count,minus,place|1
+fill shifted days,healthcare/population health/pharmacy,3,prior supplies,first n of,supplies|prior count
+fill shifted days,healthcare/population health/pharmacy,4,prior total,add up,prior supplies
+fill shifted days,healthcare/population health/pharmacy,5,taken supplies,first n of,supplies|place
+fill shifted days,healthcare/population health/pharmacy,6,taken total,add up,taken supplies
+fill shifted days,healthcare/population health/pharmacy,7,taken bases,first n of,bases|place
+fill shifted days,healthcare/population health/pharmacy,8,best base,largest of,taken bases
+fill shifted days,healthcare/population health/pharmacy,9,start offset,plus,prior total|best base
+fill shifted days,healthcare/population health/pharmacy,10,end plus one,plus,taken total|best base
+fill shifted days,healthcare/population health/pharmacy,11,end offset,minus,end plus one|1
+fill shifted days,healthcare/population health/pharmacy,12,clamped start,larger of,start offset|0
+fill shifted days,healthcare/population health/pharmacy,13,clamped end,smaller of,end offset|window last
+fill shifted days,healthcare/population health/pharmacy,14,span gap,minus,clamped end|clamped start
+fill shifted days,healthcare/population health/pharmacy,15,span length,plus,span gap|1
+fill shifted days,healthcare/population health/pharmacy,16,answer,larger of,span length|0
+pdc shifted end dates,healthcare/population health/pharmacy,1,checks,each,fills|fill checked
+pdc shifted end dates,healthcare/population health/pharmacy,2,checked total,add up,checks
+pdc shifted end dates,healthcare/population health/pharmacy,3,all good,at least,checked total|0
+pdc shifted end dates,healthcare/population health/pharmacy,4,paid,keep,fills|is paid fill
+pdc shifted end dates,healthcare/population health/pharmacy,5,ordered,in order of,paid|fill start
+pdc shifted end dates,healthcare/population health/pharmacy,6,supplies,each,ordered|fill supply
+pdc shifted end dates,healthcare/population health/pharmacy,7,numbered,numbered from,ordered|1
+pdc shifted end dates,healthcare/population health/pharmacy,8,bases,each,numbered|fill carry base
+pdc shifted end dates,healthcare/population health/pharmacy,9,ends,each,numbered|fill shifted end
+pdc shifted end dates,healthcare/population health/pharmacy,10,answer,either,all good|ends|checked total
+pdc shifted days,healthcare/population health/pharmacy,1,window span,days between,@window start|@window end
+pdc shifted days,healthcare/population health/pharmacy,2,bad window,less than,window span|0
+pdc shifted days,healthcare/population health/pharmacy,3,window last,held when,"bad window|window span|""bad window"""
+pdc shifted days,healthcare/population health/pharmacy,4,checks,each,fills|fill checked
+pdc shifted days,healthcare/population health/pharmacy,5,checked total,add up,checks
+pdc shifted days,healthcare/population health/pharmacy,6,paid,keep,fills|is paid fill
+pdc shifted days,healthcare/population health/pharmacy,7,ordered,in order of,paid|fill start
+pdc shifted days,healthcare/population health/pharmacy,8,supplies,each,ordered|fill supply
+pdc shifted days,healthcare/population health/pharmacy,9,numbered,numbered from,ordered|1
+pdc shifted days,healthcare/population health/pharmacy,10,bases,each,numbered|fill carry base
+pdc shifted days,healthcare/population health/pharmacy,11,spans,each,numbered|fill shifted days
+pdc shifted days,healthcare/population health/pharmacy,12,shifted total,add up,spans
+pdc shifted days,healthcare/population health/pharmacy,13,zero checked,minus,checked total|checked total
+pdc shifted days,healthcare/population health/pharmacy,14,zero window,minus,window last|window last
+pdc shifted days,healthcare/population health/pharmacy,15,with checked,plus,shifted total|zero checked
+pdc shifted days,healthcare/population health/pharmacy,16,answer,plus,with checked|zero window
+pdc shifted ratio,healthcare/population health/pharmacy,1,covered,pdc shifted days,fills
+pdc shifted ratio,healthcare/population health/pharmacy,2,window span,days between,@window start|@window end
+pdc shifted ratio,healthcare/population health/pharmacy,3,window days,plus,window span|1
+pdc shifted ratio,healthcare/population health/pharmacy,4,answer,out of,covered|window days
+pdc shifted adherent,healthcare/population health/pharmacy,1,covered,pdc shifted days,fills
+pdc shifted adherent,healthcare/population health/pharmacy,2,window span,days between,@window start|@window end
+pdc shifted adherent,healthcare/population health/pharmacy,3,window days,plus,window span|1
+pdc shifted adherent,healthcare/population health/pharmacy,4,left side,times,covered|100
+pdc shifted adherent,healthcare/population health/pharmacy,5,right side,times,@adherence percent|window days
+pdc shifted adherent,healthcare/population health/pharmacy,6,answer,at least,left side|right side

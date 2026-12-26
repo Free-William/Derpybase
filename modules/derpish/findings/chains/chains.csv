@@ -68,6 +68,12 @@ modules/derpish/packs/order-disputes/steps.csv,one invoice,business/order disput
 modules/derpish/packs/order-disputes/steps.csv,one invoice,business/order disputes,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/order-disputes/steps.csv,invoice batch,business/order disputes,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/population-health/steps.csv,is unclassified year,healthcare/population health,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/population-health/steps.csv,fill supply,healthcare/population health/pharmacy,answer,2,3,2,4,yes,,ok
+modules/derpish/packs/population-health/steps.csv,fill status,healthcare/population health/pharmacy,answer,2,3,2,4,yes,,ok
+modules/derpish/packs/population-health/steps.csv,fill start,healthcare/population health/pharmacy,chosen,2,3,2,4,yes,,ok
+modules/derpish/packs/population-health/steps.csv,fill checked,healthcare/population health/pharmacy,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/population-health/steps.csv,pdc shifted end dates,healthcare/population health/pharmacy,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/population-health/steps.csv,pdc shifted days,healthcare/population health/pharmacy,window last,1,2,1,2,yes,,ok
 modules/derpish/packs/rain-tank/steps.csv,water over full,business/rain tank,answer,1,2,5,32,yes,,ok
 modules/derpish/packs/rain-tank/steps.csv,water still short,business/rain tank,answer,1,2,5,32,yes,,ok
 modules/derpish/packs/rain-tank/steps.csv,water left after use,business/rain tank,answer,1,2,5,32,yes,,ok

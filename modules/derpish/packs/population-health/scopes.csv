@@ -1,2 +1,3 @@
 scope,uses,says,source
 healthcare/population health,calendar,"Questions about a whole group of members: who came back, whose stay might have been prevented, who is most at risk.",data/examples/gearwell/score.py
+healthcare/population health/pharmacy,calendar,"Medication adherence for a member's prescription fills: carryover and exact share of days covered.",B35 pharmacy PDC carryover

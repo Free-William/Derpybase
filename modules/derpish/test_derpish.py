@@ -2918,7 +2918,7 @@ def t_b34_sql_held_predicates():
         sql_out, has_reason = run_sql(sql, sql_cols, [r for _, _, r in cases])
         for (cname, py_in, _), srow in zip(cases, sql_out):
             try:
-                iv = lang.run(L, prog, sc, {takes: py_in})
+                iv = lang.run(L, prog, sc, {takes: py_in}, data="sandbox")
             except Exception as exc:
                 iv = lang.Held("EXC:%s:%s" % (type(exc).__name__, exc))
             inorm, snorm = norm_py(iv), norm_sql(srow, has_reason)

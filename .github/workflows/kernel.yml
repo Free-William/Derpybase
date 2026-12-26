@@ -5,10 +5,10 @@ name: kernel
 
 on:
   pull_request:
-    paths: ["kernel/**", "team/project/**", "data/examples/cedar-valley/**", "spec/complete-layer/**", "docs/05-glossary.md", ".github/workflows/kernel.yml"]
+    paths: ["kernel/**", "modules/determinism/**", "team/project/**", "data/examples/cedar-valley/**", "spec/complete-layer/**", "docs/05-glossary.md", ".github/workflows/kernel.yml"]
   push:
     branches: [master]
-    paths: ["kernel/**", "team/project/**", "data/examples/cedar-valley/**"]
+    paths: ["kernel/**", "modules/determinism/**", "team/project/**", "data/examples/cedar-valley/**"]
   workflow_dispatch:
 
 permissions:
@@ -25,13 +25,25 @@ jobs:
           python-version: "3.12"
       - name: Kernel witness tests (fast)
         working-directory: kernel
-        run: python test_derpybase_mini.py
+        shell: bash
+        run: python test_derpybase_mini.py | tee "$RUNNER_TEMP/suite.log"
       - name: Kernel deliberate breaks (every mutation must be caught)
         working-directory: kernel
-        run: python mutations.py
+        shell: bash
+        run: python mutations.py | tee "$RUNNER_TEMP/mutations.log"
       - name: Semantic layer
         working-directory: kernel
-        run: python test_semantic_layer.py && python test_semantic_blind.py
+        shell: bash
+        run: python test_semantic_layer.py | tee "$RUNNER_TEMP/semantic.log"
+      - name: Semantic layer blind-read cases (2026-12-26)
+        working-directory: kernel
+        run: python test_semantic_blind.py
+      - name: Refresh measured counts and verify the checked-in rows and docs
+        working-directory: modules/determinism
+        run: |
+          python -m unittest test_counts
+          python counts.py "$RUNNER_TEMP/suite.log" "$RUNNER_TEMP/mutations.log" "$RUNNER_TEMP/semantic.log"
+          git diff --exit-code -- rows/counts.csv ../../kernel/README.md
       - name: Complete semantic layer rows (blocks fresh, every built row names a test that exists)
         run: python spec/complete-layer/build.py --check
       - name: Cedar Valley semantic layer (rows through the kernel; about 5 minutes)

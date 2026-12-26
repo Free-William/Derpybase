@@ -28,3 +28,17 @@ accepted ranks. Set compiled=True to run the same rows as generated Python.
 replay.csv is the B35 ticketing grid from codex-derpy, 2026-12-20. Compare
 against greedy_ranks. strict_ranks stops at the first group too large and
 candidate_ranks tests each group against the original vacancy count.
+
+## Ordered resale
+
+From `modules/derpish`, call `make_replay()` from `ticketing`. Give the
+returned function a nonnegative integer capacity and an ordered stream
+of unique one-seat events. S sells a seat and C cancels a booking.
+The Python loop passes the free count to the Derpish program `seat change`
+and stops as soon as it returns a hold. Positions start at one.
+
+* `make_replay()(1, "SCS")` returns `(0, None, None)`. The seat sold again.
+* `make_replay()(1, "SSC")` returns `(None, 2, "oversold")`. The later cancellation cannot cure the second sale.
+
+Use `make_replay(compiled=True)` for generated Python. The replay checks
+capacity only. It assumes the caller has verified ticket ownership.

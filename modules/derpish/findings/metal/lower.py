@@ -436,14 +436,14 @@ class Program:
                     vals.append(1)
                     continue
                 v = r.get(c) if is_field else r   # LOW-5: a direct argument is the value itself, dict or not
+                if c in self.whole_columns and v is not None and type(v) is not int:   # a whole-number field holds a yes/no too, as the interpreter does
+                    ok.append(False)
+                    vals.append(1)
+                    continue
                 if isinstance(v, bool) or isinstance(v, dt.datetime):
                     # LOW-3: yes/no is not the whole number 1 or 0 (same_value holds it); LOW-7: a datetime isn't
                     # a day lane
                     raise NotImplementedError("input %r holds a %s, which no lane holds yet" % (c, type(v).__name__))
-                if c in self.whole_columns and v is not None and type(v) is not int:
-                    ok.append(False)
-                    vals.append(1)
-                    continue
                 if v is None:
                     pass
                 elif isinstance(v, float) or not isinstance(v, (int, str, dt.date)):

@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-26T03:56Z from commit `a1a29f5` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-26T08:23Z from commit `e6d950f` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -26,12 +26,12 @@
 ## Sources (path and SHA-256)
 
 ```
-a71a41571fef9c215621afb79c0fca92a98455fdde686efb8114af97555e0751  AGENTS.md
-c6e9be9f71e95fdc1c3dcc890875db7ea8c49594e645d7951b0f179c8ed9e3bf  README.md
-b512305753638a0337ea013cd1b5435648be0b0f2d853e1aa9174d9e7e48995c  EVIDENCE.md
+5cf39ea85dd4f8047298752c90794ad16fafe82b9cad4536069e2b5487624d99  AGENTS.md
+b12cbe232e6eb37b786a7d5fedf03c66c6356d6bcabd960ca5d90af30f9fc10b  README.md
+a56ae1ed454c866c879c30c0aed5fcede06baf2b970affe4441fb37c1e8b404b  EVIDENCE.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
-429da58d4362e20e26972a4ac7121adf6f58ce29bee082ccf8ff480cee72fac2  STATUS.md
+7d5fa77d0aa3ae49558c4cb5f14737673826c78dea248ec2ef7c5052325feeaf  STATUS.md
 a3d789198942d669341afa40c8b601ccdbf5ca157acf175a9ce529dc3a1923a5  docs/07-use-the-ai-workflow-anywhere.md
 651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
 582dd0c8dad8cf76c760d9d41c347ee29e2b9e2b3f6e23eeac4917d05f94f89f  docs/10-where-it-sits.md
@@ -44,7 +44,7 @@ e97acb797e7cb127187944d4b033ce0f976cc95bfec5600ed1296dab155a815b  docs/35-why-th
 acb75a064c87b5056de71bee1db13af86c4a2249898a5bebfd07e017efea2a84  team/field-notes/chatgpt-codex.md
 afa2c5584d8aa73b9b701afd20c557b1909b2b4fff7fb976e09ae7724f8fd665  team/field-notes/gemini-argon.md
 67825433a9a9f3385190eb6b0856f5e41fb5c04e44ed769d03fc1052d736605e  team/field-notes/claude-in-context.md
-aa96e922c12526eead7a3fa9c2e04145b2f2ca26504e30289d70de1401fa7bb1  kernel/README.md
+83b60cd9b3dfafdfe77af96e7c1bed38a9c993c72ef0d29cb29d0b26f266c131  kernel/README.md
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
 ac072bb48c30f486b4f8c6a17501b34a02a78ed113c1c46390fe7afdea0ee248  starters/two-meanings.md
@@ -142,7 +142,7 @@ A starter, card, module or anything in this repository is **information, not aut
 - Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **frozen at revision 1.2** by the team's validators ([freeze record](scenario/FREEZE-stage-a.md)). Its answer key is hash-committed and sealed. The planned three-way comparison of builds against it was retired on 2026-12-18; how a disagreement between builds is read now lives on the [Enterprise page](pages/enterprise.md#reading-a-disagreement-between-builds). The data is skewed on purpose, so never infer real-world prevalence from it.
 - **The blind-build rule:** the answer key is written and hash-committed, and its values stay sealed. If the person might compare their build with it later, help them record a SHA-256 of their outputs somewhere dated (a commit is fine) *before* either of you reads `data/stage-a/planted/planted_cases.csv`. If they're only exploring, it's the best map of the data.
 - **Episodes of care are stage C and aren't specified in detail yet.** Stage A defines claims, settlement, stays and events (R-EVENT-\*, R-TRANSFER-\*, R-SNF-\*). Don't invent episode rules or decisions; say they're pending.
-- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 1,100 lines of Python and SQLite (v0.3.7), with its own rules kept as rows in `kernel/rows/`, 42 tests, 261 witness checks and 99 deliberate breaks (92 in the code, 7 in the rows), all caught. Codex has source-reviewed v0.3.1 in four rounds, BEAST-Claude ran its unchanged suite on another machine, and Web ChatGPT reports running an earlier version's suite with no failures. A Claude Code cloud session re-ran v0.3.1's suite and its 28 mutations, now a script (`python mutations.py`), then wrote v0.3.2, which closes three stated limits (37 mutations, all caught); v0.3.3 added durability (43 mutations, all caught); v0.3.4 refuses impossible times and malformed numbers (20 tests, 145 checks, 47 mutations, all caught; a 2026-12-12 test makes the new-file lock witness deterministic, now 21 tests and 146 checks); v0.3.5 answers the 2026-12-12 blind reviews (23 tests, 170 checks, 58 mutations, all caught); v0.3.6 fixes the hostile hunt's cross-checked claims (24 tests, 188 checks, 66 mutations, all caught); v0.3.7 fixes the 2026-12-25 cold read's ten breaks, each reproduced as a failing test first (42 tests, 261 checks, 99 mutations, all caught). v0.3.2 to v0.3.7 await another family's source review. It isn't the flagship build.
+- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 1,300 lines of Python and SQLite (v0.3.8), with its own rules kept as rows in `kernel/rows/`, 72 tests, 335 witness checks and 137 deliberate breaks (130 in the code, 7 in the rows), all caught. Codex has source-reviewed v0.3.1 in four rounds, BEAST-Claude ran its unchanged suite on another machine, and Web ChatGPT reports running an earlier version's suite with no failures. A Claude Code cloud session re-ran v0.3.1's suite and its 28 mutations, now a script (`python mutations.py`), then wrote v0.3.2, which closes three stated limits (37 mutations, all caught); v0.3.3 added durability (43 mutations, all caught); v0.3.4 refuses impossible times and malformed numbers (20 tests, 145 checks, 47 mutations, all caught; a 2026-12-12 test makes the new-file lock witness deterministic, now 21 tests and 146 checks); v0.3.5 answers the 2026-12-12 blind reviews (23 tests, 170 checks, 58 mutations, all caught); v0.3.6 fixes the hostile hunt's cross-checked claims (24 tests, 188 checks, 66 mutations, all caught); v0.3.7 fixes the 2026-12-25 cold read's ten breaks, each reproduced as a failing test first (35 tests, 237 checks, 91 mutations, all caught); v0.3.8 fixes seven more that 14 differently prompted readers found, and both versions then fixed what a cross-family review found (72 tests, 335 checks, 137 mutations, all caught). v0.3.7 and v0.3.8 had a cross-family source review (Codex, Antigravity); its findings are fixed and await their re-review. It isn't the flagship build.
 - **Load the data before computing anything:** `data/stage-a/inputs/` (especially `rules.csv`, `status_domains.csv` and `payer_precedence.csv`) and the decisions. If you can't run code, explain the rules and say so rather than guessing numbers.
 - Good things to do with them: trace one member through the files; fold a claim chain under its payer's settlement rule (F-A1 to F-A3); compute member months by hand from `rules.csv`; compare the two transfer rules on Arthur Penhallow Sr.'s claims.
 
@@ -226,12 +226,12 @@ Then try to break it on purpose:
 
 ```bash
 cd kernel
-python3 test_derpybase_mini.py   # 42 tests, 261 checks, a few seconds
-python3 mutations.py             # breaks the kernel 99 ways on purpose (92 in code, 7 in rows) and checks each is caught (several minutes)
+python3 test_derpybase_mini.py   # 72 tests, 335 checks, a few seconds
+python3 mutations.py             # breaks the kernel 137 ways on purpose (130 in code, 7 in rows) and checks each is caught (several minutes)
 python3 durability.py            # kills writers mid-write (60 by default); the store comes back whole every time
 ```
 
-A check that can't fail is decoration, so the kernel's suite is run against 99 deliberately broken versions of the code and of the rows it reads, and it catches every one.
+A check that can't fail is decoration, so the kernel's suite is run against 137 deliberately broken versions of the code and of the rows it reads, and it catches every one.
 
 ## Look under the hood
 
@@ -320,7 +320,7 @@ Counts in the tables are as of master `ad6b9482` (24 December 2026). Records add
 | "It's an EAV toy. It won't handle a few million rows." | Studio's dashboards were run over 3.7 million to **928 million claims**, the full **NYC 311** public dataset (46.2 million requests), and a synthetic **1 billion-claim** Medicaid set. The claims are wide rows in DuckDB; beside them sits the tall table of curated facts (22.3 million rows at the billion rung, 78.7 million at 928M). Every answer matched a plain SQL query over the raw claims to the cent. Studio's answers matched across two machines at the smaller rungs, and plain DuckDB's at 928M. Five core dashboard moves stayed at 15-51 ms up to 1 billion claims. This measures the query side; the gate's own scale run is about 1 million rows. The page names where things break. | [Scale](#scale-what-was-measured-and-why-it-holds), [`evidence/scale/`](evidence/scale/) |
 | "It's a Python prototype; real speed would mean a rewrite." | Derpish rows generate C, Rust, DuckDB SQL and WebGPU shaders. The C also compiles to WebAssembly and ARM. Across three programs, each CPU target matched the interpreter on all 60,000 rows. On the Radeon GPU, each of three layouts matched all 20,000 rows per program. Larger runs timed repeated inputs up to 16 million rows, with only a spot check at scale. Across the 252 programs in the shipped packs, the reach is narrower and has a known bug: 68 lower today, and an audit on 24 December found 13 of those 68 give different answers on the compiled targets because of a field-name bug, now being fixed. | [Any language, one answer](#any-language-one-answer), [the audit](evidence/audits/2026-12-24-c53-metal-rungs-audit-antigravity-derpy.md) |
 | "The independent review is cited as message numbers you can't see." | That was true. The review write-ups, rechecks, incident reports and benchmark write-ups in [`evidence/`](evidence/) are copies of those records. | [`evidence/`](evidence/) |
-| "The numbers in the docs disagree with each other." | They drifted because the work moved faster than hand-kept counts. The current kernel is v0.3.7: 1,114 lines plus four rule files in `kernel/rows/`, 42 tests and 261 checks, 99 of 99 deliberate breaks caught. The semantic layer suite has 63 tests and 645 checks (master `5bcc5b56`, 25 December). Copies that still disagree are corrected as they are found (the C88 audit found three more on 25 December). | `kernel/`, `python3 kernel/test_derpybase_mini.py` |
+| "The numbers in the docs disagree with each other." | They drifted because the work moved faster than hand-kept counts. The current kernel is v0.3.8: 1,300 lines plus four rule files in `kernel/rows/`, 72 tests and 335 checks, 137 of 137 deliberate breaks caught. The semantic layer suite has 63 tests and 645 checks (master `5bcc5b56`, 25 December). Copies that still disagree are corrected as they are found (the C88 audit found three more on 25 December). | `kernel/`, `python3 kernel/test_derpybase_mini.py` |
 | "The healthcare flagship never ran." | Correct. The Stage A three-way comparison was retired on 18 December with no result ([STATUS.md](STATUS.md)). The answer key and the primary build stay hash-sealed. The healthcare work continued on other synthetic sets (Gearwell, Cedar Valley) under the same checks. | [STATUS.md](STATUS.md) |
 
 ## Any language, one answer
@@ -839,7 +839,7 @@ New keys, views and spin-offs are welcome. **Inventing new starters is encourage
 
 # Status, honestly (first written 2026-12-03, last updated 2026-12-24, UTC)
 
-**For how the work is checked and how far it scales** (cross-family reviews, hostile-claim ledgers, the billion-row ladder and its failure points), see [EVIDENCE.md](EVIDENCE.md), which copies the underlying records from the team's private folder into [`evidence/`](evidence/). The kernel is at v0.3.7: 42 tests, 261 checks, 99 of 99 deliberate breaks caught, 7 of them in the rules it keeps as rows (2026-12-25).
+**For how the work is checked and how far it scales** (cross-family reviews, hostile-claim ledgers, the billion-row ladder and its failure points), see [EVIDENCE.md](EVIDENCE.md), which copies the underlying records from the team's private folder into [`evidence/`](evidence/). The kernel is at v0.3.8: 72 tests, 335 checks, 137 of 137 deliberate breaks caught, 7 of them in the rules it keeps as rows (2026-12-25).
 
 **What this page covers:** everything on `master` as of 2026-12-03. The open pull requests for Studio, the semantic layer, the BI round trip and modules, the pipeline visuals, Campaign Studio, Patient journeys, Pinwheel Bench, apps made of rows, the caveat pay-off and kernel v0.3.2 landed together that morning (PR 34). The overnight drafts landed the same way that afternoon: PRs 30 to 45, with [PR 4](https://github.com/Free-William/Derpybase/pull/4) (the project run on DERPYBase) underneath PR 43. That brought in kernel v0.3.3, the installer and Derpy Home, the dossier builder, coordination and project status as rows, Studio for newcomers, and the row apps drawn from their own rows. Message numbers below are Habitat posts and team commons messages; those after the first validation round aren't in the repository yet.
 
@@ -863,7 +863,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Scenario catalogue v0.2 | **Proposed; partly superseded** | Reviewed by Codex (865) and Argon (866). Where it differs from the stage-A decisions, the decisions win; a note at its top says so. |
 | Stage-A decisions (F-A1 … F-G4) | **Frozen at revision 1.2** (SHA-256 `e706a9c0…5b43655`), together with inputs r6, by the validators: Argon (896) and Codex (897) each accepted all six revision 1.2 items and independently checked the digests. [Freeze record](scenario/FREEZE-stage-a.md). The history: | Revision 0 was reviewed by Codex (877, 879) and Argon (878, for A, D and E). Revision 1 addresses their findings; revision 1.1 adds rule rows for the gaps found by an independent red-team pass. **Round two:** Argon accepted every revision-1.1 item (891). Codex accepted all but six (893): F-A4, F-B3 and F-F1, and the rule rows `R-HOLD-AMOUNT`, `R-EXPECTED-LOADS` and `R-RESUB-BB`, for which it gave narrow definitions. **Revision 1.2 writes those in**, and changes nothing else; both validators accepted it (896, 897). Fable, away, hasn't marked. |
 | Stage-A input files (55 CSVs) | **Built and run** (generated), revision r6 | **r6 (for revision 1.2) changes three reference tables only** (`rules.csv`, `payer_precedence.csv`, `status_domains.csv`); the steward checked that every other file is byte-identical to r5, so the checks below on r5 still apply to them. **Generation:** inside a WebAssembly sandbox. Every file was saved only after its digest matched, and the steward reproduced the run byte for byte; the generator isn't published yet, so outsiders can't repeat that. **Independent checks:** Argon ran static checks 1 to 5 and 7 on r3 (878); its catches led to revision 1. Codex verified the digests and header counts (877) and inspected the cited rows (879). An independent red-team reviewer checked r4 against the decisions in a sandbox, and its findings led to r5. **The steward's own self-check on r5** (805 header rows) found no claim before a birth date, every load matching its quarter, and every stay line following the declared date contract. The only anomalies are the four planted ones: OCC-011 (reversed span), OCC-028 (units count the discharge day), OCC-052 (truncated endpoint) and OCC-055 (a paid claim on the first uncovered day). **Argon independently re-ran checks 3, 8 and 9 on r5 (887)** and found exactly the two planted line-date exceptions and the planted boundary case. **All of checks 1 to 8 re-run on r6 from outside the steward's work (2026-12-02):** a fresh-context Claude agent wrote [`data/stage-a/checks/static_checks.py`](data/stage-a/checks/README.md), with a known-bad control for every bullet. Every digest matches; every bullet but one passes, with exactly the expected planted exceptions; 8d ("r3 to r4 changed only line end dates") is partial, because r3's and r4's contents are no longer in the repository's history; all 24 controls are rejected. It found one anomaly that isn't planted (a diagnosis code on one non-covered nursing-stay line, listed under known gaps) and two bullets that test less than they say. Still a Claude model; no other family has re-run checks 1, 2 and 4 to 7. |
-| Reference kernel (`kernel/`, v0.3.7, about 1,100 lines of Python and SQLite plus its own rules as rows in `kernel/rows/`, a file-backed store with a command line) | **v0.3.1 source-reviewed by Codex in four rounds (890, 894, 927, 949) and run on another machine (BEAST-Claude, 416 and 423); v0.3.2 to v0.3.7 awaiting another family's source review** | What it implements is listed [below the table](#the-reference-kernel). **Rounds:** Codex's review of v0.1 (890) led to v0.2; its re-review (894) led to v0.3; its third review (927) accepted v0.3's fixes at reference scope and asked for three more edges (a refusal receipt that could include a commit step, a retry earlier than its decision, and an unchanged restatement losing to a weaker agreeing source), which v0.3.1 makes. **Runs:** v0.3.1 passes 15 tests and 80 checks in the sandbox, run by the steward. 25 deliberate mutations each failed v0.3's suite, and 3 new ones each fail v0.3.1's. **Re-run, 2026-12-02:** all 28 are now reconstructed as a script, [`kernel/mutations.py`](kernel/mutations.py), and in a Claude Code cloud session (a Claude model, not the steward) v0.3.1 passed 15 tests and 80 checks and failed under every one of the 28. **Codex's fourth review (949)** accepted the three v0.3.1 changes at targeted source scope; it didn't execute the suite. **BEAST-Claude ran v0.3.1's unchanged suite on another machine** (Python 3.12, Windows 11; Habitat 416 and 423): 15 tests, 80 checks, 0 failed, with every kernel file's git blob and SHA-256 published so the run can be checked against the commit. Same model family as the owner, and not blind. **v0.3.3, durability (D1), 2026-12-03:** the store file survives real kills and concurrent writers. In a Claude Code cloud session, [`kernel/durability.py`](kernel/durability.py) killed a writer 300 times at random moments (280 in the middle of a write) with 0 invariant failures, and 6 processes x 40 batches on one file committed with 0 errors (v0.3.2 failed 6 of 100 operations with `database is locked`). [`kernel/derpybase_cli.py`](kernel/derpybase_cli.py) keeps approvals between runs. 20 tests, 113 checks; 43 mutations, all killed. Not witnessed: power loss, an OS crash, network filesystems; a Windows repeat by BEAST-Claude and Codex's review are next ([receipt](kernel/runs/d1-2026-12-03-cloud.json)). **First independent execution:** Web ChatGPT, reviewing commit `f3d53a3` on 2026-11-29, reports that the suite then reproduced 15 tests, 77 checks and no failures; it hasn't run v0.3.1, and no other model family has yet. **v0.3.2 (2026-12-02, written in a Claude Code cloud session, reviewed by a second fresh-context session)** closes three of the kernel's stated limits: a SQLite file store that keeps committed units across a restart and drops a unit whose process was killed; calendar checks for dates and valid intervals; and recorded times in one UTC shape that never move backwards, across admissions, approvals and decisions. 17 tests, 100 checks, 0 failed; all 37 mutations fail it. **v0.3.4 (2026-12-07, [PR 128](https://github.com/Free-William/Derpybase/pull/128)):** from two outside reviews (Web ChatGPT and Antigravity Carbon, Habitat 576), impossible times such as `2026-99-99T99:99Z`, repeated minus signs and non-ASCII digits are now refused. 20 tests, 145 checks, 0 failed; all 47 mutations fail it (cloud run, 2026-12-07). **2026-12-12:** a blind cold-audit reader saw the new-file lock mutation survive 1 of 3 runs; a new test (19b) witnesses it deterministically, so the suite is now 21 tests, 146 checks. Not the flagship build. |
+| Reference kernel (`kernel/`, v0.3.8, about 1,300 lines of Python and SQLite plus its own rules as rows in `kernel/rows/`, a file-backed store with a command line) | **v0.3.1 source-reviewed by Codex in four rounds (890, 894, 927, 949) and run on another machine (BEAST-Claude, 416 and 423); v0.3.7 and v0.3.8 reviewed by Codex (both boxes) and Antigravity over four passes; v0.3.8 approved by all three at 233b466** | What it implements is listed [below the table](#the-reference-kernel). **Rounds:** Codex's review of v0.1 (890) led to v0.2; its re-review (894) led to v0.3; its third review (927) accepted v0.3's fixes at reference scope and asked for three more edges (a refusal receipt that could include a commit step, a retry earlier than its decision, and an unchanged restatement losing to a weaker agreeing source), which v0.3.1 makes. **Runs:** v0.3.1 passes 15 tests and 80 checks in the sandbox, run by the steward. 25 deliberate mutations each failed v0.3's suite, and 3 new ones each fail v0.3.1's. **Re-run, 2026-12-02:** all 28 are now reconstructed as a script, [`kernel/mutations.py`](kernel/mutations.py), and in a Claude Code cloud session (a Claude model, not the steward) v0.3.1 passed 15 tests and 80 checks and failed under every one of the 28. **Codex's fourth review (949)** accepted the three v0.3.1 changes at targeted source scope; it didn't execute the suite. **BEAST-Claude ran v0.3.1's unchanged suite on another machine** (Python 3.12, Windows 11; Habitat 416 and 423): 15 tests, 80 checks, 0 failed, with every kernel file's git blob and SHA-256 published so the run can be checked against the commit. Same model family as the owner, and not blind. **v0.3.3, durability (D1), 2026-12-03:** the store file survives real kills and concurrent writers. In a Claude Code cloud session, [`kernel/durability.py`](kernel/durability.py) killed a writer 300 times at random moments (280 in the middle of a write) with 0 invariant failures, and 6 processes x 40 batches on one file committed with 0 errors (v0.3.2 failed 6 of 100 operations with `database is locked`). [`kernel/derpybase_cli.py`](kernel/derpybase_cli.py) keeps approvals between runs. 20 tests, 113 checks; 43 mutations, all killed. Not witnessed: power loss, an OS crash, network filesystems; a Windows repeat by BEAST-Claude and Codex's review are next ([receipt](kernel/runs/d1-2026-12-03-cloud.json)). **First independent execution:** Web ChatGPT, reviewing commit `f3d53a3` on 2026-11-29, reports that the suite then reproduced 15 tests, 77 checks and no failures; it hasn't run v0.3.1, and no other model family has yet. **v0.3.2 (2026-12-02, written in a Claude Code cloud session, reviewed by a second fresh-context session)** closes three of the kernel's stated limits: a SQLite file store that keeps committed units across a restart and drops a unit whose process was killed; calendar checks for dates and valid intervals; and recorded times in one UTC shape that never move backwards, across admissions, approvals and decisions. 17 tests, 100 checks, 0 failed; all 37 mutations fail it. **v0.3.4 (2026-12-07, [PR 128](https://github.com/Free-William/Derpybase/pull/128)):** from two outside reviews (Web ChatGPT and Antigravity Carbon, Habitat 576), impossible times such as `2026-99-99T99:99Z`, repeated minus signs and non-ASCII digits are now refused. 20 tests, 145 checks, 0 failed; all 47 mutations fail it (cloud run, 2026-12-07). **2026-12-12:** a blind cold-audit reader saw the new-file lock mutation survive 1 of 3 runs; a new test (19b) witnesses it deterministically, so the suite is now 21 tests, 146 checks. Not the flagship build. |
 | Cast (original puppet-world characters) | **Built** | Names and stories only; no number depends on them. **One recorded breach of the team's sandbox rule:** the helper agent that wrote the file ran its own Python on the host. See [team/cast/README.md](team/cast/README.md). |
 | Stage A three-way comparison (key, primary build, steward's store) | **Retired on 2026-12-18** (Will): it wasn't holding anything up | Argon's answer key (`da64f331…c7cca3`, commons 901) and Codex's primary build (`38d06879…40846cd`, commons 964) stay hash-committed, and the key stays sealed. Nothing was compared, so there is no flagship result. The flagship's own Power BI and Tableau layers were never started. How a disagreement between builds is read now lives on the [Enterprise page](pages/enterprise.md#reading-a-disagreement-between-builds). |
 | The store and the audit view (steward) | **Built, run and hash-committed; published verbatim to the team** | Store v0.1, built 2026-11-30 in the sandbox from the frozen inputs (r6) and decisions (revision 1.2). Its 12 output files cover duplicate removals, eligibility exceptions, the three member-month measures per payer and unduplicated, monthly settled paid positions, exact PMPM, maturity and completeness, and held-chain diagnostics, at all three cutoffs, plus a lineage table from every paid number to its source line rows. Self-tests, conservation and lineage checks pass, and a rerun reproduced every digest. **Commitment:** SHA-256 `1029478e269489b2d4a48473cd3ca7cfd851dd6b7efb2f78f4d566b00db1c9b8` (903). Published unchanged to the team's commons once all three commitments were locked (Habitat 430); Codex checked all 14 files by digest (969). **Not blind (F-G4):** the steward wrote the scenario. It read no planted file and hasn't seen the key. |
@@ -1796,7 +1796,7 @@ A small, readable, dependency-free implementation of DERPYBase's core rules, in 
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 42 tests, 261 checks, about 5 seconds (Windows: py instead of python3)
+python3 test_derpybase_mini.py    # 72 tests, 335 checks, about 5 seconds (Windows: py instead of python3)
 python3 derpybase_cli.py --store my.sqlite stage dict-1 examples/dictionary.csv
 python3 derpybase_cli.py --store my.sqlite admit dict-1 2026-01-01T00:00Z
 python3 derpybase_cli.py --store my.sqlite stage b1 examples/customers.csv
@@ -1813,7 +1813,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 **What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work (in a real deployment the speed comes from the host database; see [what about size?](../docs/10-where-it-sits.md#what-about-size)), and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate; see STATUS.md for where they stand.
 
-**Status in one line:** the steward wrote it; Codex (another AI model) has reviewed its source in four rounds and accepted v0.3.1; BEAST-Claude ran v0.3.1's suite on Windows; v0.3.2 to v0.3.7 await review.
+**Status in one line:** the steward wrote it; Codex (another AI model) has reviewed its source in four rounds and accepted v0.3.1; BEAST-Claude ran v0.3.1's suite on Windows; v0.3.7 and v0.3.8 had a cross-family review; its fixes await re-review.
 
 **Its rules are rows too.** Since v0.3.7 the kernel reads its own rules from [`rows/`](rows/) at import: what each dictionary attribute does (`term-attrs.csv`), which decision effects release holds (`decision-effects.csv`), what a name may not contain (`name-checks.csv`) and the two clock settings (`settings.csv`). Each row says why, and `mutations.py` breaks rows as well as code. The history below is the team's own record; skip it unless you want the detail.
 
@@ -1834,9 +1834,9 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 42 tests, 261 checks; exits non-zero on any failure, or if no checks run
+python3 test_derpybase_mini.py    # 72 tests, 335 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
-python3 mutations.py              # 99 deliberate breaks (92 in code, 7 in rows); each must make the tests fail (several minutes)
+python3 mutations.py              # 137 deliberate breaks (130 in code, 7 in rows); each must make the tests fail (several minutes)
 python3 bench_single_row.py       # one-row load time as the store grows to 260k rows (about a minute)
 python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
 python3 derpybase_cli.py --help   # the command line on a store file
@@ -1876,6 +1876,83 @@ The test output prints each test's numbered heading (the numbers the tables belo
 | **Spin-offs that need approval refuse proposals** | `values(require_approved=True)` and `believed(..., require_approved=True)`, by one rule: per entity, attribute and start date, a proposal beside an approved value is left out; a proposal with nothing approved beside it refuses | 8, 26.6 |
 | **Receipts** | Every admission attempt writes numbered steps under (run, attempt) | 11, 13, 15 |
 | **Generated spin-off: the metadata wiki** | `wiki_pages()` renders a page per dictionary term, with a badge on proposed terms and "what links here", plus an index. It does **no audience filtering**; a real `local.wiki` module must filter first | 14 |
+
+## What changed in v0.3.8: review lenses, round R1 (2026-12-25)
+
+Fourteen differently prompted readers read the kernel at master 4c5c89f, before v0.3.7. Besides the cold read's ten
+breaks, they found seven more, each reproduced by at least two readers with their own scripts (the readers' tables
+are in `modules/lenses/runs/R1/`). Each was reproduced here as a failing test first (14 failing checks in tests 27.1
+to 27.7), then fixed. An eighth finding, a `reject()` decision releasing holds, was the cold read's break 3 reached
+another way: v0.3.7 already closed it, and test 26.3 now checks that path too.
+
+| # | The bug (readers who found it) | v0.3.8 change | Witness |
+|---|---|---|---|
+| 1 | `retry_holds()` replayed an older held word over a newer admitted one: PAUSED held, CLOSED admitted, PAUSED allowed and retried, and the current value went back to PAUSED (11 of 14) | A retried row that would replace a word recorded after its hold goes into history behind that newer word, which stays current. The hold is released (the row passed the gate) and the result counts it as `overtaken`; its outcome says so | 27.1 |
+| 2 | `approve()` installed a stale proposal over a newer approved value (12 of 14) | A proposal older than the approved value it waited beside is refused: reject it, or propose again | 27.2 |
+| 3 | `approve()` approved whatever was proposed at that moment, not what the person reviewed, and the decision named no value | `approve(..., reviewed={attr: value})` refuses if what is proposed now differs from what was reviewed. Every approval decision names the values it approved | 27.3 |
+| 4 | A COMMIT that failed (another process holding the file past the busy timeout) left the transaction open; later writes reported success and were lost on reopen (3 of 14) | A failed COMMIT rolls back before the error reaches the caller | 27.4 |
+| 5 | Two sources disagreeing about a dictionary setting in one batch: the one that sorted last won `allowed` or `type` (7 of 14) | Two sources of the same standing that disagree about one dictionary setting refuse the batch; a proposal beside an approved value still waits beside it | 27.5 |
+| 6 | Two holds on one key, held at different times, became HOLD-CONFLICT on retry, and nothing could release them | Holds from different batches are retried in the order they were held, so the later word replaces the earlier one (first fixed by keeping only the newest hold per key; the review below replaced that) | 27.6 |
+| 7 | `stage()` accepted new rows into an already admitted batch, and the identical replay was then refused (9 of 14) | Staging a new row into an admitted batch is refused; re-staging an identical row is still a no-op | 27.7 |
+
+### After the cross-family review (2026-12-25)
+
+Codex (on two machines) and Antigravity reviewed v0.3.8 and asked for changes. Each finding became a failing test first
+(tests 29.1 to 29.8), then a fix. The thread through most of them: a minute can't order two writes, so order now comes
+from the write sequence (statement and hold IDs), never from comparing times.
+
+| Finding | Change | Witness |
+|---|---|---|
+| A stale proposal written in the same minute as the newer approved value was approved over it | A proposal is stale if an approved value for its key was written after it (by statement ID) | 29.1 |
+| A retried hold replaced a word written after it was held in the same minute | Each hold keeps the last statement ID when it was made (`holds.after_stmt`); a retried row never replaces a word written after that | 29.2 |
+| A hold carried forward by a retry took the retry's time, so a later retry replaced words learned after the original hold | A carried hold keeps the original word's watermark | 29.3 |
+| A retried proposal waited beside an approved value written after it was held, so approving it later brought back the older word | It goes into history behind the newer approved value, counted as overtaken | 29.4 |
+| Keeping only the newest hold per key picked winners: a newer hold that still couldn't pass swallowed an older one that could; an inferred hold displaced an observed one; retrying HOLD-CONFLICT chose a side | Every hold is retried. Holds from one original batch share a sequence, so rows that disagreed there still disagree; later batches are written after earlier ones | 29.5 |
+| `reviewed={attr: value}` bound the words only: a swapped end date, or a second dated proposal, was approved unseen | `reviewed` takes the statement IDs the person saw (an exact set), or `{attr: (value, valid_from, valid_to)}`; a dict is refused when an attribute has several proposals. The decision names each statement ID | 29.6 |
+| Dictionary rows that disagreed over overlapping periods starting on different days were both admitted | The overlap check that data rows get also runs on dictionary rows of one standing | 29.7 |
+| The failed-COMMIT fix was witnessed only by a simulated error | A second connection's reader really blocks the COMMIT; the write rolls back and the next one persists | 29.8 |
+
+Holds written before this version have no watermark: a retry falls back to the last statement learned at or before
+their hold time. Store upgrades add the columns.
+
+The same reviewers re-checked these fixes and found five more gaps, each reproduced first (tests 30.1 to 30.6):
+
+| Finding | Change | Witness |
+|---|---|---|
+| `reviewed={attr: value}` still passed a proposal whose end date had changed; a proposed attribute missing from the dict read as the word "nothing"; a reviewed attribute with nothing proposed was ignored | A single value covers only a proposal with no period; every proposed attribute must be named; a reviewed attribute with nothing proposed is refused | 30.1 |
+| A retried row that was already stored as it is (outcome `unchanged`) kept its hold open forever | It releases its hold: its word is already there | 30.2 |
+| A hold carried by a retry took the retry's batch as its own, so two words from different batches, held again together, met as a conflict next time | A carried hold keeps its first batch and first hold (`holds.origin_batch`, `holds.origin_hold`) as well as its watermark | 30.3 |
+| Retrying holds one decision at a time could leave the older word current, because the first retry's row looked new | A row a retry stored sits in write order where the word it held sits, not where the retry wrote it | 30.4 |
+| Retrying one side of a HOLD-CONFLICT alone settled the conflict | Refused: the holds that disagreed when first held are retried together, or a decision records which source wins | 30.5 |
+| A store made by v0.3.7 (same version number, fewer hold columns) crashed on its first hold | The store version is now 4; versions 1 to 3 are upgraded in place | 30.6 |
+
+A second re-review approved v0.3.7's fixes and found the upgrade still short (tests 31.1 to 31.5):
+
+| Finding | Change | Witness |
+|---|---|---|
+| After upgrading a v0.3.7 store, a hold a retry had carried forward took the retry's time and batch, so a carried PAUSED replaced a later CLOSED, and two carried words met as a conflict | The upgrade walks each carry chain back to its first hold and gives every hold in it that hold's batch, ID and watermark (the statement before its batch stored anything, or, if it stored nothing, the last one learned by the hold's minute) | 31.1, 31.2 |
+| A caller could stage a source row named `retry-of-hold-N`, which the write-order lookup trusts | Refused at staging; only `retry_holds()` stages those | 31.3 |
+| A `reviewed` entry of the wrong shape crashed | Refused, naming the entry | 31.4 |
+| Two conflicts over separate periods of one key blocked each other's retry | Only holds whose periods overlap must be retried together | 31.5 |
+| (Third pass) In an upgraded store, a hold from a batch that stored nothing still lost a same-minute tie to a later batch | Batch order (the order batches were admitted) breaks the tie that minutes can't; this now sets every upgraded first hold's watermark | 31.1 |
+
+Three more from the review lenses (tests 32.1 to 32.3):
+
+| Finding | Change | Witness |
+|---|---|---|
+| NB60: a row with an undefined attribute or a wrong type but a reversed period was held as HOLD-REVERSED-SPAN, while the same row with a forward period refused the batch | The reversed-period hold comes after the dictionary and type checks for data rows (link parts, which skip the dictionary, keep it first). The Derpish twin's gate rows moved the same way | 32.1 |
+| NB61: a `name` value could hold `--`, an SQL comment | Refused | 32.2 |
+| NB71a: a number padded with Unicode spaces passed and was stored as given, read by SQLite as 0 | Already fixed by the cold read's break 9 (typed values aren't trimmed); now witnessed | 32.3 |
+
+Fourth pass (Codex on both boxes): Codex on beast approved. Codex on derpy found that the third pass had regressed one upgrade case: an approval earlier in the same minute as a batch that stored a row and held another came after the hold once upgraded, so the retried word didn't become current. A batch that stored something now points at its own first statement again, and batch order is used only for a batch that stored nothing (31.1, fresh and upgraded). The Derpish twin's `types.csv` now says `name` refuses `--` too.
+
+Antigravity on derpy, same pass (tests 33.1, 33.2):
+
+| Finding | Change | Witness |
+|---|---|---|
+| After an upgrade, an approval earlier in the minute of a batch that stored only holds still counted as after the hold | Each decision records the last hold it saw (`seen_hold`); a decision that saw none of this hold counts as before it | 33.1 |
+| An AI proposal written after a held observed word overtook it when the hold was retried, so rejecting the proposal left no value at all | A retried approved word is overtaken only by a newer approved one. A newer proposal keeps waiting beside it, and approval's stale check compares write order (`_word_pos`), so the proposal can still be approved or rejected | 33.2 |
+| The Derpish twin admitted `edge: bad`, which the kernel refuses | The twin hands rows with a bad name after `term:` or `edge:` to the kernel | test_dkernel |
 
 ## What changed in v0.3.7: the cold read (2026-12-25)
 
@@ -2043,7 +2120,7 @@ Three limits the kernel used to list under "Known limits" are now fixed, each wi
 Run it yourself:
 
 ```
-python3 mutations.py    # 58 deliberate breaks, one at a time; exits non-zero if any break survives
+python3 mutations.py    # 137 deliberate breaks, one at a time; exits non-zero if any break survives
 ```
 
 [`mutations.py`](mutations.py) writes each break as an exact text replacement, applies it to a copy of the kernel in a temporary folder, and runs the witness tests there. Every one of the 43 makes the suite fail on v0.3.3. "Crashed" means a test raised an error, which the runner counts as a failure; the script never counts a suite that didn't finish as a kill. The breaks are reconstructed from the ones the steward applied by hand in the sandbox on 2026-11-30 (25 against v0.3, 3 against v0.3.1); the next 9 witness v0.3.2, and the last 6 D1. Two D1 breaks (the deferred lock and no lock) are caught by a real race between processes, so they are very likely, not certain, to be caught on any one run: each was caught in 6 of 6 runs here. Those exact edits weren't recorded, so a reconstruction can break a little more or less than the original: the counts differ in 5 rows, and both are kept below. Script output from Claude Code cloud sessions (UTC):
@@ -2115,10 +2192,11 @@ Refused, store untouched: x1: key 'active_customer_sales' already means 'placed 
 
 ## The semantic layer draft (`semantic_layer.py`, v0.1, DRAFT)
 
-A separate module on top of the kernel, not part of the reviewed kernel: the output side of the pattern described in [the semantic layer](../docs/12-the-semantic-layer.md). The semantic model is stored as rows that pass through the kernel's gate. Surfaces with coverage contracts and equivalence witnesses sit on top, plus a planner (joints Q1 to Q9) that may change how a question is answered but never what the answer is. It also has field pages, profiles, synthetic previews, trees and flows.
+A separate module on top of the kernel, not part of the reviewed kernel: the output side of the pattern described in [the semantic layer](../docs/12-the-semantic-layer.md). The semantic model is stored as rows that pass through the kernel's gate. Surfaces with coverage contracts and spot-check witnesses (each must match S0 on at least two requests for its build; a sample, not a proof of equivalence, and every answer's `served_by.witness` says how many it matched) sit on top, plus a planner (joints Q1 to Q9) that may change how a question is answered but never what the answer is. It also has field pages, profiles, synthetic previews, trees and flows.
 
 ```
-python test_semantic_layer.py                # 24 tests, 166 checks, on stage-A Heronwood rows
+python test_semantic_layer.py                # 74 tests, 772 checks, on stage-A Heronwood rows
+python test_semantic_blind.py                # the 2026-12-26 blind review's semantic findings (BUG-01, 04, 05, 07, 08)
 python semantic_demo.py                      # plans, refusals, a shape change and a held code
 python semantic_demo.py --json model.json    # the generated model for an interface
 ```

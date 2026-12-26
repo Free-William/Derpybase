@@ -56,14 +56,21 @@ def data(seed=5):
 C_SORT = r'''
 #include <stdlib.h>
 #include <string.h>
-static const int *gi; static const char **gt; static const long *gl; static const unsigned char *gk;
-static int cmp_i(const void *a, const void *b) { int x = *(const int *)a, y = *(const int *)b;
-    if (gk[x] != gk[y]) return gk[x] ? -1 : 1; if (gk[x] && gi[x] != gi[y]) return gi[x] < gi[y] ? -1 : 1; return x < y ? -1 : x > y; }
-static int cmp_t(const void *a, const void *b) { int x = *(const int *)a, y = *(const int *)b;
-    if (gk[x] != gk[y]) return gk[x] ? -1 : 1; if (gk[x]) { long m = gl[x] < gl[y] ? gl[x] : gl[y]; int c = memcmp(gt[x], gt[y], m);   /* by length: a NUL is a character */
-        if (c) return c; if (gl[x] != gl[y]) return gl[x] < gl[y] ? -1 : 1; } return x < y ? -1 : x > y; }
-void derpish_sort_int(long n, const int *v, const unsigned char *known, int *perm) { gi = v; gk = known; for (long i = 0; i < n; i++) perm[i] = i; qsort(perm, n, sizeof(int), cmp_i); }
-void derpish_sort_text(long n, const char **v, const long *len, const unsigned char *known, int *perm) { gt = v; gl = len; gk = known; for (long i = 0; i < n; i++) perm[i] = i; qsort(perm, n, sizeof(int), cmp_t); }
+/* Each entry carries its own key, so the comparators read no globals and two sorts can run at once (C53 audit
+   BACK-7: the arrays were global statics). The row number breaks ties, so the order is stable. */
+typedef struct { int v, i; unsigned char k; } ki;
+typedef struct { const char *t; long l; int i; unsigned char k; } kt;
+static int cmp_i(const void *a, const void *b) { const ki *x = a, *y = b;
+    if (x->k != y->k) return x->k ? -1 : 1; if (x->k && x->v != y->v) return x->v < y->v ? -1 : 1; return x->i < y->i ? -1 : x->i > y->i; }
+static int cmp_t(const void *a, const void *b) { const kt *x = a, *y = b;
+    if (x->k != y->k) return x->k ? -1 : 1; if (x->k) { long m = x->l < y->l ? x->l : y->l; int c = memcmp(x->t, y->t, m);   /* by length: a NUL is a character */
+        if (c) return c; if (x->l != y->l) return x->l < y->l ? -1 : 1; } return x->i < y->i ? -1 : x->i > y->i; }
+void derpish_sort_int(long n, const int *v, const unsigned char *known, int *perm) {
+    ki *e = malloc((n ? n : 1) * sizeof *e); for (long i = 0; i < n; i++) { e[i].v = v[i]; e[i].i = i; e[i].k = known[i]; }
+    qsort(e, n, sizeof *e, cmp_i); for (long i = 0; i < n; i++) perm[i] = e[i].i; free(e); }
+void derpish_sort_text(long n, const char **v, const long *len, const unsigned char *known, int *perm) {
+    kt *e = malloc((n ? n : 1) * sizeof *e); for (long i = 0; i < n; i++) { e[i].t = v[i]; e[i].l = len[i]; e[i].i = i; e[i].k = known[i]; }
+    qsort(e, n, sizeof *e, cmp_t); for (long i = 0; i < n; i++) perm[i] = e[i].i; free(e); }
 '''
 RUST_SORT = r'''
 #[no_mangle] pub unsafe extern "C" fn derpish_sort_int(n: std::os::raw::c_long, v: *const i32, known: *const u8, perm: *mut i32) {

@@ -46,6 +46,11 @@ def machine():
 
 
 def needs_met(need):
+    """A rung's needs, separated by spaces: every one must be met (C53 audit KERN-3: the c and duckdb runners
+    import numpy and pandas too, and a rung chosen without them crashed)."""
+    parts = need.split()
+    if len(parts) > 1:
+        return all(needs_met(n) for n in parts)
     kind, _, what = need.partition(":")
     if kind == "python":
         return True

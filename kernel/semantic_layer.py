@@ -142,9 +142,21 @@ def kind_glob(kind):
     return re.sub(r"[*?\[]", lambda m: "[%s]" % m.group(0), kind) + ":*"
 
 
-def _next(prefix):
-    _seq["n"] += 1
-    return "%s-%04d" % (prefix, _seq["n"])
+def _next(prefix, conn=None):
+    """The next ID for prefix. Blind review BUG-01: the counter is per process, so with a connection the number also
+    passes every one the store already used for this prefix (a batch, a decision or a proposal entity), and a new
+    process on a saved store never reuses surfaces-0001 or proposal:p-0001."""
+    n = _seq["n"] + 1
+    if conn is not None:
+        lo, hi = prefix + "-", prefix + "."   # '.' sorts right after '-': an index range, not a LIKE
+        used = [r[0] for r in conn.execute(
+            "SELECT DISTINCT batch_id FROM intake WHERE batch_id >= ? AND batch_id < ? UNION "
+            "SELECT decision_id FROM decisions WHERE decision_id >= ? AND decision_id < ? UNION "
+            "SELECT DISTINCT substr(entity, 10) FROM store WHERE entity >= ? AND entity < ?",
+            (lo, hi, lo, hi, "proposal:" + lo, "proposal:" + hi))]
+        n = max([n] + [int(u[len(lo):]) + 1 for u in used if u[len(lo):].isdigit()])
+    _seq["n"] = n
+    return "%s-%04d" % (prefix, n)
 
 
 # ---------------------------------------------------------------- writing rows through the gate
@@ -436,7 +448,7 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
             "audience", "assumes", "witness")
     for s in surf:
         rows += [(s[0], kk, v) for kk, v in zip(keys, s[1:])]
-    admit_rows(conn, _next("surfaces"), rows, learned_at, origin="observed", source="surface-generator")
+    admit_rows(conn, _next("surfaces", conn), rows, learned_at, origin="observed", source="surface-generator")
     # The rollup is built through the planner on S0, so it inherits the same meaning, holds and labels.
     res = plan(conn, {"measures": [measure], "dimensions": dims, "known_at": learned_at, "audience": "restricted",
                       "force_surface": "surface:tall"}, record=False, _unrounded=True)
@@ -459,12 +471,23 @@ def set_witness(conn, surface, result, learned_at, built_at=None, applicable=0):
     rows = [(surface, "witness", result)]
     if built_at is not None:
         rows.append((surface, "witness_of", "%s|%d" % (built_at, applicable)))
-    admit_rows(conn, _next("witness"), rows, learned_at, origin="observed", source="witness")
+    admit_rows(conn, _next("witness", conn), rows, learned_at, origin="observed", source="witness")
+
+
+def _witness_note(s):
+    """What a surface's witness showed, in words (blind review BUG-07): a pass is a spot check on the requests it
+    matched for this build, at least MIN_WITNESS of them, not a proof that the surface equals S0 on every question."""
+    if s["form"] in ("tall", "intake"):
+        return "the reference (S0), not witnessed" if s["form"] == "tall" else "not witnessed: exploration only"
+    of = (s.get("witness_of") or "|0").split("|")
+    return "spot-check witness %s: matched S0 on %s requests for build %s (at least %d needed); not a proof of equivalence" % (
+        s["witness"], of[1], of[0] or "none", MIN_WITNESS)
 
 
 def witness(conn, surface, requests, learned_at):
-    """Equivalence witness: each request answered on S0 and forced onto `surface` must match on rows and holds.
-    Records passed or failed on the surface's contract, and returns the mismatches."""
+    """Spot-check witness (blind review BUG-07: a sample, not a proof): each request answered on S0 and forced onto
+    `surface` must match on rows and holds. Records passed (at least MIN_WITNESS applicable requests, all matching),
+    proposed (fewer) or failed on the surface's contract, and returns the mismatches."""
     bad, applicable = [], 0
     for req in requests:
         a = plan(conn, dict(req, force_surface="surface:tall"), record=False)
@@ -902,6 +925,16 @@ def _source_type(conn, attr):
     return r[0]["type"] if r and r[0]["approval"] == "approved" else None
 
 
+def _decimal_cmp(a, b):
+    """-1, 0 or 1 comparing two numbers written as text, exactly (blind review BUG-05: SQLite REAL made 2**53 + 1
+    equal 2**53). NULL when either side isn't a number, so a non-number never matches."""
+    try:
+        a, b = Decimal(str(a)), Decimal(str(b))
+        return (a > b) - (a < b) if a.is_finite() and b.is_finite() else None
+    except (ArithmeticError, ValueError, TypeError):
+        return None
+
+
 def _decimal_add(a, b):
     # Allow every significant place plus a carry even under a small caller context.
     a, b = Decimal(str(a)), Decimal(str(b))
@@ -1229,6 +1262,32 @@ def _compute_locality(raw_rows, dims, meas, fields):
     return out
 
 
+def _temp_keysets(conn):
+    return {r[0] for r in conn.execute("SELECT name FROM sqlite_temp_master WHERE type = 'table' AND name GLOB 'ks_[0-9]*'")}
+
+
+def _drop_keyset(conn, ks):
+    """Blind review BUG-04: a key set's temp table lives only while its caller reads it."""
+    if ks.get("table"):
+        conn.execute("DROP TABLE IF EXISTS %s" % ks["table"])
+
+
+def _drops_its_keysets(fn):
+    """Blind review BUG-04: the key set tables a call makes (its own, its mart's, a nested plan's) are dropped when it
+    returns or raises, so a long-lived connection doesn't collect one temp table per question. Tables that were
+    there before the call (an outer plan's) are left alone."""
+    def run(conn, *args, **kwargs):
+        before = _temp_keysets(conn)
+        try:
+            return fn(conn, *args, **kwargs)
+        finally:
+            for t in _temp_keysets(conn) - before:
+                conn.execute('DROP TABLE IF EXISTS temp."%s"' % t)
+    run.__name__, run.__qualname__, run.__doc__, run.__wrapped__ = fn.__name__, fn.__qualname__, fn.__doc__, fn
+    return run
+
+
+@_drops_its_keysets
 def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_proposed=False, _inner=False, _unrounded=False):
     """The output gate. req: measures, dimensions, filters {field: value}, known_at, audience, and optionally preview,
     explore, force_surface. Returns a JSON-ready dict with steps, served_by, alternatives, rows, holds and receipt."""
@@ -1788,7 +1847,8 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     out["served_by"] = {"surface": s["entity"], "tier": s["tier"], "form": s["form"], "built_at": s["built_at"],
                         "keyset": out["keyset"]["applied_as"] if req.get("_keyset") else None,
                         "why": "cheapest eligible surface" + (" (forced)" if forced else ""),
-                        "label": "exploration (unvalidated)" if s["form"] == "intake" else "governed"}
+                        "label": "exploration (unvalidated)" if s["form"] == "intake" else "governed",
+                        "witness": _witness_note(s)}
     out["alternatives"] = [a for a in alts if a["surface"] != s["entity"]]
     step("Q7 choose surface", "pass", "%s (%s)" % (s["entity"], s["form"]), "sem_surfaces", "coverage contract, computed")
     # Q8 compile and run
@@ -2772,11 +2832,11 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
 
     def number_param(value):
         numeric_literals.append(value)
-        return "CAST(%s AS REAL)" % param(value)
+        return param(value)
 
     def typed(attr, value, entity_kind):
-        if numeric(attr, entity_kind):
-            return "CAST(value AS REAL)", number_param(value)
+        if numeric(attr, entity_kind):   # blind review BUG-05: exact, as Decimal, never as SQLite REAL
+            return "decimal_cmp(value, %s)" % number_param(value), "0"
         return "value", param(value)
 
     def key_flag_atom(tok, raw_name):
@@ -2913,8 +2973,8 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
                 vals.extend([str(item)] if isinstance(item, _Literal) else [v for v in item.split("|") if v])
             take()
             if numeric(attr, kind):
-                sql = "SELECT DISTINCT entity FROM %s WHERE attr = %s AND CAST(value AS REAL) IN (%s)" % (
-                    base, param(attr), ", ".join(number_param(v) for v in vals))
+                sql = "SELECT DISTINCT entity FROM %s WHERE attr = %s AND (%s)" % (
+                    base, param(attr), " OR ".join("decimal_cmp(value, %s) = 0" % number_param(v) for v in vals))
             elif index:
                 served.add("inverted_index")
                 sql = "SELECT DISTINCT entity FROM si_values WHERE kind = %s AND attr = %s AND value IN (%s)" % (
@@ -3096,8 +3156,8 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
                                      aggregate=aggregate, is_num=is_num, measure=measure))
                 sql = "SELECT entity FROM %s" % agg_table
             else:
-                sql = ("SELECT entity FROM (%s) LEFT JOIN (%s) ON s = entity GROUP BY entity HAVING COUNT(c) %s %s"
-                       % (every, reached, op, threshold))
+                sql = ("SELECT entity FROM (%s) LEFT JOIN (%s) ON s = entity GROUP BY entity HAVING decimal_cmp(COUNT(c), %s) %s 0"
+                       % (every, reached, threshold, op))
             steps = [(tok, sql)]   # B5: a count or sum is not a funnel of its path's prefixes
         if final:
             steps.append(("%s %s %s" % (final, op, want), sql))
@@ -3200,6 +3260,7 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
                               dict(args, pattern=entity_kind + ":*", attr=attr))
         if any(not valid_number(value) for value, in values):
             return {"status": "invalid stored numeric value", "kind": kind, "expr": expr}
+    conn.create_function("decimal_cmp", 2, _decimal_cmp)
     flag_tables = {}
     exec_sql = sql
     exec_atoms = list(atoms)
@@ -3340,6 +3401,7 @@ def key_filter(conn, entity_kind, expr, cutoff=None, audience="internal", valid_
                    count=ks["count"], of=ks["of"], atoms=ks["atoms"], attrs=ks["attrs"], flags=ks.get("flags", []),
                    universe=ks["universe"], exploration=ks["exploration"],
                    plan_keyset={"kind": entity_kind, "expr": expr, "valid_on": valid_on})
+    _drop_keyset(conn, ks)
     return out
 
 
@@ -3369,7 +3431,7 @@ def build_star(conn, fact_kind, dim_kind, anchor_attr, join_attr, learned_at, au
         ("covers_kinds", "%s|%s" % (fact_kind, dim_kind)), ("built_at", str(rev)), ("clocks", "current"),
         ("approval_filter", "approved"), ("keeps_holds", "yes"), ("audience", audience),
         ("assumes", "%s.*|%s.~spans" % (fact_kind, dim_kind)), ("star_anchor", anchor_attr), ("witness", "proposed"))]
-    admit_rows(conn, _next("star"), rows, learned_at, origin="observed", source="star-generator")
+    admit_rows(conn, _next("star", conn), rows, learned_at, origin="observed", source="star-generator")
     _record_build(conn, "surface:star", rev, learned_at, fact_kind)
     return rev
 
@@ -3404,7 +3466,7 @@ def _valid_on(vf, vt, at):
 
 def _register(conn, name, contract, learned_at, source):
     rows = [("surface:" + name, kk, v) for kk, v in contract.items()]
-    admit_rows(conn, _next(name), rows + [("surface:" + name, "witness", "proposed")], learned_at, origin="observed", source=source)
+    admit_rows(conn, _next(name, conn), rows + [("surface:" + name, "witness", "proposed")], learned_at, origin="observed", source=source)
     fact = None
     if contract["form"] in ("obt", "snowflake"):
         fact = contract["assumes"].split(".")[0]
@@ -3803,8 +3865,9 @@ def document(conn, group, audience="internal", known_at=None, record=True, _use=
     return out
 
 
+@_drops_its_keysets
 def witness_aux(conn, surface, cases, learned_at, audience="restricted"):
-    """The equivalence witness for an auxiliary surface: each case answered both on S0 and on the surface must agree.
+    """The spot-check witness for an auxiliary surface: each case answered both on S0 and on the surface must agree.
     graph and inverted_index cases are (kind, key-set expression); document cases are group ids."""
     s = _rows(conn, "SELECT * FROM sem_surfaces WHERE entity = ?", (surface,))[0]
     bad, n = [], 0
@@ -3847,6 +3910,10 @@ def _mart_attrs(conn, mart_rows, audience):
                     for h in found[0]:
                         hop_pairs.add((h["from"], h["join_from"]))
     return pub_pairs, hop_pairs, mart_kinds
+
+
+with Path(__file__).with_name("stitch_coverage.csv").open(encoding="utf-8") as _f:
+    COVERAGE_GRAINS = [(r["grain"], tuple(r["dimensions"].split("|"))) for r in csv.DictReader(_f)]   # blind review BUG-08
 
 
 def stitch(conn, req, record=True, _coverage=True, _ratio_id=None):
@@ -4006,6 +4073,7 @@ def stitch(conn, req, record=True, _coverage=True, _ratio_id=None):
             return stop("refused: mart scope missing kind")
         if mart_rows["scope"]:
             scope_ks = keyset(conn, mart_rows["scope"], mart_rows["scope_kind"], known_at=req.get("known_at"), audience=req["audience"])
+            _drop_keyset(conn, scope_ks)
             if scope_ks["status"] != "ok":
                 step("Q1c mart", "refused", "%s scope is not readable by '%s'" % (mart_rows["entity"], req["audience"]),
                      "mart rows", "audience before diagnostics")
@@ -4110,13 +4178,7 @@ def stitch(conn, req, record=True, _coverage=True, _ratio_id=None):
                 if rp:
                     dim_set.add(rp)
                     dim_set.add(rp.lower())
-        probe_grains = []
-        if "month" not in dim_set:
-            probe_grains.append(("month", ("month",)))
-        if "plan_code" not in dim_set:
-            probe_grains.append(("plan_code", ("plan_code",)))
-        if not ({"month", "plan_code"} <= dim_set):
-            probe_grains.append(("month_x_plan_code", tuple(d for d in ("month", "plan_code") if d not in dim_set)))
+        probe_grains = [(gname, tuple(d for d in dims if d not in dim_set)) for gname, dims in COVERAGE_GRAINS]   # rows, BUG-08
         for gname, extra_dims in probe_grains:
             if not extra_dims:
                 continue
@@ -4388,8 +4450,8 @@ def compile_formula(conn, expr):
 
 def propose(conn, subject, attr, value, proposed_by, at):
     """An edit from an interface: stored as a proposed `proposal:` entity. The current approved value is untouched."""
-    pid = "proposal:" + _next("p")
-    admit_rows(conn, _next("proposal"), [(pid, "subject", subject), (pid, "proposed_attr", attr), (pid, "proposed_value", value),
+    pid = "proposal:" + _next("p", conn)
+    admit_rows(conn, _next("proposal", conn), [(pid, "subject", subject), (pid, "proposed_attr", attr), (pid, "proposed_value", value),
                                          (pid, "proposed_by", proposed_by)], at, policy={"name": "proposals-v1", "auto_approve": ()})
     return pid
 
@@ -4442,7 +4504,7 @@ def accept_proposal(conn, pid, decided_by, at, expected=None):
     if problem:
         raise k.Refusal([problem])
     p = {r["attr"][len(P):]: r["value"] for r in _proposal_rows(conn, pid)}
-    decision, batch = _next("decision"), _next("accepted")
+    decision, batch = _next("decision", conn), _next("accepted", conn)
 
     def finalize(c):
         held = c.execute("SELECT COUNT(*) FROM holds WHERE batch_id = ?", (batch,)).fetchone()[0]
@@ -4847,7 +4909,11 @@ def _gate_reading(conn, kind, by_attr, audience, seen):
             return False
         scope, skind = by_attr.get("mart_scope"), by_attr.get("mart_scope_kind")
         if scope:
-            return bool(skind) and keyset(conn, scope, skind, audience=audience).get("status") == "ok"
+            if not skind:
+                return False
+            ks = keyset(conn, scope, skind, audience=audience)
+            _drop_keyset(conn, ks)
+            return ks.get("status") == "ok"
         return True
     return False
 

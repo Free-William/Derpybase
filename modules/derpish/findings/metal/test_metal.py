@@ -374,6 +374,14 @@ def m14_month_boundaries(T):
         ok(True, "SQL accepts every month end and rejects the following day (239,976 checks)")
 
 
+def m15_all_lowered_pack_programs():
+    """B35: lower all 77 shipped pack programs (incl. @ctx field names) and diff metal vs Python interpreter."""
+    import test_b35_lower_trunc as b35
+    lowered, diffs = b35.check_all_lowered_programs()
+    ok(len(lowered) == 77 and not diffs,
+       "all %d lowered pack programs agree with Python interpreter (%d diffs)" % (len(lowered), len(diffs)))
+
+
 if __name__ == "__main__":
     T = lower.dl.Language(packs=bits.PACKS)
     m1_c_agrees(T)
@@ -391,6 +399,7 @@ if __name__ == "__main__":
     m12_batches_and_groups()
     m13_booking_minutes()
     m14_month_boundaries(T)
+    m15_all_lowered_pack_programs()
     bad = sum(1 for g, _ in RESULTS if not g)
     print("%d/%d metal checks pass" % (len(RESULTS) - bad, len(RESULTS)))
     sys.exit(1 if bad else 0)

@@ -2,7 +2,7 @@
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Tests for pocket kin: the rows hang together, packs fit their tier, the blind scorer names members that differ
 and refuses to name ones that don't, and the Hearth exchange scores verdicts and shape apart."""
-import csv, json, os, re, tempfile, unittest
+import json, os, re, tempfile, unittest
 import kin, proof
 
 

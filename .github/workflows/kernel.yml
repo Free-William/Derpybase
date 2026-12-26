@@ -5,10 +5,10 @@ name: kernel
 
 on:
   pull_request:
-    paths: ["kernel/**", "modules/determinism/**", "project/**", "data/examples/cedar-valley/**", "spec/complete-layer/**", "docs/05-glossary.md", ".github/workflows/kernel.yml"]
+    paths: ["kernel/**", "modules/determinism/**", "team/project/**", "data/examples/cedar-valley/**", "spec/complete-layer/**", "docs/05-glossary.md", ".github/workflows/kernel.yml"]
   push:
     branches: [master]
-    paths: ["kernel/**", "modules/determinism/**", "project/**", "data/examples/cedar-valley/**"]
+    paths: ["kernel/**", "modules/determinism/**", "team/project/**", "data/examples/cedar-valley/**"]
   workflow_dispatch:
 
 permissions:
@@ -50,4 +50,4 @@ jobs:
         working-directory: kernel
         run: python test_bi_roundtrip.py && python test_bi_flex.py
       - name: Project rows (briefs, leak check)
-        run: python project/test_project.py && python project/build_project.py --check
+        run: python team/project/test_project.py && python team/project/build_project.py --check

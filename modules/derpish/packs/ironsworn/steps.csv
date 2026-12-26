@@ -1,12 +1,12 @@
 program,scope,step,name,word,args
-action roll,games/ironsworn,1,die,field,"roll|""action die"""
-action roll,games/ironsworn,2,stat,field,"roll|""stat"""
-action roll,games/ironsworn,3,adds,field,"roll|""adds"""
+action roll,games/ironsworn,1,die,whole number field,"roll|""action die"""
+action roll,games/ironsworn,2,stat,whole number field,"roll|""stat"""
+action roll,games/ironsworn,3,adds,whole number field,"roll|""adds"""
 action roll,games/ironsworn,4,with stat,plus,die|stat
 action roll,games/ironsworn,5,total,plus,with stat|adds
 action roll,games/ironsworn,6,score,smaller of,total|@highest score
-action roll,games/ironsworn,7,first,field,"roll|""challenge one"""
-action roll,games/ironsworn,8,second,field,"roll|""challenge two"""
+action roll,games/ironsworn,7,first,whole number field,"roll|""challenge one"""
+action roll,games/ironsworn,8,second,whole number field,"roll|""challenge two"""
 action roll,games/ironsworn,9,over first,plus,first|1
 action roll,games/ironsworn,10,over second,plus,second|1
 action roll,games/ironsworn,11,beats first,at least,score|over first
@@ -14,19 +14,19 @@ action roll,games/ironsworn,12,beats second,at least,score|over second
 action roll,games/ironsworn,13,with first,either,beats second|@strong|@weak
 action roll,games/ironsworn,14,without first,either,"beats second|@weak|""miss"""
 action roll,games/ironsworn,15,answer,either,beats first|with first|without first
-is a match,games/ironsworn,1,first,field,"roll|""challenge one"""
-is a match,games/ironsworn,2,second,field,"roll|""challenge two"""
+is a match,games/ironsworn,1,first,whole number field,"roll|""challenge one"""
+is a match,games/ironsworn,2,second,whole number field,"roll|""challenge two"""
 is a match,games/ironsworn,3,answer,is,first|second
 face danger,games/ironsworn,1,outcome,action roll,roll
 face danger,games/ironsworn,2,is strong,is,outcome|@strong
 face danger,games/ironsworn,3,is weak,is,outcome|@weak
 face danger,games/ironsworn,4,if not strong,either,"is weak|""a cost""|""pay the price"""
 face danger,games/ironsworn,5,answer,either,"is strong|""take 1 momentum""|if not strong"
-companion can help,games/ironsworn,1,health,field,"companion|""health"""
+companion can help,games/ironsworn,1,health,whole number field,"companion|""health"""
 companion can help,games/ironsworn,2,answer,at least,health|1
-is a fair roll,games/ironsworn/workshop,1,die,field,"roll|""action die"""
-is a fair roll,games/ironsworn/workshop,2,first,field,"roll|""challenge one"""
-is a fair roll,games/ironsworn/workshop,3,second,field,"roll|""challenge two"""
+is a fair roll,games/ironsworn/workshop,1,die,whole number field,"roll|""action die"""
+is a fair roll,games/ironsworn/workshop,2,first,whole number field,"roll|""challenge one"""
+is a fair roll,games/ironsworn/workshop,3,second,whole number field,"roll|""challenge two"""
 is a fair roll,games/ironsworn/workshop,4,die up,at least,die|1
 is a fair roll,games/ironsworn/workshop,5,die down,at least,6|die
 is a fair roll,games/ironsworn/workshop,6,first up,at least,first|1
@@ -38,9 +38,9 @@ is a fair roll,games/ironsworn/workshop,11,first ok,either,first up|first down|f
 is a fair roll,games/ironsworn/workshop,12,second ok,either,second up|second down|second up
 is a fair roll,games/ironsworn/workshop,13,dice ok,either,first ok|second ok|first ok
 is a fair roll,games/ironsworn/workshop,14,answer,either,die ok|dice ok|die ok
-goes past the cap,games/ironsworn/lantern,1,die,field,"roll|""action die"""
-goes past the cap,games/ironsworn/lantern,2,stat,field,"roll|""stat"""
-goes past the cap,games/ironsworn/lantern,3,adds,field,"roll|""adds"""
+goes past the cap,games/ironsworn/lantern,1,die,whole number field,"roll|""action die"""
+goes past the cap,games/ironsworn/lantern,2,stat,whole number field,"roll|""stat"""
+goes past the cap,games/ironsworn/lantern,3,adds,whole number field,"roll|""adds"""
 goes past the cap,games/ironsworn/lantern,4,with stat,plus,die|stat
 goes past the cap,games/ironsworn/lantern,5,total,plus,with stat|adds
 goes past the cap,games/ironsworn/lantern,6,over cap,plus,@highest score|1

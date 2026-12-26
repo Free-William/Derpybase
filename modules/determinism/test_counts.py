@@ -46,3 +46,17 @@ class Counts(unittest.TestCase):
             logs[i] = failed
             with self.subTest(failed=failed), self.assertRaises(ValueError):
                 parse(*logs)
+
+    def test_current_mutation_breakdown(self):
+        summary = '99 mutations (92 in code, 7 in rows), 99 killed, 0 problems'
+        numbers = parse(self.suite, summary, self.semantic)
+        doc = ('python3 test_derpybase_mini.py # 1 tests, 2 checks\n'
+               'python3 mutations.py # 3 deliberate breaks (2 in code, 1 in rows)\n'
+               'python test_semantic_layer.py # 1 tests, 2 checks')
+        self.assertIn('99 deliberate breaks (92 in code, 7 in rows)', render(doc, numbers))
+        with self.assertRaises(ValueError):
+            render(doc, parse(self.suite, self.breaks, self.semantic))
+        for bad in [summary.replace('92 in', '91 in'), summary.replace('99 killed', '98 killed'),
+                    summary + '\n' + self.breaks, self.breaks + '\n' + summary]:
+            with self.assertRaises(ValueError):
+                parse(self.suite, bad, self.semantic)

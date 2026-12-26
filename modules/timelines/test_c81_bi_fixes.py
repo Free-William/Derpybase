@@ -8,14 +8,12 @@ import csv
 import datetime
 import hashlib
 import json
-import math
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
-from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 TL = Path(__file__).resolve().parent

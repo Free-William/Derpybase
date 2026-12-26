@@ -3,7 +3,6 @@
 
   python team/coordination/test_ledger.py
 """
-import csv
 import multiprocessing as mp
 import os
 import re
@@ -12,7 +11,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

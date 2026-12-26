@@ -276,10 +276,21 @@ def test_mutants():
         open(path, "w", encoding="utf-8").write(keep)
 
 
+def test_fact_guarantees():
+    """std-R10: every fact column in facts.csv declares its guarantees, checked on generated data."""
+    import unittest
+    import test_fact_guarantees as tfg
+    suite = unittest.defaultTestLoader.loadTestsFromModule(tfg)
+    res = unittest.TextTestRunner(stream=io.StringIO(), verbosity=0).run(suite)
+    check(res.wasSuccessful() and res.testsRun >= 6,
+          "facts.csv guarantees verified on generated data and planted mutants (%d tests, %d failures, %d errors)"
+          % (res.testsRun, len(res.failures), len(res.errors)))
+
+
 if __name__ == "__main__":
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 150
-    for t in (test_chain_is_the_table, lambda: test_same_as_kernel(n), test_rungs_agree, test_a_changed_row_changes_every_rung,
-              test_k2_cases, test_mutants):
+    for t in (test_chain_is_the_table, test_fact_guarantees, lambda: test_same_as_kernel(n), test_rungs_agree,
+              test_a_changed_row_changes_every_rung, test_k2_cases, test_mutants):
         print(getattr(t, "__name__", "test_same_as_kernel"))
         t()
     print("%d checks, %d failed" % tuple(CHECKS))

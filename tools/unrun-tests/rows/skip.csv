@@ -3,8 +3,6 @@ apps/rowapp/blind2/,frozen,"Sealed blind-build experiment: its builds and scorer
 /findings/,evidence,"Findings folders hold recorded experiment code and outputs, not suites for the current tree"
 /runs/,evidence,"Recorded runs (model outputs, replays) kept byte for byte as evidence"
 /tries/,evidence,"Recorded tries in the timelines module, kept as evidence"
-testing/bench/test_pinwheel_bench.py,known-red,"Fails on master since PR 1166 (12-25) edited the frozen stage-A decisions for privacy, so the bench's freeze pin no longer matches. PR 1227 re-pins it with the validated hash kept on record; drop this row when it lands"
-modules/forks/revival/test_revival.py,known-red,"Fails on master: later fork outcomes leak into the replay's sealed corpus. PR 1218 fixes it and names it in forks.yml, after which this row matches nothing and can go"
 semantic-layer/ux/test_pipeline_bridge.py,known-red,"Fails on master: the pipeline page's own gate and the kernel now disagree on stage A (kernel holds 5 HOLD-CONFLICT, the page 3; approved rows 21703 vs 21705), likely since the kernel's 12-25 cold-read fixes. Needs the kernel or page owner"
 semantic-layer/ux/test_snap_kit.py,slow,"Runs the snap kit's node mutation suite: over 400 s in a cloud container, past this job's per-file budget. It runs in the site evidence run (site/evidence.py); give it its own workflow if it should gate pull requests"
 semantic-layer/ux/test_studio_,needs-build,"Studio page suites: they need the built store (studio_bridge.py writes store.json) and drive studio.html under node, which stalls in cloud containers. site/evidence.py runs them on a box; a Studio workflow that builds first would be their CI home"

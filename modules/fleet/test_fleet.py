@@ -3,7 +3,6 @@
 The page check needs node and Playwright; a page that won't run is a failure, never a skip.
 The real-VM run is live_run.py (QEMU or WSL); these use the `fake` provider, which runs the real agent
 through the same pipe a WSL VM uses."""
-import base64
 import json
 import os
 import shutil

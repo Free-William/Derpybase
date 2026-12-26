@@ -386,6 +386,18 @@ def _sql_valid_iso_day(dv):
     ) % (dv, dv, dv, y_int, m_int, d_int, last_day)
 
 
+def _sql_gregorian_ordinal(dv):
+    """Pure-integer Hinnant proleptic Gregorian ordinal for a verified YYYY-MM-DD date (0001-01-01 -> 306, 9999-12-31 -> 3652364)."""
+    return (
+        "(SELECT (yr / 400) * 146097 + (yr %% 400) * 365 + (yr %% 400) / 4 - (yr %% 400) / 100 "
+        "+ (153 * mp + 2) / 5 + d - 1 "
+        "FROM (SELECT y - (m <= 2) AS yr, m + CASE WHEN m <= 2 THEN 9 ELSE -3 END AS mp, d "
+        "FROM (SELECT CAST(SUBSTR(%s, 1, 4) AS INTEGER) AS y, "
+        "CAST(SUBSTR(%s, 6, 2) AS INTEGER) AS m, "
+        "CAST(SUBSTR(%s, 9, 2) AS INTEGER) AS d)))"
+    ) % (dv, dv, dv)
+
+
 def _sql_coalesce(xs):
     xs = [x for x in xs if x]
     if not xs:
@@ -1902,7 +1914,7 @@ def _sql_truthy(expr):
     return "COALESCE((+(%s)) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0)" % expr
 
 
-def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=None):
+def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=None, arg_booleans=None):
     # Exact blank-vs-held semantics (B34 / CK1): plain missing fields remain falsy/comparable values as in Python,
     # while held steps stay NULL through consumers (`either`, `not`, `is`, `is one of`, `both`, `any of`).
     if word == "either":
@@ -2079,6 +2091,51 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
             own_reason = "(CASE WHEN NOT (%s) THEN %s END)" % (hp, own_reason)
         r_col = _sql_coalesce([r, own_reason])
         return val, None, r_col, e, True
+
+    if word == "days after":
+        dv, nv = parts
+        ah, bh = hpreds
+        ar, br = notes
+        ae, be = eagers
+        n_bool = arg_booleans[1] if arg_booleans and len(arg_booleans) > 1 else None
+        if n_bool is _MIXED_BOOLEAN:
+            raise NoSQL("days after needs per-item types for mixed boolean lists")
+        if n_bool == "1":
+            val = "NULL"
+        else:
+            val = fill(tpl[word], parts)
+            guard = _sql_any_pred([ah, bh, n_bool])
+            if guard:
+                val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (guard, val)
+        valid_d = _sql_valid_iso_day(dv)
+        branches = []
+        if ah:
+            branches.append(
+                "WHEN %s THEN COALESCE(%s, 'held input to days after')" % (ah, ar)
+                if ar else "WHEN %s THEN 'held input to days after'" % ah
+            )
+        branches.append("WHEN (%s) IS NULL THEN 'nothing on one side of days after'" % dv)
+        if bh:
+            branches.append(
+                "WHEN %s THEN COALESCE(%s, 'held input to days after')" % (bh, br)
+                if br else "WHEN %s THEN 'held input to days after'" % bh
+            )
+        branches.append("WHEN (%s) IS NULL THEN 'nothing on one side of days after'" % nv)
+        if n_bool == "1":
+            branches.append("ELSE 'days after needs a whole number of days'")
+        else:
+            bad_n = ("(%s OR typeof(%s) <> 'integer')" % (n_bool, nv)) if n_bool else ("typeof(%s) <> 'integer'" % nv)
+            branches.append("WHEN %s THEN 'days after needs a whole number of days'" % bad_n)
+            branches.append("WHEN NOT (%s) THEN %s || ' is not a day'" % (valid_d, _sql_quote_safe(dv)))
+            branches.append(
+                "WHEN (%s) NOT BETWEEN -3652058 AND 3652058 "
+                "OR (%s + (%s)) NOT BETWEEN 306 AND 3652364 "
+                "THEN 'no day ' || (%s) || ' days after ' || (%s)"
+                % (nv, _sql_gregorian_ordinal(dv), nv, nv, dv)
+            )
+        r_col = "(CASE %s END)" % " ".join(branches)
+        e_col = _sql_coalesce([ae, be])
+        return val, None, r_col, e_col, True
 
     if word == "is empty":
         # Held values travel (matching rows/lowering.csv C53), plain NULL is empty, and non-text values hold.
@@ -2407,7 +2464,9 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
     notes = [x[2] for x in scs]
     eagers = [x[3] for x in scs]
     flags = [_row_bool_flag(layers, x[0]) for x in scs]
-    val, h_col, r_col, e_col, nmh = _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, flags[0] if flags else None)
+    val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+        word, tpl, reasons, parts, hpreds, notes, eagers, flags[0] if flags else None, arg_booleans=flags,
+    )
     out = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
     bf = _sql_boolean(T, word, parts, flags)
     if bf and layers is not None:
@@ -4039,7 +4098,9 @@ class _TableSQL:
         notes = [x.reason for x in evaled]
         eagers = [x.eager for x in evaled]
         flags = [x.boolean for x in evaled]
-        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(word, self.tpl, self.reasons, parts, hpreds, notes, eagers, flags[0] if flags else None)
+        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+            word, self.tpl, self.reasons, parts, hpreds, notes, eagers, flags[0] if flags else None, arg_booleans=flags,
+        )
         out = self._bind_scalar(val, h_col, r_col, e_col, nmh)
         out.boolean = _sql_boolean(self.T, word, parts, flags)
         return out

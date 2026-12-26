@@ -39,12 +39,23 @@ REDUCERS = {"popcount": "count", "sum": "sum", "group_count": "count each"}
 class Pile:
     def __init__(self, T, program, scope):
         p = T.program(program, scope)
-        steps = T.steps[(p["program"], p["scope"])]
+        if p is None:
+            raise KeyError((program, scope))
+        steps = T.steps.get((p["program"], p["scope"])) or []
         low = lower.lowering_rows(T)
         if len(steps) != 2:
             raise NotImplementedError("a pile program is a maker then a reducer, for now")
         mk, rd = steps
-        self.feed = MAKERS[low[mk["word"]]["lanes"]]
+        # C53 audit PILE-1: a two-step program that isn't a maker then a reducer is refused, never a KeyError
+        mk_row, rd_row = low.get(mk["word"]), low.get(rd["word"])
+        if mk_row is None or mk_row["lanes"] not in MAKERS or mk_row.get("gives") not in ("pile", "piles"):
+            raise NotImplementedError("%r doesn't start with a pile maker (keep, each, group)" % program)
+        if rd_row is None or rd_row["lanes"] not in REDUCERS or rd["args"] != mk["name"]:
+            raise NotImplementedError("%r doesn't end with a reducer (count, add up, count each) of its pile" % program)
+        mk_args = mk["args"].split("|")
+        if len(mk_args) != 2 or mk_args[0] != p["takes"] or T.program(mk_args[1], scope) is None:
+            raise NotImplementedError("%r's pile maker must run a program over the pile it takes" % program)
+        self.feed = MAKERS[mk_row["lanes"]]
         # A maker whose known is "all" (keep) never holds: a row its program holds is just not kept, as in the
         # interpreter, where a held answer counts as no. Group counts recover held keys after the tally.
         self.skips_held = low[mk["word"]]["known"].strip() == "all"
@@ -54,14 +65,15 @@ class Pile:
         self.program, self.scope = program, scope
 
     def lane_rows(self, rows):
-        """Explicit holds have no lane encoding. Mask their results and replay the original rows."""
-        if self.feed != "keys":
-            return rows, []
+        """Explicit holds have no lane encoding. Mask their results (known cleared) and replay the original rows,
+        for every feed (C53 audit PILE-2: keep and each refused such batches). A masked row reads as missing in
+        the lanes, and its known bit is cleared after, so keep replays it and each holds its pile."""
         inputs, masked = list(rows), []
+        blank = None if self.inner.arg in self.inner.direct else {c: None for c in self.inner.inputs}
         for i, row in enumerate(rows):
             if isinstance(row, dl.Held) or (isinstance(row, dict) and
                     any(isinstance(row.get(c), dl.Held) for c in self.inner.inputs)):
-                inputs[i] = {}
+                inputs[i] = blank
                 masked.append(i)
         return inputs, masked
 

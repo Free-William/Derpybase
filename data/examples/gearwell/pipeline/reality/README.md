@@ -81,6 +81,8 @@ Antigravity on DERPY then read every rule, prep table, trace frame and fix query
 - **Missed:** a claim sent with a placeholder end date (no end) after death or an expired discharge (R03, R04); R04 now counts every later claim, with what was paid, on one flag per expired discharge; two nursing facilities at once (R08); weeks of pregnancy that disagree on the same day, on the same claim, or further than 60 days apart (R10, still quiet for a new pregnancy); caesarean (O82) and delivery-outcome (Z37) codes; a death only Medicare's beneficiary file sent, and robots only Medicare knows (`r_member`); the admitting diagnosis on the hospital header (`r_dx`).
 - **Tidy:** the trace shows the body-map pattern a code matched; R09's fix counts event claims from every diagnosis and procedure; the export's diagnoses table carries the codes conform leaves out; Studio refuses a .dsx of any version but 1; and `run.py` makes an empty table for a feed a first drop lacks with every column from [layouts.csv](../../spec/layouts.csv), so later stages never hit a missing column.
 
+[test_deep_audit.py](test_deep_audit.py) runs Antigravity's own reproducer end to end (feed files through `run.py`, then reality, export and Studio's .dsx reader) and expects every finding fixed; [test_reality.py](test_reality.py) holds the small cases.
+
 On the sample with every blind case planted, all 35 planted cases are still caught, the control is clean and all 44 flags are planted ones.
 
 **Flags.** `r_flag` holds one row per flag. Its id is the rule plus the first 10 hex digits of

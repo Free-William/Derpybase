@@ -407,6 +407,7 @@ dp.execute("INSERT INTO c_mbi VALUES ('1AA0AA0AA01', 'K1')")
 dp.execute("INSERT INTO raw_CCLF8 (bene_mbi_id, bene_dob, bene_sex_cd, bene_death_dt, _drop, _file, _line) VALUES ('1AA0AA0AA01','1960-01-01','1','2025-02-01','2025-03','c8.csv',1)")
 put("k1", "K1", "B", "71", "2025-04-01", "2025-04-01")
 dp.execute("INSERT INTO raw_CCLF8 (bene_mbi_id, bene_dob, bene_sex_cd, bene_death_dt, _drop, _file, _line) VALUES ('2BB0BB0BB02','1950-01-01','1','2025-02-01','2025-03','c8.csv',2)")
+dp.execute("INSERT INTO c_mbi VALUES ('2BB0BB0BB02', 'mbi:2BB0BB0BB02')")   # conform points a CCLF8-only id at itself
 put("mo", "", "B", "71", "2025-04-01", "2025-04-01", mbi="2BB0BB0BB02")
 put("a1", "A1", "A", "60", "2025-01-01", "2025-01-03")
 dp.execute("INSERT INTO raw_CCLF1 (cur_clm_uniq_id, admtg_dgns_cd, _drop, _file, _line) VALUES ('a1v','O80','2025-08','c1.csv',1)")

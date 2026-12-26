@@ -91,13 +91,16 @@ def install(conn, learned_at):
 
 # ---------------------------------------------------------------- reading our rows
 
+SEMANTIC_ROWS = ("SELECT %s FROM current WHERE (" % ", ".join(ROW) + " OR ".join("entity GLOB '%s'" % sl.kind_glob(p[:-1]) for p in SEM_PREFIXES) +
+                 " OR (entity GLOB 'term:*' AND entity NOT GLOB 'term:local.sem.*' AND entity NOT GLOB 'term:local.ossie.*'))"
+                 " ORDER BY stmt_id")
+
+
 def semantic_rows(conn):
     """The semantic model as rows: fields, notes, value pages, edges, kinds, folders, proposals, imported-model rows, and
-    the dictionary entries for data and field names. Kernel and module meta-keys are left out: install() recreates them."""
-    q = ("SELECT %s FROM current WHERE (" % ", ".join(ROW) + " OR ".join("entity GLOB '%s'" % sl.kind_glob(p[:-1]) for p in SEM_PREFIXES) +
-         " OR (entity GLOB 'term:*' AND entity NOT GLOB 'term:local.sem.*' AND entity NOT GLOB 'term:local.ossie.*'))"
-         " ORDER BY stmt_id")
-    return [tuple(r) for r in conn.execute(q).fetchall()]
+    the dictionary entries for data and field names. Kernel and module meta-keys are left out: install() recreates them.
+    Every row, ungated: an audience reads them through layer_rows()."""
+    return [tuple(r) for r in conn.execute(SEMANTIC_ROWS).fetchall()]
 
 
 def _by_entity(rows):
@@ -129,17 +132,17 @@ def layer_rows(conn, audience):
     the (kind, attribute) pairs the audience may read. Deny by default, the planner's rules: a field with no sensitivity
     is refused at every audience (Q1b); an attribute is readable only when some field reads it and every field that does
     is open to the audience. A withheld field leaves no trace: not its name, dictionary entry, notes, values or pairings.
-    A dictionary entry, a series declaration or a join on an attribute the audience can't read goes too."""
-    rows = semantic_rows(conn)
+    A dictionary entry, a series declaration or a join on an attribute the audience can't read goes too. Every row comes
+    through sl._gated(), the semantic layer's one audience reader (NB63 round 4): the row gate of its entity and its own
+    value, so a field's readability is its gate's reading, never the stored sensitivity."""
+    rows = [tuple(r[c] for c in ROW) for r in sl._gated(conn, "current", audience, SEMANTIC_ROWS)]
     ents = _by_entity(rows)
+    names = {e[len("field:"):] for (e,) in conn.execute("SELECT entity FROM sem_field_rows")}   # names only (raw_in)
     fields = {e[len("field:"):]: a for e, a in ents.items() if e.startswith("field:")}
-    lvl = AUDIENCE[audience]
-    withheld = {f for f, a in fields.items() if a.get("sensitivity") not in AUDIENCE or AUDIENCE[a["sensitivity"]] > lvl}
-    readers = {}
-    for f, a in fields.items():
-        if a.get("entity_kind") and a.get("source_attr") and not a["source_attr"].startswith("@"):
-            readers.setdefault((a["entity_kind"], a["source_attr"]), []).append(a.get("sensitivity"))
-    readable = {ka for ka, sens in readers.items() if all(x in AUDIENCE and AUDIENCE[x] <= lvl for x in sens)}
+    withheld = {f for f in names | set(fields) if not sl._readable_field(conn, f, audience)}
+    readable = {(a["entity_kind"], a["source_attr"]) for f, a in fields.items() if f not in withheld and a.get("entity_kind")
+                and a.get("source_attr") and not a["source_attr"].startswith("@")
+                and sl._readable(conn, a["source_attr"], a["entity_kind"], audience)}
     readable_attrs = {a for _, a in readable}
 
     kept = set(fields) - withheld
@@ -275,7 +278,7 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
             pairs.append((e, a, kind))
         elif kind == "joins":
             joins.append((e, a))
-    holds = [h for h in sl.hold_counts(conn, known_at) if h["attr"] in readable_attrs]
+    holds = [h for h in sl._gated(conn, "hold_counts", audience, known_at=known_at) if h["attr"] in readable_attrs]
     held_by_attr = {}
     for h in holds:
         held_by_attr.setdefault(h["attr"], []).append(h)

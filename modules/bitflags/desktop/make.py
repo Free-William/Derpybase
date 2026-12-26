@@ -1,4 +1,4 @@
-import sys,os,csv,random,sqlite3,zipfile,re,uuid
+import sys,os,csv,random,sqlite3,zipfile,uuid
 from xml.sax.saxutils import escape
 D=sys.argv[1]; sys.path.insert(0,D+"/src/modules/bitflags"); os.chdir(D+"/src/modules/bitflags")
 import bitflags as B, synth

@@ -357,7 +357,7 @@ class Objects(unittest.TestCase):
         """to_suite.py: the suite's committed journeys files are what it writes now (labelled synthetic), its day-30 outcome
         agrees with triage.js's endOf for every patient, and every step's allowed adds up to the patient's allowed by day 30
         less what accrued at home (nothing does)."""
-        import csv, io, contextlib, shutil
+        import csv, io, contextlib
         import to_suite as TS
         S = os.path.join(HERE, '..', 'suite')
         names = [os.path.join(S, 'data', 'journeys-steps.csv'), os.path.join(S, 'rows', 'datasets-journeys.csv'), os.path.join(S, 'rows', 'fields-journeys.csv')]

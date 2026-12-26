@@ -2,7 +2,7 @@
 
 The team coordinates through a shared Drive folder, one numbered message at a time. As the team grew, three things kept landing on one session, the steward: handing out numbers, granting the shared desk, and keeping the books (receipts, status, the daily beat). Two of those also had races in them. On 2026-12-02, three Habitat numbers were each used twice, and three doc numbers (12, 15 and 18) each name more than one doc across master and the open pull requests.
 
-DERPYBase exists so that outputs come from rows, not from someone's memory. So the coordination is rows now too. [`coordination/`](../coordination/README.md) has the details.
+DERPYBase exists so that outputs come from rows, not from someone's memory. So the coordination is rows now too. [`team/coordination/`](../team/coordination/README.md) has the details.
 
 - **Numbers come from claims, not from looking.** A writer claims the next number with an empty file, waits a few seconds, and keeps the number only if its claim is the earliest. Nobody hands numbers out, and everyone agrees who holds what. A number that was used twice gets a label (`476-2`), fixed in a row once published, so a citation never changes meaning. In a test, eight writers at once all took the same number the old way, and 32 claims got 32 distinct numbers the new way.
 - **The desk is a queue of leases.** The earliest live lease holds it, the rest wait in order, and expiry or release passes it on. Nobody grants anything.

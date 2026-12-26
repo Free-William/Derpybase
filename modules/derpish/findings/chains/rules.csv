@@ -1,0 +1,12 @@
+rule,kind,word,value,why
+cap,limit,,14,"Each chain is checked by trying every yes/no combination of its tests; 14 tests is 16,384 tries, quick in CI. A longer chain goes to stops.csv with its reason instead of being skipped quietly."
+not,logic,not,,"not(x) is worked out from x, so a chain that tests x and then not x sees they are tied."
+both,logic,both,,"both(a, b) is worked out from a and b, so a later test of a alone sees it was already settled."
+any of,logic,any of,,"any of(a, b) is worked out from a and b, for the same reason as both."
+either,logic,either,,"An either used as a test is a yes/no worked out from its three parts, so it is opened up, not taken as a fresh test."
+one value,implied,is,,"The same thing can't be equal to two different written values at once, so two tests 'x is A' and 'x is B' are never both yes."
+threshold,implied,at least,,"'x at least 5' being yes means 'x at least 2' is yes too, so a later 'at least 2' after a yes 'at least 5' is settled."
+threshold,implied,more than,,"The same ordering holds for more than."
+threshold,implied,less than,,"'x less than 2' being yes means 'x less than 5' is yes too."
+chain word,node,either,,"either(test, then, else) is one step of a decision chain; a branch that is itself an either continues the chain."
+chain word,node,held when,,"held when(test, value, note) is a decision too: yes holds with the note, no goes on with the value."

@@ -5,13 +5,24 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from unittest.mock import patch
+import ticketing
 from ticketing import make_replay
 
 
 class Resale(unittest.TestCase):
+    def test_proposed_replay_waits(self):
+        language = ticketing.derpish.Language(packs=["ticketing"])
+        language.program("seat change", ticketing.SCOPE).update(approval="proposed", approved_by="")
+        with patch.object(ticketing.derpish, "Language", return_value=language):
+            for compiled in (False, True):
+                for state in ("unstated", "approved"):
+                    with self.assertRaisesRegex(ValueError, "program gate"):
+                        make_replay(compiled, data=state)
+
     def test_prefixes(self):
         for compiled in (False, True):
-            replay = make_replay(compiled)
+            replay = make_replay(compiled, data="sandbox")
             hidden = invalid = 0
             for size in range(1, 5):
                 for length in range(9):

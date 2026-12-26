@@ -2,7 +2,7 @@
 
 Adapted from Codex on BEAST's B35 probe (2026-12-18). Facilities are letters; E and F send ED claims.
 Run: python test_analytic.py"""
-import sqlite3, sys, csv
+import sqlite3, sys
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))

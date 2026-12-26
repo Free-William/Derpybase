@@ -48,7 +48,7 @@ def make_queue(compiled=False):
     return accepted
 
 
-def make_replay(compiled=False):
+def make_replay(compiled=False, *, data="unstated"):
     """Return (free, None, None) or (None, first 1-based step, hold reason).
 
     Supply unique events in order, S for a sale and C for a cancellation.
@@ -56,11 +56,13 @@ def make_replay(compiled=False):
     """
     language = derpish.Language(packs=["ticketing"])
     key = "seat change", SCOPE
+    if language.gate(language.programs[key], data) is not None:
+        raise ValueError("Seat change must pass the program gate before replay")
     if compiled:
         change = compiler.load_python(language, *key)
     else:
         def change(size, free, event):
-            return derpish.run(language, *key, dict(size=size, free=free, event=event))
+            return derpish.run(language, *key, dict(size=size, free=free, event=event), data=data)
 
     def replay(size, events):
         if type(size) is not int or size < 0:

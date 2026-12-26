@@ -22,7 +22,6 @@ Scored two ways, both blind to the answers' labels (home and member names, foote
 """
 import argparse
 import csv
-import json
 import os
 import random
 import re

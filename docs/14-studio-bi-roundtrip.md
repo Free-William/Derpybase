@@ -167,7 +167,7 @@ Fixed after it:
 Run in a Claude Code cloud container on 2026-11-30, **not** the team's WebAssembly sandbox (same caveat as PR 1).
 
 **Checked:**
-- `python kernel/test_bi_roundtrip.py`: 24 checks, all passing, with the three external validators installed (20 pass and 4 skip without them). The existing suites still pass (`test_semantic_layer.py` 14 tests / 82 checks, `test_derpybase_mini.py` 15 / 77).
+- `python kernel/test_bi_roundtrip.py`: 24 checks, all passing, with the three external validators installed (20 pass and 4 skip without them). The existing suites still pass (`test_semantic_layer.py` 14 tests / 82 checks, `test_derpybase_mini.py` 15 / 77, counts as of 2026-11-30).
 - **Microsoft's Tabular Object Model** (NuGet `Microsoft.AnalysisServices.NetCore.retail.amd64` 19.84.1, on .NET 8): every exported TMDL folder and `.bim` (fixture, Studio, both imported models) deserializes and `Model.Validate()` returns no errors. TOM's serializer also wrote the TMDL that the importer read back.
 - **Tableau's published workbook schema** (`tableau/tableau-document-schemas`, `twb_2026.3.0.xsd`, published 2026-10-30): every `.twb` and `.tds` validates (a `.tds` is checked inside a minimal workbook, because the schema's only root is `<workbook>`). The schema references a `user` namespace it doesn't define; the checker supplies a permissive stub, so `user:` attributes aren't really checked. The schema also doesn't check what's inside `<connection>`.
 - **Microsoft's published JSON schemas** (`microsoft/json-schemas`): the `.pbip`, `definition.pbism`, `definition.pbir`, `report.json`, `version.json`, `pages.json`, `page.json` and every `visual.json` validate against the schema each declares.

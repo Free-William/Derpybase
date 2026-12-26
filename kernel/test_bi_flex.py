@@ -435,5 +435,14 @@ class SankeyFlex(unittest.TestCase):
                 self.assertTrue(c[k][1])
 
 
+
+class EscLens(unittest.TestCase):
+    def test_nb71e_esc_encodes_percent_before_hash(self):
+        from urllib.parse import unquote
+        for text in ("100%23 off", "#1", "50% & <b>", "%2523", "a%b#c"):
+            enc = f.esc(text)
+            self.assertNotIn("#", enc)
+            self.assertEqual(unquote(enc).replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">"), text, enc)
+
 if __name__ == "__main__":
     unittest.main()

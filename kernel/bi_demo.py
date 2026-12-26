@@ -90,9 +90,9 @@ def export_all(ir, out, report=None, witness_requests=(), tableau_target=None, f
     with open(base + ".twb", "w", encoding="utf-8", newline="\n") as f:
         f.write(b.to_twb(ir, target=tableau_target, sheets=sheets, flavor=flavor))
     b.write_twbx(ir, base + ".twbx", target=tableau_target, sheets=sheets, flavor=flavor)
-    for part in b.tableau_split(ir):
-        with open(os.path.join(tab, b._safe_file(part["name"]) + ".tds"), "w", encoding="utf-8", newline="\n") as f:
-            f.write(b.to_tds(part, flavor=flavor))
+    for name, text in b.to_tableau_sources(ir, flavor=flavor).items():
+        with open(os.path.join(tab, name), "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
     b.write_tdsx(ir, base + ".tdsx", flavor=flavor)
     for rel, text in b.tableau_data_files(ir).items():   # loose copies, so the .twb and .tds find Data/derpy beside them
         p = os.path.join(tab, rel)

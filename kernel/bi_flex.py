@@ -53,9 +53,10 @@ def rnd(x):
 
 
 def esc(s):
-    """Text for an SVG inside a data URI: XML-escaped, and '#' as %23 (a raw '#' ends the URI)."""
-    return (str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("'", "&#39;")
-            .replace('"', "&quot;").replace("#", "%23").replace("%", "%25").replace("%2523", "%23"))
+    """Text for an SVG inside a data URI: XML-escaped, '%' as %25 first and then '#' as %23 (a raw '#' ends the URI).
+    The order matters: '#' first turned a literal '%23' and an encoded '#' into the same text (NB71e)."""
+    return (str(s).replace("%", "%25").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("'", "&#39;")
+            .replace('"', "&quot;").replace("#", "%23"))
 
 
 def col(c):
@@ -249,8 +250,8 @@ class Dax:
         self.sk, self.vars, self.n = sk, [], 0
         ir = sk.ir
         self.tq = lambda t: b._qt(t["name"])
-        self.meas = "[%s]" % b.caption(sk.m).replace("]", "]]")
-        self.tref = "%s[%s]" % (self.tq(sk.tt), b.caption(sk.tc))
+        self.meas = b._dax_col(b.caption(sk.m))
+        self.tref = self.tq(sk.tt) + b._dax_col(b.caption(sk.tc))
         mat = b._find_col(ir, "%s.maturity" % sk.tt["name"])
         cases = ", ".join('"%s", %d' % (m, j) for j, m in enumerate(sk.months))
         back = ", ".join('%d, "%s"' % (j, m) for j, m in enumerate(sk.months))
@@ -258,7 +259,7 @@ class Dax:
         # a month picked (a click on the chart): the latest picked. Otherwise the latest complete month the page's
         # filters leave (a year slicer, say), else the latest complete month of all (Power BI review, finding 4)
         if mat[1]:
-            ok = lambda tab: 'MAXX(FILTER(%s, %s[%s] <> "incomplete"), %s)' % (tab, self.tq(sk.tt), b.caption(mat[1]), ix)
+            ok = lambda tab: 'MAXX(FILTER(%s, %s%s <> "incomplete"), %s)' % (tab, self.tq(sk.tt), b._dax_col(b.caption(mat[1])), ix)
             rest = "COALESCE(%s, %s)" % (ok("VALUES(%s)" % self.tq(sk.tt)), ok("ALL(%s)" % self.tq(sk.tt)))
         else:
             rest = "MAXX(VALUES(%s), %s)" % (self.tref, ix)
@@ -280,7 +281,7 @@ class Dax:
         out = []
         for i, k in sorted(filt.items()):
             t, c = self.sk.steps[i]
-            out.append("KEEPFILTERS(%s[%s] = %s)" % (self.tq(t), b.caption(c), b._dax_str(k)))
+            out.append("KEEPFILTERS(%s%s = %s)" % (self.tq(t), b._dax_col(b.caption(c)), b._dax_str(k)))
         return out
 
     def _calc(self, month_expr, filt, what=None):
@@ -309,7 +310,7 @@ class Dax:
         nm = self.sk.state_name()
         if not nm:
             return '""'
-        return self.var(None, self._calc(self.slots[0], filt, "[%s]" % nm.replace("]", "]]")))
+        return self.var(None, self._calc(self.slots[0], filt, b._dax_col(nm)))
 
     def add(self, *xs):
         return self.var(None, " + ".join("(%s)" % x for x in xs))

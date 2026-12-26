@@ -42,6 +42,7 @@ formula is the DERPY typed-operator form: sum(T.c), count_distinct(T.c), count_r
 ratio(F, F), or [Other measure]. Standard library only (zipfile, json, xml.etree).
 """
 import base64
+import hashlib
 import csv
 import io
 import json
@@ -228,13 +229,20 @@ _CALL = re.compile(r"^\s*([a-z_]+)\s*\((.*)\)\s*$", re.S)
 
 def _split_args(s):
     depth, parts, cur, q = 0, [], "", None
-    for ch in s:
+    chars = iter(enumerate(s))
+    for i, ch in chars:
         if q:
             cur += ch
+            if q == "]" and ch == "]" and s[i + 1:i + 2] == "]":   # ']]' inside a DAX [name] is an escaped ']'
+                cur += "]"
+                next(chars)
+                continue
             q = None if ch == q else q
             continue
         if ch in "'\"":
             q = ch
+        elif ch == "[":   # a bracketed name is one token: its ']' and ',' don't count
+            q = "]"
         elif ch in "([{":
             depth += 1
         elif ch in ")]}":
@@ -289,10 +297,20 @@ def _qt(name):
     return "'" + name.replace("'", "''") + "'"
 
 
+def _dax_col(name):
+    """A DAX [name] (a column or measure reference): ']' doubled. The one place every generated [name] goes through."""
+    return "[" + name.replace("]", "]]") + "]"
+
+
+def _dax_unq(name):
+    """The name inside a DAX [ ] as the importer reads it: ']]' back to ']'."""
+    return name.replace("]]", "]")
+
+
 def to_dax(ir, tree):
     op = tree["op"]
     if op == "measure":
-        return "[%s]" % caption(_find_measure(ir, tree["measure"])[1]).replace("]", "]]")
+        return _dax_col(caption(_find_measure(ir, tree["measure"])[1]))
     if op == "ratio":
         # Money stays fixed decimal (exact sums); the ratio divides as double so it isn't cut to 4 places (BEAST 434 #3)
         # '+ 0' on the numerator: where the denominator exists and the numerator has no rows (enrolled members with no
@@ -302,7 +320,7 @@ def to_dax(ir, tree):
     if op == "count_rows":
         return "COUNTROWS(%s)" % _qt(t["name"])
     c = column(t, tree["column"])
-    ref = "%s[%s]" % (_qt(t["name"]), caption(c).replace("]", "]]"))
+    ref = _qt(t["name"]) + _dax_col(caption(c))
     return {"sum": "SUM(%s)", "count_distinct": "DISTINCTCOUNT(%s)", "min": "MIN(%s)", "max": "MAX(%s)"}[op] % ref
 
 
@@ -360,7 +378,7 @@ def _remove_filters(ir, tname):
     t = table(ir, tname)
     if not any(r["from_table"] == tname and r.get("active", True) for r in ir["relationships"]):
         return "REMOVEFILTERS(%s)" % _qt(tname)
-    return "REMOVEFILTERS(%s)" % ", ".join("%s[%s]" % (_qt(tname), c.replace("]", "]]")) for c in _pbi_columns(ir, t))
+    return "REMOVEFILTERS(%s)" % ", ".join(_qt(tname) + _dax_col(c) for c in _pbi_columns(ir, t))
 
 
 def measure_dax(ir, m):
@@ -420,10 +438,10 @@ def formula_text(tree):
 
 
 # Reverse: recognize the common shapes of DAX and Tableau calcs, keep the rest verbatim as opaque.
-_DAX_AGG = re.compile(r"^\s*(SUM|DISTINCTCOUNT|MIN|MAX)\s*\(\s*('(?:[^']|'')+'|[A-Za-z_][\w ]*?)\s*\[([^\]]+)\]\s*\)\s*$", re.I)
+_DAX_AGG = re.compile(r"^\s*(SUM|DISTINCTCOUNT|MIN|MAX)\s*\(\s*('(?:[^']|'')+'|[A-Za-z_][\w ]*?)\s*\[((?:[^\]]|\]\])+)\]\s*\)\s*$", re.I)
 _DAX_ROWS = re.compile(r"^\s*COUNTROWS\s*\(\s*('(?:[^']|'')+'|[A-Za-z_]\w*)\s*\)\s*$", re.I)
 _DAX_DIV = re.compile(r"^\s*DIVIDE\s*\((.*)\)\s*$", re.I | re.S)
-_DAX_MREF = re.compile(r"^\s*\[([^\]]+)\]\s*$")
+_DAX_MREF = re.compile(r"^\s*\[((?:[^\]]|\]\])+)\]\s*$")   # ']]' is an escaped ']' (_dax_col)
 _TAB_AGG = re.compile(r"^\s*(SUM|COUNTD|MIN|MAX)\s*\(\s*\[([^\]]+)\]\s*\)\s*$", re.I)
 _TAB_OPAQUE = [(re.compile(r"\{\s*(FIXED|INCLUDE|EXCLUDE)", re.I), "level of detail expression"),
                (re.compile(r"\b(WINDOW_\w+|RUNNING_\w+|LOOKUP|INDEX|RANK\w*|TOTAL|SIZE|FIRST|LAST|PREVIOUS_VALUE)\s*\(", re.I),
@@ -457,7 +475,7 @@ def dax_to_formula(ir, text, seen=()):
     m = _DAX_AGG.match(t)
     if m:
         fn = {"sum": "sum", "distinctcount": "count_distinct", "min": "min", "max": "max"}[m.group(1).lower()]
-        tn, cn = _unq(m.group(2)), m.group(3)
+        tn, cn = _unq(m.group(2)), _dax_unq(m.group(3))
         tt, cc = _find_col(ir, tn + "." + cn)
         if not cc:
             return None, "unresolved column %s[%s]" % (tn, cn)
@@ -470,8 +488,8 @@ def dax_to_formula(ir, text, seen=()):
         return "count_rows(%s)" % tn, "recognized"
     m = _DAX_MREF.match(t)
     if m:
-        tt, mm = _find_measure(ir, m.group(1))
-        return ("[%s]" % mm["name"], "recognized") if mm else (None, "unresolved measure [%s]" % m.group(1))
+        tt, mm = _find_measure(ir, _dax_unq(m.group(1)))
+        return ("[%s]" % mm["name"], "recognized") if mm else (None, "unresolved measure [%s]" % _dax_unq(m.group(1)))
     m = _DAX_CONV.match(t)
     if m:
         return dax_to_formula(ir, m.group(1), seen)
@@ -660,7 +678,7 @@ def _m_source(ir, t):
     if src.get("kind") == "sql" and src.get("sql"):
         return ('let\n    Source = Value.NativeQuery(DerpySource, "%s", null, [EnableFolding=true])\nin\n    Source'
                 % src["sql"].replace('"', '""'))
-    fname = src.get("file") or (t["name"] + ".csv")
+    fname = _own_file(t)
     types = ", ".join('{"%s", %s}' % ((c.get("source_column") or c["name"]).replace('"', '""'), _M_TYPE[c["datatype"]])
                       for c in cols if not c.get("calc"))
     if t.get("rows") is not None and pbi_data_folder(ir) is None:
@@ -791,8 +809,8 @@ def result_state_dax(ir, t, m, ht):
     if un:
         held = held + "\nVAR u = " + " || ".join("ISFILTERED(%s)" % _qt(x) for x in un)
         unk += "        h > 0 && u, \"unknown\",\n"
-    return ("VAR v = [%s]\nVAR h = %s\nRETURN\n    SWITCH(TRUE(),\n%s        h > 0, \"partial\",\n        ISBLANK(v), \"no eligible result\",\n"
-            "        v = 0, \"confirmed zero\",\n        \"confirmed\")") % (caption(m).replace("]", "]]"), held, unk)
+    return ("VAR v = %s\nVAR h = %s\nRETURN\n    SWITCH(TRUE(),\n%s        h > 0, \"partial\",\n        ISBLANK(v), \"no eligible result\",\n"
+            "        v = 0, \"confirmed zero\",\n        \"confirmed\")") % (_dax_col(caption(m)), held, unk)
 
 
 def _refusal_words(ir, m, g):
@@ -819,10 +837,49 @@ def _page_height(page):
     return max([720] + [v.get("y", 40 + 330 * (vi // 2)) + v.get("h", 310) + 20 for vi, v in enumerate(page.get("visuals", []))])
 
 
+_CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+
+
+def _pbi_name_problems(ir):
+    """Names and values TMDL can't carry: a control character (a newline ends a TMDL line, so 'Region\\nEast' came back
+    as 'Region' with the rest lost, NB71c). Every name or value written onto a TMDL line or into a one-line DAX
+    expression is checked here, the one rule: object names, captions and folders, a column's sourceColumn (a newline
+    there wrote 'isHidden' as a property of its own, round 2), data categories, format strings, value labels (a
+    newline split the label column's SWITCH) and the held candidates' text (the holds table's DATATABLE). Refused at
+    export with the object named, never silently rewritten."""
+    out = [] if not _CONTROL.search(ir["name"]) else ["model %r" % ir["name"]]
+    for t in ir["tables"]:
+        for nm in {t["name"], t.get("data_category") or ""}:
+            if _CONTROL.search(nm):
+                out.append("table %r" % nm)
+        for kind, objs in (("column", t.get("columns", [])), ("measure", t.get("measures", [])), ("hierarchy", t.get("hierarchies", []))):
+            for o in objs:
+                vals = [o["name"], caption(o), o.get("folder") or "", o.get("source_column") or "", o.get("data_category") or "",
+                        str(fmt_to_pbi(o.get("format")) or "")]
+                vals += [str(x) for kv in (o.get("value_labels") or {}).items() for x in kv]
+                for nm in dict.fromkeys(vals):
+                    if _CONTROL.search(nm):
+                        out.append("%s %r in table %r" % (kind, nm, t["name"]))
+    for h in ir.get("holds") or []:
+        for nm in [str(h.get(c) or "") for c in ("attr", "code", "reason")] + [str(v) for kv in (h.get("keys") or {}).items() for v in kv]:
+            if _CONTROL.search(nm):
+                out.append("held candidate text %r" % nm)
+    return out
+
+
+def _check_pbi_names(ir):
+    bad = _pbi_name_problems(ir)
+    if bad:
+        raise ValueError("Power BI export refused: a control character (newline, tab ...) in a name or value can't be "
+                         "written to TMDL or a DAX line: " + "; ".join(bad))
+
+
 def tmdl_files(ir):
     """Return {relative_path: text} for a TMDL folder (the 'definition' folder of a PBIP semantic model)."""
-    ir = _scrub(ir)
+    _check_pbi_names(ir)
+    ir = _with_data_files(_scrub(ir))
     files = {}
+    fname = _table_files(ir)
     db = ["database %s" % _q(ir["name"]), "\tcompatibilityLevel: 1601", ""]
     files["database.tmdl"] = "\n".join(db)
     model = ["model Model", "\tculture: en-US", "\tdefaultPowerBIDataSourceVersion: powerBI_V3",
@@ -898,8 +955,8 @@ def tmdl_files(ir):
             if c.get("value_labels") and not c.get("calc"):
                 # Power BI has no value aliases: a label column is the presentation fallback (receipt says so)
                 cases = ", ".join("%s, %s" % (_dax_str(k), _dax_str(v)) for k, v in c["value_labels"].items())
-                lines.append("\tcolumn %s = SWITCH(%s[%s], %s, %s[%s])" % (
-                    _q(caption(c) + " (label)"), _qt(t["name"]), caption(c), cases, _qt(t["name"]), caption(c)))
+                ref = _qt(t["name"]) + _dax_col(caption(c))
+                lines.append("\tcolumn %s = SWITCH(%s, %s, %s)" % (_q(caption(c) + " (label)"), ref, cases, ref))
                 lines.append("\t\tdataType: string")
                 if c.get("folder"):
                     lines.append("\t\tdisplayFolder: %s" % c["folder"].replace("/", "\\"))
@@ -931,7 +988,7 @@ def tmdl_files(ir):
             lines.append("\t\tsource =")
             lines += ["\t\t\t\t" + x for x in _m_source(ir, t).split("\n")]
         lines += ["", "\tannotation DERPY = %s" % json.dumps({"source": src, "derpy": t.get("derpy") or {}}), ""]
-        files["tables/%s.tmdl" % _safe_file(t["name"])] = "\n".join(lines)
+        files["tables/%s.tmdl" % fname[t["name"]]] = "\n".join(lines)
     ht = holds_table(ir)
     if ht:
         cols = ["attr", "code", "reason"] + ht["keys"]
@@ -941,10 +998,10 @@ def tmdl_files(ir):
         lines = ["/// Held candidates from DERPYBase. Their values stay out of every measure; their keys let a visual say 'partial'.",
                  "table %s" % _q(ht["name"]), "\tisHidden", ""]   # its columns filter nothing: only the state measures read it
         for c in cols:
-            lines += ["\tcolumn %s" % _q(c), "\t\tdataType: string", "\t\tsummarizeBy: none", "\t\tsourceColumn: [%s]" % c, ""]
+            lines += ["\tcolumn %s" % _q(c), "\t\tdataType: string", "\t\tsummarizeBy: none", "\t\tsourceColumn: " + _dax_col(c), ""]
         lines += ["\tpartition %s = calculated" % _q(ht["name"]), "\t\tmode: import", "\t\tsource ="]
         lines += ["\t\t\t\t" + x for x in dax.split("\n")]
-        files["tables/%s.tmdl" % _safe_file(ht["name"])] = "\n".join(lines) + "\n"
+        files["tables/%s.tmdl" % fname[ht["name"]]] = "\n".join(lines) + "\n"
     rels = []
     for r in pbi_relationships(ir):
         rels.append("relationship %s" % r["id"])
@@ -989,6 +1046,57 @@ def _safe_file(name):
     return re.sub(r'[<>:"/\\|?*]', "_", name)
 
 
+def _table_files(ir):
+    """{table name: TMDL file name} for every table and the holds table."""
+    ht = holds_table(ir)
+    return _file_names([t["name"] for t in ir["tables"]] + ([ht["name"]] if ht else []))
+
+
+def _file_names(names, wanted=None, ext=None):
+    """{name: file name} for objects written side by side: _safe_file, and where two land on one file (Region/1 and
+    Region_1; Region and region on a case-insensitive disk) a deterministic suffix, a short hash of the original name,
+    so neither overwrites the other (NB71d). Names that don't collide keep their plain file names. `wanted` gives a
+    name's file stem when it isn't the name itself (a table's own CSV), `ext` its extension (kept after the suffix).
+    Every set of files written side by side takes its names from here."""
+    wanted, ext = wanted or {}, ext or {}
+    stem = lambda n: wanted.get(n, n)
+    out = {n: _safe_file(stem(n)) for n in names}
+    for rewritten_only in (True, False):   # first suffix only the names _safe_file changed, then anything still clashing
+        groups = {}
+        for n, f in out.items():
+            groups.setdefault((f + ext.get(n, "")).lower(), []).append(n)
+        for ns in groups.values():
+            if len(ns) > 1:
+                for n in ns:
+                    if not rewritten_only or _safe_file(stem(n)) != stem(n):
+                        out[n] = "%s_%s" % (_safe_file(stem(n)), hashlib.sha256(n.encode("utf-8")).hexdigest()[:8])
+    return {n: f + ext.get(n, "") for n, f in out.items()}
+
+
+def _own_file(t):
+    """The file a table's rows travel in as the table asks for it: its source file, else '<name>.csv'. The one place a
+    data file name is spelled; _with_data_files settles the ones that would collide."""
+    return (t.get("source") or {}).get("file") or t["name"] + ".csv"
+
+
+def _with_data_files(ir):
+    """The IR with every table's data file settled through _file_names (NB71d, round 2): two tables whose files would
+    land on one name (Cost/1 and Cost_1, Cost and cost, or two tables naming the same source file) each get their own,
+    so a packaged .twbx/.tdsx or a Power BI data folder never overwrites one table's rows with another's. Every
+    packaging path reads files through this (tableau_split, tds_element, tmdl_files, to_bim, write_pbip). Tables whose
+    relation is fixed by their source (a database table, custom SQL, an imported Tableau relation) keep it. Returns
+    the IR itself when nothing changes; it is idempotent."""
+    tabs = [t for t in ir["tables"] if not ((t.get("source") or {}).get("tableau_table") or (t.get("source") or {}).get("sql")
+                                           or (t.get("source") or {}).get("tableau_relation"))]
+    split = {t["name"]: os.path.splitext(_own_file(t)) for t in tabs}
+    fn = _file_names(list(split), {n: v[0] for n, v in split.items()}, {n: v[1] for n, v in split.items()})
+    changed = {t["name"]: fn[t["name"]] for t in tabs if fn[t["name"]] != _own_file(t)}
+    if not changed:
+        return ir
+    return dict(ir, tables=[dict(t, source=dict(t.get("source") or {}, file=changed[t["name"]])) if t["name"] in changed else t
+                            for t in ir["tables"]])
+
+
 def write_tmdl(ir, folder):
     files = tmdl_files(ir)
     for rel, text in files.items():
@@ -1002,6 +1110,7 @@ def write_tmdl(ir, folder):
 def write_pbip(ir, out_dir, report=None):
     """A Power BI Project: <name>.pbip, <name>.SemanticModel (TMDL) and <name>.Report (PBIR). The report holds the
     pages and visuals passed in `report` (see pbir_files), or one empty page."""
+    ir = _with_data_files(ir)   # the partitions and the CSVs below name the same files
     name = _safe_file(ir["name"])
     sm, rp = name + ".SemanticModel", name + ".Report"
     os.makedirs(out_dir, exist_ok=True)
@@ -1017,7 +1126,7 @@ def write_pbip(ir, out_dir, report=None):
     if pbi_data_folder(ir) is not None:   # folder mode: the CSVs the model reads (embedded rows need none)
         for t in ir["tables"]:
             if t.get("rows") is not None:
-                write_csv(ir, t, os.path.join(out_dir, "data", (t.get("source") or {}).get("file") or t["name"] + ".csv"))
+                write_csv(ir, t, os.path.join(out_dir, "data", _own_file(t)))
     return {"pbip": os.path.join(out_dir, name + ".pbip"), "semantic_model": os.path.join(out_dir, sm),
             "report": os.path.join(out_dir, rp)}
 
@@ -1133,7 +1242,8 @@ def _proj(ir, ref, is_cat):
 
 def to_bim(ir):
     """A model.bim (TMSL JSON), for Tabular Editor, SSAS/AAS and XMLA tooling. Built from the same pieces as TMDL."""
-    ir = _scrub(ir)
+    _check_pbi_names(ir)   # the same names as TMDL (and the holds table's text is borrowed from it below)
+    ir = _with_data_files(_scrub(ir))
     tables = []
     for t in ir["tables"]:
         tj = {"name": t["name"], "columns": [], "partitions": [], "annotations": [
@@ -1204,11 +1314,11 @@ def to_bim(ir):
     ht = holds_table(ir)
     if ht:
         files = tmdl_files(ir)   # reuse the DATATABLE text
-        dax = files["tables/%s.tmdl" % _safe_file(ht["name"])].split("source =\n", 1)[1]
+        dax = files["tables/%s.tmdl" % _table_files(ir)[ht["name"]]].split("source =\n", 1)[1]
         dax = "\n".join(x[4:] if x.startswith("\t\t\t\t") else x for x in dax.rstrip().split("\n"))
         cols = ["attr", "code", "reason"] + ht["keys"]
         tables.append({"name": ht["name"], "description": "Held candidates from DERPYBase.", "isHidden": True,
-                       "columns": [{"name": c, "dataType": "string", "summarizeBy": "none", "sourceColumn": "[%s]" % c} for c in cols],
+                       "columns": [{"name": c, "dataType": "string", "summarizeBy": "none", "sourceColumn": _dax_col(c)} for c in cols],
                        "partitions": [{"name": ht["name"], "mode": "import", "source": {"type": "calculated", "expression": dax}}]})
     rels = []
     for r in pbi_relationships(ir):
@@ -1274,7 +1384,7 @@ def tableau_folder(path):
 
 def _rel_name(t):
     src = t.get("source") or {}
-    return src.get("tableau_relation") or (src.get("file") or t["name"] + ".csv")
+    return src.get("tableau_relation") or _own_file(t)
 
 
 def _data_file(t):
@@ -1289,7 +1399,7 @@ def _relation_attrs(t, cname):
         return {"connection": cname, "name": t["name"], "type": "text"}
     if src.get("tableau_table"):
         return {"connection": cname, "name": _rel_name(t), "table": src["tableau_table"], "type": "table"}
-    f = src.get("file") or t["name"] + ".csv"
+    f = _own_file(t)
     return {"connection": cname, "name": f, "table": "[%s]" % f.replace(".", "#"), "type": "table"}
 
 
@@ -1325,6 +1435,7 @@ def tableau_split(ir):
 
     Opt-in: ir["tableau_split"] = "multi-fact" (or with_split(ir, "multi-fact")) writes ONE data source holding every
     fact instead, for Tableau 2024.2.1 and later (multi_fact_part)."""
+    ir = _with_data_files(ir)   # every part's data files, settled once across the whole model (NB71d)
     if is_tree(ir):
         return [ir]
     if ir.get("tableau_split", "per-fact") == "multi-fact":
@@ -1539,9 +1650,11 @@ def _reads_only(part, m):
     return True
 
 
-def to_tableau_sources(ir):
-    """{file name: .tds text} for every part of tableau_split()."""
-    return {_safe_file(p["name"]) + ".tds": to_tds(p) for p in tableau_split(ir)}
+def to_tableau_sources(ir, flavor="modern"):
+    """{file name: .tds text} for every part of tableau_split(); two parts never share a file name (NB71d)."""
+    parts = tableau_split(ir)
+    fname = _file_names([p["name"] for p in parts])
+    return {fname[p["name"]] + ".tds": to_tds(p, flavor=flavor) for p in parts}
 
 
 
@@ -1640,6 +1753,7 @@ def tds_element(ir, ds_name=None, flavor="modern"):
     relation collection with typed CSV column lists, a <cols> map, capability and column metadata records each naming
     its relation and its object, the object-graph with the same relations, and graduated features declared in the
     manifest (Habitat 441, 442, 444). Logical tables are related with relationships, so a fact never fans out."""
+    ir = _with_data_files(ir)
     ir = _scrub(ir)
     names = tableau_names(ir)
     order = tableau_order(ir)
@@ -1948,9 +2062,11 @@ def write_tdsx(ir, path, flavor="modern"):
     One file per part when the model has to be split for Tableau. Returns the paths written."""
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     parts = tableau_split(ir)
+    fact = {p["name"]: p["name"][len(p["_split_of"]) + 3:] if p.get("_split_of") else p["name"] for p in parts}
+    fname = _file_names(list(fact.values()), ext={f: ".tdsx" for f in fact.values()})   # never two parts on one file (NB71d)
     out = []
     for part in parts:
-        p = path if len(parts) == 1 else "%s - %s.tdsx" % (os.path.splitext(path)[0], _safe_file(part["name"].split(" - ")[-1]))
+        p = path if len(parts) == 1 else "%s - %s" % (os.path.splitext(path)[0], fname[fact[part["name"]]])
         base = os.path.splitext(os.path.basename(p))[0]
         with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
             _zip_add(z, base + ".tds", to_tds(part, flavor=flavor))
@@ -2822,16 +2938,17 @@ def gather_pack(ir, out_dir, top=12, sql_dialect="ansi"):
     Tableau / any SQL source: derpy_gather.sql (one UNION ALL query per column, ANSI SQL), and
       tableau_metadata_api.graphql for published data sources (field descriptions, folders, upstream tables).
     """
+    _check_pbi_names(ir)   # a newline in a name would end a // comment line and run the rest as a query
     os.makedirs(out_dir, exist_ok=True)
     dax, sql = [], []
     for t in ir["tables"]:
         for c in t["columns"]:
             if c.get("calc"):
                 continue
-            tq, cq = _qt(t["name"]), caption(c).replace("]", "]]")
+            tq = _qt(t["name"])
             is_key = any(r["to_table"] == t["name"] and r["to_column"] == c["name"] for r in ir["relationships"])
             ctop = max(top, 500) if is_key else top   # a dimension's keys: gather them all, so synthetic facts can use them
-            ref = "%s[%s]" % (tq, cq)
+            ref = tq + _dax_col(caption(c))
             head = '"tbl", "%s", "col", "%s"' % (t["name"].replace('"', '""'), c["name"].replace('"', '""'))
             parts = ['ROW(%s, "metric", "rows", "v", "", "n", COUNTROWS(%s))' % (head, tq),
                      'ROW(%s, "metric", "distinct", "v", "", "n", DISTINCTCOUNT(%s))' % (head, ref),
@@ -2868,12 +2985,13 @@ def gather_pack(ir, out_dir, top=12, sql_dialect="ansi"):
     for r in ir["relationships"]:
         ft, fc = table(ir, r["from_table"]), column(table(ir, r["from_table"]), r["from_column"])
         tt, tc = table(ir, r["to_table"]), column(table(ir, r["to_table"]), r["to_column"])
-        head = '"tbl", "%s", "col", "%s"' % (ft["name"], fc["name"])
+        head = '"tbl", %s, "col", %s' % (_dax_str(ft["name"]), _dax_str(fc["name"]))
+        key = _qt(tt["name"]) + _dax_col(caption(tc))   # NB71b: through _dax_col, like every other [name]
         dax.append("// relationship %s.%s -> %s.%s: orphans and duplicate keys\nEVALUATE\nUNION(\n"
-                   '    ROW(%s, "metric", "orphans->%s.%s", "v", "", "n", COUNTROWS(FILTER(%s, ISBLANK(RELATED(%s[%s]))))),\n'
-                   '    ROW(%s, "metric", "dupkeys@%s.%s", "v", "", "n", COUNTROWS(%s) - DISTINCTCOUNT(%s[%s]))\n)\n'
-                   % (ft["name"], fc["name"], tt["name"], tc["name"], head, tt["name"], tc["name"], _qt(ft["name"]), _qt(tt["name"]), caption(tc),
-                      head, tt["name"], tc["name"], _qt(tt["name"]), _qt(tt["name"]), caption(tc)))
+                   '    ROW(%s, "metric", %s, "v", "", "n", COUNTROWS(FILTER(%s, ISBLANK(RELATED(%s))))),\n'
+                   '    ROW(%s, "metric", %s, "v", "", "n", COUNTROWS(%s) - DISTINCTCOUNT(%s))\n)\n'
+                   % (ft["name"], fc["name"], tt["name"], tc["name"], head, _dax_str("orphans->%s.%s" % (tt["name"], tc["name"])),
+                      _qt(ft["name"]), key, head, _dax_str("dupkeys@%s.%s" % (tt["name"], tc["name"])), _qt(tt["name"]), key))
     header = ("// DERPYBase gathering pack for %s (%s). Read-only queries: they count and summarize, they change nothing.\n"
               "// Run in Power BI Desktop's DAX query view or DAX Studio, or with derpy_gather.ps1. Every query returns\n"
               "// tbl, col, metric, v, n. Save all results as one CSV with those headers and give it back to DERPYBase\n"
@@ -2995,6 +3113,7 @@ def synthetic_rows(ir, prof=None, rows_per_fact=500, seed=7, effort=1):
     dims = {r["to_table"] for r in out["relationships"]}
     order = sorted(out["tables"], key=lambda t: 0 if t["name"] in dims and t["name"] not in {r["from_table"] for r in out["relationships"]} else 1)
     made = {}
+    synth_files = _file_names([t["name"] for t in out["tables"]])   # two facts never share a CSV (NB71d)
     for t in order:
         p0 = next((prof["fields"].get("%s.%s" % (t["name"], c["name"]), {}) for c in t["columns"]), {})
         n = p0.get("rows") or (max(3, min(50, max((len(c.get("value_labels") or {}) for c in t["columns"]), default=0) or 8))
@@ -3019,7 +3138,7 @@ def synthetic_rows(ir, prof=None, rows_per_fact=500, seed=7, effort=1):
             rows.append(r)
         t["rows"] = rows
         made[t["name"]] = rows
-        t["source"] = {"kind": "csv", "file": "SYNTHETIC_%s.csv" % _safe_file(t["name"])}
+        t["source"] = {"kind": "csv", "file": "SYNTHETIC_%s.csv" % synth_files[t["name"]]}
     return out
 
 
@@ -3377,6 +3496,15 @@ def ir_from_semantic(export, audience="internal"):
 
 # ------------------------------------------------------------------------------------------------ reference results (witness)
 
+def _hkey(v):
+    """A value as a dictionary key with the scan's '==': unhashable values (a list) compare by their repr."""
+    try:
+        hash(v)
+        return v
+    except TypeError:
+        return ("unhashable", repr(v))
+
+
 def evaluate(ir, measure, by=None):
     """Reference evaluator for the typed vocabulary over the IR's rows: the numbers a correct native workbook must
     show, grouped by one dimension column ('Table.column') reached along active many-to-one relationships. Returns
@@ -3392,6 +3520,16 @@ def evaluate(ir, measure, by=None):
             return {g: {"value": None, "state": "refused"} for g in groups}
     den_all = by and m.get("den_all") and tree["op"] == "ratio" and bt["name"] not in _reach(ir, _tree_tables(ir, tree["args"][1]))
 
+    # Dictionaries built once (NB70: each group re-filtered every fact row, and each row scanned the dimension: O(N^3)).
+    by_key, by_group = {}, {}
+
+    def dim_index(col):   # the first dimension row for each key, as the scan's next() found it
+        if col not in by_key:
+            idx = by_key[col] = {}
+            for x in bt.get("rows") or []:
+                idx.setdefault(_hkey(x.get(col)), x)
+        return by_key[col]
+
     def path_value(fact, row):
         if not by:
             return None
@@ -3399,10 +3537,16 @@ def evaluate(ir, measure, by=None):
             return row.get(bc["name"])
         for r in ir["relationships"]:
             if r["from_table"] == fact["name"] and r["to_table"] == bt["name"] and r.get("active", True):
-                key = row.get(r["from_column"])
-                hit = next((x for x in bt.get("rows") or [] if x.get(r["to_column"]) == key), None)
+                hit = dim_index(r["to_column"]).get(_hkey(row.get(r["from_column"])))
                 return hit.get(bc["name"]) if hit else None
         raise ValueError("%s doesn't reach %s" % (fact["name"], by))
+
+    def group_rows(fact, g):
+        if fact["name"] not in by_group:
+            idx = by_group[fact["name"]] = {}
+            for r in fact.get("rows") or []:
+                idx.setdefault(_hkey(path_value(fact, r)), []).append(r)
+        return by_group[fact["name"]].get(_hkey(g), [])
 
     def calc(node, g):
         op = node["op"]
@@ -3413,7 +3557,7 @@ def evaluate(ir, measure, by=None):
             a, b2 = calc(node["args"][0], g), calc(node["args"][1], None if node is tree and den_all else g)
             return None if not b2 else (a or 0) / b2   # a denominator with no numerator rows is a real 0 (DAX: '+ 0')
         fact = table(ir, node["table"])
-        rows = [r for r in fact.get("rows") or [] if g is None or not by or path_value(fact, r) == g]
+        rows = list(fact.get("rows") or []) if g is None or not by else group_rows(fact, g)
         if op == "count_rows":
             return len(rows) or None
         vals = [r.get(node["column"]) for r in rows if r.get(node["column"]) is not None]
@@ -3433,6 +3577,8 @@ def evaluate(ir, measure, by=None):
     placed = hold_dims(ir)
     unplaced = by and bt["name"] in unplaced_tables(ir, m)
 
+    rolled = {}   # (placed column, its value) -> the set of group values on those dimension rows
+
     def in_group(h, g):
         # roll the hold's key up through the dimension it's placed on (month -> that month's year), as the
         # holds table's relationship does in DAX (BEAST-Claude 434 #4: the DAX was right, the witness wasn't)
@@ -3440,7 +3586,12 @@ def evaluate(ir, measure, by=None):
             return True
         for k, v in h["keys"].items():
             if placed.get(k, (None,))[0] == bt["name"]:
-                return any(r.get(placed[k][1]) == v and r.get(bc["name"]) == g for r in bt.get("rows") or [])
+                col = placed[k][1]
+                if col not in rolled:
+                    rolled[col] = {}
+                    for r in bt.get("rows") or []:
+                        rolled[col].setdefault(_hkey(r.get(col)), set()).add(_hkey(r.get(bc["name"])))
+                return _hkey(g) in rolled[col].get(_hkey(v), ())
         return h["keys"].get(bc["name"]) == g
     out = {}
     for g in (groups if by else [None]):

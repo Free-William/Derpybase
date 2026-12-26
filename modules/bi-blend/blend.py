@@ -704,10 +704,12 @@ def to_live_tds(ir, cat, server=None):
     trip does, doc 14 section 4). The connection is the team's database; nothing is extracted."""
     ir = dict(ir, origin=dict(ir["origin"], tableau_connection=tableau_connection(cat["database"], server)))
     out = {}
-    for part in b.tableau_split(ir):
+    parts = b.tableau_split(ir)
+    fname = b._file_names([p["name"] for p in parts])   # two parts never share a file (NB71d)
+    for part in parts:
         root = ET.fromstring(b.to_tds(part))
         _live_fixups(root, part, cat)
-        out[b._safe_file(part["name"]) + ".tds"] = b._xml_text(root)
+        out[fname[part["name"]] + ".tds"] = b._xml_text(root)
     return out
 
 

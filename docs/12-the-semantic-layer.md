@@ -371,7 +371,7 @@ These came up while drafting, building or researching. None is decided.
 
 ## 15. Witnesses
 
-Each has a known-bad input it must catch. **Implemented** ones are in [`kernel/test_semantic_layer.py`](../kernel/test_semantic_layer.py) (14 tests, 82 checks, all passing when the steward ran them on 2026-11-30; not yet run or reviewed by anyone else).
+Each has a known-bad input it must catch. **Implemented** ones are in [`kernel/test_semantic_layer.py`](../kernel/test_semantic_layer.py) (14 tests, 82 checks at the time, all passing when the steward ran them on 2026-11-30; not yet run or reviewed by anyone else; the current count is in [STATUS.md](../STATUS.md)).
 
 1. **Equivalence before routing** (implemented). A surface built on an older revision is ineligible for a request that needs the current one, and the receipt says why.
 2. **Shape change drops a surface** (implemented). A member's plan changes on its own date; the dated wide view leaves routing, and forcing it is refused.

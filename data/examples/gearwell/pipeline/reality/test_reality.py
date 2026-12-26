@@ -230,7 +230,7 @@ for chain, m, src, typ, f, t, st, ccn in extra_claims:
 db2.execute("INSERT INTO a_stay (member, kind, admit, discharge, facilities, claims, transfers, status, paid, via_ed) "
             "VALUES ('G6','IP','2025-04-01','2025-04-08','360001',1,0,'01',100,0)")
 db2.executemany(
-    "INSERT INTO raw_CCLF5 (cur_clm_uniq_id, clm_pos_cd, clm_line_hcpcs_cd, _drop, _file, _line) VALUES (?,?,?,'2025-08','c5.csv',1)",
+    "INSERT INTO raw_CCLF5 (cur_clm_uniq_id, clm_pos_cd, clm_line_hcpcs_cd, rndrg_prvdr_npi_num, _drop, _file, _line) VALUES (?,?,?,'1234567893','2025-08','c5.csv',1)",
     [("B|G6|2025-04-04|2025-04-04|1234567893|G0506|v", "11", "G0506"), ("B|G6|2025-04-05|2025-04-05|1234567893|GWEM213|v", "11", "GWEM213"), ("B|G8|2025-07-15|2025-07-15|1234567893|GWEM213|v", "11", "GWEM213")],
 )
 db2.executemany(
@@ -424,8 +424,15 @@ for m, start, visit in (("O_BEFORE", 5, 5), ("O_INSIDE", 10, 10), ("O_LATE", 10,
     for j, (d, pos, code) in enumerate(((start, "02", "99214"), (visit, "11", "99213"), (14, "02", "99212")), 1):
         chain = "B|%s|2025-01-%02d|2025-01-14|1234567893|%s|" % (m, start, code)
         put(chain, m, "B", "71", "2025-01-%02d" % start, "2025-01-14", ver="B" + m)
-        dp.execute("INSERT INTO raw_CCLF5 (cur_clm_uniq_id, clm_line_num, clm_line_from_dt, clm_pos_cd, clm_line_hcpcs_cd, _drop, _file, _line) "
-                   "VALUES (?,?,?,?,?,'2025-01','c5.csv',?)", ("B" + m, str(j), "2025-01-%02d" % d, pos, code, j))
+        dp.execute("INSERT INTO raw_CCLF5 (cur_clm_uniq_id, clm_line_num, clm_line_from_dt, clm_pos_cd, clm_line_hcpcs_cd, rndrg_prvdr_npi_num, _drop, _file, _line) "
+                   "VALUES (?,?,?,?,?,'1234567893','2025-01','c5.csv',?)", ("B" + m, str(j), "2025-01-%02d" % d, pos, code, j))
+# two doctors on one claim id with the same code: the office one in person, the other by telehealth (Codex on DERPY)
+dp.execute("INSERT INTO c_member (medicaid_id, dob, sex, death) VALUES ('O_NPI', '1950-01-01', '1', '')")
+dp.execute("INSERT INTO a_stay (member, kind, admit, discharge, facilities, claims, transfers, status, paid, via_ed) VALUES ('O_NPI', 'IP', '2025-01-08', '2025-01-12', '360001', 1, 0, '01', 900, 0)")
+for npi, pos in (("1111111111", "11"), ("2222222222", "02")):
+    put("B|O_NPI|2025-01-10|2025-01-10|%s|99213|" % npi, "O_NPI", "B", "71", "2025-01-10", "2025-01-10", ver="BO_NPI")
+    dp.execute("INSERT INTO raw_CCLF5 (cur_clm_uniq_id, clm_line_num, clm_line_from_dt, clm_pos_cd, clm_line_hcpcs_cd, rndrg_prvdr_npi_num, _drop, _file, _line) "
+               "VALUES ('BO_NPI','1','2025-01-10',?,'99213',?,'2025-01','c5.csv',9)", (pos, npi))
 dp.execute("INSERT INTO c_member (medicaid_id, dob, sex, death) VALUES ('X1', '1990-01-01', '1', '')")
 dp.execute("INSERT INTO raw_MCD_ROSTER (medicaid_id, sex, _drop, _file, _line) VALUES ('X1','M','2025-01','r.csv',1)")
 dp.execute("INSERT INTO c_mbi VALUES ('3CC0CC0CC03', 'X1')")
@@ -468,6 +475,8 @@ r05 = {m: dp.execute("SELECT day, b_chain FROM r_flag WHERE rule = 'R05' AND mem
 ok({m: [(d, c.split("|")[5]) for d, c in v] for m, v in r05.items()} ==
    {"O_BEFORE": [], "O_INSIDE": [("2025-01-10", "99213")], "O_LATE": [], "O_EARLY": [("2025-01-10", "99213")], "O_ADMIT": [], "O_DISCH": []},
    "R05 reads each office line's own date and place: inside and early flag once, on the office line's chain; late, admit, discharge and before are clean (%s)" % r05)
+npi = [c.split("|")[4] for (c,) in dp.execute("SELECT b_chain FROM r_flag WHERE rule = 'R05' AND member = 'O_NPI'")]
+ok(npi == ["1111111111"], "R05: a telehealth doctor sharing the office line's claim id, code and modifier is not flagged (%s)" % npi)
 ok("X1" not in hit and "mbi:4DD0DD0DD04" not in hit, "R02: Medicare's own sex counts as a second source, and CMS's 0 (unknown) is no verdict (%s, %s)" % (hit.get("X1"), hit.get("mbi:4DD0DD0DD04")))
 d1 = dp.execute("SELECT flag, day FROM r_flag WHERE member = 'D1' AND rule = 'R03'").fetchone()
 ok(d1 and d1[1] == "2025-06-01", "R03 keeps a day when no end date was sent (%s)" % (d1,))

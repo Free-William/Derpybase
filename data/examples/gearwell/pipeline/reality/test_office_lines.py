@@ -40,4 +40,5 @@ with tempfile.TemporaryDirectory() as root:
         bad += not good
         print(m, day(start), day(visit), expected, len(flags), wrong, flags, "ok" if good else "FAIL")
     print(bad, "failed")
+    db.close()   # Windows will not remove the folder while the database is open
 sys.exit(1 if bad else 0)

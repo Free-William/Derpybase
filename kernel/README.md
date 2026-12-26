@@ -405,7 +405,7 @@ Refused, store untouched: x1: key 'active_customer_sales' already means 'placed 
 A separate module on top of the kernel, not part of the reviewed kernel: the output side of the pattern described in [the semantic layer](../docs/12-the-semantic-layer.md). The semantic model is stored as rows that pass through the kernel's gate. Surfaces with coverage contracts and spot-check witnesses (each must match S0 on at least two requests for its build; a sample, not a proof of equivalence, and every answer's `served_by.witness` says how many it matched) sit on top, plus a planner (joints Q1 to Q9) that may change how a question is answered but never what the answer is. It also has field pages, profiles, synthetic previews, trees and flows.
 
 ```
-python test_semantic_layer.py                # 74 tests, 772 checks, on stage-A Heronwood rows
+python test_semantic_layer.py                # 86 tests, 851 checks, on stage-A Heronwood rows
 python test_semantic_blind.py                # the 2026-12-26 blind review's semantic findings (BUG-01, 04, 05, 07, 08)
 python semantic_demo.py                      # plans, refusals, a shape change and a held code
 python semantic_demo.py --json model.json    # the generated model for an interface

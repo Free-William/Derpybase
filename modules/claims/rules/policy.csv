@@ -1,0 +1,2 @@
+key,value,why
+threshold,2,"A claim whose stakes are at or above this number gets an independent check row; below it, a P22 label (observed, inferred, unverified) is enough"

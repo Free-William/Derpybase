@@ -1,0 +1,4 @@
+op,what,why
+count,Rows in file (optionally where column equals value),"Most doc numbers are counts of rows; the count is read, never typed"
+sum,Sum of a numeric column (optionally where column equals value),"Totals such as host lines are sums of a view column"
+value,The column's value on the first row where column equals value,"A share or a single figure is read from the row that holds it"

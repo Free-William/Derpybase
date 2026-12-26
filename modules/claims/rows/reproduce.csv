@@ -1,0 +1,17 @@
+claim,op,file,column,where_column,where_value,expect,why
+WH01,sum,modules/timelines/why-hard/views/roots.csv,host lines,,,21073,The total is the sum of every root's host lines in the built view
+WH02,value,modules/timelines/why-hard/views/roots.csv,host lines,root,world,11840,The world row of the built view holds its host lines
+WH03,value,modules/timelines/why-hard/views/roots.csv,share,root,world,56.2%,The world row of the built view holds its share
+WH04,value,modules/timelines/why-hard/views/roots.csv,host lines,root,device,7473,The device row of the built view holds its host lines
+WH05,count,modules/timelines/why-hard/rows/steps.csv,,,,17,Each era is one step row
+WH06,count,modules/timelines/why-hard/rows/gaps.csv,,,,15,Each host reason is one gap row
+WH07,count,modules/timelines/why-hard/rows/gaps.csv,,status,open,15,Open is the status column
+WH08,count,modules/timelines/why-hard/rows/responsible.csv,,,,30,Each standard is one row
+WH09,count,modules/timelines/why-hard/rows/responsible.csv,,ours_today,partly,23,Where we are today is the ours_today column
+WH10,count,modules/timelines/why-hard/rows/responsible.csv,,ours_today,none,7,Not started is written none
+WH11,count,modules/timelines/why-hard/rows/responsible.csv,,layer,language,11,The layer column
+WH12,count,modules/timelines/why-hard/rows/ours.csv,,,,16,Each change is one row
+WH13,count,modules/timelines/why-hard/rows/ours.csv,,fits,curation,11,The fits column says which lens explains a change better
+WH14,count,modules/timelines/why-hard/tries/lut/lut.csv,,,,4096,One lookup row per combination
+WH15,count,modules/timelines/why-hard/tries/lut/table.csv,,,,15,One folded rule per row
+WH16,count,modules/timelines/why-hard/views/standards.csv,,status,met,0,Met is a status in the built view

@@ -77,3 +77,4 @@ accounts,"Accounts and people's rights",modules/accounts/README.md,"Sign-in thro
 enterprise-ledger,The Enterprise proof ledger,modules/enterprise/README.md,"Every Enterprise claim as a row with its result, reference, machine, evidence and ruling"
 complete-layer,The complete semantic layer,spec/complete-layer/README.md,"A star, data marts and key-set filters in one layer, with no fan or chasm traps and the whole middle explorable"
 gearwell,Gearwell robot health plan,data/examples/gearwell/README.md,"An invented Medicaid plan's sixty monthly drops of 24 feeds, with planted busters and an answer key"
+claims,Claims,modules/claims/README.md,"Independent checks by default, scaled to stakes: claims above a threshold get a check row from another family or a reproduction, and a check counts what is still unchecked"

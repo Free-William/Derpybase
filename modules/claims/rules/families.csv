@@ -1,0 +1,6 @@
+family,kind,members,why
+anthropic,agent,Claude (any model or box),"One model family: its takes share training, so they are not independent of each other"
+openai,agent,Codex|ChatGPT,"A second family, used for cross-family reviews and blind takes"
+google,agent,Gemini|Antigravity,"A third family, used for blind takes"
+person,person,Will|any named human,"A person is independent of every agent family"
+tool,tool,claims.py reproduce,"A recompute from the source rows by a recipe row; independent of whoever wrote the doc, but it can only reproduce numbers, not judge a reading"

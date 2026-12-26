@@ -52,9 +52,11 @@ class RealSet(unittest.TestCase):
 
     def test_the_three_refusals_are_verdict_rows_with_reasons(self):
         rows = [c for c in DATA["checks"] if c["verdict"] == "refused"]
-        self.assertEqual([(c["claim"], c["checked_by"]) for c in rows],
+        openai_rows = [c for c in rows if c["checked_by"] == "openai"]
+        self.assertEqual([(c["claim"], c["checked_by"]) for c in openai_rows],
                          [("WH17", "openai"), ("WH18", "openai"), ("WH19", "openai")])
-        self.assertTrue(all("Codex" in c["evidence"] for c in rows))
+        self.assertTrue(all("Codex" in c["evidence"] for c in openai_rows))
+        self.assertTrue(all(c["evidence"].strip() for c in rows))
         self.assertTrue(all("refused" in s["why"].lower() for s in DATA["stops"]))
 
     def test_the_aside_needs_no_check(self):

@@ -312,6 +312,14 @@ def lace(los, acute, charlson, ed6):
 
 
 # ------------------------------------------------------------------ build the tables
+def readmitted(later, discharged, fac):
+    """Whether any later episode opens at a non-psychiatric hospital 0 to 30 days after the discharge. A
+    psychiatric stay in between does not hide an acute return, and a psychiatric transfer after the return does
+    not either: only the opening facility counts (C80 round 2)."""
+    return any(0 <= (e[0]["from"] - discharged).days <= 30 and fac.get(e[0]["fac"], {}).get("kind") != "PSY"
+               for e in later)
+
+
 def acute_episodes(stays):
     """Coalesce overlapping IP spans and transfer parts, preserving same-day returns."""
     episodes = []
@@ -462,7 +470,7 @@ def build(w, meta_root, log=print):
             index = acute_fac and last["status"] not in ("20", "07", "02", "30") and fac.get(first["fac"], {}).get(
                 "kind") != "PSY"
             gap = (nxt["from"] - last["thru"]).days if nxt else None
-            readmit = bool(index and nxt and 0 <= gap <= 30 and fac.get(nxt["fac"], {}).get("kind") != "PSY")
+            readmit = bool(index and readmitted(episodes[i + 1:], last["thru"], fac))
             pdx = nodot(c0["dx"][0])
             out["discharges"].append({
                 "member_id": mid, "episode_id": first["stay_id"], "claims": " ".join(s["cid"] for s in ep),

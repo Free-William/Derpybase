@@ -8,6 +8,8 @@
 
 **Curate the facts, what they mean and how they fit together once. Generate the view each person or AI needs.**
 
+**This is a curation-first perspective.** Most information work is document-first: what people need to look up later is scattered across policies, procedures, spreadsheets, notes and code, which is one more form of documentation, each copy kept in step by hand. Curation-first curates the facts, their meaning, the rules and the decisions first; where DERPYBase generates a table, a page or code from them, it checks the result against them. This page is how that works; [the standards](../modules/timelines/why-hard/README.md#a-second-lens-the-timeline-where-curation-won) list what's still to do.
+
 A claims analyst wants a table. A data steward wants to know who approved the definition of "paid amount". An AI assistant needs to know which figures it can safely add up. All three are asking about the same information. In most shops it gets explained three times, in three places, and the three explanations drift apart. DERPYBase keeps one curated record and draws all three from it.
 
 ## Store it once, the way it really is
@@ -46,7 +48,7 @@ Holds also catch problems a total hides. In the semantic layer's tree builder, t
 
 ## Follow a change through
 
-When a fact or a definition changes, its links say what depends on it. `python3 project/demo_propagation.py` adds one new evidence row to the project's own store: three outputs change, the dependency index predicted all three, and the brief given to a blind reviewer stays byte-identical. That index covers the project's own pages and briefs today. Across the semantic layer, each field's links show what uses it, and following every kind of link automatically is still being built.
+When a fact or a definition changes, its links say what depends on it. `python3 team/project/demo_propagation.py` adds one new evidence row to the project's own store: three outputs change, the dependency index predicted all three, and the brief given to a blind reviewer stays byte-identical. That index covers the project's own pages and briefs today. Across the semantic layer, each field's links show what uses it, and following every kind of link automatically is still being built.
 
 ## EAV-like storage, not EAV thinking
 
@@ -93,6 +95,6 @@ A field's `hierarchy_parent` names one parent today, so several named hierarchie
 | [The reference kernel](../kernel/README.md) | The gate and the store in about 1,100 lines of Python and SQLite plus its rules as rows, 261 witness checks, 99 deliberate breaks all caught | [Core](core.md) |
 | [The spec](../spec/DERPYbase-spec-draft-0.1-merge-5.md) | The whole design, draft 0.1 merge 5; Part 0.1 says which sections a goal needs | [Core](core.md) |
 | [Semantic layer engine](../docs/12-the-semantic-layer.md) | Planner, relationships, transposing and result states: every architecture joined by keys, no cubes | [Core](core.md), [Studio](studio.md), [Enterprise](enterprise.md) |
-| [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder | [Brain Carnival](brain-carnival.md) |
+| [Status as rows](../team/project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder | [Brain Carnival](brain-carnival.md) |
 | [The Brain Carnival in any chat](../docs/07-use-the-ai-workflow-anywhere.md) | The same habits in any chat, with no software at all | [Brain Carnival](brain-carnival.md) |
 <!-- parts:end -->

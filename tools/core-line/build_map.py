@@ -39,7 +39,7 @@ SHOW = {
     "fleet": ("Fleet", "Linux VMs as rows"),
     "ai": ("Live AI models", "Drafting live needs an account; what they propose lands as rows"),
 }
-WHERE = {"bi-roundtrip": "kernel/bi_*.py", "project": "project/, coordination/, team/"}
+WHERE = {"bi-roundtrip": "kernel/bi_*.py", "project": "team/project/, team/coordination/, team/"}
 CORE = ["kernel", "viewer", "io-basics", "rowapp", "installer"]
 PACKS = ["dossier", "switchboard", "rowapp-packs", "campaign", "starters"]
 ADAPTERS = ["bi-roundtrip", "bi-blend", "bi-improve", "connect", "data-io", "pbi", "bi-plugin", "fleet", "ai"]

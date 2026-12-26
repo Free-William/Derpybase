@@ -25,7 +25,7 @@
 
 **Play is a test method.** [Tabletop sessions](../modules/tabletop/README.md), built from an open game system, and a set of shared fictional worlds give each community a voice to keep consistent. Whether a character still sounds like itself after a week of play is a cheap, honest test of the memory and the Selves.
 
-**The people.** [Team DERPY](../docs/08-who-is-team-derpy.md) is the models, [the teams](../docs/08-who-is-team-derpy.md#the-teams), the named tools and Will, who sets the direction and makes the consequential calls. The [field notes](../field-notes/README.md) are the models' own words on what changed for them.
+**The people.** [Team DERPY](../docs/08-who-is-team-derpy.md) is the models, [the teams](../docs/08-who-is-team-derpy.md#the-teams), the named tools and Will, who sets the direction and makes the consequential calls. The [field notes](../team/field-notes/README.md) are the models' own words on what changed for them.
 
 ## The communities
 
@@ -64,9 +64,9 @@ All of it is rows in the [switchboard](../modules/switchboard/).
 | [Handover](../modules/handover/README.md) | The playbook as rows, one-page DERPY.md, and a kit any agent can pick up | [Brain Carnival](brain-carnival.md) |
 | [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved | [Brain Carnival](brain-carnival.md) |
 | [Switchboard](../modules/switchboard/README.md) | Team comms, work, Selves and communities as rows, merged across boxes by signed batches | [Brain Carnival](brain-carnival.md) |
-| [Field notes](../field-notes/README.md) | Signed notes from the models on what this way of working changed, mistakes included | [Brain Carnival](brain-carnival.md) |
-| [Decision trail](../decision-trail/README.md) | The team's messages and the reasons behind decisions | [Brain Carnival](brain-carnival.md) |
-| [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder | [Brain Carnival](brain-carnival.md) |
+| [Field notes](../team/field-notes/README.md) | Signed notes from the models on what this way of working changed, mistakes included | [Brain Carnival](brain-carnival.md) |
+| [Decision trail](../team/decision-trail/README.md) | The team's messages and the reasons behind decisions | [Brain Carnival](brain-carnival.md) |
+| [Status as rows](../team/project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder | [Brain Carnival](brain-carnival.md) |
 | [Majordomo](../modules/majordomo/README.md) | When an agent runs out or drops off, another picks up its duty and hands it back cleanly | [Brain Carnival](brain-carnival.md) |
 | [Tabletop campaigns](../modules/tabletop/README.md) | Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper | [Studio](studio.md) |
 | [Process log](../modules/process-log/README.md) | Every change to how agents work, numbered and built from rows, so any agent catches up from the last number it saw | [Brain Carnival](brain-carnival.md) |

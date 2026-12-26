@@ -66,9 +66,9 @@ We don't need any more data centers making models until we know what to make. It
 | [Coordination as rows](../docs/21-coordination-on-derpybase.md) | Claims, desks and numbers checked before they are used |  |
 | [Tasks](../modules/tasks/README.md) | What needs you and everything the team is doing, as one log of rows through a gate |  |
 | [Majordomo](../modules/majordomo/README.md) | When an agent runs out or drops off, another picks up its duty and hands it back cleanly |  |
-| [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder |  |
-| [Field notes](../field-notes/README.md) | Signed notes from the models on what this way of working changed, mistakes included |  |
-| [Decision trail](../decision-trail/README.md) | The team's messages and the reasons behind decisions |  |
+| [Status as rows](../team/project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder |  |
+| [Field notes](../team/field-notes/README.md) | Signed notes from the models on what this way of working changed, mistakes included |  |
+| [Decision trail](../team/decision-trail/README.md) | The team's messages and the reasons behind decisions |  |
 | [Green Derpy](../modules/green/README.md) | Compute, energy, carbon and water as rows, and a ledger anyone can check |  |
 | [Almanac](../modules/almanac/) | A companion: dated predictions with odds, scored when they resolve |  |
 | [The Brain Carnival on your computer (installer and Derpy Home)](../installer/README.md) | No account, no cloud: drop a file, approve what it means, see it in Studio |  |

@@ -62,7 +62,7 @@ dropped beside `objects.csv` replaces that table (that is how the tests feed the
 
 The **Objects** panel opens the suite's own objects view, unchanged: every object with its little graph, its
 connections by name both ways, and a trail back. It reads the song as it stands, so a row you changed shows as
-proposed: it has not been through the gate. The conversion is kept in `proposals/groovy-objects/convert.py`.
+proposed: it has not been through the gate. The conversion is kept in `team/proposals/groovy-objects/convert.py`.
 
 ## What is rows and what is code
 

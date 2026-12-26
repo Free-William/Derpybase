@@ -18,11 +18,11 @@ apps/rowapp/packs/work-tracking/out/app.html,html,code,4,row apps,4,119,173,151,
 apps/rowapp/rowapp.py,py,code,4,row apps,5,0,266,80,3,5,0,68,10,55,5,0,116,35,0,0,0,271,10,55
 apps/rowapp/shell.html,html,code,4,row apps,3,119,174,151,0,21,19,49,24,0,3,119,158,139,0,14,19,84,24,0
 apps/rowapp/test_rowapp.py,py,test,4,row apps,34,0,135,53,6,16,0,70,8,19,30,0,66,25,4,11,0,178,8,19
-bench/pinwheel_bench.py,py,code,9,tools and site,29,0,196,86,8,0,0,59,6,21,22,0,72,24,6,0,0,254,6,21
-bench/test_pinwheel_bench.py,py,test,9,tools and site,0,0,136,36,2,22,0,63,3,7,0,0,24,3,2,22,0,208,3,7
-coordination/ledger.py,py,code,7,team and process,44,0,232,87,5,17,0,56,14,64,39,0,166,57,0,17,0,162,14,64
-coordination/mutations.py,py,test,7,team and process,48,0,9,1,0,0,0,15,6,4,48,0,0,0,0,0,0,25,6,4
-coordination/test_ledger.py,py,test,7,team and process,10,0,153,28,0,0,0,49,12,19,2,0,49,3,0,0,0,186,12,19
+testing/bench/pinwheel_bench.py,py,code,9,tools and site,29,0,196,86,8,0,0,59,6,21,22,0,72,24,6,0,0,254,6,21
+testing/bench/test_pinwheel_bench.py,py,test,9,tools and site,0,0,136,36,2,22,0,63,3,7,0,0,24,3,2,22,0,208,3,7
+team/coordination/ledger.py,py,code,7,team and process,44,0,232,87,5,17,0,56,14,64,39,0,166,57,0,17,0,162,14,64
+team/coordination/mutations.py,py,test,7,team and process,48,0,9,1,0,0,0,15,6,4,48,0,0,0,0,0,0,25,6,4
+team/coordination/test_ledger.py,py,test,7,team and process,10,0,153,28,0,0,0,49,12,19,2,0,49,3,0,0,0,186,12,19
 data/examples/cedar-valley/build.py,py,code,9,tools and site,0,0,0,1,0,0,0,8,3,5,0,0,0,1,0,0,0,8,3,5
 data/examples/cedar-valley/enrich.py,py,code,9,tools and site,0,0,200,64,2,0,0,71,10,19,0,0,10,4,0,0,0,323,10,19
 data/examples/cedar-valley/layer/load.py,py,code,9,tools and site,0,0,205,95,8,3,0,52,13,19,0,0,53,24,3,0,0,283,13,19
@@ -478,16 +478,16 @@ pages/build.py,py,code,9,tools and site,1,0,91,58,0,0,0,22,8,20,1,0,44,48,0,0,0,
 pages/derpish-viz/draw.py,py,code,9,tools and site,14,0,127,104,9,16,0,12,6,15,14,0,102,102,9,16,0,39,6,15
 pages/diagrams/draw.py,py,code,9,tools and site,2,0,116,88,0,26,0,7,3,17,2,0,94,73,0,26,0,44,3,17
 pages/test_build.py,py,test,9,tools and site,0,0,29,30,15,0,0,27,13,6,0,0,16,21,15,0,0,49,13,6
-project/build_project.py,py,code,7,team and process,86,0,461,146,4,55,0,61,12,74,81,0,337,101,0,38,0,256,12,74
-project/demo_propagation.py,py,code,7,team and process,0,0,26,18,0,0,0,3,5,13,0,0,26,18,0,0,0,3,5,13
-project/ladder_page.html,html,code,7,team and process,4,40,29,37,0,6,23,10,4,0,4,40,26,34,0,3,23,19,4,0
-project/mutations.py,py,test,7,team and process,35,0,17,5,2,0,0,31,10,12,35,0,0,0,0,0,0,55,10,12
-project/test_project.py,py,test,7,team and process,2,0,214,90,6,7,0,31,8,10,2,0,170,68,5,5,0,100,8,10
-proposals/groovy-objects/convert.py,py,code,9,tools and site,41,0,24,4,10,58,0,10,3,9,41,0,5,2,6,58,0,35,3,9
-proposals/journeys-objects/convert.py,py,code,9,tools and site,211,0,128,4,10,0,0,9,3,12,211,0,114,3,6,0,0,28,3,12
-proposals/objects-spec/convert.py,py,code,9,tools and site,0,0,45,11,0,0,0,15,5,11,0,0,4,0,0,0,0,67,5,11
-proposals/objects-spec/measure.py,py,code,9,tools and site,0,0,20,15,0,0,0,26,9,5,0,0,2,6,0,0,0,53,9,5
-proposals/objects-spec/menus_snapshot.js,js,code,9,tools and site,0,0,14,8,0,0,0,15,1,0,0,0,3,3,0,0,0,32,0,0
+team/project/build_project.py,py,code,7,team and process,86,0,461,146,4,55,0,61,12,74,81,0,337,101,0,38,0,256,12,74
+team/project/demo_propagation.py,py,code,7,team and process,0,0,26,18,0,0,0,3,5,13,0,0,26,18,0,0,0,3,5,13
+team/project/ladder_page.html,html,code,7,team and process,4,40,29,37,0,6,23,10,4,0,4,40,26,34,0,3,23,19,4,0
+team/project/mutations.py,py,test,7,team and process,35,0,17,5,2,0,0,31,10,12,35,0,0,0,0,0,0,55,10,12
+team/project/test_project.py,py,test,7,team and process,2,0,214,90,6,7,0,31,8,10,2,0,170,68,5,5,0,100,8,10
+team/proposals/groovy-objects/convert.py,py,code,9,tools and site,41,0,24,4,10,58,0,10,3,9,41,0,5,2,6,58,0,35,3,9
+team/proposals/journeys-objects/convert.py,py,code,9,tools and site,211,0,128,4,10,0,0,9,3,12,211,0,114,3,6,0,0,28,3,12
+team/proposals/objects-spec/convert.py,py,code,9,tools and site,0,0,45,11,0,0,0,15,5,11,0,0,4,0,0,0,0,67,5,11
+team/proposals/objects-spec/measure.py,py,code,9,tools and site,0,0,20,15,0,0,0,26,9,5,0,0,2,6,0,0,0,53,9,5
+team/proposals/objects-spec/menus_snapshot.js,js,code,9,tools and site,0,0,14,8,0,0,0,15,1,0,0,0,3,3,0,0,0,32,0,0
 semantic-layer/campaign/app.html,html,code,3,semantic engine,10,292,290,78,0,64,49,62,36,0,10,292,208,60,0,55,49,181,26,0
 semantic-layer/campaign/campaign.py,py,code,3,semantic engine,2,0,154,65,0,0,0,5,5,29,2,0,154,65,0,0,0,5,5,29
 semantic-layer/campaign/check_page.js,js,code,3,semantic engine,0,0,4,0,0,0,0,11,0,0,0,0,1,0,0,0,0,14,0,0

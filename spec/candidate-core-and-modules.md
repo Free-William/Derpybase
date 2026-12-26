@@ -117,7 +117,7 @@ Plus 13.1's existing `id`, `version`, `core_contract`, `licence`. Four manifests
 
 ### Workshop (never installed)
 
-GIF and video recorders (`semantic-layer/ux/record/`, Node, Chrome, ffmpeg), the BI file validators (`tools/bi-check/`, jsonschema, lxml, Tableau's XSD), Pinwheel Bench (`bench/`), the row apps' plain-prompt baseline, the cold-start kit (`testing/`), the campaign's SRD extractor, the bundle and code-size tools, and this checker. **The team's own store** (`project/`, `coordination/`, `team/`: status, briefs and the ledger drawn from rows) is built with the core but never installed for a user, so it sits here too.
+GIF and video recorders (`semantic-layer/ux/record/`, Node, Chrome, ffmpeg), the BI file validators (`tools/bi-check/`, jsonschema, lxml, Tableau's XSD), Pinwheel Bench (`testing/bench/`), the row apps' plain-prompt baseline, the cold-start kit (`testing/`), the campaign's SRD extractor, the bundle and code-size tools, and this checker. **The team's own store** (`team/project/`, `team/coordination/`, `team/`: status, briefs and the ledger drawn from rows) is built with the core but never installed for a user, so it sits here too.
 
 ## D. Findings: what sits on the wrong side or is coupled wrongly
 
@@ -139,7 +139,7 @@ None of these is moved before Monday's launch. Each carries a proposed fix and i
 
 ## E. What changes when
 
-- **Now (this draft PR, only new files):** this candidate; [the review request](../decision-trail/review-request-core-and-modules.md); four manifests; the checker, its 30 tests, `parts.csv` and `baseline.csv`; the map page.
+- **Now (this draft PR, only new files):** this candidate; [the review request](../team/decision-trail/review-request-core-and-modules.md); four manifests; the checker, its 30 tests, `parts.csv` and `baseline.csv`; the map page.
 - **After launch, small:** F2 + F3 together, F5, F6, manifests for the PR 49 and PR 51 modules when they land. Each is a move plus import paths, with the existing suites as the check.
 - **After launch, medium:** F1 (move) and F7 (`derpy add`/`remove` and tiles from manifests, CM-7).
 - **After launch, larger:** F4 (Studio's module panels), with the Studio thread.

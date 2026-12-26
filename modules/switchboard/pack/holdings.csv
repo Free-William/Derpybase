@@ -5,7 +5,7 @@ hearth,kind-reminder,A kind reminder when a claim goes quiet,ritual,
 kite,village,The isometric village renderer,software,modules/switchboard/page.html
 kite,palette,The homes' colours,data,modules/switchboard/switchboard.py
 kite,motion,The flex-recording kit,tool,docs/26-every-row.md
-lantern,receipts,"Receipts: hash the raw download, never a rendered read",software,coordination/ledger.py
+lantern,receipts,"Receipts: hash the raw download, never a rendered read",software,team/coordination/ledger.py
 lantern,status,What's built and who checked it,data,STATUS.md
 lantern,connectors,The registry of outside tools and their licences,data,modules/data-io/connectors.csv
 lantern,label-sweep,The label sweep: no crooked names,ritual,

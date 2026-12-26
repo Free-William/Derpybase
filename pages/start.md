@@ -32,18 +32,18 @@ docs/gallery/              the features gallery: one CSV row per feature, its th
 docs/notebooklm/           a reader adapter: sources and prompts for NotebookLM
 scenario/                  the flagship scenario catalogue and the Stage A decisions
 data/stage-a/              the flagship's input files and planted-case list
-cast/                      the flagship's members: original puppet-world characters
-decision-trail/            the team's messages and the reasons behind decisions
+team/cast/                      the flagship's members: original puppet-world characters
+team/decision-trail/            the team's messages and the reasons behind decisions
 kernel/                    the reference kernel: core rules in about 860 lines of Python and SQLite, with witness tests
 semantic-layer/            DERPYBase Studio: the semantic layer, the pipeline page, Campaign Studio and the architecture pictures
 modules/                   modules that blend with tools you run or fill a gap: Tableau and Power BI, import and export, the switchboard, Groovy
 apps/rowapp/               apps made of rows: one engine and six apps, each a folder of CSV
-bench/                     Pinwheel Bench: the flagship test as a benchmark for AI data agents
+testing/bench/                     Pinwheel Bench: the flagship test as a benchmark for AI data agents
 semantic-layer/ux/journeys/
                            patient journeys: the dot-flow viz type, its data generator, a standalone page and witness tests
 tools/code-size/           the line counter and figures behind "how little code it takes"
 team/                      Team DERPY as rows: the generator for the team picture and the roster
-project/                   the project itself as rows: a generated status page, decision views and agent briefs (a pilot beside STATUS.md)
+team/project/                   the project itself as rows: a generated status page, decision views and agent briefs (a pilot beside STATUS.md)
 ```
 
 <!-- parts:start -->

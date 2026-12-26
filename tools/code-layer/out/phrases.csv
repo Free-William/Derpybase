@@ -13,11 +13,11 @@ P011,4,3,11,19,42,2,6,6,1,4/4,py:data/examples/erasmus-mobility/build.py::main
 P012,4,4,1,13,36,2,8,6,4,4/4,py:modules/groovy/loft/seed.py::base
 P013,7,5,5,11,30,1,7,6,1,7/7,py:modules/switchboard/test_switchboard.py::Work.test_done_needs_a_result_and_a_check_needs_someone_else
 P014,4,2,3,11,32,2,8,6,2,4/4,py:modules/bi-blend/blend.py::blend_receipt
-P015,3,3,3,9,36,3,9,6,3,3/3,py:bench/pinwheel_bench.py::sha256_file
+P015,3,3,3,9,36,3,9,6,3,3/3,py:testing/bench/pinwheel_bench.py::sha256_file
 P016,6,5,1,9,33,1,6,5,1,6/6,py:modules/homes/test_studio.py::Homes.test_branches_must_add_to_one
 P017,2,2,1,20,60,5,10,5,1,2/2,py:installer/connect.py::log_wake
 P018,2,2,0,7,36,5,10,5,1,2/2,py:modules/groovy/build.py::main
-P019,2,2,3,24,76,5,9,5,2,2/2,py:coordination/ledger.py::load
+P019,2,2,3,24,76,5,9,5,2,2/2,py:team/coordination/ledger.py::load
 P020,2,2,0,22,82,5,10,5,2,2/2,py:tools/code-layer/layer.py::skipped
 P021,2,2,3,7,40,4,8,4,2,2/2,py:modules/dossier/dossier.py::main
 P022,2,2,1,18,44,4,8,4,2,2/2,py:data/examples/suite/export.py::wr
@@ -115,7 +115,7 @@ P113,2,2,5,15,39,1,3,1,1,2/2,py:modules/switchboard/test_switchboard.py::Work.te
 P114,2,2,0,7,32,1,2,1,2,2/2,py:modules/swatch/swatch.py::parse
 P115,2,2,6,13,32,1,2,1,2,2/2,py:modules/handover/test_handover.py::Kit.test_a_settling_claim_names_the_writer_it_waits_on
 P116,2,2,2,12,33,1,2,1,1,2/2,py:modules/pbi-improve/test_pbi_improve.py::Step5Write.test_a_failed_write_leaves_nothing_behind
-P117,2,2,6,12,31,1,3,1,1,2/2,py:project/test_project.py::test_01_gate
+P117,2,2,6,12,31,1,3,1,1,2/2,py:team/project/test_project.py::test_01_gate
 P118,2,2,3,12,31,1,2,1,1,2/2,py:semantic-layer/ux/embed.py::byom_js
 P119,2,2,1,6,32,1,2,1,1,2/2,py:modules/savant/test_helpers.py::Hunches.test_proposes_only
 P120,2,2,0,6,35,1,2,1,2,2/2,py:kernel/test_derpybase_mini.py::main

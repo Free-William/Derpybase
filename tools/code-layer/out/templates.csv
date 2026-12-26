@@ -3,7 +3,7 @@ T001,7,8,14,36,3,21,18,4,0,7/7,py:modules/rights/rights.py::read_csv
 T002,5,5,14,53,4,20,16,1,1,5/5,py:modules/green/test_green.py::Rows.test_unknown_source_refused
 T003,6,6,12,40,3,18,15,1,1,6/6,py:modules/get-derpy/test_get_derpy.py::Rows.test_unknown_option_id_is_caught
 T004,6,2,23,57,3,18,15,1,0,6/6,py:apps/rowapp/packs/crm/make_sample.py::edge
-T005,3,5,14,53,6,18,12,3,0,3/3,py:bench/pinwheel_bench.py::sha256_file
+T005,3,5,14,53,6,18,12,3,0,3/3,py:testing/bench/pinwheel_bench.py::sha256_file
 T006,5,4,12,34,3,15,12,4,0,5/5,py:kernel/semantic_demo.py::_csv
 T007,5,4,8,34,3,15,12,1,1,5/5,py:pages/test_build.py::KnownBad.test_unknown_part
 T008,3,2,26,91,5,15,10,1,1,3/3,py:semantic-layer/ux/test_studio_dash.py::Dash.run_js
@@ -32,7 +32,7 @@ T030,2,3,11,42,4,8,4,1,1,2/2,py:semantic-layer/ux/test_studio_charts.py::Engine.
 T031,3,3,5,20,2,6,4,3,1,3/3,py:modules/ask-anyway/test_ask_anyway.py::Planted.test_clean_rows_pass
 T032,2,0,9,30,4,8,4,2,1,2/2,py:apps/rowapp/test_rowapp.py::check
 T033,2,6,10,31,4,7,4,1,0,2/2,py:installer/connect.py::history_rows
-T034,3,0,10,23,2,6,4,3,1,3/3,py:bench/test_pinwheel_bench.py::check
+T034,3,0,10,23,2,6,4,3,1,3/3,py:testing/bench/test_pinwheel_bench.py::check
 T035,2,1,15,57,4,8,4,2,1,2/2,py:modules/bi-blend/test_blend.py::Base.setUpClass
 T036,2,4,12,41,4,8,4,1,1,2/2,py:modules/forks/test_forks.py::CheckTest.test_k4_saved_without_revisit
 T037,2,1,13,48,4,8,4,2,1,2/2,py:modules/ask-anyway/test_ask_anyway.py::Planted.setUp

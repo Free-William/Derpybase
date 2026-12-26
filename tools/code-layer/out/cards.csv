@@ -134,7 +134,7 @@ py-49fca1f6798d,documented_members,0,derived: tools/code-layer/layer.py
 py-49fca1f6798d,tests_reaching,0,inferred: test functions that call a member
 py-49fca1f6798d,rebuilt,3/3,tested: rebuild equals original tree
 py-49fca1f6798d,derived,3/3,tested: text + fills parse to original tree
-py-49fca1f6798d,member,py:bench/pinwheel_bench.py::sha256_file,derived: tools/code-layer/layer.py
+py-49fca1f6798d,member,py:testing/bench/pinwheel_bench.py::sha256_file,derived: tools/code-layer/layer.py
 py-49fca1f6798d,member,py:installer/connect.py::_sha256,derived: tools/code-layer/layer.py
 py-49fca1f6798d,member,py:modules/data-io/io_core.py::sha256_file,derived: tools/code-layer/layer.py
 py-49fca1f6798d,blank:1:kind,def,derived: tools/code-layer/layer.py
@@ -766,9 +766,9 @@ py-33029d7e2eb0,documented_members,0,derived: tools/code-layer/layer.py
 py-33029d7e2eb0,tests_reaching,46,inferred: test functions that call a member
 py-33029d7e2eb0,rebuilt,3/3,tested: rebuild equals original tree
 py-33029d7e2eb0,derived,3/3,tested: text + fills parse to original tree
-py-33029d7e2eb0,member,py:bench/test_pinwheel_bench.py::check,derived: tools/code-layer/layer.py
+py-33029d7e2eb0,member,py:testing/bench/test_pinwheel_bench.py::check,derived: tools/code-layer/layer.py
 py-33029d7e2eb0,member,py:kernel/test_derpybase_mini.py::check,derived: tools/code-layer/layer.py
-py-33029d7e2eb0,member,py:project/test_project.py::check,derived: tools/code-layer/layer.py
+py-33029d7e2eb0,member,py:team/project/test_project.py::check,derived: tools/code-layer/layer.py
 py-90eb524a2e0b,kind,function shape,derived: tools/code-layer/layer.py
 py-90eb524a2e0b,rank,T035,derived: tools/code-layer/layer.py
 py-90eb524a2e0b,lang,python,derived: tools/code-layer/layer.py
@@ -1850,7 +1850,7 @@ py-cec5436bc206,documented_members,0,derived: tools/code-layer/layer.py
 py-cec5436bc206,tests_reaching,0,inferred: test functions that call a member
 py-cec5436bc206,rebuilt,3/3,tested: rebuild equals original tree
 py-cec5436bc206,derived,3/3,tested: text + fills parse to original tree
-py-cec5436bc206,member,py:bench/pinwheel_bench.py::sha256_file,derived: tools/code-layer/layer.py
+py-cec5436bc206,member,py:testing/bench/pinwheel_bench.py::sha256_file,derived: tools/code-layer/layer.py
 py-cec5436bc206,member,py:installer/connect.py::_sha256,derived: tools/code-layer/layer.py
 py-cec5436bc206,member,py:modules/data-io/io_core.py::sha256_file,derived: tools/code-layer/layer.py
 py-cec5436bc206,blank:1:kind,name,derived: tools/code-layer/layer.py
@@ -1924,8 +1924,8 @@ py-05041f10a803,documented_members,0,derived: tools/code-layer/layer.py
 py-05041f10a803,tests_reaching,0,inferred: test functions that call a member
 py-05041f10a803,rebuilt,2/2,tested: rebuild equals original tree
 py-05041f10a803,derived,2/2,tested: text + fills parse to original tree
-py-05041f10a803,member,py:coordination/ledger.py::load,derived: tools/code-layer/layer.py
-py-05041f10a803,member,py:project/build_project.py::load,derived: tools/code-layer/layer.py
+py-05041f10a803,member,py:team/coordination/ledger.py::load,derived: tools/code-layer/layer.py
+py-05041f10a803,member,py:team/project/build_project.py::load,derived: tools/code-layer/layer.py
 py-05041f10a803,blank:1:kind,const,derived: tools/code-layer/layer.py
 py-05041f10a803,blank:1:distinct,2,derived: tools/code-layer/layer.py
 py-05041f10a803,blank:2:kind,const,derived: tools/code-layer/layer.py
@@ -2704,7 +2704,7 @@ py-80fa72542b0e,tests_reaching,1,inferred: test functions that call a member
 py-80fa72542b0e,rebuilt,2/2,tested: rebuild equals original tree
 py-80fa72542b0e,derived,2/2,tested: text + fills parse to original tree
 py-80fa72542b0e,member,py:apps/rowapp/rowapp.py::write_page,derived: tools/code-layer/layer.py
-py-80fa72542b0e,member,py:bench/pinwheel_bench.py::build_packet,derived: tools/code-layer/layer.py
+py-80fa72542b0e,member,py:testing/bench/pinwheel_bench.py::build_packet,derived: tools/code-layer/layer.py
 py-80fa72542b0e,blank:1:kind,const,derived: tools/code-layer/layer.py
 py-80fa72542b0e,blank:1:distinct,2,derived: tools/code-layer/layer.py
 py-80fa72542b0e,blank:2:kind,name,derived: tools/code-layer/layer.py
@@ -3089,7 +3089,7 @@ py-53b4c1f8c2ab,tests_reaching,2,inferred: test functions that call a member
 py-53b4c1f8c2ab,rebuilt,2/2,tested: rebuild equals original tree
 py-53b4c1f8c2ab,derived,2/2,tested: text + fills parse to original tree
 py-53b4c1f8c2ab,member,py:kernel/mutations.py::run_suite,derived: tools/code-layer/layer.py
-py-53b4c1f8c2ab,member,py:project/mutations.py::run_suite,derived: tools/code-layer/layer.py
+py-53b4c1f8c2ab,member,py:team/project/mutations.py::run_suite,derived: tools/code-layer/layer.py
 py-8ae516d732a7,kind,phrase,derived: tools/code-layer/layer.py
 py-8ae516d732a7,rank,P080,derived: tools/code-layer/layer.py
 py-8ae516d732a7,lang,python,derived: tools/code-layer/layer.py
@@ -3473,7 +3473,7 @@ py-04666838eebf,tests_reaching,0,inferred: test functions that call a member
 py-04666838eebf,rebuilt,2/2,tested: rebuild equals original tree
 py-04666838eebf,derived,2/2,tested: text + fills parse to original tree
 py-04666838eebf,member,py:kernel/mutations.py::main,derived: tools/code-layer/layer.py
-py-04666838eebf,member,py:project/mutations.py::main,derived: tools/code-layer/layer.py
+py-04666838eebf,member,py:team/project/mutations.py::main,derived: tools/code-layer/layer.py
 py-ff2f3153494f,kind,phrase,derived: tools/code-layer/layer.py
 py-ff2f3153494f,rank,P103,derived: tools/code-layer/layer.py
 py-ff2f3153494f,lang,python,derived: tools/code-layer/layer.py
@@ -3730,8 +3730,8 @@ py-3078f78e6d49,documented_members,0,derived: tools/code-layer/layer.py
 py-3078f78e6d49,tests_reaching,0,inferred: test functions that call a member
 py-3078f78e6d49,rebuilt,2/2,tested: rebuild equals original tree
 py-3078f78e6d49,derived,2/2,tested: text + fills parse to original tree
-py-3078f78e6d49,member,py:project/test_project.py::test_01_gate,derived: tools/code-layer/layer.py
-py-3078f78e6d49,member,py:project/test_project.py::test_08_references_resolve,derived: tools/code-layer/layer.py
+py-3078f78e6d49,member,py:team/project/test_project.py::test_01_gate,derived: tools/code-layer/layer.py
+py-3078f78e6d49,member,py:team/project/test_project.py::test_08_references_resolve,derived: tools/code-layer/layer.py
 py-3078f78e6d49,blank:1:kind,name,derived: tools/code-layer/layer.py
 py-3078f78e6d49,blank:1:distinct,2,derived: tools/code-layer/layer.py
 py-3078f78e6d49,blank:2:kind,const,derived: tools/code-layer/layer.py
@@ -3793,7 +3793,7 @@ py-5e42e974cc73,tests_reaching,0,inferred: test functions that call a member
 py-5e42e974cc73,rebuilt,2/2,tested: rebuild equals original tree
 py-5e42e974cc73,derived,2/2,tested: text + fills parse to original tree
 py-5e42e974cc73,member,py:kernel/test_derpybase_mini.py::main,derived: tools/code-layer/layer.py
-py-5e42e974cc73,member,py:project/test_project.py::main,derived: tools/code-layer/layer.py
+py-5e42e974cc73,member,py:team/project/test_project.py::main,derived: tools/code-layer/layer.py
 py-03b7c3e1828d,kind,phrase,derived: tools/code-layer/layer.py
 py-03b7c3e1828d,rank,P121,derived: tools/code-layer/layer.py
 py-03b7c3e1828d,lang,python,derived: tools/code-layer/layer.py

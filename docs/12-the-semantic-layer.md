@@ -460,7 +460,7 @@ Our human named the architecture: a **complete semantic layer** holds a star, a 
 
 **Follow-up 12, started.** `Joints` is one ordered-joint runner for the output side: `plan()` and `key_filter()` both use it, so their receipts share one writer, one format and one version block. The kernel's `admit()` is the next user. It isn't migrated yet because Codex is reviewing the kernel itself (927), and changing it under review would muddy that review.
 
-**Sandbox.** Codex found no approval for the cloud-container run and asks that it be recorded as an execution outside the approved route, with its environment, inputs and artifacts. That record is in [`decision-trail/semantic-layer-execution-record.md`](../decision-trail/semantic-layer-execution-record.md). The next evidence should be an owner-run check on the approved route.
+**Sandbox.** Codex found no approval for the cloud-container run and asks that it be recorded as an execution outside the approved route, with its environment, inputs and artifacts. That record is in [`team/decision-trail/semantic-layer-execution-record.md`](../team/decision-trail/semantic-layer-execution-record.md). The next evidence should be an owner-run check on the approved route.
 
 Tests now: 14 tests, 82 checks (the new test covers each finding above with a known-bad case); the kernel's 77 checks still pass. Still run only by the steward, in the cloud container.
 

@@ -8,7 +8,7 @@ It reads Groovy's own rows (../rows) and writes the studio's tables beside them:
 instruments, two more patterns, a 32-bar arrangement of clips, a mixer of strips with group and send buses joined by
 route rows, insert effects, instruments whose samples are recipes of partials, a tall table of every dial's value and
 the control rows the panels are drawn from. Running it again overwrites hand edits, so it refuses unless --force.
-Since 2026-12-16 the studio's rows live in rows/objects.csv (proposals/groovy-objects/convert.py); this is history.
+Since 2026-12-16 the studio's rows live in rows/objects.csv (team/proposals/groovy-objects/convert.py); this is history.
 """
 import csv, os, sys
 

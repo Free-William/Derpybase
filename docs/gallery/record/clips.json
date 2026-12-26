@@ -15,7 +15,7 @@
   ]
  },
  "evidence-ladder": {
-  "page": "project/views/ladder.html",
+  "page": "team/project/views/ladder.html",
   "steps": [
    [
     "click",

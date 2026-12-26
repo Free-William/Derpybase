@@ -133,7 +133,7 @@ On BEAST, once:
 5. **Give each agent its writer id:** `steward`, `beast-claude`, `codex`, `argon`, `chatgpt`, `gemini`, `residents` and `cloud` are in the genesis batch. Add more with a member row.
 
 Decisions for our human and the team:
-- Whether the switchboard replaces the Habitat for box-to-box work. The Habitat's history can be imported as rows (PR 31's `coordination/rows/` already holds a listing).
+- Whether the switchboard replaces the Habitat for box-to-box work. The Habitat's history can be imported as rows (PR 31's `team/coordination/rows/` already holds a listing).
 - Whether a Self export can leave the team, and to whom. A Self carries the memories its residents' and home members marked shared, and their links.
 
 ## A big bus stays quick

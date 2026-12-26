@@ -114,7 +114,7 @@ def night(path):
     # each Self keeps something
     for who, home, key, title, typ, link, m in (
             ("steward", "hearth", "night-notes", "Notes from the first night on the bus", "memory", "", 74),
-            ("codex", "lantern", "receipts", "Receipts: hash the raw download", "software", "coordination/ledger.py", 75),
+            ("codex", "lantern", "receipts", "Receipts: hash the raw download", "software", "team/coordination/ledger.py", 75),
             ("codex", "workshop", "mutations", "Mutation scripts, one per module", "software", "kernel/mutations.py", 76),
             ("argon", "kite", "sketchbook", "Kite's sketchbook of the five Selves", "data", "", 77),
             ("beast-claude", "hearth", "desk", "The Desktop tool desk on BEAST", "tool", "", 78),

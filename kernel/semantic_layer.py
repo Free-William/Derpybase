@@ -418,7 +418,7 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
         conn.execute("DROP TABLE IF EXISTS " + _qi("sm_wide_" + kind))
         conn.execute("CREATE TABLE %s AS SELECT * FROM %s" % (_qi("sm_wide_" + kind), _qi("sv_wide_" + kind)))
     conn.execute("CREATE INDEX %s ON %s (entity)" % (_qi("sm_wide_%s_e" % dim_kind), _qi("sm_wide_" + dim_kind)))
-    single = "%s.*|%s.~spans" % (fact_kind, dim_kind)
+    single = "%s.*|%s.~spans|%s.undated" % (fact_kind, dim_kind, fact_kind)
     both = "%s|%s" % (fact_kind, dim_kind)
     surf = [
         ("surface:tall", "S0", "tall", "store", "*", "*", "live", "both", "approved", "yes", "restricted", "", "passed"),
@@ -448,6 +448,8 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
     conn.execute("CREATE TABLE %s (%s, m_decimal TEXT)" % (_qi("sr_" + name), ", ".join('"%s"' % d for d in dims)))
     conn.executemany("INSERT INTO %s VALUES (%s)" % (_qi("sr_" + name), ",".join("?" * (len(dims) + 1))),
                      [tuple(_dimension_key(r[d]) for d in dims) + (str(r[measure]) if r[measure] is not None else None,) for r in res["rows"]])
+    _record_build(conn, "surface:wide_table", rev, learned_at, fact_kind)
+    _record_build(conn, "surface:" + name, rev, learned_at, fact_kind)
     return rev
 
 
@@ -514,15 +516,25 @@ def _assumption_broken(conn, assumes):
 FACT_STATS = ("min", "max", "avg")
 
 
+def _record_build(conn, entity, revision, learned_at, fact=None):
+    """Only the physical builders advance this marker, even on a same-revision rebuild."""
+    conn.execute("CREATE TABLE IF NOT EXISTS sem_builds (entity TEXT PRIMARY KEY, revision TEXT,"
+                 " built_on TEXT, through_stmt INTEGER, shape_issue TEXT)")
+    issue = _assumption_broken(conn, fact + ".undated") if fact else None
+    conn.execute("INSERT OR REPLACE INTO sem_builds SELECT ?, ?, ?, MAX(stmt_id), ? FROM store",
+                 (entity, str(revision), learned_at, issue))
+
+
 def _snapshot_issue(conn, surface, known_at):
-    """The contract row records build time and order independently of the fact revision.
-    Historical facts can be reused, but definitions are always interpreted as current.
-    Witnesses, notes and other surface builds do not change those definitions.
-    """
-    marker = conn.execute("SELECT stmt_id, learned_at FROM current WHERE entity=? AND attr=? AND value=?",
-                          (surface["entity"], P + "built_at", surface["built_at"])).fetchone()
+    """Compare the physical build to the requested cutoff and the current model."""
+    if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sem_builds'").fetchone():
+        return "no physical build record"
+    marker = conn.execute("SELECT through_stmt, built_on, shape_issue FROM sem_builds WHERE entity=? AND revision=?",
+                          (surface["entity"], surface["built_at"])).fetchone()
     if not marker or (known_at and marker[1] > known_at):
         return "no matching build at or before the knowledge cutoff"
+    if marker[2]:
+        return "shape changed: " + marker[2]
     if conn.execute("SELECT 1 FROM store WHERE stmt_id > ? AND (" + MODEL_ROWS + ") LIMIT 1",
                     (marker[0],)).fetchone():
         return "model definitions changed since this build"
@@ -913,6 +925,23 @@ class _DecimalSum:
         return str(self.total) if self.total is not None else None
 
 
+def _mean(total, count):
+    with localcontext() as ctx:
+        ctx.prec = max(28, len(total.as_tuple().digits) + len(str(count)) + 12)
+        return total / count
+
+
+class _DecimalAvg(_DecimalSum):
+    count = 0
+
+    def step(self, value):
+        super().step(value)
+        self.count += value is not None
+
+    def finalize(self):
+        return str(_mean(self.total, self.count)) if self.count else None
+
+
 def _decimal_sum(values):
     acc = _DecimalSum()
     for value in values:
@@ -927,6 +956,14 @@ def _money(value):
         rounded = value.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
     number = float(rounded)
     return number if Decimal(str(number)) == rounded else rounded
+
+
+def _output(value, unit):
+    """Only USD and USD rates in this model have a cents contract."""
+    if (unit or "").partition(" per ")[0] == "USD":
+        return _money(value)
+    number = float(value)
+    return number if Decimal(str(number)) == value else value
 
 
 def _is_currency_unit(unit):
@@ -944,12 +981,15 @@ def _percentile_val(values, pct):
     if not nums:
         return None
     if len(nums) == 1:
-        return float(round(nums[0], 4))
-    pos = (Decimal(str(pct)) / Decimal(100)) * Decimal(len(nums) - 1)
-    lo = int(pos)
-    hi = min(lo + 1, len(nums) - 1)
-    frac = pos - lo
-    return float(round(nums[lo] + frac * (nums[hi] - nums[lo]), 4))
+        return nums[0]
+    rank = Decimal(str(pct))
+    with localcontext() as ctx:
+        ctx.prec = (max(x.adjusted() for x in nums) - min(x.as_tuple().exponent for x in nums)
+                    + len(str(len(nums))) + len(rank.as_tuple().digits) + 8)
+        pos = rank / 100 * (len(nums) - 1)
+        lo = int(pos)
+        hi = min(lo + 1, len(nums) - 1)
+        return nums[lo] + (pos - lo) * (nums[hi] - nums[lo])
 
 
 def _compute_percentiles(raw_rows, dims, meas, fields):
@@ -968,6 +1008,10 @@ def _compute_percentiles(raw_rows, dims, meas, fields):
             vals = [r[m] for r in grp if r[m] is not None]
             if agg == "percentile":
                 row[m] = _percentile_val(vals, fields[m]["percentile_of"])
+            elif agg == "avg":
+                row[m] = _mean(_decimal_sum(vals), len(vals)) if vals else None
+            elif agg in ("min", "max"):
+                row[m] = (min if agg == "min" else max)(map(Decimal, vals)) if vals else None
             elif agg == "sum":
                 row[m] = _decimal_sum(vals) if vals else None
             else:
@@ -1096,7 +1140,7 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
                 if not daily:
                     row[m] = 0 if agg == "count_distinct" else None
                 elif agg == "sum":
-                    row[m] = _decimal_sum(daily) / len(daily)
+                    row[m] = _mean(_decimal_sum(daily), len(daily))
                 else:
                     row[m] = round(float(sum(Decimal(x) for x in daily) / Decimal(len(daily))), 4)
         out.append(row)
@@ -1146,7 +1190,7 @@ def _nested(conn, req, record):
     out["rows"] = []
     for key, values in groups.items():
         row = dict(zip(dims, key))
-        row[measure] = float(_decimal_sum(values) / len(values)) if values else None
+        row[measure] = _output(_mean(_decimal_sum(values), len(values)), field(conn, measure)["unit"]) if values else None
         out["rows"].append(row)
     return finish("answered", detail)
 
@@ -1178,7 +1222,7 @@ def _compute_locality(raw_rows, dims, meas, fields):
             if not vals:
                 row[m] = 0 if agg == "count_distinct" else None
             elif agg == "avg":
-                row[m] = float(round(_decimal_sum(vals) / len(vals), 4))
+                row[m] = _mean(_decimal_sum(vals), len(vals))
             elif agg == "sum":
                 row[m] = _decimal_sum(vals)
             else:
@@ -1759,6 +1803,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     except _ConflictingLink as exc:
         step("Q8 compile and run", "refused", str(exc), "store", "single-owner reverse link")
         return stop("refused: conflicting single-owner reverse link")
+    conn.create_aggregate("decimal_avg", 1, _DecimalAvg)
     conn.create_aggregate("decimal_sum", 1, _DecimalSum)
     cur = conn.execute(sql, args)
     names_out = [d[0] for d in cur.description]
@@ -1803,7 +1848,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         rows = raw_rows
         for row in rows:
             for m in req["measures"]:
-                if fields[m]["aggregation"] == "sum" and row[m] is not None:
+                if fields[m]["aggregation"] in ("sum", "avg") and row[m] is not None:
                     row[m] = Decimal(row[m])
     if "window" in req:
         try:
@@ -1814,15 +1859,15 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         step("Q8 window", "pass", json.dumps(req["window"], sort_keys=True), "S0", "blank gaps occupy periods")
     out["rows"], out["sql"] = rows, sql
     if shape in ("tree", "flow"):
-        out["graph"] = _graph(rows, req["dimensions"], req["measures"][0], shape)
+        out["graph"] = _graph(rows, req["dimensions"], req["measures"][0], shape, fields[req["measures"][0]]["unit"])
         if out["graph"].get("conflicts"):
             step("Q8 compile and run", "held", "tree conflicts: %s" % out["graph"]["conflicts"][:3], "", "each child has one parent")
             return stop("held: hierarchy conflict")
     if not (_inner or _unrounded):
         for row in rows:
             for m in req["measures"]:
-                if fields[m]["aggregation"] == "sum" and row[m] is not None:
-                    row[m] = _money(row[m])
+                if isinstance(row[m], Decimal):
+                    row[m] = _output(row[m], fields[m]["unit"])
     step("Q8 compile and run", "pass", "%d rows from %s" % (len(rows), s["sql_object"]), s["sql_object"], "typed operators only")
     hc = [h for h in hold_counts(conn, known_at, kinds=kinds) if h["attr"] in {f["source_attr"] for f in fields.values()}]
     out["holds"] = hc
@@ -1834,7 +1879,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     return stop("answered")
 
 
-def _graph(rows, dims, measure, shape):
+def _graph(rows, dims, measure, shape, unit=None):
     """Nodes and weighted edges from the same governed rows: a flow (Sankey) links each dimension to the next; a tree
     also checks each child value has exactly one parent value."""
     nodes, edges, parents, no_result = {}, {}, {}, 0
@@ -1855,7 +1900,7 @@ def _graph(rows, dims, measure, shape):
                 e["weight"] = _decimal_add(e["weight"], w)
     for collection in (nodes, edges):
         for item in collection.values():
-            item["weight"] = _money(item["weight"])
+            item["weight"] = _output(item["weight"], unit)
     out = {"shape": shape, "nodes": list(nodes.values()), "edges": list(edges.values()), "no_eligible_result": no_result}
     if shape == "tree":
         out["conflicts"] = sorted("%s has parents %s" % (n, sorted(p)) for n, p in parents.items() if len(p) > 1)
@@ -1954,6 +1999,8 @@ def _finish(conn, out, record):
     j.steps = out["steps"]
     req = out["request"] = deepcopy(out["request"])
     versions = _versions(conn, req.get("known_at"), req.get("audience", "internal"))
+    if (req.get("keyset") or {}).get("valid_on"):
+        versions["valid_on"] = req["keyset"]["valid_on"]
     versions["receipt_hash"] = _receipt_hash({
         "request": req, "versions": versions, "mart": out.get("mart"), "keys": out.get("keyset"),
         "fields": out.get("fields"), "surface": out.get("served_by"),
@@ -2352,8 +2399,10 @@ def _compile(conn, s, req, fields, joins, known_at):
     outer = ['"%s"' % d for d in dims]
     for m in meas:
         agg = fields[m]["aggregation"]
+        if agg == "avg":
+            outer.append('decimal_avg("_m_%s") AS "%s"' % (m, m))
+            continue
         if agg in FACT_STATS:
-            # SQLite AVG divides the total by the number of non-NULL inputs.
             outer.append('%s(CAST("_m_%s" AS NUMERIC)) AS "%s"' % (agg.upper(), m, m))
             continue
         outer.append('decimal_sum("_m_%s") AS "%s"' % (m, m) if agg == "sum"
@@ -2871,6 +2920,8 @@ def key_filter(conn, entity_kind, expr, cutoff=None, audience="internal", valid_
                    "store (approved, as of cutoff)", "set operations")
     request = {"kind": entity_kind, "expr": expr, "cutoff": cutoff, "valid_on": valid_on}
     versions = _versions(conn, cutoff, audience)
+    if valid_on:
+        versions["valid_on"] = valid_on
     versions["receipt_hash"] = _receipt_hash({
         "request": request, "versions": versions, "status": ks["status"], "flags": ks.get("flag_versions"),
         "keys": _keys_hash(conn, ks["table"]) if ks["status"] == "ok" else None})
@@ -2915,6 +2966,7 @@ def build_star(conn, fact_kind, dim_kind, anchor_attr, join_attr, learned_at, au
         ("approval_filter", "approved"), ("keeps_holds", "yes"), ("audience", audience),
         ("assumes", "%s.*|%s.~spans" % (fact_kind, dim_kind)), ("star_anchor", anchor_attr), ("witness", "proposed"))]
     admit_rows(conn, _next("star"), rows, learned_at, origin="observed", source="star-generator")
+    _record_build(conn, "surface:star", rev, learned_at, fact_kind)
     return rev
 
 
@@ -2949,6 +3001,10 @@ def _valid_on(vf, vt, at):
 def _register(conn, name, contract, learned_at, source):
     rows = [("surface:" + name, kk, v) for kk, v in contract.items()]
     admit_rows(conn, _next(name), rows + [("surface:" + name, "witness", "proposed")], learned_at, origin="observed", source=source)
+    fact = None
+    if contract["form"] in ("obt", "snowflake"):
+        fact = contract["assumes"].split(".")[0]
+    _record_build(conn, "surface:" + name, contract["built_at"], learned_at, fact)
 
 
 def build_type3(conn, kind, attr, prior_day, current_day, learned_at):
@@ -3480,6 +3536,16 @@ def stitch(conn, req, record=True, _coverage=True, _ratio_id=None):
             return stop("refused: ratio of ratio is not supported")
         part_fields[p] = pf
     step("Q1 resolve", "pass", "%s = %s / %s" % (ratio["field"], of[0], of[1]), "sem_fields", "one name, one field (C8)")
+    # A shared role conforms per part, but a visible unrelated label is a second meaning.
+    for name in req["dimensions"] + list(req["filters"]):
+        hits = [h for h in _resolve(conn, name)
+                if _readable_field(conn, h, req["audience"], approved_only=True)]
+        roles = [h for h in hits if (field(conn, h)["role_play"] or "").lower() == name.lower()]
+        if roles and len(roles) < len(hits):
+            out["choices"] = hits
+            step("Q1 resolve", "held", "'%s' matches %s" % (name, " and ".join(hits)),
+                 "sem_fields", "a role and another visible field share this name")
+            return stop("held: ambiguous name")
     mart_rows = None
     if req.get("mart"):   # Round A (Antigravity) + C08: a ratio asked in a mart obeys the mart, including role-played dims
         mart_rows = mart(conn, req["mart"], req.get("known_at"))
@@ -3620,7 +3686,7 @@ def stitch(conn, req, record=True, _coverage=True, _ratio_id=None):
 
     def _fmt_part(v, is_curr):
         if isinstance(v, Decimal):
-            return _money(v) if is_curr else float(v)
+            return _money(v) if is_curr else _output(v, None)
         return v
 
     a, b = keyed(num), keyed(den)
@@ -3652,7 +3718,7 @@ def stitch(conn, req, record=True, _coverage=True, _ratio_id=None):
             row[ratio["field"]] = None
         else:
             q = Decimal(str(n_)) / Decimal(str(d_))
-            row[ratio["field"]] = _money(q) if ratio_curr else float(q)
+            row[ratio["field"]] = _money(q) if ratio_curr else _output(q, ratio.get("unit"))
         rows.append(row)
 
     coverage = {}
@@ -3734,11 +3800,13 @@ def stitch(conn, req, record=True, _coverage=True, _ratio_id=None):
                                 " AND kind IN ('caveat','breaks') AND subject = ?", ("field:" + ratio["field"],))
     all_caveats = sorted({json.dumps(c, sort_keys=True) for c in ratio_caveats + [
         c for r in answers.values() for c in r.get("caveats", [])]})
+    key_joins = {p: x["applied_as"] for p, x in out.get("keyset", {}).items() if x}
     out.update(rows=rows, fields=sorted({ratio["field"]} | set(of)),
                holds=sorted({json.dumps(h, sort_keys=True) for r in answers.values() for h in r["holds"]}),
                caveats=[json.loads(c) for c in all_caveats],
                alternatives=[], served_by={"surface": "stitched", "form": "stitch", "tier": "+".join(r["served_by"]["tier"] for r in answers.values()),
-                          "built_at": "+".join(r["served_by"]["built_at"] for r in answers.values()), "keyset": None, "parts": {p: r["served_by"]["surface"] for p, r in answers.items()},
+                          "built_at": "+".join(r["served_by"]["built_at"] for r in answers.values()), "keyset": key_joins or None,
+                          "parts": {p: r["served_by"]["surface"] for p, r in answers.items()},
                           "why": "a ratio across kinds: each part on its own cheapest eligible surface", "label": "governed"})
     out["holds"] = [json.loads(h) for h in out["holds"]]
     return stop("answered")

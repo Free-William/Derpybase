@@ -255,6 +255,40 @@ class PlantedTask(unittest.TestCase):
         self.assertEqual(len(fails), 1)
         self.assertIn("no receipt", fails[0][1])
 
+    def test_round4_quotes_parens_and_heredocs(self):
+        """Round 4 (antigravity at 88d382d): a # or << inside quotes is a word, $(...)/$((...))/NAME=(...) never
+        name a command, <<\\EOF bodies are cut, and arithmetic is not a check."""
+        L = receipts.label
+        self.assertEqual(L('git commit -m "Fixes #123"'), "")
+        self.assertEqual(L("python t.py # note").split()[0], "python")
+        self.assertEqual(L('echo "a <<EOF"\npython t.py').split()[0], "python")
+        for cmd in ("cat <<\\EOF\nSECRETWORD run\nEOF\npython t.py", "TOKEN=(SECRETWORD) python t.py",
+                    "echo $((SECRETWORD + 1))", "(( SECRETWORD ))", "x=$(SECRETWORD f) python t.py"):
+            self.assertNotIn("SECRETWORD", L(cmd), cmd)
+        for cmd in ("echo $((1+1))", "(( 1 ))"):
+            self.assertEqual(L(cmd), "", cmd)
+
+    def test_check_after_unhooked_commit_counts_for_the_next_step(self):
+        """Round 4 B2: step 2 commits with no hook call; step 3's check must not be credited to step 2."""
+        self.agent_step("a.txt")
+        _commit(self.repo, "b.txt", "b\n")  # no hook saw this commit
+        got = _tool(self.repo, "Edit", file_path="c.txt") + _tool(self.repo, "Bash", command="python test_c.py")
+        _commit(self.repo, "c.txt", "c\n")
+        got = {x["wrote"]: x["checked"] for x in got + _tool(self.repo, "Bash", command="git commit -m step")}
+        self.assertEqual(got.get("b.txt"), "")
+        self.assertEqual(got.get("c.txt"), receipts.label("python test_c.py"))
+
+    def test_first_step_test_and_commit_counts_for_that_step(self):
+        """Round 4 B2: `check && git commit` as the very first command counts for the commit it made."""
+        _tool(self.repo, "Read", file_path="README.md")
+        _tool(self.repo, "Edit", file_path="a.txt")
+        _commit(self.repo, "a.txt", "a\n")  # the commit the command below made
+        got = _tool(self.repo, "Bash", command="python -m unittest t.py && git commit -m a")
+        self.assertEqual([(x["wrote"], x["checked"]) for x in got],
+                         [("a.txt", receipts.label("python -m unittest t.py && git commit -m a"))])
+        self.assertTrue(receipts.makes_commit("pytest && git -C x commit -m a"))
+        self.assertFalse(receipts.makes_commit("git status"))
+
     def test_secret_arguments_never_land_on_disk(self):
         secret = "sk-live-9f8e7d6c5b4a"
         _tool(self.repo, "Bash", command="API_TOKEN=%s python deploy.py --password hunter2-%s" % (secret, secret))

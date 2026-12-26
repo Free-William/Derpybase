@@ -45,7 +45,7 @@ RULES = os.path.join(pl.ROWS, "receipt-rules.csv")
 HEAD = ["task", "mark", "step", "read", "wrote", "checked", "at"]
 LOG_HEAD = ["task", "mark", "head", "at", "field", "what"]
 HOOK_TIMEOUT_S = 2  # per git call inside the hook; settings.json gives the whole hook 5 seconds
-KINDS = ("step", "begin", "tool", "skip", "strip", "fail", "field", "need", "missing", "commits")
+KINDS = ("step", "begin", "tool", "skip", "strip", "fail", "field", "need", "missing", "commits", "opaque")
 LOCK_WAIT_S = 3  # the hook has 5 seconds in all; a lock older than LOCK_STALE_S was left by a killed run
 LOCK_STALE_S = 30
 FIELDS = ("read", "wrote", "checked")
@@ -58,7 +58,7 @@ def rule_rows():
 def rules(rows=None):
     rows = rows if rows is not None else rule_rows()
     r = {"tools": {}, "skip": [], "strip": [], "fail": [], "need": set(), "missing_fails": False, "step": False,
-         "begin_missing_fails": True, "commits": {}}
+         "begin_missing_fails": True, "commits": {}, "opaque": False}
     for x in rows:
         k = x["kind"]
         if k == "tool":
@@ -77,6 +77,8 @@ def rules(rows=None):
             r["missing_fails"] = True
         elif k == "step" and x["key"] == "commit":
             r["step"] = True
+        elif k == "opaque" and x["value"] == "substitution":
+            r["opaque"] = True
         elif k == "commits":
             r["commits"][x["key"]] = set(x["value"].split("|"))
     return r
@@ -139,7 +141,7 @@ class _Lock:
             try:
                 os.close(os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
                 break
-            except FileExistsError:
+            except (FileExistsError, PermissionError):  # Windows reports a lock being removed as denied
                 try:
                     if time.time() - os.path.getmtime(self.path) > LOCK_STALE_S:
                         os.remove(self.path)
@@ -181,54 +183,54 @@ def _hash(text):
     return hashlib.sha256(text.strip().encode("utf-8")).hexdigest()[:10]
 
 
-def _unquoted(text):
-    """For each character, whether it stands outside quotes (and is not escaped), read the way shlex does in POSIX
-    mode. A # or << inside quotes is part of a word, never a comment or a here-document."""
-    out, q, i, n = [True] * len(text), None, 0, len(text)
+SUBST = re.compile(r"`|\$\((?!\()")  # a command substitution: $(...) or `...` (not $((...)) arithmetic)
+
+
+def _clean(text, cut_comments=True):
+    """One pass over a command, reading quotes and backslashes the way POSIX shells do: cuts each comment (an
+    unquoted # that starts a word, to the end of its line; R17) and each here-document body (the lines after an
+    unquoted << up to its end word). Returns (text left, opaque): opaque when a command substitution ($(...) or a
+    backtick) stands unquoted or in double quotes, because what it runs cannot be read safely (R23)."""
+    out, q, i, n, pending, opaque = [], None, 0, len(text), [], False
     while i < n:
         c = text[i]
-        out[i] = q is None
         if c == "\\" and q != "'" and i + 1 < n:
-            out[i + 1] = False
+            out.append(text[i:i + 2])
             i += 2
             continue
-        if q is None and c in "'\"":
+        if q == "'":
+            q = None if c == "'" else q
+        elif q == '"':
+            q = None if c == '"' else q
+            opaque = opaque or bool(SUBST.match(text, i))
+        elif c in "'\"":
             q = c
-        elif c == q:
-            out[i] = False
-            q = None
+        elif SUBST.match(text, i):
+            opaque = True
+        elif cut_comments and c == "#" and (i == 0 or text[i - 1] in " \t\n;&|()<>"):
+            j = text.find("\n", i)
+            i = n if j < 0 else j
+            continue
+        elif c == "<" and HEREDOC.match(text, i) and text[i - 1:i] != "<":
+            m = HEREDOC.match(text, i)
+            pending.append((bool(m.group(1)), m.group(3)))
+            out.append(text[i:m.end()])
+            i = m.end()
+            continue
+        elif c == "\n" and pending:
+            out.append(c)
+            i += 1
+            for tabs, word in pending:
+                while i < n:
+                    j = text.find("\n", i)
+                    line, i = text[i:n if j < 0 else j], n if j < 0 else j + 1
+                    if (line.lstrip("\t") if tabs else line).rstrip(" \t") == word:
+                        break
+            pending = []
+            continue
+        out.append(c)
         i += 1
-    return out
-
-
-def _strip_comments(text, patterns):
-    """R17: cuts each match of a strip pattern whose # stands outside quotes, so `git commit -m "Fixes #1"` keeps
-    its message whole and a real comment is still cut."""
-    for p in patterns:
-        pos = 0
-        while True:
-            free = _unquoted(text)
-            m = next((m for m in p.finditer(text, pos) if free[m.start() + text[m.start():].find("#")]), None)
-            if not m:
-                break
-            text, pos = text[:m.start()] + text[m.end():], m.start()
-    return text
-
-
-def _drop_heredocs(text):
-    """A here-document's body is data fed to a command, never a command: its lines are cut, up to and including
-    the line that ends it (to the end when none does). A << inside quotes starts nothing."""
-    pos = 0
-    while True:
-        free = _unquoted(text)
-        m = next((m for m in HEREDOC.finditer(text, pos) if free[m.start()]), None)
-        nl = text.find("\n", m.end()) if m else -1
-        if nl < 0:
-            return text
-        end = re.compile(r"^%s%s[ \t]*$" % ("\t*" if m.group(1) else "", re.escape(m.group(3))), re.M)
-        e = end.search(text, nl + 1)
-        text = text[:nl + 1] + text[e.end() if e else len(text):]
-        pos = m.end()
+    return "".join(out), opaque
 
 
 def _chunks(text):
@@ -316,18 +318,19 @@ def _name(word):
 
 def label(command, rows=None):
     """R15: what a check is stored as. The executable's name for each command that is not skipped (R10), and a
-    short hash of the whole command so it can be matched later; never an argument or any other word. The command
-    is read with shlex, here-document bodies cut; one it cannot read (an open quote) is stored as cmd and the hash.
-    Empty when every command is skipped."""
+    short hash of the whole command so it can be matched later; never an argument or any other word. Comments and
+    here-document bodies are cut first (R17). A command that cannot be read safely (an open quote, or a command
+    substitution, R23) is not a check at all, so it can neither leak a word nor certify itself. Empty when every
+    command is skipped."""
     r = rules(rows)
     command, names = command or "", []
-    text = command
-    text = _strip_comments(text, r["strip"])  # R17: a shell comment runs nothing, so it is cut before reading
-    text = _drop_heredocs(text)
+    text, opaque = _clean(command, bool(r["strip"]))
+    if opaque and r["opaque"]:  # R23
+        return ""
     try:
         cmds = _commands(text)
     except ValueError:
-        cmds, names = [], ["cmd"]
+        return ""
     for words in cmds:
         part = " ".join(words)
         if any(p.search(part) for p in r["skip"]):
@@ -341,24 +344,35 @@ def label(command, rows=None):
 GIT_OPT_ARG = {"-C", "-c", "--git-dir", "--work-tree", "--namespace"}  # git options that take the next word
 
 
-def makes_commit(command, rows=None):
-    """R22: whether a command itself can create a commit (git commit, merge, ...): only then may a call that finds
-    HEAD moved be logged under the HEAD the previous command left. A command that cannot be read is not counted as
-    one, so a check never borrows an earlier step's HEAD on a guess."""
-    subs = rules(rows)["commits"]
+def _is_commit(words, subs):
+    exe = re.split(r"[\\/]", words[0])[-1]
+    if exe not in subs or "--dry-run" in words:
+        return False
+    i = 1
+    while i < len(words) and words[i].startswith("-"):
+        i += 2 if words[i] in GIT_OPT_ARG else 1
+    return i < len(words) and words[i] in subs[exe]
+
+
+def checks_then_commits(command, rows=None):
+    """R22: whether a command runs a check and, after it, a command that makes a commit (`pytest && git commit`).
+    Only then did its check run on the commit's parent rather than on HEAD now. Comments and here-documents are
+    cut first; a command that cannot be read safely says no, so a check never borrows a HEAD on a guess."""
+    r = rules(rows)
+    text, opaque = _clean(command or "", bool(r["strip"]))
+    if opaque and r["opaque"]:  # R23
+        return False
     try:
-        cmds = _commands(_drop_heredocs(command or ""))
+        cmds = _commands(text)
     except ValueError:
         return False
+    checked = False
     for words in cmds:
-        exe = re.split(r"[\\/]", words[0])[-1]
-        if exe not in subs:
-            continue
-        i = 1
-        while i < len(words) and words[i].startswith("-"):
-            i += 2 if words[i] in GIT_OPT_ARG else 1
-        if i < len(words) and words[i] in subs[exe]:
-            return True
+        if _is_commit(words, r["commits"]):
+            if checked:
+                return True
+        elif not any(p.search(" ".join(words)) for p in r["skip"]):
+            checked = True
     return False
 
 
@@ -423,8 +437,6 @@ def begin(cwd=gates.REPO, timeout=None, force=False):
         rpath = files(cwd, timeout)[0]
         _append(rpath, HEAD, [{"task": _task(cwd, timeout), "mark": mark, "step": "begin:" + head,
                                "read": "", "wrote": "", "checked": "", "at": _now()}])
-        with open(os.path.join(os.path.dirname(rpath), "derpy-receipts-head"), "w", encoding="utf-8") as fh:
-            fh.write("%s %s %s" % (_task(cwd, timeout), mark, head))  # R22: the HEAD the first command starts from
     return mark
 
 
@@ -483,9 +495,9 @@ def note(event, cwd=gates.REPO, timeout=None, rows=None):
             with open(seen, encoding="utf-8") as fh:
                 last = fh.read()
         before = head
-        if (field == "checked" and last.rsplit(" ", 1)[0] == "%s %s" % (task, mark) and last.rsplit(" ", 1)[1] != head
-                and makes_commit((event.get("tool_input") or {}).get("command"), rows)):
-            before = last.rsplit(" ", 1)[1]  # R22: HEAD moved and this command can commit, so it ran from the old HEAD
+        if (field == "checked" and last.rsplit(" ", 1)[-1] != head
+                and checks_then_commits((event.get("tool_input") or {}).get("command"), rows)):
+            before = _parent(head, cwd, timeout) or head  # R22: its check ran on the parent of the commit it made
         what = "" if failed(event.get("tool_response"), rows) else _what(field, event.get("tool_input") or {}, rows)
         if what:
             _append(lpath, LOG_HEAD, [{"task": task, "mark": mark, "head": before, "at": _now(), "field": field,
@@ -621,7 +633,8 @@ def problems(rows=None):
     keys = {(x["kind"], x["key"]) for x in rows}
     for k, says in (("strip", "how a shell comment is cut from a command"),
                     ("fail", "which tool responses mean the command failed"),
-                    ("commits", "which commands can make a commit, so a check is logged under the right HEAD")):
+                    ("commits", "which commands can make a commit, so a check is logged under the right HEAD"),
+                    ("opaque", "that a command substitution is never read as a check")):
         if k not in kinds:
             bad.append("no %s row (%s)" % (k, says))
     if ("begin", "missing") not in keys:

@@ -286,8 +286,46 @@ class PlantedTask(unittest.TestCase):
         got = _tool(self.repo, "Bash", command="python -m unittest t.py && git commit -m a")
         self.assertEqual([(x["wrote"], x["checked"]) for x in got],
                          [("a.txt", receipts.label("python -m unittest t.py && git commit -m a"))])
-        self.assertTrue(receipts.makes_commit("pytest && git -C x commit -m a"))
-        self.assertFalse(receipts.makes_commit("git status"))
+        self.assertTrue(receipts.checks_then_commits("pytest && git -C x commit -m a"))
+        self.assertFalse(receipts.checks_then_commits("git status"))
+
+    def test_round5_substitutions_comments_and_heredocs(self):
+        """Round 5 (codex beast + antigravity at 942fafe): a command substitution is never read, so it neither leaks
+        nor certifies (R23); a real # after a quoted one is still a comment; a here-document body with an apostrophe
+        or a # is cut before comments are looked for."""
+        L = receipts.label
+        for cmd in ('python check.py $(printf "a"; SECRETWORD b)', 'git commit -m "$(printf a; SECRETWORD b)"',
+                    "python x `SECRETWORD`", 'git commit -m "Fixes #123"; # python SECRETWORD.py'):
+            self.assertEqual(L(cmd), "", cmd)
+        self.assertEqual(L("cat <<EOF\ndon't # x\nEOF\npython t.py").split()[0], "cat+python")
+        self.assertEqual(L("python test_a.py # don't skip").split()[0], "python")
+        self.assertEqual(L("git commit -m 'Fixes #1' && python t.py").split()[0], "python")
+        self.assertEqual(L('python t.py "$(SECRETWORD)"'), "")
+
+    def test_round5_r22_borrows_only_for_check_then_commit(self):
+        """Round 5 R22: a commented-out commit, git pull, or commit --dry-run never moves a check back, and an
+        unhooked commit in between (H1 -> H2 -> H3) credits the check to the commit it made (H3), not H2."""
+        C = receipts.checks_then_commits
+        for cmd in ("# git commit -m a", "git pull && python test_c.py", "git commit --dry-run && python t",
+                    "python t # && git commit -m a"):
+            self.assertFalse(C(cmd), cmd)
+        self.assertTrue(C("python t # note\ngit commit -m a"))
+        self.assertFalse(C("python t && git commit --dry-run"))
+        self.assertFalse(C("git commit -m a && python t"))
+        self.agent_step("a.txt")
+        _commit(self.repo, "b.txt", "b\n")  # no hook saw this commit (H2)
+        got = _tool(self.repo, "Edit", file_path="c.txt")
+        _commit(self.repo, "c.txt", "c\n")  # the commit the command below made (H3)
+        got += _tool(self.repo, "Bash", command="python test_c.py && git commit -m c")
+        got = {x["wrote"]: x["checked"] for x in got}
+        self.assertEqual(got.get("b.txt"), "")
+        self.assertEqual(got.get("c.txt"), receipts.label("python test_c.py && git commit -m c"))
+
+    def test_round5_commented_commit_does_not_credit_the_unchecked_step(self):
+        self.agent_step("a.txt")
+        _commit(self.repo, "b.txt", "b\n")  # unchecked, unhooked
+        got = _tool(self.repo, "Bash", command="python t.py # git commit -m b")
+        self.assertEqual([(x["wrote"], x["checked"]) for x in got], [("b.txt", "")])
 
     def test_secret_arguments_never_land_on_disk(self):
         secret = "sk-live-9f8e7d6c5b4a"

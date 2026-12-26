@@ -813,12 +813,12 @@ class TestW06SQLCoverage(unittest.TestCase):
         self.assertEqual([(r["ok"], r["keep"]) for r in checked_rows], [(1, "stay"), (0, "stay")])
 
         # 2. BLOB and +/-infinity always produce local field holds with valid JSON in patch mode;
-        #    every finite REAL (including 1.0000000000000002, the SQLite 3.40.1 one-ULP trap
-        #    5.6597103977770296, and the SQLite 3.50.4 one-ULP trap 8.245412206940929e-268) must
-        #    either decode bit-exact via an independent JSON decoder (json.loads) when SQLite's
-        #    json_quote preserves it (e.g. SQLite 3.54.1+, or exact Clinger-range values) or hold
-        #    locally when precision cannot be preserved — never silently changing by even 1 ULP.
-        #    Sibling fields remain unaffected and checked_sql keeps exact values.
+        #    every finite REAL (including signed zero -0.0 and +0.0, 1.0000000000000002, the SQLite
+        #    3.40.1 one-ULP trap 5.6597103977770296, and the SQLite 3.50.4 one-ULP trap
+        #    8.245412206940929e-268) must either decode bit-exact (including sign bit via float.hex())
+        #    through an independent JSON decoder (json.loads) or hold locally when precision cannot
+        #    be preserved — never silently changing sign or magnitude by even 1 ULP.
+        #    Sibling fields remain unaffected and checked_sql keeps exact values (including -0.0).
         add_prog("patch copy and flag", [
             ("n", "field", 'row|"x"'),
             ("flag", "is whole number", "n"),
@@ -832,6 +832,8 @@ class TestW06SQLCoverage(unittest.TestCase):
         one_ulp_350 = 8.245412206940929e-268
         samples = [
             b"\xff",
+            -0.0,
+            0.0,
             fine_real,
             one_ulp_340,
             -one_ulp_340,
@@ -841,6 +843,7 @@ class TestW06SQLCoverage(unittest.TestCase):
             float("-inf"),
             1.5,
             1e-22,
+            0,
             17,
             None,
         ]
@@ -857,18 +860,26 @@ class TestW06SQLCoverage(unittest.TestCase):
                 self.assertEqual(parsed["existing"], {"held": cp._REAL_JSON_HOLD})
                 self.assertIs(parsed["ok"], False)
             elif isinstance(v, float):
-                # Independent JSON decoder oracle (never trust SQLite's CAST(json_quote(?) AS REAL)=?).
-                raw_jq = con.execute("SELECT json_quote(?)", (v,)).fetchone()[0]
-                independent_exact = (json.loads(raw_jq) == v)
-                if independent_exact:
+                # Independent JSON decoder oracle with float.hex() sign+bit comparison
+                # (never trust SQLite's CAST(json_quote(?) AS REAL)=? or plain == which equates -0.0 and 0.0).
+                if v == 0.0:
+                    # Signed zero (-0.0 and +0.0) is emitted explicitly bit-exact across all SQLite versions.
                     self.assertIsInstance(parsed["existing"], float, (v, raw_json))
-                    self.assertEqual(parsed["existing"], v, (v, raw_json))
                     self.assertEqual(parsed["existing"].hex(), v.hex(), (v, raw_json))
                 else:
-                    self.assertEqual(parsed["existing"], {"held": cp._REAL_JSON_HOLD}, (v, raw_json))
+                    raw_jq = con.execute("SELECT json_quote(?)", (v,)).fetchone()[0]
+                    decoded_jq = json.loads(raw_jq)
+                    independent_exact = (isinstance(decoded_jq, float) and decoded_jq.hex() == v.hex())
+                    if independent_exact:
+                        self.assertIsInstance(parsed["existing"], float, (v, raw_json))
+                        self.assertEqual(parsed["existing"], v, (v, raw_json))
+                        self.assertEqual(parsed["existing"].hex(), v.hex(), (v, raw_json))
+                    else:
+                        self.assertEqual(parsed["existing"], {"held": cp._REAL_JSON_HOLD}, (v, raw_json))
                 self.assertIs(parsed["ok"], False, (v, raw_json))
-            elif v == 17:
-                self.assertEqual(parsed["existing"], 17)
+            elif isinstance(v, int):
+                self.assertIsInstance(parsed["existing"], int)
+                self.assertEqual(parsed["existing"], v)
                 self.assertIs(parsed["ok"], True)
             else:
                 self.assertIsNone(parsed["existing"])
@@ -876,8 +887,64 @@ class TestW06SQLCoverage(unittest.TestCase):
         cur = con.execute(cp.checked_sql(con, "srcdata", lang, "patch copy and flag", sc))
         cols = [d[0] for d in cur.description]
         checked_rows = [dict(zip(cols, r)) for r in cur.fetchall()]
-        self.assertEqual([r["existing"] for r in checked_rows], samples)
+        for got_v, want_v in zip((r["existing"] for r in checked_rows), samples):
+            if isinstance(want_v, float):
+                self.assertIsInstance(got_v, float)
+                self.assertEqual(got_v.hex(), want_v.hex())
+            else:
+                self.assertEqual(type(got_v), type(want_v))
+                self.assertEqual(got_v, want_v)
         self.assertTrue(all(r["keep"] == "untouched" for r in checked_rows))
+
+        # Signed zero also survives new-row, nested-row, dynamic-bool either, mixed row/scalar either,
+        # table-level each, and computed times(0.0, -1) JSON serialization bit-exact.
+        add_prog("new row signed zero", [
+            ("n", "field", 'row|"x"'),
+            ("flag", "is whole number", "n"),
+            ("val", "either", "flag|flag|n"),
+            ("inner", "new row", '"v"|val'),
+            ("r0", "new row", '"flat"|n'),
+            ("answer", "with", 'r0|"nested"|inner'),
+        ])
+        add_prog("mixed signed zero", [
+            ("n", "field", 'row|"x"'),
+            ("flag", "is whole number", "n"),
+            ("sub", "new row", '"k"|n'),
+            ("pick", "either", "flag|sub|n"),
+            ("answer", "new row", '"m"|pick'),
+        ])
+        lang.programs["all mixed signed zero", sc] = {
+            "program": "all mixed signed zero", "scope": sc, "takes": "rows", "gives": "answer",
+            "says": "all mixed signed zero of {1}", "about": "w06 table signed zero", "source": "W06",
+        }
+        lang.steps["all mixed signed zero", sc] = [
+            {"program": "all mixed signed zero", "scope": sc, "step": "1",
+             "name": "answer", "word": "each", "args": "rows|mixed signed zero"},
+        ]
+        add_prog("computed signed zero", [
+            ("n", "field", 'row|"x"'),
+            ("neg", "times", "n|-1"),
+            ("answer", "with", 'row|"existing"|neg'),
+        ])
+        con.execute("DELETE FROM srcdata")
+        con.executemany("INSERT INTO srcdata VALUES (?, ?, ?)", [(-0.0, "old", "s"), (0.0, "old", "s"), (0, "old", "s")])
+        nr_rows = con.execute(cp.to_sql(lang, "new row signed zero", sc, "srcdata")).fetchall()
+        nr_parsed = [json.loads(r[0]) for r in nr_rows]
+        self.assertEqual(nr_parsed[0]["flat"].hex(), (-0.0).hex())
+        self.assertEqual(nr_parsed[0]["nested"]["v"].hex(), (-0.0).hex())
+        self.assertEqual(nr_parsed[1]["flat"].hex(), (0.0).hex())
+        self.assertEqual(nr_parsed[1]["nested"]["v"].hex(), (0.0).hex())
+        self.assertEqual(nr_parsed[2]["flat"], 0)
+        self.assertIs(nr_parsed[2]["nested"]["v"], True)
+        for pname in ("mixed signed zero", "all mixed signed zero"):
+            m_parsed = [json.loads(r[0])["m"] for r in con.execute(cp.to_sql(lang, pname, sc, "srcdata")).fetchall()]
+            self.assertEqual(m_parsed[0].hex(), (-0.0).hex())
+            self.assertEqual(m_parsed[1].hex(), (0.0).hex())
+            self.assertEqual(m_parsed[2], {"k": 0})
+        c_parsed = [json.loads(r[0])["existing"] for r in con.execute(cp.to_sql(lang, "computed signed zero", sc, "srcdata")).fetchall()]
+        self.assertEqual(c_parsed[0].hex(), (0.0).hex())
+        self.assertEqual(c_parsed[1].hex(), (-0.0).hex())
+        self.assertEqual(c_parsed[2], 0)
 
         # 3. Non-scalar values (days from, group, count each) inside `with` on source or new row raise NoSQL, never TypeError.
         add_prog("patch dates", [

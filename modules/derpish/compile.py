@@ -1678,20 +1678,32 @@ _SQL_EXACT_JSON_REAL_PROBE = (
 )
 
 
+def _sql_is_neg_zero(v):
+    """Detect IEEE-754 negative zero (-0.0) in SQLite.
+
+    SQLite's json_quote(-0.0) and CAST(-0.0 AS TEXT) emit '0.0' across all versions
+    (3.40.1 through 3.54.1+), while atan2(-0.0, -1.0) = -pi < 0 and atan2(+0.0, -1.0) = +pi > 0.
+    """
+    return "(typeof(%s) = 'real' AND %s = 0.0 AND atan2(%s, -1.0) < 0.0)" % (v, v, v)
+
+
 def _sql_json_bad_real(v):
     # Catch non-finite REALs (+inf/-inf -> v - v IS NULL) and any REAL that SQLite JSON1
     # would silently round on serialization (e.g. 1.0000000000000002 -> 1.0, or on SQLite < 3.53
     # 5.6597103977770296 -> 5.65971039777703 where SQLite's own sqlite3AtoF can mis-round back by 1 ULP).
+    # Signed zero (-0.0) is emitted explicitly via json('-0.0') / '-0.0' in _sql_json_value_expr and
+    # _sql_json_text_expr (since SQLite's json_quote(-0.0) emits '0.0' on all versions); hold -0.0
+    # only if json('-0.0') itself fails to preserve the sign.
     # On SQLite >= 3.53 (exact 17-digit round-trip json_quote verified by _SQL_EXACT_JSON_REAL_PROBE),
-    # all finite REALs serialize bit-exact. On older SQLite (< 3.53, e.g. 3.40.1 / 3.50.4), NEVER trust
-    # CAST(text AS REAL) (sqlite3AtoF): verify via Clinger's exact IEEE-754 fast-path (M <= 2^53, |k| <= 22)
-    # using a single hardware multiply/divide of exact integer-cast REALs (10^|k| = 10^(8q) * 10^r),
+    # all other finite REALs serialize bit-exact. On older SQLite (< 3.53, e.g. 3.40.1 / 3.50.4), NEVER
+    # trust CAST(text AS REAL) (sqlite3AtoF): verify via Clinger's exact IEEE-754 fast-path (M <= 2^53,
+    # |k| <= 22) using a single hardware multiply/divide of exact integer-cast REALs (10^|k| = 10^(8q) * 10^r),
     # holding anything outside that exact domain.
     clinger = (
         "(SELECT CASE "
         "WHEN (%s < 0.0 AND substr(_jrs.value, 1, 1) <> '-') "
         "OR (%s > 0.0 AND substr(_jrs.value, 1, 1) = '-') THEN 1 "
-        "WHEN _jrd.value = '' THEN (abs(%s) <> 0.0) "
+        "WHEN _jrd.value = '' THEN (abs(%s) <> 0.0 OR substr(_jrs.value, 1, 1) = '-') "
         "WHEN _jrd.value GLOB '*[^0-9]*' THEN 1 "
         "WHEN length(_jrd.value) > 16 "
         "OR (length(_jrd.value) = 16 AND CAST(_jrd.value AS INTEGER) > 9007199254740992) THEN 1 "
@@ -1715,9 +1727,10 @@ def _sql_json_bad_real(v):
     return (
         "(CASE WHEN typeof(%s) <> 'real' THEN 0 "
         "WHEN (%s - %s) IS NULL THEN 1 "
+        "WHEN (%s = 0.0 AND atan2(%s, -1.0) < 0.0) THEN (json('-0.0') <> '-0.0') "
         "WHEN json_valid(json_quote(%s)) = 0 THEN 1 "
         "WHEN %s THEN CAST(json_quote(%s) AS REAL) <> %s "
-        "ELSE %s END)" % (v, v, v, v, _SQL_EXACT_JSON_REAL_PROBE, v, v, clinger)
+        "ELSE %s END)" % (v, v, v, v, v, v, _SQL_EXACT_JSON_REAL_PROBE, v, v, clinger)
     )
 
 
@@ -1736,21 +1749,31 @@ def _sql_bool_either(cond_val, t_flag, f_flag):
 
 
 def _sql_json_value_expr(v, bool_flag):
-    if bool_flag is None:
-        return v
     if bool_flag == "1":
         return "json(CASE WHEN %s IS NULL THEN 'null' WHEN %s THEN 'true' ELSE 'false' END)" % (v, v)
+    if _sql_is_plain_literal(v):
+        if bool_flag is None:
+            return v
+        return ("json(CASE WHEN %s THEN (CASE WHEN %s IS NULL THEN 'null' WHEN %s THEN 'true' ELSE 'false' END) "
+                "ELSE json_quote(%s) END)" % (bool_flag, v, v, v))
+    if bool_flag is None:
+        return "(CASE WHEN %s THEN json('-0.0') ELSE %s END)" % (_sql_is_neg_zero(v), v)
     return ("json(CASE WHEN %s THEN (CASE WHEN %s IS NULL THEN 'null' WHEN %s THEN 'true' ELSE 'false' END) "
-            "ELSE json_quote(%s) END)" % (bool_flag, v, v, v))
+            "WHEN %s THEN '-0.0' ELSE json_quote(%s) END)" % (bool_flag, v, v, _sql_is_neg_zero(v), v))
 
 
 def _sql_json_text_expr(v, bool_flag):
-    if bool_flag is None:
-        return "json_quote(%s)" % v
     if bool_flag == "1":
         return "(CASE WHEN %s IS NULL THEN 'null' WHEN %s THEN 'true' ELSE 'false' END)" % (v, v)
+    if _sql_is_plain_literal(v):
+        if bool_flag is None:
+            return "json_quote(%s)" % v
+        return ("(CASE WHEN %s THEN (CASE WHEN %s IS NULL THEN 'null' WHEN %s THEN 'true' ELSE 'false' END) "
+                "ELSE json_quote(%s) END)" % (bool_flag, v, v, v))
+    if bool_flag is None:
+        return "(CASE WHEN %s THEN '-0.0' ELSE json_quote(%s) END)" % (_sql_is_neg_zero(v), v)
     return ("(CASE WHEN %s THEN (CASE WHEN %s IS NULL THEN 'null' WHEN %s THEN 'true' ELSE 'false' END) "
-            "ELSE json_quote(%s) END)" % (bool_flag, v, v, v))
+            "WHEN %s THEN '-0.0' ELSE json_quote(%s) END)" % (bool_flag, v, v, _sql_is_neg_zero(v), v))
 
 
 def _sql_flat_or(preds):

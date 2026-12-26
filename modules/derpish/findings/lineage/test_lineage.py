@@ -180,6 +180,14 @@ def run_all(n):
     caught, total = mutants(T)
     print("mutants: %d of %d caught" % (caught, total))
     zero_gap(T)
+    import test_lineage_all_ops as TAO
+    suite = unittest.defaultTestLoader.loadTestsFromModule(TAO)
+    res = unittest.TestResult()
+    suite.run(res)
+    for _t, err in res.errors + res.failures:
+        print(err)
+    check(res.wasSuccessful() and res.testsRun > 0, "all-ops suite (%d tests, %d failures, %d errors)" % (
+        res.testsRun, len(res.failures), len(res.errors)))
     print("%d checks, %d failed" % tuple(CHECKS))
     return CHECKS
 

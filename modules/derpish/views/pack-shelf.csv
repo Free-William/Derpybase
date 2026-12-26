@@ -31,6 +31,7 @@ business/library circulation,library-circulation,1,business/library circulation,
 business/order disputes,order-disputes,1,business/order disputes,area
 business/rain tank,rain-tank,1,business/rain tank,area
 business/receipt scope,receipt-scope,2,business/receipt scope,area
+business/repair shop,repair-shop,1,business/repair shop,area
 business/reporting,bi,3,business/reporting,area
 business/service hours,service-hours,1,business/service hours,area
 business/ticketing,ticketing,1,business/ticketing,area
@@ -59,6 +60,7 @@ checked retention by subtraction,bi,3,business/reporting,verb
 checked score order,bi,3,business/reporting,verb
 checked slot end,booking,1,calendar/booking,verb
 checked slot start,booking,1,calendar/booking,verb
+checked state,repair-shop,1,business/repair shop,verb
 circulation report,library-circulation,1,business/library circulation,verb
 claim,tabletop,1,games/tabletop/in character,term
 clerk,tabletop,1,games/tabletop/in character,term
@@ -270,6 +272,11 @@ receipt report,receipt-replay,1,tables/replay,verb
 receipt rev,receipt-replay,1,tables/replay,verb
 receipt units,receipt-replay,1,tables/replay,verb
 rejected stay,healthcare,1,healthcare/gearwell/stays,verb
+repair bill,repair-shop,1,business/repair shop,verb
+repair job,repair-shop,1,business/repair shop,verb
+repair line,repair-shop,1,business/repair shop,verb
+repair revision,repair-shop,1,business/repair shop,verb
+repair state,repair-shop,1,business/repair shop,verb
 resolve receipt,receipt-replay,1,tables/replay,verb
 risky places,willows,1,games/river bank,setting
 robot,healthcare,1,healthcare/gearwell,term
@@ -301,6 +308,8 @@ second day field,population-health,1,healthcare/population health,setting
 service span,service-hours,1,business/service hours,setting
 service status,service-hours,1,business/service hours,verb
 service verdict,service-hours,1,business/service hours,verb
+shop checked state,repair-shop,1,business/repair shop,verb
+shop repair bill,repair-shop,1,business/repair shop,verb
 site approximate means,bi,3,business/reporting,verb
 site checked people in both,bi,3,business/reporting,verb
 site checked people only before,bi,3,business/reporting,verb

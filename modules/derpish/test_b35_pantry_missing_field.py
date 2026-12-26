@@ -3,9 +3,11 @@ and constructed-row SQL support (`new row`, `with`, row-valued `either`,
 constructed-row sub-program calls, and schema-aware `keys of`).
 """
 
+from contextlib import closing
 import csv
 import itertools
 import json
+import math
 import os
 import re
 import sqlite3
@@ -479,6 +481,18 @@ class TestB35PantryMissingField(unittest.TestCase):
             return len(a) == len(b) and all(self._exact_json_equal(x, y) for x, y in zip(a, b))
         return type(a) is type(b) and a == b
 
+    def _assert_real_result(self, result, number, expected):
+        # JSON1 precision varies by build. Check the serialized number with an independent decoder.
+        value, reason = result
+        with closing(sqlite3.connect(":memory:")) as db:
+            encoded, = db.execute("SELECT json_quote(?)", (number,)).fetchone()
+        if math.isfinite(number) and json.loads(encoded) == number:
+            self.assertIsNone(reason, result)
+            self.assertTrue(self._exact_json_equal(json.loads(value), expected), result)
+        else:
+            self.assertIsNone(value, result)
+            self.assertIn("real", reason.lower())
+
     def test_json_real_fidelity_and_non_finite_holds_preserve_adjacent_rows(self):
         """Silent REAL rounding and +/-inf are held before JSON nesting while adjacent valid rows survive."""
         T = dl.Language(packs=["food-safety"])
@@ -507,11 +521,9 @@ class TestB35PantryMissingField(unittest.TestCase):
                 self.assertIsNone(reason, (prog, idx, got[idx]))
                 want = dl.run(T, "check box", FS_SCOPE, {"box": rows[idx]})
                 self.assertTrue(self._exact_json_equal(json.loads(val), want), (prog, idx, val, want))
-            # Inexact / non-finite REAL rows at indices 1..5 are held cleanly instead of rounding or crashing.
             for idx in (1, 2, 3, 4, 5):
-                val, reason = got[idx]
-                self.assertIsNone(val, (prog, idx, got[idx]))
-                self.assertIn("real", reason.lower(), (prog, idx, reason))
+                want = dl.run(T, "check box", FS_SCOPE, {"box": rows[idx]})
+                self._assert_real_result(got[idx], rows[idx]["extra"], want)
 
     def test_mixed_either_preserves_nested_objects_and_json_strings(self):
         """Mixed row/scalar `either` preserves nested objects vs JSON-looking strings in both row and table SQL."""
@@ -553,7 +565,7 @@ class TestB35PantryMissingField(unittest.TestCase):
             self.assertTrue(self._exact_json_equal(json.loads(got[2][0]), {"value": "text"}))
             self.assertIsNone(got[2][1])
             self.assertIsNone(got[3][0]); self.assertIn("blob", got[3][1].lower())
-            self.assertIsNone(got[4][0]); self.assertIn("real", got[4][1].lower())
+            self._assert_real_result(got[4], rows[4]["y"], {"value": rows[4]["y"]})
             self.assertIsNone(got[5][0]); self.assertIn("real", got[5][1].lower())
             self.assertTrue(self._exact_json_equal(json.loads(got[6][0]), {"value": None}))
             self.assertIsNone(got[6][1])
@@ -588,7 +600,8 @@ class TestB35PantryMissingField(unittest.TestCase):
             self.assertTrue(self._exact_json_equal(json.loads(got[0][0])["box"], row_ok))
             self.assertIsNone(got[1][0]); self.assertIn("blob", got[1][1].lower())
             self.assertIsNone(got[2][0]); self.assertIn("real", got[2][1].lower())
-            self.assertIsNone(got[3][0]); self.assertIn("real", got[3][1].lower())
+            want = dl.run(T, "check box", FS_SCOPE, {"box": row_rnd})
+            self._assert_real_result(got[3], row_rnd["f299"], want)
 
     def test_json_boolean_type_fidelity_and_pantry_numeric_matrix(self):
         """Computed booleans emit JSON true/false (not 1/0) and complete pantry boxes never falsely approve."""

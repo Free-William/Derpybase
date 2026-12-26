@@ -1,0 +1,12 @@
+path,kind,why
+apps/rowapp/blind2/,frozen,"Sealed blind-build experiment: its builds and scorers stay as recorded, never re-run as a suite"
+/findings/,evidence,"Findings folders hold recorded experiment code and outputs, not suites for the current tree"
+/runs/,evidence,"Recorded runs (model outputs, replays) kept byte for byte as evidence"
+/tries/,evidence,"Recorded tries in the timelines module, kept as evidence"
+semantic-layer/ux/test_pipeline_bridge.py,known-red,"Fails on master: the pipeline page's own gate and the kernel now disagree on stage A (kernel holds 5 HOLD-CONFLICT, the page 3; approved rows 21703 vs 21705), likely since the kernel's 12-25 cold-read fixes. Needs the kernel or page owner"
+semantic-layer/ux/test_snap_kit.py,slow,"Runs the snap kit's node mutation suite: over 400 s in a cloud container, past this job's per-file budget. It runs in the site evidence run (site/evidence.py); give it its own workflow if it should gate pull requests"
+semantic-layer/ux/test_studio_,needs-build,"Studio page suites: they need the built store (studio_bridge.py writes store.json) and drive studio.html under node, which stalls in cloud containers. site/evidence.py runs them on a box; a Studio workflow that builds first would be their CI home"
+semantic-layer/ux/test_tall_table_bridge.py,known-red,Fails on master: the kernel's stage-A store row count no longer matches semantic-layer/ux/pipeline.json (same drift as test_pipeline_bridge). Needs pipeline.json regenerated or the kernel change reviewed
+tools/property-rows/test_properties.py,known-red,"Fails on master: property P03 copies modules/data-io/readers.py into a temp tree, but readers.py now also reads kernel/rows/term-attrs.csv, which the copy leaves out, so every variant crashes"
+tools/review-prepass/test_prepass.py,known-red,Fails on master in C14 for the same reason as tools/property-rows (P03's temp tree lacks kernel/rows/term-attrs.csv); still red after PR 1200
+modules/derpish/test_b35_pantry_missing_field.py,known-red,"Fails on master since PR 1195 (12-26 00:38Z): 3 of its checks on REAL/JSON holds and mixed either fail (seen with Python 3.13.18 and SQLite 3.55.0 in a cloud container; may depend on the SQLite build). Box agents asked to confirm the cause"

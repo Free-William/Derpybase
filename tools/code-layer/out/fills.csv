@@ -128,11 +128,11 @@ T004,py:apps/rowapp/packs/service-desk/make_sample.py::edge,1,arg,b
 T004,py:apps/rowapp/packs/service-desk/make_sample.py::edge,2,name,b
 T004,py:apps/rowapp/packs/work-tracking/make_sample.py::edge,1,arg,batch
 T004,py:apps/rowapp/packs/work-tracking/make_sample.py::edge,2,name,batch
-T005,py:bench/pinwheel_bench.py::sha256_file,1,def,sha256_file
-T005,py:bench/pinwheel_bench.py::sha256_file,2,arg,path
-T005,py:bench/pinwheel_bench.py::sha256_file,3,name,path
-T005,py:bench/pinwheel_bench.py::sha256_file,4,name,f
-T005,py:bench/pinwheel_bench.py::sha256_file,5,const,16
+T005,py:testing/bench/pinwheel_bench.py::sha256_file,1,def,sha256_file
+T005,py:testing/bench/pinwheel_bench.py::sha256_file,2,arg,path
+T005,py:testing/bench/pinwheel_bench.py::sha256_file,3,name,path
+T005,py:testing/bench/pinwheel_bench.py::sha256_file,4,name,f
+T005,py:testing/bench/pinwheel_bench.py::sha256_file,5,const,16
 T005,py:installer/connect.py::_sha256,1,def,_sha256
 T005,py:installer/connect.py::_sha256,2,arg,p
 T005,py:installer/connect.py::_sha256,3,name,p
@@ -997,9 +997,9 @@ P014,py:modules/pbi-blend/pbi_blend.py::pbi_receipt@14,3,const,'held: '
 P014,py:modules/pbi-blend/pbi_blend.py::pbi_receipt@15,1,name,x
 P014,py:modules/pbi-blend/pbi_blend.py::pbi_receipt@15,2,const,'refused'
 P014,py:modules/pbi-blend/pbi_blend.py::pbi_receipt@15,3,const,'refused: '
-P015,py:bench/pinwheel_bench.py::sha256_file@1,1,name,path
-P015,py:bench/pinwheel_bench.py::sha256_file@1,2,name,f
-P015,py:bench/pinwheel_bench.py::sha256_file@1,3,const,16
+P015,py:testing/bench/pinwheel_bench.py::sha256_file@1,1,name,path
+P015,py:testing/bench/pinwheel_bench.py::sha256_file@1,2,name,f
+P015,py:testing/bench/pinwheel_bench.py::sha256_file@1,3,const,16
 P015,py:installer/connect.py::_sha256@1,1,name,p
 P015,py:installer/connect.py::_sha256@1,2,name,fh
 P015,py:installer/connect.py::_sha256@1,3,const,20
@@ -1014,12 +1014,12 @@ P016,py:modules/homes/test_studio.py::Homes.test_atlas_seal_and_branches_are_che
 P016,py:modules/homes/test_studio.py::Homes.test_bridges_and_emblems_name_real_homes@2,1,const,'S10 bridge'
 P017,py:installer/connect.py::log_wake@3,1,name,WAKE_LOG
 P017,py:installer/connect.py::_receipt@3,1,name,cols
-P019,py:coordination/ledger.py::load@3,1,const,'coordination-dictionary'
-P019,py:coordination/ledger.py::load@3,2,const,'coordination/ledger.py'
-P019,py:coordination/ledger.py::load@3,3,name,terms
-P019,py:project/build_project.py::load@3,1,const,'project-dictionary'
-P019,py:project/build_project.py::load@3,2,const,'project/build_project.py'
-P019,py:project/build_project.py::load@3,3,name,TERMS
+P019,py:team/coordination/ledger.py::load@3,1,const,'coordination-dictionary'
+P019,py:team/coordination/ledger.py::load@3,2,const,'team/coordination/ledger.py'
+P019,py:team/coordination/ledger.py::load@3,3,name,terms
+P019,py:team/project/build_project.py::load@3,1,const,'project-dictionary'
+P019,py:team/project/build_project.py::load@3,2,const,'team/project/build_project.py'
+P019,py:team/project/build_project.py::load@3,3,name,TERMS
 P021,py:modules/dossier/dossier.py::main@2,1,const,'--dir'
 P021,py:modules/dossier/dossier.py::main@2,2,name,argv
 P021,py:modules/dossier/dossier.py::main@2,3,name,d
@@ -1273,8 +1273,8 @@ P055,py:modules/bi-blend/blend.py::publish@11,1,name,files
 P055,py:modules/bi-blend/blend.py::publish@11,2,name,out
 P057,py:apps/rowapp/rowapp.py::write_page@5,1,const,'app.html'
 P057,py:apps/rowapp/rowapp.py::write_page@5,2,name,page
-P057,py:bench/pinwheel_bench.py::build_packet@15,1,const,'PACKET-SHA256SUMS'
-P057,py:bench/pinwheel_bench.py::build_packet@15,2,name,text
+P057,py:testing/bench/pinwheel_bench.py::build_packet@15,1,const,'PACKET-SHA256SUMS'
+P057,py:testing/bench/pinwheel_bench.py::build_packet@15,2,name,text
 P058,py:modules/history/test_history.py::rows_copy@1,1,name,h
 P058,py:modules/library/test_library.py::fixture_dir@1,1,name,L
 P059,py:modules/fleet/box.py::save@1,1,name,BOX
@@ -1457,18 +1457,18 @@ P116,py:modules/pbi-improve/test_pbi_improve.py::Step5Write.test_a_failed_write_
 P116,py:modules/pbi-improve/test_pbi_improve.py::Step5Write.test_a_failed_write_leaves_nothing_behind@2,2,const,'Time'
 P116,py:modules/pbi-improve/test_pbi_improve.py::Step5Write.test_line_endings_and_bom_are_kept@5,1,const,'column:dim_payer[payer_name]'
 P116,py:modules/pbi-improve/test_pbi_improve.py::Step5Write.test_line_endings_and_bom_are_kept@5,2,const,'Coverage'
-P117,py:project/test_project.py::test_01_gate@2,1,name,ok
-P117,py:project/test_project.py::test_01_gate@2,2,const,'item:x'
-P117,py:project/test_project.py::test_01_gate@2,3,const,'title'
-P117,py:project/test_project.py::test_01_gate@2,4,const,'A test item'
-P117,py:project/test_project.py::test_01_gate@2,5,const,'short'
-P117,py:project/test_project.py::test_01_gate@2,6,const,'the test item'
-P117,py:project/test_project.py::test_08_references_resolve@0,1,name,bad
-P117,py:project/test_project.py::test_08_references_resolve@0,2,const,'ev:t-ref'
-P117,py:project/test_project.py::test_08_references_resolve@0,3,const,'item'
-P117,py:project/test_project.py::test_08_references_resolve@0,4,const,'item:nope'
-P117,py:project/test_project.py::test_08_references_resolve@0,5,const,'kind'
-P117,py:project/test_project.py::test_08_references_resolve@0,6,const,'run'
+P117,py:team/project/test_project.py::test_01_gate@2,1,name,ok
+P117,py:team/project/test_project.py::test_01_gate@2,2,const,'item:x'
+P117,py:team/project/test_project.py::test_01_gate@2,3,const,'title'
+P117,py:team/project/test_project.py::test_01_gate@2,4,const,'A test item'
+P117,py:team/project/test_project.py::test_01_gate@2,5,const,'short'
+P117,py:team/project/test_project.py::test_01_gate@2,6,const,'the test item'
+P117,py:team/project/test_project.py::test_08_references_resolve@0,1,name,bad
+P117,py:team/project/test_project.py::test_08_references_resolve@0,2,const,'ev:t-ref'
+P117,py:team/project/test_project.py::test_08_references_resolve@0,3,const,'item'
+P117,py:team/project/test_project.py::test_08_references_resolve@0,4,const,'item:nope'
+P117,py:team/project/test_project.py::test_08_references_resolve@0,5,const,'kind'
+P117,py:team/project/test_project.py::test_08_references_resolve@0,6,const,'run'
 P118,py:semantic-layer/ux/embed.py::byom_js@2,1,const,'window.BYOM_ROWS='
 P118,py:semantic-layer/ux/embed.py::byom_js@2,2,const,'byom'
 P118,py:semantic-layer/ux/embed.py::byom_js@2,3,const,'byom.js'

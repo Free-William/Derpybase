@@ -1,0 +1,10 @@
+regex,kind,why
+(?<![\w.])open\(,read,"A file opened directly is read from the world, not the log, so a replay would see today's bytes"
+(?<![\w.])print\(,say,"Console output printed directly is not hashed into the log, so a replay cannot check it"
+\bdate\.today\(,now,"The clock read directly gives a replay today's date, not the run's"
+\bdatetime\.(now|utcnow)\(,now,"The clock read directly gives a replay today's time, not the run's"
+\btime\.(time|gmtime|localtime|strftime)\(,now,"The clock read directly gives a replay today's time, not the run's"
+\brandom\.,random,"Chance drawn directly is new chance in a replay; take a seed from the adapter and grow a generator from it"
+\bsecrets\.,random,"Chance drawn directly is new chance in a replay"
+\buuid[14]\(,random,"A fresh id is chance drawn directly"
+\bos\.makedirs\(,write,"Folders made directly touch the world in a replay; the adapter makes them under its root"

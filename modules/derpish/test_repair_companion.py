@@ -16,7 +16,7 @@ class Repairs(unittest.TestCase):
 
         def engines(name):
             key = name, "business/repair shop"
-            return (lambda rows: d.run(lang, *key, dict(rows=rows)),
+            return (lambda rows: d.run(lang, *key, dict(rows=rows), data="sandbox"),
                     compiler.load_python(lang, *key))
 
         events = [dict(job=j, revision=v, state=s) for j, v, s in [

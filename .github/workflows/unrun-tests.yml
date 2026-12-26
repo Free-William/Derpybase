@@ -1,0 +1,38 @@
+# Tests no other workflow runs (tools/unrun-tests): every tracked test_*.py that no workflow file names runs
+# here, so a suite can't go red on master unseen once its pull request merges. On 12-26, 110 files were in that
+# state and two were red. Skips live in tools/unrun-tests/rows/skip.csv, each with a why.
+name: unrun-tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unrun-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test-only dependencies (pytest for plain test functions; what the suites import or call)
+        run: |
+          python -m pip install pytest duckdb tzdata numpy pyyaml
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: The runner's own tests
+        run: python tools/unrun-tests/test_unrun.py
+      - name: What runs here, and what rows/skip.csv leaves out and why
+        run: python tools/unrun-tests/unrun.py --list
+      - name: Run every test file no other workflow names
+        run: python tools/unrun-tests/unrun.py

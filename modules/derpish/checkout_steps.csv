@@ -1,0 +1,25 @@
+mode,step,name,word,args
+both,1,end,field,"it|""cutoff"""
+both,2,day zero,read date,"end|""iso"""
+both,3,first,field,"it|""issued"""
+both,4,first empty,is empty,first
+both,5,first day,read date,"first|""iso"""
+both,6,last,field,"it|""due"""
+both,7,last empty,is empty,last
+both,8,last day,read date,"last|""iso"""
+both,9,back,field,"it|""returned"""
+both,10,back empty,is empty,back
+both,11,back day,read date,"back|""iso"""
+both,12,after,is before,day zero|first day
+both,13,started,not,after
+both,14,before,is before,last day|day zero
+both,15,later,is before,day zero|back day
+both,16,out then,either,back empty|1|later
+both,17,first check,held when,"first empty|started|""no first day"""
+both,18,last check,held when,"last empty|before|""no last day"""
+loan snapshot,19,late,both,last check|out then
+loan snapshot,20,answer,both,first check|late
+checked snapshot,19,bad day,field,"it|""bad"""
+checked snapshot,20,back check,held when,"bad day|out then|""bad back day"""
+checked snapshot,21,late,both,last check|back check
+checked snapshot,22,answer,both,first check|late

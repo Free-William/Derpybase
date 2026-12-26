@@ -31,7 +31,7 @@ def broken(name, change):
 
 
 def test_clean():
-    check(W.check() == [], "rows pass W1-W11")
+    check(W.check() == [], "rows pass W1-W12")
     out, total = W.roots_view()
     check(sum(r["host lines"] for r in out) == total, "every measured host line lands in exactly one root")
 
@@ -55,6 +55,10 @@ def test_breaks():
          "a responsible-Derpish gap with no first step"),
         ("responsible", lambda r: [dict(x, ours_today="yes", evidence="") if x["id"] == "R3" else x for x in r], "W11",
          "a standard marked met with no evidence"),
+        ("documents", lambda r: [dict(x, standards="D99") if x["kind"] == "code" else x for x in r], "W12",
+         "a document kind naming no known standard"),
+        ("documents", lambda r: [x for x in r if "D6" not in x["standards"]], "W12",
+         "a documents standard no document kind names"),
     ]
     for name, change, code, what in cases:
         with broken(name, change):
@@ -68,8 +72,10 @@ def test_lut():
     import csv
     table = list(csv.DictReader(open(os.path.join(HERE, "tries", "lut", "table.csv"), encoding="utf-8")))
     gate = W.rd(os.path.join(L.KDIR, "gate.csv"))
-    check([int(t["gate row"]) for t in table] == [int(float(g["order"])) for g in gate],
-          "the folded table has one rule per gate row, in gate order")
+    seq = [int(t["gate row"]) for t in table]
+    runs = [g for i, g in enumerate(seq) if i == 0 or seq[i - 1] != g]
+    check(runs == [int(float(g["order"])) for g in gate],
+          "the folded table covers every gate row once, in gate order (a row meaning either of two facts takes two rules)")
 
 
 if __name__ == "__main__":

@@ -130,7 +130,7 @@ Each mark is one evidence row: its colour is the model family that produced it, 
 
 Built with: The project's own rows, drawn by a view.
 
-Read more: [The project itself, on DERPYBase](../../project/README.md) · added 2026-12-04
+Read more: [The project itself, on DERPYBase](../../team/project/README.md) · added 2026-12-04
 
 ---
 

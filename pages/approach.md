@@ -8,7 +8,7 @@
 
 **Curate the facts, what they mean and how they fit together once. Generate the view each person or AI needs.**
 
-**This is a curation-first perspective.** Most information work is document-first: what people need to look up later is scattered across policies, procedures, spreadsheets, specs and code, and code, just one form of documentation, got curated first, so it became the only trusted copy. Curation-first keeps the building blocks true first, and every document, code included, is built from them and checked against them. This page is how that works; [the standards](../modules/timelines/why-hard/README.md#a-second-lens-the-timeline-where-curation-won) list what's still to do.
+**This is a curation-first perspective.** Most information work is document-first: what people need to look up later is scattered across policies, procedures, spreadsheets, notes and code, which is one more form of documentation, each copy kept in step by hand. Curation-first curates the facts, their meaning, the rules and the decisions first; where DERPYBase generates a table, a page or code from them, it checks the result against them. This page is how that works; [the standards](../modules/timelines/why-hard/README.md#a-second-lens-the-timeline-where-curation-won) list what's still to do.
 
 A claims analyst wants a table. A data steward wants to know who approved the definition of "paid amount". An AI assistant needs to know which figures it can safely add up. All three are asking about the same information. In most shops it gets explained three times, in three places, and the three explanations drift apart. DERPYBase keeps one curated record and draws all three from it.
 

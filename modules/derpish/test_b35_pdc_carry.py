@@ -292,9 +292,15 @@ class PdcCarryTest(unittest.TestCase):
 
     def test_exact_q1_90d_and_q2_91d_boundaries_and_holds(self):
         # Default Q1 90-day window (2026-01-01..2026-03-31): 72/90 = 4/5 adherent, 71/90 not
+        ends_l, ends_s = self._compile_three(self.T, SCOPE, "pdc shifted end dates")
         days_l, days_s = self._compile_three(self.T, SCOPE, "pdc shifted days")
         ratio_l, ratio_s = self._compile_three(self.T, SCOPE, "pdc shifted ratio")
         adh_l, adh_s = self._compile_three(self.T, SCOPE, "pdc shifted adherent")
+        # Empty history [] must remain valid across all four outputs
+        self._assert_three(self.T, SCOPE, "pdc shifted end dates", [], [], ends_l, ends_s)
+        self._assert_three(self.T, SCOPE, "pdc shifted days", [], 0, days_l, days_s)
+        self._assert_three(self.T, SCOPE, "pdc shifted ratio", [], Fraction(0, 90), ratio_l, ratio_s)
+        self._assert_three(self.T, SCOPE, "pdc shifted adherent", [], False, adh_l, adh_s)
         for sup, want_adh in ((72, True), (71, False)):
             fills = [{"fill_date": "2026-01-01", "days_supply": sup, "status": "paid"}]
             self._assert_three(self.T, SCOPE, "pdc shifted days", fills, sup, days_l, days_s)
@@ -305,6 +311,7 @@ class PdcCarryTest(unittest.TestCase):
         pre = [{"fill_date": "2025-12-20", "days_supply": 30, "status": "paid"}]
         self._assert_three(self.T, SCOPE, "pdc shifted days", pre, 18, days_l, days_s)
         all_rev = [{"fill_date": "2026-01-10", "days_supply": 30, "status": "reversed"}]
+        self._assert_three(self.T, SCOPE, "pdc shifted end dates", all_rev, [], ends_l, ends_s)
         self._assert_three(self.T, SCOPE, "pdc shifted days", all_rev, 0, days_l, days_s)
         self._assert_three(self.T, SCOPE, "pdc shifted adherent", all_rev, False, adh_l, adh_s)
 
@@ -319,10 +326,18 @@ class PdcCarryTest(unittest.TestCase):
             self._assert_three(T2, sc2, "pdc shifted ratio", fills, Fraction(sup, 91), r2_l, r2_s)
             self._assert_three(T2, sc2, "pdc shifted adherent", fills, want_adh, a2_l, a2_s)
 
-        # Bad fills MUST hold across all 3 Python engines (including bad reversed fills)
+        # Bad fills MUST hold across all 4 outputs and all 3 Python engines (including non-dict entries and bad reversed fills)
         bad_cases = [
+            [None],                                                                     # non-record None
+            [42],                                                                       # non-record int
+            ["status"],                                                                 # non-record str
+            [[]],                                                                       # non-record list
+            [True],                                                                     # non-record bool
+            [None, {"fill_date": "2026-01-01", "days_supply": 30, "status": "paid"}],  # mixed non-record + valid
             [{"fill_date": "2026-02-29", "days_supply": 30, "status": "paid"}],        # non-leap date
             [{"fill_date": "", "days_supply": 30, "status": "paid"}],                  # blank date
+            [{"fill_date": None, "days_supply": 30, "status": "paid"}],                # None date
+            [{"fill_date": 20260101, "days_supply": 30, "status": "paid"}],            # int date
             [{"days_supply": 30, "status": "paid"}],                                   # missing fill_date
             [{"fill_date": "2026-01-01", "days_supply": 0, "status": "paid"}],         # zero supply
             [{"fill_date": "2026-01-01", "days_supply": -5, "status": "paid"}],        # negative supply
@@ -330,19 +345,24 @@ class PdcCarryTest(unittest.TestCase):
             [{"fill_date": "2026-01-01", "days_supply": 30.5, "status": "paid"}],      # float supply
             [{"fill_date": "2026-01-01", "days_supply": True, "status": "paid"}],      # bool supply
             [{"fill_date": "2026-01-01", "days_supply": 30, "status": "pending"}],     # unknown status
+            [{"fill_date": "2026-01-01", "days_supply": 30, "status": None}],          # None status
             [{"fill_date": "2026-01-01", "days_supply": 30}],                          # missing status key
             [
                 {"fill_date": "2026-01-01", "days_supply": 30, "status": "paid"},
                 {"fill_date": "2026-02-29", "days_supply": 30, "status": "reversed"},  # bad reversed fill!
             ],
         ]
+        q1_s, q1_e = dt.date(2026, 1, 1), dt.date(2026, 3, 31)
         for bad_fills in bad_cases:
+            want_ref = _ref_pqa_shift(bad_fills, q1_s, q1_e)
+            self.assertIsInstance(want_ref, dl.Held, bad_fills)
             for prog, l_fn, s_fn in (
+                ("pdc shifted end dates", ends_l, ends_s),
                 ("pdc shifted days", days_l, days_s),
                 ("pdc shifted ratio", ratio_l, ratio_s),
                 ("pdc shifted adherent", adh_l, adh_s),
             ):
-                got = self._assert_three(self.T, SCOPE, prog, bad_fills, dl.Held("bad"), l_fn, s_fn)
+                got = self._assert_three(self.T, SCOPE, prog, bad_fills, want_ref, l_fn, s_fn)
                 self.assertIsInstance(got, dl.Held, (prog, bad_fills))
 
         # Inverted window (@window end < @window start) must hold

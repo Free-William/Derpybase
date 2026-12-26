@@ -25,24 +25,14 @@ fill supply,healthcare/population health/pharmacy,2,too small,less than,supply|1
 fill supply,healthcare/population health/pharmacy,3,checked,held when,"too small|supply|""days supply must be positive"""
 fill supply,healthcare/population health/pharmacy,4,too long,more than,checked|@max days supply
 fill supply,healthcare/population health/pharmacy,5,answer,held when,"too long|checked|""days supply exceeds limit"""
-fill status,healthcare/population health/pharmacy,1,fields,keys of,fill
-fill status,healthcare/population health/pharmacy,2,has status,is one of,"""status""|fields"
-fill status,healthcare/population health/pharmacy,3,no status,not,has status
-fill status,healthcare/population health/pharmacy,4,missing,unsure as,"""missing""|""unknown fill status"""
-fill status,healthcare/population health/pharmacy,5,status,field,"fill|""status"""
-fill status,healthcare/population health/pharmacy,6,allowed,is one of,status|@allowed statuses
-fill status,healthcare/population health/pharmacy,7,bad,not,allowed
-fill status,healthcare/population health/pharmacy,8,checked,held when,"bad|status|""unknown fill status"""
-fill status,healthcare/population health/pharmacy,9,answer,either,no status|missing|checked
-fill start,healthcare/population health/pharmacy,1,fields,keys of,fill
-fill start,healthcare/population health/pharmacy,2,has date,is one of,"""fill_date""|fields"
-fill start,healthcare/population health/pharmacy,3,no date,not,has date
-fill start,healthcare/population health/pharmacy,4,missing,unsure as,"""missing""|""missing fill date"""
-fill start,healthcare/population health/pharmacy,5,text,field,"fill|""fill_date"""
-fill start,healthcare/population health/pharmacy,6,empty text,is empty,text
-fill start,healthcare/population health/pharmacy,7,checked,held when,"empty text|text|""missing fill date"""
-fill start,healthcare/population health/pharmacy,8,chosen,either,no date|missing|checked
-fill start,healthcare/population health/pharmacy,9,answer,read date,"chosen|""iso"""
+fill status,healthcare/population health/pharmacy,1,status,look up,"fill|""status"""
+fill status,healthcare/population health/pharmacy,2,allowed,is one of,status|@allowed statuses
+fill status,healthcare/population health/pharmacy,3,bad,not,allowed
+fill status,healthcare/population health/pharmacy,4,answer,held when,"bad|status|""unknown fill status"""
+fill start,healthcare/population health/pharmacy,1,text,look up,"fill|""fill_date"""
+fill start,healthcare/population health/pharmacy,2,empty text,is empty,text
+fill start,healthcare/population health/pharmacy,3,checked,held when,"empty text|text|""missing fill date"""
+fill start,healthcare/population health/pharmacy,4,answer,read date,"checked|""iso"""
 fill checked,healthcare/population health/pharmacy,1,start,fill start,fill
 fill checked,healthcare/population health/pharmacy,2,supply,fill supply,fill
 fill checked,healthcare/population health/pharmacy,3,status,fill status,fill

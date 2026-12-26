@@ -556,7 +556,22 @@ def back7():
         shutil.rmtree(d, ignore_errors=True)
 
 
-TESTS = [low2, low3, low5, low7, low8, sweep, back1_duckdb, back2_c, back2_rust, back5, back6, pile1, pile2, back7]
+
+# ---- KERN-3: a rung is live only when everything its runner imports is there -------------------------------------
+def kern3():
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), "choose"))
+    import choose
+    rungs = {r["rung"]: r for r in csv.DictReader(open(os.path.join(os.path.dirname(HERE), "choose", "rungs.csv"),
+                                                       encoding="utf-8"))}
+    need = {k: set(rungs[k]["needs"].split()) for k in ("c", "duckdb")}
+    ok({"cmd:clang", "py:numpy"} <= need["c"], "KERN-3 the c rung needs clang and numpy (dkernel.lanes): %s" % rungs["c"]["needs"])
+    ok({"py:duckdb", "py:pandas", "py:numpy"} <= need["duckdb"],
+       "KERN-3 the duckdb rung needs duckdb, pandas (lower.Program.frame) and numpy (dkernel.lanes): %s" % rungs["duckdb"]["needs"])
+    ok(choose.needs_met("python cmd:sh") and not choose.needs_met("cmd:sh py:c53_no_such_package"),
+       "KERN-3 needs_met requires every need in the list")
+
+
+TESTS = [low2, low3, low5, low7, low8, sweep, back1_duckdb, back2_c, back2_rust, back5, back6, pile1, pile2, back7, kern3]
 
 
 def main():

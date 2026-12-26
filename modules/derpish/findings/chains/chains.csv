@@ -80,6 +80,7 @@ modules/derpish/packs/receipt-scope/steps.csv,latest row,business/receipt scope,
 modules/derpish/packs/receipt-scope/steps.csv,latest units,business/receipt scope,answer,3,4,3,8,yes,checked.else,dead
 modules/derpish/packs/receipt-scope/steps.csv,one order,business/receipt scope,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/receipt-scope/steps.csv,group receipts,business/receipt scope,answer,2,3,2,4,yes,,ok
+modules/derpish/packs/repair-shop/steps.csv,checked state,business/repair shop,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/service-hours/steps.csv,meter hour,business/service hours,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/service-hours/steps.csv,service verdict,business/service hours,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/service-hours/steps.csv,service status,business/service hours,answer,8,9,8,256,yes,,ok

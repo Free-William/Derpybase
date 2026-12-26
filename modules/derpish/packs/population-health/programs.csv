@@ -1,9 +1,9 @@
-program,scope,takes,gives,says,about,source
-came back within 30 days,healthcare/population health,pair,answer,whether the member of {1} came back within 30 days,"The days from going out to coming back in, both counted, are within the 31 allowed.",CMS 30-day readmission (simplified: every stay counts)
-could have been prevented,healthcare/population health,stay,answer,whether {1} could have been prevented,Yes when the stay carries a prevention number.,AHRQ PQI v2025 (via answer_key pqi)
-came through the er,healthcare/population health,stay,answer,whether {1} came through the er,Yes when the stay started in the emergency room.,answer_key via_ed
-is high risk,healthcare/population health,year,answer,whether {1} is high risk,Yes when the member's year sits in one of the top two tiers.,score.py risk_tier
-is frail,healthcare/population health,year,answer,whether {1} is frail,Yes when the member's frailty band is high.,HFRS band
-high risk members,healthcare/population health,years,kept,the high risk members of {1},Keep only the member years in the top two tiers.,score.py risk_tier
-is unclassified year,healthcare/population health,year,answer,whether {1} has no risk tier,Yes when a year row lacks the risk tier field.,B35 pack gaps
-checked high risk members,healthcare/population health,years,high risk|unclassified,the checked high risk members of {1},Separate years without a risk tier from classified lower risk years before filtering.,B35 pack gaps
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+came back within 30 days,healthcare/population health,pair,answer,whether the member of {1} came back within 30 days,"The days from going out to coming back in, both counted, are within the 31 allowed.",CMS 30-day readmission (simplified: every stay counts),approved,reconstructed,merged to master
+could have been prevented,healthcare/population health,stay,answer,whether {1} could have been prevented,Yes when the stay carries a prevention number.,AHRQ PQI v2025 (via answer_key pqi),approved,reconstructed,merged to master
+came through the er,healthcare/population health,stay,answer,whether {1} came through the er,Yes when the stay started in the emergency room.,answer_key via_ed,approved,reconstructed,merged to master
+is high risk,healthcare/population health,year,answer,whether {1} is high risk,Yes when the member's year sits in one of the top two tiers.,score.py risk_tier,approved,reconstructed,merged to master
+is frail,healthcare/population health,year,answer,whether {1} is frail,Yes when the member's frailty band is high.,HFRS band,approved,reconstructed,merged to master
+high risk members,healthcare/population health,years,kept,the high risk members of {1},Keep only the member years in the top two tiers.,score.py risk_tier,approved,reconstructed,merged to master
+is unclassified year,healthcare/population health,year,answer,whether {1} has no risk tier,Yes when a year row lacks the risk tier field.,B35 pack gaps,approved,reconstructed,merged to master
+checked high risk members,healthcare/population health,years,high risk|unclassified,the checked high risk members of {1},Separate years without a risk tier from classified lower risk years before filtering.,B35 pack gaps,approved,reconstructed,merged to master

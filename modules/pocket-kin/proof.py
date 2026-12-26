@@ -10,7 +10,7 @@ plus two speakers that keep only the Derpish they are taught (plain: the shared 
 home's expansion), to measure what an expansion adds to telling members apart, plus three stand-ins on the tiny-kaiju checks (kaiju: short lines and the @ask line for what it isn't taught;
 chatty: too many lines; guesser: answers what it isn't taught), plus the Hearth exchange scored with a perfect, a always-CONFIRM and a no-shape stand-in.
 Writes results-proof.csv. The thresholds it is judged by are rows/tellapart.csv."""
-import csv, os, random
+import os, random
 import kin
 
 HERE = os.path.dirname(os.path.abspath(__file__))

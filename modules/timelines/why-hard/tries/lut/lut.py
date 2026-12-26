@@ -5,9 +5,9 @@ Derpish Kernel fork runs as a chain of either) written once more as a lookup tab
 
 Retracing the timeline put four things side by side that are the same object: a 1960s decision table, a truth table,
 an FPGA lookup table (1985) and a bitmap index. If that holds, the gate needs no chain at all: pack the yes/no facts
-into an 11-bit key and read the outcome from a 2,048-row table. This try checks that it holds, from rows:
+into a 12-bit key and read the outcome from a 4,096-row table. This try checks that it holds, from rows:
 
-  1. lut.csv: every one of the 2,048 input combinations run through the Derpish interpreter (the spec), so the table
+  1. lut.csv: every one of the 4,096 input combinations run through the Derpish interpreter (the spec), so the table
      is generated from the gate rows and never written by hand. Rows the facts can't produce are marked.
   2. table.csv: the same table folded back into a classic decision table (Y / N / - per input, one line per rule),
      by merging combinations that share an outcome. Expanding it must give lut.csv back exactly.
@@ -35,7 +35,8 @@ import numpy as np  # noqa: E402
 # fact has three states, so it takes two bits and the pair (missing, approved) both set can't happen.
 BITS = [("bad", "bad bound is 1"), ("reversed", "to is before from"), ("link", "link part is 1"),
         ("no term", "term is missing"), ("approved", "term is approved"), ("typed", "known type is 1"),
-        ("fits", "fits type is 1"), ("disagree", "versions at least 2"), ("empty", "value is empty"),
+        ("fits", "fits type is 1"), ("disagree", "versions at least 2"),
+        ("overlaps", "overlaps is 1"), ("empty", "value is empty"),
         ("blank meant", "blank ok is 1"), ("listed", "in domain is 1")]
 N = len(BITS)
 
@@ -44,7 +45,8 @@ def fact_row(key):
     b = [(key >> i) & 1 for i in range(N)]
     return {"bad bound": b[0], "from": 10 if b[1] else 5, "to": 5 if b[1] else 10, "link part": b[2],
             "term": "missing" if b[3] else ("approved" if b[4] else "proposed"), "known type": b[5], "fits type": b[6],
-            "versions": 2 if b[7] else 1, "value": "" if b[8] else "x", "blank ok": b[9], "in domain": b[10]}
+            "versions": 2 if b[7] else 1, "overlaps": b[8], "value": "" if b[9] else "x", "blank ok": b[10],
+            "in domain": b[11]}
 
 
 NAMES = [b for b, _ in BITS]
@@ -77,13 +79,14 @@ def build_lut(T):
 
 
 def bits_of(cols):
-    """The 11-bit key per row, from the fact columns (numpy, set-wise)."""
+    """The 12-bit key per row, from the fact columns (numpy, set-wise)."""
     c = {k: np.asarray(v) for k, v in cols.items() if k not in ("term", "value")}
     term = np.asarray(cols["term"], dtype=object)
     empty = np.fromiter((v is None or (isinstance(v, str) and v.strip() == "") for v in cols["value"]), bool,
                         len(cols["value"]))
     parts = [c["bad bound"] == 1, c["to"] < c["from"], c["link part"] == 1, term == "missing", term == "approved",
-             c["known type"] == 1, c["fits type"] == 1, c["versions"] >= 2, empty, c["blank ok"] == 1, c["in domain"] == 1]
+             c["known type"] == 1, c["fits type"] == 1, c["versions"] >= 2,
+             c["overlaps"] == 1, empty, c["blank ok"] == 1, c["in domain"] == 1]
     key = np.zeros(len(empty), np.int32)
     for i, p in enumerate(parts):
         key |= p.astype(np.int32) << i
@@ -206,7 +209,7 @@ def main(n_batches=60, write=True):
     reach = sorted({o for o in lut.values() if o != "impossible"}, key=lambda o: order.get(o, 99))
     won = {o: sum(v == o for v in lut.values()) for o in reach}
     seen = {o: ref.count(o) for o in set(ref)}
-    res = [("lookup rows", 1 << N, "2^11 combinations of the gate's yes/no inputs"),
+    res = [("lookup rows", 1 << N, "2^%d combinations" % N + " of the gate's yes/no inputs"),
            ("impossible rows", sum(v == "impossible" for v in lut.values()), "keys implied.csv rules out"),
            ("gate rows reachable", "%d of %d" % (len(reach), len(order)), "|".join(reach)),
            ("combinations won per gate row", "", "|".join("%s %d" % (o, won[o]) for o in reach)),
@@ -217,7 +220,7 @@ def main(n_batches=60, write=True):
            ("rows differing from the interpreter", differ, "lookup vs Derpish interpreter"),
            ("interpreter s", round(t_interp, 4), "the spec, row by row"),
            ("C chain s", t_c if isinstance(t_c, str) else round(t_c, 4), "metal ladder C, includes lane packing"),
-           ("lookup s", round(t_lut, 4), "numpy: 11 compares to bits, one gather")]
+           ("lookup s", round(t_lut, 4), "numpy: %d compares" % N + " to bits, one gather")]
     with sink("results.csv") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["measure", "value", "note"])

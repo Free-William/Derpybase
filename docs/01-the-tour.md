@@ -6,7 +6,7 @@ The setting is **Pinwheel Population Health**, an invented company that takes da
 
 ![The flagship road, replayed in Studio from the recorded run: the payer feeds, the gate, the store and what is built from it](images/flagship-pipeline.gif)
 
-The members' names and stories are in [`cast/`](../cast/README.md). Each one is an original puppet-world character with a realistic, ordinary health problem. The eight below are the **showcase stacks**, where several hard cases pile onto one family the way they do in real life.
+The members' names and stories are in [`team/cast/`](../team/cast/README.md). Each one is an original puppet-world character with a realistic, ordinary health problem. The eight below are the **showcase stacks**, where several hard cases pile onto one family the way they do in real life.
 
 ---
 

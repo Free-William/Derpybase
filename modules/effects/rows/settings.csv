@@ -1,0 +1,6 @@
+name,meaning,default,why
+DERPY_EFFECTS,"the mode: off, live or replay",off,"One switch, read from the environment, so a script needs no new arguments to be replayable"
+DERPY_EFFECTS_LOG,the log CSV to write (live) or read (replay),,"The log is the run's intake; its path is the only thing a replay needs"
+DERPY_EFFECTS_ROOT,"a folder that stands in for the repository: reads and writes under the repository go there instead",,"Lets a live run work on a copy and a replay write its outputs aside; replay needs it so it never overwrites real files"
+DERPY_EFFECTS_CLOCK,"a fixed time for live runs, as ISO 8601 UTC",,"A live run can pin its clock; a replay ignores this, because the clock it saw is in the log"
+DERPY_EFFECTS_SEED,"a fixed seed for live runs",,"A live run can pin its chance; a replay ignores this, because the seed it saw is in the log"

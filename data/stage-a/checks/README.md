@@ -1,6 +1,6 @@
 # Stage-A static checks, run from outside
 
-[`static_checks.py`](static_checks.py) runs checks 1 to 8 of the [validation request](../../../decision-trail/validation-request-stage-a.md) (Part 2) on the frozen inputs, r6, every bullet included. It reads the inputs, the frozen decisions and the planted-case list, and never writes. Standard library only:
+[`static_checks.py`](static_checks.py) runs checks 1 to 8 of the [validation request](../../../team/decision-trail/validation-request-stage-a.md) (Part 2) on the frozen inputs, r6, every bullet included. It reads the inputs, the frozen decisions and the planted-case list, and never writes. Standard library only:
 
 ```
 cd data/stage-a/checks

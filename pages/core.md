@@ -52,7 +52,7 @@ Every part as a row, and the core and the four parts built on it (Brain Carnival
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |
 |---|---|---|
-| [The reference kernel](../kernel/README.md) | The gate and the store in about 860 lines of Python and SQLite, 193 witness checks, 66 deliberate breaks all caught |  |
+| [The reference kernel](../kernel/README.md) | The gate and the store in about 1,100 lines of Python and SQLite plus its rules as rows, 261 witness checks, 99 deliberate breaks all caught |  |
 | [The spec](../spec/DERPYbase-spec-draft-0.1-merge-5.md) | The whole design, draft 0.1 merge 5; Part 0.1 says which sections a goal needs |  |
 | [Semantic layer engine](../docs/12-the-semantic-layer.md) | Planner, relationships, transposing and result states: every architecture joined by keys, no cubes | [Studio](studio.md), [Enterprise](enterprise.md) |
 | [The viz kit](../semantic-layer/ux/viz/) | The default viewer's charts: every semantic-layer element is itself a viz, and Studio, Selves and team views draw with it | [Studio](studio.md) |
@@ -60,6 +60,7 @@ Every part as a row, and the core and the four parts built on it (Brain Carnival
 | [Row-app engine](../apps/rowapp/README.md) | One shared engine that turns a folder of CSV into a working app | [Studio](studio.md) |
 | [The semantic layer savant](../modules/savant/README.md) | A small model stored as rows that works beside the rules: it fills the gaps they leave in a warehouse's semantic layer and proposes rows for a person or a rule to approve | [Enterprise](enterprise.md) |
 | [The complete semantic layer](../spec/complete-layer/README.md) | A star, data marts and key-set filters in one layer, with no fan or chasm traps and the whole middle explorable | [Enterprise](enterprise.md) |
+| [Effects as intake](../modules/effects/README.md) | Files, the clock and chance come in as logged rows, so a run replays exactly from its log, byte for byte |  |
 <!-- parts:end -->
 
-**Try it:** `cd kernel && python3 test_derpybase_mini.py` runs 25 tests and 193 checks in a few seconds. Then the CLI quick start in [the kernel README](../kernel/README.md) shows a hold, a refusal and an approval.
+**Try it:** `cd kernel && python3 test_derpybase_mini.py` runs 41 tests and 258 checks in a few seconds. Then the CLI quick start in [the kernel README](../kernel/README.md) shows a hold, a refusal and an approval.

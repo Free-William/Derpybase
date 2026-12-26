@@ -24,7 +24,6 @@ knowledge they used). Every entry has the same timestamp, so the same load gives
 import argparse
 import csv
 import decimal
-import gzip
 import hashlib
 import io
 import json
@@ -200,9 +199,18 @@ def extract(path, parts, title):
 def open_extract(path):
     """Read a .dsx back: every part must match extract.json's bytes and sha256."""
     with zipfile.ZipFile(path) as z:
+        entries = z.namelist()
+        if len(entries) != len(set(entries)):
+            raise SystemExit("a name appears twice in the zip: %s" % sorted({n for n in entries if entries.count(n) > 1}))
+        if not entries or entries[0] != "extract.json":
+            raise SystemExit("extract.json must come first")
+        if any(i.compress_type != zipfile.ZIP_STORED for i in z.infolist()):
+            raise SystemExit("a part is compressed; a Studio extract stores every part as is")
         head = json.loads(z.read("extract.json"))
         if head.get("format") != FORMAT:
             raise SystemExit("not a Studio extract: format is %r" % head.get("format"))
+        if str(head.get("version")) != str(VERSION):
+            raise SystemExit("extract version %r; this reader knows %r" % (head.get("version"), VERSION))
         names = set(z.namelist()) - {"extract.json"}
         listed = {p["path"] for p in head["parts"]}
         if names != listed:

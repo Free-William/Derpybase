@@ -1,11 +1,11 @@
-program,scope,takes,gives,says,about,source
-read order,business/order disputes,rows,answer,read order for {1},Read order.,B35 order-disputes
-read receipt,business/order disputes,rows,answer,read receipt for {1},Read receipt.,B35 order-disputes
-read revision,business/order disputes,rows,answer,read revision for {1},Read revision.,B35 order-disputes
-read units,business/order disputes,rows,answer,read units for {1},Read units.,B35 order-disputes
-latest row,business/order disputes,rows,answer,latest row for {1},Latest row.,B35 order-disputes
-agreed units,business/order disputes,rows,answer,agreed units for {1},Agreed units.,B35 order-disputes
-known units,business/order disputes,rows,answer,known units for {1},Known units.,B35 order-disputes
-one invoice,business/order disputes,rows,answer,one invoice for {1},One invoice.,B35 order-disputes
-invoice batch,business/order disputes,rows,answer,invoice batch for {1},Hold the total if the newest units disagree. Use whole number keys and amounts.,B35 order-disputes
-known revision,business/order disputes,rows,answer,known revision for {1},Check for a whole revision number.,B35
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+read order,business/order disputes,rows,answer,read order for {1},Read order.,B35 order-disputes,approved,reconstructed,merged to master
+read receipt,business/order disputes,rows,answer,read receipt for {1},Read receipt.,B35 order-disputes,approved,reconstructed,merged to master
+read revision,business/order disputes,rows,answer,read revision for {1},Read revision.,B35 order-disputes,approved,reconstructed,merged to master
+read units,business/order disputes,rows,answer,read units for {1},Read units.,B35 order-disputes,approved,reconstructed,merged to master
+latest row,business/order disputes,rows,answer,latest row for {1},Latest row.,B35 order-disputes,approved,reconstructed,merged to master
+agreed units,business/order disputes,rows,answer,agreed units for {1},Agreed units.,B35 order-disputes,approved,reconstructed,merged to master
+known units,business/order disputes,rows,answer,known units for {1},Known units.,B35 order-disputes,approved,reconstructed,merged to master
+one invoice,business/order disputes,rows,answer,one invoice for {1},One invoice.,B35 order-disputes,approved,reconstructed,merged to master
+invoice batch,business/order disputes,rows,answer,invoice batch for {1},Hold the total if the newest units disagree. Use whole number keys and amounts.,B35 order-disputes,approved,reconstructed,merged to master
+known revision,business/order disputes,rows,answer,known revision for {1},Check for a whole revision number.,B35,approved,reconstructed,merged to master

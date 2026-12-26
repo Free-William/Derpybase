@@ -4,7 +4,7 @@
 
 *A Brain Carnival ride: every kind of mistake we have made, planted, fenced or been dared into.*
 
-319 sightings from 9 sources, filed under 52 kinds in 9 booths; 399 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 163, openai 112, google 54, human 24, tool 4.
+319 sightings from 9 sources, filed under 52 kinds in 9 booths; 405 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 163, openai 112, google 54, human 24, tool 4.
 
 Open the ride: [index.html](index.html) (two looks: the Midway and the Ledger). Dare the team: see [README.md](README.md#dare-the-team).
 
@@ -141,7 +141,7 @@ History rewritten, someone else's file reformatted, a fix made in one copy only,
 - **K50 History rewritten.** A later write silently changes what we believed at an earlier moment. *Example:* Checking today's folded state let late work erase the flags root cause needs. *Caught by:* Historical invariants probed blind. *Instead:* Append-only rows with seals; fold by order of writing.
 - **K51 Someone else's file reformatted.** A round trip through a tool rewrote what a team owns (comments, style, meaning). *Example:* PyYAML load and dump turned a one-line change into a whole-file diff. *Caught by:* Diff size against the change asked for. *Instead:* Edit in place at the smallest span; never decide meaning for them.
 - **K52 A fix in one copy only.** A fix lands in one copy, back end or word list and not the others, so they drift. *Example:* PR 518's overflow guard was not in the WGSL back end. *Caught by:* Running every back end on the same rows. *Instead:* One source of truth, or a check that every copy agrees.
-- **K53 A rule hidden in code.** A rule lives where the store can't see it (in code, in a JSON blob, in one module's own dict), so nobody can check or explain it from the rows. *Example:* Checks written only in code; literals moved to JSON files instead of rows. *Caught by:* Asking the store to explain a behaviour. *Instead:* Data first, code last: rules are rows.
+- **K53 A rule hidden in code.** A rule lives where the store can't see it (in code, in a JSON blob, in one module's own dict), so nobody can check or explain it from the rows. *Example:* Checks written only in code; literals moved to JSON files instead of rows. *Caught by:* Asking the store to explain a behaviour. *Instead:* Data first, code last, never code alone: rules are rows, and needed code keeps a rows twin.
 - **K54 Stale context outlived the rule.** A prompt, template, status file or memory keeps an old schema, name, pin or habit after the rows it came from changed. *Example:* No sighting yet: a handoff template still names a renamed column. *Caught by:* Pinning a commit or digest in every handoff and checking live rows at start. *Instead:* Generate boot text and handoffs from live rows with their pins.
 
 ## The Hedge Maze: Old fence or new hole
@@ -240,6 +240,8 @@ Source rows nobody has filed yet (check MK3). Tag each in rows/tags.csv or set i
 - forks timelines-engine/t1999-vectors-2
 - forks timelines-engine/t2019-incremental-2
 - forks account-free-share/local-smb
+- forks b35-round-row/baseline
+- forks b35-sql-holds/baseline
 - forks w13-heldout/derpy
 - forks w13-heldout/beast
 

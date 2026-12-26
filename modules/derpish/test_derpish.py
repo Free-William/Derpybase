@@ -52,6 +52,8 @@ def t1_checks():
                     "shop/bad,price,Unclear date,fixture,2024-02-30\n")
         with open(os.path.join(folder, "programs.csv"), "w", encoding="utf-8") as f:
             f.write("program,scope,takes,gives\nquote,,price,price\n")
+        import shutil  # the program gate (R8) is core rows: a fixture folder carries the real ones
+        shutil.copy(os.path.join(HERE, "rows", "program-gate.csv"), folder)
         terms = lang.Language(folder)
 
         def quote(scope, day):
@@ -635,7 +637,7 @@ def t_month_boundaries():
                "day of row in interpreted and generated Python for " + month)
             db.execute("DELETE FROM cases")
             db.execute("INSERT INTO cases VALUES (?)", (month,))
-            ok(db.execute(sql).fetchall() == [(day.isoformat() if day else None,)],
+            ok(db.execute(sql).fetchall() == [(day.isoformat(), None) if day else (None, expected.note)],
                "SQL day of row for " + month)
 
 
@@ -951,10 +953,8 @@ def t21_compiles_to_python_and_sql():
     db.executemany("INSERT INTO dates VALUES (?)", [(x,) for x in raw_days])
     expected = []
     for x in raw_days:
-        try:
-            expected.append(lang.run(T, "day of row", "tables", {"row": {"day": x}}).isoformat())
-        except ValueError:
-            expected.append(None)
+        day = lang.run(T, "day of row", "tables", {"row": {"day": x}})
+        expected.append(None if isinstance(day, lang.Held) else day.isoformat())
     query = cc.to_sql(T, "day of row", "tables", "dates")
     ok([r[0] for r in db.execute(query + " ORDER BY rowid")] == expected,
        "SQLite day of row matches ISO calendar boundaries and whitespace, with NULL for invalid days")
@@ -1503,7 +1503,7 @@ def t43_holds_sort_last():
     ok(isinstance(O["day_before"](r, lang.dt.date.min), H) and isinstance(O["day_before"](r, None), H)
        and O["day_before"](r, lang.dt.date(2026, 1, 1)) == lang.dt.date(2025, 12, 31), "day before the first day (or no day) holds")
     import compile as cp
-    ns = {"dt": lang.dt}
+    ns = {"dt": lang.dt, "collections": lang.collections}
     for h in cp.HELPERS:
         exec(cp.inspect.getsource(h), ns)
     ok(eval("held_last(list(dict.fromkeys(xs)))", ns, {"xs": [x if not isinstance(x, H) else ns["Held"](x.note) for x in xs]})[:3] == ["", "a", "b"],
@@ -1578,7 +1578,7 @@ def t44_high_shortcuts_for_hearth():
        "an empty list: share and average hold, every one of nothing says yes")
     import compile as cp
     tpl = cp.templates(lang.Language(), "python")
-    ns = {"dt": lang.dt}
+    ns = {"dt": lang.dt, "collections": lang.collections}
     for h in cp.HELPERS:
         exec(cp.inspect.getsource(h), ns)
     exec(cp.inspect.getsource(cp._groups_by).replace("_groups_by", "groups_by"), ns)
@@ -1680,7 +1680,7 @@ def t46_empty_lists_hold_in_python():
     2,792 full schedules, where Derpish holds. The same for last of, newest of and oldest of."""
     import compile as cp
     tpl = cp.templates(lang.Language(), "python")
-    ns = {"dt": lang.dt}
+    ns = {"dt": lang.dt, "collections": lang.collections}
     for h in cp.HELPERS:
         exec(cp.inspect.getsource(h), ns)
     got = {w: eval(cp.fill(tpl[w], ["xs", "key"]), ns, {"xs": [], "key": lambda x: x})
@@ -1715,23 +1715,6 @@ def t47_outer_program_names():
         ok(not lang.round_trip(T, *key) and all(
             lang.run(T, *key, dict(left=a, right=b)) == b == ns["answer"](a, b) == loaded(a, b)
             for a, b in pairs), "%r picks right in both input orders" % name)
-
-
-def t_python_docstrings():
-    """C55. Row text survives both standalone export and loading, including public wrappers."""
-    import compile as cp
-    t = lang.Language()
-    key = ("day level", "calendar")
-    day = D(2026, 12, 21)
-    row = t.programs[key]
-    for about in (r"Read day\Up", r"Read day\next", 'Read "day"', "one\r\ntwo", "a\0b"):
-        row["about"] = about
-        expected = "%s (%s, set at %s)" % (about, row["says"], row["scope"])
-        ns = {}
-        exec(cp.to_python(t, *key), ns)
-        want = lang.run(t, *key, {"day": day})
-        ok(all(fn(day) == want == day and fn.__doc__ == expected
-               for fn in (ns["answer"], cp.load_python(t, *key))), "literal description " + repr(about))
 
 
 def t_python_docstrings():
@@ -2718,6 +2701,18 @@ def t_b34_sql_held_predicates():
     (`either`, `not`, `both`, `any of`, `is`, `is one of`, `day of month`, `is empty`, `always`)."""
     import compile as cp
     import itertools
+    import json
+
+    def _norm_py_json(val):
+        if isinstance(val, dt.date):
+            return val.isoformat()
+        if isinstance(val, dict):
+            return {k: _norm_py_json(v) for k, v in val.items()}
+        if isinstance(val, list):
+            return [_norm_py_json(x) for x in val]
+        return val
+
+    from testkit import json_exact_equal as _json_exact_equal
 
     def norm_py(v):
         if isinstance(v, lang.Held):
@@ -2726,6 +2721,8 @@ def t_b34_sql_held_predicates():
             return ("val", v.isoformat())
         if isinstance(v, bool):
             return ("val", int(v))
+        if isinstance(v, dict):
+            return ("val", _norm_py_json(v))
         return ("val", v)
 
     def norm_sql(row, has_reason):
@@ -2744,6 +2741,11 @@ def t_b34_sql_held_predicates():
         if pk == "val" and pv is None:
             return sk == "null"
         if pk == "val" and sk == "val":
+            if isinstance(pv, dict) and isinstance(sv, str):
+                try:
+                    return _json_exact_equal(json.loads(sv), pv)
+                except Exception:
+                    return False
             if isinstance(pv, float) or isinstance(sv, float):
                 return abs(float(pv) - float(sv)) < 1e-9
             return pv == sv
@@ -3113,15 +3115,17 @@ def t_b34_sql_held_predicates():
         sql = cp.to_sql(L, "in the range", scope, "rows")
         fn = cp.load_python(L, "in the range", scope)
         sql_out, _ = run_sql(sql, ["month"], [{"month": m} for m, _ in mw_all])
-        for (m, expected), (got,) in zip(mw_all, sql_out):
+        for (m, expected), srow in zip(mw_all, sql_out):
+            got = srow[0]
+            reason = srow[1] if len(srow) > 1 else None
             iv = lang.run(L, "in the range", scope, {"row": {"month": m}})
             pv = fn({"month": m})
             if expected is None:
-                if not (isinstance(iv, lang.Held) and isinstance(pv, lang.Held) and got is None):
-                    mw_fails.append((scope, m, iv, pv, got))
+                if not (isinstance(iv, lang.Held) and isinstance(pv, lang.Held) and got is None and reason):
+                    mw_fails.append((scope, m, iv, pv, srow))
             else:
-                if not (iv is bool(expected) and pv is bool(expected) and got == expected):
-                    mw_fails.append((scope, m, iv, pv, got))
+                if not (iv is bool(expected) and pv is bool(expected) and got == expected and reason is None):
+                    mw_fails.append((scope, m, iv, pv, srow))
     ok(not mw_fails,
        "months-written and gearwell member months hold blank/malformed months (never true) across all three engines (%s)"
        % mw_fails[:2])

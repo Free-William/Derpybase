@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests for cloud trials: packets build from the suites' own cases, scoring uses their own scorers, known-bad
 replies are caught, and the recorded rounds still score the same from their stored replies."""
-import csv
 import json
 import os
 import sys
@@ -100,6 +99,13 @@ class Trials(unittest.TestCase):
         self.assertEqual([r["right"] for r in rows[:2]], ["30", "29"])
         self.assertEqual(T.current_results(rows[:2]), [rows[1]])
         self.assertIn("| R1 | codex | savant-explain |  | 29/30 |", T.table())
+
+    def test_w09_rescore_preserves_original_and_counts_once(self):
+        rows = [r for r in T.rows("results.csv") if
+                (r["round"], r["agent"], r["suite"]) == ("R1", "opus", "savant-explain")]
+        self.assertEqual([r["right"] for r in rows[:2]], ["26", "25"])
+        self.assertEqual(T.current_results(rows[:2]), [rows[1]])
+        self.assertIn("| R1 | opus | savant-explain |  | 25/30 |", T.table())
 
     def test_recorded_rounds_rescore(self):
         """Every stored reply file of a packet suite scores to the totals recorded in results.csv."""

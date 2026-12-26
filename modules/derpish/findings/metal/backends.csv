@@ -193,7 +193,8 @@ rust,f_hash,"fn derpish_mix(mut h: u32) -> u32 { h ^= h >> 16; h = h.wrapping_mu
 #[no_mangle] pub extern ""C"" fn derpish_hash_int(x: i32) -> u32 { derpish_mix(x as u32) }
 #[no_mangle] pub unsafe extern ""C"" fn derpish_hash_text(s: *const u8, len: std::os::raw::c_long) -> u32 {   // by length: a NUL is a character
     let mut h: u32 = 2166136261;
-    for c in std::str::from_utf8(std::slice::from_raw_parts(s, len as usize)).unwrap().chars() { h = (h ^ c as u32).wrapping_mul(16777619); }
+    // never a panic across the C boundary (C53 audit BACK-7): bytes that aren't UTF-8 read as U+FFFD; callers pass UTF-8
+    for c in String::from_utf8_lossy(std::slice::from_raw_parts(s, len as usize)).chars() { h = (h ^ c as u32).wrapping_mul(16777619); }
     derpish_mix(h)
 }
 ","Determinism contract (Will 2026-12-18: hashes hardened): murmur3's 32-bit finaliser on the value as a number, so byte order never enters; text is FNV-1a over Unicode code points, never over local dictionary codes. Every language must give the same 32 bits; contract.py checks."

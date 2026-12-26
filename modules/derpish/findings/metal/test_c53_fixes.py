@@ -471,7 +471,92 @@ def back5():
             ok(False, "BACK-5 6502 %s: crashed %s: %s" % (label, type(e).__name__, e))
 
 
-TESTS = [low2, low3, low5, low7, low8, sweep, back1_duckdb, back2_c, back2_rust, back5, back6]
+
+# ---- PILE-1 / PILE-2: piles refuse what they don't lower, and mask explicit holds for every feed -------------------
+def pile1():
+    import piles
+    T = dl.Language(packs=all_packs())
+    counts = {"lowered": 0, "refused": 0, "crashed": 0}
+    bad = []
+    for (pn, sc) in sorted(T.programs):
+        try:
+            piles.Pile(T, pn, sc)
+            counts["lowered"] += 1
+        except NotImplementedError:
+            counts["refused"] += 1
+        except Exception as e:  # noqa: BLE001
+            counts["crashed"] += 1
+            bad.append("%s::%s %s: %s" % (sc, pn, type(e).__name__, e))
+    for b in bad[:5]:
+        print("     " + b)
+    ok(not bad, "PILE-1 piles.Pile over %d shipped programs: %s"
+       % (len(T.programs), ", ".join("%d %s" % (v, k) for k, v in counts.items())))
+
+
+def pile2():
+    import piles
+    import workbench
+    T = workbench.language()
+    rows = workbench.bills(40, seed=3)
+    rows[1] = dict(rows[1], members=dl.Held("member count disputed"))
+    rows[12] = dict(rows[12], visits=dl.Held("visits disputed"), due=dl.Held("due disputed"))
+    rows[25] = dl.Held("the whole bill is held")
+    groups = [rows[i:i + 10] for i in range(0, 40, 10)]
+    targets = [t for t in ("c", "rust", "duckdb") if (t == "c" and (shutil.which("clang") or shutil.which("gcc")))
+               or (t == "rust" and shutil.which("rustc")) or t == "duckdb"]
+    for program in piles.PROGRAMS:
+        want = [piles.interpreter(T, program, workbench.SCOPE, g) for g in groups]
+        for target in targets:
+            try:
+                pp = piles.Pile(T, program, workbench.SCOPE)
+                got = piles.duck(pp, groups) if target == "duckdb" else piles.native(pp, groups, target)
+                good = got == want
+                ok(good, "PILE-2 %s on %s with explicit holds agrees with the interpreter%s"
+                   % (program, target, "" if good else ": %r vs %r" % (got, want)))
+            except ImportError as e:
+                print("skip PILE-2 %s on %s: %s" % (program, target, e))
+            except NotImplementedError as e:
+                # The keys feed already masks and replays holds; keep and each must too (the audit's PILE-2).
+                ok(False, "PILE-2 %s on %s refused a batch with explicit holds (%s)" % (program, target, e))
+            except Exception as e:  # noqa: BLE001
+                ok(False, "PILE-2 %s on %s crashed %s: %s" % (program, target, type(e).__name__, e))
+
+
+
+# ---- BACK-7: the blank-hash rule says what the code does; no panic across the C boundary; reentrant C sort -------
+def back7():
+    import contract
+    rows = list(csv.DictReader(open(os.path.join(HERE, "contracts.csv"), encoding="utf-8")))
+    blank = next(r for r in rows if r["area"] == "hash" and r["item"] == "blank")
+    ok(contract.hash_text("") != contract.hash_text(" ") and "hashes as the empty text" not in blank["rule"],
+       "BACK-7 contracts.csv blank rule matches hash_text: '' and ' ' differ, as in 'is' (%s)" % blank["rule"])
+    rust_hash = contract.PIECES[("rust", "f_hash")]
+    ok(".unwrap()" not in rust_hash, "BACK-7 Rust f_hash never unwraps inside extern \"C\"")
+    ok("static const int *gi" not in contract.C_SORT and "static const" not in contract.C_SORT.split("void derpish_sort_int")[0]
+       .replace("static int", ""), "BACK-7 C sort keeps no global state between calls")
+    if not (shutil.which("clang") and shutil.which("rustc")):
+        print("skip BACK-7 native contract run: needs clang and rustc")
+        return
+    d = tempfile.mkdtemp()
+    try:
+        _, _, sort_c = contract.native("c", d)
+        _, ht, _ = contract.native("rust", d)
+        vals = ["b", None, "a", "", "a", "c\x00d", "c"]
+        ok(sort_c(vals, True) == contract.order(vals), "BACK-7 C text sort still matches the contract order")
+        import ctypes
+        lib = ctypes.CDLL(os.path.join(d, "h_rs.so"))
+        lib.derpish_hash_text.restype = ctypes.c_uint32
+        lib.derpish_hash_text.argtypes = [ctypes.c_char_p, ctypes.c_long]
+        code = ("import ctypes,sys; l=ctypes.CDLL(sys.argv[1]); l.derpish_hash_text.restype=ctypes.c_uint32;"
+                "l.derpish_hash_text(b'\\xff\\xfe', 2); print('alive')")
+        r = subprocess.run([sys.executable, "-c", code, os.path.join(d, "h_rs.so")], capture_output=True, text=True)
+        ok(r.returncode == 0 and "alive" in r.stdout and ht("café") == contract.hash_text("café"),
+           "BACK-7 Rust hash survives bytes that are not UTF-8 and still matches on text (%s)" % (r.stderr.strip()[-120:] or "ok"))
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+TESTS = [low2, low3, low5, low7, low8, sweep, back1_duckdb, back2_c, back2_rust, back5, back6, pile1, pile2, back7]
 
 
 def main():

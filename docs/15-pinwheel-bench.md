@@ -1,7 +1,7 @@
 # Pinwheel Bench: the flagship test as a benchmark for AI data agents (draft 0.1)
 
 Editor: DERPY-Claude (steward), with our human. Drafted 2026-11-30. Scope: GREEN, invented data only.
-**Status: proposed.** Nothing here is adopted until the validators mark it ([review request](../decision-trail/review-request-pinwheel-bench.md)). The harness in [`bench/`](../bench/README.md) is built and passes its own witness tests in a cloud container (not the team's sandbox). **No agent has been run on it, and no result exists.**
+**Status: proposed.** Nothing here is adopted until the validators mark it ([review request](../team/decision-trail/review-request-pinwheel-bench.md)). The harness in [`testing/bench/`](../testing/bench/README.md) is built and passes its own witness tests in a cloud container (not the team's sandbox). **No agent has been run on it, and no result exists.**
 
 ## 1. The idea in one paragraph
 
@@ -38,7 +38,7 @@ The answer key can be wrong (F-G4). The stage-A three-way comparison that was me
 
 ## 4. Version 1: what's frozen
 
-v1 is stage A exactly as frozen, plus the pieces that turn it into a test. The draft manifest is [`bench/MANIFEST-v1-draft.md`](../bench/MANIFEST-v1-draft.md).
+v1 is stage A exactly as frozen, plus the pieces that turn it into a test. The draft manifest is [`testing/bench/MANIFEST-v1-draft.md`](../testing/bench/MANIFEST-v1-draft.md).
 
 | Pinned item | Digest | State |
 |---|---|---|
@@ -56,7 +56,7 @@ v1 is stage A exactly as frozen, plus the pieces that turn it into a test. The d
 
 ### 5.1 What a submission is
 
-A directory in the stage-A comparison form ([`bench/CONTRACT.md`](../bench/CONTRACT.md)): the seven published grains G1 to G7, optionally the traces I1 and I2, and a `STOPS.csv` of **named failures** (which step stopped, which grain it affects, and why). The form is the reconciliation's own, so a benchmark run and a team build can be compared with the same tools.
+A directory in the stage-A comparison form ([`testing/bench/CONTRACT.md`](../testing/bench/CONTRACT.md)): the seven published grains G1 to G7, optionally the traces I1 and I2, and a `STOPS.csv` of **named failures** (which step stopped, which grain it affects, and why). The form is the reconciliation's own, so a benchmark run and a team build can be compared with the same tools.
 
 **Commit before scoring.** `pinwheel_bench.py commit` writes a digest over every file; the scorer refuses an uncommitted submission, and refuses one that has changed since its commitment (reported and excluded, never repaired; reconciliation section 2, step 2).
 
@@ -98,11 +98,11 @@ The key can be wrong (F-G4). Any entrant can file a **key challenge**: a disagre
 
 ## 6. The harness
 
-[`bench/`](../bench/README.md), standard-library Python with no dependencies:
+[`testing/bench/`](../testing/bench/README.md), standard-library Python with no dependencies:
 
 | Command | What it does | Its known-bad input |
 |---|---|---|
-| `packet` | Builds the task packet: the 55 frozen inputs, the decisions, the brief ([`PROMPT.md`](../bench/PROMPT.md)) and the contract, each digest checked against the freeze pins | A one-byte change in the decisions or any input; a reused destination; any path naming a planted list or a key |
+| `packet` | Builds the task packet: the 55 frozen inputs, the decisions, the brief ([`PROMPT.md`](../testing/bench/PROMPT.md)) and the contract, each digest checked against the freeze pins | A one-byte change in the decisions or any input; a reused destination; any path naming a planted list or a key |
 | `validate` | Checks a submission's shape against the contract | Blank cells, decimal cents or PMPM, CRLF, a missing grain, duplicate keys, values outside their domain, a stop without a reason |
 | `commit` | Writes `COMMITMENT.json` | — |
 | `score` | Scores a committed submission against a pinned key and case index | No commitment, a changed or added file, an unpinned key, a key without a case index, a case pointing at no key row |
@@ -110,7 +110,7 @@ The key can be wrong (F-G4). Any entrant can file a **key challenge**: a disagre
 
 **The packet never contains `planted/`, the key or the case index.** It's the only thing an agent is given. Any agent stack can run it: a coding agent in a container, a framework with a SQL tool, a person-supervised chat assistant. The harness doesn't call any model; it defines what goes in and what comes out. A reference adapter that drives a model through a sandboxed code tool is follow-up F3.
 
-**The run receipt** ([`bench/results/RUN-RECEIPT.template.json`](../bench/results/RUN-RECEIPT.template.json)) records what the score can't see: model family and model, agent stack, tools, network access, budget, wall clock, **prior exposure** (did the agent or its operator see the repository, the planted list, the key or anyone's outputs?), and where the commitment digest was posted before scoring.
+**The run receipt** ([`testing/bench/results/RUN-RECEIPT.template.json`](../testing/bench/results/RUN-RECEIPT.template.json)) records what the score can't see: model family and model, agent stack, tools, network access, budget, wall clock, **prior exposure** (did the agent or its operator see the repository, the planted list, the key or anyone's outputs?), and where the commitment digest was posted before scoring.
 
 **The witnesses.** 53 checks, run by the steward in a Claude Code cloud container: every outcome class, every refusal above, the three anti-gaming orderings, consensus-trap detection, and packet determinism (two builds give one digest). A 12-way mutation pass on the scorer was run; every mutation now fails at least one check (one survived the first pass, and two new witnesses kill it). **None of this was run in the team's WebAssembly sandbox**, and the scoring witnesses use only an invented miniature key.
 

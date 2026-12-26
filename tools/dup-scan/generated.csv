@@ -16,7 +16,7 @@ modules/green/ledger.html,modules/green/page.html,modules/green/green.py
 modules/switchboard/communities/board.html,modules/switchboard/communities/board.template.html,modules/switchboard/communities/communities.py
 modules/switchboard/demo-night/switchboard.html,modules/switchboard/page.html,modules/switchboard/demo.py
 modules/switchboard/demo-night/app.html,apps/rowapp/shell.html,apps/rowapp/rowapp.py
-project/views/ladder.html,project/ladder_page.html,project/build_project.py
+team/project/views/ladder.html,team/project/ladder_page.html,team/project/build_project.py
 modules/groovy/groovy.html,modules/groovy/page.html,modules/groovy/build.py
 modules/groovy/toyview.js,modules/groovy/toyview.src.js,modules/groovy/build.py
 modules/groovy/loft/loft.html,modules/groovy/loft/page.html,modules/groovy/loft/build.py

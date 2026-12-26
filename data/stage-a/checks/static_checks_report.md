@@ -135,7 +135,7 @@ Legend: PASS = no exceptions; PASS (only the expected planted exceptions) = exce
 
 #### 7a: No member (cast) names appear in any data file (full names, name variants, family names)
 - Result: **PASS**; rows/items checked: 2469; exceptions: 0
-  - note: Searched every cell of all 55 input files, case-insensitive, whole-word, for 206 full names/variants, 102 family names and 159 given names from cast/cast-original.csv. Any hit is reported, including given-name hits inside invented provider names (judge each)
+  - note: Searched every cell of all 55 input files, case-insensitive, whole-word, for 206 full names/variants, 102 family names and 159 given names from team/cast/cast-original.csv. Any hit is reported, including given-name hits inside invented provider names (judge each)
 
 #### 7a-ii: Cast GIVEN names alone (a stricter reading of 'member names'); judged separately
 - Result: **OBSERVATIONS, not scored (70 given-name hits)**; rows/items checked: 2469; exceptions: 70

@@ -22,7 +22,7 @@ kernel/test_bi_flex.py,bi-roundtrip,adapter,power-bi tableau,Lives under kernel/
 kernel/,kernel,core,,
 semantic-layer/ux/record/,recorder,workshop,node chrome ffmpeg,Records the flex GIFs; never installed
 semantic-layer/ux/store_studio.py,viewer,core,,Studio on your own store
-proposals/,proposals,workshop,,"Conversion scripts and measurements behind a fork (objects spec, Groovy and journeys onto objects); run once, never installed"
+team/proposals/,proposals,workshop,,"Conversion scripts and measurements behind a fork (objects spec, Groovy and journeys onto objects); run once, never installed"
 semantic-layer/ux/,viewer,core,,"Studio and the drawn pages: the default viewer that ships with the core (Cytoscape and map shapes are vendored, no network)"
 semantic-layer/campaign/srd_extract.py,campaign-build,workshop,pyyaml npm,Builds the campaign's JSON from the 5e SRD package; only its output ships
 semantic-layer/campaign/,campaign,pack,,Example world for the viewer
@@ -46,11 +46,11 @@ modules/savant/,savant,adapter,numpy,"Small-model experiment; numpy to run, pyya
 modules/bi-plugin/,bi-plugin,adapter,tableau power-bi node,On draft PR 51; draws with the viewer's viz.js
 modules/,modules-index,content,,
 installer/,installer,core,,"Derpy Home and the install scripts: standard-library code that downloads uv, Python and the chosen options by design; its Postgres management belongs to an adapter (F10)"
-project/,project,workshop,,The team's own status and briefs from rows; built with the core but never installed for a user
-coordination/,coordination,workshop,,The team's ledger as rows; never installed for a user
+team/project/,project,workshop,,The team's own status and briefs from rows; built with the core but never installed for a user
+team/coordination/,coordination,workshop,,The team's ledger as rows; never installed for a user
 team/,team,workshop,,
 evidence/compare/,compare,workshop,dbt-core dbt-duckdb great-expectations tableauhyperapi duckdb,Replays of the competitor comparison (see evidence/compare/REPLAY.md)
-bench/,bench,workshop,,Pinwheel Bench
+testing/bench/,bench,workshop,,Pinwheel Bench
 tools/bi-check/,bi-check,workshop,jsonschema lxml,Validators for the BI modules' files
 tools/core-line/,core-line,workshop,,This checker
 tools/,tools,workshop,,
@@ -61,9 +61,9 @@ spec/,spec,content,,
 starters/,starters,pack,,Guides people hand to their AI
 data/,data,content,,
 scenario/,scenario,content,,
-decision-trail/,decision-trail,content,,
-field-notes/,field-notes,content,,
-cast/,cast,content,,
+team/decision-trail/,decision-trail,content,,
+team/field-notes/,field-notes,content,,
+team/cast/,cast,content,,
 .github/,ci,workshop,,
 pages/,pages,content,,"The short pages behind the README top menu, and their rows (pages/build.py draws the menu, parts tables and module map)"
 site/,site,content,,The launch site for GitHub Pages (draft PR 58)

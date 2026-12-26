@@ -1,0 +1,4 @@
+program,scope,if,then,why
+gate,kernel/gate,empty,fits ok,"facts.csv: a blank value counts as fitting its type (same as why-hard/tries/lut/implied.csv)"
+gate,kernel/gate,empty,on list,"facts.csv: a blank value counts as in the domain (same as why-hard/tries/lut/implied.csv)"
+folder for,door,photo,not paper,"rows/context.csv: the photo endings and paper endings lists share no ending, so one file can't be both"

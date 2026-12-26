@@ -61,6 +61,8 @@ class PlantedTask(unittest.TestCase):
         note, fails = receipts.finish_failures(cwd=self.repo)
         self.assertEqual(fails, [])
         self.assertIn("2 step(s) since the begin mark, 0 without", note)
+        pending = receipts._read(receipts.files(self.repo)[1], receipts.LOG_HEAD)
+        self.assertEqual(pending, [])  # spent calls are cleared from the step log
 
     def test_step_without_receipt_fails_the_finish_gate(self):
         self.agent_step("a.txt")
@@ -100,12 +102,23 @@ class PlantedTask(unittest.TestCase):
         self.assertEqual(row["checked"], receipts.label("cd sub && python -m unittest t.py"))
         self.assertTrue(row["checked"].startswith("python sha:"))
 
-    def test_no_begin_mark_means_not_gated(self):
+    def test_no_begin_mark_fails_closed(self):
+        """Finding 4: a branch with no begin mark fails the finish gate (R18) and says how to set one."""
         os.remove(receipts.files(self.repo)[0])
         _commit(self.repo, "a.txt", "a\n")
         note, fails = receipts.finish_failures(cwd=self.repo)
-        self.assertEqual(fails, [])
-        self.assertIn("no begin mark", note)
+        self.assertIn("no begin mark for branch", note)
+        self.assertEqual([f[0] for f in fails], ["R18"])
+        self.assertIn("receipts.py begin", fails[0][1])
+        buf = io.StringIO()
+        with mock.patch.object(gates, "run_check", return_value=("ok", "stubbed")):
+            self.assertEqual(gates.run_gate("finish", task="no mark", do_run=True, out=buf, cwd=self.repo), 1)
+        self.assertIn("fail R18 no begin mark", buf.getvalue())
+        rows = [dict(r, value="pass") if r["id"] == "R18" else r for r in receipts.rule_rows()]
+        self.assertEqual(receipts.finish_failures(cwd=self.repo, rows=rows)[1], [])  # the rows can say otherwise
+        self.assertEqual(receipts.problems(rows), [])
+        rows = [r for r in receipts.rule_rows() if r["id"] != "R18"]
+        self.assertTrue(any("begin,missing" in b for b in receipts.problems(rows)))
 
     def test_each_branch_counts_from_its_own_mark(self):
         _git(self.repo, "checkout", "-q", "-b", "old-work")
@@ -114,6 +127,95 @@ class PlantedTask(unittest.TestCase):
         self.agent_step("a.txt")  # the first tool call marks it, so old.txt is not a step of this task
         self.assertEqual(receipts.finish_failures(cwd=self.repo)[1], [])
         self.assertEqual(len(receipts.steps(cwd=self.repo)), 1)
+
+    def test_check_counts_only_for_the_step_it_ran_in(self):
+        """Finding 1: commit 1 made with no check, then a check, then commit 2. The check is commit 2's alone;
+        commit 1 keeps an empty checked and fails R14."""
+        _commit(self.repo, "a.txt", "a\n")  # step 1, hook saw nothing
+        first = _tool(self.repo, "Bash", command="python -m unittest test_x.py")  # runs after step 1
+        self.assertEqual([x["checked"] for x in first], [""])
+        _commit(self.repo, "b.txt", "b\n")
+        (row,) = _tool(self.repo, "Bash", command="git commit -m b")
+        self.assertEqual(row["checked"], receipts.label("python -m unittest test_x.py"))
+        fails = receipts.finish_failures(cwd=self.repo)[1]
+        self.assertEqual(len(fails), 1)
+        self.assertIn("no checked", fails[0][1])
+        sha1 = receipts.steps(cwd=self.repo)[0]
+        self.assertTrue(fails[0][1].startswith("step %s" % sha1[:9]))
+
+    def test_two_unsettled_steps_split_their_calls(self):
+        """Finding 1, both steps settled at once: the check before commit 1 is commit 1's; commit 2 gets none."""
+        _tool(self.repo, "Bash", command="python -m unittest test_x.py")
+        _commit(self.repo, "a.txt", "a\n")
+        _tool(self.repo, "Read", file_path="a.txt")
+        _commit(self.repo, "b.txt", "b\n")
+        r1, r2 = _tool(self.repo, "Bash", command="git log")
+        self.assertEqual((r1["read"], r1["checked"]), ("", receipts.label("python -m unittest test_x.py")))
+        self.assertEqual((r2["read"], r2["checked"]), ("a.txt", ""))
+
+    def test_check_and_commit_in_one_command_counts_for_that_commit(self):
+        _tool(self.repo, "Bash", command="git status")  # the hook has seen HEAD
+        _commit(self.repo, "a.txt", "a\n")
+        (row,) = _tool(self.repo, "Bash", command="python -m unittest t.py && git commit -m a")
+        self.assertEqual(row["checked"], receipts.label("python -m unittest t.py && git commit -m a"))
+
+    def test_failed_comment_and_noop_commands_are_not_checks(self):
+        """Finding 2: a non-zero exit, an error, a comment-only or no-op command checks nothing (R17-R21)."""
+        for resp in ({"exit_code": 1}, {"exitCode": 2}, {"returncode": "1"}, {"error": "boom"},
+                     {"is_error": True}, {"interrupted": True}):
+            receipts.note({"tool_name": "Bash", "tool_input": {"command": "python -m unittest t.py"},
+                           "tool_response": resp}, cwd=self.repo)
+        for cmd in ("# not a check", "  # python -m unittest t.py", ":", "true", "true && :", "exit 0",
+                    "echo hi\n# python t.py", "cd x # && python t.py"):
+            _tool(self.repo, "Bash", command=cmd)
+            self.assertEqual(receipts.label(cmd), "", cmd)
+        _commit(self.repo, "a.txt", "a\n")
+        (row,) = _tool(self.repo, "Bash", command="git commit -m a")
+        self.assertEqual(row["checked"], "")
+        ok = {"stdout": "OK", "stderr": "", "interrupted": False, "isImage": False, "exit_code": 0}
+        receipts.note({"tool_name": "Bash", "tool_input": {"command": "python -m unittest t.py # run"},
+                       "tool_response": ok}, cwd=self.repo)
+        self.assertTrue(receipts.label("echo x\npython t.py").startswith("python sha:"))  # a line is a part
+        _commit(self.repo, "b.txt", "b\n")
+        (row,) = _tool(self.repo, "Bash", command="git commit -m b")
+        self.assertTrue(row["checked"].startswith("python sha:"))
+
+    def test_concurrent_writers_lose_no_rows(self):
+        """Finding 5: a hook run that settles (read, then rewrite the step log) while another logs a call must
+        not drop the other's row. The settle is slowed inside its read-rewrite window."""
+        import threading
+        import time
+        _tool(self.repo, "Bash", command="git status")
+        _commit(self.repo, "a.txt", "a\n")
+        real_read = receipts._read
+        started = threading.Event()
+
+        def slow_read(path, head=receipts.HEAD):
+            rows = real_read(path, head)
+            if head == receipts.LOG_HEAD:
+                started.set()
+                time.sleep(0.4)
+            return rows
+
+        out = {}
+        with mock.patch.object(receipts, "_read", side_effect=slow_read):
+            t = threading.Thread(target=lambda: out.setdefault("r", _tool(self.repo, "Bash", command="git log")))
+            t.start()
+            started.wait(5)
+            _tool(self.repo, "Read", file_path="late.md")  # logged under HEAD while the settle is running
+            t.join(10)
+        self.assertEqual(len(out["r"]), 1)
+        log = receipts._read(receipts.files(self.repo)[1], receipts.LOG_HEAD)
+        self.assertIn("late.md", [e["what"] for e in log])
+        self.assertFalse(os.path.exists(os.path.join(os.path.dirname(receipts.files(self.repo)[0]),
+                                                     "derpy-receipts.lock")))
+        procs = [subprocess.Popen([sys.executable, "-c", (
+            "import sys; sys.path.insert(0, %r); import receipts\n"
+            "for i in range(15): receipts.note({'tool_name': 'Read', 'tool_input': {'file_path': 'p%%d-%%d' %% (%d, i)}}, cwd=%r)"
+        ) % (os.path.dirname(os.path.abspath(receipts.__file__)), n, self.repo)]) for n in range(3)]
+        self.assertEqual([p.wait(60) for p in procs], [0, 0, 0])
+        log = receipts._read(receipts.files(self.repo)[1], receipts.LOG_HEAD)
+        self.assertEqual(len([e for e in log if e["what"].startswith("p")]), 45)
 
     def test_pending_check_does_not_cross_branches(self):
         """The reviewer's case: a check run on branch A, then a switch to branch B and a commit with no check.

@@ -31,6 +31,8 @@ import json
 import os
 import re
 import sys
+import threading
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -39,9 +41,11 @@ import process as pl  # noqa: E402
 
 RULES = os.path.join(pl.ROWS, "receipt-rules.csv")
 HEAD = ["task", "mark", "step", "read", "wrote", "checked", "at"]
-LOG_HEAD = ["task", "mark", "at", "field", "what"]
+LOG_HEAD = ["task", "mark", "head", "at", "field", "what"]
 HOOK_TIMEOUT_S = 2  # per git call inside the hook; settings.json gives the whole hook 5 seconds
-KINDS = ("step", "begin", "tool", "skip", "field", "need", "missing")
+KINDS = ("step", "begin", "tool", "skip", "strip", "fail", "field", "need", "missing")
+LOCK_WAIT_S = 3  # the hook has 5 seconds in all; a lock older than LOCK_STALE_S was left by a killed run
+LOCK_STALE_S = 30
 FIELDS = ("read", "wrote", "checked")
 
 
@@ -51,13 +55,20 @@ def rule_rows():
 
 def rules(rows=None):
     rows = rows if rows is not None else rule_rows()
-    r = {"tools": {}, "skip": [], "need": set(), "missing_fails": False, "step": False}
+    r = {"tools": {}, "skip": [], "strip": [], "fail": [], "need": set(), "missing_fails": False, "step": False,
+         "begin_missing_fails": True}
     for x in rows:
         k = x["kind"]
         if k == "tool":
             r["tools"][x["key"]] = x["value"]
         elif k == "skip":
             r["skip"].append(re.compile(x["value"]))
+        elif k == "strip":
+            r["strip"].append(re.compile(x["value"], re.M))
+        elif k == "fail":
+            r["fail"].append((x["key"].split("|"), x["value"]))
+        elif k == "begin" and x["key"] == "missing":
+            r["begin_missing_fails"] = x["value"] == "fail"
         elif k == "need" and x["value"] == "nonempty":
             r["need"].add(x["key"])
         elif k == "missing" and x["value"] == "fail":
@@ -91,19 +102,77 @@ def _append(path, head, rows):
         w.writerows(rows)
 
 
-def _read(path):
+def _write(path, head, rows):
+    """Replaces a file whole: written to a temp file beside it, then renamed over it, so a reader never sees half."""
+    tmp = "%s.%d.%s.tmp" % (path, os.getpid(), threading.get_ident())
+    with open(tmp, "w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, head, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    os.replace(tmp, path)
+
+
+_held = threading.local()
+
+
+class _Lock:
+    """One writer at a time for the receipts and step log files: a lock file made with O_EXCL (works on Windows
+    too), waited on for LOCK_WAIT_S, broken when older than LOCK_STALE_S. Re-entrant within one thread, so note()
+    can hold it across begin() and settle(). Two hook runs at once would otherwise read the step log, both
+    rewrite it, and lose each other's rows."""
+
+    def __init__(self, cwd=gates.REPO, timeout=None):
+        self.path = os.path.join(os.path.dirname(files(cwd, timeout)[0]), "derpy-receipts.lock")
+
+    def __enter__(self):
+        depth = getattr(_held, "depth", {})
+        _held.depth = depth
+        if depth.get(self.path):
+            depth[self.path] += 1
+            return self
+        end = time.monotonic() + LOCK_WAIT_S
+        while True:
+            try:
+                os.close(os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+                break
+            except FileExistsError:
+                try:
+                    if time.time() - os.path.getmtime(self.path) > LOCK_STALE_S:
+                        os.remove(self.path)
+                        continue
+                except OSError:
+                    continue
+                if time.monotonic() > end:
+                    raise TimeoutError("receipts lock busy")
+                time.sleep(0.02)
+        depth[self.path] = 1
+        return self
+
+    def __exit__(self, *exc):
+        _held.depth[self.path] -= 1
+        if not _held.depth[self.path]:
+            try:
+                os.remove(self.path)
+            except OSError:
+                pass
+        return False
+
+
+def _read(path, head=HEAD):
     if not os.path.exists(path):
         return []
     rows = pl.read_csv(path)
-    return rows if not rows or "mark" in rows[0] else []  # an older layout has no keys, so nothing in it counts
+    return rows if not rows or list(rows[0]) == head else []  # an older layout: nothing in it counts
 
 
 def label(command, rows=None):
     """R15: what a check is stored as. The command name of each part that is not skipped (R10), and a short hash
     of the whole command so it can be matched later, never the arguments. Empty when every part is skipped."""
     r = rules(rows)
-    names = []
-    for part in [x for x in re.split(r"&&|\|\||;", command or "") if x.strip()]:
+    names, text = [], command or ""
+    for p in r["strip"]:  # R17: a shell comment runs nothing, so it is cut before the parts are read
+        text = p.sub("", text)
+    for part in [x for x in re.split(r"&&|\|\||;|\n", text) if x.strip()]:
         if any(p.search(part) for p in r["skip"]):
             continue
         words = [w for w in part.split() if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", w)]  # VAR=secret cmd
@@ -113,6 +182,21 @@ def label(command, rows=None):
         return ""
     return "%s sha:%s" % ("+".join(dict.fromkeys(names)),
                           hashlib.sha256(command.strip().encode("utf-8")).hexdigest()[:10])
+
+
+def failed(response, rows=None):
+    """R19, R20: a command that exited non-zero, errored or was interrupted checked nothing. A call with no
+    response (a hand-fed event) is judged on its command alone."""
+    if not isinstance(response, dict):
+        return False
+    for keys, test in rules(rows)["fail"]:
+        for k in keys:
+            v = response.get(k)
+            if test == "nonzero" and v not in (None, "", 0, "0"):
+                return True
+            if test == "truthy" and v not in (None, "", 0, False, "false", "False"):
+                return True
+    return False
 
 
 def _task(cwd, timeout=None):
@@ -136,8 +220,9 @@ def begin(cwd=gates.REPO, timeout=None, force=False):
         return have
     head = gates.git("rev-parse", "HEAD", cwd=cwd, timeout=timeout).strip()
     mark = "%s@%s" % (head, os.urandom(4).hex())
-    _append(files(cwd, timeout)[0], HEAD, [{"task": _task(cwd, timeout), "mark": mark, "step": "begin:" + head,
-                                            "read": "", "wrote": "", "checked": "", "at": _now()}])
+    with _Lock(cwd, timeout):
+        _append(files(cwd, timeout)[0], HEAD, [{"task": _task(cwd, timeout), "mark": mark, "step": "begin:" + head,
+                                                "read": "", "wrote": "", "checked": "", "at": _now()}])
     return mark
 
 
@@ -178,56 +263,75 @@ def _what(field, inp, rows=None):
 def note(event, cwd=gates.REPO, timeout=None, rows=None):
     """Logs one tool event (Claude Code PostToolUse JSON) under the rules, then settles new steps. Fast path:
     a tool the rows do not list does no git work, only a command can make a commit, and a command that left HEAD
-    where it was writes nothing more."""
+    where it was writes nothing more. Each call is logged under the HEAD it started from: for a read or write that
+    is HEAD now; for a command it is HEAD after the last command (a command may itself have committed), so
+    `pytest && git commit` counts for the commit it made."""
     r = rules(rows)
     field = r["tools"].get(event.get("tool_name", ""))
     if not field:
         return []
-    mark = begin(cwd, timeout)
-    task = _task(cwd, timeout)
-    rpath, lpath = files(cwd, timeout)
-    what = _what(field, event.get("tool_input") or {}, rows)
-    if what:
-        _append(lpath, LOG_HEAD, [{"task": task, "mark": mark, "at": _now(), "field": field, "what": what[:300]}])
-    if field != "checked":
-        return []
-    seen = os.path.join(os.path.dirname(rpath), "derpy-receipts-head")
-    now = "%s %s %s" % (task, mark, gates.git("rev-parse", "HEAD", cwd=cwd, timeout=timeout).strip())
-    if os.path.exists(seen):
-        with open(seen, encoding="utf-8") as fh:
-            if fh.read() == now:
-                return []
-    new = settle(cwd, timeout)
-    with open(seen, "w", encoding="utf-8") as fh:
-        fh.write(now)
-    return new
+    with _Lock(cwd, timeout):
+        mark = begin(cwd, timeout)
+        task = _task(cwd, timeout)
+        rpath, lpath = files(cwd, timeout)
+        head = gates.git("rev-parse", "HEAD", cwd=cwd, timeout=timeout).strip()
+        seen = os.path.join(os.path.dirname(rpath), "derpy-receipts-head")
+        last = ""
+        if os.path.exists(seen):
+            with open(seen, encoding="utf-8") as fh:
+                last = fh.read()
+        before = head
+        if field == "checked" and last.rsplit(" ", 1)[0] == "%s %s" % (task, mark):
+            before = last.rsplit(" ", 1)[1]
+        what = "" if failed(event.get("tool_response"), rows) else _what(field, event.get("tool_input") or {}, rows)
+        if what:
+            _append(lpath, LOG_HEAD, [{"task": task, "mark": mark, "head": before, "at": _now(), "field": field,
+                                       "what": what[:300]}])
+        if field != "checked":
+            return []
+        now = "%s %s %s" % (task, mark, head)
+        if last == now:
+            return []
+        new = settle(cwd, timeout)
+        with open(seen, "w", encoding="utf-8") as fh:
+            fh.write(now)
+        return new
+
+
+def _parent(sha, cwd=gates.REPO, timeout=None):
+    out = gates.git("rev-list", "--parents", "-n", "1", sha, cwd=cwd, timeout=timeout).split()
+    return out[1] if len(out) > 1 else ""
 
 
 def settle(cwd=gates.REPO, timeout=None):
-    """Writes a receipt for every step of this task and mark that has none, from the calls this task and mark
-    logged since the last one. Calls logged under another branch stay that branch's; calls under an older mark of
-    this branch are dropped."""
-    rpath, lpath = files(cwd, timeout)
-    task, mark = _task(cwd, timeout), begin_mark(cwd, timeout)
-    if not mark:
-        return []
-    have = {x["step"] for x in _read(rpath) if x["task"] == task and x["mark"] == mark}
-    todo = [s for s in steps(cwd, timeout, mark) if s not in have]
-    if not todo:
-        return []
-    log = _read(lpath)
-    mine = [e for e in log if e["task"] == task and e["mark"] == mark]
-    pick = lambda f: "|".join(dict.fromkeys(e["what"] for e in mine if e["field"] == f))  # noqa: E731
-    now = _now()
-    new = [{"task": task, "mark": mark, "step": s, "read": pick("read"), "wrote": "|".join(wrote(s, cwd, timeout)),
-            "checked": pick("checked"), "at": now} for s in todo]
-    _append(rpath, HEAD, new)
-    keep = [e for e in log if e["task"] != task]
-    with open(lpath, "w", encoding="utf-8", newline="") as fh:
-        w = csv.DictWriter(fh, LOG_HEAD, lineterminator="\n")
-        w.writeheader()
-        w.writerows(keep)
-    return new
+    """Writes a receipt for every step of this task and mark that has none. A logged call counts only for the step
+    it ran in: the commit whose parent is the HEAD the call was logged under (R02). An earlier step with no call
+    of its own gets an empty receipt, never a later step's check. Afterwards the step log keeps other branches'
+    calls and this branch's calls made since HEAD; the rest is spent or stale."""
+    with _Lock(cwd, timeout):
+        rpath, lpath = files(cwd, timeout)
+        task, mark = _task(cwd, timeout), begin_mark(cwd, timeout)
+        if not mark:
+            return []
+        have = {x["step"] for x in _read(rpath) if x["task"] == task and x["mark"] == mark}
+        todo = [s for s in steps(cwd, timeout, mark) if s not in have]
+        if not todo:
+            return []
+        log = _read(lpath, LOG_HEAD)
+        mine = [e for e in log if e["task"] == task and e["mark"] == mark]
+        par = {s: _parent(s, cwd, timeout) for s in todo}
+
+        def pick(s, f):
+            return "|".join(dict.fromkeys(e["what"] for e in mine if e["field"] == f and e["head"] == par[s]))
+
+        now = _now()
+        new = [{"task": task, "mark": mark, "step": s, "read": pick(s, "read"),
+                "wrote": "|".join(wrote(s, cwd, timeout)), "checked": pick(s, "checked"), "at": now} for s in todo]
+        _append(rpath, HEAD, new)
+        head = gates.git("rev-parse", "HEAD", cwd=cwd, timeout=timeout).strip()
+        keep = [e for e in log if e["task"] != task or (e["mark"] == mark and e["head"] == head)]
+        _write(lpath, LOG_HEAD, keep)
+        return new
 
 
 def receipt(step=None, read="", checked="", cwd=gates.REPO, timeout=None):
@@ -235,7 +339,8 @@ def receipt(step=None, read="", checked="", cwd=gates.REPO, timeout=None):
     sha = gates.git("rev-parse", step or "HEAD", cwd=cwd, timeout=timeout).strip()
     row = {"task": _task(cwd, timeout), "mark": begin_mark(cwd, timeout), "step": sha, "read": read, "wrote": "|".join(wrote(sha, cwd, timeout)),
            "checked": checked, "at": _now()}
-    _append(files(cwd, timeout)[0], HEAD, [row])
+    with _Lock(cwd, timeout):
+        _append(files(cwd, timeout)[0], HEAD, [row])
     return row
 
 
@@ -264,11 +369,19 @@ def audit(cwd=gates.REPO, timeout=None, rows=None):
 
 
 def finish_failures(cwd=gates.REPO, timeout=None, rows=None):
-    """(note, [(rule id, detail)]) for the finish gate. No begin mark means the task was not gated: no failures."""
+    """(note, [(rule id, detail)]) for the finish gate. No begin mark for the branch fails closed (R18) unless a
+    begin,missing row says otherwise: with no mark there is nothing to count from, and passing would let a task
+    skip receipts by never setting one."""
     rows = rows if rows is not None else rule_rows()
     r = rules(rows)
     if not begin_mark(cwd, timeout):
-        return "receipts: no begin mark, so steps were not counted (run receipts.py begin)", []
+        task = _task(cwd, timeout)
+        note_ = "receipts: no begin mark for branch %s, so its steps were not counted" % task
+        if not r["begin_missing_fails"]:
+            return note_, []
+        rid = next((x["id"] for x in rows if x["kind"] == "begin" and x["key"] == "missing"), "R14")
+        return note_, [(rid, "no begin mark for branch %s: run `python modules/process-log/receipts.py begin` at "
+                             "the task's start (or let the hook set it) and receipt each step" % task)]
     gaps = audit(cwd, timeout, rows)
     n = len(steps(cwd, timeout))
     note_ = "receipts: %d step(s) since the begin mark, %d without a whole receipt" % (n, len(gaps))
@@ -287,14 +400,26 @@ def problems(rows=None):
             bad.append("%s kind %r is not one of %s" % (x["id"], x["kind"], ", ".join(KINDS)))
         if x["kind"] == "tool" and x["value"] not in FIELDS:
             bad.append("%s maps a tool to %r, not read, wrote or checked" % (x["id"], x["value"]))
-        if x["kind"] == "skip":
+        if x["kind"] in ("skip", "strip"):
             try:
                 re.compile(x["value"])
             except re.error as e:
-                bad.append("%s skip pattern does not compile: %s" % (x["id"], e))
+                bad.append("%s %s pattern does not compile: %s" % (x["id"], x["kind"], e))
+        if x["kind"] == "fail" and x["value"] not in ("nonzero", "truthy"):
+            bad.append("%s fail test %r is not nonzero or truthy" % (x["id"], x["value"]))
+        if x["kind"] == "begin" and x["key"] == "missing" and x["value"] not in ("fail", "pass"):
+            bad.append("%s begin,missing must be fail or pass, not %r" % (x["id"], x["value"]))
         if len(x.get("why", "").split()) < 6:
             bad.append("%s needs a why of at least six words" % x["id"])
     have = {(x["kind"], x["key"], x["value"]) for x in rows}
+    kinds = {x["kind"] for x in rows}
+    keys = {(x["kind"], x["key"]) for x in rows}
+    for k, says in (("strip", "how a shell comment is cut from a command"),
+                    ("fail", "which tool responses mean the command failed")):
+        if k not in kinds:
+            bad.append("no %s row (%s)" % (k, says))
+    if ("begin", "missing") not in keys:
+        bad.append("no begin,missing row (whether a branch with no begin mark fails the finish gate)")
     for need, says in ((("step", "commit", "since-begin"), "what a step is"),
                        (("field", "wrote", "from-commit"), "wrote comes from git"),
                        (("field", "checked", "name-and-hash"), "a check is stored without its arguments"),

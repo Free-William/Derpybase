@@ -74,6 +74,28 @@ class ReviewGate(unittest.TestCase):
             self.refused("formulary: review date required")
             self.refused("formulary: review overdue", review_on=LATE)
 
+    def test_runtime_choice(self):
+        self.add("choose", "ways|row", "try each", "ways|row|judge")
+        self.add("judge", "number", "plus", "number|1")
+        self.deadline("formulary")
+        fn = compiler.load_python(self.t, "choose", SCOPE, review_on=LATE)
+        self.assertEqual(fn(["judge"], 1)["judge"]["result"], 2)
+        with self.assertRaisesRegex(ValueError, "formulary: review overdue"):
+            fn(["supply"], ROW)
+        self.t.programs["supply", "rx"]["approval"] = "rejected"
+        fn = compiler.load_python(self.t, "choose", SCOPE, review_on=DUE)
+        with self.assertRaisesRegex(ValueError, "rejected"):
+            fn(["supply"], ROW)
+
+    def test_runtime_field(self):
+        self.add("read", "row|key", "field", "row|key")
+        self.deadline("formulary")
+        args = self.t, "read", SCOPE
+        self.assertIsInstance(dl.run(*args, {"row": ROW, "key": "formulary"}, review_on=LATE), dl.Waits)
+        with self.assertRaisesRegex(ValueError, "formulary: review overdue"):
+            compiler.to_python(*args, review_on=LATE)
+        self.assertEqual(compiler.load_python(*args, review_on=DUE)(ROW, "formulary"), 30)
+
     def test_inclusive(self):
         self.deadline("fill")
         self.deadline("formulary")

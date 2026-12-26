@@ -8,7 +8,7 @@
 
 **Every claim climbs only as far as its evidence.** [STATUS.md](../STATUS.md) says what exists, what has run and who checked it. Every check must fail once, on a deliberate mistake, before it counts.
 
-**Re-run it from a clean copy.** The kernel suite (42 tests, 257 checks), its 99 deliberate breaks, the Stage A pipeline (byte-identical output) and the core-line gate all run with the standard library from a fresh clone. Three things worth noticing along the way: mutation-tested checks everywhere, hash-sealed reproducibility, and [decision forks](../modules/forks/README.md).
+**Re-run it from a clean copy.** The kernel suite (72 tests, 335 checks), its 137 deliberate breaks, the Stage A pipeline (byte-identical output) and the core-line gate all run with the standard library from a fresh clone. Three things worth noticing along the way: mutation-tested checks everywhere, hash-sealed reproducibility, and [decision forks](../modules/forks/README.md).
 
 **What went wrong, kept in the open.** After 1,502 passing browser checks, a gamer check and three practitioner reviews, Will found five basic gaps in Studio's Build tab in his first minute. [What went wrong](../testing/usability/what-went-wrong.md) says why the process missed them and how it changed: a measuring probe, a Tableau-shaped control page and a parity gate.
 

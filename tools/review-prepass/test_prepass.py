@@ -76,7 +76,8 @@ class RowValidationTests(unittest.TestCase):
         cmd = next(row["command"] for row in checks if row["id"] == "C14")
         root = os.path.dirname(os.path.dirname(HERE))
         with tempfile.TemporaryDirectory() as tmp:
-            for sub in ("tools/property-rows", "tools/review-prepass", "modules/data-io", "modules/door", "semantic-layer/rowkit"):
+            for sub in ("tools/property-rows", "tools/review-prepass", "modules/data-io", "modules/door",
+                        "semantic-layer/rowkit", "kernel/rows", "modules/derpish/rows"):
                 shutil.copytree(os.path.join(root, sub), os.path.join(tmp, sub),
                                 ignore=shutil.ignore_patterns("__pycache__"))
             for rel in ("modules/derpish/derpish.py", "modules/tasks/tasks.js", "kernel/derpybase_mini.py",

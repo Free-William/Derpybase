@@ -245,6 +245,11 @@ class Planes:
                     x = [None if isinstance(value, dl.Held) else value for value in x]
             names.update({"x%d" % i: x, "k%d" % i: k, "y%d" % i: y if y is not None else 0,
                           "m%d" % i: missing})
+        if st["word"] == "whole number field":
+            def checked(rows, col):
+                values = [dl.whole_field(row, col) for row in rows]
+                return [None if isinstance(v, dl.Held) else v for v in values]
+            names["load"] = checked
         ev = lambda f: eval(f.replace(";", ","), {"__builtins__": {}}, names)   # noqa: S307 (formulas are our own rows)
         known = ev(row["known"])
         if st["word"] == "is one of":

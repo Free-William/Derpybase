@@ -287,6 +287,22 @@ def t_high_cost(L, full):
               and {r["service"]: Decimal(str(r["allowed_amount"])) for r in answer["rows"]} == totals)
 
 
+def t_kind_exact():
+    """NB64 (lens R2): w_<kind> reads that kind's rows only; kind hw_x never reads hwax: or HW_X: rows."""
+    import semantic_layer as sl
+    L = load.Layer(quiet=True)
+    at = "2026-12-20T00:00:00Z"
+    sl.install(L.conn, at)
+    sl.admit_rows(L.conn, "dict", [("term:amt", a, v) for a, v in (("meaning", "amount"), ("type", "decimal"), ("unit", "USD"),
+                                   ("owner", "t"), ("grain", "row"), ("period_anchor", "amt"))], at)
+    sl.admit_rows(L.conn, "data", [("hw_x:1", "amt", "1"), ("hwax:1", "amt", "1000"), ("HW_X:1", "amt", "50000")],
+                  "2026-12-20T00:01:00Z", origin="observed")
+    L.kinds["hw_x"] = {"kind": "hw_x", "dated": "no"}
+    L.wide("hw_x")
+    check("known-bad: w_hw_x holds hw_x rows only, never hwax: or HW_X:",
+          L.conn.execute("SELECT entity, amt FROM w_hw_x").fetchall() == [("hw_x:1", "1")])
+
+
 def t_layer(full):
     store = os.path.join(os.path.dirname(full), "store.db")
     out = os.path.join(os.path.dirname(full), "out")
@@ -377,6 +393,7 @@ if __name__ == "__main__":
     t_result_presence()
     t_measured()
     t_layout_compatible()
+    t_kind_exact()
     if "--rows" not in sys.argv:
         tmp = tempfile.mkdtemp(prefix="cv-layer-")
         try:

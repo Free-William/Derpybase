@@ -1933,6 +1933,8 @@ def t36_governed_key_list_flags():
           and r_star["keyset"]["flags"] == ["flag:marks_women"])
     check("marks-only mart matches expression baseline and S0 flag() exact rows",
           bool(r_star["rows"]) and r_star["rows"] == r_expr["rows"] == r_tall["rows"])
+    check("object_page() lists the scoped mart while its scope evaluates (NB63 round 3)",
+          "mart:marks_women" in sl.object_page(conn, "flag:marks_women", audience="internal"))
 
     # 4. Caller keyset combined with marks-only mart_scope, boolean ops, key_filter(), and stitch()
     r_comb = sl.plan(conn, dict(q_m, keyset={"kind": "member", "expr": "zip3 = 022"}), record=False)
@@ -2090,8 +2092,12 @@ def t36_governed_key_list_flags():
     # object_page() and export_model()
     page_ok = sl.object_page(conn, "flag:marks_women", audience="internal")
     check("object_page() renders approved flag with scoped marts and decision provenance",
-          "Selected Heronwood women" in page_ok and "mart:marks_women" in page_ok
-          and "Marts scoped by it:" in page_ok and "approved by dec-marks-women" in page_ok)
+          "Selected Heronwood women" in page_ok and "Marts scoped by it:" in page_ok and "approved by dec-marks-women" in page_ok)
+    # NB63 round 3: a listed mart passes its own page's gate; while the flag is stale the mart's scope doesn't evaluate,
+    # so its page is closed and the flag page doesn't name it either
+    mart_open = "not readable" not in sl.object_page(conn, "mart:marks_women", audience="internal")
+    check("object_page() lists a scoped mart exactly when the mart's own page is readable",
+          ("mart:marks_women" in page_ok) == mart_open)
     check("export_model() documents flag(name) in keyset_grammar",
           "flag(name)" in sl.export_model(conn, "2026-01-06T00:00:00Z")["keyset_grammar"])
 
@@ -3844,6 +3850,1020 @@ def t36_c78_ratios():
           r_sc2_jan["status"] == "answered"
           and r_sc2_jan["rows"] == [{"site_code": "NORTH", "paid_loc_m2o": 50.0}]
           and r_sc2_feb["status"] == "refused: conflicting single-owner reverse link")
+
+
+def t79_nb62_unapproved_cardinality():
+    """NB62 (lens R2): edge attributes the planner reads (join_from, cardinality) come from approved rows; a pending
+    AI row on an approved edge shows as a proposal and never steers the fan-out check."""
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    T = lambda a, m: [("term:" + a, "meaning", m), ("term:" + a, "type", "integer"), ("term:" + a, "unit", "years"),
+                      ("term:" + a, "owner", "t"), ("term:" + a, "grain", "member"), ("term:" + a, "period_anchor", "member_age")]
+    sl.admit_rows(conn, "d", T("member_age", "member age") + T("sum_age", "sum of member ages"), at)
+    E, F = "edge:join-member-hwclm", "field:sum_age"
+    sl.admit_rows(conn, "m", [(E, "from", "kind:member"), (E, "kind", sl.P + "joins"), (E, "to", "kind:hwclm"), (E, "rule", "1:N"),
+        (E, "join_from", "member_key"), (E, "cardinality", "one_to_many"),
+        (F, "label", "Sum age"), (F, "role", "measure"), (F, "entity_kind", "member"), (F, "source_attr", "member_age"),
+        (F, "transform", "none"), (F, "aggregation", "sum"), (F, "additivity", "additive"), (F, "sensitivity", "internal")], at)
+    syn = [("member:LOC1", "member_age", "70"), ("member:LOC2", "member_age", "30")]
+    for i in range(4):
+        e = "hwclm:LOCA%d#1" % i
+        syn += [(e, "hw_claim_id", "LOCA%d" % i), (e, "member_key", "member:LOC1"), (e, "claim_form", "PROF"),
+                (e, "service_from", "2045-01-0%d" % (i + 1))]
+    sl.admit_rows(conn, "data", syn, "2099-01-02T00:00:00Z", origin="observed")
+    req = {"measures": ["sum_age"], "dimensions": ["claim_form"], "filters": {"service_year": "2045"}}
+    check("NB62: approved one_to_many refuses fan-out", sl.plan(conn, req, record=False)["status"] == "refused: fan-out")
+    sl.admit_rows(conn, "ai-card", [(E, "cardinality", "one_to_one")], "2099-01-03T00:00:00Z", origin="inferred", source="ai")
+    check("NB62: the AI row is pending beside the approved one",
+          sorted(conn.execute("SELECT value, approval FROM current WHERE entity=? AND attr=?", (E, sl.P + "cardinality")).fetchall())
+          == [("one_to_many", "approved"), ("one_to_one", "proposed")])
+    check("NB62: sem_edges reads the approved cardinality",
+          conn.execute("SELECT cardinality FROM sem_edges WHERE edge=?", (E,)).fetchone()[0] == "one_to_many")
+    check("NB62: a pending one_to_one never lifts the fan-out refusal",
+          sl.plan(conn, req, record=False)["status"] == "refused: fan-out")
+    # and the reverse: a pending row never refuses an approved many_to_one (MAX picked the alphabetical larger value)
+    E2 = "edge:join-hwclm-member"
+    sl.admit_rows(conn, "m2", [(E2, "from", "kind:hwclm"), (E2, "kind", sl.P + "joins"), (E2, "to", "kind:member"), (E2, "rule", "N:1"),
+                               (E2, "join_from", "member_key"), (E2, "cardinality", "many_to_one")], "2099-01-04T00:00:00Z")
+    sl.admit_rows(conn, "ai-card2", [(E2, "cardinality", "one_to_many"), (E2, "join_from", "zzz_key")], "2099-01-05T00:00:00Z",
+                  origin="inferred", source="ai")
+    hop = sl.join_paths(conn, "hwclm", "member")
+    check("NB62: join_paths reads approved join_from and cardinality",
+          [[(h["join_from"], h["cardinality"]) for h in p] for p in hop] == [[("member_key", "many_to_one")]])
+    # a pending attribute with no approved row on an approved edge reads as missing (refused), never as the pending value
+    E3 = "edge:join-member-plan"
+    sl.admit_rows(conn, "m3", [(E3, "from", "kind:member"), (E3, "kind", sl.P + "joins"), (E3, "to", "kind:plan"), (E3, "rule", "N:1"),
+                               (E3, "join_from", "plan_key")], "2099-01-06T00:00:00Z")
+    sl.admit_rows(conn, "ai-card3", [(E3, "cardinality", "many_to_one")], "2099-01-07T00:00:00Z", origin="inferred", source="ai")
+    check("NB62: a pending-only cardinality on an approved edge isn't read",
+          conn.execute("SELECT cardinality FROM sem_edges WHERE edge=?", (E3,)).fetchone()[0] is None)
+
+
+def t79_nb63_gates_read_approved_rows():
+    """NB63 (lens R2): object_page's audience gate reads approved rows only (one helper); pending rows may show on a
+    page the gate already opened, labelled proposed, but never open one."""
+    conn, _ = fresh()
+    AI = dict(origin="inferred", source="ai")
+    M = "mart:demo"
+    sl.admit_rows(conn, "mart", [(M, "mart_subject", "members"), (M, "mart_fields", "birth_year|plan_code"),
+                                 (M, "mart_surfaces", "surface:tall")], "2099-01-02T00:00:00Z")
+    check("NB63: restricted mart page closed to internal", "not readable" in sl.object_page(conn, M, "internal"))
+    sl.admit_rows(conn, "ai-mart", [(M, "mart_fields", "plan_code")], "2099-01-03T00:00:00Z", **AI)
+    check("NB63: a pending mart_fields row doesn't open the mart page", "not readable" in sl.object_page(conn, M, "internal"))
+    check("NB63: the restricted audience still sees the pending row, labelled proposed",
+          any("plan_code" in l and "proposed" in l for l in sl.object_page(conn, M, "restricted").splitlines()))
+    N = "note:birth_year-8"
+    check("NB63: restricted note closed to internal", "not readable" in sl.object_page(conn, N, "internal"))
+    sl.admit_rows(conn, "ai-note", [(N, "subject", "field:plan_code")], "2099-01-04T00:00:00Z", **AI)
+    check("NB63: a pending subject doesn't open the note", "not readable" in sl.object_page(conn, N, "internal"))
+    # a note about the restricted mart: the gate re-reads the mart's approved rows, not its pending ones
+    N2 = "note:about-mart"
+    sl.admit_rows(conn, "note2", [(N2, "subject", M), (N2, "note_kind", "caveat"), (N2, "note_text", "mart caveat")], "2099-01-05T00:00:00Z")
+    check("NB63: a note on a restricted mart stays closed despite the mart's pending row",
+          "not readable" in sl.object_page(conn, N2, "internal"))
+    # dimval: a pending dim_field never re-points a restricted value page
+    D = "dimval:nb63-by"
+    sl.admit_rows(conn, "dv", [(D, "dim_field", "birth_year"), (D, "dim_value", "1950"), (D, "value_meaning", "born 1950")],
+                  "2099-01-06T00:00:00Z")
+    check("NB63: restricted dimval closed to internal", "not readable" in sl.object_page(conn, D, "internal"))
+    sl.admit_rows(conn, "ai-dv", [(D, "dim_field", "plan_code")], "2099-01-07T00:00:00Z", **AI)
+    check("NB63: a pending dim_field doesn't open the dimval page", "not readable" in sl.object_page(conn, D, "internal"))
+    # the reverse: a pending row never closes an approved, readable page
+    M2 = "mart:open"
+    sl.admit_rows(conn, "mart2", [(M2, "mart_subject", "plans"), (M2, "mart_fields", "plan_code"), (M2, "mart_surfaces", "surface:tall")],
+                  "2099-01-08T00:00:00Z")
+    sl.admit_rows(conn, "ai-mart2", [(M2, "mart_fields", "plan_code|birth_year")], "2099-01-09T00:00:00Z", **AI)
+    pg = sl.object_page(conn, M2, "internal")
+    check("NB63: an internal mart stays open; its pending row naming a restricted field is withheld (NB63 round 2)",
+          "# mart:open" in pg and "plan_code" in pg and "birth_year" not in pg and "1 row not readable by 'internal'" in pg)
+    check("NB63: ... and the restricted audience sees the pending row, labelled proposed",
+          any("birth_year" in l and "proposed" in l for l in sl.object_page(conn, M2, "restricted").splitlines()))
+
+
+def t79_nb64_kind_matching_is_exact():
+    """NB64 (lens R2): an entity kind matches exactly (case-sensitive, '_' is no wildcard), so kind hw_x never reads
+    hwax: or HW_X: rows or holds."""
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    sl.admit_rows(conn, "dict", [("term:amt", "meaning", "amount"), ("term:amt", "type", "decimal"), ("term:amt", "unit", "USD"),
+        ("term:amt", "owner", "t"), ("term:amt", "grain", "row"), ("term:amt", "period_anchor", "amt")] +
+        [("term:" + f, a, v) for f in ("hw_x_amt", "hwax_amt", "HW_X_amt") for a, v in (("meaning", "amount on " + f), ("type", "decimal"),
+         ("unit", "USD"), ("owner", "t"), ("grain", "row"), ("period_anchor", "amt"))], at)
+
+    def fld(name, kind, sens):
+        e = "field:" + name
+        return [(e, "label", name), (e, "role", "measure"), (e, "entity_kind", kind), (e, "source_attr", "amt"), (e, "transform", "none"),
+                (e, "aggregation", "sum"), (e, "additivity", "additive"), (e, "sensitivity", sens)]
+    sl.admit_rows(conn, "model", fld("hw_x_amt", "hw_x", "internal") + fld("hwax_amt", "hwax", "restricted")
+                  + fld("HW_X_amt", "HW_X", "restricted"), at)
+    sl.admit_rows(conn, "data", [("hw_x:1", "amt", "1"), ("hwax:1", "amt", "1000"), ("HW_X:1", "amt", "50000"),
+                                 ("hwax:1", "claim_form", "ZZZ"), ("hwax:2", "claim_form", "PROF")], "2099-01-02T00:00:00Z",
+                  origin="observed")
+    r = sl.plan(conn, {"measures": ["hw_x_amt"], "audience": "internal"}, record=False)
+    check("NB64: kind hw_x sums only hw_x rows", r.get("rows") == [{"hw_x_amt": 1.0}])
+    check("NB64: hold_counts for hw_x doesn't count hwax's hold", sl.hold_counts(conn, "9999-12-31T23:59:59Z", kinds=["hw_x"]) == [])
+    ks = sl.keyset(conn, "amt > 0", "hw_x", audience="internal")
+    check("NB64: keyset on hw_x holds hw_x keys only", ks.get("status") == "ok" and ks.get("count") == 1 and ks.get("sample") == ["hw_x:1"])
+    check("NB64: kind attributes are exact", sl._kind_attrs(conn, "hw_x") == ["amt"])
+    # data_revision: a Note:/SURFACE: row is data (case-exact), so it moves the revision like any other row
+    before = sl.data_revision(conn)
+    sl.admit_rows(conn, "upper", [("Surface:x", "amt", "2")], "2099-01-03T00:00:00Z", origin="observed")
+    check("NB64: NON_DATA prefixes match case-exactly", sl.data_revision(conn) > before)
+    # and the rule can't come back: no LIKE for kind matching anywhere in semantic_layer.py
+    # (nor in the modules that read kinds off the same store: Ossie's bridge and Cedar Valley's layer loader)
+    import inspect
+    import os
+    import re as _re
+    root = os.path.join(os.path.dirname(os.path.abspath(sl.__file__)), "..")
+    for name, src in [("semantic_layer.py", inspect.getsource(sl))] + [
+            (rel, open(os.path.join(root, rel), encoding="utf-8").read())
+            for rel in ("modules/ossie/ossie_bridge.py", "data/examples/cedar-valley/layer/load.py")]:
+        bad = [ln.strip() for ln in src.splitlines() if _re.search(r"\bLIKE\b", ln) and "NOT LIKE '(%%'" not in ln]
+        bad += [ln.strip() for ln in src.splitlines() if '":%"' in ln or ":%%'" in ln]
+        check("NB64: %s matches kinds with kind_glob, never LIKE (%s)" % (name, bad[:2]), not bad)
+
+
+def t79_nb63b_trace_gates_metadata_entities():
+    """NB63 follow-up (lens R2): trace() on a note, mart, dimval or proposal passes the same approved-rows entity gate
+    as object_page(); a restricted note's text never reaches the public audience through trace."""
+    conn, _ = fresh()
+    N, A = "note:birth_year-8", sl.P + "note_text"
+    for aud in ("public", "internal"):
+        r = sl.trace(conn, N, A, audience=aud)
+        check("NB63b: restricted note text hidden from %s via trace" % aud,
+              r["status"] == "refused: audience" and not r["versions"] and not r["found"])
+    r = sl.trace(conn, N, A, audience="restricted")
+    check("NB63b: the restricted audience still traces it", r["status"] == "ok" and r["found"])
+    r = sl.trace(conn, "note:paid_amount-0", A, audience="internal")
+    check("NB63b: a readable note is still traceable", r["status"] == "ok" and r["found"] and r["versions"])
+    D, M = "dimval:nb63b-by", "mart:nb63b"
+    sl.admit_rows(conn, "dv", [(D, "dim_field", "birth_year"), (D, "dim_value", "1950"), (D, "value_meaning", "born 1950"),
+                               (M, "mart_subject", "members"), (M, "mart_fields", "birth_year|plan_code"),
+                               (M, "mart_surfaces", "surface:tall")], "2099-01-06T00:00:00Z")
+    check("NB63b: restricted dimval refused in trace", sl.trace(conn, D, sl.P + "value_meaning", audience="internal")["status"] == "refused: audience")
+    check("NB63b: restricted mart refused in trace", sl.trace(conn, M, sl.P + "mart_fields", audience="internal")["status"] == "refused: audience")
+
+
+def t79_nb69_proposal_acceptance_is_bound():
+    """NB69 (lens R2): accepting a proposal accepts what was proposed and reviewed (a later write onto its payload
+    refuses), applies and approves as one unit (a refused or held change leaves it pending, with no decision), and the
+    applied row names the decision in approved_by."""
+    conn, _ = fresh()
+    pid = sl.propose(conn, "field:paid_amount", "label", "Paid (net)", "ui:alice", "2099-01-01T00:00:00Z")
+    sl.admit_rows(conn, "ai-overwrite", [(pid, "subject", "field:birth_year"), (pid, "proposed_attr", "sensitivity"),
+                                         (pid, "proposed_value", "public")], "2099-01-02T00:00:00Z", origin="inferred", source="ai")
+    try:
+        sl.accept_proposal(conn, pid, "alice", "2099-01-03T00:00:00Z")
+        refused = False
+    except k.Refusal:
+        refused = True
+    check("NB69a: accepting a proposal whose payload was rewritten after it was proposed is refused", refused)
+    check("NB69a: birth_year stays restricted", sl.field(conn, "birth_year")["sensitivity"] == "restricted")
+    check("NB69a: the rewritten proposal stays pending with no decision",
+          sl._rows(conn, "SELECT approval FROM sem_proposals WHERE entity=?", (pid,))[0]["approval"] == "proposed"
+          and not conn.execute("SELECT 1 FROM decisions WHERE subject=?", (pid,)).fetchone())
+    # a dated payload row (different valid_from) doesn't supersede, yet it would win authoritative: refused too
+    pid2 = sl.propose(conn, "field:paid_amount", "label", "Paid (net)", "ui:alice", "2099-01-04T00:00:00Z")
+    sl.admit_rows(conn, "ai-dated", [(pid2, "proposed_value", "x", "2000-01-01")], "2099-01-05T00:00:00Z", origin="inferred", source="ai")
+    try:
+        sl.accept_proposal(conn, pid2, "alice", "2099-01-06T00:00:00Z")
+        refused = False
+    except k.Refusal:
+        refused = True
+    check("NB69a: a payload row added from another batch refuses acceptance", refused)
+    # content hash: the desk shows it; accept with a stale hash refuses, with the shown hash applies
+    pid4 = sl.propose(conn, "field:paid_amount", "label", "Paid (gross)", "ui:alice", "2099-01-07T00:00:00Z")
+    desk = [p for p in sl.export_model(conn, "9999-12-31T23:59:59Z")["proposals"] if p["entity"] == pid4][0]
+    try:
+        sl.accept_proposal(conn, pid4, "alice", "2099-01-08T00:00:00Z", expected="0" * 16)
+        refused = False
+    except k.Refusal:
+        refused = True
+    check("NB69a: a stale expected content hash refuses", refused and desk.get("content_hash"))
+    d = sl.accept_proposal(conn, pid4, "alice", "2099-01-09T00:00:00Z", expected=desk["content_hash"])
+    row = conn.execute("SELECT value, approved_by, source FROM current WHERE entity='field:paid_amount' AND attr=?", (sl.P + "label",)).fetchall()
+    check("NB69a: the reviewed proposal applies", sl.field(conn, "paid_amount")["label"] == "Paid (gross)")
+    check("NB69c: the applied row's approved_by names the decision", row == [("Paid (gross)", d, d)])
+    check("NB69c: the decision approved the proposal",
+          conn.execute("SELECT choice, decided_by FROM decisions WHERE decision_id=?", (d,)).fetchone() == ("approve", "alice"))
+    # (b) refused change: proposal stays pending, no decision
+    pid3 = "proposal:manual"
+    sl.admit_rows(conn, "p3", [(pid3, "subject", "field:paid_amount"), (pid3, "proposed_attr", "no_such_attr"), (pid3, "proposed_value", "x"),
+                               (pid3, "proposed_by", "ui:bob")], "2099-01-10T00:00:00Z", policy={"name": "proposals-v1", "auto_approve": ()})
+    try:
+        sl.accept_proposal(conn, pid3, "carol", "2099-01-11T00:00:00Z")
+        refused = False
+    except k.Refusal:
+        refused = True
+    check("NB69b: a refused change refuses the acceptance", refused)
+    check("NB69b: ... and leaves the proposal pending with no decision",
+          sl._rows(conn, "SELECT approval FROM sem_proposals WHERE entity=?", (pid3,))[0]["approval"] == "proposed"
+          and not conn.execute("SELECT 1 FROM decisions WHERE subject=?", (pid3,)).fetchone() and not conn.in_transaction)
+    # (b) held change (a code outside its domain): proposal stays pending, no decision, no hold left behind
+    pid5 = sl.propose(conn, "field:paid_amount", "aggregation", "median", "ui:bob", "2099-01-12T00:00:00Z")
+    holds0 = conn.execute("SELECT COUNT(*) FROM holds").fetchone()[0]
+    try:
+        sl.accept_proposal(conn, pid5, "carol", "2099-01-13T00:00:00Z")
+        refused = False
+    except k.Refusal:
+        refused = True
+    check("NB69b: a held change refuses the acceptance, leaving it pending with no decision and no hold",
+          refused and sl.field(conn, "paid_amount")["aggregation"] == "sum"
+          and sl._rows(conn, "SELECT approval FROM sem_proposals WHERE entity=?", (pid5,))[0]["approval"] == "proposed"
+          and not conn.execute("SELECT 1 FROM decisions WHERE subject=?", (pid5,)).fetchone()
+          and conn.execute("SELECT COUNT(*) FROM holds").fetchone()[0] == holds0)
+
+
+def t80_nb63r2_no_approved_rows_reads_every_candidate():
+    """NB63 round 2 (Antigravity, PR 1206): with no approved rows the gate reads the most restrictive of every candidate
+    row, never the latest proposed value alone. An AI rewriting a pending proposal's subject, or downgrading a never-approved
+    field's sensitivity, opens nothing."""
+    conn, _ = fresh()
+    AI = dict(origin="inferred", source="ai")
+    pid = sl.propose(conn, "field:birth_year", "value_meaning", "SECRET-1950", "ui:steward", "2099-01-01T00:00:00Z")
+    check("NB63r2: a proposal on a restricted field is closed to internal", "SECRET" not in sl.object_page(conn, pid, "internal"))
+    sl.admit_rows(conn, "ai-subj", [(pid, "subject", "field:plan_code")], "2099-01-02T00:00:00Z", **AI)
+    check("NB63r2: an AI rewriting a pending proposal's subject doesn't open it",
+          "SECRET" not in sl.object_page(conn, pid, "internal") and "SECRET" not in sl.object_page(conn, pid, "public"))
+    check("NB63r2: ... nor its trace", sl.trace(conn, pid, sl.P + "proposed_value", audience="internal")["status"] == "refused: audience")
+    check("NB63r2: the restricted audience still sees the proposal", "SECRET" in sl.object_page(conn, pid, "restricted"))
+    pid2 = sl.propose(conn, "field:plan_code", "label", "Plan (code)", "ui:steward", "2099-01-03T00:00:00Z")
+    check("NB63r2: a proposal on an internal field stays readable by internal", "Plan (code)" in sl.object_page(conn, pid2, "internal"))
+    F = "field:nb63r2"
+    sl.admit_rows(conn, "t", [("term:nb63r2", "meaning", "x"), ("term:nb63r2", "type", "text"), ("term:nb63r2", "owner", "t")],
+                  "2099-01-04T00:00:00Z")
+    sl.admit_rows(conn, "f", [(F, "label", "SECRETLABEL"), (F, "role", "dimension"), (F, "entity_kind", "member"),
+                              (F, "source_attr", "nb63r2"), (F, "sensitivity", "restricted")], "2099-01-04T00:00:00Z",
+                  policy={"name": "pending", "auto_approve": ()})
+    check("NB63r2: a never-approved restricted field is closed to public", "SECRETLABEL" not in sl.field_page(conn, "nb63r2", "public"))
+    sl.admit_rows(conn, "ai-sens", [(F, "sensitivity", "public")], "2099-01-05T00:00:00Z", **AI)
+    check("NB63r2: an AI downgrade to public on a never-approved field doesn't open its page",
+          "SECRETLABEL" not in sl.field_page(conn, "nb63r2", "public") and "SECRETLABEL" not in sl.field_page(conn, "nb63r2", "internal"))
+    check("NB63r2: the restricted audience still reads the pending field", "SECRETLABEL" in sl.field_page(conn, "nb63r2", "restricted"))
+
+
+def t80_nb63r2_unknown_targets_deny():
+    """NB63 round 2 (Antigravity, PR 1206): a note or proposal about a restricted flag:, a restricted dimval:, or another
+    restricted note (a chain) is as closed as its target; a target kind the gate doesn't know denies."""
+    conn, _ = fresh()
+    at = "2099-01-02T00:00:00Z"
+    sl.admit_rows(conn, "flag", [("flag:nb63r2", "flag_label", "Restricted cohort"), ("flag:nb63r2", "flag_kind", "member"),
+                                 ("flag:nb63r2", "flag_sensitivity", "restricted"), ("flag:nb63r2", "flag_keys", "member:LOC1")], at)
+    D = "dimval:nb63r2"
+    sl.admit_rows(conn, "dv", [(D, "dim_field", "birth_year"), (D, "dim_value", "1950"), (D, "value_meaning", "born 1950")], at)
+    for subj, tag in (("flag:nb63r2", "flag"), (D, "dimval"), ("note:birth_year-8", "note"), ("zzz:1", "unknown kind")):
+        N = "note:nb63r2-" + tag.replace(" ", "-")
+        sl.admit_rows(conn, "n-" + tag, [(N, "subject", subj), (N, "note_kind", "caveat"), (N, "note_text", "SECRET-" + tag)], at)
+        check("NB63r2: a note about a restricted %s is closed to internal" % tag, "SECRET" not in sl.object_page(conn, N, "internal"))
+        if tag != "unknown kind":
+            check("NB63r2: ... and open to restricted (%s)" % tag, "SECRET" in sl.object_page(conn, N, "restricted"))
+        pid = sl.propose(conn, subj, "note_text", "SECRET-P-" + tag, "ui:steward", at)
+        check("NB63r2: a proposal about a restricted %s is closed to internal" % tag, "SECRET" not in sl.object_page(conn, pid, "internal"))
+    # a chain that loops never opens
+    sl.admit_rows(conn, "loop", [("note:nb63r2-a", "subject", "note:nb63r2-b"), ("note:nb63r2-a", "note_text", "SECRET-loop"),
+                                 ("note:nb63r2-b", "subject", "note:nb63r2-a")], at)
+    check("NB63r2: a looping note chain is closed", "SECRET" not in sl.object_page(conn, "note:nb63r2-a", "restricted"))
+    # model rows carry no data value: a note about a surface stays readable
+    sl.admit_rows(conn, "ns", [("note:nb63r2-surface", "subject", "surface:tall"), ("note:nb63r2-surface", "note_text", "tall is slow")], at)
+    check("NB63r2: a note about a surface stays readable", "tall is slow" in sl.object_page(conn, "note:nb63r2-surface", "public"))
+
+
+def t80_nb63r2_partial_approval_gates_pending_rows():
+    """NB63 round 2 (Antigravity, PR 1206): on a partially approved mart: or note:, a gate attribute with no approved row
+    reads as missing and as every pending candidate (fail closed), and each pending row shown on an open page must pass the
+    gate as its own reading."""
+    conn, _ = fresh()
+    AI = dict(origin="inferred", source="ai")
+    M = "mart:nb63r2"
+    sl.admit_rows(conn, "mart", [(M, "mart_subject", "members"), (M, "mart_surfaces", "surface:tall")], "2099-01-02T00:00:00Z")
+    sl.admit_rows(conn, "ai-mf", [(M, "mart_fields", "birth_year|plan_code")], "2099-01-03T00:00:00Z", **AI)
+    check("NB63r2: a pending-only restricted mart_fields row isn't listed for internal",
+          "birth_year" not in sl.object_page(conn, M, "internal"))
+    M2 = "mart:nb63r2-scope"
+    sl.admit_rows(conn, "mart2", [(M2, "mart_subject", "members"), (M2, "mart_fields", "plan_code"), (M2, "mart_surfaces", "surface:tall")],
+                  "2099-01-04T00:00:00Z")
+    sl.admit_rows(conn, "ai-ms", [(M2, "mart_scope_kind", "member"), (M2, "mart_scope", "birth_date < 1950-01-01")], "2099-01-05T00:00:00Z", **AI)
+    pg = sl.object_page(conn, M2, "internal")
+    check("NB63r2: a pending restricted mart_scope isn't listed for internal", "1950" not in pg)
+    check("NB63r2: the restricted audience sees the pending scope", "1950" in sl.object_page(conn, M2, "restricted"))
+    N = "note:nb63r2-partial"
+    sl.admit_rows(conn, "note", [(N, "note_kind", "caveat"), (N, "note_text", "SECRET-partial")], "2099-01-06T00:00:00Z")
+    sl.admit_rows(conn, "ai-ns", [(N, "subject", "field:birth_year")], "2099-01-07T00:00:00Z", **AI)
+    check("NB63r2: a note whose only subject is pending and restricted is closed to internal",
+          "SECRET" not in sl.object_page(conn, N, "internal")
+          and sl.trace(conn, N, sl.P + "note_text", audience="internal")["status"] == "refused: audience")
+    sl.admit_rows(conn, "steward-ns", [(N, "subject", "field:birth_year")], "2099-01-08T00:00:00Z")
+    check("NB63r2: once its subject is approved the restricted audience reads it", "SECRET" in sl.object_page(conn, N, "restricted"))
+
+
+def t81_nb63r3_field_page_lists_gated_rows():
+    """NB63 round 3 (Antigravity, PR 1206, N1 and N2): field_page lists only notes and dimension values that pass their own
+    entity gate. A pending restricted note: or dimval: that an AI re-points at an internal field stays closed there."""
+    conn, _ = fresh()
+    AI = dict(origin="inferred", source="ai")
+    PEND = {"policy": {"name": "p", "auto_approve": ()}}
+    N = "note:n_rewritten"
+    sl.admit_rows(conn, "n1", [(N, "subject", "field:birth_year"), (N, "note_kind", "caveat"), (N, "note_text", "SECRET-BOARD-CAVEAT-999")],
+                  "2099-01-02T00:00:00Z", **PEND)
+    sl.admit_rows(conn, "ai-n1", [(N, "subject", "field:plan_code")], "2099-01-03T00:00:00Z", **AI)
+    check("NB63r3 N1: object_page keeps the rewritten note closed", "SECRET" not in sl.object_page(conn, N, "internal"))
+    check("NB63r3 N1: field_page doesn't list the rewritten pending restricted note", "SECRET" not in sl.field_page(conn, "plan_code", "internal"))
+    check("NB63r3 N1: ... and the restricted audience still sees it, labelled proposed",
+          any("SECRET-BOARD" in l and "proposed" in l for l in sl.field_page(conn, "plan_code", "restricted").splitlines()))
+    D = "dimval:dv_rewritten"
+    sl.admit_rows(conn, "dv", [(D, "dim_field", "birth_year"), (D, "dim_value", "EXEC-99"), (D, "value_meaning", "CONFIDENTIAL-CEO-CODE")],
+                  "2099-01-04T00:00:00Z", **PEND)
+    sl.admit_rows(conn, "ai-dv", [(D, "dim_field", "plan_code")], "2099-01-05T00:00:00Z", **AI)
+    pg = sl.field_page(conn, "plan_code", "internal")
+    check("NB63r3 N2: field_page doesn't list the rewritten pending restricted dimval", "CONFIDENTIAL" not in pg and "EXEC-99" not in pg)
+    check("NB63r3 N2: ... the restricted audience still sees it", "CONFIDENTIAL" in sl.field_page(conn, "plan_code", "restricted"))
+    check("NB63r3: an approved internal note on plan_code is still listed for internal",
+          all(n["text"] in pg for n in sl._rows(conn, "SELECT text FROM sem_context WHERE subject = 'field:plan_code' AND approval = 'approved'")))
+
+
+def t81_nb63r3_flag_fields_read_the_field_gate():
+    """NB63 round 3 (Antigravity, PR 1206, N3): a flag's declared fields are read through _readable_field, the fail-closed field
+    gate, never straight from sem_fields.sensitivity. An AI downgrade on a never-approved restricted field opens no flag."""
+    conn, _ = fresh()
+    AI = dict(origin="inferred", source="ai")
+    F = "field:new_sec"
+    sl.admit_rows(conn, "t", [("term:new_sec", "meaning", "x"), ("term:new_sec", "type", "text"), ("term:new_sec", "owner", "t")],
+                  "2099-01-02T00:00:00Z")
+    sl.admit_rows(conn, "f", [(F, "label", "New sec"), (F, "role", "dimension"), (F, "entity_kind", "member"),
+                              (F, "source_attr", "new_sec"), (F, "sensitivity", "restricted")], "2099-01-02T00:00:00Z",
+                  policy={"name": "pending", "auto_approve": ()})
+    sl.admit_rows(conn, "ai-sens", [(F, "sensitivity", "public")], "2099-01-03T00:00:00Z", **AI)
+    check("NB63r3 N3: the field gate keeps the downgraded field closed", not sl._readable_field(conn, "new_sec", "internal"))
+    G = "flag:f_downgraded"
+    sl.admit_rows(conn, "flag", [(G, "flag_label", "Downgraded"), (G, "flag_kind", "member"), (G, "flag_sensitivity", "public"),
+                                 (G, "flag_fields", "new_sec"), (G, "flag_keys", "member:SECRET-KEY-77")], "2099-01-04T00:00:00Z")
+    check("NB63r3 N3: the flag declaring the downgraded field is closed", not sl._attr_readable(conn, G, None, "internal"))
+    check("NB63r3 N3: object_page of the flag doesn't show its keys", "SECRET-KEY-77" not in sl.object_page(conn, G, "internal"))
+    check("NB63r3 N3: ... the restricted audience reads it", "SECRET-KEY-77" in sl.object_page(conn, G, "restricted"))
+    G2 = "flag:f_by_attr"
+    sl.admit_rows(conn, "flag2", [(G2, "flag_label", "By attr"), (G2, "flag_kind", "member"), (G2, "flag_sensitivity", "public"),
+                                  (G2, "flag_fields", "new_sec_attr"), (G2, "flag_keys", "member:SECRET-KEY-78")], "2099-01-05T00:00:00Z")
+    F2 = "field:new_sec2"
+    sl.admit_rows(conn, "f2", [(F2, "label", "New sec 2"), (F2, "role", "dimension"), (F2, "entity_kind", "member"),
+                               (F2, "source_attr", "new_sec_attr"), (F2, "sensitivity", "restricted")], "2099-01-05T00:00:00Z",
+                  policy={"name": "pending", "auto_approve": ()})
+    sl.admit_rows(conn, "ai-sens2", [(F2, "sensitivity", "public")], "2099-01-06T00:00:00Z", **AI)
+    check("NB63r3 N3: a flag naming a source_attr read by a downgraded field is closed",
+          "SECRET-KEY-78" not in sl.object_page(conn, G2, "internal"))
+
+
+def t81_nb63r3_every_listing_passes_the_gate():
+    """NB63 round 3 (closing the class): every audience-taking listing passes the same fail-closed gate as the page of what
+    it lists: trace of a field or its term, links on a folder page, export_model and model_graph for an audience, and a key
+    set on a flag whose declared field was downgraded by an AI on a never-approved row."""
+    conn, _ = fresh()
+    AI = dict(origin="inferred", source="ai")
+    PEND = {"policy": {"name": "p", "auto_approve": ()}}
+    check("NB63r3: trace of a restricted field's row is refused for internal",
+          sl.trace(conn, "field:birth_year", sl.P + "label", audience="internal")["status"] == "refused: audience"
+          and sl.trace(conn, "field:birth_year", sl.P + "label", audience="restricted")["status"] == "ok")
+    check("NB63r3: trace of a restricted field's dictionary term is refused for internal",
+          sl.trace(conn, "term:birth_year", "meaning", audience="internal")["status"] == "refused: audience"
+          and "not readable" in sl.object_page(conn, "term:birth_year", "internal"))
+    check("NB63r3: an internal field's term stays readable", sl.trace(conn, "term:plan_code", "meaning", audience="internal")["status"] == "ok")
+    folders = {r["path"] for r in sl._rows(conn, "SELECT path FROM sem_display_paths WHERE field = 'birth_year'")}
+    for path in sorted(folders)[:1]:
+        sl.admit_rows(conn, "folder", [("folder:" + path, "label", "a folder")], "2099-01-01T00:00:00Z")
+        pg = sl.object_page(conn, "folder:" + path, "internal")
+        check("NB63r3: a folder page doesn't link a restricted field for internal", "field:birth_year" not in pg)
+        check("NB63r3: ... and does for restricted", "field:birth_year" in sl.object_page(conn, "folder:" + path, "restricted"))
+    N, D = "note:n_rw", "dimval:dv_rw"
+    sl.admit_rows(conn, "n", [(N, "subject", "field:birth_year"), (N, "note_kind", "caveat"), (N, "note_text", "SECRET-N")], "2099-01-02T00:00:00Z", **PEND)
+    sl.admit_rows(conn, "d", [(D, "dim_field", "birth_year"), (D, "dim_value", "X1"), (D, "value_meaning", "SECRET-D")], "2099-01-02T00:00:00Z", **PEND)
+    pid = sl.propose(conn, "field:birth_year", "label", "SECRET-P", "ui:steward", "2099-01-02T00:00:00Z")
+    sl.admit_rows(conn, "ai", [(N, "subject", "field:plan_code"), (D, "dim_field", "plan_code"), (pid, "subject", "field:plan_code")],
+                  "2099-01-03T00:00:00Z", **AI)
+    m = json.dumps(sl.export_model(conn, "9999-12-31T23:59:59Z", audience="internal"), default=str)
+    check("NB63r3: export_model for internal lists no rewritten restricted note, value or proposal", "SECRET" not in m)
+    check("NB63r3: export_model for internal lists no restricted field", '"field": "birth_year"' not in m)
+    full = json.dumps(sl.export_model(conn, "9999-12-31T23:59:59Z"), default=str)
+    check("NB63r3: the default (widest) export_model still lists them", all(x in full for x in ("SECRET-N", "SECRET-D", "SECRET-P")))
+    check("NB63r3: model_graph for internal leaves the restricted field out",
+          "field:birth_year" not in {n["id"] for n in sl.model_graph(conn, "internal")["nodes"]}
+          and "field:birth_year" in {n["id"] for n in sl.model_graph(conn)["nodes"]})
+    F = "field:new_sec3"
+    sl.admit_rows(conn, "t", [("term:new_sec3", "meaning", "x"), ("term:new_sec3", "type", "text"), ("term:new_sec3", "owner", "t")],
+                  "2099-01-04T00:00:00Z")
+    sl.admit_rows(conn, "f", [(F, "label", "s"), (F, "role", "dimension"), (F, "entity_kind", "member"), (F, "source_attr", "new_sec3"),
+                              (F, "sensitivity", "restricted")], "2099-01-04T00:00:00Z", **PEND)
+    sl.admit_rows(conn, "ai-s", [(F, "sensitivity", "public")], "2099-01-05T00:00:00Z", **AI)
+    keys = sl._rows(conn, "SELECT entity FROM current WHERE entity GLOB 'member:*' LIMIT 1")[0]["entity"]
+    sl.admit_rows(conn, "flag", [("flag:f_ks", "flag_kind", "member"), ("flag:f_ks", "flag_sensitivity", "public"),
+                                 ("flag:f_ks", "flag_fields", "new_sec3"), ("flag:f_ks", "flag_keys", keys)], "2099-01-06T00:00:00Z")
+    check("NB63r3: a key set on a flag declaring a downgraded field is refused for internal",
+          sl.keyset(conn, "flag:f_ks", "member", audience="internal")["status"] != "ok")
+
+
+GATED_VIEWS = ("sem_context", "sem_notes", "sem_dimvals", "sem_proposals")
+
+
+def _audience_gate_bypasses():
+    """Every place an audience-taking function of semantic_layer.py reads metadata past the gate: a sem_context, sem_notes,
+    sem_dimvals or sem_proposals query that isn't the SQL argument of _gated() (round 4: the one audience reader; it was
+    _listed()), or a read of a field's stored sensitivity (the bare key "sensitivity", or a sem_fields query naming it)
+    anywhere but _gate_reading, the one place a gate reading is judged, and _gate_field, which writes that reading over
+    the pivot's. A function takes an audience when it has an `audience` parameter or reads req["audience"]."""
+    import ast
+    import re
+    path = sl.__file__
+    src = open(path, encoding="utf-8").read()
+    tree = ast.parse(src)
+    sens_sql = re.compile(r"(?<![\w.])sensitivity(?!\w)")
+    out = []
+    for fn in tree.body:
+        if not isinstance(fn, ast.FunctionDef) or fn.name in ("_gate_reading", "_gate_field"):
+            continue
+        args = [a.arg for a in fn.args.args + fn.args.kwonlyargs]
+        body = ast.get_source_segment(src, fn)
+        if "audience" not in args and not re.search(r"req(?:\[|\.get\()[\"']audience", body):
+            continue
+        listed, docs = set(), set()
+        for node in ast.walk(fn):   # docstrings say what the gate is; they read nothing
+            if isinstance(node, ast.FunctionDef) and isinstance(node.body[0], ast.Expr) and isinstance(node.body[0].value, ast.Constant):
+                docs.add(id(node.body[0].value))
+        for node in ast.walk(fn):
+            if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "_gated" and len(node.args) > 3:
+                listed |= {id(n) for a in node.args[1:4] for n in ast.walk(a)}   # the source it names and its SQL
+        for node in ast.walk(fn):
+            if not (isinstance(node, ast.Constant) and isinstance(node.value, str)) or id(node) in docs:
+                continue
+            v = node.value
+            if any(view in v for view in GATED_VIEWS) and id(node) not in listed:
+                out.append("%s (line %d) reads %s outside _gated()" % (fn.name, node.lineno, next(x for x in GATED_VIEWS if x in v)))
+            if v == "sensitivity" or ("sem_fields" in v and sens_sql.search(v)):
+                out.append("%s (line %d) reads a stored sensitivity outside the gate" % (fn.name, node.lineno))
+    return out
+
+
+def t81_nb63r3_audience_functions_go_through_the_gate():
+    """NB63 round 3 (structural): three review rounds found the same leak class: an audience-taking function listing
+    notes, dimension values or proposals, or judging a field by sem_fields.sensitivity, without the fail-closed gate
+    (_listed/_listable, _entity_readable, _readable_field). This test reads semantic_layer.py and fails on any such read."""
+    bad = _audience_gate_bypasses()
+    for b in bad:
+        print("  gate bypass:", b)
+    check("NB63r3: no audience-taking function reads metadata past the gate (%d found)" % len(bad), not bad)
+
+
+def t82_nb63r4_b1_edge_listings_pass_the_edge_gate():
+    """NB63 round 4, B1 (Antigravity, PR 1206): every edge listing (pairings, folders, joins, k.why links, model_graph)
+    passes the edge's own gate, the gate of every endpoint it ever named, not only its current endpoints. An edge with
+    no endpoints fails closed."""
+    conn, _ = fresh()
+    AI = dict(origin="inferred", source="ai")
+    PEND = {"policy": {"name": "p", "auto_approve": ()}}
+    at = lambda d: "2099-01-%02dT00:00:00Z" % d
+    E1, E2, E3, E4 = "edge:e_pair_sec", "edge:e_fold_sec", "edge:e_join_sec", "edge:e_surf_sec"
+    sl.admit_rows(conn, "p", [(E1, "from", "field:birth_year"), (E1, "kind", sl.P + "avoid_with"), (E1, "to", "field:plan_code"),
+                              (E1, "rule", "SECRET-PAIR-888"),
+                              (E2, "from", "field:birth_year"), (E2, "kind", sl.P + "in_folder"), (E2, "to", "folder:SECRET-BOARD-FOLDER"),
+                              (E3, "from", "field:birth_year"), (E3, "kind", sl.P + "joins"), (E3, "to", "kind:member"),
+                              (E3, "rule", "SECRET-JOIN-777"),
+                              (E4, "from", "field:birth_year"), (E4, "kind", sl.P + "describes"), (E4, "to", "surface:tall"),
+                              (E4, "rule", "SECRET-SURF-LINK")], at(2), **PEND)
+    m = json.dumps(sl.export_model(conn, "9999-12-31T23:59:59Z", audience="internal"), default=str)
+    check("NB63r4 B1: a pending join naming a restricted field isn't listed for internal, before any rewrite", "SECRET-JOIN-777" not in m)
+    sl.admit_rows(conn, "ai", [(E1, "from", "field:zip3"), (E2, "from", "field:plan_code"), (E3, "from", "kind:hwclm"),
+                               (E4, "from", "kind:member")], at(3), **AI)
+    for e in (E1, E2, E3, E4):
+        check("NB63r4 B1: the rewritten edge's own page stays closed (%s)" % e, "not readable" in sl.object_page(conn, e, "internal"))
+    pg = sl.field_page(conn, "plan_code", "internal")
+    check("NB63r4 B1: field_page lists no rewritten pairing or folder", "SECRET" not in pg)
+    m = json.dumps(sl.export_model(conn, "9999-12-31T23:59:59Z", audience="internal"), default=str)
+    check("NB63r4 B1: export_model lists no rewritten pairing, folder or join", "SECRET" not in m)
+    g = json.dumps(sl.model_graph(conn, "internal"), default=str)
+    check("NB63r4 B1: model_graph draws no rewritten edge or folder", "SECRET" not in g)
+    check("NB63r4 B1: a surface page links no rewritten edge", "SECRET" not in sl.object_page(conn, "surface:tall", "internal"))
+    full = json.dumps(sl.export_model(conn, "9999-12-31T23:59:59Z"), default=str)
+    check("NB63r4 B1: ... the restricted audience still reads them", all(x in full for x in ("SECRET-PAIR-888", "SECRET-JOIN-777", "SECRET-BOARD")))
+    check("NB63r4 B1: approved pairings and folders are still listed for internal",
+          "paid_amount" in json.dumps(sl.export_model(conn, "9999-12-31T23:59:59Z", audience="internal")["pairings"])
+          and sl.export_model(conn, "9999-12-31T23:59:59Z", audience="internal")["display_paths"])
+    O = "edge:e_orphan"
+    sl.admit_rows(conn, "o", [(O, "rule", "SECRET-ORPHAN-EDGE"), (O, "kind", sl.P + "avoid_with")], at(4), **PEND)
+    check("NB63r4 B1: an edge with no endpoints fails closed", not sl._listable(conn, O, "internal")
+          and "SECRET" not in sl.object_page(conn, O, "internal"))
+
+
+def t82_nb63r4_b2_trace_links_pass_the_gate():
+    """NB63 round 4, B2 (Antigravity, PR 1206): trace's links pass the same edge gate as every other listing."""
+    conn, _ = fresh()
+    E = "edge:e_appr_sec"
+    sl.admit_rows(conn, "e", [(E, "from", "field:plan_code"), (E, "kind", sl.P + "avoid_with"), (E, "to", "field:birth_year"),
+                              (E, "rule", "SECRET-TRACE-LINK-555")], "2099-01-02T00:00:00Z")
+    check("NB63r4 B2: field_page hides the approved pairing with a restricted field", "SECRET" not in sl.field_page(conn, "plan_code", "internal"))
+    t = json.dumps(sl.trace(conn, "field:plan_code", sl.P + "label", audience="internal"), default=str)
+    check("NB63r4 B2: trace links don't name the restricted pairing", "SECRET" not in t and "birth_year" not in t)
+    t = json.dumps(sl.trace(conn, "field:plan_code", sl.P + "label", audience="restricted"), default=str)
+    check("NB63r4 B2: ... the restricted audience reads it", "SECRET-TRACE-LINK-555" in t)
+
+
+def t82_nb63r4_b3_export_holds_caveats_and_sensitivity():
+    """NB63 round 4, B3 (Antigravity, PR 1206): export_model's hold counts list only attributes the audience may read
+    (an undeclared one denies); a field's caveat_count counts only the notes the audience is shown; its sensitivity is
+    the gate's reading, never the pivot's latest value."""
+    conn, _ = fresh()
+    AI = dict(origin="inferred", source="ai")
+    PEND = {"policy": {"name": "p", "auto_approve": ()}}
+    m0 = sl._rows(conn, "SELECT entity FROM current WHERE entity GLOB 'member:*' LIMIT 1")[0]["entity"]
+    conn.execute("INSERT INTO holds (batch_id, source_row, entity, attr, value, code, reason, held_at) VALUES ('hb', '1', ?, 'birth_date', '1950', 'HOLD-BY', 'x', '2099-01-02T00:00:00Z')", (m0,))
+    conn.execute("INSERT INTO holds (batch_id, source_row, entity, attr, value, code, reason, held_at) VALUES ('hb', '1', ?, 'ssn', '123', 'HOLD-SSN', 'x', '2099-01-02T00:00:00Z')", (m0,))
+    conn.execute("INSERT INTO holds (batch_id, source_row, entity, attr, value, code, reason, held_at) VALUES ('hb', '1', ?, 'plan_code', 'Z', 'HOLD-PC', 'x', '2099-01-02T00:00:00Z')", (m0,))
+    ex = sl.export_model(conn, "9999-12-31T23:59:59Z", audience="internal")
+    codes = {h["code"] for h in ex["hold_counts"]}
+    check("NB63r4 B3: export hold_counts drop a restricted and an undeclared attribute for internal", not codes & {"HOLD-BY", "HOLD-SSN"})
+    check("NB63r4 B3: ... and keep a readable one", "HOLD-PC" in codes)
+    check("NB63r4 B3: ... the restricted export keeps the restricted one",
+          "HOLD-BY" in {h["code"] for h in sl.export_model(conn, "9999-12-31T23:59:59Z")["hold_counts"]})
+    N = "note:n_cc"
+    sl.admit_rows(conn, "n", [(N, "subject", "field:birth_year"), (N, "note_kind", "caveat"), (N, "note_text", "SECRET")], "2099-01-03T00:00:00Z", **PEND)
+    sl.admit_rows(conn, "ai", [(N, "subject", "field:plan_code")], "2099-01-04T00:00:00Z", **AI)
+    ex = sl.export_model(conn, "9999-12-31T23:59:59Z", audience="internal")
+    pc = [f for f in ex["fields"] if f["field"] == "plan_code"][0]
+    listed = [c for c in ex["context"] if c["subject"] == "field:plan_code" and c["kind"] in ("caveat", "breaks")]
+    check("NB63r4 B3: caveat_count counts only the caveats listed (%s vs %d)" % (pc["caveat_count"], len(listed)), pc["caveat_count"] == len(listed))
+    F = "field:sec_dg"
+    sl.admit_rows(conn, "t", [("term:sec_dg", "meaning", "x"), ("term:sec_dg", "type", "text"), ("term:sec_dg", "owner", "t")], "2099-01-05T00:00:00Z")
+    sl.admit_rows(conn, "f", [(F, "label", "s"), (F, "role", "dimension"), (F, "entity_kind", "member"), (F, "source_attr", "sec_dg"),
+                              (F, "sensitivity", "internal")], "2099-01-05T00:00:00Z", **PEND)
+    sl.admit_rows(conn, "ai-s", [(F, "sensitivity", "public")], "2099-01-06T00:00:00Z", **AI)
+    ex = sl.export_model(conn, "9999-12-31T23:59:59Z", audience="internal")
+    f = [x for x in ex["fields"] if x["field"] == "sec_dg"]
+    check("NB63r4 B3: export sensitivity is the gate's reading, not the AI's public", f and f[0]["sensitivity"] == "internal")
+
+
+def t82_nb63r4_b4_flag_gate_is_current_and_terms_follow_source_attr():
+    """NB63 round 4, B4 (Antigravity, PR 1206): a restriction applies retroactively, so a flag read as of an earlier time
+    passes today's gate too; a term is gated by every field that reads its attribute, not only the field of its name."""
+    conn, _ = fresh()
+    G = "flag:f_retro"
+    sl.admit_rows(conn, "f1", [(G, "flag_label", "Retro"), (G, "flag_kind", "member"), (G, "flag_sensitivity", "internal"),
+                               (G, "flag_fields", "plan_code"), (G, "flag_keys", "member:SECRET-RETRO-88")], "2099-01-02T00:00:00Z")
+    sl.admit_rows(conn, "f2", [(G, "flag_sensitivity", "restricted")], "2099-01-03T00:00:00Z")
+    check("NB63r4 B4: the restricted flag's page is closed to internal", "SECRET" not in sl.object_page(conn, G, "internal"))
+    t = sl.trace(conn, G, sl.P + "flag_keys", known_at="2099-01-02T12:00:00Z", audience="internal")
+    check("NB63r4 B4: trace as of before the restriction is refused too", t["status"] == "refused: audience" and "SECRET" not in json.dumps(t))
+    check("NB63r4 B4: ... the restricted audience reads the history",
+          "SECRET" in json.dumps(sl.trace(conn, G, sl.P + "flag_keys", known_at="2099-01-02T12:00:00Z", audience="restricted")))
+    check("NB63r4 B4: term:birth_date (read by restricted birth_year) is closed to internal",
+          "not readable" in sl.object_page(conn, "term:birth_date", "internal")
+          and sl.trace(conn, "term:birth_date", "meaning", audience="internal")["status"] == "refused: audience")
+    F = "field:patient_dob"
+    sl.admit_rows(conn, "t", [("term:secret_dob", "meaning", "SECRET-HIPAA-DOB-MEANING"), ("term:secret_dob", "type", "text"),
+                              ("term:secret_dob", "owner", "privacy")], "2099-01-04T00:00:00Z")
+    sl.admit_rows(conn, "f", [(F, "label", "DOB"), (F, "role", "dimension"), (F, "entity_kind", "member"), (F, "source_attr", "secret_dob"),
+                              (F, "sensitivity", "restricted")], "2099-01-04T00:00:00Z")
+    check("NB63r4 B4: a term read by a restricted field of another name is closed to public",
+          "SECRET" not in sl.object_page(conn, "term:secret_dob", "public")
+          and sl.trace(conn, "term:secret_dob", "meaning", audience="public")["status"] == "refused: audience")
+    check("NB63r4 B4: ... and open to restricted", "SECRET" in sl.object_page(conn, "term:secret_dob", "restricted"))
+    check("NB63r4 B4: an internal field's term stays open to internal", "not readable" not in sl.object_page(conn, "term:plan_code", "internal"))
+
+
+def t82_nb63r4_export_samples_plan_at_the_export_audience():
+    """NB63 round 4 (Codex BEAST): export_model's sample plans are planned at the export's audience, never wider: a public
+    export lists no fields, so its samples answer nothing either."""
+    conn, _ = fresh()
+    ex = sl.export_model(conn, "9999-12-31T23:59:59Z", sample_requests=[dict(Q)], audience="public")
+    check("NB63r4: a public export lists no fields", ex["fields"] == [])
+    check("NB63r4: ... and its sample is refused at public, as direct planning is",
+          ex["sample_plans"][0]["status"] == sl.plan(conn, dict(Q, audience="public"), record=False)["status"] != "answered")
+    ex = sl.export_model(conn, "9999-12-31T23:59:59Z", sample_requests=[dict(Q, audience="restricted")], audience="internal")
+    check("NB63r4: a sample never plans wider than its export (Codex r4: the nested request's own audience)",
+          ex["sample_plans"][0]["request"]["audience"] == "internal" and ex["sample_plans"][0]["status"] == "answered")
+
+
+def t82_nb63r4_unapproved_payload_on_approved_pages():
+    """NB63 round 4 (Antigravity note P3a/P3c): an unapproved display row on an approved flag or note page passes the
+    entity's gate read over every gate value it ever held (pending ones included): a pending batch that names a stricter
+    gate and a new payload never shows the payload. Approved rows stay readable."""
+    conn, _ = fresh()
+    AI = dict(origin="inferred", source="ai")
+    G = "flag:f_pend"
+    sl.admit_rows(conn, "f1", [(G, "flag_label", "Pend"), (G, "flag_kind", "member"), (G, "flag_sensitivity", "internal"),
+                               (G, "flag_fields", "plan_code"), (G, "flag_keys", "member:OPEN-KEY-1")], "2099-01-02T00:00:00Z")
+    sl.admit_rows(conn, "ai", [(G, "flag_sensitivity", "restricted"), (G, "flag_keys", "member:SECRET-PEND-KEY")], "2099-01-03T00:00:00Z", **AI)
+    pg = sl.object_page(conn, G, "internal")
+    check("NB63r4 P3a: the approved flag page stays open with its approved keys", "OPEN-KEY-1" in pg)
+    check("NB63r4 P3a: ... but never shows the pending payload beside a pending stricter gate", "SECRET" not in pg)
+    t = json.dumps(sl.trace(conn, G, sl.P + "flag_keys", audience="internal"), default=str)
+    check("NB63r4 P3a: trace shows no pending payload either", "SECRET" not in t and "OPEN-KEY-1" in t)
+    N = "note:n_pend"
+    sl.admit_rows(conn, "n", [(N, "subject", "field:plan_code"), (N, "note_kind", "caveat"), (N, "note_text", "open text")], "2099-01-04T00:00:00Z")
+    sl.admit_rows(conn, "ai-n", [(N, "subject", "field:birth_year"), (N, "note_text", "SECRET-PENDING-NOTE-TEXT")], "2099-01-05T00:00:00Z", **AI)
+    pg = sl.object_page(conn, N, "internal")
+    check("NB63r4 P3c: the approved note page stays open", "open text" in pg)
+    check("NB63r4 P3c: ... without the pending payload", "SECRET" not in pg)
+    t = json.dumps(sl.trace(conn, N, sl.P + "note_text", audience="internal"), default=str)
+    check("NB63r4 P3c: trace shows no pending payload", "SECRET" not in t and "open text" in t)
+    check("NB63r4 P3c: ... the restricted audience reads it", "SECRET" in sl.object_page(conn, N, "restricted"))
+
+
+def t82_nb63r4_ossie_layer_rows_pass_the_gate():
+    """NB63 round 4 (Antigravity note P7): Ossie's layer_rows reads the semantic rows through the audience gate, never
+    straight from current rows and a field's stored sensitivity."""
+    import os
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(sl.__file__)), "..", "modules", "ossie"))
+    try:
+        import ossie_bridge as ob
+    except ImportError as exc:   # PyYAML is optional for the bridge's JSON path; say so rather than skip silently
+        check("NB63r4 P7: ossie_bridge imports (%s)" % exc, False)
+        return
+    conn, _ = fresh()
+    AI = dict(origin="inferred", source="ai")
+    PEND = {"policy": {"name": "p", "auto_approve": ()}}
+    F = "field:sec_h1b"
+    sl.admit_rows(conn, "t", [("term:sec_h1b", "meaning", "SECRET-TERM"), ("term:sec_h1b", "type", "text"), ("term:sec_h1b", "owner", "t")],
+                  "2099-01-02T00:00:00Z")
+    sl.admit_rows(conn, "f", [(F, "label", "SECRET-H1B"), (F, "role", "dimension"), (F, "entity_kind", "member"), (F, "source_attr", "sec_h1b"),
+                              (F, "sensitivity", "restricted")], "2099-01-02T00:00:00Z", **PEND)
+    sl.admit_rows(conn, "ai-s", [(F, "sensitivity", "public")], "2099-01-03T00:00:00Z", **AI)
+    N, D = "note:n_os", "dimval:dv_os"
+    sl.admit_rows(conn, "n", [(N, "subject", "field:birth_year"), (N, "note_kind", "caveat"), (N, "note_text", "SECRET-N1")], "2099-01-03T00:00:00Z", **PEND)
+    sl.admit_rows(conn, "d", [(D, "dim_field", "birth_year"), (D, "dim_value", "X1"), (D, "value_meaning", "SECRET-N2")], "2099-01-03T00:00:00Z", **PEND)
+    pid = sl.propose(conn, "field:birth_year", "label", "SECRET-H1A", "ui:steward", "2099-01-03T00:00:00Z")
+    sl.admit_rows(conn, "ai", [(N, "subject", "field:plan_code"), (D, "dim_field", "plan_code"), (pid, "subject", "field:plan_code")],
+                  "2099-01-04T00:00:00Z", **AI)
+    rows, kept, withheld, readable = ob.layer_rows(conn, "internal")
+    text = json.dumps([list(r) for r in rows], default=str)
+    check("NB63r4 P7: Ossie layer_rows for internal carries no downgraded field, rewritten note, value or proposal",
+          not [x for x in ("SECRET-H1B", "SECRET-N1", "SECRET-N2", "SECRET-H1A", "SECRET-TERM") if x in text])
+    check("NB63r4 P7: ... the downgraded field is withheld", "sec_h1b" in withheld and "sec_h1b" not in kept)
+    check("NB63r4 P7: ... and an internal field is kept", "plan_code" in kept)
+
+
+# ---------------------------------------------------------------- NB63 round 5 (PR 1206): Antigravity R4 blockers and known gaps
+
+AT5 = lambda d: "2099-01-%02dT00:00:00Z" % d
+PEND5 = {"policy": {"name": "p", "auto_approve": ()}}
+AI5 = dict(origin="inferred", source="ai")
+
+
+def t83_nb63r5_b1_one_flag_rule_at_every_entry_point():
+    """NB63 round 5, R4-B1 (Antigravity, PR 1206): a flag restricted later is restricted as of every earlier known_at, at
+    every entry point: trace, keyset, key_filter and plan alike (one rule, _flag_readable)."""
+    conn, _ = fresh()
+    G = "flag:f_retro_ks"
+    sl.admit_rows(conn, "f1", [(G, "flag_label", "Retro"), (G, "flag_kind", "member"), (G, "flag_sensitivity", "internal"),
+                               (G, "flag_fields", "plan_code"), (G, "flag_keys", "member:P008")], AT5(2))
+    sl.admit_rows(conn, "f2", [(G, "flag_sensitivity", "restricted")], AT5(3))
+    T = "2099-01-02T12:00:00Z"
+    check("NB63r5 B1: trace as of before the restriction is refused (round 4)",
+          sl.trace(conn, G, sl.P + "flag_keys", known_at=T, audience="internal")["status"] == "refused: audience")
+    ks = sl.keyset(conn, "flag(f_retro_ks)", "member", known_at=T, audience="internal")
+    sl._drop_keyset(conn, ks)
+    check("NB63r5 B1: keyset as of before the restriction is refused (%s)" % ks["status"], ks["status"] != "ok" and "P008" not in json.dumps(ks, default=str))
+    kf = sl.key_filter(conn, "member", "flag(f_retro_ks)", cutoff=T, audience="internal", record=False)
+    check("NB63r5 B1: key_filter too (%s)" % kf.get("status"), kf.get("status") != "ok" and "P008" not in json.dumps(kf, default=str))
+    r = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["plan_code"], "known_at": T, "audience": "internal",
+                       "keyset": {"kind": "member", "expr": "flag(f_retro_ks)"}}, record=False)
+    check("NB63r5 B1: plan too (%s)" % r["status"], r["status"] != "answered" and not r.get("rows"))
+    ks = sl.keyset(conn, "flag(f_retro_ks)", "member", known_at=T, audience="restricted")
+    sl._drop_keyset(conn, ks)
+    check("NB63r5 B1: ... the restricted audience still evaluates it", ks["status"] == "ok" and ks["count"] == 1)
+    F = "flag:f_retro_ff"
+    sl.admit_rows(conn, "f3", [(F, "flag_label", "RetroFF"), (F, "flag_kind", "member"), (F, "flag_sensitivity", "internal"),
+                               (F, "flag_fields", "plan_code"), (F, "flag_keys", "member:P008")], AT5(4))
+    sl.admit_rows(conn, "f4", [(F, "flag_fields", "plan_code|birth_year")], AT5(5))
+    ks = sl.keyset(conn, "flag(f_retro_ff)", "member", known_at="2099-01-04T12:00:00Z", audience="internal")
+    sl._drop_keyset(conn, ks)
+    check("NB63r5 B1: a flag field restricted later applies retroactively to keyset (%s)" % ks["status"], ks["status"] != "ok")
+    ks = sl.keyset(conn, "flag(f_retro_ff)", "member", known_at="2099-01-04T12:00:00Z", audience="restricted")
+    sl._drop_keyset(conn, ks)
+    check("NB63r5 B1: ... and stays open to restricted", ks["status"] == "ok")
+
+
+def t83_nb63r5_b2_stitch_mart_refusals_name_through_the_gate():
+    """NB63 round 5, R4-B2 (Antigravity, PR 1206): stitch's Q1c refusals after conformance name only the mart fields the
+    audience may list (every message goes through _named)."""
+    conn, _ = fresh()
+    M = "mart:m_stitch_sec"
+    sl.admit_rows(conn, "m", [(M, "mart_subject", "Finance"), (M, "mart_fields", "pmpm|paid_amount|member_months|birth_year")], AT5(2))
+    r = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month"], "mart": M, "audience": "internal"}, record=False)
+    text = json.dumps(r, default=str)
+    check("NB63r5 B2: the stitch refusal names no restricted mart field (%s)" % r["status"], r["status"] != "answered" and "birth_year" not in text)
+    r = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month"], "mart": M, "audience": "restricted"}, record=False)
+    check("NB63r5 B2: ... the restricted audience reads them", "birth_year" in json.dumps(r, default=str))
+
+
+def t83_nb63r5_b3_needs_pairing_text_passes_the_edge_gate():
+    """NB63 round 5, R4-B3 (Antigravity, PR 1206): a needs pairing still refuses, but its rule text and the field it needs
+    are shown only where the pairing edge itself is listable, as for avoid_with."""
+    conn, _ = fresh()
+    E = "edge:e_needs_sec"
+    sl.admit_rows(conn, "e", [(E, "from", "field:paid_amount"), (E, "kind", sl.P + "needs"), (E, "to", "field:plan_code"),
+                              (E, "rule", "SECRET-NEEDS-REASON-999")], AT5(2))
+    sl.admit_rows(conn, "ai", [(E, "to", "field:birth_year")], AT5(3), **AI5)
+    check("NB63r5 B3: the pairing edge isn't listable by internal", not sl._listable(conn, E, "internal"))
+    r = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": [], "audience": "internal"}, record=False)
+    check("NB63r5 B3: the needs rule still refuses (%s)" % r["status"], r["status"] == "refused: pairing")
+    check("NB63r5 B3: ... without its text", "SECRET" not in json.dumps(r, default=str))
+    r = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": [], "audience": "restricted"}, record=False)
+    check("NB63r5 B3: ... the restricted audience reads it", "SECRET-NEEDS-REASON-999" in json.dumps(r, default=str))
+
+
+def t83_nb63r5_b4_edges_gate_on_join_attributes_and_data_endpoints():
+    """NB63 round 5, R4-B4 (Antigravity, PR 1206): an edge is listable only when every join attribute it ever named passes
+    the attribute gate on its from-kind (Ossie layer_rows' rule), and a data entity is listable only when the audience may
+    read some attribute of its kind; so a join on a restricted key and a link between two members are closed to an
+    audience that can't read them."""
+    conn, _ = fresh()
+    sl.admit_rows(conn, "t", [("term:secret_ssn_key", "meaning", "x"), ("term:secret_ssn_key", "type", "text"),
+                              ("term:secret_ssn_key", "owner", "t"),
+                              ("field:secret_ssn_key", "label", "SSN key"), ("field:secret_ssn_key", "role", "dimension"),
+                              ("field:secret_ssn_key", "entity_kind", "hwclm"), ("field:secret_ssn_key", "source_attr", "secret_ssn_key"),
+                              ("field:secret_ssn_key", "sensitivity", "restricted")], AT5(2))
+    J = "edge:join-secret-ssn"
+    sl.admit_rows(conn, "j", [(J, "from", "kind:hwclm"), (J, "kind", sl.P + "joins"), (J, "to", "kind:provider"),
+                              (J, "join_from", "secret_ssn_key"), (J, "cardinality", "many_to_one"), (J, "rule", "SECRET-SSN-JOIN-RULE")], AT5(2))
+    outs = {"export_model": sl.export_model(conn, "9999-12-31T23:59:59Z", audience="internal")["relationships"],
+            "model_graph": sl.model_graph(conn, "internal"), "object_page": sl.object_page(conn, J, "internal"),
+            "trace": sl.trace(conn, J, "rule", audience="internal"), "kind page": sl.object_page(conn, "kind:hwclm", "internal")}
+    for name, o in outs.items():
+        t = json.dumps(o, default=str)
+        check("NB63r5 B4: %s doesn't show a join on a restricted key" % name, "SECRET-SSN" not in t and "secret_ssn_key" not in t)
+    check("NB63r5 B4: ... the restricted audience reads it", "SECRET-SSN-JOIN-RULE" in sl.object_page(conn, J, "restricted"))
+    check("NB63r5 B4: an approved join on a readable key is still listed",
+          "join-hwclm-member" in json.dumps(sl.export_model(conn, "9999-12-31T23:59:59Z", audience="internal")["relationships"]))
+    L = "edge:fam-link"
+    sl.admit_rows(conn, "l", [(L, "from", "member:P008"), (L, "kind", sl.P + "related"), (L, "to", "member:P001"),
+                              (L, "rule", "SECRET-PATIENT-FAMILY-LINK")], AT5(3))
+    for name, o in (("member page", sl.object_page(conn, "member:P008", "public")), ("edge page", sl.object_page(conn, L, "public")),
+                    ("model_graph", sl.model_graph(conn, "public"))):
+        t = json.dumps(o, default=str)
+        check("NB63r5 B4: public %s shows no link between members it can't read" % name, "SECRET" not in t and "P001" not in t)
+    check("NB63r5 B4: ... internal (which reads member attributes) does", "SECRET-PATIENT-FAMILY-LINK" in sl.object_page(conn, "member:P008", "internal"))
+
+
+def t83_nb63r5_b5_field_counts_are_the_gates_counts():
+    """NB63 round 5, R4-B5 (Antigravity, PR 1206): a field's hold_count counts the open holds on its own (kind, attribute)
+    that the audience may read, never holds on another kind or an undeclared attribute; hierarchy_capable counts only
+    fields the audience may list."""
+    conn, _ = fresh()
+    ex = lambda: {f["field"]: f for f in sl.export_model(conn, "9999-12-31T23:59:59Z", audience="internal")["fields"]}
+    before = ex()["plan_code"]
+    page0 = sl.field_page(conn, "plan_code", "internal")
+    c1 = sl._rows(conn, "SELECT entity FROM current WHERE entity GLOB 'hwclm:*' LIMIT 1")[0]["entity"]
+    conn.execute("INSERT INTO holds (batch_id, source_row, entity, attr, value, code, reason, held_at) VALUES"
+                 " ('hx', '1', ?, 'plan_code', 'Z', 'HOLD-X', 'x', ?)", (c1, AT5(2)))
+    after = ex()["plan_code"]
+    check("NB63r5 B5: a hold on another kind doesn't count on the field (%s -> %s)" % (before["hold_count"], after["hold_count"]),
+          after["hold_count"] == before["hold_count"])
+    check("NB63r5 B5: ... nor on its page", sl.field_page(conn, "plan_code", "internal") == page0)
+    sl.admit_rows(conn, "h", [("field:sec_rollup", "label", "SECRET"), ("field:sec_rollup", "role", "dimension"),
+                              ("field:sec_rollup", "entity_kind", "member"), ("field:sec_rollup", "source_attr", "zip3"),
+                              ("field:sec_rollup", "hierarchy_parent", "plan_code"), ("field:sec_rollup", "sensitivity", "restricted")], AT5(3))
+    check("NB63r5 B5: a restricted field's hierarchy_parent doesn't flip hierarchy_capable for internal",
+          ex()["plan_code"]["hierarchy_capable"] == before["hierarchy_capable"])
+    full = {f["field"]: f for f in sl.export_model(conn, "9999-12-31T23:59:59Z")["fields"]}
+    check("NB63r5 B5: ... the restricted audience sees it", full["plan_code"]["hierarchy_capable"] == 1)
+
+
+def t83_nb63r5_gap_wiki_pages_pass_the_gate():
+    """NB63 round 5 (Antigravity known gap): the kernel's wiki_pages has no audience (its docstring says so); the semantic
+    layer's wiki_pages builds the same pages through the dictionary and relationship gates."""
+    conn, _ = fresh()
+    pages = sl.wiki_pages(conn, "internal")
+    check("NB63r5 wiki: internal gets no page for a restricted field's terms", "birth_date.md" not in pages and "birth_year.md" not in pages)
+    check("NB63r5 wiki: ... and keeps an internal one", "plan_code.md" in pages and "birth_date" not in pages["index.md"])
+    check("NB63r5 wiki: restricted gets them", "birth_date.md" in sl.wiki_pages(conn, "restricted"))
+
+
+def t83_nb63r5_gap_object_page_is_no_existence_oracle():
+    """NB63 round 5 (Antigravity known gap): object_page asks the gate before it counts rows, so an entity the audience
+    can't list reads the same whether it exists or not, and a data entity of a kind the audience can't read shows no
+    count of hidden rows."""
+    conn, _ = fresh()
+    S = "flag:secret_exists"
+    sl.admit_rows(conn, "f", [(S, "flag_label", "x"), (S, "flag_kind", "member"), (S, "flag_sensitivity", "restricted"),
+                              (S, "flag_keys", "member:P008")], AT5(2))
+    a = sl.object_page(conn, S, "internal").replace(S, "X")
+    b = sl.object_page(conn, "flag:secret_missing", "internal").replace("flag:secret_missing", "X")
+    check("NB63r5 _recorded: a missing and an unreadable flag read the same (%r, %r)" % (a, b), a == b)
+    pg = sl.object_page(conn, "member:P008", "public")
+    check("NB63r5 _recorded: a member page at public counts no hidden rows", not any(ch.isdigit() for ch in pg.replace("P008", "")))
+
+
+def t83_nb63r5_gap_proposal_hash_is_gated():
+    """NB63 round 5 (Antigravity known gap): a proposal's content hash covers every row on it, so it is shown only where
+    every one of those rows passes the row gate; a pending row an audience can't read never changes the hash it sees."""
+    conn, _ = fresh()
+    pid = sl.propose(conn, "field:plan_code", "label", "Plan", "ui:steward", AT5(2))
+    sl.accept_proposal(conn, pid, "alice", AT5(2))
+    h = lambda aud: [p for p in sl.export_model(conn, "9999-12-31T23:59:59Z", audience=aud)["proposals"] if p["entity"] == pid]
+    before = h("internal")
+    check("NB63r5 hash: the proposal and its hash are listed for internal", before and before[0]["content_hash"])
+    sl.admit_rows(conn, "ai", [(pid, "subject", "field:birth_year")], AT5(3), **AI5)
+    after = h("internal")
+    check("NB63r5 hash: a pending restricted row never shows as a new hash to internal (%s)" % after,
+          not after or after[0]["content_hash"] in (None, before[0]["content_hash"]))
+    full = h("restricted")
+    check("NB63r5 hash: ... restricted sees the new hash", full and full[0]["content_hash"] == sl.proposal_hash(conn, pid))
+
+
+def t83_nb63r5_gap_batch_gate_reads_engine_holds():
+    """NB63 round 5 (Antigravity known gap): a batch is readable only when every row it delivered and every hold the engine
+    wrote for it passes the gate."""
+    conn, _ = fresh()
+    m0 = "member:P008"
+    sl.admit_rows(conn, "eh-batch", [(m0, "plan_code", "HMO-ADV")], AT5(2))
+    check("NB63r5 batch: a batch of readable rows is readable", sl._batch_readable(conn, "eh-batch", "internal"))
+    conn.execute("INSERT INTO holds (batch_id, source_row, entity, attr, value, code, reason, held_at) VALUES"
+                 " ('eh-batch', '9', ?, 'birth_date', '1950-01-01', 'HOLD-EH', 'x', ?)", (m0, AT5(2)))
+    check("NB63r5 batch: ... not once the engine held a restricted row in it", not sl._batch_readable(conn, "eh-batch", "internal"))
+    check("NB63r5 batch: ... restricted still reads it", sl._batch_readable(conn, "eh-batch", "restricted"))
+
+
+def t83_nb63r5_gap_source_attr_divergence_is_a_documented_contract():
+    """NB63 round 5 (Antigravity P7, source_attr divergence): two approved fields on one attribute at different
+    sensitivities. The contract, written as a row in kernel/rows/audience-gaps.csv: a field's answers follow its own
+    gate (CL-C78, t36: a restricted field beside an open one never bricks it), and a read of the attribute outside any
+    field follows the strictest field reading it. This test pins both halves and the row, so changing one is a decision."""
+    import csv
+    import os
+    conn, _ = fresh()
+    sl.admit_rows(conn, "t", [("term:dob_open", "meaning", "x"), ("term:dob_open", "type", "text"), ("term:dob_open", "owner", "t"),
+                              ("field:dob_open", "label", "DOB"), ("field:dob_open", "role", "dimension"),
+                              ("field:dob_open", "entity_kind", "member"), ("field:dob_open", "source_attr", "birth_date"),
+                              ("field:dob_open", "transform", "none"), ("field:dob_open", "sensitivity", "internal")], AT5(2))
+    check("NB63r5 P7: the open field follows its own gate (C78)", sl._readable_field(conn, "dob_open", "internal"))
+    check("NB63r5 P7: the attribute follows the strictest field reading it",
+          not sl._readable(conn, "birth_date", "member", "internal")
+          and sl.trace(conn, "member:P008", "birth_date", audience="internal")["status"] == "refused: audience")
+    with open(os.path.join(os.path.dirname(os.path.abspath(sl.__file__)), "rows", "audience-gaps.csv"), encoding="utf-8") as f:
+        gaps = {r["gap"]: r for r in csv.DictReader(f)}
+    check("NB63r5 P7: ... and the contract is a row with a why", gaps.get("source_attr divergence", {}).get("status") == "by design"
+          and "t36" in gaps["source_attr divergence"]["why"])
+
+
+def t83_nb63r5_gap_ossie_export_imported_passes_the_gate():
+    """NB63 round 5 (Antigravity known gap): Ossie's export_imported with an audience emits only the objects that audience
+    may list; with none it is the import round trip of the file as it came in (its row in audience-sources.csv says why)."""
+    import os
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(sl.__file__)), "..", "modules", "ossie"))
+    import ossie_bridge as ob
+    doc = {"version": ob.OSSIE_VERSION, "name": "pairs", "datasets": [
+        {"name": "lines", "source": "s.lines", "primary_key": ["line_id"], "fields": [
+            {"name": "line_id", "expression": {"sql": "line_id"}}, {"name": "ssn", "expression": {"sql": "ssn"}}]}]}
+    rows, rec = ob.import_doc(doc)
+    c = k.connect(real_clock=False)
+    sl.install(c, "2025-01-01T00:00:00Z")
+    ob.install(c, "2025-01-01T00:00:00Z")
+    ob.admit(c, rows, "in", "2025-12-01T00:00:00Z")
+    fe = [r[0] for r in rows if r[0].startswith("field:") and r[0].endswith("ssn")][0]
+    sl.admit_rows(c, "steward", [(fe, "label", "SECRET-SSN"), (fe, "sensitivity", "restricted")], "2025-12-02T00:00:00Z")
+    check("NB63r5 ossie: export_imported for internal carries no restricted field",
+          "SECRET-SSN" not in json.dumps(ob.export_imported(c, audience="internal")))
+    check("NB63r5 ossie: ... restricted does", "SECRET-SSN" in json.dumps(ob.export_imported(c, audience="restricted")))
+
+
+def t83_nb63r5_messages_name_through_the_gate():
+    """NB63 round 5 (structural): a refusal or status message is an audience output too. The structural reader reports a
+    name-bearing value (a key kernel/rows/audience-names.csv lists) formatted into a message outside _named()/_names();
+    checked here by injecting one."""
+    import ast
+    src = ("def f(conn, req):\n    a = req['audience']\n    step('Q', 'refused', ', '.join(mart_rows['fields']))\n"
+           "    step('Q', 'refused', ', '.join(_names(conn, 'field:', mart_rows['fields'], a)))\n")
+    bad = _message_names(ast.parse(src), src, "t")
+    check("NB63r5: an injected raw mart field list in a message is reported, the gated one isn't (%s)" % bad,
+          len(bad) == 1 and "line 3" in bad[0])
+
+
+def _message_names(tree, src, prefix):
+    """NB63 round 5: refusal and status messages are audience outputs. In every audience-taking function, the messages it
+    builds (a step's detail, a stop or finish status, the value of a status, detail, reason or refusal_reason key, in a
+    dict or an assignment) are read for a name-bearing value: a subscript or .get() whose key kernel/rows/audience-names.csv
+    lists (a mart's fields, a pairing's to_field or rule, a join's join_from, an endpoint). Each one must sit inside a
+    _named() or _names() call, the gate for a name in text, which shows a neutral placeholder where the entity isn't
+    listable. Returns the ones that don't."""
+    import ast
+    import csv
+    import os
+    import re
+    here = os.path.dirname(os.path.abspath(sl.__file__))
+    with open(os.path.join(here, "rows", "audience-names.csv"), encoding="utf-8") as f:
+        keys = {r["key"] for r in csv.DictReader(f)}
+    msg_keys = {"status", "detail", "reason", "refusal_reason"}
+    out = []
+    for fn in tree.body:
+        if not isinstance(fn, ast.FunctionDef):
+            continue
+        args = [a.arg for a in fn.args.args + fn.args.kwonlyargs]
+        body = ast.get_source_segment(src, fn)
+        if "audience" not in args and not re.search(r"req(?:\[|\.get\()[\"']audience", body):
+            continue
+        msgs = []
+        for node in ast.walk(fn):
+            if isinstance(node, ast.Call):
+                name = getattr(node.func, "id", None) or getattr(node.func, "attr", None)
+                at = {"step": 2, "stop": 0, "finish": 1}.get(name)
+                if at is not None and len(node.args) > at:
+                    msgs.append(node.args[at])
+            elif isinstance(node, ast.Dict):
+                msgs += [v for kk, v in zip(node.keys, node.values) if isinstance(kk, ast.Constant) and kk.value in msg_keys]
+            elif isinstance(node, ast.Assign):
+                msgs += [node.value for t in node.targets if isinstance(t, ast.Subscript)
+                         and isinstance(t.slice, ast.Constant) and t.slice.value in msg_keys]
+        for m in msgs:
+            gated = {id(x) for n in ast.walk(m) if isinstance(n, ast.Call) and getattr(n.func, "id", None) in ("_named", "_names")
+                     for x in ast.walk(n)}
+            gated |= {id(x) for n in ast.walk(m) for c in ([n.test] if isinstance(n, ast.IfExp) else n.ifs if isinstance(n, ast.comprehension)
+                                                         else []) for x in ast.walk(c)}   # a condition decides; it isn't shown
+            for n in ast.walk(m):
+                key = None
+                if isinstance(n, ast.Subscript):
+                    key = n.slice
+                elif isinstance(n, ast.Call) and getattr(n.func, "attr", None) == "get" and n.args:
+                    key = n.args[0]
+                if isinstance(key, ast.BinOp) and isinstance(key.right, ast.Constant):   # P + "flag_fields"
+                    key = key.right
+                if isinstance(key, ast.Constant) and key.value in keys and id(n) not in gated:
+                    out.append("%s%s (line %d) puts %s in a message outside _named()" % (prefix, fn.name, n.lineno, key.value))
+    return out
+
+
+def _audience_source_reads():
+    """Both directions of the one audience gate (NB63 round 4), read from the code: every read an audience-taking function
+    of semantic_layer.py or ossie_bridge.py makes of a store table, a sem_* view, a k.* read helper or a listed semantic
+    layer helper. Returns problems: a source that kernel/rows/audience-sources.csv doesn't classify (a new view or path
+    fails here until someone writes its row), and a listed source read past _gated() by a function its row's raw_in
+    doesn't name. A function takes an audience when it has an `audience` parameter or reads req["audience"]."""
+    import ast
+    import csv
+    import os
+    import re
+    here = os.path.dirname(os.path.abspath(sl.__file__))
+    with open(os.path.join(here, "rows", "audience-sources.csv"), encoding="utf-8") as f:
+        rows = {r["source"]: r for r in csv.DictReader(f)}
+    raw_in = {s: {x for x in (r["raw_in"] or "").split("|") if x} for s, r in rows.items()}
+    c = k.connect(real_clock=False)
+    sl.install(c, "2099-01-01T00:00:00Z")
+    tables = {n for (n,) in c.execute("SELECT name FROM sqlite_master WHERE type IN ('table', 'view')")}
+    out = ["%s (a store table or view) has no row in audience-sources.csv" % t for t in sorted(tables - set(rows))]
+    out += ["%s: unknown gate %r" % (s, r["gate"]) for s, r in rows.items() if r["gate"] not in sl.SOURCE_GATES]
+    out += ["%s: a helper row with no reader in _SOURCE_READERS" % s for s, r in rows.items()
+            if r["kind"] == "helper" and s not in sl._SOURCE_READERS]
+    helpers = {s for s, r in rows.items() if r["kind"] in ("helper", "plan")}
+    read_re = re.compile(r"\b(?:FROM|JOIN)\s+([A-Za-z_]\w*)")
+    for path, prefix in ((sl.__file__, ""), (os.path.join(here, "..", "modules", "ossie", "ossie_bridge.py"), "ossie_bridge.")):
+        src = open(path, encoding="utf-8").read()
+        out += _message_names(ast.parse(src), src, prefix)   # NB63 round 5: messages are audience outputs too
+        for fn in ast.parse(src).body:
+            if not isinstance(fn, ast.FunctionDef) or fn.name == "_gated":
+                continue
+            args = [a.arg for a in fn.args.args + fn.args.kwonlyargs]
+            body = ast.get_source_segment(src, fn)
+            if "audience" not in args and not re.search(r"req(?:\[|\.get\()[\"']audience", body):
+                continue
+            name = prefix + fn.name
+            docs, gated = set(), {}
+            for node in ast.walk(fn):
+                if isinstance(node, (ast.FunctionDef, ast.Lambda)) and isinstance(getattr(node, "body", None), list) \
+                        and isinstance(node.body[0], ast.Expr) and isinstance(node.body[0].value, ast.Constant):
+                    docs.add(id(node.body[0].value))
+            for node in ast.walk(fn):
+                f = node.func if isinstance(node, ast.Call) else None
+                if f is not None and (getattr(f, "id", None) == "_gated" or getattr(f, "attr", None) == "_gated"):
+                    s = node.args[1].value if len(node.args) > 1 and isinstance(node.args[1], ast.Constant) else None
+                    if s not in rows:
+                        out.append("%s (line %d) calls _gated on %r, which has no row" % (name, node.lineno, s))
+                    for a in node.args[2:] + [kw.value for kw in node.keywords]:
+                        gated.update({id(n): s for n in ast.walk(a)})
+            for node in ast.walk(fn):
+                found = []
+                if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in docs:
+                    found = [t for t in read_re.findall(node.value) if t in tables or t in rows or t.startswith("sem_")]
+                elif isinstance(node, ast.Call):
+                    f = node.func
+                    if isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) and f.value.id == "k" and not f.attr[:1].isupper():
+                        found = ["k." + f.attr]
+                    elif isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) and f.value.id == "sl" and f.attr in helpers:
+                        found = [f.attr]
+                    elif isinstance(f, ast.Name) and f.id in helpers:
+                        found = [f.id]
+                for s in found:
+                    if s not in rows:
+                        out.append("%s (line %d) reads %s, which has no row in audience-sources.csv" % (name, node.lineno, s))
+                    elif gated.get(id(node)) != s and name not in raw_in[s]:
+                        out.append("%s (line %d) reads %s past _gated()" % (name, node.lineno, s))
+    return out
+
+
+def t82_nb63r4_one_audience_gate_as_rows():
+    """NB63 round 4 (structural, both directions): every audience-facing source is a row in kernel/rows/audience-sources.csv
+    (the column holding the entities to gate, and the gate rule), and every audience-taking function reads a listed source
+    only through _gated(), the one reader those rows drive, unless the source's row names the function in raw_in (a read
+    that decides and is never listed, with the reason in the row). A new view, table or k.* read helper fails here until
+    someone classifies it."""
+    bad = _audience_source_reads()
+    for b in bad:
+        print("  audience source:", b)
+    check("NB63r4: every audience source is classified and read through the gate (%d found)" % len(bad), not bad)
 
 
 if __name__ == "__main__":

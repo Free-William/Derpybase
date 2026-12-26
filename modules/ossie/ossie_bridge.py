@@ -91,13 +91,16 @@ def install(conn, learned_at):
 
 # ---------------------------------------------------------------- reading our rows
 
+SEMANTIC_ROWS = ("SELECT %s FROM current WHERE (" % ", ".join(ROW) + " OR ".join("entity GLOB '%s'" % sl.kind_glob(p[:-1]) for p in SEM_PREFIXES) +
+                 " OR (entity GLOB 'term:*' AND entity NOT GLOB 'term:local.sem.*' AND entity NOT GLOB 'term:local.ossie.*'))"
+                 " ORDER BY stmt_id")
+
+
 def semantic_rows(conn):
     """The semantic model as rows: fields, notes, value pages, edges, kinds, folders, proposals, imported-model rows, and
-    the dictionary entries for data and field names. Kernel and module meta-keys are left out: install() recreates them."""
-    q = ("SELECT %s FROM current WHERE (" % ", ".join(ROW) + " OR ".join("entity LIKE '%s%%'" % p for p in SEM_PREFIXES) +
-         " OR (entity LIKE 'term:%' AND entity NOT LIKE 'term:local.sem.%' AND entity NOT LIKE 'term:local.ossie.%'))"
-         " ORDER BY stmt_id")
-    return [tuple(r) for r in conn.execute(q).fetchall()]
+    the dictionary entries for data and field names. Kernel and module meta-keys are left out: install() recreates them.
+    Every row, ungated: an audience reads them through layer_rows()."""
+    return [tuple(r) for r in conn.execute(SEMANTIC_ROWS).fetchall()]
 
 
 def _by_entity(rows):
@@ -129,17 +132,17 @@ def layer_rows(conn, audience):
     the (kind, attribute) pairs the audience may read. Deny by default, the planner's rules: a field with no sensitivity
     is refused at every audience (Q1b); an attribute is readable only when some field reads it and every field that does
     is open to the audience. A withheld field leaves no trace: not its name, dictionary entry, notes, values or pairings.
-    A dictionary entry, a series declaration or a join on an attribute the audience can't read goes too."""
-    rows = semantic_rows(conn)
+    A dictionary entry, a series declaration or a join on an attribute the audience can't read goes too. Every row comes
+    through sl._gated(), the semantic layer's one audience reader (NB63 round 4): the row gate of its entity and its own
+    value, so a field's readability is its gate's reading, never the stored sensitivity."""
+    rows = [tuple(r[c] for c in ROW) for r in sl._gated(conn, "current", audience, SEMANTIC_ROWS)]
     ents = _by_entity(rows)
+    names = {e[len("field:"):] for (e,) in conn.execute("SELECT entity FROM sem_field_rows")}   # names only (raw_in)
     fields = {e[len("field:"):]: a for e, a in ents.items() if e.startswith("field:")}
-    lvl = AUDIENCE[audience]
-    withheld = {f for f, a in fields.items() if a.get("sensitivity") not in AUDIENCE or AUDIENCE[a["sensitivity"]] > lvl}
-    readers = {}
-    for f, a in fields.items():
-        if a.get("entity_kind") and a.get("source_attr") and not a["source_attr"].startswith("@"):
-            readers.setdefault((a["entity_kind"], a["source_attr"]), []).append(a.get("sensitivity"))
-    readable = {ka for ka, sens in readers.items() if all(x in AUDIENCE and AUDIENCE[x] <= lvl for x in sens)}
+    withheld = {f for f in names | set(fields) if not sl._readable_field(conn, f, audience)}
+    readable = {(a["entity_kind"], a["source_attr"]) for f, a in fields.items() if f not in withheld and a.get("entity_kind")
+                and a.get("source_attr") and not a["source_attr"].startswith("@")
+                and sl._readable(conn, a["source_attr"], a["entity_kind"], audience)}
     readable_attrs = {a for _, a in readable}
 
     kept = set(fields) - withheld
@@ -211,8 +214,8 @@ def _usable_surfaces(conn, known_at, audience, rc=None):
 
 
 def _dated(conn, kind):
-    return conn.execute("SELECT 1 FROM current WHERE entity LIKE ? AND approval = 'approved' AND "
-                        "(valid_from IS NOT NULL OR valid_to IS NOT NULL) LIMIT 1", (kind + ":%",)).fetchone() is not None
+    return conn.execute("SELECT 1 FROM current WHERE entity GLOB ? AND approval = 'approved' AND "
+                        "(valid_from IS NOT NULL OR valid_to IS NOT NULL) LIMIT 1", (sl.kind_glob(kind),)).fetchone() is not None
 
 
 def _pairs_sql(pairs):
@@ -275,7 +278,7 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
             pairs.append((e, a, kind))
         elif kind == "joins":
             joins.append((e, a))
-    holds = [h for h in sl.hold_counts(conn, known_at) if h["attr"] in readable_attrs]
+    holds = [h for h in sl._gated(conn, "hold_counts", audience, known_at=known_at) if h["attr"] in readable_attrs]
     held_by_attr = {}
     for h in holds:
         held_by_attr.setdefault(h["attr"], []).append(h)
@@ -396,12 +399,12 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
             add_dataset(kind, snow_tables[kind], ["entity"], "a snowflake table generated from the tall table (witnessed, "
                         "built at revision %s)" % snow["built_at"], "snowflake")
             key_of_kind[kind] = "entity"
-        elif not _dated(conn, kind) and conn.execute("SELECT 1 FROM store WHERE entity LIKE ? AND learned_at <= ? LIMIT 1",
-                                                     (kind + ":%", known_at)).fetchone():
+        elif not _dated(conn, kind) and conn.execute("SELECT 1 FROM store WHERE entity GLOB ? AND learned_at <= ? LIMIT 1",
+                                                     (sl.kind_glob(kind), known_at)).fetchone():
             attrs = [a for a in sl._kind_attrs(conn, kind) if (kind, a) in readable]
             cols = "".join(", MAX(CASE WHEN attr=%s THEN value END) AS %s" % (_q(a), a) for a in attrs)
-            add_dataset(kind, "SELECT entity%s FROM store WHERE entity LIKE %s AND approval = 'approved' AND learned_at <= %s AND "
-                        "(superseded_at IS NULL OR superseded_at > %s) GROUP BY entity" % (cols, _q(kind + ":%"), _q(known_at), _q(known_at)),
+            add_dataset(kind, "SELECT entity%s FROM store WHERE entity GLOB %s AND approval = 'approved' AND learned_at <= %s AND "
+                        "(superseded_at IS NULL OR superseded_at > %s) GROUP BY entity" % (cols, _q(sl.kind_glob(kind)), _q(known_at), _q(known_at)),
                         ["entity"], "a view generated from the tall table as known at the cutoff (undated kind; witnessed "
                         "by this export's witness)", "generated_view")
             key_of_kind[kind] = "entity"
@@ -1016,10 +1019,17 @@ def _metric_rows(row, rc, keep_verbatim, n, m, ds, cols, j, scope):
 
 # ---------------------------------------------------------------- export of imported models (they go back out as they came in)
 
-def export_imported(conn, name=None):
+def export_imported(conn, name=None, audience=None):
     """Re-emit models that came in through import_doc(): each object from its verbatim Ossie text, with DERPYBase's later
-    edits (a label or a description changed by an approved row) applied on top."""
-    rows = semantic_rows(conn)
+    edits (a label or a description changed by an approved row) applied on top. For an audience (NB63 round 5, Antigravity
+    known gap), every row comes through sl._gated(), as in layer_rows: an object whose entity the audience can't list
+    (a field a steward marked restricted, one with no sensitivity) is left out. With no audience it is the import round
+    trip, the file as it came in for whoever holds it (main's roundtrip: a fresh store holding only that file); its raw
+    read is the `current` row's raw_in in kernel/rows/audience-sources.csv."""
+    if audience is None:
+        rows = [tuple(r) for r in conn.execute(SEMANTIC_ROWS).fetchall()]
+    else:
+        rows = [tuple(r[c] for c in ROW) for r in sl._gated(conn, "current", audience, SEMANTIC_ROWS)]
     ents = {}
     for r in rows:
         ents.setdefault(r[0], {})[_bare(r[1])] = r[2]

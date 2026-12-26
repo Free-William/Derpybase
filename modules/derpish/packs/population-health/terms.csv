@@ -4,3 +4,10 @@ healthcare/population health,came back,"Went into a hospital again soon after go
 healthcare/population health,prevention,"A kind of hospital stay that good care before it can keep from happening.",AHRQ Prevention Quality Indicators
 healthcare/population health,tier,"One of four bands of members, from the lower half by risk to the top 5 in 100.",score.py
 healthcare/population health,frailty,"How weak a member is, counted from what is written on its care.",Hospital Frailty Risk Score
+healthcare/population health/pharmacy,pharmacy,"Prescription fills and covered days for a member.",B35 pharmacy PDC carryover
+healthcare/population health/pharmacy,fill,"One prescription fill record with fill date, days supply, and status.",B35 pharmacy PDC carryover
+healthcare/population health/pharmacy,fills,"A list of prescription fills for one member.",B35 pharmacy PDC carryover
+healthcare/population health/pharmacy,entry,"One numbered row produced when walking an ordered list of fills.",B35 pharmacy PDC carryover
+healthcare/population health/pharmacy,pdc,"Proportion of days covered: the share of measurement window days covered by medication.",CMS/PQA PDC
+healthcare/population health/pharmacy,adherent,"At or above the required proportion of days covered.",CMS/PQA PDC
+healthcare/population health/pharmacy,shifted,"Moved forward to the day after the previous fill ends so early refills carry over.",CMS/PQA PDC

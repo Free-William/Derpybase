@@ -10,8 +10,11 @@ action die,ironsworn,1,games/ironsworn,term
 action roll,ironsworn,1,games/ironsworn,verb
 action roll,tabletop,1,games/tabletop/rules,verb
 adds,ironsworn,1,games/ironsworn,term
+adherence percent,population-health,1,healthcare/population health/pharmacy,setting
+adherent,population-health,1,healthcare/population health/pharmacy,term
 after free start,booking,1,calendar/booking,verb
 agreed units,order-disputes,1,business/order disputes,verb
+allowed statuses,population-health,1,healthcare/population health/pharmacy,setting
 amount field,bi,3,business/reporting,setting
 amount field,healthcare,1,healthcare/gearwell/member months,setting
 amount field,healthcare,1,healthcare/gearwell/stays,setting
@@ -94,12 +97,23 @@ due ready,library-circulation,1,business/library circulation,verb
 edge,ironsworn,1,games/ironsworn,term
 end field,healthcare,1,healthcare/gearwell/roster,setting
 ended mark,healthcare,1,healthcare/gearwell/roster,setting
+entry,population-health,1,healthcare/population health/pharmacy,term
 ever overdrawn,ledger,1,business/ledger,verb
 everyone free,booking,1,calendar/booking,verb
 exact sample,bi,3,business/reporting,verb
 extends left,booking,1,calendar/booking,verb
 extends right,booking,1,calendar/booking,verb
 face danger,ironsworn,1,games/ironsworn,verb
+fill,population-health,1,healthcare/population health/pharmacy,term
+fill carry base,population-health,1,healthcare/population health/pharmacy,verb
+fill checked,population-health,1,healthcare/population health/pharmacy,verb
+fill offset,population-health,1,healthcare/population health/pharmacy,verb
+fill shifted days,population-health,1,healthcare/population health/pharmacy,verb
+fill shifted end,population-health,1,healthcare/population health/pharmacy,verb
+fill start,population-health,1,healthcare/population health/pharmacy,verb
+fill status,population-health,1,healthcare/population health/pharmacy,verb
+fill supply,population-health,1,healthcare/population health/pharmacy,verb
+fills,population-health,1,healthcare/population health/pharmacy,term
 filter,bi,3,business/reporting,term
 first day,healthcare,1,healthcare/gearwell/member months,setting
 first day field,population-health,1,healthcare/population health,setting
@@ -147,6 +161,7 @@ healthcare/gearwell/member months,healthcare,1,healthcare/gearwell/member months
 healthcare/gearwell/roster,healthcare,1,healthcare/gearwell/roster,area
 healthcare/gearwell/stays,healthcare,1,healthcare/gearwell/stays,area
 healthcare/population health,population-health,1,healthcare/population health,area
+healthcare/population health/pharmacy,population-health,1,healthcare/population health/pharmacy,area
 high risk members,population-health,1,healthcare/population health,verb
 high tiers,population-health,1,healthcare/population health,setting
 highest score,ironsworn,1,games/ironsworn,setting
@@ -169,6 +184,7 @@ is frail,population-health,1,healthcare/population health,verb
 is high risk,population-health,1,healthcare/population health,verb
 is middling,tabletop,1,games/tabletop/rules,verb
 is not the picked one,studio-suite,1,studio/suite,verb
+is paid fill,population-health,1,healthcare/population health/pharmacy,verb
 is risky,willows,1,games/river bank,verb
 is safe,willows,1,games/river bank,verb
 is scored,tabletop,1,games/tabletop/in character,verb
@@ -192,6 +208,7 @@ loan status,library-circulation,1,business/library circulation,verb
 look one level down,studio-suite,1,studio/suite/answers,verb
 lowest face,tabletop,1,games/tabletop/rules,setting
 match,ironsworn,1,games/ironsworn,term
+max days supply,population-health,1,healthcare/population health/pharmacy,setting
 maximal free span,booking,1,calendar/booking,verb
 measure,bi,3,business/reporting,term
 member month,healthcare,1,healthcare/gearwell/member months,term
@@ -227,11 +244,18 @@ open right boundary,booking,1,calendar/booking,verb
 ordered total,ledger,1,business/ledger,verb
 overlap slot,booking,1,calendar/booking,verb
 overlap window,booking,1,calendar/booking,verb
+paid status,population-health,1,healthcare/population health/pharmacy,setting
 pair,population-health,1,healthcare/population health,term
 pair fits,booking,1,calendar/booking,verb
 pair slot,booking,1,calendar/booking,verb
 pair start,booking,1,calendar/booking,verb
 paired sample size,bi,3,business/reporting,verb
+pdc,population-health,1,healthcare/population health/pharmacy,term
+pdc shifted adherent,population-health,1,healthcare/population health/pharmacy,verb
+pdc shifted days,population-health,1,healthcare/population health/pharmacy,verb
+pdc shifted end dates,population-health,1,healthcare/population health/pharmacy,verb
+pdc shifted ratio,population-health,1,healthcare/population health/pharmacy,verb
+pharmacy,population-health,1,healthcare/population health/pharmacy,term
 picked,studio-suite,1,studio/suite,term
 picked field,studio-suite,1,studio/suite,setting
 picked value,studio-suite,1,studio/suite,setting
@@ -271,6 +295,7 @@ receipt rev,receipt-replay,1,tables/replay,verb
 receipt units,receipt-replay,1,tables/replay,verb
 rejected stay,healthcare,1,healthcare/gearwell/stays,verb
 resolve receipt,receipt-replay,1,tables/replay,verb
+reversed status,population-health,1,healthcare/population health/pharmacy,setting
 risky places,willows,1,games/river bank,setting
 robot,healthcare,1,healthcare/gearwell,term
 roll,tabletop,1,games/tabletop/rules,term
@@ -301,6 +326,7 @@ second day field,population-health,1,healthcare/population health,setting
 service span,service-hours,1,business/service hours,setting
 service status,service-hours,1,business/service hours,verb
 service verdict,service-hours,1,business/service hours,verb
+shifted,population-health,1,healthcare/population health/pharmacy,term
 site approximate means,bi,3,business/reporting,verb
 site checked people in both,bi,3,business/reporting,verb
 site checked people only before,bi,3,business/reporting,verb
@@ -358,6 +384,8 @@ weak,ironsworn,1,games/ironsworn,setting
 weak hit,ironsworn,1,games/ironsworn,term
 went on to a nursing home,healthcare,1,healthcare/gearwell/stays,verb
 window end,healthcare,1,healthcare/gearwell,setting
+window end,population-health,1,healthcare/population health/pharmacy,setting
 window start,healthcare,1,healthcare/gearwell,setting
+window start,population-health,1,healthcare/population health/pharmacy,setting
 wins key,bi,3,business/reporting,verb
 yes mark,population-health,1,healthcare/population health,setting

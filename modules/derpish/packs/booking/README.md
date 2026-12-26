@@ -29,6 +29,6 @@ Each validated row has whole slots `start < end`, positive `qty` and its own non
 A booking occupies its units from pickup until, but excluding, `end + clean`. Repeated rows count separately.
 
 If two units return at slot 2 and two leave then, immediate reuse gives a peak of two.
-One slot of cleaning on the first booking gives `{"peak":4,"short":1,"over":true}`.
+One slot of cleaning on the first booking gives `{"peak":4,"short":1,"over":1}`.
 The program checks each pickup against all bookings because demand can rise only at pickups.
 Run `python3 modules/derpish/test_b35_rental_cleaning.py` to compare with a slot scan.

@@ -32,3 +32,7 @@ checked slot end,calendar/booking,pair,answer,the checked slot end of {1},The ch
 trim room span,calendar/booking,span,start|end,trim room span of {1},Trim a merged room interval by the setup and cleanup buffers.,B35 room buffers
 trim room diary,calendar/booking,room,answer,trim room diary of {1},Merge touching room spans then trim setup and cleanup minutes before searching.,B35 room buffers
 book with buffers,calendar/booking,first|second|rooms|duration|setup|cleanup,answer,a room for {1} and {2} from {3} for {4} with {5} setup and {6} cleanup,Find the earliest common visit with room setup and cleanup buffers and give the visit minutes.,B35 room buffers
+rental active,calendar/booking,unit,answer,rental active of {1},Busy from pickup until return plus cleaning time.,B35 rentals
+rental units,calendar/booking,unit,answer,rental units of {1},Quantity reserved by one booking.,B35 rentals
+rental load,calendar/booking,booking,answer,rental load of {1},Sum busy quantities at a pickup including simultaneous pickups.,B35 rentals
+rental summary,calendar/booking,rows,answer,rental summary of {1},Peak demand and shortage for three interchangeable units.,B35 rentals

@@ -21,3 +21,14 @@ The answer is `{"room":"A","start":1,"end":3}`. Choosing minute zero before chec
 For each room the earliest feasible start must be a start in one of the three merged diaries. The program visits those candidates in order and uses `try each` for the three availability checks at the same minute. All three must cover the full duration. Equal starts break ties by ascending room name. Invalid intervals, invalid durations and unavailable appointments are held. The program makes no reservation.
 
 Run `python3 test_booking_merge.py` from modules/derpish to check the two engines on merge cases and the generated Python against all 12,288 three-minute availability cases.
+
+## Equipment rentals
+
+Run `rental summary` in `calendar/booking` with `rows` for one pool of three interchangeable units.
+Each validated row has whole slots `start < end`, positive `qty` and its own nonnegative `clean` delay.
+A booking occupies its units from pickup until, but excluding, `end + clean`. Repeated rows count separately.
+
+If two units return at slot 2 and two leave then, immediate reuse gives a peak of two.
+One slot of cleaning on the first booking gives `{"peak":4,"short":1,"over":true}`.
+The program checks each pickup against all bookings because demand can rise only at pickups.
+Run `python3 modules/derpish/test_b35_rental_cleaning.py` to compare with a slot scan.

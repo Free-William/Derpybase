@@ -100,7 +100,7 @@ def gate(T, n):
         f = {"bad bound": int(rnd.random() < 0.1), "from": rnd.randint(0, 9), "to": rnd.randint(0, 9),
              "link part": int(rnd.random() < 0.2), "term": rnd.choice(["missing", "approved", "approved", "proposed"]),
              "known type": int(rnd.random() < 0.9), "fits type": int(rnd.random() < 0.8),
-             "versions": rnd.choice([1, 1, 1, 2]), "value": rnd.choice(["x", "OPEN", "", None]),
+             "versions": rnd.choice([1, 1, 1, 2]), "overlaps": int(rnd.random() < 0.1), "value": rnd.choice(["x", "OPEN", "", None]),
              "blank ok": rnd.randint(0, 1), "in domain": int(rnd.random() < 0.85)}
         row = L.Row("k%d" % i, f)
         plain = dl.run(T, D.PROGRAM, D.SCOPE, {"row": row})
@@ -150,7 +150,7 @@ def mutants(T):
     import dkernel as D
     TK = D.language()
     row = L.Row("m", {"bad bound": 0, "from": 1, "to": 2, "link part": 0, "term": "missing", "known type": 1,
-                      "fits type": 1, "versions": 1, "value": "x", "blank ok": 0, "in domain": 1})
+                      "fits type": 1, "versions": 1, "overlaps": 0, "value": "x", "blank ok": 0, "in domain": 1})
     out, lin = L.run(TK, D.PROGRAM, D.SCOPE, {"row": row}, dict(base, either="none"))
     hit = out == "no term" and not L.rules_of(lin)
     check(hit, "mutant caught: either says none (the gate loses which row fired)")

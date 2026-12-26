@@ -169,6 +169,15 @@ class TensorGraphBuilder:
 
     def build_ir(self):
         p = self.p
+        cur_step = [None]
+
+        def refuse(reason):
+            st = cur_step[0]
+            where = "%r step %r (%s)" % (self.name, st["name"], st["word"]) if st else repr(self.name)
+            raise NotImplementedError("ONNX cannot lower %s: %s" % (where, reason))
+
+        if not p.inputs:
+            refuse("program has no inputs")
         inputs = []
         for j in range(len(p.inputs)):
             inputs.append({"name": "in_%d" % j, "dtype": "int8"})
@@ -189,17 +198,22 @@ class TensorGraphBuilder:
 
         step_k, step_y, step_v = {}, {}, {}
 
+        def checked_i8_const(val):
+            if not isinstance(val, int) or isinstance(val, bool) or not (-128 <= val <= 127):
+                refuse("constant %r outside int8 lane [-128, 127]" % (val,))
+            return self.const_scalar("int32", val)
+
         def lane_tensor(lane):
             k = lane[0]
             if k == "const":
-                return self.const_scalar("int32", lane[1])
+                return checked_i8_const(lane[1])
             if k == "input":
                 return in32[p.inputs.index(lane[1])]
             if k == "lane":
                 return step_v[lane[1]]
             if k == "tensor":
                 return lane[1]
-            raise ValueError(lane)
+            refuse("unsupported lane kind %r" % (k,))
 
         def leaf(node, L):
             name = node.id
@@ -220,16 +234,20 @@ class TensorGraphBuilder:
                 return ("mask", step_y[x[1]])
             if x[0] == "const":
                 return ("mask", all_mask if x[1] else zero_mask)
-            raise ValueError(x)
+            refuse("unsupported leaf %r" % (x[0] if isinstance(x, tuple) and x else x,))
 
         def expr(node, L, guards):
             if isinstance(node, ast.Name):
                 return leaf(node, L)
             if isinstance(node, ast.BinOp):
-                op = {ast.BitAnd: "And", ast.BitOr: "Or"}[type(node.op)]
+                op = {ast.BitAnd: "And", ast.BitOr: "Or"}.get(type(node.op))
+                if op is None:
+                    refuse("unsupported bit operator %s" % type(node.op).__name__)
                 return ("mask", self.add_op(op, [expr(node.left, L, guards)[1], expr(node.right, L, guards)[1]], "uint8"))
             if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Invert):
                 return ("mask", self.add_op("Not", [expr(node.operand, L, guards)[1]], "uint8"))
+            if isinstance(node, ast.Constant):
+                refuse("unsupported inline constant %r" % (node.value,))
             if isinstance(node, ast.Call):
                 f = node.func.id
                 args = [expr(a, L, guards) for a in node.args]
@@ -241,7 +259,7 @@ class TensorGraphBuilder:
                     a_t = lane_tensor(args[0][1])
                     acc = None
                     for c in args[1][1][1]:
-                        eq = self.add_op("Equal", [a_t, self.const_scalar("int32", c)], "uint8")
+                        eq = self.add_op("Equal", [a_t, checked_i8_const(c)], "uint8")
                         acc = eq if acc is None else self.add_op("Or", [acc, eq], "uint8")
                     return ("mask", acc if acc is not None else zero_mask)
                 if f in ("add", "sub"):
@@ -258,10 +276,11 @@ class TensorGraphBuilder:
                     cond = args[0][1]
                     a_t, b_t = lane_tensor(args[1][1]), lane_tensor(args[2][1])
                     return ("lane", ("tensor", self.add_op("Where", [cond, a_t, b_t], "int32")))
-                raise NotImplementedError(f)
-            raise NotImplementedError(ast.dump(node))
+                refuse("unsupported primitive %r" % f)
+            refuse("unsupported expression %s" % ast.dump(node))
 
         for st in p.steps:
+            cur_step[0] = st
             sname = st["name"]
             if st["word"] == "field":
                 j = p.inputs.index(st["col"])
@@ -283,6 +302,7 @@ class TensorGraphBuilder:
                     k_t = self.add_op("And", [k_t, g], "uint8")
                 step_k[sname] = k_t
                 step_v[sname] = lane_tensor(v_lane)
+        cur_step[0] = None
 
         last = [s for s in p.steps if s["name"] == p.answer][0]
         outputs = [{"name": "out_known", "src": step_k[p.answer], "dtype": "uint8"}]

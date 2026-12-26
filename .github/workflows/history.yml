@@ -1,13 +1,15 @@
 # History (modules/history): tests, and the append-only rule. A pull request may only add rows to
-# modules/history/rows/log.csv, never move, change or drop them (check H1).
+# modules/history/rows/log.csv, never move, change or drop them (check H1). The views are also derived from the
+# forks log, the process log, terrain and the W11 gather rows, so a change to any of those runs the freshness check
+# too (before 12-26 only history paths did, and master's origins view went stale unseen).
 name: history
 
 on:
   pull_request:
-    paths: ["modules/history/**", ".github/workflows/history.yml"]
+    paths: ["modules/history/**", ".github/workflows/history.yml", "modules/forks/rows/log.csv", "modules/process-log/rows/changes.csv", "modules/terrain/rows/nodes.csv", "modules/determinism/rows/w11_gather.csv"]
   push:
     branches: [master]
-    paths: ["modules/history/**"]
+    paths: ["modules/history/**", "modules/forks/rows/log.csv", "modules/process-log/rows/changes.csv", "modules/terrain/rows/nodes.csv", "modules/determinism/rows/w11_gather.csv"]
   workflow_dispatch:
 
 permissions:

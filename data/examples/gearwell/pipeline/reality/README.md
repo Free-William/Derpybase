@@ -32,13 +32,13 @@ Everything it does is rows in [rows/](rows/):
 | R01 a part used after it was taken away | impossible | surgery on the left hand a month after the left arm was amputated | Claude; widened by all three blind families |
 | R02 a part the recorded sex doesn't usually have | question | a hysterectomy on a robot every roster file records as male: a person decides, never a verdict | Claude; M/F roster fix by Antigravity |
 | R03 care after death | impossible | a doctor's claim running past the earliest death date anyone sent | Claude |
-| R04 discharged as expired, then seen again | impossible | a hospital claim with discharge status 20 and later care | Claude |
+| R04 discharged as expired, then seen again | impossible | a hospital claim with discharge status 20 and later care, counted and summed on one flag | Claude; placeholder end dates by Antigravity |
 | R05 in the office while in a hospital bed | impossible | an in-person office visit (place of service 11) inside a merged inpatient stay | Claude; office-billed codes by Antigravity |
 | R06 a code outside its age band | impossible / question | a newborn code on a 60-year-old; a delivery at 85 | Claude; pregnancy ages by Antigravity and Codex on BEAST |
-| R07 the plan paid while the robot wasn't enrolled | question | a Medicaid payment in a month the newest roster gives no coverage | Claude |
-| R08 in two places at once | impossible | a hospital stay and another hospital or nursing facility stay sharing two or more nights | Antigravity and Codex on BEAST, both blind; nursing facilities by Antigravity |
+| R07 the plan paid while the robot wasn't enrolled | question | Medicaid payments netting above zero in a month the newest roster gives no coverage, counting every month a stay runs through | Claude; net and spanned months by Antigravity |
+| R08 in two places at once | impossible | a hospital stay and another hospital or nursing facility stay sharing two or more nights | Antigravity and Codex on BEAST, both blind; nursing facilities (two at once too) by Antigravity |
 | R09 a once-only event repeated too soon | impossible | two deliveries 35 days apart | Codex on BEAST |
-| R10 weeks of pregnancy don't add up | question | week 34, then week 12 two weeks later; or week 12, then week 34 the next day | Codex on BEAST; the forward jump by Codex on DERPY |
+| R10 weeks of pregnancy don't add up | question | week 34, then week 12 two weeks later; or week 12, then week 34 the next day | Codex on BEAST; the forward jump by Codex on DERPY; same-day and longer windows by Antigravity on DERPY |
 | R11 an injury still coded as new months later | question | a hip fracture's initial-encounter code on an office visit 180 days on | Antigravity |
 | R12 dialysis after a kidney transplant, no failure code | question | maintenance dialysis 120 days after a transplant with no T861 in between | Antigravity |
 | R13 a fixed trait recorded two ways | question | blood type O negative and AB positive on the same day | Codex on DERPY |
@@ -72,6 +72,20 @@ Antigravity on DERPY and Codex on DERPY went after the merged checks looking for
 - **The .dsx reader** in Studio now refuses a file the manifest doesn't list and a name written twice, and opens the rest of an extract when one dataset is empty (a clean load with no flags). `export.py open` checks the same, plus entry order, storage and version.
 
 On the sample with every blind case planted, all 35 planted cases are still caught and all 44 flags are planted ones.
+
+### The deep audit
+
+Antigravity on DERPY then read every rule, prep table, trace frame and fix query line by line (G1-G11). What it found, all fixed, each with a test that fails on the code before:
+
+- **False flags:** R11 read a Part B line the gate had held; R12 let a repeat transplant's own failure code count as "a failure since", and measured from the claim's start rather than the procedure day; R07 flagged a month whose payments net to zero, and flagged care before birth a second time (R14 owns that); R13 dropped an original when a later payment update touched one line.
+- **Missed:** a claim sent with a placeholder end date (no end) after death or an expired discharge (R03, R04); R04 now counts every later claim, with what was paid, on one flag per expired discharge; two nursing facilities at once (R08); weeks of pregnancy that disagree on the same day, on the same claim, or further than 60 days apart (R10, still quiet for a new pregnancy); caesarean (O82) and delivery-outcome (Z37) codes; a death only Medicare's beneficiary file sent, and robots only Medicare knows (`r_member`); the admitting diagnosis on the hospital header (`r_dx`).
+- **Tidy:** the trace shows the body-map pattern a code matched; R09's fix counts event claims from every diagnosis and procedure; the export's diagnoses table carries the codes conform leaves out; Studio refuses a .dsx of any version but 1; and `run.py` makes an empty table for a feed a first drop lacks with every column from [layouts.csv](../../spec/layouts.csv), so later stages never hit a missing column.
+
+The re-review (Codex and Antigravity on DERPY) found five more, also fixed: R05 now reads each Part B office line on its own (`r_bline`: the line's own service date and place of service, matched to its chain), so a claim that starts before a stay still flags an office line inside it, and a telehealth line on the same claim id no longer borrows the office line's place; R02 takes Medicare's recorded sex as a second source and never reads CMS's 0 (unknown) as a sex; R03 keeps the claim's start as its day when no end date was sent, so the trace and the fix count it; R04's fix sums every later claim, as the flag does; and the export's members include robots only Medicare knows. [test_office_lines.py](test_office_lines.py) runs Codex's six office-line cases through the real pipeline.
+
+[test_deep_audit.py](test_deep_audit.py) runs Antigravity's own reproducer end to end (feed files through `run.py`, then reality, export and Studio's .dsx reader) and expects every finding fixed; [test_reality.py](test_reality.py) holds the small cases.
+
+On the sample with every blind case planted, all 35 planted cases are still caught, the control is clean and all 44 flags are planted ones.
 
 **Flags.** `r_flag` holds one row per flag. Its id is the rule plus the first 10 hex digits of
 sha256(rule, robot, first claim, second claim), so it is the same on every run. Status is `open`, `evidence changed`

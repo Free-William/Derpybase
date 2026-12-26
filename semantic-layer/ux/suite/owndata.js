@@ -186,6 +186,7 @@
     return file.arrayBuffer().then(function (buf) {
       var parts = unzipStored(buf), head = JSON.parse(dec.decode(parts['extract.json'] || new Uint8Array()));
       if (head.format !== 'derpybase-studio-extract') throw new Error('extract.json does not name the Studio extract format');
+      if (String(head.version) !== '1') throw new Error('it is version ' + head.version + ' of the Studio extract format; this Studio reads version 1');
       var listed = Object.create(null); listed['extract.json'] = 1; head.parts.forEach(function (p) { listed[p.path] = 1; });   /* every file in the zip is listed and checked, nothing more */
       var stray = Object.keys(parts).filter(function (n) { return listed[n] !== 1; }); if (stray.length) throw new Error('extract.json does not list ' + stray.join(', '));
       return Promise.all(head.parts.map(function (p) {

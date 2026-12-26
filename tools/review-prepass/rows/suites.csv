@@ -19,4 +19,8 @@ S17,modules/pruned/*,python -W error::SyntaxWarning -m unittest discover -s modu
 S18,modules/bitflags/*,python -W error::SyntaxWarning modules/bitflags/test_bitflags.py,.,,yes,Bitflags codec and wide decode tests
 S19,modules/derpish/ticketing.py|modules/derpish/test_ticketing.py|modules/derpish/packs/ticketing/*,python -W error::SyntaxWarning modules/derpish/test_ticketing.py,.,,yes,Derpish ticketing replay and seat-count input tests
 S20,tools/property-rows/*,python -W error::SyntaxWarning tools/property-rows/test_properties.py,.,tools/property-rows,yes,W15 bug-class property row checks runners and self-proving planted mutants
-S21,modules/claims/*,python -W error::SyntaxWarning modules/claims/test_claims.py,.,,yes,Claims stakes rules auto check rows same-family refusal and threshold mutant
+S21,kernel/*,python -W error::SyntaxWarning kernel/test_derpybase_mini.py,.,,yes,Run the custom kernel checks
+S22,kernel/*,python -W error::SyntaxWarning kernel/test_semantic_layer.py,.,,yes,Run semantic checks outside unittest
+S23,kernel/*,python -W error::SyntaxWarning kernel/test_valid_date_bounds.py,.,,yes,Run the date bounds script
+S24,modules/derpish/*,python -W error::SyntaxWarning modules/derpish/test_b35_probes.py,.,,yes,Exercise the B35 corpus on Derpish changes
+S25,modules/claims/*,python -W error::SyntaxWarning modules/claims/test_claims.py,.,,yes,Claims stakes rules auto check rows same-family refusal and threshold mutant

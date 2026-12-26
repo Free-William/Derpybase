@@ -2817,3 +2817,82 @@ at,by,item,attr,value
 2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/beast,evidence,team/Discussions/2026-12-25-w13-heldout-tasks-antigravity-derpy.md
 2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/beast,result,All 120 held across HO01–HO10. 24 code catches. The gate rejected all ten gold answers. An undeclared kind should reach the model without unrelated checks.
 2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/beast,verdict,data
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,ask,"Should a kernel store refuse a second write at the same recorded minute by default (closed), or allow it and mark reads of that minute not final (open)?"
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,where,pr:1168
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,where,team/Discussions/2026-12-25-1168-codex-derpy.md
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,where,team/Discussions/2026-12-25-1168-1170-codex-beast.md
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,area,kernel
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,stakes,reversible
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,origin,live
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,note,"Reviewers split: Codex on both boxes preferred closed by default with open as an opt-in; Antigravity found open with a final flag acceptable. The coordinator took the recommendation as an easily changed default."
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/open,label,Open by default; reads carry final; closed is a per-store opt-in kept in the file
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/open,depth,built
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/open,evidence,pr:1168
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/open,result,"All suites pass; the semantic layer and concurrent writers need no time bumps."
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/open,verdict,chosen
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/closed,label,Closed by default; multi-batch builders opt into open
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/closed,depth,tried
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/closed,evidence,pr:1168
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/closed,result,"Tried first: it broke the semantic layer (many surfaces at one simulated time) and the concurrent-writer test (one write per clock tick)."
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/closed,verdict,saved
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/closed,revisit_if,"A real store shows an answer about a minute changing after someone relied on it, or most callers turn out to write once per minute anyway."
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,status,chosen
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,chose,open
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,why,"One moment often takes several batches (a dictionary and its data; a semantic layer's surfaces). With writes ordered by sequence, reads from one snapshot and the rule kept in the store file, what open leaves is visible: a read says when its minute isn't final."
+2026-12-24T19:01:54Z,codex/beast,fork:b35-round-row,ask,How should Derpish round exact values across Python paths?
+2026-12-24T19:01:54Z,codex/beast,fork:b35-round-row,where,modules/derpish/test_b35_round_row.py
+2026-12-24T19:01:54Z,codex/beast,fork:b35-round-row,area,derpish
+2026-12-24T19:01:54Z,codex/beast,fork:b35-round-row,stakes,reversible
+2026-12-24T19:01:54Z,codex/beast,fork:b35-round-row,origin,live
+2026-12-24T19:01:54Z,codex/beast,fork:b35-round-row,status,open
+2026-12-24T19:01:56Z,codex/beast,fork:b35-round-row/baseline,label,Context-limited Decimal division and denominator approximation
+2026-12-24T19:01:56Z,codex/beast,fork:b35-round-row/baseline,depth,tried
+2026-12-24T19:01:56Z,codex/beast,fork:b35-round-row/baseline,evidence,modules/derpish/test_b35_round_row.py
+2026-12-24T19:01:56Z,codex/beast,fork:b35-round-row/baseline,result,The one-third and just-below-half cases fail.
+2026-12-24T19:01:56Z,codex/beast,fork:b35-round-row/baseline,verdict,data
+2026-12-24T19:01:58Z,codex/beast,fork:b35-round-row/checked,label,Compare integer remainders and embed the policy row in exports
+2026-12-24T19:01:58Z,codex/beast,fork:b35-round-row/checked,depth,built
+2026-12-24T19:01:58Z,codex/beast,fork:b35-round-row/checked,evidence,modules/derpish/test_b35_round_row.py
+2026-12-24T19:01:58Z,codex/beast,fork:b35-round-row/checked,result,Low precision no longer moves ties or changes thirds.
+2026-12-24T19:02:00Z,codex/beast,fork:b35-round-row,chose,checked
+2026-12-24T19:02:00Z,codex/beast,fork:b35-round-row,why,Low precision no longer moves ties or changes thirds.
+2026-12-24T19:02:00Z,codex/beast,fork:b35-round-row,status,chosen
+2026-12-24T19:02:00Z,codex/beast,fork:b35-round-row/checked,verdict,chosen
+2026-12-24T19:01:54Z,codex/beast,fork:b35-sql-holds,ask,Where should B35 reject unreliable inputs and preserve key types?
+2026-12-24T19:01:54Z,codex/beast,fork:b35-sql-holds,where,modules/derpish/test_b35_sql_holds.py
+2026-12-24T19:01:54Z,codex/beast,fork:b35-sql-holds,area,derpish
+2026-12-24T19:01:54Z,codex/beast,fork:b35-sql-holds,stakes,reversible
+2026-12-24T19:01:54Z,codex/beast,fork:b35-sql-holds,origin,live
+2026-12-24T19:01:54Z,codex/beast,fork:b35-sql-holds,status,open
+2026-12-24T19:01:56Z,codex/beast,fork:b35-sql-holds/baseline,label,Plain dictionary keys and unguarded arithmetic
+2026-12-24T19:01:56Z,codex/beast,fork:b35-sql-holds/baseline,depth,tried
+2026-12-24T19:01:56Z,codex/beast,fork:b35-sql-holds/baseline,evidence,modules/derpish/test_b35_sql_holds.py
+2026-12-24T19:01:56Z,codex/beast,fork:b35-sql-holds/baseline,result,Equal numeric keys merged and invalid rain created water.
+2026-12-24T19:01:56Z,codex/beast,fork:b35-sql-holds/baseline,verdict,data
+2026-12-24T19:01:58Z,codex/beast,fork:b35-sql-holds/checked,label,Typed keys on collision and checked fields before arithmetic
+2026-12-24T19:01:58Z,codex/beast,fork:b35-sql-holds/checked,depth,built
+2026-12-24T19:01:58Z,codex/beast,fork:b35-sql-holds/checked,evidence,modules/derpish/test_b35_sql_holds.py
+2026-12-24T19:01:58Z,codex/beast,fork:b35-sql-holds/checked,result,Preserves existing word set and separates observed storage types.
+2026-12-24T19:02:00Z,codex/beast,fork:b35-sql-holds,chose,checked
+2026-12-24T19:02:00Z,codex/beast,fork:b35-sql-holds,why,Preserves existing word set and separates observed storage types.
+2026-12-24T19:02:00Z,codex/beast,fork:b35-sql-holds,status,chosen
+2026-12-24T19:02:00Z,codex/beast,fork:b35-sql-holds/checked,verdict,chosen
+2026-12-25T00:33:50Z,codex-beast,fork:w02-judge,ask,Should fixture execution replace the W02 judge?
+2026-12-25T00:33:50Z,codex-beast,fork:w02-judge,where,pr:1115
+2026-12-25T00:33:50Z,codex-beast,fork:w02-judge,area,determinism
+2026-12-25T00:33:50Z,codex-beast,fork:w02-judge,stakes,reversible
+2026-12-25T00:33:50Z,codex-beast,fork:w02-judge,origin,reconstructed
+2026-12-25T00:33:50Z,codex-beast,fork:w02-judge,status,open
+2026-12-25T00:33:51Z,codex-beast,fork:w02-judge/judge,label,Keep the existing judge
+2026-12-25T00:33:51Z,codex-beast,fork:w02-judge/judge,depth,tried
+2026-12-25T00:33:51Z,codex-beast,fork:w02-judge/judge,evidence,modules/determinism/out/w02.txt
+2026-12-25T00:33:51Z,codex-beast,fork:w02-judge/execution,label,Score bound elements by fixture execution
+2026-12-25T00:33:51Z,codex-beast,fork:w02-judge/execution,depth,tried
+2026-12-25T00:33:51Z,codex-beast,fork:w02-judge/execution,evidence,modules/determinism/rows/w02_disagreements.csv
+2026-12-25T00:33:51Z,codex-beast,fork:w02-judge/execution,result,62 of 71 agree with the judge. 717 remain unbound.
+2026-12-25T00:33:51Z,codex-beast,fork:w02-judge/execution,verdict,saved
+2026-12-25T00:33:51Z,codex-beast,fork:w02-judge/execution,revisit_if,agreement >= 95% per category
+2026-12-25T00:33:51Z,codex-beast,fork:w02-judge,chose,judge
+2026-12-25T00:33:51Z,codex-beast,fork:w02-judge,why,Five of seven categories fall below 95% agreement. Keep execution in shadow.
+2026-12-25T00:33:51Z,codex-beast,fork:w02-judge,status,chosen
+2026-12-25T00:33:51Z,codex-beast,fork:w02-judge/judge,verdict,chosen

@@ -17,7 +17,7 @@ README = "modules/timelines/why-hard/README.md"
 
 def claim(**kw):
     base = {"claim": "T1", "set": "test", "text": "planted", "where": README,
-            "quote": "Three roots hold 96%", "stakes_kind": "finding", "made_by": "anthropic"}
+            "quote": "Three roots hold 96.6%", "stakes_kind": "finding", "made_by": "anthropic"}
     base.update(kw)
     return base
 
@@ -44,7 +44,7 @@ class RealSet(unittest.TestCase):
 
     def test_every_number_reproduces_from_its_rows(self):
         out = claims.reproduce(copy.deepcopy(DATA))
-        self.assertEqual(len(out), 16)
+        self.assertEqual(len({o[0] for o in out}), 16)  # one result per reproduction check row; 16 recipes
         self.assertEqual([o for o in out if o[1] != o[2]], [])
 
     def test_plan_on_the_real_set_adds_nothing(self):

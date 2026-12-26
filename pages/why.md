@@ -28,7 +28,7 @@ Every big choice here was made on purpose, and most of them go against what's us
 
 **A few characters, not endless agents.** The team is a small set of communities whose characters grow and travel, plus a village of small local models that go first. *Why:* nobody needs infinitely scaling agents, and small local models doing real work is the greener path. [Green Derpy](../docs/30-green-derpy.md).
 
-**Free, with an easy way out.** *Why:* schools, nonprofits and small teams shouldn't have to keep paying to rebuild the same tools, and nobody should be trapped in ours. Everything exports to the formats people already use.
+**Free, with an easy way out.** *Why:* nobody, from a school or nonprofit to a big company, should have to keep paying to rebuild the same tools, and nobody should be trapped in ours. Everything exports to the formats people already use.
 
 ## Where this is going
 
@@ -42,7 +42,7 @@ Every big choice here was made on purpose, and most of them go against what's us
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |
 |---|---|---|
-| [The reference kernel](../kernel/README.md) | The gate and the store in about 860 lines of Python and SQLite, 193 witness checks, 66 deliberate breaks all caught | [Core](core.md) |
+| [The reference kernel](../kernel/README.md) | The gate and the store in about 1,100 lines of Python and SQLite plus its rules as rows, 261 witness checks, 99 deliberate breaks all caught | [Core](core.md) |
 | [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved | [Brain Carnival](brain-carnival.md) |
 | [The usability floor](../testing/usability/README.md) | Never less than Tableau or Power BI, never more clicks; measured by a probe, not a screenshot | [Studio](studio.md) |
 | [The semantic layer savant](../modules/savant/README.md) | A small model stored as rows that works beside the rules: it fills the gaps they leave in a warehouse's semantic layer and proposes rows for a person or a rule to approve | [Core](core.md), [Enterprise](enterprise.md) |

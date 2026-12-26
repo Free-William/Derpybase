@@ -18,3 +18,9 @@ K16,WH16,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/ti
 K17,WH17,other-family,anthropic,openai,refused,"Codex (on derpy), review of PR 1203, refused to sign: the top three roots total 96.574%, not 97%",2026-12-25
 K18,WH18,other-family,anthropic,openai,refused,"Codex (on derpy), review of PR 1203, refused to sign: nine proposed explanations aren't universal causation (the README says curation explains why every data-first stall died: an overclaim)",2026-12-25
 K19,WH19,other-family,anthropic,openai,refused,"Codex (on derpy), review of PR 1203, refused to sign: the hardware example caches decoded micro-ops, and machine code is the source (the README's 'chips treat code as a cache' wording is off)",2026-12-25
+K20,WH08,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 30, claim says 30",2026-12-26
+K21,WH09,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 23, claim says 23",2026-12-26
+K22,WH10,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 7, claim says 7",2026-12-26
+K23,WH14,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/tries/lut/lut.csv: got 4096, claim says 4096",2026-12-26
+K24,WH15,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/tries/lut/table.csv: got 15, claim says 15",2026-12-26
+K25,WH16,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/views/standards.csv: got 0, claim says 0",2026-12-26

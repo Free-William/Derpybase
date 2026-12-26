@@ -61,24 +61,28 @@ to label a claim observed, inferred or unverified; this module says which claims
 20 claims from the why-hard README (read only, not edited), all made by Claude:
 
 - 16 numbers (host lines, shares, era, gap, standard and change counts, lookup sizes) are reproduced by recipe from
-  the rows and views they came from. All 16 match.
+  the rows and views they came from. All 16 match. When PR 1210 changed the README (30 standards, 4,096 lookup keys,
+  15 rules), CL8 and CL10 caught five drifted numbers (WH08-WH10, WH14, WH15) and nine moved quotes; the claim rows and
+  recipes were updated and the tool checks re-signed as new rows (K20 to K25), leaving the old verdicts in place.
 - 3 headline findings need another family's reading. Codex (openai) read them on PR 1203 and refused to sign all
   three, each with a reason recorded as a `refused` verdict row (K17 to K19): WH17's top three roots total 96.574%,
   not 97%; WH18's "every data-first stall" is an overclaim from nine proposed explanations; WH19's hardware example
-  caches decoded micro-ops, with machine code as the source. They stay unchecked, listed in `rows/stops.csv`, until the
-  why-hard README's wording is corrected (a separate pull request) and the claim rows are updated and signed again.
+  caches decoded micro-ops, with machine code as the source. PR 1210 corrected the README (96.6%; a plausible
+  contributing cause, not proven; machine code the source, micro-ops the cache) and the claim rows now quote the new
+  sentences. The refusals stay as verdict rows, so the three stay unchecked, listed in `rows/stops.csv`, until another
+  family signs the new wording.
 - 1 timing, which the README itself calls "a note, not a claim", is an aside and needs none.
 
 ```
-python modules/claims/claims.py check            # claims: 20, at or above threshold 2: 19, check rows: 19, unchecked: 3
+python modules/claims/claims.py check            # claims: 20, at or above threshold 2: 19, check rows: 25, unchecked: 3
 python modules/claims/claims.py check --stops    # passes: the 3 unchecked are exactly the stops
 python -m unittest modules/claims/test_claims.py # 32 tests
 ```
 
 ## What is still open
 
-- The three findings were refused by Codex with reasons; they wait on the why-hard README correction, then fresh claim
-  rows and a new verdict.
+- The three findings were refused by Codex with reasons; the README and claim rows are now corrected, and they wait on a
+  fresh other-family verdict on the new wording.
 - The recipes were written by Claude, the same family that wrote the README. A tool recompute is independent of the
   writer's memory, but another family should read the recipes once.
 - Claims are added by hand. Nothing yet turns a pull request's numbers or a merge into claim rows by itself, so

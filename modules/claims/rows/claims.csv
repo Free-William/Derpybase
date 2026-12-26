@@ -13,7 +13,7 @@ WH11,why-hard,11 standards are in the language layer,modules/timelines/why-hard/
 WH12,why-hard,Of 16 changes we're making,modules/timelines/why-hard/README.md,"Of 16 changes, curation explains 11 better",number-in-docs,anthropic
 WH13,why-hard,Curation explains 11 of the 16 changes better,modules/timelines/why-hard/README.md,"Of 16 changes, curation explains 11 better",number-in-docs,anthropic
 WH14,why-hard,"The lookup covers all 4,096 combinations of the gate's 12 inputs",modules/timelines/why-hard/README.md,"Every one of the 4,096 combinations",number-in-docs,anthropic
-WH15,why-hard,Folding the lookup back gives exactly 15 rules,modules/timelines/why-hard/README.md,Folding the lookup back gives 15 rules,number-in-docs,anthropic
+WH15,why-hard,Folding the lookup back gives exactly 16 rules,modules/timelines/why-hard/README.md,Folding the lookup back gives 16 rules,number-in-docs,anthropic
 WH16,why-hard,2 of 45 standards and gaps are met on 2026-12-26,modules/timelines/why-hard/README.md,(2 of 45 on 2026-12-26,number-in-docs,anthropic
 WH17,why-hard,"Three roots hold 96.6% of the code that can't be rows yet (world 56.2%, screen and speaker 35.5%, text formats 4.9%), and each has an old answer that worked where it was tried",modules/timelines/why-hard/README.md,"Three roots hold 96.6% of the code that can't be rows yet (world 56.2%, screen and speaker 35.5%, text formats 4.9%)",finding,anthropic
 WH18,why-hard,"Curation offers a why where data only names a what: at each step where a data-first idea stalled, a lack of curation is a plausible contributing cause alongside cost, tooling and timing; our reading, not a proven cause",modules/timelines/why-hard/README.md,Curation offers a why where data only names a what.,finding,anthropic

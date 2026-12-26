@@ -52,7 +52,7 @@ Every part as a row, and the core and the four parts built on it (Brain Carnival
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |
 |---|---|---|
-| [The reference kernel](../kernel/README.md) | The gate and the store in about 1,100 lines of Python and SQLite plus its rules as rows, 261 witness checks, 99 deliberate breaks all caught |  |
+| [The reference kernel](../kernel/README.md) | The gate and the store in about 1,300 lines of Python and SQLite plus its rules as rows, 335 witness checks, 137 deliberate breaks all caught |  |
 | [The spec](../spec/DERPYbase-spec-draft-0.1-merge-5.md) | The whole design, draft 0.1 merge 5; Part 0.1 says which sections a goal needs |  |
 | [Semantic layer engine](../docs/12-the-semantic-layer.md) | Planner, relationships, transposing and result states: every architecture joined by keys, no cubes | [Studio](studio.md), [Enterprise](enterprise.md) |
 | [The viz kit](../semantic-layer/ux/viz/) | The default viewer's charts: every semantic-layer element is itself a viz, and Studio, Selves and team views draw with it | [Studio](studio.md) |
@@ -63,4 +63,4 @@ Every part as a row, and the core and the four parts built on it (Brain Carnival
 | [Effects as intake](../modules/effects/README.md) | Files, the clock and chance come in as logged rows, so a run replays exactly from its log, byte for byte |  |
 <!-- parts:end -->
 
-**Try it:** `cd kernel && python3 test_derpybase_mini.py` runs 41 tests and 258 checks in a few seconds. Then the CLI quick start in [the kernel README](../kernel/README.md) shows a hold, a refusal and an approval.
+**Try it:** `cd kernel && python3 test_derpybase_mini.py` runs 42 tests and 257 checks in a few seconds. Then the CLI quick start in [the kernel README](../kernel/README.md) shows a hold, a refusal and an approval.

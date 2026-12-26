@@ -244,6 +244,22 @@ def test_k2_cases():
         check(k == d, "K2 case %r: kernel %r, fork %r" % (case, k, d))
 
 
+
+def test_subname_after_prefix():
+    """Fourth cross-family pass on v0.3.8 (Antigravity): the name after 'term:' or 'edge:' is checked by the fork as by
+    the kernel, so 'edge: bad' is refused on both."""
+    def trial(fn):
+        c = K.connect()
+        K.stage(c, "b", [dict(source_row="1", entity="edge: bad", attr="from", value="cust:aster", source="s",
+                              origin="supplied")])
+        try:
+            fn(c, "b", "2026-01-02T00:00Z")
+            return "admitted"
+        except K.Refusal as e:
+            return "refused" if "name after" in str(e) else str(e)
+    k, d = trial(K.admit), trial(lambda c, bid, at: D.admit(c, bid, at))
+    check(k == d == "refused", "'edge: bad': kernel %r, fork %r" % (k, d))
+
 MUTANTS = [  # (what, gate.csv rows -> broken rows); each must make some batch differ from the kernel
     ("conflict before wrong type (GEMINI-HH-03)", lambda g: swap(g, "misfit", "disagree")),
     ("links before reversed spans", lambda g: swap(g, "reversed", "link part")),
@@ -290,7 +306,7 @@ def test_fact_guarantees():
 if __name__ == "__main__":
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 150
     for t in (test_chain_is_the_table, test_fact_guarantees, lambda: test_same_as_kernel(n), test_rungs_agree,
-              test_a_changed_row_changes_every_rung, test_k2_cases, test_mutants):
+              test_a_changed_row_changes_every_rung, test_k2_cases, test_subname_after_prefix, test_mutants):
         print(getattr(t, "__name__", "test_same_as_kernel"))
         t()
     print("%d checks, %d failed" % tuple(CHECKS))

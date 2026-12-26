@@ -10,7 +10,7 @@ The reference kernel (`kernel/derpybase_mini.py`) decides every data row's fate 
 
 | File | What it is |
 |---|---|
-| [`gate.csv`](gate.csv) | The decision table: 13 rows, first match wins, each with its outcome, kind, what the store keeps (`as given` or `nothing`), message, rule and why |
+| [`gate.csv`](gate.csv) | The decision table: 14 rows, first match wins, each with its outcome, kind, what the store keeps (`as given` or `nothing`), message, rule and why |
 | [`facts.csv`](facts.csv) | The 12 facts the gate reads per row, how each is made (parse, join, group, lookup), and the `guarantees` each column promises (`dkernel.check_guarantees`, tested by `test_fact_guarantees.py`) |
 | [`steps.csv`](steps.csv) | The gate as a Derpish program: 11 fields and 20 conditions, by hand. The 12 `either` steps that make the chain are written from `gate.csv` (`dkernel.chain_rows`), so the table is the source; the answer names the gate row |
 | [`link-parts.csv`](link-parts.csv), [`types.csv`](types.csv) | Lists the kernel kept in code |

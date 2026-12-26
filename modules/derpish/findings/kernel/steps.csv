@@ -35,3 +35,4 @@ gate,kernel/gate,33,on list,is,listed|1,hand
 gate,kernel/gate,34,off list,not,on list,hand
 gate,kernel/gate,35,link disagree,both,link part|disagree,hand
 gate,kernel/gate,36,blank explained,both,empty|blank has meaning,hand
+gate,kernel/gate,37,reversed link,both,link part|reversed,hand

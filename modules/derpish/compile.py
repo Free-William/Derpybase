@@ -1672,15 +1672,52 @@ def _sql_is_plain_literal(expr):
     return False
 
 
+_SQL_EXACT_JSON_REAL_PROBE = (
+    "json_quote(1.0 + 1.0 / CAST(4503599627370496 AS REAL)) = '1.0000000000000002' "
+    "AND json_quote(CAST(1593066852403347 AS REAL) / CAST(281474976710656 AS REAL)) = '5.6597103977770296'"
+)
+
+
 def _sql_json_bad_real(v):
     # Catch non-finite REALs (+inf/-inf -> v - v IS NULL) and any REAL that SQLite JSON1
-    # would silently round on serialization (e.g. 1.0000000000000002 -> 1.0).
+    # would silently round on serialization (e.g. 1.0000000000000002 -> 1.0, or on SQLite < 3.53
+    # 5.6597103977770296 -> 5.65971039777703 where SQLite's own sqlite3AtoF can mis-round back by 1 ULP).
+    # On SQLite >= 3.53 (exact 17-digit round-trip json_quote verified by _SQL_EXACT_JSON_REAL_PROBE),
+    # all finite REALs serialize bit-exact. On older SQLite (< 3.53, e.g. 3.40.1 / 3.50.4), NEVER trust
+    # CAST(text AS REAL) (sqlite3AtoF): verify via Clinger's exact IEEE-754 fast-path (M <= 2^53, |k| <= 22)
+    # using a single hardware multiply/divide of exact integer-cast REALs (10^|k| = 10^(8q) * 10^r),
+    # holding anything outside that exact domain.
+    clinger = (
+        "(SELECT CASE "
+        "WHEN (%s < 0.0 AND substr(_jrs.value, 1, 1) <> '-') "
+        "OR (%s > 0.0 AND substr(_jrs.value, 1, 1) = '-') THEN 1 "
+        "WHEN _jrd.value = '' THEN (abs(%s) <> 0.0) "
+        "WHEN _jrd.value GLOB '*[^0-9]*' THEN 1 "
+        "WHEN length(_jrd.value) > 16 "
+        "OR (length(_jrd.value) = 16 AND CAST(_jrd.value AS INTEGER) > 9007199254740992) THEN 1 "
+        "WHEN _jrk.value < -22 OR _jrk.value > 22 THEN 1 "
+        "WHEN _jrk.value >= 0 THEN CAST(CAST(_jrd.value AS INTEGER) AS REAL) * (CAST(_jrp1.value AS REAL) * CAST(_jrp2.value AS REAL)) <> abs(%s) "
+        "ELSE CAST(CAST(_jrd.value AS INTEGER) AS REAL) / (CAST(_jrp1.value AS REAL) * CAST(_jrp2.value AS REAL)) <> abs(%s) "
+        "END "
+        "FROM json_each(json_array(json_quote(%s))) AS _jrs, "
+        "json_each(json_array(ltrim(_jrs.value, '-'))) AS _jru, "
+        "json_each(json_array(instr(lower(_jru.value), 'e'))) AS _jre, "
+        "json_each(json_array(CASE WHEN _jre.value > 0 THEN substr(_jru.value, 1, _jre.value - 1) ELSE _jru.value END)) AS _jrm, "
+        "json_each(json_array(ltrim(replace(_jrm.value, '.', ''), '0'))) AS _jrr, "
+        "json_each(json_array(rtrim(_jrr.value, '0'))) AS _jrd, "
+        "json_each(json_array("
+        "(CASE WHEN _jre.value > 0 THEN CAST(substr(_jru.value, _jre.value + 1) AS INTEGER) ELSE 0 END) "
+        "- (CASE WHEN instr(_jrm.value, '.') > 0 THEN length(_jrm.value) - instr(_jrm.value, '.') ELSE 0 END) "
+        "+ length(_jrr.value) - length(_jrd.value))) AS _jrk, "
+        "json_each(json_array(CASE abs(_jrk.value) / 8 WHEN 0 THEN 1 WHEN 1 THEN 100000000 ELSE 10000000000000000 END)) AS _jrp1, "
+        "json_each(json_array(CASE abs(_jrk.value) %% 8 WHEN 0 THEN 1 WHEN 1 THEN 10 WHEN 2 THEN 100 WHEN 3 THEN 1000 WHEN 4 THEN 10000 WHEN 5 THEN 100000 WHEN 6 THEN 1000000 ELSE 10000000 END)) AS _jrp2)"
+    ) % (v, v, v, v, v, v)
     return (
-        "(CASE WHEN typeof(%s) = 'real' THEN "
-        "(CASE WHEN (%s - %s) IS NULL THEN 1 "
-        "WHEN CAST(json_quote(%s) AS REAL) <> %s THEN 1 "
+        "(CASE WHEN typeof(%s) <> 'real' THEN 0 "
+        "WHEN (%s - %s) IS NULL THEN 1 "
         "WHEN json_valid(json_quote(%s)) = 0 THEN 1 "
-        "ELSE 0 END) ELSE 0 END)" % (v, v, v, v, v, v)
+        "WHEN %s THEN CAST(json_quote(%s) AS REAL) <> %s "
+        "ELSE %s END)" % (v, v, v, v, _SQL_EXACT_JSON_REAL_PROBE, v, v, clinger)
     )
 
 
@@ -1716,18 +1753,27 @@ def _sql_json_text_expr(v, bool_flag):
             "ELSE json_quote(%s) END)" % (bool_flag, v, v, v))
 
 
+def _sql_flat_or(preds):
+    preds = [p for p in preds if p]
+    if not preds:
+        return None
+    if len(preds) == 1:
+        return preds[0]
+    return "(" + " OR ".join(preds) + ")"
+
+
 def _sql_chunk_any_pred(checks, materialize_fn):
     """Build a bounded-depth OR predicate over `checks`, materializing chunks when wide."""
     checks = [c for c in checks if c]
     if not checks:
         return None
     if len(checks) <= _JSON_CHUNK_SIZE:
-        return _sql_any_pred(checks)
+        return _sql_flat_or(checks)
     refs = []
     for idx in range(0, len(checks), _JSON_CHUNK_SIZE):
-        pred = _sql_any_pred(checks[idx:idx + _JSON_CHUNK_SIZE])
+        pred = _sql_flat_or(checks[idx:idx + _JSON_CHUNK_SIZE])
         refs.append(materialize_fn("(CASE WHEN %s THEN 1 ELSE 0 END)" % pred))
-    return _sql_any_pred(refs)
+    return _sql_flat_or(refs)
 
 
 class _RowDateRange:

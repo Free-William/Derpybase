@@ -813,9 +813,12 @@ class TestW06SQLCoverage(unittest.TestCase):
         self.assertEqual([(r["ok"], r["keep"]) for r in checked_rows], [(1, "stay"), (0, "stay")])
 
         # 2. BLOB and +/-infinity always produce local field holds with valid JSON in patch mode;
-        #    a fine finite REAL (1.0000000000000002) is preserved bit-exact when SQLite's json_quote
-        #    preserves it (e.g. SQLite 3.54.1+) and locally held when SQLite rounds it (never rounded 1.0);
-        #    sibling fields remain unaffected and checked_sql keeps exact values.
+        #    every finite REAL (including 1.0000000000000002, the SQLite 3.40.1 one-ULP trap
+        #    5.6597103977770296, and the SQLite 3.50.4 one-ULP trap 8.245412206940929e-268) must
+        #    either decode bit-exact via an independent JSON decoder (json.loads) when SQLite's
+        #    json_quote preserves it (e.g. SQLite 3.54.1+, or exact Clinger-range values) or hold
+        #    locally when precision cannot be preserved — never silently changing by even 1 ULP.
+        #    Sibling fields remain unaffected and checked_sql keeps exact values.
         add_prog("patch copy and flag", [
             ("n", "field", 'row|"x"'),
             ("flag", "is whole number", "n"),
@@ -824,23 +827,26 @@ class TestW06SQLCoverage(unittest.TestCase):
         ])
         con.execute("DELETE FROM srcdata")
         fine_real = 1.0000000000000002
-        preserves_fine_real = bool(
-            con.execute(
-                "SELECT CAST(json_quote(?) AS REAL) = ?",
-                (fine_real, fine_real),
-            ).fetchone()[0]
-        )
+        one_ulp_340 = 5.6597103977770296
+        one_ulp_340_next = math.nextafter(one_ulp_340, math.inf)
+        one_ulp_350 = 8.245412206940929e-268
         samples = [
             b"\xff",
             fine_real,
+            one_ulp_340,
+            -one_ulp_340,
+            one_ulp_340_next,
+            one_ulp_350,
             float("inf"),
             float("-inf"),
             1.5,
+            1e-22,
             17,
             None,
         ]
         con.executemany("INSERT INTO srcdata VALUES (?, ?, ?)", [(v, "old", "untouched") for v in samples])
-        patch_rows = con.execute(cp.to_sql(lang, "patch copy and flag", sc, "srcdata")).fetchall()
+        patch_sql = cp.to_sql(lang, "patch copy and flag", sc, "srcdata")
+        patch_rows = con.execute(patch_sql).fetchall()
         for v, (raw_json,) in zip(samples, patch_rows):
             self.assertEqual(con.execute("SELECT json_valid(?)", (raw_json,)).fetchone()[0], 1, (v, raw_json))
             parsed = json.loads(raw_json)
@@ -850,16 +856,17 @@ class TestW06SQLCoverage(unittest.TestCase):
             elif isinstance(v, float) and math.isinf(v):
                 self.assertEqual(parsed["existing"], {"held": cp._REAL_JSON_HOLD})
                 self.assertIs(parsed["ok"], False)
-            elif isinstance(v, float) and v == fine_real:
-                if preserves_fine_real:
-                    self.assertEqual(parsed["existing"], fine_real)
-                    self.assertNotEqual(parsed["existing"], 1.0)
+            elif isinstance(v, float):
+                # Independent JSON decoder oracle (never trust SQLite's CAST(json_quote(?) AS REAL)=?).
+                raw_jq = con.execute("SELECT json_quote(?)", (v,)).fetchone()[0]
+                independent_exact = (json.loads(raw_jq) == v)
+                if independent_exact:
+                    self.assertIsInstance(parsed["existing"], float, (v, raw_json))
+                    self.assertEqual(parsed["existing"], v, (v, raw_json))
+                    self.assertEqual(parsed["existing"].hex(), v.hex(), (v, raw_json))
                 else:
-                    self.assertEqual(parsed["existing"], {"held": cp._REAL_JSON_HOLD})
-                self.assertIs(parsed["ok"], False)
-            elif v == 1.5:
-                self.assertEqual(parsed["existing"], 1.5)
-                self.assertIs(parsed["ok"], False)
+                    self.assertEqual(parsed["existing"], {"held": cp._REAL_JSON_HOLD}, (v, raw_json))
+                self.assertIs(parsed["ok"], False, (v, raw_json))
             elif v == 17:
                 self.assertEqual(parsed["existing"], 17)
                 self.assertIs(parsed["ok"], True)

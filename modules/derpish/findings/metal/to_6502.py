@@ -66,7 +66,8 @@ class Asm6502:
         k = lane[0]
         if k == "const":
             if not 0 <= lane[1] <= 255:
-                raise ValueError("a 6502 byte holds 0-255; %d needs two bytes" % lane[1])
+                # a refusal, not a crash: the program is fine, the 8-bit rung just can't hold it (C53 audit BACK-5)
+                raise NotImplementedError("a 6502 byte holds 0-255; %d needs two bytes" % lane[1])
             return ("imm", lane[1])
         if k == "input":
             return ("ind", 9 * self.p.inputs.index(lane[1]) + i)
@@ -291,7 +292,9 @@ def run(prog, rows):
     w = Asm6502(prog)
     src = w.source(g)
     code = w.assemble(src)
-    enc = prog.encode(rows)
+    # A number outside one byte is held at the 8-bit edge, as an i32 overflow is held on the wider rungs
+    # (C53 audit BACK-5: it raised ValueError).
+    enc = prog.encode(rows, lo=0, hi=255)
     if DATA + g * w.stride > 0x9FFF or OUT + g * w.out_size > 0xBFFF:
         raise RuntimeError("does not fit in a C64's 64 KB: fewer rows per run")
     m = MPU()
@@ -303,7 +306,8 @@ def run(prog, rows):
             for i in range(8):
                 v = vals[8 * k + i]
                 if not 0 <= v <= 255:
-                    raise ValueError("a value outside one byte: %r" % v)
+                    # only a text code can still be outside a byte (blank texts count down from 1, BACK-5)
+                    raise NotImplementedError("a text code outside one byte: %r" % v)
                 m.memory[base + 9 * j + i] = v
             m.memory[base + 9 * j + 8] = sum(1 << i for i in range(8) if ok[8 * k + i])
     m.pc = CODE

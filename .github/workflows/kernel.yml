@@ -31,7 +31,7 @@ jobs:
         run: python mutations.py
       - name: Semantic layer
         working-directory: kernel
-        run: python test_semantic_layer.py
+        run: python test_semantic_layer.py && python test_semantic_blind.py
       - name: Complete semantic layer rows (blocks fresh, every built row names a test that exists)
         run: python spec/complete-layer/build.py --check
       - name: Cedar Valley semantic layer (rows through the kernel; about 5 minutes)

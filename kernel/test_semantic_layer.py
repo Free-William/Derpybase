@@ -3905,8 +3905,10 @@ def t79_nb63_gates_read_approved_rows():
                   "2099-01-08T00:00:00Z")
     sl.admit_rows(conn, "ai-mart2", [(M2, "mart_fields", "plan_code|birth_year")], "2099-01-09T00:00:00Z", **AI)
     pg = sl.object_page(conn, M2, "internal")
-    check("NB63: an internal mart stays open and shows the pending row as proposed",
-          "not readable" not in pg and any("birth_year" in l and "proposed" in l for l in pg.splitlines()))
+    check("NB63: an internal mart stays open; its pending row naming a restricted field is withheld (NB63 round 2)",
+          "# mart:open" in pg and "plan_code" in pg and "birth_year" not in pg and "1 row not readable by 'internal'" in pg)
+    check("NB63: ... and the restricted audience sees the pending row, labelled proposed",
+          any("birth_year" in l and "proposed" in l for l in sl.object_page(conn, M2, "restricted").splitlines()))
 
 
 def t79_nb64_kind_matching_is_exact():
@@ -4041,6 +4043,88 @@ def t79_nb69_proposal_acceptance_is_bound():
           and sl._rows(conn, "SELECT approval FROM sem_proposals WHERE entity=?", (pid5,))[0]["approval"] == "proposed"
           and not conn.execute("SELECT 1 FROM decisions WHERE subject=?", (pid5,)).fetchone()
           and conn.execute("SELECT COUNT(*) FROM holds").fetchone()[0] == holds0)
+
+
+def t80_nb63r2_no_approved_rows_reads_every_candidate():
+    """NB63 round 2 (Antigravity, PR 1206): with no approved rows the gate reads the most restrictive of every candidate
+    row, never the latest proposed value alone. An AI rewriting a pending proposal's subject, or downgrading a never-approved
+    field's sensitivity, opens nothing."""
+    conn, _ = fresh()
+    AI = dict(origin="inferred", source="ai")
+    pid = sl.propose(conn, "field:birth_year", "value_meaning", "SECRET-1950", "ui:steward", "2099-01-01T00:00:00Z")
+    check("NB63r2: a proposal on a restricted field is closed to internal", "SECRET" not in sl.object_page(conn, pid, "internal"))
+    sl.admit_rows(conn, "ai-subj", [(pid, "subject", "field:plan_code")], "2099-01-02T00:00:00Z", **AI)
+    check("NB63r2: an AI rewriting a pending proposal's subject doesn't open it",
+          "SECRET" not in sl.object_page(conn, pid, "internal") and "SECRET" not in sl.object_page(conn, pid, "public"))
+    check("NB63r2: ... nor its trace", sl.trace(conn, pid, sl.P + "proposed_value", audience="internal")["status"] == "refused: audience")
+    check("NB63r2: the restricted audience still sees the proposal", "SECRET" in sl.object_page(conn, pid, "restricted"))
+    pid2 = sl.propose(conn, "field:plan_code", "label", "Plan (code)", "ui:steward", "2099-01-03T00:00:00Z")
+    check("NB63r2: a proposal on an internal field stays readable by internal", "Plan (code)" in sl.object_page(conn, pid2, "internal"))
+    F = "field:nb63r2"
+    sl.admit_rows(conn, "t", [("term:nb63r2", "meaning", "x"), ("term:nb63r2", "type", "text"), ("term:nb63r2", "owner", "t")],
+                  "2099-01-04T00:00:00Z")
+    sl.admit_rows(conn, "f", [(F, "label", "SECRETLABEL"), (F, "role", "dimension"), (F, "entity_kind", "member"),
+                              (F, "source_attr", "nb63r2"), (F, "sensitivity", "restricted")], "2099-01-04T00:00:00Z",
+                  policy={"name": "pending", "auto_approve": ()})
+    check("NB63r2: a never-approved restricted field is closed to public", "SECRETLABEL" not in sl.field_page(conn, "nb63r2", "public"))
+    sl.admit_rows(conn, "ai-sens", [(F, "sensitivity", "public")], "2099-01-05T00:00:00Z", **AI)
+    check("NB63r2: an AI downgrade to public on a never-approved field doesn't open its page",
+          "SECRETLABEL" not in sl.field_page(conn, "nb63r2", "public") and "SECRETLABEL" not in sl.field_page(conn, "nb63r2", "internal"))
+    check("NB63r2: the restricted audience still reads the pending field", "SECRETLABEL" in sl.field_page(conn, "nb63r2", "restricted"))
+
+
+def t80_nb63r2_unknown_targets_deny():
+    """NB63 round 2 (Antigravity, PR 1206): a note or proposal about a restricted flag:, a restricted dimval:, or another
+    restricted note (a chain) is as closed as its target; a target kind the gate doesn't know denies."""
+    conn, _ = fresh()
+    at = "2099-01-02T00:00:00Z"
+    sl.admit_rows(conn, "flag", [("flag:nb63r2", "flag_label", "Restricted cohort"), ("flag:nb63r2", "flag_kind", "member"),
+                                 ("flag:nb63r2", "flag_sensitivity", "restricted"), ("flag:nb63r2", "flag_keys", "member:LOC1")], at)
+    D = "dimval:nb63r2"
+    sl.admit_rows(conn, "dv", [(D, "dim_field", "birth_year"), (D, "dim_value", "1950"), (D, "value_meaning", "born 1950")], at)
+    for subj, tag in (("flag:nb63r2", "flag"), (D, "dimval"), ("note:birth_year-8", "note"), ("zzz:1", "unknown kind")):
+        N = "note:nb63r2-" + tag.replace(" ", "-")
+        sl.admit_rows(conn, "n-" + tag, [(N, "subject", subj), (N, "note_kind", "caveat"), (N, "note_text", "SECRET-" + tag)], at)
+        check("NB63r2: a note about a restricted %s is closed to internal" % tag, "SECRET" not in sl.object_page(conn, N, "internal"))
+        if tag != "unknown kind":
+            check("NB63r2: ... and open to restricted (%s)" % tag, "SECRET" in sl.object_page(conn, N, "restricted"))
+        pid = sl.propose(conn, subj, "note_text", "SECRET-P-" + tag, "ui:steward", at)
+        check("NB63r2: a proposal about a restricted %s is closed to internal" % tag, "SECRET" not in sl.object_page(conn, pid, "internal"))
+    # a chain that loops never opens
+    sl.admit_rows(conn, "loop", [("note:nb63r2-a", "subject", "note:nb63r2-b"), ("note:nb63r2-a", "note_text", "SECRET-loop"),
+                                 ("note:nb63r2-b", "subject", "note:nb63r2-a")], at)
+    check("NB63r2: a looping note chain is closed", "SECRET" not in sl.object_page(conn, "note:nb63r2-a", "restricted"))
+    # model rows carry no data value: a note about a surface stays readable
+    sl.admit_rows(conn, "ns", [("note:nb63r2-surface", "subject", "surface:tall"), ("note:nb63r2-surface", "note_text", "tall is slow")], at)
+    check("NB63r2: a note about a surface stays readable", "tall is slow" in sl.object_page(conn, "note:nb63r2-surface", "public"))
+
+
+def t80_nb63r2_partial_approval_gates_pending_rows():
+    """NB63 round 2 (Antigravity, PR 1206): on a partially approved mart: or note:, a gate attribute with no approved row
+    reads as missing and as every pending candidate (fail closed), and each pending row shown on an open page must pass the
+    gate as its own reading."""
+    conn, _ = fresh()
+    AI = dict(origin="inferred", source="ai")
+    M = "mart:nb63r2"
+    sl.admit_rows(conn, "mart", [(M, "mart_subject", "members"), (M, "mart_surfaces", "surface:tall")], "2099-01-02T00:00:00Z")
+    sl.admit_rows(conn, "ai-mf", [(M, "mart_fields", "birth_year|plan_code")], "2099-01-03T00:00:00Z", **AI)
+    check("NB63r2: a pending-only restricted mart_fields row isn't listed for internal",
+          "birth_year" not in sl.object_page(conn, M, "internal"))
+    M2 = "mart:nb63r2-scope"
+    sl.admit_rows(conn, "mart2", [(M2, "mart_subject", "members"), (M2, "mart_fields", "plan_code"), (M2, "mart_surfaces", "surface:tall")],
+                  "2099-01-04T00:00:00Z")
+    sl.admit_rows(conn, "ai-ms", [(M2, "mart_scope_kind", "member"), (M2, "mart_scope", "birth_date < 1950-01-01")], "2099-01-05T00:00:00Z", **AI)
+    pg = sl.object_page(conn, M2, "internal")
+    check("NB63r2: a pending restricted mart_scope isn't listed for internal", "1950" not in pg)
+    check("NB63r2: the restricted audience sees the pending scope", "1950" in sl.object_page(conn, M2, "restricted"))
+    N = "note:nb63r2-partial"
+    sl.admit_rows(conn, "note", [(N, "note_kind", "caveat"), (N, "note_text", "SECRET-partial")], "2099-01-06T00:00:00Z")
+    sl.admit_rows(conn, "ai-ns", [(N, "subject", "field:birth_year")], "2099-01-07T00:00:00Z", **AI)
+    check("NB63r2: a note whose only subject is pending and restricted is closed to internal",
+          "SECRET" not in sl.object_page(conn, N, "internal")
+          and sl.trace(conn, N, sl.P + "note_text", audience="internal")["status"] == "refused: audience")
+    sl.admit_rows(conn, "steward-ns", [(N, "subject", "field:birth_year")], "2099-01-08T00:00:00Z")
+    check("NB63r2: once its subject is approved the restricted audience reads it", "SECRET" in sl.object_page(conn, N, "restricted"))
 
 
 if __name__ == "__main__":

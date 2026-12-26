@@ -29,6 +29,7 @@ chains, and a second route is refused; operator filters on S0; generated tables 
 no small-count suppression; integrity level 'exact' only; SQLite only.
 """
 import hashlib
+import itertools
 import uuid
 from copy import deepcopy
 import json
@@ -3741,8 +3742,7 @@ def _readable_field(conn, name, audience, approved_only=False):
     f = field(conn, name)
     if not f or (approved_only and f["approval"] != "approved"):
         return False
-    sens = f.get("sensitivity")
-    return sens is not None and AUDIENCE[sens] <= AUDIENCE[audience]
+    return _entity_readable(conn, "field:" + name, audience)
 
 
 # ---------------------------------------------------------------- profile and synthetic preview
@@ -4045,14 +4045,15 @@ def to_json(obj):
     return json.dumps(obj, indent=1, default=str)
 
 
-def _attr_readable(conn, entity, attr, audience, known_at=None):
+def _attr_readable(conn, entity, attr, audience, known_at=None, value=None):
     """Self-explanation passes the same gate as an answer (Round A, Antigravity): a data attribute of a declared kind
     shows only when every approved field reading it is readable by the audience (deny by default). Governed key flags (flag:)
     follow their approved flag_sensitivity and declared flag_fields (deny by default). Notes, marts, value pages and
-    proposals pass _entity_readable, the same approved-rows gate as their page (NB63). Other model rows (surfaces,
-    terms) carry no data value and stay readable."""
+    proposals pass _entity_readable, the same gate as their page (NB63); a row given with its value passes it as its own
+    reading, and an attribute without one passes it for every value it ever held. Other model rows (surfaces, terms)
+    carry no data value and stay readable."""
     if entity.startswith(("note:", "mart:", "dimval:", "proposal:")):
-        return _entity_readable(conn, entity, audience)
+        return _entity_readable(conn, entity, audience, attr=attr, value=value)
     if entity.startswith("flag:"):
         _e, frows = _flag_store_rows(conn, entity, known_at)
         sens = frows.get(P + "flag_sensitivity")
@@ -4104,41 +4105,82 @@ def _links_as_of(conn, entity, known_at):
         {"k": known_at, "e": entity}).fetchall()
 
 
-def _gate_rows(conn, entity):
-    """The rows an audience gate reads for one entity: the same rule as every sem_* pivot (_pivot). An approved row is
-    authoritative, and while the entity has any approved row its pending rows wait as proposals; they never open or
-    close a gate (NB62, NB63). A page may still show pending rows, labelled, once the gate has passed."""
-    return _rows(conn, "SELECT attr, value FROM authoritative a WHERE entity = ? AND (approval = 'approved' OR NOT EXISTS ("
-                       "SELECT 1 FROM current c WHERE c.entity = a.entity AND c.approval = 'approved')) ORDER BY attr", (entity,))
+# The attributes an entity-level audience gate reads, per metadata kind (NB63). Every other row on the page is display.
+GATE_ATTRS = {"field": ("sensitivity",), "note": ("subject", "proposed_attr"), "proposal": ("subject", "proposed_attr"),
+              "dimval": ("dim_field",), "mart": ("mart_fields", "mart_scope", "mart_scope_kind")}
+# Subjects that carry no data value: a note or proposal about one is open (anything else unknown denies).
+MODEL_KINDS = ("surface", "term", "kind", "edge", "folder")
 
 
-def _entity_readable(conn, entity, audience):
-    """Audience gate for metadata entities (note:, dimval:, proposal:, mart:) referencing fields or data attributes.
-    Reads _gate_rows only."""
-    by_attr = {r["attr"].replace(P, ""): r["value"] for r in _gate_rows(conn, entity)}
-    if entity.startswith(("note:", "proposal:")):
+def _gate_readings(conn, entity, gate, widen=None, fix=None):
+    """Every reading an entity-level gate must pass, failing closed (NB63, round 2). An attribute with an approved row
+    reads its approved values only (a pending row never opens or closes it, NB62); one with none reads every value it
+    ever held, superseded and pending included: the most restrictive reading, never the latest proposed value alone.
+    While the entity has approved rows, the approved reading alone (pending-only attributes missing) must pass too: that
+    is the gate of the page itself. `widen` reads one attribute's whole history even beside approved rows; `fix` =
+    (attr, value) is one shown row's own reading, the row in place of its attribute's values (the page gate is separate)."""
+    rows = conn.execute("SELECT attr, value, approval, superseded_at FROM store WHERE entity = ? AND attr IN (%s)"
+                        % ",".join("?" * len(gate)), (entity, *(P + a for a in gate))).fetchall()
+    approved = {a: sorted({v for at, v, ap, sup in rows if at == P + a and ap == "approved" and sup is None}) for a in gate}
+    every = {a: sorted({v for at, v, ap, sup in rows if at == P + a}) for a in gate}
+    layers = [{a: (approved[a] if approved[a] and a != widen else every[a]) or [None] for a in gate}]
+    if not fix and conn.execute("SELECT 1 FROM current WHERE entity = ? AND approval = 'approved' LIMIT 1", (entity,)).fetchone():
+        layers.append({a: approved[a] or [None] for a in gate})
+    for layer in layers:
+        if fix and fix[0] in gate:
+            layer[fix[0]] = [fix[1]]
+        for combo in itertools.product(*layer.values()):
+            yield dict(zip(gate, combo))
+
+
+def _entity_readable(conn, entity, audience, attr=None, value=None, seen=()):
+    """Audience gate for metadata entities (field:, note:, dimval:, proposal:, mart:): every reading _gate_readings
+    gives must pass _gate_reading. With attr and value, that row's own reading (the row in place of its attribute's
+    values); with attr alone, every value the attribute ever held. Other entities have no entity gate: their rows pass
+    _attr_readable one by one."""
+    kind = entity.split(":", 1)[0]
+    gate = GATE_ATTRS.get(kind)
+    if gate is None:
+        return True
+    if entity in seen:
+        return False
+    a = attr.replace(P, "") if attr else None
+    readings = _gate_readings(conn, entity, gate, widen=a if value is None else None, fix=(a, value) if value is not None else None)
+    return all(_gate_reading(conn, kind, r, audience, seen + (entity,)) for r in readings)
+
+
+def _gate_reading(conn, kind, by_attr, audience, seen):
+    """One reading of a metadata entity's gate attributes. Fails closed: a missing or unknown target denies."""
+    if kind == "field":
+        sens = by_attr.get("sensitivity")
+        return sens in AUDIENCE and AUDIENCE[sens] <= AUDIENCE[audience]
+    if kind in ("note", "proposal"):
         subj = by_attr.get("subject") or ""
-        if subj.startswith("field:"):
+        skind = subj.split(":", 1)[0] if ":" in subj else None
+        if skind == "field":
             return _readable_field(conn, subj[6:], audience)
-        if subj.startswith("mart:"):
-            return _entity_readable(conn, subj, audience)
-        if ":" in subj and subj.split(":", 1)[0] in _kinds_declared(conn):
+        if skind in GATE_ATTRS:
+            return _entity_readable(conn, subj, audience, seen=seen)
+        if skind == "flag":
+            return _attr_readable(conn, subj, None, audience)
+        if skind in MODEL_KINDS:
+            return True
+        if skind and skind in _kinds_declared(conn):
             prop_attr = by_attr.get("proposed_attr")
             return _attr_readable(conn, subj, prop_attr, audience) if prop_attr else False
-    elif entity.startswith("dimval:"):
+        return False
+    if kind == "dimval":
         df = by_attr.get("dim_field") or ""
         return bool(df) and _readable_field(conn, df, audience)
-    elif entity.startswith("mart:"):
+    if kind == "mart":
         flds = [x for x in (by_attr.get("mart_fields") or "").split("|") if x]
         if any(not _readable_field(conn, x, audience) for x in flds):
             return False
-        scope = by_attr.get("mart_scope")
-        skind = by_attr.get("mart_scope_kind")
-        if scope and skind:
-            ks = keyset(conn, scope, skind, audience=audience)
-            if ks.get("status") != "ok":
-                return False
-    return True
+        scope, skind = by_attr.get("mart_scope"), by_attr.get("mart_scope_kind")
+        if scope:
+            return bool(skind) and keyset(conn, scope, skind, audience=audience).get("status") == "ok"
+        return True
+    return False
 
 
 def trace(conn, entity, attr, known_at=None, audience="internal"):
@@ -4181,7 +4223,7 @@ def object_page(conn, entity, audience="internal"):
         return "# %s\n\n_not recorded_\n" % entity
     if not _entity_readable(conn, entity, audience):
         return "# %s\n\n_not readable by '%s'_\n" % (entity, audience)
-    hidden = [r for r in rows if not _attr_readable(conn, entity, r["attr"], audience)]
+    hidden = [r for r in rows if not _attr_readable(conn, entity, r["attr"], audience, value=r["value"])]
     rows = [r for r in rows if r not in hidden]
     def _fmt_val(r):
         if entity.startswith("flag:") and r["attr"] == P + "flag_keys":

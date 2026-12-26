@@ -20,7 +20,7 @@ import to_onnx  # noqa: E402
 import to_wgsl  # noqa: E402
 
 
-from testkit import all_packs as _all_packs
+from testkit import all_packs as _all_packs, expected_lowering
 
 
 def _install(T, name, steps, gives, takes="row"):
@@ -33,14 +33,14 @@ def _install(T, name, steps, gives, takes="row"):
 class MetalRefuseByNameTest(unittest.TestCase):
     def test_all_pack_programs_either_lower_cleanly_or_refuse_by_name(self):
         T = dl.Language(packs=_all_packs())
-        lowered_count = 0
+        lowered = set()
         for (prog_name, scope), p in sorted(T.programs.items()):
             arg = p["takes"].split("|")[0] if p["takes"] else "row"
             try:
                 lp = lower.Program(T, prog_name, scope, arg)
             except (NotImplementedError, KeyError, TypeError, ValueError):
                 continue
-            lowered_count += 1
+            lowered.add((prog_name, scope))
             # WGSL: all 3 variants must either emit valid WGSL or raise named NotImplementedError
             for variant in to_wgsl.VARIANTS:
                 try:
@@ -67,7 +67,7 @@ class MetalRefuseByNameTest(unittest.TestCase):
             except Exception as e:
                 self.fail("ONNX crashed with %s on %s::%s: %s" % (type(e).__name__, scope, prog_name, e))
 
-        self.assertEqual(lowered_count, 77)
+        self.assertEqual(lowered, expected_lowering())
 
     def test_onnx_refuses_zero_inputs_out_of_int8_constants_and_missing_leaves(self):
         T = dl.Language(packs=_all_packs())

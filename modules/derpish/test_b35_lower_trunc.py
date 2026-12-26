@@ -312,7 +312,8 @@ def _can_run_c():
 def _interp_answer(T, prog_name, scope, arg, row):
     """Python's checked interpreter reference answer (missing/None and Held map to 'held', matching fuzz.answer)."""
     try:
-        v = dl.run(T, prog_name, scope, {arg: row})
+        # Both metal evaluators consume synthetic sample rows directly. Declare their state to the gate.
+        v = dl.run(T, prog_name, scope, {arg: row}, data="sandbox")
     except (TypeError, KeyError, AttributeError, ValueError, OverflowError):
         return "held"
     return "held" if isinstance(v, dl.Held) or v is None else v

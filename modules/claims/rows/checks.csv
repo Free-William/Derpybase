@@ -28,3 +28,6 @@ K26,WH09,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/ti
 K27,WH10,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 6, claim says 6",2026-12-26
 K28,WH16,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/views/standards.csv: got 2, claim says 2",2026-12-26
 K29,WH15,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/tries/lut/table.csv: got 16, claim says 16 (kernel v0.3.8 split the reversed-period row)",2026-12-26
+K30,WH09,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 20, claim says 20",2026-12-26
+K31,WH10,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 5, claim says 5",2026-12-26
+K32,WH16,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/views/standards.csv: got 5, claim says 5",2026-12-26

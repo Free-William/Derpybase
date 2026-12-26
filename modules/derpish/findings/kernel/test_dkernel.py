@@ -260,6 +260,25 @@ def test_subname_after_prefix():
     k, d = trial(K.admit), trial(lambda c, bid, at: D.admit(c, bid, at))
     check(k == d == "refused", "'edge: bad': kernel %r, fork %r" % (k, d))
 
+
+def test_person_approved_store():
+    """Kernel v0.3.9 (blind read SEC-03): in a store opened with approval='person', the fork approves nothing by
+    origin either: a row its caller calls observed is only proposed, as in the kernel."""
+    def trial(fn):
+        c = K.connect(approval="person", real_clock=False)
+        K.stage(c, "d", [dict(source_row=a, entity="term:x", attr=a, value=v, source="s", origin="supplied")
+                         for a, v in (("meaning", "a count"), ("type", "integer"))])
+        K.admit(c, "d", "2026-01-01T00:00Z")
+        K.approve(c, "term:x", "owner", "T", "2026-01-01T00:01Z")
+        K.stage(c, "b", [dict(source_row="1", entity="cust:aster", attr="x", value="1", source="s", origin="observed")])
+        try:
+            fn(c, "b", "2026-01-02T00:00Z")
+        except K.Refusal:
+            return "refused"
+        return c.execute("SELECT approval FROM current WHERE entity='cust:aster'").fetchall()
+    k, d = trial(K.admit), trial(lambda c, bid, at: D.admit(c, bid, at))
+    check(k == d == [("proposed",)], "person-approved store: kernel %r, fork %r" % (k, d))
+
 MUTANTS = [  # (what, gate.csv rows -> broken rows); each must make some batch differ from the kernel
     ("conflict before wrong type (GEMINI-HH-03)", lambda g: swap(g, "misfit", "disagree")),
     ("links before reversed spans", lambda g: swap(g, "reversed", "link part")),
@@ -306,7 +325,7 @@ def test_fact_guarantees():
 if __name__ == "__main__":
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 150
     for t in (test_chain_is_the_table, test_fact_guarantees, lambda: test_same_as_kernel(n), test_rungs_agree,
-              test_a_changed_row_changes_every_rung, test_k2_cases, test_subname_after_prefix, test_mutants):
+              test_a_changed_row_changes_every_rung, test_k2_cases, test_subname_after_prefix, test_person_approved_store, test_mutants):
         print(getattr(t, "__name__", "test_same_as_kernel"))
         t()
     print("%d checks, %d failed" % tuple(CHECKS))

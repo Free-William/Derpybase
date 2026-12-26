@@ -83,7 +83,10 @@ TERM_ROLES = {r["attr"]: r["role"] for r in TERM_ATTRS}
 BOUND_TERM_ATTRS = tuple(r["attr"] for r in TERM_ATTRS if r["binds"] == "yes")   # C8: fixed once a key has one
 FUTURE_ALLOWANCE = datetime.timedelta(minutes=int(SETTINGS["future_allowance_minutes"]))
 SEED_HASH = hashlib.sha256(json.dumps(SEED_TERM_ATTRS).encode()).hexdigest()
-DEFAULT_POLICY = {"name": "default-casual-v1", "auto_approve": ("observed", "supplied")}
+POLICIES = {r["policy"]: {"name": r["policy"], "auto_approve": tuple(o for o in r["auto_approve"].split("|") if o)}
+            for r in _rows("policies.csv")}   # approval policies are rows (blind read SEC-03)
+DEFAULT_POLICY = POLICIES["default-casual-v1"]
+STRICT_POLICY = POLICIES["strict-v1"]
 STORE_VERSION = 4   # PRAGMA user_version of a file store with this schema (v1 to v3 stores are upgraded in place)
 BUSY_MS = 10000     # how long a writer waits for another process's unit to finish before giving up
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
@@ -200,6 +203,7 @@ class Store(sqlite3.Connection):
       the store at a time that already has rows, so "what did we believe at T?" can never change once T has rows."""
     real_clock = True
     same_time = SETTINGS["same_time_rule"]
+    approval = SETTINGS["approval_rule"]
 
 
 class Belief(list):
@@ -209,15 +213,19 @@ class Belief(list):
     final = True
 
 
-def connect(path=":memory:", real_clock=True, same_time=None):
+def connect(path=":memory:", real_clock=True, same_time=None, approval=None):
     """Open a store: a new, empty one in memory by default, or a SQLite file at `path`, created if it's new and
     reopened as it was if not. Each admission unit and approval is one SQLite transaction, so after a crash or
     restart a file store holds every committed unit and nothing from an interrupted one. real_clock and same_time are
     the clock settings described in Store. A store keeps its same-time rule in its own store_rules table, set the
     first time it is opened: opening it again with no same_time uses that rule, and asking for the other one is
-    refused (cross-family review of v0.3.7: reopening with the defaults changed what its reads meant)."""
+    refused (cross-family review of v0.3.7: reopening with the defaults changed what its reads meant).
+    approval: 'origin' (the casual policy approves rows by their declared origin) or 'person' (nothing approves itself;
+    for a store several actors share, since origin is whatever a caller declares: blind read SEC-03). Kept the same way."""
     if same_time not in (None, "open", "closed"):
         raise Refusal(["same_time must be 'open' or 'closed', not %r" % (same_time,)])
+    if approval not in (None, "origin", "person"):
+        raise Refusal(["approval must be 'origin' or 'person', not %r" % (approval,)])
     conn = _open(path)
     conn.real_clock = real_clock
     try:
@@ -231,6 +239,14 @@ def connect(path=":memory:", real_clock=True, same_time=None):
             elif same_time is not None and same_time != kept[0]:
                 raise Refusal(["%s keeps the same-time rule %r; it can't be opened as %r" % (path, kept[0], same_time)])
         conn.same_time = conn.execute("SELECT value FROM store_rules WHERE name='same_time'").fetchone()[0]
+        kept = conn.execute("SELECT value FROM store_rules WHERE name='approval'").fetchone()
+        if kept is None:   # an older store, or a new one: the rule asked for, or the default
+            with _writer(conn):
+                conn.execute("INSERT OR IGNORE INTO store_rules VALUES ('approval', ?)", (approval or SETTINGS["approval_rule"],))
+        kept = conn.execute("SELECT value FROM store_rules WHERE name='approval'").fetchone()[0]
+        if approval is not None and approval != kept:
+            raise Refusal(["%s keeps the approval rule %r; it can't be opened as %r" % (path, kept, approval)])
+        conn.approval = kept
     except BaseException:
         conn.close()
         raise
@@ -239,7 +255,7 @@ def connect(path=":memory:", real_clock=True, same_time=None):
 
 def _open(path):
     conn = sqlite3.connect(path, isolation_level=None, timeout=BUSY_MS / 1000, factory=Store)
-    conn.real_clock, conn.same_time = True, SETTINGS["same_time_rule"]
+    conn.real_clock, conn.same_time, conn.approval = True, SETTINGS["same_time_rule"], SETTINGS["approval_rule"]
     conn.execute("PRAGMA busy_timeout = %d" % BUSY_MS)
     conn.execute("PRAGMA synchronous = FULL")   # a committed unit is on disk before commit returns (D1)
     if conn.execute("PRAGMA user_version").fetchone()[0] == STORE_VERSION:
@@ -591,6 +607,11 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
     different batches, so they aren't a disagreement: they are written in sequence order. A row is never written over
     a word stored after after_stmt (the last statement when it was first held): it goes into history behind that word
     (cross-family review of v0.3.8: a retry picked one hold per key, and compared minutes, not write order)."""
+    if getattr(conn, "approval", "origin") == "person":   # SEC-03: a shared store approves nothing by origin
+        if policy and policy["auto_approve"]:
+            raise Refusal(["this store approves by a person only (approval='person'); policy %r would approve rows by"
+                           " the origin their caller declares" % policy["name"]])
+        policy = STRICT_POLICY
     policy = policy or DEFAULT_POLICY
     retry_of = retry_of or {}
 
@@ -886,7 +907,49 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
     if old:   # C6: replace and archive (a changed value, interval or provenance)
         conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (learned_at, cur.lastrowid, old[0]))
     _outcome(conn, batch_id, srow, ent, attr, "admitted", cur.lastrowid, value, source, origin)
+    if approved:   # ... and over overlapping periods with other starts (BUG-02)
+        _trim_overlaps(conn, cur.lastrowid, ent, attr, value, vf, vt, learned_at, batch_id, srow, after)
     return 1
+
+
+def _shift(day, n):
+    return (datetime.date.fromisoformat(day) + datetime.timedelta(days=n)).isoformat()
+
+
+def _trim_overlaps(conn, stmt_id, ent, attr, value, vf, vt, at, batch_id, srow, after=None):
+    """C6 over periods (blind read 2026-12-26, BUG-02): the approved value just written (stmt_id) replaces every older
+    approved value of the key whose period overlaps its own with a different start and a different value, for the
+    overlapping days only. The older row is archived whole; what's left of it outside the new period is written again,
+    same value and provenance, so a date never reads two approved values. For a retried word (after), an approved value
+    written after the held word is the newer one: then the retried row is the one that keeps only the days outside it.
+    Days are closed calendar spans; no period means always."""
+    lo, hi = vf or "0000-01-01", vt or "9999-12-31"
+    rows = conn.execute("SELECT stmt_id, value, source, origin, approved_by, valid_from, valid_to, came_from, admitted_in"
+                        " FROM current WHERE entity=? AND attr=? AND approval='approved' AND stmt_id <> ?"
+                        " AND IFNULL(valid_from,'') <> IFNULL(?,'') AND value IS NOT ?"
+                        " AND IFNULL(valid_from,'0000-01-01') <= ? AND IFNULL(valid_to,'9999-12-31') >= ?",
+                        (ent, attr, stmt_id, vf, value, hi, lo)).fetchall()
+    for r in rows:
+        newer = after is not None and _word_pos(conn, r[0], r[8]) > after
+        old, cut = ((stmt_id, value, None, None, None, vf, vt, None), r) if newer else (r, (None,) * 5 + (vf, vt))
+        orow = conn.execute("SELECT source, origin, approved_by, came_from FROM store WHERE stmt_id=?", (old[0],)).fetchone()
+        clo, chi = cut[5] or "0000-01-01", cut[6] or "9999-12-31"
+        pieces = []
+        if (old[5] or "0000-01-01") < clo:
+            pieces.append((old[5], _shift(clo, -1)))
+        if (old[6] or "9999-12-31") > chi:
+            pieces.append((_shift(chi, 1), old[6]))
+        conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?",
+                     (at, r[0] if newer else stmt_id, old[0]))
+        for n, (pvf, pvt) in enumerate(pieces, 1):
+            cur = conn.execute("INSERT INTO store (entity, attr, value, source, origin, approval, approved_by, valid_from,"
+                               " valid_to, learned_at, came_from, admitted_in) VALUES (?,?,?,?,?,'approved',?,?,?,?,?,?)",
+                               (ent, attr, old[1], orow[0], orow[1], orow[2], pvf, pvt, at, orow[3], batch_id))
+            _outcome(conn, batch_id, "%s (trims #%d, part %d)" % (srow, old[0], n), ent, attr, "trimmed", cur.lastrowid, old[1],
+                     orow[0], orow[1])
+        if newer:
+            stmt_id = None   # the retried row is history now; its pieces (if any) carry on
+            break
 
 
 def _word_pos(conn, stmt_id, admitted_in):
@@ -1008,6 +1071,7 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
             conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE entity=? AND attr=? AND approval='approved'"
                          " AND superseded_at IS NULL AND IFNULL(valid_from,'')=IFNULL(?,'') AND stmt_id<>?",
                          (at, cur.lastrowid, entity, a, vf, cur.lastrowid))
+            _trim_overlaps(conn, cur.lastrowid, entity, a, value, vf, vt, at, decision_id, "approval")   # BUG-02
         conn.execute("RELEASE approval")
     except Exception:
         conn.execute("ROLLBACK TO approval")

@@ -32,6 +32,8 @@ jobs:
         run: python modules/derpish/test_b35_probes.py
       - name: Programs wait at a gate (R8)
         run: python modules/derpish/test_program_gate.py
+      - name: Lineage per value (R2), checked against leave-one-out
+        run: python modules/derpish/findings/lineage/test_lineage.py
       - name: Views are current
         run: |
           python modules/derpish/derpish.py build

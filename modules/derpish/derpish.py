@@ -27,6 +27,7 @@ trip, check T3), so the English is not a comment that can drift: it is the progr
   python derpish.py build                           writes views/
 """
 import argparse
+import collections.abc
 import calendar
 import csv
 import fractions
@@ -251,8 +252,26 @@ def day_of_month(month, n):
         return month if isinstance(month, Held) else n
     if month is None or n is None:
         return Held("no month supplied" if month is None else "no day number supplied", "missing")
+    m_match = re.fullmatch(r"[ \t\n\r]*(\d{1,4})-(\d{1,2})[ \t\n\r]*", month, re.ASCII) if isinstance(month, str) else None
+    if m_match is None or isinstance(n, (bool, bytes, bytearray)):
+        return Held("no day %r of %r" % (n, month), "cannot judge")
+    if isinstance(n, str):
+        n_match = re.fullmatch(r"[ \t\n\r]*([+-]?)(\d+)[ \t\n\r]*", n, re.ASCII)
+        if n_match is None:
+            return Held("no day %r of %r" % (n, month), "cannot judge")
+        sign, digits = n_match.group(1), n_match.group(2).lstrip("0")
+        if not digits:
+            n = 0
+        elif len(digits) > 18:
+            # Classify oversized digit strings before int() to avoid Python's 4,300-digit conversion limit
+            # while matching SQLite's positive (> last day -> None) and negative (< 1 -> Held) behavior.
+            n = -10**18 if sign == "-" else 10**18
+        else:
+            n = int(sign + digits)
     try:
-        y, m = (int(x) for x in str(month).split("-"))
+        y, m = int(m_match.group(1)), int(m_match.group(2))
+        if isinstance(n, float) and (n != n or n == float("inf") or n == float("-inf")):
+            return Held("no day %r of %r" % (n, month), "cannot judge")
         n = int(n)
         # monthrange accepts years outside the range of datetime.date.
         if not dt.MINYEAR <= y <= dt.MAXYEAR:
@@ -271,11 +290,9 @@ def share_out(amount, groups):
     if not keys or total == 0:
         return {}
     sign, a = (-1 if amount < 0 else 1), abs(amount)
-    got = {k: a * groups[k] // total for k in keys}
-    left = a - sum(got.values())
-    for k in keys[:left]:
-        got[k] += 1
-    return {k: sign * v for k, v in got.items()}
+    got = [a * groups[k] // total for k in keys]
+    left = a - sum(got)
+    return _pile_map((k, sign * (v + (i < left))) for i, (k, v) in enumerate(zip(keys, got)))
 
 
 def divided_by(a, b):
@@ -287,8 +304,17 @@ def divided_by(a, b):
     return Held("divided by zero") if b == 0 else a / b
 
 
-class Held:
+class _HeldType(type):
+    """Independently exported Python programs each define their own Held."""
+    def __instancecheck__(cls, value):
+        return (super().__instancecheck__(value) or
+                (cls is Held and getattr(type(value), '_derpish_held_v1', False) is True))
+
+
+class Held(metaclass=_HeldType):
     """An answer that could not be worked out, kept with its note (spec: held, not guessed)."""
+
+    _derpish_held_v1 = True
 
     def __init__(self, note, kind=None):
         self.note, self.kind = note, kind   # kind: one of rows/unsure.csv (missing, cannot judge, ...) when said
@@ -328,8 +354,12 @@ class Waits(Held):
 
 def _day(d, what):
     """A day to work on, or a hold saying which one is missing (date words used to raise on a missing day)."""
-    if d is None or isinstance(d, Held):
-        return d if isinstance(d, Held) else Held("no day to take the %s of" % what, "missing")
+    if isinstance(d, Held):
+        return d
+    if d is None:
+        return Held("no day to take the %s of" % what, "missing")
+    if not isinstance(d, dt.date) or isinstance(d, dt.datetime):
+        return Held("%r is not a day" % (d,), "cannot judge")
     return d
 
 
@@ -406,21 +436,45 @@ def last_n_of(xs, n):
     return list(xs)[-n:] if n > 0 else []
 
 
+def _round_mode():
+    with open(os.path.join(HERE, "rows", "rounding.csv"), newline="", encoding="utf-8") as f:
+        row, = csv.DictReader(f)
+    if row != {"mode": "half away from zero"}:
+        raise ValueError("unknown rounding policy")
+    return row["mode"]
+
+
+ROUND_MODE = _round_mode()
+
+
+def _round_units(k, way):
+    """Compare the exact remainder to half a unit, even beyond Decimal context precision."""
+    if way == "down":
+        return k.numerator // k.denominator
+    if way == "up":
+        return -((-k.numerator) // k.denominator)
+    if way != "nearest" or ROUND_MODE != "half away from zero":
+        raise ValueError("unknown rounding policy")
+    units, rest = divmod(abs(k.numerator), k.denominator)
+    units += 2 * rest >= k.denominator
+    return -units if k < 0 else units
+
+
+def _round_ratio(x):
+    if isinstance(x, bool):
+        raise TypeError("boolean is not a number")
+    if isinstance(x, decimal.Decimal) and abs(x.as_tuple().exponent) > decimal.getcontext().Emax:
+        raise ValueError("decimal outside numeric range")
+    return fractions.Fraction(str(x) if isinstance(x, float) else x)
+
+
+def _scaled_decimal(units, places):
+    sign, digits, _ = decimal.Decimal(units).as_tuple()
+    return decimal.Decimal((sign, digits, -places))
+
+
 def rounded_to(x, places):
-    """x rounded to so many places, halves away from zero as people round by hand (G10), not banker's rounding."""
-    places = _count(places, "rounded to places")
-    if isinstance(places, Held):
-        return places
-    try:
-        if not isinstance(x, fractions.Fraction) and not decimal.Decimal(str(x)).is_finite():
-            return Held("rounding needs a finite value", "cannot judge")
-        if abs(places) > decimal.getcontext().Emax:
-            return Held("places outside decimal range", "cannot judge")
-        q = decimal.Decimal(1).scaleb(-places)
-        return type(x)(decimal.Decimal(str(x)).quantize(q, rounding=decimal.ROUND_HALF_UP)) if not isinstance(x, fractions.Fraction) \
-            else fractions.Fraction(decimal.Decimal(x.numerator) / decimal.Decimal(x.denominator)).limit_denominator(10 ** places)
-    except (ArithmeticError, ValueError):
-        return Held("rounding outside numeric range", "cannot judge")
+    return rounded_dir(x, places, "nearest")
 
 
 def next_after(xs, x):
@@ -488,7 +542,7 @@ def came_in_time(wait, days):
 
 def rounded_dir(x, places, way):
     """x rounded down (toward the smaller number) or up, to so many places (R20: how many full strips; boxes needed)."""
-    places = _count(places, "rounded %s to places" % way)
+    places = _count(places, "rounded to places" if way == "nearest" else "rounded %s to places" % way)
     if isinstance(places, Held):
         return places
     try:
@@ -496,10 +550,15 @@ def rounded_dir(x, places, way):
             return Held("rounding needs a finite value", "cannot judge")
         if abs(places) > decimal.getcontext().Emax:
             return Held("places outside decimal range", "cannot judge")
-        q = decimal.Decimal(1).scaleb(-places)
-        out = decimal.Decimal(str(x)).quantize(q, rounding=decimal.ROUND_FLOOR if way == "down" else decimal.ROUND_CEILING)
-        return int(out) if places <= 0 else type(x)(out) if isinstance(x, float) else float(out)
-    except (ArithmeticError, ValueError):
+        scale = fractions.Fraction(10) ** places
+        units = _round_units(_round_ratio(x) * scale, way)
+        if isinstance(x, decimal.Decimal):
+            return _scaled_decimal(units, places)
+        out = units / scale
+        if isinstance(x, fractions.Fraction):
+            return out
+        return int(out) if isinstance(x, int) or (places <= 0 and way != "nearest") else float(out)
+    except (ArithmeticError, TypeError, ValueError):
         return Held("rounding outside numeric range", "cannot judge")
 
 
@@ -515,14 +574,16 @@ def multiple(x, n, way):
             return Held("rounding needs a numeric step", "cannot judge")
         if nonpositive:
             return Held("no step of %s to round to" % n, "cannot judge")
-        k = fractions.Fraction(str(x)) / fractions.Fraction(str(n))
-        if way == "nearest":  # R32: nearest five minutes, nearest quarter; a half goes away from zero, as people round by hand
-            whole = int((decimal.Decimal(k.numerator) / decimal.Decimal(k.denominator)).quantize(1, rounding=decimal.ROUND_HALF_UP))
-        else:
-            whole = -((-k.numerator) // k.denominator) if way == "up" else k.numerator // k.denominator
-        out = whole * fractions.Fraction(str(n))
+        step = _round_ratio(n)
+        whole = _round_units(_round_ratio(x) / step, way)
+        out = whole * step
+        if isinstance(n, fractions.Fraction) or isinstance(x, fractions.Fraction):
+            return out
+        if isinstance(n, decimal.Decimal) or isinstance(x, decimal.Decimal):
+            places = max(0, -decimal.Decimal(str(n)).as_tuple().exponent)
+            return _scaled_decimal(int(out * 10**places), places)
         return int(out) if out.denominator == 1 else float(out)
-    except (ArithmeticError, ValueError):
+    except (ArithmeticError, TypeError, ValueError):
         return Held("rounding outside numeric range", "cannot judge")
 
 
@@ -832,9 +893,9 @@ def same_value(a, b):
     def collision(x, y, path):
         if {type(x), type(y)} == {bool, int}:
             return Held("%s compares a yes/no flag with a whole number" % path, "cannot judge")
-        if isinstance(x, dict) and isinstance(y, dict):
+        if isinstance(x, collections.abc.Mapping) and isinstance(y, collections.abc.Mapping):
             # Equal maps may also have distinct keys (a pile keyed by True vs 1).
-            keys = {key: key for key in y}
+            keys = _pile_map((key, key) for key in y) if getattr(y, "_typed_groups", False) else {key: key for key in y}
             for key in x:
                 problem = collision(key, keys[key], "%s key %r" % (path, key))
                 if problem is not None:
@@ -894,6 +955,8 @@ def whole_field(x, name):
     if not isinstance(x, dict) or name not in x or x[name] is None:
         return Held("%s is blank" % name, "missing")
     v = x[name]
+    if isinstance(v, Held):
+        return v
     if type(v) is not int or abs(v) >= 2 ** 63:
         return Held("%s %r is not a whole number" % (name, v), "cannot judge")
     return v
@@ -912,8 +975,17 @@ def is_empty(t):
     return not t.strip()
 
 
-class Counted(dict):
+class _CountedType(type):
+    """A partial total may come from a separately exported Python program."""
+    def __instancecheck__(cls, value):
+        return (super().__instancecheck__(value) or
+                (cls is Counted and getattr(type(value), '_derpish_counted_v1', False) is True))
+
+
+class Counted(dict, metaclass=_CountedType):
     """A partial result. Complete results keep their original scalar shape."""
+
+    _derpish_counted_v1 = True
 
     # Preserve the two-key public result while distinguishing a real zero from
     # the additive identity of a pile containing only missing members.
@@ -953,7 +1025,7 @@ def counted_total(xs, average=False):
 
 
 def total_of(groups):
-    return counted_total(groups if groups is None or isinstance(groups, Held) else groups.values())
+    return counted_total(groups if groups is None or isinstance(groups, Held) else [groups[k] for k in group_keys(groups)])
 
 
 def add_up_each(groups, read):
@@ -964,8 +1036,8 @@ def add_up_each(groups, read):
         for row in rows:
             yield row if row is None or isinstance(row, Held) else read(row)
 
-    return {key: counted_total(rows if rows is None or isinstance(rows, Held) else members(rows))
-            for key, rows in groups.items()}
+    return _pile_map((key, counted_total(rows if rows is None or isinstance(rows, Held) else members(rows)))
+                     for key in group_keys(groups) for rows in [groups[key]])
 
 
 def divide_each(totals, sizes):
@@ -975,20 +1047,17 @@ def divide_each(totals, sizes):
     if totals is None or sizes is None:
         return Held("nothing on one side of divide each", "missing")
     # The site program validates the same sample for both sums. Count that sample once.
-    out = {}
-    for key, total in totals.items():
+    def ratio(key, total):
         if key not in sizes:
-            out[key] = Held("no %s to divide by" % (key,))
-            continue
+            return Held("no %s to divide by" % (key,))
         size = sizes[key]
         if isinstance(total, Counted) or isinstance(size, Counted):
             if not (isinstance(total, Counted) and isinstance(size, Counted) and total["held"] == size["held"]):
-                out[key] = Held("different missing counts in divide each", "cannot judge")
-            else:
-                out[key] = Counted(value=divided_by(total["value"], size["value"]), held=total["held"])
-        else:
-            out[key] = divided_by(total, size)
-    return out
+                return Held("different missing counts in divide each", "cannot judge")
+            return Counted(value=divided_by(total["value"], size["value"]), held=total["held"])
+        return divided_by(total, size)
+
+    return _pile_map((key, ratio(key, total)) for key in group_keys(totals) for total in [totals[key]])
 
 
 def add_up(xs):
@@ -1009,23 +1078,108 @@ def add_up(xs):
     return Held.join(errors) if errors else total
 
 
+def _checked_date(text, form):
+    """Carry invalid ISO input as a hold through program evaluation."""
+    if isinstance(text, Held):
+        return text
+    try:
+        return read_date(text, form)
+    except (TypeError, ValueError, AttributeError):
+        if form != "iso":
+            raise
+        return Held("%r is not a day written %s" % (text, form), "cannot judge")
+
+
+class _TypedGroups(collections.abc.Mapping):
+    """Retain raw keys on iteration even when ordinary dict equality would merge them."""
+    # Standalone Python exports define their own class in each namespace.
+    _typed_groups = True
+
+    def __init__(self, pairs):
+        self.data = {(type(k), k): v for k, v in pairs}
+
+    def __iter__(self):
+        return (k for _, k in self.data)
+
+    def __len__(self):
+        return len(self.data)
+
+    def __getitem__(self, key):
+        return self.data[type(key), key]
+
+    def __eq__(self, other):
+        return hasattr(other, "items") and self.data == {(type(k), k): v for k, v in other.items()}
+
+
+def _pile_map(pairs):
+    pairs = list(pairs)
+    # Even a single numeric key must reject a differently typed lookup.
+    return dict(pairs) if all(type(k) is str for k, _ in pairs) else _TypedGroups(pairs)
+
+
 def _groups(xs, key):
     out = {}
     for x in xs:
-        out.setdefault(key(x), []).append(x)
-    return {k: out[k] for k in group_keys(out)}
+        k = key(x)
+        out.setdefault((type(k), k), []).append(x)
+    return _pile_map((k, out[type(k), k]) for k in group_keys(k for _, k in out))
 
 
 def group_keys(xs):
-    """Order group keys with SQLite's scalar class order (None, numbers, text, bytes), then dates/datetimes/tuples,
-    preserving original keys and keeping held keys last in first-seen input order (B35)."""
+    """Order group and direct-map keys with SQLite's scalar class order (None, numbers, text, bytes), then dates/datetimes/tuples,
+    retaining distinct types (e.g. 1 before '1'), numeric order within numbers, Unicode code-point order within text,
+    and held keys last in first-seen input order (B35)."""
+    dec_type = __import__("decimal").Decimal
+    frac_type = __import__("fractions").Fraction
+
+    class _Num:
+        __slots__ = ("v",)
+
+        def __init__(self, v):
+            self.v = v
+
+        def __eq__(self, other):
+            return self.v == other.v
+
+        def __lt__(self, other):
+            a, b = self.v, other.v
+            try:
+                return a < b
+            except TypeError:
+                # Only finite Decimal vs Fraction hits here in Python 3.
+                dec, frac, flip = (a, b, False) if isinstance(a, dec_type) else (b, a, True)
+                if dec == 0:
+                    res = 0 < frac
+                elif dec.is_signed() != (frac < 0):
+                    res = dec.is_signed()
+                elif abs(dec.as_tuple().exponent) <= 1000:
+                    res = frac_type(dec) < frac
+                else:
+                    neg = dec.is_signed()
+                    f_ord = (abs(frac.numerator).bit_length() - frac.denominator.bit_length()) * 30103 // 100000
+                    d_ord = dec.adjusted()
+                    res = (d_ord > f_ord) if neg else (d_ord < f_ord)
+                return (not res) if flip else res
+
     def rank(k):
         if k is None:
             return (0,)
-        if isinstance(k, (int, float)):
-            if isinstance(k, float) and k != k:
+        if isinstance(k, float):
+            if k != k:
+                return (1, 2, 0)
+            if k == float("-inf"):
+                return (1, -1, 0)
+            if k == float("inf"):
                 return (1, 1, 0)
-            return (1, 0, k)
+            return (1, 0, _Num(k))
+        if isinstance(k, dec_type):
+            if k.is_nan():
+                return (1, 2, 0)
+            if k.is_infinite():
+                return (1, -1 if k.is_signed() else 1, 0)
+            return (1, 0, _Num(k))
+        if isinstance(k, (int, frac_type)):
+            return (1, 0, _Num(k))
         if isinstance(k, str):
             return (2, k)
         if isinstance(k, (bytes, bytearray)):
@@ -1039,13 +1193,8 @@ def group_keys(xs):
             return (6, tuple(rank(e) for e in k))
         if isinstance(k, Held):
             return (9,)
-        dec = __import__("decimal").Decimal
-        if isinstance(k, dec):
-            return (1, 1, 0) if k.is_nan() else (1, 0, k)
-        frac = __import__("fractions").Fraction
-        if isinstance(k, frac):
-            return (1, 0, k)
         return (7, type(k).__qualname__, k)
+
     items = list(xs)
     return (sorted([k for k in items if not isinstance(k, Held)], key=rank)
             + [k for k in items if isinstance(k, Held)])
@@ -1070,13 +1219,13 @@ def day_before(d):
 
 
 def _sort(xs):
-    return held_last(list(dict.fromkeys(xs)))
+    return held_last(list({(type(x), x): x for x in xs}.values()))
 
 
 OPS = {
     "field": lambda r, x, n: _field(x, n),
     "whole_field": lambda r, x, n: whole_field(x, n),
-    "read_date": lambda r, t, f: read_date(t, f),
+    "read_date": lambda r, t, f: _checked_date(t, f),
     "read_cents": lambda r, t: read_cents(t),
     "day_before": lambda r, d: day_before(d),
     "later_of": _held2(lambda a, b: max(a, b), "later of"),
@@ -1093,24 +1242,24 @@ OPS = {
     "once": lambda r, xs: _sort(xs),
     "count": lambda r, xs: len(xs),
     "group": lambda r, xs, p: _groups(xs, lambda x: r.one(p, x)),
-    "count_each": lambda r, g: {k: len(v) for k, v in g.items()},
+    "count_each": lambda r, g: _pile_map((k, len(v)) for k in group_keys(g) for v in [g[k]]),
     "keys_of": lambda r, g: group_keys(g),
     # core building blocks (Will, 2026-12-17: core is feature complete; High only makes it shorter)
-    "each_pile": lambda r, g, p: {k: r.one(p, v) for k, v in g.items()},
+    "each_pile": lambda r, g, p: _pile_map((k, r.one(p, v)) for k in group_keys(g) for v in [g[k]]),
     "values_of": lambda r, g: [g[k] for k in group_keys(g)],
     "add_up": lambda r, xs: add_up(xs),
     "in_order_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x)),
-    "first_of": lambda r, xs: xs[0] if xs else Held("nothing to take the first of"),
-    "last_of": lambda r, xs: xs[-1] if xs else Held("nothing to take the last of"),
+    "first_of": lambda r, xs: xs if isinstance(xs, Held) else xs[0] if xs else Held("nothing to take the first of"),
+    "last_of": lambda r, xs: xs if isinstance(xs, Held) else xs[-1] if xs else Held("nothing to take the last of"),
     # High shortcuts for the Hearth model (2026-12-19): each is a run of core words, said shorter (tiers.csv "said in core")
     "nearest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[0] if xs else Held("nothing to take the nearest of"),
     "oldest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[0] if xs else Held("nothing to take the oldest of"),
     "count_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]),
     "any_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]) >= 1,
-    "every_where": lambda r, xs, p: isinstance(xs, list) and len([x for x in xs if r.one(p, x)]) == len(xs),
-    "share_where": lambda r, xs, p: Held("out of nothing", "cannot judge") if not xs else fractions.Fraction(len([x for x in xs if r.one(p, x)]), len(xs)),
+    "every_where": lambda r, xs, p: xs if isinstance(xs, Held) else isinstance(xs, list) and len([x for x in xs if r.one(p, x)]) == len(xs),
+    "share_where": lambda r, xs, p: xs if isinstance(xs, Held) else Held("out of nothing", "cannot judge") if not xs else fractions.Fraction(len([x for x in xs if r.one(p, x)]), len(xs)),
     "average_of": lambda r, xs: counted_total(xs, average=True),
-    "count_different": lambda r, xs: len(set(xs)),
+    "count_different": lambda r, xs: len({(type(x), x) for x in xs}),
     # Gap speedrun core words (PR 613, 2026-12-19)
     "more_than": _held2(lambda a, b: a > b, "more than"),
     "less_than": _held2(lambda a, b: a < b, "less than"),
@@ -1176,7 +1325,7 @@ OPS = {
     "came_in_time": lambda r, w, d: came_in_time(w, d),
     "every": lambda r, when, what: {"act": "every", "when": when, "what": what},
     "when": lambda r, when, what: {"act": "when", "when": when, "what": what},
-    "count_by": lambda r, xs, p: {k: len(v) for k, v in _groups(xs, lambda x: r.one(p, x)).items()},
+    "count_by": lambda r, xs, p: _pile_map((k, len(v)) for k, v in _groups(xs, lambda x: r.one(p, x)).items()),
     "newest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[-1] if xs else Held("nothing to take the newest of"),
     # trying things is a branch point said exactly: what is tried, on what, and what counts as how it went
     "try_each": lambda r, options, x, judge: {o: (lambda got: {"result": got, "how it went": got if isinstance(got, Held) else r.one(judge, got)})(r.one(o, x)) for o in options},
@@ -1195,7 +1344,7 @@ OPS = {
     "both": lambda r, a, b: _both(a, b),
     "any_of": lambda r, a, b: _any_of(a, b),
     "out_of": _held2(lambda a, b: Held("out of nothing", "cannot judge") if b == 0 else fractions.Fraction(a) / fractions.Fraction(b), "out of"),
-    "look_up": lambda r, g, k: g[k] if isinstance(g, dict) and k in g else Held("nothing kept under %r" % (k,), "missing"),
+    "look_up": lambda r, g, k: g[k] if isinstance(g, collections.abc.Mapping) and k in g else Held("nothing kept under %r" % (k,), "missing"),
     "at_least": _held2(lambda a, b: a >= b, "at least"),
     "with_": lambda r, x, k, v: dict(x, **{k: v}),
     "new_row": lambda r, k, v: {k: v},
@@ -2296,7 +2445,7 @@ def say_difference(T, a, b, scope_a, scope_b, found):
 
 
 def show_any(v):
-    if isinstance(v, dict):
+    if isinstance(v, collections.abc.Mapping):
         return "; ".join("%s: %s" % (k, show_any(x)) for k, x in v.items()) or "nothing"
     return show(v)
 
@@ -2591,6 +2740,11 @@ def write_learn_js(T, path):
 
 # ---------------------------------------------------------------------------------------------------- command line
 def _jsonable(v):
+    if isinstance(v, collections.abc.Mapping) and getattr(v, "_typed_groups", False):
+        # JSON object keys are strings. Ordered pairs preserve key types and ties.
+        return [[_jsonable(k), _jsonable(x)] for k, x in v.items()]
+    if isinstance(v, Held):
+        return {"held": v.note, "kind": v.kind}
     if isinstance(v, (D,)):
         return v.isoformat()
     if isinstance(v, dict):

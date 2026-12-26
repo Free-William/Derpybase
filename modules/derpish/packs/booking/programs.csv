@@ -27,3 +27,8 @@ has offer,calendar/booking,offer,answer,has offer of {1},The room has a whole st
 room name valid,calendar/booking,room,answer,whether {1} has a room name,Check the room name.,B35 booking,approved,reconstructed,merged to master
 room diary valid,calendar/booking,room,answer,room diary valid of {1},Hold a bad diary before searching.,B35 booking,approved,reconstructed,merged to master
 book one room,calendar/booking,first|second|rooms|duration,answer,a room for {1} and {2} from {3} for {4},Find the earliest common start and break ties by room name.,B35 booking,approved,reconstructed,merged to master
+checked slot start,calendar/booking,pair,answer,the checked slot start of {1},The checked start minute for one pair.,B35 booking extremes,approved,reconstructed,merged to master
+checked slot end,calendar/booking,pair,answer,the checked slot end of {1},The checked end minute for one pair.,B35 booking extremes,approved,reconstructed,merged to master
+trim room span,calendar/booking,span,start|end,trim room span of {1},Trim a merged room interval by the setup and cleanup buffers.,B35 room buffers,approved,reconstructed,merged to master
+trim room diary,calendar/booking,room,answer,trim room diary of {1},Merge touching room spans then trim setup and cleanup minutes before searching.,B35 room buffers,approved,reconstructed,merged to master
+book with buffers,calendar/booking,first|second|rooms|duration|setup|cleanup,answer,a room for {1} and {2} from {3} for {4} with {5} setup and {6} cleanup,Find the earliest common visit with room setup and cleanup buffers and give the visit minutes.,B35 room buffers,approved,reconstructed,merged to master

@@ -4,7 +4,7 @@ The page is a viewer: every number and word it shows comes from these files.
   measures.csv                       what each measure counts (definition, method, better direction)
   runs/cloud-measures/measures.csv   pipeline and answer-key results per measure, version and year
   runs/cloud-measures/measure_evidence.csv   the counts behind each measure buster
-  ../spec/busters.csv                the measure busters B46-B49
+  ../spec/busters.csv                the busters the evidence rows speak for (B46-B49, plus B11 and B12)
 
 Usage: python build_page.py [--run runs/cloud-measures] [--out measures.html]
 """
@@ -32,12 +32,14 @@ def main():
     a = ap.parse_args()
     run = Path(a.run)
     keep = ("measure", "variant", "method", "name", "better", "kind", "per", "years", "about")
+    evidence = rows(run / "measure_evidence.csv")
+    shown = {e["buster"] for e in evidence}        # every buster an evidence row speaks for, in busters.csv order
     data = {
         "defs": [{k: r[k] for k in keep} for r in rows(PIPE / "measures.csv")],
         "results": rows(run / "measures.csv"),
-        "evidence": rows(run / "measure_evidence.csv"),
+        "evidence": evidence,
         "witness": rows(run / "witness.csv"),
-        "busters": [r for r in rows(GW / "spec" / "busters.csv") if r["id"] in ("B46", "B47", "B48", "B49")],
+        "busters": [r for r in rows(GW / "spec" / "busters.csv") if r["id"] in shown],
     }
     page = pagekit.write_data(str(HERE / "page.html"), a.out, data, ensure_ascii=False)
     print(a.out, len(page), "bytes")

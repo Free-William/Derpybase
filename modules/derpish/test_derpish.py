@@ -1707,23 +1707,6 @@ def t_python_docstrings():
                for fn in (ns["answer"], cp.load_python(t, *key))), "literal description " + repr(about))
 
 
-def t_python_docstrings():
-    """C55. Row text survives both standalone export and loading, including public wrappers."""
-    import compile as cp
-    t = lang.Language()
-    key = ("day level", "calendar")
-    day = D(2026, 12, 21)
-    row = t.programs[key]
-    for about in (r"Read day\Up", r"Read day\next", 'Read "day"', "one\r\ntwo", "a\0b"):
-        row["about"] = about
-        expected = "%s (%s, set at %s)" % (about, row["says"], row["scope"])
-        ns = {}
-        exec(cp.to_python(t, *key), ns)
-        want = lang.run(t, *key, {"day": day})
-        ok(all(fn(day) == want == day and fn.__doc__ == expected
-               for fn in (ns["answer"], cp.load_python(t, *key))), "literal description " + repr(about))
-
-
 def t48_input_globals():
     """C55. A parameter must leave the decorator and template functions callable."""
     import compile as cp

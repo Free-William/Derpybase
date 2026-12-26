@@ -1,0 +1,27 @@
+# Claims (modules/claims): independent checks by default, scaled to stakes (standard Q2).
+name: claims
+
+on:
+  pull_request:
+    paths: ["modules/claims/**", "modules/timelines/why-hard/**", ".github/workflows/claims.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/claims/**", "modules/timelines/why-hard/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  claims:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests (rules make check rows; same family refused; planted breaks and mutants caught)
+        run: python -m unittest modules/claims/test_claims.py
+      - name: CL1-CL10 (unchecked claims must be exactly the listed stops)
+        run: python modules/claims/claims.py check --stops

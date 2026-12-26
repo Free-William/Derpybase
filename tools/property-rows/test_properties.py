@@ -356,6 +356,9 @@ class TestPropertyRows(unittest.TestCase):
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 shutil.copyfile(src, dst)
 
+            # The kernel reads its rule tables at import time.
+            shutil.copytree(os.path.join(REPO, "kernel", "rows"), os.path.join(tmp, "kernel", "rows"))
+
             # Copy the real P03 / BC02 rows into the staged rows directory.
             tables = prop.load_all_rows(prop.DEFAULT_ROWS)
             p03 = [r for r in tables["properties.csv"][1] if r["id"] == "P03"][0]

@@ -13,3 +13,9 @@ X11,claim_points,claim=X-0001&side=case,side,weakness,C7
 X12,rulings,ruling=R1,rogers,,C10
 X13,turns,turn=1,opens,2026-12-19,C4
 X14,character_stats,stat=action:study&source=background,source,free,C11
+X15,turns,turn=1,opens,2026-02-30,C4
+X16,turns,turn=1,opens,,C4
+X17,character_stats,stat=action:sway,source,cheat,C11
+X18,character_stats,stat=action:sway,value,abc,C11
+X19,characters,character=tobias,role,player,C11
+X20,character_stats,stat=action:sway,character,odalis,C19

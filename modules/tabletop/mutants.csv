@@ -1,0 +1,13 @@
+file,old,new,why
+tabletop.py,"_ISO_DATE_RE = re.compile(r""^[0-9]{4}-[0-9]{2}-[0-9]{2}$"")","_ISO_DATE_RE = re.compile(r""^\d{4}-\d{2}-\d{2}$"")","C4 date regex must reject non-ASCII Unicode digits"
+tabletop.py,"_POS_INT_RE = re.compile(r""^[0-9]+$"")","_POS_INT_RE = re.compile(r""^\d+$"")","C11 dot value regex must reject non-ASCII Unicode digits"
+tabletop.py,"        return datetime.date(int(s[0:4]), int(s[5:7]), int(s[8:10]))","        return s","C4 date parser must reject impossible calendar dates like 2026-02-30 and 2026-02-29"
+tabletop.py,"    as_date = (c.get(""target"") or """").strip() == ""date""","    as_date = False","C4 must honor target=date from rows/checks.csv"
+tabletop.py,"            if not bad_date and parsed != sorted(parsed):","            if False:","C4 must still enforce chronological date ordering"
+tabletop.py,"            if blank:","            if False:","Generic _order check must reject empty or blank cells"
+tabletop.py,"        if r[""world""] in fitd and r.get(""role"") in checked_roles:","        if False:","C11 must check 0-row FitD player characters"
+tabletop.py,"            if source not in allowed_sources:","            if False:","C11 must reject disallowed dot sources like cheat"
+tabletop.py,"            if val is None or val < min_dot:","            if False:","C11 must reject negative, zero, and malformed dot values"
+tabletop.py,"            if source in allowed_sources:","            if True:","C11 must not credit disallowed dot sources toward dot totals"
+rows/checks.csv,"C4,order,turns,opens|plans_due|results_by,date,,","C4,order,turns,opens|plans_due|results_by,,,","rows/checks.csv must declare target=date on C4"
+rows/build_rules.csv,"fitd,allowed_dot_sources,playbook|heritage|background|free,","fitd,allowed_dot_sources,playbook|heritage|background|free|cheat,","rows/build_rules.csv must control allowed FitD dot sources"

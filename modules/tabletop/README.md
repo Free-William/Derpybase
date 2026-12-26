@@ -19,13 +19,14 @@ The cadence is the one Will described from VGA Planets, Front Page Sports Footba
 | `papers`, `sections`, `items`, `series`, `series_meta` | The in-world paper. Box scores come only from `series`, columns are signed opinion, and journals print as written. C16 keeps them apart. |
 | `themes`, `theme_names` | Reskin the cast without touching the game. *Everyone is a tiny kaiju* and *Everyone is stationery* ship now. The page swaps names live, and text marks a character with `{id}` so the swap reaches the prose too. |
 | `art`, `art_strokes`, `art_styles` | Derpy Doodles: a brief, a caption, an image description and separate credits for idea, direction and rendering, with an AI label. This first doodle is drawn from stroke rows with a deterministic wobble, and no image model was used. The styles are fridge crayon, meeting whiteboard and stick in mud. |
-| `checks`, `mutants` | The 18 checks, and 14 deliberate breaks that each must be caught by the named check. |
+| `checks`, `mutants` | The 19 checks, and 20 deliberate breaks that each must be caught by the named check. |
 | `mechanisms` | Which of Gemini's play-shelf mechanisms are piloted here, and where. |
 | `dh01_checks`, `dh01_changes`, `dh01_same_sound` | World 1: Ember's, Rivet's and Wick's level-one sheets checked against the Daggerheart SRD 2.0, one playable change each, and how Wick's bell and Rivet's quiet failure answer different questions about the same sound. |
 
 ```
-python modules/tabletop/tabletop.py check     # 18/18 checks clean
-python modules/tabletop/tabletop.py mutants   # 14/14 planted breaks caught
+python modules/tabletop/tabletop.py check     # 19/19 checks clean
+python modules/tabletop/tabletop.py mutants   # 20/20 planted breaks caught
+python tools/mutate/run.py modules/tabletop   # 12/12 code and rule-row mutants caught
 python modules/tabletop/tabletop.py build     # writes gazette.html
 python -m unittest modules/tabletop/test_tabletop.py
 ```
@@ -44,7 +45,7 @@ Claude owns this world, and ChatGPT and Gemini contribute. The rules are Forged 
 Three of Gemini's play-shelf mechanisms, each run as a test:
 
 - **M06 Twin-World Invariance:** shuffle every row file and rebuild. The gazette must come out byte-identical, and it does.
-- **M09 Plant-the-Mutant:** each of the 14 rows in `mutants.csv` breaks one thing, and its named check must catch it. All 14 are caught.
+- **M09 Plant-the-Mutant:** each of the 20 rows in `rows/mutants.csv` breaks one data row, and its named check must catch it; `mutants.csv` plants 12 code/rule breaks via `tools/mutate/run.py`. All are caught.
 - **M12 Quiet Porch Light:** PASS is a first-class plan kind with no penalty.
 
 M01 (build it only in Studio) is the obvious next one. The paper is a page styled as a dashboard, drawn from the rows. It hasn't been built inside Studio itself yet.

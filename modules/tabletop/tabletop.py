@@ -9,6 +9,7 @@ rows can't: evaluate the check rows, and draw a paper from its section rows.
   python modules/tabletop/tabletop.py mutants          every planted break must be caught
 """
 import csv
+import datetime
 import hashlib
 import html
 import os
@@ -59,10 +60,53 @@ def _required(t, c):
     return out
 
 
+_ISO_DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+_POS_INT_RE = re.compile(r"^[0-9]+$")
+
+
+def _parse_iso_date(raw):
+    s = raw if isinstance(raw, str) else ""
+    if not _ISO_DATE_RE.fullmatch(s):
+        return None
+    try:
+        return datetime.date(int(s[0:4]), int(s[5:7]), int(s[8:10]))
+    except ValueError:
+        return None
+
+
+def _parse_whole_int(raw):
+    s = raw if isinstance(raw, str) else ""
+    if not _POS_INT_RE.fullmatch(s):
+        return None
+    return int(s)
+
+
 def _order(t, c):
     cols = c["column"].split("|")
-    return [f"{r.get('campaign')} turn {r.get('turn')}: {' <= '.join(r[x] for x in cols)} is out of order"
-            for r in t[c["table"]] if [r[x] for x in cols] != sorted(r[x] for x in cols)]
+    as_date = (c.get("target") or "").strip() == "date"
+    out = []
+    for r in t[c["table"]]:
+        who = f"{r.get('campaign')} turn {r.get('turn')}"
+        raw = [r.get(x) or "" for x in cols]
+        if as_date:
+            parsed = []
+            bad_date = False
+            for col, val in zip(cols, raw):
+                d = _parse_iso_date(val)
+                if d is None:
+                    out.append(f"{who}: {col}={val!r} is not a valid YYYY-MM-DD date")
+                    bad_date = True
+                else:
+                    parsed.append(d)
+            if not bad_date and parsed != sorted(parsed):
+                out.append(f"{who}: {' <= '.join(raw)} is out of order")
+        else:
+            blank = [col for col, val in zip(cols, raw) if not val.strip()]
+            if blank:
+                out.append(f"{who}: {', '.join(blank)} is empty")
+            elif raw != sorted(raw):
+                out.append(f"{who}: {' <= '.join(raw)} is out of order")
+    return out
 
 
 def _house_if_no_ref(t, c):
@@ -92,22 +136,43 @@ def _same(t, c):
 
 
 def _fitd_build(t, c):
-    rules = {r["rule"]: int(r["value"]) for r in t["build_rules"] if r["system"] == "fitd"}
+    raw_rules = {r["rule"]: r["value"] for r in t["build_rules"] if r["system"] == "fitd"}
+    rules = {k: int(raw_rules[k]) for k in (
+        "playbook_dots", "added_dots", "max_rating_at_creation",
+        "needs_heritage_dot", "needs_background_dot",
+    )}
+    min_dot = int(raw_rules["min_dot_value"])
+    allowed_sources = {s.strip() for s in raw_rules["allowed_dot_sources"].split("|") if s.strip()}
+    checked_roles = {s.strip() for s in raw_rules["checked_roles"].split("|") if s.strip()}
     world = {r["character"]: r["world"] for r in t["characters"]}
     fitd = {w["world"] for w in t["worlds"] if w["system"] == "fitd"}
     by = defaultdict(list)
+    for r in t["characters"]:
+        if r["world"] in fitd and r.get("role") in checked_roles:
+            by[r["character"]]
     for r in t[c["table"]]:
         if world.get(r["character"]) in fitd:
             by[r["character"]].append(r)
+    known = {r["action"] for r in t["actions"]}
     out = []
     for ch, rows in sorted(by.items()):
         dots = [r for r in rows if r["stat"].startswith("action:")]
         rating = Counter()
-        for r in dots:
-            rating[r["stat"]] += int(r["value"])
         src = Counter()
         for r in dots:
-            src[r["source"]] += int(r["value"])
+            act = r["stat"].split(":", 1)[1]
+            if act not in known:
+                out.append(f"{ch}: {r['stat']} is not an action")
+            source = r.get("source") or ""
+            if source not in allowed_sources:
+                out.append(f"{ch}: {r['stat']} has disallowed dot source {source!r}")
+            val = _parse_whole_int(r.get("value"))
+            if val is None or val < min_dot:
+                out.append(f"{ch}: {r['stat']} has invalid dot value {r.get('value')!r} (needs whole number >= {min_dot})")
+                continue
+            if source in allowed_sources:
+                rating[r["stat"]] += val
+                src[source] += val
         if src["playbook"] != rules["playbook_dots"]:
             out.append(f"{ch}: {src['playbook']} playbook dots, needs {rules['playbook_dots']}")
         added = sum(v for k, v in src.items() if k != "playbook")
@@ -119,10 +184,6 @@ def _fitd_build(t, c):
         for need in ("heritage", "background"):
             if src[need] < rules[f"needs_{need}_dot"]:
                 out.append(f"{ch}: no {need} dot")
-        known = {r["action"] for r in t["actions"]}
-        for a in rating:
-            if a.split(":", 1)[1] not in known:
-                out.append(f"{ch}: {a} is not an action")
     return out
 
 

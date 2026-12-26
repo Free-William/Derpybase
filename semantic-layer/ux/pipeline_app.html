@@ -983,6 +983,19 @@ function simulate(list){
     rows.sort((x, y) => { const kx = [x.e, x.a, x.vf || '', auto(x.o) ? 0 : 1, x.src, x.o, x.sr], ky = [y.e, y.a, y.vf || '', auto(y.o) ? 0 : 1, y.src, y.o, y.sr];
       for (let i = 0; i < 7; i++){ if (kx[i] < ky[i]) return -1; if (kx[i] > ky[i]) return 1; } return 0; });
     const vals = new Map(); rows.forEach(r => { const k2 = r.e + '|' + r.a + '|' + (r.vf || ''); if (!vals.has(k2)) vals.set(k2, new Set()); vals.get(k2).add(JSON.stringify([r.v, r.vt || null])); });  // value and last valid day, as the kernel compares
+    // Mirror kernel _overlaps. Rows are sorted by entity, attribute and start.
+    const conflicts = new Set();
+    for (const [key, values] of vals) if (values.size > 1) conflicts.add(key);
+    for (let i = 0; i < rows.length; i++){
+      const a = rows[i];
+      if (a.vf && a.vt && a.vt < a.vf) continue;
+      for (let j = i + 1; j < rows.length; j++){
+        const z = rows[j];
+        if (z.e !== a.e || z.a !== a.a || (a.vt && (z.vf || '') > a.vt)) break;
+        if ((z.vf && z.vt && z.vt < z.vf) || (a.vf || '') === (z.vf || '') || a.v === z.v) continue;
+        for (const r of [a, z]) conflicts.add(r.e + '|' + r.a + '|' + (r.vf || ''));
+      }
+    }
     const overlay = new Map(), restated = new Set(), hl = [], out = {}, ba = {}, at = [];
     let adm = 0, held = 0, refusals = 0;
     const get = k2 => overlay.has(k2) ? overlay.get(k2) : store.get(k2);
@@ -997,10 +1010,10 @@ function simulate(list){
       };
       const hold = (v, code) => { held++; hl.push({b, sr:r.sr, e:r.e, a:r.a, v, code, src:r.src}); mark(r, v, 'held ' + code); };
       if (r.vf && r.vt && r.vt < r.vf){ hold(r.v, 'HOLD-REVERSED-SPAN'); continue; }  // valid_to is the last valid day (spec 18.6); F-F3
-      if (r.e.startsWith('edge:') && ['from','kind','to','rule'].includes(r.a)){ if (vals.get(k2).size > 1){ hold(r.v, 'HOLD-CONFLICT'); continue; } write(r.v); continue; }
+      if (r.e.startsWith('edge:') && ['from','kind','to','rule'].includes(r.a)){ if (conflicts.has(k2)){ hold(r.v, 'HOLD-CONFLICT'); continue; } write(r.v); continue; }
       const t = T[r.a];
       if (!t){ refusals++; mark(r, r.v, 'refused'); continue; }
-      if (vals.get(k2).size > 1){ hold(r.v, 'HOLD-CONFLICT'); continue; }
+      if (conflicts.has(k2)){ hold(r.v, 'HOLD-CONFLICT'); continue; }
       let v = r.v;
       if (v == null || v.trim() === ''){
         if (t.blank) v = null; else { hold(v, 'HOLD-BLANK'); continue; }

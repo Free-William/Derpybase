@@ -1268,23 +1268,23 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     # Measures resolve and pass audience/approval first so ratio existence never leaks before the audience check.
     resolved, notes = {}, []
 
-    def _sens_ok(f):
-        sens = (f or {}).get("sensitivity")
+    def _sens_ok(h):   # the field gate's own readings (NB63 round 3), never the pivot's sensitivity
+        sens = _field_sensitivity(conn, h)
         return sens is not None and AUDIENCE[sens] <= AUDIENCE[req["audience"]]
 
     def _resolve_one(name):
         allh = _resolve(conn, name)
         infos = {h: field(conn, h) for h in allh}
-        hits = [h for h in allh if infos[h] and infos[h]["approval"] == "approved" and _sens_ok(infos[h])]
+        hits = [h for h in allh if infos[h] and infos[h]["approval"] == "approved" and _sens_ok(h)]
         if not hits and _allow_proposed:
-            hits = [h for h in allh if infos[h] and _sens_ok(infos[h])]
+            hits = [h for h in allh if infos[h] and _sens_ok(h)]
         if allh and not hits:
             appr_any = [h for h in allh if infos[h] and infos[h]["approval"] == "approved"]
-            prop_ok = [h for h in allh if infos[h] and infos[h]["approval"] != "approved" and _sens_ok(infos[h])]
+            prop_ok = [h for h in allh if infos[h] and infos[h]["approval"] != "approved" and _sens_ok(h)]
             pool = appr_any or allh
-            has_over_aud = any(infos[h] and infos[h].get("sensitivity") is not None
-                               and AUDIENCE[infos[h]["sensitivity"]] > AUDIENCE[req["audience"]] for h in pool)
-            has_no_sens = any(infos[h] and infos[h].get("sensitivity") is None for h in pool)
+            gate_sens = {h: _field_sensitivity(conn, h) for h in pool if infos[h]}
+            has_over_aud = any(x is not None and AUDIENCE[x] > AUDIENCE[req["audience"]] for x in gate_sens.values())
+            has_no_sens = any(x is None for x in gate_sens.values())
             if prop_ok and not appr_any:
                 step("Q2 admit", "refused", "'%s' is %s; only a labelled synthetic preview may use it"
                      % (name, infos[prop_ok[0]]["approval"]), "sem_fields", "approved meaning")
@@ -1377,7 +1377,8 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             return stop("refused: unknown mart")
         outside = sorted(set(fields) - set(mart_rows["fields"]))
         if outside:
-            step("Q1c mart", "refused", "%s publishes %s; not %s" % (req["mart"], ", ".join(mart_rows["fields"]), ", ".join(outside)),
+            step("Q1c mart", "refused", "%s publishes %s; not %s" % (req["mart"], ", ".join(
+                x for x in mart_rows["fields"] if _listable(conn, "field:" + x, req["audience"])), ", ".join(outside)),
                  "mart rows", "a mart answers inside its subject")
             return stop("refused: outside the mart")
         if mart_rows["scope"] and not mart_rows["scope_kind"]:
@@ -1422,7 +1423,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
              if mart_rows["scope"] else ""), "mart rows", "a mart answers inside its subject")
     # Q1b audience: before Q2 to Q5 say anything about definitions, paths or pairings (Codex 928)
     for n, f in fields.items():
-        if f["sensitivity"] is None:
+        if _field_sensitivity(conn, n) is None:
             step("Q1b audience", "refused", "%s has no sensitivity: deny by default" % n, "sem_fields", "spec 4.3")
             return stop("refused: unresolved sensitivity")
     step("Q1b audience", "pass", "every field readable by '%s'" % req["audience"], "sem_fields", "audience before diagnostics")
@@ -1726,8 +1727,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             out["refusal_reason"] = p["reason"]
             return stop("refused: pairing")
         if p["kind"] == "needs" and p["from_field"] in names and p["to_field"] not in names:
-            step("Q5 pairings", "refused", "%s needs %s: %s" % (p["from_field"], p["to_field"], p["reason"]), "sem_pairings",
-                 "the field page's rule")
+            step("Q5 pairings", "refused", "%s needs %s: %s" % (p["from_field"], p["to_field"], p["reason"])
+                 if _listable(conn, "field:" + p["to_field"], req["audience"]) else "%s needs a field not readable by '%s'"
+                 % (p["from_field"], req["audience"]), "sem_pairings", "the field page's rule")
             return stop("refused: pairing")
     step("Q5 pairings", "pass", "no avoid_with or unmet needs", "sem_pairings", "the field page's rule")
     # Q5b key set: a Boolean filter evaluated on the tall side, carried into whichever surface answers
@@ -1864,9 +1866,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     out["holds"] = hc
     out["holds_scope"] = ("open holds on %s for the fields asked, as known at the cutoff; not yet narrowed to filters, key sets "
                           "or validity windows, so treat the held slice as possibly wider than this question" % ", ".join(sorted(kinds)))
-    caveats = _rows(conn, "SELECT subject, kind, text FROM sem_context WHERE approval='approved' AND kind IN ('caveat','breaks')"
-                          " AND subject IN (%s)" % ",".join("?" * len(fields)), ["field:" + n for n in fields])
-    out["caveats"] = caveats
+    caveats = _listed(conn, "SELECT note, subject, kind, text FROM sem_context WHERE approval='approved' AND kind IN ('caveat','breaks')"
+                            " AND subject IN (%s)" % ",".join("?" * len(fields)), ["field:" + n for n in fields], req["audience"], "note")
+    out["caveats"] = [{c: x[c] for c in ("subject", "kind", "text")} for x in caveats]
     return stop("answered")
 
 
@@ -1898,16 +1900,26 @@ def _graph(rows, dims, measure, shape, unit=None):
     return out
 
 
-def model_graph(conn):
+def model_graph(conn, audience="restricted"):
     """The semantic model itself as a graph for the interface: fields, folders and entity kinds as nodes; folder
-    membership, joins, pairings, hierarchies and role-play as edges. Built from relationship rows, never by hand."""
-    nodes, edges = {}, []
+    membership, joins, pairings, hierarchies and role-play as edges. Built from relationship rows, never by hand. A
+    field the audience can't list is left out, with every edge that names it (NB63 round 3)."""
+    nodes, edges, seen = {}, [], {}
+
+    def ok(entity):
+        if entity not in seen:
+            seen[entity] = _listable(conn, entity, audience)
+        return seen[entity]
     for f in _rows(conn, "SELECT field, label, role, entity_kind, approval FROM sem_fields"):
+        if not ok("field:" + f["field"]):
+            continue
         nodes["field:" + f["field"]] = {"id": "field:" + f["field"], "type": "field", "label": f["label"], "role": f["role"],
                                         "group": f["entity_kind"], "approval": f["approval"]}
         nodes.setdefault("kind:" + f["entity_kind"], {"id": "kind:" + f["entity_kind"], "type": "entity_kind", "label": f["entity_kind"]})
         edges.append({"source": "kind:" + f["entity_kind"], "target": "field:" + f["field"], "kind": "has_field"})
     for p in _rows(conn, "SELECT field, path FROM sem_display_paths"):
+        if not ok("field:" + p["field"]):
+            continue
         parts = p["path"].split("/")
         for i in range(len(parts)):
             fid = "folder:" + "/".join(parts[:i + 1])
@@ -1918,10 +1930,14 @@ def model_graph(conn):
                     edges.append(e)
         edges.append({"source": "folder:" + p["path"], "target": "field:" + p["field"], "kind": "contains"})
     for e in _rows(conn, "SELECT from_entity, kind, to_entity, rule, approval FROM sem_edges WHERE kind <> ?", (P + "in_folder",)):
+        if not (ok(e["from_entity"]) and ok(e["to_entity"])):
+            continue
         edges.append({"source": e["from_entity"], "target": e["to_entity"], "kind": e["kind"].replace(P, ""), "rule": e["rule"],
                       "approval": e["approval"]})
     for f in _rows(conn, "SELECT field, hierarchy_parent, role_play FROM sem_fields"):
-        if f["hierarchy_parent"]:
+        if not ok("field:" + f["field"]):
+            continue
+        if f["hierarchy_parent"] and ok("field:" + f["hierarchy_parent"]):
             edges.append({"source": "field:" + f["hierarchy_parent"], "target": "field:" + f["field"], "kind": "rolls_up_from"})
         if f["role_play"]:
             nodes.setdefault("role:" + f["role_play"], {"id": "role:" + f["role_play"], "type": "role", "label": f["role_play"]})
@@ -2767,10 +2783,11 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
         for item in [x for x in (frows.get(P + "flag_fields") or "").split("|") if x]:
             finfo = field(conn, item)
             if finfo:
-                if finfo["sensitivity"] is None:
+                fsens = _field_sensitivity(conn, item)   # the field gate (NB63 round 3), never the pivot's value
+                if fsens is None:
                     return {"status": "'%s' has no field with a sensitivity: deny by default" % item, "kind": kind, "expr": expr}
-                if AUDIENCE[finfo["sensitivity"]] > AUDIENCE[audience]:
-                    return {"status": "'%s' is %s; audience is %s" % (item, finfo["sensitivity"], audience), "kind": kind, "expr": expr}
+                if AUDIENCE[fsens] > AUDIENCE[audience]:
+                    return {"status": "'%s' is %s; audience is %s" % (item, fsens, audience), "kind": kind, "expr": expr}
                 if finfo.get("source_attr") and not finfo["source_attr"].startswith("@"):
                     path_attrs.append((finfo["source_attr"], finfo["entity_kind"]))
                     leaf_attrs.append((finfo["entity_kind"], finfo["source_attr"]))   # a flag's fields are read like data (Q1c mart check)
@@ -2778,12 +2795,11 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
                 attrs.add(item)
         resolved_flags[ent] = parsed
     for a, kk in sorted({(a, kind) for a in attrs} | set(path_attrs)):   # audience before anything runs: every attribute read
-        fl = _rows(conn, "SELECT field, sensitivity FROM sem_fields WHERE source_attr = ? AND entity_kind = ? AND approval = 'approved'", (a, kk))
-        if not fl or any(f["sensitivity"] is None for f in fl):
+        sens = _attr_sensitivity(conn, a, kk)
+        if sens is None:
             return {"status": "'%s' has no approved field with a sensitivity: deny by default" % a, "kind": kind, "expr": expr}
-        sens = [f["sensitivity"] for f in fl]
-        if max(AUDIENCE[x] for x in sens) > AUDIENCE[audience]:
-            return {"status": "'%s' is %s; audience is %s" % (a, max(sens, key=AUDIENCE.get), audience), "kind": kind, "expr": expr}
+        if AUDIENCE[sens] > AUDIENCE[audience]:
+            return {"status": "'%s' is %s; audience is %s" % (a, sens, audience), "kind": kind, "expr": expr}
     # Check all permissions before reporting type errors in literals or stored values.
     if any(not valid_number(value) for value in numeric_literals):
         return {"status": "can't read the expression: expected a finite numeric value", "kind": kind, "expr": expr}
@@ -2799,12 +2815,9 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
     try:
         if resolved_flags:
             served.add("key_flag")
-            by_attr = {}
-            for r in _rows(conn, "SELECT source_attr, sensitivity FROM sem_fields WHERE entity_kind = ? AND approval = 'approved'", (kind,)):
-                if r["source_attr"] and not r["source_attr"].startswith("@"):
-                    by_attr.setdefault(r["source_attr"], []).append(r["sensitivity"])
-            vis_attrs = sorted(a for a, ss in by_attr.items()
-                               if ss and None not in ss and max(AUDIENCE[x] for x in ss) <= AUDIENCE[audience])
+            vis_attrs = sorted(a for (a,) in conn.execute("SELECT DISTINCT source_attr FROM sem_fields WHERE entity_kind = ?"
+                                                          " AND approval = 'approved'", (kind,)).fetchall()
+                               if a and not a.startswith("@") and _readable(conn, a, kind, audience))
             for ent, parsed in resolved_flags.items():
                 if not vis_attrs:
                     return {"status": "'%s' names keys that are unknown or unreadable by '%s'" % (ent, audience),
@@ -3259,12 +3272,10 @@ def _aux(conn, form, known_at, audience, valid_on, kind=None):
 
 
 def _readable(conn, attr, kind, audience):
-    """Deny by default: at least one approved field must read (kind, attr), every approved field reading it must carry
-    a sensitivity, and the strictest must fit the audience."""
-    sens = [r[0] for r in conn.execute(
-        "SELECT sensitivity FROM sem_fields WHERE source_attr = ? AND entity_kind = ? AND approval = 'approved'",
-        (attr, kind))]
-    return bool(sens) and None not in sens and max(AUDIENCE[x] for x in sens) <= AUDIENCE[audience]
+    """Deny by default: at least one approved field must read (kind, attr), every approved field reading it must pass
+    the field gate, and the strictest gate reading must fit the audience (_attr_sensitivity, NB63 round 3)."""
+    sens = _attr_sensitivity(conn, attr, kind)
+    return sens is not None and AUDIENCE[sens] <= AUDIENCE[audience]
 
 
 def _assemble(conn, kind, group_attr, group, chain_attr, anchor_attr, known_at=None):
@@ -3467,7 +3478,7 @@ def stitch(conn, req, record=True, _coverage=True, _ratio_id=None):
     if not ratio:
         step("Q1 resolve", "refused", "'%s' matches no field" % req["measures"][0], "sem_fields", "one name, one field (C8)")
         return stop("refused: unknown name")
-    if ratio["sensitivity"] is None or AUDIENCE[ratio["sensitivity"]] > AUDIENCE[req["audience"]]:
+    if not _readable_field(conn, ratio["field"], req["audience"]):
         step("Q1b audience", "refused", "%s is not readable by '%s'" % (ratio["field"], req["audience"]), "sem_fields", "deny by default")
         return stop("refused: audience")
     if ratio["approval"] != "approved":
@@ -3484,7 +3495,7 @@ def stitch(conn, req, record=True, _coverage=True, _ratio_id=None):
         if not pf:
             step("Q2 admit", "refused", "a component of %s is missing" % ratio["field"], "sem_fields", "spec 5")
             return stop("refused: incomplete measure")
-        if pf["sensitivity"] is None or AUDIENCE[pf["sensitivity"]] > AUDIENCE[req["audience"]]:
+        if not _readable_field(conn, p, req["audience"]):
             step("Q1b audience", "refused", "a component of %s is not readable by '%s'" % (ratio["field"], req["audience"]),
                  "sem_fields", "deny by default")
             return stop("refused: audience")
@@ -3528,7 +3539,8 @@ def stitch(conn, req, record=True, _coverage=True, _ratio_id=None):
                     if hits and all(h not in mart_set for h in hits):
                         outside.add(d)
         if outside:
-            step("Q1c mart", "refused", "%s publishes %s; not %s" % (req["mart"], ", ".join(mart_rows["fields"]), ", ".join(sorted(outside))),
+            step("Q1c mart", "refused", "%s publishes %s; not %s" % (req["mart"], ", ".join(
+                x for x in mart_rows["fields"] if _listable(conn, "field:" + x, req["audience"])), ", ".join(sorted(outside))),
                  "mart rows", "a mart answers inside its subject")
             return stop("refused: outside the mart")
     parts = {}
@@ -3757,8 +3769,9 @@ def stitch(conn, req, record=True, _coverage=True, _ratio_id=None):
                             "zero_denominator": zero_den, "overlap": overlap_both, "sentinel_unjoined": sentinel_unjoined}
     if coverage:
         out["coverage"] = coverage
-    ratio_caveats = _rows(conn, "SELECT subject, kind, text FROM sem_context WHERE approval='approved'"
-                                " AND kind IN ('caveat','breaks') AND subject = ?", ("field:" + ratio["field"],))
+    ratio_caveats = [{c: x[c] for c in ("subject", "kind", "text")} for x in _listed(
+        conn, "SELECT note, subject, kind, text FROM sem_context WHERE approval='approved' AND kind IN ('caveat','breaks') AND subject = ?",
+        ("field:" + ratio["field"],), req["audience"], "note")]
     all_caveats = sorted({json.dumps(c, sort_keys=True) for c in ratio_caveats + [
         c for r in answers.values() for c in r.get("caveats", [])]})
     key_joins = {p: x["applied_as"] for p, x in out.get("keyset", {}).items() if x}
@@ -3774,10 +3787,28 @@ def stitch(conn, req, record=True, _coverage=True, _ratio_id=None):
 
 
 def _readable_field(conn, name, audience, approved_only=False):
+    """The field gate (NB63): the field exists (approved, with approved_only) and every sensitivity reading _gate_readings
+    gives fits the audience. A field's readability never comes straight from sem_fields.sensitivity (NB63 round 3)."""
     f = field(conn, name)
     if not f or (approved_only and f["approval"] != "approved"):
         return False
     return _entity_readable(conn, "field:" + name, audience)
+
+
+def _field_sensitivity(conn, name):
+    """The strictest sensitivity the field gate reads for `name` (the same readings as _readable_field), or None when a
+    reading is missing or unknown (deny by default). For refusal messages and attribute gates; never the pivot's value."""
+    vals = [r["sensitivity"] for r in _gate_readings(conn, "field:" + name, GATE_ATTRS["field"])]
+    return None if not vals or any(v not in AUDIENCE for v in vals) else max(vals, key=AUDIENCE.get)
+
+
+def _attr_sensitivity(conn, attr, kind, approved_only=True):
+    """The strictest _field_sensitivity over the fields reading (kind, attr) (approved ones only by default), or None when
+    no field reads it or one has no gate sensitivity (deny by default)."""
+    names = [r[0] for r in conn.execute("SELECT field FROM sem_fields WHERE source_attr = ? AND entity_kind = ?"
+                                        + (" AND approval = 'approved'" if approved_only else ""), (attr, kind))]
+    sens = [_field_sensitivity(conn, n) for n in names]
+    return None if not sens or None in sens else max(sens, key=AUDIENCE.get)
 
 
 # ---------------------------------------------------------------- profile and synthetic preview
@@ -3789,7 +3820,7 @@ def profile(conn, audience="internal", top=12):
     read are left out, not blurred. Dimension tables are small, so frequencies are exact."""
     out = {"fields": {}, "pairs": {}, "audience": audience, "data_revision": data_revision(conn)}
     fields = [f for f in _rows(conn, "SELECT * FROM sem_fields WHERE approval = 'approved'")
-              if f["sensitivity"] and AUDIENCE[f["sensitivity"]] <= AUDIENCE[audience]]
+              if _entity_readable(conn, "field:" + f["field"], audience)]
     full = {f["field"]: (field(conn, f["field"]) if f["transform"] == "parent" else f) for f in fields}
     tf = lambda f, col="value": transform_sql(full.get(f["field"], f), col)
     for f in fields:
@@ -4029,22 +4060,24 @@ def field_page(conn, name, audience="internal"):
     badge = "" if f["approval"] == "approved" else " **[%s]**" % f["approval"]
     lines = ["# %s%s" % (f["label"] or name, badge), "", f["meaning"] or "_no meaning recorded_", "",
              "| Property | Value |", "|---|---|"]
-    for key in ("role", "datatype", "unit", "grain", "period_anchor", "aggregation", "percentile_of", "locality", "additivity", "period_rule", "role_play", "sensitivity",
-                "source_family", "owner", "origin", "usage_count", "hold_count"):
-        if f.get(key) not in (None, ""):
-            lines.append("| %s | %s |" % (key.replace("_", " "), f[key]))
+    def props(keys):
+        return ["| %s | %s |" % (key.replace("_", " "), f[key]) for key in keys if f.get(key) not in (None, "")]
+    lines += props(("role", "datatype", "unit", "grain", "period_anchor", "aggregation", "percentile_of", "locality", "additivity", "period_rule", "role_play"))
+    lines.append("| sensitivity | %s |" % _field_sensitivity(conn, name))   # what the gate read, not the latest proposal
+    lines += props(("source_family", "owner", "origin", "usage_count", "hold_count"))
     paths = [r["path"] for r in _rows(conn, "SELECT path FROM sem_display_paths WHERE field = ?", (name,))]
     if paths:
         lines += ["", "**Folders:** " + "; ".join(paths)]
     for kind, title in (("how_to_use", "How to use it"), ("caveat", "Caveats"), ("breaks", "What breaks"), ("demo", "Demos and templates")):
-        notes = _rows(conn, "SELECT * FROM sem_context WHERE subject = ? AND kind = ?", ("field:" + name, kind))
+        notes = _listed(conn, "SELECT * FROM sem_context WHERE subject = ? AND kind = ?", ("field:" + name, kind), audience, "note")
         if notes:
             lines += ["", "## " + title, ""] + ["- %s%s%s" % (n["text"], " ([link](%s))" % n["link"] if n["link"] else "",
                                                              "" if n["approval"] == "approved" else " **[proposed]**") for n in notes]
-    pairs = _rows(conn, "SELECT * FROM sem_pairings WHERE from_field = ? OR to_field = ?", (name, name))
+    pairs = [p for p in _rows(conn, "SELECT * FROM sem_pairings WHERE from_field = ? OR to_field = ?", (name, name))
+             if _listable(conn, "field:" + p["from_field"], audience) and _listable(conn, "field:" + p["to_field"], audience)]
     if pairs:
         lines += ["", "## Use it with, and not with", ""] + ["- %s **%s** %s: %s" % (p["from_field"], p["kind"], p["to_field"], p["reason"]) for p in pairs]
-    vals = _rows(conn, "SELECT * FROM sem_dimvals WHERE dim_field = ? ORDER BY dim_value", (name,))
+    vals = _listed(conn, "SELECT * FROM sem_dimvals WHERE dim_field = ? ORDER BY dim_value", (name,), audience)
     if vals:
         lines += ["", "## Values", ""] + ["- `%s`: %s" % (v["dim_value"], v["value_meaning"]) for v in vals]
     served = [s["entity"] for s in _rows(conn, "SELECT * FROM sem_surfaces") if s["covers"] == "*" or f["source_attr"] in
@@ -4053,22 +4086,25 @@ def field_page(conn, name, audience="internal"):
     return "\n".join(lines) + "\n"
 
 
-def export_model(conn, known_at, sample_requests=()):
-    """Everything an interface needs, as one JSON-ready dict generated from the store."""
+def export_model(conn, known_at, sample_requests=(), audience="restricted"):
+    """Everything an interface needs, as one JSON-ready dict generated from the store. Every listed field, note, value,
+    pairing and proposal passes the same gate as its page for `audience` (NB63 round 3; the default is the widest
+    audience, which still drops rows whose gate fails closed); the profile stays at most internal, as before."""
+    ok = lambda name: _listable(conn, "field:" + name, audience)
     return {
-        "generated_from": {"data_revision": data_revision(conn), "known_at": known_at,
+        "generated_from": {"data_revision": data_revision(conn), "known_at": known_at, "audience": audience,
                            "note": "Generated by kernel/semantic_layer.py v0.1 (draft). Never edit by hand."},
-        "fields": _rows(conn, "SELECT * FROM sem_fields ORDER BY field"),
-        "display_paths": _rows(conn, "SELECT * FROM sem_display_paths ORDER BY path, field"),
-        "context": _rows(conn, "SELECT * FROM sem_context ORDER BY subject, kind"),
-        "pairings": _rows(conn, "SELECT * FROM sem_pairings ORDER BY from_field"),
-        "relationships": _rows(conn, "SELECT * FROM sem_relationships ORDER BY edge"),
-        "dimension_values": _rows(conn, "SELECT * FROM sem_dimvals ORDER BY dim_field, dim_value"),
+        "fields": [f for f in _rows(conn, "SELECT * FROM sem_fields ORDER BY field") if ok(f["field"])],
+        "display_paths": [d for d in _rows(conn, "SELECT * FROM sem_display_paths ORDER BY path, field") if ok(d["field"])],
+        "context": _listed(conn, "SELECT * FROM sem_context ORDER BY subject, kind", (), audience, "note"),
+        "pairings": [x for x in _rows(conn, "SELECT * FROM sem_pairings ORDER BY from_field") if ok(x["from_field"]) and ok(x["to_field"])],
+        "relationships": [r for r in _rows(conn, "SELECT * FROM sem_relationships ORDER BY edge") if r["role"] is None or ok(r["role"])],
+        "dimension_values": _listed(conn, "SELECT * FROM sem_dimvals ORDER BY dim_field, dim_value", (), audience),
         "surfaces": _rows(conn, "SELECT * FROM sem_surfaces ORDER BY tier"),
-        "proposals": [dict(p, content_hash=proposal_hash(conn, p["entity"])) for p in _rows(conn, "SELECT * FROM sem_proposals")],
+        "proposals": [dict(p, content_hash=proposal_hash(conn, p["entity"])) for p in _listed(conn, "SELECT * FROM sem_proposals", (), audience)],
         "hold_counts": hold_counts(conn, known_at),
-        "profile": profile(conn, "internal"),
-        "model_graph": model_graph(conn),
+        "profile": profile(conn, audience if AUDIENCE[audience] < AUDIENCE["internal"] else "internal"),
+        "model_graph": model_graph(conn, audience),
         "operators": {"aggregations": ["sum", "count_distinct", *FACT_STATS, "percentile"], "combinators": ["ratio"], "refused": ["mean"],
                       "transforms": sorted(TRANSFORMS) + ["parent"], "filters": ["equals", "=", "<", "<=", ">", ">=", "between", "in"], "semi_additive_rules": ["last", "first", "avg"]},
         "sample_plans": [plan(conn, r, record=False) for r in sample_requests],
@@ -4083,35 +4119,78 @@ def to_json(obj):
 def _attr_readable(conn, entity, attr, audience, known_at=None, value=None):
     """Self-explanation passes the same gate as an answer (Round A, Antigravity): a data attribute of a declared kind
     shows only when every approved field reading it is readable by the audience (deny by default). Governed key flags (flag:)
-    follow their approved flag_sensitivity and declared flag_fields (deny by default). Notes, marts, value pages and
-    proposals pass _entity_readable, the same gate as their page (NB63); a row given with its value passes it as its own
-    reading, and an attribute without one passes it for every value it ever held. Other model rows (surfaces, terms)
-    carry no data value and stay readable."""
-    if entity.startswith(("note:", "mart:", "dimval:", "proposal:")):
-        return _entity_readable(conn, entity, audience, attr=attr, value=value)
-    if entity.startswith("flag:"):
-        _e, frows = _flag_store_rows(conn, entity, known_at)
-        sens = frows.get(P + "flag_sensitivity")
-        if not sens or sens not in AUDIENCE or AUDIENCE[sens] > AUDIENCE[audience]:
-            return False
-        fkind = frows.get(P + "flag_kind")
-        for item in [x for x in (frows.get(P + "flag_fields") or "").split("|") if x]:
-            finfo = field(conn, item)
-            if finfo:
-                if finfo["sensitivity"] is None or AUDIENCE[finfo["sensitivity"]] > AUDIENCE[audience]:
-                    return False
-            elif fkind:
-                fl = _rows(conn, "SELECT sensitivity FROM sem_fields WHERE source_attr = ? AND entity_kind = ?", (item, fkind))
-                fs = [r["sensitivity"] for r in fl if r["sensitivity"]]
-                if not fs or max(AUDIENCE[x] for x in fs) > AUDIENCE[audience]:
-                    return False
-            else:
-                return False
-        return True
+    follow _flag_readable. Fields, notes, marts, value pages and proposals pass _entity_readable, the same gate as their
+    page (NB63); a row given with its value passes it as its own reading, and an attribute without one passes it for every
+    value it ever held. Terms and edges follow the fields they name (_listable, NB63 round 3). Other model rows
+    (surfaces, kinds, folders) carry no data value and stay readable."""
     kind = entity.split(":", 1)[0]
+    if kind in GATE_ATTRS:
+        return _entity_readable(conn, entity, audience, attr=attr, value=value)
+    if kind == "flag":
+        return _flag_readable(conn, entity, audience, known_at, attr, value)
+    if kind in ("term", "edge"):
+        return _listable(conn, entity, audience)
     if kind not in _kinds_declared(conn):
         return True
     return _readable(conn, attr, kind, audience)
+
+
+FLAG_GATE = ("flag_sensitivity", "flag_kind", "flag_fields")
+
+
+def _flag_readable(conn, entity, audience, known_at=None, attr=None, value=None):
+    """A governed key flag's gate: its approved flag_sensitivity fits the audience and every declared flag field passes
+    the field gate (deny by default). With a gate row given with its value (a pending row shown on the page), that row's
+    own reading must pass too."""
+    _e, frows = _flag_store_rows(conn, entity, known_at)
+    readings = [frows]
+    if value is not None and attr and attr.replace(P, "") in FLAG_GATE:
+        readings.append(dict(frows, **{attr: value}))
+    return all(_flag_reading(conn, r, audience) for r in readings)
+
+
+def _flag_reading(conn, frows, audience):
+    """One reading of a flag's gate rows. A flag field that names a field passes _readable_field; one that names a source
+    attribute passes the field gate of every field reading it on the flag's kind (NB63 round 3)."""
+    sens = frows.get(P + "flag_sensitivity")
+    if not sens or sens not in AUDIENCE or AUDIENCE[sens] > AUDIENCE[audience]:
+        return False
+    fkind = frows.get(P + "flag_kind")
+    for item in [x for x in (frows.get(P + "flag_fields") or "").split("|") if x]:
+        if field(conn, item):
+            if not _readable_field(conn, item, audience):
+                return False
+        else:
+            fs = _attr_sensitivity(conn, item, fkind, approved_only=False) if fkind else None
+            if fs is None or AUDIENCE[fs] > AUDIENCE[audience]:
+                return False
+    return True
+
+
+def _listable(conn, entity, audience, seen=()):
+    """May `entity` be named or listed to `audience` at all (NB63 round 3): the one entity-level gate every listing passes.
+    Metadata kinds pass _entity_readable, a flag _flag_readable, a term the gate of the field it defines, an edge the gate
+    of every endpoint it ever named. Other model rows (surfaces, kinds, folders) and data entities have no entity gate."""
+    kind = entity.split(":", 1)[0] if entity and ":" in entity else None
+    if kind in GATE_ATTRS:
+        return _entity_readable(conn, entity, audience, seen=seen)
+    if kind == "flag":
+        return _flag_readable(conn, entity, audience)
+    if kind == "term":
+        return not conn.execute("SELECT 1 FROM store WHERE entity = ? LIMIT 1", ("field:" + entity[5:],)).fetchone() \
+            or _entity_readable(conn, "field:" + entity[5:], audience, seen=seen)
+    if kind == "edge":
+        if entity in seen:
+            return False
+        ends = {v for (v,) in conn.execute("SELECT value FROM store WHERE entity = ? AND attr IN ('from', 'to')", (entity,)) if v}
+        return all(_listable(conn, e, audience, seen + (entity,)) for e in ends)
+    return True
+
+
+def _listed(conn, sql, args, audience, col="entity"):
+    """A metadata listing for `audience`: the rows of `sql` whose `col` entity passes _listable (NB63 round 3). The one way
+    an audience-taking function reads sem_context, sem_notes, sem_dimvals or sem_proposals (a structural test holds it)."""
+    return [r for r in _rows(conn, sql, args) if _listable(conn, r[col], audience)]
 
 
 def _links_as_of(conn, entity, known_at):
@@ -4196,10 +4275,8 @@ def _gate_reading(conn, kind, by_attr, audience, seen):
             return _readable_field(conn, subj[6:], audience)
         if skind in GATE_ATTRS:
             return _entity_readable(conn, subj, audience, seen=seen)
-        if skind == "flag":
-            return _attr_readable(conn, subj, None, audience)
-        if skind in MODEL_KINDS:
-            return True
+        if skind == "flag" or skind in MODEL_KINDS:
+            return _listable(conn, subj, audience, seen)
         if skind and skind in _kinds_declared(conn):
             prop_attr = by_attr.get("proposed_attr")
             return _attr_readable(conn, subj, prop_attr, audience) if prop_attr else False
@@ -4256,7 +4333,7 @@ def object_page(conn, entity, audience="internal"):
     rows = _rows(conn, "SELECT attr, value, origin, approval, approved_by, learned_at FROM current WHERE entity = ? ORDER BY attr", (entity,))
     if not rows:
         return "# %s\n\n_not recorded_\n" % entity
-    if not _entity_readable(conn, entity, audience):
+    if not _listable(conn, entity, audience):
         return "# %s\n\n_not readable by '%s'_\n" % (entity, audience)
     hidden = [r for r in rows if not _attr_readable(conn, entity, r["attr"], audience, value=r["value"])]
     rows = [r for r in rows if r not in hidden]
@@ -4273,17 +4350,17 @@ def object_page(conn, entity, audience="internal"):
                                            " by " + r["approved_by"] if r["approved_by"] else "") for r in rows]
     if hidden:
         lines += ["", "_%d row%s not readable by '%s'_" % (len(hidden), "" if len(hidden) == 1 else "s", audience)]
-    links = k.why(conn, entity)
+    links = [r for r in k.why(conn, entity) if _listable(conn, r[1], audience) and _listable(conn, r[3], audience)]
     if links:
         lines += ["", "## Links", ""] + ["- %s %s %s (%s, %s)" % (r[1], r[2], r[3], r[4] or "no rule", r[5]) for r in links]
     if entity.startswith("surface:"):
-        marts = [m for m, v in conn.execute("SELECT entity, value FROM current WHERE attr = ? AND approval = 'approved'", (P + "mart_surfaces",))
-                 if entity in (v or "").split("|")]
+        marts = [m for m, v in conn.execute("SELECT entity, value FROM current WHERE attr = ? AND approval = 'approved'", (P + "mart_surfaces",)).fetchall()
+                 if entity in (v or "").split("|") and _listable(conn, m, audience)]
         lines += ["", "**Marts that answer from it:** " + (", ".join(marts) or "none")]
     if entity.startswith("flag:") and rows:
         short = entity[5:]
         pat = re.compile(r"(?<![A-Za-z0-9_])flag(?::|\(\s*(?:flag:)?)" + re.escape(short) + r"(?:\s*\)|(?![\w.:-]))", re.I)
-        marts = sorted({m for m, v in conn.execute("SELECT entity, value FROM current WHERE attr = ? AND approval = 'approved'", (P + "mart_scope",))
-                        if pat.search(v or "")})
+        marts = sorted({m for m, v in conn.execute("SELECT entity, value FROM current WHERE attr = ? AND approval = 'approved'", (P + "mart_scope",)).fetchall()
+                        if pat.search(v or "") and _listable(conn, m, audience)})
         lines += ["", "**Marts scoped by it:** " + (", ".join(marts) or "none")]
     return "\n".join(lines) + "\n"

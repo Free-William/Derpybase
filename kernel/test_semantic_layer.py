@@ -1933,6 +1933,8 @@ def t36_governed_key_list_flags():
           and r_star["keyset"]["flags"] == ["flag:marks_women"])
     check("marks-only mart matches expression baseline and S0 flag() exact rows",
           bool(r_star["rows"]) and r_star["rows"] == r_expr["rows"] == r_tall["rows"])
+    check("object_page() lists the scoped mart while its scope evaluates (NB63 round 3)",
+          "mart:marks_women" in sl.object_page(conn, "flag:marks_women", audience="internal"))
 
     # 4. Caller keyset combined with marks-only mart_scope, boolean ops, key_filter(), and stitch()
     r_comb = sl.plan(conn, dict(q_m, keyset={"kind": "member", "expr": "zip3 = 022"}), record=False)
@@ -2090,8 +2092,12 @@ def t36_governed_key_list_flags():
     # object_page() and export_model()
     page_ok = sl.object_page(conn, "flag:marks_women", audience="internal")
     check("object_page() renders approved flag with scoped marts and decision provenance",
-          "Selected Heronwood women" in page_ok and "mart:marks_women" in page_ok
-          and "Marts scoped by it:" in page_ok and "approved by dec-marks-women" in page_ok)
+          "Selected Heronwood women" in page_ok and "Marts scoped by it:" in page_ok and "approved by dec-marks-women" in page_ok)
+    # NB63 round 3: a listed mart passes its own page's gate; while the flag is stale the mart's scope doesn't evaluate,
+    # so its page is closed and the flag page doesn't name it either
+    mart_open = "not readable" not in sl.object_page(conn, "mart:marks_women", audience="internal")
+    check("object_page() lists a scoped mart exactly when the mart's own page is readable",
+          ("mart:marks_women" in page_ok) == mart_open)
     check("export_model() documents flag(name) in keyset_grammar",
           "flag(name)" in sl.export_model(conn, "2026-01-06T00:00:00Z")["keyset_grammar"])
 
@@ -4148,6 +4154,159 @@ def t80_nb63r2_partial_approval_gates_pending_rows():
           and sl.trace(conn, N, sl.P + "note_text", audience="internal")["status"] == "refused: audience")
     sl.admit_rows(conn, "steward-ns", [(N, "subject", "field:birth_year")], "2099-01-08T00:00:00Z")
     check("NB63r2: once its subject is approved the restricted audience reads it", "SECRET" in sl.object_page(conn, N, "restricted"))
+
+
+def t81_nb63r3_field_page_lists_gated_rows():
+    """NB63 round 3 (Antigravity, PR 1206, N1 and N2): field_page lists only notes and dimension values that pass their own
+    entity gate. A pending restricted note: or dimval: that an AI re-points at an internal field stays closed there."""
+    conn, _ = fresh()
+    AI = dict(origin="inferred", source="ai")
+    PEND = {"policy": {"name": "p", "auto_approve": ()}}
+    N = "note:n_rewritten"
+    sl.admit_rows(conn, "n1", [(N, "subject", "field:birth_year"), (N, "note_kind", "caveat"), (N, "note_text", "SECRET-BOARD-CAVEAT-999")],
+                  "2099-01-02T00:00:00Z", **PEND)
+    sl.admit_rows(conn, "ai-n1", [(N, "subject", "field:plan_code")], "2099-01-03T00:00:00Z", **AI)
+    check("NB63r3 N1: object_page keeps the rewritten note closed", "SECRET" not in sl.object_page(conn, N, "internal"))
+    check("NB63r3 N1: field_page doesn't list the rewritten pending restricted note", "SECRET" not in sl.field_page(conn, "plan_code", "internal"))
+    check("NB63r3 N1: ... and the restricted audience still sees it, labelled proposed",
+          any("SECRET-BOARD" in l and "proposed" in l for l in sl.field_page(conn, "plan_code", "restricted").splitlines()))
+    D = "dimval:dv_rewritten"
+    sl.admit_rows(conn, "dv", [(D, "dim_field", "birth_year"), (D, "dim_value", "EXEC-99"), (D, "value_meaning", "CONFIDENTIAL-CEO-CODE")],
+                  "2099-01-04T00:00:00Z", **PEND)
+    sl.admit_rows(conn, "ai-dv", [(D, "dim_field", "plan_code")], "2099-01-05T00:00:00Z", **AI)
+    pg = sl.field_page(conn, "plan_code", "internal")
+    check("NB63r3 N2: field_page doesn't list the rewritten pending restricted dimval", "CONFIDENTIAL" not in pg and "EXEC-99" not in pg)
+    check("NB63r3 N2: ... the restricted audience still sees it", "CONFIDENTIAL" in sl.field_page(conn, "plan_code", "restricted"))
+    check("NB63r3: an approved internal note on plan_code is still listed for internal",
+          all(n["text"] in pg for n in sl._rows(conn, "SELECT text FROM sem_context WHERE subject = 'field:plan_code' AND approval = 'approved'")))
+
+
+def t81_nb63r3_flag_fields_read_the_field_gate():
+    """NB63 round 3 (Antigravity, PR 1206, N3): a flag's declared fields are read through _readable_field, the fail-closed field
+    gate, never straight from sem_fields.sensitivity. An AI downgrade on a never-approved restricted field opens no flag."""
+    conn, _ = fresh()
+    AI = dict(origin="inferred", source="ai")
+    F = "field:new_sec"
+    sl.admit_rows(conn, "t", [("term:new_sec", "meaning", "x"), ("term:new_sec", "type", "text"), ("term:new_sec", "owner", "t")],
+                  "2099-01-02T00:00:00Z")
+    sl.admit_rows(conn, "f", [(F, "label", "New sec"), (F, "role", "dimension"), (F, "entity_kind", "member"),
+                              (F, "source_attr", "new_sec"), (F, "sensitivity", "restricted")], "2099-01-02T00:00:00Z",
+                  policy={"name": "pending", "auto_approve": ()})
+    sl.admit_rows(conn, "ai-sens", [(F, "sensitivity", "public")], "2099-01-03T00:00:00Z", **AI)
+    check("NB63r3 N3: the field gate keeps the downgraded field closed", not sl._readable_field(conn, "new_sec", "internal"))
+    G = "flag:f_downgraded"
+    sl.admit_rows(conn, "flag", [(G, "flag_label", "Downgraded"), (G, "flag_kind", "member"), (G, "flag_sensitivity", "public"),
+                                 (G, "flag_fields", "new_sec"), (G, "flag_keys", "member:SECRET-KEY-77")], "2099-01-04T00:00:00Z")
+    check("NB63r3 N3: the flag declaring the downgraded field is closed", not sl._attr_readable(conn, G, None, "internal"))
+    check("NB63r3 N3: object_page of the flag doesn't show its keys", "SECRET-KEY-77" not in sl.object_page(conn, G, "internal"))
+    check("NB63r3 N3: ... the restricted audience reads it", "SECRET-KEY-77" in sl.object_page(conn, G, "restricted"))
+    G2 = "flag:f_by_attr"
+    sl.admit_rows(conn, "flag2", [(G2, "flag_label", "By attr"), (G2, "flag_kind", "member"), (G2, "flag_sensitivity", "public"),
+                                  (G2, "flag_fields", "new_sec_attr"), (G2, "flag_keys", "member:SECRET-KEY-78")], "2099-01-05T00:00:00Z")
+    F2 = "field:new_sec2"
+    sl.admit_rows(conn, "f2", [(F2, "label", "New sec 2"), (F2, "role", "dimension"), (F2, "entity_kind", "member"),
+                               (F2, "source_attr", "new_sec_attr"), (F2, "sensitivity", "restricted")], "2099-01-05T00:00:00Z",
+                  policy={"name": "pending", "auto_approve": ()})
+    sl.admit_rows(conn, "ai-sens2", [(F2, "sensitivity", "public")], "2099-01-06T00:00:00Z", **AI)
+    check("NB63r3 N3: a flag naming a source_attr read by a downgraded field is closed",
+          "SECRET-KEY-78" not in sl.object_page(conn, G2, "internal"))
+
+
+def t81_nb63r3_every_listing_passes_the_gate():
+    """NB63 round 3 (closing the class): every audience-taking listing passes the same fail-closed gate as the page of what
+    it lists: trace of a field or its term, links on a folder page, export_model and model_graph for an audience, and a key
+    set on a flag whose declared field was downgraded by an AI on a never-approved row."""
+    conn, _ = fresh()
+    AI = dict(origin="inferred", source="ai")
+    PEND = {"policy": {"name": "p", "auto_approve": ()}}
+    check("NB63r3: trace of a restricted field's row is refused for internal",
+          sl.trace(conn, "field:birth_year", sl.P + "label", audience="internal")["status"] == "refused: audience"
+          and sl.trace(conn, "field:birth_year", sl.P + "label", audience="restricted")["status"] == "ok")
+    check("NB63r3: trace of a restricted field's dictionary term is refused for internal",
+          sl.trace(conn, "term:birth_year", "meaning", audience="internal")["status"] == "refused: audience"
+          and "not readable" in sl.object_page(conn, "term:birth_year", "internal"))
+    check("NB63r3: an internal field's term stays readable", sl.trace(conn, "term:plan_code", "meaning", audience="internal")["status"] == "ok")
+    folders = {r["path"] for r in sl._rows(conn, "SELECT path FROM sem_display_paths WHERE field = 'birth_year'")}
+    for path in sorted(folders)[:1]:
+        sl.admit_rows(conn, "folder", [("folder:" + path, "label", "a folder")], "2099-01-01T00:00:00Z")
+        pg = sl.object_page(conn, "folder:" + path, "internal")
+        check("NB63r3: a folder page doesn't link a restricted field for internal", "field:birth_year" not in pg)
+        check("NB63r3: ... and does for restricted", "field:birth_year" in sl.object_page(conn, "folder:" + path, "restricted"))
+    N, D = "note:n_rw", "dimval:dv_rw"
+    sl.admit_rows(conn, "n", [(N, "subject", "field:birth_year"), (N, "note_kind", "caveat"), (N, "note_text", "SECRET-N")], "2099-01-02T00:00:00Z", **PEND)
+    sl.admit_rows(conn, "d", [(D, "dim_field", "birth_year"), (D, "dim_value", "X1"), (D, "value_meaning", "SECRET-D")], "2099-01-02T00:00:00Z", **PEND)
+    pid = sl.propose(conn, "field:birth_year", "label", "SECRET-P", "ui:steward", "2099-01-02T00:00:00Z")
+    sl.admit_rows(conn, "ai", [(N, "subject", "field:plan_code"), (D, "dim_field", "plan_code"), (pid, "subject", "field:plan_code")],
+                  "2099-01-03T00:00:00Z", **AI)
+    m = json.dumps(sl.export_model(conn, "9999-12-31T23:59:59Z", audience="internal"), default=str)
+    check("NB63r3: export_model for internal lists no rewritten restricted note, value or proposal", "SECRET" not in m)
+    check("NB63r3: export_model for internal lists no restricted field", '"field": "birth_year"' not in m)
+    full = json.dumps(sl.export_model(conn, "9999-12-31T23:59:59Z"), default=str)
+    check("NB63r3: the default (widest) export_model still lists them", all(x in full for x in ("SECRET-N", "SECRET-D", "SECRET-P")))
+    check("NB63r3: model_graph for internal leaves the restricted field out",
+          "field:birth_year" not in {n["id"] for n in sl.model_graph(conn, "internal")["nodes"]}
+          and "field:birth_year" in {n["id"] for n in sl.model_graph(conn)["nodes"]})
+    F = "field:new_sec3"
+    sl.admit_rows(conn, "t", [("term:new_sec3", "meaning", "x"), ("term:new_sec3", "type", "text"), ("term:new_sec3", "owner", "t")],
+                  "2099-01-04T00:00:00Z")
+    sl.admit_rows(conn, "f", [(F, "label", "s"), (F, "role", "dimension"), (F, "entity_kind", "member"), (F, "source_attr", "new_sec3"),
+                              (F, "sensitivity", "restricted")], "2099-01-04T00:00:00Z", **PEND)
+    sl.admit_rows(conn, "ai-s", [(F, "sensitivity", "public")], "2099-01-05T00:00:00Z", **AI)
+    keys = sl._rows(conn, "SELECT entity FROM current WHERE entity GLOB 'member:*' LIMIT 1")[0]["entity"]
+    sl.admit_rows(conn, "flag", [("flag:f_ks", "flag_kind", "member"), ("flag:f_ks", "flag_sensitivity", "public"),
+                                 ("flag:f_ks", "flag_fields", "new_sec3"), ("flag:f_ks", "flag_keys", keys)], "2099-01-06T00:00:00Z")
+    check("NB63r3: a key set on a flag declaring a downgraded field is refused for internal",
+          sl.keyset(conn, "flag:f_ks", "member", audience="internal")["status"] != "ok")
+
+
+GATED_VIEWS = ("sem_context", "sem_notes", "sem_dimvals", "sem_proposals")
+
+
+def _audience_gate_bypasses():
+    """Every place an audience-taking function of semantic_layer.py reads metadata past the gate: a sem_context, sem_notes,
+    sem_dimvals or sem_proposals query that isn't the SQL argument of _listed(), or a read of a field's stored sensitivity
+    (the bare key "sensitivity", or a sem_fields query naming it) anywhere but _gate_reading, the one place a gate reading
+    is judged. A function takes an audience when it has an `audience` parameter or reads req["audience"]."""
+    import ast
+    import re
+    path = sl.__file__
+    src = open(path, encoding="utf-8").read()
+    tree = ast.parse(src)
+    sens_sql = re.compile(r"(?<![\w.])sensitivity(?!\w)")
+    out = []
+    for fn in tree.body:
+        if not isinstance(fn, ast.FunctionDef) or fn.name == "_gate_reading":
+            continue
+        args = [a.arg for a in fn.args.args + fn.args.kwonlyargs]
+        body = ast.get_source_segment(src, fn)
+        if "audience" not in args and not re.search(r"req(?:\[|\.get\()[\"']audience", body):
+            continue
+        listed, docs = set(), set()
+        for node in ast.walk(fn):   # docstrings say what the gate is; they read nothing
+            if isinstance(node, ast.FunctionDef) and isinstance(node.body[0], ast.Expr) and isinstance(node.body[0].value, ast.Constant):
+                docs.add(id(node.body[0].value))
+        for node in ast.walk(fn):
+            if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "_listed" and len(node.args) > 1:
+                listed |= {id(n) for n in ast.walk(node.args[1])}
+        for node in ast.walk(fn):
+            if not (isinstance(node, ast.Constant) and isinstance(node.value, str)) or id(node) in docs:
+                continue
+            v = node.value
+            if any(view in v for view in GATED_VIEWS) and id(node) not in listed:
+                out.append("%s (line %d) reads %s outside _listed()" % (fn.name, node.lineno, next(x for x in GATED_VIEWS if x in v)))
+            if v == "sensitivity" or ("sem_fields" in v and sens_sql.search(v)):
+                out.append("%s (line %d) reads a stored sensitivity outside the gate" % (fn.name, node.lineno))
+    return out
+
+
+def t81_nb63r3_audience_functions_go_through_the_gate():
+    """NB63 round 3 (structural): three review rounds found the same leak class: an audience-taking function listing
+    notes, dimension values or proposals, or judging a field by sem_fields.sensitivity, without the fail-closed gate
+    (_listed/_listable, _entity_readable, _readable_field). This test reads semantic_layer.py and fails on any such read."""
+    bad = _audience_gate_bypasses()
+    for b in bad:
+        print("  gate bypass:", b)
+    check("NB63r3: no audience-taking function reads metadata past the gate (%d found)" % len(bad), not bad)
 
 
 if __name__ == "__main__":

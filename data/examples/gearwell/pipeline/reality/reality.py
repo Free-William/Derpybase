@@ -64,7 +64,7 @@ def descendants(parts):
 NUMERIC = {"min_years": " INTEGER", "max_years": " INTEGER", "min_days": " INTEGER"}
 
 
-RAW_FEEDS = ("CCLF1", "CCLF2", "CCLF3", "CCLF4", "CCLF5", "MCD_CLAIMS", "MCD_ROSTER")
+RAW_FEEDS = ("CCLF1", "CCLF2", "CCLF3", "CCLF4", "CCLF5", "CCLF8", "MCD_CLAIMS", "MCD_ROSTER")
 
 
 def ensure_raw(db):
@@ -92,6 +92,9 @@ def install(db):
                "b_chain, b_what, detail, found_drop, status, first_run, last_run)")
     db.execute("CREATE TABLE IF NOT EXISTS r_flag_log (run, flag, status, note)")
     ensure_raw(db)
+    from run import nd, nx   # the same date and code clean-up conform uses, so a test database reads like a load
+    for name, fn in (("nd", nd), ("nx", nx)):
+        db.create_function(name, 1, fn, deterministic=True)
     parts, body, ages = rows("parts.csv"), rows("bodymap.csv"), rows("ages.csv")
     for t, cols, data in (("r_part", ["part", "parent", "label", "sex_expected"], parts),
                           ("r_bodymap", ["system", "prefix", "part", "effect", "label", "source"], body),

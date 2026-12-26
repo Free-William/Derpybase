@@ -55,6 +55,7 @@ checked people only before,bi,3,business/reporting,verb
 checked people only now,bi,3,business/reporting,verb
 checked periods ready,bi,3,business/reporting,verb
 checked rate order,bi,3,business/reporting,verb
+checked results,judged-events,1,games/judged events,verb
 checked retention by subtraction,bi,3,business/reporting,verb
 checked score order,bi,3,business/reporting,verb
 checked slot end,booking,1,calendar/booking,verb
@@ -122,6 +123,7 @@ games/ironsworn/lantern,ironsworn,1,games/ironsworn/lantern,area
 games/ironsworn/mend,ironsworn,1,games/ironsworn/mend,area
 games/ironsworn/orchard,ironsworn,1,games/ironsworn/orchard,area
 games/ironsworn/workshop,ironsworn,1,games/ironsworn/workshop,area
+games/judged events,judged-events,1,games/judged events,area
 games/river bank,willows,1,games/river bank,area
 games/river bank/green,willows,1,games/river bank/green,area
 games/river bank/hearth,willows,1,games/river bank/hearth,area
@@ -232,6 +234,9 @@ pair fits,booking,1,calendar/booking,verb
 pair slot,booking,1,calendar/booking,verb
 pair start,booking,1,calendar/booking,verb
 paired sample size,bi,3,business/reporting,verb
+panel entry,judged-events,1,games/judged events,verb
+panel judge,judged-events,1,games/judged events,verb
+panel mark,judged-events,1,games/judged events,verb
 picked,studio-suite,1,studio/suite,term
 picked field,studio-suite,1,studio/suite,setting
 picked value,studio-suite,1,studio/suite,setting
@@ -338,12 +343,14 @@ three day overflow,rain-tank,1,business/rain tank,verb
 tier,population-health,1,healthcare/population health,term
 tier field,population-health,1,healthcare/population health,setting
 to field,healthcare,1,healthcare/gearwell/stays,setting
+trim panel,judged-events,1,games/judged events,verb
 trim room diary,booking,1,calendar/booking,verb
 trim room span,booking,1,calendar/booking,verb
 valid bar hits,electronic-music,1,music/electronic,verb
 valid sample,bi,3,business/reporting,verb
 valid scan loan,library-circulation,1,business/library circulation,verb
 venue,booking,1,calendar/booking,verb
+verify panel,judged-events,1,games/judged events,verb
 visitor,booking,1,calendar/booking,verb
 vow,ironsworn,1,games/ironsworn,term
 waiting line,ticketing,1,business/ticketing,verb

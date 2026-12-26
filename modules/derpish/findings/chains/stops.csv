@@ -1,0 +1,2 @@
+file,program,scope,chain,tests,why
+modules/derpish/packs/library-circulation/steps.csv,loan status,business/library circulation,answer,15,"15 plain tests, one over the cap (32,768 tries). Most are field and blank probes on the scan row that are tied in ways no guarantee row states yet; the next step is guarantee rows for them (or splitting the scan checks into their own program), then lifting it under the cap."

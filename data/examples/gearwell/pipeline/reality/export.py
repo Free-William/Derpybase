@@ -24,7 +24,6 @@ knowledge they used). Every entry has the same timestamp, so the same load gives
 import argparse
 import csv
 import decimal
-import gzip
 import hashlib
 import io
 import json

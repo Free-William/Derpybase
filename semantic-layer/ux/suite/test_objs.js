@@ -4,7 +4,7 @@
 // Called from test_suite.js; also runs alone: node test_objs.js
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 module.exports = async function (p, ok, go, settle, errs) {
-  const before = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'proposals', 'objects-spec', 'before_tables.json'), 'utf8'));
+  const before = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'team', 'proposals', 'objects-spec', 'before_tables.json'), 'utf8'));
   await go('?ds=world&viz=bar');
 
   ok(await p.evaluate(() => SUITE.hooks.aggs.countd([1, '1', 1, null].map(v => ({ v })), 'v') === 2),
@@ -143,7 +143,7 @@ module.exports = async function (p, ok, go, settle, errs) {
   const mn = await p.evaluate(() => ({ canvas: SUITE_ACTIONS.items('canvas', {}).some(i => i.id === 'objects'), calc: SUITE_ACTIONS.items('field', { field: 'gdp_total' }).some(i => i.id === 'objof') }));
   ok(mn.canvas && mn.calc, 'OBJS-13 the canvas\'s list offers Every object (on kind:canvas) and a calculation\'s list offers it as an object (on kind:field, inherited)');
   // ---- level two: the engine reads objects directly ----
-  const SRC = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), MS = require(path.join(__dirname, '..', '..', '..', 'proposals', 'objects-spec', 'menus_snapshot.js'));
+  const SRC = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), MS = require(path.join(__dirname, '..', '..', '..', 'team', 'proposals', 'objects-spec', 'menus_snapshot.js'));
   // OBJS2-01: the menus read behaviour objects and kinds, not projected tables
   const menuReads = ['actions.js', 'quick.js', 'select.js'].map(f => [f, (SRC(f).match(/\bR\.(behaviors|holders|likely|needs|direct|selection)\b/g) || [])]).filter(x => x[1].length);
   await go('?ds=world&viz=bar');
@@ -152,7 +152,7 @@ module.exports = async function (p, ok, go, settle, errs) {
   const notDrawn = ['behaviors', 'likely', 'needs', 'direct', 'selection'].filter(t => !drawn.includes(t));
   ok(menuReads.length === 0 && notDrawn.length === 5 && ownBid, 'OBJS2-01 the menus (actions.js items, quick.js, select.js) read behaviour objects through their kinds: no R.behaviors, R.holders, R.likely, R.needs, R.direct or R.selection read is left, and opening menus draws none of those tables (' + drawn.length + ' tables drawn: ' + drawn.join(', ') + ')' + (menuReads.length ? ' still: ' + JSON.stringify(menuReads) : ''));
   // OBJS2-02: every menu of a sample of objects is the same as before the change, item for item (label, group, score, order, greyed with its reason)
-  const want = JSON.parse(SRC(path.join('..', '..', '..', 'proposals', 'objects-spec', 'menus_before.json'))), got = MS.digest(await MS.collect(p, settle));
+  const want = JSON.parse(SRC(path.join('..', '..', '..', 'team', 'proposals', 'objects-spec', 'menus_before.json'))), got = MS.digest(await MS.collect(p, settle));
   Object.keys(got).filter(k => LATER.includes(k.split('/')[0])).forEach(k => delete got[k]);   /* the sample was taken before those datasets existed */
   /* step 2 took the exporter's drill pairs in as hierarchies: only those datasets' menus may change, and there they gain the hierarchy behaviours */
   const DRILL = fs.readFileSync(path.join(__dirname, 'rows', 'drill-examples.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.split(',')[0]);

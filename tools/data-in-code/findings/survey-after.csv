@@ -14,9 +14,9 @@ js,apps/rowapp/packs/work-tracking/out/app.html,403,440,38,R,mixed,11,,0,Move th
 js,apps/rowapp/packs/work-tracking/out/app.html,470,489,20,B,mixed,5,,0,Move the plain part to rows; the functions stay or become named formulas
 js,apps/rowapp/shell.html,403,440,38,R,mixed,11,,0,Move the plain part to rows; the functions stay or become named formulas
 js,apps/rowapp/shell.html,470,489,20,B,mixed,5,,0,Move the plain part to rows; the functions stay or become named formulas
-py,bench/pinwheel_bench.py,31,41,11,GRAINS,nested,9,#2,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
-py,bench/pinwheel_bench.py,374,381,8,return,mixed,11,,0.54,Move the plain part to rows; the functions stay or become named formulas
-py,coordination/ledger.py,54,90,37,TERMS,table,33,#4,1.0,"One CSV, one row per record, one column per key"
+py,testing/bench/pinwheel_bench.py,31,41,11,GRAINS,nested,9,#2,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,testing/bench/pinwheel_bench.py,374,381,8,return,mixed,11,,0.54,Move the plain part to rows; the functions stay or become named formulas
+py,team/coordination/ledger.py,54,90,37,TERMS,table,33,#4,1.0,"One CSV, one row per record, one column per key"
 py,data/examples/erasmus-mobility/build.py,19,27,9,COUNTRY,map,54,,1.0,"Two-column CSV: key,value"
 py,data/examples/erasmus-mobility/build.py,61,67,7,call,mixed,18,,0.5,Move the plain part to rows; the functions stay or become named formulas
 py,data/examples/hotel-bookings/build.py,63,76,14,call,mixed,32,,0.5,Move the plain part to rows; the functions stay or become named formulas
@@ -164,11 +164,11 @@ js,modules/switchboard/record/record.js,32,42,11,cam,mixed,9,,0,Move the plain p
 py,modules/tasks/tasks.py,34,46,13,COLS,nested,11,,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
 py,modules/tasks/tasks.py,204,210,7,parts,mixed,4,,0.5,Move the plain part to rows; the functions stay or become named formulas
 py,pages/build.py,103,120,18,out,mixed,16,,0.69,Move the plain part to rows; the functions stay or become named formulas
-py,project/build_project.py,50,98,49,TERMS,nested,44,#4,0.99,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
-py,project/build_project.py,457,468,12,L,mixed,8,,0.88,Move the plain part to rows; the functions stay or become named formulas
-py,project/build_project.py,540,545,6,L,mixed,10,,0.6,Move the plain part to rows; the functions stay or become named formulas
-py,project/build_project.py,602,608,7,L,mixed,12,,0.83,Move the plain part to rows; the functions stay or become named formulas
-py,project/build_project.py,620,625,6,augassign,list,7,,1.0,"One-column CSV, or a column in a nearby table"
+py,team/project/build_project.py,50,98,49,TERMS,nested,44,#4,0.99,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,team/project/build_project.py,457,468,12,L,mixed,8,,0.88,Move the plain part to rows; the functions stay or become named formulas
+py,team/project/build_project.py,540,545,6,L,mixed,10,,0.6,Move the plain part to rows; the functions stay or become named formulas
+py,team/project/build_project.py,602,608,7,L,mixed,12,,0.83,Move the plain part to rows; the functions stay or become named formulas
+py,team/project/build_project.py,620,625,6,augassign,list,7,,1.0,"One-column CSV, or a column in a nearby table"
 py,semantic-layer/campaign/campaign.py,290,310,21,return,mixed,27,,0.51,Move the plain part to rows; the functions stay or become named formulas
 py,semantic-layer/campaign/kernel_bridge.py,23,28,6,TERMS,table,12,#3,1.0,"One CSV, one row per record, one column per key"
 js,semantic-layer/ux/adapt/adapt.js,40,47,8,S,mixed,18,,0.44,Move the plain part to rows; the functions stay or become named formulas

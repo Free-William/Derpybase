@@ -11,6 +11,8 @@ class Dispatch(unittest.TestCase):
     def test_running_balance(self):
         lang = dl.Language(packs=["ledger"])
         key = "dispatch risk", "business/ledger"
+        for state in ("unstated", "approved"):
+            self.assertIsInstance(dl.run(lang, *key, {"rows": []}, data=state), dl.Held)
         generated = cp.load_python(lang, *key)
         moves = list(itertools.product(range(3), (-2, -1, 1, 2)))
         total = shortages = hidden = 0
@@ -22,7 +24,7 @@ class Dispatch(unittest.TestCase):
                     low = min(low, balance)
                 want = dict(closing=balance, extra=max(0, -low))
                 rows = [dict(day=t, delta=q) for t, q in events]
-                self.assertEqual(dl.run(lang, *key, {"rows": rows}), want, rows)
+                self.assertEqual(dl.run(lang, *key, {"rows": rows}, data="sandbox"), want, rows)
                 self.assertEqual(generated(rows), want, rows)
                 total += 1
                 shortages += low < 0

@@ -25,4 +25,5 @@ Sending two units and then one more on day 1 before receiving one that evening g
 `{"closing":0,"extra":1}`. Moving the receipt to day 0 gives the same close with no extra stock needed.
 The lowest balance each day occurs after all withdrawals and before receipts. Checking those balances
 gives the minimum extra opening stock without visiting idle days.
+These four programs are proposed. Use `data="sandbox"` with practice rows in `derpish.run`.
 Run `python3 modules/derpish/test_b35_dispatch_running.py` for a movement-by-movement comparison.

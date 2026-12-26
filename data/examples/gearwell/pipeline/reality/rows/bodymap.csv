@@ -104,4 +104,6 @@ px,0UT2,ovaries,needs,removal of both ovaries,a part can only be taken once
 dx,O80,uterus,needs,a full-term delivery,ICD-10-CM O80
 px,10E0XZZ,uterus,needs,a delivery,ICD-10-PCS 10E0XZZ
 px,10D00Z,uterus,needs,a caesarean delivery,ICD-10-PCS 10D00Z
+dx,O82,uterus,needs,a caesarean delivery,ICD-10-CM O82 (encounter for caesarean delivery without indication)
+dx,Z37,uterus,needs,an outcome of delivery,ICD-10-CM Z37 (outcome of delivery: coded only on the mother's record)
 dx,Z3A,uterus,needs,weeks of pregnancy,ICD-10-CM Z3A (weeks of gestation)

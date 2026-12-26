@@ -73,6 +73,17 @@ Antigravity on DERPY and Codex on DERPY went after the merged checks looking for
 
 On the sample with every blind case planted, all 35 planted cases are still caught and all 44 flags are planted ones.
 
+### The deep audit (C84, Antigravity, 12-26)
+
+Antigravity ran sixteen hand-made cases through the whole pipeline, from feed files to the Studio extract. All sixteen reproduced on master, all are fixed, and [test_c84_deep.py](test_c84_deep.py) keeps its cases, now expecting the right answer:
+
+- **False flags:** R11 read a held office line on an emergency visit (held rows are skipped now); R12 counted from the transplant admission, not the procedure day; R07 flagged a month whose payment was recouped to zero (payments now sum per month first).
+- **Missed:** a placeholder through date (9999-12-31) hid care after death (it now reads as the from date); two nursing facilities at once (R08); weeks of gestation on one claim, one day, or more than 28 days apart (R10, which now leaves alone only a gap long enough for a new pregnancy); caesarean O82 and outcome-of-delivery Z37 (body map and repeats); a Medicaid stay running into an uncovered month (R07 walks every month of service); the old graft's failure code on a new transplant claim (R12 looks only at other claims); a blood-type collision whose sibling was later adjusted (R13); a Medicare-only robot's birth and death, and a death only CMS sent (`r_member` reads the CMS beneficiary file after the roster); the admitting diagnosis.
+- **R04 stays one flag per expired discharge.** Antigravity asked for one per later claim; on the sample that turned 3 flags into 158 for three robots, each one decision. The flag now counts every later claim and what was paid, so none of the money hides.
+- **Around the checks:** the trace's knowledge step missed wildcard body-part rows; a fix preview for repeated deliveries ignored procedures; the export's diagnoses table now carries every code the checks read; Studio refuses an extract version it doesn't know; and `run.py` builds a missing feed's empty table from the layout rows, so a first drop without Part B no longer crashes.
+
+On the same blind sample the flags are the same 44 (same ids, all planted) and the measures are byte-identical; only the R04 and R12 wording moved.
+
 **Flags.** `r_flag` holds one row per flag. Its id is the rule plus the first 10 hex digits of
 sha256(rule, robot, first claim, second claim), so it is the same on every run. Status is `open`, `evidence changed`
 (a claim was cancelled or a death date corrected; the flag stays) or `answered`. `r_flag_log` records every change.

@@ -53,5 +53,7 @@ Running without arguments renders the document from the checked-in CSV alone.
 Whenever the kernel README changes, run `python3 project/build_project.py` and then
 `python3 project/build_project.py --check`. Include the regenerated blind reviewer brief
 and project manifest so readers can verify the new README against its recorded digest.
+After staging new files and rebuilding the project, run `python3 tools/regen_bundles.py`
+and verify with `sha256sum --quiet -c PUBLISHED-FILES.sha256`. Include both bundles and the manifest.
 The workflow fails on a changed CSV or README. Failed, missing or duplicate summaries and
 surviving mutations cannot refresh the counts. Dated release reports remain historical.

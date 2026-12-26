@@ -13,14 +13,17 @@ DOC = HERE.parents[1] / 'kernel/README.md'
 def parse(suite, mutations, semantic):
     def one(pattern, log):
         matches = re.findall(pattern, log, re.M)
-        if len(matches) != 1 or not all(map(int, matches[0])):
+        if len(matches) != 1:
+            raise ValueError('expected exactly one summary')
+        first, second, failures = matches[0]
+        if not int(first) or not int(second) or int(failures):
             raise ValueError('expected one nonempty passing summary')
-        return matches[0]
-    tests, checks = one(r'^(\d+) tests, (\d+) checks, 0 failed$', suite)
-    total, killed = one(r'^(\d+) mutations, (\d+) killed, 0 problems$', mutations)
+        return first, second
+    tests, checks = one(r'^(\d+) tests, (\d+) checks, (\d+) failed$', suite)
+    total, killed = one(r'^(\d+) mutations, (\d+) killed, (\d+) problems$', mutations)
     if total != killed:
         raise ValueError('surviving mutation')
-    st, sc = one(r'^(\d+) tests, (\d+) checks, 0 failed$', semantic)
+    st, sc = one(r'^(\d+) tests, (\d+) checks, (\d+) failed$', semantic)
     return dict(tests=tests, checks=checks, mutations=total, semantic_tests=st, semantic_checks=sc)
 
 

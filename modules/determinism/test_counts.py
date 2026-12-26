@@ -32,3 +32,17 @@ class Counts(unittest.TestCase):
                 parse(bad, self.breaks, self.semantic)
         with self.assertRaises(ValueError):
             parse(self.suite, self.breaks.replace('66 killed', '65 killed'), self.semantic)
+
+    def test_mixed_runs_in_either_order(self):
+        passing = [self.suite, self.breaks, self.semantic]
+        for i, summary in enumerate(passing):
+            failed = summary.replace('0 failed', '1 failed').replace('0 problems', '1 problems')
+            for lines in [(summary, failed), (failed, summary)]:
+                logs = passing.copy()
+                logs[i] = '\n'.join(lines)
+                with self.subTest(lines=lines), self.assertRaises(ValueError):
+                    parse(*logs)
+            logs = passing.copy()
+            logs[i] = failed
+            with self.subTest(failed=failed), self.assertRaises(ValueError):
+                parse(*logs)

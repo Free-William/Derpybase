@@ -4,4 +4,4 @@ integer,"-?[0-9]+ (ASCII digits, one optional minus)","Not ---42, not a superscr
 decimal,"-?([0-9]+(.[0-9]*)?|.[0-9]+)","Not .-14, not ---3.14."
 date,"YYYY-MM-DD and a real calendar day",31 February is refused.
 code,anything (the domain check is separate),
-name,"[A-Za-z0-9_@.:|=-]+",
+name,"[A-Za-z0-9_@.:|=-]+ with no -- (an SQL comment)","Spliced into SQL as an identifier, so a comment marker never fits (review lenses NB61)."

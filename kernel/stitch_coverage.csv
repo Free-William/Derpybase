@@ -1,0 +1,4 @@
+grain,dimensions,why
+month,month,"A stitched ratio asked with no month is also asked by the role-playing month group, so numerator or denominator mass that falls in a month the other side lacks (member months with no claims yet) is reported beside the rate (blind review BUG-08: these names were in stitch()'s code; they're the Heronwood demo's, so a store whose ratios conform on other dimensions edits these rows)"
+plan_code,plan_code,"The demo's denominator series is on plan_code (kind:member series_on), so plan is the other grain whose uncovered mass a PMPM can hide"
+month_x_plan_code,month|plan_code,"Both at once; only the dimensions the question doesn't already have are added. A dimension the store doesn't have reports the probe as unchecked"

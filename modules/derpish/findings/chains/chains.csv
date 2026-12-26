@@ -90,6 +90,8 @@ modules/derpish/packs/ticketing/steps.csv,seats free,business/ticketing,answer,1
 modules/derpish/packs/ticketing/steps.csv,offer seats,business/ticketing,ready free,1,2,1,2,yes,,ok
 modules/derpish/packs/ticketing/steps.csv,offer seats,business/ticketing,fits,1,2,4,16,yes,,ok
 modules/derpish/packs/ticketing/steps.csv,offer seats,business/ticketing,taken,2,3,2,4,yes,,ok
+modules/derpish/packs/ticketing/steps.csv,seat change,business/ticketing,known,1,2,1,2,yes,,ok
+modules/derpish/packs/ticketing/steps.csv,seat change,business/ticketing,answer,4,5,4,12,yes,,ok
 modules/derpish/packs/willows/steps.csv,place status,games/river bank,answer,2,3,2,4,yes,,ok
 modules/derpish/rows/steps.csv,last covered day,calendar,answer,1,2,1,2,yes,,ok
 modules/derpish/rows/steps.csv,last covered day,healthcare/heronwood/eligibility,answer,1,2,1,2,yes,,ok

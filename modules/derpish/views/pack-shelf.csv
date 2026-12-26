@@ -88,6 +88,10 @@ decimal middle,bi,3,business/reporting,verb
 dice,tabletop,1,games/tabletop,term
 die,tabletop,1,games/tabletop,term
 dimension,bi,3,business/reporting,term
+dispatch delta,ledger,1,business/ledger,verb
+dispatch included,ledger,1,business/ledger,verb
+dispatch risk,ledger,1,business/ledger,verb
+dispatch trough,ledger,1,business/ledger,verb
 drop,electronic-music,1,music/electronic,term
 due is blank,library-circulation,1,business/library circulation,verb
 due ready,library-circulation,1,business/library circulation,verb

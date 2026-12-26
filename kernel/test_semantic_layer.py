@@ -4111,6 +4111,60 @@ def t81_cutoff_only_none_is_now():
         check("data_revision with known_at %r refused" % (bad,), _refuses(lambda: sl.data_revision(conn, bad)))
 
 
+def t82_nb65_two_entities_in_last_month_of_time():
+    # Round-2 review of PR 1209: two dated entities valid in 9999-12 are both counted, in the series and on tall
+    conn, _ = fresh()
+    sl.admit_rows(conn, "end2", [("kind:member", "series_window", "9999-12|9999-12"),
+                                 ("member:LAST1", "plan_code", "P9", "9999-12-01", "9999-12-31"),
+                                 ("member:LAST2", "plan_code", "P9", "9999-12-15", "9999-12-31")], "2099-01-04T00:00:00Z", origin="observed")
+    sl.build_timeseries(conn, "member", "2099-01-05T00:00:00Z")
+    got = conn.execute("SELECT entity, month, plan_code FROM ts_member WHERE plan_code = 'P9' ORDER BY entity").fetchall()
+    check("NB65 ts_member holds both 9999-12 entities: %s" % got,
+          got == [("member:LAST1", "9999-12", "P9"), ("member:LAST2", "9999-12", "P9")])
+    r = sl.plan(conn, {"measures": ["member_months"], "dimensions": [], "force_surface": "surface:tall",
+                       "keyset": {"kind": "member", "expr": "plan_code = P9"}}, record=False)
+    check("NB65 tall member_months counts both 9999-12 entities: %s %s" % (r["status"], r.get("rows")), r.get("rows") == [{"member_months": 2}])
+
+
+def t82_nb68_conflicting_measure_alone():
+    # Round-2 review of PR 1209: a semi-additive or percentile measure asked alone on a fact whose own measure value has
+    # two values valid on its anchor day is refused as a conflict, never answered None or refused as "non-numeric"
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    _nb68_measure(conn, "p50_paid", at, aggregation="percentile", additivity="non_additive", percentile_of="50")
+    _nb68_measure(conn, "paid_semi", at, aggregation="sum", additivity="semi_additive", period_rule="last")
+    e = "hwclm:TWOV#1"
+    _nb68_admit(conn, "twov", [(e, "hw_claim_id", "TWOV"), (e, "service_from", "2024-01-15"), (e, "paid_delta", "100.00"),
+                               (e, "claim_form", "PROF")], [(e, "paid_delta", "7.00", "2024-01-01", "2024-12-31")], "2099-01-02T00:00:00Z")
+    for ms in (["paid_semi"], ["p50_paid"]):   # both together is refused as a shape, before any read
+        for dims in ([], ["claim_form"]):
+            r = sl.plan(conn, {"measures": ms, "dimensions": dims, "force_surface": "surface:tall",
+                               "keyset": {"kind": "hwclm", "expr": "hw_claim_id = TWOV"}}, record=False)
+            check("NB68 %s by %s on two paid_delta values is refused as a conflict: %s %s" % (ms, dims, r["status"], r.get("rows")),
+                  r["status"] == "refused: conflicting measure values")
+
+
+def t82_nb66_intake_end_of_time_cutoff():
+    # Round-2 review of PR 1209: the intake base read still-staged rows whenever the cutoff sorted after the text
+    # '9999-12-31', so an explicit known_at of 9999-12-31T00:00:00Z saw an unadmitted row. Staged rows are "now" only
+    # at the one end of time _cutoff gives for now
+    conn, _ = fresh()
+    k.stage(conn, "staged-eot", [
+        {"source_row": "se-1", "entity": "hwclm:C_EOT", "attr": "claim_form", "value": "dental", "source": "late.csv", "origin": "observed"},
+        {"source_row": "se-2", "entity": "hwclm:C_EOT", "attr": "paid_delta", "value": "555.00", "source": "late.csv", "origin": "observed"}])
+
+    def dental(known_at):
+        q = {"measures": ["paid_amount"], "dimensions": ["claim_form"], "explore": True}
+        if known_at is not None:
+            q["known_at"] = known_at
+        return [x for x in (sl.plan(conn, q, record=False).get("rows") or []) if x.get("claim_form") == "dental"]
+    check("NB66 intake at 9999-12-31T00:00:00Z doesn't see an unadmitted row: %s" % dental("9999-12-31T00:00:00Z"),
+          dental("9999-12-31T00:00:00Z") == [])
+    check("NB66 intake at 9999-12-31T23:58:59Z doesn't see an unadmitted row", dental("9999-12-31T23:58:59Z") == [])
+    check("NB66 intake now still shows the staged row: %s" % dental(None), len(dental(None)) == 1)
+    check("NB66 intake at the end of time agrees with now", dental(sl._cutoff(conn)) == dental(None))
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

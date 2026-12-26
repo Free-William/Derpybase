@@ -2073,8 +2073,10 @@ def _compile(conn, s, req, fields, joins, known_at):
     if s["form"] in ("tall", "tall_partitioned", "intake"):
         if s["form"] == "intake":
             # Round A (Antigravity): exploring the raw middle keeps the knowledge clock. Intake rows carry no time of
-            # their own, so a past cutoff sees only rows whose batch was admitted by then; still-staged rows are "now"
-            base = ("(SELECT entity, attr, value, valid_from, valid_to FROM intake WHERE :k >= '9999-12-31' OR batch_id IN"
+            # their own, so a past cutoff sees only rows whose batch was admitted by then; still-staged rows are "now",
+            # and now is the one end of time _cutoff gives, never any cutoff sorting after the text '9999-12-31' (NB66)
+            args["now"] = _cutoff(conn)
+            base = ("(SELECT entity, attr, value, valid_from, valid_to FROM intake WHERE :k >= :now OR batch_id IN"
                     " (SELECT batch_id FROM admitted_batches WHERE learned_at <= :k))")
             fbase = mbase = base
         else:

@@ -1,12 +1,12 @@
-program,scope,takes,gives,says,about,source
-counts as cover,healthcare/gearwell/roster,it,answer,whether {1} counts as cover,"A roster row gives cover, even a row that says the cover ended: its end day says when.",GWIC_834_FULL maintenance types 030 and 024
-is ended,healthcare/gearwell/roster,it,answer,whether {1} is ended,Yes when the roster row says the cover ended.,834 maintenance type 024
-is a hospital stay,healthcare/gearwell/stays,stay,answer,whether {1} is a hospital stay,Yes when Medicare's kind of stay is a hospital.,CCLF claim type 60
-is a nursing home stay,healthcare/gearwell/stays,stay,answer,whether {1} is a nursing home stay,Yes when Medicare's kind of stay is a nursing home.,CCLF claim types 20 and 30
-moved to another hospital,healthcare/gearwell/stays,stay,answer,whether {1} ended with a move to another hospital,"Yes when the robot went out of one hospital and straight into another, so the two stays are one time away from home.",discharge status 02
-went on to a nursing home,healthcare/gearwell/stays,stay,answer,whether {1} ended with a nursing home,Yes when the robot went out of the hospital to a nursing home.,"discharge status 03, 61, 64"
-hospital stays,healthcare/gearwell/stays,stays,kept,the hospital stays of {1},Keep only the hospital stays.,CCLF claim type 60
-last covered day,healthcare/gearwell/roster,it,answer,the last covered day of {1},"The roster can write a death day but leave the end open, so cover ends at the earlier of the end and the death day.",GWIC_834_FULL death_date; seen in the Gearwell walkthrough (2026-12-17)
-missing stay kind,healthcare/gearwell/stays,stay,answer,whether {1} lacks a stay kind,Yes when a claim row has no kind field.,B35 pack gaps
-rejected stay,healthcare/gearwell/stays,stay,answer,the rejected stay note for {1},Keep an incomplete claim beside its missing field reason.,B35 pack gaps
-checked hospital stays,healthcare/gearwell/stays,stays,kept|rejected,the checked hospital stays of {1},Set aside claims without a stay kind and keep the valid hospital stays.,B35 pack gaps
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+counts as cover,healthcare/gearwell/roster,it,answer,whether {1} counts as cover,"A roster row gives cover, even a row that says the cover ended: its end day says when.",GWIC_834_FULL maintenance types 030 and 024,approved,reconstructed,merged to master
+is ended,healthcare/gearwell/roster,it,answer,whether {1} is ended,Yes when the roster row says the cover ended.,834 maintenance type 024,approved,reconstructed,merged to master
+is a hospital stay,healthcare/gearwell/stays,stay,answer,whether {1} is a hospital stay,Yes when Medicare's kind of stay is a hospital.,CCLF claim type 60,approved,reconstructed,merged to master
+is a nursing home stay,healthcare/gearwell/stays,stay,answer,whether {1} is a nursing home stay,Yes when Medicare's kind of stay is a nursing home.,CCLF claim types 20 and 30,approved,reconstructed,merged to master
+moved to another hospital,healthcare/gearwell/stays,stay,answer,whether {1} ended with a move to another hospital,"Yes when the robot went out of one hospital and straight into another, so the two stays are one time away from home.",discharge status 02,approved,reconstructed,merged to master
+went on to a nursing home,healthcare/gearwell/stays,stay,answer,whether {1} ended with a nursing home,Yes when the robot went out of the hospital to a nursing home.,"discharge status 03, 61, 64",approved,reconstructed,merged to master
+hospital stays,healthcare/gearwell/stays,stays,kept,the hospital stays of {1},Keep only the hospital stays.,CCLF claim type 60,approved,reconstructed,merged to master
+last covered day,healthcare/gearwell/roster,it,answer,the last covered day of {1},"The roster can write a death day but leave the end open, so cover ends at the earlier of the end and the death day.",GWIC_834_FULL death_date; seen in the Gearwell walkthrough (2026-12-17),approved,reconstructed,merged to master
+missing stay kind,healthcare/gearwell/stays,stay,answer,whether {1} lacks a stay kind,Yes when a claim row has no kind field.,B35 pack gaps,approved,reconstructed,merged to master
+rejected stay,healthcare/gearwell/stays,stay,answer,the rejected stay note for {1},Keep an incomplete claim beside its missing field reason.,B35 pack gaps,approved,reconstructed,merged to master
+checked hospital stays,healthcare/gearwell/stays,stays,kept|rejected,the checked hospital stays of {1},Set aside claims without a stay kind and keep the valid hospital stays.,B35 pack gaps,approved,reconstructed,merged to master

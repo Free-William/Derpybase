@@ -45,7 +45,9 @@ Run the same program at `healthcare/bluebonnet/eligibility` and step 4 disappear
 | [`rows/steps.csv`](rows/steps.csv) | Each program's steps: `name = word(args)`. An argument is a name, `"text"`, a number, or `@key` for a value set higher up. |
 | [`rows/context.csv`](rows/context.csv) | Values set at a scope: field names, date forms, the report window, the middle day of the month. Each names its rule. |
 | [`rows/scopes.csv`](rows/scopes.csv) | What each scope is, and which other scopes it draws on (`healthcare` uses `calendar`). |
-| [`rows/checks.csv`](rows/checks.csv) | Checks T1 to T7, each a row. |
+| [`rows/checks.csv`](rows/checks.csv) | Checks T1 to T11, each a row. |
+| [`rows/program-states.csv`](rows/program-states.csv) | The states a program row can be in (approval: proposed, approved, rejected; origin: supplied, inferred, reconstructed) and the states of the rows it runs on (sandbox, proposed, approved, unstated), each with why. |
+| [`rows/program-gate.csv`](rows/program-gate.csv) | Which approval state may run on which rows, with the reason a held run carries. |
 
 The code ([`derpish.py`](derpish.py)) does only what rows can't: the 31 core operations, the lookup from a scope upward, the sentence renderer and parser, and the search behind `distinguish`.
 
@@ -56,6 +58,12 @@ The code ([`derpish.py`](derpish.py)) does only what rows can't: the 31 core ope
 - **Stay inside the plain-English core** (T1, T2). A new word has to be added to the lexicon on purpose, or explained as a term at a scope.
 - **Distinguish.** `distinguish A B` searches small cases, smallest first, and says in words where two programs (or one program at two scopes) part ways: *"On cover from 2024-01-01 to 2024-01-01, both counted, months touched gives 2024-01, but middle months gives nothing."* No difference after a bounded search is reported as just that, never as proof that they agree.
 - **Hold, not drop.** A claim line whose last day comes before its first is held with a note (`held when`) instead of being shared out over no days.
+
+## Programs wait at a gate (R8)
+
+In the timeline where curation won, code was always under the same gate as facts. So a program row says its `approval` (proposed, approved or rejected), its `origin` (supplied, inferred or reconstructed) and who approved it (`approved_by`), and [`rows/program-gate.csv`](rows/program-gate.csv) says which approval state may run on which rows. A run names its rows with `run(..., data="approved")` (or sandbox, proposed); a proposed or rejected program on approved rows gives a held answer carrying the gate row's reason instead of an answer, and so does any program it reaches inside another. A proposed program may still show what it does on sandbox or proposed rows. Check T11 keeps every program row on the shelf stating its approval and origin, and the gate saying yes or no for every pair. [`test_program_gate.py`](test_program_gate.py) runs a real pantry program in every state and catches 20 mutants (each gate row dropped, two rows flipped, the runner skipping the gate, a shelf row losing its approval). The Derpish Kernel fork runs its gate program on rows still waiting (`data="proposed"`).
+
+What is still open is in [`rows/program-gate-stops.csv`](rows/program-gate-stops.csv): the compiled engines don't ask the gate yet, callers don't yet name approved rows, the existing programs' approval is reconstructed, and there is no version column or approve step.
 
 ## What it was tested on
 

@@ -1,0 +1,12 @@
+field,value,says,why
+approval,proposed,A program someone has written down but no person has said yes to yet.,"A new program is a claim about how to work something out, like a new fact; it starts where facts start, waiting (R8, the timeline where curation won)."
+approval,approved,A program a person has said yes to; approved_by names who or how.,"Approval is a separate step a person takes, for programs as for rows, so an answer on approved rows only ever comes from approved code."
+approval,rejected,A program a person has said no to. It stays in the rows so the no is remembered.,"A rejected program is kept, not deleted, so the same mistake is not proposed again without anyone noticing."
+approval,unstated,A program row that says nothing about approval (for example one built in memory by a test).,"Silence is not a yes: a row that does not say it was approved is treated like a proposed one."
+origin,supplied,A person wrote the program and handed it in.,Where a program came from changes how hard it should be checked before approval.
+origin,inferred,"An agent worked the program out (from English, from examples, from a near miss).","An inferred program is a guess about meaning until a person approves it, so it must say so."
+origin,reconstructed,The program was already in the repo before approval was tracked; its approval is read back from its merge to master.,"We did not record approval when these were written, so the origin says the approval was put back afterwards, honestly, and not recorded at the time."
+data,sandbox,"Made-up or practice rows, kept apart from any real store.",A sandbox is where a program that is not yet approved can show what it does without touching anything real.
+data,proposed,Rows staged at the gate but not yet approved.,"Rows still waiting may be looked at by programs still waiting: nothing there is trusted yet."
+data,approved,Rows a person has approved.,Approved rows are what people rely on; only approved programs may give answers about them.
+data,unstated,"Rows the caller said nothing about, as in most runs before the gate existed.","Most callers do not yet know the state of the rows they hand in, so this state is named rather than guessed; a caller reading approved rows must say approved."

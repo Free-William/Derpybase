@@ -55,6 +55,16 @@ def _csv(name, rows=ROWS):
 PACKS = os.path.join(HERE, "packs")
 
 
+def _conflicts(rows, key, fields):
+    """{key: [rows]} for keys said more than once: when `fields` is None any repeat counts, else only rows that
+    differ in one of `fields`. Used where a dict built from rows would otherwise keep whichever row came last."""
+    seen = {}
+    for r in rows:
+        seen.setdefault(tuple(r[k] for k in key), []).append(r)
+    return {k: v for k, v in seen.items() if len(v) > 1 and (
+        fields is None or len({tuple(r.get(f) or "" for f in fields) for r in v}) > 1)}
+
+
 def pack_info(name):
     """A Dialect pack (Will, 2026-12-18; was "Context Download"): packs/<name>/pack.csv (name, version, scope, needs, says) plus any of the usual
     row files. It carries a field's words (terms, with the senses they have there), its processes and verbs
@@ -74,6 +84,9 @@ class Language:
             return [r for d in dirs for r in _csv(name, d)]
         self.words = {r["word"]: r for r in load("words.csv")}
         self.programs = {(r["program"], r["scope"]): r for r in load("programs.csv")}
+        # Two program rows for one program and scope that disagree on approval: the dict above keeps whichever came
+        # last, so the gate refuses these rather than let row order decide (check T11 names them).
+        self.program_conflicts = _conflicts(load("programs.csv"), ("program", "scope"), ("approval",))
         self.steps = {}
         for r in load("steps.csv"):
             self.steps.setdefault((r["program"], r["scope"]), []).append(r)
@@ -90,6 +103,13 @@ class Language:
         # any word (charm over core words), but every line must still read back as exactly the same step rows.
         self.most = load("most.csv")
         self.overreg = load("overreg.csv")
+        # Programs wait at a gate like rows do (R8, the timeline where curation won): which approval state may run
+        # on which data, from rows/program-gate.csv. Core rows only: a pack can't loosen the gate.
+        self.program_states = {(r["field"], r["value"]): r for r in _csv("program-states.csv", rows)}
+        self.program_gate = {(r["approval"], r["data"]): r for r in _csv("program-gate.csv", rows)}
+        # Any pair said twice, even the same way, is a conflict: one gate row per pair, never pick by order.
+        self.program_state_conflicts = _conflicts(_csv("program-states.csv", rows), ("field", "value"), None)
+        self.program_gate_conflicts = _conflicts(_csv("program-gate.csv", rows), ("approval", "data"), None)
 
     # ---- lookup from a scope upward
     def chain(self, scope):
@@ -109,6 +129,26 @@ class Language:
             if (name, s) in self.programs:
                 return self.programs[(name, s)]
         return None
+
+    def gate(self, p, data):
+        """None when program row `p` may run on `data` rows (rows/program-states.csv data values), else a Held
+        with the gate row's reason. A pair with no gate row waits too: nothing runs on a missing yes."""
+        approval = p.get("approval") or "unstated"
+        key = (p["program"], p["scope"])
+        if key in self.program_conflicts:
+            return Waits("program %r at %s waits at the gate: its rows disagree on approval (%s), and the gate does "
+                        "not pick one by row order" % (p["program"], p["scope"] or "everywhere", " vs ".join(
+                            sorted({r.get("approval") or "unstated" for r in self.program_conflicts[key]}))), "cannot judge")
+        if (approval, data) in self.program_gate_conflicts:
+            return Waits("program %r at %s waits at the gate: program-gate.csv says %s programs on %s rows more than "
+                        "once, and the gate does not pick one by row order" % (p["program"], p["scope"] or "everywhere",
+                                                                               approval, data), "cannot judge")
+        g = self.program_gate.get((approval, data))
+        if g is not None and g["runs"] == "yes":
+            return None
+        why = g["why"] if g is not None else "no row in program-gate.csv says a %s program may run on %s rows" % (approval, data)
+        return Waits("program %r at %s waits at the gate (%s program, %s rows): %s"
+                    % (p["program"], p["scope"] or "everywhere", approval, data, why), "cannot judge")
 
     def ctx(self, key, scope):
         for s in self.chain(scope):
@@ -287,7 +327,9 @@ class Held(metaclass=_HeldType):
         kinds = {error.kind for error in errors}
         if len(by_note) == len(kinds) == 1:
             return next(iter(by_note.values()))
-        return Held("; ".join(sorted(by_note)), kinds.pop() if len(kinds) == 1 else "cannot judge")
+        # a gate hold (Waits, a kind of Held) stays one when joined; type() keeps compiled exports free of the name
+        joined = next((type(e) for e in errors if type(e) is not Held), Held)
+        return joined("; ".join(sorted(by_note)), kinds.pop() if len(kinds) == 1 else "cannot judge")
 
     def __eq__(self, other):
         return isinstance(other, Held) and other.note == self.note and other.kind == self.kind
@@ -302,6 +344,12 @@ class Held(metaclass=_HeldType):
         """A held answer is not a yes: keep, either and not treat it as no (policy: missing counts as no, PR 493),
         and the hold itself is still there to be read (the metal thread's finding, 2026-12-18)."""
         return False
+
+
+class Waits(Held):
+    """A hold from the program gate (rows/program-gate.csv): the program was not let run on these rows. Unlike a data
+    hold, which a per-row test may count as no, it is never a no: an answer that leans on a program that waits, waits
+    too (Antigravity review of PR 1202: keep and the count, every, any and first where words used to drop the row)."""
 
 
 def _day(d, what):
@@ -1348,8 +1396,12 @@ class Env:
 
 
 class Run:
-    def __init__(self, T, scope, trace=None):
-        self.T, self.scope, self.trace, self.cur = T, scope, trace, None
+    def __init__(self, T, scope, trace=None, data="unstated"):
+        # data: the state of the rows this run reads (rows/program-states.csv). A caller reading approved rows must
+        # say so; rows/program-gate.csv decides what may run when it does not (only approved programs and programs
+        # built in memory that say nothing, never a proposed or rejected one).
+        self.T, self.scope, self.trace, self.cur, self.data = T, scope, trace, None, data
+        self.waiting = []   # one list per core word now running a handed program: the gate holds its runs met
 
     def value(self, env, a, slot):
         k = arg_kind(a)
@@ -1391,7 +1443,7 @@ class Run:
         else:
             vals = [self.value(env, a, sl) for a, sl in zip(args, slots)]
             if kind == "core":
-                out = OPS[row["op"]](self, *vals)
+                out = self.op(row["op"], vals, slots)
             else:
                 out = self.call(w, vals, env)
         return out
@@ -1399,7 +1451,10 @@ class Run:
     def call(self, name, vals, parent=None):
         p = self.T.program(name, self.scope)
         if p is None:   # a core word handed on by name, such as 'month of' to group
-            return OPS[self.T.words[name]["op"]](self, *vals)
+            return self.op(self.T.words[name]["op"], vals, self.T.slots(name, self.scope)[0])
+        waits = self.T.gate(p, self.data)
+        if waits is not None:   # every program a run reaches waits at the gate, not just the first
+            return waits
         takes = p["takes"].split("|")
         env = Env(self, p, self.scope, dict(zip(takes, vals)), parent)
         gives = p["gives"].split("|")
@@ -1407,9 +1462,29 @@ class Run:
             return env.get(gives[0])
         return {g: env.get(g) for g in gives}
 
+    def op(self, op, vals, slots):
+        """A core word. One that is handed a program (keep, every where, first where, group, ...) runs it per row; if
+        any of those runs waits at the program gate, the whole answer waits with the gate's reason. A per-row test
+        may count a data hold as no (PR 493), but a gate hold is not an answer at all, so it is never dropped. A core
+        word handed a value that waits at the gate waits too, before it can read the hold as a list or a no."""
+        waits = [v for v in vals if isinstance(v, Waits)]
+        if waits:
+            return waits[0]
+        if "program" not in slots:
+            return OPS[op](self, *vals)
+        self.waiting.append([])
+        try:
+            out = OPS[op](self, *vals)
+        finally:
+            waits = self.waiting.pop()
+        return waits[0] if waits else out
+
     def one(self, prog, x):
         # a program handed to each/keep/group also sees the names of the program that handed it on
-        return self.call(prog, [x], self.cur)
+        v = self.call(prog, [x], self.cur)
+        if isinstance(v, Waits) and self.waiting:
+            self.waiting[-1].append(v)
+        return v
 
 
 def branch_rows(tried, decision, by, evidence):
@@ -1419,9 +1494,11 @@ def branch_rows(tried, decision, by, evidence):
              "label": "how it went: %s" % (v["how it went"],)} for o, v in sorted(tried.items())]
 
 
-def run(T, program, scope, inputs, trace=None):
+def run(T, program, scope, inputs, trace=None, data="unstated"):
+    """Run a program on inputs. `data` says what state the rows are in (sandbox, proposed or approved); a program
+    the gate does not let run on that state gives a Held with the gate's reason instead of an answer."""
     p = T.program(program, scope)
-    return Run(T, scope, trace).call(program, [inputs[t] for t in p["takes"].split("|")])
+    return Run(T, scope, trace, data).call(program, [inputs[t] for t in p["takes"].split("|")])
 
 
 # ---------------------------------------------------------------------------------------------------- words
@@ -2406,10 +2483,12 @@ def registers():
         return list(csv.DictReader(f))
 
 
-def check(T):
-    """[(id, ok, detail)] for every row in rows/checks.csv."""
+def check(T, only=None):
+    """[(id, ok, detail)] for every row in rows/checks.csv (or only the ids in `only`)."""
     res = []
     for c in T.checks:
+        if only is not None and c["id"] not in only:
+            continue
         cid, kind = c["id"], c["kind"]
         bad = []
         if kind == "lexicon":
@@ -2532,6 +2611,35 @@ def check(T):
                         for sc in [x for x in r["scopes"].split("|") if x and T.program(p, x) is T.programs[(p, s)]]:
                             lines = render_steps(T, p, sc, "little", k)
                             bad += ["expansion %s can't say %s at %s by itself: %r" % (n, p, sc, l) for l in lines if "Big one" in l]
+        elif kind == "approved_programs":
+            states = {f: {v for (ff, v) in T.program_states if ff == f} for f in ("approval", "origin", "data")}
+            for a in states["approval"]:
+                for d in states["data"]:
+                    if (a, d) not in T.program_gate:
+                        bad.append("program-gate.csv says nothing for a %s program on %s rows" % (a, d))
+            for (a, d), rs in sorted(T.program_gate_conflicts.items()):
+                bad.append("program-gate.csv has %d rows for a %s program on %s rows (%s): one row per pair, the gate "
+                           "never picks by order" % (len(rs), a, d, "|".join(r["runs"] for r in rs)))
+            for (f, v), rs in sorted(T.program_state_conflicts.items()):
+                bad.append("program-states.csv names %s %s %d times: one row per state" % (f, v, len(rs)))
+            for (n, sc), rs in sorted(T.program_conflicts.items()):
+                bad.append("program %r at %s has rows that disagree on approval (%s)"
+                           % (n, sc, "|".join(r.get("approval") or "unstated" for r in rs)))
+            for (a, d), g in T.program_gate.items():
+                if a not in states["approval"] or d not in states["data"] or g["runs"] not in ("yes", "no") or not g["why"]:
+                    bad.append("program-gate.csv row %s on %s is not a known state with yes or no and a why" % (a, d))
+            shelf = [("rows", r) for r in _csv("programs.csv", T.rows)]
+            shelf += [(pk, r) for pk in sorted(os.listdir(PACKS)) for r in _csv("programs.csv", os.path.join(PACKS, pk))]
+            for (n, sc), rs in sorted(_conflicts([r for _w, r in shelf], ("program", "scope"), ("approval",)).items()):
+                bad.append("programs.csv: program %r at %s is written more than once with different approval (%s)"
+                           % (n, sc, "|".join(r.get("approval") or "unstated" for r in rs)))
+            for where, r in shelf:
+                if r.get("approval") not in states["approval"] - {"unstated"}:
+                    bad.append("%s: program %r at %s has approval %r" % (where, r["program"], r["scope"], r.get("approval")))
+                if r.get("origin") not in states["origin"]:
+                    bad.append("%s: program %r at %s has origin %r" % (where, r["program"], r["scope"], r.get("origin")))
+                if r.get("approval") == "approved" and not r.get("approved_by"):
+                    bad.append("%s: program %r at %s is approved but names no approved_by" % (where, r["program"], r["scope"]))
         res.append((cid, not bad, bad))
     return res
 

@@ -1,4 +1,4 @@
-program,scope,takes,gives,says,about,source
-cold enough,business/food pantry/food safety,box,answer,whether {1} is cold enough,Kept at or below the warmest the pantry allows.,invented for the test
-safe to give,business/food pantry/food safety,box,answer,whether {1} is safe to give,"Cold enough, and with enough days left to be eaten.",invented for the test
-check box,business/food pantry/food safety,box,answer,the review check of {1},Flag an incomplete box with its missing field for review when warmth or days left is absent.,B35 pack gaps
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+cold enough,business/food pantry/food safety,box,answer,whether {1} is cold enough,Kept at or below the warmest the pantry allows.,invented for the test,approved,reconstructed,merged to master
+safe to give,business/food pantry/food safety,box,answer,whether {1} is safe to give,"Cold enough, and with enough days left to be eaten.",invented for the test,approved,reconstructed,merged to master
+check box,business/food pantry/food safety,box,answer,the review check of {1},Flag an incomplete box with its missing field for review when warmth or days left is absent.,B35 pack gaps,approved,reconstructed,merged to master

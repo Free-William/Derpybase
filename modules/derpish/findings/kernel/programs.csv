@@ -1,2 +1,2 @@
-program,scope,takes,gives,says,about,source
-gate,kernel/gate,row,outcome,the gate's outcome for {1},"The reference kernel's gate for one data row (derpybase_mini._admit, step 2), as Derpish: facts read from the row, then the decision table gate.csv as one chain of either. First match wins, in gate.csv's order.","Will 2026-12-18 21:08Z: see if a Derpish Kernel can be denser than Python and/or gain big speed"
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+gate,kernel/gate,row,outcome,the gate's outcome for {1},"The reference kernel's gate for one data row (derpybase_mini._admit, step 2), as Derpish: facts read from the row, then the decision table gate.csv as one chain of either. First match wins, in gate.csv's order.","Will 2026-12-18 21:08Z: see if a Derpish Kernel can be denser than Python and/or gain big speed",approved,reconstructed,merged to master

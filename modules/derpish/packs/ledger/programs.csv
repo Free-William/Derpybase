@@ -1,8 +1,8 @@
-program,scope,takes,gives,says,about,source
-posting sequence,business/ledger,posting,answer,the posting sequence of {1},Read the sequence number of a posting as a whole number.,B35 running balances and overdrafts
-posting amount,business/ledger,posting,answer,the posting amount of {1},Read the signed amount of a posting as a whole number.,B35 running balances and overdrafts
-prefix total,business/ledger,entry,answer,the prefix total at {1},Add the ordered amounts up through this numbered place.,B35 running balances and overdrafts
-ordered total,business/ledger,postings,answer,the ordered total of {1},Order postings by sequence and add their amounts.,B35 running balances and overdrafts
-running balances,business/ledger,postings,answer,the running balances of {1},"Order postings by unique sequence and give every running balance from zero; hold blank, bad, or duplicate sequences and unknown amounts.",B35 running balances and overdrafts
-ever overdrawn,business/ledger,postings,answer,whether {1} was ever overdrawn,"Check every ordered running balance from zero; zero is safe, empty is no, and unknown amounts or ambiguous sequences are held.",B35 running balances and overdrafts
-closing balance,business/ledger,postings,answer,the closing balance of {1},"Give the final ordered balance from zero; empty is zero, and unknown amounts or ambiguous sequences are held.",B35 running balances and overdrafts
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+posting sequence,business/ledger,posting,answer,the posting sequence of {1},Read the sequence number of a posting as a whole number.,B35 running balances and overdrafts,approved,reconstructed,merged to master
+posting amount,business/ledger,posting,answer,the posting amount of {1},Read the signed amount of a posting as a whole number.,B35 running balances and overdrafts,approved,reconstructed,merged to master
+prefix total,business/ledger,entry,answer,the prefix total at {1},Add the ordered amounts up through this numbered place.,B35 running balances and overdrafts,approved,reconstructed,merged to master
+ordered total,business/ledger,postings,answer,the ordered total of {1},Order postings by sequence and add their amounts.,B35 running balances and overdrafts,approved,reconstructed,merged to master
+running balances,business/ledger,postings,answer,the running balances of {1},"Order postings by unique sequence and give every running balance from zero; hold blank, bad, or duplicate sequences and unknown amounts.",B35 running balances and overdrafts,approved,reconstructed,merged to master
+ever overdrawn,business/ledger,postings,answer,whether {1} was ever overdrawn,"Check every ordered running balance from zero; zero is safe, empty is no, and unknown amounts or ambiguous sequences are held.",B35 running balances and overdrafts,approved,reconstructed,merged to master
+closing balance,business/ledger,postings,answer,the closing balance of {1},"Give the final ordered balance from zero; empty is zero, and unknown amounts or ambiguous sequences are held.",B35 running balances and overdrafts,approved,reconstructed,merged to master

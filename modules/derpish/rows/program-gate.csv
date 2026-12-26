@@ -1,0 +1,17 @@
+approval,data,runs,why
+approved,approved,yes,An approved program on approved rows is the ordinary case: both sides have been said yes to.
+approved,proposed,yes,An approved program may look at rows still waiting; its answer is about waiting rows and says so.
+approved,sandbox,yes,An approved program may run on practice rows.
+proposed,sandbox,yes,"A proposed program shows what it does on practice rows, so a person can judge it before approving it."
+proposed,proposed,yes,"A proposed program may look at rows still waiting: nothing there is relied on yet."
+proposed,approved,no,"This program is only proposed, so it waits at the gate before it may run on approved rows. Approve the program first, or run it on sandbox rows."
+unstated,sandbox,yes,"A program that says nothing about approval may still run on practice rows, as tests do."
+unstated,proposed,no,"This program does not say it was approved, and silence is not a yes. Mark its approval before running it on rows at the gate."
+unstated,approved,no,"This program does not say it was approved, and silence is not a yes. Mark it approved before it runs on approved rows."
+rejected,sandbox,yes,A rejected program may still be run on practice rows to show why it was turned down.
+rejected,proposed,no,This program was rejected. It is kept so the no is remembered but it never runs on real rows.
+rejected,approved,no,This program was rejected. It is kept so the no is remembered but it never runs on real rows.
+approved,unstated,yes,An approved program may run whatever the rows are.
+unstated,unstated,yes,"A program built in memory that says nothing about approval, on rows nobody named, is how tests and older callers run; it is let through until those callers name their rows (a known gap, see the R8 stops)."
+proposed,unstated,no,"This program is only proposed and nobody said what these rows are, so it waits: say the rows are sandbox or proposed rows to try it, or approve the program."
+rejected,unstated,no,This program was rejected. It is kept so the no is remembered but it never runs on real rows.

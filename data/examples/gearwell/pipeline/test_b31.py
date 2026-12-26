@@ -1,10 +1,12 @@
 """B31: the same robot sent under a second Medicaid id folds into one member; look-alikes that differ stay apart.
 
 Run: python3 test_b31.py"""
+import csv
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from run import statements
 from test_c80 import new_db, seed_months, run_conform_steps, run_analytic_mem, score
 
 CONFORM = ['member_span', 'member', 'mbi', 'member_month', 'versions_b', 'touched', 'claim']
@@ -19,6 +21,13 @@ def roster(db, mid, mbi, last, first, drops, dob='1950-01-01', sex='F', start='2
 def flu_claim(db, mbi):
     db.execute("INSERT INTO raw_CCLF5 (cur_clm_uniq_id, bene_mbi_id, clm_type_cd, clm_from_dt, clm_thru_dt, rndrg_prvdr_npi_num, clm_line_from_dt, clm_line_hcpcs_cd, clm_adjsmt_type_cd, clm_line_cvrd_pd_amt, _drop) "
                "VALUES ('CLM1', ?, '71', '2023-11-15', '2023-11-15', '1111111111', '2023-11-15', 'G0008', '0', '30', '2024-03')", (mbi,))
+
+
+def reality_members(db):   # the reality stage reads claims through the same member rule (Antigravity, recheck)
+    sql = {r["step"]: r["sql"] for r in csv.DictReader(open(Path(__file__).resolve().parent / "reality" / "rows" / "prep.csv"))}["claims"]
+    for st in statements(sql):
+        db.execute(st)
+    return db.execute("SELECT DISTINCT member FROM r_cc WHERE src = 'M'").fetchall()
 
 
 def case(setup):   # coverage runs Oct 2023 to the end of the seeded months (Dec 2024) unless a span ends
@@ -155,9 +164,10 @@ def test_cases():
     run_analytic_mem(db, {})
     got = (db.execute("SELECT rid, member, match_via FROM m_imm_match ORDER BY rid").fetchall(),
            db.execute("SELECT member FROM m_chart").fetchall(), ev['E07'], ev['E15'],
-           db.execute("SELECT * FROM a_cap_month").fetchall(), db.execute("SELECT member, src, paid FROM a_cost_month").fetchall())
+           db.execute("SELECT * FROM a_cap_month").fetchall(), db.execute("SELECT member, src, paid FROM a_cost_month").fetchall(),
+           db.execute("SELECT medicaid_id FROM c_claim WHERE src = 'M'").fetchall(), reality_members(db))
     check('B31-13_registry_chart_capitation_and_claims_follow_the_fold',
-          ([(1, 'A111', 'medicaid_id'), (2, 'A111', 'name_dob')], [('A111',)], 0, 0, [('A111', '2024-01', 100.0)], [('A111', 'M', 12.0)]), got)
+          ([(1, 'A111', 'medicaid_id'), (2, 'A111', 'name_dob')], [('A111',)], 0, 0, [('A111', '2024-01', 100.0)], [('A111', 'M', 12.0)], [('A111',)], [('A111',)]), got)
     db.close()
 
     assert not failures, failures

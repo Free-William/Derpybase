@@ -24,13 +24,15 @@ class CoreHolds(unittest.TestCase):
 
     def test_words(self):
         h = dl.Held("bad stay date", "missing")
+        other = dl.Held("bad fill", "missing")
+        joined = dl.Held("bad fill; bad stay date", "missing")
         d = datetime.date(2024, 3, 1)
         cases = {
             "put together": [((h,), h), (([[1], h],), h), (([[2, 1], [2]],), [1, 2]),
                              (([[1, h], [h]],), [1, h])],
-            "count": [((h,), h), (([1, h],), h), (([],), 0), (([0, False],), 2)],
+            "count": [((h,), h), (([1, h],), h), (([h, other, h],), joined), (([],), 0), (([0, False],), 2)],
             "not in": [((h, []), h), (([], h), h), (([1], [h]), h), (([h], [h]), h),
-                       (([h], []), h), (([2, 1, 2], [1]), [2, 2])],
+                       (([h], []), h), (([h], [other]), joined), (([2, 1, 2], [1]), [2, 2])],
             "days after": [((d, n), None) for n in (2.5, 2.0, True, False)] +
                           [((d, -1), datetime.date(2024, 2, 29)), ((d, h), h)],
             "out of": [((True, 10), None), ((1, False), None), ((False, 1), None),
@@ -59,7 +61,9 @@ class CoreHolds(unittest.TestCase):
         db.execute("create table fills(x any, y any) strict")
         db.execute("insert into fills values(1, 2)")
         for field in ("x", "y"):
-            self.program("read " + field, "it", ("raw", "field", 'it|"' + field + '"'), ("answer", "plus", "raw|0"))
+            self.program("read " + field, "it", ("raw", "field", 'it|"' + field + '"'),
+                         ("bad", "is", "raw|0"),
+                         ("answer", "held when", 'bad|raw|"bad ' + field + '"'))
         for args, bad in (("covered", "x"), ("remaining", "x"), ("remaining", "y")):
             steps = [("covered", "each", "rows|read x")]
             if args == "remaining":
@@ -67,10 +71,14 @@ class CoreHolds(unittest.TestCase):
                           ("remaining", "not in", "covered|excluded")]
             key = self.program("try list", "rows", *steps, ("answer", "count", args))
             self.assertEqual(cp.run_sql_table(db, "fills", self.lang, *key)[0][0], 1)
-            db.execute("update fills set " + bad + " = null")
-            value = dl.run(self.lang, *key, {"rows": [dict(x=1, y=2) | {bad: None}]})
+            db.execute("update fills set " + bad + " = 0")
+            value = dl.run(self.lang, *key, {"rows": [dict(x=1, y=2) | {bad: 0}]})
             self.assertIsInstance(value, dl.Held)
             self.assertEqual(cp.run_sql_table(db, "fills", self.lang, *key), [(None, value.note)])
+            if args == "remaining":
+                db.execute("update fills set x=0, y=0")
+                self.assertEqual(cp.run_sql_table(db, "fills", self.lang, *key),
+                                 [(None, "bad x; bad y")])
             db.execute("update fills set x=1, y=2")
 
 

@@ -12,9 +12,9 @@ year of,python,year_of({1}),,
 day of month,python,"day_of_month({1}, {2})",,
 each,python,[{2}(x) for x in {1}],,
 keep,python,[x for x in {1} if {2}(x)],,
-put together,python,_sort(x for xs in {1} for x in xs),,
+put together,python,put_together({1}),,B35: A held input list holds the union. Held elements remain in the sorted union.
 without repeats,python,_sort({1}),,Python: holds sort after every value
-count,python,len({1}),,
+count,python,list_count({1}),,B35: A held list or member holds the tally with its reasons.
 group,python,"groups_by({1}, {2})",,
 count each,python,"_pile_map((___k, len({1}[___k])) for ___k in group_keys({1}))",,
 keys of,python,group_keys({1}),,Python: scalar group keys follow numeric-before-text order with holds last
@@ -81,7 +81,7 @@ both,python,"__both({1}, {2})",,Python: a known no decides it otherwise join hol
 both,sql,"(COALESCE((+({1})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0) AND COALESCE((+({2})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0))",,"SQL: match Python truthiness on non-empty text/blob and plain missing; a known no decides over a held side while eager parse errors stay held (B34/C55)"
 any of,python,"__any_of({1}, {2})",,Python: a known yes decides it otherwise keep the first hold
 any of,sql,"(COALESCE((+({1})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0) OR COALESCE((+({2})) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0))",,"SQL: match Python truthiness on non-empty text/blob and plain missing; a known yes decides over a held side while eager parse errors stay held (B34/C55)"
-out of,python,"___held2(lambda a, b: Held('out of nothing', 'cannot judge') if b == 0 else fractions.Fraction(a) / fractions.Fraction(b), 'out of')(None, {1}, {2})",,Python: bind both operands before testing for missing values so literal denominators work
+out of,python,"___held2(out_of, 'out of')(None, {1}, {2})",,B35: A flag on either side holds the share. Keep exact fractions.
 look up,python,"({1}[{2}] if isinstance({1}, collections.abc.Mapping) and {2} in {1} else Held('nothing kept under %r' % ({2},), 'missing'))",,Python: an absent key holds without creating a pile
 oldest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the oldest of'))",,
 count where,python,len([x for x in {1} if {2}(x)]),,
@@ -99,7 +99,7 @@ less than,python,"___held2(lambda a, b: a < b, 'less than')(None, {1}, {2})",,Py
 less than,sql,((+({1}) COLLATE BINARY) < (+({2}) COLLATE BINARY)),,SQL: pin BINARY on both sides so NOCASE/RTRIM columns match Python order
 days between,python,"___held2(lambda a, b: (b - a).days, 'days between')(None, {1}, {2})",,
 days between,sql,CAST(julianday({2}) - julianday({1}) AS INTEGER),,
-days after,python,"___held2(days_after, 'days after')(None, {1}, {2})",,
+days after,python,"___held2(days_after, 'days after')(None, {1}, {2})",,B35: Only integer offsets are days. Floats and flags hold.
 smallest of,python,smallest_of({1}),,
 largest of,python,largest_of({1}),,
 first n of,python,"first_n_of({1}, {2})",,
@@ -126,7 +126,7 @@ do both and wait,python,"dict(act='together', what=[{1}, {2}])",,
 do,python,"dict(act='do', what={1})",,
 message,python,"dict(act='message', who={1}, what={2}, how={3})",,
 days after within,python,"___held3(lambda a, b, n: 0 <= (a - b).days <= n, 'days after within')({1}, {2}, {3})",,
-not in,python,[___item for ___item in {1} if ___item not in {2}],,Python: keep the loop variable separate from inputs such as x
+not in,python,"not_in({1}, {2})",,B35: A held list or member on either side holds the difference.
 nearest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the nearest of'))",,
 week of,sql,"DATE({1}, '-' || ((CAST(strftime('%w', {1}) AS INTEGER) + 6) % 7) || ' days')",,
 day of month,sql,"(CASE WHEN typeof({1}) = 'text' AND instr({1}, char(0)) = 0 AND instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') > 1 AND instr(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') + 1), '-') = 0 AND length(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), 1, instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') - 1)) BETWEEN 1 AND 4 AND substr(trim({1}, ' ' || char(9) || char(10) || char(13)), 1, instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') - 1) NOT GLOB '*[^0-9]*' AND length(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') + 1)) BETWEEN 1 AND 2 AND substr(trim({1}, ' ' || char(9) || char(10) || char(13)), instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') + 1) NOT GLOB '*[^0-9]*' AND CAST(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), 1, instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') - 1) AS INTEGER) BETWEEN 1 AND 9999 AND CAST(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') + 1) AS INTEGER) BETWEEN 1 AND 12 AND (typeof({2}) = 'integer' OR (typeof({2}) = 'real' AND {2} > -9e999 AND {2} < 9e999)) AND CAST({2} AS INTEGER) BETWEEN 1 AND CASE WHEN CAST(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') + 1) AS INTEGER) IN (4, 6, 9, 11) THEN 30 WHEN CAST(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') + 1) AS INTEGER) = 2 THEN CASE WHEN CAST(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), 1, instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') - 1) AS INTEGER) % 4 = 0 AND (CAST(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), 1, instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') - 1) AS INTEGER) % 100 <> 0 OR CAST(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), 1, instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') - 1) AS INTEGER) % 400 = 0) THEN 29 ELSE 28 END ELSE 31 END THEN printf('%04d-%02d-%02d', CAST(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), 1, instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') - 1) AS INTEGER), CAST(substr(trim({1}, ' ' || char(9) || char(10) || char(13)), instr(trim({1}, ' ' || char(9) || char(10) || char(13)), '-') + 1) AS INTEGER), CAST({2} AS INTEGER)) END)",,"SQL: matches Python day_of_month() whitespace trimming, single-digit months, Gregorian month-ends (28/29/30/31, leap years), and finite integer/real truncation; past month-end is plain blank; invalid/missing holds with reason via compile.py (B34/B35)"

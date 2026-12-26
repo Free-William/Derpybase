@@ -1,0 +1,2 @@
+script,since,why
+modules/deadends/deadends.py,2026-12-25,"Small, stdlib only, reads many files and the clock, writes three views: the first module script whose every effect comes in as intake (R13, P1)"

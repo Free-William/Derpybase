@@ -6,7 +6,7 @@ title,Dead-ends
 for,"Every way a branch stopped (a refused test, a wrong answer, a missing feature, a timeout, a model that couldn't, a safety stop, a cut scope, our own harness or setting) as a row with its cause and model family, on the forks and terrain trees; agreement across families or runs calls a branch dead, a confirmed gap, or news for our human, while one model once stays a witness and a reopen candidate"
 needs,
 python,
-depends,forks terrain
+depends,forks terrain effects
 core_contract,merge-5
 licence,Apache-2.0
 panel,

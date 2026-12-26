@@ -30,6 +30,8 @@ jobs:
         run: python -m unittest modules/forks/test_forks.py
       - name: Deliberate breaks (baseline first)
         run: python modules/forks/mutate.py
+      - name: Fork revival replay (B29) keeps its sealed corpus as later forks land
+        run: python modules/forks/revival/test_revival.py
       - name: Append-only against the base branch
         if: github.event_name == 'pull_request'
         run: |

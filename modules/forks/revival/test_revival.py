@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Tests for B29 Fork Revival Replay (modules/forks/revival)."""
-import csv
 import os
 import shutil
 import tempfile

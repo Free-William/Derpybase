@@ -175,6 +175,22 @@ class Export(unittest.TestCase):
         early, _ = ob.export(self.conn, "2025-10-06T00:00:00Z")
         self.assertEqual(self.conn.execute(ob.ossie_query(early, "open_holds", dataset="holds")).fetchone()[0], 0)
 
+    def test_carried_hold_counts_once_and_closes_on_release(self):   # NB67 follow-up
+        conn, d = ob.demo_store()
+
+        def n_open(at):
+            doc, _ = ob.export(conn, at)
+            return conn.execute(ob.ossie_query(doc, "open_holds", dataset="holds")).fetchone()[0]
+        k.decide(conn, "D-OB1", "term:bill_kind", "retry", "recheck TELE", "steward", "2025-11-02T00:00:00Z", effect="release")
+        k.retry_holds(conn, "ob-retry1", "2025-11-02T00:00:00Z", "D-OB1")   # TELE is held again: the hold is carried
+        self.assertEqual(n_open("2025-11-02T00:00:00Z"), 1)
+        sl.admit_rows(conn, "ob-dom", [("term:bill_kind", "allowed", "OFFICE|ED|ED-PROF|OUTPT|OBS|INPT|INPT-PROF|SNF|SNF-PROF|TELE")],
+                      "2025-11-03T00:00:00Z")
+        k.decide(conn, "D-OB2", "term:bill_kind", "add TELE", "telehealth bills are real", "steward", "2025-11-03T00:00:00Z", effect="release")
+        k.retry_holds(conn, "ob-retry2", "2025-11-03T00:00:00Z", "D-OB2")
+        self.assertEqual(n_open("2025-11-03T00:00:00Z"), 0)
+        self.assertEqual(n_open("2025-11-02T12:00:00Z"), 1)   # as of between carry and release, still one
+
     # -- nested dimensions, hierarchies, value meanings
     def test_nested_folders_hierarchies_and_values(self):
         adj = self.obj(self.doc, "hwclm", "adj_type")

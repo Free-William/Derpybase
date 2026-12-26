@@ -194,6 +194,22 @@ def _pivot(prefix, attrs, extra=""):
             "SELECT 1 FROM current c WHERE c.entity = a.entity AND c.approval = 'approved')) GROUP BY entity" % (cols, extra, prefix))
 
 
+def hold_closed_at(h="h"):
+    """SQL: when hold `h` (a row of the kernel's holds table) closed: its release, or, when retry_holds carried it
+    forward, the moment its successor opened (NB67). The one rule for open holds: sem_holds is built from it, and it
+    reads only the kernel's holds table, so a store without the semantic layer uses it too (hold_open)."""
+    return "COALESCE(%s.released_at, (SELECT n.held_at FROM holds n WHERE n.hold_id = %s.carried_to))" % (h, h)
+
+
+def hold_open(h="h", known_at=None):
+    """SQL: hold `h` is open now or, given `known_at` (SQL: a placeholder or a quoted time; it appears twice), as known
+    then. A carried hold is one hold, not two, and a released one is not open (NB67)."""
+    closed = hold_closed_at(h)
+    if known_at is None:
+        return "%s IS NULL" % closed
+    return "(%s.held_at <= %s AND (%s IS NULL OR %s > %s))" % (h, known_at, closed, closed, known_at)
+
+
 VIEWS = """
 CREATE VIEW sem_field_rows AS %s;
 CREATE VIEW sem_notes AS %s;
@@ -205,6 +221,9 @@ CREATE VIEW sem_edges AS
     MAX(CASE WHEN c.attr='%sjoin_from' THEN c.value END) AS join_from,
     MAX(CASE WHEN c.attr='%scardinality' THEN c.value END) AS cardinality
   FROM relationships r LEFT JOIN current c ON c.entity = r.edge GROUP BY r.edge;
+CREATE VIEW sem_holds AS
+  SELECT h.*, %s AS closed_at
+  FROM holds h;
 CREATE VIEW sem_fields AS
   SELECT substr(f.entity, 7) AS field, f.entity AS field_entity, f.label, f.role, f.entity_kind, f.source_attr, f.transform, f.aggregation,
     f.percentile_of, f.locality, f.additivity, f.period_rule, f.role_play, f.sensitivity, f.source_family, f.hierarchy_parent,
@@ -217,7 +236,7 @@ CREATE VIEW sem_fields AS
     CASE WHEN f.approval = 'approved' AND d.approval = 'approved' THEN 'approved' ELSE 'proposed' END AS approval,
     (SELECT COUNT(*) FROM sem_usage u WHERE u.field = substr(f.entity, 7)) AS usage_count,
     (SELECT COUNT(*) FROM sem_notes n WHERE n.subject = f.entity AND n.note_kind IN ('caveat','breaks')) AS caveat_count,
-    (SELECT COUNT(*) FROM holds h WHERE h.attr = f.source_attr AND h.released_at IS NULL) AS hold_count
+    (SELECT COUNT(*) FROM sem_holds h WHERE h.attr = f.source_attr AND h.closed_at IS NULL) AS hold_count
   FROM sem_field_rows f LEFT JOIN dictionary d ON d.attr = substr(f.entity, 7);
 CREATE VIEW sem_display_paths AS
   SELECT substr(from_entity, 7) AS field, substr(to_entity, 8) AS path, approval FROM relationships
@@ -244,7 +263,7 @@ CREATE VIEW sem_relationships AS
        _pivot("surface:", ("tier", "form", "sql_object", "covers", "covers_kinds", "built_at", "clocks",
                            "approval_filter", "keeps_holds", "audience", "assumes", "witness", "star_anchor", "comparison_days", "witness_of")),
        _pivot("proposal:", ("subject", "proposed_attr", "proposed_value", "proposed_by")),
-       P, P, P, P, P, P, len(P) + 1, P, P, P, P)
+       P, P, hold_closed_at("h"), P, P, P, P, len(P) + 1, P, P, P, P)
 
 
 # ---------------------------------------------------------------- reading
@@ -265,11 +284,37 @@ def covers_day(alias, day, day2=None):
             " <= %svalid_to)" % (alias, alias, day, alias, day2 or day, alias))
 
 
+def month_end(month_start):
+    """SQL: the last calendar day of the month starting on `month_start`, included. December ends on the 31st without
+    date arithmetic, so 9999-12 ends on 9999-12-31: date('9999-12-01', '+1 month') is NULL in SQLite (NB65)."""
+    return ("(CASE WHEN substr(%s, 6, 2) = '12' THEN substr(%s, 1, 4) || '-12-31' ELSE date(%s, '+1 month', '-1 day') END)"
+            % (month_start, month_start, month_start))
+
+
+def _month_end(month):
+    """month_end in Python, for a calendar month YYYY-MM: its last day, included (never the next month's first day,
+    which for 9999-12 is 10000-01-01 and sorts before 9999 as text: NB65)."""
+    import calendar
+    y, m = int(month[:4]), int(month[5:7])
+    return "%04d-%02d-%02d" % (y, m, calendar.monthrange(y, m)[1])
+
+
 def covers_month(alias, month_start):
     """SQL: the span on `alias` covers at least one day of the calendar month starting on `month_start` (a month
-    dimension row): it starts on or before the month's last day and ends on or after its first day."""
-    return ("(%svalid_from IS NULL OR %svalid_from <= date(%s, '+1 month', '-1 day')) AND (%svalid_to IS NULL OR"
-            " %svalid_to >= %s)" % (alias, alias, month_start, alias, alias, month_start))
+    dimension row): it starts on or before the month's last day (month_end) and ends on or after its first day."""
+    return ("(%svalid_from IS NULL OR %svalid_from <= %s) AND (%svalid_to IS NULL OR"
+            " %svalid_to >= %s)" % (alias, alias, month_end(month_start), alias, alias, month_start))
+
+
+def _cutoff(conn, known_at=None):
+    """The one knowledge cutoff every reader compares recorded times with. A given time is read the kernel's way
+    (k._read_time): brought to the store's shape, and refused when it isn't a real UTC time. No time means now: the
+    end of time in the store's own shape, so nothing recorded, even at 9999-12-31T23:59Z, sorts after it. Times compare
+    as text, so a cutoff of the wrong shape leaked a row learned 00:00:30Z into 00:00Z, or lost one (NB66). Idempotent."""
+    if known_at is None:   # only None: "" or False is not a time, and is refused below, never read as now
+        latest = k._latest_time(conn)
+        return "9999-12-31T23:59Z" if latest and len(latest) == 17 else "9999-12-31T23:59:59Z"
+    return k._read_time(conn, known_at)
 
 
 def data_revision(conn, known_at=None):
@@ -277,7 +322,7 @@ def data_revision(conn, known_at=None):
     number of holds opened and released by then (a held-only batch writes no store row, yet changes how an answer is
     labelled). Monotone in known_at, and it moves on every event. Bookkeeping entities (surfaces, notes, folders, value
     pages, proposals) don't count."""
-    k_ = known_at or "9999-12-31T23:59:59Z"
+    k_ = _cutoff(conn, known_at)
     q = "SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE learned_at <= ? AND " + " AND ".join("entity NOT LIKE '%s%%'" % p for p in NON_DATA)
     rows = conn.execute(q, (k_,)).fetchone()[0]
     held = conn.execute("SELECT (SELECT COUNT(*) FROM holds WHERE held_at <= ?) + (SELECT COUNT(*) FROM holds WHERE released_at <= ?)",
@@ -288,7 +333,8 @@ def data_revision(conn, known_at=None):
 def hold_counts(conn, known_at, valid_on=None, kinds=None):
     """Open holds per attribute as known at `known_at` (and, if given, for facts valid on `valid_on`), limited to the
     entity kinds a question reads when `kinds` is given."""
-    q = ("SELECT attr, code, COUNT(*) AS n FROM holds WHERE held_at <= ? AND (released_at IS NULL OR released_at > ?)")
+    known_at = _cutoff(conn, known_at)
+    q = ("SELECT attr, code, COUNT(*) AS n FROM sem_holds WHERE held_at <= ? AND (closed_at IS NULL OR closed_at > ?)")
     args = [known_at, known_at]
     if kinds:
         q += " AND (" + " OR ".join("entity LIKE ?" for _ in kinds) + ")"
@@ -537,7 +583,7 @@ def _snapshot_issue(conn, surface, known_at):
         return "no physical build record"
     marker = conn.execute("SELECT through_stmt, built_on, shape_issue FROM sem_builds WHERE entity=? AND revision=?",
                           (surface["entity"], surface["built_at"])).fetchone()
-    if not marker or (known_at and marker[1] > known_at):
+    if not marker or (known_at is not None and marker[1] > _cutoff(conn, known_at)):
         return "no matching build at or before the knowledge cutoff"
     if marker[2]:
         return "shape changed: " + marker[2]
@@ -677,7 +723,7 @@ def _parse_flag_keys(raw, kind):
 def _flag_store_rows(conn, name, known_at=None, valid_on=None, versions=None):
     """Read one applicable approved version per attribute. Ambiguity fails closed."""
     ent = name if name.startswith("flag:") else "flag:" + name
-    args = {"e": ent, "k": known_at or "9999-12-31T23:59:59Z", "v": valid_on}
+    args = {"e": ent, "k": _cutoff(conn, known_at), "v": valid_on}
     span = " AND " + covers_day("", ":v") if valid_on else ""
     rows, periods = {}, {}
     for attr, val, start, end in conn.execute(
@@ -726,7 +772,7 @@ def key_flag(conn, name, known_at=None, valid_on=None):
 def mart(conn, name, known_at=None):
     """A data mart from its rows: subject, published fields, the surfaces it answers from and its scope key set."""
     ent = name if name.startswith("mart:") else "mart:" + name
-    cutoff = known_at or "9999-12-31T23:59:59Z"
+    cutoff = _cutoff(conn, known_at)
     rows = dict(conn.execute("SELECT attr, value FROM store WHERE entity = ? AND approval = 'approved'"
                              " AND learned_at <= ? AND (superseded_at IS NULL OR superseded_at > ?)"
                              " ORDER BY stmt_id", (ent, cutoff, cutoff)))
@@ -745,10 +791,12 @@ def _series(conn, kind):
                                                         ("kind:" + kind,))}
     if "series_on" not in r:
         return None
-    first, last = r["series_window"].split("|")
-    if not (re.fullmatch(r"\d{4}-\d{2}", first, re.ASCII) and re.fullmatch(r"\d{4}-\d{2}", last, re.ASCII)
+    first, _, last = (r.get("series_window") or "").partition("|")
+    a, b = _month_index(first), _month_index(last)
+    if not (a is not None and b is not None and a <= b   # real calendar months, in order (NB65)
             and k.NAME_RE.fullmatch(r["series_on"])):   # spliced into SQL text by _compile (run 2, finding 12)
-        raise k.Refusal(["kind:%s has a series window or attribute that isn't YYYY-MM|YYYY-MM and a plain name" % kind])
+        raise k.Refusal(["kind:%s has a series window or attribute that isn't YYYY-MM|YYYY-MM (real months, first <= last)"
+                         " and a plain name" % kind])
     return {"on": r["series_on"], "first": first, "last": last}
 
 
@@ -934,6 +982,8 @@ class _DecimalSum:
         self.total = None
 
     def step(self, value):
+        if isinstance(value, bytes):   # a conflict marker: the planner refuses the answer (see "_conflict" in _compile)
+            return
         if value is not None:
             self.total = _decimal_add(self.total or 0, value)
 
@@ -1281,7 +1331,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     req.setdefault("dimensions", [])
     req.setdefault("filters", {})
     req.setdefault("audience", "internal")
-    known_at = req.get("known_at") or "9999-12-31T23:59:59Z"
+    known_at = _cutoff(conn, req.get("known_at"))   # an impossible cutoff is refused, never read as text (NB66)
     steps = []
     req.pop("witnessing", None)
     for k2 in [k2 for k2 in req if k2.startswith("_")]:
@@ -1851,6 +1901,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     cur = conn.execute(sql, args)
     names_out = [d[0] for d in cur.description]
     raw_rows = [dict(zip(names_out, r)) for r in cur.fetchall()]
+    if any([r.pop("_conflict", None) for r in raw_rows]):   # a list: every row loses the flag column
+        step("Q8 compile and run", "refused", "a measure has two values valid on its anchor day", s["sql_object"], "one value per fact")
+        return stop("refused: conflicting measure values")
     for row in raw_rows:
         for dim in req["dimensions"]:
             row[dim] = _dimension_label(row[dim])
@@ -2009,7 +2062,7 @@ class Joints:
 
 
 def _versions(conn, known_at, audience):
-    kat = known_at or "9999-12-31T23:59:59Z"
+    kat = _cutoff(conn, known_at)
     return {"data_cutoff": known_at or "now", "data_revision": data_revision(conn, kat), "definition_revision": definition_revision(conn),
             "definitions_read": "current (draft limit)", "holds_as_of": known_at or "now", "audience": audience}
 
@@ -2090,8 +2143,8 @@ def _dim_expr(f, raw, entity_expr, elsewhere=None, hold_span=""):
     if raw.startswith("(CASE WHEN"):
         e = raw if t == "none" else e
     other = " WHEN EXISTS (%s) THEN X'03'" % elsewhere if elsewhere else ""
-    return ("COALESCE(%s, CASE WHEN EXISTS (SELECT 1 FROM holds h WHERE h.entity = %s AND h.attr = '%s' AND h.held_at <= :k"
-            " AND (h.released_at IS NULL OR h.released_at > :k)%s) THEN X'01'%s ELSE X'02' END)"
+    return ("COALESCE(%s, CASE WHEN EXISTS (SELECT 1 FROM sem_holds h WHERE h.entity = %s AND h.attr = '%s' AND h.held_at <= :k"
+            " AND (h.closed_at IS NULL OR h.closed_at > :k)%s) THEN X'01'%s ELSE X'02' END)"
             % (e, entity_expr, f["source_attr"], hold_span, other))
 
 
@@ -2112,12 +2165,15 @@ def _compile(conn, s, req, fields, joins, known_at):
     paths = req.get("_paths") or {kk: [{"from": fact, "to": kk, "join_from": v, "cardinality": "many_to_one"}] for kk, v in joins.items()}
     series = _series(conn, fact) if any((fields[m]["source_attr"] or "").startswith("@") for m in meas) else None
     special = {}   # '@' sources: the calendar month and the entity-month key of a time-series fact
+    fact_day = None   # the tall read's anchor day for the fact's own attributes (NB68)
     rev_conflict_checks = []
     if s["form"] in ("tall", "tall_partitioned", "intake"):
         if s["form"] == "intake":
             # Round A (Antigravity): exploring the raw middle keeps the knowledge clock. Intake rows carry no time of
-            # their own, so a past cutoff sees only rows whose batch was admitted by then; still-staged rows are "now"
-            base = ("(SELECT entity, attr, value, valid_from, valid_to FROM intake WHERE :k >= '9999-12-31' OR batch_id IN"
+            # their own, so a past cutoff sees only rows whose batch was admitted by then; still-staged rows are "now",
+            # and now is the one end of time _cutoff gives, never any cutoff sorting after the text '9999-12-31' (NB66)
+            args["now"] = _cutoff(conn)
+            base = ("(SELECT entity, attr, value, valid_from, valid_to FROM intake WHERE :k >= :now OR batch_id IN"
                     " (SELECT batch_id FROM admitted_batches WHERE learned_at <= :k))")
             fbase = mbase = base
         else:
@@ -2179,10 +2235,12 @@ def _compile(conn, s, req, fields, joins, known_at):
             special = {"@month": "substr(c.m, 1, 7)", "@entity_month": "f.entity || '|' || substr(c.m, 1, 7)"}
         else:
             def fcol(a):
+                # One rule for the fact's own attributes (NB68): the rows valid on the fact's anchor day (every row
+                # when it has no anchor day), and two of them are a conflict, never one picked by a bare scalar subquery.
                 cond = "FROM %s x WHERE x.entity = f.entity AND x.attr = '%s'" % (fbase, a)
-                if has_loc:
-                    return "(CASE WHEN (SELECT COUNT(*) %s) > 1 THEN X'05' ELSE (SELECT value %s) END)" % (cond, cond)
-                return "(SELECT value %s)" % cond
+                if fact_day and a != fact_date_anchor:
+                    cond += " AND (%s IS NULL OR %s)" % (fact_day, covers_day("x.", fact_day))
+                return "(CASE WHEN (SELECT COUNT(*) %s) > 1 THEN X'05' ELSE (SELECT value %s) END)" % (cond, cond)
 
             def _single_attr(tbl, ent_sql, attr_name):
                 cond = "FROM %s x WHERE x.entity = %s AND x.attr = '%s'" % (tbl, ent_sql, attr_name)
@@ -2190,6 +2248,7 @@ def _compile(conn, s, req, fields, joins, known_at):
 
             frm = "(SELECT DISTINCT entity FROM %s WHERE entity LIKE '%s:%%') f" % (fbase, fact)
             joined_at[fact] = _single_attr(fbase, "f.entity", fact_date_anchor) if fact_date_anchor else None
+            fact_day = joined_at[fact] if fact_date_anchor and _source_type(conn, fact_date_anchor) == "date" else None
             for pth in paths.values():
                 last_o2m = max((i for i, hh in enumerate(pth) if hh["cardinality"] == "one_to_many"), default=-1)
                 if last_o2m < 0:
@@ -2414,7 +2473,10 @@ def _compile(conn, s, req, fields, joins, known_at):
         f = fields[n]
         if f["entity_kind"] == fact:
             src = f["source_attr"]
-            return (special[src] if src in special else fcol(src)), ent_f, None
+            other = None
+            if fact_day and src not in special and src != fact_date_anchor:   # held only at other times: say so
+                other = "SELECT 1 FROM %s z WHERE z.entity = f.entity AND z.attr = '%s'" % (fbase, src)
+            return (special[src] if src in special else fcol(src)), ent_f, other
         val, elsewhere = kcol(f["entity_kind"], f["source_attr"])
         return val, key_expr(f["entity_kind"])[0], elsewhere
 
@@ -2483,9 +2545,15 @@ def _compile(conn, s, req, fields, joins, known_at):
                 spans = conflict_by_ent.get(ent)
                 if spans and any(v2 != fk and _valid_on(vf2, vt2, day) for v2, vf2, vt2 in spans):
                     raise _ConflictingLink("conflicting single-owner reverse link on %s.%s" % (to_kind, jf))
+    # a fact measure with two values valid on its anchor day is a conflict (fcol), never a pick: one flag per fact row,
+    # computed on the raw measures before any path aggregates them (percentile, locality, semi-additive or SQL), so the
+    # planner refuses whichever path answers (NB68)
+    conflict = (" OR ".join('"_m_%s" IS X\'05\'' % m for m in meas)
+                if s["form"] in ("tall", "tall_partitioned", "intake") and meas else "0")
     if any(fields[m].get("locality") for m in meas):
         inner.append('%s AS "_loc_key"' % ent_f)
-        fact_outer = ['"%s"' % d for d in dims] + ['"_loc_key"'] + ['"_m_%s" AS "%s"' % (m, m) for m in meas]
+        fact_outer = ['"%s"' % d for d in dims] + ['"_loc_key"'] + ['"_m_%s" AS "%s"' % (m, m) for m in meas] + [
+            '(%s) AS "_conflict"' % conflict]
         sql = "SELECT %s FROM (SELECT %s FROM %s) q%s ORDER BY %s" % (
             ", ".join(fact_outer), ", ".join(inner), frm, " WHERE " + " AND ".join(where) if where else "",
             ", ".join('"%s"' % d for d in dims) or "1")
@@ -2496,17 +2564,20 @@ def _compile(conn, s, req, fields, joins, known_at):
             if fields[m]["additivity"] == "semi_additive":
                 inner.append('%s AS "_anchor_%s"' % (fcol(fields[m]["period_anchor"]), m))
                 semi_cols.append('"_anchor_%s"' % m)
-        fact_outer = ['"%s"' % d for d in dims] + ['"_m_%s" AS "%s"' % (m, m) for m in meas] + semi_cols
+        fact_outer = ['"%s"' % d for d in dims] + ['"_m_%s" AS "%s"' % (m, m) for m in meas] + semi_cols + [
+            '(%s) AS "_conflict"' % conflict]
         sql = "SELECT %s FROM (SELECT %s FROM %s) q%s ORDER BY %s" % (
             ", ".join(fact_outer), ", ".join(inner), frm, " WHERE " + " AND ".join(where) if where else "",
             ", ".join('"%s"' % d for d in dims) or "1")
         return sql, args
     if any(fields[m]["aggregation"] == "percentile" for m in meas):
-        fact_outer = ['"%s"' % d for d in dims] + ['"_m_%s" AS "%s"' % (m, m) for m in meas]
+        fact_outer = ['"%s"' % d for d in dims] + ['"_m_%s" AS "%s"' % (m, m) for m in meas] + ['(%s) AS "_conflict"' % conflict]
         sql = "SELECT %s FROM (SELECT %s FROM %s) q%s ORDER BY %s" % (
             ", ".join(fact_outer), ", ".join(inner), frm, " WHERE " + " AND ".join(where) if where else "",
             ", ".join('"%s"' % d for d in dims) or "1")
         return sql, args
+    if conflict != "0":
+        outer.append('MAX(%s) AS "_conflict"' % conflict)
     sql = "SELECT %s FROM (SELECT %s FROM %s) q%s%s ORDER BY %s" % (
         ", ".join(outer), ", ".join(inner), frm, " WHERE " + " AND ".join(where) if where else "",
         " GROUP BY " + ", ".join('"%s"' % d for d in dims) if dims else "", ", ".join('"%s"' % d for d in dims) or "1")
@@ -2751,7 +2822,7 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
     operations (INTERSECT, UNION, EXCEPT), so 'lacks' and 'not' are exact on a tall store. Every attribute an atom
     reads must be readable by the audience (deny by default). Returns the key set as a temp table, its count and the
     count for each atom, for an interface to draw."""
-    known_at = known_at or "9999-12-31T23:59:59Z"
+    known_at = _cutoff(conn, known_at)
     if not re.match(r"^[a-z_][a-z0-9_]*$", kind or "") or kind not in _kinds_declared(conn):
         return {"status": "'%s' is not a declared entity kind" % kind if re.match(r"^[\w.-]{1,40}$", kind or "") else "not a declared entity kind",
                 "kind": kind, "expr": expr}
@@ -2873,9 +2944,9 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
                 sql = "%s EXCEPT SELECT DISTINCT entity FROM %s WHERE attr = %s AND value IS NOT NULL" % (every, base, param(arg))
             elif fn == "held":
                 span = covers_day("", ":v") + " AND " if valid_on else ""
-                sql = ("SELECT DISTINCT entity FROM holds WHERE " + span +
+                sql = ("SELECT DISTINCT entity FROM sem_holds WHERE " + span +
                        "attr = %s AND entity LIKE '%s:%%' AND held_at <= :k"
-                       " AND (released_at IS NULL OR released_at > :k)" % (param(arg), kind))
+                       " AND (closed_at IS NULL OR closed_at > :k)" % (param(arg), kind))
                 sql += " INTERSECT " + every
             else:
                 if take() != "=":
@@ -3607,13 +3678,22 @@ def build_obt(conn, fact_kind, columns, anchor_attr, learned_at, audience="inter
     return rev
 
 
+def _month_index(month):
+    """A calendar month YYYY-MM (01..12, year 0001..9999) as a whole number y*12 + (m-1), or None when it isn't one.
+    Months are counted as numbers, never compared as text: text let 2026-13 loop forever and 9999-12 run on into
+    10000-01 (NB65)."""
+    if not isinstance(month, str) or not re.fullmatch(r"\d{4}-\d{2}", month, re.ASCII):
+        return None
+    y, m = int(month[:4]), int(month[5:7])
+    return y * 12 + m - 1 if y >= 1 and 1 <= m <= 12 else None
+
+
 def _months(first, last):
-    y, m = int(first[:4]), int(first[5:7])
-    out = []
-    while "%04d-%02d" % (y, m) <= last:
-        out.append("%04d-%02d" % (y, m))
-        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
-    return out
+    """Every calendar month from first to last inclusive (empty when last is before first). Both must be real months."""
+    a, b = _month_index(first), _month_index(last)
+    if a is None or b is None:
+        raise k.Refusal(["%r..%r isn't a span of calendar months (YYYY-MM, month 01-12)" % (first, last)])
+    return ["%04d-%02d" % (i // 12, i % 12 + 1) for i in range(a, b + 1)]
 
 
 def build_timeseries(conn, kind, learned_at, audience="internal"):
@@ -3629,16 +3709,14 @@ def build_timeseries(conn, kind, learned_at, audience="internal"):
     attrs = sorted({a for by in rows.values() for a in by})
     t = "ts_" + kind
     conn.execute("DROP TABLE IF EXISTS " + t)
-    conn.execute("CREATE TABLE %s (entity TEXT, month TEXT, %s)" % (t, ", ".join('"%s"' % a for a in attrs)))
+    conn.execute("CREATE TABLE %s (%s)" % (t, ", ".join(["entity TEXT", "month TEXT"] + ['"%s"' % a for a in attrs])))   # no entities: an empty series
     out = []
     months = _months(ser["first"], ser["last"])
     for i, m in enumerate(months):
-        start = m + "-01"
-        y, mo = int(m[:4]), int(m[5:7])
-        end = "%04d-%02d-01" % ((y + 1, 1) if mo == 12 else (y, mo + 1))
+        start, end = m + "-01", _month_end(m)   # both days included, as in covers_month
 
         def over(spans):
-            return [v for v, vf, vt in spans if (vf is None or vf < end) and (vt is None or vt >= start)]
+            return [v for v, vf, vt in spans if (vf is None or vf <= end) and (vt is None or vt >= start)]
         for e, by in sorted(rows.items()):
             if not over(by.get(ser["on"], [])):
                 continue
@@ -3706,7 +3784,7 @@ def _aux(conn, form, known_at, audience, valid_on, kind=None):
     span)."""
     if valid_on:
         return None
-    rev_now, rev_k = data_revision(conn), data_revision(conn, known_at or "9999-12-31T23:59:59Z")
+    rev_now, rev_k = data_revision(conn), data_revision(conn, known_at)
     for s in _rows(conn, "SELECT * FROM sem_surfaces WHERE form = ? AND approval = 'approved'", (form,)):
         of = (s.get("witness_of") or "|0").split("|")
         if (s["witness"] == "passed" and of[0] == s["built_at"] and int(of[1]) >= MIN_WITNESS and s["built_at"] == str(rev_now)
@@ -3730,7 +3808,7 @@ def _assemble(conn, kind, group_attr, group, chain_attr, anchor_attr, known_at=N
     """One nested document from the tall table as of known_at: the group's versions in chain order, each with its own
     attributes and, for every kind reachable by a single path, that entity's attributes valid on the anchor date."""
     asof = ("learned_at <= ? AND (superseded_at IS NULL OR superseded_at > ?) AND approval = 'approved'")
-    kat = known_at or "9999-12-31T23:59:59Z"
+    kat = _cutoff(conn, known_at)
 
     def rows_of(entity):
         by = {}
@@ -3740,8 +3818,21 @@ def _assemble(conn, kind, group_attr, group, chain_attr, anchor_attr, known_at=N
         return by
     ents = [r[0] for r in conn.execute("SELECT DISTINCT entity FROM store WHERE entity LIKE ? AND attr = ? AND value = ? AND %s"
                                        % asof, (kind + ":%", group_attr, group, kat, kat))]
-    if not ents:
+    members, ambiguous = [], []
+    for e in ents:   # membership is read on the version's anchor day, the tall rule below: a group value valid only in
+        by = rows_of(e)   # another year names another claim that day, and two valid that day are ambiguous (NB68)
+        anchors = by.get(anchor_attr, [])
+        at = anchors[0][0] if len(anchors) == 1 else None
+        vals = {x for x, vf, vt in by.get(group_attr, []) if at is None or _valid_on(vf, vt, at)}
+        if group in vals:
+            members.append(e)
+            if len(vals) > 1:
+                ambiguous.append(e)
+    if not members:
         return None
+    if ambiguous:
+        return {"group": group, "kind": kind, "group_attr": group_attr, "ambiguous": ambiguous}
+    ents = members
     reach = {}
     for e in _rows(conn, "SELECT DISTINCT substr(to_entity, 6) AS kk FROM sem_edges WHERE kind = ? AND approval = 'approved'", (P + "joins",)):
         found = join_paths(conn, kind, e["kk"])
@@ -3750,11 +3841,19 @@ def _assemble(conn, kind, group_attr, group, chain_attr, anchor_attr, known_at=N
     versions = {}
     for e in ents:
         by = rows_of(e)
-        at = by.get(anchor_attr, [(None,)])[0][0]
-        v = {"entity": e, "attrs": {a: x[0][0] for a, x in sorted(by.items())}, "related": {}}
+        anchors = by.get(anchor_attr, [])
+        at = anchors[0][0] if len(anchors) == 1 else None   # the tall read's anchor: one value, or none (then no filter)
+        attrs = {}
+        for a, spans in sorted(by.items()):   # the tall read's rule (NB68): values valid on the anchor day, two a conflict
+            vals = [x for x, vf, vt in spans if a == anchor_attr or at is None or _valid_on(vf, vt, at)]
+            if vals:
+                attrs[a] = vals[0] if len(vals) == 1 else "(conflict)"
+        v = {"entity": e, "attrs": attrs, "related": {}}
         for kk, pth in sorted(reach.items()):
             key = v["attrs"].get(pth[0]["join_from"])
             for h in pth[1:]:
+                if key == "(conflict)":
+                    break
                 vals = [x for x, vf, vt in rows_of(key).get(h["join_from"], []) if _valid_on(vf, vt, at)] if key else []
                 key = vals[0] if len(vals) == 1 else ("(conflict)" if vals else None)
             if not key or key == "(conflict)":
@@ -3789,8 +3888,9 @@ def build_documents(conn, kind, group_attr, chain_attr, anchor_attr, learned_at,
     conn.execute("CREATE TABLE %s (grp TEXT PRIMARY KEY, doc TEXT)" % t)
     groups = [r[0] for r in conn.execute("SELECT DISTINCT value FROM current WHERE entity LIKE ? AND attr = ? AND approval = 'approved'"
                                          " ORDER BY value", (kind + ":%", group_attr))]
-    conn.executemany("INSERT INTO %s VALUES (?, ?)" % t,
-                     [(g, json.dumps(_assemble(conn, kind, group_attr, g, chain_attr, anchor_attr), sort_keys=True)) for g in groups])
+    docs = [(g, _assemble(conn, kind, group_attr, g, chain_attr, anchor_attr)) for g in groups]
+    conn.executemany("INSERT INTO %s VALUES (?, ?)" % t,   # a group with no version on its anchor day has no document (NB68)
+                     [(g, json.dumps(d, sort_keys=True)) for g, d in docs if d is not None])
     _register(conn, "documents", {
         "tier": "A", "form": "document", "sql_object": "%s|%s|%s|%s|%s" % (t, kind, group_attr, chain_attr, anchor_attr),
         "covers": "*", "covers_kinds": kind, "built_at": str(rev), "clocks": "current", "approval_filter": "approved",
@@ -3822,6 +3922,10 @@ def document(conn, group, audience="internal", known_at=None, record=True, _use=
     if doc is None:
         j.step("D2 find", "refused", "no %s with %s = %s" % (kind, group_attr, group), "", "exists")
         return j.finish({"group": group}, "refused: not found", _versions(conn, known_at, audience))
+    if doc.get("ambiguous"):
+        j.step("D2 find", "refused", "%s valid in two groups on the anchor day: %s" % (group_attr, ", ".join(doc["ambiguous"][:3])),
+               "store", "one group per version on its anchor day")
+        return j.finish({"group": group}, "refused: ambiguous group membership", _versions(conn, known_at, audience))
     withheld = 0
     for v in doc["versions"]:
         keep = {a: x for a, x in v["attrs"].items() if _readable(conn, a, kind, audience)}
@@ -4255,7 +4359,7 @@ def profile(conn, audience="internal", top=12):
     for f in fields:
         base = "FROM current WHERE entity LIKE '%s:%%' AND attr = '%s' AND approval = 'approved'" % (f["entity_kind"], f["source_attr"])
         n, nd = conn.execute("SELECT COUNT(*), COUNT(DISTINCT %s) %s" % (tf(f), base)).fetchone()
-        held = conn.execute("SELECT COUNT(*) FROM holds WHERE attr = ? AND released_at IS NULL", (f["source_attr"],)).fetchone()[0]
+        held = conn.execute("SELECT COUNT(*) FROM sem_holds WHERE attr = ? AND closed_at IS NULL", (f["source_attr"],)).fetchone()[0]
         p = {"role": f["role"], "entity_kind": f["entity_kind"], "rows": n, "distinct": nd, "held": held}
         if f["role"] == "measure" and f["aggregation"] == "sum":
             vals = sorted(float(v) for (v,) in conn.execute("SELECT value %s" % base))
@@ -4577,7 +4681,7 @@ def trace(conn, entity, attr, known_at=None, audience="internal"):
     """One call that walks a value back to where it came from: every stored version (value, valid span, origin,
     approval, who approved it, when it was learned and superseded), the batch that admitted it, the delivery row it
     arrived on in intake, the admission run's receipt, any open holds, and the links into and out of the entity."""
-    known_at = known_at or "9999-12-31T23:59:59Z"
+    known_at = _cutoff(conn, known_at)
     if not _attr_readable(conn, entity, attr, audience, known_at=known_at):
         return {"entity": entity, "attr": attr, "status": "refused: audience", "audience": audience,
                 "versions": [], "holds": [], "links": [], "found": False}
@@ -4592,11 +4696,10 @@ def trace(conn, entity, attr, known_at=None, audience="internal"):
         run = conn.execute("SELECT run_id FROM admitted_batches WHERE batch_id = ?", (v["admitted_in"],)).fetchone()
         v["run"] = run[0] if run else None
         v["receipt"] = [dict(zip(("step", "name", "check", "result", "detail"), r)) for r in k.receipts(conn, run[0])] if run else []
-    holds = [dict(r) for r in _rows(conn, "SELECT * FROM holds WHERE entity = ? AND attr = ? AND held_at <= ?", (entity, attr, known_at))]
+    holds = [dict(r) for r in _rows(conn, "SELECT * FROM sem_holds WHERE entity = ? AND attr = ? AND held_at <= ?", (entity, attr, known_at))]
     for h in holds:
-        if h.get("released_at") and h["released_at"] > known_at:
-            h["released_at"] = None
-            h["released_by"] = None
+        if h["closed_at"] and h["closed_at"] > known_at:   # open as of known_at: neither released nor carried yet
+            h["released_at"] = h["released_by"] = h["carried_to"] = h["closed_at"] = None
     links = [dict(zip(("edge", "from", "kind", "to", "rule", "approval", "origin"), r)) for r in _links_as_of(conn, entity, known_at)]
     return {"entity": entity, "attr": attr, "status": "ok", "audience": audience, "versions": versions, "holds": holds, "links": links,
             "found": bool(versions or holds)}

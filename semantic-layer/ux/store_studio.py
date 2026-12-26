@@ -58,8 +58,10 @@ def payload(store):
         fail("%s isn't a DERPYBase store" % store)
     import io_core as ioc  # noqa: E402  (imports the reference kernel)
     import send_out  # noqa: E402
+    import semantic_layer as sl  # noqa: E402  (the open-holds rule, on the kernel's holds table)
     d = ioc.dictionary(conn)
-    holds = conn.execute("SELECT entity, attr, value, code FROM holds WHERE released_at IS NULL AND entity IS NOT NULL").fetchall()
+    holds = conn.execute("SELECT entity, attr, value, code FROM holds h WHERE entity IS NOT NULL AND "
+                         + sl.hold_open("h")).fetchall()   # a carried hold is one hold (NB67)
     tables = []
     for t in send_out.wide_tables(conn):
         cols = [(c, ty) for c, ty in t.columns if c not in (t.key[0], "derpy_status")]   # the key is "id", or derpy_record_id when the source had none

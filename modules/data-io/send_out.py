@@ -52,6 +52,7 @@ from collections import Counter, defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import io_core as ioc  # noqa: E402
+import semantic_layer as sl  # noqa: E402  (the open-holds rule; kernel/ is on the path through io_core)
 
 k = ioc.k
 ITYPE = ioc.type_map("kernel.to.interchange")
@@ -92,13 +93,10 @@ def _rows(conn, as_of):
 
 
 def _open_holds(conn, as_of):
-    q = ("SELECT entity, attr, value, source, origin, valid_from, valid_to, held_at, code FROM holds "
-         "WHERE released_at IS NULL AND entity IS NOT NULL")
-    args = []
-    if as_of:
-        q = ("SELECT entity, attr, value, source, origin, valid_from, valid_to, held_at, code FROM holds WHERE entity IS NOT NULL "
-             "AND held_at <= ? AND (released_at IS NULL OR released_at > ?)")
-        args = [as_of, as_of]
+    # open as the semantic layer defines it, on the kernel's holds table: a carried hold is one hold, not two (NB67)
+    q = ("SELECT entity, attr, value, source, origin, valid_from, valid_to, held_at, code FROM holds h "
+         "WHERE entity IS NOT NULL AND " + sl.hold_open("h", "?" if as_of else None))
+    args = [as_of, as_of] if as_of else []
     cur = conn.execute(q, args)
     return [dict(zip([d[0] for d in cur.description], r)) for r in cur.fetchall()]
 

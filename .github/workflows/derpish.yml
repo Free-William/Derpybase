@@ -4,7 +4,7 @@ name: derpish
 
 on:
   pull_request:
-    paths: ["modules/derpish/**", "modules/data-io/**", "kernel/semantic_layer.py", "semantic-layer/ux/build_store.py", "data/stage-a/inputs/**", "modules/groovy/loft/receipt/talk/**", "modules/tabletop/rows/**", "modules/door/rows/**", "modules/groovy/rows/**", "modules/groovy/loft/receipt/state/panels.csv", "modules/groovy/loft/loft.html", ".github/workflows/derpish.yml"]
+    paths: ["modules/derpish/**", "modules/data-io/**", "kernel/semantic_layer.py", "semantic-layer/ux/build_store.py", "data/stage-a/inputs/**", "modules/groovy/loft/receipt/talk/**", "modules/tabletop/rows/**", "modules/door/rows/**", "modules/groovy/rows/**", "modules/groovy/loft/receipt/state/panels.csv", "modules/groovy/loft/loft.html", "**/steps.csv", "modules/timelines/why-hard/tries/lut/implied.csv", ".github/workflows/derpish.yml"]
   push:
     branches: [master]
     paths: ["modules/derpish/**"]
@@ -30,6 +30,10 @@ jobs:
         run: python modules/derpish/test_ticketing.py
       - name: B35 differential corpus
         run: python modules/derpish/test_b35_probes.py
+      - name: Every decision chain is complete and has no dead arm (R9)
+        run: |
+          python modules/derpish/findings/chains/chains.py
+          python modules/derpish/findings/chains/test_chains.py
       - name: Lineage per value (R2), checked against leave-one-out
         run: python modules/derpish/findings/lineage/test_lineage.py
       - name: Views are current

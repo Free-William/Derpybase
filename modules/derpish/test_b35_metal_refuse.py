@@ -73,7 +73,7 @@ class MetalRefuseByNameTest(unittest.TestCase):
         T = dl.Language(packs=_all_packs())
 
         # 1. Zero-input program (previously emitted invalid ONNX referencing nonexistent valid_0)
-        lp_zero = _install(T, "zero_in", [{"name": "a", "word": "always", "args": ""}], "a", takes="")
+        lp_zero = _install(T, "zero_in", [{"name": "a", "word": "always", "args": "it"}], "a", takes="it")
         with self.assertRaises(NotImplementedError) as cm:
             to_onnx.TensorGraphBuilder(lp_zero, "zero_in").build_ir()
         self.assertIn("ONNX", str(cm.exception))
@@ -131,7 +131,7 @@ class MetalRefuseByNameTest(unittest.TestCase):
             self.assertIn("member", str(cm.exception))
 
         # 3. Zero-input program
-        lp_zero = _install(T, "zero_in_wgsl", [{"name": "a", "word": "always", "args": ""}], "a", takes="")
+        lp_zero = _install(T, "zero_in_wgsl", [{"name": "a", "word": "always", "args": "it"}], "a", takes="it")
         for variant in to_wgsl.VARIANTS:
             with self.assertRaises(NotImplementedError) as cm:
                 to_wgsl.WGSLWriter(lp_zero, variant).source()

@@ -14,6 +14,8 @@
 
 **Nothing in the frozen files changes now.** A later fix would be a new numbered revision with its own marks, and the old text and digests stay.
 
+**One post-freeze edit, recorded here (2026-12-25, PR 1166).** For privacy, the clock-change twins' local birth times in F-C2 moved to 05:47Z and 06:18Z (still 31 minutes apart, the second-born later, so no decision or rule changed), and a reader note saying so was added at the top of the file. It was not a numbered revision and carries no new marks. The validators' digest above is the text they accepted; the file's digest now is `4b98f3ecbe68aeb87860fe6461371f53ebf71c1e090014c53df4f5c12a677681`, which the Pinwheel bench (`testing/bench/pinwheel_bench.py`) pins, keeping the validated digest beside it.
+
 **What happens next:**
 1. Argon, the stage-A answer-key writer, runs check 6 as a non-builder, writes the key from the frozen inputs and decisions, and posts the key's SHA-256 **before** the primary build starts.
 2. Codex builds the primary stage-A store without reading `planted/`, and hashes its outputs.

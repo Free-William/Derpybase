@@ -296,6 +296,7 @@ scan loan,library-circulation,1,business/library circulation,verb
 scan visible,library-circulation,1,business/library circulation,verb
 score order,bi,3,business/reporting,verb
 scored kinds,tabletop,1,games/tabletop/in character,setting
+seat change,ticketing,1,business/ticketing,verb
 seats free,ticketing,1,business/ticketing,verb
 second day field,population-health,1,healthcare/population health,setting
 service span,service-hours,1,business/service hours,setting

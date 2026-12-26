@@ -26,3 +26,15 @@ offer seats,business/ticketing,13,enough,at least,ready free|ready people
 offer seats,business/ticketing,14,fits,held when,"bad|enough|""bad seat or group size"""
 offer seats,business/ticketing,15,taken,either,fits|ready people|0
 offer seats,business/ticketing,16,left,minus,ready free|taken
+seat change,business/ticketing,1,sale,is,"event|""S"""
+seat change,business/ticketing,2,cancel,is,"event|""C"""
+seat change,business/ticketing,3,known,either,sale|1|cancel
+seat change,business/ticketing,4,unknown,not,known
+seat change,business/ticketing,5,sold,minus,free|1
+seat change,business/ticketing,6,back,plus,free|1
+seat change,business/ticketing,7,balance,either,sale|sold|back
+seat change,business/ticketing,8,below,more than,0|balance
+seat change,business/ticketing,9,above,more than,balance|size
+seat change,business/ticketing,10,sales check,held when,"below|balance|""oversold"""
+seat change,business/ticketing,11,checked,held when,"above|sales check|""no seat to cancel"""
+seat change,business/ticketing,12,answer,held when,"unknown|checked|""unknown event"""

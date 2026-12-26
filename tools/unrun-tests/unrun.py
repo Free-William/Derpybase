@@ -3,6 +3,7 @@
 import argparse
 import csv
 import os
+import posixpath
 import re
 import subprocess
 import sys
@@ -46,17 +47,41 @@ def skip_for(path, skips):
     return None
 
 
-TEST_TOKEN = re.compile(r"[\w./-]*test_\w*\.py")
+# A test file named in a step: a token with nothing path-like before it (so "layer/test_layer.py" inside
+# "tools/code-layer/test_layer.py" is not a match), resolved against that step's working-directory and any cd in it.
+TEST_TOKEN = re.compile(r"(?<![\w./-])[\w./-]*test_\w*\.py")
 WORKDIR = re.compile(r"working-directory:\s*[\"']?([\w./-]+)")
+CD = re.compile(r"(?<![\w-])cd\s+[\"']?([\w./-]+)")
+COMMENT = re.compile(r"(^|\s)#.*$")
+STEP = re.compile(r"\s*- ")
+
+
+def steps(text):
+    """Split workflow text into list items (steps, mostly), with YAML and shell comments dropped."""
+    out, cur = [], []
+    for line in text.splitlines():
+        line = COMMENT.sub("", line)
+        if STEP.match(line) and cur:
+            out.append("\n".join(cur))
+            cur = []
+        cur.append(line)
+    if cur:
+        out.append("\n".join(cur))
+    return out
 
 
 def named_in_workflows(path, text):
-    """A workflow names a test by its repo path, by folder/file when it cds into a parent first, or by a bare or
-    relative name in a step that sets working-directory."""
-    if path in text or "/".join(path.split("/")[-2:]) in text:
-        return True
-    tokens = set(TEST_TOKEN.findall(text))
-    return any(os.path.normpath(os.path.join(wd, t)) == path for wd in set(WORKDIR.findall(text)) for t in tokens)
+    """A workflow names a test by its repo path, or by a path relative to the step's working-directory or a
+    folder the step cds into. Paths compare in git's forward-slash form on every OS."""
+    for step in steps(text):
+        tokens = TEST_TOKEN.findall(step)
+        if not tokens:
+            continue
+        wd = (WORKDIR.findall(step) or [""])[0]
+        bases = [wd] + [posixpath.join(wd, d) for d in CD.findall(step)]
+        if any(posixpath.normpath(posixpath.join(b, t)) == path for b in bases for t in tokens):
+            return True
+    return False
 
 
 def plan(tests, text, skips):
@@ -69,27 +94,50 @@ def plan(tests, text, skips):
     return run, skipped
 
 
-def command(path, repo=REPO):
-    """Run from the repository root, as the workflows do (a few suites import siblings by repo path)."""
+MAIN = re.compile(r"""^if\s+__name__\s*==\s*['"]__main__['"]\s*:(.*)""", re.M | re.S)
+OWN_RUNNER = re.compile(r"unittest\.main|pytest\.main")
+
+
+def commands(path, repo=REPO):
+    """How to run a file, from the repository root as the workflows do. A file with its own __main__ block, or
+    one that checks at import time, runs as the script it was written as. pytest also runs it when the script
+    would leave tests out: a test function the file never calls, or TestCases with no unittest/pytest runner."""
     with open(os.path.join(repo, path), encoding="utf-8") as f:
         body = f.read()
-    # pytest only for a file of bare test functions or TestCases with no runner of its own; a file with a
-    # __main__ block, or one that runs its checks at import time, runs as the script it was written as.
-    script = "__main__" in body or not re.search(r"^(def test_|class \w+\(.*TestCase)", body, re.M)
+    main = MAIN.search(body)
+    funcs = re.findall(r"^def (test_\w+)", body, re.M)
+    cases = re.search(r"^class \w+\(.*TestCase", body, re.M)
+    if not main:
+        script, pytest = not (funcs or cases), bool(funcs or cases)
+    else:
+        own = OWN_RUNNER.search(main.group(1))
+        uncalled = [n for n in funcs if len(re.findall(r"\b%s\b" % n, body)) < 2]
+        script, pytest = True, bool(not own and (uncalled or cases))
+    out = []
     if script:
-        return [sys.executable, path]
-    return [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", path]
+        out.append([sys.executable, path])
+    if pytest:
+        out.append([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", path])
+    return out
 
 
 def attempt(path, cwd, timeout):
-    cmd = command(path)
-    if cwd != REPO:
-        cmd = cmd[:-1] + [os.path.basename(path)]
-    try:
-        return subprocess.run(cmd, cwd=cwd, capture_output=True, stdin=subprocess.DEVNULL, text=True, timeout=timeout)
-    except subprocess.TimeoutExpired as e:
-        out = (e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
-        return subprocess.CompletedProcess(cmd, 124, out, "timed out after %ss" % timeout)
+    """Run each command for path in cwd; the first failure is the result. pytest's "no tests collected" (5)
+    counts as a pass, since the script run already covered the file."""
+    res = None
+    for cmd in commands(path):
+        if cwd != REPO:
+            cmd = cmd[:-1] + [os.path.basename(path)]
+        try:
+            res = subprocess.run(cmd, cwd=cwd, capture_output=True, stdin=subprocess.DEVNULL, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired as e:
+            out = (e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+            return subprocess.CompletedProcess(cmd, 124, out, "timed out after %ss" % timeout)
+        if res.returncode == 5 and "pytest" in cmd:
+            res = subprocess.CompletedProcess(cmd, 0, res.stdout, res.stderr)
+        if res.returncode:
+            return res
+    return res
 
 
 def main(argv=None):

@@ -1,0 +1,6 @@
+case,tree,ancestor,expected
+branch,icd10,E11,6
+rollup,icd10,E08-E13,7
+leaf,icd10,J45.0,1
+deep,chain,n0,64
+cycle,bad,A,cycle

@@ -1,0 +1,4 @@
+source,target,relationship,end,why
+0,1,sibling,,A fellow member under the household system's person ID with no reverse row
+1,2,former spouse,previous_month,Ended before the final snapshot
+2,2,sibling,,Bad self-link visible only after resolving the alias

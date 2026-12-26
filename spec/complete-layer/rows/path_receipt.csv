@@ -1,0 +1,5 @@
+field,grain,meaning,witness
+rule,via atom and step,Relationship with direction or the terminal comparison,kernel/test_path_receipt.py
+in,via atom and step,Distinct source keys before this step starting with the approved as-of universe,kernel/test_path_receipt.py
+out,via atom and step,Distinct source keys reaching this prefix. The final row equals the atom count,kernel/test_path_receipt.py
+dropped,via atom and step,Source keys lost at this rule. Branches do not sum across Boolean expressions,kernel/test_path_receipt.py

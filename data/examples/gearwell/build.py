@@ -26,6 +26,7 @@ import score  # noqa: E402
 import reality_plant  # noqa: E402
 import reality_blind_antigravity  # noqa: E402
 import sim  # noqa: E402
+import relatives
 
 
 def write_gz(path, rows, cols=None):
@@ -164,6 +165,7 @@ def main(argv=None):
         wr = csv.DictWriter(f, ["delivery_month", "feed", "file", "rows", "bytes", "sha256"])
         wr.writeheader()
         wr.writerows(manifest)
+    relatives.write(a.out, (m["mid"] for m in kept), sample, s["seed"], s["first_month"], s["last_month"])
     rows = sum(x["rows"] for x in manifest)
     print("done in %.0fs: %d members (%d kept), %d staging files, %d rows; answer key in %s" % (
         time.time() - t0, len(w.members), len(kept), len(manifest), rows, ak))

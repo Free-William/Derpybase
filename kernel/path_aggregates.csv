@@ -1,0 +1,5 @@
+atom,measure,operation,grain
+count_via,no,count,subject and reached fact
+sum_via,yes,sum,subject and reached fact
+min_via,yes,min,subject and reached fact
+max_via,yes,max,subject and reached fact

@@ -1,0 +1,4 @@
+window,anchor,length,unit
+new,learned_at,30,day
+recent,learned_at,90,day
+year,learned_at,12,month

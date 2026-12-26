@@ -1,0 +1,2 @@
+path,excluded
+via(~kin_member/relative_key/~stay_member{admit_date within 30 days}),member:M5

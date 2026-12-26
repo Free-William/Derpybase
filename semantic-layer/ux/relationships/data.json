@@ -1,0 +1,259 @@
+{
+ "as_of": "2026-06-30",
+ "question": "plan_code = A and first_seen(plan_code, recent) and (via(~kin_member/relative_key) or via(~relative_key/kin_member)) and (via(~kin_member/relative_key{via(~stay_member{admit_date within 30 days})}) or via(~relative_key/kin_member{via(~stay_member{admit_date within 30 days})})) and via(~claim_member{dx_code in valueset(diabetes_care, service_date) and service_date within 12 months})",
+ "funnel": [
+  {
+   "label": "Every member",
+   "rule": "plan_code = A",
+   "why": "everyone on file on the as-of date",
+   "count": 12,
+   "dropped": [],
+   "keys": [
+    "member:M1",
+    "member:M10",
+    "member:M11",
+    "member:M12",
+    "member:M2",
+    "member:M3",
+    "member:M4",
+    "member:M5",
+    "member:M6",
+    "member:M7",
+    "member:M8",
+    "member:M9"
+   ]
+  },
+  {
+   "label": "Recently added",
+   "rule": "first_seen(plan_code, recent)",
+   "why": "first seen in the store within 90 days (first_seen, Codex on BEAST)",
+   "count": 6,
+   "dropped": [
+    {
+     "key": "member:M10",
+     "why": "not recently added"
+    },
+    {
+     "key": "member:M12",
+     "why": "not recently added"
+    },
+    {
+     "key": "member:M2",
+     "why": "not recently added"
+    },
+    {
+     "key": "member:M4",
+     "why": "not recently added"
+    },
+    {
+     "key": "member:M7",
+     "why": "not recently added"
+    },
+    {
+     "key": "member:M8",
+     "why": "not recently added"
+    }
+   ],
+   "keys": [
+    "member:M1",
+    "member:M11",
+    "member:M3",
+    "member:M5",
+    "member:M6",
+    "member:M9"
+   ]
+  },
+  {
+   "label": "With a relative",
+   "rule": "(via(~kin_member/relative_key) or via(~relative_key/kin_member))",
+   "why": "an active relative link either way; a self-link never counts",
+   "count": 4,
+   "dropped": [
+    {
+     "key": "member:M5",
+     "why": "only linked to themself (bad data)"
+    },
+    {
+     "key": "member:M6",
+     "why": "the link ended on 2026-04-30"
+    }
+   ],
+   "keys": [
+    "member:M1",
+    "member:M11",
+    "member:M3",
+    "member:M9"
+   ]
+  },
+  {
+   "label": "Whose relative was hospitalized",
+   "rule": "(via(~kin_member/relative_key{via(~stay_member{admit_date within 30 days})}) or via(~relative_key/kin_member{via(~stay_member{admit_date within 30 days})}))",
+   "why": "the relative's stay began within 30 days",
+   "count": 3,
+   "dropped": [
+    {
+     "key": "member:M9",
+     "why": "relative's stay was in January"
+    }
+   ],
+   "keys": [
+    "member:M1",
+    "member:M11",
+    "member:M3"
+   ]
+  },
+  {
+   "label": "Who qualify themselves",
+   "rule": "via(~claim_member{dx_code in valueset(diabetes_care, service_date) and service_date within 12 months})",
+   "why": "a diabetes-care code on the claim's own date, within 12 months",
+   "count": 2,
+   "dropped": [
+    {
+     "key": "member:M3",
+     "why": "E13.1 joined the value set after the claim"
+    }
+   ],
+   "keys": [
+    "member:M1",
+    "member:M11"
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "id": "member:M1",
+   "match": true,
+   "stay": null
+  },
+  {
+   "id": "member:M10",
+   "match": false,
+   "stay": "2026-01-10"
+  },
+  {
+   "id": "member:M11",
+   "match": true,
+   "stay": null
+  },
+  {
+   "id": "member:M12",
+   "match": false,
+   "stay": "2026-06-28"
+  },
+  {
+   "id": "member:M2",
+   "match": false,
+   "stay": "2026-06-20"
+  },
+  {
+   "id": "member:M3",
+   "match": false,
+   "stay": null
+  },
+  {
+   "id": "member:M4",
+   "match": false,
+   "stay": "2026-06-20"
+  },
+  {
+   "id": "member:M5",
+   "match": false,
+   "stay": "2026-06-25"
+  },
+  {
+   "id": "member:M6",
+   "match": false,
+   "stay": null
+  },
+  {
+   "id": "member:M7",
+   "match": false,
+   "stay": "2026-06-10"
+  },
+  {
+   "id": "member:M8",
+   "match": false,
+   "stay": null
+  },
+  {
+   "id": "member:M9",
+   "match": false,
+   "stay": null
+  }
+ ],
+ "edges": [
+  {
+   "source": "member:M1",
+   "target": "member:M2",
+   "label": "sibling"
+  },
+  {
+   "source": "member:M3",
+   "target": "member:M4",
+   "label": "sibling"
+  },
+  {
+   "source": "member:M8",
+   "target": "member:M2",
+   "label": "cousin"
+  },
+  {
+   "source": "member:M9",
+   "target": "member:M10",
+   "label": "sibling"
+  },
+  {
+   "source": "member:M12",
+   "target": "member:M11",
+   "label": "sibling"
+  }
+ ],
+ "self_links": [
+  "kin:K3"
+ ],
+ "tree": [
+  {
+   "node": "E11.9",
+   "parent": "E11"
+  },
+  {
+   "node": "E11",
+   "parent": "E08-E13"
+  },
+  {
+   "node": "E13.1",
+   "parent": "E13"
+  },
+  {
+   "node": "E13",
+   "parent": "E08-E13"
+  },
+  {
+   "node": "J45.0",
+   "parent": "J45"
+  }
+ ],
+ "tree_counts": {
+  "E11.9": 6,
+  "E11": 6,
+  "E08-E13": 7,
+  "E13.1": 1,
+  "E13": 1,
+  "J45.0": 1,
+  "J45": 1
+ },
+ "flips": [
+  {
+   "shape": "Tall key set",
+   "count": 2
+  },
+  {
+   "shape": "Network (matched nodes)",
+   "count": 2
+  },
+  {
+   "shape": "Receipt, last hop",
+   "count": 2
+  }
+ ]
+}

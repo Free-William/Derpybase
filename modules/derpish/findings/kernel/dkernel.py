@@ -34,7 +34,8 @@ LANE_LO, LANE_HI = -2**31, 2**31 - 1     # an open start / open end, in day numb
 
 
 def rows(name):
-    return list(csv.DictReader(open(os.path.join(HERE, name), encoding="utf-8")))
+    with open(os.path.join(HERE, name), encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
 
 
 def chain_rows(start):
@@ -96,7 +97,7 @@ def facts(conn, data, learned_at=None):
     day = [f or (learned_at[:10] if learned_at else None) for f in vf]
     tk = list(zip(attr, day))
     T = {k: term_facts(conn, *k) for k in set(tk)}
-    over = K._overlaps(data)
+    over = {k[:3] for k in K._overlaps(data)}   # the kernel keys overlaps by retry sequence too; outside a retry it is 0
     groups = {}
     for k, v in zip(zip(ent, attr, vf), zip(value, vt)):
         groups.setdefault(k, set()).add(v)
@@ -118,6 +119,149 @@ def facts(conn, data, learned_at=None):
             "value": value,
             "blank ok": [int(T[k][3]) for k in tk],
             "in domain": [dom[k] for k in zip(tk, value)]}
+
+
+# ---------------------------------------------------------------- fact guarantees: declared in facts.csv (std-R10)
+
+_CONSTS = {"LANE_LO": LANE_LO, "LANE_HI": LANE_HI}
+
+
+def _parse_atom(text):
+    t = text.strip()
+    if t in _CONSTS:
+        return _CONSTS[t]
+    if t.lstrip("-").isdigit():
+        return int(t)
+    return t
+
+
+def _is_int(v):
+    return type(v) is int
+
+
+def _is_blank(v):
+    return v is None or (isinstance(v, str) and v.strip() == "")
+
+
+def _parse_cond(text, known_facts):
+    text = text.strip()
+    for suffix, want_blank in ((" is blank", True), (" is nonblank", False)):
+        if text.endswith(suffix):
+            col = text[:-len(suffix)].strip()
+            if col not in known_facts:
+                raise ValueError("unknown fact %r in condition %r" % (col, text))
+            return ("blank", col, want_blank)
+    for op in ("!=", "="):
+        if op in text:
+            col, val = text.split(op, 1)
+            col = col.strip()
+            if col not in known_facts:
+                raise ValueError("unknown fact %r in condition %r" % (col, text))
+            return (op, col, _parse_atom(val))
+    raise ValueError("unsupported guarantee condition: %r" % (text,))
+
+
+def parse_guarantees(fact_rows=None):
+    """Parse the `guarantees` column of every row in facts.csv. Fails closed if any fact lacks a guarantee or uses
+    unknown syntax or references an undeclared fact column."""
+    fact_rows = rows("facts.csv") if fact_rows is None else fact_rows
+    if not fact_rows:
+        raise ValueError("facts.csv has no rows")
+    known = [r["fact"].strip() for r in fact_rows]
+    if len(set(known)) != len(known) or any(not k for k in known):
+        raise ValueError("facts.csv has blank or duplicate fact names")
+    known_set = set(known)
+    parsed = {}
+    for r in fact_rows:
+        fact = r["fact"].strip()
+        raw = (r.get("guarantees") or "").strip()
+        if not raw:
+            raise ValueError("fact %r declares no guarantees in facts.csv" % (fact,))
+        clauses = []
+        for part in (c.strip() for c in raw.split(";")):
+            if not part:
+                raise ValueError("empty guarantee clause on fact %r" % (fact,))
+            if part == "int":
+                clauses.append(("int", part))
+            elif part == "text_or_none":
+                clauses.append(("text_or_none", part))
+            elif part.startswith("in "):
+                vals = [_parse_atom(x) for x in part[3:].split("|") if x.strip() != ""]
+                if not vals:
+                    raise ValueError("empty 'in' list on fact %r" % (fact,))
+                clauses.append(("in", part, tuple(vals)))
+            elif part.startswith("min "):
+                clauses.append(("min", part, _parse_atom(part[4:])))
+            elif part.startswith("range ") and ".." in part[6:]:
+                lo, hi = part[6:].split("..", 1)
+                clauses.append(("range", part, _parse_atom(lo), _parse_atom(hi)))
+            elif part.startswith("when ") and " then " in part:
+                cond_s, then_s = part[5:].split(" then ", 1)
+                conds = [_parse_cond(c, known_set) for c in cond_s.split(" and ")]
+                then_s = then_s.strip()
+                if not then_s.startswith("="):
+                    raise ValueError("unsupported guarantee target %r on fact %r" % (then_s, fact))
+                clauses.append(("when", part, tuple(conds), _parse_atom(then_s[1:])))
+            else:
+                raise ValueError("unsupported guarantee clause %r on fact %r" % (part, fact))
+        parsed[fact] = clauses
+    return parsed
+
+
+def _cond_holds(cond, cols, i):
+    kind, col, val = cond
+    cur = cols[col][i]
+    if kind == "blank":
+        return _is_blank(cur) is val
+    if kind == "=":
+        return type(cur) is type(val) and cur == val
+    return not (type(cur) is type(val) and cur == val)
+
+
+def check_guarantees(cols, fact_rows=None):
+    """Check every fact column in `cols` against the guarantees declared in facts.csv.
+    Returns a list of (fact, clause, row_index, detail) violations (empty when all hold)."""
+    parsed = parse_guarantees(fact_rows)
+    violations = []
+    missing = sorted(set(parsed) - set(cols))
+    extra = sorted(set(cols) - set(parsed))
+    if missing:
+        violations.append(("<table>", "schema", -1, "missing fact columns: %s" % ", ".join(missing)))
+    if extra:
+        violations.append(("<table>", "schema", -1, "undeclared fact columns: %s" % ", ".join(extra)))
+    if violations:
+        return violations
+    lengths = {k: len(v) for k, v in cols.items()}
+    if len(set(lengths.values())) > 1:
+        return [("<table>", "length", -1, "mismatched column lengths: %r" % (lengths,))]
+    n = next(iter(lengths.values()), 0)
+    for fact, clauses in parsed.items():
+        col = cols[fact]
+        for cl in clauses:
+            kind, raw = cl[0], cl[1]
+            for i in range(n):
+                v = col[i]
+                if kind == "int":
+                    if not _is_int(v):
+                        violations.append((fact, raw, i, "got %r (%s)" % (v, type(v).__name__)))
+                elif kind == "text_or_none":
+                    if v is not None and not isinstance(v, str):
+                        violations.append((fact, raw, i, "got %r (%s)" % (v, type(v).__name__)))
+                elif kind == "in":
+                    if not any(type(v) is type(a) and v == a for a in cl[2]):
+                        violations.append((fact, raw, i, "got %r not in %r" % (v, cl[2])))
+                elif kind == "min":
+                    if not _is_int(v) or v < cl[2]:
+                        violations.append((fact, raw, i, "got %r < %r" % (v, cl[2])))
+                elif kind == "range":
+                    if not _is_int(v) or not (cl[2] <= v <= cl[3]):
+                        violations.append((fact, raw, i, "got %r outside %r..%r" % (v, cl[2], cl[3])))
+                elif kind == "when":
+                    if all(_cond_holds(c, cols, i) for c in cl[2]):
+                        want = cl[3]
+                        if not (type(v) is type(want) and v == want):
+                            violations.append((fact, raw, i, "expected %r, got %r" % (want, v)))
+    return violations
 
 
 def as_rows(cols):
@@ -286,7 +430,8 @@ def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
         if not data or any(r[2].startswith("term:") and r[3] in K.SEED_TERM_ATTRS for r in data) or \
                 conn.execute("SELECT 1 FROM admitted_batches WHERE batch_id = ?", (batch_id,)).fetchone() or \
                 K._time_problem(conn, learned_at) or \
-                any(K._name_problem("entity ID", r[2]) or K._name_problem("attribute name", r[3]) for r in data):
+                any(K._name_problem("entity ID", r[2]) or K._name_problem("attribute name", r[3])
+                    or (r[2][:5] in ("term:", "edge:") and K._name_problem("name", r[2][5:])) for r in data):
             return K.admit(conn, batch_id, learned_at)   # the paths this fork doesn't lower: the kernel answers
         ihash = K._input_hash(data, policy)
         data = sorted(data, key=K._authority(policy))
@@ -327,39 +472,65 @@ def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
             # the store form is the gate row's own: 'as given' or 'nothing' (a declared blank), per gate.csv
             stores = {r[0]: gate[o]["stores"] for r, o in zip(data, out)}
             norm = lambda r: None if stores[r[0]] == "nothing" else r[4]
+            # The kernel writes each row in data order, so holds, fresh keys and the kernel store step are done in
+            # runs of one kind, in that order: hold ids, stmt ids and outcome order match the kernel's exactly (C66
+            # audit KERN-4: all holds, then all fresh rows, then the slow ones swapped ids on mixed batches). Fresh
+            # keys still go in bulk, one INSERT ... SELECT per run.
+            segments = []
             for r, o in zip(data, out):
-                if gate[o]["kind"] == "hold":
+                kind = gate[o]["kind"]
+                if kind == "hold":
                     hold_rows.append((r, o))
-                elif gate[o]["kind"] == "admit":
+                    item = ("hold", (r, o))
+                elif kind == "admit":
                     key = (r[2], r[3], r[7] or "")
-                    (slow if key in cur or n_admit[key] > 1 else fresh).append(r)
-            base = conn.execute("SELECT IFNULL(MAX(hold_id), 0) FROM holds").fetchone()[0]
-            conn.executemany("INSERT INTO holds (hold_id, batch_id, source_row, entity, attr, value, source, origin, valid_from,"
-                             " valid_to, code, reason, held_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                             [(base + i + 1, batch_id, r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], gate[o]["outcome"],
-                               _say(gate[o], r, None, {}), learned_at) for i, (r, o) in enumerate(hold_rows)])
-            conn.executemany("INSERT INTO outcomes VALUES (?,?,?,?,?,?,?,?,?)",
-                             [(batch_id, r[1], r[2], r[3], "held", base + i + 1, r[4], r[5], r[6]) for i, (r, o) in enumerate(hold_rows)])
-            held = len(hold_rows)
+                    kind = "slow" if key in cur or n_admit[key] > 1 else "fresh"
+                    (slow if kind == "slow" else fresh).append(r)
+                    item = (kind, r)
+                else:
+                    continue
+                if segments and segments[-1][0] == item[0]:
+                    segments[-1][1].append(item[1])
+                else:
+                    segments.append((item[0], [item[1]]))
             auto = policy["auto_approve"]
-            # fresh keys in bulk, inside SQLite: a list of row ids, then one INSERT ... SELECT per table
-            base = conn.execute("SELECT IFNULL(MAX(stmt_id), 0) FROM store").fetchone()[0]
             conn.execute("CREATE TEMP TABLE IF NOT EXISTS dk_fresh (row_id INTEGER PRIMARY KEY, k INTEGER, raw INTEGER)")
-            conn.execute("DELETE FROM dk_fresh")
-            conn.executemany("INSERT INTO dk_fresh VALUES (?,?,?)", [(r[0], i + 1, norm(r) is not None) for i, r in enumerate(fresh)])
             v = "CASE WHEN f.raw THEN i.value END"   # Python's own blank test (str.strip), so SQL never decides it
-            conn.execute("INSERT INTO store (stmt_id, entity, attr, value, source, origin, approval, approved_by, valid_from,"
-                         " valid_to, learned_at, came_from, admitted_in) SELECT ? + f.k, i.entity, i.attr, %s, i.source, i.origin,"
-                         " CASE WHEN i.origin IN (%s) THEN 'approved' ELSE 'proposed' END,"
-                         " CASE WHEN i.origin IN (%s) THEN ? END, i.valid_from, i.valid_to, ?, ?, ?"
-                         " FROM dk_fresh f JOIN intake i USING (row_id) ORDER BY f.k"
-                         % (v, ",".join("?" * len(auto)), ",".join("?" * len(auto))),
-                         (base, *auto, *auto, policy["name"], learned_at, run_id, batch_id))
-            conn.execute("INSERT INTO outcomes SELECT ?, i.source_row, i.entity, i.attr, 'admitted', ? + f.k, %s, i.source,"
-                         " i.origin FROM dk_fresh f JOIN intake i USING (row_id) ORDER BY f.k" % v, (batch_id, base))
-            admitted = len(fresh)
-            for r in slow:   # keys with a current row, or several rows in this unit: the kernel's own store step (C6)
-                admitted += K._write(conn, batch_id, r[1], r[2], r[3], norm(r), r[5], r[6], policy, r[7], r[8], learned_at, run_id)
+            for kind, items in segments:
+                if kind == "hold":
+                    base = conn.execute("SELECT IFNULL(MAX(hold_id), 0) FROM holds").fetchone()[0]
+                    # the hold's place in write order, as the kernel's _hold records it (v0.3.8: never minutes)
+                    after = conn.execute("SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE admitted_in <> ?",
+                                         (batch_id,)).fetchone()[0]
+                    conn.executemany("INSERT INTO holds (hold_id, batch_id, source_row, entity, attr, value, source, origin,"
+                                     " valid_from, valid_to, code, reason, held_at, after_stmt)"
+                                     " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                     [(base + i + 1, batch_id, r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8],
+                                       gate[o]["outcome"], _say(gate[o], r, None, {}), learned_at, after)
+                                      for i, (r, o) in enumerate(items)])
+                    conn.executemany("INSERT INTO outcomes VALUES (?,?,?,?,?,?,?,?,?)",
+                                     [(batch_id, r[1], r[2], r[3], "held", base + i + 1, r[4], r[5], r[6])
+                                      for i, (r, o) in enumerate(items)])
+                    held += len(items)
+                elif kind == "fresh":
+                    base = conn.execute("SELECT IFNULL(MAX(stmt_id), 0) FROM store").fetchone()[0]
+                    conn.execute("DELETE FROM dk_fresh")
+                    conn.executemany("INSERT INTO dk_fresh VALUES (?,?,?)",
+                                     [(r[0], i + 1, norm(r) is not None) for i, r in enumerate(items)])
+                    conn.execute("INSERT INTO store (stmt_id, entity, attr, value, source, origin, approval, approved_by, valid_from,"
+                                 " valid_to, learned_at, came_from, admitted_in) SELECT ? + f.k, i.entity, i.attr, %s, i.source, i.origin,"
+                                 " CASE WHEN i.origin IN (%s) THEN 'approved' ELSE 'proposed' END,"
+                                 " CASE WHEN i.origin IN (%s) THEN ? END, i.valid_from, i.valid_to, ?, ?, ?"
+                                 " FROM dk_fresh f JOIN intake i USING (row_id) ORDER BY f.k"
+                                 % (v, ",".join("?" * len(auto)), ",".join("?" * len(auto))),
+                                 (base, *auto, *auto, policy["name"], learned_at, run_id, batch_id))
+                    conn.execute("INSERT INTO outcomes SELECT ?, i.source_row, i.entity, i.attr, 'admitted', ? + f.k, %s, i.source,"
+                                 " i.origin FROM dk_fresh f JOIN intake i USING (row_id) ORDER BY f.k" % v, (batch_id, base))
+                    admitted += len(items)
+                else:
+                    for r in items:   # keys with a current row, or several rows in this unit: the kernel's own store step (C6)
+                        admitted += K._write(conn, batch_id, r[1], r[2], r[3], norm(r), r[5], r[6], policy, r[7], r[8],
+                                             learned_at, run_id)
             steps.append(("gate data rows", "intake data", "store, holds", "complete approved term; type; domain; conflicts held",
                           "pass", ""))
             conn.execute("INSERT INTO admitted_batches VALUES (?,?,?,?,?)", (batch_id, run_id, learned_at, ihash, policy["name"]))

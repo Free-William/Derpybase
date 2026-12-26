@@ -35,6 +35,8 @@ jobs:
         run: python modules/derpish/findings/metal/test_keep_count.py
       - name: WebGPU (WGSL) and NPU (ONNX) rungs still generate from the rows
         run: python modules/derpish/findings/metal/test_m38.py
+      - name: C53/C66 metal-rungs audit regressions (lower, back ends, piles, chooser, dkernel)
+        run: python modules/derpish/findings/metal/test_c53_fixes.py
       - name: Scaled WebGPU runs are checked against the 20K base, tile by tile
         working-directory: modules/derpish/findings/metal
         run: node test_compare_tiles.cjs

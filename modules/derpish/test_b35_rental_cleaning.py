@@ -12,6 +12,8 @@ class RentalCleaning(unittest.TestCase):
     def test_schedules(self):
         lang = dl.Language(packs=["booking"])
         key = "rental summary", "calendar/booking"
+        for state in ("unstated", "approved"):
+            self.assertIsInstance(dl.run(lang, *key, {"rows": []}, data=state), dl.Held)
         generated = cp.load_python(lang, *key)
 
         def check(rows):
@@ -22,7 +24,7 @@ class RentalCleaning(unittest.TestCase):
 
             high = peak(True)
             want = dict(peak=high, short=max(0, high - 3), over=int(high > 3))
-            self.assertEqual(dl.run(lang, *key, {"rows": rows}), want, rows)
+            self.assertEqual(dl.run(lang, *key, {"rows": rows}, data="sandbox"), want, rows)
             self.assertEqual(generated(rows), want, rows)
             return want["short"], high > 3 >= peak(False)
 

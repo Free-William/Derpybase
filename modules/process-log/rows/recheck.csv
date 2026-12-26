@@ -1,0 +1,7 @@
+kind,recheck_after_days,why
+memory,90,"A remembered lesson or house note drifts as the work moves; a season is long enough to be useful and short enough to catch drift"
+data,180,"Rubrics and bars change slowly, but a bar nobody has looked at for half a year may no longer be the bar we hold"
+user,365,"Who a person is and how they like to work changes slowly; once a year keeps it honest without nagging"
+feedback,180,"Feedback on how to work holds until the work changes shape; half a year is when old advice starts to mislead"
+project,30,"Project state (who is doing what, what is merged) goes stale fastest; a month-old project note is usually wrong somewhere"
+reference,90,"Pointers to files, tools and places break as things move; check them each season"

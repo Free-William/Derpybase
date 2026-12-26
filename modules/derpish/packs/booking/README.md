@@ -31,4 +31,5 @@ A booking occupies its units from pickup until, but excluding, `end + clean`. Re
 If two units return at slot 2 and two leave then, immediate reuse gives a peak of two.
 One slot of cleaning on the first booking gives `{"peak":4,"short":1,"over":1}`.
 The program checks each pickup against all bookings because demand can rise only at pickups.
+These four programs are proposed. Use `data="sandbox"` with practice rows in `derpish.run`.
 Run `python3 modules/derpish/test_b35_rental_cleaning.py` to compare with a slot scan.

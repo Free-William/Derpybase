@@ -63,8 +63,11 @@ class PathAmounts(unittest.TestCase):
         # B3: the same amount written two ways is one amount
         sl.admit_rows(self.db, 'fmt', [('stay:S1', 'paid', '60.00', '2026-01-01', None)], '2026-06-03T00:00:00Z', origin='observed')
         self.assertEqual(r.keys(self.db, sl.keyset(self.db, expr, 'member', valid_on=r.AS_OF)), ['member:M1'])
-        # B3: two different amounts on one fact refuse, also under 'not'
-        sl.admit_rows(self.db, 'clash', [('stay:S2', 'paid', '100', '2026-01-01', None)], '2026-06-04T00:00:00Z', origin='observed')
+        # B3: two different amounts on one fact refuse, also under 'not'. They come from a second source: since kernel
+        # v0.3.9 a source's own later period trims its earlier one (a correction), and it is two sources disagreeing
+        # that stay a conflict
+        sl.admit_rows(self.db, 'clash', [('stay:S2', 'paid', '100', '2026-01-01', None)], '2026-06-04T00:00:00Z', origin='observed',
+                      source='second-feed')
         for q in (expr, 'plan_code = A and not ' + expr):
             self.assertIn('conflicting', sl.keyset(self.db, q, 'member', valid_on=r.AS_OF)['status'])
         # B5: a count's receipt never drops a negative number of keys

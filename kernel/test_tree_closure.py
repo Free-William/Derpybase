@@ -51,3 +51,14 @@ class Closure(unittest.TestCase):
             self.assertEqual(db.execute('SELECT ancestor FROM ' + table + ' WHERE depth=1').fetchall(), [(parent,)])
         with self.assertRaisesRegex(ValueError, 'two parents'):
             sl.tree_closure(db, 'org')
+
+    def test_every_node(self):
+        # Break-it B2 (Antigravity, second pass): a lone root and a node whose parent link ended stay in the closure
+        db = r.world()
+        self.addCleanup(db.close)
+        sl.admit_rows(db, 'lone', [('icd10:Z99', 'parent', 'icd10:Z99X', '2020-01-01', '2020-12-31'),
+                                   ('org:A', 'parent', 'org:B', '2020-01-01', '2025-12-31')], r.T_LATER)
+        for tree, node in (('icd10', 'icd10:Z99'), ('org', 'org:A'), ('icd10', 'icd10:J45')):
+            table = sl.tree_closure(db, tree, valid_on=r.AS_OF)
+            self.assertEqual(db.execute('SELECT depth FROM ' + table + ' WHERE ancestor=? AND descendant=?',
+                                        (node, node)).fetchall(), [(0,)])

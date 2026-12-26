@@ -2589,10 +2589,16 @@ def tree_closure(conn, tree, known_at=None, valid_on=None):
     """Build a connection-local snapshot of approved parent edges, including depth zero.
     Internal metadata surface. The caller owns the returned temp table and drops it after use.
     """
-    parents = _tree_parents(conn, tree, known_at or "9999-12-31T23:59:59Z", valid_on)
+    k_at = known_at or "9999-12-31T23:59:59Z"
+    parents = _tree_parents(conn, tree, k_at, valid_on)
+    # Break-it B2 (Antigravity): every node of the tree is in the closure at depth zero, also a lone root and a node
+    # whose parent link has ended on this date, so the closure agrees with under()
+    nodes = {e for (e,) in conn.execute("SELECT DISTINCT entity FROM store WHERE entity GLOB ? AND approval = 'approved'"
+                                        " AND learned_at <= ? AND (superseded_at IS NULL OR superseded_at > ?)",
+                                        (tree + ":*", k_at, k_at))}
 
     def rows():
-        for child in sorted(set(parents) | set(parents.values())):
+        for child in sorted(set(parents) | set(parents.values()) | nodes):
             node, depth = child, 0
             while node:
                 yield node, child, depth
@@ -2611,6 +2617,45 @@ def tree_closure(conn, tree, known_at=None, valid_on=None):
     finally:
         conn.execute("RELEASE build_tree")
     return table
+
+
+_NUM = re.compile(r"[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]+)?")
+
+
+def _path_amounts(conn, job, args):
+    """Round F path aggregates (sum_via, min_via, max_via), run after the audience gate. Amounts are compared exactly
+    (Decimal, as every money answer is), never as SQLite REAL, so 0.1 + 0.2 equals 0.3. Each reached fact counts once.
+    The same amount written two ways (60.0 and 60.00) is one amount (B3); two different amounts on one fact refuse the
+    question rather than letting 'not' flip the subject; a fact with no amount disqualifies its subject. Returns a
+    refusal or None, and fills job['table']."""
+    if not job["is_num"]:
+        return "a path measure must be a number: %s" % job["measure"]
+    if not _NUM.fullmatch(str(job["want"])):
+        return "a path amount is compared with a number"
+    amounts = {}
+    for fact, value in conn.execute(job["amounts"], args):
+        if value is None or not _NUM.fullmatch(str(value)):
+            continue
+        amounts.setdefault(fact, set()).add(Decimal(str(value)))
+    for fact, vals in sorted(amounts.items()):
+        if len(vals) > 1:
+            return "%s has conflicting %s amounts" % (fact, job["measure"])
+    per = {}
+    for s_key, fact in conn.execute("SELECT DISTINCT s, c FROM (%s)" % job["reached"], args):
+        per.setdefault(s_key, []).append(amounts.get(fact))
+    limit = Decimal(str(job["want"]))
+    keep = []
+    for s_key, vals in per.items():
+        if any(v is None for v in vals):
+            continue
+        dec = [next(iter(v)) for v in vals]
+        total = sum(dec, Decimal(0)) if job["aggregate"] == "sum" else (min(dec) if job["aggregate"] == "min" else max(dec))
+        if {"=": total == limit, "!=": total != limit, "<": total < limit, "<=": total <= limit,
+                ">": total > limit, ">=": total >= limit}[job["op"]]:
+            keep.append((s_key,))
+    conn.execute("CREATE TABLE %s(entity TEXT PRIMARY KEY)" % job["table"])
+    conn.executemany("INSERT INTO %s VALUES (?)" % job["table"], keep)
+    return None
 
 
 def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, _use=None):
@@ -2669,6 +2714,7 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
     except ValueError as e:
         return {"status": str(e), "kind": kind, "expr": expr}
     pos = {"i": 0}
+    deferred = []    # B1: path amounts, read only after the audience gate
     hop_flags = {}   # F02: key flags read inside hop filters, with their versions
     hop_sets = []   # Round F: the nested key set of each hop filter, for the receipt and the mart check
 
@@ -2903,6 +2949,7 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
         # F02: a hop that reads proposed rows makes the whole answer exploration, and its key flags are named
         if sub.get("exploration"):
             flags["exploration"] = True
+        via_targets.update(sub.get("via_targets") or [])   # B4: the mart check sees the kinds a hop reaches
         hop_flags.update(sub.get("flag_versions") or {})
         hop_flags.update({f: hop_flags.get(f) for f in sub.get("flags") or []})
         if _hop_tables is not None:
@@ -3013,43 +3060,19 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
             if measure:
                 path_attrs.append((measure, cur))
                 leaf_attrs.append((cur, measure))
-                if not numeric(measure, cur):
-                    raise ValueError("a path measure must be numeric")
-                # Collapse duplicate statements before joining. A missing or ambiguous amount
-                # disqualifies the subject instead of silently shrinking the denominator.
-                amounts = ("SELECT entity, MIN(value) AS amount FROM %s WHERE attr = %s "
-                           "GROUP BY entity HAVING COUNT(DISTINCT value) = 1 AND COUNT(value) = COUNT(*)"
-                           % (tall, param(measure)))
-                # Amounts are added and compared exactly (Decimal, as every money answer is), never as SQLite REAL,
-                # so 0.10 + 0.20 is not over 0.30. The subjects that pass are kept in a temp table for this question.
-                per = {}
-                for s_key, amount in conn.execute("SELECT s, amount FROM (%s) LEFT JOIN (%s) ON c = entity"
-                                                  % (reached, amounts), args):
-                    per.setdefault(s_key, []).append(amount)
-                if not valid_number(want):
-                    raise ValueError("a path amount is compared with a number")
-                limit = Decimal(str(want))
-                cmp = {"=": lambda a: a == limit, "!=": lambda a: a != limit, "<": lambda a: a < limit,
-                       "<=": lambda a: a <= limit, ">": lambda a: a > limit, ">=": lambda a: a >= limit}[op]
-                keep = []
-                for s_key, vals in per.items():
-                    if any(v is None or not valid_number(v) for v in vals):
-                        continue   # a missing or ambiguous amount disqualifies the subject
-                    dec = [Decimal(str(v)) for v in vals]
-                    total = sum(dec, Decimal(0)) if aggregate == "sum" else (min(dec) if aggregate == "min" else max(dec))
-                    if cmp(total):
-                        keep.append((s_key,))
+                is_num = numeric(measure, cur)
+                # Break-it B1 (Antigravity, second pass): nothing about the measure is checked or read until the whole
+                # question has cleared the audience gate; the job below runs just before the key set is built
+                amounts = "SELECT entity, value FROM %s WHERE attr = %s" % (tall, param(measure))
                 _ks_seq["n"] += 1
                 agg_table = "temp.agg_%d" % _ks_seq["n"]
-                conn.execute("CREATE TABLE %s(entity TEXT PRIMARY KEY)" % agg_table)
-                conn.executemany("INSERT INTO %s VALUES (?)" % agg_table, keep)
-                if _hop_tables is not None:
-                    _hop_tables.append(agg_table)
+                deferred.append(dict(table=agg_table, reached=reached, amounts=amounts, op=op, want=want,
+                                     aggregate=aggregate, is_num=is_num, measure=measure))
                 sql = "SELECT entity FROM %s" % agg_table
             else:
                 sql = ("SELECT entity FROM (%s) LEFT JOIN (%s) ON s = entity GROUP BY entity HAVING COUNT(c) %s %s"
                        % (every, reached, op, threshold))
-            steps.append((tok, sql))
+            steps = [(tok, sql)]   # B5: a count or sum is not a funnel of its path's prefixes
         if final:
             steps.append(("%s %s %s" % (final, op, want), sql))
         paths[len(atoms)] = steps
@@ -3187,6 +3210,12 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
                 ftbl = flag_tables[ent]
                 exec_sql = exec_sql.replace(placeholder, ftbl)
                 exec_atoms = [(a, q.replace(placeholder, ftbl)) for a, q in exec_atoms]
+        for job in deferred:   # B1: only now, with the audience cleared
+            problem = _path_amounts(conn, job, args)
+            if problem:
+                return {"status": problem, "kind": kind, "expr": expr}
+            if _hop_tables is not None:
+                _hop_tables.append(job["table"])
         _ks_seq["n"] += 1
         table = "temp.ks_%d" % _ks_seq["n"]
         conn.execute("CREATE TABLE %s AS %s" % (table, exec_sql), args)
@@ -4572,7 +4601,8 @@ def network(conn, expr, kind, link_kind, from_attr, to_attr, label_attr=None, kn
     out["status"] = ks["status"]
     if ks["status"] != "ok":
         return out
-    out.update(count=ks["count"], of=ks["of"], atoms=ks["atoms"], hop_filters=ks.get("hop_filters", []))
+    out.update(count=ks["count"], of=ks["of"], atoms=ks["atoms"], hop_filters=ks.get("hop_filters", []),
+               exploration=ks.get("exploration", False), label=ks.get("label"))   # B5: the answer says what it read
     matched = [r[0] for r in conn.execute("SELECT entity FROM %s ORDER BY entity" % ks["table"])]
     conn.execute("DROP TABLE IF EXISTS %s" % ks["table"])   # F06: the caller gets rows, never a temp table name
     probe = link_kind + ":x"

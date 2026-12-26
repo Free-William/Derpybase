@@ -47,6 +47,31 @@ class PathAmounts(unittest.TestCase):
         result = sl.keyset(self.db, 'sum_via(' + PATH + '/paid) = 0.3', 'member', valid_on=r.AS_OF)
         self.assertEqual(r.keys(self.db, result), ['member:M1'])
 
+    def test_second_pass(self):
+        # Break-it B1, B3 and B5 (Antigravity, second pass at d8d0cc1)
+        expr = 'sum_via(' + PATH + '/paid) > 100'
+        temps = lambda: self.db.execute("SELECT COUNT(*) FROM sqlite_temp_master WHERE type='table'").fetchone()[0]
+        before = temps()
+        for audience in ('public',):
+            res = sl.keyset(self.db, expr, 'member', valid_on=r.AS_OF, audience=audience)
+            self.assertNotEqual(res['status'], 'ok')
+            self.assertNotIn('numer', res['status'])          # B1: no hint about the measure before the gate
+            text = sl.keyset(self.db, expr.replace('/paid', '/link_stay'), 'member', valid_on=r.AS_OF, audience=audience)
+            self.assertNotEqual(text['status'], 'ok')
+            self.assertNotIn('numer', text['status'])
+        self.assertEqual(temps(), before)                       # B1: nothing built for a refused question
+        # B3: the same amount written two ways is one amount
+        sl.admit_rows(self.db, 'fmt', [('stay:S1', 'paid', '60.00', '2026-01-01', None)], '2026-06-03T00:00:00Z', origin='observed')
+        self.assertEqual(r.keys(self.db, sl.keyset(self.db, expr, 'member', valid_on=r.AS_OF)), ['member:M1'])
+        # B3: two different amounts on one fact refuse, also under 'not'
+        sl.admit_rows(self.db, 'clash', [('stay:S2', 'paid', '100', '2026-01-01', None)], '2026-06-04T00:00:00Z', origin='observed')
+        for q in (expr, 'plan_code = A and not ' + expr):
+            self.assertIn('conflicting', sl.keyset(self.db, q, 'member', valid_on=r.AS_OF)['status'])
+        # B5: a count's receipt never drops a negative number of keys
+        for q in ('count_via(' + PATH + ') = 0', 'count_via(' + PATH + ') < 2'):
+            res = sl.keyset(self.db, q, 'member', valid_on=r.AS_OF)
+            self.assertTrue(all(h['dropped'] >= 0 for a in res['atoms'] for h in a.get('hops', [])), res['atoms'])
+
     def test_intermediate_self(self):
         with Path(__file__).with_name('path_self.csv').open() as f:
             for expr, excluded in list(csv.reader(f))[1:]:

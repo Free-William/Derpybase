@@ -273,6 +273,21 @@ def t6_break_it():
     r = sl.keyset(conn, NEW, "member", known_at=AS_OF + "T23:59:59Z")
     check("F07 first_seen accepts known_at alone as the as-of date", r["status"] == "ok" and r["count"] == 6)
 
+    conn = world()   # second pass at d8d0cc1: B4 and B5
+    r = sl.keyset(conn, "via(~kin_member/relative_key{via(~stay_member)})", "member", valid_on=AS_OF)
+    sl.admit_rows(conn, "dict3", [("term:nickname", "meaning", "a restricted free-text name"), ("term:nickname", "type", "text"),
+                                  ("term:nickname", "owner", "round F test")], T_LATER)
+    sl.admit_rows(conn, "model3", [("field:nickname", a, v) for a, v in (("label", "nickname"), ("role", "dimension"),
+                  ("entity_kind", "member"), ("source_attr", "nickname"), ("transform", "none"), ("sensitivity", "restricted"))], T_LATER)
+    st = [sl.keyset(conn, "sum_via(~kin_member/relative_key/%s) > 0" % a, "member", valid_on=AS_OF)["status"] for a in ("birth_year", "nickname")]
+    check("B1 a restricted measure is refused the same way whatever its type (no type oracle before the gate)",
+          all(x != "ok" and "numer" not in x for x in st))
+    check("B4 the kinds a hop filter reaches go to the mart check like any other path", "stay" in r["via_targets"])
+    n = sl.network(conn, "via(~stay_member{approval(admit_date) = proposed})", "member", "kin", "kin_member", "relative_key",
+                   valid_on=AS_OF)
+    check("B5 a network built on an exploration key set says so", n["status"] == "ok" and n["exploration"]
+          and n["label"].startswith("exploration"))
+
 
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):

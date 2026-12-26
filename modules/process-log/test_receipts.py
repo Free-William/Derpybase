@@ -327,6 +327,21 @@ class PlantedTask(unittest.TestCase):
         got = _tool(self.repo, "Bash", command="python t.py # git commit -m b")
         self.assertEqual([(x["wrote"], x["checked"]) for x in got], [("b.txt", "")])
 
+    def test_round6_or_flags_and_exact_heredoc_end(self):
+        """Round 6 (codex beast at 8c0c5b1): || makes a command unreadable as a check or a commit (R24); --short and
+        friends make no commit (R25); a here-document ends only on its exact word, trailing spaces included; $((a);b)
+        is a substitution."""
+        L, C = receipts.label, receipts.checks_then_commits
+        for cmd in ("python t || git commit -m a", "git commit -m a || python t", "true || python t.py",
+                    "python t.py || echo x", 'echo "$((a);SECRETWORD)"'):
+            self.assertEqual((L(cmd), C(cmd)), ("", False), cmd)
+        for cmd in ("python t && git commit --short", "python t && git commit --porcelain",
+                    "python t && git merge --no-commit x"):
+            self.assertFalse(C(cmd), cmd)
+        self.assertTrue(C("python t && git commit -n -m a"))  # -n is --no-verify: it still commits
+        self.assertEqual(L("cat <<EOF\nEOF \npython fake\nEOF\n").split()[0], "cat")
+        self.assertEqual(L("cat <<END/1\nSECRETWORD\nEND/1\npython t").split()[0], "cat+python")
+
     def test_secret_arguments_never_land_on_disk(self):
         secret = "sk-live-9f8e7d6c5b4a"
         _tool(self.repo, "Bash", command="API_TOKEN=%s python deploy.py --password hunter2-%s" % (secret, secret))

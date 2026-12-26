@@ -45,8 +45,8 @@ RULES = os.path.join(pl.ROWS, "receipt-rules.csv")
 HEAD = ["task", "mark", "step", "read", "wrote", "checked", "at"]
 LOG_HEAD = ["task", "mark", "head", "at", "field", "what"]
 HOOK_TIMEOUT_S = 2  # per git call inside the hook; settings.json gives the whole hook 5 seconds
-KINDS = ("step", "begin", "tool", "skip", "strip", "fail", "field", "need", "missing", "commits", "opaque")
-LOCK_WAIT_S = 3  # the hook has 5 seconds in all; a lock older than LOCK_STALE_S was left by a killed run
+KINDS = ("step", "begin", "tool", "skip", "strip", "fail", "field", "need", "missing", "commits", "opaque", "nocommit")
+LOCK_WAIT_S = 4  # the hook has 5 seconds in all; a lock older than LOCK_STALE_S was left by a killed run
 LOCK_STALE_S = 30
 FIELDS = ("read", "wrote", "checked")
 
@@ -58,7 +58,7 @@ def rule_rows():
 def rules(rows=None):
     rows = rows if rows is not None else rule_rows()
     r = {"tools": {}, "skip": [], "strip": [], "fail": [], "need": set(), "missing_fails": False, "step": False,
-         "begin_missing_fails": True, "commits": {}, "opaque": False}
+         "begin_missing_fails": True, "commits": {}, "opaque": set(), "nocommit": {}}
     for x in rows:
         k = x["kind"]
         if k == "tool":
@@ -77,8 +77,10 @@ def rules(rows=None):
             r["missing_fails"] = True
         elif k == "step" and x["key"] == "commit":
             r["step"] = True
-        elif k == "opaque" and x["value"] == "substitution":
-            r["opaque"] = True
+        elif k == "opaque":
+            r["opaque"].add(x["value"])
+        elif k == "nocommit":
+            r["nocommit"][x["key"]] = set(x["value"].split("|"))
         elif k == "commits":
             r["commits"][x["key"]] = set(x["value"].split("|"))
     return r
@@ -176,14 +178,14 @@ ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*\+?=")  # VAR=value before a comman
 PREFIX = {"env", "if", "then", "else", "elif", "do", "while", "until", "!", "{", "time"}  # words that run the next
 NAME = re.compile(r"^[A-Za-z0-9_.][A-Za-z0-9_.-]{0,39}$")  # the only shape a stored command name may have
 PATH = re.compile(r"^[A-Za-z0-9_.~@+,:/\\-]{1,300}$")  # the only shape a stored path may have
-HEREDOC = re.compile(r"(?<!<)<<(-?)[ \t]*\\?(['\"]?)([A-Za-z0-9_.-]+)\2")  # <<EOF, <<-'EOF', <<\EOF
+HEREDOC = re.compile(r"(?<!<)<<(-?)[ \t]*\\?(['\"]?)([^\s;&|<>()'\"]+)\2")  # <<EOF, <<-'EOF', <<\EOF
 
 
 def _hash(text):
     return hashlib.sha256(text.strip().encode("utf-8")).hexdigest()[:10]
 
 
-SUBST = re.compile(r"`|\$\((?!\()")  # a command substitution: $(...) or `...` (not $((...)) arithmetic)
+SUBST = re.compile(r"`|\$\(")  # a command substitution $(...) or `...`; $((...)) too, since $((a);b) is one
 
 
 def _clean(text, cut_comments=True):
@@ -224,7 +226,7 @@ def _clean(text, cut_comments=True):
                 while i < n:
                     j = text.find("\n", i)
                     line, i = text[i:n if j < 0 else j], n if j < 0 else j + 1
-                    if (line.lstrip("\t") if tabs else line).rstrip(" \t") == word:
+                    if (line.lstrip("\t") if tabs else line) == word:  # the shell needs the line exactly
                         break
             pending = []
             continue
@@ -316,6 +318,17 @@ def _name(word):
     return base if NAME.match(base) else "cmd"
 
 
+def _opaque(text, opaque, r):
+    """R23/R24: a command that cannot be read safely: a command substitution, or an unquoted || (what runs after it
+    depends on the exit of what ran before, and a failing check before it exits 0)."""
+    if opaque and "substitution" in r["opaque"]:
+        return True
+    try:
+        return "or" in r["opaque"] and any("||" in op for op, _ in _chunks(text))
+    except ValueError:
+        return True
+
+
 def label(command, rows=None):
     """R15: what a check is stored as. The executable's name for each command that is not skipped (R10), and a
     short hash of the whole command so it can be matched later; never an argument or any other word. Comments and
@@ -325,7 +338,7 @@ def label(command, rows=None):
     r = rules(rows)
     command, names = command or "", []
     text, opaque = _clean(command, bool(r["strip"]))
-    if opaque and r["opaque"]:  # R23
+    if _opaque(text, opaque, r):  # R23, R24
         return ""
     try:
         cmds = _commands(text)
@@ -344,9 +357,9 @@ def label(command, rows=None):
 GIT_OPT_ARG = {"-C", "-c", "--git-dir", "--work-tree", "--namespace"}  # git options that take the next word
 
 
-def _is_commit(words, subs):
+def _is_commit(words, subs, nocommit=None):
     exe = re.split(r"[\\/]", words[0])[-1]
-    if exe not in subs or "--dry-run" in words:
+    if exe not in subs or set(words) & (nocommit or {}).get(exe, set()):  # R25: --dry-run, --short ... make none
         return False
     i = 1
     while i < len(words) and words[i].startswith("-"):
@@ -360,7 +373,7 @@ def checks_then_commits(command, rows=None):
     cut first; a command that cannot be read safely says no, so a check never borrows a HEAD on a guess."""
     r = rules(rows)
     text, opaque = _clean(command or "", bool(r["strip"]))
-    if opaque and r["opaque"]:  # R23
+    if _opaque(text, opaque, r):  # R23, R24
         return False
     try:
         cmds = _commands(text)
@@ -368,7 +381,7 @@ def checks_then_commits(command, rows=None):
         return False
     checked = False
     for words in cmds:
-        if _is_commit(words, r["commits"]):
+        if _is_commit(words, r["commits"], r["nocommit"]):
             if checked:
                 return True
         elif not any(p.search(" ".join(words)) for p in r["skip"]):
@@ -634,7 +647,8 @@ def problems(rows=None):
     for k, says in (("strip", "how a shell comment is cut from a command"),
                     ("fail", "which tool responses mean the command failed"),
                     ("commits", "which commands can make a commit, so a check is logged under the right HEAD"),
-                    ("opaque", "that a command substitution is never read as a check")):
+                    ("opaque", "that a command substitution or || is never read as a check"),
+                    ("nocommit", "which flags make a commit command make no commit")):
         if k not in kinds:
             bad.append("no %s row (%s)" % (k, says))
     if ("begin", "missing") not in keys:

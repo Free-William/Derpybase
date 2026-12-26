@@ -20,6 +20,7 @@ Commands:
 import argparse
 import csv
 import hashlib
+import io
 import json
 import math
 import os
@@ -30,6 +31,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FORKS_DIR = os.path.dirname(HERE)
 ROWS = os.path.join(HERE, "rows")
 VIEWS = os.path.join(HERE, "views")
+# The corpus is the forks log as it stood when the replay was sealed (PR 721). Later rows are outcomes, and some
+# are the very revivals this replay predicts (port-checks and port-ramps were built at 2026-12-21T19:37Z), so
+# reading the live views leaks them into the corpus and breaks the seal.
+CORPUS_AS_OF = "2026-12-21T07:23:17Z"
 
 FOCAL_IDS = [
     ("F01", "fork:rights-enforce/sql-predicate"),
@@ -107,10 +112,24 @@ def tokenize(text, aliases, stops):
     return out
 
 
-def extract_corpus(forks_dir=FORKS_DIR, rows_dir=ROWS):
+def forks_as_of(forks_dir=FORKS_DIR, as_of=CORPUS_AS_OF):
+    """The decisions and options views folded from only the forks log rows at or before as_of."""
+    sys.path.insert(0, forks_dir)
+    try:
+        import forks
+    finally:
+        sys.path.remove(forks_dir)
+    cut = forks.ts(as_of)
+    log = [r for r in forks.load_log(os.path.join(forks_dir, "rows")) if forks.ts(r["at"]) <= cut]
+    many = forks.many_attrs(forks.load_rules(os.path.join(forks_dir, "rows"))[0])
+    views = forks.wide(forks.public(forks.fold(log, many)))
+    return ({r["id"]: r for r in csv.DictReader(io.StringIO(views["views/decisions.csv"]))},
+            list(csv.DictReader(io.StringIO(views["views/options.csv"]))))
+
+
+def extract_corpus(forks_dir=FORKS_DIR, rows_dir=ROWS, as_of=CORPUS_AS_OF):
     """Extract all 64 saved options with revisit_if and the 10 focal dormant forks, outcome-redacted."""
-    decisions = {r["id"]: r for r in read_csv(os.path.join(forks_dir, "views", "decisions.csv"))}
-    options = read_csv(os.path.join(forks_dir, "views", "options.csv"))
+    decisions, options = forks_as_of(forks_dir, as_of)
     focal_map = {item: cid for cid, item in FOCAL_IDS}
 
     pool = []

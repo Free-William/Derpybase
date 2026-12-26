@@ -183,12 +183,12 @@ def _render_team_roster(_row, cache):
 
 def _render_coordination_view(row, cache):
     if "coordination_views" not in cache:
-        mod = _load_module("_q3_coordination", "coordination/ledger.py")
+        mod = _load_module("_q3_coordination", "team/coordination/ledger.py")
         outs, _manifest, _probs = mod.build()
         cache["coordination_views"] = outs
     rel = row["path"]
     if rel not in cache["coordination_views"]:
-        raise ValueError("coordination/ledger.py did not emit %r" % rel)
+        raise ValueError("team/coordination/ledger.py did not emit %r" % rel)
     return cache["coordination_views"][rel]
 
 
@@ -235,14 +235,14 @@ def _render_determinism_ledger(_row, cache):
 
 def _render_project_view(row, cache):
     if "project_views" not in cache:
-        mod = _load_module("_q3_project", "project/build_project.py")
+        mod = _load_module("_q3_project", "team/project/build_project.py")
         state, outs, _manifest = mod.build()
         if getattr(state, "conn", None) is not None:
             state.conn.close()
         cache["project_views"] = outs
     rel = row["path"]
     if rel not in cache["project_views"]:
-        raise ValueError("project/build_project.py did not emit %r" % rel)
+        raise ValueError("team/project/build_project.py did not emit %r" % rel)
     return cache["project_views"][rel]
 
 

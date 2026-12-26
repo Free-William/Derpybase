@@ -32,18 +32,18 @@ docs/gallery/              the features gallery: one CSV row per feature, its th
 docs/notebooklm/           a reader adapter: sources and prompts for NotebookLM
 scenario/                  the flagship scenario catalogue and the Stage A decisions
 data/stage-a/              the flagship's input files and planted-case list
-cast/                      the flagship's members: original puppet-world characters
-decision-trail/            the team's messages and the reasons behind decisions
+team/cast/                      the flagship's members: original puppet-world characters
+team/decision-trail/            the team's messages and the reasons behind decisions
 kernel/                    the reference kernel: core rules in about 860 lines of Python and SQLite, with witness tests
 semantic-layer/            DERPYBase Studio: the semantic layer, the pipeline page, Campaign Studio and the architecture pictures
 modules/                   modules that blend with tools you run or fill a gap: Tableau and Power BI, import and export, the switchboard, Groovy
 apps/rowapp/               apps made of rows: one engine and six apps, each a folder of CSV
-bench/                     Pinwheel Bench: the flagship test as a benchmark for AI data agents
+testing/bench/                     Pinwheel Bench: the flagship test as a benchmark for AI data agents
 semantic-layer/ux/journeys/
                            patient journeys: the dot-flow viz type, its data generator, a standalone page and witness tests
 tools/code-size/           the line counter and figures behind "how little code it takes"
 team/                      Team DERPY as rows: the generator for the team picture and the roster
-project/                   the project itself as rows: a generated status page, decision views and agent briefs (a pilot beside STATUS.md)
+team/project/                   the project itself as rows: a generated status page, decision views and agent briefs (a pilot beside STATUS.md)
 ```
 
 <!-- parts:start -->
@@ -53,6 +53,6 @@ project/                   the project itself as rows: a generated status page, 
 | [Starters](../starters/README.md) | Eleven small doorways, each with a sample, a first result and one refusal | [Studio](studio.md) |
 | [The Brain Carnival in any chat](../docs/07-use-the-ai-workflow-anywhere.md) | The same habits in any chat, with no software at all | [Brain Carnival](brain-carnival.md) |
 | [The Brain Carnival on your computer (installer and Derpy Home)](../installer/README.md) | No account, no cloud: drop a file, approve what it means, see it in Studio | [Brain Carnival](brain-carnival.md) |
-| [The reference kernel](../kernel/README.md) | The gate and the store in about 860 lines of Python and SQLite, 193 witness checks, 66 deliberate breaks all caught | [Core](core.md) |
+| [The reference kernel](../kernel/README.md) | The gate and the store in about 1,100 lines of Python and SQLite plus its rules as rows, 261 witness checks, 99 deliberate breaks all caught | [Core](core.md) |
 | [Report Workshop](../starters/report-workshop.md) | Requirements, SQL and mockups to a semantic layer and dashboards | [Enterprise](enterprise.md) |
 <!-- parts:end -->

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Deliberate breaks: each mutation of process.py or gates.py must make its unit tests fail. Baseline first."""
+"""Deliberate breaks: each mutation of process.py, gates.py or recheck.py must make its unit tests fail. Baseline first."""
 import os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "process.py")
 GATES_SRC = os.path.join(HERE, "gates.py")
 DOCS_SRC = os.path.join(HERE, "process_docs.py")
+RECHECK_SRC = os.path.join(HERE, "recheck.py")
 MUTATIONS = [
     ("since is strictly after", 'int(r["n"]) > n and', 'int(r["n"]) >= n and'),
     ("audience filter drops 'all'", '"all" in aff or ', ''),
@@ -101,6 +102,22 @@ PROCESS_DOCS_MUTATIONS = [
      'REQUIRED_EVENTS = ("pull_request",)'),
 ]
 
+RECHECK_MUTATIONS = [
+    ("recheck: missing rule treated as fresh",
+     'return "no recheck rule for kind %r" % note["kind"]', 'return None'),
+    ("recheck: stale note used", 'if today > by:', 'if False:'),
+    ("recheck: stale a day late", 'if today > by:', 'if today > by + dt.timedelta(days=1):'),
+    ("recheck: undated note used", 'if learned is None or by is None:', 'if False:'),
+    ("recheck: origin not required", 'if not note["origin"].strip():', 'if False:'),
+    ("recheck: recheck_by unbounded by its rule",
+     'if by > learned + dt.timedelta(days=int(rule["recheck_after_days"])):', 'if False:'),
+    ("recheck: future learned_at used", 'if learned > today:', 'if False:'),
+    ("recheck: recheck_by before learned_at accepted", 'if by < learned:', 'if False:'),
+    ("recheck: store columns not checked", 'if c not in head]', 'if c not in head and False]'),
+    ("recheck: begin gate never shows held notes",
+     'if not held_rows:\n        return', 'if True:\n        return'),
+]
+
 
 def run(test_file="test_process.py"):
     return subprocess.run([sys.executable, "-m", "unittest", "-q", test_file], cwd=HERE,
@@ -137,6 +154,7 @@ def main():
         (SRC, "test_process.py", MUTATIONS),
         (GATES_SRC, "test_gates.py", GATES_MUTATIONS),
         (DOCS_SRC, "test_process_docs.TestProcessDocsWorkflowTriggers", PROCESS_DOCS_MUTATIONS),
+        (RECHECK_SRC, "test_recheck.py", RECHECK_MUTATIONS),
     ):
         res = mutate_target(src_path, test_file, mutations)
         if res is None:

@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_c80 import new_db, seed_months, run_conform_steps, score
+from test_c80 import new_db, seed_months, run_conform_steps, run_analytic_mem, score
 
 CONFORM = ['member_span', 'member', 'mbi', 'member_month', 'versions_b', 'touched', 'claim']
 
@@ -87,6 +87,23 @@ def test_cases():
         roster(db, 'B222', '', 'COG', 'PIP', drops)
     check('B31-7_ctrl_no_medicare_id', (['A111', 'B222'], [], 30, 0, 0, '0/2'), case(no_mbi))
 
+
+    def blank_sex(db):   # a missing sex never matches, even with everything else the same (Codex on BEAST)
+        roster(db, 'A111', 'MBIX', 'Cog', 'Pip', drops, sex='')
+        roster(db, 'B222', 'MBIX', 'COG', 'PIP', drops, sex='')
+    check('B31-9_ctrl_blank_sex_never_matches', (['A111', 'B222'], [], 30, 1, 0, '0/2'), case(blank_sex))
+
+    def curly(db):   # a curly apostrophe is punctuation like a straight one (Codex on BEAST)
+        roster(db, 'A111', 'MBIX', 'O\u2019Bolt', 'Zinc', drops)
+        roster(db, 'B222', 'MBIX', "O'BOLT", 'ZINC', drops[1:4])
+    check('B31-10_curly_apostrophe_folds', (['A111'], [('B222', 'A111')], 15, 0, 1, '0/1'), case(curly))
+
+    def renamed_active(db):   # the live id changed its name later; a stale copy with the old name folds into the live id,
+        roster(db, 'A111', 'MBIX', 'Cog', 'Pip', drops[:3])          # not the other way round (Antigravity)
+        roster(db, 'A111', 'MBIX', 'Cogsworth', 'Pip', drops[3:])
+        roster(db, 'B222', 'MBIX', 'COG', 'PIP', drops[:4])
+    check('B31-11_rank_by_whole_id_history', (['A111'], [('B222', 'A111')], 15, 0, 1, '0/1'), case(renamed_active))
+
     # the copy arrives in a later drop and becomes the kept id: rows copied in earlier drops follow it
     db = new_db()
     seed_months(db, 2023, 2024)
@@ -97,6 +114,50 @@ def test_cases():
     got = ([r[0] for r in db.execute("SELECT medicaid_id FROM c_member")], db.execute("SELECT DISTINCT medicaid_id FROM c_roster").fetchall(),
            db.execute("SELECT count(*) FROM c_roster").fetchone()[0])
     check('B31-8_later_drop_repoints_earlier_rows', (['B222'], [('B222',)], 6), got)
+    db.close()
+
+
+    # the kept id flips in a later drop: the Part B flu shot keyed by the old id and its void must meet in one chain (Antigravity)
+    db = new_db()
+    seed_months(db, 2023, 2024)
+    roster(db, 'A111', 'MBIX', 'Cog', 'Pip', drops[:3])
+    db.execute("INSERT INTO raw_CCLF5 (cur_clm_uniq_id, bene_mbi_id, clm_type_cd, clm_from_dt, clm_thru_dt, rndrg_prvdr_npi_num, clm_line_from_dt, clm_line_hcpcs_cd, clm_adjsmt_type_cd, clm_line_cvrd_pd_amt, _drop) "
+               "VALUES ('CLM1', 'MBIX', '71', '2023-11-15', '2023-11-15', '1111111111', '2023-11-15', 'G0008', '0', '30', '2023-12')")
+    db.execute("INSERT INTO raw_MCD_CLAIMS (claim_id, line_no, original_claim_id, claim_status, adjustment_type, medicaid_id, claim_category, service_from, service_to, paid_amount, _drop) "
+               "VALUES ('MC1', '1', '', 'P', '0', 'A111', 'PROF', '2023-11-20', '2023-11-20', '12', '2023-12')")
+    run_conform_steps(db, CONFORM[:5] + ['versions_m', 'touched', 'claim'], drop='2023-12')
+    roster(db, 'B222', 'MBIX', 'COG', 'PIP', drops[3:])
+    db.execute("INSERT INTO raw_CCLF5 (cur_clm_uniq_id, bene_mbi_id, clm_type_cd, clm_from_dt, clm_thru_dt, rndrg_prvdr_npi_num, clm_line_from_dt, clm_line_hcpcs_cd, clm_adjsmt_type_cd, clm_line_cvrd_pd_amt, _drop) "
+               "VALUES ('CLM2', 'MBIX', '71', '2023-11-15', '2023-11-15', '1111111111', '2023-11-15', 'G0008', '1', '-30', '2024-03')")
+    run_conform_steps(db, CONFORM[:5] + ['versions_m', 'touched', 'claim'], drop='2024-03')
+    rm, ev = score(db)
+    got = (db.execute("SELECT count(*), coalesce(sum(paid), 0) FROM c_claim WHERE src = 'B'").fetchone(),
+           '%d/%d' % (rm['GW-FLU', 'claims', '2024']['numerator'], rm['GW-FLU', 'claims', '2024']['denominator']),
+           db.execute("SELECT count(*) FROM touched WHERE chain LIKE 'MC1|%'").fetchone()[0])
+    check('B31-12_flip_rekeys_part_b_and_rebuilds_medicaid_claims', ((0, 0), '0/1', 1), got)
+    db.close()
+
+    # registry and chart rows sent under the second id, or matched by name, land on the kept id (Antigravity)
+    def records(db):
+        roster(db, 'A111', 'MBIX', 'Cog', 'Pip', drops)
+        roster(db, 'B222', 'MBIX', 'COG', 'PIP', drops[1:4])
+        db.execute("INSERT INTO raw_IMMUNIZ (registry_record_id, member_medicaid_id, mbi, last_name, first_name, birth_date, cvx_code, admin_date) VALUES "
+                   "('IR1', 'B222', '', '', '', '', '150', '2023-11-10'), ('IR2', '', '', 'Cog', 'Pip', '1950-01-01', '150', '2023-11-11')")
+        db.execute("INSERT INTO raw_CHART_REVIEW (measure, measure_year, sample_seq, member_medicaid_id, chart_finding) VALUES ('GW-DEP', '2024', '1', 'B222', 'screening found')")
+    db = new_db()
+    seed_months(db, 2023, 2024)
+    records(db)
+    db.execute("INSERT INTO raw_CAP_820 (coverage_month, medicaid_id, capitation_amount, _drop) VALUES ('2024-01', 'B222', '100', '2024-03')")
+    db.execute("INSERT INTO raw_MCD_CLAIMS (claim_id, line_no, original_claim_id, claim_status, adjustment_type, medicaid_id, claim_category, service_from, service_to, paid_amount, _drop) "
+               "VALUES ('MC1', '1', '', 'P', '0', 'B222', 'PROF', '2024-01-20', '2024-01-20', '12', '2024-03')")
+    run_conform_steps(db, CONFORM[:5] + ['versions_m', 'touched', 'claim'], drop='2024-03')
+    rm, ev = score(db)
+    run_analytic_mem(db, {})
+    got = (db.execute("SELECT rid, member, match_via FROM m_imm_match ORDER BY rid").fetchall(),
+           db.execute("SELECT member FROM m_chart").fetchall(), ev['E07'], ev['E15'],
+           db.execute("SELECT * FROM a_cap_month").fetchall(), db.execute("SELECT member, src, paid FROM a_cost_month").fetchall())
+    check('B31-13_registry_chart_capitation_and_claims_follow_the_fold',
+          ([(1, 'A111', 'medicaid_id'), (2, 'A111', 'name_dob')], [('A111',)], 0, 0, [('A111', '2024-01', 100.0)], [('A111', 'M', 12.0)]), got)
     db.close()
 
     assert not failures, failures

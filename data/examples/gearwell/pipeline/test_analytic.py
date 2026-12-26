@@ -23,7 +23,7 @@ for case,legs in dict(rekey=['A02','B01'],ab=['A02','B01'],ba=['B01','A02'],spli
     r.time=lambda *args:None
     db.create_function('num',1,run.num)
     for row in run.rows('tables.csv'):
-        if row['table'] in ('c_claim','c_ver','c_rev','c_mbi','touched') or row['table'].startswith('a_'):
+        if row['table'] in ('c_claim','c_ver','c_rev','c_mbi','c_member_alias','touched') or row['table'].startswith('a_'):
             db.execute('CREATE TABLE {table} ({columns})'.format(**row))
             for i,cols in enumerate(filter(None,row["index"].split("|"))):
                 db.execute("CREATE INDEX ix_%s_%d ON %s (%s)"%(row["table"],i,row["table"],cols))

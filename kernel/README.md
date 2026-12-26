@@ -46,7 +46,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 cd kernel
 python3 test_derpybase_mini.py    # 42 tests, 261 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
-python3 mutations.py              # 133 deliberate breaks (126 in code, 7 in rows); each must make the tests fail (several minutes)
+python3 mutations.py              # 137 deliberate breaks (130 in code, 7 in rows); each must make the tests fail (several minutes)
 python3 bench_single_row.py       # one-row load time as the store grows to 260k rows (about a minute)
 python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
 python3 derpybase_cli.py --help   # the command line on a store file
@@ -155,6 +155,14 @@ Three more from the review lenses (tests 32.1 to 32.3):
 | NB71a: a number padded with Unicode spaces passed and was stored as given, read by SQLite as 0 | Already fixed by the cold read's break 9 (typed values aren't trimmed); now witnessed | 32.3 |
 
 Fourth pass (Codex on both boxes): Codex on beast approved. Codex on derpy found that the third pass had regressed one upgrade case: an approval earlier in the same minute as a batch that stored a row and held another came after the hold once upgraded, so the retried word didn't become current. A batch that stored something now points at its own first statement again, and batch order is used only for a batch that stored nothing (31.1, fresh and upgraded). The Derpish twin's `types.csv` now says `name` refuses `--` too.
+
+Antigravity on derpy, same pass (tests 33.1, 33.2):
+
+| Finding | Change | Witness |
+|---|---|---|
+| After an upgrade, an approval earlier in the minute of a batch that stored only holds still counted as after the hold | Each decision records the last hold it saw (`seen_hold`); a decision that saw none of this hold counts as before it | 33.1 |
+| An AI proposal written after a held observed word overtook it when the hold was retried, so rejecting the proposal left no value at all | A retried approved word is overtaken only by a newer approved one. A newer proposal keeps waiting beside it, and approval's stale check compares write order (`_word_pos`), so the proposal can still be approved or rejected | 33.2 |
+| The Derpish twin admitted `edge: bad`, which the kernel refuses | The twin hands rows with a bad name after `term:` or `edge:` to the kernel | test_dkernel |
 
 ## What changed in v0.3.7: the cold read (2026-12-25)
 

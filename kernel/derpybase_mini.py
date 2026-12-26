@@ -293,8 +293,8 @@ def _backfill_hold_order(conn):
     to its first hold: every hold in the chain gets that hold's batch, ID and watermark. The watermark is the statement
     just before the hold's batch stored anything (fourth pass: exact, so a same-minute approval before it stays before).
     A batch that stored nothing leaves no statement to point at: then it is the last statement learned before the
-    hold's minute or in a batch admitted earlier in that minute (third pass: batch order breaks the tie minutes can't;
-    a same-minute approval, which has no batch, counts as after)."""
+    hold's minute, in a batch admitted earlier in that minute, or by a decision taken before the hold existed (third
+    and fourth passes: batch order and each decision's last seen hold break the tie minutes can't)."""
     parent = dict(conn.execute("SELECT carried_to, hold_id FROM holds WHERE carried_to IS NOT NULL").fetchall())
     for (hid, bid, at, after, obatch, ohold) in conn.execute(
             "SELECT hold_id, batch_id, held_at, after_stmt, origin_batch, origin_hold FROM holds ORDER BY hold_id").fetchall():
@@ -308,7 +308,8 @@ def _backfill_hold_order(conn):
             after = first - 1 if first is not None else conn.execute(   # holds only: earlier minutes, plus batches
                 "SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE learned_at < ? OR (learned_at = ? AND admitted_in IN"
                 " (SELECT batch_id FROM admitted_batches WHERE rowid < IFNULL((SELECT rowid FROM admitted_batches"
-                " WHERE batch_id = ?), 1e18)))", (at, at, bid)).fetchone()[0]   # admitted before it in its minute
+                " WHERE batch_id = ?), 1e18))) OR (learned_at = ? AND admitted_in IN (SELECT decision_id FROM decisions"
+                " WHERE seen_hold < ?))", (at, at, bid, at, hid)).fetchone()[0]   # admitted or decided before it
             obatch, ohold = bid, hid
         conn.execute("UPDATE holds SET after_stmt=?, origin_batch=?, origin_hold=? WHERE hold_id=?", (after, obatch, ohold, hid))
 
@@ -857,7 +858,7 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
         _outcome(conn, batch_id, srow, ent, attr, "unchanged", old[0], value, source, origin)
         return 0   # nothing material changed
     if after is not None:
-        later = [r for r in cur_rows if r[5] != batch_id and (r is old or r[6] == "approved")
+        later = [r for r in cur_rows if r[5] != batch_id and (r[6] == "approved" or (r is old and not approved))
                  and _word_pos(conn, r[0], r[5]) > after]
         if later:   # the held word is older than this one: history, never current
             cur = conn.execute("INSERT INTO store (entity, attr, value, source, origin, approval, approved_by, valid_from,"
@@ -868,6 +869,8 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
                                 came_from, batch_id))
             _outcome(conn, batch_id, srow, ent, attr, "overtaken", cur.lastrowid, value, source, origin)
             return 1
+        if approved and old and old[6] != "approved" and _word_pos(conn, old[0], old[5]) > after:
+            old = None   # a proposal written after the held word keeps waiting beside it (fourth pass, Antigravity)
     restated = old and conn.execute("SELECT 1 FROM outcomes WHERE batch_id=? AND ref=? AND outcome='unchanged'",
                                     (batch_id, old[0])).fetchone()
     if old and (old[5] == batch_id or restated) and (old[1], old[2]) == (value, vt):
@@ -964,12 +967,13 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
             if unseen:
                 raise Refusal(["what is proposed now isn't what was reviewed: %s; review again" % "; ".join(unseen)])
         for (_sid, a, value, _s, _o, vf, _vt, learned) in rows:
-            newer = conn.execute("SELECT learned_at FROM current WHERE entity=? AND attr=? AND approval='approved'"
-                                 " AND IFNULL(valid_from,'')=IFNULL(?,'') AND stmt_id > ?",   # write order, not the minute
-                                 (entity, a, vf, _sid)).fetchone()
+            mine = _word_pos(conn, _sid, conn.execute("SELECT admitted_in FROM store WHERE stmt_id=?", (_sid,)).fetchone()[0])
+            newer = next((r[0] for r in conn.execute(   # write order, not the minute; a retried word sits where it was held
+                "SELECT learned_at, stmt_id, admitted_in FROM current WHERE entity=? AND attr=? AND approval='approved'"
+                " AND IFNULL(valid_from,'')=IFNULL(?,'')", (entity, a, vf)) if _word_pos(conn, r[1], r[2]) > mine), None)
             if newer:
                 raise Refusal(["the proposal for %s.%s (%r, learned %s) is older than the approved value written after it"
-                               " (learned %s); reject it, or propose again" % (entity, a, value, learned, newer[0])])
+                               " (learned %s); reject it, or propose again" % (entity, a, value, learned, newer)])
         for (_sid, a, value, _s, _o, _vf, _vt, _l) in rows:
             if entity.startswith("term:") and a == "meaning":   # C8 holds at approval too, across every start date
                 other = conn.execute("SELECT value FROM current WHERE entity=? AND attr='meaning' AND approval='approved'"

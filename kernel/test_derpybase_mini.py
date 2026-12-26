@@ -1789,13 +1789,16 @@ def test_rereview2_0381_upgrade_keeps_carried_hold_time():
     check("...and so does a CLOSED from a later batch in the minute of a hold-only batch",
           _status_rows(conn) == [("CLOSED", "approved")] and res.get("overtaken") == 1, str((_status_rows(conn), res)))
     conn.close()
-    for legacy in (False, True):   # fourth pass (Codex on derpy): an approval earlier in the minute of a batch that
-        conn, path = _file_store()   # stored a row and held another is before the hold, upgraded or not
+    for legacy in (False, True, "v2"):   # fourth pass (Codex on derpy): an approval earlier in the minute of a batch
+        conn, path = _file_store()   # that stored a row and held another is before the hold, upgraded or not, even if
+        # the decision came from a store too old to record the last hold it saw ("v2")
         db.stage(conn, "p", [row("r1", "cust:aster", "status", "OPEN", "ai", "inferred")])
         db.admit(conn, "p", "2026-01-31T00:00Z")
         db.approve(conn, "cust:aster", "owner", "A", "2026-02-01T00:00Z", attr="status")
         db.stage(conn, "h", [row("r0", "cust:birch", "status", "OPEN"), row("r1", "cust:aster", "status", "PAUSED")])
         db.admit(conn, "h", "2026-02-01T00:00Z")
+        if legacy == "v2":
+            conn.execute("UPDATE decisions SET seen_hold = NULL")
         if legacy:
             conn = _legacy_reopen(conn, path)
         db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "owner", "supplied")])
@@ -1803,7 +1806,8 @@ def test_rereview2_0381_upgrade_keeps_carried_hold_time():
         db.decide(conn, "D", "term:status", "add PAUSED", "confirmed", "owner", "2026-02-01T00:01Z", effect="release")
         res = db.retry_holds(conn, "retry", "2026-02-01T00:02Z", "D")
         rows = _status_rows(conn)
-        check("...and a PAUSED held after a same-minute approval becomes current (%s)" % ("upgraded" if legacy else "fresh"),
+        check("...and a PAUSED held after a same-minute approval becomes current (%s)"
+              % {False: "fresh", True: "upgraded", "v2": "upgraded, decision without seen_hold"}[legacy],
               rows and rows[0][0] == "PAUSED", str((rows, res)))
         conn.close()
 
@@ -1880,6 +1884,55 @@ def test_lens_nb60_reversed_span_after_term_checks():
     db.stage(conn, "b", [row("1", "cust:aster", "amount", "5", "crm", "observed", "2026-03-01", "2026-02-01")])
     res = db.admit(conn, "b", "2026-02-02T00:00Z")
     check("positive control: a well-formed row with a reversed period is held", res["held"] == 1, str(res))
+
+
+# 33.1 Fourth cross-family pass on v0.3.8 (Antigravity on derpy): an approval earlier in the minute of a batch that
+# stored nothing but holds is before the hold, upgraded or not (the decision saw no hold yet).
+def test_pass4_0331_approval_before_hold_only_batch():
+    for legacy in (False, True):
+        conn, path = _file_store()
+        db.stage(conn, "p", [row("r1", "cust:aster", "status", "OPEN", "ai", "inferred")])
+        db.admit(conn, "p", "2026-01-31T00:00Z")
+        db.approve(conn, "cust:aster", "owner", "A", "2026-02-01T00:00Z", attr="status")
+        db.stage(conn, "h", [row("r1", "cust:aster", "status", "PAUSED")])
+        db.admit(conn, "h", "2026-02-01T00:00Z")
+        if legacy:
+            conn = _legacy_reopen(conn, path)
+        db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "owner", "supplied")])
+        db.admit(conn, "d", "2026-02-01T00:01Z")
+        db.decide(conn, "D", "term:status", "add PAUSED", "confirmed", "owner", "2026-02-01T00:01Z", effect="release")
+        res = db.retry_holds(conn, "retry", "2026-02-01T00:02Z", "D")
+        rows = _status_rows(conn)
+        check("a PAUSED held after a same-minute approval, in a batch of holds only, becomes current (%s)"
+              % ("upgraded" if legacy else "fresh"), rows == [("PAUSED", "approved")], str((rows, res)))
+        conn.close()
+
+
+# 33.2 Fourth cross-family pass on v0.3.8 (Antigravity on derpy): an AI proposal written after a held observed word
+# doesn't overtake it. The retried word becomes the approved value and the proposal keeps waiting beside it, so
+# rejecting the proposal leaves the observed value, and approving it replaces it.
+def test_pass4_0332_proposal_never_overtakes_approved_retry():
+    for verdict in ("reject", "approve"):
+        conn = fresh()
+        db.stage(conn, "h", [row("r1", "cust:aster", "status", "PAUSED")])
+        db.admit(conn, "h", "2026-02-01T00:00Z")
+        db.stage(conn, "p", [row("r1", "cust:aster", "status", "CLOSED", "ai", "inferred")])
+        db.admit(conn, "p", "2026-02-02T00:00Z")
+        db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "owner", "supplied")])
+        db.admit(conn, "d", "2026-02-03T00:00Z")
+        db.decide(conn, "D", "term:status", "add PAUSED", "confirmed", "owner", "2026-02-03T00:01Z", effect="release")
+        res = db.retry_holds(conn, "retry", "2026-02-03T00:02Z", "D")
+        rows = _status_rows(conn)
+        check("after the retry, the observed PAUSED is approved and the AI's CLOSED still waits (%s next)" % verdict,
+              rows == [("CLOSED", "proposed"), ("PAUSED", "approved")], str((rows, res)))
+        try:
+            getattr(db, verdict)(conn, "cust:aster", "owner", "V", "2026-02-04T00:00Z", attr="status")
+            err = None
+        except db.Refusal as e:
+            err = str(e)
+        want = [("PAUSED", "approved")] if verdict == "reject" else [("CLOSED", "approved")]
+        check("...and %sing the proposal leaves %s" % (verdict[:-1] if verdict.endswith("e") else verdict, want[0][0]),
+              err is None and _status_rows(conn) == want, str((_status_rows(conn), err)))
 
 
 # 32.2 Review lenses NB61: a 'name' value can't hold an SQL comment ("--").

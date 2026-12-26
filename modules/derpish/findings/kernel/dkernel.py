@@ -284,7 +284,8 @@ def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
         if not data or any(r[2].startswith("term:") and r[3] in K.SEED_TERM_ATTRS for r in data) or \
                 conn.execute("SELECT 1 FROM admitted_batches WHERE batch_id = ?", (batch_id,)).fetchone() or \
                 K._time_problem(conn, learned_at) or \
-                any(K._name_problem("entity ID", r[2]) or K._name_problem("attribute name", r[3]) for r in data):
+                any(K._name_problem("entity ID", r[2]) or K._name_problem("attribute name", r[3])
+                    or (r[2][:5] in ("term:", "edge:") and K._name_problem("name", r[2][5:])) for r in data):
             return K.admit(conn, batch_id, learned_at)   # the paths this fork doesn't lower: the kernel answers
         ihash = K._input_hash(data, policy)
         data = sorted(data, key=K._authority(policy))

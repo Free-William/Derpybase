@@ -52,6 +52,12 @@ class ReviewGate(unittest.TestCase):
         self.t.programs["supply", "rx"]["approval"] = "unstated"
         self.refused("unstated", data="approved")
 
+    def test_sql_lowerers(self):
+        self.t.programs["supply", "rx"]["approval"] = "rejected"
+        for lower, name in ((compiler._to_row_sql, "supply"), (compiler._to_table_sql, "batch")):
+            with self.subTest(name=name), self.assertRaisesRegex(compiler.NoSQL, "rejected"):
+                lower(self.t, name, SCOPE, "rx")
+
     def test_gate_rows_control_exports(self):
         args = self.t, "supply", SCOPE
         self.t.programs["supply", "rx"]["approval"] = "proposed"

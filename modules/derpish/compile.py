@@ -532,17 +532,17 @@ def _sql_unicode_key(expr):
 
 def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=None, *, table_cols=None, explicit_order=False,
                              data="unstated", review_on=None):
-    _check_export(T, program, scope, data, review_on, NoSQL)
     try:
         sql, fields = _compile_row_sql(
             T, program, scope, table, order_col=order_col, schema=schema, table_cols=table_cols, explicit_order=explicit_order,
+            data=data, review_on=review_on,
         )
         return sql, fields, "row"
     except NoSQL as row_err:
         try:
             sql, fields, kind = _TableSQL(
                 T, scope, table, order_col=order_col, schema=schema, table_cols=table_cols,
-            ).compile_with_fields(program)
+            ).compile_with_fields(program, data=data, review_on=review_on)
             return sql, fields, kind
         except NoSQL as tbl_err:
             if _uses_list_word(T, program, scope):
@@ -553,7 +553,6 @@ def _compile_sql_with_fields(T, program, scope, table, order_col=None, schema=No
 def load_sql(conn, T, program, scope, table, *, data="unstated", review_on=None):
     """Bind a row recipe to declared names and order the scan explicitly by its primary key (in Unicode code-point
     order) or an unshadowed implicit `rowid` alias (`rowid`, `_rowid_`, or `oid`)."""
-    _check_export(T, program, scope, data, review_on, NoSQL)
     resolved_schema, _resolved_name, obj_type, is_wr, _is_strict = _sql_table_meta(conn, table)
     if resolved_schema is None:
         _mm_sc, mm_name = _sql_table_case_mismatch(conn, table)
@@ -603,7 +602,7 @@ def load_sql(conn, T, program, scope, table, *, data="unstated", review_on=None)
     sql, fields = _compile_row_sql(
         T, program, scope, table,
         keys=keys, table_cols=table_cols, explicit_order=explicit_order, rowid_alias=rowid_alias or "rowid",
-        pk_tie_rowid=pk_tie_rowid,
+        pk_tie_rowid=pk_tie_rowid, data=data, review_on=review_on,
     )
     for name in fields:
         mismatch = dl.field_spelling(names, name)
@@ -1136,8 +1135,9 @@ def _to_row_sql(T, program, scope, table, order_col=None, schema=None):
 
 
 def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, keys=None, table_cols=None, explicit_order=False,
-                     rowid_alias="rowid", pk_tie_rowid=None):
+                     rowid_alias="rowid", pk_tie_rowid=None, data="unstated", review_on=None):
     """One SELECT that works out `program` for every row of `table`, plus exact source field names, or NoSQL."""
+    _check_export(T, program, scope, data, review_on, NoSQL)
     p = T.program(program, scope)
     takes = p["takes"].split("|")
     if len(takes) != 1 or "|" in p["gives"]:
@@ -4098,14 +4098,15 @@ class _TableSQL:
         out.boolean = _sql_boolean(self.T, word, parts, flags)
         return out
 
-    def compile_with_fields(self, program):
-        sql, kind = self._compile_with_kind(program)
+    def compile_with_fields(self, program, *, data="unstated", review_on=None):
+        sql, kind = self._compile_with_kind(program, data=data, review_on=review_on)
         return sql, list(self.inputs.keys()), kind
 
     def compile(self, program):
         return self._compile_with_kind(program)[0]
 
-    def _compile_with_kind(self, program):
+    def _compile_with_kind(self, program, *, data="unstated", review_on=None):
+        _check_export(self.T, program, self.scope, data, review_on, NoSQL)
         p = self.T.program(program, self.scope)
         takes = p["takes"].split("|")
         if len(takes) != 1 or "|" in p["gives"]:

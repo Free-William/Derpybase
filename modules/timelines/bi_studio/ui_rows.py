@@ -31,6 +31,9 @@ HOW = {
         'I7': "the Day control's back arrow through the as-of days; Held by Windows OCR and AsOf's query size",
         'I8': 'the late file lands on the source, then Data > facts > Extract > Refresh > Yes; each run from '
               "Tableau's fresh extract, reopened; KPI read by Windows OCR",
+        'I8a': 'like for like with a late append: the late rows alone, as a file shaped like Tableau\'s own extract, through '
+               "Data > facts > Extract > Append Data from File; each run from Tableau's fresh extract, reopened; timed from the "
+               "file dialog's Open to the rows-added box (closed at once) plus the redraw after it; KPI read by Windows OCR",
     },
     'pbi': {
         'I2': 'click the largest area in Top (bars largest first, filtering every tile); card read through UI Automation',
@@ -38,10 +41,12 @@ HOW = {
         'I4': "click the I4 month on Trend (filters Days); Days' bars with a value counted and summed",
         'I5': 'pick swap in the measure slicer; card read through UI Automation',
         'I6': "hover (posted mouse moves) the area's bar; Power BI's tooltip rows read through UI Automation",
-        'I7': 'pick each as-of day in the day slicer; Held card read through UI Automation (a step whose '
-              'Held and AsOf cells in view do not change has nothing to time)',
+        'I7': 'pick each of the five as-of days in the day slicer (laid across so all five are on screen); Held card '
+              'and every AsOf row in view checked against DuckDB through UI Automation; every step timed',
         'I8': 'the late file lands on the late table\'s source, then Home > Refresh (every table reloads); card '
               'read through UI Automation',
+        'I8a': 'like for like with a late append: the late file lands on the late table\'s source, then only that table '
+               'reloads (Data pane > late > Refresh > Data); card read through UI Automation',
     },
 }
 
@@ -70,6 +75,7 @@ def rows(tool, scale, doc, at, load_ms=None, extra=''):
         n_ok = sum(1 for x in runs if x.get('agree'))
         agree = (len(runs) == REPS and len(valid_ms) == REPS
                  and n_ok == REPS and bool(r.get('agree', True)))
+        move = 'I8' if m == 'I8a' else m      # I8a: I8 like for like (a late append), its own engine name
         why = []
         if len(runs) != REPS:
             why.append(f'incomplete reps ({len(runs)}/{REPS})')
@@ -78,8 +84,8 @@ def rows(tool, scale, doc, at, load_ms=None, extra=''):
         else:
             if len(valid_ms) < len(runs):
                 why.append(f'timed out on {len(runs) - len(valid_ms)}/{len(runs)} runs')
-            if med > 10 * b[m]:
-                why.append(f'median over 10x the {b[m]} ms budget')
+            if med > 10 * b[move]:
+                why.append(f'median over 10x the {b[move]} ms budget')
             if med > 30000:
                 why.append('median over 30 s')
         if not agree and (n_ok < len(runs) or not r.get('agree', True)):
@@ -90,7 +96,7 @@ def rows(tool, scale, doc, at, load_ms=None, extra=''):
         if m == 'I7':
             steps = [s for x in runs for s in x.get('steps', [])]
             note += '; per-day step ms ' + ' '.join(f"{s['day']}:{s['ms']}" for s in steps[:10])
-        out.append([at, 'beast', scale, m, ENGINE[tool], '', load_ms if load_ms is not None else '',
+        out.append([at, 'beast', scale, move, ENGINE[tool] + ('-late-append' if m == 'I8a' else ''), '', load_ms if load_ms is not None else '',
                     '' if best is None else round(best, 1), '' if med is None else round(med, 1),
                     'yes' if agree else 'no', '', note])
     return out

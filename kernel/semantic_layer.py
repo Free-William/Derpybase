@@ -916,6 +916,23 @@ class _DecimalSum:
         return str(self.total) if self.total is not None else None
 
 
+def _mean(total, count):
+    with localcontext() as ctx:
+        ctx.prec = max(28, len(total.as_tuple().digits) + len(str(count)) + 12)
+        return total / count
+
+
+class _DecimalAvg(_DecimalSum):
+    count = 0
+
+    def step(self, value):
+        super().step(value)
+        self.count += value is not None
+
+    def finalize(self):
+        return str(_mean(self.total, self.count)) if self.count else None
+
+
 def _decimal_sum(values):
     acc = _DecimalSum()
     for value in values:
@@ -930,6 +947,14 @@ def _money(value):
         rounded = value.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
     number = float(rounded)
     return number if Decimal(str(number)) == rounded else rounded
+
+
+def _output(value, unit):
+    """Only USD and USD rates in this model have a cents contract."""
+    if (unit or "").partition(" per ")[0] == "USD":
+        return _money(value)
+    number = float(value)
+    return number if Decimal(str(number)) == value else value
 
 
 def _is_currency_unit(unit):
@@ -947,12 +972,15 @@ def _percentile_val(values, pct):
     if not nums:
         return None
     if len(nums) == 1:
-        return float(round(nums[0], 4))
-    pos = (Decimal(str(pct)) / Decimal(100)) * Decimal(len(nums) - 1)
-    lo = int(pos)
-    hi = min(lo + 1, len(nums) - 1)
-    frac = pos - lo
-    return float(round(nums[lo] + frac * (nums[hi] - nums[lo]), 4))
+        return nums[0]
+    rank = Decimal(str(pct))
+    with localcontext() as ctx:
+        ctx.prec = (max(x.adjusted() for x in nums) - min(x.as_tuple().exponent for x in nums)
+                    + len(str(len(nums))) + len(rank.as_tuple().digits) + 8)
+        pos = rank / 100 * (len(nums) - 1)
+        lo = int(pos)
+        hi = min(lo + 1, len(nums) - 1)
+        return nums[lo] + (pos - lo) * (nums[hi] - nums[lo])
 
 
 def _compute_percentiles(raw_rows, dims, meas, fields):
@@ -971,6 +999,10 @@ def _compute_percentiles(raw_rows, dims, meas, fields):
             vals = [r[m] for r in grp if r[m] is not None]
             if agg == "percentile":
                 row[m] = _percentile_val(vals, fields[m]["percentile_of"])
+            elif agg == "avg":
+                row[m] = _mean(_decimal_sum(vals), len(vals)) if vals else None
+            elif agg in ("min", "max"):
+                row[m] = (min if agg == "min" else max)(map(Decimal, vals)) if vals else None
             elif agg == "sum":
                 row[m] = _decimal_sum(vals) if vals else None
             else:
@@ -1099,7 +1131,7 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
                 if not daily:
                     row[m] = 0 if agg == "count_distinct" else None
                 elif agg == "sum":
-                    row[m] = _decimal_sum(daily) / len(daily)
+                    row[m] = _mean(_decimal_sum(daily), len(daily))
                 else:
                     row[m] = round(float(sum(Decimal(x) for x in daily) / Decimal(len(daily))), 4)
         out.append(row)
@@ -1149,7 +1181,7 @@ def _nested(conn, req, record):
     out["rows"] = []
     for key, values in groups.items():
         row = dict(zip(dims, key))
-        row[measure] = float(_decimal_sum(values) / len(values)) if values else None
+        row[measure] = _output(_mean(_decimal_sum(values), len(values)), field(conn, measure)["unit"]) if values else None
         out["rows"].append(row)
     return finish("answered", detail)
 
@@ -1181,7 +1213,7 @@ def _compute_locality(raw_rows, dims, meas, fields):
             if not vals:
                 row[m] = 0 if agg == "count_distinct" else None
             elif agg == "avg":
-                row[m] = float(round(_decimal_sum(vals) / len(vals), 4))
+                row[m] = _mean(_decimal_sum(vals), len(vals))
             elif agg == "sum":
                 row[m] = _decimal_sum(vals)
             else:
@@ -1762,6 +1794,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     except _ConflictingLink as exc:
         step("Q8 compile and run", "refused", str(exc), "store", "single-owner reverse link")
         return stop("refused: conflicting single-owner reverse link")
+    conn.create_aggregate("decimal_avg", 1, _DecimalAvg)
     conn.create_aggregate("decimal_sum", 1, _DecimalSum)
     cur = conn.execute(sql, args)
     names_out = [d[0] for d in cur.description]
@@ -1806,7 +1839,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         rows = raw_rows
         for row in rows:
             for m in req["measures"]:
-                if fields[m]["aggregation"] == "sum" and row[m] is not None:
+                if fields[m]["aggregation"] in ("sum", "avg") and row[m] is not None:
                     row[m] = Decimal(row[m])
     if "window" in req:
         try:
@@ -1817,15 +1850,15 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         step("Q8 window", "pass", json.dumps(req["window"], sort_keys=True), "S0", "blank gaps occupy periods")
     out["rows"], out["sql"] = rows, sql
     if shape in ("tree", "flow"):
-        out["graph"] = _graph(rows, req["dimensions"], req["measures"][0], shape)
+        out["graph"] = _graph(rows, req["dimensions"], req["measures"][0], shape, fields[req["measures"][0]]["unit"])
         if out["graph"].get("conflicts"):
             step("Q8 compile and run", "held", "tree conflicts: %s" % out["graph"]["conflicts"][:3], "", "each child has one parent")
             return stop("held: hierarchy conflict")
     if not (_inner or _unrounded):
         for row in rows:
             for m in req["measures"]:
-                if fields[m]["aggregation"] == "sum" and row[m] is not None:
-                    row[m] = _money(row[m])
+                if isinstance(row[m], Decimal):
+                    row[m] = _output(row[m], fields[m]["unit"])
     step("Q8 compile and run", "pass", "%d rows from %s" % (len(rows), s["sql_object"]), s["sql_object"], "typed operators only")
     hc = [h for h in hold_counts(conn, known_at, kinds=kinds) if h["attr"] in {f["source_attr"] for f in fields.values()}]
     out["holds"] = hc
@@ -1837,7 +1870,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     return stop("answered")
 
 
-def _graph(rows, dims, measure, shape):
+def _graph(rows, dims, measure, shape, unit=None):
     """Nodes and weighted edges from the same governed rows: a flow (Sankey) links each dimension to the next; a tree
     also checks each child value has exactly one parent value."""
     nodes, edges, parents, no_result = {}, {}, {}, 0
@@ -1858,7 +1891,7 @@ def _graph(rows, dims, measure, shape):
                 e["weight"] = _decimal_add(e["weight"], w)
     for collection in (nodes, edges):
         for item in collection.values():
-            item["weight"] = _money(item["weight"])
+            item["weight"] = _output(item["weight"], unit)
     out = {"shape": shape, "nodes": list(nodes.values()), "edges": list(edges.values()), "no_eligible_result": no_result}
     if shape == "tree":
         out["conflicts"] = sorted("%s has parents %s" % (n, sorted(p)) for n, p in parents.items() if len(p) > 1)
@@ -2355,8 +2388,10 @@ def _compile(conn, s, req, fields, joins, known_at):
     outer = ['"%s"' % d for d in dims]
     for m in meas:
         agg = fields[m]["aggregation"]
+        if agg == "avg":
+            outer.append('decimal_avg("_m_%s") AS "%s"' % (m, m))
+            continue
         if agg in FACT_STATS:
-            # SQLite AVG divides the total by the number of non-NULL inputs.
             outer.append('%s(CAST("_m_%s" AS NUMERIC)) AS "%s"' % (agg.upper(), m, m))
             continue
         outer.append('decimal_sum("_m_%s") AS "%s"' % (m, m) if agg == "sum"
@@ -3612,7 +3647,7 @@ def stitch(conn, req, record=True, _coverage=True, _ratio_id=None):
 
     def _fmt_part(v, is_curr):
         if isinstance(v, Decimal):
-            return _money(v) if is_curr else float(v)
+            return _money(v) if is_curr else _output(v, None)
         return v
 
     a, b = keyed(num), keyed(den)
@@ -3644,7 +3679,7 @@ def stitch(conn, req, record=True, _coverage=True, _ratio_id=None):
             row[ratio["field"]] = None
         else:
             q = Decimal(str(n_)) / Decimal(str(d_))
-            row[ratio["field"]] = _money(q) if ratio_curr else float(q)
+            row[ratio["field"]] = _money(q) if ratio_curr else _output(q, ratio.get("unit"))
         rows.append(row)
 
     coverage = {}

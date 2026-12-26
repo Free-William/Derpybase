@@ -2,7 +2,6 @@
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Build bonkers.html from the template, slots.csv and the rolls:  python build.py [--data out/data.js] [--out out/bonkers.html]"""
 import argparse
-import csv
 import os
 import sys
 

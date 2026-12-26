@@ -39,48 +39,48 @@ GW-FLU,claims + registry,supplemental,Flu shot this season,higher,proportion,,an
 GW-FLU,claims + registry,supplemental,Flu shot this season,higher,proportion,,answer,2024,4715,79,3022,0.6409
 GW-FLU,claims + registry,supplemental,Flu shot this season,higher,proportion,,answer,2025,4763,82,3031,0.6364
 GW-FLU,claims + registry,supplemental,Flu shot this season,higher,proportion,,answer,2026,4739,61,2981,0.629
-GW-FUP7,claims,claims,Visit within 7 days of going home,higher,proportion,,pipeline,2022,1382,43,368,0.2663
-GW-FUP7,claims,claims,Visit within 7 days of going home,higher,proportion,,pipeline,2023,1403,43,371,0.2644
-GW-FUP7,claims,claims,Visit within 7 days of going home,higher,proportion,,pipeline,2024,1359,52,345,0.2539
-GW-FUP7,claims,claims,Visit within 7 days of going home,higher,proportion,,pipeline,2025,1373,43,362,0.2637
+GW-FUP7,claims,claims,Visit within 7 days of going home,higher,proportion,,pipeline,2022,1382,47,368,0.2663
+GW-FUP7,claims,claims,Visit within 7 days of going home,higher,proportion,,pipeline,2023,1403,47,371,0.2644
+GW-FUP7,claims,claims,Visit within 7 days of going home,higher,proportion,,pipeline,2024,1359,54,345,0.2539
+GW-FUP7,claims,claims,Visit within 7 days of going home,higher,proportion,,pipeline,2025,1373,47,362,0.2637
 GW-FUP7,claims,claims,Visit within 7 days of going home,higher,proportion,,answer,2022,1382,48,368,0.2663
 GW-FUP7,claims,claims,Visit within 7 days of going home,higher,proportion,,answer,2023,1404,47,372,0.265
 GW-FUP7,claims,claims,Visit within 7 days of going home,higher,proportion,,answer,2024,1360,54,346,0.2544
 GW-FUP7,claims,claims,Visit within 7 days of going home,higher,proportion,,answer,2025,1381,48,366,0.265
-GW-FUP30,claims,claims,Visit within 30 days of going home,higher,proportion,,pipeline,2022,1205,220,779,0.6465
-GW-FUP30,claims,claims,Visit within 30 days of going home,higher,proportion,,pipeline,2023,1201,245,820,0.6828
-GW-FUP30,claims,claims,Visit within 30 days of going home,higher,proportion,,pipeline,2024,1189,222,772,0.6493
-GW-FUP30,claims,claims,Visit within 30 days of going home,higher,proportion,,pipeline,2025,1198,218,811,0.677
+GW-FUP30,claims,claims,Visit within 30 days of going home,higher,proportion,,pipeline,2022,1205,224,779,0.6465
+GW-FUP30,claims,claims,Visit within 30 days of going home,higher,proportion,,pipeline,2023,1201,249,820,0.6828
+GW-FUP30,claims,claims,Visit within 30 days of going home,higher,proportion,,pipeline,2024,1189,224,772,0.6493
+GW-FUP30,claims,claims,Visit within 30 days of going home,higher,proportion,,pipeline,2025,1198,222,811,0.677
 GW-FUP30,claims,claims,Visit within 30 days of going home,higher,proportion,,answer,2022,1205,225,780,0.6473
 GW-FUP30,claims,claims,Visit within 30 days of going home,higher,proportion,,answer,2023,1201,250,819,0.6819
 GW-FUP30,claims,claims,Visit within 30 days of going home,higher,proportion,,answer,2024,1189,225,775,0.6518
 GW-FUP30,claims,claims,Visit within 30 days of going home,higher,proportion,,answer,2025,1204,225,823,0.6836
-GW-FUP30,2023 code list,stale codes,Visit within 30 days of going home,higher,proportion,,pipeline,2022,1205,220,779,0.6465
-GW-FUP30,2023 code list,stale codes,Visit within 30 days of going home,higher,proportion,,pipeline,2023,1201,245,820,0.6828
-GW-FUP30,2023 code list,stale codes,Visit within 30 days of going home,higher,proportion,,pipeline,2024,1189,222,761,0.64
-GW-FUP30,2023 code list,stale codes,Visit within 30 days of going home,higher,proportion,,pipeline,2025,1198,218,771,0.6436
+GW-FUP30,2023 code list,stale codes,Visit within 30 days of going home,higher,proportion,,pipeline,2022,1205,224,779,0.6465
+GW-FUP30,2023 code list,stale codes,Visit within 30 days of going home,higher,proportion,,pipeline,2023,1201,249,820,0.6828
+GW-FUP30,2023 code list,stale codes,Visit within 30 days of going home,higher,proportion,,pipeline,2024,1189,224,761,0.64
+GW-FUP30,2023 code list,stale codes,Visit within 30 days of going home,higher,proportion,,pipeline,2025,1198,222,771,0.6436
 GW-FUP30,2023 code list,stale codes,Visit within 30 days of going home,higher,proportion,,answer,2022,1205,225,780,0.6473
 GW-FUP30,2023 code list,stale codes,Visit within 30 days of going home,higher,proportion,,answer,2023,1201,250,819,0.6819
 GW-FUP30,2023 code list,stale codes,Visit within 30 days of going home,higher,proportion,,answer,2024,1189,225,775,0.6518
 GW-FUP30,2023 code list,stale codes,Visit within 30 days of going home,higher,proportion,,answer,2025,1204,225,823,0.6836
-GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,pipeline,2022,3603,0,842,0.2337
-GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,pipeline,2023,3533,0,771,0.2182
-GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,pipeline,2024,3433,0,704,0.2051
-GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,pipeline,2025,3395,0,700,0.2062
+GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,pipeline,2022,3611,0,850,0.2354
+GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,pipeline,2023,3537,0,775,0.2191
+GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,pipeline,2024,3436,0,707,0.2058
+GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,pipeline,2025,3403,0,708,0.2081
 GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,answer,2022,3614,0,852,0.2357
 GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,answer,2023,3539,0,777,0.2196
 GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,answer,2024,3437,0,708,0.206
 GW-RET30,claims,claims,Back in hospital within 30 days,lower,proportion,,answer,2025,3429,0,717,0.2091
-GW-PQI08,claims,claims,"Heart failure admissions per 100,000 member-years",lower,rate,100000,pipeline,2022,4999.8,0,290,5800.3
+GW-PQI08,claims,claims,"Heart failure admissions per 100,000 member-years",lower,rate,100000,pipeline,2022,4999.8,0,293,5860.3
 GW-PQI08,claims,claims,"Heart failure admissions per 100,000 member-years",lower,rate,100000,pipeline,2023,5001.8,0,266,5318.1
 GW-PQI08,claims,claims,"Heart failure admissions per 100,000 member-years",lower,rate,100000,pipeline,2024,5002.0,0,256,5118.0
-GW-PQI08,claims,claims,"Heart failure admissions per 100,000 member-years",lower,rate,100000,pipeline,2025,4999.9,0,232,4640.1
+GW-PQI08,claims,claims,"Heart failure admissions per 100,000 member-years",lower,rate,100000,pipeline,2025,4999.9,0,233,4660.1
 GW-PQI08,claims,claims,"Heart failure admissions per 100,000 member-years",lower,rate,100000,answer,2022,4999.8,0,293,5860.3
 GW-PQI08,claims,claims,"Heart failure admissions per 100,000 member-years",lower,rate,100000,answer,2023,5001.8,0,266,5318.1
 GW-PQI08,claims,claims,"Heart failure admissions per 100,000 member-years",lower,rate,100000,answer,2024,5002.0,0,256,5118.0
 GW-PQI08,claims,claims,"Heart failure admissions per 100,000 member-years",lower,rate,100000,answer,2025,4999.9,0,236,4720.1
 GW-PQI05,claims,claims,"COPD or asthma admissions per 100,000 member-years",lower,rate,100000,pipeline,2022,4403.9,0,173,3928.3
-GW-PQI05,claims,claims,"COPD or asthma admissions per 100,000 member-years",lower,rate,100000,pipeline,2023,4415.7,0,144,3261.1
+GW-PQI05,claims,claims,"COPD or asthma admissions per 100,000 member-years",lower,rate,100000,pipeline,2023,4415.7,0,145,3283.8
 GW-PQI05,claims,claims,"COPD or asthma admissions per 100,000 member-years",lower,rate,100000,pipeline,2024,4434.2,0,126,2841.6
 GW-PQI05,claims,claims,"COPD or asthma admissions per 100,000 member-years",lower,rate,100000,pipeline,2025,4444.0,0,148,3330.3
 GW-PQI05,claims,claims,"COPD or asthma admissions per 100,000 member-years",lower,rate,100000,answer,2022,4403.9,0,173,3928.3

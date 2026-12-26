@@ -293,7 +293,7 @@ class Run:
         for (t,) in self.db.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name GLOB 'raw_*'").fetchall():
             self.raw_cols[t[4:]] = [r[1] for r in self.db.execute("PRAGMA table_info(%s)" % t) if not r[1].startswith("_")]
         self.bodies = {(f, b): n for f, b, n in self.db.execute("SELECT feed, body, file FROM bodies")}
-        for ccn, kind in self.db.execute("SELECT ccn, facility_type FROM raw_FAC_ROSTER ORDER BY _drop"):
+        for ccn, kind in self.db.execute("SELECT ccn, facility_type FROM raw_FAC_ROSTER WHERE _held IS NULL ORDER BY _drop, rowid"):
             self.fac_kind[lpad(ccn, 6)] = kind
         for r in self.db.execute("SELECT mbi, payment_month, sex, dob, medicaid, dual_status_code, orec, lti, raf_part_c, run_month "
                                  "FROM raw_CMS_RISK WHERE _held IS NULL ORDER BY run_month"):
@@ -461,9 +461,18 @@ class Run:
             for s in statements(step["sql"]):
                 self.db.execute(s, {k: v for k, v in params.items() if ":" + k in s})
         self.db.execute("COMMIT")
-        n = self.db.execute("SELECT count(*) FROM touched").fetchone()[0]
-        for r in self.db.execute("SELECT ccn, facility_type FROM raw_FAC_ROSTER WHERE _drop = ?", (drop,)):
+        old_fk = dict(self.fac_kind)
+        for r in self.db.execute("SELECT ccn, facility_type FROM raw_FAC_ROSTER WHERE _drop = ? AND _held IS NULL ORDER BY rowid", (drop,)):
             self.fac_kind[lpad(r[0], 6)] = r[1]
+        changed = [ccn for ccn, kind in self.fac_kind.items() if old_fk.get(ccn) != kind]
+        if changed:
+            self.db.execute("BEGIN")
+            self.db.executemany(
+                "INSERT OR IGNORE INTO touched SELECT DISTINCT chain FROM c_claim WHERE src = 'A' AND lpad(ccn, 6) = ?",
+                [(ccn,) for ccn in changed],
+            )
+            self.db.execute("COMMIT")
+        n = self.db.execute("SELECT count(*) FROM touched").fetchone()[0]
         self.time(drop, "conform", t0, n)
 
     # -------------------------------------------------- 5 admit (DERPYBase kernel gate)
@@ -557,7 +566,7 @@ class Run:
         claims = defaultdict(list)
         for r in db.execute("SELECT %s, c.type_cd, c.from_dt, c.thru_dt, c.ccn, c.status, c.paid, c.ed, c.obs, c.chain "
                             "FROM c_claim c LEFT JOIN c_mbi m ON m.mbi = c.mbi WHERE c.src = 'A' AND %s IN (SELECT member FROM tm) "
-                            "ORDER BY c.from_dt, c.thru_dt, c.status <> '02', c.ccn" % (self.MEMBER, self.MEMBER)):
+                            "ORDER BY c.from_dt, c.thru_dt, CASE c.status WHEN '02' THEN 0 WHEN '30' THEN 1 ELSE 2 END, c.ccn" % (self.MEMBER, self.MEMBER)):
             claims[r[0]].append(r)
         stays, eds = [], []
         for mem, cl in claims.items():
@@ -568,7 +577,8 @@ class Run:
                 d0, d1 = dt.date.fromisoformat(c[2]), dt.date.fromisoformat(c[3])
                 cur = active.get(kind)
                 if cur and d0 <= cur["d1"] + dt.timedelta(days=1) and (
-                        c[4] == cur["fac"][-1] or (kind == "IP" and (cur["status"] == "02" or d0 < cur["d1"]))):
+                        (c[4] == cur["fac"][-1] and (kind != "IP" or cur["status"] == "30"))
+                        or (kind == "IP" and (cur["status"] == "02" or d0 < cur["d1"]))):
                     if c[4] != cur["fac"][-1]:
                         cur["fac"].append(c[4])
                         cur["transfers"] += 1

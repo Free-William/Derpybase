@@ -15,13 +15,13 @@ Everything it does is rows in [rows/](rows/):
 
 | Rows | What they say |
 |---|---|
-| [rules.csv](rows/rules.csv) | the thirteen checks, R01-R13: label, impossible or a question, what each reads, **why the load can't catch it**, plain words, the SQL and **who found it** |
+| [rules.csv](rows/rules.csv) | the fourteen checks, R01-R14: label, impossible or a question, what each reads, **why the load can't catch it**, plain words, the SQL and **who found it** |
 | [parts.csv](rows/parts.csv) | 26 body parts and what each is part of (hand is part of forearm is part of arm; each eye, kidney and ovary on its own side), and the sex a part is usually found in |
 | [bodymap.csv](rows/bodymap.csv) | which ICD-10-CM / ICD-10-PCS codes take a part away (amputation, acquired absence, removal) or need it (surgery, a fracture, an ulcer, a cyst). A prefix is a pattern: `S92??2` is every left foot or toe fracture, because the 6th character says the side. `check` matches every pattern against the real code list |
 | [ages.csv](rows/ages.csv) | codes that belong in an age band (Z38 liveborn is impossible on an adult; O80 delivery outside 10-60 is impossible, any other O code a question). When two rows match, the longer one wins |
 | [repeats.csv](rows/repeats.csv) | events a body can only have so often (a delivery: at least 180 days apart), for R09 |
 | [traits.csv](rows/traits.csv) | things that don't change (blood type), for R13 |
-| [prep.csv](rows/prep.csv) | the working tables the checks read: current claims with their member, body-part evidence, age-band evidence, injuries, transplants and dialysis |
+| [prep.csv](rows/prep.csv) | the working tables the checks read: every diagnosis the files carry (including the Medicaid claim's two codes and Part B codes 5-12, which conform leaves out), current claims with their member, body-part evidence, age-band evidence, injuries, transplants and dialysis |
 | [office_billed.csv](rows/office_billed.csv) | codes billed from the office while the robot is elsewhere, which R05 leaves out |
 | [frames.csv](rows/frames.csv) | the 13 steps of a trace, from the raw file line to the flag and the numbers around it |
 | [fixes.csv](rows/fixes.csv) | for every check, the fixes an analyst might try, and a query for what each would change (this flag, or every flag like it) |
@@ -36,18 +36,19 @@ Everything it does is rows in [rows/](rows/):
 | R05 in the office while in a hospital bed | impossible | an in-person office visit (place of service 11) inside a merged inpatient stay | Claude; office-billed codes by Antigravity |
 | R06 a code outside its age band | impossible / question | a newborn code on a 60-year-old; a delivery at 85 | Claude; pregnancy ages by Antigravity and Codex on BEAST |
 | R07 the plan paid while the robot wasn't enrolled | question | a Medicaid payment in a month the newest roster gives no coverage | Claude |
-| R08 in two hospitals at once | impossible | two stays at different hospitals sharing two or more nights | Antigravity and Codex on BEAST, both blind |
+| R08 in two places at once | impossible | a hospital stay and another hospital or nursing facility stay sharing two or more nights | Antigravity and Codex on BEAST, both blind; nursing facilities by Antigravity |
 | R09 a once-only event repeated too soon | impossible | two deliveries 35 days apart | Codex on BEAST |
-| R10 weeks of pregnancy go backwards | question | week 34, then week 12 two weeks later | Codex on BEAST |
+| R10 weeks of pregnancy don't add up | question | week 34, then week 12 two weeks later; or week 12, then week 34 the next day | Codex on BEAST; the forward jump by Codex on DERPY |
 | R11 an injury still coded as new months later | question | a hip fracture's initial-encounter code on an office visit 180 days on | Antigravity |
 | R12 dialysis after a kidney transplant, no failure code | question | maintenance dialysis 120 days after a transplant with no T861 in between | Antigravity |
 | R13 a fixed trait recorded two ways | question | blood type O negative and AB positive on the same day | Codex on DERPY |
+| R14 care before birth | impossible | a doctor's visit dated five years before the robot's birth date | Antigravity |
 
 ### The blind round
 
 Three other agent families planted cases without seeing the rules or the flags: Codex on BEAST (CB01-CB08, [PR 1039](https://github.com/Free-William/Derpybase/pull/1039)), Antigravity on DERPY (AG01-AG10, [PR 1041](https://github.com/Free-William/Derpybase/pull/1041)) and Codex on DERPY (CD01-CD06 plus a blood-type case, planted here as rows). The rules as they stood caught 6 of 24. The synthesis kept one check per gap that two families found or one family proved, and widened the body map from single codes to patterns, so a toe fracture is caught by side whatever toe it is.
 
-On the 400-robot sample with every case planted (and the generator fix in PR 1040): **all 35 planted cases are caught** (12 by Claude, 8 CB, 5 CD, 10 AG), the control (right foot gone, then a left toe fracture) is not flagged, and every one of the 45 flags is on a planted case. Earlier runs also flagged 9 crossover lines running past death and 1 crossover paid after Medicaid coverage ended, none planted: generator slips, fixed by the generator thread in PR 1040.
+On the 400-robot sample with every case planted (and the generator fix in PR 1040): **all 35 planted cases are caught** (12 by Claude, 8 CB, 5 CD, 10 AG), the control (right foot gone, then a left toe fracture) is not flagged, and every one of the flags is on a planted case. Earlier runs also flagged 9 crossover lines running past death and 1 crossover paid after Medicaid coverage ended, none planted: generator slips, fixed by the generator thread in PR 1040.
 
 Codex on DERPY's blood-type case found something deeper: a Part B claim chain is keyed on robot, dates, doctor and code, so two same-day lines with one code fold into one chain and the second is hidden. R13 reads every original version, so it still counts; the fix for the key itself is the generator and conform stage's to make.
 
@@ -58,6 +59,19 @@ python pipeline/reality/reality.py trace --work WORK --answer SAMPLE/answer_key 
 ```
 
 `--blind` plants the CB and CD rows in [blind_cases.csv](../../spec/blind_cases.csv); `--blind-ag` runs Antigravity's planter. Both use private random streams, so every other row is byte-identical. The trace marks every planted case from the answer key.
+
+### The second review (C84)
+
+Antigravity on DERPY and Codex on DERPY went after the merged checks looking for false flags on clean rows and contradictions that still slipped through. What they found, all fixed:
+
+- **R06 flagged every valid newborn and pregnancy code.** The age bands were stored as text, and SQLite treats any number as less than any text. The bands are now typed as numbers, ages count calendar birthdays (a delivery on the 10th birthday is fine, the day before is not), and a question row makes a question flag. A rule can return each flag's own kind as a ninth column.
+- **Held roster rows leaked.** A death date or sex on a row the gate held still reached the member and R02. Both now read only admitted rows.
+- **R13 read only originals**, so a corrected blood-type typo was flagged and a conflict that arrived on an adjustment was missed. It now reads each claim's current version plus the originals of chains that were never adjusted.
+- **R11 counted only revenue code 0450** as an emergency visit; every 045x code now counts.
+- **Missed:** care before birth (R14), weeks of pregnancy jumping forward (R10), codes carried only on the Medicaid claim or in Part B codes 5-12 (now read through `r_dx`), a removal repeated (every removal procedure now also needs its part), a delivery recorded male (deliveries and weeks of gestation need a uterus), a hospital and a nursing facility at once (R08), and a claim that started before an expired discharge and ran past it (R04).
+- **The .dsx reader** in Studio now refuses a file the manifest doesn't list and a name written twice, and opens the rest of an extract when one dataset is empty (a clean load with no flags). `export.py open` checks the same, plus entry order, storage and version.
+
+On the sample with every blind case planted, all 35 planted cases are still caught and all 44 flags are planted ones.
 
 **Flags.** `r_flag` holds one row per flag. Its id is the rule plus the first 10 hex digits of
 sha256(rule, robot, first claim, second claim), so it is the same on every run. Status is `open`, `evidence changed`

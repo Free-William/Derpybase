@@ -312,6 +312,21 @@ def lace(los, acute, charlson, ed6):
 
 
 # ------------------------------------------------------------------ build the tables
+def acute_episodes(stays):
+    """Coalesce overlapping IP spans and transfer parts, preserving same-day returns."""
+    episodes = []
+    end = None
+    for stay in sorted((s for s in stays if s["kind"] == "IP"),
+                       key=lambda s: (s["from"], s["thru"], s["part"])):
+        if episodes and (stay["part"] > 1 or stay["from"] < end):
+            episodes[-1].append(stay)
+            end = max(end, stay["thru"])
+        else:
+            episodes.append([stay])
+            end = stay["thru"]
+    return episodes
+
+
 def build(w, meta_root, log=print):
     meta = Meta(meta_root)
     hcc = HCC(meta)
@@ -432,15 +447,9 @@ def build(w, meta_root, log=print):
                 "hfrs_band": "high" if hf > 15 else ("intermediate" if hf >= 5 else "low"),
                 "ccw_count": len(ccw), "died": int(bool(m["death"] and m["death"].year == y))})
         # ---------- discharges (acute index stays), readmissions, LACE, PQI
-        ip = sorted([s for s in stays_by_m[mid] if s["kind"] == "IP"], key=lambda s: (s["from"], s["part"]))
-        episodes = []
-        for s in ip:
-            if s["part"] == 1:
-                episodes.append([s])
-            elif episodes:
-                episodes[-1].append(s)
+        episodes = acute_episodes(stays_by_m[mid])
         for i, ep in enumerate(episodes):
-            first, last = ep[0], ep[-1]
+            first, last = ep[0], max(reversed(ep), key=lambda s: s["thru"])
             c0 = next(c for c in cl if c["cid"] == first["cid"])
             los = (last["thru"] - first["from"]).days
             age = w.age_on(m, first["from"])
@@ -450,7 +459,7 @@ def build(w, meta_root, log=print):
             ed6 = sum(1 for d in ed_dates if first["from"] - dt.timedelta(days=183) <= d < first["from"])
             nxt = episodes[i + 1][0] if i + 1 < len(episodes) else None
             acute_fac = fac.get(last["fac"], {}).get("kind") in ("HOSP",) or last["fac"] == "F9901"
-            index = acute_fac and last["status"] not in ("20", "07", "02") and fac.get(first["fac"], {}).get(
+            index = acute_fac and last["status"] not in ("20", "07", "02", "30") and fac.get(first["fac"], {}).get(
                 "kind") != "PSY"
             gap = (nxt["from"] - last["thru"]).days if nxt else None
             readmit = bool(index and nxt and 0 <= gap <= 30 and fac.get(nxt["fac"], {}).get("kind") != "PSY")

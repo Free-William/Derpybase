@@ -59,6 +59,8 @@ CODE_FILES = ["modules/switchboard/switchboard.py", "modules/switchboard/pack/ap
               "semantic-layer/rowkit/rowkit.py", "semantic-layer/rowkit/types.csv",
               "kernel/derpybase_mini.py", "kernel/test_derpybase_mini.py", "kernel/derpybase_cli.py",
               "kernel/durability.py", "kernel/examples/dictionary.csv", "kernel/examples/customers.csv",
+              "kernel/rows/term-attrs.csv", "kernel/rows/decision-effects.csv", "kernel/rows/name-checks.csv",
+              "kernel/rows/settings.csv",
               "apps/rowapp/rowapp.py",
               "modules/fleet/agent.py"]
 

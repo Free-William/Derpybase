@@ -2817,6 +2817,28 @@ at,by,item,attr,value
 2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/beast,evidence,team/Discussions/2026-12-25-w13-heldout-tasks-antigravity-derpy.md
 2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/beast,result,All 120 held across HO01–HO10. 24 code catches. The gate rejected all ten gold answers. An undeclared kind should reach the model without unrelated checks.
 2026-12-25T03:24:00Z,codex/beast,fork:w13-heldout/beast,verdict,data
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,ask,"Should a kernel store refuse a second write at the same recorded minute by default (closed), or allow it and mark reads of that minute not final (open)?"
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,where,pr:1168
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,where,team/Discussions/2026-12-25-1168-codex-derpy.md
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,where,team/Discussions/2026-12-25-1168-1170-codex-beast.md
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,area,kernel
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,stakes,reversible
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,origin,live
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,note,"Reviewers split: Codex on both boxes preferred closed by default with open as an opt-in; Antigravity found open with a final flag acceptable. The coordinator took the recommendation as an easily changed default."
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/open,label,Open by default; reads carry final; closed is a per-store opt-in kept in the file
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/open,depth,built
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/open,evidence,pr:1168
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/open,result,"All suites pass; the semantic layer and concurrent writers need no time bumps."
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/open,verdict,chosen
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/closed,label,Closed by default; multi-batch builders opt into open
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/closed,depth,tried
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/closed,evidence,pr:1168
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/closed,result,"Tried first: it broke the semantic layer (many surfaces at one simulated time) and the concurrent-writer test (one write per clock tick)."
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/closed,verdict,saved
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default/closed,revisit_if,"A real store shows an answer about a minute changing after someone relied on it, or most callers turn out to write once per minute anyway."
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,status,chosen
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,chose,open
+2026-12-25T12:40:00Z,claude/kernel-cold-read,fork:kernel-same-time-default,why,"One moment often takes several batches (a dictionary and its data; a semantic layer's surfaces). With writes ordered by sequence, reads from one snapshot and the rule kept in the store file, what open leaves is visible: a read says when its minute isn't final."
 2026-12-24T19:01:54Z,codex/beast,fork:b35-round-row,ask,How should Derpish round exact values across Python paths?
 2026-12-24T19:01:54Z,codex/beast,fork:b35-round-row,where,modules/derpish/test_b35_round_row.py
 2026-12-24T19:01:54Z,codex/beast,fork:b35-round-row,area,derpish

@@ -801,6 +801,34 @@ class RoutingGitAndRenderingTests(TempGitRepo):
         self.assertTrue(any("test_custom_mod.py" in s["cmd"] for s in suites_sib), suites_sib)
         self.assertNotIn("auto-dir", [s["source"] for s in suites_sib])
 
+    def test_mixed_runners(self):
+        paths = ["pkg/mod.py"]
+        ctx = dict(root=self.root, changed_files=paths, live_files=paths)
+        self.write_text("pkg/mod.py", "value = 7")
+        self.write_text("pkg/test_run.py", "raise SystemExit(3)")
+        def results():
+            suites, _ = prepass.route_suites_and_mutants(ctx, [])
+            return sorted(prepass.run_command_spec(s["argv"], os.path.join(self.root, s["cwd"]), 15)[0]
+                          for s in suites)
+        self.assertEqual(results(), [3])
+        self.write_text("pkg/test_run.py", "raise SystemExit(0)")
+        self.assertEqual(results(), [0])
+        for expected, code in [(7, 0), (8, 1)]:
+            self.write_text("pkg/test_mod.py", "from unittest import TestCase as Case\n"
+                            "from mod import value\nclass Tests(Case):\n"
+                            f"    def test_value(self): self.assertEqual(value, {expected})\n")
+            self.assertEqual(results(), [0, code])
+        self.write_text("pkg/test_run.py", "raise SystemExit(3)")
+        self.assertEqual(results(), [1, 3])
+
+    def test_kernel_and_corpus_routes(self):
+        for path, ids in [("kernel/semantic_layer.py", {"S01", "S21", "S22", "S23"}),
+                          ("modules/derpish/compile.py", {"S02", "S24"})]:
+            ctx = dict(root=self.root, changed_files=[path], live_files=[path])
+            suites, _ = prepass.route_suites_and_mutants(ctx, prepass.load_table(
+                prepass.DEFAULT_ROWS, "suites.csv")[1])
+            self.assertEqual({s["id"] for s in suites}, ids)
+
     def test_tail_line_prefers_stdout_on_success(self):
         self.assertEqual(prepass.tail_line("ok: 0 new\n", "SyntaxWarning: noise\n", rc=0), "ok: 0 new")
         self.assertEqual(prepass.tail_line("ok\n", "AssertionError: boom\n", rc=1), "AssertionError: boom")

@@ -69,6 +69,11 @@ def history(logs, seals):
     decisions = lambda rows: {row[2].split("/")[0] for row in rows}
     if decisions(ours) & decisions(theirs):
         raise ValueError("both branches touched the same decision")
+    # Reapply admission rules to both additions in the final merge order.
+    def facts_for(rows):
+        return [dict(zip(forks.LOG_HEAD, row)) for row in rows]
+    attrs, _, _ = forks.load_rules()
+    forks.gate(facts_for(ours + theirs), facts_for(logs[0][1:]), attrs)
     return encode(logs[1] + theirs), encode(seals[1])
 
 
@@ -112,6 +117,12 @@ def plan():
     recipes = {rules[p]["recipe"] for p in conflicts}
     rebuild = bool(recipes & {"log", "seal", "view"})
     bundles = bool(recipes & {"bundle", "manifest"})
+    if rebuild or bundles:
+        # The generators read working files. Keep staged merge resolutions,
+        # but never publish unrelated unstaged bytes as generated evidence.
+        dirty = set(git("diff", "--name-only", "-z").decode().split("\0")) - {""} - conflicts.keys()
+        if dirty:
+            raise ValueError(f"unstaged edits: {sorted(dirty)}")
     if rebuild:
         log, seal = [next(p for p in rules if rules[p]["recipe"] == kind)
                      for kind in ("log", "seal")]

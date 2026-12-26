@@ -42,3 +42,7 @@ python tools/mutate/run.py tools/review-prepass
 - File-content checks (`C02`–`C04`) and receipts always read commit blobs via `git show` for explicit `--head <ref>` runs and disk files only in `--head WORKTREE` mode. Subprocess checks (`C05`–`C13`) execute against the checked-out working tree at `--root`; if `--head` is an explicit commit and the checkout is dirty or on a different `HEAD`, subprocess checks are marked `INCOMPLETE` and the verdict never reports `READY`.
 - `C06` runs `tools/mutate/run.py` without `--allow-skips` by default; pass `--no-mutants` for a quick pre-check (explicitly marked `SKIPPED` in the header so reviewers see the gap).
 - Standard library only; no network access.
+
+### Mixed Python runners
+
+S21–S23 run the three custom kernel scripts alongside S01 discovery. S24 runs the B35 corpus for Derpish changes. Automatic routes run direct unittest subclasses as modules from their own directory with the repository root on the import path. Other files run as scripts, including custom runners next to discovered cases. A unittest result reporting zero tests blocks C05. Indirect subclasses and dynamic test factories need explicit suite rows.

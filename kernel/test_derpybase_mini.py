@@ -1789,6 +1789,23 @@ def test_rereview2_0381_upgrade_keeps_carried_hold_time():
     check("...and so does a CLOSED from a later batch in the minute of a hold-only batch",
           _status_rows(conn) == [("CLOSED", "approved")] and res.get("overtaken") == 1, str((_status_rows(conn), res)))
     conn.close()
+    for legacy in (False, True):   # fourth pass (Codex on derpy): an approval earlier in the minute of a batch that
+        conn, path = _file_store()   # stored a row and held another is before the hold, upgraded or not
+        db.stage(conn, "p", [row("r1", "cust:aster", "status", "OPEN", "ai", "inferred")])
+        db.admit(conn, "p", "2026-01-31T00:00Z")
+        db.approve(conn, "cust:aster", "owner", "A", "2026-02-01T00:00Z", attr="status")
+        db.stage(conn, "h", [row("r0", "cust:birch", "status", "OPEN"), row("r1", "cust:aster", "status", "PAUSED")])
+        db.admit(conn, "h", "2026-02-01T00:00Z")
+        if legacy:
+            conn = _legacy_reopen(conn, path)
+        db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "owner", "supplied")])
+        db.admit(conn, "d", "2026-02-01T00:01Z")
+        db.decide(conn, "D", "term:status", "add PAUSED", "confirmed", "owner", "2026-02-01T00:01Z", effect="release")
+        res = db.retry_holds(conn, "retry", "2026-02-01T00:02Z", "D")
+        rows = _status_rows(conn)
+        check("...and a PAUSED held after a same-minute approval becomes current (%s)" % ("upgraded" if legacy else "fresh"),
+              rows and rows[0][0] == "PAUSED", str((rows, res)))
+        conn.close()
 
 
 # 31.2 Second cross-family re-review of v0.3.8 (Codex on derpy): after the upgrade, two words from different batches that

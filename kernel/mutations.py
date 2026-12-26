@@ -285,6 +285,8 @@ MUTATIONS = [
      '            _backfill_hold_order(conn)', '            pass'),
     ("re-review 2: a carried hold in an upgraded store takes the retry's order",
      '        if hid in parent:   # carried', '        if False:   # carried'),
+    ("fourth pass: an upgraded hold's watermark ignores its own batch's first statement",
+     'after = first - 1 if first is not None else', 'after = first - 1 if False else'),
     ("third pass: a hold-only batch's watermark ignores batch order in its minute",
      "learned_at < ? OR (learned_at = ? AND admitted_in IN", "learned_at <= ? OR (? IS NULL AND admitted_in IN"),
     ("re-review 2: a caller's row may pose as a retry's",

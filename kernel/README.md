@@ -46,7 +46,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 cd kernel
 python3 test_derpybase_mini.py    # 42 tests, 261 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
-python3 mutations.py              # 132 deliberate breaks (125 in code, 7 in rows); each must make the tests fail (several minutes)
+python3 mutations.py              # 133 deliberate breaks (126 in code, 7 in rows); each must make the tests fail (several minutes)
 python3 bench_single_row.py       # one-row load time as the store grows to 260k rows (about a minute)
 python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
 python3 derpybase_cli.py --help   # the command line on a store file
@@ -153,6 +153,8 @@ Three more from the review lenses (tests 32.1 to 32.3):
 | NB60: a row with an undefined attribute or a wrong type but a reversed period was held as HOLD-REVERSED-SPAN, while the same row with a forward period refused the batch | The reversed-period hold comes after the dictionary and type checks for data rows (link parts, which skip the dictionary, keep it first). The Derpish twin's gate rows moved the same way | 32.1 |
 | NB61: a `name` value could hold `--`, an SQL comment | Refused | 32.2 |
 | NB71a: a number padded with Unicode spaces passed and was stored as given, read by SQLite as 0 | Already fixed by the cold read's break 9 (typed values aren't trimmed); now witnessed | 32.3 |
+
+Fourth pass (Codex on both boxes): Codex on beast approved. Codex on derpy found that the third pass had regressed one upgrade case: an approval earlier in the same minute as a batch that stored a row and held another came after the hold once upgraded, so the retried word didn't become current. A batch that stored something now points at its own first statement again, and batch order is used only for a batch that stored nothing (31.1, fresh and upgraded). The Derpish twin's `types.csv` now says `name` refuses `--` too.
 
 ## What changed in v0.3.7: the cold read (2026-12-25)
 

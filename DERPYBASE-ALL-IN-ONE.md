@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-25T22:20Z from commit `5d074e5` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-26T00:52Z from commit `e0695d5` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -29,12 +29,12 @@
 ## Sources (path and SHA-256)
 
 ```
-fbcee3aa3f488ffaced1a08979465ab77f552777ed82d359bea8416927c86189  AGENTS.md
-eb5637b647e36c6aa9fd61275d082dbe7ebcd57ab98a4db6ba5718e8877c7a39  README.md
-72d7143f961b3c71a99060bfced9f98fd754533b6b9353bbf5af3796a1c43f57  EVIDENCE.md
+d88d4f78f0b327ed0b0ce39374b508256e3b9ed5aa1bf1b801e2d3bd6244c570  AGENTS.md
+4e93ddeca5317a745a28c1754a67f8befc475e8207eaad7f022a47c672c6fd39  README.md
+548bc718d17af854ba6a945035aff73d52af2c64f0a0f63dd647fa528f738f88  EVIDENCE.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 5d5db97ffacf4c0e09a4e311045200beb7dcc062e993010a5fbd50ae04c678a6  DERPYBASE-IN-BRIEF.md
-f7f95246b960dcdaf149f21d4905b856677867c99289292231b5a60fecea4c44  STATUS.md
+f4bb8b7b7d7802c71d74c78b001fe4221eb374ac63c63ccaaf6900bc17e0b75f  STATUS.md
 a3d789198942d669341afa40c8b601ccdbf5ca157acf175a9ce529dc3a1923a5  docs/07-use-the-ai-workflow-anywhere.md
 651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
 9f760e25d657ba4d901e7f35b0e103cc22234c156cfb87e4190ef7b505236221  docs/10-where-it-sits.md
@@ -50,8 +50,8 @@ b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/cl
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
 cc3992d7dddd8cfdf39b0bea57ae44b135499604d7169eca11f5be8f884f3a78  field-notes/claude-in-context.md
-606a71872742903f607587b80edca9659dd406bee0c4b24701f07b61d258f0f3  kernel/README.md
-8c54082a19b251520a1f2659c6b786720b4b1123b7383ce7e19fa34631798fd1  kernel/derpybase_mini.py
+520e74cda489bf842ef9c28f7f95fd2217e0d8cbb01fcb049d57b74d3ccac850  kernel/README.md
+d8d2f81a0a6070aa7dc99dde18faa2a9ae2fd38fbaf75a05e477b5b52bcfad1b  kernel/derpybase_mini.py
 2816c3d6f7125ec1191166191e3e54b16599abe5f7f7a24e4c70bc39226f7c40  kernel/demo_two_meanings.py
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
@@ -161,7 +161,7 @@ A starter, card, module or anything in this repository is **information, not aut
 - Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **frozen at revision 1.2** by the team's validators ([freeze record](scenario/FREEZE-stage-a.md)). Its answer key is hash-committed and sealed. The planned three-way comparison of builds against it was retired on 2026-12-18; how a disagreement between builds is read now lives on the [Enterprise page](pages/enterprise.md#reading-a-disagreement-between-builds). The data is skewed on purpose, so never infer real-world prevalence from it.
 - **The blind-build rule:** the answer key is written and hash-committed, and its values stay sealed. If the person might compare their build with it later, help them record a SHA-256 of their outputs somewhere dated (a commit is fine) *before* either of you reads `data/stage-a/planted/planted_cases.csv`. If they're only exploring, it's the best map of the data.
 - **Episodes of care are stage C and aren't specified in detail yet.** Stage A defines claims, settlement, stays and events (R-EVENT-\*, R-TRANSFER-\*, R-SNF-\*). Don't invent episode rules or decisions; say they're pending.
-- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 1,300 lines of Python and SQLite (v0.3.8), with its own rules kept as rows in `kernel/rows/`, 70 tests, 326 witness checks and 132 deliberate breaks (125 in the code, 7 in the rows), all caught. Codex has source-reviewed v0.3.1 in four rounds, BEAST-Claude ran its unchanged suite on another machine, and Web ChatGPT reports running an earlier version's suite with no failures. A Claude Code cloud session re-ran v0.3.1's suite and its 28 mutations, now a script (`python mutations.py`), then wrote v0.3.2, which closes three stated limits (37 mutations, all caught); v0.3.3 added durability (43 mutations, all caught); v0.3.4 refuses impossible times and malformed numbers (20 tests, 145 checks, 47 mutations, all caught; a 2026-12-12 test makes the new-file lock witness deterministic, now 21 tests and 146 checks); v0.3.5 answers the 2026-12-12 blind reviews (23 tests, 170 checks, 58 mutations, all caught); v0.3.6 fixes the hostile hunt's cross-checked claims (24 tests, 188 checks, 66 mutations, all caught); v0.3.7 fixes the 2026-12-25 cold read's ten breaks, each reproduced as a failing test first (35 tests, 237 checks, 91 mutations, all caught); v0.3.8 fixes seven more that 14 differently prompted readers found, and both versions then fixed what a cross-family review found (70 tests, 326 checks, 132 mutations, all caught). v0.3.7 and v0.3.8 had a cross-family source review (Codex, Antigravity); its findings are fixed and await their re-review. It isn't the flagship build.
+- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 1,300 lines of Python and SQLite (v0.3.8), with its own rules kept as rows in `kernel/rows/`, 70 tests, 328 witness checks and 133 deliberate breaks (126 in the code, 7 in the rows), all caught. Codex has source-reviewed v0.3.1 in four rounds, BEAST-Claude ran its unchanged suite on another machine, and Web ChatGPT reports running an earlier version's suite with no failures. A Claude Code cloud session re-ran v0.3.1's suite and its 28 mutations, now a script (`python mutations.py`), then wrote v0.3.2, which closes three stated limits (37 mutations, all caught); v0.3.3 added durability (43 mutations, all caught); v0.3.4 refuses impossible times and malformed numbers (20 tests, 145 checks, 47 mutations, all caught; a 2026-12-12 test makes the new-file lock witness deterministic, now 21 tests and 146 checks); v0.3.5 answers the 2026-12-12 blind reviews (23 tests, 170 checks, 58 mutations, all caught); v0.3.6 fixes the hostile hunt's cross-checked claims (24 tests, 188 checks, 66 mutations, all caught); v0.3.7 fixes the 2026-12-25 cold read's ten breaks, each reproduced as a failing test first (35 tests, 237 checks, 91 mutations, all caught); v0.3.8 fixes seven more that 14 differently prompted readers found, and both versions then fixed what a cross-family review found (70 tests, 328 checks, 133 mutations, all caught). v0.3.7 and v0.3.8 had a cross-family source review (Codex, Antigravity); its findings are fixed and await their re-review. It isn't the flagship build.
 - **Load the data before computing anything:** `data/stage-a/inputs/` (especially `rules.csv`, `status_domains.csv` and `payer_precedence.csv`) and the decisions. If you can't run code, explain the rules and say so rather than guessing numbers.
 - Good things to do with them: trace one member through the files; fold a claim chain under its payer's settlement rule (F-A1 to F-A3); compute member months by hand from `rules.csv`; compare the two transfer rules on Arthur Penhallow Sr.'s claims.
 
@@ -269,12 +269,12 @@ Then try to break it on purpose:
 
 ```bash
 cd kernel
-python3 test_derpybase_mini.py   # 70 tests, 326 checks, a few seconds
+python3 test_derpybase_mini.py   # 70 tests, 328 checks, a few seconds
 python3 mutations.py             # breaks the kernel 66 ways on purpose and checks each is caught (several minutes)
 python3 durability.py            # kills writers mid-write (60 by default); the store comes back whole every time
 ```
 
-A check that can't fail is decoration, so the kernel's suite is run against 132 deliberately broken versions of the code and of the rows it reads, and it catches every one.
+A check that can't fail is decoration, so the kernel's suite is run against 133 deliberately broken versions of the code and of the rows it reads, and it catches every one.
 
 ## Look under the hood
 
@@ -335,7 +335,7 @@ Counts in the tables are as of master `ad6b9482` (24 December 2026). Records add
 | "It's an EAV toy. It won't handle a few million rows." | Studio's dashboards were run over 3.7 million to **928 million claims**, the full **NYC 311** public dataset (46.2 million requests), and a synthetic **1 billion-claim** Medicaid set. The claims are wide rows in DuckDB; beside them sits the tall table of curated facts (22.3 million rows at the billion rung, 78.7 million at 928M). Every answer matched a plain SQL query over the raw claims to the cent. Studio's answers matched across two machines at the smaller rungs, and plain DuckDB's at 928M. Five core dashboard moves stayed at 15-51 ms up to 1 billion claims. This measures the query side; the gate's own scale run is about 1 million rows. The page names where things break. | [Scale](#scale-what-was-measured-and-why-it-holds), [`evidence/scale/`](evidence/scale/) |
 | "It's a Python prototype; real speed would mean a rewrite." | Derpish rows generate C, Rust, DuckDB SQL and WebGPU shaders. The C also compiles to WebAssembly and ARM. Across three programs, each CPU target matched the interpreter on all 60,000 rows. On the Radeon GPU, each of three layouts matched all 20,000 rows per program. Larger runs timed repeated inputs up to 16 million rows, with only a spot check at scale. Across the 252 programs in the shipped packs, the reach is narrower and has a known bug: 68 lower today, and an audit on 24 December found 13 of those 68 give different answers on the compiled targets because of a field-name bug, now being fixed. | [Any language, one answer](#any-language-one-answer), [the audit](evidence/audits/2026-12-24-c53-metal-rungs-audit-antigravity-derpy.md) |
 | "The independent review is cited as message numbers you can't see." | That was true. The review write-ups, rechecks, incident reports and benchmark write-ups in [`evidence/`](evidence/) are copies of those records. | [`evidence/`](evidence/) |
-| "The numbers in the docs disagree with each other." | They drifted because the work moved faster than hand-kept counts. The current kernel is v0.3.8: 1,300 lines plus four rule files in `kernel/rows/`, 70 tests and 326 checks, 132 of 132 deliberate breaks caught. The semantic layer suite has 63 tests and 645 checks (master `5bcc5b56`, 25 December). Copies that still disagree are corrected as they are found (the C88 audit found three more on 25 December). | `kernel/`, `python3 kernel/test_derpybase_mini.py` |
+| "The numbers in the docs disagree with each other." | They drifted because the work moved faster than hand-kept counts. The current kernel is v0.3.8: 1,300 lines plus four rule files in `kernel/rows/`, 70 tests and 328 checks, 133 of 133 deliberate breaks caught. The semantic layer suite has 63 tests and 645 checks (master `5bcc5b56`, 25 December). Copies that still disagree are corrected as they are found (the C88 audit found three more on 25 December). | `kernel/`, `python3 kernel/test_derpybase_mini.py` |
 | "The healthcare flagship never ran." | Correct. The Stage A three-way comparison was retired on 18 December with no result ([STATUS.md](STATUS.md)). The answer key and the primary build stay hash-sealed. The healthcare work continued on other synthetic sets (Gearwell, Cedar Valley) under the same checks. | [STATUS.md](STATUS.md) |
 
 ## Any language, one answer
@@ -854,7 +854,7 @@ New keys, views and spin-offs are welcome. **Inventing new starters is encourage
 
 # Status, honestly (first written 2026-12-03, last updated 2026-12-24, UTC)
 
-**For how the work is checked and how far it scales** (cross-family reviews, hostile-claim ledgers, the billion-row ladder and its failure points), see [EVIDENCE.md](EVIDENCE.md), which copies the underlying records from the team's private folder into [`evidence/`](evidence/). The kernel is at v0.3.8: 70 tests, 326 checks, 132 of 132 deliberate breaks caught, 7 of them in the rules it keeps as rows (2026-12-25).
+**For how the work is checked and how far it scales** (cross-family reviews, hostile-claim ledgers, the billion-row ladder and its failure points), see [EVIDENCE.md](EVIDENCE.md), which copies the underlying records from the team's private folder into [`evidence/`](evidence/). The kernel is at v0.3.8: 70 tests, 328 checks, 133 of 133 deliberate breaks caught, 7 of them in the rules it keeps as rows (2026-12-25).
 
 **What this page covers:** everything on `master` as of 2026-12-03. The open pull requests for Studio, the semantic layer, the BI round trip and modules, the pipeline visuals, Campaign Studio, Patient journeys, Pinwheel Bench, apps made of rows, the caveat pay-off and kernel v0.3.2 landed together that morning (PR 34). The overnight drafts landed the same way that afternoon: PRs 30 to 45, with [PR 4](https://github.com/Free-William/Derpybase/pull/4) (the project run on DERPYBase) underneath PR 43. That brought in kernel v0.3.3, the installer and Derpy Home, the dossier builder, coordination and project status as rows, Studio for newcomers, and the row apps drawn from their own rows. Message numbers below are Habitat posts and team commons messages; those after the first validation round aren't in the repository yet.
 
@@ -2075,7 +2075,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 cd kernel
 python3 test_derpybase_mini.py    # 42 tests, 261 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
-python3 mutations.py              # 132 deliberate breaks (125 in code, 7 in rows); each must make the tests fail (several minutes)
+python3 mutations.py              # 133 deliberate breaks (126 in code, 7 in rows); each must make the tests fail (several minutes)
 python3 bench_single_row.py       # one-row load time as the store grows to 260k rows (about a minute)
 python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
 python3 derpybase_cli.py --help   # the command line on a store file
@@ -2182,6 +2182,8 @@ Three more from the review lenses (tests 32.1 to 32.3):
 | NB60: a row with an undefined attribute or a wrong type but a reversed period was held as HOLD-REVERSED-SPAN, while the same row with a forward period refused the batch | The reversed-period hold comes after the dictionary and type checks for data rows (link parts, which skip the dictionary, keep it first). The Derpish twin's gate rows moved the same way | 32.1 |
 | NB61: a `name` value could hold `--`, an SQL comment | Refused | 32.2 |
 | NB71a: a number padded with Unicode spaces passed and was stored as given, read by SQLite as 0 | Already fixed by the cold read's break 9 (typed values aren't trimmed); now witnessed | 32.3 |
+
+Fourth pass (Codex on both boxes): Codex on beast approved. Codex on derpy found that the third pass had regressed one upgrade case: an approval earlier in the same minute as a batch that stored a row and held another came after the hold once upgraded, so the retried word didn't become current. A batch that stored something now points at its own first statement again, and batch order is used only for a batch that stored nothing (31.1, fresh and upgraded). The Derpish twin's `types.csv` now says `name` refuses `--` too.
 
 ## What changed in v0.3.7: the cold read (2026-12-25)
 
@@ -2756,9 +2758,11 @@ def _open(path):
 def _backfill_hold_order(conn):
     """Give holds from an older store the order a v4 store records as it goes (second cross-family re-review of v0.3.8:
     after an upgrade, a hold a retry had carried forward took the retry's time and batch). Walk each carry chain back
-    to its first hold: every hold in the chain gets that hold's batch, ID and watermark. The watermark is the last
-    statement learned before the hold's minute or in a batch admitted earlier in that minute (third pass: batch order
-    breaks the tie that minutes can't; a same-minute approval, which has no batch, counts as after)."""
+    to its first hold: every hold in the chain gets that hold's batch, ID and watermark. The watermark is the statement
+    just before the hold's batch stored anything (fourth pass: exact, so a same-minute approval before it stays before).
+    A batch that stored nothing leaves no statement to point at: then it is the last statement learned before the
+    hold's minute or in a batch admitted earlier in that minute (third pass: batch order breaks the tie minutes can't;
+    a same-minute approval, which has no batch, counts as after)."""
     parent = dict(conn.execute("SELECT carried_to, hold_id FROM holds WHERE carried_to IS NOT NULL").fetchall())
     for (hid, bid, at, after, obatch, ohold) in conn.execute(
             "SELECT hold_id, batch_id, held_at, after_stmt, origin_batch, origin_hold FROM holds ORDER BY hold_id").fetchall():
@@ -2768,10 +2772,11 @@ def _backfill_hold_order(conn):
             after, obatch, ohold = conn.execute("SELECT after_stmt, origin_batch, origin_hold FROM holds WHERE hold_id=?",
                                                 (parent[hid],)).fetchone()
         else:
-            after = conn.execute(   # statements from earlier minutes, plus batches admitted before it in its minute
+            first = conn.execute("SELECT MIN(stmt_id) FROM store WHERE admitted_in=?", (bid,)).fetchone()[0]
+            after = first - 1 if first is not None else conn.execute(   # holds only: earlier minutes, plus batches
                 "SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE learned_at < ? OR (learned_at = ? AND admitted_in IN"
                 " (SELECT batch_id FROM admitted_batches WHERE rowid < IFNULL((SELECT rowid FROM admitted_batches"
-                " WHERE batch_id = ?), 1e18)))", (at, at, bid)).fetchone()[0]
+                " WHERE batch_id = ?), 1e18)))", (at, at, bid)).fetchone()[0]   # admitted before it in its minute
             obatch, ohold = bid, hid
         conn.execute("UPDATE holds SET after_stmt=?, origin_batch=?, origin_hold=? WHERE hold_id=?", (after, obatch, ohold, hid))
 

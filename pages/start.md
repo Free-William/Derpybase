@@ -53,6 +53,6 @@ project/                   the project itself as rows: a generated status page, 
 | [Starters](../starters/README.md) | Eleven small doorways, each with a sample, a first result and one refusal | [Studio](studio.md) |
 | [The Brain Carnival in any chat](../docs/07-use-the-ai-workflow-anywhere.md) | The same habits in any chat, with no software at all | [Brain Carnival](brain-carnival.md) |
 | [The Brain Carnival on your computer (installer and Derpy Home)](../installer/README.md) | No account, no cloud: drop a file, approve what it means, see it in Studio | [Brain Carnival](brain-carnival.md) |
-| [The reference kernel](../kernel/README.md) | The gate and the store in about 1,300 lines of Python and SQLite plus its rules as rows, 326 witness checks, 132 deliberate breaks all caught | [Core](core.md) |
+| [The reference kernel](../kernel/README.md) | The gate and the store in about 1,300 lines of Python and SQLite plus its rules as rows, 328 witness checks, 133 deliberate breaks all caught | [Core](core.md) |
 | [Report Workshop](../starters/report-workshop.md) | Requirements, SQL and mockups to a semantic layer and dashboards | [Enterprise](enterprise.md) |
 <!-- parts:end -->

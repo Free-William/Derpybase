@@ -1019,10 +1019,17 @@ def _metric_rows(row, rc, keep_verbatim, n, m, ds, cols, j, scope):
 
 # ---------------------------------------------------------------- export of imported models (they go back out as they came in)
 
-def export_imported(conn, name=None):
+def export_imported(conn, name=None, audience=None):
     """Re-emit models that came in through import_doc(): each object from its verbatim Ossie text, with DERPYBase's later
-    edits (a label or a description changed by an approved row) applied on top."""
-    rows = semantic_rows(conn)
+    edits (a label or a description changed by an approved row) applied on top. For an audience (NB63 round 5, Antigravity
+    known gap), every row comes through sl._gated(), as in layer_rows: an object whose entity the audience can't list
+    (a field a steward marked restricted, one with no sensitivity) is left out. With no audience it is the import round
+    trip, the file as it came in for whoever holds it (main's roundtrip: a fresh store holding only that file); its raw
+    read is the `current` row's raw_in in kernel/rows/audience-sources.csv."""
+    if audience is None:
+        rows = [tuple(r) for r in conn.execute(SEMANTIC_ROWS).fetchall()]
+    else:
+        rows = [tuple(r[c] for c in ROW) for r in sl._gated(conn, "current", audience, SEMANTIC_ROWS)]
     ents = {}
     for r in rows:
         ents.setdefault(r[0], {})[_bare(r[1])] = r[2]

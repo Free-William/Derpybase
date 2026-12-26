@@ -1,0 +1,19 @@
+key,names,why
+fields,field,"A mart's published fields (mart_rows[""fields""]). A refusal lists only those the audience may list (NB63 round 5, R4-B2)"
+mart_fields,field,The same list as stored on the mart row
+field,field,"A field name held in a row (a ratio, a measure, a profile entry)"
+from_field,field,A pairing's from-field
+to_field,field,"A pairing's to-field (R4-B3: a needs refusal named a field the pairing edge reached through a pending row)"
+flag_fields,field,"A flag's declared fields, read when narrowing it"
+reason,edge,"A pairing's rule text. Shown only where the pairing edge passes its gate (R4-B3)"
+rule,edge,An edge's rule text. Same gate as the edge
+edge,edge,An edge name
+from,entity,An edge endpoint
+to,entity,"An edge endpoint (a kind, a field or a data entity)"
+from_entity,entity,An edge endpoint
+to_entity,entity,An edge endpoint
+entity,entity,"Any entity name (a mart, a surface, a flag, a member)"
+subject,entity,"The subject of a note, proposal or mart"
+scope,entity,"A mart's scope key set: an expression naming flags and attributes, shown under the mart's gate"
+join_from,attr,"A join's key attribute (R4-B4: a join on a restricted key named it). An attribute is named under the term gate"
+source_attr,attr,A field's stored attribute

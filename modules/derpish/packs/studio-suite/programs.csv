@@ -7,5 +7,6 @@ leave out,studio/suite/answers,rows,kept,all but the picked one of {1},Keep ever
 look one level down,studio/suite/answers,rows,sizes,one level down from the picked one in {1},"Keep the picked rows, then put them in piles by the next level and count each pile.",actions.csv drill
 how many are like it,studio/suite/answers,rows,how many,how many of {1} are like the picked one,"Count the rows with the value you picked, and count them all, so you can see the part next to the whole.",actions.csv rows
 missing picked field,studio/suite,row,answer,whether {1} lacks the picked field,Yes when a mark row does not carry the picked field.,B35 pack gaps
-checked keep only,studio/suite/answers,rows,kept|unresolved,the checked keep only of {1},Set aside marks missing the picked field before keeping only the picked value.,B35 pack gaps
-checked leave out,studio/suite/answers,rows,kept|unresolved,the checked leave out of {1},Set aside marks missing the picked field before leaving out the picked value.,B35 pack gaps
+checked keep only,studio/suite/answers,rows,kept|unresolved,the checked keep only of {1},Set aside marks with a missing field or a held test before keeping only the picked value.,B35 pack gaps
+checked leave out,studio/suite/answers,rows,kept|unresolved,the checked leave out of {1},Set aside marks with a missing field or a held test before leaving out the picked value.,B35 pack gaps
+picked value ready,studio/suite/answers,row,answer,whether the picked value of {1} is ready,A missing field or held test stays unresolved.,B35 picked value

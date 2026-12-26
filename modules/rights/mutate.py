@@ -21,11 +21,13 @@ M = [
  ('ok = bool(allows) and not (denies and self.setting("deny_wins") != "no")', 'ok = bool(allows)'),
  ('return val is not None and val in self.entitled(p, arg)', 'return val is not None'),
  ('return val is not None and val == arg', 'return val is not None and val != arg'),
- ('rid, c = max(hits, key=lambda h: RESTRICT[h[1]["treatment"]])', 'rid, c = min(hits, key=lambda h: RESTRICT[h[1]["treatment"]])'),
+ ('if "hide" in (a, b) or {a, b} == {"mask", "aggregate_only"}:', 'if "hide" in (a, b):'),
+ ('return a if RESTRICT[a] >= RESTRICT[b] else b', 'return a if RESTRICT[a] <= RESTRICT[b] else b'),
  ('for i, lv in enumerate(allow_levels):', 'for i, lv in enumerate(allow_levels[::-1]):'),
  ('deny = sorted({gid for gid, g in hits if g["effect"] == "deny"})', 'deny = []'),
- ('allow_levels = self.levels(p, "allow")\n        res =', 'allow_levels = self.levels(p, "deny")\n        res ='),
- ('and RESTRICT[c["treatment"]] > RESTRICT[res["treatment"]]):', 'and True):'),
+ ('allow_levels = self.levels(p, "allow")\n        exact =', 'allow_levels = self.levels(p, "deny")\n        exact ='),
+ ('if exact_level < wild_level:', 'if exact_level < wild_level or True:'),
+ ('combined = _meet_treatment(res["treatment"], c["treatment"])', 'combined = c["treatment"]'),
  ('for i in range(min(base_level + 1, len(deny_levels))):', 'for i in range(1):'),
  ('and g.get("principal") in (allow_lv if g["effect"] == "allow" else deny_lv)', 'and g.get("principal") in deny_lv'),
  ('self.ents.update(approved_ents)', 'pass'),
@@ -52,6 +54,10 @@ M = [
  ('tag = "" if r["_approved"] else " (proposed)"', 'tag = ""'),
  ('if not any(t["treatment"] in ("show", "mask") for t in out["columns"].values()):', 'if False:'),
  ('for (e, a, v, appr, _o, vf, vt, _l) in k.believed(conn, known_at, valid_on=on):', 'for (e, a, v, appr, _o, vf, vt, _l) in k.believed(conn, known_at):'),
+ ('write_powerbi(conn, "claim", "Claims", os.path.join(out_dir, "power-bi"), at, on=on)', 'write_powerbi(conn, "claim", "Claims", os.path.join(out_dir, "power-bi"), at)'),
+ ('write_tableau(conn, "claim", "id", os.path.join(out_dir, "tableau"), at, on=on)', 'write_tableau(conn, "claim", "id", os.path.join(out_dir, "tableau"), at)'),
+ ('snap = Rights(conn, known_at=at, on=on)\n    table, closed = native_entitlements(snap, kind)', 'snap = Rights(conn, known_at=at)\n    table, closed = native_entitlements(snap, kind)'),
+ ('snap = Rights(conn, known_at=at, on=on)\n    os.makedirs(out_dir, exist_ok=True)\n    pairs = []', 'snap = Rights(conn, known_at=at)\n    os.makedirs(out_dir, exist_ok=True)\n    pairs = []'),
 ]
 caught = 0
 for old, new in M:

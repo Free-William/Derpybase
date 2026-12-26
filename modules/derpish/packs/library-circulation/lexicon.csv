@@ -31,3 +31,5 @@ valid,b35 library circulation
 visible,b35 library circulation
 ids,b35 library circulation
 probe,b35 library circulation
+close,B35 library-circulation
+overdue,B35 library-circulation

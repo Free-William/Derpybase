@@ -1,5 +1,5 @@
 table,key,about,sql
-members,medicaid_id,"one row per robot from the newest roster: ids, birth date, recorded sex, earliest death date anyone sent","SELECT medicaid_id, mbi, dob, sex, death, rate_cell, county FROM c_member ORDER BY medicaid_id"
+members,medicaid_id,"one row per robot the checks know: the newest roster's members plus robots only Medicare knows (keyed mbi:<id>), with birth date, recorded sex and the earliest death date anyone sent, roster or Medicare","SELECT r.medicaid_id, r.mbi, r.dob, r.sex, r.death, c.rate_cell, c.county FROM r_member r LEFT JOIN c_member c ON c.medicaid_id = r.medicaid_id ORDER BY r.medicaid_id"
 member_months,member|ym,covered member months (coverage rebuilt from the newest roster),"SELECT member, ym FROM c_member_month ORDER BY member, ym"
 claims,chain,"every current claim chain with its member, whichever id it came in under","SELECT chain, ver, member, src, type_cd, from_dt, thru_dt, status, pdx, paid, ccn, drop_month FROM r_cc ORDER BY chain"
 claim_versions,ver,every version of every claim as it arrived (cancels and replacements included),"SELECT chain, ver, adj, src, from_dt, thru_dt, paid, drop_month FROM c_ver ORDER BY chain, drop_month, ver"

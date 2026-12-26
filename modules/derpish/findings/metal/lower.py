@@ -66,11 +66,49 @@ def lowering_rows(T):
     return {r["word"]: r for r in csv.DictReader(open(os.path.join(T.rows, "lowering.csv"), encoding="utf-8"))}
 
 
+def primitive_kinds(T):
+    """{primitive: kind} from rows/primitives.csv: lane, mask or reduce."""
+    with open(os.path.join(T.rows, "primitives.csv"), encoding="utf-8") as f:
+        return {r["primitive"]: r["kind"] for r in csv.DictReader(f)}
+
+
+def pile_word(row, kinds):
+    """A word that makes or reads a pile (its row gives a pile, or a lane primitive is a reduction) is lowered by
+    piles.py, never row by row here (C53 audit LOW-6: these crashed with KeyError instead of being refused)."""
+    return row.get("gives") in ("pile", "piles") or any(kinds.get(x) == "reduce" for x in row["lanes"].split("|"))
+
+
+def formula_names(row):
+    """The leaf names (x1, k2, ...) a lowering row's formulas use."""
+    names = set()
+    for col in ("yes", "known", "value"):
+        if row.get(col):
+            names |= {n.id for n in ast.walk(parse(row[col])) if isinstance(n, ast.Name)}
+    return names
+
+
 class _Fold(ast.NodeTransformer):
     def visit_UnaryOp(self, node):   # -719162 is one constant, so the back ends never see a minus sign
         node = self.generic_visit(node)
         if isinstance(node.op, ast.USub) and isinstance(node.operand, ast.Constant):
             return ast.Constant(-node.operand.value)
+        return node
+
+
+class _NoneOf(ast.NodeTransformer):
+    """member(x; an empty list) is the zero mask, written all & ~all, which every back end already has: an empty
+    list made invalid code in C, Rust, SQL and WGSL and crashed the 6502 (C53 audit BACK-6). One rewrite here, so
+    no back end needs its own case."""
+
+    def __init__(self, leaves):
+        self.leaves = leaves
+
+    def visit_Call(self, node):
+        node = self.generic_visit(node)
+        if node.func.id == "member" and len(node.args) == 2 and isinstance(node.args[1], ast.Name) \
+                and self.leaves.get(node.args[1].id) == ("list", []):
+            return ast.BinOp(ast.Name("all", ast.Load()), ast.BitAnd(),
+                             ast.UnaryOp(ast.Invert(), ast.Name("all", ast.Load())))
         return node
 
 
@@ -108,21 +146,35 @@ class Program:
         if p is None:
             raise KeyError((program, scope))
         key = (p["program"], p["scope"])
+        if not T.steps.get(key):
+            raise NotImplementedError("%r has no steps to lower" % program)
         self.answer = p["gives"]
         if "|" in self.answer:
             raise NotImplementedError("metal requires a single answer for %s" % program)
         low = lowering_rows(T)
+        prim = primitive_kinds(T)
         self.steps, self.inputs, kinds = [], [], {}
         self.checks = []
         self.units, self.gives, self.field_col = {}, {}, {}
         self.step_args = {}   # each step's own arguments, so 'either' can say what its two branches hold   # unit of each input column (from the data) and each step's 'gives' row
         self.whole_columns = set()
+        self.direct = set()   # the argument itself used as a value (not a column of it): LOW-5
         raw_columns = set()
         for st in by_need(T.steps[key]):
+            if T.program(st["word"], scope) is not None:   # a program of that name wins over the core word
+                raise NotImplementedError("%r calls the program %r, which isn't lowered inline" % (program, st["word"]))
             row = low.get(st["word"])
             if row is None:
                 raise NotImplementedError("no lowering row for %r yet" % st["word"])
+            if pile_word(row, prim):
+                raise NotImplementedError("%r works on piles; piles.py lowers those, not row lowering" % st["word"])
             args = st["args"].split("|") if st["args"] else []
+            try:
+                slots, _ = T.slots(st["word"], scope)
+            except KeyError:
+                raise NotImplementedError("%r is not a word at %r" % (st["word"], scope))
+            if len(args) != len(slots):   # the interpreter can't call it (LOW-8: always() lowered to yes)
+                raise NotImplementedError("%r takes %d, given %d" % (st["word"], len(slots), len(args)))
             leaves = {}
             if st["word"] in ("field", "whole number field"):
                 if len(args) != 2 or args[0] != self.arg:
@@ -152,7 +204,12 @@ class Program:
                                    "yes": None, "known": ("valid", col), "value": ("input", col)})
                 kinds[st["name"]] = "col"
                 continue
+            used = formula_names(row) | {row.get("gives") or "x1"}
             for i, a in enumerate(args, 1):
+                if not used & {"x%d" % i, "k%d" % i, "y%d" % i, "m%d" % i}:
+                    # LOW-8: an argument no formula reads (always(it)) is not an input, so any value goes
+                    leaves.update({"x%d" % i: None, "k%d" % i: None, "y%d" % i: None, "m%d" % i: None})
+                    continue
                 x, k, y = self.leaf(a, kinds)
                 leaves.update({"x%d" % i: x, "k%d" % i: k, "y%d" % i: y, "m%d" % i: self.missing(a)})
             self.step_args[st["name"]] = (st["word"], args)
@@ -177,10 +234,15 @@ class Program:
             if source and source[0] == "const":
                 source = self.static_unit(args[int(g[1:]) - 1], kinds)
             self.gives[st["name"]] = source
-            self.steps.append({"name": st["name"], "word": st["word"], "kind": kind, "leaves": leaves,
-                               "yes": parse(row["yes"]) if bits else None, "known": parse(row["known"]),
-                               "value": None if bits else parse(row["value"])})
+            trees = {"yes": parse(row["yes"]) if bits else None, "known": parse(row["known"]),
+                     "value": None if bits else parse(row["value"])}
+            if ("list", []) in leaves.values():
+                trees = {k: t and _NoneOf(leaves).visit(t) for k, t in trees.items()}
+            self.steps.append({"name": st["name"], "word": st["word"], "kind": kind, "leaves": leaves, **trees})
         self.kinds = kinds
+        if self.arg in self.direct and self.arg in self.field_col.values():
+            # LOW-5: one lane can't be both the argument itself and a column of it
+            raise NotImplementedError("%r is both the argument and a column name" % self.arg)
         self.one_kind_answer()
 
     def one_kind_answer(self):
@@ -198,7 +260,7 @@ class Program:
         if k == "text":
             return "text"
         if k == "ctx":
-            v = dl.ctx_value(self.T.ctx(a[1:], self.scope))
+            v = self.ctx(a)
             if isinstance(v, bool):
                 return "bits"
             if isinstance(v, list):
@@ -239,7 +301,10 @@ class Program:
         if None in u or u[0] == u[1]:
             return
         for i, j in ((0, 1), (1, 0)):
-            if u[i] in self.CAL and u[j] == "text" and dl.arg_kind(args[j]) == "text":
+            # LOW-2: only a unit the interpreter writes as text (month, quarter, year) can equal a written text; a
+            # day or a week is a date there, and a date is never equal to a text.
+            if u[i] in self.CAL and isinstance(read_back(u[i], 0), str) and u[j] == "text" \
+                    and dl.arg_kind(args[j]) == "text":
                 t = args[j][1:-1]
                 try:
                     v = self.CAL[u[i]](t)
@@ -301,6 +366,13 @@ class Program:
             return ("tree", parse(self.EITHER_MISSING), {n: L.get(n) for n in ("y1", "k1", "m2", "m3")})
         return None
 
+    def ctx(self, a):
+        """A context setting's value, or a refusal when it isn't set here (LOW-6: None crashed ctx_value)."""
+        row = self.T.ctx(a[1:], self.scope)
+        if row is None:
+            raise NotImplementedError("context %r is not set at %r" % (a, self.scope))
+        return dl.ctx_value(row)
+
     def leaf(self, a, kinds):
         k = dl.arg_kind(a)
         if k == "number":
@@ -308,7 +380,7 @@ class Program:
         if k == "text":
             return ("const", self.words(a[1:-1])), ("all",), None
         if k == "ctx":
-            v = dl.ctx_value(self.T.ctx(a[1:], self.scope))
+            v = self.ctx(a)
             if isinstance(v, list):   # a list of numbers stays numbers (break-it D03)
                 return ("list", [self.fits(s) if isinstance(s, int) else self.words(s) for s in v]), ("all",), None
             if isinstance(v, bool):
@@ -319,7 +391,10 @@ class Program:
         if a == self.arg:   # the argument itself used as a value (a place, not a row of fields)
             if a not in self.inputs:
                 self.inputs.append(a)
+            self.direct.add(a)
             return ("input", a), ("valid", a), None
+        if a not in kinds:   # LOW-6: another program, a pile or a name this program doesn't make
+            raise NotImplementedError("%r is not a step or input of this program" % a)
         if kinds[a] == "bits":
             return None, ("known", a), ("yes", a)
         return ("lane", a), ("known", a), None
@@ -353,8 +428,18 @@ class Program:
         self.units = {}   # what each input holds is this batch's, not the last one's (C53 reuse)
         for c in self.inputs:
             vals, ok = [], []
+            is_field = c in self.field_col.values()
             for r in rows:
-                v = r.get(c) if isinstance(r, dict) else r
+                if is_field and not isinstance(r, dict):
+                    # LOW-5: the interpreter can't read a column of a value that isn't a row, so it holds
+                    ok.append(False)
+                    vals.append(1)
+                    continue
+                v = r.get(c) if is_field else r   # LOW-5: a direct argument is the value itself, dict or not
+                if isinstance(v, bool) or isinstance(v, dt.datetime):
+                    # LOW-3: yes/no is not the whole number 1 or 0 (same_value holds it); LOW-7: a datetime isn't
+                    # a day lane
+                    raise NotImplementedError("input %r holds a %s, which no lane holds yet" % (c, type(v).__name__))
                 if c in self.whole_columns and v is not None and type(v) is not int:
                     ok.append(False)
                     vals.append(1)

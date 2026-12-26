@@ -9,9 +9,10 @@ static inline int fits_mul(i32 a, i32 b) { i32 o; return !__builtin_mul_overflow
 static inline int fits_div(i32 a, i32 b) { return b != 0 && !(a == -2147483647 - 1 && b == -1) && a % b == 0; }
 static inline i32 div_whole(i32 a, i32 b) { return fits_div(a, b) ? a / b : 0; }
 static inline i32 civil_ym(i32 z) {   /* days since 1970-01-01 -> year * 12 + month - 1 (H. Hinnant's civil_from_days) */
-    z = (i32)((unsigned)z + 719468u); i32 era = (z >= 0 ? z : z - 146096) / 146097; i32 doe = z - era * 146097;
-    i32 yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; i32 doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    i32 mp = (5 * doy + 2) / 153; i32 m = mp < 10 ? mp + 3 : mp - 9; return (yoe + era * 400 + (m <= 2)) * 12 + m - 1;
+    /* in 64 bits, so no lane value (even a held row's) overflows: signed overflow is undefined (C53 audit BACK-2) */
+    long long zz = (long long)z + 719468; long long era = (zz >= 0 ? zz : zz - 146096) / 146097; long long doe = zz - era * 146097;
+    long long yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; long long doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    long long mp = (5 * doy + 2) / 153; long long m = mp < 10 ? mp + 3 : mp - 9; return (i32)((yoe + era * 400 + (m <= 2)) * 12 + m - 1);
 }
 ",Will (2026-12-18): aim Derpish at what people use today. Each language is rows: a template per piece of the kernel.
 c,fn,void $name($params) {,
@@ -82,9 +83,10 @@ const LANES: usize = 64;
 #[inline] fn fits_div(a: i32, b: i32) -> bool { b != 0 && a.checked_rem(b) == Some(0) && a.checked_div(b).is_some() }
 #[inline] fn div_whole(a: i32, b: i32) -> i32 { if fits_div(a, b) { a / b } else { 0 } }
 #[inline] fn civil_ym(z: i32) -> i32 {   // days since 1970-01-01 -> year * 12 + month - 1 (H. Hinnant's civil_from_days)
-    let z = z + 719468; let era = (if z >= 0 { z } else { z - 146096 }) / 146097; let doe = z - era * 146097;
+    // in 64 bits, so no lane value (even a held row's) overflows or panics with overflow checks on (C53 audit BACK-2)
+    let z = z as i64 + 719468; let era = (if z >= 0 { z } else { z - 146096 }) / 146097; let doe = z - era * 146097;
     let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153; let m = if mp < 10 { mp + 3 } else { mp - 9 }; (yoe + era * 400 + (m <= 2) as i32) * 12 + m - 1
+    let mp = (5 * doy + 2) / 153; let m = if mp < 10 { mp + 3 } else { mp - 9 }; ((yoe + era * 400 + (m <= 2) as i64) * 12 + m - 1) as i32
 }
 ",Will (2026-12-18): aim Derpish at what people use today. Each language is rows: a template per piece of the kernel.
 rust,fn,"#[no_mangle]
@@ -141,7 +143,7 @@ rust,p_blank,$a <= 1,"Every blank text (empty or spaces only) has a code of 1 or
 rust,p_day_month,civil_ym($a),"Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
 rust,p_day_year,civil_ym($a) / 12,"Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
 rust,p_day_quarter,civil_ym($a) / 12 * 4 + civil_ym($a) % 12 / 3,"Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
-rust,p_day_week,$a - (($a + 3) % 7 + 7) % 7,"Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
+rust,p_day_week,"($a).wrapping_sub((($a).wrapping_add(3) % 7 + 7) % 7)","Wrapping, as C's unsigned form: a held row's lane value (2147483647, -2147483648) must not panic with overflow checks on (C53 audit BACK-2)."
 rust,r_tally,"#[no_mangle]
 pub unsafe extern ""C"" fn derpish_tally(n: std::os::raw::c_long, pile: *const i32, key: *const i32, k: std::os::raw::c_long, yes: *const u64, known: *const u64, val: *const i32, out: *mut i64, held: *mut u8) {
     for i in 0..n as usize {
@@ -163,7 +165,7 @@ duckdb,p_mul,(CAST($a AS BIGINT) * $b),"Will 2026-12-18 19:32Z: the primitives a
 duckdb,p_fits_add,"coalesce((CAST($a AS BIGINT) + $b) BETWEEN -2147483648 AND 2147483647, FALSE)",The i32 lane the other back ends use (fork tongue-bottom-up).
 duckdb,p_fits_sub,"coalesce((CAST($a AS BIGINT) - $b) BETWEEN -2147483648 AND 2147483647, FALSE)","Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
 duckdb,p_fits_mul,"coalesce((CAST($a AS BIGINT) * $b) BETWEEN -2147483648 AND 2147483647, FALSE)","Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
-duckdb,p_fits_div,"coalesce(CASE WHEN $b = 0 THEN FALSE ELSE $a % $b = 0 AND (CAST($a AS BIGINT) // $b) BETWEEN -2147483648 AND 2147483647 END, FALSE)","Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
+duckdb,p_fits_div,"coalesce(CASE WHEN $b = 0 THEN FALSE ELSE CAST($a AS BIGINT) % $b = 0 AND (CAST($a AS BIGINT) // $b) BETWEEN -2147483648 AND 2147483647 END, FALSE)","Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
 duckdb,p_div,CASE WHEN $b <> 0 THEN CAST($a AS BIGINT) // $b END,"Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
 duckdb,p_min,"least($a, $b)","Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
 duckdb,p_max,"greatest($a, $b)","Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
@@ -172,7 +174,7 @@ duckdb,p_blank,"coalesce($a <= 1, FALSE)","Every blank text (empty or spaces onl
 duckdb,p_day_month,(year(DATE '1970-01-01' + CAST($a AS INTEGER)) * 12 + month(DATE '1970-01-01' + CAST($a AS INTEGER)) - 1),"Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
 duckdb,p_day_year,year(DATE '1970-01-01' + CAST($a AS INTEGER)),"Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
 duckdb,p_day_quarter,(year(DATE '1970-01-01' + CAST($a AS INTEGER)) * 4 + quarter(DATE '1970-01-01' + CAST($a AS INTEGER)) - 1),"Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
-duckdb,p_day_week,($a - (($a + 3) % 7 + 7) % 7),"Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
+duckdb,p_day_week,(CAST($a AS BIGINT) - ((CAST($a AS BIGINT) + 3) % 7 + 7) % 7),"In BIGINT, so a held row's lane value never overflows INT32 (C53 audit BACK-1/BACK-2). Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
 duckdb,r_tally,"SELECT pile$keycol, sum(CASE WHEN k AND $mask THEN $add ELSE 0 END)::HUGEINT AS total, bool_or(NOT k) AS held FROM ($rows) JOIN piles USING (rid) GROUP BY pile$keycol","The pile primitives (popcount, sum, group_count, group_sum) as one tally per pile and key: a held row holds its pile, and a total that leaves 64 bits is held, never wrapped."
 c,f_hash,"static inline unsigned derpish_mix(unsigned h) { h ^= h >> 16; h *= 0x85ebca6bu; h ^= h >> 13; h *= 0xc2b2ae35u; h ^= h >> 16; return h; }
 unsigned derpish_hash_int(int x) { return derpish_mix((unsigned)x); }

@@ -1,0 +1,21 @@
+claim,set,text,where,quote,stakes_kind,made_by
+WH01,why-hard,"The architecture walk measured 21,073 host lines",modules/timelines/why-hard/README.md,"21,073 host lines",number-in-docs,anthropic
+WH02,why-hard,"The outside world root holds 11,840 host lines",modules/timelines/why-hard/README.md,"11,840 | 56.2%",number-in-docs,anthropic
+WH03,why-hard,The outside world root's share is 56.2%,modules/timelines/why-hard/README.md,"11,840 | 56.2%",number-in-docs,anthropic
+WH04,why-hard,"The screen and speaker root holds 7,473 host lines (35.5%)",modules/timelines/why-hard/README.md,"7,473 | 35.5%",number-in-docs,anthropic
+WH05,why-hard,17 eras went into the seal as a trunk,modules/timelines/why-hard/README.md,17 eras went into,number-in-docs,anthropic
+WH06,why-hard,"rows/gaps.csv has one row per host reason, 15 in all",modules/timelines/why-hard/README.md,one row per host reason,number-in-docs,anthropic
+WH07,why-hard,All 15 gaps are open today,modules/timelines/why-hard/README.md,All 15 are open today,number-in-docs,anthropic
+WH08,why-hard,The always-responsible gaps: 30 rows,modules/timelines/why-hard/README.md,"30 rows. 2 are met, 22 are partly done and 6 not started",number-in-docs,anthropic
+WH09,why-hard,22 standards are partly done,modules/timelines/why-hard/README.md,"30 rows. 2 are met, 22 are partly done and 6 not started",number-in-docs,anthropic
+WH10,why-hard,6 standards are not started,modules/timelines/why-hard/README.md,"30 rows. 2 are met, 22 are partly done and 6 not started",number-in-docs,anthropic
+WH11,why-hard,11 standards are in the language layer,modules/timelines/why-hard/README.md,language (11),number-in-docs,anthropic
+WH12,why-hard,Of 16 changes we're making,modules/timelines/why-hard/README.md,"Of 16 changes, curation explains 11 better",number-in-docs,anthropic
+WH13,why-hard,Curation explains 11 of the 16 changes better,modules/timelines/why-hard/README.md,"Of 16 changes, curation explains 11 better",number-in-docs,anthropic
+WH14,why-hard,"The lookup covers all 4,096 combinations of the gate's 12 inputs",modules/timelines/why-hard/README.md,"Every one of the 4,096 combinations",number-in-docs,anthropic
+WH15,why-hard,Folding the lookup back gives exactly 15 rules,modules/timelines/why-hard/README.md,Folding the lookup back gives 15 rules,number-in-docs,anthropic
+WH16,why-hard,2 of 45 standards and gaps are met on 2026-12-26,modules/timelines/why-hard/README.md,(2 of 45 on 2026-12-26,number-in-docs,anthropic
+WH17,why-hard,"Three roots hold 96.6% of the code that can't be rows yet (world 56.2%, screen and speaker 35.5%, text formats 4.9%), and each has an old answer that worked where it was tried",modules/timelines/why-hard/README.md,"Three roots hold 96.6% of the code that can't be rows yet (world 56.2%, screen and speaker 35.5%, text formats 4.9%)",finding,anthropic
+WH18,why-hard,"Curation offers a why where data only names a what: at each step where a data-first idea stalled, a lack of curation is a plausible contributing cause alongside cost, tooling and timing; our reading, not a proven cause",modules/timelines/why-hard/README.md,Curation offers a why where data only names a what.,finding,anthropic
+WH19,why-hard,"Chips already keep a derived copy and run from it (machine code is the source, decoded micro-ops the cache), so never code alone needs no new chip",modules/timelines/why-hard/README.md,Chips already keep a derived copy and run from it.,finding,anthropic
+WH20,why-hard,"The numpy lookup ran under 5 ms (a note, not a claim)",modules/timelines/why-hard/README.md,under 5 ms,aside,anthropic

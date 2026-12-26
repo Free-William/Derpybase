@@ -1,20 +1,20 @@
-program,scope,takes,gives,says,about,source
-scan loan,business/library circulation,row,answer,scan loan of {1},Read the loan name on a scan.,B35 library circulation
-valid scan loan,business/library circulation,row,answer,valid scan loan of {1},Check the loan name before grouping.,B35 library circulation
-scan kind,business/library circulation,row,answer,scan kind of {1},Read whether a scan is out or back.,B35 library circulation
-scan is out,business/library circulation,row,answer,scan is out for {1},Check whether a scan is a checkout.,B35 library circulation
-scan is back,business/library circulation,row,answer,scan is back for {1},Check whether a scan is a return.,B35 library circulation
-has day field,business/library circulation,row,answer,whether {1} has a day field,Check whether a scan row has a day key.,B35 library circulation
-missing day field,business/library circulation,row,answer,whether {1} lacks a day field,Check whether a scan row has no day key.,B35 library circulation
-day is blank,business/library circulation,row,answer,whether the day of {1} is blank,Check whether the day value is blank or nontext.,B35 library circulation
-day ready,business/library circulation,row,answer,whether the day of {1} is ready,Check whether a scan row has a nonblank text day.,B35 library circulation
-scan day,business/library circulation,row,answer,scan day of {1},Read the scan day written iso.,B35 library circulation
-has due field,business/library circulation,row,answer,whether {1} has a due field,Check whether a checkout row has a due key.,B35 library circulation
-missing due field,business/library circulation,row,answer,whether {1} lacks a due field,Check whether a checkout row has no due key.,B35 library circulation
-due is blank,business/library circulation,row,answer,whether the due day of {1} is blank,Check whether the due value is blank or nontext.,B35 library circulation
-due ready,business/library circulation,row,answer,whether the due day of {1} is ready,Check whether a checkout row has a nonblank text due day.,B35 library circulation
-scan due,business/library circulation,row,answer,scan due of {1},Read the due day written iso.,B35 library circulation
-scan visible,business/library circulation,row,answer,scan visible for {1},Check whether a scan falls on or before cutoff.,B35 library circulation
-loan status,business/library circulation,rows,answer,loan status for {1},Check dates and order for one loan.,B35 library circulation
-circulation report,business/library circulation,rows,answer,circulation report for {1},Report status per loan with isolated date holds.,B35 library circulation
-overdue at close,business/library circulation,it,answer,overdue at close of {1},"For issued loans with ISO dates, check returns before due dates. Blank returns mean still out.",B35 library-circulation
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+scan loan,business/library circulation,row,answer,scan loan of {1},Read the loan name on a scan.,B35 library circulation,approved,reconstructed,merged to master
+valid scan loan,business/library circulation,row,answer,valid scan loan of {1},Check the loan name before grouping.,B35 library circulation,approved,reconstructed,merged to master
+scan kind,business/library circulation,row,answer,scan kind of {1},Read whether a scan is out or back.,B35 library circulation,approved,reconstructed,merged to master
+scan is out,business/library circulation,row,answer,scan is out for {1},Check whether a scan is a checkout.,B35 library circulation,approved,reconstructed,merged to master
+scan is back,business/library circulation,row,answer,scan is back for {1},Check whether a scan is a return.,B35 library circulation,approved,reconstructed,merged to master
+has day field,business/library circulation,row,answer,whether {1} has a day field,Check whether a scan row has a day key.,B35 library circulation,approved,reconstructed,merged to master
+missing day field,business/library circulation,row,answer,whether {1} lacks a day field,Check whether a scan row has no day key.,B35 library circulation,approved,reconstructed,merged to master
+day is blank,business/library circulation,row,answer,whether the day of {1} is blank,Check whether the day value is blank or nontext.,B35 library circulation,approved,reconstructed,merged to master
+day ready,business/library circulation,row,answer,whether the day of {1} is ready,Check whether a scan row has a nonblank text day.,B35 library circulation,approved,reconstructed,merged to master
+scan day,business/library circulation,row,answer,scan day of {1},Read the scan day written iso.,B35 library circulation,approved,reconstructed,merged to master
+has due field,business/library circulation,row,answer,whether {1} has a due field,Check whether a checkout row has a due key.,B35 library circulation,approved,reconstructed,merged to master
+missing due field,business/library circulation,row,answer,whether {1} lacks a due field,Check whether a checkout row has no due key.,B35 library circulation,approved,reconstructed,merged to master
+due is blank,business/library circulation,row,answer,whether the due day of {1} is blank,Check whether the due value is blank or nontext.,B35 library circulation,approved,reconstructed,merged to master
+due ready,business/library circulation,row,answer,whether the due day of {1} is ready,Check whether a checkout row has a nonblank text due day.,B35 library circulation,approved,reconstructed,merged to master
+scan due,business/library circulation,row,answer,scan due of {1},Read the due day written iso.,B35 library circulation,approved,reconstructed,merged to master
+scan visible,business/library circulation,row,answer,scan visible for {1},Check whether a scan falls on or before cutoff.,B35 library circulation,approved,reconstructed,merged to master
+loan status,business/library circulation,rows,answer,loan status for {1},Check dates and order for one loan.,B35 library circulation,approved,reconstructed,merged to master
+circulation report,business/library circulation,rows,answer,circulation report for {1},Report status per loan with isolated date holds.,B35 library circulation,approved,reconstructed,merged to master
+overdue at close,business/library circulation,it,answer,overdue at close of {1},"For issued loans with ISO dates, check returns before due dates. Blank returns mean still out.",B35 library-circulation,proposed,inferred,

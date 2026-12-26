@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
 """Build improve.html from real runs of improve.py on the invented team data source. Run: python make_page.py"""
-import csv
 import os
 import sys
 import tempfile

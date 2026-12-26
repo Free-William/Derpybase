@@ -1,0 +1,11 @@
+column,meaning,why
+seq,"the effect's number in the run, from 1; a request and its response share it","Replay answers effects in order, so the order is part of the record"
+role,request or response,"An outside input is an ask and an answer; keeping them apart says what was asked even when the answer is wrong"
+kind,a kind from kinds.csv,"Code serves only kinds the rows name"
+ask,"what was asked: a path, or empty for now and random","A replay that is asked something else has diverged and must stop"
+source,"where the answer came from: file, clock, chance, pinned, or the output it confirms","Every admitted value carries its source, as every row in the store does"
+learned_at,"when the adapter learned the answer, UTC",Provenance: when the outside world said this
+value,"the answer for now and random; empty when the bytes are kept by hash","Small answers sit in the row; big ones sit beside it by hash"
+sha256,the sha256 of the answer's bytes,"An edited value or a swapped body is caught before it is re-admitted"
+size,the answer's size in bytes,A quick second witness to the hash
+chain,"sha256 of the previous row's chain and this row's other cells","The log is append-only: editing, dropping or reordering a row breaks every chain after it"

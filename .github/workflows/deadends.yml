@@ -3,10 +3,10 @@ name: deadends
 
 on:
   pull_request:
-    paths: ["modules/deadends/**", ".github/workflows/deadends.yml"]
+    paths: ["modules/deadends/**", "modules/effects/**", ".github/workflows/deadends.yml"]
   push:
     branches: [master]
-    paths: ["modules/deadends/**"]
+    paths: ["modules/deadends/**", "modules/effects/**"]
   workflow_dispatch:
 
 permissions:

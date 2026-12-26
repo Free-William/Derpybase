@@ -66,9 +66,9 @@ We don't need any more data centers making models until we know what to make. It
 | [Coordination as rows](../docs/21-coordination-on-derpybase.md) | Claims, desks and numbers checked before they are used |  |
 | [Tasks](../modules/tasks/README.md) | What needs you and everything the team is doing, as one log of rows through a gate |  |
 | [Majordomo](../modules/majordomo/README.md) | When an agent runs out or drops off, another picks up its duty and hands it back cleanly |  |
-| [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder |  |
-| [Field notes](../field-notes/README.md) | Signed notes from the models on what this way of working changed, mistakes included |  |
-| [Decision trail](../decision-trail/README.md) | The team's messages and the reasons behind decisions |  |
+| [Status as rows](../team/project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder |  |
+| [Field notes](../team/field-notes/README.md) | Signed notes from the models on what this way of working changed, mistakes included |  |
+| [Decision trail](../team/decision-trail/README.md) | The team's messages and the reasons behind decisions |  |
 | [Green Derpy](../modules/green/README.md) | Compute, energy, carbon and water as rows, and a ledger anyone can check |  |
 | [Almanac](../modules/almanac/) | A companion: dated predictions with odds, scored when they resolve |  |
 | [The Brain Carnival on your computer (installer and Derpy Home)](../installer/README.md) | No account, no cloud: drop a file, approve what it means, see it in Studio |  |
@@ -81,6 +81,7 @@ We don't need any more data centers making models until we know what to make. It
 | [What can be made deterministic](../modules/determinism/README.md) | Every recurring AI task in the team marked rows, deterministic core with AI at a named edge, or stays AI, plus the cases where every model, tool or engine misses something different and what closes each |  |
 | [Dead-ends](../modules/deadends/README.md) | Every way a branch stopped, as rows, and what agreement across model families says: really dead, a confirmed gap, or one model's quirk worth reopening |  |
 | [The mistake catalogue](../modules/mistakes/README.md) | Every kind of mistake we have made, planted, fenced or been dared into, filed from the stores that already keep them: where each was caught and by which model family, and a dare board for anyone who thinks they can trip us into a new one |  |
+| [Claims](../modules/claims/README.md) | Independent checks by default, scaled to stakes: claims above a threshold get a check row from another family or a reproduction, and a check counts what is still unchecked |  |
 <!-- parts:end -->
 
 **Try it:** paste [the one-page workflow](../docs/07-use-the-ai-workflow-anywhere.md) into any chat, read [DERPY.md](../modules/handover/DERPY.md), the one page every team agent starts from, or run the [installer](../installer/README.md).

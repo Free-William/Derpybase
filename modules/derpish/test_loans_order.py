@@ -46,6 +46,6 @@ class Loans(unittest.TestCase):
                 db.execute("insert into loans values(:due,:returned,:cutoff)", row)
                 answer, reason = db.execute(sql).fetchone()
                 self.assertEqual(None if reason else answer, expected, row)
-                for result in (fn(row), d.run(lang, *key, dict(it=row))):
+                for result in (fn(row), d.run(lang, *key, dict(it=row), data="sandbox")):
                     self.assertEqual(None if isinstance(result, d.Held) else result, expected, row)
             self.assertEqual(extra, 2 if returns_first else 8)

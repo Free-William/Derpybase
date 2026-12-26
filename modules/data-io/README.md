@@ -110,6 +110,7 @@ The core is standard library only, on the reference kernel, unchanged. Optional:
 
 ## Not done yet
 
+- Live runs against cloud warehouses. The suite runs against SQLite, DuckDB and a live PostgreSQL; Snowflake, BigQuery, Databricks, Redshift and SQL Server are reached only through dlt or ADBC as their own projects document, and none has been run here with real credentials.
 - ADBC as a direct Arrow path to Snowflake, BigQuery and Flight SQL without dlt (listed in the registry; the driver installs here).
 - Debezium change events mapped to supersession, and dbt's `manifest.json` read for descriptions and tests (both listed).
 - Lists inside records: refused today, with dlt (child tables) named as the way in.

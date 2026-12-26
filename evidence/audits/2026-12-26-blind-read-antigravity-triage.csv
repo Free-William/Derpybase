@@ -1,0 +1,63 @@
+id,area,verdict,where,note
+CI-01,ci,real: fixed or in flight,"PR 1233 (bridges), PR 1229 (P03/C14), PR 1239 (pantry row)","Pantry test passes on master a2db451 now (13 tests), so its known-red row is removed; bridges and P03/C14 rows go when their PRs merge"
+CI-02,ci,already fixed before the read,PR 1226 (merged 12-26),The reader says so itself; unrun-tests runs every unnamed test_*.py on every PR with no path filter
+CI-03,ci,mostly addressed,"unrun-tests (no path filter), PR 1238 sweep","Cross-module breakage of un-workflowed suites is now caught on every PR; PR 1238 adds a sweep over all 262 pack programs to derpish-metal.yml"
+CI-04,ci,real: partly fixed,PR 1239,"test_snap_kit gets its own workflow (paths + nightly) and leaves skip.csv; Studio page suites still need a build-first workflow (site/evidence.py runs them on a box)"
+CI-05,ci,real: open (roadmap),,"test_semantic_layer takes ~9 min in the cloud, ~16 on Windows; splitting it would clash with PRs 1206/1208/1209, so after they merge"
+BUG-01,kernel-sem,real: fixed,PR 1237,"Worse than reported: proposal and decision ids collided too"
+BUG-02,kernel,real (documented limit),kernel thread (after PR 1170),"README:357 says conflicts are checked within one batch; reproduced two approved overlapping values across batches"
+BUG-03,kernel-sem,real: needs a design call,kernel thread,"Needs a separate definitions_at clock; the demo model is admitted after its data's recorded times"
+BUG-04,kernel-sem,real: fixed,PR 1237,
+BUG-05,kernel-sem,real: fixed (semantic layer); rights in PR 280,"PR 1237, PR 280","9007199254740992 matched ...993 through CAST AS REAL"
+BUG-06,switchboard,real: fixed,PR 1239,"OSError/MemoryError now stop the fold instead of refusing the file and moving the chain on; test + mutant"
+BUG-07,kernel-sem,partly: wording,PR 1237,"Docs already said 'at least two requests'; now called a spot-check witness everywhere, each answer says how many matched"
+BUG-08,kernel-sem,real: stitch fixed; bi_roundtrip adapter left,PR 1237,"stitch grains now rows (kernel/stitch_coverage.csv); ir_from_studio is a whole adapter for one model shape, a separate rewrite"
+BUG-09,kernel,real (documented limit),kernel thread,kernel/README states it
+COMP-01,derpish-metal,real: fixed,PR 1238,LOW-2
+COMP-02,derpish-metal,real: fixed,PR 1238,LOW-3
+COMP-03,derpish-metal,real: in flight,PR 769,LOW-4 (769 needs a rebase)
+COMP-04,derpish-metal,real: fixed,PR 1238,LOW-5
+COMP-05,derpish-metal,real: fixed,PR 1238,"LOW-6: 40 crashes -> 0 over 262 programs"
+COMP-06,derpish-metal,real: fixed,PR 1238,LOW-7
+COMP-07,derpish-metal,real: fixed,PR 1238,LOW-8
+COMP-08,derpish-metal,partly a misread,PR 1238,"BACK-1: INT32_MIN % -1 doesn't overflow on DuckDB 2.0.1; the real overflow was day_week, fixed; cast added anyway"
+COMP-09,derpish-metal,real: fixed,PR 1238,"BACK-2, checked under UBSan and Rust overflow checks"
+COMP-10,derpish-metal,"real: BACK-3/4 already on master, BACK-5 fixed",PR 1238,"Per-target counts now: WGSL 65+12 refused, 6502 66+11, ONNX 37+40, no crashes"
+COMP-11,derpish-metal,real: fixed,PR 1238,"BACK-6 handled once in lower.py (no context type can produce the empty list today)"
+COMP-12,derpish-metal,real: fixed,PR 1238,BACK-7
+COMP-13,derpish-metal,real: crash fixed; >2-step piles a missing feature,PR 1238,PILE-1/2
+COMP-14,derpish-metal,real: in flight,PR 899,KERN-1/2
+COMP-15,derpish-metal,real: fixed,PR 1238,"KERN-3 and KERN-4 (1170 also edits dkernel.admit: merge second keeps both)"
+COMP-16,derpish,real (documented open stops),modules/derpish/rows/program-gate-stops.csv,"The repo records these five as open stops; not a hidden flaw. Still owed"
+DOC-01,docs,real: fixed,PR 1239,"'frozen test' meant the frozen Stage A world; now says the comparison was retired unrun"
+DOC-02,docs,real: fixed,PR 1239,STATUS success section now says what is run today
+DOC-03,docs,real: fixed,PR 1239,"74/772 counts; README and EVIDENCE now say LOW-1 is fixed and where the rest are"
+DOC-04,docs,real: fixed,PR 1239,"Switchboard bus is in daily use (7,000+ BEAST batches); README said nobody used it"
+DOC-05,docs,real: fixed,PR 1239,"Forks log: 2,897 rows, 565 forks, 61 writers"
+DOC-06,docs,real: fixed,PR 1239,"132 words, 130 core operations, 36 lowering rows"
+DOC-07,docs,partly a misread,,"safety-stops.csv being empty may simply mean no stop was logged since P56 (12-19); nope.csv is a curated set of examples, not a full log. Worth a box check that stops are being logged"
+DOC-08,docs,mostly a misread,PR 1239,"Of 687 broken relative links today, 438 are in the two bundles (they embed files verbatim, so links stay relative to the original folders) and 247 in sealed run packets; 2 were real (1 fixed, 1 a %20 false alarm)"
+DOC-09,docs,real: open,,"STATUS.md's table is still anchored to 12-03 with dated lines on top; regenerating it from rows is its own job"
+DOC-10,docs,real: partly,,"EVIDENCE.md already marks private-log items; publishing sanitized copies is the repo-evidence thread's job"
+BENCH-01,evidence,documented,"AGENTS.md, EVIDENCE.md","Admission (~1M rows) and querying (3.7M-1B) are already quoted separately"
+BENCH-02,evidence,documented,modules/enterprise/rows/claims.csv,"Withdrawn/on hold/softened statuses come from our own ledger; F1-F8 reruns pending on BEAST"
+BENCH-03,evidence,documented; real gap,STATUS.md (PR 1239),"No outside human has run the cold-start kit; now said on STATUS's success section"
+BENCH-04,evidence,documented,EVIDENCE.md,"EVIDENCE already says the archived cells were spot checks; a fresh hardware run is owed"
+BENCH-05,evidence,real: fixed,PR 1239,dbt-side README now says assumptions and checks are written rows; it doesn't infer from SQL
+BENCH-06,evidence,real: fixed,PR 1239,"Ossie README now gives the share (77% by JSON size here, 75.6% by the reader's count)"
+BENCH-07,evidence,real: fixed,PR 1239,data-io now lists live cloud warehouses under Not done yet
+BENCH-08,evidence,documented,"modules/cloud-trials/README.md, modules/savant/README.md",Both already say it
+QUAL-01,quality,real: roadmap,,"Large files are known; splitting semantic_layer.py waits on its open PRs"
+QUAL-02,quality,real: part fixed,"PR 1239, PR 217","bi-blend's in-place mutation runner now uses the shared temp-copy runner (dup-scan baseline 128 -> 126); shared escaper is PR 217"
+QUAL-03,quality,real: roadmap,,"Studio classic and the suite coexist; the suite is the newer home"
+QUAL-04,quality,real: roadmap,,
+QUAL-05,quality,a different view of the goals,,"The rules, lore and communities are deliberate parts of the project, not overhead it forgot to trim"
+QUAL-06,quality,a different view of the goals,,"Keeping experiments and pruned forks as data is a stated rule (never delete; pruned forks are evidence)"
+QUAL-07,quality,documented,modules/fleet/README.md,"README already says BEAST hasn't run it, WSL 1 only in CI, Mac never booted"
+SEC-01,security,documented,modules/rights/README.md,"README's 'Open, said plainly' already says Studio doesn't call read() yet and the evaluator scans the store"
+SEC-02,security,real: fixed (labelled),PR 1239,"rights README now says S17 is one-dimensional, a display guard, not de-identification"
+SEC-03,security,real,kernel thread,
+SEC-04,security,documented; deferred,PR 1239,"Writers aren't authenticated (already in README); signing waits on the approvals work our human deferred until portable DERPYBase runs on our boxes"
+SEC-05,security,real: in flight,PR 217,shared HTML escaper (dup-scan 127 -> 86)
+SEC-06,security,documented,"semantic-layer/ux/suite/README.md, viz/README.md",Both already say it picks a person and doesn't authenticate
+SEC-07,security,documented,modules/bi-plugin/README.md,"HTTPS, safe lists, PowerPoint/subscriptions/Report Server limits already listed"

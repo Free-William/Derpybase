@@ -1,0 +1,49 @@
+file,old,new,why
+dbconnect.py,hit = _WRITE.search(bare),hit = None,was mutate.py's list: hit = _WRITE.search(bare)
+dbconnect.py,"if "";"" in bare:",if False:,"was mutate.py's list: if "";"" in bare:"
+dbconnect.py,"""file:%s?mode=ro""","""file:%s?mode=rw""","was mutate.py's list: ""file:%s?mode=ro"""
+dbconnect.py,"PGOPTIONS=""-c default_transaction_read_only=on""","PGOPTIONS=""""","was mutate.py's list: PGOPTIONS=""-c default_transaction_read_only=on"""
+dbconnect.py,"keep = [v for v in vals if int(v[""n""]) >= small_cell]",keep = list(vals),"was mutate.py's list: keep = [v for v in vals if int(v[""n""]) >= small_cell]"
+dbconnect.py,while keep and 0 < rest < small_cell:,while False:,was mutate.py's list: while keep and 0 < rest < small_cell:
+dbconnect.py,"if 0 < n < small_cell:\n            add(t, c, ""suppressed""","if False:\n            add(t, c, ""suppressed""","was mutate.py's list: if 0 < n < small_cell:
+            add(t, c, ""suppressed"""
+dbconnect.py,if k >= small_cell:,if True:,was mutate.py's list: if k >= small_cell:
+dbconnect.py,"if is_identifier(cat, t, c[""name""]) and not keys:",if False:,"was mutate.py's list: if is_identifier(cat, t, c[""name""]) and not keys:"
+dbconnect.py,hit = _WRITE.search(bare) or _DENY_FN.search(bare),hit = _WRITE.search(bare),was mutate.py's list: hit = _WRITE.search(bare) or _DENY_FN.search(bare)
+dbconnect.py,"pw = (q.pop(""password"", [None]) or [None])[0] or pw","pw = (q.get(""password"", [None]) or [None])[0] or pw","was mutate.py's list: pw = (q.pop(""password"", [None]) or [None])[0] or pw"
+dbconnect.py,"q = [(k, v) for k, v in urllib.parse.parse_qsl(u.query) if k.lower() not in _SECRET_KEYS]",q = urllib.parse.parse_qsl(u.query),"was mutate.py's list: q = [(k, v) for k, v in urllib.parse.parse_qsl(u.query) if k"
+blend.py,"return r[""status""] == ""approved"" or (include_proposed and r[""status""] == ""proposed"")",return True,"was mutate.py's list: return r[""status""] == ""approved"" or (include_proposed and r["
+blend.py,"set_state(subject, True, ""column %s is not in the database"" % name)",pass,"was mutate.py's list: set_state(subject, True, ""column %s is not in the database"" "
+blend.py,"set_state(subject, True, ""type changed from %s to %s"" % (want[""value""], have))",pass,"was mutate.py's list: set_state(subject, True, ""type changed from %s to %s"" % (wan"
+blend.py,"return bool(r and usable(r, include_proposed) and r[""value""] == ""non-additive"")",return False,"was mutate.py's list: return bool(r and usable(r, include_proposed) and r[""value""]"
+blend.py,if dt and len(same) == 1 and len(olds) == 1:,if False:,was mutate.py's list: if dt and len(same) == 1 and len(olds) == 1:
+blend.py,"f = re.sub(r""\\b%s\\.%s(\\s*\\))"" % (re.escape(tn), re.escape(old)), ""%s.%s\\\\1"" % (tn, new), f)",pass,"was mutate.py's list: f = re.sub(r""\b%s\.%s(\s*\))"" % (re.escape(tn), re.escape(ol"
+blend.py,if m:      # accepting,if False:      # accepting,was mutate.py's list: if m:      # accepting
+blend.py,groups = list(groups) + [None],pass,was mutate.py's list: groups = list(groups) + [None]
+blend.py,"if col.get(""summarize"") not in (None, ""none"") and add == ""non-additive"":",if False:,"was mutate.py's list: if col.get(""summarize"") not in (None, ""none"") and add == ""no"
+blend.py,missing = [m for m in formula_refs(f)[2] if m not in names],missing = [],was mutate.py's list: missing = [m for m in formula_refs(f)[2] if m not in names]
+blend.py,"out.append(row(subject, ""_state"", ""approved"", ""catalog"", ""approved"", ""back in the database: "" + why, t0))",pass,"was mutate.py's list: out.append(row(subject, ""_state"", ""approved"", ""catalog"", ""ap"
+blend.py,"if NON_ADDITIVE.search(c[""name""]):",if False:,"was mutate.py's list: if NON_ADDITIVE.search(c[""name""]):"
+blend.py,"""sslmode"": dbfacts.get(""sslmode"") or """", ""username"": """"","""sslmode"": dbfacts.get(""sslmode"") or """", ""username"": dbfacts.get(""user"") or ""postgres""","was mutate.py's list: ""sslmode"": dbfacts.get(""sslmode"") or """", ""username"": """""
+blend.py,"desc = (desc + ""\\n"" if desc else """") + ""Database comment: "" + t[""comment""]",pass,"was mutate.py's list: desc = (desc + ""\n"" if desc else """") + ""Database comment: "" "
+blend.py,"col[""description""] = (col.get(""description"") + ""\\n"" if col.get(""description"") else """") + ""Database comment: "" + c[""comment""]",pass,"was mutate.py's list: col[""description""] = (col.get(""description"") + ""\n"" if col.g"
+blend.py,return {g: (None if a.get(g) is None or not c.get(g) else a[g] / c[g]) for g in set(a) | set(c)},return {g: (a.get(g) or 0) / (c.get(g) or 1) for g in set(a) | set(c)},was mutate.py's list: return {g: (None if a.get(g) is None or not c.get(g) else a[
+blend.py,"if ""declared_fk"" not in cur.get(s, {}):",if True:,"was mutate.py's list: if ""declared_fk"" not in cur.get(s, {}):"
+blend.py,"lay.set(""dim-ordering"", ""ordinal"")",pass,"was mutate.py's list: lay.set(""dim-ordering"", ""ordinal"")"
+blend.py,"it[""columns""].sort(key=lambda c, tn=tn: order_of[(tn, ""c"", c[""name""])])",pass,"was mutate.py's list: it[""columns""].sort(key=lambda c, tn=tn: order_of[(tn, ""c"", c"
+blend.py,"ET.SubElement(f, ""folder-item"", {""name"": DRILLPATH_ITEM % hn, ""type"": ""drillpath""})",pass,"was mutate.py's list: ET.SubElement(f, ""folder-item"", {""name"": DRILLPATH_ITEM % hn"
+blend.py,"            fk[""hidden""] = True",            pass,"was mutate.py's list: fk[""hidden""] = True"
+blend.py,"folders = sorted(fc.findall(""folder""), key=first)","folders = fc.findall(""folder"")","was mutate.py's list: folders = sorted(fc.findall(""folder""), key=first)"
+blend.py,        b.tableau_split = one_part if on else _KERNEL_SPLIT,        b.tableau_split = one_part,was mutate.py's list: b.tableau_split = one_part if on else _KERNEL_SPLIT
+blend.py,        finally:\n            b.tableau_split = prev,        finally:\n            pass,"was mutate.py's list: finally:
+            b.tableau_split = prev"
+blend.py,"    part[""tables""] = [t for t in part[""tables""] if t[""name""] in keep]",    pass,"was mutate.py's list: part[""tables""] = [t for t in part[""tables""] if t[""name""] in "
+blend.py,"        items = [i for i in items if i[""item""] != ""model shape""]",        pass,"was mutate.py's list: items = [i for i in items if i[""item""] != ""model shape""]"
+blend.py,"    if part.get(""_multi_fact""):\n        _inline_calcs(root)",    if False:\n        _inline_calcs(root),"was mutate.py's list: if part.get(""_multi_fact""):
+        _inline_calcs(root)"
+blend.py,"                    if u[""name""] in m[""_shared""]:\n                        continue",                    if False:\n                        continue,"was mutate.py's list: if u[""name""] in m[""_shared""]:
+                        contin"
+blend.py,"            shared = set.intersection(*(_reach(part, f) for f in fs)) - fs","            shared = set.union(*(_reach(part, f) for f in fs)) - fs","was mutate.py's list: shared = set.intersection(*(_reach(part, f) for f in fs)) - "
+blend.py,"                if ""_shared"" not in m:\n                    continue",                if False:\n                    continue,"was mutate.py's list: if ""_shared"" not in m:
+                    continue"
+blend.py,"                os.remove(os.path.join(out, name))",                pass,"was mutate.py's list: os.remove(os.path.join(out, name))"

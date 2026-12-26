@@ -21,6 +21,8 @@ column `is_chronically_absent` flags **12** students. The district's policy (`tw
 counts **30**: excused absences count, half days count half, and the rate is over the days a student was enrolled, not
 the whole term. dbt's tests can't see that, because nothing in them says what the number is for.
 
+The assumptions and checks are rows a person (or an agent, as a proposal) writes in `rows/assumptions.csv` and `rows/checks.csv`; dbt-side doesn't infer them from the SQL. What it adds is the trail: it writes them into dbt's own YAML, proves each new test fails on a deliberately broken model (step 6), and keeps the conflict visible as a warning.
+
 After `write`, the project carries five assumptions in words, five new checks and one proposal. The build stays green
 (the policy check is `severity: warn` and lists the 18 students who disagree), and the proposed model passes every
 test, its unit test included. A plain Python count from the seeds gives the same 30 and 12 without any of the SQL.

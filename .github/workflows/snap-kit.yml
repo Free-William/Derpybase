@@ -1,0 +1,45 @@
+# The snap kit's suite (semantic-layer/ux/test_snap_kit.py) runs its node mutation run and takes over 400 s, past
+# unrun-tests' per-file budget, so it was skipped there (tools/unrun-tests/rows/skip.csv, kind "slow") and ran only in
+# the site evidence run on a box. This gives it its own job: on changes to the kit or the pages that embed it, and
+# nightly (outside blind read 2026-12-26, CI-04).
+name: snap-kit
+
+on:
+  pull_request:
+    paths:
+      - "semantic-layer/ux/snap/**"
+      - "semantic-layer/ux/explain*"
+      - "semantic-layer/ux/pipeline*"
+      - "semantic-layer/ux/test_snap_kit.py"
+      - "kernel/**"
+      - ".github/workflows/snap-kit.yml"
+  push:
+    branches: [master]
+    paths:
+      - "semantic-layer/ux/snap/**"
+      - "semantic-layer/ux/explain*"
+      - "semantic-layer/ux/pipeline*"
+      - "semantic-layer/ux/test_snap_kit.py"
+      - "kernel/**"
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  snap-kit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: The snap kit suite, with its browser checks and mutation run
+        working-directory: semantic-layer/ux
+        run: python test_snap_kit.py

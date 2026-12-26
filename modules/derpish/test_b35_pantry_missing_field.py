@@ -433,10 +433,14 @@ class TestB35PantryMissingField(unittest.TestCase):
         self.assertIn("blank", hgot[2][1])
 
         core = dl.Language()
-        with self.assertRaises(cp.NoSQL):
-            cp.to_sql(core, "end both ways", "healthcare/heronwood/eligibility", "spans")
-        with self.assertRaises(cp.NoSQL):
-            cp.to_sql(core, "buy boxes", "business/food pantry", "state", cols=["money", "boxes"])
+        # W06: `end both ways` encodes held fields explicitly as {"held": reason} (never silent JSON null),
+        # and `buy boxes` compiles as a `record_patch` carrying `"derpish hold_reason"` (never silent NULL).
+        self.assertEqual(cp.sql_kind(core, "end both ways", "healthcare/heronwood/eligibility"), "record")
+        end_out = _run_sql(core, "end both ways", "healthcare/heronwood/eligibility", ["span_end_exclusive"],
+                           [{"span_end_exclusive": None}])
+        self.assertIn("held", json.loads(end_out[0][0])["written down"])
+        self.assertEqual(cp.sql_kind(core, "buy boxes", "business/food pantry"), "record_patch")
+        self.assertIn("derpish hold_reason", cp.to_sql(core, "buy boxes", "business/food pantry", "state", cols=["money", "boxes"]))
 
         # 3. Groovy `main route` & `room send` compile and match Python in both row and `each` SQL.
         channels = [{"channel": "kick", "kind": "drum"}, {"channel": "lead", "kind": "synth"}]

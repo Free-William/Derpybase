@@ -208,20 +208,19 @@ def read_date(text, form):
 
 
 def read_cents(text):
-    t = (text or "").strip()
-    m = re.fullmatch(r"(-?)(\d+)(?:\.(\d{1,2}))?", t)
+    """Parse an optional leading minus and ASCII decimal dollars (0-9, up to 2 fractional digits) to exact cents."""
+    if not isinstance(text, str):
+        raise ValueError("%r is not an amount" % (text,))
+    t = text.strip()
+    m = re.fullmatch(r"(-?)([0-9]+)(?:\.([0-9]{1,2}))?", t)
     if not m:
-        raise ValueError("%r is not an amount" % text)
+        raise ValueError("%r is not an amount" % (text,))
     cents = int(m.group(2)) * 100 + int((m.group(3) or "0").ljust(2, "0"))
     return -cents if m.group(1) else cents
 
 
 def days_from(a, b):
-    out, d = [], a
-    while d <= b:
-        out.append(d)
-        d += dt.timedelta(days=1)
-    return out
+    return [dt.date.fromordinal(n) for n in range(a.toordinal(), b.toordinal() + 1)]
 
 
 def month_of(d):

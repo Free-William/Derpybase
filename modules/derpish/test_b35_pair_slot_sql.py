@@ -324,9 +324,11 @@ class PairSlotSQLTests(unittest.TestCase):
 
     def test_row_json_guards_and_nosql_boundaries(self):
         L = dl.Language()
-        # `end both ways` can return dict with Held fields -> MUST stay NoSQL
-        with self.assertRaises(cp.NoSQL):
-            cp.to_sql(L, "end both ways", "healthcare/heronwood/eligibility", "rows")
+        # W06: `end both ways` now compiles as `record` and encodes held fields as {"held": reason}, never silent JSON null.
+        self.assertEqual(cp.sql_kind(L, "end both ways", "healthcare/heronwood/eligibility"), "record")
+        ebw = _run_sql_rows(L, "end both ways", "healthcare/heronwood/eligibility", ["span_end_exclusive"],
+                            [{"span_end_exclusive": None}])
+        self.assertIn("held", json.loads(ebw[0][0])["written down"])
         # Standalone multi-output `overlap window` MUST stay NoSQL
         with self.assertRaises(cp.NoSQL):
             cp.to_sql(self.T, "overlap window", self.sc, "pairs")

@@ -472,39 +472,65 @@ def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
             # the store form is the gate row's own: 'as given' or 'nothing' (a declared blank), per gate.csv
             stores = {r[0]: gate[o]["stores"] for r, o in zip(data, out)}
             norm = lambda r: None if stores[r[0]] == "nothing" else r[4]
+            # The kernel writes each row in data order, so holds, fresh keys and the kernel store step are done in
+            # runs of one kind, in that order: hold ids, stmt ids and outcome order match the kernel's exactly (C66
+            # audit KERN-4: all holds, then all fresh rows, then the slow ones swapped ids on mixed batches). Fresh
+            # keys still go in bulk, one INSERT ... SELECT per run.
+            segments = []
             for r, o in zip(data, out):
-                if gate[o]["kind"] == "hold":
+                kind = gate[o]["kind"]
+                if kind == "hold":
                     hold_rows.append((r, o))
-                elif gate[o]["kind"] == "admit":
+                    item = ("hold", (r, o))
+                elif kind == "admit":
                     key = (r[2], r[3], r[7] or "")
-                    (slow if key in cur or n_admit[key] > 1 else fresh).append(r)
-            base = conn.execute("SELECT IFNULL(MAX(hold_id), 0) FROM holds").fetchone()[0]
-            conn.executemany("INSERT INTO holds (hold_id, batch_id, source_row, entity, attr, value, source, origin, valid_from,"
-                             " valid_to, code, reason, held_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                             [(base + i + 1, batch_id, r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], gate[o]["outcome"],
-                               _say(gate[o], r, None, {}), learned_at) for i, (r, o) in enumerate(hold_rows)])
-            conn.executemany("INSERT INTO outcomes VALUES (?,?,?,?,?,?,?,?,?)",
-                             [(batch_id, r[1], r[2], r[3], "held", base + i + 1, r[4], r[5], r[6]) for i, (r, o) in enumerate(hold_rows)])
-            held = len(hold_rows)
+                    kind = "slow" if key in cur or n_admit[key] > 1 else "fresh"
+                    (slow if kind == "slow" else fresh).append(r)
+                    item = (kind, r)
+                else:
+                    continue
+                if segments and segments[-1][0] == item[0]:
+                    segments[-1][1].append(item[1])
+                else:
+                    segments.append((item[0], [item[1]]))
             auto = policy["auto_approve"]
-            # fresh keys in bulk, inside SQLite: a list of row ids, then one INSERT ... SELECT per table
-            base = conn.execute("SELECT IFNULL(MAX(stmt_id), 0) FROM store").fetchone()[0]
             conn.execute("CREATE TEMP TABLE IF NOT EXISTS dk_fresh (row_id INTEGER PRIMARY KEY, k INTEGER, raw INTEGER)")
-            conn.execute("DELETE FROM dk_fresh")
-            conn.executemany("INSERT INTO dk_fresh VALUES (?,?,?)", [(r[0], i + 1, norm(r) is not None) for i, r in enumerate(fresh)])
             v = "CASE WHEN f.raw THEN i.value END"   # Python's own blank test (str.strip), so SQL never decides it
-            conn.execute("INSERT INTO store (stmt_id, entity, attr, value, source, origin, approval, approved_by, valid_from,"
-                         " valid_to, learned_at, came_from, admitted_in) SELECT ? + f.k, i.entity, i.attr, %s, i.source, i.origin,"
-                         " CASE WHEN i.origin IN (%s) THEN 'approved' ELSE 'proposed' END,"
-                         " CASE WHEN i.origin IN (%s) THEN ? END, i.valid_from, i.valid_to, ?, ?, ?"
-                         " FROM dk_fresh f JOIN intake i USING (row_id) ORDER BY f.k"
-                         % (v, ",".join("?" * len(auto)), ",".join("?" * len(auto))),
-                         (base, *auto, *auto, policy["name"], learned_at, run_id, batch_id))
-            conn.execute("INSERT INTO outcomes SELECT ?, i.source_row, i.entity, i.attr, 'admitted', ? + f.k, %s, i.source,"
-                         " i.origin FROM dk_fresh f JOIN intake i USING (row_id) ORDER BY f.k" % v, (batch_id, base))
-            admitted = len(fresh)
-            for r in slow:   # keys with a current row, or several rows in this unit: the kernel's own store step (C6)
-                admitted += K._write(conn, batch_id, r[1], r[2], r[3], norm(r), r[5], r[6], policy, r[7], r[8], learned_at, run_id)
+            for kind, items in segments:
+                if kind == "hold":
+                    base = conn.execute("SELECT IFNULL(MAX(hold_id), 0) FROM holds").fetchone()[0]
+                    # the hold's place in write order, as the kernel's _hold records it (v0.3.8: never minutes)
+                    after = conn.execute("SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE admitted_in <> ?",
+                                         (batch_id,)).fetchone()[0]
+                    conn.executemany("INSERT INTO holds (hold_id, batch_id, source_row, entity, attr, value, source, origin,"
+                                     " valid_from, valid_to, code, reason, held_at, after_stmt)"
+                                     " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                     [(base + i + 1, batch_id, r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8],
+                                       gate[o]["outcome"], _say(gate[o], r, None, {}), learned_at, after)
+                                      for i, (r, o) in enumerate(items)])
+                    conn.executemany("INSERT INTO outcomes VALUES (?,?,?,?,?,?,?,?,?)",
+                                     [(batch_id, r[1], r[2], r[3], "held", base + i + 1, r[4], r[5], r[6])
+                                      for i, (r, o) in enumerate(items)])
+                    held += len(items)
+                elif kind == "fresh":
+                    base = conn.execute("SELECT IFNULL(MAX(stmt_id), 0) FROM store").fetchone()[0]
+                    conn.execute("DELETE FROM dk_fresh")
+                    conn.executemany("INSERT INTO dk_fresh VALUES (?,?,?)",
+                                     [(r[0], i + 1, norm(r) is not None) for i, r in enumerate(items)])
+                    conn.execute("INSERT INTO store (stmt_id, entity, attr, value, source, origin, approval, approved_by, valid_from,"
+                                 " valid_to, learned_at, came_from, admitted_in) SELECT ? + f.k, i.entity, i.attr, %s, i.source, i.origin,"
+                                 " CASE WHEN i.origin IN (%s) THEN 'approved' ELSE 'proposed' END,"
+                                 " CASE WHEN i.origin IN (%s) THEN ? END, i.valid_from, i.valid_to, ?, ?, ?"
+                                 " FROM dk_fresh f JOIN intake i USING (row_id) ORDER BY f.k"
+                                 % (v, ",".join("?" * len(auto)), ",".join("?" * len(auto))),
+                                 (base, *auto, *auto, policy["name"], learned_at, run_id, batch_id))
+                    conn.execute("INSERT INTO outcomes SELECT ?, i.source_row, i.entity, i.attr, 'admitted', ? + f.k, %s, i.source,"
+                                 " i.origin FROM dk_fresh f JOIN intake i USING (row_id) ORDER BY f.k" % v, (batch_id, base))
+                    admitted += len(items)
+                else:
+                    for r in items:   # keys with a current row, or several rows in this unit: the kernel's own store step (C6)
+                        admitted += K._write(conn, batch_id, r[1], r[2], r[3], norm(r), r[5], r[6], policy, r[7], r[8],
+                                             learned_at, run_id)
             steps.append(("gate data rows", "intake data", "store, holds", "complete approved term; type; domain; conflicts held",
                           "pass", ""))
             conn.execute("INSERT INTO admitted_batches VALUES (?,?,?,?,?)", (batch_id, run_id, learned_at, ihash, policy["name"]))

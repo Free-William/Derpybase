@@ -197,6 +197,13 @@ class Checks(unittest.TestCase):
         import handover as ho
         self.assertEqual(ho.process_digest(), pl.render())
 
+    def test_process_docs_check_fails_closed_on_missing_registry(self):
+        rows = [{"id": "XPD", "kind": "process_docs", "path": "modules/process-log/rows/nonexistent-docs.csv",
+                 "expect": "", "says": ""}]
+        (_cid, ok, _s, detail), = pl.run_checks(check_rows=rows)
+        self.assertFalse(ok)
+        self.assertIn("registry load failed", detail)
+
 
 class Probes(unittest.TestCase):
     def g(self, pid, answer):

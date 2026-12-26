@@ -1,2 +1,2 @@
 standard,covered,stops_at,next_test
-R11,Scoped input terms at derpish.run,Compiled SQL and nested field reads do not consult review_by,Compare the same stale field through interpreted and compiled reads
+R11,"Scoped inputs and helper calls plus field and whole number field in the interpreter, Python and SQLite","Exports check static steps and all candidate terms for computed fields. Recompile for a different review date. Metal targets remain outside this check.",Compare a runtime field with an unrelated overdue term

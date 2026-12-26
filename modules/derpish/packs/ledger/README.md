@@ -14,3 +14,16 @@ Load the `ledger` pack in the `business/ledger` scope.
 * **SQLite staging boundary:** Stage raw unvalidated postings in untyped columns (`CREATE TABLE ledger(seq, amount)`) or `STRICT ANY` (`CREATE TABLE ledger(seq ANY, amount ANY) STRICT`) so SQLite does not coerce values on insert before Derpish runs.
 
 Run the replay with `python3 modules/derpish/test_b35_derpish_packs_sql.py` from the repository root.
+
+## Replenishment and dispatch risk
+
+Run `dispatch risk` in `business/ledger` with `rows` of validated whole-number `day` and signed `delta` for one item.
+Start with two units. Dispatch negative movements in the morning and receive positive movements in the evening.
+Carry backorders forward. Input order is immaterial and repeated movements count separately.
+
+Sending two units and then one more on day 1 before receiving one that evening gives
+`{"closing":0,"extra":1}`. Moving the receipt to day 0 gives the same close with no extra stock needed.
+The lowest balance each day occurs after all withdrawals and before receipts. Checking those balances
+gives the minimum extra opening stock without visiting idle days.
+These four programs are proposed. Use `data="sandbox"` with practice rows in `derpish.run`.
+Run `python3 modules/derpish/test_b35_dispatch_running.py` for a movement-by-movement comparison.

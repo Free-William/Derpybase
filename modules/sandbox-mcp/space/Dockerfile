@@ -10,6 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -
 RUN (id -u 1000 >/dev/null 2>&1 || useradd -m -u 1000 user) && mkdir -p /home/user/app /home/user/.cache && chown -R 1000:1000 /home/user
 WORKDIR /home/user/app
 COPY --chown=1000:1000 kernel/derpybase_mini.py kernel/
+COPY --chown=1000:1000 kernel/rows/ kernel/rows/
 COPY --chown=1000:1000 kernel/examples/ kernel/examples/
 COPY --chown=1000:1000 modules/sandbox-mcp/ modules/sandbox-mcp/
 # The apps that are folders, from site/apps.csv (the preview site ships the same ones), as the deploy staged them in

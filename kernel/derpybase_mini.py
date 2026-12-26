@@ -80,6 +80,7 @@ TYPES = ("text", "integer", "decimal", "date", "code", "name")
 SEED_TERM_ATTRS = tuple(r["attr"] for r in TERM_ATTRS)   # same order as before, so SEED_HASH is unchanged
 REQUIRED_TERM_ATTRS = tuple(r["attr"] for r in TERM_ATTRS if r["role"] == "required")
 TERM_ROLES = {r["attr"]: r["role"] for r in TERM_ATTRS}
+BOUND_TERM_ATTRS = tuple(r["attr"] for r in TERM_ATTRS if r["binds"] == "yes")   # C8: fixed once a key has one
 FUTURE_ALLOWANCE = datetime.timedelta(minutes=int(SETTINGS["future_allowance_minutes"]))
 SEED_HASH = hashlib.sha256(json.dumps(SEED_TERM_ATTRS).encode()).hexdigest()
 DEFAULT_POLICY = {"name": "default-casual-v1", "auto_approve": ("observed", "supplied")}
@@ -685,17 +686,18 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                 refusals.append("%s: '%s' has an empty %s; it must say something (cold read 2026-12-25, break 9; spaces"
                                 " and invisible characters alone say nothing)" % (srow, ent[5:], attr))
                 continue
-            if attr == "meaning":   # C8 binds the approved meaning; a proposal doesn't claim the key (cold read, break 2)
-                existing = _term(conn, ent[5:])
-                settled = existing and existing["approved"].get("meaning")
-                draft = existing and existing["proposed"].get("meaning")
+            if attr in BOUND_TERM_ATTRS:   # C8 binds the approved reading (meaning, unit, grain...: term-attrs.csv binds);
+                existing = _term(conn, ent[5:])   # a proposal doesn't claim the key (cold read, break 2; blind read BUG-09)
+                settled = existing and existing["approved"].get(attr)
+                draft = existing and existing["proposed"].get(attr)
                 if settled and settled != value:
-                    refusals.append("%s: key '%s' already means '%s'; a different meaning needs a different key (C8)"
-                                    % (srow, ent[5:], settled))
+                    refusals.append("%s: key '%s' already %s '%s'; a different %s needs a different key (C8)"
+                                    % (srow, ent[5:], "means" if attr == "meaning" else "has %s" % attr, settled,
+                                       attr.replace("_", " ")))
                     continue
                 if not settled and draft and draft != value and origin not in policy["auto_approve"]:
-                    refusals.append("%s: key '%s' already has a proposed meaning '%s'; approve or reject it before"
-                                    " proposing another (C8)" % (srow, ent[5:], draft))
+                    refusals.append("%s: key '%s' already has a proposed %s '%s'; approve or reject it before"
+                                    " proposing another (C8)" % (srow, ent[5:], attr.replace("_", " "), draft))
                     continue
             admitted += _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id)
         step("admit dictionary rows", "intake term:*", "store term:*", "seed attributes; supported types; one meaning per key (C8)",
@@ -975,12 +977,14 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
                 raise Refusal(["the proposal for %s.%s (%r, learned %s) is older than the approved value written after it"
                                " (learned %s); reject it, or propose again" % (entity, a, value, learned, newer)])
         for (_sid, a, value, _s, _o, _vf, _vt, _l) in rows:
-            if entity.startswith("term:") and a == "meaning":   # C8 holds at approval too, across every start date
-                other = conn.execute("SELECT value FROM current WHERE entity=? AND attr='meaning' AND approval='approved'"
-                                     " AND value <> ?", (entity, value)).fetchone()
+            if entity.startswith("term:") and a in BOUND_TERM_ATTRS:   # C8 holds at approval too, across every start date
+                other = conn.execute("SELECT value FROM current WHERE entity=? AND attr=? AND approval='approved'"
+                                     " AND value <> ?", (entity, a, value)).fetchone()
                 if other:   # cross-family review of v0.3.7: a dated AI draft was approved beside the person's meaning
-                    raise Refusal(["key '%s' already means %r; approving the proposed meaning %r would give it two (C8)."
-                                   " Reject the proposal, or use a different key" % (entity[5:], other[0], value)])
+                    raise Refusal(["key '%s' already %s %r; approving the proposed %s %r would give it two (C8)."
+                                   " Reject the proposal, or use a different key"
+                                   % (entity[5:], "means" if a == "meaning" else "has %s" % a.replace("_", " "), other[0],
+                                      a.replace("_", " "), value)])
             if entity.startswith("term:") and a == "type":   # values admitted while the type waited must fit it now
                 misfits = [v for (v,) in conn.execute("SELECT value FROM current WHERE attr = ? AND value IS NOT NULL"
                                                      " AND NOT (entity GLOB 'term:*' AND attr IN (%s))"

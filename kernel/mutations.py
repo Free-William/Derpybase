@@ -175,8 +175,12 @@ MUTATIONS = [
     ("cold 1: any proposal makes the whole term proposed",
      'term_approved = all(a in best and best[a][2] == "approved" for a in REQUIRED_TERM_ATTRS)',
      'term_approved = all(a in best and best[a][2] == "approved" for a in REQUIRED_TERM_ATTRS) and not proposed'),
+    ("blind BUG-09: only the meaning binds a key at the gate",
+     'if attr in BOUND_TERM_ATTRS:   # C8', 'if attr == "meaning":   # C8'),
+    ("blind BUG-09: only the meaning binds a key at approval",
+     'a in BOUND_TERM_ATTRS:   # C8 holds at approval', 'a == "meaning":   # C8 holds at approval'),
     ("cold 2: an AI's draft meaning claims the key",
-     'settled = existing and existing["approved"].get("meaning")', 'settled = existing and existing["meaning"]'),
+     'settled = existing and existing["approved"].get(attr)', 'settled = existing and existing[attr]'),
     ("cold 2: a second draft meaning replaces the first",
      'if not settled and draft and draft != value and origin not in policy["auto_approve"]:', 'if False:'),
     ("cold 3: retry_holds() ignores the decision's effect",
@@ -312,6 +316,7 @@ MUTATIONS = [
 # v0.3.7: the kernel's rules kept as rows (kernel/rows/*.csv) get breaks of their own: one edit to one row, and the
 # suite must fail, so a row is checked like code (data first, code last, never code alone).
 ROW_MUTATIONS = [
+    ("rows: a unit no longer binds its key", "term-attrs.csv", "\nunit,describes,yes,", "\nunit,describes,,"),
     ("rows: owner becomes required", "term-attrs.csv", "\nowner,describes,", "\nowner,required,"),
     ("rows: a proposed domain counts", "term-attrs.csv", "\nallowed,gate,", "\nallowed,required,"),
     ("rows: 'keep' releases holds", "decision-effects.csv", "\nkeep,no,", "\nkeep,yes,"),

@@ -1948,6 +1948,40 @@ def test_lens_nb71a_unicode_padding_not_a_number():
     check("...nor before an integer", not db._type_ok("integer", "\u30005"))
 
 
+# 34.1 Blind read 2026-12-26 (Antigravity, BUG-09): C8 binds a key's whole reading, not just its meaning. Which
+# dictionary attributes bind is a row (term-attrs.csv, binds=yes): a different unit, grain or period anchor under a key
+# that already has one is refused, by the gate and at approval; an attribute that doesn't bind (owner) may change.
+def test_blind_bug09_bound_attributes_are_fixed():
+    conn = fresh()
+    db.stage(conn, "g", [row("1", "term:amount", "grain", "one order", "steward", "supplied"),
+                         row("2", "term:amount", "owner", "finance", "steward", "supplied")])
+    db.admit(conn, "g", "2026-01-02T00:00Z")
+    for key, attr, value in (("amount", "unit", "EUR"), ("amount", "grain", "one order line"),
+                             ("contract_end", "blank_meaning", "contract not yet signed")):
+        db.stage(conn, "x" + attr, [row("1", "term:" + key, attr, value, "steward", "supplied")])
+        err = refused(db.admit, conn, "x" + attr, "2026-01-03T00:00Z")
+        check("a different %s under a key that has one is refused (C8)" % attr, err and "C8" in err, str(err))
+    db.stage(conn, "o", [row("1", "term:amount", "owner", "sales", "steward", "supplied")])
+    err = refused(db.admit, conn, "o", "2026-01-03T00:00Z")
+    check("positive control: the owner, which doesn't bind, may change", err is None, str(err))
+    db.stage(conn, "ai", [row("1", "term:amount", "unit", "EUR", "ai", "inferred")])
+    err = refused(db.admit, conn, "ai", "2026-01-04T00:00Z")
+    check("an AI unit that differs from the approved one is refused (C8)", err and "C8" in err, str(err))
+    db.stage(conn, "ai2", [row("1", "term:customer_name", "unit", "characters", "ai", "inferred", "2026-03-01")])
+    db.admit(conn, "ai2", "2026-01-04T00:01Z")   # a dated AI draft waits while the key has no unit
+    db.stage(conn, "u", [row("1", "term:customer_name", "unit", "letters", "steward", "supplied")])
+    db.admit(conn, "u", "2026-01-04T00:02Z")
+    err = refused(db.approve, conn, "term:customer_name", "owner", "A", "2026-01-05T00:00Z", attr="unit")
+    check("approving the dated AI unit beside the person's unit is refused (C8)", err and "C8" in err, str(err))
+    conn = fresh()
+    db.stage(conn, "p", [row("1", "term:amount", "period_anchor", "order day", "steward", "supplied")])
+    db.admit(conn, "p", "2026-01-02T00:00Z")
+    db.stage(conn, "p2", [row("1", "term:amount", "period_anchor", "ship day", "steward", "supplied")])
+    err = refused(db.admit, conn, "p2", "2026-01-03T00:00Z")
+    check("a different period anchor is refused too (C8)", err and "C8" in err, str(err))
+
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for t in tests:

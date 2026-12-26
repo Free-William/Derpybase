@@ -17,3 +17,4 @@ scan due,business/library circulation,row,answer,scan due of {1},Read the due da
 scan visible,business/library circulation,row,answer,scan visible for {1},Check whether a scan falls on or before cutoff.,B35 library circulation,approved,reconstructed,merged to master
 loan status,business/library circulation,rows,answer,loan status for {1},Check dates and order for one loan.,B35 library circulation,approved,reconstructed,merged to master
 circulation report,business/library circulation,rows,answer,circulation report for {1},Report status per loan with isolated date holds.,B35 library circulation,approved,reconstructed,merged to master
+overdue at close,business/library circulation,it,answer,overdue at close of {1},"For issued loans with ISO dates, check returns before due dates. Blank returns mean still out.",B35 library-circulation,proposed,inferred,

@@ -95,7 +95,7 @@ class Writer:
             args = [self.expr(a, L) for a in node.args]
             if f == "member":   # one-of: an equality per list item, ORed (the list is known when the code is made)
                 m = self.tmp("m")
-                test = self.T["or_join"].join(self.t("eq_part", a=self.at(args[0][1]), c=c) for c in args[1][1][1])
+                test = self.T["or_join"].join(self.t("eq_part", a=self.at(args[0][1]), c=self.at(("const", c))) for c in args[1][1][1])
                 self.emit(self.t("mask_op", m=m, e=test))
                 return ("mask", m)
             return self.prim(f, args)

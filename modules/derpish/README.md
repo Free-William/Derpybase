@@ -259,6 +259,16 @@ Eight decisions are recorded in [`modules/forks`](../forks/README.md): `tongue-f
 - Let a word's examples run as its tests (T6 checks that each word has one; the examples aren't executed yet).
 - Learn new words from repeated step patterns (the DreamCoder idea in the common tongue research). Each new word must earn its place on held-out programs.
 
+### Review deadlines on input facts (R11)
+
+An optional `review_by` column on a scoped `terms.csv` row sets the last
+usable day in YYYY-MM-DD form. Pass `review_on=datetime.date(2024, 3, 1)`
+to `derpish.run` to replay a decision. A term due on February 29 then
+holds the answer with the term and deadline. A missing clock or invalid
+deadline also holds. Blank deadlines leave existing inputs unchanged.
+The nearest term definition wins. This first check covers named inputs
+at the interpreter entry point. See `rows/review-stops.csv` for gaps.
+
 ### Checking raw records before SQL
 
 Use `compile.run_sql_rows(language, program, scope, records)` with Python

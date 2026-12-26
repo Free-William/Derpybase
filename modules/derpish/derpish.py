@@ -1494,10 +1494,33 @@ def branch_rows(tried, decision, by, evidence):
              "label": "how it went: %s" % (v["how it went"],)} for o, v in sorted(tried.items())]
 
 
-def run(T, program, scope, inputs, trace=None, data="unstated"):
+def run(T, program, scope, inputs, trace=None, data="unstated", *, review_on=None):
     """Run a program on inputs. `data` says what state the rows are in (sandbox, proposed or approved); a program
-    the gate does not let run on that state gives a Held with the gate's reason instead of an answer."""
+    the gate does not let run on that state gives a Held with the gate's reason instead of an answer.
+
+    R11: scoped input terms are first checked against an explicit review date. Optional terms.csv review_by is
+    inclusive. Never infer the clock from the host.
+    """
     p = T.program(program, scope)
+    holds = []
+    for name in p["takes"].split("|"):
+        term = T.term(name, scope)
+        deadline = (term or {}).get("review_by")
+        if not deadline:
+            continue
+        try:
+            due = D.fromisoformat(deadline)
+            if due.isoformat() != deadline:
+                raise ValueError
+        except ValueError:
+            reason = "invalid review_by date"
+        else:
+            if type(review_on) is D and review_on <= due:
+                continue
+            reason = "review overdue" if type(review_on) is D else "review date required"
+        holds.append(Held("%s: %s (review by %s)" % (name, reason, deadline), "cannot judge"))
+    if holds:
+        return Held.join(holds)
     return Run(T, scope, trace, data).call(program, [inputs[t] for t in p["takes"].split("|")])
 
 

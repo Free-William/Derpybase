@@ -292,15 +292,13 @@ def inventory_clones(work_dir, now_ts, retention_days, clone_cap_gb):
         rc_st, st_out, _ = _run_git(repo_path, "status", "--porcelain", "--untracked-files=normal")
         dirty = "unknown" if rc_st != 0 else ("yes" if st_out else "no")
 
-        # Count commits not reachable from master / mirror/master / origin/master (fail-closed if none found)
+        # Include detached HEAD, every local branch and stash. Only remote
+        # tracking refs can establish that a commit has another copy.
         unique_commits = "unknown"
-        for base_ref in ("refs/remotes/mirror/master", "refs/remotes/origin/master", "refs/heads/master"):
-            rc_v, _, _ = _run_git(repo_path, "rev-parse", "--verify", "--quiet", base_ref)
-            if rc_v == 0:
-                rc_c, cnt_s, _ = _run_git(repo_path, "rev-list", "--count", base_ref + "..HEAD")
-                if rc_c == 0 and cnt_s.isdigit():
-                    unique_commits = int(cnt_s)
-                    break
+        rc_c, cnt_s, _ = _run_git(repo_path, "rev-list", "--count", "HEAD",
+                                  "--all", "--not", "--remotes")
+        if rc_c == 0 and cnt_s.isdigit():
+            unique_commits = int(cnt_s)
 
         size_gb = size_bytes / GB
         if dirty != "no" or unique_commits == "unknown" or (isinstance(unique_commits, int) and unique_commits > 0):

@@ -180,7 +180,7 @@ def test_a_changed_row_changes_every_rung():
     hunt's GEMINI-HH-03 bug did; the rows, not the code, carry the order."""
     T = D.language()
     f = {"bad bound": 0, "from": D.LANE_LO, "to": D.LANE_HI, "link part": 0, "term": "approved", "known type": 1,
-         "fits type": 0, "versions": 2, "value": "x", "blank ok": 0, "in domain": 1}
+         "fits type": 0, "versions": 2, "overlaps": 0, "value": "x", "blank ok": 0, "in domain": 1}
     check(D.decide(T, {k: [v] for k, v in f.items()}, "interpret") == ["misfit"], "a wrong type refuses even on a disagreeing key")
     import csv
     path = os.path.join(HERE, "gate.csv")
@@ -205,7 +205,8 @@ def swap(g, a, b):
 
 def test_k2_cases():
     """Codex's hostile read (K2, 2026-12-18): a NUL inside a term key, and a row staged by another connection just as
-    the unit takes its write lock. The fork must answer as the kernel does in both."""
+    the unit takes its write lock. The fork must answer as the kernel does in both. Since kernel v0.3.7 the NUL key is
+    refused when the dictionary is admitted, and a data row naming it goes to the kernel, so both answer the same."""
     import tempfile
 
     def row(e, a, v, s="s"):
@@ -215,7 +216,12 @@ def test_k2_cases():
         with tempfile.TemporaryDirectory() as tmp:
             a, b = [K.connect(os.path.join(tmp, "store.db")) for _ in range(2)]
             K.stage(a, "dict", [row("term:" + key, "meaning", "label"), row("term:" + key, "type", "text")])
-            K.admit(a, "dict", "2026-01-01T00:00Z")
+            try:   # since kernel v0.3.7 a NUL in a key is refused at the door (cold read 2026-12-25, break 9)
+                K.admit(a, "dict", "2026-01-01T00:00Z")
+            except K.Refusal:
+                a.close()
+                b.close()
+                return "dictionary refused", []
             K.stage(a, "data", [row("item", attr, "one")])
 
             def stage_at_lock(sql):

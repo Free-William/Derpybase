@@ -1,0 +1,27 @@
+item,kind,data_lens,curation_lens,better,rank_data,rank_curation,note
+io,gap,"Effects should be rows","Every outside input is intake: staged with source and learned-at, gated, replayable",curation,1,1,"Curation turns P1 from a new runner into the existing gate: the effects log is intake, a replay is re-admission"
+net,gap,"Fetch as rows","A fetched answer is a staged row with its source and time",curation,1,1,same as io
+clock,gap,"Context row","The time is a learned fact with its own receipt",curation,1,1,
+random,gap,"Context row","A draw is recorded so the run can be reproduced",both,1,1,
+process,gap,"Run and wait as rows","A process result is intake",both,1,1,
+db,gap,"Adapter row","Already curated",both,1,1,
+dom,gap,"Scene rows","Every mark traces to its row and rule",both,4,4,"Curation adds lineage on screen but doesn't make the painter cheaper"
+draw,gap,"Shape rows","Marks carry source",data,4,4,
+sound,gap,"Note rows","Little to add",data,4,4,
+format,gap,"Grammar rows","Hold what doesn't parse instead of coercing it",curation,3,2,"Silent coercion (dates, numbers) is where data quietly goes wrong, so curation moves P3 up"
+bits,gap,"Bit words","Fast copy checked against source",data,5,6,
+lib,gap,"Call promise rows","A library's promise is a recorded claim with a check",both,5,5,
+sys,gap,"Mostly disappears","Little to add",data,6,7,
+cli,gap,"Already rows","Already rows",both,,,
+test,gap,"Already rows","Checks are the curation",curation,,,
+P1,path,"Effects as rows with a replay log","Effects are intake through the gate",curation,1,1,"Same first place; curation says build it as intake, not a separate runner"
+P2,path,"Scene rows and one painter","Lineage to the screen",data,4,5,
+P3,path,"Grammar rows and one reader","Readers hold instead of coercing",curation,3,2,
+P4,path,"One table, four machines","Table is the source, machines derived",data,tried,tried,
+P5,path,"Fact guarantees as rows","Stated, checked guarantees are curation exactly",curation,2,3,
+P6,path,"Held as a tag in the lane","Held is the core curation value",curation,6,4,"Curation moves held-everywhere up; the lane trick is the cheap part"
+P7,path,"Loadable instruction table","Versioned instruction tables",data,7,8,
+P8,path,"Code is already a cache","Derived copies checked against curated source",both,framing,framing,
+P9,path,"Compute next to the rows","Nothing to add",data,parked,parked,
+P10,path,"(curation only) A history-and-talk view per row","Every row's story in one place: sources, holds, approvals, forks, corrections",curation,,3,"New from c.21 Wikipedia: the pieces exist (receipts, forks, holds) but no one view per row"
+P11,path,"(curation only) Provenance export","Receipts out as PROV / OpenLineage rows",curation,,6,"From c.23; interop, small"

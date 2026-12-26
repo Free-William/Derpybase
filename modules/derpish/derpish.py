@@ -27,6 +27,7 @@ trip, check T3), so the English is not a comment that can drift: it is the progr
   python derpish.py build                           writes views/
 """
 import argparse
+import collections.abc
 import calendar
 import csv
 import fractions
@@ -54,6 +55,16 @@ def _csv(name, rows=ROWS):
 PACKS = os.path.join(HERE, "packs")
 
 
+def _conflicts(rows, key, fields):
+    """{key: [rows]} for keys said more than once: when `fields` is None any repeat counts, else only rows that
+    differ in one of `fields`. Used where a dict built from rows would otherwise keep whichever row came last."""
+    seen = {}
+    for r in rows:
+        seen.setdefault(tuple(r[k] for k in key), []).append(r)
+    return {k: v for k, v in seen.items() if len(v) > 1 and (
+        fields is None or len({tuple(r.get(f) or "" for f in fields) for r in v}) > 1)}
+
+
 def pack_info(name):
     """A Dialect pack (Will, 2026-12-18; was "Context Download"): packs/<name>/pack.csv (name, version, scope, needs, says) plus any of the usual
     row files. It carries a field's words (terms, with the senses they have there), its processes and verbs
@@ -73,6 +84,9 @@ class Language:
             return [r for d in dirs for r in _csv(name, d)]
         self.words = {r["word"]: r for r in load("words.csv")}
         self.programs = {(r["program"], r["scope"]): r for r in load("programs.csv")}
+        # Two program rows for one program and scope that disagree on approval: the dict above keeps whichever came
+        # last, so the gate refuses these rather than let row order decide (check T11 names them).
+        self.program_conflicts = _conflicts(load("programs.csv"), ("program", "scope"), ("approval",))
         self.steps = {}
         for r in load("steps.csv"):
             self.steps.setdefault((r["program"], r["scope"]), []).append(r)
@@ -89,6 +103,13 @@ class Language:
         # any word (charm over core words), but every line must still read back as exactly the same step rows.
         self.most = load("most.csv")
         self.overreg = load("overreg.csv")
+        # Programs wait at a gate like rows do (R8, the timeline where curation won): which approval state may run
+        # on which data, from rows/program-gate.csv. Core rows only: a pack can't loosen the gate.
+        self.program_states = {(r["field"], r["value"]): r for r in _csv("program-states.csv", rows)}
+        self.program_gate = {(r["approval"], r["data"]): r for r in _csv("program-gate.csv", rows)}
+        # Any pair said twice, even the same way, is a conflict: one gate row per pair, never pick by order.
+        self.program_state_conflicts = _conflicts(_csv("program-states.csv", rows), ("field", "value"), None)
+        self.program_gate_conflicts = _conflicts(_csv("program-gate.csv", rows), ("approval", "data"), None)
 
     # ---- lookup from a scope upward
     def chain(self, scope):
@@ -108,6 +129,26 @@ class Language:
             if (name, s) in self.programs:
                 return self.programs[(name, s)]
         return None
+
+    def gate(self, p, data):
+        """None when program row `p` may run on `data` rows (rows/program-states.csv data values), else a Held
+        with the gate row's reason. A pair with no gate row waits too: nothing runs on a missing yes."""
+        approval = p.get("approval") or "unstated"
+        key = (p["program"], p["scope"])
+        if key in self.program_conflicts:
+            return Waits("program %r at %s waits at the gate: its rows disagree on approval (%s), and the gate does "
+                        "not pick one by row order" % (p["program"], p["scope"] or "everywhere", " vs ".join(
+                            sorted({r.get("approval") or "unstated" for r in self.program_conflicts[key]}))), "cannot judge")
+        if (approval, data) in self.program_gate_conflicts:
+            return Waits("program %r at %s waits at the gate: program-gate.csv says %s programs on %s rows more than "
+                        "once, and the gate does not pick one by row order" % (p["program"], p["scope"] or "everywhere",
+                                                                               approval, data), "cannot judge")
+        g = self.program_gate.get((approval, data))
+        if g is not None and g["runs"] == "yes":
+            return None
+        why = g["why"] if g is not None else "no row in program-gate.csv says a %s program may run on %s rows" % (approval, data)
+        return Waits("program %r at %s waits at the gate (%s program, %s rows): %s"
+                    % (p["program"], p["scope"] or "everywhere", approval, data, why), "cannot judge")
 
     def ctx(self, key, scope):
         for s in self.chain(scope):
@@ -211,8 +252,26 @@ def day_of_month(month, n):
         return month if isinstance(month, Held) else n
     if month is None or n is None:
         return Held("no month supplied" if month is None else "no day number supplied", "missing")
+    m_match = re.fullmatch(r"[ \t\n\r]*(\d{1,4})-(\d{1,2})[ \t\n\r]*", month, re.ASCII) if isinstance(month, str) else None
+    if m_match is None or isinstance(n, (bool, bytes, bytearray)):
+        return Held("no day %r of %r" % (n, month), "cannot judge")
+    if isinstance(n, str):
+        n_match = re.fullmatch(r"[ \t\n\r]*([+-]?)(\d+)[ \t\n\r]*", n, re.ASCII)
+        if n_match is None:
+            return Held("no day %r of %r" % (n, month), "cannot judge")
+        sign, digits = n_match.group(1), n_match.group(2).lstrip("0")
+        if not digits:
+            n = 0
+        elif len(digits) > 18:
+            # Classify oversized digit strings before int() to avoid Python's 4,300-digit conversion limit
+            # while matching SQLite's positive (> last day -> None) and negative (< 1 -> Held) behavior.
+            n = -10**18 if sign == "-" else 10**18
+        else:
+            n = int(sign + digits)
     try:
-        y, m = (int(x) for x in str(month).split("-"))
+        y, m = int(m_match.group(1)), int(m_match.group(2))
+        if isinstance(n, float) and (n != n or n == float("inf") or n == float("-inf")):
+            return Held("no day %r of %r" % (n, month), "cannot judge")
         n = int(n)
         # monthrange accepts years outside the range of datetime.date.
         if not dt.MINYEAR <= y <= dt.MAXYEAR:
@@ -231,11 +290,9 @@ def share_out(amount, groups):
     if not keys or total == 0:
         return {}
     sign, a = (-1 if amount < 0 else 1), abs(amount)
-    got = {k: a * groups[k] // total for k in keys}
-    left = a - sum(got.values())
-    for k in keys[:left]:
-        got[k] += 1
-    return {k: sign * v for k, v in got.items()}
+    got = [a * groups[k] // total for k in keys]
+    left = a - sum(got)
+    return _pile_map((k, sign * (v + (i < left))) for i, (k, v) in enumerate(zip(keys, got)))
 
 
 def divided_by(a, b):
@@ -247,8 +304,17 @@ def divided_by(a, b):
     return Held("divided by zero") if b == 0 else a / b
 
 
-class Held:
+class _HeldType(type):
+    """Independently exported Python programs each define their own Held."""
+    def __instancecheck__(cls, value):
+        return (super().__instancecheck__(value) or
+                (cls is Held and getattr(type(value), '_derpish_held_v1', False) is True))
+
+
+class Held(metaclass=_HeldType):
     """An answer that could not be worked out, kept with its note (spec: held, not guessed)."""
+
+    _derpish_held_v1 = True
 
     def __init__(self, note, kind=None):
         self.note, self.kind = note, kind   # kind: one of rows/unsure.csv (missing, cannot judge, ...) when said
@@ -261,7 +327,9 @@ class Held:
         kinds = {error.kind for error in errors}
         if len(by_note) == len(kinds) == 1:
             return next(iter(by_note.values()))
-        return Held("; ".join(sorted(by_note)), kinds.pop() if len(kinds) == 1 else "cannot judge")
+        # a gate hold (Waits, a kind of Held) stays one when joined; type() keeps compiled exports free of the name
+        joined = next((type(e) for e in errors if type(e) is not Held), Held)
+        return joined("; ".join(sorted(by_note)), kinds.pop() if len(kinds) == 1 else "cannot judge")
 
     def __eq__(self, other):
         return isinstance(other, Held) and other.note == self.note and other.kind == self.kind
@@ -278,10 +346,20 @@ class Held:
         return False
 
 
+class Waits(Held):
+    """A hold from the program gate (rows/program-gate.csv): the program was not let run on these rows. Unlike a data
+    hold, which a per-row test may count as no, it is never a no: an answer that leans on a program that waits, waits
+    too (Antigravity review of PR 1202: keep and the count, every, any and first where words used to drop the row)."""
+
+
 def _day(d, what):
     """A day to work on, or a hold saying which one is missing (date words used to raise on a missing day)."""
-    if d is None or isinstance(d, Held):
-        return d if isinstance(d, Held) else Held("no day to take the %s of" % what, "missing")
+    if isinstance(d, Held):
+        return d
+    if d is None:
+        return Held("no day to take the %s of" % what, "missing")
+    if not isinstance(d, dt.date) or isinstance(d, dt.datetime):
+        return Held("%r is not a day" % (d,), "cannot judge")
     return d
 
 
@@ -358,21 +436,45 @@ def last_n_of(xs, n):
     return list(xs)[-n:] if n > 0 else []
 
 
+def _round_mode():
+    with open(os.path.join(HERE, "rows", "rounding.csv"), newline="", encoding="utf-8") as f:
+        row, = csv.DictReader(f)
+    if row != {"mode": "half away from zero"}:
+        raise ValueError("unknown rounding policy")
+    return row["mode"]
+
+
+ROUND_MODE = _round_mode()
+
+
+def _round_units(k, way):
+    """Compare the exact remainder to half a unit, even beyond Decimal context precision."""
+    if way == "down":
+        return k.numerator // k.denominator
+    if way == "up":
+        return -((-k.numerator) // k.denominator)
+    if way != "nearest" or ROUND_MODE != "half away from zero":
+        raise ValueError("unknown rounding policy")
+    units, rest = divmod(abs(k.numerator), k.denominator)
+    units += 2 * rest >= k.denominator
+    return -units if k < 0 else units
+
+
+def _round_ratio(x):
+    if isinstance(x, bool):
+        raise TypeError("boolean is not a number")
+    if isinstance(x, decimal.Decimal) and abs(x.as_tuple().exponent) > decimal.getcontext().Emax:
+        raise ValueError("decimal outside numeric range")
+    return fractions.Fraction(str(x) if isinstance(x, float) else x)
+
+
+def _scaled_decimal(units, places):
+    sign, digits, _ = decimal.Decimal(units).as_tuple()
+    return decimal.Decimal((sign, digits, -places))
+
+
 def rounded_to(x, places):
-    """x rounded to so many places, halves away from zero as people round by hand (G10), not banker's rounding."""
-    places = _count(places, "rounded to places")
-    if isinstance(places, Held):
-        return places
-    try:
-        if not isinstance(x, fractions.Fraction) and not decimal.Decimal(str(x)).is_finite():
-            return Held("rounding needs a finite value", "cannot judge")
-        if abs(places) > decimal.getcontext().Emax:
-            return Held("places outside decimal range", "cannot judge")
-        q = decimal.Decimal(1).scaleb(-places)
-        return type(x)(decimal.Decimal(str(x)).quantize(q, rounding=decimal.ROUND_HALF_UP)) if not isinstance(x, fractions.Fraction) \
-            else fractions.Fraction(decimal.Decimal(x.numerator) / decimal.Decimal(x.denominator)).limit_denominator(10 ** places)
-    except (ArithmeticError, ValueError):
-        return Held("rounding outside numeric range", "cannot judge")
+    return rounded_dir(x, places, "nearest")
 
 
 def next_after(xs, x):
@@ -440,7 +542,7 @@ def came_in_time(wait, days):
 
 def rounded_dir(x, places, way):
     """x rounded down (toward the smaller number) or up, to so many places (R20: how many full strips; boxes needed)."""
-    places = _count(places, "rounded %s to places" % way)
+    places = _count(places, "rounded to places" if way == "nearest" else "rounded %s to places" % way)
     if isinstance(places, Held):
         return places
     try:
@@ -448,10 +550,15 @@ def rounded_dir(x, places, way):
             return Held("rounding needs a finite value", "cannot judge")
         if abs(places) > decimal.getcontext().Emax:
             return Held("places outside decimal range", "cannot judge")
-        q = decimal.Decimal(1).scaleb(-places)
-        out = decimal.Decimal(str(x)).quantize(q, rounding=decimal.ROUND_FLOOR if way == "down" else decimal.ROUND_CEILING)
-        return int(out) if places <= 0 else type(x)(out) if isinstance(x, float) else float(out)
-    except (ArithmeticError, ValueError):
+        scale = fractions.Fraction(10) ** places
+        units = _round_units(_round_ratio(x) * scale, way)
+        if isinstance(x, decimal.Decimal):
+            return _scaled_decimal(units, places)
+        out = units / scale
+        if isinstance(x, fractions.Fraction):
+            return out
+        return int(out) if isinstance(x, int) or (places <= 0 and way != "nearest") else float(out)
+    except (ArithmeticError, TypeError, ValueError):
         return Held("rounding outside numeric range", "cannot judge")
 
 
@@ -467,14 +574,16 @@ def multiple(x, n, way):
             return Held("rounding needs a numeric step", "cannot judge")
         if nonpositive:
             return Held("no step of %s to round to" % n, "cannot judge")
-        k = fractions.Fraction(str(x)) / fractions.Fraction(str(n))
-        if way == "nearest":  # R32: nearest five minutes, nearest quarter; a half goes away from zero, as people round by hand
-            whole = int((decimal.Decimal(k.numerator) / decimal.Decimal(k.denominator)).quantize(1, rounding=decimal.ROUND_HALF_UP))
-        else:
-            whole = -((-k.numerator) // k.denominator) if way == "up" else k.numerator // k.denominator
-        out = whole * fractions.Fraction(str(n))
+        step = _round_ratio(n)
+        whole = _round_units(_round_ratio(x) / step, way)
+        out = whole * step
+        if isinstance(n, fractions.Fraction) or isinstance(x, fractions.Fraction):
+            return out
+        if isinstance(n, decimal.Decimal) or isinstance(x, decimal.Decimal):
+            places = max(0, -decimal.Decimal(str(n)).as_tuple().exponent)
+            return _scaled_decimal(int(out * 10**places), places)
         return int(out) if out.denominator == 1 else float(out)
-    except (ArithmeticError, ValueError):
+    except (ArithmeticError, TypeError, ValueError):
         return Held("rounding outside numeric range", "cannot judge")
 
 
@@ -784,9 +893,9 @@ def same_value(a, b):
     def collision(x, y, path):
         if {type(x), type(y)} == {bool, int}:
             return Held("%s compares a yes/no flag with a whole number" % path, "cannot judge")
-        if isinstance(x, dict) and isinstance(y, dict):
+        if isinstance(x, collections.abc.Mapping) and isinstance(y, collections.abc.Mapping):
             # Equal maps may also have distinct keys (a pile keyed by True vs 1).
-            keys = {key: key for key in y}
+            keys = _pile_map((key, key) for key in y) if getattr(y, "_typed_groups", False) else {key: key for key in y}
             for key in x:
                 problem = collision(key, keys[key], "%s key %r" % (path, key))
                 if problem is not None:
@@ -846,6 +955,8 @@ def whole_field(x, name):
     if not isinstance(x, dict) or name not in x or x[name] is None:
         return Held("%s is blank" % name, "missing")
     v = x[name]
+    if isinstance(v, Held):
+        return v
     if type(v) is not int or abs(v) >= 2 ** 63:
         return Held("%s %r is not a whole number" % (name, v), "cannot judge")
     return v
@@ -864,8 +975,17 @@ def is_empty(t):
     return not t.strip()
 
 
-class Counted(dict):
+class _CountedType(type):
+    """A partial total may come from a separately exported Python program."""
+    def __instancecheck__(cls, value):
+        return (super().__instancecheck__(value) or
+                (cls is Counted and getattr(type(value), '_derpish_counted_v1', False) is True))
+
+
+class Counted(dict, metaclass=_CountedType):
     """A partial result. Complete results keep their original scalar shape."""
+
+    _derpish_counted_v1 = True
 
     # Preserve the two-key public result while distinguishing a real zero from
     # the additive identity of a pile containing only missing members.
@@ -905,7 +1025,7 @@ def counted_total(xs, average=False):
 
 
 def total_of(groups):
-    return counted_total(groups if groups is None or isinstance(groups, Held) else groups.values())
+    return counted_total(groups if groups is None or isinstance(groups, Held) else [groups[k] for k in group_keys(groups)])
 
 
 def add_up_each(groups, read):
@@ -916,8 +1036,8 @@ def add_up_each(groups, read):
         for row in rows:
             yield row if row is None or isinstance(row, Held) else read(row)
 
-    return {key: counted_total(rows if rows is None or isinstance(rows, Held) else members(rows))
-            for key, rows in groups.items()}
+    return _pile_map((key, counted_total(rows if rows is None or isinstance(rows, Held) else members(rows)))
+                     for key in group_keys(groups) for rows in [groups[key]])
 
 
 def divide_each(totals, sizes):
@@ -927,20 +1047,17 @@ def divide_each(totals, sizes):
     if totals is None or sizes is None:
         return Held("nothing on one side of divide each", "missing")
     # The site program validates the same sample for both sums. Count that sample once.
-    out = {}
-    for key, total in totals.items():
+    def ratio(key, total):
         if key not in sizes:
-            out[key] = Held("no %s to divide by" % (key,))
-            continue
+            return Held("no %s to divide by" % (key,))
         size = sizes[key]
         if isinstance(total, Counted) or isinstance(size, Counted):
             if not (isinstance(total, Counted) and isinstance(size, Counted) and total["held"] == size["held"]):
-                out[key] = Held("different missing counts in divide each", "cannot judge")
-            else:
-                out[key] = Counted(value=divided_by(total["value"], size["value"]), held=total["held"])
-        else:
-            out[key] = divided_by(total, size)
-    return out
+                return Held("different missing counts in divide each", "cannot judge")
+            return Counted(value=divided_by(total["value"], size["value"]), held=total["held"])
+        return divided_by(total, size)
+
+    return _pile_map((key, ratio(key, total)) for key in group_keys(totals) for total in [totals[key]])
 
 
 def add_up(xs):
@@ -961,23 +1078,108 @@ def add_up(xs):
     return Held.join(errors) if errors else total
 
 
+def _checked_date(text, form):
+    """Carry invalid ISO input as a hold through program evaluation."""
+    if isinstance(text, Held):
+        return text
+    try:
+        return read_date(text, form)
+    except (TypeError, ValueError, AttributeError):
+        if form != "iso":
+            raise
+        return Held("%r is not a day written %s" % (text, form), "cannot judge")
+
+
+class _TypedGroups(collections.abc.Mapping):
+    """Retain raw keys on iteration even when ordinary dict equality would merge them."""
+    # Standalone Python exports define their own class in each namespace.
+    _typed_groups = True
+
+    def __init__(self, pairs):
+        self.data = {(type(k), k): v for k, v in pairs}
+
+    def __iter__(self):
+        return (k for _, k in self.data)
+
+    def __len__(self):
+        return len(self.data)
+
+    def __getitem__(self, key):
+        return self.data[type(key), key]
+
+    def __eq__(self, other):
+        return hasattr(other, "items") and self.data == {(type(k), k): v for k, v in other.items()}
+
+
+def _pile_map(pairs):
+    pairs = list(pairs)
+    # Even a single numeric key must reject a differently typed lookup.
+    return dict(pairs) if all(type(k) is str for k, _ in pairs) else _TypedGroups(pairs)
+
+
 def _groups(xs, key):
     out = {}
     for x in xs:
-        out.setdefault(key(x), []).append(x)
-    return {k: out[k] for k in group_keys(out)}
+        k = key(x)
+        out.setdefault((type(k), k), []).append(x)
+    return _pile_map((k, out[type(k), k]) for k in group_keys(k for _, k in out))
 
 
 def group_keys(xs):
-    """Order group keys with SQLite's scalar class order (None, numbers, text, bytes), then dates/datetimes/tuples,
-    preserving original keys and keeping held keys last in first-seen input order (B35)."""
+    """Order group and direct-map keys with SQLite's scalar class order (None, numbers, text, bytes), then dates/datetimes/tuples,
+    retaining distinct types (e.g. 1 before '1'), numeric order within numbers, Unicode code-point order within text,
+    and held keys last in first-seen input order (B35)."""
+    dec_type = __import__("decimal").Decimal
+    frac_type = __import__("fractions").Fraction
+
+    class _Num:
+        __slots__ = ("v",)
+
+        def __init__(self, v):
+            self.v = v
+
+        def __eq__(self, other):
+            return self.v == other.v
+
+        def __lt__(self, other):
+            a, b = self.v, other.v
+            try:
+                return a < b
+            except TypeError:
+                # Only finite Decimal vs Fraction hits here in Python 3.
+                dec, frac, flip = (a, b, False) if isinstance(a, dec_type) else (b, a, True)
+                if dec == 0:
+                    res = 0 < frac
+                elif dec.is_signed() != (frac < 0):
+                    res = dec.is_signed()
+                elif abs(dec.as_tuple().exponent) <= 1000:
+                    res = frac_type(dec) < frac
+                else:
+                    neg = dec.is_signed()
+                    f_ord = (abs(frac.numerator).bit_length() - frac.denominator.bit_length()) * 30103 // 100000
+                    d_ord = dec.adjusted()
+                    res = (d_ord > f_ord) if neg else (d_ord < f_ord)
+                return (not res) if flip else res
+
     def rank(k):
         if k is None:
             return (0,)
-        if isinstance(k, (int, float)):
-            if isinstance(k, float) and k != k:
+        if isinstance(k, float):
+            if k != k:
+                return (1, 2, 0)
+            if k == float("-inf"):
+                return (1, -1, 0)
+            if k == float("inf"):
                 return (1, 1, 0)
-            return (1, 0, k)
+            return (1, 0, _Num(k))
+        if isinstance(k, dec_type):
+            if k.is_nan():
+                return (1, 2, 0)
+            if k.is_infinite():
+                return (1, -1 if k.is_signed() else 1, 0)
+            return (1, 0, _Num(k))
+        if isinstance(k, (int, frac_type)):
+            return (1, 0, _Num(k))
         if isinstance(k, str):
             return (2, k)
         if isinstance(k, (bytes, bytearray)):
@@ -991,13 +1193,8 @@ def group_keys(xs):
             return (6, tuple(rank(e) for e in k))
         if isinstance(k, Held):
             return (9,)
-        dec = __import__("decimal").Decimal
-        if isinstance(k, dec):
-            return (1, 1, 0) if k.is_nan() else (1, 0, k)
-        frac = __import__("fractions").Fraction
-        if isinstance(k, frac):
-            return (1, 0, k)
         return (7, type(k).__qualname__, k)
+
     items = list(xs)
     return (sorted([k for k in items if not isinstance(k, Held)], key=rank)
             + [k for k in items if isinstance(k, Held)])
@@ -1022,13 +1219,13 @@ def day_before(d):
 
 
 def _sort(xs):
-    return held_last(list(dict.fromkeys(xs)))
+    return held_last(list({(type(x), x): x for x in xs}.values()))
 
 
 OPS = {
     "field": lambda r, x, n: _field(x, n),
     "whole_field": lambda r, x, n: whole_field(x, n),
-    "read_date": lambda r, t, f: read_date(t, f),
+    "read_date": lambda r, t, f: _checked_date(t, f),
     "read_cents": lambda r, t: read_cents(t),
     "day_before": lambda r, d: day_before(d),
     "later_of": _held2(lambda a, b: max(a, b), "later of"),
@@ -1045,24 +1242,24 @@ OPS = {
     "once": lambda r, xs: _sort(xs),
     "count": lambda r, xs: len(xs),
     "group": lambda r, xs, p: _groups(xs, lambda x: r.one(p, x)),
-    "count_each": lambda r, g: {k: len(v) for k, v in g.items()},
+    "count_each": lambda r, g: _pile_map((k, len(v)) for k in group_keys(g) for v in [g[k]]),
     "keys_of": lambda r, g: group_keys(g),
     # core building blocks (Will, 2026-12-17: core is feature complete; High only makes it shorter)
-    "each_pile": lambda r, g, p: {k: r.one(p, v) for k, v in g.items()},
+    "each_pile": lambda r, g, p: _pile_map((k, r.one(p, v)) for k in group_keys(g) for v in [g[k]]),
     "values_of": lambda r, g: [g[k] for k in group_keys(g)],
     "add_up": lambda r, xs: add_up(xs),
     "in_order_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x)),
-    "first_of": lambda r, xs: xs[0] if xs else Held("nothing to take the first of"),
-    "last_of": lambda r, xs: xs[-1] if xs else Held("nothing to take the last of"),
+    "first_of": lambda r, xs: xs if isinstance(xs, Held) else xs[0] if xs else Held("nothing to take the first of"),
+    "last_of": lambda r, xs: xs if isinstance(xs, Held) else xs[-1] if xs else Held("nothing to take the last of"),
     # High shortcuts for the Hearth model (2026-12-19): each is a run of core words, said shorter (tiers.csv "said in core")
     "nearest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[0] if xs else Held("nothing to take the nearest of"),
     "oldest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[0] if xs else Held("nothing to take the oldest of"),
     "count_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]),
     "any_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]) >= 1,
-    "every_where": lambda r, xs, p: isinstance(xs, list) and len([x for x in xs if r.one(p, x)]) == len(xs),
-    "share_where": lambda r, xs, p: Held("out of nothing", "cannot judge") if not xs else fractions.Fraction(len([x for x in xs if r.one(p, x)]), len(xs)),
+    "every_where": lambda r, xs, p: xs if isinstance(xs, Held) else isinstance(xs, list) and len([x for x in xs if r.one(p, x)]) == len(xs),
+    "share_where": lambda r, xs, p: xs if isinstance(xs, Held) else Held("out of nothing", "cannot judge") if not xs else fractions.Fraction(len([x for x in xs if r.one(p, x)]), len(xs)),
     "average_of": lambda r, xs: counted_total(xs, average=True),
-    "count_different": lambda r, xs: len(set(xs)),
+    "count_different": lambda r, xs: len({(type(x), x) for x in xs}),
     # Gap speedrun core words (PR 613, 2026-12-19)
     "more_than": _held2(lambda a, b: a > b, "more than"),
     "less_than": _held2(lambda a, b: a < b, "less than"),
@@ -1128,7 +1325,7 @@ OPS = {
     "came_in_time": lambda r, w, d: came_in_time(w, d),
     "every": lambda r, when, what: {"act": "every", "when": when, "what": what},
     "when": lambda r, when, what: {"act": "when", "when": when, "what": what},
-    "count_by": lambda r, xs, p: {k: len(v) for k, v in _groups(xs, lambda x: r.one(p, x)).items()},
+    "count_by": lambda r, xs, p: _pile_map((k, len(v)) for k, v in _groups(xs, lambda x: r.one(p, x)).items()),
     "newest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[-1] if xs else Held("nothing to take the newest of"),
     # trying things is a branch point said exactly: what is tried, on what, and what counts as how it went
     "try_each": lambda r, options, x, judge: {o: (lambda got: {"result": got, "how it went": got if isinstance(got, Held) else r.one(judge, got)})(r.one(o, x)) for o in options},
@@ -1147,7 +1344,7 @@ OPS = {
     "both": lambda r, a, b: _both(a, b),
     "any_of": lambda r, a, b: _any_of(a, b),
     "out_of": _held2(lambda a, b: Held("out of nothing", "cannot judge") if b == 0 else fractions.Fraction(a) / fractions.Fraction(b), "out of"),
-    "look_up": lambda r, g, k: g[k] if isinstance(g, dict) and k in g else Held("nothing kept under %r" % (k,), "missing"),
+    "look_up": lambda r, g, k: g[k] if isinstance(g, collections.abc.Mapping) and k in g else Held("nothing kept under %r" % (k,), "missing"),
     "at_least": _held2(lambda a, b: a >= b, "at least"),
     "with_": lambda r, x, k, v: dict(x, **{k: v}),
     "new_row": lambda r, k, v: {k: v},
@@ -1199,8 +1396,12 @@ class Env:
 
 
 class Run:
-    def __init__(self, T, scope, trace=None):
-        self.T, self.scope, self.trace, self.cur = T, scope, trace, None
+    def __init__(self, T, scope, trace=None, data="unstated"):
+        # data: the state of the rows this run reads (rows/program-states.csv). A caller reading approved rows must
+        # say so; rows/program-gate.csv decides what may run when it does not (only approved programs and programs
+        # built in memory that say nothing, never a proposed or rejected one).
+        self.T, self.scope, self.trace, self.cur, self.data = T, scope, trace, None, data
+        self.waiting = []   # one list per core word now running a handed program: the gate holds its runs met
 
     def value(self, env, a, slot):
         k = arg_kind(a)
@@ -1242,7 +1443,7 @@ class Run:
         else:
             vals = [self.value(env, a, sl) for a, sl in zip(args, slots)]
             if kind == "core":
-                out = OPS[row["op"]](self, *vals)
+                out = self.op(row["op"], vals, slots)
             else:
                 out = self.call(w, vals, env)
         return out
@@ -1250,7 +1451,10 @@ class Run:
     def call(self, name, vals, parent=None):
         p = self.T.program(name, self.scope)
         if p is None:   # a core word handed on by name, such as 'month of' to group
-            return OPS[self.T.words[name]["op"]](self, *vals)
+            return self.op(self.T.words[name]["op"], vals, self.T.slots(name, self.scope)[0])
+        waits = self.T.gate(p, self.data)
+        if waits is not None:   # every program a run reaches waits at the gate, not just the first
+            return waits
         takes = p["takes"].split("|")
         env = Env(self, p, self.scope, dict(zip(takes, vals)), parent)
         gives = p["gives"].split("|")
@@ -1258,9 +1462,29 @@ class Run:
             return env.get(gives[0])
         return {g: env.get(g) for g in gives}
 
+    def op(self, op, vals, slots):
+        """A core word. One that is handed a program (keep, every where, first where, group, ...) runs it per row; if
+        any of those runs waits at the program gate, the whole answer waits with the gate's reason. A per-row test
+        may count a data hold as no (PR 493), but a gate hold is not an answer at all, so it is never dropped. A core
+        word handed a value that waits at the gate waits too, before it can read the hold as a list or a no."""
+        waits = [v for v in vals if isinstance(v, Waits)]
+        if waits:
+            return waits[0]
+        if "program" not in slots:
+            return OPS[op](self, *vals)
+        self.waiting.append([])
+        try:
+            out = OPS[op](self, *vals)
+        finally:
+            waits = self.waiting.pop()
+        return waits[0] if waits else out
+
     def one(self, prog, x):
         # a program handed to each/keep/group also sees the names of the program that handed it on
-        return self.call(prog, [x], self.cur)
+        v = self.call(prog, [x], self.cur)
+        if isinstance(v, Waits) and self.waiting:
+            self.waiting[-1].append(v)
+        return v
 
 
 def branch_rows(tried, decision, by, evidence):
@@ -1270,9 +1494,11 @@ def branch_rows(tried, decision, by, evidence):
              "label": "how it went: %s" % (v["how it went"],)} for o, v in sorted(tried.items())]
 
 
-def run(T, program, scope, inputs, trace=None):
+def run(T, program, scope, inputs, trace=None, data="unstated"):
+    """Run a program on inputs. `data` says what state the rows are in (sandbox, proposed or approved); a program
+    the gate does not let run on that state gives a Held with the gate's reason instead of an answer."""
     p = T.program(program, scope)
-    return Run(T, scope, trace).call(program, [inputs[t] for t in p["takes"].split("|")])
+    return Run(T, scope, trace, data).call(program, [inputs[t] for t in p["takes"].split("|")])
 
 
 # ---------------------------------------------------------------------------------------------------- words
@@ -2219,7 +2445,7 @@ def say_difference(T, a, b, scope_a, scope_b, found):
 
 
 def show_any(v):
-    if isinstance(v, dict):
+    if isinstance(v, collections.abc.Mapping):
         return "; ".join("%s: %s" % (k, show_any(x)) for k, x in v.items()) or "nothing"
     return show(v)
 
@@ -2257,10 +2483,12 @@ def registers():
         return list(csv.DictReader(f))
 
 
-def check(T):
-    """[(id, ok, detail)] for every row in rows/checks.csv."""
+def check(T, only=None):
+    """[(id, ok, detail)] for every row in rows/checks.csv (or only the ids in `only`)."""
     res = []
     for c in T.checks:
+        if only is not None and c["id"] not in only:
+            continue
         cid, kind = c["id"], c["kind"]
         bad = []
         if kind == "lexicon":
@@ -2383,6 +2611,35 @@ def check(T):
                         for sc in [x for x in r["scopes"].split("|") if x and T.program(p, x) is T.programs[(p, s)]]:
                             lines = render_steps(T, p, sc, "little", k)
                             bad += ["expansion %s can't say %s at %s by itself: %r" % (n, p, sc, l) for l in lines if "Big one" in l]
+        elif kind == "approved_programs":
+            states = {f: {v for (ff, v) in T.program_states if ff == f} for f in ("approval", "origin", "data")}
+            for a in states["approval"]:
+                for d in states["data"]:
+                    if (a, d) not in T.program_gate:
+                        bad.append("program-gate.csv says nothing for a %s program on %s rows" % (a, d))
+            for (a, d), rs in sorted(T.program_gate_conflicts.items()):
+                bad.append("program-gate.csv has %d rows for a %s program on %s rows (%s): one row per pair, the gate "
+                           "never picks by order" % (len(rs), a, d, "|".join(r["runs"] for r in rs)))
+            for (f, v), rs in sorted(T.program_state_conflicts.items()):
+                bad.append("program-states.csv names %s %s %d times: one row per state" % (f, v, len(rs)))
+            for (n, sc), rs in sorted(T.program_conflicts.items()):
+                bad.append("program %r at %s has rows that disagree on approval (%s)"
+                           % (n, sc, "|".join(r.get("approval") or "unstated" for r in rs)))
+            for (a, d), g in T.program_gate.items():
+                if a not in states["approval"] or d not in states["data"] or g["runs"] not in ("yes", "no") or not g["why"]:
+                    bad.append("program-gate.csv row %s on %s is not a known state with yes or no and a why" % (a, d))
+            shelf = [("rows", r) for r in _csv("programs.csv", T.rows)]
+            shelf += [(pk, r) for pk in sorted(os.listdir(PACKS)) for r in _csv("programs.csv", os.path.join(PACKS, pk))]
+            for (n, sc), rs in sorted(_conflicts([r for _w, r in shelf], ("program", "scope"), ("approval",)).items()):
+                bad.append("programs.csv: program %r at %s is written more than once with different approval (%s)"
+                           % (n, sc, "|".join(r.get("approval") or "unstated" for r in rs)))
+            for where, r in shelf:
+                if r.get("approval") not in states["approval"] - {"unstated"}:
+                    bad.append("%s: program %r at %s has approval %r" % (where, r["program"], r["scope"], r.get("approval")))
+                if r.get("origin") not in states["origin"]:
+                    bad.append("%s: program %r at %s has origin %r" % (where, r["program"], r["scope"], r.get("origin")))
+                if r.get("approval") == "approved" and not r.get("approved_by"):
+                    bad.append("%s: program %r at %s is approved but names no approved_by" % (where, r["program"], r["scope"]))
         res.append((cid, not bad, bad))
     return res
 
@@ -2483,6 +2740,11 @@ def write_learn_js(T, path):
 
 # ---------------------------------------------------------------------------------------------------- command line
 def _jsonable(v):
+    if isinstance(v, collections.abc.Mapping) and getattr(v, "_typed_groups", False):
+        # JSON object keys are strings. Ordered pairs preserve key types and ties.
+        return [[_jsonable(k), _jsonable(x)] for k, x in v.items()]
+    if isinstance(v, Held):
+        return {"held": v.note, "kind": v.kind}
     if isinstance(v, (D,)):
         return v.isoformat()
     if isinstance(v, dict):

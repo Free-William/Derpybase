@@ -29,7 +29,7 @@ Derpish (PRs 514, 518), the pruned-fork hunt (PR 510), the architecture walk's h
 
 ## What the walk found
 
-**Three roots hold 96% of the code that can't be rows yet, and each has an old answer that worked where it was tried.**
+**Three roots hold 96.6% of the code that can't be rows yet (world 56.2%, screen and speaker 35.5%, text formats 4.9%), and each has an old answer that worked where it was tried.**
 
 | Root | Host lines | Share | The old answer | Where it worked |
 |---|---:|---:|---|---|
@@ -40,15 +40,17 @@ Derpish (PRs 514, 518), the pruned-fork hunt (PR 510), the architecture walk's h
 
 **Late finds (only visible by joining steps):**
 
-- **Chips already treat code as a cache.** Today's CPUs decode machine code into micro-operations, cache them and run
-  dataflow inside the chip. "Never code alone" asks nothing new of the hardware. What our timeline lacks is the
-  row-level source above the code, not a different chip.
+- **Chips already keep a derived copy and run from it.** Today's CPUs decode machine code into micro-operations,
+  cache those and run dataflow inside the chip. There the machine code is the source and the micro-ops are the cache.
+  The parallel is the shape, not the layer: keeping a derived copy checked against its source is something hardware
+  already does, so "never code alone" needs no new chip. What we lack is a curated source above the code.
 - **Effects as rows would make every run replayable.** That is the same thing the determinism ledger (P65) keeps
   asking for, so the biggest root and an existing need meet in one change.
 - **Decision tables, truth tables, FPGA lookup tables and bitmap indexes are one object.** The 1962 decision table
   faded because nobody could check a big table by hand; a machine now checks every combination in a second.
-- **Hidden guarantees between facts.** Folding the gate back into a decision table only gave its 13 rows once one
-  guarantee was written down: a blank value counts as fitting its type and as being on the list. That rule lived
+- **Hidden guarantees between facts.** Folding the gate back into a decision table only gave its shortest form (one
+  rule per gate row, two for a row that means either of two facts) once one guarantee was written down: a blank value
+  counts as fitting its type and as being on the list. That rule lived
   only inside the facts code. It's exactly the kind of dependency a later fix trips over.
 
 ## The try: one table, four machines (path P4, two levels)
@@ -58,15 +60,15 @@ match wins) on four machines, every one generated from the rows.
 
 | Machine | Result |
 |---|---|
-| Derpish interpreter (the spec) | Every one of the 2,048 combinations of the gate's 11 yes/no inputs, written to `lut.csv` |
-| Lookup in numpy | 16,000 messy invented rows: 0 differ from the interpreter (under 10 ms against about 2 s for the interpreter and 23 ms for the C chain with its lane packing; a note, not a claim) |
-| Decision table (Y / N / -) | Folding the lookup back gives exactly 13 rules, one per gate row, in gate order (`table.csv`); it expands back to the lookup exactly |
-| C | A 2,048-byte table; all keys agree |
-| Verilog | The folded table as one `casez` and the raw lookup as a `case`; Yosys proves them equal on every key (a planted wrong outcome is caught). 21 four-input FPGA lookup tables from the folded form, 52 from the raw lookup |
+| Derpish interpreter (the spec) | Every one of the 4,096 combinations of the gate's 12 yes/no inputs, written to `lut.csv` (2,176 of them can't come from the facts) |
+| Lookup in numpy | 4,801 messy invented rows: 0 differ from the interpreter (under 5 ms against about 0.75 s for the interpreter and 8 ms for the C chain with its lane packing; a note, not a claim) |
+| Decision table (Y / N / -) | Folding the lookup back gives 15 rules covering the 13 gate rows in gate order (`table.csv`); it expands back to the lookup exactly. Rows 3 and 9 take two rules each: since kernel v0.3.7, "disagree" means two versions of one key *or* an overlapping period, and a Y/N/- line can only say *and* |
+| C | A 4,096-byte table; all keys agree |
+| Verilog | The folded table as one `casez` and the raw lookup as a `case`; Yosys proves them equal on every key (a planted wrong outcome is caught). 23 four-input FPGA lookup tables from the folded form, 50 from the raw lookup |
 
 What it adds: a readable decision-table view of any first-match chain, a lookup back end that needs no chain, and a
 new row type, [`implied.csv`](tries/lut/implied.csv), for what facts guarantee about each other (checked on the data:
-70 distinct input combinations seen, none breaks it). The Verilog is proved, not simulated on a board.
+92 distinct input combinations seen, none breaks it). The Verilog is proved, not simulated on a board.
 
 `hw.py` needs Yosys (`pip install yowasp-yosys`); CI runs `test_whyhard.py` (rows checks, planted breaks, and the
 lookup against the interpreter) without it.
@@ -77,6 +79,77 @@ Will (12-25): *"if anything can't be translated into Derpish, architecture, and 
 So nothing rests as code: [`rows/gaps.csv`](rows/gaps.csv) has one row per host reason saying what Derpish, the
 architecture or the data still lacks to take it over, and which path closes it. Check W7 fails if a host reason has
 no gap row. All 15 are open today.
+
+## A second lens: a curation-first perspective
+
+Will (2026-12-25 21:04Z) named this lens *"a curation-first perspective"*. It began (12:10Z) as a thought experiment
+about the timeline where curation won, and the point carried over: *"If we had done the extra work on the beginning
+then this all would've been done and done well years ago."* A curation-first perspective asks of every choice whether
+it keeps meaning, provenance and correctness true over time. It covers the universal architecture and the
+information-management processes too (12:13Z). Read that way, everything we've built is an early answer, and this part
+lists what we haven't covered yet.
+
+**We're not replacing code.** Will (12:25Z): *"we're curating the building blocks so that any code we need always has
+what it needs and newer code concepts aren't held back by older requirements."* That is why the twin rule keeps code
+beside its rows rather than banning it: the curated rows are the building blocks, and any code (today's Python, next
+decade's language, a chip back end) is built from them and checked against them.
+**Not just code: every document.** Will (21:02Z): *"it's not JUST code, it's any sort of document that contains
+process or data that someone might need to look up or reference later. Code is just a form of documentation."* So
+a curation-first perspective curates documents, and code is one kind among them: process docs, READMEs and specs, evidence
+and claims, decisions made in chat or review, memory notes, data files, spreadsheets and dashboards, tickets and PRs,
+and the team folder. [`rows/documents.csv`](rows/documents.csv) lists each kind with what curation-first keeps for it and
+which standards cover it, and six document standards (D1-D6) join the list. Today the twin check covers 124 process
+docs out of 1,404 tracked markdown files, and nothing outside the repo is registered or rechecked.
+
+It's a second terrain tree (its id stays `curation-won`; the same 17 eras plus 7 where curation won or lost without code: version
+control, catalogs, temporal databases, Wikipedia, git, provenance standards, git for data), sealed before the walk.
+
+| File | What it is |
+|---|---|
+| [`rows/curation_steps.csv`](rows/curation_steps.csv) | At each of 24 steps, what a field that put curation first (meaning, provenance and correctness kept true over time) would have chosen, and whether that differs from "make it data" |
+| [`rows/lens.csv`](rows/lens.csv) | The 15 gap rows and the paths, explained by each lens, with both rankings |
+| [`rows/ours.csv`](rows/ours.csv) | What we're actually changing, and which lens explains each change |
+| [`rows/responsible.csv`](rows/responsible.csv) | What a curation-first Derpish, kernel, hardware, architecture, processes and documents would have that ours doesn't yet: each one is a gap with a first step |
+| [`rows/documents.csv`](rows/documents.csv) | Every kind of document that holds process or data (code is one), what curation-first keeps for it, and the standards that cover it |
+
+**What it shows:**
+
+- **Curation offers a why where data only names a what.** At 9 steps a data-first idea stalled in our timeline
+  (decision tables, Lisp, catalogs without meaning, spreadsheets without history, rule engines, objects, temporal
+  databases). At each one, a lack of curation (nobody could keep the meaning, origin or history up) is a plausible
+  contributing cause, alongside others such as cost, tooling and timing. This is our reading, not a proven cause. The
+  data lens names those branches but offers no reason they stalled.
+- **Code got curated first.** Version control gave code history, authors and review in 1972; data kept being
+  overwritten. That is why code became "the truth". Curation-first, data gets that first, and code is the
+  derived copy, which is the twin rule: not replacing code, but curating the building blocks every piece of code is
+  made from.
+- **Most of what we're changing is curation.** Of 16 changes, curation explains 11 better (the gate, two clocks,
+  append-only, decision forks, the twin rule's *checked equal*, memory and Selves, the complete layer's explorable
+  middle, blind takes, the footprint, tasks, the process log), 3 fit both, and 2 are data and speed (the metal ladder,
+  the engines).
+- **It reranks a little.** Effects as rows stays first, but now as *intake through the gate we already have* rather
+  than a new runner; a replay is a re-admission. Grammar rows move up (readers should hold what doesn't parse instead
+  of coercing it), and so does held everywhere. Three paths are new: a history-and-talk view per row (P10, from
+  Wikipedia), a provenance export (P11), and provenance inside every value (P12).
+- **The speed side isn't outside it.** Will's point: in a world that always did the work, it compounds, so tags,
+  lineage and history would be cheap in silicon. The hardware rows (R14-R16) are where that shows.
+- **Staleness is the gap nobody forecast.** Neither our facts nor our memory know when to be rechecked (R11, Q4).
+  Keeping things true over time needs re-checking, not only recording.
+
+**The always-responsible gaps:** 30 rows. 2 are met, 22 are partly done and 6 not started, across the language (11), kernel (2),
+hardware (3), architecture (4), processes (4) and documents (6). The biggest language difference is provenance and held state
+*inside every value* (R1-R3), with lineage per value (R2) the first thing to measure. Programs under the same gate as
+facts (R8) and staleness (R11) are the cheapest new ones.
+
+**The goal (Will, 12:15Z): bring our whole architecture up to curation-first standards, as a team task.** Each standard
+curates a building block, so code that needs it (old or new) finds it there. The gaps are a
+measurable to-do list, like the twin check: each row in `responsible.csv` says how we'll know it's met (`measure`),
+who takes the first step (`owner`), and the evidence once it's done; W11 refuses "met" without evidence.
+`whyhard.py build` writes [`views/standards.csv`](views/standards.csv), the 30 standards plus the 15 host-code gaps,
+and prints how many are met (2 of 45 on 2026-12-26: lineage per value R2 and programs at a gate R8; R9, R13, Q2 and Q4
+moved forward but each has a stop, and receipts Q1 is still in review).
+
+Blind takes from Codex and Antigravity are asked for (bus cloud.000458) and go beside ours when they land.
 
 ## Paths worth trying next
 
@@ -90,13 +163,17 @@ no gap row. All 15 are open today.
 | P7 A loadable instruction table | hunt | Can the bytecode VM read lowering.csv at run time? |
 | P8 Code is already a cache | framing | None: it supports U6 |
 | P9 Compute next to the rows | parked | Cost model only |
+| P10 A history-and-talk view per row (curation lens) | try (small) | One view per row from receipts, holds, approvals, forks and corrections |
+| P11 Provenance export (curation lens) | try (small) | Receipts out as W3C PROV or OpenLineage rows |
+| P12 Provenance inside every value (curation lens) | try | Carry origin and a row-id set through the interpreter for one program; measure the cost |
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `rows/steps.csv`, `rows/roots.csv`, `rows/paths.csv`, `rows/gaps.csv` | The walk, the roots, the paths, the open gaps |
-| `whyhard.py` | `build` writes `views/roots.csv`; `check` runs W1-W7 (every host reason has one root; steps are tree nodes; late paths cite two or more steps; tried paths cite evidence; roots point at steps and paths; every step names both sides; every host reason has a gap row) |
+| `rows/curation_steps.csv`, `rows/lens.csv`, `rows/ours.csv`, `rows/responsible.csv`, `rows/documents.csv` | The curation-first re-walk, the lenses compared, our changes mapped, the always-responsible gaps, the document kinds |
+| `whyhard.py` | `build` writes `views/roots.csv`; `check` runs W1-W12 (every host reason has one root; steps are tree nodes; late paths cite two or more steps; tried paths cite evidence; roots point at steps and paths; every step names both sides; every host reason has a gap row; the curation rows hang off their tree, name real gaps and paths, and every always-responsible gap has a first step, a measure and an owner, and nothing is met without evidence; every document kind names known standards and every document standard is named by a kind); `build` also writes `views/standards.csv` |
 | `test_whyhard.py` | The checks, one planted break per check, and the lookup try |
 | `tries/lut/` | `lut.py` (lookup, fold, batches), `hw.py` (C, Verilog, Yosys), their outputs |
 

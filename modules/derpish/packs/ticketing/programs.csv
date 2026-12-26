@@ -1,5 +1,5 @@
-program,scope,takes,gives,says,about,source
-seats free,business/ticketing,size|booked|cancelled,answer,the seats free out of {1} with {2} booked and {3} cancelled,Take only the seats still booked.,B35 ticketing
-waiting rank,business/ticketing,it,answer,the waiting rank of {1},The place of a group in line.,B35 ticketing
-waiting line,business/ticketing,list,answer,the waiting line for {1},Put the first group first.,B35 ticketing
-offer seats,business/ticketing,free|it,rank|fits|left,the offer of {1} seats to {2},Take seats only when the whole group fits.,B35 ticketing
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+seats free,business/ticketing,size|booked|cancelled,answer,the seats free out of {1} with {2} booked and {3} cancelled,Take only the seats still booked.,B35 ticketing,approved,reconstructed,merged to master
+waiting rank,business/ticketing,it,answer,the waiting rank of {1},The place of a group in line.,B35 ticketing,approved,reconstructed,merged to master
+waiting line,business/ticketing,list,answer,the waiting line for {1},Put the first group first.,B35 ticketing,approved,reconstructed,merged to master
+offer seats,business/ticketing,free|it,rank|fits|left,the offer of {1} seats to {2},Take seats only when the whole group fits.,B35 ticketing,approved,reconstructed,merged to master

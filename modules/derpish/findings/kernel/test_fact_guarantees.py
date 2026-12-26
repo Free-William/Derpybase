@@ -75,7 +75,7 @@ def _generated_batches(n_batches=150, seed=10):
 class TestFactGuarantees(unittest.TestCase):
     def test_every_fact_in_facts_csv_declares_valid_guarantees(self):
         fact_rows = D.rows("facts.csv")
-        self.assertEqual(len(fact_rows), 11)
+        self.assertEqual(len(fact_rows), 12)  # 11 + overlaps (kernel v0.3.7)
         parsed = D.parse_guarantees(fact_rows)
         self.assertEqual(set(parsed), {r["fact"] for r in fact_rows})
         for fact, clauses in parsed.items():
@@ -132,7 +132,7 @@ class TestFactGuarantees(unittest.TestCase):
         self.assertIsNotNone(base_cols)
         self.assertEqual(D.check_guarantees(base_cols), [])
 
-        # Planted mutants targeting EVERY single declared clause across all 11 facts
+        # Planted mutants targeting EVERY single declared clause across all 12 facts
         mutants = [
             ("bad bound", "in 0|1", lambda c: c["bad bound"].__setitem__(0, 2)),
             ("bad bound", "in 0|1", lambda c: c["bad bound"].__setitem__(0, True)),
@@ -151,6 +151,7 @@ class TestFactGuarantees(unittest.TestCase):
             ("fits type", "when known type=0 and value is nonblank then =0", lambda c: c["fits type"].__setitem__(2, 1)),
             ("versions", "int", lambda c: c["versions"].__setitem__(0, 1.0)),
             ("versions", "min 1", lambda c: c["versions"].__setitem__(0, 0)),
+            ("overlaps", "in 0|1", lambda c: c["overlaps"].__setitem__(0, 2)),
             ("value", "text_or_none", lambda c: c["value"].__setitem__(0, 123)),
             ("blank ok", "in 0|1", lambda c: c["blank ok"].__setitem__(0, 2)),
             ("in domain", "in 0|1", lambda c: c["in domain"].__setitem__(0, None)),

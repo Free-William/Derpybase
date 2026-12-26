@@ -27,6 +27,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "semantic-layer", "ux", "pagekit"))
 import pagekit  # noqa: E402  the one way to fill a page
+sys.path.insert(0, os.path.join(REPO, "modules", "effects"))
+import effects  # noqa: E402  files, clock and console come in and go out as logged effects (R13)
+FX = effects.from_env()
 FEEL = os.path.join(REPO, "semantic-layer", "ux", "feel")
 
 ROWS = os.path.join(HERE, "rows")
@@ -53,20 +56,19 @@ REOPEN = ("not-the-branch", "one-witness", "stubborn")
 STALE_DAYS = 14
 
 
-def rd(path):
-    with open(path, encoding="utf-8", newline="") as fh:
-        return list(csv.DictReader(fh))
+def rd(path, text=None):
+    return list(csv.DictReader(io.StringIO(FX.read_text(path) if text is None else text)))
 
 
 def load(rows=None, forks_log=FORKS_LOG, terrain_nodes=TERRAIN_NODES):
     rows = rows or ROWS
     data = {}
     for name, cols in COLUMNS.items():
-        with open(os.path.join(rows, name + ".csv"), encoding="utf-8", newline="") as fh:
-            head = next(csv.reader(fh))
+        text = FX.read_text(os.path.join(rows, name + ".csv"))
+        head = next(csv.reader(io.StringIO(text)))
         if head != cols:
             raise SystemExit(f"deadends: {name}.csv columns are {head}, expected {cols}")
-        data[name] = rd(os.path.join(rows, name + ".csv"))
+        data[name] = rd(None, text)
     data["_rows"] = rows
     # The trees the dead-ends hang on: the forks log (folded to what we draw) and the terrain nodes.
     forks = {}
@@ -199,8 +201,7 @@ def calls(data):
 
 # ------------------------------------------------------------------ checks
 def prefix_sha(path, n):
-    with open(path, "rb") as fh:
-        lines = fh.read().split(b"\n")
+    lines = FX.read_bytes(path).split(b"\n")
     return hashlib.sha256(b"\n".join(lines[:n + 1]) + b"\n").hexdigest()
 
 
@@ -235,7 +236,7 @@ def check(data, today=None):
         n = int(s["rows"])
         if n > len(data["deadends"]) or prefix_sha(path, n) != s["sha256"]:
             flag("DE5", f"the first {n} rows of deadends.csv no longer match their seal ({s['sealed_at']})")
-    today = today or datetime.date.today()
+    today = today or FX.today()
     # The retry clock runs from the latest independent failure by run date: a backfilled old row or a fresh dependent
     # trace does not restart it (C61).
     last_failure = {}
@@ -330,9 +331,8 @@ def draw_doc(data):
 
 
 def draw_page(data):
-    with open(PAGE_TEMPLATE, encoding="utf-8") as fh:
-        tpl = fh.read()
-    read = lambda n: open(os.path.join(FEEL, n), encoding="utf-8").read()  # noqa: E731
+    tpl = FX.read_text(PAGE_TEMPLATE, universal=True)
+    read = lambda n: FX.read_text(os.path.join(FEEL, n), universal=True)  # noqa: E731
     rows = {"nodes": tree(data), "signals": data["signals"], "causes": data["causes"], "families": data["families"]}
     return pagekit.fill(tpl, {"<!--STAMP-->": f"<!-- {STAMP} -->", "/*FEEL_CSS*/": read("feel.css"),
                               "/*FEEL_JS*/": pagekit.script(read("feel.js")),
@@ -351,15 +351,16 @@ def seal(note, rows=None):
     rows = rows or ROWS
     path = os.path.join(rows, "deadends.csv")
     n = len(rd(path))
-    at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    with open(os.path.join(rows, "seals.csv"), "a", encoding="utf-8", newline="") as fh:
-        csv.writer(fh, lineterminator="\n").writerow([n, prefix_sha(path, n), at, note])
-    print(f"Sealed {n} dead-end rows. Commit rows/ now.")
+    at = FX.now()
+    buf = io.StringIO()
+    csv.writer(buf, lineterminator="\n").writerow([n, prefix_sha(path, n), at, note])
+    FX.append_text(os.path.join(rows, "seals.csv"), buf.getvalue())
+    FX.say(f"Sealed {n} dead-end rows. Commit rows/ now.")
 
 
 def report(bad):
     for cid, s, msg in bad:
-        print(f"{s:5} {cid} {msg}")
+        FX.say(f"{s:5} {cid} {msg}")
     return 1 if any(s == "error" for _, s, _ in bad) else 0
 
 
@@ -372,19 +373,17 @@ def main(argv):
     if cmd == "check":
         return report(check(data))
     if cmd == "reopen":
-        print("\n".join(reopen(data)) or "No reopen candidates.")
+        FX.say("\n".join(reopen(data)) or "No reopen candidates.")
         return 0
     if cmd == "build":
-        os.makedirs(os.path.dirname(CALLS), exist_ok=True)
         for path, text in ((CALLS, draw_calls(data)), (DOC, draw_doc(data)), (PAGE, draw_page(data))):
-            with open(path, "w", encoding="utf-8", newline="\n") as fh:
-                fh.write(text)
+            FX.write_text(path, text)
         code = report(check(data))
-        print(f"deadends: {len(data['deadends'])} rows, {len(calls(data))} branches drawn.")
+        FX.say(f"deadends: {len(data['deadends'])} rows, {len(calls(data))} branches drawn.")
         return code
-    print(__doc__)
+    FX.say(__doc__)
     return 2
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    sys.exit(FX.finish(main(sys.argv)))  # a replay that left logged effects unused is refused here (EF6)

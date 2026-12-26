@@ -1,29 +1,34 @@
-program,scope,takes,gives,says,about,source
-overlap window,calendar/booking,pair,start|end|length,the overlap window of {1},Intersect two free intervals using the larger start and smaller end in common minute units.,B35 pack gaps
-pair start,calendar/booking,pair,answer,the overlap start of {1},The later of the two interval starts.,B35 pack gaps
-pair fits,calendar/booking,pair,answer,whether {1} fits the slot length,Valid intervals whose shared span is at least the requested positive whole length.,B35 pack gaps
-pair slot,calendar/booking,pair,answer,the shared slot of {1},Select a slot of the requested length from the overlap of one interval pair.,B35 pack gaps
-overlap slot,calendar/booking,first|second|duration,answer,the shared slot of {1} and {2} for {3},Intersect two free intervals and select a slot of the requested length.,B35 pack gaps
-common free slot,calendar/booking,pairs,answer,the common free slot of {1},Find the earliest mutually free slot of the requested length from candidate interval pairs.,B35 pack gaps
-free start,calendar/booking,span,answer,free start of {1},First available minute.,B35 booking
-free end,calendar/booking,span,answer,free end of {1},First minute past this interval.,B35 booking
-positive free span,calendar/booking,span,answer,positive free span of {1},Both bounds must be whole minutes and in increasing order.,B35 booking
-extends left,calendar/booking,span,answer,extends left of {1},Does this free span extend past the candidate boundary without a gap?,B35 booking
-open left boundary,calendar/booking,point,answer,open left boundary of {1},Keep only an outer endpoint of the union.,B35 booking
-extends right,calendar/booking,span,answer,extends right of {1},Does this free span extend past the candidate boundary without a gap?,B35 booking
-open right boundary,calendar/booking,point,answer,open right boundary of {1},Keep only an outer endpoint of the union.,B35 booking
-after free start,calendar/booking,minute,answer,after free start of {1},An end strictly after this start.,B35 booking
-maximal free span,calendar/booking,begin,start|end,maximal free span of {1},Pair each surviving start with the next surviving end.,B35 booking
-merge free intervals,calendar/booking,diary,answer,merge free intervals of {1},Merge touching and overlapping half-open intervals for one person or room on one common minute timeline. Run separately per diary.,B35 booking
-covers visit,calendar/booking,span,answer,covers visit of {1},The full appointment fits inside this span.,B35 booking
-visitor,calendar/booking,trial,answer,visitor of {1},The diary covers all minutes of this visit.,B35 booking
-clinician,calendar/booking,trial,answer,clinician of {1},The diary covers all minutes of this visit.,B35 booking
-venue,calendar/booking,trial,answer,venue of {1},The diary covers all minutes of this visit.,B35 booking
-check passed,calendar/booking,finding,answer,check passed of {1},The result of this check.,B35 booking
-everyone free,calendar/booking,candidate,answer,everyone free of {1},Try each diary at the same candidate start.,B35 booking
-room name,calendar/booking,room,answer,room name of {1},The name of one room.,B35 booking
-room offer,calendar/booking,room,answer,room offer of {1},Find the first start that leaves the full visit in one room.,B35 booking
-has offer,calendar/booking,offer,answer,has offer of {1},The room has a whole start minute.,B35 booking
-room name valid,calendar/booking,room,answer,whether {1} has a room name,Check the room name.,B35 booking
-room diary valid,calendar/booking,room,answer,room diary valid of {1},Hold a bad diary before searching.,B35 booking
-book one room,calendar/booking,first|second|rooms|duration,answer,a room for {1} and {2} from {3} for {4},Find the earliest common start and break ties by room name.,B35 booking
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+overlap window,calendar/booking,pair,start|end|length,the overlap window of {1},Intersect two free intervals using the larger start and smaller end in common minute units.,B35 pack gaps,approved,reconstructed,merged to master
+pair start,calendar/booking,pair,answer,the overlap start of {1},The later of the two interval starts.,B35 pack gaps,approved,reconstructed,merged to master
+pair fits,calendar/booking,pair,answer,whether {1} fits the slot length,Valid intervals whose shared span is at least the requested positive whole length.,B35 pack gaps,approved,reconstructed,merged to master
+pair slot,calendar/booking,pair,answer,the shared slot of {1},Select a slot of the requested length from the overlap of one interval pair.,B35 pack gaps,approved,reconstructed,merged to master
+overlap slot,calendar/booking,first|second|duration,answer,the shared slot of {1} and {2} for {3},Intersect two free intervals and select a slot of the requested length.,B35 pack gaps,approved,reconstructed,merged to master
+common free slot,calendar/booking,pairs,answer,the common free slot of {1},Find the earliest mutually free slot of the requested length from candidate interval pairs.,B35 pack gaps,approved,reconstructed,merged to master
+free start,calendar/booking,span,answer,free start of {1},First available minute.,B35 booking,approved,reconstructed,merged to master
+free end,calendar/booking,span,answer,free end of {1},First minute past this interval.,B35 booking,approved,reconstructed,merged to master
+positive free span,calendar/booking,span,answer,positive free span of {1},Both bounds must be whole minutes and in increasing order.,B35 booking,approved,reconstructed,merged to master
+extends left,calendar/booking,span,answer,extends left of {1},Does this free span extend past the candidate boundary without a gap?,B35 booking,approved,reconstructed,merged to master
+open left boundary,calendar/booking,point,answer,open left boundary of {1},Keep only an outer endpoint of the union.,B35 booking,approved,reconstructed,merged to master
+extends right,calendar/booking,span,answer,extends right of {1},Does this free span extend past the candidate boundary without a gap?,B35 booking,approved,reconstructed,merged to master
+open right boundary,calendar/booking,point,answer,open right boundary of {1},Keep only an outer endpoint of the union.,B35 booking,approved,reconstructed,merged to master
+after free start,calendar/booking,minute,answer,after free start of {1},An end strictly after this start.,B35 booking,approved,reconstructed,merged to master
+maximal free span,calendar/booking,begin,start|end,maximal free span of {1},Pair each surviving start with the next surviving end.,B35 booking,approved,reconstructed,merged to master
+merge free intervals,calendar/booking,diary,answer,merge free intervals of {1},Merge touching and overlapping half-open intervals for one person or room on one common minute timeline. Run separately per diary.,B35 booking,approved,reconstructed,merged to master
+covers visit,calendar/booking,span,answer,covers visit of {1},The full appointment fits inside this span.,B35 booking,approved,reconstructed,merged to master
+visitor,calendar/booking,trial,answer,visitor of {1},The diary covers all minutes of this visit.,B35 booking,approved,reconstructed,merged to master
+clinician,calendar/booking,trial,answer,clinician of {1},The diary covers all minutes of this visit.,B35 booking,approved,reconstructed,merged to master
+venue,calendar/booking,trial,answer,venue of {1},The diary covers all minutes of this visit.,B35 booking,approved,reconstructed,merged to master
+check passed,calendar/booking,finding,answer,check passed of {1},The result of this check.,B35 booking,approved,reconstructed,merged to master
+everyone free,calendar/booking,candidate,answer,everyone free of {1},Try each diary at the same candidate start.,B35 booking,approved,reconstructed,merged to master
+room name,calendar/booking,room,answer,room name of {1},The name of one room.,B35 booking,approved,reconstructed,merged to master
+room offer,calendar/booking,room,answer,room offer of {1},Find the first start that leaves the full visit in one room.,B35 booking,approved,reconstructed,merged to master
+has offer,calendar/booking,offer,answer,has offer of {1},The room has a whole start minute.,B35 booking,approved,reconstructed,merged to master
+room name valid,calendar/booking,room,answer,whether {1} has a room name,Check the room name.,B35 booking,approved,reconstructed,merged to master
+room diary valid,calendar/booking,room,answer,room diary valid of {1},Hold a bad diary before searching.,B35 booking,approved,reconstructed,merged to master
+book one room,calendar/booking,first|second|rooms|duration,answer,a room for {1} and {2} from {3} for {4},Find the earliest common start and break ties by room name.,B35 booking,approved,reconstructed,merged to master
+checked slot start,calendar/booking,pair,answer,the checked slot start of {1},The checked start minute for one pair.,B35 booking extremes,approved,reconstructed,merged to master
+checked slot end,calendar/booking,pair,answer,the checked slot end of {1},The checked end minute for one pair.,B35 booking extremes,approved,reconstructed,merged to master
+trim room span,calendar/booking,span,start|end,trim room span of {1},Trim a merged room interval by the setup and cleanup buffers.,B35 room buffers,approved,reconstructed,merged to master
+trim room diary,calendar/booking,room,answer,trim room diary of {1},Merge touching room spans then trim setup and cleanup minutes before searching.,B35 room buffers,approved,reconstructed,merged to master
+book with buffers,calendar/booking,first|second|rooms|duration|setup|cleanup,answer,a room for {1} and {2} from {3} for {4} with {5} setup and {6} cleanup,Find the earliest common visit with room setup and cleanup buffers and give the visit minutes.,B35 room buffers,approved,reconstructed,merged to master

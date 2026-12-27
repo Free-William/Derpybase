@@ -1,0 +1,9 @@
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+finding id,tables/review,entry,answer,finding id for {1},Read the finding ID.,B35 reviewer receipts,proposed,inferred,
+review verdict,tables/review,entry,answer,review verdict for {1},Read the verdict.,B35 reviewer receipts,proposed,inferred,
+complete vote,tables/review,entry,answer,complete vote for {1},Require both fields and nonblank text.,B35 reviewer receipts,proposed,inferred,
+plain id,tables/review,entry,answer,plain id for {1},Reject spaces around a finding ID.,B35 reviewer receipts,proposed,inferred,
+one vote,tables/review,pile,answer,one vote for {1},Allow repeated identical votes.,B35 reviewer receipts,proposed,inferred,
+first vote,tables/review,pile,answer,first vote for {1},Read a vote after agreement.,B35 reviewer receipts,proposed,inferred,
+different votes,tables/review,code,answer,different votes for {1},Compare both verdicts for this ID.,B35 reviewer receipts,proposed,inferred,
+conflicting findings,tables/review,left|right,answer,conflicting findings for {1} and {2},Return shared IDs with different verdicts. Hold incomplete or contradictory reports.,B35 reviewer receipts,proposed,inferred,

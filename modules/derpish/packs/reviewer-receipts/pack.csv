@@ -1,0 +1,6 @@
+key,value
+name,reviewer-receipts
+scope,tables/review
+version,1
+needs,tables
+says,Compare two reviewers by finding ID. Hold conflicting votes within either list.

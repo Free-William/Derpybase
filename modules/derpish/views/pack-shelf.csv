@@ -71,6 +71,8 @@ cold enough,food-safety,1,business/food pantry/food safety,verb
 common free slot,booking,1,calendar/booking,verb
 companion,ironsworn,1,games/ironsworn,term
 companion can help,ironsworn,1,games/ironsworn,verb
+complete vote,reviewer-receipts,1,tables/review,verb
+conflicting findings,reviewer-receipts,1,tables/review,verb
 could have been prevented,population-health,1,healthcare/population health,verb
 counts as cover,healthcare,1,healthcare/gearwell/roster,verb
 covers visit,booking,1,calendar/booking,verb
@@ -89,6 +91,7 @@ death field,healthcare,1,healthcare/gearwell/roster,setting
 decimal middle,bi,3,business/reporting,verb
 dice,tabletop,1,games/tabletop,term
 die,tabletop,1,games/tabletop,term
+different votes,reviewer-receipts,1,tables/review,verb
 dimension,bi,3,business/reporting,term
 dispatch delta,ledger,1,business/ledger,verb
 dispatch included,ledger,1,business/ledger,verb
@@ -107,9 +110,11 @@ extends left,booking,1,calendar/booking,verb
 extends right,booking,1,calendar/booking,verb
 face danger,ironsworn,1,games/ironsworn,verb
 filter,bi,3,business/reporting,term
+finding id,reviewer-receipts,1,tables/review,verb
 first day,healthcare,1,healthcare/gearwell/member months,setting
 first day field,population-health,1,healthcare/population health,setting
 first step,electronic-music,1,music/electronic,setting
+first vote,reviewer-receipts,1,tables/review,verb
 floor,electronic-music,1,music/electronic,term
 four on the floor,electronic-music,1,music/electronic,verb
 frail bands,population-health,1,healthcare/population health,setting
@@ -229,6 +234,7 @@ offer seats,ticketing,1,business/ticketing,verb
 on the beat,electronic-music,1,music/electronic,verb
 one invoice,order-disputes,1,business/order disputes,verb
 one order,receipt-scope,2,business/receipt scope,verb
+one vote,reviewer-receipts,1,tables/review,verb
 open ends,healthcare,1,healthcare/gearwell/roster,setting
 open left boundary,booking,1,calendar/booking,verb
 open right boundary,booking,1,calendar/booking,verb
@@ -250,6 +256,7 @@ picked value,studio-suite,1,studio/suite,setting
 picked value ready,studio-suite,1,studio/suite/answers,verb
 place,willows,1,games/river bank,term
 place status,willows,1,games/river bank,verb
+plain id,reviewer-receipts,1,tables/review,verb
 plan,tabletop,1,games/tabletop/in character,term
 pmpm,healthcare,1,healthcare/gearwell/member months,term
 points key,bi,3,business/reporting,verb
@@ -287,6 +294,7 @@ rental load,booking,1,calendar/booking,verb
 rental summary,booking,1,calendar/booking,verb
 rental units,booking,1,calendar/booking,verb
 resolve receipt,receipt-replay,1,tables/replay,verb
+review verdict,reviewer-receipts,1,tables/review,verb
 risky places,willows,1,games/river bank,setting
 robot,healthcare,1,healthcare/gearwell,term
 roll,tabletop,1,games/tabletop/rules,term
@@ -340,6 +348,7 @@ strong hit,ironsworn,1,games/ironsworn,term
 studio/suite,studio-suite,1,studio/suite,area
 studio/suite/answers,studio-suite,1,studio/suite/answers,area
 tables/replay,receipt-replay,1,tables/replay,area
+tables/review,reviewer-receipts,1,tables/review,area
 tagged period,bi,3,business/reporting,verb
 tagged person,bi,3,business/reporting,verb
 tests,booking,1,calendar/booking,setting

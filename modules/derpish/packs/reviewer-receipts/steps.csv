@@ -1,0 +1,57 @@
+program,scope,step,name,word,args
+finding id,tables/review,1,fields,keys of,entry
+finding id,tables/review,2,present,is one of,"""id""|fields"
+finding id,tables/review,3,value,field,"entry|""id"""
+finding id,tables/review,4,answer,either,"present|value|"""""
+review verdict,tables/review,1,fields,keys of,entry
+review verdict,tables/review,2,present,is one of,"""verdict""|fields"
+review verdict,tables/review,3,value,field,"entry|""verdict"""
+review verdict,tables/review,4,answer,either,"present|value|"""""
+complete vote,tables/review,1,code,finding id,entry
+complete vote,tables/review,2,vote,review verdict,entry
+complete vote,tables/review,3,blank id,is empty,code
+complete vote,tables/review,4,blank vote,is empty,vote
+complete vote,tables/review,5,blank,any of,blank id|blank vote
+complete vote,tables/review,6,answer,not,blank
+plain id,tables/review,1,code,finding id,entry
+plain id,tables/review,2,start,first of,code
+plain id,tables/review,3,end,last of,code
+plain id,tables/review,4,leading,is empty,start
+plain id,tables/review,5,trailing,is empty,end
+plain id,tables/review,6,padded,any of,leading|trailing
+plain id,tables/review,7,answer,not,padded
+one vote,tables/review,1,votes,each,pile|review verdict
+one vote,tables/review,2,choices,count different,votes
+one vote,tables/review,3,answer,is,choices|1
+first vote,tables/review,1,entry,first of,pile
+first vote,tables/review,2,answer,review verdict,entry
+different votes,tables/review,1,a,look up,left votes|code
+different votes,tables/review,2,b,look up,right votes|code
+different votes,tables/review,3,same,is,a|b
+different votes,tables/review,4,answer,not,same
+conflicting findings,tables/review,1,left full,every where,left|complete vote
+conflicting findings,tables/review,2,right full,every where,right|complete vote
+conflicting findings,tables/review,3,full,both,left full|right full
+conflicting findings,tables/review,4,incomplete,not,full
+conflicting findings,tables/review,5,left groups,group,left|finding id
+conflicting findings,tables/review,6,right groups,group,right|finding id
+conflicting findings,tables/review,7,left piles,values of,left groups
+conflicting findings,tables/review,8,right piles,values of,right groups
+conflicting findings,tables/review,9,left clear,every where,left piles|one vote
+conflicting findings,tables/review,10,right clear,every where,right piles|one vote
+conflicting findings,tables/review,11,clear,both,left clear|right clear
+conflicting findings,tables/review,12,confused,not,clear
+conflicting findings,tables/review,13,left votes,each pile,left groups|first vote
+conflicting findings,tables/review,14,right votes,each pile,right groups|first vote
+conflicting findings,tables/review,15,left ids,keys of,left groups
+conflicting findings,tables/review,16,right ids,keys of,right groups
+conflicting findings,tables/review,17,alone,not in,left ids|right ids
+conflicting findings,tables/review,18,shared,not in,left ids|alone
+conflicting findings,tables/review,19,different,keep,shared|different votes
+conflicting findings,tables/review,20,checked,held when,"confused|different|""contradictory reviewer votes"""
+conflicting findings,tables/review,21,left plain,every where,left|plain id
+conflicting findings,tables/review,22,right plain,every where,right|plain id
+conflicting findings,tables/review,23,plain,both,left plain|right plain
+conflicting findings,tables/review,24,padded,not,plain
+conflicting findings,tables/review,25,compared,held when,"padded|checked|""spaces around finding id"""
+conflicting findings,tables/review,26,answer,held when,"incomplete|compared|""id and verdict require nonblank text"""

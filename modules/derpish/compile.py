@@ -2408,15 +2408,22 @@ def _sql_apply_scalar_with_limit(word, tpl, reasons, parts, hpreds, notes, eager
             "(CASE WHEN %s IS NULL THEN 'no month supplied' "
             "WHEN %s IS NULL THEN 'no day number supplied' "
             "WHEN %s AND %s THEN 'a day number with a fraction is no day of ' || %s "
-            # C93: a real day is left out of the note, as in Python's _no_day (the engines spell reals differently).
+            # C93: a real month or day is left out of the note, as in Python's _no_day (the engines spell reals differently).
+            "WHEN typeof(%s) = 'real' AND typeof(%s) = 'real' THEN 'no day of that month' "
+            "WHEN typeof(%s) = 'real' THEN 'no day ' || %s || ' of that month' "
             "WHEN typeof(%s) = 'real' AND NOT %s THEN 'no day of ' || %s "
             "WHEN typeof(%s) = 'real' AND NOT %s THEN 'a day number that is not finite is no day of ' || %s "
             "WHEN NOT (%s AND %s) THEN 'no day ' || %s || ' of ' || %s "
+            "WHEN NOT (%s) AND %s = (-9223372036854775807 - 1) THEN 'a negative day number out of range is not a day' "
             "WHEN NOT (%s) THEN 'day ' || %s || ' of a month is not a day' END)"
         ) % (mv, nv, valid_m, n_fraction, _sql_quote_safe(mv),
+             mv, nv,
+             mv, _sql_quote_safe(nv),
              nv, valid_m, _sql_quote_safe(mv),
              nv, n_parseable, _sql_quote_safe(mv),
-             valid_m, n_parseable, _sql_quote_safe(nv), _sql_quote_safe(mv), valid_n, n_int)
+             valid_m, n_parseable, _sql_quote_safe(nv), _sql_quote_safe(mv),
+             valid_n, n_int,
+             valid_n, n_int)
         r_col = _sql_coalesce(notes + [own_reason])
         e_col = _sql_coalesce(eagers)
         l_col = _sql_strict_limit(hpreds, notes, limits)

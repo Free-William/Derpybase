@@ -254,9 +254,12 @@ def year_of(d):
 
 
 def _no_day(n, month, month_read=False):
-    """The hold for a day of month that can't be found. A real day number is left out of the note: Python and SQLite
-    spell reals differently (1e+20 vs 1.0e+20, inf vs 9.0e+999), so a note that printed one couldn't match (C93)."""
-    if isinstance(n, float):
+    """The hold for a day of month that can't be found. A real month or day number is left out of the note: Python and
+    SQLite spell reals differently (1e+20 vs 1.0e+20, inf vs 9.0e+999, -0.0 vs 0.0), so printing one can't match (C93)."""
+    real_n = isinstance(n, (float, decimal.Decimal))
+    if isinstance(month, (float, decimal.Decimal)):
+        return Held("no day of that month" if real_n else "no day %r of that month" % (n,), "cannot judge")
+    if real_n:
         if month_read:
             return Held("a day number that is not finite is no day of %r" % (month,), "cannot judge")
         return Held("no day of %r" % (month,), "cannot judge")
@@ -281,10 +284,10 @@ def day_of_month(month, n):
         sign, digits = n_match.group(1), n_match.group(2).lstrip("0")
         if not digits:
             n = 0
-        elif len(digits) > 18:
+        elif len(digits) > 19:
             # Classify oversized digit strings before int() to avoid Python's 4,300-digit conversion limit
-            # while matching SQLite's positive (> last day -> None) and negative (< 1 -> Held) behavior.
-            n = -10**18 if sign == "-" else 10**18
+            # while matching SQLite's int64 positive (> last day -> None) and negative (<= -2^63 -> Held) behavior.
+            n = -(1 << 63) if sign == "-" else (1 << 63)
         else:
             n = int(sign + digits)
     # C93: the month is judged before the day, and the note spells the day as given (text '15' stays '15'), so a
@@ -304,6 +307,8 @@ def day_of_month(month, n):
         # number out because SQLite and Python spell reals differently (0.9999999999999999 vs 9.99999999999999889e-01).
         return Held("a day number with a fraction is no day of %r" % (month,), "cannot judge")
     if n < 1:
+        if n <= -(1 << 63):
+            return Held("a negative day number out of range is not a day", "cannot judge")
         return Held("day %d of a month is not a day" % n, "cannot judge")
     return D(y, m, n) if n <= last else None
 

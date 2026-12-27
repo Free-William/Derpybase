@@ -91,6 +91,38 @@ class TestC93DayOfMonth(unittest.TestCase):
         self.assertEqual(dl.day_of_month("2026-05", float("inf")).note,
                          "a day number that is not finite is no day of '2026-05'")
 
+    def test_real_month_and_int64_floor_notes_agree(self):
+        """C93 follow-up: real months, huge negative whole reals / digit strings at or below -2^63, and non-finite
+        Decimal days keep identical hold notes across interpreter, compiled Python, and SQLite."""
+        T = _language()
+        load = cp.load_python(T, PROGRAM, SC)
+        rows = [
+            {"m": m, "n": n}
+            for m in [1e20, float("inf"), float("-inf"), 0.1 + 0.2, 2026.05, -0.0, 0.0]
+            for n in [15, 15.7, float("inf"), "15", "x", None]
+        ] + [
+            {"m": "2026-05", "n": n}
+            for n in [
+                -9223372036854774784.0, -9223372036854775808.0, -9223372036854777856.0,
+                -1e20, -1e300, -9223372036854775807, -9223372036854775808,
+                "-2000000000000000000", "-9223372036854775807", "-9223372036854775808",
+                "-9223372036854775809", "-99999999999999999999", "99999999999999999999",
+                "-0", "+0",
+            ]
+        ]
+        for row, srow in zip(rows, cp.run_sql_rows(T, PROGRAM, SC, rows)):
+            interp = _norm(dl.run(T, PROGRAM, SC, {"row": row}))
+            self.assertEqual(interp, _norm(load(row)), row)
+            self.assertEqual(interp, _norm_sql(srow), row)
+        self.assertEqual(dl.day_of_month(1e20, 15).note, "no day 15 of that month")
+        self.assertEqual(dl.day_of_month(1e20, 15.7).note, "no day of that month")
+        self.assertEqual(dl.day_of_month("2026-05", -1e300).note,
+                         "a negative day number out of range is not a day")
+        for n in (decimal.Decimal("Infinity"), decimal.Decimal("-Infinity"), decimal.Decimal("NaN")):
+            self.assertEqual(dl.day_of_month("2026-05", n).note,
+                             "a day number that is not finite is no day of '2026-05'")
+        self.assertEqual(dl.day_of_month("2026-13", decimal.Decimal("15.7")).note, "no day of '2026-13'")
+
     def test_sql_template_row_blanks_fractional_day(self):
         """The bare template in rows/targets.csv has no reason column; a fractional day must give no date."""
         T = _language()

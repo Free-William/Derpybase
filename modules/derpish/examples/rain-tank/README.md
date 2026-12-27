@@ -48,3 +48,23 @@ the final bounds exactly, even when their sum exceeds that limit.
 
 Run `python3 modules/derpish/test_rain_reports.py` for four execution paths
 on the example rows and independent unit replay on the small grids.
+
+## Which reading should we check?
+
+Call `corrections(call, capacity, opening, rain, demand, spill, miss, closing)`
+with the same recipe caller as the other examples. Use sandbox data for the
+proposed `check tank report` recipe. The caller must return True for a possible
+report and a Held value for an impossible report. Adapt SQLite's 1 to True.
+
+Keep the four inputs fixed and assume at most one meter is wrong. Rearrange
+`closing = opening + rain - demand - spill + miss` for each meter in turn.
+The pack checks whether any event order can actually produce that answer.
+For an empty one-unit tank with two units of rain and one request, reported
+readings of 1, 0, 1 admit three fixes. Recheck spill for 0, misses for 1 or
+closing for 0. No option has priority.
+
+A consistent complete report returns True. Otherwise the report stays Held.
+One feasible change earns a suggestion, several are listed, and none gives
+`no consistent fix`. A single None restricts the search to that meter. Two
+or more blanks require further readings. No blank is treated as zero and
+no reading is written back. See [corrections.csv](corrections.csv) for cases.

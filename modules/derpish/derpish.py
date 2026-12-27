@@ -84,6 +84,9 @@ class Language:
         def load(name):
             return [r for d in dirs for r in _csv(name, d)]
         self.words = {r["word"]: r for r in load("words.csv")}
+        # Core input only. Rendering always uses the current words.csv row.
+        self.historical_readings = [(r["word"], r["says"]) for r in _csv("historical-readings.csv", rows)
+                                    if r["status"] == "deprecated" and r["word"] in self.words]
         self.programs = {(r["program"], r["scope"]): r for r in load("programs.csv")}
         # Two program rows for one program and scope that disagree on approval: the dict above keeps whichever came
         # last, so the gate refuses these rather than let row order decide (check T11 names them).
@@ -2083,16 +2086,21 @@ def words_in(text):
     return out
 
 
-def with_packs_for(T, words):
+def with_packs_for(T, words, *, useful=None):
     """The automatic step: find the packs that know `words`, load them, and keep only packs that pass every check.
-    Returns (the Language with them, the packs added). A pack that fails a check is not loaded."""
+    An optional syntax probe can reject irrelevant candidates before expensive checks. Its input is
+    unvalidated and must never be run. Only checked packs contribute to the returned Language."""
     want = sorted({p for ps in find_packs(T, words).values() for p in ps})
     added = []
+    current = T
     for p in want:
         L = Language(T.rows, packs=list(T.packs) + added + [p])
+        if useful is not None and not useful(current, L):
+            continue
         if all(g for _c, g, _d in check(L)):
             added.append(p)
-    return (Language(T.rows, packs=list(T.packs) + added) if added else T), added
+            current = L
+    return current, added
 
 
 def pack_of_scope(scope):
@@ -2477,6 +2485,8 @@ def parse_step(T, prog, scope, line, names, voice=None):
     name, body = m.groups()
     arg_re = ARG if voice is None else _arg_re(T, voice)
     cands = [(w, voice_says(T, w, scope, voice)[1]) for w in T.words]
+    if voice is None:
+        cands.extend(T.historical_readings)
     cands += [(n, voice_says(T, n, scope, voice)[1]) for (n, s), r in T.programs.items() if T.program(n, scope) is r]
     found = []
     for w, says in cands:

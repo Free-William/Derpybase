@@ -1,0 +1,8 @@
+size,booked,cancelled,expected
+5,1,0,4
+5,true,0,booked
+5,1,false,cancelled
+true,1,0,size
+5,0,0,5
+false,false,false,size|booked|cancelled
+5,1,1,5

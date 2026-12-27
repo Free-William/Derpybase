@@ -1,13 +1,29 @@
 program,scope,step,name,word,args
-seats free,business/ticketing,1,still booked,minus,booked|cancelled
-seats free,business/ticketing,2,open seats,minus,size|still booked
-seats free,business/ticketing,3,low check,at least,cancelled|0
-seats free,business/ticketing,4,in range,at least,booked|cancelled
-seats free,business/ticketing,5,high check,at least,size|booked
-seats free,business/ticketing,6,counts,both,low check|in range
-seats free,business/ticketing,7,good,both,counts|high check
-seats free,business/ticketing,8,bad,not,good
-seats free,business/ticketing,9,answer,held when,"bad|open seats|""bad seat counts"""
+seats free,business/ticketing,1,size whole,is whole number,size
+seats free,business/ticketing,2,booked whole,is whole number,booked
+seats free,business/ticketing,3,cancelled whole,is whole number,cancelled
+seats free,business/ticketing,4,pair whole,both,size whole|booked whole
+seats free,business/ticketing,5,whole counts,both,pair whole|cancelled whole
+seats free,business/ticketing,6,ready size,either,whole counts|size|0
+seats free,business/ticketing,7,ready booked,either,whole counts|booked|0
+seats free,business/ticketing,8,ready cancelled,either,whole counts|cancelled|0
+seats free,business/ticketing,9,still booked,minus,ready booked|ready cancelled
+seats free,business/ticketing,10,open seats,minus,ready size|still booked
+seats free,business/ticketing,11,low check,at least,ready cancelled|0
+seats free,business/ticketing,12,in range,at least,ready booked|ready cancelled
+seats free,business/ticketing,13,high check,at least,ready size|ready booked
+seats free,business/ticketing,14,counts,both,low check|in range
+seats free,business/ticketing,15,good,both,counts|high check
+seats free,business/ticketing,16,bad,not,good
+seats free,business/ticketing,17,free,held when,"bad|open seats|""bad seat counts"""
+seats free,business/ticketing,18,bad counts,not,whole counts
+seats free,business/ticketing,19,checked counts,held when,"bad counts|free|""bad seat counts"""
+seats free,business/ticketing,20,cancelled empty,is,"cancelled|"""""
+seats free,business/ticketing,21,cancelled check,either,cancelled empty|checked counts|checked counts
+seats free,business/ticketing,22,booked empty,is,"booked|"""""
+seats free,business/ticketing,23,booked check,either,booked empty|cancelled check|cancelled check
+seats free,business/ticketing,24,size empty,is,"size|"""""
+seats free,business/ticketing,25,answer,either,size empty|booked check|booked check
 waiting rank,business/ticketing,1,answer,field,"it|""rank"""
 waiting line,business/ticketing,1,answer,in order of,list|waiting rank
 offer seats,business/ticketing,1,rank,waiting rank,it
@@ -26,6 +42,11 @@ offer seats,business/ticketing,13,enough,at least,ready free|ready people
 offer seats,business/ticketing,14,fits,held when,"bad|enough|""bad seat or group size"""
 offer seats,business/ticketing,15,taken,either,fits|ready people|0
 offer seats,business/ticketing,16,left,minus,ready free|taken
+cancel offer,business/ticketing,1,key,field,"it|""offer_id"""
+cancel offer,business/ticketing,2,state,field,"it|""state"""
+cancel offer,business/ticketing,3,same,is,key|event
+cancel offer,business/ticketing,4,on hold,is,"state|""held"""
+cancel offer,business/ticketing,5,answer,both,same|on hold
 seat change,business/ticketing,1,sale,is,"event|""S"""
 seat change,business/ticketing,2,cancel,is,"event|""C"""
 seat change,business/ticketing,3,known,either,sale|1|cancel
@@ -38,3 +59,62 @@ seat change,business/ticketing,9,above,more than,balance|size
 seat change,business/ticketing,10,sales check,held when,"below|balance|""oversold"""
 seat change,business/ticketing,11,checked,held when,"above|sales check|""no seat to cancel"""
 seat change,business/ticketing,12,answer,held when,"unknown|checked|""unknown event"""
+ticket id,business/ticketing,1,answer,field,"row|""ticket"""
+ticket status,business/ticketing,1,answer,field,"row|""status"""
+ticket is active,business/ticketing,1,status,ticket status,row
+ticket is active,business/ticketing,2,answer,is,"status|""active"""
+ticket is retired,business/ticketing,1,status,ticket status,row
+ticket is retired,business/ticketing,2,answer,is,"status|""retired"""
+ticket change,business/ticketing,1,size whole,is whole number,size
+ticket change,business/ticketing,2,free whole,is whole number,free
+ticket change,business/ticketing,3,whole counts,both,size whole|free whole
+ticket change,business/ticketing,4,ready size,either,size whole|size|0
+ticket change,business/ticketing,5,ready free,either,free whole|free|0
+ticket change,business/ticketing,6,size check,at least,ready size|0
+ticket change,business/ticketing,7,free low,at least,ready free|0
+ticket change,business/ticketing,8,free high,at least,ready size|ready free
+ticket change,business/ticketing,9,free range,both,free low|free high
+ticket change,business/ticketing,10,ranges,both,size check|free range
+ticket change,business/ticketing,11,good counts,both,whole counts|ranges
+ticket change,business/ticketing,12,bad counts,not,good counts
+ticket change,business/ticketing,13,sale,is,"event|""S"""
+ticket change,business/ticketing,14,cancel,is,"event|""C"""
+ticket change,business/ticketing,15,known,either,sale|1|cancel
+ticket change,business/ticketing,16,unknown,not,known
+ticket change,business/ticketing,17,empty ticket,is empty,ticket
+ticket change,business/ticketing,18,active rows,keep,tickets|ticket is active
+ticket change,business/ticketing,19,retired rows,keep,tickets|ticket is retired
+ticket change,business/ticketing,20,active ids,each,active rows|ticket id
+ticket change,business/ticketing,21,retired ids,each,retired rows|ticket id
+ticket change,business/ticketing,22,seen ids,each,tickets|ticket id
+ticket change,business/ticketing,23,in active,is one of,ticket|active ids
+ticket change,business/ticketing,24,in retired,is one of,ticket|retired ids
+ticket change,business/ticketing,25,not retired,not,in retired
+ticket change,business/ticketing,26,is active,both,in active|not retired
+ticket change,business/ticketing,27,is inactive,not,is active
+ticket change,business/ticketing,28,was seen,is one of,ticket|seen ids
+ticket change,business/ticketing,29,reused,both,sale|was seen
+ticket change,business/ticketing,30,stale,both,cancel|is inactive
+ticket change,business/ticketing,31,next free,seat change,ready size|ready free|event
+ticket change,business/ticketing,32,after reused,held when,"reused|next free|""used ticket"""
+ticket change,business/ticketing,33,after stale,held when,"stale|after reused|""inactive ticket"""
+ticket change,business/ticketing,34,after ticket,held when,"empty ticket|after stale|""missing ticket"""
+ticket change,business/ticketing,35,after event,held when,"unknown|after ticket|""unknown event"""
+ticket change,business/ticketing,36,left,held when,"bad counts|after event|""bad seat counts"""
+ticket change,business/ticketing,37,left good,is,left|left
+ticket change,business/ticketing,38,ticket row,new row,"""ticket""|ticket"
+ticket change,business/ticketing,39,active row,with,"ticket row|""status""|""active"""
+ticket change,business/ticketing,40,retired row,with,"ticket row|""status""|""retired"""
+ticket change,business/ticketing,41,active box,new row,"""row""|active row"
+ticket change,business/ticketing,42,active one,values of,active box
+ticket change,business/ticketing,43,retired box,new row,"""row""|retired row"
+ticket change,business/ticketing,44,retired one,values of,retired box
+ticket change,business/ticketing,45,after sale,plus,tickets|active one
+ticket change,business/ticketing,46,other rows,not in,tickets|active one
+ticket change,business/ticketing,47,after cancel,plus,other rows|retired one
+ticket change,business/ticketing,48,next rows,either,sale|after sale|after cancel
+ticket change,business/ticketing,49,rows,either,left good|next rows|left
+seat counts,business/ticketing,1,size,whole number field,"row|""size"""
+seat counts,business/ticketing,2,booked,whole number field,"row|""booked"""
+seat counts,business/ticketing,3,cancelled,whole number field,"row|""cancelled"""
+seat counts,business/ticketing,4,answer,seats free,size|booked|cancelled

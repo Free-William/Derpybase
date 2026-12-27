@@ -2,6 +2,7 @@
 from itertools import combinations, product
 from pathlib import Path
 import runpy
+import csv
 import unittest
 
 import compile as compiler
@@ -39,6 +40,62 @@ class Reports(unittest.TestCase):
         if name not in self.loaded:
             self.loaded[name] = compiler.load_python(self.lang, name, scope)
         return self.loaded[name](line)
+
+    def test_corrections(self):
+        def sql(name, line):
+            [(value, note)] = compiler.run_sql_rows(self.lang, name, scope, [line])
+            return d.Held(note) if note else value == 1
+
+        ns = {}
+        exec(compiler.to_python(self.lang, "check tank report", scope), ns)
+        with (example["HERE"] / "corrections.csv").open(newline="") as f:
+            for row in csv.DictReader(f):
+                case, expected = row.pop("case"), row.pop("expected")
+                inputs = {k: int(v) if v else None for k, v in row.items()}
+                for call in (self.call, sql, lambda n, x: ns["answer"](x),
+                             lambda n, x: d.run(self.lang, n, scope, {"line": x}, data="sandbox")):
+                    result = example["corrections"](call, **inputs)
+                    if expected == "ok":
+                        self.assertIs(result, True)
+                    else:
+                        self.assertIsInstance(result, d.Held)
+                        self.assertEqual(result.note, expected, case)
+
+    def test_correction_limits(self):
+        limit = example["LIMIT"]
+        check = example["corrections"]
+        for i in range(7):
+            for bad in (True, "1", 1.5, -1, limit + 1):
+                args = [1, 0, 2, 1, 1, 0, 0]
+                args[i] = bad
+                result = check(self.call, *args)
+                self.assertIsInstance(result, d.Held)
+                self.assertNotIn("suggest", result.note)
+        for i in range(3):
+            meters = [1, 0, 0]
+            meters[i] = None
+            got = check(self.call, 1, 0, 2, 1, *meters)
+            self.assertEqual(got.note, ("suggest spill=1", "suggest miss=0", "suggest closing=0")[i])
+        self.assertIs(check(self.call, limit, limit, limit, limit, 0, 0, limit), True)
+
+    def test_correction_grid(self):
+        for c in range(1, 4):
+            for o, r, t in product(range(c+1), range(4), range(4)):
+                valid = {replay(c, o, events) for events in orders(r, t)}
+                for readings in product(range(r+2), range(t+2), range(c+2)):
+                    got = example["corrections"](self.call, c, o, r, t, *readings)
+                    if readings in valid:
+                        self.assertIs(got, True)
+                        continue
+                    changes = []
+                    for i, name in enumerate(("spill", "miss", "closing")):
+                        for other in valid:
+                            if sum(a != b for a, b in zip(other, readings)) == 1 and other[i] != readings[i]:
+                                changes.append(f"{name}={other[i]}")
+                    expected = ("no consistent fix" if not changes else
+                                "suggest " + changes[0] if len(changes) == 1 else
+                                "possible fixes: " + ", ".join(changes))
+                    self.assertEqual(got.note, expected, (c, o, r, t, readings))
 
     def test_rows(self):
         standalone = {}

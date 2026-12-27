@@ -14,6 +14,22 @@ P = os.path.join(HERE, "bench", "high-611", "prompts.jsonl")
 
 
 class BenchHigh(unittest.TestCase):
+    def test_retired_without_repeats_gold(self):
+        # Keep the frozen answers byte-for-byte as supplied. A core reading
+        # must work even when the dialect shelf is unavailable.
+        from unittest.mock import patch
+        import derpish as dl
+        with open(P, encoding="utf-8") as prompts:
+            affected = [json.loads(line) for line in prompts if "kept just one time, earliest first" in line]
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "answers.jsonl")
+            with open(path, "w", encoding="utf-8") as answers:
+                for row in affected[:21]:
+                    print(json.dumps({"id": row["id"], "answer": row["gold"]}), file=answers)
+            with patch.object(dl, "with_packs_for", side_effect=lambda T, words, **kwargs: (T, [])) as fallback:
+                self.assertEqual(B.check(P, path)["all | high right"], {"of": 21, "right": 21})
+                fallback.assert_not_called()
+
     def answers(self, make):
         f = tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False)
         for line in open(P, encoding="utf-8"):

@@ -1,0 +1,2 @@
+word,says,status,retired_on,source
+without repeats,"{1} with each thing kept just one time, earliest first",deprecated,2026-12-27,PR 1251 clarified sorted output. Read frozen pathways with the original operation.

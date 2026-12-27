@@ -1,0 +1,4 @@
+attempt,event_id,action,decision
+1,a,S,forward
+2,a,S,skip retry
+3,b,S,oversold

@@ -78,7 +78,7 @@ def say(T, ans, about="cases", voice="little", skin_name=None):
     return dl.skin(T, skin_name, [text])[0] if skin_name else text
 
 
-def instruct(T, scope, lines, voice="little", skin_name=None, takes=()):
+def instruct(T, scope, lines, voice="little", skin_name=None, takes=(), *, suggest_packs=True):
     """The other leg: a big agent instructs a tiny one in its voice. Each line must read as exactly one step row;
     a line that doesn't (polish, a new word, two meanings) comes back as the tiny agent's own question instead of
     being guessed at. Returns (rows, questions)."""
@@ -93,7 +93,7 @@ def instruct(T, scope, lines, voice="little", skin_name=None, takes=()):
         if len(got) == 1:
             rows.append(got[0])
             continue
-        shelf = dl.find_packs(T, dl.words_in(line)) if not got else {}
+        shelf = dl.find_packs(T, dl.words_in(line)) if suggest_packs and not got else {}
         if shelf:   # a word a Dialect pack has: say which pack and ask for it, in voice
             w = sorted(shelf, key=lambda x: (-len(x), x))[0]
             asks.append(dl.mark(T, voice if (voice, "@pack") in T.voices else "little", "@pack").replace("{w}", w).replace("{p}", shelf[w][0]))
@@ -123,11 +123,22 @@ def understand(T, scope, lines, voice="little", skin_name=None, takes=()):
     """The automatic process (Will, 2026-12-16): read a big agent's instruction; for every line not understood
     because a Dialect pack has its word, find that pack, load it (only if it passes every check) and read again.
     Returns (rows, questions still open, packs loaded)."""
-    rows, asks = instruct(T, scope, lines, voice, skin_name, takes)
-    if not asks:
+    # Look up the shelf once for the whole instruction. An unused step or
+    # ambiguous reading cannot be repaired by adding more readings.
+    rows, asks = instruct(T, scope, lines, voice, skin_name, takes, suggest_packs=False)
+    if not asks or len(rows) == len(lines):
         return rows, asks, []
     text = " ".join(dl.unskin(T, skin_name, lines) if skin_name else lines)
-    L, added = dl.with_packs_for(T, dl.words_in(text) + ([scope] if scope not in T.scopes else []))
+    words = dl.words_in(text) + ([scope] if scope not in T.scopes else [])
+
+    def useful(current, candidate):
+        # A shelf word may just be an argument or part of malformed text.
+        # Require a new readable step before paying for full validation.
+        trial, _ = instruct(candidate, scope, lines, voice, skin_name, takes, suggest_packs=False)
+        prior = rows if current is T else instruct(current, scope, lines, voice, skin_name, takes, suggest_packs=False)[0]
+        return len(trial) > len(prior)
+
+    L, added = dl.with_packs_for(T, words, useful=useful)
     if not added:
         return rows, asks, []
     rows, asks = instruct(L, scope, lines, voice, skin_name, takes)

@@ -1082,27 +1082,46 @@ def checked_sql(con, table, T, program, scope, *, require_raw=True, allow_raw_vi
     )[0]
 
 
+def stage_sql_rows(T, program, scope, rows):
+    """Return SQL tuples or a Held in the original slot of each boolean input.
+
+    Use before SQLite binding. Only independent row programs can safely
+    leave a row out of the query. Keep run_sql_rows strict for whole batches.
+    """
+    _, fields = _compile_row_sql(T, program, scope, "staged")
+    slots = []
+    answers = iter(_run_bound_rows(T, program, scope, rows, fields, slots))
+    return [next(answers) if result is None else result for result in slots]
+
+
 def run_sql_rows(T, program, scope, rows):
     """Run from Python records before SQLite adapters can erase type information.
 
     Only bind fields used by this program. Reject the batch on lossy bindings,
     including bool (would become 0/1), Held and NaN (would become NULL).
     """
+    return _run_bound_rows(T, program, scope, rows, sql_fields(T, program, scope))
+
+
+def _run_bound_rows(T, program, scope, rows, fields, slots=None):
+    """Validate at source positions. Only row staging supplies result slots."""
     import sqlite3
     from contextlib import closing
 
-    fields = sql_fields(T, program, scope)
     if not fields:
         raise NoSQL("%s needs no source fields, use run_sql_table" % program)
 
     def bindings():
         for index, row in enumerate(rows, 1):
-            values = []
+            values, flags = [], []
             for field in fields:
                 label = "row %d field %r" % (index, field)
                 if field not in row:
                     raise SQLTableError(label + " is missing")
                 value = row[field]
+                if slots is not None and type(value) is bool:
+                    flags.append(dl.Held(label + " is a boolean", "cannot judge"))
+                    continue
                 if isinstance(value, dl.Held):
                     raise SQLTableError("%s held: %s" % (label, value.note))
                 if (type(value) not in (type(None), int, float, str, bytes)
@@ -1110,7 +1129,10 @@ def run_sql_rows(T, program, scope, rows):
                         or type(value) is int and not -2**63 <= value < 2**63):
                     raise SQLTableError("%s cannot bind %r without loss" % (label, value))
                 values.append(value)
-            yield values
+            if slots is not None:
+                slots.append(dl.Held.join(flags) if flags else None)
+            if not flags:
+                yield values
 
     with closing(sqlite3.connect(":memory:")) as con:
         con.execute("CREATE TABLE staged (%s)" % ", ".join(map(_q, fields)))

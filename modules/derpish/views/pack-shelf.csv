@@ -52,6 +52,7 @@ came back,population-health,1,healthcare/population health,term
 came back within 30 days,population-health,1,healthcare/population health,verb
 came through field,population-health,1,healthcare/population health,setting
 came through the er,population-health,1,healthcare/population health,verb
+cancel offer,ticketing,1,business/ticketing,verb
 challenge dice,ironsworn,2,games/ironsworn,term
 check box,food-safety,1,business/food pantry/food safety,verb
 check passed,booking,2,calendar/booking,verb
@@ -381,6 +382,7 @@ scan visible,library-circulation,2,business/library circulation,verb
 score order,bi,3,business/reporting,verb
 scored kinds,tabletop,2,games/tabletop/in character,setting
 seat change,ticketing,1,business/ticketing,verb
+seat counts,ticketing,1,business/ticketing,verb
 seats free,ticketing,1,business/ticketing,verb
 second day field,population-health,1,healthcare/population health,setting
 service span,service-hours,1,business/service hours,setting
@@ -424,6 +426,11 @@ the table,ironsworn,2,games/ironsworn/hearth,term
 thing busy,bike-desk,1,business/thing time,verb
 thing ready,bike-desk,1,business/thing time,verb
 three day overflow,rain-tank,1,business/rain tank,verb
+ticket change,ticketing,1,business/ticketing,verb
+ticket id,ticketing,1,business/ticketing,verb
+ticket is active,ticketing,1,business/ticketing,verb
+ticket is retired,ticketing,1,business/ticketing,verb
+ticket status,ticketing,1,business/ticketing,verb
 tier,population-health,1,healthcare/population health,term
 tier field,population-health,1,healthcare/population health,setting
 time in order,bike-desk,1,business/thing time,verb

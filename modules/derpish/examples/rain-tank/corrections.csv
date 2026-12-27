@@ -1,0 +1,10 @@
+case,capacity,opening,rain,demand,spill,miss,closing,expected
+consistent,1,0,2,1,1,0,0,ok
+unique,1,0,2,1,2,0,0,suggest spill=1
+two,1,0,1,1,0,1,0,"possible fixes: miss=0, closing=1"
+three,1,0,2,1,1,0,1,"possible fixes: spill=0, miss=1, closing=0"
+balanced but impossible,2,1,2,2,1,1,1,no consistent fix
+one blank,1,0,2,1,,0,0,suggest spill=1
+blank impossible,2,1,2,2,,1,1,no consistent fix
+two blanks,1,0,1,1,0,,,need more meter readings
+all blank,1,0,1,1,,,,need more meter readings

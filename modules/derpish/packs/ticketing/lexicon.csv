@@ -20,3 +20,15 @@ sale,B35 ticketing
 sales,B35 ticketing
 sold,B35 ticketing
 unknown,B35 ticketing
+active,B35 ticketing
+id,B35 ticketing
+ids,B35 ticketing
+inactive,B35 ticketing
+retired,B35 ticketing
+reused,B35 ticketing
+stale,B35 ticketing
+status,B35 ticketing
+ticket,B35 ticketing
+tickets,B35 ticketing
+updating,B35 ticketing
+used,B35 ticketing

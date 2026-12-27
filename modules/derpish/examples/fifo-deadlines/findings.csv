@@ -1,0 +1,3 @@
+approach,histories,disagreements,example,expected,observed
+subtract supply from overdue demand alone,7381,878,earlier order uses all supply,1,0
+allocate FIFO before checking deadlines,7381,0,earlier order uses all supply,1,1

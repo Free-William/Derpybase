@@ -1085,6 +1085,18 @@ def t23_find_packs_and_grow():
     not a word's uses or exceptions) turn up shared across packs."""
     import shutil
     import unsure
+    from unittest.mock import patch
+    historical = "4. *each person* is *people* with each thing kept just one time, earliest first."
+    modern = lang.render_steps(T, "back after ambulance", "healthcare/returns")[3]
+    expected = [("each person", "without repeats", "people")]
+    ok("in sorted order with each thing kept one time, holds last" in modern and
+       all(lang.parse_step(T, None, "healthcare/returns", line, set()) == expected
+           for line in (historical, modern)), "read both wordings and emit only the sorted wording")
+    with patch.object(lang, "check", side_effect=AssertionError("irrelevant pack checked")):
+        miss = "1. *answer* is nonsense about *cold enough*."
+        rows, asks, added = unsure.understand(T, "tables", [miss], voice=None)
+        ok(not rows and not added and len(asks) == 1 and miss in asks[0],
+           "a shelf word in malformed input returns the unresolved line without validating a pack")
     found = lang.find_packs(T, lang.words_in("is the roll a critical, and is the box cold enough?"))
     ok(found.get("critical") == ["tabletop"] and found.get("cold enough") == ["food-safety"] and "box" not in found,
        "a model finds which pack has a word it doesn't know, and doesn't go looking for words it has (%s)" % found)

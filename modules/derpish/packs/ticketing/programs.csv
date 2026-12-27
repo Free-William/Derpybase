@@ -3,4 +3,11 @@ seats free,business/ticketing,size|booked|cancelled,answer,the seats free out of
 waiting rank,business/ticketing,it,answer,the waiting rank of {1},The place of a group in line.,B35 ticketing,approved,reconstructed,merged to master
 waiting line,business/ticketing,list,answer,the waiting line for {1},Put the first group first.,B35 ticketing,approved,reconstructed,merged to master
 offer seats,business/ticketing,free|it,rank|fits|left,the offer of {1} seats to {2},Take seats only when the whole group fits.,B35 ticketing,approved,reconstructed,merged to master
+cancel offer,business/ticketing,it|event,answer,cancel offer {1} for {2},Only the same offer can give seats back once.,B35 ticketing,proposed,inferred,
 seat change,business/ticketing,size|free|event,answer,seat change of {1} and {2} and {3},"For ""S"" take one seat and for ""C"" give one back.",B35 ticketing,proposed,inferred,
+ticket id,business/ticketing,row,answer,ticket id of {1},Read the ticket id on a ticket row.,B35 ticketing,proposed,inferred,
+ticket status,business/ticketing,row,answer,ticket status of {1},Read whether a ticket row is active or retired.,B35 ticketing,proposed,inferred,
+ticket is active,business/ticketing,row,answer,whether {1} is active,Check whether a ticket row is active.,B35 ticketing,proposed,inferred,
+ticket is retired,business/ticketing,row,answer,whether {1} is retired,Check whether a ticket row is retired.,B35 ticketing,proposed,inferred,
+ticket change,business/ticketing,size|free|tickets|ticket|event,left|rows,ticket change of {1} and {2} with {3} for {4} and {5},Check active and retired ticket rows before updating the seat balance and keep retired ticket ids as rows.,B35 ticketing,proposed,inferred,
+seat counts,business/ticketing,row,answer,the seat counts of {1},Check each whole number before counting free seats.,B35 ticketing,proposed,inferred,

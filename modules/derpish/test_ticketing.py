@@ -49,6 +49,35 @@ class Ticketing(unittest.TestCase):
                 self.assertIsInstance(offer["fits"], derpish.Held)
                 self.assertIsInstance(offer["left"], derpish.Held)
 
+    def test_seats_free_whole_counts(self):
+        lang = derpish.Language(packs=["ticketing"])
+        key = "seats free", ticketing.SCOPE
+        ns = {}
+        exec(compiler.to_python(lang, *key), ns)
+        fields = ("size", "booked", "cancelled")
+        engines = (lambda *args: derpish.run(lang, *key, dict(zip(fields, args))),
+                   compiler.load_python(lang, *key), ns["answer"])
+        for engine in engines:
+            # An earlier invalid count must never replace a later source diagnostic.
+            first = derpish.Held("verify source", "missing")
+            second = derpish.Held("check cancellation", "cannot judge")
+            for args in [("", first, 0), ("", 2, first), (5, "", first),
+                         ("", first, second), (first, "", second), ("", "", first)]:
+                with self.subTest(args=args):
+                    result = engine(*args)
+                    self.assertIsInstance(result, derpish.Held)
+                    self.assertEqual((result.note, result.kind), (first.note, first.kind))
+            for position in range(3):
+                for bad in (True, False, 1.0, 1.5, "1", "", None, float("nan")):
+                    args = [5, 2, 0]
+                    args[position] = bad
+                    with self.subTest(position=position, bad=bad):
+                        result = engine(*args)
+                        self.assertIsInstance(result, derpish.Held)
+                        self.assertEqual(result.note, "bad seat counts")
+            for args, expected in [((5, 2, 1), 4), ((0, 0, 0), 0), ((5, 5, 0), 0)]:
+                self.assertEqual(engine(*args), expected)
+
     def test_gaps_and_bad_inputs(self):
         for mode in (False, True):
             run = ticketing.make_queue(mode)

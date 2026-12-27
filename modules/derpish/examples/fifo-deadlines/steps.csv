@@ -1,0 +1,25 @@
+program,scope,step,name,word,args
+goods in,business,1,amount,field,"a|""units"""
+goods in,business,2,answer,larger of,amount|0
+goods out,business,1,amount,field,"a|""units"""
+goods out,business,2,opposite,minus,0|amount
+goods out,business,3,answer,larger of,opposite|0
+late part,business,1,place,field,"a|""n"""
+late part,business,2,row,field,"a|""item"""
+late part,business,3,last day,field,"row|""due"""
+late part,business,4,late,is before,last day|today
+late part,business,5,part,first n of,all out|place
+late part,business,6,through,add up,part
+late part,business,7,short,minus,through|total in
+late part,business,8,still out,larger of,short|0
+late part,business,9,size,last of,part
+late part,business,10,left,smaller of,size|still out
+late part,business,11,answer,either,late|left|0
+late units,business,1,today,field,"a|""close"""
+late units,business,2,changes,field,"a|""events"""
+late units,business,3,all in,each,changes|goods in
+late units,business,4,total in,add up,all in
+late units,business,5,all out,each,changes|goods out
+late units,business,6,ordered,numbered from,changes|1
+late units,business,7,parts,each,ordered|late part
+late units,business,8,answer,add up,parts

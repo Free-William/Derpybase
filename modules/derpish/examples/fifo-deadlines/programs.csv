@@ -1,0 +1,5 @@
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+goods in,business,a,answer,goods in for {1},Units in a posting.,B35 FIFO deadlines,proposed,inferred,
+goods out,business,a,answer,goods out for {1},Units ordered by a posting.,B35 FIFO deadlines,proposed,inferred,
+late part,business,a,answer,late part for {1},Late units left on one order.,B35 FIFO deadlines,proposed,inferred,
+late units,business,a,answer,late units for {1},Late units left in posting order.,B35 FIFO deadlines,proposed,inferred,

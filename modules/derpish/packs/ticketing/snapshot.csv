@@ -1,0 +1,5 @@
+program,scope,step,name,word,args
+show balance,business/ticketing,1,size,field,"row|""size"""
+show balance,business/ticketing,2,booked,field,"row|""booked"""
+show balance,business/ticketing,3,cancelled,field,"row|""cancelled"""
+show balance,business/ticketing,4,answer,seats free,size|booked|cancelled

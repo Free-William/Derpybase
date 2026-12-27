@@ -72,6 +72,46 @@ def openings(call, capacity, **forecast):
                 extra_capacity=max(0, stock-high))
 
 
+def corrections(call, capacity, opening, rain, demand, spill, miss, closing):
+    """Check one report. Suggestions never replace a source reading."""
+    fixed = dict(capacity=capacity, opening=opening, rain=rain, demand=demand)
+    meters = dict(spill=spill, miss=miss, closing=closing)
+    if not all(type(v) is int and 0 <= v <= LIMIT for v in fixed.values()):
+        return d.Held("need whole nonnegative tank inputs within signed 64-bit range")
+    if not capacity or opening > capacity:
+        return d.Held("need positive capacity and opening within capacity")
+    if any(v is not None and (type(v) is not int or not 0 <= v <= LIMIT)
+           for v in meters.values()):
+        return d.Held("need whole nonnegative meter readings within signed 64-bit range")
+    blanks = [k for k, v in meters.items() if v is None]
+    if len(blanks) > 1:
+        return d.Held("need more meter readings")
+
+    def possible(values):
+        return call("check tank report", {**fixed, **values}) is True
+
+    if not blanks and possible(meters):
+        return True
+    # Solve closing = opening + rain - demand - spill + miss for one meter.
+    # With a blank only that meter may change. No trial uses a guessed zero.
+    net = opening + rain - demand
+    solve = {"spill": lambda: net + miss - closing,
+             "miss": lambda: closing + spill - net,
+             "closing": lambda: net - spill + miss}
+    choices = []
+    for field in blanks or meters:
+        value = solve[field]()
+        if value == meters[field] or not 0 <= value <= LIMIT:
+            continue
+        if possible({**meters, field: value}):
+            choices.append(f"{field}={value}")
+    if not choices:
+        return d.Held("no consistent fix")
+    if len(choices) == 1:
+        return d.Held("suggest " + choices[0])
+    return d.Held("possible fixes: " + ", ".join(choices))
+
+
 def replay(call):
     for report in (ranges, openings):
         with (HERE / (report.__name__ + ".csv")).open(newline="") as f:

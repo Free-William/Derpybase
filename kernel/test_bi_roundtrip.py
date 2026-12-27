@@ -1599,6 +1599,79 @@ class LensRound2(unittest.TestCase):
         self.assertTrue(any(n.endswith(" [x]") for n in seen))
 
 
+class C93PbirSeries(unittest.TestCase):
+    """K12: pbir_files emits Series/color projections natively and refuses invalid Power BI shapes."""
+
+    def setUp(self):
+        self.ir = b.new_ir("Trial", tables=[dict(
+            name="Sales",
+            columns=[dict(name="Region"), dict(name="Month"),
+                     dict(name="Tier", value_labels={"1": "Gold", "2": "Silver"})],
+            measures=[dict(name="Revenue"), dict(name="Cost")],
+        )])
+
+    def _vis(self, chart):
+        files = b.pbir_files(self.ir, "Report", "Model", {"pages": [{"name": "Trial", "visuals": [chart]}]})
+        return next(v for name, v in files.items() if name.endswith("/visual.json"))["visual"]
+
+    def test_bar_column_line_emit_series_from_series_color_or_colour(self):
+        for vtype, extra in (
+            ("bar", {"series": ["Region"]}),
+            ("bar", {"color": "Region"}),
+            ("column", {"colour": "Region"}),
+            ("bar", {"series": ["Region"], "color": "Sales.Region"}),
+            ("line", {"category": ["Month"], "color": "Region"}),
+        ):
+            vis = self._vis(dict(type=vtype, values=["Revenue"], **extra))
+            state = vis["query"]["queryState"]
+            self.assertIn("Series", state, (vtype, extra))
+            projs = state["Series"]["projections"]
+            self.assertEqual(len(projs), 1, (vtype, extra))
+            self.assertEqual(projs[0]["queryRef"], "Sales.Region")
+            self.assertEqual(projs[0]["field"], {"Column": {"Expression": {"SourceRef": {"Entity": "Sales"}}, "Property": "Region"}})
+            self.assertNotIn("active", projs[0])
+            self.assertEqual([p["queryRef"] for p in state["Y"]["projections"]], ["Sales.Revenue"])
+            if vtype == "line":
+                self.assertEqual(vis["query"]["sortDefinition"]["sort"][0]["field"]["Column"]["Property"], "Month")
+
+    def test_multi_value_visual_without_series_keeps_all_measures(self):
+        vis = self._vis(dict(type="bar", values=["Revenue", "Cost"]))
+        state = vis["query"]["queryState"]
+        self.assertNotIn("Series", state)
+        self.assertEqual([p["queryRef"] for p in state["Y"]["projections"]], ["Sales.Revenue", "Sales.Cost"])
+
+    def test_series_uses_value_label_column_when_present(self):
+        vis = self._vis(dict(type="bar", color="Tier", values=["Revenue"]))
+        proj = vis["query"]["queryState"]["Series"]["projections"][0]
+        self.assertEqual(proj["queryRef"], "Sales.Tier (label)")
+        self.assertEqual(proj["field"]["Column"]["Property"], "Tier (label)")
+
+    def test_unsupported_visual_types_refuse_series_instead_of_dropping(self):
+        for vtype in ("table", "card"):
+            for key in ("series", "color", "colour"):
+                with self.assertRaises(ValueError, msg=(vtype, key)):
+                    self._vis(dict(type=vtype, values=["Revenue"], **{key: "Region"}))
+
+    def test_series_refuses_multiple_fields(self):
+        for extra in ({"series": ["Region", "Tier"]}, {"series": "Region", "color": "Tier"}):
+            with self.assertRaises(ValueError, msg=extra):
+                self._vis(dict(type="bar", values=["Revenue"], **extra))
+
+    def test_series_refuses_measure_field(self):
+        for extra in ({"series": "Revenue"}, {"color": "Cost"}, {"colour": ["Revenue"]}):
+            with self.assertRaises(ValueError, msg=extra):
+                self._vis(dict(type="bar", values=["Revenue"], **extra))
+
+    def test_series_refuses_multiple_values(self):
+        for vtype in ("bar", "column", "line"):
+            with self.assertRaises(ValueError, msg=vtype):
+                self._vis(dict(type=vtype, series="Region", values=["Revenue", "Cost"]))
+
+    def test_unknown_series_field_raises_key_error(self):
+        with self.assertRaises(KeyError):
+            self._vis(dict(type="bar", color="DoesNotExist", values=["Revenue"]))
+
+
 class C97Escapes(unittest.TestCase):
     """C97 break-it repros (Antigravity, 2026-12-27): each failed on master 981c20cf."""
 

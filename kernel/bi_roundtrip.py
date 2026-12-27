@@ -1215,14 +1215,20 @@ def _field_ref(ir, ref):
     raise KeyError("unresolved field %s" % ref)
 
 
-_VISUAL = {"bar": ("clusteredBarChart", "Category", "Y"), "column": ("clusteredColumnChart", "Category", "Y"),
-           "line": ("lineChart", "Category", "Y"), "table": ("tableEx", "Values", "Values"), "card": ("card", None, "Values")}
+_VISUAL = {
+    "bar": ("clusteredBarChart", "Category", "Y", "Series"),
+    "column": ("clusteredColumnChart", "Category", "Y", "Series"),
+    "line": ("lineChart", "Category", "Y", "Series"),
+    "table": ("tableEx", "Values", "Values", None),
+    "card": ("card", None, "Values", None),
+}
 
 
 def pbir_files(ir, report_folder, sm_folder, report=None):
     """PBIR report files (schema-backed JSON, one file per page and per visual). report = {"pages": [{"name",
-    "visuals": [{"type": bar|column|line|table|card, "title", "category": [field...], "values": [field...],
-    "x", "y", "w", "h"}]}]}"""
+    "visuals": [{"type": bar|column|line|table|card, "title", "category": [field...],
+    "series"|"color"|"colour": column|[column] (bar/column/line only, single column, at most one value),
+    "values": [field...], "x", "y", "w", "h"}]}]}"""
     pages = (report or {}).get("pages") or [{"name": "Overview", "visuals": []}]
     files = {
         "definition.pbir": {"$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definitionProperties/2.0.0/schema.json",
@@ -1241,11 +1247,37 @@ def pbir_files(ir, report_folder, sm_folder, report=None):
                                                          "height": _page_height(p), "width": 1280}
         for vi, v in enumerate(p.get("visuals", [])):
             vid = _uid("visual", pid, vi, v.get("title", "")).replace("-", "")[:20]
-            vtype, cat_role, val_role = _VISUAL[v["type"]]
+            vtype, cat_role, val_role, ser_role = _VISUAL[v["type"]]
             proj = {}
             if cat_role and v.get("category"):
                 proj[cat_role] = {"projections": [_proj(ir, f, True) for f in v["category"]]}
             vals = [_proj(ir, f, False) for f in v.get("values", [])]
+            series_fields = []
+            for key in ("series", "color", "colour"):
+                raw = v.get(key)
+                if not raw:
+                    continue
+                items = [raw] if isinstance(raw, str) else list(raw)
+                for f in items:
+                    if f not in series_fields:
+                        series_fields.append(f)
+            if series_fields:
+                if not ser_role:
+                    raise ValueError("visual type %r does not support series/color" % (v["type"],))
+                ser_projs = []
+                seen_refs = set()
+                for f in series_fields:
+                    sp = _proj(ir, f, True)
+                    if "Column" not in sp["field"]:
+                        raise ValueError("series/color requires a column, got measure %r" % (f,))
+                    if sp["queryRef"] not in seen_refs:
+                        seen_refs.add(sp["queryRef"])
+                        ser_projs.append(sp)
+                if len(ser_projs) > 1:
+                    raise ValueError("visual type %r supports at most one series/color column, got %d" % (v["type"], len(ser_projs)))
+                if len(vals) > 1:
+                    raise ValueError("visual type %r does not support series/color together with multiple values (%d)" % (v["type"], len(vals)))
+                proj[ser_role] = {"projections": ser_projs}
             if val_role == cat_role and cat_role in proj:
                 proj[cat_role]["projections"] += vals
             elif vals:

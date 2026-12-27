@@ -1,0 +1,10 @@
+batch,tool,default_kind,default_exact,check_mode,check_pattern
+K01-K09,dbt Core + DuckDB,accepted,view created,exact,one mismatch
+K01-K09,Great Expectations,accepted,batch accepted without expectations,exact,pair equality failed
+K01-K09,Tableau Hyper API,accepted,query succeeded,exact,one mismatch
+K07,dbt Core + DuckDB,accepted,view created,exact,query rejected timestamp on read
+K07,Great Expectations,accepted,text batch accepted,exact,strftime expectation failed
+K07,Tableau Hyper API,rejected,typed timestamp conversion rejected,exact,unneeded
+K10-K18,dbt Core + DuckDB,accepted,build succeeded,paired_counts,^mismatches planted=([1-9][0-9]*) repaired=0$
+K10-K18,Great Expectations,accepted,batch loaded without expectations,paired_counts,^mismatches planted=([1-9][0-9]*) repaired=0$
+K10-K18,Tableau Hyper API,accepted,query succeeded,paired_counts,^mismatches planted=([1-9][0-9]*) repaired=0$

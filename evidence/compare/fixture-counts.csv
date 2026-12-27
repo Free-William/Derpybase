@@ -1,0 +1,10 @@
+case,expected_planted,expected_repaired,fixture
+K10,1,0,evidence/compare/derpy/plants.sql
+K11,1,0,evidence/compare/derpy/plants.sql
+K12,2,0,evidence/compare/derpy/plants.sql
+K13,2,0,evidence/compare/derpy/plants.sql
+K14,1,0,evidence/compare/derpy/plants.sql
+K15,1,0,evidence/compare/derpy/plants.sql
+K16,1,0,evidence/compare/derpy/plants.sql
+K17,2,0,evidence/compare/derpy/plants.sql
+K18,2,0,evidence/compare/derpy/plants.sql

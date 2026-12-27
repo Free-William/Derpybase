@@ -2601,10 +2601,11 @@ def _compile(conn, s, req, fields, joins, known_at):
     # a fact measure with two values valid on its anchor day is a conflict (fcol), never a pick: one flag per fact row,
     # computed on the raw measures before any path aggregates them (percentile, locality, semi-additive or SQL), so the
     # planner refuses whichever path answers (NB68)
+    # Star and OBT fact pivots also preserve this marker (C97-06).
     # build_timeseries stores the same X'05' for two values in one month, so a time-series surface checks it too: left
     # out, decimal_sum swallowed the sentinel and a witnessed surface answered None where tall refused (C97-02)
     conflict = (" OR ".join('"_m_%s" IS X\'05\'' % m for m in meas)
-                if s["form"] in ("tall", "tall_partitioned", "intake", "timeseries") and meas else "0")
+                if s["form"] in ("tall", "tall_partitioned", "intake", "timeseries", "star", "obt") and meas else "0")
     if any(fields[m].get("locality") for m in meas):
         inner.append('%s AS "_loc_key"' % ent_f)
         fact_outer = ['"%s"' % d for d in dims] + ['"_loc_key"'] + ['"_m_%s" AS "%s"' % (m, m) for m in meas] + [
@@ -3508,6 +3509,22 @@ def key_filter(conn, entity_kind, expr, cutoff=None, audience="internal", valid_
     return out
 
 
+def _fact_pivot(kind, attrs, anchor):
+    """Star and OBT share tall's NB68 rule. Keep all facts, even when no value covers the day.
+    Without an anchor read every row. Multiple anchors make every fact column ambiguous."""
+    day = "CASE WHEN attr = %s THEN value END" % _qs(anchor)
+    src = ("SELECT entity, attr, value, valid_from, valid_to, COUNT(%s) OVER w AS n_days,"
+           " MAX(%s) OVER w AS anchor_day FROM current WHERE entity GLOB %s AND approval='approved'"
+           " WINDOW w AS (PARTITION BY entity)" % (day, day, _kind_like(kind)))
+    cols = []
+    for a in attrs:
+        match = "attr = %s" % _qs(a)
+        cols.append("CASE WHEN MAX(n_days) > 1 OR COUNT(CASE WHEN %s THEN 1 END) > 1 THEN X'05'"
+                    " ELSE MAX(CASE WHEN %s THEN value END) END AS %s" % (match, match, _qi(a)))
+    return ("SELECT entity, %s FROM (%s) WHERE attr = %s OR anchor_day IS NULL OR (%s) GROUP BY entity"
+            % (", ".join(cols), src, _qs(anchor), covers_day("", "anchor_day")))
+
+
 def build_star(conn, fact_kind, dim_kind, anchor_attr, join_attr, learned_at, audience="internal"):
     """Generate a star from the store: a dated dimension with surrogate keys (one row per entity and validity span),
     and a fact table whose rows carry the surrogate of the dimension row valid on the anchor date, chosen once at
@@ -3526,14 +3543,16 @@ def build_star(conn, fact_kind, dim_kind, anchor_attr, join_attr, learned_at, au
                  % (_qi(dt), cols, _kind_like(dim_kind)))
     conn.execute("CREATE INDEX %s ON %s (entity)" % (_qi(dt + "_e"), _qi(dt)))
     conn.execute("CREATE INDEX %s ON %s (dim_sk)" % (_qi(dt + "_sk"), _qi(dt)))   # the reader's d.dim_sk = f.dim_sk
-    fcols = ", ".join("MAX(CASE WHEN attr='%s' THEN value END) AS \"%s\"" % (a, a) for a in fa)
-    conn.execute("CREATE TABLE %s AS SELECT entity, %s, NULL AS dim_sk, NULL AS _dim_state FROM current WHERE entity GLOB %s"
-                 " AND approval='approved' GROUP BY entity" % (_qi(ft), fcols, _kind_like(fact_kind)))
+    conn.execute("CREATE TABLE %s AS SELECT p.*, NULL AS dim_sk, NULL AS _dim_state FROM (%s) p"
+                 % (_qi(ft), _fact_pivot(fact_kind, fa, anchor_attr)))
     # Every fact row's dimension rows valid on its anchor date, in one set-based pass over the indexed dimension
     # (a per-row UPDATE scanned the whole fact table for each row: O(N^2), NB70). One hit: its key; none or two: a state.
-    hits = "FROM %s d WHERE d.entity = f.\"%s\" AND %s" % (_qi(dt), join_attr, covers_day("d.", 'f."%s"' % anchor_attr))
-    conn.execute("UPDATE %s AS f SET (dim_sk, _dim_state) = (SELECT CASE WHEN COUNT(*) = 1 THEN MAX(d.dim_sk) END,"
-                 " CASE COUNT(*) WHEN 0 THEN 'none' WHEN 1 THEN 'ok' ELSE 'conflict' END %s)" % (_qi(ft), hits))
+    key, day = "f." + _qi(join_attr), "f." + _qi(anchor_attr)
+    ambiguous = "(%s IS X'05' OR %s IS X'05')" % (key, day)
+    hits = "FROM %s d WHERE d.entity = %s AND %s" % (_qi(dt), key, covers_day("d.", day))
+    conn.execute("UPDATE %s AS f SET (dim_sk, _dim_state) = (SELECT CASE WHEN NOT %s AND COUNT(*) = 1 THEN MAX(d.dim_sk) END,"
+                 " CASE WHEN %s THEN 'conflict' WHEN COUNT(*) = 0 THEN 'none' WHEN COUNT(*) = 1 THEN 'ok' ELSE 'conflict' END %s)"
+                 % (_qi(ft), ambiguous, ambiguous, hits))
     rows = [("surface:star", kk, v) for kk, v in (
         ("tier", "S3"), ("form", "star"), ("sql_object", "%s|%s" % (ft, dt)), ("covers", "|".join(fa + da)),
         ("covers_kinds", "%s|%s" % (fact_kind, dim_kind)), ("built_at", str(rev)), ("clocks", "current"),
@@ -3687,8 +3706,8 @@ def build_obt(conn, fact_kind, columns, anchor_attr, learned_at, audience="inter
     Column names: the fact's own attributes, "kind.attr", "_has_kind.attr" (the entity has it at some date) and
     "kind._key". Two valid values are stored as '(conflict)', never one picked."""
     rev = data_revision(conn)
-    facts = _approved(conn, fact_kind)
     fa = _kind_attrs(conn, fact_kind)
+    facts = conn.execute(_fact_pivot(fact_kind, fa, anchor_attr)).fetchall() if fa else []
     paths, data = {}, {}
     columns = {kk: list(v) for kk, v in columns.items()}
     for kind in list(columns):
@@ -3711,12 +3730,13 @@ def build_obt(conn, fact_kind, columns, anchor_attr, learned_at, audience="inter
     conn.execute("DROP TABLE IF EXISTS " + _qi(name))
     conn.execute("CREATE TABLE %s (entity TEXT, %s)" % (_qi(name), ", ".join('"%s"' % c for c in cols)))
     out = []
-    for e, by_attr in sorted(facts.items()):
-        row = {a: by_attr[a][0][0] if a in by_attr else None for a in fa}
+    for e, *values in facts:
+        row = dict(zip(fa, values))
         at = row.get(anchor_attr)
         for kind, attrs in columns.items():
             pth = paths[kind]
-            key, conflict = row.get(pth[0]["join_from"]), False
+            key = row.get(pth[0]["join_from"])
+            conflict = isinstance(key, bytes) or isinstance(at, bytes)
             for h in pth[1:]:
                 vals = [v for v, vf, vt in data[h["from"]].get(key, {}).get(h["join_from"], []) if _valid_on(vf, vt, at)]
                 conflict = conflict or len(vals) > 1

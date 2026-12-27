@@ -402,11 +402,49 @@ def _sql_valid_iso_day(dv):
     ) % (dv, dv, dv, y_int, m_int, d_int, last_day)
 
 
+_SQL_ARITH_WORDS = {"plus", "minus", "times", "divided by"}
+
+
 def _sql_coalesce(xs):
-    xs = [x for x in xs if x]
-    if not xs:
+    uniq = list(dict.fromkeys(x for x in xs if x))
+    if not uniq:
         return None
-    return xs[0] if len(xs) == 1 else "COALESCE(%s)" % ", ".join(xs)
+    return uniq[0] if len(uniq) == 1 else "COALESCE(%s)" % ", ".join(uniq)
+
+
+def _lazy_limit(outer_held, outer_limit, inner_limit):
+    """Select an arithmetic range-limit signal lazily when an outer hold wraps an inner value."""
+    if outer_limit is None and inner_limit is None:
+        return None
+    if outer_held is None:
+        return _sql_coalesce([outer_limit, inner_limit])
+    return "(CASE WHEN %s THEN %s ELSE %s END)" % (outer_held, outer_limit or "NULL", inner_limit or "NULL")
+
+
+def _sql_strict_limit(hpreds, notes, limits, own_l=None, *, parts=None, null_is_hold=False):
+    """Propagate runtime SQLite arithmetic range-limit holds across strict words without turning ordinary holds into limits."""
+    cands = [x for x in limits if x] + ([own_l] if own_l else [])
+    if not cands:
+        return None
+    raw = _sql_coalesce(cands)
+    if not any(limits):
+        return raw
+    distinct = {
+        (hp, r, l, p if null_is_hold and hp is None else None)
+        for hp, r, l, p in zip(hpreds, notes, limits, parts or [None] * len(hpreds))
+        if hp is not None or l is not None or (null_is_hold and p is not None)
+    }
+    if len(distinct) <= 1:
+        return raw
+    ord_hs = []
+    for i, (hp, l) in enumerate(zip(hpreds, limits)):
+        if hp is not None:
+            ord_hs.append(hp if l is None else "(%s AND (%s) IS NULL)" % (hp, l))
+        elif null_is_hold and parts is not None:
+            ord_hs.append("(%s IS NULL)" % parts[i])
+    if not ord_hs:
+        return raw
+    return "(CASE WHEN NOT (%s) THEN %s END)" % (_sql_any_pred(ord_hs), raw)
 
 
 def _sql_any_pred(ps):
@@ -1138,19 +1176,20 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
         raise NoSQL("%s takes %d things and gives %s; SQL here reads one row and gives one value" % (program, len(takes), p["gives"]))
     tpl = templates(T, "sql")
     reasons = templates(T, "sql reason")
+    limit_tpl = templates(T, "sql limit")
     if not _row_has_reason_channel(T, program, scope):
-        reasons = {k: v for k, v in reasons.items() if k not in _SQL_HELD2_WORDS}
+        reasons = {k: v for k, v in reasons.items() if k not in _SQL_HELD2_WORDS or k in _SQL_ARITH_WORDS}
     layers = _Layers()
     table_ctx = (table, schema, table_cols)
     root_row = _SqlRow("source", scalar_col=takes[0])
-    got = _sql_value(T, tpl, reasons, program, scope, p["gives"], {takes[0]: root_row}, layers, table_ctx, (program,))
+    got = _sql_value(T, tpl, reasons, program, scope, p["gives"], {takes[0]: root_row}, layers, table_ctx, (program,), limit_tpl)
     if isinstance(got, _SqlRowKeys):
         raise NoSQL("the word 'keys of' has no standalone SQL yet (%s)" % program)
     if isinstance(got, _SqlRow):
         got = _serialize_row_json(got, tpl, reasons, layers, table_ctx, program, allow_missing_cols_hold=False)
     elif isinstance(got, _SqlJsonMixed):
         got = _resolve_mixed_top_level(got, tpl, reasons, layers, table_ctx, program)
-    expr, _held, reason, _eager = got
+    expr, _held, reason, _eager, _limit = got
     fields = list(layers.inputs.keys())
     tref = _sql_table_ref(table, schema)
     source = tref + " AS src"
@@ -1166,8 +1205,8 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
             tref, check, ", ".join(aliases))
     if not layers and layers.inputs and keys is None:
         # A direct field read has no intermediate SELECT to bind an input alias.
-        got = _sql_value(T, tpl, reasons, program, scope, p["gives"], {takes[0]: root_row}, None, table_ctx, (program,))
-        expr, _held, reason, _eager = _row_as_scalar(got, None, program, p["gives"])
+        got = _sql_value(T, tpl, reasons, program, scope, p["gives"], {takes[0]: root_row}, None, table_ctx, (program,), limit_tpl)
+        expr, _held, reason, _eager, _limit = _row_as_scalar(got, None, program, p["gives"])
     # A consumer such as NOT can turn a rejected date into a real answer.
     if reason:
         expr = "(CASE WHEN %s IS NULL THEN %s END)" % (reason, expr)
@@ -1219,7 +1258,7 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
         inputs = ["%s AS rowid" % ord_expr] + [
             "src.%s AS %s" % (_q(name), _q(alias)) for name, alias in layers.inputs.items()]
         ctes = ['%s AS MATERIALIZED (SELECT %s FROM %s)' % (layer(0), ", ".join(inputs), source)]
-    for i, (value, held_col, why, eager) in enumerate(layers):
+    for i, (value, held_col, why, eager, limit) in enumerate(layers):
         extra = ""
         if held_col is not None:
             extra += ", %s AS %s" % (held_col, _q(_STEP % ("h", i)))
@@ -1227,6 +1266,8 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
             extra += ", %s AS %s" % (why, _q(_STEP % ("r", i)))
         if eager is not None:
             extra += ", %s AS %s" % (eager, _q(_STEP % ("e", i)))
+        if limit is not None:
+            extra += ", %s AS %s" % (limit, _q(_STEP % ("l", i)))
         ctes.append('%s AS MATERIALIZED (SELECT src.*, %s AS %s%s FROM %s AS src)'
                     % (layer(i + 1), value, _q(_STEP % ("v", i)), extra, layer(i)))
     order_by = " ORDER BY src.rowid ASC" if (order_col is not None or keys is not None or explicit_order) else ""
@@ -1245,17 +1286,20 @@ class _Layers(list):
         self.bool_flags = {}
 
 
-def _layer(layers, value, held_col=None, reason=None, eager=None, null_means_held=False):
-    """Put a worked-out step in its own layer and hand back (value, held_pred, reason, eager).
+def _layer(layers, value, held_col=None, reason=None, eager=None, null_means_held=False, limit=None):
+    """Put a worked-out step in its own layer and hand back (value, held_pred, reason, eager, limit).
 
     Steps that never produce a plain blank (all SQL arithmetic, comparison and date-part words) reuse
     `(v IS NULL)` as their held predicate, emitting zero extra CTE columns so pure chains stay compact (BP1).
+    When `limit == reason` (pure arithmetic overflow chains), `limit` reuses the `r` column without emitting `l`.
     Only words that can yield both a plain blank and a hold (`day of month`, `either`) emit a separate `h` column.
     """
-    if layers is None or (value.startswith("src.") and held_col is None and reason is None and eager is None):
-        return value, None, None, None
+    if layers is None or (value.startswith("src.") and held_col is None and reason is None and eager is None and limit is None):
+        return value, None, None, None, None
     i = len(layers)
-    layers.append((value, held_col, reason, eager))
+    same_rl = (limit is not None and reason is not None and limit == reason)
+    limit_col = None if same_rl else limit
+    layers.append((value, held_col, reason, eager, limit_col))
     v_ref = "src." + _q(_STEP % ("v", i))
     if held_col is not None:
         h_pred = "(src.%s IS NOT NULL)" % _q(_STEP % ("h", i))
@@ -1265,7 +1309,8 @@ def _layer(layers, value, held_col=None, reason=None, eager=None, null_means_hel
         h_pred = None
     r_ref = ("src." + _q(_STEP % ("r", i))) if reason is not None else None
     e_ref = ("src." + _q(_STEP % ("e", i))) if eager is not None else None
-    return v_ref, h_pred, r_ref, e_ref
+    l_ref = r_ref if same_rl else (("src." + _q(_STEP % ("l", i))) if limit_col is not None else None)
+    return v_ref, h_pred, r_ref, e_ref, l_ref
 
 
 def _ctx(T, key, scope):
@@ -1303,9 +1348,9 @@ class _StaticBool(str):
 
 
 def _static_bool_of(sc):
-    if isinstance(sc, tuple) and len(sc) == 4:
-        v, hp, r, e = sc
-        if isinstance(v, _StaticBool) and hp is None and r is None and e is None:
+    if isinstance(sc, tuple) and len(sc) == 5:
+        v, hp, r, e, l = sc
+        if isinstance(v, _StaticBool) and hp is None and r is None and e is None and l is None:
             return v == "1"
     return None
 
@@ -1315,7 +1360,7 @@ class _SqlRow:
     _next_id = 0
 
     def __init__(self, kind, *, scalar_col=None, fields=None, base=None, overrides=None,
-                 cond=None, if_true=None, if_false=None, held=None, reason=None, eager=None):
+                 cond=None, if_true=None, if_false=None, held=None, reason=None, eager=None, limit=None):
         _SqlRow._next_id += 1
         self.uid = _SqlRow._next_id
         self.kind = kind
@@ -1329,14 +1374,16 @@ class _SqlRow:
         self.held = held
         self.reason = reason
         self.eager = eager
+        self.limit = limit
 
-    def with_hold(self, held, reason, eager):
+    def with_hold(self, held, reason, eager, limit=None):
         return _SqlRow(
             self.kind, scalar_col=self.scalar_col, fields=self.fields, base=self.base,
             overrides=self.overrides, cond=self.cond, if_true=self.if_true, if_false=self.if_false,
             held=_sql_any_pred([held, self.held]),
             reason=_sql_coalesce([reason, self.reason]),
             eager=_sql_coalesce([eager, self.eager]),
+            limit=_lazy_limit(held, limit, self.limit),
         )
 
 
@@ -1350,7 +1397,7 @@ class _SqlJsonMixed:
     """Runtime `either` (optionally wrapped in `held when`) mixing a row arm and a scalar arm."""
     _next_id = 0
 
-    def __init__(self, cond, if_true, if_false, *, held=None, reason=None, eager=None):
+    def __init__(self, cond, if_true, if_false, *, held=None, reason=None, eager=None, limit=None):
         _SqlJsonMixed._next_id += 1
         self.uid = _SqlJsonMixed._next_id
         self.cond = cond
@@ -1359,13 +1406,15 @@ class _SqlJsonMixed:
         self.held = held
         self.reason = reason
         self.eager = eager
+        self.limit = limit
 
-    def with_hold(self, held, reason, eager):
+    def with_hold(self, held, reason, eager, limit=None):
         return _SqlJsonMixed(
             self.cond, self.if_true, self.if_false,
             held=_sql_any_pred([held, self.held]),
             reason=_sql_coalesce([reason, self.reason]),
             eager=_sql_coalesce([eager, self.eager]),
+            limit=_lazy_limit(held, limit, self.limit),
         )
 
 
@@ -1458,7 +1507,7 @@ def _sql_has_column(table, schema, needle_sql):
 def _row_as_scalar(val, layers, program, word):
     if isinstance(val, _SqlRow):
         if val.kind == "source" and val.scalar_col is not None and val.held is None:
-            return _column(val.scalar_col, layers), None, None, None
+            return _column(val.scalar_col, layers), None, None, None, None
         raise NoSQL("%s hands a row to scalar word %r in SQL" % (program, word))
     if isinstance(val, _SqlJsonMixed):
         raise NoSQL("%s hands a mixed row/scalar value to scalar word %r in SQL" % (program, word))
@@ -1467,12 +1516,12 @@ def _row_as_scalar(val, layers, program, word):
     return val
 
 
-def _wrap_row_hold(val, r_held, r_reason, r_eager, layers):
-    if r_held is None and r_reason is None and r_eager is None:
+def _wrap_row_hold(val, r_held, r_reason, r_eager, layers, r_limit=None):
+    if r_held is None and r_reason is None and r_eager is None and r_limit is None:
         return val
     if isinstance(val, (_SqlRow, _SqlJsonMixed)):
-        return val.with_hold(r_held, r_reason, r_eager)
-    v, hp, r, e = val
+        return val.with_hold(r_held, r_reason, r_eager, r_limit)
+    v, hp, r, e, l = val
     bf = _row_bool_flag(layers, v)
     v2 = "(CASE WHEN %s THEN NULL ELSE %s END)" % (r_held, v) if r_held else v
     if r_held and hp:
@@ -1485,7 +1534,8 @@ def _wrap_row_hold(val, r_held, r_reason, r_eager, layers):
         h_col = None
     r2 = _sql_coalesce([r_reason, r])
     e2 = _sql_coalesce([r_eager, e])
-    out = _layer(layers, v2, held_col=h_col, reason=r2, eager=e2, null_means_held=False)
+    l2 = _lazy_limit(r_held, r_limit, l)
+    out = _layer(layers, v2, held_col=h_col, reason=r2, eager=e2, null_means_held=False, limit=l2)
     if bf and layers is not None:
         layers.bool_flags[out[0]] = bf
     return out
@@ -1495,56 +1545,57 @@ def _row_get_field(row, col, tpl, reasons, layers, table_ctx, program):
     if row.kind in ("new", "overlay"):
         row = _projection_row(row, col)
     if row.kind == "source":
-        got = (_column(col, layers), None, None, None)
-        return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
+        got = (_column(col, layers), None, None, None, None)
+        return _wrap_row_hold(got, row.held, row.reason, row.eager, layers, row.limit)
     if row.kind == "new":
         if col in row.fields:
-            return _wrap_row_hold(row.fields[col], row.held, row.reason, row.eager, layers)
+            return _wrap_row_hold(row.fields[col], row.held, row.reason, row.eager, layers, row.limit)
         mismatch = dl.field_spelling(row.fields, col)
         if mismatch is not None:
             got = _layer(layers, "NULL", held_col="1", reason=_sql_lit(mismatch.note), null_means_held=False)
-            return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
+            return _wrap_row_hold(got, row.held, row.reason, row.eager, layers, row.limit)
         raise NoSQL("field %r is not in constructed row (%s)" % (col, program))
     if row.kind == "overlay":
         got = row.overrides[col] if col in row.overrides else _row_get_field(
             row.base, col, tpl, reasons, layers, table_ctx, program,
         )
-        return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
+        return _wrap_row_hold(got, row.held, row.reason, row.eager, layers, row.limit)
     if row.kind == "either":
         tv = _row_get_field(row.if_true, col, tpl, reasons, layers, table_ctx, program)
         fv = _row_get_field(row.if_false, col, tpl, reasons, layers, table_ctx, program)
-        cv, ch, cr, ce = row.cond
+        cv, ch, cr, ce, cl = row.cond
         same = (tv is fv) or (
             not isinstance(tv, (_SqlRow, _SqlJsonMixed)) and not isinstance(fv, (_SqlRow, _SqlJsonMixed))
             and tv == fv and _row_bool_flag(layers, tv[0]) == _row_bool_flag(layers, fv[0])
         )
-        if same and ch is None and cr is None and ce is None:
-            return _wrap_row_hold(tv, row.held, row.reason, row.eager, layers)
+        if same and ch is None and cr is None and ce is None and cl is None:
+            return _wrap_row_hold(tv, row.held, row.reason, row.eager, layers, row.limit)
         if isinstance(tv, _SqlRow) and isinstance(fv, _SqlRow):
             got = _SqlRow("either", cond=row.cond, if_true=tv, if_false=fv)
-            return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
+            return _wrap_row_hold(got, row.held, row.reason, row.eager, layers, row.limit)
         if isinstance(tv, (_SqlRow, _SqlJsonMixed)) or isinstance(fv, (_SqlRow, _SqlJsonMixed)):
             got = _SqlJsonMixed(row.cond, tv, fv)
-            return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
-        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
-            "either", tpl, reasons, [cv, tv[0], fv[0]], [ch, tv[1], fv[1]], [cr, tv[2], fv[2]], [ce, tv[3], fv[3]],
+            return _wrap_row_hold(got, row.held, row.reason, row.eager, layers, row.limit)
+        val, h_col, r_col, e_col, l_col, nmh = _sql_apply_scalar_with_limit(
+            "either", tpl, reasons, [cv, tv[0], fv[0]], [ch, tv[1], fv[1]],
+            [cr, tv[2], fv[2]], [ce, tv[3], fv[3]], [cl, tv[4], fv[4]],
         )
-        got = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+        got = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh, limit=l_col)
         bf = _sql_bool_either(cv, _row_bool_flag(layers, tv[0]), _row_bool_flag(layers, fv[0]))
         if bf and layers is not None:
             layers.bool_flags[got[0]] = bf
-        return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
+        return _wrap_row_hold(got, row.held, row.reason, row.eager, layers, row.limit)
     raise NoSQL("unsupported row shape %r in SQL (%s)" % (row.kind, program))
 
 
 def _row_has_key(row, needle_const, needle_sc, tpl, reasons, layers, table_ctx, program):
-    nv, nh, nr, ne = needle_sc
-    no_hold = (row.held is None and nh is None and nr is None and ne is None)
+    nv, nh, nr, ne, nl = needle_sc
+    no_hold = (row.held is None and nh is None and nr is None and ne is None and nl is None and row.limit is None)
     if row.kind == "source":
         table, schema, table_cols = table_ctx
         if table_cols is not None:
             if needle_const is not None and no_hold:
-                return _StaticBool("1" if needle_const in table_cols else "0"), None, None, None
+                return _StaticBool("1" if needle_const in table_cols else "0"), None, None, None, None
             val = "0" if not table_cols else "COALESCE((+(%s)) COLLATE BINARY IN (%s), 0)" % (
                 nv, ", ".join(_sql_lit(c) for c in table_cols),
             )
@@ -1557,10 +1608,11 @@ def _row_has_key(row, needle_const, needle_sc, tpl, reasons, layers, table_ctx, 
         else:
             h_col = None
         return _layer(layers, val, held_col=h_col, reason=_sql_coalesce([row.reason, nr]),
-                      eager=_sql_coalesce([row.eager, ne]), null_means_held=False)
+                      eager=_sql_coalesce([row.eager, ne]), null_means_held=False,
+                      limit=_sql_strict_limit([row.held, nh], [row.reason, nr], [row.limit, nl]))
     if row.kind == "new":
         if needle_const is not None and no_hold:
-            return _StaticBool("1" if needle_const in row.fields else "0"), None, None, None
+            return _StaticBool("1" if needle_const in row.fields else "0"), None, None, None, None
         val = "0" if not row.fields else "COALESCE((+(%s)) COLLATE BINARY IN (%s), 0)" % (
             nv, ", ".join(_sql_lit(c) for c in row.fields),
         )
@@ -1571,41 +1623,44 @@ def _row_has_key(row, needle_const, needle_sc, tpl, reasons, layers, table_ctx, 
         else:
             h_col = None
         return _layer(layers, val, held_col=h_col, reason=_sql_coalesce([row.reason, nr]),
-                      eager=_sql_coalesce([row.eager, ne]), null_means_held=False)
+                      eager=_sql_coalesce([row.eager, ne]), null_means_held=False,
+                      limit=_sql_strict_limit([row.held, nh], [row.reason, nr], [row.limit, nl]))
     if row.kind == "overlay":
         if needle_const is not None:
             if needle_const in row.overrides:
                 if no_hold:
-                    return _StaticBool("1"), None, None, None
+                    return _StaticBool("1"), None, None, None, None
                 hp = _sql_any_pred([row.held, nh])
                 val = "(CASE WHEN %s THEN NULL ELSE 1 END)" % hp if hp else "1"
                 h_col = "(CASE WHEN %s THEN 1 END)" % hp if hp else None
                 return _layer(layers, val, held_col=h_col, reason=_sql_coalesce([row.reason, nr]),
-                              eager=_sql_coalesce([row.eager, ne]), null_means_held=False)
+                              eager=_sql_coalesce([row.eager, ne]), null_means_held=False,
+                              limit=_sql_strict_limit([row.held, nh], [row.reason, nr], [row.limit, nl]))
             got = _row_has_key(row.base, needle_const, needle_sc, tpl, reasons, layers, table_ctx, program)
-            return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
+            return _wrap_row_hold(got, row.held, row.reason, row.eager, layers, row.limit)
         base_sc = _row_has_key(row.base, None, needle_sc, tpl, reasons, layers, table_ctx, program)
         ov_val = "0" if not row.overrides else "COALESCE((+(%s)) COLLATE BINARY IN (%s), 0)" % (
             nv, ", ".join(_sql_lit(c) for c in row.overrides),
         )
-        ov_sc = (ov_val, nh, nr, ne)
-        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+        ov_sc = (ov_val, nh, nr, ne, nl)
+        val, h_col, r_col, e_col, l_col, nmh = _sql_apply_scalar_with_limit(
             "any of", tpl, reasons, [ov_sc[0], base_sc[0]], [ov_sc[1], base_sc[1]],
-            [ov_sc[2], base_sc[2]], [ov_sc[3], base_sc[3]],
+            [ov_sc[2], base_sc[2]], [ov_sc[3], base_sc[3]], [ov_sc[4], base_sc[4]],
         )
-        got = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
-        return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
+        got = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh, limit=l_col)
+        return _wrap_row_hold(got, row.held, row.reason, row.eager, layers, row.limit)
     if row.kind == "either":
         ts = _row_has_key(row.if_true, needle_const, needle_sc, tpl, reasons, layers, table_ctx, program)
         fs = _row_has_key(row.if_false, needle_const, needle_sc, tpl, reasons, layers, table_ctx, program)
-        cv, ch, cr, ce = row.cond
-        if ts == fs and ch is None and cr is None and ce is None:
-            return _wrap_row_hold(ts, row.held, row.reason, row.eager, layers)
-        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
-            "either", tpl, reasons, [cv, ts[0], fs[0]], [ch, ts[1], fs[1]], [cr, ts[2], fs[2]], [ce, ts[3], fs[3]],
+        cv, ch, cr, ce, cl = row.cond
+        if ts == fs and ch is None and cr is None and ce is None and cl is None:
+            return _wrap_row_hold(ts, row.held, row.reason, row.eager, layers, row.limit)
+        val, h_col, r_col, e_col, l_col, nmh = _sql_apply_scalar_with_limit(
+            "either", tpl, reasons, [cv, ts[0], fs[0]], [ch, ts[1], fs[1]],
+            [cr, ts[2], fs[2]], [ce, ts[3], fs[3]], [cl, ts[4], fs[4]],
         )
-        got = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
-        return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
+        got = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh, limit=l_col)
+        return _wrap_row_hold(got, row.held, row.reason, row.eager, layers, row.limit)
     raise NoSQL("unsupported row shape %r in SQL (%s)" % (row.kind, program))
 
 
@@ -1635,7 +1690,7 @@ def _row_push_overrides(row, overrides):
             "either", cond=row.cond,
             if_true=_row_push_overrides(row.if_true, overrides),
             if_false=_row_push_overrides(row.if_false, overrides),
-            held=row.held, reason=row.reason, eager=row.eager,
+            held=row.held, reason=row.reason, eager=row.eager, limit=row.limit,
         )
     return _SqlRow("overlay", base=row, overrides=dict(overrides))
 
@@ -1650,18 +1705,19 @@ def _resolve_mixed_top_level(mixed, tpl, reasons, layers, table_ctx, program):
         return arm
     ts = to_top(mixed.if_true)
     fs = to_top(mixed.if_false)
-    cv, ch, cr, ce = mixed.cond
-    val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
-        "either", tpl, reasons, [cv, ts[0], fs[0]], [ch, ts[1], fs[1]], [cr, ts[2], fs[2]], [ce, ts[3], fs[3]],
+    cv, ch, cr, ce, cl = mixed.cond
+    val, h_col, r_col, e_col, l_col, nmh = _sql_apply_scalar_with_limit(
+        "either", tpl, reasons, [cv, ts[0], fs[0]], [ch, ts[1], fs[1]],
+        [cr, ts[2], fs[2]], [ce, ts[3], fs[3]], [cl, ts[4], fs[4]],
     )
-    got = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
-    return _wrap_row_hold(got, mixed.held, mixed.reason, mixed.eager, layers)
+    got = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh, limit=l_col)
+    return _wrap_row_hold(got, mixed.held, mixed.reason, mixed.eager, layers, mixed.limit)
 
 
 def _serialize_scalar_json_text(sc, layers, program, field_name):
     """Serialize a scalar arm of a mixed `either` into valid JSON text (with BLOB & REAL fidelity guards)."""
-    v, hp, r, e = sc
-    if hp is not None or r is not None or e is not None:
+    v, hp, r, e, l = sc
+    if hp is not None or r is not None or e is not None or l is not None:
         raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (field_name, program))
     bf = _row_bool_flag(layers, v)
     b_check = None if _sql_is_plain_literal(v) else ("typeof(%s) = 'blob'" % v)
@@ -1678,10 +1734,10 @@ def _serialize_scalar_json_text(sc, layers, program, field_name):
 
 def _serialize_mixed_json(mixed, tpl, reasons, layers, table_ctx, program, field_name, *, allow_missing_cols_hold=False):
     """Serialize a `_SqlJsonMixed` into valid JSON text for embedding via `json(...)` inside an outer row."""
-    if mixed.held is not None or mixed.reason is not None or mixed.eager is not None:
+    if mixed.held is not None or mixed.reason is not None or mixed.eager is not None or mixed.limit is not None:
         raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (field_name, program))
-    cv, ch, cr, ce = mixed.cond
-    if ch is not None or cr is not None or ce is not None:
+    cv, ch, cr, ce, cl = mixed.cond
+    if ch is not None or cr is not None or ce is not None or cl is not None:
         raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (field_name, program))
     def to_json_text(arm):
         if isinstance(arm, _SqlRow):
@@ -1691,10 +1747,11 @@ def _serialize_mixed_json(mixed, tpl, reasons, layers, table_ctx, program, field
         return _serialize_scalar_json_text(arm, layers, program, field_name)
     ts = to_json_text(mixed.if_true)
     fs = to_json_text(mixed.if_false)
-    val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
-        "either", tpl, reasons, [cv, ts[0], fs[0]], [None, ts[1], fs[1]], [None, ts[2], fs[2]], [None, ts[3], fs[3]],
+    val, h_col, r_col, e_col, l_col, nmh = _sql_apply_scalar_with_limit(
+        "either", tpl, reasons, [cv, ts[0], fs[0]], [None, ts[1], fs[1]],
+        [None, ts[2], fs[2]], [None, ts[3], fs[3]], [None, ts[4], fs[4]],
     )
-    return _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+    return _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh, limit=l_col)
 
 
 def _serialize_row_json(row, tpl, reasons, layers, table_ctx, program, *, allow_missing_cols_hold=False):
@@ -1704,16 +1761,17 @@ def _serialize_row_json(row, tpl, reasons, layers, table_ctx, program, *, allow_
                                  allow_missing_cols_hold=allow_missing_cols_hold)
         fs = _serialize_row_json(row.if_false, tpl, reasons, layers, table_ctx, program,
                                  allow_missing_cols_hold=allow_missing_cols_hold)
-        cv, ch, cr, ce = row.cond
-        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
-            "either", tpl, reasons, [cv, ts[0], fs[0]], [ch, ts[1], fs[1]], [cr, ts[2], fs[2]], [ce, ts[3], fs[3]],
+        cv, ch, cr, ce, cl = row.cond
+        val, h_col, r_col, e_col, l_col, nmh = _sql_apply_scalar_with_limit(
+            "either", tpl, reasons, [cv, ts[0], fs[0]], [ch, ts[1], fs[1]],
+            [cr, ts[2], fs[2]], [ce, ts[3], fs[3]], [cl, ts[4], fs[4]],
         )
-        got = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
-        return _wrap_row_hold(got, row.held, row.reason, row.eager, layers)
+        got = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh, limit=l_col)
+        return _wrap_row_hold(got, row.held, row.reason, row.eager, layers, row.limit)
     if row.kind == "overlay" and row.base.kind == "either":
         pushed = _row_push_overrides(row.base, row.overrides)
-        if row.held is not None or row.reason is not None or row.eager is not None:
-            pushed = pushed.with_hold(row.held, row.reason, row.eager)
+        if row.held is not None or row.reason is not None or row.eager is not None or row.limit is not None:
+            pushed = pushed.with_hold(row.held, row.reason, row.eager, row.limit)
         return _serialize_row_json(pushed, tpl, reasons, layers, table_ctx, program,
                                    allow_missing_cols_hold=allow_missing_cols_hold)
     _table, _schema, table_cols = table_ctx
@@ -1726,12 +1784,12 @@ def _serialize_row_json(row, tpl, reasons, layers, table_ctx, program, *, allow_
     json_pairs = []
     blob_checks = []
     real_checks = []
-    nested_hs, nested_rs, nested_es = [], [], []
+    nested_hs, nested_rs, nested_es, nested_ls = [], [], [], []
     for k, item in flat.items():
         if isinstance(item, tuple) and len(item) == 2 and item[0] is _SOURCE_COL_MARKER:
-            item = (_column(item[1], layers), None, None, None)
+            item = (_column(item[1], layers), None, None, None, None)
         if isinstance(item, _SqlRow):
-            nv, nh, nr, ne = _serialize_row_json(
+            nv, nh, nr, ne, nl = _serialize_row_json(
                 item, tpl, reasons, layers, table_ctx, program, allow_missing_cols_hold=allow_missing_cols_hold,
             )
             if nh is not None:
@@ -1740,9 +1798,11 @@ def _serialize_row_json(row, tpl, reasons, layers, table_ctx, program, *, allow_
                 nested_rs.append(nr)
             if ne is not None:
                 nested_es.append(ne)
+            if nl is not None:
+                nested_ls.append(nl)
             json_pairs.append((_sql_lit(k), "json(%s)" % nv))
         elif isinstance(item, _SqlJsonMixed):
-            nv, nh, nr, ne = _serialize_mixed_json(
+            nv, nh, nr, ne, nl = _serialize_mixed_json(
                 item, tpl, reasons, layers, table_ctx, program, k, allow_missing_cols_hold=allow_missing_cols_hold,
             )
             if nh is not None:
@@ -1751,10 +1811,12 @@ def _serialize_row_json(row, tpl, reasons, layers, table_ctx, program, *, allow_
                 nested_rs.append(nr)
             if ne is not None:
                 nested_es.append(ne)
+            if nl is not None:
+                nested_ls.append(nl)
             json_pairs.append((_sql_lit(k), "json(%s)" % nv))
         else:
-            v, hp, r, e = item
-            if hp is not None or r is not None or e is not None:
+            v, hp, r, e, l = item
+            if hp is not None or r is not None or e is not None or l is not None:
                 if row.held is None:
                     raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (k, program))
                 if hp is not None:
@@ -1766,6 +1828,8 @@ def _serialize_row_json(row, tpl, reasons, layers, table_ctx, program, *, allow_
                     nested_rs.append(issue)
                 if e is not None:
                     nested_es.append(e)
+                if l is not None:
+                    nested_ls.append(l)
             if not _sql_is_plain_literal(v):
                 blob_checks.append("typeof(%s) = 'blob'" % v)
                 real_checks.append(_sql_json_bad_real(v))
@@ -1773,7 +1837,7 @@ def _serialize_row_json(row, tpl, reasons, layers, table_ctx, program, *, allow_
             json_pairs.append((_sql_lit(k), _sql_json_value_expr(v, bf)))
 
     def mat_flag(expr):
-        ref, _, _, _ = _layer(layers, expr, null_means_held=False)
+        ref, _, _, _, _ = _layer(layers, expr, null_means_held=False)
         return ref
 
     blob_pred = _sql_chunk_any_pred(blob_checks, mat_flag)
@@ -1783,15 +1847,16 @@ def _serialize_row_json(row, tpl, reasons, layers, table_ctx, program, *, allow_
     all_h_raw = _sql_any_pred([row.held] + nested_hs + [blob_pred, real_pred])
     all_r_raw = _sql_coalesce([row.reason] + nested_rs + [blob_reason, real_reason])
     all_e_raw = _sql_coalesce([row.eager] + nested_es)
+    all_l_raw = _lazy_limit(row.held, row.limit, _sql_coalesce(nested_ls))
 
     # Materialize combined guard once so wide chunked objects never repeat the predicate tree.
     if all_h_raw:
-        _, all_h, all_r, all_e = _layer(
+        _, all_h, all_r, all_e, all_l = _layer(
             layers, "NULL", held_col="(CASE WHEN %s THEN 1 END)" % all_h_raw,
-            reason=all_r_raw, eager=all_e_raw, null_means_held=False,
+            reason=all_r_raw, eager=all_e_raw, null_means_held=False, limit=all_l_raw,
         )
     else:
-        all_h, all_r, all_e = None, all_r_raw, all_e_raw
+        all_h, all_r, all_e, all_l = None, all_r_raw, all_e_raw, all_l_raw
 
     if not json_pairs:
         json_expr = "json_object()"
@@ -1804,7 +1869,7 @@ def _serialize_row_json(row, tpl, reasons, layers, table_ctx, program, *, allow_
             c_expr = "json_object(%s)" % ", ".join("%s, %s" % pair for pair in chunk)
             if all_h:
                 c_expr = "(CASE WHEN %s THEN NULL ELSE %s END)" % (all_h, c_expr)
-            c_ref, _, _, _ = _layer(layers, c_expr, null_means_held=False)
+            c_ref, _, _, _, _ = _layer(layers, c_expr, null_means_held=False)
             chunk_refs.append(c_ref)
         slices = _sql_concat(["SUBSTR(%s, 2, LENGTH(%s) - 2)" % (c, c) for c in chunk_refs], "','")
         json_expr = "json('{' || %s || '}')" % slices
@@ -1815,7 +1880,7 @@ def _serialize_row_json(row, tpl, reasons, layers, table_ctx, program, *, allow_
     else:
         val = json_expr
         h_col = None
-    return _layer(layers, val, held_col=h_col, reason=all_r, eager=all_e, null_means_held=False)
+    return _layer(layers, val, held_col=h_col, reason=all_r, eager=all_e, null_means_held=False, limit=all_l)
 
 
 def _bind_memo_key(bindings):
@@ -1828,7 +1893,7 @@ def _bind_memo_key(bindings):
     )
 
 
-def _sql_value(T, tpl, reasons, program, scope, name, bindings, layers=None, table_ctx=None, call_stack=()):
+def _sql_value(T, tpl, reasons, program, scope, name, bindings, layers=None, table_ctx=None, call_stack=(), limit_tpl=None):
     p = T.program(program, scope)
     steps = {s["name"]: s for s in T.steps.get((p["program"], p["scope"]), [])}
     if name in bindings:
@@ -1839,7 +1904,7 @@ def _sql_value(T, tpl, reasons, program, scope, name, bindings, layers=None, tab
     key = (program, scope, name, _bind_memo_key(bindings))
     if layers is not None and key in layers.memo:
         return layers.memo[key]
-    got = _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx, call_stack)
+    got = _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx, call_stack, limit_tpl)
     if layers is not None:
         layers.memo[key] = got
     return got
@@ -1852,17 +1917,17 @@ def _group_reasons(expr, source, alias, condition, join=""):
             "WHERE %s ORDER BY issue))" % (expr, source, alias, join, condition))
 
 
-def _sql_eval_arg(T, tpl, reasons, program, scope, p, a, sl, bindings, layers, table_ctx, call_stack):
+def _sql_eval_arg(T, tpl, reasons, program, scope, p, a, sl, bindings, layers, table_ctx, call_stack, limit_tpl=None):
     k = dl.arg_kind(a)
     if sl == "program":
         raise NoSQL("%s hands a program to %r; SQL here has no lists" % (program, p["program"]))
     if k == "ctx":
-        return _sql_lit(dl.ctx_value(_ctx(T, a[1:], scope))), None, None, None
+        return _sql_lit(dl.ctx_value(_ctx(T, a[1:], scope))), None, None, None, None
     if k == "text":
-        return _sql_lit(a[1:-1]), None, None, None
+        return _sql_lit(a[1:-1]), None, None, None, None
     if k == "number":
-        return number(a), None, None, None
-    return _sql_value(T, tpl, reasons, program, scope, a, bindings, layers, table_ctx, call_stack)
+        return number(a), None, None, None, None
+    return _sql_value(T, tpl, reasons, program, scope, a, bindings, layers, table_ctx, call_stack, limit_tpl)
 
 
 def _sql_const_text(T, scope, a):
@@ -1876,16 +1941,16 @@ def _sql_const_text(T, scope, a):
 
 
 def _sql_checked_field_from_scalar(kind, col, sc, layers):
-    v, hp, r, e = sc
+    v, hp, r, e, l = sc
     val, hc, wf_r, ec, nmh = _sql_col_expr(kind, col, v, boolean=_row_bool_flag(layers, v))
-    if hp is None and r is None and e is None:
+    if hp is None and r is None and e is None and l is None:
         return _layer(layers, val, held_col=hc, reason=wf_r, eager=ec, null_means_held=nmh)
     val2 = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val) if hp else val
     r2 = ("(CASE WHEN %s THEN %s ELSE %s END)" % (hp, r or "NULL", wf_r)) if hp else _sql_coalesce([r, wf_r])
     if nmh:
-        return _layer(layers, val2, held_col=None, reason=r2, eager=e, null_means_held=True)
+        return _layer(layers, val2, held_col=None, reason=r2, eager=e, null_means_held=True, limit=l)
     hc2 = ("(CASE WHEN %s THEN 1 ELSE %s END)" % (hp, hc)) if (hp and hc) else (hp or hc)
-    return _layer(layers, val2, held_col=hc2, reason=r2, eager=e, null_means_held=False)
+    return _layer(layers, val2, held_col=hc2, reason=r2, eager=e, null_means_held=False, limit=l)
 
 
 def _id_field_mode(T, scope, col):
@@ -2065,17 +2130,29 @@ def _bool_col_expr(flag, val, held=None):
 
 
 def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=None, flags=None, choices_raw=None):
+    """Keep the five-field scalar interface for callers that do not carry limits."""
+    val, held, reason, eager, _, nullable = _sql_apply_scalar_with_limit(
+        word, tpl, reasons, parts, hpreds, notes, eagers,
+        boolean=boolean, flags=flags, choices_raw=choices_raw)
+    return val, held, reason, eager, nullable
+
+
+def _sql_apply_scalar_with_limit(word, tpl, reasons, parts, hpreds, notes, eagers, limits=None, boolean=None, limit_tpl=None, flags=None, choices_raw=None):
     # Exact blank-vs-held semantics (B34 / CK1): plain missing fields remain falsy/comparable values as in Python,
     # while held steps stay NULL through consumers (`either`, `not`, `is`, `is one of`, `both`, `any of`).
+    # `limits` carries an independent runtime arithmetic range-limit signal (NULL unless an arithmetic limit failed),
+    # selected lazily alongside values so ordinary hold display text can never impersonate an arithmetic failure (C55 S1).
     if flags is None:
         flags = [boolean] if boolean is not None else []
+    limits = limits if limits is not None else [None] * len(parts)
     if word == "either":
         cv, tv, ev = parts
         ch, th, eh = hpreds
         cr, tr, er = notes
         ce, te, ee = eagers
+        cl, tl, el = limits
         ct = _sql_truthy(cv)
-        # Mirror lazy evaluation: only the chosen branch's value, held state, reason, and eager error apply.
+        # Mirror lazy evaluation: only the chosen branch's value, held state, reason, eager error, and range limit apply.
         if ch:
             val = "(CASE WHEN %s THEN NULL WHEN %s THEN %s ELSE %s END)" % (ch, ct, tv, ev)
             h_col = "(CASE WHEN %s THEN 1 WHEN %s THEN %s ELSE %s END)" % (
@@ -2085,6 +2162,8 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
                 ch, cr or "NULL", ct, tr or "NULL", er or "NULL")) if (cr or tr or er) else None
             e_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (
                 ch, ce or "NULL", ct, te or "NULL", ee or "NULL")) if (ce or te or ee) else None
+            l_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (
+                ch, cl or "NULL", ct, tl or "NULL", el or "NULL")) if (cl or tl or el) else None
         else:
             val = fill(tpl[word], parts)
             h_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (
@@ -2092,13 +2171,15 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
                 ("(CASE WHEN %s THEN 1 END)" % eh) if eh else "NULL")) if (th or eh) else None
             r_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (ct, tr or "NULL", er or "NULL")) if (tr or er) else None
             e_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (ct, te or "NULL", ee or "NULL")) if (te or ee) else None
-        return val, h_col, r_col, e_col, False
+            l_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (ct, tl or "NULL", el or "NULL")) if (tl or el) else None
+        return val, h_col, r_col, e_col, l_col, False
 
     if word == "held when":
         cv, vv, nv = parts
         ch, vh, nh = hpreds
         cr, vr, nr = notes
         ce, ve, ne = eagers
+        cl, vl, nl = limits
         ct = _sql_truthy(cv)
         note_r = ("(CASE WHEN %s THEN %s ELSE %s END)" % (nh, nr or "NULL", nv)) if nh else nv
         v_h = ("(CASE WHEN %s THEN 1 END)" % vh) if vh else "NULL"
@@ -2108,31 +2189,37 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
             r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (ch, cr or "NULL", ct, note_r, vr or "NULL")
             e_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (
                 ch, ce or "NULL", ct, ne or "NULL", ve or "NULL")) if (ce or ne or ve) else None
+            l_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (
+                ch, cl or "NULL", ct, nl or "NULL", vl or "NULL")) if (cl or nl or vl) else None
         else:
             val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (ct, vv)
             h_col = "(CASE WHEN %s THEN 1 ELSE %s END)" % (ct, v_h)
             r_col = "(CASE WHEN %s THEN %s ELSE %s END)" % (ct, note_r, vr or "NULL")
             e_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (ct, ne or "NULL", ve or "NULL")) if (ne or ve) else None
-        return val, h_col, r_col, e_col, False
+            l_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (ct, nl or "NULL", vl or "NULL")) if (nl or vl) else None
+        return val, h_col, r_col, e_col, l_col, False
 
     if word == "unsure as":
         _kv, nv = parts
         kr, nr = notes
         ke, ne = eagers
+        kl, nl = limits
         r_col = _sql_coalesce([kr, nr, nv])
         e_col = _sql_coalesce([ke, ne])
-        return "NULL", "1", r_col, e_col, False
+        l_col = _sql_strict_limit(hpreds, notes, [kl, nl])
+        return "NULL", "1", r_col, e_col, l_col, False
 
     if word == "not":
-        v, hp, r, e = parts[0], hpreds[0], notes[0], eagers[0]
+        v, hp, r, e, l = parts[0], hpreds[0], notes[0], eagers[0], limits[0]
         vt = _sql_truthy(v)
         val = "(CASE WHEN %s THEN NULL WHEN %s THEN 0 ELSE 1 END)" % (hp, vt) if hp else fill(tpl[word], parts)
-        return val, None, r, e, (hp is not None)
+        return val, None, r, e, l, (hp is not None)
 
     if word == "is":
         hp = _sql_any_pred(hpreds)
         r = _sql_coalesce(notes)
         e = _sql_coalesce(eagers)
+        l = _sql_strict_limit(hpreds, notes, limits)
         val = fill(tpl[word], parts)
         ba = flags[0] if len(flags) > 0 else None
         bb = flags[1] if len(flags) > 1 else None
@@ -2167,10 +2254,10 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
         bad = _sql_any_pred([hp, coll])
         if bad:
             val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (bad, val)
-        return val, None, r, e, (bad is not None)
+        return val, None, r, e, l, (bad is not None)
 
     if word == "is one of":
-        hp, r, e = hpreds[0], notes[0], eagers[0]
+        hp, r, e, l = hpreds[0], notes[0], eagers[0], limits[0]
         val = fill(tpl[word], parts)
         ba = flags[0] if flags else None
         if ba is _MIXED_BOOLEAN:
@@ -2208,13 +2295,14 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
         bad = _sql_any_pred([hp, coll])
         if bad:
             val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (bad, val)
-        return val, None, r, e, (bad is not None)
+        return val, None, r, e, l, (bad is not None)
 
     if word == "both":
         av, bv = parts
         ah, bh = hpreds
         ar, br = notes
         ae, be = eagers
+        al, bl = limits
         at = _sql_truthy(av)
         bt = _sql_truthy(bv)
         any_e = _sql_coalesce([ae, be])
@@ -2222,6 +2310,7 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
         bf = ("(NOT %s AND (CASE WHEN %s THEN 0 ELSE 1 END))" % (bh, bt)) if bh else ("(CASE WHEN %s THEN 0 ELSE 1 END)" % bt)
         any_h = _sql_any_pred([ah, bh])
         any_r = _sql_coalesce([ar, br])
+        any_l = _sql_strict_limit([ah, bh], [ar, br], [al, bl])
         if ar and br and ar != br:
             # Bind each input once, even in a chain of validation steps.
             any_r = _group_reasons("issues.note", f"(SELECT {ar} AS note UNION ALL SELECT {br})",
@@ -2231,19 +2320,23 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
                 any_e, af, bf, any_h or "0")
             r_col = "(CASE WHEN %s IS NOT NULL THEN %s WHEN %s OR %s THEN NULL ELSE %s END)" % (
                 any_e, any_e, af, bf, any_r or "NULL")
-            return val, None, r_col, any_e, True
+            l_col = ("(CASE WHEN %s IS NOT NULL THEN NULL WHEN %s OR %s THEN NULL ELSE %s END)" % (
+                any_e, af, bf, any_l)) if any_l else None
+            return val, None, r_col, any_e, l_col, True
         if any_h:
             val = "(CASE WHEN %s OR %s THEN 0 WHEN %s THEN NULL ELSE 1 END)" % (af, bf, any_h)
             r_col = ("(CASE WHEN %s OR %s THEN NULL ELSE %s END)" % (af, bf, any_r)) if any_r else None
-            return val, None, r_col, None, True
+            l_col = ("(CASE WHEN %s OR %s THEN NULL ELSE %s END)" % (af, bf, any_l)) if any_l else None
+            return val, None, r_col, None, l_col, True
         val = "(CASE WHEN %s OR %s THEN 0 ELSE 1 END)" % (af, bf)
-        return val, None, None, None, False
+        return val, None, None, None, None, False
 
     if word == "any of":
         av, bv = parts
         ah, bh = hpreds
         ar, br = notes
         ae, be = eagers
+        al, bl = limits
         at_v = _sql_truthy(av)
         bt_v = _sql_truthy(bv)
         any_e = _sql_coalesce([ae, be])
@@ -2251,18 +2344,22 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
         bt = ("(NOT %s AND (CASE WHEN %s THEN 1 ELSE 0 END))" % (bh, bt_v)) if bh else ("(CASE WHEN %s THEN 1 ELSE 0 END)" % bt_v)
         any_h = _sql_any_pred([ah, bh])
         any_r = _sql_coalesce([ar, br])
+        any_l = _sql_strict_limit([ah, bh], [ar, br], [al, bl])
         if any_e:
             val = "(CASE WHEN %s IS NOT NULL THEN NULL WHEN %s OR %s THEN 1 WHEN %s THEN NULL ELSE 0 END)" % (
                 any_e, at, bt, any_h or "0")
             r_col = "(CASE WHEN %s IS NOT NULL THEN %s WHEN %s OR %s THEN NULL ELSE %s END)" % (
                 any_e, any_e, at, bt, any_r or "NULL")
-            return val, None, r_col, any_e, True
+            l_col = ("(CASE WHEN %s IS NOT NULL THEN NULL WHEN %s OR %s THEN NULL ELSE %s END)" % (
+                any_e, at, bt, any_l)) if any_l else None
+            return val, None, r_col, any_e, l_col, True
         if any_h:
             val = "(CASE WHEN %s OR %s THEN 1 WHEN %s THEN NULL ELSE 0 END)" % (at, bt, any_h)
             r_col = ("(CASE WHEN %s OR %s THEN NULL ELSE %s END)" % (at, bt, any_r)) if any_r else None
-            return val, None, r_col, None, True
+            l_col = ("(CASE WHEN %s OR %s THEN NULL ELSE %s END)" % (at, bt, any_l)) if any_l else None
+            return val, None, r_col, None, l_col, True
         val = "(CASE WHEN %s OR %s THEN 1 ELSE 0 END)" % (at, bt)
-        return val, None, None, None, False
+        return val, None, None, None, None, False
 
     if word == "day of month":
         mv, nv = parts
@@ -2291,11 +2388,12 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
         ) % (mv, nv, valid_m, n_parseable, _sql_quote_safe(nv), _sql_quote_safe(mv), valid_n, n_int)
         r_col = _sql_coalesce(notes + [own_reason])
         e_col = _sql_coalesce(eagers)
+        l_col = _sql_strict_limit(hpreds, notes, limits)
         val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (bad, val)
-        return val, h_col, r_col, e_col, False
+        return val, h_col, r_col, e_col, l_col, False
 
     if word == "month of":
-        dv, hp, r, e = parts[0], hpreds[0], notes[0], eagers[0]
+        dv, hp, r, e, l = parts[0], hpreds[0], notes[0], eagers[0], limits[0]
         valid_d = _sql_valid_iso_day(dv)
         val = "(CASE WHEN %s THEN SUBSTR(%s, 1, 7) END)" % (valid_d, dv)
         if hp:
@@ -2307,11 +2405,11 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
         if hp:
             own_reason = "(CASE WHEN NOT (%s) THEN %s END)" % (hp, own_reason)
         r_col = _sql_coalesce([r, own_reason])
-        return val, None, r_col, e, True
+        return val, None, r_col, e, l, True
 
     if word == "is empty":
         # Held values travel (matching rows/lowering.csv C53), plain NULL is empty, and non-text values hold.
-        v, hp, r, e = parts[0], hpreds[0], notes[0], eagers[0]
+        v, hp, r, e, l = parts[0], hpreds[0], notes[0], eagers[0], limits[0]
         val = fill(tpl[word], parts)
         if hp:
             val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val)
@@ -2327,20 +2425,24 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
             shown = "quote(%s)" % v
         type_reason = "(CASE WHEN %s THEN %s || ' is not text' END)" % (bad_type, shown)
         r_col = _sql_coalesce([r, type_reason])
-        return val, None, r_col, e, True
+        return val, None, r_col, e, l, True
 
     if word in ("is whole number", "always"):
-        # Ordinary holds fail the type test, but eager errors must survive it.
+        # Ordinary holds fail the type test, but eager errors and runtime SQLite arithmetic range limits must survive it.
+        # Keep range limits separate from eager errors so short-circuit booleans (`both(False, ...)`) and unselected
+        # list items (`first of` / `last of`) stay lazy.
         val = fill(tpl[word], parts)
         if word == "is whole number" and boolean:
             if boolean is _MIXED_BOOLEAN:
                 raise NoSQL("is whole number needs per-item types for mixed boolean lists")
             val = "0" if boolean == "1" else "(NOT %s AND %s)" % (boolean, val)
         e_col = _sql_coalesce(eagers)
-        if e_col:
-            val = "(CASE WHEN %s IS NULL THEN %s END)" % (e_col, val)
-            return val, None, e_col, e_col, True
-        return val, None, None, None, False
+        limit_r = limits[0] if (word == "is whole number" and limits and limits[0]) else None
+        fail = _sql_coalesce([e_col, limit_r])
+        if fail:
+            val = "(CASE WHEN %s IS NULL THEN %s END)" % (fail, val)
+            return val, None, fail, e_col, limit_r, True
+        return val, None, None, None, None, False
 
     if word in _SQL_ORDER_CMP_OPS:
         op = _SQL_ORDER_CMP_OPS[word]
@@ -2348,7 +2450,8 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
         val = "((%s) %s (%s))" % (_sql_unicode_key(a), op, _sql_unicode_key(b))
         r_col = _sql_coalesce(notes)
         e_col = _sql_coalesce(eagers)
-        return val, None, r_col, e_col, True
+        l_col = _sql_strict_limit(hpreds, notes, limits, parts=parts, null_is_hold=True)
+        return val, None, r_col, e_col, l_col, True
 
     if word in _SQL_ORDER_PICK_OPS:
         op = _SQL_ORDER_PICK_OPS[word]
@@ -2366,10 +2469,47 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
             )
         r_col = _sql_coalesce(notes)
         e_col = _sql_coalesce(eagers)
-        return val, None, r_col, e_col, True
+        l_col = _sql_strict_limit(hpreds, notes, limits, parts=parts, null_is_hold=True)
+        return val, None, r_col, e_col, l_col, True
+
+    if word in _SQL_ARITH_WORDS:
+        raw_val = fill(tpl[word], parts)
+        val = raw_val
+        own_r = fill(reasons[word], parts + [raw_val]) if word in reasons else None
+        own_l = fill(limit_tpl[word], parts + [raw_val]) if (limit_tpl and word in limit_tpl) else own_r
+        same_own = (own_l == own_r)
+        hp = _sql_any_pred(hpreds)
+        if hp:
+            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, raw_val)
+            if own_r is not None:
+                own_r = "(CASE WHEN NOT (%s) THEN %s END)" % (hp, own_r)
+            if own_l is not None:
+                own_l = own_r if same_own else "(CASE WHEN NOT (%s) THEN %s END)" % (hp, own_l)
+        r_col = _sql_coalesce(notes + ([own_r] if own_r else []))
+        l_col = _sql_strict_limit(hpreds, notes, limits, own_l, parts=parts, null_is_hold=True)
+        e_col = _sql_coalesce(eagers)
+        return val, None, r_col, e_col, l_col, True
 
     if word in _SQL_ROUND_STEP_WORDS and word in reasons:
-        return _sql_round_step(word, tpl, reasons, parts, hpreds, notes, eagers, flags)
+        val, held, reason, eager, nullable = _sql_round_step(
+            word, tpl, reasons, parts, hpreds, notes, eagers, flags)
+        own_l = fill(limit_tpl[word], parts + [val]) if limit_tpl and word in limit_tpl else None
+        hp = _sql_any_pred(hpreds)
+        if hp and own_l:
+            own_l = "(CASE WHEN NOT (%s) THEN %s END)" % (hp, own_l)
+        limit = _sql_strict_limit(hpreds, notes, limits, own_l, parts=parts, null_is_hold=True)
+        # A sibling that would independently hold in multiple() makes a
+        # target limit irrelevant. A limited operand itself may be NULL.
+        guards = ["COALESCE((%s), 0)" % f for f in (flags or []) if f is not None]
+        if any(limits):
+            for i, (part, upstream) in enumerate(zip(parts, limits)):
+                bad = "(typeof({0}) NOT IN ('integer','real') OR {0} NOT BETWEEN -{1} AND {1})".format(part, _SQL_INF)
+                if i == 1:
+                    bad = "(%s OR %s <= 0)" % (bad, part)
+                guards.append("((%s) IS NULL AND %s)" % (upstream, bad) if upstream else bad)
+        if guards and limit:
+            limit = "(CASE WHEN NOT (%s) THEN %s END)" % (" OR ".join(guards), limit)
+        return val, held, reason, eager, limit, nullable
 
     if word in _SQL_HELD2_WORDS or word in _SQL_HELD1_DATE_WORDS:
         val = fill(tpl[word], parts)
@@ -2382,8 +2522,9 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
             causes_r.append(r_expr)
         r_col = _sql_coalesce(causes_r)
         e_col = _sql_coalesce(eagers)
+        l_col = _sql_strict_limit(hpreds, notes, limits)
         # Zero extra h column: all these words yield SQL NULL iff held (or overflow / div-by-zero).
-        return val, None, r_col, e_col, True
+        return val, None, r_col, e_col, l_col, True
 
     # Default (`read date`, `day before`, `ending of`, etc.)
     val = fill(tpl[word], parts)
@@ -2401,10 +2542,11 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
             causes_e.append("(CASE WHEN %s IS NOT 'iso' THEN %s END)" % (parts[1], r_expr))
     r_col = _sql_coalesce(causes_r)
     e_col = _sql_coalesce(causes_e)
+    l_col = _sql_strict_limit(hpreds, notes, limits)
     hp = _sql_any_pred(hpreds)
     if hp:
         val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val)
-    return val, None, r_col, e_col, (word in reasons or hp is not None)
+    return val, None, r_col, e_col, l_col, (word in reasons or hp is not None)
 
 
 def _row_argument_error(item):
@@ -2419,7 +2561,7 @@ def _row_argument_error(item):
         if isinstance(item.cond, _TScalar):
             value, held, error = item.cond.val, item.cond.held, item.cond.eager
         else:
-            value, held, _, error = item.cond
+            value, held, _, error, _ = item.cond
         yes = _row_argument_error(item.if_true)
         no = _row_argument_error(item.if_false)
         if yes or no:
@@ -2462,7 +2604,7 @@ def _projection_row(row, col):
     return row.with_hold(None, error, error) if error else row
 
 
-def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx=None, call_stack=()):
+def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx=None, call_stack=(), limit_tpl=None):
     slots, _ = T.slots(s["word"], scope)
     args = s["args"].split("|") if s["args"] else []
     word = s["word"]
@@ -2474,30 +2616,30 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
         if word in call_stack:
             raise NoSQL("%s calls itself; Derpish programs don't" % word)
         call_vals = [
-            _sql_eval_arg(T, tpl, reasons, program, scope, p, a, "thing", bindings, layers, table_ctx, call_stack)
+            _sql_eval_arg(T, tpl, reasons, program, scope, p, a, "thing", bindings, layers, table_ctx, call_stack, limit_tpl)
             for a in args
         ]
         if "|" in q["gives"]:
             return _SqlRow("new", fields={
                 g: _sql_value(T, tpl, reasons, word, scope, g, dict(zip(qtakes, call_vals)),
-                              layers, table_ctx, call_stack + (word,))
+                              layers, table_ctx, call_stack + (word,), limit_tpl)
                 for g in q["gives"].split("|")})
         return _sql_value(
             T, tpl, reasons, word, scope, q["gives"], dict(zip(qtakes, call_vals)), layers, table_ctx,
-            call_stack + (word,),
+            call_stack + (word,), limit_tpl,
         )
     if word == "always" and len(args) == 1 and isinstance(bindings.get(args[0]), _SqlRow):
         row = bindings[args[0]]
         error = _row_argument_error(row)
         if error is None:
-            return _StaticBool("1"), None, None, None
+            return _StaticBool("1"), None, None, None, None
         out = _layer(layers, "(CASE WHEN %s IS NULL THEN 1 END)" % error,
                      reason=error, eager=error, null_means_held=True)
         if layers is not None:
             layers.bool_flags[out[0]] = "1"
         return out
     if word == "keys of" and table_ctx is not None and len(args) == 1:
-        target = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[0], "thing", bindings, layers, table_ctx, call_stack)
+        target = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[0], "thing", bindings, layers, table_ctx, call_stack, limit_tpl)
         if isinstance(target, _SqlRow):
             return _SqlRowKeys(target)
         raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
@@ -2505,12 +2647,12 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
         col = _sql_const_text(T, scope, args[0])
         if col is None:
             raise NoSQL("new row requires a constant field name in SQL (step %r of %s)" % (s["name"], program))
-        val = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[1], "thing", bindings, layers, table_ctx, call_stack)
+        val = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[1], "thing", bindings, layers, table_ctx, call_stack, limit_tpl)
         if isinstance(val, _SqlRowKeys):
             raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
         return _SqlRow("new", fields={col: val})
     if word == "with" and len(args) == 3:
-        base = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[0], "thing", bindings, layers, table_ctx, call_stack)
+        base = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[0], "thing", bindings, layers, table_ctx, call_stack, limit_tpl)
         if not isinstance(base, _SqlRow):
             raise NoSQL("with expects a row in SQL (step %r of %s)" % (s["name"], program))
         if base.held is not None:
@@ -2518,7 +2660,7 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
         col = _sql_const_text(T, scope, args[1])
         if col is None:
             raise NoSQL("with requires a constant field name in SQL (step %r of %s)" % (s["name"], program))
-        val = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[2], "thing", bindings, layers, table_ctx, call_stack)
+        val = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[2], "thing", bindings, layers, table_ctx, call_stack, limit_tpl)
         if isinstance(val, _SqlRowKeys):
             raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
         return _updated_row(base, col, val)
@@ -2527,7 +2669,7 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
     if tpl[word] in ("@column", "@whole column"):
         if dl.arg_kind(args[1]) not in ("text", "ctx"):
             raise NoSQL("%s takes a field with a non-constant name" % program)
-        target = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[0], "thing", bindings, layers, table_ctx, call_stack)
+        target = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[0], "thing", bindings, layers, table_ctx, call_stack, limit_tpl)
         if not isinstance(target, _SqlRow):
             raise NoSQL("%s takes a field of something other than a row" % program)
         col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(T, args[1][1:], scope)))
@@ -2545,67 +2687,71 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
         return _sql_checked_field_from_scalar(kind, col, got_sc, layers)
 
     if word == "either" and len(args) == 3:
-        cond_raw = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[0], "thing", bindings, layers, table_ctx, call_stack)
+        cond_raw = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[0], "thing", bindings, layers, table_ctx, call_stack, limit_tpl)
         cond_sc = _row_as_scalar(cond_raw, layers, program, word)
         st = _static_bool_of(cond_sc)
         if st is True:
-            return _sql_eval_arg(T, tpl, reasons, program, scope, p, args[1], "thing", bindings, layers, table_ctx, call_stack)
+            return _sql_eval_arg(T, tpl, reasons, program, scope, p, args[1], "thing", bindings, layers, table_ctx, call_stack, limit_tpl)
         if st is False:
-            return _sql_eval_arg(T, tpl, reasons, program, scope, p, args[2], "thing", bindings, layers, table_ctx, call_stack)
-        t_val = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[1], "thing", bindings, layers, table_ctx, call_stack)
-        f_val = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[2], "thing", bindings, layers, table_ctx, call_stack)
+            return _sql_eval_arg(T, tpl, reasons, program, scope, p, args[2], "thing", bindings, layers, table_ctx, call_stack, limit_tpl)
+        t_val = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[1], "thing", bindings, layers, table_ctx, call_stack, limit_tpl)
+        f_val = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[2], "thing", bindings, layers, table_ctx, call_stack, limit_tpl)
         if isinstance(t_val, _SqlRowKeys) or isinstance(f_val, _SqlRowKeys):
             raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
         if isinstance(t_val, _SqlRow) and isinstance(f_val, _SqlRow):
             return _SqlRow("either", cond=cond_sc, if_true=t_val, if_false=f_val)
         if isinstance(t_val, (_SqlRow, _SqlJsonMixed)) or isinstance(f_val, (_SqlRow, _SqlJsonMixed)):
             return _SqlJsonMixed(cond_sc, t_val, f_val)
-        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+        val, h_col, r_col, e_col, l_col, nmh = _sql_apply_scalar_with_limit(
             "either", tpl, reasons, [cond_sc[0], t_val[0], f_val[0]],
-            [cond_sc[1], t_val[1], f_val[1]], [cond_sc[2], t_val[2], f_val[2]], [cond_sc[3], t_val[3], f_val[3]],
+            [cond_sc[1], t_val[1], f_val[1]], [cond_sc[2], t_val[2], f_val[2]],
+            [cond_sc[3], t_val[3], f_val[3]], [cond_sc[4], t_val[4], f_val[4]],
         )
-        out = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+        out = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh, limit=l_col)
         bf = _sql_bool_either(cond_sc[0], _row_bool_flag(layers, t_val[0]), _row_bool_flag(layers, f_val[0]))
         if bf and layers is not None:
             layers.bool_flags[out[0]] = bf
         return out
 
     if word == "held when" and len(args) == 3:
-        cond_raw = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[0], "thing", bindings, layers, table_ctx, call_stack)
+        cond_raw = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[0], "thing", bindings, layers, table_ctx, call_stack, limit_tpl)
         cond_sc = _row_as_scalar(cond_raw, layers, program, word)
         st = _static_bool_of(cond_sc)
         if st is False:
-            return _sql_eval_arg(T, tpl, reasons, program, scope, p, args[1], "thing", bindings, layers, table_ctx, call_stack)
+            return _sql_eval_arg(T, tpl, reasons, program, scope, p, args[1], "thing", bindings, layers, table_ctx, call_stack, limit_tpl)
         if st is True:
-            note_raw = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[2], "thing", bindings, layers, table_ctx, call_stack)
-            nv, nh, nr, ne = _row_as_scalar(note_raw, layers, program, word)
+            note_raw = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[2], "thing", bindings, layers, table_ctx, call_stack, limit_tpl)
+            nv, nh, nr, ne, nl = _row_as_scalar(note_raw, layers, program, word)
             r_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (nh, nr or "NULL", nv)) if nh else nv
-            return _layer(layers, "NULL", held_col="1", reason=r_col, eager=ne, null_means_held=False)
-        v_val = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[1], "thing", bindings, layers, table_ctx, call_stack)
-        n_raw = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[2], "thing", bindings, layers, table_ctx, call_stack)
+            return _layer(layers, "NULL", held_col="1", reason=r_col, eager=ne, null_means_held=False, limit=nl)
+        v_val = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[1], "thing", bindings, layers, table_ctx, call_stack, limit_tpl)
+        n_raw = _sql_eval_arg(T, tpl, reasons, program, scope, p, args[2], "thing", bindings, layers, table_ctx, call_stack, limit_tpl)
         if isinstance(v_val, _SqlRowKeys) or isinstance(n_raw, _SqlRowKeys):
             raise NoSQL("the word 'keys of' has no SQL yet (step %r of %s)" % (s["name"], program))
         n_sc = _row_as_scalar(n_raw, layers, program, word)
         if isinstance(v_val, (_SqlRow, _SqlJsonMixed)):
-            cv, ch, cr, ce = cond_sc
-            nv, nh, nr, ne = n_sc
+            cv, ch, cr, ce, cl = cond_sc
+            nv, nh, nr, ne, nl = n_sc
             ct = _sql_truthy(cv)
             note_r = ("(CASE WHEN %s THEN %s ELSE %s END)" % (nh, nr or "NULL", nv)) if nh else nv
             if ch:
                 h_col = "(CASE WHEN %s THEN 1 WHEN %s THEN 1 END)" % (ch, ct)
                 r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (ch, cr or "NULL", ct, note_r)
                 e_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (ch, ce or "NULL", ct, ne or "NULL")) if (ce or ne) else None
+                l_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (ch, cl or "NULL", ct, nl or "NULL")) if (cl or nl) else None
             else:
                 h_col = "(CASE WHEN %s THEN 1 END)" % ct
                 r_col = "(CASE WHEN %s THEN %s END)" % (ct, note_r)
                 e_col = ("(CASE WHEN %s THEN %s END)" % (ct, ne or "NULL")) if ne else None
-            _, hp_ref, r_ref, e_ref = _layer(layers, "NULL", held_col=h_col, reason=r_col, eager=e_col, null_means_held=False)
-            return v_val.with_hold(hp_ref, r_ref, e_ref)
-        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+                l_col = ("(CASE WHEN %s THEN %s END)" % (ct, nl or "NULL")) if nl else None
+            _, hp_ref, r_ref, e_ref, l_ref = _layer(layers, "NULL", held_col=h_col, reason=r_col, eager=e_col, null_means_held=False, limit=l_col)
+            return v_val.with_hold(hp_ref, r_ref, e_ref, l_ref)
+        val, h_col, r_col, e_col, l_col, nmh = _sql_apply_scalar_with_limit(
             "held when", tpl, reasons, [cond_sc[0], v_val[0], n_sc[0]],
-            [cond_sc[1], v_val[1], n_sc[1]], [cond_sc[2], v_val[2], n_sc[2]], [cond_sc[3], v_val[3], n_sc[3]],
+            [cond_sc[1], v_val[1], n_sc[1]], [cond_sc[2], v_val[2], n_sc[2]],
+            [cond_sc[3], v_val[3], n_sc[3]], [cond_sc[4], v_val[4], n_sc[4]],
         )
-        out = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+        out = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh, limit=l_col)
         bf = _row_bool_flag(layers, v_val[0])
         if bf and layers is not None:
             layers.bool_flags[out[0]] = bf
@@ -2620,7 +2766,7 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
     for a, sl in zip(args, slots):
         if sl == "program":
             raise NoSQL("%s hands a program to %r; SQL here has no lists" % (program, word))
-        evaled.append(_sql_eval_arg(T, tpl, reasons, program, scope, p, a, sl, bindings, layers, table_ctx, call_stack))
+        evaled.append(_sql_eval_arg(T, tpl, reasons, program, scope, p, a, sl, bindings, layers, table_ctx, call_stack, limit_tpl))
 
     if word == "is one of" and len(evaled) == 2 and isinstance(evaled[1], _SqlRowKeys) and table_ctx is not None:
         needle_sc = _row_as_scalar(evaled[0], layers, program, word)
@@ -2634,39 +2780,40 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
     if word == "not":
         st = _static_bool_of(scs[0])
         if st is not None:
-            return _StaticBool("0" if st else "1"), None, None, None
+            return _StaticBool("0" if st else "1"), None, None, None, None
     elif word == "both":
         sa, sb = _static_bool_of(scs[0]), _static_bool_of(scs[1])
         if sa is not None and sb is not None:
-            return _StaticBool("1" if (sa and sb) else "0"), None, None, None
+            return _StaticBool("1" if (sa and sb) else "0"), None, None, None, None
         if sa is False and scs[1][3] is None:
-            return _StaticBool("0"), None, None, None
+            return _StaticBool("0"), None, None, None, None
         if sb is False and scs[0][3] is None:
-            return _StaticBool("0"), None, None, None
+            return _StaticBool("0"), None, None, None, None
     elif word == "any of":
         sa, sb = _static_bool_of(scs[0]), _static_bool_of(scs[1])
         if sa is not None and sb is not None:
-            return _StaticBool("1" if (sa or sb) else "0"), None, None, None
+            return _StaticBool("1" if (sa or sb) else "0"), None, None, None, None
         if sa is True and scs[1][3] is None:
-            return _StaticBool("1"), None, None, None
+            return _StaticBool("1"), None, None, None, None
         if sb is True and scs[0][3] is None:
-            return _StaticBool("1"), None, None, None
+            return _StaticBool("1"), None, None, None, None
 
     parts = [x[0] for x in scs]
     hpreds = [x[1] for x in scs]
     notes = [x[2] for x in scs]
     eagers = [x[3] for x in scs]
+    limits = [x[4] for x in scs]
     flags = [_row_bool_flag(layers, x[0]) for x in scs]
     choices_raw = (
         dl.ctx_value(_ctx(T, args[1][1:], scope))
         if (word == "is one of" and len(args) == 2 and dl.arg_kind(args[1]) == "ctx")
         else None
     )
-    val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
-        word, tpl, reasons, parts, hpreds, notes, eagers,
-        flags[0] if flags else None, flags=flags, choices_raw=choices_raw,
+    val, h_col, r_col, e_col, l_col, nmh = _sql_apply_scalar_with_limit(
+        word, tpl, reasons, parts, hpreds, notes, eagers, limits,
+        flags[0] if flags else None, limit_tpl, flags=flags, choices_raw=choices_raw,
     )
-    out = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
+    out = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh, limit=l_col)
     bf = _sql_boolean(T, word, parts, flags)
     if bf and layers is not None:
         layers.bool_flags[out[0]] = bf
@@ -2700,43 +2847,47 @@ def _uses_list_word(T, program, scope, seen=None):
 
 
 class _TScalar:
-    def __init__(self, val, held=None, reason=None, eager=None, boolean=None):
-        self.val, self.held, self.reason, self.eager = val, held, reason, eager
+    def __init__(self, val, held=None, reason=None, eager=None, boolean=None, limit=None):
+        self.val, self.held, self.reason, self.eager, self.limit = val, held, reason, eager, limit
         self.boolean = "1" if isinstance(val, _StaticBool) else boolean
 
 
 class _TJsonMixed:
     """Runtime `either` (optionally wrapped in `held when`) mixing a row arm and a scalar arm in `_TableSQL`."""
-    def __init__(self, cond, if_true, if_false, *, held=None, reason=None, eager=None):
+    def __init__(self, cond, if_true, if_false, *, held=None, reason=None, eager=None, limit=None):
         self.cond = cond
         self.if_true = if_true
         self.if_false = if_false
         self.held = held
         self.reason = reason
         self.eager = eager
+        self.limit = limit
 
-    def with_hold(self, held, reason, eager):
+    def with_hold(self, held, reason, eager, limit=None):
         return _TJsonMixed(
             self.cond, self.if_true, self.if_false,
             held=_sql_any_pred([held, self.held]),
             reason=_sql_coalesce([reason, self.reason]),
             eager=_sql_coalesce([eager, self.eager]),
+            limit=_lazy_limit(held, limit, self.limit),
         )
 
 
 class _TSelectedRow:
     """Single selected row from `first of`/`last of` on a row relation (0 or 1 rows in `cte`)."""
-    def __init__(self, cte, held=None, reason=None, eager=None):
-        self.cte, self.held, self.reason, self.eager = cte, held, reason, eager
+    def __init__(self, cte, held=None, reason=None, eager=None, limit=None):
+        self.cte, self.held, self.reason, self.eager, self.limit = cte, held, reason, eager, limit
 
 
 
 
 class _TRel:
-    def __init__(self, kind, cte, alias=None, where=None, held=None, reason=None, eager=None, boolean=None):
+    def __init__(self, kind, cte, alias=None, where=None, held=None, reason=None, eager=None, boolean=None,
+                 limit=None, item_has_limit=False):
         self.boolean = boolean
         self.kind, self.cte, self.alias, self.where = kind, cte, alias, where
-        self.held, self.reason, self.eager = held, reason, eager
+        self.held, self.reason, self.eager, self.limit = held, reason, eager, limit
+        self.item_has_limit = item_has_limit
 
 
 class _TRowRef:
@@ -2747,7 +2898,7 @@ class _TRowRef:
 class _TRowVal:
     """Compile-time representation of a constructed/conditional row inside `_TableSQL`."""
     def __init__(self, kind, *, row_ref=None, fields=None, base=None, overrides=None,
-                 cond=None, if_true=None, if_false=None, held=None, reason=None, eager=None):
+                 cond=None, if_true=None, if_false=None, held=None, reason=None, eager=None, limit=None):
         self.kind = kind
         self.row_ref = row_ref
         self.fields = fields
@@ -2759,14 +2910,16 @@ class _TRowVal:
         self.held = held
         self.reason = reason
         self.eager = eager
+        self.limit = limit
 
-    def with_hold(self, held, reason, eager):
+    def with_hold(self, held, reason, eager, limit=None):
         return _TRowVal(
             self.kind, row_ref=self.row_ref, fields=self.fields, base=self.base,
             overrides=self.overrides, cond=self.cond, if_true=self.if_true, if_false=self.if_false,
             held=_sql_any_pred([held, self.held]),
             reason=_sql_coalesce([reason, self.reason]),
             eager=_sql_coalesce([eager, self.eager]),
+            limit=_lazy_limit(held, limit, self.limit),
         )
 
 
@@ -2779,7 +2932,7 @@ def _as_trow(x):
 
 
 def _tstatic_bool(sc):
-    if isinstance(sc, _TScalar) and isinstance(sc.val, _StaticBool) and sc.held is None and sc.reason is None and sc.eager is None:
+    if isinstance(sc, _TScalar) and isinstance(sc.val, _StaticBool) and sc.held is None and sc.reason is None and sc.eager is None and sc.limit is None:
         return sc.val == "1"
     return None
 
@@ -2791,23 +2944,24 @@ class _TRowKeys:
 
 class _TGroups:
     def __init__(self, groups_cte, rows_cte, row_kind, held=None, reason=None, eager=None,
-                 key_boolean=None, item_boolean=None):
+                 key_boolean=None, item_boolean=None, limit=None, key_has_limit=False, item_has_limit=False):
         self.key_boolean, self.item_boolean = key_boolean, item_boolean
         self.groups_cte = groups_cte
         self.rows_cte = rows_cte
         self.row_kind = row_kind
-        self.held, self.reason, self.eager = held, reason, eager
+        self.held, self.reason, self.eager, self.limit = held, reason, eager, limit
+        self.key_has_limit, self.item_has_limit = key_has_limit, item_has_limit
 
 
 class _TGroupResult:
-    def __init__(self, s_cte, scalar, source_cte, held=None, reason=None, eager=None):
+    def __init__(self, s_cte, scalar, source_cte, held=None, reason=None, eager=None, limit=None):
         self.s_cte = s_cte
         self.source_cte = source_cte
         self.scalar = scalar
-        self.held, self.reason, self.eager = held, reason, eager
+        self.held, self.reason, self.eager, self.limit = held, reason, eager, limit
 
 
-_GID_COLS = ('"derpish gid"', '"derpish gk_v"', '"derpish gk_h"', '"derpish gk_r"', '"derpish gk_e"', '"derpish gk_b"')
+_GID_COLS = ('"derpish gid"', '"derpish kv"', '"derpish kh"', '"derpish kr"', '"derpish ke"', '"derpish kb"', '"derpish kl"')
 
 
 class _TableSQL:
@@ -2822,6 +2976,7 @@ class _TableSQL:
         self.table_cols = tuple(table_cols) if table_cols is not None else None
         self.tpl = templates(T, "sql")
         self.reasons = templates(T, "sql reason")
+        self.limit_tpl = templates(T, "sql limit")
         self.prefix = "derpish t" if not table.lower().startswith("derpish t") else "_derpish t"
         self.base_cte = self.prefix + "0"
         self.inputs = {}
@@ -2858,12 +3013,14 @@ class _TableSQL:
         self.ctes.append((name, body))
         return name
 
-    def _bind_scalar(self, val, held_col, reason, eager, null_means_held):
+    def _bind_scalar(self, val, held_col, reason, eager, null_means_held, limit=None):
+        same_rl = (limit is not None and reason is not None and limit == reason)
+        limit_col = None if same_rl else limit
         if self.depth == 1 and self.row_layers is not None:
             # Layer depth-1 per-row steps into sequential CTE columns (just like row-level _layer).
             layers, alias = self.row_layers
             i = len(layers)
-            layers.append((val, held_col, reason, eager, null_means_held))
+            layers.append((val, held_col, reason, eager, null_means_held, limit_col))
             v_ref = "%s.%s" % (alias, _q("derpish lv%d" % i))
             if held_col is not None:
                 hp = "(%s.%s IS NOT NULL)" % (alias, _q("derpish lh%d" % i))
@@ -2873,7 +3030,8 @@ class _TableSQL:
                 hp = None
             r_ref = ("%s.%s" % (alias, _q("derpish lr%d" % i))) if reason is not None else None
             e_ref = ("%s.%s" % (alias, _q("derpish le%d" % i))) if eager is not None else None
-            return _TScalar(v_ref, hp, r_ref, e_ref)
+            l_ref = r_ref if same_rl else (("%s.%s" % (alias, _q("derpish ll%d" % i))) if limit_col is not None else None)
+            return _TScalar(v_ref, hp, r_ref, e_ref, limit=l_ref)
         if self.depth > 0:
             if held_col is not None:
                 hp = "(%s IS NOT NULL)" % held_col
@@ -2881,12 +3039,12 @@ class _TableSQL:
                 hp = "(%s IS NULL)" % val
             else:
                 hp = None
-            return _TScalar(val, hp, reason, eager)
+            return _TScalar(val, hp, reason, eager, limit=limit)
         # Depth 0: append one step to the 1-row scalar-state CTE chain so every prior scalar step is a plain column
         # on `s` (zero nested scalar subqueries between scalar steps).
         idx = self.s_seq
         self.s_seq += 1
-        vc, hc, rc, ec = _q("sv%d" % idx), _q("sh%d" % idx), _q("sr%d" % idx), _q("se%d" % idx)
+        vc, hc, rc, ec, lc = _q("sv%d" % idx), _q("sh%d" % idx), _q("sr%d" % idx), _q("se%d" % idx), _q("sl%d" % idx)
         has_h = held_col is not None or null_means_held
         prev_from = ("FROM %s AS s" % _q(self.s_cte)) if self.s_cte else ""
         prev_star = "s.*, " if self.s_cte else ""
@@ -2905,6 +3063,11 @@ class _TableSQL:
         if eager is not None:
             inner += ", %s AS _e" % eager
             outer_cols.append("_e AS %s" % ec)
+        if limit_col is not None:
+            inner += ", %s AS _l" % limit_col
+            outer_cols.append("_l AS %s" % lc)
+        if not hasattr(self, "_s_has_h"):
+            self._s_has_h, self._s_has_r, self._s_has_e, self._s_has_l = set(), set(), set(), set()
         prev_keep = ""
         if self.s_cte:
             prev_cols = list(_GID_COLS) if self.gid else []
@@ -2916,23 +3079,28 @@ class _TableSQL:
                     prev_cols.append(_q("sr%d" % j))
                 if j in self._s_has_e:
                     prev_cols.append(_q("se%d" % j))
+                if j in self._s_has_l:
+                    prev_cols.append(_q("sl%d" % j))
             if prev_cols:
                 prev_keep = ", ".join(prev_cols) + ", "
-        if not hasattr(self, "_s_has_h"):
-            self._s_has_h, self._s_has_r, self._s_has_e = set(), set(), set()
         if has_h:
             self._s_has_h.add(idx)
         if reason is not None:
             self._s_has_r.add(idx)
         if eager is not None:
             self._s_has_e.add(idx)
+        if limit_col is not None:
+            self._s_has_l.add(idx)
         body = "SELECT %s%s FROM (%s %s)" % (prev_keep, ", ".join(outer_cols), inner, prev_from)
         self.s_cte = self._add_cte(body)
+        r_ref = ("s." + rc) if reason is not None else None
+        l_ref = r_ref if same_rl else (("s." + lc) if limit_col is not None else None)
         return _TScalar(
             "s." + vc,
             ("(s.%s IS NOT NULL)" % hc) if has_h else None,
-            ("s." + rc) if reason is not None else None,
+            r_ref,
             ("s." + ec) if eager is not None else None,
+            limit=l_ref,
         )
 
     def _s_join(self, alias, *exprs):
@@ -2946,7 +3114,7 @@ class _TableSQL:
         """Materialize depth-1 row layers onto a copy of `rel` and return the final CTE name."""
         cur = rel.cte
         where = rel.where
-        for i, (val, held_col, reason, eager, nmh) in enumerate(layers):
+        for i, (val, held_col, reason, eager, nmh, limit_col) in enumerate(layers):
             extra = ""
             if held_col is not None:
                 extra += ", %s AS %s" % (held_col, _q("derpish lh%d" % i))
@@ -2954,8 +3122,10 @@ class _TableSQL:
                 extra += ", %s AS %s" % (reason, _q("derpish lr%d" % i))
             if eager is not None:
                 extra += ", %s AS %s" % (eager, _q("derpish le%d" % i))
+            if limit_col is not None:
+                extra += ", %s AS %s" % (limit_col, _q("derpish ll%d" % i))
             w = (" WHERE " + where) if where else ""
-            sj = self._s_join(alias, val, held_col, reason, eager, where)
+            sj = self._s_join(alias, val, held_col, reason, eager, limit_col, where)
             body = "SELECT %s.*, %s AS %s%s FROM %s AS %s%s%s" % (
                 alias, val, _q("derpish lv%d" % i), extra, _q(cur), alias, sj, w)
             cur = self._add_cte(body)
@@ -3019,9 +3189,10 @@ class _TableSQL:
         if prog_name in self.tpl:
             if not isinstance(item, _TScalar):
                 raise NoSQL("core word %r cannot take a whole row directly in SQL" % prog_name)
-            val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
-                prog_name, self.tpl, self.reasons, [item.val], [item.held], [item.reason], [item.eager], item.boolean)
-            result = self._bind_scalar(val, h_col, r_col, e_col, nmh)
+            val, h_col, r_col, e_col, l_col, nmh = _sql_apply_scalar_with_limit(
+                prog_name, self.tpl, self.reasons, [item.val], [item.held], [item.reason], [item.eager],
+                [item.limit], item.boolean, self.limit_tpl)
+            result = self._bind_scalar(val, h_col, r_col, e_col, nmh, limit=l_col)
             result.boolean = _sql_boolean(self.T, prog_name, [item.val], [item.boolean])
             return result
         raise NoSQL("the word %r has no SQL yet" % prog_name)
@@ -3030,7 +3201,8 @@ class _TableSQL:
         if rel.kind == "row":
             return _TRowRef(alias)
         item_bool = ("(%s.b = 1)" % alias) if rel.boolean is _MIXED_BOOLEAN else rel.boolean
-        return _TScalar(alias + ".v", "(%s.h IS NOT NULL)" % alias, alias + ".r", alias + ".e", item_bool)
+        return _TScalar(alias + ".v", "(%s.h IS NOT NULL)" % alias, alias + ".r", alias + ".e",
+                        item_bool, limit=(alias + ".l" if rel.item_has_limit else None))
 
     def _from_rel(self, rel, alias):
         base = "%s AS %s" % (_q(rel.cte), alias)
@@ -3064,7 +3236,7 @@ class _TableSQL:
         error = self._bind_scalar(first, None, None, None, False).val
         state = self._wrap_rel_hold(rel, "NULL", error, error, error, False)
         return _TRel(rel.kind, rel.cte, rel.alias, rel.where, state.held, state.reason,
-                     state.eager, rel.boolean)
+                     state.eager, rel.boolean, limit=state.limit, item_has_limit=rel.item_has_limit)
 
     def _hold_list_items(self, rel):
         """Promote held scalar items before count or set difference can erase them."""
@@ -3075,29 +3247,54 @@ class _TableSQL:
         reason = _group_reasons("COALESCE(%s.r, 'held list item')" % alias,
                                 _q(rel.cte), alias, cond)
         held = "EXISTS (SELECT 1 FROM %s AS %s WHERE %s)" % (_q(rel.cte), alias, cond)
+        if rel.item_has_limit:
+            ord_cond = self._rel_cond(rel, alias, "(%s.h IS NOT NULL AND %s.l IS NULL)" % (alias, alias))
+            has_ord = "EXISTS (SELECT 1 FROM %s AS %s WHERE %s)" % (_q(rel.cte), alias, ord_cond)
+            lim_cond = self._rel_cond(rel, alias, "(%s.h IS NOT NULL AND %s.l IS NOT NULL)" % (alias, alias))
+            first_lim = "(SELECT %s.l FROM %s AS %s WHERE %s ORDER BY %s.ord ASC LIMIT 1)" % (
+                alias, _q(rel.cte), alias, lim_cond, alias)
+            limit = "(CASE WHEN %s AND NOT %s THEN %s END)" % (held, has_ord, first_lim)
+        else:
+            limit = None
         state = self._wrap_rel_hold(rel, "NULL", "(CASE WHEN %s THEN 1 END)" % held,
-                                    reason, None, False)
+                                    reason, None, False, limit=limit)
         return _TRel(rel.kind, rel.cte, rel.alias, rel.where, state.held, state.reason,
-                     state.eager, rel.boolean)
+                     state.eager, rel.boolean, limit=state.limit, item_has_limit=rel.item_has_limit)
 
-    def _wrap_rel_hold(self, rel, val, h_col, r_col, e_col, nmh):
+    def _with_item_limits(self, rel, alias, cte, where, limit):
+        """Capture the first arithmetic range-limit failure on a predicate/key without promoting it to eager."""
+        if limit is None:
+            return rel
+        source = _TRel(rel.kind, cte, where=where)
+        cond = self._rel_cond(source, alias, "(%s) IS NOT NULL" % limit)
+        sj = self._s_join(alias, cond) if self.depth > 0 else ""
+        ordinal = '"derpish ord"' if rel.kind == "row" else "ord"
+        first = ("(SELECT %s FROM %s AS %s%s WHERE %s ORDER BY %s.%s LIMIT 1)"
+                 % (limit, _q(cte), alias, sj, cond, alias, ordinal))
+        lim = self._bind_scalar(first, None, None, None, False).val
+        state = self._wrap_rel_hold(rel, "NULL", lim, lim, None, False, limit=lim)
+        return _TRel(rel.kind, rel.cte, rel.alias, rel.where, state.held, state.reason,
+                     state.eager, rel.boolean, limit=state.limit, item_has_limit=rel.item_has_limit)
+
+    def _wrap_rel_hold(self, rel, val, h_col, r_col, e_col, nmh, limit=None):
         if not rel.held:
-            return self._bind_scalar(val, h_col, r_col, e_col, nmh)
+            return self._bind_scalar(val, h_col, r_col, e_col, nmh, limit=limit)
         v2 = "(CASE WHEN %s THEN NULL ELSE %s END)" % (rel.held, val)
         inner_h = ("(CASE WHEN %s IS NOT NULL THEN 1 END)" % h_col) if h_col is not None else (
             "(CASE WHEN %s IS NULL THEN 1 END)" % val if nmh else "NULL")
         h2 = "(CASE WHEN %s THEN 1 ELSE %s END)" % (rel.held, inner_h)
         r2 = "(CASE WHEN %s THEN %s ELSE %s END)" % (rel.held, rel.reason or "NULL", r_col or "NULL") if (rel.reason or r_col) else None
         e2 = "(CASE WHEN %s THEN %s ELSE %s END)" % (rel.held, rel.eager or "NULL", e_col or "NULL") if (rel.eager or e_col) else None
-        return self._bind_scalar(v2, h2, r2, e2, False)
+        l2 = _lazy_limit(rel.held, rel.limit, limit)
+        return self._bind_scalar(v2, h2, r2, e2, False, limit=l2)
 
-    def _wrap_trow_hold(self, val, r_held, r_reason, r_eager):
-        if r_held is None and r_reason is None and r_eager is None:
+    def _wrap_trow_hold(self, val, r_held, r_reason, r_eager, r_limit=None):
+        if r_held is None and r_reason is None and r_eager is None and r_limit is None:
             return val
         if isinstance(val, (_TRowVal, _TJsonMixed)):
-            return val.with_hold(r_held, r_reason, r_eager)
+            return val.with_hold(r_held, r_reason, r_eager, r_limit)
         if isinstance(val, _TRowRef):
-            return _TRowVal("source", row_ref=val, held=r_held, reason=r_reason, eager=r_eager)
+            return _TRowVal("source", row_ref=val, held=r_held, reason=r_reason, eager=r_eager, limit=r_limit)
         v2 = "(CASE WHEN %s THEN NULL ELSE %s END)" % (r_held, val.val) if r_held else val.val
         if r_held and val.held:
             h_col = "(CASE WHEN %s OR %s THEN 1 END)" % (r_held, val.held)
@@ -3107,7 +3304,9 @@ class _TableSQL:
             h_col = "(CASE WHEN %s THEN 1 END)" % val.held
         else:
             h_col = None
-        got = self._bind_scalar(v2, h_col, _sql_coalesce([r_reason, val.reason]), _sql_coalesce([r_eager, val.eager]), False)
+        got = self._bind_scalar(v2, h_col, _sql_coalesce([r_reason, val.reason]),
+                                _sql_coalesce([r_eager, val.eager]), False,
+                                limit=_lazy_limit(r_held, r_limit, val.limit))
         got.boolean = val.boolean
         return got
 
@@ -3116,46 +3315,48 @@ class _TableSQL:
             row = _projection_row(row, col)
         if row.kind == "source":
             got = _TScalar(self.col_ref(row.row_ref, col), None, None, None)
-            return self._wrap_trow_hold(got, row.held, row.reason, row.eager)
+            return self._wrap_trow_hold(got, row.held, row.reason, row.eager, row.limit)
         if row.kind == "new":
             if col in row.fields:
-                return self._wrap_trow_hold(row.fields[col], row.held, row.reason, row.eager)
+                return self._wrap_trow_hold(row.fields[col], row.held, row.reason, row.eager, row.limit)
             mismatch = dl.field_spelling(row.fields, col)
             if mismatch is not None:
                 got = self._bind_scalar("NULL", "1", _sql_lit(mismatch.note), None, False)
-                return self._wrap_trow_hold(got, row.held, row.reason, row.eager)
+                return self._wrap_trow_hold(got, row.held, row.reason, row.eager, row.limit)
             raise NoSQL("field %r is not in constructed row (%s)" % (col, program))
         if row.kind == "overlay":
             got = row.overrides[col] if col in row.overrides else self._trow_get_field(row.base, col, program)
-            return self._wrap_trow_hold(got, row.held, row.reason, row.eager)
+            return self._wrap_trow_hold(got, row.held, row.reason, row.eager, row.limit)
         if row.kind == "either":
             tv = self._trow_get_field(row.if_true, col, program)
             fv = self._trow_get_field(row.if_false, col, program)
             c = row.cond
             same = (tv is fv) or (
                 isinstance(tv, _TScalar) and isinstance(fv, _TScalar)
-                and (tv.val, tv.held, tv.reason, tv.eager, tv.boolean) == (fv.val, fv.held, fv.reason, fv.eager, fv.boolean)
+                and (tv.val, tv.held, tv.reason, tv.eager, tv.boolean, tv.limit) == (fv.val, fv.held, fv.reason, fv.eager, fv.boolean, fv.limit)
             )
-            if same and c.held is None and c.reason is None and c.eager is None:
-                return self._wrap_trow_hold(tv, row.held, row.reason, row.eager)
+            if same and c.held is None and c.reason is None and c.eager is None and c.limit is None:
+                return self._wrap_trow_hold(tv, row.held, row.reason, row.eager, row.limit)
             tr, fr = _as_trow(tv), _as_trow(fv)
             if tr is not None and fr is not None:
-                return self._wrap_trow_hold(_TRowVal("either", cond=c, if_true=tr, if_false=fr), row.held, row.reason, row.eager)
+                return self._wrap_trow_hold(_TRowVal("either", cond=c, if_true=tr, if_false=fr), row.held, row.reason, row.eager, row.limit)
             if tr is not None or fr is not None or isinstance(tv, _TJsonMixed) or isinstance(fv, _TJsonMixed):
                 return self._wrap_trow_hold(_TJsonMixed(c, tr if tr is not None else tv, fr if fr is not None else fv),
-                                            row.held, row.reason, row.eager)
-            val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+                                            row.held, row.reason, row.eager, row.limit)
+            val, h_col, r_col, e_col, l_col, nmh = _sql_apply_scalar_with_limit(
                 "either", self.tpl, self.reasons,
                 [c.val, tv.val, fv.val], [c.held, tv.held, fv.held],
                 [c.reason, tv.reason, fv.reason], [c.eager, tv.eager, fv.eager],
+                [c.limit, tv.limit, fv.limit],
             )
-            got = self._bind_scalar(val, h_col, r_col, e_col, nmh)
+            got = self._bind_scalar(val, h_col, r_col, e_col, nmh, limit=l_col)
             got.boolean = _sql_bool_either(c.val, tv.boolean, fv.boolean)
-            return self._wrap_trow_hold(got, row.held, row.reason, row.eager)
+            return self._wrap_trow_hold(got, row.held, row.reason, row.eager, row.limit)
         raise NoSQL("unsupported row shape %r in SQL (%s)" % (row.kind, program))
 
     def _trow_has_key(self, row, needle_const, needle_sc, program):
-        no_hold = (row.held is None and needle_sc.held is None and needle_sc.reason is None and needle_sc.eager is None)
+        no_hold = (row.held is None and needle_sc.held is None and needle_sc.reason is None
+                   and needle_sc.eager is None and needle_sc.limit is None and row.limit is None)
         if row.kind == "source":
             if self.table_cols is not None:
                 if needle_const is not None and no_hold:
@@ -3172,7 +3373,8 @@ class _TableSQL:
             else:
                 h_col = None
             return self._bind_scalar(val, h_col, _sql_coalesce([row.reason, needle_sc.reason]),
-                                     _sql_coalesce([row.eager, needle_sc.eager]), False)
+                                     _sql_coalesce([row.eager, needle_sc.eager]), False,
+                                     limit=_sql_strict_limit([row.held, needle_sc.held], [row.reason, needle_sc.reason], [row.limit, needle_sc.limit]))
         if row.kind == "new":
             if needle_const is not None and no_hold:
                 return _TScalar(_StaticBool("1" if needle_const in row.fields else "0"))
@@ -3186,7 +3388,8 @@ class _TableSQL:
             else:
                 h_col = None
             return self._bind_scalar(val, h_col, _sql_coalesce([row.reason, needle_sc.reason]),
-                                     _sql_coalesce([row.eager, needle_sc.eager]), False)
+                                     _sql_coalesce([row.eager, needle_sc.eager]), False,
+                                     limit=_sql_strict_limit([row.held, needle_sc.held], [row.reason, needle_sc.reason], [row.limit, needle_sc.limit]))
         if row.kind == "overlay":
             if needle_const is not None:
                 if needle_const in row.overrides:
@@ -3196,32 +3399,35 @@ class _TableSQL:
                     val = "(CASE WHEN %s THEN NULL ELSE 1 END)" % hp if hp else "1"
                     h_col = "(CASE WHEN %s THEN 1 END)" % hp if hp else None
                     return self._bind_scalar(val, h_col, _sql_coalesce([row.reason, needle_sc.reason]),
-                                             _sql_coalesce([row.eager, needle_sc.eager]), False)
+                                             _sql_coalesce([row.eager, needle_sc.eager]), False,
+                                             limit=_sql_strict_limit([row.held, needle_sc.held], [row.reason, needle_sc.reason], [row.limit, needle_sc.limit]))
                 got = self._trow_has_key(row.base, needle_const, needle_sc, program)
-                return self._wrap_trow_hold(got, row.held, row.reason, row.eager)
+                return self._wrap_trow_hold(got, row.held, row.reason, row.eager, row.limit)
             base_sc = self._trow_has_key(row.base, None, needle_sc, program)
             ov_val = "0" if not row.overrides else "COALESCE((+(%s)) COLLATE BINARY IN (%s), 0)" % (
                 needle_sc.val, ", ".join(_sql_lit(c) for c in row.overrides),
             )
-            val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+            val, h_col, r_col, e_col, l_col, nmh = _sql_apply_scalar_with_limit(
                 "any of", self.tpl, self.reasons, [ov_val, base_sc.val], [needle_sc.held, base_sc.held],
                 [needle_sc.reason, base_sc.reason], [needle_sc.eager, base_sc.eager],
+                [needle_sc.limit, base_sc.limit],
             )
-            got = self._bind_scalar(val, h_col, r_col, e_col, nmh)
-            return self._wrap_trow_hold(got, row.held, row.reason, row.eager)
+            got = self._bind_scalar(val, h_col, r_col, e_col, nmh, limit=l_col)
+            return self._wrap_trow_hold(got, row.held, row.reason, row.eager, row.limit)
         if row.kind == "either":
             ts = self._trow_has_key(row.if_true, needle_const, needle_sc, program)
             fs = self._trow_has_key(row.if_false, needle_const, needle_sc, program)
             c = row.cond
-            if (ts.val, ts.held, ts.reason, ts.eager) == (fs.val, fs.held, fs.reason, fs.eager) and c.held is None and c.reason is None and c.eager is None:
-                return self._wrap_trow_hold(ts, row.held, row.reason, row.eager)
-            val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+            if (ts.val, ts.held, ts.reason, ts.eager, ts.limit) == (fs.val, fs.held, fs.reason, fs.eager, fs.limit) and c.held is None and c.reason is None and c.eager is None and c.limit is None:
+                return self._wrap_trow_hold(ts, row.held, row.reason, row.eager, row.limit)
+            val, h_col, r_col, e_col, l_col, nmh = _sql_apply_scalar_with_limit(
                 "either", self.tpl, self.reasons,
                 [c.val, ts.val, fs.val], [c.held, ts.held, fs.held],
                 [c.reason, ts.reason, fs.reason], [c.eager, ts.eager, fs.eager],
+                [c.limit, ts.limit, fs.limit],
             )
-            got = self._bind_scalar(val, h_col, r_col, e_col, nmh)
-            return self._wrap_trow_hold(got, row.held, row.reason, row.eager)
+            got = self._bind_scalar(val, h_col, r_col, e_col, nmh, limit=l_col)
+            return self._wrap_trow_hold(got, row.held, row.reason, row.eager, row.limit)
         raise NoSQL("unsupported row shape %r in SQL (%s)" % (row.kind, program))
 
     def _trow_flatten(self, row):
@@ -3245,7 +3451,7 @@ class _TableSQL:
                 "either", cond=row.cond,
                 if_true=self._trow_push_overrides(row.if_true, overrides),
                 if_false=self._trow_push_overrides(row.if_false, overrides),
-                held=row.held, reason=row.reason, eager=row.eager,
+                held=row.held, reason=row.reason, eager=row.eager, limit=row.limit,
             )
         return _TRowVal("overlay", base=row, overrides=dict(overrides))
 
@@ -3262,16 +3468,17 @@ class _TableSQL:
         ts = to_top(mixed.if_true)
         fs = to_top(mixed.if_false)
         c = mixed.cond
-        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+        val, h_col, r_col, e_col, l_col, nmh = _sql_apply_scalar_with_limit(
             "either", self.tpl, self.reasons,
             [c.val, ts.val, fs.val], [c.held, ts.held, fs.held],
             [c.reason, ts.reason, fs.reason], [c.eager, ts.eager, fs.eager],
+            [c.limit, ts.limit, fs.limit],
         )
-        got = self._bind_scalar(val, h_col, r_col, e_col, nmh)
-        return self._wrap_trow_hold(got, mixed.held, mixed.reason, mixed.eager)
+        got = self._bind_scalar(val, h_col, r_col, e_col, nmh, limit=l_col)
+        return self._wrap_trow_hold(got, mixed.held, mixed.reason, mixed.eager, mixed.limit)
 
     def _tscalar_serialize_json_text(self, sc, program, field_name):
-        if sc.held is not None or sc.reason is not None or sc.eager is not None:
+        if sc.held is not None or sc.reason is not None or sc.eager is not None or sc.limit is not None:
             raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (field_name, program))
         v = sc.val
         b_check = None if _sql_is_plain_literal(v) else ("typeof(%s) = 'blob'" % v)
@@ -3286,10 +3493,10 @@ class _TableSQL:
         return self._bind_scalar(_sql_json_text_expr(v, sc.boolean), None, None, None, False)
 
     def _tmixed_serialize_json(self, mixed, program, field_name, *, allow_missing_cols_hold=False):
-        if mixed.held is not None or mixed.reason is not None or mixed.eager is not None:
+        if mixed.held is not None or mixed.reason is not None or mixed.eager is not None or mixed.limit is not None:
             raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (field_name, program))
         c = mixed.cond
-        if c.held is not None or c.reason is not None or c.eager is not None:
+        if c.held is not None or c.reason is not None or c.eager is not None or c.limit is not None:
             raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (field_name, program))
         def to_json_text(arm):
             sub_row = _as_trow(arm)
@@ -3302,29 +3509,31 @@ class _TableSQL:
             raise NoSQL("SQL JSON row output cannot serialize field %r (%s)" % (field_name, program))
         ts = to_json_text(mixed.if_true)
         fs = to_json_text(mixed.if_false)
-        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+        val, h_col, r_col, e_col, l_col, nmh = _sql_apply_scalar_with_limit(
             "either", self.tpl, self.reasons,
             [c.val, ts.val, fs.val], [None, ts.held, fs.held],
             [None, ts.reason, fs.reason], [None, ts.eager, fs.eager],
+            [None, ts.limit, fs.limit],
         )
-        return self._bind_scalar(val, h_col, r_col, e_col, nmh)
+        return self._bind_scalar(val, h_col, r_col, e_col, nmh, limit=l_col)
 
     def _trow_serialize_json(self, row, program, *, allow_missing_cols_hold=False):
         if row.kind == "either":
             ts = self._trow_serialize_json(row.if_true, program, allow_missing_cols_hold=allow_missing_cols_hold)
             fs = self._trow_serialize_json(row.if_false, program, allow_missing_cols_hold=allow_missing_cols_hold)
             c = row.cond
-            val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+            val, h_col, r_col, e_col, l_col, nmh = _sql_apply_scalar_with_limit(
                 "either", self.tpl, self.reasons,
                 [c.val, ts.val, fs.val], [c.held, ts.held, fs.held],
                 [c.reason, ts.reason, fs.reason], [c.eager, ts.eager, fs.eager],
+                [c.limit, ts.limit, fs.limit],
             )
-            got = self._bind_scalar(val, h_col, r_col, e_col, nmh)
-            return self._wrap_trow_hold(got, row.held, row.reason, row.eager)
+            got = self._bind_scalar(val, h_col, r_col, e_col, nmh, limit=l_col)
+            return self._wrap_trow_hold(got, row.held, row.reason, row.eager, row.limit)
         if row.kind == "overlay" and row.base.kind == "either":
             pushed = self._trow_push_overrides(row.base, row.overrides)
-            if row.held is not None or row.reason is not None or row.eager is not None:
-                pushed = pushed.with_hold(row.held, row.reason, row.eager)
+            if row.held is not None or row.reason is not None or row.eager is not None or row.limit is not None:
+                pushed = pushed.with_hold(row.held, row.reason, row.eager, row.limit)
             return self._trow_serialize_json(pushed, program, allow_missing_cols_hold=allow_missing_cols_hold)
         flat = self._trow_flatten(row)
         if flat is None:
@@ -3335,7 +3544,7 @@ class _TableSQL:
         json_pairs = []
         blob_checks = []
         real_checks = []
-        nested_hs, nested_rs, nested_es = [], [], []
+        nested_hs, nested_rs, nested_es, nested_ls = [], [], [], []
         for k, item in flat.items():
             if isinstance(item, tuple) and len(item) == 3 and item[0] is _SOURCE_COL_MARKER:
                 item = _TScalar(self.col_ref(item[1], item[2]))
@@ -3348,6 +3557,8 @@ class _TableSQL:
                     nested_rs.append(nsc.reason)
                 if nsc.eager is not None:
                     nested_es.append(nsc.eager)
+                if nsc.limit is not None:
+                    nested_ls.append(nsc.limit)
                 json_pairs.append((_sql_lit(k), "json(%s)" % nsc.val))
             elif isinstance(item, _TJsonMixed):
                 nsc = self._tmixed_serialize_json(item, program, k, allow_missing_cols_hold=allow_missing_cols_hold)
@@ -3357,9 +3568,11 @@ class _TableSQL:
                     nested_rs.append(nsc.reason)
                 if nsc.eager is not None:
                     nested_es.append(nsc.eager)
+                if nsc.limit is not None:
+                    nested_ls.append(nsc.limit)
                 json_pairs.append((_sql_lit(k), "json(%s)" % nsc.val))
             elif isinstance(item, _TScalar):
-                if item.held is not None or item.reason is not None or item.eager is not None:
+                if item.held is not None or item.reason is not None or item.eager is not None or item.limit is not None:
                     if row.held is None:
                         raise NoSQL("SQL JSON row output cannot carry a potentially held field %r (%s)" % (k, program))
                     if item.held is not None:
@@ -3371,6 +3584,8 @@ class _TableSQL:
                         nested_rs.append(issue)
                     if item.eager is not None:
                         nested_es.append(item.eager)
+                    if item.limit is not None:
+                        nested_ls.append(item.limit)
                 if not _sql_is_plain_literal(item.val):
                     blob_checks.append("typeof(%s) = 'blob'" % item.val)
                     real_checks.append(_sql_json_bad_real(item.val))
@@ -3388,14 +3603,15 @@ class _TableSQL:
         all_h_raw = _sql_any_pred([row.held] + nested_hs + [blob_pred, real_pred])
         all_r_raw = _sql_coalesce([row.reason] + nested_rs + [blob_reason, real_reason])
         all_e_raw = _sql_coalesce([row.eager] + nested_es)
+        all_l_raw = _lazy_limit(row.held, row.limit, _sql_coalesce(nested_ls))
 
         if all_h_raw:
             guard = self._bind_scalar(
-                "NULL", "(CASE WHEN %s THEN 1 END)" % all_h_raw, all_r_raw, all_e_raw, False,
+                "NULL", "(CASE WHEN %s THEN 1 END)" % all_h_raw, all_r_raw, all_e_raw, False, limit=all_l_raw,
             )
-            all_h, all_r, all_e = guard.held, guard.reason, guard.eager
+            all_h, all_r, all_e, all_l = guard.held, guard.reason, guard.eager, guard.limit
         else:
-            all_h, all_r, all_e = None, all_r_raw, all_e_raw
+            all_h, all_r, all_e, all_l = None, all_r_raw, all_e_raw, all_l_raw
 
         if not json_pairs:
             json_expr = "json_object()"
@@ -3419,7 +3635,7 @@ class _TableSQL:
         else:
             val = json_expr
             h_col = None
-        return self._bind_scalar(val, h_col, all_r, all_e, False)
+        return self._bind_scalar(val, h_col, all_r, all_e, False, limit=all_l)
 
     def _eval_step(self, s, frames):
         word = s["word"]
@@ -3438,8 +3654,8 @@ class _TableSQL:
             call_key = None
             if self.depth == 0:
                 sig = tuple(
-                    ("rel", v.kind, v.cte, v.where, v.held, v.reason, v.boolean) if isinstance(v, _TRel)
-                    else ("sc", v.val, v.held, v.reason, v.boolean) if isinstance(v, _TScalar)
+                    ("rel", v.kind, v.cte, v.where, v.held, v.reason, v.boolean, v.eager, v.limit, v.item_has_limit) if isinstance(v, _TRel)
+                    else ("sc", v.val, v.held, v.reason, v.boolean, v.eager, v.limit) if isinstance(v, _TScalar)
                     else None
                     for v in vals
                 )
@@ -3470,7 +3686,7 @@ class _TableSQL:
                 if target.held:
                     v_expr = "(CASE WHEN %s THEN NULL ELSE %s END)" % (target.held, sel_q)
                     h_col = "(CASE WHEN %s THEN 1 END)" % target.held
-                    got = self._bind_scalar(v_expr, h_col, target.reason, target.eager, False)
+                    got = self._bind_scalar(v_expr, h_col, target.reason, target.eager, False, limit=target.limit)
                 else:
                     got = self._bind_scalar(sel_q, None, None, None, False)
             else:
@@ -3487,14 +3703,14 @@ class _TableSQL:
             if not isinstance(got, _TScalar):
                 raise NoSQL("%s %s expects a scalar value" % (program, word))
             val, hc, wf_r, ec, nmh = _sql_col_expr(kind, col, got.val, boolean=got.boolean)
-            if got.held is None and got.reason is None and got.eager is None:
+            if got.held is None and got.reason is None and got.eager is None and got.limit is None:
                 return self._bind_scalar(val, hc, wf_r, ec, nmh)
             val2 = "(CASE WHEN %s THEN NULL ELSE %s END)" % (got.held, val) if got.held else val
             r2 = ("(CASE WHEN %s THEN %s ELSE %s END)" % (got.held, got.reason or "NULL", wf_r)) if got.held else _sql_coalesce([got.reason, wf_r])
             if nmh:
-                return self._bind_scalar(val2, None, r2, got.eager, True)
+                return self._bind_scalar(val2, None, r2, got.eager, True, limit=got.limit)
             hc2 = ("(CASE WHEN %s THEN 1 ELSE %s END)" % (got.held, hc)) if (got.held and hc) else (got.held or hc)
-            return self._bind_scalar(val2, hc2, r2, got.eager, False)
+            return self._bind_scalar(val2, hc2, r2, got.eager, False, limit=got.limit)
 
         # Row construction (`new row`, `with`)
         if word == "new row" and len(args) == 2:
@@ -3530,11 +3746,12 @@ class _TableSQL:
                 if self.gid:
                     raise NoSQL("keys of inside each pile has no SQL yet (%s)" % program)
                 body = (
-                    'SELECT "derpish gid" AS ord, "derpish gk_v" AS v, "derpish gk_h" AS h, '
-                    '"derpish gk_r" AS r, "derpish gk_e" AS e, "derpish gk_b" AS b FROM %s' % _q(target.groups_cte)
+                    'SELECT "derpish gid" AS ord, "derpish kv" AS v, "derpish kh" AS h, '
+                    '"derpish kr" AS r, "derpish ke" AS e, "derpish kb" AS b, "derpish kl" AS l FROM %s' % _q(target.groups_cte)
                 )
                 return _TRel("scalar", self._add_cte(body), held=target.held, reason=target.reason,
-                             eager=target.eager, boolean=target.key_boolean)
+                             eager=target.eager, boolean=target.key_boolean,
+                             limit=target.limit, item_has_limit=target.key_has_limit)
             raise NoSQL("keys of expects a row or grouped table in SQL (%s)" % program)
 
         # Grouping with explicit COLLATE BINARY (never inherits column NOCASE / RTRIM)
@@ -3558,63 +3775,65 @@ class _TableSQL:
                 raise NoSQL("group key %s must return a scalar" % key_prog)
             cur_cte, cur_where = self._emit_row_layers(rel, alias, layers)
             rel = self._with_item_errors(rel, alias, cur_cte, cur_where, key_sc.eager)
+            rel = self._with_item_limits(rel, alias, cur_cte, cur_where, key_sc.limit)
             kh_expr = ("(CASE WHEN %s THEN 1 END)" % key_sc.held) if key_sc.held else "NULL"
             kr_expr = key_sc.reason if key_sc.reason is not None else "NULL"
             ke_expr = key_sc.eager if key_sc.eager is not None else "NULL"
+            kl_expr = key_sc.limit if key_sc.limit is not None else "NULL"
             kv_expr = ("(CASE WHEN %s THEN NULL ELSE %s END)" % (key_sc.held, key_sc.val)) if key_sc.held else key_sc.val
             kb_expr = _bool_col_expr(key_sc.boolean, key_sc.val, key_sc.held)
-            sj = self._s_join(alias, kv_expr, kh_expr, kr_expr, ke_expr, kb_expr, cur_where)
+            sj = self._s_join(alias, kv_expr, kh_expr, kr_expr, ke_expr, kb_expr, kl_expr, cur_where)
             from_sql = ("%s AS %s%s WHERE %s" % (_q(cur_cte), alias, sj, cur_where)) if cur_where else ("%s AS %s%s" % (_q(cur_cte), alias, sj))
             if rel.kind == "scalar":
                 keyed_body = (
-                    'SELECT %s.ord AS "derpish ord", %s.v, %s.h, %s.r, %s.e, %s.b, '
-                    '%s AS "derpish gk_v", %s AS "derpish gk_h", %s AS "derpish gk_r", %s AS "derpish gk_e", '
-                    '%s AS "derpish gk_b" '
-                    'FROM %s' % (alias, alias, alias, alias, alias, alias, kv_expr, kh_expr, kr_expr, ke_expr, kb_expr, from_sql)
+                    'SELECT %s.ord AS "derpish ord", %s.v, %s.h, %s.r, %s.e, %s.b, %s.l, '
+                    '%s AS "derpish kv", %s AS "derpish kh", %s AS "derpish kr", %s AS "derpish ke", '
+                    '%s AS "derpish kb", %s AS "derpish kl" '
+                    'FROM %s' % (alias, alias, alias, alias, alias, alias, alias, kv_expr, kh_expr, kr_expr, ke_expr, kb_expr, kl_expr, from_sql)
                 )
             else:
-                def keyed_body(a=alias, kv=kv_expr, kh=kh_expr, kr=kr_expr, ke=ke_expr, kb=kb_expr, fsql=from_sql):
+                def keyed_body(a=alias, kv=kv_expr, kh=kh_expr, kr=kr_expr, ke=ke_expr, kb=kb_expr, kl=kl_expr, fsql=from_sql):
                     cols = ["%s.%s" % (a, _q(ca)) for ca in self.inputs.values()]
                     proj = (", " + ", ".join(cols)) if cols else ""
                     return (
-                        'SELECT %s."derpish ord"%s, %s AS "derpish gk_v", %s AS "derpish gk_h", '
-                        '%s AS "derpish gk_r", %s AS "derpish gk_e", %s AS "derpish gk_b" FROM %s'
-                        % (a, proj, kv, kh, kr, ke, kb, fsql)
+                        'SELECT %s."derpish ord"%s, %s AS "derpish kv", %s AS "derpish kh", '
+                        '%s AS "derpish kr", %s AS "derpish ke", %s AS "derpish kb", %s AS "derpish kl" FROM %s'
+                        % (a, proj, kv, kh, kr, ke, kb, kl, fsql)
                     )
             keyed_cte = self._add_cte(keyed_body)
-            gk_bucket = 'typeof("derpish gk_v")'
-            gk_ord_expr = _sql_unicode_key('"derpish gk_v"')
+            gk_bucket = 'typeof("derpish kv")'
+            gk_ord_expr = _sql_unicode_key('"derpish kv"')
             groups_body = (
                 'SELECT ROW_NUMBER() OVER ('
-                'ORDER BY ("derpish gk_h" IS NOT NULL) ASC, '
+                'ORDER BY ("derpish kh" IS NOT NULL) ASC, '
                 '_gk_ord COLLATE BINARY ASC, '
                 '_first_ord ASC'
                 ') AS "derpish gid", '
-                '"derpish gk_v", "derpish gk_h", "derpish gk_r", "derpish gk_e", "derpish gk_b", _gk_t '
+                '"derpish kv", "derpish kh", "derpish kr", "derpish ke", "derpish kb", "derpish kl", _gk_t '
                 'FROM ('
-                'SELECT _first_ord, "derpish gk_v", "derpish gk_h", "derpish gk_r", "derpish gk_e", "derpish gk_b", _gk_t, '
-                'CASE WHEN "derpish gk_h" IS NULL THEN %s END AS _gk_ord '
+                'SELECT _first_ord, "derpish kv", "derpish kh", "derpish kr", "derpish ke", "derpish kb", "derpish kl", _gk_t, '
+                'CASE WHEN "derpish kh" IS NULL THEN %s END AS _gk_ord '
                 'FROM ('
                 'SELECT MIN("derpish ord") AS _first_ord, '
-                '"derpish gk_v", "derpish gk_h", "derpish gk_r", "derpish gk_e", "derpish gk_b", %s AS _gk_t '
+                '"derpish kv", "derpish kh", "derpish kr", "derpish ke", "derpish kb", "derpish kl", %s AS _gk_t '
                 'FROM %s '
-                'GROUP BY %s, "derpish gk_b", (+"derpish gk_v") COLLATE BINARY, '
-                '("derpish gk_h" IS NOT NULL), (+"derpish gk_r") COLLATE BINARY'
+                'GROUP BY %s, "derpish kb", (+"derpish kv") COLLATE BINARY, '
+                '("derpish kh" IS NOT NULL), (+"derpish kr") COLLATE BINARY'
                 '))' % (gk_ord_expr, gk_bucket, _q(keyed_cte), gk_bucket)
             )
             groups_cte = self._add_cte(groups_body)
-            k_bucket = 'typeof(k."derpish gk_v")'
+            k_bucket = 'typeof(k."derpish kv")'
             join_on = (
-                '(k."derpish gk_h" IS NOT NULL AND g."derpish gk_h" IS NOT NULL '
-                'AND (+k."derpish gk_r") COLLATE BINARY IS (+g."derpish gk_r") COLLATE BINARY) '
-                'OR (k."derpish gk_h" IS NULL AND g."derpish gk_h" IS NULL '
-                'AND %s = g._gk_t AND k."derpish gk_b" = g."derpish gk_b" '
-                'AND (+k."derpish gk_v") COLLATE BINARY IS (+g."derpish gk_v") COLLATE BINARY)'
+                '(k."derpish kh" IS NOT NULL AND g."derpish kh" IS NOT NULL '
+                'AND (+k."derpish kr") COLLATE BINARY IS (+g."derpish kr") COLLATE BINARY) '
+                'OR (k."derpish kh" IS NULL AND g."derpish kh" IS NULL '
+                'AND %s = g._gk_t AND k."derpish kb" = g."derpish kb" '
+                'AND (+k."derpish kv") COLLATE BINARY IS (+g."derpish kv") COLLATE BINARY)'
                 % k_bucket
             )
             if rel.kind == "scalar":
                 tagged_body = (
-                    'SELECT g."derpish gid", k."derpish ord" AS ord, k.v, k.h, k.r, k.e, k.b '
+                    'SELECT g."derpish gid", k."derpish ord" AS ord, k.v, k.h, k.r, k.e, k.b, k.l '
                     'FROM %s AS k JOIN %s AS g ON %s' % (_q(keyed_cte), _q(groups_cte), join_on)
                 )
             else:
@@ -3626,7 +3845,8 @@ class _TableSQL:
                     )
             tagged_cte = self._add_cte(tagged_body)
             return _TGroups(groups_cte, tagged_cte, rel.kind, held=rel.held, reason=rel.reason, eager=rel.eager,
-                            key_boolean=_list_boolean(key_sc.boolean), item_boolean=rel.boolean)
+                            key_boolean=_list_boolean(key_sc.boolean), item_boolean=rel.boolean,
+                            limit=rel.limit, key_has_limit=bool(key_sc.limit), item_has_limit=rel.item_has_limit)
 
         if word == "each pile":
             if self.depth > 0 or self.gid:
@@ -3648,6 +3868,8 @@ class _TableSQL:
                         prev_cols.append("p.%s" % _q("sr%d" % j))
                     if j in self._s_has_e:
                         prev_cols.append("p.%s" % _q("se%d" % j))
+                    if j in self._s_has_l:
+                        prev_cols.append("p.%s" % _q("sl%d" % j))
                 g_cols = ", ".join("g.%s" % c for c in _GID_COLS)
                 p_cols = (", " + ", ".join(prev_cols)) if prev_cols else ""
                 seed_cte = self._add_cte(
@@ -3657,14 +3879,14 @@ class _TableSQL:
             self.s_cte = seed_cte
             self.gid = True
             try:
-                pile_rel = _TRel(grp.row_kind, grp.rows_cte, boolean=grp.item_boolean)
+                pile_rel = _TRel(grp.row_kind, grp.rows_cte, boolean=grp.item_boolean, item_has_limit=grp.item_has_limit)
                 out = self._apply_prog_to_item(pile_prog, pile_rel, frames)
             finally:
                 self.gid = False
             if not isinstance(out, _TScalar):
                 self.s_cte = prev_s
                 raise NoSQL("each pile(%s) must produce a scalar per group in SQL" % pile_prog)
-            return _TGroupResult(self.s_cte, out, prev_s, held=grp.held, reason=grp.reason, eager=grp.eager)
+            return _TGroupResult(self.s_cte, out, prev_s, held=grp.held, reason=grp.reason, eager=grp.eager, limit=grp.limit)
 
         # Table / list operations
         if word == "count":
@@ -3696,7 +3918,8 @@ class _TableSQL:
             if layers:
                 cur_cte, cur_where = self._emit_row_layers(rel, alias, layers)
                 cur_rel = _TRel(rel.kind, cur_cte, alias=alias, where=cur_where,
-                                held=rel.held, reason=rel.reason, eager=rel.eager)
+                                held=rel.held, reason=rel.reason, eager=rel.eager,
+                                limit=rel.limit, item_has_limit=rel.item_has_limit)
             else:
                 cur_rel = rel
             ok_cond = self._truthy(pred)
@@ -3721,10 +3944,16 @@ class _TableSQL:
             if scalar_items and eager:
                 eager = "CASE WHEN %s.h IS NULL THEN %s END" % (alias, eager)
             cur_rel = self._with_item_errors(cur_rel, alias, cur_rel.cte, cur_rel.where, eager)
+            limit = pred.limit
+            if scalar_items and (limit or cur_rel.item_has_limit):
+                item_limit = "%s.l" % alias if cur_rel.item_has_limit else "NULL"
+                limit = "CASE WHEN %s.h IS NOT NULL THEN %s ELSE %s END" % (alias, item_limit, limit or "NULL")
+            cur_rel = self._with_item_limits(cur_rel, alias, cur_rel.cte, cur_rel.where, limit)
             if word == "every where" and cur_rel.held:
                 note = "COALESCE(%s, 'held, no reason given')" % (cur_rel.reason or "NULL")
                 cur_rel = _TRel(cur_rel.kind, cur_rel.cte, cur_rel.alias, cur_rel.where,
-                                cur_rel.held, note, cur_rel.eager, cur_rel.boolean)
+                                cur_rel.held, note, cur_rel.eager, cur_rel.boolean,
+                                limit=cur_rel.limit, item_has_limit=cur_rel.item_has_limit)
             if word == "every where" and (scalar_items or pred.held):
                 # Match every_where: a held item replaces the predicate on that
                 # item. Collect both sources together for global ordering and dedup.
@@ -3742,7 +3971,7 @@ class _TableSQL:
                 state = self._wrap_rel_hold(cur_rel, "NULL", "CASE WHEN %s THEN 1 END" % held,
                                             notes, None, False)
                 cur_rel = _TRel(cur_rel.kind, cur_rel.cte, held=state.held,
-                                reason=state.reason, eager=state.eager)
+                                reason=state.reason, eager=state.eager, limit=state.limit)
             got = self._wrap_rel_hold(cur_rel, q, None, None, None, False)
             if word in ("any where", "every where"):
                 got.boolean = "1"
@@ -3778,17 +4007,19 @@ class _TableSQL:
             r_expr = out.reason if out.reason is not None else "NULL"
             e_expr = out.eager if out.eager is not None else "NULL"
             b_expr = _bool_col_expr(out.boolean, out.val, out.held)
-            sj = self._s_join(alias, out.val, out.held, r_expr, e_expr, b_expr, cur_where)
+            l_expr = out.limit if out.limit is not None else "NULL"
+            sj = self._s_join(alias, out.val, out.held, r_expr, e_expr, b_expr, l_expr, cur_where)
             from_sql = ("%s AS %s%s WHERE %s" % (_q(cur_cte), alias, sj, cur_where)) if cur_where else ("%s AS %s%s" % (_q(cur_cte), alias, sj))
             if out.held is None:
-                body = "SELECT %s%s AS ord, %s AS v, NULL AS h, %s AS r, %s AS e, %s AS b FROM %s" % (
-                    gid_sel, ord_col, out.val, r_expr, e_expr, b_expr, from_sql)
+                body = "SELECT %s%s AS ord, %s AS v, NULL AS h, %s AS r, %s AS e, %s AS b, %s AS l FROM %s" % (
+                    gid_sel, ord_col, out.val, r_expr, e_expr, b_expr, l_expr, from_sql)
             else:
-                body = "SELECT %s%s AS ord, (CASE WHEN %s THEN NULL ELSE %s END) AS v, (CASE WHEN %s THEN 1 END) AS h, %s AS r, %s AS e, %s AS b FROM %s" % (
-                    gid_sel, ord_col, out.held, out.val, out.held, r_expr, e_expr, b_expr, from_sql)
+                body = "SELECT %s%s AS ord, (CASE WHEN %s THEN NULL ELSE %s END) AS v, (CASE WHEN %s THEN 1 END) AS h, %s AS r, %s AS e, %s AS b, %s AS l FROM %s" % (
+                    gid_sel, ord_col, out.held, out.val, out.held, r_expr, e_expr, b_expr, l_expr, from_sql)
             boolean = _list_boolean(out.boolean)
             return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason,
-                         eager=rel.eager, boolean=boolean)
+                         eager=rel.eager, boolean=boolean, limit=rel.limit,
+                         item_has_limit=bool(out.limit))
 
         if word == "keep":
             rel = self._eval_arg(args[0], "list", frames)
@@ -3809,22 +4040,27 @@ class _TableSQL:
                 raise NoSQL("keep predicate %s must return a scalar" % prog_name)
             if self.depth > 0:
                 rel = self._with_item_errors(rel, alias, rel.cte, rel.where, pred.eager)
+                rel = self._with_item_limits(rel, alias, rel.cte, rel.where, pred.limit)
                 cond = ("(%s) AND (%s)" % (rel.where, self._truthy(pred))) if rel.where else self._truthy(pred)
-                return _TRel(rel.kind, rel.cte, alias=alias, where=cond, held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean)
+                return _TRel(rel.kind, rel.cte, alias=alias, where=cond, held=rel.held, reason=rel.reason,
+                             eager=rel.eager, boolean=rel.boolean, limit=rel.limit, item_has_limit=rel.item_has_limit)
             cur_cte, cur_where = self._emit_row_layers(rel, alias, layers)
             rel = self._with_item_errors(rel, alias, cur_cte, cur_where, pred.eager)
+            rel = self._with_item_limits(rel, alias, cur_cte, cur_where, pred.limit)
             cond = ("(%s) AND (%s)" % (cur_where, self._truthy(pred))) if cur_where else self._truthy(pred)
             sj = self._s_join(alias, cond)
             gid_sel = ('%s."derpish gid", ' % alias) if self.gid else ""
             if rel.kind == "scalar":
-                body = "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s.b FROM %s AS %s%s WHERE %s" % (
-                    gid_sel, alias, alias, alias, alias, alias, alias, _q(cur_cte), alias, sj, cond)
-                return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean)
+                body = "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s.b, %s.l FROM %s AS %s%s WHERE %s" % (
+                    gid_sel, alias, alias, alias, alias, alias, alias, alias, _q(cur_cte), alias, sj, cond)
+                return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason,
+                             eager=rel.eager, boolean=rel.boolean, limit=rel.limit, item_has_limit=rel.item_has_limit)
             def row_keep_body(a=alias, c=cur_cte, w=cond, j=sj, g=self.gid):
                 cols = (['%s."derpish gid"' % a] if g else []) + ['%s."derpish ord"' % a] + [
                     "%s.%s" % (a, _q(ca)) for ca in self.inputs.values()]
                 return "SELECT %s FROM %s AS %s%s WHERE %s" % (", ".join(cols), _q(c), a, j, w)
-            return _TRel("row", self._add_cte(row_keep_body), held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean)
+            return _TRel("row", self._add_cte(row_keep_body), held=rel.held, reason=rel.reason,
+                         eager=rel.eager, boolean=rel.boolean, limit=rel.limit)
 
         if word == "without repeats":
             if self.depth > 0:
@@ -3839,13 +4075,14 @@ class _TableSQL:
             body = (
                 "SELECT %sROW_NUMBER() OVER ("
                 "%sORDER BY (h IS NOT NULL) ASC, _v_ord COLLATE BINARY ASC, first_ord ASC"
-                ") AS ord, v, h, r, e, b FROM ("
-                "SELECT %sfirst_ord, v, h, r, e, b, CASE WHEN h IS NULL THEN %s END AS _v_ord FROM ("
-                "SELECT %sMIN(ord) AS first_ord, v, h, r, e, b FROM %s "
-                "GROUP BY %stypeof(v), b, (+v) COLLATE BINARY, (h IS NOT NULL), (+r) COLLATE BINARY, (+e) COLLATE BINARY"
+                ") AS ord, v, h, r, e, b, l FROM ("
+                "SELECT %sfirst_ord, v, h, r, e, b, l, CASE WHEN h IS NULL THEN %s END AS _v_ord FROM ("
+                "SELECT %sMIN(ord) AS first_ord, v, h, r, e, b, l FROM %s "
+                "GROUP BY %stypeof(v), b, (+v) COLLATE BINARY, (h IS NOT NULL), (+r) COLLATE BINARY, (+e) COLLATE BINARY, (+l) COLLATE BINARY"
                 "))" % (gid_sel, gid_part, gid_sel, v_ord_expr, gid_sel, self._from_rel(rel, alias), gid_sel)
             )
-            return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean)
+            return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason, eager=rel.eager,
+                         boolean=rel.boolean, limit=rel.limit, item_has_limit=rel.item_has_limit)
 
         if word == "in order of":
             if self.depth > 0:
@@ -3867,6 +4104,7 @@ class _TableSQL:
                 raise NoSQL("in order of key %s must return a scalar" % prog_name)
             cur_cte, cur_where = self._emit_row_layers(rel, alias, layers)
             rel = self._with_item_errors(rel, alias, cur_cte, cur_where, key_sc.eager)
+            rel = self._with_item_limits(rel, alias, cur_cte, cur_where, key_sc.limit)
             kh_expr = ("(CASE WHEN %s THEN 1 END)" % key_sc.held) if key_sc.held else "NULL"
             sj = self._s_join(alias, key_sc.val, kh_expr, cur_where)
             from_sql = ("%s AS %s%s WHERE %s" % (_q(cur_cte), alias, sj, cur_where)) if cur_where else ("%s AS %s%s" % (_q(cur_cte), alias, sj))
@@ -3878,12 +4116,13 @@ class _TableSQL:
                 body = (
                     "SELECT %sROW_NUMBER() OVER ("
                     "%sORDER BY (kh IS NOT NULL) ASC, _kv_ord COLLATE BINARY ASC, ord ASC"
-                    ") AS ord, v, h, r, e, b FROM ("
-                    "SELECT %sord, v, h, r, e, b, kh, CASE WHEN kh IS NULL THEN %s END AS _kv_ord FROM ("
-                    "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s.b, %s AS kv, %s AS kh FROM %s))"
-                    % (gid_out, gid_part, gid_out, kv_ord_expr, gid_in, alias, alias, alias, alias, alias, alias, key_sc.val, kh_expr, from_sql)
+                    ") AS ord, v, h, r, e, b, l FROM ("
+                    "SELECT %sord, v, h, r, e, b, l, kh, CASE WHEN kh IS NULL THEN %s END AS _kv_ord FROM ("
+                    "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s.b, %s.l, %s AS kv, %s AS kh FROM %s))"
+                    % (gid_out, gid_part, gid_out, kv_ord_expr, gid_in, alias, alias, alias, alias, alias, alias, alias, key_sc.val, kh_expr, from_sql)
                 )
-                return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean)
+                return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason, eager=rel.eager,
+                             boolean=rel.boolean, limit=rel.limit, item_has_limit=rel.item_has_limit)
             # Row relation: defer column projection until self.inputs is finalized.
             def row_order_body(a=alias, kv=key_sc.val, kh=kh_expr, fsql=from_sql, g=self.gid, kvo=kv_ord_expr):
                 gid_out = '"derpish gid", ' if g else ""
@@ -3900,7 +4139,8 @@ class _TableSQL:
                     'SELECT %s%s."derpish ord"%s, %s AS kv, %s AS kh FROM %s))'
                     % (gid_out, gid_p, proj_outer, gid_out, proj_outer, kvo, gid_in, a, proj_inner, kv, kh, fsql)
                 )
-            return _TRel("row", self._add_cte(row_order_body), held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean)
+            return _TRel("row", self._add_cte(row_order_body), held=rel.held, reason=rel.reason,
+                         eager=rel.eager, boolean=rel.boolean, limit=rel.limit)
 
         if word == "not in":
             if self.depth > 0:
@@ -3922,13 +4162,15 @@ class _TableSQL:
             )
             cond = ("(%s) AND %s" % (a_rel.where, anti)) if a_rel.where else anti
             gid_sel = ('%s."derpish gid", ' % aa) if self.gid else ""
-            body = "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s.b FROM %s AS %s WHERE %s" % (
-                gid_sel, aa, aa, aa, aa, aa, aa, _q(a_rel.cte), aa, cond)
+            body = "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s.b, %s.l FROM %s AS %s WHERE %s" % (
+                gid_sel, aa, aa, aa, aa, aa, aa, aa, _q(a_rel.cte), aa, cond)
             hp = _sql_any_pred([a_rel.held, b_rel.held])
             notes = "(SELECT %s AS note UNION ALL SELECT %s)" % (a_rel.reason, b_rel.reason)
             r_col = _group_reasons("issues.note", notes, "issues", "issues.note IS NOT NULL")
             e_col = _sql_coalesce([a_rel.eager, b_rel.eager])
-            return _TRel("scalar", self._add_cte(body), held=hp, reason=r_col, eager=e_col, boolean=a_rel.boolean)
+            l_col = _sql_strict_limit([a_rel.held, b_rel.held], [a_rel.reason, b_rel.reason], [a_rel.limit, b_rel.limit])
+            return _TRel("scalar", self._add_cte(body), held=hp, reason=r_col, eager=e_col,
+                         boolean=a_rel.boolean, limit=l_col, item_has_limit=a_rel.item_has_limit)
 
         if word == "count different":
             rel = self._eval_arg(args[0], "list", frames)
@@ -3962,12 +4204,14 @@ class _TableSQL:
                     h_col = "(CASE WHEN %s OR %s THEN 1 END)" % (rel.held, not_exists)
                     r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (rel.held, rel.reason or "NULL", not_exists, empty_msg)
                     e_col = rel.eager
+                    l_col = "(CASE WHEN %s THEN %s END)" % (rel.held, rel.limit) if rel.limit else None
                 else:
                     h_col = "(CASE WHEN %s THEN 1 END)" % not_exists
                     r_col = "(CASE WHEN %s THEN %s END)" % (not_exists, empty_msg)
                     e_col = None
-                hold_sc = self._bind_scalar("NULL", h_col, r_col, e_col, False)
-                return _TSelectedRow(row_cte, held=hold_sc.held, reason=hold_sc.reason, eager=hold_sc.eager)
+                    l_col = None
+                hold_sc = self._bind_scalar("NULL", h_col, r_col, e_col, False, limit=l_col)
+                return _TSelectedRow(row_cte, held=hold_sc.held, reason=hold_sc.reason, eager=hold_sc.eager, limit=hold_sc.limit)
             if rel.kind != "scalar":
                 raise NoSQL("%s requires a scalar list in SQL (%s)" % (word, program))
             alias = rel.alias or self.next_alias()
@@ -3980,7 +4224,8 @@ class _TableSQL:
             h_col = "(CASE WHEN NOT %s THEN 1 ELSE %s END)" % (exists_q, pick("h"))
             r_col = "(CASE WHEN NOT %s THEN %s ELSE %s END)" % (exists_q, empty_msg, pick("r"))
             e_col = "(CASE WHEN %s THEN %s END)" % (exists_q, pick("e"))
-            result = self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False)
+            l_col = ("(CASE WHEN %s THEN %s END)" % (exists_q, pick("l"))) if rel.item_has_limit else None
+            result = self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False, limit=l_col)
             if rel.boolean is _MIXED_BOOLEAN:
                 b_expr = "(CASE WHEN %s THEN COALESCE(%s, 0) ELSE 0 END)" % (exists_q, pick("b"))
                 if rel.held:
@@ -4009,12 +4254,21 @@ class _TableSQL:
             bad_r = _group_reasons(reason, _q(rel.cte), alias, bad_cond)
             bad_e = ("(SELECT %s.e FROM %s AS %s WHERE %s ORDER BY %s.ord ASC LIMIT 1)"
                      % (alias, _q(rel.cte), alias, bad_cond, alias))
+            if rel.item_has_limit:
+                ord_bad_cond = self._rel_cond(rel, alias, "(%s AND %s.l IS NULL)" % (bad_where, alias))
+                has_ord_bad = "EXISTS (SELECT 1 FROM %s AS %s WHERE %s)" % (_q(rel.cte), alias, ord_bad_cond)
+                lim_bad_cond = self._rel_cond(rel, alias, "(%s AND %s.l IS NOT NULL)" % (bad_where, alias))
+                bad_l = ("(SELECT %s.l FROM %s AS %s WHERE %s ORDER BY %s.ord ASC LIMIT 1)"
+                         % (alias, _q(rel.cte), alias, lim_bad_cond, alias))
+                l_col = "(CASE WHEN %s AND NOT %s THEN %s END)" % (has_bad, has_ord_bad, bad_l)
+            else:
+                l_col = None
             val = "(CASE WHEN %s AND NOT %s THEN (SELECT %s.v FROM %s ORDER BY %s %s, %s.ord ASC LIMIT 1) END)" % (
                 exists_q, has_bad, alias, from_sql, _sql_unicode_key(alias + ".v"), direction, alias)
             h_col = "(CASE WHEN NOT %s OR %s THEN 1 END)" % (exists_q, has_bad)
             r_col = "(CASE WHEN NOT %s THEN %s WHEN %s THEN %s END)" % (exists_q, empty_msg, has_bad, bad_r)
             e_col = "(CASE WHEN %s THEN %s END)" % (has_bad, bad_e)
-            result = self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False)
+            result = self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False, limit=l_col)
             if rel.boolean is _MIXED_BOOLEAN:
                 pick_b = "(SELECT %s.b FROM %s ORDER BY %s %s, %s.ord ASC LIMIT 1)" % (
                     alias, from_sql, _sql_unicode_key(alias + ".v"), direction, alias)
@@ -4054,6 +4308,14 @@ class _TableSQL:
             bad_r = _group_reasons(bad_reason, _q(rel.cte), alias, bad_cond)
             bad_e = ("(SELECT %s.e FROM %s AS %s WHERE %s ORDER BY %s.ord ASC LIMIT 1)"
                      % (alias, _q(rel.cte), alias, bad_cond, alias))
+            if rel.item_has_limit:
+                ord_bad_cond = self._rel_cond(rel, alias, "(%s AND %s.l IS NULL)" % (is_bad, alias))
+                has_ord_bad = "EXISTS (SELECT 1 FROM %s AS %s WHERE %s)" % (_q(rel.cte), alias, ord_bad_cond)
+                lim_bad_cond = self._rel_cond(rel, alias, "(%s AND %s.l IS NOT NULL)" % (is_bad, alias))
+                bad_l = ("(SELECT %s.l FROM %s AS %s WHERE %s ORDER BY %s.ord ASC LIMIT 1)"
+                         % (alias, _q(rel.cte), alias, lim_bad_cond, alias))
+            else:
+                has_ord_bad, bad_l = None, None
             fits_i64 = (
                 "((q > -9223372036 AND q < 9223372036) "
                 "OR (q = 9223372036 AND r <= 854775807) "
@@ -4136,7 +4398,12 @@ class _TableSQL:
                 h_col = "(CASE WHEN %s OR %s THEN 1 END)" % (has_bad, ovf)
                 r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (has_bad, bad_r, ovf, ovf_r)
                 e_col = "(CASE WHEN %s THEN %s END)" % (has_bad, bad_e)
-                return self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False)
+                if rel.item_has_limit:
+                    l_col = "(CASE WHEN %s THEN (CASE WHEN NOT %s THEN %s END) WHEN %s THEN %s END)" % (
+                        has_bad, has_ord_bad, bad_l, ovf, ovf_r)
+                else:
+                    l_col = "(CASE WHEN NOT %s AND %s THEN %s END)" % (has_bad, ovf, ovf_r)
+                return self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False, limit=l_col)
             # Correlated row-loop fallback: exact base-10^9 limbs for integers and ordered sum for reals.
             s_hi_q = "COALESCE((SELECT SUM(CASE WHEN %s THEN %s / 1000000000 ELSE 0 END) FROM %s), 0)" % (is_int, c, from_sql)
             s_lo_q = "COALESCE((SELECT SUM(CASE WHEN %s THEN %s - (%s / 1000000000) * 1000000000 ELSE 0 END) FROM %s), 0)" % (is_int, c, c, from_sql)
@@ -4164,7 +4431,12 @@ class _TableSQL:
             h_col = "(CASE WHEN %s OR %s THEN 1 END)" % (has_bad, ovf)
             r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (has_bad, bad_r, ovf, ovf_r)
             e_col = "(CASE WHEN %s THEN %s END)" % (has_bad, bad_e)
-            return self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False)
+            if rel.item_has_limit:
+                l_col = "(CASE WHEN %s THEN (CASE WHEN NOT %s THEN %s END) WHEN %s THEN %s END)" % (
+                    has_bad, has_ord_bad, bad_l, ovf, ovf_r)
+            else:
+                l_col = "(CASE WHEN NOT %s AND %s THEN %s END)" % (has_bad, ovf, ovf_r)
+            return self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False, limit=l_col)
 
         # Evaluate arguments for scalar words (plus list-valued `either`, `held when` and reflexive `is`)
         if word not in self.tpl:
@@ -4204,7 +4476,7 @@ class _TableSQL:
                 if not isinstance(note, _TScalar):
                     raise NoSQL("held when expects scalar note in %s" % program)
                 r_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (note.held, note.reason or "NULL", note.val)) if note.held else note.val
-                return self._bind_scalar("NULL", "1", r_col, note.eager, False)
+                return self._bind_scalar("NULL", "1", r_col, note.eager, False, limit=note.limit)
             evaled = [cond, self._eval_arg(args[1], slots[1], frames), self._eval_arg(args[2], slots[2], frames)]
         else:
             evaled = [self._eval_arg(a, sl, frames) for a, sl in zip(args, slots)]
@@ -4228,12 +4500,14 @@ class _TableSQL:
                 h_col = "(CASE WHEN %s THEN 1 WHEN %s THEN 1 END)" % (cond.held, ct)
                 r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (cond.held, cond.reason or "NULL", ct, note_r)
                 e_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (cond.held, cond.eager or "NULL", ct, note.eager or "NULL")) if (cond.eager or note.eager) else None
+                l_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s END)" % (cond.held, cond.limit or "NULL", ct, note.limit or "NULL")) if (cond.limit or note.limit) else None
             else:
                 h_col = "(CASE WHEN %s THEN 1 END)" % ct
                 r_col = "(CASE WHEN %s THEN %s END)" % (ct, note_r)
                 e_col = ("(CASE WHEN %s THEN %s END)" % (ct, note.eager or "NULL")) if note.eager else None
-            hold_sc = self._bind_scalar("NULL", h_col, r_col, e_col, False)
-            return v_row.with_hold(hold_sc.held, hold_sc.reason, hold_sc.eager)
+                l_col = ("(CASE WHEN %s THEN %s END)" % (ct, note.limit or "NULL")) if note.limit else None
+            hold_sc = self._bind_scalar("NULL", h_col, r_col, e_col, False, limit=l_col)
+            return v_row.with_hold(hold_sc.held, hold_sc.reason, hold_sc.eager, hold_sc.limit)
 
         if word == "either" and (_as_trow(evaled[1]) is not None or _as_trow(evaled[2]) is not None
                                  or isinstance(evaled[1], _TJsonMixed) or isinstance(evaled[2], _TJsonMixed)):
@@ -4256,6 +4530,7 @@ class _TableSQL:
             ch, vh, nh = cond.held, v_rel.held, note.held
             cr, vr, nr = cond.reason, v_rel.reason, note.reason
             ce, ve, ne = cond.eager, v_rel.eager, note.eager
+            cl, vl, nl = cond.limit, v_rel.limit, note.limit
             ct = self._truthy(cond)
             note_r = ("(CASE WHEN %s THEN %s ELSE %s END)" % (nh, nr or "NULL", note.val)) if nh else note.val
             v_h = ("(CASE WHEN %s THEN 1 END)" % vh) if vh else "NULL"
@@ -4264,13 +4539,17 @@ class _TableSQL:
                 r_col = "(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (ch, cr or "NULL", ct, note_r, vr or "NULL")
                 e_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (
                     ch, ce or "NULL", ct, ne or "NULL", ve or "NULL")) if (ce or ne or ve) else None
+                l_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (
+                    ch, cl or "NULL", ct, nl or "NULL", vl or "NULL")) if (cl or nl or vl) else None
             else:
                 h_col = "(CASE WHEN %s THEN 1 ELSE %s END)" % (ct, v_h)
                 r_col = "(CASE WHEN %s THEN %s ELSE %s END)" % (ct, note_r, vr or "NULL")
                 e_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (ct, ne or "NULL", ve or "NULL")) if (ne or ve) else None
-            hold_sc = self._bind_scalar("NULL", h_col, r_col, e_col, False)
+                l_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (ct, nl or "NULL", vl or "NULL")) if (nl or vl) else None
+            hold_sc = self._bind_scalar("NULL", h_col, r_col, e_col, False, limit=l_col)
             return _TRel(v_rel.kind, v_rel.cte, alias=v_rel.alias, where=v_rel.where, boolean=v_rel.boolean,
-                         held=hold_sc.held, reason=hold_sc.reason, eager=hold_sc.eager)
+                         held=hold_sc.held, reason=hold_sc.reason, eager=hold_sc.eager,
+                         limit=hold_sc.limit, item_has_limit=v_rel.item_has_limit)
 
         if word == "either" and isinstance(evaled[1], _TRel) and isinstance(evaled[2], _TRel):
             cond, t_rel, e_rel = evaled
@@ -4280,6 +4559,7 @@ class _TableSQL:
             ch, th, eh = cond.held, t_rel.held, e_rel.held
             cr, tr, er = cond.reason, t_rel.reason, e_rel.reason
             ce, te, ee = cond.eager, t_rel.eager, e_rel.eager
+            cl, tl, el = cond.limit, t_rel.limit, e_rel.limit
             ct = self._truthy(cond)
             if ch:
                 h_col = "(CASE WHEN %s THEN 1 WHEN %s THEN %s ELSE %s END)" % (
@@ -4289,16 +4569,21 @@ class _TableSQL:
                     ch, cr or "NULL", ct, tr or "NULL", er or "NULL")) if (cr or tr or er) else None
                 e_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (
                     ch, ce or "NULL", ct, te or "NULL", ee or "NULL")) if (ce or te or ee) else None
+                l_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (
+                    ch, cl or "NULL", ct, tl or "NULL", el or "NULL")) if (cl or tl or el) else None
             else:
                 h_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (
                     ct, ("(CASE WHEN %s THEN 1 END)" % th) if th else "NULL",
                     ("(CASE WHEN %s THEN 1 END)" % eh) if eh else "NULL")) if (th or eh) else None
                 r_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (ct, tr or "NULL", er or "NULL")) if (tr or er) else None
                 e_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (ct, te or "NULL", ee or "NULL")) if (te or ee) else None
-            hold_sc = self._bind_scalar("NULL", h_col, r_col, e_col, False) if (h_col or r_col or e_col) else _TScalar("NULL")
+                l_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (ct, tl or "NULL", el or "NULL")) if (tl or el) else None
+            hold_sc = self._bind_scalar("NULL", h_col, r_col, e_col, False, limit=l_col) if (h_col or r_col or e_col or l_col) else _TScalar("NULL")
+            both_lim = t_rel.item_has_limit or e_rel.item_has_limit
             if t_rel.cte == e_rel.cte and t_rel.where == e_rel.where and t_rel.alias == e_rel.alias:
                 return _TRel(t_rel.kind, t_rel.cte, alias=t_rel.alias, where=t_rel.where, boolean=boolean,
-                             held=hold_sc.held, reason=hold_sc.reason, eager=hold_sc.eager)
+                             held=hold_sc.held, reason=hold_sc.reason, eager=hold_sc.eager,
+                             limit=hold_sc.limit, item_has_limit=both_lim)
             if self.depth > 0 or t_rel.kind != "scalar":
                 raise NoSQL("choosing between two distinct lists in either has no SQL yet (%s)" % program)
             ta, ea = t_rel.alias or self.next_alias(), e_rel.alias or self.next_alias()
@@ -4309,12 +4594,13 @@ class _TableSQL:
             e_cond = ("(%s) AND (%sNOT (%s))" % (e_rel.where, not_ch, ct)) if e_rel.where else "(%sNOT (%s))" % (not_ch, ct)
             t_gid = ('%s."derpish gid", ' % ta) if self.gid else ""
             e_gid = ('%s."derpish gid", ' % ea) if self.gid else ""
-            body = ("SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s.b FROM %s AS %s%s WHERE %s "
+            body = ("SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s.b, %s.l FROM %s AS %s%s WHERE %s "
                     "UNION ALL "
-                    "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s.b FROM %s AS %s%s WHERE %s"
-                    % (t_gid, ta, ta, ta, ta, ta, ta, _q(t_rel.cte), ta, t_join, t_cond,
-                       e_gid, ea, ea, ea, ea, ea, ea, _q(e_rel.cte), ea, e_join, e_cond))
-            return _TRel("scalar", self._add_cte(body), boolean=boolean, held=hold_sc.held, reason=hold_sc.reason, eager=hold_sc.eager)
+                    "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s.b, %s.l FROM %s AS %s%s WHERE %s"
+                    % (t_gid, ta, ta, ta, ta, ta, ta, ta, _q(t_rel.cte), ta, t_join, t_cond,
+                       e_gid, ea, ea, ea, ea, ea, ea, ea, _q(e_rel.cte), ea, e_join, e_cond))
+            return _TRel("scalar", self._add_cte(body), boolean=boolean, held=hold_sc.held,
+                         reason=hold_sc.reason, eager=hold_sc.eager, limit=hold_sc.limit, item_has_limit=both_lim)
 
         if word == "is" and isinstance(evaled[0], _TRel) and isinstance(evaled[1], _TRel):
             a_rel, b_rel = evaled
@@ -4322,8 +4608,9 @@ class _TableSQL:
                 hp = _sql_any_pred([a_rel.held, b_rel.held])
                 r_col = _sql_coalesce([a_rel.reason, b_rel.reason])
                 e_col = _sql_coalesce([a_rel.eager, b_rel.eager])
+                l_col = _sql_strict_limit([a_rel.held, b_rel.held], [a_rel.reason, b_rel.reason], [a_rel.limit, b_rel.limit])
                 if hp:
-                    got = self._bind_scalar("(CASE WHEN %s THEN NULL ELSE 1 END)" % hp, None, r_col, e_col, True)
+                    got = self._bind_scalar("(CASE WHEN %s THEN NULL ELSE 1 END)" % hp, None, r_col, e_col, True, limit=l_col)
                 else:
                     got = self._bind_scalar("1", None, None, None, False)
                 got.boolean = "1"
@@ -4364,17 +4651,18 @@ class _TableSQL:
         hpreds = [x.held for x in evaled]
         notes = [x.reason for x in evaled]
         eagers = [x.eager for x in evaled]
+        limits = [x.limit for x in evaled]
         flags = [x.boolean for x in evaled]
         choices_raw = (
             dl.ctx_value(_ctx(self.T, args[1][1:], self.scope))
             if (word == "is one of" and len(args) == 2 and dl.arg_kind(args[1]) == "ctx")
             else None
         )
-        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
-            word, self.tpl, self.reasons, parts, hpreds, notes, eagers,
-            flags[0] if flags else None, flags=flags, choices_raw=choices_raw,
+        val, h_col, r_col, e_col, l_col, nmh = _sql_apply_scalar_with_limit(
+            word, self.tpl, self.reasons, parts, hpreds, notes, eagers, limits,
+            flags[0] if flags else None, self.limit_tpl, flags=flags, choices_raw=choices_raw,
         )
-        out = self._bind_scalar(val, h_col, r_col, e_col, nmh)
+        out = self._bind_scalar(val, h_col, r_col, e_col, nmh, limit=l_col)
         out.boolean = _sql_boolean(self.T, word, parts, flags)
         return out
 
@@ -4420,8 +4708,8 @@ class _TableSQL:
             ans_r = sc.reason if sc.reason is not None else "NULL"
             groups = (
                 'SELECT s."derpish gid" AS gid, '
-                '(CASE WHEN s."derpish gk_h" IS NOT NULL THEN NULL ELSE s."derpish gk_v" END) AS group_key, '
-                's."derpish gk_r" AS group_key_hold_reason, '
+                '(CASE WHEN s."derpish kh" IS NOT NULL THEN NULL ELSE s."derpish kv" END) AS group_key, '
+                's."derpish kr" AS group_key_hold_reason, '
                 '%s AS answer, %s AS hold_reason FROM %s AS s'
                 % (ans, ans_r, _q(res.s_cte)))
             if res.held:

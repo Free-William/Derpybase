@@ -883,10 +883,10 @@ class TestB35RowOrder(unittest.TestCase):
             for i in range(1, k + 1)
         ]
         q = cp.to_sql(T, *key, "rows")
-        self.assertEqual(len(q), 12028)
+        self.assertEqual(len(q), 27678)
         self.assertEqual(
             hashlib.sha256(q.encode("utf-8")).hexdigest(),
-            "3b102f4a0c5f9bb21d8523939200e44666215f2522818be5a6a3b29da168909b",
+            "6d2bcaf6ae39ae70b7b543c66330eb24c7dc0e5388b32f7721ea324a4e4cbcf4",
         )
 
 

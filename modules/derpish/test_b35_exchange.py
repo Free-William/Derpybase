@@ -81,10 +81,11 @@ class Exchange(unittest.TestCase):
         compiler.depth = 1
         for reason, eager in [("'invalid'", None), (None, "'invalid'"), (None, 'NULL')]:
             field = ('1', None, reason, eager)
-            row = cp._SqlRow('new', fields={'v': field}, held='0')
+            row = cp._SqlRow('new', fields={'v': field + (None,)}, held='0')
             layers = cp._Layers()
             cp._serialize_row_json(row, {}, {}, layers, ('cases', None, []), 'probe')
-            _, guard, note, _ = layers[0]
+            _, guard, note, _, limit = layers[0]
+            self.assertIsNone(limit)
             table_row = cp._TRowVal('new', fields={'v': cp._TScalar(*field)}, held='0')
             scalar = compiler._trow_serialize_json(table_row, 'probe')
             result = db.execute('SELECT %s, %s, %s, %s' %

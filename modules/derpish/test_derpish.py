@@ -822,7 +822,7 @@ def t21_sql_missing_equality():
                                                        ("second", "plus", "item|2"),
                                                        ("answer", "is", "first|second")], 1)]
         query = cc.to_sql(t, *key, "numbers")
-        ok(db.execute(query + " ORDER BY rowid").fetchall() == [(0,), (None,)],
+        ok(db.execute(query + " ORDER BY rowid").fetchall() == [(0, None), (None, "plus outside 64-bit integer range")],
            "SQL equality leaves overflowing sums held")
 
 
@@ -919,7 +919,7 @@ def t21_sql_keeps_the_callers_column():
                 missing = False
             ok(missing, "SQL rejects hidden aliases for " + label)
             got = db.execute(cc.to_sql(t, *key, "declared")).fetchall()
-            ok(got == [(value if direct else value + 1,)], "SQL reads declared columns for " + label)
+            ok(got == ([(value,)] if direct else [(value + 1, None)]), "SQL reads declared columns for " + label)
     # Declaring rowid alongside its synonyms masks ambiguity in ORDER BY.
     for field in ("oid", "_rowid_"):
         db.execute(f"CREATE TABLE single_alias({field})")
@@ -2670,13 +2670,13 @@ def t60_sql_grows_with_the_program():
     got = [r[0] for r in db.execute(q + " ORDER BY rowid")]
     took = _time.time() - t0
     want = [lang.run(t, *key, {"row": {"x": x}}) for x in xs]
-    # SQL holds (NULL) past symmetric signed 64-bit range ±(2^63 - 1) where Python's whole numbers keep going (t52_sql_numbers_never_flip / B35)
-    ok(len(q) < 20000 and took < 1 and [None if isinstance(w, lang.Held) or abs(w) >= 2 ** 63 else w for w in want] == got,
+    # SQL holds (NULL) past symmetric signed 64-bit range ±(2^63 - 1) where Python's whole numbers keep going (t52_sql_numbers_never_flip / B35 / C55 S1)
+    ok(len(q) < 40000 and took < 1 and [None if isinstance(w, lang.Held) or abs(w) >= 2 ** 63 else w for w in want] == got,
        "SQL for a 32-step doubling chain stays small (%d bytes) and quick, and agrees with the interpreter (B35 BP1)" % len(q))
     import hashlib
-    ok(len(q) == 12028 and '"derpish h' not in q and '"derpish e' not in q
-       and hashlib.sha256(q.encode("utf-8")).hexdigest() == "3b102f4a0c5f9bb21d8523939200e44666215f2522818be5a6a3b29da168909b",
-       "SQL for the 32-step BP1 doubling chain stays compact with zero extra held/eager columns (B34/B35 exact int64 guard)")
+    ok(len(q) == 27678 and '"derpish h' not in q and '"derpish e' not in q
+       and hashlib.sha256(q.encode("utf-8")).hexdigest() == "6d2bcaf6ae39ae70b7b543c66330eb24c7dc0e5388b32f7721ea324a4e4cbcf4",
+       "SQL for the 32-step BP1 doubling chain stays compact with zero extra held/eager columns (B34/B35/C55 S1 exact int64 + hold_reason guard)")
 
 
 def t61_whole_number_inputs():

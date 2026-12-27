@@ -1624,6 +1624,27 @@ def fill(says, parts):
 TIER_ASKS = {"derpish": {"high"}}   # an agent that speaks only Derpish asks a bigger one about High Derpish words
 
 
+def tier_readme(T, text):
+    """Replace the tier paragraph, preserving surrounding text and line endings."""
+    prefix = "- **Two tiers: Derpish and High Derpish**"
+    lines = text.splitlines(keepends=True)
+    hits = [i for i, line in enumerate(lines) if line.startswith(prefix)]
+    if len(hits) != 1:
+        raise ValueError("expected one Two tiers paragraph in README.md")
+    high = [w for w, tier in tiers(T).items() if tier == "high"]
+    words = {r["word"] for r in _csv("words.csv", T.rows)}
+    plain = len(words.difference(high))
+    names = ", ".join("*%s*" % w for w in high)
+    i = hits[0]
+    ending = lines[i][len(lines[i].rstrip("\r\n")):]
+    lines[i] = (f"{prefix} (Will, 2026-12-16, replacing the earlier tiny/mid/fancy split). "
+                f"Of the {len(words)} base words, {plain} are plain Derpish. "
+                f"[`rows/tiers.csv`](rows/tiers.csv) lists {len(high)} High Derpish words. "
+                f"These are {names}. An agent that speaks only plain Derpish asks a bigger agent "
+                f"about High words in its own voice. Both tiers use the same step rows.{ending}")
+    return "".join(lines)
+
+
 def tiers(T):
     """{word: tier} from rows/tiers.csv: the High Derpish words. A core word not listed is plain Derpish, which
     every agent may say."""
@@ -2559,7 +2580,15 @@ def check(T, only=None):
             continue
         cid, kind = c["id"], c["kind"]
         bad = []
-        if kind == "lexicon":
+        if kind == "tier_readme":
+            with open(os.path.join(HERE, "README.md"), encoding="utf-8", newline="") as f:
+                text = f.read()
+            try:
+                if text != tier_readme(T, text):
+                    bad.append("README tier line is stale. Run python modules/derpish/derpish.py build")
+            except ValueError as exc:
+                bad.append(str(exc))
+        elif kind == "lexicon":
             for w, r in T.words.items():
                 bad += ["word %r: %s" % (w, x) for x in outside_core(T, re.sub(r"\{\d\}", " ", r["says"]))]
             for (n, s), r in T.programs.items():
@@ -2854,7 +2883,14 @@ def main(argv=None):
             fails += not ok
         return 1 if fails else 0
     elif a.cmd == "build":
+        path = os.path.join(HERE, "README.md")
+        with open(path, encoding="utf-8", newline="") as f:
+            text = f.read()
+        updated = tier_readme(T, text)
         build(T)
+        if updated != text:
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write(updated)
         print("wrote views/EXPLAIN.md, views/nests.csv and views/slices/")
     return 0
 

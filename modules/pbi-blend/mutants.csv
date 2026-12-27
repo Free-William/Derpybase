@@ -25,3 +25,4 @@ pbi_blend.py,"if not os.path.exists(os.path.join(rdir, ""definition.pbir"")):",i
 pbi_blend.py,"raise ValueError(""witness column %s isn't in the published model"" % by)",pass,"raise ValueError(""witness column %s isn't in the published m"
 pbi_blend.py,"c[""folder""] = UNREVIEWED",pass,"c[""folder""] = UNREVIEWED"
 pbi_blend.py,            if len(reads) < 2:\n                continue,            if True:\n                continue,if len(reads) < 2: continue
+pbi_blend.py,"names.append(ht[""name""])","names.append(fname[ht[""name""]])",C97-11: a collision suffix leaks into model references

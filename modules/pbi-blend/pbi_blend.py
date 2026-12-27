@@ -258,7 +258,11 @@ def tmdl_files(ir, dbfacts, mode, server=None, cat=None, dims="dual"):
                     block += "\n\trelyOnReferentialIntegrity"
             out.append(block)
         files["relationships.tmdl"] = "\n\n".join(out)
-    names = [t["name"] for t in ir["tables"]] + [x[len("tables/"):-5] for x in files if x.startswith("tables/") and x not in by_file]
+    # Filename collision suffixes belong only to paths. Model references use declared names.
+    names = [t["name"] for t in ir["tables"]]
+    ht = b.holds_table(ir)
+    if ht:
+        names.append(ht["name"])
     files["model.tmdl"] = files["model.tmdl"].rstrip("\n") + "\n\n\tannotation PBI_QueryOrder = %s\n\n%s\n" % (
         json.dumps(names), "\n".join("ref table %s" % b._q(nm) for nm in names))
     files["expressions.tmdl"] = parameters_tmdl(dbfacts, server)

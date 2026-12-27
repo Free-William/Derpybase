@@ -63,6 +63,24 @@ def tom(folder):
     return json.loads(p.stdout)
 
 
+class ModelReferences(unittest.TestCase):
+    def test_c97_11_holds_references_use_declared_names(self):
+        fixture = os.path.join(HERE, "..", "..", "kernel", "fixtures", "bi", "three_state.json")
+        ir = json.loads(text(fixture))
+        ir["tables"].append(dict(ir["tables"][0], name="derpy holds"))
+        self.assertTrue(ir["holds"])
+        for holds in (ir["holds"], []):
+            ir["holds"] = holds
+            files = pb.tmdl_files(ir, {"kind": "sqlite"}, "import")
+            names = [t["name"] for t in ir["tables"]] + (["DERPY Holds"] if holds else [])
+            model = files["model.tmdl"]
+            self.assertEqual(json.loads(model.split("PBI_QueryOrder = ")[1].splitlines()[0]), names)
+            self.assertEqual(re.findall(r"^ref table (.+)$", model, re.M), [b._q(n) for n in names])
+            if holds:
+                self.assertNotIn("tables/DERPY Holds.tmdl", files)
+                self.assertIn("table 'DERPY Holds'", files["tables/%s.tmdl" % b._table_files(ir)["DERPY Holds"]].splitlines())
+
+
 class Base(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

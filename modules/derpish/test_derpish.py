@@ -678,6 +678,20 @@ def t28_rates_over_time():
        "the healthcare pack says PMPM as a word and settings only; the logic is core")
 
 
+def _check_pack(name):
+    """Return the three checks to the parent so it records them in shelf order."""
+    checks = []
+    P = lang.Language(packs=[name])
+    info = P.packs[name]
+    bad = [c for c, g, _ in lang.check(P) if not g]
+    checks.append((not bad, "pack %s v%s passes every check, tiny kaiju and read-back included%s" % (name, info["version"], (": " + str(bad)) if bad else "")))
+    mine = [k for k in list(P.programs) + list(P.context) + list(P.terms) if k not in T.programs and k not in T.context and k not in T.terms]
+    scope_of = lambda k: k[1] if k in P.programs else k[0]
+    checks.append((mine and all(scope_of(k).startswith(info["scope"]) for k in mine), "pack %s adds rows only at its own scope (%d rows), never changing the shared ones" % (name, len(mine))))
+    checks.append((all(n in T.scopes for n in info["needs"].split("|") if n), "pack %s needs only areas that exist" % name))
+    return checks
+
+
 def t20_packs_handshake_growth():
     """Will (2026-12-16): one Derpish for most tasks, each community with its own areas (overlapping, not seven boxes),
     High Derpish for the rest, and Derpish Context Downloads for specialist knowledge. Downloads are packs of rows
@@ -685,15 +699,15 @@ def t20_packs_handshake_growth():
     talking; and words agents keep asking about are proposed for their own areas."""
     import tempfile
     names = sorted(d for d in os.listdir(lang.PACKS) if os.path.isdir(os.path.join(lang.PACKS, d)))
-    for name in names:
-        P = lang.Language(packs=[name])
-        info = P.packs[name]
-        bad = [c for c, g, _ in lang.check(P) if not g]
-        ok(not bad, "pack %s v%s passes every check, tiny kaiju and read-back included%s" % (name, info["version"], (": " + str(bad)) if bad else ""))
-        mine = [k for k in list(P.programs) + list(P.context) + list(P.terms) if k not in T.programs and k not in T.context and k not in T.terms]
-        scope_of = lambda k: k[1] if k in P.programs else k[0]
-        ok(mine and all(scope_of(k).startswith(info["scope"]) for k in mine), "pack %s adds rows only at its own scope (%d rows), never changing the shared ones" % (name, len(mine)))
-        ok(all(n in T.scopes for n in info["needs"].split("|") if n), "pack %s needs only areas that exist" % name)
+    if os.environ.get("DERPISH_PARALLEL_PACKS") == "1":
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(_check_pack, names))
+    else:
+        results = map(_check_pack, names)
+    for checks in results:
+        for good, message in checks:
+            ok(good, message)
     P = lang.Language(packs=["food-safety"])
     fs = "business/food pantry/food safety"
     got = [lang.run(P, "safe to give", fs, {"box": b}) for b in ({"warmth": 4, "days left": 3}, {"warmth": 7, "days left": 3}, {"warmth": 4, "days left": 1})]

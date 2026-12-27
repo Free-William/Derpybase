@@ -1,4 +1,4 @@
-# Derpish (modules/derpish): the rows' own checks (T1-T7), tests on the kernel's calendar SQL and the stage-A inputs,
+# Derpish (modules/derpish): the rows' own checks (T1-T12), tests on the kernel's calendar SQL and the stage-A inputs,
 # and the generated views must be current.
 name: derpish
 
@@ -25,26 +25,71 @@ jobs:
       - name: Checks
         run: python modules/derpish/derpish.py check
       - name: Tests
+        env:
+          DERPISH_PARALLEL_PACKS: "1"
         run: python modules/derpish/test_derpish.py
-      - name: Ticketing replay and input checks
-        run: python modules/derpish/test_ticketing.py
-      - run: python modules/derpish/test_b35_held_ops.py
-      - name: B35 differential corpus
-        run: python modules/derpish/test_b35_probes.py
-      - name: Fact guarantees (std-R10, facts.csv checked on generated data)
-        run: python modules/derpish/findings/kernel/test_fact_guarantees.py
-      - name: Programs wait at a gate (R8)
-        run: python modules/derpish/test_program_gate.py
-      - name: Every decision chain is complete and has no dead arm (R9)
+      # test_derpish temporarily creates packs. Finish it before scanning steps.csv.
+      - name: Decision chains (R9), program gate (R8), ticketing, facts and lineage
         run: |
-          python modules/derpish/findings/chains/chains.py
-          python modules/derpish/findings/chains/test_chains.py
-      - name: Lineage per value (R2), checked against leave-one-out
-        run: python modules/derpish/findings/lineage/test_lineage.py
+          xargs -t -P 3 -n 1 python <<'TESTS'
+          modules/derpish/findings/chains/test_chains.py
+          modules/derpish/test_program_gate.py
+          modules/derpish/findings/chains/chains.py
+          modules/derpish/test_ticketing.py
+          modules/derpish/findings/kernel/test_fact_guarantees.py
+          modules/derpish/findings/lineage/test_lineage.py
+          TESTS
       - name: Views are current
         run: |
           python modules/derpish/derpish.py build
           git diff --exit-code modules/derpish/views
+
+  b35-c55:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest
+      # List each file so tools/unrun-tests can see which tests this job owns.
+      # Start long scripts first. xargs reports failure if any child fails.
+      - name: B35 and C55 scripts
+        run: |
+          xargs -t -P 2 -n 1 python <<'TESTS'
+          modules/derpish/test_c55_sql_truthy.py
+          modules/derpish/test_b35_derpish_packs_sql.py
+          modules/derpish/test_b35_row_order.py
+          modules/derpish/test_b35_whole_stays.py
+          modules/derpish/test_b35_held_ops.py
+          modules/derpish/test_b35_probes.py
+          modules/derpish/test_b35_bike_desk.py
+          modules/derpish/test_b35_checkout.py
+          modules/derpish/test_b35_compile_match.py
+          modules/derpish/test_b35_cover_crash.py
+          modules/derpish/test_b35_dispatch_running.py
+          modules/derpish/test_b35_empty_input.py
+          modules/derpish/test_b35_held_keep.py
+          modules/derpish/test_b35_id_binary.py
+          modules/derpish/test_b35_kitchen.py
+          modules/derpish/test_b35_lower_trunc.py
+          modules/derpish/test_b35_metal_refuse.py
+          modules/derpish/test_b35_mixed_keys.py
+          modules/derpish/test_b35_pair_slot_sql.py
+          modules/derpish/test_b35_pdc_carry.py
+          modules/derpish/test_b35_receipts_report.py
+          modules/derpish/test_b35_rental_cleaning.py
+          modules/derpish/test_b35_room_buffers.py
+          modules/derpish/test_b35_round_sql.py
+          modules/derpish/test_b35_tabletop_dice.py
+          modules/derpish/test_c55_sqlite_s2.py
+          TESTS
+      - name: B35 suites without a script entry point
+        run: |
+          python -m pytest -q -p no:cacheprovider modules/derpish/test_b35_exchange.py
+          python -m pytest -q -p no:cacheprovider modules/derpish/test_b35_round_row.py
+          python -m pytest -q -p no:cacheprovider modules/derpish/test_b35_sql_holds.py
 
   windows-zones:
     runs-on: windows-latest

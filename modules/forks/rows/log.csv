@@ -2960,3 +2960,22 @@ at,by,item,attr,value
 2026-12-27T06:40:53Z,codex/fifo-days,fork:fifo-days,why,Same-day postings share a clock and gaps count in full while the oldest orders fill first.
 2026-12-27T06:40:53Z,codex/fifo-days,fork:fifo-days,status,chosen
 2026-12-27T06:40:53Z,codex/fifo-days,fork:fifo-days/elapsed,verdict,chosen
+2026-12-27T06:52:26Z,codex-derpy,fork:b35-desk-entry,ask,How should the desk retain a row without an entry field?
+2026-12-27T06:52:26Z,codex-derpy,fork:b35-desk-entry,where,modules/derpish/packs/judged-events
+2026-12-27T06:52:26Z,codex-derpy,fork:b35-desk-entry,stakes,reversible
+2026-12-27T06:52:26Z,codex-derpy,fork:b35-desk-entry,status,open
+2026-12-27T06:52:26Z,codex-derpy,fork:b35-desk-entry/direct,label,Read entry before partitioning
+2026-12-27T06:52:26Z,codex-derpy,fork:b35-desk-entry/direct,depth,tried
+2026-12-27T06:52:26Z,codex-derpy,fork:b35-desk-entry/direct,evidence,test_desk_audit.py test_missing on the unguarded desk rows
+2026-12-27T06:52:26Z,codex-derpy,fork:b35-desk-entry/direct,result,KeyError before either review list was returned
+2026-12-27T06:52:26Z,codex-derpy,fork:b35-desk-entry/direct,minutes,1
+2026-12-27T06:52:26Z,codex-derpy,fork:b35-desk-entry/guarded,label,Attach a missing hold before partitioning once
+2026-12-27T06:52:26Z,codex-derpy,fork:b35-desk-entry/guarded,depth,built
+2026-12-27T06:52:26Z,codex-derpy,fork:b35-desk-entry/guarded,evidence,modules/derpish/test_desk_audit.py
+2026-12-27T06:52:26Z,codex-derpy,fork:b35-desk-entry/guarded,result,Both review lists preserve the source and identify the missing field in all three Python modes
+2026-12-27T06:52:26Z,codex-derpy,fork:b35-desk-entry/guarded,minutes,4
+2026-12-27T06:52:27Z,codex-derpy,fork:b35-desk-entry,chose,guarded
+2026-12-27T06:52:27Z,codex-derpy,fork:b35-desk-entry,why,A named hold preserves the row and a complete neighboring panel still scores
+2026-12-27T06:52:27Z,codex-derpy,fork:b35-desk-entry,status,chosen
+2026-12-27T06:52:27Z,codex-derpy,fork:b35-desk-entry/guarded,verdict,chosen
+2026-12-27T06:52:27Z,codex-derpy,fork:b35-desk-entry/direct,verdict,data

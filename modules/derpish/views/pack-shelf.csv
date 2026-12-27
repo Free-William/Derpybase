@@ -21,6 +21,7 @@ amount field,healthcare,1,healthcare/gearwell/member months,setting
 amount field,healthcare,1,healthcare/gearwell/stays,setting
 another way,ironsworn,2,games/ironsworn/orchard,term
 apply move,booking,2,calendar/booking,verb
+arrival list,judged-events,1,games/judged events,verb
 arrival order,library-circulation,2,business/library circulation,term
 at newest,receipt-replay,1,tables/replay,verb
 beat,electronic-music,1,music/electronic,term
@@ -28,6 +29,7 @@ beat steps,electronic-music,1,music/electronic,setting
 beats in a bar,electronic-music,1,music/electronic,setting
 before line,bi,3,business/reporting,verb
 best face,tabletop,2,games/tabletop/rules,setting
+blank entry,judged-events,1,games/judged events,verb
 blocks move,booking,2,calendar/booking,verb
 book one room,booking,2,calendar/booking,verb
 book with buffers,booking,2,calendar/booking,verb
@@ -81,6 +83,7 @@ cold enough,food-safety,1,business/food pantry/food safety,verb
 common free slot,booking,2,calendar/booking,verb
 companion,ironsworn,2,games/ironsworn,term
 companion can help,ironsworn,2,games/ironsworn,verb
+complete submission,judged-events,1,games/judged events,verb
 complete vote,reviewer-receipts,1,tables/review,verb
 conflicting findings,reviewer-receipts,1,tables/review,verb
 could have been prevented,population-health,1,healthcare/population health,verb
@@ -102,6 +105,8 @@ days allowed,population-health,1,healthcare/population health,setting
 days needed,food-safety,1,business/food pantry/food safety,setting
 death field,healthcare,1,healthcare/gearwell/roster,setting
 decimal middle,bi,3,business/reporting,verb
+desk audit,judged-events,1,games/judged events,verb
+desk row,judged-events,1,games/judged events,verb
 dice,tabletop,2,games/tabletop,term
 die,tabletop,2,games/tabletop,term
 different votes,reviewer-receipts,1,tables/review,verb
@@ -197,6 +202,7 @@ hospital kind,healthcare,1,healthcare/gearwell/stays,setting
 hospital stays,healthcare,1,healthcare/gearwell/stays,verb
 how many are like it,studio-suite,1,studio/suite/answers,verb
 in bar,electronic-music,1,music/electronic,verb
+initial registration,judged-events,1,games/judged events,verb
 interval,booking,2,calendar/booking,term
 invoice batch,order-disputes,1,business/order disputes,verb
 is a fair roll,ironsworn,2,games/ironsworn/workshop,verb
@@ -259,6 +265,7 @@ move reason,booking,2,calendar/booking,verb
 moved mark,healthcare,1,healthcare/gearwell/stays,setting
 moved to another hospital,healthcare,1,healthcare/gearwell/stays,verb
 music/electronic,electronic-music,1,music/electronic,area
+named entry,judged-events,1,games/judged events,verb
 next field,studio-suite,1,studio/suite,setting
 next level of,studio-suite,1,studio/suite,verb
 now line,bi,3,business/reporting,verb
@@ -275,6 +282,7 @@ open ends,healthcare,1,healthcare/gearwell/roster,setting
 open left boundary,booking,2,calendar/booking,verb
 open right boundary,booking,2,calendar/booking,verb
 order of arrival,library-circulation,2,business/library circulation,term
+ordered audit,judged-events,1,games/judged events,verb
 ordered total,ledger,1,business/ledger,verb
 overdue at close,library-circulation,2,business/library circulation,verb
 overlap slot,booking,2,calendar/booking,verb
@@ -334,6 +342,9 @@ receipt key,receipt-replay,1,tables/replay,verb
 receipt report,receipt-replay,1,tables/replay,verb
 receipt rev,receipt-replay,1,tables/replay,verb
 receipt units,receipt-replay,1,tables/replay,verb
+registered twice or more,judged-events,1,games/judged events,verb
+registration id,judged-events,1,games/judged events,verb
+registration place,judged-events,1,games/judged events,verb
 rejected stay,healthcare,1,healthcare/gearwell/stays,verb
 rental active,booking,2,calendar/booking,verb
 rental load,booking,2,calendar/booking,verb
@@ -420,6 +431,7 @@ to field,healthcare,1,healthcare/gearwell/stays,setting
 trim panel,judged-events,1,games/judged events,verb
 trim room diary,booking,2,calendar/booking,verb
 trim room span,booking,2,calendar/booking,verb
+usable label,judged-events,1,games/judged events,verb
 valid bar hits,electronic-music,1,music/electronic,verb
 valid booking,booking,2,calendar/booking,verb
 valid sample,bi,3,business/reporting,verb

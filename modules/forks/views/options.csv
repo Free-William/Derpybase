@@ -444,3 +444,5 @@ kernel-cross-batch-overlap,leave,Leave both approved and document that conflicts
 fifo-days,rows,Count one day per posting,tried,data,,Changed 9010 of 18081 histories.,modules/derpish/test_fifo_days.py,,2026-12-27T06:40:52Z,codex/fifo-days
 fifo-days,newest,Charge elapsed days and fill newest orders first,tried,data,,Changed 1416 waiting splits.,modules/derpish/test_fifo_days.py,,2026-12-27T06:40:52Z,codex/fifo-days
 fifo-days,elapsed,Integrate backlog across dates and subtract pending ages,built,chosen,,Matched a unit queue on 18081 histories in three modes.,modules/derpish/test_fifo_days.py,,2026-12-27T06:40:52Z,codex/fifo-days
+b35-desk-entry,direct,Read entry before partitioning,tried,data,,KeyError before either review list was returned,test_desk_audit.py test_missing on the unguarded desk rows,1,2026-12-27T06:52:26Z,codex-derpy
+b35-desk-entry,guarded,Attach a missing hold before partitioning once,built,chosen,,Both review lists preserve the source and identify the missing field in all three Python modes,modules/derpish/test_desk_audit.py,4,2026-12-27T06:52:26Z,codex-derpy

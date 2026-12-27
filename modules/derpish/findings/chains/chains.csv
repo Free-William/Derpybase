@@ -126,6 +126,10 @@ modules/derpish/packs/rain-tank/steps.csv,water left after use,business/rain tan
 modules/derpish/packs/rain-tank/steps.csv,three day overflow,business/rain tank,answer,1,2,9,512,yes,,ok
 modules/derpish/packs/rain-tank/steps.csv,water short over three days,business/rain tank,answer,1,2,9,512,yes,,ok
 modules/derpish/packs/rain-tank/steps.csv,water left after three days,business/rain tank,answer,1,2,9,512,yes,,ok
+modules/derpish/packs/rain-tank/steps.csv,check tank report,business/rain tank,need in,1,2,1,2,yes,,ok
+modules/derpish/packs/rain-tank/steps.csv,check tank report,business/rain tank,need out,1,2,1,2,yes,,ok
+modules/derpish/packs/rain-tank/steps.csv,check tank report,business/rain tank,need,1,2,2,4,yes,,ok
+modules/derpish/packs/rain-tank/steps.csv,check tank report,business/rain tank,answer,13,14,13,8192,yes,,ok
 modules/derpish/packs/receipt-replay/steps.csv,at newest,tables/replay,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/receipt-replay/steps.csv,resolve receipt,tables/replay,answer,3,4,3,8,yes,checked.else,dead
 modules/derpish/packs/receipt-scope/steps.csv,latest row,business/receipt scope,answer,1,2,1,2,yes,,ok

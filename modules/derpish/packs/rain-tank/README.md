@@ -29,3 +29,25 @@ Load the `rain-tank` pack in the `business/rain tank` scope.
 * Supply all four fields for a single interval and all eight for a three-day forecast, including the final demand for overflow. All measurements must be nonnegative whole numbers, and opening stock must fit inside capacity. Invalid inputs hold the entire interval or forecast. For longer histories, carry each valid closing stock into the next interval and retain daily shortages.
 
 Run the replay with `python3 modules/derpish/test_b35_derpish_packs_sql.py` from the repository root.
+
+## Can these readings occur together?
+
+Use the proposed `check tank report` on one interval when individual whole units
+of rain and demand can arrive in any order. Supply positive `capacity`, the
+`opening` level, total `rain` and `demand`, reported `spill` (overflow), `miss`
+(unmet demand) and `closing` level. A yes means some order works. Fixed times,
+indivisible batches or other transfers require a different model.
+
+For example, take capacity 2, opening 1, rain 2 and demand 2. Reporting one
+spill, one miss and one left balances and fits all three individual ranges.
+The check returns Held with “cannot reach full and empty”. Only one unit
+entered storage and only one was drawn. Neither can move the level two units.
+Reporting zero spill, zero misses and one left passes.
+
+The check compares the change in stock with retained rain less successful
+draws. Spill requires enough retained rain to fill the initial space. A miss
+requires enough draws to empty the opening stock. With both losses, one
+successful flow must span the whole tank. These conditions suffice because
+the events can visit the required boundaries in the affordable order, incur
+the reported losses there and finish at the reported level. Any unused rain
+and draws form equal pairs. Put them at the start, drawing first if full.

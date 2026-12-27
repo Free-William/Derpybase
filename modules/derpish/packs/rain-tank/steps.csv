@@ -183,3 +183,49 @@ water left after three days,business/rain tank,38,full3,plus,left2|carry3
 water left after three days,business/rain tank,39,used3,smaller of,full3|demand3
 water left after three days,business/rain tank,40,value,minus,full3|used3
 water left after three days,business/rain tank,41,answer,held when,"bad demand3|value|""invalid tank inputs"""
+check tank report,business/rain tank,1,capacity,whole number field,"line|""capacity"""
+check tank report,business/rain tank,2,opening,whole number field,"line|""opening"""
+check tank report,business/rain tank,3,rain,whole number field,"line|""rain"""
+check tank report,business/rain tank,4,demand,whole number field,"line|""demand"""
+check tank report,business/rain tank,5,overflow,whole number field,"line|""spill"""
+check tank report,business/rain tank,6,miss,whole number field,"line|""miss"""
+check tank report,business/rain tank,7,closing,whole number field,"line|""closing"""
+check tank report,business/rain tank,8,room,minus,capacity|opening
+check tank report,business/rain tank,9,kept,minus,rain|overflow
+check tank report,business/rain tank,10,used,minus,demand|miss
+check tank report,business/rain tank,11,change,minus,closing|opening
+check tank report,business/rain tank,12,water change,minus,kept|used
+check tank report,business/rain tank,13,same,is,change|water change
+check tank report,business/rain tank,14,off,not,same
+check tank report,business/rain tank,15,over,more than,overflow|0
+check tank report,business/rain tank,16,short,more than,miss|0
+check tank report,business/rain tank,17,need in,either,over|room|0
+check tank report,business/rain tank,18,need out,either,short|opening|0
+check tank report,business/rain tank,19,low in,less than,kept|need in
+check tank report,business/rain tank,20,low out,less than,used|need out
+check tank report,business/rain tank,21,two,both,over|short
+check tank report,business/rain tank,22,most,larger of,kept|used
+check tank report,business/rain tank,23,need,either,two|capacity|0
+check tank report,business/rain tank,24,too little,less than,most|need
+check tank report,business/rain tank,25,way,held when,"too little|same|""cannot reach full and empty"""
+check tank report,business/rain tank,26,draw,held when,"low out|way|""too few draws for miss"""
+check tank report,business/rain tank,27,fill,held when,"low in|draw|""too little rain for spill"""
+check tank report,business/rain tank,28,total,held when,"off|fill|""closing water does not balance"""
+check tank report,business/rain tank,29,bad end,more than,closing|capacity
+check tank report,business/rain tank,30,end,held when,"bad end|total|""closing above capacity"""
+check tank report,business/rain tank,31,bad start,more than,opening|capacity
+check tank report,business/rain tank,32,start,held when,"bad start|end|""opening above capacity"""
+check tank report,business/rain tank,33,bad left,less than,closing|0
+check tank report,business/rain tank,34,left,held when,"bad left|start|""negative closing"""
+check tank report,business/rain tank,35,bad out,less than,miss|0
+check tank report,business/rain tank,36,out,held when,"bad out|left|""negative miss"""
+check tank report,business/rain tank,37,bad in,less than,overflow|0
+check tank report,business/rain tank,38,in,held when,"bad in|out|""negative spill"""
+check tank report,business/rain tank,39,bad use,less than,demand|0
+check tank report,business/rain tank,40,use,held when,"bad use|in|""negative demand"""
+check tank report,business/rain tank,41,bad water,less than,rain|0
+check tank report,business/rain tank,42,water,held when,"bad water|use|""negative rain"""
+check tank report,business/rain tank,43,bad first,less than,opening|0
+check tank report,business/rain tank,44,first,held when,"bad first|water|""negative opening"""
+check tank report,business/rain tank,45,bad answer,less than,capacity|1
+check tank report,business/rain tank,46,answer,held when,"bad answer|first|""capacity must be positive"""

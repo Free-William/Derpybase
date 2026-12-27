@@ -7,6 +7,7 @@ a check that can't fail is decoration). Where a gate guards an action, the gate 
 guarded action doesn't happen (spec 8.5, witness 4). The runner fails if it discovers no checks, or if any test
 records none. Labels say what is checked and no more; the README's mutation table says which checks can fail.
 """
+import datetime
 import inspect
 import os
 import sqlite3
@@ -1946,6 +1947,396 @@ def test_lens_nb61_name_refuses_comment():
 def test_lens_nb71a_unicode_padding_not_a_number():
     check("an ideographic space before 500.00 isn't a decimal", not db._type_ok("decimal", "\u3000500.00"))
     check("...nor before an integer", not db._type_ok("integer", "\u30005"))
+
+
+# 34.1 Blind read 2026-12-26 (Antigravity, BUG-09): C8 binds a key's whole reading, not just its meaning. Which
+# dictionary attributes bind is a row (term-attrs.csv, binds=yes): a different unit, grain or period anchor under a key
+# that already has one is refused, by the gate and at approval; an attribute that doesn't bind (owner) may change.
+def test_blind_bug09_bound_attributes_are_fixed():
+    conn = fresh()
+    db.stage(conn, "g", [row("1", "term:amount", "grain", "one order", "steward", "supplied"),
+                         row("2", "term:amount", "owner", "finance", "steward", "supplied")])
+    db.admit(conn, "g", "2026-01-02T00:00Z")
+    for key, attr, value in (("amount", "unit", "EUR"), ("amount", "grain", "one order line"),
+                             ("contract_end", "blank_meaning", "contract not yet signed")):
+        db.stage(conn, "x" + attr, [row("1", "term:" + key, attr, value, "steward", "supplied")])
+        err = refused(db.admit, conn, "x" + attr, "2026-01-03T00:00Z")
+        check("a different %s under a key that has one is refused (C8)" % attr, err and "C8" in err, str(err))
+    db.stage(conn, "o", [row("1", "term:amount", "owner", "sales", "steward", "supplied")])
+    err = refused(db.admit, conn, "o", "2026-01-03T00:00Z")
+    check("positive control: the owner, which doesn't bind, may change", err is None, str(err))
+    db.stage(conn, "ai", [row("1", "term:amount", "unit", "EUR", "ai", "inferred")])
+    err = refused(db.admit, conn, "ai", "2026-01-04T00:00Z")
+    check("an AI unit that differs from the approved one is refused (C8)", err and "C8" in err, str(err))
+    db.stage(conn, "ai2", [row("1", "term:customer_name", "unit", "characters", "ai", "inferred", "2026-03-01")])
+    db.admit(conn, "ai2", "2026-01-04T00:01Z")   # a dated AI draft waits while the key has no unit
+    db.stage(conn, "u", [row("1", "term:customer_name", "unit", "letters", "steward", "supplied")])
+    db.admit(conn, "u", "2026-01-04T00:02Z")
+    err = refused(db.approve, conn, "term:customer_name", "owner", "A", "2026-01-05T00:00Z", attr="unit")
+    check("approving the dated AI unit beside the person's unit is refused (C8)", err and "C8" in err, str(err))
+    conn = fresh()
+    db.stage(conn, "p", [row("1", "term:amount", "period_anchor", "order day", "steward", "supplied")])
+    db.admit(conn, "p", "2026-01-02T00:00Z")
+    db.stage(conn, "p2", [row("1", "term:amount", "period_anchor", "ship day", "steward", "supplied")])
+    err = refused(db.admit, conn, "p2", "2026-01-03T00:00Z")
+    check("a different period anchor is refused too (C8)", err and "C8" in err, str(err))
+
+
+
+def _spans(conn, ent="cust:aster"):
+    return sorted((r[2] or "", r[3] or "", r[0], r[1]) for r in conn.execute(
+        "SELECT value, approval, valid_from, valid_to FROM current WHERE entity=? AND attr='status'", (ent,)))
+
+
+# 34.2 Blind read 2026-12-26 (Antigravity, BUG-02): an approved value from a later batch whose period overlaps an
+# approved value the same source stated earlier, with a different start, replaces it for the overlap, as a later value
+# for the same start always did (C6): the older value keeps only the days outside the newer period, and its full span
+# stays in history. A proposal waits beside and trims only once approved. Two sources disagreeing is a conflict that
+# stays visible (never won by arrival order).
+def test_blind_bug02_overlap_across_batches():
+    conn = fresh()
+    db.stage(conn, "b1", [row("1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-12-31")])
+    db.admit(conn, "b1", "2026-02-01T00:00Z")
+    db.stage(conn, "b2", [row("1", "cust:aster", "status", "CLOSED", "crm", "observed", "2026-06-01", "2026-12-31")])
+    db.admit(conn, "b2", "2026-02-02T00:00Z")
+    check("a later CLOSED from June ends the earlier OPEN on May 31",
+          _spans(conn) == [("2026-01-01", "2026-05-31", "OPEN", "approved"), ("2026-06-01", "2026-12-31", "CLOSED", "approved")],
+          str(_spans(conn)))
+    july = [r[2] for r in db.believed(conn, "2026-02-02T00:00Z", "2026-07-01") if r[0] == "cust:aster"]
+    check("July reads one approved value, CLOSED", july == ["CLOSED"], str(july))
+    before = [(r[2], r[5], r[6]) for r in db.believed(conn, "2026-02-01T00:00Z") if r[0] == "cust:aster"]
+    check("what was believed before the second batch is unchanged: OPEN for the whole year",
+          before == [("OPEN", "2026-01-01", "2026-12-31")], str(before))
+    conn = fresh()   # a later period inside an earlier one splits it
+    db.stage(conn, "b1", [row("1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-12-31")])
+    db.admit(conn, "b1", "2026-02-01T00:00Z")
+    db.stage(conn, "b2", [row("1", "cust:aster", "status", "CLOSED", "crm", "observed", "2026-03-01", "2026-03-31")])
+    db.admit(conn, "b2", "2026-02-02T00:00Z")
+    check("a CLOSED March inside an OPEN year leaves OPEN before and after it",
+          _spans(conn) == [("2026-01-01", "2026-02-28", "OPEN", "approved"), ("2026-03-01", "2026-03-31", "CLOSED", "approved"),
+                           ("2026-04-01", "2026-12-31", "OPEN", "approved")], str(_spans(conn)))
+    conn = fresh()   # open-ended periods, and a value with no period at all
+    db.stage(conn, "b1", [row("1", "cust:aster", "status", "OPEN")])
+    db.admit(conn, "b1", "2026-02-01T00:00Z")
+    db.stage(conn, "b2", [row("1", "cust:aster", "status", "CLOSED", "crm", "observed", "2026-06-01")])
+    db.admit(conn, "b2", "2026-02-02T00:00Z")
+    check("a CLOSED from June on ends an always-valid OPEN on May 31",
+          _spans(conn) == [("", "2026-05-31", "OPEN", "approved"), ("2026-06-01", "", "CLOSED", "approved")], str(_spans(conn)))
+    conn = fresh()   # a proposal waits beside and trims nothing until approved
+    db.stage(conn, "b1", [row("1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-12-31")])
+    db.admit(conn, "b1", "2026-02-01T00:00Z")
+    db.stage(conn, "p", [row("1", "cust:aster", "status", "CLOSED", "ai", "inferred", "2026-06-01", "2026-12-31")])
+    db.admit(conn, "p", "2026-02-02T00:00Z")
+    check("an AI's overlapping CLOSED waits beside the OPEN year, which stays whole",
+          _spans(conn) == [("2026-01-01", "2026-12-31", "OPEN", "approved"), ("2026-06-01", "2026-12-31", "CLOSED", "proposed")],
+          str(_spans(conn)))
+    db.approve(conn, "cust:aster", "owner", "A", "2026-02-03T00:00Z", attr="status")
+    check("...and approving it ends the OPEN on May 31",
+          _spans(conn) == [("2026-01-01", "2026-05-31", "OPEN", "approved"), ("2026-06-01", "2026-12-31", "CLOSED", "approved")],
+          str(_spans(conn)))
+    conn = fresh()   # the same value restated over an overlapping period: one row per day, so readers never count
+    db.stage(conn, "b1", [row("1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-12-31")])
+    db.admit(conn, "b1", "2026-02-01T00:00Z")   # two agreeing rows as two values (fourth pass on v0.3.9, B11)
+    db.stage(conn, "b2", [row("1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-06-01", "2027-06-30")])
+    db.admit(conn, "b2", "2026-02-02T00:00Z")
+    check("an agreeing restatement from the same source trims too: one approved row per day",
+          _spans(conn) == [("2026-01-01", "2026-05-31", "OPEN", "approved"), ("2026-06-01", "2027-06-30", "OPEN", "approved")],
+          str(_spans(conn)))
+    conn = fresh()   # two sources disagreeing over overlapping days is a conflict: both stay, as the semantic layer expects
+    db.stage(conn, "b1", [row("1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-12-31")])
+    db.admit(conn, "b1", "2026-02-01T00:00Z")
+    db.stage(conn, "b2", [row("1", "cust:aster", "status", "CLOSED", "billing", "observed", "2026-06-01", "2026-12-31")])
+    db.admit(conn, "b2", "2026-02-02T00:00Z")
+    check("another source's overlapping CLOSED trims nothing: the disagreement stays visible, not won by arrival",
+          _spans(conn) == [("2026-01-01", "2026-12-31", "OPEN", "approved"), ("2026-06-01", "2026-12-31", "CLOSED", "approved")],
+          str(_spans(conn)))
+    conn = fresh()   # a retried word is as old as when it was held: a newer overlapping value keeps its days
+    db.stage(conn, "h", [row("1", "cust:aster", "status", "PAUSED", "crm", "observed", "2026-01-01", "2026-12-31")])
+    db.admit(conn, "h", "2026-02-01T00:00Z")
+    db.stage(conn, "c", [row("1", "cust:aster", "status", "CLOSED", "crm", "observed", "2026-06-01", "2026-12-31")])
+    db.admit(conn, "c", "2026-02-02T00:00Z")
+    db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "owner", "supplied")])
+    db.admit(conn, "d", "2026-02-03T00:00Z")
+    db.decide(conn, "D", "term:status", "add PAUSED", "confirmed", "owner", "2026-02-03T00:01Z", effect="release")
+    db.retry_holds(conn, "retry", "2026-02-03T00:02Z", "D")
+    check("a retried PAUSED year, held before a CLOSED from June, keeps only January to May",
+          _spans(conn) == [("2026-01-01", "2026-05-31", "PAUSED", "approved"), ("2026-06-01", "2026-12-31", "CLOSED", "approved")],
+          str(_spans(conn)))
+
+
+
+# 35.1 Cross-family review of v0.3.9 (Codex on both boxes, Antigravity): a retried word overlapping two newer periods
+# kept the days of the second one too; a trimmed piece took a new place in write order, so a word held before the trim
+# lost to it (and a proposal looked stale beside it); an undated value corrected from the first calendar day crashed.
+# A piece keeps the place of the word it came from; a retried word yields to every newer period it overlaps.
+def _held_then(conn, held, later, allow):
+    """Hold `held` (its value isn't allowed yet), admit `later` batches, then allow it and retry."""
+    db.stage(conn, "h", [held])
+    db.admit(conn, "h", "2026-02-01T00:10Z")
+    for i, batch in enumerate(later):
+        db.stage(conn, "l%d" % i, batch)
+        db.admit(conn, "l%d" % i, "2026-02-02T00:%02dZ" % i)
+    db.stage(conn, "d", [row("t", "term:status", "allowed", allow, "owner", "supplied")])
+    db.admit(conn, "d", "2026-02-03T00:00Z")
+    db.decide(conn, "D", "term:status", "allow", "confirmed", "owner", "2026-02-03T00:01Z", effect="release")
+    return db.retry_holds(conn, "retry", "2026-02-03T00:02Z", "D")
+
+
+def test_review_v039_overlap_order():
+    conn = fresh()
+    _held_then(conn, row("1", "cust:aster", "status", "PAUSED", "crm", "observed", "2026-01-01", "2026-12-31"),
+               [[row("1", "cust:aster", "status", "CLOSED", "crm", "observed", "2026-03-01", "2026-03-31")],
+                [row("1", "cust:aster", "status", "CLOSED", "crm", "observed", "2026-09-01", "2026-09-30")]],
+               "OPEN|CLOSED|PAUSED")
+    check("a retried PAUSED year yields March and September to the two newer CLOSED months",
+          _spans(conn) == [("2026-01-01", "2026-02-28", "PAUSED", "approved"), ("2026-03-01", "2026-03-31", "CLOSED", "approved"),
+                           ("2026-04-01", "2026-08-31", "PAUSED", "approved"), ("2026-09-01", "2026-09-30", "CLOSED", "approved"),
+                           ("2026-10-01", "2026-12-31", "PAUSED", "approved")], str(_spans(conn)))
+    for approve in (False, True):   # a piece is as old as the word it came from
+        conn = fresh()
+        db.stage(conn, "b", [row("1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-12-31")])
+        db.admit(conn, "b", "2026-02-01T00:00Z")
+        mar = row("1", "cust:aster", "status", "CLOSED", "ai" if approve else "crm", "inferred" if approve else "observed",
+                  "2026-03-01", "2026-03-31")
+        db.stage(conn, "h", [row("1", "cust:aster", "status", "LATE", "crm", "observed", "2026-07-01", "2026-07-31")])
+        db.admit(conn, "h", "2026-02-01T00:10Z")
+        db.stage(conn, "m", [mar])
+        db.admit(conn, "m", "2026-02-02T00:00Z")
+        if approve:
+            db.approve(conn, "cust:aster", "owner", "A", "2026-02-02T00:01Z", attr="status")
+        db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|LATE", "owner", "supplied")])
+        db.admit(conn, "d", "2026-02-03T00:00Z")
+        db.decide(conn, "D", "term:status", "allow", "confirmed", "owner", "2026-02-03T00:01Z", effect="release")
+        db.retry_holds(conn, "retry", "2026-02-03T00:02Z", "D")
+        check("a LATE July held before a March correction%s still replaces the OPEN days left after it"
+              % (" approved by a person" if approve else ""),
+              _spans(conn) == [("2026-01-01", "2026-02-28", "OPEN", "approved"), ("2026-03-01", "2026-03-31", "CLOSED", "approved"),
+                               ("2026-04-01", "2026-06-30", "OPEN", "approved"), ("2026-07-01", "2026-07-31", "LATE", "approved"),
+                               ("2026-08-01", "2026-12-31", "OPEN", "approved")], str(_spans(conn)))
+    conn = fresh()   # a retried word between an older value and a newer one
+    db.stage(conn, "b", [row("1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-12-31")])
+    db.admit(conn, "b", "2026-02-01T00:00Z")
+    _held_then(conn, row("1", "cust:aster", "status", "PAUSED", "crm", "observed", "2026-06-01", "2026-12-31"),
+               [[row("1", "cust:aster", "status", "CLOSED", "crm", "observed", "2026-09-01", "2026-09-30")]], "OPEN|CLOSED|PAUSED")
+    check("a retried PAUSED from June replaces the older OPEN and yields September to the newer CLOSED",
+          _spans(conn) == [("2026-01-01", "2026-05-31", "OPEN", "approved"), ("2026-06-01", "2026-08-31", "PAUSED", "approved"),
+                           ("2026-09-01", "2026-09-30", "CLOSED", "approved"), ("2026-10-01", "2026-12-31", "PAUSED", "approved")],
+          str(_spans(conn)))
+    conn = fresh()   # a piece doesn't make an older proposal look stale
+    db.stage(conn, "b", [row("1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-12-31")])
+    db.admit(conn, "b", "2026-02-01T00:00Z")
+    db.stage(conn, "p", [row("1", "cust:aster", "status", "CLOSED", "ai", "inferred", "2026-01-01", "2026-02-28")])
+    db.admit(conn, "p", "2026-02-01T00:10Z")
+    db.stage(conn, "m", [row("1", "cust:aster", "status", "CLOSED", "crm", "observed", "2026-03-01", "2026-03-31")])
+    db.admit(conn, "m", "2026-02-02T00:00Z")
+    err = refused(db.approve, conn, "cust:aster", "owner", "A", "2026-02-03T00:00Z", attr="status")
+    check("a January-February proposal written after the OPEN year can be approved after a March trim", err is None, str(err))
+    conn = fresh()   # the first calendar day
+    db.stage(conn, "b", [row("1", "cust:aster", "status", "OPEN")])
+    db.admit(conn, "b", "2026-02-01T00:00Z")
+    db.stage(conn, "c", [row("1", "cust:aster", "status", "CLOSED", "crm", "observed", "0001-01-01", "2026-05-31")])
+    err = refused(db.admit, conn, "c", "2026-02-02T00:00Z")
+    check("a correction from the first calendar day leaves the undated OPEN only after it, without a crash",
+          err is None and _spans(conn) == [("0001-01-01", "2026-05-31", "CLOSED", "approved"), ("2026-06-01", "", "OPEN", "approved")],
+          "%s %s" % (err, _spans(conn)))
+
+
+# 35.3 Second pass on v0.3.9 (Codex on both boxes): a piece a trim left starts where the trim ended, so a held word
+# with that same start replaced the whole piece (C6 keys on the start) and its later days were lost; admitting the word
+# when it was held would have kept them. A piece's start isn't a statement: a word with the same start replaces only
+# its own days of it, at the gate, on a retry and at approval.
+def test_review_v039_piece_start():
+    expect = [("2026-01-01", "2026-02-28", "OPEN", "approved"), ("2026-03-01", "2026-03-31", "CLOSED", "approved"),
+              ("2026-04-01", "2026-04-30", "PAUSED", "approved"), ("2026-05-01", "2026-12-31", "OPEN", "approved")]
+    conn = fresh()
+    db.stage(conn, "b", [row("1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-12-31")])
+    db.admit(conn, "b", "2026-02-01T00:00Z")
+    _held_then(conn, row("1", "cust:aster", "status", "PAUSED", "crm", "observed", "2026-04-01", "2026-04-30"),
+               [[row("1", "cust:aster", "status", "CLOSED", "crm", "observed", "2026-03-01", "2026-03-31")]], "OPEN|CLOSED|PAUSED")
+    check("a PAUSED April held before a March correction keeps OPEN from May on when retried", _spans(conn) == expect,
+          str(_spans(conn)))
+    conn = fresh()   # the same, admitted in that order with no hold: the two must agree
+    db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "owner", "supplied")])
+    db.admit(conn, "d", "2026-01-31T00:00Z")
+    for i, (v, vf, vt) in enumerate((("OPEN", "2026-01-01", "2026-12-31"), ("CLOSED", "2026-03-01", "2026-03-31"),
+                                     ("PAUSED", "2026-04-01", "2026-04-30"))):
+        db.stage(conn, "b%d" % i, [row("1", "cust:aster", "status", v, "crm", "observed", vf, vt)])
+        db.admit(conn, "b%d" % i, "2026-02-0%dT00:00Z" % (i + 1))
+    check("...as when April is admitted after the March correction", _spans(conn) == expect, str(_spans(conn)))
+    conn = fresh()   # and through a person's approval
+    db.stage(conn, "b", [row("1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-12-31")])
+    db.admit(conn, "b", "2026-02-01T00:00Z")
+    db.stage(conn, "c", [row("1", "cust:aster", "status", "CLOSED", "crm", "observed", "2026-03-01", "2026-03-31")])
+    db.admit(conn, "c", "2026-02-02T00:00Z")
+    db.stage(conn, "p", [row("1", "cust:aster", "status", "OPEN", "ai", "inferred", "2026-04-01", "2026-04-30")])
+    db.admit(conn, "p", "2026-02-02T00:01Z")
+    db.approve(conn, "cust:aster", "owner", "A", "2026-02-03T00:00Z", attr="status")
+    days = len({datetime.date.fromisoformat(a) + datetime.timedelta(n) for a, b, v, _ in _spans(conn) if v == "OPEN"
+                for n in range((datetime.date.fromisoformat(b) - datetime.date.fromisoformat(a)).days + 1)})
+    check("approving an April with a piece's start keeps every OPEN day outside March (334 days)", days == 334, str(_spans(conn)))
+
+# 35.4 Third pass on v0.3.9 (Codex on BEAST, Antigravity): a piece still entered C6's same-start match, so a held word
+# older than a piece was overtaken whole and lost the days the piece doesn't cover, and a piece's start let another
+# source's value replace it (or a source's own correction pick the piece instead of its own row). A piece is matched
+# by its days only, in _trim_overlaps, never by its start.
+def test_review_v039_piece_not_a_start():
+    conn = fresh()
+    db.stage(conn, "h", [row("1", "cust:aster", "status", "PAUSED", "crm", "observed", "2026-04-01", "2027-06-30")])
+    db.admit(conn, "h", "2026-02-01T00:00Z")
+    for i, (v, vf, vt) in enumerate((("OPEN", "2026-01-01", "2026-12-31"), ("CLOSED", "2026-03-01", "2026-03-31"))):
+        db.stage(conn, "b%d" % i, [row("1", "cust:aster", "status", v, "crm", "observed", vf, vt)])
+        db.admit(conn, "b%d" % i, "2026-02-02T00:0%dZ" % i)
+    db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "owner", "supplied")])
+    db.admit(conn, "d", "2026-02-03T00:00Z")
+    db.decide(conn, "D", "term:status", "allow", "confirmed", "owner", "2026-02-03T00:01Z", effect="release")
+    db.retry_holds(conn, "retry", "2026-02-03T00:02Z", "D")
+    check("a PAUSED held before the OPEN year keeps its 2027 days when a newer piece starts where it does",
+          _spans(conn) == [("2026-01-01", "2026-02-28", "OPEN", "approved"), ("2026-03-01", "2026-03-31", "CLOSED", "approved"),
+                           ("2026-04-01", "2026-12-31", "OPEN", "approved"), ("2027-01-01", "2027-06-30", "PAUSED", "approved")],
+          str(_spans(conn)))
+    conn = fresh()
+    db.stage(conn, "h", [row("1", "cust:aster", "status", "LATE", "crm", "observed", "2026-07-01", "2026-12-31")])
+    db.admit(conn, "h", "2026-02-01T00:00Z")
+    for i, (v, vf, vt) in enumerate((("OPEN", "2026-01-01", "2026-09-30"), ("CLOSED", "2026-02-01", "2026-06-30"))):
+        db.stage(conn, "b%d" % i, [row("1", "cust:aster", "status", v, "crm", "observed", vf, vt)])
+        db.admit(conn, "b%d" % i, "2026-02-02T00:0%dZ" % i)
+    db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|LATE", "owner", "supplied")])
+    db.admit(conn, "d", "2026-02-03T00:00Z")
+    db.decide(conn, "D", "term:status", "allow", "confirmed", "owner", "2026-02-03T00:01Z", effect="release")
+    db.retry_holds(conn, "retry", "2026-02-03T00:02Z", "D")
+    check("a LATE July-December held before a newer July-September piece keeps October to December",
+          _spans(conn) == [("2026-01-01", "2026-01-31", "OPEN", "approved"), ("2026-02-01", "2026-06-30", "CLOSED", "approved"),
+                           ("2026-07-01", "2026-09-30", "OPEN", "approved"), ("2026-10-01", "2026-12-31", "LATE", "approved")],
+          str(_spans(conn)))
+    conn = fresh()
+    db.stage(conn, "d", [row("t", "term:status", "allowed", "OPEN|CLOSED|PAUSED", "owner", "supplied")])
+    db.admit(conn, "d", "2026-01-31T00:00Z")
+    for i, (v, src, vf, vt) in enumerate((("OPEN", "crm", "2026-01-01", "2026-12-31"), ("CLOSED", "crm", "2026-03-01", "2026-03-31"),
+                                          ("PAUSED", "billing", "2026-04-01", "2026-04-30"))):
+        db.stage(conn, "b%d" % i, [row("1", "cust:aster", "status", v, src, "observed", vf, vt)])
+        db.admit(conn, "b%d" % i, "2026-02-0%dT00:00Z" % (i + 1))
+    check("another source's April beside a piece that starts in April is a conflict, as it would be in May",
+          ("2026-04-01", "2026-12-31", "OPEN", "approved") in _spans(conn)
+          and ("2026-04-01", "2026-04-30", "PAUSED", "approved") in _spans(conn), str(_spans(conn)))
+    db.stage(conn, "b9", [row("1", "cust:aster", "status", "CLOSED", "billing", "observed", "2026-04-01", "2026-04-30")])
+    db.admit(conn, "b9", "2026-02-09T00:00Z")
+    billing = [r[0] for r in conn.execute("SELECT value FROM current WHERE entity='cust:aster' AND source='billing'"
+                                          " AND approval='approved'")]
+    check("...and billing's own April correction replaces billing's April, not crm's piece", billing == ["CLOSED"],
+          str(billing))
+
+# 35.5 Fourth pass on v0.3.9 (Antigravity, Codex on both boxes): an approved April that agreed with an April-December
+# piece stood beside it, two rows for one day that the semantic layer read as a conflict; and approve()'s stale check
+# matched a piece by its start, so an older April proposal was refused when March ended on the 31st but approved when it
+# ended on the 30th.
+def _one_row_per_day(conn, source="crm"):
+    days = {}
+    for vf, vt in conn.execute("SELECT valid_from, valid_to FROM current WHERE entity='cust:aster' AND attr='status'"
+                               " AND approval='approved' AND source=?", (source,)):
+        d = datetime.date.fromisoformat(vf)
+        while d <= datetime.date.fromisoformat(vt):
+            days[d] = days.get(d, 0) + 1
+            d += datetime.timedelta(1)
+    return max(days.values()) == 1
+
+
+def test_review_v039_agreeing_and_stale():
+    conn = fresh()
+    db.stage(conn, "b", [row("1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-12-31")])
+    db.admit(conn, "b", "2026-02-01T00:00Z")
+    db.stage(conn, "c", [row("1", "cust:aster", "status", "CLOSED", "crm", "observed", "2026-03-01", "2026-03-31")])
+    db.admit(conn, "c", "2026-02-02T00:00Z")
+    db.stage(conn, "p", [row("1", "cust:aster", "status", "OPEN", "ai", "inferred", "2026-04-01", "2026-04-30")])
+    db.admit(conn, "p", "2026-02-02T00:01Z")
+    db.approve(conn, "cust:aster", "owner", "A", "2026-02-03T00:00Z", attr="status")
+    check("an approved April that agrees with the April-December piece leaves one approved row per day",
+          _one_row_per_day(conn) and _one_row_per_day(conn, "ai") and len(conn.execute(
+              "SELECT 1 FROM current WHERE entity='cust:aster' AND approval='approved' AND valid_from <= '2026-04-15'"
+              " AND valid_to >= '2026-04-15'").fetchall()) == 1, str(_spans(conn)))
+    for march_end in ("2026-03-30", "2026-03-31"):
+        conn = fresh()
+        db.stage(conn, "p", [row("1", "cust:aster", "status", "CLOSED", "ai", "inferred", "2026-04-01", "2026-04-30")])
+        db.admit(conn, "p", "2026-02-01T00:00Z")
+        db.stage(conn, "b", [row("1", "cust:aster", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-12-31")])
+        db.admit(conn, "b", "2026-02-01T00:01Z")
+        db.stage(conn, "c", [row("1", "cust:aster", "status", "CLOSED", "crm", "observed", "2026-03-01", march_end)])
+        db.admit(conn, "c", "2026-02-02T00:00Z")
+        err = refused(db.approve, conn, "cust:aster", "owner", "A", "2026-02-03T00:00Z", attr="status")
+        check("an April proposal is approvable whether March ends on %s (a piece's start is no statement)" % march_end[-2:],
+              err is None, str(err))
+    conn = fresh()   # fifth pass (Codex derpy): a later September restatement cut the newer April word into a piece
+    span = ("2026-04-01", "2026-12-31")
+    for i, (b, value, source, origin) in enumerate([("a1", "OPEN", "crm", "observed"), ("p", "CLOSED", "ai", "inferred"),
+                                                    ("a3", "CLOSED", "billing", "observed"),
+                                                    ("a4", "OPEN", "billing", "observed")]):
+        db.stage(conn, b, [row("1", "cust:aster", "status", value, source, origin, *span)])
+        db.admit(conn, b, "2026-02-0%dT00:00Z" % (i + 1))
+    before = refused(db.approve, conn, "cust:aster", "owner", "A", "2026-02-05T00:00Z", attr="status")
+    db.stage(conn, "s", [row("1", "cust:aster", "status", "OPEN", "billing", "observed", "2026-09-01", "2026-12-31")])
+    db.admit(conn, "s", "2026-02-06T00:00Z")
+    err = refused(db.approve, conn, "cust:aster", "owner", "B", "2026-02-07T00:00Z", attr="status")
+    check("a stale April proposal stays stale after a September restatement cuts the newer April word into a piece",
+          before and "older" in before and err and "older" in err, "%s / %s" % (before, err))
+
+# 35.2 Cross-family review of v0.3.9 (Antigravity): a bound setting (unit, grain, period anchor) could be left empty, and
+# approval's C8 check compared with <>, so a proposed empty unit slipped past an approved one.
+def test_review_v039_bound_blank():
+    conn = fresh()
+    for attr in ("unit", "grain", "period_anchor"):
+        db.stage(conn, "b" + attr, [row("1", "term:amount", attr, "  ", "steward", "supplied")])
+        err = refused(db.admit, conn, "b" + attr, "2026-01-03T00:00Z")
+        check("an empty %s says nothing and is refused" % attr.replace("_", " "), err and "say" in err, str(err))
+    db.stage(conn, "ai", [row("1", "term:customer_name", "unit", None, "ai", "inferred", "2026-03-01")])
+    refused(db.admit, conn, "ai", "2026-01-04T00:01Z")
+    db.stage(conn, "u", [row("1", "term:customer_name", "unit", "letters", "steward", "supplied")])
+    db.admit(conn, "u", "2026-01-04T00:02Z")
+    refused(db.approve, conn, "term:customer_name", "owner", "A", "2026-01-05T00:00Z", attr="unit")
+    units = [r[0] for r in conn.execute("SELECT value FROM current WHERE entity='term:customer_name' AND attr='unit'"
+                                        " AND approval='approved'")]
+    check("the approved unit stays the only one: a blank unit can't be proposed or approved beside it", units == ["letters"],
+          str(units))
+    conn.execute("INSERT INTO store (entity, attr, value, source, origin, approval, valid_from, learned_at, came_from,"
+                 " admitted_in) VALUES ('term:customer_name', 'unit', NULL, 'ai', 'inferred', 'proposed', '2026-04-01',"
+                 " '2026-01-04T00:03Z', 'old', 'old')")   # a blank proposal an older kernel let in
+    err = refused(db.approve, conn, "term:customer_name", "owner", "B", "2026-01-05T00:01Z", attr="unit")
+    check("...and approving a blank unit an older store holds is refused (C8 compares with IS NOT, so NULL counts)",
+          err and "C8" in err, str(err))
+
+
+# 34.3 Blind read 2026-12-26 (Antigravity, SEC-03): origin is declared by whoever stages a row, so under the casual
+# policy a caller can skip approval by calling a row observed. A store several actors share can be opened with
+# approval='person': it keeps that rule (store_rules), nothing approves itself by origin there, a policy that would
+# auto-approve is refused, and reopening it with the casual rule is refused. The policies themselves are rows.
+def test_blind_sec03_person_only_store():
+    d = tempfile.mkdtemp()
+    path = os.path.join(d, "shared.db")
+    conn = db.connect(path, real_clock=False, approval="person")
+    dictionary_batch(conn)
+    terms = [e for (e,) in conn.execute("SELECT DISTINCT entity FROM current WHERE approval='proposed'")]
+    check("in a person-approved store, a dictionary 'supplied' by its caller waits for a person",
+          len(terms) == 5 and not conn.execute("SELECT 1 FROM current WHERE approval='approved'").fetchone(), str(terms))
+    for n, e in enumerate(sorted(terms)):
+        db.approve(conn, e, "owner", "T%d" % n, "2026-01-01T00:01Z")
+    db.stage(conn, "b", [row("1", "cust:aster", "status", "OPEN", "crm", "observed")])
+    db.admit(conn, "b", "2026-02-01T00:00Z")
+    got = conn.execute("SELECT approval FROM current WHERE entity='cust:aster'").fetchall()
+    check("...and a row its caller calls 'observed' is only proposed", got == [("proposed",)], str(got))
+    db.stage(conn, "c", [row("1", "cust:birch", "status", "OPEN", "crm", "observed")])
+    err = refused(db.admit, conn, "c", "2026-02-01T00:01Z", policy=dict(db.DEFAULT_POLICY))
+    check("...a policy that approves by origin is refused there", err and "person" in err, str(err))
+    conn.close()
+    err = refused(db.connect, path, real_clock=False, approval="origin")
+    check("...and the store can't be reopened with approval by origin", err and "approval" in err, str(err))
+    conn = db.connect(path, real_clock=False)
+    check("...reopened with no rule, it keeps approval by a person", conn.approval == "person", conn.approval)
+    conn.close()
+    check("the policies are rows: the casual default and the strict one",
+          db.POLICIES["default-casual-v1"]["auto_approve"] == ("observed", "supplied")
+          and db.POLICIES["strict-v1"]["auto_approve"] == (), str(db.POLICIES))
+    conn = fresh()
+    check("positive control: a store opened without the rule still approves by origin", conn.approval == "origin",
+          conn.approval)
+
 
 
 def main():

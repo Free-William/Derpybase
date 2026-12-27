@@ -1,0 +1,3 @@
+policy,auto_approve,why
+default-casual-v1,observed|supplied,"A store one person or one team runs for itself: rows its own sources observed or supplied are approved as they arrive, and only inferred or AI rows wait for a person. Origin is whatever the caller declares, so this is for stores whose callers are trusted (blind read 2026-12-26, SEC-03)"
+strict-v1,,"A store several actors share: origin is declared by whoever stages a row, so nothing approves itself by origin and every row waits for a person. Used by stores opened with approval='person' (blind read 2026-12-26, SEC-03)"

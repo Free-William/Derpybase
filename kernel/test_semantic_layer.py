@@ -549,6 +549,32 @@ def t14_codex_928_boundaries():
           "data_revision" in conn.execute("SELECT detail FROM receipts WHERE run_id = ? AND name = 'Q9 receipt'",
                                           (r["receipt"],)).fetchone()[0])
     check("held slice says how far it's scoped", "not yet narrowed" in r["holds_scope"])
+    # blind read 2026-12-26 (BUG-03): definitions are read as they are now, so a question about an earlier time says how
+    # many definition rows it couldn't have had then, instead of passing them off as what was known
+    first = conn.execute("SELECT MIN(learned_at) FROM store WHERE entity LIKE 'field:%'").fetchone()[0]
+    early = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"], "known_at": "2025-01-01T00:00:00Z"},
+                    record=False)
+    check("a question about a time before the model was defined counts the definitions learned after it",
+          first > "2025-01-01T00:00:00Z" and early["versions"]["definitions_after_cutoff"] > 0)
+    check("...and a question about now counts none", r["versions"]["definitions_after_cutoff"] == 0)
+    extra = conn.execute("SELECT COUNT(*) FROM store WHERE entity LIKE 'note:%' OR entity LIKE 'surface:%'"
+                         " OR entity LIKE 'mart:%' OR entity LIKE 'flag:%'").fetchone()[0]
+    every = conn.execute("SELECT COUNT(*) FROM store WHERE " + sl.MODEL_ROWS).fetchone()[0] + extra
+    check("...and it counts notes, surfaces, marts and flags too, as the definition revision does (review of v0.3.9)",
+          extra > 0 and sl.definitions_after(conn, "0001-01-01T00:00:00Z") == every)
+    # second pass on v0.3.9 (Antigravity): the cutoff is read the one way every reader reads it (_cutoff), so a minutes
+    # cutoff on a seconds store still sees a definition learned 30 seconds into that minute, and a non-time is refused
+    sl.admit_rows(conn, "late-def", [("term:z_late_def", "meaning", "a late definition"), ("term:z_late_def", "type", "text")],
+                  "2199-01-01T00:00:30Z")
+    check("a definition learned at 00:00:30Z counts as after a cutoff of 00:00Z",
+          sl.definitions_after(conn, "2199-01-01T00:00Z") == 2)
+    for bad in ("", "not-a-time", "2099-99-99T99:99Z"):
+        try:
+            sl.definitions_after(conn, bad)
+            refused_bad = False
+        except k.Refusal:
+            refused_bad = True
+        check("a cutoff of %r is refused, not read as now" % bad, refused_bad)
 
 
 def t15_polyglot_every_architecture_agrees():
@@ -1692,7 +1718,8 @@ def t29_type3_dimension():
                                 ("member:GAP", "plan_code", "NEW", args[3], None)],
                   at, origin="observed", source="test: type 3")
     # a second batch: the kernel holds overlapping, disagreeing periods that arrive in ONE batch (cold read 2026-12-25,
-    # break 7), so the overlap this test needs downstream arrives the way it still can, from a later source
+    # break 7), so the overlap this test needs downstream arrives the way it still can, from a later source (a source
+    # restating its own period trims it since kernel v0.3.9; two sources disagreeing stay a conflict)
     sl.admit_rows(conn, "T3-over", [("member:OVER", "plan_code", "B", args[2], None)],
                   at, origin="observed", source="test: type 3, second source")
     sl.build_type3(conn, *args, at)
@@ -2573,14 +2600,15 @@ def t36_c08_mart_audience_boundary_hardening():
           r_2_res_pub["status"] == "answered" and bool(r_2_res_pub["rows"]))
 
     # --- 2B: historical anyattr() with later dictionary edits (fact constant, term edited or proposed) ---
+    # (the owner, which may change under a key; since kernel v0.3.9 a unit binds its key like the meaning, C8)
     conn, _ = fresh()
     def _unit_counts(known_at=None, valid_on=None, units=("OLD", "NEW")):
-        return tuple(sl.keyset(conn, "has(sex) and anyattr(unit=%s)" % u, "member",
+        return tuple(sl.keyset(conn, "has(sex) and anyattr(owner=%s)" % u, "member",
                                known_at=known_at, valid_on=valid_on, audience="restricted")["count"] for u in units)
-    sl.admit_rows(conn, "c08-2b-unit-1", [("term:sex", "unit", "OLD")], "2099-01-01T00:00:00Z")
+    sl.admit_rows(conn, "c08-2b-unit-1", [("term:sex", "owner", "OLD")], "2099-01-01T00:00:00Z")
     check("2B: February and current anyattr() both see (51, 0) before March dictionary edit",
           _unit_counts("2099-02-01T00:00:00Z") == (51, 0) and _unit_counts(None) == (51, 0))
-    sl.admit_rows(conn, "c08-2b-unit-2", [("term:sex", "unit", "NEW")], "2099-03-01T00:00:00Z")
+    sl.admit_rows(conn, "c08-2b-unit-2", [("term:sex", "owner", "NEW")], "2099-03-01T00:00:00Z")
     check("2B: March dictionary edit leaves February anyattr() unchanged at (51, 0) while current becomes (0, 51)",
           _unit_counts("2099-02-01T00:00:00Z") == (51, 0) and _unit_counts(None) == (0, 51))
     n_vo = sl.keyset(conn, "has(sex)", "member", valid_on="2024-03-15", audience="restricted")["count"]
@@ -2588,12 +2616,12 @@ def t36_c08_mart_audience_boundary_hardening():
           n_vo > 0 and _unit_counts("2099-02-01T00:00:00Z", valid_on="2024-03-15") == (n_vo, 0)
           and _unit_counts(None, valid_on="2024-03-15") == (0, n_vo))
     # Proposed dictionary edit waiting beside approved term row must stay invisible until approved
-    sl.admit_rows(conn, "c08-2b-unit-prop", [("term:sex", "unit", "PROP")], "2099-03-15T00:00:00Z",
+    sl.admit_rows(conn, "c08-2b-unit-prop", [("term:sex", "owner", "PROP")], "2099-03-15T00:00:00Z",
                   origin="inferred", policy={"name": "prop-only", "auto_approve": ()})
     check("2B: proposed dictionary edit does not match anyattr() before approval",
           _unit_counts(None, units=("OLD", "NEW", "PROP")) == (0, 51, 0)
           and _unit_counts("2099-02-01T00:00:00Z", units=("OLD", "NEW", "PROP")) == (51, 0, 0))
-    k.approve(conn, "term:sex", "steward", "dec-2b-unit-prop", "2099-04-01T00:00:00Z", attr="unit")
+    k.approve(conn, "term:sex", "steward", "dec-2b-unit-prop", "2099-04-01T00:00:00Z", attr="owner")
     check("2B: approving proposed edit updates current to (0, 0, 51) while keeping Feb and Mar snapshots intact",
           _unit_counts("2099-02-01T00:00:00Z", units=("OLD", "NEW", "PROP")) == (51, 0, 0)
           and _unit_counts("2099-03-20T00:00:00Z", units=("OLD", "NEW", "PROP")) == (0, 51, 0)
@@ -2603,7 +2631,7 @@ def t36_c08_mart_audience_boundary_hardening():
     conn, _ = fresh()
     sl.admit_rows(conn, "c08-2c-dict", [
         ("term:secret_dt", "meaning", "restricted secret date"), ("term:secret_dt", "type", "text"),
-        ("term:secret_dt", "unit", "HIST_TAG"), ("term:secret_dt", "owner", "test"),
+        ("term:secret_dt", "owner", "HIST_TAG"),
         ("term:secret_field", "meaning", "restricted secret field"), ("term:secret_field", "type", "text"), ("term:secret_field", "owner", "test"),
     ], "2099-01-01T00:00:00Z")
     sl.admit_rows(conn, "c08-2c-field", [
@@ -2623,27 +2651,27 @@ def t36_c08_mart_audience_boundary_hardening():
         ("mart:m_2c_pub", "mart_surfaces", "surface:tall"),
         ("mart:m_2c_pub", "mart_scope_kind", "member"), ("mart:m_2c_pub", "mart_scope", "sex = M"),
     ], "2099-02-02T00:00:00Z")
-    sl.admit_rows(conn, "c08-2c-edit", [("term:secret_dt", "unit", "CUR_TAG")], "2099-03-01T00:00:00Z")
-    ks_2c_feb_old = sl.keyset(conn, "sex = M and anyattr(unit=HIST_TAG)", "member",
+    sl.admit_rows(conn, "c08-2c-edit", [("term:secret_dt", "owner", "CUR_TAG")], "2099-03-01T00:00:00Z")
+    ks_2c_feb_old = sl.keyset(conn, "sex = M and anyattr(owner=HIST_TAG)", "member",
                               known_at="2099-02-15T00:00:00Z", audience="internal")
     check("2C: historical anyattr(HIST_TAG) refuses restricted attr for internal even after March edit to CUR_TAG",
           ks_2c_feb_old["status"] != "ok" and "restricted" in ks_2c_feb_old["status"])
-    ks_2c_feb_new = sl.keyset(conn, "sex = M and anyattr(unit=CUR_TAG)", "member",
+    ks_2c_feb_new = sl.keyset(conn, "sex = M and anyattr(owner=CUR_TAG)", "member",
                               known_at="2099-02-15T00:00:00Z", audience="internal")
     check("2C: historical anyattr(CUR_TAG) does not see March edit in February (0 matches, not restricted)",
           ks_2c_feb_new["status"] == "ok" and ks_2c_feb_new["count"] == 0)
     r_2c_unpub = sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "m_2c_unpub",
                                 "known_at": "2099-02-15T00:00:00Z", "audience": "restricted",
-                                "keyset": {"kind": "member", "expr": "anyattr(unit=HIST_TAG)"}}, record=False)
+                                "keyset": {"kind": "member", "expr": "anyattr(owner=HIST_TAG)"}}, record=False)
     check("2C: historical mart Q1c refuses unpublished attr matched by superseded HIST_TAG",
           r_2c_unpub["status"] == "refused: outside the mart")
     r_2c_pub = sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "m_2c_pub",
                               "known_at": "2099-02-15T00:00:00Z", "audience": "restricted",
-                              "keyset": {"kind": "member", "expr": "anyattr(unit=HIST_TAG)"}}, record=False)
+                              "keyset": {"kind": "member", "expr": "anyattr(owner=HIST_TAG)"}}, record=False)
     check("2C positive: historical mart publishing secret_field answers anyattr(HIST_TAG) for restricted audience",
           r_2c_pub["status"] == "answered" and bool(r_2c_pub["rows"]))
-    ks_2c_cur_new = sl.keyset(conn, "sex = M and anyattr(unit=CUR_TAG)", "member", audience="internal")
-    ks_2c_cur_old = sl.keyset(conn, "sex = M and anyattr(unit=HIST_TAG)", "member", audience="internal")
+    ks_2c_cur_new = sl.keyset(conn, "sex = M and anyattr(owner=CUR_TAG)", "member", audience="internal")
+    ks_2c_cur_old = sl.keyset(conn, "sex = M and anyattr(owner=HIST_TAG)", "member", audience="internal")
     check("2C: current anyattr(CUR_TAG) refuses restricted attr while current anyattr(HIST_TAG) matches 0",
           ks_2c_cur_new["status"] != "ok" and "restricted" in ks_2c_cur_new["status"]
           and ks_2c_cur_old["status"] == "ok" and ks_2c_cur_old["count"] == 0)
@@ -2734,16 +2762,22 @@ def t78_units():
     sl.admit_rows(conn, "fte-facts", rows, at, origin="observed")
     q = dict(measures=["paid_amount"], filters={"service_month": "2040-01"}, dimensions=["claim_form", "bill_kind"])
     check("currency rounds at output", sl.plan(conn, q)["rows"][0]["paid_amount"] == 0)
-    sl.admit_rows(conn, "fte-unit", [("term:paid_amount", "unit", "FTE")], at)
+    # a unit binds its key (kernel v0.3.9, C8), so the FTE reading is its own key over the same source attribute
+    copy = [("field:fte_paid", a, v) for a, v in conn.execute(
+                "SELECT attr, value FROM current WHERE entity = 'field:paid_amount'")] + \
+           [("term:fte_paid", a, "FTE" if a == "unit" else v) for a, v in conn.execute(
+                "SELECT attr, value FROM current WHERE entity = 'term:paid_amount'")]
+    sl.admit_rows(conn, "fte-unit", copy, at)
+    q = dict(q, measures=["fte_paid"])
     r = sl.plan(conn, dict(q, shape="tree"))
-    check("fractional sum", r["rows"][0]["paid_amount"] == 0.003903)
+    check("fractional sum", r["rows"][0]["fte_paid"] == 0.003903)
     check("fractional graph", [n["weight"] for n in r["graph"]["nodes"]] == [0.003903] * 2)
     for op in ("avg", "percentile"):
-        changes = [("field:paid_amount", "aggregation", op), ("field:paid_amount", "additivity", "non_additive")]
+        changes = [("field:fte_paid", "aggregation", op), ("field:fte_paid", "additivity", "non_additive")]
         if op == "percentile":
-            changes.append(("field:paid_amount", "percentile_of", "50"))
+            changes.append(("field:fte_paid", "percentile_of", "50"))
         sl.admit_rows(conn, "fte-" + op, changes, at)
-        check("fractional " + op, sl.plan(conn, q)["rows"][0]["paid_amount"] == 0.001301)
+        check("fractional " + op, sl.plan(conn, q)["rows"][0]["fte_paid"] == 0.001301)
 
 
 def t78_states():
@@ -3305,7 +3339,9 @@ def _admit_layered(conn, batch, rows, learned_at, origin="supplied"):
     """Admit rows whose dated values overlap on purpose. Since kernel v0.3.7 one batch holds overlapping periods with
     different values as a conflict (cold read, break 7), so the overlaps these tests probe arrive the way they do in
     practice: in successive batches, one second apart. Each batch keeps every row that doesn't overlap another of
-    its own; the semantic layer's own conflict checks see the same store as before."""
+    its own; the semantic layer's own conflict checks see the same store as before. Each layer is its own source:
+    since kernel v0.3.9 a source's later period trims its own earlier one (blind read BUG-02), and it is two sources
+    disagreeing that these tests mean."""
     layers = []
     for r in rows:
         ent, attr, value = r[0], r[1], r[2]
@@ -3321,7 +3357,7 @@ def _admit_layered(conn, batch, rows, learned_at, origin="supplied"):
     base = learned_at[:-3]
     for i, layer in enumerate(layers):
         sl.admit_rows(conn, batch if i == 0 else "%s-layer%d" % (batch, i), layer, "%s%02dZ" % (base, int(learned_at[-3:-1]) + i),
-                      origin=origin)
+                      origin=origin, source="semantic-model" if i == 0 else "semantic-model-layer%d" % i)
     return "%s%02dZ" % (base, int(learned_at[-3:-1]) + len(layers) - 1)   # the last batch's time
 
 
@@ -4090,7 +4126,9 @@ def _nb68_admit(conn, batch, rows, later, at):
     still adds its own dated value beside an approved one: the store then holds two approved values valid on the same
     day, which is the state the semantic layer's NB68 conflict handling must catch."""
     sl.admit_rows(conn, batch, rows, at, origin="observed")
-    sl.admit_rows(conn, batch + "-later", later, at[:-3] + "01Z", origin="observed")
+    sl.admit_rows(conn, batch + "-later", later, at[:-3] + "01Z", origin="observed",
+                  source="semantic-model-later")   # its own source: since kernel v0.3.9 a source's own later period trims
+                                                   # its earlier one, and two sources disagreeing stay a conflict
 
 
 def t79_nb68_fact_value_conflicts():

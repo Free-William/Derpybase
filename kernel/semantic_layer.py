@@ -2085,17 +2085,31 @@ class Joints:
 def _versions(conn, known_at, audience):
     kat = _cutoff(conn, known_at)
     return {"data_cutoff": known_at or "now", "data_revision": data_revision(conn, kat), "definition_revision": definition_revision(conn),
-            "definitions_read": "current (draft limit)", "holds_as_of": known_at or "now", "audience": audience}
+            "definitions_read": "current (draft limit)", "definitions_after_cutoff": definitions_after(conn, known_at),
+            "holds_as_of": known_at or "now", "audience": audience}
+
+
+def definitions_after(conn, known_at):
+    """How many dictionary and model rows were learned or replaced after known_at. Definitions are read as they are now
+    (the draft limit), so a nonzero count says a historical answer may use definitions it couldn't have had then
+    (blind read 2026-12-26, BUG-03); 0 for a question about now. The cutoff is read the one way every reader reads it
+    (_cutoff: the store's shape, and a non-time refused; second pass on v0.3.9, Antigravity)."""
+    if known_at is None:
+        return 0
+    kat = _cutoff(conn, known_at)
+    return conn.execute("SELECT COUNT(*) FROM store WHERE (" + DEFINITION_ROWS + ") AND (learned_at > ? OR superseded_at > ?)",
+                        (kat, kat)).fetchone()[0]
 
 
 MODEL_ROWS = " OR ".join("entity LIKE '%s:%%'" % kind for kind in ("term", "field", "edge", "kind", "dimval"))
+# what a receipt's definitions are: the model plus annotations, surface contracts, marts and flags (one list for
+# definition_revision and definitions_after; cross-family review of v0.3.9 found the count missing the last four)
+DEFINITION_ROWS = MODEL_ROWS + " OR " + " OR ".join("entity LIKE '%s:%%'" % k for k in ("note", "surface", "mart", "flag"))
 
 
 def definition_revision(conn):
     """Current dictionary, model, annotations, surface contracts, marts and flags for receipts."""
-    return conn.execute("SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE " + MODEL_ROWS +
-                        " OR entity LIKE 'note:%' OR entity LIKE 'surface:%'"
-                        " OR entity LIKE 'mart:%' OR entity LIKE 'flag:%'").fetchone()[0]
+    return conn.execute("SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE " + DEFINITION_ROWS).fetchone()[0]
 
 
 def _receipt_hash(payload):

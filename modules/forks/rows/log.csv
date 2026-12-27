@@ -2896,3 +2896,44 @@ at,by,item,attr,value
 2026-12-25T00:33:51Z,codex-beast,fork:w02-judge,why,Five of seven categories fall below 95% agreement. Keep execution in shadow.
 2026-12-25T00:33:51Z,codex-beast,fork:w02-judge,status,chosen
 2026-12-25T00:33:51Z,codex-beast,fork:w02-judge/judge,verdict,chosen
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap,ask,"When an approved value from a later batch has a period that overlaps a stored approved value with a different start and a different value, what does the store keep?"
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap,where,team/Discussions/2026-12-26-blind-hiring-audit-issues-register-antigravity-blind.md
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap,area,kernel
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap,stakes,reversible
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap,origin,live
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap/trim,label,"When the same source restates a period, its later value replaces its earlier one for the overlapping days only (the earlier keeps its other days; its full span stays in history); two sources disagreeing stay a visible conflict; a person's approval trims whatever the source"
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap/trim,depth,built
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap/trim,evidence,kernel/test_derpybase_mini.py 34.2
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap/trim,result,"All suites pass. Trimming every overlap whatever the source was tried first: it erased the semantic layer's deliberate cross-source conflicts ('(conflict)' buckets, type 3 overlap), 10 checks, so it applies within one source."
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap/trim,verdict,chosen
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap/hold,label,Hold the later row as a cross-batch conflict for a person
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap/hold,depth,sketched
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap/hold,result,"Every ordinary change recorded as a new period (OPEN, then CLOSED from June) would wait for a person, and releasing it would meet the same overlap again unless the decision also said how to cut it."
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap/hold,verdict,saved
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap/hold,revisit_if,"Overlaps turn out to come mostly from disagreeing sources rather than changes over time, or a person needs to see each one."
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap/leave,label,Leave both approved and document that conflicts are checked within one batch only
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap/leave,depth,shipped
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap/leave,result,The blind reader read two approved values for one date as a bug (BUG-02).
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap/leave,verdict,dropped
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap,status,chosen
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap,chose,trim
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap,why,"It is the kernel's existing rule (a later approved value replaces and archives, C6) applied to the days a source restates, and it keeps the gate's rule that sources disagreeing are never settled by arrival order."
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin,ask,"Origin is declared by whoever stages a row, so the casual policy lets a caller skip approval by calling a row observed. Should stores fail closed?"
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin,where,team/Discussions/2026-12-26-blind-hiring-audit-issues-register-antigravity-blind.md
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin,area,kernel
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin,stakes,reversible
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin,origin,live
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin/opt-in,label,"Keep approval by origin as the default; a shared store is opened approval='person', kept in the file, and refuses any policy that auto-approves"
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin/opt-in,depth,built
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin/opt-in,evidence,kernel/test_derpybase_mini.py 34.3
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin/opt-in,result,All suites pass unchanged; a shared store can't be reopened laxer; policies are rows.
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin/opt-in,verdict,chosen
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin/default-person,label,Make approval by a person the default for every new store
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin/default-person,depth,sketched
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin/default-person,result,"Every one-person store, demo and module would need an approval step for its own observed data; signed origin (a real fix) is still to come."
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin/default-person,verdict,saved
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin/default-person,revisit_if,"Stores start being shared by default, or signed origin lands and makes the casual policy checkable."
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin,status,chosen
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin,chose,opt-in
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin,why,"Most stores today are one person's or one team's, where declared origin is honest; a shared store gets a rule it can't lose on reopening."
+2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap/leave,evidence,kernel/README.md (v0.3.8 known limits: conflicts are detected within one batch only)

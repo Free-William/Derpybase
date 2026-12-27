@@ -97,6 +97,8 @@ class Language:
         self.terms = {(r["scope"], r["term"]): r for r in load("terms.csv")}
         self.lexicon = {r["word"].lower(): r for r in load("lexicon.csv")}
         self.checks = _csv("checks.csv", rows)
+        self.t9_exceptions = {r["word"]: r for r in _csv("t9-exceptions.csv", rows)}
+        self.t9_exception_conflicts = _conflicts(_csv("t9-exceptions.csv", rows), ("word",), None)
         self.voices = {(r["voice"], r["word"]): r for r in load("voices.csv")}
         self.skins = load("skins.csv")
         # Most Derpish (Will, 2026-12-22): a cosmetic register over the little or the butler voice. Its swaps may use
@@ -208,11 +210,13 @@ def read_date(text, form):
 
 
 def read_cents(text):
-    t = (text or "").strip()
-    m = re.fullmatch(r"(-?)(\d+)(?:\.(\d{1,2}))?", t)
+    if not isinstance(text, str):
+        raise ValueError("%r is not an amount" % (text,))
+    t = text.strip()
+    m = re.fullmatch(r"(-?)([0-9]+)(?:\.([0-9]{1,2}))?", t)
     if not m:
-        raise ValueError("%r is not an amount" % text)
-    cents = int(m.group(2)) * 100 + int((m.group(3) or "0").ljust(2, "0"))
+        raise ValueError("%r is not an amount" % (text,))
+    cents = int(m.group(2).lstrip("0") or "0") * 100 + int((m.group(3) or "0").ljust(2, "0"))
     return -cents if m.group(1) else cents
 
 
@@ -285,6 +289,8 @@ def day_of_month(month, n):
 
 
 def share_out(amount, groups):
+    if isinstance(amount, Held) or isinstance(groups, Held):
+        return amount if isinstance(amount, Held) else groups
     keys = group_keys(groups)
     total = sum(groups[k] for k in keys)
     if not keys or total == 0:
@@ -1092,6 +1098,16 @@ def _checked_date(text, form):
         return Held("%r is not a day written %s" % (text, form), "cannot judge")
 
 
+def _checked_cents(text):
+    """Carry invalid money input as a hold through program evaluation."""
+    if isinstance(text, Held):
+        return text
+    try:
+        return read_cents(text)
+    except (TypeError, ValueError, AttributeError):
+        return Held("%r is not an amount" % (text,), "cannot judge")
+
+
 class _TypedGroups(collections.abc.Mapping):
     """Retain raw keys on iteration even when ordinary dict equality would merge them."""
     # Standalone Python exports define their own class in each namespace.
@@ -1259,7 +1275,7 @@ OPS = {
     "field": lambda r, x, n: _field(x, n),
     "whole_field": lambda r, x, n: whole_field(x, n),
     "read_date": lambda r, t, f: _checked_date(t, f),
-    "read_cents": lambda r, t: read_cents(t),
+    "read_cents": lambda r, t: _checked_cents(t),
     "day_before": lambda r, d: day_before(d),
     "later_of": _held2(lambda a, b: max(a, b), "later of"),
     "earlier_of": _held2(lambda a, b: min(a, b), "earlier of"),
@@ -1664,7 +1680,8 @@ def render_steps(T, program, scope, voice=None, knows=None, tier=None, learned=(
             strange = [w for w in used_words if knows is not None and T.program(w, scope) and T.program(w, scope)["scope"] not in knows]
             if tier in TIER_ASKS:
                 big = tiers(T)
-                strange += [w for w in used_words if not T.program(w, scope) and big.get(w) in TIER_ASKS[tier] and w not in learned]
+                strange += [w for w in used_words if not T.program(w, scope) and (
+                    big.get(w) in TIER_ASKS[tier] or (voice == "little" and w in T.t9_exceptions)) and w not in learned]
             if strange:
                 body = mark(T, voice, "@ask").replace("{w}", strange[0])
                 lines.append(mark(T, voice, "@line").replace("{n}", str(i)).replace("{name}", s["name"]).replace(
@@ -2682,20 +2699,28 @@ def check(T, only=None):
                             bad += ["%s at %s in %s%s: %r reads back as %r" % (n, scope, v, "+" + sk if sk else "", line, got)
                                     for line, got, want in round_trip(T, n, scope, v, sk)]
         elif kind == "tiny_kaiju":
+            for w, rs in sorted(T.t9_exception_conflicts.items()):
+                bad.append("t9-exceptions.csv lists %r %d times: one row per word" % (w, len(rs)))
+            for w, r in sorted(T.t9_exceptions.items()):
+                if w not in T.words:
+                    bad.append("t9-exceptions.csv names unknown core word %r" % w)
+                if not (r.get("reason") or "").strip() or not (r.get("handoff") or "").strip():
+                    bad.append("t9-exceptions.csv row %r must state handoff and reason" % w)
             for a in _csv("activities.csv", T.rows):
                 if a["status"] != "covered" or (a.get("pack") and a["pack"] not in T.packs):
                     continue   # an activity a pack covers is checked whenever that pack is loaded
-                if T.program(a["program"], a["scope"]) is None:
+                p = T.program(a["program"], a["scope"])
+                if p is None:
                     bad.append("activity %r: no program %r at %s" % (a["activity"], a["program"], a["scope"]))
                     continue
-                for line in render_steps(T, a["program"], a["scope"], "little"):
+                for st, line in zip(T.steps.get((p["program"], p["scope"]), []), render_steps(T, a["program"], a["scope"], "little")):
                     n = len(re.sub(r'[*"()]', " ", line).split())
-                    if n > TINY_WORDS:
+                    if n > TINY_WORDS and st["word"] not in T.t9_exceptions:
                         bad.append("activity %r: %d words in %r" % (a["activity"], n, line))
             for (n, s) in T.programs:
-                for line in render_steps(T, n, s, "little"):
+                for st, line in zip(T.steps.get((n, s), []), render_steps(T, n, s, "little")):
                     k = len(re.sub(r'[*"()]', " ", line).split())
-                    if k > TINY_WORDS:
+                    if k > TINY_WORDS and st["word"] not in T.t9_exceptions:
                         bad.append("%s at %s: %d words in %r" % (n, s, k, line))
         elif kind == "expansions":
             for n, r in expansions(T).items():

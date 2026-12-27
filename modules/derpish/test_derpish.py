@@ -570,11 +570,17 @@ def t18_expansions():
             except ValueError:
                 unread += 1
                 continue
+            if isinstance(v, lang.Held) and "is not an amount" in str(v.note):
+                unread += 1
+                continue
             adds += v is True or isinstance(v, lang.Held)
-    ok(adds + unread == n and adds > 0, "Lantern: %d East Calder lines add up to what was paid; %d can't be read (a '$' in the amount)" % (adds, unread))
+    ok(adds + unread == n and adds > 0 and unread > 0, "Lantern: %d East Calder lines add up to what was paid; %d held (a '$' in the amount)" % (adds, unread))
     bent = lang.Language()
     real = lang.OPS["share_out"]
-    lang.OPS["share_out"] = lambda r, a, g: {k: v - (1 if i == 0 and len(g) > 1 else 0) for i, (k, v) in enumerate(real(r, a, g).items())}
+    lang.OPS["share_out"] = lambda r, a, g: (
+        res if isinstance(res := real(r, a, g), lang.Held)
+        else {k: v - (1 if i == 0 and len(g) > 1 else 0) for i, (k, v) in enumerate(res.items())}
+    )
     try:
         caught = sum(1 for f in sorted(glob.glob(os.path.join(INPUTS, "ec_claims_lines_*.csv"))) for r in csv.DictReader(open(f, newline=""))
                      if _safe_run(bent, "adds up", EC, r) is False)

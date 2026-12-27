@@ -1,0 +1,2 @@
+word,handoff,reason,post_freeze
+match all by,tiny agent hands it to the big one,"Core words stay frozen at 132 so match all by is not renamed; its little-voice sentence has 18 fixed words plus step name and three arguments (23+ words) and cannot fit the 20-word tiny kaiju cap, so a tiny agent hands match all by steps to the big one.","Rename or shorten the little-voice phrasing for match all by after the core-word freeze lifts."

@@ -1,0 +1,19 @@
+pack,task,shape
+bi,checked score order,list
+booking,merge free intervals,list
+electronic-music,four on the floor,list
+food-safety,check box,record
+healthcare,checked hospital stays,list
+ironsworn,action roll,record
+ledger,closing balance,list
+library-circulation,circulation report,list
+order-disputes,invoice batch,list
+population-health,checked high risk members,list
+rain-tank,water left after use,record
+receipt-replay,receipt report,list
+receipt-scope,group receipts,list
+service-hours,service status,list
+studio-suite,checked keep only,list
+tabletop,action roll,list
+ticketing,waiting line,list
+willows,place status,text

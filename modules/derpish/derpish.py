@@ -1428,6 +1428,15 @@ class Env:
         raise KeyError("%s: no name %r" % (self.prog["program"], name))
 
 
+def collection_hold(*values):
+    """Check only whole list/group slots. A held element belongs to its word."""
+    for value in values:
+        if isinstance(value, Held):
+            return value
+    if any(value is None for value in values):
+        return Held("missing collection", "missing")
+
+
 class Run:
     def __init__(self, T, scope, trace=None, data="unstated"):
         # data: the state of the rows this run reads (rows/program-states.csv). A caller reading approved rows must
@@ -1503,6 +1512,9 @@ class Run:
         waits = [v for v in vals if isinstance(v, Waits)]
         if waits:
             return waits[0]
+        missing = collection_hold(*(v for v, slot in zip(vals, slots) if slot in ("list", "groups")))
+        if missing is not None:
+            return missing
         if "program" not in slots:
             return OPS[op](self, *vals)
         self.waiting.append([])

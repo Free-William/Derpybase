@@ -359,6 +359,7 @@ def native_c(lp, rows):
 def native_duckdb(lp, rows):
     try:
         import duckdb
+        import pandas  # noqa: F401 - lower.Program.frame() builds a DataFrame for DuckDB
         import to_sql
     except ImportError:
         return None
@@ -623,7 +624,202 @@ def kern4():
        " included, over %d batches%s" % (len(batches), "" if first_bad is None else ": batch %d %s kernel %r dkernel %r" % first_bad))
 
 
-TESTS = [low2, low3, low5, low7, low8, sweep, back1_duckdb, back2_c, back2_rust, back5, back6, pile1, pile2, back7, kern3, kern4]
+# ---- M1: absent and case-mismatched dict keys hold in encode(), never masquerade as plain None ------------------
+def m1_absent_keys():
+    T = language()
+    T.context[SCOPE, "m1_pool"] = {"kind": "list", "value": "a|b"}
+    p_empty = install(T, "m1 empty", [("x", "field", 'row|"x"'), ("s", "is empty", "x")], "s")
+    p_eq = install(T, "m1 eq", [("x", "field", 'row|"x"'), ("y", "field", 'row|"y"'), ("s", "is", "x|y")], "s")
+    p_in = install(T, "m1 in", [("x", "field", 'row|"x"'), ("s", "is one of", "x|@m1_pool")], "s")
+    p_whole = install(T, "m1 whole", [("x", "whole number field", 'row|"x"'), ("s", "plus", "x|1")], "s")
+    p_either = install(T, "m1 either", [
+        ("x", "field", 'row|"x"'), ("y", "field", 'row|"y"'), ("c", "field", 'row|"c"'),
+        ("p", "at least", "c|1"), ("e", "either", 'p|x|"z"'), ("s", "is", "e|y"),
+    ], "s")
+    cases = [
+        ("is empty", p_empty, [{}, {"X": ""}, {"X": "hi"}, {"x": None}, {"x": ""}, {"x": "hi"}]),
+        ("is(x, y)", p_eq, [{}, {"X": 1, "Y": 1}, {"x": None}, {"x": None, "y": None}, {"x": 1, "y": 1}, {"x": 1, "y": 2}]),
+        ("is one of", p_in, [{}, {"X": "a"}, {"x": None}, {"x": "a"}, {"x": "c"}]),
+        ("whole number field", p_whole, [{}, {"X": 5}, {"x": None}, {"x": 5}]),
+        ("either + is", p_either, [
+            {"y": None, "c": 5}, {"X": None, "y": None, "c": 5},
+            {"x": None, "y": None, "c": 5}, {"x": "z", "y": "z", "c": 0},
+        ]),
+    ]
+    for label, name, rows in cases:
+        want = [interp(T, name, SCOPE, "row", r) for r in rows]
+        how, got = metal_or_refuse(T, name, rows)
+        ok(how == "answers" and len(got) == len(want) and all(same(g, w) for g, w in zip(got, want)),
+           "M1 %s: metal %r vs interpreter %r" % (label, got, want))
+        lp = lower.Program(T, name, SCOPE, "row")
+        c_got = native_c(lp, rows)
+        if c_got is not None:
+            ok(len(c_got) == len(want) and all(same(g, w) for g, w in zip(c_got, want)),
+               "M1 %s C: %r vs %r" % (label, c_got, want))
+        dk_got = native_duckdb(lp, rows)
+        if dk_got is not None:
+            ok(len(dk_got) == len(want) and all(same(g, w) for g, w in zip(dk_got, want)),
+               "M1 %s DuckDB: %r vs %r" % (label, dk_got, want))
+    lp_e = lower.Program(T, p_empty, SCOPE, "row")
+    vals, valid = lp_e.encode([{}, {"X": "a"}, {"x": None}, {"x": "a"}])["x"]
+    ok(valid == [False, False, False, True] and vals[:3] == [1, 1, 0],
+       "M1 encode marks absent/case-mismatch as (val=1, ok=False) and explicit None as (val=0, ok=False): %r %r"
+       % (vals, valid))
+
+
+# ---- M2: piles.Pile validates maker x reducer compatibility, inner kind, gives, and numeric sum unit -----------
+def m2_pile_compat():
+    import piles
+    T = language()
+    install(T, "m2_flag", [("x", "field", 'row|"x"'), ("ok", "at least", "x|1")], "ok")
+    install(T, "m2_num", [("x", "field", 'row|"x"'), ("n", "plus", "x|1")], "n")
+    install(T, "m2_raw", [("x", "field", 'row|"x"')], "x")
+    install(T, "m2_month", [("d", "field", 'row|"d"'), ("m", "month of", "d")], "m")
+    install(T, "m2_day", [("d", "field", 'row|"d"'), ("p", "day before", "d")], "p")
+    install(T, "m2_text", [("x", "field", 'row|"x"'), ("t", "either", 'x|"a"|"b"')], "t")
+
+    illegal = [
+        ("each + count", [("m", "each", "rows|m2_num"), ("r", "count", "m")], "r"),
+        ("group + count", [("m", "group", "rows|m2_month"), ("r", "count", "m")], "r"),
+        ("keep + add up", [("m", "keep", "rows|m2_flag"), ("r", "add up", "m")], "r"),
+        ("group + add up", [("m", "group", "rows|m2_month"), ("r", "add up", "m")], "r"),
+        ("keep + count each", [("m", "keep", "rows|m2_flag"), ("r", "count each", "m")], "r"),
+        ("each + count each", [("m", "each", "rows|m2_num"), ("r", "count each", "m")], "r"),
+        ("keep(col) + count", [("m", "keep", "rows|m2_num"), ("r", "count", "m")], "r"),
+        ("each(bits) + add up", [("m", "each", "rows|m2_flag"), ("r", "add up", "m")], "r"),
+        ("group(bits) + count each", [("m", "group", "rows|m2_flag"), ("r", "count each", "m")], "r"),
+        ("each(month) + add up", [("m", "each", "rows|m2_month"), ("r", "add up", "m")], "r"),
+        ("each(day) + add up", [("m", "each", "rows|m2_day"), ("r", "add up", "m")], "r"),
+        ("gives maker not reducer", [("m", "keep", "rows|m2_flag"), ("r", "count", "m")], "m"),
+    ]
+    for label, steps, gives in illegal:
+        pn = install(T, "m2 bad " + label, steps, gives, takes="rows")
+        try:
+            piles.Pile(T, pn, SCOPE)
+            ok(False, "M2 %s should refuse with NotImplementedError" % label)
+        except NotImplementedError as e:
+            ok(True, "M2 %s refused (%s)" % (label, e))
+        except Exception as e:  # noqa: BLE001
+            ok(False, "M2 %s crashed with %s: %s" % (label, type(e).__name__, e))
+
+    # Dynamic non-numeric field summed via each + add up must refuse once encode() sees text or days.
+    p_dyn = install(T, "m2 dyn sum", [("m", "each", "rows|m2_raw"), ("r", "add up", "m")], "r", takes="rows")
+    pp_dyn = piles.Pile(T, p_dyn, SCOPE)
+    pp_dyn.inner.encode([{"x": 1}, {"x": 2}])
+    pp_dyn.check_sum_unit()
+    ok(True, "M2 each(raw field) + add up accepts numeric batch")
+    for kind_label, bad_rows in (("text", [{"x": "a"}, {"x": "b"}]), ("day", [{"x": dt.date(2024, 1, 1)}])):
+        pp_dyn.inner.encode(bad_rows)
+        try:
+            pp_dyn.check_sum_unit()
+            ok(False, "M2 each(raw field) + add up should refuse %s batch" % kind_label)
+        except NotImplementedError as e:
+            ok(True, "M2 each(raw field) + add up refused %s batch (%s)" % (kind_label, e))
+
+    # All three valid workbench pile programs still construct cleanly.
+    TW = dl.Language()
+    wb = os.path.join(HERE, "workbench")
+    for r in csv.DictReader(open(os.path.join(wb, "programs.csv"), encoding="utf-8")):
+        TW.programs[(r["program"], r["scope"])] = r
+    for r in csv.DictReader(open(os.path.join(wb, "steps.csv"), encoding="utf-8")):
+        TW.steps.setdefault((r["program"], r["scope"]), []).append(r)
+    for pn in piles.PROGRAMS:
+        pp = piles.Pile(TW, pn, "metal/workbench")
+        ok(pp.program == pn, "M2 valid workbench pile program %r still lowers" % pn)
+
+    # Row-driven tally mutation (m8_piles): mutating keep's lanes to 'load' must still construct Pile with feed='values'.
+    real_low = lower.lowering_rows
+    try:
+        lower.lowering_rows = lambda T_: {w: (dict(r, lanes="load") if w == "keep" else r) for w, r in real_low(T_).items()}
+        pp_mut = piles.Pile(TW, "count on time", "metal/workbench")
+        ok(pp_mut.feed == "values" and pp_mut.reduce == "count",
+           "M2 mutating keep's lanes row to 'load' still drives feed='values' (m8_piles)")
+    finally:
+        lower.lowering_rows = real_low
+
+
+# ---- M3: bits.Planes propagates EITHER_MISSING and matches same_value/one_of_values on bool vs int -------------
+def m3_bits_planes():
+    import bits
+    T = language()
+    T.context[SCOPE, "m3_nums"] = {"kind": "numbers", "value": "0|1|2"}
+    T.context[SCOPE, "m3_hi"] = {"kind": "numbers", "value": "2|3"}
+
+    p_either = install(T, "m3 either", [
+        ("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'), ("c", "field", 'row|"c"'),
+        ("p", "at least", "c|1"), ("e", "either", 'p|a|"x"'), ("s", "is", "e|b"),
+    ], "s")
+    rows_e = [
+        {"a": None, "b": None, "c": 5},
+        {"a": None, "b": "x", "c": 5},
+        {"b": None, "c": 5},
+        {"A": None, "b": None, "c": 5},
+        {"a": "x", "b": "x", "c": 0},
+        {"a": "y", "b": None, "c": 0},
+    ]
+    r_e = bits.check_planes(T, p_either, SCOPE, "row", rows_e)
+    ok(r_e["agree"] == len(rows_e) and r_e["held both"] == len(rows_e),
+       "M3 bits.Planes either->is missing propagation: %r" % (r_e,))
+
+    p_nested = install(T, "m3 nested either", [
+        ("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'),
+        ("c", "field", 'row|"c"'), ("d", "field", 'row|"d"'),
+        ("p1", "at least", "c|1"), ("p2", "at least", "d|1"),
+        ("e1", "either", 'p1|a|"x"'), ("e2", "either", "p2|e1|b"),
+        ("s", "is one of", "e2|@m3_nums"),
+    ], "s")
+    rows_n = [
+        {"a": None, "b": 1, "c": 5, "d": 5},
+        {"a": 1, "b": None, "c": 5, "d": 0},
+        {"b": 1, "c": 5, "d": 5},
+        {"a": 1, "b": 9, "c": 5, "d": 5},
+    ]
+    r_n = bits.check_planes(T, p_nested, SCOPE, "row", rows_n)
+    ok(r_n["agree"] == len(rows_n) and r_n["held both"] == len(rows_n),
+       "M3 bits.Planes nested either->is one of: %r" % (r_n,))
+
+    p_in = install(T, "m3 in", [("a", "field", 'row|"a"'), ("s", "is one of", "a|@m3_nums")], "s")
+    p_hi = install(T, "m3 hi", [("a", "field", 'row|"a"'), ("s", "is one of", "a|@m3_hi")], "s")
+    p_eq1 = install(T, "m3 eq1", [("a", "field", 'row|"a"'), ("s", "is", "a|1")], "s")
+    p_eq0 = install(T, "m3 eq0", [("a", "field", 'row|"a"'), ("s", "is", "a|0")], "s")
+    p_bits_eq = install(T, "m3 bits eq", [("a", "field", 'row|"a"'), ("p", "at least", "a|1"), ("s", "is", "p|1")], "s")
+    rows_b = [{"a": True}, {"a": False}, {"a": 1}, {"a": 0}, {"a": 3}, {"a": None}, {}]
+    for label, pn, rows in (
+        ("is one of [0,1,2]", p_in, rows_b),
+        ("is one of [2,3]", p_hi, rows_b),
+        ("is(a, 1)", p_eq1, rows_b),
+        ("is(a, 0)", p_eq0, rows_b),
+        ("is(at least(a,1), 1)", p_bits_eq, [{"a": 5}, {"a": 0}, {"a": None}]),
+    ):
+        r = bits.check_planes(T, pn, SCOPE, "row", rows)
+        ok(r["agree"] == len(rows) and r["held both"] == len(rows), "M3 bits.Planes %s: %r" % (label, r))
+
+
+# ---- D1: DuckDB f_hash handles empty string '' without empty-list list_reduce (DuckDB 1.4.3 compat) ------------
+def d1_duckdb_hash_empty():
+    import contract
+    duck_hash = contract.PIECES[("duckdb", "f_hash")]
+    ok("WHEN s = ''" in duck_hash and "WHEN s IS NULL THEN NULL" in duck_hash,
+       "D1 backends.csv duckdb f_hash explicitly guards NULL and empty string '' before list_reduce")
+    try:
+        import duckdb  # noqa: F401
+    except ImportError:
+        print("skip D1 live DuckDB hash check: no duckdb package")
+        return
+    hi, ht, so, raw = contract.duck()
+    ints, texts, sort_ints, sort_texts = contract.data()
+    want_t = [contract.hash_text(s) for s in texts]
+    got_t = ht(texts)
+    bad = sum(a != b for a, b in zip(got_t, want_t))
+    ok(bad == 0, "D1 DuckDB derpish_hash_text matches Python on all %d contract texts (bad=%d)" % (len(texts), bad))
+    edge = [None, "", " ", "\x00", "a\x00b", "café", "🐸"]
+    got_e = raw(edge, "derpish_hash_text", "VARCHAR")
+    want_e = [None if s is None else contract.hash_text(s) for s in edge]
+    ok(got_e == want_e, "D1 DuckDB derpish_hash_text edge values (NULL, '', space, NUL, UTF-8): %r vs %r" % (got_e, want_e))
+
+
+TESTS = [low2, low3, low5, low7, low8, sweep, back1_duckdb, back2_c, back2_rust, back5, back6, pile1, pile2, back7, kern3, kern4,
+         m1_absent_keys, m2_pile_compat, m3_bits_planes, d1_duckdb_hash_empty]
 
 
 def main():

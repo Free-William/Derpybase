@@ -167,11 +167,14 @@ def kernels(block):
             return out
         return m
 
+    def _choices(pool):
+        return pool.split("|") if isinstance(pool, str) else list(pool)
+
     def member(a, pool):
-        pool = set(pool.split("|")) if isinstance(pool, str) else set(pool)
+        choices = _choices(pool)
         out = 0
         for i, x in enumerate(lanes(a)):
-            if x in pool:
+            if x is not None and dl.one_of_values(x, choices) is True:
                 out |= 1 << i
         return out
 
@@ -189,7 +192,7 @@ def kernels(block):
             "present": lambda xs: sum(1 << i for i, x in enumerate(lanes(xs)) if x is not None and not isinstance(x, dl.Held)),
             "add": lane2(lambda x, y: x + y), "sub": lane2(lambda x, y: x - y),
             "mul": lane2(lambda x, y: x * y), "min": lane2(min),
-            "cmp_ge": mask(lambda x, y: x >= y), "cmp_eq": mask(lambda x, y: x == y),
+            "cmp_ge": mask(lambda x, y: x >= y), "cmp_eq": mask(lambda x, y: dl.same_value(x, y) is True),
             "member": member, "select": select,
             # Python's lanes never wrap, so integer sums, differences and products fit here; the C and 6502 rungs test their own lane width
             "fits_add": mask(lambda x, y: True), "fits_sub": mask(lambda x, y: True),
@@ -208,7 +211,7 @@ class Planes:
         p = self.T.program(program, self.scope)
         key = (p["program"], p["scope"])
         self.env = {st["name"]: st for st in self.T.steps[key]}
-        self.memo, self.no_from_missing = {}, 0
+        self.memo, self.missing_of, self.no_from_missing = {}, {}, 0
         return self.get(p["gives"])
 
     def get(self, name):
@@ -235,14 +238,16 @@ class Planes:
         names = dict(self.k, all=self.b.all)
         for i, a in enumerate(st["args"].split("|"), 1):
             x, k, y = self.val(a)
-            raw = a == self.arg or (a in self.env and self.env[a]["word"] == "field")
-            missing = 0
-            if raw and k != self.b.all:
+            if st["word"] in ("is", "is one of") and x is None and y is not None:
+                x = [bool(y >> j & 1) for j in range(self.b.n)]
+            if a == self.arg and k != self.b.all:
+                missing = sum(1 << j for j, value in enumerate(x) if value is None)
+            else:
+                missing = self.missing_of.get(a, 0)
+            if st["word"] != "field" and isinstance(x, list) and (k | missing) != self.b.all:
                 # Only plain None can compare equal to another missing input. Keep holds
                 # through field reads, then supply safe placeholders to eager kernels.
-                missing = sum(1 << j for j, value in enumerate(x) if value is None)
-                if st["word"] != "field" and (k | missing) != self.b.all:
-                    x = [None if isinstance(value, dl.Held) else value for value in x]
+                x = [None if isinstance(value, dl.Held) else value for value in x]
             names.update({"x%d" % i: x, "k%d" % i: k, "y%d" % i: y if y is not None else 0,
                           "m%d" % i: missing})
         if st["word"] == "whole number field":
@@ -252,11 +257,33 @@ class Planes:
             names["load"] = checked
         ev = lambda f: eval(f.replace(";", ","), {"__builtins__": {}}, names)   # noqa: S307 (formulas are our own rows)
         known = ev(row["known"])
-        if st["word"] == "is one of":
+        if st["word"] == "is":
+            both_k = names["k1"] & names["k2"]
+            if both_k:
+                xs1 = names["x1"] if isinstance(names["x1"], list) else [names["x1"]] * self.b.n
+                xs2 = names["x2"] if isinstance(names["x2"], list) else [names["x2"]] * self.b.n
+                for j in range(self.b.n):
+                    if both_k >> j & 1 and isinstance(dl.same_value(xs1[j], xs2[j]), dl.Held):
+                        known &= ~(1 << j)
+        elif st["word"] == "is one of":
             self.no_from_missing |= names["m1"]
+            if names["k1"]:
+                xs1 = names["x1"] if isinstance(names["x1"], list) else [names["x1"]] * self.b.n
+                pool = names["x2"].split("|") if isinstance(names["x2"], str) else list(names["x2"])
+                for j in range(self.b.n):
+                    if names["k1"] >> j & 1 and isinstance(dl.one_of_values(xs1[j], pool), dl.Held):
+                        known &= ~(1 << j)
         if row["yes"] and not (row["value"] and names.get("x2") is not None):   # either picks values when its branches are values
-            return ("bits", ev(row["yes"]), known)
-        return ("col", ev(row["value"]), known)
+            res = ("bits", ev(row["yes"]), known)
+        else:
+            res = ("col", ev(row["value"]), known)
+        if st["word"] == "field":
+            self.missing_of[st["name"]] = sum(1 << j for j, value in enumerate(res[1]) if value is None)
+        elif st["word"] == "either":
+            self.missing_of[st["name"]] = (names["y1"] & names["m2"]) | ((~names["y1"] & self.b.all) & names["k1"] & names["m3"])
+        else:
+            self.missing_of[st["name"]] = 0
+        return res
 
 
 def interpreter(T, program, scope, arg, row):

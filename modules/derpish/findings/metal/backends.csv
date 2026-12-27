@@ -205,5 +205,5 @@ duckdb,f_hash,"CREATE OR REPLACE MACRO dh_s(h, s) AS xor(h, h >> s);
 CREATE OR REPLACE MACRO dh_m(h, c) AS CAST((CAST(h AS HUGEINT) * c) % 4294967296 AS BIGINT);
 CREATE OR REPLACE MACRO derpish_mix(h) AS dh_s(dh_m(dh_s(dh_m(dh_s(h, 16), 2246822507), 13), 3266489909), 16);
 CREATE OR REPLACE MACRO derpish_hash_int(x) AS derpish_mix(CAST(x AS BIGINT) & 4294967295);
-CREATE OR REPLACE MACRO derpish_hash_text(s) AS derpish_mix(list_reduce(list_transform(str_split(s, ''), lambda c: CAST(unicode(c) AS BIGINT)), lambda a, c: dh_m(xor(a, c), 16777619), CAST(2166136261 AS BIGINT)));
-","Determinism contract (Will 2026-12-18: hashes hardened): murmur3's 32-bit finaliser on the value as a number, so byte order never enters; text is FNV-1a over Unicode code points, never over local dictionary codes. Every language must give the same 32 bits; contract.py checks."
+CREATE OR REPLACE MACRO derpish_hash_text(s) AS CASE WHEN s IS NULL THEN NULL WHEN s = '' THEN derpish_mix(CAST(2166136261 AS BIGINT)) ELSE derpish_mix(list_reduce(list_transform(str_split(s, ''), lambda c: CAST(unicode(c) AS BIGINT)), lambda a, c: dh_m(xor(a, c), 16777619), CAST(2166136261 AS BIGINT))) END;
+","Determinism contract (Will 2026-12-18: hashes hardened): murmur3's 32-bit finaliser on the value as a number, so byte order never enters; text is FNV-1a over Unicode code points, never over local dictionary codes. Explicit NULL and empty-string guards avoid DuckDB 1.4.3 returning NULL on list_reduce([], ..., init). Every language must give the same 32 bits; contract.py checks."

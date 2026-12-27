@@ -280,7 +280,8 @@ class Program:
             return known[0] if known else None   # an input with no value yet holds nothing to mix up
         if kinds.get(a) == "bits":
             return "bits"
-        return self.unit(a, unknown_input=None, kinds=kinds)
+        u = self.unit(a, unknown_input=None, kinds=kinds)
+        return self.REQUIRES.get(word) if u is None else u
 
     CAL = {"month": lambda t: int(t[:4]) * 12 + int(t[5:7]) - 1, "quarter": lambda t: int(t[:4]) * 4 + int(t[6]) - 1,
            "year": lambda t: int(t), "week": lambda t: day_number(t if isinstance(t, dt.date) else dt.date.fromisoformat(t)),
@@ -430,12 +431,13 @@ class Program:
             vals, ok = [], []
             is_field = c in self.field_col.values()
             for r in rows:
-                if is_field and not isinstance(r, dict):
-                    # LOW-5: the interpreter can't read a column of a value that isn't a row, so it holds
+                if is_field and (not isinstance(r, dict) or c not in r):
+                    # LOW-5 / C53 M1: a non-row, an absent key, or a case-mismatched key holds in the
+                    # interpreter (never plain missing None), so store (val=1, ok=False) to keep m=0
                     ok.append(False)
                     vals.append(1)
                     continue
-                v = r.get(c) if is_field else r   # LOW-5: a direct argument is the value itself, dict or not
+                v = r[c] if is_field else r   # LOW-5: a direct argument is the value itself, dict or not
                 if c in self.whole_columns and v is not None and type(v) is not int:   # a whole-number field holds a yes/no too, as the interpreter does
                     ok.append(False)
                     vals.append(1)

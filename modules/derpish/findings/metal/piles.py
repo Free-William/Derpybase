@@ -20,20 +20,33 @@ import subprocess
 import sys
 import tempfile
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:
+    np = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 import bits  # noqa: E402
 import lower  # noqa: E402
-import metal  # noqa: E402
+try:
+    import metal  # noqa: E402
+except ImportError:
+    metal = None
 import to_lang  # noqa: E402
 import to_sql  # noqa: E402
 
 dl = lower.dl
 MAKERS = {"compress": "mask", "load": "values", "group_count": "keys"}
 REDUCERS = {"popcount": "count", "sum": "sum", "group_count": "count each"}
+# C53 M2: only these (maker word, reducer word) pairs and inner step kinds are valid on the pile tally.
+# Keyed by Derpish word pair (not row-derived feed/reduce) so mutating a lowering row's lanes still drives the tally (m8_piles).
+ALLOWED_PAIRS = {
+    ("keep", "count"): "bits",
+    ("each", "add up"): "col",
+    ("group", "count each"): "col",
+}
 
 
 class Pile:
@@ -50,7 +63,7 @@ class Pile:
         mk_row, rd_row = low.get(mk["word"]), low.get(rd["word"])
         if mk_row is None or mk_row["lanes"] not in MAKERS or mk_row.get("gives") not in ("pile", "piles"):
             raise NotImplementedError("%r doesn't start with a pile maker (keep, each, group)" % program)
-        if rd_row is None or rd_row["lanes"] not in REDUCERS or rd["args"] != mk["name"]:
+        if rd_row is None or rd_row["lanes"] not in REDUCERS or rd["args"] != mk["name"] or p["gives"] != rd["name"]:
             raise NotImplementedError("%r doesn't end with a reducer (count, add up, count each) of its pile" % program)
         mk_args = mk["args"].split("|")
         if len(mk_args) != 2 or mk_args[0] != p["takes"] or T.program(mk_args[1], scope) is None:
@@ -60,9 +73,26 @@ class Pile:
         # interpreter, where a held answer counts as no. Group counts recover held keys after the tally.
         self.skips_held = low[mk["word"]]["known"].strip() == "all"
         self.reduce = REDUCERS[low[rd["word"]]["lanes"]]
+        want_kind = ALLOWED_PAIRS.get((mk["word"], rd["word"]))
+        if want_kind is None:
+            raise NotImplementedError("%r combines %s with %s, which piles.py doesn't lower" % (program, mk["word"], rd["word"]))
         inner = mk["args"].split("|")[1]
         self.inner = lower.Program(T, inner, scope, T.program(inner, scope)["takes"])
+        inner_step = next(s for s in self.inner.steps if s["name"] == self.inner.answer)
+        if inner_step["kind"] != want_kind:
+            raise NotImplementedError("%r's inner program %r gives %s, not %s" % (program, inner, inner_step["kind"], want_kind))
+        if self.reduce == "sum":
+            static = self.inner.static_unit(self.inner.answer, self.inner.kinds)
+            if static is not None and static != "number":
+                raise NotImplementedError("%r sums %s values, not numbers" % (program, static))
         self.program, self.scope = program, scope
+
+    def check_sum_unit(self):
+        """Verify after encode() that a summed value lane actually carries numbers, never text or date codes."""
+        if self.reduce == "sum":
+            unit = self.inner.unit(self.inner.answer)
+            if unit != "number":
+                raise NotImplementedError("%r sums %s values, not numbers" % (self.program, unit))
 
     def lane_rows(self, rows):
         """Explicit holds have no lane encoding. Mask their results (known cleared) and replay the original rows,
@@ -96,6 +126,8 @@ class Pile:
 
     def planes_args(self, piles, yes, known, val):
         """pile ids, dense keys (and their values), and which planes the tally reads."""
+        if np is None or metal is None:
+            raise ImportError("piles execution requires numpy")
         n = sum(len(p) for p in piles)
         pile = np.repeat(np.arange(len(piles), dtype=np.int32), [len(p) for p in piles])
         keys, K, key = None, 1, None
@@ -124,6 +156,8 @@ class Pile:
 
 def native(pile_prog, piles, lang):
     """C or Rust: the per-row kernel and the tally in one library, both from rows."""
+    if np is None or metal is None:
+        raise ImportError("piles native execution requires numpy")
     prog = pile_prog.inner
     rows = [r for p in piles for r in p]
     src = to_lang.Writer(prog, "derpish", lang).source() + "\n" + to_lang.templates()[lang]["r_tally"]
@@ -139,6 +173,7 @@ def native(pile_prog, piles, lang):
             lib = ctypes.CDLL(so)
         inputs, masked = pile_prog.lane_rows(rows)
         yes, known, val, _ = metal.run_c(lib.derpish, prog, inputs)
+        pile_prog.check_sum_unit()
         for i in masked:
             known[i >> 6] &= ~(np.uint64(1) << np.uint64(i & 63))
         n, pile, key, K, keys = pile_prog.planes_args(piles, yes, known, val)
@@ -168,6 +203,8 @@ def native(pile_prog, piles, lang):
 
 def duck(pile_prog, piles):
     """DuckDB: the per-row statement, then the tally statement from backends.csv (lang duckdb, r_tally)."""
+    if np is None:
+        raise ImportError("piles DuckDB execution requires numpy")
     import duckdb
     import pandas as pd
     from string import Template
@@ -175,6 +212,7 @@ def duck(pile_prog, piles):
     rows = [r for p in piles for r in p]
     inputs, masked = pile_prog.lane_rows(rows)
     df = prog.frame(inputs)
+    pile_prog.check_sum_unit()
     df.insert(0, "rid", np.arange(len(rows)))
     con = duckdb.connect()
     con.register("t", df)

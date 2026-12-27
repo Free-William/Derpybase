@@ -1,0 +1,29 @@
+program,scope,step,name,word,args
+thing number,business,1,answer,field,"row|""bike"""
+thing out,business,1,start,field,"row|""start"""
+thing out,business,2,back,field,"row|""back"""
+thing out,business,3,started,at least,now|start
+thing out,business,4,missing,is,back|0
+thing out,business,5,later,less than,now|back
+thing out,business,6,away,either,missing|missing|later
+thing out,business,7,answer,both,started|away
+thing late,business,1,end,field,"row|""due"""
+thing late,business,2,answer,more than,now|end
+thing list,business,1,now,field,"thing|""tick"""
+thing list,business,2,things,field,"thing|""fleet"""
+thing list,business,3,rows,field,"thing|""loans"""
+thing list,business,4,shop,field,"thing|""shop"""
+thing list,business,5,taken,keep,rows|thing out
+thing list,business,6,late,keep,taken|thing late
+thing list,business,7,away,each,taken|thing number
+thing list,business,8,late list,each,late|thing number
+thing list,business,9,here,not in,things|away
+thing list,business,10,ready,not in,here|shop
+thing list,business,11,a,new row,"""ready""|ready"
+thing list,business,12,next,with,"a|""away""|away"
+thing list,business,13,list,with,"next|""late""|late list"
+thing list,business,14,one each,without repeats,away
+thing list,business,15,first count,count,one each
+thing list,business,16,next count,count,away
+thing list,business,17,too many,more than,next count|first count
+thing list,business,18,answer,held when,"too many|list|""bike out twice"""

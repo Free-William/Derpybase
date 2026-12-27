@@ -1,0 +1,5 @@
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+thing number,business,row,answer,thing number for {1},Things,B35 bike-guard,proposed,inferred,
+thing out,business,row,answer,thing out for {1},Things,B35 bike-guard,proposed,inferred,
+thing late,business,row,answer,thing late for {1},Things,B35 bike-guard,proposed,inferred,
+thing list,business,thing,answer,thing list for {1},Things,B35 bike-guard,proposed,inferred,

@@ -496,8 +496,13 @@ class TestC55SqliteS2(unittest.TestCase):
         want_kw = dl.run(T, "s2_grp_keys_whole", sc, {"rows": rows})
         self.assertEqual([bool(r[0]) for r in out_kw], want_kw)
 
+        # Since #1242/#1272 (Held is never a value), counting keys that include a Held key is Held,
+        # with that key's reason, in the interpreter and in SQLite alike.
         _, out_kc, _ = _run_sql(T, "s2_grp_keys_cnt", sc, ["c", "k", "h", "v"], rows)
-        self.assertEqual(out_kc, [(6,)])
+        want_kc = dl.run(T, "s2_grp_keys_cnt", sc, {"rows": rows})
+        self.assertIsInstance(want_kc, dl.Held)
+        self.assertIn("bad key", str(want_kc))
+        self.assertEqual(out_kc, [(None, "bad key")])
 
         # Grouped scalar list preserves per-item `b` inside each pile!
         _, out_scd, _ = _run_sql(T, "s2_scalar_grp_cd", sc, ["c", "k", "h", "v"], rows)

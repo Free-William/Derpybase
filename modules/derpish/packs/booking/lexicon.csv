@@ -86,3 +86,25 @@ cleanup,room turnover buffers in book with buffers
 setup,room turnover buffers in book with buffers
 trim,room turnover buffers in book with buffers
 trimmed,room turnover buffers in book with buffers
+active,booking
+b,booking
+begun,booking
+cleaning,booking
+delay,booking
+demand,booking
+diff,booking
+including,booking
+interchangeable,booking
+peak,booking
+pickup,booking
+pickups,booking
+quantities,booking
+quantity,booking
+rental,booking
+reserved,booking
+return,booking
+shortage,booking
+simultaneous,booking
+sum,booking
+summary,booking
+tick,booking

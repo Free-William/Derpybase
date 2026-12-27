@@ -18,6 +18,13 @@ M = [
   'if e.get("kind") == "reports_to" and e.get("to") == x and e["from"] not in out and x == p:'),
  ('if eff == "deny" and r.get("unless") and self.applies(r["unless"], p, "allow"):\n                continue\n            if r.get("op") == "held"',
   'if False:\n                continue\n            if r.get("op") == "held"'),
+ # C93 K10/K04 (antigravity 12-27): each fail-closed fix put back the way it was
+ ('return need is None or any(rule.get(f) in (None, "") for f in need)', 'return False'),
+ ('if _incomplete(rule):   # no usable op', 'if False:   # no usable op'),
+ ('                op = "held"\n', '                continue\n'),
+ ('return FAIL_CLOSED_SETTINGS.get(name) if v is None else v', 'return v'),
+ ('if small and sum(cells[g]["rows"] for g in small) < n:', 'if False:'),
+ ('g["unread"] += 1   # counted', 'g["sum"] += 0.0   # counted'),
  ('ok = bool(allows) and not (denies and self.setting("deny_wins") != "no")', 'ok = bool(allows)'),
  ('return val is not None and val in self.entitled(p, arg)', 'return val is not None'),
  ('return val is not None and val == arg', 'return val is not None and val != arg'),

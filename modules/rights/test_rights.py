@@ -419,6 +419,101 @@ class Rights(unittest.TestCase):
         self.assertEqual(out["min_cell"], 7)
         self.assertEqual(len(out["suppressed"]), 2)   # North (6 < 7) alone would be back-solvable from the total
 
+    # ---------------------------------------------------------------- C93 fresh cases (antigravity on derpy, 12-27)
+    def _fresh(self, data=None, extra=()):
+        """A fresh install (bootstrap only: no setting:untranslated_rule row) with one user, user:u0, who may view."""
+        c = k.connect()
+        r.install(c, "2026-12-01T09:00Z", owner="user:will")
+        r.load_data(c, "d", data if data is not None else r.read_csv("demo-claims.csv"), "2026-12-01T09:05Z")
+        spec = [("user:u0", "rights.kind", "user"), ("user:u0", "rights.login", "u0@x.example"),
+                ("grant:u0-view", "rights.principal", "user:u0"), ("grant:u0-view", "rights.object", "project:claims"),
+                ("grant:u0-view", "rights.capability", "view"), ("grant:u0-view", "rights.effect", "allow")] + list(extra)
+        r.propose_and_approve(c, "u0", rows(*spec), "2026-12-01T09:10Z", "user:will", "user:sam", "2026-12-01T09:20Z")
+        return c
+
+    def test_fresh_install_held_allow_stays_closed(self):
+        # K10: bootstrap has no untranslated_rule row; None != "deny_all" let a held ALLOW show every row, VIPs too
+        c = self._fresh(extra=[("rule:h", "rights.principal", "user:u0"), ("rule:h", "rights.applies_to", "claim"),
+                               ("rule:h", "rights.effect", "allow"), ("rule:h", "rights.attr", "*"),
+                               ("rule:h", "rights.op", "held"), ("rule:h", "rights.arg", "PATHCONTAINS(x)")])
+        snap = r.Rights(c, known_at="2026-12-01T09:25Z")
+        self.assertIsNone(snap.settings.get("untranslated_rule"))
+        self.assertEqual(snap.setting("untranslated_rule"), "deny_all")
+        self.assertEqual({e for e, d in snap.visible("user:u0", "claim").items() if d["visible"]}, set())
+        table, closed = r.native_entitlements(snap, "claim")
+        self.assertIn("u0@x.example", closed)
+        self.assertFalse(any(r.simulate_native(table, "u0@x.example", row) for row in snap.data["claim"].values()))
+
+    def test_incomplete_deny_rule_fails_closed(self):
+        # K10: an approved DENY with op=eq and no arg compared val == None and silently let every row through
+        before = visible(self.c, "user:alice")
+        self.assertTrue(before)
+        r.propose_and_approve(self.c, "no-arg", rows(("rule:alice-no-vip", "rights.principal", "user:alice"),
+                                                     ("rule:alice-no-vip", "rights.applies_to", "claim"),
+                                                     ("rule:alice-no-vip", "rights.effect", "deny"),
+                                                     ("rule:alice-no-vip", "rights.attr", "claim.vip"),
+                                                     ("rule:alice-no-vip", "rights.op", "eq")),
+                              "2026-12-12T07:00Z", "user:pat", "user:sam", "2026-12-12T07:05Z")
+        snap = r.Rights(self.c, known_at="2026-12-12T08:00Z", on=TODAY)
+        self.assertEqual({e for e, d in snap.visible("user:alice", "claim").items() if d["visible"]}, set())
+        self.assertTrue(any(x.startswith("denied by rule:alice-no-vip")
+                            for x in snap.explain("user:alice", "claim", sorted(before)[0])["lines"]))
+        table, closed = r.native_entitlements(snap, "claim")
+        self.assertIn("alice@heronwood.example", closed)
+        for ent, row in snap.data["claim"].items():   # the export twin agrees: closed there too
+            self.assertFalse(r.simulate_native(table, "alice@heronwood.example", row), ent)
+        # a complete rule of the same shape still only takes the rows it names
+        r.propose_and_approve(self.c, "with-arg", rows(("rule:alice-no-vip", "rights.arg", "yes")),
+                              "2026-12-12T09:00Z", "user:pat", "user:sam", "2026-12-12T09:05Z")
+        self.assertEqual(visible(self.c, "user:alice", at="2026-12-12T10:00Z"), before)
+
+    def _agg_world(self, east_amounts, extra_cells=()):
+        data = []
+        for i, amt in enumerate(east_amounts):
+            data += rows(("claim:e%d" % i, "claim.region", "East"))
+            data += rows(*[("claim:e%d" % i, "claim.amount", a) for a in (amt if isinstance(amt, tuple) else (amt,))
+                           if a is not None])
+        for region, n in extra_cells:
+            for i in range(n):
+                data += rows(("claim:%s%d" % (region, i), "claim.region", region), ("claim:%s%d" % (region, i), "claim.amount", "10"))
+        return self._fresh(data, extra=[("rule:u0-all", "rights.principal", "user:u0"), ("rule:u0-all", "rights.applies_to", "claim"),
+                                        ("rule:u0-all", "rights.effect", "allow"), ("rule:u0-all", "rights.attr", "*"),
+                                        ("rule:u0-all", "rights.op", "all"),
+                                        ("col:u0-show", "rights.principal", "user:u0"), ("col:u0-show", "rights.applies_to", "claim"),
+                                        ("col:u0-show", "rights.attr", "*"), ("col:u0-show", "rights.treatment", "show"),
+                                        ("setting:min_cell", "rights.setting", "3")])
+
+    def test_aggregate_total_never_gives_back_a_suppressed_cell(self):
+        # K10: one cell under min_cell was suppressed, yet total carried its exact row count and sum
+        c = self._agg_world(["9876.54"])
+        out = r.aggregate(c, "user:u0", "claim", "claim.amount", "claim.region", "project:claims", "2026-12-01T09:30Z")
+        self.assertEqual(out["suppressed"], ["East"])
+        self.assertIsNone(out["cells"]["East"])
+        self.assertIsNone(out["total"])
+        # two small cells suppressed together still add up to fewer than min_cell rows: the total goes too
+        c = self._agg_world(["5"], extra_cells=[("North", 1), ("West", 4)])
+        out = r.aggregate(c, "user:u0", "claim", "claim.amount", "claim.region", "project:claims", "2026-12-01T09:30Z")
+        self.assertEqual(out["suppressed"], ["East", "North"])
+        self.assertIsNone(out["total"])
+        # once the suppressed cells together reach min_cell, the total is safe to show (complementary suppression)
+        c = self._agg_world(["5", "5"], extra_cells=[("North", 1), ("West", 4)])
+        out = r.aggregate(c, "user:u0", "claim", "claim.amount", "claim.region", "project:claims", "2026-12-01T09:30Z")
+        self.assertEqual(out["suppressed"], ["East", "North"])
+        self.assertEqual(out["total"], {"rows": 7, "sum": 60.0})
+
+    def test_aggregate_never_reads_a_missing_or_held_amount_as_zero(self):
+        # K04: a missing amount and a HOLD-CONFLICT amount (never believed) were each summed as 0.0, with no sign
+        c = self._agg_world(["100", None, ("50", "75")], extra_cells=[("West", 3)])
+        snap = r.Rights(c, known_at="2026-12-01T09:30Z")
+        self.assertNotIn("claim.amount", snap.data["claim"]["claim:e1"])
+        self.assertNotIn("claim.amount", snap.data["claim"]["claim:e2"])
+        out = r.aggregate(c, "user:u0", "claim", "claim.amount", "claim.region", "project:claims", "2026-12-01T09:30Z")
+        self.assertEqual(out["cells"]["East"], {"rows": 3, "sum": None, "unread": 2})
+        self.assertEqual(out["cells"]["West"], {"rows": 3, "sum": 30.0})
+        self.assertEqual(out["total"], {"rows": 6, "sum": None, "unread": 2})
+        steps = c.execute("SELECT * FROM receipts WHERE run_id=?", (out["receipt"],)).fetchall()
+        self.assertTrue(any("2 rows with no readable claim.amount" in str(s) for s in steps))
+
     # ---------------------------------------------------------------- capabilities
     def test_capabilities_deny_wins_and_content_overrides(self):
         s = r.Rights(self.c)

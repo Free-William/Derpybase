@@ -36,6 +36,20 @@ SCHEMA_POLICY = {"name": "rights-dictionary-v1", "auto_approve": ("supplied",)}
 EVER = "9999-12-31T23:59Z"
 RESTRICT = {"show": 0, "mask": 1, "aggregate_only": 2, "hide": 3}
 PREFIX = {"user:": "user", "agent:": "agent", "service:": "service", "grp:": "group"}
+# What each row-rule op needs filled in. A rule missing one (or with no usable op, e.g. a typo held at the gate) can't
+# be evaluated: as a DENY it takes every row it applies to, as an ALLOW it grants nothing (C93 K10, antigravity 12-27:
+# a DENY with op=eq and no arg compared val == None and fell open). op=held keeps its own meaning (untranslated_rule).
+OP_NEEDS = {"all": (), "eq": ("attr", "arg"), "entitled": ("attr", "arg"), "self": ("attr",), "under": ("attr",)}
+# Settings whose absence must not open anything (C93 K10: a fresh install had no untranslated_rule row, and
+# None != "deny_all" let a held ALLOW show every row). An approved setting row still overrides these.
+FAIL_CLOSED_SETTINGS = {"untranslated_rule": "deny_all"}
+
+
+def _incomplete(rule):
+    if rule.get("op") == "held":
+        return False
+    need = OP_NEEDS.get(rule.get("op"))
+    return need is None or any(rule.get(f) in (None, "") for f in need)
 
 
 def read_csv(name):
@@ -143,7 +157,8 @@ class Rights:
 
     # ------------------------------------------------------------- what counts
     def setting(self, name):
-        return self.settings.get(name)
+        v = self.settings.get(name)
+        return FAIL_CLOSED_SETTINGS.get(name) if v is None else v
 
     def _counts(self, d, effect):
         """Approved rows count. A proposed row counts only in the safe direction (settings decide)."""
@@ -199,6 +214,8 @@ class Rights:
     # ------------------------------------------------------------- rows
     def _match(self, rule, row, p):
         op, attr, arg = rule.get("op"), rule.get("attr"), rule.get("arg")
+        if _incomplete(rule):   # no usable op, or a missing attr/arg: a deny takes every row, an allow none
+            return rule.get("effect") == "deny"
         val = row.get(attr)
         if op == "all":
             return True
@@ -361,10 +378,28 @@ def read(conn, p, kind, obj, at, on=None, on_behalf_of=None, record=True):
     return out
 
 
+def _amount(v):
+    """A measure value as a number, or None when there isn't one to add (missing, blank, not a number, not finite)."""
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return None
+    return x if x == x and x not in (float("inf"), float("-inf")) else None
+
+
+def _agg_cell(rows, total, unread):
+    """A cell or total: a sum only when every row in it had a readable measure; otherwise the sum is held, not guessed."""
+    if unread:
+        return {"rows": rows, "sum": None, "unread": unread}
+    return {"rows": rows, "sum": round(total, 2)}
+
+
 def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True):
     """Sum of `measure` and row count by `by`, over the rows p may see. Columns p may only aggregate are allowed here;
     hidden ones are refused. Cells under min_cell are suppressed; if exactly one cell would be suppressed, the next
-    smallest goes too, so the total can't give it away (complementary suppression)."""
+    smallest goes too, so the total can't give it away (complementary suppression). If the suppressed cells together
+    still hold fewer than min_cell rows, the total is suppressed as well. A row whose measure can't be read (missing,
+    held at the gate, not a number) is counted in `unread`, and its cell's sum is None rather than a guess."""
     snap = Rights(conn, known_at=at, on=on)
     c = snap.can(p, _read_cap(snap, p), obj)
     if not c["allowed"]:
@@ -377,23 +412,33 @@ def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True):
     cells = {}
     for ent, row in snap.data.get(kind, {}).items():
         if vis[ent]["visible"]:
-            g = cells.setdefault(row.get(by), {"rows": 0, "sum": 0.0})
+            g = cells.setdefault(row.get(by), {"rows": 0, "sum": 0.0, "unread": 0})
             g["rows"] += 1
-            g["sum"] += float(row.get(measure) or 0)
+            amt = _amount(row.get(measure))
+            if amt is None:   # missing, held at the gate (a HOLD-CONFLICT never reaches believed) or not a number:
+                g["unread"] += 1   # counted, never summed as 0 (C93 K04)
+            else:
+                g["sum"] += amt
     n = int(snap.setting("min_cell") or 11)
     small = sorted(g for g, v in cells.items() if v["rows"] < n)
     if len(small) == 1 and len(cells) > 1:
         rest = sorted((v["rows"], g) for g, v in cells.items() if g not in small)
         small.append(rest[0][1])
-    total_rows = sum(v["rows"] for v in cells.values())
     out = {"cells": {}, "suppressed": sorted(small), "min_cell": n,
-           "total": {"rows": total_rows, "sum": round(sum(v["sum"] for v in cells.values()), 2)}}
+           "total": _agg_cell(sum(v["rows"] for v in cells.values()), sum(v["sum"] for v in cells.values()),
+                              sum(v["unread"] for v in cells.values()))}
+    if small and sum(cells[g]["rows"] for g in small) < n:
+        out["total"] = None   # the total minus the cells shown would give back fewer than min_cell rows (C93 K10)
     for g, v in sorted(cells.items()):
-        out["cells"][g] = None if g in small else {"rows": v["rows"], "sum": round(v["sum"], 2)}
+        out["cells"][g] = None if g in small else _agg_cell(v["rows"], v["sum"], v["unread"])
     if record:
         run = "rights-agg:%s:%s:%s" % (p, kind, hashlib.sha256(json.dumps([measure, by, obj, at, on]).encode()).hexdigest()[:10])
-        k._receipts(conn, run, [("aggregate", "rule rows, col rows", "", "min cell %d, complementary" % n, "pass",
-                                 "suppressed %s" % ",".join(map(str, small)))])
+        unread = sum(v["unread"] for v in cells.values())
+        k._receipts(conn, run, [("aggregate", "rule rows, col rows", "", "min cell %d, complementary" % n,
+                                 "held" if unread else "pass",
+                                 "suppressed %s%s" % (",".join(map(str, small)),
+                                                     "; %d rows with no readable %s" % (unread, measure) if unread else "")),
+                                ])
         conn.commit()
         out["receipt"] = run
     return out
@@ -424,6 +469,10 @@ def native_entitlements(snap, kind):
             if eff == "deny" and r.get("unless") and snap.applies(r["unless"], p, "allow"):
                 continue
             op, attr = r.get("op"), r.get("attr")
+            if _incomplete(r):
+                if eff == "allow":
+                    continue   # grants nothing; a deny falls to the closing branch below
+                op = "held"
             if op == "all":
                 vals = [("*", "*")]
             elif op == "eq":

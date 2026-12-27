@@ -1,0 +1,46 @@
+program,scope,step,name,word,args
+posting amount,business,1,answer,field,"a|""units"""
+posting day,business,1,answer,field,"a|""day"""
+in size,business,1,answer,larger of,a|0
+order size,business,1,opposite,minus,0|a
+order size,business,2,answer,larger of,opposite|0
+posting time,business,1,place,field,"a|""n"""
+posting time,business,2,part,first n of,amounts|place
+posting time,business,3,total change,add up,part
+posting time,business,4,negative,smaller of,total change|0
+posting time,business,5,waiting,minus,0|negative
+posting time,business,6,dates,first n of,calendar|place
+posting time,business,7,today,last of,dates
+posting time,business,8,next place,plus,place|1
+posting time,business,9,more dates,first n of,calendar|next place
+posting time,business,10,next day,last of,more dates
+posting time,business,11,days,days between,today|next day
+posting time,business,12,time,times,days|waiting
+posting time,business,13,last day,last of,calendar
+posting time,business,14,time left,days between,today|last day
+posting time,business,15,orders,first n of,all out|place
+posting time,business,16,through,add up,orders
+posting time,business,17,short,minus,through|total in
+posting time,business,18,still out,larger of,short|0
+posting time,business,19,size,last of,orders
+posting time,business,20,left,smaller of,size|still out
+posting time,business,21,open,times,left|time left
+posting time,business,22,first,new row,"""pending""|open"
+posting time,business,23,answer,with,"first|""cost""|time"
+posting total,business,1,answer,field,"a|""cost"""
+posting open,business,1,answer,field,"a|""pending"""
+dated wait,business,1,amounts,each,list|posting amount
+dated wait,business,2,calendar,each,list|posting day
+dated wait,business,3,all in,each,amounts|in size
+dated wait,business,4,total in,add up,all in
+dated wait,business,5,all out,each,amounts|order size
+dated wait,business,6,ordered,numbered from,list|1
+dated wait,business,7,changes,each,ordered|posting time
+dated wait,business,8,all times,each,changes|posting total
+dated wait,business,9,total,add up,all times
+dated wait,business,10,open times,each,changes|posting open
+dated wait,business,11,open,add up,open times
+dated wait,business,12,served,minus,total|open
+dated wait,business,13,one,new row,"""total""|total"
+dated wait,business,14,two,with,"one|""pending""|open"
+dated wait,business,15,answer,with,"two|""served""|served"

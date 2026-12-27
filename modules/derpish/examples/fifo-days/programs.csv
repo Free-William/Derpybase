@@ -1,0 +1,9 @@
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+posting amount,business,a,answer,posting amount for {1},Things,B35 FIFO days,proposed,inferred,
+posting day,business,a,answer,posting day for {1},Things,B35 FIFO days,proposed,inferred,
+in size,business,a,answer,in size for {1},Things,B35 FIFO days,proposed,inferred,
+order size,business,a,answer,order size for {1},Things,B35 FIFO days,proposed,inferred,
+posting time,business,a,answer,posting time for {1},Things,B35 FIFO days,proposed,inferred,
+posting total,business,a,answer,posting total for {1},Things,B35 FIFO days,proposed,inferred,
+posting open,business,a,answer,posting open for {1},Things,B35 FIFO days,proposed,inferred,
+dated wait,business,list,answer,dated wait for {1},Things,B35 FIFO days,proposed,inferred,

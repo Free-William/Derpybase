@@ -2937,3 +2937,26 @@ at,by,item,attr,value
 2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin,chose,opt-in
 2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-approval-by-origin,why,"Most stores today are one person's or one team's, where declared origin is honest; a shared store gets a rule it can't lose on reopening."
 2026-12-26T10:30:00Z,claude/kernel-blind-read-items,fork:kernel-cross-batch-overlap/leave,evidence,kernel/README.md (v0.3.8 known limits: conflicts are detected within one batch only)
+2026-12-27T06:40:51Z,codex/fifo-days,fork:fifo-days,ask,How should inventory waiting accrue across postings?
+2026-12-27T06:40:51Z,codex/fifo-days,fork:fifo-days,where,modules/derpish/examples/fifo-days
+2026-12-27T06:40:51Z,codex/fifo-days,fork:fifo-days,stakes,reversible
+2026-12-27T06:40:51Z,codex/fifo-days,fork:fifo-days,status,open
+2026-12-27T06:40:52Z,codex/fifo-days,fork:fifo-days/rows,label,Count one day per posting
+2026-12-27T06:40:52Z,codex/fifo-days,fork:fifo-days/rows,depth,tried
+2026-12-27T06:40:52Z,codex/fifo-days,fork:fifo-days/rows,evidence,modules/derpish/test_fifo_days.py
+2026-12-27T06:40:52Z,codex/fifo-days,fork:fifo-days/rows,result,Changed 9010 of 18081 histories.
+2026-12-27T06:40:52Z,codex/fifo-days,fork:fifo-days/rows,verdict,data
+2026-12-27T06:40:52Z,codex/fifo-days,fork:fifo-days/newest,label,Charge elapsed days and fill newest orders first
+2026-12-27T06:40:52Z,codex/fifo-days,fork:fifo-days/newest,depth,tried
+2026-12-27T06:40:52Z,codex/fifo-days,fork:fifo-days/newest,evidence,modules/derpish/test_fifo_days.py
+2026-12-27T06:40:52Z,codex/fifo-days,fork:fifo-days/newest,result,Changed 1416 waiting splits.
+2026-12-27T06:40:52Z,codex/fifo-days,fork:fifo-days/newest,verdict,data
+2026-12-27T06:40:52Z,codex/fifo-days,fork:fifo-days/elapsed,label,Integrate backlog across dates and subtract pending ages
+2026-12-27T06:40:52Z,codex/fifo-days,fork:fifo-days/elapsed,depth,built
+2026-12-27T06:40:52Z,codex/fifo-days,fork:fifo-days/elapsed,evidence,modules/derpish/test_fifo_days.py
+2026-12-27T06:40:52Z,codex/fifo-days,fork:fifo-days/elapsed,result,Matched a unit queue on 18081 histories in three modes.
+2026-12-27T06:40:52Z,codex/fifo-days,fork:fifo-days/elapsed,verdict,chosen
+2026-12-27T06:40:53Z,codex/fifo-days,fork:fifo-days,chose,elapsed
+2026-12-27T06:40:53Z,codex/fifo-days,fork:fifo-days,why,Same-day postings share a clock and gaps count in full while the oldest orders fill first.
+2026-12-27T06:40:53Z,codex/fifo-days,fork:fifo-days,status,chosen
+2026-12-27T06:40:53Z,codex/fifo-days,fork:fifo-days/elapsed,verdict,chosen

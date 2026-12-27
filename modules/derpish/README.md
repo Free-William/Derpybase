@@ -34,6 +34,8 @@ This is `member months` run for Heronwood, exactly as `python modules/derpish/de
 
 Run the same program at `healthcare/bluebonnet/eligibility` and step 4 disappears: Bluebonnet's end field is already the last covered day. That one change comes from one lower row, not from a branch in the code.
 
+For a worked example using only existing words, [count sheets for a duplex print order](examples/duplex/README.md).
+
 ## The rows
 
 | File | What it holds |

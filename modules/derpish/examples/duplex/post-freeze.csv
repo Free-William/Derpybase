@@ -1,0 +1,2 @@
+status,target,word,request,controls
+open,SQLite,rounded up to places,Support compact rounding up to zero places with a whole-number result for positive sheet counts,Ten duplex copies of 32/33/34 pages require integer 160/170/170

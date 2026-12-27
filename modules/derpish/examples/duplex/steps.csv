@@ -1,0 +1,80 @@
+program,scope,step,name,word,args
+count things,tables,1,pages,whole number field,"thing|""pages"""
+count things,tables,2,sides,whole number field,"thing|""sides"""
+count things,tables,3,sets,whole number field,"thing|""copies"""
+count things,tables,4,left over,minus,pages|1
+count things,tables,5,fits more,at least,left over|8192
+count things,tables,6,add more,either,fits more|4096|0
+count things,tables,7,total more,plus,1|add more
+count things,tables,8,less more,minus,left over|8192
+count things,tables,9,rest more,either,fits more|less more|left over
+count things,tables,10,fits big,at least,rest more|4096
+count things,tables,11,add big,either,fits big|2048|0
+count things,tables,12,total big,plus,total more|add big
+count things,tables,13,less big,minus,rest more|4096
+count things,tables,14,rest big,either,fits big|less big|rest more
+count things,tables,15,fits high,at least,rest big|2048
+count things,tables,16,add high,either,fits high|1024|0
+count things,tables,17,total high,plus,total big|add high
+count things,tables,18,less high,minus,rest big|2048
+count things,tables,19,rest high,either,fits high|less high|rest big
+count things,tables,20,fits ten,at least,rest high|1024
+count things,tables,21,add ten,either,fits ten|512|0
+count things,tables,22,total ten,plus,total high|add ten
+count things,tables,23,less ten,minus,rest high|1024
+count things,tables,24,rest ten,either,fits ten|less ten|rest high
+count things,tables,25,fits nine,at least,rest ten|512
+count things,tables,26,add nine,either,fits nine|256|0
+count things,tables,27,total nine,plus,total ten|add nine
+count things,tables,28,less nine,minus,rest ten|512
+count things,tables,29,rest nine,either,fits nine|less nine|rest ten
+count things,tables,30,fits eight,at least,rest nine|256
+count things,tables,31,add eight,either,fits eight|128|0
+count things,tables,32,total eight,plus,total nine|add eight
+count things,tables,33,less eight,minus,rest nine|256
+count things,tables,34,rest eight,either,fits eight|less eight|rest nine
+count things,tables,35,fits seven,at least,rest eight|128
+count things,tables,36,add seven,either,fits seven|64|0
+count things,tables,37,total seven,plus,total eight|add seven
+count things,tables,38,less seven,minus,rest eight|128
+count things,tables,39,rest seven,either,fits seven|less seven|rest eight
+count things,tables,40,fits six,at least,rest seven|64
+count things,tables,41,add six,either,fits six|32|0
+count things,tables,42,total six,plus,total seven|add six
+count things,tables,43,less six,minus,rest seven|64
+count things,tables,44,rest six,either,fits six|less six|rest seven
+count things,tables,45,fits five,at least,rest six|32
+count things,tables,46,add five,either,fits five|16|0
+count things,tables,47,total five,plus,total six|add five
+count things,tables,48,less five,minus,rest six|32
+count things,tables,49,rest five,either,fits five|less five|rest six
+count things,tables,50,fits four,at least,rest five|16
+count things,tables,51,add four,either,fits four|8|0
+count things,tables,52,total four,plus,total five|add four
+count things,tables,53,less four,minus,rest five|16
+count things,tables,54,rest four,either,fits four|less four|rest five
+count things,tables,55,fits three,at least,rest four|8
+count things,tables,56,add three,either,fits three|4|0
+count things,tables,57,total three,plus,total four|add three
+count things,tables,58,less three,minus,rest four|8
+count things,tables,59,rest three,either,fits three|less three|rest four
+count things,tables,60,fits two,at least,rest three|4
+count things,tables,61,add two,either,fits two|2|0
+count things,tables,62,total two,plus,total three|add two
+count things,tables,63,less two,minus,rest three|4
+count things,tables,64,rest two,either,fits two|less two|rest three
+count things,tables,65,fits one,at least,rest two|2
+count things,tables,66,add one,either,fits one|1|0
+count things,tables,67,total one,plus,total two|add one
+count things,tables,68,one side,is,sides|1
+count things,tables,69,each set,either,one side|pages|total one
+count things,tables,70,needed,times,each set|sets
+count things,tables,71,has pages,at least,pages|1
+count things,tables,72,in range,at least,16384|pages
+count things,tables,73,good pages,both,has pages|in range
+count things,tables,74,double,is,sides|2
+count things,tables,75,good sides,any of,one side|double
+count things,tables,76,good order,both,good pages|good sides
+count things,tables,77,good sets,at least,sets|1
+count things,tables,78,good,both,good order|good sets
+count things,tables,79,answer,either,good|needed|0

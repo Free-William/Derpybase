@@ -1,6 +1,22 @@
 file,program,scope,chain,nodes,arms,tests,tries,complete,dead,status
 modules/derpish/examples/bike-guard/steps.csv,thing out,business,away,1,2,1,2,yes,,ok
 modules/derpish/examples/bike-guard/steps.csv,thing list,business,answer,1,2,1,2,yes,,ok
+modules/derpish/examples/duplex/steps.csv,count things,tables,add more,1,2,1,2,yes,,ok
+modules/derpish/examples/duplex/steps.csv,count things,tables,add big,1,2,1,2,yes,,ok
+modules/derpish/examples/duplex/steps.csv,count things,tables,add high,1,2,1,2,yes,,ok
+modules/derpish/examples/duplex/steps.csv,count things,tables,add ten,1,2,1,2,yes,,ok
+modules/derpish/examples/duplex/steps.csv,count things,tables,add nine,1,2,1,2,yes,,ok
+modules/derpish/examples/duplex/steps.csv,count things,tables,add eight,1,2,1,2,yes,,ok
+modules/derpish/examples/duplex/steps.csv,count things,tables,add seven,1,2,1,2,yes,,ok
+modules/derpish/examples/duplex/steps.csv,count things,tables,add six,1,2,1,2,yes,,ok
+modules/derpish/examples/duplex/steps.csv,count things,tables,add five,1,2,1,2,yes,,ok
+modules/derpish/examples/duplex/steps.csv,count things,tables,add four,1,2,1,2,yes,,ok
+modules/derpish/examples/duplex/steps.csv,count things,tables,add three,1,2,1,2,yes,,ok
+modules/derpish/examples/duplex/steps.csv,count things,tables,add two,1,2,1,2,yes,,ok
+modules/derpish/examples/duplex/steps.csv,count things,tables,rest two,12,13,12,4096,yes,,ok
+modules/derpish/examples/duplex/steps.csv,count things,tables,add one,1,2,1,2,yes,,ok
+modules/derpish/examples/duplex/steps.csv,count things,tables,each set,1,2,1,2,yes,,ok
+modules/derpish/examples/duplex/steps.csv,count things,tables,answer,1,2,5,24,yes,,ok
 modules/derpish/examples/shared-crew/steps.csv,team list,calendar/booking,answer,1,2,2,4,yes,,ok
 modules/derpish/examples/shared-crew/steps.csv,good cleanup,calendar/booking,time,1,2,1,2,yes,,ok
 modules/derpish/examples/shared-crew/steps.csv,good cleanup,calendar/booking,note,1,2,1,2,yes,,ok

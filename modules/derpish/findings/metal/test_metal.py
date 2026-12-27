@@ -130,8 +130,8 @@ def big_rolls(n, top, seed=4):
 
 def m6_never_wraps(T, targets):
     """Fork tongue-bottom-up: a sum too big for the lane is held, never wrapped into a confident wrong answer,
-    on every rung: C, the 6502, and each of today's targets that is installed. None of these rows is missing,
-    so the interpreter holds none: every disagreement must be a row the target held."""
+    on every rung: C, the 6502, and each of today's targets that is installed. Every disagreement must be a row
+    the target held (rows both interpreter and target hold agree and are never double-counted)."""
     import modern
     prog = lower.Program(T, "action roll", "games/ironsworn", "roll")
     ref = lambda rows: [bits.interpreter(T, "action roll", "games/ironsworn", "roll", r) for r in rows]
@@ -154,7 +154,11 @@ def m6_never_wraps(T, targets):
     try:
         for t in targets:
             r = modern.run_target(t, T, "action roll", "games/ironsworn", "roll", rows, d)
-            wrong = r["rows"] - r["agree"] - r["target held"]
+            y_t, k_t, v_t = r["planes"]
+            p_t = r["prog"]
+            kind_t = [s for s in p_t.steps if s["name"] == p_t.answer][0]["kind"]
+            got_t = [p_t.decode(kind_t, metal.bit(y_t, i), metal.bit(k_t, i), int(v_t[i])) for i in range(len(rows))]
+            wrong = sum(g != w and g != "held" for g, w in zip(got_t, want))
             ok(wrong == 0, "%s: sums too big for the lane are held, never wrapped (%d wrong, %d held of %d)"
                % (t, wrong, r["target held"], r["rows"]))
     finally:

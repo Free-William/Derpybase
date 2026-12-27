@@ -1115,7 +1115,7 @@ def t24_big_one_says_go_learn():
     R = "games/tabletop/rules"
     small = {"packs": {}, "tier": "derpish", "words": set()}
     adv = lang.advise(P, "action roll", R, small)
-    ok(adv == [("load", "tabletop", "1")],
+    ok(adv == [("load", "tabletop", "2")],
        "the big one sees the small one lacks the tabletop pack for an action roll: %s" % adv)
     hc = lang.advise(P, "amount by month by its days", "healthcare/bluebonnet/claim lines", small)
     ok(hc == [("learn", "count each", "high"), ("learn", "share out", "high")],
@@ -2846,6 +2846,8 @@ def t_b34_sql_held_predicates():
                 base[c], alts[c] = 5, [1, 10, 11, None]
             elif c == "health":
                 base[c], alts[c] = 2, [0, 1, -1, None]
+            elif c == "momentum":
+                base[c], alts[c] = 2, [-6, -4, -1, 0, 10, -7, 11, None]
             elif c in ("money", "boxes", "helpers", "hours", "big", "rank", "tally", "recount",
                        "capacity", "opening", "rain", "demand",
                        "rain1", "demand1", "rain2", "demand2", "rain3", "demand3"):
@@ -2913,7 +2915,7 @@ def t_b34_sql_held_predicates():
                 ("miss_c2_blank", {"action die": 1, "stat": 1, "adds": 0, "challenge one": 8, "challenge two": None}),
                 ("high_c1_blank", {"action die": 5, "stat": 3, "adds": 1, "challenge one": None, "challenge two": 10}),
             ]:
-                add(tag, r)
+                add(tag, {**base, **r})
         return cases, cols
 
     ship_total = ship_pass = 0

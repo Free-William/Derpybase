@@ -5,11 +5,12 @@ Mole,willows,1,games/river bank,term
 Ratty,willows,1,games/river bank,term
 Toad,willows,1,games/river bank,term
 Toad Hall,willows,1,games/river bank,term
-a tie,ironsworn,1,games/ironsworn/mend,term
-action die,ironsworn,1,games/ironsworn,term
-action roll,ironsworn,1,games/ironsworn,verb
-action roll,tabletop,1,games/tabletop/rules,verb
-adds,ironsworn,1,games/ironsworn,term
+a tie,ironsworn,2,games/ironsworn/mend,term
+action die,ironsworn,2,games/ironsworn,term
+action roll,ironsworn,2,games/ironsworn,verb
+action roll,tabletop,2,games/tabletop/rules,verb
+action roll with momentum,ironsworn,2,games/ironsworn,verb
+adds,ironsworn,2,games/ironsworn,term
 adherence percent,population-health,1,healthcare/population health/pharmacy,setting
 adherent,population-health,1,healthcare/population health/pharmacy,term
 after free start,booking,2,calendar/booking,verb
@@ -18,7 +19,7 @@ allowed statuses,population-health,1,healthcare/population health/pharmacy,setti
 amount field,bi,3,business/reporting,setting
 amount field,healthcare,1,healthcare/gearwell/member months,setting
 amount field,healthcare,1,healthcare/gearwell/stays,setting
-another way,ironsworn,1,games/ironsworn/orchard,term
+another way,ironsworn,2,games/ironsworn/orchard,term
 apply move,booking,2,calendar/booking,verb
 arrival order,library-circulation,2,business/library circulation,term
 at newest,receipt-replay,1,tables/replay,verb
@@ -26,7 +27,7 @@ beat,electronic-music,1,music/electronic,term
 beat steps,electronic-music,1,music/electronic,setting
 beats in a bar,electronic-music,1,music/electronic,setting
 before line,bi,3,business/reporting,verb
-best face,tabletop,1,games/tabletop/rules,setting
+best face,tabletop,2,games/tabletop/rules,setting
 blocks move,booking,2,calendar/booking,verb
 book one room,booking,2,calendar/booking,verb
 book with buffers,booking,2,calendar/booking,verb
@@ -49,7 +50,7 @@ came back,population-health,1,healthcare/population health,term
 came back within 30 days,population-health,1,healthcare/population health,verb
 came through field,population-health,1,healthcare/population health,setting
 came through the er,population-health,1,healthcare/population health,verb
-challenge dice,ironsworn,1,games/ironsworn,term
+challenge dice,ironsworn,2,games/ironsworn,term
 check box,food-safety,1,business/food pantry/food safety,verb
 check passed,booking,2,calendar/booking,verb
 checked before people,bi,3,business/reporting,verb
@@ -70,15 +71,15 @@ checked score order,bi,3,business/reporting,verb
 checked slot end,booking,2,calendar/booking,verb
 checked slot start,booking,2,calendar/booking,verb
 circulation report,library-circulation,2,business/library circulation,verb
-claim,tabletop,1,games/tabletop/in character,term
-clerk,tabletop,1,games/tabletop/in character,term
+claim,tabletop,2,games/tabletop/in character,term
+clerk,tabletop,2,games/tabletop/in character,term
 clinician,booking,2,calendar/booking,verb
 closing balance,ledger,1,business/ledger,verb
 cold,food-safety,1,business/food pantry/food safety,term
 cold enough,food-safety,1,business/food pantry/food safety,verb
 common free slot,booking,2,calendar/booking,verb
-companion,ironsworn,1,games/ironsworn,term
-companion can help,ironsworn,1,games/ironsworn,verb
+companion,ironsworn,2,games/ironsworn,term
+companion can help,ironsworn,2,games/ironsworn,verb
 complete vote,reviewer-receipts,1,tables/review,verb
 conflicting findings,reviewer-receipts,1,tables/review,verb
 could have been prevented,population-health,1,healthcare/population health,verb
@@ -87,7 +88,7 @@ count for,kitchen,1,business/whole amount,verb
 count one,kitchen,1,business/whole amount,verb
 counts as cover,healthcare,1,healthcare/gearwell/roster,verb
 covers visit,booking,2,calendar/booking,verb
-critical,tabletop,1,games/tabletop/rules,term
+critical,tabletop,2,games/tabletop/rules,term
 current hour,service-hours,1,business/service hours,setting
 cutoff,library-circulation,2,business/library circulation,setting
 date field,bi,3,business/reporting,setting
@@ -100,8 +101,8 @@ days allowed,population-health,1,healthcare/population health,setting
 days needed,food-safety,1,business/food pantry/food safety,setting
 death field,healthcare,1,healthcare/gearwell/roster,setting
 decimal middle,bi,3,business/reporting,verb
-dice,tabletop,1,games/tabletop,term
-die,tabletop,1,games/tabletop,term
+dice,tabletop,2,games/tabletop,term
+die,tabletop,2,games/tabletop,term
 different votes,reviewer-receipts,1,tables/review,verb
 dimension,bi,3,business/reporting,term
 dispatch delta,ledger,1,business/ledger,verb
@@ -111,7 +112,7 @@ dispatch trough,ledger,1,business/ledger,verb
 drop,electronic-music,1,music/electronic,term
 due is blank,library-circulation,2,business/library circulation,verb
 due ready,library-circulation,2,business/library circulation,verb
-edge,ironsworn,1,games/ironsworn,term
+edge,ironsworn,2,games/ironsworn,term
 end field,healthcare,1,healthcare/gearwell/roster,setting
 ended mark,healthcare,1,healthcare/gearwell/roster,setting
 enough left,kitchen,1,business/whole amount,verb
@@ -121,7 +122,8 @@ everyone free,booking,2,calendar/booking,verb
 exact sample,bi,3,business/reporting,verb
 extends left,booking,2,calendar/booking,verb
 extends right,booking,2,calendar/booking,verb
-face danger,ironsworn,1,games/ironsworn,verb
+face danger,ironsworn,2,games/ironsworn,verb
+face danger with momentum,ironsworn,2,games/ironsworn,verb
 fill,population-health,1,healthcare/population health/pharmacy,term
 fill carry base,population-health,1,healthcare/population health/pharmacy,verb
 fill checked,population-health,1,healthcare/population health/pharmacy,verb
@@ -151,14 +153,14 @@ free time,bike-desk,1,business/thing time,verb
 fresh,food-safety,1,business/food pantry/food safety,term
 friends along the bank,willows,1,games/river bank/hearth,term
 from field,healthcare,1,healthcare/gearwell/stays,setting
-games/ironsworn,ironsworn,1,games/ironsworn,area
-games/ironsworn/green,ironsworn,1,games/ironsworn/green,area
-games/ironsworn/hearth,ironsworn,1,games/ironsworn/hearth,area
-games/ironsworn/kite,ironsworn,1,games/ironsworn/kite,area
-games/ironsworn/lantern,ironsworn,1,games/ironsworn/lantern,area
-games/ironsworn/mend,ironsworn,1,games/ironsworn/mend,area
-games/ironsworn/orchard,ironsworn,1,games/ironsworn/orchard,area
-games/ironsworn/workshop,ironsworn,1,games/ironsworn/workshop,area
+games/ironsworn,ironsworn,2,games/ironsworn,area
+games/ironsworn/green,ironsworn,2,games/ironsworn/green,area
+games/ironsworn/hearth,ironsworn,2,games/ironsworn/hearth,area
+games/ironsworn/kite,ironsworn,2,games/ironsworn/kite,area
+games/ironsworn/lantern,ironsworn,2,games/ironsworn/lantern,area
+games/ironsworn/mend,ironsworn,2,games/ironsworn/mend,area
+games/ironsworn/orchard,ironsworn,2,games/ironsworn/orchard,area
+games/ironsworn/workshop,ironsworn,2,games/ironsworn/workshop,area
 games/judged events,judged-events,1,games/judged events,area
 games/river bank,willows,1,games/river bank,area
 games/river bank/green,willows,1,games/river bank/green,area
@@ -168,10 +170,10 @@ games/river bank/lantern,willows,1,games/river bank/lantern,area
 games/river bank/mend,willows,1,games/river bank/mend,area
 games/river bank/orchard,willows,1,games/river bank/orchard,area
 games/river bank/workshop,willows,1,games/river bank/workshop,area
-games/tabletop,tabletop,1,games/tabletop,area
-games/tabletop/in character,tabletop,1,games/tabletop/in character,area
-games/tabletop/rules,tabletop,1,games/tabletop/rules,area
-goes past the cap,ironsworn,1,games/ironsworn/lantern,verb
+games/tabletop,tabletop,2,games/tabletop,area
+games/tabletop/in character,tabletop,2,games/tabletop/in character,area
+games/tabletop/rules,tabletop,2,games/tabletop/rules,area
+goes past the cap,ironsworn,2,games/ironsworn/lantern,verb
 going out field,healthcare,1,healthcare/gearwell/stays,setting
 group receipts,receipt-scope,2,business/receipt scope,verb
 has day field,library-circulation,2,business/library circulation,verb
@@ -188,7 +190,7 @@ healthcare/population health,population-health,1,healthcare/population health,ar
 healthcare/population health/pharmacy,population-health,1,healthcare/population health/pharmacy,area
 high risk members,population-health,1,healthcare/population health,verb
 high tiers,population-health,1,healthcare/population health,setting
-highest score,ironsworn,1,games/ironsworn,setting
+highest score,ironsworn,2,games/ironsworn,setting
 hits,electronic-music,1,music/electronic,term
 hospital kind,healthcare,1,healthcare/gearwell/stays,setting
 hospital stays,healthcare,1,healthcare/gearwell/stays,verb
@@ -196,22 +198,22 @@ how many are like it,studio-suite,1,studio/suite/answers,verb
 in bar,electronic-music,1,music/electronic,verb
 interval,booking,2,calendar/booking,term
 invoice batch,order-disputes,1,business/order disputes,verb
-is a fair roll,ironsworn,1,games/ironsworn/workshop,verb
+is a fair roll,ironsworn,2,games/ironsworn/workshop,verb
 is a hospital stay,healthcare,1,healthcare/gearwell/stays,verb
-is a match,ironsworn,1,games/ironsworn,verb
+is a match,ironsworn,2,games/ironsworn,verb
 is a nursing home stay,healthcare,1,healthcare/gearwell/stays,verb
-is a six,tabletop,1,games/tabletop/rules,verb
-is a valid die,tabletop,1,games/tabletop/rules,verb
-is a valid pool,tabletop,1,games/tabletop/rules,verb
+is a six,tabletop,2,games/tabletop/rules,verb
+is a valid die,tabletop,2,games/tabletop/rules,verb
+is a valid pool,tabletop,2,games/tabletop/rules,verb
 is ended,healthcare,1,healthcare/gearwell/roster,verb
 is frail,population-health,1,healthcare/population health,verb
 is high risk,population-health,1,healthcare/population health,verb
-is middling,tabletop,1,games/tabletop/rules,verb
+is middling,tabletop,2,games/tabletop/rules,verb
 is not the picked one,studio-suite,1,studio/suite,verb
 is paid fill,population-health,1,healthcare/population health/pharmacy,verb
 is risky,willows,1,games/river bank,verb
 is safe,willows,1,games/river bank,verb
-is scored,tabletop,1,games/tabletop/in character,verb
+is scored,tabletop,2,games/tabletop/in character,verb
 is the picked one,studio-suite,1,studio/suite,verb
 is unclassified year,population-health,1,healthcare/population health,verb
 keep only,studio-suite,1,studio/suite/answers,verb
@@ -231,16 +233,16 @@ level,studio-suite,1,studio/suite,term
 library queue,library-circulation,2,business/library circulation,term
 loan status,library-circulation,2,business/library circulation,verb
 look one level down,studio-suite,1,studio/suite/answers,verb
-lowest face,tabletop,1,games/tabletop/rules,setting
-match,ironsworn,1,games/ironsworn,term
+lowest face,tabletop,2,games/tabletop/rules,setting
+match,ironsworn,2,games/ironsworn,term
 max days supply,population-health,1,healthcare/population health/pharmacy,setting
 maximal free span,booking,2,calendar/booking,verb
 measure,bi,3,business/reporting,term
 member month,healthcare,1,healthcare/gearwell/member months,term
 merge free intervals,booking,2,calendar/booking,verb
 meter hour,service-hours,1,business/service hours,verb
-middling faces,tabletop,1,games/tabletop/rules,setting
-miss,ironsworn,1,games/ironsworn,term
+middling faces,tabletop,2,games/tabletop/rules,setting
+miss,ironsworn,2,games/ironsworn,term
 missing day field,library-circulation,2,business/library circulation,verb
 missing due field,library-circulation,2,business/library circulation,verb
 missing period,bi,3,business/reporting,verb
@@ -248,7 +250,7 @@ missing person,bi,3,business/reporting,verb
 missing picked field,studio-suite,1,studio/suite,verb
 missing score field,bi,3,business/reporting,verb
 missing stay kind,healthcare,1,healthcare/gearwell/stays,verb
-momentum,ironsworn,1,games/ironsworn,term
+momentum,ironsworn,2,games/ironsworn,term
 month field,healthcare,1,healthcare/gearwell/member months,setting
 move entry,booking,2,calendar/booking,verb
 move reason,booking,2,calendar/booking,verb
@@ -297,7 +299,7 @@ picked value ready,studio-suite,1,studio/suite/answers,verb
 place,willows,1,games/river bank,term
 place status,willows,1,games/river bank,verb
 plain id,reviewer-receipts,1,tables/review,verb
-plan,tabletop,1,games/tabletop/in character,term
+plan,tabletop,2,games/tabletop/in character,term
 pmpm,healthcare,1,healthcare/gearwell/member months,term
 points key,bi,3,business/reporting,verb
 pooled mean,bi,3,business/reporting,verb
@@ -340,7 +342,7 @@ reversed status,population-health,1,healthcare/population health/pharmacy,settin
 review verdict,reviewer-receipts,1,tables/review,verb
 risky places,willows,1,games/river bank,setting
 robot,healthcare,1,healthcare/gearwell,term
-roll,tabletop,1,games/tabletop/rules,term
+roll,tabletop,2,games/tabletop/rules,term
 room diary valid,booking,2,calendar/booking,verb
 room name,booking,2,calendar/booking,verb
 room name valid,booking,2,calendar/booking,verb
@@ -364,7 +366,7 @@ scan kind,library-circulation,2,business/library circulation,verb
 scan loan,library-circulation,2,business/library circulation,verb
 scan visible,library-circulation,2,business/library circulation,verb
 score order,bi,3,business/reporting,verb
-scored kinds,tabletop,1,games/tabletop/in character,setting
+scored kinds,tabletop,2,games/tabletop/in character,setting
 seat change,ticketing,1,business/ticketing,verb
 seats free,ticketing,1,business/ticketing,verb
 second day field,population-health,1,healthcare/population health,setting
@@ -381,7 +383,7 @@ site decimal medians,bi,3,business/reporting,verb
 site medians,bi,3,business/reporting,verb
 site name,bi,3,business/reporting,verb
 site pooled means,bi,3,business/reporting,verb
-sixes for critical,tabletop,1,games/tabletop/rules,setting
+sixes for critical,tabletop,2,games/tabletop/rules,setting
 slice field,bi,3,business/reporting,setting
 slice field,healthcare,1,healthcare/gearwell/member months,setting
 slot,booking,2,calendar/booking,term
@@ -389,8 +391,8 @@ slot unit,booking,2,calendar/booking,setting
 start field,healthcare,1,healthcare/gearwell/roster,setting
 status field,healthcare,1,healthcare/gearwell/roster,setting
 stay,healthcare,1,healthcare/gearwell,term
-strong,ironsworn,1,games/ironsworn,setting
-strong hit,ironsworn,1,games/ironsworn,term
+strong,ironsworn,2,games/ironsworn,setting
+strong hit,ironsworn,2,games/ironsworn,term
 studio/suite,studio-suite,1,studio/suite,area
 studio/suite/answers,studio-suite,1,studio/suite/answers,area
 tables/replay,receipt-replay,1,tables/replay,area
@@ -403,9 +405,9 @@ the River Bank,willows,1,games/river bank,term
 the Wide World,willows,1,games/river bank,term
 the Wild Wood,willows,1,games/river bank,term
 the boat,willows,1,games/river bank/workshop,term
-the scene,ironsworn,1,games/ironsworn/kite,term
+the scene,ironsworn,2,games/ironsworn/kite,term
 the season,willows,1,games/river bank/kite,term
-the table,ironsworn,1,games/ironsworn/hearth,term
+the table,ironsworn,2,games/ironsworn/hearth,term
 thing busy,bike-desk,1,business/thing time,verb
 thing ready,bike-desk,1,business/thing time,verb
 three day overflow,rain-tank,1,business/rain tank,verb
@@ -423,7 +425,7 @@ valid scan loan,library-circulation,2,business/library circulation,verb
 venue,booking,2,calendar/booking,verb
 verify panel,judged-events,1,games/judged events,verb
 visitor,booking,2,calendar/booking,verb
-vow,ironsworn,1,games/ironsworn,term
+vow,ironsworn,2,games/ironsworn,term
 waiting line,ticketing,1,business/ticketing,verb
 waiting rank,ticketing,1,business/ticketing,verb
 warmest allowed,food-safety,1,business/food pantry/food safety,setting
@@ -432,8 +434,8 @@ water left after use,rain-tank,1,business/rain tank,verb
 water over full,rain-tank,1,business/rain tank,verb
 water short over three days,rain-tank,1,business/rain tank,verb
 water still short,rain-tank,1,business/rain tank,verb
-weak,ironsworn,1,games/ironsworn,setting
-weak hit,ironsworn,1,games/ironsworn,term
+weak,ironsworn,2,games/ironsworn,setting
+weak hit,ironsworn,2,games/ironsworn,term
 went on to a nursing home,healthcare,1,healthcare/gearwell/stays,verb
 whole amount,kitchen,1,business/whole amount,verb
 window end,healthcare,1,healthcare/gearwell,setting
@@ -442,3 +444,4 @@ window start,healthcare,1,healthcare/gearwell,setting
 window start,population-health,1,healthcare/population health/pharmacy,setting
 wins key,bi,3,business/reporting,verb
 yes mark,population-health,1,healthcare/population health,setting
+zero die action roll,tabletop,2,games/tabletop/rules,verb

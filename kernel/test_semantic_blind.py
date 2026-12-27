@@ -3,6 +3,7 @@
 """Witness checks for the semantic layer findings of the blind outside review at 4bb2984e (Antigravity, 2026-12-26).
 Each test was written first and failed on master a2db451; each names the finding it witnesses.
 Run: python test_semantic_blind.py   (exits non-zero on any failure or if none ran)."""
+import csv
 import os
 import sys
 import tempfile
@@ -130,6 +131,74 @@ def t5_bug07_witness_says_it_is_a_spot_check():
           r["served_by"]["form"] == "rollup" and "spot-check" in w and (" %s requests" % n) in w)
     s0 = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"], "force_surface": "surface:tall"}, record=False)
     check("BUG-07: S0 is the reference, not witnessed", "reference" in (s0["served_by"].get("witness") or ""))
+
+
+def t6_c93_rollup_witness():
+    conn, _ = demo.build()
+    roll = "surface:paid_by_service_month_form"
+    grand = {"measures": ["paid_amount"]}
+    second = {"alias": {"measures": ["field:paid_amount"], "shape": "table"},
+              "grand": grand, "defaults": dict(dimensions=[], filters={}, audience="internal", **grand),
+              "form": dict(grand, dimensions=["claim_form"])}
+    monthly = dict(grand, dimensions=["service_month", "claim_form"])
+    base = sl.plan(conn, dict(monthly, force_surface="surface:tall"), record=False)["rows"]
+    rev = sl.data_revision(conn)
+    sl.set_witness(conn, roll, "passed", demo.SURFACES_AT, built_at=rev, applicable=2)
+    check("legacy spot checks require a fresh grain check",
+          sl.plan(conn, monthly, record=False)["served_by"]["surface"] != roll)
+    with open(os.path.join(os.path.dirname(__file__), "rows", "rollup-witness.csv"), newline="") as f:
+        for row in csv.DictReader(f):
+            for month, value in [("2024-01", row["january_prof"]), ("2024-02", row["february_prof"])]:
+                updated = conn.execute("UPDATE sr_paid_by_service_month_form SET m_decimal=? "
+                                       "WHERE service_month=? AND claim_form='PROF'", (value, month))
+                check("one cell changed " + month, updated.rowcount == 1)
+            bad = sl.witness(conn, roll, [grand, second[row["second_request"]]], demo.SURFACES_AT)
+            verdict, stamp = conn.execute("SELECT witness, witness_of FROM sem_surfaces WHERE entity=?", (roll,)).fetchone()
+            check(row["case"] + " verdict", verdict == row["verdict"] and bool(bad) == (verdict == "failed"))
+            check(row["case"] + " count", stamp.split("|")[1] == row["distinct"])
+            result = sl.plan(conn, monthly, record=False)
+            check(row["case"] + " routing", (result["served_by"]["surface"] == roll) == (verdict == "passed"))
+            check(row["case"] + " monthly values", result["rows"] == base)
+
+
+def t7_distinct_star_questions():
+    conn, _ = demo.build()
+    star = "surface:star"
+    changed = conn.execute("UPDATE star_fact_hwclm SET paid_delta='999999' WHERE claim_form='INST'")
+    check("corrupt the unsampled form", changed.rowcount > 0)
+    prof = {"measures": ["paid_amount"], "filters": {"claim_form": "PROF"}}
+    queries = {"prof": prof, "null_mart": dict(prof, mart=None), "null_keyset": dict(prof, keyset=None),
+               "built": dict(prof, known_at=demo.SURFACES_AT), "next_day": dict(prof, known_at="2025-10-07T01:00:00Z"),
+               "monthly": dict(prof, dimensions=["service_month", "claim_form"]),
+               "swapped": dict(prof, dimensions=["claim_form", "service_month"]),
+               "both": dict(prof, measures=["paid_amount", "claim_count"]),
+               "reversed": dict(prof, measures=["claim_count", "paid_amount"])}
+    members = {"kind": "member", "expr": "sex = F"}
+    queries.update(female=dict(prof, keyset=members),
+                   null_date=dict(prof, keyset=dict(members, valid_on=None)),
+                   spaced=dict(prof, keyset=dict(members, expr="sex  =  F")),
+                   trailing=dict(prof, keyset=dict(members, expr="sex = F ")),
+                   male=dict(prof, keyset=dict(members, expr="sex = M")))
+    with open(os.path.join(os.path.dirname(__file__), "rows", "witness-questions.csv"), newline="") as f:
+        for row in csv.DictReader(f):
+            pair = [queries[row[key]] for key in ("first", "second")]
+            bad = sl.witness(conn, star, pair, demo.SURFACES_AT)
+            verdict, stamp = conn.execute("SELECT witness, witness_of FROM sem_surfaces WHERE entity=?", (star,)).fetchone()
+            check(row["case"] + " count", stamp.split("|")[1] == row["distinct"])
+            check(row["case"] + " verdict", not bad and verdict == ("proposed" if row["distinct"] == "1" else "passed"))
+
+
+def t8_historical_rollup():
+    conn, _ = demo.build()
+    roll = "surface:paid_by_service_month_form"
+    rev = sl.data_revision(conn)
+    demo.later_batch(conn)
+    check("later data arrived", sl.data_revision(conn) > rev)
+    grand = {"measures": ["paid_amount"], "known_at": demo.SURFACES_AT}
+    pair = [grand, dict(grand, dimensions=["claim_form"])]
+    check("verify at build cutoff", not sl.witness(conn, roll, pair, demo.LATER_AT))
+    check("historical rollup eligible", sl.plan(conn, grand, record=False)["served_by"]["surface"] == roll)
+    check("current request still falls back", sl.plan(conn, dict(grand, known_at=None), record=False)["served_by"]["surface"] != roll)
 
 
 if __name__ == "__main__":

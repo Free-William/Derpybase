@@ -92,7 +92,7 @@ SEM_TERMS = {
     "audience": ("widest audience a surface was built for", "code", "public|internal|restricted"),
     "assumes": ("pipe-separated shape tokens a surface baked in: kind.* (one value per entity and attribute), kind.~spans (shared validity spans), kind.undated (no validity spans)", "text", None),
     "witness": ("last equivalence witness against S0", "code", "proposed|passed|failed"),
-    "witness_of": ("the build a witness verdict belongs to: built_at|applicable request count", "text", None),
+    "witness_of": ("the build a witness verdict belongs to: built_at|distinct answered request count[|grain-v1 for verified rollups]", "text", None),
     "comparison_days": ("prior and current type 3 calendar days separated by a pipe", "text", None),
     "star_anchor": ("the fact attribute whose date chose each fact row's dimension row when a star or one big table was built", "name", None),
     "mart_subject": ("on a mart: row, the subject area a data mart serves, in words", "text", None),
@@ -525,11 +525,11 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
 MIN_WITNESS = 2   # a surface-wide verdict needs at least this many applicable requests
 
 
-def set_witness(conn, surface, result, learned_at, built_at=None, applicable=0):
+def set_witness(conn, surface, result, learned_at, built_at=None, applicable=0, grain_checked=False):
     """Record a verdict bound to the build it checked (Codex 928): a rebuilt surface's old verdict no longer counts."""
     rows = [(surface, "witness", result)]
     if built_at is not None:
-        rows.append((surface, "witness_of", "%s|%d" % (built_at, applicable)))
+        rows.append((surface, "witness_of", "%s|%d%s" % (built_at, applicable, "|grain-v1" if grain_checked else "")))
     admit_rows(conn, _next("witness", conn), rows, learned_at, origin="observed", source="witness")
 
 
@@ -545,20 +545,43 @@ def _witness_note(s):
 
 def witness(conn, surface, requests, learned_at):
     """Spot-check witness (blind review BUG-07: a sample, not a proof): each request answered on S0 and forced onto
-    `surface` must match on rows and holds. Records passed (at least MIN_WITNESS applicable requests, all matching),
+    `surface` must match on rows and holds. Records passed (at least MIN_WITNESS distinct answered requests, all matching),
     proposed (fewer) or failed on the surface's contract, and returns the mismatches."""
-    bad, applicable = [], 0
-    for req in requests:
-        a = plan(conn, dict(req, force_surface="surface:tall"), record=False)
-        b = plan(conn, dict(req, force_surface=surface), record=False, _witness=True)
-        if b["status"] == "refused: no eligible surface":
-            continue   # outside this surface's coverage contract: not evidence either way
-        applicable += 1
-        if (a["status"], a.get("rows"), a.get("holds")) != (b["status"], b.get("rows"), b.get("holds")):
+    contract = _rows(conn, "SELECT built_at, form, covers, audience FROM sem_surfaces WHERE entity = ?", (surface,))[0]
+    bad, seen = [], set()
+
+    def compare(req, grain=False):
+        a = plan(conn, dict(req, force_surface="surface:tall"), record=False, _unrounded=grain)
+        b = plan(conn, dict(req, force_surface=surface), record=False, _witness=True, _unrounded=grain)
+        if not grain and b["status"] == "refused: no eligible surface":
+            return False
+        answered = b["status"] == "answered" and b["served_by"]["surface"] == surface
+        mismatch = (a["status"], a.get("rows"), a.get("holds")) != (b["status"], b.get("rows"), b.get("holds"))
+        if grain and (mismatch or not answered):
+            # Never return unsampled, unfiltered cells in the diagnostic.
+            bad.append({"request": req, "s0": a["status"], "surface": "full-grain comparison failed"})
+        elif mismatch:
             bad.append({"request": req, "s0": a.get("rows"), "surface": b.get("rows") or b["status"]})
-    built = _rows(conn, "SELECT built_at FROM sem_surfaces WHERE entity = ?", (surface,))[0]["built_at"]
-    verdict = "failed" if bad else ("passed" if applicable >= MIN_WITNESS else "proposed")
-    set_witness(conn, surface, verdict, learned_at, built_at=built, applicable=applicable)
+        if answered and not grain:
+            seen.add(b["_witness_question"])
+        return answered
+
+    for req in requests:
+        compare(req)
+
+    # build_surfaces writes covers as measure|dimension|... . Check every cell before display rounding,
+    # independently of the caller's sample. Opposite errors can cancel in every supplied subtotal.
+    grain_checked = False
+    if contract["form"] == "rollup" and seen:
+        measure, *dims = contract["covers"].split("|")
+        # The verdict is recorded today, but the physical cells belong to the build's snapshot.
+        marker = conn.execute("SELECT built_on FROM sem_builds WHERE entity=? AND revision=?",
+                              (surface, contract["built_at"])).fetchone()
+        grain_checked = compare({"measures": [measure], "dimensions": dims, "known_at": marker[0] if marker else learned_at,
+                                 "audience": contract["audience"]}, grain=True)
+    verdict = "failed" if bad else ("passed" if len(seen) >= MIN_WITNESS else "proposed")
+    set_witness(conn, surface, verdict, learned_at, built_at=contract["built_at"], applicable=len(seen),
+                grain_checked=grain_checked and not bad)
     return bad
 
 
@@ -665,6 +688,8 @@ def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
             of = (s.get("witness_of") or "|0").split("|")
             if of[0] != s["built_at"]:
                 return "its witness checked build %s, not this build (%s)" % (of[0] or "none", s["built_at"])
+            if s["form"] == "rollup" and of[2:] != ["grain-v1"]:
+                return "recheck this rollup against S0 at its full grain"
             if int(of[1]) < MIN_WITNESS:
                 return "its witness had %s applicable requests; at least %d are needed" % (of[1], MIN_WITNESS)
     if AUDIENCE[req["audience"]] > AUDIENCE[s["audience"]]:
@@ -1877,6 +1902,16 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         out["keyset"]["valid_on"] = req["keyset"].get("valid_on")
         out["keyset"]["applied_as"] = "keyset semi-join on %s" % ("the fact key" if kind == fact else joins[kind])
         step("Q5b key set", "pass", "%d %s keys match %s" % (ks["count"], kind, ks["expr"]) + _flag_detail(ks), "store (tall)", "Boolean key filter")
+    if _witness:
+        # Count resolved questions at the data revision they actually read. Presentation order,
+        # empty routing options and different timestamps within one revision add no evidence.
+        question = {key: req[key] for key in ("mart", "window", "offset") if req.get(key)}
+        question.update(measures=sorted(req["measures"]), dimensions=sorted(req["dimensions"]),
+                        filters=req["filters"], audience=req["audience"], data_revision=rev_k)
+        if req.get("keyset"):
+            # Equivalent expressions and dates can select exactly the same keys.
+            question["keyset"] = {k: out["keyset"][k] for k in ("kind", "keys_hash")}
+        out["_witness_question"] = _receipt_hash(question)
     # Q6 filter: settled at Q1b, before any field was described, path drawn or key counted
     step("Q6 filter", "pass", "every field readable by '%s' (checked at Q1b)" % req["audience"], "sem_fields", "audience before surface")
     if _gate_only:

@@ -1,0 +1,8 @@
+case,second_request,january_prof,february_prof,verdict,distinct
+clean,form,1490.40,1563.20,passed,2
+duplicate,grand,1490.40,1563.20,proposed,1
+explicit_defaults,defaults,1490.40,1563.20,proposed,1
+offsetting,form,1590.40,1463.20,failed,2
+subcent,form,1490.401,1563.199,failed,2
+corrupt_duplicate,grand,1590.40,1463.20,failed,1
+alias,alias,1490.40,1563.20,proposed,1

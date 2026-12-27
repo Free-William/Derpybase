@@ -1,0 +1,12 @@
+case,first,second,distinct
+null_mart,prof,null_mart,1
+null_keyset,prof,null_keyset,1
+implicit_cutoff,prof,built,1
+same_revision,built,next_day,1
+dimension_order,monthly,swapped,1
+measure_order,both,reversed,1
+different_grain,prof,monthly,2
+keyset_null_date,female,null_date,1
+keyset_internal_spaces,female,spaced,1
+keyset_trailing_space,female,trailing,1
+different_members,female,male,2

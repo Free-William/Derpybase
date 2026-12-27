@@ -1,0 +1,6 @@
+key,value
+name,kitchen
+version,1
+scope,business/whole amount
+needs,business|tables
+says,How many can we make with the amounts given?

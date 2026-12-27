@@ -1,0 +1,6 @@
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+count one,business/whole amount,thing,answer,count one for {1},Count how many we can make with one thing in whole units.,B35 kitchen,proposed,inferred,
+count for,business/whole amount,thing|needs|given,answer,count for {1} from {2} and {3},Count how many we can make with one thing given what we need and what we have.,B35 kitchen,proposed,inferred,
+count all,business/whole amount,needs|given,answer,count all for {1} and {2},The smallest count over all the things we need.,B35 kitchen,proposed,inferred,
+enough left,business/whole amount,needs|given|size,answer,enough left for {1} and {2} and {3},Can we make this many with what we have?,B35 kitchen,proposed,inferred,
+whole amount,business/whole amount,amount,answer,whole amount for {1},Take one part in a thousand and round to the nearest whole unit.,B35 kitchen,proposed,inferred,

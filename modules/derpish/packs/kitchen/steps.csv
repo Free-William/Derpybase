@@ -1,0 +1,37 @@
+program,scope,step,name,word,args
+count one,business/whole amount,1,answer,count for,thing|needs|given
+count for,business/whole amount,1,keys,keys of,given
+count for,business/whole amount,2,here,is one of,thing|keys
+count for,business/whole amount,3,have,look up,given|thing
+count for,business/whole amount,4,whole,is whole number,have
+count for,business/whole amount,5,ready,either,here|whole|here
+count for,business/whole amount,6,missing,not,ready
+count for,business/whole amount,7,amount,held when,"missing|have|""stock unknown"""
+count for,business/whole amount,8,bad,less than,amount|0
+count for,business/whole amount,9,given amount,held when,"bad|amount|""negative stock"""
+count for,business/whole amount,10,more,more than,given amount|4503599627370495
+count for,business/whole amount,11,left,held when,"more|given amount|""stock outside exact range"""
+count for,business/whole amount,12,need,whole number field,needs|thing
+count for,business/whole amount,13,small,less than,need|1
+count for,business/whole amount,14,unit,held when,"small|need|""grams per batch must be positive"""
+count for,business/whole amount,15,share,divided by,left|unit
+count for,business/whole amount,16,answer,rounded down to places,share|0
+count all,business/whole amount,1,things,keys of,needs
+count all,business/whole amount,2,counts,each,things|count one
+count all,business/whole amount,3,answer,smallest of,counts
+enough left,business/whole amount,1,total,count all,needs|given
+enough left,business/whole amount,2,whole,is whole number,size
+enough left,business/whole amount,3,bad,not,whole
+enough left,business/whole amount,4,amount,held when,"bad|size|""whole batch count required"""
+enough left,business/whole amount,5,small,less than,amount|0
+enough left,business/whole amount,6,order,held when,"small|amount|""negative batch count"""
+enough left,business/whole amount,7,answer,at least,total|order
+whole amount,business/whole amount,1,whole,is whole number,amount
+whole amount,business/whole amount,2,bad,not,whole
+whole amount,business/whole amount,3,total,held when,"bad|amount|""whole milligrams required"""
+whole amount,business/whole amount,4,fits,is between,total|-4503599627370495|4503599627370495
+whole amount,business/whole amount,5,over,not,fits
+whole amount,business/whole amount,6,value,held when,"over|total|""milligrams outside exact range"""
+whole amount,business/whole amount,7,right,rounded to nearest,value|1000
+whole amount,business/whole amount,8,part,divided by,right|1000
+whole amount,business/whole amount,9,answer,rounded to nearest,part|1

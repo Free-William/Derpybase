@@ -38,6 +38,7 @@ business/reporting,bi,3,business/reporting,area
 business/service hours,service-hours,1,business/service hours,area
 business/thing time,bike-desk,1,business/thing time,area
 business/ticketing,ticketing,1,business/ticketing,area
+business/whole amount,kitchen,1,business/whole amount,area
 calculated field,bi,3,business/reporting,term
 calendar/booking,booking,1,calendar/booking,area
 came back,population-health,1,healthcare/population health,term
@@ -77,6 +78,9 @@ companion can help,ironsworn,1,games/ironsworn,verb
 complete vote,reviewer-receipts,1,tables/review,verb
 conflicting findings,reviewer-receipts,1,tables/review,verb
 could have been prevented,population-health,1,healthcare/population health,verb
+count all,kitchen,1,business/whole amount,verb
+count for,kitchen,1,business/whole amount,verb
+count one,kitchen,1,business/whole amount,verb
 counts as cover,healthcare,1,healthcare/gearwell/roster,verb
 covers visit,booking,1,calendar/booking,verb
 critical,tabletop,1,games/tabletop/rules,term
@@ -106,6 +110,7 @@ due ready,library-circulation,1,business/library circulation,verb
 edge,ironsworn,1,games/ironsworn,term
 end field,healthcare,1,healthcare/gearwell/roster,setting
 ended mark,healthcare,1,healthcare/gearwell/roster,setting
+enough left,kitchen,1,business/whole amount,verb
 entry,population-health,1,healthcare/population health/pharmacy,term
 ever overdrawn,ledger,1,business/ledger,verb
 everyone free,booking,1,calendar/booking,verb
@@ -414,6 +419,7 @@ water still short,rain-tank,1,business/rain tank,verb
 weak,ironsworn,1,games/ironsworn,setting
 weak hit,ironsworn,1,games/ironsworn,term
 went on to a nursing home,healthcare,1,healthcare/gearwell/stays,verb
+whole amount,kitchen,1,business/whole amount,verb
 window end,healthcare,1,healthcare/gearwell,setting
 window end,population-health,1,healthcare/population health/pharmacy,setting
 window start,healthcare,1,healthcare/gearwell,setting

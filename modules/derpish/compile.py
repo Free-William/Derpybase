@@ -115,7 +115,7 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl._with_hold_note, dl.collection_hold, dl.every_where, dl._list_holds, dl.put_together, dl.list_count, dl.not_in, dl.out_of, dl.unsure_as, dl._sort, dl._TypedGroups, dl._pile_map, dl._groups, dl._checked_date, dl.read_date, dl._checked_cents, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl._HeldType, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl._round_units, dl._round_ratio, dl._scaled_decimal, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where, dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.id_gate, dl.whole_field, dl.is_empty, dl.add_up, dl._CountedType, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
+HELPERS = [dl._with_hold_note, dl.collection_hold, dl.every_where, dl._list_holds, dl.put_together, dl.list_count, dl.not_in, dl.out_of, dl.unsure_as, dl._sort, dl._TypedGroups, dl._pile_map, dl._groups, dl._checked_date, dl.read_date, dl._checked_cents, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl._no_day, dl.day_of_month, dl.share_out, dl.divided_by, dl._HeldType, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl._round_units, dl._round_ratio, dl._scaled_decimal, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where, dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.id_gate, dl.whole_field, dl.is_empty, dl.add_up, dl._CountedType, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
 
 
 def _groups_by(xs, key):
@@ -2369,8 +2369,10 @@ def _sql_apply_scalar_with_limit(word, tpl, reasons, parts, hpreds, notes, eager
         is_num_text = "(typeof(%s) = 'text' AND instr(%s, char(0)) = 0 AND length(%s) > 0 AND %s NOT GLOB '*[^0-9]*')" % (
             nv, nv, tn_digits, tn_digits
         )
-        n_parseable = "(typeof(%s) = 'integer' OR (typeof(%s) = 'real' AND %s > -9e999 AND %s < 9e999) OR %s)" % (
-            nv, nv, nv, nv, is_num_text
+        # C93 K05: a real day must be whole (15.0 is day 15; 15.7 holds, as in Python). round() leaves reals past 2^52 as is.
+        n_fraction = "(typeof(%s) = 'real' AND %s > -9e999 AND %s < 9e999 AND %s <> round(%s))" % (nv, nv, nv, nv, nv)
+        n_parseable = "(typeof(%s) = 'integer' OR (typeof(%s) = 'real' AND %s > -9e999 AND %s < 9e999 AND NOT %s) OR %s)" % (
+            nv, nv, nv, nv, n_fraction, is_num_text
         )
         n_int = "(CASE WHEN typeof(%s) = 'text' THEN CAST(%s AS INTEGER) ELSE CAST(%s AS INTEGER) END)" % (nv, tn, nv)
         valid_n = "(%s AND %s >= 1)" % (n_parseable, n_int)
@@ -2383,9 +2385,16 @@ def _sql_apply_scalar_with_limit(word, tpl, reasons, parts, hpreds, notes, eager
         own_reason = (
             "(CASE WHEN %s IS NULL THEN 'no month supplied' "
             "WHEN %s IS NULL THEN 'no day number supplied' "
+            "WHEN %s AND %s THEN 'a day number with a fraction is no day of ' || %s "
+            # C93: a real day is left out of the note, as in Python's _no_day (the engines spell reals differently).
+            "WHEN typeof(%s) = 'real' AND NOT %s THEN 'no day of ' || %s "
+            "WHEN typeof(%s) = 'real' AND NOT %s THEN 'a day number that is not finite is no day of ' || %s "
             "WHEN NOT (%s AND %s) THEN 'no day ' || %s || ' of ' || %s "
             "WHEN NOT (%s) THEN 'day ' || %s || ' of a month is not a day' END)"
-        ) % (mv, nv, valid_m, n_parseable, _sql_quote_safe(nv), _sql_quote_safe(mv), valid_n, n_int)
+        ) % (mv, nv, valid_m, n_fraction, _sql_quote_safe(mv),
+             nv, valid_m, _sql_quote_safe(mv),
+             nv, n_parseable, _sql_quote_safe(mv),
+             valid_m, n_parseable, _sql_quote_safe(nv), _sql_quote_safe(mv), valid_n, n_int)
         r_col = _sql_coalesce(notes + [own_reason])
         e_col = _sql_coalesce(eagers)
         l_col = _sql_strict_limit(hpreds, notes, limits)

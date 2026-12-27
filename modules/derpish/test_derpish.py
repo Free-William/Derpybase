@@ -3268,12 +3268,12 @@ def t_b34_sql_held_predicates():
     div_dom_rows = [
         {"m": "2024-03", "a": 10, "b": 2, "blank": None},   # 5.0 -> 2024-03-05
         {"m": "2024-03", "a": 30, "b": 2, "blank": None},   # 15.0 -> 2024-03-15
-        {"m": "2024-03", "a": 15, "b": 2, "blank": None},   # 7.5 -> 2024-03-07
-        {"m": "2024-03", "a": 63, "b": 2, "blank": None},   # 31.5 -> 2024-03-31 (int truncation)
-        {"m": "2023-02", "a": 57, "b": 2, "blank": None},   # 28.5 -> 2023-02-28
+        {"m": "2024-03", "a": 15, "b": 2, "blank": None},   # 7.5 -> Held (C93 K05: no truncation)
+        {"m": "2024-03", "a": 63, "b": 2, "blank": None},   # 31.5 -> Held
+        {"m": "2023-02", "a": 57, "b": 2, "blank": None},   # 28.5 -> Held
         {"m": "2023-02", "a": 58, "b": 2, "blank": None},   # 29.0 -> None (plain blank)
         {"m": "2024-02", "a": 58, "b": 2, "blank": None},   # 29.0 -> 2024-02-29
-        {"m": "2024-02", "a": 59, "b": 2, "blank": None},   # 29.5 -> 2024-02-29
+        {"m": "2024-02", "a": 59, "b": 2, "blank": None},   # 29.5 -> Held
         {"m": "2024-02", "a": 60, "b": 2, "blank": None},   # 30.0 -> None (plain blank)
         {"m": "2024-03", "a": 64, "b": 2, "blank": None},   # 32.0 -> None (plain blank)
         {"m": "2024-03", "a": 1, "b": 2, "blank": None},    # 0.5 -> Held
@@ -3326,7 +3326,7 @@ def t_b34_sql_held_predicates():
     if [r[0] for r in inf_out] != [None, None]:
         div_dom_fails.append(("dom_real_field_inf", inf_out))
     ok(not div_dom_fails,
-       "day of month accepts divided by / finite real days (truncated toward zero) across all consumers (%d/%d pass; %s)"
+       "day of month accepts divided by / finite whole real days (a fractional day holds, C93 K05) across all consumers (%d/%d pass; %s)"
        % (div_dom_total - len(div_dom_fails), div_dom_total, div_dom_fails[:2]))
 
 

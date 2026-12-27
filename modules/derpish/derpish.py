@@ -250,6 +250,16 @@ def year_of(d):
     return d if isinstance(d, Held) else "%04d" % d.year
 
 
+def _no_day(n, month, month_read=False):
+    """The hold for a day of month that can't be found. A real day number is left out of the note: Python and SQLite
+    spell reals differently (1e+20 vs 1.0e+20, inf vs 9.0e+999), so a note that printed one couldn't match (C93)."""
+    if isinstance(n, float):
+        if month_read:
+            return Held("a day number that is not finite is no day of %r" % (month,), "cannot judge")
+        return Held("no day of %r" % (month,), "cannot judge")
+    return Held("no day %r of %r" % (n, month), "cannot judge")
+
+
 def day_of_month(month, n):
     """Day n of a month written year-month. Past the month's end there is no such day (None, as before); a month or a
     day number that can't be read holds instead of raising (B35 month-end probe, 2026-12-19: 6 inputs raised)."""
@@ -257,9 +267,10 @@ def day_of_month(month, n):
         return month if isinstance(month, Held) else n
     if month is None or n is None:
         return Held("no month supplied" if month is None else "no day number supplied", "missing")
+    given = n
     m_match = re.fullmatch(r"[ \t\n\r]*(\d{1,4})-(\d{1,2})[ \t\n\r]*", month, re.ASCII) if isinstance(month, str) else None
     if m_match is None or isinstance(n, (bool, bytes, bytearray)):
-        return Held("no day %r of %r" % (n, month), "cannot judge")
+        return _no_day(n, month)
     if isinstance(n, str):
         n_match = re.fullmatch(r"[ \t\n\r]*([+-]?)(\d+)[ \t\n\r]*", n, re.ASCII)
         if n_match is None:
@@ -273,17 +284,22 @@ def day_of_month(month, n):
             n = -10**18 if sign == "-" else 10**18
         else:
             n = int(sign + digits)
+    # C93: the month is judged before the day, and the note spells the day as given (text '15' stays '15'), so a
+    # month that can't be read says the same thing in Python and SQLite.
+    y, m = int(m_match.group(1)), int(m_match.group(2))
+    # monthrange accepts years outside the range of datetime.date.
+    if not dt.MINYEAR <= y <= dt.MAXYEAR or not 1 <= m <= 12:
+        return _no_day(given, month)
+    last = calendar.monthrange(y, m)[1]
     try:
-        y, m = int(m_match.group(1)), int(m_match.group(2))
-        if isinstance(n, float) and (n != n or n == float("inf") or n == float("-inf")):
-            return Held("no day %r of %r" % (n, month), "cannot judge")
-        n = int(n)
-        # monthrange accepts years outside the range of datetime.date.
-        if not dt.MINYEAR <= y <= dt.MAXYEAR:
-            return Held("no day %r of %r" % (n, month), "cannot judge")
-        last = calendar.monthrange(y, m)[1]
-    except (TypeError, ValueError, OverflowError, calendar.IllegalMonthError):
-        return Held("no day %r of %r" % (n, month), "cannot judge")
+        whole = int(n)
+    except (TypeError, ValueError, OverflowError):
+        return _no_day(given, month, month_read=True)
+    fraction, n = not isinstance(n, int) and n != whole, whole
+    if fraction:
+        # C93 K05: 15.7 is no day; truncating it to the 15th answered a question nobody asked. The note leaves the
+        # number out because SQLite and Python spell reals differently (0.9999999999999999 vs 9.99999999999999889e-01).
+        return Held("a day number with a fraction is no day of %r" % (month,), "cannot judge")
     if n < 1:
         return Held("day %d of a month is not a day" % n, "cannot judge")
     return D(y, m, n) if n <= last else None

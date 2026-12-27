@@ -25,6 +25,11 @@ modules/derpish/packs/bi/steps.csv,checked people in both,business/reporting,ans
 modules/derpish/packs/bi/steps.csv,checked people only before,business/reporting,answer,1,2,2,4,yes,,ok
 modules/derpish/packs/bi/steps.csv,checked people only now,business/reporting,answer,1,2,2,4,yes,,ok
 modules/derpish/packs/bi/steps.csv,checked retention by subtraction,business/reporting,answer,1,2,2,4,yes,,ok
+modules/derpish/packs/bike-desk/steps.csv,time in order,business/thing time,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/bike-desk/steps.csv,thing busy,business/thing time,answer,2,3,4,16,yes,,ok
+modules/derpish/packs/bike-desk/steps.csv,free time,business/thing time,answer,2,3,2,4,yes,,ok
+modules/derpish/packs/bike-desk/steps.csv,thing ready,business/thing time,has key,2,3,2,4,yes,,ok
+modules/derpish/packs/bike-desk/steps.csv,thing ready,business/thing time,answer,1,2,3,8,yes,,ok
 modules/derpish/packs/booking/steps.csv,overlap window,calendar/booking,safe end,1,2,1,2,yes,,ok
 modules/derpish/packs/booking/steps.csv,pair fits,calendar/booking,ready first start,1,2,1,2,yes,,ok
 modules/derpish/packs/booking/steps.csv,pair fits,calendar/booking,ready first end,1,2,1,2,yes,,ok

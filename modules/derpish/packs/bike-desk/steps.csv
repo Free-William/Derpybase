@@ -1,0 +1,36 @@
+program,scope,step,name,word,args
+time in order,business/thing time,1,first,whole number field,"thing|""start"""
+time in order,business/thing time,2,last,whole number field,"thing|""end"""
+time in order,business/thing time,3,good,less than,first|last
+time in order,business/thing time,4,bad,not,good
+time in order,business/thing time,5,answer,held when,"bad|good|""start must be before end"""
+thing busy,business/thing time,1,good,thing ready,part
+thing busy,business/thing time,2,first,field,"part|""start"""
+thing busy,business/thing time,3,last,field,"part|""end"""
+thing busy,business/thing time,4,name,field,"part|""bike"""
+thing busy,business/thing time,5,same,is,name|key
+thing busy,business/thing time,6,early,less than,first|end
+thing busy,business/thing time,7,late,less than,start|last
+thing busy,business/thing time,8,busy,both,early|late
+thing busy,business/thing time,9,taken,both,same|busy
+thing busy,business/thing time,10,count,either,taken|1|0
+thing busy,business/thing time,11,answer,either,good|count|good
+free time,business/thing time,1,good,thing ready,thing
+free time,business/thing time,2,key,field,"thing|""bike"""
+free time,business/thing time,3,start,field,"thing|""start"""
+free time,business/thing time,4,end,field,"thing|""end"""
+free time,business/thing time,5,taken,each,shop|thing busy
+free time,business/thing time,6,size,add up,taken
+free time,business/thing time,7,busy,more than,size|0
+free time,business/thing time,8,free,held when,"busy|good|""bike under repair"""
+free time,business/thing time,9,answer,either,good|free|good
+thing ready,business/thing time,1,fields,keys of,thing
+thing ready,business/thing time,2,found,is one of,"""bike""|fields"
+thing ready,business/thing time,3,name,field,"thing|""bike"""
+thing ready,business/thing time,4,zero,is,name|0
+thing ready,business/thing time,5,empty,not,name
+thing ready,business/thing time,6,has name,either,empty|zero|found
+thing ready,business/thing time,7,has key,either,found|has name|found
+thing ready,business/thing time,8,bad,not,has key
+thing ready,business/thing time,9,good,time in order,thing
+thing ready,business/thing time,10,answer,held when,"bad|good|""bike ID is missing"""

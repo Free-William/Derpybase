@@ -33,6 +33,7 @@ business/rain tank,rain-tank,1,business/rain tank,area
 business/receipt scope,receipt-scope,2,business/receipt scope,area
 business/reporting,bi,3,business/reporting,area
 business/service hours,service-hours,1,business/service hours,area
+business/thing time,bike-desk,1,business/thing time,area
 business/ticketing,ticketing,1,business/ticketing,area
 calculated field,bi,3,business/reporting,term
 calendar/booking,booking,1,calendar/booking,area
@@ -116,6 +117,7 @@ frailty,population-health,1,healthcare/population health,term
 frailty field,population-health,1,healthcare/population health,setting
 free end,booking,1,calendar/booking,verb
 free start,booking,1,calendar/booking,verb
+free time,bike-desk,1,business/thing time,verb
 fresh,food-safety,1,business/food pantry/food safety,term
 friends along the bank,willows,1,games/river bank/hearth,term
 from field,healthcare,1,healthcare/gearwell/stays,setting
@@ -349,9 +351,12 @@ the boat,willows,1,games/river bank/workshop,term
 the scene,ironsworn,1,games/ironsworn/kite,term
 the season,willows,1,games/river bank/kite,term
 the table,ironsworn,1,games/ironsworn/hearth,term
+thing busy,bike-desk,1,business/thing time,verb
+thing ready,bike-desk,1,business/thing time,verb
 three day overflow,rain-tank,1,business/rain tank,verb
 tier,population-health,1,healthcare/population health,term
 tier field,population-health,1,healthcare/population health,setting
+time in order,bike-desk,1,business/thing time,verb
 to field,healthcare,1,healthcare/gearwell/stays,setting
 trim panel,judged-events,1,games/judged events,verb
 trim room diary,booking,1,calendar/booking,verb

@@ -1,0 +1,6 @@
+key,value
+name,bike-desk
+version,1
+scope,business/thing time
+needs,business|tables
+says,Check the start and end of each time before giving out a thing.

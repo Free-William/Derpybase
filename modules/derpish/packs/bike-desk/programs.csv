@@ -1,0 +1,5 @@
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+time in order,business/thing time,thing,answer,time in order for {1},The start must be before the end.,B35 bike-desk,proposed,inferred,
+thing busy,business/thing time,part,answer,thing busy for {1},Does the same thing have time in the shop in this time?,B35 bike-desk,proposed,inferred,
+free time,business/thing time,thing|shop,answer,free time for {1} and {2},Hold a thing when it is in the shop for any part of this time.,B35 bike-desk,proposed,inferred,
+thing ready,business/thing time,thing,answer,thing ready for {1},Check the name and time of each thing.,B35 bike-desk,proposed,inferred,

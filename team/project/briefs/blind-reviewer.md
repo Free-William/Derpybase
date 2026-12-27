@@ -12,10 +12,10 @@ Read only these, at these versions (SHA-256 of the file as generated or committe
 |---|---|---|
 | `README.md` | The front door | `58e51e7849446384…` |
 | `DERPYBASE-IN-BRIEF.md` | The one-page summary | `5d5db97ffacf4c0e…` |
-| `STATUS.md` | What exists and what has run | `4bfbf57543d92671…` |
+| `STATUS.md` | What exists and what has run | `9f076e9c4b343305…` |
 | `AGENTS.md` | What an assistant is told | `77f99b08111f1c68…` |
 | `docs/01-the-tour.md` | The flagship test's first page | `ac8583458d54d25d…` |
-| `kernel/README.md` | The code a newcomer can run | `18e4272e28f15c3f…` |
+| `kernel/README.md` | The code a newcomer can run | `bd4e9328ad51470f…` |
 
 ## The questions
 

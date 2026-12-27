@@ -191,6 +191,31 @@ class Export(unittest.TestCase):
         self.assertEqual(n_open("2025-11-03T00:00:00Z"), 0)
         self.assertEqual(n_open("2025-11-02T12:00:00Z"), 1)   # as of between carry and release, still one
 
+    def test_cutoff_is_read_the_stores_way_and_kinds_exactly(self):   # C97-01 + C97-04 (Antigravity)
+        conn = fresh()
+        auto = {"name": "auto", "auto_approve": ["supplied", "observed"]}
+        sl.admit_rows(conn, "c97-def", [
+            ("term:status", "meaning", "status"), ("term:status", "type", "code"), ("term:status", "allowed", "OK|DONE"),
+            ("field:status", sl.P + "label", "Status"), ("field:status", sl.P + "role", "dimension"),
+            ("field:status", sl.P + "entity_kind", "pay_a"), ("field:status", sl.P + "source_attr", "status"),
+            ("field:status", sl.P + "transform", "none"), ("field:status", sl.P + "sensitivity", "internal")],
+            "2026-01-01T00:00:00Z")
+
+        def admit(batch, rows, at):
+            k.stage(conn, batch, [{"source_row": str(i), "entity": e, "attr": "status", "value": v, "source": "s",
+                                   "origin": "supplied"} for i, (e, v) in enumerate(rows)])
+            k.admit(conn, batch, at, policy=auto)
+        admit("c97-1", [("pay_a:1", "OK"), ("pay-a:1", "OK"), ("pay1a:1", "OK")], "2026-01-01T00:00:00Z")
+        admit("c97-2", [("pay_a:2", "BAD_CODE"), ("pay_a:3", "DONE")], "2026-01-01T00:00:30Z")
+        doc, rc = ob.export(conn, "2026-01-01T00:00Z", audience="internal")   # a minutes cutoff on a seconds store
+        ds = {d["name"]: d for d in doc["datasets"]}
+        self.assertEqual(conn.execute(ds["holds"]["source"]).fetchall(), [])   # the 00:00:30Z hold is later
+        self.assertEqual([r[0] for r in conn.execute(ds["pay_a"]["source"]).fetchall()], ["pay_a:1"])   # not pay-a, pay1a, later rows
+        later, _ = ob.export(conn, "2026-01-01T00:01Z", audience="internal")
+        ds = {d["name"]: d for d in later["datasets"]}
+        self.assertEqual(len(conn.execute(ds["holds"]["source"]).fetchall()), 1)
+        self.assertEqual(sorted(r[0] for r in conn.execute(ds["pay_a"]["source"]).fetchall()), ["pay_a:1", "pay_a:3"])
+
     # -- nested dimensions, hierarchies, value meanings
     def test_nested_folders_hierarchies_and_values(self):
         adj = self.obj(self.doc, "hwclm", "adj_type")

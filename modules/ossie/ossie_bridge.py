@@ -211,8 +211,8 @@ def _usable_surfaces(conn, known_at, audience, rc=None):
 
 
 def _dated(conn, kind):
-    return conn.execute("SELECT 1 FROM current WHERE entity LIKE ? AND approval = 'approved' AND "
-                        "(valid_from IS NOT NULL OR valid_to IS NOT NULL) LIMIT 1", (kind + ":%",)).fetchone() is not None
+    return conn.execute("SELECT 1 FROM current WHERE entity GLOB ? AND approval = 'approved' AND "
+                        "(valid_from IS NOT NULL OR valid_to IS NOT NULL) LIMIT 1", (sl._kind_glob(kind),)).fetchone() is not None
 
 
 def _pairs_sql(pairs):
@@ -245,6 +245,9 @@ def _ext(rows=None, **data):
 
 def export(conn, known_at, audience="internal", name="derpybase_model", description=None):
     """The store's semantic layer as one Ossie document, for one audience, plus its receipt. Pure read: writes nothing."""
+    # the one cutoff every reader uses, in the store's own shape, before any SQL text splices it: a raw 00:00Z on a
+    # seconds store let the holds and dataset SQL read 00:00:30Z while the receipt, through hold_counts, said 0 (C97-04)
+    known_at = sl._cutoff(conn, known_at)
     rc = _Receipt("export")
     rows, fields, withheld, readable = layer_rows(conn, audience)
     readable_attrs = {a for _, a in readable}
@@ -396,12 +399,14 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
             add_dataset(kind, snow_tables[kind], ["entity"], "a snowflake table generated from the tall table (witnessed, "
                         "built at revision %s)" % snow["built_at"], "snowflake")
             key_of_kind[kind] = "entity"
-        elif not _dated(conn, kind) and conn.execute("SELECT 1 FROM store WHERE entity LIKE ? AND learned_at <= ? LIMIT 1",
-                                                     (kind + ":%", known_at)).fetchone():
+        elif not _dated(conn, kind) and conn.execute("SELECT 1 FROM store WHERE entity GLOB ? AND learned_at <= ? LIMIT 1",
+                                                     (sl._kind_glob(kind), known_at)).fetchone():
             attrs = [a for a in sl._kind_attrs(conn, kind) if (kind, a) in readable]
             cols = "".join(", MAX(CASE WHEN attr=%s THEN value END) AS %s" % (_q(a), a) for a in attrs)
-            add_dataset(kind, "SELECT entity%s FROM store WHERE entity LIKE %s AND approval = 'approved' AND learned_at <= %s AND "
-                        "(superseded_at IS NULL OR superseded_at > %s) GROUP BY entity" % (cols, _q(kind + ":%"), _q(known_at), _q(known_at)),
+            # the kind's prefix compared exactly, in SQL any consumer runs (LIKE's '_' read other kinds' rows: C97-01)
+            add_dataset(kind, "SELECT entity%s FROM store WHERE substr(entity, 1, %d) = %s AND approval = 'approved' AND learned_at <= %s AND "
+                        "(superseded_at IS NULL OR superseded_at > %s) GROUP BY entity"
+                        % (cols, len(kind) + 1, _q(kind + ":"), _q(known_at), _q(known_at)),
                         ["entity"], "a view generated from the tall table as known at the cutoff (undated kind; witnessed "
                         "by this export's witness)", "generated_view")
             key_of_kind[kind] = "entity"

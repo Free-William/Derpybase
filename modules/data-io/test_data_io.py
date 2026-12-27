@@ -2173,6 +2173,34 @@ class SendOutCarriedHolds(unittest.TestCase):   # NB67 follow-up: a carried hold
         self.assertEqual(held("2026-01-03T12:00:00Z"), 1)   # as of between carry and release, still one
 
 
+class SendOutHoldsCutoff(unittest.TestCase):   # C97-03 (Antigravity): holds read at the cutoff rows are read at
+    @staticmethod
+    def store(at_dict, at_late, late):
+        conn = k.connect()
+        k.stage(conn, "dict", [{"source_row": a, "entity": "term:status", "attr": a, "value": v, "source": "t",
+                                "origin": "supplied"} for a, v in (("meaning", "status"), ("type", "code"), ("allowed", "OK|DONE"))])
+        k.admit(conn, "dict", at_dict, policy={"name": "auto", "auto_approve": ["supplied", "observed"]})
+        k.stage(conn, "late", [{"source_row": e, "entity": e, "attr": "status", "value": v, "source": "t", "origin": "supplied"}
+                               for e, v in late])
+        k.admit(conn, "late", at_late, policy={"name": "auto", "auto_approve": ["supplied", "observed"]})
+        return conn
+
+    def test_seconds_store_keeps_a_later_hold_out(self):
+        conn = self.store("2026-01-01T00:00:00Z", "2026-01-01T00:00:30Z", [("claim:3", "BAD_CODE")])
+        self.assertEqual(send_out._open_holds(conn, "2026-01-01T00:00Z"), [])   # held at 00:00:30Z, after the cutoff
+        self.assertEqual(len(send_out._open_holds(conn, "2026-01-01T00:01Z")), 1)
+
+    def test_minutes_store_keeps_its_open_hold(self):
+        conn = self.store("2026-01-01T00:00Z", "2026-01-01T00:00Z", [("claim:1", "BAD_CODE")])
+        self.assertEqual(len(send_out._open_holds(conn, "2026-01-01T00:00:30Z")), 1)
+
+    def test_empty_as_of_is_refused_not_now(self):
+        conn = self.store("2026-01-01T00:00:00Z", "2026-01-01T00:00:30Z", [("claim:3", "BAD_CODE")])
+        for fn in (send_out.wide_tables, send_out.tall_table, send_out._open_holds):
+            with self.assertRaises((ValueError, k.Refusal), msg=fn.__name__):
+                fn(conn, "")
+
+
 class SendOut(Base):
     def loaded(self):
         src = self.csv_source()

@@ -85,7 +85,7 @@ def _col_comment(t, c):
 # ------------------------------------------------------------------------------------------------ tables from the store
 
 def _rows(conn, as_of):
-    if as_of:
+    if as_of is not None:   # only None is now: "" is not a time, and believed() refuses it (C97-03)
         return [dict(zip(("entity", "attr", "value", "approval", "origin", "valid_from", "valid_to", "learned_at"), r))
                 for r in k.believed(conn, as_of)]
     cur = conn.execute("SELECT entity, attr, value, approval, origin, valid_from, valid_to, learned_at FROM current ORDER BY stmt_id")
@@ -94,9 +94,12 @@ def _rows(conn, as_of):
 
 def _open_holds(conn, as_of):
     # open as the semantic layer defines it, on the kernel's holds table: a carried hold is one hold, not two (NB67)
+    # and read at the one cutoff _rows reads at (sl._cutoff, the kernel's _read_time): raw 00:00Z text let a seconds
+    # store's 00:00:30Z hold in, and lost a minutes store's 00:00Z hold at 00:00:30Z (C97-03)
     q = ("SELECT entity, attr, value, source, origin, valid_from, valid_to, held_at, code FROM holds h "
-         "WHERE entity IS NOT NULL AND " + sl.hold_open("h", "?" if as_of else None))
-    args = [as_of, as_of] if as_of else []
+         "WHERE entity IS NOT NULL AND " + sl.hold_open("h", "?" if as_of is not None else None))
+    cut = sl._cutoff(conn, as_of) if as_of is not None else None
+    args = [cut, cut] if as_of is not None else []
     cur = conn.execute(q, args)
     return [dict(zip([d[0] for d in cur.description], r)) for r in cur.fetchall()]
 
@@ -199,7 +202,7 @@ def wide_tables(conn, as_of=None, kinds=None):
 
 
 def tall_table(conn, as_of=None, kinds=None):
-    if as_of:
+    if as_of is not None:
         base = [dict(r, source=None, approved_by=None, superseded_at=None, hold_code=None) for r in _rows(conn, as_of)]
     else:
         cur = conn.execute("SELECT entity, attr, value, approval, origin, source, approved_by, valid_from, valid_to, learned_at, "

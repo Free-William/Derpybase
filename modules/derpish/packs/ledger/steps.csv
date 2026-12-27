@@ -43,3 +43,28 @@ closing balance,business/ledger,11,summed,add up,amounts
 closing balance,business/ledger,12,checked,held when,"tied|summed|""duplicate sequence number"""
 closing balance,business/ledger,13,valid sum,either,sequence valid|checked|sequence high
 closing balance,business/ledger,14,answer,either,empty|0|valid sum
+dispatch included,business/ledger,1,day,field,"move|""day"""
+dispatch included,business/ledger,2,units,field,"move|""delta"""
+dispatch included,business/ledger,3,prior,less than,day|cutoff
+dispatch included,business/ledger,4,today,is,day|cutoff
+dispatch included,business/ledger,5,outgoing,less than,units|0
+dispatch included,business/ledger,6,sent,both,today|outgoing
+dispatch included,business/ledger,7,answer,any of,prior|sent
+dispatch delta,business/ledger,1,answer,field,"move|""delta"""
+dispatch trough,business/ledger,1,cutoff,field,"event|""day"""
+dispatch trough,business/ledger,2,included,keep,rows|dispatch included
+dispatch trough,business/ledger,3,changes,each,included|dispatch delta
+dispatch trough,business/ledger,4,net,add up,changes
+dispatch trough,business/ledger,5,answer,plus,net|2
+dispatch risk,business/ledger,1,levels,each,rows|dispatch trough
+dispatch risk,business/ledger,2,size,count,rows
+dispatch risk,business/ledger,3,empty,is,size|0
+dispatch risk,business/ledger,4,minimum,smallest of,levels
+dispatch risk,business/ledger,5,low,either,empty|2|minimum
+dispatch risk,business/ledger,6,gap,minus,0|low
+dispatch risk,business/ledger,7,extra,larger of,gap|0
+dispatch risk,business/ledger,8,changes,each,rows|dispatch delta
+dispatch risk,business/ledger,9,net,add up,changes
+dispatch risk,business/ledger,10,closing,plus,net|2
+dispatch risk,business/ledger,11,record,new row,"""closing""|closing"
+dispatch risk,business/ledger,12,answer,with,"record|""extra""|extra"

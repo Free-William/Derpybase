@@ -19,6 +19,7 @@ amount field,bi,3,business/reporting,setting
 amount field,healthcare,1,healthcare/gearwell/member months,setting
 amount field,healthcare,1,healthcare/gearwell/stays,setting
 another way,ironsworn,1,games/ironsworn/orchard,term
+arrival order,library-circulation,2,business/library circulation,term
 at newest,receipt-replay,1,tables/replay,verb
 beat,electronic-music,1,music/electronic,term
 beat steps,electronic-music,1,music/electronic,setting
@@ -30,7 +31,7 @@ book with buffers,booking,1,calendar/booking,verb
 box,food-safety,1,business/food pantry/food safety,term
 business/food pantry/food safety,food-safety,1,business/food pantry/food safety,area
 business/ledger,ledger,1,business/ledger,area
-business/library circulation,library-circulation,1,business/library circulation,area
+business/library circulation,library-circulation,2,business/library circulation,area
 business/order disputes,order-disputes,1,business/order disputes,area
 business/rain tank,rain-tank,1,business/rain tank,area
 business/receipt scope,receipt-scope,2,business/receipt scope,area
@@ -65,7 +66,7 @@ checked retention by subtraction,bi,3,business/reporting,verb
 checked score order,bi,3,business/reporting,verb
 checked slot end,booking,1,calendar/booking,verb
 checked slot start,booking,1,calendar/booking,verb
-circulation report,library-circulation,1,business/library circulation,verb
+circulation report,library-circulation,2,business/library circulation,verb
 claim,tabletop,1,games/tabletop/in character,term
 clerk,tabletop,1,games/tabletop/in character,term
 clinician,booking,1,calendar/booking,verb
@@ -85,13 +86,13 @@ counts as cover,healthcare,1,healthcare/gearwell/roster,verb
 covers visit,booking,1,calendar/booking,verb
 critical,tabletop,1,games/tabletop/rules,term
 current hour,service-hours,1,business/service hours,setting
-cutoff,library-circulation,1,business/library circulation,setting
+cutoff,library-circulation,2,business/library circulation,setting
 date field,bi,3,business/reporting,setting
 date form,bi,3,business/reporting,setting
 date form,healthcare,1,healthcare/gearwell,setting
 date form,population-health,1,healthcare/population health,setting
-day is blank,library-circulation,1,business/library circulation,verb
-day ready,library-circulation,1,business/library circulation,verb
+day is blank,library-circulation,2,business/library circulation,verb
+day ready,library-circulation,2,business/library circulation,verb
 days allowed,population-health,1,healthcare/population health,setting
 days needed,food-safety,1,business/food pantry/food safety,setting
 death field,healthcare,1,healthcare/gearwell/roster,setting
@@ -105,8 +106,8 @@ dispatch included,ledger,1,business/ledger,verb
 dispatch risk,ledger,1,business/ledger,verb
 dispatch trough,ledger,1,business/ledger,verb
 drop,electronic-music,1,music/electronic,term
-due is blank,library-circulation,1,business/library circulation,verb
-due ready,library-circulation,1,business/library circulation,verb
+due is blank,library-circulation,2,business/library circulation,verb
+due ready,library-circulation,2,business/library circulation,verb
 edge,ironsworn,1,games/ironsworn,term
 end field,healthcare,1,healthcare/gearwell/roster,setting
 ended mark,healthcare,1,healthcare/gearwell/roster,setting
@@ -132,6 +133,8 @@ filter,bi,3,business/reporting,term
 finding id,reviewer-receipts,1,tables/review,verb
 first day,healthcare,1,healthcare/gearwell/member months,setting
 first day field,population-health,1,healthcare/population health,setting
+first entry,library-circulation,2,business/library circulation,verb
+first seen,library-circulation,2,business/library circulation,verb
 first step,electronic-music,1,music/electronic,setting
 first vote,reviewer-receipts,1,tables/review,verb
 floor,electronic-music,1,music/electronic,term
@@ -168,8 +171,8 @@ games/tabletop/rules,tabletop,1,games/tabletop/rules,area
 goes past the cap,ironsworn,1,games/ironsworn/lantern,verb
 going out field,healthcare,1,healthcare/gearwell/stays,setting
 group receipts,receipt-scope,2,business/receipt scope,verb
-has day field,library-circulation,1,business/library circulation,verb
-has due field,library-circulation,1,business/library circulation,verb
+has day field,library-circulation,2,business/library circulation,verb
+has due field,library-circulation,2,business/library circulation,verb
 has key,bi,3,business/reporting,verb
 has offer,booking,1,calendar/booking,verb
 has period,bi,3,business/reporting,verb
@@ -222,7 +225,8 @@ latest row,receipt-scope,2,business/receipt scope,verb
 latest units,receipt-scope,2,business/receipt scope,verb
 leave out,studio-suite,1,studio/suite/answers,verb
 level,studio-suite,1,studio/suite,term
-loan status,library-circulation,1,business/library circulation,verb
+library queue,library-circulation,2,business/library circulation,term
+loan status,library-circulation,2,business/library circulation,verb
 look one level down,studio-suite,1,studio/suite/answers,verb
 lowest face,tabletop,1,games/tabletop/rules,setting
 match,ironsworn,1,games/ironsworn,term
@@ -234,8 +238,8 @@ merge free intervals,booking,1,calendar/booking,verb
 meter hour,service-hours,1,business/service hours,verb
 middling faces,tabletop,1,games/tabletop/rules,setting
 miss,ironsworn,1,games/ironsworn,term
-missing day field,library-circulation,1,business/library circulation,verb
-missing due field,library-circulation,1,business/library circulation,verb
+missing day field,library-circulation,2,business/library circulation,verb
+missing due field,library-circulation,2,business/library circulation,verb
 missing period,bi,3,business/reporting,verb
 missing person,bi,3,business/reporting,verb
 missing picked field,studio-suite,1,studio/suite,verb
@@ -260,8 +264,9 @@ one vote,reviewer-receipts,1,tables/review,verb
 open ends,healthcare,1,healthcare/gearwell/roster,setting
 open left boundary,booking,1,calendar/booking,verb
 open right boundary,booking,1,calendar/booking,verb
+order of arrival,library-circulation,2,business/library circulation,term
 ordered total,ledger,1,business/ledger,verb
-overdue at close,library-circulation,1,business/library circulation,verb
+overdue at close,library-circulation,2,business/library circulation,verb
 overlap slot,booking,1,calendar/booking,verb
 overlap window,booking,1,calendar/booking,verb
 paid status,population-health,1,healthcare/population health/pharmacy,setting
@@ -296,6 +301,8 @@ posting sequence,ledger,1,business/ledger,verb
 prefix total,ledger,1,business/ledger,verb
 prevention,population-health,1,healthcare/population health,term
 prevention field,population-health,1,healthcare/population health,setting
+queue item,library-circulation,2,business/library circulation,verb
+queue place,library-circulation,2,business/library circulation,verb
 range end,bi,3,business/reporting,setting
 range end,healthcare,1,healthcare/gearwell/member months,setting
 range start,bi,3,business/reporting,setting
@@ -341,13 +348,13 @@ sample middle,bi,3,business/reporting,verb
 sample size,bi,3,business/reporting,verb
 sample total,bi,3,business/reporting,verb
 sample value,bi,3,business/reporting,verb
-scan day,library-circulation,1,business/library circulation,verb
-scan due,library-circulation,1,business/library circulation,verb
-scan is back,library-circulation,1,business/library circulation,verb
-scan is out,library-circulation,1,business/library circulation,verb
-scan kind,library-circulation,1,business/library circulation,verb
-scan loan,library-circulation,1,business/library circulation,verb
-scan visible,library-circulation,1,business/library circulation,verb
+scan day,library-circulation,2,business/library circulation,verb
+scan due,library-circulation,2,business/library circulation,verb
+scan is back,library-circulation,2,business/library circulation,verb
+scan is out,library-circulation,2,business/library circulation,verb
+scan kind,library-circulation,2,business/library circulation,verb
+scan loan,library-circulation,2,business/library circulation,verb
+scan visible,library-circulation,2,business/library circulation,verb
 score order,bi,3,business/reporting,verb
 scored kinds,tabletop,1,games/tabletop/in character,setting
 seat change,ticketing,1,business/ticketing,verb
@@ -403,7 +410,7 @@ trim room diary,booking,1,calendar/booking,verb
 trim room span,booking,1,calendar/booking,verb
 valid bar hits,electronic-music,1,music/electronic,verb
 valid sample,bi,3,business/reporting,verb
-valid scan loan,library-circulation,1,business/library circulation,verb
+valid scan loan,library-circulation,2,business/library circulation,verb
 venue,booking,1,calendar/booking,verb
 verify panel,judged-events,1,games/judged events,verb
 visitor,booking,1,calendar/booking,verb

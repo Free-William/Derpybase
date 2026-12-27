@@ -1,2 +1,2 @@
 scope,uses,says,source
-business/library circulation,tables,Check each loan's scan dates before cutoff so one bad date holds only that loan.,B35 library circulation
+business/library circulation,tables,Check scan dates one loan at a time. First seen keeps each reader once in order of arrival.,B35 library circulation

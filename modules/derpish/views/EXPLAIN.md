@@ -2166,7 +2166,7 @@ It takes *visits* and gives *answer*.
 1. *back* is those of *visits* for which *came back*.
 2. *by ambulance* is those of *back* for which *came by ambulance*.
 3. *people* is *person of* for each of *by ambulance*.
-4. *each person* is *people* with each thing kept just one time, earliest first.
+4. *each person* is *people* in sorted order with each thing kept one time, holds last.
 5. *answer* is how many there are in *each person*.
 
 **The words it uses, as they are here:**

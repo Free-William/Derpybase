@@ -13,7 +13,7 @@ day of month,day_of_month,month|number,day,day {2} of {1},"day of month(2024-02,
 each,each,list|program,list,{2} for each of {1},"each([1,2], double) -> [2,4]","Do the same thing to every item; the thing done is a named program, so it has its own words."
 keep,keep,list|program,list,those of {1} for which {2},"keep([1,2,3], is odd) -> [1,3]",Keep only the items a test says yes to.
 put together,put_together,list,list,"the lists in {1} joined into one, where two lists share a thing it is kept once","put together([[a,b],[b,c]]) -> [a,b,c]","When two spans cover the same day, the day counts once (F-E1)."
-without repeats,once,list,list,"{1} with each thing kept just one time, earliest first","without repeats([b,a,b]) -> [a,b]","Drop repeats and put things in order. Renamed from once (gap speedrun R7, 2026-12-19): readers took once as ""one time"" and lost the dedupe 3 of 3."
+without repeats,once,list,list,"{1} in sorted order with each thing kept one time, holds last","without repeats([b,a,b]) -> [a,b]","Drop repeats and put things in order. Renamed from once (gap speedrun R7, 2026-12-19): readers took once as ""one time"" and lost the dedupe 3 of 3."
 count,count,list,number,how many there are in {1},"count([a,b]) -> 2",Count.
 group,group,list|program,groups,"{1} put into groups by {2}, earliest group first","group([2024-01-31, 2024-02-01], month of) -> {2024-01:[..], 2024-02:[..]}","Group things by a key, such as days by month."
 count each,count_each,groups,groups,how many there are in each group of {1},"count each({a:[x,y]}) -> {a:2}","Size of every group, such as covered days in each month."

@@ -1,0 +1,4 @@
+scope,term,means,source
+business/library circulation,library queue,Readers in ticket order.,B35 library queue
+business/library circulation,order of arrival,The order of the first ticket for each reader.,B35 library queue
+business/library circulation,arrival order,The order of the first ticket for each reader.,B35 library queue

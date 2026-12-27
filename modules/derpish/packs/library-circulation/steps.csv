@@ -124,3 +124,12 @@ overdue at close,business/library circulation,8,first text,field,"it|""due"""
 overdue at close,business/library circulation,9,first day,read date,"first text|""iso"""
 overdue at close,business/library circulation,10,late,is before,first day|last day
 overdue at close,business/library circulation,11,answer,either,out then|late|0
+queue item,business/library circulation,1,answer,field,"row|""item"""
+queue place,business/library circulation,1,answer,field,"row|""n"""
+first entry,business/library circulation,1,answer,first of,rows
+first seen,business/library circulation,1,places,numbered from,rows|1
+first seen,business/library circulation,2,readers,group,places|queue item
+first seen,business/library circulation,3,piles,values of,readers
+first seen,business/library circulation,4,entries,each,piles|first entry
+first seen,business/library circulation,5,line,in order of,entries|queue place
+first seen,business/library circulation,6,answer,each,line|queue item

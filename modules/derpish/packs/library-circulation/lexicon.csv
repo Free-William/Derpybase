@@ -33,3 +33,12 @@ ids,b35 library circulation
 probe,b35 library circulation
 close,B35 library-circulation
 overdue,B35 library-circulation
+arrival,b35 library queue
+entries,b35 library queue
+entry,b35 library queue
+item,b35 library queue
+original,b35 library queue
+queue,b35 library queue
+readers,b35 library queue
+ticket,b35 library queue
+tickets,b35 library queue

@@ -8,7 +8,7 @@
 	.type	derpish,@function
 derpish:                                # @derpish
 	.functype	derpish (i32, i32, i32, i32, i32, i32) -> ()
-	.local  	i32, i32, i64, i32, i64, i32, i64, i32, v128, v128, v128, i32, i32, i32, i32, v128
+	.local  	i32, i32, i64, i32, i64, i32, i64, i32, v128, v128, v128, v128, i32, i32, i32, i32
 # %bb.0:
 	global.get	__stack_pointer
 	i32.const	256
@@ -60,15 +60,20 @@ derpish:                                # @derpish
 	i32.add 
 	v128.load	0:p2align=2
 	local.tee	14
+	v128.const	1073741824, 1073741824, 1073741824, 1073741824
+	i32x4.min_s
+	v128.const	-1073741824, -1073741824, -1073741824, -1073741824
+	i32x4.max_s
+	local.tee	15
+	v128.const	719468, 719468, 719468, 719468
+	i32x4.add
+	local.tee	16
+	local.get	15
 	v128.const	573372, 573372, 573372, 573372
 	i32x4.add
 	local.get	14
-	v128.const	719468, 719468, 719468, 719468
-	i32x4.add
-	local.tee	15
-	local.get	15
-	v128.const	0, 0, 0, 0
-	i32x4.lt_s
+	v128.const	-719469, -719469, -719469, -719469
+	i32x4.gt_s
 	v128.bitselect
 	local.tee	14
 	i32x4.extract_lane	0
@@ -90,127 +95,127 @@ derpish:                                # @derpish
 	i32.const	146097
 	i32.div_s
 	i32x4.replace_lane	3
-	local.tee	16
+	local.tee	17
 	v128.const	-146097, -146097, -146097, -146097
 	i32x4.mul
-	local.get	15
+	local.get	16
 	i32x4.add
 	local.tee	14
 	i32x4.extract_lane	0
-	local.tee	17
+	local.tee	18
 	i32.const	-1460
 	i32.div_s
 	i32x4.splat
 	local.get	14
 	i32x4.extract_lane	1
-	local.tee	18
+	local.tee	19
 	i32.const	-1460
 	i32.div_s
 	i32x4.replace_lane	1
 	local.get	14
 	i32x4.extract_lane	2
-	local.tee	19
+	local.tee	20
 	i32.const	-1460
 	i32.div_s
 	i32x4.replace_lane	2
 	local.get	14
 	i32x4.extract_lane	3
-	local.tee	20
+	local.tee	21
 	i32.const	-1460
 	i32.div_s
 	i32x4.replace_lane	3
 	local.get	14
 	i32x4.add
-	local.get	17
-	i32.const	36524
-	i32.div_s
-	i32x4.splat
 	local.get	18
 	i32.const	36524
 	i32.div_s
-	i32x4.replace_lane	1
+	i32x4.splat
 	local.get	19
 	i32.const	36524
 	i32.div_s
-	i32x4.replace_lane	2
+	i32x4.replace_lane	1
 	local.get	20
+	i32.const	36524
+	i32.div_s
+	i32x4.replace_lane	2
+	local.get	21
 	i32.const	36524
 	i32.div_s
 	i32x4.replace_lane	3
 	i32x4.add
-	local.get	17
-	i32.const	-146096
-	i32.div_s
-	i32x4.splat
 	local.get	18
 	i32.const	-146096
 	i32.div_s
-	i32x4.replace_lane	1
+	i32x4.splat
 	local.get	19
 	i32.const	-146096
 	i32.div_s
-	i32x4.replace_lane	2
+	i32x4.replace_lane	1
 	local.get	20
+	i32.const	-146096
+	i32.div_s
+	i32x4.replace_lane	2
+	local.get	21
 	i32.const	-146096
 	i32.div_s
 	i32x4.replace_lane	3
 	i32x4.add
 	local.tee	15
 	i32x4.extract_lane	0
-	local.tee	17
+	local.tee	18
 	i32.const	-1460
 	i32.div_s
 	i32x4.splat
 	local.get	15
 	i32x4.extract_lane	1
-	local.tee	18
+	local.tee	19
 	i32.const	-1460
 	i32.div_s
 	i32x4.replace_lane	1
 	local.get	15
 	i32x4.extract_lane	2
-	local.tee	19
+	local.tee	20
 	i32.const	-1460
 	i32.div_s
 	i32x4.replace_lane	2
 	local.get	15
 	i32x4.extract_lane	3
-	local.tee	20
+	local.tee	21
 	i32.const	-1460
 	i32.div_s
 	i32x4.replace_lane	3
 	local.get	14
 	i32x4.add
-	local.get	17
-	i32.const	36500
-	i32.div_s
-	i32x4.splat
 	local.get	18
 	i32.const	36500
 	i32.div_s
-	i32x4.replace_lane	1
+	i32x4.splat
 	local.get	19
 	i32.const	36500
 	i32.div_s
-	i32x4.replace_lane	2
+	i32x4.replace_lane	1
 	local.get	20
+	i32.const	36500
+	i32.div_s
+	i32x4.replace_lane	2
+	local.get	21
 	i32.const	36500
 	i32.div_s
 	i32x4.replace_lane	3
 	i32x4.add
-	local.get	17
-	i32.const	365
-	i32.div_s
-	i32x4.splat
 	local.get	18
 	i32.const	365
 	i32.div_s
-	i32x4.replace_lane	1
+	i32x4.splat
 	local.get	19
 	i32.const	365
 	i32.div_s
-	i32x4.replace_lane	2
+	i32x4.replace_lane	1
 	local.get	20
+	i32.const	365
+	i32.div_s
+	i32x4.replace_lane	2
+	local.get	21
 	i32.const	365
 	i32.div_s
 	i32x4.replace_lane	3
@@ -218,7 +223,7 @@ derpish:                                # @derpish
 	v128.const	-365, -365, -365, -365
 	i32x4.mul
 	i32x4.add
-	local.tee	21
+	local.tee	16
 	v128.const	5, 5, 5, 5
 	i32x4.mul
 	v128.const	2, 2, 2, 2
@@ -246,18 +251,18 @@ derpish:                                # @derpish
 	v128.const	3, 3, 3, 3
 	local.tee	14
 	v128.const	-9, -9, -9, -9
-	local.get	21
+	local.get	16
 	v128.const	306, 306, 306, 306
 	i32x4.lt_s
 	v128.bitselect
 	i32x4.add
-	local.tee	21
+	local.tee	16
 	local.get	15
-	local.get	16
+	local.get	17
 	v128.const	400, 400, 400, 400
 	i32x4.mul
 	i32x4.add
-	local.get	21
+	local.get	16
 	local.get	14
 	i32x4.lt_s
 	i32x4.sub

@@ -18,3 +18,7 @@ scan visible,business/library circulation,row,answer,scan visible for {1},Check 
 loan status,business/library circulation,rows,answer,loan status for {1},Check dates and order for one loan.,B35 library circulation,approved,reconstructed,merged to master
 circulation report,business/library circulation,rows,answer,circulation report for {1},Report status per loan with isolated date holds.,B35 library circulation,approved,reconstructed,merged to master
 overdue at close,business/library circulation,it,answer,overdue at close of {1},"For issued loans with ISO dates, check returns before due dates. Blank returns mean still out.",B35 library-circulation,proposed,inferred,
+queue item,business/library circulation,row,answer,queue item of {1},Read the reader name beside a place.,B35 library queue,proposed,inferred,
+queue place,business/library circulation,row,answer,queue place of {1},Read the original place in line.,B35 library queue,proposed,inferred,
+first entry,business/library circulation,rows,answer,first entry of {1},Take the first ticket for one reader.,B35 library queue,proposed,inferred,
+first seen,business/library circulation,rows,answer,"each reader in {1} once, in order of arrival",Keep the first place of each reader after sorting live tickets.,B35 library queue,proposed,inferred,

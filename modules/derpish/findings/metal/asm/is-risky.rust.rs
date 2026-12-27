@@ -4,7 +4,9 @@ const LANES: usize = 64;
 #[inline] fn fits_div(a: i32, b: i32) -> bool { b != 0 && a.checked_rem(b) == Some(0) && a.checked_div(b).is_some() }
 #[inline] fn div_whole(a: i32, b: i32) -> i32 { if fits_div(a, b) { a / b } else { 0 } }
 #[inline] fn civil_ym(z: i32) -> i32 {   // days since 1970-01-01 -> year * 12 + month - 1 (H. Hinnant's civil_from_days)
-    let z = z + 719468; let era = (if z >= 0 { z } else { z - 146096 }) / 146097; let doe = z - era * 146097;
+    // a day lane is a Python date (|z| < 3 million); past 2^30 is a held row's stand-in: clamped first, so no step
+    // overflows or panics with overflow checks on (C53 audit BACK-2) and the lanes stay 32-bit
+    let z = z.clamp(-(1 << 30), 1 << 30) + 719468; let era = (if z >= 0 { z } else { z - 146096 }) / 146097; let doe = z - era * 146097;
     let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
     let mp = (5 * doy + 2) / 153; let m = if mp < 10 { mp + 3 } else { mp - 9 }; (yoe + era * 400 + (m <= 2) as i32) * 12 + m - 1
 }
@@ -19,7 +21,7 @@ pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, n: std
         // answer: is one of
         let mut m1: u64 = 0; for i in 0..LANES { m1 |= ((in_0[base + i] == (0_i32)) as u64) << i; }
         let s0_k: u64 = (valid_0[w] | ((!valid_0[w]) & m1)) & ALL;
-        let mut m2: u64 = 0; for i in 0..LANES { m2 |= (((in_0[base + i] == 2) || (in_0[base + i] == 3)) as u64) << i; }
+        let mut m2: u64 = 0; for i in 0..LANES { m2 |= (((in_0[base + i] == (2_i32)) || (in_0[base + i] == (3_i32))) as u64) << i; }
         let s0_y: u64 = (m2 & valid_0[w]) & ALL;
         out_known[w] = s0_k;
         out_yes[w] = s0_y;

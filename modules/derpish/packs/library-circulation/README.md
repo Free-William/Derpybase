@@ -22,3 +22,10 @@ return leaves it overdue only if the due date precedes the cutoff.
 An unreadable nonblank return holds the answer even when the due date
 alone could rule out lateness. The 49-pair test counts two such holds
 with returns first and eight with due dates first.
+
+**First seen** (proposed in version 2) takes a list of reader IDs in ticket order.
+Cancel individual tickets before sorting the remaining tickets by number. Pass their
+reader IDs to `first seen`, exclude active readers, then take as many as there are
+free copies. For one title, `[B, A, B]` gives `[B, A]` so B gets the only copy.
+The core word `without repeats` sorts the same IDs to `[A, B]`. Use nonblank
+text IDs and try the proposed program with sandbox data.

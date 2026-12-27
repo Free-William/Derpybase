@@ -25,6 +25,33 @@ class Loans(unittest.TestCase):
         cls.engines = (lambda rows: derpish.run(lang, *key, {"rows": rows}),
                        compiler.load_python(lang, *key), ns["answer"])
 
+    def test_find_queue_without_knowing_program_name(self):
+        lang = derpish.Language()
+        for ask in ("library queue cancellation and rejoining",
+                    "keep readers in order of arrival without repeats",
+                    "deduplicate reader IDs in arrival order"):
+            found = derpish.find_packs(lang, derpish.words_in(ask))
+            self.assertIn(["library-circulation"], found.values(), ask)
+
+    def test_first_seen_keeps_arrival_order(self):
+        lang = derpish.Language(packs=["library-circulation"])
+        key = "first seen", "business/library circulation"
+        self.assertFalse(derpish.round_trip(lang, *key))
+        self.assertEqual(lang.programs[key]["approval"], "proposed")
+        self.assertIsInstance(derpish.run(lang, *key, {"rows": ["B"]}), derpish.Held)
+        ns = {}
+        exec(compiler.to_python(lang, *key), ns)
+        paths = (lambda rows: derpish.run(lang, *key, {"rows": rows}, data="sandbox"),
+                 compiler.load_python(lang, *key), ns["answer"])
+        for run in paths:
+            for names, expected in [
+                ([], []), (["B", "A", "B"], ["B", "A"]),
+                (["10", "2", "01", "1", "2"], ["10", "2", "01", "1"]),
+                (["R%d" % (i % 12) for i in range(25)], ["R%d" % i for i in range(12)]),
+            ]:
+                self.assertEqual(run(names), expected)
+        self.assertEqual(derpish.OPS["once"](None, ["B", "A", "B"]), ["A", "B"])
+
     def test_scan_loan_sql_preserves_spelling(self):
         lang = derpish.Language(packs=["library-circulation"])
         sql = compiler.to_sql(lang, "scan loan", "business/library circulation", "scans")

@@ -1,5 +1,5 @@
 pattern,proposed tier,packs,found in
-a verb > is,derpish,bi|library-circulation,before line @ business/reporting|now line @ business/reporting|scan is out @ business/library circulation|scan is back @ business/library circulation
+a verb > is,derpish,bi|library-circulation|population-health,before line @ business/reporting|now line @ business/reporting|scan is out @ business/library circulation|scan is back @ business/library circulation|is paid fill @ healthcare/population health/pharmacy
 a verb > is whole number,derpish,bi|order-disputes|receipt-replay|receipt-scope,valid sample @ business/reporting|known revision @ business/order disputes|known revision @ tables/replay|known revision @ business/receipt scope
 a verb > is whole number > is > either,derpish,order-disputes|receipt-replay|receipt-scope,latest row @ business/order disputes|at newest @ tables/replay|latest row @ business/receipt scope
 a verb > not,derpish,bi|library-circulation|studio-suite,missing period @ business/reporting|missing person @ business/reporting|missing day field @ business/library circulation|day ready @ business/library circulation|missing due field @ business/library circulation|due ready @ business/library circulation|is not the picked one @ studio/suite

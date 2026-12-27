@@ -1,6 +1,12 @@
 file,program,scope,chain,nodes,arms,tests,tries,complete,dead,status
 modules/derpish/examples/bike-guard/steps.csv,thing out,business,away,1,2,1,2,yes,,ok
 modules/derpish/examples/bike-guard/steps.csv,thing list,business,answer,1,2,1,2,yes,,ok
+modules/derpish/examples/shared-crew/steps.csv,team list,calendar/booking,answer,1,2,2,4,yes,,ok
+modules/derpish/examples/shared-crew/steps.csv,good cleanup,calendar/booking,time,1,2,1,2,yes,,ok
+modules/derpish/examples/shared-crew/steps.csv,good cleanup,calendar/booking,note,1,2,1,2,yes,,ok
+modules/derpish/examples/shared-crew/steps.csv,good cleanup,calendar/booking,allowed,1,2,1,2,yes,,ok
+modules/derpish/examples/shared-crew/steps.csv,good cleanup,calendar/booking,has team,2,3,2,4,yes,,ok
+modules/derpish/examples/shared-crew/steps.csv,good cleanup,calendar/booking,answer,1,2,3,8,yes,,ok
 modules/derpish/findings/kernel/steps.csv,gate,kernel/gate,outcome,13,14,12,1920,yes,,ok
 modules/derpish/findings/walk/pack/steps.csv,headroom,code/walk,week factor,1,2,1,2,yes,,ok
 modules/derpish/findings/walk/pack/steps.csv,headroom,code/walk,answer,2,3,2,4,yes,,ok

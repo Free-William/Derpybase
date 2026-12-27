@@ -1,0 +1,4 @@
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+same team,calendar/booking,visit,answer,same team for {1},Room cleanup,B35 shared-crew,proposed,inferred,
+team list,calendar/booking,visits|first,answer,team list for {1} and {2},Room cleanup,B35 shared-crew,proposed,inferred,
+good cleanup,calendar/booking,span,answer,good cleanup for {1},Room cleanup,B35 shared-crew,proposed,inferred,

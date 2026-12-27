@@ -1,0 +1,47 @@
+program,scope,step,name,word,args
+same team,calendar/booking,1,left,free end,visit
+same team,calendar/booking,2,length,whole number field,"visit|""cleanup"""
+same team,calendar/booking,3,right,plus,left|length
+same team,calendar/booking,4,before,less than,begin|right
+same team,calendar/booking,5,after,less than,left|stop
+same team,calendar/booking,6,overlap,both,before|after
+same team,calendar/booking,7,used,less than,left|right
+same team,calendar/booking,8,needed,both,used|wanted
+same team,calendar/booking,9,taken,both,needed|overlap
+same team,calendar/booking,10,team,field,"visit|""crew"""
+same team,calendar/booking,11,same,is,team|wanted team
+same team,calendar/booking,12,answer,both,taken|same
+team list,calendar/booking,1,begin,free end,first
+team list,calendar/booking,2,wait,whole number field,"first|""cleanup"""
+team list,calendar/booking,3,stop,plus,begin|wait
+team list,calendar/booking,4,wanted,less than,begin|stop
+team list,calendar/booking,5,wanted team,field,"first|""crew"""
+team list,calendar/booking,6,list,keep,visits|same team
+good cleanup,calendar/booking,1,minutes,whole number field,"span|""cleanup"""
+good cleanup,calendar/booking,2,less,less than,minutes|0
+good cleanup,calendar/booking,3,time,held when,"less|minutes|""negative cleanup"""
+good cleanup,calendar/booking,4,zero,is,time|0
+good cleanup,calendar/booking,5,names,keys of,span
+good cleanup,calendar/booking,6,said,is one of,"""no cleanup""|names"
+good cleanup,calendar/booking,7,value,field,"span|""no cleanup"""
+good cleanup,calendar/booking,8,note,either,"said|value|""no"""
+good cleanup,calendar/booking,9,good,is,"note|""yes"""
+good cleanup,calendar/booking,10,positive,not,zero
+good cleanup,calendar/booking,11,allowed,either,zero|good|positive
+good cleanup,calendar/booking,12,end,free end,span
+good cleanup,calendar/booking,13,end good,is whole number,end
+good cleanup,calendar/booking,14,checked,both,end good|allowed
+good cleanup,calendar/booking,15,found,is one of,"""crew""|names"
+good cleanup,calendar/booking,16,team,field,"span|""crew"""
+good cleanup,calendar/booking,17,number,is whole number,team
+good cleanup,calendar/booking,18,empty,is empty,team
+good cleanup,calendar/booking,19,named,not,empty
+good cleanup,calendar/booking,20,ready,either,number|number|named
+good cleanup,calendar/booking,21,has team,either,found|ready|found
+good cleanup,calendar/booking,22,missing,not,has team
+good cleanup,calendar/booking,23,answer,held when,"missing|checked|""crew ID is missing"""
+team list,calendar/booking,7,all good,every where,visits|good cleanup
+team list,calendar/booking,8,first good,good cleanup,first
+team list,calendar/booking,9,good,both,all good|first good
+team list,calendar/booking,10,bad,not,good
+team list,calendar/booking,11,answer,held when,"bad|list|""invalid or unconfirmed zero-minute cleanup"""

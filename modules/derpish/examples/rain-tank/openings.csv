@@ -1,0 +1,6 @@
+case,capacity,rain1,demand1,rain2,demand2,rain3,demand3,rain_first_min,rain_first_max,any_order_min,any_order_max,capacity_needed,extra_capacity
+rain first only,1,1,1,1,1,1,1,0,0,1,0,2,1
+unique guarantee,2,1,1,1,1,1,1,0,1,1,1,2,0
+peak on different days,5,0,2,4,0,0,1,2,3,2,3,4,0
+no room,1,3,0,0,0,0,0,0,-2,0,-2,3,2
+empty forecast,0,0,0,0,0,0,0,0,0,0,0,0,0

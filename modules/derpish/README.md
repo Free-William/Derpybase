@@ -10,6 +10,8 @@ It's an experiment (a pack): nothing in the kernel changes. It grew out of the t
 
 **See it:** [`views/EXPLAIN.md`](views/EXPLAIN.md) has every program in words, at every scope it runs in. [`views/nests.csv`](views/nests.csv) shows which calendar levels nest, found by search. Both are generated, so change the rows, not them.
 
+For a worked example, see how the [rain-tank reports](examples/rain-tank/README.md) use existing recipes to bound losses and find safe opening levels when event times are missing.
+
 ## A program, in its own words
 
 This is `member months` run for Heronwood, exactly as `python modules/derpish/derpish.py explain "member months" --scope "healthcare/heronwood/eligibility"` prints it (shortened):

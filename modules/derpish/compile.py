@@ -1472,7 +1472,8 @@ def _row_get_field(row, col, tpl, reasons, layers, table_ctx, program):
         fv = _row_get_field(row.if_false, col, tpl, reasons, layers, table_ctx, program)
         cv, ch, cr, ce = row.cond
         same = (tv is fv) or (
-            not isinstance(tv, (_SqlRow, _SqlJsonMixed)) and not isinstance(fv, (_SqlRow, _SqlJsonMixed)) and tv == fv
+            not isinstance(tv, (_SqlRow, _SqlJsonMixed)) and not isinstance(fv, (_SqlRow, _SqlJsonMixed))
+            and tv == fv and _row_bool_flag(layers, tv[0]) == _row_bool_flag(layers, fv[0])
         )
         if same and ch is None and cr is None and ce is None:
             return _wrap_row_hold(tv, row.held, row.reason, row.eager, layers)
@@ -1779,7 +1780,7 @@ def _bind_memo_key(bindings):
         (k, ("row", v.uid) if isinstance(v, _SqlRow)
             else ("mix", v.uid) if isinstance(v, _SqlJsonMixed)
             else ("keys", v.row.uid) if isinstance(v, _SqlRowKeys)
-            else ("sc", v))
+            else ("sc", v, isinstance(v[0], _StaticBool)))
         for k, v in sorted(bindings.items())
     )
 
@@ -1833,7 +1834,7 @@ def _sql_const_text(T, scope, a):
 
 def _sql_checked_field_from_scalar(kind, col, sc, layers):
     v, hp, r, e = sc
-    val, _hc, wf_r, _ec, _nmh = _sql_col_expr(kind, col, v)
+    val, _hc, wf_r, _ec, _nmh = _sql_col_expr(kind, col, v, boolean=_row_bool_flag(layers, v))
     if hp is None and r is None and e is None:
         return _layer(layers, val, held_col=None, reason=wf_r, eager=None, null_means_held=True)
     val2 = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val) if hp else val
@@ -1850,7 +1851,7 @@ def _sql_numeric_field(T, program, scope, col):
                for info in T.packs.values() if "sql numeric fields" in info)
 
 
-def _sql_col_expr(kind, col, c):
+def _sql_col_expr(kind, col, c, boolean=None):
     # quote() drops everything after a text NUL, making distinct rejects look identical.
     shown = (f"(CASE WHEN typeof({c}) = 'text' AND instr({c}, char(0)) > 0 "
              f"THEN 'text hex ' || hex({c}) ELSE quote({c}) END)")
@@ -1862,9 +1863,21 @@ def _sql_col_expr(kind, col, c):
         return f"(CASE WHEN {valid} THEN {c} END)", None, reason, None, True
     # B35 input gate: only a stored whole number passes; SQL sees what the table stored (an INTEGER column has
     # already turned '01' into 1), so keep typed inputs in an untyped or STRICT ANY table.
+    if boolean == "1":
+        b_shown = "(CASE WHEN %s THEN 'True' ELSE 'False' END)" % c
+        reason = ("(CASE WHEN %s IS NULL THEN %s ELSE %s || %s || ' is not a whole number' END)"
+                  % (c, _sql_lit("%s is blank" % col), _sql_lit(col + " "), b_shown))
+        return "NULL", None, reason, None, True
+    if boolean is _MIXED_BOOLEAN:
+        raise NoSQL("whole number field needs per-item types for mixed boolean lists")
     within = "typeof(%s) = 'integer'" % c
     # whole_field requires abs(v) < 2**63. SQLite abs(INT64_MIN) overflows.
     within = f"({within} AND {c} > -9223372036854775808)"
+    if boolean is not None:
+        within = "(NOT (%s) AND %s)" % (boolean, within)
+        shown = ("(CASE WHEN (%s) AND typeof(%s) = 'integer' THEN (CASE WHEN %s THEN 'True' ELSE 'False' END) "
+                 "WHEN typeof(%s) = 'text' AND instr(%s, char(0)) > 0 THEN 'text hex ' || hex(%s) "
+                 "ELSE quote(%s) END)" % (boolean, c, c, c, c, c, c))
     reason = ("(CASE WHEN %s IS NULL THEN %s WHEN NOT %s THEN %s || %s || ' is not a whole number' END)"
               % (c, _sql_lit("%s is blank" % col), within, _sql_lit(col + " "), shown))
     return "(CASE WHEN %s THEN %s END)" % (within, c), None, reason, None, True
@@ -1909,9 +1922,25 @@ def _sql_truthy(expr):
     return "COALESCE((+(%s)) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0)" % expr
 
 
-def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=None):
+def _bool_col_expr(flag, val, held=None):
+    """Per-row 0/1 boolean tag for materialized lists/groups: 1 iff non-held integer yes/no flag."""
+    if flag is None:
+        return "0"
+    if flag is _MIXED_BOOLEAN:
+        raise NoSQL("boolean tag requires per-item types for mixed boolean lists")
+    conds = ["typeof(%s) = 'integer'" % val]
+    if held is not None:
+        conds.append("NOT (%s)" % held)
+    if flag != "1":
+        conds.append("(%s)" % flag)
+    return "(CASE WHEN %s THEN 1 ELSE 0 END)" % " AND ".join(conds)
+
+
+def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=None, flags=None, choices_raw=None):
     # Exact blank-vs-held semantics (B34 / CK1): plain missing fields remain falsy/comparable values as in Python,
     # while held steps stay NULL through consumers (`either`, `not`, `is`, `is one of`, `both`, `any of`).
+    if flags is None:
+        flags = [boolean] if boolean is not None else []
     if word == "either":
         cv, tv, ev = parts
         ch, th, eh = hpreds
@@ -1977,16 +2006,81 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
         r = _sql_coalesce(notes)
         e = _sql_coalesce(eagers)
         val = fill(tpl[word], parts)
-        if hp:
-            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val)
-        return val, None, r, e, (hp is not None)
+        ba = flags[0] if len(flags) > 0 else None
+        bb = flags[1] if len(flags) > 1 else None
+        if ba is _MIXED_BOOLEAN or bb is _MIXED_BOOLEAN:
+            raise NoSQL("is needs per-item types for mixed boolean lists")
+        coll = None
+        if ba != bb:
+            a, b = parts
+            eq = "((+(%s)) COLLATE BINARY IS (+(%s)) COLLATE BINARY)" % (a, b)
+            if (ba == "1" and bb is None) or (bb == "1" and ba is None):
+                coll = "(typeof(%s) = 'integer' AND typeof(%s) = 'integer' AND %s)" % (a, b, eq)
+            else:
+                terms = []
+                if ba is not None and bb != "1":
+                    cond_a = ("(%s)" % ba) if ba != "1" else None
+                    cond_b = ("NOT (%s)" % bb) if bb is not None else None
+                    side = " AND ".join(x for x in (cond_a, cond_b) if x)
+                    terms.append("(%s)" % side if side else "1")
+                if bb is not None and ba != "1":
+                    cond_b = ("(%s)" % bb) if bb != "1" else None
+                    cond_a = ("NOT (%s)" % ba) if ba is not None else None
+                    side = " AND ".join(x for x in (cond_b, cond_a) if x)
+                    terms.append("(%s)" % side if side else "1")
+                if terms:
+                    xor = terms[0] if len(terms) == 1 else "(%s OR %s)" % (terms[0], terms[1])
+                    coll = "(%s AND typeof(%s) = 'integer' AND typeof(%s) = 'integer' AND %s)" % (xor, a, b, eq)
+            if coll:
+                if hp:
+                    coll = "(NOT (%s) AND %s)" % (hp, coll)
+                own_r = "(CASE WHEN %s THEN 'value compares a yes/no flag with a whole number' END)" % coll
+                r = _sql_coalesce([r, own_r])
+        bad = _sql_any_pred([hp, coll])
+        if bad:
+            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (bad, val)
+        return val, None, r, e, (bad is not None)
 
     if word == "is one of":
         hp, r, e = hpreds[0], notes[0], eagers[0]
         val = fill(tpl[word], parts)
-        if hp:
-            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val)
-        return val, None, r, e, (hp is not None)
+        ba = flags[0] if flags else None
+        if ba is _MIXED_BOOLEAN:
+            raise NoSQL("is one of needs per-item types for mixed boolean lists")
+        coll = None
+        if isinstance(choices_raw, list):
+            a = parts[0]
+            terms = []
+            if ba is not None:
+                bool_hits = [
+                    c for c in (0, 1)
+                    if any(type(x) is int and x == c for x in choices_raw)
+                    and not any((type(x) is bool and x == bool(c)) or (type(x) is float and x == c) for x in choices_raw)
+                ]
+                if bool_hits:
+                    in_hits = "(typeof(%s) = 'integer' AND (+(%s)) COLLATE BINARY IN (%s))" % (
+                        a, a, ", ".join(str(c) for c in bool_hits))
+                    terms.append(in_hits if ba == "1" else "((%s) AND %s)" % (ba, in_hits))
+            if ba != "1":
+                int_hits = [
+                    c for c in (0, 1)
+                    if any(type(x) is bool and int(x) == c for x in choices_raw)
+                    and not any((type(x) is int or type(x) is float) and x == c for x in choices_raw)
+                ]
+                if int_hits:
+                    in_hits = "(typeof(%s) = 'integer' AND (+(%s)) COLLATE BINARY IN (%s))" % (
+                        a, a, ", ".join(str(c) for c in int_hits))
+                    terms.append(in_hits if ba is None else "(NOT (%s) AND %s)" % (ba, in_hits))
+            if terms:
+                coll = terms[0] if len(terms) == 1 else "(%s OR %s)" % (terms[0], terms[1])
+                if hp:
+                    coll = "(NOT (%s) AND %s)" % (hp, coll)
+                own_r = "(CASE WHEN %s THEN 'value compares a yes/no flag with a whole number' END)" % coll
+                r = _sql_coalesce([r, own_r])
+        bad = _sql_any_pred([hp, coll])
+        if bad:
+            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (bad, val)
+        return val, None, r, e, (bad is not None)
 
     if word == "both":
         av, bv = parts
@@ -2096,7 +2190,14 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
         bad_type = "(%s IS NOT NULL AND typeof(%s) <> 'text')" % (v, v)
         if hp:
             bad_type = "(NOT %s AND %s)" % (hp, bad_type)
-        type_reason = "(CASE WHEN %s THEN quote(%s) || ' is not text' END)" % (bad_type, v)
+        if boolean == "1":
+            shown = "(CASE WHEN %s THEN 'True' ELSE 'False' END)" % v
+        elif boolean is not None and boolean is not _MIXED_BOOLEAN:
+            shown = "(CASE WHEN (%s) AND typeof(%s) = 'integer' THEN (CASE WHEN %s THEN 'True' ELSE 'False' END) ELSE quote(%s) END)" % (
+                boolean, v, v, v)
+        else:
+            shown = "quote(%s)" % v
+        type_reason = "(CASE WHEN %s THEN %s || ' is not text' END)" % (bad_type, shown)
         r_col = _sql_coalesce([r, type_reason])
         return val, None, r_col, e, True
 
@@ -2414,7 +2515,15 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
     notes = [x[2] for x in scs]
     eagers = [x[3] for x in scs]
     flags = [_row_bool_flag(layers, x[0]) for x in scs]
-    val, h_col, r_col, e_col, nmh = _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, flags[0] if flags else None)
+    choices_raw = (
+        dl.ctx_value(_ctx(T, args[1][1:], scope))
+        if (word == "is one of" and len(args) == 2 and dl.arg_kind(args[1]) == "ctx")
+        else None
+    )
+    val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+        word, tpl, reasons, parts, hpreds, notes, eagers,
+        flags[0] if flags else None, flags=flags, choices_raw=choices_raw,
+    )
     out = _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col, null_means_held=nmh)
     bf = _sql_boolean(T, word, parts, flags)
     if bf and layers is not None:
@@ -2556,7 +2665,7 @@ class _TGroupResult:
         self.held, self.reason, self.eager = held, reason, eager
 
 
-_GID_COLS = ('"derpish gid"', '"derpish gk_v"', '"derpish gk_h"', '"derpish gk_r"', '"derpish gk_e"')
+_GID_COLS = ('"derpish gid"', '"derpish gk_v"', '"derpish gk_h"', '"derpish gk_r"', '"derpish gk_e"', '"derpish gk_b"')
 
 
 class _TableSQL:
@@ -2778,7 +2887,8 @@ class _TableSQL:
     def _item_for_rel(self, rel, alias):
         if rel.kind == "row":
             return _TRowRef(alias)
-        return _TScalar(alias + ".v", "(%s.h IS NOT NULL)" % alias, alias + ".r", alias + ".e", rel.boolean)
+        item_bool = ("(%s.b = 1)" % alias) if rel.boolean is _MIXED_BOOLEAN else rel.boolean
+        return _TScalar(alias + ".v", "(%s.h IS NOT NULL)" % alias, alias + ".r", alias + ".e", item_bool)
 
     def _from_rel(self, rel, alias):
         base = "%s AS %s" % (_q(rel.cte), alias)
@@ -2882,7 +2992,7 @@ class _TableSQL:
             c = row.cond
             same = (tv is fv) or (
                 isinstance(tv, _TScalar) and isinstance(fv, _TScalar)
-                and (tv.val, tv.held, tv.reason, tv.eager) == (fv.val, fv.held, fv.reason, fv.eager)
+                and (tv.val, tv.held, tv.reason, tv.eager, tv.boolean) == (fv.val, fv.held, fv.reason, fv.eager, fv.boolean)
             )
             if same and c.held is None and c.reason is None and c.eager is None:
                 return self._wrap_trow_hold(tv, row.held, row.reason, row.eager)
@@ -3186,8 +3296,8 @@ class _TableSQL:
             call_key = None
             if self.depth == 0:
                 sig = tuple(
-                    ("rel", v.kind, v.cte, v.where, v.held, v.reason) if isinstance(v, _TRel)
-                    else ("sc", v.val, v.held, v.reason) if isinstance(v, _TScalar)
+                    ("rel", v.kind, v.cte, v.where, v.held, v.reason, v.boolean) if isinstance(v, _TRel)
+                    else ("sc", v.val, v.held, v.reason, v.boolean) if isinstance(v, _TScalar)
                     else None
                     for v in vals
                 )
@@ -3230,7 +3340,7 @@ class _TableSQL:
                 kind = "@numeric column"
             if not isinstance(got, _TScalar):
                 raise NoSQL("%s %s expects a scalar value" % (program, word))
-            val, _hc, wf_r, _ec, _nmh = _sql_col_expr(kind, col, got.val)
+            val, _hc, wf_r, _ec, _nmh = _sql_col_expr(kind, col, got.val, boolean=got.boolean)
             if got.held is None and got.reason is None and got.eager is None:
                 return self._bind_scalar(val, None, wf_r, None, True)
             val2 = "(CASE WHEN %s THEN NULL ELSE %s END)" % (got.held, val) if got.held else val
@@ -3272,7 +3382,7 @@ class _TableSQL:
                     raise NoSQL("keys of inside each pile has no SQL yet (%s)" % program)
                 body = (
                     'SELECT "derpish gid" AS ord, "derpish gk_v" AS v, "derpish gk_h" AS h, '
-                    '"derpish gk_r" AS r, "derpish gk_e" AS e FROM %s' % _q(target.groups_cte)
+                    '"derpish gk_r" AS r, "derpish gk_e" AS e, "derpish gk_b" AS b FROM %s' % _q(target.groups_cte)
                 )
                 return _TRel("scalar", self._add_cte(body), held=target.held, reason=target.reason,
                              eager=target.eager, boolean=target.key_boolean)
@@ -3303,22 +3413,24 @@ class _TableSQL:
             kr_expr = key_sc.reason if key_sc.reason is not None else "NULL"
             ke_expr = key_sc.eager if key_sc.eager is not None else "NULL"
             kv_expr = ("(CASE WHEN %s THEN NULL ELSE %s END)" % (key_sc.held, key_sc.val)) if key_sc.held else key_sc.val
-            sj = self._s_join(alias, kv_expr, kh_expr, kr_expr, ke_expr, cur_where)
+            kb_expr = _bool_col_expr(key_sc.boolean, key_sc.val, key_sc.held)
+            sj = self._s_join(alias, kv_expr, kh_expr, kr_expr, ke_expr, kb_expr, cur_where)
             from_sql = ("%s AS %s%s WHERE %s" % (_q(cur_cte), alias, sj, cur_where)) if cur_where else ("%s AS %s%s" % (_q(cur_cte), alias, sj))
             if rel.kind == "scalar":
                 keyed_body = (
-                    'SELECT %s.ord AS "derpish ord", %s.v, %s.h, %s.r, %s.e, '
-                    '%s AS "derpish gk_v", %s AS "derpish gk_h", %s AS "derpish gk_r", %s AS "derpish gk_e" '
-                    'FROM %s' % (alias, alias, alias, alias, alias, kv_expr, kh_expr, kr_expr, ke_expr, from_sql)
+                    'SELECT %s.ord AS "derpish ord", %s.v, %s.h, %s.r, %s.e, %s.b, '
+                    '%s AS "derpish gk_v", %s AS "derpish gk_h", %s AS "derpish gk_r", %s AS "derpish gk_e", '
+                    '%s AS "derpish gk_b" '
+                    'FROM %s' % (alias, alias, alias, alias, alias, alias, kv_expr, kh_expr, kr_expr, ke_expr, kb_expr, from_sql)
                 )
             else:
-                def keyed_body(a=alias, kv=kv_expr, kh=kh_expr, kr=kr_expr, ke=ke_expr, fsql=from_sql):
+                def keyed_body(a=alias, kv=kv_expr, kh=kh_expr, kr=kr_expr, ke=ke_expr, kb=kb_expr, fsql=from_sql):
                     cols = ["%s.%s" % (a, _q(ca)) for ca in self.inputs.values()]
                     proj = (", " + ", ".join(cols)) if cols else ""
                     return (
                         'SELECT %s."derpish ord"%s, %s AS "derpish gk_v", %s AS "derpish gk_h", '
-                        '%s AS "derpish gk_r", %s AS "derpish gk_e" FROM %s'
-                        % (a, proj, kv, kh, kr, ke, fsql)
+                        '%s AS "derpish gk_r", %s AS "derpish gk_e", %s AS "derpish gk_b" FROM %s'
+                        % (a, proj, kv, kh, kr, ke, kb, fsql)
                     )
             keyed_cte = self._add_cte(keyed_body)
             gk_bucket = 'typeof("derpish gk_v")'
@@ -3329,15 +3441,15 @@ class _TableSQL:
                 '_gk_ord COLLATE BINARY ASC, '
                 '_first_ord ASC'
                 ') AS "derpish gid", '
-                '"derpish gk_v", "derpish gk_h", "derpish gk_r", "derpish gk_e", _gk_t '
+                '"derpish gk_v", "derpish gk_h", "derpish gk_r", "derpish gk_e", "derpish gk_b", _gk_t '
                 'FROM ('
-                'SELECT _first_ord, "derpish gk_v", "derpish gk_h", "derpish gk_r", "derpish gk_e", _gk_t, '
+                'SELECT _first_ord, "derpish gk_v", "derpish gk_h", "derpish gk_r", "derpish gk_e", "derpish gk_b", _gk_t, '
                 'CASE WHEN "derpish gk_h" IS NULL THEN %s END AS _gk_ord '
                 'FROM ('
                 'SELECT MIN("derpish ord") AS _first_ord, '
-                '"derpish gk_v", "derpish gk_h", "derpish gk_r", "derpish gk_e", %s AS _gk_t '
+                '"derpish gk_v", "derpish gk_h", "derpish gk_r", "derpish gk_e", "derpish gk_b", %s AS _gk_t '
                 'FROM %s '
-                'GROUP BY %s, (+"derpish gk_v") COLLATE BINARY, '
+                'GROUP BY %s, "derpish gk_b", (+"derpish gk_v") COLLATE BINARY, '
                 '("derpish gk_h" IS NOT NULL), (+"derpish gk_r") COLLATE BINARY'
                 '))' % (gk_ord_expr, gk_bucket, _q(keyed_cte), gk_bucket)
             )
@@ -3347,13 +3459,13 @@ class _TableSQL:
                 '(k."derpish gk_h" IS NOT NULL AND g."derpish gk_h" IS NOT NULL '
                 'AND (+k."derpish gk_r") COLLATE BINARY IS (+g."derpish gk_r") COLLATE BINARY) '
                 'OR (k."derpish gk_h" IS NULL AND g."derpish gk_h" IS NULL '
-                'AND %s = g._gk_t '
+                'AND %s = g._gk_t AND k."derpish gk_b" = g."derpish gk_b" '
                 'AND (+k."derpish gk_v") COLLATE BINARY IS (+g."derpish gk_v") COLLATE BINARY)'
                 % k_bucket
             )
             if rel.kind == "scalar":
                 tagged_body = (
-                    'SELECT g."derpish gid", k."derpish ord" AS ord, k.v, k.h, k.r, k.e '
+                    'SELECT g."derpish gid", k."derpish ord" AS ord, k.v, k.h, k.r, k.e, k.b '
                     'FROM %s AS k JOIN %s AS g ON %s' % (_q(keyed_cte), _q(groups_cte), join_on)
                 )
             else:
@@ -3490,14 +3602,15 @@ class _TableSQL:
             ord_col = '%s."derpish ord"' % alias if rel.kind == "row" else "%s.ord" % alias
             r_expr = out.reason if out.reason is not None else "NULL"
             e_expr = out.eager if out.eager is not None else "NULL"
-            sj = self._s_join(alias, out.val, out.held, r_expr, e_expr, cur_where)
+            b_expr = _bool_col_expr(out.boolean, out.val, out.held)
+            sj = self._s_join(alias, out.val, out.held, r_expr, e_expr, b_expr, cur_where)
             from_sql = ("%s AS %s%s WHERE %s" % (_q(cur_cte), alias, sj, cur_where)) if cur_where else ("%s AS %s%s" % (_q(cur_cte), alias, sj))
             if out.held is None:
-                body = "SELECT %s%s AS ord, %s AS v, NULL AS h, %s AS r, %s AS e FROM %s" % (
-                    gid_sel, ord_col, out.val, r_expr, e_expr, from_sql)
+                body = "SELECT %s%s AS ord, %s AS v, NULL AS h, %s AS r, %s AS e, %s AS b FROM %s" % (
+                    gid_sel, ord_col, out.val, r_expr, e_expr, b_expr, from_sql)
             else:
-                body = "SELECT %s%s AS ord, (CASE WHEN %s THEN NULL ELSE %s END) AS v, (CASE WHEN %s THEN 1 END) AS h, %s AS r, %s AS e FROM %s" % (
-                    gid_sel, ord_col, out.held, out.val, out.held, r_expr, e_expr, from_sql)
+                body = "SELECT %s%s AS ord, (CASE WHEN %s THEN NULL ELSE %s END) AS v, (CASE WHEN %s THEN 1 END) AS h, %s AS r, %s AS e, %s AS b FROM %s" % (
+                    gid_sel, ord_col, out.held, out.val, out.held, r_expr, e_expr, b_expr, from_sql)
             boolean = _list_boolean(out.boolean)
             return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason,
                          eager=rel.eager, boolean=boolean)
@@ -3529,8 +3642,8 @@ class _TableSQL:
             sj = self._s_join(alias, cond)
             gid_sel = ('%s."derpish gid", ' % alias) if self.gid else ""
             if rel.kind == "scalar":
-                body = "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e FROM %s AS %s%s WHERE %s" % (
-                    gid_sel, alias, alias, alias, alias, alias, _q(cur_cte), alias, sj, cond)
+                body = "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s.b FROM %s AS %s%s WHERE %s" % (
+                    gid_sel, alias, alias, alias, alias, alias, alias, _q(cur_cte), alias, sj, cond)
                 return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean)
             def row_keep_body(a=alias, c=cur_cte, w=cond, j=sj, g=self.gid):
                 cols = (['%s."derpish gid"' % a] if g else []) + ['%s."derpish ord"' % a] + [
@@ -3551,10 +3664,10 @@ class _TableSQL:
             body = (
                 "SELECT %sROW_NUMBER() OVER ("
                 "%sORDER BY (h IS NOT NULL) ASC, _v_ord COLLATE BINARY ASC, first_ord ASC"
-                ") AS ord, v, h, r, e FROM ("
-                "SELECT %sfirst_ord, v, h, r, e, CASE WHEN h IS NULL THEN %s END AS _v_ord FROM ("
-                "SELECT %sMIN(ord) AS first_ord, v, h, r, e FROM %s "
-                "GROUP BY %stypeof(v), (+v) COLLATE BINARY, (h IS NOT NULL), (+r) COLLATE BINARY, (+e) COLLATE BINARY"
+                ") AS ord, v, h, r, e, b FROM ("
+                "SELECT %sfirst_ord, v, h, r, e, b, CASE WHEN h IS NULL THEN %s END AS _v_ord FROM ("
+                "SELECT %sMIN(ord) AS first_ord, v, h, r, e, b FROM %s "
+                "GROUP BY %stypeof(v), b, (+v) COLLATE BINARY, (h IS NOT NULL), (+r) COLLATE BINARY, (+e) COLLATE BINARY"
                 "))" % (gid_sel, gid_part, gid_sel, v_ord_expr, gid_sel, self._from_rel(rel, alias), gid_sel)
             )
             return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean)
@@ -3590,10 +3703,10 @@ class _TableSQL:
                 body = (
                     "SELECT %sROW_NUMBER() OVER ("
                     "%sORDER BY (kh IS NOT NULL) ASC, _kv_ord COLLATE BINARY ASC, ord ASC"
-                    ") AS ord, v, h, r, e FROM ("
-                    "SELECT %sord, v, h, r, e, kh, CASE WHEN kh IS NULL THEN %s END AS _kv_ord FROM ("
-                    "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s AS kv, %s AS kh FROM %s))"
-                    % (gid_out, gid_part, gid_out, kv_ord_expr, gid_in, alias, alias, alias, alias, alias, key_sc.val, kh_expr, from_sql)
+                    ") AS ord, v, h, r, e, b FROM ("
+                    "SELECT %sord, v, h, r, e, b, kh, CASE WHEN kh IS NULL THEN %s END AS _kv_ord FROM ("
+                    "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s.b, %s AS kv, %s AS kh FROM %s))"
+                    % (gid_out, gid_part, gid_out, kv_ord_expr, gid_in, alias, alias, alias, alias, alias, alias, key_sc.val, kh_expr, from_sql)
                 )
                 return _TRel("scalar", self._add_cte(body), held=rel.held, reason=rel.reason, eager=rel.eager, boolean=rel.boolean)
             # Row relation: defer column projection until self.inputs is finalized.
@@ -3634,8 +3747,8 @@ class _TableSQL:
             )
             cond = ("(%s) AND %s" % (a_rel.where, anti)) if a_rel.where else anti
             gid_sel = ('%s."derpish gid", ' % aa) if self.gid else ""
-            body = "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e FROM %s AS %s WHERE %s" % (
-                gid_sel, aa, aa, aa, aa, aa, _q(a_rel.cte), aa, cond)
+            body = "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s.b FROM %s AS %s WHERE %s" % (
+                gid_sel, aa, aa, aa, aa, aa, aa, _q(a_rel.cte), aa, cond)
             hp = _sql_any_pred([a_rel.held, b_rel.held])
             notes = "(SELECT %s AS note UNION ALL SELECT %s)" % (a_rel.reason, b_rel.reason)
             r_col = _group_reasons("issues.note", notes, "issues", "issues.note IS NOT NULL")
@@ -3647,7 +3760,7 @@ class _TableSQL:
             if not isinstance(rel, _TRel) or rel.kind != "scalar":
                 raise NoSQL("count different requires a scalar list in SQL (%s)" % program)
             alias = rel.alias or self.next_alias()
-            q = "(SELECT COUNT(*) FROM (SELECT 1 FROM %s GROUP BY typeof(v), (+v) COLLATE BINARY, (h IS NOT NULL), (+r) COLLATE BINARY))" % (
+            q = "(SELECT COUNT(*) FROM (SELECT 1 FROM %s GROUP BY typeof(v), b, (+v) COLLATE BINARY, (h IS NOT NULL), (+r) COLLATE BINARY))" % (
                 self._from_rel_scoped(rel, alias))
             got = self._wrap_rel_hold(rel, q, None, None, None, False)
             if word in ("any where", "every where"):
@@ -3693,7 +3806,14 @@ class _TableSQL:
             r_col = "(CASE WHEN NOT %s THEN %s ELSE %s END)" % (exists_q, empty_msg, pick("r"))
             e_col = "(CASE WHEN %s THEN %s END)" % (exists_q, pick("e"))
             result = self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False)
-            result.boolean = rel.boolean
+            if rel.boolean is _MIXED_BOOLEAN:
+                b_expr = "(CASE WHEN %s THEN COALESCE(%s, 0) ELSE 0 END)" % (exists_q, pick("b"))
+                if rel.held:
+                    b_expr = "(CASE WHEN %s THEN 0 ELSE %s END)" % (rel.held, b_expr)
+                b_sc = self._bind_scalar(b_expr, None, None, None, False)
+                result.boolean = "(%s = 1)" % b_sc.val
+            else:
+                result.boolean = rel.boolean
             return result
 
         if word in ("smallest of", "largest of"):
@@ -3720,7 +3840,16 @@ class _TableSQL:
             r_col = "(CASE WHEN NOT %s THEN %s WHEN %s THEN %s END)" % (exists_q, empty_msg, has_bad, bad_r)
             e_col = "(CASE WHEN %s THEN %s END)" % (has_bad, bad_e)
             result = self._wrap_rel_hold(rel, val, h_col, r_col, e_col, False)
-            result.boolean = rel.boolean
+            if rel.boolean is _MIXED_BOOLEAN:
+                pick_b = "(SELECT %s.b FROM %s ORDER BY %s %s, %s.ord ASC LIMIT 1)" % (
+                    alias, from_sql, _sql_unicode_key(alias + ".v"), direction, alias)
+                b_expr = "(CASE WHEN %s AND NOT %s THEN COALESCE(%s, 0) ELSE 0 END)" % (exists_q, has_bad, pick_b)
+                if rel.held:
+                    b_expr = "(CASE WHEN %s THEN 0 ELSE %s END)" % (rel.held, b_expr)
+                b_sc = self._bind_scalar(b_expr, None, None, None, False)
+                result.boolean = "(%s = 1)" % b_sc.val
+            else:
+                result.boolean = rel.boolean
             return result
 
         if word == "add up":
@@ -4005,11 +4134,11 @@ class _TableSQL:
             e_cond = ("(%s) AND (%sNOT (%s))" % (e_rel.where, not_ch, ct)) if e_rel.where else "(%sNOT (%s))" % (not_ch, ct)
             t_gid = ('%s."derpish gid", ' % ta) if self.gid else ""
             e_gid = ('%s."derpish gid", ' % ea) if self.gid else ""
-            body = ("SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e FROM %s AS %s%s WHERE %s "
+            body = ("SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s.b FROM %s AS %s%s WHERE %s "
                     "UNION ALL "
-                    "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e FROM %s AS %s%s WHERE %s"
-                    % (t_gid, ta, ta, ta, ta, ta, _q(t_rel.cte), ta, t_join, t_cond,
-                       e_gid, ea, ea, ea, ea, ea, _q(e_rel.cte), ea, e_join, e_cond))
+                    "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e, %s.b FROM %s AS %s%s WHERE %s"
+                    % (t_gid, ta, ta, ta, ta, ta, ta, _q(t_rel.cte), ta, t_join, t_cond,
+                       e_gid, ea, ea, ea, ea, ea, ea, _q(e_rel.cte), ea, e_join, e_cond))
             return _TRel("scalar", self._add_cte(body), boolean=boolean, held=hold_sc.held, reason=hold_sc.reason, eager=hold_sc.eager)
 
         if word == "is" and isinstance(evaled[0], _TRel) and isinstance(evaled[1], _TRel):
@@ -4061,7 +4190,15 @@ class _TableSQL:
         notes = [x.reason for x in evaled]
         eagers = [x.eager for x in evaled]
         flags = [x.boolean for x in evaled]
-        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(word, self.tpl, self.reasons, parts, hpreds, notes, eagers, flags[0] if flags else None)
+        choices_raw = (
+            dl.ctx_value(_ctx(self.T, args[1][1:], self.scope))
+            if (word == "is one of" and len(args) == 2 and dl.arg_kind(args[1]) == "ctx")
+            else None
+        )
+        val, h_col, r_col, e_col, nmh = _sql_apply_scalar(
+            word, self.tpl, self.reasons, parts, hpreds, notes, eagers,
+            flags[0] if flags else None, flags=flags, choices_raw=choices_raw,
+        )
         out = self._bind_scalar(val, h_col, r_col, e_col, nmh)
         out.boolean = _sql_boolean(self.T, word, parts, flags)
         return out

@@ -227,8 +227,13 @@ class AllHolds(unittest.TestCase):
 
         program(lang, 'flag probe', 'row', [('x', 'field', 'row|"x"'), ('flag', 'is', 'x|1'),
                                       ('answer', 'either', 'flag|flag|x')])
-        with self.assertRaisesRegex(cp.NoSQL, 'per-item types'):
-            cp.to_sql(lang, *key, 'cases', order_col='ord')
+        for steps, expected in [
+                ([('one', 'first of', 'flags'), ('answer', 'is whole number', 'one')], 0),
+                ([('checks', 'each', 'flags|is whole number'), ('answer', 'first of', 'checks')], 0),
+                ([('answer', 'count where', 'flags|is whole number')], 1)]:
+            key = program(lang, 'list probe', 'rows', [('flags', 'each', 'rows|flag probe')] + steps)
+            sql = cp.to_sql(lang, *key, 'cases', order_col='ord')
+            self.assertEqual(db.execute(sql).fetchone()[0], expected, steps)
 
     def test_python(self):
         for pack, name, scope, key, first, second in PACKS:

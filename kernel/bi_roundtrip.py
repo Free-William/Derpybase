@@ -302,6 +302,20 @@ def _dax_col(name):
     return "[" + name.replace("]", "]]") + "]"
 
 
+def _unbracket(ref):
+    """_dax_col's inverse: '[a]]b]' -> 'a]b'. Anything that isn't one whole [name] comes back as written, so a column
+    named 'paid [USD]' or '[code' keeps its brackets (C97-09: .strip('[]') ate them)."""
+    inner = ref[1:-1] if len(ref) >= 2 and ref[0] == "[" and ref[-1] == "]" else None
+    if inner is None or "]" in inner.replace("]]", ""):
+        return ref
+    return inner.replace("]]", "]")
+
+
+def _sql_ident(name):
+    """One SQL identifier: double-quoted, '"' doubled (C97-13)."""
+    return '"' + name.replace('"', '""') + '"'
+
+
 def _dax_unq(name):
     """The name inside a DAX [ ] as the importer reads it: ']]' back to ']'."""
     return name.replace("]]", "]")
@@ -401,8 +415,14 @@ def measure_dax(ir, m):
     return expr
 
 
+def _tab_br(name):
+    """A Tableau [name] (a field in a calculation, a column's name attribute, a shelf or folder item): ']' doubled, as
+    Desktop writes it. The same rule as _dax_col; _unbr is its inverse (C97-12: SUM([paid [USD]]) didn't parse back)."""
+    return "[" + name.replace("]", "]]") + "]"
+
+
 def _tab_ref(ir, tname, cname):
-    return "[%s]" % tableau_names(ir)[(tname, cname)]
+    return _tab_br(tableau_names(ir)[(tname, cname)])
 
 
 def to_tableau_calc(ir, tree, inline=False):
@@ -414,7 +434,7 @@ def to_tableau_calc(ir, tree, inline=False):
             sub = next(mm for _t, mm in _all_measures(ir) if mm["name"] == tree["measure"])
             if sub.get("formula"):
                 return to_tableau_calc(ir, parse_formula(ir, sub["formula"]), inline=True)
-        return "[%s]" % tableau_measure_name(ir, tree["table"], tree["measure"])
+        return _tab_br(tableau_measure_name(ir, tree["table"], tree["measure"]))
     if op == "ratio":
         # SUM over no rows is NULL and x / 0 is NULL in Tableau, as DIVIDE gives BLANK in DAX: same result states
         return "(%s) / (%s)" % (to_tableau_calc(ir, tree["args"][0], inline), to_tableau_calc(ir, tree["args"][1], inline))
@@ -442,7 +462,9 @@ _DAX_AGG = re.compile(r"^\s*(SUM|DISTINCTCOUNT|MIN|MAX)\s*\(\s*('(?:[^']|'')+'|[
 _DAX_ROWS = re.compile(r"^\s*COUNTROWS\s*\(\s*('(?:[^']|'')+'|[A-Za-z_]\w*)\s*\)\s*$", re.I)
 _DAX_DIV = re.compile(r"^\s*DIVIDE\s*\((.*)\)\s*$", re.I | re.S)
 _DAX_MREF = re.compile(r"^\s*\[((?:[^\]]|\]\])+)\]\s*$")   # ']]' is an escaped ']' (_dax_col)
-_TAB_AGG = re.compile(r"^\s*(SUM|COUNTD|MIN|MAX)\s*\(\s*\[([^\]]+)\]\s*\)\s*$", re.I)
+_TAB_FIELD = r"\[((?:[^\]]|\]\])+)\]"   # one Tableau [name], ']]' an escaped ']' (_tab_br)
+_TAB_AGG = re.compile(r"^\s*(SUM|COUNTD|MIN|MAX)\s*\(\s*" + _TAB_FIELD + r"\s*\)\s*$", re.I)
+_TAB_MREF = re.compile(r"^\s*" + _TAB_FIELD + r"\s*$")
 _TAB_OPAQUE = [(re.compile(r"\{\s*(FIXED|INCLUDE|EXCLUDE)", re.I), "level of detail expression"),
                (re.compile(r"\b(WINDOW_\w+|RUNNING_\w+|LOOKUP|INDEX|RANK\w*|TOTAL|SIZE|FIRST|LAST|PREVIOUS_VALUE)\s*\(", re.I),
                 "table calculation (depends on the view's layout)"),
@@ -520,16 +542,18 @@ def tableau_calc_to_formula(ir, text, names):
     m = _TAB_AGG.match(t)
     if m:
         fn = {"sum": "sum", "countd": "count_distinct", "min": "min", "max": "max"}[m.group(1).lower()]
-        hit = names.get(m.group(2))
+        field = m.group(2).replace("]]", "]")
+        hit = names.get(field)
         if not hit or hit[0] == "measure":
-            return None, "unresolved field [%s]" % m.group(2)
+            return None, "unresolved field [%s]" % field
         return "%s(%s.%s)" % (fn, hit[0], hit[1]), "recognized"
-    m = re.match(r"^\s*\[([^\]]+)\]\s*$", t)
+    m = _TAB_MREF.match(t)
     if m:
-        hit = names.get(m.group(1))
+        field = m.group(1).replace("]]", "]")
+        hit = names.get(field)
         if hit and hit[0] == "measure":
             return "[%s]" % hit[1], "recognized"
-        return None, "unresolved field [%s]" % m.group(1)
+        return None, "unresolved field [%s]" % field
     parts = _split_top(t, "/")
     if len(parts) == 2:
         a, ra = tableau_calc_to_formula(ir, _strip_parens(parts[0]), names)
@@ -540,17 +564,21 @@ def tableau_calc_to_formula(ir, text, names):
     return None, "opaque: outside the typed vocabulary"
 
 
+def _mask_fields(s):
+    """s with every Tableau [name]'s inside blanked to '_' (same length), so ']]', '(' or '/' in a field name
+    can't move the nesting depth (C97-12)."""
+    return re.sub(_TAB_FIELD, lambda m: "[" + "_" * (len(m.group(0)) - 2) + "]", s)
+
+
 def _split_top(s, op):
-    depth, parts, cur = 0, [], ""
-    for ch in s:
+    depth, parts, start = 0, [], 0
+    for i, ch in enumerate(_mask_fields(s)):
         depth += ch in "([{"
         depth -= ch in ")]}"
         if ch == op and depth == 0:
-            parts.append(cur)
-            cur = ""
-        else:
-            cur += ch
-    return parts + [cur]
+            parts.append(s[start:i])
+            start = i + 1
+    return parts + [s[start:]]
 
 
 def _strip_parens(s):
@@ -559,7 +587,7 @@ def _strip_parens(s):
         inner = s[1:-1]
         depth = 0
         ok = True
-        for ch in inner:
+        for ch in _mask_fields(inner):
             depth += ch in "([{"
             depth -= ch in ")]}"
             if depth < 0:
@@ -677,9 +705,9 @@ def _m_source(ir, t):
         return src["m"]
     if src.get("kind") == "sql" and src.get("sql"):
         return ('let\n    Source = Value.NativeQuery(DerpySource, "%s", null, [EnableFolding=true])\nin\n    Source'
-                % src["sql"].replace('"', '""'))
-    fname = _own_file(t)
-    types = ", ".join('{"%s", %s}' % ((c.get("source_column") or c["name"]).replace('"', '""'), _M_TYPE[c["datatype"]])
+                % _m_esc(src["sql"]))
+    fname = _m_esc(_own_file(t))
+    types = ", ".join('{"%s", %s}' % (_m_esc(c.get("source_column") or c["name"]), _M_TYPE[c["datatype"]])
                       for c in cols if not c.get("calc"))
     if t.get("rows") is not None and pbi_data_folder(ir) is None:
         return _m_embedded(t, [c for c in cols if not c.get("calc")], types)
@@ -712,12 +740,23 @@ def _m_embedded(t, cols, types):
             "    Typed") % (blob, shape, types)
 
 
+_M_CTRL = {"\n": "#(lf)", "\r": "#(cr)", "\t": "#(tab)"}
+
+
+def _m_esc(s):
+    """The inside of one M text literal (or #"quoted identifier"): '"' doubled, '#(' written '#(#)(' so it can't start
+    an escape, and every control character as an M escape. A raw newline in source.sql went into the TMDL as a new
+    indented line inside the literal (C97-10): the query Power BI ran was no longer the one written."""
+    s = s.replace('"', '""').replace("#(", "#(#)(")
+    return re.sub(r"[\x00-\x1f\x7f]", lambda m: _M_CTRL.get(m.group(), "#(%04X)" % ord(m.group())), s)
+
+
 def _m_ident(name):
-    return name if re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", name) else '#"%s"' % name.replace('"', '""')
+    return name if re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", name) else '#"%s"' % _m_esc(name)
 
 
 def _folder_expression(ir):
-    return "\"%s\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]" % pbi_data_folder(ir).replace("\\", "/").replace('"', '""')
+    return "\"%s\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]" % _m_esc(pbi_data_folder(ir).replace("\\", "/"))
 
 
 def _dax_str(v):
@@ -848,6 +887,8 @@ def _pbi_name_problems(ir):
     newline split the label column's SWITCH) and the held candidates' text (the holds table's DATATABLE). Refused at
     export with the object named, never silently rewritten."""
     out = [] if not _CONTROL.search(ir["name"]) else ["model %r" % ir["name"]]
+    if _CONTROL.search(pbi_data_folder(ir) or ""):   # a path, never text: a newline in it is refused, not escaped (C97-10)
+        out.append("data folder %r" % pbi_data_folder(ir))
     for t in ir["tables"]:
         for nm in {t["name"], t.get("data_category") or ""}:
             if _CONTROL.search(nm):
@@ -1043,7 +1084,12 @@ def pbi_relationships(ir):
 
 
 def _safe_file(name):
-    return re.sub(r'[<>:"/\\|?*]', "_", name)
+    name = re.sub(r'[<>:"/\\|?*]', "_", name)
+    # '.', '..' or nothing but dots and spaces names a folder, not a file: Data/derpy/.. left the package and
+    # data/.. was the data folder's parent (C97-14). Such a name keeps its length as underscores.
+    if not name.strip(". "):
+        name = re.sub(r"[. ]", "_", name) or "_"
+    return name
 
 
 def _table_files(ir):
@@ -1509,7 +1555,7 @@ def _tableau_dim_fields(ir, tables):
                 continue
             if c.get("summarize") not in (None, "none") and c["datatype"] in ("int64", "double", "decimal"):
                 continue
-            out.append("[%s]" % names[(t["name"], c["name"])])
+            out.append(_tab_br(names[(t["name"], c["name"])]))
     return out
 
 
@@ -1582,7 +1628,7 @@ def _inline_tableau(ir, text, depth=0):
     """[Calculation_x] references replaced by the referenced measure's formula, in parentheses."""
     calcs = {}
     for t, mm in _all_measures(ir):
-        calcs["[%s]" % tableau_measure_name(ir, t["name"], mm["name"])] = mm
+        calcs[_tab_br(tableau_measure_name(ir, t["name"], mm["name"]))] = mm
 
     def sub(mt):
         mm = calcs.get(mt.group(0))
@@ -1783,7 +1829,7 @@ def tds_element(ir, ds_name=None, flavor="modern"):
     for t in order:
         for c in visible_columns(ir, t):
             if not c.get("calc"):
-                maps.append(("[%s]" % names[(t["name"], c["name"])], "[%s].[%s]" % (_rel_name(t), c.get("source_column") or c["name"])))
+                maps.append((_tab_br(names[(t["name"], c["name"])]), "[%s].%s" % (_rel_name(t), _tab_br(c.get("source_column") or c["name"]))))
     for k, v in sorted(maps):
         ET.SubElement(cm, "map", {"key": k, "value": v})
     mr = ET.SubElement(conn, "metadata-records")
@@ -1801,7 +1847,7 @@ def tds_element(ir, ds_name=None, flavor="modern"):
             rec = ET.SubElement(mr, "metadata-record", {"class": "column"})
             numeric = c["datatype"] in ("int64", "double", "decimal")
             for tag, val in (("remote-name", c.get("source_column") or c["name"]), ("remote-type", _REMOTE_TYPE[c["datatype"]]),
-                             ("local-name", "[%s]" % names[(t["name"], c["name"])]), ("parent-name", "[%s]" % _rel_name(t)),
+                             ("local-name", _tab_br(names[(t["name"], c["name"])])),("parent-name", "[%s]" % _rel_name(t)),
                              ("remote-alias", c.get("source_column") or c["name"]), ("ordinal", str(i)),
                              ("local-type", _TAB_TYPE[c["datatype"]]),
                              ("aggregation", "Sum" if numeric else "Year" if c["datatype"] in ("date", "datetime") else "Count"),
@@ -1822,7 +1868,7 @@ def tds_element(ir, ds_name=None, flavor="modern"):
         for c in [c for c in visible_columns(ir, t) if exportable(c, "tableau")]:
             nm = names[(t["name"], c["name"])]
             measure_like = c.get("summarize") not in (None, "none") and c["datatype"] in ("int64", "double", "decimal")
-            attrs = {"caption": caption(c), "datatype": _TAB_TYPE[c["datatype"]], "name": "[%s]" % nm,
+            attrs = {"caption": caption(c), "datatype": _TAB_TYPE[c["datatype"]], "name": _tab_br(nm),
                      "role": "measure" if measure_like else "dimension",
                      "type": "quantitative" if measure_like or c["datatype"] in ("date", "datetime") else "nominal"}
             if c["datatype"] in ("date", "datetime") and not measure_like:
@@ -1850,7 +1896,7 @@ def tds_element(ir, ds_name=None, flavor="modern"):
                                           else (m.get("expression") or {}).get("tableau")))
             if not calc:
                 continue
-            attrs = {"caption": caption(m), "datatype": _calc_type(ir, m), "name": "[%s]" % nm, "role": "measure", "type": "quantitative"}
+            attrs = {"caption": caption(m), "datatype": _calc_type(ir, m), "name": _tab_br(nm), "role": "measure", "type": "quantitative"}
             if fmt_to_tableau(m.get("format")):
                 attrs["default-format"] = fmt_to_tableau(m["format"])
             if m.get("hidden"):
@@ -1875,7 +1921,7 @@ def tds_element(ir, ds_name=None, flavor="modern"):
         for name, levels in paths:
             p = ET.SubElement(dp, "drill-path", {"name": name})
             for l in levels:
-                ET.SubElement(p, "field").text = "[%s]" % l
+                ET.SubElement(p, "field").text = _tab_br(l)
     if folders:
         fc = ET.SubElement(ds, _tag("folders-common", flavor))
         for fname in sorted(folders):
@@ -1883,7 +1929,7 @@ def tds_element(ir, ds_name=None, flavor="modern"):
             if items:
                 f = ET.SubElement(fc, "folder", {"name": fname})
                 for nm in items:
-                    ET.SubElement(f, "folder-item", {"name": "[%s]" % nm, "type": "field"})
+                    ET.SubElement(f, "folder-item", {"name": _tab_br(nm), "type": "field"})
     ET.SubElement(ds, "layout", {"dim-ordering": "alphabetic", "measure-ordering": "alphabetic", "show-structure": "true"})
     og = ET.SubElement(ds, _tag("object-graph", flavor))
     objects = ET.SubElement(og, "objects")
@@ -1897,8 +1943,8 @@ def tds_element(ir, ds_name=None, flavor="modern"):
             continue   # Tableau relationships have no inactive state: reported as blocked in the receipt
         rel = ET.SubElement(rels, "relationship")
         ex = ET.SubElement(rel, "expression", {"op": "="})
-        ET.SubElement(ex, "expression", {"op": "[%s]" % names[(r["from_table"], r["from_column"])]})
-        ET.SubElement(ex, "expression", {"op": "[%s]" % names[(r["to_table"], r["to_column"])]})
+        ET.SubElement(ex, "expression", {"op": _tab_br(names[(r["from_table"], r["from_column"])])})
+        ET.SubElement(ex, "expression", {"op": _tab_br(names[(r["to_table"], r["to_column"])])})
         ET.SubElement(rel, "first-end-point", {"object-id": objs[r["from_table"]]})
         ET.SubElement(rel, "second-end-point", {"object-id": objs[r["to_table"]]})
     return ds
@@ -1935,9 +1981,9 @@ def tableau_sheets(ir, checks):
 def _instance(col, kind):
     name = _unbr(col.get("name"))
     if kind == "measure":
-        return {"column": "[%s]" % name, "derivation": "User", "name": "[usr:%s:qk]" % name, "pivot": "key", "type": "quantitative"}
+        return {"column": _tab_br(name), "derivation": "User", "name": _tab_br("usr:%s:qk" % name), "pivot": "key", "type": "quantitative"}
     t = "ordinal" if col.get("type") == "ordinal" else "nominal"
-    return {"column": "[%s]" % name, "derivation": "None", "name": "[none:%s:%s]" % (name, "ok" if t == "ordinal" else "nk"),
+    return {"column": _tab_br(name), "derivation": "None", "name": _tab_br("none:%s:%s" % (name, "ok" if t == "ordinal" else "nk")),
             "pivot": "key", "type": t}
 
 
@@ -1975,8 +2021,8 @@ def to_twb(ir, target=None, sheets=None, flavor="modern"):
         rows_expr, text_expr = "", None
         if part is not None:
             names = tableau_names(part)
-            dim = next(c for c in ds.findall("column") if c.get("name") == "[%s]" % names[s["by"]])
-            mea = next(c for c in ds.findall("column") if c.get("name") == "[%s]" % tableau_measure_name(part, *s["measure"]))
+            dim = next(c for c in ds.findall("column") if c.get("name") == _tab_br(names[s["by"]]))
+            mea = next(c for c in ds.findall("column") if c.get("name") == _tab_br(tableau_measure_name(part, *s["measure"])))
             dep = ET.SubElement(view, "datasource-dependencies", {"datasource": ds.get("name")})
             bycol = {c.get("name"): c for c in ds.findall("column")}
             need, todo = [], [dim, mea]
@@ -1987,7 +2033,7 @@ def to_twb(ir, target=None, sheets=None, flavor="modern"):
                 need.append(col)
                 calc_el = col.find("calculation")
                 if calc_el is not None:
-                    todo += [bycol[r] for r in re.findall(r"\[[^\]]+\]", calc_el.get("formula") or "") if r in bycol]
+                    todo += [bycol[r.group(0)] for r in re.finditer(_TAB_FIELD, calc_el.get("formula") or "") if r.group(0) in bycol]
             for col in need:
                 copy = ET.SubElement(dep, "column", {k: v for k, v in col.attrib.items() if not k.startswith("user:") and "}" not in k})
                 for child in col:
@@ -2225,7 +2271,7 @@ def _multi_fact_receipt(ir, add):
             if m.get("den_all"):
                 add(name + " filters", "fallback", "a filter on a claim-only field filters paid and not member months, which is "
                     "this measure's meaning; a filter on one of Member month's own columns (%s) splits the denominator alone and no "
-                    "calculation can see it" % ", ".join(f.strip("[]") for f in den_only))
+                    "calculation can see it" % ", ".join(_unbr(f) for f in den_only))
             else:
                 add(name + " filters", "fallback", "a filter on a field only one side reaches filters that side and not the other, "
                     "and no calculation can see it: the description says to filter only by shared fields")
@@ -2293,7 +2339,12 @@ def _import_tom_like(ir, m):
                 label_cols[cj["name"]] = ca["DERPY_LabelFor"]
                 continue
             pay = json.loads(ca["DERPY"]) if "DERPY" in ca else None
-            c = {"name": (cj.get("sourceColumn") or cj["name"]).strip("[]") if cj.get("type") != "calculated" else cj["name"],
+            # Power BI writes a calculated table's sourceColumn as [Name]; a column whose own name is '[code]' has
+            # sourceColumn == name, so only a sourceColumn that differs from the name is unbracketed (C97-09).
+            src_col = cj.get("sourceColumn") or cj["name"]
+            if src_col != cj["name"]:
+                src_col = _unbracket(src_col)
+            c = {"name": src_col if cj.get("type") != "calculated" else cj["name"],
                  "caption": cj["name"], "source_column": cj.get("sourceColumn"),
                  "datatype": _FROM_TOM_TYPE.get(cj.get("dataType", "string"), "string"),
                  "folder": (cj.get("displayFolder") or "").replace("\\", "/") or None,
@@ -2617,7 +2668,12 @@ _FROM_TAB = {"string": "string", "integer": "int64", "real": "double", "date": "
 
 
 def _unbr(s):
-    return s[1:-1] if s and s.startswith("[") and s.endswith("]") else s
+    """_tab_br's inverse: '[a]]b]' -> 'a]b'. A compound '[x].[y]', or a file an older DERPY wrote with ']' left
+    single ('[paid [USD]]'), keeps the old reading: the outer brackets dropped, nothing else (C97-12)."""
+    if not (s and s.startswith("[") and s.endswith("]")):
+        return s
+    inner = s[1:-1]
+    return inner if "]" in inner.replace("]]", "") else inner.replace("]]", "]")
 
 
 def _unflag(root):
@@ -2964,9 +3020,13 @@ def gather_pack(ir, out_dir, top=12, sql_dialect="ansi"):
                              % (ctop, ref, tq, t["name"].replace('"', '""'), c["name"].replace('"', '""'), ref))
             dax.append("// %s.%s\nEVALUATE\nUNION(\n    %s\n)\n" % (t["name"], c["name"], ",\n    ".join(parts)))
             src = (t.get("source") or {})
-            tbl = src.get("tableau_table") or src.get("sql_table") or t["name"]
-            tbl = tbl if tbl.startswith("[") or tbl.startswith('"') else '"%s"' % tbl
-            col = '"%s"' % (c.get("source_column") or c["name"]).strip("[]")
+            # Only explicit source relations can carry SQL delimiters. Model names are literal.
+            relation = src.get("tableau_table") or src.get("sql_table")
+            part = r'(?:"(?:[^"]|"")*"|\[(?:[^\]]|\]\])*\])'
+            quoted = relation and re.fullmatch(part + r'(?:\s*\.\s*' + part + r')*', relation)
+            tbl = relation if quoted else _sql_ident(relation or t["name"])
+            src_col = c.get("source_column") or c["name"]
+            col = _sql_ident(_unbracket(src_col) if src_col != c["name"] else src_col)
             lit = lambda s: "'%s'" % s.replace("'", "''")
             q = ["SELECT %s AS tbl, %s AS col, 'rows' AS metric, '' AS v, COUNT(*) AS n FROM %s" % (lit(t["name"]), lit(c["name"]), tbl),
                  "SELECT %s, %s, 'distinct', '', COUNT(DISTINCT %s) FROM %s" % (lit(t["name"]), lit(c["name"]), col, tbl),

@@ -4468,6 +4468,149 @@ def t83_c97_05_two_anchor_days_are_a_conflict():
     check("C97-05 the document is ambiguous, not the expired version: %s" % doc, doc is not None and doc.get("ambiguous") == ["claim:1"])
 
 
+_C97_AUTO = {"name": "auto", "auto_approve": ["supplied", "observed"]}
+
+
+def _c97_store():
+    """A bare store with the live tall surface, for the C97 break-it repros (Antigravity, 2026-12-27)."""
+    conn = k.connect(":memory:")
+    sl.install(conn, "2026-01-01T00:00:00Z")
+    sl.admit_rows(conn, "b-surf", [("surface:tall", a, v) for a, v in (
+        ("tier", "S0"), ("form", "tall"), ("sql_object", "store"), ("covers", "*"), ("covers_kinds", "*"),
+        ("built_at", "live"), ("clocks", "both"), ("approval_filter", "approved"), ("keeps_holds", "yes"),
+        ("audience", "restricted"), ("witness", "passed"))], "2026-01-01T00:00:30Z")
+    return conn
+
+
+def _c97_field(name, kind, src, role, agg=None):
+    rows = [("field:" + name, sl.P + "label", name), ("field:" + name, sl.P + "role", role),
+            ("field:" + name, sl.P + "entity_kind", kind), ("field:" + name, sl.P + "source_attr", src),
+            ("field:" + name, sl.P + "sensitivity", "internal")]
+    if role == "measure":
+        return rows + [("field:" + name, sl.P + "aggregation", agg), ("field:" + name, sl.P + "additivity", "additive")]
+    return rows + [("field:" + name, sl.P + "transform", "none")]
+
+
+def _c97_admit(conn, batch, rows, at):
+    k.stage(conn, batch, [dict({"source_row": str(i), "source": batch, "origin": "supplied"}, **r) for i, r in enumerate(rows)])
+    k.admit(conn, batch, at, policy=_C97_AUTO)
+
+
+def t83_c97_01_kind_prefix_is_exact():
+    # LIKE 'pay_a:%' read pay-a, pay1a (and PAY_A) too: '_' is any one character and LIKE ignores case
+    conn = _c97_store()
+    sl.admit_rows(conn, "b-def", [
+        ("term:amt", "meaning", "amount"), ("term:amt", "type", "decimal"), ("term:amt", "unit", "USD"),
+        ("term:cat", "meaning", "category"), ("term:cat", "type", "code"), ("term:cat", "allowed", "real|other"),
+        ("term:pay_amt", "meaning", "pay_a amount"), ("term:pay_amt", "type", "decimal"), ("term:pay_amt", "unit", "USD"),
+        ("term:pay_amt", "grain", "one per pay_a"), ("term:pay_amt", "period_anchor", "svc_date"),
+        ("term:svc_date", "meaning", "service date"), ("term:svc_date", "type", "date"),
+        ("term:pay_cat", "meaning", "pay_a category"), ("term:pay_cat", "type", "code")]
+        + _c97_field("pay_amt", "pay_a", "amt", "measure", "sum") + _c97_field("pay_cat", "pay_a", "cat", "dimension"),
+        "2026-01-01T00:01:00Z")
+    sl.admit_rows(conn, "b-data", [(e, a, v) for kind, amt in (("pay_a", "100"), ("pay-a", "9000"), ("pay1a", "500"), ("PAY_A", "7"))
+                                   for e, a, v in ((kind + ":1", "amt", amt), (kind + ":1", "cat", "real" if kind == "pay_a" else "other"),
+                                                   (kind + ":1", "svc_date", "2026-01-15"))],
+                  "2026-01-01T00:02:00Z")
+    _c97_admit(conn, "b-hold", [{"entity": "pay-a:2", "attr": "cat", "value": "OUTSIDE"}], "2026-01-01T00:03:00Z")
+    r = sl.plan(conn, {"measures": ["pay_amt"], "dimensions": ["pay_cat"], "audience": "internal"}, record=False)
+    check("C97-01 pay_a reads only pay_a: %s %s" % (r["status"], r.get("rows")), r.get("rows") == [{"pay_cat": "real", "pay_amt": 100.0}])
+    check("C97-01 hold_counts for pay_a leaves pay-a's hold out", sl.hold_counts(conn, None, kinds={"pay_a"}) == [])
+    check("C97-01 pay-a's hold is still counted for pay-a", len(sl.hold_counts(conn, None, kinds={"pay-a"})) == 1)
+    check("C97-01 GLOB metacharacters in a kind are literal", sl._kind_glob("a*b?[c") == "a[*]b[?][[]c:*")
+
+
+def t83_c97_02_timeseries_surface_refuses_a_conflict():
+    # build_timeseries writes X'05' for two values in one month; the surface's compile didn't check it
+    conn = _c97_store()
+    sl.admit_rows(conn, "b-def", [
+        ("term:enrolled", "meaning", "enrolled"), ("term:enrolled", "type", "text"),
+        ("term:score", "meaning", "score"), ("term:score", "type", "decimal"),
+        ("kind:member", sl.P + "series_on", "enrolled"), ("kind:member", sl.P + "series_window", "2026-01|2026-02"),
+        ("term:month", "meaning", "month"), ("term:month", "type", "text")]
+        + [("term:" + t, a, v) for t, typ, unit in (("mm", "integer", "months"), ("score_sum", "decimal", "pts"),
+                                                    ("score_cnt", "integer", "count"))
+           for a, v in (("meaning", t), ("type", typ), ("unit", unit), ("grain", "member-month"), ("period_anchor", "@month"))]
+        + _c97_field("month", "member", "@month", "dimension") + _c97_field("mm", "member", "@entity_month", "measure", "count_distinct")
+        + _c97_field("score_sum", "member", "score", "measure", "sum")
+        + _c97_field("score_cnt", "member", "score", "measure", "count_distinct"), "2026-01-01T00:01:00Z")
+    span = {"valid_from": "2026-01-01", "valid_to": "2026-02-28"}
+    _c97_admit(conn, "b1", [dict(span, entity="member:1", attr="enrolled", value="yes"),
+                            dict(span, entity="member:1", attr="score", value="10")], "2026-01-01T00:02:00Z")
+    _c97_admit(conn, "b2", [{"entity": "member:1", "attr": "score", "value": "20", "valid_from": "2026-01-15",
+                             "valid_to": "2026-01-31"}], "2026-01-01T00:03:00Z")
+    sl.build_timeseries(conn, "member", "2026-01-01T00:04:00Z")
+    sl.witness(conn, "surface:timeseries_member", [{"measures": ["mm"], "dimensions": ["month"]}, {"measures": ["mm"], "dimensions": []},
+                                                   {"measures": ["mm"], "dimensions": ["month"], "filters": {"month": "2026-01"}}],
+               "2026-01-01T00:05:00Z")
+    for m in ("score_sum", "score_cnt"):
+        tall = sl.plan(conn, {"measures": ["mm", m], "dimensions": ["month"], "force_surface": "surface:tall"}, record=False)
+        ts = sl.plan(conn, {"measures": ["mm", m], "dimensions": ["month"], "force_surface": "surface:timeseries_member"}, record=False)
+        check("C97-02 %s: tall refuses (%s)" % (m, tall["status"]), tall["status"] == "refused: conflicting measure values")
+        check("C97-02 %s: the time-series surface refuses too (%s %s)" % (m, ts["status"], ts.get("rows")),
+              ts["status"] == "refused: conflicting measure values")
+
+
+def t83_c97_05_two_anchor_days_are_a_conflict():
+    # two approved anchor days made _single_attr NULL, read as "no anchor": every row, an expired 2025 one included
+    conn = _c97_store()
+    sl.admit_rows(conn, "b-def", [
+        ("term:svc_date", "meaning", "service date"), ("term:svc_date", "type", "date"),
+        ("term:paid", "meaning", "paid"), ("term:paid", "type", "decimal"), ("term:paid", "unit", "USD"),
+        ("term:paid", "grain", "one per claim"), ("term:paid", "period_anchor", "svc_date"),
+        ("term:plan", "meaning", "plan"), ("term:plan", "type", "text"), ("term:grp", "meaning", "group"),
+        ("term:grp", "type", "text"), ("term:prev", "meaning", "prev"), ("term:prev", "type", "text")]
+        + _c97_field("paid", "claim", "paid", "measure", "sum") + _c97_field("plan", "claim", "plan", "dimension")
+        + _c97_field("grp", "claim", "grp", "dimension"), "2026-01-01T00:01:00Z")
+    old = {"valid_from": "2025-01-01", "valid_to": "2025-01-31"}
+    _c97_admit(conn, "b1", [{"entity": "claim:1", "attr": "svc_date", "value": "2026-06-01"},
+                            dict(old, entity="claim:1", attr="paid", value="100"), dict(old, entity="claim:1", attr="plan", value="OLD"),
+                            dict(old, entity="claim:1", attr="grp", value="G1")], "2026-01-01T00:02:00Z")
+    one = sl.plan(conn, {"measures": ["paid"], "dimensions": ["plan"], "audience": "internal"}, record=False)
+    check("C97-05 control: one anchor day, the expired values aren't read: %s" % one.get("rows"),
+          one["status"] == "answered" and all(x.get("paid") is None for x in one.get("rows") or []))
+    _c97_admit(conn, "b2", [{"entity": "claim:1", "attr": "svc_date", "value": "2026-07-01", "valid_from": "2026-07-01",
+                             "valid_to": "2026-07-31"}], "2026-01-01T00:03:00Z")
+    r = sl.plan(conn, {"measures": ["paid"], "dimensions": ["plan"], "audience": "internal"}, record=False)
+    check("C97-05 two anchor days refuse, never the expired 100: %s %s" % (r["status"], r.get("rows")),
+          r["status"] == "refused: conflicting measure values")
+    doc = sl._assemble(conn, "claim", "grp", "G1", "prev", "svc_date")
+    check("C97-05 the document is ambiguous, not the expired version: %s" % doc, doc is not None and doc.get("ambiguous") == ["claim:1"])
+
+
+def t83_c97_08_reverse_join_alias_takes_any_kind():
+    # the reverse-join alias was "j_" + kind, bare: a NAME_RE kind like claim-line was a SQLite syntax error
+    conn = _c97_store()
+    P = sl.P
+    sl.admit_rows(conn, "b-def", [
+        ("term:svc_date", "meaning", "service date"), ("term:svc_date", "type", "date"),
+        ("term:paid", "meaning", "paid"), ("term:paid", "type", "decimal"), ("term:paid", "unit", "USD"),
+        ("term:paid", "grain", "one per claim"), ("term:paid", "period_anchor", "svc_date"),
+        ("term:code", "meaning", "line code"), ("term:code", "type", "text"),
+        ("term:claim_id", "meaning", "claim id"), ("term:claim_id", "type", "text"),
+        ("term:line_code", "meaning", "line code"), ("term:line_code", "type", "text"),
+        ("field:paid", P + "label", "Paid"), ("field:paid", P + "role", "measure"),
+        ("field:paid", P + "entity_kind", "claim"), ("field:paid", P + "source_attr", "paid"),
+        ("field:paid", P + "aggregation", "sum"), ("field:paid", P + "additivity", "non_additive"),
+        ("field:paid", P + "locality", "claim"), ("field:paid", P + "sensitivity", "internal"),
+        ("field:line_code", P + "label", "Line Code"), ("field:line_code", P + "role", "dimension"),
+        ("field:line_code", P + "entity_kind", "claim-line"), ("field:line_code", P + "source_attr", "code"),
+        ("field:line_code", P + "transform", "none"), ("field:line_code", P + "sensitivity", "internal"),
+        ("edge:cl_claim", "from", "kind:claim"), ("edge:cl_claim", "to", "kind:claim-line"),
+        ("edge:cl_claim", "kind", P + "joins"), ("edge:cl_claim", P + "join_from", "claim_id"),
+        ("edge:cl_claim", P + "cardinality", "one_to_many"), ("edge:cl_claim", "rule", "claim has lines")],
+        "2026-01-01T00:01:00Z")
+    sl.admit_rows(conn, "b-data", [("claim:1", "paid", "100"), ("claim:1", "svc_date", "2026-01-15"),
+                                   ("claim-line:1", "claim_id", "claim:1"), ("claim-line:1", "code", "A")],
+                  "2026-01-01T00:02:00Z")
+    try:
+        r = sl.plan(conn, {"measures": ["paid"], "dimensions": ["line_code"], "audience": "internal"}, record=False)
+    except sqlite3.OperationalError as e:
+        r = {"status": "crashed: %s" % e}
+    check("C97-08 a claim-line dimension answers: %s %s" % (r["status"], r.get("rows")),
+          r.get("rows") == [{"line_code": "A", "paid": 100.0}])
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

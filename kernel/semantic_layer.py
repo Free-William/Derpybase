@@ -2307,7 +2307,9 @@ def _compile(conn, s, req, fields, joins, known_at):
                 for h in pth[:last_o2m + 1]:
                     if h["to"] in joined:
                         continue
-                    al = "j_" + h["to"]
+                    # NAME_RE kinds may hold - . : | = @, none legal in a bare SQL alias (C97-08): keep word
+                    # characters and number the alias so 'claim-line' and 'claim_line' never share one.
+                    al = "j%d_%s" % (len(joined), re.sub(r"\W", "_", h["to"], flags=re.ASCII))
                     prev_al = joined[h["from"]]
                     prev_at = joined_at.get(h["from"])
                     if h["cardinality"] == "one_to_many":

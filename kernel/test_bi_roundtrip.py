@@ -1598,5 +1598,124 @@ class LensRound2(unittest.TestCase):
         self.assertEqual(sorted(seen - known), [], "a [name] in emitted DAX that isn't a real name")
         self.assertTrue(any(n.endswith(" [x]") for n in seen))
 
+
+class C97Escapes(unittest.TestCase):
+    """C97 break-it repros (Antigravity, 2026-12-27): each failed on master 981c20cf."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_c97_09_bracketed_column_names_round_trip(self):
+        ir = b.new_ir("BracketModel")
+        ir["tables"].append({"name": "Sales", "columns": [{"name": "paid [USD]", "datatype": "decimal", "summarize": "sum"},
+                                                         {"name": "[code]", "datatype": "string"}, {"name": "[x", "datatype": "string"}],
+                             "measures": [], "hierarchies": [], "source": {"kind": "csv", "file": "Sales.csv"}})
+        want = ["paid [USD]", "[code]", "[x"]
+        self.assertEqual([c["name"] for c in b.import_bim(b.to_bim(ir))["tables"][0]["columns"]], want)
+        b.write_tmdl(ir, self.tmp)
+        self.assertEqual([c["name"] for c in b.import_tmdl(self.tmp)["tables"][0]["columns"]], want)
+        # Power BI's own [Name] sourceColumn (a calculated table's) still reads as Name, ']]' as ']'
+        self.assertEqual([b._unbracket(s) for s in ("[Col]", "[a]]b]", "[a]b]", "paid [USD]", "[", "[]")],
+                         ["Col", "a]b", "[a]b]", "paid [USD]", "[", ""])
+
+    def test_c97_13_gather_sql_quotes_identifiers(self):
+        ir = b.new_ir("GatherSQL")
+        ir["tables"].append({"name": 'Sales"2026', "columns": [{"name": 'amt"usd', "datatype": "decimal"},
+                                                               {"name": 'who";DROP', "datatype": "string"}],
+                             "measures": [], "hierarchies": []})
+        b.gather_pack(ir, self.tmp, sql_dialect="sqlite")
+        text = open(os.path.join(self.tmp, "derpy_gather.sql"), encoding="utf-8").read()
+        con = sqlite3.connect(":memory:")
+        con.execute('CREATE TABLE "Sales""2026" ("amt""usd" REAL, "who"";DROP" TEXT)')
+        con.execute('INSERT INTO "Sales""2026" VALUES (10.5, \'a\')')
+        body = "\n".join(ln for ln in text.splitlines() if not ln.startswith("--"))
+        stmts = [s.strip() for s in body.split(";\n") if s.strip()]
+        self.assertEqual(len(stmts), 2)
+        got = [row for s in stmts for row in con.execute(s).fetchall()]
+        self.assertIn(('Sales"2026', 'amt"usd', "rows", "", 1), got)
+        self.assertIn(('Sales"2026', 'who";DROP', "value", "a", 1), got)
+
+    def test_c97_gather_literal_names_and_source_references(self):
+        for table, source, column, want in (
+                ("Sales", {}, None, "wanted"), ("[Sales]", {}, "[code]", "wanted"),
+                ('"Sales', {}, None, "wanted"), ("[Sales", {}, None, "wanted"),
+                ("Model", {"sql_table": '"Sales"'}, "[other]", "mapped"),
+                ("Model", {"tableau_table": "[main].[Sales]"}, "[other]", "mapped")):
+            with self.subTest(table=table, source=source):
+                ir = b.new_ir("GatherNames")
+                field = {"name": "[code]", "datatype": "string"}
+                if column:
+                    field["source_column"] = column
+                ir["tables"].append({"name": table, "source": source, "columns": [field], "measures": [], "hierarchies": []})
+                b.gather_pack(ir, self.tmp, sql_dialect="sqlite")
+                with open(os.path.join(self.tmp, "derpy_gather.sql"), encoding="utf-8") as f:
+                    query = f.read()
+                con = sqlite3.connect(":memory:")
+                self.addCleanup(con.close)
+                physical = b._sql_ident("Sales" if source else table)
+                con.execute('CREATE TABLE ' + physical + ' ("[code]" TEXT, code TEXT, other TEXT)')
+                con.execute('INSERT INTO ' + physical + ' VALUES (?, ?, ?)', ("wanted", "wrong", "mapped"))
+                self.assertIn((table, "[code]", "value", want, 1), con.execute(query).fetchall())
+
+    def test_c97_14_dot_dot_is_never_a_data_file(self):
+        self.assertEqual([b._safe_file(n) for n in ("..", ".", "", " . ", "a..b", "..x")], ["__", "_", "_", "___", "a..b", "..x"])
+        ir = b.new_ir("DotDot", pbi_data_folder="C:/tmp/data")
+        ir["tables"].append({"name": "Evil", "source": {"kind": "csv", "file": ".."}, "columns": [{"name": "id", "datatype": "string"}],
+                             "measures": [], "hierarchies": [], "rows": [{"id": "1"}]})
+        self.assertNotIn(b._own_file(b._with_data_files(ir)["tables"][0]), ("..", "."))
+        for path in b.tableau_data_files(ir):
+            self.assertNotIn("..", path.split("/"), path)
+        out = os.path.join(self.tmp, "pbip")
+        b.write_pbip(ir, out)
+        for root, _dirs, files in os.walk(self.tmp):
+            self.assertTrue(os.path.realpath(root).startswith(os.path.realpath(out)) or root == self.tmp, root)
+
+    def test_c97_10_folder_refused_and_sql_escaped_in_m(self):
+        ir = b.new_ir("FolderInject", pbi_data_folder='C:/data"\n\tannotation Evil = true\n//')
+        ir["tables"].append({"name": "T", "columns": [{"name": "id", "datatype": "string"}], "measures": [], "hierarchies": []})
+        with self.assertRaisesRegex(ValueError, "data folder"):
+            b.tmdl_files(ir)
+        with self.assertRaisesRegex(ValueError, "data folder"):
+            b.to_bim(ir)
+        ir = b.new_ir("SqlNL")
+        ir["tables"].append({"name": "T", "source": {"kind": "sql", "sql": "SELECT 1\r\nFROM t\tWHERE x = '#(lf)' AND y = \"q\""},
+                             "columns": [{"name": "id", "datatype": "string"}], "measures": [], "hierarchies": []})
+        text = b.tmdl_files(ir)["tables/T.tmdl"]
+        self.assertNotIn("SELECT 1\n", text)
+        self.assertIn('"SELECT 1#(cr)#(lf)FROM t#(tab)WHERE x = \'#(#)(lf)\' AND y = ""q"""', text)
+        self.assertEqual([b._m_esc(s) for s in ("plain", 'a"b', "#(", "#x", "a\x01b")],
+                         ["plain", 'a""b', "#(#)(", "#x", "a#(0001)b"])
+
+    def test_c97_12_tableau_field_names_with_close_bracket(self):
+        ir = b.new_ir("TabBracket")
+        ir["tables"].append({
+            "name": "Sales",
+            "columns": [{"name": "region", "datatype": "string"}, {"name": "paid [USD]", "datatype": "decimal", "summarize": "sum"},
+                        {"name": "a/b (c]", "datatype": "decimal", "summarize": "sum"}],
+            "measures": [{"name": "Total Paid", "formula": "sum(Sales.paid [USD])"},
+                         {"name": "Odd ratio", "formula": "ratio(sum(Sales.paid [USD]), sum(Sales.a/b (c]))"}],
+            "hierarchies": [], "source": {"kind": "csv", "file": "Sales.csv"}, "rows": [{"region": "East", "paid [USD]": 42.0, "a/b (c]": 2.0}]})
+        root = ET.fromstring(b.to_tds(ir).encode("utf-8"))
+        names = [c.get("name") for c in root.findall("column")]
+        self.assertIn("[paid [USD]]]", names)
+        self.assertIn("[a/b (c]]]", names)
+        for col in root.findall("column"):   # no DERPY payload: the formulas must be read from the Tableau calcs alone
+            col.attrib.pop("{http://www.tableausoftware.com/xml/user}derpy", None)
+        back = b.import_tableau(ET.tostring(root, encoding="unicode"))
+        self.assertIn("paid [USD]", [c["name"] for c in back["tables"][0]["columns"]])
+        got = sorted(m.get("formula") or m.get("_opaque") or m.get("_unresolved") for t in back["tables"] for m in t["measures"])
+        self.assertEqual(got, ["ratio(sum(Sales.paid [USD]), sum(Sales.a/b (c]))", "sum(Sales.paid [USD])"])
+        twb = b.to_twb(ir, sheets=b.tableau_sheets(ir, [("Odd ratio", "Sales.region")]))
+        deps = [c.get("name") for c in ET.fromstring(twb.encode("utf-8")).findall(".//datasource-dependencies/column")]
+        self.assertIn("[paid [USD]]]", deps)
+        self.assertIn("[a/b (c]]]", deps)
+        # _tab_br's inverse; a compound name, or a file from before C97-12 with ']' left single, reads as it did
+        self.assertEqual([b._unbr(s) for s in ("[a]]b]", "[paid [USD]]]", "[paid [USD]]", "[x].[y]", "plain", "[]")],
+                         ["a]b", "paid [USD]", "paid [USD]", "x].[y", "plain", ""])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

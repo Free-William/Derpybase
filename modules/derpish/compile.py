@@ -341,6 +341,9 @@ _SQL_HELD2_WORDS = {
     "days between",
 }
 _SQL_HELD1_DATE_WORDS = {"week of", "year of"}
+# Whole-number-only SQL for multiple(); rows/targets.csv holds the templates and reasons.
+_SQL_ROUND_STEP_WORDS = {"rounded up to nearest", "rounded down to nearest"}
+_SQL_INF = "1.7976931348623157e308"
 
 
 def _sql_quote_safe(expr):
@@ -1956,6 +1959,43 @@ def _sql_truthy(expr):
     return "COALESCE((+(%s)) COLLATE BINARY NOT IN (0, 0.0, '', X''), 0)" % expr
 
 
+def _sql_round_step(word, tpl, reasons, parts, hpreds, notes, eagers, flags):
+    """multiple() in SQL. SQLite stores yes/no as 0/1, so the template alone would round a boolean that Python holds
+    (_round_ratio refuses bool); the flags say which sides are booleans."""
+    if len(parts) != 2:
+        raise NoSQL("%s takes a value and a step" % word)
+    flags = list(flags or [None, None])
+    if _MIXED_BOOLEAN in flags:
+        raise NoSQL("%s needs per-item types for mixed boolean lists" % word)
+    x, n = parts
+    xb, nb = [None if f is None else "COALESCE((%s), 0)" % f for f in flags]
+    val = fill(tpl[word], parts)
+    own = fill(reasons[word], parts + [val])
+    if xb or nb:
+        x_inf = "(typeof(%s) = 'real' AND abs(%s) > %s)" % (x, x, _SQL_INF)
+        n_inf = "(typeof(%s) = 'real' AND abs(%s) > %s)" % (n, n, _SQL_INF)
+        arms = []
+        if nb:
+            arms.append("WHEN %s THEN (CASE WHEN %s THEN 'rounding needs a finite value and step' "
+                        "WHEN %s = 0 THEN 'no step of False to round to' "
+                        "ELSE 'rounding outside numeric range' END)" % (nb, x_inf, n))
+        if xb:
+            # Python checks the step before it reads the value.
+            arms.append("WHEN %s THEN (CASE WHEN %s THEN 'rounding needs a finite value and step' "
+                        "WHEN typeof(%s) NOT IN ('integer', 'real') THEN 'rounding needs a numeric step' "
+                        "WHEN %s <= 0 THEN 'no step of ' || %s || ' to round to' "
+                        "ELSE 'rounding outside numeric range' END)" % (xb, n_inf, n, n, n))
+        bool_reason = "(CASE WHEN %s IS NULL OR %s IS NULL THEN NULL %s END)" % (x, n, " ".join(arms))
+        val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (" OR ".join(b for b in (xb, nb) if b), val)
+        own = _sql_coalesce([bool_reason, own])
+    r_col = _sql_coalesce([note for note in notes if note] + [own])
+    e_col = _sql_coalesce([egr for egr in eagers if egr])
+    hp = _sql_any_pred(hpreds)
+    if hp:
+        val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val)
+    return val, None, r_col, e_col, True
+
+
 def _bool_col_expr(flag, val, held=None):
     """Per-row 0/1 boolean tag for materialized lists/groups: 1 iff non-held integer yes/no flag."""
     if flag is None:
@@ -2273,6 +2313,9 @@ def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=
         r_col = _sql_coalesce(notes)
         e_col = _sql_coalesce(eagers)
         return val, None, r_col, e_col, True
+
+    if word in _SQL_ROUND_STEP_WORDS and word in reasons:
+        return _sql_round_step(word, tpl, reasons, parts, hpreds, notes, eagers, flags)
 
     if word in _SQL_HELD2_WORDS or word in _SQL_HELD1_DATE_WORDS:
         val = fill(tpl[word], parts)

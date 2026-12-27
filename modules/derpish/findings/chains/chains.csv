@@ -53,6 +53,7 @@ modules/derpish/packs/healthcare/steps.csv,missing stay kind,healthcare/gearwell
 modules/derpish/packs/ironsworn/steps.csv,action roll,games/ironsworn,answer,3,4,2,4,yes,,ok
 modules/derpish/packs/ironsworn/steps.csv,face danger,games/ironsworn,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/ironsworn/steps.csv,is a fair roll,games/ironsworn/workshop,answer,5,6,5,32,yes,,ok
+modules/derpish/packs/judged-events/steps.csv,verify panel,games/judged events,answer,1,2,2,4,yes,,ok
 modules/derpish/packs/ledger/steps.csv,running balances,business/ledger,answer,3,4,3,8,yes,,ok
 modules/derpish/packs/ledger/steps.csv,ever overdrawn,business/ledger,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/ledger/steps.csv,closing balance,business/ledger,answer,3,4,3,8,yes,,ok

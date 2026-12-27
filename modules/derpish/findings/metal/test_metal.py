@@ -375,10 +375,11 @@ def m14_month_boundaries(T):
 
 
 def m15_all_lowered_pack_programs():
-    """B35: lower all 77 shipped pack programs (incl. @ctx field names) and diff metal vs Python interpreter."""
+    """B35: lower all shipped pack programs (incl. @ctx field names) and diff metal vs Python interpreter."""
     import test_b35_lower_trunc as b35
     lowered, diffs = b35.check_all_lowered_programs()
-    ok(len(lowered) == 77 and not diffs,
+    actual = {(name, scope) for name, scope, _, _ in lowered}
+    ok(actual == b35.expected_lowering() and not diffs,
        "all %d lowered pack programs agree with Python interpreter (%d diffs)" % (len(lowered), len(diffs)))
 
 

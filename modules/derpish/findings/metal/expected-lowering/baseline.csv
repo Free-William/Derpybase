@@ -1,0 +1,78 @@
+program,scope
+action roll,games/ironsworn
+came back,healthcare/returns
+came by ambulance,healthcare/returns/any leg
+came by ambulance,healthcare/returns/intake
+came through the er,healthcare/population health
+can buy boxes,business/food pantry
+can open another hour,business/food pantry
+can run a box drive,business/food pantry
+check passed,calendar/booking
+cold enough,business/food pantry/food safety
+companion can help,games/ironsworn
+could have been prevented,healthcare/population health
+counts as cover,calendar
+counts as cover,healthcare/east calder/eligibility
+counts as cover,healthcare/gearwell/roster
+did you mean,more/mend
+families served,business/food pantry
+free end,calendar/booking
+free start,calendar/booking
+goes past the cap,games/ironsworn/lantern
+goes to,music/groovy
+has key,business/reporting
+is a fair roll,games/ironsworn/workshop
+is a hospital stay,healthcare/gearwell/stays
+is a match,games/ironsworn
+is a nursing home stay,healthcare/gearwell/stays
+is a six,games/tabletop/rules
+is ended,healthcare/gearwell/roster
+is frail,healthcare/population health
+is high risk,healthcare/population health
+is middling,games/tabletop/rules
+is risky,games/river bank
+is scored,games/tabletop/in character
+is the picked one,studio/suite
+known units,business/order disputes
+money spent,business/food pantry
+month level,calendar
+moved to another hospital,healthcare/gearwell/stays
+next level of,studio/suite
+on the beat,music/electronic
+pair start,calendar/booking
+person of,healthcare/returns
+points key,business/reporting
+posting amount,business/ledger
+posting sequence,business/ledger
+quarter level,calendar
+rain measured,games/rain jars
+rate at least as high,business/reporting
+rate check,business/reporting
+raw period,business/reporting
+raw person,business/reporting
+read order,business/order disputes
+read order,business/receipt scope
+read receipt,business/order disputes
+read receipt,business/receipt scope
+read revision,business/order disputes
+read revision,business/receipt scope
+read units,business/order disputes
+read units,business/receipt scope
+reading present,business/reporting
+receipt key,tables/replay
+receipt rev,tables/replay
+receipt units,tables/replay
+sample mean,business/reporting
+sample size,business/reporting
+sample value,business/reporting
+scan kind,business/library circulation
+scan loan,business/library circulation
+sent to room,music/groovy
+site name,business/reporting
+slice of,tables
+waiting rank,business/ticketing
+week level,calendar
+went on to a nursing home,healthcare/gearwell/stays
+wins key,business/reporting
+wrong number,more/lantern
+year level,calendar

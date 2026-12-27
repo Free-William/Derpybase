@@ -1,0 +1,6 @@
+key,value
+name,judged-events
+version,1
+scope,games/judged events
+needs,games|tables
+says,Score integer marks by entry after checking five submissions from five different judges. Use normalized judge IDs.

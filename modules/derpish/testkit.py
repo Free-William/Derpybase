@@ -1,5 +1,7 @@
 """Small helpers shared by the Derpish test files, kept in one place so copies don't drift (tools/dup-scan)."""
+import csv
 import os
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -34,3 +36,17 @@ def json_exact_equal(a, b):
     if isinstance(a, list) and isinstance(b, list):
         return len(a) == len(b) and all(json_exact_equal(x, y) for x, y in zip(a, b))
     return type(a) is type(b) and a == b
+
+
+def expected_lowering():
+    """Keep the shipped baseline and independent pack additions under test by name."""
+    root = Path(HERE) / "findings" / "metal" / "expected-lowering"
+    expected = set()
+    for path in sorted(root.glob("*.csv")):
+        with path.open(encoding="utf-8", newline="") as stream:
+            for row in csv.DictReader(stream):
+                key = row["program"], row["scope"]
+                if key in expected:
+                    raise ValueError(f"Duplicate lowering expectation {key} in {path}")
+                expected.add(key)
+    return expected

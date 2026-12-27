@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """B35 / C53: lower.py must resolve @ctx field names without truncating them, and every
-lowered shipped pack program (77 across 18 packs) must agree row-by-row with Python's
+lowered shipped pack program must agree row-by-row with Python's
 checked interpreter on metal (both the exact lowered-tree lane evaluator and, when a C
 compiler + numpy are installed, compiled C via to_c.CWriter)."""
 import ast
@@ -27,7 +27,7 @@ I32_MIN = -(1 << 31)
 I32_MAX = (1 << 31) - 1
 
 
-from testkit import all_packs as _all_packs
+from testkit import all_packs as _all_packs, expected_lowering
 
 
 def _i32(x):
@@ -312,14 +312,15 @@ def _can_run_c():
 def _interp_answer(T, prog_name, scope, arg, row):
     """Python's checked interpreter reference answer (missing/None and Held map to 'held', matching fuzz.answer)."""
     try:
-        v = dl.run(T, prog_name, scope, {arg: row})
+        # Both metal evaluators consume synthetic sample rows directly. Declare their state to the gate.
+        v = dl.run(T, prog_name, scope, {arg: row}, data="sandbox")
     except (TypeError, KeyError, AttributeError, ValueError, OverflowError):
         return "held"
     return "held" if isinstance(v, dl.Held) or v is None else v
 
 
 def check_all_lowered_programs(run_c=None):
-    """Lower every lowerable shipped pack program across all 18 packs and diff metal vs Python interpreter."""
+    """Lower every lowerable shipped pack program and diff metal vs Python interpreter."""
     T = dl.Language(packs=_all_packs())
     use_c = _can_run_c() if run_c is None else run_c
     metal_mod = None
@@ -405,7 +406,7 @@ class LowerFieldTruncationTest(unittest.TestCase):
 
     def test_all_lowered_pack_programs_match_interpreter(self):
         lowered, diffs = check_all_lowered_programs()
-        self.assertEqual(len(lowered), 77, "expected 77 lowerable pack programs across 18 packs")
+        self.assertEqual({(name, scope) for name, scope, _, _ in lowered}, expected_lowering())
         self.assertEqual(diffs, [], "metal vs interpreter diffs: %r" % (diffs[:5],))
 
 

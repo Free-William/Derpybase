@@ -46,7 +46,8 @@ def install(T, name, steps, gives, takes="row"):
 def interp(T, name, scope, arg, row):
     """The interpreter's answer as the metal decoder writes it: a hold (or an error the run holds) is 'held'."""
     try:
-        v = dl.run(T, name, scope, {arg: row})
+        # All callers supply synthetic probes, including the shipped-program sweep.
+        v = dl.run(T, name, scope, {arg: row}, data="sandbox")
     except (TypeError, KeyError, AttributeError, ValueError, OverflowError):
         return "held"
     return "held" if isinstance(v, dl.Held) or v is None else v

@@ -1,0 +1,2 @@
+scope,uses,says,source
+games/judged events,tables,Score integer marks by entry after checking five submissions from five different judges. Use normalized judge IDs.,B35 judged-events

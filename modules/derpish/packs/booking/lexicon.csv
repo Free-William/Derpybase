@@ -86,6 +86,45 @@ cleanup,room turnover buffers in book with buffers
 setup,room turnover buffers in book with buffers
 trim,room turnover buffers in book with buffers
 trimmed,room turnover buffers in book with buffers
+against,booking move preview
+blocked,booking move preview
+blocks,booking move preview
+clear,booking move preview
+code,booking move preview
+conflicts,booking move preview
+copies,booking move preview
+copy,booking move preview
+current,booking move preview
+destination,booking move preview
+entry,booking move preview
+finish,booking move preview
+id,booking move preview
+identity,booking move preview
+match,booking move preview
+matched,booking move preview
+matches,booking move preview
+original,booking move preview
+preview,booking move preview
+proposal,booking move preview
+reason,booking move preview
+replace,booking move preview
+schedule,booking move preview
+stable,booking move preview
+target,booking move preview
+ticket,booking move preview
+updated,booking move preview
+version,booking move preview
+why,booking move preview
+apply,booking move preview
+require,booking move validation
+nonblank,booking move validation
+blank,booking move validation
+located,booking move validation
+identified,booking move validation
+request,booking move validation
+requests,booking move validation
+complete,booking move validation
+reservation,booking move validation
 active,booking
 b,booking
 begun,booking

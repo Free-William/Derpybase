@@ -32,6 +32,14 @@ checked slot end,calendar/booking,pair,answer,the checked slot end of {1},The ch
 trim room span,calendar/booking,span,start|end,trim room span of {1},Trim a merged room interval by the setup and cleanup buffers.,B35 room buffers,approved,reconstructed,merged to master
 trim room diary,calendar/booking,room,answer,trim room diary of {1},Merge touching room spans then trim setup and cleanup minutes before searching.,B35 room buffers,approved,reconstructed,merged to master
 book with buffers,calendar/booking,first|second|rooms|duration|setup|cleanup,answer,a room for {1} and {2} from {3} for {4} with {5} setup and {6} cleanup,Find the earliest common visit with room setup and cleanup buffers and give the visit minutes.,B35 room buffers,approved,reconstructed,merged to master
+same ticket,calendar/booking,entry,answer,same ticket for {1},Match the booking id.,B35 booking move,proposed,inferred,
+old copy,calendar/booking,entry,answer,old copy for {1},Check the full original booking.,B35 booking move,proposed,inferred,
+blocks move,calendar/booking,entry,answer,blocks move for {1},Check the new room and time for overlap.,B35 booking move,proposed,inferred,
+move entry,calendar/booking,entry,answer,move entry for {1},Replace only the matching booking.,B35 booking move,proposed,inferred,
+safe move,calendar/booking,schedule|original|proposal,answer,move {2} in {1} to {3} if clear,Preview a move only for one current booking and a free room.,B35 booking move,proposed,inferred,
+move reason,calendar/booking,schedule|original|proposal,answer,check {2} in {1} against {3},Explain why a move is available or blocked.,B35 booking move,proposed,inferred,
+apply move,calendar/booking,matched|proposal|entry,answer,apply move if {1} from {3} to {2},Use the proposal for a matched entry.,B35 booking move,proposed,inferred,
+valid booking,calendar/booking,entry,answer,valid booking for {1},Require nonblank text for the ID and room and increasing whole minutes.,B35 booking move,proposed,inferred,
 rental active,calendar/booking,unit,answer,rental active of {1},Busy from pickup until return plus cleaning time.,B35 rentals,proposed,inferred,
 rental units,calendar/booking,unit,answer,rental units of {1},Quantity reserved by one booking.,B35 rentals,proposed,inferred,
 rental load,calendar/booking,booking,answer,rental load of {1},Sum busy quantities at a pickup including simultaneous pickups.,B35 rentals,proposed,inferred,

@@ -1,3 +1,4 @@
 scope,term,means,source
 calendar/booking,interval,One free span with a start minute and an end minute.,B35 pack gaps
 calendar/booking,slot,A shared appointment span of the requested minute length.,B35 pack gaps
+calendar/booking,booking,A reservation identified by a ticket ID with a room and a start and end minute.,B35 booking move

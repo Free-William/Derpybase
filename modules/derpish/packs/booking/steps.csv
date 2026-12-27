@@ -238,6 +238,58 @@ book with buffers,calendar/booking,12,invalid,not,valid
 book with buffers,calendar/booking,13,ready,each,rooms|trim room diary
 book with buffers,calendar/booking,14,visit,book one room,first|second|ready|duration
 book with buffers,calendar/booking,15,answer,held when,"invalid|visit|""need nonnegative whole minute buffers"""
+same ticket,calendar/booking,1,code,field,"entry|""id"""
+same ticket,calendar/booking,2,answer,is,code|target
+old copy,calendar/booking,1,answer,is,entry|original
+blocks move,calendar/booking,1,room,field,"entry|""room"""
+blocks move,calendar/booking,2,shared,is,room|destination
+blocks move,calendar/booking,3,left,free start,entry
+blocks move,calendar/booking,4,right,free end,entry
+blocks move,calendar/booking,5,early,less than,left|finish
+blocks move,calendar/booking,6,late,less than,begin|right
+blocks move,calendar/booking,7,overlaps,both,early|late
+blocks move,calendar/booking,8,answer,both,shared|overlaps
+move entry,calendar/booking,1,matched,same ticket,entry
+move entry,calendar/booking,2,answer,apply move,matched|proposal|entry
+apply move,calendar/booking,1,answer,either,matched|proposal|entry
+valid booking,calendar/booking,1,code,look up,"entry|""id"""
+valid booking,calendar/booking,2,room,look up,"entry|""room"""
+valid booking,calendar/booking,3,blank code,is empty,code
+valid booking,calendar/booking,4,blank room,is empty,room
+valid booking,calendar/booking,5,named,not,blank code
+valid booking,calendar/booking,6,located,not,blank room
+valid booking,calendar/booking,7,identified,both,named|located
+valid booking,calendar/booking,8,positive,positive free span,entry
+valid booking,calendar/booking,9,answer,both,identified|positive
+move reason,calendar/booking,1,request,new row,"""booking""|proposal"
+move reason,calendar/booking,2,requests,values of,request
+move reason,calendar/booking,3,complete,every where,requests|valid booking
+move reason,calendar/booking,4,checked,every where,schedule|valid booking
+move reason,calendar/booking,5,target,look up,"original|""id"""
+move reason,calendar/booking,6,new code,look up,"proposal|""id"""
+move reason,calendar/booking,7,stable,is,target|new code
+move reason,calendar/booking,8,destination,look up,"proposal|""room"""
+move reason,calendar/booking,9,begin,free start,proposal
+move reason,calendar/booking,10,finish,free end,proposal
+move reason,calendar/booking,11,matches,keep,schedule|same ticket
+move reason,calendar/booking,12,total,count,matches
+move reason,calendar/booking,13,unique,is,total|1
+move reason,calendar/booking,14,copies,count where,matches|old copy
+move reason,calendar/booking,15,current,is,copies|1
+move reason,calendar/booking,16,others,not in,schedule|matches
+move reason,calendar/booking,17,conflicts,count where,others|blocks move
+move reason,calendar/booking,18,clear,is,conflicts|0
+move reason,calendar/booking,19,room result,either,"clear|""available""|""occupied"""
+move reason,calendar/booking,20,version result,either,"current|room result|""stale"""
+move reason,calendar/booking,21,identity result,either,"unique|version result|""missing or duplicate"""
+move reason,calendar/booking,22,schedule result,either,"checked|identity result|""invalid schedule"""
+move reason,calendar/booking,23,valid,both,complete|stable
+move reason,calendar/booking,24,answer,either,"valid|schedule result|""invalid proposal"""
+safe move,calendar/booking,1,reason,move reason,schedule|original|proposal
+safe move,calendar/booking,2,allowed,is,"reason|""available"""
+safe move,calendar/booking,3,target,look up,"original|""id"""
+safe move,calendar/booking,4,updated,each,schedule|move entry
+safe move,calendar/booking,5,answer,either,allowed|updated|schedule
 rental active,calendar/booking,1,begin,field,"unit|""start"""
 rental active,calendar/booking,2,back,field,"unit|""end"""
 rental active,calendar/booking,3,delay,field,"unit|""clean"""

@@ -22,6 +22,26 @@ For each room the earliest feasible start must be a start in one of the three me
 
 Run `python3 test_booking_merge.py` from modules/derpish to check the two engines on merge cases and the generated Python against all 12,288 three-minute availability cases.
 
+## Preview a move
+
+Use the same schedule, original booking and proposal for both `safe move` and
+`move reason`. The first returns a preview in schedule order. The second
+distinguishes a valid repeat from a rejected change. Neither writes a reservation.
+
+In `examples.csv`, booking `01` moves from A to B. Ending at minute 2 works
+because booking `1` begins then. Ending at minute 3 overlaps it and leaves
+the schedule unchanged. The last row repeats the original booking.
+
+Use nonblank text for each ID and room and whole minutes with start before end.
+A proposal that breaks these rules or changes the ID returns `invalid proposal`.
+If any scheduled booking fails validation, even in another room, the result is
+`invalid schedule`. Reconcile the schedule before trusting an availability check.
+Both outcomes leave the preview unchanged. A missing, duplicate or changed
+original must also be reconciled before moving it.
+
+Run `python3 -m unittest test_booking_move` from modules/derpish to check
+the interpreter and both Python exports.
+
 ## Equipment rentals
 
 Run `rental summary` in `calendar/booking` with `rows` for one pool of three interchangeable units.

@@ -14,16 +14,31 @@ import derpish
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "data-io"))
 import readers
 
+LIB_SCOPE = "business/library circulation"
+ID_REASON = "invisible or padded characters in id"
+
+
+def _make_engines(lang):
+    key = "circulation report", LIB_SCOPE
+    ns = {}
+    exec(compiler.to_python(lang, *key), ns)
+    return (
+        lambda rows: derpish.run(lang, *key, {"rows": rows}),
+        compiler.load_python(lang, *key),
+        ns["answer"],
+    )
+
 
 class Loans(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        lang = derpish.Language(packs=["library-circulation"])
-        key = "circulation report", "business/library circulation"
-        ns = {}
-        exec(compiler.to_python(lang, *key), ns)
-        cls.engines = (lambda rows: derpish.run(lang, *key, {"rows": rows}),
-                       compiler.load_python(lang, *key), ns["answer"])
+        cls.lang = derpish.Language(packs=["library-circulation"])
+        cls.engines = _make_engines(cls.lang)
+        cls.trim_lang = derpish.Language(packs=["library-circulation"])
+        cls.trim_lang.context[(LIB_SCOPE, "loan id")] = dict(
+            cls.trim_lang.context[(LIB_SCOPE, "loan id")], value="trim"
+        )
+        cls.trim_engines = _make_engines(cls.trim_lang)
 
     def test_find_queue_without_knowing_program_name(self):
         lang = derpish.Language()
@@ -53,14 +68,23 @@ class Loans(unittest.TestCase):
         self.assertEqual(derpish.OPS["once"](None, ["B", "A", "B"]), ["A", "B"])
 
     def test_scan_loan_sql_preserves_spelling(self):
-        lang = derpish.Language(packs=["library-circulation"])
-        sql = compiler.to_sql(lang, "scan loan", "business/library circulation", "scans")
+        sql = compiler.to_sql(self.lang, "scan loan", LIB_SCOPE, "scans")
+        trim_sql = compiler.to_sql(self.trim_lang, "scan loan", LIB_SCOPE, "scans")
         keys = [("01",), ("1",), ("1.0",), ("A ",)]
         db = sqlite3.connect(":memory:")
         try:
             db.execute("CREATE TABLE scans (loan TEXT)")
             db.executemany("INSERT INTO scans VALUES (?)", keys)
-            self.assertCountEqual(db.execute(sql).fetchall(), keys)
+            # Shipped 'as written': clean spellings stay exact; padded 'A ' holds.
+            self.assertEqual(
+                db.execute(sql).fetchall(),
+                [("01", None), ("1", None), ("1.0", None), (None, ID_REASON)],
+            )
+            # Declared 'trim': clean spellings stay exact; padded 'A ' trims to 'A'.
+            self.assertEqual(
+                db.execute(trim_sql).fetchall(),
+                [("01", None), ("1", None), ("1.0", None), ("A", None)],
+            )
         finally:
             db.close()
 
@@ -75,14 +99,13 @@ class Loans(unittest.TestCase):
 
     def test_twenty_deliveries(self):
         from circulation import open_scans
-        pairs = [("A","a"), ("1","01"), ("1","+1"), ("1","1.0"), ("1.0","1.00"),
-                 ("0","-0"), ("true","TRUE"), ("A\rB","A\nB"), ("1","1 "), ("1","1")]
+        pairs = [("A", "a"), ("1", "01"), ("1", "+1"), ("1", "1.0"), ("1.0", "1.00"),
+                 ("0", "-0"), ("true", "TRUE"), ("A\rB", "A\nB"), ("1", "1 "), ("1", "1")]
         with tempfile.TemporaryDirectory() as tmp:
             for a, b in pairs:
                 scans = [(a, "out"), (a, "back")] + ([(b, "out")] if a != b else [])
                 rows = [dict(loan=x, copy="X", kind=k, day="2024-02-23",
                              due="2024-02-27" if k == "out" else "") for x, k in scans]
-                expected = {a: "closed"} if a == b else {a: "closed", b: "late"}
                 for fmt in ("csv", "jsonl"):
                     path = Path(tmp) / ("scans." + fmt)
                     with path.open("w", newline="", encoding="utf-8") as f:
@@ -95,11 +118,33 @@ class Loans(unittest.TestCase):
                                 print(json.dumps(row), file=f)
                     _, streams, holds = open_scans(str(path))
                     self.assertFalse(holds)
+                    # Raw intake preserves the exact delivered spelling.
                     self.assertEqual(streams[0].rows, rows)
-                    for run in self.engines:
-                        self.assertEqual(run(streams[0].rows), expected)
+                    if (a, b) == ("1", "1 "):
+                        # Shipped 'as written' holds padded '1 '; declared 'trim' canonicalises it to '1'.
+                        for run in self.engines:
+                            got = run(streams[0].rows)
+                            self.assertIsInstance(got, derpish.Held)
+                            self.assertIn(ID_REASON, got.note)
+                        for run in self.trim_engines:
+                            self.assertEqual(run(streams[0].rows), {"1": "closed"})
+                    elif (a, b) == ("A\rB", "A\nB"):
+                        # Inner CR/LF are Unicode Cc: held under both 'as written' and 'trim'.
+                        for run in self.engines + self.trim_engines:
+                            got = run(streams[0].rows)
+                            self.assertIsInstance(got, derpish.Held)
+                            self.assertIn(ID_REASON, got.note)
+                    else:
+                        expected = {a: "closed"} if a == b else {a: "closed", b: "late"}
+                        for run in self.engines + self.trim_engines:
+                            self.assertEqual(run(streams[0].rows), expected)
                     if (a, b) == ("1", "1.0"):
-                        _, inferred, _ = readers.open_typed(str(path), types={"day":"string", "due":"string"},
-                                                           keep_empty_text=True)
+                        _, inferred, _ = readers.open_typed(
+                            str(path), types={"day": "string", "due": "string"}, keep_empty_text=True
+                        )
                         for run in self.engines:
                             self.assertIn("not text", run(inferred[0].rows).note)
+
+
+if __name__ == "__main__":
+    unittest.main()

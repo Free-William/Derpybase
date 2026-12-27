@@ -37,6 +37,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROWS = os.path.join(HERE, "rows")
@@ -889,6 +890,30 @@ def _field(x, name):
     return x[name]
 
 
+def id_gate(x, mode):
+    """Apply a declared '<field> id' rule (rows/identity.csv): 'trim' strips edge str.isspace characters first;
+    then any remaining edge whitespace or any Unicode Cf/Cc character (including NUL, inner CR/LF/tab) is Held.
+    Non-text values pass unchanged."""
+    if isinstance(x, Held) or not isinstance(x, str):
+        return x
+    if mode == "trim":
+        x = x.strip()
+    elif mode != "as written":
+        return Held("unknown id rule %r" % (mode,), "cannot judge")
+    if x != x.strip() or any(unicodedata.category(c) in ("Cf", "Cc") for c in x):
+        return Held("invisible or padded characters in id", "cannot judge")
+    return x
+
+
+def _field_op(r, x, n):
+    v = _field(x, n)
+    if r is not None and isinstance(n, str):
+        row = r.T.ctx(n + " id", r.scope)
+        if row is not None:
+            return id_gate(v, str(ctx_value(row)))
+    return v
+
+
 def same_value(a, b):
     """Hold a Python equality that depends on treating a flag as an integer ID."""
     if isinstance(a, Held):
@@ -1289,7 +1314,7 @@ def out_of(a, b):
 
 
 OPS = {
-    "field": lambda r, x, n: _field(x, n),
+    "field": _field_op,
     "whole_field": lambda r, x, n: whole_field(x, n),
     "read_date": lambda r, t, f: _checked_date(t, f),
     "read_cents": lambda r, t: _checked_cents(t),

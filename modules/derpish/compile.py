@@ -65,6 +65,7 @@ import keyword
 import os
 import re
 import sys
+import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -114,8 +115,7 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl._with_hold_note, dl.collection_hold, dl.every_where, dl._list_holds, dl.put_together, dl.list_count, dl.not_in, dl.out_of, dl.unsure_as, dl._sort, dl._TypedGroups, dl._pile_map, dl._groups, dl._checked_date, dl.read_date, dl._checked_cents, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl._HeldType, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl._round_units, dl._round_ratio, dl._scaled_decimal, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
-           dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.whole_field, dl.is_empty, dl.add_up, dl._CountedType, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
+HELPERS = [dl._with_hold_note, dl.collection_hold, dl.every_where, dl._list_holds, dl.put_together, dl.list_count, dl.not_in, dl.out_of, dl.unsure_as, dl._sort, dl._TypedGroups, dl._pile_map, dl._groups, dl._checked_date, dl.read_date, dl._checked_cents, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl._HeldType, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl._round_units, dl._round_ratio, dl._scaled_decimal, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where, dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.id_gate, dl.whole_field, dl.is_empty, dl.add_up, dl._CountedType, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
 
 
 def _groups_by(xs, key):
@@ -124,7 +124,7 @@ def _groups_by(xs, key):
 
 # Emit imports and reserve their bindings from the same rows.
 _PY_IMPORTS = (("collections.abc", "collections.abc"), ("calendar", "calendar"), ("csv", "csv"), ("datetime", "dt"), ("decimal", "decimal"),
-               ("fractions", "fractions"), ("functools", "functools"), ("os", "os"), ("re", "re"))
+               ("fractions", "fractions"), ("functools", "functools"), ("os", "os"), ("re", "re"), ("unicodedata", "unicodedata"))
 
 
 def _uses_global(symbol):
@@ -316,7 +316,13 @@ def _py_expr(T, tpl, s, scope, frames):
             parts.append(_py_ref(a, frames))
     if T.word(s["word"], scope)[0] == "program":
         return "%s(%s)" % (_inner_name(s["word"]), ", ".join(parts))
-    return fill(tpl[s["word"]], parts)
+    code = fill(tpl[s["word"]], parts)
+    if s["word"] == "field" and len(args) == 2 and dl.arg_kind(args[1]) in ("text", "ctx"):
+        col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(T, args[1][1:], scope)))
+        mode = _id_field_mode(T, scope, col)
+        if mode is not None:
+            return "id_gate(%s, %r)" % (code, mode)
+    return code
 
 
 def load_python(T, program, scope):
@@ -1112,7 +1118,7 @@ def _row_has_reason_channel(T, program, scope, seen=None):
             args = s["args"].split("|")
             if len(args) >= 2:
                 col = _sql_const_text(T, scope, args[1])
-                if col is not None and _sql_numeric_field(T, program, scope, col):
+                if col is not None and (_id_field_mode(T, scope, col) is not None or _sql_numeric_field(T, program, scope, col)):
                     return True
         if T.program(w, scope) and _row_has_reason_channel(T, w, scope, seen):
             return True
@@ -1871,12 +1877,26 @@ def _sql_const_text(T, scope, a):
 
 def _sql_checked_field_from_scalar(kind, col, sc, layers):
     v, hp, r, e = sc
-    val, _hc, wf_r, _ec, _nmh = _sql_col_expr(kind, col, v, boolean=_row_bool_flag(layers, v))
+    val, hc, wf_r, ec, nmh = _sql_col_expr(kind, col, v, boolean=_row_bool_flag(layers, v))
     if hp is None and r is None and e is None:
-        return _layer(layers, val, held_col=None, reason=wf_r, eager=None, null_means_held=True)
+        return _layer(layers, val, held_col=hc, reason=wf_r, eager=ec, null_means_held=nmh)
     val2 = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val) if hp else val
     r2 = ("(CASE WHEN %s THEN %s ELSE %s END)" % (hp, r or "NULL", wf_r)) if hp else _sql_coalesce([r, wf_r])
-    return _layer(layers, val2, held_col=None, reason=r2, eager=e, null_means_held=True)
+    if nmh:
+        return _layer(layers, val2, held_col=None, reason=r2, eager=e, null_means_held=True)
+    hc2 = ("(CASE WHEN %s THEN 1 ELSE %s END)" % (hp, hc)) if (hp and hc) else (hp or hc)
+    return _layer(layers, val2, held_col=hc2, reason=r2, eager=e, null_means_held=False)
+
+
+def _id_field_mode(T, scope, col):
+    row = T.ctx(col + " id", scope)
+    return str(dl.ctx_value(row)) if row is not None else None
+
+
+_SQL_ID_WS = "".join(chr(i) for i in range(0x110000) if chr(i).isspace())
+_SQL_ID_BAD_NO_NUL = "".join(
+    chr(i) for i in range(1, 0x110000) if unicodedata.category(chr(i)) in ("Cf", "Cc")
+)
 
 
 def _sql_numeric_field(T, program, scope, col):
@@ -1892,6 +1912,40 @@ def _sql_col_expr(kind, col, c, boolean=None):
     # quote() drops everything after a text NUL, making distinct rejects look identical.
     shown = (f"(CASE WHEN typeof({c}) = 'text' AND instr({c}, char(0)) > 0 "
              f"THEN 'text hex ' || hex({c}) ELSE quote({c}) END)")
+    if isinstance(kind, tuple) and kind[0] == "@id column":
+        mode = kind[1]
+        if mode not in ("as written", "trim"):
+            held_cond = f"(typeof({c})='text')"
+            val = f"(CASE WHEN {held_cond} THEN NULL ELSE {c} END)"
+            hc = f"(CASE WHEN {held_cond} THEN 1 END)"
+            reason = f"(CASE WHEN {held_cond} THEN {_sql_lit('unknown id rule %r' % (mode,))} END)"
+            return val, hc, reason, None, False
+        ws_lit = _sql_lit(_SQL_ID_WS)
+        glob_lit = _sql_lit("*[" + _SQL_ID_BAD_NO_NUL + "]*")
+        reason_lit = _sql_lit("invisible or padded characters in id")
+        if _SQL_SIMPLE_REF_RE.match(c):
+            t_expr = f"trim({c}, {ws_lit})" if mode == "trim" else c
+            held_cond = (
+                f"(typeof({c})='text' AND (instr({c}, char(0)) > 0 "
+                f"OR ({t_expr} COLLATE BINARY) <> trim({t_expr}, {ws_lit}) "
+                f"OR {t_expr} GLOB {glob_lit}))"
+            )
+            val = f"(CASE WHEN {held_cond} THEN NULL WHEN typeof({c})='text' THEN {t_expr} ELSE {c} END)"
+            hc = f"(CASE WHEN {held_cond} THEN 1 END)"
+            reason = f"(CASE WHEN {held_cond} THEN {reason_lit} END)"
+        else:
+            t_expr = f"trim(_c, {ws_lit})" if mode == "trim" else "_c"
+            held_cond = (
+                f"(typeof(_c)='text' AND (instr(_c, char(0)) > 0 "
+                f"OR ({t_expr} COLLATE BINARY) <> trim({t_expr}, {ws_lit}) "
+                f"OR {t_expr} GLOB {glob_lit}))"
+            )
+            val = (f"(WITH _derpish_id(_c) AS (SELECT ({c})) "
+                   f"SELECT CASE WHEN {held_cond} THEN NULL WHEN typeof(_c)='text' THEN {t_expr} ELSE _c END FROM _derpish_id)")
+            hc = f"(WITH _derpish_id(_c) AS (SELECT ({c})) SELECT CASE WHEN {held_cond} THEN 1 END FROM _derpish_id)"
+            reason = (f"(WITH _derpish_id(_c) AS (SELECT ({c})) "
+                      f"SELECT CASE WHEN {held_cond} THEN {reason_lit} END FROM _derpish_id)")
+        return val, hc, reason, None, False
     if kind == "@numeric column":
         # SQLite ranks text and blobs above numbers. Never use that order for measurements.
         valid = f"typeof({c}) IN ('integer','real')"
@@ -2480,9 +2534,13 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, bindings, layers, table_ctx
         got = _row_get_field(target, col, tpl, reasons, layers, table_ctx, program)
         kind = tpl[word]
         if kind == "@column":
-            if not _sql_numeric_field(T, program, scope, col):
+            id_mode = _id_field_mode(T, scope, col)
+            if id_mode is not None:
+                kind = ("@id column", id_mode)
+            elif _sql_numeric_field(T, program, scope, col):
+                kind = "@numeric column"
+            else:
                 return got
-            kind = "@numeric column"
         got_sc = _row_as_scalar(got, layers, program, word)
         return _sql_checked_field_from_scalar(kind, col, got_sc, layers)
 
@@ -3419,17 +3477,24 @@ class _TableSQL:
                 got = self._trow_get_field(trow, col, program)
             kind = self.tpl[word]
             if kind == "@column":
-                if not _sql_numeric_field(self.T, program, self.scope, col):
+                id_mode = _id_field_mode(self.T, self.scope, col)
+                if id_mode is not None:
+                    kind = ("@id column", id_mode)
+                elif _sql_numeric_field(self.T, program, self.scope, col):
+                    kind = "@numeric column"
+                else:
                     return got
-                kind = "@numeric column"
             if not isinstance(got, _TScalar):
                 raise NoSQL("%s %s expects a scalar value" % (program, word))
-            val, _hc, wf_r, _ec, _nmh = _sql_col_expr(kind, col, got.val, boolean=got.boolean)
+            val, hc, wf_r, ec, nmh = _sql_col_expr(kind, col, got.val, boolean=got.boolean)
             if got.held is None and got.reason is None and got.eager is None:
-                return self._bind_scalar(val, None, wf_r, None, True)
+                return self._bind_scalar(val, hc, wf_r, ec, nmh)
             val2 = "(CASE WHEN %s THEN NULL ELSE %s END)" % (got.held, val) if got.held else val
             r2 = ("(CASE WHEN %s THEN %s ELSE %s END)" % (got.held, got.reason or "NULL", wf_r)) if got.held else _sql_coalesce([got.reason, wf_r])
-            return self._bind_scalar(val2, None, r2, got.eager, True)
+            if nmh:
+                return self._bind_scalar(val2, None, r2, got.eager, True)
+            hc2 = ("(CASE WHEN %s THEN 1 ELSE %s END)" % (got.held, hc)) if (got.held and hc) else (got.held or hc)
+            return self._bind_scalar(val2, hc2, r2, got.eager, False)
 
         # Row construction (`new row`, `with`)
         if word == "new row" and len(args) == 2:

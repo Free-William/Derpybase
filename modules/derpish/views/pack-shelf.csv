@@ -232,6 +232,7 @@ latest units,receipt-scope,2,business/receipt scope,verb
 leave out,studio-suite,1,studio/suite/answers,verb
 level,studio-suite,1,studio/suite,term
 library queue,library-circulation,2,business/library circulation,term
+loan id,library-circulation,2,business/library circulation,setting
 loan status,library-circulation,2,business/library circulation,verb
 look one level down,studio-suite,1,studio/suite/answers,verb
 lowest face,tabletop,2,games/tabletop/rules,setting

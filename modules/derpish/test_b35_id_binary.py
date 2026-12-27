@@ -268,9 +268,19 @@ class TestB35IdBinary(unittest.TestCase):
             self.assertEqual(_decode_sql_val(*got[0]), _encode_py_val(py_interp), (label, got, py_interp))
 
     def test_circulation_report_binary_grouping_864_cases_nocase_rtrim_and_encodings(self):
-        py_loaded = cp.load_python(self.lib, "circulation report", LIB_SCOPE)
+        # Isolate raw binary grouping on a fixture without the declared 'loan id' gate
+        # (matches the numeric-fixture pattern; public circulation report clean/rejected tests follow).
+        raw_lib = dl.Language(packs=["library-circulation"])
+        raw_lib.context.pop((LIB_SCOPE, "loan id"), None)
+        source = ("circulation report", LIB_SCOPE)
+        target = ("raw report", LIB_SCOPE)
+        raw_lib.programs[target] = dict(raw_lib.programs[source], program=target[0], gives="report")
+        raw_lib.steps[target] = [dict(step, program=target[0], step=str(i))
+                                 for i, step in enumerate(
+                                     (s for s in raw_lib.steps[source] if s["name"] in ("groups", "report")), 1)]
+        py_loaded = cp.load_python(raw_lib, "raw report", LIB_SCOPE)
         ns = {}
-        exec(cp.to_python(self.lib, "circulation report", LIB_SCOPE), ns)
+        exec(cp.to_python(raw_lib, "raw report", LIB_SCOPE), ns)
         py_standalone = ns["answer"]
 
         # 1. Full 144 ordered pairs x 2 event orders x 3 SQLite encodings = 864 cases under STRICT ANY COLLATE NOCASE
@@ -281,7 +291,7 @@ class TestB35IdBinary(unittest.TestCase):
             con.execute(
                 "CREATE TABLE scans(loan ANY COLLATE NOCASE, copy ANY, kind ANY, day ANY, due ANY) STRICT"
             )
-            sql = cp.checked_sql(con, "scans", self.lib, "circulation report", LIB_SCOPE)
+            sql = cp.checked_sql(con, "scans", raw_lib, "raw report", LIB_SCOPE)
             for a, b in itertools.product(IDS_12, repeat=2):
                 base_rows = [
                     {"loan": a, "copy": "X", "kind": "out", "day": "2024-02-23", "due": "2024-02-27"},
@@ -292,7 +302,7 @@ class TestB35IdBinary(unittest.TestCase):
                         {"loan": b, "copy": "X", "kind": "out", "day": "2024-02-23", "due": "2024-02-27"}
                     )
                 for order in (base_rows, list(reversed(base_rows))):
-                    expected = dl.run(self.lib, "circulation report", LIB_SCOPE, {"rows": order})
+                    expected = dl.run(raw_lib, "raw report", LIB_SCOPE, {"rows": order})
                     self.assertEqual(expected, py_loaded(order))
                     self.assertEqual(expected, py_standalone(order))
                     con.execute("DELETE FROM scans")
@@ -321,7 +331,7 @@ class TestB35IdBinary(unittest.TestCase):
             con.close()
         self.assertEqual(checked, 864)
 
-        # 2. RTRIM collation + WITHOUT ROWID with order_col + empty table
+        # 2. RTRIM collation + WITHOUT ROWID with order_col + empty table on raw grouping
         con2 = sqlite3.connect(":memory:")
         self.addCleanup(con2.close)
         con2.execute(
@@ -331,11 +341,11 @@ class TestB35IdBinary(unittest.TestCase):
         )
         # Empty table -> empty result
         self.assertEqual(
-            cp.run_sql_table(con2, "scans_rtrim", self.lib, "circulation report", LIB_SCOPE,
+            cp.run_sql_table(con2, "scans_rtrim", raw_lib, "raw report", LIB_SCOPE,
                              order_col="ord", require_raw=False),
             [],
         )
-        # Trailing space ('A' vs 'A ') and embedded NUL ('A\0x' vs 'A\0y') must stay separate under RTRIM
+        # Trailing space ('A' vs 'A ') and embedded NUL ('A\0x' vs 'A\0y') stay separate in raw grouping under RTRIM
         rows = [
             (1, "A", "X", "out", "2024-02-23", "2024-02-27"),
             (2, "A", "X", "back", "2024-02-23", ""),
@@ -346,16 +356,69 @@ class TestB35IdBinary(unittest.TestCase):
         ]
         con2.executemany("INSERT INTO scans_rtrim VALUES (?, ?, ?, ?, ?, ?)", rows)
         got2 = cp.run_sql_table(
-            con2, "scans_rtrim", self.lib, "circulation report", LIB_SCOPE,
+            con2, "scans_rtrim", raw_lib, "raw report", LIB_SCOPE,
             order_col="ord", require_raw=False,
         )
         py_rows = [
             {"loan": r[1], "copy": r[2], "kind": r[3], "day": r[4], "due": r[5]}
             for r in rows
         ]
-        exp2 = dl.run(self.lib, "circulation report", LIB_SCOPE, {"rows": py_rows})
+        exp2 = dl.run(raw_lib, "raw report", LIB_SCOPE, {"rows": py_rows})
         self.assertEqual(_encode_sql_groups(got2), _encode_py_groups(exp2))
         self.assertEqual(len(got2), 4)
+
+    def test_public_circulation_report_clean_and_rejected_keys_all_three_encodings(self):
+        # Public circulation report (shipped loan id = 'as written') across UTF-8, UTF-16le, UTF-16be
+        # and COLLATE NOCASE / COLLATE RTRIM: clean look-alikes stay distinct; padded/invisible/NUL hold.
+        clean_ids = ["A", "a", "01", "1", "\u00e9", "e\u0301", "\U0001f600", "\uff21"]
+        rejected_ids = ["A ", " A", "\ufeffA", "A\x00x", "A\x00y", "A\x00 ", "A\rB", "A\nB", "A\tB"]
+        py_loaded = cp.load_python(self.lib, "circulation report", LIB_SCOPE)
+        ns = {}
+        exec(cp.to_python(self.lib, "circulation report", LIB_SCOPE), ns)
+        py_standalone = ns["answer"]
+        clean_rows = [
+            {"loan": k, "copy": "X", "kind": "out", "day": "2024-02-23", "due": "2024-02-27"}
+            for k in clean_ids
+        ]
+        exp_clean = dl.run(self.lib, "circulation report", LIB_SCOPE, {"rows": clean_rows})
+        self.assertEqual(exp_clean, py_loaded(clean_rows))
+        self.assertEqual(exp_clean, py_standalone(clean_rows))
+        self.assertEqual(len(exp_clean), len(clean_ids))
+
+        for enc in ("UTF-8", "UTF-16le", "UTF-16be"):
+            for collation in ("NOCASE", "RTRIM"):
+                con = sqlite3.connect(":memory:")
+                con.execute(f"PRAGMA encoding = '{enc}'")
+                con.execute(
+                    f"CREATE TABLE scans(loan ANY COLLATE {collation}, copy ANY, kind ANY, day ANY, due ANY) STRICT"
+                )
+                sql = cp.checked_sql(con, "scans", self.lib, "circulation report", LIB_SCOPE)
+                con.executemany(
+                    "INSERT INTO scans VALUES (?, ?, ?, ?, ?)",
+                    [(r["loan"], r["copy"], r["kind"], r["day"], r["due"]) for r in clean_rows],
+                )
+                got_clean = con.execute(sql).fetchall()
+                self.assertEqual(len(got_clean), len(clean_ids), (enc, collation, got_clean))
+                self.assertEqual(dict(_encode_sql_groups(got_clean)), dict(_encode_py_groups(exp_clean)))
+
+                for bad in rejected_ids:
+                    bad_rows = [
+                        {"loan": "A", "copy": "X", "kind": "out", "day": "2024-02-23", "due": "2024-02-27"},
+                        {"loan": bad, "copy": "X", "kind": "out", "day": "2024-02-23", "due": "2024-02-27"},
+                    ]
+                    exp_bad = dl.run(self.lib, "circulation report", LIB_SCOPE, {"rows": bad_rows})
+                    self.assertIsInstance(exp_bad, dl.Held, (enc, collation, bad))
+                    self.assertIn("invisible or padded characters in id", exp_bad.note)
+                    self.assertEqual(py_loaded(bad_rows), exp_bad)
+                    self.assertEqual(py_standalone(bad_rows), exp_bad)
+                    con.execute("DELETE FROM scans")
+                    con.executemany(
+                        "INSERT INTO scans VALUES (?, ?, ?, ?, ?)",
+                        [(r["loan"], r["copy"], r["kind"], r["day"], r["due"]) for r in bad_rows],
+                    )
+                    got_bad = con.execute(sql).fetchall()
+                    self.assertEqual(got_bad, [(None, None, None, exp_bad.note)], (enc, collation, bad, got_bad))
+                con.close()
 
     def test_group_each_pile_mixed_types_and_held_keys_order(self):
         # Verify mixed text '1' vs int 1 stay separate and held keys sort last in input order

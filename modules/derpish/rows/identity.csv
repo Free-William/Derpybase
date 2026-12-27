@@ -1,0 +1,2 @@
+rule,applies_to,canonical_when,otherwise,reason,marks
+identity-canonical-or-held,"every field a pack declares with a '<field> id' context row",the row's value is trim (edge whitespace removed; nothing else changes),Held,invisible or padded characters in id,"padded: a str.isspace character at either end; invisible: a Unicode Cf or Cc character anywhere, NUL included (Cc covers inner CR, LF and tab); inner ordinary spaces, accents and emoji are kept as written; text only, a stored number passes unchanged; no case or width folding"

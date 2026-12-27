@@ -401,6 +401,6 @@ loan-3,circulation report,csv|jsonl,interp|loaded|standalone,"[""1"", ""1.0""]",
 loan-4,circulation report,csv|jsonl,interp|loaded|standalone,"[""1.0"", ""1.00""]","{""1.0"": ""closed"", ""1.00"": ""late""}"
 loan-5,circulation report,csv|jsonl,interp|loaded|standalone,"[""0"", ""-0""]","{""0"": ""closed"", ""-0"": ""late""}"
 loan-6,circulation report,csv|jsonl,interp|loaded|standalone,"[""true"", ""TRUE""]","{""true"": ""closed"", ""TRUE"": ""late""}"
-loan-7,circulation report,csv|jsonl,interp|loaded|standalone,"[""A\rB"", ""A\nB""]","{""A\rB"": ""closed"", ""A\nB"": ""late""}"
-loan-8,circulation report,csv|jsonl,interp|loaded|standalone,"[""1"", ""1 ""]","{""1"": ""closed"", ""1 "": ""late""}"
+loan-7,circulation report,csv|jsonl,interp|loaded|standalone,"[""A\rB"", ""A\nB""]","{""hold"": [""cannot judge"", ""invisible or padded characters in id""]}"
+loan-8,circulation report,csv|jsonl,interp|loaded|standalone,"[""1"", ""1 ""]","{""hold"": [""cannot judge"", ""invisible or padded characters in id""]}"
 loan-9,circulation report,csv|jsonl,interp|loaded|standalone,"[""1"", ""1""]","{""1"": ""closed""}"

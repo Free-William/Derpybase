@@ -1,2 +1,3 @@
 scope,key,kind,value,source
 business/library circulation,cutoff,day,2024-03-01,B35 library circulation
+business/library circulation,loan id,text,as written,identity-canonical-or-held (cloud.000570 ruling 1)

@@ -28,6 +28,7 @@ jobs:
         run: python modules/derpish/test_derpish.py
       - name: Ticketing replay and input checks
         run: python modules/derpish/test_ticketing.py
+      - run: python modules/derpish/test_b35_held_ops.py
       - name: B35 differential corpus
         run: python modules/derpish/test_b35_probes.py
       - name: Fact guarantees (std-R10, facts.csv checked on generated data)

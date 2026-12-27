@@ -114,7 +114,7 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl.unsure_as, dl._sort, dl._TypedGroups, dl._pile_map, dl._groups, dl._checked_date, dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl._HeldType, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl._round_units, dl._round_ratio, dl._scaled_decimal, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
+HELPERS = [dl._list_holds, dl.put_together, dl.list_count, dl.not_in, dl.out_of, dl.unsure_as, dl._sort, dl._TypedGroups, dl._pile_map, dl._groups, dl._checked_date, dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl._HeldType, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl._round_units, dl._round_ratio, dl._scaled_decimal, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
            dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.whole_field, dl.is_empty, dl.add_up, dl._CountedType, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
 
 
@@ -2807,6 +2807,20 @@ class _TableSQL:
         return _TRel(rel.kind, rel.cte, rel.alias, rel.where, state.held, state.reason,
                      state.eager, rel.boolean)
 
+    def _hold_list_items(self, rel):
+        """Promote held scalar items before count or set difference can erase them."""
+        if rel.kind != "scalar":
+            return rel
+        alias = rel.alias or self.next_alias()
+        cond = self._rel_cond(rel, alias, alias + ".h IS NOT NULL")
+        reason = _group_reasons("COALESCE(%s.r, 'held list item')" % alias,
+                                _q(rel.cte), alias, cond)
+        held = "EXISTS (SELECT 1 FROM %s AS %s WHERE %s)" % (_q(rel.cte), alias, cond)
+        state = self._wrap_rel_hold(rel, "NULL", "(CASE WHEN %s THEN 1 END)" % held,
+                                    reason, None, False)
+        return _TRel(rel.kind, rel.cte, rel.alias, rel.where, state.held, state.reason,
+                     state.eager, rel.boolean)
+
     def _wrap_rel_hold(self, rel, val, h_col, r_col, e_col, nmh):
         if not rel.held:
             return self._bind_scalar(val, h_col, r_col, e_col, nmh)
@@ -3390,11 +3404,9 @@ class _TableSQL:
             if not isinstance(rel, _TRel):
                 raise NoSQL("count expects a table/list in %s" % program)
             alias = rel.alias or self.next_alias()
+            rel = self._hold_list_items(rel)
             q = "(SELECT COUNT(*) FROM %s)" % self._from_rel_scoped(rel, alias)
-            got = self._wrap_rel_hold(rel, q, None, None, None, False)
-            if word in ("any where", "every where"):
-                got.boolean = "1"
-            return got
+            return self._wrap_rel_hold(rel, q, None, None, None, False)
 
         if word in ("count where", "any where", "every where"):
             rel = self._eval_arg(args[0], "list", frames)
@@ -3602,6 +3614,8 @@ class _TableSQL:
             b_rel = self._eval_arg(args[1], "list", frames)
             if not (isinstance(a_rel, _TRel) and isinstance(b_rel, _TRel) and a_rel.kind == "scalar" and b_rel.kind == "scalar"):
                 raise NoSQL("not in requires two scalar lists in SQL (%s)" % program)
+            a_rel = self._hold_list_items(a_rel)
+            b_rel = self._hold_list_items(b_rel)
             aa, ba = a_rel.alias or self.next_alias(), b_rel.alias or self.next_alias()
             gid_match = ('%s."derpish gid" = %s."derpish gid" AND (' % (aa, ba)) if self.gid else "("
             anti = (
@@ -3616,7 +3630,8 @@ class _TableSQL:
             body = "SELECT %s%s.ord, %s.v, %s.h, %s.r, %s.e FROM %s AS %s WHERE %s" % (
                 gid_sel, aa, aa, aa, aa, aa, _q(a_rel.cte), aa, cond)
             hp = _sql_any_pred([a_rel.held, b_rel.held])
-            r_col = _sql_coalesce([a_rel.reason, b_rel.reason])
+            notes = "(SELECT %s AS note UNION ALL SELECT %s)" % (a_rel.reason, b_rel.reason)
+            r_col = _group_reasons("issues.note", notes, "issues", "issues.note IS NOT NULL")
             e_col = _sql_coalesce([a_rel.eager, b_rel.eager])
             return _TRel("scalar", self._add_cte(body), held=hp, reason=r_col, eager=e_col, boolean=a_rel.boolean)
 

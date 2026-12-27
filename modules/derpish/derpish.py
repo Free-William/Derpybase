@@ -366,8 +366,10 @@ def _day(d, what):
 
 def days_after(d, n):
     """The day n days after d (gap speedrun G2, 2026-12-19); past the last day there is, it holds."""
+    if type(n) is not int:
+        return Held("days after needs a whole number of days", "cannot judge")
     try:
-        return d + dt.timedelta(days=int(n))
+        return d + dt.timedelta(days=n)
     except (OverflowError, ValueError):
         return Held("no day %s days after %s" % (n, d), "cannot judge")
 
@@ -1222,6 +1224,37 @@ def _sort(xs):
     return held_last(list({(type(x), x): x for x in xs}.values()))
 
 
+def _list_holds(*lists):
+    """Collect holds at the level the operation consumes, including a held list."""
+    errors = [item for xs in lists for item in ([xs] if isinstance(xs, Held) else xs)
+              if isinstance(item, Held)]
+    return Held.join(errors) if errors else None
+
+
+def put_together(xss):
+    error = _list_holds(xss)
+    # A held list prevents the union. Held elements of a known list stay in the union.
+    return error if error is not None else _sort(x for xs in xss for x in xs)
+
+
+def list_count(xs):
+    error = _list_holds(xs)
+    return error if error is not None else len(xs)
+
+
+def not_in(xs, ys):
+    error = _list_holds(xs, ys)
+    return error if error is not None else [x for x in xs if x not in ys]
+
+
+def out_of(a, b):
+    if isinstance(a, bool) or isinstance(b, bool):
+        return Held("out of needs numbers, not flags", "cannot judge")
+    if b == 0:
+        return Held("out of nothing", "cannot judge")
+    return fractions.Fraction(a) / fractions.Fraction(b)
+
+
 OPS = {
     "field": lambda r, x, n: _field(x, n),
     "whole_field": lambda r, x, n: whole_field(x, n),
@@ -1238,9 +1271,9 @@ OPS = {
     "day_of_month": lambda r, m, n: day_of_month(m, n),
     "each": lambda r, xs, p: [r.one(p, x) for x in xs],
     "keep": lambda r, xs, p: [x for x in xs if r.one(p, x)],
-    "put_together": lambda r, xss: _sort([x for xs in xss for x in xs]),
+    "put_together": lambda r, xss: put_together(xss),
     "once": lambda r, xs: _sort(xs),
-    "count": lambda r, xs: len(xs),
+    "count": lambda r, xs: list_count(xs),
     "group": lambda r, xs, p: _groups(xs, lambda x: r.one(p, x)),
     "count_each": lambda r, g: _pile_map((k, len(v)) for k in group_keys(g) for v in [g[k]]),
     "keys_of": lambda r, g: group_keys(g),
@@ -1287,7 +1320,7 @@ OPS = {
     "do_": lambda r, what: {"act": "do", "what": what},
     "message": lambda r, who, what, how: {"act": "message", "who": who, "what": what, "how": how},
     "days_after_within": lambda r, a, b, n: _held3(lambda a, b, n: 0 <= (a - b).days <= n, "days after within")(a, b, n),
-    "not_in": lambda r, xs, ys: [x for x in xs if x not in ys],
+    "not_in": lambda r, xs, ys: not_in(xs, ys),
     "rounded_down_to": _held2(lambda x, p: rounded_dir(x, p, "down"), "rounded down to places"),
     "rounded_up_to": _held2(lambda x, p: rounded_dir(x, p, "up"), "rounded up to places"),
     "rounded_up_to_multiple": _held2(lambda x, n: multiple(x, n, "up"), "rounded up to nearest"),
@@ -1343,7 +1376,7 @@ OPS = {
     "larger_of": _held2(lambda a, b: max(a, b), "larger of"),
     "both": lambda r, a, b: _both(a, b),
     "any_of": lambda r, a, b: _any_of(a, b),
-    "out_of": _held2(lambda a, b: Held("out of nothing", "cannot judge") if b == 0 else fractions.Fraction(a) / fractions.Fraction(b), "out of"),
+    "out_of": _held2(out_of, "out of"),
     "look_up": lambda r, g, k: g[k] if isinstance(g, collections.abc.Mapping) and k in g else Held("nothing kept under %r" % (k,), "missing"),
     "at_least": _held2(lambda a, b: a >= b, "at least"),
     "with_": lambda r, x, k, v: dict(x, **{k: v}),

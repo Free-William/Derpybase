@@ -1253,6 +1253,23 @@ def put_together(xss):
     return error if error is not None else _sort(x for xs in xss for x in xs)
 
 
+def _with_hold_note(value):
+    if isinstance(value, Held) and value.note is None:
+        return type(value)("held, no reason given", value.kind)
+    return value
+
+
+def every_where(xs, predicate):
+    """Visit every row so an earlier no cannot hide a later hold."""
+    if isinstance(xs, Held):
+        return _with_hold_note(xs)
+    if not isinstance(xs, list):
+        return False
+    results = [_with_hold_note(x if isinstance(x, Held) else predicate(x)) for x in xs]
+    error = _list_holds(results)
+    return error if error is not None else all(results)
+
+
 def list_count(xs):
     error = _list_holds(xs)
     return error if error is not None else len(xs)
@@ -1305,7 +1322,7 @@ OPS = {
     "oldest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[0] if xs else Held("nothing to take the oldest of"),
     "count_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]),
     "any_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]) >= 1,
-    "every_where": lambda r, xs, p: xs if isinstance(xs, Held) else isinstance(xs, list) and len([x for x in xs if r.one(p, x)]) == len(xs),
+    "every_where": lambda r, xs, p: every_where(xs, lambda x: r.one(p, x)),
     "share_where": lambda r, xs, p: xs if isinstance(xs, Held) else Held("out of nothing", "cannot judge") if not xs else fractions.Fraction(len([x for x in xs if r.one(p, x)]), len(xs)),
     "average_of": lambda r, xs: counted_total(xs, average=True),
     "count_different": lambda r, xs: len({(type(x), x) for x in xs}),
@@ -1448,7 +1465,7 @@ def collection_hold(*values):
     """Check only whole list/group slots. A held element belongs to its word."""
     for value in values:
         if isinstance(value, Held):
-            return value
+            return _with_hold_note(value)
     if any(value is None for value in values):
         return Held("missing collection", "missing")
 

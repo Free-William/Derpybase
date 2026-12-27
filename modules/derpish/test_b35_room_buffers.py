@@ -129,7 +129,13 @@ class TestB35RoomBuffers(unittest.TestCase):
         for mode, fn, H in self.paths:
             got = fn(first=free, second=free, rooms=bad_rooms, duration=2, setup=1, cleanup=1)
             self.assertIsInstance(got, H, (mode, got))
-            self.assertEqual(got.note, "check duration and free intervals", (mode, got))
+            self.assertEqual(got.note, "start 'bad' is not a whole number", (mode, got))
+            self.assertEqual(got.kind, "cannot judge", mode)
+            # A well-typed but reversed interval still needs the booking-level diagnostic.
+            reversed_rooms = [{"name": "A", "diary": [{"start": 11, "end": 10}]}]
+            invalid = fn(first=free, second=free, rooms=reversed_rooms, duration=2, setup=1, cleanup=1)
+            self.assertIsInstance(invalid, H, mode)
+            self.assertEqual(invalid.note, "check duration and free intervals", (mode, invalid))
 
         # Blank room name holds and duplicate room names ask cleanly
         for mode, fn, H in self.paths:

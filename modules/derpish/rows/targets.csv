@@ -90,7 +90,7 @@ look up,python,"({1}[{2}] if isinstance({1}, collections.abc.Mapping) and {2} in
 oldest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the oldest of'))",,
 count where,python,len([x for x in {1} if {2}(x)]),,
 any where,python,(len([x for x in {1} if {2}(x)]) >= 1),,"Python: held answers count as no, as keep does"
-every where,python,"({1} if isinstance({1}, Held) else (isinstance({1}, list) and len([x for x in {1} if {2}(x)]) == len({1})))",,"Python: held answers count as no, as keep does"
+every where,python,"every_where({1}, {2})",,"Preserve held items and predicate reasons even after a no. A NULL note becomes held, no reason given"
 share where,python,"({1} if isinstance({1}, Held) else (Held('out of nothing', 'cannot judge') if not {1} else __import__('fractions').Fraction(len([x for x in {1} if {2}(x)]), len({1}))))",,
 average of,python,"counted_total({1}, average=True)",,
 count by,python,"_pile_map((k, len(v)) for k, v in groups_by({1}, {2}).items())",,

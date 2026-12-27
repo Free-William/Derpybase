@@ -48,7 +48,17 @@ class Booking(unittest.TestCase):
                         with self.subTest(path=path, rooms=rooms):
                             result = book(rooms)
                             self.assertIsInstance(result, held)
-                            self.assertIn("room name", result.note)
+                            if row is None:
+                                expected = held("missing collection", "missing")
+                            elif "name" not in row:
+                                expected = held("nothing kept under 'name'", "missing")
+                            elif isinstance(bad, held):
+                                expected = bad
+                            elif bad is None or isinstance(bad, str):
+                                expected = held("room name needs nonblank text")
+                            else:
+                                expected = held("%s is not text" % bad, "cannot judge")
+                            self.assertEqual(result, expected)
             for diary in [None, 1, True, {}, "", [{}]]:
                 with self.subTest(path=path, diary=diary):
                     self.assertIsInstance(book([dict(name="A", diary=diary), good]), held)

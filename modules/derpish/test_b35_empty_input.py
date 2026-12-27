@@ -26,6 +26,9 @@ class EmptyInput(unittest.TestCase):
                     args = [[] for _ in slots]
                     args[i] = hold
                     self.assertIs(runner.op(row["op"], args, slots), hold)
+                    args[i] = d.Held(None, "missing")
+                    result = runner.op(row["op"], args, slots)
+                    self.assertEqual((result.note, result.kind), ("held, no reason given", "missing"))
                     args[i] = None
                     self.assertEqual(runner.op(row["op"], args, slots).kind, "missing")
         self.assertEqual(norm_held(runner.op("count", [[hold]], ["list"])), norm_held(hold))

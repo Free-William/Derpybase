@@ -1,0 +1,2 @@
+rule,scope,required,source
+held is never a value,all core operations,"Preserve Held with its reason in the answer or holds pile. Never silently discard it or count it as false. For whole lists and groups, replace a NULL note with ""held, no reason given"" and keep the kind.",cloud.000560

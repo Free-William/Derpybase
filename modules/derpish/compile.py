@@ -114,7 +114,7 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl.collection_hold, dl._list_holds, dl.put_together, dl.list_count, dl.not_in, dl.out_of, dl.unsure_as, dl._sort, dl._TypedGroups, dl._pile_map, dl._groups, dl._checked_date, dl.read_date, dl._checked_cents, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl._HeldType, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl._round_units, dl._round_ratio, dl._scaled_decimal, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
+HELPERS = [dl._with_hold_note, dl.collection_hold, dl.every_where, dl._list_holds, dl.put_together, dl.list_count, dl.not_in, dl.out_of, dl.unsure_as, dl._sort, dl._TypedGroups, dl._pile_map, dl._groups, dl._checked_date, dl.read_date, dl._checked_cents, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl.day_of_month, dl.share_out, dl.divided_by, dl._HeldType, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl._round_units, dl._round_ratio, dl._scaled_decimal, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where,
            dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.whole_field, dl.is_empty, dl.add_up, dl._CountedType, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
 
 
@@ -1839,11 +1839,11 @@ def _sql_value(T, tpl, reasons, program, scope, name, bindings, layers=None, tab
     return got
 
 
-def _group_reasons(expr, source, alias, condition):
+def _group_reasons(expr, source, alias, condition, join=""):
     # Order the distinct inputs before aggregation for SQLite before 3.44.
     return ("(SELECT group_concat(issue, '; ') FROM "
-            "(SELECT DISTINCT (%s) COLLATE BINARY AS issue FROM %s AS %s "
-            "WHERE %s ORDER BY issue))" % (expr, source, alias, condition))
+            "(SELECT DISTINCT (%s) COLLATE BINARY AS issue FROM %s AS %s%s "
+            "WHERE %s ORDER BY issue))" % (expr, source, alias, join, condition))
 
 
 def _sql_eval_arg(T, tpl, reasons, program, scope, p, a, sl, bindings, layers, table_ctx, call_stack):
@@ -3649,9 +3649,35 @@ class _TableSQL:
                 sj = self._s_join(alias, cond) if self.depth > 0 else ""
                 q = "(NOT EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s))" % (_q(cur_rel.cte), alias, sj, cond)
             # All three predicates visit every item, even after EXISTS is
-            # settled. Ordinary holds count as false. The first eager error
+            # settled. Every where also preserves ordinary holds. The first eager error
             # in list order invalidates the entire answer.
-            cur_rel = self._with_item_errors(cur_rel, alias, cur_rel.cte, cur_rel.where, pred.eager)
+            eager = pred.eager
+            scalar_items = word == "every where" and cur_rel.kind == "scalar"
+            if scalar_items and eager:
+                eager = "CASE WHEN %s.h IS NULL THEN %s END" % (alias, eager)
+            cur_rel = self._with_item_errors(cur_rel, alias, cur_rel.cte, cur_rel.where, eager)
+            if word == "every where" and cur_rel.held:
+                note = "COALESCE(%s, 'held, no reason given')" % (cur_rel.reason or "NULL")
+                cur_rel = _TRel(cur_rel.kind, cur_rel.cte, cur_rel.alias, cur_rel.where,
+                                cur_rel.held, note, cur_rel.eager, cur_rel.boolean)
+            if word == "every where" and (scalar_items or pred.held):
+                # Match every_where: a held item replaces the predicate on that
+                # item. Collect both sources together for global ordering and dedup.
+                issue = pred.held or "0"
+                note = "COALESCE(%s, 'held, no reason given')" % (pred.reason or "NULL")
+                if scalar_items:
+                    issue = "(%s.h IS NOT NULL OR (%s))" % (alias, issue)
+                    note = ("CASE WHEN %s.h IS NOT NULL THEN COALESCE(%s.r, 'held, no reason given') "
+                            "ELSE %s END" % (alias, alias, note))
+                cond = self._rel_cond(cur_rel, alias, issue)
+                sj = self._s_join(alias, cond, note) if self.depth > 0 else ""
+                source = _q(cur_rel.cte)
+                held = "EXISTS (SELECT 1 FROM %s AS %s%s WHERE %s)" % (source, alias, sj, cond)
+                notes = _group_reasons(note, source, alias, cond, sj)
+                state = self._wrap_rel_hold(cur_rel, "NULL", "CASE WHEN %s THEN 1 END" % held,
+                                            notes, None, False)
+                cur_rel = _TRel(cur_rel.kind, cur_rel.cte, held=state.held,
+                                reason=state.reason, eager=state.eager)
             got = self._wrap_rel_hold(cur_rel, q, None, None, None, False)
             if word in ("any where", "every where"):
                 got.boolean = "1"

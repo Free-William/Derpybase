@@ -64,12 +64,23 @@ class BookingMove(unittest.TestCase):
                     else:
                         copy[field] = value
                     return copy
+                # A known mismatch rejects the proposal. An undecidable
+                # predicate instead carries its Held reason through every where.
+                note = None
+                if field in ("start", "end"):
+                    note = (f"{field} is blank" if value is missing or value is None
+                            else f"{field} {value!r} is not a whole number")
+                elif value is missing:
+                    note = f"nothing kept under '{field}'"
+                elif value is not None and not isinstance(value, str):
+                    note = f"{value} is not text"
                 for schedule in ([old], [old, other]):
-                    cases.append((schedule, change(proposed), "invalid proposal"))
-                cases.append(([old, change(other)], proposed, "invalid schedule"))
+                    cases.append((schedule, change(proposed), "invalid proposal",
+                                  None if field == "id" and value is not missing else note))
+                cases.append(([old, change(other)], proposed, "invalid schedule", note))
         for start in (2, 4):
-            cases.append(([old, dict(other, start=start, end=2)], proposed, "invalid schedule"))
-        cases.append(([old, dict(other, room="C", end=None)], proposed, "invalid schedule"))
+            cases.append(([old, dict(other, start=start, end=2)], proposed, "invalid schedule", None))
+        cases.append(([old, dict(other, room="C", end=None)], proposed, "invalid schedule", "end is blank"))
         blank = dict(old, id="")
         for name in ("safe move", "move reason"):
             key = name, "calendar/booking"
@@ -77,11 +88,16 @@ class BookingMove(unittest.TestCase):
             exec(compiler.to_python(lang, *key), standalone)
             for run in (lambda **kw: d.run(lang, *key, kw, data="sandbox"),
                         compiler.load_python(lang, *key), standalone["answer"]):
-                for schedule, proposal, reason in cases + [([blank], blank, "invalid proposal")]:
+                for schedule, proposal, reason, note in cases + [([blank], blank, "invalid proposal", None)]:
                     inputs = dict(schedule=schedule, original=schedule[0], proposal=proposal)
                     before = json.dumps(inputs)
                     expected = schedule if name == "safe move" else reason
-                    self.assertEqual(run(**inputs), expected, before)
+                    result = run(**inputs)
+                    if note is None:
+                        self.assertEqual(result, expected, before)
+                    else:
+                        self.assertIsInstance(result, d.Held, before)
+                        self.assertEqual(result.note, note, before)
                     self.assertEqual(json.dumps(inputs), before)
 
     def test_discover_booking(self):

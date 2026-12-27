@@ -33,10 +33,11 @@ because booking `1` begins then. Ending at minute 3 overlaps it and leaves
 the schedule unchanged. The last row repeats the original booking.
 
 Use nonblank text for each ID and room and whole minutes with start before end.
-A proposal that breaks these rules or changes the ID returns `invalid proposal`.
-If any scheduled booking fails validation, even in another room, the result is
-`invalid schedule`. Reconcile the schedule before trusting an availability check.
-Both outcomes leave the preview unchanged. A missing, duplicate or changed
+A definite rejection such as a changed ID or a reversed interval returns
+`invalid proposal` or `invalid schedule` and leaves the preview unchanged.
+If validation cannot decide, both programs return Held with the field reason.
+For example, a missing proposal ID holds, as does a blank end minute in any
+room. Reconcile the input before trusting an availability check. A missing, duplicate or changed
 original must also be reconciled before moving it.
 
 Run `python3 -m unittest test_booking_move` from modules/derpish to check

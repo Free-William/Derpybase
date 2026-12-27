@@ -23,14 +23,14 @@ class ReviewerReport(unittest.TestCase):
             ([a], [dict(other, id="\tA")], "spaces around finding id"),
             ([], [dict(other, id="A\u00a0")], "spaces around finding id"),
             ([dict(a, id="A B")], [dict(other, id="A B")], ["A B"]),
-            ([dict(a, id=7)], [], "id and verdict require nonblank text"),
-            ([], [dict(a, verdict=False)], "id and verdict require nonblank text"),
+            ([dict(a, id=7)], [], "7 is not text"),
+            ([], [dict(a, verdict=False)], "False is not text"),
             ([], [], []), ([a], [b], []), ([a], [a], []),
             ([a, dict(a, notes="edit"), b], [other, other], ["A"]),
             ([other, b], [dict(b, verdict="yes"), a], ["A", "B"]),
             ([a, other], [], None), ([b], [other, a], None),
             ([a], [other, a], None), ([a, other], [a], None),
-            ([dict(a, id=" ")], [b], None), ([a], [dict(b, verdict=None)], None),
+            ([dict(a, id=" ")], [b], "id and verdict require nonblank text"), ([a], [dict(b, verdict=None)], None),
             ([{}], [], None), ([], [{"id": "A"}], None),
         ]:
             with self.subTest(left=left, right=right):

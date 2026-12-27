@@ -15,7 +15,7 @@ Read only these, at these versions (SHA-256 of the file as generated or committe
 | `STATUS.md` | What exists and what has run | `4bfbf57543d92671…` |
 | `AGENTS.md` | What an assistant is told | `77f99b08111f1c68…` |
 | `docs/01-the-tour.md` | The flagship test's first page | `ac8583458d54d25d…` |
-| `kernel/README.md` | The code a newcomer can run | `b219cdccfe709c99…` |
+| `kernel/README.md` | The code a newcomer can run | `18e4272e28f15c3f…` |
 
 ## The questions
 

@@ -431,7 +431,8 @@ def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
                 conn.execute("SELECT 1 FROM admitted_batches WHERE batch_id = ?", (batch_id,)).fetchone() or \
                 K._time_problem(conn, learned_at) or getattr(conn, "approval", "origin") != "origin" or \
                 any(K._name_problem("entity ID", r[2]) or K._name_problem("attribute name", r[3])
-                    or (r[2][:5] in ("term:", "edge:") and K._name_problem("name", r[2][5:])) for r in data):
+                    or (r[2][:5] in ("term:", "edge:") and K._name_problem("name", r[2][5:]))
+                    or r[6] not in K.ORIGINS for r in data):
             return K.admit(conn, batch_id, learned_at)   # the paths this fork doesn't lower: the kernel answers
         ihash = K._input_hash(data, policy)
         data = sorted(data, key=K._authority(policy))
@@ -467,7 +468,7 @@ def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
             n_admit = {}
             for r, o in zip(data, out):
                 if gate[o]["kind"] == "admit":
-                    n_admit[(r[2], r[3], r[7] or "")] = n_admit.get((r[2], r[3], r[7] or ""), 0) + 1
+                    n_admit[(r[2], r[3])] = n_admit.get((r[2], r[3]), 0) + 1
             cur = {(e, a, vf) for e, a, vf in conn.execute("SELECT entity, attr, IFNULL(valid_from, '') FROM current")}
             cur_ea = {(e, a) for e, a, _vf in cur}
             # the store form is the gate row's own: 'as given' or 'nothing' (a declared blank), per gate.csv
@@ -485,9 +486,9 @@ def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
                     item = ("hold", (r, o))
                 elif kind == "admit":
                     key = (r[2], r[3], r[7] or "")
-                    # a key with any stored value of its attribute, at any start, goes through the kernel's own step:
-                    # a period overlapping another start trims it (kernel v0.3.9, blind read BUG-02)
-                    kind = "slow" if key[:2] in cur_ea or n_admit[key] > 1 else "fresh"
+                    # a key with any stored value of its attribute, or multiple admitted rows for the attribute in this
+                    # batch, goes through the kernel's own step so overlapping periods trim identically (BUG-02; C91)
+                    kind = "slow" if key[:2] in cur_ea or n_admit[key[:2]] > 1 else "fresh"
                     (slow if kind == "slow" else fresh).append(r)
                     item = (kind, r)
                 else:

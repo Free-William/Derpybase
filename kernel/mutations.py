@@ -232,7 +232,7 @@ MUTATIONS = [
     ("cold 5: a closed store takes a second write at the same time",
      'if writes_store and getattr(conn, "same_time", "open") == "closed" and', 'if False and'),
     ("cold 6: values() keys proposals without their period",
-     'rows = _approved_only(rows, lambda r: (r[0], r[1], r[5]), lambda r: r[3], "")',
+     'rows = _approved_only(rows, lambda r: (r[0], r[1], r[5]), lambda r: r[3], "", span=lambda r: (r[5], r[6]))',
      'rows = _approved_only(rows, lambda r: (r[0], r[1]), lambda r: r[3], "")'),
     ("cold 7: overlapping periods in one batch aren't a conflict",
      '        conflicted |= _overlaps(data_rows, seq)', '        pass'),
@@ -349,6 +349,55 @@ MUTATIONS = [
      '            if _empty_span(vf, vt):   # after the term', '            if False:   # after the term'),
     ("lens NB61: a name may hold an SQL comment",
      'and "--" not in value   # spliced', 'and True   # spliced'),
+    # Challenge C91 (Antigravity, 2026-12-27): seven breaks on kernel v0.3.9
+    ("C91: approve() uses store_key order instead of write order",
+     '        rows.sort(key=lambda r: _word_pos(conn, r[0], conn.execute(   # write order, never store_key valid_from order (C91)\n'
+     '            "SELECT admitted_in FROM store WHERE stmt_id=?", (r[0],)).fetchone()[0]))',
+     '        pass'),
+    ("C91: dated type tightening skips misfits when a later date already has the target type",
+     'if conn.execute("SELECT 1 FROM current WHERE entity=? AND attr=\'type\'", (ent,)).fetchone():',
+     'if (_term(conn, ent[5:]) or {}).get("type") not in (None, value):'),
+    ("C91: stale retried hold ignores a newer same-start cross-source piece",
+     '        if not later:   # a newer same-start word cut into a piece stays newer (C91, mirrors approve()\'s _stated_start)',
+     '        if False:   # a newer same-start word cut into a piece stays newer (C91, mirrors approve()\'s _stated_start)'),
+    ("C91: admit() under approval='person' writes no receipt on policy refusal",
+     '_receipts(conn, run_id, [("check approval policy",',
+     'None and _receipts(conn, run_id, [("check approval policy",'),
+    ("C91: retry_holds() stages rows before refusing an auto-approving policy",
+     '    if getattr(conn, "approval", "origin") == "person" and policy and policy["auto_approve"]:',
+     '    if False and getattr(conn, "approval", "origin") == "person" and policy and policy["auto_approve"]:'),
+    ("C91: invalid origin isn't checked at the gate",
+     '                       or (r[6] not in ORIGINS and "origin %r isn\'t one of %s" % (r[6], ORIGINS)))',
+     '                       or False)'),
+    ("C91: approved-only readers ignore a proposal extending past valid_to",
+     '        if span is None:\n            return False',
+     '        if True or span is None:\n            return False'),
+    ("C91: approved-only spans group by entity+attr instead of key(r)",
+     '                spans.setdefault(key(r), []).append(span(r))',
+     '                spans.setdefault((r[0], r[1]), []).append(span(r))'),
+    ("C91: approve() skips effective-day dictionary revalidation",
+     '        for (_sid, a, value, _s, _o, vf, _vt, _l) in rows:   # recheck effective-day term before approving (C91)',
+     '        for (_sid, a, value, _s, _o, vf, _vt, _l) in ():   # recheck effective-day term before approving (C91)'),
+    ("C91: admit() type tightening checks start-in-period (BETWEEN) instead of overlap",
+     '                                                         " AND IFNULL(valid_from, substr(learned_at, 1, 10)) <= ?"\n'
+     '                                                         " AND IFNULL(valid_to, \'9999-12-31\') >= ?"\n'
+     '                                                         " AND NOT (entity GLOB \'term:*\' AND attr IN (%s))"\n'
+     '                                                         % ",".join("?" * len(SEED_TERM_ATTRS)),\n'
+     '                                                         (ent[5:], hi, lo) + SEED_TERM_ATTRS)',
+     '                                                         " AND IFNULL(valid_from, substr(learned_at, 1, 10)) BETWEEN ? AND ?"\n'
+     '                                                         " AND NOT (entity GLOB \'term:*\' AND attr IN (%s))"\n'
+     '                                                         % ",".join("?" * len(SEED_TERM_ATTRS)),\n'
+     '                                                         (ent[5:], lo, hi) + SEED_TERM_ATTRS)'),
+    ("C91: approve() type tightening checks start-in-period (BETWEEN) instead of overlap",
+     '                                                     " AND IFNULL(valid_from, substr(learned_at, 1, 10)) <= ?"\n'
+     '                                                     " AND IFNULL(valid_to, \'9999-12-31\') >= ?"\n'
+     '                                                     " AND NOT (entity GLOB \'term:*\' AND attr IN (%s))"\n'
+     '                                                     % ",".join("?" * len(SEED_TERM_ATTRS)),\n'
+     '                                                     (entity[5:], hi, lo) + SEED_TERM_ATTRS)',
+     '                                                     " AND IFNULL(valid_from, substr(learned_at, 1, 10)) BETWEEN ? AND ?"\n'
+     '                                                     " AND NOT (entity GLOB \'term:*\' AND attr IN (%s))"\n'
+     '                                                     % ",".join("?" * len(SEED_TERM_ATTRS)),\n'
+     '                                                     (entity[5:], lo, hi) + SEED_TERM_ATTRS)'),
 ]
 
 # v0.3.7: the kernel's rules kept as rows (kernel/rows/*.csv) get breaks of their own: one edit to one row, and the
@@ -373,7 +422,10 @@ EXTRA = {"v0.3.2: the backdating check reads admissions only": [
      '" FROM store WHERE superseded_at IS NOT NULL UNION ALL SELECT NULL FROM decisions"')],
     "Corroborate by a shared run label": [
     ('"SELECT stmt_id, value, valid_to, source, origin, admitted_in, approval FROM current"',
-     '"SELECT stmt_id, value, valid_to, source, origin, admitted_in, approval, came_from FROM current"')]}
+     '"SELECT stmt_id, value, valid_to, source, origin, admitted_in, approval, came_from FROM current"')],
+    "C91: approved-only spans group by entity+attr instead of key(r)": [
+    ('        for s in spans.get(key(r), ()):\n',
+     '        for s in spans.get((r[0], r[1]), ()):\n')]}
 
 
 def run_suite(folder):

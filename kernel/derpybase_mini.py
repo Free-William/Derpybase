@@ -607,17 +607,20 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
     different batches, so they aren't a disagreement: they are written in sequence order. A row is never written over
     a word stored after after_stmt (the last statement when it was first held): it goes into history behind that word
     (cross-family review of v0.3.8: a retry picked one hold per key, and compared minutes, not write order)."""
+    run_id = run_id or "run:" + batch_id
     if getattr(conn, "approval", "origin") == "person":   # SEC-03: a shared store approves nothing by origin
         if policy and policy["auto_approve"]:
-            raise Refusal(["this store approves by a person only (approval='person'); policy %r would approve rows by"
-                           " the origin their caller declares" % policy["name"]])
+            msg = ("this store approves by a person only (approval='person'); policy %r would approve rows by"
+                   " the origin their caller declares" % policy["name"])
+            _receipts(conn, run_id, [("check approval policy", "store_rules", "",
+                                      "shared store approves by a person only", "fail", msg)])
+            raise Refusal([msg])
         policy = STRICT_POLICY
     policy = policy or DEFAULT_POLICY
     retry_of = retry_of or {}
 
     def seq(srow):
         return retry_of.get(srow, (0, None))[0]
-    run_id = run_id or "run:" + batch_id
     rows = conn.execute("SELECT row_id, source_row, entity, attr, value, source, origin, valid_from, valid_to FROM intake"
                         " WHERE batch_id = ? ORDER BY row_id", (batch_id,)).fetchall()
     ihash = _input_hash(rows, policy, engine_holds)
@@ -652,7 +655,8 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
         ordered = []
         for r in sorted(rows, key=_authority(policy, seq)):   # names first: a bad entity or attribute name refuses the unit
             problem = (_name_problem("entity ID", r[2]) or _name_problem("attribute name", r[3])
-                       or (r[2][:5] in ("term:", "edge:") and _name_problem("name after %r" % r[2][:5], r[2][5:])))
+                       or (r[2][:5] in ("term:", "edge:") and _name_problem("name after %r" % r[2][:5], r[2][5:]))
+                       or (r[6] not in ORIGINS and "origin %r isn't one of %s" % (r[6], ORIGINS)))
             if problem:
                 refusals.append("%s: %s" % (r[1], problem))
             else:
@@ -692,13 +696,15 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
             if attr == "type" and value not in TYPES:
                 refusals.append("%s: '%s' is not a supported type %s" % (srow, value, TYPES))
                 continue
-            if attr == "type":   # a new type must fit every value already stored under the key (run 2, finding 5)
-                existing = _term(conn, ent[5:])
-                if existing and existing["type"] and existing["type"] != value:
+            if attr == "type":   # a new type must fit every value already stored in its period (run 2, finding 5; C91)
+                if conn.execute("SELECT 1 FROM current WHERE entity=? AND attr='type'", (ent,)).fetchone():
+                    lo, hi = vf or FIRST_DAY, vt or LAST_DAY
                     misfits = [v for (v,) in conn.execute("SELECT value FROM current WHERE attr = ? AND value IS NOT NULL"
+                                                         " AND IFNULL(valid_from, substr(learned_at, 1, 10)) <= ?"
+                                                         " AND IFNULL(valid_to, '9999-12-31') >= ?"
                                                          " AND NOT (entity GLOB 'term:*' AND attr IN (%s))"
                                                          % ",".join("?" * len(SEED_TERM_ATTRS)),
-                                                         (ent[5:],) + SEED_TERM_ATTRS) if not _type_ok(value, v)]
+                                                         (ent[5:], hi, lo) + SEED_TERM_ATTRS) if not _type_ok(value, v)]
                     if misfits:
                         refusals.append("%s: '%s' can't become %s: %d stored value(s) don't fit, such as %r"
                                         % (srow, ent[5:], value, len(misfits), misfits[0]))
@@ -883,6 +889,11 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
     if after is not None:
         later = [r for r in cur_rows if r[5] != batch_id and (r[6] == "approved" or (r is old and not approved))
                  and _word_pos(conn, r[0], r[5]) > after]
+        if not later:   # a newer same-start word cut into a piece stays newer (C91, mirrors approve()'s _stated_start)
+            later = [r for r in conn.execute(
+                "SELECT stmt_id, admitted_in FROM current WHERE entity=? AND attr=? AND approval='approved'"
+                " AND admitted_in <> ? AND " + IS_PIECE + " ORDER BY stmt_id", (ent, attr, batch_id))
+                if _word_pos(conn, r[0], r[1]) > after and _stated_start(conn, r[0], r[1]) == (vf or None)]
         if later:   # the held word is older than this one: history, never current
             cur = conn.execute("INSERT INTO store (entity, attr, value, source, origin, approval, approved_by, valid_from,"
                                " valid_to, learned_at, superseded_at, superseded_by, came_from, admitted_in)"
@@ -1077,6 +1088,8 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
         rows = conn.execute(q, args).fetchall()
         if not rows:
             raise Refusal(["nothing proposed for %s%s" % (entity, "." + attr if attr else "")])
+        rows.sort(key=lambda r: _word_pos(conn, r[0], conn.execute(   # write order, never store_key valid_from order (C91)
+            "SELECT admitted_in FROM store WHERE stmt_id=?", (r[0],)).fetchone()[0]))
         if conn.execute("SELECT 1 FROM decisions WHERE decision_id=?", (decision_id,)).fetchone():
             raise Refusal(["decision %s already exists" % decision_id])
         if reviewed is not None:
@@ -1102,16 +1115,43 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None, reviewed=None
                                    % (entity[5:], "means" if a == "meaning" else "has %s" % a.replace("_", " "), other[0],
                                       a.replace("_", " "), value)])
             if entity.startswith("term:") and a == "type":   # values admitted while the type waited must fit it now
+                lo, hi = _vf or FIRST_DAY, _vt or LAST_DAY
                 misfits = [v for (v,) in conn.execute("SELECT value FROM current WHERE attr = ? AND value IS NOT NULL"
+                                                     " AND IFNULL(valid_from, substr(learned_at, 1, 10)) <= ?"
+                                                     " AND IFNULL(valid_to, '9999-12-31') >= ?"
                                                      " AND NOT (entity GLOB 'term:*' AND attr IN (%s))"
                                                      % ",".join("?" * len(SEED_TERM_ATTRS)),
-                                                     (entity[5:],) + SEED_TERM_ATTRS) if not _type_ok(value, v)]
+                                                     (entity[5:], hi, lo) + SEED_TERM_ATTRS) if not _type_ok(value, v)]
                 if misfits:   # hostile hunt BEAST-DEC13-02: approval left a stored 12.50 under an integer type
                     raise Refusal(["'%s' can't become %s: %d stored value(s) don't fit, such as %r; the old type and the"
                                    " proposal both stay" % (entity[5:], value, len(misfits), misfits[0])])
         problem = _time_problem(conn, at)   # approval writes stored rows: the stricter rule, before its decision
         if problem:
             raise Refusal([problem])
+        for (_sid, a, value, _s, _o, vf, _vt, _l) in rows:   # recheck effective-day term before approving (C91)
+            if entity.startswith(("term:", "edge:")):
+                continue
+            day = vf or at[:10]
+            t = _term(conn, a, on=day)
+            if t is None or not t["meaning"] or not t["type"]:
+                raise Refusal(["%s.%s cannot be approved on %s: attribute '%s' has no complete dictionary entry"
+                               " (meaning and type) in force on %s (C3)" % (entity, a, at[:10], a, day)])
+            if t["approval"] != "approved":
+                raise Refusal(["%s.%s cannot be approved on %s: attribute '%s' is only %s in the dictionary on %s (C3)"
+                               % (entity, a, at[:10], a, t["approval"], day)])
+            if t["type"] not in TYPES:
+                raise Refusal(["%s.%s cannot be approved on %s: attribute '%s' declares an unsupported type '%s'"
+                               % (entity, a, at[:10], a, t["type"])])
+            if value is not None and value.strip() != "" and not _type_ok(t["type"], value):
+                raise Refusal(["%s.%s (%r) cannot be approved on %s: '%s' is not a valid %s for '%s' on %s"
+                               % (entity, a, value, at[:10], value, t["type"], a, day)])
+            if (value is None or value.strip() == "") and not t["blank_meaning"]:
+                raise Refusal(["%s.%s cannot be approved on %s: blank with no declared meaning for '%s' on %s"
+                               % (entity, a, at[:10], a, day)])
+            if value is not None and t["type"] == "code" and t["allowed"]:
+                if value not in [x.strip() for x in t["allowed"].split("|")]:
+                    raise Refusal(["%s.%s (%r) cannot be approved on %s: '%s' is outside the declared domain of '%s' on %s"
+                                   % (entity, a, value, at[:10], value, a, day)])
         named = ", ".join("%s=%r (#%d)" % (a, v, i) for (i, a, v, *_r) in rows)
         decide(conn, decision_id, entity + ("." + attr if attr else ""), "approve", "approved by %s: %s" % (decided_by, named),
                decided_by, at, "approve")
@@ -1248,6 +1288,9 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
     problem = _time_problem(conn, learned_at)
     if problem:
         raise Refusal([problem])   # before staging anything
+    if getattr(conn, "approval", "origin") == "person" and policy and policy["auto_approve"]:
+        raise Refusal(["this store approves by a person only (approval='person'); policy %r would approve rows by"
+                       " the origin their caller declares" % policy["name"]])   # before staging anything (C91)
     if conn.execute("SELECT 1 FROM intake WHERE batch_id=? UNION SELECT 1 FROM admitted_batches WHERE batch_id=?",
                     (new_batch_id, new_batch_id)).fetchone():   # hostile hunt GEMINI-HH-05: staging into a used batch
         raise Refusal(["batch %s is already used; a retry needs a new batch ID" % new_batch_id])   # broke its replay
@@ -1348,7 +1391,8 @@ def _believed(conn, recorded_at, valid_on, require_approved):
         args += [valid_on, valid_on]
     rows = conn.execute(q + " ORDER BY entity, attr, valid_from, stmt_id", args).fetchall()
     if require_approved:
-        rows = _approved_only(rows, lambda r: (r[0], r[1], r[5]), lambda r: r[3], " (as of %s)" % recorded_at)
+        rows = _approved_only(rows, lambda r: (r[0], r[1], r[5]), lambda r: r[3], " (as of %s)" % recorded_at,
+                              span=None if valid_on else (lambda r: (r[5], r[6])))
     out = Belief(rows)
     latest = conn.execute(LATEST_STORE_TIME_SQL).fetchone()[0]
     out.final = latest is not None and latest > recorded_at   # see Belief
@@ -1365,20 +1409,38 @@ def as_of(conn, recorded_at):
 
 def values(conn, require_approved=False):
     """The values view. A spin-off that needs approved values refuses proposed ones (habit 11)."""
-    rows = conn.execute("SELECT entity, attr, value, approval, origin, valid_from FROM current WHERE NOT entity GLOB 'term:*'"
-                        " AND NOT entity GLOB 'edge:*' ORDER BY entity, attr, valid_from, stmt_id").fetchall()
+    rows = conn.execute("SELECT entity, attr, value, approval, origin, valid_from, valid_to FROM current"
+                        " WHERE NOT entity GLOB 'term:*' AND NOT entity GLOB 'edge:*'"
+                        " ORDER BY entity, attr, valid_from, stmt_id").fetchall()
     if require_approved:   # the same rule as believed(require_approved=True) (cold read 2026-12-25, break 6)
-        rows = _approved_only(rows, lambda r: (r[0], r[1], r[5]), lambda r: r[3], "")
+        rows = _approved_only(rows, lambda r: (r[0], r[1], r[5]), lambda r: r[3], "", span=lambda r: (r[5], r[6]))
     return [r[:5] for r in rows]
 
 
-def _approved_only(rows, key, approval, when):
+def _approved_only(rows, key, approval, when, span=None):
     """The one approved-view rule, for values() and believed() alike. Per key (entity, attribute, valid_from: the key
     a proposal waits beside, see _write), an approved row is read and a proposal beside it is left out; a proposal with
-    nothing approved beside it, for any period, refuses the read, because the view would otherwise drop a pending fact
-    without a word. Dictionary and link rows (term:*, edge:*) are left out of the refusal: the gate reads them."""
+    nothing approved beside it, for any period (including days past an approved row's valid_to, C91), refuses the read,
+    because the view would otherwise drop a pending fact without a word. Dictionary and link rows (term:*, edge:*) are
+    left out of the refusal: the gate reads them."""
     have = {key(r) for r in rows if approval(r) == "approved"}
-    pending = [r for r in rows if approval(r) != "approved" and key(r) not in have and not r[0].startswith(("term:", "edge:"))]
+    spans = {}
+    if span is not None:
+        for r in rows:
+            if approval(r) == "approved":
+                spans.setdefault(key(r), []).append(span(r))
+
+    def uncovered(r):
+        if key(r) not in have:
+            return True
+        if span is None:
+            return False
+        rem = [span(r)]
+        for s in spans.get(key(r), ()):
+            rem = _minus(rem, s)
+        return bool(rem)
+
+    pending = [r for r in rows if approval(r) != "approved" and uncovered(r) and not r[0].startswith(("term:", "edge:"))]
     if pending:
         raise Refusal(["%s.%s is %s%s, and this view needs approved values" % (r[0], r[1], approval(r), when)
                        for r in pending])

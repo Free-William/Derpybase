@@ -279,6 +279,46 @@ def test_person_approved_store():
     k, d = trial(K.admit), trial(lambda c, bid, at: D.admit(c, bid, at))
     check(k == d == [("proposed",)], "person-approved store: kernel %r, fork %r" % (k, d))
 
+
+def test_c91_fresh_overlapping_and_origin():
+    """Challenge C91 (Antigravity): fresh same-batch agreeing overlapping periods must trim identically to the
+    kernel, and an invalid origin must refuse identically with a receipt instead of crashing inside SAVEPOINT."""
+    def setup():
+        c = K.connect(real_clock=False)
+        K.stage(c, "d", [dict(source_row=a, entity="term:x", attr=a, value=v, source="s", origin="supplied")
+                         for a, v in (("meaning", "plan"), ("type", "code"), ("allowed", "A|B"))])
+        K.admit(c, "d", "2026-01-01T00:00Z")
+        return c
+
+    c1, c2 = setup(), setup()
+    rows = [dict(source_row="1", entity="cust:fresh", attr="x", value="A", source="crm", origin="observed",
+                 valid_from="2026-01-01", valid_to="2026-12-31"),
+            dict(source_row="2", entity="cust:fresh", attr="x", value="A", source="crm", origin="observed",
+                 valid_from="2026-06-01", valid_to="2026-12-31")]
+    K.stage(c1, "b1", rows)
+    K.stage(c2, "b1", rows)
+    K.admit(c1, "b1", "2026-01-02T00:00Z")
+    D.admit(c2, "b1", "2026-01-02T00:00Z")
+    q = "SELECT stmt_id, value, valid_from, valid_to, superseded_at FROM store WHERE entity='cust:fresh' ORDER BY stmt_id"
+    r1, r2 = c1.execute(q).fetchall(), c2.execute(q).fetchall()
+    check(r1 == r2, "fresh agreeing overlapping periods match kernel: mini=%r fork=%r" % (r1, r2))
+
+    c1, c2 = setup(), setup()
+    bad = [dict(source_row="1", entity="cust:bad", attr="x", value="A", source="crm", origin="bogus_origin")]
+    K.stage(c1, "b2", bad)
+    K.stage(c2, "b2", bad)
+    got = []
+    for fn, c in ((K.admit, c1), (D.admit, c2)):
+        try:
+            fn(c, "b2", "2026-01-02T00:00Z")
+            got.append(("admitted", []))
+        except K.Refusal:
+            got.append(("refused", c.execute("SELECT step, name, result FROM receipts WHERE run_id='run:b2'").fetchall()))
+        except Exception as e:
+            got.append((type(e).__name__, []))
+    check(got[0][0] == got[1][0] == "refused" and got[0][1] == got[1][1] and bool(got[0][1]),
+          "invalid origin refuses identically with receipt: mini=%r fork=%r" % (got[0], got[1]))
+
 MUTANTS = [  # (what, gate.csv rows -> broken rows); each must make some batch differ from the kernel
     ("conflict before wrong type (GEMINI-HH-03)", lambda g: swap(g, "misfit", "disagree")),
     ("links before reversed spans", lambda g: swap(g, "reversed", "link part")),
@@ -325,7 +365,8 @@ def test_fact_guarantees():
 if __name__ == "__main__":
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 150
     for t in (test_chain_is_the_table, test_fact_guarantees, lambda: test_same_as_kernel(n), test_rungs_agree,
-              test_a_changed_row_changes_every_rung, test_k2_cases, test_subname_after_prefix, test_person_approved_store, test_mutants):
+              test_a_changed_row_changes_every_rung, test_k2_cases, test_subname_after_prefix, test_person_approved_store,
+              test_c91_fresh_overlapping_and_origin, test_mutants):
         print(getattr(t, "__name__", "test_same_as_kernel"))
         t()
     print("%d checks, %d failed" % tuple(CHECKS))

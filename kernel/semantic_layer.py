@@ -1354,10 +1354,10 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
                     raise _BadAnchorDate("missing or invalid period_anchor date for %s" % m)
                 try:
                     date.fromisoformat(day)
-                except ValueError as exc:
-                    # never the stored text (Antigravity, Morning Terrain 12-28): the anchor attribute can be one the
-                    # audience can't read, and the reason goes to the audience that asked
-                    raise _BadAnchorDate("invalid period_anchor date for %s: %s" % (m, exc))
+                except ValueError:
+                    # one fixed reason, never the stored text nor the date error (Antigravity, Morning Terrain 12-28, and
+                    # SIB-06 on PR 87: 'year 0 is out of range' told which kind of bad text a restricted anchor held)
+                    raise _BadAnchorDate("missing or invalid period_anchor date for %s" % m)
         groups.setdefault(tuple(row[d] for d in dims), []).append(row)
     if not dims and not groups:
         groups[()] = []
@@ -2182,8 +2182,10 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         return stop("refused: audience")
     unsafe = _unsafe_names(s, req, fields, joins)
     if unsafe:   # every stored name spliced into SQL must be a plain identifier (blind review run 2, finding 12)
-        step("Q8 compile and run", "refused", "not a plain identifier, so it can't be spliced into SQL: %s" % ", ".join(
-            repr(x) for x in unsafe[:3]), "sem_fields, sem_surfaces", "names are identifiers, never code")
+        # SIB-07 on PR 87: below the widest audience the names aren't quoted (one can be a restricted period_anchor)
+        widest = AUDIENCE[req["audience"]] >= max(AUDIENCE.values())
+        step("Q8 compile and run", "refused", "not a plain identifier, so it can't be spliced into SQL%s" % (
+             ": " + ", ".join(repr(x) for x in unsafe[:3]) if widest else ""), "sem_fields, sem_surfaces", "names are identifiers, never code")
         return stop("refused: unsafe name in the semantic rows")
     try:
         sql, args = _compile(conn, s, req, fields, joins, known_at)
@@ -3235,6 +3237,7 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
     every = "SELECT DISTINCT entity FROM %s" % base
     args = {"k": known_at, "v": valid_on}
     attrs, atoms, flags, path_attrs, hop_attrs, leaf_attrs, via_targets, flag_refs, served = set(), [], {}, [], [], [], set(), [], {"tall"}
+    any_named = set()   # what anyattr() names, read only by the parser (SIB-05)
     graph = not _parse_only and ((_use == "graph") or (_use is None and _aux(conn, "graph", known_at, audience, valid_on, kind) is not None))
     index = not _parse_only and ((_use == "inverted_index") or (_use is None and _aux(conn, "inverted_index", known_at, audience, valid_on, kind) is not None))
     if valid_on:
@@ -3335,16 +3338,34 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
                 # Codex 928 + C08: resolve and match approved dictionary terms as of known_at/valid_on, so historical
                 # anyattr() answers stay invariant to later dictionary edits and gates cover historical attributes too.
                 # The text names a dictionary key and value, no attribute: parsing reads nothing (NB63 round 11)
+                # Antigravity's PR 87 siblings (SIB-05): the parser reads what an anyattr() names too, every attribute
+                # its key and value match in the dictionary (on any kind) and, where the key is a reference attribute of
+                # a term (audience-refs.csv: period_anchor...), the entity its value names, so a stored expression
+                # (a mart_scope, a proposal) passes the gate of each
+                if _parse_only:
+                    any_named.update("term:" + r[0][5:] for r in conn.execute(
+                        "SELECT DISTINCT entity FROM store WHERE entity GLOB 'term:*' AND attr IN (?, ?) AND value = ?",
+                        (key, P + _attr_name(key), val)))
+                    ref = AUDIENCE_REFS.get(("term", _attr_name(key)))
+                    if ref in REF_PREFIX and _entity_of(REF_PREFIX[ref], val):
+                        any_named.add(_entity_of(REF_PREFIX[ref], val))
                 matched = [] if _parse_only else sorted(r[0][5:] for r in conn.execute(
                     "SELECT DISTINCT t.entity FROM %s t WHERE t.attr = :ak AND t.value = :av"
                     " AND EXISTS (SELECT 1 FROM %s b WHERE b.attr = substr(t.entity, 6))" % (term_base, base),
                     {"ak": key, "av": val, "k": known_at, "v": valid_on}))
                 # Antigravity R8-N1 (Morning Terrain 12-28): which attributes a dictionary key and value match is itself
                 # restricted data. Below the widest audience anyattr() ranges over the attributes the audience reads on
-                # the kind, and one that matches none of them reads as deny by default, as a restricted match did, so
-                # the answer is the same with or without a restricted attribute carrying that key and value.
+                # the kind whose term it may list (SIB-03/04: a term read on another kind, or by a pending field, is
+                # restricted although the attribute is readable here) and whose value for that key it may see (SIB-01/02:
+                # a period_anchor or deprecated_by naming a restricted entity). One that matches none of them reads as
+                # deny by default, as a restricted match did, so the answer is the same with or without restricted data.
+                # A key the dictionary doesn't declare for a term (MODEL_ATTRS) is no metadata anyattr() reads below the
+                # widest audience (SIB-02: a deprecated_by set on a term, a field's attribute, named a restricted term by
+                # its text alone, and no reader takes a name from text).
                 if not _parse_only and audience != max(AUDIENCE, key=AUDIENCE.get):
-                    matched = [a for a in matched if _readable(conn, a, kind, audience)]
+                    declared = _attr_name(key) in MODEL_ATTRS.get("term", ())
+                    matched = [a for a in matched if declared and _readable(conn, a, kind, audience) and _listable(conn, "term:" + a, audience)
+                               and _ref_shown(conn, "term:" + a, key, val, audience) == val]
                     if not matched:
                         raise _HopRefused("%s: deny by default" % _placeholder("term:x", audience))
                 attrs.update(matched)
@@ -3677,7 +3698,7 @@ def _keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None,
     except (ValueError, IndexError, OverflowError, OSError) as e:
         return {"status": "can't read the expression: %s" % e, "kind": kind, "expr": expr}
     if _parse_only:
-        return {"status": "parsed", "names": sorted({"term:" + a for a in attrs} | {"term:" + a for a, _k in path_attrs}
+        return {"status": "parsed", "names": sorted({"term:" + a for a in attrs} | {"term:" + a for a, _k in path_attrs} | any_named
                                                     | {ent for _t, ent, _p in flag_refs} | set(hop_named)
                                                     | {n for t, root in trees for n in (root, "kind:" + t)}),
                 "trees": sorted(set(trees))}
@@ -4413,6 +4434,11 @@ def document(conn, group, audience="internal", known_at=None, record=True, _use=
         j.step("D1 surface", "refused", "no document surface is defined", "sem_surfaces", "a document shape is declared")
         return j.finish({"group": group}, "refused: no document shape", _versions(conn, known_at, audience))
     t, kind, group_attr, chain_attr, anchor_attr = spec[0]["sql_object"].split("|")
+    # SIB-08 on PR 87: the chain and anchor attributes order the versions and pick the group on the anchor day, so a
+    # document is read only by an audience that reads all three; a restricted one refused nothing before
+    if not (_readable(conn, chain_attr, kind, audience) and _readable(conn, anchor_attr, kind, audience)):
+        j.step("D1 audience", "refused", "the document shape reads %s" % _placeholder("term:x", audience), "sem_fields", "deny by default")
+        return j.finish({"group": group}, "refused: audience", _versions(conn, known_at, audience))
     if not _readable(conn, group_attr, kind, audience):   # before looking anything up, so "not found" says nothing either
         j.step("D1 audience", "refused", "%s isn't readable by '%s'" % (_named(conn, "term:" + group_attr, audience, group_attr), audience),
                "sem_fields", "deny by default")   # NB63 round 9, R8-B7: the attribute is named under the term gate

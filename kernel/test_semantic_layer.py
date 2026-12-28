@@ -9106,6 +9106,89 @@ def t96_morning_terrain_restricted_data_shapes_no_answer():
     check("MT2: the restricted audience still reads the restricted attribute's keys",
           owner_status(restricted + data, audience="restricted") == "ok")
 
+
+def t97_pr87_siblings_restricted_data_shapes_no_answer():
+    """Antigravity's sibling hunt on PR 87 (12-28), groups A and B: an anyattr() matched a term whose value for the key
+    names a restricted entity (SIB-01 period_anchor, SIB-02 deprecated_by), or whose term the audience can't list although
+    the attribute is readable on the kind (SIB-03 read restricted on another kind, SIB-04 a pending restricted field);
+    the parser named nothing for anyattr(), so a stored expression holding one was shown whole (SIB-05); Q8 still said
+    which kind of bad text a restricted anchor held (SIB-06) and quoted an unsafe stored name (SIB-07); and a document
+    whose chain or anchor attribute the audience can't read was ordered and picked by it (SIB-08)."""
+    at, at2 = "2099-01-01T00:00:00Z", "2099-01-02T00:00:00Z"
+
+    def fld(name, kind, src, sens, role="dimension"):
+        F = "field:" + name
+        return [(F, "label", name), (F, "role", role), (F, "entity_kind", kind), (F, "source_attr", src), (F, "transform", "none"), (F, "sensitivity", sens)]
+
+    def term(name, **kw):
+        return [("term:" + name, "meaning", name), ("term:" + name, "type", kw.pop("type", "text")), ("term:" + name, "owner", kw.pop("owner", "test"))] + \
+               [("term:" + name, k2.replace("__", "."), v) for k2, v in kw.items()]
+
+    def store(variant):
+        conn, _ = fresh()
+        rows = term("pub_a", owner="open_team") + fld("pub_a", "acct", "pub_a", "public") + term("sec_x") + fld("sec_x", "acct", "sec_x", "restricted")
+        if variant == "anchor":     # SIB-01: pub_a's period_anchor names the restricted sec_x
+            rows += [("term:pub_a", "period_anchor", "sec_x")]
+        if variant == "deprecated":   # SIB-02
+            rows += [("term:pub_a", sl.P + "deprecated_by", "sec_x")]
+        if variant == "crosskind":    # SIB-03: pub_a also read restricted on vault, owned by the secret team
+            rows = [r for r in rows if r[:2] != ("term:pub_a", "owner")] + [("term:pub_a", "owner", "secret_team")] + fld("pub_a_v", "vault", "pub_a", "restricted")
+        sl.admit_rows(conn, "s97-m", rows, at)
+        if variant == "pending":      # SIB-04: a pending restricted field reads pub_a, owned by the secret team
+            sl.admit_rows(conn, "s97-o", [("term:pub_a", "owner", "secret_team")], at2)
+            sl.admit_rows(conn, "s97-p", fld("pub_a_p", "acct", "pub_a", "restricted"), at2, policy={"name": "prop-only", "auto_approve": ()})
+        sl.admit_rows(conn, "s97-d", [("acct:1", "pub_a", "x"), ("acct:1", "sec_x", "y")] + ([("vault:1", "pub_a", "z")] if variant == "crosskind" else []),
+                      "2099-01-03T00:00:00Z", origin="observed")
+        return conn
+
+    for sib, variant, hit, miss in (("SIB-01", "anchor", "anyattr(period_anchor=sec_x)", "anyattr(period_anchor=other_x)"),
+                                    ("SIB-02", "deprecated", "anyattr(local.sem.deprecated_by=sec_x)", "anyattr(local.sem.deprecated_by=other_x)"),
+                                    ("SIB-03", "crosskind", "anyattr(owner=secret_team)", "anyattr(owner=wrong_team)"),
+                                    ("SIB-04", "pending", "anyattr(owner=secret_team)", "anyattr(owner=wrong_team)")):
+        conn = store(variant)
+        a, b = (sl.keyset(conn, e, "acct", audience="public") for e in (hit, miss))
+        check("%s: %s reads as %s does at public (%r / %r)" % (sib, hit, miss, a["status"], b["status"]), a["status"] == b["status"])
+        check("%s: ... and the restricted audience still matches it" % sib, sl.keyset(conn, hit, "acct", audience="restricted")["status"] == "ok")
+    conn = store("open")
+    check("SIB-0x control: anyattr(owner=open_team) still answers at public", sl.keyset(conn, "anyattr(owner=open_team)", "acct", audience="public")["status"] == "ok")
+    # SIB-05: a pending mart_scope holding an anyattr() that names a restricted entity is redacted like one naming it directly
+    conn = store("anchor")
+    M = "mart:s97_m"
+    sl.admit_rows(conn, "s97-mart", [(M, "mart_subject", "open"), (M, "mart_fields", "pub_a"), (M, "mart_surfaces", "surface:tall"),
+                                     (M, "mart_scope_kind", "acct"), (M, "mart_scope", "pub_a = x")], "2099-01-04T00:00:00Z")
+    for e in ("anyattr(period_anchor=sec_x)", "anyattr(owner=open_team) and anyattr(period_anchor=sec_x)"):
+        sl.propose(conn, M, sl.P + "mart_scope", e, "steward", "2099-01-05T00:00:00Z")
+    out = _r9_text([sl.export_model(conn, "2099-01-06T00:00:00Z", audience="public"), sl.object_page(conn, M, "public")])
+    check("SIB-05: a pending mart_scope's anyattr() naming a restricted attribute isn't shown at public", "sec_x" not in out)
+    # SIB-06: one reason for every kind of bad anchor text
+    def anchor_plan(val):
+        c, _ = fresh()
+        sl.admit_rows(c, "s97-a", term("mt_day") + term("mt_bal", type="decimal", unit="USD")
+                      + [("term:pub_bal", "meaning", "b"), ("term:pub_bal", "type", "decimal"), ("term:pub_bal", "unit", "USD"), ("term:pub_bal", "grain", "acct-day"),
+                         ("term:pub_bal", "period_anchor", "mt_day"), ("term:pub_bal", "owner", "test")]
+                      + fld("pub_bal", "acct", "mt_bal", "public", role="measure") + [("field:pub_bal", "aggregation", "sum"), ("field:pub_bal", "additivity", "semi_additive"),
+                                                                                       ("field:pub_bal", "period_rule", "last")]
+                      + fld("mt_day", "acct", "mt_day", "restricted"), at)
+        sl.admit_rows(c, "s97-ad", [("acct:1", "mt_bal", "5.00"), ("acct:1", "mt_day", val)], "2099-01-03T00:00:00Z", origin="observed")
+        return c
+    texts = set()
+    for val in ("2026-02-30", "2026-13-01", "0000-01-01", "SECRET-NOT-A-DATE"):
+        r = sl.plan(anchor_plan(val), {"measures": ["pub_bal"], "dimensions": [], "audience": "public"}, record=False)
+        texts.add(json.dumps({kk: v for kk, v in r.items() if kk not in ("receipt", "receipt_hash")}, sort_keys=True, default=str))
+    check("SIB-06: every kind of bad restricted anchor text gives one plan at public (%d seen)" % len(texts), len(texts) == 1)
+    # SIB-07: an unsafe stored name (a store admitted before the name type) isn't quoted below the widest audience
+    c = anchor_plan("2024-01-01")
+    c.execute("UPDATE store SET value = 'sec;anchor' WHERE entity = 'term:pub_bal' AND attr = 'period_anchor'")
+    r = sl.plan(c, {"measures": ["pub_bal"], "dimensions": [], "audience": "public"}, record=False)
+    check("SIB-07: an unsafe stored name isn't quoted at public", "sec;anchor" not in json.dumps(r, default=str) and r["status"] != "answered")
+    # SIB-08: a document whose chain attribute the audience can't read is refused, as one whose group it can't read is
+    conn, _ = fresh()
+    sl.admit_rows(conn, "s97-doc", term("prior_version_r") + fld("prior_version_r", "hwclm", "prior_version", "restricted"), at)
+    d = sl.document(conn, "HW-0502323", audience="internal", record=False)
+    check("SIB-08: a document is refused at internal once its chain attribute is restricted", d["status"] == "refused: audience")
+    check("SIB-08: ... and still answered for the restricted audience",
+          sl.document(conn, "HW-0502323", audience="restricted", record=False)["status"] == "answered")
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

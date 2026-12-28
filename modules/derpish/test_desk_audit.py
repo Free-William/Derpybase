@@ -36,8 +36,9 @@ class Desk(unittest.TestCase):
                 report = audit([row, {}], [row, {}])
                 for side in ("review roster", "review marks"):
                     named, unknown = report[side]
-                    self.assertEqual(named["entry"].note, "missing entry " + label)
+                    self.assertEqual(named["entry"].note, "missing entry")
                     self.assertEqual(named["entry"].kind, "missing")
+                    self.assertEqual(named["name"], label)
                     self.assertEqual(unknown["entry"].note, "missing entry <name>")
                 self.assertEqual(row, dict(name=label))
                 self.assertEqual(report["scores"], {})
@@ -77,9 +78,9 @@ class Desk(unittest.TestCase):
         db.execute("""
             CREATE VIEW desk AS SELECT side, pos, body, body ->> 'entry' AS id,
               CASE WHEN json_type(body,'$.entry') IS NULL THEN
-                'missing entry ' || CASE WHEN json_type(body,'$.name')='text'
+                CASE WHEN json_type(body,'$.name')='text'
                   AND trim(body ->> 'name', whitespace())<>''
-                  THEN body ->> 'name' ELSE '<name>' END END AS reason,
+                  THEN 'missing entry' ELSE 'missing entry <name>' END END AS reason,
               coalesce(json_type(body,'$.entry')='text' AND trim(body ->> 'entry', whitespace())<>''
                 AND (side='roster' OR (json_type(body,'$.judge') IS NOT NULL
                      AND json_type(body,'$.mark') IS NOT NULL)),0) AS accepted

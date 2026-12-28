@@ -22,8 +22,9 @@ The `unexpected` list uses score keys, so five marks count once and a
 held panel still counts as present.
 
 Check `review roster` and `review marks` before acting. A row without an
-entry field gets a held entry with reason `missing entry Rae` for name
-Rae, or `missing entry <name>` without a usable name. Blank, non-text
+entry field keeps its `name` field and gets a held entry with reason
+`missing entry` when a usable name is present, or `missing entry <name>`
+without a usable name. Blank, non-text
 and held IDs stay unchanged for review. Marks missing judge or mark
 also go to review. Only named, complete submissions reach scoring.
 

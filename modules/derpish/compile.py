@@ -118,9 +118,11 @@ def _check_sql_program_gate(T, program, scope, data="unstated", seen=None):
                     _check_sql_program_gate(T, arg, scope, data, seen)
 
 
-def templates(T, lang):
+def templates(T, lang, *, same_column=False):
+    languages = (lang, lang + " same") if same_column else (lang,)
     with open(os.path.join(T.rows, "targets.csv"), newline="", encoding="utf-8") as f:
-        return {r["word"]: r["template"] for r in csv.DictReader(f) if r["lang"] == lang}
+        return {(r["word"] if r["lang"] == lang else (r["word"], "same")): r["template"]
+                for r in csv.DictReader(f) if r["lang"] in languages}
 
 
 def fill(template, parts):
@@ -153,7 +155,7 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl._with_hold_note, dl.collection_hold, dl.every_where, dl._list_holds, dl.put_together, dl.list_count, dl.not_in, dl.out_of, dl.unsure_as, dl._sort, dl._TypedGroups, dl._pile_map, dl._groups, dl._checked_date, dl.read_date, dl._checked_cents, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl._no_day, dl.day_of_month, dl.share_out, dl.divided_by, dl._HeldType, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl._round_units, dl._round_ratio, dl._scaled_decimal, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where, dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.id_gate, dl.whole_field, dl.is_empty, dl.add_up, dl._CountedType, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
+HELPERS = [dl._with_hold_note, dl.collection_hold, dl.every_where, dl._list_holds, dl.put_together, dl.list_count, dl.not_in, dl.out_of, dl.unsure_as, dl._sort, dl._TypedGroups, dl._pile_map, dl._groups, dl._checked_date, dl.read_date, dl._checked_cents, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of, dl._no_day, dl.day_of_month, dl.share_out, dl.first_group, dl.last_group, dl.wait_for, dl.divided_by, dl._HeldType, dl.Held, dl.held_last, dl.group_keys, dl.day_before, dl._number_text_hold, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl._round_units, dl._round_ratio, dl._scaled_decimal, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time, dl.rounded_dir, dl.pair_up, dl.multiple, dl.who_can, dl.local_time, dl.every_day_at, dl.day_each_month, dl.is_allowed, dl.median_of, dl.match_by, dl.match_all_by, dl.compare, dl.split_at, dl.set_aside, dl.first_where, dl._both, dl._any_of, dl._held2, dl.field_spelling, dl._field, dl.id_gate, dl.whole_field, dl.is_empty, dl.add_up, dl._CountedType, dl.Counted, dl.counted_total, dl.total_of, dl.add_up_each, dl.divide_each, dl.same_value, dl.ending_of, dl.one_of_values, dl._count, dl.numbered_from, dl.from_place]
 
 
 def _groups_by(xs, key):
@@ -1243,9 +1245,9 @@ def _compile_row_sql(T, program, scope, table, order_col=None, schema=None, *, k
     takes = p["takes"].split("|")
     if len(takes) != 1 or "|" in p["gives"]:
         raise NoSQL("%s takes %d things and gives %s; SQL here reads one row and gives one value" % (program, len(takes), p["gives"]))
-    tpl = templates(T, "sql")
-    reasons = templates(T, "sql reason")
-    limit_tpl = templates(T, "sql limit")
+    tpl = templates(T, "sql", same_column=True)
+    reasons = templates(T, "sql reason", same_column=True)
+    limit_tpl = templates(T, "sql limit", same_column=True)
     if not _row_has_reason_channel(T, program, scope):
         reasons = {k: v for k, v in reasons.items() if k not in _SQL_HELD2_WORDS or k in _SQL_ARITH_WORDS}
     layers = _Layers()
@@ -2173,7 +2175,10 @@ def _sql_round_step(word, tpl, reasons, parts, hpreds, notes, eagers, flags):
                         "WHEN typeof(%s) NOT IN ('integer', 'real') THEN 'rounding needs a numeric step' "
                         "WHEN %s <= 0 THEN 'no step of ' || %s || ' to round to' "
                         "ELSE 'rounding outside numeric range' END)" % (xb, n_inf, n, n, n))
-        bool_reason = "(CASE WHEN %s IS NULL OR %s IS NULL THEN NULL %s END)" % (x, n, " ".join(arms))
+        bool_reason = (
+            "(CASE WHEN %s IS NULL OR %s IS NULL OR typeof(%s) IN ('text', 'blob') OR typeof(%s) IN ('text', 'blob') "
+            "THEN NULL %s END)"
+        ) % (x, n, x, n, " ".join(arms))
         val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (" OR ".join(b for b in (xb, nb) if b), val)
         own = _sql_coalesce([bool_reason, own])
     r_col = _sql_coalesce([note for note in notes if note] + [own])
@@ -2196,6 +2201,29 @@ def _bool_col_expr(flag, val, held=None):
     if flag != "1":
         conds.append("(%s)" % flag)
     return "(CASE WHEN %s THEN 1 ELSE 0 END)" % " AND ".join(conds)
+
+
+_SQL_NOT_A_NUMBER_WORDS = {"at least", "more than", "less than", "smaller of", "larger of"}
+
+
+def _sql_mixed_kinds(a, b):
+    """B35 seats free (rule 0): text or a blob against another kind, which Python's _held2 holds as not a number (text
+    against text still orders). Same test as the order words' 'sql' rows in rows/targets.csv; a and b are names."""
+    return "(typeof(%s) || typeof(%s) IN (%s))" % (a, b, _SQL_MIXED_KINDS)
+
+
+# Text or a blob against another non-NULL kind; each side is read once (B35 BP1 keeps nested SQL small).
+_SQL_MIXED_KINDS = ("'textinteger', 'textreal', 'textblob', 'blobinteger', 'blobreal', 'blobtext', "
+                    "'integertext', 'realtext', 'integerblob', 'realblob'")
+
+
+def _sql_not_a_number(word, reasons, parts, notes):
+    """The order words build their own SQL (above), so they add their 'sql reason' row here: kept only where the
+    program has a hold_reason column, as for the other _held2 words."""
+    notes = [note for note in notes if note]
+    if word in _SQL_NOT_A_NUMBER_WORDS and word in reasons:
+        notes.append(fill(reasons[word], parts))
+    return _sql_coalesce(notes)
 
 
 def _sql_apply_scalar(word, tpl, reasons, parts, hpreds, notes, eagers, boolean=None, flags=None, choices_raw=None):
@@ -2532,8 +2560,19 @@ def _sql_apply_scalar_with_limit(word, tpl, reasons, parts, hpreds, notes, eager
     if word in _SQL_ORDER_CMP_OPS:
         op = _SQL_ORDER_CMP_OPS[word]
         a, b = parts
-        val = "((%s) %s (%s))" % (_sql_unicode_key(a), op, _sql_unicode_key(b))
-        r_col = _sql_coalesce(notes)
+        if word not in _SQL_NOT_A_NUMBER_WORDS:
+            val = "((%s) %s (%s))" % (_sql_unicode_key(a), op, _sql_unicode_key(b))
+        elif _SQL_SIMPLE_REF_RE.match(a) and _SQL_SIMPLE_REF_RE.match(b):
+            val = "(CASE WHEN %s THEN NULL ELSE ((%s) %s (%s)) END)" % (
+                _sql_mixed_kinds(a, b), _sql_unicode_key(a), op, _sql_unicode_key(b))
+        else:
+            # Bind a compound pair once, so the guard reads each side by name (linear SQL, B35 BP1).
+            val = (
+                "(WITH _derpish_nn(_a, _b) AS (SELECT (%s), (%s)) "
+                "SELECT CASE WHEN %s THEN NULL ELSE ((%s) %s (%s)) END FROM _derpish_nn)"
+                % (a, b, _sql_mixed_kinds("_a", "_b"), _sql_unicode_key("_a"), op, _sql_unicode_key("_b"))
+            )
+        r_col = _sql_not_a_number(word, reasons, parts, notes)
         e_col = _sql_coalesce(eagers)
         l_col = _sql_strict_limit(hpreds, notes, limits, parts=parts, null_is_hold=True)
         return val, None, r_col, e_col, l_col, True
@@ -2541,23 +2580,31 @@ def _sql_apply_scalar_with_limit(word, tpl, reasons, parts, hpreds, notes, eager
     if word in _SQL_ORDER_PICK_OPS:
         op = _SQL_ORDER_PICK_OPS[word]
         a, b = parts
+        guarded = word in _SQL_NOT_A_NUMBER_WORDS
         if _SQL_SIMPLE_REF_RE.match(a) and _SQL_SIMPLE_REF_RE.match(b):
-            val = "(CASE WHEN (%s) IS NULL OR (%s) IS NULL THEN NULL WHEN (%s) %s (%s) THEN (%s) ELSE (%s) END)" % (
-                a, b, _sql_unicode_key(a), op, _sql_unicode_key(b), a, b,
+            guard = ("WHEN %s THEN NULL " % _sql_mixed_kinds(a, b)) if guarded else ""
+            val = "(CASE WHEN (%s) IS NULL OR (%s) IS NULL THEN NULL %sWHEN (%s) %s (%s) THEN (%s) ELSE (%s) END)" % (
+                a, b, guard, _sql_unicode_key(a), op, _sql_unicode_key(b), a, b,
             )
         else:
+            guard = ("WHEN %s THEN NULL " % _sql_mixed_kinds("_a", "_b")) if guarded else ""
             val = (
                 "(WITH _derpish_pk(_a, _b) AS (SELECT (%s), (%s)) "
-                "SELECT CASE WHEN _a IS NULL OR _b IS NULL THEN NULL "
+                "SELECT CASE WHEN _a IS NULL OR _b IS NULL THEN NULL %s"
                 "WHEN (%s) %s (%s) THEN _a ELSE _b END FROM _derpish_pk)"
-                % (a, b, _sql_unicode_key("_a"), op, _sql_unicode_key("_b"))
+                % (a, b, guard, _sql_unicode_key("_a"), op, _sql_unicode_key("_b"))
             )
-        r_col = _sql_coalesce(notes)
+        r_col = _sql_not_a_number(word, reasons, parts, notes)
         e_col = _sql_coalesce(eagers)
         l_col = _sql_strict_limit(hpreds, notes, limits, parts=parts, null_is_hold=True)
         return val, None, r_col, e_col, l_col, True
 
     if word in _SQL_ARITH_WORDS:
+        # A repeated column needs only one type check. Keep all three channels together.
+        same = (word, "same")
+        if (len(parts) == 2 and parts[0] == parts[1] and _SQL_SIMPLE_REF_RE.match(parts[0])
+                and same in tpl and same in reasons and limit_tpl and same in limit_tpl):
+            word = same
         raw_val = fill(tpl[word], parts)
         val = raw_val
         own_r = fill(reasons[word], parts + [raw_val]) if word in reasons else None
@@ -3095,9 +3142,9 @@ class _TableSQL:
         self.schema = schema
         self.table_cols = tuple(table_cols) if table_cols is not None else None
         self.data = data
-        self.tpl = templates(T, "sql")
-        self.reasons = templates(T, "sql reason")
-        self.limit_tpl = templates(T, "sql limit")
+        self.tpl = templates(T, "sql", same_column=True)
+        self.reasons = templates(T, "sql reason", same_column=True)
+        self.limit_tpl = templates(T, "sql limit", same_column=True)
         self.prefix = "derpish t" if not table.lower().startswith("derpish t") else "_derpish t"
         self.base_cte = self.prefix + "0"
         self.inputs = {}

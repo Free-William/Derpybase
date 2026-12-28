@@ -21,11 +21,18 @@ class PantryDays(unittest.TestCase):
 
     def test_types(self):
         for warmth in (4, 5):
-            for days in ("1", "", "bad", b"2"):
+            for days, expected_note in (
+                ("1", "not a number: 1"),
+                ("", "not a number: "),
+                ("bad", "not a number: bad"),
+                (b"2", "not a number: 0x32"),
+            ):
                 with self.subTest(warmth=warmth, days=days):
-                    with self.assertRaises(TypeError):
-                        dl.run(self.lang, "safe to give", self.scope,
-                               {"box": {"warmth": warmth, "days left": days}})
+                    got = dl.run(self.lang, "safe to give", self.scope,
+                                 {"box": {"warmth": warmth, "days left": days}})
+                    self.assertIsInstance(got, dl.Held)
+                    self.assertEqual(got.kind, "cannot judge")
+                    self.assertEqual(got.note, expected_note)
                     value, reason = self.check_box(warmth, days)
                     self.assertIsNone(value)
                     self.assertIn("days left", reason)

@@ -114,6 +114,7 @@
   function test(w, c) {
     var m = /^viz=(.+)$/.exec(w); if (m) return m[1].split('|').indexOf(st.viz) >= 0;
     var fm = /^fn:(.+)$/.exec(w); if (fm) return !!(c.fn && c.fn.t === fm[1]);
+    var zm = /^zone=(.+)$/.exec(w); if (zm) return !!c._zone && zm[1].split('|').indexOf(c._zone) >= 0;   /* screen zones: a signal scoped to where the object sits (rows zone:*) */
     var hm = /^holder=(.+)$/.exec(w); if (hm) return hm[1].split('|').indexOf(c._on) >= 0;   /* B3: a signal scoped to what was clicked: field, mark, shelf, link, canvas */
     return !!(WHEN[w] && WHEN[w](c));
   }
@@ -121,6 +122,7 @@
   function score(a, c) {
     var why = [['weight in actions.csv', +a.weight || 0]];
     likelyOf(a).forEach(function (l) { if (l.signal.split('&').every(function (w) { return test(w, c); })) why.push([l.why + ' (likely.csv: ' + l.signal + ')', +l.boost]); });
+    var z = ZBY[c._zone]; if (z && z.leads.indexOf(a.listed_under) >= 0) why.push([a.listed_under + ' leads in the ' + z.label + ' zone (zone:' + z.id + ')', rule('zone_lead', 25)]);
     var u = habits()[a.id] || 0; if (u) why.push(['you picked it ' + u + ' time' + (u > 1 ? 's' : '') + ' before', Math.min(rule('menu_learn_cap', 30), u * rule('menu_learn', 6))]);
     return { total: why.reduce(function (s, x) { return s + x[1]; }, 0), why: why };
   }
@@ -129,6 +131,52 @@
      the behaviours of its kind and of every kind above it (isa). No holder table: the kind is the holder. Right-click,
      click, hover and the / palette are all views of that same list. */
   var O = window.SUITE_OBJ, BEH = O.of('behavior').map(function (b) { return O.rec(b); });
+  /* ---- screen zones (Will, 2026-12-28): the same object offers a different default list by where it sits. Each zone is
+     rows (rows/objects.csv zone:*): the page parts it covers (selector, nearest wins), the headings that lead there, the
+     ones that fold under More (never removed), and the Edit headings it brings into Using as a one-step edit. ---- */
+  var ZONES = O.of('zone').map(function (e) { var r = O.rec(e); ['leads', 'folds', 'brings'].forEach(function (k) { r[k] = r[k] ? String(r[k]).split('|') : []; }); return r; }), ZBY = {};
+  ZONES.forEach(function (z) { ZBY[z.id] = z; });
+  var lastEl = null, lastAt = 0, overEl = null, litEl = null;
+  ['contextmenu', 'pointerdown', 'keydown', 'focusin'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (e.target && e.target.closest && e.target.closest('.ctx, .palette')) return; lastEl = e.target; lastAt = Date.now(); }, true); });
+  document.addEventListener('pointerover', function (e) { overEl = e.target; }, true);
+  function zoneAt(n) {   /* [zone, the element that makes it]: the nearest page part any zone's selector names */
+    for (; n && n.nodeType === 1; n = n.parentElement) for (var i = 0; i < ZONES.length; i++) if (ZONES[i].selector && n.matches(ZONES[i].selector)) return [ZONES[i], n];
+    return null;
+  }
+  function zoneFor(c, x, y) {
+    var el = c._el || (c.node && c.node.nodeType === 1 ? c.node : null) || (c.shelf && c.shelf.nodeType === 1 ? c.shelf : null) || (lastEl && Date.now() - lastAt < 1500 ? lastEl : null);
+    var z = el && zoneAt(el); if (z) return z;
+    if (x != null && document.elementFromPoint) { var p = document.elementFromPoint(x, y); z = p && zoneAt(p); }
+    return z || null;
+  }
+  function zBrings(z, a) { return !!(z && a.mode === 'edit' && z.brings.indexOf(a.listed_under) >= 0); }
+  var CUES = O.of('zonecue').map(function (e) { var r = O.rec(e); return [r.id, r.label, r.about]; });   /* rows: zonecue:* */
+  var ZQ = new URLSearchParams(location.search).get('zonecue');   /* read once: the page rewrites its address to hold the state */
+  function zcue() { return ZQ || store.get('suite.zonecue') || 'band'; }
+  function unlight() { if (litEl) { litEl.classList.remove('zone-lit'); litEl.style.removeProperty('--zc'); litEl = null; } }
+  function zoneDress(on, c) {   /* the menu says which zone it was opened in (band) or lets you look from another (lens) */
+    var home = ZBY[c._home], z = ZBY[c._zone], cue = zcue(); if (!menu || !z) return;
+    menu.style.setProperty('--zc', z.cue); menu.classList.add('zoned'); menu.dataset.zone = z.id;
+    if (cue === 'off') return;
+    if (home && c._homeEl && c._homeEl.isConnected && z === home) { litEl = c._homeEl; litEl.style.setProperty('--zc', home.cue); litEl.classList.add('zone-lit'); }
+    var ref = menu.querySelector('.ctitle'), radial = menu.classList.contains('radial');
+    if (radial && ref) { ref.insertBefore(document.createTextNode(z.glyph + ' '), ref.firstChild); ref.title = z.label + ' zone · ' + ref.title; }
+    if (radial && cue === 'band') return;
+    var lead = z.leads.slice(0, 3).join(', ').toLowerCase();
+    if (cue === 'band') {
+      var b = h('div', 'czone band', null, null); h('span', 'zg', z.glyph, b); h('b', null, z.label, b); h('small', null, (lead ? 'Leads here: ' + lead : '') + (z.brings.length && st.mode !== 'edit' ? ' · its edits open while Using' : ''), b);
+      b.title = z.about; b.setAttribute('role', 'note'); menu.insertBefore(b, menu.firstChild); return;
+    }
+    var tl = h('div', 'czone lens', null, null); tl.setAttribute('role', 'group'); tl.setAttribute('aria-label', 'See this object from another screen zone');
+    ZONES.filter(function (q) { return q.id !== 'menubar'; }).forEach(function (q) {
+      var t = h('button', 'czt' + (q === z ? ' on' : ''), null, tl); t.style.setProperty('--tc', q.cue); h('span', 'zg', q.glyph, t); h('span', 'zl', q.short + (home === q ? ' · here' : ''), t);
+      t.setAttribute('aria-pressed', q === z ? 'true' : 'false'); t.title = q.label + (home === q ? ' (where it sits)' : ' (a peek: as it would be offered there)') + ': ' + q.about; t.dataset.zone = q.id;
+      t.onclick = function () { var L = lastMenu; open(L.on, Object.assign({}, L.c, { _zone: q.id }), L.x, L.y); var nt = menu && menu.querySelector('.czt[data-zone="' + q.id + '"]'); if (nt) nt.focus(); };
+    });
+    if (radial) { tl.classList.add('under'); menu.appendChild(tl); var my = parseFloat(menu.style.top) || 0; if (my > innerHeight / 2) tl.classList.add('above'); var tr = tl.getBoundingClientRect(); if (tr.left < 4) tl.style.marginLeft = (4 - tr.left) + 'px'; else if (tr.right > innerWidth - 4) tl.style.marginLeft = (innerWidth - 4 - tr.right) + 'px'; if (home && z !== home) tl.setAttribute('aria-label', 'Peeking from ' + z.label + '; it sits in ' + home.label); return; }   /* a ring keeps its tabs under it, like a weapon wheel's page strip */
+    if (home && z !== home) { var nb = h('div', 'czone peek', null, null); nb.textContent = 'Peeking from ' + z.label + ' · it sits in ' + home.label; menu.insertBefore(nb, menu.firstChild); }
+    menu.insertBefore(tl, menu.firstChild);
+  }
   function likelyOf(a) { return O.X.contents(a.e).filter(function (l) { return l.indexOf('likely:') === 0; }).map(function (l) { return O.rec(l); }); }
   function kindOfData(f) { var t = window.SUITE_SEM && SUITE_SEM.typeOf(f); return t && O.X.by['kind:' + t] ? 'kind:' + t : 'kind:field'; }
   function targets(on, c, data) {   /* [kind, context] for every object this click is about */
@@ -152,42 +200,45 @@
   function groupFields(g) { var C = cust(); return S.fieldsOf(st.ds).filter(function (f) { return C.folders[f.field] === g; }).map(function (f) { return f.field; }); }
   function needsSay(w) { return O.X.one('test:' + w, 'says') || 'not here'; }
   function items(on, c, withGrey) {
-    var out = [], grey = [], mode = st.mode || 'use', data = dataOf(on, c), seen = {}, objs = targets(on, c, data);
+    var out = [], grey = [], mode = st.mode || 'use', data = dataOf(on, c), seen = {}, objs = targets(on, c, data), zn = ZBY[c._zone];
     BEH.forEach(function (a, order) {
-      if (!(a.mode === mode || a.mode === 'both' || (mode === 'use' && a.direct_why))) return;   /* a direct_why row: an Edit option one step from Use */
+      if (!(a.mode === mode || a.mode === 'both' || (mode === 'use' && (a.direct_why || zBrings(zn, a))))) return;   /* a direct_why row, or a heading the screen zone brings: an Edit option one step from Use */
       var cands = objs.filter(function (o) { return O.has(o[0], a.e); }).map(function (o) { return Object.assign({}, o[1]); });   /* a fresh context per behaviour: its run keeps its own bid */
       cands.forEach(function (cc) {
         cc.bid = a.id; var failed = (a.when || '').split('&').filter(function (w) { return !test(w, cc); });
-        var sc = score(a, cc), base = { group: a.listed_under, about: a.about, id: a.id, order: order, score: sc.total, why: sc.why, derpish: a.derpish, c: cc };
+        var sc = score(a, cc), base = { group: a.listed_under, about: a.about, id: a.id, order: order, score: sc.total, why: sc.why, derpish: a.derpish, c: cc, zfold: zn && zn.folds.indexOf(a.listed_under) >= 0 ? zn.label : '' };
+        if (base.zfold) base.why = base.why.concat([['folds under More in the ' + zn.label + ' zone (zone:' + zn.id + ')', 0]]);
         if (failed.length) { var gl = fill(a.label, cc).replace(/\{\w+\}/g, '…'); if (!seen[gl]) { seen[gl] = 1; grey.push(Object.assign(base, { label: gl, grey: needsSay(failed[0]) })); } return; }
         if (a.do === 'puton') { slotsFor(cc.field).filter(function (s) { return !onSlot(s.slot, cc.field); }).forEach(function (s) { var l = a.label.replace('{f}', fieldLabel(cc.field)).replace('{slot}', s.slot); if (seen[l]) return; seen[l] = 1; out.push(Object.assign({}, base, { label: l, run: function () { DO.puton(cc, s.slot); } })); }); return; }
         var l = fill(a.label, cc); if (seen[l]) return; seen[l] = 1;
-        out.push(Object.assign(base, { label: l, run: function () { if (a.mode === 'edit' && a.direct_why && st.mode !== 'edit') A.tempEdit(function () { DO[a.do](cc); }); else DO[a.do](cc); } }));   /* chosen from Use: switch to Edit by itself */
+        out.push(Object.assign(base, { label: l, run: function () { if (a.mode === 'edit' && (a.direct_why || zBrings(zn, a)) && st.mode !== 'edit') A.tempEdit(function () { DO[a.do](cc); }); else DO[a.do](cc); } }));   /* chosen from Use: switch to Edit by itself */
       });
     });
     /* OS: a multi-selection is an object too: its list is its own behaviors plus its primary member's, minus the ones the set versions replace (rows/selection.csv) */
     if (on === 'selection' && c.primary && !c.inner) {
       var drop = {}, have = {}; BEH.forEach(function (b) { if (b.selection_why) drop[b.id] = 1; }); out.forEach(function (i) { have[i.id] = 1; });
-      var pin = items(c.primary.on, Object.assign({}, c.primary.c, { inner: 1 }), true);
+      var pin = items(c.primary.on, Object.assign({}, c.primary.c, { inner: 1, _zone: c._zone }), true);
       pin.forEach(function (i) { if (!drop[i.id] && !have[i.id]) out.push(i); }); (pin.grey || []).forEach(function (i) { if (!drop[i.id]) grey.push(i); });
     }
     if (withGrey) out.grey = grey;
     return out;
   }
   var menu = null, lastMenu = null;
-  function close() { if (menu) { menu.remove(); menu = null; } }
+  function close() { unlight(); if (menu) { menu.remove(); menu = null; } }
   function everything() { return store.get('suite.menuview') === 'all'; }
   /* the ranked split every surface shares: the likeliest few big (only if likely enough), then shown, then folded under More */
   function split(its, all) {
-    var ranked = its.slice().sort(function (a, b) { return b.score - a.score || a.order - b.order; }), lit = ranked.filter(function (i) { return i.score >= rule('menu_fold', 20); });
-    var big = all ? [] : (lit.length ? lit : ranked).slice(0, Math.min(rule('menu_big', 3), its.length >= 3 ? rule('menu_big', 3) : 1));   /* B3: only options likely enough are big; the Edit canvas keeps its three */
+    var ranked = its.slice().sort(function (a, b) { return b.score - a.score || a.order - b.order; }), pool = ranked.filter(function (i) { return !i.zfold; }), lit = pool.filter(function (i) { return i.score >= rule('menu_fold', 20); });   /* what the screen zone folds never takes a big slot */
+    var big = all ? [] : (lit.length ? lit : pool.length ? pool : ranked).slice(0, Math.min(rule('menu_big', 3), its.length >= 3 ? rule('menu_big', 3) : 1));   /* B3: only options likely enough are big; the Edit canvas keeps its three */
     var rest = all ? its : ranked.filter(function (i) { return big.indexOf(i) < 0; });
-    var shown = all ? rest : rest.filter(function (i) { return i.score >= rule('menu_fold', 20); });
+    var shown = all ? rest : rest.filter(function (i) { return !i.zfold && i.score >= rule('menu_fold', 20); });
     return { ranked: ranked, big: big, rest: rest, shown: shown, folded: all ? [] : rest.filter(function (i) { return shown.indexOf(i) < 0; }) };
   }
   function open(on, c, x, y) {
     if ((on === 'mark' || on === 'field') && window.SUITE_SELECT) { var rd = SUITE_SELECT.redirect(on, c); if (rd) { on = 'selection'; c = rd; } }   /* a mark or field inside a multi-selection opens the selection's menu */
     if (st.mode === 'edit' && on === 'mark' && !c.piece) on = 'canvas';   /* a piece on the board is itself the object (diagram.js) */
+    if (c._home === undefined) { var zf = zoneFor(c, x, y); c = Object.assign({}, c, { _home: zf ? zf[0].id : '', _homeEl: zf ? zf[1] : null }); }   /* screen zones: where the object sits filters its list */
+    if (!c._zone && c._home) c = Object.assign({}, c, { _zone: c._home });
     close(); var its = items(on, c, true), grey = its.grey || []; if (!its.length && !grey.length) return;
     lastMenu = { on: on, c: c, its: its, x: x, y: y };
     var pad = !!(window.SUITE_PAD && SUITE_PAD.rings()), radial = pad || (S.byId('looks', st.look) || {}).menu === 'radial', all = everything();   /* a game controller gets rings in every look (pad.js) */
@@ -196,13 +247,15 @@
     menu = h('div', 'ctx ' + (radial ? 'radial' : 'list grouped') + (all ? ' all' : ' ranked') + (st.mode === 'edit' ? ' editm' : ''), null, document.body); menu.setAttribute('role', 'menu');
     var rk = split(its, all), big = rk.big, rest = rk.rest, shown = rk.shown, folded = rk.folded;
     if (radial) ring(big, shown, folded.concat(all ? [] : grey), title); else { list(big, shown, folded, title, grey, all); heads(on, c); }
+    if (!radial) zoneDress(on, c);   /* before the list is measured, so it stays on screen */
     foot(its.length + grey.length, folded.length);
     var w = innerWidth, hh = innerHeight, mh = radial ? 0 : menu.offsetHeight;
     menu.style.left = Math.min(Math.max(radial ? 250 : 4, x), w - (radial ? 250 : 330)) + 'px';
     menu.style.top = Math.min(Math.max(radial ? 215 : 4, y), hh - (radial ? 250 : mh + 8)) + 'px';
+    if (radial) zoneDress(on, c);   /* after the ring is placed: its lens strip goes above or below it */
     requestAnimationFrame(function () { if (!menu) return; menu.classList.add('in'); var fb = menu.querySelector('.citem'); if (fb) fb.focus(); });
     menu.addEventListener('keydown', function (e) {
-      var bs = [].slice.call(menu.querySelectorAll('.citem, .cfoot button')).filter(function (b) { return b.offsetParent; }), i = bs.indexOf(document.activeElement);
+      var bs = [].slice.call(menu.querySelectorAll('.czt, .citem, .cfoot button')).filter(function (b) { return b.offsetParent; }), i = bs.indexOf(document.activeElement);
       if (e.key === 'Escape') close();
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); bs[(i + 1) % bs.length].focus(); }
       if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); bs[(i - 1 + bs.length) % bs.length].focus(); }
@@ -773,14 +826,14 @@
   }
   /* ---- the / palette: the same universal list for whatever you last pointed at, typed instead of clicked ---- */
   var here = { on: 'canvas', c: {} };
-  function point(on, c) { here = { on: on, c: c }; }
+  function point(on, c) { var zf = c._home === undefined ? zoneAt(c._el || overEl || document.activeElement) : null; here = { on: on, c: zf ? Object.assign({}, c, { _home: zf[0].id, _zone: c._zone || zf[0].id }) : c }; }
   function palette() {
     close(); var old = document.getElementById('palette'); if (old) old.remove();
     var on = st.mode === 'edit' && here.on === 'mark' && !here.c.piece ? 'canvas' : here.on, its = items(on, here.c, true), grey = its.grey || [];
-    var ranked = its.slice().sort(function (a, b) { return b.score - a.score || a.order - b.order; });
+    var ranked = its.slice().sort(function (a, b) { return (a.zfold ? 1 : 0) - (b.zfold ? 1 : 0) || b.score - a.score || a.order - b.order; });   /* what the zone folds goes last */
     var pv = h('div', 'palette', null, document.body); pv.id = 'palette'; pv.setAttribute('role', 'dialog'); pv.setAttribute('aria-label', 'Everything you can do here');
     var who = on === 'mark' ? here.c.info.say : on === 'field' ? fieldLabel(here.c.field) : on === 'shelf' ? 'the ' + here.c.slot + ' shelf' : 'the view';
-    h('div', 'ptitle', 'Everything you can do with ' + who + ' · the same list as right-click, ranked the same way', pv);
+    h('div', 'ptitle', 'Everything you can do with ' + who + ' · the same list as right-click, ranked the same way' + (ZBY[here.c._zone] ? ', as seen from the ' + ZBY[here.c._zone].label + ' zone' : ''), pv);
     var inp = h('input', 'pinput', null, pv); inp.placeholder = 'Type to find an action'; var ul = h('div', 'plist', null, pv);
     function draw() {
       var q = inp.value.toLowerCase(), m = function (i) { return !q || (i.label + ' ' + i.group + ' ' + (i.about || '')).toLowerCase().indexOf(q) >= 0; };
@@ -796,7 +849,7 @@
     });
     A.blip('open');
   }
-  window.SUITE_ACTIONS = { card: card, next: next, kv: kv, askText: askText, rowsOf: rowsOf, marks: marks, nameOf: nameOf, nextDim: nextDim, fill: fill, fieldLabel: fieldLabel, open: open, point: point, palette: palette, close: close, afterPaint: afterPaint, DO: DO, WHEN: WHEN, tip: tip, items: items, split: split, score: score, ovOn: ovOn, fills: fills, paintOv: paintOv };
+  window.SUITE_ACTIONS = { zones: { list: ZONES, by: ZBY, at: zoneAt, cues: CUES, cue: zcue, setCue: function (q) { ZQ = null; store.set('suite.zonecue', q); } }, card: card, next: next, kv: kv, askText: askText, rowsOf: rowsOf, marks: marks, nameOf: nameOf, nextDim: nextDim, fill: fill, fieldLabel: fieldLabel, open: open, point: point, palette: palette, close: close, afterPaint: afterPaint, DO: DO, WHEN: WHEN, tip: tip, items: items, split: split, score: score, ovOn: ovOn, fills: fills, paintOv: paintOv };
   if (window.SUITE_SEM) SUITE_SEM.attach(window.SUITE_ACTIONS, { card: card, next: next, kv: kv });   /* the semantic layer's handlers and tests join the one list */
   afterPaint();
 })();

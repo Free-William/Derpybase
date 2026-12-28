@@ -77,6 +77,8 @@
       btn.onclick = function () { var open = wrap.classList.toggle('open'); btn.setAttribute('aria-expanded', open); bar.querySelectorAll('.mgroup').forEach(function (w) { if (w !== wrap) w.classList.remove('open'); }); blip('open'); };
       R.menu.filter(function (m) { return m.menu === gname; }).forEach(function (m) {
         if (m.do === 'nubs') { R.nubs.forEach(function (n) { item(list, (SUITE_FIELDS.scheme().scheme === n.scheme ? '● ' : '○ ') + n.label, '', n.why, function () { SUITE_FIELDS.setScheme(n.scheme); buildMenu(); paint(); toast(n.label); }); }); return; }
+        if (m.do === 'zonecue') { var OB = window.SUITE_OBJ, zq = function () { return window.SUITE_ACTIONS ? SUITE_ACTIONS.zones.cue() : 'band'; };   /* screen zones (rows zonecue:*, actions.js): how a menu says where it was opened */
+          OB.of('zonecue').forEach(function (e) { var q = OB.rec(e); item(list, (zq() === q.id ? '● ' : '○ ') + q.label, '', q.about, function () { SUITE_ACTIONS.zones.setCue(q.id); buildMenu(); toast(q.label); }); }); return; }
         if (m.do === 'mode') { [['use', 'Use: explore the data', 'Right-click follows the data: filters, drill, why, lineage, likely next steps'], ['edit', 'Edit: arrange the suite', 'Right-click a field, shelf, menu or the view to rename, group, hide or give it a key']].forEach(function (x) { item(list, (st.mode === x[0] ? '● ' : '○ ') + x[1], x[0] === 'edit' ? 'E' : '', x[2], function () { setMode(x[0]); }); }); return; }
         if (m.do === 'looks') { R.looks.forEach(function (L) { item(list, (st.look === L.id ? '● ' : '○ ') + L.title, '', L.about, function () { setLook(L.id); }); }); return; }
         var label = m.label + (m.do === 'motion' ? (st.calm ? ' ✓' : '') : m.do === 'sound' ? (st.sound ? ': on' : ': off') : m.do === 'pinmenu' ? (st.pin ? ' ✓' : '') : '');
@@ -237,7 +239,12 @@
     if (d.source_url) { var a = h('a', null, 'Open the source ↗', sp); a.href = d.source_url; a.target = '_blank'; a.rel = 'noopener'; }
     SUITE_FIELDS.connections(sp, st.ds);
     var tb = h('table', 'ftab', null, sp), tr = h('tr', null, null, tb); ['Field', 'Kind', 'From'].forEach(function (x) { h('th', null, x, tr); });
-    S.fieldsOf(st.ds).forEach(function (f) { var r = h('tr', null, null, tb); h('td', null, f.label, r); h('td', null, f.kind + (f.synthetic === '1' ? ' · syn' : ''), r); h('td', null, f.source_field || '', r); });
+    S.fieldsOf(st.ds).forEach(function (f) { var r = h('tr', null, null, tb); h('td', null, f.label, r); h('td', null, f.kind + (f.synthetic === '1' ? ' · syn' : ''), r); h('td', null, f.source_field || '', r);
+      /* screen zones (Will 12-28): a field here sits in the semantic layer, so its menu leads with how it is defined */
+      r.dataset.field = f.field; r.tabIndex = 0; r.setAttribute('aria-label', f.label + ', ' + f.kind + '. Press Enter for how it is defined');
+      r.addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('field', { field: f.field, _el: r }, e.clientX, e.clientY); });
+      r.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var b = r.getBoundingClientRect(); SUITE_ACTIONS.open('field', { field: f.field, _el: r }, b.left + 40, b.bottom); } });
+      r.addEventListener('pointerenter', function () { SUITE_ACTIONS.point('field', { field: f.field, _el: r }); }); });
     if (window.SUITE_SEM) SUITE_SEM.panel(fl, sp);   /* parameters, model filters, related tables, the model map (semantic.js) */
   }
 

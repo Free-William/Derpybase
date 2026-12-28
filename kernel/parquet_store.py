@@ -68,6 +68,7 @@ MANIFEST_FILE = SPEC["manifest_file"]
 GENERATIONS_DIR = SPEC["generations_dir"]
 STAGING_DIR = SPEC["staging_dir"]
 LOCK_FILE = SPEC["lock_file"]
+READER_PINS_DIR = SPEC["reader_pins_dir"]
 LOCK_SCOPE = SPEC["lock_scope"]
 DEFAULT_PRUNE_OLD = SPEC["prune_old_default"].strip().lower() == "true"
 REQUIRE_NON_EMPTY_PROBES = SPEC["require_non_empty_probes"].strip().lower() == "true"
@@ -505,9 +506,127 @@ def _unpin_generations(gen_dirs):
                 _PINNED_GENERATIONS[d] = cur - 1
 
 
+def _acquire_reader_pin_file(gen_dir):
+    """Acquire an OS-backed exclusive lock on a per-reader pin file inside `gen_dir/.readers/`.
+
+    Because the OS automatically releases byte-range/flock locks if a reader process crashes,
+    `prune_generations()` in another process can distinguish live local readers from crashed ones.
+    Returns `(fd, pin_path)` or `None` if `gen_dir` is on a read-only filesystem.
+    """
+    pins_dir = Path(gen_dir) / READER_PINS_DIR
+    try:
+        pins_dir.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return None
+    pin_path = pins_dir / ("pin-%d-%s.lock" % (os.getpid(), uuid.uuid4().hex[:12]))
+    try:
+        fd = os.open(str(pin_path), os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o644)
+    except OSError:
+        return None
+    try:
+        os.write(fd, b"1")
+        os.lseek(fd, 0, os.SEEK_SET)
+        if os.name == "nt":
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+        else:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        try:
+            os.close(fd)
+        finally:
+            try:
+                pin_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+        return None
+    return (fd, pin_path)
+
+
+def _release_reader_pin_file(handle):
+    if handle is None:
+        return
+    fd, pin_path = handle
+    try:
+        if os.name == "nt":
+            os.lseek(fd, 0, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+        else:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+    except OSError:
+        pass
+    try:
+        os.close(fd)
+    except OSError:
+        pass
+    try:
+        pin_path.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def _has_live_cross_process_pins(gen_dir):
+    """Return True if any live local process holds an OS lock in `gen_dir/.readers/`; cleans up orphaned pins."""
+    pins_dir = Path(gen_dir) / READER_PINS_DIR
+    if not pins_dir.is_dir():
+        return False
+    try:
+        entries = list(pins_dir.iterdir())
+    except OSError:
+        return True
+    now = time.time()
+    for entry in entries:
+        if not entry.name.startswith("pin-") or not entry.name.endswith(".lock"):
+            continue
+        try:
+            fd = os.open(str(entry), os.O_RDWR)
+        except FileNotFoundError:
+            continue
+        except OSError:
+            return True
+        locked = False
+        try:
+            st = os.fstat(fd)
+            if st.st_size == 0 and (now - st.st_mtime) < 5.0:
+                return True
+            if st.st_size == 0:
+                os.write(fd, b"1")
+            os.lseek(fd, 0, os.SEEK_SET)
+            try:
+                if os.name == "nt":
+                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                else:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                locked = True
+            except (OSError, BlockingIOError):
+                return True
+        finally:
+            if locked:
+                try:
+                    if os.name == "nt":
+                        os.lseek(fd, 0, os.SEEK_SET)
+                        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+                    else:
+                        fcntl.flock(fd, fcntl.LOCK_UN)
+                except OSError:
+                    pass
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        # Lock succeeded: the pin file was orphaned by a crashed process; remove it and keep scanning.
+        try:
+            entry.unlink(missing_ok=True)
+        except OSError:
+            pass
+    return False
+
+
 def _is_generation_pinned(gen_dir):
+    resolved = Path(gen_dir).resolve()
     with _PIN_GUARD:
-        return _PINNED_GENERATIONS.get(Path(gen_dir).resolve(), 0) > 0
+        if _PINNED_GENERATIONS.get(resolved, 0) > 0:
+            return True
+    return _has_live_cross_process_pins(resolved)
 
 
 def _fsync_dir(path):
@@ -585,8 +704,10 @@ def prune_generations(out_dir, *, keep_generations=1, lock_timeout=30.0):
     """Explicit maintenance pruning of unreferenced old Parquet generations under the exclusive publish lock.
 
     Retains the live generation in `manifest.json`, the newest `keep_generations - 1` prior generations,
-    any generation currently pinned by an open `ParquetStore` handle in this process, and never touches
-    active `staging/` directories.
+    any generation currently pinned by an open `ParquetStore` handle in this or another local process
+    (via OS-locked files in `generations/<id>/.readers/`), and never touches active `staging/`
+    directories. For read-only or shared network mounts where readers cannot write local pin files,
+    run explicit pruning offline after readers have closed.
     """
     out_root = Path(out_dir).resolve()
     with _PublishLock(out_root, timeout=lock_timeout):
@@ -816,6 +937,24 @@ def export_store(conn_or_path, out_dir, *, row_group_size=None, compression=None
     return manifest
 
 
+def _verify_manifest_files(root, manifest, *, verify_digests=True):
+    approved_files = manifest.get("approved_files")
+    holds_file = manifest.get("holds_file")
+    for entry in list(approved_files) + [holds_file]:
+        full = _resolve_under(root, entry.get("path"))
+        if not full.is_file():
+            raise ParquetStoreError(["missing Parquet file %s" % entry.get("path")])
+        if verify_digests:
+            actual_size = full.stat().st_size
+            if actual_size != entry.get("byte_size"):
+                raise ParquetStoreError(["size mismatch for %s: expected %r, got %d"
+                                         % (entry["path"], entry.get("byte_size"), actual_size)])
+            actual_sha = _sha256_file(full)
+            if actual_sha != entry.get("sha256"):
+                raise ParquetStoreError(["SHA-256 mismatch for %s: expected %s, got %s"
+                                         % (entry["path"], entry.get("sha256"), actual_sha)])
+
+
 def load_manifest(out_dir, *, verify_digests=True):
     """Load and verify `manifest.json` (and, by default, every file's SHA-256 digest and size)."""
     root = Path(out_dir).resolve()
@@ -841,19 +980,7 @@ def load_manifest(out_dir, *, verify_digests=True):
     if not isinstance(approved_files, list) or not approved_files or not isinstance(holds_file, dict):
         raise ParquetStoreError(["manifest %s is missing approved_files or holds_file" % mpath])
 
-    for entry in list(approved_files) + [holds_file]:
-        full = _resolve_under(root, entry.get("path"))
-        if not full.is_file():
-            raise ParquetStoreError(["missing Parquet file %s" % entry.get("path")])
-        if verify_digests:
-            actual_size = full.stat().st_size
-            if actual_size != entry.get("byte_size"):
-                raise ParquetStoreError(["size mismatch for %s: expected %r, got %d"
-                                         % (entry["path"], entry.get("byte_size"), actual_size)])
-            actual_sha = _sha256_file(full)
-            if actual_sha != entry.get("sha256"):
-                raise ParquetStoreError(["SHA-256 mismatch for %s: expected %s, got %s"
-                                         % (entry["path"], entry.get("sha256"), actual_sha)])
+    _verify_manifest_files(root, manifest, verify_digests=verify_digests)
     return manifest
 
 
@@ -875,7 +1002,8 @@ class ParquetStore:
         self.root = Path(out_dir).resolve()
         self.con = None
         self._pinned_dirs = ()
-        self.manifest = load_manifest(self.root, verify_digests=verify_digests)
+        self._pin_handles = []
+        self.manifest = load_manifest(self.root, verify_digests=False)
         self.approved_paths = [_resolve_under(self.root, e["path"]) for e in self.manifest["approved_files"]]
         self.holds_path = _resolve_under(self.root, self.manifest["holds_file"]["path"])
 
@@ -895,6 +1023,12 @@ class ParquetStore:
         _pin_generations(self._pinned_dirs)
 
         try:
+            for gen_dir in self._pinned_dirs:
+                if gen_dir.is_dir():
+                    handle = _acquire_reader_pin_file(gen_dir)
+                    if handle is not None:
+                        self._pin_handles.append(handle)
+            _verify_manifest_files(self.root, self.manifest, verify_digests=verify_digests)
             self.con = duckdb.connect()
             _install_macros(self.con)
             cols_a = ", ".join('"%s"' % c for c in APPROVED_COLUMNS)
@@ -920,6 +1054,11 @@ class ParquetStore:
                 self.con.close()
             finally:
                 self.con = None
+        if self._pin_handles:
+            handles = self._pin_handles
+            self._pin_handles = []
+            for h in handles:
+                _release_reader_pin_file(h)
         if self._pinned_dirs:
             pinned = self._pinned_dirs
             self._pinned_dirs = ()
@@ -1304,7 +1443,14 @@ def main(argv=None):
     p_ins = sub.add_parser("inspect", help="inspect manifest, sort order and KV_METADATA")
     p_ins.add_argument("--out", required=True, help="Parquet snapshot directory")
 
-    p_prn = sub.add_parser("prune", help="explicitly prune unreferenced old Parquet generations")
+    p_prn = sub.add_parser(
+        "prune",
+        help="explicitly prune unreferenced old Parquet generations (skips generations pinned by active local readers; "
+             "coordinate offline for read-only or shared network mounts)",
+        description="Explicitly prune unreferenced old Parquet generations under the exclusive publish lock. "
+                    "Skips generations pinned by active local readers via OS-locked files in generations/<id>/.readers/; "
+                    "for read-only or shared network mounts, coordinate pruning offline after readers have closed.",
+    )
     p_prn.add_argument("--out", required=True, help="Parquet snapshot directory")
     p_prn.add_argument("--keep", type=int, default=1, help="generations to retain (minimum 1 = live)")
 

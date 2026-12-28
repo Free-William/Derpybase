@@ -96,7 +96,7 @@ with tempfile.TemporaryDirectory() as d:
         check("a path outside semantic-layer/ and kernel/ changed: not stale", not after("docs/x.md"))
         check("a clip recorder changed: not stale", not after("semantic-layer/ux/record/record_x.js"))
         check("a README under semantic-layer/ changed: not stale", not after("semantic-layer/ux/adapt/README.md"))
-        check("kernel/README.md changed: not stale", not after("kernel/README.md"))
+        check("kernel/README.md changed: stale (its test counts are read by kernel/test_semantic_layer.py)", after("kernel/README.md"))
         check("a page source changed: stale", after("semantic-layer/ux/app.html"))
         check("the recorders' shared kit, which is not listed, changed: stale", after("semantic-layer/ux/record/capture.js"))
         check("kernel code changed: stale", after("kernel/derpybase_mini.py"))

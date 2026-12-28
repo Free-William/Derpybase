@@ -51,6 +51,10 @@ So which fields go on to the next step is a setting in the metadata, not in code
 
 Every `load` records the delivery it read in `deliveries.csv` beside `mapping.csv`: the source, its SHA-256, every column it had, and the batch. `bring_in.py view OUT/mapping.csv STREAM --left-out` reads the columns that weren't loaded, straight from that delivery. `bring_in.py levels OUT/mapping.csv --store STORE` lists each column's level.
 
+On first open, intake saves the kernel defaults for approval and same-time changes unless the store already has rules. To choose different rules, initialize it with the kernel before opening it in intake.
+
+Intake upgrades an unversioned database only when its schema matches the intake tables, views and indexes exactly, with or without the rules table. Additional objects or earlier column layouts stop the upgrade. For an older layout, keep the original and use its matching release to export a copy for review and reimport. Do not stamp an unknown database with a new version. The kernel handles already versioned stores from versions 1 through 3.
+
 A promoted field defaults to restricted access. Use `--sensitivity` to declare the intended audience. Measures need an explicit grain, period anchor and additivity (additive or non_additive) before approval. The first two describe the dictionary term and apply wherever it is used.
 
 When someone says "I need that", one call does it:

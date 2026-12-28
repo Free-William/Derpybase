@@ -912,6 +912,30 @@ class BringIn(Base):
         ioc.open_store(self.store_path).close()
         k.connect(self.store_path).close()
 
+    def test_io_legacy_unknown_table(self):
+        for missing_rules in (False, True):
+            path = self.store_path + str(missing_rules)
+            c = sqlite3.connect(path)
+            c.executescript(k.SCHEMA + ioc.INDEXES + "CREATE TABLE unexpected(x);")
+            if missing_rules:
+                c.execute("DROP TABLE store_rules")
+            c.close()
+            with open(path, "rb") as f:
+                before = f.read()
+            with self.assertRaises(ioc.IORefused):
+                ioc.open_store(path).close()
+            with open(path, "rb") as f:
+                self.assertEqual(f.read(), before)
+
+    def test_io_legacy_before_rules(self):
+        c = sqlite3.connect(self.store_path)
+        c.executescript(k.SCHEMA + ioc.INDEXES + "DROP TABLE store_rules;")
+        c.close()
+        c = ioc.open_store(self.store_path)
+        self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], k.STORE_VERSION)
+        self.assertEqual(c.approval, k.SETTINGS["approval_rule"])
+        c.close()
+
     def test_promote_missing_measure_contract(self):
         path, _ = self.bring(self.csv_source(), approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
         before = ioc.read_mapping(path)

@@ -1,0 +1,2 @@
+branch,why
+master,"The default branch is never deleted by the sweep: a bad push there only fails loudly, for a person to fix."

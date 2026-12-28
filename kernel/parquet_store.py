@@ -68,7 +68,11 @@ MANIFEST_FILE = SPEC["manifest_file"]
 GENERATIONS_DIR = SPEC["generations_dir"]
 STAGING_DIR = SPEC["staging_dir"]
 LOCK_FILE = SPEC["lock_file"]
+LOCK_SCOPE = SPEC["lock_scope"]
 DEFAULT_PRUNE_OLD = SPEC["prune_old_default"].strip().lower() == "true"
+REQUIRE_NON_EMPTY_PROBES = SPEC["require_non_empty_probes"].strip().lower() == "true"
+DEFAULT_BOUNDARY_PROBES_CAP = int(SPEC["default_boundary_probes_cap"])
+DEFAULT_HOLD_PROBES_CAP = int(SPEC["default_hold_probes_cap"])
 EAV_DIR = SPEC["eav_dir"]
 HOLDS_FILE = SPEC["holds_file"]
 EMPTY_APPROVED_FILE = SPEC["empty_approved_file"]
@@ -596,11 +600,13 @@ def export_store(conn_or_path, out_dir, *, row_group_size=None, compression=None
     Rows are partitioned by entity kind and explicitly sorted by:
       (attr, entity, valid_from NULLS FIRST, learned_at, stmt_id)
 
-    When `verify=True` (default), runs full-table `EXCEPT ALL` in both directions against SQLite and
-    checks every file's `KV_METADATA` in an isolated staging directory BEFORE acquiring the publish lock,
-    promoting the generation, and atomically swapping `manifest.json`. Prior generations are retained by
-    default (`prune_old=False`) so open readers never lose their backing files; run `prune_generations()`
-    during explicit maintenance to reclaim older snapshots.
+    When `verify=True` (default), acquires the exclusive destination publish lock before reading the
+    SQLite snapshot so competing writers are strictly ordered and an older export can never replace a
+    newer snapshot. Builds and verifies full-table `EXCEPT ALL` in both directions plus `KV_METADATA`
+    in an isolated staging directory before promoting the generation and atomically swapping
+    `manifest.json`. Prior generations are retained by default (`prune_old=False`) so open readers
+    never lose their backing files; run `prune_generations()` during explicit maintenance to reclaim
+    older snapshots.
     """
     duckdb = _import_duckdb()
     comp = (compression or DEFAULT_COMPRESSION).lower()
@@ -612,165 +618,170 @@ def export_store(conn_or_path, out_dir, *, row_group_size=None, compression=None
     bfpr = float(DEFAULT_BLOOM_FPR if bloom_fpr is None else bloom_fpr)
 
     own_conn = isinstance(conn_or_path, (str, os.PathLike))
-    conn = _open_sqlite_readonly(conn_or_path) if own_conn else conn_or_path
-    try:
-        approved_rows, holds_rows, dictionary, revision = _snapshot_sqlite(conn)
-    finally:
-        if own_conn:
-            conn.close()
+    if own_conn:
+        # Fail closed before creating out_dir or acquiring .publish.lock if the SQLite source is missing/invalid.
+        probe_conn = _open_sqlite_readonly(conn_or_path)
+        probe_conn.close()
 
-    dict_digest = _sha256_bytes(_canonical_json(dictionary).encode("utf-8"))
     out_root = Path(out_dir).resolve()
-    out_root.mkdir(parents=True, exist_ok=True)
-    gen_id = "gen-%08d-%s" % (revision["max_stmt_id"], uuid.uuid4().hex[:12])
-    gen_rel = "%s/%s" % (GENERATIONS_DIR, gen_id)
-    stage_dir = out_root / STAGING_DIR / gen_id
-    stage_eav_dir = stage_dir / EAV_DIR
-    gen_dir = out_root / GENERATIONS_DIR / gen_id
-    stage_eav_dir.mkdir(parents=True, exist_ok=True)
-
-    by_kind = defaultdict(list)
-    for row in approved_rows:
-        by_kind[_entity_kind(row[1])].append(row)
-
-    promoted = False
-    replacing = False
-    published = False
-    tmp_manifest = None
-    dcon = duckdb.connect()
-    try:
+    with _PublishLock(out_root, timeout=lock_timeout):
+        conn = _open_sqlite_readonly(conn_or_path) if own_conn else conn_or_path
         try:
-            dcon.execute("SET preserve_insertion_order = true")
-            dcon.execute("SET threads = 1")
-            approved_entries = []
-            staged_approved_paths = []
-            approved_col_meta = _column_meta(APPROVED_SCHEMA)
+            approved_rows, holds_rows, dictionary, revision = _snapshot_sqlite(conn)
+        finally:
+            if own_conn:
+                conn.close()
 
-            if by_kind:
-                for kind in sorted(by_kind):
-                    kind_rows = by_kind[kind]
-                    table_name = "_stage_kind"
-                    drop_sql = "DROP TABLE IF EXISTS %s" % _safe_ident(table_name)
-                    dcon.execute(drop_sql)
-                    _load_rows(dcon, table_name, APPROVED_SCHEMA, kind_rows)
-                    attrs_in_kind = sorted({r[2] for r in kind_rows})
-                    kind_dict = {a: dictionary[a] for a in attrs_in_kind if a in dictionary}
-                    fname = _kind_filename(kind)
-                    dst = stage_eav_dir / fname
-                    rel = "%s/%s/%s" % (gen_rel, EAV_DIR, fname)
+        dict_digest = _sha256_bytes(_canonical_json(dictionary).encode("utf-8"))
+        out_root.mkdir(parents=True, exist_ok=True)
+        gen_id = "gen-%08d-%s" % (revision["max_stmt_id"], uuid.uuid4().hex[:12])
+        gen_rel = "%s/%s" % (GENERATIONS_DIR, gen_id)
+        stage_dir = out_root / STAGING_DIR / gen_id
+        stage_eav_dir = stage_dir / EAV_DIR
+        gen_dir = out_root / GENERATIONS_DIR / gen_id
+        stage_eav_dir.mkdir(parents=True, exist_ok=True)
+
+        by_kind = defaultdict(list)
+        for row in approved_rows:
+            by_kind[_entity_kind(row[1])].append(row)
+
+        promoted = False
+        replacing = False
+        published = False
+        tmp_manifest = None
+        dcon = duckdb.connect()
+        try:
+            try:
+                dcon.execute("SET preserve_insertion_order = true")
+                dcon.execute("SET threads = 1")
+                approved_entries = []
+                staged_approved_paths = []
+                approved_col_meta = _column_meta(APPROVED_SCHEMA)
+
+                if by_kind:
+                    for kind in sorted(by_kind):
+                        kind_rows = by_kind[kind]
+                        table_name = "_stage_kind"
+                        drop_sql = "DROP TABLE IF EXISTS %s" % _safe_ident(table_name)
+                        dcon.execute(drop_sql)
+                        _load_rows(dcon, table_name, APPROVED_SCHEMA, kind_rows)
+                        attrs_in_kind = sorted({r[2] for r in kind_rows})
+                        kind_dict = {a: dictionary[a] for a in attrs_in_kind if a in dictionary}
+                        fname = _kind_filename(kind)
+                        dst = stage_eav_dir / fname
+                        rel = "%s/%s/%s" % (gen_rel, EAV_DIR, fname)
+                        kv = {
+                            "format": FORMAT_NAME,
+                            "format_version": FORMAT_VERSION,
+                            "table": "store_approved",
+                            "entity_kind": kind,
+                            "sort_order": list(SORT_ORDER_LABELS),
+                            "columns": approved_col_meta,
+                            "dictionary": kind_dict,
+                            "dictionary_digest": dict_digest,
+                            "store_revision": revision,
+                            "row_count": len(kind_rows),
+                        }
+                        _copy_parquet(dcon, table_name, APPROVED_COLUMNS, SORT_ORDER_SQL, dst, kv,
+                                      compression=comp, row_group_size=rgs, bloom_fpr=bfpr)
+                        approved_entries.append(_file_stats(dcon, dst, rel, len(kind_rows), entity_kind=kind))
+                        staged_approved_paths.append(dst)
+                else:
+                    table_name = "_stage_empty"
+                    _load_rows(dcon, table_name, APPROVED_SCHEMA, [])
+                    dst = stage_dir / EMPTY_APPROVED_FILE
+                    rel = "%s/%s" % (gen_rel, EMPTY_APPROVED_FILE)
                     kv = {
                         "format": FORMAT_NAME,
                         "format_version": FORMAT_VERSION,
                         "table": "store_approved",
-                        "entity_kind": kind,
+                        "entity_kind": None,
                         "sort_order": list(SORT_ORDER_LABELS),
                         "columns": approved_col_meta,
-                        "dictionary": kind_dict,
+                        "dictionary": {},
                         "dictionary_digest": dict_digest,
                         "store_revision": revision,
-                        "row_count": len(kind_rows),
+                        "row_count": 0,
                     }
                     _copy_parquet(dcon, table_name, APPROVED_COLUMNS, SORT_ORDER_SQL, dst, kv,
-                                  compression=comp, row_group_size=rgs, bloom_fpr=bfpr)
-                    approved_entries.append(_file_stats(dcon, dst, rel, len(kind_rows), entity_kind=kind))
+                                  compression=comp, row_group_size=rgs, bloom_fpr=0)
+                    entry = _file_stats(dcon, dst, rel, 0)
+                    entry["entity_kind"] = None
+                    entry["min_attr"] = None
+                    entry["max_attr"] = None
+                    approved_entries.append(entry)
                     staged_approved_paths.append(dst)
-            else:
-                table_name = "_stage_empty"
-                _load_rows(dcon, table_name, APPROVED_SCHEMA, [])
-                dst = stage_dir / EMPTY_APPROVED_FILE
-                rel = "%s/%s" % (gen_rel, EMPTY_APPROVED_FILE)
-                kv = {
+
+                # Export holds table alongside approved rows so open/carried holds query identically on DuckDB.
+                _load_rows(dcon, "_stage_holds", HOLDS_SCHEMA, holds_rows)
+                holds_dst = stage_dir / HOLDS_FILE
+                holds_rel = "%s/%s" % (gen_rel, HOLDS_FILE)
+                holds_kv = {
                     "format": FORMAT_NAME,
                     "format_version": FORMAT_VERSION,
-                    "table": "store_approved",
+                    "table": "holds",
                     "entity_kind": None,
-                    "sort_order": list(SORT_ORDER_LABELS),
-                    "columns": approved_col_meta,
-                    "dictionary": {},
+                    "sort_order": ["hold_id"],
+                    "columns": _column_meta(HOLDS_SCHEMA),
                     "dictionary_digest": dict_digest,
                     "store_revision": revision,
-                    "row_count": 0,
+                    "row_count": len(holds_rows),
                 }
-                _copy_parquet(dcon, table_name, APPROVED_COLUMNS, SORT_ORDER_SQL, dst, kv,
+                _copy_parquet(dcon, "_stage_holds", HOLDS_COLUMNS, "hold_id ASC NULLS FIRST", holds_dst, holds_kv,
                               compression=comp, row_group_size=rgs, bloom_fpr=0)
-                entry = _file_stats(dcon, dst, rel, 0)
-                entry["entity_kind"] = None
-                entry["min_attr"] = None
-                entry["max_attr"] = None
-                approved_entries.append(entry)
-                staged_approved_paths.append(dst)
+                holds_entry = _file_stats(dcon, holds_dst, holds_rel, len(holds_rows))
 
-            # Export holds table alongside approved rows so open/carried holds query identically on DuckDB.
-            _load_rows(dcon, "_stage_holds", HOLDS_SCHEMA, holds_rows)
-            holds_dst = stage_dir / HOLDS_FILE
-            holds_rel = "%s/%s" % (gen_rel, HOLDS_FILE)
-            holds_kv = {
+                verified_info = None
+                if verify:
+                    vcon = duckdb.connect()
+                    try:
+                        _load_rows(vcon, "_sqlite_approved", APPROVED_SCHEMA, approved_rows)
+                        _load_rows(vcon, "_sqlite_holds", HOLDS_SCHEMA, holds_rows)
+                        vcon.execute("CREATE TEMP VIEW _pq_approved AS SELECT %s FROM %s"
+                                     % (", ".join('"%s"' % c for c in APPROVED_COLUMNS), _read_parquet_list_sql(staged_approved_paths)))
+                        vcon.execute("CREATE TEMP VIEW _pq_holds AS SELECT %s FROM read_parquet(%s)"
+                                     % (", ".join('"%s"' % c for c in HOLDS_COLUMNS), _sql_path(holds_dst)))
+                        a_sm, a_ms = _except_all_counts(vcon, "_sqlite_approved", "_pq_approved", APPROVED_COLUMNS)
+                        h_sm, h_ms = _except_all_counts(vcon, "_sqlite_holds", "_pq_holds", HOLDS_COLUMNS)
+                        if a_sm or a_ms or h_sm or h_ms:
+                            raise ParquetStoreError([
+                                "EXCEPT ALL verification failed (approved sqlite-parquet=%d parquet-sqlite=%d; "
+                                "holds sqlite-parquet=%d parquet-sqlite=%d)" % (a_sm, a_ms, h_sm, h_ms)
+                            ])
+                        for e, spath in zip(approved_entries, staged_approved_paths):
+                            meta = read_kv_metadata(spath, dcon=vcon)
+                            if meta.get("row_count") != e["row_count"] or meta.get("entity_kind") != e["entity_kind"]:
+                                raise ParquetStoreError(["KV_METADATA mismatch in %s" % e["path"]])
+                        hmeta = read_kv_metadata(holds_dst, dcon=vcon)
+                        if hmeta.get("row_count") != holds_entry["row_count"] or hmeta.get("table") != "holds":
+                            raise ParquetStoreError(["KV_METADATA mismatch in %s" % holds_rel])
+                        verified_info = {
+                            "approved_sqlite_minus_parquet": a_sm,
+                            "approved_parquet_minus_sqlite": a_ms,
+                            "holds_sqlite_minus_parquet": h_sm,
+                            "holds_parquet_minus_sqlite": h_ms,
+                        }
+                    finally:
+                        vcon.close()
+            finally:
+                dcon.close()
+
+            manifest = {
                 "format": FORMAT_NAME,
                 "format_version": FORMAT_VERSION,
-                "table": "holds",
-                "entity_kind": None,
-                "sort_order": ["hold_id"],
-                "columns": _column_meta(HOLDS_SCHEMA),
-                "dictionary_digest": dict_digest,
+                "generation": gen_id,
+                "sort_order": list(SORT_ORDER_LABELS),
+                "compression": comp,
+                "row_group_size": rgs,
                 "store_revision": revision,
-                "row_count": len(holds_rows),
+                "dictionary_digest": dict_digest,
+                "approved_files": approved_entries,
+                "holds_file": holds_entry,
+                "verified": verified_info,
             }
-            _copy_parquet(dcon, "_stage_holds", HOLDS_COLUMNS, "hold_id ASC NULLS FIRST", holds_dst, holds_kv,
-                          compression=comp, row_group_size=rgs, bloom_fpr=0)
-            holds_entry = _file_stats(dcon, holds_dst, holds_rel, len(holds_rows))
+            manifest["manifest_digest"] = _manifest_digest(manifest)
+            payload = json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
 
-            verified_info = None
-            if verify:
-                vcon = duckdb.connect()
-                try:
-                    _load_rows(vcon, "_sqlite_approved", APPROVED_SCHEMA, approved_rows)
-                    _load_rows(vcon, "_sqlite_holds", HOLDS_SCHEMA, holds_rows)
-                    vcon.execute("CREATE TEMP VIEW _pq_approved AS SELECT %s FROM %s"
-                                 % (", ".join('"%s"' % c for c in APPROVED_COLUMNS), _read_parquet_list_sql(staged_approved_paths)))
-                    vcon.execute("CREATE TEMP VIEW _pq_holds AS SELECT %s FROM read_parquet(%s)"
-                                 % (", ".join('"%s"' % c for c in HOLDS_COLUMNS), _sql_path(holds_dst)))
-                    a_sm, a_ms = _except_all_counts(vcon, "_sqlite_approved", "_pq_approved", APPROVED_COLUMNS)
-                    h_sm, h_ms = _except_all_counts(vcon, "_sqlite_holds", "_pq_holds", HOLDS_COLUMNS)
-                    if a_sm or a_ms or h_sm or h_ms:
-                        raise ParquetStoreError([
-                            "EXCEPT ALL verification failed (approved sqlite-parquet=%d parquet-sqlite=%d; "
-                            "holds sqlite-parquet=%d parquet-sqlite=%d)" % (a_sm, a_ms, h_sm, h_ms)
-                        ])
-                    for e, spath in zip(approved_entries, staged_approved_paths):
-                        meta = read_kv_metadata(spath, dcon=vcon)
-                        if meta.get("row_count") != e["row_count"] or meta.get("entity_kind") != e["entity_kind"]:
-                            raise ParquetStoreError(["KV_METADATA mismatch in %s" % e["path"]])
-                    hmeta = read_kv_metadata(holds_dst, dcon=vcon)
-                    if hmeta.get("row_count") != holds_entry["row_count"] or hmeta.get("table") != "holds":
-                        raise ParquetStoreError(["KV_METADATA mismatch in %s" % holds_rel])
-                    verified_info = {
-                        "approved_sqlite_minus_parquet": a_sm,
-                        "approved_parquet_minus_sqlite": a_ms,
-                        "holds_sqlite_minus_parquet": h_sm,
-                        "holds_parquet_minus_sqlite": h_ms,
-                    }
-                finally:
-                    vcon.close()
-        finally:
-            dcon.close()
-
-        manifest = {
-            "format": FORMAT_NAME,
-            "format_version": FORMAT_VERSION,
-            "generation": gen_id,
-            "sort_order": list(SORT_ORDER_LABELS),
-            "compression": comp,
-            "row_group_size": rgs,
-            "store_revision": revision,
-            "dictionary_digest": dict_digest,
-            "approved_files": approved_entries,
-            "holds_file": holds_entry,
-            "verified": verified_info,
-        }
-        manifest["manifest_digest"] = _manifest_digest(manifest)
-        payload = json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
-
-        with _PublishLock(out_root, timeout=lock_timeout):
             (out_root / GENERATIONS_DIR).mkdir(parents=True, exist_ok=True)
             os.rename(stage_dir, gen_dir)
             promoted = True
@@ -790,17 +801,17 @@ def export_store(conn_or_path, out_dir, *, row_group_size=None, compression=None
 
             if prune_old:
                 _prune_generations_locked(out_root, keep_generations=1)
-    except BaseException:
-        if tmp_manifest is not None and not published:
-            try:
-                tmp_manifest.unlink(missing_ok=True)
-            except OSError:
-                pass
-        if not promoted:
-            shutil.rmtree(stage_dir, ignore_errors=True)
-        elif not replacing:
-            shutil.rmtree(gen_dir, ignore_errors=True)
-        raise
+        except BaseException:
+            if tmp_manifest is not None and not published:
+                try:
+                    tmp_manifest.unlink(missing_ok=True)
+                except OSError:
+                    pass
+            if not promoted:
+                shutil.rmtree(stage_dir, ignore_errors=True)
+            elif not replacing:
+                shutil.rmtree(gen_dir, ignore_errors=True)
+            raise
 
     return manifest
 
@@ -1024,28 +1035,107 @@ def open_parquet_store(out_dir, *, verify_digests=True):
     return ParquetStore(out_dir, verify_digests=verify_digests)
 
 
-def verify_against_sqlite(conn_or_path, out_dir, *, boundary_probes=(), hold_probes=(None,), verify_digests=True):
+def _sample_ordered(values, cap):
+    """Return up to `cap` sorted distinct values, always keeping endpoints and evenly spaced interior edges."""
+    ordered = sorted(set(values))
+    if cap <= 0 or len(ordered) <= cap:
+        return ordered
+    if cap == 1:
+        return [ordered[0]]
+    picks = []
+    last = len(ordered) - 1
+    for i in range(cap):
+        idx = round(i * last / (cap - 1))
+        val = ordered[idx]
+        if not picks or picks[-1] != val:
+            picks.append(val)
+    return picks
+
+
+def _derive_boundary_probes(approved_rows, revision):
+    """Derive switch-over gate `(recorded_at, valid_on)` boundary probes from the SQLite snapshot."""
+    latest_t = revision.get("max_time") or revision.get("max_store_time") or "2026-01-01T00:00Z"
+    probes = [(latest_t, None)]
+    idx_vf = APPROVED_COLUMNS.index("valid_from")
+    idx_vt = APPROVED_COLUMNS.index("valid_to")
+    idx_lt = APPROVED_COLUMNS.index("learned_at")
+    if approved_rows:
+        learned_times = [r[idx_lt] for r in approved_rows if r[idx_lt] is not None]
+        if learned_times:
+            earliest_t = min(learned_times)
+            if earliest_t != latest_t:
+                probes.append((earliest_t, None))
+        dates = []
+        for r in approved_rows:
+            if r[idx_vf] is not None:
+                dates.append(r[idx_vf])
+            if r[idx_vt] is not None:
+                dates.append(r[idx_vt])
+        for d in _sample_ordered(dates, DEFAULT_BOUNDARY_PROBES_CAP):
+            probes.append((latest_t, d))
+    return tuple(dict.fromkeys(probes))
+
+
+def _derive_hold_probes(holds_rows):
+    """Derive switch-over gate `known_at` hold probes (always `None` plus sampled hold lifecycle timestamps)."""
+    probes = [None]
+    idx_held = HOLDS_COLUMNS.index("held_at")
+    idx_rel = HOLDS_COLUMNS.index("released_at")
+    if holds_rows:
+        times = []
+        for r in holds_rows:
+            if r[idx_held] is not None:
+                times.append(r[idx_held])
+            if r[idx_rel] is not None:
+                times.append(r[idx_rel])
+        probes.extend(_sample_ordered(times, DEFAULT_HOLD_PROBES_CAP))
+    return tuple(dict.fromkeys(probes))
+
+
+def verify_against_sqlite(conn_or_path, out_dir, *, boundary_probes=None, hold_probes=None, verify_digests=True):
     """Gate check: run full-table `EXCEPT ALL` in BOTH directions between SQLite and the Parquet store.
 
     Checks:
       1. Full `store` (WHERE approval = 'approved') EXCEPT ALL both ways
       2. Full `holds` EXCEPT ALL both ways
-      3. Optional bitemporal `(recorded_at, valid_on)` boundary probes EXCEPT ALL both ways
-      4. Optional `known_at` open-hold probes (including carried holds) EXCEPT ALL both ways
+      3. Bitemporal `(recorded_at, valid_on)` boundary probes EXCEPT ALL both ways (auto-derived from
+         the SQLite snapshot when `boundary_probes is None`; explicitly empty/exhausted iterables refuse)
+      4. `known_at` open-hold probes (including carried holds) EXCEPT ALL both ways (auto-derived from
+         `None` plus hold lifecycle timestamps when `hold_probes is None`; empty/exhausted iterables refuse)
       5. Physical sort order of every approved Parquet file
+
+    Every individual probe execution is recorded by ordinal so a later passing comparison for the same
+    probe key can never erase an earlier failure.
     """
-    boundary_probes = tuple(boundary_probes)
-    hold_probes = tuple(hold_probes)
+    if boundary_probes is not None:
+        boundary_probes = tuple(boundary_probes)
+        if REQUIRE_NON_EMPTY_PROBES and not boundary_probes:
+            raise ParquetStoreError([
+                "boundary_probes is empty (exhausted iterator or empty sequence); "
+                "the switch-over gate requires at least one boundary comparison"
+            ])
+    if hold_probes is not None:
+        hold_probes = tuple(hold_probes)
+        if REQUIRE_NON_EMPTY_PROBES and not hold_probes:
+            raise ParquetStoreError([
+                "hold_probes is empty (exhausted iterator or empty sequence); "
+                "the switch-over gate requires at least one hold comparison"
+            ])
 
     own_conn = isinstance(conn_or_path, (str, os.PathLike))
     conn = _open_sqlite_readonly(conn_or_path) if own_conn else conn_or_path
     try:
         approved_rows, holds_rows, _dictionary, revision = _snapshot_sqlite(conn)
-        sqlite_believed_rows = {}
+        if boundary_probes is None:
+            boundary_probes = _derive_boundary_probes(approved_rows, revision)
+        if hold_probes is None:
+            hold_probes = _derive_hold_probes(holds_rows)
+
+        sqlite_believed_rows = []
         for recorded_at, valid_on in boundary_probes:
             b = k.believed(conn, recorded_at, valid_on=valid_on, require_approved=False)
-            sqlite_believed_rows[(recorded_at, valid_on)] = [r for r in b if r[3] == "approved"]
-        sqlite_open_holds = {}
+            sqlite_believed_rows.append([r for r in b if r[3] == "approved"])
+        sqlite_open_holds = []
         for known_at in hold_probes:
             if known_at is None:
                 q = (
@@ -1053,7 +1143,7 @@ def verify_against_sqlite(conn_or_path, out_dir, *, boundary_probes=(), hold_pro
                     "WHERE COALESCE(h.released_at, (SELECT n.held_at FROM holds n WHERE n.hold_id = h.carried_to)) IS NULL "
                     "ORDER BY h.hold_id"
                 )
-                sqlite_open_holds[None] = conn.execute(q).fetchall()
+                sqlite_open_holds.append(conn.execute(q).fetchall())
             else:
                 cut = k._read_time(conn, known_at)
                 closed = "COALESCE(h.released_at, (SELECT n.held_at FROM holds n WHERE n.hold_id = h.carried_to))"
@@ -1062,7 +1152,7 @@ def verify_against_sqlite(conn_or_path, out_dir, *, boundary_probes=(), hold_pro
                     "WHERE h.held_at <= ? AND (" + closed + " IS NULL OR " + closed + " > ?) "
                     "ORDER BY h.hold_id"
                 )
-                sqlite_open_holds[known_at] = conn.execute(q, (cut, cut)).fetchall()
+                sqlite_open_holds.append(conn.execute(q, (cut, cut)).fetchall())
     finally:
         if own_conn:
             conn.close()
@@ -1080,36 +1170,101 @@ def verify_against_sqlite(conn_or_path, out_dir, *, boundary_probes=(), hold_pro
             ("valid_to", "VARCHAR", ""), ("learned_at", "VARCHAR", ""),
         )
         believed_cols = tuple(c[0] for c in believed_schema)
+        probes_ok = True
+        probe_failures = []
+
         boundary_results = {}
+        boundary_runs = []
         for idx, (recorded_at, valid_on) in enumerate(boundary_probes):
             sq_t = "_sq_b_%d" % idx
             pq_t = "_pq_b_%d" % idx
-            _load_rows(ps.con, sq_t, believed_schema, sqlite_believed_rows[(recorded_at, valid_on)])
+            expected_rows = sqlite_believed_rows[idx]
+            _load_rows(ps.con, sq_t, believed_schema, expected_rows)
             _load_rows(ps.con, pq_t, believed_schema, list(ps.believed(recorded_at, valid_on=valid_on)))
             sm, ms = _except_all_counts(ps.con, sq_t, pq_t, believed_cols)
-            boundary_results["%s|%s" % (recorded_at, valid_on)] = {
+            run_ok = (sm == 0 and ms == 0)
+            probes_ok = probes_ok and run_ok
+            boundary_runs.append({
+                "ordinal": idx,
+                "recorded_at": recorded_at,
+                "valid_on": valid_on,
                 "sqlite_minus_parquet": sm,
                 "parquet_minus_sqlite": ms,
-                "row_count": len(sqlite_believed_rows[(recorded_at, valid_on)]),
-            }
+                "row_count": len(expected_rows),
+                "ok": run_ok,
+            })
+            if not run_ok:
+                probe_failures.append({
+                    "kind": "boundary",
+                    "ordinal": idx,
+                    "probe": [recorded_at, valid_on],
+                    "sqlite_minus_parquet": sm,
+                    "parquet_minus_sqlite": ms,
+                    "row_count": len(expected_rows),
+                })
+            key = "%s|%s" % (recorded_at, valid_on)
+            prev = boundary_results.get(key)
+            if prev is None:
+                boundary_results[key] = {
+                    "sqlite_minus_parquet": sm,
+                    "parquet_minus_sqlite": ms,
+                    "row_count": len(expected_rows),
+                }
+            else:
+                boundary_results[key] = {
+                    "sqlite_minus_parquet": max(prev["sqlite_minus_parquet"], sm),
+                    "parquet_minus_sqlite": max(prev["parquet_minus_sqlite"], ms),
+                    "row_count": len(expected_rows),
+                }
 
         hold_results = {}
+        hold_runs = []
         for idx, known_at in enumerate(hold_probes):
             sq_t = "_sq_h_%d" % idx
             pq_t = "_pq_h_%d" % idx
-            _load_rows(ps.con, sq_t, HOLDS_SCHEMA, sqlite_open_holds[known_at])
+            expected_rows = sqlite_open_holds[idx]
+            _load_rows(ps.con, sq_t, HOLDS_SCHEMA, expected_rows)
             _load_rows(ps.con, pq_t, HOLDS_SCHEMA, ps.open_holds(known_at=known_at))
             sm, ms = _except_all_counts(ps.con, sq_t, pq_t, HOLDS_COLUMNS)
-            hold_results[str(known_at)] = {
+            run_ok = (sm == 0 and ms == 0)
+            probes_ok = probes_ok and run_ok
+            hold_runs.append({
+                "ordinal": idx,
+                "known_at": known_at,
                 "sqlite_minus_parquet": sm,
                 "parquet_minus_sqlite": ms,
-                "row_count": len(sqlite_open_holds[known_at]),
-            }
+                "row_count": len(expected_rows),
+                "ok": run_ok,
+            })
+            if not run_ok:
+                probe_failures.append({
+                    "kind": "hold",
+                    "ordinal": idx,
+                    "probe": known_at,
+                    "sqlite_minus_parquet": sm,
+                    "parquet_minus_sqlite": ms,
+                    "row_count": len(expected_rows),
+                })
+            key = str(known_at)
+            prev = hold_results.get(key)
+            if prev is None:
+                hold_results[key] = {
+                    "sqlite_minus_parquet": sm,
+                    "parquet_minus_sqlite": ms,
+                    "row_count": len(expected_rows),
+                }
+            else:
+                hold_results[key] = {
+                    "sqlite_minus_parquet": max(prev["sqlite_minus_parquet"], sm),
+                    "parquet_minus_sqlite": max(prev["parquet_minus_sqlite"], ms),
+                    "row_count": len(expected_rows),
+                }
 
         ok = (
             a_sm == 0 and a_ms == 0 and h_sm == 0 and h_ms == 0
-            and all(v["sqlite_minus_parquet"] == 0 and v["parquet_minus_sqlite"] == 0 for v in boundary_results.values())
-            and all(v["sqlite_minus_parquet"] == 0 and v["parquet_minus_sqlite"] == 0 for v in hold_results.values())
+            and probes_ok
+            and len(boundary_runs) > 0
+            and len(hold_runs) > 0
         )
         return {
             "ok": ok,
@@ -1125,6 +1280,9 @@ def verify_against_sqlite(conn_or_path, out_dir, *, boundary_probes=(), hold_pro
             },
             "boundary_probes": boundary_results,
             "hold_probes": hold_results,
+            "boundary_probe_runs": boundary_runs,
+            "hold_probe_runs": hold_runs,
+            "probe_failures": probe_failures,
             "store_revision": revision,
         }
 

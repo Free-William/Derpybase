@@ -1,0 +1,35 @@
+kind,attr,refers_to,at_keys,why
+field,hierarchy_parent,fields,,"A field's parent level(s), '|' list. Shown: the parents the audience may list (R5-B3; R8-B4: a list, never one name)"
+field,group_of,field,,"A parent-transform field's next level. Shown where that field is listable, else the field placeholder (R8-B8)"
+field,source_attr,term,@month|@entity_month|@ratio,The attribute a field reads. Shown under the term gate (the source_attr divergence row of audience-gaps.csv; R8-B8)
+field,period_anchor,term,@month,"A measure's dating attribute, as sem_fields carries it from the field's term. Shown under the term gate (R8-B8)"
+field,ratio_of,fields,,A ratio's numerator|denominator fields. Shown: the parts the audience may list
+term,period_anchor,term,@month,The attribute a term's measure is dated by. Shown under the term gate (R8-B8: wiki_pages and object_page showed it raw)
+surface,covers,terms,,"The attributes a surface materialises, '|' list ('*': the store). Shown: the attributes the audience may list (R6-B3)"
+surface,star_anchor,term,,The attribute a star or obt picked dimension rows on. Shown under the term gate (R8-B8)
+surface,sql_object,doc_spec,,"A surface's SQL object, read by the surface's form in the shape kernel/rows/sql-object-shapes.csv gives it (a document surface's table|kind|group_attr|chain_attr|anchor_attr: its three attributes are shown under the term gate, R8-B7; a star's two tables; one table). Any other shape, in any form the surface ever held, is closed below the widest audience (R12-B3). Each part passes the gate kernel/rows/sql-object-slots.csv gives its slot: a kind the kind gate (R13-B3), a term the term gate, a table the table name shape and the surface's own gate (R13-F1)"
+edge,join_from,term,,A join's key attribute. Shown under the term gate (R4-B4; the edge gate already reads it on every kind it joined from)
+edge,from,entity,,An edge's source. The edge gate reads every endpoint it ever named; shown where listable
+edge,to,entity,,An edge's target. Same gate
+mart,mart_fields,fields,,A mart's published fields. The mart gate reads every one; shown: the fields the audience may list
+mart,mart_surfaces,entities,,The surfaces a mart answers from. Shown: the surfaces the audience may list (R6-B3)
+note,subject,entity,,What a note is about. The note gate reads it; shown where listable
+proposal,subject,entity,,What a proposal is about. The proposal gate reads it; shown where listable
+proposal,proposed_value,proposed,,"A proposal's value, read as the proposed attribute's own value on the subject's kind: a proposed hierarchy_parent names fields, a proposed star_anchor an attribute (R8-B8). Any other value stays"
+dimval,dim_field,field,,The field a dimension value belongs to. The value page's gate reads it
+kind,series_on,term,,The attribute whose validity span makes an entity count in a month. Shown under the term gate
+field,deprecated_by,field,,"The field that replaces a retired field. Shown where that field is listable (R9-B3: trace, object_page and a proposal's value showed it raw)"
+field,entity_kind,kind,,"The data kind a field reads. A kind is a model row: shown where the kind is listable (kind listability is open in audience-gaps.csv, so today always)"
+field,locality,kind,,The data kind a locality measure aggregates over. Same gate as entity_kind
+flag,flag_fields,names,,"The fields or attributes a flag narrows on, '|' list. Shown: the parts the audience may list as a field or as an attribute (R9-B3)"
+flag,flag_from_view,view,,"The view or surface a narrowing flag came from. A surface is shown where listable (R9-B3); a plain view name is no entity and stays (refers_to view: any name name-checks.csv admits with no ':', '|' or '=', as a builder's table; R13-F2: round 13 read it as an entity and closed every plain view name)"
+flag,flag_kind,kind,,The data kind a flag's keys are of. Same gate as entity_kind
+flag,flag_keys,flag_keys,,"A marks-only flag's keys, data entities: read by _flag_key_items as the evaluator reads them (a JSON array or a '|' list). Shown: the keys of kinds the audience reads, in the stored form; none left, or no list: no value (R10-B3: a JSON array was one unknown name, and passed)"
+edge,rel_keys,terms,,"The keys a relationship joins on, '|' list of attributes. Shown: the attributes the audience may list (R9-B3)"
+mart,mart_scope,expr,,"A mart's scope, a key-set expression. Shown whole where every flag and attribute it reads is listable, else one placeholder (R9-B3: a proposal's scope showed a restricted flag)"
+mart,mart_scope_kind,kind,,The data kind a mart's scope filters. Same gate as entity_kind
+surface,covers_kinds,kinds,,"The data kinds a surface holds, '|' list. The surface gate reads every value it ever held; shown: the kinds the audience may list"
+kind,series_window,none,,Not a reference: a calendar window YYYY-MM|YYYY-MM (the dictionary types it as a name)
+proposal,proposed_attr,attr,,"The attribute a proposal changes, an attribute of its subject's kind (R14-B2: round 14 read it as `none`, a word of the model's vocabulary, and a restricted attribute or field name proposed on an open subject was shown). Shown on a model subject where that kind has the attribute (MODEL_ATTRS), on a data subject where the attribute gate passes on its kind, in every subject the proposal ever named; its value is read through it (proposed)"
+surface,form,none,,"Not a reference: a surface's physical form, a code (one word, intake, is also a surface's name)"
+term,grain,none,,"Not a reference: a measure's grain in words (one may spell a kind's name, as member does)"

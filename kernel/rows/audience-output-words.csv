@@ -1,0 +1,2 @@
+function,path,word,why
+plan,served_by.surface,stitched,"A ratio plan() answers by stitch: no one surface served it, and the word says so (stitch's own served_by). No entity is named stitched: a surface is always surface:<name>"

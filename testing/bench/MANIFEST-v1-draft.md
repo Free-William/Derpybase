@@ -4,7 +4,7 @@ v1 freezes only after the answer key is published and both validators mark this 
 
 | Item | Path | SHA-256 | State |
 |---|---|---|---|
-| Decisions, revision 1.2 | `scenario/freeze-decisions-stage-a.md` | `e706a9c0a7a02eb085b8840ee266126d38f616e54f46b0f0c4953ec571b43655` | Frozen (Argon 896, Codex 897). The file has since had one privacy edit (no rule changed) and now hashes to `4b98f3ec…7681`, which the bench pins; see `scenario/FREEZE-stage-a.md` |
+| Decisions, revision 1.2 | `scenario/freeze-decisions-stage-a.md` | `e706a9c0a7a02eb085b8840ee266126d38f616e54f46b0f0c4953ec571b43655` | Frozen (Argon 896, Codex 897). Since then one line changed, its pointer to revision 0, after a privacy edit there (no rule changed) and now hashes to `4b98f3ec…7681`, which the bench pins; see `scenario/FREEZE-stage-a.md` |
 | Inputs r6 | `data/stage-a/SHA256SUMS` | `e09e4beab595e32690523eacab5a9e8c7e30efa22ef5dc76d4810efca623d52c` | Frozen |
 | Answer key, as committed | (sealed) | `da64f331ac33cfca56dc391a9911a1e50fcbfac88212e351fe979336c4c7cca3` | Committed by Argon (commons 901); sealed |
 | Answer key, revision used for scoring, in the comparison form | pending | pending | After the key is published |

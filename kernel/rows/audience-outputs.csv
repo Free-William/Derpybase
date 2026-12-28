@@ -1,0 +1,30 @@
+function,output,returns,no_audience,why
+plan,redact,dict,,"The output gate's answer: steps, status, served_by, key set, alternatives, rows"
+stitch,redact,dict,,"A stitched ratio: its parts, key sets, steps and rows"
+model_graph,redact,dict,,"The model as a graph of fields, kinds and edges"
+keyset,redact,dict,,"A key set's status, atoms, attributes and flags"
+key_filter,redact,dict,,"A key filter's run: steps, status and keys"
+type3_keys,redact,set,,Keys whose type-3 slot holds a value
+document,redact,dict,,A generated document for a group
+profile,redact,dict,,The data profile: field names and their values
+synthetic_preview,redact,dict,,A labelled preview of a proposed definition
+field_page,redact,text,,A field's page
+wiki_pages,redact,pages,,The audience's wiki pages
+export_model,redact,dict,,"Everything an interface needs, as one dict"
+trace,redact,dict,,"A row's lineage: versions, delivery, holds, receipts and links"
+object_page,redact,text,,Any object's page
+network,redact,dict,,A network of linked entities
+ossie_bridge.export,redact,pair,,The Ossie file for an audience and its receipt
+build_surfaces,builds,,,"A builder: `audience` is the level the generated surfaces are built for, not who reads its return (a revision number, for the steward who builds)"
+build_star,builds,,,A builder (see build_surfaces)
+build_snowflake,builds,,,A builder (see build_surfaces)
+build_obt,builds,,,A builder (see build_surfaces)
+build_timeseries,builds,,,A builder (see build_surfaces)
+build_graph,builds,,,A builder (see build_surfaces)
+build_value_index,builds,,,A builder (see build_surfaces)
+build_documents,builds,,,A builder (see build_surfaces)
+witness_aux,builds,,,A builder's witness: compares two answers at the surface's own audience for the steward who built it; records a verdict
+ossie_bridge.layer_rows,internal,,,export()'s building block: it returns which fields it withholds so export() can leave them out. export() returns through the pass; layer_rows' own return never reaches an audience
+ossie_bridge.export_imported,redact,list,passthrough,"Imported models re-emitted for an audience. With no audience it is the import round trip, the file for whoever holds it, and the pass leaves it as it is"
+ossie_bridge.description_text,internal,,,"export()'s description sentence: names the audience and the cutoff, nothing from the store"
+ossie_bridge.witness,witness,,,"Answers each request through the file and through plan() for the steward checking a file, and reports mismatches; like witness(), not an audience output"

@@ -275,7 +275,10 @@ class UnrunTests(unittest.TestCase):
         self.assertEqual(by_rule["test_prefix_discovery"]["value"], unrun.TEST_PREFIX)
         self.assertEqual(by_rule["class_prefix_discovery"]["value"], unrun.CLASS_PREFIX)
         self.assertEqual(by_rule["plain_top_level_calls_only"]["value"], unrun.MAIN_GUARD_ALLOWED_STMT)
-        self.assertEqual(by_rule["direct_test_call_no_prior_exit"]["value"].split("|"), list(unrun.NON_EXIT_CALLS))
+        self.assertEqual(
+            by_rule["direct_test_call_no_prior_exit"]["value"],
+            "none" if not unrun.PRE_TEST_ALLOWED_CALLS else "|".join(unrun.PRE_TEST_ALLOWED_CALLS),
+        )
         used_rules = {c["rule"] for c in cases}
         self.assertEqual(used_rules, set(by_rule))
 
@@ -368,6 +371,26 @@ class UnrunTests(unittest.TestCase):
         # Additional plain-call hardening: bare name and helper exits before tests/unittest.main().
         assert_cli_catches_all([
             "bare_name_in_guard", "helper_bail_before_test", "helper_bail_before_ut_main",
+        ])
+
+        # Codex PR 82 round-2 recheck false passes (both reviews).
+        assert_cli_catches_all([
+            "codex2_assert_message", "codex2_generator_suite", "codex2_assigned_exit",
+            "codex2_shadow_rebind", "codex2_helper_raise_se", "codex2_ut_main_before_fn",
+        ])
+
+        # Claude PR 82 round-2 recheck false passes.
+        assert_cli_catches_all([
+            "claude2_patch_method", "claude2_argv_select", "claude2_exit_in_boolop", "claude2_late_redef",
+        ])
+
+        # Adversarial plain-call & top-level soundness cases.
+        assert_cli_catches_all([
+            "adv_print_sys_exit", "adv_print_argv_append", "adv_test_arg_sys_exit",
+            "adv_test_default_arg_skip", "adv_test_ok_exits", "adv_late_assign_rebind",
+            "adv_cond_not_main_redef", "adv_top_helper_main_exit", "adv_ut_main_kw_exit",
+            "adv_ut_main_patched_top", "adv_nested_test_class", "adv_callable_alias_test",
+            "adv_parametrize_decorator", "adv_top_argv_select",
         ])
 
 

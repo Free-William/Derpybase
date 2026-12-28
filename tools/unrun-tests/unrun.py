@@ -410,7 +410,8 @@ def plan(tests, text, skips):
 TEST_PREFIX = "test"
 CLASS_PREFIX = "Test"
 MAIN_GUARD_ALLOWED_STMT = "Expr(Call)"
-NON_EXIT_CALLS = ("print",)
+PRE_TEST_ALLOWED_CALLS = ()
+_NON_CALLABLE_LITERALS = (ast.Constant, ast.List, ast.Tuple, ast.Dict, ast.Set)
 
 
 def _is_main_guard(node):
@@ -436,39 +437,69 @@ def _dotted_name(node):
     return []
 
 
-def _collect_module_defs(stmts, top_idx=None):
-    """Collect module-scope (def_node, top_idx) for functions and classes, tracking each top-level statement index."""
-    funcs, classes = [], []
+def _callable_assign_names(stmt):
+    """Names starting with TEST_PREFIX bound to a non-literal expression (potentially callable, collected by pytest)."""
+    if isinstance(stmt, ast.Assign) and not isinstance(stmt.value, _NON_CALLABLE_LITERALS):
+        return [t.id for t in stmt.targets if isinstance(t, ast.Name) and t.id.startswith(TEST_PREFIX)]
+    if isinstance(stmt, ast.AnnAssign) and stmt.value is not None and not isinstance(stmt.value, _NON_CALLABLE_LITERALS):
+        if isinstance(stmt.target, ast.Name) and stmt.target.id.startswith(TEST_PREFIX):
+            return [stmt.target.id]
+    return []
+
+
+def _collect_module_defs(stmts, top_idx=None, direct=True):
+    """Collect module-scope (node, top_idx, direct) for functions and classes, plus callable test* assignments."""
+    funcs, classes, aliases = [], [], []
     for i, s in enumerate(stmts):
         idx = i if top_idx is None else top_idx
         if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            funcs.append((s, idx))
+            funcs.append((s, idx, direct))
         elif isinstance(s, ast.ClassDef):
-            classes.append((s, idx))
+            classes.append((s, idx, direct))
+        elif isinstance(s, (ast.Assign, ast.AnnAssign)):
+            aliases.extend(_callable_assign_names(s))
         elif isinstance(s, ast.If):
             groups = (s.orelse,) if _is_main_guard(s) else (s.body, s.orelse)
             for grp in groups:
-                f, c = _collect_module_defs(grp, idx)
+                f, c, a = _collect_module_defs(grp, idx, False)
                 funcs.extend(f)
                 classes.extend(c)
+                aliases.extend(a)
         elif isinstance(s, ast.Try) or (hasattr(ast, "TryStar") and isinstance(s, ast.TryStar)):
             for grp in (s.body, s.orelse, s.finalbody):
-                f, c = _collect_module_defs(grp, idx)
+                f, c, a = _collect_module_defs(grp, idx, False)
                 funcs.extend(f)
                 classes.extend(c)
+                aliases.extend(a)
             for h in s.handlers:
-                f, c = _collect_module_defs(h.body, idx)
+                f, c, a = _collect_module_defs(h.body, idx, False)
                 funcs.extend(f)
                 classes.extend(c)
+                aliases.extend(a)
         elif isinstance(s, (ast.With, ast.AsyncWith)):
-            f, c = _collect_module_defs(s.body, idx)
+            f, c, a = _collect_module_defs(s.body, idx, False)
             funcs.extend(f)
             classes.extend(c)
-    return funcs, classes
+            aliases.extend(a)
+    return funcs, classes, aliases
+
+
+def _class_has_test_member(cls):
+    """True when cls defines a test* method/callable or nests a Test* class with one."""
+    for m in cls.body:
+        if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) and m.name.startswith(TEST_PREFIX):
+            return True
+        if isinstance(m, (ast.Assign, ast.AnnAssign)) and _callable_assign_names(m):
+            return True
+        if isinstance(m, ast.ClassDef) and m.name.startswith(CLASS_PREFIX) and (
+            _class_has_test_member(m) or bool(m.bases)
+        ):
+            return True
+    return False
 
 
 def _is_safe_unittest_main(call, ut_mods, ut_main_names):
-    """True only for an unrestricted, exiting unittest.main(...) AST call (no exit=False, no module/defaultTest filter)."""
+    """True only for an unrestricted, exiting unittest.main(...) AST call with constant-only keyword values."""
     if not isinstance(call, ast.Call) or call.args:
         return False
     parts = _dotted_name(call.func)
@@ -479,9 +510,9 @@ def _is_safe_unittest_main(call, ut_mods, ut_main_names):
     if not is_ut:
         return False
     for kw in call.keywords:
-        if kw.arg is None:
+        if kw.arg is None or not isinstance(kw.value, ast.Constant):
             return False
-        if kw.arg == "exit" and not (isinstance(kw.value, ast.Constant) and kw.value.value is True):
+        if kw.arg == "exit" and kw.value.value is not True:
             return False
         if kw.arg in ("module", "defaultTest", "argv", "testRunner", "testLoader"):
             return False
@@ -494,18 +525,88 @@ def _is_exit_call(node):
     )
 
 
-def _top_stmt_may_exit(stmt):
-    """True when a top-level statement before __main__ can exit (raise or exit call outside def/class bodies)."""
-    if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom, ast.Pass)):
+def _is_system_exit_raise(node):
+    if not isinstance(node, ast.Raise) or node.exc is None:
         return False
-    stack = [stmt]
+    exc = node.exc
+    parts = _dotted_name(exc.func if isinstance(exc, ast.Call) else exc)
+    return bool(parts) and parts[-1] == "SystemExit"
+
+
+def _walk_without_nested_defs(root):
+    """Yield AST nodes under root, skipping nested function/class/lambda bodies."""
+    stack = [root]
     while stack:
         node = stack.pop()
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+        yield node
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+                continue
+            stack.append(child)
+
+
+def _func_is_generator(fn_node):
+    return any(isinstance(sub, (ast.Yield, ast.YieldFrom)) for stmt in fn_node.body for sub in _walk_without_nested_defs(stmt))
+
+
+def _func_may_exit(name, top_fdefs, seen=None):
+    """True when top-level function `name` (or any module-local callee) calls exit or raises SystemExit."""
+    seen = set() if seen is None else seen
+    if name in seen or name not in top_fdefs:
+        return False
+    seen.add(name)
+    for stmt in top_fdefs[name].body:
+        for sub in _walk_without_nested_defs(stmt):
+            if _is_exit_call(sub) or _is_system_exit_raise(sub):
+                return True
+            if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name) and sub.func.id in top_fdefs:
+                if _func_may_exit(sub.func.id, top_fdefs, seen):
+                    return True
+    return False
+
+
+def _is_safe_test_call(call, fn_node, top_fdefs):
+    """True when `call` invokes `fn_node` directly with safe constant args and fn_node cannot silently skip/exit."""
+    if fn_node.decorator_list or _func_is_generator(fn_node) or _func_may_exit(fn_node.name, top_fdefs):
+        return False
+    if any(not isinstance(a, ast.Constant) for a in call.args):
+        return False
+    if any(kw.arg is None or not isinstance(kw.value, ast.Constant) for kw in call.keywords):
+        return False
+    n_pos = len(fn_node.args.posonlyargs) + len(fn_node.args.args)
+    n_req = n_pos - len(fn_node.args.defaults)
+    has_req_kw = any(d is None for d in fn_node.args.kw_defaults)
+    if n_req == 0 and not has_req_kw:
+        return not call.args and not call.keywords
+    return True
+
+
+def _top_level_unsafe_for_script(tree, main_guard, top_fdefs, protected_names):
+    """True when module-level code can diverge from pytest (extra __name__ refs, exits, argv/excepthook, rebinds)."""
+    name_refs = [n for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == "__name__"]
+    if len(name_refs) != 1:
+        return True
+    for stmt in tree.body:
+        if stmt is main_guard or isinstance(
+            stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom, ast.Pass)
+        ):
             continue
-        if isinstance(node, ast.Raise) or _is_exit_call(node):
-            return True
-        stack.extend(ast.iter_child_nodes(node))
+        for sub in _walk_without_nested_defs(stmt):
+            if isinstance(sub, ast.Raise) or _is_exit_call(sub):
+                return True
+            if isinstance(sub, ast.Attribute) and sub.attr in ("argv", "excepthook"):
+                return True
+            if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name):
+                if sub.func.id in ("setattr", "delattr", "exec", "eval", "globals"):
+                    return True
+                if sub.func.id in top_fdefs and _func_may_exit(sub.func.id, top_fdefs):
+                    return True
+            if isinstance(sub, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Delete)):
+                targets = sub.targets if isinstance(sub, (ast.Assign, ast.Delete)) else [sub.target]
+                for t in targets:
+                    parts = _dotted_name(t)
+                    if parts and parts[0] in protected_names:
+                        return True
     return False
 
 
@@ -521,10 +622,11 @@ def _guard_is_plain_calls(guard):
 
 def _analyze_test_file(body):
     """Inspect a test file via AST under the plain top-level call rule:
-    trust the script-only run ONLY when every statement in the __main__ guard is a plain top-level call
-    (an Expr whose value is a Call), with nothing before it that can exit, and each test* function is called
-    that way by its exact name (or each TestCase class is defined before an exiting unittest.main() call).
-    In every other case, pytest also runs."""
+    trust the script-only run ONLY when there is a single __main__ guard as the final top-level statement,
+    no extra __name__ references or unsafe module-level exits/mutations, every statement in the guard is a
+    plain top-level Expr(Call) with nothing before it that can exit or mutate state, and each unconditional
+    top-level test* function is called directly by its exact name (or every unconditional top-level TestCase
+    subclass precedes an exiting, unfiltered unittest.main() call). In every other case, pytest also runs."""
     tree = ast.parse(body)
     ut_mods, ut_main_names, tc_names = set(), set(), set()
     for node in ast.walk(tree):
@@ -542,20 +644,29 @@ def _analyze_test_file(body):
                     tc_names.add(alias.asname or alias.name)
 
     main_guards = [(i, n) for i, n in enumerate(tree.body) if _is_main_guard(n)]
-    func_entries, class_entries = _collect_module_defs(tree.body)
-    all_funcs = [f for f, _ in func_entries]
-    all_classes = [c for c, _ in class_entries]
-    sync_func_max_idx = {}
-    for f, idx in func_entries:
-        if isinstance(f, ast.FunctionDef):
-            sync_func_max_idx[f.name] = max(sync_func_max_idx.get(f.name, -1), idx)
-    class_max_idx = {}
-    for c, idx in class_entries:
-        class_max_idx[c.name] = max(class_max_idx.get(c.name, -1), idx)
+    func_entries, class_entries, alias_tests = _collect_module_defs(tree.body)
+    all_funcs = [f for f, _, _ in func_entries]
+    all_classes = [c for c, _, _ in class_entries]
 
-    # Default pytest collects any function starting with `test` (e.g. test_x, testFailure, test).
-    test_funcs = [f.name for f in all_funcs if f.name.startswith(TEST_PREFIX)]
-    sync_test_funcs = {name for name in test_funcs if name in sync_func_max_idx}
+    # Default pytest collects any function or callable binding starting with `test` (e.g. test_x, testFailure).
+    test_funcs = list(dict.fromkeys([f.name for f in all_funcs if f.name.startswith(TEST_PREFIX)] + alias_tests))
+    # Only unconditional direct top-level sync functions (never nested in if/try/with, never aliased) can be credited.
+    top_fdefs = {}
+    nested_func_names = set()
+    for f, _, direct in func_entries:
+        if direct:
+            top_fdefs[f.name] = f
+        else:
+            nested_func_names.add(f.name)
+    alias_set = set(alias_tests)
+    creditable_funcs = {
+        name: top_fdefs[name]
+        for name in test_funcs
+        if name in top_fdefs
+        and isinstance(top_fdefs[name], ast.FunctionDef)
+        and name not in nested_func_names
+        and name not in alias_set
+    }
 
     # Fixed point for unittest.TestCase subclasses (including wrapped base lists, aliases, and local inheritance).
     ut_classes = set()
@@ -577,66 +688,60 @@ def _analyze_test_file(body):
                     changed = True
                     break
 
-    # Classes defining (or locally inheriting) test* methods (both pytest and unittest match the `test` prefix).
-    has_test_method = {
-        c.name
-        for c in all_classes
-        if any(isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) and m.name.startswith(TEST_PREFIX) for m in c.body)
-    }
+    nested_class_names = {c.name for c, _, direct in class_entries if not direct}
+
+    # Classes defining (or locally inheriting/nesting) test* members.
+    has_test_member = {c.name for c in all_classes if _class_has_test_member(c)}
     changed = True
     while changed:
         changed = False
         for c in all_classes:
-            if c.name in has_test_method:
+            if c.name in has_test_member:
                 continue
             for base in c.bases:
                 parts = _dotted_name(base)
-                if len(parts) == 1 and parts[0] in has_test_method:
-                    has_test_method.add(c.name)
+                if len(parts) == 1 and parts[0] in has_test_member:
+                    has_test_member.add(c.name)
                     changed = True
                     break
 
-    # Plain pytest test classes (or subclasses of external bases with test methods) that unittest.main() will not run.
+    # Plain pytest test classes (or subclasses of external bases with test members) that unittest.main() will not run.
     pytest_classes = [
         c.name
         for c in all_classes
         if c.name not in ut_classes
         and (
-            (c.name.startswith(CLASS_PREFIX) and (c.name in has_test_method or bool(c.bases)))
-            or (c.name in has_test_method and bool(c.bases))
+            (c.name.startswith(CLASS_PREFIX) and (c.name in has_test_member or bool(c.bases)))
+            or (c.name in has_test_member and bool(c.bases))
         )
     ]
 
-    plain_guard = bool(main_guards) and all(_guard_is_plain_calls(g) for _, g in main_guards)
-    early_top_exit = next((i for i, s in enumerate(tree.body) if not _is_main_guard(s) and _top_stmt_may_exit(s)), None)
-    last_ut_class_idx = max((class_max_idx[name] for name in ut_classes), default=-1)
+    guard_is_last = len(main_guards) == 1 and main_guards[0][0] == len(tree.body) - 1
+    plain_guard = guard_is_last and _guard_is_plain_calls(main_guards[0][1])
+    protected_names = set(test_funcs) | ut_mods | ut_main_names | ut_classes
 
     called_tests = set()
     runs_ut_main = False
     if plain_guard:
-        stopped = False
-        for gi, g in main_guards:
-            if stopped or (early_top_exit is not None and gi >= early_top_exit):
-                break
-            for s in g.body:
+        guard = main_guards[0][1]
+        if not _top_level_unsafe_for_script(tree, guard, top_fdefs, protected_names):
+            all_ut_direct = not (ut_classes & nested_class_names)
+            for s in guard.body:
                 call = s.value
                 if _is_exit_call(call):
-                    stopped = True
                     break
                 if _is_safe_unittest_main(call, ut_mods, ut_main_names):
-                    if gi > last_ut_class_idx:
+                    if all_ut_direct:
                         runs_ut_main = True
-                    stopped = True
                     break
                 if isinstance(call.func, ast.Name):
                     fn = call.func.id
-                    if fn in sync_test_funcs and gi > sync_func_max_idx[fn]:
+                    if fn in creditable_funcs and _is_safe_test_call(call, creditable_funcs[fn], top_fdefs):
                         called_tests.add(fn)
                         continue
-                    if fn in NON_EXIT_CALLS:
+                    if fn in PRE_TEST_ALLOWED_CALLS:
                         continue
-                # Any other call (e.g. a helper that may call sys.exit(0)) can exit before later statements.
-                stopped = True
+                # Any other call (print, sys.argv.append, helper, etc.) stops credit for later statements.
                 break
 
     return bool(main_guards), plain_guard, test_funcs, ut_classes, pytest_classes, runs_ut_main, called_tests

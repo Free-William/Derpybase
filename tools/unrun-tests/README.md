@@ -25,14 +25,18 @@ reading too much would leave one unrun. Paths compare in git's forward-slash for
 `rows/skip.csv` (each with its kind and why) and runs the rest from the repository root (and, if that fails, once
 more from the test's own folder, for older suites that open rows by a relative path). A file with an
 `if __name__ == "__main__":` guard (parsed as Python AST, never regex), or one that checks at import, runs as a
-script. A file of `test*` functions (sync or async, matching pytest's default `test` prefix including camelCase like
-`testFailure`), `unittest.TestCase` subclasses (including multi-line base lists, imported aliases, and local
-subclasses), or plain pytest `Test*` classes trusts the script-only run **only** when every statement in its `__main__`
-guard is a plain top-level call (an `Expr` whose value is a `Call`), with nothing before it that can exit, and each
-`test*` function is called that way by its exact name after its definition (or every `TestCase` subclass is defined
-before an exiting, unfiltered `unittest.main()` call). In every other case—bare names, `if`/`try`/`with`/loops/assigns,
-lists, helper indirection, comments, strings, `exit=False`, `pytest.main()`, early exits, or plain pytest `Test*`
-classes—pytest also runs. Pytest's exit code 5 ("no tests collected") counts as a pass only when a script run
+script. A file of `test*` functions (sync, async, or top-level callable assignments, matching pytest's default `test` prefix
+including camelCase like `testFailure`), `unittest.TestCase` subclasses (including multi-line base lists, imported
+aliases, and local subclasses), or plain pytest `Test*` classes (including nested `Test*` classes) trusts the
+script-only run **only** when there is a single final `__main__` guard, no extra `__name__` references or unsafe
+top-level exits/mutations (`argv`/`excepthook`/rebinds), every statement in its `__main__` guard is a plain top-level
+call (an `Expr` whose value is a `Call`), with no prior call that can exit or mutate state (not even `print(...)`
+before a test or `unittest.main()`), and each unconditional top-level `test*` function (undecorated, non-generator,
+non-exiting) is called directly by its exact name with constant args (and zero args when callable with zero args), or
+every unconditional top-level `TestCase` subclass precedes an exiting, unfiltered, constant-kwarg `unittest.main()`
+call. In every other case—bare names, `if`/`try`/`with`/loops/assigns/asserts, lists, helper indirection, comments,
+strings, `exit=False`, `pytest.main()`, early exits, `sys.argv` narrowing, late/conditional redefinitions, or plain
+pytest `Test*` classes—pytest also runs. Pytest's exit code 5 ("no tests collected") counts as a pass only when a script run
 already covered the file. The AST runner's rules and regression cases live as rows in `rows/runner-rules.csv` and
 `rows/runner-cases.csv`, checked equal against `unrun.py` by `test_unrun.py`.
 A new test file is picked up with no edit here; naming it in its own module's workflow moves it there.

@@ -899,16 +899,39 @@ class BringIn(Base):
         with self.assertRaises(ioc.IORefused):
             bring_in.promote(mpath, "fills.days_supply", self.store_path, field="measure")         # no aggregation
 
+    def test_io_store_reopens_with_kernel_rules(self):
+        c = ioc.open_store(self.store_path)
+        self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], k.STORE_VERSION)
+        c.close()
+        k.connect(self.store_path).close()
+
+    def test_io_legacy_reopen(self):
+        c = sqlite3.connect(self.store_path)
+        c.executescript(k.SCHEMA + ioc.INDEXES)
+        c.close()
+        ioc.open_store(self.store_path).close()
+        k.connect(self.store_path).close()
+
+    def test_promote_missing_measure_contract(self):
+        path, _ = self.bring(self.csv_source(), approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
+        before = ioc.read_mapping(path)
+        with self.assertRaises(ioc.IORefused):
+            bring_in.promote(path, "fills.days_supply", self.store_path, field="measure", aggregation="sum")
+        self.assertEqual(ioc.read_mapping(path), before)
+
     def test_promote_with_a_field_role_reaches_the_semantic_layer_in_one_step(self):
         import semantic_layer as sl
         src = self.csv_source()
         mpath, _ = self.bring(src, approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
         sl.install(ioc.open_store(self.store_path), "2026-12-01T00:00:00Z")
         got = bring_in.promote(mpath, "fills.days_supply", self.store_path, learned_at="2026-12-02T00:00:00Z",
-                               field="measure", aggregation="sum")
+                               field="measure", aggregation="sum", grain="one fill", period_anchor="fill_date",
+                               additivity="additive", sensitivity="internal")
         self.assertEqual(got[-1]["field"], "days_supply")
         self.assertEqual(got[-1]["held"], 0)
         f = sl.field(ioc.open_store(self.store_path), "days_supply")
+        self.assertEqual((f["sensitivity"], f["grain"], f["period_anchor"], f["additivity"]),
+                         ("internal", "one fill", "fill_date", "additive"))
         self.assertEqual((f["role"], f["entity_kind"], f["source_attr"], f["aggregation"]), ("measure", "fills", "days_supply", "sum"))
         self.assertEqual({c: lv for _s, c, lv in bring_in.column_levels(mpath, self.store_path)}["days_supply"], "field")
 
@@ -3240,7 +3263,7 @@ class Exactness(Base):
 
     def test_reserved_and_odd_kinds_are_refused_at_load(self):
         src = self.csv_source()
-        for bad in ("derpy_tall", "term", "Fills Table"):
+        for bad in ("derpy_tall", "term", "edge", "Fills Table"):
             with self.subTest(bad=bad), self.assertRaises(ioc.IORefused):
                 self.bring(src, approvals=[("fills", {}), ("fills.fill_id", {"attr": bad})], out="p-" + bad.replace(" ", "_"))
         rows = bring_in.plan(readers.open_source(self.csv_source("id,paid_amt\nA,1\nB,2\n", "Fills-2026 Q1.csv"))[1])

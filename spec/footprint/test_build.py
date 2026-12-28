@@ -159,10 +159,11 @@ class Footprint(unittest.TestCase):
     def test_security_goes_to_the_host_and_the_provider(self):
         d, *_ = build.load()
         v = {s['id']: s['verdict'] for s in d['_security']}
-        self.assertEqual((v['row-rules'], v['column-rules'], v['sign-in'], v['evaluator']), ('host', 'host', 'standard', 'reference'))
+        self.assertEqual((v['row-rules'], v['column-rules'], v['read-log'], v['sign-in'], v['evaluator']), ('host', 'host', 'host', 'standard', 'reference'))
+        self.assertEqual((v['column-masks'], v['governance-receipts']), ('gap-filler', 'gap-filler'))
         root = copy_root()
         edit(root, 'security.csv', 'row-rules,Row-level security,host', 'row-rules,Row-level security,ours')
-        edit(root, 'security.csv', 'column-rules,Column security and masking,host', 'column-rules,Column security and masking,gap-filler')
+        edit(root, 'security.csv', 'column-rules,Column security: show or hide,host', 'column-rules,Column security: show or hide,gap-filler')
         bad = build.render(root)[1]
         self.assertTrue(any('row-rules: unknown verdict ours' in b for b in bad), bad)
         self.assertTrue(any('go to the host, the way everyone does it' in b for b in bad), bad)

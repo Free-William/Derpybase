@@ -155,8 +155,9 @@ def problems(d, stages, kinds, parts, targets, root=ROOT):
             out.append(f'security {s["id"]}: say where it goes and why')
         if not os.path.exists(os.path.join(root, s['evidence'])):
             out.append(f'security {s["id"]}: evidence {s["evidence"]} does not exist')
-    if not any(s['verdict'] == 'host' for s in d['_security']):
-        out.append('security.csv: row and column security go to the host, the way everyone does it (Will, 2026-12-27)')
+    sec = {s['id']: s['verdict'] for s in d['_security']}
+    if any(sec.get(i) != 'host' for i in ('row-rules', 'column-rules', 'read-log')):
+        out.append('security.csv: row and column security and the read log go to the host, the way everyone does it (Will, 2026-12-27)')
     for r in d['_roles']:
         if not r.get('from_scratch', '').strip():
             out.append(f'role {r["id"]} must say whether it is open to rebuilding from scratch')

@@ -292,6 +292,8 @@ overlap window,booking,2,calendar/booking,verb
 paid status,population-health,1,healthcare/population health/pharmacy,setting
 pair,population-health,1,healthcare/population health,term
 pair fits,booking,2,calendar/booking,verb
+pair move entry,booking,2,calendar/booking,verb
+pair move reason,booking,2,calendar/booking,verb
 pair slot,booking,2,calendar/booking,verb
 pair start,booking,2,calendar/booking,verb
 paired sample size,bi,3,business/reporting,verb
@@ -365,6 +367,7 @@ room offer,booking,2,calendar/booking,verb
 roster,healthcare,1,healthcare/gearwell,term
 running balances,ledger,1,business/ledger,verb
 safe move,booking,2,calendar/booking,verb
+safe pair move,booking,2,calendar/booking,verb
 safe places,willows,1,games/river bank,setting
 safe to give,food-safety,1,business/food pantry/food safety,verb
 same ticket,booking,2,calendar/booking,verb

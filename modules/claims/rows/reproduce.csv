@@ -113,7 +113,7 @@ D2-51,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,will_curation
 D2-52,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,will_curation_timestamps,2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z,doc_facts.csv records Will's 21:02Z timestamp matching rows/documents.csv and whyhard.py W12
 D2-53,count,modules/timelines/why-hard/rows/responsible.csv,,layer,documents,6,rows/responsible.csv has 6 rows in layer documents (D1-D6)
 D2-54,value,tools/data-in-code/twins/out/summary.csv,units,kind,doc,124,tools/data-in-code/twins/out/summary.csv doc all units is 124
-D2-55,value,modules/timelines/why-hard/rows/documents.csv,note,kind,module and design docs,"1,404 tracked markdown files; 124 are in the twin check's scope","rows/documents.csv records the 2026-12-25 baseline of 1,404 tracked markdown files"
+D2-55,value,modules/timelines/why-hard/rows/documents.csv,note,kind,module and design docs,"1,404 tracked markdown files (recorded 2026-12-25); 124 are in the twin check's scope","rows/documents.csv records the 2026-12-25 baseline of 1,404 tracked markdown files"
 D2-56,value,modules/terrain/rows/seals.csv,tree,tree,curation-won,curation-won,modules/terrain/rows/seals.csv has the curation-won tree seal
 D2-57,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,curation_only_steps,7,doc_facts.csv records 7 curation-only steps (24 total minus 17 shared eras)
 D2-58,count,modules/timelines/why-hard/rows/curation_steps.csv,,,,24,rows/curation_steps.csv has 24 rows
@@ -124,8 +124,8 @@ D2-62,count,modules/timelines/why-hard/rows/ours.csv,,fits,both,3,rows/ours.csv 
 D2-63,count,modules/timelines/why-hard/rows/ours.csv,,fits,data,2,rows/ours.csv has 2 rows with fits=data
 D2-64,count,modules/timelines/why-hard/rows/paths.csv,,root,curation,3,rows/paths.csv has 3 rows with root=curation (P10-P12)
 D2-65,count,modules/timelines/why-hard/rows/responsible.csv,,layer,hardware,3,rows/responsible.csv has 3 hardware standards R14-R16
-D2-66,value,modules/timelines/why-hard/rows/responsible.csv,has,id,R11,Facts know when they go stale and ask to be rechecked,rows/responsible.csv R11 defines staleness rechecking
-D2-67,value,modules/timelines/why-hard/rows/responsible.csv,has,id,Q4,"Memory (people's and agents') carries origin, when learned and when to recheck, and stale memory is held, not used",rows/responsible.csv Q4 defines memory rechecking
+D2-66,value,modules/timelines/why-hard/rows/responsible.csv,ours_today,id,R11,yes,rows/responsible.csv R11 fact staleness is met (yes)
+D2-67,value,modules/timelines/why-hard/rows/responsible.csv,ours_today,id,Q4,partly,rows/responsible.csv Q4 memory staleness is partly done (partly)
 D2-68,count,modules/timelines/why-hard/rows/responsible.csv,,ours_today,yes,7,rows/responsible.csv has 7 rows with ours_today=yes after D2
 D2-69,count,modules/timelines/why-hard/rows/responsible.csv,,layer,kernel,2,rows/responsible.csv has 2 rows with layer=kernel
 D2-70,count,modules/timelines/why-hard/rows/responsible.csv,,layer,hardware,3,rows/responsible.csv has 3 rows with layer=hardware
@@ -159,3 +159,9 @@ D2-97,value,modules/forks/views/decisions.csv,id,id,why-hard-first-try,why-hard-
 D2-98,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,per_value_language_standards,R1|R2|R3,doc_facts.csv records R1-R3 matching rows/responsible.csv
 D2-99,value,modules/timelines/why-hard/rows/responsible.csv,ours_today,id,R11,yes,rows/responsible.csv R11 staleness is met (yes)
 D2-100,value,modules/timelines/why-hard/rows/doc_facts.csv,value,id,moved_with_stop_standards,R9|R13|Q2|Q3|Q4,doc_facts.csv records merged-with-stop standards matching rows/responsible.csv
+D2-101,value,modules/timelines/why-hard/rows/lens.csv,note,item,io,"Curation turns P1 from a new runner into the existing gate: the effects log is intake, a replay is re-admission",rows/lens.csv io note states effects are intake through the gate and replay is re-admission
+D2-102,value,modules/timelines/why-hard/rows/lens.csv,curation_lens,item,format,Hold what doesn't parse instead of coercing it,rows/lens.csv format curation_lens states readers hold what doesn't parse instead of coercing it
+D2-103,value,modules/timelines/why-hard/rows/lens.csv,note,item,P6,Curation moves held-everywhere up; the lane trick is the cheap part,rows/lens.csv P6 note states curation moves held-everywhere up
+D2-104,value,modules/timelines/why-hard/rows/responsible.csv,ours_today,id,R1,partly,rows/responsible.csv R1 origin per value is partly done (partly)
+D2-105,value,modules/timelines/why-hard/rows/responsible.csv,ours_today,id,R3,partly,rows/responsible.csv R3 held everywhere is partly done (partly)
+D2-106,value,modules/timelines/why-hard/rows/documents.csv,ours_today,kind,team folder and chat,none,rows/documents.csv team folder and chat has ours_today=none (nothing outside repo registered or rechecked)

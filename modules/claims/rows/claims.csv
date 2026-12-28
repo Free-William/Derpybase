@@ -79,16 +79,16 @@ D2-08,why-hard-doc,Terrain tree id is why-hard,modules/timelines/why-hard/README
 D2-09,why-hard-doc,The why-hard terrain seal holds 107 rows,modules/timelines/why-hard/README.md,"The seal (`why-hard`, 107 rows)",number-in-docs,anthropic
 D2-10,why-hard-doc,The architecture walk names 15 host reasons,modules/timelines/why-hard/README.md,Each of the walk's 15 host reasons,number-in-docs,google
 D2-11,why-hard-doc,rows/paths.csv holds 12 paths in total,modules/timelines/why-hard/README.md,twelve paths (9 from the original walk plus 3 from the,number-in-docs,google
-D2-12,why-hard-doc,9 of the 12 paths came from the original why-hard walk,modules/timelines/why-hard/README.md,9 from the original walk,number-in-docs,google
-D2-13,why-hard-doc,3 of the 12 paths came from the curation lens,modules/timelines/why-hard/README.md,"3 from the
-   curation lens",number-in-docs,google
+D2-12,why-hard-doc,9 of the 12 paths came from the original why-hard walk,modules/timelines/why-hard/README.md,(9 from the original walk,number-in-docs,google
+D2-13,why-hard-doc,3 of the 12 paths came from the curation lens,modules/timelines/why-hard/README.md,"plus 3 from the
+   curation lens)",number-in-docs,google
 D2-14,why-hard-doc,A path is late when it joins two or more steps (W3),modules/timelines/why-hard/README.md,joining two or more steps,number-in-docs,anthropic
 D2-15,why-hard-doc,Blind takes are credited under rule P39,modules/timelines/why-hard/README.md,credited (P39),number-in-docs,anthropic
-D2-16,why-hard-doc,The screen and speaker root's share is 35.5%,modules/timelines/why-hard/README.md,"7,473 | 35.5%",number-in-docs,anthropic
-D2-17,why-hard-doc,"The text formats root holds 1,038 host lines",modules/timelines/why-hard/README.md,"1,038 | 4.9%",number-in-docs,anthropic
-D2-18,why-hard-doc,The text formats root's share is 4.9%,modules/timelines/why-hard/README.md,"1,038 | 4.9%",number-in-docs,anthropic
-D2-19,why-hard-doc,The speed root holds 678 host lines,modules/timelines/why-hard/README.md,678 | 3.2%,number-in-docs,anthropic
-D2-20,why-hard-doc,The speed root's share is 3.2%,modules/timelines/why-hard/README.md,678 | 3.2%,number-in-docs,anthropic
+D2-16,why-hard-doc,The screen and speaker root's share is 35.5%,modules/timelines/why-hard/README.md,"| 7,473 | 35.5% |",number-in-docs,anthropic
+D2-17,why-hard-doc,"The text formats root holds 1,038 host lines",modules/timelines/why-hard/README.md,"| 1,038 | 4.9% |",number-in-docs,anthropic
+D2-18,why-hard-doc,The text formats root's share is 4.9%,modules/timelines/why-hard/README.md,"| 1,038 | 4.9% |",number-in-docs,anthropic
+D2-19,why-hard-doc,The speed root holds 678 host lines,modules/timelines/why-hard/README.md,| 678 | 3.2% |,number-in-docs,anthropic
+D2-20,why-hard-doc,The speed root's share is 3.2%,modules/timelines/why-hard/README.md,| 678 | 3.2% |,number-in-docs,anthropic
 D2-21,why-hard-doc,The determinism ledger is rule P65,modules/timelines/why-hard/README.md,determinism ledger (P65),number-in-docs,anthropic
 D2-22,why-hard-doc,Decision tables date to 1962,modules/timelines/why-hard/README.md,The 1962 decision table,number-in-docs,anthropic
 D2-23,why-hard-doc,A blank value counts as fitting its type and being on the list,modules/timelines/why-hard/README.md,"a blank value
@@ -98,22 +98,23 @@ D2-25,why-hard-doc,Path P4 runs on four machines,modules/timelines/why-hard/READ
 D2-26,why-hard-doc,Path P4 has two levels,modules/timelines/why-hard/README.md,"path P4, two levels",number-in-docs,anthropic
 D2-27,why-hard-doc,The kernel gate table has 14 rows,modules/timelines/why-hard/README.md,"gate.csv`](../../derpish/findings/kernel/gate.csv), 14 rows",number-in-docs,anthropic
 D2-28,why-hard-doc,The kernel gate has 12 yes/no inputs,modules/timelines/why-hard/README.md,the gate's 12 yes/no inputs,number-in-docs,anthropic
-D2-29,why-hard-doc,"2,176 input combinations can't come from the facts",modules/timelines/why-hard/README.md,"2,176 of them can't come from the facts",number-in-docs,anthropic
-D2-30,why-hard-doc,"4,801 messy invented rows were checked in batches",modules/timelines/why-hard/README.md,"4,801 messy invented rows",number-in-docs,anthropic
-D2-31,why-hard-doc,"0 of 4,801 batch rows differ from the interpreter",modules/timelines/why-hard/README.md,0 differ from the interpreter,number-in-docs,anthropic
+D2-29,why-hard-doc,"2,176 input combinations can't come from the facts",modules/timelines/why-hard/README.md,"(2,176 of them can't come from the facts)",number-in-docs,anthropic
+D2-30,why-hard-doc,"4,801 messy invented rows were checked in batches",modules/timelines/why-hard/README.md,"| 4,801 messy invented rows:",number-in-docs,anthropic
+D2-31,why-hard-doc,"0 of 4,801 batch rows differ from the interpreter",modules/timelines/why-hard/README.md,: 0 differ from the interpreter,number-in-docs,anthropic
 D2-32,why-hard-doc,All 14 gate rows are reachable in gate order,modules/timelines/why-hard/README.md,covering the 14 gate rows in gate order,number-in-docs,anthropic
 D2-33,why-hard-doc,The folded decision table expands back to the lookup exactly,modules/timelines/why-hard/README.md,it expands back to the lookup exactly,number-in-docs,anthropic
 D2-34,why-hard-doc,Kernel v0.3.8 split the reversed-period hold,modules/timelines/why-hard/README.md,Kernel v0.3.8 split the reversed-period hold,number-in-docs,anthropic
 D2-35,why-hard-doc,Gate row 3 takes 2 rules in the folded table,modules/timelines/why-hard/README.md,Rows 3 and 10 take two rules each,number-in-docs,anthropic
 D2-36,why-hard-doc,Gate row 10 takes 2 rules in the folded table,modules/timelines/why-hard/README.md,Rows 3 and 10 take two rules each,number-in-docs,anthropic
-D2-37,why-hard-doc,Kernel v0.3.7 widened disagree to include overlapping periods,modules/timelines/why-hard/README.md,since kernel v0.3.7,number-in-docs,anthropic
+D2-37,why-hard-doc,Kernel v0.3.7 widened disagree to include overlapping periods,modules/timelines/why-hard/README.md,"since kernel v0.3.7,",number-in-docs,anthropic
 D2-38,why-hard-doc,Gate row 10 reason covers same key or overlapping period,modules/timelines/why-hard/README.md,"""disagree"" means two versions of one key *or* an overlapping period",number-in-docs,anthropic
 D2-39,why-hard-doc,"The C lookup table checks all 4,096 keys",modules/timelines/why-hard/README.md,"A 4,096-byte table; all keys agree",number-in-docs,anthropic
 D2-40,why-hard-doc,All C lookup table keys agree with zero differences,modules/timelines/why-hard/README.md,all keys agree,number-in-docs,anthropic
 D2-41,why-hard-doc,Yosys proves the Verilog forms equal on every key,modules/timelines/why-hard/README.md,Yosys proves them equal on every key,number-in-docs,anthropic
-D2-42,why-hard-doc,Folded Verilog uses 23 four-input FPGA lookup tables,modules/timelines/why-hard/README.md,23 four-input FPGA lookup tables from the folded form,number-in-docs,anthropic
-D2-43,why-hard-doc,Raw lookup Verilog uses 50 four-input FPGA lookup tables,modules/timelines/why-hard/README.md,50 from the raw lookup,number-in-docs,anthropic
-D2-44,why-hard-doc,92 distinct input combinations were seen in batches,modules/timelines/why-hard/README.md,92 distinct input combinations seen,number-in-docs,anthropic
+D2-42,why-hard-doc,Folded Verilog uses 23 four-input FPGA lookup tables,modules/timelines/why-hard/README.md,". 23 four-input FPGA lookup tables from the folded form,",number-in-docs,anthropic
+D2-43,why-hard-doc,Raw lookup Verilog uses 50 four-input FPGA lookup tables,modules/timelines/why-hard/README.md,", 50 from the raw lookup |",number-in-docs,anthropic
+D2-44,why-hard-doc,92 distinct input combinations were seen in batches,modules/timelines/why-hard/README.md,"data:
+92 distinct input combinations seen,",number-in-docs,anthropic
 D2-45,why-hard-doc,None of the 92 seen combinations breaks implied.csv,modules/timelines/why-hard/README.md,none breaks it,number-in-docs,anthropic
 D2-46,why-hard-doc,Will's gap quote is dated 12-25,modules/timelines/why-hard/README.md,Will (12-25):,number-in-docs,anthropic
 D2-47,why-hard-doc,Check W7 fails if a host reason has no gap row,modules/timelines/why-hard/README.md,"Check W7 fails if a host reason has
@@ -124,37 +125,37 @@ D2-50,why-hard-doc,Universal architecture and processes scope stated at 12:13Z,m
 D2-51,why-hard-doc,Curating building blocks quote stated at 12:25Z,modules/timelines/why-hard/README.md,Will (12:25Z):,number-in-docs,anthropic
 D2-52,why-hard-doc,Not just code every document quote stated at 21:02Z,modules/timelines/why-hard/README.md,Will (21:02Z):,number-in-docs,anthropic
 D2-53,why-hard-doc,Six document standards D1-D6 join the list,modules/timelines/why-hard/README.md,six document standards (D1-D6),number-in-docs,anthropic
-D2-54,why-hard-doc,The twin check covers 124 process docs,modules/timelines/why-hard/README.md,"124 process
+D2-54,why-hard-doc,The twin check covers 124 process docs,modules/timelines/why-hard/README.md,"covers 124 process
 docs",number-in-docs,anthropic
-D2-55,why-hard-doc,"1,404 tracked markdown files recorded in rows/documents.csv on 2026-12-25",modules/timelines/why-hard/README.md,"1,404 tracked markdown files (recorded in `rows/documents.csv` on 2026-12-25)",number-in-docs,google
+D2-55,why-hard-doc,"1,404 tracked markdown files recorded in rows/documents.csv on 2026-12-25",modules/timelines/why-hard/README.md,"out of 1,404 tracked markdown files (recorded in `rows/documents.csv` on 2026-12-25),",number-in-docs,google
 D2-56,why-hard-doc,The second terrain tree id is curation-won,modules/timelines/why-hard/README.md,its id stays `curation-won`,number-in-docs,anthropic
-D2-57,why-hard-doc,Seven curation-only steps join the 17 eras,modules/timelines/why-hard/README.md,the same 17 eras plus 7,number-in-docs,anthropic
+D2-57,why-hard-doc,Seven curation-only steps join the 17 eras,modules/timelines/why-hard/README.md,the same 17 eras plus 7 where,number-in-docs,anthropic
 D2-58,why-hard-doc,rows/curation_steps.csv has 24 steps,modules/timelines/why-hard/README.md,At each of 24 steps,number-in-docs,anthropic
 D2-59,why-hard-doc,rows/lens.csv covers the 15 gap rows,modules/timelines/why-hard/README.md,The 15 gap rows and the paths,number-in-docs,anthropic
 D2-60,why-hard-doc,At 9 steps a data-first idea stalled,modules/timelines/why-hard/README.md,At 9 steps a data-first idea stalled,number-in-docs,anthropic
-D2-61,why-hard-doc,Version control for code dates to 1972,modules/timelines/why-hard/README.md,"Version control gave code history, authors and review in 1972",number-in-docs,anthropic
-D2-62,why-hard-doc,3 of 16 changes fit both lenses,modules/timelines/why-hard/README.md,3 fit both,number-in-docs,anthropic
-D2-63,why-hard-doc,2 of 16 changes are data and speed,modules/timelines/why-hard/README.md,2 are data and speed,number-in-docs,anthropic
+D2-61,why-hard-doc,Version control for code dates to 1972,modules/timelines/why-hard/README.md,"Version control gave code history, authors and review in 1972;",number-in-docs,anthropic
+D2-62,why-hard-doc,3 of 16 changes fit both lenses,modules/timelines/why-hard/README.md,", 3 fit both,",number-in-docs,anthropic
+D2-63,why-hard-doc,2 of 16 changes are data and speed,modules/timelines/why-hard/README.md,and 2 are data and speed (,number-in-docs,anthropic
 D2-64,why-hard-doc,"Three curation paths P10, P11, P12 are new",modules/timelines/why-hard/README.md,"Three paths are new: a history-and-talk view per row (P10, from
   Wikipedia), a provenance export (P11), and provenance inside every value (P12).",number-in-docs,anthropic
 D2-65,why-hard-doc,Hardware standards are R14-R16 (3 rows),modules/timelines/why-hard/README.md,The hardware rows (R14-R16),number-in-docs,anthropic
-D2-66,why-hard-doc,Staleness standard R11 asks facts to be rechecked,modules/timelines/why-hard/README.md,"rechecked (R11, Q4)",number-in-docs,anthropic
-D2-67,why-hard-doc,Memory staleness standard Q4 holds stale memory,modules/timelines/why-hard/README.md,"rechecked (R11, Q4)",number-in-docs,anthropic
-D2-68,why-hard-doc,7 of 30 always-responsible standards are met,modules/timelines/why-hard/README.md,7 are met,number-in-docs,google
+D2-66,why-hard-doc,Staleness standard R11 (facts check review deadlines) is met in rows/responsible.csv,modules/timelines/why-hard/README.md,"Facts now check review deadlines (R11, met),",number-in-docs,google
+D2-67,why-hard-doc,Memory staleness standard Q4 is partly done in rows/responsible.csv,modules/timelines/why-hard/README.md,"while memory recheck (Q4)
+  is partly done with outside-repo stops.",number-in-docs,google
+D2-68,why-hard-doc,7 of 30 always-responsible standards are met,modules/timelines/why-hard/README.md,". 7 are met,",number-in-docs,google
 D2-69,why-hard-doc,2 standards are in the kernel layer,modules/timelines/why-hard/README.md,kernel (2),number-in-docs,anthropic
 D2-70,why-hard-doc,3 standards are in the hardware layer,modules/timelines/why-hard/README.md,hardware (3),number-in-docs,anthropic
 D2-71,why-hard-doc,4 standards are in the architecture layer,modules/timelines/why-hard/README.md,architecture (4),number-in-docs,anthropic
 D2-72,why-hard-doc,4 standards are in the process layer,modules/timelines/why-hard/README.md,processes (4),number-in-docs,anthropic
 D2-73,why-hard-doc,6 standards are in the documents layer,modules/timelines/why-hard/README.md,documents (6),number-in-docs,anthropic
-D2-74,why-hard-doc,R2 is lineage per value,modules/timelines/why-hard/README.md,lineage per value (R2),number-in-docs,anthropic
-D2-75,why-hard-doc,R8 puts programs under the gate,modules/timelines/why-hard/README.md,"Programs under the same gate as
-facts (R8)",number-in-docs,anthropic
+D2-74,why-hard-doc,Lineage per value standard R2 is met in rows/responsible.csv,modules/timelines/why-hard/README.md,"lineage per value (R2) is met,",number-in-docs,google
+D2-75,why-hard-doc,Programs under the same gate as facts standard R8 is met in rows/responsible.csv,modules/timelines/why-hard/README.md,Programs under the same gate as facts (R8) and fact staleness (R11) are met.,number-in-docs,google
 D2-76,why-hard-doc,Team goal quote from Will at 12:15Z,modules/timelines/why-hard/README.md,"The goal (Will, 12:15Z):",number-in-docs,anthropic
 D2-77,why-hard-doc,W11 refuses met without evidence,modules/timelines/why-hard/README.md,"W11 refuses ""met"" without evidence.",number-in-docs,anthropic
 D2-78,why-hard-doc,views/standards.csv holds 45 total rows (30 standards plus 15 host-code gaps),modules/timelines/why-hard/README.md,the 30 standards plus the 15 host-code gaps,number-in-docs,anthropic
 D2-79,why-hard-doc,Standards snapshot date is 2026-12-28,modules/timelines/why-hard/README.md,(7 of 45 on 2026-12-28:,number-in-docs,google
-D2-80,why-hard-doc,Exact list of 7 met standards matches responsible.csv,modules/timelines/why-hard/README.md,"lineage per value R2, programs at a gate R8, fact guarantees R10, review
-deadlines R11, step receipts Q1, prose-fact claims D2 and code-comment claims D5",number-in-docs,google
+D2-80,why-hard-doc,Exact list of 7 met standards matches responsible.csv,modules/timelines/why-hard/README.md,": lineage per value R2, programs at a gate R8, fact guarantees R10, review
+deadlines R11, step receipts Q1, prose-fact claims D2 and code-comment claims D5;",number-in-docs,google
 D2-81,why-hard-doc,Blind takes request is bus cloud.000458,modules/timelines/why-hard/README.md,(bus cloud.000458),number-in-docs,anthropic
 D2-82,why-hard-doc,Path P1 in table matches rows/paths.csv,modules/timelines/why-hard/README.md,"| P1 Effects as rows, with a replay log |",number-in-docs,anthropic
 D2-83,why-hard-doc,Path P5 in table matches rows/paths.csv,modules/timelines/why-hard/README.md,| P5 Fact guarantees as rows |,number-in-docs,anthropic
@@ -163,15 +164,26 @@ D2-85,why-hard-doc,Path P2 in table matches rows/paths.csv,modules/timelines/why
 D2-86,why-hard-doc,Path P6 in table matches rows/paths.csv,modules/timelines/why-hard/README.md,| P6 Held as a tag in the lane |,number-in-docs,anthropic
 D2-87,why-hard-doc,Path P7 in table matches rows/paths.csv,modules/timelines/why-hard/README.md,| P7 A loadable instruction table |,number-in-docs,anthropic
 D2-88,why-hard-doc,Path P8 in table matches rows/paths.csv,modules/timelines/why-hard/README.md,| P8 Code is already a cache |,number-in-docs,anthropic
-D2-89,why-hard-doc,Path P8 supports rule U6,modules/timelines/why-hard/README.md,None: it supports U6,number-in-docs,anthropic
+D2-89,why-hard-doc,Path P8 supports rule U6,modules/timelines/why-hard/README.md,| None: it supports U6 |,number-in-docs,anthropic
 D2-90,why-hard-doc,Path P9 in table matches rows/paths.csv,modules/timelines/why-hard/README.md,| P9 Compute next to the rows |,number-in-docs,anthropic
 D2-91,why-hard-doc,Path P10 in table matches rows/paths.csv,modules/timelines/why-hard/README.md,| P10 A history-and-talk view per row (curation lens) |,number-in-docs,anthropic
 D2-92,why-hard-doc,Path P11 in table matches rows/paths.csv,modules/timelines/why-hard/README.md,| P11 Provenance export (curation lens) |,number-in-docs,anthropic
 D2-93,why-hard-doc,Path P12 in table matches rows/paths.csv,modules/timelines/why-hard/README.md,| P12 Provenance inside every value (curation lens) |,number-in-docs,anthropic
-D2-94,why-hard-doc,whyhard.py check runs 12 checks W1-W12,modules/timelines/why-hard/README.md,`check` runs W1-W12,number-in-docs,anthropic
+D2-94,why-hard-doc,whyhard.py check runs 12 checks W1-W12,modules/timelines/why-hard/README.md,`check` runs W1-W12 (,number-in-docs,anthropic
 D2-95,why-hard-doc,test_whyhard.py plants one break per check across all 12 checks,modules/timelines/why-hard/README.md,one planted break per check,number-in-docs,anthropic
 D2-96,why-hard-doc,Five pruned-fork rows WH1-WH5 exist in prunings.csv,modules/timelines/why-hard/README.md,five new pruned-fork rows (WH1-WH5 in `modules/pruned/rows/prunings.csv`),number-in-docs,anthropic
 D2-97,why-hard-doc,Decision fork why-hard-first-try exists in modules/forks,modules/timelines/why-hard/README.md,`fork:why-hard-first-try`,number-in-docs,anthropic
 D2-98,why-hard-doc,Language standards R1-R3 cover provenance and held state inside every value,modules/timelines/why-hard/README.md,*inside every value* (R1-R3),number-in-docs,anthropic
-D2-99,why-hard-doc,Staleness standard R11 is met in rows/responsible.csv,modules/timelines/why-hard/README.md,staleness (R11),number-in-docs,anthropic
-D2-100,why-hard-doc,"Merged partly standards with stops are R9, R13, Q2, Q3 and Q4",modules/timelines/why-hard/README.md,"R9, R13, Q2, Q3 and Q4 moved forward but each has a stop",number-in-docs,anthropic
+D2-99,why-hard-doc,Fact staleness standard R11 is met in rows/responsible.csv,modules/timelines/why-hard/README.md,Programs under the same gate as facts (R8) and fact staleness (R11) are met.,number-in-docs,google
+D2-100,why-hard-doc,"Merged partly standards with stops are R9, R13, Q2, Q3 and Q4",modules/timelines/why-hard/README.md,"; R9, R13, Q2, Q3 and Q4 moved forward but each has a stop).",number-in-docs,anthropic
+D2-101,why-hard-doc,Curation lens treats effects as intake through the gate and replay as re-admission,modules/timelines/why-hard/README.md,"Effects as rows stays first, but now as *intake through the gate we already have* rather
+  than a new runner; a replay is a re-admission.",number-in-docs,anthropic
+D2-102,why-hard-doc,Curation lens grammar readers hold what does not parse instead of coercing it,modules/timelines/why-hard/README.md,"Grammar rows move up (readers should hold what doesn't parse instead
+  of coercing it)",number-in-docs,anthropic
+D2-103,why-hard-doc,Curation lens moves held-everywhere up in ranking,modules/timelines/why-hard/README.md,and so does held everywhere.,number-in-docs,anthropic
+D2-104,why-hard-doc,Origin per value standard R1 remains partly done in rows/responsible.csv,modules/timelines/why-hard/README.md,"while origin per value (R1) and held everywhere (R3)
+remain partly done.",number-in-docs,google
+D2-105,why-hard-doc,Held everywhere standard R3 remains partly done in rows/responsible.csv,modules/timelines/why-hard/README.md,"while origin per value (R1) and held everywhere (R3)
+remain partly done.",number-in-docs,google
+D2-106,why-hard-doc,Nothing outside the repo is registered or rechecked today,modules/timelines/why-hard/README.md,"nothing outside the repo
+is registered or rechecked.",number-in-docs,anthropic

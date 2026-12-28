@@ -133,7 +133,7 @@ K131,D2-51,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/
 K132,D2-52,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z, claim says 2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z",2026-12-28
 K133,D2-53,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 6, claim says 6",2026-12-28
 K134,D2-54,reproduction,anthropic,tool,stands,"rows/reproduce.csv value tools/data-in-code/twins/out/summary.csv: got 124, claim says 124",2026-12-28
-K135,D2-55,reproduction,google,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/documents.csv: got 1,404 tracked markdown files; 124 are in the twin check's scope, claim says 1,404 tracked markdown files; 124 are in the twin check's scope",2026-12-28
+K135,D2-55,reproduction,google,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/documents.csv: got 1,404 tracked markdown files (recorded 2026-12-25); 124 are in the twin check's scope, claim says 1,404 tracked markdown files (recorded 2026-12-25); 124 are in the twin check's scope",2026-12-28
 K136,D2-56,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/terrain/rows/seals.csv: got curation-won, claim says curation-won",2026-12-28
 K137,D2-57,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 7, claim says 7",2026-12-28
 K138,D2-58,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/curation_steps.csv: got 24, claim says 24",2026-12-28
@@ -144,16 +144,16 @@ K142,D2-62,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/
 K143,D2-63,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/ours.csv: got 2, claim says 2",2026-12-28
 K144,D2-64,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/paths.csv: got 3, claim says 3",2026-12-28
 K145,D2-65,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 3, claim says 3",2026-12-28
-K146,D2-66,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/responsible.csv: got Facts know when they go stale and ask to be rechecked, claim says Facts know when they go stale and ask to be rechecked",2026-12-28
-K147,D2-67,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/responsible.csv: got Memory (people's and agents') carries origin, when learned and when to recheck, and stale memory is held, not used, claim says Memory (people's and agents') carries origin, when learned and when to recheck, and stale memory is held, not used",2026-12-28
+K146,D2-66,reproduction,google,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/responsible.csv: got yes, claim says yes",2026-12-28
+K147,D2-67,reproduction,google,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/responsible.csv: got partly, claim says partly",2026-12-28
 K148,D2-68,reproduction,google,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 7, claim says 7",2026-12-28
 K149,D2-69,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 2, claim says 2",2026-12-28
 K150,D2-70,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 3, claim says 3",2026-12-28
 K151,D2-71,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 4, claim says 4",2026-12-28
 K152,D2-72,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 4, claim says 4",2026-12-28
 K153,D2-73,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/rows/responsible.csv: got 6, claim says 6",2026-12-28
-K154,D2-74,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/responsible.csv: got yes, claim says yes",2026-12-28
-K155,D2-75,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/responsible.csv: got yes, claim says yes",2026-12-28
+K154,D2-74,reproduction,google,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/responsible.csv: got yes, claim says yes",2026-12-28
+K155,D2-75,reproduction,google,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/responsible.csv: got yes, claim says yes",2026-12-28
 K156,D2-76,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z, claim says 2026-12-25 12:10Z|12:13Z|12:15Z|12:25Z|21:02Z|21:04Z",2026-12-28
 K157,D2-77,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/checks.csv: got the to-do list is measurable: each standard says how we'll know it's met, and 'yes' needs evidence, claim says the to-do list is measurable: each standard says how we'll know it's met, and 'yes' needs evidence",2026-12-28
 K158,D2-78,reproduction,anthropic,tool,stands,"rows/reproduce.csv count modules/timelines/why-hard/views/standards.csv: got 45, claim says 45",2026-12-28
@@ -177,5 +177,11 @@ K175,D2-95,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/
 K176,D2-96,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got 5, claim says 5",2026-12-28
 K177,D2-97,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/forks/views/decisions.csv: got why-hard-first-try, claim says why-hard-first-try",2026-12-28
 K178,D2-98,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got R1|R2|R3, claim says R1|R2|R3",2026-12-28
-K179,D2-99,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/responsible.csv: got yes, claim says yes",2026-12-28
+K179,D2-99,reproduction,google,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/responsible.csv: got yes, claim says yes",2026-12-28
 K180,D2-100,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/doc_facts.csv: got R9|R13|Q2|Q3|Q4, claim says R9|R13|Q2|Q3|Q4",2026-12-28
+K181,D2-101,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/lens.csv: got Curation turns P1 from a new runner into the existing gate: the effects log is intake, a replay is re-admission, claim says Curation turns P1 from a new runner into the existing gate: the effects log is intake, a replay is re-admission",2026-12-28
+K182,D2-102,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/lens.csv: got Hold what doesn't parse instead of coercing it, claim says Hold what doesn't parse instead of coercing it",2026-12-28
+K183,D2-103,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/lens.csv: got Curation moves held-everywhere up; the lane trick is the cheap part, claim says Curation moves held-everywhere up; the lane trick is the cheap part",2026-12-28
+K184,D2-104,reproduction,google,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/responsible.csv: got partly, claim says partly",2026-12-28
+K185,D2-105,reproduction,google,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/responsible.csv: got partly, claim says partly",2026-12-28
+K186,D2-106,reproduction,anthropic,tool,stands,"rows/reproduce.csv value modules/timelines/why-hard/rows/documents.csv: got none, claim says none",2026-12-28

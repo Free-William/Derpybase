@@ -60,8 +60,8 @@ class RealSet(unittest.TestCase):
 
     def test_every_number_reproduces_from_its_rows(self):
         out = claims.reproduce(copy.deepcopy(DATA))
-        self.assertEqual(len({o[0] for o in out}), len(DATA["reproduce"]))  # 16 WH + 44 D5 + 100 D2
-        self.assertEqual(len(DATA["reproduce"]), 160)
+        self.assertEqual(len({o[0] for o in out}), len(DATA["reproduce"]))  # 16 WH + 44 D5 + 106 D2
+        self.assertEqual(len(DATA["reproduce"]), 166)
         self.assertEqual([o for o in out if o[1] != o[2]], [])
 
     def test_plan_on_the_real_set_adds_nothing(self):
@@ -680,10 +680,211 @@ class StandardD5CodeComments(unittest.TestCase):
                             "expected CL8 on %s, got %r" % (cid, errs))
 
 
+def eval_doc_fact(row, root=claims.ROOT):
+    """Row-driven evaluator for modules/timelines/why-hard/rows/doc_facts.csv.
+    Every check uses only the row's own source, source_op, source_spec and value (no hardcoded literals)."""
+    op = row["source_op"]
+    spec = row["source_spec"]
+    sources = [s.strip() for s in row["source"].split("|") if s.strip()]
+    if not sources:
+        return "missing source"
+    for rel in sources:
+        if not os.path.exists(os.path.join(root, rel)):
+            return "source does not exist: %s" % rel
+
+    def parse_kv(text):
+        out = {}
+        for part in text.split(";"):
+            part = part.strip()
+            if not part:
+                continue
+            k, v = part.split("=", 1)
+            out[k.strip()] = v.strip()
+        return out
+
+    def filter_rows(rows, kv, skip):
+        return [r for r in rows if all(r.get(k) == v for k, v in kv.items() if k not in skip)]
+
+    if op == "contains_fmt":
+        needle = spec.format(value=row["value"])
+        with open(os.path.join(root, sources[0]), encoding="utf-8") as fh:
+            if needle not in fh.read():
+                return "expected %r in %s" % (needle, sources[0])
+        return None
+    if op == "csv_prefix":
+        kv = parse_kv(spec)
+        matched = filter_rows(claims.read(os.path.join(root, sources[0])), kv, {"col", "len"})
+        if not matched:
+            return "no matching row in %s for %s" % (sources[0], spec)
+        got = matched[0][kv["col"]][:int(kv["len"])]
+        return None if got == row["value"] else "got %r, expected %r" % (got, row["value"])
+    if op == "csv_contains":
+        kv = parse_kv(spec)
+        matched = filter_rows(claims.read(os.path.join(root, sources[0])), kv, {"col", "fmt"})
+        needle = kv["fmt"].format(value=row["value"])
+        if not any(needle in r.get(kv["col"], "") for r in matched):
+            return "expected %r in %s %s" % (needle, sources[0], spec)
+        return None
+    if op == "csv_count_ne":
+        kv = parse_kv(spec)
+        rows = claims.read(os.path.join(root, sources[0]))
+        got = str(sum(1 for r in rows if r.get(kv["col"]) != kv["val"]))
+        return None if got == row["value"] else "got %r, expected %r" % (got, row["value"])
+    if op == "csv_measure_count":
+        measures = set()
+        for rel in sources:
+            for r in claims.read(os.path.join(root, rel)):
+                measures.add(r.get("measure", ""))
+        wanted = [m.strip() for m in spec.split("|") if m.strip()]
+        present = [m for m in wanted if m in measures]
+        got = str(len(present))
+        return None if got == row["value"] else "got %r (%r), expected %r" % (got, present, row["value"])
+    if op == "csv_split_count":
+        kv = parse_kv(spec)
+        matched = filter_rows(claims.read(os.path.join(root, sources[0])), kv, {"col", "sep"})
+        if not matched:
+            return "no matching row in %s for %s" % (sources[0], spec)
+        sep = {"semi": ";", "pipe": "|", "comma": ","}.get(kv.get("sep", "semi"), kv.get("sep", ";"))
+        parts = [p.strip() for p in matched[0][kv["col"]].split(sep) if p.strip()]
+        base_dir = os.path.dirname(os.path.dirname(os.path.join(root, sources[0])))
+        for p in parts:
+            if not os.path.exists(os.path.join(base_dir, p)):
+                return "evidence path missing: %s" % p
+        got = str(len(parts))
+        return None if got == row["value"] else "got %r, expected %r" % (got, row["value"])
+    if op == "csv_join":
+        kv = parse_kv(spec)
+        matched = filter_rows(claims.read(os.path.join(root, sources[0])), kv, {"col"})
+        got = "|".join(r[kv["col"]] for r in matched)
+        return None if got == row["value"] else "got %r, expected %r" % (got, row["value"])
+    if op == "csv_join_any":
+        kv = parse_kv(spec)
+        matched = filter_rows(claims.read(os.path.join(root, sources[0])), kv, {"col", "in_col", "needles", "lower"})
+        needles = [n for n in kv["needles"].split("|") if n]
+        use_lower = kv.get("lower") == "1"
+        kept = []
+        for r in matched:
+            hay = r.get(kv["in_col"], "")
+            if use_lower:
+                hay = hay.lower()
+            if any((n.lower() if use_lower else n) in hay for n in needles):
+                kept.append(r[kv["col"]])
+        got = "|".join(kept)
+        return None if got == row["value"] else "got %r, expected %r" % (got, row["value"])
+    if op == "csv_count_diff":
+        r0 = claims.read(os.path.join(root, sources[0]))
+        r1 = claims.read(os.path.join(root, sources[1]))
+        got = str(len(r0) - len(r1))
+        return None if got == row["value"] else "got %r, expected %r" % (got, row["value"])
+    if op == "csv_max":
+        kv = parse_kv(spec)
+        matched = filter_rows(claims.read(os.path.join(root, sources[0])), kv, {"col"})
+        if not matched:
+            return "no matching row in %s for %s" % (sources[0], spec)
+        got = max(r[kv["col"]] for r in matched)
+        return None if got == row["value"] else "got %r, expected %r" % (got, row["value"])
+    if op == "csv_count_prefix":
+        kv = parse_kv(spec)
+        rows = claims.read(os.path.join(root, sources[0]))
+        got = str(sum(1 for r in rows if r.get(kv["col"], "").startswith(kv["prefix"])))
+        return None if got == row["value"] else "got %r, expected %r" % (got, row["value"])
+    if op == "snapshot_date_and_token":
+        if row["kind"] != "snapshot":
+            return "snapshot_date_and_token requires kind=snapshot"
+        kv = parse_kv(spec)
+        date_part, rest = row["value"].split(" ", 1)
+        matched = filter_rows(claims.read(os.path.join(root, sources[0])), kv, {"col", "token"})
+        if not any(r.get(kv["col"], "").startswith(date_part) for r in matched):
+            return "snapshot date %r not matched in %s" % (date_part, sources[0])
+        tok = kv["token"]
+        if tok not in rest.split("|"):
+            return "token %r missing from snapshot value" % tok
+        with open(os.path.join(root, sources[1]), encoding="utf-8") as fh:
+            if tok not in fh.read():
+                return "token %r missing from %s" % (tok, sources[1])
+        return None
+    return "unknown source_op: %s" % op
+
+
+def uncovered_readme_tokens(readme_txt, doc_claims):
+    """Return [(lineno, token, line)] for every numeric/date/timestamp/PR/version/ID token in README.md not fully
+    covered by a non-aside claim quote (all characters of the token must be covered, never just a prefix)."""
+    import re
+    covered = [False] * len(readme_txt)
+    for c in doc_claims:
+        q = c["quote"]
+        idx = 0
+        while True:
+            pos = readme_txt.find(q, idx)
+            if pos == -1:
+                break
+            for j in range(pos, pos + len(q)):
+                covered[j] = True
+            idx = pos + 1
+
+    aside_span_text = "(under 5 ms against about 0.75 s for the interpreter and 8 ms for the C chain with its lane packing; a note, not a claim)"
+    aside_start = readme_txt.index(aside_span_text)
+    aside_end = aside_start + len(aside_span_text)
+
+    tok_re = re.compile(
+        r"\b(\d{4}-\d{2}-\d{2}|\d{2}:\d{2}Z|\d[\d,\.%-]*|PRs?\s+\d+|v\d+\.\d+\.\d+|"
+        r"(?:W|P|R|A|Q|D|U|WH)\d+(?:-(?:W|P|R|A|Q|D|U|WH)?\d+)?)\b"
+    )
+    uncovered = []
+    off = 0
+    for lineno, line in enumerate(readme_txt.splitlines(True), 1):
+        for m in tok_re.finditer(line):
+            s, e = off + m.start(), off + m.end()
+            tok = m.group(0)
+            if m.start() == 0 and re.match(r"^\d+\.\s", line):
+                continue
+            if aside_start <= s and e <= aside_end:
+                continue
+            if tok == "9" and line[max(0, m.start() - 5):m.end()] == "Plan 9":
+                continue
+            if not all(covered[s:e]):
+                uncovered.append((lineno, tok, line.strip()))
+        off += len(line)
+    return uncovered
+
+
+def status_prose_contradictions(readme_txt, d, root=claims.ROOT):
+    """Guard against live prose drift where a sentence or claim says a met standard is open/cheapest/unstarted or
+    vice versa."""
+    import re
+    resp = {r["id"]: r["ours_today"] for r in claims.read(os.path.join(root, "modules/timelines/why-hard/rows/responsible.csv"))}
+    recipes = {r["claim"]: r for r in d["reproduce"]}
+    open_phrases = ("neither ", "cheapest new", "first thing to measure", "not started", "remain partly", "partly done", "has a stop")
+    met_phrases = (" is met", " are met", ", met)")
+    errs = []
+    for c in d["claims"]:
+        if c["where"] != README or c["stakes_kind"] == "aside":
+            continue
+        r = recipes.get(c["claim"])
+        if not r or r["file"] != "modules/timelines/why-hard/rows/responsible.csv" or r["column"] != "ours_today":
+            continue
+        ql = c["quote"].lower()
+        if r["expect"] == "yes" and any(p in ql for p in open_phrases):
+            errs.append((c["claim"], "quote says open/partly for ours_today=yes", c["quote"]))
+        if r["expect"] in ("partly", "none") and any(p in ql for p in met_phrases):
+            errs.append((c["claim"], "quote says met for ours_today=%s" % r["expect"], c["quote"]))
+    # Also scan every README sentence naming a standard ID for stale open phrasing on already-met standards.
+    stale_sentence_phrases = ("neither our facts", "cheapest new", "first thing to measure")
+    std_re = re.compile(r"\b((?:R|A|Q|D)\d+)\b")
+    for sent in re.split(r"(?<=[.!?])\s+", readme_txt):
+        sl = sent.lower()
+        if not any(p in sl for p in stale_sentence_phrases):
+            continue
+        for sid in std_re.findall(sent):
+            if resp.get(sid) == "yes":
+                errs.append((sid, "README sentence uses stale-open phrasing for met standard", sent.strip()))
+    return errs
+
+
 class StandardD2WholeDocument(unittest.TestCase):
     def test_d2_covers_whole_why_hard_readme(self):
         d2 = [c for c in DATA["claims"] if c["set"] == "why-hard-doc"]
-        self.assertEqual(len(d2), 100)
+        self.assertEqual(len(d2), 106)
         self.assertEqual({c["where"] for c in d2}, {README})
         recipes = {r["claim"] for r in DATA["reproduce"]}
         self.assertTrue(all(c["claim"] in recipes for c in d2))
@@ -691,116 +892,30 @@ class StandardD2WholeDocument(unittest.TestCase):
         self.assertTrue(all(c["claim"] in checked for c in d2))
 
     def test_d2_doc_facts_match_live_repo_sources(self):
-        """Every row in modules/timelines/why-hard/rows/doc_facts.csv is cross-checked against live repo files."""
-        wh_dir = os.path.join(claims.ROOT, "modules/timelines/why-hard")
-        df = {r["id"]: r["value"] for r in claims.read(os.path.join(wh_dir, "rows/doc_facts.csv"))}
-        seals = claims.read(os.path.join(claims.ROOT, "modules/terrain/rows/seals.csv"))
-        wh_seal = next(r for r in seals if r["tree"] == "why-hard")
-        cw_seals = [r for r in seals if r["tree"] == "curation-won"]
-        paths = claims.read(os.path.join(wh_dir, "rows/paths.csv"))
-        steps = claims.read(os.path.join(wh_dir, "rows/steps.csv"))
-        csteps = claims.read(os.path.join(wh_dir, "rows/curation_steps.csv"))
-        resp = claims.read(os.path.join(wh_dir, "rows/responsible.csv"))
-        implied = claims.read(os.path.join(wh_dir, "tries/lut/implied.csv"))
-        pruned = claims.read(os.path.join(claims.ROOT, "modules/pruned/rows/prunings.csv"))
-        walks = claims.read(os.path.join(claims.ROOT, "modules/terrain/rows/walks.csv"))
-        with open(os.path.join(claims.ROOT, README), encoding="utf-8") as fh:
-            readme_txt = fh.read()
-
-        self.assertEqual(df["will_why_hard_date"], wh_seal["sealed_at"][:10])
-        self.assertTrue(os.path.exists(os.path.join(claims.ROOT, "modules/timelines/rows/tries.csv")))
-        with open(os.path.join(claims.ROOT, "docs/22-the-story-so-far.md"), encoding="utf-8") as fh:
-            self.assertIn("PR " + df["pr_tries_eras"], fh.read())
-        with open(os.path.join(claims.ROOT, "modules/timelines/rows/tries.csv"), encoding="utf-8") as fh:
-            self.assertIn("PR " + df["pr_metal_ladder"], fh.read())
-        self.assertTrue(any("PR " + df["pr_bottom_up_derpish"] in r["evidence"] for r in pruned))
-        with open(os.path.join(claims.ROOT, "modules/pruned/PRUNED.md"), encoding="utf-8") as fh:
-            self.assertIn("PR " + df["pr_pruned_fork_hunt"], fh.read())
-        self.assertTrue(os.path.exists(os.path.join(claims.ROOT, "tools/data-in-code/walk/rows/host_reasons.csv")))
-        self.assertEqual(df["pr_host_reasons_walk"], "755")
-        with open(os.path.join(wh_dir, "rows/ours.csv"), encoding="utf-8") as fh:
-            self.assertIn("PR " + df["pr_twin_rule"], fh.read())
-
-        curation_paths = sum(1 for r in paths if r["root"] == "curation")
-        self.assertEqual(df["original_walk_paths"], str(len(paths) - curation_paths))
-        p4 = next(r for r in paths if r["id"] == "P4")
-        self.assertIn("four machines", p4["path"].lower())
-        self.assertEqual(df["p4_machines"], "4")
-        with open(os.path.join(wh_dir, "tries/lut/hw.py"), encoding="utf-8") as fh:
-            self.assertIn("Level two of path P4", fh.read())
-        self.assertEqual(df["p4_levels"], "2")
-        with open(os.path.join(claims.ROOT, "modules/derpish/findings/kernel/test_dkernel.py"), encoding="utf-8") as fh:
-            dk_test = fh.read()
-        self.assertIn(df["kernel_v037"], dk_test)
-        self.assertIn(df["kernel_v038"], dk_test)
-        self.assertEqual(df["blank_implied_rules"],
-                         "|".join(r["then"] for r in implied if r["if"] == "empty"))
-
-        ts_date, ts_times = df["will_curation_timestamps"].split(" ", 1)
-        self.assertTrue(any(r["sealed_at"].startswith(ts_date) for r in cw_seals))
-        for tok in ts_times.split("|"):
-            self.assertIn(tok, readme_txt)
-        with open(os.path.join(wh_dir, "rows/documents.csv"), encoding="utf-8") as fh:
-            self.assertIn("21:02Z", fh.read())
-
-        self.assertEqual(df["curation_only_steps"], str(len(csteps) - len(steps)))
-        self.assertEqual(df["met_standards_list"],
-                         "|".join(r["id"] for r in resp if r["ours_today"] == "yes"))
-        self.assertEqual(df["moved_with_stop_standards"],
-                         "|".join(r["id"] for r in resp
-                                  if r["ours_today"] == "partly" and "merged" in r["evidence"].lower()))
-        self.assertEqual(df["per_value_language_standards"], "R1|R2|R3")
-        for sid in df["per_value_language_standards"].split("|"):
-            self.assertEqual(next(r for r in resp if r["id"] == sid)["layer"], "language")
-        wh16_dates = [c["date"] for c in DATA["checks"] if c["claim"] == "WH16" and c["verdict"] == "stands"]
-        self.assertEqual(df["standards_snapshot_date"], max(wh16_dates))
-        self.assertTrue(any(df["blind_takes_bus_ref"] in str(r) for r in walks))
-        self.assertEqual(df["pruned_wh_rows"], str(sum(1 for r in pruned if r["id"].startswith("WH"))))
+        """Every row in modules/timelines/why-hard/rows/doc_facts.csv declares its own source_op/source_spec and
+        resolves cleanly against its named live repo file(s) without hardcoded expected values in test code."""
+        rows = claims.read(os.path.join(claims.ROOT, "modules/timelines/why-hard/rows/doc_facts.csv"))
+        self.assertGreaterEqual(len(rows), 21)
+        for row in rows:
+            self.assertTrue(row["why"].strip(), "doc_facts row %s missing why" % row["id"])
+            err = eval_doc_fact(row)
+            self.assertIsNone(err, "doc_facts row %s failed %s on %s: %s" % (
+                row["id"], row["source_op"], row["source"], err))
+        # Verify mutating derived rows fails eval_doc_fact (no dead/no-op checks)
+        by_id = {r["id"]: r for r in rows}
+        for fid, bad in (("pr_host_reasons_walk", "756"), ("p4_machines", "5"), ("p4_levels", "3"),
+                         ("per_value_language_standards", "R1|R2|R4"), ("kernel_v038", "v0.3.99")):
+            mut = dict(by_id[fid], value=bad)
+            self.assertIsNotNone(eval_doc_fact(mut), "mutated doc_facts row %s=%s was not caught" % (fid, bad))
 
     def test_d2_every_readme_number_date_and_id_is_claimed(self):
         """Whole-document scanner: every number, date, timestamp, PR/version/rule/path/standard ID in
-        modules/timelines/why-hard/README.md is anchored by a verified claim row (only the labelled WH20 timing
-        aside and the OS name 'Plan 9' are excluded)."""
-        import re
+        modules/timelines/why-hard/README.md is fully covered (every character of every token) by a verified claim
+        row (only the labelled WH20 timing aside and the OS name 'Plan 9' are excluded)."""
         with open(os.path.join(claims.ROOT, README), encoding="utf-8") as fh:
             readme_txt = fh.read()
         doc_claims = [c for c in DATA["claims"] if c["where"] == README and c["stakes_kind"] != "aside"]
-        covered = [False] * len(readme_txt)
-        for c in doc_claims:
-            q = c["quote"]
-            idx = 0
-            while True:
-                pos = readme_txt.find(q, idx)
-                if pos == -1:
-                    break
-                for j in range(pos, pos + len(q)):
-                    covered[j] = True
-                idx = pos + 1
-
-        # Exact span of the explicit timing aside WH20 ("a note, not a claim")
-        aside_span_text = "(under 5 ms against about 0.75 s for the interpreter and 8 ms for the C chain with its lane packing; a note, not a claim)"
-        aside_start = readme_txt.index(aside_span_text)
-        aside_end = aside_start + len(aside_span_text)
-
-        tok_re = re.compile(
-            r"\b(\d{4}-\d{2}-\d{2}|\d{2}:\d{2}Z|\d[\d,\.%-]*|PRs?\s+\d+|v\d+\.\d+\.\d+|"
-            r"(?:W|P|R|A|Q|D|U|WH)\d+(?:-(?:W|P|R|A|Q|D|U|WH)?\d+)?)\b"
-        )
-        uncovered = []
-        off = 0
-        for lineno, line in enumerate(readme_txt.splitlines(True), 1):
-            for m in tok_re.finditer(line):
-                s, e = off + m.start(), off + m.end()
-                tok = m.group(0)
-                if m.start() == 0 and re.match(r"^\d+\.\s", line):
-                    continue
-                if aside_start <= s and e <= aside_end:
-                    continue
-                if tok == "9" and line[max(0, m.start() - 5):m.end()] == "Plan 9":
-                    continue
-                if not any(covered[s:e]):
-                    uncovered.append((lineno, tok, line.strip()))
-            off += len(line)
+        uncovered = uncovered_readme_tokens(readme_txt, doc_claims)
         self.assertEqual(uncovered, [], "uncovered tokens in why-hard README: %r" % (uncovered,))
 
         # Also verify every non-tried path in rows/paths.csv appears in the README's Paths table with matching title
@@ -810,6 +925,75 @@ class StandardD2WholeDocument(unittest.TestCase):
                 continue
             self.assertIn("| %s %s" % (p["id"], p["path"]), readme_txt)
 
+    def test_d2_scanner_and_cl10_catch_numeric_suffix_and_prefix_extensions(self):
+        """Regressions for numeric suffix/prefix extensions (e.g. 7->70, 1972->19720, 21,073->121,073, 23->123):
+        caught both by the all-character scanner even on bare prefix/suffix quotes and by CL10 on bounded quotes."""
+        with open(os.path.join(claims.ROOT, README), encoding="utf-8") as fh:
+            orig = fh.read()
+        doc_claims = [c for c in DATA["claims"] if c["where"] == README and c["stakes_kind"] != "aside"]
+
+        # Even if a quote is unguarded at its end/start, all(covered[s:e]) rejects extended digits.
+        bare_claims = copy.deepcopy(doc_claims)
+        next(c for c in bare_claims if c["claim"] == "D2-57")["quote"] = "the same 17 eras plus 7"
+        next(c for c in bare_claims if c["claim"] == "D2-61")["quote"] = "review in 1972"
+        for old, bad, expected_tok in (
+            ("the same 17 eras plus 7", "the same 17 eras plus 70", "70"),
+            ("review in 1972", "review in 19720", "19720"),
+            ("21,073 host lines", "121,073 host lines", "121,073"),
+        ):
+            self.assertIn(old, orig)
+            mut = orig.replace(old, bad, 1)
+            unc = uncovered_readme_tokens(mut, bare_claims)
+            self.assertTrue(any(tok == expected_tok for _, tok, _ in unc),
+                            "expected scanner to flag %s after %r -> %r, got %r" % (expected_tok, old, bad, unc))
+
+        # On the real bounded quotes, CL10 itself also catches suffix and prefix digit extensions.
+        with tempfile.TemporaryDirectory() as tmp:
+            copy_claim_sources(tmp)
+            p = os.path.join(tmp, README)
+            for cid, old, bad in (
+                ("D2-57", "the same 17 eras plus 7", "the same 17 eras plus 70"),
+                ("D2-61", "review in 1972", "review in 19720"),
+                ("D2-42", "23 four-input FPGA lookup tables", "123 four-input FPGA lookup tables"),
+            ):
+                try:
+                    with open(p, "w", encoding="utf-8", newline="\n") as fh:
+                        fh.write(orig.replace(old, bad, 1))
+                    errs = claims.check(copy.deepcopy(DATA), root=tmp, stops=True)
+                    self.assertTrue(any(code == "CL10" and where == cid for code, where, _ in errs),
+                                    "expected CL10 on %s for %r -> %r, got %r" % (cid, old, bad, errs))
+                finally:
+                    with open(p, "w", encoding="utf-8", newline="\n") as fh:
+                        fh.write(orig)
+
+    def test_d2_standard_status_prose_matches_responsible_rows(self):
+        """Standard-status prose in README.md must agree with rows/responsible.csv ours_today (no met standard
+        described as open/cheapest/neither, and planted stale prose fails both this guard and CL10)."""
+        with open(os.path.join(claims.ROOT, README), encoding="utf-8") as fh:
+            orig = fh.read()
+        self.assertEqual(status_prose_contradictions(orig, DATA), [])
+
+        # Planted stale prose from before R2/R8/R11 were met must be caught.
+        stale_r11 = orig.replace(
+            "Facts now check review deadlines (R11, met), while memory recheck (Q4)\n  is partly done with outside-repo stops.",
+            "Neither our facts nor our memory know when to be rechecked (R11, Q4).",
+            1,
+        )
+        self.assertTrue(any(who == "R11" for who, _, _ in status_prose_contradictions(stale_r11, DATA)))
+        stale_r8 = orig.replace(
+            "Programs under the same gate as facts (R8) and fact staleness (R11) are met.",
+            "Programs under the same gate as facts (R8) and staleness (R11) are the cheapest new ones.",
+            1,
+        )
+        errs_r8 = status_prose_contradictions(stale_r8, DATA)
+        self.assertTrue(any(who == "R8" for who, _, _ in errs_r8))
+        self.assertTrue(any(who == "R11" for who, _, _ in errs_r8))
+
+        # A claim whose quote says 'cheapest new' while expecting ours_today=yes must also be caught.
+        d_bad = copy.deepcopy(DATA)
+        next(c for c in d_bad["claims"] if c["claim"] == "D2-99")["quote"] = "staleness (R11) are the cheapest new ones"
+        self.assertTrue(any(who == "D2-99" for who, _, _ in status_prose_contradictions(orig, d_bad)))
+
     def test_d2_planted_prose_drift_fails(self):
         """Standard D2 measure: mutating any claimed number, date, citation, path or rule in README.md fails CL10."""
         cases = [
@@ -818,17 +1002,26 @@ class StandardD2WholeDocument(unittest.TestCase):
             ("D2-09", "The seal (`why-hard`, 107 rows)", "The seal (`why-hard`, 108 rows)"),
             ("D2-10", "Each of the walk's 15 host reasons", "Each of the walk's 14 host reasons"),
             ("D2-11", "twelve paths (9 from the original walk plus 3 from the", "nine paths (9 from the original walk plus 3 from the"),
-            ("D2-17", "1,038 | 4.9%", "1,039 | 4.9%"),
+            ("D2-17", "| 1,038 | 4.9% |", "| 1,039 | 4.9% |"),
             ("D2-22", "The 1962 decision table", "The 1963 decision table"),
-            ("D2-42", "23 four-input FPGA lookup tables from the folded form", "24 four-input FPGA lookup tables from the folded form"),
+            ("D2-42", ". 23 four-input FPGA lookup tables from the folded form,", ". 24 four-input FPGA lookup tables from the folded form,"),
             ("D2-47", "Check W7 fails if a host reason has\nno gap row.", "Check W7 warns if a host reason has\nno gap row."),
             ("D2-52", "Will (21:02Z):", "Will (21:03Z):"),
-            ("D2-54", "124 process\ndocs", "125 process\ndocs"),
-            ("D2-61", "Version control gave code history, authors and review in 1972", "Version control gave code history, authors and review in 1973"),
+            ("D2-54", "covers 124 process\ndocs", "covers 125 process\ndocs"),
+            ("D2-55", "(recorded in `rows/documents.csv` on 2026-12-25)", "(recorded in `rows/documents.csv` on 2026-12-24)"),
+            ("D2-57", "the same 17 eras plus 7 where", "the same 17 eras plus 70 where"),
+            ("D2-61", "Version control gave code history, authors and review in 1972;", "Version control gave code history, authors and review in 19720;"),
+            ("D2-66", "Facts now check review deadlines (R11, met),", "Neither our facts nor our memory know when to be rechecked (R11, Q4)."),
+            ("D2-75", "Programs under the same gate as facts (R8) and fact staleness (R11) are met.", "Programs under the same gate as facts (R8) and staleness (R11) are the cheapest new ones."),
             ("D2-77", 'W11 refuses "met" without evidence.', 'W11 allows "met" without evidence.'),
             ("D2-79", "(7 of 45 on 2026-12-28:", "(7 of 45 on 2026-12-27:"),
             ("D2-81", "(bus cloud.000458)", "(bus cloud.000459)"),
             ("D2-82", "| P1 Effects as rows, with a replay log |", "| P1 Effects as code |"),
+            ("D2-101", "a replay is a re-admission.", "a replay bypasses admission."),
+            ("D2-102", "readers should hold what doesn't parse", "readers should discard what doesn't parse"),
+            ("D2-103", "and so does held everywhere.", "and held everywhere drops."),
+            ("D2-104", "while origin per value (R1) and held everywhere (R3)\nremain partly done.", "while origin per value (R1) and held everywhere (R3)\nare met."),
+            ("D2-106", "nothing outside the repo\nis registered or rechecked.", "everything outside the repo\nis registered and rechecked."),
         ]
         with tempfile.TemporaryDirectory() as tmp:
             copy_claim_sources(tmp)
@@ -854,8 +1047,12 @@ class StandardD2WholeDocument(unittest.TestCase):
             ("D2-17", "modules/timelines/why-hard/views/roots.csv", ",1038,", ",1039,"),
             ("D2-42", "modules/timelines/why-hard/tries/lut/hw.csv", ",23,", ",24,"),
             ("D2-54", "tools/data-in-code/twins/out/summary.csv", "doc,all,124,", "doc,all,125,"),
+            ("D2-55", "modules/timelines/why-hard/rows/documents.csv", "(recorded 2026-12-25)", "(recorded 2026-12-24)"),
+            ("D2-66", "modules/timelines/why-hard/rows/responsible.csv", 'R11,language,Facts know when they go stale and ask to be rechecked,"Keeping things true over time means re-checking, not only recording",yes,', 'R11,language,Facts know when they go stale and ask to be rechecked,"Keeping things true over time means re-checking, not only recording",partly,'),
             ("D2-79", "modules/timelines/why-hard/rows/doc_facts.csv", ",2026-12-28,", ",2026-12-29,"),
             ("D2-82", "modules/timelines/why-hard/rows/paths.csv", "Effects as rows, with a replay log", "Effects as code"),
+            ("D2-101", "modules/timelines/why-hard/rows/lens.csv", "a replay is re-admission", "a replay bypasses admission"),
+            ("D2-102", "modules/timelines/why-hard/rows/lens.csv", "Hold what doesn't parse instead of coercing it", "Discard what doesn't parse"),
         ]
         with tempfile.TemporaryDirectory() as tmp:
             copy_claim_sources(tmp)
@@ -877,6 +1074,14 @@ class StandardD2WholeDocument(unittest.TestCase):
                 finally:
                     with open(p, "w", encoding="utf-8", newline="\n") as fh:
                         fh.write(src)
+
+    def test_claims_workflow_covers_all_recipe_and_doc_fact_sources(self):
+        """claims.yml must not omit external recipe or doc_facts inputs behind a narrow paths: filter."""
+        wf_path = os.path.join(claims.ROOT, ".github/workflows/claims.yml")
+        with open(wf_path, encoding="utf-8") as fh:
+            wf_txt = fh.read()
+        self.assertNotIn("paths:", wf_txt,
+                         "claims.yml uses a paths: filter that can miss external recipe/doc_facts source edits")
 
 
 if __name__ == "__main__":

@@ -135,13 +135,13 @@ control, catalogs, temporal databases, Wikipedia, git, provenance standards, git
   Wikipedia), a provenance export (P11), and provenance inside every value (P12).
 - **The speed side isn't outside it.** Will's point: in a world that always did the work, it compounds, so tags,
   lineage and history would be cheap in silicon. The hardware rows (R14-R16) are where that shows.
-- **Staleness is the gap nobody forecast.** Neither our facts nor our memory know when to be rechecked (R11, Q4).
-  Keeping things true over time needs re-checking, not only recording.
+- **Staleness is the gap nobody forecast.** Facts now check review deadlines (R11, met), while memory recheck (Q4)
+  is partly done with outside-repo stops. Keeping things true over time needs re-checking, not only recording.
 
 **The always-responsible gaps:** 30 rows. 7 are met, 19 are partly done and 4 not started, across the language (11), kernel (2),
 hardware (3), architecture (4), processes (4) and documents (6). The biggest language difference is provenance and held state
-*inside every value* (R1-R3), with lineage per value (R2) the first thing to measure. Programs under the same gate as
-facts (R8) and staleness (R11) are the cheapest new ones.
+*inside every value* (R1-R3): lineage per value (R2) is met, while origin per value (R1) and held everywhere (R3)
+remain partly done. Programs under the same gate as facts (R8) and fact staleness (R11) are met.
 
 **The goal (Will, 12:15Z): bring our whole architecture up to curation-first standards, as a team task.** Each standard
 curates a building block, so code that needs it (old or new) finds it there. The gaps are a

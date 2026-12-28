@@ -805,10 +805,23 @@ def split_at(xs, moment, at):
 
 def set_aside(xs, test):
     """Rows the test picks are set apart from the rest, before any other rule sees them (f6: "keep fuel boats on their
-    own even if they fit"). The exception is a step of its own, so it wins over what comes after."""
-    out = {"set aside": [], "rest": []}
+    own even if they fit"). The exception is a step of its own, so it wins over what comes after.
+    A Held input list travels as Held; a Held row or a row whose test holds lands in 'holds' with its original row and
+    exact Held reason, never in 'set aside' or 'rest' (cloud 560, Rule 0: Held is never a value)."""
+    if isinstance(xs, Held):
+        return xs
+    out = {"set aside": [], "rest": [], "holds": []}
     for x in xs:
-        out["set aside" if test(x) is True else "rest"].append(x)
+        if isinstance(x, Held):
+            out["holds"].append({"row": x, "reason": x})
+            continue
+        verdict = test(x)
+        if isinstance(verdict, Held):
+            out["holds"].append({"row": x, "reason": verdict})
+        elif verdict is True:
+            out["set aside"].append(x)
+        else:
+            out["rest"].append(x)
     return out
 
 
@@ -850,13 +863,25 @@ def pair_up(xs, ok, limit=20000):
 
 def _held2(f, what):
     """A two-sided word that holds when a side is missing or held, instead of raising (so both / any of can follow
-    their own rule: a known no or yes still decides; the metal thread's finding, 2026-12-18)."""
+    their own rule: a known no or yes still decides; the metal thread's finding, 2026-12-18).
+    Upstream holds win over a missing other side (retaining left priority among two holds).
+    Order comparisons also hold on NaN (float or Decimal) and incomparable types instead of misclassifying or raising."""
     def g(r, a, b):
         for x in (a, b):
             if isinstance(x, Held):
                 return x
-            if x is None:
-                return Held("nothing on one side of %s" % what, "missing")
+        if a is None or b is None:
+            return Held("nothing on one side of %s" % what, "missing")
+        if what in ("less than", "more than", "at least", "is before",
+                    "smaller of", "larger of", "earlier of", "later of"):
+            for x in (a, b):
+                if ((isinstance(x, float) and x != x)
+                        or (isinstance(x, decimal.Decimal) and x.is_nan())):
+                    return Held("not a number", "cannot judge")
+            try:
+                return f(a, b)
+            except (TypeError, decimal.InvalidOperation):
+                return Held("cannot compare mismatched types in %s" % what, "cannot judge")
         return f(a, b)
     return g
 
@@ -1286,6 +1311,8 @@ def group_keys(xs):
 def held_last(xs, key=None):
     """Sorted, with every held value (or held sort key) after every other value, holds kept in input order: the metal
     contract (break-it round, 2026-12-18), where sorting a mix of texts and a hold used to raise."""
+    if isinstance(xs, Held):
+        return xs
     key = key or (lambda x: x)
     ks = [(x, key(x)) for x in xs]
     return ([x for x, k in sorted([p for p in ks if not isinstance(p[1], Held)], key=lambda p: p[1])]
@@ -1367,8 +1394,8 @@ OPS = {
     "quarter_of": lambda r, d: quarter_of(d),
     "year_of": lambda r, d: year_of(d),
     "day_of_month": lambda r, m, n: day_of_month(m, n),
-    "each": lambda r, xs, p: [r.one(p, x) for x in xs],
-    "keep": lambda r, xs, p: [x for x in xs if r.one(p, x)],
+    "each": lambda r, xs, p: xs if isinstance(xs, Held) else [r.one(p, x) for x in xs],
+    "keep": lambda r, xs, p: xs if isinstance(xs, Held) else [x for x in xs if r.one(p, x)],
     "put_together": lambda r, xss: put_together(xss),
     "once": lambda r, xs: _sort(xs),
     "count": lambda r, xs: list_count(xs),

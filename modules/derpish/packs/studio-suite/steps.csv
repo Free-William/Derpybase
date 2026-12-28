@@ -21,11 +21,13 @@ missing picked field,studio/suite,3,answer,not,has picked
 checked keep only,studio/suite/answers,1,split,set aside,rows|picked value ready
 checked keep only,studio/suite/answers,2,unresolved,field,"split|""rest"""
 checked keep only,studio/suite/answers,3,ready,field,"split|""set aside"""
-checked keep only,studio/suite/answers,4,kept,keep only,ready
+checked keep only,studio/suite/answers,4,holds,field,"split|""holds"""
+checked keep only,studio/suite/answers,5,kept,keep only,ready
 checked leave out,studio/suite/answers,1,split,set aside,rows|picked value ready
 checked leave out,studio/suite/answers,2,unresolved,field,"split|""rest"""
 checked leave out,studio/suite/answers,3,ready,field,"split|""set aside"""
-checked leave out,studio/suite/answers,4,kept,leave out,ready
+checked leave out,studio/suite/answers,4,holds,field,"split|""holds"""
+checked leave out,studio/suite/answers,5,kept,leave out,ready
 picked value ready,studio/suite/answers,1,missing,missing picked field,row
 picked value ready,studio/suite/answers,2,has picked,not,missing
 picked value ready,studio/suite/answers,3,same,is the picked one,row

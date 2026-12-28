@@ -35,6 +35,7 @@ modules/derpish/findings/walk/pack/steps.csv,find table,code/walk,answer,1,2,1,2
 modules/derpish/findings/walk/pack/steps.csv,find column,code/walk,answer,1,2,1,2,yes,,ok
 modules/derpish/findings/walk/pack/steps.csv,find suite,code/walk,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/bi/steps.csv,checked rate order,business/reporting,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/bi/steps.csv,has score fields,business/reporting,answer,1,2,2,4,yes,,ok
 modules/derpish/packs/bi/steps.csv,pooled mean,business/reporting,answer,2,3,3,8,yes,,ok
 modules/derpish/packs/bi/steps.csv,paired sample size,business/reporting,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/bi/steps.csv,tagged period,business/reporting,answer,1,2,1,2,yes,,ok
@@ -85,6 +86,7 @@ modules/derpish/packs/food-safety/steps.csv,check box,business/food pantry/food 
 modules/derpish/packs/food-safety/steps.csv,check box,business/food pantry/food safety,answer,1,2,2,4,yes,,ok
 modules/derpish/packs/healthcare/steps.csv,last covered day,healthcare/gearwell/roster,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/healthcare/steps.csv,missing stay kind,healthcare/gearwell/stays,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/healthcare/steps.csv,has stay kind,healthcare/gearwell/stays,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/ironsworn/steps.csv,action roll,games/ironsworn,answer,4,5,8,256,yes,,ok
 modules/derpish/packs/ironsworn/steps.csv,is a match,games/ironsworn,answer,1,2,4,16,yes,,ok
 modules/derpish/packs/ironsworn/steps.csv,face danger,games/ironsworn,answer,2,3,2,4,yes,,ok
@@ -118,6 +120,7 @@ modules/derpish/packs/order-disputes/steps.csv,one invoice,business/order disput
 modules/derpish/packs/order-disputes/steps.csv,one invoice,business/order disputes,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/order-disputes/steps.csv,invoice batch,business/order disputes,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/population-health/steps.csv,is unclassified year,healthcare/population health,answer,1,2,1,2,yes,,ok
+modules/derpish/packs/population-health/steps.csv,is classified year,healthcare/population health,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/population-health/steps.csv,fill supply,healthcare/population health/pharmacy,answer,2,3,2,4,yes,,ok
 modules/derpish/packs/population-health/steps.csv,fill status,healthcare/population health/pharmacy,answer,1,2,1,2,yes,,ok
 modules/derpish/packs/population-health/steps.csv,fill start,healthcare/population health/pharmacy,checked,1,2,1,2,yes,,ok

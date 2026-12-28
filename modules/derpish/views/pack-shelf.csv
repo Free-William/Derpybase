@@ -189,6 +189,8 @@ has key,bi,3,business/reporting,verb
 has offer,booking,2,calendar/booking,verb
 has period,bi,3,business/reporting,verb
 has person,bi,3,business/reporting,verb
+has score fields,bi,3,business/reporting,verb
+has stay kind,healthcare,1,healthcare/gearwell/stays,verb
 healthcare/gearwell,healthcare,1,healthcare/gearwell,area
 healthcare/gearwell/member months,healthcare,1,healthcare/gearwell/member months,area
 healthcare/gearwell/roster,healthcare,1,healthcare/gearwell/roster,area
@@ -213,6 +215,7 @@ is a nursing home stay,healthcare,1,healthcare/gearwell/stays,verb
 is a six,tabletop,2,games/tabletop/rules,verb
 is a valid die,tabletop,2,games/tabletop/rules,verb
 is a valid pool,tabletop,2,games/tabletop/rules,verb
+is classified year,population-health,1,healthcare/population health,verb
 is ended,healthcare,1,healthcare/gearwell/roster,verb
 is frail,population-health,1,healthcare/population health,verb
 is high risk,population-health,1,healthcare/population health,verb

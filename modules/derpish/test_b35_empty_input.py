@@ -50,7 +50,9 @@ class EmptyInput(unittest.TestCase):
             hold = d.Held("source unavailable", "missing")
             for value in ({"list": [], "record": {}, "text": ""}[case["shape"]], None, hold):
                 with self.subTest(task=task, value=value):
-                    result = d.run(lang, task, scope, {row["takes"]: value})
+                    if row.get("approval") == "proposed":
+                        self.assertIsInstance(d.run(lang, task, scope, {row["takes"]: value}), d.Waits)
+                    result = d.run(lang, task, scope, {row["takes"]: value}, data="sandbox")
                     for actual in (result, loaded(value), ns["answer"](value)):
                         self.assertEqual(norm_held(actual), norm_held(result))
                         # Multi-output programs retain their declared record shape.

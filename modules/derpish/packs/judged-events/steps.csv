@@ -45,8 +45,12 @@ ordered audit,games/judged events,14,partial,with,"attendance|""unexpected""|une
 ordered audit,games/judged events,15,answer,with,"partial|""duplicates""|duplicates"
 blank entry,games/judged events,1,id,panel entry,row
 blank entry,games/judged events,2,answer,is empty,id
-named entry,games/judged events,1,blank,blank entry,row
-named entry,games/judged events,2,answer,not,blank
+named entry,games/judged events,1,id,look up,"row|""entry"""
+named entry,games/judged events,2,ids,new row,"""entry""|id"
+named entry,games/judged events,3,values,values of,ids
+named entry,games/judged events,4,valid,keep,values|usable label
+named entry,games/judged events,5,size,count,valid
+named entry,games/judged events,6,answer,is,size|1
 desk audit,games/judged events,1,registrations,each,roster|desk row
 desk audit,games/judged events,2,submissions,each,rows|desk row
 desk audit,games/judged events,3,reg,set aside,registrations|named entry
@@ -55,9 +59,13 @@ desk audit,games/judged events,5,named,field,"reg|""set aside"""
 desk audit,games/judged events,6,marks,field,"sub|""set aside"""
 desk audit,games/judged events,7,issues,field,"reg|""rest"""
 desk audit,games/judged events,8,pending,field,"sub|""rest"""
-desk audit,games/judged events,9,report,ordered audit,named|marks
-desk audit,games/judged events,10,desk,with,"report|""review roster""|issues"
-desk audit,games/judged events,11,answer,with,"desk|""review marks""|pending"
+desk audit,games/judged events,9,roster holds,field,"reg|""holds"""
+desk audit,games/judged events,10,marks holds,field,"sub|""holds"""
+desk audit,games/judged events,11,report,ordered audit,named|marks
+desk audit,games/judged events,12,desk,with,"report|""review roster""|issues"
+desk audit,games/judged events,13,review,with,"desk|""review marks""|pending"
+desk audit,games/judged events,14,held roster,with,"review|""roster holds""|roster holds"
+desk audit,games/judged events,15,answer,with,"held roster|""marks holds""|marks holds"
 desk row,games/judged events,1,fields,keys of,row
 desk row,games/judged events,2,present,is one of,"""entry""|fields"
 desk row,games/judged events,3,label,look up,"row|""name"""

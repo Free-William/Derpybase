@@ -38,7 +38,11 @@ class RateOverflow(unittest.TestCase):
         for values, result in zip(cases, rows):
             a, b, c, d = values
             self.assertEqual(result, (Fraction(a, b) >= Fraction(c, d), None), values)
-        self.assertEqual(rows[len(cases):], [(None, "bad count or total")] * 3 + [(None, None)])
+        self.assertEqual(
+            rows[len(cases):],
+            [(None, "bad count or total")] * 3
+            + [(None, "nothing on one side of at least; nothing on one side of smaller of")],
+        )
         # A REAL in a product must never enter integer division in the retry.
         db.execute("DELETE FROM pairs")
         db.execute("INSERT INTO pairs VALUES (1.0, ?, 0, ?)", (m, m))

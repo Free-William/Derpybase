@@ -1,0 +1,9 @@
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+read slot,music/groovy,song,answer,read slot for {1},Check a live set.,B35 setlist,proposed,inferred,
+read seconds,music/groovy,song,answer,read seconds for {1},Check a live set.,B35 setlist,proposed,inferred,
+read reset,music/groovy,song,answer,read reset for {1},Check a live set.,B35 setlist,proposed,inferred,
+stage time,music/groovy,song,answer,stage time for {1},Check a live set.,B35 setlist,proposed,inferred,
+set time,music/groovy,songs,answer,set time for {1},Check a live set.,B35 setlist,proposed,inferred,
+past curfew,music/groovy,songs,answer,past curfew for {1},Check a live set.,B35 setlist,proposed,inferred,
+play order,music/groovy,songs,answer,play order for {1},Check a live set.,B35 setlist,proposed,inferred,
+checked order,music/groovy,songs,answer,checked order for {1},Check a live set.,B35 setlist,proposed,inferred,

@@ -1000,9 +1000,8 @@ def one_of_values(value, choices):
 
 
 def whole_field(x, name):
-    """A field that must be a whole number (B35 input gate, Codex on BEAST): blank or absent holds as missing, and
-    anything else that isn't an exact whole number (text '01', 1.0, yes/no) holds, naming the field and the value,
-    before any sum can quietly use it."""
+    """Hold missing or non-whole fields before summing. Show blobs as SQLite literals.
+    The symmetric integer bounds allow a later negation without overflow."""
     if isinstance(x, Held):
         return x
     if isinstance(x, dict) and name not in x:
@@ -1015,7 +1014,8 @@ def whole_field(x, name):
     if isinstance(v, Held):
         return v
     if type(v) is not int or abs(v) >= 2 ** 63:
-        return Held("%s %r is not a whole number" % (name, v), "cannot judge")
+        shown = "X'%s'" % v.hex().upper() if type(v) is bytes else repr(v)
+        return Held("%s %s is not a whole number" % (name, shown), "cannot judge")
     return v
 
 
@@ -1118,21 +1118,37 @@ def divide_each(totals, sizes):
 
 
 def add_up(xs):
-    """Sum numbers or report every distinct missing or held input."""
+    """Number issues in list order. Signed ledger entries may cancel exactly."""
     if isinstance(xs, Held):
         return xs
     if xs is None:
         return Held("nothing to add up", "missing")
-    total = 0
-    errors = []
-    for x in xs:
+    total, overflow, errors = 0, None, []
+    infinity = float("inf")
+    for line, x in enumerate(xs, 1):
+        label = "line %d: " % line
         if isinstance(x, Held):
-            errors.append(x)
+            errors.append(type(x)(label + str(_with_hold_note(x).note), x.kind))
         elif x is None:
-            errors.append(Held("a missing value in add up", "missing"))
-        elif not errors:
+            errors.append(Held(label + "a missing value in add up", "missing"))
+        elif type(x) not in (int, float):
+            errors.append(Held(label + "not a number", "cannot judge"))
+        elif type(x) is int and not -2**63 <= x < 2**63:
+            errors.append(Held(label + "add up outside 64-bit integer range", "cannot judge"))
+        elif not -infinity < x < infinity:
+            errors.append(Held(label + "not a finite number", "cannot judge"))
+        else:
+            previous = total
             total += x
-    return Held.join(errors) if errors else total
+            if type(total) is int and not -2**63 <= total < 2**63:
+                if overflow is None:
+                    overflow = Held(label + "add up outside 64-bit integer range", "cannot judge")
+            elif not -infinity < total < infinity:
+                if overflow is None or type(previous) is int:
+                    overflow = Held(label + "add up outside finite range", "cannot judge")
+            else:
+                overflow = None
+    return Held.join(errors) if errors else overflow if overflow is not None else total
 
 
 def _checked_date(text, form):

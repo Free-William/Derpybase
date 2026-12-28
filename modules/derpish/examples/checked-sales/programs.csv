@@ -1,0 +1,3 @@
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+sale count,business/ticketing,row,answer,the sale count in {1},Hold a negative sale.,B35 checked sales,proposed,inferred,
+sales total,business/ticketing,rows,answer,the sales total for {1},Count sold tickets in line order.,B35 checked sales,proposed,inferred,

@@ -1,20 +1,62 @@
 # The story so far
 
-![The story so far, in ten parts. It opens on three tiers of things made of data (apps almost entirely made of rows, a little code made better by the rows, and blending with what people already run) and the first targets: BI and Tableau, pipelines and semantic layers, healthcare claims and PMPM, finance close. A log-scale chart compares lines of code: row apps of about 50 lines of CSV beside plain-prompt builds of about a thousand and open-source products of a hundred thousand to over a million. Then seven weeks drawn to scale, zooming into play, the pattern and the Studio sprint, where 176 real pull requests drop onto an hour-by-hour axis. Eighteen tiles show what December 2 alone built, twelve more show December 3 to 5, as Studio became launch-ready and ran inside real Tableau and Power BI Desktop, and twelve show December 6 and 7, when outside reviewers from other model families went through master and Studio's workspace learned to reshape itself. A chapter on rigor shows 1,968 of 1,972 deliberate breaks caught across thirty-three suites, 300 hard kills with no broken store, numbers that agree to the cent, and two passing runs in the real BI tools. It ends on the mistakes the checks caught.](images/story-so-far.gif)
+A record of how DERPYBase was built and checked from 18 October to 27 December 2026: what was made, the number each claim rests on, how that number was produced, and the command that produces it again. The illustrated summary is in [pages/proof.md](../pages/proof.md) and [images/story-so-far.gif](images/story-so-far.gif).
 
-*Dates are UTC. The pull request dots are the real opening times of PRs 1 to 176; the week after launch is told [below](#8-and-9-december-after-launch). Source: [`story_visual.html`](images/src/story_visual.html).*
+| Field | Value |
+|---|---|
+| Subject | DERPYBase, a Universal Data Curation System |
+| Thesis | Things made of data are mostly rows. Rules, history, audit and the replay of any past moment come with the store; the code that is left is mostly screens, and the rows feed those too. |
+| First targets | Work the founder, Will, has done by hand for years: BI and Tableau, pipelines and semantic layers, healthcare claims and PMPM, finance close |
+| Period | 18 Oct to 27 Dec 2026; times are UTC |
+| Figures measured at | `master` at 3aad92f6 on 27 Dec 2026, unless a row says otherwise |
+| Line counts | Non-blank source lines, tests excluded, per [`tools/code-size/count.py`](../tools/code-size/count.py); each figure with its scope and commit is in [`tools/code-size/results.csv`](../tools/code-size/results.csv) |
+| Deliberate breaks | A mutation runner plants one bug at a time; a break counts as caught only if the suite fails on it, and a runner refuses to judge while the unmutated suite fails |
+| Pull request numbers | Up to 1,341 they follow the numbering used before 28 Dec 2026; numbering restarted at 1 on that date |
+| What is left out | A number appears only if a check produced it; known gaps are listed under [Limits and open gaps](#limits-and-open-gaps) |
 
-**DERPYBase is a Universal Data Curation System, and curated rows reach well past reports.** When something is made of data, most of it can be rows: the rules, the history, the audit trail and the replay of any past moment come with the store. The code that's left is mostly the screens, and the rows make those better too. That is why the work below went fast, and why it stayed tight. The first targets are the places Will has done the work by hand for years: BI and Tableau, data pipelines and semantic layers, healthcare claims and PMPM, and finance close.
+## How a claim gets checked
+
+```mermaid
+flowchart LR
+  A[Build on a branch] --> B[Deliberate breaks: the suite must fail on each]
+  B --> C[Fresh review, usually by another model family]
+  C --> D[Open in the real tool: Tableau or Power BI Desktop, Postgres]
+  D --> E[Merge to master]
+  E --> F[This record re-runs the changed suites on master]
+  F -->|a break survives| G[Failing test first, then the fix]
+  G --> E
+```
+
+## Check it yourself
+
+Each row gives a command run from the repository root at 3aad92f6 and the output it printed there. Runners that touch Postgres need `DERPY_PG_URL` set to a scratch database.
+
+| Claim | Value | Command | Expected output |
+|---|---|---|---|
+| Reference kernel catches every planted break | 171 of 171 | `cd kernel && python3 mutations.py` | `171 mutations (162 in code, 9 in rows), 171 killed, 0 problems` |
+| Rights catches every planted break | 43 of 43 | `python3 modules/rights/mutate.py` | `43 of 43 mutations caught` |
+| Process log | 53 of 53 (26 Dec); larger now | `python3 modules/process-log/mutate.py` | one `caught` line per break; 90 reached on 27 Dec, none survived; takes over 25 minutes |
+| Data in and out | 189 of 192 (26 Dec) | `DERPY_PG_URL=... python3 modules/data-io/mutate.py` (needs duckdb, pyarrow, openpyxl, singer-sdk, `dlt[postgres]`) | `CAUGHT` or `ERROR` per caught break; the one `CRASH` is the known gap below |
+| Property rows and review pre-pass suites pass | 16 and 28 tests | `python3 tools/property-rows/test_properties.py`; `python3 tools/review-prepass/test_prepass.py` | `OK` from each |
+| Reference kernel size | 1,343 lines | `grep -cv '^\s*$' kernel/derpybase_mini.py` | `1343` |
+| Row-app engine size | 1,061 lines | `grep -cv '^\s*$' apps/rowapp/rowapp.py apps/rowapp/shell.html` | `499` and `562` |
+| Semantic layer engine size | 4,555 lines | `grep -cv '^\s*$' kernel/semantic_layer.py` | `4555` |
+| Six row apps, all together | 2,708 lines | engine 1,061 + kernel 1,343 + the six packs (57, 55, 52, 51, 46, 43; sample data excluded) | per-pack scope in `results.csv` |
+| Published bundles match their sources | every file | `sha256sum -c PUBLISHED-FILES.sha256 --quiet` | no output, exit 0 |
+| Pages and gallery are current | every page | `python3 pages/build.py --check`; `python3 docs/gallery/build_gallery.py --check` | exit 0; `gallery: 93 features, all present and up to date` |
+| No private terms in tracked files | 0 hits | `DERPY_PRIVATE_SCREEN=<private csv> python3 tools/private-screen/screen.py` | `private screen: 11 rules, 0 hits` (the term list is kept off the repository) |
+
+Open-source comparison figures (Plane, Twenty, ERPNext, DataHub, Superset, Metabase, Cube, Meltano) were counted with the same `count.py` on the pinned commits listed in `results.csv`.
 
 ## Three tiers of "made of data"
 
 | Tier | What it means | The evidence so far |
 |---|---|---|
-| **Almost all rows** | The app is a pack of rows on a shared engine. Rules, history, audit and time travel come free; each new app costs a pack, not a rewrite. | Six apps (work tracking, CRM, service desk, finance close, equipment loans, data catalogue), each about 50 lines of CSV on one shared engine: 481 lines of Python and a 559-line page (non-blank lines) that also draws each app's rules, fields and history as charts. Browser and Python agree on all 5,094 computed values. |
-| **A little code, made better by the rows** | The screens are code, and every number, hold and lineage wire under them comes from the store. | Studio, the whole road from file to dashboard, and Patient journeys. |
-| **Blend with what people already run** | Add what the incumbent tool lacks, until switching is the easy choice. | T1 puts our semantic layer on your Postgres; T1b improves your existing Tableau data source in place. A blend test built a finance-close app on the row engine in 435 lines that held 8 of 8 rules; a plain "make an app like this" build held 5 in 891 (the blend agent had seen the rules' source pack). |
+| Almost all rows | The app is a pack of rows on a shared engine. Rules, history, audit and time travel come free; each new app costs a pack, not a rewrite. | Six apps (work tracking, CRM, service desk, finance close, equipment loans, data catalogue), each about 50 lines of CSV on one shared engine: 481 lines of Python and a 559-line page (non-blank lines) that also draws each app's rules, fields and history as charts. Browser and Python agree on all 5,094 computed values. |
+| A little code, made better by the rows | The screens are code, and every number, hold and lineage wire under them comes from the store. | Studio, the whole road from file to dashboard, and Patient journeys. |
+| Blend with what people already run | Add what the incumbent tool lacks, until switching is the easy choice. | T1 puts our semantic layer on your Postgres; T1b improves your existing Tableau data source in place. A blend test built a finance-close app on the row engine in 435 lines that held 8 of 8 rules; a plain "make an app like this" build held 5 in 891 (the blend agent had seen the rules' source pack). |
 
-Rows alone don't win on looks: the plain builds were richer apps to click through. The target is the blend, a rich screen on top of a row store, aimed where **the rules are the product**.
+Rows alone don't win on looks: the plain builds were richer apps to click through. The target is the blend, a rich screen on top of a row store, aimed where the rules are the product.
 
 ## How little code it takes
 
@@ -22,31 +64,31 @@ The rules, history and audit trail that other products write as code, DERPYBase 
 
 | | DERPYBase | Plain-prompt build | Open-source product |
 |---|---|---|---|
-| **Work tracking** | 57 lines of CSV; 2,461 with the shared engine and kernel | 1,332 | Plane: 326,147 |
-| **CRM** | 55 lines of CSV; 2,459 with engine and kernel | | Twenty: 1,341,710 |
-| **Finance close** | 52 lines of CSV; 2,456 with engine and kernel; 435 of app code with its own screens (the blend build) | 891 | ERPNext's accounting module: 91,655 |
-| **Data catalogue** | 43 lines of CSV; 2,447 with engine and kernel | 1,415 | DataHub: 1,358,826 |
-| **BI and semantic layer** | 65,743 for DERPYBase Studio: every tab (charts, dashboards, Flows, hybrids, snap pieces, the piece picker, the adaptive workspace, work styles and rooms, Present mode and exports, the ask box), the whole road, the semantic layer, the kernel and the Power BI and Tableau export | | Superset: 784,068. Metabase: 1,116,833 |
-| **Semantic layer engine alone** | 4,555 | | Cube's core packages: 59,606 |
-| **Data in and out** | 2,973 | | Meltano: 32,569 |
+| Work tracking | 57 lines of CSV; 2,461 with the shared engine and kernel | 1,332 | Plane: 326,147 |
+| CRM | 55 lines of CSV; 2,459 with engine and kernel | | Twenty: 1,341,710 |
+| Finance close | 52 lines of CSV; 2,456 with engine and kernel; 435 of app code with its own screens (the blend build) | 891 | ERPNext's accounting module: 91,655 |
+| Data catalogue | 43 lines of CSV; 2,447 with engine and kernel | 1,415 | DataHub: 1,358,826 |
+| BI and semantic layer | 65,743 for DERPYBase Studio: every tab (charts, dashboards, Flows, hybrids, snap pieces, the piece picker, the adaptive workspace, work styles and rooms, Present mode and exports, the ask box), the whole road, the semantic layer, the kernel and the Power BI and Tableau export | | Superset: 784,068. Metabase: 1,116,833 |
+| Semantic layer engine alone | 4,555 | | Cube's core packages: 59,606 |
+| Data in and out | 2,973 | | Meltano: 32,569 |
 
 Every row app runs on the same 1,061-line engine and the 1,343-line kernel, so the first app costs about 2,450 lines and each one after it about 50; all six together are 2,708. The shared part grew, and the growth bought something: the engine learned to draw every app's rules, fields and history as charts, and the kernel learned to survive real kills and concurrent writers, to refuse impossible times and look-alike numbers, and, after the blind reviews and the hostile hunt of 12 and 13 December, to keep an AI's proposal beside the approved value instead of over it, and, after a cold read on 25 December, to read its own rules from rows; four cross-family review passes and a blind read on 26 and 27 December added 341 more lines of fixes. The packs themselves haven't changed by a line (the synthetic depth added to the samples lives in separate files and isn't counted). Against Plane, all six apps together are still roughly 120 times smaller. Studio grew too, from 12,074 lines on 3 December to 65,743 as it gained Flows, hybrids, snap pieces, a piece picker, an adaptive workspace, work styles that rearrange the page, Present mode with PowerPoint and PDF export, an ask box that takes your own AI, chart marks drawn from rows, and a suite where every dataset, chart and song is one kind of object, and then an engine room that uses the graphics card and a library of game feel as rows (1,873 of the newest lines are that library's rows written out for the page), and it is still about 12 times smaller than Superset. The semantic layer engine grew from 1,958 to 4,555 lines as it became complete (data marts, key sets and stars together, and a trace from any value back to its delivery row) and took the fixes of four break-it rounds, and is still about 13 times smaller than Cube's core. The row-app page's own verdict stands beside these numbers: for work tracking the plain-prompt build was the richer app, and rows win where the rules are the product. Measured on `master` at 3aad92f6 on 27 December.
 
-**How to read it.** Lines are non-blank lines of source with tests left out, counted the same way for everyone by [`tools/code-size/count.py`](../tools/code-size/count.py); every figure, its scope and the commit measured are in [`results.csv`](../tools/code-size/results.csv). The open-source products do far more than our first passes: many users at once, permissions, integrations, and years of features and polish. The plain-prompt builds were richer to click through than the row packs and held fewer of the rules (5 of 8 for finance close, against 8 of 8 for the blend build, whose agent had seen the rule pack). Commercial vendors rarely publish code size. Two public statements exist, neither comparable line for line: an Atlassian engineer said in a 2018 conference talk that Jira's front-end repository alone was about one million lines ([talk](https://conffab.com/presentation/world-class-frontend-engineering-at-scale/); the talk's own summary says more than 700,000), and Salesforce's engineering blog put its core codebase at over 30 million files and nearly 30 gigabytes in 2023 ([post](https://engineering.salesforce.com/explaining-salesforces-large-scale-migration-to-git-how-we-enhanced-developer-productivity)). We found no citable figure for Tableau, Power BI or BlackLine, so they aren't shown. What the table does show is where the code goes: when rules, history and audit are rows, what's left to write is mostly screens.
+How to read it. Lines are non-blank lines of source with tests left out, counted the same way for everyone by [`tools/code-size/count.py`](../tools/code-size/count.py); every figure, its scope and the commit measured are in [`results.csv`](../tools/code-size/results.csv). The open-source products do far more than our first passes: many users at once, permissions, integrations, and years of features and polish. The plain-prompt builds were richer to click through than the row packs and held fewer of the rules (5 of 8 for finance close, against 8 of 8 for the blend build, whose agent had seen the rule pack). Commercial vendors rarely publish code size. Two public statements exist, neither comparable line for line: an Atlassian engineer said in a 2018 conference talk that Jira's front-end repository alone was about one million lines ([talk](https://conffab.com/presentation/world-class-frontend-engineering-at-scale/); the talk's own summary says more than 700,000), and Salesforce's engineering blog put its core codebase at over 30 million files and nearly 30 gigabytes in 2023 ([post](https://engineering.salesforce.com/explaining-salesforces-large-scale-migration-to-git-how-we-enhanced-developer-productivity)). We found no citable figure for Tableau, Power BI or BlackLine, so they aren't shown. What the table does show is where the code goes: when rules, history and audit are rows, what's left to write is mostly screens.
 
-**Does it hold up blind?** A second round put that to a harder test ([round 2 results](../apps/rowapp/blind2/RESULTS.md)). There were four new targets: service desk, CRM, GRC and a Jira blend. The rules were written by an agent that knew nothing about DERPYBase, and the protocol was pushed before any build started. Each target had three kinds of build: a plain prompt; a "told" build, which got our four guarantees as requirements but no engine; and a blend. Every build was scored in the running app by a different model from the one that built it.
+Does it hold up blind? A second round put that to a harder test ([round 2 results](../apps/rowapp/blind2/RESULTS.md)). There were four new targets: service desk, CRM, GRC and a Jira blend. The rules were written by an agent that knew nothing about DERPYBase, and the protocol was pushed before any build started. Each target had three kinds of build: a plain prompt; a "told" build, which got our four guarantees as requirements but no engine; and a blend. Every build was scored in the running app by a different model from the one that built it.
 
 | Average over the targets | Domain rules (of 6) | Guarantees (of 4) |
 |---|---|---|
 | Plain prompt | 1.1 | 0.5 |
 | Told the guarantees, no engine | 0 | 4 |
-| Blend | **3.25** | **3.9** |
+| Blend | 3.25 | 3.9 |
 
-Told builders built all four guarantees every time, then ran out of effort for the domain. Only the blend got both. The code-size gap didn't repeat: these plain builders stopped after a few minutes and wrote small apps, so the blends were larger. What held up is **more rules for the code written**, not less code. The Jira blend lost on looks to the much richer plain build. Every builder and scorer was Claude; cross-family re-scoring is the next ask.
+Told builders built all four guarantees every time, then ran out of effort for the domain. Only the blend got both. The code-size gap didn't repeat: these plain builders stopped after a few minutes and wrote small apps, so the blends were larger. What held up is more rules for the code written, not less code. The Jira blend lost on looks to the much richer plain build. Every builder and scorer was Claude; cross-family re-scoring is the next ask.
 
-**Does it matter how you ask?** A third round gave the same normal prompt plus one sentence about DERPYBase, in four wordings ([round 3 results](../apps/rowapp/blind2/round3/RESULTS.md)). "Prefer DERPYBase over writing your own data and rules layer" did as well as "you must use it exclusively": on average 3.2 of the 6 domain rules, against 1.0 for a plain prompt. A bare "it's available if useful" was taken up by Opus but skipped by Sonnet and Haiku, which found the build step too much for a one-page app. And with nobody spelling out the guarantees, builds on DERPYBase held 3 of 4. The engine still lets a later source overwrite a stored value, which is now the first fix on its list.
+Does it matter how you ask? A third round gave the same normal prompt plus one sentence about DERPYBase, in four wordings ([round 3 results](../apps/rowapp/blind2/round3/RESULTS.md)). "Prefer DERPYBase over writing your own data and rules layer" did as well as "you must use it exclusively": on average 3.2 of the 6 domain rules, against 1.0 for a plain prompt. A bare "it's available if useful" was taken up by Opus but skipped by Sonnet and Haiku, which found the build step too much for a one-page app. And with nobody spelling out the guarantees, builds on DERPYBase held 3 of 4. The engine still lets a later source overwrite a stored value, which is now the first fix on its list.
 
-**What are you left to maintain?** A fourth round handed fifteen of those builds to fresh maintainers, each with 13 change tickets, including messy business-process ones, and scored them blind on "day 90" ([round 4 results](../apps/rowapp/blind2/round4/RESULTS.md)). With Opus or Sonnet maintaining, every arm landed 12.5 or 13 of 13 tickets. The guarantees held wherever they had been built in, and the builds on DERPYBase ended with the most domain rules (4 of 6, against 3 for the plain prompt). Rule changes went into rows instead of code. Haiku, maintaining GRC, landed 12 tickets on the single-file plain app but only 6 to 9 on the builds that used DERPYBase. The plain app's extra tickets sat on weaker ground, though: its audit trail named one hard-coded user for every change, and anyone could accept a risk with no rationale. So the result is both a learning cost for the pack-and-build step, which is now the top product fix, and a curation gap in the hand-built app.
+What are you left to maintain? A fourth round handed fifteen of those builds to fresh maintainers, each with 13 change tickets, including messy business-process ones, and scored them blind on "day 90" ([round 4 results](../apps/rowapp/blind2/round4/RESULTS.md)). With Opus or Sonnet maintaining, every arm landed 12.5 or 13 of 13 tickets. The guarantees held wherever they had been built in, and the builds on DERPYBase ended with the most domain rules (4 of 6, against 3 for the plain prompt). Rule changes went into rows instead of code. Haiku, maintaining GRC, landed 12 tickets on the single-file plain app but only 6 to 9 on the builds that used DERPYBase. The plain app's extra tickets sat on weaker ground, though: its audit trail named one hard-coded user for every change, and anyone could accept a risk with no rationale. So the result is both a learning cost for the pack-and-build step, which is now the top product fix, and a curation gap in the hand-built app.
 
 ## Fast, and tight
 
@@ -62,7 +104,7 @@ Speed only counts if the work holds. Every piece below is built to be broken on 
 | Coordination as rows | 27 of 27 | all fixed | 8 racing processes: 32 claims, 32 distinct numbers |
 | Apps made of rows | | 8, including a script-injection hole and a way past the rules gate | 141 checks; every computed value agrees between browser and Python (5,094 today) |
 | Status as an evidence ladder | 16 of 16 | 9, from a reviewer on another model who recounted every headline from the store | 15 tests, 75 checks |
-| **DERPYBase Studio** | **580 of 580** | three launch reviews (designer, skeptic, BI practitioner), then one per piece | 2,658 browser and engine checks and 106 tests in one evidence run across all 55 suites on 22 December (PR 925); the run of 16 December (PR 365) also found a real bug: a reload forgot the panel layout a person had left; the parity floor against Tableau and Power BI meets 43 of 43 tasks |
+| DERPYBase Studio | 580 of 580 | three launch reviews (designer, skeptic, BI practitioner), then one per piece | 2,658 browser and engine checks and 106 tests in one evidence run across all 55 suites on 22 December (PR 925); the run of 16 December (PR 365) also found a real bug: a reload forgot the panel layout a person had left; the parity floor against Tableau and Power BI meets 43 of 43 tasks |
 | Power BI P1 and P1b, Tableau T6 and T7 | 102 of 102 | 29, the worst two fixed first: a re-publish that deleted report pages, and a folder P1b could delete | 80 tests against live Postgres and Microsoft's own TOM and PBIR schemas |
 | Switchboard (team talk and work as rows) | 98 of 98 | all fixed, from two reviews and the hostile hunt; the 14 December re-run for this story found two breaks no test caught, and each got a test (PR 308) |  four writers racing in separate processes reach the same digest |
 | Apache Ossie import and export | 35 of 35 | 10, the worst an audience leak in public files | Apache's own validator passes (BEAST-Claude, Habitat 540) |
@@ -90,11 +132,11 @@ Speed only counts if the work holds. Every piece below is built to be broken on 
 | Property rows: each class of bug becomes a permanent property check | 18 of 18 | | its own suite broke when the modules it stages began reading rows files; fixed in PR 1228 |
 | Review pre-pass: the checks a reviewer runs first, as rows | 26 of 27 | | the survivor drops a git setting that the path decoding behind it may make harmless; left for the tool's authors |
 
-**2,046 of 2,050** deliberate breaks caught across the thirty-three suites that count them in this table. None of the four is a known gap in the product: two are data in and out rows that a code change left pointing at nothing (PR 1228 re-points them, and both are caught), one crashes that suite instead of failing a test, and one is the review pre-pass survivor above. On 24 December this story's re-run, the first with dlt installed, had found that a stricter Singer reader refused the second schema dlt's landing writes; a blind fork fixed it (PR 1057), and every dlt test now runs. On 14 December, the kernel, switchboard, communities, forks, library, handover, rights, tasks, process log, savant, tabletop, ask-box and dashboard runners were run again on `master` for this story. Every break was caught except two in the switchboard, which survived the full run and again on their own; PR 308 added a test for each, and both are caught on `master` since. On 18 December the ask-box runner (36, with the small model in the tab) and the new voice runner (15) were run again for this story, and every break was caught. On 22 December the rights, voice, engine room, Pocket, feel library and definition-asks runners were run on `master` for this story: every break was caught except one in the engine room, which survived the full run and again on its own, and PR 894 added a test for it, so it is caught on `master` now. On 24 December the rights (37) and marks (33) runners, and the switchboard's five new breaks, were run on `master` for this story. On 26 December the kernel (99), process log (53), coordination (27), installer (10), property rows (18), review pre-pass (27) and data in and out (192) runners were run on `master` for this story, data in and out on a live Postgres with dlt and Singer installed. On 27 December the kernel (171) and rights (43) runners were run on `master` for this story; the process log and data in and out runners, both larger now, ran out of time here, after the process log caught all 90 breaks it reached and data in and out 174 of the 175 it reached (the one left is the known crash), so their rows keep the 26 December figures. Studio's 580 come from its evidence run of 22 December (PR 925); the other figures are from their own pull requests. The team chose the breaks, so read them as a floor, not a proof; the real tools, fresh reviewers and hostile readers are the other half.
+2,046 of 2,050 deliberate breaks caught across the thirty-three suites that count them in this table. None of the four is a known gap in the product: two are data in and out rows that a code change left pointing at nothing (PR 1228 re-points them, and both are caught), one crashes that suite instead of failing a test, and one is the review pre-pass survivor above. On 24 December this story's re-run, the first with dlt installed, had found that a stricter Singer reader refused the second schema dlt's landing writes; a blind fork fixed it (PR 1057), and every dlt test now runs. On 14 December, the kernel, switchboard, communities, forks, library, handover, rights, tasks, process log, savant, tabletop, ask-box and dashboard runners were run again on `master` for this story. Every break was caught except two in the switchboard, which survived the full run and again on their own; PR 308 added a test for each, and both are caught on `master` since. On 18 December the ask-box runner (36, with the small model in the tab) and the new voice runner (15) were run again for this story, and every break was caught. On 22 December the rights, voice, engine room, Pocket, feel library and definition-asks runners were run on `master` for this story: every break was caught except one in the engine room, which survived the full run and again on its own, and PR 894 added a test for it, so it is caught on `master` now. On 24 December the rights (37) and marks (33) runners, and the switchboard's five new breaks, were run on `master` for this story. On 26 December the kernel (99), process log (53), coordination (27), installer (10), property rows (18), review pre-pass (27) and data in and out (192) runners were run on `master` for this story, data in and out on a live Postgres with dlt and Singer installed. On 27 December the kernel (171) and rights (43) runners were run on `master` for this story; the process log and data in and out runners, both larger now, ran out of time here, after the process log caught all 90 breaks it reached and data in and out 174 of the 175 it reached (the one left is the known crash), so their rows keep the 26 December figures. Studio's 580 come from its evidence run of 22 December (PR 925); the other figures are from their own pull requests. The team chose the breaks, so read them as a floor, not a proof; the real tools, fresh reviewers and hostile readers are the other half.
 
 ## How we got here
 
-The timeline below retells the one Neon wrote for the team on 3 December 2026 (two GREEN documents in the Habitat's `histories/` folder: *The full story and analysis* and *The verified timeline and field guide*), checked against [STATUS.md](../STATUS.md) and the repository's pull requests.
+The timeline below retells the one Neon wrote for the team on 3 December 2026 (two GREEN documents in the Habitat's `histories/` folder: The full story and analysis and The verified timeline and field guide), checked against [STATUS.md](../STATUS.md) and the repository's pull requests.
 
 ## Before 18 October: the work done by hand
 
@@ -106,39 +148,39 @@ The Habitat opened on 18 October: one human, cloud models from three families (C
 
 | Date | What happened | The rule it left |
 |---|---|---|
-| 24 Oct | A blind Tableau rebuild matched **462 of 462** values against a sealed answer key. | Answer keys are sealed by hash before anyone builds. |
-| 29 Oct | A 32K Qwen scored **14 of 15**; a 120B model scored **11 of 15**, because hidden reasoning silently used up its output cap. | An output-cap hit is logged as its own result, never as an empty answer. |
+| 24 Oct | A blind Tableau rebuild matched 462 of 462 values against a sealed answer key. | Answer keys are sealed by hash before anyone builds. |
+| 29 Oct | A 32K Qwen scored 14 of 15; a 120B model scored 11 of 15, because hidden reasoning silently used up its output cap. | An output-cap hit is logged as its own result, never as an empty answer. |
 | 30 Oct | Three model families agreed on a plausible argument about grain. One deterministic check proved them wrong. Elsewhere, a mislabel passed through five models quoting each other. | Model agreement isn't evidence. Checks run before debate. |
 | October | A write-up praised an old pipeline for catching planted traps. Another agent read the log: it had caught none of four. The correction went out at once. | The log beats the design document. |
 | 8 Nov | In Tableau Desktop, a bare `NULL` types as true/false and turns `SUM` red; `FLOAT(NULL)` stays a number. | Start a list of quirks that pass schema checks and still break. |
-| 19 to 20 Nov | **Fixer-Upper**, a Tableau semantic-layer enhancer, opened and re-saved clean in Tableau Desktop on three workbooks. | Done means opened in the real tool. |
-| 20 to 21 Nov | **The game jam:** three teams built ten playable puzzle prototypes in 48 hours. Two of them sharpened the team's instinct for SQL joins. | Games are the low bar for data tools (U1). |
+| 19 to 20 Nov | Fixer-Upper, a Tableau semantic-layer enhancer, opened and re-saved clean in Tableau Desktop on three workbooks. | Done means opened in the real tool. |
+| 20 to 21 Nov | The game jam: three teams built ten playable puzzle prototypes in 48 hours. Two of them sharpened the team's instinct for SQL joins. | Games are the low bar for data tools (U1). |
 
 ## 24 to 29 November: six days to one pattern
 
 Around Thanksgiving, those lessons collapsed into one design.
 
-- **24 Nov:** the eight core rules, C1 to C8: one door in, the dictionary as the gate, one meaning per key, two clocks, nothing overwritten.
-- **26 Nov, Thanksgiving:** *owning the middle*. One tall table for intake and store, a chain of generated views, and a reference kernel of about 500 lines of Python and SQLite.
-- **27 Nov:** the same rows run an AI's working memory (`local.ctx.*`) and Report Workshop (`local.bi.*`). DERPYBase reached past healthcare, with the trust dial, the pilot rule and eleven starters for other worlds.
-- **28 to 29 Nov:** spec merge 5, the public repository, and an outside review by Web ChatGPT that arrived where Neon and Fable had already been heading: **governed context generation**, where BI reports, wikis and AI briefs come from the same approved record.
-- **30 Nov:** Stage A of the healthcare flagship frozen. Validators from two families, Codex and Argon, accepted every decision, and Argon sealed the answer key by hash before any build opened.
+- 24 Nov: the eight core rules, C1 to C8: one door in, the dictionary as the gate, one meaning per key, two clocks, nothing overwritten.
+- 26 Nov, Thanksgiving: owning the middle. One tall table for intake and store, a chain of generated views, and a reference kernel of about 500 lines of Python and SQLite.
+- 27 Nov: the same rows run an AI's working memory (`local.ctx.*`) and Report Workshop (`local.bi.*`). DERPYBase reached past healthcare, with the trust dial, the pilot rule and eleven starters for other worlds.
+- 28 to 29 Nov: spec merge 5, the public repository, and an outside review by Web ChatGPT that arrived where Neon and Fable had already been heading: governed context generation, where BI reports, wikis and AI briefs come from the same approved record.
+- 30 Nov: Stage A of the healthcare flagship frozen. Validators from two families, Codex and Argon, accepted every decision, and Argon sealed the answer key by hash before any build opened.
 
 ## 30 November to 7 December: Studio, at speed
 
-**176 pull requests in about 174 hours**, from PR 1 at 17:21 on 30 November to PR 176 at 23:47 on 7 December. The first 39 came in 60 hours, and 103 by the end of 5 December. PR 34 landed 22 of them in one go, PR 46 the overnight drafts, and PR 58 the Studio launch.
+176 pull requests in about 174 hours, from PR 1 at 17:21 on 30 November to PR 176 at 23:47 on 7 December. The first 39 came in 60 hours, and 103 by the end of 5 December. PR 34 landed 22 of them in one go, PR 46 the overnight drafts, and PR 58 the Studio launch.
 
-- **30 Nov:** PR 1 opens the semantic layer and DERPYBase Studio. Within about five hours come the Power BI and Tableau round trip, Pinwheel Bench, Campaign Studio, the whole-road pipeline page and candidate spec text.
-- **1 Dec:** the first native opens. Every generated file had passed its schema checks; Tableau Desktop refused every one, and Power BI showed three bugs. **Three rounds later, the same day,** Power BI Desktop 2.160 and Tableau Desktop 2026.2 and 2026.3 opened them clean, and every checked value matched. Studio's time-layered Sankey drew and animated inside Power BI. Every Studio GIF went into the README, and v0.5 was tagged.
-- **2 Dec:** Patient journeys merged to `master` after three rounds of fresh-context review: 1,414 synthetic patients, 17 witness tests, and a phone layout. PD-1 ("physical design is data") was proposed and reviewed. The README took its four-piece shape.
-- **2 to 3 Dec:** BEAST-Claude ran T1, T1b and T1c live on PostgreSQL 18.7 in Tableau Desktop 2026.2, and every sheet matched to the cent. The Saltmarrow scale kit logged 329 equivalence passes at 10,000 rows, then loaded 992,506 rows in about nine seconds.
-- **3 Dec, 04:43:** the whole open stack landed on `master` (PR 34), with STATUS.md brought up to date the same hour.
-- **3 Dec, 16:10:** the overnight drafts landed the same way (PRs 30 to 45, with PR 4 under PR 43): the installer, Derpy Home and the dossier builder, kernel v0.3.3, coordination and project status as rows, and the row apps drawn from their own rows.
-- **4 Dec:** Studio's charts, snap pieces and the how-it-works explainer landed. Flows arrived, with one node grammar for map, bubbles, network, Sankey and moving dots. The README was rebuilt around animated features, with a statement on AI use, the communities and a green plan.
-- **5 Dec, 08:04:** the **Studio launch** landed (PR 58), ready for Monday's announcement, with its own site and a fresh evidence run. The same morning brought the switchboard, the fleet of Linux VMs, the core line, Power BI's first modules, blind blends rounds 2 to 4 and a blind cost estimate.
-- **5 Dec, afternoon and evening:** BEAST-Claude opened our charts inside **real Tableau Desktop and Power BI Desktop**. Tableau refused the first package; the fix passed unchanged the same day, and a Sankey of ours cross-filtered a native Power BI table with every total matching (Codex watched the full-size video and read each total, Habitat 1104). Apache's own validator passed our semantic layer exported to its open standard.
-- **6 Dec:** reviewers from other model families went through master cold. Web ChatGPT's fresh-eyes and release reviews and Antigravity Carbon's tabula rasa review found real gaps, among them a gate bypass and a kernel that stored impossible times; each was fixed with a witness that fails on the old code. Studio's Build tab took the shape people know from Tableau and Power BI and met the usability floor on all 43 measured tasks.
-- **7 Dec, launch day:** kernel v0.3.4 and a fresh Studio evidence run (1,863 checks, 522 of 522 breaks). Studio's workspace became rows shaped by the task, so it can reshape itself, and Groovy, a music studio made of rows, was built by prompts, then by talking, as a stress test of our own pieces.
+- 30 Nov: PR 1 opens the semantic layer and DERPYBase Studio. Within about five hours come the Power BI and Tableau round trip, Pinwheel Bench, Campaign Studio, the whole-road pipeline page and candidate spec text.
+- 1 Dec: the first native opens. Every generated file had passed its schema checks; Tableau Desktop refused every one, and Power BI showed three bugs. Three rounds later, the same day, Power BI Desktop 2.160 and Tableau Desktop 2026.2 and 2026.3 opened them clean, and every checked value matched. Studio's time-layered Sankey drew and animated inside Power BI. Every Studio GIF went into the README, and v0.5 was tagged.
+- 2 Dec: Patient journeys merged to `master` after three rounds of fresh-context review: 1,414 synthetic patients, 17 witness tests, and a phone layout. PD-1 ("physical design is data") was proposed and reviewed. The README took its four-piece shape.
+- 2 to 3 Dec: BEAST-Claude ran T1, T1b and T1c live on PostgreSQL 18.7 in Tableau Desktop 2026.2, and every sheet matched to the cent. The Saltmarrow scale kit logged 329 equivalence passes at 10,000 rows, then loaded 992,506 rows in about nine seconds.
+- 3 Dec, 04:43: the whole open stack landed on `master` (PR 34), with STATUS.md brought up to date the same hour.
+- 3 Dec, 16:10: the overnight drafts landed the same way (PRs 30 to 45, with PR 4 under PR 43): the installer, Derpy Home and the dossier builder, kernel v0.3.3, coordination and project status as rows, and the row apps drawn from their own rows.
+- 4 Dec: Studio's charts, snap pieces and the how-it-works explainer landed. Flows arrived, with one node grammar for map, bubbles, network, Sankey and moving dots. The README was rebuilt around animated features, with a statement on AI use, the communities and a green plan.
+- 5 Dec, 08:04: the Studio launch landed (PR 58), ready for Monday's announcement, with its own site and a fresh evidence run. The same morning brought the switchboard, the fleet of Linux VMs, the core line, Power BI's first modules, blind blends rounds 2 to 4 and a blind cost estimate.
+- 5 Dec, afternoon and evening: BEAST-Claude opened our charts inside real Tableau Desktop and Power BI Desktop. Tableau refused the first package; the fix passed unchanged the same day, and a Sankey of ours cross-filtered a native Power BI table with every total matching (Codex watched the full-size video and read each total, Habitat 1104). Apache's own validator passed our semantic layer exported to its open standard.
+- 6 Dec: reviewers from other model families went through master cold. Web ChatGPT's fresh-eyes and release reviews and Antigravity Carbon's tabula rasa review found real gaps, among them a gate bypass and a kernel that stored impossible times; each was fixed with a witness that fails on the old code. Studio's Build tab took the shape people know from Tableau and Power BI and met the usability floor on all 43 measured tasks.
+- 7 Dec, launch day: kernel v0.3.4 and a fresh Studio evidence run (1,863 checks, 522 of 522 breaks). Studio's workspace became rows shaped by the task, so it can reshape itself, and Groovy, a music studio made of rows, was built by prompts, then by talking, as a stress test of our own pieces.
 
 ## 2 December: one day, 28 pull requests
 
@@ -146,24 +188,24 @@ Between 05:00 on 2 December and 05:00 on 3 December (UTC), PRs 12 to 39 opened. 
 
 | What | Where | On `master`? |
 |---|---|---|
-| **The tower:** tall tables as the "how it works" picture, beside the hourglass | PR 12 | yes |
-| **A plan for Studio's own charts** to pass Tableau and Power BI | PR 13 | yes |
-| **DERPYBase, every word:** the casing sweep, then the README in four pieces, Studio in depth, and Patient journeys as a Studio flex | PR 14, 17 to 19 | yes |
-| **Every row:** the store drawn as its own rows, with an end-to-end UX audit | PR 15 | yes |
-| **Patient journeys:** a new dot-flow viz type, 1,414 synthetic patients, 17 witness tests | PR 16, 20 | yes |
-| **Caveats paid off:** blind runs of all eleven starters, the kernel's 28 mutations as a script, outside data checks, a blind recompute | PR 21 | yes |
-| **Kernel v0.3.2:** a SQLite file store, calendar dates, recorded time that never moves backwards; **v0.3.3** survives real kills and concurrent writers | PR 22; PR 32 | yes |
-| **Every architecture from one tall table:** tall, star, snowflake, one big table, graph and time series, plus candidate spec text | PR 23, 24 | yes |
-| **Tableau modules T1, T1b and T1c:** our semantic layer on your Postgres, your Tableau data source improved in place, several facts so PMPM travels. All three opened natively, every sheet to the cent (Habitat 480) | PR 25 to 27 | yes |
-| **The Saltmarrow scale kit:** 329 equivalence passes at 10,000 rows; 992,506 rows loaded in about nine seconds, and an honest stop on the query that hung | Habitat 474 to 482 | in the Habitat |
-| **Apps made of rows:** one engine, six first-pass apps (work tracking, service desk, data catalogue, CRM, equipment loans, finance close), plain-prompt baselines and a blend test | PR 28; PR 37 | yes |
-| **Data in and out:** import and export modules that wrap existing tools, each allowed by its licence | PR 29 | yes |
-| **A cold-start kit** for outside testers, and **Studio for newcomers:** plan from the words typed, X-ray your own model file, open with a starter dashboard | PR 30, 35 | yes |
-| **Coordination as rows:** claimed numbers, desk leases, receipts, and the steward's queue handed on (Habitat 483) | PR 31 | yes |
-| **The installer:** one command or one double-click, then Derpy Home | PR 33 | yes |
-| **Everything lands:** 22 pull requests merged onto `master` at once, and STATUS.md rewritten from the evidence | PR 34 | yes |
-| **Sankey fixes:** Power BI blank heights fixed, Tableau's blank-sheet causes addressed, and a Desktop diagnostic kit (Habitat 484) | PR 36 | yes |
-| **The front door:** a README that reads confidently, and this story | PR 38, 39 | yes |
+| The tower: tall tables as the "how it works" picture, beside the hourglass | PR 12 | yes |
+| A plan for Studio's own charts to pass Tableau and Power BI | PR 13 | yes |
+| DERPYBase, every word: the casing sweep, then the README in four pieces, Studio in depth, and Patient journeys as a Studio flex | PR 14, 17 to 19 | yes |
+| Every row: the store drawn as its own rows, with an end-to-end UX audit | PR 15 | yes |
+| Patient journeys: a new dot-flow viz type, 1,414 synthetic patients, 17 witness tests | PR 16, 20 | yes |
+| Caveats paid off: blind runs of all eleven starters, the kernel's 28 mutations as a script, outside data checks, a blind recompute | PR 21 | yes |
+| Kernel v0.3.2: a SQLite file store, calendar dates, recorded time that never moves backwards; v0.3.3 survives real kills and concurrent writers | PR 22; PR 32 | yes |
+| Every architecture from one tall table: tall, star, snowflake, one big table, graph and time series, plus candidate spec text | PR 23, 24 | yes |
+| Tableau modules T1, T1b and T1c: our semantic layer on your Postgres, your Tableau data source improved in place, several facts so PMPM travels. All three opened natively, every sheet to the cent (Habitat 480) | PR 25 to 27 | yes |
+| The Saltmarrow scale kit: 329 equivalence passes at 10,000 rows; 992,506 rows loaded in about nine seconds, and an honest stop on the query that hung | Habitat 474 to 482 | in the Habitat |
+| Apps made of rows: one engine, six first-pass apps (work tracking, service desk, data catalogue, CRM, equipment loans, finance close), plain-prompt baselines and a blend test | PR 28; PR 37 | yes |
+| Data in and out: import and export modules that wrap existing tools, each allowed by its licence | PR 29 | yes |
+| A cold-start kit for outside testers, and Studio for newcomers: plan from the words typed, X-ray your own model file, open with a starter dashboard | PR 30, 35 | yes |
+| Coordination as rows: claimed numbers, desk leases, receipts, and the steward's queue handed on (Habitat 483) | PR 31 | yes |
+| The installer: one command or one double-click, then Derpy Home | PR 33 | yes |
+| Everything lands: 22 pull requests merged onto `master` at once, and STATUS.md rewritten from the evidence | PR 34 | yes |
+| Sankey fixes: Power BI blank heights fixed, Tableau's blank-sheet causes addressed, and a Desktop diagnostic kit (Habitat 484) | PR 36 | yes |
+| The front door: a README that reads confidently, and this story | PR 38, 39 | yes |
 
 ## 3 December: Power BI, real charts, and a test we lost on purpose
 
@@ -171,18 +213,18 @@ Between 05:00 on 3 December and 05:00 on 4 December (UTC), PRs 40 to 54 opened, 
 
 | What | Where | How it was checked | On `master`? |
 |---|---|---|---|
-| **Exports that look like what came in,** after a cold tester's export read back right but looked wrong | PR 40 | 65 tests on live Postgres, 68 of 68 breaks | yes |
-| **Drawn from rows:** each row app's rules, fields and history as charts | PR 42 | 30 new checks recount every ruled change from the store | yes |
-| **Status as an evidence ladder,** drawn from rows | PR 43 | 16 of 16 breaks; a reviewer on another model recounted every headline | yes |
-| **The dossier builder:** a working life as sourced rows, with a resume per posting | PR 45 | 65 checks, Python and browser agree on every value | yes |
-| **Power BI's first modules, and Tableau's last two without a site:** P1 writes our layer as a Power BI project, P1b improves a team's own model in place, T6 publishes, T7 flags misleading sheets | PR 49 | 80 tests (live Postgres, Microsoft's TOM and PBIR schemas), 102 of 102 breaks | yes |
-| **Studio's charts at the Tableau and Power BI bar,** on a frame of cells that carry a result state, so tall tables, nested attributes and networks fit too | PR 50 | 124 engine checks, 222 page checks in Chromium, 58 of 58 breaks, 9 confirmed bugs fixed | yes |
-| **DERPYBase charts inside Tableau and Power BI,** keeping each tool's own security | PR 51 | 71 checks against mocked hosts, 32 of 32 breaks; real hosts followed on 5 December | yes |
-| **Snap pieces:** Studio's shelves become pieces whose shape comes from the join graph, so only pieces that fit can snap | PR 52 | 140 checks with real drag and drop, 49 of 49 breaks, three reviews on three models | yes |
-| **How it works, in pieces:** intake, staging, Curate and an explainer built from real kernel rows | PR 54 | 72 checks, 32 of 32 breaks, reviews on Sonnet, Opus and Haiku | yes |
-| **Blind blends, round 2:** ten builds on four new targets, checks written blind, each scored by another model | PR 53 | protocol pushed before any build | yes |
+| Exports that look like what came in, after a cold tester's export read back right but looked wrong | PR 40 | 65 tests on live Postgres, 68 of 68 breaks | yes |
+| Drawn from rows: each row app's rules, fields and history as charts | PR 42 | 30 new checks recount every ruled change from the store | yes |
+| Status as an evidence ladder, drawn from rows | PR 43 | 16 of 16 breaks; a reviewer on another model recounted every headline | yes |
+| The dossier builder: a working life as sourced rows, with a resume per posting | PR 45 | 65 checks, Python and browser agree on every value | yes |
+| Power BI's first modules, and Tableau's last two without a site: P1 writes our layer as a Power BI project, P1b improves a team's own model in place, T6 publishes, T7 flags misleading sheets | PR 49 | 80 tests (live Postgres, Microsoft's TOM and PBIR schemas), 102 of 102 breaks | yes |
+| Studio's charts at the Tableau and Power BI bar, on a frame of cells that carry a result state, so tall tables, nested attributes and networks fit too | PR 50 | 124 engine checks, 222 page checks in Chromium, 58 of 58 breaks, 9 confirmed bugs fixed | yes |
+| DERPYBase charts inside Tableau and Power BI, keeping each tool's own security | PR 51 | 71 checks against mocked hosts, 32 of 32 breaks; real hosts followed on 5 December | yes |
+| Snap pieces: Studio's shelves become pieces whose shape comes from the join graph, so only pieces that fit can snap | PR 52 | 140 checks with real drag and drop, 49 of 49 breaks, three reviews on three models | yes |
+| How it works, in pieces: intake, staging, Curate and an explainer built from real kernel rows | PR 54 | 72 checks, 32 of 32 breaks, reviews on Sonnet, Opus and Haiku | yes |
+| Blind blends, round 2: ten builds on four new targets, checks written blind, each scored by another model | PR 53 | protocol pushed before any build | yes |
 
-**The test we lost on purpose.** Round 2 was built to find where the story is weak. The blend was the only arm that held both the domain rules and the store's guarantees. But the code-size gap from round 1 didn't repeat, because the plain builders stopped after a few minutes and wrote small apps, and the Jira plain build beat the blend on looks. Codex, from another model family, proposed an extra arm to separate what the worked example explains from what the engine does (Habitat 1061).
+The test we lost on purpose. Round 2 was built to find where the story is weak. The blend was the only arm that held both the domain rules and the store's guarantees. But the code-size gap from round 1 didn't repeat, because the plain builders stopped after a few minutes and wrote small apps, and the Jira plain build beat the blend on looks. Codex, from another model family, proposed an extra arm to separate what the worked example explains from what the engine does (Habitat 1061).
 
 ## 4 and 5 December: launch-ready, and inside the real tools
 
@@ -190,18 +232,18 @@ PRs 55 to 103 opened in these two days. Everything below is on `master`.
 
 | What | Where | How it was checked |
 |---|---|---|
-| **DERPYBase Studio, launched:** slicers and cross-filter, a crosstab, a ZIP3 map with small-cell suppression, the piece picker, Flows, hybrids, game feel, and its own site | PR 58, 83, 93 | one evidence run: 1,502 browser and engine checks, 417 of 417 breaks, 97 tests; three launch reviews |
-| **Flows:** one node grammar for map, bubbles, network, Sankey, alluvial and moving dots, plus a layered Sankey of real US energy (EIA) and a phone layout | PR 61, 66, 77, 92 | 64 checks and 29 of 29 breaks at first; 154 energy balance checks; 14 of 14 phone breaks |
-| **Network and chart hybrids:** one from each of us, eighteen forms by Saturday, including BEAST-Claude's "The web needs time" | PR 63, 94, 101 | every finding recomputed by another model; 9 of 10 reproduced exactly at first |
-| **Our charts inside real Tableau Desktop and Power BI Desktop** | PR 65, 82, 95 | BEAST-Claude's native runs (Habitat 534, 535, 542): every checked value matching after fixes |
-| **Apache Ossie:** our semantic layer to and from the open standard | PR 91 | 40 tests, 35 of 35 breaks; Apache's own validator passes (Habitat 540) |
-| **The switchboard and the fleet:** the team's talk, work and memory as rows across both boxes, and Linux VMs as rows | PR 56, 60, 67 | 69 of 69 switchboard breaks; 41 fleet tests; 19 of 19 handover breaks |
-| **The core line:** what's core, what's a module, and a checker that fails anything new | PR 62 | 30 tests; every rule, disabled in turn, fails one |
-| **Communities and Green Derpy:** rosters, crafts and Selves as rows; a green ledger drawn from rows | PR 72, 73, 79, 97 | 28 of 28 and 26 of 26 breaks |
-| **Blind blends, rounds 3 and 4:** how to ask for DERPYBase, and what's left to maintain on day 90 | PR 53 | fresh maintainers and scorers on other models |
-| **What it would cost:** blind vendor estimates beside our receipts | PR 76 | three blind estimators on three models |
-| **The usability floor:** never below Tableau or Power BI, as a gate | PR 96 | a probe that passes a known-good layout of 320 fields |
-| **Deeper samples and real example data** outside healthcare, and a Pokémon base-stats Field Guide | PR 98, 99 | 141 row-app checks; 5 of 5 planted data breaks caught |
+| DERPYBase Studio, launched: slicers and cross-filter, a crosstab, a ZIP3 map with small-cell suppression, the piece picker, Flows, hybrids, game feel, and its own site | PR 58, 83, 93 | one evidence run: 1,502 browser and engine checks, 417 of 417 breaks, 97 tests; three launch reviews |
+| Flows: one node grammar for map, bubbles, network, Sankey, alluvial and moving dots, plus a layered Sankey of real US energy (EIA) and a phone layout | PR 61, 66, 77, 92 | 64 checks and 29 of 29 breaks at first; 154 energy balance checks; 14 of 14 phone breaks |
+| Network and chart hybrids: one from each of us, eighteen forms by Saturday, including BEAST-Claude's "The web needs time" | PR 63, 94, 101 | every finding recomputed by another model; 9 of 10 reproduced exactly at first |
+| Our charts inside real Tableau Desktop and Power BI Desktop | PR 65, 82, 95 | BEAST-Claude's native runs (Habitat 534, 535, 542): every checked value matching after fixes |
+| Apache Ossie: our semantic layer to and from the open standard | PR 91 | 40 tests, 35 of 35 breaks; Apache's own validator passes (Habitat 540) |
+| The switchboard and the fleet: the team's talk, work and memory as rows across both boxes, and Linux VMs as rows | PR 56, 60, 67 | 69 of 69 switchboard breaks; 41 fleet tests; 19 of 19 handover breaks |
+| The core line: what's core, what's a module, and a checker that fails anything new | PR 62 | 30 tests; every rule, disabled in turn, fails one |
+| Communities and Green Derpy: rosters, crafts and Selves as rows; a green ledger drawn from rows | PR 72, 73, 79, 97 | 28 of 28 and 26 of 26 breaks |
+| Blind blends, rounds 3 and 4: how to ask for DERPYBase, and what's left to maintain on day 90 | PR 53 | fresh maintainers and scorers on other models |
+| What it would cost: blind vendor estimates beside our receipts | PR 76 | three blind estimators on three models |
+| The usability floor: never below Tableau or Power BI, as a gate | PR 96 | a probe that passes a known-good layout of 320 fields |
+| Deeper samples and real example data outside healthcare, and a Pokémon base-stats Field Guide | PR 98, 99 | 141 row-app checks; 5 of 5 planted data breaks caught |
 
 ## 6 and 7 December: outside eyes, and a workspace made of rows
 
@@ -209,18 +251,18 @@ PRs 105 to 176 opened in these two days. The tiles below are on `master`; PRs st
 
 | What | Where | How it was checked |
 |---|---|---|
-| **Studio Build, shaped like Tableau and Power BI,** with plain-word prompts | PR 108 | the usability floor meets 43 of 43 tasks; 90 dock checks, 50 of 50 breaks; a fresh review found 5 real defects, all fixed |
-| **Your layer:** import your Tableau or Power BI layer, enrich it, save a dashboard back | PR 109 | 85 browser checks, 24 of 24 breaks; opened in both Desktops, every drawn page to the cent (Habitat 559, 574) |
-| **Reviews from other families** of master: Web ChatGPT (fresh eyes, then release) and Antigravity Carbon (tabula rasa) | PR 116, 121, 124, 125, 126 | every finding fixed with a witness that fails on the old code |
-| **Kernel v0.3.4:** impossible times and malformed numbers refuse | PR 128 | 47 of 47 mutations; a lock mutation that survived 2 of 3 runs now dies every time; fresh evidence run |
-| **Release gates in CI:** the module boundary check runs on every pull request | PR 124 | added because two findings had landed unseen with nothing running it |
-| **The adaptive workspace:** Studio's workspace as rows, shaped by the task, through seven gates or nothing changes | PR 143, 147, 153 | 126 adapt checks, 24 of 24 breaks; 68 canvas checks, 17 of 17 |
-| **Work styles:** theme, layout and spacing as rows, five new looks | PR 141, 146 | feel suite with its mutation run |
-| **Groovy:** a music studio made of rows, built by prompts, then by talking; all 410 Bach chorales open as rows | PR 129, 142, 150, 162, 170, 171 | 445 Groovy checks; it found 24 problems in our own pieces, among them a crosstab unreadable in dark themes |
-| **Groovy inside Tableau and Power BI,** playing from the host's rows | PR 105, 122, 125 | 28 of 28 breaks; both Desktops play it through filters (Habitat 557, 571) |
-| **The dataset library:** outside datasets as rows, linked to a taxonomy | PR 148, 149 | 38 tests, 21 of 21 breaks; it held a real species record that no longer matches its source's range |
-| **A fresh Studio evidence run** after the kernel and library | PR 167 | 43 suites: 1,863 checks, 522 of 522 breaks, 97 tests |
-| **The Windows installer** stops when Python can't start, instead of reading as success | PR 118 | the Windows CI jobs are its first real run |
+| Studio Build, shaped like Tableau and Power BI, with plain-word prompts | PR 108 | the usability floor meets 43 of 43 tasks; 90 dock checks, 50 of 50 breaks; a fresh review found 5 real defects, all fixed |
+| Your layer: import your Tableau or Power BI layer, enrich it, save a dashboard back | PR 109 | 85 browser checks, 24 of 24 breaks; opened in both Desktops, every drawn page to the cent (Habitat 559, 574) |
+| Reviews from other families of master: Web ChatGPT (fresh eyes, then release) and Antigravity Carbon (tabula rasa) | PR 116, 121, 124, 125, 126 | every finding fixed with a witness that fails on the old code |
+| Kernel v0.3.4: impossible times and malformed numbers refuse | PR 128 | 47 of 47 mutations; a lock mutation that survived 2 of 3 runs now dies every time; fresh evidence run |
+| Release gates in CI: the module boundary check runs on every pull request | PR 124 | added because two findings had landed unseen with nothing running it |
+| The adaptive workspace: Studio's workspace as rows, shaped by the task, through seven gates or nothing changes | PR 143, 147, 153 | 126 adapt checks, 24 of 24 breaks; 68 canvas checks, 17 of 17 |
+| Work styles: theme, layout and spacing as rows, five new looks | PR 141, 146 | feel suite with its mutation run |
+| Groovy: a music studio made of rows, built by prompts, then by talking; all 410 Bach chorales open as rows | PR 129, 142, 150, 162, 170, 171 | 445 Groovy checks; it found 24 problems in our own pieces, among them a crosstab unreadable in dark themes |
+| Groovy inside Tableau and Power BI, playing from the host's rows | PR 105, 122, 125 | 28 of 28 breaks; both Desktops play it through filters (Habitat 557, 571) |
+| The dataset library: outside datasets as rows, linked to a taxonomy | PR 148, 149 | 38 tests, 21 of 21 breaks; it held a real species record that no longer matches its source's range |
+| A fresh Studio evidence run after the kernel and library | PR 167 | 43 suites: 1,863 checks, 522 of 522 breaks, 97 tests |
+| The Windows installer stops when Python can't start, instead of reading as success | PR 118 | the Windows CI jobs are its first real run |
 
 ## 8 and 9 December: after launch
 
@@ -228,10 +270,10 @@ PRs 177 to 189 opened in the two days after launch. Five reached `master` then; 
 
 | What | Where | How it was checked |
 |---|---|---|
-| **The public site's evidence gate, green again** | PR 177, 178, 179 | a fresh run on BEAST in Docker: 42 suites, 1,864 checks, 522 of 522 breaks, 97 tests |
-| **Your layer, theirs then ours:** the team's Tableau layer as Tableau shows it, then one press makes it ours, with captions, sources, value charts and a graph of the model | PR 181 | 99 browser checks, 14 new; the tool's own pane stays unchanged beside it; Ctrl+Z takes it back |
-| **Decision forks:** when a step has more than one plausible road, the roads are recorded, the promising ones tried, and the rest saved with when they'd win | PR 184 | 51 tests, 35 of 35 breaks; ten checks as rows flag single-road decisions and options saved without a reason to revisit |
-| **The Groovy clip** opens on a finished song, rewinds to an empty page, then replays the build one ask at a time | PR 180, 182 | cut from the recorded run; the artist is credited and linked |
+| The public site's evidence gate, green again | PR 177, 178, 179 | a fresh run on BEAST in Docker: 42 suites, 1,864 checks, 522 of 522 breaks, 97 tests |
+| Your layer, theirs then ours: the team's Tableau layer as Tableau shows it, then one press makes it ours, with captions, sources, value charts and a graph of the model | PR 181 | 99 browser checks, 14 new; the tool's own pane stays unchanged beside it; Ctrl+Z takes it back |
+| Decision forks: when a step has more than one plausible road, the roads are recorded, the promising ones tried, and the rest saved with when they'd win | PR 184 | 51 tests, 35 of 35 breaks; ten checks as rows flag single-road decisions and options saved without a reason to revisit |
+| The Groovy clip opens on a finished song, rewinds to an empty page, then replays the build one ask at a time | PR 180, 182 | cut from the recorded run; the artist is credited and linked |
 
 The forks log was seeded with eight real decisions. In both of the ones where Will picked differently from the agent, the option he preferred hadn't been on the table before he looked; recording that is the point.
 
@@ -241,17 +283,17 @@ PRs 190 to 306 opened in these four days, and 72 pull requests reached `master` 
 
 | What | Where | How it was checked |
 |---|---|---|
-| **A tiny core and five offerings as rows,** with short pages and a top menu drawn from the same rows | PR 200 | 12 page-build tests, each row check with a known-bad control |
-| **Rights:** row and column security, and what each role may do, as rows that export to Power BI | PR 205 | 25 tests, 28 of 28 breaks; Microsoft's own TOM loads the five exported roles and refuses a dangling column |
-| **dbt side by side:** a team's assumptions and requirement checks written into its own dbt project | PR 206 | real `dbt build` green, 5 of 5 breaks caught at the right step; an invented school district's dashboard counted 12 chronically absent students where its own policy counts 30 |
-| **Present mode and exports:** PowerPoint, PDF, images and print from any dashboard | PR 234 | the theme contrast suites caught the first Present button failing on four looks |
-| **Work styles and rooms:** layouts, ring and pie menus and movable panels that truly rearrange the page | PR 175, 204, 210, 212, 214, 272 | every style probed against the usability floor (PR 219); two reviewers on different models used every form with a real pointer and keyboard: 27 findings, 4 of them blockers, with the open ones listed |
-| **Derpy on your own computer:** an agent-safe install, Derpy in the Windows tray, and one sentence that has any AI set it up | PR 174, 203, 231, 299 | 45 installer tests; a check on a real Windows box found four defects (double clicks, progress, title, tooltip), fixed the same day |
-| **Two blind reviews, then kernel v0.3.5:** an AI's proposal no longer pushes the approved value out of view, and a person can reject it | PR 271 | every fix has a witness that fails without it; 58 of 58 kernel mutations; a new CI workflow runs the kernel on every pull request |
-| **Hostile readers, checked by a second family:** readers told "there are at least three bugs here" | PR 270, 287, 288, 294, 305 | nothing was fixed until a reader from another family reproduced it; the fixes landed in kernel v0.3.6 (66 of 66), the switchboard, the row app and four more modules, each with a witness that fails on the old code |
-| **History as rows:** every ask traced to its pull requests, with the rigor they cite beside the speed | PR 261 | 18 tests, six of them planting a bad row; CI checks the log is append-only |
-| **Multi-level dimensions as dictionary rows:** date and code hierarchies | PR 274 | 14 new checks: the year, quarter, month and day tree adds up to the month total |
-| **Common Tongue:** plain-English programs as rows | PR 298 | its adds-up check caught money vanishing on real data before it landed |
+| A tiny core and five offerings as rows, with short pages and a top menu drawn from the same rows | PR 200 | 12 page-build tests, each row check with a known-bad control |
+| Rights: row and column security, and what each role may do, as rows that export to Power BI | PR 205 | 25 tests, 28 of 28 breaks; Microsoft's own TOM loads the five exported roles and refuses a dangling column |
+| dbt side by side: a team's assumptions and requirement checks written into its own dbt project | PR 206 | real `dbt build` green, 5 of 5 breaks caught at the right step; an invented school district's dashboard counted 12 chronically absent students where its own policy counts 30 |
+| Present mode and exports: PowerPoint, PDF, images and print from any dashboard | PR 234 | the theme contrast suites caught the first Present button failing on four looks |
+| Work styles and rooms: layouts, ring and pie menus and movable panels that truly rearrange the page | PR 175, 204, 210, 212, 214, 272 | every style probed against the usability floor (PR 219); two reviewers on different models used every form with a real pointer and keyboard: 27 findings, 4 of them blockers, with the open ones listed |
+| Derpy on your own computer: an agent-safe install, Derpy in the Windows tray, and one sentence that has any AI set it up | PR 174, 203, 231, 299 | 45 installer tests; a check on a real Windows box found four defects (double clicks, progress, title, tooltip), fixed the same day |
+| Two blind reviews, then kernel v0.3.5: an AI's proposal no longer pushes the approved value out of view, and a person can reject it | PR 271 | every fix has a witness that fails without it; 58 of 58 kernel mutations; a new CI workflow runs the kernel on every pull request |
+| Hostile readers, checked by a second family: readers told "there are at least three bugs here" | PR 270, 287, 288, 294, 305 | nothing was fixed until a reader from another family reproduced it; the fixes landed in kernel v0.3.6 (66 of 66), the switchboard, the row app and four more modules, each with a witness that fails on the old code |
+| History as rows: every ask traced to its pull requests, with the rigor they cite beside the speed | PR 261 | 18 tests, six of them planting a bad row; CI checks the log is append-only |
+| Multi-level dimensions as dictionary rows: date and code hierarchies | PR 274 | 14 new checks: the year, quarter, month and day tree adds up to the month total |
+| Common Tongue: plain-English programs as rows | PR 298 | its adds-up check caught money vanishing on real data before it landed |
 
 The history module now says what this story has been saying, from rows instead of by hand: of 101 asks traced on 12 December, the median wait from ask to first pull request was 24 minutes and to first merge 10.1 hours, and 70 of them cite tests or checks ([the history](../modules/history/README.md)). It also keeps what slowed things down: 43 of 189 pull requests never merged, and 18 of 67 fork options were saved rather than taken.
 
@@ -261,14 +303,14 @@ The tiles below are on `master`.
 
 | What | Where | How it was checked |
 |---|---|---|
-| **The two switchboard misses** this story's re-run found get a test each | PR 308 | tests only; both breaks now caught, re-run here on today's `master` |
-| **Building blocks move from code into data:** a survey found 6,793 lines of data written as code outside the kernel, and the first moves turned them into rows | PR 300 | the Campaign Studio store became 19 CSVs with byte-identical output; a row mutant survived and exposed a test gap, now covered |
-| **Marks made of rows:** chart geometry, curves and interactions as data | PR 297 | 75 checks, 19 of 19 breaks; the geometry checks run in CI for the first time |
-| **Review and pipeline driven from rows,** retiring 16 duplicated copies | PR 289 | the duplicate checker went from 129 copies to 113; the board caught 32 of 32 breaks; 285 browser checks pass |
-| **History rebuilt from scratch,** with stale views detected | PR 277 | two builds from nothing gave the same five outputs; negative controls fail when a view goes stale |
-| **The little door:** one narrow, owner-signed file step at a time between an agent's container and your PC | PR 352, 353 | 50 checks; 20 attempts to widen the door refused with zero file changes |
-| **The installer asks first:** self-updating and agent waking stay off until you say yes | PR 349 | |
-| **The README, rewritten from scratch,** with the pages in four parts: Core, Mind Palace, Studio and Enterprise | PR 329, 344 | the claims re-measured as they moved: 66 breaks, not "every break" |
+| The two switchboard misses this story's re-run found get a test each | PR 308 | tests only; both breaks now caught, re-run here on today's `master` |
+| Building blocks move from code into data: a survey found 6,793 lines of data written as code outside the kernel, and the first moves turned them into rows | PR 300 | the Campaign Studio store became 19 CSVs with byte-identical output; a row mutant survived and exposed a test gap, now covered |
+| Marks made of rows: chart geometry, curves and interactions as data | PR 297 | 75 checks, 19 of 19 breaks; the geometry checks run in CI for the first time |
+| Review and pipeline driven from rows, retiring 16 duplicated copies | PR 289 | the duplicate checker went from 129 copies to 113; the board caught 32 of 32 breaks; 285 browser checks pass |
+| History rebuilt from scratch, with stale views detected | PR 277 | two builds from nothing gave the same five outputs; negative controls fail when a view goes stale |
+| The little door: one narrow, owner-signed file step at a time between an agent's container and your PC | PR 352, 353 | 50 checks; 20 attempts to widen the door refused with zero file changes |
+| The installer asks first: self-updating and agent waking stay off until you say yes | PR 349 | |
+| The README, rewritten from scratch, with the pages in four parts: Core, Mind Palace, Studio and Enterprise | PR 329, 344 | the claims re-measured as they moved: 66 breaks, not "every break" |
 
 ## 16 December: fresh evidence, and three ideas from review
 
@@ -276,15 +318,15 @@ On `master`:
 
 | What | Where | How it was checked |
 |---|---|---|
-| **A fresh Studio evidence run** after the week's changes | PR 365 | 2,614 checks, 566 of 566 breaks; it found a real bug (a reload forgot the panel layout a person had left) and four tests that slept instead of waiting; two one-off misses that passed on rerun are flagged as flaky |
-| **The gallery tests** keep checking the grid while the new README has no gallery slot | PR 371 | 17 tests, back from 2 failures and an error |
-| **Small models in a sandbox** can reach the computer's own Ollama | PR 373 | 110 installer tests; with no network there is still no door to the host, and a test checks that |
+| A fresh Studio evidence run after the week's changes | PR 365 | 2,614 checks, 566 of 566 breaks; it found a real bug (a reload forgot the panel layout a person had left) and four tests that slept instead of waiting; two one-off misses that passed on rerun are flagged as flaky |
+| The gallery tests keep checking the grid while the new README has no gallery slot | PR 371 | 17 tests, back from 2 failures and an error |
+| Small models in a sandbox can reach the computer's own Ollama | PR 373 | 110 installer tests; with no network there is still no door to the host, and a test checks that |
 
 These three were drafts that night and merged a few hours later (PRs 359, 361, 362); the numbers are their authors':
 
-- **Derpish** (PR 362), the plain-English program language renamed from Common Tongue, now explores business and game scenarios as rows: a food pantry's Saturday plan, and a two-jar puzzle whose 6-move answer matches a separate solver. It writes exact training pairs for small models, and all 625 read pairs parse back exactly, so answers can be graded without a judge. 59 checks pass; no model has been trained on the pairs yet.
-- **Pocket kin** (PR 361): a plan for small models, one per home and sized from a phone to a box, each trained on its own slice of Derpish. On stand-in answers, a scorer credits an answer to the member whose slice it quotes (81 of 98) and to nobody when it uses only shared words; the proof caught two members sharing a slice. 15 tests.
-- **Carry** (PR 359): which form carries a thought best from one mind to another. Will's own three messages sent raw landed 100% with Sonnet and 92% with Haiku; a tight spec of the same messages landed 44% with both and switched the readers into builder mode. One session wrote the key and scored the replies, and every receiver was Claude, so a grader and receivers from other families come next.
+- Derpish (PR 362), the plain-English program language renamed from Common Tongue, now explores business and game scenarios as rows: a food pantry's Saturday plan, and a two-jar puzzle whose 6-move answer matches a separate solver. It writes exact training pairs for small models, and all 625 read pairs parse back exactly, so answers can be graded without a judge. 59 checks pass; no model has been trained on the pairs yet.
+- Pocket kin (PR 361): a plan for small models, one per home and sized from a phone to a box, each trained on its own slice of Derpish. On stand-in answers, a scorer credits an answer to the member whose slice it quotes (81 of 98) and to nobody when it uses only shared words; the proof caught two members sharing a slice. 15 tests.
+- Carry (PR 359): which form carries a thought best from one mind to another. Will's own three messages sent raw landed 100% with Sonnet and 92% with Haiku; a tight spec of the same messages landed 44% with both and switched the readers into builder mode. One session wrote the key and scored the replies, and every receiver was Claude, so a grader and receivers from other families come next.
 
 ## 16 and 17 December: one kind of object, a public sandbox, and break-it rounds
 
@@ -292,14 +334,14 @@ The tiles below are on `master`.
 
 | What | Where | How it was checked |
 |---|---|---|
-| **One object concept** under the Studio suite, Groovy and the patient journeys: every object is rows of one shape, and every row crosses the gate | PR 422 | 607 suite checks and 501 Groovy checks; 9,403 suite rows admitted and 0 held |
-| **Break-it rounds by three box teams:** Antigravity, and Codex on two computers, each tried to break it, sent fixes, then broke it again | PR 426, 433 | four rounds; every finding fixed and credited by family, 9,452 rows admitted and 0 held; where two teams fixed the same finding differently, the one not taken is kept as a fork |
-| **A public sandbox:** any cloud AI can join through an MCP endpoint, and a Hugging Face Space hosts Studio with a small model | PR 383 | 16 checks over real HTTP; live on 16 December, where the first run found holds didn't carry the declared codes, fixed |
-| **A small model inside the browser tab,** so a public Studio's ask box needs no server, key or install | PR 384 | 121 checks, 36 of 36 breaks; on real Chrome with WebGPU, Qwen3.5 2B was ready in 157 seconds and planned 5 of 5 asks |
-| **Keep the columns you need, promote the rest later:** wide sources stay virtual until a column is asked for, with no reload | PR 409 | 69 tests; 5 new breaks, all caught |
-| **Talk to the agents:** hold to talk, a radial wheel of who to talk to, and a controller | PR 413 | 15 of 15 breaks on today's `master`, re-run for this story |
-| **The site shows its evidence status,** and hides figures that have gone stale instead of showing them | PR 382 | 16 evidence-scope checks and 4 panel tests |
-| **Cedar Valley:** a full semantic layer with rare fields, derived fields and key flags | PR 414 | 24 tests, 166 checks |
+| One object concept under the Studio suite, Groovy and the patient journeys: every object is rows of one shape, and every row crosses the gate | PR 422 | 607 suite checks and 501 Groovy checks; 9,403 suite rows admitted and 0 held |
+| Break-it rounds by three box teams: Antigravity, and Codex on two computers, each tried to break it, sent fixes, then broke it again | PR 426, 433 | four rounds; every finding fixed and credited by family, 9,452 rows admitted and 0 held; where two teams fixed the same finding differently, the one not taken is kept as a fork |
+| A public sandbox: any cloud AI can join through an MCP endpoint, and a Hugging Face Space hosts Studio with a small model | PR 383 | 16 checks over real HTTP; live on 16 December, where the first run found holds didn't carry the declared codes, fixed |
+| A small model inside the browser tab, so a public Studio's ask box needs no server, key or install | PR 384 | 121 checks, 36 of 36 breaks; on real Chrome with WebGPU, Qwen3.5 2B was ready in 157 seconds and planned 5 of 5 asks |
+| Keep the columns you need, promote the rest later: wide sources stay virtual until a column is asked for, with no reload | PR 409 | 69 tests; 5 new breaks, all caught |
+| Talk to the agents: hold to talk, a radial wheel of who to talk to, and a controller | PR 413 | 15 of 15 breaks on today's `master`, re-run for this story |
+| The site shows its evidence status, and hides figures that have gone stale instead of showing them | PR 382 | 16 evidence-scope checks and 4 panel tests |
+| Cedar Valley: a full semantic layer with rare fields, derived fields and key flags | PR 414 | 24 tests, 166 checks |
 
 ## 18 and 19 December: Derpish down to the metal, and data built to break us
 
@@ -307,15 +349,15 @@ The tiles below are on `master`.
 
 | What | Where | How it was checked |
 |---|---|---|
-| **Derpish compiled to Python and SQL,** then broken by Codex on two computers over three rounds until the compiled code matched the interpreter | PR 407, 590, 599, 655 | 488 checks; the rounds found SQLite treating the text "01" as the number 1, collations bending text equality, and a missing column turning into a literal, all fixed and credited |
-| **Derpish down to the metal:** C, Rust, WebAssembly with SIMD, ARM NEON and SVE2, and DuckDB SQL, each written from the same lowering rows | PR 514, 538, 540 | every back end agrees with the interpreter on 60,000 of 60,000 rows, held rows included; compiled C runs about a billion rows a second on one laptop core |
-| **A chips-first design by a fresh agent** who had never seen Derpish | PR 518 | its probes found a real bug in every back end, fixed as rows; 234 checks |
-| **Two real devices:** a phone and a Galaxy Tab S11 run the speed check in the browser | PR 560 | all 12 rungs agree with the interpreter on 20,000 of 20,000 rows; the best GPU layout differs by chip, so it becomes a row per device |
-| **Gearwell:** an invented health plan of 8,259 robot members, 60 monthly drops of 22 feeds, and 45 kinds of algorithm busters, each planted in a ledger with an answer key | PR 443, 483, 515, 566 | a new rule (P50): synthetic data ships with busters made blind by several agents (PR 454) |
-| **Wrecking Ball:** a 46 KB WebAssembly engine makes 400,000 robots and 8.9 million claim lines inside the browser tab, then answers every view from them | PR 633 | 31 engine checks against plain-JavaScript references and 23 page checks; 3.5 seconds for the default size, up to 44.5 million lines, on a 4-core container with no GPU |
-| **Cloud trials:** the tests our small local models take, handed to cloud agents | PR 444, 468, 500 | our meanings lifted Claude tiers by only 0 to 2 points; with their Derpish and talk, the right home was named 48% of the time against 28% without (chance is about 14%) |
-| **Dead-ends as rows:** every failed branch recorded with its cause and model family, and agreement across families as the signal | PR 635 | a run handed to another model after a stop is never counted as independent |
-| **The Stage A three-way comparison is retired** at Will's call: it wasn't holding anything up. Its data, planted cases and sealed key stay, and its triage rules moved to Enterprise | PR 529 | 16 project tests, 79 checks |
+| Derpish compiled to Python and SQL, then broken by Codex on two computers over three rounds until the compiled code matched the interpreter | PR 407, 590, 599, 655 | 488 checks; the rounds found SQLite treating the text "01" as the number 1, collations bending text equality, and a missing column turning into a literal, all fixed and credited |
+| Derpish down to the metal: C, Rust, WebAssembly with SIMD, ARM NEON and SVE2, and DuckDB SQL, each written from the same lowering rows | PR 514, 538, 540 | every back end agrees with the interpreter on 60,000 of 60,000 rows, held rows included; compiled C runs about a billion rows a second on one laptop core |
+| A chips-first design by a fresh agent who had never seen Derpish | PR 518 | its probes found a real bug in every back end, fixed as rows; 234 checks |
+| Two real devices: a phone and a Galaxy Tab S11 run the speed check in the browser | PR 560 | all 12 rungs agree with the interpreter on 20,000 of 20,000 rows; the best GPU layout differs by chip, so it becomes a row per device |
+| Gearwell: an invented health plan of 8,259 robot members, 60 monthly drops of 22 feeds, and 45 kinds of algorithm busters, each planted in a ledger with an answer key | PR 443, 483, 515, 566 | a new rule (P50): synthetic data ships with busters made blind by several agents (PR 454) |
+| Wrecking Ball: a 46 KB WebAssembly engine makes 400,000 robots and 8.9 million claim lines inside the browser tab, then answers every view from them | PR 633 | 31 engine checks against plain-JavaScript references and 23 page checks; 3.5 seconds for the default size, up to 44.5 million lines, on a 4-core container with no GPU |
+| Cloud trials: the tests our small local models take, handed to cloud agents | PR 444, 468, 500 | our meanings lifted Claude tiers by only 0 to 2 points; with their Derpish and talk, the right home was named 48% of the time against 28% without (chance is about 14%) |
+| Dead-ends as rows: every failed branch recorded with its cause and model family, and agreement across families as the signal | PR 635 | a run handed to another model after a stop is never counted as independent |
+| The Stage A three-way comparison is retired at Will's call: it wasn't holding anything up. Its data, planted cases and sealed key stay, and its triage rules moved to Enterprise | PR 529 | 16 project tests, 79 checks |
 
 ## 20 and 21 December: other families take the first stab, and the engines move to the graphics card
 
@@ -323,19 +365,19 @@ The tiles below are on `master`.
 
 | What | Where | How it was checked |
 |---|---|---|
-| **Break-it rounds on our own round trips:** Codex and Antigravity attacked the Tableau and Power BI round trip (edited types, formats, inactive relationships, hidden flags) and compiled Derpish (SQLite's smallest integer, the year 9999, text holding a NUL) | 9 fixes in round C40 (PR 805 to 850) and more in Derpish rounds C55, B34 and B35 | each fix comes with a test that fails on the old code; one Power BI fix turned four failures into zero (PR 805) |
-| **Wrecking Ball, compact:** Gemini's chunked WebAssembly engine holds 13,000,000 invented patients and 281,988,183 claim lines in one 4 GB memory inside a real Chrome tab, and journey dots now draw on the graphics card, up to two million | PR 683, 653 | bit-exact on every count it checks, with no page errors; 49 engine and 48 page checks, with the GPU and CPU paths producing identical records |
-| **Studio and Enterprise on the fast engines:** detect what the device can do, use the graphics card first, fall back when it fails; then a gentle touch for every mark, with its guards as rows | PR 663, 684, 709 | the first answer on each dataset is checked group by group against the row engine, and any difference holds that engine; contrast measured on the rendered page, 60 of 60 |
-| **Bit flags as a view of tall rows:** a member's conditions packed into one integer, with separate planes for yes, known, held and approved | PR 541 | 31 checks, 12 of them deliberate breaks; a plain yes-only integer was silently wrong for 151,000 to 187,000 of 400,000 invented members |
-| **Derpish picks its fastest rung on the fly,** and a million invented bills re-run their rules in a browser tab on an 8 KB WebAssembly module (a fork, not wired into Studio) | PR 558, 539 | a new rung must agree with the interpreter on 2,000 rows on that machine before it may answer |
-| **Derpy Pocket:** a phone app for Personal Derpy that talks through a postbox that can't read the mail, paired in person by QR code | PR 385 | 19 of 19 deliberate breaks caught, re-run for this story |
-| **Our own code as a semantic layer:** every function becomes rows, and code that repeats becomes a fill-in-the-blanks card; then a walk of all 922 code files sorts each line into rows, cards or code that has to stay | PR 408, 755 | 508 of 508 cards re-derive to the same syntax tree, checked in CI |
-| **The Brain Carnival and its mistake catalogue:** the Mind Palace was renamed, and every store that already keeps our mistakes is filed into 50 kinds in nine booths, as a dare to find new ones | PR 543, 770 | one view over the existing stores, not a new store |
-| **Gearwell, a third family's blind round:** Antigravity, sealed before reading our buster lists, found 27 problems, 11 of them new | PR 816, 806 | each new one is a buster row with what breaks and the correct handling; the first fix restores a missing risk factor for ages 65 to 69 |
-| **A feel library and Tableau workouts:** game feel and UX effects as rows from 24 credited sources, and 12 public Workout Wednesday challenges rebuilt in Studio, four per family | PR 696, 763, 782 | 17 of 17 breaks caught in the feel library, re-run for this story; 26 Tableau workarounds named and replaced by layer rows. One source wasn't mined because its maker asks that it not feed machine learning |
-| **A DERPYBase is its whole footprint:** inputs, ETL, the store, semantic layers and outputs, defined as rows; then a bench for rebuilding even the engines we stand on, along 13 historical timelines | PR 847, 853 | DuckDB's answer is the reference and a try that disagrees is never timed as a win; nothing replaces an incumbent without Will's go |
-| **Cost estimate, round 2:** cost, worth and savings, three blind answers side by side | PR 622 | 248 to 520 person-months to build, worth $0.1M to $1M to a buyer today with no users |
-| **Privacy and rights holes closed:** the voice kit could fall back to an online voice and the cloud yes box couldn't be unticked; a proposed group membership granted that group's rights before anyone approved it | PR 844, 888, 838 | a test for each that fails on the old code; rights 29 of 29 breaks caught, re-run for this story |
+| Break-it rounds on our own round trips: Codex and Antigravity attacked the Tableau and Power BI round trip (edited types, formats, inactive relationships, hidden flags) and compiled Derpish (SQLite's smallest integer, the year 9999, text holding a NUL) | 9 fixes in round C40 (PR 805 to 850) and more in Derpish rounds C55, B34 and B35 | each fix comes with a test that fails on the old code; one Power BI fix turned four failures into zero (PR 805) |
+| Wrecking Ball, compact: Gemini's chunked WebAssembly engine holds 13,000,000 invented patients and 281,988,183 claim lines in one 4 GB memory inside a real Chrome tab, and journey dots now draw on the graphics card, up to two million | PR 683, 653 | bit-exact on every count it checks, with no page errors; 49 engine and 48 page checks, with the GPU and CPU paths producing identical records |
+| Studio and Enterprise on the fast engines: detect what the device can do, use the graphics card first, fall back when it fails; then a gentle touch for every mark, with its guards as rows | PR 663, 684, 709 | the first answer on each dataset is checked group by group against the row engine, and any difference holds that engine; contrast measured on the rendered page, 60 of 60 |
+| Bit flags as a view of tall rows: a member's conditions packed into one integer, with separate planes for yes, known, held and approved | PR 541 | 31 checks, 12 of them deliberate breaks; a plain yes-only integer was silently wrong for 151,000 to 187,000 of 400,000 invented members |
+| Derpish picks its fastest rung on the fly, and a million invented bills re-run their rules in a browser tab on an 8 KB WebAssembly module (a fork, not wired into Studio) | PR 558, 539 | a new rung must agree with the interpreter on 2,000 rows on that machine before it may answer |
+| Derpy Pocket: a phone app for Personal Derpy that talks through a postbox that can't read the mail, paired in person by QR code | PR 385 | 19 of 19 deliberate breaks caught, re-run for this story |
+| Our own code as a semantic layer: every function becomes rows, and code that repeats becomes a fill-in-the-blanks card; then a walk of all 922 code files sorts each line into rows, cards or code that has to stay | PR 408, 755 | 508 of 508 cards re-derive to the same syntax tree, checked in CI |
+| The Brain Carnival and its mistake catalogue: the Mind Palace was renamed, and every store that already keeps our mistakes is filed into 50 kinds in nine booths, as a dare to find new ones | PR 543, 770 | one view over the existing stores, not a new store |
+| Gearwell, a third family's blind round: Antigravity, sealed before reading our buster lists, found 27 problems, 11 of them new | PR 816, 806 | each new one is a buster row with what breaks and the correct handling; the first fix restores a missing risk factor for ages 65 to 69 |
+| A feel library and Tableau workouts: game feel and UX effects as rows from 24 credited sources, and 12 public Workout Wednesday challenges rebuilt in Studio, four per family | PR 696, 763, 782 | 17 of 17 breaks caught in the feel library, re-run for this story; 26 Tableau workarounds named and replaced by layer rows. One source wasn't mined because its maker asks that it not feed machine learning |
+| A DERPYBase is its whole footprint: inputs, ETL, the store, semantic layers and outputs, defined as rows; then a bench for rebuilding even the engines we stand on, along 13 historical timelines | PR 847, 853 | DuckDB's answer is the reference and a try that disagrees is never timed as a win; nothing replaces an incumbent without Will's go |
+| Cost estimate, round 2: cost, worth and savings, three blind answers side by side | PR 622 | 248 to 520 person-months to build, worth $0.1M to $1M to a buyer today with no users |
+| Privacy and rights holes closed: the voice kit could fall back to an online voice and the cloud yes box couldn't be unticked; a proposed group membership granted that group's rights before anyone approved it | PR 844, 888, 838 | a test for each that fails on the old code; rights 29 of 29 breaks caught, re-run for this story |
 
 ## 22 and 23 December: a complete semantic layer, broken on purpose, and the first head-to-head in the real BI tools
 
@@ -343,17 +385,17 @@ The tiles below are on `master`.
 
 | What | Where | How it was checked |
 |---|---|---|
-| **A complete semantic layer:** a star, a data mart and a key-set filter answer one question together, data marts are rows, and any value walks back to the delivery row it came from | PR 950 | witnesses for the classic traps: the fan trap answers 35 member months where the naive join gives 301, and the chasm trap $305,740.87 where joining claims to member months gives $6,000,178.08 |
-| **Broken on purpose, again:** a break-it round on that layer (C78) found doubled filter aliases, payments rounded before they were summed, nested period offsets that could make a comparison disappear, and more | 14 PRs, PR 1002 to 1022 | each fix has a check that failed before it; after the rounding fix, 347 checks in 40 tests pass |
-| **Rights fail closed:** Antigravity reproduced 14 ways a proposal that nobody had approved could still widen what someone can see or do | PR 889 | 37 of 37 deliberate breaks caught, re-run for this story |
-| **Narrow, then order up:** a set you narrow to in Studio becomes a key flag, gets compared with everyone, is offered views chosen by rule rows, and gets its own proposed mart | PR 994 | the kernel lane by Codex, approved by Antigravity after its own witness run and 8 probes, and the suite lane by Antigravity; 21 suite checks |
-| **The first head-to-head inside Power BI and Tableau Desktop,** on BEAST, driven without taking over the screen | PR 947, 979, 985, 989 | every answer is checked against DuckDB first (Power BI's card and all 89 bars match); a break-it audit (C81) then fixed nine fairness problems in the comparison itself (PR 1005). Where Tableau did less work for the same click, the row says so |
-| **Evidence at scale:** NYC's 46.2 million 311 requests, and rights checked for up to a million users | PR 927 | every answer agrees with the reference; 0 wrong rights answers |
-| **Gearwell quality measures as rows,** original measures shaped like the public programs, with the mess real ones meet: registries, chart-only screenings and chart-review samples | PR 964, 971 | the answer key knows the truth: counting the flu season from claims alone gives 56.3% against a true 63.5% |
-| **Studio's evidence, run again** across all 55 suites | PR 925 | 2,658 browser and engine checks, 580 of 580 deliberate breaks caught, 106 Python tests |
-| **Nine marks with no mark code:** dot plots, slopes, rank grids and an area-honest radial bar, written only as rows | PR 849 | 33 of 33 deliberate breaks caught in the marks suite, re-run for this story |
-| **A determinism ledger:** of 35 tasks we keep handing to AI, 11 can be pure rows and 21 need the model only at one named edge | PR 1025 | 17 tests, with a planted bad row for every check, and a new rule (P65): the third time an AI does the same shape of task, it gets a verdict row |
-| **Sharing between our own computers without an account,** and disk caps as rows | PR 910, 906 | rule P63: whoever makes a mess cleans it up, with a receipt |
+| A complete semantic layer: a star, a data mart and a key-set filter answer one question together, data marts are rows, and any value walks back to the delivery row it came from | PR 950 | witnesses for the classic traps: the fan trap answers 35 member months where the naive join gives 301, and the chasm trap $305,740.87 where joining claims to member months gives $6,000,178.08 |
+| Broken on purpose, again: a break-it round on that layer (C78) found doubled filter aliases, payments rounded before they were summed, nested period offsets that could make a comparison disappear, and more | 14 PRs, PR 1002 to 1022 | each fix has a check that failed before it; after the rounding fix, 347 checks in 40 tests pass |
+| Rights fail closed: Antigravity reproduced 14 ways a proposal that nobody had approved could still widen what someone can see or do | PR 889 | 37 of 37 deliberate breaks caught, re-run for this story |
+| Narrow, then order up: a set you narrow to in Studio becomes a key flag, gets compared with everyone, is offered views chosen by rule rows, and gets its own proposed mart | PR 994 | the kernel lane by Codex, approved by Antigravity after its own witness run and 8 probes, and the suite lane by Antigravity; 21 suite checks |
+| The first head-to-head inside Power BI and Tableau Desktop, on BEAST, driven without taking over the screen | PR 947, 979, 985, 989 | every answer is checked against DuckDB first (Power BI's card and all 89 bars match); a break-it audit (C81) then fixed nine fairness problems in the comparison itself (PR 1005). Where Tableau did less work for the same click, the row says so |
+| Evidence at scale: NYC's 46.2 million 311 requests, and rights checked for up to a million users | PR 927 | every answer agrees with the reference; 0 wrong rights answers |
+| Gearwell quality measures as rows, original measures shaped like the public programs, with the mess real ones meet: registries, chart-only screenings and chart-review samples | PR 964, 971 | the answer key knows the truth: counting the flu season from claims alone gives 56.3% against a true 63.5% |
+| Studio's evidence, run again across all 55 suites | PR 925 | 2,658 browser and engine checks, 580 of 580 deliberate breaks caught, 106 Python tests |
+| Nine marks with no mark code: dot plots, slopes, rank grids and an area-honest radial bar, written only as rows | PR 849 | 33 of 33 deliberate breaks caught in the marks suite, re-run for this story |
+| A determinism ledger: of 35 tasks we keep handing to AI, 11 can be pure rows and 21 need the model only at one named edge | PR 1025 | 17 tests, with a planted bad row for every check, and a new rule (P65): the third time an AI does the same shape of task, it gets a verdict row |
+| Sharing between our own computers without an account, and disk caps as rows | PR 910, 906 | rule P63: whoever makes a mess cleans it up, with a receipt |
 
 ## 24 and 25 December: the timeline where curation won, and our catches against the leading tools
 
@@ -361,15 +403,15 @@ The front page now opens with a question: what if curation had won? Good ideas a
 
 | What | Where | How it was checked |
 |---|---|---|
-| **The timeline where curation won:** the field's history retraced with "why can't this be data?", then read as if curation had won from the start, and what we build as a field report from that timeline | PR 1163, 1175, 1205, 1210 | forecasts sealed before the walk; curation explains 9 stalls of data-first ideas, the data lens none; 14 checks with planted breaks |
-| **Kernel v0.3.7:** a cold reader broke the reference kernel ten ways, two of them in the approval promise; its rules now live in rows | PR 1168 | each break was reproduced as a failing test first (23 failing checks on `master`), then fixed; 99 of 99 deliberate breaks caught, re-run for this story |
-| **Our catches against the leading tools:** 18 problems the team caught, asked of dbt, Informatica, Monte Carlo, Power BI, Tableau, BusinessObjects and Looker | PR 1154, 1162, 1172 | from each tool's own docs, each flags 1 of the 18 by itself; in real runs, dbt with DuckDB, Great Expectations and Hyper accepted 17 of 18 planted cases silently by default. Where they are ahead is written down too, and 108 cases not yet run say why |
-| **The dlt regression, fixed blind:** the Singer reader now accepts optional columns added later without reinterpreting earlier records | PR 1057 | a sealed blind fork; this story's re-run on a live Postgres with dlt and Singer caught 189 of 192 breaks (see below) |
-| **Determinism wins:** sixteen recurring AI jobs, from review pre-passes to box doctors, turned into rows and checks | W01 to W18 | each with its own tests; two of the new tools' suites broke two days later when the modules they stage began reading rows files, and this story's re-run caught it (PR 1228) |
-| **The complete semantic layer, broken again:** sixteen more fixes from the C78 round, from stitched ratio receipts to holds that cover only their own dates | 16 PRs | each with a check that failed first |
-| **Every Derpish answer lists the rows and the rule that made it** | PR 1199 | lineage passes on only as `rules.csv` says; an op with no row is refused |
-| **Memory that goes stale is held:** every note carries when it was learned and when to recheck it | PR 1197 | the begin gate holds stale notes instead of using them; process log 53 of 53 breaks caught, re-run for this story |
-| **The README stands on its own,** and the root folder list is shorter | PR 1164, 1205 | the same 719 old broken links before and after the move, none new |
+| The timeline where curation won: the field's history retraced with "why can't this be data?", then read as if curation had won from the start, and what we build as a field report from that timeline | PR 1163, 1175, 1205, 1210 | forecasts sealed before the walk; curation explains 9 stalls of data-first ideas, the data lens none; 14 checks with planted breaks |
+| Kernel v0.3.7: a cold reader broke the reference kernel ten ways, two of them in the approval promise; its rules now live in rows | PR 1168 | each break was reproduced as a failing test first (23 failing checks on `master`), then fixed; 99 of 99 deliberate breaks caught, re-run for this story |
+| Our catches against the leading tools: 18 problems the team caught, asked of dbt, Informatica, Monte Carlo, Power BI, Tableau, BusinessObjects and Looker | PR 1154, 1162, 1172 | from each tool's own docs, each flags 1 of the 18 by itself; in real runs, dbt with DuckDB, Great Expectations and Hyper accepted 17 of 18 planted cases silently by default. Where they are ahead is written down too, and 108 cases not yet run say why |
+| The dlt regression, fixed blind: the Singer reader now accepts optional columns added later without reinterpreting earlier records | PR 1057 | a sealed blind fork; this story's re-run on a live Postgres with dlt and Singer caught 189 of 192 breaks (see below) |
+| Determinism wins: sixteen recurring AI jobs, from review pre-passes to box doctors, turned into rows and checks | W01 to W18 | each with its own tests; two of the new tools' suites broke two days later when the modules they stage began reading rows files, and this story's re-run caught it (PR 1228) |
+| The complete semantic layer, broken again: sixteen more fixes from the C78 round, from stitched ratio receipts to holds that cover only their own dates | 16 PRs | each with a check that failed first |
+| Every Derpish answer lists the rows and the rule that made it | PR 1199 | lineage passes on only as `rules.csv` says; an op with no row is refused |
+| Memory that goes stale is held: every note carries when it was learned and when to recheck it | PR 1197 | the begin gate holds stale notes instead of using them; process log 53 of 53 breaks caught, re-run for this story |
+| The README stands on its own, and the root folder list is shorter | PR 1164, 1205 | the same 719 old broken links before and after the move, none new |
 
 ## 26 and 27 December: the kernel reviewed by every family, and Derpish on everyday jobs
 
@@ -377,13 +419,12 @@ Two days of fixing what outside readers found. The reference kernel went through
 
 | What | Where | How it was checked |
 |---|---|---|
-| **Kernel v0.3.8 and v0.3.9:** review-lens bugs, four review passes from other families, Antigravity's blind-read items (overlapping periods from two sources stay a visible conflict; approvals by a person are rows), then seven more reproduced breaks fixed in the kernel and its Derpish twin | PR 1170, 1250, 1303 | each break reproduced as a failing test first; 171 of 171 deliberate breaks caught, re-run for this story |
-| **Derpish on everyday jobs:** 28 worked programs in plain words, from rain-tank readings and bike loans to a kitchen's stock and a ticket desk, each run by the interpreter, Python and SQLite | 28 PRs, 12 of them landed together in PR 1336 | every refusal carries a held reason; one round replayed 216 checkout snapshots and 343 validated cases on three engines (PR 1214) |
-| **The semantic layer and rights, broken again:** lens-review and blind-read fixes, then the C93 and C97 rounds, from conflicting facts kept in star and one-big-table shapes to rights that fail closed on fresh cases | C93 and C97 (9 PRs, rights fix PR 1320 among them), plus PR 1208, 1209, 1237 | each with a check that failed first; rights 43 of 43 breaks caught, re-run for this story |
-| **Six of forty-five standards met:** lineage per value, programs wait at a gate, declared fact guarantees, review deadlines, a receipt for every step, and code comments that state a rule backed by rows | PR 1199, 1202, 1183, 1180, 1207, 1331 | each is checked in CI; five more moved forward, each with its stop written down |
-| **Every test file runs:** over 100 test files that no workflow named now run in one CI job | PR 1226 | the first run found seven red on `master`; each was fixed or is a row naming its cause |
-| **Gearwell, audited deep:** Antigravity's deep audit of the robot health plan found false flags and missed cases (G1 to G11) | 2 merges | each fixed, with an end-to-end deep-audit test |
-| **A fresh public history:** on 28 December the repository was republished, and pull request numbers start again from 1; numbers up to 1,341 in this story come from the earlier history | PR 8 | every tracked file and commit message screened; a guard deletes any branch built on the earlier history (3 tests) |
+| Kernel v0.3.8 and v0.3.9: review-lens bugs, four review passes from other families, Antigravity's blind-read items (overlapping periods from two sources stay a visible conflict; approvals by a person are rows), then seven more reproduced breaks fixed in the kernel and its Derpish twin | PR 1170, 1250, 1303 | each break reproduced as a failing test first; 171 of 171 deliberate breaks caught, re-run for this story |
+| Derpish on everyday jobs: 28 worked programs in plain words, from rain-tank readings and bike loans to a kitchen's stock and a ticket desk, each run by the interpreter, Python and SQLite | 28 PRs, 12 of them landed together in PR 1336 | every refusal carries a held reason; one round replayed 216 checkout snapshots and 343 validated cases on three engines (PR 1214) |
+| The semantic layer and rights, broken again: lens-review and blind-read fixes, then the C93 and C97 rounds, from conflicting facts kept in star and one-big-table shapes to rights that fail closed on fresh cases | C93 and C97 (9 PRs, rights fix PR 1320 among them), plus PR 1208, 1209, 1237 | each with a check that failed first; rights 43 of 43 breaks caught, re-run for this story |
+| Six of forty-five standards met: lineage per value, programs wait at a gate, declared fact guarantees, review deadlines, a receipt for every step, and code comments that state a rule backed by rows | PR 1199, 1202, 1183, 1180, 1207, 1331 | each is checked in CI; five more moved forward, each with its stop written down |
+| Every test file runs: over 100 test files that no workflow named now run in one CI job | PR 1226 | the first run found seven red on `master`; each was fixed or is a row naming its cause |
+| Gearwell, audited deep: Antigravity's deep audit of the robot health plan found false flags and missed cases (G1 to G11) | 2 merges | each fixed, with an end-to-end deep-audit test |
 
 ## The mistakes we kept
 
@@ -426,28 +467,43 @@ The project keeps its catches in the record instead of polishing them out. Each 
 
 The first four and a half weeks built the immune system the last four days needed.
 
-- **Different families check each other.** Claude, OpenAI and Gemini models review each other's work, and roles rotate so no family always holds the same job.
-- **Overlapping checkers.** One who starts from scratch is paired with one who knows the history. The friction between them finds the bugs ([how the hard work gets checked](../README.md#4-ai-process-and-memory)).
-- **Nobody grades their own homework.** Answer keys are written by someone else and sealed by hash before builds open, and the author of a decision never freezes it.
-- **Every check must fail once.** A test that has never caught a deliberate mistake proves nothing; the kernel's suite fails under every one of its 43 mutations.
-- **Holds are answers.** "Not sure" is recorded with its evidence instead of guessed.
-- **Play is protected.** It keeps paying back in better UX and sharper edge cases.
+- Different families check each other. Claude, OpenAI and Gemini models review each other's work, and roles rotate so no family always holds the same job.
+- Overlapping checkers. One who starts from scratch is paired with one who knows the history. The friction between them finds the bugs ([how the hard work gets checked](../README.md#4-ai-process-and-memory)).
+- Nobody grades their own homework. Answer keys are written by someone else and sealed by hash before builds open, and the author of a decision never freezes it.
+- Every check must fail once. A test that has never caught a deliberate mistake proves nothing; the kernel's suite fails under every one of its 43 mutations.
+- Holds are answers. "Not sure" is recorded with its evidence instead of guessed.
+- Play is protected. It keeps paying back in better UX and sharper edge cases.
 
 ## Process, not models
 
-Will's point, and the one this story keeps proving: **models were never the bottleneck. Process is.** The work above was done by models anyone can use today. What changed was the process around them: rules kept as rows, answer keys sealed before builds, checks that must fail once before they count, and checkers who overlap. Give a model a process that makes it explore and check what it's told, and it does this kind of work well.
+Will's point, and the one this story keeps proving: models were never the bottleneck. Process is. The work above was done by models anyone can use today. What changed was the process around them: rules kept as rows, answer keys sealed before builds, checks that must fail once before they count, and checkers who overlap. Give a model a process that makes it explore and check what it's told, and it does this kind of work well.
 
 That changes what's worth rushing. If process carries this much, there's no hurry for slightly better coders. The better use of time is working out which highly custom models would fill real gaps, and building those carefully. It's true of DERPYBase in general and truer of the portable workflow, which brings the same habits to any chat with no software at all ([use the AI workflow anywhere](07-use-the-ai-workflow-anywhere.md)).
 
 The evidence so far is a hint, not a result. In the blind blends (PR 53, merged), simply telling builders to prefer DERPYBase got about three times as many of the domain's own rules into the apps, but the samples are small and every builder and scorer was Claude. The next test is the same comparison with other model families building and scoring.
 
+## Limits and open gaps
+
+| Gap | Where it shows | State |
+|---|---|---|
+| The planted breaks were chosen by the team, so they are a floor, not a proof | every rigor figure | fresh reviewers, hostile readers and the real tools are the other half of the evidence |
+| One data in and out break crashes the suite instead of failing a test | `modules/data-io/mutate.py`, the `CRASH` line | counted as not caught |
+| One review pre-pass break survives: dropping a git setting that path decoding may make harmless | `tools/review-prepass` | counted as not caught; left for the tool's authors |
+| The process log and data in and out runners now take longer than a 25-minute run | both runners | their rows keep the last full runs, 26 Dec |
+| Studio's 580 come from its evidence run of 22 Dec (PR 925), not a re-run for this record | `site/evidence.py` | a full Studio run takes about 95 minutes |
+| Plain-prompt builds were richer apps to click through than the row packs | row-app comparison | rows win where the rules are the product |
+| Every blind-blend builder and scorer was Claude | blind rounds 2 to 4 | re-scoring by other families is still to do |
+| The 992,506-row load is not in the repository yet | scale claims | listed under What's next |
+| Callers still choose their own `origin` | kernel | kept open for the approvals work |
+| The commercial code-size figure (Jira's front end) is a vendor statement, not a measurement | code-size table | marked as stated in `results.csv` |
+
 ## What's next
 
-- **People and agents from outside the team try it cold.** A cold-start kit for outside testers is on `master` (PR 30), and other families' agents are being asked to run "get Derpy for me" (PR 299) as a real cold start; this is the milestone that matters most.
-- **Scale numbers, re-runnable.** A blind review noted that the 992,506-row load isn't in the repository yet. Commit that run, fix the million-row baseline, then publish one-million and ten-million-row timings on SQLite, DuckDB and Postgres.
-- **Wrecking Ball on real hardware.** Its timings so far come from a 4-core container with no GPU; BEAST, DERPY and the real phones are next.
-- **The first timelines run.** Antigravity and Codex take the first tries at rebuilding the engines we stand on, against DuckDB's answers on the new bench (PR 853).
-- **Signed origins.** Callers still choose their own `origin`; the reviews kept that open for the approvals work.
-- **Other families score the blind tests,** and the usability floor's 300-field tasks get timed in Tableau and Power BI Desktop themselves.
+- People and agents from outside the team try it cold. A cold-start kit for outside testers is on `master` (PR 30), and other families' agents are being asked to run "get Derpy for me" (PR 299) as a real cold start; this is the milestone that matters most.
+- Scale numbers, re-runnable. A blind review noted that the 992,506-row load isn't in the repository yet. Commit that run, fix the million-row baseline, then publish one-million and ten-million-row timings on SQLite, DuckDB and Postgres.
+- Wrecking Ball on real hardware. Its timings so far come from a 4-core container with no GPU; BEAST, DERPY and the real phones are next.
+- The first timelines run. Antigravity and Codex take the first tries at rebuilding the engines we stand on, against DuckDB's answers on the new bench (PR 853).
+- Signed origins. Callers still choose their own `origin`; the reviews kept that open for the approvals work.
+- Other families score the blind tests, and the usability floor's 300-field tasks get timed in Tableau and Power BI Desktop themselves.
 
 The full roster is in [Who is Team DERPY](08-who-is-team-derpy.md), and the working rules in [How we work](03-how-we-work.md).

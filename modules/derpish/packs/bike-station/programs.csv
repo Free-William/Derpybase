@@ -1,0 +1,4 @@
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+fewest refused returns,business/bike station,line,answer,fewest refused returns for {1},Pair returns and hires first at one station over three intervals with free order.,B35 bike net v2 d1f6a625,proposed,inferred,
+fewest missed hires,business/bike station,line,answer,fewest missed hires for {1},Pair returns and hires first at one station over three intervals with free order.,B35 bike net v2 d1f6a625,proposed,inferred,
+bikes left after pairing,business/bike station,line,answer,bikes left after pairing for {1},Pair returns and hires first at one station over three intervals with free order.,B35 bike net v2 d1f6a625,proposed,inferred,

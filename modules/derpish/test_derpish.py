@@ -2686,8 +2686,9 @@ def t60_sql_grows_with_the_program():
     ok(len(q) < 40000 and took < 1 and [None if isinstance(w, lang.Held) or abs(w) >= 2 ** 63 else w for w in want] == got,
        "SQL for a 32-step doubling chain stays small (%d bytes) and quick, and agrees with the interpreter (B35 BP1)" % len(q))
     import hashlib
-    ok(len(q) == 27678 and '"derpish h' not in q and '"derpish e' not in q
-       and hashlib.sha256(q.encode("utf-8")).hexdigest() == "6d2bcaf6ae39ae70b7b543c66330eb24c7dc0e5388b32f7721ea324a4e4cbcf4",
+    # With numeric input and hold reason guards, 8/16/32 steps produce 9400/19004/38348 characters.
+    ok(len(q) == 38348 and '"derpish h' not in q and '"derpish e' not in q
+       and hashlib.sha256(q.encode("utf-8")).hexdigest() == "66ee4cb7501a4b56c63a4bd3193787c9746dcb2f4a3638f4fe5359e1db4ced48",
        "SQL for the 32-step BP1 doubling chain stays compact with zero extra held/eager columns (B34/B35/C55 S1 exact int64 + hold_reason guard)")
 
 

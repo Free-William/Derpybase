@@ -1,0 +1,6 @@
+program,scope,takes,gives,says,about,source,approval,origin,approved_by
+scan minute,business/parcel returns,it,answer,scan minute for {1},Read the scan minute.,B35 parcel returns,proposed,inferred,
+scan state,business/parcel returns,it,answer,scan state for {1},Read the scan state.,B35 parcel returns,proposed,inferred,
+latest scan,business/parcel returns,it,answer,latest scan for {1},Check the peak minute.,B35 parcel returns,proposed,inferred,
+latest scans,business/parcel returns,it,answer,latest scans for {1},Keep every scan at the peak minute in order.,B35 parcel returns,proposed,inferred,
+parcel outcome,business/parcel returns,it,answer,parcel outcome for {1},Report a parcel state only when the latest scans agree.,B35 parcel returns,proposed,inferred,

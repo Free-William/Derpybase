@@ -1,0 +1,6 @@
+key,value
+name,solar
+version,1
+scope,business/solar
+needs,business|tables
+says,Replay solar generation and load in recorded order with separate conversion losses.

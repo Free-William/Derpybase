@@ -3,6 +3,8 @@ from derpish import Held
 
 
 def grid_errors(posted, requested):
+    if not isinstance(posted, (list, tuple)):
+        return ['posted times need a list or tuple']
     values = [x for x in posted if type(x) is not int]
     if requested is not Ellipsis and (type(requested) is not int or requested not in posted):
         values.append(requested)

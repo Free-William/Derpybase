@@ -42,6 +42,7 @@ Each row gives a command run from the repository root at 3aad92f6 and the output
 | Row-app engine size | 1,061 lines | `grep -cv '^\s*$' apps/rowapp/rowapp.py apps/rowapp/shell.html` | `499` and `562` |
 | Semantic layer engine size | 4,555 lines | `grep -cv '^\s*$' kernel/semantic_layer.py` | `4555` |
 | Six row apps, all together | 2,708 lines | engine 1,061 + kernel 1,343 + the six packs (57, 55, 52, 51, 46, 43; sample data excluded) | per-pack scope in `results.csv` |
+| Challenge targets and who built them | 97 targets, 90 by Claude alone | `python3 -c "import csv,collections;R=list(csv.DictReader(open('evidence/challenges/CHALLENGES.csv')));print(len(R),collections.Counter(r['built_by'] for r in R)['claude'])"` | `97 90` |
 | Published bundles match their sources | every file | `sha256sum -c PUBLISHED-FILES.sha256 --quiet` | no output, exit 0 |
 | Pages and gallery are current | every page | `python3 pages/build.py --check`; `python3 docs/gallery/build_gallery.py --check` | exit 0; `gallery: 93 features, all present and up to date` |
 | No private terms in tracked files | 0 hits | `DERPY_PRIVATE_SCREEN=<private csv> python3 tools/private-screen/screen.py` | `private screen: 11 rules, 0 hits` (the term list is kept off the repository) |
@@ -50,7 +51,7 @@ Open-source comparison figures (Plane, Twenty, ERPNext, DataHub, Superset, Metab
 
 ## How the team works together
 
-One person and several model families: Claude, OpenAI's Codex and ChatGPT, Google's Gemini through Antigravity, and small local models on two computers. The person, Will, writes no code. The work is split by kind below, each with the record it comes from.
+One person and several model families: Claude, OpenAI's Codex and ChatGPT, Google's Gemini through Antigravity, and small local models on two computers. The person, Will, directs, decides and approves; the records below show his part by kind, each with the file it comes from.
 
 ### The human's part
 
@@ -60,30 +61,29 @@ The human's part is targeted intervention. Where the models are doing fine, he s
 |---|---|---|---|---|
 | 25 Oct to 29 Nov | Rules as data in one store, then "own everything between the funnels": a tall table at each end and a small engine generating every view in between | the ETL became a chain of generated views over one tall table, with a reference kernel of about 500 lines (26 Nov) | the semantic layer built the same way; six row apps of about 50 lines of CSV each | [spec merge 5, section 0](../spec/DERPYbase-spec-draft-0.1-merge-5.md); history items KI-017 and KI-074 in [`ideas.csv`](../modules/history/views/ideas.csv) |
 | 29 Nov | Where the middle isn't owned, supplement the existing pipeline instead of replacing it | the blend tier: work beside the tools people already run | T1 and T1b on Tableau, data in and out, the dbt side (PR 206) | spec merge 5, section 0 |
-| 5 Dec | Look at the whole screen, not one module at a time | the usability floor (U5), measured against Tableau and Power BI | 43 of 43 floor tasks; Build reshaped like the BI tools (PR 108) | process log row 6; PR 96 |
-| 13 Dec | Tell a reader the bugs are there, then have another family reproduce each claim | hostile readers with cross-family reproduction (P37) | 26 claims, every assessed one reproduced before any fix | process log row 29; [`evidence/hostile-2026-12-13/`](../evidence/hostile-2026-12-13/) |
+| 5 Dec | Look at the whole screen, not one module at a time | the usability floor (U5), measured against Tableau and Power BI | 43 of 43 floor tasks at launch on 6 Dec (PR 108); the floor has 51 tasks since challenge C22 on 22 Dec ([`parity_floor.csv`](../testing/usability/parity_floor.csv)) | process log row 6; PR 96 |
+| 13 Dec | Tell a reader the bugs are there, then have another family reproduce each claim | hostile readers with cross-family reproduction (P37) | 26 claims, every assessed one reproduced by another family; 3 were already fixed in PR 271 by the time they were checked | process log row 29; [`evidence/hostile-2026-12-13/`](../evidence/hostile-2026-12-13/) |
 | 18 Dec | Binary and index forms from the Derpish work: a limited list read together as bit flags in one integer, still transposable and explainable | packed planes (yes, known, held, approved) as a view over tall rows that stay the truth | 0 wrong answers on 400,000 members in every exact form; 13.7 MB packed against 479 MB tall in SQLite; exact in Tableau and Power BI Desktop up to 62 bits (PR 541) | [`modules/bitflags/README.md`](../modules/bitflags/README.md) |
 | 25 Dec | Never code alone: logic used as code also kept as rows, checked equal | Derpish beside the Python, and process documents reproducible from rows | standard D5 met in CI: rule claims in code comments backed by rows (PR 1331) | process log row 60 |
 
-The other half is checking that nothing got stuffed in the closet: work that made sense from an agent's side and was plainly not what was wanted. People do the same all the time, so it is treated as a normal part of working together. Most catches end in a rule or a check rather than a one-off correction. Of the 6 recorded picks made after an agent had already chosen, 4 went another way ([forks report](../modules/forks/views/report.md)).
+The other half is checking that nothing got stuffed in the closet: work that made sense from an agent's side and was plainly not what was wanted. People do the same all the time, so it is treated as a normal part of working together. Most catches end in a rule or a check rather than a one-off correction. Of the 5 recorded picks made after an agent had already chosen, 3 went another way ([`log.csv`](../modules/forks/rows/log.csv): `sankey-at-launch`, `beat-toy-name`, `tongue-name`). The [forks report](../modules/forks/views/report.md) counts 6 and 4, because on `tongue-most-derpish` the person's own first pick was logged as `chose` 16 seconds before `human_pick`.
 
 | Date | What an agent did | Why it made sense from that side | What was wanted | What came out of it | Record |
 |---|---|---|---|---|---|
 | 5 Dec | readied the time-layered Sankey for the launch | it was built, and the recorded choice was to ship | pull it for now and retry toward a better version | a saved option with the condition for reviving it | fork `sankey-at-launch` |
 | 5 Dec | called Studio's Build tab done | 1,502 checks and every review passed, each judging one module from screenshots | parity with Tableau and Power BI on a real screen | the usability floor (U5) | process log row 6; PR 96 |
-| 7 Dec | named the music studio Rowdy Loft | it was the agent's pick among the recorded options | Groovy, with no Loft | renamed everywhere | fork `beat-toy-name` |
+| 7 Dec | named the music studio Rowdy Loft | it was the agent's pick among the recorded options | Groovy, with no Loft | renamed (a later Groovy part is named `loft`) | fork `beat-toy-name` |
 | before 12 Dec | two BI mutation runners reported every break caught | they counted planted breaks, not whether the suite itself ran | a count that means something | a runner refuses to judge until the unmutated suite passes, and a skipped test is never a pass (PRs 112, 114) | [The mistakes we kept](#the-mistakes-we-kept) |
 | 12 Dec | wrote the rule as "don't make our human a barrier" | it said: route to agents whatever agents can do | a blind reader took it as a posture of autonomy; the meaning was to use the human's judgment where it counts | reworded, meaning unchanged (U2) | process log row 26 |
-| 13 Dec | named the plain-English language Tongue | short and literal; the agent's pick among the recorded options | Derpish, since plain "Tongue" invites the wrong jokes | renamed | fork `tongue-name` |
+| 13 and 15 Dec | named the plain-English language Tongue | short and literal; the agent's pick among the recorded options | on 13 Dec Common Tongue, since plain "Tongue" invites the wrong jokes; on 15 Dec Derpish, to avoid confusion with the assistant Derpy | renamed twice | fork `tongue-name` |
 | 22 Dec | left clones, pulled models, outputs and crash dumps on a box until its disk filled | no rule yet said to remove them | clean up what you create | agents delete what they made, one receipt row per delete, with caps per box (P63) | process log row 56 |
 | 22 Dec | gave credential steps as commands | commands are the usual way to give exact steps | no command that carries an email or password; clicks in Windows or app dialogs instead | P64 | process log row 57 |
-| 22 Dec | recommended the kid register over High Derpish as the default | it was the recorded choice after the tests | a gentle default, with kid words as a switch | the pick and its reason recorded beside the agent's choice | fork `tongue-most-derpish` |
 
 His other contributions, by kind:
 
 | Kind of contribution | What it looks like | Record |
 |---|---|---|
-| Standing rules | 42 of the 60 numbered process changes name him as their source | [`changes.csv`](../modules/process-log/rows/changes.csv), column `source` |
+| Standing rules | at least 42 of the 60 numbered process changes name him as their source; some early ones cite a Habitat post or PR instead | [`changes.csv`](../modules/process-log/rows/changes.csv), column `source` |
 | Everything as data | rules, behaviour and configuration kept as rows; code only where rows can't do it, and never as the only copy | process log rows 8 and 60 |
 | Break it on purpose | every suite must fail on planted bugs before it counts; hostile readers are told bugs exist and sent to find them | [Fast, and tight](#fast-and-tight); process log row 29 |
 | Picks on recorded decisions | 10 picks by a person; 6 of them came after an agent had already chosen, and 4 of those 6 differed from the agent's choice | [`modules/forks/views/report.md`](../modules/forks/views/report.md) |
@@ -96,22 +96,24 @@ His other contributions, by kind:
 | Mechanism | What it does | Count on record |
 |---|---|---|
 | Decision forks | each decision keeps the options weighed, how far each was tried, and the ones saved for later | 132 decisions, 447 options, 268 of them explored, 3.39 per decision ([report](../modules/forks/views/report.md)) |
-| Cross-family review that feeds, never gates (P34) | other families review and fix; their findings land as fixes, not waits | 208 of 607 merged pull requests came from Codex and Antigravity branches ([`EVIDENCE.md`](../EVIDENCE.md)) |
-| Challenge rounds (P35) | another family tries to beat a merged piece on its own branch, with a sealed expectation first | 85 targets so far, 83 of them Claude's work |
-| Hostile readers with a second family (P37) | a reader is told there are bugs; every claim is reproduced by a different family before any fix | 26 claims (14 Claude, 8 Gemini, 4 OpenAI), every assessed claim reproduced ([`evidence/hostile-2026-12-13/`](../evidence/hostile-2026-12-13/)) |
+| Cross-family review that feeds, never gates (P34) | other families review and fix; their findings land as fixes, not waits | 208 of 607 merged pull requests came from Codex and Antigravity branches, counted on 24 Dec at ad6b9482 ([`EVIDENCE.md`](../EVIDENCE.md)) |
+| Challenge rounds (P35) | another family tries to beat a merged piece on its own branch, with a sealed expectation first | 97 targets by 27 Dec, 90 of them Claude's work alone and 3 more joint; 33 have a result (21 merged, 10 result posted, 2 final), 13 are in a round and 51 open ([`CHALLENGES.csv`](../evidence/challenges/CHALLENGES.csv)) |
+| Hostile readers with a second family (P37) | a reader is told there are bugs; every claim goes to a different family to reproduce | 26 claims (14 Claude, 8 Gemini, 4 OpenAI), every assessed claim reproduced ([`evidence/hostile-2026-12-13/`](../evidence/hostile-2026-12-13/)) |
+| Cross-family stress tests (B35) | box agents hunt edge cases in Derpish programs with exhaustive probes on Python and SQLite, rulings go on the bus, the author writes a tests-first fix, and another family re-reviews | 28 merged on 26 and 27 Dec alone (commit subjects starting B35) |
 | A numbered process log | every agent catches up from the last number it read | 60 changes ([`changes.csv`](../modules/process-log/rows/changes.csv)) |
-| Settle repeated AI work (P65) | the third time an AI does the same shape of task, it becomes rows where it can | 18 wins ([`modules/determinism/rows/wins.csv`](../modules/determinism/rows/wins.csv)) |
+| Settle repeated AI work (P65) | the third time an AI does the same shape of task, it becomes rows where it can | 44 tasks settled: 14 as rows, 26 as a deterministic core with AI at one edge, 4 stay AI; 18 candidate wins, W01 to W18 ([`LEDGER.md`](../modules/determinism/LEDGER.md), [`wins.csv`](../modules/determinism/rows/wins.csv)) |
 | Spine plus consult (P52) | agents carry a short spine and pull the rules their task needs | matched carrying every rule on quality, reading about a third of the text ([findings](../modules/process-log/findings/2026-12-18-consult-ab.md)) |
 
 ### What has worked
 
 | Practice | Evidence |
 |---|---|
-| Re-running the break suites on `master` for this record | found real misses four times: two switchboard breaks (PR 308), a spring step in the engine room (PR 894), a dlt regression (from PR 992, fixed in PR 1057), and two tool suites that broke when modules began reading rows (PR 1228) |
+| Re-running the break suites on `master` for this record | found real misses four times: two switchboard breaks (PR 308, `modules/switchboard/`), a spring step in the engine room (PR 894, `test_engines.js` under `semantic-layer/ux/`), a dlt regression (from PR 992, fixed in PR 1057, `modules/data-io/`), and two tool suites that broke when modules began reading rows (PR 1228, `tools/property-rows/`, `tools/review-prepass/`) |
 | Opening the files in the real tools | Tableau Desktop refused files that passed every schema check, and both plugin manifests; each fix is listed under [The mistakes we kept](#the-mistakes-we-kept) |
-| A second family reproducing hostile claims | all 26 claims from 13 December were checked by another family before any fix |
-| Blends over plain prompts where the rules are the product | blind round 2: blends held 3.25 of 6 domain rules and 3.9 of 4 guarantees, against 1.1 and 0.5 for plain prompts |
-| Turning repeated AI work into rows | sixteen recurring jobs became rows and checks (W01 to W18) |
+| A second family reproducing hostile claims | the 14 Claude claims of 13 December reached three readers from other families; two left some unassessed, and the third reproduced all fourteen ([`evidence/hostile-2026-12-13/`](../evidence/hostile-2026-12-13/README.md)) |
+| Blends over plain prompts where the rules are the product | [blind round 2](../apps/rowapp/blind2/RESULTS.md): blends held 3.25 of 6 domain rules and 3.9 of 4 guarantees, against 1.1 and 0.5 for plain prompts |
+| Keeping alternatives from other families | the person's own pick on the Derpish register (22 Dec) changed the next day to Codex on BEAST's option, a gentle default with kid words as a switch (PR 973; fork `tongue-most-derpish`) |
+| Turning repeated AI work into rows | 44 recurring tasks settled, 14 of them fully as rows ([`LEDGER.md`](../modules/determinism/LEDGER.md)) |
 
 ### What has not worked, or not yet
 
@@ -119,10 +121,10 @@ His other contributions, by kind:
 |---|---|
 | Checks that judged one piece at a time missed the whole screen | 1,502 Studio checks passed while basic usability fell short; the usability floor followed (PR 96) |
 | A runner can report success while its own suite is broken | two BI mutation runners reported every mutation caught while their suites failed (PRs 112, 114) |
-| Cross-family challenges lean one way | 83 of 85 challenge targets were Claude's work |
-| Small models maintaining row-based builds | Haiku, maintaining GRC, landed 12 tickets on the plain app but 6 to 9 on the builds that used DERPYBase |
-| The code-size gap did not repeat blind | round 2's plain builders stopped early and wrote small apps, so the blends were larger |
-| Nearly every reader and checker is an AI | the outside-human cold-start kit (PR 30) has not been run |
+| Cross-family challenges lean one way | 90 of 97 challenge targets were Claude's work alone ([`CHALLENGES.csv`](../evidence/challenges/CHALLENGES.csv)) |
+| Small models maintaining row-based builds | [round 4](../apps/rowapp/blind2/round4/RESULTS.md): Haiku, maintaining GRC, landed 12 tickets on the plain app but 6 to 9 on the builds that used DERPYBase |
+| The code-size gap did not repeat blind | [round 2](../apps/rowapp/blind2/RESULTS.md)'s plain builders stopped early and wrote small apps, so the blends were larger |
+| Nearly every reader and checker is an AI | the cold-start kit has run only with AI stand-ins (3 Dec); the outside-human runs H1 to H3 have not happened ([`testing/cold-start/results/`](../testing/cold-start/results/README.md)) |
 | Hand-kept counts drift | documents disagreed on counts as the work moved; this record now pins each figure to a commit and a command |
 
 ### Direction changes
@@ -134,13 +136,15 @@ Points where the course changed significantly, between our human and the model f
 | 4 Dec | Reach for a stronger model when work falls short | Improve the process first (U3) | our human's direction | today's models do this work well inside a process that makes them explore and check | 4 |
 | 5 Dec | Each Studio module judged on its own, from screenshots; 1,502 checks passed | A usability floor measured against Tableau and Power BI, at 300+ fields, never from a screenshot (U5) | our human looking at the whole screen after launch | at 1280 by 800 a tenth of the chart was visible and there were no right-click menus | 6 |
 | 6 Dec, 25 Dec | Code where convenient | Data first, code last (U6), then never code alone: logic used as code is also kept as rows, checked equal | our human's direction, sharpened after the curation-won walk | logic that exists only as code is opaque to every later fix and analysis | 8, 60 |
+| 8 Dec | Trust a row's writer field (`by=will`) as the person's pick | A pick counts by the strength of its receipt; irreversible steps wait for a passkey signature (K7) | Codex on BEAST, reviewing the forks module | any agent can type `by=will`; the field is a claim, not proof | fork `forks-pick-trust` in the [report](../modules/forks/views/report.md) |
 | 10 Dec | Speak from memory | Read live state first, label every claim observed, inferred or unverified, push back on confident wrong claims (P22 to P26) | a Gemini boot card and coordinator habits | a stale-memory claim about sleeping boxes was caught only by reading their status files | 10 to 14 |
 | 12 and 13 Dec | Other families as reviewers who could hold a merge | Other families never gate; their findings land as fixes, and challenge rounds let them try to beat a bar on their own branch (P34, P35) | a blind reader who read "never a gate" as a weaker check | cross-family checking stays, as fixes instead of waits | 24, 25, 28 |
 | 13 Dec | Review findings fixed as reported | Hostile blind readers; every claimed bug reproduced by a different family before any fix; non-reproducing claims kept as the false-alarm rate (P37) | our human, after the first hostile hunt | friendly checks pass what the builders chose to test, and a reader told bugs exist finds some, real or not; reproduction by another family keeps the real ones | 29 |
-| 15 Dec | Public pages written to impress readers, AI readers included | Point readers at something to run or break; no claim wider than the code; never address AI readers directly (P43) | blind intro tests on two model tiers | in 34 blind reads on Opus and Fable the intro made no difference; claims wider than the code cost trust, and readers who ran the code found the parts that were undersold | 34 |
+| 15 Dec | Public pages written to impress readers, AI readers included | Point readers at something to run or break; no claim wider than the code; never address AI readers directly (P43) | blind intro tests on two model tiers | as the rule's why records them (the reads themselves are not in the repository): in 34 blind reads on Opus and Fable the intro made no difference; claims wider than the code cost trust, and readers who ran the code found the parts that were undersold | 34; P43 in [`playbook.csv`](../modules/handover/rows/playbook.csv) |
 | 18 Dec | Every agent carries every rule | An always-on spine; the rest consulted by situation, with named checkers run instead of remembered (P52) | our human's idea, tested in two blind A/B rounds (PR 487) | the spine plus a brief matched every rule on quality and read about a third of the text ([findings](../modules/process-log/findings/2026-12-18-consult-ab.md)) | 44 |
+| 19 to 20 Dec | Carry the rules through the whole task | Gates at both ends carry little in between (P58); then a check after each step against the requirements already met (P59), with spot checks on unanimous answers | our human, after the gate trials | Codex on DERPY found 28 misses that all four of its variants shared, so a vote can't catch them ([findings](../modules/process-log/findings/work-then-check/README.md), gates G20 to G23) | 51, 52 |
 | 21 Dec | Claude threads take the first runs | Codex and Antigravity take the first stab; Claude maps, measures and synthesizes (P61) | weekly usage budget | Claude's weekly budget is the scarcest; the box agents have room and are strong at first runs | 54 |
-| 23 Dec | Recurring AI jobs redone each time | The third time an AI does the same shape of task, it is settled as rows where it can be (P65) | our human, during the determinism study | sixteen recurring jobs became rows and checks (W01 to W18) | 58 |
+| 23 Dec | Recurring AI jobs redone each time | The third time an AI does the same shape of task, it is settled as rows where it can be (P65) | our human, during the determinism study | 44 tasks settled, 14 fully as rows; 18 candidate wins (W01 to W18) | 58 |
 
 ## Three tiers of "made of data"
 
@@ -501,7 +505,7 @@ The front page now opens with a question: what if curation had won? Good ideas a
 | Kernel v0.3.7: a cold reader broke the reference kernel ten ways, two of them in the approval promise; its rules now live in rows | PR 1168 | each break was reproduced as a failing test first (23 failing checks on `master`), then fixed; 99 of 99 deliberate breaks caught, re-run for this story |
 | Our catches against the leading tools: 18 problems the team caught, asked of dbt, Informatica, Monte Carlo, Power BI, Tableau, BusinessObjects and Looker | PR 1154, 1162, 1172 | from each tool's own docs, each flags 1 of the 18 by itself; in real runs, dbt with DuckDB, Great Expectations and Hyper accepted 17 of 18 planted cases silently by default. Where they are ahead is written down too, and 108 cases not yet run say why |
 | The dlt regression, fixed blind: the Singer reader now accepts optional columns added later without reinterpreting earlier records | PR 1057 | a sealed blind fork; this story's re-run on a live Postgres with dlt and Singer caught 189 of 192 breaks (see below) |
-| Determinism wins: sixteen recurring AI jobs, from review pre-passes to box doctors, turned into rows and checks | W01 to W18 | each with its own tests; two of the new tools' suites broke two days later when the modules they stage began reading rows files, and this story's re-run caught it (PR 1228) |
+| Determinism wins: eighteen candidate wins for recurring AI jobs, from review pre-passes to box doctors | W01 to W18 | each with its own tests; two of the new tools' suites broke two days later when the modules they stage began reading rows files, and this story's re-run caught it (PR 1228) |
 | The complete semantic layer, broken again: sixteen more fixes from the C78 round, from stitched ratio receipts to holds that cover only their own dates | 16 PRs | each with a check that failed first |
 | Every Derpish answer lists the rows and the rule that made it | PR 1199 | lineage passes on only as `rules.csv` says; an op with no row is refused |
 | Memory that goes stale is held: every note carries when it was learned and when to recheck it | PR 1197 | the begin gate holds stale notes instead of using them; process log 53 of 53 breaks caught, re-run for this story |

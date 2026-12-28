@@ -67,8 +67,8 @@ desk row,games/judged events,6,valid,keep,names|usable label
 desk row,games/judged events,7,size,count,valid
 desk row,games/judged events,8,known,is,size|1
 desk row,games/judged events,9,who,either,"known|label|""<name>"""
-desk row,games/judged events,10,prefix,new row,"""1 prefix""|""missing entry """
-desk row,games/judged events,11,parts,with,"prefix|""2 label""|who"
+desk row,games/judged events,10,start,new row,"""1 start""|""missing entry """
+desk row,games/judged events,11,parts,with,"start|""2 label""|who"
 desk row,games/judged events,12,reason,values of,parts
 desk row,games/judged events,13,issue,unsure as,"""missing""|reason"
 desk row,games/judged events,14,flagged,with,"row|""entry""|issue"

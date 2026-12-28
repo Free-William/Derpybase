@@ -93,20 +93,37 @@ def first(*values):
     return MISSING
 
 
+def _step_sets_pytest_addopts(*envs):
+    """True when workflow/job/step env sets a non-empty PYTEST_ADDOPTS (or uses a non-mapping env)."""
+    effective = None
+    for m in envs:
+        if m is None:
+            continue
+        if not isinstance(m, dict):
+            return True
+        for k, v in m.items():
+            if isinstance(k, str) and k.upper() == "PYTEST_ADDOPTS":
+                effective = v
+    return effective is not None and (not isinstance(effective, str) or effective.strip() != "")
+
+
 def workflow_steps(text):
-    """(step, folder, shell) for every step of every YAML document in text, as a YAML parser reads it. Each comes
-    from the step, else its job's defaults.run, else the workflow's; the shell, failing those, from the runner
-    (bash on a plain non-Windows runs-on). None means this reading can't know it. A document that doesn't parse
-    names nothing. A bare list of steps, or one step, also reads (for tests), as bash from the repo root."""
+    """(step, folder, shell, pytest_env_dirty) for every step of every YAML document in text, as a YAML parser reads it.
+    Each comes from the step, else its job's defaults.run, else the workflow's; the shell, failing those, from the
+    runner (bash on a plain non-Windows runs-on). None means this reading can't know it. pytest_env_dirty is True
+    when workflow, job, or step env sets a non-empty PYTEST_ADDOPTS (or an opaque env mapping). A document that
+    doesn't parse names nothing. A bare list of steps, or one step, also reads (for tests), as bash from the repo root."""
     try:
         docs = list(yaml.safe_load_all(text))
     except yaml.YAMLError:
         return []
     out = []
     for doc in docs:
+        doc_env = None
         if isinstance(doc, list):
             jobs = [({"runs-on": "ubuntu-latest"}, doc)]
         elif isinstance(doc, dict) and isinstance(doc.get("jobs"), dict):
+            doc_env = doc.get("env")
             jobs = [(j, j.get("steps") or []) for j in doc["jobs"].values() if isinstance(j, dict)]
         elif isinstance(doc, dict) and "run" in doc:
             jobs = [({"runs-on": "ubuntu-latest"}, [doc])]
@@ -120,6 +137,7 @@ def workflow_steps(text):
                 runs_on = next((o for o in legs if isinstance(o, str) and "$" not in o and "windows" not in o.lower()),
                                None) if isinstance(legs, list) else None  # one plain non-Windows leg is enough
             plain = isinstance(runs_on, str) and "$" not in runs_on and "windows" not in runs_on.lower()
+            job_env = job.get("env") if isinstance(job, dict) else None
             for st in job_steps if isinstance(job_steps, list) else []:
                 if not (isinstance(st, dict) and isinstance(st.get("run"), str)):
                     continue
@@ -129,8 +147,10 @@ def workflow_steps(text):
                 shell = first(run_default(own, "shell"), run_default(job, "shell"), run_default(doc, "shell"))
                 if shell == "bash":
                     shell = "bash-explicit"  # bash --noprofile --norc -eo pipefail {0}
+                pytest_env_dirty = _step_sets_pytest_addopts(doc_env, job_env, st.get("env"))
                 out.append((st, "" if folder is MISSING else folder,
-                            ("bash" if plain else None) if shell is MISSING else shell))
+                            ("bash" if plain else None) if shell is MISSING else shell,
+                            pytest_env_dirty))
     return out
 
 
@@ -275,9 +295,37 @@ def lists(script):
     return out
 
 
-def runs(words):
+ENV_ASSIGN_NAME = re.compile(r"^[A-Za-z_]\w*=")
+
+
+def _is_pytest_addopts_assign(word):
+    if "=" not in word:
+        return False
+    name, val = word.split("=", 1)
+    return name.upper() == "PYTEST_ADDOPTS" and val.strip() != ""
+
+
+def _sets_pytest_addopts_in_shell(words):
+    """True when a shell command assigns or exports PYTEST_ADDOPTS for subsequent commands in the step."""
+    if not words:
+        return False
+    if all(ENV_ASSIGN_NAME.match(w) for w in words):
+        return any(_is_pytest_addopts_assign(w) for w in words)
+    i = 0
+    while i < len(words) and ENV.match(words[i]):
+        i += 1
+    if i < len(words) and words[i] in ("export", "declare", "typeset"):
+        for w in words[i + 1:]:
+            if w.upper() == "PYTEST_ADDOPTS" or _is_pytest_addopts_assign(w):
+                return True
+    return False
+
+
+def runs(words, allow_pytest=True):
     """The paths (relative to the step's folder) a command plainly runs in full; none if anything is unclear."""
     while words and ENV.match(words[0]):
+        if _is_pytest_addopts_assign(words[0]):
+            allow_pytest = False
         words = words[1:]  # NAME=value prefixes
     if not words or not PYTHON.match(posixpath.basename(words[0])) and words[0] != "pytest":
         return []
@@ -289,6 +337,8 @@ def runs(words):
             i += 2 if words[i] in PY_VALUE_FLAGS else 1  # the interpreter's own options (-W ignore, -u, ...)
         if words[i:i + 2] in (["-m", "pytest"], ["-m", "unittest"]):
             kind, i = words[i + 1], i + 2
+    if kind == "pytest" and not allow_pytest:
+        return []
     out, rest = [], list(words[i:])
     while rest:
         w = rest.pop(0)
@@ -350,7 +400,7 @@ def plain_cd(words):
 def named_in_workflows(path, text):
     """True when some step plainly runs the whole test file at path, so that its failure fails the step (see the
     reading above). Paths compare in git's forward-slash form on every OS."""
-    for step, here, shell in workflow_steps(text):
+    for step, here, shell, pytest_env_dirty in workflow_steps(text):
         if shell not in ("bash", "sh", "bash-explicit") or here is None:
             continue  # another shell, or a folder or shell this reading can't know
         here = posixpath.normpath(here) if here else ""
@@ -368,10 +418,14 @@ def named_in_workflows(path, text):
             if opaque:
                 if any(c and c[0] in ("cd", "pushd", "popd") for _, p in members for c in p):
                     here = None
+                if any(_sets_pytest_addopts_in_shell(c) for _, p in members for c in p):
+                    pytest_env_dirty = True
                 continue
             if ending == "&" or any(op not in ("", "&&") for op, _ in members):
                 if any(w and w[0] in ("cd", "pushd", "popd") for _, p in members for w in p):
                     here = None
+                if any(_sets_pytest_addopts_in_shell(w) for _, p in members for w in p):
+                    pytest_env_dirty = True
                 continue  # || or a background job: a failure may be swallowed or never seen
             # Under bash -e a failure inside an && list stops the step only in its final pipeline, or anywhere in
             # it when it is the script's last list (its status becomes the script's). A pipeline's status is its
@@ -381,6 +435,8 @@ def named_in_workflows(path, text):
             heads_cd = all(len(p) == 1 and p[0] and plain_cd(p[0]) for _, p in members[:-1])
             for i, (_, pipe) in enumerate(members):
                 decides = last or (i == len(members) - 1 and heads_cd)
+                if any(_sets_pytest_addopts_in_shell(w) for w in pipe if w):
+                    pytest_env_dirty = True
                 if len(pipe) == 1 and pipe[0] and pipe[0][0] in ("cd", "pushd", "popd"):
                     here = posixpath.normpath(posixpath.join(here, pipe[0][1])) if here is not None and plain_cd(pipe[0]) else None
                     continue
@@ -394,7 +450,7 @@ def named_in_workflows(path, text):
                         continue  # variables and globs: not plain
                     if k < len(pipe) - 1 and shell != "bash-explicit":
                         continue
-                    for t in runs(words):
+                    for t in runs(words, allow_pytest=not pytest_env_dirty):
                         if posixpath.normpath(posixpath.join(here, t)) == path:
                             return True
     return False
@@ -448,7 +504,10 @@ CLASS_PREFIX = "Test"
 PYTEST_ASYNC_WARNING_FILTER = "error:async def functions are not natively supported"
 PYTEST_EXIT5_REQUIRES_ZERO_COLLECTED = True
 PYTEST_RECEIPT_REQUIRED = True
-LINT_RULES = ("import_time_exit", "forced_process_exit")
+PYTEST_ZERO_DESELECTED_REQUIRED = True
+PYTEST_MODULE_SKIP_FAILS_CLOSED = True
+PYTEST_ADDOPTS_STRIPPED = True
+LINT_RULES = ("import_time_exit", "forced_process_exit", "stale_script_only_row")
 
 
 def _is_main_guard(node):
@@ -731,16 +790,22 @@ def lint_test_file(body):
     return findings
 
 
+def _has_import_time_exit(body):
+    """True when lint_test_file reports an import_time_exit finding (required for a script-only.csv row to stay active)."""
+    return any(rule == "import_time_exit" for rule, _, _ in lint_test_file(body))
+
+
 def run_commands(path, repo=REPO, script_only=None):
     """How to run a file from the repository root.
-    Static AST inspection never suppresses pytest: only explicit rows in rows/script-only.csv run script-only.
-    Every other file runs pytest (with the collection-count and receipt hook); files with an AST __main__ guard
-    (or without static pytest symbols, or with a SyntaxError) also run as a script first."""
+    Static AST inspection never suppresses pytest: only explicit rows in rows/script-only.csv whose file still
+    has an import_time_exit finding run script-only (a stale row whose exit was moved behind __main__ falls back
+    to running pytest too). Every other file runs pytest (with the collection-count and receipt hook); files with
+    an AST __main__ guard (or without static pytest symbols, or with a SyntaxError) also run as a script first."""
     rostered = _default_script_only(repo) if script_only is None else script_only
-    if script_only_for(path, rostered) is not None:
-        return [[sys.executable, path]]
     with open(os.path.join(repo, path), encoding="utf-8") as f:
         body = f.read()
+    if script_only_for(path, rostered) is not None and _has_import_time_exit(body):
+        return [[sys.executable, path]]
     try:
         has_main, has_pytest_items = _file_shape(body)
     except SyntaxError:
@@ -755,88 +820,108 @@ def run_commands(path, repo=REPO, script_only=None):
 
 
 _PYTEST_HARNESS = r"""
-import json, os, sys, pytest
+def _unrun_main():
+    import json, os, sys, pytest
 
-receipt_path = os.environ.pop("_UNRUN_PYTEST_RECEIPT", "")
-args = sys.argv[1:]
-target = args[-1] if args else ""
-sys.argv = [target] if target else [""]
+    globals().pop("_unrun_main", None)
+    receipt_path = os.environ.pop("_UNRUN_PYTEST_RECEIPT", "")
+    args = sys.argv[1:]
+    target = args[-1] if args else ""
+    sys.argv = [target] if target else [""]
 
-class _ReceiptPlugin:
-    def __init__(self):
-        self.collected = None
-        self.passed = 0
-        self.failed = 0
-        self.skipped = 0
-        self.errors = 0
-        self.xfailed = 0
-        self.xpassed = 0
-        self._finished = set()
+    class _ReceiptPlugin:
+        def __init__(self):
+            self.collected = None
+            self.deselected = 0
+            self.collection_skipped = 0
+            self.passed = 0
+            self.failed = 0
+            self.skipped = 0
+            self.errors = 0
+            self.xfailed = 0
+            self.xpassed = 0
+            self._finished = set()
 
-    def pytest_collection_finish(self, session):
-        self.collected = len(session.items)
+        def pytest_deselected(self, items):
+            self.deselected += len(items)
 
-    def pytest_runtest_logreport(self, report):
-        if report.when == "call":
-            self._finished.add(report.nodeid)
-            wasxfail = hasattr(report, "wasxfail")
-            if report.failed:
-                self.failed += 1
-            elif report.skipped:
-                if wasxfail:
-                    self.xfailed += 1
-                else:
-                    self.skipped += 1
-            elif report.passed:
-                if wasxfail:
-                    self.xpassed += 1
-                else:
-                    self.passed += 1
-        elif report.when == "setup":
-            if report.failed:
+        def pytest_collectreport(self, report):
+            if report.skipped:
+                self.collection_skipped += 1
+
+        def pytest_collection_finish(self, session):
+            self.collected = len(session.items)
+
+        def pytest_runtest_logreport(self, report):
+            if report.when == "call":
                 self._finished.add(report.nodeid)
+                wasxfail = hasattr(report, "wasxfail")
+                if report.failed:
+                    self.failed += 1
+                elif report.skipped:
+                    if wasxfail:
+                        self.xfailed += 1
+                    else:
+                        self.skipped += 1
+                elif report.passed:
+                    if wasxfail:
+                        self.xpassed += 1
+                    else:
+                        self.passed += 1
+            elif report.when == "setup":
+                if report.failed:
+                    self._finished.add(report.nodeid)
+                    self.errors += 1
+                elif report.skipped:
+                    self._finished.add(report.nodeid)
+                    if hasattr(report, "wasxfail"):
+                        self.xfailed += 1
+                    else:
+                        self.skipped += 1
+            elif report.when == "teardown" and report.failed:
                 self.errors += 1
-            elif report.skipped:
-                self._finished.add(report.nodeid)
-                if hasattr(report, "wasxfail"):
-                    self.xfailed += 1
-                else:
-                    self.skipped += 1
-        elif report.when == "teardown" and report.failed:
-            self.errors += 1
 
-plugin = _ReceiptPlugin()
-rc = int(pytest.main(args, plugins=[plugin]))
-if receipt_path:
-    payload = {
-        "rc": rc,
-        "collected": plugin.collected,
-        "finished": len(plugin._finished),
-        "passed": plugin.passed,
-        "failed": plugin.failed,
-        "skipped": plugin.skipped,
-        "errors": plugin.errors,
-        "xfailed": plugin.xfailed,
-        "xpassed": plugin.xpassed,
-    }
-    with open(receipt_path, "w", encoding="utf-8") as _f:
-        json.dump(payload, _f)
-sys.stdout.flush()
-sys.stderr.flush()
-sys.exit(rc)
+    plugin = _ReceiptPlugin()
+    rc = int(pytest.main(args, plugins=[plugin]))
+    if receipt_path:
+        payload = {
+            "rc": rc,
+            "collected": plugin.collected,
+            "deselected": plugin.deselected,
+            "collection_skipped": plugin.collection_skipped,
+            "finished": len(plugin._finished),
+            "passed": plugin.passed,
+            "failed": plugin.failed,
+            "skipped": plugin.skipped,
+            "errors": plugin.errors,
+            "xfailed": plugin.xfailed,
+            "xpassed": plugin.xpassed,
+        }
+        with open(receipt_path, "w", encoding="utf-8") as _f:
+            json.dump(payload, _f)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    sys.exit(rc)
+
+_unrun_main()
 """
 
 
 def _run_pytest_with_receipt(cmd, cwd, timeout, ran_script):
-    """Run a single pytest invocation in an isolated subprocess with a private unspoofable receipt file.
-    Exit 5 becomes 0 ONLY when ran_script is True AND pytest_collection_finish recorded collected == 0
-    (unknown/None or > 0 fails). Exit 0 also requires a valid complete receipt (catching atexit/Thread
-    os._exit and pytest.exit(returncode=0) truncation)."""
+    """Run a single pytest invocation in an isolated subprocess with a private temp receipt file (kept out of
+    stdout and __main__ globals; fails closed on accidental forced exits, deselection, module-level collection
+    skips, and truncation). Inherited PYTEST_ADDOPTS is stripped from the subprocess environment.
+    Exit 5 becomes 0 ONLY when ran_script is True AND pytest_collection_finish recorded collected == 0 with
+    deselected == 0 and collection_skipped == 0 (preserving original pytest rc in receipt for diagnosis)."""
     idx = cmd.index("pytest")
     pytest_args = cmd[idx + 1:]
     with tempfile.TemporaryDirectory() as td:
         receipt_file = os.path.join(td, "receipt.json")
-        env = dict(os.environ, _UNRUN_PYTEST_RECEIPT=receipt_file)
+        if PYTEST_ADDOPTS_STRIPPED:
+            env = {k: v for k, v in os.environ.items() if k.upper() != "PYTEST_ADDOPTS"}
+        else:
+            env = dict(os.environ)
+        env["_UNRUN_PYTEST_RECEIPT"] = receipt_file
         run_cmd = [cmd[0], "-c", _PYTEST_HARNESS] + pytest_args
         try:
             res = subprocess.run(
@@ -861,6 +946,8 @@ def _run_pytest_with_receipt(cmd, cwd, timeout, ran_script):
     rc = res.returncode
     stderr = res.stderr or ""
     collected = receipt.get("collected") if isinstance(receipt, dict) else None
+    deselected = receipt.get("deselected") if isinstance(receipt, dict) else None
+    collection_skipped = receipt.get("collection_skipped") if isinstance(receipt, dict) else None
     finished = receipt.get("finished") if isinstance(receipt, dict) else None
 
     if rc == 5:
@@ -871,8 +958,20 @@ def _run_pytest_with_receipt(cmd, cwd, timeout, ran_script):
             and receipt.get("rc") == 5
             and type(collected) is int
             and collected == 0
+            and (not PYTEST_ZERO_DESELECTED_REQUIRED or (type(deselected) is int and deselected == 0))
+            and (not PYTEST_MODULE_SKIP_FAILS_CLOSED or (type(collection_skipped) is int and collection_skipped == 0))
         ):
             rc = 0
+        elif isinstance(deselected, int) and deselected > 0:
+            note = "[unrun] pytest exited 5 with deselected=%d (collected=%r, ran_script=%s)" % (
+                deselected, collected, ran_script,
+            )
+            stderr = (stderr + "\n" + note).lstrip("\n")
+        elif isinstance(collection_skipped, int) and collection_skipped > 0:
+            note = "[unrun] pytest exited 5: module skipped at collection (collection_skipped=%d, collected=%r, ran_script=%s)" % (
+                collection_skipped, collected, ran_script,
+            )
+            stderr = (stderr + "\n" + note).lstrip("\n")
         else:
             note = "[unrun] pytest exited 5 with collected=%r (ran_script=%s)" % (collected, ran_script)
             stderr = (stderr + "\n" + note).lstrip("\n")
@@ -885,6 +984,14 @@ def _run_pytest_with_receipt(cmd, cwd, timeout, ran_script):
             rec_rc = receipt.get("rc")
             rc = int(rec_rc) if isinstance(rec_rc, int) and rec_rc != 0 else 1
             note = "[unrun] pytest recorded rc=%r before process exited 0 (possible atexit os._exit)" % (rec_rc,)
+            stderr = (stderr + "\n" + note).lstrip("\n")
+        elif PYTEST_ZERO_DESELECTED_REQUIRED and (type(deselected) is not int or deselected > 0):
+            rc = 1
+            note = "[unrun] pytest exited 0 with deselected=%r items (filtered run)" % (deselected,)
+            stderr = (stderr + "\n" + note).lstrip("\n")
+        elif PYTEST_MODULE_SKIP_FAILS_CLOSED and (type(collection_skipped) is not int or collection_skipped > 0):
+            rc = 1
+            note = "[unrun] pytest exited 0 with collection_skipped=%r (module skipped at collection)" % (collection_skipped,)
             stderr = (stderr + "\n" + note).lstrip("\n")
         elif type(collected) is not int or not isinstance(finished, int) or finished < collected:
             rc = 1
@@ -904,7 +1011,7 @@ def format_receipt(receipt):
         return "[script-only]"
     c = receipt.get("collected")
     parts = ["collected=%s" % ("?" if c is None else c), "passed=%d" % receipt.get("passed", 0)]
-    for k in ("failed", "skipped", "errors", "xfailed", "xpassed"):
+    for k in ("failed", "skipped", "errors", "xfailed", "xpassed", "deselected", "collection_skipped"):
         v = receipt.get(k, 0)
         if v:
             parts.append("%s=%d" % (k, v))
@@ -946,14 +1053,22 @@ def main(argv=None):
     script_only = load_script_only()
     run, skipped = plan(tracked_tests(), workflow_text(), skips)
     if a.list:
+        n_so = 0
         for p in run:
-            kinds = "+".join("pytest" if "pytest" in c else "script" for c in run_commands(p, REPO, script_only))
+            cmds = run_commands(p, REPO, script_only)
+            kinds = "+".join("pytest" if "pytest" in c else "script" for c in cmds)
             so = script_only_for(p, script_only)
-            note = "  (script-only: %s; until: %s)" % (so["why"], so["until"]) if so else ""
+            if so is not None:
+                if kinds == "script":
+                    n_so += 1
+                    note = "  (script-only: %s; until: %s)" % (so["why"], so["until"])
+                else:
+                    note = "  (STALE script-only row: no import_time_exit; remove from rows/script-only.csv)"
+            else:
+                note = ""
             print("run   %-13s %s%s" % (kinds, p, note))
         for p, r in skipped:
             print("skip  %s  (%s: %s)" % (p, r["kind"], r["why"]))
-        n_so = sum(1 for p in run if script_only_for(p, script_only) is not None)
         print("%d to run (%d script-only via rows/script-only.csv), %d skipped by rows/skip.csv" % (len(run), n_so, len(skipped)))
         return 0
     if a.lint:
@@ -971,12 +1086,35 @@ def main(argv=None):
                     tag = "WARN"
                     unrostered += 1
                 print("%s  %s:%d  %s  %s" % (tag, p, lineno, rule, detail))
+        for so in script_only:
+            full = os.path.join(REPO, so["path"])
+            if not os.path.isfile(full):
+                total += 1
+                unrostered += 1
+                print("WARN  %s:1  stale_script_only_row  rostered file missing (until: %s)" % (so["path"], so["until"]))
+            else:
+                with open(full, encoding="utf-8") as f:
+                    if not _has_import_time_exit(f.read()):
+                        total += 1
+                        unrostered += 1
+                        print(
+                            "WARN  %s:1  stale_script_only_row  rostered in rows/script-only.csv but has no import_time_exit (until: %s)"
+                            % (so["path"], so["until"])
+                        )
         print("%d lint findings across %d scheduled files (%d unrostered)" % (total, len(run), unrostered))
         return 1 if unrostered else 0
     failed = []
-    totals = {"collected": 0, "passed": 0, "failed": 0, "skipped": 0, "errors": 0, "script_only": 0}
+    totals = {
+        "collected": 0, "passed": 0, "failed": 0, "skipped": 0, "errors": 0,
+        "deselected": 0, "collection_skipped": 0, "script_only": 0,
+    }
     for p in run:
         t0 = time.time()
+        so = script_only_for(p, script_only)
+        if so is not None:
+            with open(os.path.join(REPO, p), encoding="utf-8") as f:
+                if not _has_import_time_exit(f.read()):
+                    print("WARN  stale rows/script-only.csv entry %s (no import_time_exit; running pytest too)" % p)
         res, where = attempt(p, REPO, a.timeout, REPO, script_only), ""
         if res.returncode:
             # Some older suites open their rows by a path relative to their own folder; try them there too.
@@ -990,7 +1128,7 @@ def main(argv=None):
             else:
                 if isinstance(rec.get("collected"), int):
                     totals["collected"] += rec["collected"]
-                for k in ("passed", "failed", "skipped", "errors"):
+                for k in ("passed", "failed", "skipped", "errors", "deselected", "collection_skipped"):
                     totals[k] += rec.get(k, 0)
         tail = (res.stdout + res.stderr).strip().splitlines()[-1:] or [""]
         print(
@@ -1001,11 +1139,16 @@ def main(argv=None):
             failed.append((p, res.stdout + res.stderr))
     for p, log in failed:
         print("\n==== %s\n%s" % (p, log[-4000:]))
+    extra = ""
+    if totals["deselected"]:
+        extra += " deselected=%d" % totals["deselected"]
+    if totals["collection_skipped"]:
+        extra += " collection_skipped=%d" % totals["collection_skipped"]
     print(
-        "\n%d run, %d failed, %d skipped by rows/skip.csv (%d script-only; pytest totals: collected=%d passed=%d skipped=%d failed=%d errors=%d)"
+        "\n%d run, %d failed, %d skipped by rows/skip.csv (%d script-only; pytest totals: collected=%d passed=%d skipped=%d failed=%d errors=%d%s)"
         % (
             len(run), len(failed), len(skipped), totals["script_only"],
-            totals["collected"], totals["passed"], totals["skipped"], totals["failed"], totals["errors"],
+            totals["collected"], totals["passed"], totals["skipped"], totals["failed"], totals["errors"], extra,
         )
     )
     return 1 if failed else 0

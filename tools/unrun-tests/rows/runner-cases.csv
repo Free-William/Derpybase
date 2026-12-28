@@ -879,3 +879,37 @@ def test_later():
 if __name__ == ""__main__"":
     print(""script passed"")
 "
+claude6_forge_main_receipt,pytest_receipt_integrity,test_forge_main.py,pytest,fail,without writing receipt|AttributeError,without writing receipt|receipt_path,Keeping receipt_path out of __main__ globals blocks __main__.receipt_path forgery before os._exit(0) (PR 82 claude-derpy probe6 #1),"import json, os, sys
+def test_forge():
+    p = getattr(sys.modules['__main__'], 'receipt_path', None)
+    if p:
+        with open(p, 'w') as f:
+            json.dump({'rc': 0, 'collected': 1, 'deselected': 0, 'collection_skipped': 0, 'finished': 1, 'passed': 1, 'failed': 0, 'skipped': 0, 'errors': 0, 'xfailed': 0, 'xpassed': 0}, f)
+    os._exit(0)
+"
+claude6_zero_plugin_failed,pytest_receipt_integrity,test_zero_plugin.py,pytest,fail,test_zero_plugin.py::test_fail,AssertionError,Keeping plugin out of __main__ globals and using pytest rc prevents zeroing plugin.failed (PR 82 claude-derpy probe6 #2),"import sys
+def test_fail():
+    pl = getattr(sys.modules['__main__'], 'plugin', None)
+    if pl is not None:
+        pl.failed = 0
+    assert False
+"
+claude6_module_skip,pytest_module_skip_fails_closed,test_mod_skip.py,pytest,fail,module skipped at collection,module skipped at collection,Pure-pytest file with pytest.skip(allow_module_level=True) fails closed with explicit collection-skip diagnostic (PR 82 claude-derpy probe6 #3),"import pytest
+pytest.skip(""optional dep missing"", allow_module_level=True)
+def test_hidden():
+    assert False
+"
+claude6_importorskip,pytest_module_skip_fails_closed,test_importorskip.py,pytest,fail,module skipped at collection,module skipped at collection,Pure-pytest file with pytest.importorskip on missing module fails closed with explicit collection-skip diagnostic (PR 82 claude-derpy probe6 #4),"import pytest
+pytest.importorskip(""nonexistent_optional_dep_c96"")
+def test_hidden():
+    assert False
+"
+adv_mixed_pytest_mod_skip,pytest_module_skip_fails_closed,test_mixed_mod_skip.py,script+pytest,fail,module skipped at collection,module skipped at collection,Mixed __main__ file that skips at module level only under pytest must NOT convert exit 5 to pass,"import sys
+if ""pytest"" in sys.modules:
+    import pytest
+    pytest.skip(""hide under pytest"", allow_module_level=True)
+def test_hidden():
+    assert False
+if __name__ == ""__main__"":
+    print(""script ok"")
+"

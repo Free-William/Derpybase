@@ -278,9 +278,16 @@ class UnrunTests(unittest.TestCase):
         rows = unrun.load_script_only()
         self.assertEqual(len(rows), 7)
         for r in rows:
-            self.assertTrue(os.path.isfile(os.path.join(unrun.REPO, r["path"])), r["path"])
+            full = os.path.join(unrun.REPO, r["path"])
+            self.assertTrue(os.path.isfile(full), r["path"])
             self.assertTrue(r["why"].strip(), r["path"])
             self.assertTrue(r["until"].strip(), r["path"])
+            with open(full, encoding="utf-8") as f:
+                findings = unrun.lint_test_file(f.read())
+            self.assertTrue(
+                any(rule == "import_time_exit" for rule, _, _ in findings),
+                f"stale rows/script-only.csv entry (no import_time_exit; delete row): {r['path']}",
+            )
         with tempfile.TemporaryDirectory() as d:
             for bad_csv in (
                 "path,why,until\na/test_x.py,reason,\n",
@@ -293,6 +300,140 @@ class UnrunTests(unittest.TestCase):
                     f.write(bad_csv)
                 with self.assertRaises(ValueError):
                     unrun.load_script_only(p)
+
+    def test_stale_script_only_row_still_runs_pytest_and_fails_lint(self):
+        # PR 82 claude-derpy probe6 #5: a rostered file that now guards its exit and adds a failing pytest test
+        # must NOT be silently skipped; run_commands falls back to script+pytest and --lint flags stale_script_only_row.
+        src = (
+            "import sys\n"
+            "def test_fail():\n"
+            "    assert False, 'stale roster caught'\n"
+            "if __name__ == '__main__':\n"
+            "    sys.exit(0)\n"
+        )
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, ".github", "workflows"), exist_ok=True)
+            os.makedirs(os.path.join(d, "tools", "unrun-tests", "rows"), exist_ok=True)
+            shutil.copy2(os.path.join(unrun.HERE, "unrun.py"), os.path.join(d, "tools", "unrun-tests", "unrun.py"))
+            with open(os.path.join(d, "tools", "unrun-tests", "rows", "skip.csv"), "w", encoding="utf-8", newline="\n") as f:
+                f.write("path,kind,why\n")
+            with open(os.path.join(d, "tools", "unrun-tests", "rows", "script-only.csv"), "w", encoding="utf-8", newline="\n") as f:
+                f.write("path,why,until\ntest_stale.py,used to exit at import,guard behind __main__\n")
+            with open(os.path.join(d, "test_stale.py"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(src)
+            rows = [{"path": "test_stale.py", "why": "used to exit at import", "until": "guard behind __main__"}]
+            cmds = unrun.run_commands("test_stale.py", d, script_only=rows)
+            self.assertEqual(len(cmds), 2)
+            res = unrun.attempt("test_stale.py", d, 60, repo=d, script_only=rows)
+            self.assertNotEqual(res.returncode, 0, res.stdout + res.stderr)
+            self.assertIn("stale roster caught", res.stdout + res.stderr)
+            subprocess.run(["git", "init", "-q"], cwd=d, check=True)
+            subprocess.run(["git", "-c", "core.autocrlf=false", "add", "-f", "."], cwd=d, check=True)
+            lint = subprocess.run(
+                [sys.executable, os.path.join("tools", "unrun-tests", "unrun.py"), "--lint"],
+                cwd=d, capture_output=True, text=True, timeout=60,
+            )
+            self.assertEqual(lint.returncode, 1, lint.stdout + lint.stderr)
+            self.assertIn("stale_script_only_row", lint.stdout)
+
+    def test_pytest_addopts_workflow_discovery_and_subprocess_sanitization(self):
+        # PR 82 codex-beast discovery review: PYTEST_ADDOPTS in workflow/job/step env, shell export/assign, or
+        # inline prefix withholds pytest coverage credit; inherited PYTEST_ADDOPTS is stripped in subprocess.
+        target = "test_witness.py"
+        base_cmd = "python3 -m pytest -q -p no:cacheprovider " + target
+        variants = [
+            ("control", "", False),
+            ("inline_collect", "--collect-only", True),
+            ("step_env", "-k ok", True),
+            ("job_env", "-k ok", True),
+            ("workflow_env", "-k ok", True),
+            ("export_collect", "--collect-only", True),
+            ("export_quoted", "-k ok", True),
+            ("assign_then_export", "--collect-only", True),
+            ("inline_quoted", "-k ok", True),
+            ("step_clears_workflow", "", False),
+        ]
+        for scope, flags, expect_scheduled in variants:
+            step = {"run": base_cmd}
+            job = {"runs-on": "ubuntu-latest", "steps": [step]}
+            doc = {"on": "push", "jobs": {"checks": job}}
+            if scope == "inline_collect":
+                step["run"] = f"PYTEST_ADDOPTS={flags} {base_cmd}"
+            elif scope == "inline_quoted":
+                step["run"] = f'PYTEST_ADDOPTS="{flags}" {base_cmd}'
+            elif scope == "export_collect":
+                step["run"] = f"export PYTEST_ADDOPTS={flags}\n{base_cmd}"
+            elif scope == "export_quoted":
+                step["run"] = f'export PYTEST_ADDOPTS="{flags}"\n{base_cmd}'
+            elif scope == "assign_then_export":
+                step["run"] = f"PYTEST_ADDOPTS={flags}\nexport PYTEST_ADDOPTS\n{base_cmd}"
+            elif scope == "step_env":
+                step["env"] = {"PYTEST_ADDOPTS": flags}
+            elif scope == "job_env":
+                job["env"] = {"PYTEST_ADDOPTS": flags}
+            elif scope == "workflow_env":
+                doc["env"] = {"PYTEST_ADDOPTS": flags}
+            elif scope == "step_clears_workflow":
+                doc["env"] = {"PYTEST_ADDOPTS": "-k ok"}
+                step["env"] = {"PYTEST_ADDOPTS": ""}
+            run, _ = unrun.plan([target], yaml.safe_dump(doc), [])
+            self.assertEqual(target in run, expect_scheduled, f"{scope}: run={run}")
+        # Script runs are unaffected by PYTEST_ADDOPTS in workflow env.
+        script_wf = {"on": "push", "env": {"PYTEST_ADDOPTS": "-k ok"},
+                     "jobs": {"checks": {"runs-on": "ubuntu-latest", "steps": [{"run": "python3 " + target}]}}}
+        run_s, _ = unrun.plan([target], yaml.safe_dump(script_wf), [])
+        self.assertNotIn(target, run_s)
+        # Inherited PYTEST_ADDOPTS in the runner's own environment must be stripped for its pytest subprocess.
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, target), "w", encoding="utf-8", newline="\n") as f:
+                f.write("def test_ok():\n    pass\ndef test_red():\n    assert False, 'not filtered'\n")
+            old = os.environ.get("PYTEST_ADDOPTS")
+            try:
+                for val in ("-k ok", "--collect-only"):
+                    os.environ["PYTEST_ADDOPTS"] = val
+                    res = unrun.attempt(target, d, 60, repo=d, script_only=[])
+                    self.assertEqual(res.returncode, 1, f"PYTEST_ADDOPTS={val}: {res.stdout + res.stderr}")
+                    self.assertIn("not filtered", res.stdout + res.stderr)
+                    self.assertEqual(res.receipt["collected"], 2)
+                    self.assertEqual(res.receipt["deselected"], 0)
+            finally:
+                if old is None:
+                    os.environ.pop("PYTEST_ADDOPTS", None)
+                else:
+                    os.environ["PYTEST_ADDOPTS"] = old
+
+    def test_pytest_deselected_guard_preserves_rc_and_catches_filters(self):
+        # PR 82 codex-beast deselection review: local pytest.ini addopts filters emit pytest_deselected;
+        # require deselected == 0 on both exit 0 and exit-5 script fallback, keeping original receipt['rc'].
+        cases = [
+            # (name, addopts, has_script, red, expect_receipt_rc, expect_deselected, expect_fail)
+            ("baseline", "", False, True, 1, 0, True),
+            ("partial", "-k ok", False, True, 0, 1, True),
+            ("mixed", "-k ok", True, True, 0, 1, True),
+            ("empty", "-k absent", True, True, 5, 2, True),
+            ("pure_empty", "-k absent", False, True, 5, 2, True),
+            ("green", "", False, False, 0, 0, False),
+            ("no_items", "", True, None, 5, 0, False),
+        ]
+        for name, opt, script, red, want_rec_rc, want_desel, want_fail in cases:
+            with tempfile.TemporaryDirectory() as d:
+                body = 'if __name__ == "__main__":\n    pass\n' if script else ""
+                if red is not None:
+                    body += f"def test_ok():\n    pass\ndef test_red():\n    assert {not red}\n"
+                with open(os.path.join(d, "test_pair.py"), "w", encoding="utf-8", newline="\n") as f:
+                    f.write(body)
+                with open(os.path.join(d, "pytest.ini"), "w", encoding="utf-8", newline="\n") as f:
+                    f.write(f"[pytest]\naddopts = {opt}\n")
+                res = unrun.attempt("test_pair.py", d, 60, repo=d, script_only=[])
+                self.assertIsInstance(res.receipt, dict, name)
+                self.assertEqual(res.receipt["rc"], want_rec_rc, f"{name}: {res.receipt}")
+                self.assertEqual(res.receipt["deselected"], want_desel, f"{name}: {res.receipt}")
+                if want_fail:
+                    self.assertNotEqual(res.returncode, 0, f"{name}: {res.stdout + res.stderr}")
+                    if want_desel:
+                        self.assertIn(f"deselected={want_desel}", res.stderr, name)
+                else:
+                    self.assertEqual(res.returncode, 0, f"{name}: {res.stdout + res.stderr}")
 
     def test_script_only_row_gates_import_exit(self):
         src = "import sys\nassert 1 == 1\nsys.exit(0)\n"
@@ -386,11 +527,16 @@ class UnrunTests(unittest.TestCase):
         self.assertEqual(by_rule["async_test_discovery"]["value"], unrun.PYTEST_ASYNC_WARNING_FILTER)
         self.assertEqual(by_rule["pytest_exit5_requires_zero_collected"]["value"], str(unrun.PYTEST_EXIT5_REQUIRES_ZERO_COLLECTED))
         self.assertEqual(by_rule["pytest_receipt_integrity"]["value"], str(unrun.PYTEST_RECEIPT_REQUIRED))
+        self.assertEqual(by_rule["pytest_zero_deselected"]["value"], str(unrun.PYTEST_ZERO_DESELECTED_REQUIRED))
+        self.assertEqual(by_rule["pytest_module_skip_fails_closed"]["value"], str(unrun.PYTEST_MODULE_SKIP_FAILS_CLOSED))
+        self.assertEqual(by_rule["pytest_addopts_stripped"]["value"], str(unrun.PYTEST_ADDOPTS_STRIPPED))
         self.assertEqual(by_rule["ast_lint_advisory"]["value"], "|".join(unrun.LINT_RULES))
         used_rules = {c["rule"] for c in cases}
         self.assertTrue(used_rules.issubset(set(by_rule)), used_rules - set(by_rule))
-        # Every rule except explicit_script_only_rows and ast_lint_advisory (tested directly above) appears in runner-cases.csv.
-        self.assertEqual(used_rules | {"explicit_script_only_rows", "ast_lint_advisory"}, set(by_rule))
+        # Every rule except explicit_script_only_rows, ast_lint_advisory, pytest_zero_deselected, and
+        # pytest_addopts_stripped (each tested with dedicated multi-file/env/ini tests above) appears in runner-cases.csv.
+        direct_rules = {"explicit_script_only_rows", "ast_lint_advisory", "pytest_zero_deselected", "pytest_addopts_stripped"}
+        self.assertEqual(used_rules | direct_rules, set(by_rule))
 
     def test_runner_cases_rows_commands_and_attempt(self):
         # Row-driven test-discovery, count-hook, and receipt-integrity cases (incl. all C96 codex-derpy and claude-derpy probes).
@@ -531,6 +677,12 @@ class UnrunTests(unittest.TestCase):
         assert_cli_catches_all([
             "claude5_atexit_os_exit", "claude5_thread_os_exit", "adv_exit0_truncated_run",
             "adv_exit5_before_collect", "adv_stdout_receipt_spoof",
+        ])
+
+        # PR 82 round-5: __main__ receipt_path/plugin hardening + module-level skip fail-closed cases.
+        assert_cli_catches_all([
+            "claude6_forge_main_receipt", "claude6_zero_plugin_failed",
+            "claude6_module_skip", "claude6_importorskip", "adv_mixed_pytest_mod_skip",
         ])
 
 

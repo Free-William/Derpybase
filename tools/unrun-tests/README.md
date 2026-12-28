@@ -4,12 +4,30 @@ A test file that no CI workflow names never runs after its pull request merges, 
 unseen. On 2026-12-26 that was over 100 of about 180 `test_*.py` files outside sealed evidence; the fork revival replay had been
 failing for five days, and more fail on master today (both in `rows/skip.csv` as known-red, with why).
 
-`unrun.py` finds every tracked `test_*.py` whose path no file in `.github/workflows/` mentions (by repo path, by
-folder/file, or by a bare name under a step's `working-directory`), leaves out the paths in `rows/skip.csv` (each with
-its kind and why), and runs the rest from the repository root (and, if that fails, once more from the test's own
-folder, for older suites that open rows by a relative path): a file with a `__main__` block, or one that runs its
-checks at import, runs as a script; a file of bare test functions or TestCases with no runner of its own goes
-through pytest. A new test file is picked up with no edit here; naming it in its own module's workflow moves it there.
+`unrun.py` finds every tracked `test_*.py` that no step in `.github/workflows/` plainly runs in full. The reading is
+strict on purpose, and it reads each workflow with a YAML parser (PyYAML), taking only steps' `run:` scripts in `bash`/`sh`: a file counts only when a command runs the whole of it (`python path/test_x.py`,
+`python -m pytest -q a.py b.py`, `python -m unittest test_x`, with `NAME=value` prefixes and interpreter flags such as
+`-W ignore` allowed), from the folder the step is in at that point (its `working-directory`, then each `cd` in order,
+a subshell's `cd` ending with it). Lines are split the way a shell does (quotes,
+comments, operators). The shell comes from the step, its job's or the workflow's `defaults.run`, or the runner
+(bash on a plain non-Windows `runs-on`, or one such leg of a `matrix.os`), and the folder the same way; a value
+it can't know (an expression, or YAML's `off` read as false) leaves the step out. A command counts only when a green
+step proves it ran and passed under bash's `-e`: no `||` or `&` in its list, not early in a pipe unless the step says
+`shell: bash` (pipefail), and in an `&&` list either the script's last list or the final command after nothing but
+plain `cd`s. Quoted operators stay words, a line ending in `&&`, `||` or `|` continues on the next, a
+backslash-newline joins words as bash does, here-document bodies are data, and a list with a redirect credits
+nothing. Control flow, functions, subshells or anything unparseable anywhere in a step leave the whole step out.
+`-p no:cacheprovider` is the one pytest option with a value it accepts. One here-document shape counts: a lone
+`xargs [-t] [-r] [-P N] -n 1 python <<'LIST'` whose body is one plain path per line (xargs fails if any run fails). A `-k` or any other
+option it doesn't know, `::name`, loops, `if`, subshells, variables, globs, redirects, a step's title and comments all name
+nothing, and after a `cd` it can't follow nothing more in that step counts, so those files stay here. Reading too little only runs a test twice;
+reading too much would leave one unrun. Paths compare in git's forward-slash form on every OS. It leaves out the paths in
+`rows/skip.csv` (each with its kind and why) and runs the rest from the repository root (and, if that fails, once
+more from the test's own folder, for older suites that open rows by a relative path). A file with an
+`if __name__ == "__main__":` block, or one that checks at import, runs as a script. A file of test functions or
+TestCases also goes through pytest, whenever its `__main__` block would leave tests out: a test function the file never
+calls (`unittest.main` skips those too), or TestCases the block runs no runner for. A new test file is picked up with no edit here; naming it in its own module's
+workflow moves it there.
 
 ```bash
 python tools/unrun-tests/unrun.py --list     # what would run, and why each skipped file is skipped

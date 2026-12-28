@@ -1,0 +1,74 @@
+attr,kinds,why
+role,field,"A field's semantic role (dimension, measure)"
+label,field|folder|dimval|kind,"The label shown for a field, folder or value (SEM_TERMS), and a kind's row as the demo stores label it"
+entity_kind,field,The data kind a field reads
+source_attr,field,The attribute a field reads
+transform,field,A dimension field's typed transform
+group_of,field,A transform=parent field's next level
+parent_value,dimval,"On a dimval: row, the parent code"
+aggregation,field,How a measure aggregates
+percentile_of,field,A percentile measure's rank
+locality,field,"On a measure row, the kind it aggregates over"
+ratio_of,field,A ratio measure's numerator|denominator
+series_on,kind,"On a kind: row, the attribute that dates its series"
+series_window,kind,"On a kind: row, its series window"
+additivity,field,How a measure adds up
+period_rule,field,A semi-additive measure's rule across time
+hierarchy_parent,field,The field a field rolls up to
+role_play,field,A field's role-playing group
+sensitivity,field,The audience level a field needs
+source_family,field,The source system of a field's values
+subject,note|proposal,What a note or proposal is about
+note_kind,note,A note's kind
+note_text,note,A note's text
+note_link,note,A note's link
+dim_field,dimval,The field a dimension value belongs to
+dim_value,dimval,The code value itself
+value_meaning,dimval,What a dimension value means
+join_from,edge,A join's key attribute
+cardinality,edge,A join edge's cardinality
+tier,surface,A surface's tier
+form,surface,A surface's physical form
+sql_object,surface,A surface's table or view
+covers,surface,The attributes a surface answers
+covers_kinds,surface,The kinds a surface holds
+built_at,surface,The data revision a surface was built from
+clocks,surface,The clocks a surface answers
+approval_filter,surface,The rows a surface holds
+keeps_holds,surface,Whether a surface keeps held facts
+audience,surface,The widest audience a surface was built for
+assumes,surface,The shape tokens a surface baked in
+witness,surface,A surface's last witness
+witness_of,surface,The build a witness verdict belongs to
+comparison_days,surface,A type 3 surface's two days
+star_anchor,surface,The attribute a star or obt picked dimension rows on
+mart_subject,mart,"On a mart: row"
+mart_fields,mart,"On a mart: row"
+mart_surfaces,mart,"On a mart: row"
+mart_scope_kind,mart,"On a mart: row"
+mart_scope,mart,"On a mart: row"
+flag_label,flag,"On a flag: row"
+flag_kind,flag,"On a flag: row"
+flag_sensitivity,flag,"On a flag: row"
+flag_keys,flag,"On a flag: row"
+flag_revision,flag,"On a flag: row"
+flag_fields,flag,"On a flag: row"
+flag_from_view,flag,"On a flag: row"
+flag_made_by,flag,"On a flag: row"
+status,field,A field's build status
+formula,field,A field's formula as shown to people
+deprecated_by,field,The field that replaces a retired field
+came_from,field|term|surface|mart|flag|edge|note|dimval|kind|folder,"The source a drafted model row came from: any model row but a proposal"
+additivity_note,field,A measure's additivity in words
+display_type,field,A field's datatype as shown to people
+review,field|term|surface|mart|flag|edge|note|dimval|kind|folder,"A reviewer's rejection kept beside a drafted model row: any model row but a proposal"
+layer,kind,An entity kind's layer
+entity_grain,kind,An entity kind's grain
+entity_form,kind,The form an entity kind is served in
+rel_keys,edge,A relationship's join keys
+rel_cardinality,edge,A relationship's cardinality as drawn
+rel_role,edge,A role-playing relationship's role
+rel_inactive,edge,Whether a role-playing relationship is inactive
+proposed_attr,proposal,The attribute a proposal changes
+proposed_value,proposal,The value a proposal sets
+proposed_by,proposal,Who proposed a change

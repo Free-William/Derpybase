@@ -1,0 +1,356 @@
+function,path,as,owner,why
+plan,fields,field,,The fields the question resolved to
+plan,caveats[*].subject,entity,,"The entity a caveat is about (a field, a dimension value)"
+plan,served_by.surface,entity,,The surface that answered
+plan,alternatives[*].surface,entity,,"A surface the planner weighed (listed only when listable, R7-B7)"
+plan,keyset.attrs,term,,The attributes the key set read
+plan,keyset.flags,entity,,The key flags the key set read
+plan,mart.mart,entity,,The mart the question was asked in
+plan,mart.subject,text,mart,A mart's subject: text the mart owns (R5-B1)
+plan,mart.scope,text,mart,A mart's scope key set: text the mart owns (R6-B1)
+stitch,fields,field,,The fields the ratio's parts resolved to
+stitch,caveats[*].subject,entity,,The entity a caveat is about
+stitch,parts{*}.served_by.surface,entity,,The surface that answered each part
+stitch,served_by.parts{*},entity,,The surface that answered each part
+stitch,keyset{*}.attrs,term,,The attributes each part's key set read
+stitch,keyset{*}.flags,entity,,The key flags each part's key set read
+stitch,mart.mart,entity,,The mart the ratio was asked in
+stitch,mart.subject,text,mart,A mart's subject: text the mart owns
+stitch,mart.scope,text,mart,A mart's scope key set: text the mart owns
+keyset,attrs,term,,The attributes the expression read
+keyset,flags,entity,,The key flags the expression read
+keyset,data_pairs[*][1],term,,"Each (kind, attribute) the expression read: the attribute"
+keyset,hop_pairs[*][1],term,,"Each (kind, attribute) a via() hop read: the attribute"
+keyset,trees,entity,,"The tree nodes under() read, hop filters' included: each cleared by _tree_readable before a parent row was read (R11-B1)"
+key_filter,attrs,term,,The attributes the expression read
+key_filter,flags,entity,,The key flags the expression read
+model_graph,nodes[*].id,entity,,A node: a field or a kind
+model_graph,edges[*].source,entity,,An edge's source: a field or a kind
+model_graph,edges[*].target,entity,,An edge's target: a field or a kind
+document,served_by,entity,,The surface that assembled the document
+document,doc.versions[*].entity,entity,,A version's own key
+document,doc.versions[*].related{*}.entity,entity,,A related entity's key
+export_model,fields[*].field,field,,A field's name
+export_model,fields[*].field_entity,entity,,A field's entity
+export_model,fields[*].source_attr,ref,field_entity,"The attribute a field reads: a reference attribute (audience-refs.csv), judged by _ref_shown under the term gate (the source_attr divergence row of audience-gaps.csv)"
+export_model,fields[*].period_anchor,ref,field_entity,"The attribute a measure is dated by: a reference attribute, judged by _ref_shown"
+export_model,fields[*].hierarchy_parent,ref,field_entity,"A field's parent level(s), a '|' list: judged by _ref_shown, which keeps the parents the audience may list (R5-B3; R8-B4: round 8 read the list as one field and replaced a valid 'plan_code|bill_kind')"
+export_model,fields[*].group_of,ref,field_entity,A field naming the field it groups: judged by _ref_shown (R5-B3)
+export_model,pairings[*].edge,entity,,A pairing's edge
+export_model,pairings[*].from_field,field,,A pairing's first field
+export_model,pairings[*].to_field,field,,A pairing's second field
+export_model,pairings[*].reason,text,edge,A pairing's rule text: text the edge owns (R4-B3)
+export_model,relationships[*].edge,entity,,A join or link edge
+export_model,relationships[*].join_from,ref,edge,A join's key attribute (R6-B2): judged by _ref_shown under the term gate
+export_model,relationships[*].rule,text,edge,"A join's rule text: text the edge owns (R7-B3: round 7's row looked for it under local.sem.rule, where it never is)"
+export_model,display_paths[*].edge,entity,,A folder edge
+export_model,display_paths[*].field,field,,The field a folder holds
+export_model,dimension_values[*].entity,entity,,A dimension value's entity
+export_model,dimension_values[*].dim_field,ref,entity,The field a dimension value belongs to: judged by _ref_shown
+export_model,context[*].subject,ref,note,The entity a note is about: judged by _ref_shown
+export_model,context[*].note,entity,,A note's entity
+export_model,surfaces[*].entity,entity,,A surface
+export_model,surfaces[*].covers,ref,entity,The attributes a surface covers ('|' list; '*' is the store): judged by _ref_shown
+export_model,surfaces[*].star_anchor,ref,entity,The attribute a star is anchored on: judged by _ref_shown
+export_model,model_graph,@model_graph,,The model graph inside the export: model_graph's own positions
+export_model,sample_plans[*],@plan,,A sample plan inside the export: plan's own positions (each was also redacted at its own audience)
+trace,links[*].edge,entity,,A link's edge
+trace,links[*].from,entity,,A link's source
+trace,links[*].to,entity,,A link's target
+trace,links[*].rule,text,edge,A link's rule text: text the edge owns
+network,nodes[*].id,entity,,A key in the network
+network,edges[*].id,entity,,A link row
+network,edges[*].source,entity,,A link's source key
+network,edges[*].target,entity,,A link's target key
+network,self_links,entity,,A self-link row
+plan,status,message,,"The answer's status: a fixed word, or a refusal built through _named"
+plan,steps,message,,"The joints' steps: each detail built through _named or _names (t83_nb63r5_messages_name_through_the_gate); joint, result, check and read are fixed labels, a table or a listable surface's table"
+plan,versions,none,,"The versions the answer depended on: revisions, cutoffs and hashes"
+plan,receipt,none,,The receipt's run id
+plan,request,echo,,The caller's request as asked: a name that doesn't exist and one the audience can't list read the same (t86_nb63r8_b1)
+plan,rows,data,,"The answer's rows: dimension values and amounts, each through the field gate before it was read"
+plan,sql,sql,,"The SQL: judged whole by _sql_shown on the references _compile recorded as it wrote it (R9-B2, R10-B1: never read from the text); shown, or 'SQL not shown', never half-redacted"
+plan,alternatives[*].tier,none,,A surface's tier
+plan,alternatives[*].form,none,,A surface's form
+plan,alternatives[*].reason,message,,Why a surface can't serve: _eligible names attributes and fields through _named (R8-B6)
+plan,caveats[*].kind,none,,caveat or breaks
+plan,caveats[*].text,text,subject,"A caveat note's text: text the note's subject owns, read through sem_context's gate"
+plan,holds_scope,message,,Which kinds the open holds count was read on: the request's own kinds
+plan,keyset.applied_as,message,,"The key set as applied, its mart scope and join key named through _named (R6-B2)"
+plan,keyset.atoms[*].atom,echo,,"An atom of the caller's expression, as written"
+plan,keyset.atoms[*].hops[*].rule,echo,,"A via() step of the caller's expression, as written"
+plan,keyset.expr,echo,,The caller's expression
+plan,keyset.kind,echo,,The caller's key set kind
+plan,keyset.keys_hash,none,,A hash of the keys
+plan,keyset.flag_versions{*}.sha256,none,,A flag's keys hash
+plan,served_by.tier,none,,The serving surface's tier
+plan,served_by.form,none,,Its form
+plan,served_by.built_at,none,,Its build revision
+plan,served_by.label,none,,governed or exploration
+plan,served_by.why,none,,A fixed reason
+plan,served_by.witness,message,,The surface's witness note (_witness_note)
+plan,served_by.keyset,message,,The key set as applied (keyset.applied_as)
+plan,choices,field,,Names a held ambiguous request matched: only readable ones (_candidates)
+plan,holds[*].attr,term,,An attribute with open holds (the hold gate read it on its kind)
+plan,holds[*].code,none,,A hold code
+stitch,status,message,,"The answer's status: a fixed word, or a refusal built through _named"
+stitch,steps,message,,"The joints' steps: each detail built through _named or _names (t83_nb63r5_messages_name_through_the_gate); joint, result, check and read are fixed labels, a table or a listable surface's table"
+stitch,versions,none,,"The versions the answer depended on: revisions, cutoffs and hashes"
+stitch,receipt,none,,The receipt's run id
+stitch,request,echo,,The caller's request as asked (as plan's)
+stitch,rows,data,,The ratio's rows
+stitch,caveats[*].kind,none,,caveat or breaks
+stitch,caveats[*].text,text,subject,"A caveat note's text, owned by its subject"
+stitch,coverage{*}.status,message,,How far a conformed dimension covers each part: fixed words
+stitch,keyset{*}.applied_as,message,,"The expression as applied (each part's, as plan's)"
+stitch,keyset{*}.atoms[*].atom,echo,,"An atom (each part's, as plan's)"
+stitch,keyset{*}.atoms[*].hops[*].rule,echo,,"A via() step (each part's, as plan's)"
+stitch,keyset{*}.expr,echo,,"The expression (each part's, as plan's)"
+stitch,keyset{*}.kind,echo,,"The kind (each part's, as plan's)"
+stitch,keyset{*}.keys_hash,none,,"A hash (each part's, as plan's)"
+stitch,keyset{*}.flag_versions{*}.sha256,none,,"A flag's keys hash (each part's, as plan's)"
+stitch,part_hashes{*},none,,Each part's receipt hash
+stitch,parts{*}.served_by.tier,none,,"Its tier (each part's, as plan's)"
+stitch,parts{*}.served_by.form,none,,"Its form (each part's, as plan's)"
+stitch,parts{*}.served_by.built_at,none,,"Its build (each part's, as plan's)"
+stitch,parts{*}.served_by.label,none,,"governed or exploration (each part's, as plan's)"
+stitch,parts{*}.served_by.why,none,,"A fixed reason (each part's, as plan's)"
+stitch,parts{*}.served_by.witness,message,,"Its witness note (each part's, as plan's)"
+stitch,parts{*}.served_by.keyset,message,,"The key set as applied (each part's, as plan's)"
+stitch,served_by.surface,none,,'stitched'
+stitch,served_by.form,none,,'stitch'
+stitch,served_by.tier,none,,The parts' tiers
+stitch,served_by.built_at,none,,The parts' builds
+stitch,served_by.label,none,,governed
+stitch,served_by.why,none,,A fixed reason
+stitch,served_by.keyset{*},message,,Each part's key set as applied
+stitch,choices,field,,Readable names a held ambiguous ratio matched (_candidates)
+stitch,holds[*].attr,term,,An attribute with open holds
+stitch,holds[*].code,none,,A hold code
+keyset,status,message,,"ok, or a refusal built through _named/_placeholder (R7-B1)"
+keyset,expr,echo,,The caller's expression
+keyset,kind,echo,,The caller's kind
+keyset,atoms[*].atom,echo,,An atom of the caller's expression
+keyset,atoms[*].hops[*].rule,echo,,A via() step of the caller's expression
+keyset,data_pairs[*][0],none,,The kind an attribute was read on
+keyset,hop_pairs[*][0],none,,The kind a hop's key attribute was read on
+keyset,flag_versions{*}.sha256,none,,A flag's keys hash
+keyset,sample,data,,Up to ten matched keys: data entities of the caller's kind
+keyset,table,none,,A temp table name
+keyset,sql,sql,,"The key set's SQL, the caller's expression compiled: judged whole by _sql_shown (R9-B2); every name it reads is a bound parameter (R10-B1)"
+keyset,served_by,none,,"tall, graph or a value index"
+keyset,label,none,,A fixed label
+keyset,universe,message,,Which keys 'not' is relative to: the caller's kind and cutoff
+keyset,applied_as,message,,The expression as applied (plan's)
+keyset,hop_filters[*].hop,echo,,A hop of the caller's expression
+keyset,hop_filters[*].kind,none,,The kind a hop filter ran on
+keyset,hop_filters[*].filter,echo,,The caller's hop filter
+keyset,hop_filters[*].within,echo,,The hop it sits in
+keyset,via_targets,none,,Kinds a via() step reached through listable joins (R8-B1)
+key_filter,status,message,,"ok, or a refusal built through _named"
+key_filter,steps,message,,The joints' steps (as plan's)
+key_filter,versions,none,,"Revisions, cutoffs and hashes"
+key_filter,receipt,none,,The receipt's run id
+key_filter,expr,echo,,The caller's expression
+key_filter,kind,echo,,The caller's kind
+key_filter,atoms[*].atom,echo,,An atom of the caller's expression
+key_filter,atoms[*].hops[*].rule,echo,,A via() step
+key_filter,keys,data,,The matched keys: data entities of the caller's kind
+key_filter,plan_keyset,echo,,The key set to hand plan(): the caller's kind and expression
+key_filter,universe,message,,Which keys 'not' is relative to
+key_filter,label,none,,A fixed label
+key_filter,hop_filters,echo,,The caller's hop filters
+key_filter,data_pairs[*][0],none,,A kind
+key_filter,data_pairs[*][1],term,,An attribute the expression read
+type3_keys,[*],data,,Keys whose type-3 slot holds the value: data entities
+model_graph,nodes[*].type,none,,"field, entity_kind, folder or role"
+model_graph,nodes[*].label,text,id,"A node's label: text its node owns (a field's label, a kind's, folder's or role's own name)"
+model_graph,nodes[*].role,none,,A field's role
+model_graph,nodes[*].group,none,,A field's kind
+model_graph,nodes[*].approval,none,,approved or proposed
+model_graph,edges[*].kind,none,,An edge kind
+model_graph,edges[*].approval,none,,approved or proposed
+model_graph,edges[*].rule,stored,,An edge's rule text: a row of an edge that passed the edge gate (_gated sem_edges); the edge's own id isn't returned (Antigravity R8-N2)
+document,status,message,,The drill's status
+document,steps,message,,The drill's steps: the group attribute named through _named (R8-B7)
+document,versions,none,,Revisions and cutoffs
+document,receipt,none,,The receipt's run id
+document,group,echo,,The caller's group
+document,audience,none,,The audience
+document,known_at,none,,The cutoff
+document,doc.group,echo,,The caller's group
+document,doc.kind,none,,The document's kind (the audience reads its group attribute)
+document,doc.group_attr,term,,The attribute that groups the document (R8-B7)
+document,doc.chain_attr,term,,The attribute that chains its versions (R8-B7: a restricted one came back raw)
+document,doc.versions[*].attrs,data,,A version's attribute values: each attribute passed _readable before it stayed
+document,doc.versions[*].related{*}.attrs,data,,A related entity's values: each attribute passed _readable
+document,doc.ambiguous,data,,Versions in two groups
+profile,audience,none,,The audience
+profile,fields{*}.role,none,,A field's role
+profile,fields{*}.entity_kind,none,,A field's kind
+profile,fields{*}.values,data,,A dimension's value frequencies
+profile,pairs{*},data,,Co-occurrence counts of two dimensions' values
+export_model,profile,@profile,,The profile inside the export: profile's own positions
+synthetic_preview,status,message,,The preview's status
+synthetic_preview,label,none,,A fixed label
+synthetic_preview,rows,data,,Synthetic rows shaped like the data
+synthetic_preview,built_from.fields,field,,The fields the preview was shaped from
+synthetic_preview,reason,message,,A refusal
+field_page,,page,,"A field's page, rendered from _gated rows: its reference attributes through _ref_shown (R8-B8)"
+object_page,,page,,"An object's page, rendered from _gated rows: its reference attributes through _ref_shown (R8-B8)"
+wiki_pages,{*},page,,"A dictionary page, rendered from _gated rows (a term's period_anchor through _ref_shown, R8-B8)"
+export_model,generated_from,none,,"Revision, cutoff, audience and a fixed note"
+export_model,keyset_grammar,none,,The key set grammar
+export_model,operators,none,,The operator lists
+export_model,fields[*],row,field_entity,Rows of fields: every reference column a row carries is a ref position (t87_nb63r9_reference_attributes_declared_in_every_shape)
+export_model,fields[*].label,text,field_entity,A field's label: text the field owns
+export_model,fields[*].meaning,text,field_entity,A field's meaning: text the field owns
+export_model,fields[*].unit,text,field_entity,A field's unit: text the field owns
+export_model,fields[*].grain,text,field_entity,A field's grain: text the field owns
+export_model,fields[*].owner,text,field_entity,A field's owner: text the field owns
+export_model,fields[*].origin,text,field_entity,A field's origin: text the field owns
+export_model,fields[*].role,none,,"A field's role: a word from its allowed values (a kind, a role, a level), never an entity's name"
+export_model,fields[*].entity_kind,ref,field_entity,"A field's data kind: a kind reference (audience-refs.csv, R9-B3), judged by _ref_shown under the kind gate (open today)"
+export_model,fields[*].transform,none,,"A field's transform: a word from its allowed values (a kind, a role, a level), never an entity's name"
+export_model,fields[*].aggregation,none,,"A field's aggregation: a word from its allowed values (a kind, a role, a level), never an entity's name"
+export_model,fields[*].percentile_of,none,,"A field's percentile_of: a word from its allowed values (a kind, a role, a level), never an entity's name"
+export_model,fields[*].locality,ref,field_entity,"A locality measure's data kind: a kind reference judged by _ref_shown (R9-B3)"
+export_model,fields[*].additivity,none,,"A field's additivity: a word from its allowed values (a kind, a role, a level), never an entity's name"
+export_model,fields[*].period_rule,none,,"A field's period_rule: a word from its allowed values (a kind, a role, a level), never an entity's name"
+export_model,fields[*].role_play,none,,"A field's role_play: a word from its allowed values (a kind, a role, a level), never an entity's name"
+export_model,fields[*].sensitivity,none,,"A field's sensitivity: a word from its allowed values (a kind, a role, a level), never an entity's name"
+export_model,fields[*].source_family,none,,"A field's source_family: a word from its allowed values (a kind, a role, a level), never an entity's name"
+export_model,fields[*].datatype,none,,"A field's datatype: a word from its allowed values (a kind, a role, a level), never an entity's name"
+export_model,fields[*].approval,none,,"A field's approval: a word from its allowed values (a kind, a role, a level), never an entity's name"
+export_model,surfaces[*],row,entity,Rows of surfaces
+export_model,surfaces[*].sql_object,ref,entity,"A surface's table, or a document surface's spec naming its attributes: judged by _ref_shown (R8-B7)"
+export_model,surfaces[*].tier,none,,"A surface's tier: a contract word, a revision or the kinds it holds (it is listable only when the audience reads them all)"
+export_model,surfaces[*].form,none,,"A surface's form: a contract word, a revision or the kinds it holds (it is listable only when the audience reads them all)"
+export_model,surfaces[*].covers_kinds,ref,entity,"The data kinds a surface holds ('|' list): judged by _ref_shown (R9-B3); the surface is listable only when the audience reads them all"
+export_model,surfaces[*].built_at,none,,"A surface's built_at: a contract word, a revision or the kinds it holds (it is listable only when the audience reads them all)"
+export_model,surfaces[*].clocks,none,,"A surface's clocks: a contract word, a revision or the kinds it holds (it is listable only when the audience reads them all)"
+export_model,surfaces[*].approval_filter,none,,"A surface's approval_filter: a contract word, a revision or the kinds it holds (it is listable only when the audience reads them all)"
+export_model,surfaces[*].keeps_holds,none,,"A surface's keeps_holds: a contract word, a revision or the kinds it holds (it is listable only when the audience reads them all)"
+export_model,surfaces[*].audience,none,,"A surface's audience: a contract word, a revision or the kinds it holds (it is listable only when the audience reads them all)"
+export_model,surfaces[*].assumes,none,,"A surface's assumes: a contract word, a revision or the kinds it holds (it is listable only when the audience reads them all)"
+export_model,surfaces[*].witness,none,,"A surface's witness: a contract word, a revision or the kinds it holds (it is listable only when the audience reads them all)"
+export_model,surfaces[*].witness_of,none,,"A surface's witness_of: a contract word, a revision or the kinds it holds (it is listable only when the audience reads them all)"
+export_model,surfaces[*].comparison_days,none,,"A surface's comparison_days: a contract word, a revision or the kinds it holds (it is listable only when the audience reads them all)"
+export_model,surfaces[*].approval,none,,"A surface's approval: a contract word, a revision or the kinds it holds (it is listable only when the audience reads them all)"
+export_model,proposals[*],row,entity,Rows of proposals
+export_model,proposals[*].entity,entity,,A proposal
+export_model,proposals[*].subject,ref,entity,What a proposal is about: judged by _ref_shown
+export_model,proposals[*].proposed_value,ref,entity,"A proposal's value, read as its proposed attribute's own value on the subject (R8-B8)"
+export_model,proposals[*].proposed_attr,ref,entity,"The attribute a proposal would set, judged by _ref_shown as an attribute of its subject's kind (R14-B2)"
+export_model,proposals[*].proposed_by,none,,Who proposed it
+export_model,proposals[*].approval,none,,proposed
+export_model,proposals[*].content_hash,none,,"Its content hash (withheld unless every row passes, R5)"
+export_model,relationships[*],row,edge,Rows of joins and role-play rows
+export_model,relationships[*].from_kind,none,,"A join's from_kind: a kind, a key or a contract word (the edge gate read its endpoints)"
+export_model,relationships[*].to_kind,none,,"A join's to_kind: a kind, a key or a contract word (the edge gate read its endpoints)"
+export_model,relationships[*].join_to,none,,"A join's join_to: a kind, a key or a contract word (the edge gate read its endpoints)"
+export_model,relationships[*].lives_in,none,,"A join's lives_in: a kind, a key or a contract word (the edge gate read its endpoints)"
+export_model,relationships[*].cardinality,none,,"A join's cardinality: a kind, a key or a contract word (the edge gate read its endpoints)"
+export_model,relationships[*].approval,none,,"A join's approval: a kind, a key or a contract word (the edge gate read its endpoints)"
+export_model,relationships[*].role,none,,"A join's role: a kind, a key or a contract word (the edge gate read its endpoints)"
+export_model,dimension_values[*],row,entity,Rows of dimension values
+export_model,dimension_values[*].dim_value,data,,A dimension value
+export_model,dimension_values[*].parent_value,data,,Its parent value
+export_model,dimension_values[*].label,text,entity,A value's label: text the value page owns
+export_model,dimension_values[*].value_meaning,text,entity,A value's meaning: text the value page owns
+export_model,dimension_values[*].approval,none,,approved or proposed
+export_model,context[*],row,note,Rows of notes
+export_model,context[*].kind,none,,A note kind
+export_model,context[*].text,text,note,A note's text: text the note owns
+export_model,context[*].link,text,note,A note's link
+export_model,context[*].approval,none,,approved or proposed
+export_model,context[*].valid_from,none,,A date
+export_model,display_paths[*].path,text,edge,A folder path: text its folder edge owns
+export_model,display_paths[*].approval,none,,approved or proposed
+export_model,pairings[*].kind,none,,"use_with, needs or avoid_with"
+export_model,pairings[*].approval,none,,approved or proposed
+export_model,hold_counts[*].attr,term,,An attribute with open holds (Antigravity R8-N2; the hold gate read it on its kind)
+export_model,hold_counts[*].code,none,,A hold code
+trace,entity,echo,,The caller's entity
+trace,attr,echo,,The caller's attribute
+trace,status,message,,ok or refused: audience
+trace,audience,none,,The audience
+trace,versions[*].value,stored,,A stored value: the row gate shows a reference attribute's value through _ref_shown (R8-B8)
+trace,versions[*].delivery[*].value,stored,,"The delivered value: the row gate, through _ref_shown"
+trace,versions[*].receipt[*].detail,message,,"A receipt step's detail, withheld unless the whole batch is readable (the batch gate)"
+trace,versions[*].valid_from,none,,"A version's valid_from: a date, a source, a batch or a run id"
+trace,versions[*].valid_to,none,,"A version's valid_to: a date, a source, a batch or a run id"
+trace,versions[*].source,none,,"A version's source: a date, a source, a batch or a run id"
+trace,versions[*].origin,none,,"A version's origin: a date, a source, a batch or a run id"
+trace,versions[*].approval,none,,"A version's approval: a date, a source, a batch or a run id"
+trace,versions[*].approved_by,none,,"A version's approved_by: a date, a source, a batch or a run id"
+trace,versions[*].learned_at,none,,"A version's learned_at: a date, a source, a batch or a run id"
+trace,versions[*].superseded_at,none,,"A version's superseded_at: a date, a source, a batch or a run id"
+trace,versions[*].came_from,none,,"A version's came_from: a date, a source, a batch or a run id"
+trace,versions[*].admitted_in,none,,"A version's admitted_in: a date, a source, a batch or a run id"
+trace,versions[*].run,none,,"A version's run: a date, a source, a batch or a run id"
+trace,versions[*].delivery[*].batch_id,none,,"A version's delivery[*].batch_id: a date, a source, a batch or a run id"
+trace,versions[*].delivery[*].source_row,none,,"A version's delivery[*].source_row: a date, a source, a batch or a run id"
+trace,versions[*].delivery[*].source,none,,"A version's delivery[*].source: a date, a source, a batch or a run id"
+trace,versions[*].receipt[*].name,none,,"A version's receipt[*].name: a date, a source, a batch or a run id"
+trace,versions[*].receipt[*].check,none,,"A version's receipt[*].check: a date, a source, a batch or a run id"
+trace,versions[*].receipt[*].result,none,,"A version's receipt[*].result: a date, a source, a batch or a run id"
+trace,holds[*].value,stored,,"A held value: the row gate, through _ref_shown"
+trace,holds,none,,"A hold's codes, dates and batch ids"
+network,status,message,,ok or the key set's refusal
+network,expr,echo,,The caller's expression
+network,kind,echo,,The caller's kind
+network,atoms[*].atom,echo,,An atom of the caller's expression
+network,label,none,,The key set's label
+network,label_hidden,message,,The one placeholder for a label attribute (R7-B1)
+network,edges[*].label,data,,A link's label value (the label attribute passed the attribute gate)
+network,hop_filters,echo,,The caller's hop filters
+ossie_bridge.export,[0],file,,"The Ossie file: every name in it comes from layer_rows' rows (sl._gated current: the row gate, and _ref_shown for a reference attribute) or a surface _usable_surfaces may list (R8-B5)"
+ossie_bridge.export,[0].generated_from.surfaces{*}.form,none,,A usable surface's form
+ossie_bridge.export,[1].items[*].item,item,,"What a receipt item is about: an entity key (a surface, a relationship), judged as an entity; or the bridge's own words for a field it already passed through layer_rows' gated rows or a feature (tall table, two clocks), which hold no colon (R13-F2)"
+ossie_bridge.export,[1].items[*].kind,none,,The item's kind
+ossie_bridge.export,[1].items[*].status,none,,"used, blocked or withheld"
+ossie_bridge.export,[1].items[*].detail,message,,Why: fixed words and the item's own name
+ossie_bridge.export,[1].generated_from,none,,"Audience, cutoff, hashes, spec; its surfaces are listable ones (R8-B5) and objects are the file's own rows"
+ossie_bridge.export,[1].module,none,,ossie
+ossie_bridge.export,[1].direction,none,,export
+ossie_bridge.export,[1].name,none,,The receipt's name
+ossie_bridge.export,[1].version,none,,A version
+ossie_bridge.export_imported,[*],file,,An imported model re-emitted for an audience: every row through the row gate (t83_nb63r5_gap_ossie_export_imported_passes_the_gate)
+ossie_bridge.export,[1].ossie_version,none,,The Ossie version the receipt was written for
+plan,parts{*}.served_by.surface,entity,,A ratio asked of plan is stitched: as stitch's parts{*}.served_by.surface
+plan,served_by.parts{*},entity,,A ratio asked of plan is stitched: as stitch's served_by.parts{*}
+plan,keyset{*}.attrs,term,,A ratio asked of plan is stitched: as stitch's keyset{*}.attrs
+plan,keyset{*}.flags,entity,,A ratio asked of plan is stitched: as stitch's keyset{*}.flags
+plan,coverage{*}.status,message,,A ratio asked of plan is stitched: as stitch's coverage{*}.status
+plan,keyset{*}.applied_as,message,,A ratio asked of plan is stitched: as stitch's keyset{*}.applied_as
+plan,keyset{*}.atoms[*].atom,echo,,A ratio asked of plan is stitched: as stitch's keyset{*}.atoms[*].atom
+plan,keyset{*}.atoms[*].hops[*].rule,echo,,A ratio asked of plan is stitched: as stitch's keyset{*}.atoms[*].hops[*].rule
+plan,keyset{*}.expr,echo,,A ratio asked of plan is stitched: as stitch's keyset{*}.expr
+plan,keyset{*}.kind,echo,,A ratio asked of plan is stitched: as stitch's keyset{*}.kind
+plan,keyset{*}.keys_hash,none,,A ratio asked of plan is stitched: as stitch's keyset{*}.keys_hash
+plan,keyset{*}.flag_versions{*}.sha256,none,,A ratio asked of plan is stitched: as stitch's keyset{*}.flag_versions{*}.sha256
+plan,part_hashes{*},none,,A ratio asked of plan is stitched: as stitch's part_hashes{*}
+plan,parts{*}.served_by.tier,none,,A ratio asked of plan is stitched: as stitch's parts{*}.served_by.tier
+plan,parts{*}.served_by.form,none,,A ratio asked of plan is stitched: as stitch's parts{*}.served_by.form
+plan,parts{*}.served_by.built_at,none,,A ratio asked of plan is stitched: as stitch's parts{*}.served_by.built_at
+plan,parts{*}.served_by.label,none,,A ratio asked of plan is stitched: as stitch's parts{*}.served_by.label
+plan,parts{*}.served_by.why,none,,A ratio asked of plan is stitched: as stitch's parts{*}.served_by.why
+plan,parts{*}.served_by.witness,message,,A ratio asked of plan is stitched: as stitch's parts{*}.served_by.witness
+plan,parts{*}.served_by.keyset,message,,A ratio asked of plan is stitched: as stitch's parts{*}.served_by.keyset
+plan,served_by.keyset{*},message,,A ratio asked of plan is stitched: as stitch's served_by.keyset{*}
+stitch,parts{*}.status,message,,"A refused part's status: a fixed word, or a refusal built through _named (R9-B5)"
+plan,parts{*}.status,message,,A ratio asked of plan is stitched: as stitch's parts{*}.status
+plan,parts[*],@plan,,"An offset's period answers: each a plan, read as one (R9-B5)"
+plan,part_hashes[*],none,,Each offset period's or a nested question's inner receipt hash (R9-B5)
+plan,prior_period,none,,"The offset's prior month, YYYY-MM (R9-B5)"
+plan,inner_receipt,none,,A nested question's inner receipt run id (R9-B5)
+plan,refusal_reason,message,,"An avoid_with pairing's rule, owned by its edge and built through _named (R9-B5)"
+plan,keyset.valid_on,echo,,The day the caller asked the key set on (R9-B5)
+plan,graph.shape,none,,tree or flow (R9-B5)
+plan,graph.nodes[*].field,field,,The dimension field a tree or flow node belongs to (R9-B5)
+plan,graph.nodes[*].id,data,,"A node's id: its dimension values, read through the field gate (R9-B5)"
+plan,graph.nodes[*].value,data,,A node's dimension value (R9-B5)
+plan,graph.edges[*].source,data,,A link's parent node id (R9-B5)
+plan,graph.edges[*].target,data,,A link's child node id (R9-B5)
+plan,graph.conflicts,data,,Child values with two parents: dimension values (R9-B5)

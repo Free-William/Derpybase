@@ -3,6 +3,7 @@ modules/derpish/examples/bike-guard/steps.csv,thing out,business,away,1,2,1,2,ye
 modules/derpish/examples/bike-guard/steps.csv,thing list,business,answer,1,2,1,2,yes,,ok
 modules/derpish/examples/booking-grid/steps.csv,book posted start,calendar/booking,safe,1,2,1,2,yes,,ok
 modules/derpish/examples/booking-grid/steps.csv,book posted start,calendar/booking,answer,4,5,7,128,yes,,ok
+modules/derpish/examples/checked-sales/steps.csv,sale count,business/ticketing,answer,1,2,1,2,yes,,ok
 modules/derpish/examples/duplex/steps.csv,count things,tables,add more,1,2,1,2,yes,,ok
 modules/derpish/examples/duplex/steps.csv,count things,tables,add big,1,2,1,2,yes,,ok
 modules/derpish/examples/duplex/steps.csv,count things,tables,add high,1,2,1,2,yes,,ok

@@ -29,3 +29,16 @@ reader IDs to `first seen`, exclude active readers, then take as many as there a
 free copies. For one title, `[B, A, B]` gives `[B, A]` so B gets the only copy.
 The core word `without repeats` sorts the same IDs to `[A, B]`. Use nonblank
 text IDs and try the proposed program with sandbox data.
+
+**Waiting readers** takes a validated snapshot for one title in the sandbox.
+Give it `tickets` with unique integer ticket numbers (`ticket`), text `reader`
+IDs and `state` of live or cancel, current borrowers in `now` and a nonnegative
+whole number of copies in `free`. A canceled ticket loses its place. If reader
+“1” cancels ticket 2 and rejoins at 11, reader “01” at 10 gets the only copy
+and “1” waits.
+
+In queue-cases.csv the IDs are in ticket order (2, 10, 11), pipes separate
+values and a dash means empty. The test supplies tickets in reverse. Canceling
+by reader misses 208 queues. Retaining the canceled place misses 16 even
+though the count stays right. Run `python3 modules/derpish/test_b35_library_queue.py`
+from the repository root to compare ordered results across three Python paths.
